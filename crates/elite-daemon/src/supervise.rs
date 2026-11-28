@@ -1166,10 +1166,31 @@ pub fn guarda_bus() -> bool {
     // de /tmp SÓ quando o privado não abre (o guarda que tocasse o /tmp
     // com o privado vivo plantaria fóssil no chão de todos)
     let privado = elite_core::session_lock_path(uid);
-    let locks: Vec<PathBuf> = if privado.parent().is_some_and(std::path::Path::exists) {
-        vec![privado]
-    } else {
-        vec![PathBuf::from(elite_core::SESSION_LOCK_FALLBACK)]
+    // E192-FANTASMA — O GUARDA CRIA O CHÃO DO LOCK PRIVADO (a caça ao
+    // fantasma rc=124 do Canal, periciado em carne NO SANDBOX: a escada
+    // de era caía no /tmp quando o dir elite/ ainda NÃO existia (o
+    // PRIMEIRO daemon da sessão — runtime dir fresco de TODO boot) e o
+    // trono (o supervisa de baixo) abria o PRIVADO que o liga_bus acabou
+    // de criar: DOIS arquivos, ZERO posse no de verdade — o dono
+    // segurava o /tmp com o pid no papel ERRADO e o arquivo PRIVADO
+    // ficava no chão LIVRE E VAZIO: a 2ª instância flockava o privado
+    // de graça e nascia a SEGUNDA sessão completa — bus.sock rebindado,
+    // residentes duplicados, o dono vivo segurando o lock errado para
+    // sempre; o retrato da prova: o papel do privado VAZIO e o pid do
+    // dono no /tmp). Criar o dir fecha a escada: o guarda e o trono
+    // travam O MESMO arquivo desde o primeiro suspiro — o /tmp fica
+    // para o mundo que NÃO tem runtime privado de verdade (sem
+    // XDG_RUNTIME_DIR e sem /run/user criável).
+    let locks: Vec<PathBuf> = {
+        let usa_privado = match privado.parent() {
+            Some(p) => std::fs::create_dir_all(p).is_ok() || p.is_dir(),
+            None => false,
+        };
+        if usa_privado {
+            vec![privado]
+        } else {
+            vec![PathBuf::from(elite_core::SESSION_LOCK_FALLBACK)]
+        }
     };
     // 2) E190-c — A TRAVA DE VERDADE (não a espiada de era): o flock
     //    EX|NB adQUIRIDO AGORA — a posse veste ANTES do bind e o fd

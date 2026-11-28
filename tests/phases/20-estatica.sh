@@ -1277,6 +1277,12 @@ file_has "prefs E192: a gaveta expõe Preferências (o .desktop da casa)" "$AIRO
 file_has "prefs E192: a esteira compila o prefs (a build morre vermelha sem ele)" "$BS" '-p craft-prefs'
 file_has "prefs E192: o install veste o prefs no pacote (a família completa da esteira)" "$BS" 'craft-audit craft-prefs; do'
 file_has "prefs E192: o mapa do craft-help veste o prefs (a promessa é promessa)" "crates/craft-tools/src/lib.rs" '("craft-prefs",'
+# T5 — A CAÇA AO FANTASMA DA 3ª CARNE (o flake rc=124 do Canal, periciado
+#      em carne NO SANDBOX: o guarda caía no /tmp quando o dir elite/ não
+#      existia e o trono abria o PRIVADO — DOIS locks, ZERO posse no de
+#      verdade; a 2ª instância nascia SESSÃO COMPLETA com o dono vivo)
+file_has "fantasma E192: O GUARDA CRIA O CHÃO DO LOCK PRIVADO (a escada nunca cai no /tmp com runtime privado — guarda e trono travam O MESMO arquivo)" "crates/elite-daemon/src/supervise.rs" 'E192-FANTASMA'
+file_has "fantasma E192: o create_dir_all na porta da escada (o primeiro daemon da sessão de TODO boot — runtime dir fresco)" "crates/elite-daemon/src/supervise.rs" 'std::fs::create_dir_all(p).is_ok() || p.is_dir()'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
