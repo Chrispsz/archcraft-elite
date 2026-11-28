@@ -851,6 +851,13 @@ fn nome_do_player(c: &zbus::blocking::Connection, sender: &str) -> Option<String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// E191 — A SÉRIE DOS CONTRATOS QUE VESTEM O CACHE DA FAIXA (a
+    /// run do Canal provou o flake sob carga: a thread REAL do mock
+    /// vivo corre no MESMO processo dos contratos puros de TRACKS e
+    /// os estáticos compartilhados disputam — a série põe os DOIS
+    /// lados da disputa em fila: um por vez, zero corrida)
+    static SERIE: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use serde_json::json;
 
     #[test]
@@ -1094,6 +1101,11 @@ mod tests {
 
     #[test]
     fn o_sinal_parcial_funde_com_o_cache_da_faixa() {
+        // E191 — A SÉRIE DO CACHE (a run do Canal provou o flake: o motor
+        // VIVO do mock corre no MESMO processo e as censo/morte do bus
+        // tocam os estáticos COMPARTILHADOS — a série serializa os dois
+        // lados da disputa; o flake de carga do runner morre na porta)
+        let _serie = SERIE.lock().unwrap();
         // A EVIDÊNCIA DO RIG: o pill ficava TRAVADO em ⏸ — pausar manda
         // UM dict com PlaybackStatus SOZINHO e a faixa parcial virava
         // None (o título morava no sinal que NÃO veio)
@@ -1287,6 +1299,9 @@ mod tests {
 
     #[test]
     fn vivo_o_player_mock_do_bus() {
+        // E191 — a SÉRIE do cache (ver SERIE no topo): o motor VIVO e
+        // os contratos puros de TRACKS nunca disputam os estáticos
+        let _serie = SERIE.lock().unwrap();
         // o BARRAMENTO DE PROVA (um dbus-daemon de sessão privado — o
         // endereço mora no env SÓ pelo tempo do teste: o mpris::thread
         // lê o endereço como qualquer cliente de verdade)

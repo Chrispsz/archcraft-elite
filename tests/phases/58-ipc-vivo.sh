@@ -295,13 +295,28 @@ else
                 # captura do stderr DELA + o estado do dono + o chão do
                 # lock nomeiam se foi recusa quebrada, colheita de órfão
                 # ou o dono morto no caminho)
-                timeout 5 elite-daemon session >"$VIVO/3a.out" 2>&1
+                timeout 5 elite-daemon session >"$VIVO/3a.out" 2>&1 &
+                _3a_pid=$!
+                # E191 — O RETRATO DO CORPO ENQUANTO A 3ª CARNE VIVE (a
+                # prova decisiva da run f402145: a 3ª virou SESSÃO com o
+                # dono VIVO — o flock do dono SOLTOU em algum ponto; o
+                # retrato em voo fotografa o CHÃO do lock + a mesa de fds
+                # do dono + a voz INTEIRA da 3ª carne: quem soltou a trava
+                # fica com o nome no papel)
+                sleep 2
+                {
+                    echo "── retrato t+2s"
+                    echo "lock: $(cat "$XDG/elite/session.lock" 2>/dev/null || echo ausente)"
+                    echo "fds do dono ($DAEMON_PID): $(ls "/proc/$DAEMON_PID/fd" 2>/dev/null | tr '\n' ' ')"
+                    echo "elite-daemons vivos: $(pgrep -c -x elite-daemon 2>/dev/null || echo 0)"
+                } >>"$VIVO/retrato.txt" 2>&1 || true
+                wait "$_3a_pid" 2>/dev/null
                 _3a_rc=$?
                 if [ "$_3a_rc" = 0 ]; then
                     t_ok "vivo: a 2ª instância sai limpa (o dono único do bus segue dono)"
                 else
                     _dav="MORTO"; kill -0 "$DAEMON_PID" 2>/dev/null && _dav="VIVO"
-                    t_fail "vivo: a 2ª instância sai limpa" "rc=$_3a_rc (timeout=124: virou SESSÃO — o lock estava livre?) · dono $_dav (pid $DAEMON_PID) · daemon.pid.papel=$(cat "$XDG/daemon.pid" 2>/dev/null || echo ausente) · 3ª.stderr: $(tail -5 "$VIVO/3a.out" 2>/dev/null | tr '\n' ' ') · dono.stderr: $(tail -5 "$VIVO/daemon.err" 2>/dev/null | tr '\n' ' ')"
+                    t_fail "vivo: a 2ª instância sai limpa" "rc=$_3a_rc (timeout=124: virou SESSÃO — o lock estava livre?) · dono $_dav (pid $DAEMON_PID) · retrato: $(cat "$VIVO/retrato.txt" 2>/dev/null | tr '\n' ' ') · 3ª.stderr(ALL): $(cat "$VIVO/3a.out" 2>/dev/null | tr '\n' ' ') · dono.stderr: $(tail -8 "$VIVO/daemon.err" 2>/dev/null | tr '\n' ' ')"
                 fi
             else
                 t_skip "vivo: a sessão headless" "o bus.sock não nasceu (stderr: $(tail -3 "$VIVO/daemon.err" 2>/dev/null | tr '\n' ' '))"
