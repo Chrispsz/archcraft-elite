@@ -303,13 +303,29 @@ else
                 # retrato em voo fotografa o CHÃO do lock + a mesa de fds
                 # do dono + a voz INTEIRA da 3ª carne: quem soltou a trava
                 # fica com o nome no papel)
+                # E191-b — O RETRATO EM DOIS TEMPOS (a run 04c784c provou:
+                # a 3ª carne ADQUIRIU o lock de verdade — o flock do dono
+                # estava REALMENTE livre com o dono VIVO e fd 3 aberto na
+                # mesa dele; a sonda `flock -n` do CHÃO diz em cada
+                # instante SE a trava segura; t+0.1s é o berço da 3ª carne,
+                # t+2s é o meio da vida dela)
+                _retrato() {
+                    {
+                        echo "── retrato $1"
+                        echo "lock.papel: $(cat "$XDG/elite/session.lock" 2>/dev/null || echo ausente)"
+                        if command -v flock >/dev/null 2>&1; then
+                            flock -n "$XDG/elite/session.lock" -c true 2>/dev/null
+                            echo "flock.do.chao: rc=$? (0=LIVRE a trava do dono soltou; 1=SEGURA)"
+                        fi
+                        echo "fds do dono ($DAEMON_PID): $(ls "/proc/$DAEMON_PID/fd" 2>/dev/null | tr '\n' ' ')"
+                        echo "estado do dono: $(awk '{print $3}' "/proc/$DAEMON_PID/stat" 2>/dev/null || echo morto)"
+                        echo "sinais do dono: $(awk '{print $31}' "/proc/$DAEMON_PID/stat" 2>/dev/null)"
+                        echo "elite-daemons vivos: $(pgrep -c -x elite-daemon 2>/dev/null || echo 0)"
+                    } >>"$VIVO/retrato.txt" 2>&1 || true
+                }
+                _retrato "t+0.1s"
                 sleep 2
-                {
-                    echo "── retrato t+2s"
-                    echo "lock: $(cat "$XDG/elite/session.lock" 2>/dev/null || echo ausente)"
-                    echo "fds do dono ($DAEMON_PID): $(ls "/proc/$DAEMON_PID/fd" 2>/dev/null | tr '\n' ' ')"
-                    echo "elite-daemons vivos: $(pgrep -c -x elite-daemon 2>/dev/null || echo 0)"
-                } >>"$VIVO/retrato.txt" 2>&1 || true
+                _retrato "t+2s"
                 wait "$_3a_pid" 2>/dev/null
                 _3a_rc=$?
                 if [ "$_3a_rc" = 0 ]; then

@@ -195,8 +195,15 @@ daemon_err="$SMOKE/daemon.err"
 # dbus-update-activation-environment — a MESMA ordem do autostart da casa
 TEM_DBUS=0
 if command -v dbus-run-session >/dev/null 2>&1; then
+    # E191-b — O PID DO CORPO, NÃO DO ENVÓLUCRO (a MESMA cura do 58
+    # E190-b: o kill/mata de era vestia o dbus-run-session — o
+    # ENVÓLUCRO morria e o daemon filho FICAVA VIVO, um FANTASMA
+    # atravessando as fases seguintes do teste; o bash INTERNO grava o
+    # pid DELE no papel e o exec veste o MESMO pid — o mata atinge o
+    # CORPO de verdade)
     dbus-run-session -- bash -c '
         printf "%s\n" "$DBUS_SESSION_BUS_ADDRESS" > '"$XDG"'/dbus.addr
+        printf "%s\n" "$$" > '"$XDG"'/daemon.pid
         # o MEJOR equivalente do berço no container (o systemd --user
         # recusa fora do boot dele: "not booted with systemd" — no rig
         # real o autostart veste o --systemd; aqui a ativação do dbus
@@ -211,6 +218,16 @@ if command -v dbus-run-session >/dev/null 2>&1; then
 else
     elite-daemon session >"$daemon_err" 2>&1 &
     DAEMON_PID=$!
+fi
+# E191-b — o PID VERDADEIRO do papel (o envólucro não é o corpo)
+if [ "$TEM_DBUS" = 1 ]; then
+    for _ in $(seq 1 40); do
+        _corpo="$(cat "$XDG/daemon.pid" 2>/dev/null || true)"
+        [ -n "$_corpo" ] && kill -0 "$_corpo" 2>/dev/null && break
+        sleep 0.1
+    done
+    [ -n "${_corpo:-}" ] && DAEMON_PID="$_corpo"
+    unset _corpo
 fi
 bus_sock="$XDG/elite/bus.sock"
 _sock_ok=0
