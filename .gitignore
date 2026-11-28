@@ -17,3 +17,15 @@ __pycache__/
 # nunca rastreado, nunca impresso)
 .elite-gh-token
 .elite-gh-token.*
+
+# E190-e — A CERCA DO INTRUSO (o sandbox auto-committa os fósseis dele:
+# o commit 2a312e5 entrou de contrabando no pai do E190-d e subiu ao
+# origin — a cerca ignora os artefatos DE AMBIENTE para sempre: o repo
+# é o que a casa rastreia, nunca o que a máquina carrega)
+.env
+dev.log
+next-env.d.ts
+upload/
+skills/
+scripts/live/
+.ci/validate-calamares.py
