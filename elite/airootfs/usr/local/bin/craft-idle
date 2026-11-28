@@ -176,28 +176,33 @@ if [ "${1:-}" = "menu" ]; then
         # associado (a diretriz §7: o dono vê o que escolheu antes de
         # fechar o menu) e A MUDANÇA NOTIFICA no swaync (a diretriz:
         # notificação ao alterar).
+        # E191 T3 — OS RÓTULOS QUE EXPLICAM (a diretriz: o dono lê o que
+        # VAI ACONTECER antes de escolher — bloqueio E sono no mesmo
+        # rótulo; ✓ carimba a opção salva, cada veste o sono associado
+        # e a MUDANÇA NOTIFICA no swaync (a diretriz: notificação ao
+        # alterar))
         _atual="$(le_lock)"
         _marca() {
             if [ "$_atual" = "$1" ]; then printf '✓ '; else printf ''; fi
         }
-        _e5="$(_marca 5)5 min (dorme aos 20 min)"
-        _e15="$(_marca 15)15 min (dorme aos 30 min)"
-        _e30="$(_marca 30)30 min (dorme aos 45 min)"
-        _e60="$(_marca 60)1 hora (dorme aos 75 min)"
-        _ed="$(_marca 0)Desativado (nunca sozinho)"
-        _escolha="$(printf '%s\n' "$_e5" "$_e15" "$_e30" "$_e60" "$_ed" "Travar agora" "Suspender agora" \
+        _e5="$(_marca 5)Bloqueia em 5 min · Suspende em 20 min"
+        _e15="$(_marca 15)Bloqueia em 15 min · Suspende em 30 min"
+        _e30="$(_marca 30)Bloqueia em 30 min · Suspende em 45 min"
+        _e60="$(_marca 60)Bloqueia em 1 hora · Suspende em 1h15"
+        _ed="$(_marca 0)Nunca suspender (só com a tela travada)"
+        _escolha="$(printf '%s\n' "$_e5" "$_e15" "$_e30" "$_e60" "$_ed" "Bloquear tela agora" "Suspender agora" \
             | _pick "$_titulo")" || _rc=$?
         # rc 1/2/143 = ESC/fora — a lei dos menus, benigno. 1.0-109 —
         # o ESC agora sai LIMPO (exit 0): a escolha VAZIA cai no case
         # vazio (benigno) — o conteúdo é o juiz
         if [ -n "$_escolha" ]; then
             case "$_escolha" in
-                "$_e5")  escreve 5;  nota "Trava em 5 min · dorme aos $(suspend_do_preset 5) min" ;;
-                "$_e15") escreve 15; nota "Trava em 15 min · dorme aos $(suspend_do_preset 15) min" ;;
-                "$_e30") escreve 30; nota "Trava em 30 min · dorme aos $(suspend_do_preset 30) min" ;;
-                "$_e60") escreve 60; nota "Trava em 1 hora · dorme aos $(suspend_do_preset 60) min" ;;
-                "$_ed")  escreve 0;  nota "Desativado — W-l manda na mão e o sistema NUNCA dorme sozinho" ;;
-                "Travar agora")
+                "$_e5")  escreve 5;  nota "Bloqueia em 5 min · suspende em $(suspend_do_preset 5) min" ;;
+                "$_e15") escreve 15; nota "Bloqueia em 15 min · suspende em $(suspend_do_preset 15) min" ;;
+                "$_e30") escreve 30; nota "Bloqueia em 30 min · suspende em $(suspend_do_preset 30) min" ;;
+                "$_e60") escreve 60; nota "Bloqueia em 1 hora · suspende em 1h$(suspend_do_preset 60 | awk '{print int($1/60)}')" ;;
+                "$_ed")  escreve 0;  nota "Nunca suspender — o W-l manda na mão e o sistema nunca dorme sozinho" ;;
+                "Bloquear tela agora")
                     if command -v craft-lock >/dev/null 2>&1; then
                         craft-lock >/dev/null 2>&1 &
                     fi

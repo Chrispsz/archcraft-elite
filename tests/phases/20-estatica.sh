@@ -239,7 +239,8 @@ file_has "bar: o mute RÁPIDO no direito (wpctl set-mute na hora, sem janela)" "
 file_has "bar: o mapa E149 do bluetooth — o ESQUERDO abre o blueman-manager" "crates/craft-bar-rs/src/ui.rs" 'blueman-manager'
 # 1.0-105 — o esquerdo da rede é o FRONT-END GRÁFICO do NetworkManager
 # (a distro é NetworkManager; o iwgtk cede o assento do clique)
-file_has "bar: o mapa 1.0-110 T4 da rede — o ESQUERDO abre o NMTUI flutuante (o 'Redes' de verdade)" "crates/craft-bar-rs/src/ui.rs" '--app-id=craft-net-tui'
+file_has "bar: o mapa E191 T4 da rede — o ESQUERDO abre o editor DEDICADO (nm-connection-editor sob demanda)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["nm-connection-editor"])'
+file_has "net: o toggle de 1 clique do jogo veste o MESMO motor do CLI (governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
 file_has "bar: o direito da rede alterna o RÁDIO Wi-Fi na hora" "crates/craft-bar-rs/src/ui.rs" '["radio", "wifi"]'
 file_has "bar: a sessão é O endereço único de Bloquear/Encerrar (o dedupe da diretriz)" "crates/craft-bar-rs/src/ui.rs" '("Encerrar sessão", &["craft-logout"][..])'
 file_has "bar: o ícone por NOME GTK (o glifo Nerd quebrado morre)" "crates/craft-bar-rs/src/ui.rs" 'audio-volume-high-symbolic'
@@ -291,7 +292,11 @@ file_has "tools: o pkexec na frente do elite-clean (a porta --as-root é de raiz
 # os menus abrem PAINÉIS, não CLIs mudos — E106/2: a execução é
 # NATIVA (o craft-pick é a ÚNICA janela; o foot preto de era, com o
 # aviso de portal e o hangup no fechar, morre da porta do dono)
-file_has "menu: o Modo de jogo roda NATIVO (craft-game menu — sem foot)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" "command=\"craft-game menu\""
+# E191 T2 — O ITEM DO JOGO SAI DO MENU (o interruptor é o PRÓPRIO botão da
+# barra: 1 clique liga/desliga — o menu fica o cardápio de AÇÕES)
+file_hasnt "menu: o item Modo de jogo SAI (o toggle de 1 clique vive na barra)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'craft-game menu'
+file_has "menu E191: Snapshots (Btrfs) pela FERRAMENTA dedicada (btrfs-assistant se presente, senão toast honesto)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command -v btrfs-assistant'
+file_has "menu E191: Telas pela FERRAMENTA dedicada (wdisplays — SEM Hz no rótulo)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" '<action name="Execute" command="wdisplays" />'
 file_has "menu: a Auto-suspensão roda NATIVA (craft-idle menu — sem foot)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" "command=\"craft-idle menu\""
 # 1.0-105 — a forma do foot (com espaço) é a bandeira do seletor: o -T
 # com ESPAÇO no craft-pick e nos wrappers da casa (o --title= colado morre)
@@ -443,7 +448,7 @@ file_has "bluetooth: o Powered do adaptador no D-Bus nativo (o ícone nasce cert
 # a barra da dose: o esquerdo da rede abre o SELETOR DE 1 CLIQUE (o
 # craft-net de 1.0-109 — a evidência do dump: o esquerdo não executava
 # ação NENHUMA), o direito veste a LEI DA CONEXÃO PRINCIPAL:
-file_has "bar: o esquerdo da rede abre o NMTUI flutuante (a diretriz 1.0-110: o 'Redes' de verdade — Wi-Fi com senha, cabo, VPN e DNS)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["foot", "--app-id=craft-net-tui", "-T", "Redes", "-w", "60%x60%", "nmtui"])'
+file_has "bar E191: o esquerdo da rede abre o EDITOR DEDICADO (nm-connection-editor sob demanda — sem applet residente)" "crates/craft-bar-rs/src/ui.rs" 'nm-connection-editor'
 # 1.0-108 — A LEI DA CONEXÃO PRINCIPAL (a evidência do rig 1.0-107.3: o
 # direito de era derrubava o Networking INTEIRO — o enp7s0 "não
 # disponível" sem volta; ethernet vence, quem cai é UMA conexão):
@@ -460,8 +465,8 @@ file_has "net: as redes Wi-Fi próximas com o rescan auto da diretriz" "crates/c
 file_has "net: a senha em diálogo LIMPO apenas para a protegida sem perfil salvo" "crates/craft-tools/src/bin/craft-net.rs" 'tem_perfil_salvo'
 file_has "net: o toggle da Ethernet veste a LEI DA CONEXÃO PRINCIPAL da fundação" "crates/craft-tools/src/bin/craft-net.rs" 'alterna_conexao_principal'
 file_has "net: a janela veste a MESMA camada do pick (Overlay · exclusiva · centralizada)" "crates/craft-tools/src/bin/craft-net.rs" 'janela_camada(app, "pickwin", "Rede", "craft-net")'
-file_has "net: a entrada Redes mora na grade (o nmtui flutuante da casa)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Name=Redes'
-file_has "net: a entrada aponta para o nmtui flutuante (a MESMA janela do clique da barra)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Exec=foot --app-id=craft-net-tui -T Redes -w 60%x60% nmtui'
+file_has "net: a entrada Redes mora na grade (o editor dedicado da casa)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Name=Redes'
+file_has "net E191: a entrada aponta para o nm-connection-editor (a MESMA GUI do clique da barra)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Exec=nm-connection-editor'
 file_has "net: a entrada da grade é VISÍVEL (NoDisplay=false — o editor de era nascia escondido)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'NoDisplay=false'
 file_has "net: o craft-net embarca no pacote (o bin compilado da família)" "crates/craft-tools/Cargo.toml" 'name = "craft-net"'
 file_has "bar: o estado da lei mora na FUNDAÇÃO (conexao_principal: ethernet vence — 1.0-109, uma lei só)" "crates/elite-core/src/rede.rs" 'pub fn conexao_principal'
@@ -482,8 +487,8 @@ file_hasnt "rede: o override SEM NotShowIn (nenhuma casa escondida)" "elite/airo
 # 1.0-110 T4 — a gaveta limpa: a entrada ÚNICA de rede é o 'Redes'; o
 # editor técnico vira a SOMBRA da casa (NoDisplay=true — o binário e o
 # W-n seguem vivos, a GRADE não lista duas portas de rede)
-file_has "rede: o override com NoDisplay (a gaveta exibe UMA entrada de rede — o nmtui)" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop" 'NoDisplay=true'
-file_has "bar: o meio da rede abre o NMTUI flutuante (a MESMA porta do esquerdo)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["foot", "--app-id=craft-net-tui", "-T", "Redes", "-w", "60%x60%", "nmtui"])'
+file_has "rede: o override com NoDisplay (a gaveta exibe UMA entrada de rede — o editor técnico é sombra)" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop" 'NoDisplay=true'
+file_has "bar E191: o meio da rede abre o EDITOR DEDICADO (a MESMA porta do esquerdo)" "crates/craft-bar-rs/src/ui.rs" 'nm-connection-editor'
 # 1.0-110 T4 — o direito sensível ao contexto: o kind do fio decide
 # (Ethernet ativa alterna SÓ o cabo; senão o RÁDIO Wi-Fi — a placa E o LED)
 file_has "bar: o direito da rede alterna SÓ O RÁDIO Wi-Fi quando o sem fio é o caminho" "crates/craft-bar-rs/src/ui.rs" '["nmcli", "radio", "wifi", cmd]'
@@ -1016,7 +1021,7 @@ file_hasnt "daemon: a varredura round() de /proc morreu (o scan é só o cliente
 file_hasnt "game.ini: o hook start de era não aponta mais pro craft-game" "$AIROOTFS/etc/gamemode.ini" 'craft-game hook'
 # §7 — A VIGÍLIA COORDENADA (o idle.conf unificado)
 file_has "idle: o Desativado zera OS DOIS (o preset escreve 0 — o sistema nunca dorme sozinho)" "$AIROOTFS/usr/local/bin/craft-idle" 'escreve 0'
-file_has "idle: o preset veste o sono associado (o dono VÊ o que escolheu)" "$AIROOTFS/usr/local/bin/craft-idle" 'dorme aos 20 min'
+file_has "idle E191: o preset veste o sono associado (o rótulo EXPLICA: bloqueio E sono)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspende em 20 min'
 file_has "idle: o Suspender agora nasce no menu (o gesto imediato)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspender agora'
 file_has "idle: o título veste o estado (trava E sono na mesma frase)" "$AIROOTFS/usr/local/bin/craft-idle" 'rotulo_estado'
 file_has "daemon: a vigília honra o what COMPOSTO idle:sleep (split nos lados)" "crates/elite-daemon/src/idle.rs" "what.split(':')"
@@ -1033,7 +1038,7 @@ file_has "rede: o connectivity check no retorno do sono (fork pontual por evento
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg: o fastfetch viaja no depends do elite-system (o card do terminal é garantido pela transação)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch)'
+file_has "pkg: o depends da dose (o fastfetch do card + o network-manager-applet do editor E191)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch network-manager-applet)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1194,6 +1199,31 @@ file_has "display E190: o watch-save APOSENTADO com eco honesto (nunca mais laç
 file_has "audio E190: o sink falso do Fifine AM8 nominado (o mic de gravação NUNCA é saída)" "crates/elite-daemon/src/audio.rs" 'alsa_output.usb-MV-SILICON_fifine_Microphone'
 file_has "dump E190: o ntsync do KERNEL VIVO (o módulo ou o device provam SEM o token do grub)" "crates/craft-dump-rs/src/lib.rs" 'pub fn ntsync_presente'
 file_has "mpris E190: a pílula em carnes vivas (o fundido preserva o título na pausa — 1.0-110)" "crates/elite-daemon/src/mpris.rs" 'meta_limpa: novo.meta_limpa.or(base.meta_limpa)'
+
+
+# ══ E191 (1.0-110 · Commit 2/4) — SESSÃO VIVA: VÍDEO NO RELUME, TOGGLE DE
+# ══ 1 CLIQUE, MENUS ANCORADOS, FERRAMENTAS DEDICADAS E O CARD DO FOOT ══
+# T1 — O VÍDEO NO Resumed + o caminho ÚNICO de suspensão:
+file_has "idle E191: o RELUME do idle (a bandeira tela_apagada é a memória do OFF)" "crates/elite-daemon/src/wayland.rs" 'tela_apagada'
+file_has "idle E191: o relume religa TODAS as saídas + reaplica o arranjo (recover/apply)" "crates/elite-daemon/src/idle.rs" 'pub fn religa_telas'
+file_has "idle E191: o wlopm --on do relume (o DPMS volta primeiro — universal, sem hardcode de saída)" "crates/elite-daemon/src/idle.rs" '["--on", "*"]'
+file_has "idle E191: o SUSPEND_MIN veste o MESMO pipeline do verbo (o tipo-2 chama o suspende do E190)" "crates/elite-daemon/src/wayland.rs" 'casa_idle::suspende()'
+# T2 — O TOGGLE DE 1 CLIQUE DO MODO DE JOGO:
+file_has "bar E191: o clique esquerdo do jogo é o TOGGLE (o motor do CLI: governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
+file_hasnt "bar E191: o menu do craft-pick NÃO volta como porta do jogo" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "menu"])'
+file_has "bar E191: o assento do jogo vive SEMPRE (OFF neutro — o tooltip veste o estado real)" "crates/craft-bar-rs/src/ui.rs" 's.btn_game.set_visible(true)'
+file_has "css E191: o ícone OFF do jogo é NEUTRO (o roxo é o .on ligado)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text; }'
+# T3 — Os menus ancorados, sem foco branco e com origem:
+file_has "menu E191: can-focus=false nos itens (o Enter acidental nunca dispara; o teclado segue das janelas)" "crates/craft-bar-rs/src/ui.rs" 'btn.set_focusable(false)'
+file_has "menu E191: o outline de :focus do #menuwin MORRE (o #pickwin conserva o seu — o filtro precisa)" "crates/elite-core/assets/theme.css" '#menuwin button:focus,'
+file_has "menu E191: o CABEÇALHO de origem do cardápio (o popup nomeia a mãe)" "crates/craft-bar-rs/src/ui.rs" '"menu-cabecalho"'
+file_has "menu E191: o DISPARADOR acende .on enquanto o cardápio vive (o is-active desce o assento)" "crates/craft-bar-rs/src/ui.rs" 'btn.add_css_class("on")'
+file_has "menu E191: o respiro da barra veste 4px (a dock conserva os 6px)" "crates/craft-tools/src/lib.rs" 'as i32 + 4'
+file_has "idle-menu E191: o rótulo EXPLICA o que vai acontecer (bloqueio E sono no mesmo texto)" "elite/airootfs/usr/local/bin/craft-idle" 'Bloqueia em 5 min · Suspende em 20 min'
+file_has "idle-menu E191: o Nunca suspender com rótulo claro" "elite/airootfs/usr/local/bin/craft-idle" 'Nunca suspender'
+file_has "idle-menu E191: o Bloquear tela agora (o Travar de era veste o nome da casa)" "elite/airootfs/usr/local/bin/craft-idle" 'Bloquear tela agora'
+# T6 — O CARD DO FOOT (o logo Arch Linux do skel):
+file_has "fetch E191: o logo do card veste o Arch Linux (o emblema da base)" "$AIROOTFS/etc/skel/.config/fastfetch/config.jsonc" '"source": "arch"'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

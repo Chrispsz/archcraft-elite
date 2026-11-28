@@ -562,19 +562,20 @@ fn build(app: &gtk::Application) {
         }
         btn_game.set_widget_name("gamebtn");
         btn_game.set_has_frame(false);
-        btn_game.set_visible(false);
+        // E191 T2 — O TOGGLE DE 1 CLIQUE (a diretriz: sem menu, sem
+        // craft-pick — o assento é o PRÓPRIO interruptor): o botão vive
+        // SEMPRE na barra (OFF = ícone neutro @elite-fg; ON = ícone
+        // branco + assento roxo pelo .on) e o clique ESQUERDO veste o
+        // craft-game toggle (o MESMO motor do CLI: governador
+        // performance + perfil da GPU DETECTADA + inibidor do logind +
+        // o toast do swaync); o estado REAL volta pelo fio (o bus
+        // publica o GameMode — o tooltip veste a verdade)
+        btn_game.set_visible(true);
         btn_game.set_tooltip_text(Some(
-            "Modo de jogo ativo — clique: o painel · direito: desligar",
+            "Modo de jogo — clique: ligar/desligar (governador performance + GPU + inibidor)",
         ));
-        // 1.0-105 — o ESQUERDO pelo `clicked` (o painel do jogo); o
-        // DIREITO no gesture (desliga na hora)
         btn_game.connect_clicked(move |_| {
-            solta(&["craft-game", "menu"]);
-        });
-        clique_solto(&btn_game, move |botao| {
-            if botao == 3 {
-                solta(&["craft-game", "off"]);
-            }
+            solta(&["craft-game", "toggle"]);
         });
         dir.append(&btn_game);
 
@@ -742,33 +743,36 @@ fn build(app: &gtk::Application) {
         // A REDE PERSISTENTE (a cura A4: o botão NUNCA sai — Cabo/
         // Wi-Fi/Desligado com ÍCONE GTK SEMPRE). 1.0-110 T1/T4 — O
         // ESTADO é o PUSH do daemon (BusMsg::Network por evento do NM:
-        // plug/unplug veste <500ms, zero belt de nmcli). O MAPA NOVO da
-        // diretriz 1.0-110: ESQUERDO e MEIO abrem o "Redes" de verdade
-        // (o nmtui flutuante no foot com app-id craft-net-tui — Wi-Fi
-        // conectando apenas com senha, cabo, VPN e DNS; a windowRule do
-        // rc.xml CENTRA a janela); o DIREITO alterna SÓ O QUE ESTÁ
-        // ATIVO — o kind do fio decide: Ethernet ativa alterna APENAS o
-        // cabo (nmcli device disconnect/connect do par guardado — o
-        // ícone de Ethernet fica, NUNCA a animação de Wi-Fi, NUNCA o
-        // rádio do sem fio); Wi-Fi ativo (ou sem cabo) alterna APENAS o
-        // RÁDIO Wi-Fi (nmcli radio wifi off/on — a placa física E o LED
-        // apagam). A notificação do swaync confirma o gesto.
+        // plug/unplug veste <500ms, zero belt de nmcli). E191 T4 — O MAPA
+        // DAS FERRAMENTAS DEDICADAS: ESQUERDO e MEIO abrem o
+        // nm-connection-editor SOB DEMANDA (a GUI COMPLETA da diretriz:
+        // senha de Wi-Fi, VPN/DNS, ligar/desligar perfis — o pacote
+        // network-manager-applet fornece o editor SEM o nm-applet
+        // residente: o editor abre, faz o serviço e MORRE); o DIREITO
+        // alterna SÓ O QUE ESTÁ ATIVO — o kind do fio decide: Ethernet
+        // ativa alterna APENAS o cabo (nmcli device disconnect/connect
+        // do par guardado — o ícone de Ethernet fica, NUNCA a animação
+        // de Wi-Fi, NUNCA o rádio do sem fio); Wi-Fi ativo (ou sem
+        // cabo) alterna APENAS o RÁDIO Wi-Fi (nmcli radio wifi off/on
+        // — a placa física E o LED apagam). A notificação do swaync
+        // confirma o gesto.
         btn_rede.set_has_frame(false);
         btn_rede.set_child(Some(&rede_img));
         btn_rede.set_tooltip_text(Some(
-            "Rede — clique: Redes (nmtui) · meio: Redes (nmtui) · direito: ligar/desligar o que está ativo",
+            "Rede — clique: conexões (nm-connection-editor) · direito: ligar/desligar o que está ativo",
         ));
         {
             btn_rede.connect_clicked(move |_| {
-                // o "Redes" flutuante (a thread própria do solta: a
-                // barra NUNCA bloqueia no gesto)
-                solta(&["foot", "--app-id=craft-net-tui", "-T", "Redes", "-w", "60%x60%", "nmtui"]);
+                // E191 T4 — o editor DEDICADO sob demanda (a thread própria
+                // do solta: a barra NUNCA bloqueia no gesto; sem applet
+                // residente — o bin abre, serve e morre)
+                solta(&["nm-connection-editor"]);
             });
         }
         {
             let st = st.clone();
             clique_solto(&btn_rede, move |botao| if botao == 2 {
-                solta(&["foot", "--app-id=craft-net-tui", "-T", "Redes", "-w", "60%x60%", "nmtui"]);
+                solta(&["nm-connection-editor"]);
             } else if botao == 3 {
                 // O KIND DO FIO decide o alvo (a diretriz palavra por
                 // palavra: o direito da rede alterna APENAS o caminho
@@ -884,6 +888,23 @@ fn build(app: &gtk::Application) {
             st.borrow().menu_power.alterna(&btn, false);
         });
     }
+    // E191 T3 — O DISPARADOR ACESO ENQUANTO O CARDÁPIO VIVE (a diretriz:
+    // destacar em roxo o ícone que abriu o menu — o .on da folha mestra
+    // acende o ⏻ enquanto o cardápio está na tela; o palco cai — o
+    // clique fora, o Esc, o item — e o is-active desce o assento)
+    {
+        let btn = btn_power.clone();
+        st.borrow()
+            .menu_power
+            .win()
+            .connect_notify_local(Some("is-active"), move |w, _| {
+                if w.is_active() {
+                    btn.add_css_class("on");
+                } else {
+                    btn.remove_css_class("on");
+                }
+            });
+    }
     dir.append(&btn_power);
 
     // os SINAIS da casa (SIGRTMIN+8 jogo · SIGUSR2 CSS; o +9 dos 2º
@@ -934,7 +955,7 @@ fn build(app: &gtk::Application) {
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
-         rede: esquerdo/meio o nmtui flutuante 'Redes' · direito alterna SÓ o caminho ativo do fio"
+         rede: esquerdo o nm-connection-editor · direito alterna SÓ o caminho ativo do fio"
     ));
 
     // 1.0-110 T1 — OS SINAIS PELO CANO (self-pipe): o handler
@@ -1231,6 +1252,17 @@ fn monta_menu_sessao(st: &Rc<RefCell<State>>) -> gtk::Box {
     let corpo = gtk::Box::new(gtk::Orientation::Vertical, 2);
     corpo.set_margin_top(4);
     corpo.set_margin_bottom(4);
+    // E191 T3 — O CABEÇALHO DE ORIGEM (a diretriz: o cardápio NOMEIA a
+    // mãe que o abriu — o texto-dim no topo do #menuwin aponta a
+    // origem do gesto; quem lê sabe ONDE está antes do primeiro item)
+    {
+        let cab = gtk::Label::new(Some("Sessão"));
+        cab.set_halign(gtk::Align::Start);
+        cab.set_widget_name("menu-cabecalho");
+        corpo.append(&cab);
+        let sep = gtk::Separator::new(gtk::Orientation::Horizontal);
+        corpo.append(&sep);
+    }
     // o LOCK é a porta de sempre
     corpo.append(&linha_menu_bar("Bloquear tela", &["craft-lock"][..], &menu));
     // O SONO PELO VERBO NATIVO (o E188: o daemon trava DESACOPLADO,
@@ -1245,6 +1277,9 @@ fn monta_menu_sessao(st: &Rc<RefCell<State>>) -> gtk::Box {
         btn.set_child(Some(&rot));
         btn.set_has_frame(false);
         btn.set_hexpand(true);
+        // E191 T3 — o foco morto no item (a mesma lei da linha_menu_bar:
+        // o Enter acidental nunca dispara o sono)
+        btn.set_focusable(false);
         {
             let st = st.clone();
             let menu = menu.clone();
@@ -1290,6 +1325,12 @@ fn linha_menu_bar(rotulo: &str, argv: &[&str], menu: &craft_tools::MenuCamada) -
     btn.set_child(Some(&rot));
     btn.set_has_frame(false);
     btn.set_hexpand(true);
+    // E191 T3 — O FOCO É DO CARDÁPIO INTEIRO, NÃO DO BOTÃO (a diretriz:
+    // can-focus=false nos itens — o popup não sequestra o teclado das
+    // janelas de fundo e o Enter acidental NUNCA dispara item nenhum;
+    // a seleção é o MOUSE que escolheu o cardápio — o Esc fecha e o
+    // clique fora idem, a guarda is-active da MenuCamada)
+    btn.set_focusable(false);
     let menu = menu.clone();
     let argv: Vec<String> = argv.iter().map(|s| s.to_string()).collect();
     btn.connect_clicked(move |_| {
@@ -1509,16 +1550,22 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             }
         }
         Msg::BusGame(ativa) => {
-            // 1.0-110 T5 — O BADGE ROXO DO MODO DE JOGO (a diretriz: o
-            // ícone/badge acende NA HORA enquanto o modo vive — o botão
-            // nasce VISÍVEL com a classe .on da folha mestra: o fundo
-            // veste o acento da casa e o ícone branco lê-se DE LONGE)
+            // E191 T2 — O ESTADO REAL VESTE O ASSENTO (o toggle de 1
+            // clique: o botão vive SEMPRE — OFF ícone neutro, ON o .on
+            // roxo da folha mestra — e o TOOLTIP carrega a verdade do
+            // momento: o dono lê o que o clique vai fazer)
             let s = st.borrow_mut();
-            s.btn_game.set_visible(ativa);
+            s.btn_game.set_visible(true);
             if ativa {
                 s.btn_game.add_css_class("on");
+                s.btn_game.set_tooltip_text(Some(
+                    "Modo de jogo ATIVO — clique: desligar (volta ao equilíbrio)",
+                ));
             } else {
                 s.btn_game.remove_css_class("on");
+                s.btn_game.set_tooltip_text(Some(
+                    "Modo de jogo — clique: ligar (performance)",
+                ));
             }
         }
         Msg::Bus(cli) => {
@@ -1526,13 +1573,12 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             *st.borrow_mut().bus_cli.borrow_mut() = Some(cli);
         }
         Msg::Game(txt) => {
+            // E191 T2 — o pill de texto de era morre com o menu: o
+            // assento é o TOGGLE (sempre visível); o eco do CLI só
+            // confirma o estado no papel
+            let _ = txt;
             let s = st.borrow_mut();
-            s.btn_game.set_visible(txt.is_some());
-            if txt.is_some() {
-                s.btn_game.add_css_class("on");
-            } else {
-                s.btn_game.remove_css_class("on");
-            }
+            s.btn_game.set_visible(true);
         }
         Msg::Sinal(sig) => {
             if sig == libc::SIGUSR2 {
@@ -1599,7 +1645,7 @@ fn desenha_relogio(st: &Rc<RefCell<State>>) {
             m,
         ));
         s.clock_label.set_tooltip_text(Some(&format!(
-            "{:02}/{:02}/{} — clique: calendário · hover: calendário",
+            "{:02}/{:02}/{} — clique: calendário",
             agora.day_of_month(),
             agora.month(),
             agora.year()

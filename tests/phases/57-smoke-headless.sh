@@ -295,7 +295,7 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
     fi
 }
 abre_e_fecha "pick: o seletor direto (-T Teste)" "$BINS/craft-pick" -T "Teste" "Primeiro" "Segundo"
-abre_e_fecha "game: o menu do modo de jogo" craft-game menu
+abre_e_fecha "game: o CLI do modo de jogo segue vivo (o menu morreu na E191 — o toggle vive na barra)" craft-game menu
 abre_e_fecha "idle: o menu da trava automática" craft-idle menu
 
 # O CRAFT-DOCTOR na sessão viva (o elo argv0 vira o diagnóstico). Com o

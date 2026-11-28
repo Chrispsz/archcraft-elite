@@ -159,6 +159,47 @@ pub fn apaga() {
         .status();
 }
 
+/// E191 T1 — O RELUME DO IDLE (o BUG do rig: o OFF_MIN apagava as saídas
+/// com wlopm --off e o Resumed NUNCA religava — o monitor seguia "sem
+/// sinal" até o reboot). O caminho é o MESMO do despertar do sono (o
+/// display-recover da casa): o DPMS volta PRIMEIRO (wlopm contra saída
+/// desligada é no-op), o assento de 800ms re-treina o link do amdgpu e o
+/// craft-display recover + apply REAPLICA o modo/Hz/VRR do
+/// displays.conf POR SAÍDA VIVA (varredura dinâmica — DP-*/HDMI-*/eDP-*,
+/// nenhuma saída hardcoded). A thread própria liberta a despachante do
+/// fio Wayland (o recover é bloqueante — a fila do compositor segue).
+pub fn religa_telas() {
+    std::thread::Builder::new()
+        .name("elite-relume".into())
+        .spawn(|| {
+            eprintln!(
+                "elite-daemon: o input voltou com a tela apagada — RELUME (wlopm --on + craft-display recover/apply, E191)"
+            );
+            let _ = std::process::Command::new("wlopm")
+                .args(["--on", "*"])
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+            // o assento do link DP/HDMI do amdgpu (a MESMA pausa do
+            // despertar: o recover correndo COLADO no wlopm nascia antes
+            // da saída aceitar o modo)
+            std::thread::sleep(std::time::Duration::from_millis(800));
+            let _ = std::process::Command::new("/usr/local/bin/craft-display")
+                .arg("recover")
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+            let _ = std::process::Command::new("/usr/local/bin/craft-display")
+                .arg("apply")
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+        })
+        .ok();
+}
+
 /// 1.0-110 T3 — A CONEXÃO ZBUS SYSTEM COMPARTILHADA (a casa de era
 /// abria UMA conexão POR CHAMADA — o inibidores_seguram de cada Idled
 /// batido construía um fio NOVO ao logind; a conexão nasce UMA vez e

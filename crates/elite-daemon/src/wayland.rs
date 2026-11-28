@@ -403,6 +403,11 @@ struct Estado {
     notifier: Option<idle_mod::ext_idle_notifier_v1::ExtIdleNotifierV1>,
     /// a trava da vigília está acesa (a 2ª notificação conta DE travado)
     trava_armada: bool,
+    /// E191 T1 — A TELA ESTÁ APAGADA (o OFF_MIN de era apagava as
+    /// saídas e NINGUÉM religava no Resumed: o monitor ficava "sem
+    /// sinal" até o reboot; a bandeira acorda o RELUME — wlopm --on
+    /// + craft-display recover/apply — no input que volta)
+    tela_apagada: bool,
 }
 
 impl Estado {
@@ -706,6 +711,10 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                             arma_idle_ms(casa_idle::faltam_ms(conf.off_min, conf.lock_min), 1);
                         } else {
                             casa_idle::trava_e_apaga();
+                            // E191 T1 — o gesto único também apaga: o RELUME
+                            // do Resumed religa as saídas (o "sem sinal" de
+                            // era morre nos DOIS caminhos)
+                            estado.tela_apagada = true;
                         }
                         estado.trava_armada = true;
                         // o degrau de sempre: SUSPEND_MIN de travado (E60) — o
@@ -727,8 +736,12 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                 }
                 1 => {
                     // OFF_MIN bateu (o gesto separado): a tela apaga — o
-                    // lock já está de pé desde o LOCK_MIN
+                    // lock já está de pé desde o LOCK_MIN. E191 T1 — A
+                    // BANDEIRA DO RELUME acende: o Resumed que vier RELIGA
+                    // as saídas (wlopm --on + recover/apply — apagar sem
+                    // religar era "sem sinal" até o reboot)
                     casa_idle::apaga();
+                    estado.tela_apagada = true;
                     desarma_idle(notif);
                 }
                 _ => {
@@ -768,6 +781,19 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
             idle_mod::ext_idle_notification_v1::Event::Resumed => {
                 if *tipo == 0 {
                     estado.trava_armada = false;
+                }
+                // E191 T1 — O RELUME DO IDLE (o BUG do rig: o OFF_MIN apagava
+                // as saídas com wlopm --off e o Resumed NUNCA religava — a
+                // notificação do tipo-1 já fora DESARMADA ao disparar, o
+                // input do dono voltava e o monitor seguia "sem sinal" até
+                // o reboot). A bandeira tela_apagada é a memória: o input
+                // que acorda RELIGA TODAS as saídas (wlopm --on) e
+                // REAPLICA o arranjo do displays.conf (recover + apply — o
+                // modo/Hz/VRR do dono voltam por qualquer porta,
+                // DP-*/HDMI-*/eDP-* sem hardcode nenhum)
+                if estado.tela_apagada {
+                    estado.tela_apagada = false;
+                    casa_idle::religa_telas();
                 }
                 desarma_idle(notif);
                 reseta_idle();

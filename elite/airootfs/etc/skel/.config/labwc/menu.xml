@@ -186,6 +186,20 @@
     <item label="Limpeza">
       <action name="Execute" command="foot -T 'Limpar o sistema' -e craft-clean" />
     </item>
+    <!-- E191 T4 — AS FERRAMENTAS DEDICADAS, SEM MENU CASEIRO (a diretriz:
+         snapshots e telas são GUI REAIS, não tela de terminal vestida de
+         menu): o btrfs-assistant é o gerenciador de snapshots de repo
+         (SE presente no sistema abre; é AUR — NUNCA entra no depends da
+         casa; ausente, o toast honesto nomeia a fronteira — o
+         snapper/craft-rollback seguem como CLI de sempre). O wdisplays é
+         a porta das telas (o rótulo SEM Hz — o monitor do dono decide
+         a frequência, o menu nunca fixa spec de máquina). -->
+    <item label="Snapshots (Btrfs)">
+      <action name="Execute" command="sh -c 'command -v btrfs-assistant >/dev/null 2&gt;&amp;1 &amp;&amp; exec btrfs-assistant || exec notify-send -a Elite -u normal Snapshots &quot;O btrfs-assistant não está instalado (AUR) — o snapper/craft-rollback seguem no terminal&quot;'" />
+    </item>
+    <item label="Telas">
+      <action name="Execute" command="wdisplays" />
+    </item>
     <separator />
     <!-- E109 — AppImages… e Flatpaks… SAÍRAM (a ordem do dono: menus de
          comando não são 'pacotes realmente instalados no sistema'; a
@@ -225,10 +239,12 @@
         <!-- E106 — A EXECUÇÃO NATIVA (a ordem do dono: o painel do jogo
          roda como processo gráfico NATIVO — o craft-pick é a ÚNICA
          janela; o terminal foot preto de era, com o aviso de portal
-         e o sinal de hangup no fechar, sai da porta do dono de vez) -->
-<item label="Modo de jogo">
-      <action name="Execute" command="craft-game menu" />
-    </item>
+         e o sinal de hangup no fechar, sai da porta do dono de vez)
+         E191 T2 — O ITEM SAI DO MENU (a diretriz: o interruptor do
+         modo de jogo é o PRÓPRIO botão da barra — 1 clique liga
+         (governador performance + GPU + inibidor), o 2º desliga; o
+         craft-pick de era nunca mais é porta do jogo e o menu fica
+         o cardápio de AÇÕES DE SISTEMA de sempre) -->
     <!-- v1.6.1: presets do idle no fuzzel, efeito imediato, sem
          relogin. E124: 'Trava automática' entrou cortando o tempo;
          E125: os três pontinhos morrem — a palavra fica INTEIRA.

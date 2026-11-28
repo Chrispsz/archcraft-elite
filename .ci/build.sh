@@ -3254,7 +3254,7 @@ license=(GPL3)
 # binário; a dependência É a instalação do post-upgrade: o pacman entrega
 # o fastfetch NA MESMA transação da dose (rodar pacman dentro do hook de
 # transação seria deadlock no db.lck — a via canônica é o depends).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch network-manager-applet)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)

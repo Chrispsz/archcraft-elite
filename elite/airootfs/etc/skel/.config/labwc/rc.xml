@@ -741,19 +741,10 @@
          identifier="org.pulseaudio.pavucontrol"><action
          name="ToggleAlwaysOnTop" /></windowRule> -->
     <!-- Outro exemplo: <windowRule identifier="foot" skipTaskbar="yes" /> -->
-    <!-- 1.0-110 T4 — O NMTUI FLUTUANTE CENTRALIZADO (a diretriz: o clique
-         na rede abre o "Redes" de verdade — o nmtui no foot com app-id
-         PRÓPRIO craft-net-tui, para gerenciar Wi-Fi conectando apenas com
-         senha, cabo, VPN e DNS). O Nascimento é FLUTUANTE (nenhuma regra
-         Maximize casa o identifier) e a regra CENTRA no primeiro mapa
-         (labwc-config(5) §WINDOW RULES + labwc-actions(5): AutoPlace
-         policy="center" — "will always place windows at the center of
-         the active output"); o TAMANHO ~60% da tela mora no NASCIMENTO
-         do foot (-w 60%x60% — o próprio foot interpreta a porcentagem
-         do MONITOR, sem pixel cravado de rig nenhum). -->
-    <windowRule identifier="craft-net-tui" serverDecoration="yes">
-      <action name="AutoPlace" policy="center" />
-    </windowRule>
+    <!-- E191 T4 — A WINDOWRULE DO NMTUI DE ERA MORREU COM ELE (a
+         diretriz: a porta da rede é o nm-connection-editor SOB DEMANDA —
+         o editor GTK coloca a si próprio; o nmtui no foot com app-id
+         craft-net-tui não existe mais em NENHUMA porta da casa) -->
   </windowRules>
 
 </labwc_config>

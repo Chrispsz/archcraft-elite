@@ -1,15 +1,15 @@
 # ═════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · craft-net.desktop (1.0-110 — O NMTUI FLUTUANTE DA CASA)
+# Archcraft ELITE · craft-net.desktop (E191 T4 — O EDITOR DEDICADO DA CASA)
 # ────────────────────────────────────────────────────────────────────────
-# 1.0-110 T4 — A GAVETA LIMPA (a diretriz: apenas UMA entrada de rede no
-# craft-apps). O binário craft-net (o seletor de 1 clique de 1.0-109)
-# SEGUE VIVO como ferramenta de terminal; a ENTRADA da grade agora veste
-# o nmtui FLUTUANTE — o mesmo "Redes" que o clique no botão de rede da
-# barra abre: Wi-Fi conectando apenas com senha, cabo, VPN e DNS, na
-# janela foot centrada em ~60% da tela (a windowRule identifier
-# "craft-net-tui" do rc.xml centra; o foot veste o tamanho percentual).
-# O editor técnico nm-connection-editor ganhou NoDisplay (a sombra da
-# casa em /usr/local/share/applications) — a rede tem UM endereço só.
+# 1.0-110 T4 → E191 T4 — A GAVETA LIMPA segue com UM endereço de rede:
+# o nmtui flutuante de era cede o lugar ao EDITOR DEDICADO — o
+# nm-connection-editor (a GUI COMPLETA: senha de Wi-Fi, VPN/DNS,
+# ligar/desligar perfis) SOB DEMANDA: o binário abre, serve e MORRE
+# (o pacote network-manager-applet fornece o editor SEM o nm-applet
+# residente — o applet de bandeja NUNCA nasce na sessão da casa).
+# O nm-connection-editor.desktop do pacote (/usr/share) segue sombreado
+# pelo NoDisplay da casa em /usr/local/share/applications — a rede tem
+# UM endereço só na gaveta (este).
 # ═════════════════════════════════════════════════════════════════════════
 [Desktop Entry]
 Type=Application
@@ -18,12 +18,13 @@ Name=Redes
 Name[pt_BR]=Redes
 GenericName=Gerenciador de rede
 GenericName[pt_BR]=Gerenciador de rede
-Comment=Wi-Fi, cabo, VPN e DNS — o nmtui flutuante da casa
-Comment[pt_BR]=Wi-Fi, cabo, VPN e DNS — o nmtui flutuante da casa
-Keywords=network;wifi;ethernet;rede;sem fio;gerenciador;nmtui;
-Exec=foot --app-id=craft-net-tui -T Redes -w 60%x60% nmtui
+Comment=Wi-Fi, cabo, VPN e DNS — o editor de conexões
+Comment[pt_BR]=Wi-Fi, cabo, VPN e DNS — o editor de conexões
+Keywords=network;wifi;ethernet;rede;sem fio;gerenciador;conexões;
+Exec=nm-connection-editor
 Icon=preferences-system-network
 Terminal=false
 Categories=Network;Settings;
-StartupWMClass=craft-net-tui
+StartupNotify=true
+StartupWMClass=nm-connection-editor
 NoDisplay=false

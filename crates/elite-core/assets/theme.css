@@ -117,10 +117,10 @@
 /* 1.0-104 — O PRÓXIMO DA FAIXA (assento próprio de era). 1.0-109 §2.2 —
  * O ASSENTO MORRE COM O PILL ÚNICO (a diretriz: zero botões extras — o
  * scroll do próprio pill veste a faixa; a regra #nextbtn sai da pele). */
-/* 1.0-104 — O MODO DE JOGO ACENDE O ACENTO PRIMÁRIO (#a855f7 — a ordem
- * do dono: o indicador persistente lê-se de longe; o assento do jogo é
- * o acento da casa, o roxo da paleta). */
-#barbox #gamebtn image { color: @elite-accent; }
+/* 1.0-104 → E191 T2 — O ASSENTO DO JOGO É O INTERRUPTOR (a diretriz:
+ * 1 clique liga/desliga — OFF o ícone é NEUTRO @elite-text; ON o .on
+ * abaixo veste o acento na SUPERFÍCIE e o ícone branco lê-se DE LONGE). */
+#barbox #gamebtn image { color: @elite-text; }
 /* 1.0-110 T5 — O BADGE ROXO DO MODO DE JOGO (a diretriz: acender
  * ícone/badge na barra enquanto o modo vive): a classe .on veste o
  * acento na SUPERFÍCIE do assento — o ícone branco lê-se DE LONGE e o
@@ -163,10 +163,29 @@
  * teclado JAMAIS é dela, o primeiro clique nunca rouba foco; o ANEL
  * ROXO de foco morre no outline/box-shadow NONE dos estados
  * :focus/:focus-visible). */
-#pickwin button:focus,
-#menuwin button:focus {
+#pickwin button:focus {
   outline: 2px solid @elite-accent-strong;
   outline-offset: -2px;
+}
+/* E191 T3 — O FOCO DO CARDÁPIO MORRE (a diretriz: can-focus=false nos
+ * itens + outline NONE no #menuwin — o popup do ⏻ não sequestra o
+ * teclado das janelas de fundo e nunca nasce a caixa branca do Enter
+ * acidental; o #pickwin CONSERVA o seu: o filtro PRECISA do teclado) */
+#menuwin button:focus,
+#menuwin button:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* E191 T3 — O CABEÇALHO DE ORIGEM (o cardápio nomeia a mãe que o
+ * abriu — o texto-dim aponta a origem do gesto) */
+#menuwin #menu-cabecalho {
+  color: @elite-text-dim;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+  margin-bottom: 2px;
+  margin-left: 4px;
 }
 #dockbox button:focus,
 #dockbox button:focus-visible {

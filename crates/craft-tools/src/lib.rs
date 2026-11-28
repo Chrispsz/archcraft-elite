@@ -618,9 +618,11 @@ pub fn posiciona_menu(win: &gtk4::Window, ancora: &gtk4::Widget, no_fundo: bool)
         win.set_margin(gtk4_layer_shell::Edge::Bottom, raiz.height() + 6);
     } else {
         // a barra mora no TOPO: o menu desce ABAIXO do botão que o
-        // chamou (o fundo do botão + o respiro de 6px)
+        // chamou (o fundo do botão + o respiro — E191 T3: 4px de
+        // respiro na barra, 6px ficam na dock — a margem é arranjo
+        // fino, não layout)
         win.set_anchor(gtk4_layer_shell::Edge::Top, true);
-        win.set_margin(gtk4_layer_shell::Edge::Top, (b.y() + b.height()) as i32 + 6);
+        win.set_margin(gtk4_layer_shell::Edge::Top, (b.y() + b.height()) as i32 + 4);
     }
 }
 

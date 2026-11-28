@@ -23,7 +23,7 @@
 #      wlr-randr reconhecida;
 #   9. Rede sensível ao contexto: o cabo ativo alterna APENAS o device
 #      (nunca `nmcli networking off`, nunca animação de Wi-Fi), o
-#      direito do sem fio vira o RÁDIO e o esquerdo abre o nmtui.
+#      direito do sem fio vira o RÁDIO e o esquerdo abre o editor dedicado.
 #
 # A HONESTIDADE (a mesma escola das fases irmãs, lei L6/L10): o que o
 # ambiente não tem PULA com o réu nomeado (o Canal veste o toolchain e
@@ -141,7 +141,9 @@ file_has "rede: o publicador event-driven mora no daemon (o NM no system bus por
 file_has "rede: o julgamento puro (ethernet ativa vence · o offline é tipado)" "crates/elite-daemon/src/network.rs" 'fn julga_dispositivos'
 file_hasnt "rede: o NUNCA 'networking off' (o cabo vivo não derruba o rádio)" "crates/craft-bar-rs/src/ui.rs" '"networking", "off"'
 file_has "rede: o direito do SEM FIO vira o RÁDIO (a placa e o LED apagam)" "crates/craft-bar-rs/src/ui.rs" '"nmcli", "radio", "wifi", cmd'
-file_has "rede: a janela nmtui flutuante tem regra PRÓPRIA no rc.xml (centrada)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'identifier="craft-net-tui"'
+# E191 T4 — o nmtui flutuante MORREU em TODAS as portas (o editor
+# dedicado é o nm-connection-editor; a windowRule de era sai junto)
+file_hasnt "rede: a windowRule do craft-net-tui NÃO volta (o nmtui morreu nas portas)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'identifier="craft-net-tui"'
 file_has "rede: a gaveta exibe UMA entrada de rede (o editor técnico é sombra)" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop" 'NoDisplay=true'
 
 # ── 10. O BARRAMENTO VIVO SEM POLLING (a ponte e o cano da diretriz) ────
