@@ -1229,5 +1229,25 @@ file_has "idle-menu E191: o Bloquear tela agora (o Travar de era veste o nome da
 # T6 — O CARD DO FOOT (o logo Arch Linux do skel):
 file_has "fetch E191: o logo do card veste o Arch Linux (o emblema da base)" "$AIROOTFS/etc/skel/.config/fastfetch/config.jsonc" '"source": "arch"'
 
+
+# ══ E192 (1.0-110 · Commit 3/4) — DEFAULTS DO SISTEMA: O ROOT QUE ABRE ══
+# ══ JANELA, O CHAVEIRO À PROVA DE FALHA, O PONTEIRO FLAT + VRR E O PREFS ══
+# T1 — O LANÇADOR ÚNICO (o remendo por app morre com o default de sessão):
+file_has "rootgui E192: o lançador único existe (o alvo é o BINÁRIO REAL — gpartedbin antes do wrapper)" "$AIROOTFS/usr/local/bin/craft-root-gui" '/usr/bin/gpartedbin'
+file_has "rootgui E192: a GDK veste o XWayland (WAYLAND_DISPLAY nunca viaja — o socket do dono é 0700)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'GDK_BACKEND=x11'
+file_has "rootgui E192: o loop é recusado na porta (o alvo nunca é o próprio lançador)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'loop recusado'
+file_has "rootgui E192: o .desktop da casa roteia pelo lançador único" "$AIROOTFS/usr/local/share/applications/gparted.desktop" 'Exec=/usr/local/bin/craft-root-gui gparted %f'
+file_has "rootgui E192: o ouvidor do XWayland no daemon (a autorização da sessão INTEIRA por evento)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(xwayland::thread)'
+file_has "rootgui E192: o xhost é +si:localuser:root (NUNCA +all — ServerInterpreted, sem rede)" "crates/elite-daemon/src/xwayland.rs" '"+si:localuser:root"'
+file_has "rootgui E192: a dose colhe o override de era no \$HOME vivo (o lançador único nunca é vencido)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gparted.desktop de era COLHIDO'
+# T2 — O CHAVEIRO À PROVA DE FALHA (o 'problema de chaves' morre na porta):
+file_has "keyring E192: o populate ANTES da transação (idempotente, sem rede — as chaves instaladas semeiam)" "$AIROOTFS/usr/local/bin/elite-dose" 'pacman-key --populate archlinux cachyos'
+file_has "keyring E192: a espera do lock na porta da cura (a elite-keyring-fix NUNCA colide — quem chega 2º espera)" "$AIROOTFS/usr/local/bin/elite-dose" 'garante_keyring() {'
+file_has "keyring E192: o canal veste a porta (o gate antes do pacman -Sy da casa)" "$AIROOTFS/usr/local/bin/elite-dose" 'o chaveiro POVOADO antes da transação'
+file_has "keyring E192: a semanal veste a porta idem (a MESMA lei das automáticas)" "$AIROOTFS/usr/local/bin/elite-dose" 'o chaveiro POVOADO antes da semanal idem'
+file_has "keyring E192: a porta manual veste a porta idem (o dono nunca vê 'unknown trust' como resposta)" "$AIROOTFS/usr/local/bin/elite-dose" 'o chaveiro POVOADO antes da porta do dono'
+file_has "keyring E192: o LocalFileSigLevel = Optional na ISO (o pacman -U do testing sem loop de assinatura)" "elite/fragments/elite-customize.sh" 'LocalFileSigLevel = Optional'
+file_has "keyring E192: o LocalFileSigLevel no rig vivo pela transação (validado pelo pacman-conf, com backup)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'LocalFileSigLevel = Optional'
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

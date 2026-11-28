@@ -362,6 +362,29 @@ run_root() {
     if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi
 }
 
+# E192 T2 — O CHAVEIRO À PROVA DE FALHA (o 'problema de chaves' morre na
+# PORTA da transação): ANTES de QUALQUER pacman -U/-S dos caminhos de
+# update da casa (canal/sistema/manual), o keyring tem de estar POVOADO —
+# um gnupg vazio/parcial transforma a dose inteira no loop 'signature
+# from … is unknown trust' que só o dono na mão curava. A cura é
+# IDEMPOTENTE e BARATA (populate local, sem rede — os pacotes de keyring
+# INSTALADOS semeiam o gnupg; a atualização das CHAVES continua sendo do
+# elite-keyring-fix.timer/craft-fix-keys de sempre) e espera o lock ANTES
+# de tocar no chaveiro (craft-keyring-wait — a elite-keyring-fix NUNCA
+# colide com a transação: quem chega segundo espera, a lei E58/E29).
+garante_keyring() {
+    [ -x /usr/local/bin/craft-keyring-wait ] && /usr/local/bin/craft-keyring-wait
+    if ! command -v pacman-key >/dev/null 2>&1; then
+        return 0
+    fi
+    if run_root pacman-key --populate archlinux cachyos >/dev/null 2>&1; then
+        ulog "keyring: populate archlinux+cachyos OK (idempotente — a dose nunca morre no 'unknown trust')"
+    else
+        ulog "keyring: populate recusado (gnupg estranho?) — a transação segue; a cura completa é do elite-keyring-fix de sempre"
+    fi
+    return 0
+}
+
 # E93 — A CLASSE ÓRFÃO ENSINA (a porta de papel permanece para a subclasse
 # que a cura NÃO pode tocar: arquivo COM dono de outro pacote).
 ensina_orfao() {
@@ -1202,6 +1225,9 @@ if [[ "${1:-}" == "--canal" ]]; then
     canal_rc=0
     canal_round=0
     ERRCAP="$(mktemp "${TMPDIR:-/tmp}/elite-canal-err.XXXXXX")"
+    # E192 T2 — o chaveiro POVOADO antes da transação (o 'unknown trust' morre
+    # na porta; idempotente, sem rede — populate local das chaves instaladas)
+    garante_keyring
     while :; do
         canal_rc=0
         run_root pacman -Sy --needed --noconfirm \
@@ -1376,6 +1402,9 @@ if [[ "${1:-}" == "--sistema" ]]; then
     sys_rc=0
     sys_round=0
     ERRCAP="$(mktemp "${TMPDIR:-/tmp}/elite-sys-err.XXXXXX")"
+    # E192 T2 — o chaveiro POVOADO antes da semanal idem (a mesma porta das
+    # irmãs: nenhuma transação da casa nasce com o gnupg vazio)
+    garante_keyring
     while :; do
         sys_rc=0
         run_root pacman -Syu --needed --noconfirm \
@@ -1497,6 +1526,9 @@ if [ -n "$_npend" ] && [ "$_npend" -gt 0 ]; then
 fi
 ERRCAP="$(mktemp "${TMPDIR:-/tmp}/elite-err.XXXXXX")"
 manual_round=0
+# E192 T2 — o chaveiro POVOADO antes da porta do dono (a MESMA lei das
+# automáticas: o 'problema de chaves' nunca é resposta de dose)
+garante_keyring
 while :; do
     manual_rc=0
     if [ -n "$_alvo" ]; then

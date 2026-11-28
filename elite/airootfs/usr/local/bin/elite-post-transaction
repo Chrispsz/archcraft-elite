@@ -651,4 +651,44 @@ elif command -v systemctl >/dev/null 2>&1; then
     fi
 fi
 
+# ── 16. E192 T2 — O PACMAN -U DA CASA NO RIG VIVO (a coerência do canal ────
+#      testing: um .pkg.tar.zst baixado da prerelease instala pelo -U SEM
+#      o loop 'missing required signature' — o LocalFileSigLevel herdado
+#      do SigLevel Required de fábrica cobrava assinatura que o repo da
+#      casa NÃO tem, SigLevel Never de sempre). Idempotente por grep-gate
+#      (presente = no-op silencioso); a linha mora no bloco [options] e a
+#      fronteira é EXATA: só pacotes LOCAIS, os repos remotos seguem com
+#      a política de cada um. A ISO nova nasce com ela pelo
+#      elite-customize [E192 T2]; o rig instalado recebe AQUI, na
+#      transação — sem comando manual (a lei §4).
+if [ -f /etc/pacman.conf ] && ! grep -q '^LocalFileSigLevel' /etc/pacman.conf 2>/dev/null; then
+    _bak_pc="/etc/pacman.conf.bak-elite-e192"
+    [ -f "$_bak_pc" ] || cp -p /etc/pacman.conf "$_bak_pc" 2>/dev/null || true
+    awk '
+        !inserido && /^\[/ {
+            if ($0 == "[options]") { print; print "LocalFileSigLevel = Optional"; inserido = 1; next }
+        }
+        { print }
+    ' /etc/pacman.conf > /etc/pacman.conf.elite-lfs 2>/dev/null
+    # a validação: o parser do PRÓPRIO pacman (pacman-conf lê o conf inteiro
+    # e recusa arquivo torto; ausente na máquina exótica, a inserção é
+    # MECÂNICA — uma linha logo após [options] — e o grep acima já provou
+    # o conteúdo)
+    _lfs_valido=1
+    if command -v pacman-conf >/dev/null 2>&1; then
+        pacman-conf --config /etc/pacman.conf.elite-lfs >/dev/null 2>&1 || _lfs_valido=0
+    fi
+    if [ -s /etc/pacman.conf.elite-lfs ] \
+        && [ "$_lfs_valido" = 1 ] \
+        && grep -q '^LocalFileSigLevel = Optional' /etc/pacman.conf.elite-lfs; then
+        if mv -f /etc/pacman.conf.elite-lfs /etc/pacman.conf 2>/dev/null; then
+            tlog "keyring E192: LocalFileSigLevel = Optional no [options] do pacman.conf (o pacman -U do canal testing instala sem o loop de assinatura; repos remotos intocados — backup em $(basename "$_bak_pc"))"
+        fi
+    else
+        rm -f /etc/pacman.conf.elite-lfs 2>/dev/null || true
+        tlog "keyring E192: o pacman.conf novo NÃO validou no pacman-conf — o conf do dono fica (a próxima transação re-tenta)"
+    fi
+    unset _bak_pc _lfs_valido
+fi
+
 exit 0

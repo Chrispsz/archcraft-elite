@@ -167,6 +167,17 @@ grep -q '^Color' /tmp/elite-pc-options \
 # /usr/share/man do DISCO; este evita escrever para depois apagar.
 grep -q '^NoExtract' /tmp/elite-pc-options \
     || printf 'NoExtract = usr/share/man/* usr/share/doc/* usr/share/gtk-doc/* usr/share/info/*\n' >> /tmp/elite-pc-options
+# [E192 T2] O PACMAN -U DA CASA NÃO MORRE EM 'UNKNOWN TRUST': o
+#      LocalFileSigLevel comanda a verificação de pacotes LOCAIS (o -U de
+#      um .pkg.tar.zst baixado do canal testing da prerelease); herdando o
+#      SigLevel Required de fábrica, o pacman -U de pacote SEM .sig
+#      estourava 'missing required signature' e a casa não assina o repo
+#      (SigLevel Never no [elite-local] — a coerência: o mesmo pacote
+#      que instala pelo repo -S tem de instalar pelo -U local). Optional
+#      é a fronteira EXATA: só pacotes locais; os repos remotos seguem
+#      com a política de cada um (a casa Never, o Arch Required).
+grep -q '^LocalFileSigLevel' /tmp/elite-pc-options \
+    || printf 'LocalFileSigLevel = Optional\n' >> /tmp/elite-pc-options
 {
     cat /tmp/elite-pc-options
     cat <<'EOL'
