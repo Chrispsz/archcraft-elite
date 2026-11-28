@@ -725,7 +725,10 @@ file_has "css: a lista do seletor veste o nó real do ListBox (o listview de era
 file_has "terminal: o craft-help pausa no Enter (o mapa não some)" "crates/craft-tools/src/bin/craft-help.rs" 'Pressione Enter para fechar'
 file_has "terminal: o craft-update pausa no Enter (o veredito não some)" "crates/craft-tools/src/bin/craft-update.rs" 'Pressione Enter para fechar'
 # o cancelamento do pkexec é silêncio (o 126 não é erro):
-file_has "pkexec: o rc 126 (senha cancelada) sai calado (o toast de era morreu)" "$AIROOTFS/usr/local/bin/elite-gparted" 'ne 126'
+# E192 T1 — o lançador único é o craft-root-gui (o elite-gparted vira ponte
+# fina; o contrato da gramática do rc mora no mecanismo único)
+file_has "pkexec: o rc 126 (senha cancelada) sai calado (o toast de era morreu)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'ne 126'
+file_has "pkexec: o elite-gparted é a PONTE FINA do lançador único (E192 — um mecanismo só)" "$AIROOTFS/usr/local/bin/elite-gparted" 'exec /usr/local/bin/craft-root-gui gparted'
 # o greeter REAL no rig (cmp manda, sem trava de SHA único) + o cursor:
 file_has "greeter: o juízo é POR CONTEÚDO (cmp — o SHA único morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cmp -s "$_GREET_SRC" "$_GREET_DST"'
 file_has "greeter: o kde_settings.conf do Bibata viaja no pacote" "$BS" '/usr/local/share/elite/sddm/kde_settings.conf'

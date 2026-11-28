@@ -57,6 +57,10 @@ mod nucleo;
 mod scan;
 mod supervise;
 mod wayland;
+// E192 T1 — O ROOT VESTIDO NA SESSÃO (o ouvidor do XWayland: a
+// autorização `xhost +si:localuser:root` veste no EVENTO do socket — o
+// default da sessão inteira, re-aplicado se a ponte renascer)
+mod xwayland;
 mod workspace;
 
 const VERSION: &str = "2.2.0";
@@ -612,12 +616,18 @@ fn main() {
             // com retry curto (3 passadas de 1.5s — o do_apply reconcilia
             // por dentro; a passada extra é no-op quando tudo confere).
             std::thread::spawn(thread_display_boot);
+            // E192 T1 — O DEFAULT DA SESSÃO: o ouvidor do XWayland autoriza
+            // o root LOCAL no servidor X da ponte assim que ele sobe (e em
+            // TODO renascimento) — UM mecanismo só para TODA GUI root da
+            // casa (o craft-root-gui nasce vestido; o remendo por app morre)
+            std::thread::spawn(xwayland::thread);
             eprintln!(
                 "elite-daemon session: ouvidores no ar (bus.sock + wayland \
                  nativo + mpris + áudio + netlink som/drm + bluetooth + rede \
                  NM por evento + discos UDisks2 por evento + logind \
                  sono/unlock + wake-guard pré-sono \
-                 + re-aplicação do monitor do boot)"
+                 + re-aplicação do monitor do boot \
+                 + autorização root no XWayland)"
             );
             match supervise::run_session() {
                 Ok(()) => std::process::exit(0),

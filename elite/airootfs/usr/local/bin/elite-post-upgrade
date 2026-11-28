@@ -1368,6 +1368,20 @@ EOF
         rm -f "$_rctmp" 2>/dev/null || true
     fi
     unset _rcxml _rctmp
+    # ── E192 T1 — A MIGRAÇÃO DO OVERRIDE DE ROOT NO $HOME VIVO (o lança- ──
+    #      dor único da casa é o craft-root-gui: o remendo por app de era
+    #      NÃO pode continuar vencendo o /usr/local/share da casa na frente
+    #      do XDG_DATA_DIRS). O override do dono que aponta para OUTRO
+    #      destino é domínio dele, intocado; o que aponta para o bin de
+    #      ERA (elite-gparted no Exec) é a fábrica velha da casa — colhido
+    #      com voz (o /usr/local/share do pacote veste embaixo).
+    _dskdir="$_hdir/.local/share/applications"
+    if [ -f "$_dskdir/gparted.desktop" ] \
+        && grep -q 'elite-gparted' "$_dskdir/gparted.desktop" 2>/dev/null; then
+        rm -f "$_dskdir/gparted.desktop" 2>/dev/null \
+            && tlog "skel $_auid: .local gparted.desktop de era COLHIDO (o lançador único é o craft-root-gui — o override da casa no /usr/local/share veste)"
+    fi
+    unset _dskdir
 done
 unset _hdir _auid _heal_out _hl
 

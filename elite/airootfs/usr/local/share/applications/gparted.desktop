@@ -9,8 +9,10 @@
 # upstream (em /usr/share/applications) segue lá, INTOCADO — este arquivo
 # é a MESMA desktop-id na frente do XDG_DATA_DIRS (/usr/local/share vem
 # PRIMEIRO no environment da sessão labwc), então dock, gaveta e fuzzel
-# resolvem gparted.desktop para AQUI, e o Exec veste o root com a sessão
-# antes de ele nascer (elite-gparted: pkexec env + WAYLAND_DISPLAY).
+# resolvem gparted.desktop para AQUI, e o Exec roteia pelo LANÇADOR ÚNICO
+# da casa — E192 T1: craft-root-gui (o default de sessão autoriza o root
+# no XWayland pelo daemon; o elite-gparted de era era o remendo por app
+# e virou ponte fina).
 # StartupWMClass=gparted casa a janela aberta de volta no botão da dock
 # (o indicador/acordo de foco fala o APP — a mesma gramática E94).
 # ═════════════════════════════════════════════════════════════════════════
@@ -19,7 +21,7 @@ Name=GParted
 GenericName=Partition Editor
 Comment=Create, reorganize, and delete partitions (opens with the live session — the house dresses root for Wayland)
 Comment[pt_BR]=Cria, reorganiza e exclui partições (abre na sessão viva — o root vestido para o Wayland)
-Exec=/usr/local/bin/elite-gparted %f
+Exec=/usr/local/bin/craft-root-gui gparted %f
 Icon=gparted
 Terminal=false
 Type=Application

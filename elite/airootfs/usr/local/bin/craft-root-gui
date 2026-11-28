@@ -1,0 +1,173 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# craft-root-gui — O ROOT QUE ABRE JANELA (E192 T1 — o default da sessão)
+# ─────────────────────────────────────────────────────────────────────────
+# O BUG DE CLASSE: `pkexec gparted` pede a senha, a senha PASSA… e a janela
+# NUNCA nasce — o pkexec entrega ao root um ambiente LIMPO por lei e o
+# Wayland bloqueia root por desenho (o wayland-0 é 0700 do dono: o root não
+# tem credencial nenhuma no socket do dono). A casa já curava isso POR APP
+# (o elite-gparted de E95→E138, remendo por aplicativo); E192 veste UM
+# DEFAULT DE SESSÃO e UM LANÇADOR ÚNICO:
+#
+#   1. A AUTORIZAÇÃO É DA SESSÃO INTEIRA: o elite-daemon (xwayland.rs)
+#      escuta o socket do XWayland NO EVENTO (inotify em /tmp/.X11-unix) e
+#      veste `xhost +si:localuser:root` assim que ele sobe — idempotente,
+#      RE-APLICADO se o XWayland renascer. NUNCA `+all` (root é confiável;
+#      o resto do mundo não — ServerInterpreted, sem rede, sem wildcard).
+#      UM mecanismo só, não N remendos por app.
+#   2. ESTE BIN é o LANÇADOR ÚNICO da casa para GUI root: `craft-root-gui
+#      <cmd> [args…]` — via pkexec, com GDK_BACKEND=x11, DISPLAY
+#      preservado, WAYLAND_DISPLAY REMOVIDO (o root não usa o socket do
+#      dono — a GDK do root morre no wayland-0 0700; o XWayland é a ponte
+#      dele) e XAUTHORITY quando precisar. O elite-gparted vira ponte
+#      fina para AQUI (um mecanismo só); os .desktop de root da casa
+#      (gparted e o que vier) roteiam TODOS por este bin.
+#
+# O RC DE ACORDO COM O PRÓPRIO pkexec (man pkexec, a lição E138): 127 =
+# autorização não obtida (senha recusada/agente falhou); 126 = o diálogo
+# foi FECHADO (escolha do dono — silêncio, E150). Só erro REAL gera
+# notificação (notify-send — a central swaync veste) e papel.
+#
+# uso:      craft-root-gui <cmd> [args…] — a senha é pedida UMA vez (polkit)
+# ex.:      craft-root-gui gparted        (o que o gparted.desktop chama)
+# bin:      /usr/local/bin/craft-root-gui
+# seams:    ELITE_PKEXEC_BIN (default pkexec), ELITE_ROOT_GUI_BIN (alvo
+#           explícito — a suíte julga sem o app instalado),
+#           ELITE_X11_UNIX_DIR (default /tmp/.X11-unix) e ELITE_NOTIFY_BIN
+#           (default notify-send) — as portas de prova da vestimenta.
+# ═══════════════════════════════════════════════════════════════════════════
+set -eu
+
+uso() {
+    printf '%s\n' \
+        'uso: craft-root-gui <cmd> [args…] — abre uma GUI root na sessão viva' \
+        '     (Wayland e XWayland): display descoberto na hora, o root nasce' \
+        '     vestido com o fio do usuário pelo XWayland.' \
+        '' \
+        '  ex.: craft-root-gui gparted' \
+        '' \
+        '  a senha é pedida UMA vez pelo agente polkit da sessão;' \
+        '  fechar o diálogo (126) é silêncio; falha real gera notificação' \
+        '  — o clique nunca é mudo.'
+    exit 0
+}
+case "${1:-}" in -h|--help|uso) uso ;; esac
+if [ "${1:-}" = "" ]; then
+    printf 'craft-root-gui: falta o comando (ex.: craft-root-gui gparted)\n' >&2
+    exit 1
+fi
+CMD="$1"
+shift
+
+# ── O ALVO: o BINÁRIO REAL, nunca um wrapper que re-eleva ─────────────────
+# (o gparted de era é a prova: o /usr/bin/gparted só decide ELEVAÇÃO e, já
+# root, executaria gpartedbin do mesmo jeito — o alvo direto pouça a volta;
+# cada app pode ter o seu "bin real" e o caminho genérico cobre o resto)
+ALVO="${ELITE_ROOT_GUI_BIN:-}"
+if [ -z "$ALVO" ]; then
+    case "$CMD" in
+        gparted)
+            for cand in /usr/bin/gpartedbin /usr/bin/gparted; do
+                [ -x "$cand" ] && ALVO="$cand" && break
+            done
+            ;;
+    esac
+fi
+if [ -z "$ALVO" ]; then
+    # o caminho genérico: comando absoluto ou do PATH
+    case "$CMD" in
+        /*) ALVO="$CMD" ;;
+        *)  ALVO="$(command -v "$CMD" 2>/dev/null || true)" ;;
+    esac
+fi
+case "$ALVO" in
+    */craft-root-gui|craft-root-gui|*/elite-gparted|elite-gparted)
+        printf 'craft-root-gui: o alvo resolveu para este próprio bin — loop recusado\n' >&2
+        exit 1 ;;
+esac
+if [ -z "$ALVO" ] || [ ! -x "$ALVO" ]; then
+    printf 'craft-root-gui: o binário de "%s" não existe — instale-o primeiro\n' "$CMD" >&2
+    exit 1
+fi
+
+PKEXEC_BIN="${ELITE_PKEXEC_BIN:-pkexec}"
+if ! command -v "$PKEXEC_BIN" >/dev/null 2>&1; then
+    printf 'craft-root-gui: o %s não existe — sem ele não há root vestido\n' "$PKEXEC_BIN" >&2
+    exit 1
+fi
+
+# ── O DISPLAY: o env da sessão vence; senão o socket VIVO do XWayland ────
+# (o socket precisa existir AGORA — número gravado no /tmp não é prova)
+DISP="${DISPLAY:-}"
+if [ -z "$DISP" ]; then
+    X11DIR="${ELITE_X11_UNIX_DIR:-/tmp/.X11-unix}"
+    if [ -d "$X11DIR" ]; then
+        for s in "$X11DIR"/X*; do
+            [ -S "$s" ] || continue
+            n="${s##*/}"; n="${n#X}"
+            case "$n" in ''|*[!0-9]*) continue ;; esac
+            DISP=":$n"
+            break
+        done
+    fi
+fi
+if [ -z "$DISP" ]; then
+    printf 'craft-root-gui: nenhum XWayland vivo (socket em %s ausente) — sem ponte para o root\n' \
+        "${ELITE_X11_UNIX_DIR:-/tmp/.X11-unix}" >&2
+    exit 1
+fi
+
+# ── O XAUTHORITY: a credencial do USUÁRIO que o root vai vestir ───────────
+# (a autorização da sessão inteira é o xhost do daemon; o cookie é o CINTO
+# extra — belt and suspenders, a mesma escada provada do elite-gparted)
+XA="${XAUTHORITY:-}"
+if [ -z "$XA" ]; then
+    RT="${XDG_RUNTIME_DIR:-/run/user/$(id -u 2>/dev/null || echo 0)}"
+    for cand in "$HOME/.Xauthority" "$RT/.Xauthority"; do
+        [ -f "$cand" ] && { XA="$cand"; break; }
+    done
+    if [ -z "$XA" ]; then
+        for cand in "$RT"/.Xauthority-*; do
+            [ -f "$cand" ] && { XA="$cand"; break; }
+        done
+    fi
+fi
+
+# ── A VESTIMENTA: cada variável viaja EXPLÍCITA (o pkexec entrega um
+# ambiente LIMPO — o que não é nomeado não atravessa) e só entra na lista o
+# valor NÃO-VAZIO. WAYLAND_DISPLAY NÃO VIAJA (o root não usa o socket do
+# dono — 0700; o GDK_BACKEND=x11 veste a GDK na ponte do XWayland). A
+# montagem é por PREPEND em ordem reversa: $@ nasce os argumentos do
+# usuário e cada peça entra NA FRENTE (um só set -- por peça).
+set -- "$ALVO" "$@"
+[ -n "$XA" ]                   && set -- "XAUTHORITY=$XA" "$@"
+[ -n "$DISP" ]                 && set -- "DISPLAY=$DISP" "$@"
+set -- "GDK_BACKEND=x11" "$@"
+[ -n "${XDG_SESSION_TYPE:-}" ] && set -- "XDG_SESSION_TYPE=$XDG_SESSION_TYPE" "$@"
+[ -n "${XDG_RUNTIME_DIR:-}" ]  && set -- "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "$@"
+set -- env "$@"
+
+# ── A CHAMADA: ESPERA o rc — o clique nunca é mudo (feedback só no erro
+# REAL; 126 = o dono fechou o diálogo = escolha, silêncio — E150). O
+# stderr do root cai num mktemp do usuário (o root escreve, o dono lê).
+errf="$(mktemp "${TMPDIR:-/tmp}/elite-root-gui.XXXXXX" 2>/dev/null)" || errf=/dev/null
+rc=0
+"$PKEXEC_BIN" "$@" 2>"$errf" || rc=$?
+if [ "$rc" -ne 0 ] && [ "$rc" -ne 126 ]; then
+    motivo="terminou com erro (rc=$rc)"
+    [ "$rc" -eq 127 ] && motivo="a senha foi recusada ou a autorização foi negada — tente de novo"
+    det=""
+    [ -s "$errf" ] && det="$(tail -c 200 "$errf" 2>/dev/null | tr '\n' ' ')"
+    NOT="${ELITE_NOTIFY_BIN:-notify-send}"
+    if command -v "$NOT" >/dev/null 2>&1; then
+        "$NOT" -u normal -t 6000 "$CMD" \
+            "Não abriu: $motivo${det:+ · último erro: $det}" >/dev/null 2>&1 || true
+    fi
+    # o papel da família (uma linha por erro REAL — nunca spam por tick)
+    BL="${XDG_CACHE_HOME:-$HOME/.cache}/elite/bars.log"
+    ( mkdir -p "${BL%/*}" 2>/dev/null
+      printf '[%s] craft-root-gui: FALHOU cmd=%s rc=%s · display=%s · xauth=%s\n' \
+          "$(date '+%F %T')" "$CMD" "$rc" "$DISP" "${XA:-nenhum}" >>"$BL" ) 2>/dev/null || true
+fi
+[ "$errf" = /dev/null ] || rm -f "$errf" 2>/dev/null || true
+exit "$rc"
