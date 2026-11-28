@@ -686,12 +686,19 @@
     </context>
   </mouse>
 
-  <!-- Desktop (Aula F75 Max): mouse — tap é irrelevante; ajuste ao gosto -->
+  <!-- Desktop (Aula F75 Max) + E192 T3 — A CALIBRAÇÃO COMPETITIVA UNIVERSAL:
+       o ponteiro LINEAR por padrão (accelProfile flat + pointerSpeed 0.0):
+       sem curva de aceleração, o movimento da mão é o movimento do cursor
+       1:1 — a precisão que o jogo competitivo exige e o desktop ganha de
+       graça. O adaptive de fábrica (a curva) fica a UM clique de distância
+       no craft-prefs (a preferência é do dono, aplicada na hora pelo
+       reconfigure do próprio labwc). Sem hardcode de máquina: a regra é
+       do CATEGORY default — TODO ponteiro da casa veste a mesma curva. -->
   <libinput>
     <device category="default">
       <tap>yes</tap>
-      <!-- <naturalScroll>no</naturalScroll> -->
-      <!-- <pointerSpeed>0.0</pointerSpeed> -->
+      <accelProfile>flat</accelProfile>
+      <pointerSpeed>0.0</pointerSpeed>
       <!-- <disableWhileTyping>yes</disableWhileTyping> -->
     </device>
   </libinput>

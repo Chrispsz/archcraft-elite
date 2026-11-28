@@ -579,6 +579,19 @@ modo_do_conf() {
     }' "$CONF" 2>/dev/null
 }
 
+# E192 T3 — o VRR PERSISTIDO da saída no displays.conf (vazio = a saída não
+# fala; o estado vivo segue — o conf só manda o que o dono escolheu). O mesmo
+# campo que o apply já veste (--adaptive-sync on/off) agora veste TAMBÉM no
+# recover: o ciclo do link pós-sono/OFF_MIN devolve a saída COM o VRR do
+# dono, não com o default do driver.
+adaptive_do_conf() {
+    [ -s "$CONF" ] || return 0
+    awk -F'|' -v n="$1" '$1 == n {
+        for (i = 2; i <= NF; i++)
+            if ($i ~ /^adaptive:/) { sub(/^adaptive:/, "", $i); print $i; exit }
+    }' "$CONF" 2>/dev/null
+}
+
 # o modo ATUAL da saída no estado vivo (a rede quando o conf não fala)
 modo_do_estado() {
     parse_state | awk -F'|' -v n="$1" '$1 == n {
@@ -614,16 +627,35 @@ do_recover() {
         # re-treina o link sem inventar resolução)
         modo="$(modo_do_conf "$nome")"
         [ -n "$modo" ] || modo="$(modo_do_estado "$nome")"
+        # E192 T3 — o VRR do dono no ciclo do link (adaptive:enabled|disabled
+        # do displays.conf — CONFIRMADO na versão vendida: o wlr-randr 0.5 do
+        # rig aceita --adaptive-sync on e recusa o off com o erro NOMEADO
+        # 'invalid adaptive sync state: off' — o MESMO caminho e a MESMA
+        # queda do apply de E117 vestem aqui: recusa nomeada = o flag morre
+        # da linha e o ciclo RE-RODA com o resto — modo/link primeiro, VRR
+        # quando o servidor aceita)
+        _rec_args=""
+        case "$(adaptive_do_conf "$nome")" in
+            enabled)  _rec_args="--adaptive-sync on" ;;
+            disabled) _rec_args="--adaptive-sync off" ;;
+        esac
         # 1) OFF — best-effort (o ciclo é a cura, não o estado final)
         timeout "$RANDR_T" "$RANDR" --output "$nome" --off >/dev/null 2>&1 || true
         # 2) A PAUSA DE ESTABILIZAÇÃO do link (a MESMA de 1s do ciclo
         #    off→on do hook E75 — a constante da casa, respeitada)
         sleep 1
         # 3) ON com o modo (persistido ou atual) — o link re-treina com
-        #    uma troca REAL de modo, a resolução e os Hz do dono voltam
+        #    uma troca REAL de modo, a resolução e os Hz do dono voltam;
+        #    com o VRR persistido na MESMA linha quando o servidor aceita
         if [ -n "$modo" ]; then
-            if timeout "$RANDR_T" "$RANDR" --output "$nome" --on --mode "$modo" >/dev/null 2>&1; then
-                dlog "recover: $nome — ciclo off→1s→on --mode $modo (o link re-treina com o modo do dono)"
+            _rec_rc=0
+            _rec_err="$(timeout "$RANDR_T" "$RANDR" --output "$nome" --on --mode "$modo" $_rec_args 2>&1 1>/dev/null)" || _rec_rc=$?
+            if [ "$_rec_rc" -ne 0 ] && printf '%s' "$_rec_err" | grep -q 'invalid adaptive sync state'; then
+                _rec_rc=0
+                _rec_err="$(timeout "$RANDR_T" "$RANDR" --output "$nome" --on --mode "$modo" 2>&1 1>/dev/null)" || _rec_rc=$?
+            fi
+            if [ "$_rec_rc" -eq 0 ]; then
+                dlog "recover: $nome — ciclo off→1s→on --mode $modo${_rec_args:+ $_rec_args} (o link re-treina com o modo E o VRR do dono)"
             else
                 dlog "FALHA: recover $nome --on --mode $modo (rc≠0 — o modo pode ter saído do EDID; o apply da casa segue de rede)"
             fi

@@ -1382,6 +1382,34 @@ EOF
             && tlog "skel $_auid: .local gparted.desktop de era COLHIDO (o lançador único é o craft-root-gui — o override da casa no /usr/local/share veste)"
     fi
     unset _dskdir
+    # ── E192 T3 — A MIGRAÇÃO DO PONTEIRO LINEAR NO rc.xml VIVO (a cali- ────
+    #      bração competitiva universal chega ao rig instalado: accelProfile
+    #      flat + pointerSpeed 0.0 no <libinput> do CATEGORY default). ÚNICA
+    #      vez, grep-gated (rc.xml que já fala accelProfile é domínio do
+    #      dono, intocado), COM BACKUP — a inserção é DENTRO do bloco do
+    #      device default, logo após o <tap>; sem <libinput> no arquivo é
+    #      domínio do dono também (nada nasce de força).
+    _rcxml2="$_hdir/.config/labwc/rc.xml"
+    if [ -f "$_rcxml2" ] && grep -q '<libinput>' "$_rcxml2" 2>/dev/null \
+        && ! grep -q 'accelProfile' "$_rcxml2" 2>/dev/null; then
+        _rctmp2="$(mktemp 2>/dev/null || echo /tmp/elite-rc2.$$.tmp)"
+        if awk '
+            { print }
+            /<device category="default">/ {
+                print "      <accelProfile>flat</accelProfile>"
+                print "      <pointerSpeed>0.0</pointerSpeed>"
+            }
+        ' "$_rcxml2" >"$_rctmp2" 2>/dev/null && [ -s "$_rctmp2" ]; then
+            if cp -p "$_rcxml2" "$_rcxml2.bak-elite-flat" 2>/dev/null \
+                && cat "$_rctmp2" >"$_rcxml2" 2>/dev/null; then
+                tlog "skel $_auid: labwc/rc.xml MIGRADO (o ponteiro veste flat + speed 0.0 — a precisão 1:1 de E192 T3; backup em rc.xml.bak-elite-flat)"
+                # a sessão VIVA veste na hora (idempotente por natureza)
+                labwc --reconfigure >/dev/null 2>&1 || true
+            fi
+        fi
+        rm -f "$_rctmp2" 2>/dev/null || true
+    fi
+    unset _rcxml2 _rctmp2
 done
 unset _hdir _auid _heal_out _hl
 

@@ -1248,6 +1248,14 @@ file_has "keyring E192: a semanal veste a porta idem (a MESMA lei das automátic
 file_has "keyring E192: a porta manual veste a porta idem (o dono nunca vê 'unknown trust' como resposta)" "$AIROOTFS/usr/local/bin/elite-dose" 'o chaveiro POVOADO antes da porta do dono'
 file_has "keyring E192: o LocalFileSigLevel = Optional na ISO (o pacman -U do testing sem loop de assinatura)" "elite/fragments/elite-customize.sh" 'LocalFileSigLevel = Optional'
 file_has "keyring E192: o LocalFileSigLevel no rig vivo pela transação (validado pelo pacman-conf, com backup)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'LocalFileSigLevel = Optional'
+# T3 — A CALIBRAÇÃO COMPETITIVA UNIVERSAL (ponteiro flat + VRR dinâmico):
+file_has "labwc E192: o ponteiro LINEAR por padrão (accelProfile flat — precisão 1:1)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<accelProfile>flat</accelProfile>'
+file_has "labwc E192: o pointerSpeed fino no skel (0.0 — a base da curva morta)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<pointerSpeed>0.0</pointerSpeed>'
+file_has "labwc E192: o foco NÃO segue o mouse (o clique manda — o overlay não pisca)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<followMouse>no</followMouse>'
+file_has "labwc E192: a migração do ponteiro linear no rc.xml VIVO (grep-gated, com backup — o rig instalado veste a dose)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-flat'
+file_has "display E192: o VRR PERSISTIDO lido do conf (adaptive_do_conf — o campo que o apply já veste)" "$AIROOTFS/usr/local/bin/craft-display" 'adaptive_do_conf() {'
+file_has "display E192: o recover veste o VRR do dono no ciclo do link (pós-sono/OFF_MIN devolve a saída COM o VRR)" "$AIROOTFS/usr/local/bin/craft-display" 'o link re-treina com o modo E o VRR do dono'
+file_has "display E192: a queda nomeada do adaptive-sync no recover (a MESMA escola E117 — o modo/link primeiro)" "$AIROOTFS/usr/local/bin/craft-display" 'invalid adaptive sync state'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
