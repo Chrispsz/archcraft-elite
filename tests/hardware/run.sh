@@ -416,7 +416,7 @@ EOF
 
     local esp="$HW/esp-$num"
     printf '%s\n' "$esperado" > "$esp/randr"
-    cmp_bytes "P$num tela: o recover cicla off→on COM o modo persistido POR saída (byte a byte)" \
+    cmp_bytes "P$num tela: o recover cicla off→on COM o modo E o VRR persistidos POR saída (byte a byte — E192 T3)" \
         "$r/stubs/randr.log" "$esp/randr"
     cmp_bytes "P$num tela: o displays.conf do dono é INTOCADO (o recover só LÊ)" \
         "$h/.config/elite/displays.conf" <(printf '%s\n' "$conf")
@@ -589,7 +589,7 @@ main() {
     1920x1080 px, 60.00 Hz
     1920x1080 px, 119.88 Hz (current)' \
         '--output DP-1 --off
---output DP-1 --on --mode 1920x1080@119.88'
+--output DP-1 --on --mode 1920x1080@119.88 --adaptive-sync on'
 
     run_display 5 "high-end AMD multi-monitor" \
         'DP-1|mode:2560x1440@143.98|pos:0,0|scale:1.000000|transform:normal|adaptive:enabled
@@ -612,9 +612,9 @@ HDMI-A-1 "RX 7900 XT [HDMI-A-1]"
   Modes:
     1920x1080 px, 59.94 Hz (current)' \
         '--output DP-1 --off
---output DP-1 --on --mode 2560x1440@143.98
+--output DP-1 --on --mode 2560x1440@143.98 --adaptive-sync on
 --output HDMI-A-1 --off
---output HDMI-A-1 --on --mode 1920x1080@59.94'
+--output HDMI-A-1 --on --mode 1920x1080@59.94 --adaptive-sync off'
 
     run_display 6 "high-end NVIDIA multi-monitor" \
         'DP-1|mode:3840x2160@143.99|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled
@@ -637,9 +637,9 @@ DP-2 "RTX 4080 [DP-2]"
   Modes:
     1920x1080 px, 119.88 Hz (current)' \
         '--output DP-1 --off
---output DP-1 --on --mode 3840x2160@143.99
+--output DP-1 --on --mode 3840x2160@143.99 --adaptive-sync off
 --output DP-2 --off
---output DP-2 --on --mode 1920x1080@119.88'
+--output DP-2 --on --mode 1920x1080@119.88 --adaptive-sync off'
 
     # ── O SONO QUE ACORDA (o rig do dono) ──
     run_wakeup 3

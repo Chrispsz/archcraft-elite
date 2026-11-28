@@ -524,6 +524,8 @@ pub fn resolve_exec(
     let mut compilados: BTreeSet<String> = [
         "elite-daemon", "craft-bar-rs", "craft-dock-rs", "craft-dump",
         "craft-update", "craft-clean", "craft-help", "craft-pick", "craft-audit",
+        // E192 T4 — AS PREFERÊNCIAS DA SESSÃO (o bin compilado da casa)
+        "craft-prefs", "craft-net",
     ]
     .iter()
     .map(|s| s.to_string())

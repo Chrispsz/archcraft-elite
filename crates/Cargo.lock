@@ -310,6 +310,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-prefs"
+version = "2.0.0"
+dependencies = [
+ "craft-tools",
+ "elite-core",
+ "gtk4",
+ "gtk4-layer-shell",
+]
+
+[[package]]
 name = "craft-tools"
 version = "2.0.0"
 dependencies = [

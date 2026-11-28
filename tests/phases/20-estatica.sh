@@ -127,7 +127,7 @@ fi
 # o heredoc do molde PKGBUILD agora é COTADO com @marcas@ (o f-string morreu):
 file_has "build.sh: o molde PKGBUILD é sh puro com marcas" "$BS" "<<'MOLDE_PKGBUILD'"
 file_has "build.sh: a substituição do molde é expansão de parâmetro" "$BS" 'linha="${linha//@$marca@/$esc}"'
-file_has "build.sh: o juiz craft-audit embarca com a família de bins" "$BS" 'craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit; do'
+file_has "build.sh: o juiz craft-audit embarca com a família de bins (E192: o craft-prefs entra na esteira)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit craft-prefs; do'
 # o juiz de casa existe e fala todos os verbos:
 file_has "craft-audit: o núcleo do juiz vive no craft-tools" "crates/craft-tools/src/audit.rs" 'pub fn xml_bem_formado'
 file_has "craft-audit: a gramática E146 do menu" "crates/craft-tools/src/audit.rs" 'pub fn menu_sem_orfao'
@@ -141,7 +141,7 @@ BS=".ci/build.sh"
 file_has "build.sh: o estágio Rust fala /work/crates" "$BS" 'tar -C /work/crates'
 file_has "build.sh: elite-core entra na família" "$BS" 'RUST_CRATES="elite-core elite-daemon"'
 file_has "build.sh: craft-dump-rs entra se presente" "$BS" 'craft-dump-rs'
-file_has "build.sh: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
+file_has "build.sh: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o prefs E192 idem)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-dump|craft-audit|craft-prefs|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
 file_has "build.sh: o CoolerControl viaja com o override --disable-gpu" "$BS" 'org.coolercontrol.CoolerControl.desktop'
 file_has "guard-pkgrel: o Rust é conteúdo do elite-system (crates/** no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "crates/**"
 
@@ -1256,6 +1256,27 @@ file_has "labwc E192: a migração do ponteiro linear no rc.xml VIVO (grep-gated
 file_has "display E192: o VRR PERSISTIDO lido do conf (adaptive_do_conf — o campo que o apply já veste)" "$AIROOTFS/usr/local/bin/craft-display" 'adaptive_do_conf() {'
 file_has "display E192: o recover veste o VRR do dono no ciclo do link (pós-sono/OFF_MIN devolve a saída COM o VRR)" "$AIROOTFS/usr/local/bin/craft-display" 'o link re-treina com o modo E o VRR do dono'
 file_has "display E192: a queda nomeada do adaptive-sync no recover (a MESMA escola E117 — o modo/link primeiro)" "$AIROOTFS/usr/local/bin/craft-display" 'invalid adaptive sync state'
+# T4 — CRAFT-PREFS (as Preferências da Sessão em janela nativa):
+file_has "prefs E192: a crate nova existe (o bin + a lib pura testável sem GTK)" "crates/craft-prefs/Cargo.toml" 'name = "craft-prefs"'
+file_has "prefs E192: a crate no workspace (a família completa)" "crates/Cargo.toml" '"craft-prefs"'
+file_has "prefs E192: o JUIZ XML EMBUTIDO é o da casa (nenhum rc.xml torto substitui o vivo)" "crates/craft-prefs/src/lib.rs" 'craft_tools::audit::xml_bem_formado'
+file_has "prefs E192: o perfil do ponteiro lido e escrito (accelProfile + pointerSpeed cirúrgicos)" "crates/craft-prefs/src/lib.rs" 'pub fn escreve_ponteiro'
+file_has "prefs E192: a velocidade fora da fronteira é recusada (-1.0 até 1.0 do libinput)" "crates/craft-prefs/src/lib.rs" 'pub fn speed_valido'
+file_has "prefs E192: o adaptive da linha canônica (o MESMO formato do craft-display)" "crates/craft-prefs/src/lib.rs" 'pub fn define_linha_display'
+file_has "prefs E192: a escrita é ATÔMICA (.tmp + rename — nada substitui arquivo vivo pela metade)" "crates/craft-prefs/src/lib.rs" 'pub fn escreve_atomico'
+file_has "prefs E192: o teclado SOB DEMANDA (Overlay + OnDemand — a lição 1.0-110 T2, sem trava de sessão)" "crates/craft-prefs/src/main.rs" 'KeyboardMode::OnDemand'
+file_has "prefs E192: o Esc fecha e o clique fora idem (a guarda is-active com a carência de 300ms)" "crates/craft-prefs/src/main.rs" 'connect_notify_local(Some("is-active")'
+file_has "prefs E192: o reconfigure do labwc NA HORA (o perfil aplica no instante)" "crates/craft-prefs/src/main.rs" '"--reconfigure"'
+file_has "prefs E192: o VRR aplica pelo caminho CANÔNICO (craft-display apply — o MESMO do boot)" "crates/craft-prefs/src/main.rs" '"craft-display"'
+file_has "prefs E192: as saídas listadas DINAMICAMENTE (o parser do wlr-randr — nenhum nome hardcoded)" "crates/craft-prefs/src/main.rs" 'fn saidas_vivas'
+file_has "prefs E192: o btrfs-assistant SE presente (AUR — ausente, o toast honesto nomeia a fronteira)" "crates/craft-prefs/src/main.rs" 'command -v btrfs-assistant'
+file_has "prefs E192: a pele obsidiana da casa na janela (#prefswin — os tokens, zero HEX literal)" "crates/elite-core/assets/theme.css" '#prefswin {'
+file_has "prefs E192: o switch do VRR com o acento ligado (a gramática R4 da casa)" "crates/elite-core/assets/theme.css" '#prefswin switch:checked'
+file_has "prefs E192: o menu expõe Preferências (a porta do botão direito)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" '<action name="Execute" command="craft-prefs" />'
+file_has "prefs E192: a gaveta expõe Preferências (o .desktop da casa)" "$AIROOTFS/usr/local/share/applications/craft-prefs.desktop" 'Exec=craft-prefs'
+file_has "prefs E192: a esteira compila o prefs (a build morre vermelha sem ele)" "$BS" '-p craft-prefs'
+file_has "prefs E192: o install veste o prefs no pacote (a família completa da esteira)" "$BS" 'craft-audit craft-prefs; do'
+file_has "prefs E192: o mapa do craft-help veste o prefs (a promessa é promessa)" "crates/craft-tools/src/lib.rs" '("craft-prefs",'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

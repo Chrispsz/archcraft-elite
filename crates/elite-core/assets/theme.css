@@ -410,3 +410,43 @@
  * estado persistente existe para o tema externo vestir. */
 #barbox button:hover { background: @elite-surface; }
 #barbox button:active { background: @elite-surface-strong; }
+
+/* ── E192 T4 · CRAFT-PREFS — A JANELA DAS PREFERÊNCIAS DA SESSÃO ──────── */
+/* A pele obsidiana da família (#prefswin — os tokens da casa, zero HEX
+ * literal): a janela de ferramenta com a MESMA borda lilás 14px do pick,
+ * o título BRIGHT, o rótulo de seção DIM e os controles da casa (o radio
+ * do perfil, o switch do VRR com o acento ligado — a gramática R4 — e o
+ * spin da velocidade no grafite). */
+#prefswin {
+  background: @elite-bg;
+  border: 1px solid @elite-border;
+  border-radius: 14px;
+}
+#prefswin box { color: @elite-text; }
+#prefswin label.titulo {
+  color: @elite-text-bright;
+  font-weight: 700;
+  font-size: 15px;
+}
+#prefswin label.secao { color: @elite-text-dim; font-weight: 600; }
+#prefswin button {
+  background: transparent;
+  color: @elite-text;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+#prefswin button:hover { background: @elite-surface; }
+#prefswin button:active { background: @elite-surface-strong; }
+#prefswin checkbutton { color: @elite-text; }
+#prefswin switch:checked {
+  background: @elite-accent;
+  color: @elite-bg;
+}
+/* R5 — o foco VISÍVEL em toda superfície interativa da janela */
+#prefswin button:focus, #prefswin checkbutton:focus, #prefswin switch:focus,
+#prefswin spinbutton:focus {
+  outline: 2px solid @elite-accent-strong;
+  outline-offset: -2px;
+}
+#prefswin scrolledwindow { background: @elite-bg; }

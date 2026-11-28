@@ -6,10 +6,10 @@ source "$(dirname "$0")/../lib/core.sh"
 echo "  ── FASE 1 · ESTRUTURA — o workspace crates/ e a casa ──"
 
 # ── o workspace unificado (a fundação da diretriz) ──
-for crate in elite-core elite-daemon craft-dock-rs craft-bar-rs craft-dump-rs craft-tools; do
+for crate in elite-core elite-daemon craft-dock-rs craft-bar-rs craft-dump-rs craft-tools craft-prefs; do
     file_exists "workspace: crates/$crate mora na casa" "crates/$crate/Cargo.toml"
 done
-file_has "workspace: os 6 membros no Cargo.toml (2.0: as ferramentas nativas entraram)" "crates/Cargo.toml" 'members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools"]'
+file_has "workspace: os 7 membros no Cargo.toml (2.0: as ferramentas nativas + as preferências E192)" "crates/Cargo.toml" 'members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools", "craft-prefs"]'
 file_exists "elite-core: os contratos tipados + IPC + persistência" "crates/elite-core/src/lib.rs"
 file_exists "elite-core: o protocolo do bus.sock" "crates/elite-core/src/ipc.rs"
 file_exists "elite-core: a persistência atômica" "crates/elite-core/src/persist.rs"
@@ -50,7 +50,7 @@ file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-
 # binário do elite-daemon, o argv0 decide a porta — um symlink, zero
 # arquivo duplicado viajando)
 file_has "mold: o elo craft-doctor nasce symlink do elite-daemon" ".ci/build.sh" 'ln -sfn elite-daemon "${pkgdir}/usr/local/bin/craft-doctor"'
-file_has "mold: as ferramentas + o juiz + a telemetria v2 instalam com o nome da casa" ".ci/build.sh" 'for b in craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit; do'
+file_has "mold: as ferramentas + o juiz + a telemetria v2 + as preferências E192 instalam com o nome da casa" ".ci/build.sh" 'for b in craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit craft-prefs; do'
 # 2.0 Fase 2 — O C DO TOPLEVEL MORREU: nenhuma fonte vendada, nenhum pacote
 file_hasnt "mold: o C do toplevel não volta (a fonte vendada morreu)" ".ci/build.sh" 'craft-toplevel.c'
 file_absent "vendor: o C de 3 gerações saiu do repo" "vendor/craft-toplevel.c"

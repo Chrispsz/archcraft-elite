@@ -1,0 +1,23 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · craft-prefs.desktop (E192 T4 — O PREFS DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# As Preferências da Sessão na grade de aplicativos: o mouse (Linear/
+# Competitivo vs Adaptativo + velocidade fino), o VRR por monitor (o
+# Adaptive Sync de cada saída conectada) e os atalhos (Telas,
+# Auto-suspensão, Snapshots) — tudo ajustado e persistido SEM editar
+# arquivo na mão (toda escrita passa pelo validador XML e o toast conta
+# o feito). A janela é a pele obsidiana da casa na camada de
+# sobreposição (Overlay + OnDemand — Esc e clique fora fecham).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Name=Preferências
+GenericName=Session Preferences
+Comment=Mouse, VRR and shortcuts of the session — no file editing
+Comment[pt_BR]=Mouse, VRR e atalhos da sessão — sem editar arquivo na mão
+Exec=craft-prefs
+Icon=preferences-system
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+Keywords=Preferences;Settings;Mouse;VRR;Adaptive Sync;
+StartupNotify=true

@@ -1,0 +1,36 @@
+[package]
+# ELITE · craft-prefs (E192 T4) — AS PREFERÊNCIAS DA SESSÃO: a janela
+# nativa que ajusta e persiste o perfil do mouse (rc.xml), o VRR por
+# monitor (displays.conf) e os atalhos — SEM editar arquivo na mão.
+name = "craft-prefs"
+version = "2.0.0"
+edition = "2021"
+description = "ELITE · as Preferências da Sessão: mouse (flat/adaptive + velocidade), VRR por saída e atalhos — toda escrita validada e atômica"
+license = "GPL-3.0"
+
+# a mesma lei do degrau da família: default = gui (o binário de verdade);
+# sem a feature o núcleo std-only (validador XML, libinput, adaptive,
+# escrita atômica) testa em qualquer lugar — o juízo gui é do Canal.
+[features]
+default = ["gui"]
+gui = ["gtk4", "gtk4-layer-shell"]
+
+[dependencies]
+# a fundação: a folha mestra THEME_CSS (a pele obsidiana viaja NO binário)
+elite-core = { path = "../elite-core" }
+# O JUIZ XML EMBUTIDO DA CASA (o craft_tools::audit::xml_bem_formado —
+# o MESMO juiz da porteira: profundidade de tags, dois hífens em
+# comentário, entidades e o root que fecha; sem a feature gui do
+# craft-tools — o núcleo std-only da família)
+craft-tools = { path = "../craft-tools", default-features = false }
+gtk4 = { version = "0.11", optional = true }
+# a camada de sobreposição da família (Overlay + OnDemand — a lição T2)
+gtk4-layer-shell = { version = "0.8", optional = true }
+
+[[bin]]
+name = "craft-prefs"
+path = "src/main.rs"
+
+[lib]
+name = "craft_prefs"
+path = "src/lib.rs"

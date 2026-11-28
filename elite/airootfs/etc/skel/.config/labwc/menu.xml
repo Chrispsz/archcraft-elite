@@ -200,6 +200,12 @@
     <item label="Telas">
       <action name="Execute" command="wdisplays" />
     </item>
+    <!-- E192 T4 — AS PREFERÊNCIAS DA SESSÃO EM UM LUGAR (o mouse, o VRR e
+         os atalhos ajustados e persistidos SEM editar arquivo na mão —
+         toda escrita validada e atômica, o toast conta o feito) -->
+    <item label="Preferências">
+      <action name="Execute" command="craft-prefs" />
+    </item>
     <separator />
     <!-- E109 — AppImages… e Flatpaks… SAÍRAM (a ordem do dono: menus de
          comando não são 'pacotes realmente instalados no sistema'; a
