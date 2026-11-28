@@ -54,15 +54,22 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # morre em 'Missing dependencies: fastfetch' sem o pacote no
     # ambiente de build — o fastfetch é de repo oficial [extra] e entra
     # no cinto dos DOIS ramos).
+    # E191 T4 — O NETWORK-MANAGER-APPLET É depends= DO PACOTE (a diretriz:
+    # o editor nm-connection-editor sob demanda — a run do Canal provou a
+    # lição E75.1 MAIS UMA VEZ: 'Missing dependencies: network-manager-
+    # applet' sem o pacote no ambiente de build; de repo oficial [extra]
+    # entra no cinto dos DOIS ramos).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
-        gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch
+        gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
+        network-manager-applet
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
-        meson ninja wayland wayland-protocols libxkbcommon wlopm polkit blueman
+        meson ninja wayland wayland-protocols libxkbcommon wlopm polkit blueman \
+        network-manager-applet
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
