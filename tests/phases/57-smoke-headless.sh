@@ -584,7 +584,6 @@ mata "$DAEMON_PID" 2>/dev/null || true
 pkill -TERM -x craft-bar-rs 2>/dev/null || true
 pkill -TERM -x craft-dock-rs 2>/dev/null || true
 pkill -TERM -x craft-pick 2>/dev/null || true
-pkill -TERM -x craft-net 2>/dev/null || true
 pkill -TERM -x swaync 2>/dev/null || true
 pkill -TERM -x swayosd-server 2>/dev/null || true
 pkill -TERM -x hyprlock 2>/dev/null || true

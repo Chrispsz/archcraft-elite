@@ -394,23 +394,17 @@ brave-origin
 ## (git/EDITOR — o TUI de sempre para quem o quiser).
 gnome-text-editor
 
-## E132 — A HIGIENE DA ORDEM DO DONO (dump pós-1.0-78): os APPLETS
-## redundantes saem das listas (polkit-gnome/network-manager-applet —
-## o craft-update --sistema e o craft-clean os REMOVEM dos rigs com
-## segurança); E138: os TUIs de rede saem JUNTO (impala fora — a
-## central é 100% GUI) e fica o EDITOR gráfico de conexões, pacote
-## PRÓPRIO desde o split do network-manager-applet 1.24+ (a árvore
-## completa de conexões Wi-Fi/Ethernet/VPN em janela GTK: o botão de
-## rede da craft-bar-rs o abre no clique DIREITO).
-## E140 — AS FERRAMENTAS DE VERDADE DA BARRA (a diretriz do dossiê
-##   1.0-88: os botões da craft-bar-rs ABREM os gerenciadores reais em
-##   vez de reimplementar o mundo em menus fuzzel): o iwgtk é o Wi-Fi
-##   (clique esquerdo no botão de rede) e o blueman VOLTA a ser da casa
-##   (o Bluetooth gráfico — 'overskride (ou blueman)': o overskride é
-##   AUR e nunca chegou ao repo; o blueman é o par oficial; sai da
-##   higiene E138 e a barra abre o blueman-manager).
-nm-connection-editor
-iwgtk
+## E195 T2 — A REDE DA CASA É O CONNMAN (a diretriz do princípio 2:
+## pacotes REAIS da comunidade, ZERO wrapper próprio): o NetworkManager
+## inteiro sai (packages.remove — nmcli, o applet, o editor, o iwgtk da
+## stack dele) e o ConnMan de repo oficial [extra] assume o link
+## (daemon D-Bus net.connman leve, wpa_supplicant por demanda, DHCP
+## interno). A GUI COMPLETA é o connman-gtk (Wi-Fi, Ethernet, VPN,
+## IP/DNS) — AUR no Arch: o dono instala com `yay -S connman-gtk` e a
+## porta única elite-abre-rede veste ele na hora; SEM ele a queda
+## honesta é o connmanctl OFICIAL no foot. O craft-net caseiro e o
+## nm-connection-editor de era saíram da árvore no MESMO commit.
+connman
 blueman
 
 ## ── E151 · O FIM DO XORG OCIOSO E DO UDISKIE PYTHON (o debloat extremo,

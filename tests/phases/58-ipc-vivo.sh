@@ -138,13 +138,13 @@ file_has "dump: a cabeça de output indentada RECONHECIDA (o '  DP-1' não é fa
 
 # ── 9. Rede sensível ao contexto (o kind do fio decide) ──────────────────
 file_has "rede: o publicador event-driven mora no daemon (o NM no system bus por sinal)" "crates/elite-daemon/src/network.rs" 'fn thread()'
-file_has "rede: o julgamento puro (ethernet ativa vence · o offline é tipado)" "crates/elite-daemon/src/network.rs" 'fn julga_dispositivos'
+file_has "rede E195: o julgamento puro do ConnMan (ethernet online/ready vence · o offline é tipado)" "crates/elite-daemon/src/network.rs" 'fn julga_servicos'
 file_hasnt "rede: o NUNCA 'networking off' (o cabo vivo não derruba o rádio)" "crates/craft-bar-rs/src/ui.rs" '"networking", "off"'
-file_has "rede: o direito do SEM FIO vira o RÁDIO (a placa e o LED apagam)" "crates/craft-bar-rs/src/ui.rs" '"nmcli", "radio", "wifi", cmd'
+file_has "rede E195: o direito do SEM FIO vira a TECNOLOGIA ConnMan (a placa e o LED apagam)" "crates/craft-bar-rs/src/ui.rs" '"connmanctl", verbo, tecnologia'
 # E191 T4 — o nmtui flutuante MORREU em TODAS as portas (o editor
 # dedicado é o nm-connection-editor; a windowRule de era sai junto)
 file_hasnt "rede: a windowRule do craft-net-tui NÃO volta (o nmtui morreu nas portas)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'identifier="craft-net-tui"'
-file_has "rede: a gaveta exibe UMA entrada de rede (o editor técnico é sombra)" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop" 'NoDisplay=true'
+file_has "rede E195: o wpa_supplicant fica DISABLE (o ConnMan o ativa por demanda no D-Bus)" "elite/fragments/elite-customize.sh" 'wpa_supplicant.service lvm2-monitor.service'
 
 # ── 10. O BARRAMENTO VIVO SEM POLLING (a ponte e o cano da diretriz) ────
 file_hasnt "barra: o poller de belts NÃO volta (áudio/rede/bluetooth/jogo vêm por push)" "crates/craft-bar-rs/src/ui.rs" 'fn poller'

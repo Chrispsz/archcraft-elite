@@ -1,0 +1,37 @@
+#!/bin/sh
+# elite-abre-rede — A PORTA ÚNICA DA REDE DA CASA (E195 T2)
+# ─────────────────────────────────────────────────────────────────────────
+# A DIRETRIZ DO PRINCÍPIO 2 (1.0-113): a interface de rede é a FERRAMENTA
+# COMPLETA MANTIDA PELA COMUNIDADE — nunca wrapper caseiro. O clique da
+# barra, a tecla W-n e a gaveta de aplicativos vestem ESTA porta:
+#   · connman-gtk PRESENTE → abre ELE (o gerenciador GTK completo:
+#     Wi-Fi, Ethernet, VPN, IP/DNS — de AUR no Arch, o dono instala
+#     com `yay -S connman-gtk` e a porta veste na hora);
+#   · AUSENTE → a queda HONESTA: o connmanctl OFICIAL no foot da casa
+#     (a MESMA ferramenta da comunidade na interface de terminal —
+#     conectar, escanear, tecnologias — nunca um popover caseiro).
+# Idempotente por natureza (o gerenciador é quem decide a instância).
+set -u
+
+uso() {
+    printf '%s\n' \
+        'uso: elite-abre-rede — abre o gerenciador de rede da casa' \
+        '' \
+        '  A ferramenta COMPLETA da comunidade: connman-gtk quando' \
+        '  instalado (yay -S connman-gtk); sem ele, o connmanctl oficial' \
+        '  no foot (a mesma ferramenta, a interface de terminal).' \
+        '  Acionado pelo W-n, pelo clique da barra e pela gaveta.'
+    exit 0
+}
+case "${1:-}" in -h|--help|uso) uso ;; esac
+
+if command -v connman-gtk >/dev/null 2>&1; then
+    exec connman-gtk
+fi
+# a queda honesta: o CLI OFICIAL do ConnMan no terminal da casa
+if command -v foot >/dev/null 2>&1 && command -v connmanctl >/dev/null 2>&1; then
+    exec foot -T Redes -e connmanctl
+fi
+# sem foot/connmanctl: a voz nomeia o que falta (a casa nunca falha calada)
+echo "elite-abre-rede: nem connman-gtk nem foot+connmanctl no caminho — instale um dos dois" >&2
+exit 1

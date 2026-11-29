@@ -9,11 +9,11 @@
 // botões da barra):
 //   · CLIQUE ESQUERDO = o controle principal abre DIRETO — áudio →
 //     pwvucontrol (pavucontrol honesto quando só ele existe), rede →
-//     o SELETOR RÁPIDO da casa (craft-pick — 1.0-106: toggles de
-//     Wi-Fi/Ethernet + redes ao alcance com sinal + a porta do editor
-//     no fim; a conexão em 1 CLIQUE pelo nmcli), bluetooth →
-//     blueman-manager, apps → o CRAFT-APPS (1.0-108 — a MESMA gaveta
-//     da tecla Windows), bateria → craft-bat;
+//     A FERRAMENTA COMPLETA DA COMUNIDADE (E195 T2: connman-gtk — o
+//     gerenciador GTK do ConnMan; a queda honesta é o connmanctl
+//     OFICIAL no foot), bluetooth → blueman-manager, apps → o
+//     CRAFT-APPS (1.0-108 — a MESMA gaveta da tecla Windows), bateria
+//     → craft-bat;
 //   · CLIQUE DIREITO = a AÇÃO RÁPIDA sem janela nenhuma — mute/desmute
 //     da SAÍDA, a CONEXÃO ATIVA liga/desliga (networking para o cabo,
 //     rádio para o Wi-Fi — 1.0-106), power do Bluetooth;
@@ -140,14 +140,11 @@ enum Msg {
     AudioBus(elite_core::AudioState),
     /// (estado, essid, rádio do Wi-Fi, interface, IP) da rede — 1.0-110
     /// T1: a fonte VIVA é o push do daemon (BusMsg::Network por evento do
-    /// NM); o assento é PERSISTENTE por desenho. E194 T4 — a FOTO
+    /// ConnMan — E195 T2: o ouvidor net.connman do daemon é o único
+    /// ouvidor); o assento é PERSISTENTE por desenho. E194 T4 — a FOTO
     /// COMPLETA (iface + IP) viaja no MESMO quadro (o tooltip fala
     /// interface · rede · IP).
     Rede(EstadoRede, Option<String>, Option<bool>, Option<String>, Option<String>),
-    /// E194 T4 — O ASSENTO .on DO SELETOR DE REDE (a coveira do craft-net
-    /// fala pela PONTE quando o filho morre: true = um seletor VIVE, o
-    /// ícone disparador segue aceso; a thread NUNCA toca GTK — a lei)
-    RedeOn(bool),
     /// Powered do adaptador (None = bluetoothctl ausente/sem adaptador;
     /// o fio do daemon é a fonte de sempre: o BlueZ PropertiesChanged).
     Bt(Option<bool>),
@@ -203,7 +200,7 @@ struct State {
     /// E194 T5 — o CONTADOR da faixa (mm:ss / mm:ss · AO VIVO — o label
     /// do tempo da pílula, tabular-nums; some com a mídia)
     player_tempo: gtk::Label,
-    /// 1.0-104 — o rádio do Wi-Fi (None = nmcli calado — o tooltip não
+    /// 1.0-104 — o rádio do Wi-Fi (None = calado — o tooltip não
     /// inventa o que não leu).
     wifi_radio: Option<bool>,
     btn_bat: Option<gtk::Button>,
@@ -395,9 +392,9 @@ fn build(app: &gtk::Application) {
                                 entrega(Msg::AudioBus(a));
                             }
                             // 1.0-110 T1 — A REDE PELO FIO (o daemon
-                            // publica o NetworkState POR EVENTO do NM:
-                            // plug/unplug veste o ícone <500ms, zero
-                            // belt de nmcli — o essid vira o label)
+                            // publica o NetworkState POR EVENTO do
+                            // ConnMan — E195 T2: plug/unplug veste o
+                            // ícone <500ms, zero belt de fork)
                             elite_core::BusMsg::Network(n) => {
                                 entrega(Msg::Rede(
                                     match n.kind {
@@ -788,83 +785,50 @@ fn build(app: &gtk::Application) {
         dir.append(&btn_mic);
 
         // A REDE PERSISTENTE (a cura A4: o botão NUNCA sai — Cabo/
-        // Wi-Fi/Desligado com ÍCONE GTK SEMPRE). 1.0-110 T1/T4 — O
-        // ESTADO é o PUSH do daemon (BusMsg::Network por evento do NM:
-        // plug/unplug veste <500ms, zero belt de nmcli). E194 T4 — O
-        // POPOVER NATIVO SOB DEMANDA (a diretriz: o esquerdo abre o
-        // SELETOR da casa — o craft-net, 0 MiB residente quando fechado:
-        // seção Cabo (Conectar/Desconectar), o switch do Wi-Fi
-        // Ativo/Inativo, as redes escaneadas com sinal/cadeado e a senha
-        // INLINE — a gaveta 'Redes' abre a MESMA interface); o MEIO
-        // abre o nm-connection-editor (a GUI COMPLETA de VPN/DNS — o
-        // pacote network-manager-applet fornece SEM o nm-applet
-        // residente); o DIREITO alterna SÓ O QUE ESTÁ ATIVO — o kind do
-        // fio decide: Ethernet ativa alterna APENAS o cabo (nmcli device
-        // disconnect/connect do par guardado — o ícone de Ethernet fica,
-        // NUNCA a animação de Wi-Fi, NUNCA o rádio do sem fio); Wi-Fi
-        // ativo (ou sem cabo) alterna APENAS o RÁDIO Wi-Fi (nmcli radio
-        // wifi off/on — a placa física E o LED apagam). A notificação do
-        // swaync confirma o gesto.
+        // Wi-Fi/Desligado com ÍCONE GTK SEMPRE). 1.0-110 T1 — O ESTADO
+        // é o PUSH do daemon (BusMsg::Network por evento do ConnMan —
+        // E195 T2: plug/unplug veste <500ms, zero belt de fork). E195
+        // T2 — O CLIQUE ABRE A FERRAMENTA COMPLETA DA COMUNIDADE (a
+        // diretriz do princípio 2: o craft-net caseiro MORRE — o
+        // esquerdo abre DIRETO o connman-gtk, o gerenciador GTK
+        // completo para Wi-Fi, Ethernet, VPN e IP/DNS; o binário é de
+        // AUR no Arch — PRESENTE abre ele, AUSENTE a queda honesta
+        // veste o connmanctl OFICIAL no foot da casa (a MESMA
+        // ferramenta da comunidade, a interface de terminal — nunca
+        // popover caseiro no lugar da ferramenta). O MEIO abre a
+        // MESMA porta (a GUI); o DIREITO alterna SÓ O QUE ESTÁ ATIVO —
+        // o kind do fio decide: Ethernet ativa alterna APENAS a
+        // tecnologia ethernet (connmanctl enable/disable ethernet — o
+        // ícone de Ethernet fica, NUNCA o rádio do sem fio); Wi-Fi
+        // ativo (ou sem cabo) alterna APENAS o RÁDIO (connmanctl
+        // enable/disable wifi — a placa física E o LED apagam). A
+        // notificação do swaync confirma o gesto.
         btn_rede.set_widget_name("netbtn");
         btn_rede.set_has_frame(false);
         btn_rede.set_child(Some(&rede_img));
         btn_rede.set_tooltip_text(Some(
-            "Rede — clique: redes (Cabo/Wi-Fi) · direito: ligar/desligar o que está ativo",
+            "Rede — clique: gerenciar (Wi-Fi, cabo, VPN) · direito: ligar/desligar o que está ativo",
         ));
         {
-            let btn = btn_rede.clone();
             btn_rede.connect_clicked(move |_| {
-                // E194 T4 — O SELETOR NATIVO ANCORADO ABAIXO DO ÍCONE:
-                // o centro do botão no MONITOR viaja no argv (a barra é a
-                // faixa INTEIRA do topo — o compute_bounds da casa), o
-                // craft-net cola 4px ABAIXO da barra; o MESMO binário da
-                // gaveta 'Redes' (a MESMA interface em qualquer porta).
-                // O assento .on acende ENQUANTO o seletor vive (a coveira
-                // espera o filho; o eco do toggle de IGUAL título mata a
-                // instância velha e a coveira acorda — o /proc decide se
-                // um craft-net NOVO renasceu na hora, o assento nunca
-                // mente o estado)
-                let ancora = ancor_da_barra(&btn);
-                let mut argv = vec!["craft-net".to_string()];
-                if let Some((cx, y)) = ancora {
-                    argv.push("--ancora".into());
-                    argv.push(format!("{cx},{y}"));
-                }
-                btn.add_css_class("on");
-                let _ = std::thread::Builder::new()
-                    .name("elite-coveira-rede".into())
-                    .spawn(move || {
-                        if let Ok(mut filho) = Command::new(&argv[0])
-                            .args(&argv[1..])
-                            .stdin(Stdio::null())
-                            .stdout(Stdio::null())
-                            .stderr(Stdio::null())
-                            .process_group(0)
-                            .spawn()
-                        {
-                            let _ = filho.wait();
-                        }
-                        // o filho MORREU: o toggle de IGUAL título mata a
-                        // instância velha e um NOVO craft-net pode ter
-                        // nascido no MESMO instante — a carência de 200ms
-                        // e o /proc são o juiz do assento; a thread NUNCA
-                        // toca GTK: o veredito veste pela PONTE (idle)
-                        std::thread::sleep(Duration::from_millis(200));
-                        entrega(Msg::RedeOn(craft_net_vivo()));
-                    });
+                // E195 T2 — A FERRAMENTA COMPLETA DIRETO (sem popover
+                // caseiro no meio): connman-gtk presente abre ELE; a
+                // queda honesta é o connmanctl OFICIAL no foot (a CLI
+                // completa do ConnMan — conectar, escanear, tecnologias)
+                abre_rede();
             });
         }
         {
             let st = st.clone();
             clique_solto(&btn_rede, move |botao| if botao == 2 {
-                solta(&["nm-connection-editor"]);
+                abre_rede();
             } else if botao == 3 {
                 // O KIND DO FIO decide o alvo (a diretriz palavra por
                 // palavra: o direito da rede alterna APENAS o caminho
                 // ativo — o cabo vivo nunca anima o ícone de Wi-Fi nem
                 // toca no rádio; o sem fio vivo apaga a placa E o LED)
                 let kind = st.borrow().rede;
-                std::thread::spawn(move || alterna_rede_do_kind(kind));
+                std::thread::spawn(move || alterna_rede_connman(kind));
             });
         }
         dir.append(&btn_rede);
@@ -1040,7 +1004,7 @@ fn build(app: &gtk::Application) {
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
-         rede: esquerdo o nm-connection-editor · direito alterna SÓ o caminho ativo do fio"
+         rede: esquerdo o connman-gtk/connmanctl (E195 T2) · direito alterna SÓ o caminho ativo do fio"
     ));
 
     // 1.0-110 T1 — OS SINAIS PELO CANO (self-pipe): o handler
@@ -1144,169 +1108,64 @@ fn pede_audio_detalhe() {
     });
 }
 
-/// 1.0-110 T4 — O DIREITO DA REDE SENSÍVEL AO CONTEXTO (a diretriz
-/// palavra por palavra): o kind do FIO decide o alvo — a ETHERNET ativa
-/// alterna APENAS o cabo (a lei da conexão principal de 1.0-108:
-/// derrubou `nmcli device disconnect` com o par guardado, religou pelo
-/// par; o ícone de Ethernet fica, o rádio Wi-Fi NUNCA é tocado, a
-/// animação de Wi-Fi nunca acende); o Wi-Fi ativo (ou SEM cabo) alterna
-/// APENAS o RÁDIO (`nmcli radio wifi off/on` — a placa física E o LED
-/// apagam). O swaync confirma o gesto na tela.
-fn alterna_rede_do_kind(kind: EstadoRede) {
-    match kind {
-        EstadoRede::Cabo => {
-            alterna_conexao_principal();
-            // a notificação da diretriz (o toggle do cabo fala qual é
-            // o estado DEPOIS do gesto: sem principal viva o clique
-            // RELIGOU, com principal o clique DERRUBOU)
-            let foto = um_longo(
-                "nmcli",
-                &["-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device", "status"],
-            );
-            let vivo = foto
-                .as_deref()
-                .and_then(elite_core::rede::conexao_principal)
-                .is_some();
-            solta(&[
-                "notify-send",
-                "-a",
-                "Elite · Rede",
-                "-t",
-                "4000",
-                "Rede",
-                if vivo { "Rede cabeada conectada" } else { "Rede cabeada desconectada" },
-            ]);
-        }
-        _ => {
-            // o RÁDIO Wi-Fi manda (o LED da placa junto): a consulta é
-            // do próprio gesto — ligado desliga, desligado liga
-            let ligado = um_longo("nmcli", &["radio", "wifi"])
-                .and_then(|r| parse_wifi_radio(&r))
-                .unwrap_or(true);
-            let cmd = if ligado { "off" } else { "on" };
-            solta(&["nmcli", "radio", "wifi", cmd]);
-            solta(&[
-                "notify-send",
-                "-a",
-                "Elite · Rede",
-                "-t",
-                "4000",
-                "Rede",
-                if ligado { "Wi-Fi desativado" } else { "Wi-Fi ativado" },
-            ]);
-        }
+/// E195 T2 — A PORTA DA REDE É A FERRAMENTA COMPLETA DA COMUNIDADE (a
+/// diretriz do princípio 2: o wrapper caseiro craft-net MORRE — a casa
+/// não mantém interface de rede): o clique abre DIRETO o connman-gtk
+/// (o gerenciador GTK completo: Wi-Fi, Ethernet, VPN, IP/DNS); o
+/// binário é de AUR no Arch — PRESENTE abre ELE, AUSENTE a queda
+/// honesta veste o connmanctl OFICIAL no foot da casa (a MESMA
+/// ferramenta da comunidade na interface de terminal; o foot -T veste
+/// a janela centrada pela windowRule de sempre).
+fn abre_rede() {
+    if std::path::Path::new("/usr/bin/connman-gtk").exists() {
+        solta(&["connman-gtk"]);
+        return;
     }
+    solta(&["foot", "-T", "Redes", "-e", "connmanctl"]);
 }
 
-// ── 1.0-109 — O SELETOR DE 1 CLIQUE É O CRAFT-NET (a diretriz) ────────
-//      A evidência do dump 1.0-108: o clique esquerdo no ícone de Rede
-//      não executava AÇÃO nenhuma e o seletor de era (craft-pick com
-//      toggles abstratos) não listava as redes Wi-Fi próximas com 1
-//      clique como o Bluetooth. O esquerdo agora abre o craft-net (o
-//      seletor nativo com sinal/cadeado/marca de conectada, a conexão
-//      em 1 clique e a senha em diálogo limpo); a LEI DA CONEXÃO
-//      PRINCIPAL desceu para a FUNDAÇÃO (elite_core::rede — o direito
-//      daqui de baixo veste o MESMO julgamento).
-
-// ── 1.0-108 — A LEI DA CONEXÃO PRINCIPAL (o direito da rede) ───────────
-
-/// O CAMINHO do last-net.state (o tmpfs da sessão — o par que volta a
-/// viver no clique seguinte; o mesmo endereço da diretriz do dono).
-fn last_net_path() -> std::path::PathBuf {
-    let dir = std::env::var("XDG_RUNTIME_DIR")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|_| std::path::PathBuf::from("/tmp"));
-    dir.join("elite/last-net.state")
-}
-
-/// O RELIGAR DA CONEXÃO PRINCIPAL (o caminho da ordem do dono, palavra
-/// por palavra): o par do last-net.state (ou a ETHERNET com cabo, senão
-/// a Wi-Fi — `dev_para_religar` julga no papel vivo) volta com o link DE
-/// PÉ (`ip link set up`, best-effort — o polkit do rig decide), o
-/// dispositivo DEVOLVIDO ao NetworkManager (`managed yes`) e a conexão
-/// SALVA em cena (`nmcli connection up`) com a queda honesta para o
-/// `nmcli device connect` quando o papel não casa mais.
-fn religa_conexao_principal(foto: &str) {
-    let last = std::fs::read_to_string(last_net_path())
-        .ok()
-        .and_then(|t| elite_core::rede::le_last_net(&t));
-    let Some(dev) = elite_core::rede::dev_para_religar(foto, last.clone()) else {
-        return; // nada a religar no hardware (honesto, sem gesto fantasma)
+/// E195 T2 — O DIREITO DA REDE SENSÍVEL AO CONTEXTO NO CONNMAN (a
+/// diretriz de sempre, palavra por palavra): o kind do FIO decide o
+/// alvo — a ETHERNET ativa alterna APENAS a tecnologia ethernet
+/// (`connmanctl enable/disable ethernet`: o gerenciador dele religa o
+/// DHCP na volta — o link do driver NUNCA é tocado à mão, o ícone de
+/// Ethernet fica, o rádio Wi-Fi NUNCA é acionado); o Wi-Fi ativo (ou
+/// SEM cabo) alterna APENAS o RÁDIO (`connmanctl enable/disable wifi`
+/// — a placa física E o LED apagam). O swaync confirma o gesto na
+/// tela. A leitura do estado da tecnologia é a foto do PRÓPRIO gesto
+/// (o `connmanctl technologies` de uma vez — a política Powered:True/
+/// False decide o toggle; sem foto o clique é honesto: alterna para
+/// ligar).
+fn alterna_rede_connman(kind: EstadoRede) {
+    let tecnologia = match kind {
+        EstadoRede::Cabo => "ethernet",
+        _ => "wifi",
     };
-    // o link DE PÉ (best-effort: sem root o nmcli abaixo ainda levanta)
-    let _ = Command::new("ip")
-        .args(["link", "set", &dev, "up"])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    // o dispositivo VOLTA ao NetworkManager (o "não disponível" de era
-    // morre: o manager é o dono do link)
-    let _ = Command::new("nmcli")
-        .args(["device", "set", &dev, "managed", "yes"])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    // a conexão SALVA primeiro; sem papel casa, o device cru
-    if let Some((_, con)) = last {
-        if !con.is_empty() {
-            let ok = Command::new("nmcli")
-                .args(["connection", "up"])
-                .arg(&con)
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status()
-                .map(|s| s.success())
-                .unwrap_or(false);
-            if ok {
-                return;
-            }
-        }
-    }
-    let _ = Command::new("nmcli")
-        .args(["device", "connect"])
-        .arg(&dev)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
+    // a FOTO do gesto (um fork pontual, nunca residente — a lei E135):
+    // a linha da tecnologia com o Powered: True/False do ConnMan
+    let foto = um_longo("connmanctl", &["technologies"]);
+    let ligado = foto
+        .as_deref()
+        .and_then(|t| crate::state::powered_da_tecnologia(t, tecnologia));
+    let verbo = if ligado.unwrap_or(false) { "disable" } else { "enable" };
+    solta(&["connmanctl", verbo, tecnologia]);
+    let msg = match (tecnologia, verbo) {
+        ("wifi", "disable") => "Wi-Fi desativado",
+        ("wifi", _) => "Wi-Fi ativado",
+        (_, "disable") => "Rede cabeada desconectada",
+        _ => "Rede cabeada conectada",
+    };
+    solta(&[
+        "notify-send",
+        "-a",
+        "Elite · Rede",
+        "-t",
+        "4000",
+        "Rede",
+        msg,
+    ]);
 }
 
-/// O DERRUBAR/RELIGAR DA CONEXÃO PRINCIPAL (a ethernet vence — a lei da
-/// dose): a principal VIVA cai com o par GUARDADO no last-net.state e o
-/// `nmcli device disconnect` (NUNCA `ip link set down` — o link do driver
-/// não é do dono); SEM principal viva o mesmo clique RELIGA (o toggle de
-/// 1 clique que o dono pediu — o estado de era "não disponível" sem
-/// volta morre por desenho).
-fn alterna_conexao_principal() {
-    let Some(foto) = um_longo(
-        "nmcli",
-        &["-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device", "status"],
-    ) else {
-        return; // nmcli calado: nada a julgar (o silêncio é honesto)
-    };
-    match elite_core::rede::conexao_principal(&foto) {
-        Some((dev, con)) => {
-            // o par fica no papel ANTES da queda (o clique seguinte tem
-            // a quem chamar de volta mesmo com o status mudado)
-            let caminho = last_net_path();
-            if let Some(pai) = caminho.parent() {
-                let _ = std::fs::create_dir_all(pai);
-            }
-            let _ = std::fs::write(&caminho, elite_core::rede::conteudo_last_net(&dev, &con));
-            let _ = Command::new("nmcli")
-                .args(["device", "disconnect"])
-                .arg(&dev)
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status();
-        }
-        None => religa_conexao_principal(&foto),
-    }
-}
 
 /// O CALENDÁRIO do relógio: o card que já existia no clique do meio
 /// PROMOVIDO ao clique esquerdo (1.0-106 — o relógio é HORA/CALENDÁRIO,
@@ -1319,38 +1178,6 @@ fn alterna_conexao_principal() {
 /// relógio.
 fn abre_calendario(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     st.borrow().menu_cal.alterna(btn, false); // a mãe mora no TOPO: o card desce
-}
-
-/// E194 T4 — O CENTRO DO BOTÃO NO MONITOR (a âncora do craft-net: a
-/// barra é a faixa INTEIRA do topo ancorada em 0,0 do output — o
-/// compute_bounds na janela É a coordenada do monitor; o y é o fundo da
-/// barra + o respiro de 4px da casa, o MESMO cálculo do posiciona_menu
-/// da fundação aqui para um processo FILHO com janela própria).
-fn ancor_da_barra(btn: &gtk::Button) -> Option<(i32, i32)> {
-    let raiz: gtk::Window = btn.native()?.downcast::<gtk::Window>().ok()?;
-    let b = btn.compute_bounds(&raiz)?;
-    Some((b.x() as i32 + b.width() as i32 / 2, ALTURA + 4))
-}
-
-/// E194 T4 — HÁ UM CRAFT-NET VIVO? (o /proc é o juiz do assento .on da
-/// rede: a carência da coveira pergunta AQUI depois da morte do filho —
-/// o toggle de IGUAL título substitui a instância na hora e o assento
-/// segue aceso enquanto o NOVO viver; a varredura é um passe ÚNICO por
-/// evento de morte, nunca um tick).
-fn craft_net_vivo() -> bool {
-    let Ok(dir) = std::fs::read_dir("/proc") else { return false };
-    for e in dir.flatten() {
-        let nome = e.file_name();
-        if nome.to_string_lossy().parse::<i32>().is_err() {
-            continue; // não é pid
-        }
-        if let Ok(c) = std::fs::read_to_string(format!("/proc/{}/comm", nome.to_string_lossy())) {
-            if c.trim() == "craft-net" {
-                return true;
-            }
-        }
-    }
-    false
 }
 
 /// 1.0-110 T3 — O CARDÁPIO ENXUTO (a diretriz: o popover do ⏻ contém
@@ -1704,16 +1531,6 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                     s.player_tempo.set_visible(false);
                     s.btn_player.set_visible(false);
                 }
-            }
-        }
-        Msg::RedeOn(aceso) => {
-            // E194 T4 — o assento do seletor da rede (o ícone disparador
-            // acende enquanto o craft-net vive — a coveira decidiu no /proc)
-            let s = st.borrow_mut();
-            if aceso {
-                s.btn_rede.add_css_class("on");
-            } else {
-                s.btn_rede.remove_css_class("on");
             }
         }
         Msg::BusGame(ativa) => {

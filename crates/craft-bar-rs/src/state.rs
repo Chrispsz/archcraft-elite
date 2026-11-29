@@ -372,7 +372,7 @@ pub fn tooltip_rede(
         Some(false) => " · Wi-Fi DESLIGADO",
         None => "",
     };
-    let mapa = "clique: redes (Cabo/Wi-Fi) · direito: ligar/desligar o que está ativo";
+    let mapa = "clique: gerenciar (Wi-Fi, cabo, VPN) · direito: ligar/desligar o que está ativo";
     let foto = match (iface, ip) {
         (Some(i), Some(p)) => format!(" · {i} · {p}"),
         (Some(i), None) => format!(" · {i}"),
@@ -392,14 +392,10 @@ pub fn tooltip_rede(
 }
 
 // ── 1.0-106 — O SELETOR RÁPIDO DE REDE (o esquerdo da barra: o craft-pick
-//    da casa armado pelos parses daqui — a conexão em 1 CLIQUE, sem
-//    janela de editor para trocar de Wi-Fi) ──────────────────────
-
-// ── 1.0-109 — A LEI DA CONEXÃO PRINCIPAL DESCEU PARA A FUNDAÇÃO ────────
-//      O craft-net (o seletor de 1 clique da diretriz) e o direito da
-//      top bar vestem o MESMO julgamento: conexao_principal /
-//      conteudo_last_net / le_last_net / dev_para_religar (e os verbos
-//      alterna/religa) moram em elite_core::rede — uma lei só.
+//    E195 T2 — O SELETOR DE REDE CASEIRO MORREU COM O CRAFT-NET (a
+//    diretriz do princípio 2: a porta de rede da barra é a FERRAMENTA
+//    da comunidade — connman-gtk/connmanctl; os parses daqui saíram
+//    junto com o elite_core::rede de era, o last-net.state e o nmcli).
 
 // ── O BLUETOOTH (o par dedicated da diretriz) ──────────────────────────
 
@@ -410,6 +406,31 @@ pub fn bt_ligado(saida: &str) -> bool {
     saida
         .lines()
         .any(|l| l.trim().eq_ignore_ascii_case("powered: yes"))
+}
+
+/// E195 T2 — O Powered:True/False da tecnologia na saída do
+/// `connmanctl technologies` (o bloco de cada tecnologia é
+/// [/net/connman/technology/wifi] com nome/type/powered — o parse casa
+/// o BLOCO da tecnologia pedida e o campo powered dela; o toggle do
+/// clique direito lê na hora do gesto, nunca parser residente de era).
+pub fn powered_da_tecnologia(saida: &str, tecnologia: &str) -> Option<bool> {
+    let mut no_bloco = false;
+    for l in saida.lines() {
+        let linha = l.trim();
+        if linha.starts_with('[') {
+            no_bloco = linha.contains(&format!("/technology/{tecnologia}]"));
+            continue;
+        }
+        if no_bloco {
+            // 'powered = True' — o campo e o valor separados por '='
+            if let Some((campo, valor)) = linha.split_once('=') {
+                if campo.trim().eq_ignore_ascii_case("powered") {
+                    return Some(valor.trim().eq_ignore_ascii_case("true"));
+                }
+            }
+        }
+    }
+    None
 }
 
 // ── O JSON MÍNIMO da família (game) ──────────────────────
@@ -435,24 +456,14 @@ pub fn json_text(s: &str) -> Option<String> {
     }
 }
 
-// ── E149 · O MAPA DIRETO (a diretriz do dono: o clique ESQUERDO abre
-//    a FERRAMENTA de verdade do módulo — pwvucontrol/iwgtk/blueman — e
-//    o DIREITO a ação rápida; os popovers customizados da casa morrem
-//    com os seus parsers de LISTA — o rádio fica, o toggle o usa) ──
-
-/// O PARSE do rádio do `nmcli radio wifi` ("enabled"/"disabled" — a
-/// verdade que o toggle rápido do clique direito lê antes de inverter;
-/// a saída inesperada é None honesto).
-pub fn parse_wifi_radio(saida: &str) -> Option<bool> {
-    let t = saida.trim();
-    if t.eq_ignore_ascii_case("enabled") {
-        Some(true)
-    } else if t.eq_ignore_ascii_case("disabled") {
-        Some(false)
-    } else {
-        None
-    }
-}
+// ── E149 → E195 T2 · O MAPA DIRETO (a diretriz do dono: o clique
+//    ESQUERDO abre a FERRAMENTA de verdade do módulo — pwvucontrol/
+//    connman-gtk/blueman — e o DIREITO a ação rápida; os popovers
+//    customizados da casa morreram com os parsers de LISTA deles — o
+//    parse do rádio do nmcli (`parse_wifi_radio`) morreu JUNTO com o
+//    NetworkManager: o toggle do ConnMan lê o powered do
+//    `connmanctl technologies` na hora do gesto, nunca um parser
+//    residente de era) ────────────────────────────────────────────
 
 // ── E149 · A FOTO DE ÁUDIO (o NÚCLEO PURO que alimenta o ÍCONE do
 //    botão e os toggles rápidos — o mixer completo mora no pwvucontrol,
@@ -620,10 +631,17 @@ mod tests {
     }
 
     #[test]
-    fn o_radio_do_wifi_e_lido_com_honestidade() {
-        assert_eq!(parse_wifi_radio("enabled"), Some(true));
-        assert_eq!(parse_wifi_radio("disabled\n"), Some(false));
-        assert_eq!(parse_wifi_radio("wi-fi habilitado?"), None);
+    fn e195_a_tecnologia_do_connman_fala_o_powered_do_gesto() {
+        // E195 T2 — o toggle do direito lê o bloco da TECNOLOGIA na
+        // saída do `connmanctl technologies` (a gramática: o bloco
+        // [/net/connman/technology/wifi] com powered = True/False)
+        let saida = "[/net/connman/technology/ethernet]\nname = Wired\ntype = ethernet\npowered = True\n\n[/net/connman/technology/wifi]\nname = WiFi\ntype = wifi\npowered = False\n";
+        let t = powered_da_tecnologia(saida, "wifi");
+        assert_eq!(t, Some(false));
+        let t = powered_da_tecnologia(saida, "ethernet");
+        assert_eq!(t, Some(true));
+        // tecnologia ausente: None honesto (o clique alterna para LIGAR)
+        assert_eq!(crate::state::powered_da_tecnologia(saida, "bluetooth"), None);
     }
 
     #[test]
@@ -735,9 +753,10 @@ mod tests {
         );
         assert!(tooltip_rede(EstadoRede::Wifi, Some("Casa 5G"), None, None, None)
             .starts_with("Casa 5G"));
-        // 1.0-106 — O MAPA NOVO DO CLIQUE no tooltip (seletor/toggle)
+        // E195 T2 — O MAPA NOVO DO CLIQUE no tooltip (a ferramenta
+        // COMPLETA da comunidade — connman-gtk/connmanctl na porta)
         assert!(tooltip_rede(EstadoRede::Desligado, None, None, None, None)
-            .contains("clique: redes"));
+            .contains("clique: gerenciar"));
         // 1.0-104 — O RÁDIO DO Wi-Fi TEM VOZ MESMO COM O CABO (o dono lê o
         // estado do rádio no tooltip do ícone do fio — sem adivinhar)
         let cabo_wifi_off = tooltip_rede(EstadoRede::Cabo, None, Some(false), None, None);

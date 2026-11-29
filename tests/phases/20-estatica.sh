@@ -44,7 +44,7 @@ file_has "menu: o Encerrar sessão veste o encerrar ORDEIRO (craft-logout)" "$AI
 file_has "menu: o Desligar é direto" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'systemctl poweroff'
 file_has "menu: o Reiniciar é direto" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'systemctl reboot'
 file_hasnt "menu: o ITEM da gaveta fuzzel não volta (comentário de era é história)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'label="Apps da dock"'
-file_has "rc.xml: W-n é o nm-connection-editor (a edição de verdade)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'nm-connection-editor'
+file_has "rc.xml: W-n é a porta ÚNICA da rede (elite-abre-rede — a ferramenta da comunidade)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'elite-abre-rede'
 file_has "rc.xml: W-S-b é o blueman-manager (a tela dedicada)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'blueman-manager'
 file_has "rc.xml: o mixer é o pwvucontrol" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'pwvucontrol'
 file_has "rc.xml: o editor é o gnome-text-editor" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'gnome-text-editor'
@@ -70,7 +70,7 @@ file_has "autostart: o bloco gerenciado do orquestrador (E146)" "$AIROOTFS/etc/s
 # 1.0-107 — o elite-daemon session é o ÚNICO dono da central), o
 # udiskie/blueman-applet/nm-applet são APOSENTADOS (E190 T4 — o automount
 # é evento do ouvidor UDisks2 do daemon; o Bluetooth é da barra; a rede é
-# do craft-net + nm-connection-editor SOB DEMANDA, E191 T4/E193) e o
+# do ConnMan + elite-abre-rede SOB DEMANDA, E195 T2) e o
 # resto é fóssil de era; o corpo congelado de dose antiga é fóssil que
 # o elite-heal-sessao reconstrói do mestre
 _nao_residente="$(grep -vE '^[[:space:]]*(#|$)' "$AIROOTFS/etc/skel/.config/labwc/autostart" 2>/dev/null \
@@ -86,7 +86,7 @@ unset _nao_residente
 # ══ O PACOTE (as ferramentas dedicadas da diretriz, o debloat) ══
 # 2.0 Fase 2 — o swayidle APOSENTOU (a vigília é do elite-daemon nativo)
 PKG="elite/packages.add"
-for p in iwgtk blueman nm-connection-editor pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers brave-origin cliphist swayosd lxqt-policykit; do
+for p in connman blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers brave-origin cliphist swayosd lxqt-policykit; do
     file_line_exact "packages.add: a ferramenta dedicada $p" "$PKG" "$p"
 done
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
@@ -128,7 +128,7 @@ fi
 # o heredoc do molde PKGBUILD agora é COTADO com @marcas@ (o f-string morreu):
 file_has "build.sh: o molde PKGBUILD é sh puro com marcas" "$BS" "<<'MOLDE_PKGBUILD'"
 file_has "build.sh: a substituição do molde é expansão de parâmetro" "$BS" 'linha="${linha//@$marca@/$esc}"'
-file_has "build.sh E194: o juiz craft-audit embarca com a família de bins (o prefs SAIU na T8 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-net craft-snap craft-dump craft-audit; do'
+file_has "build.sh E195: o juiz craft-audit embarca com a família de bins (o craft-net SAIU na T2 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-snap craft-dump craft-audit; do'
 # o juiz de casa existe e fala todos os verbos:
 file_has "craft-audit: o núcleo do juiz vive no craft-tools" "crates/craft-tools/src/audit.rs" 'pub fn xml_bem_formado'
 file_has "craft-audit: a gramática E146 do menu" "crates/craft-tools/src/audit.rs" 'pub fn menu_sem_orfao'
@@ -142,7 +142,7 @@ BS=".ci/build.sh"
 file_has "build.sh: o estágio Rust fala /work/crates" "$BS" 'tar -C /work/crates'
 file_has "build.sh: elite-core entra na família" "$BS" 'RUST_CRATES="elite-core elite-daemon"'
 file_has "build.sh: craft-dump-rs entra se presente" "$BS" 'craft-dump-rs'
-file_has "build.sh E194: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o prefs SAIU na T8)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-snap|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
+file_has "build.sh E195: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o craft-net SAIU na T2)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-snap|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
 file_has "build.sh: o CoolerControl viaja com o override --disable-gpu" "$BS" 'org.coolercontrol.CoolerControl.desktop'
 file_has "guard-pkgrel: o Rust é conteúdo do elite-system (crates/** no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "crates/**"
 
@@ -238,11 +238,11 @@ file_has "bar: o calendário GTK4 do hover" "crates/craft-bar-rs/src/ui.rs" 'gtk
 file_has "bar: o mapa E149 do áudio — o ESQUERDO abre o pwvucontrol" "crates/craft-bar-rs/src/ui.rs" 'pwvucontrol'
 file_has "bar: o mute RÁPIDO no direito (wpctl set-mute na hora, sem janela)" "crates/craft-bar-rs/src/ui.rs" 'set-mute'
 file_has "bar: o mapa E149 do bluetooth — o ESQUERDO abre o blueman-manager" "crates/craft-bar-rs/src/ui.rs" 'blueman-manager'
-# 1.0-105 — o esquerdo da rede é o FRONT-END GRÁFICO do NetworkManager
-# (a distro é NetworkManager; o iwgtk cede o assento do clique)
-file_has "bar: o mapa E191 T4 da rede — o ESQUERDO abre o editor DEDICADO (nm-connection-editor sob demanda)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["nm-connection-editor"])'
+# E195 T2 — o esquerdo da rede é a FERRAMENTA COMPLETA DA COMUNIDADE
+# (connman-gtk presente abre ELE; ausente o connmanctl oficial no foot)
+file_has "bar E195: o esquerdo/melho da rede abre a FERRAMENTA COMPLETA (connman-gtk direto, connmanctl no foot de queda honesta)" "crates/craft-bar-rs/src/ui.rs" 'fn abre_rede()'
 file_has "net: o toggle de 1 clique do jogo veste o MESMO motor do CLI (governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
-file_has "bar: o direito da rede alterna o RÁDIO Wi-Fi na hora" "crates/craft-bar-rs/src/ui.rs" '["radio", "wifi"]'
+file_has "bar E195: o direito da rede alterna a TECNOLOGIA ativa do ConnMan na hora (enable/disable)" "crates/craft-bar-rs/src/ui.rs" 'fn alterna_rede_connman(kind: EstadoRede)'
 file_has "bar: a sessão é O endereço único de Bloquear/Encerrar (o dedupe da diretriz)" "crates/craft-bar-rs/src/ui.rs" '("Encerrar sessão", &["craft-logout"][..])'
 file_has "bar: o ícone por NOME GTK (o glifo Nerd quebrado morre)" "crates/craft-bar-rs/src/ui.rs" 'audio-volume-high-symbolic'
 file_has "bar: o juízo do ícone de volume pelo estado (o núcleo nomeia)" "crates/craft-bar-rs/src/state.rs" 'audio-volume-muted-symbolic'
@@ -457,56 +457,44 @@ file_has "mpris: o artista veste a lista de era (xesam:artist — o brave manda 
 # Powered do adaptador — zero bluetoothctl de 10s no daemon):
 file_exists "bluetooth: o estado inicial é módulo da casa (bluetooth.rs)" "crates/elite-daemon/src/bluetooth.rs"
 file_has "bluetooth: o Powered do adaptador no D-Bus nativo (o ícone nasce certo)" "crates/elite-daemon/src/bluetooth.rs" '"Powered"'
-# a barra da dose: o esquerdo da rede abre o SELETOR DE 1 CLIQUE (o
-# craft-net de 1.0-109 — a evidência do dump: o esquerdo não executava
-# ação NENHUMA), o direito veste a LEI DA CONEXÃO PRINCIPAL:
-file_has "bar E191: o esquerdo da rede abre o EDITOR DEDICADO (nm-connection-editor sob demanda — sem applet residente)" "crates/craft-bar-rs/src/ui.rs" 'nm-connection-editor'
-# 1.0-108 — A LEI DA CONEXÃO PRINCIPAL (a evidência do rig 1.0-107.3: o
-# direito de era derrubava o Networking INTEIRO — o enp7s0 "não
-# disponível" sem volta; ethernet vence, quem cai é UMA conexão):
-file_has "bar: o direito da rede veste a LEI DA CONEXÃO PRINCIPAL (alterna_conexao_principal)" "crates/craft-bar-rs/src/ui.rs" 'alterna_conexao_principal()'
-# 1.0-109 — A LEI DA REDE NA FUNDAÇÃO (uma lei só, duas superfícies: o
-# craft-net e o direito da top bar vestem o MESMO julgamento) e o
-# SELETOR DE 1 CLIQUE da diretriz:
-file_has "rede: a lei desceu para a fundação (elite-core::rede — a ethernet vence)" "crates/elite-core/src/rede.rs" 'pub fn conexao_principal'
-file_has "rede: a queda é o nmcli device disconnect (NUNCA ip link set down)" "crates/elite-core/src/rede.rs" '["device", "disconnect"]'
-file_has "rede: a lista das redes Wi-Fi com sinal e cadeado (o parser do seletor)" "crates/elite-core/src/rede.rs" 'pub fn redes_wifi'
-file_has "rede: o last-net.state guarda o par (DEVICE, CONNECTION) da volta" "crates/elite-core/src/rede.rs" 'pub fn conteudo_last_net'
-file_has "net E194: a gaveta 'Redes' abre a MESMA interface do clique da barra (o seletor nativo — a mesma cara em qualquer porta)" "crates/craft-tools/src/bin/craft-net.rs" 'abre a MESMA interface'
-file_has "net: as redes Wi-Fi próximas com o rescan auto da diretriz" "crates/craft-tools/src/bin/craft-net.rs" '"--rescan"'
-file_has "net: a senha em diálogo LIMPO apenas para a protegida sem perfil salvo" "crates/craft-tools/src/bin/craft-net.rs" 'tem_perfil_salvo'
-file_has "net: o toggle da Ethernet veste a LEI DA CONEXÃO PRINCIPAL da fundação" "crates/craft-tools/src/bin/craft-net.rs" 'alterna_conexao_principal'
-file_has "net: a janela veste a MESMA camada do pick (Overlay · exclusiva · centralizada)" "crates/craft-tools/src/bin/craft-net.rs" 'janela_camada(app, "pickwin", "Rede", "craft-net")'
-file_has "net: a entrada Redes mora na grade (o editor dedicado da casa)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Name=Redes'
-file_has "net E194: a entrada aponta para o SELETOR NATIVO (a MESMA interface do clique da barra — craft-net)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Exec=craft-net'
-file_has "net: a entrada da grade é VISÍVEL (NoDisplay=false — o editor de era nascia escondido)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'NoDisplay=false'
-file_has "net: o craft-net embarca no pacote (o bin compilado da família)" "crates/craft-tools/Cargo.toml" 'name = "craft-net"'
-file_has "bar: o estado da lei mora na FUNDAÇÃO (conexao_principal: ethernet vence — 1.0-109, uma lei só)" "crates/elite-core/src/rede.rs" 'pub fn conexao_principal'
-file_has "bar: o par da volta mora no last-net.state (a ordem do dono, palavra por palavra)" "crates/craft-bar-rs/src/ui.rs" 'last-net.state'
-file_has "bar: a queda é pelo nmcli device disconnect (NUNCA ip link set down)" "crates/craft-bar-rs/src/ui.rs" 'args(["device", "disconnect"])'
-file_has "bar: a volta veste o link DE PÉ (ip link set up, best-effort)" "crates/craft-bar-rs/src/ui.rs" 'args(["link", "set", &dev, "up"])'
-file_has "bar: a volta devolve o dev ao NetworkManager (managed yes)" "crates/craft-bar-rs/src/ui.rs" 'args(["device", "set", &dev, "managed", "yes"])'
-file_has "bar: a volta sobe a conexão SALVA (nmcli connection up)" "crates/craft-bar-rs/src/ui.rs" 'args(["connection", "up"])'
-file_has "bar: a queda honesta cai no device cru (nmcli device connect)" "crates/craft-bar-rs/src/ui.rs" 'args(["device", "connect"])'
-file_has "bar: a detecção viva da religação mora na FUNDAÇÃO (dev_para_religar)" "crates/elite-core/src/rede.rs" 'pub fn dev_para_religar'
-file_hasnt "bar: o nmcli networking INTEIRO não derruba mais a rede (o réu de era não volta)" "crates/craft-bar-rs/src/ui.rs" 'alterna_nmcli(&["networking"])'
-# 1.0-108 — A PARIDADE COM O BLUETOOTH: o editor gráfico de rede VISÍVEL
-# na grade do craft-apps (o .desktop upstream nasce NoDisplay=true — o
-# applet de era era a porta dele e o applet NEM EXISTE na casa):
-file_exists "rede: o override do nm-connection-editor mora na frente do XDG_DATA_DIRS" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop"
-file_has "rede: o override fala a cara pt_BR (Conexões de Rede na grade)" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop" 'Name=Conexões de Rede'
-file_hasnt "rede: o override SEM NotShowIn (nenhuma casa escondida)" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop" 'NotShowIn'
-# 1.0-110 T4 — a gaveta limpa: a entrada ÚNICA de rede é o 'Redes'; o
-# editor técnico vira a SOMBRA da casa (NoDisplay=true — o binário e o
-# W-n seguem vivos, a GRADE não lista duas portas de rede)
-file_has "rede: o override com NoDisplay (a gaveta exibe UMA entrada de rede — o editor técnico é sombra)" "elite/airootfs/usr/local/share/applications/nm-connection-editor.desktop" 'NoDisplay=true'
-file_has "bar E191: o meio da rede abre o EDITOR DEDICADO (a MESMA porta do esquerdo)" "crates/craft-bar-rs/src/ui.rs" 'nm-connection-editor'
-# 1.0-110 T4 — o direito sensível ao contexto: o kind do fio decide
-# (Ethernet ativa alterna SÓ o cabo; senão o RÁDIO Wi-Fi — a placa E o LED)
-file_has "bar: o direito da rede alterna SÓ O RÁDIO Wi-Fi quando o sem fio é o caminho" "crates/craft-bar-rs/src/ui.rs" '["nmcli", "radio", "wifi", cmd]'
-file_has "bar: o direito da rede veste a LEI DA CONEXÃO PRINCIPAL no cabo" "crates/craft-bar-rs/src/ui.rs" 'alterna_conexao_principal();'
-file_hasnt "bar: o NUNCA `nmcli networking off` da casa segue morto" "crates/craft-bar-rs/src/ui.rs" '"networking", "off"'
-file_has "bar: o gesto da rede notifica no swaync (a confirmação da diretriz)" "crates/craft-bar-rs/src/ui.rs" '"Elite · Rede"'
+# E195 T2 — O ENTERRO DO CRAFT-NET COM TRAVA ANTI-REGRESSÃO (a diretriz
+#      do princípio 2: interface de rede é ferramenta da COMUNIDADE —
+#      o wrapper caseiro, o nm-connection-editor, o nmcli e o
+#      last-net.state de era saíram da árvore no mesmo gesto)
+file_has "bar E195: o clique abre a porta ÚNICA (connman-gtk com a queda connmanctl/foot — nunca popover caseiro)" "crates/craft-bar-rs/src/ui.rs" 'connman-gtk'
+file_hasnt "bar E195: o LANÇAMENTO do craft-net NÃO VOLTA (o wrapper caseiro morreu — a porta é da comunidade)" "crates/craft-bar-rs/src/ui.rs" 'Command::new("craft-net")'
+file_hasnt "bar E195: o FORK do nmcli NÃO VOLTA na barra (o NetworkManager saiu inteiro da casa)" "crates/craft-bar-rs/src/ui.rs" 'Command::new("nmcli")'
+file_hasnt "bar E195: o last-net.state de era NÃO VOLTA (o par de device/conexão era do NM)" "crates/craft-bar-rs/src/ui.rs" 'last-net.state'
+file_has "bar E195: o toggle da rede fala powered do connmanctl (a foto do gesto — nunca belt)" "crates/craft-bar-rs/src/ui.rs" 'connmanctl'
+file_has "bar E195: o parser do powered da tecnologia mora no NÚCLEO PURO (state.rs — testável sem gui)" "crates/craft-bar-rs/src/state.rs" 'pub fn powered_da_tecnologia'
+file_has "bar E195: o gesto da rede notifica no swaync (a confirmação da diretriz de sempre)" "crates/craft-bar-rs/src/ui.rs" '"Elite · Rede"'
+file_hasnt "core E195: o módulo rede.rs de era NÃO VOLTA (o julgamento mora no ouvidor ConnMan do daemon)" "crates/elite-core/src/lib.rs" 'pub mod rede'
+file_has "daemon E195: o ouvidor é o net.connman no system bus (o censo nasce no arranque, cada sinal vale censo novo)" "crates/elite-daemon/src/network.rs" 'net.connman'
+file_has "daemon E195: o censo lê os GetServices do Manager (a ordem de prioridade DELE)" "crates/elite-daemon/src/network.rs" 'GetServices'
+file_has "daemon E195: o juízo puro veste o estado online/ready (o trânsito de conexão nunca veste ícone)" "crates/elite-daemon/src/network.rs" 'fn estado_vivo'
+file_has "daemon E195: o IPv4/Ethernet dict do serviço vira a FOTO do tooltip (interface e IP)" "crates/elite-daemon/src/network.rs" 'fn campo_do_dict'
+file_has "bin E195: a porta única elite-abre-rede (connman-gtk → connmanctl no foot de queda honesta)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'exec connman-gtk'
+file_has "bin E195: a queda honesta é o connmanctl OFICIAL no foot (a MESMA ferramenta da comunidade)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'exec foot -T Redes -e connmanctl'
+file_hasnt "tree E195: o craft-net.rs NÃO VOLTA (o bin morreu com o wrapper)" "crates/craft-tools/src/bin" 'craft-net.rs'
+file_hasnt "toml E195: o [[bin]] craft-net NÃO VOLTA na esteira" "crates/craft-tools/Cargo.toml" 'name = "craft-net"'
+file_hasnt "tree E195: o override nm-connection-editor.desktop NÃO VOLTA (o editor de NM morreu com ele)" "elite/airootfs/usr/local/share/applications" 'nm-connection-editor.desktop'
+file_hasnt "tree E195: o craft-net.desktop NÃO VOLTA na gaveta" "elite/airootfs/usr/local/share/applications" 'craft-net.desktop'
+# E195 T2 — a TRANSIÇÃO nos ganchos: connman enabled, NM disabled,
+# sobe na hora quando nenhum NM segura o link; fósseis da gaveta colhidos
+file_has "hook E195: a transição da rede veste na TRANSAÇÃO (connman ENABLED no wants)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'multi-user.target.wants/connman.service'
+file_has "hook E195: o NetworkManager sai do wants do boot (UM dono de rede só)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'NetworkManager.service DESABILITADO'
+file_has "hook E195: o connman SOBE NA HORA quando nenhum NM segura o link (nunca dois dhcp na interface)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'connman.service SUBIU na hora'
+file_has "hook E195: os FÓSSEIS da gaveta de era colhidos na transação (craft-net/nm-connection-editor)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _fossil in craft-net.desktop nm-connection-editor.desktop'
+file_has "hook E195: a dose de upgrade veste o MESMO cinto (o wants do connman + os fósseis)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'multi-user.target.wants/connman.service'
+file_has "hook E195: a stack do NM entra no debloat da transação (com o veredito de dependente de sempre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'networkmanager network-manager-applet iwgtk'
+# E195 T2 — o pacote: connman de repo oficial entra, a stack NM sai
+file_line_exact "pkg E195: o connman de [extra] entra na ISO (o dono novo do link)" "$PKG" 'connman'
+file_line_exact "pkg E195: o NetworkManager sai da ISO INTEIRO (packages.remove com voz)" "elite/packages.remove" 'networkmanager'
+file_line_exact "pkg E195: o applet do NM sai junto" "elite/packages.remove" 'network-manager-applet'
+file_line_exact "pkg E195: o iwgtk da stack de era sai junto (não fala ConnMan)" "elite/packages.remove" 'iwgtk'
+file_has "depends E195: o connman é depends= do elite-system (a rede chega na MESMA transação da dose)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman)'
+file_has "container E195: o cinto do canal instala o connman (o nm-applet de era sai do container)" ".ci/build.sh" 'connman'
+file_hasnt "build E195: o network-manager-applet NÃO VOLTA no cinto do canal" ".ci/build.sh" 'network-manager-applet'
 # 1.0-108 — A EVIDÊNCIA DO RIG 1.0-107.3: o botão Aplicativos abria o
 # FUZZEL enquanto a tecla Windows abria a grade do craft-apps (a casa
 # tem UMA gaveta), e o relógio abria o calendário ao PASSAR O MOUSE:
@@ -707,7 +695,7 @@ file_has "pick: a saída única colhe o pidfile do dono (nenhum invisível captu
 # option -T" — o menu morria na porta do GTK); o parser da casa já
 # consumiu tudo — ao GLib sobra SOMENTE a palavra do processo):
 file_has "pick: o argv NUNCA vai ao parser do GLIB (o -T é da casa)" "crates/craft-tools/src/bin/craft-pick.rs" 'run_with_args::<&str>(&[])'
-file_has "net: o argv NUNCA vai ao parser do GLIB (palavra torta não mata o seletor)" "crates/craft-tools/src/bin/craft-net.rs" 'run_with_args::<&str>(&[])'
+file_has "pick: o argv NUNCA vai ao parser do GLIB (palavra torta não mata o seletor — a lei de sempre no pick vivo)" "crates/craft-tools/src/bin/craft-pick.rs" 'run_with_args::<&str>(&[])'
 # o ESC sai LIMPO (exit 0 — a diretriz da instância única): os
 # chamadores julgam pelo CONTEÚDO (vazio = cancelado benigno)
 file_has "rollback: a descrição vazia é cancelamento benigno (o juízo é o conteúdo)" "$AIROOTFS/usr/local/bin/craft-rollback" 'descrição vazia/cancelada'
@@ -786,7 +774,7 @@ file_has "css: a borda sutil mauve rgba(203, 166, 247, 0.16)" "crates/elite-core
 file_hasnt "css: o MenuButton de era não volta à folha (o ⏻ é botão puro)" "crates/elite-core/assets/theme.css" '#barbox menubutton'
 file_hasnt "bar: o MenuButton de era morre no corpo (o cardápio é a janela de camada)" "crates/craft-bar-rs/src/ui.rs" 'gtk::MenuButton::new()'
 file_hasnt "bar: o PopoverMenu de era morre no corpo (o card do calendário é a janela de camada)" "crates/craft-bar-rs/src/ui.rs" 'gtk::Popover'
-file_has "bar: o card do calendário veste a janela Overlay (o MenuCamada da fundação)" "crates/craft-bar-rs/src/ui.rs" 'menu_cal.alterna'
+file_has "bar: o card do calendário veste a janela Overlay (o MenuCamada da fundação)" "crates/craft-bar-rs/src/ui.rs" 'fn abre_calendario'
 file_has "bar: o cardápio da sessão veste a janela Overlay (os mesmos verbos, a pele #menuwin)" "crates/craft-bar-rs/src/ui.rs" 'fn monta_menu_sessao'
 file_has "bar: o ⏻ é o toggle do cardápio (aberto fecha, fechado abre ABAIXO do botão)" "crates/craft-bar-rs/src/ui.rs" 'menu_power.alterna'
 file_has "bar: o clique FORA fecha os menus SEM engolir o clique (o gesto em CAPTURA na janela)" "crates/craft-bar-rs/src/ui.rs" 'set_propagation_phase(gtk::PropagationPhase::Capture)'
@@ -829,7 +817,7 @@ file_absent "automount: a regra udev 91 de era APOSENTOU (o udiskie é o dono)" 
 file_absent "automount: a unit oneshot de era APOSENTOU" "$AIROOTFS/etc/systemd/system/elite-automount@.service"
 file_absent "automount: o helper elite-automount de era APOSENTOU (nada de fóssil na árvore)" "$AIROOTFS/usr/local/bin/elite-automount"
 file_has "post-upgrade: os fósseis do par udev de era COLHIDOS na dose (com voz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'fóssil de era $_fossil_automount'
-file_has "post-transaction: o debloat na lista nova com o udiskie (E190 T4 — o automount é evento do daemon; o bloco mora NO hook com o db.lck solto)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _deb in waybar gpsd udiskie; do'
+file_has "post-transaction: o debloat na lista nova com o udiskie E a stack do NM (E190 T4 + E195 T2 — o bloco mora NO hook com o db.lck solto)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _deb in waybar gpsd udiskie networkmanager network-manager-applet iwgtk; do'
 file_has "daemon: o udiskie segue FORA da fila do supervisor (o autostart é o dono)" "crates/elite-daemon/src/supervise.rs" 'RESIDENTES_DEFAULT'
 file_hasnt "daemon: o residente udiskie não volta à fila (o arranque limpo é o dono)" "crates/elite-daemon/src/supervise.rs" '("udiskie",'
 file_has "daemon: a mordaca do autostart duplicado do agente (Hidden=true por usuário)" "crates/elite-daemon/src/supervise.rs" 'entrega_mordaca_polkit'
@@ -1052,16 +1040,18 @@ file_has "clean: o resumo real notificado à sessão (o total liberado em MiB/GB
 # §9 — O RELÓGIO SEM TOOLTIP (o calendário é do clique)
 file_has "bar: o tooltip do relógio morre (o calendário é EXCLUSIVO do clique)" "crates/craft-bar-rs/src/ui.rs" 'set_has_tooltip(false)'
 # §9 — a rede reavaliada no retorno do sono (sem travar o módulo)
-file_has "rede: o connectivity check no retorno do sono (fork pontual por evento)" "crates/elite-daemon/src/main.rs" '"networking", "connectivity", "check"'
+file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli de era morreu com o NM)" "crates/elite-daemon/src/main.rs" 'ServicesChanged'
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg: o depends da dose (o fastfetch do card + o network-manager-applet do editor E191)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch network-manager-applet)'
+file_has "pkg E195: o depends da dose (o fastfetch do card + o connman do link — o nm-applet de era saiu)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
 file_has "ci: o fastfetch no cinto do container (o ramos do canal — a lição E75.1 provada de novo)" ".ci/build.sh" 'xorg-xhost xorg-xauth blueman fastfetch'
-file_has "ci E191: o network-manager-applet no cinto do container (o editor dedicado — a lição E75.1 provada DE NOVO)" ".ci/build.sh" 'network-manager-applet'
+# E195 T2 — o CONNMAN veste o cinto do container (o nm-applet de era
+#      morreu com o NetworkManager inteiro da casa)
+file_has "ci E195: o connman no cinto do container (o dono novo do link — repo oficial [extra])" ".ci/build.sh" 'connman'
 # o card enxuto: os módulos de era (host/packages/shell/colors) saem
 file_has "fetch: o card da casa veste o módulo de disco na RAIZ (o juízo da diretriz §2.4)" "$AIROOTFS/usr/local/share/elite/fastfetch/config.jsonc" '"type": "disk"'
 file_hasnt "fetch: o card de 17 módulos morre (o packages/shell de era saem — o card é enxuto)" "$AIROOTFS/usr/local/share/elite/fastfetch/config.jsonc" '"packages"'
@@ -1080,7 +1070,7 @@ file_has "zsh: o verbo ajuda abre o mapa da casa" "$AIROOTFS/etc/skel/.zshrc" "a
 file_has "zsh: o verbo saude abre o doutor da casa" "$AIROOTFS/etc/skel/.zshrc" "alias saude='craft-doctor'"
 file_has "zsh: o verbo atualizar abre a dose" "$AIROOTFS/etc/skel/.zshrc" "alias atualizar='craft-update'"
 file_has "zsh: o verbo limpar abre a limpeza" "$AIROOTFS/etc/skel/.zshrc" "alias limpar='craft-clean'"
-file_has "zsh: o verbo rede abre o seletor de 1 clique" "$AIROOTFS/etc/skel/.zshrc" "alias rede='craft-net'"
+file_has "zsh E195: o verbo rede abre a porta ÚNICA da casa (elite-abre-rede)" "$AIROOTFS/etc/skel/.zshrc" "alias rede='elite-abre-rede'"
 file_has "zsh: o verbo jogo abre o painel do modo de jogo" "$AIROOTFS/etc/skel/.zshrc" "alias jogo='craft-game'"
 file_has "zsh: o verbo monitores abre o wdisplays" "$AIROOTFS/etc/skel/.zshrc" "alias monitores='wdisplays'"
 # a linha única sutil abaixo do retrato
@@ -1386,21 +1376,13 @@ file_has "dock E194: a abertura com a seta pela MESMA geometria do posicionament
 file_has "dock E194: o posicionamento devolve a geometria (uma verdade só — o menu e a seta no MESMO centro)" "crates/craft-tools/src/lib.rs" ') -> Option<(f64, i32, i32)> {'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
 file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiroso sepultado da folha mestra)" "crates/elite-core/assets/theme.css" 'as regras .other-workspace'
-# T4 — A REDE NATIVA NA TOP BAR E A GAVETA (a evidência do dump:
+# T4 → E195 T2 — A REDE NATIVA NA TOP BAR (a evidência do dump de era:
 # 'enp7s0:ethernet:connected' enquanto a barra mostrava o ícone de
-# Wi-Fi desconectado — a diretriz: popover nativo sob demanda, 0 MiB
-# residente, com Cabo + switch do rádio + redes com senha inline):
-file_has "rede E194: o ESQUERDO abre o SELETOR NATIVO da casa (craft-net ancorado abaixo do ícone — 0 MiB residente)" "crates/craft-bar-rs/src/ui.rs" '"--ancora"'
-file_has "rede E194: o assento .on do seletor pela PONTE (a coveira nunca toca GTK da thread)" "crates/craft-bar-rs/src/ui.rs" 'entrega(Msg::RedeOn(craft_net_vivo()));'
-file_has "rede E194: o ícone LÊ a conexão ativa (.vivo iluminado · .apagado offline — a gramática R6)" "crates/elite-core/assets/theme.css" '#netbtn.vivo image'
-file_has "rede E194: a FOTO COMPLETA no contrato (iface + IP com serde default — o fio tolera o daemon velho)" "crates/elite-core/src/lib.rs" 'pub ip: Option<String>'
-file_has "rede E194: o censo do daemon coleta a interface e o IPv4 da conexão ativa (o tooltip fala os três)" "crates/elite-daemon/src/network.rs" 'fn ip_da_conexao'
-file_has "rede E194: a gaveta 'Redes' abre a MESMA interface do clique da barra (Exec=craft-net)" "elite/airootfs/usr/local/share/applications/craft-net.desktop" 'Exec=craft-net'
-file_has "net E194: o switch Ativo/Inativo do rádio Wi-Fi (a placa e o LED)" "crates/craft-tools/src/bin/craft-net.rs" 'radio", "wifi", cmd'
-file_has "net E194: a senha INLINE na própria linha da rede (o diálogo modal de era morre)" "crates/craft-tools/src/bin/craft-net.rs" 'A SENHA INLINE'
-file_has "net E194: a seção Cabo (Ethernet) com o cabeçalho da casa" "crates/craft-tools/src/bin/craft-net.rs" 'rotulo_secao("Cabo (Ethernet)")'
-file_has "net E194: a âncora da barra no argv do seletor (--ancora cx,y — colado 4px abaixo da barra)" "crates/craft-tools/src/bin/craft-net.rs" 'fn parse_ancora'
-file_has "net E194: o rodapé DISCRETO das configurações avançadas (a porta de fundo da casa)" "crates/craft-tools/src/bin/craft-net.rs" 'Configurações avançadas…'
+# Wi-Fi desconectado — a diretriz E195: a FERRAMENTA da comunidade
+# direto no clique, o estado POR EVENTO do ouvidor ConnMan do daemon):
+file_has "rede E194/E195: o ícone LÊ a conexão ativa (.vivo iluminado · .apagado offline — a gramática R6)" "crates/elite-core/assets/theme.css" '#netbtn.vivo image'
+file_has "rede E194/E195: a FOTO COMPLETA no contrato (iface + IP com serde default — o fio tolera o daemon velho)" "crates/elite-core/src/lib.rs" 'pub ip: Option<String>'
+file_has "rede E195: o censo do daemon coleta a interface e o IPv4 do SERVIÇO ConnMan (o tooltip fala os três)" "crates/elite-daemon/src/network.rs" 'fn campo_do_dict'
 # T5 — O MPRIS FIXO NO CLIQUE + O CONTADOR mm:ss / AO VIVO (o bug
 # reproduzido: clicar Play/Pause na pílula fazia ela SUMIR; sem mídia
 # ficava um espaço vivo entre #gamebtn e o volume):

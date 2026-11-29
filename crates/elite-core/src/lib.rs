@@ -20,11 +20,11 @@
 pub mod bus;
 pub mod ipc;
 pub mod persist;
-// 1.0-109 — A LEI DA REDE NA FUNDAÇÃO: o craft-net (o seletor de 1
-// clique da diretriz) e o direito da top bar vestem o MESMO julgamento
-// (a ethernet vence · o last-net.state guarda o par · a queda é o
-// `nmcli device disconnect`, NUNCA `ip link set down`).
-pub mod rede;
+// E195 T2 — O MÓDULO rede.rs MORREU COM O NETWORKMANAGER (o enterro com
+// substituto vivo: o julgamento da rede mora AGORA no ouvidor ConnMan do
+// elite-daemon/src/network.rs — o craft-net, o nmcli e o last-net.state
+// de era saíram da árvore no mesmo gesto; a LEI da ethernet vencedora
+// segue viva no julga_servicos do ouvidor novo).
 
 // a morada do estado do dono no contrato da raiz (os consumidores falam
 // elite_core::elite_config_dir — o caminho é contrato, não detalhe)

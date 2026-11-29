@@ -35,8 +35,10 @@ pub const FAMILIA_SESSAO: &[&str] = &[
 ];
 
 /// Os serviços críticos do sistema 2.0 (o papel nomeia o ausente).
+/// E195 T2 — o NetworkManager SAIU da lista com o pacote inteiro (a rede
+/// da casa é o ConnMan de repo oficial — o papel nomeia o dono novo).
 pub const SERVICOS_CRITICOS: &[&str] = &[
-    "NetworkManager",
+    "connman",
     "bluetooth",
     "coolercontrold",
     "scx_loader",
@@ -133,7 +135,7 @@ mod tests {
 craft-dock-rs.service                        enabled         enabled
 coolercontrold.service                       enabled         enabled
 scx_loader.service                           enabled         enabled
-NetworkManager.service                       enabled         enabled
+connman.service                              enabled         enabled
 bluetooth.service                            enabled         enabled
 ";
         for u in SERVICOS_CRITICOS {

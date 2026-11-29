@@ -54,22 +54,23 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # morre em 'Missing dependencies: fastfetch' sem o pacote no
     # ambiente de build — o fastfetch é de repo oficial [extra] e entra
     # no cinto dos DOIS ramos).
-    # E191 T4 — O NETWORK-MANAGER-APPLET É depends= DO PACOTE (a diretriz:
-    # o editor nm-connection-editor sob demanda — a run do Canal provou a
-    # lição E75.1 MAIS UMA VEZ: 'Missing dependencies: network-manager-
-    # applet' sem o pacote no ambiente de build; de repo oficial [extra]
-    # entra no cinto dos DOIS ramos).
+    # E195 T2 — O CONNMAN É depends= DO PACOTE (a diretriz: a rede da
+    # casa é o ConnMan de repo oficial [extra] — o nmcli de era morre com
+    # o NetworkManager inteiro; o connman-gtk é de AUR e NÃO entra no
+    # depends (o makepkg morreria em 'target not found' no container
+    # Arch puro) — a porta GUI dele abre DIRETO quando o dono o instala
+    # pelo yay, com a queda honesta no connmanctl oficial do foot).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
-        network-manager-applet
+        connman
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja wayland wayland-protocols libxkbcommon wlopm polkit blueman \
-        network-manager-applet
+        connman
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -253,7 +254,7 @@ for f in /work/elite/airootfs/usr/local/bin/*; do
     # superfícies (craft-bar-rs/craft-dock-rs) idem — o molde instala
     # todos da esteira Rust lá embaixo.
     case "$b" in
-        craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-snap|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue ;;
+        craft-update|craft-clean|craft-help|craft-pick|craft-snap|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue ;;
     esac
     printf '%s\n' "$b"
 done > /tmp/elite-src/elite-system/files/MANIFEST
@@ -3221,8 +3222,10 @@ pkgver=1.0
 #      packages.x86_64 REAL do upstream) colhe 4 redundâncias que a
 #      debloat de eras não via (o pavucontrol duplicando o pwvucontrol —
 #      DOIS mixers GUI na mesma ISO; o pulsemixer TUI morto sem chamador
-#      na casa zero-TUI; o network-manager-applet que a higiene TIRA dos
-#      rigs enquanto a ISO NASCE com ele; o xf86-input-libinput — driver
+#      na casa zero-TUI; o applet do NetworkManager que a higiene TIRA
+#      dos rigs enquanto a ISO NASCE com ele (E195 T2: o NM INTEIRO saiu
+#      da casa — o packages.remove veda o pacote e o debloat colhe o
+#      rig); o xf86-input-libinput — driver
 #      DDX de um xorg-server que a E151 já aposentou) e 1 lacuna (o
 #      xdg-desktop-portal-gtk — o backend FileChooser/Settings que todo
 #      app Flatpak pede; o portal-wlr sozinho só fala ScreenCast).
@@ -3298,7 +3301,7 @@ license=(GPL3)
 # binário; a dependência É a instalação do post-upgrade: o pacman entrega
 # o fastfetch NA MESMA transação da dose (rodar pacman dentro do hook de
 # transação seria deadlock no db.lck — a via canônica é o depends).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch network-manager-applet)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)
@@ -3424,7 +3427,7 @@ package() {
     # 2.0 Fase 2 — AS FERRAMENTAS NATIVAS + A TELEMETRIA v2: o
     # craft-dump v2 É o craft-dump (o shell v1 aposentou — a telemetria
     # da casa fala a língua nova: bus vivo, família nativa, boot flags)
-    for b in craft-update craft-clean craft-help craft-pick craft-net craft-snap craft-dump craft-audit; do
+    for b in craft-update craft-clean craft-help craft-pick craft-snap craft-dump craft-audit; do
         [ -f "${CARGO_TARGET_DIR:-rust/target}/release/$b" ] && install -m755 "${CARGO_TARGET_DIR:-rust/target}/release/$b" "${pkgdir}/usr/local/bin/$b"
     done
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o

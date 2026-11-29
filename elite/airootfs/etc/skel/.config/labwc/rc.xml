@@ -26,7 +26,7 @@
       fullscreen REAL é do compositor; o A-Return é o clássico Alt+Enter
       dos jogos); o Thunar (gerenciador de arquivos) muda para C-A-f
     · W-←/→/↑/↓ → snap em metades (mesma semântica do snap MoveResizeTo dele)
-    · W-n → rede (nm-connection-editor, GUI) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
+    · W-n → rede (connman-gtk, GUI da comunidade) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
     · W-x → menu de sessão (criador: rori-powermenu da era; 2.0: o menu
       elite-sessao NATIVO do labwc)
     · C-A-Delete → sessão (criador: Exit com prompt; 2.0: menu elite-sessao)
@@ -320,10 +320,12 @@
     <keybind key="W-e">
       <action name="Execute" command="gnome-text-editor" />
     </keybind>
-    <!-- Rede (W-n · o editor gráfico de conexões — E132: o applet saiu,
-         o editor é pacote próprio nm-connection-editor) -->
+    <!-- Rede (W-n · a ferramenta COMPLETA da comunidade — E195 T2: o
+         NetworkManager saiu inteiro da casa; a porta é a MESMA do
+         clique da barra — o elite-abre-rede decide: connman-gtk quando
+         o dono o tem, o connmanctl oficial no foot de queda honesta) -->
     <keybind key="W-n">
-      <action name="Execute" command="nm-connection-editor" />
+      <action name="Execute" command="elite-abre-rede" />
     </keybind>
     <!-- Bluetooth (W-S-b · E140: o gerenciador gráfico DE VERDADE da
          diretriz do dossiê — o blueman-manager, o mesmo que o botão
@@ -748,10 +750,10 @@
          identifier="org.pulseaudio.pavucontrol"><action
          name="ToggleAlwaysOnTop" /></windowRule> -->
     <!-- Outro exemplo: <windowRule identifier="foot" skipTaskbar="yes" /> -->
-    <!-- E191 T4 — A WINDOWRULE DO NMTUI DE ERA MORREU COM ELE (a
-         diretriz: a porta da rede é o nm-connection-editor SOB DEMANDA —
-         o editor GTK coloca a si próprio; o nmtui no foot com app-id
-         craft-net-tui não existe mais em NENHUMA porta da casa) -->
+    <!-- E191 T4 → E195 T2 — A WINDOWRULE DO NMTUI DE ERA MORREU COM ELE
+         (a porta da rede é a FERRAMENTA DA COMUNIDADE sob demanda — o
+         connman-gtk coloca a si próprio; o connmanctl no foot de queda
+         honesta ganha o app-id foot de sempre, a janela da casa) -->
   </windowRules>
 
 </labwc_config>

@@ -75,7 +75,7 @@ fi
 
 # ── o rc.xml fala os verbos da casa (amostra do contrato da interface) ───
 for par in 'craft-apps|a gaveta com toggle' 'pwvucontrol|o mixer' \
-           'nm-connection-editor|o editor de redes' 'blueman-manager|o bluetooth' \
+           'elite-abre-rede|a porta única da rede (E195 T2)' 'blueman-manager|o bluetooth' \
            'craft-lock|o lock' 'craft-shot|a captura'; do
     bin="${par%%|*}"; papel="${par##*|}"
     if grep -q "$bin" "$RC"; then

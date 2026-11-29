@@ -904,8 +904,8 @@ fi
 ##      craft-update é a porta) e NetworkManager-wait-online.service
 ##      (o desktop NUNCA espera a rede levantar — E132);
 ##   b) wpa_supplicant.service: DISABLE (só remove o wants do boot —
-##      NUNCA mask: o NetworkManager o ativa POR DEMANDA no D-Bus
-##      (fi.w1.wpa_supplicant1) e o Wi-Fi da Live segue vivo);
+##      NUNCA mask: o ConnMan o ativa POR DEMANDA no D-Bus
+##      (fi.w1.wpa_supplicant1 — E195 T2) e o Wi-Fi da Live segue vivo);
 ##   c) lvm2-monitor.service: DISABLE (a Live não tem volumes LVM —
 ##      o polling não paga pedágio; o INSTALADO re-avalia pelo
 ##      elite-post-transaction com o vgs na mão);
@@ -934,7 +934,25 @@ for _e24_u in wpa_supplicant.service lvm2-monitor.service; do
     rm -f "/etc/systemd/system/multi-user.target.wants/$_e24_u" \
         "/etc/systemd/system/sysinit.target.wants/$_e24_u" 2>/dev/null || true
 done
-echo "E24: wpa_supplicant/lvm2-monitor FORA do boot da Live (o NM ativa o wpa por demanda; a Live não tem LVM)"
+echo "E24: wpa_supplicant/lvm2-monitor FORA do boot da Live (o ConnMan ativa o wpa por demanda — E195 T2; a Live não tem LVM)"
+# E195 T2 — O CONNMAN É O DONO DO LINK NA NASCENÇA (o NetworkManager
+# saiu da ISO inteira — packages.remove; o pacstrap instalou o connman
+# do packages.add): o wants do multi-user veste ELE (o ln -sf direto é
+# a lei do build sem PID 1; o NM-wait-online de cima segue MASCARADO —
+# história, o serviço dele nem existe mais aqui).
+if [ -e /usr/lib/systemd/system/connman.service ] || [ -e /lib/systemd/system/connman.service ]; then
+    _e195_cm=""
+    for _e195_p in /usr/lib/systemd/system/connman.service /lib/systemd/system/connman.service; do
+        [ -e "$_e195_p" ] && _e195_cm="$_e195_p" && break
+    done
+    if [ -n "$_e195_cm" ]; then
+        mkdir -p /etc/systemd/system/multi-user.target.wants
+        ln -sfn "$_e195_cm" /etc/systemd/system/multi-user.target.wants/connman.service
+        rm -f /etc/systemd/system/multi-user.target.wants/NetworkManager.service 2>/dev/null || true
+        echo "E195: connman.service ENABLED na nascença (o dono do link — net.connman no system bus; o NM sai do wants junto)"
+    fi
+    unset _e195_cm _e195_p
+fi
 if [ -e /usr/lib/systemd/system/coolercontrold.service ] || [ -e /lib/systemd/system/coolercontrold.service ]; then
     rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true
     mkdir -p /etc/systemd/system/graphical.target.wants

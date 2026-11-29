@@ -987,14 +987,13 @@ fn despertar() {
             .stderr(Stdio::null())
             .status();
         dispara("/usr/local/bin/craft-display", &["apply"]);
-        // 1.0-107 — A REDE REAVALIADA NO ACORDAR (a ordem do dono: "no
-        // evento PrepareForSleep(false)… o estado de conectividade
-        // seja reavaliado SEM travar o módulo da barra"): o check é um
-        // fork PONTUAL por evento (nunca residente — a lei E135), o
-        // NetworkManager re-avalia os perfis e o estado publicado no
-        // bus veste o ícone da barra NO CICLO dela (o módulo nunca
-        // espera o nmcli — a fila é do daemon).
-        dispara("nmcli", &["networking", "connectivity", "check"]);
+        // E195 T2 — A REDE REAVALIADA NO ACORDAR SEM FORK (a ordem de
+        // sempre: "o estado de conectividade seja reavaliado SEM travar
+        // o módulo da barra"): o fork nmcli de era morreu com o próprio
+        // NM — o ConnMan RE-VERIFICA o gateway dele NO DESPERTAR e o
+        // ServicesChanged que nasce do veredito acorda o ouvidor do
+        // daemon NO EVENTO (o censo novo publica o ícone no ciclo dele
+        // — zero fork, a fila é do D-Bus).
         // o lock de pé no acordar (o hyprlock vivo segue vivo; o morto
         // no sono renasce — a tela nunca acorda sem a trava)
         if !supervise::comm_vivo("hyprlock") {

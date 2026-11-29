@@ -478,11 +478,18 @@ if command -v pacman >/dev/null 2>&1; then
     # E190 T4 — o udiskie entra na lista (zero residentes legados: o
     # automount é EVENTO do ouvidor UDisks2 do elite-daemon; o mesmo
     # veredito de sempre — sem dependente sai, com dependente fica)
-    for _deb in waybar gpsd udiskie; do
+    # E195 T2 — A STACK DO NETWORKMANAGER entra na lista (a diretriz do
+    # princípio 2: a rede da casa é o ConnMan de repo oficial): o
+    # daemon VIVO sobrevive à própria remoção até o reboot (os inodes
+    # deletados seguem servindo os sockets — a internet NUNCA cai no
+    # meio da dose) e o connman.service ENABLED abaixo assume o link no
+    # boot seguinte (a transição é de UM reboot, nunca de um segundo de
+    # rede a menos).
+    for _deb in waybar gpsd udiskie networkmanager network-manager-applet iwgtk; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
             if pacman -Qi "$_deb" 2>/dev/null | grep -q '^Required By *: *None'; then
                 if pacman -Rns --noconfirm "$_deb" >/dev/null 2>&1; then
-                    tlog "debloat 1.0-93/1.0-110: $_deb REMOVIDO na pós-transação (nenhum dependente — a barra é o craft-bar-rs; o db.lck já está solto)"
+                    tlog "debloat 1.0-93/1.0-110/E195: $_deb REMOVIDO na pós-transação (nenhum dependente — a barra é o craft-bar-rs; o db.lck já está solto)"
                 fi
             else
                 tlog "debloat 1.0-93/1.0-110: $_deb FICA (há dependente no db — a remoção forçada quebraria a casa)"
@@ -491,6 +498,66 @@ if command -v pacman >/dev/null 2>&1; then
     done
 fi
 unset _deb
+
+# ── 13b. E195 T2 — A TRANSIÇÃO DE REDE: NETWORKMANAGER FORA, CONNMAN DENTRO ──
+#       (a diretriz do princípio 2: pacotes reais da comunidade — o ConnMan
+#       de [extra] assume o link; o rig nunca fica SEM internet):
+#       (a) o connman.service vira ENABLED (o ln -sf do wants — a lei do
+#           build em container sem PID 1 também vale no hook);
+#       (b) o NetworkManager.service vira DISABLED (o wants sai do chão —
+#           o boot seguinte já nasce com UM dono de rede só);
+#       (c) o ConnMan SOBE NA HORA quando o D-Bus vive E o NM não está
+#           segurando as interfaces (co-corrida de NM+connman é briga
+#           de dhcp por desenho: quem segura o link é quem fica até o
+#           reboot — a honestidade nomeia o cenário no papel);
+#       (d) o fóssil do craft-net.desktop/nm-connection-editor.desktop
+#           de era sai da gaveta de aplicativos do $HOME vivo e do
+#           /usr/local/share/applications (o enterro com voz: a porta
+#           única de rede é o elite-abre-rede).
+if command -v systemctl >/dev/null 2>&1; then
+    # (a) o CONNMAN ENABLED — o dono novo do link
+    if [ -e /usr/lib/systemd/system/connman.service ] || [ -e /lib/systemd/system/connman.service ]; then
+        _cm_un="$(find /usr/lib/systemd/system /lib/systemd/system -maxdepth 1 -name connman.service -print -quit 2>/dev/null)"
+        mkdir -p /etc/systemd/system/multi-user.target.wants 2>/dev/null || true
+        if [ -n "$_cm_un" ] && ln -sfn "$_cm_un" /etc/systemd/system/multi-user.target.wants/connman.service 2>/dev/null; then
+            tlog "rede E195: connman.service ENABLED (o dono novo do link — net.connman no system bus)"
+        fi
+        unset _cm_un
+        # (b) o NETWORKMANAGER DISABLED (o wants sai — nunca mask: o
+        # binário é do dono, o boot é que decide quem manda)
+        if systemctl is-enabled NetworkManager.service >/dev/null 2>&1; then
+            systemctl disable NetworkManager.service >/dev/null 2>&1 || true
+            tlog "rede E195: NetworkManager.service DESABILITADO (o boot seguinte nasce com UM dono de rede só — o connman)"
+        fi
+        # (c) o ConnMan SOBE AGORA quando pode (sem briga de dhcp: o NM
+        # vivo segue dono até o reboot; calado/caindo, o connman veste)
+        if ! pgrep -x NetworkManager >/dev/null 2>&1 \
+            && ! systemctl is-active connman.service >/dev/null 2>&1 \
+            && pgrep -x dbus-daemon >/dev/null 2>&1; then
+            if systemctl start connman.service >/dev/null 2>&1; then
+                tlog "rede E195: connman.service SUBIU na hora da dose (o D-Bus vivo e nenhum NM segurando o link)"
+            fi
+        else
+            tlog "rede E195: o connman assume no boot (o NM vivo segue dono do link até lá — nunca dois donos de dhcp na mesma interface)"
+        fi
+    else
+        tlog "rede E195: connman.service AUSENTE — o elite-update entrega o pacote (depends do elite-system)"
+    fi
+fi
+# (d) OS FÓSSEIS DA GAVETA de era (craft-net.desktop do wrapper morto +
+#     nm-connection-editor.desktop do editor de NM — a porta única é o
+#     elite-abre-rede; a gaveta nova não lista fantasma)
+for _fossil in craft-net.desktop nm-connection-editor.desktop; do
+    rm -f "/usr/local/share/applications/$_fossil" 2>/dev/null || true
+    for _hfos in /home/*; do
+        [ -d "$_hfos" ] || continue
+        _hfuid="$(stat -c %u "$_hfos" 2>/dev/null || echo 0)"
+        case "$_hfuid" in ''|0|*[!0-9]*) continue ;; esac
+        [ "$_hfuid" -ge 1000 ] || continue
+        rm -f "$_hfos/.local/share/applications/$_fossil" 2>/dev/null || true
+    done
+done
+unset _fossil _hfos _hfuid
 
 # ── 14. O PACMAN-INIT SÓ VIVE NA LIVE (1.0-110 T6 — telemetria do boot:
 #      o pacman-init.service do archiso gasta 4,358s dos 6,060s do

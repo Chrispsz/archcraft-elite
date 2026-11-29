@@ -1035,10 +1035,12 @@ fn modo_full() {
         }
     }
     say("");
-    if let Some(n) = colhe(&["nmcli", "-t", "-f", "STATE,CONNECTIVITY", "general", "status"]) {
-        say(&format!("nmcli: {n}"));
+    // E195 T2 — o censo de rede fala CONNMANCTL (o nmcli morreu com o
+    // NetworkManager — a telemetria nomeia o dono novo do link)
+    if let Some(n) = colhe(&["connmanctl", "state"]) {
+        say(&format!("connman: {n}"));
     }
-    if let Some(n) = colhe(&["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"]) {
+    if let Some(n) = colhe(&["connmanctl", "technologies"]) {
         for l in n.lines() {
             say(l);
         }
