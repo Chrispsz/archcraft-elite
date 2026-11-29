@@ -555,6 +555,35 @@ pub fn powered_da_tecnologia(saida: &str, tecnologia: &str) -> Option<bool> {
 
 // ── O JSON MÍNIMO da família (game) ──────────────────────
 
+/// E195-b T2 — O PRIMEIRO DEVICE da saída do `bluetoothctl devices
+/// [Connected|Paired]` (a linha `Device AA:BB:CC:DD:EE:FF Nome` — o
+/// scroll do #btbtn conecta/desconecta o ÚLTIMO pareado: a lista do
+/// bluetoothctl nasce do mais recente; None = lista vazia).
+pub fn primeiro_device(saida: &str) -> Option<(&str, &str)> {
+    for linha in saida.lines() {
+        let linha = linha.trim();
+        let Some(resto) = linha.strip_prefix("Device ") else {
+            continue;
+        };
+        // o MAC é o primeiro token do resto; o nome é tudo que sobra (a
+        // linha só com o MAC é honesta: o nome vazio, nunca None)
+        let (mac, nome) = resto.split_once(char::is_whitespace).unwrap_or((resto, ""));
+        return Some((mac, nome.trim()));
+    }
+    None
+}
+
+/// E195-b T2 — O PERFIL OPOSTO do powerprofilesctl (o scroll do
+/// #gamebtn alterna performance ↔ balanced — a diretriz: o modo de
+/// jogo veste o motor da CPU no mesmo assento).
+pub fn perfil_oposto(atual: &str) -> &'static str {
+    if atual.trim().eq_ignore_ascii_case("performance") {
+        "balanced"
+    } else {
+        "performance"
+    }
+}
+
 /// O valor de "text" do JSON do waybar que a família craft-* emite
 /// ({"text": "…", "class": "…", "tooltip": "…"} — sem serde: o par
 /// aspas é o contrato; scape de aspas não existe na família, os
@@ -862,6 +891,45 @@ mod tests {
         // mudou o contrato de E195 T2 — a prova de regressão)
         assert_eq!(powered_da_tecnologia(TECNOLOGIAS, "ethernet"), Some(true));
         assert_eq!(powered_da_tecnologia(TECNOLOGIAS, "wifi"), Some(true));
+    }
+
+    // ── E195-b T2 — A SIMETRIA DE 3 GESTOS (bluetooth/jogo) ─────────
+
+    #[test]
+    fn e195b_o_primeiro_device_do_bluetoothctl() {
+        // a lista do `bluetoothctl devices` (a mais recente primeiro —
+        // o scroll conecta/desconecta o ÚLTIMO pareado)
+        let lista = "Device F8:5C:7D:2A:1B:9E Headset Arkemia\nDevice 4C:87:5D:11:22:33 Teclado da mesa\n";
+        assert_eq!(
+            primeiro_device(lista),
+            Some(("F8:5C:7D:2A:1B:9E", "Headset Arkemia"))
+        );
+        // o nome pode ter espaços (o MAC é o PRIMEIRO token — o resto
+        // é o nome inteiro, com as pontas aparadas)
+        let um = "Device 11:22:33:44:55:66 Mouse sem fio da mesa\n";
+        assert_eq!(
+            primeiro_device(um),
+            Some(("11:22:33:44:55:66", "Mouse sem fio da mesa"))
+        );
+        // lista vazia/estranha: None (não há device para conversar)
+        assert_eq!(primeiro_device(""), None);
+        assert_eq!(primeiro_device("sem device nenhum"), None);
+        // linha com o MAC sozinho: o nome vazio é honesto
+        assert_eq!(
+            primeiro_device("Device 00:11:22:33:44:55 \n"),
+            Some(("00:11:22:33:44:55", ""))
+        );
+    }
+
+    #[test]
+    fn e195b_o_perfil_oposto_do_powerprofilesctl() {
+        // o scroll do #gamebtn alterna performance ↔ balanced
+        assert_eq!(perfil_oposto("performance"), "balanced");
+        assert_eq!(perfil_oposto("balanced"), "performance");
+        assert_eq!(perfil_oposto("power-saver"), "performance");
+        // a gramática do CLI: espaços e caixa alta não enganam o juízo
+        assert_eq!(perfil_oposto(" performance\n"), "balanced");
+        assert_eq!(perfil_oposto("Performance"), "balanced");
     }
 
     #[test]

@@ -75,9 +75,9 @@
 use crate::state::{
     bt_ligado, conectado_da_tecnologia, icone_rede_modo, icone_volume, json_text,
     le_bateria, media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
-    parse_volume_wpctl, parse_wpctl_status, powered_da_tecnologia, relogio_ptbr,
-    servico_ethernet, tecnologia_existe, tooltip_rede, DispositivoAudio, EstadoRede,
-    NetMode,
+    parse_volume_wpctl, parse_wpctl_status, perfil_oposto, primeiro_device,
+    powered_da_tecnologia, relogio_ptbr, servico_ethernet, tecnologia_existe,
+    tooltip_rede, DispositivoAudio, EstadoRede, NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -569,13 +569,21 @@ fn build(app: &gtk::Application) {
     }
     // UM gesture só para os botões do MEIO/DIREITO do relógio (a lição da
     // dock: dois GestureClick no mesmo widget disputam a sequência — e o
-    // botão 1 é do `clicked`, nunca do gesture): o calendário é o ÚNICO
-    // lado que resta — o meio abre/fecha e o direito acompanha (quem
-    // esperava o DND de era tem o calendário no gesto de qualquer forma)
+    // botão 1 é do `clicked`, nunca do gesture): o MEIO abre/fecha o
+    // calendário; o DIREITO COPIA a data/hora (E195-b T2 — a diretriz de
+    // simetria: o texto do relógio vai ao wl-copy com o toast discreto —
+    // quem esperava o DND de era tem o calendário no meio de qualquer
+    // forma)
     {
         let st = st.clone();
         let btn = btn_clock.clone();
-        clique_solto(&btn_clock, move |_botao| {
+        clique_solto(&btn_clock, move |botao| if botao == 3 {
+            // E195-b T2 — O DIREITO COPIA DATA/HORA (a diretriz: o texto
+            // vivo do relógio veste o wl-copy e o toast discreto
+            // confirma — o clipboard da casa SEMPRE tem a hora na mão)
+            let texto = st.borrow().clock_label.text().to_string();
+            std::thread::spawn(move || copia_relogio(&texto));
+        } else {
             abre_calendario(&st, &btn);
         });
     }
@@ -648,7 +656,7 @@ fn build(app: &gtk::Application) {
         // publica o GameMode — o tooltip veste a verdade)
         btn_game.set_visible(true);
         btn_game.set_tooltip_text(Some(
-            "Modo de jogo — clique: ligar/desligar (governador performance + GPU + inibidor)",
+            "Modo de jogo — clique: ligar/desligar · scroll: perfil de energia (performance/balanced)",
         ));
         {
             let btn = btn_game.clone();
@@ -665,6 +673,25 @@ fn build(app: &gtk::Application) {
                     btn.add_css_class("on");
                 }
                 solta(&["craft-game", "toggle"]);
+            });
+        }
+        {
+            // E195-b T2 — O SCROLL DO MODO DE JOGO VESTE O PERFIL DE
+            // ENERGIA (a diretriz de simetria: performance ↔ balanced
+            // pelo powerprofilesctl QUANDO DISPONÍVEL — a GPU e o
+            // inibidor são do craft-game, o motor da CPU é daqui; o
+            // debounce de 350ms come o eco da roda, o toast único -r
+            // 9105 confirma o perfil)
+            let ultimo = Rc::new(Cell::new(
+                std::time::Instant::now() - Duration::from_secs(10),
+            ));
+            scroll(&btn_game, move |_dy| {
+                let agora = std::time::Instant::now();
+                if agora.duration_since(ultimo.get()) < Duration::from_millis(350) {
+                    return; // o eco do MESMO gesto — o debounce come
+                }
+                ultimo.set(agora);
+                std::thread::spawn(troca_perfil_energia);
             });
         }
         // E195 T5 — O GAMEPAD ENTRA NO GRUPO DO SISTEMA (a diretriz:
@@ -730,16 +757,17 @@ fn build(app: &gtk::Application) {
         }
         {
             let bus = st.borrow().bus_cli.clone();
-            // 1.0-109 §2.2 — O SCROLL COM DEBOUNCE DE 250ms (a diretriz:
-            // o gesto do trackpad/roda dispara VÁRIOS eventos no mesmo
-            // toque — sem o freio a faixa saltava em DOBRO; o Instant
-            // segura o segundo salto dentro da janela)
+            // 1.0-109 §2.2 — O SCROLL COM DEBOUNCE (a diretriz: o gesto
+            // do trackpad/roda dispara VÁRIOS eventos no mesmo toque —
+            // sem o freio a faixa saltava em DOBRO; o Instant segura o
+            // segundo salto dentro da janela). E195-b T2 — a janela
+            // veste os 300ms da diretriz de simetria dos 3 gestos.
             let ultimo = std::rc::Rc::new(std::cell::Cell::new(
                 std::time::Instant::now() - std::time::Duration::from_secs(10),
             ));
             scroll(&btn_player, move |dy| {
                 let agora = std::time::Instant::now();
-                if agora.duration_since(ultimo.get()) < std::time::Duration::from_millis(250) {
+                if agora.duration_since(ultimo.get()) < std::time::Duration::from_millis(300) {
                     return; // o eco do MESMO gesto — o debounce come
                 }
                 ultimo.set(agora);
@@ -846,7 +874,10 @@ fn build(app: &gtk::Application) {
             scroll(&btn_mic, {
                 let acumulado = Rc::clone(&acumulado);
                 move |dy| {
-                    acumula_volume(&acumulado, dy < 0.0, 3, "@DEFAULT_AUDIO_SOURCE@");
+                    // E195-b T2 — O GANHO VESTE O PASSO DE 5% (a diretriz
+                    // de simetria: o microfone segue o MESMO passo da
+                    // saída — o 3% de era era meio-gesto)
+                    acumula_volume(&acumulado, dy < 0.0, 5, "@DEFAULT_AUDIO_SOURCE@");
                 }
             });
         }
@@ -931,7 +962,7 @@ fn build(app: &gtk::Application) {
         btn_bt.set_has_frame(false);
         btn_bt.set_child(Some(&bt_img));
         btn_bt.set_tooltip_text(Some(
-            "Bluetooth — clique: gerenciar dispositivos (blueman) · direito: ligar/desligar",
+            "Bluetooth — clique: gerenciar (blueman) · direito: ligar/desligar · scroll: conectar o último pareado",
         ));
         {
             // 1.0-105 — o ESQUERDO (blueman-manager) pelo `clicked` do
@@ -957,6 +988,24 @@ fn build(app: &gtk::Application) {
                         entrega(Msg::Bt(Some(!on)));
                     }
                 });
+            });
+        }
+        {
+            // E195-b T2 — O SCROLL DO BLUETOOTH CONECTA/DESCONECTA O
+            // ÚLTIMO PAREADO (a diretriz de simetria: o gesto veste o
+            // device mais recente da lista do bluetoothctl — conectado
+            // solta, desconectado veste; o debounce de 400ms come o
+            // eco da roda, o toast único -r 9104 fala o nome do device)
+            let ultimo = Rc::new(Cell::new(
+                std::time::Instant::now() - Duration::from_secs(10),
+            ));
+            scroll(&btn_bt, move |_dy| {
+                let agora = std::time::Instant::now();
+                if agora.duration_since(ultimo.get()) < Duration::from_millis(400) {
+                    return; // o eco do MESMO gesto — o debounce come
+                }
+                ultimo.set(agora);
+                std::thread::spawn(troca_device_bluetooth);
             });
         }
         dir.append(&btn_bt);
@@ -1346,6 +1395,116 @@ fn troca_rede_connman(atual: NetMode) {
     } else {
         "Rede: Cabo → Wi-Fi"
     });
+}
+
+/// E195-b T2 — O DIREITO DO RELÓGIO COPIA DATA/HORA (a diretriz: o
+/// texto vivo do relógio veste o wl-copy — o clipboard da casa sempre
+/// tem a hora na mão; o toast discreto confirma o gesto).
+fn copia_relogio(texto: &str) {
+    if texto.trim().is_empty() {
+        return; // o relógio nunca é vazio, mas a casa não copia silêncio
+    }
+    solta(&["wl-copy", texto]);
+    solta(&[
+        "notify-send",
+        "-a",
+        "Elite · Relógio",
+        "-r",
+        "9103",
+        "-t",
+        "2500",
+        "Relógio",
+        &format!("Copiado: {texto}"),
+    ]);
+}
+
+/// E195-b T2 — O SCROLL DO MODO DE JOGO VESTE O PERFIL DE ENERGIA (a
+/// diretriz: performance ↔ balanced pelo `powerprofilesctl` QUANDO
+/// DISPONÍVEL — a leitura do perfil atual é a foto do gesto; sem a
+/// ferramenta o toast discreto avisa e nada quebra).
+fn troca_perfil_energia() {
+    let Some(atual) = um_longo("powerprofilesctl", &["get"]) else {
+        solta(&[
+            "notify-send",
+            "-a",
+            "Elite · Jogo",
+            "-r",
+            "9105",
+            "-t",
+            "2500",
+            "Perfil de energia",
+            "powerprofilesctl ausente — o perfil segue o de agora",
+        ]);
+        return;
+    };
+    let perfil = perfil_oposto(&atual);
+    solta(&["powerprofilesctl", "set", perfil]);
+    solta(&[
+        "notify-send",
+        "-a",
+        "Elite · Jogo",
+        "-r",
+        "9105",
+        "-t",
+        "3000",
+        "Perfil de energia",
+        &format!("Perfil: {perfil}"),
+    ]);
+}
+
+/// E195-b T2 — O SCROLL DO BLUETOOTH CONECTA/DESCONECTA O ÚLTIMO
+/// PAREADO (a diretriz: o device CONECTADO solta, o ÚLTIMO PAREADO
+/// veste — a lista do bluetoothctl nasce do mais recente; sem device
+/// o toast discreto avisa e nada quebra; o toast único `-r 9104` fala
+/// o nome).
+fn troca_device_bluetooth() {
+    // o conectado primeiro (o gesto DESCONECTA quem está na linha)
+    if let Some(conectados) = um_longo("bluetoothctl", &["devices", "Connected"]) {
+        if let Some((mac, nome)) = primeiro_device(&conectados) {
+            solta(&["bluetoothctl", "disconnect", mac]);
+            solta(&[
+                "notify-send",
+                "-a",
+                "Elite · Bluetooth",
+                "-r",
+                "9104",
+                "-t",
+                "3000",
+                "Bluetooth",
+                &format!("Desconectado: {nome}"),
+            ]);
+            return;
+        }
+    }
+    // ninguém na linha: o ÚLTIMO PAREADO veste
+    if let Some(pareados) = um_longo("bluetoothctl", &["devices", "Paired"]) {
+        if let Some((mac, nome)) = primeiro_device(&pareados) {
+            solta(&["bluetoothctl", "connect", mac]);
+            solta(&[
+                "notify-send",
+                "-a",
+                "Elite · Bluetooth",
+                "-r",
+                "9104",
+                "-t",
+                "3000",
+                "Bluetooth",
+                &format!("Conectando: {nome}"),
+            ]);
+            return;
+        }
+    }
+    solta(&[
+        "notify-send",
+        "-a",
+        "Elite · Bluetooth",
+        "-r",
+        "9104",
+        "-t",
+        "2500",
+        "Bluetooth",
+        "Nenhum dispositivo pareado",
+    ]);
 }
 
 
