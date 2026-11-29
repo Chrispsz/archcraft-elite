@@ -1777,6 +1777,14 @@ fn botao_apps() -> gtk::Button {
 fn clique_solto<W: IsA<gtk::Widget>>(btn: &W, acao: impl Fn(u32) + 'static) {
     let gesture = gtk::GestureClick::new();
     gesture.set_button(0);
+    // E194 T2 — A CURA DO 1º CLIQUE MORTO (a evidência do dump 1.0-111:
+    // o primeiro clique na barra morria depois do despertar de vídeo ou
+    // de um items-changed de monitor — o gesto da bolha perdia a corrida
+    // para a ATIVAÇÃO da janela layer-shell renascida): o gesto veste a
+    // fase de CAPTURA e vê o clique ANTES da janela decidir se é
+    // ativação — o verbo dispara no MESMO instante (o direito/meio dos
+    // botões da barra voltam a acordar no primeiro toque, wake ou não).
+    gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
     let press = Rc::new(Cell::new((0.0f64, 0.0f64)));
     {
         let press = press.clone();

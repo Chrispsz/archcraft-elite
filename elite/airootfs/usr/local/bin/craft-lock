@@ -285,8 +285,13 @@ if command -v hyprlock >/dev/null 2>&1; then
     # no frame 0, VESTIDA — com as flags que o PRÓPRIO binário declara
     hyprlock_flags
     hyprlock "${HYPRFLAGS[@]}" -c "$conf" 9>&- || _rc=$?
+    # E194 T2 — O RECOVER + O APPLY no pós-unlock (a evidência do dump
+    # 1.0-111: só o recover deixava a saída no modo que o DRIVER devolvia
+    # — o apply re-veste o arranjo salvo INTEIRO: modo COM taxa E VRR do
+    # dono, o guard de 10s do recover casa UM dono por veredito)
     if command -v craft-display >/dev/null 2>&1; then
         craft-display recover >/dev/null 2>&1 || true
+        craft-display apply >/dev/null 2>&1 || true
     fi
     exit "$_rc"
   fi
@@ -295,8 +300,11 @@ if command -v hyprlock >/dev/null 2>&1; then
   # home ausente não nasce com o parser de era morto)
   hyprlock_flags
   hyprlock "${HYPRFLAGS[@]}" 9>&- || _rc=$?
+  # E194 T2 — O RECOVER + O APPLY idem (o arranjo INTEIRO do dono volta
+  # — o modo COM a taxa e o VRR, não o que o driver devolve sozinho)
   if command -v craft-display >/dev/null 2>&1; then
       craft-display recover >/dev/null 2>&1 || true
+      craft-display apply >/dev/null 2>&1 || true
   fi
   exit "$_rc"
 fi

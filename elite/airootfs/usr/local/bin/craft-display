@@ -155,8 +155,17 @@ parse_state() {
             enabled=""; cur=""; pos=""; scale=""; tr=""; adap=""
         }
         /Enabled:/    { enabled=$2 }
+        # E194 T2 — O MODO COMPLETO EM TODAS AS FAMÍLIAS do wlr-randr (a
+        # evidência do dump 1.0-111: o displays.conf salvava
+        # 'mode:1920x1080' SEM @Hz e o unlock devolvia a tela a 60 Hz —
+        # o modo SEM a taxa é o VENENO que faz o wlr-randr escolher o
+        # primeiro/preferido do EDID): o token ÚNICO "WxH@RATE" da
+        # família nova ("Current mode: 1920x1080@200.000000 Hz") casa
+        # AQUI além do par separado "WxH px, RATE Hz" de sempre — a taxa
+        # NUNCA fica de fora do conf
         /Current mode:/ {
             for (i=1;i<=NF;i++) {
+                if ($i ~ /^[0-9]+x[0-9]+@[0-9.]+$/) cur=$i
                 if ($i ~ /^[0-9]+x[0-9]+$/) cur=$i
                 if ($i ~ /^[0-9.]+$/ && $(i+1)=="Hz") cur=cur"@"$i
             }
@@ -189,8 +198,14 @@ state_keys() {
 # wlr-randr some com a marca '(current)' e o parse devolve 'mode:-'. Essa
 # leitura NÃO é a vontade do dono — nem o save grava, nem o watch conta
 # estabilidade sobre ela.
+# E194 T2 — O MODO SEM TAXA TAMBÉM É VENENO (a evidência do dump
+# 1.0-111: o displays.conf salvava 'mode:1920x1080' SEM '@Hz' e o
+# unlock/wake devolvia a tela a 60 Hz — o wlr-randr escolhe o
+# primeiro/preferido do EDID quando a taxa falta): o conf da casa grava
+# a linha INTEIRA 'WxH@TAXA' (as casas do float do EDID) ou NADA — a
+# escolha do dono NUNCA vira meia-casa no disco.
 modo_em_curso() {
-    state_keys | grep -q 'mode:-|'
+    state_keys | grep -Eq 'mode:-\||\|mode:[0-9]+x[0-9]+\|'
 }
 
 # E106 — o MARCO DO RESUME (a fronteira entre ESCOLHA e REVERSÃO): o
@@ -379,12 +394,18 @@ do_apply() {
     # Cura: conf com mode:- = persistência DORME (log nomeado UMA vez por
     # sessão + aviso na cara do dono dizendo a porta da cura) — o save
     # novo grava limpo e o ciclo renasce sem reinício.
-    if grep -q 'mode:-' "$CONF" 2>/dev/null; then
+    # E194 T2 — o conf doente ganhou a SEGUNDA espécie de veneno (o dump
+    # 1.0-111: 'mode:1920x1080' SEM '@Hz' aplicava meia-casa e o
+    # wlr-randr escolhia o primeiro rate do EDID — 60 Hz no rig de 200):
+    # mode:- OU mode sem taxa = persistência DORME (log nomeado UMA vez
+    # por sessão + aviso na cara do dono dizendo a porta da cura) — o
+    # save novo grava limpo e o ciclo renasce sem reinício.
+    if grep -Eq 'mode:-\||\|mode:[0-9]+x[0-9]+\|' "$CONF" 2>/dev/null; then
         if [ ! -e "$RUN_E/display-sick-notified" ]; then
             : > "$RUN_E/display-sick-notified" 2>/dev/null || true
-            _doentes="$(grep 'mode:-' "$CONF" 2>/dev/null | cut -d'|' -f1 | tr '\n' ' ')"
-            dlog "conf doente (E108): [${_doentes}] com mode:- no disco — o modo nunca será restaurado por ESTE conf; a persistência dorme até o save novo (o wdisplays escolhe e o watch grava limpo — o ciclo renasce sem reinício)"
-            dnotify "Registro de telas doente (mode:-) — escolha o modo no wdisplays e aplique; o watch grava e o conf cura na hora"
+            _doentes="$(grep -E 'mode:-\||\|mode:[0-9]+x[0-9]+\|' "$CONF" 2>/dev/null | cut -d'|' -f1 | tr '\n' ' ')"
+            dlog "conf doente (E108/E194): [${_doentes}] com mode:-/sem taxa no disco — o modo nunca será restaurado por ESTE conf; a persistência dorme até o save novo (o wdisplays escolhe e o watch grava limpo — o ciclo renasce sem reinício)"
+            dnotify "Registro de telas doente (modo sem os Hz) — escolha o modo no wdisplays e aplique; o watch grava e o conf cura na hora"
         fi
         exit 0
     fi
@@ -517,16 +538,20 @@ do_save() {
     # meio de uma troca de modo, quando a marca '(current)' some do
     # wlr-randr). O apply pula campo traço por desenho: o 200 Hz saiu
     # do disco para sempre ('tá salvando lixo', na letra do dono).
-    # Estado sem marca de modo atual NÃO entra no conf — espera a marca
-    # assentar (até 5s); não vem, recusa com a prova no papel.
+    # E194 T2 — O MODO SEM TAXA é o MESMO lixo (o dump 1.0-111 provou o
+    # conf com 'mode:1920x1080' sem '@Hz' devolvendo a tela a 60 Hz):
+    # a escolha do dono é a linha INTEIRA 'WxH@TAXA' ou NADA.
+    # Estado sem marca de modo atual OU sem a taxa NÃO entra no conf —
+    # espera a marca assentar (até 5s); não vem, recusa com a prova no
+    # papel.
     i=0
     while [ "$i" -lt 5 ] && modo_em_curso; do
         sleep 1
         i=$((i + 1))
     done
     if modo_em_curso; then
-        dlog "save: RECUSADO — modo em transição sem a marca de atual (o parser não viu o '(current)' em 5s; nada de lixo no conf)"
-        dnotify "A tela ainda está trocando de modo — o registro assenta sozinho quando ela parar"
+        dlog "save: RECUSADO — modo em transição (sem a marca de atual) OU sem a taxa do EDID (o parser não viu 'WxH@Hz' completo em 5s; nada de lixo no conf — E194 T2)"
+        dnotify "A tela ainda está trocando de modo — o registro assenta sozinho quando ela parar (com a taxa de Hz completa)"
         return 1
     fi
     estado="$(state_keys)"
@@ -571,11 +596,16 @@ todas_saidas() {
     '
 }
 
-# o modo PERSISTIDO da saída no displays.conf (vazio = sem escolha salva)
+# o modo PERSISTIDO da saída no displays.conf (vazio = sem escolha salva).
+# E194 T2 — o modo SEM a taxa do EDID NÃO é escolha (o dump 1.0-111:
+# 'mode:1920x1080' sem '@Hz' fazia o wlr-randr escolher o primeiro rate
+# — 60 Hz no rig de 200): só o modo COMPLETO WxH@TAXA veste o recover;
+# meia-casa no disco cai para o estado vivo (o apply da casa segue de
+# rede e o save novo cura o conf).
 modo_do_conf() {
     [ -s "$CONF" ] || return 0
     awk -F'|' -v n="$1" '$1 == n {
-        m=$2; sub(/^mode:/, "", m); if (m != "-") print m; exit
+        m=$2; sub(/^mode:/, "", m); if (m ~ /^[0-9]+x[0-9]+@[0-9.]+$/) print m; exit
     }' "$CONF" 2>/dev/null
 }
 
@@ -973,7 +1003,7 @@ case "${1:-}" in
         echo "── salvo ($(basename "$CONF")) em $CONF_DIR"
         if [ -s "$CONF" ]; then
             conf_keys || true
-            grep -q 'mode:-' "$CONF" 2>/dev/null && echo "   (conf doente: mode:- no disco — a persistência dorme; escolha o modo no wdisplays e aplique para curar — o watch grava — E108)"
+            grep -Eq 'mode:-\||\|mode:[0-9]+x[0-9]+\|' "$CONF" 2>/dev/null && echo "   (conf doente: mode sem a taxa completa no disco — a persistência dorme; escolha o modo no wdisplays e aplique para curar — o watch grava — E108/E194)"
         else
             echo "   (sem conf em disco — nenhuma escolha registrada ainda)"
         fi

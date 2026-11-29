@@ -1337,6 +1337,19 @@ file_has "keyring E194: a chave mestra do CachyOS semeada e assinada localmente 
 file_has "keyring E194: o craft-fix-keys veste a MESMA lei (init condicional + semente da chave assinada)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47'
 file_has "rootgui E194: a transação roteia os .desktop administrativos pelo lançador único (ventoygui e a família)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
 file_has "rootgui E194: a dose de upgrade veste o MESMO cinto (a família admin inteira na sessão do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
+# T2 — A PERSISTÊNCIA DE Hz/RES/VRR NO UNLOCK+WAKE + A CURA DO 1º CLIQUE
+# MORTO (a evidência do dump: DP-1 caía de 200.000000 Hz para 60.000000
+# Hz com o Adaptive Sync desligado após bloquear/desbloquear e suspender
+# — o displays.conf salvava o modo SEM @Hz e o unlock não re-vestia o
+# arranjo; e o 1º clique na dock/barra morria após o despertar de vídeo):
+file_has "display E194: o parser casa o token ÚNICO WxH@RATE da família nova do wlr-randr (a taxa nunca fica de fora do conf)" "$AIROOTFS/usr/local/bin/craft-display" '/^[0-9]+x[0-9]+@[0-9.]+$/'
+file_has "display E194: o modo SEM taxa é VENENO recusado (mode:- OU mode:WxH sem @ — a linha INTEIRA WxH@TAXA ou NADA)" "$AIROOTFS/usr/local/bin/craft-display" 'mode:-\||\|mode:[0-9]+x[0-9]+\|'
+file_has "display E194: o modo do conf só veste o recover COMPLETO (WxH@TAXA — meia-casa cai para o estado vivo)" "$AIROOTFS/usr/local/bin/craft-display" 'if (m ~ /^[0-9]+x[0-9]+@[0-9.]+$/) print m; exit'
+file_has "lock E194: o pós-unlock veste recover + APPLY (o arranjo INTEIRO do dono volta — modo com taxa E VRR, não o que o driver devolve)" "$AIROOTFS/usr/local/bin/craft-lock" 'craft-display apply >/dev/null 2>&1 || true'
+file_has "dump E194: o compositor do modo completo (a gramática REAL 'WxH px, RATE Hz (current)' do wlr-randr — o falso 'tela ausente' morre)" "crates/craft-dump-rs/src/lib.rs" 'fn modo_da_linha'
+file_has "clique E194: o gesto dos botões da dock na fase de CAPTURA (o 1º clique pós-despertar/items-changed dispara NA HORA)" "crates/craft-dock-rs/src/ui.rs" 'gesture.set_propagation_phase(gtk::PropagationPhase::Capture);'
+file_has "clique E194: o botão da dock NUNCA vira ativação (focus_on_click(false) — o 1º clique é VERBO, não foco)" "crates/craft-dock-rs/src/ui.rs" 'btn.set_focus_on_click(false);'
+file_has "clique E194: o gesto direito/meio da barra na fase de CAPTURA (o wake não engole mais o primeiro toque)" "crates/craft-bar-rs/src/ui.rs" 'gesture.set_propagation_phase(gtk::PropagationPhase::Capture);'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

@@ -578,6 +578,14 @@ pub fn conta_linhas(texto: &str) -> usize {
 /// mentia ausência); a cabeça é RECONHECIDA MESMO INDENTADA pelo
 /// padrão de NOME (DP-1 · HDMI-A-1 · eDP-1 — letras, dígitos, hífen,
 /// sufixo numérico; o modo WxH@RATE nunca casa).
+/// E194 T2 — A GRAMÁTICA COMPLETA DO MODO ATUAL (o FALSO-POSITIVO
+/// "tela ausente" com DP-1 ATIVO do dump 1.0-111: o wlr-randr VIVO
+/// imprime o modo atual em TRÊS gramáticas — o token único
+/// "WxH@RATE (current)", o par da lista de modos "WxH px, RATE Hz
+/// (current)" e a linha "Current mode: WxH@RATE Hz" — o parser de
+/// era só via a PRIMEIRA: toda tela ativa sumia do papel e o veredito
+/// mentia "tela ausente no wlr-randr"): as TRÊS vestem o modo
+/// COMPLETO com a taxa (a taxa NUNCA fica de fora do papel).
 pub fn randr_modos_atuais(randr: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut atual = String::new();
@@ -593,15 +601,78 @@ pub fn randr_modos_atuais(randr: &str) -> Vec<(String, String)> {
                 continue;
             }
         }
-        if linha.starts_with(char::is_whitespace) && linha.contains("(current)") {
-            if let Some(tok) = linha.split_whitespace().find(|t| modo_parece(t)) {
+        // E194 T2 — o modo atual vive na linha da lista de modos com a
+        // marca "(current)" OU na linha "Current mode:" da família
+        // antiga (indentada ou não): as TRÊS gramáticas passam pelo
+        // mesmo compositor de WxH + taxa
+        let tem_current = linha.contains("(current)");
+        let e_current_mode = arranjo.starts_with("Current mode:");
+        if tem_current || e_current_mode {
+            // a gramática do token único "WxH@RATE" vence na hora; as
+            // outras (o par "px, Hz" e o token único da linha Current)
+            // vestem o compositor de baixo
+            let modo = linha
+                .split_whitespace()
+                .find(|t| modo_parece(t))
+                .map(|t| t.to_string())
+                .or_else(|| modo_da_linha(linha));
+            if let Some(tok) = modo {
                 if !atual.is_empty() {
-                    out.push((atual.clone(), tok.to_string()));
+                    out.push((atual.clone(), tok));
                 }
             }
         }
     }
     out
+}
+
+/// o token é o lado WxH de um modo? (dígitos puros nos dois lados —
+/// "1920x1080"; a taxa e os rótulos NUNCA casam)
+fn wh_parece(t: &str) -> bool {
+    let Some((w, h)) = t.split_once('x') else { return false };
+    !w.is_empty()
+        && !h.is_empty()
+        && w.bytes().all(|b| b.is_ascii_digit())
+        && h.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// o token é a TAXA de um modo? (dígitos e ponto — "200.000000")
+fn taxa_parece(t: &str) -> bool {
+    !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit() || b == b'.')
+}
+
+/// E194 T2 — O COMPOSITOR do modo completo de UMA linha do wlr-randr em
+/// QUALQUER gramática viva: "WxH px, RATE Hz" (a lista de modos real),
+/// "Current mode: WxH@RATE Hz" (o token único da família nova) e
+/// "Current mode: WxH RATE Hz" (o legado de dois tokens) — devolve
+/// "WxH@RATE" quando os DOIS lados existem na linha (a taxa NUNCA fica
+/// de fora; os rótulos "px"/"Hz"/"(current)"/"mode:" são ruído comido).
+fn modo_da_linha(linha: &str) -> Option<String> {
+    let mut wh: Option<&str> = None;
+    let mut rate: Option<&str> = None;
+    for tok in linha.split(|c: char| c == ',' || c == '(' || c == ')' || c.is_whitespace()) {
+        let tok = tok.trim();
+        if tok.is_empty() || tok == "px" || tok == "Hz" {
+            continue;
+        }
+        if let Some((w, r)) = tok.split_once('@') {
+            if wh_parece(w) && taxa_parece(r) {
+                return Some(tok.to_string());
+            }
+            continue;
+        }
+        if wh_parece(tok) {
+            if wh.is_none() {
+                wh = Some(tok);
+            }
+        } else if taxa_parece(tok) && rate.is_none() {
+            rate = Some(tok);
+        }
+    }
+    match (wh, rate) {
+        (Some(w), Some(r)) => Some(format!("{w}@{r}")),
+        _ => None,
+    }
 }
 
 /// 1.0-110 T6 — o token é o NOME de uma cabeça de output? (o padrão
@@ -1038,12 +1109,53 @@ mod tests_e150_sistemico {
         // duas telas, uma sem modo atual: só a com marca entra
         let dois = "DP-1 (A)\n  Modes:\n    1920x1080@144.000 (current)\nHDMI-A-1 (B)\n  Modes:\n    1920x1080@60.000\n";
         assert_eq!(randr_modos_atuais(dois).len(), 1);
-        // a 0.4 (Current mode: na linha própria): o parser honesto não casa
-        // (a casa toda casa a 0.5 do rig — a fronteira nomeada no modo_parece)
-        let v04 = "DP-1 (A)\n  Current mode: 1920x1080@144.000\n";
-        assert_eq!(randr_modos_atuais(v04).len(), 0);
         // sem randr: vazio (a ausência é nomeada no main)
         assert!(randr_modos_atuais("").is_empty());
+    }
+
+    #[test]
+    fn e194_a_gramatica_real_da_lista_de_modos_e_o_current_mode() {
+        // E194 T2 — O FALSO-POSITIVO "tela ausente com DP-1 ATIVO" (a
+        // evidência do dump 1.0-111): o wlr-randr VIVO imprime o modo
+        // atual como "WxH px, RATE Hz (current)" na lista de modos E como
+        // "Current mode:" — o parser de era só via o token "WxH@RATE" e
+        // TODA tela ativa sumia do papel (o veredito mentia ausência)
+        let real = "DP-1 \"AOC 24G42HE\" (connected)\n  Enabled: yes\n  Position: 0,0\n  Adaptive Sync: enabled\n  Modes:\n    1920x1080 px, 60.000000 Hz\n    1920x1080 px, 200.000000 Hz (current)\n";
+        let vivos = randr_modos_atuais(real);
+        assert_eq!(vivos.len(), 1, "a gramática REAL da lista casa o modo atual");
+        assert_eq!(
+            vivos[0],
+            ("DP-1".to_string(), "1920x1080@200.000000".to_string())
+        );
+        // a família nova: o "Current mode:" em token ÚNICO WxH@RATE
+        let nova = "DP-1 (A)\n  Current mode: 1920x1080@200.000000 Hz\n";
+        let vivos = randr_modos_atuais(nova);
+        assert_eq!(vivos.len(), 1, "o Current mode: em token único casa");
+        assert_eq!(
+            vivos[0],
+            ("DP-1".to_string(), "1920x1080@200.000000".to_string())
+        );
+        // o legado de DOIS tokens: "Current mode: WxH RATE Hz" (sem px)
+        let velha = "DP-1 (A)\n  Current mode: 1920x1080 200.000000 Hz\n";
+        let vivos = randr_modos_atuais(velha);
+        assert_eq!(vivos.len(), 1, "o Current mode: de dois tokens casa");
+        assert_eq!(
+            vivos[0],
+            ("DP-1".to_string(), "1920x1080@200.000000".to_string())
+        );
+        // E150/E194 — o veredito da persistência CONFERE o salvo com o
+        // vivo NA GRAMÁTICA REAL (o falso "tela ausente" morre no papel)
+        let conf = "DP-1|mode:1920x1080@200.000000|pos:0,0|scale:1|transform:normal|adaptive:enabled\n";
+        let v = veredito_display(conf, real);
+        assert!(
+            v.iter().any(|l| l.contains("CONFERE")),
+            "o modo REAL aplicado confere: {v:?}"
+        );
+        // e o falso-positivo de NOME ("tela ausente") NÃO NASCE com a tela viva
+        assert!(
+            !v.iter().any(|l| l.contains("ausente")),
+            "nenhuma 'tela ausente' com DP-1 ativo: {v:?}"
+        );
     }
 
     #[test]

@@ -1467,6 +1467,17 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
 /// (o release do gesto marca; o clicked que vem logo atrás do mouse
 /// encontra a bandeira e sai — o do teclado encontra limpa e age).
 fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
+    // E194 T2 — A CURA DO 1º CLIQUE MORTO (a evidência do dump 1.0-111:
+    // o primeiro clique na dock morria depois do despertar de vídeo ou
+    // de um items-changed de monitor — o GTK consumia o gesto na
+    // ATIVAÇÃO da janela layer-shell renascida): o gesto dos botões veste
+    // a fase de CAPTURA (o botão vê o clique ANTES da janela decidir se
+    // é ativação — o clique dispara no MESMO instante) e o botão NUNCA
+    // rouba o foco no clique (focus_on_click(false): o GTK de fábrica
+    // transformava o 1º clique pós-remap em foco/ativação, com o verbo
+    // do release engolido pela mudança de estado da janela).
+    btn.set_focus_on_click(false);
+    btn.set_can_focus(false);
     // E140 — O MENU DO BOTÃO DIREITO (a gaveta fuzzel dos pins morreu
     // E140 atrás: Fixar/Desafixar mora AGORA no botão do próprio app,
     // com Nova janela e Fechar — a ordem do dono, Parte 2 do dossiê).
@@ -1482,6 +1493,7 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     let eco = std::rc::Rc::new(std::cell::Cell::new(false));
     let gesture = gtk::GestureClick::new();
     gesture.set_button(0);
+    gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
     {
         let press = press.clone();
         gesture.connect_pressed(move |_g, _n, x, y| {
