@@ -477,15 +477,10 @@ fn campo_da_tecnologia(saida: &str, tecnologia: &str, campo: &str) -> Option<boo
 //      `estado_rede_nmcli`/`essid_nmcli` de era saíram junto: nenhum
 //      fantasma de parser vive sem chamador na casa.
 
-/// O ÍCONE do estado da rede (nomes GTK — a família visual sobrevive
-/// sem Nerd Font: o cabo tem fio, o Wi-Fi tem sinal, o off é o offline).
-pub fn icone_rede(e: EstadoRede) -> &'static str {
-    match e {
-        EstadoRede::Cabo => "network-wired-symbolic",
-        EstadoRede::Wifi => "network-wireless-signal-excellent-symbolic",
-        EstadoRede::Desligado => "network-wireless-offline-symbolic",
-    }
-}
+// E195-b T3 — O `icone_rede` DE ERA MORREU COM O MEIO SELECIONADO (o
+// ícone da rede agora veste `icone_rede_modo`: o glifo é do MEIO
+// escolhido, nunca do estado sozinho — a diretriz E195-b T1; o órfão
+// sem chamador saiu na auditoria).
 
 /// O tooltip do estado da rede (o que o dono lê ao parar o mouse).
 /// 1.0-106 — O MAPA NOVO DO CLIQUE (a ordem do dono: esquerdo é o
@@ -1030,15 +1025,9 @@ mod tests {
 
     #[test]
     fn icones_e_tooltips_da_rede() {
-        assert_eq!(icone_rede(EstadoRede::Cabo), "network-wired-symbolic");
-        assert_eq!(
-            icone_rede(EstadoRede::Wifi),
-            "network-wireless-signal-excellent-symbolic"
-        );
-        assert_eq!(
-            icone_rede(EstadoRede::Desligado),
-            "network-wireless-offline-symbolic"
-        );
+        // E195-b T3 — os glifos de era saíram com o `icone_rede` órfão:
+        // o ícone da rede veste o MEIO SELECIONADO (o teste crava a
+        // família visual no `e195b_o_icone_e_do_meio_selecionado`).
         assert!(tooltip_rede(EstadoRede::Wifi, Some("Casa 5G"), None, None, None)
             .starts_with("Casa 5G"));
         // E195 T2 — O MAPA NOVO DO CLIQUE no tooltip (a ferramenta

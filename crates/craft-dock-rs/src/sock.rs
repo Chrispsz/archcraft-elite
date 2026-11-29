@@ -113,8 +113,23 @@ pub fn case_variants(c: &str) -> Vec<String> {
 /// exato e o near falham nos DOIS sentidos e o app aberto nascia botão
 /// RAW duplicado ao lado do pin. A norma é AQUI (camada de casamento)
 /// e não no fold do icons.rs (a chave de ÍCONE segue a gramática dela).
+/// E195-b T3 — A NORM DE UM FÔLEGO (a diretriz byte a byte: o
+/// `to_lowercase().replace()` de era alocava DUAS strings por chamada
+/// no caminho de TODO evento de janela — o buffer ÚNICO nasce com a
+/// capacidade do original, cada byte vira minúsculo e o '_' veste o
+/// '-' no MESMO passe; o verbo é o mesmo, a conta é a metade).
 pub fn norm(s: &str) -> String {
-    s.to_lowercase().replace('_', "-")
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        if ch == '_' {
+            out.push('-');
+        } else {
+            for min in ch.to_lowercase() {
+                out.push(min);
+            }
+        }
+    }
+    out
 }
 
 /// O title() do Python (cada palavra capitalizada, resto minúsculo).
@@ -194,7 +209,10 @@ pub fn windows_of_key(
     let mut out = Vec::new();
     for w in snap.windows.values() {
         let a = norm(&w.app_id);
-        let t = norm(&w.title);
+        // E195-b T3 — O TÍTULO É LAZY (a diretriz byte a byte: o título
+        // da janela só veste a norma QUANDO o fallback por nome pode
+        // conversar — no strict ele NUNCA nasce, um aloc a menos por
+        // janela por evento)
         let stem = norm(stem_of(&a));
         let near = cands.iter().any(|c| near_match(&a, c));
         // E195 T4 — O MATCHING ESTRITO (a diretriz: exata por app_id /
@@ -204,7 +222,9 @@ pub fn windows_of_key(
         // era casava QUALQUER substring (a janela do foot virava do
         // Warehouse na agrupação fuzzy); a palavra inteira com
         // fronteira é o mínimo honesto)
-        let titulo_casa = !strict && !name.is_empty() && near_match(&t, &name);
+        let titulo_casa = !strict
+            && !name.is_empty()
+            && near_match(&norm(&w.title), &name);
         if cands.iter().any(|c| c == &a)
             || (!stem.is_empty() && cands.iter().any(|c| c == &stem))
             || near
@@ -227,14 +247,18 @@ pub fn raw_windows(snap: &Snapshot, key: &str, strict: bool) -> Vec<u64> {
     let mut out = Vec::new();
     for w in snap.windows.values() {
         let a = norm(&w.app_id);
-        let t = norm(&w.title);
         let stem = norm(stem_of(&a));
         // o RAW é EXATO por desenho (a lei E130 do botão cru): o app_id
         // inteiro OU o stem — o near_match de subdomínio ('kolunmi'
         // dentro de 'io.github.kolunmi.bazaar') NÃO casa: o raw não
         // adivinha, só veste a chave que o comm cravou
+        // E195-b T3 — o título LAZY idem do windows_of_key (o strict e
+        // o app_id vivo NUNCA pagam a norma do título)
         if (!a.is_empty() && (a == k || (stem == k && !stem.is_empty())))
-            || (!strict && a.is_empty() && !k.is_empty() && t.contains(&k))
+            || (!strict
+                && a.is_empty()
+                && !k.is_empty()
+                && norm(&w.title).contains(&k))
         {
             out.push(w.id);
         }

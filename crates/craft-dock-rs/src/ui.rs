@@ -231,6 +231,13 @@ struct State {
     mesa: u32,
     last_act: HashMap<String, u64>,
     launching: HashMap<String, Instant>,
+    /// E195 T4 — o GUARD QUE FALA UMA VEZ POR VOO (a diretriz: o
+    /// `lançamento em voo` do papel era spam — cada evento do
+    /// foco/toplevel repetia a frase; o HashSet marca quem JÁ falou e
+    /// o remove do conjunto quando o voo acaba. E195-b T0 — o campo
+    /// que faltava na struct (a build do Canal esbarrava nele desde o
+    /// E195 T4: os usos e o init nasceram, a declaração não).
+    launching_falou: std::collections::HashSet<String>,
     children: Vec<(std::process::Child, Option<String>)>,
     home: PathBuf,
     uid: u32,

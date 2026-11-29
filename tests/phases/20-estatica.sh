@@ -895,6 +895,7 @@ file_has "iso: a compressão da ISO é zstd alto (o profiledef)" "scripts/apply-
 file_has "iso: a compressão CALIBRADA -15 -T0 -b 512K (1.0-107.1 — o -19 pagava CPU máxima pelos últimos 2%)" "scripts/apply-overlay.sh" 'COMPRESSION_OPTIONS=(-15 -T0 -b 512K)'
 file_has "canal: o gatilho do Canal veste o main DE VERDADE (a promessa E103.1 — o typo 'ain]' da E43 nunca casava nada e o GitHub ignorava o filtro inválido)" ".github/workflows/publish-packages.yml" 'branches: [main]'
 file_has "canal: o cache MÁXIMO do cargo (target + registry/git juntos, chave por Cargo.lock)" ".github/workflows/publish-packages.yml" 'crates/.cargo-home'
+# shellcheck disable=SC2088  # E195-b T3 — a agulha é LITERAL (o caminho do runner escrito no yml — grep não expande tilde por DESÍGNIO)
 file_has "suite: o cache máximo no host (o registry do runner entra no MESMO cache)" ".github/workflows/tests.yml" '~/.cargo/registry'
 file_has "build.sh: o CARGO_HOME do container (o registry/git moram no repo montado — o download das crates paga 1x)" ".ci/build.sh" 'CARGO_HOME="/work/crates/.cargo-home"'
 file_has "lock: o blur é CACHE por evento (wall-blur.png — zero blur por lock)" "$AIROOTFS/usr/local/bin/craft-lock" 'wall-blur.png'
@@ -1409,7 +1410,7 @@ file_has "dock E194: o posicionamento devolve a geometria (uma verdade só — o
 #      do separador após fechado; o menu flutuando alto com seta invisível)
 file_has "dock E195: o GUARD fala UMA VEZ por voo (o papel não é spam — o dock.log de 12 linhas vira 1)" "crates/craft-dock-rs/src/ui.rs" 'launching_falou'
 file_has "dock E195: o DEBOUNCE do gesto mata a reentrância do release (um verbo por clique — a janela de 150ms engole o eco do redraw)" "crates/craft-dock-rs/src/ui.rs" 'from_millis(150)'
-file_has "dock E195: o MATCHING do título veste FRONTIERA de palavra (o contains() cru que casava foot com Warehouse morre)" "crates/craft-dock-rs/src/sock.rs" 'near_match(&t, &name)'
+file_has "dock E195: o MATCHING do título veste FRONTIERA de palavra (o contains() cru que casava foot com Warehouse morre — E195-b T3: o título lazy só nasce quando o fallback pode conversar)" "crates/craft-dock-rs/src/sock.rs" 'near_match(&norm(&w.title), &name)'
 file_has "dock E195: os DINÂMICOS nascem da LISTA REAL DE TOPLEVELS (o scan de comms do /proc morre com o fantasma preso)" "crates/craft-dock-rs/src/ui.rs" 'A LISTA REAL DE TOPLEVELS'
 file_has "dock E195: a DENYLIST interna (craft-* · elite-* · portal — motores e diálogos da casa NUNCA vestem ícone)" "crates/craft-dock-rs/src/ui.rs" 'pub(crate) fn app_id_negado'
 file_has "dock E195: a denylist mora TAMBÉM nos stems do RAW (a mesma cerca na porta de baixo)" "crates/craft-dock-rs/src/icons.rs" '"craft-",'
