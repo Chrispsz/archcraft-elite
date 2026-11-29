@@ -275,7 +275,7 @@ fi
 
 # ── 7. a lei E90 executiva nos compilados (o réu carrega O ERRO REAL:
 #    morte de loader = a classe 'o pacote nasceu sem a lib do runtime') ──
-for b in elite-daemon craft-bar-rs craft-dock-rs craft-dump craft-update craft-clean craft-help craft-pick craft-prefs; do
+for b in elite-daemon craft-bar-rs craft-dock-rs craft-dump craft-update craft-clean craft-help craft-pick; do
     _err="$(timeout 10 "$BIN_STAGED/$b" --help 2>&1 >/dev/null | head -1)"
     if timeout 10 "$BIN_STAGED/$b" --help >/dev/null 2>&1; then
         t_ok "--help: $b"

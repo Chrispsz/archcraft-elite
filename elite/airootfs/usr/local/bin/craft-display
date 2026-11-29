@@ -256,6 +256,7 @@ aplica_arranjo() {
         fi
         args=""
         campo=""
+        viu_adaptive=0
         rest="${linha#*|}"
         resto="$rest"
         while [ -n "$resto" ]; do
@@ -277,6 +278,7 @@ aplica_arranjo() {
                 scale:*)    [ "${campo#scale:}" != "-" ] && args="$args $RANDR_SCALE_FLAG ${campo#scale:}" ;;
                 transform:*) [ "${campo#transform:}" != "normal" ] && args="$args --transform ${campo#transform:}" ;;
                 adaptive:*)
+                    viu_adaptive=1
                     case "${campo#adaptive:}" in
                         enabled)  args="$args --adaptive-sync on" ;;
                         disabled) args="$args --adaptive-sync off" ;;
@@ -284,12 +286,23 @@ aplica_arranjo() {
             esac
             [ "$campo" = "${linha##*|}" ] && break
         done
+        # E194 T8 — O VRR AUTOMÁTICO POR PADRÃO (a diretriz: ativar o
+        # --adaptive-sync enabled automaticamente em monitores
+        # compatíveis — AMD FreeSync e NVIDIA G-Sync Compatible — sem
+        # configuração manual): a linha SEM o campo adaptive é a escolha
+        # que NÃO fala de VRR — o compatível nasce LIGADO (a recusa
+        # nomeada da cerca de baixo cobre o monitor INCOMPATÍVEL: a
+        # falha de adaptive re-roda o comando SEM o flag, o modo/link
+        # nunca fica preso ao VRR)
+        if [ "$viu_adaptive" = 0 ]; then
+            args="$args --adaptive-sync on"
+        fi
         if [ -z "$args" ]; then
             continue
         fi
         _rc=0
         _err="$(timeout "$RANDR_T" "$RANDR" --output "$nome" $args 2>&1 1>/dev/null)" || _rc=$?
-        if [ "$_rc" -ne 0 ] && printf '%s' "$_err" | grep -q 'invalid adaptive sync state'; then
+        if [ "$_rc" -ne 0 ] && printf '%s' "$_err" | grep -qi 'adaptive'; then
             # E117 — O FLAG QUE ESTE WLR-RANDR NÃO ACEITA (dump 163548: o
             # apply 6/6 com rc=1 'invalid adaptive sync state: off' e a
             # tela NO MODO CERTO — o wlr-randr 0.5.0 deste rig recusa o

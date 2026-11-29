@@ -237,9 +237,6 @@ RUST_CRATES="elite-core elite-daemon"
 # (as janelas GTK4 da diretriz) e o craft-pick (o seletor dmenu nativo —
 # o motor craft-menu aposentou com o fuzzel)
 [ -d /work/crates/craft-tools ] && RUST_CRATES="$RUST_CRATES craft-tools"
-# E192 T4 — AS PREFERÊNCIAS DA SESSÃO: o craft-prefs (o mouse, o VRR por
-# saída e os atalhos — toda escrita validada e atômica)
-[ -d /work/crates/craft-prefs ] && RUST_CRATES="$RUST_CRATES craft-prefs"
 tar -C /work/crates \
     --exclude='target' --exclude='.gitignore' --exclude='.cargo' \
     -czf /tmp/elite-src/elite-system/rust-workspace.tar.gz \
@@ -256,7 +253,7 @@ for f in /work/elite/airootfs/usr/local/bin/*; do
     # superfícies (craft-bar-rs/craft-dock-rs) idem — o molde instala
     # todos da esteira Rust lá embaixo.
     case "$b" in
-        craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-dump|craft-audit|craft-prefs|elite-daemon|craft-bar-rs|craft-dock-rs) continue ;;
+        craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue ;;
     esac
     printf '%s\n' "$b"
 done > /tmp/elite-src/elite-system/files/MANIFEST
@@ -3354,9 +3351,6 @@ build() {
     # aposentam o craft-menu — dose sem ferramentas é dose SEM a face
     # nova; a build morre vermelha antes do install mentir verde)
     cargo build --release --locked --manifest-path rust/Cargo.toml -p craft-tools
-    # E192 T4 — AS PREFERÊNCIAS SÃO OBRIGATÓRIAS idem (a dose sem o prefs
-    # é dose sem a porta gráfica do mouse/VRR — a build morre vermelha)
-    cargo build --release --locked --manifest-path rust/Cargo.toml -p craft-prefs
 }
 # ADOÇÃO (a herança do elite-craft): nos rigs, estes arquivos nasceram SEM
 # dono (overlay da ISO) — o pacman recusa sobrescrever não-dono ANTES de
@@ -3411,7 +3405,7 @@ package() {
     # 2.0 Fase 2 — AS FERRAMENTAS NATIVAS + A TELEMETRIA v2: o
     # craft-dump v2 É o craft-dump (o shell v1 aposentou — a telemetria
     # da casa fala a língua nova: bus vivo, família nativa, boot flags)
-    for b in craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit craft-prefs; do
+    for b in craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit; do
         [ -f "${CARGO_TARGET_DIR:-rust/target}/release/$b" ] && install -m755 "${CARGO_TARGET_DIR:-rust/target}/release/$b" "${pkgdir}/usr/local/bin/$b"
     done
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o

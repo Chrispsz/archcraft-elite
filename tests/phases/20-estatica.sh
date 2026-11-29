@@ -128,7 +128,7 @@ fi
 # o heredoc do molde PKGBUILD agora é COTADO com @marcas@ (o f-string morreu):
 file_has "build.sh: o molde PKGBUILD é sh puro com marcas" "$BS" "<<'MOLDE_PKGBUILD'"
 file_has "build.sh: a substituição do molde é expansão de parâmetro" "$BS" 'linha="${linha//@$marca@/$esc}"'
-file_has "build.sh: o juiz craft-audit embarca com a família de bins (E192: o craft-prefs entra na esteira)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit craft-prefs; do'
+file_has "build.sh E194: o juiz craft-audit embarca com a família de bins (o prefs SAIU na T8 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit; do'
 # o juiz de casa existe e fala todos os verbos:
 file_has "craft-audit: o núcleo do juiz vive no craft-tools" "crates/craft-tools/src/audit.rs" 'pub fn xml_bem_formado'
 file_has "craft-audit: a gramática E146 do menu" "crates/craft-tools/src/audit.rs" 'pub fn menu_sem_orfao'
@@ -142,7 +142,7 @@ BS=".ci/build.sh"
 file_has "build.sh: o estágio Rust fala /work/crates" "$BS" 'tar -C /work/crates'
 file_has "build.sh: elite-core entra na família" "$BS" 'RUST_CRATES="elite-core elite-daemon"'
 file_has "build.sh: craft-dump-rs entra se presente" "$BS" 'craft-dump-rs'
-file_has "build.sh: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o prefs E192 idem)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-dump|craft-audit|craft-prefs|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
+file_has "build.sh E194: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o prefs SAIU na T8)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
 file_has "build.sh: o CoolerControl viaja com o override --disable-gpu" "$BS" 'org.coolercontrol.CoolerControl.desktop'
 file_has "guard-pkgrel: o Rust é conteúdo do elite-system (crates/** no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "crates/**"
 
@@ -1264,26 +1264,20 @@ file_has "display E192: o VRR PERSISTIDO lido do conf (adaptive_do_conf — o ca
 file_has "display E192: o recover veste o VRR do dono no ciclo do link (pós-sono/OFF_MIN devolve a saída COM o VRR)" "$AIROOTFS/usr/local/bin/craft-display" 'o link re-treina com o modo E o VRR do dono'
 file_has "display E192: a queda nomeada do adaptive-sync no recover (a MESMA escola E117 — o modo/link primeiro)" "$AIROOTFS/usr/local/bin/craft-display" 'invalid adaptive sync state'
 # T4 — CRAFT-PREFS (as Preferências da Sessão em janela nativa):
-file_has "prefs E192: a crate nova existe (o bin + a lib pura testável sem GTK)" "crates/craft-prefs/Cargo.toml" 'name = "craft-prefs"'
-file_has "prefs E192: a crate no workspace (a família completa)" "crates/Cargo.toml" '"craft-prefs"'
-file_has "prefs E192: o JUIZ XML EMBUTIDO é o da casa (nenhum rc.xml torto substitui o vivo)" "crates/craft-prefs/src/lib.rs" 'craft_tools::audit::xml_bem_formado'
-file_has "prefs E192: o perfil do ponteiro lido e escrito (accelProfile + pointerSpeed cirúrgicos)" "crates/craft-prefs/src/lib.rs" 'pub fn escreve_ponteiro'
-file_has "prefs E192: a velocidade fora da fronteira é recusada (-1.0 até 1.0 do libinput)" "crates/craft-prefs/src/lib.rs" 'pub fn speed_valido'
-file_has "prefs E192: o adaptive da linha canônica (o MESMO formato do craft-display)" "crates/craft-prefs/src/lib.rs" 'pub fn define_linha_display'
-file_has "prefs E192: a escrita é ATÔMICA (.tmp + rename — nada substitui arquivo vivo pela metade)" "crates/craft-prefs/src/lib.rs" 'pub fn escreve_atomico'
-file_has "prefs E192: o teclado SOB DEMANDA (Overlay + OnDemand — a lição 1.0-110 T2, sem trava de sessão)" "crates/craft-prefs/src/main.rs" 'KeyboardMode::OnDemand'
-file_has "prefs E192: o Esc fecha e o clique fora idem (a guarda is-active com a carência de 300ms)" "crates/craft-prefs/src/main.rs" 'connect_notify_local(Some("is-active")'
-file_has "prefs E192: o reconfigure do labwc NA HORA (o perfil aplica no instante)" "crates/craft-prefs/src/main.rs" '"--reconfigure"'
-file_has "prefs E192: o VRR aplica pelo caminho CANÔNICO (craft-display apply — o MESMO do boot)" "crates/craft-prefs/src/main.rs" '"craft-display"'
-file_has "prefs E192: as saídas listadas DINAMICAMENTE (o parser do wlr-randr — nenhum nome hardcoded)" "crates/craft-prefs/src/main.rs" 'fn saidas_vivas'
-file_has "prefs E192: o btrfs-assistant SE presente (AUR — ausente, o toast honesto nomeia a fronteira)" "crates/craft-prefs/src/main.rs" 'command -v btrfs-assistant'
-file_has "prefs E192: a pele obsidiana da casa na janela (#prefswin — os tokens, zero HEX literal)" "crates/elite-core/assets/theme.css" '#prefswin {'
-file_has "prefs E192: o switch do VRR com o acento ligado (a gramática R4 da casa)" "crates/elite-core/assets/theme.css" '#prefswin switch:checked'
-file_has "prefs E192: o menu expõe Preferências (a porta do botão direito)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" '<action name="Execute" command="craft-prefs" />'
-file_has "prefs E192: a gaveta expõe Preferências (o .desktop da casa)" "$AIROOTFS/usr/local/share/applications/craft-prefs.desktop" 'Exec=craft-prefs'
-file_has "prefs E192: a esteira compila o prefs (a build morre vermelha sem ele)" "$BS" '-p craft-prefs'
-file_has "prefs E192: o install veste o prefs no pacote (a família completa da esteira)" "$BS" 'craft-audit craft-prefs; do'
-file_has "prefs E192: o mapa do craft-help veste o prefs (a promessa é promessa)" "crates/craft-tools/src/lib.rs" '("craft-prefs",'
+# T4 — CRAFT-PREFS (E192 → E194 T8: A CRATE SAIU DA CASA — a diretriz da
+# bancada: o ajuste fino do ponteiro e do VRR vive no craft-display e no
+# elite-tune de sempre, SEM janela duplicada; a crate, o bin, o .desktop
+# e o item do menu morrem — a dose sem o peso de duas portas pro mesmo
+# fim; o fóssil do $HOME vivo é colhido pelo elite-post-upgrade):
+[ -d crates/craft-prefs ] && t_fail "prefs E194: a crate craft-prefs MORREU (a diretriz T8)" "crates/craft-prefs ainda existe" || t_ok "prefs E194: a crate craft-prefs SAIU (o peso morto da janela duplicada morre)"
+file_hasnt "prefs E194: o workspace SEM o membro morto" "crates/Cargo.toml" '"craft-prefs"'
+file_hasnt "prefs E194: a esteira SEM o build do morto" ".ci/build.sh" '-p craft-prefs'
+file_hasnt "prefs E194: o pacote SEM o bin do morto" ".ci/build.sh" 'craft-audit craft-prefs; do'
+file_hasnt "prefs E194: o .desktop do morto saiu da gaveta" "$AIROOTFS/usr/local/share/applications" 'Exec=craft-prefs'
+file_hasnt "prefs E194: o cardápio SEM o item Preferências (a janela duplicada morre de verdade)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="craft-prefs"'
+file_hasnt "prefs E194: o mapa do craft-help SEM a promessa do morto" "crates/craft-tools/src/lib.rs" '("craft-prefs",'
+file_hasnt "prefs E194: o juiz audit SEM o morto na lista de compilados" "crates/craft-tools/src/audit.rs" '"craft-prefs"'
+file_has "prefs E194: o fóssil do $HOME vivo COLHIDO (o .desktop de era sai dos homes — a lei do enterro com voz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-prefs.desktop de era COLHIDO'
 # T5 — A CAÇA AO FANTASMA DA 3ª CARNE (o flake rc=124 do Canal, periciado
 #      em carne NO SANDBOX: o guarda caía no /tmp quando o dir elite/ não
 #      existia e o trono abria o PRIVADO — DOIS locks, ZERO posse no de
@@ -1411,6 +1405,17 @@ file_has "bar E194: o disparador do RELÓGIO acende .on enquanto o calendário v
 file_has "menu E194: Snapshots SEM falha silenciosa (o rótulo de 9 da lei dos 16 + o toast honesto do AUR)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" '<item label="Snapshots">'
 file_hasnt "menu E194: o rótulo Snapshots sem o (Btrfs) de 17 (a lei dos 16 — o detalhe do sistema é do comando, não do rótulo)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'label="Snapshots (Btrfs)"'
 file_has "menu E194: A ORGANIZAÇÃO LIMPA (os blocos órfãos de era condensados — o cardápio é de ações de sistema)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'A ORGANIZAÇÃO LIMPA DO CARDÁPIO'
+# T8 — O CRAFT-PREFS FORA, O VRR AUTOMÁTICO, O FASTFETCH NO $HOME VIVO E O
+# TUMBLER '#' (a diretriz da bancada: a janela duplicada morre, o VRR
+# compatível nasce ligado sem mão nenhuma, a saudação chega a TODO rig):
+file_has "display E194: O VRR AUTOMÁTICO por padrão (a linha sem o campo adaptive liga o compatível — FreeSync/G-Sync Compatible sem configuração manual)" "$AIROOTFS/usr/local/bin/craft-display" '--adaptive-sync on
+        fi'
+file_has "display E194: a CERCA LARGA da recusa (qualquer erro 'adaptive' derruba o flag — o modo/link nunca fica preso ao VRR)" "$AIROOTFS/usr/local/bin/craft-display" "grep -qi 'adaptive'"
+file_has "zsh E194: a SAUDAÇÃO migra ao ~/.zshrc VIVO (a MESMA guarda tripla do skel — grep-gated, idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a SAUDAÇÃO do terminal MIGRADA para o ~/.zshrc'
+file_has "tumbler E194: o comentário '#' da casa (o ';' de era veste o '=' ASCII puro do upstream)" "$AIROOTFS/etc/xdg/tumbler/tumbler.rc" '# ===================================================================='
+file_hasnt "tumbler E194: o ';' de comentário MORRE (o keyfile do upstream fala '#')" "$AIROOTFS/etc/xdg/tumbler/tumbler.rc" '^;'
+file_has "boot E194: o coolercontrold DESACOPLADO do graphical.target (o drop-in sem Before — as curvas nascem DEPOIS do desktop)" "$AIROOTFS/etc/systemd/system/coolercontrold.service.d/10-elite-boot.conf" 'After=graphical.target'
+file_has "boot E194: o GRUB_TIMEOUT=2 + o REBUILD automático quando o GRUB vive (o cmdline novo vale no próximo boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub-mkconfig -o /boot/grub/grub.cfg'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

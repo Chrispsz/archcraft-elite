@@ -199,12 +199,10 @@
     <item label="Telas">
       <action name="Execute" command="wdisplays" />
     </item>
-    <!-- E192 T4 — AS PREFERÊNCIAS DA SESSÃO EM UM LUGAR (o mouse, o VRR e
-         os atalhos ajustados e persistidos SEM editar arquivo na mão —
-         toda escrita validada e atômica, o toast conta o feito) -->
-    <item label="Preferências">
-      <action name="Execute" command="craft-prefs" />
-    </item>
+    <!-- E194 T8 — O CRAFT-PREFS SAI DA CASA (a diretriz da bancada: a
+         crate, o bin e a porta morrem — o ajuste fino do ponteiro e do
+         VRR vive no craft-display/elite-tune de sempre, sem janela
+         duplicada; o cardápio fica AÇÕES DE SISTEMA de verdade) -->
     <!-- E194 T7 — A ORGANIZAÇÃO LIMPA DO CARDÁPIO (a diretriz: melhorar
          a organização do menu.xml): os blocos de comentário órfãos das
          eras (o jogo que saiu na E191 T2 — o interruptor é o PRÓPRIO

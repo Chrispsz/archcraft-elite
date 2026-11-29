@@ -1410,6 +1410,39 @@ EOF
         rm -f "$_rctmp2" 2>/dev/null || true
     fi
     unset _rcxml2 _rctmp2
+    # ── E194 T8 — O FÓSSIL DO CRAFT-PREFS NOS $HOMES VIVOS (a diretriz ──
+    #      da bancada: a crate, o bin e a porta morrem — o .desktop de era
+    #      instalado no home pelo skel de doses passadas não pode ficar
+    #      apontando para um bin que não existe mais; colhido COM VOZ)
+    _pdkdir="$_hdir/.local/share/applications"
+    _pdk="$_pdkdir/craft-prefs.desktop"
+    if [ -f "$_pdk" ]; then
+        rm -f "$_pdk" 2>/dev/null \
+            && tlog "skel $_auid: craft-prefs.desktop de era COLHIDO (o prefs saiu da casa na E194 T8 — o cardápio fica AÇÕES DE SISTEMA)"
+    fi
+    unset _pdkdir _pdk
+    # ── E194 T8 — O FASTFETCH NOS $HOME VIVOS (a diretriz: migrar idem- ──
+    #      potentemente a abertura do craft-hello TAMBÉM no ~/.zshrc
+    #      existente — o card do terminal nasce na saudação em TODO rig,
+    #      não só nos homes novos do skel; grep-gated: o dono que já tem a
+    #      saudação é dele, intocado — a MESMA guarda tripla do skel)
+    _zshrc="$_hdir/.zshrc"
+    if [ -f "$_zshrc" ] && ! grep -q 'craft-hello' "$_zshrc" 2>/dev/null; then
+        cat >>"$_zshrc" 2>/dev/null <<'EOPREFS' && \
+            tlog "skel $_auid: a SAUDAÇÃO do terminal MIGRADA para o ~/.zshrc (o craft-hello de cada shell novo — E194 T8)"
+
+# ── elite-hello · Saudação: o terminal abre com o retrato do sistema ──
+# (E194 T8 — entregue ao $HOME vivo pela dose; a MESMA guarda do skel:
+# só shell interativo com TTY de verdade; ELITE_NO_FETCH/ELITE_NO_HELLO
+# são as fugas honestas da casa)
+if [[ $- == *i* ]] && [ -t 1 ] && (( $+commands[craft-hello] )) \
+   && [[ -z "${ELITE_NO_FETCH:-}" && -z "${ELITE_NO_HELLO:-}" ]]; then
+  craft-hello
+fi
+EOPREFS
+        chown "$_auid:$(stat -c %g "$_hdir" 2>/dev/null || echo "$_auid")" "$_zshrc" 2>/dev/null || true
+    fi
+    unset _zshrc
 done
 unset _hdir _auid _heal_out _hl
 
