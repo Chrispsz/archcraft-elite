@@ -44,6 +44,39 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   112→113 NO MESMO commit do fechamento (lei E41). Provas: porteira GO
   1219+ · cargo test --workspace --no-default-features 239/0 · clippy -D
   warnings ZERO.
+- **1.0-113 (E195-b, o complemento + auditoria total no MESMO número — o
+  pkgrel segue no 113, o precedente E193-b/E194-b do upload --clobber na
+  prerelease testing) — A REDE INTELIGENTE, A SIMETRIA DOS 3 GESTOS, A
+  AUDITORIA E O RUSTDOC**: **T0** A CURA DO CANAL VERMELHO (o cast do
+  graphene no `posiciona_menu` + o import morto do `parse_wifi_radio` +
+  o campo `launching_falou` que faltava na struct da dock — a build GUI
+  que a Test Suite sem GTK não via compilou de novo e o 1.0-113 voltou
+  ao caminho de publicação); **T1** A REDE INTELIGENTE no `#netbtn` (o
+  MEIO SELECIONADO persistido em `~/.config/elite/net-mode` com escrita
+  atômica — o ícone veste o meio escolhido, aceso no vivo e opaco no
+  resto; o CABO vence na CHEGADA do fio por transição — no boot e no
+  plug, sem roubar a escolha explícita; o DIREITO alterna SÓ o meio
+  selecionado (wifi: rádio · ethernet: connect/disconnect do SERVIÇO);
+  o SCROLL com debounce de 350ms TROCA Cabo ↔ Wi-Fi desconectando o
+  atual, habilitando o outro com reconexão automática às redes salvas,
+  net-mode e ícone NA HORA via Msg::NetModo, toast único `-r 9102`,
+  rig de uma tecnologia avisa sem quebrar; o ESQUERDO veste a PORTA
+  ÚNICA `elite-abre-rede`); **T2** A SIMETRIA DE 3 GESTOS na top bar
+  (Bluetooth: scroll de 400ms conecta/desconecta o ÚLTIMO PAREADO com
+  toast `-r 9104` e o parser puro `primeiro_device` · Jogo: scroll de
+  350ms alterna performance ↔ balanced pelo `powerprofilesctl` com
+  toast `-r 9105` e o juízo `perfil_oposto` · Relógio: o DIREITO copia
+  data/hora no `wl-copy` com toast discreto · Mídia: debounce 300ms ·
+  Mic: passo de 5%); **T3** A AUDITORIA (o `norm` de UM fôlego — a era
+  alocava DUAS strings por janela por evento; o título LAZY no
+  casamento; o órfão `icone_rede` sepultado; shellcheck 0.10.0 ZERO
+  avisos); **T4** O RUSTDOC COMPLETO (`RUSTDOCFLAGS=-D warnings cargo
+  doc` VERDE com os 30 módulos vestidos de `//!` e os pseudo-HTML de
+  doc-comment curados) + README/EFICIENCIA/release doc refletindo a
+  arquitetura final (ConnMan + connman-gtk, Timeshift, gramática de 3
+  gestos, zero Python residente). Provas: porteira GO 1234 · cargo test
+  --workspace --no-default-features 122/0 · clippy -D warnings ZERO ·
+  shellcheck ZERO · rustdoc -D warnings ZERO.
 - **1.0-112 (E194, a cura integral pós-bancada 1.0-111 em dose única de 9
   etapas) — O ROOT NO DISPLAY DO DONO, OS Hz/VRR QUE VOLTAM NO WAKE, A
   DOCK DA MESA DE VERDADE, A REDE NATIVA, O MPRIS COM CONTADOR, O JOGO

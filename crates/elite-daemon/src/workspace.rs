@@ -1,3 +1,6 @@
+//! AS MESAS: os nomes do rc.xml, o pulo sintetizado pelo wlrctl e o
+//! estado da mesa corrente publicado no fio.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — workspace.rs (2.0 Fase 2) — A MESA DO LABWC
 // ═════════════════════════════════════════════════════════════════════════
@@ -44,8 +47,8 @@ fn rc_xml_path() -> PathBuf {
     base.join("labwc/rc.xml")
 }
 
-/// os NOMES das mesas do rc.xml (o parse puro da casa: <desktops><names>
-/// <name> — o total é o len; o default honesto é a fábrica "1".."4").
+/// os NOMES das mesas do rc.xml (o parse puro da casa: `<desktops><names>`
+/// `<name>` — o total é o len; o default honesto é a fábrica "1".."4").
 pub fn nomes_do_rc(texto: &str) -> Vec<String> {
     let mut nomes = Vec::new();
     if let Some(pos_desktops) = texto.find("<desktops>") {
@@ -176,7 +179,7 @@ pub fn aprende(janela: u32) {
 /// 1.0-100 — O SYNC ABSOLUTO (o BusReq::DeskSet; o CLI `elite-daemon
 /// desk N` do rc.xml): o labwc JÁ fez a troca (o Execute do bind corre
 /// junto do GoToDesktop) — a casa registra a mesa, marca o instante do
-/// sync e publica. NUNCA sintetiza tecla (o loop W-<n> fechava aqui).
+/// sync e publica. NUNCA sintetiza tecla (o loop `W-<n>` fechava aqui).
 /// Fora da faixa = recusa honesta (a tag da casa não mente).
 pub fn define(n: u32) -> bool {
     let total_mesas = total();
@@ -250,7 +253,7 @@ pub fn passo(dir: &str) -> bool {
     define(alvo)
 }
 
-/// O PULO (a barra pede, a casa sintetiza o bind W-<n>): o wlrctl
+/// O PULO (a barra pede, a casa sintetiza o bind `W-<n>`): o wlrctl
 /// aperta Super+N no teclado VIRTUAL do labwc — o compositor faz o
 /// resto (a mesma porta que o teclado do dono usa). Um fork por
 /// clique (raro por desenho — a lei dos eventos).

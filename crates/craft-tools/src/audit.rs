@@ -1,3 +1,6 @@
+//! O AUDIT: os parse-adores e juízes de config (XML bem-formado, menu
+//! sem texto fora de tag, INI por seção, YAML, calamares).
+
 // ═════════════════════════════════════════════════════════════════════════
 // craft-tools::audit — O JUIZ NATIVO DA CASA (1.0-103 — a erradicação do Python)
 // ═════════════════════════════════════════════════════════════════════════

@@ -1,3 +1,7 @@
+//! elite-daemon — O orquestrador único da sessão: sobe a família, o
+//! ouvidor de eventos (bus D-Bus, uevent, logind) e o supervisor das
+//! vagas residentes com flock de instância única.
+
 // ELITE · elite-daemon v2 (E131→E132→1.0-107) — O ORQUESTRADOR ÚNICO DA
 // SESSÃO. A ordem do dono ("espremer o limão"): os loops residentes de
 // shell viram UM daemon em Rust — zero fork por tick, eventos de verdade

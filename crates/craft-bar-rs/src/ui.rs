@@ -1,3 +1,7 @@
+//! A CAMADA GTK4 da barra: os assentos (apps, relógio, mídia, jogo,
+//! áudio/mic, rede inteligente com net-mode, bluetooth, sessão), os
+//! gestos de 3 faces e a ponte por MENSAGEM.
+
 // ELITE · craft-bar-rs — ui.rs (E149 — O MAPA DIRETO, a simplificação
 // radical da diretriz: a barra abre FERRAMENTAS DE VERDADE, não inventa
 // controles que as ferramentas dedicadas já fazem melhor).
@@ -2270,7 +2274,7 @@ fn pede_bus(
 /// O filho FORK-AND-FORGET da casa: stdout/stderr no vazio, grupo
 /// próprio (o processo sobrevive à barra por desenho — ferramentas
 /// de verdade não são filhos que a barra colhe).
-/// E146/C — A COVEIRA: o Child abandonado no Drop virava <defunct>
+/// E146/C — A COVEIRA: o Child abandonado no Drop virava `<defunct>`
 /// (o rig 1.0-94 fotografou 6 zumbis pendurados no pid da barra — o
 /// Linux deixa o morto na tabela até ALGUÉM colher). A thread
 /// dedicada é a coveira: spawn → wait — o exit status é colhido

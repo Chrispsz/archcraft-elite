@@ -1,3 +1,6 @@
+//! craft-dump — A TELEMETRIA v2: os parses de /proc e o retrato
+//! honesto da sessão (o dump que a bancada lê).
+
 // ═════════════════════════════════════════════════════════════════════════
 // craft-dump-rs — o NÚCLEO da telemetria v2 (2.0)
 // ═════════════════════════════════════════════════════════════════════════
@@ -362,7 +365,7 @@ pub fn vram_mib(bytes: &str) -> Option<u64> {
     bytes.trim().parse::<u64>().ok().map(|b| b / 1_048_576)
 }
 
-/// O cmdline do /proc/<pid>/cmdline (NUL → espaço; o recorte de
+/// O cmdline do `/proc/<pid>/cmdline` (NUL → espaço; o recorte de
 /// controle vira ponto — o papel é texto legível).
 pub fn cmdline_junta(cmdline: &str) -> String {
     cmdline
@@ -374,7 +377,7 @@ pub fn cmdline_junta(cmdline: &str) -> String {
         .to_string()
 }
 
-/// (cpu%, rss_mib) de um processo: o /proc/<pid>/stat (utime+stime em
+/// (cpu%, rss_mib) de um processo: o `/proc/<pid>/stat` (utime+stime em
 /// ticks desde o boot — o CPU% é o CUMULATIVO do processo contra o
 /// uptime; honesto e barato, sem amostragem dupla) e o VmRSS do status.
 pub fn proc_cpu_rss(stat: &str, status: &str, uptime_s: f64, hz: f64) -> (f64, f64) {
@@ -546,7 +549,7 @@ pub fn zramctl_campos(texto: &str) -> Option<(String, String, String)> {
     Some((c[1].to_string(), c[2].to_string(), c[4].to_string()))
 }
 
-/// E150 — o RSS (KiB) de um /proc/<pid>/status (0 = zumbi/kernel thread).
+/// E150 — o RSS (KiB) de um `/proc/<pid>/status` (0 = zumbi/kernel thread).
 pub fn rss_kib_do_status(status: &str) -> u64 {
     status
         .lines()

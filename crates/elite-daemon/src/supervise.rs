@@ -1,3 +1,6 @@
+//! O SUPERVISOR: as vagas residentes com flock exclusivo, o gate de
+//! bus/comm da adoção e a ceifa dos fósseis de autostart de era.
+
 // ELITE · elite-daemon — o SUPERVISOR DOS RESIDENTES (E132→E135). A ordem
 // do dono ("espremer o limão") chega aos daemons de sessão que o craft-bars
 // ressuscitava por pgrep a cada 5s: os residentes PUROS viram FILHOS
@@ -178,7 +181,7 @@ pub fn comm_corta(esperado: &str) -> &str {
 
 /// E138 — existe um processo VIVO (não-zumbi, do NOSSO uid) com este
 /// comm? A varredura é /proc pura (zero fork de pgrep — o daemon não
-/// paga processo por ciclo); o zombie NÃO conta como vivo (o <defunct>
+/// paga processo por ciclo); o zombie NÃO conta como vivo (o `<defunct>`
 /// do dump não adota vaga nenhuma).
 pub fn comm_vivo(esperado: &str) -> bool {
     let alvo = comm_corta(esperado);
@@ -386,7 +389,7 @@ fn nome_tem_dono(conn: &Option<zbus::blocking::Connection>, bus: &str) -> bool {
     p.call::<_, _, bool>("NameHasOwner", &(bus)).unwrap_or(false)
 }
 
-/// E135 — a trava da vaga: LOCK_EX|LOCK_NB no arquivo resident-<nome>.
+/// E135 — a trava da vaga: LOCK_EX|LOCK_NB no arquivo `resident-<nome>`.
 /// Ok(dir de trava) = a vaga é NOSSA; Err = irmão vivo (ADOTA).
 fn tenta_trava(nome: &str) -> io::Result<std::fs::File> {
     let dir = run_dir();

@@ -1,3 +1,7 @@
+//! O DOUTOR da sessão: os diagnósticos por leitura direta do
+//! /proc (zero fork) — o agente polkit, os residentes de era, a saúde
+//! do arranque.
+
 // ELITE · elite-daemon — doctor.rs (1.0-107.2) — O DIAGNÓSTICO EM 1 COMANDO
 // ═════════════════════════════════════════════════════════════════════════
 // A diretriz do ciclo ("Inovação Fora da Caixa, Alto Valor, Zero Bloat"):
@@ -244,7 +248,7 @@ fn diag_bus_sock() -> Diag {
     }
 }
 
-/// (3) o agente Polkit: a leitura de /proc/<pid>/comm (zero fork — a
+/// (3) o agente Polkit: a leitura de `/proc/<pid>/comm` (zero fork — a
 /// escola do sinal_para_comms); o lxqt da casa com o polkit-gnome de
 /// queda — SEM agente, o pkexec do usuário não tem cara.
 fn diag_polkit() -> Diag {

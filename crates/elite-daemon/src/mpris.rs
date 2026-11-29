@@ -1,3 +1,7 @@
+//! O MPRIS no fio: o player ativo por NameOwnerChanged, o cache de
+//! faixa que cura o dict de pausa e o ticker de posição só enquanto
+//! Playing.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — mpris.rs (2.0 Fase 2) — O PLAYER MPRIS NATIVO
 // ═════════════════════════════════════════════════════════════════════════
@@ -69,7 +73,7 @@ use elite_core::{BusMsg, MediaState};
 /// o estado vivo do player (None = sem mídia — o botão da barra some).
 static MEDIA: Mutex<Option<MediaState>> = Mutex::new(None);
 
-/// o nome de bus do player ativo (org.mpris.MediaPlayer2.<id>).
+/// o nome de bus do player ativo (`org.mpris.MediaPlayer2.<id>`.
 static PLAYER_ATIVO: Mutex<Option<String>> = Mutex::new(None);
 
 /// 1.0-104 — O TRADUTOR ÚNICO→BEM-CONHECIDO (a cura do MPRIS MUDO): o

@@ -1,3 +1,6 @@
+//! OS ÍCONES: a cadeia de resolução (.desktop → tema Papirus →
+//! extração de executáveis com cache sha256) e o fold de chaves.
+
 // ELITE · craft-dock-rs — icons.rs (E132). A IDENTIDADE e o ÍCONE de
 // cada botão, em lógica PURA (std + sha2): nada de GTK aqui — este
 // módulo compila e é TESTADO onde não há biblioteca gráfica nenhuma.
@@ -65,7 +68,7 @@ pub fn reverse_dns_alternates(desktop_id: &str) -> Vec<String> {
 }
 
 /// E130 — os nomes de TEMA que valem para a chave raw (steam em 1º:
-/// "steam_app_<id>" → "steam_icon_<id>" e "steam").
+/// `steam_app_<id>` → `steam_icon_<id>` e "steam").
 pub fn steam_icon_candidates(key: &str) -> Vec<String> {
     if let Some(appid) = key.strip_prefix("steam_app_") {
         if !appid.is_empty() {
@@ -126,7 +129,7 @@ pub const IMAGE_EXTS: [&str; 8] = ["png", "svg", "svgz", "ico", "xpm", "jpg", "j
 
 /// E130/E132 — o arquivo de ícone com o nome dado nas raízes (busca
 /// RECURSIVA — os exports do Flatpak e o hicolor são hierárquicos:
-/// <tema>/<tamanho>/apps/<nome>.png). O casamento é pelo fold (o
+/// `<tema>/<tamanho>/apps/<nome>.png`). O casamento é pelo fold (o
 /// '_'↔'-' da casa). Caminhada determinística (dirs ordenados) para o
 /// teste ser estável.
 pub fn find_icon_file(name: &str, roots: &[PathBuf]) -> Option<PathBuf> {
@@ -185,7 +188,7 @@ fn find_by_fold(name: &str, roots: &[PathBuf], exts: &[&str]) -> Option<PathBuf>
 }
 
 /// E130 — O ÍCONE QUE O GEAR LEVER JÁ EXTRAÍU (sem trabalho novo):
-/// ~/.local/share/icons/**/<nome>.png|svg e o Icon= do
+/// `~/.local/share/icons/**/<nome>.png|svg` e o Icon= do
 /// ~/.local/share/applications/*.desktop de usuário que casa com a
 /// chave (nome do arquivo, StartupWMClass ou o próprio Icon).
 /// 1:1 do _gearlever_icon do Python.
@@ -233,7 +236,7 @@ pub fn gearlever_icon(key: &str, home: &Path) -> Option<PathBuf> {
 }
 
 /// E130 — o caminho CACHEADO do ícone extraído do AppImage:
-/// <cache_base>/<sha256-do-caminho[0..24]>.<png|svg> — o MESMO formato
+/// `<cache_base>/<sha256-do-caminho[0..24]>.<png|svg>` — o MESMO formato
 /// do craft-dock-gui aposentado E134 (hexdigest truncado em 24): os
 /// rigs conservam o cache que a era Python já extraiu.
 /// Cria o diretório (a extração depende dele).
@@ -272,7 +275,7 @@ pub fn game_cache_roots(home: &Path) -> Vec<PathBuf> {
 }
 
 /// E133 — o caminho CACHEADO do ícone extraído do .exe (Wine/Proton):
-/// <cache_base>/<sha256-do-caminho[0..24]>.png — o MESMO formato do
+/// `<cache_base>/<sha256-do-caminho[0..24]>.png` — o MESMO formato do
 /// appimage-icons (digest truncado em 24; os binários da casa
 /// compartilham o desenho). Cria o diretório (a extração depende dele).
 pub fn exe_icon_cache_path(cache_base: &Path, exe: &str) -> PathBuf {

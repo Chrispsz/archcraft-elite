@@ -1,3 +1,6 @@
+//! O Bluetooth no fio: o Powered do BlueZ consultado no arranque e
+//! vestido a cada PropertiesChanged do adaptador.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — bluetooth.rs (1.0-106) — O ESTADO DO BLUETOOTH NO FIO
 // ═════════════════════════════════════════════════════════════════════════

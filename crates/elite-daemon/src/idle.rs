@@ -1,3 +1,6 @@
+//! O IDLE da casa: ext-idle-notify e logind no caminho do plano de
+//! sono (a foto pré-sono, a marca de pós-sono, o Suspend REAL).
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — idle.rs (2.0 Fase 2) — A VIGÍLIA DA CASA
 // ═════════════════════════════════════════════════════════════════════════

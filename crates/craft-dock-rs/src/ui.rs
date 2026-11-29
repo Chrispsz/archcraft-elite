@@ -1,3 +1,7 @@
+//! A CAMADA GTK4 da dock: a pílula que remonta por diff-guard, a
+//! bolinha de mesa corrente, o menu colado ao ícone e o guard que
+//! fala uma vez por voo.
+
 // ELITE · craft-dock-rs — ui.rs (E132). A camada GTK4 + gtk4-layer-shell
 // da dock. Este módulo SÓ compila com a feature "gui" (exige o GTK dev
 // do ambiente de build do pacote — o CI valida; o sandbox sem GTK
@@ -194,7 +198,7 @@ struct RawRow {
     image: gtk::Image,
 }
 
-/// O estado da dock (uma célula Rc<RefCell> na main thread — os
+/// O estado da dock (uma célula `Rc<RefCell>` na main thread — os
 /// closures dos gestos clonam o Rc; NADA disto é Send).
 struct State {
     window: gtk::ApplicationWindow,
@@ -1265,7 +1269,7 @@ fn app_icon_image(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry) -> gtk::
 /// O botão do SEM-NOME (raw — AppImage/Steam sem .desktop): a CADEIA
 /// E130 COMPLETA, 1:1 do Python E126/E130:
 ///   (1) o TEMA com as variantes fold ('_'↔'-' da casa);
-///   (2) o STEAM (steam_app_<id> → steam_icon_<id> / steam);
+///   (2) o STEAM (`steam_app_<id>` → `steam_icon_<id>` / steam);
 ///   (3) o que o GEAR LEVER já extraiu (~/.local/share/icons + o
 ///       Icon= do .desktop de usuário) e a BUSCA nas raízes E132;
 ///   (4) o CACHE da casa (~/.cache/elite/appimage-icons/<sha256-do-
@@ -1279,7 +1283,7 @@ fn app_icon_image(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry) -> gtk::
 ///       da casa → os caches de jogo (Steam/Lutris/Heroic/Hydra) → o
 ///       ícone adjacente → a extração do recurso PE em THREAD;
 ///   (6b) E133 — BINÁRIO CUSTOM (Electron/Snap/Nix/portable): o ícone
-///       adjacente ao /proc/<pid>/exe (as raízes por nome — pixmaps e
+///       adjacente ao `/proc/<pid>/exe` (as raízes por nome — pixmaps e
 ///       ~/.local/share/icons incluídos — já caíram nos passos acima);
 ///   (7) o GLIFO honesto — sem NADA de verdade, a promessa é essa.
 fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Button {
@@ -1792,7 +1796,7 @@ fn pins_adiciona(id: &str) -> bool {
 }
 
 /// E106/5 — A FIXAÇÃO DO SEM-NOME: gera o .desktop LOCAL em
-/// ~/.local/share/applications/elite-<chave>.desktop (Name = o nome do
+/// ~/.local/share/applications/`elite-<chave>.desktop` (Name = o nome do
 /// botão, Exec = a PROVA de origem do /proc — o MESMO lançamento que o
 /// "Nova janela" usa, Icon = o ícone já colhido nos caches da casa
 /// quando existe, StartupWMClass = a chave, NoDisplay=false) e fixa
@@ -1901,7 +1905,7 @@ fn act_key(act: &Act) -> String {
 /// E89 — a gaveta aberta não sobrepõe o que a dock acorda (o drawer é
 /// efêmero por desenho; sem gaveta viva é um fork de µs).
 /// E146/C — A COVEIRA (a mesma lição da solta da barra): o pkill
-/// abandonado no Drop virava <defunct> pendurado na dock; a thread
+/// abandonado no Drop virava `<defunct>` pendurado na dock; a thread
 /// dedicada colhe o exit ANTES do escopo morrer.
 fn dismiss_overlays() {
     std::thread::spawn(|| {

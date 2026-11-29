@@ -1,3 +1,7 @@
+//! O WAYLAND: o cliente foreign-toplevel-management (as janelas por
+//! EVENTO — o snapshot só na montagem e no SIGUSR2 de troca de
+//! monitor).
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — wayland.rs (2.0 Fase 2) — O CLIENTE WAYLAND NATIVO
 // ═════════════════════════════════════════════════════════════════════════
@@ -191,7 +195,7 @@ struct Rec {
 /// outro (a corrida lista×MRU: a janela fechava ENTRE os dois locks e o
 /// anel apontava para id sem Rec, ou o anel novo nascia com a lista
 /// velha; o foca_player e o aprende_mesa fotografavam estados que
-/// NUNCA existiram juntos). UM Mutex<Janelas> — todo leitor e todo
+/// NUNCA existiram juntos). UM `Mutex<Janelas>` — todo leitor e todo
 /// escritor pega o MESMO lock: a lista e o anel nunca divergem, o
 /// snapshot do bus é UMA foto atômica.
 struct Wl {

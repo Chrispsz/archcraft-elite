@@ -1,3 +1,6 @@
+//! O ESCÂNER de /proc: o detector de jogo unificado (varredura sem
+//! fork por tick — o comm das janelas vivas da sessão).
+
 // ELITE · elite-daemon — scan.rs (1.0-107). A VARREDURA DE /PROC MORREU
 // COM O MODO AUTOMÁTICO (a ordem do dono, diretriz 1.0-107 §6:
 // "remover integralmente o modo automático… deixar o daemon LIVRE de

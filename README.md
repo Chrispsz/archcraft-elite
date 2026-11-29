@@ -67,15 +67,15 @@ o driver do próprio hardware.
 | Kernel | `linux-cachyos-bore` x86-64-v3 (único; rollback via snapshot btrfs no GRUB) |
 | Sessão | labwc (Wayland, única) + **craft-bar-rs** (top bar nativa) + **craft-dock-rs** (dock nativa) + swaync + fuzzel + foot + nwg-drawer |
 | Dock | `craft-dock-rs` — GTK4 + layer-shell em Rust (E134 — a era PyGObject acabou), ícones reais do tema, SEMPRE visível (zona exclusiva — maximizadas respeitam a faixa); esconder em qualquer momento é **W-S-d**, inclusive em tela cheia |
-| Top bar | `craft-bar-rs` (GTK4 + layer-shell, Rust): relógio pt_BR + calendário hover, player MPRIS pelo fio (Play/Pause no clique · Próxima faixa em assento próprio · nomes com instância `.instance*` inclusos), DND com sino cortado sincronizado, áudio/mic com mute e scroll instantâneos (mixer `pwvucontrol` no esquerdo), rede com o rádio do Wi-Fi no tooltip (seletor `iwgtk` no esquerdo), Bluetooth (`blueman`), bateria e sessão — tudo nativo, zero waybar |
+| Top bar | `craft-bar-rs` (GTK4 + layer-shell, Rust): relógio pt_BR + calendário no clique, player MPRIS pelo fio (Play/Pause no clique · scroll com debounce de 300ms para a faixa · direito foca o player), áudio/mic com mute e scroll instantâneos (mixer `pwvucontrol` no esquerdo, mic com passo de 5%), **rede inteligente no ConnMan** (E195/E195-b: o ícone veste o MEIO selecionado persistido em `net-mode` — esquerdo abre a porta única `elite-abre-rede` (connman-gtk/connmanctl), direito liga/desliga o meio, scroll TROCA Cabo ↔ Wi-Fi com toast único), Bluetooth (esquerdo `blueman` · direito power · scroll conecta o último pareado), modo de jogo de 1 clique (scroll alterna o perfil de energia), bateria e sessão — tudo nativo, zero waybar, zero Python |
 | Diagnóstico | `craft-dump` — o "btop completão" v2.0: abre com o veredito da sessão (probe + units falhados) e traz a tabela REAL de janelas do toplevel, pins, driver da GPU em uso, monitores (wlr-randr), rede, áudio, temperaturas, boots, rollback, pacotes e logs num arquivo (com `--upload` p/ URL curta) |
 | Scheduler | `ananicy-cpp` com regras CachyOS — o scheduler é o BORE do kernel (scx userspace saiu na v2.2) |
 | Tuning | `cachyos-settings`, zram zstd, sysctl/udev próprios, BBR + fq |
 | Gaming | gamemode, gamescope, mangohud, Vulkan RADV/Intel (lib32 sobe on-demand no firstboot), LACT, btop |
 | GPU | NVIDIA open pré-compilado no build (rig A) / RADV (rig B) |
-| Arquivos | Thunar + tumbler (GUI), iwgtk/blueman para rede/bluetooth, craft-extract para extrair (verbo da casa — o thunar-archive-plugin saiu na E46; o Comprimir saiu na E72 por ordem do dono; xarchiver fica para abrir/gerenciar) |
+| Arquivos | Thunar + tumbler (GUI), **ConnMan + connman-gtk** para rede (E195 T2 — o NetworkManager inteiro saiu; o wrapper caseiro `craft-net` morreu: a ferramenta COMPLETA da comunidade veste a porta) e blueman para bluetooth, craft-extract para extrair (verbo da casa — o thunar-archive-plugin saiu na E46; o Comprimir saiu na E72 por ordem do dono; xarchiver fica para abrir/gerenciar) |
 | Navegador | Brave Origin (release oficial, versão e sha256 fixados no build) |
-| Rollback | btrfs + snapper + grub-btrfs (snapshot no menu do GRUB — a porta do rollback; a estratégia snapper-only é da v2.3.6, o pacote timeshift saiu da ISO na v2.10.14: um rei só na estratégia de snapshot) |
+| Rollback | btrfs + **Timeshift oficial** no Snapshots (E195 T3 — criar/agendar/restaurar pelo gerenciador GTK completo, ZERO código próprio na ponta) + snapper + grub-btrfs (snapshot no menu do GRUB — a porta do rollback de sempre) |
 
 Debloat do upstream no teto do que não quebra o sistema (impressão,
 cloud-init, sessões Openbox/BSPWM/X11, terminais extras, fontes CJK…,

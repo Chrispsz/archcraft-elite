@@ -1,3 +1,6 @@
+//! craft-tools — A FAMÍLIA COMPARTILHADA: o juiz de XML/INI/YAML, o
+//! MenuCamada de sobreposição e as portas comuns dos bins da casa.
+
 // ═════════════════════════════════════════════════════════════════════════
 // craft-tools — lib.rs (E149). O NÚCLEO PURO das ferramentas nativas
 // da casa: os argumentos, os filtros e o MAPA que o craft-help veste.

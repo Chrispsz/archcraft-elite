@@ -1,3 +1,7 @@
+//! O XWAYLAND: a ponte do root nos displays vivos (o socket DONO DO
+//! USUÁRIO por fstat — a autorização idempotente, nunca a ponte
+//! errada).
+
 // ═════════════════════════════════════════════════════════════════════════
 // ELITE · elite-daemon — xwayland.rs (E192 T1 — O ROOT VESTIDO NA SESSÃO)
 // ═════════════════════════════════════════════════════════════════════════
@@ -50,7 +54,7 @@ pub fn displays_do_dir(dir: &std::path::Path) -> Vec<String> {
 
 /// a autorização da sessão: `xhost +si:localuser:root` — idempotente por
 /// natureza (aplicar 2× = o mesmo estado). Best-effort calado: o xhost é
-/// da base [extra] e a ausência dele não é erro da sessão (o papel nomeia
+/// da base `[extra]` e a ausência dele não é erro da sessão (o papel nomeia
 /// UMA vez; a ponte do root simplesmente segue sem o cinto — o cookie
 /// XAUTHORITY do craft-root-gui é a segunda pele).
 pub fn autoriza_root(display: &str) -> bool {

@@ -1,3 +1,7 @@
+//! craft-bar-rs — A TOP BAR da casa: a faixa layer-shell de 28px com
+//! TODO estado pelo PUSH do bus (zero poller) e a gramática de 3
+//! gestos por ícone.
+
 // ELITE · craft-bar-rs — main.rs (E140). A TOP BAR nativa da casa:
 // a aposentadoria do waybar (a ordem do dono, dossiê 1.0-80→1.0-88 —
 // "100% Rust Nativo na Interface Própria"). Um binário, GTK4 +

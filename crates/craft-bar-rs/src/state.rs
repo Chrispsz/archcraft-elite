@@ -1,3 +1,7 @@
+//! O NÚCLEO PURO da barra: datas pt_BR, os parsers (wpctl, connmanctl,
+//! bluetoothctl) e os juízos de ícone/tooltip — std-only, testado sem
+//! GTK (a lei do degrau).
+
 // ELITE · craft-bar-rs — state.rs (E140). O NÚCLEO PURO da top bar:
 // TUDO que a barra decide mora aqui como função std-only testável em
 // qualquer lugar (a lei do degrau da dock E132 — a UI apenas VESTE as

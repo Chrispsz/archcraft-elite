@@ -254,6 +254,54 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · Dose 1.0-112 → 1.0-113 — o registro vivo (zero loop e pacotes reais da comunidade)
+
+> **1.0-113 · A DOSE DOS PRINCÍPIOS (E195, 7 etapas + E195-b, 5 complementos
+> no MESMO número — o `pkgrel` 112→113 NO MESMO commit do fechamento T7,
+> lei E41; o E195-b segue no 113 pelo precedente E193-b/E194-b do upload
+> `--clobber` na prerelease testing)** — o registro vivo:
+> `docs/releases/1.0-113.md`. Os princípios que reinam: **ESTABILIDADE,
+> ZERO LOOP E ZERO GAMBIARRA** (todo respawn em loop, todo processo Python
+> residual e toda reentrância de evento morrem na evidência do dump
+> `bancada-112-final`) + **PACOTES REAIS DA COMUNIDADE** (os wrappers
+> próprios saem e as ferramentas completas vestem as portas — o código
+> Rust da casa fica SÓ no core) + **DESENHO UNIVERSAL** de sempre.
+>
+> **E195 (T1–T7)**: a HIGIENE CRÍTICA (o swaync em instância ÚNICA com
+> flags longas `--config/--style` + a expurga da rede larga no autostart
+> dos DOIS ganchos + o udiskie residual ceifado + o chaveiro 644); o
+> **CONNMAN SUBSTITUI O NETWORKMANAGER INTEIRO** (o ouvidor
+> `net.connman` por evento no fio do daemon, a porta única
+> `elite-abre-rede` com connman-gtk/connmanctl, o `craft-net`/`nmcli`/
+> `elite-core::rede` enterrados com trava); o **TIMESHIFT OFICIAL**
+> veste o Snapshots (o `craft-snap` caseiro morre com o binário); a
+> CURA DA DOCK (o guard de 1 voz por voo + o debounce do gesto + o
+> matching estrito de fronteira + os dinâmicos pela LISTA REAL de
+> toplevels); a CURA DA TOP BAR (o 255 morto pela gramática única do
+> parse + a pílula MPRIS que só desce com o dono D-Bus fechando); o
+> **SUSPEND REAL** (a `50-elite-power.rules` do wheel sem senha — o
+> `Suspend(false)` nativo); o fechamento com bump 112→113.
+>
+> **E195-b (T0–T4)**: **T0 A CURA DO CANAL VERMELHO** (a build GUI que a
+> Test Suite sem GTK não via: o cast do graphene no `posiciona_menu`, o
+> import morto do `parse_wifi_radio`, o campo `launching_falou` ausente
+> na struct da dock — o Canal volta a compilar e o 1.0-113 publica);
+> **T1 A REDE INTELIGENTE** (o MEIO SELECIONADO persistido em
+> `~/.config/elite/net-mode`, o ícone do meio escolhido aceso/opaco, o
+> CABO vence na CHEGADA por transição, o direito do meio, o SCROLL de
+> 350ms TROCA Cabo ↔ Wi-Fi com reconexão às redes salvas + toast `-r
+> 9102`); **T2 A SIMETRIA DE 3 GESTOS** (BT: scroll conecta o último
+> pareado `-r 9104` · Jogo: scroll alterna performance/balanced `-r
+> 9105` · Relógio: direito copia no `wl-copy` · Mídia: 300ms · Mic: 5%);
+> **T3 A AUDITORIA** (o `norm` de um fôlego, o título lazy, o órfão
+> sepultado, shellcheck ZERO); **T4 O RUSTDOC** (`RUSTDOCFLAGS=-D
+> warnings cargo doc` VERDE com `//!` nos 30 módulos + o papel refletindo
+> a arquitetura final). Provas: porteira GO 1234 · cargo test
+> --workspace --no-default-features 122/0 · clippy -D warnings ZERO ·
+> shellcheck ZERO · rustdoc -D warnings ZERO.
+
+---
+
 ## §8 · Dose 1.0-111 → 1.0-112 — o registro vivo (a cura integral pós-bancada 1.0-111)
 
 > **1.0-112 · A CURA INTEGRAL EM DOSE ÚNICA (E194, 9 etapas no mesmo

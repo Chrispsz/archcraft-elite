@@ -1,3 +1,6 @@
+//! Os DISCOS: o ouvidor UDisks2 por evento D-Bus (montagem de mídia
+//! removível com notificação — o udiskie Python residente morreu).
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — discos.rs (E190 T4) — O AUTOMOUNT NATIVO UDISKS2
 // ═════════════════════════════════════════════════════════════════════════

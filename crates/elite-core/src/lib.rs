@@ -1,3 +1,7 @@
+//! elite-core — a FUNDAÇÃO da casa: os contratos tipados que cruzam o
+//! bus.sock (áudio, mídia, rede, bluetooth, janelas, jogo), o protocolo
+//! JSON estável entre versões e a documentação viva da arquitetura 2.0.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-core — os CONTRATOS da casa 2.0 (a fundação do workspace unificado)
 // ═════════════════════════════════════════════════════════════════════════
@@ -83,7 +87,7 @@ pub struct AudioState {
     pub sink_muted: bool,
     pub source_muted: bool,
     /// E195 T5 — o volume REAL do microfone 0..150 lido no wpctl (a
-    /// barra exibe '<Microfone> · <XX>%' desde o boot; serde default
+    /// barra exibe "Microfone · XX%" desde o boot; serde default
     /// 0 = o daemon velho sem o campo segue cruzando o fio)
     #[serde(default)]
     pub source_volume: u8,
@@ -100,7 +104,7 @@ pub struct AudioState {
 /// mpris:length) — 0 = desconhecido (o contador cala, nunca quebra).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MediaState {
-    /// org.mpris.MediaPlayer2.<ident> — ausente = sem mídia (botão some)
+    /// org.mpris.MediaPlayer2."ident" — ausente = sem mídia (botão some)
     pub player: Option<String>,
     pub title: Option<String>,
     pub artist: Option<String>,
@@ -227,7 +231,7 @@ pub enum BusMsg {
 /// Os verbos que o cliente pode pedir ao daemon (2.0). Janela é por id
 /// do protocolo (o mesmo id que viaja no `Windows`); mídia fala com o
 /// player MPRIS ativo; jogo é o modo manual; workspace é o pulo de
-/// mesa (a síntese do bind W-<n> — ver elite-daemon::workspace).
+/// mesa (a síntese do bind W-"n" — ver elite-daemon::workspace).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BusReq {

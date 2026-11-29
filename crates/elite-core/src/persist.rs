@@ -1,3 +1,7 @@
+//! A PERSISTÊNCIA ATÔMICA: tmp+fsync+rename na MESMA pasta (a guarda
+//! de sequência descarta a escrita atrasada — o estado novo nunca é
+//! enterrado pelo velho).
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-core::persist — a persistência ATÔMICA da casa (2.0)
 // ═════════════════════════════════════════════════════════════════════════

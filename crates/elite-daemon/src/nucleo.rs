@@ -1,3 +1,6 @@
+//! O NÚCLEO do daemon: o bus.sock servidor, o censo de boas-vindas e
+//! a publicação idempotente do estado vivo.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — nucleo.rs (2.0 Fase 2) — O NÚCLEO DO BUS VIVO
 // ═════════════════════════════════════════════════════════════════════════

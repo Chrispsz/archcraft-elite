@@ -1,3 +1,6 @@
+//! O IPC UNIX do bus: o socket datagrama com o gate de instância
+//! única, o teto de escrita e a gramática de quadros de sempre.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-core::ipc — o protocolo do bus.sock (o fio da casa 2.0)
 // ═════════════════════════════════════════════════════════════════════════

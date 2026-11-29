@@ -1,3 +1,6 @@
+//! O CLI do dump: a montagem do retrato (runtime, áudio, rede,
+//! displays, residentes) com a saída em papel legível.
+
 // ═════════════════════════════════════════════════════════════════════════
 // craft-dump v2 — A MÃO QUE COLHE (o núcleo puro mora no lib.rs).
 // FASE 2 COMPLETA: o papel que se conhece DE VERDADE — identidade do
@@ -721,7 +724,7 @@ fn colhe(argv: &[&str]) -> Option<String> {
 
 /// 1.0-94 — a colheita COM O RUNTIME DO DONO (o pactl como raiz sem o
 /// XDG_RUNTIME_DIR não vê o PipeWire de ninguém — o socket mora em
-/// /run/user/<uid> do dono da sessão).
+/// `/run/user/<uid>` do dono da sessão).
 fn colhe_com_runtime(argv: &[&str], uid: u32) -> Option<String> {
     let out = std::process::Command::new(argv[0])
         .args(&argv[1..])

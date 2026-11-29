@@ -1,3 +1,6 @@
+//! O áudio no fio: o estado PipeWire lido por wpctl e publicado por
+//! evento — zero belt, o pactl normalizado é a queda honesta.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — audio.rs (2.0 Fase 2) — O ROTEADOR DE ÁUDIO NATIVO
 // ═════════════════════════════════════════════════════════════════════════
@@ -673,9 +676,9 @@ pub fn publica_estado(sinks: &[SinkData], dflt: &str) {
     crate::nucleo::pub_bus(&elite_core::BusMsg::Audio(estado));
 }
 
-/// E195 T5 — A FOTO WPCTL do alvo (0..1.5 + [MUTED]): o
+/// E195 T5 — A FOTO WPCTL do alvo (0..1.5 + `[MUTED]`): o
 /// `wpctl get-volume @DEFAULT_AUDIO_SINK@` responde 'Volume: 0.45' ou
-/// 'Volume: 0.45 [MUTED]' — o parse casa o primeiro número e a marca;
+/// 'Volume: 0.45 `[MUTED]`' — o parse casa o primeiro número e a marca;
 /// None honesto em qualquer falha (sem wpctl/sem node — a queda veste
 /// o pactl normalizado).
 fn foto_wpctl(alvo: &str) -> Option<(f64, bool)> {

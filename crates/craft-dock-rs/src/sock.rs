@@ -1,3 +1,7 @@
+//! A GRAMÁTICA DE CASAMENTO da dock: o snapshot tipado, a norma do
+//! travessão, o matching estrito com fronteira e o anel de ciclo por
+//! id.
+
 // ELITE · craft-dock-rs — sock.rs (2.0 Fase 2). O CLIENTE DO BUS VIVO:
 // o fio da dock é o /run/user/$UID/elite/bus.sock do elite-daemon (o
 // toplevel.sock do craft-toplevel.c morreu com o binário de C). O

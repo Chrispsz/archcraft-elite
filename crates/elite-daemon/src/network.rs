@@ -1,3 +1,7 @@
+//! A REDE no fio: o ouvidor net.connman (GetServices por ordem de
+//! prioridade + sinais) — a ethernet viva vence, o offline é tipado,
+//! a barra só assina o push.
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — network.rs (E195 T2) — A REDE NO FIO, POR EVENTO: CONNMAN
 // ═════════════════════════════════════════════════════════════════════════

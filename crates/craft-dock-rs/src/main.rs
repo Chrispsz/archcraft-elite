@@ -1,3 +1,7 @@
+//! craft-dock-rs — A DOCK da casa: a ilha layer-shell ancorada ao sul
+//! com pins e dinâmicos por EVENTO de toplevel (zero scan de /proc em
+//! produção).
+
 // ELITE · craft-dock-rs — main.rs (E132). A dock (taskbar) da casa em
 // Rust: o corpo do craft-dock-gui (PyGObject, 2137 linhas) traduzido
 // para gtk-rs + gtk4-layer-shell, ~40MB de RAM do Python fora.
@@ -177,7 +181,7 @@ pub fn appicon_cache_dir() -> PathBuf {
 }
 
 /// ~/.cache/elite/icons (E133→1.0-105 — o cache UNIFICADO dos ícones
-/// extraídos de executáveis Wine/Proton: <sha256-do-caminho>.png, o
+/// extraídos de executáveis Wine/Proton: `<sha256-do-caminho>.png`, o
 /// MESMO formato do appimage-icons; o recurso PE extraído uma vez
 /// serve para sempre — a dose 1.0-105 trouxe o caminho da ordem do
 /// dono: `~/.cache/elite/icons/`; o dir de era `exe-icons` segue como

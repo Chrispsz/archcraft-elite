@@ -1,3 +1,7 @@
+//! O BUS da casa: o cliente do socket de comando
+//! (`/run/user/UID/elite/bus.sock`) — pede verbos ao daemon e assina o
+//! push do estado por MENSAGEM (a ponte acorda o main loop, nunca poll).
+
 // ═════════════════════════════════════════════════════════════════════════
 // elite-core::bus — o BUS VIVO da sessão 2.0 (servidor + cliente)
 // ═════════════════════════════════════════════════════════════════════════

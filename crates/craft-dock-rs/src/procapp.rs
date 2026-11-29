@@ -1,3 +1,6 @@
+//! O PROC-APP: a identificação de processos pelo /proc (environ,
+//! cmdline, maps de AppImage) — a ponte da chave cravada ao ícone.
+
 // ELITE · craft-dock-rs — procapp.rs (E132). A sonda de /proc do
 // AppImage, em lógica PURA (std only, zero GTK): é o porto NATIVO do
 // _proc_appimage/_extract_appicon do craft-dock-gui (E130), com a
@@ -36,7 +39,7 @@ pub fn current_uid() -> u32 {
         .unwrap_or(u32::MAX)
 }
 
-/// /proc/<pid>/environ é NUL-separado: devolve o valor de KEY (a
+/// `/proc/<pid>/environ` é NUL-separado: devolve o valor de KEY (a
 /// palavra OFICIAL do runtime — APPIMAGE= é quem nomeia o arquivo).
 pub fn environ_var(raw: &[u8], key: &str) -> Option<String> {
     let prefix = format!("{key}=");
@@ -54,7 +57,7 @@ pub fn environ_var(raw: &[u8], key: &str) -> Option<String> {
     None
 }
 
-/// /proc/<pid>/cmdline: o argv[0] (a prova do resto — AppImage lançado
+/// `/proc/<pid>/cmdline`: o argv[0] (a prova do resto — AppImage lançado
 /// na mão, sem environ, ainda carrega o caminho aqui).
 pub fn cmdline_argv0(raw: &[u8]) -> String {
     raw.split(|&b| b == 0)
@@ -98,7 +101,7 @@ pub fn mount_of_path(p: &str) -> Option<String> {
     }
 }
 
-/// /proc/<pid>/maps: o 1º caminho /tmp/.mount_* que as linhas de mapa
+/// `/proc/<pid>/maps`: o 1º caminho /tmp/.mount_* que as linhas de mapa
 /// expõem (a ordem do dono cita o maps — o exe é a via principal, o
 /// maps é a rede para o caso do exe não apontar para o mount).
 pub fn maps_mount(raw: &str) -> Option<String> {
@@ -342,7 +345,7 @@ pub fn wine_path_to_unix(raw: &str) -> String {
 }
 
 /// E133 — O .EXE WINE/PROTON sob esta chave (a ordem do dono: "Lê
-/// /proc/<pid>/cmdline para localizar o .exe em execução"): varre a
+/// `/proc/<pid>/cmdline` para localizar o .exe em execução"): varre a
 /// raiz /proc (PARÂMETRO — o teste monta um layout falso), processos do
 /// uid dado, comm casando pela casca de 15; cada ARGV é traduzido
 /// (Z:\ → /) e o PRIMEIRO token terminado em .exe QUE EXISTE em disco
@@ -390,8 +393,8 @@ pub fn proc_wine_exe(proc_root: &Path, key: &str, uid: u32) -> Option<PathBuf> {
 /// E133 — o ÍCONE ADJACENTE ao binário (o fallback dos binários
 /// customizados/Electron/Snap/Nix e dos jogos portable: quem carrega o
 /// próprio diretório costuma carregar o próprio ícone). Consulta o
-/// diretório do exe por: <stem>.{png,svg,xpm,ico}, icon.png,
-/// <stem>_icon.png, .DirIcon. Só arquivo REGULAR em disco — sem
+/// diretório do exe por: `<stem>.{png,svg,xpm,ico}`, icon.png,
+/// `<stem>_icon.png`, .DirIcon. Só arquivo REGULAR em disco — sem
 /// adivinhação.
 pub fn adjacent_icon(exe: &Path) -> Option<PathBuf> {
     let dir = exe.parent()?;

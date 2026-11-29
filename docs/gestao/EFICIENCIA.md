@@ -111,7 +111,7 @@ para cada uma (a porteira aprova o estado, não a intenção).
 | `craft-bar-rs` | **~83 MiB** | superfície layer-shell; push do bus por idle de quadro (o poller morreu na 1.0-110) |
 | `craft-dock-rs` | **~82 MiB** | idem; vigia inotify dos pins, tick 5s só ceifa/guard |
 | **Python residente** | **0** | o `udiskie` (~58 MiB) APOSENTOU (E190 T4): o ouvidor `org.freedesktop.UDisks2` do daemon monta POR EVENTO pela via D-Bus do Filesystem.Mount; E194-b T1 veste a PORTA XDG (a evidência do dump 1.0-112: o udiskie subia pela porta `/etc/xdg/autostart` do pacote + o fóssil do `$HOME` — a máscara do skel e o cinto DUPLO dos hooks neutralizam os `udiskie*.desktop` com `Hidden=true` e a ceifa por uid colhe a instância viva) |
-| `blueman-applet` / `nm-applet` | **0** | bandeja aposentada (E190 T4/E191 T4/E193): Bluetooth é da barra, rede é do `craft-net` + `nm-connection-editor` SOB DEMANDA |
+| `blueman-applet` / `nm-applet` | **0** | bandeja aposentada (E190 T4/E191 T4/E193/E195 T2): Bluetooth é da barra, **a rede é do ConnMan** (o NetworkManager inteiro saiu na 1.0-113 — o daemon ouve `net.connman` por evento, a porta única `elite-abre-rede` abre connman-gtk/connmanctl SOB DEMANDA, o wrapper `craft-net` morreu) |
 | `swaync` | **1 instância, 0 coredump** | o supervisor é o DONO ÚNICO (gate `org.freedesktop.Notifications` + ceifa do órfão + guarda/trono no MESMO lock — E190 T2/E192 T5) |
 
 ## 2. Boot/kernel/storage (agnóstico de máquina)
@@ -123,7 +123,7 @@ para cada uma (a porteira aprova o estado, não a intenção).
 | Kernel | `nowatchdog` no cmdline | as duas portas (install-stage + tune) |
 | ntsync | detectado por `/sys/module/ntsync` OU `/dev/ntsync` | craft-dump (E190 T4) — a regra udev carrega no evento do device, cmdline é só a semente |
 | Swap | `zram0 zstd` + `vm.swappiness=180` | zram-generator + sysctl consolidado (MGLRU) |
-| Rede | **BBR + fq** | `elite-bbr.conf` carrega `tcp_bbr` antes do systemd-sysctl |
+| Rede | **BBR + fq** · wpa_supplicant sob demanda do **ConnMan** | `elite-bbr.conf` carrega `tcp_bbr` antes do systemd-sysctl; E195 T2: o `connman.service` é o gerenciador ÚNICO (o `NetworkManager` e o `networkmanager-wait-online` saem — o wants do NM não trava mais o boot) |
 | Sensores | por **arquitetura de CPU** (AMD→k10temp · Intel→coretemp, autoload do udev) | o termômetro da casa errada NUNCA é convidado (E190 T1) |
 | Btrfs | `noatime` automático em TODAS as montagens btrfs do fstab | post-transaction + firstboot com `.bak` + `findmnt --verify` (fstab torto é restaurado) |
 
