@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=udiskie
+Hidden=true
+NoDisplay=true
+X-GNOME-Autostart-enabled=false
+# E194-b T1 (archcraft-elite): o udiskie Python APOSENTOU DE VERDADE —
+# o automount da casa é EVENTO do ouvidor UDisks2 do elite-daemon
+# (~7,3 MiB nativos vs 58,6 MiB do Python residente duplicando o
+# serviço; o pen drive monta NO EVENTO com a notificação na cara).
+# Este supressor (a gramática XDG: mesmo basename + Hidden=true vence
+# o do sistema) amordaça o autostart XDG que o pacote udiskie instala
+# em /etc/xdg/autostart — SEM tocar o arquivo do pacote. O cinto dos
+# hooks (elite-post-transaction/elite-post-upgrade) neutraliza o
+# /etc/xdg/autostart/udiskie*.desktop no rig vivo e ceifa qualquer
+# instância que tenha nascido antes da dose. Zero residentes legados:
+# nenhum Python de bandeja nasce com a sessão.

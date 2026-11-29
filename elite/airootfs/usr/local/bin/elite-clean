@@ -116,18 +116,21 @@ clog() {
 
 AUTO_SAFE=0
 MENU_HOLD=0
+POST_UPDATE=0
 for arg in "$@"; do
   case "$arg" in
     --auto-safe) AUTO_SAFE=1 ;;
+    --post-update) POST_UPDATE=1 ;;
     menu) MENU_HOLD=1 ;;
-    -h|--help) printf 'uso: elite-clean [--as-root USUÁRIO HOME] [--auto-safe|menu] — a limpeza em DUAS FASES (E133)\n\n'; sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "elite-clean: arg desconhecido: $arg (use --auto-safe ou menu)" >&2; exit 2 ;;
+    -h|--help) printf 'uso: elite-clean [--as-root USUÁRIO HOME] [--auto-safe|--post-update|menu] — a limpeza em DUAS FASES (E133)\n\n'; sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "elite-clean: arg desconhecido: $arg (use --auto-safe, --post-update ou menu)" >&2; exit 2 ;;
   esac
 done
 
 _modo="interativo"
 [ "$AUTO_SAFE" = 1 ] && _modo="--auto-safe"
-[ "$AUTO_SAFE" != 1 ] && [ "$MENU_HOLD" = 1 ] && _modo="menu"
+[ "$POST_UPDATE" = 1 ] && _modo="--post-update"
+[ "$AUTO_SAFE" != 1 ] && [ "$POST_UPDATE" != 1 ] && [ "$MENU_HOLD" = 1 ] && _modo="menu"
 clog "═══ elite-clean iniciado (TTY: $([ -t 0 ] && echo sim || echo não) · modo: $_modo · uid: $(id -u) · HOME: ${HOME:-?})"
 
 # E118 — a testemunha da porta + a morte deixa testemunho + o flock.
@@ -196,6 +199,119 @@ hum_gb() { # $1 = MiB → texto humano (MiB e GB)
     printf '%s MiB' "$m"
   fi
 }
+
+# ═══════════════════════════════════════════════════════════════════════
+# E194-b T2 — O MODO --post-update (a limpeza automática SEGURA pós -Syu,
+# despachada em segundo plano pelo hook elite-post-transaction): a porta
+# varre SÓ LIXO DE SISTEMA e a lei inviolável veste a FRONTEIRA INTEIRA —
+# PROIBIDO tocar em cache de navegador (Brave/Chromium/Firefox) ou em
+# QUALQUER dado pessoal do dono (nenhuma pasta de ~, nenhum perfil):
+#   1. o db.lck JAMAIS colide (espera curta de até 15s — pacman, Octopi
+#      ou qualquer transação viva termina antes da vassoura nascer;
+#      lock que não solta = desiste calada com voz no papel);
+#   2. paccache -rk1 + -ruk0 (1 versão por pacote instalado — o cache
+#      do pacman/Octopi não acumula história; ZERO de desinstalado);
+#   3. tarballs residuais da dose (/tmp/elite-system-*.pkg.tar.zst) e
+#      fósseis do craft-prefs (bin/.desktop — a crate morreu na E194 T8);
+#   4. links simbólicos QUEBRADOS nos territórios de sistema da casa
+#      (/usr/local/share/applications e /etc/xdg/autostart — só o link
+#      morto sai, o alvo já não existe);
+#   5. coredumps > 7 dias + journalctl --vacuum-time=7d --vacuum-size=100M;
+#   6. UMA notificação discreta por sessão gráfica viva (swaync) com o
+#      TOTAL LIBERADO — nada de pilha, nada de barulho.
+# ═══════════════════════════════════════════════════════════════════════
+post_update() {
+  _sem_fim=0 # a porta da automação é SAÍDA LIMPA (o trap de testemunha não mente morte no meio)
+  clog "post-update: a porta da automação (espera o db.lck · só lixo de sistema · notificação única)"
+  # 1. o db.lck: polling CURTO com teto de 15s (0,5s por passo — nunca
+  #    colidir com pacman/Octopi; hook já soltou o lock, mas o gerenciador
+  #    de janela do dono pode ter a dele)
+  _esp=0
+  while [ -e /var/lib/pacman/db.lck ] && [ "$_esp" -lt 30 ]; do
+    sleep 0.5
+    _esp=$((_esp + 1))
+  done
+  if [ -e /var/lib/pacman/db.lck ]; then
+    clog "post-update: db.lck SEGURADO após 15s — a limpeza desiste SEM colidir (a próxima transação veste a vassoura)"
+    exit 0
+  fi
+  clog "post-update: db.lck livre (esperou $((_esp / 2))s) — a vassoura nasce"
+
+  # 2. o cache do pacman: 1 versão de cada instalado, ZERO de desinstalado
+  antes="$(cache_mib)"
+  if srun paccache -rk1 >/dev/null 2>&1; then
+    clog "post-update: paccache -rk1 OK (1 versão por instalado)"
+  else
+    clog "post-update: paccache -rk1 pulado (pacman-contrib ausente? — nada quebrou)"
+  fi
+  srun paccache -ruk0 >/dev/null 2>&1 && clog "post-update: paccache -ruk0 OK (desinstalados saem inteiros)" || true
+
+  # 3. os tarballs residuais da dose + os fósseis do craft-prefs (E194 T8)
+  _tar_mib=0
+  for _lixo in /tmp/elite-system-*.pkg.tar.zst /usr/local/bin/craft-prefs \
+               /usr/local/share/applications/craft-prefs.desktop; do
+    for _alvo_eb in $_lixo; do
+      [ -e "$_alvo_eb" ] || continue
+      _m="$(du -sm "$_alvo_eb" 2>/dev/null | awk '{print $1}')"
+      rm -f -- "$_alvo_eb" 2>/dev/null || true
+      [ -n "${_m:-}" ] || _m=0
+      _tar_mib=$((_tar_mib + _m))
+      clog "post-update: residual colhido: $_alvo_eb"
+    done
+  done
+  unset _lixo _alvo_eb _m
+
+  # 4. links quebrados nos territórios DE SISTEMA da casa (nunca no $HOME
+  #    do dono — a fronteira da porta é o lixo de sistema, o dado pessoal
+  #    é território intocável)
+  _ln=0
+  while IFS= read -r -d '' _l; do
+    rm -f -- "$_l" 2>/dev/null || true
+    _ln=$((_ln + 1))
+  done < <(find /usr/local/share/applications /etc/xdg/autostart -xtype l -print0 2>/dev/null || true)
+  [ "$_ln" -gt 0 ] && clog "post-update: $_ln link(s) quebrado(s) de sistema colhido(s)"
+  unset _l
+
+  # 5. coredumps > 7 dias + o vacuum duplo do journal (tempo E tamanho)
+  _cdlist="$(find /var/lib/systemd/coredump -type f -mtime +7 -print 2>/dev/null | head -50 || true)"
+  if [ -n "$_cdlist" ]; then
+    _cdc="$(printf '%s\n' "$_cdlist" | wc -l | tr -d ' ')"
+    srun find /var/lib/systemd/coredump -type f -mtime +7 -delete >/dev/null 2>&1 \
+      && clog "post-update: $_cdc coredump(s) velho(s) apagado(s)"
+  fi
+  _jb="$(dir_mib /var/log/journal)"
+  srun journalctl --vacuum-time=7d --vacuum-size=100M >/dev/null 2>&1 \
+    && clog "post-update: journal ${_jb} → $(dir_mib /var/log/journal) MiB (vacuum 7d/100M)"
+  unset _cdlist _cdc _jb
+
+  # o veredito: o total liberado da porta (cache do pacman + residuais)
+  depois="$(cache_mib)"
+  _lib=$(( antes - depois )); (( _lib < 0 )) && _lib=0
+  TOTAL_MIB=$((_tar_mib + _lib))
+  clog "post-update: cache do pacman ${antes}→${depois} MiB · residuais ${_tar_mib} MiB · TOTAL LIBERADO: ${TOTAL_MIB} MiB"
+  unset _esp _tar_mib _ln _lib antes depois
+
+  # 6. UMA notificação discreta por SESSÃO GRÁFICA VIVA (o bus do systemd
+  #    de usuário é a prova da sessão — sem bus não há swaync, o papel fica)
+  _resumo="$(hum_gb "$TOTAL_MIB")"
+  for _d in /run/user/*; do
+    [ -S "$_d/bus" ] || continue
+    _uid_eb="${_d##*/}"
+    case "$_uid_eb" in ''|*[!0-9]*) continue ;; esac
+    runuser -u "#$_uid_eb" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$_d/bus" \
+      notify-send -a 'Elite' -u low -t 5000 \
+      'Elite: limpeza pós-atualização' "Total liberado: $_resumo" \
+      >/dev/null 2>&1 || true
+  done
+  unset _d _uid_eb _resumo
+}
+
+# a PORTA da automação despacha ANTES das fases interativas (o hook chama
+# em segundo plano; o flock de cima já garante UMA vassoura por vez)
+if [ "$POST_UPDATE" = 1 ]; then
+  post_update
+  exit 0
+fi
 
 # ═══════════════════════════════════════════════════════════════════════
 # FASE 1 — LIMPEZA AUTOMÁTICA 100% SEGURA (sem pergunta, sem risco)

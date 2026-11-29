@@ -1136,6 +1136,39 @@ for _hdir3 in /home/*; do
 done
 unset _hdir3 _auid3 _au3
 
+# ── E194-b T1 — O UDISKIE XDG APOSENTA NA DOSE IDEM (o mesmo cinto da   ────
+#      seção 18 do elite-post-transaction, aqui na porta do upgrade: a
+#      evidência do dump 1.0-112 — o udiskie Python de 58,6 MiB nascia
+#      pela porta XDG, /etc/xdg/autostart/udiskie*.desktop do pacote +
+#      fóssil no $HOME — duplicando o automount NATIVO do ouvidor
+#      UDisks2 do daemon, 7,3 MiB. A máscara do skel cobre os homes
+#      NOVOS; ESTE cinto veste o rig vivo na hora da dose).
+for _ud in /etc/xdg/autostart/udiskie*.desktop; do
+    [ -f "$_ud" ] || continue
+    if ! grep -q '^Hidden=true' "$_ud" 2>/dev/null; then
+        if printf '\nHidden=true\n' >>"$_ud" 2>/dev/null; then
+            tlog "udiskie E194-b: $(basename "$_ud") do XDG amordaçado na dose (Hidden=true — o automount é evento do ouvidor UDisks2 do daemon)"
+        fi
+    fi
+done
+unset _ud
+for _hdir_eb in /home/*; do
+    [ -d "$_hdir_eb" ] || continue
+    _auid_eb="$(stat -c %u "$_hdir_eb" 2>/dev/null || echo 0)"
+    case "$_auid_eb" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_auid_eb" -ge 1000 ] || continue
+    for _udh in "$_hdir_eb"/.config/autostart/udiskie*.desktop; do
+        [ -f "$_udh" ] || continue
+        if ! grep -q '^Hidden=true' "$_udh" 2>/dev/null; then
+            if printf '[Desktop Entry]\nType=Application\nName=udiskie\nHidden=true\nNoDisplay=true\nX-GNOME-Autostart-enabled=false\n' >"$_udh" 2>/dev/null; then
+                chown "$_auid_eb:$(stat -c %g "$_hdir_eb" 2>/dev/null || echo "$_auid_eb")" "$_udh" 2>/dev/null || true
+                tlog "udiskie E194-b: fóssil do autostart XDG de era do uid $_auid_eb substituído pela máscara na dose (nenhum Python de bandeja nasce com a sessão)"
+            fi
+        fi
+    done
+done
+unset _hdir_eb _auid_eb _udh
+
 # ── 1.0-93 — O SCX_LAVD DE VERDADE (a ordem do dono: o scx-scheds
 #      instala /usr/bin/scx_lavd SEM .service nenhum — a unit nova da
 #      casa /etc/systemd/system/scx-lavd.service o roda DIRETO). A
@@ -1513,6 +1546,38 @@ if command -v sed >/dev/null 2>&1; then
     done
     unset _app _orig _alvo
 fi
+
+# ── E194-b T3 — O RECONFIGURE IMEDIATO (a atualização SEM estado misto:
+#      as migrações do menu.xml e do rc.xml entram em vigor NA HORA — a
+#      sessão viva do dono RELÊ o cardápio sem exigir segundo reboot ou
+#      relogin). Para cada usuário com labwc VIVO no /proc:
+#        (a) o WAYLAND_DISPLAY da SESSÃO dele é lido do environ do
+#            PRÓPRIO labwc (o caminho canônico — nada de chute de socket);
+#        (b) `labwc --reconfigure` desce NO CONTEXTO DO DONO (runuser +
+#            env — o compositor relê rc.xml/menu.xml NA hora);
+#        (c) SIGUSR2 na craft-bar-rs viva (a barra RELÊ a pele no mesmo
+#            sinal de sempre — a folha mestra trocou de bytes no update).
+#      Idempotente por natureza: sem labwc vivo é silêncio (o próximo
+#      login já nasce com o conf novo — o cinto só veste quem está de pé).
+for _hdir_eb in /home/*; do
+    [ -d "$_hdir_eb" ] || continue
+    _auid_eb="$(stat -c %u "$_hdir_eb" 2>/dev/null || echo 0)"
+    case "$_auid_eb" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_auid_eb" -ge 1000 ] || continue
+    _labwc_pid="$(pgrep -u "$_auid_eb" -x labwc 2>/dev/null | head -n1)"
+    [ -n "$_labwc_pid" ] || continue
+    _wd="$(tr '\0' '\n' <"/proc/$_labwc_pid/environ" 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p' | head -n1)"
+    [ -n "$_wd" ] || _wd="wayland-0"
+    if runuser -u "#$_auid_eb" -- env XDG_RUNTIME_DIR="/run/user/$_auid_eb" \
+        WAYLAND_DISPLAY="$_wd" labwc --reconfigure >/dev/null 2>&1; then
+        tlog "reconfigure E194-b: labwc do uid $_auid_eb RELÊ rc.xml/menu.xml NA HORA (sem segundo reboot — a atualização sem estado misto)"
+    fi
+    if pgrep -u "$_auid_eb" -x craft-bar-rs >/dev/null 2>&1; then
+        pkill -USR2 -u "$_auid_eb" -x craft-bar-rs 2>/dev/null \
+            && tlog "reconfigure E194-b: SIGUSR2 na craft-bar-rs do uid $_auid_eb (a barra relê a folha mestra no mesmo instante)"
+    fi
+done
+unset _hdir_eb _auid_eb _labwc_pid _wd
 
 tlog "post-upgrade: concluído (a migração é idempotente — rodar de novo é no-op com papel)"
 exit 0

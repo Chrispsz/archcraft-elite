@@ -719,4 +719,63 @@ if command -v sed >/dev/null 2>&1; then
     unset _app _orig _alvo
 fi
 
+# ── 18. E194-b T1 — O UDISKIE XDG APOSENTA (a evidência do dump 1.0-112: ────
+#       /usr/bin/python /usr/bin/udiskie --automount --notify --no-tray
+#       subiu na sessão consumindo 58,6 MiB DUPLICANDO o automount nativo
+#       do elite-daemon, 7,3 MiB — o autostart do labwc já estava limpo:
+#       o réu é a porta XDG, o /etc/xdg/autostart do pacote udiskie + o
+#       fóssil no $HOME de era). O cinto é duplo e idempotente:
+#       (a) TODO udiskie*.desktop de /etc/xdg/autostart ganha Hidden=true
+#           NA CARA (o pacote não remove a linha do dono; a transação
+#           seguinte re-veste se um update do pacote renascer o arquivo
+#           limpo);
+#       (b) o fóssil ~/.config/autostart/udiskie*.desktop de cada dono é
+#           SUBSTITUÍDO pela máscara da casa (mesmo basename + Hidden=
+#           true vence o do sistema na gramática XDG — o skel carrega a
+#           máscara para os homes novos);
+#       (c) qualquer udiskie VIVO é ceifado por uid (o automount 100%
+#           nativo do ouvidor UDisks2 do daemon já está no ar — o pen
+#           drive segue montando no evento com notificação na cara).
+for _ud in /etc/xdg/autostart/udiskie*.desktop; do
+    [ -f "$_ud" ] || continue
+    if ! grep -q '^Hidden=true' "$_ud" 2>/dev/null; then
+        if printf '\nHidden=true\n' >>"$_ud" 2>/dev/null; then
+            tlog "udiskie E194-b: $(basename "$_ud") do XDG amordaçado (Hidden=true — o automount é evento do ouvidor UDisks2 do daemon, 7,3 MiB nativos vs 58,6 MiB de Python)"
+        fi
+    fi
+done
+unset _ud
+for _hdir_eb in /home/*; do
+    [ -d "$_hdir_eb" ] || continue
+    _auid_eb="$(stat -c %u "$_hdir_eb" 2>/dev/null || echo 0)"
+    case "$_auid_eb" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_auid_eb" -ge 1000 ] || continue
+    for _udh in "$_hdir_eb"/.config/autostart/udiskie*.desktop; do
+        [ -f "$_udh" ] || continue
+        if printf '[Desktop Entry]\nType=Application\nName=udiskie\nHidden=true\nNoDisplay=true\nX-GNOME-Autostart-enabled=false\n' >"$_udh" 2>/dev/null; then
+            chown "$_auid_eb:$(stat -c %g "$_hdir_eb" 2>/dev/null || echo "$_auid_eb")" "$_udh" 2>/dev/null || true
+            tlog "udiskie E194-b: fóssil do autostart XDG de era do uid $_auid_eb substituído pela máscara da casa (Hidden=true — nenhum Python de bandeja nasce com a sessão)"
+        fi
+    done
+    if pgrep -u "$_auid_eb" -x udiskie >/dev/null 2>&1; then
+        pkill -u "$_auid_eb" -x udiskie 2>/dev/null || true
+        tlog "udiskie E194-b: instância viva do uid $_auid_eb CEIFADA (o automount nativo do daemon segue no ar — 58,6 MiB de volta pro dono)"
+    fi
+done
+unset _hdir_eb _auid_eb _udh
+
+# ── 19. E194-b T2 — A LIMPEZA PÓS-ATUALIZAÇÃO EM SEGUNDO PLANO (a       ────
+#       diretriz: limpeza automática SEGURA após atualizações): o hook
+#       devolve o controle ao pacman NA HORA (nohup desacoplado, output
+#       calado) e o elite-clean --post-update espera o db.lck soltar
+#       (teto 15s — nunca colide com pacman/Octopi), varre SÓ lixo de
+#       sistema (paccache -rk1/-ruk0, tarballs residuais da dose, fósseis
+#       do craft-prefs, coredumps velhos, journal) e notifica o total
+#       liberado no swaync — cache de navegador e dados pessoais são
+#       TERRITÓRIO INTOCÁVEL da porta (o contrato mora no próprio bin).
+if [ -x /usr/local/bin/elite-clean ]; then
+    nohup /usr/local/bin/elite-clean --post-update >/dev/null 2>&1 &
+    tlog "clean E194-b: limpeza pós-atualização despachada em segundo plano (nohup — o pacman segue dono do momento)"
+fi
+
 exit 0
