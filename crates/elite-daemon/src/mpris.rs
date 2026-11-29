@@ -856,7 +856,15 @@ mod tests {
     /// run do Canal provou o flake sob carga: a thread REAL do mock
     /// vivo corre no MESMO processo dos contratos puros de TRACKS e
     /// os estáticos compartilhados disputam — a série põe os DOIS
-    /// lados da disputa em fila: um por vez, zero corrida)
+    /// lados da disputa em fila: um por vez, zero corrida).
+    /// E193 — A SÉRIE É VENENO-IMUNE (a run 46218175098 provou a
+    /// CASCATA: o pânico de um contrato da série SEGURANDO o lock
+    /// envenenava o Mutex e o contrato IRMÃO caía junto pela série
+    /// contaminada — UMA corrida, DOIS réus; o lock agora adota o
+    /// conteúdo do envenenado: o pânico de um nunca mais derruba o
+    /// outro) e TODO contrato que veste o TRACKS compartilhado entra
+    /// na fila (a chave do cache é do processo INTEIRO, não do teste
+    /// — a disputa é pela CHAVE, e chave repetida é corrida nomeada)
     static SERIE: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use serde_json::json;
 
@@ -1018,6 +1026,16 @@ mod tests {
 
     #[test]
     fn o_stopped_e_fim_de_midia_mesmo_com_a_faixa_do_cache() {
+        // E193 — A SÉRIE DO CACHE VESTE ESTE CONTRATO TAMBÉM (a run do
+        // Canal 46218175098 provou o flake: ESTE teste e o
+        // o_sinal_parcial disputam a MESMA CHAVE brave.instance15578 —
+        // o Stopped daqui REMOVIA a faixa entre as duas chamadas do
+        // outro e o unwrap de era panicava 1130; o pânico segurando a
+        // SERIE ENVENENAVA o Mutex e a vivo_o_player_mock caía JUNTA
+        // pela série contaminada — UMA corrida, DOIS réus)
+        // E193 — veneno-imune: o pânico de um contrato da série NUNCA
+        // derruba os irmãos (adota o conteúdo do envenenado)
+        let _serie = SERIE.lock().unwrap_or_else(|e| e.into_inner());
         // A EVIDÊNCIA DO RIG DA 1.0-109: fechar SÓ a aba do YouTube
         // Music deixa o Brave VIVO — NÃO emite NameOwnerChanged NENHUM
         // (o player muda para "Stopped" E LIMPA o Metadata); o juízo de
@@ -1105,7 +1123,9 @@ mod tests {
         // VIVO do mock corre no MESMO processo e as censo/morte do bus
         // tocam os estáticos COMPARTILHADOS — a série serializa os dois
         // lados da disputa; o flake de carga do runner morre na porta)
-        let _serie = SERIE.lock().unwrap();
+        // E193 — veneno-imune: o pânico de um contrato da série NUNCA
+        // derruba os irmãos (adota o conteúdo do envenenado)
+        let _serie = SERIE.lock().unwrap_or_else(|e| e.into_inner());
         // A EVIDÊNCIA DO RIG: o pill ficava TRAVADO em ⏸ — pausar manda
         // UM dict com PlaybackStatus SOZINHO e a faixa parcial virava
         // None (o título morava no sinal que NÃO veio)
@@ -1301,7 +1321,9 @@ mod tests {
     fn vivo_o_player_mock_do_bus() {
         // E191 — a SÉRIE do cache (ver SERIE no topo): o motor VIVO e
         // os contratos puros de TRACKS nunca disputam os estáticos
-        let _serie = SERIE.lock().unwrap();
+        // (E193 — veneno-imune: o pânico de um contrato NUNCA derruba
+        // os irmãos pela série contaminada)
+        let _serie = SERIE.lock().unwrap_or_else(|e| e.into_inner());
         // o BARRAMENTO DE PROVA (um dbus-daemon de sessão privado — o
         // endereço mora no env SÓ pelo tempo do teste: o mpris::thread
         // lê o endereço como qualquer cliente de verdade)

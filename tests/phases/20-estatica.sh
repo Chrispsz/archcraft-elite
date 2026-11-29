@@ -1314,6 +1314,14 @@ file_has "zsh E193: o card do terminal nasce na saudação (craft-hello — o fa
 # lê a linha Adaptive Sync e a linha canônica grava o adaptive do dono):
 file_has "display E193: o save grava o adaptive do estado vivo (o VRR do dono atravessa o save — E192 T3)" "$AIROOTFS/usr/local/bin/craft-display" '/Adaptive Sync:/ { adap=$NF }'
 file_has "display E193: a linha canônica carrega o campo adaptive (a persistência que o recover relê)" "$AIROOTFS/usr/local/bin/craft-display" '|adaptive:%s\n"'
+# A trava 5 (E193-b) — A SÉRIE DO CACHE VENENO-IMUNE E COMPLETA: a run do
+# Canal 46218175098 provou a corrida da CHAVE REPETIDA (o_stopped ×
+# o_sinal_parcial disputavam brave.instance15578) E a CASCATA do
+# envenenamento (o pânico segurando a SERIE derrubava a vivo_o_player_mock
+# JUNTA — uma corrida, DOIS réus):
+file_has "mpris E193-b: TODO contrato do TRACKS na série veneno-imune (o pânico de um NUNCA derruba os irmãos)" "crates/elite-daemon/src/mpris.rs" 'unwrap_or_else(|e| e.into_inner())'
+file_has "mpris E193-b: o contrato da chave repetida na fila (o Stopped de um nunca remove a faixa do outro)" "crates/elite-daemon/src/mpris.rs" 'fn o_stopped_e_fim_de_midia_mesmo_com_a_faixa_do_cache() {
+        // E193 — A SÉRIE DO CACHE VESTE ESTE CONTRATO TAMBÉM'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
