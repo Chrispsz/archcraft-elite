@@ -186,18 +186,16 @@
     <item label="Limpeza">
       <action name="Execute" command="foot -T 'Limpar o sistema' -e craft-clean" />
     </item>
-    <!-- E191 T4 · E194-b T4 — O SNAPSHOTS FUNCIONAL DE VERDADE: o item de era
-         chamava o btrfs-assistant (AUSENTE nos repos oficiais — é AUR) e
-         falhava SILENCIOSAMENTE sem abrir nada; o craft-snap é o lançador
-         nativo da casa — o btrfs-assistant INSTALADO abre direto pelo
-         craft-root-gui, o padrão oficial lista os snapshots REAIS do
-         snapper (ID, data e descrição) com o criar agora e o restaurar
-         selecionado (confirmação + notificação), e a raiz não-Btrfs
-         ganha aviso claro. O wdisplays é a porta das telas (o rótulo
-         SEM Hz — o monitor do dono decide). O rótulo "Snapshots" (9)
-         veste a lei dos 16 da casa. -->
+    <!-- E191 T4 → E194-b T4 → E195 T3 — O SNAPSHOTS É O TIMESHIFT
+         OFICIAL (a diretriz do princípio 2: pacote REAL da comunidade —
+         o craft-snap caseiro de E194-b morre com o binário; o timeshift
+         26.x de repo oficial [extra] entrega o gerenciador GTK COMPLETO
+         para criar, agendar e restaurar snapshots Btrfs SEM código
+         próprio) pelo craft-root-gui de sempre (o pkexec timeshift-gtk
+         na ponte do dono — o root veste a GUI NA SESSÃO certa). O
+         rótulo "Snapshots" (9) veste a lei dos 16 da casa. -->
     <item label="Snapshots">
-      <action name="Execute" command="craft-snap" />
+      <action name="Execute" command="craft-root-gui timeshift-gtk" />
     </item>
     <item label="Telas">
       <action name="Execute" command="wdisplays" />

@@ -128,7 +128,7 @@ fi
 # o heredoc do molde PKGBUILD agora é COTADO com @marcas@ (o f-string morreu):
 file_has "build.sh: o molde PKGBUILD é sh puro com marcas" "$BS" "<<'MOLDE_PKGBUILD'"
 file_has "build.sh: a substituição do molde é expansão de parâmetro" "$BS" 'linha="${linha//@$marca@/$esc}"'
-file_has "build.sh E195: o juiz craft-audit embarca com a família de bins (o craft-net SAIU na T2 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-snap craft-dump craft-audit; do'
+file_has "build.sh E195: o juiz craft-audit embarca com a família de bins (o craft-net SAIU na T2, o craft-snap na T3 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-dump craft-audit; do'
 # o juiz de casa existe e fala todos os verbos:
 file_has "craft-audit: o núcleo do juiz vive no craft-tools" "crates/craft-tools/src/audit.rs" 'pub fn xml_bem_formado'
 file_has "craft-audit: a gramática E146 do menu" "crates/craft-tools/src/audit.rs" 'pub fn menu_sem_orfao'
@@ -142,7 +142,7 @@ BS=".ci/build.sh"
 file_has "build.sh: o estágio Rust fala /work/crates" "$BS" 'tar -C /work/crates'
 file_has "build.sh: elite-core entra na família" "$BS" 'RUST_CRATES="elite-core elite-daemon"'
 file_has "build.sh: craft-dump-rs entra se presente" "$BS" 'craft-dump-rs'
-file_has "build.sh E195: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o craft-net SAIU na T2)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-snap|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
+file_has "build.sh E195: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o craft-net saiu na T2, o craft-snap na T3)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
 file_has "build.sh: o CoolerControl viaja com o override --disable-gpu" "$BS" 'org.coolercontrol.CoolerControl.desktop'
 file_has "guard-pkgrel: o Rust é conteúdo do elite-system (crates/** no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "crates/**"
 
@@ -296,12 +296,13 @@ file_has "tools: o pkexec na frente do elite-clean (a porta --as-root é de raiz
 # E191 T2 — O ITEM DO JOGO SAI DO MENU (o interruptor é o PRÓPRIO botão da
 # barra: 1 clique liga/desliga — o menu fica o cardápio de AÇÕES)
 file_hasnt "menu: o item Modo de jogo SAI (o toggle de 1 clique vive na barra)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'craft-game menu'
-# E194-b T4 — o Snapshots ganha o LANÇADOR NATIVO (o btrfs-assistant de era
-# era AUR ausente e o item falhava SILENCIOSAMENTE; o craft-snap decide NA
+# E194-b T4 → E195 T3 — o Snapshots ganha A FERRAMENTA OFICIAL (o
+# btrfs-assistant de era era AUR ausente e o item falhava SILENCIOSAMENTE;
+# o timeshift de [extra] decide NA
 # HORA: o assistente instalado abre pelo craft-root-gui, o padrão lista o
 # snapper real, a raiz não-Btrfs ganha aviso claro)
-file_has "menu E194-b: Snapshots pelo lançador nativo craft-snap (a janela do snapper — nunca mais falha silenciosa)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-snap"'
-file_hasnt "menu E194-b: o sh -c do btrfs-assistant de era MORREU (a decisão mora no craft-snap)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command -v btrfs-assistant'
+file_has "menu E194-b/E195: Snapshots abre SEMPRE (o timeshift oficial de [extra] — nunca mais falha silenciosa)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui timeshift-gtk"'
+file_hasnt "menu E194-b/E195: o sh -c do btrfs-assistant de era MORREU (a porta é o timeshift oficial)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command -v btrfs-assistant'
 file_has "menu E191: Telas pela FERRAMENTA dedicada (wdisplays — SEM Hz no rótulo)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" '<action name="Execute" command="wdisplays" />'
 file_has "menu: a Auto-suspensão roda NATIVA (craft-idle menu — sem foot)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" "command=\"craft-idle menu\""
 # 1.0-105 — a forma do foot (com espaço) é a bandeira do seletor: o -T
@@ -1447,14 +1448,16 @@ file_has "hook E194-b: a limpeza despachada em SEGUNDO PLANO pelo hook (nohup de
 file_has "reconf E194-b: o WAYLAND_DISPLAY da sessão lido do environ do PRÓPRIO labwc (nada de chute de socket)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/proc/$_labwc_pid/environ'
 file_has "reconf E194-b: o labwc --reconfigure NO CONTEXTO DO DONO (rc.xml/menu.xml entram em vigor NA HORA)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'labwc --reconfigure'
 file_has "reconf E194-b: o SIGUSR2 na craft-bar-rs viva (a barra relê a folha mestra no mesmo instante)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pkill -USR2 -u "$_auid_eb" -x craft-bar-rs'
-# T4 — O CRAFT-SNAP (o Snapshots que abre de verdade):
-file_has "snap E194-b: o btrfs-assistant instalado abre DIRETO pelo craft-root-gui (o dono que o instalou comprou a ferramenta COMPLETA)" "crates/craft-tools/src/bin/craft-snap.rs" 'craft-root-gui'
-file_has "snap E194-b: o censo REAL do snapper pela via da casa (pkexec em thread — o GTK nunca espera)" "crates/craft-tools/src/bin/craft-snap.rs" '"snapper", "--no-dbus", "-c", "root", "list"'
-file_has "snap E194-b: o aviso claro da raiz não-Btrfs (nunca mais o silêncio de era)" "crates/craft-tools/src/bin/craft-snap.rs" 'NÃO é Btrfs'
-file_has "snap E194-b: o criar agora com a descrição INLINE (a escola da senha INLINE do craft-net)" "crates/craft-tools/src/bin/craft-snap.rs" 'Criar snapshot agora'
-file_has "snap E194-b: o restaurar com a CONFIRMAÇÃO na cara (o selo de sempre da casa)" "crates/craft-tools/src/bin/craft-snap.rs" 'CONFIRMAR o retorno'
-file_has "snap E194-b: o verbo do retorno é o MESMO da escola do craft-rollback (pkexec snapper rollback)" "crates/craft-tools/src/bin/craft-snap.rs" '"snapper", "--no-dbus", "-c", "root", "rollback"'
-file_has "snap E194-b: a notificação do retorno no swaync (REINICIE para finalizar)" "crates/craft-tools/src/bin/craft-snap.rs" 'REINICIE para finalizar'
+# T4 → E195 T3 — O SNAPSHOTS É O TIMESHIFT OFICIAL (a diretriz do
+#      princípio 2: o craft-snap caseiro morre com o binário — o item do
+#      menu abre o gerenciador GTK COMPLETO da comunidade pelo root-gui):
+file_has "menu E195: Snapshots abre o TIMESHIFT oficial pelo craft-root-gui (criar/agendar/restaurar Btrfs — sem código próprio)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui timeshift-gtk"'
+file_hasnt "menu E195: o craft-snap NÃO VOLTA no item (o lançador caseiro morreu)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-snap"'
+file_hasnt "tree E195: o craft-snap.rs NÃO VOLTA (o bin morreu com o wrapper)" "crates/craft-tools/src/bin" 'craft-snap.rs'
+file_hasnt "toml E195: o [[bin]] craft-snap NÃO VOLTA na esteira" "crates/craft-tools/Cargo.toml" 'name = "craft-snap"'
+file_line_exact "pkg E195: o timeshift de [extra] entra na ISO (o gerenciador completo da comunidade)" "$PKG" 'timeshift'
+file_hasnt "pkg E195: a VEDAÇÃO de timeshift NÃO VOLTA no packages.remove (o rei é o timeshift oficial)" "elite/packages.remove" '^timeshift$'
+file_has "build E195: o timeshift-gtk chega como depends= do elite-system? NÃO — pacote da ISO (packages.add veste a gaveta e o menu chama o bin)" "elite/packages.add" 'timeshift'
 # T5 — O TECLADO SOB DEMANDA + O HOVER DE COR ÚNICA:
 file_has "pick E194-b: a janela_camada dos seletores veste o ONDEMAND (a mesma guarda is-active dos menus ancorados)" "crates/craft-tools/src/lib.rs" 'pub fn janela_camada'
 file_has "css E194-b: O HOVER DE COR ÚNICA com TEXTO CLARO (o grafite @elite-surface + o #f8fafc por cima — 10.26:1 AAA)" "crates/elite-core/assets/theme.css" '#pickwin list row:hover { background: @elite-surface; }'

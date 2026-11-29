@@ -57,12 +57,5 @@ name = "craft-pick"
 path = "src/bin/craft-pick.rs"
 
 [[bin]]
-# E194-b T4 — o lançador nativo do item Snapshots do menu (a janela do
-# snapper: lista real + criar agora + restaurar selecionado com
-# confirmação; o btrfs-assistant instalado abre direto pelo craft-root-gui)
-name = "craft-snap"
-path = "src/bin/craft-snap.rs"
-
-[[bin]]
 name = "craft-audit"
 path = "src/bin/craft-audit.rs"

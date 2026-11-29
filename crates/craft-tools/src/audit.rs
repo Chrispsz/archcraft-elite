@@ -524,8 +524,6 @@ pub fn resolve_exec(
     let mut compilados: BTreeSet<String> = [
         "elite-daemon", "craft-bar-rs", "craft-dock-rs", "craft-dump",
         "craft-update", "craft-clean", "craft-help", "craft-pick", "craft-audit",
-        // E194-b T4 — OS SNAPSHOTS EM JANELA NATIVA (o lançador do item do menu)
-        "craft-snap",
     ]
     .iter()
     .map(|s| s.to_string())

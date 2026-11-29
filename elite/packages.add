@@ -407,6 +407,16 @@ gnome-text-editor
 connman
 blueman
 
+## E195 T3 — O SNAPSHOTS É O TIMESHIFT OFICIAL (a diretriz do princípio
+## 2: pacote REAL da comunidade — o craft-snap caseiro de E194-b morreu
+## com o binário): o timeshift 26.x de repo oficial [extra] entrega o
+## gerenciador GTK COMPLETO (criar, agendar e restaurar snapshots Btrfs
+## — o menu "Snapshots" abre o timeshift-gtk pelo craft-root-gui de
+## sempre; ZERO código próprio da casa na ponta). O snapper/grub-btrfsd
+## da infraestrutura de boot seguem vivos como sempre (o
+## craft-rollback continua o resgate de era).
+timeshift
+
 ## ── E151 · O FIM DO XORG OCIOSO E DO UDISKIE PYTHON (o debloat extremo,
 ##    a diretriz do dono) ──
 ##   · XORG-SERVER SAI DA ISO (~91 MB de RAM no login): o greeter do SDDM
