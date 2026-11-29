@@ -1011,7 +1011,7 @@ pub fn first_binary(raw: &str) -> Option<String> {
 /// foot-server é o daemon do foot (nunca janela de app) e o footclient
 /// é a PONTE do cliente (a janela é do foot de sempre — o client só
 /// poluiria os ícones abertos com o glifo genérico da ponte).
-pub const RAW_DENY_STEMS: [&str; 8] = [
+pub const RAW_DENY_STEMS: [&str; 11] = [
     "gcr-prompter",
     "lxqt-policykit",
     "polkit-gnome",
@@ -1020,6 +1020,12 @@ pub const RAW_DENY_STEMS: [&str; 8] = [
     "hyprpolkitagent",
     "foot-server",
     "footclient",
+    // E195 T4 — A DENYLIST INTERNA (a diretriz: craft-*, elite-* e
+    // xdg-desktop-portal* nunca nascem botão — motores e diálogos da
+    // casa, não apps do dono)
+    "craft-",
+    "elite-",
+    "xdg-desktop-portal",
 ];
 
 /// A chave do SEM-NOME (o _raw_key do Python, 1:1): app_id em

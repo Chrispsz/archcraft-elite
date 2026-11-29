@@ -197,10 +197,18 @@ pub fn windows_of_key(
         let t = norm(&w.title);
         let stem = norm(stem_of(&a));
         let near = cands.iter().any(|c| near_match(&a, c));
+        // E195 T4 — O MATCHING ESTRITO (a diretriz: exata por app_id /
+        // StartupWMClass / binário Exec ANTES de qualquer fallback
+        // parcial — e o fallback de título veste a FRONTEIRA DE PALAVRA
+        // do near_match contra o NOME DE EXIBIÇÃO: o contains() cru de
+        // era casava QUALQUER substring (a janela do foot virava do
+        // Warehouse na agrupação fuzzy); a palavra inteira com
+        // fronteira é o mínimo honesto)
+        let titulo_casa = !strict && !name.is_empty() && near_match(&t, &name);
         if cands.iter().any(|c| c == &a)
             || (!stem.is_empty() && cands.iter().any(|c| c == &stem))
             || near
-            || (!strict && !name.is_empty() && t.contains(&name))
+            || titulo_casa
         {
             out.push(w.id);
         }

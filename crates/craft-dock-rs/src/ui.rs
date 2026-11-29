@@ -446,6 +446,9 @@ fn build(app: &gtk::Application) {
         mesa: 1,
         last_act: HashMap::new(),
         launching: HashMap::new(),
+        // E195 T4 — o GUARD FALA UMA VEZ POR VOO (a prova do dock.log:
+        // 12x a mesma frase de 'lançamento em voo' — o papel não é spam)
+        launching_falou: std::collections::HashSet::new(),
         bus: None,
         menu: craft_tools::MenuCamada::novo("craft-dock-menu"),
         children: Vec::new(),
@@ -1492,6 +1495,13 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     let btn_c = btn.clone();
     let press = std::rc::Rc::new(std::cell::Cell::new((0.0f64, 0.0f64)));
     let eco = std::rc::Rc::new(std::cell::Cell::new(false));
+    // E195 T4 — O DEBOUNCE DO GESTO (a evidência do dump: a
+    // REENTRÂNCIA de clique/redraw ecoava o release — o dock.log
+    // fotografou 12 verbos do MESMO toque em janelas de 150ms; o
+    // arrasto <5px matava o arrasto, mas o ECO do redraw passava:
+    // um verbo POR gesto, a janela de 150ms engole o eco)
+    let ultimo_verbo =
+        std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now() - std::time::Duration::from_secs(10)));
     let gesture = gtk::GestureClick::new();
     gesture.set_button(0);
     gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -1506,11 +1516,19 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
         let act = act.clone();
         let press = press.clone();
         let eco = eco.clone();
+        let ultimo_verbo = ultimo_verbo.clone();
         gesture.connect_released(move |g, _n, x, y| {
             let (px, py) = press.get();
             if ((x - px) * (x - px) + (y - py) * (y - py)).sqrt() >= ARRASTO_PX {
                 return; // ARRASTO, não clique (a tolerância do dossiê)
             }
+            // E195 T4 — o eco do redraw (o release re-entregado pelo
+            // remap da superfície) morre AQUI: um verbo por gesto
+            if ultimo_verbo.get().elapsed() < std::time::Duration::from_millis(150) {
+                eco.set(true); // o clicked que vier atrás também morre
+                return;
+            }
+            ultimo_verbo.set(std::time::Instant::now());
             eco.set(true); // o eco do clicked do mouse morre aqui
             match g.current_button() {
                 1 => on_left(&st, &act),
@@ -1698,21 +1716,31 @@ fn seta_do_menu() -> gtk::DrawingArea {
     seta.set_size_request(14, 8);
     seta.set_halign(gtk::Align::Start);
     seta.set_valign(gtk::Align::End);
-    seta.set_margin_bottom(2);
+    seta.set_margin_bottom(0);
+    // E195 T4 — A SETA NÍTIDA (a diretriz: centralizada e VISÍVEL
+    // apontando o ícone — o triângulo de era era PREENCHIDO com a
+    // MESMA obsidiana do menu (#0d0d12) e só as arestas de 1px no
+    // grafite: INVISÍVEL por desenho; hoje o corpo veste o GRAFITE
+    // sólido #262637 (lê-se na obsidiana do menu E na ilha da dock) e
+    // a aresta veste o lilás translúcido da borda da casa)
     seta.set_draw_func(|_, cr, w, h| {
-        cr.set_source_rgb(13.0 / 255.0, 13.0 / 255.0, 18.0 / 255.0);
+        // o corpo: grafite sólido da casa
+        cr.set_source_rgb(38.0 / 255.0, 38.0 / 255.0, 55.0 / 255.0);
         cr.new_path();
         cr.move_to(0.0, 0.0);
         cr.line_to(w as f64, 0.0);
         cr.line_to(w as f64 / 2.0, h as f64);
         cr.close_path();
         let _ = cr.fill();
-        cr.set_source_rgb(38.0 / 255.0, 38.0 / 255.0, 55.0 / 255.0);
+        // a aresta: o lilás translúcido da borda (#cba6f7 a 16% — o
+        // MESMO tom do elite-border da folha mestra)
+        cr.set_source_rgba(203.0 / 255.0, 166.0 / 255.0, 247.0 / 255.0, 0.35);
         cr.set_line_width(1.0);
         cr.new_path();
-        cr.move_to(0.0, 0.0);
-        cr.line_to(w as f64 / 2.0, h as f64);
-        cr.line_to(w as f64, 0.0);
+        cr.move_to(0.5, 0.5);
+        cr.line_to(w as f64 / 2.0, h as f64 - 0.5);
+        cr.line_to(w as f64 - 0.5, 0.5);
+        cr.close_path();
         let _ = cr.stroke();
     });
     seta
@@ -2046,18 +2074,28 @@ fn launch_cmd(st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>) {
         return;
     }
     if let Some(k) = key {
-        let s = st.borrow_mut();
+        let mut s = st.borrow_mut();
         if let Some(t0) = s.launching.get(k) {
             let age = t0.elapsed().as_secs_f64();
             if age < GUARD_S {
-                log(&format!(
-                    "lançamento em voo ({k}) — clique ignorado (a janela ainda \
-                     mapeia; guard por {:.1}s)",
-                    GUARD_S - age
-                ));
+                // E195 T4 — O GUARD FALA UMA VEZ POR VOO (a evidência do
+                // dock.log: 12x 'lançamento em voo (foot.desktop)' — o
+                // dono clicou de novo ou o redraw ecoou o gesto; o guard
+                // SEGURA o lançamento mas o PAPE não repete a mesma frase
+                // — o voo fala na PARTIDA, o resto é silêncio até mapear)
+                if !s.launching_falou.contains(k) {
+                    s.launching_falou.insert(k.to_string());
+                    drop(s);
+                    log(&format!(
+                        "lançamento em voo ({k}) — cliques seguintes ignorados até mapear (guard por {:.1}s)",
+                        GUARD_S - age
+                    ));
+                }
                 return;
             }
         }
+        // voo vencido ou novo: o papel rearma
+        s.launching_falou.remove(k);
     }
     // shell=True do Python 1:1 (o Exec do .desktop é uma linha de
     // comando, não um argv) + start_new_session (process_group(0))
@@ -2074,6 +2112,9 @@ fn launch_cmd(st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>) {
             s.children.push((child, key.map(|k| k.to_string())));
             if let Some(k) = key {
                 s.launching.insert(k.to_string(), Instant::now());
+                // E195 T4 — o voo NOVO rearma o papel (o próximo guard
+                // fala DE NOVO uma vez só)
+                s.launching_falou.remove(k);
             }
             log(&format!("lançado: {cmd}"));
         }
@@ -2087,25 +2128,38 @@ fn launch_cmd(st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>) {
 /// dos Flatpaks) e os RAW (janelas não cobertas, com a denylist E106):
 /// diff por CONJUNTO — nada remonta a pílula quando nada mudou (a lei
 /// v2.10.0; a animação v2.11 é degrau seguinte, nomeada).
+/// E195 T4 — A DENYLIST INTERNA DA DOCK (a diretriz palavra por palavra:
+/// `craft-*`, `elite-*` e `xdg-desktop-portal*` NUNCA nascem botão — os
+/// motores e diálogos da casa não são apps do dono; o ícone fantasma
+/// que piscava na dock de era era o portal dos diálogos de arquivo).
+pub(crate) fn app_id_negado(app_id: &str) -> bool {
+    app_id.starts_with("xdg-desktop-portal")
+        || app_id.starts_with("craft-")
+        || app_id.starts_with("elite-")
+}
+
 fn sync_dynamic(st: &Rc<RefCell<State>>) {
-    // (1) AS CHAVES VIVAS: os comms do usuário E os app_ids das JANELAS
-    // do snapshot (1.0-102 — A FONTE UNIFICADA: a JANELA é a verdade do
-    // "aberto", o comm é o proxy; o app cujo comm não casa com nenhum
-    // .desktop (casca truncada de 15, nome de runtime) mas cujo app_id
-    // casa (StartupWMClass indexado, lowercase no fold, alternativas
-    // reverse-DNS, stems de id composto) agora resolve NA HORA — a
-    // MESMA régua do matching do ícone fixado: o botão do app aberto
-    // nasce do evento da janela no frame seguinte, sem esperar o
-    // scan de /proc do tick).
-    let uid = st.borrow().uid;
-    let mut chaves: Vec<String> = procapp::scan_user_comms(Path::new("/proc"), uid);
+    // (1) AS CHAVES VIVAS: os app_ids das JANELAS do snapshot (E195 T4
+    // — A LISTA REAL DE TOPLEVELS é a ÚNICA fonte: o scan de comms do
+    // /proc de era criava o BOTÃO FANTASMA — o processo vivo SEM
+    // janela (wdisplays de era preso à direita do separador) segurava
+    // o ícone para sempre; hoje o botão dinâmico NASCE com a janela e
+    // MORRE com a última dela NO MESMO FRAME do snapshot; a DENYLIST
+    // da casa (craft-*/elite-*/portal) é a cerca dos diálogos de
+    // daemon que NUNCA vestem ícone).
+    // 1.0-102 — a MESMA régua do matching do ícone fixado (StartupWMClass
+    // indexado, lowercase no fold, alternativas reverse-DNS, stems de
+    // id composto): o botão do app aberto nasce do evento da janela no
+    // frame seguinte.
+    let mut chaves: Vec<String> = Vec::new();
     {
         let s = st.borrow();
         for w in s.snap.windows.values() {
-            // 1.0-110 T6 — O PORTAL NUNCA NASCE BOTÃO (a diretriz: o
-            // xdg-desktop-portal-gtk dos diálogos de arquivo era o
-            // ícone temporário que PISCA na dock — o prefixo é a cerca)
-            if w.app_id.starts_with("xdg-desktop-portal") {
+            // E195 T4 — A DENYLIST INTERNA (a diretriz: craft-*, elite-*
+            // e xdg-desktop-portal* NUNCA nascem botão — são diálogos e
+            // motores da casa, não apps do dono; o ícone fantasma que
+            // piscava era o portal dos diálogos de arquivo)
+            if app_id_negado(&w.app_id) {
                 continue;
             }
             if !w.app_id.is_empty() && !chaves.contains(&w.app_id) {
@@ -2149,7 +2203,7 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
         let s = st.borrow();
         if s.tl_alive {
             for w in s.snap.windows.values() {
-                if w.title.trim().is_empty() {
+                if w.title.trim().is_empty() || app_id_negado(&w.app_id) {
                     continue;
                 }
                 let Some(entry) =
@@ -2197,9 +2251,9 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 // botão do app vivo fica MONTADO em qualquer mesa — a
                 // bolinha de update_indicators é a voz da mesa corrente;
                 // o remonte por troca de mesa era a dieta de RSS perdida)
-                // 1.0-110 T6 — O PORTAL NÃO PISCA (o xdg-desktop-portal-gtk
-                // dos diálogos de arquivo nunca veste ícone temporário)
-                if w.app_id.starts_with("xdg-desktop-portal") {
+                // E195 T4 — A DENYLIST INTERNA (portal + craft-* + elite-*:
+                // os diálogos e motores da casa nunca vestem ícone)
+                if app_id_negado(&w.app_id) {
                     continue;
                 }
                 if let Some((key, name)) = icons::raw_key(&w.app_id, &w.title) {

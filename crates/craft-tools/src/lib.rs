@@ -658,10 +658,14 @@ pub fn posiciona_menu(
     win.set_anchor(gtk4_layer_shell::Edge::Left, true);
     win.set_margin(gtk4_layer_shell::Edge::Left, ml);
     if no_fundo {
-        // a dock mora na BASE: o menu sobe ATRÁS da mãe (a margem da
-        // base é a ALTURA da mãe + o respiro de 6px)
+        // E195 T4 — A DOCK ANCORADA NO ÍCONE (a diretriz: o menu cola
+        // 6px acima do ÍCONE CLICADO, nunca flutuando alto na tela): a
+        // margem da base é a distância do TOPO do botão até o chão da
+        // janela mãe (raiz.height() - b.y()) + o respiro de 6px — o
+        // menu nasce COCADO no ícone que o chamou (a mãe mora na base:
+        // o menu sobe ATRÁS dela)
         win.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
-        win.set_margin(gtk4_layer_shell::Edge::Bottom, raiz.height() + 6);
+        win.set_margin(gtk4_layer_shell::Edge::Bottom, (raiz.height() - b.y()) + 6);
     } else {
         // a barra mora no TOPO: o menu desce ABAIXO do botão que o
         // chamou (o fundo do botão + o respiro — E191 T3: 4px de

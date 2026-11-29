@@ -1114,7 +1114,7 @@ file_has "menu: a janela do menu veste a camada Overlay (a diretriz §2.1 — ac
 file_has "menu: o teclado EXCLUSIVO do menu (o Esc é a porta do teclado — fecha imediato)" "crates/craft-tools/src/lib.rs" 'MenuCamada'
 file_has "menu: a GUARDA DO PALCO (is-active FALSE = o clique foi PARA FORA — o menu desce)" "crates/craft-tools/src/lib.rs" 'o palco é de outro: o menu desce NO MESMO instante'
 file_has "menu: o posicionamento pelas ÂNCORAS do layer-shell (nunca a janela comum absoluta)" "crates/craft-tools/src/lib.rs" 'pub fn posiciona_menu'
-file_has "menu: a margem da base é a altura da mãe + respiro (o menu da dock sobe ATRÁS dela)" "crates/craft-tools/src/lib.rs" 'raiz.height() + 6'
+file_has "menu E195: a margem da base é a distância do ÍCONE ao chão + respiro (o menu da dock cola 6px acima do botão clicado)" "crates/craft-tools/src/lib.rs" '(raiz.height() - b.y()) + 6'
 file_has "css: a janela do menu veste a obsidiana com a borda sutil da casa" "crates/elite-core/assets/theme.css" '#menuwin {'
 file_has "css: o botão do menu veste a escada do pick (repouso transparente · hover sobe UM degrau)" "crates/elite-core/assets/theme.css" '#menuwin button:hover'
 file_has "css: o divisor sutil dos grupos do menu (a mesma régua do §2.3)" "crates/elite-core/assets/theme.css" '#menuwin separator'
@@ -1375,6 +1375,19 @@ file_has "dock E194: o FILTRO DE MESA no remonte morreu (a dieta de RSS — a tr
 file_has "dock E194: a SETA do menu aponta o ícone (triângulo cairo puro, sem glifo de fonte — a lei E147)" "crates/craft-dock-rs/src/ui.rs" 'fn seta_do_menu()'
 file_has "dock E194: a abertura com a seta pela MESMA geometria do posicionamento (colado, centrado no ícone)" "crates/craft-tools/src/lib.rs" 'pub fn abre_com_seta('
 file_has "dock E194: o posicionamento devolve a geometria (uma verdade só — o menu e a seta no MESMO centro)" "crates/craft-tools/src/lib.rs" ') -> Option<(f64, i32, i32)> {'
+# E195 T4 — A CURA DA DOCK (as evidências do dump bancada-112-final: 12x
+#      'lançamento em voo' no dock.log por reentrância; o foot casando com
+#      o io.github.flattool.Warehouse.desktop; o wdisplays preso à direita
+#      do separador após fechado; o menu flutuando alto com seta invisível)
+file_has "dock E195: o GUARD fala UMA VEZ por voo (o papel não é spam — o dock.log de 12 linhas vira 1)" "crates/craft-dock-rs/src/ui.rs" 'launching_falou'
+file_has "dock E195: o DEBOUNCE do gesto mata a reentrância do release (um verbo por clique — a janela de 150ms engole o eco do redraw)" "crates/craft-dock-rs/src/ui.rs" 'from_millis(150)'
+file_has "dock E195: o MATCHING do título veste FRONTIERA de palavra (o contains() cru que casava foot com Warehouse morre)" "crates/craft-dock-rs/src/sock.rs" 'near_match(&t, &name)'
+file_has "dock E195: os DINÂMICOS nascem da LISTA REAL DE TOPLEVELS (o scan de comms do /proc morre com o fantasma preso)" "crates/craft-dock-rs/src/ui.rs" 'A LISTA REAL DE TOPLEVELS'
+file_has "dock E195: a DENYLIST interna (craft-* · elite-* · portal — motores e diálogos da casa NUNCA vestem ícone)" "crates/craft-dock-rs/src/ui.rs" 'pub(crate) fn app_id_negado'
+file_has "dock E195: a denylist mora TAMBÉM nos stems do RAW (a mesma cerca na porta de baixo)" "crates/craft-dock-rs/src/icons.rs" '"craft-",'
+file_has "dock E195: o menu cola 6px acima do ÍCONE CLICADO (a margem da base é a distância do TOPO do botão ao chão + 6px — nunca flutuando alto)" "crates/craft-tools/src/lib.rs" '(raiz.height() - b.y()) + 6'
+file_has "dock E195: a SETA NÍTIDA (grafite sólido #262637 + a aresta lilás — o corpo da cor do MENU de era era INVISÍVEL)" "crates/craft-dock-rs/src/ui.rs" 'A SETA NÍTIDA'
+file_hasnt "dock E195: o scan_user_comms NÃO VOLTA na montagem (só nos testes como a lição)" "crates/craft-dock-rs/src/ui.rs" 'scan_user_comms'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
 file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiroso sepultado da folha mestra)" "crates/elite-core/assets/theme.css" 'as regras .other-workspace'
 # T4 → E195 T2 — A REDE NATIVA NA TOP BAR (a evidência do dump de era:

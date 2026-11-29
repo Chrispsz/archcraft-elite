@@ -234,7 +234,12 @@ pub fn raw_exec_provavel(proc_root: &Path, key: &str, uid: u32) -> Option<String
 
 /// Os comms VIVOS do usuário (o poll dos indicadores — um só lugar
 /// onde "aberto" existe; zero fork, N leituras).
-pub fn scan_user_comms(proc_root: &Path, uid: u32) -> Vec<String> {
+// E195 T4 — O SCAN DOS COMMS MORREU COM O FANTASMA (a dinâmica é da
+// LISTA REAL DE TOPLEVELS: o comms de /proc criava botão para processo
+// VIVO SEM janela — o wdisplays de era preso à direita do separador;
+// a função de era segue na história e nos testes como a lição)
+#[cfg(test)]
+fn scan_user_comms(proc_root: &Path, uid: u32) -> Vec<String> {
     let mut comms: Vec<String> = Vec::new();
     let Ok(entries) = fs::read_dir(proc_root) else {
         return comms;
