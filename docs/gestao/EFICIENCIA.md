@@ -110,7 +110,7 @@ para cada uma (a porteira aprova o estado, não a intenção).
 | `elite-daemon` | **~6 MiB** | orquestrador ÚNICO (flock + gate de bus/comm); eventos puros (D-Bus, uevent, wl_output, PrepareForSleep) — zero tick |
 | `craft-bar-rs` | **~83 MiB** | superfície layer-shell; push do bus por idle de quadro (o poller morreu na 1.0-110) |
 | `craft-dock-rs` | **~82 MiB** | idem; vigia inotify dos pins, tick 5s só ceifa/guard |
-| **Python residente** | **0** | o `udiskie` (~58 MiB) APOSENTOU (E190 T4): o ouvidor `org.freedesktop.UDisks2` do daemon monta POR EVENTO pela via D-Bus do Filesystem.Mount |
+| **Python residente** | **0** | o `udiskie` (~58 MiB) APOSENTOU (E190 T4): o ouvidor `org.freedesktop.UDisks2` do daemon monta POR EVENTO pela via D-Bus do Filesystem.Mount; E194-b T1 veste a PORTA XDG (a evidência do dump 1.0-112: o udiskie subia pela porta `/etc/xdg/autostart` do pacote + o fóssil do `$HOME` — a máscara do skel e o cinto DUPLO dos hooks neutralizam os `udiskie*.desktop` com `Hidden=true` e a ceifa por uid colhe a instância viva) |
 | `blueman-applet` / `nm-applet` | **0** | bandeja aposentada (E190 T4/E191 T4/E193): Bluetooth é da barra, rede é do `craft-net` + `nm-connection-editor` SOB DEMANDA |
 | `swaync` | **1 instância, 0 coredump** | o supervisor é o DONO ÚNICO (gate `org.freedesktop.Notifications` + ceifa do órfão + guarda/trono no MESMO lock — E190 T2/E192 T5) |
 

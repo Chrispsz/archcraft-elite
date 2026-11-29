@@ -55,9 +55,29 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   AUTOMÁTICO por padrão (a linha sem campo adaptive liga o compatível;
   erro `adaptive` derruba o flag e re-roda) + o fastfetch migrando ao
   `~/.zshrc` VIVO (grep-gated) + o tumbler `#` (o `; ═══` veste
-  `# ===`) + o boot ~2,3s reafirmado em âncora. Provas: porteira GO
-  1163+ · cargo test --workspace 239/0 · clippy -D warnings ZERO ·
-  shellcheck ZERO.
+  `# ===`) + o boot ~2,3s reafirmado em âncora. **E194-b** (o complemento
+  cirúrgico do MESMO 1.0-112, o pkgrel segue no 112 — o precedente
+  E193-b do `--clobber` na prerelease testing): o udiskie Python de
+  58,6 MiB morto NA PORTA XDG (a máscara do skel + o cinto duplo dos
+  hooks neutralizando o `/etc/xdg/autostart/udiskie*.desktop` e o
+  fóssil do `$HOME` + a ceifa por uid — o automount 100% nativo no
+  ouvidor UDisks2 do daemon); a LIMPEZA AUTOMÁTICA SEGURA
+  pós-atualização (`elite-clean --post-update` despachado em segundo
+  plano pelo hook: espera o db.lck soltar com teto de 15s, varre SÓ
+  lixo de sistema com o navegador e os dados pessoais INTOCÁVEIS, e
+  notifica o total liberado no swaync); o RECONFIGURE IMEDIATO no fim
+  da dose (o labwc vivo relê rc.xml/menu.xml NA HORA + SIGUSR2 na
+  craft-bar-rs — sem segundo reboot); o SNAPSHOTS FUNCIONAL
+  (`craft-snap`: o btrfs-assistant instalado abre pelo craft-root-gui,
+  o padrão lista o snapper REAL com criar/restaurar confirmado e
+  notificado, a raiz não-Btrfs ganha aviso claro); o `craft-idle` (e os
+  seletores) FECHANDO AO CLICAR FORA (OnDemand — a guarda is-active dos
+  menus ancorados) + o hover de COR ÚNICA com texto claro; o BLOQUEIO
+  VISÍVEL SEM CORTE DPMS (LOCK_MIN aciona APENAS o craft-lock — NUNCA
+  wlopm --off; a tela só apaga no sono real do logind) + o toggle do
+  2º direito no mesmo ícone da dock (o carimbo do fechou_em público).
+  Provas: porteira GO 1194 · cargo test --workspace 242/0 · clippy -D
+  warnings ZERO · shellcheck ZERO.
 - **1.0-111 (E190–E193, o ciclo completo em 4 commits) — BOOT EXTREMO,
   SESSÃO VIVA, ROOT VESTIDO E ORÇAMENTOS TRAVADOS**: **E190 (Commit 1/4)**
   o boot extremo (probe da Live com `ConditionPathExists=/run/archiso` —

@@ -317,6 +317,47 @@ registrada no mesmo commit.
 > (coolercontrold desacoplado + GRUB_TIMEOUT=2 + nowatchdog +
 > grub-mkconfig automático). Provas: porteira GO 1163+ · cargo test
 > --workspace 239/0 · clippy -D warnings ZERO · shellcheck ZERO.
+> **E194-b — O COMPLEMENTO CIRÚRGICO no MESMO 1.0-112 (o pkgrel segue
+> no 112, o precedente E193-b do upload --clobber na prerelease
+> testing): E1 o udiskie Python de 58,6 MiB MORTO NA PORTA XDG (a
+> máscara do skel amordaça o autostart XDG do pacote na gramática
+> mesmo-basename+Hidden=true; o cinto DUPLO dos hooks —
+> elite-post-transaction seção 18 e elite-post-upgrade — neutraliza o
+> /etc/xdg/autostart/udiskie*.desktop NA CARA com grep-gate e o fóssil
+> do $HOME vira a máscara; a CEIFA por uid colhe a instância viva — o
+> automount 100% nativo no ouvidor UDisks2, 7,3 MiB); E2 a LIMPEZA
+> AUTOMÁTICA SEGURA pós-atualização (elite-clean --post-update
+> despachada em nohup pelo hook: espera o db.lck soltar — polling
+> 0,5s/teto 15s, NUNCA colide com pacman/Octopi; varre SÓ lixo de
+> sistema com o navegador e os dados pessoais INTOCÁVEIS:
+> paccache -rk1/-ruk0, os tarballs /tmp/elite-system-*.pkg.tar.zst, os
+> fósseis do craft-prefs, links quebrados SÓ em território de sistema,
+> coredumps >7d, journal vacuum 7d/100M; UMA notificação discreta por
+> sessão viva com o total liberado); E3 o RECONFIGURE IMEDIATO no fim
+> da dose (o WAYLAND_DISPLAY do environ do PRÓPRIO labwc + labwc
+> --reconfigure NO CONTEXTO DO DONO + SIGUSR2 na craft-bar-rs —
+> rc.xml/menu.xml entram em vigor NA HORA, sem segundo reboot); E4 o
+> SNAPSHOTS FUNCIONAL (craft-snap — o item de era chamava o
+> btrfs-assistant AUR ausente e falhava SILENCIOSAMENTE: o assistente
+> instalado abre DIRETO pelo craft-root-gui, o padrão lista o snapper
+> REAL (parse UNIVERSAL pelos índices do HEADER — a coluna Used varia
+> por família) com criar agora INLINE + restaurar COM CONFIRMAÇÃO e
+> notificação no swaync, a raiz não-Btrfs ganha AVISO CLARO); E5 o
+> craft-idle e os seletores FECHANDO AO CLICAR FORA (janela_camada veste
+> OnDemand — a guarda is-active dos menus ancorados: o papel de parede
+> pelo Unfocus conta como clique; o Exclusive de era prendia o palco
+> para sempre) + o hover de COR ÚNICA no #pickwin (grafite
+> @elite-surface + texto CLARO @elite-text-bright — 10.26:1 AAA, R3);
+> E6 o BLOQUEIO VISÍVEL SEM CORTE DPMS (LOCK_MIN aciona APENAS o
+> craft-lock visível — NUNCA wlopm --off: mexer o mouse/teclar acorda a
+> tela de desbloqueio NA HORA sem perda de sinal; a cadeia do apagar
+> MORRE com a causa — apaga/trava_e_apaga/religa_telas/tela_apagada e
+> a arma do OFF_MIN saem no mesmo gesto, o campo segue LIDO e ignorado
+> por compat; o SUSPEND_MIN mantém o Suspend REAL + recover no
+> despertar do main.rs) + o toggle do 2º direito da dock (o carimbo do
+> fechou_em vira consulta PÚBLICA na MenuCamada — acabou_de_fechar).
+> Provas: porteira GO 1194 · cargo test --workspace 242/0 · clippy -D
+> warnings ZERO · shellcheck ZERO.
 
 ## §8 · Dose 1.0-110 → 1.0-111 — o registro vivo (o boot extremo, a sessão viva, o root vestido e os orçamentos travados)
 
