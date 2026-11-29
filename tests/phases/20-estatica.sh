@@ -1397,6 +1397,20 @@ file_has "jogo E194: o ícone BRANCO no OFF (a diretriz: branco OFF · roxo @eli
 file_has "jogo E194: o TOAST com ID fixo de SUBSTITUIÇÃO (notify-send -r — o clique nº 1 e o nº 10 vestem UMA nota, nunca uma pilha)" "elite/airootfs/usr/local/bin/craft-game" '-r "${NOTE_ID:-4711}"'
 # (o clique esquerdo DIRETO em craft-game toggle segue da E191 T2; o menu
 # NUNCA teve o item "Modo de jogo" — o interruptor é o ÚNICO endereço)
+# T7 — O SWAYNC CSS VÁLIDO, O HOVER ÚNICO E A ANCORAGEM/FECHAMENTO DOS
+# MENUS (as evidências: o swaync abortava no boot com 'COULD NOT FIND CSS
+# FILE!'; os menus craft-idle pintavam DUAS cores sobrepostas no hover;
+# Sessão/Calendário/Rede longe da barra e sem destaque):
+file_has "swaync E194: o MESTRE do PACOTE primeiro (o caminho de era lia o /etc/skel — só existe na Live; o rig instalado caía no fallback mínimo)" "crates/elite-daemon/src/supervise.rs" '"/usr/local/share/elite/swaync/style.css", "/etc/skel/.config/swaync/style.css"'
+file_has "swaync E194: o par config.json do MESMO caminho do pacote (o par completo e válido antes da vaga)" "crates/elite-daemon/src/supervise.rs" '"/usr/local/share/elite/swaync/config.json", "/etc/skel/.config/swaync/config.json"'
+file_has "css E194: O HOVER ÚNICO do item (o botão DENTRO do row nunca pinta — o row é o único, sem duas cores sobrepostas)" "crates/elite-core/assets/theme.css" '#pickwin list row button:hover,'
+file_has "css E194: o disparador acende .on enquanto o menu vive (a regra geral da barra — ⏻, relógio e rede)" "crates/elite-core/assets/theme.css" '#barbox button.on image { color: @elite-accent-strong; }'
+file_has "css E194: o CABEÇALHO da Sessão em DESTAQUE (centralizado, bright, peso 700 — a mãe do cardápio)" "crates/elite-core/assets/theme.css" 'letter-spacing: 0.08em;'
+file_has "bar E194: o cabeçalho da Sessão CENTRALIZADO (destaque limpo no topo do cardápio)" "crates/craft-bar-rs/src/ui.rs" 'cab.set_halign(gtk::Align::Center);'
+file_has "bar E194: o disparador do RELÓGIO acende .on enquanto o calendário vive (o mesmo assento do ⏻)" "crates/craft-bar-rs/src/ui.rs" '.menu_cal'
+file_has "menu E194: Snapshots SEM falha silenciosa (o rótulo de 9 da lei dos 16 + o toast honesto do AUR)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" '<item label="Snapshots">'
+file_hasnt "menu E194: o rótulo Snapshots sem o (Btrfs) de 17 (a lei dos 16 — o detalhe do sistema é do comando, não do rótulo)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'label="Snapshots (Btrfs)"'
+file_has "menu E194: A ORGANIZAÇÃO LIMPA (os blocos órfãos de era condensados — o cardápio é de ações de sistema)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'A ORGANIZAÇÃO LIMPA DO CARDÁPIO'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

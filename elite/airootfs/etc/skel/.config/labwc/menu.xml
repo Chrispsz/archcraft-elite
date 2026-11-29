@@ -186,15 +186,14 @@
     <item label="Limpeza">
       <action name="Execute" command="foot -T 'Limpar o sistema' -e craft-clean" />
     </item>
-    <!-- E191 T4 — AS FERRAMENTAS DEDICADAS, SEM MENU CASEIRO (a diretriz:
-         snapshots e telas são GUI REAIS, não tela de terminal vestida de
-         menu): o btrfs-assistant é o gerenciador de snapshots de repo
-         (SE presente no sistema abre; é AUR — NUNCA entra no depends da
-         casa; ausente, o toast honesto nomeia a fronteira — o
-         snapper/craft-rollback seguem como CLI de sempre). O wdisplays é
-         a porta das telas (o rótulo SEM Hz — o monitor do dono decide
-         a frequência, o menu nunca fixa spec de máquina). -->
-    <item label="Snapshots (Btrfs)">
+    <!-- E191 T4 · E194 T7 — AS FERRAMENTAS DEDICADAS, SEM MENU CASEIRO:
+         o btrfs-assistant é o gerenciador de snapshots (SE presente
+         abre; é AUR — nunca no depends da casa; ausente, o TOAST honesto
+         nomeia a fronteira — o snapper/craft-rollback seguem no
+         terminal: NUNCA falha silenciosa). O wdisplays é a porta das
+         telas (o rótulo SEM Hz — o monitor do dono decide). O rótulo
+         "Snapshots" (9) veste a lei dos 16 da casa. -->
+    <item label="Snapshots">
       <action name="Execute" command="sh -c 'command -v btrfs-assistant >/dev/null 2&gt;&amp;1 &amp;&amp; exec btrfs-assistant || exec notify-send -a Elite -u normal Snapshots &quot;O btrfs-assistant não está instalado (AUR) — o snapper/craft-rollback seguem no terminal&quot;'" />
     </item>
     <item label="Telas">
@@ -206,65 +205,19 @@
     <item label="Preferências">
       <action name="Execute" command="craft-prefs" />
     </item>
+    <!-- E194 T7 — A ORGANIZAÇÃO LIMPA DO CARDÁPIO (a diretriz: melhorar
+         a organização do menu.xml): os blocos de comentário órfãos das
+         eras (o jogo que saiu na E191 T2 — o interruptor é o PRÓPRIO
+         botão da barra; as gavetas fuzzel de era do E106/E140 — a
+         fixação mora no botão direito do ícone da dock; o AppImages e
+         Flatpaks do E109) condensam NESTE parágrafo: o cardápio é de
+         AÇÕES DE SISTEMA, a gaveta e a dock são os endereços das
+         ferramentas, e cada item daqui é um verbo de primeira classe. -->
     <separator />
-    <!-- E109 — AppImages… e Flatpaks… SAÍRAM (a ordem do dono: menus de
-         comando não são 'pacotes realmente instalados no sistema'; a
-         integração de verdade é ferramenta especializada — a decisão
-         inteira está no comentário E109 do cabeçalho) -->
-    <!-- E106 — A GAVETA UNIFICADA (o desenho do dono, palavra por
-         palavra: 'um menu unificado… os programas… com o marcador se tá
-         ativado, habilitado ou não, para você habilitar e
-         desabilitar'). ✓ fixado · não fixado; escolher alterna e
-         reabre; ESC/clique-fora/cross-dismiss fecham o laço. E109: o
-         marcador agora é comparado POR LINHA ($1 do pin) — o newline do
-         arquivo multilinha quebrava o case e NENHUM pin acendia o ✓
-         (o dono: 'só tá detectando que o Thunar tá na dock… ele não
-         remove' — a prova do dump 181701). -->
-    <!-- E125 — os três pontinhos morrem (a ordem do dono: 'textos
-         completos sem recortes ou sem três pontinhos' — o '…' no
-         rótulo era convenção de diálogo e o dono leu como recorte;
-         todo rótulo do menu da casa agora é palavra inteira, e curto
-         o bastante para nunca tocar o cap de 200px do labwc —
-         theme.c: menu_max_width 200, o cortador do '(tela int…').
-         E140 — 'Apps da dock' SAI (a ordem do dono, dossiê 1.0-88:
-         fixar/desafixar mora no BOTÃO DIREITO do ícone da própria
-         dock — popover nativo; a gaveta fuzzel de texto com setas
-         morre inteira, o craft-pin CLI segue para quem quiser). -->
-    <separator />
-    <!-- E146 — O COMENTÁRIO RESSUSCITA: a abertura da diretriz do jogo
-         foi amputada por edição de era e o texto ficava ÓRFÃO fora de
-         tag desde o E103 (o labwc pula texto solto no parse, mas a
-         casa não entrega arquivo com membros fora de tag — XML é
-         contrato; a gramática estrita da E146 do heal o prova). -->
-    <!-- E103 → 1.0-107 — O MODO DE JOGO (a diretriz do dono: "um botão em
-         algum lugar do sistema para mexer no governor"): o craft-game é o
-         cérebro MANUAL (Ativar/Desativar conforme o estado + Status), o
-         gamemode do Feral o músculo (governor performance + GPU high +
-         inibidor idle:sleep + rollback no fim, RAM zero no idle). E106:
-         as ações DEVOLVEM feedback na tela (-u normal). -->
-        <!-- E106 — A EXECUÇÃO NATIVA (a ordem do dono: o painel do jogo
-         roda como processo gráfico NATIVO — o craft-pick é a ÚNICA
-         janela; o terminal foot preto de era, com o aviso de portal
-         e o sinal de hangup no fechar, sai da porta do dono de vez)
-         E191 T2 — O ITEM SAI DO MENU (a diretriz: o interruptor do
-         modo de jogo é o PRÓPRIO botão da barra — 1 clique liga
-         (governador performance + GPU + inibidor), o 2º desliga; o
-         craft-pick de era nunca mais é porta do jogo e o menu fica
-         o cardápio de AÇÕES DE SISTEMA de sempre) -->
-    <!-- v1.6.1: presets do idle no fuzzel, efeito imediato, sem
-         relogin. E124: 'Trava automática' entrou cortando o tempo;
-         E125: os três pontinhos morrem — a palavra fica INTEIRA.
-         1.0-109: A PALAVRA CURTA (a diretriz §2.3 da Etapa 2: o rótulo
-         veste 'Auto-suspensão' — 14 caracteres, mais curta que os 16
-         de era, cabendo com folga na largura monoespaçada do menu do
-         labwc e no menu da barra superior SEM truncar com '...').
-         1.0-94: o item abre o PAINEL NATIVO (craft-idle menu — o
-         relato do dono: 'clico e não abre nada'; o cycle mudo morre
-         como porta do menu, segue vivo no CLI). -->
-        <!-- E106 — idem: o painel da auto-suspensão roda NATIVO (sem
-         foot atrás; o craft-pick é a única janela e a escolha vale na
-         hora) -->
-<item label="Auto-suspensão">
+    <!-- A AUTO-SUSPENSÃO (o preset do idle no painel nativo da casa —
+         craft-idle menu: a escolha vale na hora, sem relogin; o rótulo
+         'Auto-suspensão' de 14 caracteres veste a lei dos 16) -->
+    <item label="Auto-suspensão">
       <action name="Execute" command="craft-idle menu" />
     </item>
     <separator />

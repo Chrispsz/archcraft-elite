@@ -511,11 +511,18 @@ fn entrega_css_swaync(alvo: &str) -> bool {
     {
         return false;
     }
-    let corpo = std::fs::read_to_string("/etc/skel/.config/swaync/style.css")
-        .ok()
-        .filter(|t| !t.trim().is_empty())
+    // E194 T7 — O MESTRE DO PACOTE PRIMEIRO (a cura do caminho: o mestre
+    // vivo da casa mora em /usr/local/share/elite/swaync/ — SEMPRE
+    // presente no rig INSTALADO, instalado pela esteira do pacote; o
+    // /etc/skel de era só existe na Live/ISO e o rig instalado caía no
+    // fallback EMBUTIDO — uma folha MINIMAL em vez da pele INTEIRA da
+    // casa; o caminho certo veste a paleta de verdade)
+    let mestre = ["/usr/local/share/elite/swaync/style.css", "/etc/skel/.config/swaync/style.css"]
+        .iter()
+        .filter_map(|c| std::fs::read_to_string(c).ok())
+        .find(|t| !t.trim().is_empty())
         .unwrap_or_else(|| CSS_SWAYNC_CASA.to_string());
-    elite_core::persist::write_atomic(std::path::Path::new(alvo), corpo.as_bytes()).is_ok()
+    elite_core::persist::write_atomic(std::path::Path::new(alvo), mestre.as_bytes()).is_ok()
 }
 
 /// E190 T2 — ENTREGA O CONFIG.JSON DO SWAYNC NO $HOME (a colisão D-Bus
@@ -537,9 +544,12 @@ fn entrega_conf_swaync(alvo: &str) -> bool {
     {
         return false;
     }
-    let mestre = std::fs::read_to_string("/etc/skel/.config/swaync/config.json")
-        .ok()
-        .filter(|t| serde_json::from_str::<serde_json::Value>(t).is_ok());
+    // E194 T7 — O MESTRE DO PACOTE PRIMEIRO (o mesmo caminho do CSS: o
+    // par inteiro nasce do /usr/local/share/elite/swaync/ de sempre)
+    let mestre = ["/usr/local/share/elite/swaync/config.json", "/etc/skel/.config/swaync/config.json"]
+        .iter()
+        .map(|c| std::fs::read_to_string(c).ok())
+        .find_map(|t| t.filter(|t| serde_json::from_str::<serde_json::Value>(t).is_ok()));
     let corpo = match mestre {
         Some(t) => t,
         None => CONF_SWAYNC_CASA.to_string(),

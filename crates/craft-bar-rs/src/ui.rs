@@ -542,6 +542,22 @@ fn build(app: &gtk::Application) {
             abre_calendario(&st, &btn);
         });
     }
+    // E194 T7 — O DISPARADOR ACESO ENQUANTO O CARDÁPIO VIVE (a diretriz:
+    // iluminar em roxo o ícone que abriu o menu — o relógio veste o .on
+    // enquanto o calendário está na tela, o MESMO assento do ⏻)
+    {
+        let btn = btn_clock.clone();
+        st.borrow()
+            .menu_cal
+            .win()
+            .connect_notify_local(Some("is-active"), move |w, _| {
+                if w.is_active() {
+                    btn.add_css_class("on");
+                } else {
+                    btn.remove_css_class("on");
+                }
+            });
+    }
     centro.append(&btn_clock);
 
     // ── DIREITA (E147 — o contrato mouse-first: game → player → áudio →
@@ -1356,9 +1372,12 @@ fn monta_menu_sessao(st: &Rc<RefCell<State>>) -> gtk::Box {
     // E191 T3 — O CABEÇALHO DE ORIGEM (a diretriz: o cardápio NOMEIA a
     // mãe que o abriu — o texto-dim no topo do #menuwin aponta a
     // origem do gesto; quem lê sabe ONDE está antes do primeiro item)
+    // E194 T7 — O CABEÇALHO DE SESSÃO EM DESTAQUE (a diretriz:
+    // centralizar e dar destaque limpo — o nome do cardápio CENTRALIZADO
+    // no topo, #f8fafc, o rótulo da mãe que abre o cardápio)
     {
         let cab = gtk::Label::new(Some("Sessão"));
-        cab.set_halign(gtk::Align::Start);
+        cab.set_halign(gtk::Align::Center);
         cab.set_widget_name("menu-cabecalho");
         corpo.append(&cab);
         let sep = gtk::Separator::new(gtk::Orientation::Horizontal);

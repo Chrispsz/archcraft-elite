@@ -202,13 +202,12 @@
 /* E191 T3 — O CABEÇALHO DE ORIGEM (o cardápio nomeia a mãe que o
  * abriu — o texto-dim aponta a origem do gesto) */
 #menuwin #menu-cabecalho {
-  color: @elite-text-dim;
-  font-size: 11px;
+  color: @elite-text-bright;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  margin-top: 2px;
-  margin-bottom: 2px;
-  margin-left: 4px;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+  margin-bottom: 4px;
 }
 #dockbox button:focus,
 #dockbox button:focus-visible {
@@ -385,6 +384,17 @@
   font-weight: 600;
 }
 #pickwin entry { background: @elite-surface; color: @elite-text; border-radius: 8px; }
+/* E194 T7 — O HOVER ÚNICO DO ITEM (a diretriz: fundo ÚNICO legível — os
+ * menus do craft-idle/craft-net pintavam DUAS cores sobrepostas: o
+ * `#pickwin button:hover` de cima casava o botão DE DENTRO do row e as
+ * DUAS superfícies (grafite do botão + acento do row) empilhavam): o
+ * botão DENTRO do row é TRANSPARENTE em todo estado — o ROW é o único
+ * que pinta, a regra da casa do 1.0-110 T5 vestida de verdade */
+#pickwin list row button:hover,
+#pickwin list row button:active,
+#pickwin list row button:checked {
+  background: transparent;
+}
 /* E194 T4 — o rótulo de seção do seletor de rede (o cabeçalho discreto
  * da casa: texto-dim, 11px, peso 700 — a MESMA gramática do
  * #menu-cabecalho; 'Cabo (Ethernet)' · 'Wi-Fi') */
