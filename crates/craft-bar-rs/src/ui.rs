@@ -138,10 +138,16 @@ enum Msg {
     /// cada evento do PipeWire — a barra sem belts veste o ícone e o
     /// percentual do push, zero wpctl por cadência).
     AudioBus(elite_core::AudioState),
-    /// (estado, essid, rádio do Wi-Fi) da rede — 1.0-110 T1: a fonte
-    /// VIVA é o push do daemon (BusMsg::Network por evento do NM); o
-    /// assento é PERSISTENTE por desenho.
-    Rede(EstadoRede, Option<String>, Option<bool>),
+    /// (estado, essid, rádio do Wi-Fi, interface, IP) da rede — 1.0-110
+    /// T1: a fonte VIVA é o push do daemon (BusMsg::Network por evento do
+    /// NM); o assento é PERSISTENTE por desenho. E194 T4 — a FOTO
+    /// COMPLETA (iface + IP) viaja no MESMO quadro (o tooltip fala
+    /// interface · rede · IP).
+    Rede(EstadoRede, Option<String>, Option<bool>, Option<String>, Option<String>),
+    /// E194 T4 — O ASSENTO .on DO SELETOR DE REDE (a coveira do craft-net
+    /// fala pela PONTE quando o filho morre: true = um seletor VIVE, o
+    /// ícone disparador segue aceso; a thread NUNCA toca GTK — a lei)
+    RedeOn(bool),
     /// Powered do adaptador (None = bluetoothctl ausente/sem adaptador;
     /// o fio do daemon é a fonte de sempre: o BlueZ PropertiesChanged).
     Bt(Option<bool>),
@@ -203,6 +209,10 @@ struct State {
     minuto_desenhado: u32,
     rede: EstadoRede,
     essid: Option<String>,
+    /// E194 T4 — a FOTO da rede viva (iface + IP da conexão ativa — o
+    /// tooltip do dono fala interface, rede e IP)
+    rede_iface: Option<String>,
+    rede_ip: Option<String>,
     /// 1.0-110 T5 — O TÍTULO DA FAIXA VIVA (o juízo da micro-animação:
     /// a troca de faixa acorda o pulso de opacity de 140ms da pílula —
     /// o título IGUAL não anima nada).
@@ -394,6 +404,8 @@ fn build(app: &gtk::Application) {
                                     },
                                     n.label,
                                     None,
+                                    n.iface,
+                                    n.ip,
                                 ));
                             }
                             _ => {} // os outros domínios não são da barra
@@ -426,6 +438,8 @@ fn build(app: &gtk::Application) {
         minuto_desenhado: u32::MAX,
         rede: EstadoRede::Desligado,
         essid: None,
+        rede_iface: None,
+        rede_ip: None,
         media_titulo: None,
         bus_cli: Rc::new(RefCell::new(None)),
         menu_cal: craft_tools::MenuCamada::novo("craft-calendario"),
@@ -743,30 +757,68 @@ fn build(app: &gtk::Application) {
         // A REDE PERSISTENTE (a cura A4: o botão NUNCA sai — Cabo/
         // Wi-Fi/Desligado com ÍCONE GTK SEMPRE). 1.0-110 T1/T4 — O
         // ESTADO é o PUSH do daemon (BusMsg::Network por evento do NM:
-        // plug/unplug veste <500ms, zero belt de nmcli). E191 T4 — O MAPA
-        // DAS FERRAMENTAS DEDICADAS: ESQUERDO e MEIO abrem o
-        // nm-connection-editor SOB DEMANDA (a GUI COMPLETA da diretriz:
-        // senha de Wi-Fi, VPN/DNS, ligar/desligar perfis — o pacote
-        // network-manager-applet fornece o editor SEM o nm-applet
-        // residente: o editor abre, faz o serviço e MORRE); o DIREITO
-        // alterna SÓ O QUE ESTÁ ATIVO — o kind do fio decide: Ethernet
-        // ativa alterna APENAS o cabo (nmcli device disconnect/connect
-        // do par guardado — o ícone de Ethernet fica, NUNCA a animação
-        // de Wi-Fi, NUNCA o rádio do sem fio); Wi-Fi ativo (ou sem
-        // cabo) alterna APENAS o RÁDIO Wi-Fi (nmcli radio wifi off/on
-        // — a placa física E o LED apagam). A notificação do swaync
-        // confirma o gesto.
+        // plug/unplug veste <500ms, zero belt de nmcli). E194 T4 — O
+        // POPOVER NATIVO SOB DEMANDA (a diretriz: o esquerdo abre o
+        // SELETOR da casa — o craft-net, 0 MiB residente quando fechado:
+        // seção Cabo (Conectar/Desconectar), o switch do Wi-Fi
+        // Ativo/Inativo, as redes escaneadas com sinal/cadeado e a senha
+        // INLINE — a gaveta 'Redes' abre a MESMA interface); o MEIO
+        // abre o nm-connection-editor (a GUI COMPLETA de VPN/DNS — o
+        // pacote network-manager-applet fornece SEM o nm-applet
+        // residente); o DIREITO alterna SÓ O QUE ESTÁ ATIVO — o kind do
+        // fio decide: Ethernet ativa alterna APENAS o cabo (nmcli device
+        // disconnect/connect do par guardado — o ícone de Ethernet fica,
+        // NUNCA a animação de Wi-Fi, NUNCA o rádio do sem fio); Wi-Fi
+        // ativo (ou sem cabo) alterna APENAS o RÁDIO Wi-Fi (nmcli radio
+        // wifi off/on — a placa física E o LED apagam). A notificação do
+        // swaync confirma o gesto.
+        btn_rede.set_widget_name("netbtn");
         btn_rede.set_has_frame(false);
         btn_rede.set_child(Some(&rede_img));
         btn_rede.set_tooltip_text(Some(
-            "Rede — clique: conexões (nm-connection-editor) · direito: ligar/desligar o que está ativo",
+            "Rede — clique: redes (Cabo/Wi-Fi) · direito: ligar/desligar o que está ativo",
         ));
         {
+            let btn = btn_rede.clone();
             btn_rede.connect_clicked(move |_| {
-                // E191 T4 — o editor DEDICADO sob demanda (a thread própria
-                // do solta: a barra NUNCA bloqueia no gesto; sem applet
-                // residente — o bin abre, serve e morre)
-                solta(&["nm-connection-editor"]);
+                // E194 T4 — O SELETOR NATIVO ANCORADO ABAIXO DO ÍCONE:
+                // o centro do botão no MONITOR viaja no argv (a barra é a
+                // faixa INTEIRA do topo — o compute_bounds da casa), o
+                // craft-net cola 4px ABAIXO da barra; o MESMO binário da
+                // gaveta 'Redes' (a MESMA interface em qualquer porta).
+                // O assento .on acende ENQUANTO o seletor vive (a coveira
+                // espera o filho; o eco do toggle de IGUAL título mata a
+                // instância velha e a coveira acorda — o /proc decide se
+                // um craft-net NOVO renasceu na hora, o assento nunca
+                // mente o estado)
+                let ancora = ancor_da_barra(&btn);
+                let mut argv = vec!["craft-net".to_string()];
+                if let Some((cx, y)) = ancora {
+                    argv.push("--ancora".into());
+                    argv.push(format!("{cx},{y}"));
+                }
+                btn.add_css_class("on");
+                let _ = std::thread::Builder::new()
+                    .name("elite-coveira-rede".into())
+                    .spawn(move || {
+                        if let Ok(mut filho) = Command::new(&argv[0])
+                            .args(&argv[1..])
+                            .stdin(Stdio::null())
+                            .stdout(Stdio::null())
+                            .stderr(Stdio::null())
+                            .process_group(0)
+                            .spawn()
+                        {
+                            let _ = filho.wait();
+                        }
+                        // o filho MORREU: o toggle de IGUAL título mata a
+                        // instância velha e um NOVO craft-net pode ter
+                        // nascido no MESMO instante — a carência de 200ms
+                        // e o /proc são o juiz do assento; a thread NUNCA
+                        // toca GTK: o veredito veste pela PONTE (idle)
+                        std::thread::sleep(Duration::from_millis(200));
+                        entrega(Msg::RedeOn(craft_net_vivo()));
+                    });
             });
         }
         {
@@ -1236,6 +1288,38 @@ fn abre_calendario(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     st.borrow().menu_cal.alterna(btn, false); // a mãe mora no TOPO: o card desce
 }
 
+/// E194 T4 — O CENTRO DO BOTÃO NO MONITOR (a âncora do craft-net: a
+/// barra é a faixa INTEIRA do topo ancorada em 0,0 do output — o
+/// compute_bounds na janela É a coordenada do monitor; o y é o fundo da
+/// barra + o respiro de 4px da casa, o MESMO cálculo do posiciona_menu
+/// da fundação aqui para um processo FILHO com janela própria).
+fn ancor_da_barra(btn: &gtk::Button) -> Option<(i32, i32)> {
+    let raiz: gtk::Window = btn.native()?.downcast::<gtk::Window>().ok()?;
+    let b = btn.compute_bounds(&raiz)?;
+    Some((b.x() as i32 + b.width() as i32 / 2, ALTURA + 4))
+}
+
+/// E194 T4 — HÁ UM CRAFT-NET VIVO? (o /proc é o juiz do assento .on da
+/// rede: a carência da coveira pergunta AQUI depois da morte do filho —
+/// o toggle de IGUAL título substitui a instância na hora e o assento
+/// segue aceso enquanto o NOVO viver; a varredura é um passe ÚNICO por
+/// evento de morte, nunca um tick).
+fn craft_net_vivo() -> bool {
+    let Ok(dir) = std::fs::read_dir("/proc") else { return false };
+    for e in dir.flatten() {
+        let nome = e.file_name();
+        if nome.to_string_lossy().parse::<i32>().is_err() {
+            continue; // não é pid
+        }
+        if let Ok(c) = std::fs::read_to_string(format!("/proc/{}/comm", nome.to_string_lossy())) {
+            if c.trim() == "craft-net" {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// 1.0-110 T3 — O CARDÁPIO ENXUTO (a diretriz: o popover do ⏻ contém
 /// EXCLUSIVAMENTE as 5 ações de sessão — o bloco legado de atalhos de
 /// 1.0-108 e o separador órfão MORREM AQUI: Modo de jogo, Auto-suspensão,
@@ -1479,13 +1563,34 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 ),
             );
         }
-        Msg::Rede(estado, essid, radio) => {
+        Msg::Rede(estado, essid, radio, iface, ip) => {
             let mut s = st.borrow_mut();
             s.rede = estado;
             s.essid = essid.clone();
             s.wifi_radio = radio;
+            s.rede_iface = iface.clone();
+            s.rede_ip = ip.clone();
             s.rede_img.set_icon_name(Some(icone_rede(estado)));
-            veste_tooltip(&s.btn_rede, &tooltip_rede(estado, essid.as_deref(), radio));
+            // E194 T4 — O ÍCONE QUE LÊ A CONEXÃO ATIVA (a diretriz:
+            // priorizar a conexão ativa — cabo OU Wi-Fi — com o ícone
+            // ILUMINADO em branco quando conectado via cabo, com sinal
+            // quando em Wi-Fi e APAGADO apenas quando offline): o
+            // estado do FIO veste a classe (a gramática R6 da casa — o
+            // CSS decide a cor, nunca inline)
+            match estado {
+                EstadoRede::Desligado => {
+                    s.btn_rede.add_css_class("apagado");
+                    s.btn_rede.remove_css_class("vivo");
+                }
+                _ => {
+                    s.btn_rede.remove_css_class("apagado");
+                    s.btn_rede.add_css_class("vivo");
+                }
+            }
+            veste_tooltip(
+                &s.btn_rede,
+                &tooltip_rede(estado, essid.as_deref(), radio, iface.as_deref(), ip.as_deref()),
+            );
         }
         Msg::Bt(estado) => {
             let s = st.borrow_mut();
@@ -1547,6 +1652,16 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 None => {
                     s.btn_player.set_visible(false);
                 }
+            }
+        }
+        Msg::RedeOn(aceso) => {
+            // E194 T4 — o assento do seletor da rede (o ícone disparador
+            // acende enquanto o craft-net vive — a coveira decidiu no /proc)
+            let s = st.borrow_mut();
+            if aceso {
+                s.btn_rede.add_css_class("on");
+            } else {
+                s.btn_rede.remove_css_class("on");
             }
         }
         Msg::BusGame(ativa) => {

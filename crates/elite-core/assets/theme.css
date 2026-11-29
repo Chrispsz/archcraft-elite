@@ -131,6 +131,18 @@
   border-radius: 8px;
   transition: background 140ms ease;
 }
+/* E194 T4 — A CONEXÃO ATIVA LÊ-SE NO ÍCONE DA REDE (a diretriz:
+ * priorizar a conexão ativa — cabo OU Wi-Fi — com o ícone ILUMINADO em
+ * branco quando conectado via cabo, com sinal quando em Wi-Fi e
+ * APAGADO apenas quando offline; a classe do estado do fio veste, o
+ * CSS decide a cor — a gramática R6 da casa). */
+#barbox #netbtn.vivo image { color: @elite-text-bright; }
+#barbox #netbtn.apagado image { color: @elite-off; }
+/* E194 T7 — O DISPARADOR ACESO ENQUANTO O MENU/SELETOR VIVE (a
+ * diretriz: iluminar em roxo o ícone que abriu o cardápio — o .on veste
+ * o ACENTO SUAVE no ícone do disparador; o #gamebtn.on segue com o
+ * BADGE de assento inteiro de sempre). */
+#barbox button.on image { color: @elite-accent-strong; }
 /* 1.0-106 — O SINO DO DND MORREU COM A CENTRAL (o relógio é
  * hora/calendário; nenhum ícone de notificador habita a barra). */
 /* 1.0-109 §2.3 — OS GRUPOS DA FAIXA LIDOS DE LONGE (a diretriz: Mídia ·
@@ -362,6 +374,19 @@
   font-weight: 600;
 }
 #pickwin entry { background: @elite-surface; color: @elite-text; border-radius: 8px; }
+/* E194 T4 — o rótulo de seção do seletor de rede (o cabeçalho discreto
+ * da casa: texto-dim, 11px, peso 700 — a MESMA gramática do
+ * #menu-cabecalho; 'Cabo (Ethernet)' · 'Wi-Fi') */
+#pickwin label#secao {
+  color: @elite-text-dim;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-top: 8px;
+}
+/* E194 T4 — o switch Ativo/Inativo do rádio (a gramática R4 da casa:
+ * ligado veste o acento) */
+#pickwin switch:checked { background: @elite-accent; }
 
 /* ── 1.0-109 §2.1 · O MENU DE CAMADA (o menu do clique direito da dock e
  * os popups da barra vestem a camada Overlay — SEMPRE acima da gaveta do

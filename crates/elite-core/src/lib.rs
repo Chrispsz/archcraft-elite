@@ -100,11 +100,21 @@ pub struct MediaState {
 }
 
 /// Rede: o botão NUNCA desaparece — estado offline é um estado tipado.
+/// E194 T4 — a FOTO COMPLETA para o tooltip do dono (interface · rede ·
+/// IP): o censo do daemon coleta o nome da interface e o primeiro IPv4
+/// da conexão ativa (os campos nascem com `default` — o fio tolera o
+/// daemon velho e vice-versa, a lei dos campos novos da casa).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct NetworkState {
     pub kind: NetworkKind,
     /// rótulo humano (a casa nunca mostra 'enp7s0'/'wlan0' cru)
     pub label: Option<String>,
+    /// a interface da conexão ativa (E194 T4 — o tooltip fala 'enp7s0')
+    #[serde(default)]
+    pub iface: Option<String>,
+    /// o primeiro IPv4 da conexão ativa (E194 T4 — o tooltip fala o IP)
+    #[serde(default)]
+    pub ip: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -329,9 +339,21 @@ mod tests {
 
     #[test]
     fn rede_offline_e_um_estado_tipado_e_nao_um_botao_sumido() {
-        let st = NetworkState { kind: NetworkKind::Offline, label: None };
+        let st = NetworkState {
+            kind: NetworkKind::Offline,
+            label: None,
+            iface: None,
+            ip: None,
+        };
         let json = serde_json::to_string(&BusMsg::Network(st)).unwrap();
         assert!(json.contains("offline"));
+        // E194 T4 — o fio tolera o daemon VELHO sem a foto nova (os
+        // campos iface/ip nascem `default`: o leitor novo não quebra com
+        // o papel de era — a lei dos campos novos da casa)
+        let velho = r#"{"t":"network","kind":"cabo","label":"Cabo"}"#;
+        let st: NetworkState = serde_json::from_str(velho).unwrap();
+        assert_eq!(st.kind, NetworkKind::Cabo);
+        assert!(st.iface.is_none() && st.ip.is_none(), "o papel de era veste sem a foto");
     }
 
     #[test]

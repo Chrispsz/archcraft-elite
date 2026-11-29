@@ -57,6 +57,11 @@ pub struct DispositivoNm {
     pub estado: u32,
     /// o rótulo da conexão ativa (nome do cabo de casa / SSID do Wi-Fi)
     pub rotulo: Option<String>,
+    /// E194 T4 — a interface do dispositivo ('enp7s0'/'wlp5s0' — a casa
+    /// nunca VESTE o nome cru no ícone, mas o TOOLTIP do dono fala dele)
+    pub iface: Option<String>,
+    /// E194 T4 — o primeiro IPv4 da conexão ativa (o tooltip da barra)
+    pub ip: Option<String>,
 }
 
 /// A CONSTANTE do NM no fio (nm-device.h: NM_DEVICE_STATE_ACTIVATED —
@@ -71,6 +76,8 @@ pub const NM_TIPO_WIFI: u32 = 2;
 /// caminho de menor dúvida, o Wi-Fi não rouba o assento de quem tem
 /// fio), senão o Wi-Fi ativo veste o SSID no rótulo, senão o Offline
 /// tipado (o botão NUNCA desaparece — estado offline é um estado).
+/// E194 T4 — o vencedor carrega a FOTO COMPLETA (iface + IP da
+/// conexão ativa — o tooltip do dono fala interface, rede e IP).
 pub fn julga_dispositivos(devs: &[DispositivoNm]) -> NetworkState {
     let mut wifi: Option<&DispositivoNm> = None;
     for d in devs {
@@ -82,6 +89,8 @@ pub fn julga_dispositivos(devs: &[DispositivoNm]) -> NetworkState {
             return NetworkState {
                 kind: NetworkKind::Cabo,
                 label: d.rotulo.clone().filter(|r| !r.is_empty()),
+                iface: d.iface.clone().filter(|r| !r.is_empty()),
+                ip: d.ip.clone().filter(|r| !r.is_empty()),
             };
         }
         if d.tipo == NM_TIPO_WIFI && wifi.is_none() {
@@ -92,8 +101,15 @@ pub fn julga_dispositivos(devs: &[DispositivoNm]) -> NetworkState {
         Some(d) => NetworkState {
             kind: NetworkKind::Wifi,
             label: d.rotulo.clone().filter(|r| !r.is_empty()),
+            iface: d.iface.clone().filter(|r| !r.is_empty()),
+            ip: d.ip.clone().filter(|r| !r.is_empty()),
         },
-        None => NetworkState { kind: NetworkKind::Offline, label: None },
+        None => NetworkState {
+            kind: NetworkKind::Offline,
+            label: None,
+            iface: None,
+            ip: None,
+        },
     }
 }
 
@@ -141,15 +157,21 @@ fn censo(c: &zbus::blocking::Connection) -> Option<NetworkState> {
             .get("State")
             .and_then(|v| v.downcast_ref::<u32>().ok())
             .unwrap_or(0);
+        // E194 T4 — a INTERFACE do dispositivo (o tooltip fala 'enp7s0')
+        let iface = tudo
+            .get("Interface")
+            .and_then(|v| v.downcast_ref::<String>().ok())
+            .filter(|i| !i.is_empty());
         // o RÓTULO da conexão ativa (o Id do ActiveConnection — o nome
         // humano: 'Cabo de casa' ou o SSID; sem conexão ativa o rótulo
-        // é None e o juízo veste o default da casa)
-        let rotulo = if estado == NM_ATIVADO {
-            rotulo_da_conexao(c, &tudo)
+        // é None e o juízo veste o default da casa) E o IP de IPv4 da
+        // conexão (E194 T4 — o primeiro endereço do Ip4Address)
+        let (rotulo, ip) = if estado == NM_ATIVADO {
+            (rotulo_da_conexao(c, &tudo), ip_da_conexao(c, &tudo))
         } else {
-            None
+            (None, None)
         };
-        lista.push(DispositivoNm { tipo, estado, rotulo });
+        lista.push(DispositivoNm { tipo, estado, rotulo, iface, ip });
     }
     Some(julga_dispositivos(&lista))
 }
@@ -181,6 +203,55 @@ fn rotulo_da_conexao(
         )
         .ok()?;
     id.downcast_ref::<String>().ok()
+}
+
+/// E194 T4 — O PRIMEIRO IPv4 da conexão ativa do dispositivo: o
+/// ActiveConnection carrega o Ip4Config cuja AddressData entrega o par
+/// (address, prefix) — o primeiro endereço vira o IP do tooltip da
+/// barra. None honesto em qualquer falha do caminho (VPN/IPv6-only/
+/// DHCP pendente — o tooltip simplesmente fala menos).
+fn ip_da_conexao(
+    c: &zbus::blocking::Connection,
+    tudo: &HashMap<String, OwnedValue>,
+) -> Option<String> {
+    let ativa = tudo.get("ActiveConnection")?;
+    let caminho_ac = ativa
+        .downcast_ref::<zbus::zvariant::ObjectPath>()
+        .ok()?
+        .to_string();
+    let ac = zbus::blocking::Proxy::new(
+        c,
+        "org.freedesktop.NetworkManager",
+        caminho_ac,
+        "org.freedesktop.DBus.Properties",
+    )
+    .ok()?;
+    let cfg: zbus::zvariant::OwnedValue = ac
+        .call::<_, _, zbus::zvariant::OwnedValue>(
+            "Get",
+            &("org.freedesktop.NetworkManager.Connection.Active", "Ip4Config"),
+        )
+        .ok()?;
+    let caminho_ip4 = cfg
+        .downcast_ref::<zbus::zvariant::ObjectPath>()
+        .ok()?
+        .to_string();
+    if caminho_ip4 == "/" {
+        return None; // sem Ip4Config (IPv6-only/pendente — honesto)
+    }
+    let ip4 = zbus::blocking::Proxy::new(
+        c,
+        "org.freedesktop.NetworkManager",
+        caminho_ip4,
+        "org.freedesktop.DBus.Properties",
+    )
+    .ok()?;
+    let dados: Vec<HashMap<String, zbus::zvariant::OwnedValue>> = ip4
+        .call::<_, _, _>("Get", &("org.freedesktop.NetworkManager.IP4Config", "AddressData"))
+        .ok()?;
+    let primeiro = dados.first()?;
+    let endereco = primeiro.get("address")?;
+    endereco.downcast_ref::<String>().ok()
 }
 
 /// A THREAD: o ouvidor NM. Nasce com o CENSO (o frame 0 da barra já
@@ -247,7 +318,29 @@ mod tests {
     use super::*;
 
     fn dev(tipo: u32, estado: u32, rotulo: Option<&str>) -> DispositivoNm {
-        DispositivoNm { tipo, estado, rotulo: rotulo.map(str::to_string) }
+        DispositivoNm {
+            tipo,
+            estado,
+            rotulo: rotulo.map(str::to_string),
+            iface: None,
+            ip: None,
+        }
+    }
+
+    fn dev_com_foto(
+        tipo: u32,
+        estado: u32,
+        rotulo: Option<&str>,
+        iface: Option<&str>,
+        ip: Option<&str>,
+    ) -> DispositivoNm {
+        DispositivoNm {
+            tipo,
+            estado,
+            rotulo: rotulo.map(str::to_string),
+            iface: iface.map(str::to_string),
+            ip: ip.map(str::to_string),
+        }
     }
 
     #[test]
@@ -302,5 +395,54 @@ mod tests {
         // — o juízo prova que o tipo alheio nunca veste nada sozinho
         let st = julga_dispositivos(&[dev(13 /* NM_DEVICE_TYPE_BRIDGE */, NM_ATIVADO, Some("br0"))]);
         assert_eq!(st.kind, NetworkKind::Offline);
+    }
+
+    #[test]
+    fn e194_a_foto_completa_do_vencedor_iface_e_ip_no_tooltip() {
+        // E194 T4 — o tooltip do dono fala INTERFACE, REDE e IP: o
+        // vencedor do juízo carrega a foto completa da conexão ativa
+        // (a evidência do dump: 'enp7s0:ethernet:connected' enquanto a
+        // barra mostrava o ícone de Wi-Fi desconectado — o tooltip
+        // honesto nomeia os três)
+        let st = julga_dispositivos(&[
+            dev_com_foto(
+                NM_TIPO_WIFI,
+                NM_ATIVADO,
+                Some("MinhaRede"),
+                Some("wlp5s0"),
+                Some("192.168.1.42"),
+            ),
+            dev_com_foto(
+                NM_TIPO_ETHERNET,
+                NM_ATIVADO,
+                Some("Cabo de casa"),
+                Some("enp7s0"),
+                Some("192.168.0.10"),
+            ),
+        ]);
+        assert_eq!(st.kind, NetworkKind::Cabo);
+        assert_eq!(st.iface.as_deref(), Some("enp7s0"));
+        assert_eq!(st.ip.as_deref(), Some("192.168.0.10"));
+        // sem cabo, o Wi-Fi veste a foto DELE
+        let st = julga_dispositivos(&[dev_com_foto(
+            NM_TIPO_WIFI,
+            NM_ATIVADO,
+            Some("MinhaRede"),
+            Some("wlp5s0"),
+            Some("192.168.1.42"),
+        )]);
+        assert_eq!(st.kind, NetworkKind::Wifi);
+        assert_eq!(st.iface.as_deref(), Some("wlp5s0"));
+        assert_eq!(st.ip.as_deref(), Some("192.168.1.42"));
+        // offline: sem foto nenhuma (o tooltip fala menos, nunca mente)
+        let st = julga_dispositivos(&[dev_com_foto(
+            NM_TIPO_ETHERNET,
+            30,
+            None,
+            Some("enp7s0"),
+            None,
+        )]);
+        assert_eq!(st.kind, NetworkKind::Offline);
+        assert!(st.iface.is_none() && st.ip.is_none());
     }
 }

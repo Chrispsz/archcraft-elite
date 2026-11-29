@@ -467,13 +467,13 @@ file_has "rede: a lei desceu para a fundação (elite-core::rede — a ethernet 
 file_has "rede: a queda é o nmcli device disconnect (NUNCA ip link set down)" "crates/elite-core/src/rede.rs" '["device", "disconnect"]'
 file_has "rede: a lista das redes Wi-Fi com sinal e cadeado (o parser do seletor)" "crates/elite-core/src/rede.rs" 'pub fn redes_wifi'
 file_has "rede: o last-net.state guarda o par (DEVICE, CONNECTION) da volta" "crates/elite-core/src/rede.rs" 'pub fn conteudo_last_net'
-file_has "net: o seletor de 1 clique nasce na família (Ethernet + Wi-Fi + editor)" "crates/craft-tools/src/bin/craft-net.rs" 'Gerenciador de Rede'
+file_has "net E194: a gaveta 'Redes' abre a MESMA interface do clique da barra (o seletor nativo — a mesma cara em qualquer porta)" "crates/craft-tools/src/bin/craft-net.rs" 'abre a MESMA interface'
 file_has "net: as redes Wi-Fi próximas com o rescan auto da diretriz" "crates/craft-tools/src/bin/craft-net.rs" '"--rescan"'
 file_has "net: a senha em diálogo LIMPO apenas para a protegida sem perfil salvo" "crates/craft-tools/src/bin/craft-net.rs" 'tem_perfil_salvo'
 file_has "net: o toggle da Ethernet veste a LEI DA CONEXÃO PRINCIPAL da fundação" "crates/craft-tools/src/bin/craft-net.rs" 'alterna_conexao_principal'
 file_has "net: a janela veste a MESMA camada do pick (Overlay · exclusiva · centralizada)" "crates/craft-tools/src/bin/craft-net.rs" 'janela_camada(app, "pickwin", "Rede", "craft-net")'
 file_has "net: a entrada Redes mora na grade (o editor dedicado da casa)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Name=Redes'
-file_has "net E191: a entrada aponta para o nm-connection-editor (a MESMA GUI do clique da barra)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Exec=nm-connection-editor'
+file_has "net E194: a entrada aponta para o SELETOR NATIVO (a MESMA interface do clique da barra — craft-net)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'Exec=craft-net'
 file_has "net: a entrada da grade é VISÍVEL (NoDisplay=false — o editor de era nascia escondido)" "$AIROOTFS/usr/local/share/applications/craft-net.desktop" 'NoDisplay=false'
 file_has "net: o craft-net embarca no pacote (o bin compilado da família)" "crates/craft-tools/Cargo.toml" 'name = "craft-net"'
 file_has "bar: o estado da lei mora na FUNDAÇÃO (conexao_principal: ethernet vence — 1.0-109, uma lei só)" "crates/elite-core/src/rede.rs" 'pub fn conexao_principal'
@@ -1365,6 +1365,21 @@ file_has "dock E194: a abertura com a seta pela MESMA geometria do posicionament
 file_has "dock E194: o posicionamento devolve a geometria (uma verdade só — o menu e a seta no MESMO centro)" "crates/craft-tools/src/lib.rs" ') -> Option<(f64, i32, i32)> {'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
 file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiroso sepultado da folha mestra)" "crates/elite-core/assets/theme.css" 'as regras .other-workspace'
+# T4 — A REDE NATIVA NA TOP BAR E A GAVETA (a evidência do dump:
+# 'enp7s0:ethernet:connected' enquanto a barra mostrava o ícone de
+# Wi-Fi desconectado — a diretriz: popover nativo sob demanda, 0 MiB
+# residente, com Cabo + switch do rádio + redes com senha inline):
+file_has "rede E194: o ESQUERDO abre o SELETOR NATIVO da casa (craft-net ancorado abaixo do ícone — 0 MiB residente)" "crates/craft-bar-rs/src/ui.rs" '"--ancora"'
+file_has "rede E194: o assento .on do seletor pela PONTE (a coveira nunca toca GTK da thread)" "crates/craft-bar-rs/src/ui.rs" 'entrega(Msg::RedeOn(craft_net_vivo()));'
+file_has "rede E194: o ícone LÊ a conexão ativa (.vivo iluminado · .apagado offline — a gramática R6)" "crates/elite-core/assets/theme.css" '#netbtn.vivo image'
+file_has "rede E194: a FOTO COMPLETA no contrato (iface + IP com serde default — o fio tolera o daemon velho)" "crates/elite-core/src/lib.rs" 'pub ip: Option<String>'
+file_has "rede E194: o censo do daemon coleta a interface e o IPv4 da conexão ativa (o tooltip fala os três)" "crates/elite-daemon/src/network.rs" 'fn ip_da_conexao'
+file_has "rede E194: a gaveta 'Redes' abre a MESMA interface do clique da barra (Exec=craft-net)" "elite/airootfs/usr/local/share/applications/craft-net.desktop" 'Exec=craft-net'
+file_has "net E194: o switch Ativo/Inativo do rádio Wi-Fi (a placa e o LED)" "crates/craft-tools/src/bin/craft-net.rs" 'radio", "wifi", cmd'
+file_has "net E194: a senha INLINE na própria linha da rede (o diálogo modal de era morre)" "crates/craft-tools/src/bin/craft-net.rs" 'A SENHA INLINE'
+file_has "net E194: a seção Cabo (Ethernet) com o cabeçalho da casa" "crates/craft-tools/src/bin/craft-net.rs" 'rotulo_secao("Cabo (Ethernet)")'
+file_has "net E194: a âncora da barra no argv do seletor (--ancora cx,y — colado 4px abaixo da barra)" "crates/craft-tools/src/bin/craft-net.rs" 'fn parse_ancora'
+file_has "net E194: o rodapé DISCRETO das configurações avançadas (a porta de fundo da casa)" "crates/craft-tools/src/bin/craft-net.rs" 'Configurações avançadas…'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

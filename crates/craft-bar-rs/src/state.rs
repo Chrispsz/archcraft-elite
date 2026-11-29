@@ -292,16 +292,33 @@ pub fn icone_rede(e: EstadoRede) -> &'static str {
 /// 1.0-106 — O MAPA NOVO DO CLIQUE (a ordem do dono: esquerdo é o
 /// SELETOR RÁPIDO da casa, meio o editor completo, direito alterna a
 /// CONEXÃO ATIVA — a ação de 1 clique sem janela nenhuma).
-pub fn tooltip_rede(e: EstadoRede, essid: Option<&str>, wifi_on: Option<bool>) -> String {
+/// E194 T4 — A FOTO COMPLETA NO TOOLTIP (a diretriz: interface, rede e
+/// IP — 'enp7s0 · Cabo de casa · 192.168.0.10' na primeira linha; sem
+/// foto o tooltip fala menos, NUNCA mente).
+pub fn tooltip_rede(
+    e: EstadoRede,
+    essid: Option<&str>,
+    wifi_on: Option<bool>,
+    iface: Option<&str>,
+    ip: Option<&str>,
+) -> String {
     let radio = match wifi_on {
         Some(true) => " · Wi-Fi ligado",
         Some(false) => " · Wi-Fi DESLIGADO",
         None => "",
     };
-    let mapa = "clique: seletor rápido · meio: editor · direito: ligar/desligar a conexão ativa";
+    let mapa = "clique: redes (Cabo/Wi-Fi) · direito: ligar/desligar o que está ativo";
+    let foto = match (iface, ip) {
+        (Some(i), Some(p)) => format!(" · {i} · {p}"),
+        (Some(i), None) => format!(" · {i}"),
+        _ => String::new(),
+    };
     match e {
-        EstadoRede::Cabo => format!("Rede cabeada conectada{radio} — {mapa}"),
-        EstadoRede::Wifi => format!("{}{radio} — {mapa}", essid.unwrap_or("Wi-Fi conectado")),
+        EstadoRede::Cabo => format!("Rede cabeada conectada{foto}{radio} — {mapa}"),
+        EstadoRede::Wifi => {
+            let rede = essid.unwrap_or("Wi-Fi conectado");
+            format!("{rede}{foto}{radio} — {mapa}")
+        }
         EstadoRede::Desligado => match wifi_on {
             Some(false) => format!("Wi-Fi desligado — {mapa}"),
             _ => format!("Sem conexão{radio} — {mapa}"),
@@ -651,28 +668,51 @@ mod tests {
             icone_rede(EstadoRede::Desligado),
             "network-wireless-offline-symbolic"
         );
-        assert!(tooltip_rede(EstadoRede::Wifi, Some("Casa 5G"), None).starts_with("Casa 5G"));
-        // 1.0-106 — O MAPA NOVO DO CLIQUE no tooltip (seletor/editor/toggle)
-        assert!(tooltip_rede(EstadoRede::Desligado, None, None).contains("seletor rápido"));
+        assert!(tooltip_rede(EstadoRede::Wifi, Some("Casa 5G"), None, None, None)
+            .starts_with("Casa 5G"));
+        // 1.0-106 — O MAPA NOVO DO CLIQUE no tooltip (seletor/toggle)
+        assert!(tooltip_rede(EstadoRede::Desligado, None, None, None, None)
+            .contains("clique: redes"));
         // 1.0-104 — O RÁDIO DO Wi-Fi TEM VOZ MESMO COM O CABO (o dono lê o
         // estado do rádio no tooltip do ícone do fio — sem adivinhar)
-        let cabo_wifi_off = tooltip_rede(EstadoRede::Cabo, None, Some(false));
+        let cabo_wifi_off = tooltip_rede(EstadoRede::Cabo, None, Some(false), None, None);
         assert!(cabo_wifi_off.contains("Wi-Fi DESLIGADO"), "{cabo_wifi_off}");
-        let cabo_wifi_on = tooltip_rede(EstadoRede::Cabo, None, Some(true));
+        let cabo_wifi_on = tooltip_rede(EstadoRede::Cabo, None, Some(true), None, None);
         assert!(cabo_wifi_on.contains("Wi-Fi ligado"), "{cabo_wifi_on}");
         // sem a verdade do rádio (nmcli calado): o tooltip segue honesto —
         // sem AFIRMAR estado do rádio (só o gesto de sempre segue na frase)
         assert!(
-            !tooltip_rede(EstadoRede::Cabo, None, None).contains("Wi-Fi ligado"),
+            !tooltip_rede(EstadoRede::Cabo, None, None, None, None).contains("Wi-Fi ligado"),
             "sem leitura não há afirmação"
         );
         assert!(
-            !tooltip_rede(EstadoRede::Cabo, None, None).contains("Wi-Fi DESLIGADO"),
+            !tooltip_rede(EstadoRede::Cabo, None, None, None, None).contains("Wi-Fi DESLIGADO"),
             "sem leitura não há afirmação"
         );
         // o off com o rádio desligado NOMEIA o réu (quem clicou lê o feito)
-        let off_radio = tooltip_rede(EstadoRede::Desligado, None, Some(false));
+        let off_radio = tooltip_rede(EstadoRede::Desligado, None, Some(false), None, None);
         assert!(off_radio.contains("Wi-Fi desligado"), "{off_radio}");
+        // E194 T4 — A FOTO COMPLETA NO TOOLTIP (interface · rede · IP —
+        // 'enp7s0:ethernet:connected' com o IP na cara do dono)
+        let foto = tooltip_rede(
+            EstadoRede::Cabo,
+            Some("Cabo de casa"),
+            None,
+            Some("enp7s0"),
+            Some("192.168.0.10"),
+        );
+        assert!(foto.contains("enp7s0 · 192.168.0.10"), "{foto}");
+        let wifi_foto = tooltip_rede(
+            EstadoRede::Wifi,
+            Some("Casa 5G"),
+            None,
+            Some("wlp5s0"),
+            Some("192.168.1.42"),
+        );
+        assert!(wifi_foto.starts_with("Casa 5G · wlp5s0 · 192.168.1.42"), "{wifi_foto}");
+        // sem IP: a interface fala, sem mentir o resto
+        let so_iface = tooltip_rede(EstadoRede::Cabo, Some("Cabo"), None, Some("enp7s0"), None);
+        assert!(so_iface.contains("enp7s0") && !so_iface.contains("· ·"), "{so_iface}");
     }
 
     // ── o Bluetooth: só o estado, o gerenciador é o blueman ───────────
