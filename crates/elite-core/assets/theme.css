@@ -128,7 +128,10 @@
 /* 1.0-104 → E191 T2 — O ASSENTO DO JOGO É O INTERRUPTOR (a diretriz:
  * 1 clique liga/desliga — OFF o ícone é NEUTRO @elite-text; ON o .on
  * abaixo veste o acento na SUPERFÍCIE e o ícone branco lê-se DE LONGE). */
-#barbox #gamebtn image { color: @elite-text; }
+/* E194 T6 — O BRANCO DO OFF (a diretriz: o ícone BRANCO no OFF lê-se
+ * de longe; o .on veste o ROXO @elite-accent no assento inteiro + o
+ * ícone aceso — o interruptor de 1 clique fala os DOIS estados) */
+#barbox #gamebtn image { color: @elite-text-bright; }
 /* 1.0-110 T5 — O BADGE ROXO DO MODO DE JOGO (a diretriz: acender
  * ícone/badge na barra enquanto o modo vive): a classe .on veste o
  * acento na SUPERFÍCIE do assento — o ícone branco lê-se DE LONGE e o

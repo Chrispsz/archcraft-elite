@@ -1223,7 +1223,7 @@ file_has "idle E191: o SUSPEND_MIN veste o MESMO pipeline do verbo (o tipo-2 cha
 file_has "bar E191: o clique esquerdo do jogo é o TOGGLE (o motor do CLI: governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
 file_hasnt "bar E191: o menu do craft-pick NÃO volta como porta do jogo" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "menu"])'
 file_has "bar E191: o assento do jogo vive SEMPRE (OFF neutro — o tooltip veste o estado real)" "crates/craft-bar-rs/src/ui.rs" 's.btn_game.set_visible(true)'
-file_has "css E191: o ícone OFF do jogo é NEUTRO (o roxo é o .on ligado)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text; }'
+file_has "css E194: o ícone OFF do jogo é BRANCO NÍTIDO (a diretriz do interruptor: branco OFF · o roxo @elite-accent veste o .on ligado)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text-bright; }'
 # T3 — Os menus ancorados, sem foco branco e com origem:
 file_has "menu E191: can-focus=false nos itens (o Enter acidental nunca dispara; o teclado segue das janelas)" "crates/craft-bar-rs/src/ui.rs" 'btn.set_focusable(false)'
 file_has "menu E191: o outline de :focus do #menuwin MORRE (o #pickwin conserva o seu — o filtro precisa)" "crates/elite-core/assets/theme.css" '#menuwin button:focus,'
@@ -1391,6 +1391,12 @@ file_has "mpris E194: o contador SEGURO (mm:ss / mm:ss · AO VIVO na live — a 
 file_has "mpris E194: o RESTANTE mora no tooltip (o tempo que falta — a live não fala de resto)" "crates/craft-bar-rs/src/state.rs" 'pub fn resto_da_midia('
 file_has "mpris E194: o label do contador na pílula (tabular-nums — os dígitos não dançam)" "crates/elite-core/assets/theme.css" '#playerbtn #playertempo {'
 file_has "mpris E194: o COLAPSO TOTAL sem mídia (o contêiner inteiro desce — nenhum espaço vivo entre jogo e volume)" "crates/craft-bar-rs/src/ui.rs" 's.player_tempo.set_visible(false);'
+# T6 — O MODO DE JOGO DE 1 CLIQUE REAL (o glifo nítido, o toast sem spam):
+file_has "jogo E194: o GAMEPAD nítido no assento (applications-games — o controle desenhado, não o glifo fino de input)" "crates/craft-bar-rs/src/ui.rs" 'applications-games-symbolic'
+file_has "jogo E194: o ícone BRANCO no OFF (a diretriz: branco OFF · roxo @elite-accent ON — o interruptor lê-se de longe)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text-bright; }'
+file_has "jogo E194: o TOAST com ID fixo de SUBSTITUIÇÃO (notify-send -r — o clique nº 1 e o nº 10 vestem UMA nota, nunca uma pilha)" "elite/airootfs/usr/local/bin/craft-game" '-r "${NOTE_ID:-4711}"'
+# (o clique esquerdo DIRETO em craft-game toggle segue da E191 T2; o menu
+# NUNCA teve o item "Modo de jogo" — o interruptor é o ÚNICO endereço)
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

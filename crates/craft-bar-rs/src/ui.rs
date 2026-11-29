@@ -50,7 +50,7 @@
 //   · O GLIFO NERD FONT NO LABEL (o '\uf085 2' da tela do dono era o
 //     codepoint que a fonte GTK padrão não tem — Inter/Adwaita Sans não
 //     fala Nerd): TODOS os ícones da barra são Image::from_icon_name
-//     (audio-volume-*, network-*, bluetooth-*, input-gaming, battery-*
+//     (audio-volume-*, network-*, bluetooth-*, applications-games, battery-*
 //     — o Papirus/GNOME da casa tem todos, o render NUNCA mais quebra);
 //   · O BLUETOOTH MUDO (o clique chamava o blueman-manager que o
 //     elite-clean REMOVIA do sistema — o conflito estrutural que o
@@ -571,11 +571,15 @@ fn build(app: &gtk::Application) {
         // O MODO DE JOGO (E115/E126 intactos: o estado REAL do
         // GameMode no pill, clique DIREITO desliga na hora) — acende
         // no SIGRTMIN+8 que o elite-daemon manda na transição. O ícone
-        // é Image de ÍCONE (input-gaming — o tema da casa tem) e veste
+        // é Image de ÍCONE (gamepad applications-games — o tema da casa tem)
         // o ROXO da paleta (#a855f7 — 1.0-104: o assento do jogo é o
         // acento da casa, o indicador persistente lê-se de longe).
         {
-            let img = gtk::Image::from_icon_name("input-gaming-symbolic");
+            // E194 T6 — O GAMEPAD MAIS NÍTIDO (a diretriz: trocar o glifo
+            // por um ícone de controle mais nítido — o applications-games
+            // do tema da casa é o gamepad DESENHADO, não o glifo fino de
+            // input: lê-se DE LONGE no assento de 16px)
+            let img = gtk::Image::from_icon_name("applications-games-symbolic");
             img.set_pixel_size(16);
             btn_game.set_child(Some(&img));
         }

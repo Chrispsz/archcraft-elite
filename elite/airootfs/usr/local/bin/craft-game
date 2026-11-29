@@ -68,7 +68,11 @@ glog() {
 note() {
     local urgen="${NOTE_URGEN:-normal}"
     command -v notify-send >/dev/null 2>&1 || return 0
-    timeout 5 notify-send -a 'Elite · Jogo' -u "$urgen" -t 8000 "$@" >/dev/null 2>&1 || true
+    # E194 T6 — O TOAST COM ID FIXO DE SUBSTITUIÇÃO (a diretriz:
+    # notificação com -r para não fazer spam ao clicar repetidamente —
+    # o ID fixo SUBSTITUI a nota anterior NA HORA: o clique nº 1 e o
+    # clique nº 10 vestem UMA nota só no lugar, nunca uma pilha)
+    timeout 5 notify-send -a 'Elite · Jogo' -r "${NOTE_ID:-4711}" -u "$urgen" -t 8000 "$@" >/dev/null 2>&1 || true
 }
 
 # ── o canal D-Bus do gamemode (o sistema é root por trás do gamemoded) ──
