@@ -109,7 +109,19 @@ where
     let v = Value::deserialize(d)?;
     Ok(match v {
         Value::Number(n) => n.as_f64().unwrap_or(1.0),
-        Value::String(s) => s.trim().trim_end_matches('%').parse().unwrap_or(1.0),
+        Value::String(s) => {
+            // E195 T5 — A GRAMÁTICA ÚNICA: a STRING "45%" vira a MESMA
+            // fração do número 0.45 (o campo value nasce SEMPRE 0..1.5+
+            // — o *100 da publicação é a ÚNICA conversão; o de era
+            // multiplicava a string já-percentuada por 100 DE NOVO e o
+            // u8 saturava em 255)
+            let t = s.trim();
+            if let Some(sem) = t.strip_suffix('%') {
+                sem.trim().parse::<f64>().map(|v| v / 100.0).unwrap_or(1.0)
+            } else {
+                t.parse().unwrap_or(1.0)
+            }
+        }
         _ => 1.0,
     })
 }
@@ -621,15 +633,73 @@ pub fn rodada(trigger: &str) {
 /// fio).
 pub fn publica_estado(sinks: &[SinkData], dflt: &str) {
     let atual = sinks.iter().find(|s| s.name == dflt);
+    // E195 T5 — O VOLUME REAL PELO WPCTL (a evidência da linha 241 do
+    // dump: 'saída … (255 · analógica prioritária)' — o parser do pactl
+    // mastiga DOIS formatos (0..1 float OU "NN%" string) e o de era
+    // MULTIPLICAVA por 100 os DOIS: o formato em % virava 255 na
+    // saturação do u8; o wpctl get-volume é a FONTE ÚNICA de verdade do
+    // WirePlumber (0..1.5), lida AQUI no publish — o USB SUSPENDED não
+    // engana (o wpctl responde com o node vivo) e o boot já veste o
+    // percentual certo. A queda honesta: o parser normalizado do pactl
+    // (percent() — 0..1 vira %, NN% fica NN).
+    let (vol_wpctl, mudo_wpctl) =
+        foto_wpctl("@DEFAULT_AUDIO_SINK@").unwrap_or((f64::NAN, false));
+    let sink_vol = if vol_wpctl.is_finite() {
+        (vol_wpctl.clamp(0.0, 1.5) * 100.0).round() as u8
+    } else {
+        atual.map(|s| percent(s.volume()).round() as u8).unwrap_or(0)
+    };
+    let sink_mudo = if vol_wpctl.is_finite() {
+        mudo_wpctl
+    } else {
+        atual.map(|s| s.mute).unwrap_or(false)
+    };
+    // E195 T5 — o MICROFONE com volume (a barra exibe '<Microfone> ·
+    // <XX>%': o wpctl do DEFAULT_AUDIO_SOURCE na MESMA foto; sem foto,
+    // o mudo do pactl de sempre)
+    let (fonte_vol, fonte_mudo) = match foto_wpctl("@DEFAULT_AUDIO_SOURCE@") {
+        Some((v, m)) => ((v.clamp(0.0, 1.5) * 100.0).round() as u8, m),
+        None => (0, fonte_muda()),
+    };
     let estado = elite_core::AudioState {
-        sink_volume: atual.map(|s| (s.volume() * 100.0).round() as u8).unwrap_or(0),
-        sink_muted: atual.map(|s| s.mute).unwrap_or(false),
-        source_muted: fonte_muda(),
+        sink_volume: sink_vol,
+        sink_muted: sink_mudo,
+        source_muted: fonte_mudo,
+        source_volume: fonte_vol,
         sink_name: atual.map(|s| s.description.clone()).filter(|d| !d.is_empty()),
         analog_preferred: atual.map(|s| classifica(s) != Classe::Hdmi).unwrap_or(false),
     };
     *AUDIO.lock().unwrap() = Some(estado.clone());
     crate::nucleo::pub_bus(&elite_core::BusMsg::Audio(estado));
+}
+
+/// E195 T5 — A FOTO WPCTL do alvo (0..1.5 + [MUTED]): o
+/// `wpctl get-volume @DEFAULT_AUDIO_SINK@` responde 'Volume: 0.45' ou
+/// 'Volume: 0.45 [MUTED]' — o parse casa o primeiro número e a marca;
+/// None honesto em qualquer falha (sem wpctl/sem node — a queda veste
+/// o pactl normalizado).
+fn foto_wpctl(alvo: &str) -> Option<(f64, bool)> {
+    let out = Command::new("wpctl")
+        .arg("get-volume")
+        .arg(alvo)
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let texto = String::from_utf8_lossy(&out.stdout);
+    let mudo = texto.contains("[MUTED]");
+    let vol = texto
+        .split_whitespace()
+        .find_map(|tok| tok.parse::<f64>().ok())?;
+    Some((vol, mudo))
+}
+
+/// E195 T5 — o PARSER NORMALIZADO da fração (a belt da queda: com a
+/// gramática única do f64_tol o campo é SEMPRE fração 0..1.5+ — o
+/// percent é o *100 de sempre, o clamp da publicação segura o teto).
+fn percent(v: f64) -> f64 {
+    v * 100.0
 }
 
 /// 1.0-110 T1 — o estado vivo para o snapshot de boas-vindas (None =
@@ -988,12 +1058,32 @@ mod tests {
     }
 
     #[test]
+    fn e195_o_parser_normalizado_mata_o_255() {
+        // a evidência do dump: 'saída … (255 · analógica prioritária)'
+        // — o "45%" do pactl multiplicado por 100 DE NOVO saturava o u8;
+        // a GRAMÁTICA ÚNICA: a string % vira FRAÇÃO na porta do parse e
+        // o campo nasce sempre 0..1.5+ (o *100 de sempre, sem saturar)
+        assert!((percent(0.45) - 45.0).abs() < 1e-9);
+        assert!((percent(0.08) - 8.0).abs() < 1e-9);
+        assert!((percent(1.0) - 100.0).abs() < 1e-9);
+        assert!((percent(1.5) - 150.0).abs() < 1e-9);
+        // o clamp do wpctl na publicação: 0..150 SEM saturar
+        assert_eq!((0.45f64.clamp(0.0, 1.5) * 100.0).round() as u8, 45);
+        assert_eq!((1.5f64.clamp(0.0, 1.5) * 100.0).round() as u8, 150);
+        assert_eq!((2.55f64.clamp(0.0, 1.5) * 100.0).round() as u8, 150);
+    }
+
+    #[test]
     fn o_volume_mastiga_os_dois_formatos_do_pactl() {
-        // o E138 do craft-audio: float cru E string com sufixo
-        let json = r#"[{"name":"x","volume":{"front-left":{"value":0.45}}},{"name":"y","volume":{"front-left":{"value":"45%"}}}]"#;
+        // o E138 do craft-audio: float cru E string com sufixo.
+        // E195 T5 — a GRAMÁTICA ÚNICA: os DOIS formatos nascem fração
+        // (0.45 float e "45%" string vestem o MESMO 0.45 — o *100 da
+        // publicação é a ÚNICA conversão; o "150%" vira 1.5)
+        let json = r#"[{"name":"x","volume":{"front-left":{"value":0.45}}},{"name":"y","volume":{"front-left":{"value":"45%"}}},{"name":"z","volume":{"front-left":{"value":"150%"}}}]"#;
         let sinks: Vec<SinkData> = serde_json::from_str(json).unwrap();
         assert_eq!(sinks[0].volume(), 0.45);
-        assert_eq!(sinks[1].volume(), 45.0);
+        assert_eq!(sinks[1].volume(), 0.45);
+        assert_eq!(sinks[2].volume(), 1.5);
     }
 
     #[test]

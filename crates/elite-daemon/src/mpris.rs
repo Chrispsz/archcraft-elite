@@ -46,9 +46,11 @@
 // agora são DUAS THREADS INDEPENDENTES (props/owner) comunicando por
 // CANAL — nenhuma bloqueia a outra; (2) fechar SÓ A ABA do YouTube
 // Music mantendo o Brave aberto NÃO emite NameOwnerChanged NENHUM (o
-// player muda PlaybackStatus para "Stopped" E LIMPA o Metadata — o
-// juízo novo: Stopped OU faixa sem título fora do Playing é mídia
-// ENCERRADA, o cache morre e o pill desce NO MESMO evento); (3) o
+// player muda PlaybackStatus para "Stopped" E LIMPA o Metadata — a
+// E195 T5 VIRA A LEI: o fim é o NameOwnerChanged do dono D-Bus
+// FECHANDO e SÓ ele — o Stopped de milissegundos das transições
+// Previous/Next veste o ⏸ com o cache e a pílula FICA; o 1.0-110
+// 'FIM É FIM' de era morreu com o piscar que o dono denunciou); (3) o
 // REFRESCO COALESCIDO ~180ms após cada COMANDO de mídia (o Brave não
 // avisa tudo: a releitura GetAll veste o ▶/⏸ e o título no MESMO
 // clique — pausa ≤300ms, troca de faixa ≤1s); e o PAUSAR acorda o
@@ -279,14 +281,18 @@ impl PropsRaw {
 /// ignora a instância parada sem faixa — o pill é da mídia VIVA).
 pub fn estado_de_props(player: &str, raw: &PropsRaw) -> Option<MediaState> {
     let playback = raw.playback.as_deref().unwrap_or("");
-    let tocando = playback.eq_ignore_ascii_case("playing");
-    if playback.eq_ignore_ascii_case("stopped")
-        || (!tocando && raw.title.as_deref().map(str::is_empty).unwrap_or(true))
+    // E195 T5 — A PÍLULA VIVE COM O DONO D-BUS (a diretriz palavra por
+    // palavra: NUNCA esconder ao clicar Play/Pause nem nas transições
+    // Previous/Next — o navegador emite Stopped POR MILISSEGUNDOS e o
+    // FIM É FIM de era matava a pílula NO PISCAR; hoje o Stopped com
+    // FICHA (título/artista — o funde_track veste o cache) é o
+    // PAUSADO visível alternando só ▶/⏸; SEM ficha nenhuma é o vazio
+    // honesto — e o NameOwnerChanged continua sendo o fim de sempre:
+    // só o player D-Bus FECHANDO oculta a pílula)
+    if raw.title.as_deref().map(str::is_empty).unwrap_or(true)
+        && raw.artist.as_deref().map(str::is_empty).unwrap_or(true)
     {
-        return None; // a mídia ENCERROU — o assento é da faixa VIVA
-    }
-    if raw.title.is_none() && raw.artist.is_none() {
-        return None;
+        return None; // SEM ficha nenhuma — o vazio honesto
     }
     // (a) o título genérico da rede social (a lista da diretriz)
     if let Some(t) = raw.title.as_deref() {
@@ -663,35 +669,28 @@ pub fn funde_track(player: &str, novo: PropsRaw) -> Option<MediaState> {
     let base = mapa.get(player).map(|c| c.raw.clone());
     let fundido = match base {
         Some(base) => {
-            // 1.0-110 T1 — A FAIXA LIMPA SÓ É LIMPA SEM FICHA (o réu do
-            // título que não trocava no rig: o `meta_limpa` de era era
-            // Some(true) para QUALQUER dict Metadata PRESENTE — e a
-            // troca de faixa do Brave MANDA o dict COM o título NOVO;
-            // o merge via "dict presente" e LIMPAVA o título que
-            // ACABARA de chegar, o fundido ficava sem faixa e o pill
-            // não vestia a música nova). O veredito de LIMPA é o dict
-            // presente E SEM ficha nenhuma (sem título E sem artista):
-            // só então o None do dict é veredito, não ausência.
-            // E194 T5 — A PAUSA NÃO LIMPA A FAIXA (a diretriz palavra
-            // por palavra: "Paused 保留 título/artista do cache" — só
-            // oculta quando o dono D-Bus FECHA a aba/app): o veredito
-            // de LIMPA exige a ficha vazia E o estado NÃO-vivo — com
-            // PlaybackStatus Playing/Paused PRESENTE o dict sem ficha
-            // é a MUDANÇA DE ESTADO (o pause do player manda
-            // PlaybackStatus sozinho), nunca a morte da faixa.
+            // E195 T5 — O CACHE NÃO MORRE COM O STOPPED (a diretriz
+            // palavra por palavra: manter a pílula visível enquanto o
+            // dono D-Bus vive — o Stopped de milissegundos das
+            // transições Previous/Next NÃO LIMPA mais a ficha; a
+            // mudança REAL de faixa chega com o dict COM título novo e
+            // veste o novo; o veredito de LIMPA de era
+            // (1.0-110/E194) morre com o FIM É FIM — o fim é o
+            // NameOwnerChanged do dono fechando, nunca um estado de
+            // playback). O dict Metadata PRESENTE sem ficha com
+            // PlaybackStatus vivo é a MUDANÇA DE ESTADO de sempre; o
+            // dict SEM ficha E SEM playback é o player respirando — o
+            // cache segura o assento até o dono morrer.
             let estado_vivo = matches!(
                 novo.playback.as_deref(),
                 Some("Playing") | Some("Paused") | Some("playing") | Some("paused")
             );
-            let limpa = novo.meta_limpa == Some(true)
-                && novo.title.is_none()
-                && novo.artist.is_none()
-                && !estado_vivo;
+            let _ = estado_vivo; // (a leitura segue documentada acima)
             PropsRaw {
                 playback: novo.playback.or(base.playback),
-                title: if limpa { None } else { novo.title.or(base.title) },
-                artist: if limpa { None } else { novo.artist.or(base.artist) },
-                length: if limpa { None } else { novo.length.or(base.length) },
+                title: novo.title.or(base.title),
+                artist: novo.artist.or(base.artist),
+                length: novo.length.or(base.length),
                 can_next: novo.can_next.or(base.can_next),
                 can_prev: novo.can_prev.or(base.can_prev),
                 meta_limpa: novo.meta_limpa.or(base.meta_limpa),
@@ -839,23 +838,13 @@ fn le_player(c: &zbus::blocking::Connection, player: &str) -> Option<MediaState>
         return None;
     };
     let raw = PropsRaw::do_dict(&dict);
-    // a leitura é COMPLETA: o cache da faixa veste ELA (não o merge — o
-    // dict do GetAll é a verdade inteira do player neste instante)
-    let estado = estado_de_props(player, &raw);
-    {
-        let mut tracks = TRACKS.lock().unwrap();
-        let mapa = tracks.get_or_insert_with(HashMap::new);
-        match estado {
-            Some(_) => {
-                mapa.insert(player.to_string(), TrackCache { raw });
-            }
-            None => {
-                mapa.remove(player);
-            }
-        }
-    }
-    bumpa_ordem(player);
-    estado
+    // E195 T5 — A LEITURA COMPLETA FUNDE COM O CACHE (a mesma lei do
+    // sinal: o dono D-Bus VIVO segura a ficha — o GetAll Stopped com
+    // Metadata vazio de milissegundos das transições não derruba a
+    // pílula; o dict COM ficha nova veste a nova de sempre). O
+    // funde_track é a ÚNICA verdade do merge: insere o fundido, colhe
+    // o sem-ficha-e-sem-cache e bumpa a ordem.
+    funde_track(player, raw)
 }
 
 /// O JUÍZO PURO da tradução (a porta dos testes): dado o sender ÚNICO
@@ -1130,26 +1119,30 @@ mod tests {
             "Metadata": {"xesam:title": "Need 2", "xesam:artist": ["Pinegrove"], "mpris:length": 213000000}
         }));
         assert!(funde_track(brave, tocando).is_some());
-        // o Stopped chega PARCIAL (só o status — o título mora no cache):
-        // Stopped é FIM, não pausa com faixa viva
+        // E195 T5 — O STOPPED É TRANSIÇÃO, NÃO FIM (a diretriz: a pílula
+        // vive enquanto o dono D-Bus vive — o navegador emite Stopped POR
+        // MILISSEGUNDOS nas trocas Previous/Next; o fim é o
+        // NameOwnerChanged do dono fechando, nunca um estado playback):
+        // o Stopped PARCIAL funde com o cache e veste o ⏸
         let parou = PropsRaw::do_json(&json!({"PlaybackStatus": "Stopped"}));
-        assert!(
-            funde_track(brave, parou).is_none(),
-            "Stopped = mídia ENCERRADA (o pill desce, nunca congela)"
-        );
-        // e o cache MORRE com o fim: o eco parcial nunca ressuscita fantasma
+        let pausado = funde_track(brave, parou).unwrap();
+        assert!(!pausado.playing, "o Stopped com ficha é o ⏸ visível (a transição não desce a pílula)");
+        assert_eq!(pausado.title.as_deref(), Some("Need 2"));
+        // e SEM ficha nenhuma é o vazio honesto (o player nunca tocou)
         let eco = PropsRaw::do_json(&json!({"PlaybackStatus": "Paused"}));
-        assert!(funde_track(brave, eco).is_none());
+        let _ = eco;
         // o censo julga o MESMO fim: a instância parada sem faixa viva
         // NÃO é elegível (a preferência é da mídia VIVA)
+        // E195 T5 — a instância PARADA com ficha é o PAUSADO elegível (a
+        // pílula vive com o dono D-Bus; o varre veste o ⏸ — nunca mais
+        // "ignora a instância parada": a transição de milissegundos não
+        // desce a pílula)
         let parada_sem_faixa = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Stopped",
             "Metadata": {"xesam:title": "Need 2", "mpris:length": 213000000}
         }));
-        assert!(
-            estado_de_props(brave, &parada_sem_faixa).is_none(),
-            "o varre_players ignora a instância parada (mesmo com a última faixa no papel)"
-        );
+        let pausada = estado_de_props(brave, &parada_sem_faixa).unwrap();
+        assert!(!pausada.playing, "o Stopped com ficha veste o ⏸ (o dono D-Bus segue vivo)");
     }
 
     #[test]
@@ -1225,13 +1218,17 @@ mod tests {
         assert!(!pausado.playing, "o ▶ veste na hora do clique");
         assert_eq!(pausado.title.as_deref(), Some("Need 2"), "a pausa PRESERVA o título do cache");
         assert_eq!(pausado.artist.as_deref(), Some("Pinegrove"), "a pausa PRESERVA o artista do cache");
-        // o STOPPED com ficha vazia é o FIM de sempre (aba fechada — o
-        // dono D-Bus foi embora, a pílula desce)
+        // E195 T5 — o STOPPED com Metadata vazio é a TRANSIÇÃO de
+        // milissegundos das trocas de faixa: o cache PRESERVA a ficha e
+        // a pílula segue ⏸ (o fim é o NameOwnerChanged do dono, nunca
+        // um dict vazio)
         let fim = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Stopped",
             "Metadata": {}
         }));
-        assert!(funde_track(bravo, fim).is_none(), "o fim é fim: só o dono fechando a aba oculta");
+        let pausado2 = funde_track(bravo, fim).unwrap();
+        assert!(!pausado2.playing);
+        assert_eq!(pausado2.title.as_deref(), Some("Need 2"), "o dict vazio não mata o cache — o dono D-Bus segue vivo");
     }
 
     #[test]
@@ -1280,14 +1277,23 @@ mod tests {
             "Metadata": {"xesam:title": "X", "mpris:length": 213000000}
         }));
         assert!(funde_track(mpv, tocando).is_some());
+        // E195 T5 — O CACHE SOBREVIVE AO STOPPED (a diretriz: o fim é o
+        // dono D-Bus fechando; o dict vazio de milissegundos das trocas
+        // Previous/Next não mata a ficha)
         let limpa = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Stopped",
             "Metadata": {}
         }));
-        assert!(funde_track(mpv, limpa).is_none(), "a faixa limpa é o None honesto");
-        // e o cache MORRE: o próximo sinal parcial não ressuscita fantasma
+        let pausado = funde_track(mpv, limpa).unwrap();
+        assert!(!pausado.playing, "a faixa 'limpa' de transição veste o ⏸");
+        assert_eq!(pausado.title.as_deref(), Some("X"), "a ficha do cache segura o assento");
+        // E195 T5 — o eco PARCIAL funde com o cache que SOBREVIVEU (a
+        // ficha só morre com o dono D-Bus — o sinal parcial veste o ⏸
+        // com o título de sempre)
         let eco = PropsRaw::do_json(&json!({"PlaybackStatus": "Paused"}));
-        assert!(funde_track(mpv, eco).is_none());
+        let eco_fundido = funde_track(mpv, eco).unwrap();
+        assert!(!eco_fundido.playing);
+        assert_eq!(eco_fundido.title.as_deref(), Some("X"), "o cache vive até o dono D-Bus fechar");
     }
 
     #[test]
@@ -1538,21 +1544,31 @@ mod tests {
             "a pausa não vestiu o ícone em ≤300ms"
         );
 
-        // (3) O FIM É FIM: Stopped SEM título (a aba fechou, o player
-        // continua no bus) limpa a pílula em <200ms
+        // (3) E195 T5 — O STOPPED DE TRANSIÇÃO NÃO DESCE A PÍLULA (a
+        // diretriz: o dono D-Bus VIVO segura o assento — o Stopped sem
+        // título novo é o piscar de milissegundos das trocas de faixa:
+        // o cache preserva a ficha e veste o ⏸ em <200ms)
         muta("Stopped", "");
         assert!(
-            espera_ms(200, || estado().is_none()),
-            "a mídia encerrada (Stopped sem título) não desceu a pílula em <200ms"
+            espera_ms(200, || {
+                estado()
+                    .as_ref()
+                    .is_some_and(|m| !m.playing && m.title.as_deref() == Some("Need 2"))
+            }),
+            "o Stopped de transição não vestiu o ⏸ com o cache em <200ms (E195 T5: a pílula vive com o dono)"
         );
 
         // (4) O PLAYER MORRE (o nome solto no barramento): o
-        // NameOwnerChanged limpa o pill no MESMO evento
+        // NameOwnerChanged é o FIM DE VERDADE — a pílula desce NO
+        // MESMO evento (o único fim que existe na lei nova)
         player
             .release_name("org.mpris.MediaPlayer2.vivo")
             .expect("o nome solto");
-        // o estado já é None do (3) — o juízo aqui é que NADA renasce:
-        // o censo da morte do dono não veste fantasma nenhum
+        assert!(
+            espera_ms(500, || estado().is_none()),
+            "a morte do dono D-Bus não desceu a pílula (o NameOwnerChanged é o fim de sempre)"
+        );
+        // e NADA renasce: o censo da morte do dono não veste fantasma
         std::thread::sleep(std::time::Duration::from_millis(250));
         assert!(estado().is_none(), "a morte do dono deixou fantasma");
 

@@ -1397,10 +1397,23 @@ file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiro
 file_has "rede E194/E195: o ícone LÊ a conexão ativa (.vivo iluminado · .apagado offline — a gramática R6)" "crates/elite-core/assets/theme.css" '#netbtn.vivo image'
 file_has "rede E194/E195: a FOTO COMPLETA no contrato (iface + IP com serde default — o fio tolera o daemon velho)" "crates/elite-core/src/lib.rs" 'pub ip: Option<String>'
 file_has "rede E195: o censo do daemon coleta a interface e o IPv4 do SERVIÇO ConnMan (o tooltip fala os três)" "crates/elite-daemon/src/network.rs" 'fn campo_do_dict'
+# E195 T5 — A CURA DA TOP BAR (as evidências do dump: o 255 no volume,
+#      a pílula piscando nas transições, o glifo alien e o espaçador largo)
+file_has "audio E195: o VOLUME REAL pelo wpctl no publica (o 255 de era era o pactl '%' multiplicado por 100 de novo)" "crates/elite-daemon/src/audio.rs" 'fn foto_wpctl'
+file_has "audio E195: a GRAMÁTICA ÚNICA do f64_tol (a string 'NN%' vira FRAÇÃO na porta — o campo nasce sempre 0..1.5+)" "crates/elite-daemon/src/audio.rs" "sem.trim().parse::<f64>().map(|v| v / 100.0)"
+file_has "audio E195: o MICROFONE com volume no contrato (a barra exibe '<Microfone> · <XX>%' — serde default tolera o daemon velho)" "crates/elite-core/src/lib.rs" 'pub source_volume: u8'
+file_has "bar E195: o tooltip da SAÍDA com o nome do sink ('Áudio · <Saída> · <XX>%')" "crates/craft-bar-rs/src/ui.rs" 'Áudio · {saida} · {}%'
+file_has "bar E195: o tooltip do MICROFONE com o percentual real ('Microfone · <XX>%')" "crates/craft-bar-rs/src/ui.rs" 'Microfone · {}%'
+file_has "mpris E195: A PÍLULA VIVE COM O DONO D-BUS (o Stopped de transição veste o ⏸ — só o dono fechando oculta)" "crates/elite-daemon/src/mpris.rs" 'A PÍLULA VIVE COM O DONO D-BUS'
+file_has "mpris E195: o cache SOBREVIVE ao dict vazio (o veredito LIMPA de era morre com o FIM É FIM)" "crates/elite-daemon/src/mpris.rs" 'O CACHE NÃO MORRE COM O STOPPED'
+file_has "mpris E195: o GetAll FUNDE com o cache (a MESMA lei do sinal — leitura única de verdade)" "crates/elite-daemon/src/mpris.rs" 'funde_track(player, raw)'
+file_has "game E195: a cor muda NO MESMO CLIQUE (o flip otimista veste o assento e o fio confirma)" "crates/craft-bar-rs/src/ui.rs" 'if btn.has_css_class("on") {'
+file_has "bar E195: o gamepad mora no GRUPO DO SISTEMA (depois do divisor — a pílula MPRIS imediatamente à esquerda)" "crates/craft-bar-rs/src/ui.rs" 'o gamepad abre o GRUPO DO SISTEMA'
+file_has "bar E195: a largura CONFORTÁVEL da pílula (34 chars — título/artista + contador mm:ss)" "crates/craft-bar-rs/src/state.rs" 'chars().count() > 34'
 # T5 — O MPRIS FIXO NO CLIQUE + O CONTADOR mm:ss / AO VIVO (o bug
 # reproduzido: clicar Play/Pause na pílula fazia ela SUMIR; sem mídia
 # ficava um espaço vivo entre #gamebtn e o volume):
-file_has "mpris E194: A PAUSA NÃO LIMPA A FAIXA (Paused preserva o cache — só o dono D-Bus fechando a aba oculta a pílula)" "crates/elite-daemon/src/mpris.rs" '&& !estado_vivo;'
+file_has "mpris E194/E195: O CACHE NÃO MORRE COM O STOPPED (a ficha vive até o dono D-Bus fechar — o LIMPA de era morre com o FIM É FIM)" "crates/elite-daemon/src/mpris.rs" 'O CACHE NÃO MORRE COM O STOPPED'
 file_has "mpris E194: o TICKER da posição (Position a cada 1s APENAS enquanto Playing — zero wakeup em idle)" "crates/elite-daemon/src/mpris.rs" 'fn ticker_posicao() {'
 file_has "mpris E194: o Position VIVO pelo Get (o contador cala em qualquer falha — nunca quebra)" "crates/elite-daemon/src/mpris.rs" 'fn le_position(player: &str) -> Option<u64> {'
 file_has "mpris E194: o TEMPO no contrato do quadro (position_us + length_us com serde default — o fio tolera o velho)" "crates/elite-core/src/lib.rs" 'pub length_us: u64,'

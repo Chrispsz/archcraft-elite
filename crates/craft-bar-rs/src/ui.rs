@@ -610,10 +610,31 @@ fn build(app: &gtk::Application) {
         btn_game.set_tooltip_text(Some(
             "Modo de jogo — clique: ligar/desligar (governador performance + GPU + inibidor)",
         ));
-        btn_game.connect_clicked(move |_| {
-            solta(&["craft-game", "toggle"]);
-        });
-        dir.append(&btn_game);
+        {
+            let btn = btn_game.clone();
+            btn_game.connect_clicked(move |_| {
+                // E195 T5 — A COR MUDA NO MESMO CLIQUE (a diretriz: o ícone
+                // acende roxo @elite-accent NA HORA quando ON e volta ao
+                // branco quando OFF — o flip OTIMISTA veste o assento no
+                // instante do gesto e o fio do bus CONFIRMA logo depois
+                // com o estado real do motor; o toast único -r é do
+                // craft-game de sempre)
+                if btn.has_css_class("on") {
+                    btn.remove_css_class("on");
+                } else {
+                    btn.add_css_class("on");
+                }
+                solta(&["craft-game", "toggle"]);
+            });
+        }
+        // E195 T5 — O GAMEPAD ENTRA NO GRUPO DO SISTEMA (a diretriz:
+        // agrupar TODOS os ícones do sistema juntos à direita E a
+        // pílula MPRIS imediatamente À ESQUERDA desse grupo — o botão
+        // de era sozinho antes do divisor era o espaçador largo com
+        // cara de placeholder; hoje a ordem é [Mídia] | [game · áudio
+        // · mic · rede · bt · bateria · sessão] — o divisor separa a
+        // MÍDIA do SISTEMA, nada mais)
+
 
         // O PLAYER MPRIS NATIVO (2.0: o estado chega PELO FIO — o
         // PropertiesChanged que o daemon escuta; zero playerctl, zero
@@ -699,11 +720,18 @@ fn build(app: &gtk::Application) {
         // anterior, com o DEBOUNCE de 250ms que mata o salto duplo do
         // gesto — os controles vivem TODOS no próprio pill).
 
-        // 1.0-109 §2.3 — O DIVISOR ENTRE MÍDIA E HARDWARE (o grupo da
-        // direita nasce: o divisor sutil separa os pílulas (game/mídia)
-        // dos ícones de máquina (🔊 🎙 🌐 ᛒ / bateria) — o padding dos
-        // ícones segue UNIFORME dentro de cada grupo)
+        // 1.0-109 §2.3 → E195 T5 — O DIVISOR ENTRE MÍDIA E SISTEMA (o
+        // grupo da direita nasce: o divisor sutil separa a PÍLULA de
+        // mídia (visível SÓ com player vivo — imediatamente à esquerda
+        // daqui) dos ícones de MÁQUINA (game · 🔊 · 🎙 · 🌐 · ᛒ / bateria
+        // · ⏻ — TODOS juntos à direita, sem espaçador largo de era); o
+        // padding dos ícones segue UNIFORME dentro de cada grupo)
         dir.append(&separa_grupo());
+        // E195 T5 — o gamepad abre o GRUPO DO SISTEMA (a diretriz:
+        // apenas UM ícone de controle na barra e ele mora com os
+        // ícones de máquina — o assento de era ANTES do divisor era o
+        // vazio largo entre a mídia e o hardware)
+        dir.append(&btn_game);
 
         // E149/E151 — O MAPA DIRETO DO ÁUDIO: SAÍDA é o botão de
         // cima; o ESQUERDO abre a FERRAMENTA dedicada (pwvucontrol), o
@@ -1404,10 +1432,19 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             } else {
                 s.btn_audio.remove_css_class("muted");
             }
+            // E195 T5 — OS RÓTULOS REAIS (a diretriz: '<Saída> · <XX>%' e
+            // '<Microfone> · <XX>%' desde o boot — o 255 de era morre no
+            // daemon, a barra mostra o nome do sink E o percentual do mic
+            // lidos no wpctl de verdade)
+            let saida = a
+                .sink_name
+                .as_deref()
+                .filter(|n| !n.is_empty())
+                .unwrap_or("Saída padrão");
             veste_tooltip(
                 &s.btn_audio,
                 &format!(
-                    "Áudio {}%{} — clique: pwvucontrol · scroll: volume · direito: mudo",
+                    "Áudio · {saida} · {}%{} — clique: pwvucontrol · scroll: volume · direito: mudo",
                     a.sink_volume,
                     if a.sink_muted { " · MUDO" } else { "" },
                 ),
@@ -1421,8 +1458,9 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             veste_tooltip(
                 &s.btn_mic,
                 &format!(
-                    "Microfone{} — clique: pwvucontrol · scroll: ganho · direito: mudo",
-                    if a.source_muted { " MUDO" } else { "" },
+                    "Microfone · {}%{} — clique: pwvucontrol · scroll: ganho · direito: mudo",
+                    a.source_volume,
+                    if a.source_muted { " · MUDO" } else { "" },
                 ),
             );
         }

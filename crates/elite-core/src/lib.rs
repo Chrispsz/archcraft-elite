@@ -82,6 +82,11 @@ pub struct AudioState {
     pub sink_volume: u8,
     pub sink_muted: bool,
     pub source_muted: bool,
+    /// E195 T5 — o volume REAL do microfone 0..150 lido no wpctl (a
+    /// barra exibe '<Microfone> · <XX>%' desde o boot; serde default
+    /// 0 = o daemon velho sem o campo segue cruzando o fio)
+    #[serde(default)]
+    pub source_volume: u8,
     /// 'Starship/Matisse HD Audio Controller' | 'Navi 31 HDMI/DP Audio' | …
     pub sink_name: Option<String>,
     /// o HDMI sem alto-falante cedeu para a analógica (marcador E140)
@@ -317,6 +322,7 @@ mod tests {
             sink_volume: 40,
             sink_muted: false,
             source_muted: true,
+            source_volume: 62,
             sink_name: Some("Starship/Matisse HD Audio Controller".into()),
             analog_preferred: true,
         };

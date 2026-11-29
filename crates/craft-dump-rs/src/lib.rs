@@ -932,7 +932,7 @@ mod tests_fase2 {
                             active: true, game: Some("steam_app_413150".into()), gpu_performance: true,
                         }));
                         srv.send_to(id, &BusMsg::Audio(elite_core::AudioState {
-                            sink_volume: 40, sink_muted: false, source_muted: false,
+                            sink_volume: 40, sink_muted: false, source_muted: false, source_volume: 55,
                             sink_name: Some("Starship/Matisse".into()), analog_preferred: true,
                         }));
                     }

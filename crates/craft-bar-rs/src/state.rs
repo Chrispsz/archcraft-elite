@@ -50,7 +50,7 @@ use elite_core::MediaState;
 /// O TEXTO DO PLAYER pelo estado do bus (2.0: zero playerctl, o
 /// PropertiesChanged do MPRIS chega pelo fio; o pill some sem mídia).
 /// 1.0-101 — A PÍLULA REFINADA do audit 99: ícone de STATUS como NOME
-/// de ícone GTK (media-playback-start/pause), o rótulo truncado em 28.
+/// de ícone GTK (media-playback-start/pause), o rótulo truncado em 34 (E195 T5).
 /// 1.0-109 §2.2 — O PILL ÚNICO E REATIVO: o rótulo é "Título — Artista"
 /// (a ordem que o dono LÊ na diretriz); o ÍCONE é a AÇÃO (▶ quando
 /// Pausado/Parado — o ▶ convida o clique; ⏸ quando Tocando — o ⏸
@@ -61,7 +61,7 @@ use elite_core::MediaState;
 pub struct PilulaMidia {
     /// o ícone de AÇÃO GTK (tocando=⏸ pausa · parado=▶ play).
     pub icone: &'static str,
-    /// "Título — Artista" ≤ 28 chars (a largura da barra manda).
+    /// "Título — Artista" ≤ 34 chars (a largura confortável da E195 T5).
     pub texto: String,
     /// o tooltip COMPLETO em 3 linhas limpas (a lei da casa: nada de
     /// nome técnico, nada de recorte).
@@ -123,10 +123,12 @@ pub fn media_pill(m: &MediaState) -> Option<PilulaMidia> {
     } else {
         format!("{titulo} — {artista}")
     };
-    // a largura da barra: 28 chars no TOTAL (o pill não empurra o
-    // relógio para fora da tela; o hover diz o inteiro)
-    let texto = if inteiro.chars().count() > 28 {
-        let t: String = inteiro.chars().take(27).collect();
+    // E195 T5 — a largura CONFORTÁVEL: 34 chars no TOTAL (a diretriz:
+    // largura confortável para título/artista E o contador mm:ss ao
+    // lado — o pill do grupo de mídia tem o espaço de era do botão
+    // avulso devolvido; o hover segue dizendo o inteiro)
+    let texto = if inteiro.chars().count() > 34 {
+        let t: String = inteiro.chars().take(33).collect();
         format!("{t}…")
     } else {
         inteiro.clone()
@@ -937,7 +939,7 @@ mod tests {
         // sem mídia: o pill NÃO NASCE (o botão sai da barra)
         let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0 };
         assert!(media_pill(&vazio).is_none());
-        // o texto é truncado em 28; o tooltip guarda o INTEIRO
+        // o texto é truncado em 34 (E195 T5); o tooltip guarda o INTEIRO
         let longo = MediaState {
             player: Some("x".into()),
             title: Some("Uma música muito comprida cujo nome não cabe na barra de jeito nenhum".into()),
@@ -945,7 +947,7 @@ mod tests {
             playing: true,
          position_us: 0, length_us: 0 };
         let pill3 = media_pill(&longo).unwrap();
-        assert!(pill3.texto.chars().count() <= 28, "pill largo: {:?}", pill3.texto);
+        assert!(pill3.texto.chars().count() <= 34, "pill largo: {:?}", pill3.texto);
         assert!(pill3.tooltip.contains("de jeito nenhum"));
     }
 
