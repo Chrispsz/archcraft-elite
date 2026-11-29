@@ -22,6 +22,12 @@
 #      dele) e XAUTHORITY quando precisar. O elite-gparted vira ponte
 #      fina para AQUI (um mecanismo só); os .desktop de root da casa
 #      (gparted e o que vier) roteiam TODOS por este bin.
+#   3. E194 T1 — O DISPLAY É DO DONO: a evidência do dump (o XWayland do
+#      labwc sobe em :1 do dono ENQUANTO :0 pertence ao SDDM) matou o
+#      glob de era que parava no PRIMEIRO nome — a ponte agora é o
+#      socket DONO DO USUÁRIO ATUAL (fstat), com o xhost aplicado NO
+#      CONTEXTO DO DONO antes do pkexec (cinto extra sobre a autorização
+#      de sessão do daemon).
 #
 # O RC DE ACORDO COM O PRÓPRIO pkexec (man pkexec, a lição E138): 127 =
 # autorização não obtida (senha recusada/agente falhou); 126 = o diálogo
@@ -96,25 +102,74 @@ if ! command -v "$PKEXEC_BIN" >/dev/null 2>&1; then
     exit 1
 fi
 
-# ── O DISPLAY: o env da sessão vence; senão o socket VIVO do XWayland ────
-# (o socket precisa existir AGORA — número gravado no /tmp não é prova)
-DISP="${DISPLAY:-}"
-if [ -z "$DISP" ]; then
-    X11DIR="${ELITE_X11_UNIX_DIR:-/tmp/.X11-unix}"
-    if [ -d "$X11DIR" ]; then
-        for s in "$X11DIR"/X*; do
-            [ -S "$s" ] || continue
-            n="${s##*/}"; n="${n#X}"
-            case "$n" in ''|*[!0-9]*) continue ;; esac
-            DISP=":$n"
-            break
-        done
+# ── O DISPLAY: o env da sessão vence SE O SOCKET É VIVO E DO DONO; senão a
+# varredura DINÂMICA de /tmp/.X11-unix/X* escolhe o socket do USUÁRIO atual
+# (a EVIDÊNCIA do dump 1.0-111: o XWayland do labwc sobe em :1 do dono
+# 'chris' ENQUANTO :0 pertence ao SDDM — o glob de era parava no PRIMEIRO
+# nome (:0 do greeter) e o root nascia vestido na ponte ERRADA, morta no
+# servidor X de outro dono). O dono do socket é o uid QUEM CRIOU o
+# servidor X (fstat): o socket do dono atual é a ponte DELE — nenhum
+# número gravado no /tmp é prova, nenhum display é chutado na mão
+# (desenho universal: :0, :1, … o que o chão entregar).
+disp_do_socket() {
+    # $1 = caminho do socket (X0/X1/…): "X<N>" → ":<N>" só com N numérico
+    n="${1##*/}"; n="${n#X}"
+    case "$n" in ''|*[!0-9]*) return 1 ;; esac
+    printf ':%s' "$n"
+}
+
+meu_uid="$(id -u 2>/dev/null || echo 0)"
+disp_escolhido=""
+X11DIR="${ELITE_X11_UNIX_DIR:-/tmp/.X11-unix}"
+# 1º) o env DA SESSÃO: $DISPLAY com socket VIVO no chão (o env pode ser
+# de uma sessão morta — o socket presente é a prova)
+if [ -n "${DISPLAY:-}" ]; then
+    _n="${DISPLAY#:}"; _n="${_n%%.*}"
+    if [ -S "$X11DIR/X$_n" ]; then
+        disp_escolhido="$DISPLAY"
     fi
 fi
+# 2º) a varredura: o PRIMEIRO socket DONO DO USUÁRIO ATUAL (o XWayland do
+# labwc é filho do dono — o do SDDM é de OUTRO uid e fica FORA)
+if [ -z "$disp_escolhido" ] && [ -d "$X11DIR" ]; then
+    for s in "$X11DIR"/X*; do
+        [ -S "$s" ] || continue
+        _d="$(disp_do_socket "$s" 2>/dev/null)" || continue
+        if [ "$(stat -c %u "$s" 2>/dev/null || echo x)" = "$meu_uid" ]; then
+            disp_escolhido="$_d"
+            break
+        fi
+    done
+fi
+# 3º) a queda honesta: SEM socket do dono, o PRIMEIRO vivo serve (a
+# sessão pode rodar sob outro desenho — melhor vestir UMA ponte viva
+# do que nenhuma; o xhost do passo seguinte é o juiz de verdade)
+if [ -z "$disp_escolhido" ] && [ -d "$X11DIR" ]; then
+    for s in "$X11DIR"/X*; do
+        [ -S "$s" ] || continue
+        if _d="$(disp_do_socket "$s" 2>/dev/null)"; then
+            disp_escolhido="$_d"
+            break
+        fi
+    done
+fi
+DISP="$disp_escolhido"
 if [ -z "$DISP" ]; then
     printf 'craft-root-gui: nenhum XWayland vivo (socket em %s ausente) — sem ponte para o root\n' \
         "${ELITE_X11_UNIX_DIR:-/tmp/.X11-unix}" >&2
     exit 1
+fi
+
+# ── E194 T1 — O XHOST NO CONTEXTO DO DONO, antes do pkexec (a diretriz
+# palavra por palavra: a autorização é da SESSÃO INTEIRA — o daemon é o
+# dono de sempre pelo evento inotify; ESTE gesto é o cinto EXTRA no
+# clique: o xhost corre COMO O DONO (o craft-root-gui é filho da sessão
+# do dono, não do root — o pkexec vem DEPOIS) no display ESCOLHIDO,
+# idempotente por natureza e best-effort calado: sem o xhost no sistema a
+# ponte segue pelo cookie XAUTHORITY (a segunda pele de sempre)). NUNCA
+# `+all`: root é confiável, o resto do mundo não (SI:localuser, sem rede).
+if command -v xhost >/dev/null 2>&1; then
+    DISPLAY="$DISP" xhost +si:localuser:root >/dev/null 2>&1 || true
 fi
 
 # ── O XAUTHORITY: a credencial do USUÁRIO que o root vai vestir ───────────

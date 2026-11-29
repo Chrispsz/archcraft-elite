@@ -99,8 +99,29 @@ fi
 # teto (420s), antes da primeira mão tocar no chaveiro.
 [ -x /usr/local/bin/craft-keyring-wait ] && /usr/local/bin/craft-keyring-wait
 
-$SUDO pacman-key --init >/dev/null 2>&1 || true
-$SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
+# E194 T1 — O GNUPG NUNCA É APAGADO (um /etc/pacman.d/gnupg VÁLIDO é do
+# dono: a presença de trustdb/pubring é a prova de chaveiro vivo — aqui
+# NUNCA nasce rm de gnupg nenhum) e o CachyOS veste SÓ o que tem: com o
+# pacote de keyring no chão o populate de sempre; SEM ele, a seção
+# [cachyos*] do pacman.conf é atendida pela CHAVE MESTRA importada e
+# assinada localmente (a evidência do dump 1.0-111: o populate de era
+# morria INTEIRO na chave que o pacote ausente nunca entregou).
+if [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; then
+    $SUDO pacman-key --init >/dev/null 2>&1 || true
+    $SUDO pacman-key --populate archlinux >/dev/null 2>&1 || true
+    echo "craft-fix-keys: gnupg ausente — nasceu com init + populate archlinux (E194 T1)" >&2
+fi
+if [ -f /usr/share/pacman/keyrings/cachyos.gpg ]; then
+    $SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
+else
+    $SUDO pacman-key --populate archlinux >/dev/null 2>&1 || true
+    if grep -qE '^[[:space:]]*\[cachyos[^]]*\]' /etc/pacman.conf 2>/dev/null \
+       && ! $SUDO pacman-key --list-keys 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null 2>&1; then
+        $SUDO pacman-key --recv-keys 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null 2>&1 || true
+        $SUDO pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null 2>&1 || true
+        echo "craft-fix-keys: a chave do CachyOS semeada e assinada localmente (o pacote de keyring não está no chão — E194 T1)" >&2
+    fi
+fi
 # v2.10.5 — O SELO SÓ COME COM A CURA FEITA: o carimbo de 24h era
 # escrito MESMO quando o pacman -Sy falhava (sem rede) — o script
 # mentia 'curado' e não re-tentava por um dia inteiro. Sem rede, sem

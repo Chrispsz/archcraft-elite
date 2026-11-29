@@ -691,4 +691,32 @@ if [ -f /etc/pacman.conf ] && ! grep -q '^LocalFileSigLevel' /etc/pacman.conf 2>
     unset _bak_pc _lfs_valido
 fi
 
+# ── 17. E194 T1 — OS .DESKTOP ADMINISTRATIVOS PELO LANÇADOR ÚNICO ──────────
+#      A GUI root da casa tem UM endereço: o craft-root-gui (o display do
+#      DONO dinâmico + xhost no clique + pkexec vestido — E192 T1/E194 T1).
+#      O gparted nasce override do PACOTE; ESTE cinto cobre o admin que o
+#      dono instala DEPOIS (ventoygui e a família): o .desktop do pacote
+#      (/usr/share) é copiado para /usr/local/share/applications com a
+#      linha Exec roteada pelo lançador único — a MESMA desktop-id na
+#      frente do XDG_DATA_DIRS (a gaveta e a dock resolvem para AQUI).
+#      Idempotente: override com o roteador = no-op; override do DONO sem
+#      o roteador = intocado (o dono é o dono); app ausente = nada.
+if command -v sed >/dev/null 2>&1; then
+    for _app in gparted ventoygui gsmartcontrol partitionmanager; do
+        _orig="/usr/share/applications/$_app.desktop"
+        _alvo="/usr/local/share/applications/$_app.desktop"
+        [ -f "$_orig" ] || continue
+        # o override JÁ existente fica INTOCADO (o roteador da casa de
+        # uma dose anterior OU o override do PRÓPRIO dono — os dois mandam)
+        [ -f "$_alvo" ] && continue
+        if sed "s|^Exec=.*|Exec=/usr/local/bin/craft-root-gui ${_app} %f|" "$_orig" > "$_alvo" 2>/dev/null \
+           && grep -q 'craft-root-gui' "$_alvo" 2>/dev/null; then
+            tlog "root-gui E194: $_app.desktop roteado pelo craft-root-gui (a GUI root abre na sessão do dono — display dinâmico + xhost no clique)"
+        else
+            rm -f "$_alvo" 2>/dev/null || true
+        fi
+    done
+    unset _app _orig _alvo
+fi
+
 exit 0

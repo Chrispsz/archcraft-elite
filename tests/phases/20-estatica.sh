@@ -1323,5 +1323,20 @@ file_has "mpris E193-b: TODO contrato do TRACKS na série veneno-imune (o pânic
 file_has "mpris E193-b: o contrato da chave repetida na fila (o Stopped de um nunca remove a faixa do outro)" "crates/elite-daemon/src/mpris.rs" 'fn o_stopped_e_fim_de_midia_mesmo_com_a_faixa_do_cache() {
         // E193 — A SÉRIE DO CACHE VESTE ESTE CONTRATO TAMBÉM'
 
+# ══ E194 (1.0-112) — A CURA INTEGRAL PÓS-BANCADA 1.0-111 ══
+# T1 — OS GUIs ROOT NO DISPLAY DO DONO + O CHAVEIRO CACHYOS SEM PACOTE:
+# (a evidência do dump: o XWayland do labwc sobe em :1 do DONO enquanto
+# :0 pertence ao SDDM — o glob de era vestia a ponte ERRADA; e o pacote
+# cachyos-keyring ausente matava o populate INTEIRO na chave mestra)
+file_has "rootgui E194: o display é o socket do DONO (fstat — o :0 do SDDM nunca veste a ponte do dono)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'stat -c %u "$s"'
+file_has "rootgui E194: o xhost corre NO CONTEXTO DO DONO antes do pkexec (o cinto extra sobre a autorização de sessão)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'DISPLAY="$DISP" xhost +si:localuser:root'
+file_has "rootgui E194: o env da sessão exige socket VIVO (o env de sessão morta nunca veste a ponte)" "$AIROOTFS/usr/local/bin/craft-root-gui" '[ -S "$X11DIR/X$_n" ]'
+file_has "keyring E194: o gnupg AUSENTE nasce (init + populate archlinux — nenhum gnupg VÁLIDO é apagado)" "$AIROOTFS/usr/local/bin/elite-dose" 'pacman-key --init'
+file_has "keyring E194: o populate do cachyos é CONDICIONAL ao keyring no chão (sem o pacote, o populate de era morria inteiro)" "$AIROOTFS/usr/local/bin/elite-dose" '[ -f /usr/share/pacman/keyrings/cachyos.gpg ]'
+file_has "keyring E194: a chave mestra do CachyOS semeada e assinada localmente (a seção [cachyos] fala sem o pacote)" "$AIROOTFS/usr/local/bin/elite-dose" 'pacman-key --recv-keys 882DCFE48E2051D48E2562ABF3B607488DB35A47'
+file_has "keyring E194: o craft-fix-keys veste a MESMA lei (init condicional + semente da chave assinada)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47'
+file_has "rootgui E194: a transação roteia os .desktop administrativos pelo lançador único (ventoygui e a família)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
+file_has "rootgui E194: a dose de upgrade veste o MESMO cinto (a família admin inteira na sessão do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
