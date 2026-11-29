@@ -6,6 +6,58 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-112 (E194, a cura integral pós-bancada 1.0-111 em dose única de 9
+  etapas) — O ROOT NO DISPLAY DO DONO, OS Hz/VRR QUE VOLTAM NO WAKE, A
+  DOCK DA MESA DE VERDADE, A REDE NATIVA, O MPRIS COM CONTADOR, O JOGO
+  DE 1 CLIQUE, O SWAYNC DA CASA, O PREFS FORA E O VRR AUTOMÁTICO**:
+  **T1** o craft-root-gui escolhe o socket XWayland DONO DO USUÁRIO
+  (fstat — o `:0` do SDDM nunca veste a ponte do dono) + o xhost no
+  contexto do dono antes do pkexec + os .desktop administrativos
+  roteados pelo lançador único nos hooks + o chaveiro CachyOS SEM
+  pacote (a chave mestra `882DCFE…8DB35A47` importada e assinada
+  localmente — o `-Syu`/`-U` nunca mais morre em `unknown trust`;
+  gnupg válido NUNCA apagado, ausente nasce `init+populate archlinux`);
+  **T2** o displays.conf grava o modo COMPLETO `WxH@TAXA` (o modo sem
+  taxa é VENENO recusado — o parser casa o token único da família nova)
+  + o unlock/wake/OFF_MIN vestem recover+APPLY (o arranjo INTEIRO com
+  taxa E VRR volta) + o falso "tela ausente" do craft-dump morto (a
+  gramática REAL `WxH px, RATE Hz (current)` casa) + a cura do 1º
+  clique morto (GestureClick em CAPTURA + focus_on_click(false) — o
+  clique pós-wake é verbo, nunca ativação); **T3** a dock isola POR
+  MESA de verdade (a janela NOVA nasce taggeada na mesa corrente, TODO
+  foco aprende — o buraco de era: o aprendizado só corria atrás do pulo
+  sintetizado da barra; sem janela na mesa = SEM bolinha e o clique
+  lança nova instância NA mesa atual) + o menu compacto com a SETA
+  cairo apontando o ícone pela MESMA geometria do posicionamento (o
+  divisor grosso morre) + a dieta de RSS (o filtro de mesa no remonte
+  morre — o botão fica montado, só a bolinha muda; ~85–100 MiB);
+  **T4** o ícone de rede LÊ a conexão ativa (cabo iluminado · tooltip
+  interface+rede+IP pelo censo do daemon) + o popover craft-net SOB
+  DEMANDA (0 MiB residente: Cabo com Conectar/Desconectar · switch
+  Ativo/Inativo do rádio · redes com sinal/cadeado ✓ · senha INLINE na
+  própria linha · rodapé discreto das configurações avançadas) ancorado
+  4px abaixo do ícone (a gaveta Redes abre a MESMA interface) + o
+  disparador `.on` enquanto o seletor vive; **T5** a pílula de mídia
+  FIXA no clique (a pausa NÃO limpa a faixa do cache — só o dono D-Bus
+  fechando a aba oculta) + o contador `mm:ss / mm:ss` com o ticker de
+  Position a cada 1s APENAS enquanto Playing + `AO VIVO` na live (sem
+  números quebrados) + o restante no tooltip + o colapso total sem
+  mídia; **T6** o gamepad `applications-games` nítido (branco OFF ·
+  roxo `@elite-accent` ON) + o toast com ID fixo `-r 4711` (sem spam);
+  **T7** o mestre do swaync lido do PACOTE
+  (`/usr/local/share/elite/swaync/` — o `COULD NOT FIND CSS FILE!` do
+  rig instalado morre) + o hover ÚNICO do `#pickwin` (o botão dentro do
+  row nunca pinta — as duas cores empilhadas morrem) + o cabeçalho da
+  Sessão centralizado em destaque + o disparador do relógio acende com
+  o calendário + o menu.xml reorganizado (Snapshots de 9 sem falha
+  silenciosa); **T8** o craft-prefs ENTERRADO (crate/bin/.desktop/item
+  da gaveta/fóssil dos `$HOME` — a janela duplicada morre) + o VRR
+  AUTOMÁTICO por padrão (a linha sem campo adaptive liga o compatível;
+  erro `adaptive` derruba o flag e re-roda) + o fastfetch migrando ao
+  `~/.zshrc` VIVO (grep-gated) + o tumbler `#` (o `; ═══` veste
+  `# ===`) + o boot ~2,3s reafirmado em âncora. Provas: porteira GO
+  1163+ · cargo test --workspace 239/0 · clippy -D warnings ZERO ·
+  shellcheck ZERO.
 - **1.0-111 (E190–E193, o ciclo completo em 4 commits) — BOOT EXTREMO,
   SESSÃO VIVA, ROOT VESTIDO E ORÇAMENTOS TRAVADOS**: **E190 (Commit 1/4)**
   o boot extremo (probe da Live com `ConditionPathExists=/run/archiso` —

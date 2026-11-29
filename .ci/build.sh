@@ -3265,7 +3265,26 @@ pkgver=1.0
 #      (as 9 promessas com âncora na porteira): o pkgrel 110→111 NO MESMO
 #      COMMIT (lei E41 — a dose COMPLETA E190+E191+E192+E193 pela primeira
 #      vez num número só).
-pkgrel=111
+#      1.0-112 — A CURA INTEGRAL PÓS-BANCADA 1.0-111 (E194, dose única em
+#      9 etapas): T1 o GUI root no DISPLAY do dono (fstat) + o chaveiro
+#      CachyOS sem pacote (a chave mestra semeada); T2 a persistência de
+#      Hz/RES/VRR no unlock+wake (o modo COMPLETO WxH@TAXA ou NADA) + a
+#      cura do 1º clique morto (CAPTURA + focus_on_click false); T3 a
+#      dock com isolamento estrito por mesa DE VERDADE (a tag nasce com a
+#      janela, TODO foco aprende — o buraco do aprendizado de era) + o
+#      menu compacto com SETA + a dieta de RSS (zero remonte por mesa);
+#      T4 a rede nativa (o popover craft-net sob demanda: Cabo + switch
+#      do rádio + senha INLINE + o tooltip iface/rede/IP); T5 o MPRIS
+#      fixo no clique (a pausa preserva a faixa) + o contador mm:ss/AO
+#      VIVO (o ticker de 1s SÓ tocando) + o colapso total sem mídia; T6
+#      o modo de jogo de 1 clique (gamepad nítido + o toast -r sem
+#      spam); T7 o swaync CSS no caminho do PACOTE + o hover único +
+#      todos os menus colados 4px abaixo da barra com o disparador
+#      aceso; T8 o craft-prefs FORA (a janela duplicada morre) + o VRR
+#      automático por padrão + o fastfetch no $HOME vivo + o tumbler
+#      '#' + o boot ~2,3s reafirmado. O pkgrel 111→112 NO MESMO COMMIT
+#      (lei E41 — a dose COMPLETA num número só).
+pkgrel=112
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

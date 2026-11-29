@@ -377,7 +377,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 111 (elite-system 1.0-111 — o ciclo COMPLETO E190–E193: boot ~2,3s, swaync sem colisão, suspensão real, zero residentes legados, relume do vídeo, keyring blindado, prefs nativas; lei E41 no MESMO commit)" "$BS" 'pkgrel=111'
+file_has "build.sh: o pkgrel da dose é 112 (elite-system 1.0-112 — a CURA INTEGRAL pós-bancada 1.0-111: o root no display do dono, os Hz/VRR que voltam no wake, a dock da mesa de verdade, a rede nativa, o MPRIS com contador, o jogo de 1 clique, o swaync da casa, o prefs fora e o VRR automático; lei E41 no MESMO commit)" "$BS" 'pkgrel=112'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══

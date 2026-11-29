@@ -254,6 +254,70 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · Dose 1.0-111 → 1.0-112 — o registro vivo (a cura integral pós-bancada 1.0-111)
+
+> **1.0-112 · A CURA INTEGRAL EM DOSE ÚNICA (E194, 9 etapas no mesmo
+> número — o `pkgrel` 111→112 NO MESMO commit da dose completa, lei
+> E41)** — o registro vivo: `docs/releases/1.0-112.md`. O princípio que
+> reina: **DESENHO UNIVERSAL** (sockets XWayland `:0/:1/…`,
+> interfaces de rede, monitores/Hz/VRR e bootloader detectados
+> DINAMICAMENTE — nenhuma spec de máquina fixa).
+>
+> **T1 O ROOT NO DISPLAY DO DONO + O CHAVEIRO CACHYOS SEM PACOTE**: o
+> craft-root-gui escolhe o socket XWayland DONO DO USUÁRIO (fstat — o
+> `:1` do labwc vs o `:0` do SDDM de nunca mais vestir a ponte errada)
+> com o xhost NO CONTEXTO DO DONO antes do pkexec; os .desktop
+> administrativos roteados pelo lançador único nos hooks; o chaveiro
+> NUNCA apaga gnupg válido, um ausente nasce (init+populate) e a seção
+> `[cachyos*]` sem o pacote de keyring recebe a CHAVE MESTRA importada
+> e assinada localmente (`882DCFE…8DB35A47` — o populate de era morria
+> INTEIRO). **T2 OS Hz/VRR QUE VOLTAM NO WAKE + O 1º CLIQUE VIVO**: o
+> displays.conf grava o modo COMPLETO `WxH@TAXA` (o modo sem taxa é
+> VENENO recusado; o parser casa o token único da família nova do
+> wlr-randr); o unlock (craft-lock) e o wake (PrepareForSleep false) e
+> o Resumed do OFF_MIN vestem recover+APPLY (o arranjo INTEIRO volta);
+> o falso "tela ausente" do craft-dump morto (a gramática REAL
+> `WxH px, RATE Hz (current)` casa); o GestureClick dos botões em
+> CAPTURA + focus_on_click(false) (o clique pós-wake é verbo, nunca
+> ativação). **T3 A DOCK DA MESA DE VERDADE**: a tag da mesa NASCE com
+> a janela (workspace::nasce) e TODO foco aprende (workspace::aprende —
+> o buraco de era: o aprendizado só corria atrás do PULO sintetizado
+> da barra e TODO app vivia desk=None "presumido na corrente");
+> isolamento ESTRITO (sem janela na mesa = sem bolinha, o clique lança
+> nova instância NA mesa atual; janelas da mesa ciclam entre si);
+> menu compacto com a SETA cairo apontando o ícone (mesma geometria do
+> posicionamento — o divisor grosso morre); a dieta de RSS (zero
+> remonte por troca de mesa — o botão fica montado, só a bolinha muda).
+> **T4 A REDE NATIVA**: o ícone lê a conexão ativa (cabo iluminado,
+> tooltip iface+rede+IP pelo censo do daemon) e o popover craft-net
+> SOB DEMANDA (Cabo · switch do rádio · redes com sinal/cadeado ✓ ·
+> senha INLINE na própria linha · rodapé discreto) ancorado 4px abaixo
+> do ícone — a gaveta Redes abre a MESMA interface (0 MiB residente
+> fechado). **T5 O MPRIS FIXO + O CONTADOR**: a pausa NÃO limpa a faixa
+> (o dict de pausa com Metadata vazio é mudança de estado, o Stopped
+> com ficha vazia é o fim de sempre); o ticker de Position a cada 1s
+> APENAS enquanto Playing; `mm:ss / mm:ss` (1s..24h) · `AO VIVO` na
+> live · restante no tooltip; colapso TOTAL sem mídia. **T6 O JOGO DE
+> 1 CLIQUE**: gamepad applications-games (branco OFF · roxo ON no
+> assento) + toast com ID fixo `-r` (sem spam em cliques repetidos).
+> **T7 O SWAYNC DA CASA + OS MENUS COLADOS**: o mestre do swaync lido
+> do PACOTE (`/usr/local/share/elite/swaync/` primeiro — o
+> `COULD NOT FIND CSS FILE!` do rig instalado morre); o hover ÚNICO do
+> #pickwin (o botão dentro do row nunca pinta — as duas cores
+> empilhadas morrem); Sessão/Calendário/Rede 4px abaixo da barra com o
+> cabeçalho da Sessão centralizado em destaque e o disparador ACESO
+> enquanto o cardápio vive; menu.xml reorganizado (Snapshots de 9 sem
+> falha silenciosa). **T8 O PREFS FORA + O VRR AUTOMÁTICO**: o
+> craft-prefs ENTERRADO inteiro (crate/bin/.desktop/item/fóssil dos
+> `$HOME` — a janela duplicada morre, 6 membros no workspace); o VRR
+> AUTOMÁTICO por padrão (a linha sem campo adaptive liga o compatível —
+> erro `adaptive` derruba o flag e re-roda, o modo/link nunca fica
+> preso); o fastfetch migrando ao `~/.zshrc` VIVO (grep-gated); o
+> tumbler `#` (o `; ═══` veste `# ===`); o boot ~2,3s reafirmado
+> (coolercontrold desacoplado + GRUB_TIMEOUT=2 + nowatchdog +
+> grub-mkconfig automático). Provas: porteira GO 1163+ · cargo test
+> --workspace 239/0 · clippy -D warnings ZERO · shellcheck ZERO.
+
 ## §8 · Dose 1.0-110 → 1.0-111 — o registro vivo (o boot extremo, a sessão viva, o root vestido e os orçamentos travados)
 
 > **1.0-111 · O CICLO COMPLETO EM 4 COMMITS (E190–E193)** — o `pkgrel` fica

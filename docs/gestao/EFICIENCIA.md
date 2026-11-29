@@ -134,7 +134,7 @@ para cada uma (a porteira aprova o estado, não a intenção).
 | Vídeo no `Resumed` | `wlopm --on *` universal + `craft-display recover/apply` (modo+VRR por saída) | `religa_telas` (E191 T1) — a bandeira `tela_apagada` cobre o OFF_MIN que o sinal não viu |
 | Suspensão | caminho ÚNICO real (manual + ociosa): foto pré-sono + lock decoupled + `login1.Manager.Suspend(false)` | `BusReq::Suspend` E `SUSPEND_MIN` usam o MESMO `idle::suspende()` (E190 T3/E191 T1) |
 | Ponteiro | `accelProfile flat` + `pointerSpeed 0.0` por padrão | skel + migração grep-gated com backup (E192 T3) |
-| VRR | configurável por monitor (linha canônica `adaptive:` do displays.conf) | craft-prefs + `craft-display apply` canônico; o save grava o estado VIVO, o recover o veste (E192 T3/E193) |
+| VRR | AUTOMÁTICO por padrão em monitores compatíveis (FreeSync/G-Sync Compatible) + configurável por monitor (linha canônica `adaptive:` do displays.conf) | `craft-display apply` canônico (a linha SEM campo adaptive liga o compatível; erro `adaptive` derruba o flag e re-roda — E194 T8); o save grava o estado VIVO, o recover o veste (E192 T3/E193) |
 | Persistência | `displays.conf`/`idle.conf` gravados NA HORA (debounce trailing 400 ms por evento do `wl_output`) | o polling `watch-save` morreu (E190 T4); estado vazio/erro no fecho de sessão = recusa honesta, NADA grava |
 | MPRIS | pílula some **< 200 ms** na saída do dono · ▶/⏸ **≤ 300 ms** · cache preservado no `Paused` | DUAS threads (props/owner) + canal coalescido (1.0-110/E191-b) |
 | GUI root | abre por padrão (ponte XWayland autorizada: `xhost +si:localuser:root` por evento, NUNCA `+all`) | `craft-root-gui` lançador único (E192 T1) |
