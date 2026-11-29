@@ -3300,7 +3300,30 @@ pkgver=1.0
 #      automático por padrão + o fastfetch no $HOME vivo + o tumbler
 #      '#' + o boot ~2,3s reafirmado. O pkgrel 111→112 NO MESMO COMMIT
 #      (lei E41 — a dose COMPLETA num número só).
-pkgrel=112
+#      1.0-113 — ZERO LOOP E PACOTES REAIS DA COMUNIDADE (E195, 7 etapas):
+#      T1 a HIGIENE CRÍTICA (o swaync em instância ÚNICA com as flags
+#      longas --config/--style + a expurga da rede larga no autostart
+#      do $HOME e do /etc/xdg/labwc + o udiskie residual ceifado + o
+#      chaveiro pubring.kbx vazio julgado AUSENTE e o modo 644 no anel
+#      público); T2 o CONNMAN substitui o NetworkManager inteiro (o
+#      ouvidor net.connman no fio do daemon, a porta única
+#      elite-abre-rede com connman-gtk/connmanctl, o craft-net/nmcli/
+#      rede.rs enterrados com trava); T3 o TIMESHIFT oficial de [extra]
+#      veste o Snapshots (o craft-snap caseiro morre com o binário);
+#      T4 a CURA DA DOCK (o guard que fala uma vez por voo + o debounce
+#      do gesto + o matching estrito de fronteira + os dinâmicos pela
+#      LISTA REAL DE TOPLEVELS + a denylist craft-/elite-/portal + o
+#      menu colado 6px acima do ícone com seta NÍTIDA); T5 a CURA DA TOP
+#      BAR (o 255 do volume morto pela GRAMÁTICA ÚNICA do parse + o
+#      wpctl como fonte + o mic com percentual no contrato + a pílula
+#      MPRIS que só desce com o dono D-Bus fechando + o jogo acendendo
+#      no MESMO clique + o grupo do sistema junto à direita); T6 o
+#      SUSPEND REAL (a 50-elite-power.rules do wheel sem senha — o
+#      Suspend(false) nativo desce pelo caminho) + a janela compacta da
+#      Auto-suspensão + o toast do print com -r; T7 este fechamento. O
+#      pkgrel 112→113 NO MESMO COMMIT (lei E41 — a dose COMPLETA num
+#      número só).
+pkgrel=113
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

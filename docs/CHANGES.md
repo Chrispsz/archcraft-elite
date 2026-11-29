@@ -6,6 +6,44 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-113 (E195, zero processos em loop e pacotes reais da comunidade
+  em 7 etapas) — A HIGIENE CRÍTICA, O CONNMAN, O TIMESHIFT, A DOCK CURADA,
+  A TOP BAR CURADA, O SUSPEND REAL E O FECHAMENTO 113**: **T1** a higiene
+  (o swaync em instância ÚNICA: a expurga da rede LARGA no
+  `~/.config/labwc/autostart` E no `/etc/xdg/labwc/autostart` com juízo
+  `sh -n` + a ceifa do swaync de fora da vaga + as flags longas
+  `--config/--style` na vaga do supervisor — o loop de relançamento de 4s
+  morre; o udiskie de 59,6 MiB ceifado na linha residual; o
+  `pubring.kbx` <64 bytes julgado AUSENTE + o MODO 644 no anel público —
+  o `pacman -Si` sem sudo lê sem aviso); **T2** O CONNMAN SUBSTITUI O
+  NETWORKMANAGER INTEIRO (connman de [extra] no depends= +
+  packages.remove da stack NM + o service-switch nos dois ganchos —
+  transição de UM reboot sem um segundo de rede a menos; o `network.rs`
+  falando `net.connman` no fio (GetServices em ordem de prioridade,
+  online/ready vivos, a foto iface+IP por evento); a porta única
+  `elite-abre-rede` (connman-gtk de AUR direto, o connmanctl oficial no
+  foot de queda); o `craft-net`/`nmcli`/`elite-core::rede` enterrados com
+  trava anti-regressão); **T3** o Snapshots é o TIMESHIFT oficial de
+  [extra] (`craft-root-gui timeshift-gtk` — criar/agendar/restaurar Btrfs
+  sem código próprio; o `craft-snap` caseiro morre com o binário); **T4**
+  a CURA DA DOCK (o guard fala UMA VEZ por voo + o debounce de 150ms do
+  gesto + o matching de título com FRONTEIRA de palavra — o fantasma do
+  Warehouse morre + os dinâmicos pela LISTA REAL DE TOPLEVELS (o botão
+  morre com a última janela no mesmo frame) + a denylist
+  `craft-`/`elite-`/portal + o menu 6px acima do ÍCONE com seta NÍTIDA
+  grafite); **T5** a CURA DA TOP BAR (o 255 morto pela GRAMÁTICA ÚNICA do
+  parse + o wpctl como fonte + `source_volume` no contrato + os tooltips
+  `<Saída> · <XX>%`/`<Microfone> · <XX>%` + a pílula MPRIS que SÓ desce
+  com o dono D-Bus fechando (o Stopped de transição veste o ⏸ do cache) +
+  o jogo acendendo NO MESMO clique + o gamepad no grupo do sistema com a
+  pílula imediatamente à esquerda); **T6** o SUSPEND REAL (a
+  `50-elite-power.rules` do wheel sem senha — o `Suspend(false)` nativo
+  desce pelo caminho com o craft-lock no retorno e os 200Hz+VRR
+  preservados + a janela Auto-suspensão COMPACTA + o toast do print com
+  `-r` + o fastfetch garantido nos `~/.zshrc` vivos); **T7** o bump
+  112→113 NO MESMO commit do fechamento (lei E41). Provas: porteira GO
+  1219+ · cargo test --workspace --no-default-features 239/0 · clippy -D
+  warnings ZERO.
 - **1.0-112 (E194, a cura integral pós-bancada 1.0-111 em dose única de 9
   etapas) — O ROOT NO DISPLAY DO DONO, OS Hz/VRR QUE VOLTAM NO WAKE, A
   DOCK DA MESA DE VERDADE, A REDE NATIVA, O MPRIS COM CONTADOR, O JOGO
