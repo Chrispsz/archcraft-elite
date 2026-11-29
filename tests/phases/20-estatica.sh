@@ -1380,6 +1380,17 @@ file_has "net E194: a senha INLINE na própria linha da rede (o diálogo modal d
 file_has "net E194: a seção Cabo (Ethernet) com o cabeçalho da casa" "crates/craft-tools/src/bin/craft-net.rs" 'rotulo_secao("Cabo (Ethernet)")'
 file_has "net E194: a âncora da barra no argv do seletor (--ancora cx,y — colado 4px abaixo da barra)" "crates/craft-tools/src/bin/craft-net.rs" 'fn parse_ancora'
 file_has "net E194: o rodapé DISCRETO das configurações avançadas (a porta de fundo da casa)" "crates/craft-tools/src/bin/craft-net.rs" 'Configurações avançadas…'
+# T5 — O MPRIS FIXO NO CLIQUE + O CONTADOR mm:ss / AO VIVO (o bug
+# reproduzido: clicar Play/Pause na pílula fazia ela SUMIR; sem mídia
+# ficava um espaço vivo entre #gamebtn e o volume):
+file_has "mpris E194: A PAUSA NÃO LIMPA A FAIXA (Paused preserva o cache — só o dono D-Bus fechando a aba oculta a pílula)" "crates/elite-daemon/src/mpris.rs" '&& !estado_vivo;'
+file_has "mpris E194: o TICKER da posição (Position a cada 1s APENAS enquanto Playing — zero wakeup em idle)" "crates/elite-daemon/src/mpris.rs" 'fn ticker_posicao() {'
+file_has "mpris E194: o Position VIVO pelo Get (o contador cala em qualquer falha — nunca quebra)" "crates/elite-daemon/src/mpris.rs" 'fn le_position(player: &str) -> Option<u64> {'
+file_has "mpris E194: o TEMPO no contrato do quadro (position_us + length_us com serde default — o fio tolera o velho)" "crates/elite-core/src/lib.rs" 'pub length_us: u64,'
+file_has "mpris E194: o contador SEGURO (mm:ss / mm:ss · AO VIVO na live — a fronteira 1s..24h da diretriz)" "crates/craft-bar-rs/src/state.rs" 'pub fn tempo_da_midia('
+file_has "mpris E194: o RESTANTE mora no tooltip (o tempo que falta — a live não fala de resto)" "crates/craft-bar-rs/src/state.rs" 'pub fn resto_da_midia('
+file_has "mpris E194: o label do contador na pílula (tabular-nums — os dígitos não dançam)" "crates/elite-core/assets/theme.css" '#playerbtn #playertempo {'
+file_has "mpris E194: o COLAPSO TOTAL sem mídia (o contêiner inteiro desce — nenhum espaço vivo entre jogo e volume)" "crates/craft-bar-rs/src/ui.rs" 's.player_tempo.set_visible(false);'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

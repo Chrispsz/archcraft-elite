@@ -66,6 +66,11 @@ pub struct PilulaMidia {
     /// o tooltip COMPLETO em 3 linhas limpas (a lei da casa: nada de
     /// nome técnico, nada de recorte).
     pub tooltip: String,
+    /// E194 T5 — O CONTADOR SEGURO ("mm:ss / mm:ss" quando
+    /// 1s ≤ mpris:length ≤ 24h · "AO VIVO" na live · None calado quando
+    /// não há nada de verdade para ler). O RESTANTE da faixa (o tempo
+    /// que falta) mora NO TOOLTIP — nunca no texto da barra.
+    pub tempo: Option<String>,
 }
 
 /// 1.0-109 §2.2 — O NOME AMIGÁVEL DO APP (a diretriz: o tooltip NUNCA
@@ -142,10 +147,70 @@ pub fn media_pill(m: &MediaState) -> Option<PilulaMidia> {
         .map(nome_amigavel)
         .unwrap_or_else(|| "Mídia".to_string());
     let estado = if m.playing { "Tocando" } else { "Pausado" };
+    // E194 T5 — o RESTANTE mora no tooltip (o tempo que falta da
+    // faixa; a live fala AO VIVO na cara)
+    let tempo = tempo_da_midia(m.playing, m.position_us, m.length_us);
+    let restante = resto_da_midia(m.position_us, m.length_us);
+    let linha_tempo = match (&tempo, &restante) {
+        (Some(t), Some(r)) => format!("{app} · {estado} · {t} (faltam {r})"),
+        (Some(t), None) => format!("{app} · {estado} · {t}"),
+        _ => format!("{app} · {estado}"),
+    };
     let tooltip = format!(
-        "{inteiro}\n{app} · {estado}\nClique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela"
+        "{inteiro}\n{linha_tempo}\nClique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela"
     );
-    Some(PilulaMidia { icone, texto, tooltip })
+    Some(PilulaMidia { icone, texto, tooltip, tempo })
+}
+
+/// E194 T5 — O CONTADOR DE TEMPO SEGURO (a diretriz: exibir
+/// "mm:ss / mm:ss" quando 1s ≤ mpris:length ≤ 24h; em lives — length
+/// ausente, <= 0 ou sentinela gigante — exibir "AO VIVO" sem quebrar
+/// números; só enquanto Playing): position/length em µs.
+pub fn tempo_da_midia(playing: bool, position_us: u64, length_us: u64) -> Option<String> {
+    if !playing {
+        return None; // o contador só vive TOCANDO (a diretriz)
+    }
+    if length_valida(length_us) {
+        let pos = position_us.min(length_us); // o clamp da sentinela
+        Some(format!("{} / {}", mmss(pos), mmss(length_us)))
+    } else if position_saudavel(position_us) {
+        // a LIVE: sem barra de fim (length ausente/inválida) mas com
+        // posição viva — a vida não tem contador de resto
+        Some("AO VIVO".into())
+    } else {
+        None // nada de verdade para ler: o contador cala
+    }
+}
+
+/// E194 T5 — o RESTANTE da faixa (mm:ss que faltam; None na live e
+/// quando o comprimento não é de verdade).
+pub fn resto_da_midia(position_us: u64, length_us: u64) -> Option<String> {
+    if !length_valida(length_us) {
+        return None;
+    }
+    let pos = position_us.min(length_us);
+    Some(mmss(length_us - pos))
+}
+
+/// o teto do comprimento de FÁBRICA da diretriz (24h em µs — a
+/// sentinela gigante dos players doentes nunca veste barra de fim).
+const TETO_LENGTH_US: u64 = 24 * 60 * 60 * 1_000_000;
+
+/// o length é de verdade? (1s ≤ length ≤ 24h — a fronteira da diretriz)
+fn length_valida(length_us: u64) -> bool {
+    (1_000_000..=TETO_LENGTH_US).contains(&length_us)
+}
+
+/// a posição lida é saudável? (tudo até 24h — sentinela gigante é ruído)
+fn position_saudavel(position_us: u64) -> bool {
+    position_us <= TETO_LENGTH_US
+}
+
+/// E194 T5 — o mm:ss (o formato da diretriz; horas passam de 59:59 →
+/// o inteiro cresce honesto, sem quebrar número nenhum).
+fn mmss(us: u64) -> String {
+    let s = us / 1_000_000;
+    format!("{}:{:02}", s / 60, s % 60)
 }
 
 // 1.0-93 — AS PÍLULAS DA MESA E O TÍTULO ATIVO SAIRAM DA BARRA (a ordem
@@ -715,6 +780,69 @@ mod tests {
         assert!(so_iface.contains("enp7s0") && !so_iface.contains("· ·"), "{so_iface}");
     }
 
+    // ── E194 T5 — o CONTADOR DE TEMPO SEGURO ─────────────────────────
+
+    #[test]
+    fn e194_o_contador_mmss_e_o_restante_no_tooltip() {
+        // a faixa de verdade (1s <= length <= 24h): "mm:ss / mm:ss"
+        let t = tempo_da_midia(true, 83_000_000, 213_000_000);
+        assert_eq!(t.as_deref(), Some("1:23 / 3:33"));
+        // o restante mora no tooltip (faltam mm:ss)
+        assert_eq!(resto_da_midia(83_000_000, 213_000_000).as_deref(), Some("2:10"));
+        // a fronteira da diretriz: 1s exato veste; 24h exato veste
+        assert_eq!(
+            tempo_da_midia(true, 0, 1_000_000).as_deref(),
+            Some("0:00 / 0:01")
+        );
+        let um_dia = 24 * 60 * 60 * 1_000_000;
+        assert!(tempo_da_midia(true, 0, um_dia).is_some());
+        // o clamp da sentinela: a posição além do fim veste O FIM
+        assert_eq!(
+            tempo_da_midia(true, 999_000_000_000, 213_000_000).as_deref(),
+            Some("3:33 / 3:33")
+        );
+        // PAUSADO: o contador CALA (congela no tempo da pausa — o label
+        // some, a pílula SEGUE)
+        assert_eq!(tempo_da_midia(false, 83_000_000, 213_000_000), None);
+    }
+
+    #[test]
+    fn e194_a_live_ao_vivo_e_o_silencio_dos_numeros_quebrados() {
+        // a LIVE (length ausente/zero/sentinela gigante) com posição
+        // viva: "AO VIVO" — a vida não tem barra de fim
+        assert_eq!(tempo_da_midia(true, 42_000_000, 0).as_deref(), Some("AO VIVO"));
+        assert_eq!(tempo_da_midia(true, 42_000_000, 500_000).as_deref(), Some("AO VIVO"));
+        let gigante: u64 = 9_000_000_000_000_000;
+        assert_eq!(tempo_da_midia(true, 42_000_000, gigante).as_deref(), Some("AO VIVO"));
+        // e a live NÃO fala de restante (não há o que contar)
+        assert_eq!(resto_da_midia(42_000_000, 0), None);
+        assert_eq!(resto_da_midia(42_000_000, gigante), None);
+        // nada de verdade para ler (position sentinela sem length):
+        // o contador cala — nunca número quebrado
+        assert_eq!(tempo_da_midia(true, gigante, 0), None);
+    }
+
+    #[test]
+    fn e194_o_pill_da_midia_carrega_o_tempo() {
+        // a pílula com contador: o tempo viaja no contrato (o label
+        // veste; pausado o tempo Some→None e o pill SEGUE visível)
+        let m = MediaState {
+            player: Some("org.mpris.MediaPlayer2.firefox".into()),
+            title: Some("Need 2".into()),
+            artist: Some("Pinegrove".into()),
+            playing: true,
+            position_us: 83_000_000,
+            length_us: 213_000_000,
+        };
+        let pill = media_pill(&m).unwrap();
+        assert_eq!(pill.tempo.as_deref(), Some("1:23 / 3:33"));
+        assert!(pill.tooltip.contains("faltam 2:10"), "{}", pill.tooltip);
+        let pausado = MediaState { playing: false, ..m.clone() };
+        let pill2 = media_pill(&pausado).unwrap();
+        assert!(pill2.tempo.is_none(), "pausado: o contador congela calado");
+        assert!(pill2.texto.contains("Need 2"), "o título do cache PRESERVADO na pausa");
+    }
+
     // ── o Bluetooth: só o estado, o gerenciador é o blueman ───────────
 
     #[test]
@@ -770,7 +898,7 @@ mod tests {
             title: Some("Stardew OST".into()),
             artist: Some("ConcernedApe".into()),
             playing: true,
-        };
+         position_us: 0, length_us: 0 };
         let pill = media_pill(&m).unwrap();
         // 1.0-109 §2.2 — a ordem é "Título — Artista" e o ícone é a AÇÃO
         assert_eq!(pill.texto, "Stardew OST — ConcernedApe");
@@ -788,7 +916,7 @@ mod tests {
         assert_eq!(pill2.icone, "media-playback-start-symbolic");
         assert!(pill2.tooltip.contains("Firefox · Pausado"));
         // sem mídia: o pill NÃO NASCE (o botão sai da barra)
-        let vazio = MediaState { player: None, title: None, artist: None, playing: false };
+        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0 };
         assert!(media_pill(&vazio).is_none());
         // o texto é truncado em 28; o tooltip guarda o INTEIRO
         let longo = MediaState {
@@ -796,7 +924,7 @@ mod tests {
             title: Some("Uma música muito comprida cujo nome não cabe na barra de jeito nenhum".into()),
             artist: None,
             playing: true,
-        };
+         position_us: 0, length_us: 0 };
         let pill3 = media_pill(&longo).unwrap();
         assert!(pill3.texto.chars().count() <= 28, "pill largo: {:?}", pill3.texto);
         assert!(pill3.tooltip.contains("de jeito nenhum"));

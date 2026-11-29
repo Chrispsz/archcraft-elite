@@ -923,6 +923,8 @@ mod tests_fase2 {
                             title: Some("Stardew OST".into()),
                             artist: None,
                             playing: true,
+                            position_us: 0,
+                            length_us: 0,
                         }));
                         srv.send_to(id, &BusMsg::GameMode(elite_core::GameModeState {
                             active: true, game: Some("steam_app_413150".into()), gpu_performance: true,

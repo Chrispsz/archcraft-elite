@@ -200,6 +200,9 @@ struct State {
     /// — o glifo Nerd da pílula morre com a fonte que não o tem).
     player_img: gtk::Image,
     player_label: gtk::Label,
+    /// E194 T5 — o CONTADOR da faixa (mm:ss / mm:ss · AO VIVO — o label
+    /// do tempo da pílula, tabular-nums; some com a mídia)
+    player_tempo: gtk::Label,
     /// 1.0-104 — o rádio do Wi-Fi (None = nmcli calado — o tooltip não
     /// inventa o que não leu).
     wifi_radio: Option<bool>,
@@ -433,6 +436,7 @@ fn build(app: &gtk::Application) {
         btn_player: gtk::Button::new(),
         player_img: gtk::Image::from_icon_name("media-playback-start-symbolic"),
         player_label: gtk::Label::new(None),
+        player_tempo: gtk::Label::new(None),
         wifi_radio: None,
         btn_bat: None,
         minuto_desenhado: u32::MAX,
@@ -553,6 +557,7 @@ fn build(app: &gtk::Application) {
         let btn_player = s.btn_player.clone();
         let player_img = s.player_img.clone();
         let player_label = s.player_label.clone();
+        let player_tempo = s.player_tempo.clone();
         let btn_audio = s.btn_audio.clone();
         let audio_img = s.audio_img.clone();
         let btn_mic = s.btn_mic.clone();
@@ -605,13 +610,21 @@ fn build(app: &gtk::Application) {
         btn_player.set_has_frame(false);
         btn_player.set_valign(gtk::Align::Center);
         {
+            // E194 T5 — O CONTADOR na pílula ([▶ Título — Artista · 1:23 /
+            // 3:45] — o label do tempo com dígitos TABULARES; o AO VIVO
+            // veste a live; sem mídia o contêiner INTEIRO desce
+            // (visible=false) e não reserva NADA)
             let linha = gtk::Box::new(gtk::Orientation::Horizontal, 5);
             player_img.set_pixel_size(14);
             player_img.set_valign(gtk::Align::Center);
             player_label.set_valign(gtk::Align::Center);
+            player_tempo.set_valign(gtk::Align::Center);
+            player_tempo.set_widget_name("playertempo");
+            player_tempo.set_visible(false);
             linha.set_valign(gtk::Align::Center);
             linha.append(&player_img);
             linha.append(&player_label);
+            linha.append(&player_tempo);
             btn_player.set_child(Some(&linha));
         }
         btn_player.set_visible(false);
@@ -1639,6 +1652,18 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 Some(pill) => {
                     s.player_img.set_icon_name(Some(pill.icone));
                     s.player_label.set_text(&pill.texto);
+                    // E194 T5 — o contador seguro (mm:ss / mm:ss ·
+                    // AO VIVO); o PAUSADO congela no tempo da pausa (o
+                    // Some do tempo vira None) e a pílula SEGUE VISÍVEL
+                    // com o cache preservado — só o dono D-Bus fechando
+                    // a aba/app oculta o assento (a diretriz)
+                    match pill.tempo.as_deref() {
+                        Some(tempo) => {
+                            s.player_tempo.set_text(tempo);
+                            s.player_tempo.set_visible(true);
+                        }
+                        None => s.player_tempo.set_visible(false),
+                    }
                     s.btn_player.set_tooltip_text(Some(&pill.tooltip));
                     s.btn_player.set_visible(true);
                     if trocou {
@@ -1650,6 +1675,10 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                     }
                 }
                 None => {
+                    // E194 T5 — o colapso TOTAL: o contêiner INTEIRO
+                    // desce (visible=false, 0px de margem — nenhum
+                    // espaço vivo entre #gamebtn e o volume sem mídia)
+                    s.player_tempo.set_visible(false);
                     s.btn_player.set_visible(false);
                 }
             }

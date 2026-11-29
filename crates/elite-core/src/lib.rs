@@ -90,6 +90,9 @@ pub struct AudioState {
 
 /// Mídia: o player MPRIS ativo (a barra v2 escuta PropertiesChanged —
 /// zero polling; este tipo é o contrato do quadro que cruza o bus).
+/// E194 T5 — o TEMPO da faixa viaja no MESMO quadro: position (µs, o
+/// ticker de 1s do daemon SÓ enquanto Playing) e length (µs do
+/// mpris:length) — 0 = desconhecido (o contador cala, nunca quebra).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MediaState {
     /// org.mpris.MediaPlayer2.<ident> — ausente = sem mídia (botão some)
@@ -97,6 +100,14 @@ pub struct MediaState {
     pub title: Option<String>,
     pub artist: Option<String>,
     pub playing: bool,
+    /// E194 T5 — a POSIÇÃO da faixa em µs (0 = desconhecido; o daemon
+    /// consulta Position a cada 1s APENAS enquanto Playing)
+    #[serde(default)]
+    pub position_us: u64,
+    /// E194 T5 — o mpris:length em µs (0 = desconhecido; sentinela
+    /// gigante ou <= 0 é AO VIVO — a vida não tem barra de fim)
+    #[serde(default)]
+    pub length_us: u64,
 }
 
 /// Rede: o botão NUNCA desaparece — estado offline é um estado tipado.

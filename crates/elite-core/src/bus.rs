@@ -721,7 +721,9 @@ mod tests {
             title: None,
             artist: None,
             playing: false,
-        }));
+            position_us: 0,
+    length_us: 0,
+}));
         assert!(rx_bar.recv_timeout(Duration::from_secs(2)).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }

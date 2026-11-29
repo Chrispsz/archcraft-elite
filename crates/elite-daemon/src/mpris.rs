@@ -311,6 +311,10 @@ pub fn estado_de_props(player: &str, raw: &PropsRaw) -> Option<MediaState> {
         title: raw.title.clone(),
         artist: raw.artist.clone(),
         playing: tocando,
+        // E194 T5 — o TEMPO da faixa (o length do mpris:length cru; a
+        // posição veste o ticker de 1s do daemon — 0 = desconhecido)
+        position_us: 0,
+        length_us: raw.length.unwrap_or(0).max(0) as u64,
     })
 }
 
@@ -328,10 +332,72 @@ fn publica(estado: Option<MediaState>) {
         title: None,
         artist: None,
         playing: false,
+        position_us: 0,
+        length_us: 0,
     })));
     if !tocando {
         crate::wayland::reseta_idle();
     }
+}
+
+/// E194 T5 — O TICKER DA POSIÇÃO (a diretriz: consultar Position a cada
+/// 1s APENAS enquanto Playing — o contador mm:ss / mm:ss da pílula;
+/// pausado/sem player o fio DORME sem fork nenhum): cada segundo de
+/// mídia TOCANDO veste o Position vivo do player no quadro publicado —
+/// o estado PAUSADO/ausente não acorda NINGUÉM (zero wakeup em idle, a
+/// lei §5 da casa; o MPRIS não tem sinal de posição — a cadência SÓ
+/// vive enquanto a mídia vive).
+fn ticker_posicao() {
+    std::thread::Builder::new()
+        .name("elite-mpris-posicao".into())
+        .spawn(|| {
+            loop {
+                std::thread::sleep(Duration::from_secs(1));
+                if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
+                    return;
+                }
+                // o contador só vive TOCANDO (a diretriz: 1s apenas
+                // enquanto Playing — pausado o pill congela no tempo da
+                // pausa, sem player o fio nem pergunta)
+                let atual = {
+                    let m = MEDIA.lock().unwrap();
+                    match m.as_ref() {
+                        Some(m) if m.playing && m.player.is_some() => m.clone(),
+                        _ => continue,
+                    }
+                };
+                let Some(player) = atual.player.clone() else { continue };
+                let Some(pos) = le_position(&player) else { continue };
+                let mut novo = atual.clone();
+                novo.position_us = pos;
+                publica(Some(novo));
+            }
+        })
+        .ok();
+}
+
+/// E194 T5 — o Position VIVO do player (Get "Position" no
+/// org.mpris.MediaPlayer2.Player — i64 µs; None honesto em qualquer
+/// falha do caminho: o contador cala, nunca quebra).
+fn le_position(player: &str) -> Option<u64> {
+    let Ok(c) = zbus::blocking::Connection::session() else {
+        return None;
+    };
+    let p = zbus::blocking::Proxy::new(
+        &c,
+        player,
+        "/org/mpris/MediaPlayer2",
+        "org.freedesktop.DBus.Properties",
+    )
+    .ok()?;
+    let pos: zbus::zvariant::OwnedValue = p
+        .call::<_, _, zbus::zvariant::OwnedValue>(
+            "Get",
+            &("org.mpris.MediaPlayer2.Player", "Position"),
+        )
+        .ok()?;
+    let v = pos.downcast_ref::<i64>().ok()?;
+    u64::try_from(v).ok()
 }
 
 /// OS VERBOS no player ativo (D-Bus direto — zero playerctl).
@@ -414,6 +480,9 @@ pub fn thread() {
     // estado compartilhado.
     varre_players();
     drop(c);
+    // E194 T5 — O TICKER DA POSIÇÃO (1s apenas enquanto Playing — o
+    // contador da pílula; a cadência morre com a mídia)
+    ticker_posicao();
     // as propriedades de TODO player (UMA regra só — o arg0 é a
     // INTERFACE do player, nunca o remetente: sem hardcode de prefixo,
     // o player que nascer é atendido pela MESMA assinatura)
@@ -603,9 +672,21 @@ pub fn funde_track(player: &str, novo: PropsRaw) -> Option<MediaState> {
             // não vestia a música nova). O veredito de LIMPA é o dict
             // presente E SEM ficha nenhuma (sem título E sem artista):
             // só então o None do dict é veredito, não ausência.
+            // E194 T5 — A PAUSA NÃO LIMPA A FAIXA (a diretriz palavra
+            // por palavra: "Paused 保留 título/artista do cache" — só
+            // oculta quando o dono D-Bus FECHA a aba/app): o veredito
+            // de LIMPA exige a ficha vazia E o estado NÃO-vivo — com
+            // PlaybackStatus Playing/Paused PRESENTE o dict sem ficha
+            // é a MUDANÇA DE ESTADO (o pause do player manda
+            // PlaybackStatus sozinho), nunca a morte da faixa.
+            let estado_vivo = matches!(
+                novo.playback.as_deref(),
+                Some("Playing") | Some("Paused") | Some("playing") | Some("paused")
+            );
             let limpa = novo.meta_limpa == Some(true)
                 && novo.title.is_none()
-                && novo.artist.is_none();
+                && novo.artist.is_none()
+                && !estado_vivo;
             PropsRaw {
                 playback: novo.playback.or(base.playback),
                 title: if limpa { None } else { novo.title.or(base.title) },
@@ -961,14 +1042,14 @@ mod tests {
     #[test]
     fn o_ativo_e_o_ultimo_que_tocou() {
         let players = vec![
-            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false })),
-            ("b".to_string(), true, Some(MediaState { player: Some("b".into()), title: None, artist: None, playing: true })),
-            ("c".to_string(), false, Some(MediaState { player: Some("c".into()), title: None, artist: None, playing: false })),
+            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0 })),
+            ("b".to_string(), true, Some(MediaState { player: Some("b".into()), title: None, artist: None, playing: true , position_us: 0, length_us: 0 })),
+            ("c".to_string(), false, Some(MediaState { player: Some("c".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0 })),
         ];
         assert_eq!(escolhe_ativo(&players).unwrap().0, "b");
         // ninguém tocando: o último COM estado vence
         let calados = vec![
-            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false })),
+            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0 })),
             ("b".to_string(), false, None),
         ];
         assert_eq!(escolhe_ativo(&calados).unwrap().0, "a");
@@ -980,7 +1061,9 @@ mod tests {
             ("org.mpris.MediaPlayer2.brave.instance1868".to_string(), true, Some(MediaState {
                 player: Some("org.mpris.MediaPlayer2.brave.instance1868".into()),
                 title: Some("Need 2".into()), artist: Some("Pinegrove".into()), playing: true,
-            })),
+        position_us: 0,
+        length_us: 0,
+    })),
             ("org.mpris.MediaPlayer2.mpd".to_string(), false, None),
         ];
         assert_eq!(escolhe_ativo(&familia).unwrap().0, "org.mpris.MediaPlayer2.brave.instance1868");
@@ -1115,6 +1198,40 @@ mod tests {
         // e o tocando sem título de raiz idem (o título é o assento)
         let muda = PropsRaw::do_json(&json!({"PlaybackStatus": "Playing", "Metadata": {}}));
         assert!(estado_de_props(mpv, &muda).is_none());
+    }
+
+    #[test]
+    fn e194_a_pausa_preserva_a_faixa_do_cache() {
+        // E194 T5 — A DIRETRIZ palavra por palavra: clicar Play/Pause
+        // alterna ▶/⏸ MANTENDO a pílula visível e o cache de
+        // título/artista preservado — só oculta quando o dono D-Bus
+        // FECHA a aba/app. O dict de pausa com Metadata vazio é a
+        // MUDANÇA DE ESTADO (não a morte da faixa); o Stopped com ficha
+        // vazia segue sendo o FIM É FIM de sempre.
+        let _serie = SERIE.lock().unwrap_or_else(|e| e.into_inner());
+        let bravo = "org.mpris.MediaPlayer2.brave.e194";
+        let inteiro = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Need 2", "xesam:artist": ["Pinegrove"], "mpris:length": 213000000}
+        }));
+        assert!(funde_track(bravo, inteiro).is_some());
+        // A PAUSA com Metadata VAZIO (o dict doente de alguns players):
+        // NÃO limpa a faixa — o título e o artista SEGUEM do cache
+        let pausa = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Paused",
+            "Metadata": {}
+        }));
+        let pausado = funde_track(bravo, pausa).unwrap();
+        assert!(!pausado.playing, "o ▶ veste na hora do clique");
+        assert_eq!(pausado.title.as_deref(), Some("Need 2"), "a pausa PRESERVA o título do cache");
+        assert_eq!(pausado.artist.as_deref(), Some("Pinegrove"), "a pausa PRESERVA o artista do cache");
+        // o STOPPED com ficha vazia é o FIM de sempre (aba fechada — o
+        // dono D-Bus foi embora, a pílula desce)
+        let fim = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Stopped",
+            "Metadata": {}
+        }));
+        assert!(funde_track(bravo, fim).is_none(), "o fim é fim: só o dono fechando a aba oculta");
     }
 
     #[test]

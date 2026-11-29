@@ -107,6 +107,14 @@
   padding: 0;
 }
 #barbox #playerbtn label { font-size: 13px; }
+/* E194 T5 — O CONTADOR DA FAIXA (mm:ss / mm:ss · AO VIVO — os dígitos
+ * TABULARES não dançam na virada do segundo; o dim lê-se como relógio,
+ * não como título). */
+#barbox #playerbtn #playertempo {
+  font-size: 12px;
+  color: @elite-text-dim;
+  font-variant-numeric: tabular-nums;
+}
 #barbox #playerbtn image { color: @elite-accent-strong; }
 /* 1.0-110 T5 — A MICRO-ANIMAÇÃO DA PÍLULA (a diretriz: 140ms suaves
  * SÓ opacity/transform — zero layout thrash, GPU-friendly; a classe
