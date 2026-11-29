@@ -471,6 +471,13 @@ cp -p /work/elite/airootfs/etc/udev/rules.d/99-elite-io.rules \
 mkdir -p /tmp/elite-src/elite-system/files/etc/polkit-1/rules.d
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/49-elite.rules \
       /tmp/elite-src/elite-system/files/etc/polkit-1/rules.d/49-elite.rules
+# E195 T6 — O SONO SEM SENHA DO WHEEL (a evidência do dump: o Suspend
+# do logind falhava na autorização e a queda honesta vestia o systemctl):
+# a 50-elite-power.rules autoriza wheel ATIVO nas ações suspend +
+# suspend-multiple-sessions — o verbo nativo Suspend(false) do daemon
+# desce PELO CAMINHO de sempre (journalctl visível, inibidores ouvidos)
+cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules \
+      /tmp/elite-src/elite-system/files/etc/polkit-1/rules.d/50-elite-power.rules
 # 1.0-109 — O MESTRE POLKIT TAMBÉM VIAJA NO PACOTE (a evidência do dump
 # 1.0-108: o rig recebia a dose e o /etc/polkit-1/rules.d/49-elite.rules
 # continuava AUSENTE — o cinto do elite-post-upgrade entrega o mestre ao
@@ -480,6 +487,8 @@ cp -p /work/elite/airootfs/etc/polkit-1/rules.d/49-elite.rules \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/49-elite.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/49-elite.rules
+cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/50-elite-power.rules
 # E129 — O TEMA QT VESTE O RICE: o qt6ct.conf da casa viaja no pacote
 # (icon_theme=Papirus-Dark — o MESMO dos settings.ini GTK) e o
 # elite-post-upgrade o entrega aos homes vivos SE AUSENTE (personalizado
@@ -809,12 +818,16 @@ ${hnames}
     MOLDE[pd_install]='    install -d "${pkgdir}/etc/profile.d"
     install -m644 "${startdir}/files/etc/profile.d/10-elite-defaults.sh" "${pkgdir}/etc/profile.d/10-elite-defaults.sh"'$'\n'
     MOLDE[pk_install]='    install -dm750 "${pkgdir}/etc/polkit-1/rules.d"
-    install -m644 "${startdir}/files/etc/polkit-1/rules.d/49-elite.rules" "${pkgdir}/etc/polkit-1/rules.d/49-elite.rules"'$'\n'
+    install -m644 "${startdir}/files/etc/polkit-1/rules.d/49-elite.rules" "${pkgdir}/etc/polkit-1/rules.d/49-elite.rules"
+    install -m644 "${startdir}/files/etc/polkit-1/rules.d/50-elite-power.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-power.rules"'$'\n'
     MOLDE[pk_rm]='    [ -e "/etc/polkit-1/rules.d/49-elite.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/49-elite.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/49-elite.rules"
+    [ -e "/etc/polkit-1/rules.d/50-elite-power.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-power.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-power.rules"
     [ -e "/etc/polkit-1/rules.d/50-elite-wheel.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-wheel.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-wheel.rules"'$'\n'
     MOLDE[pkbelt_install]='    install -d "${pkgdir}/usr/local/share/elite/polkit"
-    install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"'$'\n'
-    MOLDE[pkbelt_rm]='    [ -e "/usr/local/share/elite/polkit/49-elite.rules" ] && rm -f "/usr/local/share/elite/polkit/49-elite.rules"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"
+    install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"'$'\n'
+    MOLDE[pkbelt_rm]='    [ -e "/usr/local/share/elite/polkit/49-elite.rules" ] && rm -f "/usr/local/share/elite/polkit/49-elite.rules"
+    [ -e "/usr/local/share/elite/polkit/50-elite-power.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-power.rules"'$'\n'
     MOLDE[pt_install]='    install -Dm644 "${startdir}/elite-post-transaction.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-post-transaction.hook"'$'\n'
     MOLDE[q6_install]='    install -d "${pkgdir}/usr/local/share/elite/qt6ct"
     install -m644 "${startdir}/files/usr/local/share/elite/qt6ct/qt6ct.conf" "${pkgdir}/usr/local/share/elite/qt6ct/qt6ct.conf"

@@ -329,6 +329,19 @@ file_has "daemon: o DRM uevent re-sinaliza a dock/barra (o refresh de pele)" "cr
 # as permissões dos dirs casam com o distro (o aviso do pacman cala)
 file_has "build.sh: o sudoers.d veste 750 (o aviso de permissão cala)" "$BS" 'install -dm750 "${pkgdir}/etc/sudoers.d"'
 file_has "build.sh: o polkit rules.d veste 750 (idem)" "$BS" 'install -dm750 "${pkgdir}/etc/polkit-1/rules.d"'
+# E195 T6 — O SONO SEM SENHA DO WHEEL (a evidência do dump: 'o Suspend do
+#      logind falhou — a queda honesta veste o systemctl suspend')
+file_exists "polkit E195: a 50-elite-power.rules mora na árvore (o wheel ativo suspende sem prompt)" "elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules"
+file_has "polkit E195: as DUAS ações do sono (suspend + suspend-multiple-sessions)" "elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules" 'org.freedesktop.login1.suspend-multiple-sessions'
+file_has "polkit E195: o julgamento é o grupo WHEEL ativo (a mesma gramática da 49)" "elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules" 'subject.isInGroup("wheel")'
+file_has "build E195: a regra do sono VIAJA no pacote (pk_install veste o arquivo)" "$BS" 'files/etc/polkit-1/rules.d/50-elite-power.rules'
+file_has "build E195: o MESTRE do sono viaja idem (o cinto E150 do rig vivo)" "$BS" 'files/usr/local/share/elite/polkit/50-elite-power.rules'
+file_has "belt E195: o post-upgrade ENTREGA a regra do sono (ausente nasce · divergente renova · igual no-op)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_PK50_SRC'
+# E195 T6 — o acabamento da janela Auto-suspensão + o toast do print
+file_has "pick E195: a janela COMPACTA da lista curta (largura do conteúdo · altura natural — o vazio de era morre)" "crates/craft-tools/src/bin/craft-pick.rs" 'win.set_default_size(largura, -1)'
+file_has "shot E195: o toast discreto do print (ID fixo -r + o app da casa no -a)" "$AIROOTFS/usr/local/bin/craft-shot" "-r 7474"
+# T6 (herança): o verbo nativo Suspend(false) + o lock no retorno já são lei
+file_has "suspend E190/E195: o verbo nativo Suspend(false) com a queda honesta systemctl (a regra do sono veste o CAMINHO)" "crates/elite-daemon/src/idle.rs" '"Suspend", &(false)'
 
 # ══ BLOCO 4 (1.0-98) — LOCK + GREETER NA PALETA OFICIAL (docs/skills/02) ══
 # A LOCK SKIN v8: os tokens oficiais substituem a aproximação da era v5/v7

@@ -29,8 +29,12 @@ dir="$HOME/Pictures"
 mkdir -p -- "$dir"
 file="$dir/shot-$(date +%Y%m%d-%H%M%S).png"
 notify() {
+  # E195 T6 — O TOAST DISCRETO DO PRINT (a diretriz: sempre que uma
+  # captura for concluída — região OU tela inteira — o swaync fala UMA
+  # vez, com o ID fixo -r 7474 (a captura seguinte SUBSTITUI, não
+  # empilha) e o app da casa no -a (a central agrupa sob o nome certo)
   if command -v notify-send >/dev/null 2>&1; then
-    notify-send -t 2000 "Screenshot" "$1" >/dev/null 2>&1 || true
+    notify-send -a 'Elite · Captura' -r 7474 -t 2000 "Captura de tela" "$1" >/dev/null 2>&1 || true
   fi
 }
 case "$mode" in

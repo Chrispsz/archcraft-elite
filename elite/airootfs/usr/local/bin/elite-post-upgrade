@@ -302,6 +302,30 @@ if [ -r "$_PK49_SRC" ]; then
 fi
 unset _PK49_SRC _PK49_DST
 
+# ── E195 T6 — O SONO SEM SENHA DO WHEEL (a evidência do dump: 'o Suspend
+#      do logind falhou — a queda honesta veste o systemctl suspend'):
+#      a 50-elite-power.rules autoriza wheel ATIVO nas ações suspend +
+#      suspend-multiple-sessions — o verbo nativo Suspend(false) do
+#      daemon desce PELO CAMINHO (journalctl visível, inibidores
+#      ouvidos); a MESMA gramática E150 do cinto do 49: AUSENTE nasce,
+#      DIVERGENTE renova com .bak ÚNICO, IGUAL é no-op (idempotente).
+_PK50_SRC="/usr/local/share/elite/polkit/50-elite-power.rules"
+_PK50_DST="/etc/polkit-1/rules.d/50-elite-power.rules"
+if [ -r "$_PK50_SRC" ]; then
+    if [ ! -e "$_PK50_DST" ]; then
+        mkdir -p "${_PK50_DST%/*}" 2>/dev/null || true
+        if install -m644 "$_PK50_SRC" "$_PK50_DST" 2>/dev/null; then
+            tlog "polkit E195: 50-elite-power.rules ENTREGUE (o wheel ativo suspende sem senha — o Suspend nativo do logind desce pelo caminho de sempre)"
+        fi
+    elif ! cmp -s "$_PK50_SRC" "$_PK50_DST"; then
+        [ -e "$_PK50_DST.bak" ] || cp -p "$_PK50_DST" "$_PK50_DST.bak" 2>/dev/null || true
+        if install -m644 "$_PK50_SRC" "$_PK50_DST" 2>/dev/null; then
+            tlog "polkit E195: 50-elite-power.rules RENOVADO (cmp divergia do mestre — o sono sem senha veste; backup .bak ao lado)"
+        fi
+    fi
+fi
+unset _PK50_SRC _PK50_DST
+
 # ── 7. O OKULAR SAI DO SISTEMA (E128 — idempotente; a ordem do dono:
 #      apenas Papers + Bazaar moram na casa) + os runtimes órfãos
 if command -v flatpak >/dev/null 2>&1; then

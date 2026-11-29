@@ -253,12 +253,27 @@ fn build(
 
     craft_tools::load_css();
     let win = craft_tools::janela_camada(app, "pickwin", titulo, "craft-pick");
-    win.set_default_size(560, 420);
+    // E195 T6 — A JANELA COMPACTA (a diretriz do acabamento da
+    // Auto-suspensão: a lista CURTA (≤8 itens — os presets do
+    // craft-idle, os verbos do craft-game) nasce com a largura do
+    // CONTEÚDO e altura NATURAL — os 560×420 de era eram o espaço
+    // vazio excessivo à direita E embaixo; a lista LONGA segue com o
+    // teto de sempre e o scroll)
+    let lista_curta = itens.len() <= 8;
+    if lista_curta {
+        // a largura pelo item MAIS LONGO (≈9px/char no corpo 15px da
+        // casa + o respiro dos paddings — clamp honesto 360..560)
+        let maior = itens.iter().map(|i| i.chars().count()).max().unwrap_or(20) as i32;
+        let largura = (maior * 9 + 120).clamp(360, 560);
+        win.set_default_size(largura, -1);
+    } else {
+        win.set_default_size(560, 420);
+    }
     let corpo = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
-    corpo.set_margin_top(14);
-    corpo.set_margin_bottom(14);
-    corpo.set_margin_start(16);
-    corpo.set_margin_end(16);
+    corpo.set_margin_top(if lista_curta { 10 } else { 14 });
+    corpo.set_margin_bottom(if lista_curta { 10 } else { 14 });
+    corpo.set_margin_start(if lista_curta { 12 } else { 16 });
+    corpo.set_margin_end(if lista_curta { 12 } else { 16 });
 
     // a BUSCA: o foco nasce AQUI (o dedo do dono já digita)
     // 1.0-110 T5 — A BARRA "Digite para filtrar" SOME SEM RESERVAR
@@ -279,8 +294,12 @@ fn build(
     lista.set_selection_mode(gtk4::SelectionMode::Single);
     let scroll = gtk4::ScrolledWindow::new();
     scroll.set_child(Some(&lista));
-    scroll.set_min_content_height(260);
-    scroll.set_vexpand(true);
+    // E195 T6 — a lista curta NASCE natural (sem teto de 260px de era
+    // empurrando o vazio embaixo); a longa segue com o scroll de sempre
+    if !lista_curta {
+        scroll.set_min_content_height(260);
+        scroll.set_vexpand(true);
+    }
 
     // o estado do filtro (a remontagem é honesta — listas de pick são
     // pequenas; o mapa é o widget inteiro)

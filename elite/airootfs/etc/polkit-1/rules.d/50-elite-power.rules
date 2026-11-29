@@ -1,0 +1,32 @@
+// ═════════════════════════════════════════════════════════════════════════
+// Archcraft ELITE · 50-elite-power.rules — O SONO SEM SENHA DO WHEEL (E195 T6)
+// ═════════════════════════════════════════════════════════════════════════
+// A EVIDÊNCIA DO DUMP bancada-112-final: 'elite-daemon: o Suspend do
+// logind falhou — a queda honesta veste o systemctl suspend' — o verbo
+// nativo login1.Manager.Suspend(false) do daemon (o caminho ÚNICO de
+// E190 T3) morria na autorização: Suspend(false) NUNCA pergunta (é a
+// lei da chamada não-interativa — sem polkit YES o logind RECUSA na
+// cara) e a regra local+ativa de sempre (49-elite-desktop) não cobria
+// o dono no momento do gesto. ESTA regra fecha o circuito: o grupo
+// wheel ATIVO suspende a própria máquina SEM prompt — o menu ⏻ e o
+// SUSPEND_MIN do idle descem PELO CAMINHO NATIVO (journalctl visível,
+// inibidores respeitados), o systemctl fica o que sempre foi: a QUEDA
+// honesta de rede, nunca o caminho de todas as noites.
+//
+// O JUÍZO (a mesma gramática da 49-elite): subject.isInGroup("wheel")
+// && subject.active — o grupo wheel É o juiz de admin da casa (sudo/
+// pam_wheel já decidem quem é; o polkit apenas RESPEITA), a sessão
+// ATIVA é quem pede (uma sessão parada no switch não derruba a
+// máquina do outro). NADA de wildcard — só as DUAS ações do sono.
+// ═════════════════════════════════════════════════════════════════════════
+polkit.addRule(function(action, subject) {
+    var sono = [
+        "org.freedesktop.login1.suspend",
+        "org.freedesktop.login1.suspend-multiple-sessions"
+    ];
+    if (sono.indexOf(action.id) >= 0
+        && subject.isInGroup("wheel")
+        && subject.active) {
+        return polkit.Result.YES;
+    }
+});
