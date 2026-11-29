@@ -18,10 +18,12 @@
 //     VPN/IP fixo — o editor técnico continua a porta de fundo.
 //
 // A JANELA veste a MESMA camada do pick (gtk4-layer-shell: Overlay ·
-// teclado exclusivo · centralizada — a gramática do calendário da top
-// bar) e a instância única mora no elite/craft-net.pid (MESMO título =
-// toggle que sai limpo). Escape fecha IMEDIATO com exit 0; perder foco
-// após mapeado fecha (nenhum invisível captura ponteiro).
+// teclado SOB DEMANDA — E194-b T5, a mesma guarda is-active dos menus
+// ancorados: o clique fora desce o seletor na hora · centralizada — a
+// gramática do calendário da top bar) e a instância única mora no
+// elite/craft-net.pid (MESMO título = toggle que sai limpo). Escape
+// fecha IMEDIATO com exit 0; perder foco após mapeado fecha (nenhum
+// invisível captura ponteiro).
 // ═════════════════════════════════════════════════════════════════════════
 
 #[cfg(not(feature = "gui"))]

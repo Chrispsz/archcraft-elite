@@ -1552,7 +1552,14 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
 /// seta que aponta QUEM chamou).
 fn abre_menu_dock(st: &Rc<RefCell<State>>, act: &Act, btn: &gtk::Button) {
     let menu = st.borrow().menu.clone();
-    if menu.aberto() {
+    // E194-b T6 — O TOGGLE COM O CARIMBO DO FECHO (a diretriz: clicar com
+    // o botão direito DE NOVO sobre o mesmo ícone com o menu aberto deve
+    // fechar NA HORA): o is-active desce o menu quando o clique da dock
+    // toma o palco — sem o carimbo, o toggle de era lia `!aberto()` e
+    // REABRIA no mesmo gesto (o menu piscava e ficava); com o juiz do
+    // fechou_em (a MESMA guarda do alterna da barra), fechou há menos de
+    // 200ms é o gesto de fechar se consumando: o 2º direito fecha LIMPO.
+    if menu.aberto() || menu.acabou_de_fechar() {
         menu.fecha(); // o toggle de sempre: o direito de novo desce
         return;
     }

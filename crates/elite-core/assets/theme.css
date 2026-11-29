@@ -366,17 +366,25 @@
   border: none;
   padding: 0;
 }
-/* 1.0-110 T5 — O TEXTO ESCURO EM TODO ESTADO DESTACADO (a diretriz:
- * contraste legível em hover/foco/seleção/ativo — o fundo destacado é
- * o ACENTO SUAVE da casa e o texto veste a BASE #11111b: 9.23:1 AAA
- * medido, a escola libadwaita; o outline DUPLICADO de row:focus de
- * era morreu — a seleção JÁ é o contorno visível). */
-#pickwin list row:hover,
+/* E194-b T5 — O HOVER DE COR ÚNICA COM TEXTO CLARO (a diretriz: fundo
+ * ÚNICO uniforme com texto claro de alto contraste — os menus do
+ * craft-idle/craft-net ainda liam DUAS superfícies empilhadas no
+ * hover: o ACENTO de seleção do row por cima da regra do botão). A
+ * gramática da casa veste inteira: o HOVER é UM degrau de superfície
+ * (o grafite @elite-surface, R3) com o texto CLARO #f8fafc por cima
+ * (10.26:1 AAA medido — o texto NUNCA muda de cor no hover, a regra
+ * R3 de sempre); a SELEÇÃO/ativo segue o hover INVERTIDO da escola
+ * libadwaita (o acento suave @elite-accent-strong com o texto escuro
+ * @elite-base — 9.23:1 AAA, R4 de sempre). */
+#pickwin list row:hover { background: @elite-surface; }
 #pickwin list row:active,
 #pickwin list row:selected {
   background: @elite-accent-strong;
 }
-#pickwin list row:hover button,
+#pickwin list row:hover button {
+  color: @elite-text-bright;
+  font-weight: 600;
+}
 #pickwin list row:active button,
 #pickwin list row:selected button,
 #pickwin list row:focus button {

@@ -630,7 +630,7 @@ file_has "acpi: a varredura habilitada na dose (enable idempotente do post-upgra
 # o sono NO TEMPO CONFIGURADO (o relógio rearma com o QUE FALTA):
 file_has "idle: o relógio rearma com o QUE FALTA (o sono aos SUSPEND_MIN de ociosidade)" "crates/elite-daemon/src/idle.rs" 'pub fn faltam_ms'
 file_has "idle: o tipo-2 (o sono) armado com o resto do relógio" "crates/elite-daemon/src/wayland.rs" 'faltam_ms(conf.suspend_min, conf.lock_min)'
-file_has "idle: o tipo-1 (o apagar) armado com o resto do relógio" "crates/elite-daemon/src/wayland.rs" 'faltam_ms(conf.off_min, conf.lock_min)'
+file_hasnt "idle E194-b: o APAGAR separado MORREU COM O CORTE DPMS (o lock é VISÍVEL — nenhuma arma nasce com o udata 1)" "crates/elite-daemon/src/wayland.rs" 'faltam_ms(conf.off_min, conf.lock_min)'
 file_has "vigil: o olho do journal cobre o InhibitDelayMaxSec da casa (8 sondagens)" "$AIROOTFS/usr/local/bin/craft-vigil" '_esp" -le 8'
 file_hasnt "vigil: o verbo MORTO craft-idle screenon não volta (caía no cycle dos presets)" "$AIROOTFS/usr/local/bin/craft-vigil" 'craft-idle screenon'
 # a recuperação de vídeo DINÂMICA (o DP sem sinal do pós-resume/pós-unlock):
@@ -693,7 +693,7 @@ file_has "pick: a carência inicial de 300ms após o present() (o frame 0..1 do 
 # diretriz, palavra por palavra) e a instância única veste o toggle:
 file_has "pick: a janela veste o gtk4-layer-shell (a cura dos 24 pick invisíveis)" "crates/craft-tools/src/lib.rs" 'init_layer_shell'
 file_has "pick: a camada é a de SOBREPOSIÇÃO (acima de qualquer janela — a gramática do calendário)" "crates/craft-tools/src/lib.rs" 'Layer::Overlay'
-file_has "pick: o teclado é EXCLUSIVO da superfície (Escape/setas/Enter direto)" "crates/craft-tools/src/lib.rs" 'KeyboardMode::Exclusive'
+file_hasnt "pick E194-b: o Exclusive dos seletores MORREU (o clique fora é invisível para o Exclusive — o OnDemand devolve o teclado no primeiro clique)" "crates/craft-tools/src/lib.rs" 'KeyboardMode::Exclusive'
 file_has "pick: o namespace da camada é o da casa" "crates/craft-tools/src/lib.rs" 'set_namespace(Some(namespace))'
 file_has "pick: a janela-base pede a camada com o namespace próprio" "crates/craft-tools/src/bin/craft-pick.rs" 'janela_camada(app, "pickwin", titulo, "craft-pick")'
 file_has "pick: o gtk4-layer-shell é dependência da gui (o par provado da bar/dock)" "crates/craft-tools/Cargo.toml" 'gtk4-layer-shell'
@@ -1220,9 +1220,15 @@ file_has "mpris E190: a pílula em carnes vivas (o fundido preserva o título na
 # ══ E191 (1.0-110 · Commit 2/4) — SESSÃO VIVA: VÍDEO NO RELUME, TOGGLE DE
 # ══ 1 CLIQUE, MENUS ANCORADOS, FERRAMENTAS DEDICADAS E O CARD DO FOOT ══
 # T1 — O VÍDEO NO Resumed + o caminho ÚNICO de suspensão:
-file_has "idle E191: o RELUME do idle (a bandeira tela_apagada é a memória do OFF)" "crates/elite-daemon/src/wayland.rs" 'tela_apagada'
-file_has "idle E191: o relume religa TODAS as saídas + reaplica o arranjo (recover/apply)" "crates/elite-daemon/src/idle.rs" 'pub fn religa_telas'
-file_has "idle E191: o wlopm --on do relume (o DPMS volta primeiro — universal, sem hardcode de saída)" "crates/elite-daemon/src/idle.rs" '["--on", "*"]'
+# E194-b T6 — O CORTE DPMS MORREU COM A CAUSA (a bandeira tela_apagada e o
+# relume do idle saem JUNTOS: LOCK_MIN aciona APENAS o craft-lock VISÍVEL —
+# NUNCA wlopm --off antes da suspensão; a tela só apaga no sono REAL do
+# logind e o DESPERTAR do main.rs religa tudo de sempre)
+file_hasnt "idle E194-b: a bandeira tela_apagada MORREU (nenhum corte na vigília — o despertar do main.rs é o único religue)" "crates/elite-daemon/src/wayland.rs" 'tela_apagada: bool'
+file_hasnt "idle E194-b: o relume do idle MORREU COM O CORTE (nenhum caminho morto pendurado)" "crates/elite-daemon/src/idle.rs" 'pub fn religa_telas'
+file_has "idle E194-b: o SUSPEND_MIN segue o verbo real do logind (o hardware dorme — e o despertar do main.rs reaplica)" "crates/elite-daemon/src/wayland.rs" 'casa_idle::suspende()'
+file_has "idle E194-b: o pré-sono trava e espera a superfície SEM cortar a saída (a tela de bloqueio segue VISÍVEL até o freeze)" "crates/elite-daemon/src/idle.rs" 'pub fn trava_pre_sono'
+file_hasnt "idle E194-b: o wlopm --off NUNCA nasce na vigília (o lock é visível — sem perda de sinal)" "crates/elite-daemon/src/idle.rs" 'arg("--off")'
 file_has "idle E191: o SUSPEND_MIN veste o MESMO pipeline do verbo (o tipo-2 chama o suspende do E190)" "crates/elite-daemon/src/wayland.rs" 'casa_idle::suspende()'
 # T2 — O TOGGLE DE 1 CLIQUE DO MODO DE JOGO:
 file_has "bar E191: o clique esquerdo do jogo é o TOGGLE (o motor do CLI: governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
@@ -1421,6 +1427,44 @@ file_has "tumbler E194: o comentário '#' da casa (o ';' de era veste o '=' ASCI
 file_hasnt "tumbler E194: o ';' de comentário MORRE (o keyfile do upstream fala '#')" "$AIROOTFS/etc/xdg/tumbler/tumbler.rc" '^;'
 file_has "boot E194: o coolercontrold DESACOPLADO do graphical.target (o drop-in sem Before — as curvas nascem DEPOIS do desktop)" "$AIROOTFS/etc/systemd/system/coolercontrold.service.d/10-elite-boot.conf" 'After=graphical.target'
 file_has "boot E194: o GRUB_TIMEOUT=2 + o REBUILD automático quando o GRUB vive (o cmdline novo vale no próximo boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub-mkconfig -o /boot/grub/grub.cfg'
+
+# ══ E194-b (1.0-112 · o COMPLEMENTO CIRÚRGICO) — O UDISKIE XDG, A ══
+# ══ LIMPEZA PÓS-ATUALIZAÇÃO, O RECONFIGURE IMEDIATO, O CRAFT-SNAP ══
+# T1 — O UDISKIE PYTHON DE 58,6 MiB MORRE NA PORTA XDG (o automount é
+# 100% nativo no ouvidor UDisks2 do daemon, 7,3 MiB):
+file_has "udiskie E194-b: a máscara do skel amordaça o autostart XDG do pacote (mesmo basename + Hidden=true vence o /etc/xdg)" "$AIROOTFS/etc/skel/.config/autostart/udiskie.desktop" 'Hidden=true'
+file_has "udiskie E194-b: o cinto do HOOK neutraliza o /etc/xdg/autostart na CARA (grep-gated — idempotente por transação)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '/etc/xdg/autostart/udiskie*.desktop'
+file_has "udiskie E194-b: o cinto do HOOK ceifa a instância viva por uid (58,6 MiB de volta pro dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'CEIFADA'
+file_has "udiskie E194-b: a DOSE veste o MESMO cinto (a máscara do fóssil no $HOME vivo na porta do upgrade)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'udiskie*.desktop'
+# T2 — A LIMPEZA AUTOMÁTICA SEGURA PÓS-ATUALIZAÇÃO (elite-clean --post-update):
+file_has "clean E194-b: a porta --post-update existe (a automação da diretriz — só lixo de sistema)" "$AIROOTFS/usr/local/bin/elite-clean" 'post_update() {'
+file_has "clean E194-b: o db.lck NUNCA colide (espera curta com teto de 15s — pacman/Octopi seguem donos do momento)" "$AIROOTFS/usr/local/bin/elite-clean" '/var/lib/pacman/db.lck'
+file_has "clean E194-b: o paccache -rk1 da porta (1 versão por instalado — o cache não acumula história)" "$AIROOTFS/usr/local/bin/elite-clean" 'paccache -rk1'
+file_has "clean E194-b: o tarball residual da dose colhido (o /tmp/elite-system-*.pkg.tar.zst de era)" "$AIROOTFS/usr/local/bin/elite-clean" '/tmp/elite-system-*.pkg.tar.zst'
+file_has "clean E194-b: o fóssil do craft-prefs colhido (a crate morreu na E194 T8 — a sobra não fica)" "$AIROOTFS/usr/local/bin/elite-clean" '/usr/local/bin/craft-prefs'
+file_has "clean E194-b: a notificação única por sessão viva (o total liberado no swaync — nada de pilha)" "$AIROOTFS/usr/local/bin/elite-clean" 'Elite: limpeza pós-atualização'
+file_has "clean E194-b: o navegador é TERRITÓRIO INTOCÁVEL (a fronteira declarada na porta — Brave/Chromium/Firefox jamais são varridos)" "$AIROOTFS/usr/local/bin/elite-clean" 'PROIBIDO tocar em cache de navegador'
+file_has "hook E194-b: a limpeza despachada em SEGUNDO PLANO pelo hook (nohup desacoplado — o pacman segue dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'nohup /usr/local/bin/elite-clean --post-update'
+# T3 — O RECONFIGURE IMEDIATO (a atualização sem estado misto):
+file_has "reconf E194-b: o WAYLAND_DISPLAY da sessão lido do environ do PRÓPRIO labwc (nada de chute de socket)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/proc/$_labwc_pid/environ'
+file_has "reconf E194-b: o labwc --reconfigure NO CONTEXTO DO DONO (rc.xml/menu.xml entram em vigor NA HORA)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'labwc --reconfigure'
+file_has "reconf E194-b: o SIGUSR2 na craft-bar-rs viva (a barra relê a folha mestra no mesmo instante)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pkill -USR2 -u "$_auid_eb" -x craft-bar-rs'
+# T4 — O CRAFT-SNAP (o Snapshots que abre de verdade):
+file_has "snap E194-b: o btrfs-assistant instalado abre DIRETO pelo craft-root-gui (o dono que o instalou comprou a ferramenta COMPLETA)" "crates/craft-tools/src/bin/craft-snap.rs" 'craft-root-gui'
+file_has "snap E194-b: o censo REAL do snapper pela via da casa (pkexec em thread — o GTK nunca espera)" "crates/craft-tools/src/bin/craft-snap.rs" '"snapper", "--no-dbus", "-c", "root", "list"'
+file_has "snap E194-b: o aviso claro da raiz não-Btrfs (nunca mais o silêncio de era)" "crates/craft-tools/src/bin/craft-snap.rs" 'NÃO é Btrfs'
+file_has "snap E194-b: o criar agora com a descrição INLINE (a escola da senha INLINE do craft-net)" "crates/craft-tools/src/bin/craft-snap.rs" 'Criar snapshot agora'
+file_has "snap E194-b: o restaurar com a CONFIRMAÇÃO na cara (o selo de sempre da casa)" "crates/craft-tools/src/bin/craft-snap.rs" 'CONFIRMAR o retorno'
+file_has "snap E194-b: o verbo do retorno é o MESMO da escola do craft-rollback (pkexec snapper rollback)" "crates/craft-tools/src/bin/craft-snap.rs" '"snapper", "--no-dbus", "-c", "root", "rollback"'
+file_has "snap E194-b: a notificação do retorno no swaync (REINICIE para finalizar)" "crates/craft-tools/src/bin/craft-snap.rs" 'REINICIE para finalizar'
+# T5 — O TECLADO SOB DEMANDA + O HOVER DE COR ÚNICA:
+file_has "pick E194-b: a janela_camada dos seletores veste o ONDEMAND (a mesma guarda is-active dos menus ancorados)" "crates/craft-tools/src/lib.rs" 'pub fn janela_camada'
+file_has "css E194-b: O HOVER DE COR ÚNICA com TEXTO CLARO (o grafite @elite-surface + o #f8fafc por cima — 10.26:1 AAA)" "crates/elite-core/assets/theme.css" '#pickwin list row:hover { background: @elite-surface; }'
+file_has "css E194-b: o hover do item veste o TEXTO CLARO bright (o contraste sobe no hover — nunca cai)" "crates/elite-core/assets/theme.css" '#pickwin list row:hover button {'
+file_has "css E194-b: a seleção segue o hover INVERTIDO da escola libadwaita (acento suave + texto escuro — 9.23:1 AAA)" "crates/elite-core/assets/theme.css" '#pickwin list row:selected {'
+# T6 — O DOCK TOGGLE DO DIREITO (o carimbo do fechou_em vira consulta pública):
+file_has "dock E194-b: o carimbo do último fecho é consulta PÚBLICA (o MESMO juiz do alterna da barra)" "crates/craft-tools/src/lib.rs" 'pub fn acabou_de_fechar'
+file_has "dock E194-b: o 2º direito NO MESMO ícone fecha NA HORA (o toggle consulta o carimbo — sem reabrir e sem piscar)" "crates/craft-dock-rs/src/ui.rs" 'menu.acabou_de_fechar()'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

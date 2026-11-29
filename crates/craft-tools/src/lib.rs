@@ -354,10 +354,22 @@ pub fn css_override_path() -> std::path::PathBuf {
 }
 
 /// A JANELA DE CAMADA DOS SELETORES (1.0-109 — a diretriz: Layer::
-/// Overlay, KeyboardMode::Exclusive, SEM âncoras = centralizada, igual
-/// ao calendário da top bar): exibição imediata acima de qualquer
-/// janela e captura direta de Escape/setas/Enter. Sem layer-shell no
-/// compositor a janela comum segue (honesto, nunca mudo).
+/// Overlay, SEM âncoras = centralizada, igual ao calendário da top
+/// bar): exibição imediata acima de qualquer janela e captura direta
+/// de Escape/setas/Enter. Sem layer-shell no compositor a janela comum
+/// segue (honesto, nunca mudo).
+/// E194-b T5 — O TECLADO SOB DEMANDA (a diretriz do craft-idle: a mesma
+/// guarda is-active dos menus ancorados): o Exclusive de era prendia o
+/// palco PARA SEMPRE — o clique no papel de parede ou em QUALQUER
+/// janela nunca tirava o teclado da superfície exclusiva e a guarda
+/// is-active nunca via o palco mudar (o seletor de rede e o de
+/// auto-suspensão ficavam abertos até o Esc, o clique fora era
+/// INVISÍVEL para o fechamento). OnDemand é o equilíbrio comprovado na
+/// FONTE do labwc (src/layers.c: uma superfície Overlay sob demanda
+/// RECEBE o teclado no map E o devolve no primeiro clique fora — o
+/// papel de parede pelo Unfocus do rc.xml conta como clique) — o
+/// primeiro clique fora fecha o seletor E devolve o teclado a quem o
+/// dono clicou, SEM o sequestro da sessão inteira.
 #[cfg(feature = "gui")]
 pub fn janela_camada(
     app: &gtk4::Application,
@@ -373,7 +385,7 @@ pub fn janela_camada(
         use gtk4_layer_shell::LayerShell;
         win.init_layer_shell();
         win.set_layer(gtk4_layer_shell::Layer::Overlay);
-        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::Exclusive);
+        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
         win.set_namespace(Some(namespace));
     }
     win
@@ -573,6 +585,17 @@ impl MenuCamada {
         {
             self.abre(ancora, no_fundo);
         }
+    }
+
+    /// E194-b T6 — o carimbo do ÚLTIMO FECHO vira consulta PÚBLICA: o
+    /// toggle do clique direito da dock (o menu com a seta, que monta o
+    /// conteúdo antes de abrir e não pode usar o `alterna` pronto)
+    /// consulta O MESMO juiz — fechou há menos de 200ms é o gesto de
+    /// fechar se consumando (a guarda is-active desceu o menu porque o
+    /// clique da dock tomou o palco): o 2º direito NO MESMO ícone fecha
+    /// LIMPO, sem reabrir e sem piscar.
+    pub fn acabou_de_fechar(&self) -> bool {
+        self.fechou_em.borrow().elapsed() < std::time::Duration::from_millis(200)
     }
 }
 

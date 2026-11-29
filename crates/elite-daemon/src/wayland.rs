@@ -394,11 +394,11 @@ struct Estado {
     notifier: Option<idle_mod::ext_idle_notifier_v1::ExtIdleNotifierV1>,
     /// a trava da vigília está acesa (a 2ª notificação conta DE travado)
     trava_armada: bool,
-    /// E191 T1 — A TELA ESTÁ APAGADA (o OFF_MIN de era apagava as
-    /// saídas e NINGUÉM religava no Resumed: o monitor ficava "sem
-    /// sinal" até o reboot; a bandeira acorda o RELUME — wlopm --on
-    /// + craft-display recover/apply — no input que volta)
-    tela_apagada: bool,
+    // E194-b T6 — A BANDEIRA tela_apagada MORREU COM O CORTE: o lock é
+    // VISÍVEL (LOCK_MIN aciona APENAS o craft-lock — NUNCA `wlopm --off`:
+    // mexer o mouse/teclar acorda a tela de desbloqueio IMEDIATAMENTE,
+    // sem perda de sinal) e a tela só apaga de fato no sono REAL do
+    // logind — o despertar do main.rs religa e reaplica tudo
 }
 
 impl Estado {
@@ -669,9 +669,12 @@ impl Dispatch<idle_mod::ext_idle_notifier_v1::ExtIdleNotifierV1, ()> for Estado 
     }
 }
 
-/// udata da notificação (E150 — a cadeia agora tem TRÊS tempos):
-/// 0 = o LOCK (LOCK_MIN) · 1 = o APAGAR (OFF_MIN > LOCK_MIN — o gesto
-/// separado da fábrica nova 5/10) · 2 = o SUSPEND de travado (E60).
+/// udata da notificação (E150 — a cadeia agora tem DOIS tempos vivos):
+/// 0 = o LOCK (LOCK_MIN) · 2 = o SUSPEND de travado (E60). O tipo-1
+/// (o APAGAR separado do OFF_MIN) APOSENTOU INTEIRO na E194-b T6: o
+/// lock é VISÍVEL sem corte DPMS — nenhuma arma nasce mais com o
+/// udata 1 e o ramo morto saiu junto (nenhum caminho morto fica
+/// pendurado na casa).
 impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for Estado {
     fn event(
         estado: &mut Estado,
@@ -686,9 +689,15 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                 0 => {
                     // A VIGÍLIA BATEU (LOCK_MIN): os inibidores de
                     // jogo/mídia seguram (a espera é a lei); sem eles:
-                    // o LOCK agora — e o APAGAR no tempo DELE (OFF_MIN
-                    // > LOCK_MIN = o gesto separado; igual = o MESMO
-                    // instante, a lei E43 de sempre)
+                    // E194-b T6 — O LOCK É VISÍVEL, SEM CORTE DPMS:
+                    // APENAS o craft-lock (hyprlock) na tela — NUNCA o
+                    // `wlopm --off` (o corte de era deixava o monitor
+                    // sem sinal: mexer o mouse/teclar NÃO acordava a
+                    // tela de desbloqueio na hora e o link renegociava;
+                    // o hyprlock escurece a SUPERFÍCIE dele sozinho, sem
+                    // cortar a saída). A tela só apaga de fato no sono
+                    // REAL do SUSPEND_MIN (tipo 2) — e o despertar do
+                    // main.rs religa tudo (o caminho de sempre).
                     if casa_idle::inibidores_seguram() {
                         eprintln!(
                             "elite-daemon: idle batido — inibidores de jogo/mídia seguram (a trava espera — o retry de 30s renasce armado, 1.0-110)"
@@ -701,29 +710,15 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                         // mundo a cada meia volta)
                         arma_idle_ms(30_000, 0);
                     } else {
-                        let conf = casa_idle::conf_vivo();
-                        if conf.off_min > conf.lock_min {
-                            casa_idle::trava();
-                            // o próximo tempo: o APAGAR sozinho — armado com
-                            // o QUE FALTA (E106/5a: o tipo-1 nasce no instante
-                            // LOCK_MIN de idleness; armado com o tempo inteiro
-                            // disparava LOCK_MIN TARDE — o protocolo conta da
-                            // ARMAÇÃO, o alvo conta do ÚLTIMO INPUT)
-                            arma_idle_ms(casa_idle::faltam_ms(conf.off_min, conf.lock_min), 1);
-                        } else {
-                            casa_idle::trava_e_apaga();
-                            // E191 T1 — o gesto único também apaga: o RELUME
-                            // do Resumed religa as saídas (o "sem sinal" de
-                            // era morre nos DOIS caminhos)
-                            estado.tela_apagada = true;
-                        }
+                        casa_idle::trava();
                         estado.trava_armada = true;
-                        // o degrau de sempre: SUSPEND_MIN de travado (E60) — o
-                        // MESMO juízo do tipo-1: armado com o QUE FALTA, o sono
-                        // acontece aos SUSPEND_MIN de OCIOSIDADE (a semântica
-                        // swayidle da casa — LOCK/SUSPEND do MESMO zero; o
-                        // rig provou: SUSPEND_MIN=20 com LOCK_MIN=10 nunca
+                        // o degrau de sempre: SUSPEND_MIN de travado (E60) —
+                        // armado com o QUE FALTA, o sono acontece aos
+                        // SUSPEND_MIN de OCIOSIDADE (a semântica swayidle
+                        // da casa — LOCK/SUSPEND do MESMO zero; o rig
+                        // provou: SUSPEND_MIN=20 com LOCK_MIN=10 nunca
                         // dormia aos 20min)
+                        let conf = casa_idle::conf_vivo();
                         if conf.suspend_min > 0 {
                             arma_idle_ms(casa_idle::faltam_ms(conf.suspend_min, conf.lock_min), 2);
                         }
@@ -734,16 +729,6 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                     // dono zera o relógio do compositor) ou do reset
                     // externo (E150); rearmar no Idled seria o loop
                     // imediato do lock na cara do dono.
-                }
-                1 => {
-                    // OFF_MIN bateu (o gesto separado): a tela apaga — o
-                    // lock já está de pé desde o LOCK_MIN. E191 T1 — A
-                    // BANDEIRA DO RELUME acende: o Resumed que vier RELIGA
-                    // as saídas (wlopm --on + recover/apply — apagar sem
-                    // religar era "sem sinal" até o reboot)
-                    casa_idle::apaga();
-                    estado.tela_apagada = true;
-                    desarma_idle(notif);
                 }
                 _ => {
                     // TRAVADO há SUSPEND_MIN: dorme de verdade (E60) —
@@ -778,23 +763,14 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
             },
             // VOLTOU da inatividade (o input acordou): o relógio do
             // compositor zera — a cadeia RENASCE inteira do LOCK (o
-            // reset desarma o resto que contava velho)
+            // reset desarma o resto que contava velho). E194-b T6 — o
+            // RELUME do Resumed morreu com o corte: a vigília NUNCA
+            // apagou saída nenhuma, o DESPERTAR do main.rs (o sono de
+            // verdade do logind) é quem religa tudo (o wlopm --on + o
+            // assento do link + o recover/apply de sempre).
             idle_mod::ext_idle_notification_v1::Event::Resumed => {
                 if *tipo == 0 {
                     estado.trava_armada = false;
-                }
-                // E191 T1 — O RELUME DO IDLE (o BUG do rig: o OFF_MIN apagava
-                // as saídas com wlopm --off e o Resumed NUNCA religava — a
-                // notificação do tipo-1 já fora DESARMADA ao disparar, o
-                // input do dono voltava e o monitor seguia "sem sinal" até
-                // o reboot). A bandeira tela_apagada é a memória: o input
-                // que acorda RELIGA TODAS as saídas (wlopm --on) e
-                // REAPLICA o arranjo do displays.conf (recover + apply — o
-                // modo/Hz/VRR do dono voltam por qualquer porta,
-                // DP-*/HDMI-*/eDP-* sem hardcode nenhum)
-                if estado.tela_apagada {
-                    estado.tela_apagada = false;
-                    casa_idle::religa_telas();
                 }
                 desarma_idle(notif);
                 reseta_idle();

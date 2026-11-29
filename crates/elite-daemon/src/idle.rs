@@ -6,15 +6,25 @@
 // da vigília:
 //   · o CONF VIVO (~/.config/elite/idle.conf — o mesmo papel que o
 //     craft-idle escreve desde a v1.6.1: LOCK_MIN / SUSPEND_MIN);
-//   · a TRAVA E O APAGAR no MESMO GESTO (E43: hyprlock + wlopm --off
-//     no mesmo tick — "acorda → já está no lock; dorme → escuro de
-//     fato"; o craft-lock --if-needed não mata o hyprlock vivo);
+//   · E194-b T6 — O LOCK É VISÍVEL, SEM CORTE DPMS: o timeout de
+//     bloqueio (LOCK_MIN) aciona APENAS o craft-lock (hyprlock) na
+//     tela — NUNCA `wlopm --off` antes da suspensão. O corte DPMS de
+//     era (E43: hyprlock + tela apagada no mesmo gesto) deixava o
+//     monitor "sem sinal": mexer o mouse/teclar não acordava a tela
+//     de desbloqueio imediatamente e o dono via o monitor negociar o
+//     link de novo. Agora a tela de bloqueio permanece VISÍVEL e
+//     reage ao input NA HORA (o hyprlock escurece a SUPERFÍCIE dele
+//     sozinho, sem cortar o sinal da saída); a saída só apaga DE
+//     FATO quando o SUSPEND_MIN mergulha o hardware no sono real do
+//     logind — e o despertar religa tudo (wlopm --on + recover/apply
+//     da casa, o caminho de sempre no main.rs);
 //   · OS INIBIDORES: o jogo da casa arma um inhibitor "idle" no logind
 //     (RegisterGame) e a mídia tocando (MPRIS) também segura — a trava
 //     ESPERA (o pedido do dono, palavra por palavra).
 //   · o PRÉ-SONO ATÔMICO: o PrepareForSleep(true) trava ANTES do
 //     freeze (o logind espera os inhibitors; o hyprlock nasce na tela
-//     quando o sono mergulha — "acorda no lock, sempre").
+//     quando o sono mergulha — "acorda no lock, sempre" — VISÍVEL,
+//     sem corte DPMS).
 // ═════════════════════════════════════════════════════════════════════════
 
 use std::path::PathBuf;
@@ -27,9 +37,10 @@ use crate::audio;
 pub struct Conf {
     /// minutos de inatividade até TRAVAR (0 = nunca sozinho)
     pub lock_min: u32,
-    /// minutos de inatividade até APAGAR a tela (E150 — o gesto
-    /// separado: fábrica 10; MENOR que o lock colapsa no MESMO gesto —
-    /// a lei E43 de sempre)
+    /// E194-b T6 — APOSENTADO SEM CORTE DPMS (o campo SEGUE no papel
+    /// por compat com os rigs vivos e o parser tolera — o daemon NUNCA
+    /// arma a notificação de apagar: o lock é VISÍVEL e a tela só
+    /// morre no sono real do logind)
     pub off_min: u32,
     /// minutos TRAVADO até SUSPENDER de verdade (0 = off)
     pub suspend_min: u32,
@@ -37,9 +48,10 @@ pub struct Conf {
 
 /// o parser do idle.conf (puro, tolerante a lixo — a lição do craft-idle:
 /// linha com sufixo ('10min') não pode matar o daemon calado).
-/// E150 — OFF_MIN é TEMPO PRÓPRIO agora (a ordem do dono, base 1.0-98:
-/// a fábrica 5/10 — trava em 5, apaga em 10); MENOR/igual ao LOCK = o
-/// gesto único E43 (um só instante, trava E apaga).
+/// E150 — OFF_MIN era TEMPO PRÓPRIO; E194-b T6 o campo é LIDO e
+/// IGNORADO (o corte DPMS morreu: o lock é VISÍVEL) — o parser mantém
+/// a gramática por compat com os papéis VIVOS dos rigs (nenhum papel
+/// de era quebra o daemon novo — e o daemon novo nunca apaga saída).
 pub fn parse_conf(texto: &str) -> Conf {
     let mut lock = 5u32; // a fábrica da casa
     let mut off = 0u32; // 0 = segue o lock (o gesto único)
@@ -57,7 +69,8 @@ pub fn parse_conf(texto: &str) -> Conf {
             _ => {}
         }
     }
-    // E43 viva: apagar ANTES de travar não existe — colapsa no gesto único
+    // E43 viva: apagar ANTES de travar não existe — colapsa no lock (o
+    // campo é INERTE desde E194-b: só a gramática dos papéis vivos)
     if off < lock {
         off = lock;
     }
@@ -94,16 +107,15 @@ pub fn conf_vivo() -> Conf {
         .unwrap_or_else(|_| parse_conf(""))
 }
 
-/// A TRAVA E O APAGAR no MESMO GESTO (E43): o craft-lock --if-needed
-/// (não mata o hyprlock vivo — o "nascido no timeout" segue) e o wlopm
-/// desliga as saídas DEPOIS (a tela escura não come o unlock).
-pub fn trava_e_apaga() {
-    trava();
-    apaga();
-}
-
-/// E150 — a TRAVA sozinha (o OFF_MIN maior faz a tela apagar no TEMPO
-/// DELE — o dono trava em 5 e apaga em 10).
+/// E194-b T6 — O LOCK É VISÍVEL, SEM CORTE DPMS (a diretriz: no timeout
+/// de bloqueio, acionar APENAS o craft-lock (hyprlock) na tela — NUNCA
+/// `wlopm --off`: mexer o mouse ou teclar acorda a tela de desbloqueio
+/// IMEDIATAMENTE, sem perda de sinal e sem o monitor renegociar o link.
+/// O apagar de era (trava + wlopm --off no mesmo gesto E43 / o segundo
+/// tempo OFF_MIN E150) MORREU inteiro; a saída só apaga de fato quando
+/// o SUSPEND_MIN mergulha o hardware no sono real do logind (suspende)
+/// — e o despertar religa tudo (o wlopm --on + recover/apply da casa
+/// mora no despertar do main.rs, o caminho de sempre).
 pub fn trava() {
     // 1.0-107 — O NASCIMENTO DO LOCK SEM ESPERA MORTA: o craft-lock espera
     // o hyprlock DELE morrer (a senha do dono) — o `.status()` de era
@@ -148,57 +160,16 @@ pub fn lock_mapeado() -> bool {
     false
 }
 
-/// E150 — O APAGAR sozinho (o segundo tempo do gesto separado).
-pub fn apaga() {
-    // o wlopm fala com o compositor pela interface wlr-output-power
-    let _ = std::process::Command::new("wlopm")
-        .arg("--off")
-        .arg("*")
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status();
-}
-
-/// E191 T1 — O RELUME DO IDLE (o BUG do rig: o OFF_MIN apagava as saídas
-/// com wlopm --off e o Resumed NUNCA religava — o monitor seguia "sem
-/// sinal" até o reboot). O caminho é o MESMO do despertar do sono (o
-/// display-recover da casa): o DPMS volta PRIMEIRO (wlopm contra saída
-/// desligada é no-op), o assento de 800ms re-treina o link do amdgpu e o
-/// craft-display recover + apply REAPLICA o modo/Hz/VRR do
-/// displays.conf POR SAÍDA VIVA (varredura dinâmica — DP-*/HDMI-*/eDP-*,
-/// nenhuma saída hardcoded). A thread própria liberta a despachante do
-/// fio Wayland (o recover é bloqueante — a fila do compositor segue).
-pub fn religa_telas() {
-    std::thread::Builder::new()
-        .name("elite-relume".into())
-        .spawn(|| {
-            eprintln!(
-                "elite-daemon: o input voltou com a tela apagada — RELUME (wlopm --on + craft-display recover/apply, E191)"
-            );
-            let _ = std::process::Command::new("wlopm")
-                .args(["--on", "*"])
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status();
-            // o assento do link DP/HDMI do amdgpu (a MESMA pausa do
-            // despertar: o recover correndo COLADO no wlopm nascia antes
-            // da saída aceitar o modo)
-            std::thread::sleep(std::time::Duration::from_millis(800));
-            let _ = std::process::Command::new("/usr/local/bin/craft-display")
-                .arg("recover")
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status();
-            let _ = std::process::Command::new("/usr/local/bin/craft-display")
-                .arg("apply")
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status();
-        })
-        .ok();
-}
+// E191 T1 → E194-b T6 — O RELUME DO IDLE APOSENTOU COM O CORTE (o BUG
+// de era: o OFF_MIN apagava as saídas com wlopm --off e o Resumed
+// NUNCA religava — o monitor seguia "sem sinal" até o reboot; a cura
+// E191 era o relume no input). E194-b mata a CAUSA: o corte DPMS não
+// existe mais na vigília — a tela só apaga no sono REAL do logind e
+// o DESPERTAR do main.rs (Unlock/PrepareForSleep(false)) é quem
+// religa TUDO (o wlopm --on + o assento do link + o recover/apply por
+// saída viva — a mesma sequência, agora no caminho único do acordar
+// de verdade). A função morre no mesmo commit do corte: nenhum
+// caminho morto fica pendurado na casa.
 
 /// 1.0-110 T3 — A CONEXÃO ZBUS SYSTEM COMPARTILHADA (a casa de era
 /// abria UMA conexão POR CHAMADA — o inibidores_seguram de cada Idled
@@ -354,13 +325,14 @@ fn dorme_login1() -> bool {
 /// O PRÉ-SONO ATÔMICO (PrepareForSleep(true)): trava ANTES do freeze —
 /// e 1.0-107, A SEQUÊNCIA SEGURA da ordem do dono: hyprlock NASCE →
 /// espera a SUPERFÍCIE mapeada (lock_mapeado — o teto de 3s cobre o
-/// blur do wallpaper do cache E151) → SÓ ENTÃO o wlopm --off apaga as
-/// saídas (apagar antes do mapeamento congelava o link DP/HDMI sem a
-/// pintura do lock — o acordar sem sinal de era).
+/// blur do wallpaper do cache E151) — e E194-b T6: NENHUM corte DPMS
+/// depois (o `wlopm --off` de era ficava entre a superfície e o freeze
+/// e o monitor perdia o sinal antes do mergulho; a tela de bloqueio
+/// segue VISÍVEL até o hardware dormir de verdade — o logind cuida do
+/// escuro do sono real).
 pub fn trava_pre_sono() {
     trava();
     lock_mapeado();
-    apaga();
 }
 
 /// OS INIBIDORES seguram a trava? (mídia = MPRIS tocando; jogo manual

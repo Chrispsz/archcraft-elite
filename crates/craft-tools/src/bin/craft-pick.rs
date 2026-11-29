@@ -24,16 +24,18 @@
 // (craft-game/craft-idle/craft-rollback) apareceu na tela do labwc —
 // o GtkApplicationWindow COMUM não recebe camada de sobreposição nem
 // foco automático no compositor. A diretriz do dono, palavra por
-// palavra: (1) o pick veste gtk4-layer-shell — Layer::Overlay,
-// KeyboardMode::Exclusive, SEM âncoras (centralizado na tela), igual
-// ao calendário da top bar: exibição imediata acima de qualquer
-// janela e captura direta de Escape/setas/Enter; (2) a instância
-// única lê ${XDG_RUNTIME_DIR}/elite/craft-pick.pid — outro pick VIVO
-// cai com SIGTERM (MESMO título = toggle que sai limpo com exit 0;
-// OUTRO menu = substituição na hora), o próprio PID é gravado e o
-// arquivo sai com o dono; (3) Escape fecha IMEDIATO com exit 0 e o
-// perder foco APÓS mapeado fecha sem nunca ficar invisível
-// capturando ponteiro.
+// palavra: (1) o pick veste gtk4-layer-shell — Layer::Overlay, SEM
+// âncoras (centralizado na tela), igual ao calendário da top bar;
+// E194-b T5 veste o teclado SOB DEMANDA (a mesma guarda is-active dos
+// menus ancorados: o clique no papel de parede ou em QUALQUER janela
+// desce o seletor NA HORA e devolve o teclado — o Exclusive de era
+// prendia o palco para sempre e o clique fora era invisível);
+// (2) a instância única lê ${XDG_RUNTIME_DIR}/elite/craft-pick.pid
+// — outro pick VIVO cai com SIGTERM (MESMO título = toggle que sai
+// limpo com exit 0; OUTRO menu = substituição na hora), o próprio
+// PID é gravado e o arquivo sai com o dono; (3) Escape fecha
+// IMEDIATO com exit 0 e o perder foco APÓS mapeado fecha sem nunca
+// ficar invisível capturando ponteiro.
 //
 // 1.0-107 — O SELETOR NÃO-BLOQUEANTE (a cura dos menus travados: o
 // craft-idle/craft-game/etc. abriam o pick e o SEGUNDO pedido nascia
