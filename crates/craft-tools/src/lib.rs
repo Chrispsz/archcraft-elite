@@ -665,7 +665,14 @@ pub fn posiciona_menu(
         // menu nasce COCADO no ícone que o chamou (a mãe mora na base:
         // o menu sobe ATRÁS dela)
         win.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
-        win.set_margin(gtk4_layer_shell::Edge::Bottom, (raiz.height() - b.y()) + 6);
+        // E195-b T0 — O CAST DO graphene (a cura do Canal vermelho: o
+        // compute_bounds do gtk4 0.11 devolve graphene::Rect — os eixos
+        // são f32; o height() da mãe é i32. A soma veste o MESMO f32 e
+        // o as i32 fecha a margem que o layer-shell lê)
+        win.set_margin(
+            gtk4_layer_shell::Edge::Bottom,
+            (raiz.height() as f32 - b.y() + 6.0) as i32,
+        );
     } else {
         // a barra mora no TOPO: o menu desce ABAIXO do botão que o
         // chamou (o fundo do botão + o respiro — E191 T3: 4px de

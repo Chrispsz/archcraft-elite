@@ -74,8 +74,8 @@
 //     spawn→wait, zero <defunct>).
 use crate::state::{
     bt_ligado, icone_rede, icone_volume, json_text, le_bateria, media_pill,
-    parse_volume_wpctl, parse_wifi_radio, parse_wpctl_status, relogio_ptbr,
-    tooltip_rede, DispositivoAudio, EstadoRede,
+    parse_volume_wpctl, parse_wpctl_status, relogio_ptbr, tooltip_rede,
+    DispositivoAudio, EstadoRede,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
