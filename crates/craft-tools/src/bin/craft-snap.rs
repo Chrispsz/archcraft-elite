@@ -488,7 +488,7 @@ fn pede_confirmacao(
     // o selecionado (o índice da linha casa o vetor da foto — UM tiro)
     let sel = lista
         .selected_row()
-        .and_then(|r| r.index())
+        .map(|r| r.index())
         .filter(|i| *i >= 0 && (*i as usize) < snaps.len())
         .map(|i| &snaps[i as usize]);
     let Some(s) = sel else {
