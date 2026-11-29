@@ -186,15 +186,18 @@
     <item label="Limpeza">
       <action name="Execute" command="foot -T 'Limpar o sistema' -e craft-clean" />
     </item>
-    <!-- E191 T4 · E194 T7 — AS FERRAMENTAS DEDICADAS, SEM MENU CASEIRO:
-         o btrfs-assistant é o gerenciador de snapshots (SE presente
-         abre; é AUR — nunca no depends da casa; ausente, o TOAST honesto
-         nomeia a fronteira — o snapper/craft-rollback seguem no
-         terminal: NUNCA falha silenciosa). O wdisplays é a porta das
-         telas (o rótulo SEM Hz — o monitor do dono decide). O rótulo
-         "Snapshots" (9) veste a lei dos 16 da casa. -->
+    <!-- E191 T4 · E194-b T4 — O SNAPSHOTS FUNCIONAL DE VERDADE: o item de era
+         chamava o btrfs-assistant (AUSENTE nos repos oficiais — é AUR) e
+         falhava SILENCIOSAMENTE sem abrir nada; o craft-snap é o lançador
+         nativo da casa — o btrfs-assistant INSTALADO abre direto pelo
+         craft-root-gui, o padrão oficial lista os snapshots REAIS do
+         snapper (ID, data e descrição) com o criar agora e o restaurar
+         selecionado (confirmação + notificação), e a raiz não-Btrfs
+         ganha aviso claro. O wdisplays é a porta das telas (o rótulo
+         SEM Hz — o monitor do dono decide). O rótulo "Snapshots" (9)
+         veste a lei dos 16 da casa. -->
     <item label="Snapshots">
-      <action name="Execute" command="sh -c 'command -v btrfs-assistant >/dev/null 2&gt;&amp;1 &amp;&amp; exec btrfs-assistant || exec notify-send -a Elite -u normal Snapshots &quot;O btrfs-assistant não está instalado (AUR) — o snapper/craft-rollback seguem no terminal&quot;'" />
+      <action name="Execute" command="craft-snap" />
     </item>
     <item label="Telas">
       <action name="Execute" command="wdisplays" />

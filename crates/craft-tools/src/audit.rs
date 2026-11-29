@@ -526,6 +526,8 @@ pub fn resolve_exec(
         "craft-update", "craft-clean", "craft-help", "craft-pick", "craft-audit",
         // E192 T4 — AS PREFERÊNCIAS DA SESSÃO (o bin compilado da casa)
         "craft-net",
+        // E194-b T4 — OS SNAPSHOTS EM JANELA NATIVA (o lançador do item do menu)
+        "craft-snap",
     ]
     .iter()
     .map(|s| s.to_string())

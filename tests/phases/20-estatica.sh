@@ -128,7 +128,7 @@ fi
 # o heredoc do molde PKGBUILD agora é COTADO com @marcas@ (o f-string morreu):
 file_has "build.sh: o molde PKGBUILD é sh puro com marcas" "$BS" "<<'MOLDE_PKGBUILD'"
 file_has "build.sh: a substituição do molde é expansão de parâmetro" "$BS" 'linha="${linha//@$marca@/$esc}"'
-file_has "build.sh E194: o juiz craft-audit embarca com a família de bins (o prefs SAIU na T8 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-net craft-dump craft-audit; do'
+file_has "build.sh E194: o juiz craft-audit embarca com a família de bins (o prefs SAIU na T8 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-net craft-snap craft-dump craft-audit; do'
 # o juiz de casa existe e fala todos os verbos:
 file_has "craft-audit: o núcleo do juiz vive no craft-tools" "crates/craft-tools/src/audit.rs" 'pub fn xml_bem_formado'
 file_has "craft-audit: a gramática E146 do menu" "crates/craft-tools/src/audit.rs" 'pub fn menu_sem_orfao'
@@ -142,7 +142,7 @@ BS=".ci/build.sh"
 file_has "build.sh: o estágio Rust fala /work/crates" "$BS" 'tar -C /work/crates'
 file_has "build.sh: elite-core entra na família" "$BS" 'RUST_CRATES="elite-core elite-daemon"'
 file_has "build.sh: craft-dump-rs entra se presente" "$BS" 'craft-dump-rs'
-file_has "build.sh E194: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o prefs SAIU na T8)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
+file_has "build.sh E194: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o prefs SAIU na T8)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-net|craft-snap|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue'
 file_has "build.sh: o CoolerControl viaja com o override --disable-gpu" "$BS" 'org.coolercontrol.CoolerControl.desktop'
 file_has "guard-pkgrel: o Rust é conteúdo do elite-system (crates/** no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "crates/**"
 
@@ -296,7 +296,12 @@ file_has "tools: o pkexec na frente do elite-clean (a porta --as-root é de raiz
 # E191 T2 — O ITEM DO JOGO SAI DO MENU (o interruptor é o PRÓPRIO botão da
 # barra: 1 clique liga/desliga — o menu fica o cardápio de AÇÕES)
 file_hasnt "menu: o item Modo de jogo SAI (o toggle de 1 clique vive na barra)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'craft-game menu'
-file_has "menu E191: Snapshots (Btrfs) pela FERRAMENTA dedicada (btrfs-assistant se presente, senão toast honesto)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command -v btrfs-assistant'
+# E194-b T4 — o Snapshots ganha o LANÇADOR NATIVO (o btrfs-assistant de era
+# era AUR ausente e o item falhava SILENCIOSAMENTE; o craft-snap decide NA
+# HORA: o assistente instalado abre pelo craft-root-gui, o padrão lista o
+# snapper real, a raiz não-Btrfs ganha aviso claro)
+file_has "menu E194-b: Snapshots pelo lançador nativo craft-snap (a janela do snapper — nunca mais falha silenciosa)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-snap"'
+file_hasnt "menu E194-b: o sh -c do btrfs-assistant de era MORREU (a decisão mora no craft-snap)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command -v btrfs-assistant'
 file_has "menu E191: Telas pela FERRAMENTA dedicada (wdisplays — SEM Hz no rótulo)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" '<action name="Execute" command="wdisplays" />'
 file_has "menu: a Auto-suspensão roda NATIVA (craft-idle menu — sem foot)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" "command=\"craft-idle menu\""
 # 1.0-105 — a forma do foot (com espaço) é a bandeira do seletor: o -T
