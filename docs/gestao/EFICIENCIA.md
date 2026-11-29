@@ -92,3 +92,57 @@ para cada uma (a porteira aprova o estado, não a intenção).
   dormem/acordam por necessidade; a dock acorda por evento; o supervisor
   é o último poller de grande porte — e o plano o converte em SIGCHLD do
   systemd quando o dono autorizar a rodada.
+
+---
+
+# OS ORÇAMENTOS DA 1.0-111 (E193 — o registro vivo dos contratos medidos)
+
+> A pergunta de sempre ("é o máximo eficiente possível?") agora tem
+> **orçamento medido e travado**: cada número abaixo é um contrato da dose
+> 1.0-111 (E190–E193) com a trava na porteira que impede o retorno. A
+> arquitetura é **universal**: nenhum número de máquina cravado em
+> rótulo/spec — o hardware vivo decide, a casa mede e persiste.
+
+## 1. Os residentes da sessão (Rust puro, zero legado)
+
+| Residente | Orçamento medido | O que o segura no orçamento |
+|---|---|---|
+| `elite-daemon` | **~6 MiB** | orquestrador ÚNICO (flock + gate de bus/comm); eventos puros (D-Bus, uevent, wl_output, PrepareForSleep) — zero tick |
+| `craft-bar-rs` | **~83 MiB** | superfície layer-shell; push do bus por idle de quadro (o poller morreu na 1.0-110) |
+| `craft-dock-rs` | **~82 MiB** | idem; vigia inotify dos pins, tick 5s só ceifa/guard |
+| **Python residente** | **0** | o `udiskie` (~58 MiB) APOSENTOU (E190 T4): o ouvidor `org.freedesktop.UDisks2` do daemon monta POR EVENTO pela via D-Bus do Filesystem.Mount |
+| `blueman-applet` / `nm-applet` | **0** | bandeja aposentada (E190 T4/E191 T4/E193): Bluetooth é da barra, rede é do `craft-net` + `nm-connection-editor` SOB DEMANDA |
+| `swaync` | **1 instância, 0 coredump** | o supervisor é o DONO ÚNICO (gate `org.freedesktop.Notifications` + ceifa do órfão + guarda/trono no MESMO lock — E190 T2/E192 T5) |
+
+## 2. Boot/kernel/storage (agnóstico de máquina)
+
+| Contrato | Orçamento | A trava |
+|---|---|---|
+| `graphical.target` | **~2,3 s** de userspace | sem `coolercontrold` na frente (drop-in `After=graphical.target` — os 2,37 s voltam pro dono), sem `elite-session-probe` no instalado (é DA LIVE: `ConditionPathExists=/run/archiso`), choose-mirror/NM-wait-online MASCARADOS, wpa_supplicant sob demanda do NM |
+| Loader | `GRUB_TIMEOUT=2` **quando GRUB presente** | post-upgrade + firstboot (E190 T1), só re-grub.cfg em mudança REAL (lei E130) |
+| Kernel | `nowatchdog` no cmdline | as duas portas (install-stage + tune) |
+| ntsync | detectado por `/sys/module/ntsync` OU `/dev/ntsync` | craft-dump (E190 T4) — a regra udev carrega no evento do device, cmdline é só a semente |
+| Swap | `zram0 zstd` + `vm.swappiness=180` | zram-generator + sysctl consolidado (MGLRU) |
+| Rede | **BBR + fq** | `elite-bbr.conf` carrega `tcp_bbr` antes do systemd-sysctl |
+| Sensores | por **arquitetura de CPU** (AMD→k10temp · Intel→coretemp, autoload do udev) | o termômetro da casa errada NUNCA é convidado (E190 T1) |
+| Btrfs | `noatime` automático em TODAS as montagens btrfs do fstab | post-transaction + firstboot com `.bak` + `findmnt --verify` (fstab torto é restaurado) |
+
+## 3. Sessão/vídeo/latência
+
+| Contrato | Orçamento | A trava |
+|---|---|---|
+| Vídeo no `Resumed` | `wlopm --on *` universal + `craft-display recover/apply` (modo+VRR por saída) | `religa_telas` (E191 T1) — a bandeira `tela_apagada` cobre o OFF_MIN que o sinal não viu |
+| Suspensão | caminho ÚNICO real (manual + ociosa): foto pré-sono + lock decoupled + `login1.Manager.Suspend(false)` | `BusReq::Suspend` E `SUSPEND_MIN` usam o MESMO `idle::suspende()` (E190 T3/E191 T1) |
+| Ponteiro | `accelProfile flat` + `pointerSpeed 0.0` por padrão | skel + migração grep-gated com backup (E192 T3) |
+| VRR | configurável por monitor (linha canônica `adaptive:` do displays.conf) | craft-prefs + `craft-display apply` canônico; o save grava o estado VIVO, o recover o veste (E192 T3/E193) |
+| Persistência | `displays.conf`/`idle.conf` gravados NA HORA (debounce trailing 400 ms por evento do `wl_output`) | o polling `watch-save` morreu (E190 T4); estado vazio/erro no fecho de sessão = recusa honesta, NADA grava |
+| MPRIS | pílula some **< 200 ms** na saída do dono · ▶/⏸ **≤ 300 ms** · cache preservado no `Paused` | DUAS threads (props/owner) + canal coalescido (1.0-110/E191-b) |
+| GUI root | abre por padrão (ponte XWayland autorizada: `xhost +si:localuser:root` por evento, NUNCA `+all`) | `craft-root-gui` lançador único (E192 T1) |
+| Keyring | **nunca quebra update** | `garante_keyring` povoa ANTES da transação (idempotente) + `LocalFileSigLevel=Optional` para o canal testing (E192 T2) |
+
+## O veredito da 1.0-111
+
+Zero residente de legado (Python, bandejas), zero polling de shell, boot
+userspace ~2,3 s, vídeo e escolhas do dono (modo/Hz/VRR/ponteiro) sobrevivem
+ao sono e ao relume, e cada número acima tem trava nomeada na porteira
+(fases 10–58) que vira a porteira VERMELHA no primeiro retorno.

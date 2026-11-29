@@ -6,6 +6,66 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-111 (E190–E193, o ciclo completo em 4 commits) — BOOT EXTREMO,
+  SESSÃO VIVA, ROOT VESTIDO E ORÇAMENTOS TRAVADOS**: **E190 (Commit 1/4)**
+  o boot extremo (probe da Live com `ConditionPathExists=/run/archiso` —
+  o rig não paga o oneshot de 60s · coolercontrold desacoplado por drop-in
+  `After=graphical.target` + mudança de vaga na transação · choose-mirror
+  e NM-wait-online MASCARADOS no instalado · wpa_supplicant DISABLE (o NM
+  ativa por demanda) · lvm2-monitor sem volume (o `vgs` decide) ·
+  `GRUB_TIMEOUT=2` com dedup do splash duplicado e grub-mkconfig SÓ em
+  mudança real (lei E130) · `noatime` em TODAS as montagens btrfs do fstab
+  com `.bak` + `findmnt --verify` · sensores por VENDOR da CPU
+  (AMD→k10temp · Intel→coretemp, autoload do udev) — `graphical.target`
+  de 1min 23s para **~2,3s** de userspace) + a COLISÃO D-Bus do swaync
+  CURADA (ceifa do órfão + `entrega_conf_swaync` atômica/parseada +
+  `G_DEBUG` raspado + migração do autostart VIVO com backup — zero
+  SIGABRT de nascimento duplo) + a SUSPENSÃO REAL (`idle::plano_de_sono`:
+  foto pré-sono + marca de pós-sono no tmpfs + trava desacoplada + espera
+  da superfície do lock teto 3s/assento 400ms + `login1.Manager.Suspend
+  (false)` pela zbus system compartilhada com queda honesta no systemctl)
+  + ZERO residentes legados (udiskie Python ~58 MiB APOSENTOU — o ouvidor
+  `discos.rs` escuta o ObjectManager do `org.freedesktop.UDisks2` e monta
+  POR EVENTO pela via D-Bus `Filesystem.Mount` com notificação; o
+  blueman-applet vira sombra XDG; o nm-applet nunca nasce) + a PERSISTÊNCIA
+  POR EVENTO do `wl_output` (o laço de 4s do watch-save MORREU — debounce
+  trailing 400ms; estado vazio no fecho de sessão = recusa honesta) · o
+  áudio ignora o sink falso da Fifine AM8 · o craft-dump prova ntsync por
+  `/sys/module` OU `/dev/ntsync` e lê a cabeça indentada do wlr-randr.
+  **E191 (Commit 2/4)** a sessão viva: o VÍDEO NO RELUME (a bandeira
+  `tela_apagada` cobre o OFF_MIN que o sinal não viu — `religa_telas`:
+  `wlopm --on *` universal + 800ms do link + recover/apply por saída) +
+  o `SUSPEND_MIN` no caminho ÚNICO do `BusReq::Suspend` + o TOGGLE de
+  1 clique do modo de jogo SEMPRE na barra + os menus ancorados
+  (`can-focus=false`, cabeçalho de origem, disparador `.on`, Unfocus no
+  papel de parede, rótulos que explicam) + as ferramentas dedicadas
+  (nm-connection-editor SOB DEMANDA com o network-manager-applet como
+  depends FORNECEDOR · Snapshots pela ferramenta btrfs-assistant SE
+  presente · Telas → wdisplays SEM Hz no rótulo) + o card do foot com o
+  logo Arch + a série do cache e o PID DO CORPO nos testes vivos.
+  **E192 (Commit 3/4)** o root vestido na sessão INTEIRA (o ouvidor
+  `xwayland.rs` veste `xhost +si:localuser:root` por evento IN_CREATE —
+  NUNCA `+all`; o lançador único `craft-root-gui` com GDK_BACKEND=x11 e o
+  alvo BINÁRIO REAL gpartedbin; o elite-gparted vira ponte fina) + o
+  CHAVEIRO à prova de falha (gate `garante_keyring` povoa ANTES de
+  QUALQUER pacman -U/-S + `LocalFileSigLevel=Optional` para o canal
+  testing com validação pacman-conf) + o PONTEIRO LINEAR universal
+  (`accelProfile flat` + migração grep-gated com backup) + o VRR
+  dinâmico de verdade (o campo adaptive do displays.conf veste no
+  recover E o save grava o estado vivo) + o CRAFT-PREFS (a crate std-only
+  com juiz XML da casa, janela Overlay OnDemand e os 3 ajustes: mouse ·
+  VRR por monitor · atalhos) + a caça ao fantasma da 3ª carne (o guarda
+  CRIA o chão do lock privado — guarda e trono travam O MESMO arquivo
+  desde o primeiro suspiro; 6/6 corridas limpas). **E193 (Commit 4/4)** os
+  ORÇAMENTOS medidos no `docs/gestao/EFICIENCIA.md` (residentes Rust
+  puros · boot agnóstico · sessão/vídeo/latência) + as TRAVAS
+  ANTI-REGRESSÃO COMPLETAS na porteira (as 9 promessas com âncora: nm-applet
+  na lista dos proibidos · rótulos SEM Hz fixo no menu/rc · o card do foot
+  na saudação · o save preserva o VRR vivo) + o `pkgrel 110→111` NO MESMO
+  commit (lei E41 — a dose COMPLETA E190+E191+E192+E193 num número só).
+  Provas do ciclo: porteira GO com as âncoras E190/E191/E192/E193 nas
+  fases 10–58 · cargo test --workspace verde nas duas vestes · clippy
+  `-D warnings` ZERO · shellcheck ZERO.
 - **1.0-110 · Commit 2/2 (E189) — UI/UX EVENT-DRIVEN, REDE, CRAFT-PICK,
   DOCK POR MESA E CONTRATOS VIVOS**: **T1 o barramento vivo sem polling**
   (o daemon publica `BusMsg::Network` POR EVENTO — módulo network.rs com

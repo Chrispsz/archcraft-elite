@@ -3250,7 +3250,25 @@ pkgver=1.0
 #      pacman-init mascarado no instalado (−4,35s de boot) · o
 #      craft-dump que lê Mem sob pt_BR e casa a cabeça indentada do
 #      wlr-randr): o pkgrel 109→110 NO MESMO COMMIT (lei E41).
-pkgrel=110
+#      1.0-111 — O CICLO COMPLETO EM 4 COMMITS (E190–E193 — o pkgrel fica
+#      no 110 nos Commits 1/4..3/4 para o canal testing NUNCA publicar
+#      pacote pela metade; o Commit 4/4 veste o número da dose COMPLETA):
+#      E190 o BOOT EXTREMO (probe da Live · coolercontrold desacoplado ·
+#      serviços sem ofício · GRUB_TIMEOUT=2 · noatime btrfs · sensores por
+#      vendor) + a COLISÃO D-Bus do swaync curada + a SUSPENSÃO REAL
+#      (plano_de_sono) + ZERO residentes legados (udiskie→UDisks2 por
+#      evento · blueman-applet sombra) + a PERSISTÊNCIA por EVENTO do
+#      wl_output (watch-save morto); E191 o VÍDEO NO RELUME (religa_telas)
+#      + o caminho ÚNICO de suspensão + o toggle de jogo na barra + as
+#      ferramentas dedicadas (nm-connection-editor sob demanda) + o card
+#      do foot; E192 o root vestido na sessão (xwayland.rs + craft-root-gui)
+#      + o chaveiro à prova de falha + o ponteiro flat/VRR + craft-prefs
+#      + a caça ao fantasma da 3ª carne (guarda/trono no MESMO lock); E193
+#      os ORÇAMENTOS EFICIENCIA.md + as travas anti-regressão completas
+#      (as 9 promessas com âncora na porteira): o pkgrel 110→111 NO MESMO
+#      COMMIT (lei E41 — a dose COMPLETA E190+E191+E192+E193 pela primeira
+#      vez num número só).
+pkgrel=111
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

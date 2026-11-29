@@ -254,6 +254,76 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · Dose 1.0-110 → 1.0-111 — o registro vivo (o boot extremo, a sessão viva, o root vestido e os orçamentos travados)
+
+> **1.0-111 · O CICLO COMPLETO EM 4 COMMITS (E190–E193)** — o `pkgrel` fica
+> no **110** nos Commits 1/4..3/4 (a lei E41 do ciclo: o canal testing
+> NUNCA publica pacote pela metade) e o **Commit 4/4 (E193)** sobe o
+> **110→111 NO MESMO commit** — a dose COMPLETA E190+E191+E192+E193 num
+> número só. O registro vivo: `docs/releases/1.0-111.md` · os orçamentos
+> medidos com trava: `docs/gestao/EFICIENCIA.md`. O PRINCÍPIO que reina no
+> ciclo: **NUNCA fixar spec de máquina** — nenhum Hz em rótulo, nenhuma
+> saída/monitor/so-AMD hardcoded; detecção dinâmica com fallback seguro.
+>
+> **E190 (1/4) O BOOT EXTREMO + A COLISÃO CURADA + A SUSPENSÃO REAL +
+> ZERO RESIDENTES**: o `graphical.target` cai de 1min 23s para **~2,3s**
+> (o probe é DA LIVE `ConditionPathExists=/run/archiso`; coolercontrold
+> desacoplado `After=graphical.target`; choose-mirror/NM-wait-online
+> MASCARADOS; wpa_supplicant DISABLE (o NM ativa por demanda);
+> lvm2-monitor sem volume; `GRUB_TIMEOUT=2` com dedup do splash (lei
+> E130); `noatime` em TODO btrfs do fstab com `.bak`+`findmnt --verify`;
+> sensores por VENDOR AMD→k10temp/Intel→coretemp). O SWAYNC SEM SIGABRT
+> (ceifa do órfão + `entrega_conf_swaync` atômica + `G_DEBUG` raspado +
+> migração do autostart VIVO com backup — a cura é o DONO ÚNICO). A
+> SUSPENSÃO REAL (`idle::plano_de_sono`: foto pré-sono + marca pós-sono
+> tmpfs + trava desacoplada + `login1.Manager.Suspend(false)` zbus system
+> compartilhada). ZERO residentes legados (udiskie ~58 MiB APOSENTOU — o
+> ouvidor UDisks2 do daemon monta POR EVENTO pela via D-Bus; blueman-applet
+> sombra XDG). A PERSISTÊNCIA POR EVENTO do `wl_output` (watch-save de 4s
+> MORREU — debounce trailing 400ms; estado vazio no fecho = recusa).
+> Áudio ignora o sink falso da Fifine AM8; craft-dump prova ntsync por
+> `/sys/module` OU `/dev/ntsync`.
+>
+> **E191 (2/4) A SESSÃO VIVA**: o VÍDEO NO RELUME (bandeira `tela_apagada`
+> + `religa_telas`: `wlopm --on *` + 800ms do link + recover/apply por
+> saída) e o `SUSPEND_MIN` no caminho ÚNICO do `BusReq::Suspend` (proibido
+> caminho que só bloqueia sem suspender); o TOGGLE de jogo SEMPRE na barra;
+> os menus ancorados (`can-focus=false` · disparador `.on` · `Unfocus` no
+> papel); as FERRAMENTAS DEDICADAS (nm-connection-editor SOB DEMANDA — o
+> network-manager-applet é depends FORNECEDOR do editor, o applet residente
+> NUNCA nasce; Telas → wdisplays SEM Hz no rótulo); o card do foot com o
+> logo Arch; a série do cache e o PID DO CORPO nos testes vivos.
+>
+> **E192 (3/4) O ROOT, O CHAVEIRO, A CALIBRAÇÃO E O PREFS**: o ouvidor
+> `xwayland.rs` veste `xhost +si:localuser:root` POR EVENTO (inotify
+> IN_CREATE no X11-unix — NUNCA `+all`) e o lançador único `craft-root-gui`
+> (GDK_BACKEND=x11 · WAYLAND_DISPLAY removido · alvo BINÁRIO REAL com
+> guard de loop — o remendo por app morre); o gate `garante_keyring` povoa
+> o chaveiro ANTES de QUALQUER pacman -U/-S (idempotente, sem rede) +
+> `LocalFileSigLevel=Optional` para o canal testing (validado pelo
+> pacman-conf com backup); o PONTEIRO LINEAR universal (`accelProfile flat`
+> + migração grep-gated) e o VRR dinâmico (o adaptive do displays.conf
+> veste no recover; o save grava o estado VIVO); o CRAFT-PREFS (crate
+> std-only com juiz XML da casa e janela Overlay OnDemand — mouse · VRR
+> por monitor · atalhos); a CAÇA AO FANTASMA da 3ª carne (o guarda CRIA o
+> chão do lock privado — guarda e trono travam O MESMO arquivo; 6/6
+> corridas limpas).
+>
+> **E193 (4/4) OS ORÇAMENTOS E AS TRAVAS**: os contratos medidos da
+> 1.0-111 no `docs/gestao/EFICIENCIA.md` (residentes Rust puros ~6/83/82
+> MiB · ZERO Python/bandeja residente · boot ~2,3s agnóstico · zram zstd
+> swappiness=180 · BBR+fq · noatime · swaync único · vídeo no resumed ·
+> caminho único de suspensão · ponteiro flat · VRR configurável ·
+> persistência imediata · GUI root por padrão · keyring que nunca quebra
+> update) e a blindagem COMPLETA na porteira — as 9 promessas com âncora
+> viva nas fases 10–58: suspend/SUSPEND_MIN no plano de sono · guarda do
+> displays.conf com VRR preservado · autostart SEM swaync/udiskie/
+> blueman-applet/nm-applet · swaync dono único (E192 T5) · MPRIS owner
+> DRENADO (<200ms/≤300ms/cache no Paused) · juiz XML + flat + Unfocus +
+> rótulos SEM Hz fixo · craft-prefs empacotado + fastfetch depends com o
+> exec na saudação + nm-connection-editor disponível · GUI root + keyring
+> na porta da transação · dock por mesa com portal ignorado.
+
 ## §8 · Dose 1.0-109 → 1.0-110 — o registro vivo (o motor em tempo real, a suspensão de verdade e o boot −4,35s)
 
 > **1.0-110 · Commit 1/2 (a diretriz do dono: o MOTOR — nenhum pixel muda,

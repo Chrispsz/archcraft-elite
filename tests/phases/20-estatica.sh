@@ -68,14 +68,15 @@ file_has "autostart: o clipboard de sempre (cliphist)" "$AIROOTFS/etc/skel/.conf
 file_has "autostart: o bloco gerenciado do orquestrador (E146)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'BEGIN ELITE-DAEMON-SESSION'
 # PROIBIDO no autostart (linha VIVA): o swaync é do SUPERVISOR (a lei
 # 1.0-107 — o elite-daemon session é o ÚNICO dono da central), o
-# udiskie/blueman-applet são APOSENTADOS (E190 T4 — o automount é evento
-# do ouvidor UDisks2 do daemon e o Bluetooth é da barra) e o
+# udiskie/blueman-applet/nm-applet são APOSENTADOS (E190 T4 — o automount
+# é evento do ouvidor UDisks2 do daemon; o Bluetooth é da barra; a rede é
+# do craft-net + nm-connection-editor SOB DEMANDA, E191 T4/E193) e o
 # resto é fóssil de era; o corpo congelado de dose antiga é fóssil que
 # o elite-heal-sessao reconstrói do mestre
 _nao_residente="$(grep -vE '^[[:space:]]*(#|$)' "$AIROOTFS/etc/skel/.config/labwc/autostart" 2>/dev/null \
-    | grep -cE '(^|[[:space:]/])(swaync|swayosd-server|polkit-gnome|waybar|craft-bars|craft-toplevel|swayidle|udiskie|blueman-applet)([[:space:]]|&|$)' || true)"
+    | grep -cE '(^|[[:space:]/])(swaync|swayosd-server|polkit-gnome|waybar|craft-bars|craft-toplevel|swayidle|udiskie|blueman-applet|nm-applet)([[:space:]]|&|$)' || true)"
 if [ "${_nao_residente:-0}" -eq 0 ]; then
-    t_ok "autostart: ZERO residente proibido em linha viva (o swaync é do supervisor; o automount e o bluetooth são do daemon — 1.0-108/E190)"
+    t_ok "autostart: ZERO residente proibido em linha viva (o swaync é do supervisor; o automount/bluetooth/rede são do daemon — 1.0-108/E190/E193)"
 else
     t_fail "autostart: ZERO residente proibido em linha viva" \
         "$_nao_residente spawn(s) fóssil(is) — o swaync/swayosd são do supervisor, os outros são de era morta"
@@ -370,7 +371,13 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # conteúdo da Etapa 2 carrega o número, lei E41: o 109 veste a dose
 # COMPLETA — o terminal inteligente · o rótulo Auto-suspensão · o player
 # reativo · os menus em janelas Overlay SEMPRE acima da gaveta)
-file_has "build.sh: o pkgrel da dose é 110 (elite-system 1.0-110 — o motor: MPRIS em tempo real, suspensão nativa, swaync à prova de CSS, robustez e boot −4,35s; lei E41 no MESMO commit)" "$BS" 'pkgrel=110'
+# 1.0-111 — O CICLO COMPLETO EM 4 COMMITS (E190–E193 — o Commit 4/4 carrega
+# o número da dose COMPLETA, lei E41: os Commits 1/4..3/4 mantiveram o 110
+# para o canal testing NUNCA publicar pacote pela metade; o 111 veste
+# E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
+# zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
+# ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
+file_has "build.sh: o pkgrel da dose é 111 (elite-system 1.0-111 — o ciclo COMPLETO E190–E193: boot ~2,3s, swaync sem colisão, suspensão real, zero residentes legados, relume do vídeo, keyring blindado, prefs nativas; lei E41 no MESMO commit)" "$BS" 'pkgrel=111'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1283,6 +1290,30 @@ file_has "prefs E192: o mapa do craft-help veste o prefs (a promessa é promessa
 #      verdade; a 2ª instância nascia SESSÃO COMPLETA com o dono vivo)
 file_has "fantasma E192: O GUARDA CRIA O CHÃO DO LOCK PRIVADO (a escada nunca cai no /tmp com runtime privado — guarda e trono travam O MESMO arquivo)" "crates/elite-daemon/src/supervise.rs" 'E192-FANTASMA'
 file_has "fantasma E192: o create_dir_all na porta da escada (o primeiro daemon da sessão de TODO boot — runtime dir fresco)" "crates/elite-daemon/src/supervise.rs" 'std::fs::create_dir_all(p).is_ok() || p.is_dir()'
+
+# ══ E193 (1.0-111 · Commit 4/4) — AS TRAVAS ANTI-REGRESSÃO COMPLETAS ══
+# O contrato consolidado das 9 promessas da 1.0-111 — cada entrega E190–E193
+# com a trava que impede o retorno (as âncoras irmãs: suspend/resume no
+# bloco E190/E191 · displays/idle no E190 T4 e E192 T3 · autostart na
+# lista dos proibidos acima · swaync no E190 T2 + E192 T5 · mpris no
+# 1.0-109 §2.2 + e191-b · prefs no E192 T4 · rootgui/keyring no E192
+# T1/T2 · dock por mesa no 58-ipc-vivo).
+# A trava 6 — os RÓTULOS SEM Hz FIXO (a lei E191: NENHUMA spec de
+# máquina no rótulo — o monitor do dono decide a frequência):
+_hz_rotulo="$(grep -hEc 'label="[^"]*[0-9]+ ?Hz' "$AIROOTFS/etc/skel/.config/labwc/menu.xml" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null | awk '{s+=$1} END{print s+0}')"
+if [ "${_hz_rotulo:-0}" -eq 0 ]; then
+    t_ok "rotulos E193: NENHUM Hz fixo em rótulo do menu/rc (o monitor do dono decide — a lei E191)"
+else
+    t_fail "rotulos E193: nenhum Hz fixo em rótulo" "$_hz_rotulo rótulo(s) com Hz cravado — a spec de máquina NUNCA é rótulo"
+fi
+unset _hz_rotulo
+# A trava 7 — o card do foot NASCE na saudação (o fastfetch é depends da
+# dose E191; o exec é o craft-hello de sempre no shell interativo):
+file_has "zsh E193: o card do terminal nasce na saudação (craft-hello — o fastfetch por trás)" "$AIROOTFS/etc/skel/.zshrc" '  craft-hello'
+# A trava 2 — o save preserva o VRR por desenho (o parser do estado vivo
+# lê a linha Adaptive Sync e a linha canônica grava o adaptive do dono):
+file_has "display E193: o save grava o adaptive do estado vivo (o VRR do dono atravessa o save — E192 T3)" "$AIROOTFS/usr/local/bin/craft-display" '/Adaptive Sync:/ { adap=$NF }'
+file_has "display E193: a linha canônica carrega o campo adaptive (a persistência que o recover relê)" "$AIROOTFS/usr/local/bin/craft-display" '|adaptive:%s\n"'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
