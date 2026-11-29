@@ -106,10 +106,23 @@ fi
 # [cachyos*] do pacman.conf é atendida pela CHAVE MESTRA importada e
 # assinada localmente (a evidência do dump 1.0-111: o populate de era
 # morria INTEIRO na chave que o pacote ausente nunca entregou).
-if [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; then
+# E195 T1 — O KBX VAZIO É O AUSENTE (a evidência do dump bancada-112-
+# final: pubring.kbx de 32 bytes com modo 600 — o stub do GnuPG não é
+# chaveiro: init+populate veste e o MODO 644 nasce em pubring.kbx E
+# trustdb.gpg — o anel de assinaturas PÚBLICAS não é segredo e o
+# `pacman -Si` sem sudo volta a ler sem aviso).
+_kb_vazio=0
+_kb_tam=0
+if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
+    _kb_tam="$(wc -c </etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)"
+    case "${_kb_tam:-0}" in ''|*[!0-9]*) _kb_tam=0 ;; esac
+    [ "$_kb_tam" -lt 64 ] && _kb_vazio=1
+fi
+if [ "$_kb_vazio" = 1 ] \
+   || { [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; }; then
     $SUDO pacman-key --init >/dev/null 2>&1 || true
     $SUDO pacman-key --populate archlinux >/dev/null 2>&1 || true
-    echo "craft-fix-keys: gnupg ausente — nasceu com init + populate archlinux (E194 T1)" >&2
+    echo "craft-fix-keys: gnupg vazio (kbx de ${_kb_tam} bytes) — nasceu com init + populate archlinux (E194 T1; o stub de 32 bytes nunca mais passa por vivo — E195 T1)" >&2
 fi
 if [ -f /usr/share/pacman/keyrings/cachyos.gpg ]; then
     $SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
@@ -122,6 +135,15 @@ else
         echo "craft-fix-keys: a chave do CachyOS semeada e assinada localmente (o pacote de keyring não está no chão — E194 T1)" >&2
     fi
 fi
+# E195 T1 — O MODO 644 (o pacman -Si/-Qi sem sudo volta a ler o anel
+# público sem 'Warning: bad permissions' — o gpg honra o modo do arquivo
+# existente, a regra re-veste em qualquer skew futuro)
+for _kb_ch in /etc/pacman.d/gnupg/pubring.kbx /etc/pacman.d/gnupg/trustdb.gpg; do
+    if [ -f "$_kb_ch" ]; then
+        $SUDO chmod 644 "$_kb_ch" 2>/dev/null || true
+    fi
+done
+unset _kb_ch _kb_vazio _kb_tam
 # v2.10.5 — O SELO SÓ COME COM A CURA FEITA: o carimbo de 24h era
 # escrito MESMO quando o pacman -Sy falhava (sem rede) — o script
 # mentia 'curado' e não re-tentava por um dia inteiro. Sem rede, sem

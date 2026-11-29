@@ -1112,29 +1112,74 @@ unset _hdir2 _auid2 _morca _morca_bt
 #      daemon agora — E190 T4) e do blueman-applet (o Bluetooth é da
 #      barra). E a CEIFA desce nos residentes vivos no mesmo gesto (o
 #      próximo login já nasce limpo).
+#      E195 T1 — A REDE MAIS LARGA (a evidência do dump bancada-112-final:
+#      o supervisor do daemon ainda relançava um swaync que morria em
+#      0s (exit 1) a cada 4s — a linha residual do autostart VIVO
+#      sobrevivia à régua de era porque o padrão de palavra com
+#      fronteira não casa spawns embutidos: `nohup setsid swaync …`,
+#      `if command -v swaync …`, `$(pgrep swaync …)`); a regra nova é
+#      QUALQUER linha ATIVA que FALE a palavra (swaync/swaync-client/
+#      udiskie/blueman-applet em qualquer posição) sai do autostart do
+#      $HOME E do /etc/xdg/labwc/autostart do sistema (o labwc lê os
+#      DOIS — o disparo duplicado pode morar em qualquer um).
+_autostart_expurga() { # $1 = arquivo, $2 = rótulo do dono
+    [ -f "$1" ] || return 0
+    if ! grep -vE '^[[:space:]]*(#|$)' "$1" 2>/dev/null \
+        | grep -qE 'swaync|udiskie|blueman-applet'; then
+        return 0
+    fi
+    _bak="$1.bak-elite-e195-$(date +%s)"
+    cp -p "$1" "$_bak" 2>/dev/null || true
+    # 1ª passada: a rede LARGA (toda linha ATIVA que fale a palavra —
+    # nohup/setsid/substituição de comando de era caem AQUI)
+    sed -i -E '/^[[:space:]]*(#|$)/!{/swaync|udiskie|blueman-applet/d;}' "$1" 2>/dev/null
+    if [ -f "$1" ] && ! sh -n "$1" 2>/dev/null; then
+        # a passada larga decapitou um bloco if/then/fi de era: restaura
+        # e veste a régua DE FRONTEIRA de sempre (só a linha cuja PALAVRA
+        # é o spawn inteiro — a gramática dos autostarts da casa)
+        cp -p "$_bak" "$1" 2>/dev/null || true
+        sed -i -E '/^[[:space:]]*(#|$)/!{/(^|[[:space:]\/])(swaync|swaync-client|udiskie|blueman-applet)([[:space:]]|&|$)/d;}' "$1" 2>/dev/null
+        if [ -f "$1" ] && ! sh -n "$1" 2>/dev/null; then
+            # nem a régua de fronteira veste: o fóssil é STRUCTURAL e o
+            # autostart é DE ERA — o MESTRE do pacote veste no lugar (a
+            # casa nunca deixa o dono com sessão quebrada)
+            cp -p /etc/skel/.config/labwc/autostart "$1" 2>/dev/null || \
+                cp -p "$_bak" "$1" 2>/dev/null || true
+            tlog "E195: autostart $2 RESSUSCITADO do mestre do pacote (o fóssil de era era estrutural — o bloco quebrado sai INTEIRO)"
+            return 0
+        fi
+    fi
+    tlog "E195: autostart $2 EXPURGADO (toda linha ativa com swaync/udiskie/blueman-applet saiu com backup — a instância única do swaync é a vaga do supervisor, o automount é evento do daemon)"
+}
 for _hdir3 in /home/*; do
     [ -d "$_hdir3" ] || continue
     _auid3="$(stat -c %u "$_hdir3" 2>/dev/null || echo 0)"
     case "$_auid3" in ''|0|*[!0-9]*) continue ;; esac
     [ "$_auid3" -ge 1000 ] || continue
-    _au3="$_hdir3/.config/labwc/autostart"
-    [ -f "$_au3" ] || continue
-    if grep -vE '^[[:space:]]*(#|$)' "$_au3" 2>/dev/null \
-        | grep -qE '(^|[[:space:]/])(swaync|swaync-client|udiskie|blueman-applet)([[:space:]]|&|$)'; then
-        cp -p "$_au3" "$_au3.bak-elite-e190-$(date +%s)" 2>/dev/null || true
-        sed -i -E '/^[[:space:]]*(#|$)/!{/(^|[[:space:]\/])(swaync|swaync-client|udiskie|blueman-applet)([[:space:]]|&|$)/d;}' "$_au3" 2>/dev/null \
-            && tlog "E190: autostart vivo do uid $_auid3 MIGRADO (spawn de era swaync/udiskie/blueman-applet REMOVIDO com backup — a colisão D-Bus do swaync e os residentes legados morrem no rig vivo)"
-    fi
+    _autostart_expurga "$_hdir3/.config/labwc/autostart" "vivo do uid $_auid3"
     if pgrep -u "$_auid3" -x udiskie >/dev/null 2>&1; then
         pkill -u "$_auid3" -x udiskie 2>/dev/null || true
-        tlog "E190: udiskie do uid $_auid3 CEIFADO (o automount é evento do daemon — o ouvidor UDisks2 já está no ar)"
+        tlog "E195: udiskie do uid $_auid3 CEIFADO (o automount é evento do daemon — o ouvidor UDisks2 já está no ar; 59,6 MiB de Python de volta pro dono)"
+    fi
+    if pgrep -u "$_auid3" -x swaync >/dev/null 2>&1; then
+        # E195 T1 — a colisão DUAL: um swaync FORA da vaga supervisionada
+        # (linha residual que o logout não colheu) rouba o nome
+        # org.freedesktop.Notifications e a vaga da casa morre em exit 1
+        # a cada relançamento — a CEIFA devolve o nome ao dono único.
+        pkill -u "$_auid3" -x swaync 2>/dev/null || true
+        tlog "E195: swaync de fora da vaga do uid $_auid3 CEIFADO (o supervisor da sessão é o único dono da central — o loop de relançamento de 4s morre)"
     fi
     if pgrep -u "$_auid3" -x blueman-applet >/dev/null 2>&1; then
         pkill -u "$_auid3" -x blueman-applet 2>/dev/null || true
         tlog "E190: blueman-applet do uid $_auid3 CEIFADO (o Bluetooth é da barra; o manager abre no clique)"
     fi
 done
-unset _hdir3 _auid3 _au3
+unset _hdir3 _auid3 _bak
+# E195 T1 — o LADO DO SISTEMA idem (o labwc executa /etc/xdg/labwc/
+# autostart DEPOIS do do usuário: um disparo de era nesse arquivo é o
+# gêmeo silencioso que a migração do $HOME nunca viu)
+_autostart_expurga "/etc/xdg/labwc/autostart" "do sistema (/etc/xdg/labwc)"
+unset _autostart_expurga
 
 # ── E194-b T1 — O UDISKIE XDG APOSENTA NA DOSE IDEM (o mesmo cinto da   ────
 #      seção 18 do elite-post-transaction, aqui na porta do upgrade: a

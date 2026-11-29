@@ -192,7 +192,9 @@ file_has "suspend E190: a marca de pós-sono consultada no despertar (o áudio v
 #      do ouvidor UDisks2 do daemon com a notificação na cara)
 file_has "discos E190: o ouvidor UDisks2 no ar da sessão (o udiskie morre)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(discos::thread)'
 file_hasnt "autostart E190: o spawn do udiskie NÃO volta (o automount é evento)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'udiskie --automount'
-file_has "boot E190: o autostart VIVO de era é MIGRADO (swaync/udiskie/blueman-applet com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'spawn de era swaync/udiskie/blueman-applet REMOVIDO'
+# E195 T1 — a expurga da rede larga: a MIGRAÇÃO de era vira EXPURGA
+#      (toda linha ativa que fale a palavra; /etc/xdg/labwc/autostart junto)
+file_has "boot E190/E195: o autostart VIVO de era é EXPURGADO (swaync/udiskie/blueman-applet com backup e juízo de sintaxe)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "swaync|udiskie|blueman-applet/d;}"
 file_has "boot E190: a CEIFA dos residentes legados vivos (o próximo login nasce limpo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'udiskie do uid'
 file_has "discos E190: o disco do sistema NUNCA monta (HintSystem é a cerca)" "crates/elite-daemon/src/discos.rs" '!hint_system && id_usage == "filesystem"'
 

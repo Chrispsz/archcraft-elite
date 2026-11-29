@@ -993,7 +993,7 @@ pub fn run_session() -> Result<(), String> {
     // do autostart vivo com backup; a ceifa é o cinto), o config.json
     // NASCE ATÔMICO E VÁLIDO no MESMO gesto do CSS (a vaga NUNCA sobe
     // com o par pela metade — SEM o ramo do binário meio vestido: o
-    // comando é SEMPRE `swaync -c config.json -s style.css`), e o
+    // comando é SEMPRE `swaync --config … --style …` E195 T1), e o
     // filho nasce com o G_DEBUG LIMPO (o lanca raspa a variável — o
     // fatal-warnings de um desktop de era virava SIGABRT de aviso).
     {
@@ -1028,7 +1028,14 @@ pub fn run_session() -> Result<(), String> {
         // ATÔMICA acima garante config.json E style.css no $HOME — o
         // ramo `swaync -s` de era (o binário meio vestido) morre com
         // o último cenário que o gerava
-        let comando = format!("swaync -c {conf} -s {css}");
+        // E195 T1 — AS FLAGS LONGAS E EXPLÍCITAS (a evidência do dump
+        // bancada-112-final: `elite-daemon supervise: swaync SAIU exit
+        // status: 1 (viveu 0s) — relança em 4s` — a vaga não pode
+        // depender de NENHUMA leitura implícita do binário: `--config`
+        // e `--style` APONTAM nos arquivos do $HOME entregues pelo
+        // mestre do pacote ANTES do fork — nenhum caminho default, o
+        // `COULD NOT FIND CSS FILE!` de qualquer cenário morre AQUI)
+        let comando = format!("swaync --config {conf} --style {css}");
         specs.push(VagaSpec {
             res: Residente {
                 nome: "swaync".to_string(),
@@ -1689,14 +1696,17 @@ mod tests {
     fn e190_t2_o_comando_da_vaga_e_sempre_o_par_completo() {
         // E190 T2 — a cura da colisão: o ramo `swaync -s` de era (o
         // binário meio vestido, sem o -c) MORREU — o comando da vaga é
-        // SEMPRE `-c config.json -s style.css` apontando o $HOME; o
-        // par nasce ATÔMICO antes (entrega_conf_swaync +
-        // entrega_css_swaync), nunca pela metade
+        // SEMPRE o par config+style apontando o $HOME; o par nasce
+        // ATÔMICO antes (entrega_conf_swaync + entrega_css_swaync),
+        // nunca pela metade
+        // E195 T1 — as FLAGS LONGAS E EXPLÍCITAS (`--config`/`--style`,
+        // a evidência do dump bancada-112-final: nenhuma leitura
+        // implícita do binário sobrevive na vaga)
         let home = "/home/dono";
         let comando = format!(
-            "swaync -c {home}/.config/swaync/config.json -s {home}/.config/swaync/style.css"
+            "swaync --config {home}/.config/swaync/config.json --style {home}/.config/swaync/style.css"
         );
-        assert!(comando.contains("-c ") && comando.contains("-s "));
+        assert!(comando.contains("--config ") && comando.contains("--style "));
         // e a gramática da vaga parseia o comando SEM shell no meio
         let r = parse_conf(&format!("central::{}", comando));
         assert_eq!(r[0].comando, comando);

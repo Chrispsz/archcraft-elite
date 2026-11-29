@@ -999,7 +999,10 @@ file_has "boot: o XDG_CURRENT_DESKTOP=labwc:wlroots no ambiente exportado (a gra
 file_has "polkit: a vaga sabe a máquina (o lxqt-policykit-agent é o agente da casa)" "crates/elite-daemon/src/supervise.rs" '/usr/bin/lxqt-policykit-agent'
 file_has "polkit: o polkit-gnome clássico é a queda honesta" "crates/elite-daemon/src/supervise.rs" '/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1'
 # §2 — O DONO ÚNICO DO SWAYNC (a volta da central sem o crash-loop)
-file_has "swaync: a vaga supervisionada sobe com -c E -s (o CSS EXISTENTE)" "crates/elite-daemon/src/supervise.rs" 'swaync -c {conf} -s {css}'
+# E195 T1 — as FLAGS LONGAS E EXPLÍCITAS: a vaga aponta --config E
+#      --style nos arquivos do $HOME entregues ANTES do fork (nenhuma
+#      leitura implícita do binário — o 'COULD NOT FIND CSS FILE!' morre)
+file_has "swaync: a vaga supervisionada sobe com --config E --style (o CSS EXISTENTE, E195 T1)" "crates/elite-daemon/src/supervise.rs" 'swaync --config {conf} --style {css}'
 file_has "swaync: o gate é o nome org.freedesktop.Notifications no bus (a casa não soma centros)" "crates/elite-daemon/src/supervise.rs" 'org.freedesktop.Notifications'
 file_has "swaync: o unit do systemd --user MASCARADO na dose (o start-limit-hit morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl --global mask swaync.service'
 file_exists "swaync: a mask /etc/systemd/user/swaync.service → /dev/null na árvore (o pacote carrega)" "$AIROOTFS/etc/systemd/user/swaync.service"
@@ -1193,8 +1196,12 @@ file_has "boot E190: a dedup dos módulos de sensor (nct6775 nunca carrega duas 
 file_has "swaync E190: a CEIFA do órfão antes da vaga (nenhum swaync de sessão passada)" "crates/elite-daemon/src/supervise.rs" 'fn ceifa_orfaos_swaync'
 file_has "swaync E190: o config.json nasce ATÔMICO E VÁLIDO no MESMO gesto do CSS" "crates/elite-daemon/src/supervise.rs" 'fn entrega_conf_swaync'
 file_has "swaync E190: o filho nasce com o G_DEBUG LIMPO (o fatal-warnings de era virava SIGABRT)" "crates/elite-daemon/src/supervise.rs" 'env_remove("G_DEBUG")'
-file_has "swaync E190: o comando é SEMPRE o par completo (-c E -s — o ramo meio vestido morreu)" "crates/elite-daemon/src/supervise.rs" 'let comando = format!("swaync -c {conf} -s {css}")'
-file_has "swaync E190: o autostart VIVO é MIGRADO na dose (spawn de era colhido com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'autostart vivo do uid'
+file_has "swaync E190/E195: o comando é SEMPRE o par completo (--config E --style — o ramo meio vestido morreu)" "crates/elite-daemon/src/supervise.rs" 'let comando = format!("swaync --config {conf} --style {css}")'
+# E195 T1 — a expurga da REDE LARGA: toda linha ativa com a palavra sai
+file_has "swaync E190/E195: o autostart VIVO é EXPURGADO na dose (a linha de era colhida com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'autostart $2 EXPURGADO'
+file_has "swaync E195: a expurga é uma FUNÇÃO reutilizável com juízo de sintaxe (o if de era nunca quebra o dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'sh -n "$1"'
+file_has "swaync E195: o LADO DO SISTEMA (/etc/xdg/labwc/autostart) é varrido também (o labwc lê os DOIS)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/xdg/labwc/autostart'
+file_has "swaync E195: o cinto da TRANSAÇÃO veste o mesmo expurgo (todo -Syu cruza a porta)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'EXPURGADO na transação'
 # T3 — A SUSPENSÃO REAL (Lock + Suspend + Lock Screen ao despertar):
 file_has "suspend E190: o verbo é Suspend(false) — o hardware dorme DE VERDADE (sem modo interativo)" "crates/elite-daemon/src/idle.rs" '"Suspend", &(false)'
 file_has "suspend E190: a FOTO pré-sono no fluxo (o sink padrão gravado ANTES do mergulho)" "crates/elite-daemon/src/idle.rs" 'pub fn suspende'
@@ -1340,6 +1347,15 @@ file_has "keyring E194: o gnupg AUSENTE nasce (init + populate archlinux — nen
 file_has "keyring E194: o populate do cachyos é CONDICIONAL ao keyring no chão (sem o pacote, o populate de era morria inteiro)" "$AIROOTFS/usr/local/bin/elite-dose" '[ -f /usr/share/pacman/keyrings/cachyos.gpg ]'
 file_has "keyring E194: a chave mestra do CachyOS semeada e assinada localmente (a seção [cachyos] fala sem o pacote)" "$AIROOTFS/usr/local/bin/elite-dose" 'pacman-key --recv-keys 882DCFE48E2051D48E2562ABF3B607488DB35A47'
 file_has "keyring E194: o craft-fix-keys veste a MESMA lei (init condicional + semente da chave assinada)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47'
+# E195 T1 — O CHAVEIRO LEGÍVEL E ÍNTEGRO (a evidência do dump
+#      bancada-112-final: pubring.kbx de 32 bytes com modo 600 — o stub
+#      vazio do GnuPG passava por 'vivo' e o pacman -Si sem sudo engolia
+#      o aviso de permissão): o kbx <64 bytes é AUSENTE (init+populate),
+#      o anel público nasce 644 e NENHUM pubring válido é sobrescrito.
+file_has "keyring E195: o pubring.kbx VAZIO (<64 bytes) é julgado AUSENTE na dose (o stub de 32 bytes nunca mais passa por vivo)" "$AIROOTFS/usr/local/bin/elite-dose" '_kbx_vazio=1'
+file_has "keyring E195: o MODO 644 nasce em pubring.kbx E trustdb.gpg na dose (o pacman -Si sem sudo lê sem aviso)" "$AIROOTFS/usr/local/bin/elite-dose" 'run_root chmod 644 "$_ch"'
+file_has "keyring E195: o craft-fix-keys veste o MESMO juízo do kbx vazio (a 5ª camada da cura fala a mesma lei)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_vazio=1'
+file_has "keyring E195: o MODO 644 no timer/sessão idem (o gpg honra o modo do arquivo — a regra re-veste em qualquer skew)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'chmod 644 "$_kb_ch"'
 file_has "rootgui E194: a transação roteia os .desktop administrativos pelo lançador único (ventoygui e a família)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
 file_has "rootgui E194: a dose de upgrade veste o MESMO cinto (a família admin inteira na sessão do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
 # T2 — A PERSISTÊNCIA DE Hz/RES/VRR NO UNLOCK+WAKE + A CURA DO 1º CLIQUE

@@ -389,12 +389,27 @@ garante_keyring() {
     if ! command -v pacman-key >/dev/null 2>&1; then
         return 0
     fi
-    # (1) o gnupg AUSENTE nasce (um gnupg VÁLIDO NUNCA é apagado: a
-    # presença de trustdb/pubring é a prova de chaveiro vivo)
-    if [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; then
+    # E195 T1 — O KBX VAZIO É O GNUPG AUSENTE (a evidência do dump
+    # bancada-112-final: /etc/pacman.d/gnupg/pubring.kbx com 32 bytes e
+    # modo 600 — um STUB vazio do GnuPG não é chaveiro: a régua de era
+    # só olhava trustdb.gpg/pubring.gpg e o kbx vazio passava como
+    # 'vivo' para sempre, sem chaves e sem leitura sem sudo). O juízo
+    # agora é TRIPLO: (a) um pubring.kbx MENOR que 64 bytes é VAZIO; (b)
+    # um gnupg SEM nenhuma das três marcas é ausente; (c) um gnupg
+    # VÁLIDO (kbx gordo OU trustdb/pubring .gpg) NUNCA é apagado nem
+    # refeito — a populate de sempre apenas SOMA.
+    _kbx="/etc/pacman.d/gnupg/pubring.kbx"
+    _kbx_vazio=0
+    if [ -f "$_kbx" ]; then
+        _kbx_tam="$(wc -c <"$_kbx" 2>/dev/null || echo 0)"
+        case "${_kbx_tam:-0}" in ''|*[!0-9]*) _kbx_tam=0 ;; esac
+        [ "$_kbx_tam" -lt 64 ] && _kbx_vazio=1
+    fi
+    if [ "$_kbx_vazio" = 1 ] \
+       || { [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; }; then
         run_root pacman-key --init >/dev/null 2>&1 || true
         run_root pacman-key --populate archlinux >/dev/null 2>&1 || true
-        ulog "keyring: gnupg AUSENTE — nasceu com init + populate archlinux (nenhum gnupg válido é apagado — E194 T1)"
+        ulog "keyring: gnupg VAZIO (kbx de ${_kbx_tam:-0} bytes) — nasceu com init + populate archlinux (nenhum pubring válido é apagado — E194 T1; o stub de 32 bytes nunca mais passa por vivo — E195 T1)"
     fi
     # (2) o populate local: archlinux SEMPRE; o cachyos SÓ com o keyring
     # DELE no chão (sem o pacote, o populate de era morria INTEIRO — a
@@ -410,6 +425,18 @@ garante_keyring() {
     else
         ulog "keyring: populate recusado (gnupg estranho?) — a transação segue; a cura completa é do elite-keyring-fix de sempre"
     fi
+    # E195 T1 — O MODO 644 DO CHAVEIRO (a evidência: pubring.kbx 600 —
+    # o pacman -Si/-Qi SEM sudo engolia 'Warning: bad permissions' ou
+    # nem lia o anel): o anel de ASSINATURAS PÚBLICAS não é segredo (o
+    # segredo é o trustdb privado do ROOT); o 644 devolve a leitura ao
+    # dono e o gpg seguinte mantém o modo (o gpg honra o modo do arquivo
+    # existente — a dose re-veste se um skew voltar).
+    for _ch in /etc/pacman.d/gnupg/pubring.kbx /etc/pacman.d/gnupg/trustdb.gpg; do
+        if [ -f "$_ch" ]; then
+            run_root chmod 644 "$_ch" 2>/dev/null || true
+        fi
+    done
+    unset _ch _kbx _kbx_tam _kbx_vazio
     # (3) a SEMENTE do CachyOS: a seção [cachyos*] no pacman.conf sem o
     # pacote de keyring → a chave mestra é IMPORTADA e ASSINADA na hora
     # (rede do keyserver; falha honesta nomeada no papel — o timer de

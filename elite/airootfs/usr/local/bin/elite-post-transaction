@@ -761,8 +761,44 @@ for _hdir_eb in /home/*; do
         pkill -u "$_auid_eb" -x udiskie 2>/dev/null || true
         tlog "udiskie E194-b: instância viva do uid $_auid_eb CEIFADA (o automount nativo do daemon segue no ar — 58,6 MiB de volta pro dono)"
     fi
+    # E195 T1 — O LADO LABWC DO CINTO (a evidência do dump bancada-112-
+    # final: o udiskie de 59,6 MiB continuava nascendo pela LINHA
+    # RESIDUAL do ~/.config/labwc/autostart — a régua de fronteira de
+    # era não casava o spawn embutido e o /etc/xdg/labwc/autostart do
+    # sistema NUNCA foi varrido): a mesma expurga do elite-post-upgrade
+    # veste AQUI (a transação é a porta que o rig cruza TODO -Syu).
+    _aueb="$_hdir_eb/.config/labwc/autostart"
+    if [ -f "$_aueb" ] \
+        && grep -vE '^[[:space:]]*(#|$)' "$_aueb" 2>/dev/null \
+        | grep -qE 'swaync|udiskie|blueman-applet'; then
+        cp -p "$_aueb" "$_aueb.bak-elite-e195-$(date +%s)" 2>/dev/null || true
+        sed -i -E '/^[[:space:]]*(#|$)/!{/swaync|udiskie|blueman-applet/d;}' "$_aueb" 2>/dev/null || true
+        sh -n "$_aueb" 2>/dev/null \
+            && tlog "E195: autostart labwc do uid $_auid_eb EXPURGADO na transação (linhas residuais swaync/udiskie/blueman-applet com backup — o próximo login nasce com UM só swaync, o da vaga do supervisor)"
+    fi
+    if pgrep -u "$_auid_eb" -x swaync >/dev/null 2>&1; then
+        pkill -u "$_auid_eb" -x swaync 2>/dev/null || true
+        tlog "E195: swaync de fora da vaga do uid $_auid_eb CEIFADO na transação (o supervisor da sessão é o único dono da central)"
+    fi
 done
-unset _hdir_eb _auid_eb _udh
+unset _hdir_eb _auid_eb _udh _aueb
+# E195 T1 — o LADO DO SISTEMA: o labwc lê /etc/xdg/labwc/autostart
+# TAMBÉM (depois do do usuário) — um disparo de era nesse arquivo é o
+# gêmeo silencioso da colisão do swaync que nenhuma migração de $HOME viu
+if [ -f /etc/xdg/labwc/autostart ] \
+    && grep -vE '^[[:space:]]*(#|$)' /etc/xdg/labwc/autostart 2>/dev/null \
+    | grep -qE 'swaync|udiskie|blueman-applet'; then
+    _sysbak="/etc/xdg/labwc/autostart.bak-elite-e195-$(date +%s)"
+    cp -p /etc/xdg/labwc/autostart "$_sysbak" 2>/dev/null || true
+    sed -i -E '/^[[:space:]]*(#|$)/!{/swaync|udiskie|blueman-applet/d;}' /etc/xdg/labwc/autostart 2>/dev/null || true
+    if ! sh -n /etc/xdg/labwc/autostart 2>/dev/null; then
+        cp -p "$_sysbak" /etc/xdg/labwc/autostart 2>/dev/null || true
+        tlog "E195: /etc/xdg/labwc/autostart era estrutural — restaurado com backup (a sessão nunca quebra por causa da faxina)"
+    else
+        tlog "E195: /etc/xdg/labwc/autostart do sistema EXPURGADO na transação (a linha de era do lado do sistema morre junto)"
+    fi
+    unset _sysbak
+fi
 
 # ── 19. E194-b T2 — A LIMPEZA PÓS-ATUALIZAÇÃO EM SEGUNDO PLANO (a       ────
 #       diretriz: limpeza automática SEGURA após atualizações): o hook
