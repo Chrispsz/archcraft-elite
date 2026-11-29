@@ -140,7 +140,7 @@ file_has "dump: a cabeça de output indentada RECONHECIDA (o '  DP-1' não é fa
 file_has "rede: o publicador event-driven mora no daemon (o NM no system bus por sinal)" "crates/elite-daemon/src/network.rs" 'fn thread()'
 file_has "rede E195: o julgamento puro do ConnMan (ethernet online/ready vence · o offline é tipado)" "crates/elite-daemon/src/network.rs" 'fn julga_servicos'
 file_hasnt "rede: o NUNCA 'networking off' (o cabo vivo não derruba o rádio)" "crates/craft-bar-rs/src/ui.rs" '"networking", "off"'
-file_has "rede E195: o direito do SEM FIO vira a TECNOLOGIA ConnMan (a placa e o LED apagam)" "crates/craft-bar-rs/src/ui.rs" '"connmanctl", verbo, tecnologia'
+file_has "rede E195-b: o direito do SEM FIO vira o RÁDIO do ConnMan (a placa e o LED apagam — o verbo do meio selecionado)" "crates/craft-bar-rs/src/ui.rs" '"connmanctl", verbo, "wifi"'
 # E191 T4 — o nmtui flutuante MORREU em TODAS as portas (o editor
 # dedicado é o nm-connection-editor; a windowRule de era sai junto)
 file_hasnt "rede: a windowRule do craft-net-tui NÃO volta (o nmtui morreu nas portas)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'identifier="craft-net-tui"'

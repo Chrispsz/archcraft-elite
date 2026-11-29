@@ -342,6 +342,138 @@ pub enum EstadoRede {
 //      belt de 5s — o estado da rede agora é o PUSH do daemon
 //      (BusMsg::Network por evento do NetworkManager, o judgamento puro
 //      mora no elite-daemon::network::julga_dispositivos). O
+
+// ── E195-b T1 — O MEIO SELECIONADO (a REDE INTELIGENTE da diretriz) ──
+//      o `#netbtn` fala de MEIO, não só de estado: o dono prioriza o
+//      CABO por estabilidade e o scroll troca Cabo ↔ Wi-Fi na hora —
+//      o meio escolhido vive em `~/.config/elite/net-mode` (a
+//      persistência da casa) e o ícone SEMPRE veste o meio SELECIONADO
+//      (aceso quando o meio está conectado/online, opaco quando
+//      desconectado ou desligado — o estado real chega pelo fio do
+//      daemon, a escolha é do dono).
+
+/// E195-b T1 — O meio selecionado da rede (a persistência
+/// `~/.config/elite/net-mode`: "ethernet" prioriza o cabo, "wifi"
+/// veste o sem fio — a troca do scroll escreve AQUI).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NetMode {
+    /// o CABO é o meio selecionado (a prioridade de estabilidade).
+    Cabo,
+    /// o Wi-Fi é o meio selecionado (a queda automática sem fio).
+    Wifi,
+}
+
+/// E195-b T1 — lê o `net-mode` persistido (None = arquivo ausente ou
+/// conteúdo estranho — o primeiro fio do daemon decide e persiste).
+pub fn parse_net_mode(texto: &str) -> Option<NetMode> {
+    match texto.trim() {
+        "ethernet" => Some(NetMode::Cabo),
+        "wifi" => Some(NetMode::Wifi),
+        _ => None,
+    }
+}
+
+/// E195-b T1 — o texto do meio (a gramática do arquivo persistido).
+pub fn net_mode_texto(m: NetMode) -> &'static str {
+    match m {
+        NetMode::Cabo => "ethernet",
+        NetMode::Wifi => "wifi",
+    }
+}
+
+/// E195-b T1 — o meio de quem ACORDOU (a prioridade da diretriz: cabo
+/// conectado vence SEMPRE — no boot e na chegada do fio; sem cabo o
+/// sem fio veste sozinho).
+pub fn modo_preferido(e: EstadoRede) -> NetMode {
+    match e {
+        EstadoRede::Cabo => NetMode::Cabo,
+        _ => NetMode::Wifi,
+    }
+}
+
+/// E195-b T1 — O ÍCONE DO MEIO SELECIONADO (a diretriz palavra por
+/// palavra: exibir SEMPRE o ícone correspondente ao meio selecionado —
+/// Cabo quando `ethernet`, Wi-Fi quando `wifi`; o aceso/opaco veste
+/// pela classe CSS, o glifo é do MEIO).
+pub fn icone_rede_modo(m: NetMode, e: EstadoRede) -> &'static str {
+    match m {
+        NetMode::Cabo => "network-wired-symbolic",
+        NetMode::Wifi => match e {
+            EstadoRede::Wifi => "network-wireless-signal-excellent-symbolic",
+            _ => "network-wireless-offline-symbolic",
+        },
+    }
+}
+
+/// E195-b T1 — o meio selecionado está VIVO no estado do fio? (Cabo
+/// vivo = aceso em branco; o contrário = opaco/apagado — a classe CSS
+/// decide a luz, este juízo decide QUAL).
+pub fn modo_vivo(m: NetMode, e: EstadoRede) -> bool {
+    matches!(
+        (m, e),
+        (NetMode::Cabo, EstadoRede::Cabo) | (NetMode::Wifi, EstadoRede::Wifi)
+    )
+}
+
+/// E195-b T1 — o PRIMEIRO serviço ethernet do `connmanctl services`
+/// (a saída lista `*AR Wired  ethernet_enp7s0_cable` — o token
+/// `ethernet_*` é o serviço que connect/disconnect veste; None = sem
+/// cabo na mesa).
+pub fn servico_ethernet(saida: &str) -> Option<&str> {
+    for linha in saida.lines() {
+        for token in linha.split_whitespace() {
+            if token.starts_with("ethernet_") {
+                return Some(token);
+            }
+        }
+    }
+    None
+}
+
+/// E195-b T1 — a TECNOLOGIA existe no `connmanctl technologies` (o
+/// bloco `[/net/connman/technology/wifi]` — o juízo do scroll: rig
+/// sem a tecnologia do outro lado avisa no toast e NÃO quebra o
+/// estado).
+pub fn tecnologia_existe(saida: &str, tecnologia: &str) -> bool {
+    let marca = format!("/technology/{tecnologia}]");
+    saida.lines().any(|l| {
+        let linha = l.trim();
+        linha.starts_with('[') && linha.contains(&marca)
+    })
+}
+
+/// E195-b T1 — o Connected:True/False da tecnologia na saída do
+/// `connmanctl technologies` (o direito do CABO lê na hora do gesto —
+/// conectado desconecta, desconectado conecta o serviço).
+pub fn conectado_da_tecnologia(saida: &str, tecnologia: &str) -> Option<bool> {
+    campo_da_tecnologia(saida, tecnologia, "Connected")
+}
+
+/// E195-b T1 — UM campo bool do BLOCO da tecnologia no
+/// `connmanctl technologies` (Powered/Connected — o parser casa o
+/// bloco `[/net/connman/technology/<tec>]` e o campo dele; a porta
+/// pura dos testes, zero D-Bus).
+fn campo_da_tecnologia(saida: &str, tecnologia: &str, campo: &str) -> Option<bool> {
+    let marca = format!("/technology/{tecnologia}]");
+    let mut no_bloco = false;
+    for l in saida.lines() {
+        let linha = l.trim();
+        if linha.starts_with('[') {
+            no_bloco = linha.contains(&marca);
+            continue;
+        }
+        if no_bloco {
+            if let Some((nome, valor)) = linha.split_once('=') {
+                if nome.trim().eq_ignore_ascii_case(campo) {
+                    return Some(valor.trim().eq_ignore_ascii_case("true"));
+                }
+            }
+        }
+    }
+    None
+}
+
+
 //      `estado_rede_nmcli`/`essid_nmcli` de era saíram junto: nenhum
 //      fantasma de parser vive sem chamador na casa.
 
@@ -374,7 +506,7 @@ pub fn tooltip_rede(
         Some(false) => " · Wi-Fi DESLIGADO",
         None => "",
     };
-    let mapa = "clique: gerenciar (Wi-Fi, cabo, VPN) · direito: ligar/desligar o que está ativo";
+    let mapa = "clique: gerenciar · direito: ligar/desligar o meio · scroll: trocar cabo/Wi-Fi";
     let foto = match (iface, ip) {
         (Some(i), Some(p)) => format!(" · {i} · {p}"),
         (Some(i), None) => format!(" · {i}"),
@@ -415,24 +547,10 @@ pub fn bt_ligado(saida: &str) -> bool {
 /// [/net/connman/technology/wifi] com nome/type/powered — o parse casa
 /// o BLOCO da tecnologia pedida e o campo powered dela; o toggle do
 /// clique direito lê na hora do gesto, nunca parser residente de era).
+/// E195-b T1 — delegada ao campo genérico do bloco (Powered/Connected
+/// são a MESMA gramática — um parser só, duas perguntas).
 pub fn powered_da_tecnologia(saida: &str, tecnologia: &str) -> Option<bool> {
-    let mut no_bloco = false;
-    for l in saida.lines() {
-        let linha = l.trim();
-        if linha.starts_with('[') {
-            no_bloco = linha.contains(&format!("/technology/{tecnologia}]"));
-            continue;
-        }
-        if no_bloco {
-            // 'powered = True' — o campo e o valor separados por '='
-            if let Some((campo, valor)) = linha.split_once('=') {
-                if campo.trim().eq_ignore_ascii_case("powered") {
-                    return Some(valor.trim().eq_ignore_ascii_case("true"));
-                }
-            }
-        }
-    }
-    None
+    campo_da_tecnologia(saida, tecnologia, "Powered")
 }
 
 // ── O JSON MÍNIMO da família (game) ──────────────────────
@@ -644,6 +762,106 @@ mod tests {
         assert_eq!(t, Some(true));
         // tecnologia ausente: None honesto (o clique alterna para LIGAR)
         assert_eq!(crate::state::powered_da_tecnologia(saida, "bluetooth"), None);
+    }
+
+    // ── E195-b T1 — A REDE INTELIGENTE (o meio selecionado) ──────────
+
+    /// A gramática COMPLETA do `connmanctl technologies` usada nos testes
+    /// do meio selecionado (os DOIS blocos — wifi vivo, ethernet parado).
+    const TECNOLOGIAS: &str = "[/net/connman/technology/ethernet]\nname = Wired\ntype = ethernet\npowered = True\nconnected = False\n\n[/net/connman/technology/wifi]\nname = WiFi\ntype = wifi\npowered = True\nconnected = True\n";
+
+    #[test]
+    fn e195b_o_net_mode_fala_a_gramatica_do_arquivo() {
+        // o arquivo persistido é uma palavra: ethernet/wifi (com espaços
+        // de sobra — a escrita da casa pode ter newline no fim)
+        assert_eq!(parse_net_mode("ethernet"), Some(NetMode::Cabo));
+        assert_eq!(parse_net_mode("wifi\n"), Some(NetMode::Wifi));
+        assert_eq!(parse_net_mode("  wifi  "), Some(NetMode::Wifi));
+        // conteúdo estranho: None (o primeiro fio decide e persiste)
+        assert_eq!(parse_net_mode(""), None);
+        assert_eq!(parse_net_mode("eth"), None);
+        assert_eq!(parse_net_mode("nmi de era"), None);
+        // o texto é o INVERSO exato (a ida e a volta fecham o círculo)
+        for m in [NetMode::Cabo, NetMode::Wifi] {
+            assert_eq!(parse_net_mode(net_mode_texto(m)), Some(m));
+        }
+    }
+
+    #[test]
+    fn e195b_o_cabo_e_a_prioridade_de_quem_acorda() {
+        // a diretriz: no boot (ou na chegada do fio) o CABO conectado
+        // vence SEMPRE; sem cabo o sem fio veste sozinho
+        assert_eq!(modo_preferido(EstadoRede::Cabo), NetMode::Cabo);
+        assert_eq!(modo_preferido(EstadoRede::Wifi), NetMode::Wifi);
+        assert_eq!(modo_preferido(EstadoRede::Desligado), NetMode::Wifi);
+    }
+
+    #[test]
+    fn e195b_o_icone_e_do_meio_selecionado() {
+        // a diretriz palavra por palavra: o glifo veste o MEIO, nunca o
+        // estado do OUTRO (cabo selecionado = glifo de fio, sempre)
+        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Cabo), "network-wired-symbolic");
+        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Wifi), "network-wired-symbolic");
+        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Desligado), "network-wired-symbolic");
+        // wifi selecionado: sinal quando vivo, offline quando não
+        assert_eq!(
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Wifi),
+            "network-wireless-signal-excellent-symbolic"
+        );
+        assert_eq!(
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Desligado),
+            "network-wireless-offline-symbolic"
+        );
+        assert_eq!(
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Cabo),
+            "network-wireless-offline-symbolic"
+        );
+    }
+
+    #[test]
+    fn e195b_a_luz_acende_so_no_meio_selecionado_vivo() {
+        // aceso em branco quando o meio SELECIONADO está conectado;
+        // opaco quando desconectado ou desligado (o outro meio vivo
+        // NÃO acende o assento do meio escolhido)
+        assert!(modo_vivo(NetMode::Cabo, EstadoRede::Cabo));
+        assert!(modo_vivo(NetMode::Wifi, EstadoRede::Wifi));
+        assert!(!modo_vivo(NetMode::Cabo, EstadoRede::Wifi));
+        assert!(!modo_vivo(NetMode::Cabo, EstadoRede::Desligado));
+        assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Cabo));
+        assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Desligado));
+    }
+
+    #[test]
+    fn e195b_o_servico_ethernet_do_connmanctl_services() {
+        // a saída do `connmanctl services`: o estado na frente, o TOKEN
+        // do serviço no fim — o ethernet_* é quem conecta/desconecta
+        let servicos = "*AR Wired              ethernet_enp7s0_cable\n     Casa 5G           wifi_5a1b2c3d4e5f_managed_psk\n";
+        assert_eq!(servico_ethernet(servicos), Some("ethernet_enp7s0_cable"));
+        // só wifi na mesa: None (sem cabo não há serviço de fio)
+        let so_wifi = "     Casa 5G           wifi_5a1b2c3d4e5f_managed_psk\n";
+        assert_eq!(servico_ethernet(so_wifi), None);
+        // vazio/estranho: None honesto
+        assert_eq!(servico_ethernet(""), None);
+        assert_eq!(servico_ethernet("sem servico nenhum aqui"), None);
+    }
+
+    #[test]
+    fn e195b_a_tecnologia_existe_e_o_connected_do_direito_do_cabo() {
+        // o juízo do scroll: a TECNOLOGIA do outro lado precisa existir
+        // (rig de uma tecnologia só avisa no toast — o estado não quebra)
+        assert!(tecnologia_existe(TECNOLOGIAS, "wifi"));
+        assert!(tecnologia_existe(TECNOLOGIAS, "ethernet"));
+        assert!(!tecnologia_existe(TECNOLOGIAS, "bluetooth"));
+        assert!(!tecnologia_existe("", "wifi"));
+        // o Connected da tecnologia (o direito do CABO: conectado
+        // desconecta, desconectado conecta — a foto do próprio gesto)
+        assert_eq!(conectado_da_tecnologia(TECNOLOGIAS, "wifi"), Some(true));
+        assert_eq!(conectado_da_tecnologia(TECNOLOGIAS, "ethernet"), Some(false));
+        assert_eq!(conectado_da_tecnologia(TECNOLOGIAS, "bluetooth"), None);
+        // o Powered segue lendo a MESMA gramática (a delegação não
+        // mudou o contrato de E195 T2 — a prova de regressão)
+        assert_eq!(powered_da_tecnologia(TECNOLOGIAS, "ethernet"), Some(true));
+        assert_eq!(powered_da_tecnologia(TECNOLOGIAS, "wifi"), Some(true));
     }
 
     #[test]

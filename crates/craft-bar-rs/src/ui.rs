@@ -73,9 +73,11 @@
 //     popover pendurado) e a COVEIRA dos filhos curtos (E146/C — o
 //     spawn→wait, zero <defunct>).
 use crate::state::{
-    bt_ligado, icone_rede, icone_volume, json_text, le_bateria, media_pill,
-    parse_volume_wpctl, parse_wpctl_status, relogio_ptbr, tooltip_rede,
-    DispositivoAudio, EstadoRede,
+    bt_ligado, conectado_da_tecnologia, icone_rede_modo, icone_volume, json_text,
+    le_bateria, media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
+    parse_volume_wpctl, parse_wpctl_status, powered_da_tecnologia, relogio_ptbr,
+    servico_ethernet, tecnologia_existe, tooltip_rede, DispositivoAudio, EstadoRede,
+    NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -99,6 +101,10 @@ const ALTURA: i32 = 28;
 /// por 70ms — cada passo REARMA a janela; o daemon coalesce 400ms na
 /// frente dele).
 const VOLUME_TRAILING_MS: u64 = 70;
+/// E195-b T1 — O DEBOUNCE DA TROCA DE MEIO no scroll do #netbtn (a
+/// diretriz: 350ms — a roda/trackpad dispara vários eventos no mesmo
+/// gesto, o freio veste a troca UMA vez).
+const NET_TROCA_MS: u64 = 350;
 /// A tolerância de arrasto: released a >10px do press é ARRASTO, não
 /// clique (a cura 1.0-101 do audit 99: 5px descartava cliques REAIS em
 /// telas de 120Hz — o jitter do pointer entre pressed e released passa
@@ -145,6 +151,11 @@ enum Msg {
     /// COMPLETA (iface + IP) viaja no MESMO quadro (o tooltip fala
     /// interface · rede · IP).
     Rede(EstadoRede, Option<String>, Option<bool>, Option<String>, Option<String>),
+    /// E195-b T1 — o MEIO SELECIONADO trocou (o scroll do #netbtn
+    /// alterna Cabo ↔ Wi-Fi e veste o modo NA HORA: o ícone troca no
+    /// MESMO gesto, o fio do daemon acende quando o meio conecta; a
+    /// persistência `net-mode` viaja junto).
+    NetModo(NetMode),
     /// Powered do adaptador (None = bluetoothctl ausente/sem adaptador;
     /// o fio do daemon é a fonte de sempre: o BlueZ PropertiesChanged).
     Bt(Option<bool>),
@@ -208,6 +219,14 @@ struct State {
     /// virada — nenhum gesto por segundo).
     minuto_desenhado: u32,
     rede: EstadoRede,
+    /// E195-b T1 — O MEIO SELECIONADO da rede inteligente (Cabo ou
+    /// Wi-Fi — a persistência `~/.config/elite/net-mode`; o scroll
+    /// troca, o fio do cabo chegando veste o cabo por prioridade).
+    net_mode: NetMode,
+    /// E195-b T1 — o net-mode JÁ tem arquivo na casa? (false = o
+    /// primeiro fio do daemon decide o meio de quem acordou e persiste
+    /// — a diretriz: cabo presente vence, sem cabo o sem fio veste).
+    net_mode_arquivo: bool,
     essid: Option<String>,
     /// E194 T4 — a FOTO da rede viva (iface + IP da conexão ativa — o
     /// tooltip do dono fala interface, rede e IP)
@@ -419,6 +438,18 @@ fn build(app: &gtk::Application) {
         });
     }
 
+    // E195-b T1 — O MEIO SELECIONADO ACORDA DO ARQUIVO (a persistência
+    // `~/.config/elite/net-mode`: a escolha do dono sobrevive ao boot —
+    // a escrita atômica da fundação veste o arquivo; sem arquivo (ou
+    // conteúdo estranho) a queda honesta é o Wi-Fi até o primeiro fio
+    // do daemon decidir pela realidade e persistir)
+    let (net_mode_inicial, net_mode_tem_arquivo) =
+        elite_core::persist::read_if_exists(&elite_core::persist::elite_config_dir().join("net-mode"))
+            .and_then(|b| String::from_utf8(b).ok())
+            .and_then(|t| parse_net_mode(&t))
+            .map(|m| (m, true))
+            .unwrap_or((NetMode::Wifi, false));
+
     let st = Rc::new(RefCell::new(State {
         clock_label: gtk::Label::new(None),
         btn_audio: gtk::Button::new(),
@@ -426,7 +457,14 @@ fn build(app: &gtk::Application) {
         btn_mic: gtk::Button::new(),
         mic_img: gtk::Image::from_icon_name(crate::state::icone_mic(false)),
         btn_rede: gtk::Button::new(),
-        rede_img: gtk::Image::from_icon_name(icone_rede(EstadoRede::Desligado)),
+        rede_img: gtk::Image::from_icon_name(icone_rede_modo(
+            // E195-b T1 — o MEIO SELECIONADO na leitura do boot: o
+            // arquivo persistido veste o glifo do frame 0; sem arquivo
+            // o Wi-Fi é a queda honesta até o primeiro fio do daemon
+            // (modo_preferido veste e persiste — cabo vence na chegada)
+            net_mode_inicial,
+            EstadoRede::Desligado,
+        )),
         btn_bt: gtk::Button::new(),
         bt_img: gtk::Image::from_icon_name("bluetooth-disabled-symbolic"),
         btn_game: gtk::Button::new(),
@@ -438,6 +476,8 @@ fn build(app: &gtk::Application) {
         btn_bat: None,
         minuto_desenhado: u32::MAX,
         rede: EstadoRede::Desligado,
+        net_mode: net_mode_inicial,
+        net_mode_arquivo: net_mode_tem_arquivo,
         essid: None,
         rede_iface: None,
         rede_ip: None,
@@ -818,31 +858,35 @@ fn build(app: &gtk::Application) {
         // E195 T2: plug/unplug veste <500ms, zero belt de fork). E195
         // T2 — O CLIQUE ABRE A FERRAMENTA COMPLETA DA COMUNIDADE (a
         // diretriz do princípio 2: o craft-net caseiro MORRE — o
-        // esquerdo abre DIRETO o connman-gtk, o gerenciador GTK
-        // completo para Wi-Fi, Ethernet, VPN e IP/DNS; o binário é de
-        // AUR no Arch — PRESENTE abre ele, AUSENTE a queda honesta
-        // veste o connmanctl OFICIAL no foot da casa (a MESMA
-        // ferramenta da comunidade, a interface de terminal — nunca
-        // popover caseiro no lugar da ferramenta). O MEIO abre a
-        // MESMA porta (a GUI); o DIREITO alterna SÓ O QUE ESTÁ ATIVO —
-        // o kind do fio decide: Ethernet ativa alterna APENAS a
-        // tecnologia ethernet (connmanctl enable/disable ethernet — o
-        // ícone de Ethernet fica, NUNCA o rádio do sem fio); Wi-Fi
-        // ativo (ou sem cabo) alterna APENAS o RÁDIO (connmanctl
-        // enable/disable wifi — a placa física E o LED apagam). A
-        // notificação do swaync confirma o gesto.
+        // esquerdo abre a PORTA ÚNICA `elite-abre-rede` (connman-gtk
+        // quando presente, o connmanctl OFICIAL no foot como queda
+        // honesta — a MESMA porta da tecla W-n e da gaveta).
+        // E195-b T1 — A GRAMÁTICA DE 3 GESTOS (a REDE INTELIGENTE):
+        // · ESQUERDO abre o gerenciador IMEDIATAMENTE (zero atraso de
+        //   clique — a porta única da casa);
+        // · DIREITO liga/desliga APENAS o meio SELECIONADO (wifi:
+        //   connmanctl enable/disable wifi — a placa e o LED;
+        //   ethernet: connmanctl connect/disconnect <eth> — o serviço
+        //   do fio, nunca o rádio do sem fio);
+        // · SCROLL (cima OU baixo, debounce 350ms) alterna
+        //   Cabo ↔ Wi-Fi: desconecta o meio atual, habilita/conecta o
+        //   outro disparando a reconexão automática às redes salvas,
+        //   atualiza o net-mode e o ícone NA HORA e conversa no toast
+        //   único (notify-send -r 9102). Rig de uma tecnologia só:
+        //   aviso discreto no toast, o estado NÃO quebra.
+        // O ícone é SEMPRE do MEIO SELECIONADO (aceso conectado, opaco
+        // desconectado — o fio do daemon acende a luz).
         btn_rede.set_widget_name("netbtn");
         btn_rede.set_has_frame(false);
         btn_rede.set_child(Some(&rede_img));
         btn_rede.set_tooltip_text(Some(
-            "Rede — clique: gerenciar (Wi-Fi, cabo, VPN) · direito: ligar/desligar o que está ativo",
+            "Rede — clique: gerenciar · direito: ligar/desligar o meio · scroll: trocar cabo/Wi-Fi",
         ));
         {
             btn_rede.connect_clicked(move |_| {
-                // E195 T2 — A FERRAMENTA COMPLETA DIRETO (sem popover
-                // caseiro no meio): connman-gtk presente abre ELE; a
-                // queda honesta é o connmanctl OFICIAL no foot (a CLI
-                // completa do ConnMan — conectar, escanear, tecnologias)
+                // E195-b T1 — A PORTA ÚNICA (a diretriz: o clique abre o
+                // connman-gtk VIA elite-abre-rede — o W-n e a gaveta
+                // vestem a MESMA porta, um endereço só)
                 abre_rede();
             });
         }
@@ -851,12 +895,31 @@ fn build(app: &gtk::Application) {
             clique_solto(&btn_rede, move |botao| if botao == 2 {
                 abre_rede();
             } else if botao == 3 {
-                // O KIND DO FIO decide o alvo (a diretriz palavra por
-                // palavra: o direito da rede alterna APENAS o caminho
-                // ativo — o cabo vivo nunca anima o ícone de Wi-Fi nem
-                // toca no rádio; o sem fio vivo apaga a placa E o LED)
-                let kind = st.borrow().rede;
-                std::thread::spawn(move || alterna_rede_connman(kind));
+                // E195-b T1 — O DIREITO É DO MEIO SELECIONADO (a
+                // diretriz: liga/desliga APENAS o meio atualmente
+                // selecionado — o wifi alterna o RÁDIO, o ethernet
+                // alterna o SERVIÇO do fio; o ícone do meio fica)
+                let modo = st.borrow().net_mode;
+                std::thread::spawn(move || alterna_rede_connman(modo));
+            });
+        }
+        {
+            // E195-b T1 — O SCROLL TROCA CABO ↔ Wi-Fi (debounce de
+            // 350ms — a diretriz: o gesto da roda/trackpad dispara
+            // vários eventos no mesmo toque, o freio segura o eco e a
+            // troca veste UMA vez por gesto)
+            let st = st.clone();
+            let ultimo = Rc::new(Cell::new(
+                std::time::Instant::now() - Duration::from_secs(10),
+            ));
+            scroll(&btn_rede, move |_dy| {
+                let agora = std::time::Instant::now();
+                if agora.duration_since(ultimo.get()) < Duration::from_millis(NET_TROCA_MS) {
+                    return; // o eco do MESMO gesto — o debounce come
+                }
+                ultimo.set(agora);
+                let atual = st.borrow().net_mode;
+                std::thread::spawn(move || troca_rede_connman(atual));
             });
         }
         dir.append(&btn_rede);
@@ -1032,7 +1095,7 @@ fn build(app: &gtk::Application) {
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
-         rede: esquerdo o connman-gtk/connmanctl (E195 T2) · direito alterna SÓ o caminho ativo do fio"
+         rede: esquerdo a porta elite-abre-rede · direito alterna SÓ o meio selecionado (E195-b T1) · scroll TROCA cabo/Wi-Fi (net-mode persistido)"
     ));
 
     // 1.0-110 T1 — OS SINAIS PELO CANO (self-pipe): o handler
@@ -1136,62 +1199,153 @@ fn pede_audio_detalhe() {
     });
 }
 
-/// E195 T2 — A PORTA DA REDE É A FERRAMENTA COMPLETA DA COMUNIDADE (a
-/// diretriz do princípio 2: o wrapper caseiro craft-net MORRE — a casa
-/// não mantém interface de rede): o clique abre DIRETO o connman-gtk
-/// (o gerenciador GTK completo: Wi-Fi, Ethernet, VPN, IP/DNS); o
-/// binário é de AUR no Arch — PRESENTE abre ELE, AUSENTE a queda
-/// honesta veste o connmanctl OFICIAL no foot da casa (a MESMA
-/// ferramenta da comunidade na interface de terminal; o foot -T veste
-/// a janela centrada pela windowRule de sempre).
+/// E195-b T1 — A PORTA ÚNICA DA REDE (a diretriz: o clique abre o
+/// connman-gtk VIA `elite-abre-rede` — o bin da casa decide o
+/// gerenciador (connman-gtk presente abre ELE; a queda honesta veste o
+/// connmanctl OFICIAL no foot); o clique da barra, a tecla W-n e a
+/// gaveta de aplicativos vestem a MESMA porta — um endereço só, zero
+/// lógica de ferramenta duplicada na barra).
 fn abre_rede() {
-    if std::path::Path::new("/usr/bin/connman-gtk").exists() {
-        solta(&["connman-gtk"]);
-        return;
-    }
-    solta(&["foot", "-T", "Redes", "-e", "connmanctl"]);
+    solta(&["elite-abre-rede"]);
 }
 
-/// E195 T2 — O DIREITO DA REDE SENSÍVEL AO CONTEXTO NO CONNMAN (a
-/// diretriz de sempre, palavra por palavra): o kind do FIO decide o
-/// alvo — a ETHERNET ativa alterna APENAS a tecnologia ethernet
-/// (`connmanctl enable/disable ethernet`: o gerenciador dele religa o
-/// DHCP na volta — o link do driver NUNCA é tocado à mão, o ícone de
-/// Ethernet fica, o rádio Wi-Fi NUNCA é acionado); o Wi-Fi ativo (ou
-/// SEM cabo) alterna APENAS o RÁDIO (`connmanctl enable/disable wifi`
-/// — a placa física E o LED apagam). O swaync confirma o gesto na
-/// tela. A leitura do estado da tecnologia é a foto do PRÓPRIO gesto
-/// (o `connmanctl technologies` de uma vez — a política Powered:True/
-/// False decide o toggle; sem foto o clique é honesto: alterna para
-/// ligar).
-fn alterna_rede_connman(kind: EstadoRede) {
-    let tecnologia = match kind {
-        EstadoRede::Cabo => "ethernet",
-        _ => "wifi",
-    };
-    // a FOTO do gesto (um fork pontual, nunca residente — a lei E135):
-    // a linha da tecnologia com o Powered: True/False do ConnMan
-    let foto = um_longo("connmanctl", &["technologies"]);
-    let ligado = foto
-        .as_deref()
-        .and_then(|t| crate::state::powered_da_tecnologia(t, tecnologia));
-    let verbo = if ligado.unwrap_or(false) { "disable" } else { "enable" };
-    solta(&["connmanctl", verbo, tecnologia]);
-    let msg = match (tecnologia, verbo) {
-        ("wifi", "disable") => "Wi-Fi desativado",
-        ("wifi", _) => "Wi-Fi ativado",
-        (_, "disable") => "Rede cabeada desconectada",
-        _ => "Rede cabeada conectada",
-    };
+/// E195-b T1 — O TOAST ÚNICO DA REDE (o `-r 9102` da diretriz: o
+/// notify-send com id fixo SUBSTITUI a notificação anterior — cliques
+/// repetidos não empilham cartões no swaync).
+fn toast_rede(msg: &str) {
     solta(&[
         "notify-send",
         "-a",
         "Elite · Rede",
+        "-r",
+        "9102",
         "-t",
         "4000",
         "Rede",
         msg,
     ]);
+}
+
+/// E195-b T1 — A PERSISTÊNCIA DO MEIO (a escrita atômica da fundação
+/// veste o `~/.config/elite/net-mode`: a escolha do dono sobrevive ao
+/// boot; roda em thread própria — nenhum fsync no fio da UI).
+fn persiste_net_mode(modo: NetMode) {
+    let path = elite_core::persist::elite_config_dir().join("net-mode");
+    let _ = elite_core::persist::write_atomic(&path, net_mode_texto(modo).as_bytes());
+}
+
+/// E195-b T1 — O DIREITO LIGA/DESLIGA APENAS O MEIO SELECIONADO (a
+/// diretriz palavra por palavra): o MEIO da persistência decide o
+/// alvo — `wifi` alterna o RÁDIO (`connmanctl enable/disable wifi`: a
+/// placa física E o LED apagam); `ethernet` alterna o SERVIÇO do fio
+/// (`connmanctl connect/disconnect <eth>`: o link do driver NUNCA é
+/// tocado, o rádio do sem fio NUNCA é acionado). A leitura do estado é
+/// a foto do PRÓPRIO gesto (um fork pontual, nunca residente — a lei
+/// E135); o toast único `-r 9102` confirma na tela.
+fn alterna_rede_connman(modo: NetMode) {
+    match modo {
+        NetMode::Wifi => {
+            // a foto do gesto: o Powered:True/False da tecnologia
+            let foto = um_longo("connmanctl", &["technologies"]);
+            let ligado = foto
+                .as_deref()
+                .and_then(|t| powered_da_tecnologia(t, "wifi"));
+            let verbo = if ligado.unwrap_or(false) { "disable" } else { "enable" };
+            solta(&["connmanctl", verbo, "wifi"]);
+            toast_rede(if verbo == "disable" {
+                "Wi-Fi desativado"
+            } else {
+                "Wi-Fi ativado"
+            });
+        }
+        NetMode::Cabo => {
+            // a foto do gesto: o Connected da tecnologia + o SERVIÇO do
+            // fio (sem cabo na mesa não há serviço — o toast avisa e o
+            // estado NÃO quebra)
+            let foto = um_longo("connmanctl", &["technologies"]);
+            let conectado = foto
+                .as_deref()
+                .and_then(|t| conectado_da_tecnologia(t, "ethernet"));
+            let servicos = um_longo("connmanctl", &["services"]);
+            let Some(eth) = servicos.as_deref().and_then(servico_ethernet) else {
+                toast_rede("Sem cabo conectado");
+                return;
+            };
+            let verbo = if conectado.unwrap_or(false) { "disconnect" } else { "connect" };
+            solta(&["connmanctl", verbo, eth]);
+            toast_rede(if verbo == "disconnect" {
+                "Rede cabeada desconectada"
+            } else {
+                "Rede cabeada conectada"
+            });
+        }
+    }
+}
+
+/// E195-b T1 — O SCROLL TROCA CABO ↔ Wi-Fi (a diretriz completa):
+/// desconecta o meio atual (o Wi-Fi desliga o RÁDIO — a volta religa e
+/// reconecta às redes SALVAS; o cabo solta o SERVIÇO do fio),
+/// habilita/conecta o OUTRO disparando a reconexão automática, veste o
+/// `net-mode` e o ícone NA HORA (Msg::NetModo — o fio do daemon acende
+/// a luz quando a conexão veste) e conversa no toast único. O rig de
+/// UMA tecnologia só ganha o AVISO DISCRETO no toast — o estado não
+/// quebra (a diretriz explícita).
+fn troca_rede_connman(atual: NetMode) {
+    let outra = if atual == NetMode::Cabo {
+        NetMode::Wifi
+    } else {
+        NetMode::Cabo
+    };
+    let tec_outra = if outra == NetMode::Cabo { "ethernet" } else { "wifi" };
+    // o juízo de EXISTÊNCIA do outro lado (rig de uma tecnologia só:
+    // aviso discreto, NADA quebra)
+    let foto = um_longo("connmanctl", &["technologies"]);
+    let existe = foto
+        .as_deref()
+        .map(|t| tecnologia_existe(t, tec_outra))
+        .unwrap_or(false);
+    if !existe {
+        toast_rede("Só um meio de rede neste rig — a troca não veste");
+        return;
+    }
+    // 1. DESCONECTA o meio atual (o fio solta o serviço; o sem fio
+    // desliga o rádio — a volta religa sozinho nas redes salvas)
+    match atual {
+        NetMode::Wifi => {
+            solta(&["connmanctl", "disable", "wifi"]);
+        }
+        NetMode::Cabo => {
+            let servicos = um_longo("connmanctl", &["services"]);
+            if let Some(eth) = servicos.as_deref().and_then(servico_ethernet) {
+                solta(&["connmanctl", "disconnect", eth]);
+            }
+        }
+    }
+    // 2. HABILITA/CONECTA o outro (o ConnMan reconecta às redes salvas
+    // no enable do rádio; o fio veste o serviço do cabo — sem cabo na
+    // mesa a troca NÃO veste: aviso e o meio segue o atual)
+    match outra {
+        NetMode::Wifi => {
+            solta(&["connmanctl", "enable", "wifi"]);
+        }
+        NetMode::Cabo => {
+            let servicos = um_longo("connmanctl", &["services"]);
+            let Some(eth) = servicos.as_deref().and_then(servico_ethernet) else {
+                toast_rede("Sem cabo para vestir — o meio atual segue");
+                return;
+            };
+            solta(&["connmanctl", "connect", eth]);
+        }
+    }
+    // 3. O MODO E O ÍCONE NA HORA (a diretriz: atualiza o net-mode e o
+    // ícone da barra imediatamente — o glifo do meio novo acende opaco
+    // até o fio do daemon confirmar a conexão viva)
+    entrega(Msg::NetModo(outra));
+    toast_rede(if outra == NetMode::Cabo {
+        "Rede: Wi-Fi → Cabo"
+    } else {
+        "Rede: Cabo → Wi-Fi"
+    });
 }
 
 
@@ -1466,32 +1620,80 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
         }
         Msg::Rede(estado, essid, radio, iface, ip) => {
             let mut s = st.borrow_mut();
+            let antes = s.rede;
             s.rede = estado;
             s.essid = essid.clone();
             s.wifi_radio = radio;
             s.rede_iface = iface.clone();
             s.rede_ip = ip.clone();
-            s.rede_img.set_icon_name(Some(icone_rede(estado)));
-            // E194 T4 — O ÍCONE QUE LÊ A CONEXÃO ATIVA (a diretriz:
-            // priorizar a conexão ativa — cabo OU Wi-Fi — com o ícone
-            // ILUMINADO em branco quando conectado via cabo, com sinal
-            // quando em Wi-Fi e APAGADO apenas quando offline): o
-            // estado do FIO veste a classe (a gramática R6 da casa — o
-            // CSS decide a cor, nunca inline)
-            match estado {
-                EstadoRede::Desligado => {
-                    s.btn_rede.add_css_class("apagado");
-                    s.btn_rede.remove_css_class("vivo");
-                }
-                _ => {
-                    s.btn_rede.remove_css_class("apagado");
-                    s.btn_rede.add_css_class("vivo");
-                }
+            // E195-b T1 — A PRIORIDADE AO CABO NA CHEGADA DO FIO (a
+            // diretriz: no boot ou ao CONECTAR o cabo, o meio
+            // selecionado vira Cabo por estabilidade — a TRANSIÇÃO
+            // conta, nunca o fio que JÁ estava: a escolha explícita do
+            // dono (scroll para o Wi-Fi com cabo na mesa) NÃO é
+            // roubada de volta pelo chatty do ConnMan)
+            if estado == EstadoRede::Cabo && antes != EstadoRede::Cabo && s.net_mode == NetMode::Wifi {
+                s.net_mode = NetMode::Cabo;
+                let modo = s.net_mode;
+                std::thread::spawn(move || persiste_net_mode(modo));
+                s.net_mode_arquivo = true;
+            }
+            // E195-b T1 — SEM ARQUIVO na casa: o primeiro fio decide o
+            // meio de quem acordou (cabo presente vence, sem cabo o sem
+            // fio veste) e a escolha NASCE persistida — o próximo boot
+            // acorda com o meio deste
+            if !s.net_mode_arquivo {
+                s.net_mode = modo_preferido(estado);
+                s.net_mode_arquivo = true;
+                let modo = s.net_mode;
+                std::thread::spawn(move || persiste_net_mode(modo));
+            }
+            // E195-b T1 — O ÍCONE É DO MEIO SELECIONADO (aceso em
+            // branco quando o meio está conectado/online, opaco quando
+            // desconectado ou desligado — a classe CSS decide a luz,
+            // a gramática R6 da casa: nunca cor inline no Rust)
+            let modo = s.net_mode;
+            s.rede_img.set_icon_name(Some(icone_rede_modo(modo, estado)));
+            if modo_vivo(modo, estado) {
+                s.btn_rede.remove_css_class("apagado");
+                s.btn_rede.add_css_class("vivo");
+            } else {
+                s.btn_rede.add_css_class("apagado");
+                s.btn_rede.remove_css_class("vivo");
             }
             veste_tooltip(
                 &s.btn_rede,
                 &tooltip_rede(estado, essid.as_deref(), radio, iface.as_deref(), ip.as_deref()),
             );
+        }
+        Msg::NetModo(modo) => {
+            // E195-b T1 — O SCROLL TROCOU O MEIO (a diretriz: o ícone e
+            // o net-mode vestem IMEDIATAMENTE — o glifo do meio novo
+            // acende opaco até o fio do daemon confirmar a conexão; a
+            // persistência viaja na mesma mensagem)
+            let mut s = st.borrow_mut();
+            s.net_mode = modo;
+            s.net_mode_arquivo = true;
+            let estado = s.rede;
+            s.rede_img.set_icon_name(Some(icone_rede_modo(modo, estado)));
+            if modo_vivo(modo, estado) {
+                s.btn_rede.remove_css_class("apagado");
+                s.btn_rede.add_css_class("vivo");
+            } else {
+                s.btn_rede.add_css_class("apagado");
+                s.btn_rede.remove_css_class("vivo");
+            }
+            veste_tooltip(
+                &s.btn_rede,
+                &tooltip_rede(
+                    estado,
+                    s.essid.as_deref(),
+                    s.wifi_radio,
+                    s.rede_iface.as_deref(),
+                    s.rede_ip.as_deref(),
+                ),
+            );
+            std::thread::spawn(move || persiste_net_mode(modo));
         }
         Msg::Bt(estado) => {
             let s = st.borrow_mut();
