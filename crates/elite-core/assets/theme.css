@@ -220,25 +220,15 @@
 #dockbox button:hover { background: @elite-surface; }
 #dockbox button:active { background: @elite-surface-strong; }
 #dockbox button.running {
-  /* E36 — a BOLINHA 6x3px centrada do dono */
+  /* E36 — a BOLINHA 6x3px centrada do dono · E194 T3 — o ISOLAMENTO
+   * ESTRITO: a bolinha acende SÓ com janela NA MESA CORRENTE (a janela
+   * de outra mesa não acende NADA — o botão segue montado para o clique
+   * lançar a nova instância na mesa atual; as regras .other-workspace
+   * da bolinha meia-luz morreram com o indicador mentiroso). */
   background-image: linear-gradient(@elite-accent, @elite-accent);
   background-size: 6px 3px;
   background-position: center bottom;
   background-repeat: no-repeat;
-}
-/* 1.0-100 — O ISOLAMENTO DE MESA (audit 99 §4): a janela que mora em
- * OUTRA workspace é reconhecível no olhar — o ícone SEMIAPAGADO (o
- * app segue aberto, não é fantasma) e a bolinha de execução veste o
- * tom MUTADO (a bolinha diz "vivo"; o tom diz "não está nesta mesa").
- * O clique segue o verbo de sempre: ativa a janela e o compositor
- * traz a mesa dela para a frente. */
-#dockbox button.other-workspace { opacity: 0.45; }
-#dockbox button.other-workspace.running {
-  /* 1.0-104 — A BOLINHA DA OUTRA MESA FICA SEMI-TRANSPARENTE (a ordem do
-   * dono: diferenciar DISCRETAMENTE o indicador de janelas em OUTRO
-   * desktop virtual — a mesa corrente veste o acento CHEIO, a outra
-   * mesa veste o tom calado com meia-luz). */
-  background-image: linear-gradient(alpha(@elite-off, 0.5), alpha(@elite-off, 0.5));
 }
 #dockbox separator {
   min-width: 1px;

@@ -1126,7 +1126,7 @@ file_has "css: o divisor sutil dos grupos do menu (a mesma régua do §2.3)" "cr
 file_has "dock: o menu do direito é a JANELA DE CAMADA (o MenuCamada da fundação)" "crates/craft-dock-rs/src/ui.rs" 'fn abre_menu_dock'
 file_has "dock: o conteúdo do menu do botão que chamou (Fixar/Desafixar + Nova janela + Fechar)" "crates/craft-dock-rs/src/ui.rs" 'fn monta_menu_dock'
 file_has "dock: o Estado guarda o menu de camada (a MESMA janela, o conteúdo do act)" "crates/craft-dock-rs/src/ui.rs" 'menu: craft_tools::MenuCamada'
-file_has "dock: o menu abre ATRÁS da mãe (a dock mora na BASE — o menu sobe)" "crates/craft-dock-rs/src/ui.rs" 'menu.abre(btn, true)'
+file_has "dock: o menu abre ATRÁS da mãe COM A SETA (a dock mora na BASE — o menu sobe e aponta o ícone que chamou — E194 T3)" "crates/craft-dock-rs/src/ui.rs" 'menu.abre_com_seta(btn, true,'
 file_has "dock: O CLIQUE FORA SEM ENGOLIR — o gesto em CAPTURA na janela fecha o menu" "crates/craft-dock-rs/src/ui.rs" 'set_propagation_phase(gtk::PropagationPhase::Capture)'
 file_has "dock: a Nova janela do menu desce a gaveta JUNTO (a janela nova nasce À VISTA)" "crates/craft-dock-rs/src/ui.rs" 'dismiss_overlays();'
 file_hasnt "dock: o PopoverMenu de era morre (o menu é a janela de camada — nada de popover filho)" "crates/craft-dock-rs/src/ui.rs" 'gtk::PopoverMenu::from_model'
@@ -1350,6 +1350,21 @@ file_has "dump E194: o compositor do modo completo (a gramática REAL 'WxH px, R
 file_has "clique E194: o gesto dos botões da dock na fase de CAPTURA (o 1º clique pós-despertar/items-changed dispara NA HORA)" "crates/craft-dock-rs/src/ui.rs" 'gesture.set_propagation_phase(gtk::PropagationPhase::Capture);'
 file_has "clique E194: o botão da dock NUNCA vira ativação (focus_on_click(false) — o 1º clique é VERBO, não foco)" "crates/craft-dock-rs/src/ui.rs" 'btn.set_focus_on_click(false);'
 file_has "clique E194: o gesto direito/meio da barra na fase de CAPTURA (o wake não engole mais o primeiro toque)" "crates/craft-bar-rs/src/ui.rs" 'gesture.set_propagation_phase(gtk::PropagationPhase::Capture);'
+# T3 — A DOCK: ISOLAMENTO ESTRITO POR MESA + O MENU COMPACTO COM SETA + A
+# DIETA DE RSS (os bugs reproduzidos: o indicador ativo com o app na
+# outra mesa saltando para ela ao clicar; o menu flutuando longe sem
+# seta e com divisor grosso; o RSS em 206 MiB):
+file_has "dock E194: a janela NOVA nasce TAGGEADA na mesa corrente (a física do labwc — o desk=None presumido visível nunca mais mente)" "crates/elite-daemon/src/wayland.rs" 'workspace::nasce(id);'
+file_has "dock E194: TODO foco aprende a mesa (o gate do pulo de era morreu — a janela do clique da dock nunca era vista)" "crates/elite-daemon/src/wayland.rs" 'workspace::aprende(*id);'
+file_has "dock E194: a tag morre com a janela (o mapa não guarda fantasma)" "crates/elite-daemon/src/wayland.rs" 'workspace::morre(*id);'
+file_has "dock E194: o nascimento da tag no mapa da mesa (workspace::nasce — o contrato puro)" "crates/elite-daemon/src/workspace.rs" 'pub fn nasce(janela: u32) {'
+file_has "dock E194: o ISOLAMENTO ESTRITO no indicador (sem janela na mesa corrente = SEM bolinha — o botão segue para o clique lançar)" "crates/craft-dock-rs/src/ui.rs" 'let on = !windows_of_state(s, &row.act, false).is_empty();'
+file_has "dock E194: o FILTRO DE MESA no remonte morreu (a dieta de RSS — a troca de mesa não remonta os dinâmicos; a bolinha é a voz da mesa)" "crates/craft-dock-rs/src/ui.rs" 'o remonte por troca de mesa era a dieta de RSS perdida'
+file_has "dock E194: a SETA do menu aponta o ícone (triângulo cairo puro, sem glifo de fonte — a lei E147)" "crates/craft-dock-rs/src/ui.rs" 'fn seta_do_menu()'
+file_has "dock E194: a abertura com a seta pela MESMA geometria do posicionamento (colado, centrado no ícone)" "crates/craft-tools/src/lib.rs" 'pub fn abre_com_seta('
+file_has "dock E194: o posicionamento devolve a geometria (uma verdade só — o menu e a seta no MESMO centro)" "crates/craft-tools/src/lib.rs" ') -> Option<(f64, i32, i32)> {'
+file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
+file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiroso sepultado da folha mestra)" "crates/elite-core/assets/theme.css" 'as regras .other-workspace'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

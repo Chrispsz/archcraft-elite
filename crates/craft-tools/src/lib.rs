@@ -532,6 +532,31 @@ impl MenuCamada {
         self.win.show();
     }
 
+    /// E194 T3 — A ABERTURA COM A SETA INDICADORA (a diretriz do menu de
+    /// contexto da dock: colado 6px acima do ícone, CENTRADO nele, com o
+    /// indicador visual apontando o item que o abriu): o posicionamento
+    /// veste o menu (abre de sempre) e a SETA ganha a margem que casa o
+    /// CENTRO do botão-âncora dentro da largura medida — o triângulo é
+    /// desenhado pelo chamador (um DrawingArea puro, sem glifo de fonte)
+    /// e alinhado aqui pela MESMA geometria que posicionou o menu.
+    pub fn abre_com_seta(
+        &self,
+        ancora: &impl gtk4::prelude::IsA<gtk4::Widget>,
+        no_fundo: bool,
+        seta: &gtk4::Widget,
+    ) {
+        use gtk4::prelude::*;
+        self.abre(ancora, no_fundo);
+        if let Some((cx, ml, larg)) =
+            posiciona_menu(&self.win, ancora.upcast_ref(), no_fundo)
+        {
+            // o CENTRO do botão dentro do menu (a seta aponta o ícone)
+            let desloc = cx - ml as f64 - 7.0;
+            let teto = ((larg - 22).max(8)) as f64;
+            seta.set_margin_start(desloc.round().clamp(8.0, teto) as i32);
+        }
+    }
+
     /// o clique no botão que é a âncora do menu (o relógio, o ícone da
     /// dock): aberto FECHA, fechado ABRE — o toggle de sempre.
     /// 1.0-110 T2 — A CORRIDA MORTA (o bug real do rig: o clique no
@@ -558,41 +583,40 @@ impl MenuCamada {
 /// ou a barra (topo+lados, a faixa INTEIRA da tela). O menu ancora na
 /// MESMA borda da mãe, centrado no botão pela margem esquerda medida
 /// NO MONITOR.
+/// E194 T3 — a função agora DEVOLVE a geometria (centro do botão no
+/// monitor, margem esquerda medida, largura do conteúdo) para a seta
+/// indicadora do menu da dock alinhar ao MESMO centro — o
+/// posicionamento é UMA verdade só.
 #[cfg(feature = "gui")]
-pub fn posiciona_menu(win: &gtk4::Window, ancora: &gtk4::Widget, no_fundo: bool) {
+pub fn posiciona_menu(
+    win: &gtk4::Window,
+    ancora: &gtk4::Widget,
+    no_fundo: bool,
+) -> Option<(f64, i32, i32)> {
     use gtk4::prelude::*;
     if !gtk4_layer_shell::is_supported() {
-        return; // janela comum: sem camada, sem âncoras (honesto)
+        return None; // janela comum: sem camada, sem âncoras (honesto)
     }
     use gtk4_layer_shell::LayerShell;
-    let Some(native) = ancora.native() else {
-        return; // sem superfície mãe: sem posição de verdade
-    };
+    let native = ancora.native()?; // sem superfície mãe: sem posição de verdade
     let mae: gtk4::glib::Object = native.upcast_ref::<gtk4::glib::Object>().clone();
-    let Some(raiz) = mae.downcast_ref::<gtk4::Window>() else {
-        return;
-    };
+    let raiz = mae.downcast_ref::<gtk4::Window>()?;
     // os limites do botão no espaço da mãe (a âncora da margem)
-    let Some(b) = ancora.compute_bounds(raiz) else {
-        return;
-    };
+    let b = ancora.compute_bounds(raiz)?;
     // o monitor da mãe (as margens são medidas NO OUTPUT dela)
-    let Some(mon) = raiz
+    // a queda honesta do monitor: o 1º do display (a mãe sem superfície
+    // ainda não mapeou — o menu segue o display dela)
+    let mon = raiz
         .surface()
         .and_then(|s| s.display().monitor_at_surface(&s))
         .or_else(|| {
-            // a queda honesta: o 1º monitor do display (a mãe sem
-            // superfície ainda não mapeou — o menu segue o display dela)
             gtk4::gdk::Display::default().and_then(|d| {
                 let lista = d.monitors();
                 lista
                     .item(0)
                     .and_then(|m| m.downcast::<gtk4::gdk::Monitor>().ok())
             })
-        })
-    else {
-        return;
-    };
+        })?;
     let geo = mon.geometry();
     // a origem da mãe no monitor: a barra é a faixa INTEIRA (0, 0); a
     // dock CENTRADA no eixo livre do layer-shell
@@ -625,6 +649,7 @@ pub fn posiciona_menu(win: &gtk4::Window, ancora: &gtk4::Widget, no_fundo: bool)
         win.set_anchor(gtk4_layer_shell::Edge::Top, true);
         win.set_margin(gtk4_layer_shell::Edge::Top, (b.y() + b.height()) as i32 + 4);
     }
+    Some((cx, ml, larg))
 }
 
 #[cfg(test)]

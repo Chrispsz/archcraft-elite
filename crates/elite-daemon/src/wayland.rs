@@ -386,15 +386,6 @@ pub fn start() -> Option<()> {
     Some(())
 }
 
-/// o instante do último pulo de mesa sintetizado (ms desde o arranque
-/// da casa — o aprendizado da mesa lê daqui; quem marca é workspace.rs).
-static PULO_EM: AtomicU64 = AtomicU64::new(0);
-
-/// marca o pulo (a janela focada a seguir crava a mesa).
-pub fn marca_pulo() {
-    PULO_EM.store(crate::agora_ms(), Ordering::Relaxed);
-}
-
 /// o estado da thread despachante (os globais + o ofício de cada evento).
 #[derive(Default)]
 struct Estado {
@@ -420,24 +411,12 @@ impl Estado {
         }));
     }
 
-    /// a MESA aprende: o pulo sintetizado acendeu; o foco que chega
-    /// DEPOIS do pulo crava a mesa corrente (a heurística honesta).
-    fn aprende_mesa(&mut self) {
-        let pulo = PULO_EM.load(Ordering::Relaxed);
-        if pulo != 0 && crate::agora_ms().saturating_sub(pulo) < 1500 {
-            let focada = {
-                let Some(sh) = SHARED.get() else { return };
-                let j = sh.janelas.lock().unwrap();
-                j.mru.iter()
-                    .filter_map(|id| j.windows.get(id).map(|r| (*id, r.focused)))
-                    .find(|(_, focado)| *focado)
-                    .map(|(id, _)| id)
-            };
-            if let Some(id) = focada {
-                workspace::aprende(id);
-            }
-        }
-    }
+    // E194 T3 — o APRENDE_MESA MORREU COM O GATE DO PULO (o buraco de
+    // era: o aprendizado só corria quando a BARRA sintetizava o pulo —
+    // a janela aberta pelo clique da DOCK nunca era vista): TODO foco
+    // aprende a mesa no próprio evento (E::State → workspace::aprende),
+    // a janela NOVA nasce taggeada (E::Toplevel → workspace::nasce) e a
+    // janela que morre leva a tag junto (E::Closed → workspace::morre).
 
     // A VIGÍLIA mora no controle global (E150): `reseta_idle` arma a
     // cadeia com o conf VIVO de qualquer thread (o dono muda LOCK_MIN
@@ -566,6 +545,16 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManag
                 focused: false,
                 fullscreen: false,
             });
+            // E194 T3 — A JANELA NOVA NASCE NA MESA CORRENTE (a física do
+            // labwc: todo toplevel mapeia na mesa ativa) — a tag nasce NO
+            // INSTANTE do nascimento, sem esperar o foco. FORA do arranque:
+            // os primeiros toplevels do fio são a ENUMERAÇÃO da sessão
+            // (janelas de outras mesas inclusas) — a janela de arranque
+            // fica sem tag (presumida viva, o honesto de sempre) e o foco
+            // que chegar aprende a mesa dela.
+            if !arranque_recente() {
+                crate::workspace::nasce(id);
+            }
         }
     }
 }
@@ -623,7 +612,16 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     }
                 }
                 if focou {
-                    estado.aprende_mesa();
+                    // E194 T3 — TODO FOCO APRENDE A MESA (o buraco de era:
+                    // o aprendizado só corria atrás do PULO sintetizado da
+                    // barra — a janela aberta pelo clique da DOCK nunca era
+                    // vista e TODO app ficava desk=None, "presumido na
+                    // mesa corrente" para sempre: o indicador mentia e o
+                    // clique saltava de mesa). O sync_fresco de sempre
+                    // julga a tag da janela que SEGUE o dono; sem sync, a
+                    // tag conhecida da janela focada é a prova da mesa
+                    // corrente (o compositor focou = a mesa dela é a ativa)
+                    workspace::aprende(*id);
                     // E150 — A GAVETA DESCE COM O PALCO: uma janela que
                     // GANHA foco com o nwg-drawer vivo = o dono escolheu
                     // outro endereço (alt-tab, dock, janela nova — o
@@ -647,6 +645,9 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     j.windows.remove(id);
                     j.mru.retain(|x| *x != *id);
                 }
+                // E194 T3 — a TAG da mesa morre com a janela (o mapa não
+                // guarda fantasma de sessão passada)
+                workspace::morre(*id);
                 handle.destroy();
                 estado.publica();
             }

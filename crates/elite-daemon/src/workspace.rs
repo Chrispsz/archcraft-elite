@@ -113,6 +113,28 @@ pub fn mesa_da_janela(janela: u32) -> Option<u32> {
         .and_then(|m| m.por_janela.get(&janela).copied())
 }
 
+/// E194 T3 — A JANELA NOVA NASCE NA MESA CORRENTE (a FÍSICA do labwc:
+/// todo toplevel mapeia na mesa ativa): a tag nasce NO INSTANTE do
+/// nascimento, sem esperar o foco — o buraco de era (a janela sem foco
+/// visto = desk None = presumida VISÍVEL na mesa de QUALQUER um) morre
+/// aqui. O indicador da dock passa a dizer a verdade no PRIMEIRO frame
+/// da janela (1.0-110 T6 pagou o contrato que a tag faltando nunca
+/// entregou).
+pub fn nasce(janela: u32) {
+    let mut guard = MESA.lock().unwrap();
+    let mesa = guard.get_or_insert_with(|| Mesa { atual: 1, por_janela: HashMap::new() });
+    mesa.por_janela.insert(janela, mesa.atual);
+}
+
+/// E194 T3 — A JANELA MORREU: a tag sai do mapa (o papel não cresce por
+/// janela fantasma de sessão passada).
+pub fn morre(janela: u32) {
+    let mut guard = MESA.lock().unwrap();
+    if let Some(mesa) = guard.as_mut() {
+        mesa.por_janela.remove(&janela);
+    }
+}
+
 /// o instante do ÚLTIMO SET/STEP do sync (ms do boot da casa — o
 /// aprendizado OBEDECE ao sync na janela curta: a tag velha da janela
 /// movida entre mesas não arrasta a corrente para trás).
@@ -239,8 +261,9 @@ pub fn pula(n: u32) -> bool {
     if n < 1 || n > total_mesas {
         return false;
     }
-    // marca o instante do pulo (o wayland.rs aprende com o foco que vem)
-    crate::wayland::marca_pulo();
+    // E194 T3 — o gate do PULO morreu com o aprendizado_mesa de era (o
+    // foco que chega aprende por SI); o pulo marca o SYNC — a janela de
+    // obediência do aprendizado da tag que segue o dono
     // 1.0-100 — o pulo também marca o SYNC (a janela de obediência do
     // aprendizado: o foco que chega é prova da mesa nova, não arrasto
     // da tag velha)
@@ -398,6 +421,43 @@ mod tests {
             let guard = MESA.lock().unwrap();
             assert_eq!(guard.as_ref().unwrap().atual, 1, "sem marcadas: o wrap simples manda");
         }
+    }
+
+    #[test]
+    fn e194_a_janela_nasce_na_mesa_corrente_e_a_tag_morre_com_ela() {
+        let _t = TRAVA_TESTE.lock().unwrap();
+        // E194 T3 — A FÍSICA do labwc: todo toplevel mapeia na mesa ATIVA
+        // (a tag nasce no nascimento, sem esperar o foco) e morre com a
+        // janela (o mapa não guarda fantasma)
+        planta(2, &[]);
+        nasce(100);
+        assert_eq!(mesa_da_janela(100), Some(2), "a janela nova nasce na mesa corrente");
+        assert!(define(4)); // o dono pulou de mesa (a tag da janela ANTIGA segue DELA)
+        nasce(200);
+        assert_eq!(mesa_da_janela(200), Some(4), "a janela nova da mesa 4 nasce na 4");
+        assert_eq!(mesa_da_janela(100), Some(2), "a tag da janela da mesa 2 segue DELA");
+        morre(100);
+        assert_eq!(mesa_da_janela(100), None, "a tag morre com a janela");
+    }
+
+    #[test]
+    fn e194_o_foco_aprende_a_mesa_sem_o_pulo_de_barramento() {
+        let _t = TRAVA_TESTE.lock().unwrap();
+        // E194 T3 — O BURACO DE ERA: o aprendizado só corria atrás do
+        // PULO sintetizado da barra (aprende_mesa de era) — a janela
+        // aberta pelo clique da DOCK nunca era vista: todo foco aprende
+        // (o sync_fresco de sempre julga a tag da janela que SEGUE o dono)
+        planta(1, &[(300, 1)]);
+        assert!(define(3));
+        aprende(300); // a janela seguiu o dono para a mesa 3 (SendToDesktop follow)
+        {
+            let guard = MESA.lock().unwrap();
+            let mesa = guard.as_ref().unwrap();
+            assert_eq!(mesa.por_janela.get(&300), Some(&3), "o foco sem pulo também aprende");
+        }
+        // e a janela DESCONHECIDA focada ganha a tag da mesa corrente
+        aprende(400);
+        assert_eq!(mesa_da_janela(400), Some(3), "a desconhecida mora onde é focada");
     }
 
     #[test]

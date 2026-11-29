@@ -154,7 +154,7 @@ enum Msg {
     /// A extração em thread terminou: o ícone do raw está no cache.
     IconReady { key: String, path: PathBuf },
     /// 1.0-100 — A MESA CORRENTE mudou (o sync do rc.xml → o daemon
-    /// publica `Workspace`): as classes .other-workspace re-julgadas
+    /// publica `Workspace`): as bolinhas running re-julgadas
     /// NO MESMO idle, sem remontagem nenhuma (estado é classe, não
     /// árvore — a lei E139 do diff-guard).
     Mesa(u32),
@@ -225,8 +225,9 @@ struct State {
     snap: sock::Snapshot,
     tl_alive: bool,
     /// 1.0-100 — a mesa corrente da sessão (o bus `Workspace`): a régua
-    /// do .other-workspace (audit 99 §4 — a dock isola visualmente as
-    /// janelas das outras mesas).
+    /// da bolinha running (E194 T3 — a dock isola ESTRITO: só janela NA
+    /// mesa corrente acende o indicador; o clique sem janela na mesa
+    /// lança a nova instância na mesa atual).
     mesa: u32,
     last_act: HashMap<String, u64>,
     launching: HashMap<String, Instant>,
@@ -1545,14 +1546,19 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
 /// (toggle), fechado NASCE vestido para ESTE botão (a MESMA janela,
 /// o conteúdo do act — o menu do botão que chamou, centrado nele,
 /// ACIMA da pílula: a mãe mora na BASE e o menu sobe ATRÁS dela).
+/// E194 T3 — O MENU COMPACTO COM A SETA (a diretriz: colado 6px acima
+/// do ícone, CENTRADO nele, com o indicador visual apontando o item da
+/// dock e espaçamento limpo — o divisor grosso de era morre com a
+/// seta que aponta QUEM chamou).
 fn abre_menu_dock(st: &Rc<RefCell<State>>, act: &Act, btn: &gtk::Button) {
     let menu = st.borrow().menu.clone();
     if menu.aberto() {
         menu.fecha(); // o toggle de sempre: o direito de novo desce
         return;
     }
-    menu.conteudo(&monta_menu_dock(st, act));
-    menu.abre(btn, true); // a mãe mora na BASE: o menu sobe ATRÁS dela
+    let (corpo, seta) = monta_menu_dock(st, act);
+    menu.conteudo(&corpo);
+    menu.abre_com_seta(btn, true, seta.upcast_ref()); // a mãe mora na BASE: o menu sobe ATRÁS dela
 }
 
 /// O CONTEÚDO do menu do botão (Fixar/Desafixar conforme o estado VIVO
@@ -1561,10 +1567,13 @@ fn abre_menu_dock(st: &Rc<RefCell<State>>, act: &Act, btn: &gtk::Button) {
 /// já fixado pelo .desktop LOCAL gerado), o par de pins nasce no raw —
 /// a fixação gera o endereço e segue o fluxo normal; SEM prova o item
 /// SOME (o menu não promete o que não lança — honestidade).
-fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> gtk::Box {
+fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::DrawingArea) {
     let corpo = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    // E194 T3 — A BASE É DA SETA (o espaçamento limpo da diretriz: a
+    // margem de baixo é DELA — o triângulo cola na borda do menu e
+    // aponta o ícone da dock)
     corpo.set_margin_top(4);
-    corpo.set_margin_bottom(4);
+    corpo.set_margin_bottom(0);
     match act {
         Act::App { did, name, .. } => {
             let fixado = st.borrow().pin_ids.contains(did);
@@ -1636,7 +1645,10 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> gtk::Box {
             }
         }
     }
-    corpo.append(&separa_menu());
+    // E194 T3 — O DIVISOR GROSSO MORRE (a diretriz: espaçamento limpo —
+    // sem separador largo entre o grupo dos pins e os verbos; a régua
+    // de 1px do #menuwin separator segue viva para os menus de GRUPOS,
+    // o da dock é UM grupo só e respira no padding dos itens)
     // NOVA JANELA (o verbo do direito antigo) — 1.0-109 §2.1: a gaveta
     // aberta desce JUNTO (a diretriz: o menu fecha o craft-apps para a
     // janela nova nascer À VISTA na hora)
@@ -1659,7 +1671,44 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> gtk::Box {
             on_middle(&st, &act);
         }
     }));
-    corpo
+    // E194 T3 — A SETA INDICADORA (a diretriz: o menu aponta o ícone
+    // que o abriu — o triângulo na base, alinhado ao CENTRO do botão
+    // pela MESMA geometria que posicionou o menu)
+    let seta = seta_do_menu();
+    corpo.append(&seta);
+    (corpo, seta)
+}
+
+/// E194 T3 — A SETA DO MENU DA DOCK (a diretriz: colado 6px acima do
+/// ícone, centrado nele, com o indicador visual apontando o item da
+/// dock): um triângulo GTK puro desenhado no cairo — SEM glifo de
+/// fonte (a lei E147 do render que nunca quebra): a base veste a
+/// obsidiana sólida da ilha (#0d0d12 — a nota sólida do elite-bg) e as
+/// arestas vestem o grafite da borda da casa (#262637 — a MESMA régua
+/// das bordas internas da folha mestra).
+fn seta_do_menu() -> gtk::DrawingArea {
+    let seta = gtk::DrawingArea::new();
+    seta.set_size_request(14, 8);
+    seta.set_halign(gtk::Align::Start);
+    seta.set_valign(gtk::Align::End);
+    seta.set_margin_bottom(2);
+    seta.set_draw_func(|_, cr, w, h| {
+        cr.set_source_rgb(13.0 / 255.0, 13.0 / 255.0, 18.0 / 255.0);
+        cr.new_path();
+        cr.move_to(0.0, 0.0);
+        cr.line_to(w as f64, 0.0);
+        cr.line_to(w as f64 / 2.0, h as f64);
+        cr.close_path();
+        let _ = cr.fill();
+        cr.set_source_rgb(38.0 / 255.0, 38.0 / 255.0, 55.0 / 255.0);
+        cr.set_line_width(1.0);
+        cr.new_path();
+        cr.move_to(0.0, 0.0);
+        cr.line_to(w as f64 / 2.0, h as f64);
+        cr.line_to(w as f64, 0.0);
+        let _ = cr.stroke();
+    });
+    seta
 }
 
 /// 1.0-109 §2.1 — A LINHA DO MENU DE CAMADA (o botão puro da casa: a
@@ -1675,13 +1724,6 @@ fn linha_de_menu(rotulo: &str, verbo: impl Fn() + 'static) -> gtk::Button {
     btn.set_hexpand(true);
     btn.connect_clicked(move |_| verbo());
     btn
-}
-
-/// 1.0-109 §2.1 — o divisor sutil entre o grupo dos pins e os verbos
-/// da janela (a mesma régua do §2.3: 1px na cor da borda, com o
-/// respiro dos lados — a pele mora no `#menuwin separator` da mestra).
-fn separa_menu() -> gtk::Separator {
-    gtk::Separator::new(gtk::Orientation::Horizontal)
 }
 
 
@@ -2067,6 +2109,11 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     // (2) current: did → (entry, comm) — resolve PELO ÍNDICE (o
     // comm "bazaar" acha o io.github.kolunmi.Bazaar.desktop: nome
     // "Bazaar", ícone oficial, NUNCA raw — a ordem do dono E132)
+    // E194 T3 — o FILTRO DE MESA MORREU AQUI (a dieta de RSS da diretriz:
+    // a troca de mesa REMONTAVA os dinâmicos inteiros a cada pulo — o
+    // botão fica MONTADO enquanto o app vive em qualquer mesa; a
+    // BOLINHA de update_indicators é quem fala da mesa corrente, o
+    // clique sem janela na mesa lança a nova instância NA mesa atual)
     let mut current: Vec<(String, icons::DesktopEntry)> = Vec::new();
     {
         let s = st.borrow();
@@ -2079,21 +2126,6 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 || entry.exec.is_empty()
                 || s.pin_ids.contains(&did)
                 || current.iter().any(|(d, _)| d == &did)
-            {
-                continue;
-            }
-            // v2.10.3 — daemon vivo: SEM janela real não é "aberto";
-            // 1.0-110 T6 — e a janela tem que ser DA MESA CORRENTE (o
-            // dinâmico de OUTRA mesa não nasce botão na dock daqui)
-            if s.tl_alive
-                && sock::windows_of_key(
-                    &s.snap,
-                    &icons::focus_candidates(entry, ""),
-                    &entry.name,
-                    false,
-                )
-                .iter()
-                .all(|id| !janela_da_mesa(&s, *id))
             {
                 continue;
             }
@@ -2126,20 +2158,8 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 {
                     continue;
                 }
-                // v2.10.3 — daemon vivo: SEM janela real não é "aberto"
-                // (o windows_of_key casa título×nome no não-strict);
-                // 1.0-110 T6 — e a janela tem que ser DA MESA CORRENTE
-                if sock::windows_of_key(
-                    &s.snap,
-                    &icons::focus_candidates(entry, ""),
-                    &entry.name,
-                    false,
-                )
-                .iter()
-                .all(|id| !janela_da_mesa(&s, *id))
-                {
-                    continue;
-                }
+                // E194 T3 — sem filtro de mesa (o botão fica montado; a
+                // bolinha e o clique é que falam da mesa corrente)
                 current.push((did, entry.clone()));
             }
         }
@@ -2166,12 +2186,10 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 if covered.contains(&w.id) {
                     continue;
                 }
-                // 1.0-110 T6 — janela de OUTRA mesa não nasce botão NA
-                // MESA CORRENTE (a diretriz: os dinâmicos e raws são da
-                // mesa de quem OLHA — o espelho do Alt+Tab)
-                if !janela_da_mesa(&s, w.id) {
-                    continue;
-                }
+                // E194 T3 — sem filtro de mesa no botão (a diretriz: o
+                // botão do app vivo fica MONTADO em qualquer mesa — a
+                // bolinha de update_indicators é a voz da mesa corrente;
+                // o remonte por troca de mesa era a dieta de RSS perdida)
                 // 1.0-110 T6 — O PORTAL NÃO PISCA (o xdg-desktop-portal-gtk
                 // dos diálogos de arquivo nunca veste ícone temporário)
                 if w.app_id.starts_with("xdg-desktop-portal") {
@@ -2251,74 +2269,47 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     s.window.show();
 }
 
-/// O INDICADOR "running" — a JANELA REAL é o critério (v2.10.3: o
-/// processo em 2º plano SEM janela não acende; com o daemon morto o
-/// indicador fica APAGADO nesta v1 — o _fallback_alive do /proc é
-/// degrau seguinte, nomeado no cabeçalho).
+/// O INDICADOR "running" — a JANELA REAL NA MESA CORRENTE é o critério
+/// (v2.10.3: o processo em 2º plano SEM janela não acende; com o daemon
+/// morto o indicador fica APAGADO nesta v1 — o _fallback_alive do /proc
+/// é degrau seguinte, nomeado no cabeçalho).
+/// E194 T3 — O ISOLAMENTO ESTRITO (a diretriz palavra por palavra: "apps
+/// sem janelas na mesa atual NÃO EXIBEM running-dot"): o windows_of_state
+/// já filtra pela MESA ATIVA — sem janela na mesa, SEM bolinha (o botão
+/// SEGUE para o clique lançar a nova instância na mesa atual; a bolinha
+/// de outra mesa de era era o indicador MENTIROSO). O remonte de botões
+/// POR MESA morreu junto (a dieta de RSS: a troca de mesa REMONTAVA os
+/// dinâmicos inteiros — o botão fica montado enquanto o app vive, só a
+/// bolinha muda).
 fn update_indicators(s: &State) {
     if !s.tl_alive {
         for row in s.pins.iter().chain(s.dyns.values()) {
             row.button.remove_css_class("running");
-            row.button.remove_css_class("other-workspace");
         }
         for row in s.raws.values() {
             row.button.remove_css_class("running");
-            row.button.remove_css_class("other-workspace");
         }
         return;
     }
     for row in s.pins.iter().chain(s.dyns.values()) {
-        let wids = windows_of_state(s, &row.act, false);
-        let on = !wids.is_empty();
+        let on = !windows_of_state(s, &row.act, false).is_empty();
         if on {
             row.button.add_css_class("running");
         } else {
             row.button.remove_css_class("running");
-        }
-        // 1.0-100 — O ISOLAMENTO VISUAL DE MESA (audit 99 §4): o botão
-        // veste .other-workspace quando TEM janelas e TODAS elas moram
-        // em mesa CONHECIDA ≠ a corrente (o desconhecido não mentiu —
-        // None é presumido vivo aqui, a dock nunca apaga por falta de
-        // informação). O clique segue COERENTE: ativa a janela e o
-        // compositor traz a mesa dela para a frente (a tag da casa
-        // acerta no foco que chega — workspace::aprende).
-        let outra = on
-            && wids.iter().all(|id| {
-                s.snap
-                    .windows
-                    .get(id)
-                    .and_then(|w| w.desk)
-                    .map(|d| d != s.mesa)
-                    .unwrap_or(false)
-            });
-        if outra {
-            row.button.add_css_class("other-workspace");
-        } else {
-            row.button.remove_css_class("other-workspace");
         }
     }
-    // os RAW também julgam (a mesma régua da casa)
+    // os RAW também julgam (a mesma régua da casa: janela viva NA mesa)
     for (key, row) in s.raws.iter() {
-        let wids = sock::raw_windows(&s.snap, key, false);
-        let on = !wids.is_empty();
+        let on = !sock::raw_windows(&s.snap, key, false)
+            .into_iter()
+            .filter(|id| janela_da_mesa(s, *id))
+            .collect::<Vec<_>>()
+            .is_empty();
         if on {
             row.button.add_css_class("running");
         } else {
             row.button.remove_css_class("running");
-        }
-        let outra = on
-            && wids.iter().all(|id| {
-                s.snap
-                    .windows
-                    .get(id)
-                    .and_then(|w| w.desk)
-                    .map(|d| d != s.mesa)
-                    .unwrap_or(false)
-            });
-        if outra {
-            row.button.add_css_class("other-workspace");
-        } else {
-            row.button.remove_css_class("other-workspace");
         }
     }
 }
