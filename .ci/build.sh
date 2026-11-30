@@ -54,15 +54,12 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # morre em 'Missing dependencies: fastfetch' sem o pacote no
     # ambiente de build — o fastfetch é de repo oficial [extra] e entra
     # no cinto dos DOIS ramos).
-    # E195 T2 → E198 T2 — O CONNMAN É depends= DO PACOTE (a diretriz: a rede
+    # E195 T2 → E199 F1 — O CONNMAN É depends= DO PACOTE (a diretriz: a rede
     # da casa é o ConnMan de repo oficial [extra] — o nmcli de era morre com
-    # o NetworkManager inteiro). O CONNMAN-GTK de AUR entrou pela FONTE
-    # PINADA: a E198 T2 constrói o jgke/connman-gtk NO PRÓPRIO build (o
-    # padrão pywal/wlrctl da casa — commit vendado, makepkg como builder) e
-    # o pacote é instalado no container ANTES do makepkg do elite-system
-    # (a lei E75.1 satisfeita pelo pacman -U no db do ambiente de build) —
-    # o clique esquerdo da top bar abre a GUI, nunca o terminal; o pacote
-    # viaja no [elite-local] e chega ao rig pela MESMA dose).
+    # o NetworkManager inteiro). O CMST assume a PORTA GUI: de repo oficial
+    # [extra] (Qt6 ativo, mantido pela comunidade), resolve no belt dos
+    # DOIS ramos SEM estágio de fonte pinada e SEM pacman -U — a era do
+    # connman-gtk AUR (pin b72c6ab + stub de configurator) aposenta.
     # E197 T1 → E198 T1 — O BTRFS-ASSISTANT É depends= DO PACOTE (a
     # bancada 1.0-115 falou: o menu Snapshots executa o gerenciador num
     # pacote que o rig não tem — o timeshift de era cede o lugar ao
@@ -71,20 +68,26 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # container confere o depends contra o AMBIENTE DE BUILD e morre em
     # 'Missing dependencies' sem o pacote no cinto — o btrfs-assistant
     # entra nos DOIS ramos do preflight).
-    # E198 T2 — O gtk3/meson/ninja veste o cinto dos DOIS ramos (o
-    # makedepends do connman-gtk de fonte pinada é conferido pelo makepkg
-    # do canal também — o gtk3 é o depends dele no ambiente de build).
+    # E199 F1 — O CMST veste o cinto dos DOIS ramos (o depends= do
+    # elite-system o confere no ambiente de build — de repo oficial, o
+    # makepkg do canal resolve SEM estágio local; o gtk3 sai do belt:
+    # nenhum pacote local o exige mais).
+    # E199 F1 — O CMST É depends= DO PACOTE (a GUI de rede troca de
+    # mão: o connman-gtk de fonte pinada AUR aposenta — o cmst de repo
+    # oficial [extra], Qt6 ativo, assume a porta única elite-abre-rede;
+    # de repo, o makepkg do canal resolve SEM estágio local e SEM
+    # pacman -U — a lei E75.1 fica satisfeita pelo belt dos DOIS ramos).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
-        meson ninja gtk3 connman btrfs-assistant
+        meson ninja connman btrfs-assistant cmst
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
-        meson ninja gtk3 wayland wayland-protocols libxkbcommon wlopm polkit blueman \
-        connman btrfs-assistant
+        meson ninja connman btrfs-assistant cmst \
+        wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -203,76 +206,12 @@ package() {
 }
 EOPKGBUILD
 
-# ── E198 T2 — O CONNMAN-GTK DE FONTE PINADA (a GUI oficial da rede na ──
-#  bancada: o clique esquerdo da top bar abria o TERMINAL connmanctl
-#  porque o pacote era AUR-ONLY e nunca chegou ao rig — a E195 T2
-#  documentava a fronteira, a E198 derruba o muro). O upstream é o
-#  jgke/connman-gtk (GPL-2.0, meson+GTK3, 'unmaintained' mas ESTÁVEL:
-#  o ConnMan não muda de D-Bus há anos — a GUI fala o Manager/Agent de
-#  sempre). O PIN é o commit b72c6ab3bb19c07325c8e659902b046daa23c506
-#  (master @ 2020-05-10, meson 1.1.1 — tarball de commit é imutável, a
-#  mesma escola do PYWAL_PIN). O pacote entra na FILA do makepkg ANTES
-#  do elite-system e é INSTALADO NO CONTAINER pelo pacman -U no próprio
-#  loop (a lei E75.1 vestida à mão: o depends= do elite-system fala
-#  connman-gtk e o makepkg confere contra o db do ambiente — os repos
-#  oficiais NÃO o têm, o build o PARIU). Depois viaja no [elite-local]:
-#  o canal publica o asset e o rig o instala na MESMA dose do
-#  elite-system; a ISO o nasce pelo pacstrap do file://.
-mkdir -p /tmp/elite-src/connman-gtk
-# PIN de commit (a escola R6/pywal: URL branch-driven pode mudar sem
-# aviso; o tarball de commit é imutável). Extração vira
-# connman-gtk-<sha>-… → o build()/package() usa glob.
-CONNMAN_GTK_PIN="b72c6ab3bb19c07325c8e659902b046daa23c506" # master @ 2020-05-10
-curl -fsSL -o /tmp/elite-src/connman-gtk/connman-gtk-master.tar.gz \
-    "https://codeload.github.com/jgke/connman-gtk/tar.gz/${CONNMAN_GTK_PIN}"
-cat > /tmp/elite-src/connman-gtk/PKGBUILD <<'EOPKGBUILD'
-pkgname=connman-gtk
-pkgver=1.1.1
-pkgrel=1
-pkgdesc="GUI GTK para o ConnMan (build local Elite — AUR; upstream jgke/connman-gtk, commit pinado)"
-arch=(x86_64)
-url="https://github.com/jgke/connman-gtk"
-license=(GPL2)
-depends=(gtk3 connman)
-makedepends=(meson ninja gettext)
-# E198 T2.2 — O LAYOUT DO ARCO E O PACOTE ÚNICO (a run 46354012090
-# fotografou o parido gêmeo: o makepkg do container cria o pacote
-# -debug de fábrica e o glob do canal o levaria ao db — a lei E103
-# adversa só o que embarca; e o prefix default do meson é /usr/local,
-# o bin de COMMUNIDADE mora em /usr como o blueman de sempre)
-options=(!debug)
-source=("connman-gtk-master.tar.gz")
-sha256sums=('SKIP')
-prepare() {
-    cd connman-gtk-*/
-    # E198 T2.1 — O STUB DO CONFIGURATOR VESTE O HEADER (a run 46353490078
-    # flagrou: o GCC moderno MATA o conflito de tipos que o de 2020
-    # engolia — o #else do configurator.c declara config_window_open
-    # (gpointer*, …) contra o header (GtkApplication*, …); o upstream
-    # dorme desde 2020, o AUR nunca viu o ramo; o stub veste a
-    # assinatura do header e o ramo volta a compilar. A GUARDA é alta:
-    # o sed que não veste MATA a build com o réu nomeado — o upstream
-    # mexeu, o pin se revisa)
-    sed -i 's|void config_window_open(gpointer \*ignored, gpointer user_data) {}|void config_window_open(GtkApplication *app, gpointer user_data) {}|' src/configurator.c
-    if ! grep -q 'void config_window_open(GtkApplication \*app, gpointer user_data) {}' src/configurator.c; then
-        echo "ELITE-FAIL: o patch do stub do configurator.c não vestiu (o upstream do pin mudou? — rever o CONNMAN_GTK_PIN)" >&2
-        return 1
-    fi
-}
-build() {
-    cd connman-gtk-*/
-    # use_status_icon=false: o GtkStatusIcon é fossil do X11 (a casa é
-    # Wayland/labwc — SEM tray do XEmbed; sem o status icon o bin é SÓ a
-    # janela de gerenciamento, o que o clique da barra pede)
-    meson setup build --buildtype release --prefix=/usr -Duse_status_icon=false
-    meson compile -C build
-}
-package() {
-    cd connman-gtk-*/
-    DESTDIR="$pkgdir" meson install --no-rebuild -C build
-    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE" 2>/dev/null || true
-}
-EOPKGBUILD
+# ── E199 F1 — O ESTÁGIO DO CONNMAN-GTK MORREU (a decisão FECHADA da
+#  forma: o cmst de repo oficial [extra] assume a porta GUI da rede —
+#  Qt6 ATIVO, mantido pela comunidade, zero AUR morto com stub de
+#  configurator e zero pacote local no [elite-local]; o depends= do
+#  elite-system resolve contra o belt dos DOIS ramos e a fila do
+#  makepkg encurta: a era do patch de fonte pinada b72c6ab encerra).
 
 # 2.0 Fase 2 — O CRAFT-TOPLEVEL APOSENTOU (o cliente Wayland é o
 #  PRÓPRIO elite-daemon agora: zwlr-foreign-toplevel v2 NATIVO no
@@ -3487,7 +3426,7 @@ pkgver=1.0
 #      vazio oculto, o pubring.gpg no juízo do chaveiro com o 0755 do
 #      gnupg). O pkgrel 115→116 NO MESMO COMMIT (lei E41 — o hotfix
 #      COMPLETO num número só).
-pkgrel=116
+pkgrel=117
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3515,7 +3454,7 @@ license=(GPL3)
 # -U do loop o veste no AMBIENTE de build antes do makepkg (lei E75.1),
 # o canal publica o ASSET e o rig o recebe na MESMA dose — a GUI nasce
 # com o pacote, o terminal nunca mais).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant connman-gtk)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant cmst)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)
@@ -3702,14 +3641,12 @@ chown -R builder "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
 # (o repo completo do release vivo entra no job por download+repo-add).
 # 2.0 Fase 2 — O craft-toplevel SAIU DA FILA (o pacote morreu com o C:
 # o replaces do elite-system segue limpando o legado dos rigs velhos).
-# E198 T2 — O connman-gtk ENTROU NA FILA (e no canal): o pacote de
-# fonte pinada é CÓDIGO DE CASA no sentido da lei E75.1 — o depends= do
-# elite-system o confere contra o AMBIENTE de build e o makepkg do
-# canal morreria sem ele instalado; o pacote viaja no [elite-local] e
-# a publish copia o ASSET (o padrão brave: db + bytes na mesma dose).
-PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl connman-gtk elite-system)
+# E199 F1 — O connman-gtk SAIU DA FILA (o cmst de [extra] resolve no
+# belt do makepkg SEM estágio local: a fila volta ao código de casa
+# pywal/qt5vk/wlrctl — nada de GUI de rede parida no canal).
+PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl elite-system)
 if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
-    PKG_LIST=(connman-gtk elite-system)
+    PKG_LIST=(elite-system)
 fi
 for pkgdir in "${PKG_LIST[@]}"; do
     (cd "/tmp/elite-src/$pkgdir" && runuser -l builder -c "cd /tmp/elite-src/$pkgdir && CARGO_TARGET_DIR=${ELITE_CARGO_TARGET_DIR} makepkg -f --noconfirm") \
@@ -3725,23 +3662,6 @@ for pkgdir in "${PKG_LIST[@]}"; do
     # nome é fóssil e não pode existir no repo no momento do repo-add.
     rm -f /var/cache/elite-local/"$pkgdir"-*.pkg.tar.zst
     cp "/tmp/elite-src/$pkgdir/"*.pkg.tar.zst /var/cache/elite-local/
-    # E198 T2 — O PACOTE DE FONTE PINADA VESTE O AMBIENTE DE BUILD: o
-    # connman-gtk é AUR-ONLY (os repos do container não o têm) e o
-    # depends= do elite-system fala dele — o pacman -U instala o pacote
-    # recém-nascido no db do CONTAINER antes da iteração do elite-system
-    # (a lei E75.1 satisfeita à mão: o makepkg confere o depends contra
-    # o ambiente e o ambiente JÁ O TEM). A ordem da fila garante a
-    # vestimenta: connman-gtk vem ANTES do elite-system.
-    # E198 T2.2 — O ERRO É ALTO (a run 46354012090: o silêncio de era
-    # engolia o réu e o makepkg do elite-system morria longe da causa —
-    # 'Missing dependencies: connman-gtk' sem voz; o -U fala a cara AGORA
-    # e a build morre NO passo dono do problema)
-    if [ "$pkgdir" = "connman-gtk" ]; then
-        if ! pacman -U --noconfirm /var/cache/elite-local/connman-gtk-*.pkg.tar.zst; then
-            echo "ELITE-FAIL: o pacman -U do connman-gtk no container (o depends= do elite-system exige — o réu está acima)" >&2
-            exit 1
-        fi
-    fi
 done
 # E114.2 — O BRAVE DO PIN VAI AO CANAL (a 2ª camada do buraco nomeado pela
 # E113: o canal baixava o ASSET da release viva — que é do ESTÁGIO da ISO,
@@ -3803,164 +3723,16 @@ elite_fetch "${ML_LATEST:-cachyos-v3-mirrorlist-27-1-any.pkg.tar.zst}" \
 
 fi  # fim do pulo do PACKAGES_ONLY (keyring/mirrorlist ficam para o build completo)
 
-# ── v1.4: BRAVE ORIGIN (release oficial) → [elite-local] ─────────────
-#  Diretriz do dono (burn test da v1.3 AO VIVO no rig dele, 2026-10-22):
-#  o navegador padrão da Elite passa a ser o BRAVE ORIGIN — o build
-#  oficial brave-origin-*.zip das releases da Brave (produto de primeira
-#  classe: linux amd64/arm64 + darwin; o PROFILE do usuário segue o do
-#  Brave de sempre: BraveSoftware/Brave-Browser — o preseed de
-#  custom_chrome_frame mora lá; verificado no binário: app_id continua
-#  "brave-browser"). Empacotado AQUI (mesmo padrão dos stubs acima) em
-#  vez de clonar o AUR: versão PINADA (determinismo —
-#  filosofia Elite), sha256 do source verificado pelo makepkg, e o
-#  empacotamento espelha o brave-bin upstream: launcher /usr/bin/brave
-#  lendo brave-flags.conf (padrão chromium-flags.conf), /opt, sandbox
-#  suid, ícones hicolor do product_logo e desktop 'brave-browser.desktop'
-#  — nome exigido pelo mimeapps.list do skel e pelo app_id do taskbar.
-#  BROWSER=brave, W-w/W-b, dock e menu raiz seguem abrindo o MESMO
-#  comando 'brave' — zero regressão no rice; o que muda é o PRODUTO.
-#  makepkg --nodeps: pacote binário; as deps (gtk3 nss alsa-lib…) são
-#  resolvidas pelo pacstrap no airootfs, não precisam existir no
-#  container de build.
-# E101 — O PIN É ÚNICO E EXATO: BRAVE_PIN acompanha o pkgver do heredoc
-#  (o check-brave.sh sobe os DOIS no mesmo bump — contrato anti-drift na
-#  suíte cobra a igualdade). O guard de cache antigo aceitava QUALQUER
-#  brave-origin-* e o fóssil de uma era anterior (1.98.63) derrotava o
-#  pin novo (1.99.55) sem nem tentar: a ISO nascia com o navegador velho
-#  e a chave E32 do cache não salvava — o restore-keys devolve o cache
-#  antigo de qualquer jeito (a run #153 flagrou: 'cache hit:
-#  brave-origin-1.98.63' com o pin em 1.99.55). O pin manda: cache serve
-#  quando É o pin; fóssil de outra era morre.
-BRAVE_PIN="1.100.59"
-BRAVE_PKG="brave-origin-${BRAVE_PIN}-1-x86_64.pkg.tar.zst"
-say "Estágio Brave ORIGIN ${BRAVE_PIN} (release oficial) → /var/cache/elite-local/"
-# v2.1 — cache do Actions persiste /var/cache/elite-local entre runs
-#  (build.yml monta .ci-cache/elite-local no container): pkg.tar.zst
-#  presente = bits cujos sources passaram no sha256 da run que o
-#  construiu. Cache miss = download/rebuild (comportamento original).
-if [ -f "/var/cache/elite-local/$BRAVE_PKG" ]; then
-    say "  cache hit: $BRAVE_PKG (o pin exato — E101) — download/rebuild pulados"
-    # fósseis de outras eras não sobrevivem ao cache hit (o repo-add
-    # adiante processa o dir INTEIRO — dois brave-origin = o velho pode
-    # vencer, a mesma doença do elite-system da #153)
-    find /var/cache/elite-local -maxdepth 1 -name 'brave-origin-*.pkg.tar.zst' ! -name "$BRAVE_PKG" -delete
-    sha256sum "/var/cache/elite-local/$BRAVE_PKG"
-else
-    # sem o pin no cache: qualquer brave-origin que exista é fóssil — fora
-    rm -f /var/cache/elite-local/brave-origin-*.pkg.tar.zst
-mkdir -p /tmp/elite-src/brave-origin
-cat > /tmp/elite-src/brave-origin/PKGBUILD <<'EOPKGBUILD'
-pkgname=brave-origin
-pkgver=1.100.59
-pkgrel=1
-pkgdesc='Brave Origin — navegador que bloqueia ads e trackers por padrão (release oficial brave-origin)'
-arch=(x86_64)
-url=https://github.com/brave/brave-browser
-license=(MPL2 BSD custom:chromium)
-depends=(alsa-lib gtk3 libxss nss ttf-font)
-optdepends=('cups: suporte a impressão'
-            'libnotify: notificações nativas')
-provides=("brave=$pkgver" 'brave-browser')
-conflicts=(brave brave-bin)
-options=(!strip)
-_brave_zip="brave-origin-${pkgver}-linux-amd64.zip"
-# brave-origin.sh + brave-browser.desktop: sources LOCAIS (heredocs acima)
-# — makepkg só copia p/ $srcdir o que está em source=() (a run #57 ensinou:
-# "install: cannot stat 'brave-origin.sh'"). Os sha256 abaixo são dos bytes
-# EXATOS dos heredocs — mudou o launcher/desktop ⇒ recalcule (padrão do
-# empacotamento upstream do brave, que também pinsha os próprios scripts).
-source=(brave-origin.sh
-        brave-browser.desktop
-        "${_brave_zip}::https://github.com/brave/brave-browser/releases/download/v${pkgver}/brave-origin-${pkgver}-linux-amd64.zip")
-noextract=("${_brave_zip}")
-sha256sums=('ba01b127ffbedae6956b8e0f1565170cdecfbba9c19f3fcf76cbf7d6a566bea4'
-            '2187fb69be1ebfbc29f8dbd55d2c98d7b5a8b677f247258b43480b894cdac82b'
-            '1b07d2dca20d8bc49dc00c9f22e8b9138feb71ca12b450cf8607f7d6497e9ad7')
-
-prepare() {
-    mkdir -p brave
-    bsdtar -xf "$_brave_zip" -C brave
-    chmod +x brave/brave
-}
-
-package() {
-    install -dm0755 "$pkgdir/opt"
-    cp -a brave "$pkgdir/opt/brave-origin"
-    # sandbox suid (padrão do empacotamento upstream do brave)
-    chmod 4755 "$pkgdir/opt/brave-origin/chrome-sandbox"
-
-    install -Dm0755 brave-origin.sh "$pkgdir/usr/bin/brave"
-    # nome 'brave-browser.desktop' é CONTRATO: mimeapps.list do skel e o
-    # app_id "brave-browser" do taskbar da waybar resolvem por ele
-    install -Dm0644 brave-browser.desktop "$pkgdir/usr/share/applications/brave-browser.desktop"
-    install -Dm0644 brave/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-    pushd "$pkgdir/usr/" >/dev/null
-    for size in 16 24 32 48 64 128 256; do
-        install -Dm0644 "$pkgdir/opt/brave-origin/product_logo_${size}.png" \
-            "share/icons/hicolor/${size}x${size}/apps/brave-desktop.png"
-    done
-    popd >/dev/null
-}
-EOPKGBUILD
-cat > /tmp/elite-src/brave-origin/brave-origin.sh <<'EOSH'
-#!/usr/bin/env bash
-# brave-origin launcher — padrão chromium-flags.conf (idêntico ao brave-bin
-# upstream: lê $XDG_CONFIG_HOME/brave-flags.conf; a Elite entrega o arquivo
-# no skel com flags Wayland/Vulkan/VA-API)
-XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-"${HOME}/.config"}"
-CONF_FILE="${XDG_CONFIG_HOME}/brave-flags.conf"
-if
-        test -f "${CONF_FILE}"
-then
-        mapfile -t CONF_LIST < "${CONF_FILE}"
-fi
-for CONF_LINE in "${CONF_LIST[@]}"
-do
-        if ! [[
-                "${CONF_LINE}" =~ ^[[:space:]]*(#|$)
-        ]]
-        then
-                FLAG_LIST+=("${CONF_LINE}")
-        fi
-done
-export CHROME_VERSION_EXTRA='stable'
-exec /opt/brave-origin/brave "${FLAG_LIST[@]}" "${@}"
-EOSH
-cat > /tmp/elite-src/brave-origin/brave-browser.desktop <<'EODESK'
-[Desktop Entry]
-Version=1.0
-Name=Brave Origin
-GenericName=Web Browser
-Comment=Access the Internet
-StartupNotify=true
-StartupWMClass=brave-browser
-TryExec=brave
-Exec=brave %U
-Terminal=false
-Icon=brave-desktop
-Type=Application
-Categories=Network;WebBrowser;
-MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xhtml_xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;
-Actions=new-window;new-private-window;
-
-[Desktop Action new-window]
-Name=New Window
-Exec=brave
-
-[Desktop Action new-private-window]
-Name=New Incognito Window
-Exec=brave --incognito
-EODESK
-# makepkg se recusa a rodar como root — builder descartável (já existe p/ stubs)
-chown -R builder /tmp/elite-src/brave-origin
-if runuser -l builder -c "cd /tmp/elite-src/brave-origin && makepkg -f --noconfirm --nodeps"; then
-    cp /tmp/elite-src/brave-origin/*.pkg.tar.zst /var/cache/elite-local/
-    say "  ok: brave-origin ${BRAVE_PIN} (Brave ORIGIN oficial, sha256 verificado)"
-else
-    echo "ELITE-FAIL: makepkg do brave-origin (fonte/CDN fora?) — sem retry: fonte é GitHub Releases da Brave" >&2
-    exit 1
-fi
-fi  # v2.1 — fim do guard de cache do estágio brave-origin
+# ── E199 F1 — O BRAVE ORIGIN APOSENTA (a decisão FECHADA da forma: o ──
+#  navegador padrão da casa é o FIREFOX de repo oficial [extra] — a
+#  build/CI externa do Brave MORRE: sem estágio de release pinada, sem
+#  186 MB de asset no canal, sem check-brave e sem BRAVE_PIN (o fóssil
+#  de cache brave-origin-* sai do [elite-local] na próxima run de
+#  publicação — o repo-add só processa o que existe no dir; o packages.
+#  remove veda o pacote na ISO e o post-upgrade o retira dos rigs com
+#  o juízo de dependentes de sempre). A coroa muda de mão SEM código
+#  próprio: firefox.desktop, xdg-mime e o pin da dock resolvem no
+#  upstream.
 
 # E114.2 — A SAÍDA DO CANAL (o cp que morava no branch do PACKAGES_ONLY
 # antes da reestruturação): com o Brave do pin já em /tmp/elite-src, a
@@ -4427,12 +4199,11 @@ preflight() {
 #  pwvucontrol aqui (~60 linhas copiadas do estágio principal, +4 min
 #  quando disparava) foi REMOVIDO (E138: o estágio AUR inteiro morreu —
 #  o mixer da casa é o pavucontrol do [cachyos-extra-v3], em repo).
-#  Os pkg.tar.zst de brave-origin e wlrctl JÁ estão em
-#  /var/cache/elite-local (estágio principal; persistidos entre runs pelo
-#  cache do Actions) — o repo-add abaixo re-registra tudo junto com os
-#  baselines injetados.
-ls /var/cache/elite-local/brave-origin-*.pkg.tar.zst >/dev/null 2>&1 \
-    || { echo "ELITE-FAIL: brave-origin ausente do [elite-local] (estágio principal)" >&2; exit 1; }
+#  E199 F1 — o pkg.tar.zst do wlrctl JÁ está em /var/cache/elite-local
+#  (estágio principal; persistido entre runs pelo cache do Actions) — o
+#  repo-add abaixo re-registra tudo junto com os baselines injetados (o
+#  brave-origin APOSENTOU: sem guard de presença, o fóssil do cache sai
+#  pelo find da dieta na próxima pubição).
 # v2.7.0 — o foco da dock: a fonte vendada do wlrctl tem que ter virado
 # pacote no estágio principal (a build #110 morreu com 'target not found:
 # wlrctl' — o pacote não existia em repo nenhum; agora nasce AQUI)

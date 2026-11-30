@@ -485,19 +485,42 @@ if command -v pacman >/dev/null 2>&1; then
     # meio da dose) e o connman.service ENABLED abaixo assume o link no
     # boot seguinte (a transição é de UM reboot, nunca de um segundo de
     # rede a menos).
-    for _deb in waybar gpsd udiskie networkmanager network-manager-applet iwgtk; do
+    # E199 F0.2 — O DEBLOAT RESIDUAL FECHA A LISTA (a estabilização
+    # pré-ISO: os plugins e o editor da stack NetworkManager morta + as
+    # coroas aposentadas — brave-origin e connman-gtk — saem com o MESMO
+    # juízo de dependentes de sempre; o grep bilíngue casa o 'Required
+    # By: None' do pacman em inglês E o 'Necessário para: Nenhum' do
+    # locale pt_BR da casa).
+    for _deb in waybar gpsd udiskie networkmanager networkmanager-openvpn \
+                nm-connection-editor network-manager-applet iwgtk \
+                brave-origin connman-gtk; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
-            if pacman -Qi "$_deb" 2>/dev/null | grep -q '^Required By *: *None'; then
+            if pacman -Qi "$_deb" 2>/dev/null \
+                | grep -qE '^(Required By|Necessário para) *: *(None|Nenhum)'; then
                 if pacman -Rns --noconfirm "$_deb" >/dev/null 2>&1; then
-                    tlog "debloat 1.0-93/1.0-110/E195: $_deb REMOVIDO na pós-transação (nenhum dependente — a barra é o craft-bar-rs; o db.lck já está solto)"
+                    tlog "debloat E199: $_deb REMOVIDO na pós-transação (nenhum dependente — a coroa trocou de mão: firefox e cmst assumem)"
                 fi
             else
-                tlog "debloat 1.0-93/1.0-110: $_deb FICA (há dependente no db — a remoção forçada quebraria a casa)"
+                tlog "debloat E199: $_deb FICA (há dependente no db — a remoção forçada quebraria a casa)"
             fi
         fi
     done
 fi
 unset _deb
+# ── E199 F1 — O FIREFOX NASCE NO RIG VIVO (a coroa do navegador troca
+#      de mão SEM deixar o rig sem navegador: o brave-origin sai pelo
+#      debloat acima e o firefox de repo oficial [extra] entra NO
+#      MESMO gesto — AQUI na pós-transação com o db.lck LIVRE (a casa
+#      do pacman de instalação/remoção de sempre; o post_upgrade é
+#      filho da transação, jamais toca o db). --needed e o guard -Q
+#      fazem o bloco idempotente: rodar 2× é no-op na segunda.
+if ! pacman -Qq firefox >/dev/null 2>&1; then
+    if pacman -S --needed --noconfirm firefox >/dev/null 2>&1; then
+        tlog "E199: firefox INSTALADO na pós-transação (o navegador da casa de repo oficial — o brave-origin aposentou, o rig nunca fica sem navegador)"
+    else
+        tlog "E199: firefox não instalou (rede/repo fora?) — a próxima transação re-tenta (o brave-origin segue até lá)"
+    fi
+fi
 
 # ── 13b. E195 T2 — A TRANSIÇÃO DE REDE: NETWORKMANAGER FORA, CONNMAN DENTRO ──
 #       (a diretriz do princípio 2: pacotes reais da comunidade — o ConnMan
@@ -897,9 +920,21 @@ for _hdir_eb in /home/*; do
         sh -n "$_aueb" 2>/dev/null \
             && tlog "E195: autostart labwc do uid $_auid_eb EXPURGADO na transação (linhas residuais swaync/udiskie/blueman-applet com backup — o próximo login nasce com UM só swaync, o da vaga do supervisor)"
     fi
-    if pgrep -u "$_auid_eb" -x swaync >/dev/null 2>&1; then
+    # E199 F0.3 — O GUARD DA VAGA (a cura do SIGTERM periódico: o timer
+    # do keyring dispara aos ~120s do boot, o pacman -Sy dele acorda ESTA
+    # hook e a ceifa de era matava QUALQUER swaync do usuário — INCLUSIVE
+    # o filho da vaga do supervisor: a central sumia e renascia a cada
+    # transação, ~129s no boot; o lock resident-swaync.lock do
+    # /run/user/$UID/elite é a PROVA DE POSSE: PRESO = o supervisor da
+    # sessão viva é o dono, NADA de ceifa — o filho supervisionado NUNCA
+    # recebe SIGTERM de transação; LIVRE = órfão de era de verdade, a
+    # ceifa veste).
+    _slock_e199="/run/user/$_auid_eb/elite/resident-swaync.lock"
+    if [ -e "$_slock_e199" ] && ! flock -n 9 9<>"$_slock_e199" 2>/dev/null; then
+        tlog "swaync E199: o supervisor do uid $_auid_eb segue dono da vaga (lock preso — a ceifa CALA na transação)"
+    elif pgrep -u "$_auid_eb" -x swaync >/dev/null 2>&1; then
         pkill -u "$_auid_eb" -x swaync 2>/dev/null || true
-        tlog "E195: swaync de fora da vaga do uid $_auid_eb CEIFADO na transação (o supervisor da sessão é o único dono da central)"
+        tlog "E195: swaync de fora da vaga do uid $_auid_eb CEIFADO na transação (SEM lock de supervisor — órfão de verdade; o supervisor da sessão é o único dono da central)"
     fi
 done
 unset _hdir_eb _auid_eb _udh _aueb

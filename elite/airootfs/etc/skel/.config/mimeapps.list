@@ -1,14 +1,14 @@
 [Default Applications]
-# v1.1: stack moderna — Brave (Wayland-native), papers (GTK4), imv
+# v1.1 → E199 F1: stack moderna — Firefox (repo oficial, Wayland-native), papers (GTK4), imv
 # v1.5: Thunar = FM padrão (spec do dono: xdg-mime default thunar.desktop
 #       inode/directory — o equivalente persistente do comando, entregue
 #       no skel; yazi saiu da ISO)
 inode/directory=thunar.desktop
-x-scheme-handler/http=brave-browser.desktop
-x-scheme-handler/https=brave-browser.desktop
-x-scheme-handler/chrome=brave-browser.desktop
-text/html=brave-browser.desktop
-application/xhtml+xml=brave-browser.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+x-scheme-handler/chrome=firefox.desktop
+text/html=firefox.desktop
+application/xhtml+xml=firefox.desktop
 application/pdf=org.gnome.Papers.desktop
 # E136 — O EDITOR GRÁFICO DA CASA (a PARTE 2/2 do dono: 'Padronize
 # gnome-text-editor como editor gráfico leve padrão'): clique duplo no

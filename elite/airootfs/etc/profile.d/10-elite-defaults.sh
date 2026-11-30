@@ -9,7 +9,7 @@
 #   TERMINAL   → ${TERMINAL:-foot}
 #   FILEMANAGER→ ${FILEMANAGER:-thunar}
 #   EDITOR     → ${EDITOR:-nano} (e o VISUAL irmão)
-#   BROWSER    → ${BROWSER:-brave}
+#   BROWSER    → ${BROWSER:-firefox} (E199 F1 — o brave-origin aposentou)
 # Os scripts da casa (exo-open, menus, dock) lêem estas variáveis — trocar
 # o terminal da casa é export TERMINAL=alacritty, não editar menu.
 # Qualquer shell de login (zsh via sddm, su, ssh) herda.
@@ -17,4 +17,4 @@
 : "${FILEMANAGER:=thunar}"; export FILEMANAGER
 : "${EDITOR:=nano}";        export EDITOR
 : "${VISUAL:=nano}";        export VISUAL
-: "${BROWSER:=brave}";      export BROWSER
+: "${BROWSER:=firefox}";    export BROWSER

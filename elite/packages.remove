@@ -508,3 +508,21 @@ xf86-input-libinput  # driver DDX de input do Xorg REAL — o xorg-server saiu d
 networkmanager
 network-manager-applet
 iwgtk
+
+## ── E199 F1 — AS COROAS QUE TROCAM DE MÃO (a forma final decide: o ──────
+##    navegador e a GUI de rede voltam a ser PACOTES DE REPO OFICIAL —
+##    firefox e cmst assumem as portas; os titulares de era saem da ISO
+##    e dos rigs pela dose com o juízo de dependentes de sempre — a
+##    higiene da casa nunca desinstala o que tem dependente vivo).
+##    O brave-origin (a build/CI externa de release pinada) e o
+##    connman-gtk (fonte pinada AUR com stub de configurator) aposentam:
+##    SEM código da casa na ponta, a manutenção pós-congelamento encolhe.
+brave-origin
+connman-gtk
+## E199 F0 — O DEBLOAT RESIDUAL DA TRANSIÇÃO: o networkmanager-openvpn
+## (o plugin VPN da stack morta — o ConnMan tem os próprios plugins) e
+## o nm-connection-editor (o editor de conexões do NM de era, sem
+## chamador desde a E195) fecham a lista: nada da stack NM renasce por
+## porta lateral. O elite-post-upgrade retira os DOIS dos rigs vivos.
+networkmanager-openvpn
+nm-connection-editor

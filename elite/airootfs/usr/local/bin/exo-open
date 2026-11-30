@@ -11,7 +11,7 @@
 #
 # A ponte mapeia para o que a Elite TEM:
 #   --launch TerminalEmulator → foot  (com comando: foot -e sh -c "<cmd>")
-#   --launch WebBrowser       → brave (o launcher /usr/bin/brave da v1.4)
+#   --launch WebBrowser       → firefox (o padrão de repo oficial — E199 F1)
 #   --launch FileManager      → thunar
 #   --launch MailReader       → erro HONESTO (nada de falha calada — E33)
 #   operandos sem --launch    → gio open (glib é dep dura do gtk3/gtk4 —
@@ -59,7 +59,7 @@ case "$kind" in
     exec "${TERMINAL:-foot}" -e sh -c "$*"
     ;;
   WebBrowser)
-    exec "${BROWSER:-brave}" "$@"
+    exec "${BROWSER:-firefox}" "$@"
     ;;
   FileManager)
     exec "${FILEMANAGER:-thunar}" "$@"

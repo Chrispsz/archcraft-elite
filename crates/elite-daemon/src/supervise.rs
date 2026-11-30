@@ -574,22 +574,86 @@ fn entrega_conf_swaync(alvo: &str) -> bool {
 /// da casa nele) — desce na hora; a vaga supervisionada é a única
 /// que renasce. Zero pgrep de ciclo (o comm_vivo lê /proc UMA vez
 /// por arranque de sessão — fork por evento, nunca residente).
+/// E199 F0.3 — O JUÍZO PURO DA CEIFA (o teste veste o contrato): um
+/// swaync vivo só desce quando NÃO é filho supervisionado nosso — o
+/// PPid dele diverge do nosso PID. No REEXEC in-place (execve de si
+/// mesmo) os filhos de era SEGUEM filhos (o parent NÃO muda com o
+/// execve) e a ceifa às cegas de era os matava no primeiro gesto
+/// pós-reexec: o SIGTERM espúrio da bancada (~129s — o timer do
+/// keyring acorda um pacman -Sy, a transação acorda o hook, o hook
+/// ceifava QUALQUER swaync; AQUI o mesmo guard veste no lado do
+/// daemon: o filho supervisionado vivo é SAGRADO, o lock da sessão
+/// atual já é NOSSO por definição).
+pub fn swaync_orfao_de_mim(ppid: u32) -> bool {
+    ppid != std::process::id()
+}
+
+/// o PPid de um pid (0 = inobservável — julgado órfão com voz no papel).
+fn ppid_do_pid(pid: i32) -> u32 {
+    std::fs::read_to_string(format!("/proc/{pid}/status"))
+        .ok()
+        .and_then(|status| {
+            status
+                .lines()
+                .find_map(|l| l.strip_prefix("PPid:").map(|r| r.trim().to_string()))
+                .and_then(|r| r.parse::<u32>().ok())
+        })
+        .unwrap_or(0)
+}
+
+/// os PIDs vivos do NOSSO uid com o comm dado (a varredura /proc pura
+/// de sempre — zero fork de pgrep na ceifa cirúrgica).
+fn pids_por_comm(esperado: &str) -> Vec<i32> {
+    let alvo = comm_corta(esperado);
+    let meu_uid = unsafe { libc::getuid() };
+    let mut pids = Vec::new();
+    let Ok(dir) = std::fs::read_dir("/proc") else { return pids };
+    for e in dir.flatten() {
+        let Ok(pid) = e.file_name().to_string_lossy().parse::<i32>() else { continue };
+        let Ok(comm) = std::fs::read_to_string(format!("/proc/{pid}/comm")) else { continue };
+        if comm.trim() != alvo {
+            continue;
+        }
+        let Ok(status) = std::fs::read_to_string(format!("/proc/{pid}/status")) else { continue };
+        let uid_dele = status
+            .lines()
+            .find_map(|l| l.strip_prefix("Uid:").map(|r| r.to_string()))
+            .and_then(|r| r.split_whitespace().next().and_then(|u| u.parse::<u32>().ok()))
+            .unwrap_or(u32::MAX);
+        if uid_dele == meu_uid {
+            pids.push(pid);
+        }
+    }
+    pids
+}
+
 fn ceifa_orfaos_swaync() {
     if !comm_vivo("swaync") {
         return;
     }
-    let ok = std::process::Command::new("pkill")
-        .arg("-x")
-        .arg("swaync")
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
-    if ok {
+    // E199 F0.3 — A CEIFA CIRÚRGICA (fim do pkill às cegas): cada swaync
+    // vivo do uid é JULGADO pelo PPid — filho supervisionado NOSSO
+    // (reexec de era, sessão corrente) é PULADO; só o órfão de sessão
+    // passada desce. Um swaync cujo PPid é 0/inobservável é julgado
+    // órfão com voz no papel (o honesto de sempre).
+    let mut preservados = 0usize;
+    let mut ceifados = 0usize;
+    for pid in pids_por_comm("swaync") {
+        if swaync_orfao_de_mim(ppid_do_pid(pid)) {
+            unsafe { libc::kill(pid, libc::SIGTERM) };
+            ceifados += 1;
+        } else {
+            preservados += 1;
+        }
+    }
+    if ceifados > 0 {
         eprintln!(
-            "elite-daemon session: swaync órfão de sessão passada CEIFADO antes da vaga (a colisão D-Bus main.vala:60 do rig morre, E190)"
+            "elite-daemon session: {ceifados} swaync órfão(s) de sessão passada CEIFADO(S) antes da vaga (a colisão D-Bus main.vala:60 do rig morre, E190; a ceifa é CIRÚRGICA de E199 — nunca mais às cegas)"
+        );
+    }
+    if preservados > 0 {
+        eprintln!(
+            "elite-daemon session: {preservados} swaync FILHO(S) supervisionado(s) PRESERVADO(S) na ceifa (o PPid é nosso — o reexec não despeja quem é nosso; a bancada ~129s morre)"
         );
     }
 }
@@ -1700,6 +1764,39 @@ mod tests {
         // e o TETO é a LEI: o dobro de 32s seria 64s — a espera capa em 60s
         assert_eq!(proximo_backoff(Duration::from_secs(32)), BACKOFF_TETO);
         assert_eq!(proximo_backoff(BACKOFF_TETO), BACKOFF_TETO);
+    }
+
+    #[test]
+    fn e199_f03_a_ceifa_preserva_o_filho_supervisionado() {
+        // E199 F0.3 — O CONTRATO DO FILHO: o supervisor MANTÉM o processo
+        // filho sem disparo espúrio de SIGTERM. O juízo puro da ceifa
+        // (swaync_orfao_de_mim) só condena quem NÃO é nosso — o PPid de
+        // um filho NOSSO é o nosso PID (o execve do reexec NÃO muda o
+        // parent: o filho de era segue filho, matá-lo era o SIGTERM
+        // periódico da bancada ~129s).
+        let filho = std::process::Command::new("sleep")
+            .arg("300")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("o sleep nasce para o contrato do filho");
+        let ppid_do_filho = ppid_do_pid(filho.id() as i32);
+        let mut filho = filho;
+        let _ = filho.kill();
+        let _ = filho.wait();
+        assert_eq!(
+            ppid_do_filho,
+            std::process::id(),
+            "o PPid do filho spawnado é o nosso PID (a premissa do contrato)"
+        );
+        assert!(
+            !swaync_orfao_de_mim(ppid_do_filho),
+            "o FILHO supervisionado vivo NUNCA recebe SIGTERM da ceifa"
+        );
+        // e o órfão de verdade (filho do init/reparent ou inobservável)
+        // SEGUE condenável — a ceifa não morreu, ficou cirúrgica
+        assert!(swaync_orfao_de_mim(1), "o órfão do init segue ceifável");
+        assert!(swaync_orfao_de_mim(0), "o inobservável é julgado órfão (honesto)");
     }
 
     #[test]

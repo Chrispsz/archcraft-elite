@@ -1,14 +1,12 @@
 #!/bin/sh
-# elite-abre-rede — A PORTA ÚNICA DA REDE DA CASA (E195 T2)
+# elite-abre-rede — A PORTA ÚNICA DA REDE DA CASA (E195 T2 → E199 F1)
 # ─────────────────────────────────────────────────────────────────────────
 # A DIRETRIZ DO PRINCÍPIO 2 (1.0-113): a interface de rede é a FERRAMENTA
 # COMPLETA MANTIDA PELA COMUNIDADE — nunca wrapper caseiro. O clique da
 # barra, a tecla W-n e a gaveta de aplicativos vestem ESTA porta:
-#   · connman-gtk PRESENTE → abre ELE (o gerenciador GTK completo:
-#     Wi-Fi, Ethernet, VPN, IP/DNS — E198 T2: o pacote AUR-ONLY nasce
-#     AGORA COM A CASA: o build o PARIU de fonte pinada e o [elite-
-#     local] o entrega na MESMA dose do elite-system — o clique da
-#     barra abre a GUI, nunca o terminal);
+#   · cmst PRESENTE → abre ELE (o gerenciador Qt6 completo de repo
+#     oficial [extra]: Wi-Fi, Ethernet, VPN, IP/DNS — E199 F1: a coroa
+#     trocou de mão, o connman-gtk de fonte pinada AUR aposentou);
 #   · AUSENTE → a queda HONESTA de era: o connmanctl OFICIAL no foot
 #     da casa (a MESMA ferramenta da comunidade na interface de
 #     terminal — conectar, escanear, tecnologias — nunca um popover
@@ -20,21 +18,21 @@ uso() {
     printf '%s\n' \
         'uso: elite-abre-rede — abre o gerenciador de rede da casa' \
         '' \
-        '  A ferramenta COMPLETA da comunidade: o connman-gtk que a' \
-        '  dose da casa entrega (depends= do elite-system); sem ele, o' \
-        '  connmanctl oficial no foot (a mesma ferramenta, no terminal).' \
+        '  A ferramenta COMPLETA da comunidade: o cmst que a dose' \
+        '  entrega (depends= do elite-system); sem ele, o connmanctl' \
+        '  oficial no foot (a mesma ferramenta, no terminal).' \
         '  Acionado pelo W-n, pelo clique da barra e pela gaveta.'
     exit 0
 }
 case "${1:-}" in -h|--help|uso) uso ;; esac
 
-if command -v connman-gtk >/dev/null 2>&1; then
-    exec connman-gtk
+if command -v cmst >/dev/null 2>&1; then
+    exec cmst
 fi
 # a queda honesta: o CLI OFICIAL do ConnMan no terminal da casa
 if command -v foot >/dev/null 2>&1 && command -v connmanctl >/dev/null 2>&1; then
     exec foot -T Redes -e connmanctl
 fi
 # sem foot/connmanctl: a voz nomeia o que falta (a casa nunca falha calada)
-echo "elite-abre-rede: nem connman-gtk nem foot+connmanctl no caminho — instale um dos dois" >&2
+echo "elite-abre-rede: nem cmst nem foot+connmanctl no caminho — instale um dos dois" >&2
 exit 1

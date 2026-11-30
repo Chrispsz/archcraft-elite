@@ -72,6 +72,11 @@ use elite_core::{BusMsg, MediaState};
 
 /// o estado vivo do player (None = sem mídia — o botão da barra some).
 static MEDIA: Mutex<Option<MediaState>> = Mutex::new(None);
+/// E199 F2.2 — A ÉPOCA DAS PUBLICAÇÕES (a arma da GRAÇA da transição:
+/// cada `publica()` avança o contador; o fim agendado só veste se
+/// NADA foi publicado durante a graça — a faixa nova que chega no
+/// scroll rápido mata o fim sozinha).
+static EPOCA: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// o nome de bus do player ativo (`org.mpris.MediaPlayer2.<id>`.
 static PLAYER_ATIVO: Mutex<Option<String>> = Mutex::new(None);
@@ -336,6 +341,7 @@ pub fn estado_de_props(player: &str, raw: &PropsRaw) -> Option<MediaState> {
 /// com a última sílaba do áudio ainda no ar).
 fn publica(estado: Option<MediaState>) {
     let tocando = estado.as_ref().map(|m| m.playing).unwrap_or(false);
+    EPOCA.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     *MEDIA.lock().unwrap() = estado.clone();
     crate::nucleo::pub_bus(&BusMsg::Media(estado.unwrap_or(MediaState {
         player: None,
@@ -745,6 +751,63 @@ pub fn censo_esconde(algum_opaco: bool, vivos: usize) -> bool {
     !(algum_opaco && vivos > 0)
 }
 
+/// E199 F2.2 — O FIM IMEDIATO É SÓ O BUS VAZIO (a lei da bancada: a
+/// pílula morre NA HORA apenas quando o serviço D-Bus ENCERRA — o
+/// NameOwnerChanged sem dono esvazia o censo; player vivo na mesa,
+/// mesmo sem ficha legível, NUNCA derruba o assento no instante: a
+/// transição de faixa limpa o Metadata por MILISSEGUNDOS antes da
+/// faixa nova chegar e o None às cegas de era era o sumiço do scroll
+/// rápido e a inversão Playing/Paused da bancada).
+pub fn fim_imediato(vivos: usize) -> bool {
+    vivos == 0
+}
+
+/// E199 F2.2 — A GRAÇA DA TRANSIÇÃO (~900ms): o vazio honesto com
+/// player VIVO aguarda um sinal que traga ficha nova — o fim só veste
+/// se a época NÃO andou (nada publicado durante a janela) e o re-censo
+/// segue sem elegível. A faixa nova do Next/Previous chega em
+/// milissegundos e mata o fim sozinha; o fim de verdade (aba fechada,
+/// parado sem mídia) veste <1s depois — o piscar morre, a honestidade
+/// fica.
+fn agenda_fim_gracioso() {
+    let epoca = EPOCA.load(std::sync::atomic::Ordering::SeqCst);
+    std::thread::Builder::new()
+        .name("elite-mpris-graca".into())
+        .spawn(move || {
+            std::thread::sleep(Duration::from_millis(900));
+            if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
+                return;
+            }
+            if EPOCA.load(std::sync::atomic::Ordering::SeqCst) != epoca {
+                return; // algo vestiu durante a graça — a faixa nova chegou
+            }
+            // o re-censo FINAL: sem elegível e sem publicação no meio,
+            // o vazio honesto veste (com o cache morto junto)
+            varre_players_final();
+        })
+        .ok();
+}
+
+/// o re-censo do fim gracioso (sem reagendar: quem chama é a graça
+/// vencida — o veredito é final).
+fn varre_players_final() {
+    let Ok(c) = zbus::blocking::Connection::session() else {
+        return;
+    };
+    let mut algum_opaco = false;
+    let players = varre_todos(&c, &mut algum_opaco);
+    match escolhe_ativo(&players).cloned() {
+        Some((nome, _, estado)) => {
+            *PLAYER_ATIVO.lock().unwrap() = Some(nome);
+            publica(estado);
+        }
+        None => {
+            *PLAYER_ATIVO.lock().unwrap() = None;
+            publica(None);
+        }
+    }
+}
+
 /// 1.0-109 §2.2 — o anúncio do player toca a fila da ORDEM (o mais
 /// recente no FIM — o "último elegível vivo" é o ÚLTIMO que anunciou,
 /// não o alfabético do ListNames).
@@ -827,12 +890,33 @@ pub fn varre_players() {
             // honesto é NENHUM nome com dono (o NameOwnerChanged já
             // colheu) ou TODO vivo legível sem mídia (o vazio)
             let vivos = players.len();
+            // E199 F2.2 — O FIM IMEDIATO É SÓ O BUS VAZIO (a pílula
+            // morre NA HORA quando o serviço D-Bus encerra — o
+            // NameOwnerChanged esvazia a mesa); com player VIVO o
+            // vazio honesto veste pela GRAÇA (~900ms): a transição de
+            // faixa limpa o Metadata por milissegundos antes da ficha
+            // nova — o None às cegas de era era o sumiço do scroll
+            // rápido e a INVERSÃO da bancada (some em Playing, só
+            // aparece em Paused: o play nasce com o dict limpo, a
+            // pausa sempre tem ficha)
+            if fim_imediato(vivos) {
+                *PLAYER_ATIVO.lock().unwrap() = None;
+                publica(None);
+                return;
+            }
             if !censo_esconde(algum_opaco, vivos) {
                 // o estado de sempre CONSERVA (nada publicado, nada
                 // colhido): o papel nomeia o silêncio honesto
                 eprintln!(
                     "[elite-daemon] mpris: censo sem elegíveis com player vivo opaco ({vivos}) — o estado de sempre fica (E198 T4: erro de leitura nunca é fim)"
                 );
+                return;
+            }
+            if MEDIA.lock().unwrap().is_some() {
+                eprintln!(
+                    "[elite-daemon] mpris: vazio legível com {vivos} player(s) vivo(s) — a GRAÇA de 900ms veste (E199 F2.2: a transição de faixa não derruba a pílula; nada chegar, o fim veste)"
+                );
+                agenda_fim_gracioso();
                 return;
             }
             *PLAYER_ATIVO.lock().unwrap() = None;
@@ -1011,6 +1095,20 @@ fn nome_do_player(c: &zbus::blocking::Connection, sender: &str) -> Option<String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn e199_f22_o_fim_imediato_e_so_o_bus_vazio() {
+        // E199 F2.2 — A LEI DA PILHA PERSISTENTE: o fim imediato veste
+        // APENAS quando NENHUM player vive no D-Bus (o NameOwnerChanged
+        // sem dono esvazia a mesa); player vivo, mesmo sem ficha
+        // legível, NUNCA derruba o assento no instante — a graça de
+        // transição (~900ms) cobre o dict limpo por milissegundos do
+        // Next/Previous e o play nascente (a inversão da bancada:
+        // some em Playing, só aparece em Paused)
+        assert!(fim_imediato(0), "bus vazio = o fim de sempre, na hora");
+        assert!(!fim_imediato(1), "um player vivo jamais derruba a pílula no instante");
+        assert!(!fim_imediato(3), "a mesa cheia segue viva para a graça");
+    }
 
     /// E191 — A SÉRIE DOS CONTRATOS QUE VESTEM O CACHE DA FAIXA (a
     /// run do Canal provou o flake sob carga: a thread REAL do mock

@@ -70,7 +70,7 @@ uso() {
         '  de regras que o labwc lê (o casamento é glob(7), labwc-config(5);' \
         '  os antigos drop-ins rc.xml.d nunca foram lidos pelo compositor e' \
         '  são REMOVIDOS — o marcador da casa é a senha da remoção). A' \
-        '  moldura ÚNICA para toda janela + brave/Code maximizados por AÇÃO' \
+        '  moldura ÚNICA para toda janela + navegador/Code maximizados por AÇÃO' \
         '  no primeiro mapa. App que PRECISA ficar nu: regra serverDecoration' \
         '  "no" DEPOIS da universal (last-match-wins) e tire o marcador —' \
         '  o rc.xml vira personalizado e a casa nunca mais o toca.' \

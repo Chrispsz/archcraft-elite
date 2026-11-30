@@ -508,20 +508,24 @@ pub fn tooltip_rede(
         None => "",
     };
     let mapa = "clique: gerenciar · direito: ligar/desligar o meio · scroll: trocar cabo/Wi-Fi";
-    let foto = match (iface, ip) {
-        (Some(i), Some(p)) => format!(" · {i} · {p}"),
-        (Some(i), None) => format!(" · {i}"),
+    let foto_limpa = match (iface, ip) {
+        (Some(i), Some(p)) => format!("{i} · {p}"),
+        (Some(i), None) => format!("{i}"),
+        (None, Some(p)) => format!("{p}"),
         _ => String::new(),
     };
+    // E199 F2.3 — A PRIMEIRA LINHA É DIRETA (a bancada pediu o tooltip
+    // de uma linha: "Rede cabeada · <IP>" — o estado na cara, o mapa de
+    // gestos vira a SEGUNDA linha discreta)
     match e {
-        EstadoRede::Cabo => format!("Rede cabeada conectada{foto}{radio} — {mapa}"),
+        EstadoRede::Cabo => format!("Rede cabeada · {foto_limpa}{radio}\n{mapa}"),
         EstadoRede::Wifi => {
-            let rede = essid.unwrap_or("Wi-Fi conectado");
-            format!("{rede}{foto}{radio} — {mapa}")
+            let rede = essid.unwrap_or("Wi-Fi");
+            format!("{rede} · {foto_limpa}{radio}\n{mapa}")
         }
         EstadoRede::Desligado => match wifi_on {
-            Some(false) => format!("Wi-Fi desligado — {mapa}"),
-            _ => format!("Sem conexão{radio} — {mapa}"),
+            Some(false) => format!("Wi-Fi desligado\n{mapa}"),
+            _ => format!("Sem conexão{radio}\n{mapa}"),
         },
     }
 }

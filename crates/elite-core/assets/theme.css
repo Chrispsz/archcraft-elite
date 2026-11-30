@@ -137,13 +137,19 @@
  * só: OFF o branco de sempre, ON o ACENTO no PRÓPRIO glifo pela regra
  * genérica `button.on image` (E194 T7 — o MESMO assento aceso dos
  * disparadores de menu; o quadrado de fundo de era MORRE). */
-#barbox #gamebtn image { color: @elite-text-bright; }
+/* E199 F2 — O TOM UNIFORME DO ASSENTO (a bancada pediu o tom dos
+ * ícones de Áudio/Mic/Energia no repouso: @elite-text de todos; ON
+ * veste o acento pela regra genérica button.on image de sempre) */
+#barbox #gamebtn image { color: @elite-text; }
 /* E194 T4 — A CONEXÃO ATIVA LÊ-SE NO ÍCONE DA REDE (a diretriz:
  * priorizar a conexão ativa — cabo OU Wi-Fi — com o ícone ILUMINADO em
  * branco quando conectado via cabo, com sinal quando em Wi-Fi e
  * APAGADO apenas quando offline; a classe do estado do fio veste, o
  * CSS decide a cor — a gramática R6 da casa). */
-#barbox #netbtn.vivo image { color: @elite-text-bright; }
+/* E199 F2 — O TOM UNIFORME DA REDE (o branco mais forte é do
+ * RELÓGIO/DATA de sempre — o ícone vivo veste o @elite-text dos
+ * irmãos Áudio/Mic/Energia) */
+#barbox #netbtn.vivo image { color: @elite-text; }
 #barbox #netbtn.apagado image { color: @elite-off; }
 /* E194 T7 — O DISPARADOR ACESO ENQUANTO O MENU/SELETOR VIVE (a
  * diretriz: iluminar em roxo o ícone que abriu o cardápio — o .on veste

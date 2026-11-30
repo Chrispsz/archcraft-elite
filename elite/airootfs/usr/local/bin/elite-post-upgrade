@@ -575,9 +575,18 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
     [ "$_uid" -ge 1000 ] 2>/dev/null || continue
     _shome="$(getent passwd "$_uid" 2>/dev/null | cut -d: -f6)"
     [ -n "$_shome" ] && [ -d "$_shome" ] || continue
-    if [ -S "$_shome/.cache/swaync.sock" ] || pgrep -u "$_uid" -x swaync >/dev/null 2>&1; then
+    # E199 F0.3 — O GUARD DA VAGA (a cura do SIGTERM periódico de ~129s:
+    # o timer do keyring acorda o pacman -Sy aos ~120s do boot, a
+    # transação acorda a hook e a ceifa de era matava o FILHO do
+    # supervisor junto com o órfão — o lock resident-swaync.lock é a
+    # PROVA DE POSSE: PRESO = supervisor vivo é o dono, a ceifa CALA;
+    # LIVRE = órfão de era, a ceifa veste).
+    _slock199="/run/user/$_uid/elite/resident-swaync.lock"
+    if [ -e "$_slock199" ] && ! flock -n 9 9<>"$_slock199" 2>/dev/null; then
+        tlog "swaync E199: o supervisor do uid $_uid segue dono da vaga (lock preso — a ceifa CALA; nenhum SIGTERM espúrio no filho supervisionado)"
+    elif [ -S "$_shome/.cache/swaync.sock" ] || pgrep -u "$_uid" -x swaync >/dev/null 2>&1; then
         pkill -u "$_uid" -x swaync 2>/dev/null || true
-        tlog "swaync 1.0-107: instância de era do uid $_uid ceifada (a vaga supervisionada relança com o -c/-s do $HOME)"
+        tlog "swaync 1.0-107: instância de era do uid $_uid ceifada (SEM lock de supervisor — órfã de verdade; a vaga supervisionada relança com o -c/-s do $HOME)"
     fi
 done
 unset _uid _shome
@@ -1781,6 +1790,31 @@ EOPREFS
         chown "$_auid:$(stat -c %g "$_hdir" 2>/dev/null || echo "$_auid")" "$_zshrc" 2>/dev/null || true
     fi
     unset _zshrc
+    # ── E199 F1 — O PIN DA DOCK MIGRA (a coroa troca de mão: o pin de era
+    #      brave-browser.desktop veste firefox.desktop — grep-gated, ÚNICA
+    #      vez, COM BACKUP: o arquivo que já fala firefox é domínio do
+    #      dono, intocado).
+    _dp199="$_hdir/.config/elite/dock-pins"
+    if [ -f "$_dp199" ] && grep -q 'brave-browser' "$_dp199" 2>/dev/null; then
+        if cp -p "$_dp199" "$_dp199.bak-elite-ff" 2>/dev/null; then
+            sed -i 's|brave-browser\.desktop|firefox.desktop|g' "$_dp199" 2>/dev/null || true
+            grep -q 'firefox.desktop' "$_dp199" 2>/dev/null \
+                && tlog "E199: dock-pins do uid $_auid MIGRADO (o pin do navegador veste firefox.desktop — backup em dock-pins.bak-elite-ff)"
+        fi
+    fi
+    unset _dp199
+    # ── E199 F1 — O MIME DEFAULT MIGRA (o xdg do home de era apontava o
+    #      brave-browser.desktop: http/https/chrome/html/xhtml vestem o
+    #      firefox.desktop de upstream — grep-gated, backup único).
+    _mime199="$_hdir/.config/mimeapps.list"
+    if [ -f "$_mime199" ] && grep -q 'brave-browser\.desktop' "$_mime199" 2>/dev/null; then
+        if cp -p "$_mime199" "$_mime199.bak-elite-ff" 2>/dev/null; then
+            sed -i 's|brave-browser\.desktop|firefox.desktop|g' "$_mime199" 2>/dev/null || true
+            grep -q 'firefox.desktop' "$_mime199" 2>/dev/null \
+                && tlog "E199: mimeapps.list do uid $_auid MIGRADO (http/https/html vestem firefox.desktop — backup em mimeapps.list.bak-elite-ff)"
+        fi
+    fi
+    unset _mime199
 done
 unset _hdir _auid _heal_out _hl
 
@@ -1810,6 +1844,12 @@ for _fossil_automount in \
     fi
 done
 unset _fossil_automount
+# E199 F0.2 — A LISTA RESIDUAL JUNTA O CURLÃO NO MESMO ENDEREÇO: o
+#      networkmanager-openvpn, o nm-connection-editor, o brave-origin e o
+#      connman-gtk entram no LOOP do elite-post-transaction (Required By
+#      None bilíngue + -Rns com o db.lck LIVRE) — a casa das remoções de
+#      sempre; o firefox ASSUME a coroa no MESMO gesto (pacman -S no
+#      post-transaction: o rig nunca fica sem navegador).
 # 1.0-110 T6 — O DEBLOAT MUDOU DE CASA (a corrida do pacman DENTRO do
 # pacman): a REMOÇÃO de pacotes de era corria AQUI — o elite-post-upgrade
 # é o scriptlet post_upgrade do PKGBUILD, filho da PRÓPRIA transação com

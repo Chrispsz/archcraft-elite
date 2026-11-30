@@ -669,7 +669,19 @@ fn build(app: &gtk::Application) {
         ));
         {
             let bus = st.borrow().bus_cli.clone();
+            // E199 F2.1 — O DEBOUNCE DO CLIQUE (~300ms): a rajada
+            // ON→OFF→ON do duplo clique nervoso NUNCA atravessa — um
+            // pedido por janela de gesto, o estágio REAL volta pelo fio
+            // e o toast do craft-game de sempre confirma a transição
+            let ultimo_clique = Rc::new(Cell::new(
+                std::time::Instant::now() - Duration::from_secs(10),
+            ));
             btn_game.connect_clicked(move |_| {
+                let agora = std::time::Instant::now();
+                if agora.duration_since(ultimo_clique.get()) < Duration::from_millis(300) {
+                    return; // o eco do MESMO gesto — o debounce come
+                }
+                ultimo_clique.set(agora);
                 // E198 T3 — O CLIQUE FALA COM O ESTÁGIO REAL (a bancada
                 // 1.0-115 flagrou o flip otimista de era: o assento
                 // acendia ANTES do motor e MENTIA quando o gamemoded

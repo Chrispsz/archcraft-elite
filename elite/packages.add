@@ -368,11 +368,15 @@ tealdeer
 ##     gráfica é a central do craft-connect (Wi-Fi/cabo/VPN + editor
 ##     nm-connection-editor); o craft-update retira o impala dos rigs
 ##     com voz na primeira dose
-##   · brave-origin (v1.4, diretriz do dono: o navegador padrão passa a
-##     ser o BRAVE ORIGIN — release oficial brave-origin-*.zip da Brave,
-##     empacotado no build com versão pinada + sha256 → [elite-local];
-##     launcher /usr/bin/brave idêntico: flags Wayland/Vulkan da Elite
-##     no skel seguem valendo — substitui firefox e o brave-bin antigo)
+## E199 F1 — O NAVEGADOR DA CASA É O FIREFOX (a decisão FECHADA da
+## forma final: o brave-origin e o build/CI externo da Brave
+## APOSENTAM — o firefox de repo oficial [extra], Wayland-native e
+## mantido pela comunidade, assume a coroa: mimeapps.list, W-w/W-b,
+## o pin da dock e o xdg-mime apontam firefox.desktop de upstream;
+## o brave-origin entra no packages.remove e o post-upgrade o retira
+## dos rigs vivos com o juízo de dependentes de sempre — zero código
+## próprio da casa na ponta).
+firefox
 ## v1.5 (spec do dono — bloatware FORA): helix e yazi saem da ISO.
 ##   Editor: nano (upstream, já na base) — W-e/EDITOR apontam pra ele.
 ##   Arquivos: THUNAR volta a ser O gerenciador (GUI, padrão xdg-mime
@@ -382,7 +386,6 @@ qalculate-gtk
 nwg-look
 papers
 pwvucontrol
-brave-origin
 ## E136 — O EDITOR GRÁFICO DA CASA (a PARTE 2/2 do dono: 'Padronize
 ## gnome-text-editor como editor gráfico leve padrão, removendo
 ## editores pesados/legados redundantes'): o GNOME Text Editor
@@ -394,21 +397,21 @@ brave-origin
 ## (git/EDITOR — o TUI de sempre para quem o quiser).
 gnome-text-editor
 
-## E195 T2 → E198 T2 — A REDE DA CASA É O CONNMAN (a diretriz do
+## E195 T2 → E199 F1 — A REDE DA CASA É O CONNMAN (a diretriz do
 ## princípio 2: pacotes REAIS da comunidade, ZERO wrapper próprio): o
 ## NetworkManager inteiro sai (packages.remove — nmcli, o applet, o
 ## editor, o iwgtk da stack dele) e o ConnMan de repo oficial [extra]
 ## assume o link (daemon D-Bus net.connman leve, wpa_supplicant por
-## demanda, DHCP interno). A GUI COMPLETA é o connman-gtk (Wi-Fi,
-## Ethernet, VPN, IP/DNS) — AUR-ONLY no Arch e AURI-VIDA da bancada:
-## a E198 T2 o PARIU de fonte pinada no próprio build (jgke/
-## connman-gtk, commit vendado — o padrão pywal/wlrctl) e o [elite-
-## local] o entrega na MESMA dose do elite-system; o clique esquerdo
-## da top bar abre a GUI pela porta única elite-abre-rede, SEM o
-## terminal connmanctl de queda. O craft-net caseiro e o
-## nm-connection-editor de era saíram da árvore no MESMO commit.
+## demanda, DHCP interno). E199 F1 — A GUI COMPLETA É O CMST (a coroa
+## troca de mão: o connman-gtk de fonte pinada AUR aposenta — o cmst
+## de repo oficial [extra], Qt6 ATIVO e mantido pela comunidade, é a
+## GUI completa — Wi-Fi, Ethernet, VPN, IP/DNS — pela porta única
+## elite-abre-rede; o clique esquerdo da top bar abre a janela, SEM
+## o terminal connmanctl de queda e SEM estágio de build local). O
+## craft-net caseiro e o nm-connection-editor de era saíram da árvore
+## no MESMO commit.
 connman
-connman-gtk
+cmst
 blueman
 
 ## E195 T3 → E198 T1 — O SNAPSHOTS É O BTRFS-ASSISTANT (a bancada

@@ -53,7 +53,7 @@ GTK_CSD=0
 #     todo Electron ≥28 nasce ozone-wayland determinístico — a ordem do
 #     Bloco 3 fecha o "auto" que podia escolher x11; o Chromium-family da
 #     casa já nasce nativo pelos flags (code-flags.conf:
-#     --ozone-platform=wayland; brave-flags.conf: o hint E132 do dono).
+#     --ozone-platform=wayland; o hint E132 do dono de era, hoje no
 #   · QT_WAYLAND_DISABLE_WINDOWDECORATION — a moldura ÚNICA E123 também
 #     no Qt: nenhuma janela desenha CSD próprio, o labwc manda na moldura.
 GDK_BACKEND=wayland

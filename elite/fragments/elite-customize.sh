@@ -471,7 +471,7 @@ done
 ENVF="/etc/environment"
 if [[ -f "$ENVF" ]]; then
     sed -i -e 's|^EDITOR=.*|EDITOR=nano|'   \
-           -e 's|^BROWSER=.*|BROWSER=brave|' \
+           -e 's|^BROWSER=.*|BROWSER=firefox|' \
            -e 's|^TERMINAL=.*|TERMINAL=foot|' "$ENVF"
 fi
 
