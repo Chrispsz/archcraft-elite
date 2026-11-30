@@ -1572,6 +1572,8 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
 file_has "build E197: timeshift em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'fastfetch connman timeshift)'
+file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
+file_has "ci E197: o timeshift NO CINTO dos DOIS ramos do preflight (a linha de install com recuo — não o depends)" ".ci/build.sh" '        connman timeshift'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
 #      enganava o [ -f ] e o stamp de 24h prendia a cura para sempre):
 file_has "keys E197: o LIMIAR de 1024 bytes no craft-fix-keys (o stub nunca mais passa por vivo — o [ -f ] de era nunca viu o conteúdo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '-lt 1024 ] && _kb_vazio=1'

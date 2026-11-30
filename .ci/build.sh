@@ -60,17 +60,22 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # depends (o makepkg morreria em 'target not found' no container
     # Arch puro) — a porta GUI dele abre DIRETO quando o dono o instala
     # pelo yay, com a queda honesta no connmanctl oficial do foot).
+    # E197 T1 — O TIMESHIFT É depends= DO PACOTE (a run 46345786735
+    # provou a lição E75.1 pela TERCEIRA vez: o makepkg do container
+    # confere o depends contra o AMBIENTE DE BUILD e morre em 'Missing
+    # dependencies: timeshift' sem o pacote no cinto — o timeshift é de
+    # repo oficial [extra] e entra nos DOIS ramos do preflight).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
-        connman
+        connman timeshift
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja wayland wayland-protocols libxkbcommon wlopm polkit blueman \
-        connman
+        connman timeshift
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
