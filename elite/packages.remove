@@ -391,12 +391,17 @@ iwd
 ## Resíduos/dualezas sem função na Elite
 xdotool            # upstream trazia! dep do fg-booster extinto (v2.2) — agora banido nos DOIS lados
 ## timeshift — E195 T3: A LINHA MORREU (a diretriz do princípio 2 vira o
-## REI de volta: o Snapshots do menu É o timeshift oficial de [extra] —
-## o gerenciador GTK completo da comunidade, criar/agendar/restaurar
-## Btrfs sem código próprio; o snapper/grub-btrfsd da infraestrutura de
-## boot seguem vivos como sempre). A era v2.10.14 ('um rei só') era a do
-## craft-rollback como única porta — a E194-b tentou o craft-snap caseiro
-## e a E195 entrega a ferramenta REAL.
+## REI de volta: o Snapshots do menu É o gerenciador oficial de [extra] —
+## criar/agendar/restaurar Btrfs sem código próprio; o snapper/grub-btrfsd
+## da infraestrutura de boot seguem vivos como sempre). A era v2.10.14
+## ('um rei só') era a do craft-rollback como única porta — a E194-b
+## tentou o craft-snap caseiro e a E195 entregou a ferramenta REAL.
+## E198 T1: A COROA TROCA DE MÃO (a bancada 1.0-115 decidiu: o rei da
+## GUI é o BTRFS-ASSISTANT, o par do snapper — o timeshift de era SAI
+## da promessa e o depends= do elite-system o substitui na MESMA
+## transação; a linha de remoção CONTINUA MORTA: quem já tem timeshift
+## no rig CONSERVA (a higiene da casa nunca desinstala o que o dono
+## abriu ontem) e a ISO deixa de pedi-lo).
 ## network-manager-sstp — v2.10.14: A GRAFIA REAL DO UPSTREAM. O remove
 ## sempre vedou 'networkmanager-sstp' e o apply-overlay remove por nome
 ## EXATO — o aviso '(não está na lista upstream — ignorado)' passou em

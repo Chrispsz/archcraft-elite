@@ -6,6 +6,60 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-116 (E198, O HOTFIX DE BANCADA — as seis curas do dump da
+  1.0-115: Btrfs Assistant, ConnMan-GTK, Modo de Jogo/Calendário, MPRIS,
+  Dock/brave-origin e a higiene da top bar + o chaveiro .gpg)**: **T1** o
+  SNAPSHOTS VIRA BTRFS-ASSISTANT (o `timeshift` de era sai do `depends=` e
+  do cinto; o par do snapper de [extra] entra: a GUI Qt completa gerencia
+  subvolumes/snapshots SEM código próprio — a lógica do snapper fica
+  intocada, um rei só no motor; o menu.xml do skel e o menu.xml VIVO dos
+  rigs migram nas duas portas com backup `.bak-elite-ba` — o skel é
+  absent-only e NUNCA alcançou os rigs, o furo que a bancada fotografou;
+  o `craft-root-gui` ganha o FILO DE WAYLAND pro Qt: o `WAYLAND_DISPLAY`
+  só viaja com o socket VIVO do dono — o PyQt abre nativo ou na ponte,
+  nunca silencioso); **T2** o CONNMAN-GTK NASCE NO RIG (AUR-ONLY: o build
+  o PARIU de fonte pinada `jgke/connman-gtk @ b72c6ab…` — o padrão
+  pywal/wlrctl; entra na fila do makepkg ANTES do elite-system e o
+  `pacman -U` o veste no container (a lei E75.1 à mão), viaja no
+  `[elite-local]` como ASSET do canal (o padrão brave, com dieta) e o rig
+  recebe a GUI na MESMA dose — o clique esquerdo abre a janela, NUNCA MAIS
+  o terminal `connmanctl>` de queda; o direito liga/desliga a tecnologia
+  ativa e o scroll troca o meio com toast/persistência — a gramática
+  E195-b intacta); **T3** o MODO DE JOGO E O CALENDÁRIO HONESTOS (o glifo
+  duplo morre: o badge quadrado `#gamebtn.on` de era lia-se como DOIS
+  glifos — agora UM ícone limpo com o acento no próprio glifo; o fóssil do
+  pill waybar `SIGRTMIN+8 → craft-game pill → json_text` é sepultado com
+  voz — nada mandava o sinal, o parser vestia glifo Nerd sem fonte; o
+  clique pede PELO BUS (`BusReq::Game`) e o assento só acende com a
+  verdade do fio GameMode — o flip otimista de era mentia quando o
+  gamemoded recusava; o direito desliga NA HORA (promessa de era sem
+  handler); o calendário abre/fecha de primeira: o gesture do relógio
+  veste SÓ o botão do MEIO — o capture de era engolia o botão 1 e o MESMO
+  clique alternava o card DUAS vezes); **T4** o MPRIS QUE NÃO SOME NA
+  PAUSA (dois réus: o `xesam:title: ""` de transição vencia o cache no
+  `.or()` e o juízo `None` destruía o cache EM CASCATA — hoje campo vazio
+  é informação ausente e a ficha só morre com o dono D-Bus; e o
+  `varre_players` publicava `None` quando a LEITURA falhava às cegas —
+  player VIVO, estado opaco, pausa não emite evento para re-vestir; hoje
+  a leitura distingue OPACO (conserva) de SEM MÍDIA (o vazio honesto):
+  só o NameOwnerChanged sem dono ou o Stopped SEM mídia escondem a
+  pílula); **T5** a DOCK COLADA E O BRAVE-ORIGIN MAPEADO (o menu de
+  contexto posiciona UMA vez, ANTES do map — o duplo posicionamento
+  pós-show piscava; sem geometria o COLCHÃO ancora na base, NUNCA no
+  centro da tela; o CANÔNICO `sock::canon` casa o app_id `brave-origin`
+  no pin `brave-browser.desktop` de sempre em TODAS as gramáticas — o
+  ícone não fica órfão ao voltar das mesas 2/3/4 e o guard vê o
+  mapeamento; o `Msg::Mesa` re-pede o quadro fresco ao daemon; o pick da
+  Auto-suspensão nasce da LARGURA MEDIDA (os botões montam antes do
+  present e o GTK mede a árvore com CSS — rótulos inteiros, sem scrollbar
+  horizontal estreita); os tooltips de áudio/mic vestem o nome do
+  dispositivo no gesto também; o PONTO AZUL residual entre Bluetooth e
+  Energia morre — o divisor de sessão desce sem contador e ganha corpo de
+  12px; o chaveiro veste o `pubring.gpg` pela MESMA régua de 1024 bytes +
+  o `chmod 0755` do gnupg + o `0644` nos TRÊS anéis — a leitura sem sudo
+  volta). **Provas**: porteira GO **1337/0** (36 contratos novos E198) ·
+  cargo test 252/0 (núcleo) · clippy ZERO · rustdoc `-D warnings` ZERO ·
+  shellcheck ZERO. O `pkgrel 115→116` NO MESMO commit (lei E41).
 - **1.0-115 (E197, O HOTFIX PÓS-BANCADA — a cura dos seis achados do
   `dump-114-completo` na raiz) — O TIMESHIFT DO RIG, O CHAVEIRO SEM SELO
   MENTIROSO, O SWAYNC NO CHÃO, O AUTOSTART CURADO, O ONE-SHOT E OS

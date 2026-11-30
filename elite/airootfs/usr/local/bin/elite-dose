@@ -402,17 +402,33 @@ garante_keyring() {
     # OU trustdb/pubring .gpg) NUNCA é apagado nem refeito — a populate
     # de sempre apenas SOMA.
     _kbx="/etc/pacman.d/gnupg/pubring.kbx"
+    _kbg="/etc/pacman.d/gnupg/pubring.gpg"
     _kbx_vazio=0
+    _kbx_tam=0
+    _kbg_tam=0
     if [ -f "$_kbx" ]; then
         _kbx_tam="$(wc -c <"$_kbx" 2>/dev/null || echo 0)"
         case "${_kbx_tam:-0}" in ''|*[!0-9]*) _kbx_tam=0 ;; esac
-        [ "$_kbx_tam" -lt 1024 ] && _kbx_vazio=1
     fi
-    if [ "$_kbx_vazio" = 1 ] \
-       || { [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; }; then
+    if [ -f "$_kbg" ]; then
+        _kbg_tam="$(wc -c <"$_kbg" 2>/dev/null || echo 0)"
+        case "${_kbg_tam:-0}" in ''|*[!0-9]*) _kbg_tam=0 ;; esac
+    fi
+    # E198 T5 — O ANEL .GPG VESTE A MESMA RÉGUA (a evidência da
+    # bancada 1.0-115: no Arch/GnuPG atual o anel público mora em
+    # pubring.gpg — o kbx pode nem existir; a régua de era julgava o
+    # kbx pelo TAMANHO e o .gpg pela EXISTÊNCIA, e um gnupg com o
+    # .gpg GORDO + kbx stub era refeito à toa). O juízo agora: o
+    # gnupg é gordo quando QUALQUER anel passa do limiar de 1024
+    # bytes; doente/ausente é o SEM anel gordo E SEM trustdb
+    if [ "$_kbx_tam" -lt 1024 ] && [ "$_kbg_tam" -lt 1024 ] \
+       && [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ]; then
+        _kbx_vazio=1
+    fi
+    if [ "$_kbx_vazio" = 1 ]; then
         run_root pacman-key --init >/dev/null 2>&1 || true
         run_root pacman-key --populate archlinux >/dev/null 2>&1 || true
-        ulog "keyring: gnupg doente/ausente (kbx de ${_kbx_tam:-0} bytes) — nasceu com init + populate archlinux (nenhum pubring válido é apagado — E194 T1; o stub nunca mais passa por vivo — E195 T1; o limiar de 1024 bytes veste — E197 T2)"
+        ulog "keyring: gnupg doente/ausente (kbx de ${_kbx_tam} bytes · gpg de ${_kbg_tam} bytes) — nasceu com init + populate archlinux (nenhum pubring válido é apagado — E194 T1; o stub nunca mais passa por vivo — E195 T1; o limiar de 1024 bytes veste — E197 T2; o anel .gpg julgado pelo TAMANHO — E198 T5)"
     fi
     # (2) o populate local: archlinux SEMPRE; o cachyos SÓ com o keyring
     # DELE no chão (sem o pacote, o populate de era morria INTEIRO — a
@@ -434,12 +450,18 @@ garante_keyring() {
     # segredo é o trustdb privado do ROOT); o 644 devolve a leitura ao
     # dono e o gpg seguinte mantém o modo (o gpg honra o modo do arquivo
     # existente — a dose re-veste se um skew voltar).
-    for _ch in /etc/pacman.d/gnupg/pubring.kbx /etc/pacman.d/gnupg/trustdb.gpg; do
+    # E198 T5 — O 0755 DO GNUPG (a leitura SEM sudo precisa da
+    # TRAVESSIA do diretório: o 700 de fábrica do gnupg bloqueia o
+    # dono ANTES do anel; 0755 devolve o caminho — os ARQUIVOS é que
+    # guardam os modos próprios) e o 644 veste os TRÊS anéis vivos
+    # (o .gpg de era ficava 600 para sempre)
+    run_root chmod 0755 /etc/pacman.d/gnupg 2>/dev/null || true
+    for _ch in /etc/pacman.d/gnupg/pubring.kbx /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg; do
         if [ -f "$_ch" ]; then
             run_root chmod 644 "$_ch" 2>/dev/null || true
         fi
     done
-    unset _ch _kbx _kbx_tam _kbx_vazio
+    unset _ch _kbx _kbg _kbx_tam _kbg_tam _kbx_vazio
     # (3) a SEMENTE do CachyOS: a seção [cachyos*] no pacman.conf sem o
     # pacote de keyring → a chave mestra é IMPORTADA e ASSINADA na hora
     # (rede do keyserver; falha honesta nomeada no papel — o timer de

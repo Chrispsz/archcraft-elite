@@ -1724,6 +1724,30 @@ EOF
         rm -f "$_rctmp2" 2>/dev/null || true
     fi
     unset _rcxml2 _rctmp2
+
+    # ── E198 T1 — A MIGRAÇÃO DO SNAPSHOTS NO menu.xml VIVO (a evidência ─────
+    #      da bancada 1.0-115: o ~/.config/labwc/menu.xml do rig AINDA
+    #      executava 'craft-root-gui timeshift-gtk' num sistema SEM
+    #      timeshift — o item prometia a janela que nunca nascia; o
+    #      sync_skel é ABSENT-ONLY e o rig instalado antes da E198
+    #      nunca viu o comando novo). Única vez, grep-gated (o menu que
+    #      já fala btrfs-assistant é domínio do dono, intocado), COM
+    #      BACKUP: a linha do Execute do Snapshots troca o alvo de era
+    #      (timeshift-gtk OU timeshift-launcher) pelo btrfs-assistant
+    #      — o pacote que o depends= entrega NA MESMA transação.
+    _mnx="$_hdir/.config/labwc/menu.xml"
+    if [ -f "$_mnx" ] && ! grep -q 'btrfs-assistant' "$_mnx" 2>/dev/null \
+       && grep -q 'craft-root-gui timeshift' "$_mnx" 2>/dev/null; then
+        if cp -p "$_mnx" "$_mnx.bak-elite-ba" 2>/dev/null; then
+            sed -i 's|command="craft-root-gui timeshift-gtk"|command="craft-root-gui btrfs-assistant"|;s|command="craft-root-gui timeshift-launcher"|command="craft-root-gui btrfs-assistant"|' "$_mnx" 2>/dev/null || true
+            if grep -q 'craft-root-gui btrfs-assistant' "$_mnx" 2>/dev/null; then
+                tlog "E198: menu.xml do uid $_auid MIGRADO (Snapshots abre o btrfs-assistant — o timeshift de era nunca chegou ao rig; backup em menu.xml.bak-elite-ba)"
+            else
+                cp -p "$_mnx.bak-elite-ba" "$_mnx" 2>/dev/null || true
+            fi
+        fi
+    fi
+    unset _mnx
     # ── E194 T8 — O FÓSSIL DO CRAFT-PREFS NOS $HOMES VIVOS (a diretriz ──
     #      da bancada: a crate, o bin e a porta morrem — o .desktop de era
     #      instalado no home pelo skel de doses passadas não pode ficar

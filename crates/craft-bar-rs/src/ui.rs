@@ -78,7 +78,7 @@
 //     spawn→wait, zero <defunct>).
 use crate::state::{
     bt_ligado, conectado_da_tecnologia, dy_de_gesto, icone_rede_modo, icone_volume,
-    json_text, le_bateria, media_pill, modo_preferido, modo_vivo, net_mode_texto,
+    le_bateria, media_pill, modo_preferido, modo_vivo, net_mode_texto,
     parse_net_mode, parse_volume_wpctl, parse_wpctl_status, perfil_oposto,
     primeiro_device, powered_da_tecnologia, relogio_ptbr, servico_ethernet,
     tecnologia_existe, tooltip_rede, DispositivoAudio, EstadoRede, NetMode,
@@ -163,8 +163,6 @@ enum Msg {
     /// Powered do adaptador (None = bluetoothctl ausente/sem adaptador;
     /// o fio do daemon é a fonte de sempre: o BlueZ PropertiesChanged).
     Bt(Option<bool>),
-    /// O texto do pill do modo de jogo — None = apagado.
-    Game(Option<String>),
     /// 2.0 — o estado MPRIS do bus (zero playerctl; o pill some sem mídia)
     Media(Option<MediaState>),
     /// 2.0 — o modo de jogo pelo FIO (o SIGRTMIN+8 é o cinto)
@@ -577,7 +575,12 @@ fn build(app: &gtk::Application) {
     // calendário; o DIREITO COPIA a data/hora (E195-b T2 — a diretriz de
     // simetria: o texto do relógio vai ao wl-copy com o toast discreto —
     // quem esperava o DND de era tem o calendário no meio de qualquer
-    // forma)
+    // forma). E198 T3 — O ELSE DE ERA ENGOLIA O BOTÃO 1 (a bancada
+    // 1.0-115 fotografou o calendário que nem abria nem fechava: o
+    // gesture em fase CAPTURA via o release do botão 1 ANTES do
+    // `clicked` e o MESMO clique alternava o card DUAS vezes — pisca,
+    // morre, nada abre; o botão 1 agora é EXCLUSIVO do `clicked`, o
+    // gesture veste SÓ o 2 — um clique, um toggle)
     {
         let st = st.clone();
         let btn = btn_clock.clone();
@@ -587,7 +590,9 @@ fn build(app: &gtk::Application) {
             // confirma — o clipboard da casa SEMPRE tem a hora na mão)
             let texto = st.borrow().clock_label.text().to_string();
             std::thread::spawn(move || copia_relogio(&texto));
-        } else {
+        } else if botao == 2 {
+            // E198 T3 — o MEIO veste o card do calendário (o 1 é do
+            // `clicked` — nunca os dois no mesmo release)
             abre_calendario(&st, &btn);
         });
     }
@@ -660,23 +665,38 @@ fn build(app: &gtk::Application) {
         // publica o GameMode — o tooltip veste a verdade)
         btn_game.set_visible(true);
         btn_game.set_tooltip_text(Some(
-            "Modo de jogo — clique: ligar/desligar · scroll: perfil de energia (performance/balanced)",
+            "Modo de jogo — clique: ligar/desligar · direito: desligar na hora · scroll: perfil de energia (performance/balanced)",
         ));
         {
-            let btn = btn_game.clone();
+            let bus = st.borrow().bus_cli.clone();
             btn_game.connect_clicked(move |_| {
-                // E195 T5 — A COR MUDA NO MESMO CLIQUE (a diretriz: o ícone
-                // acende roxo @elite-accent NA HORA quando ON e volta ao
-                // branco quando OFF — o flip OTIMISTA veste o assento no
-                // instante do gesto e o fio do bus CONFIRMA logo depois
-                // com o estado real do motor; o toast único -r é do
-                // craft-game de sempre)
-                if btn.has_css_class("on") {
-                    btn.remove_css_class("on");
+                // E198 T3 — O CLIQUE FALA COM O ESTÁGIO REAL (a bancada
+                // 1.0-115 flagrou o flip otimista de era: o assento
+                // acendia ANTES do motor e MENTIA quando o gamemoded
+                // recusava — o pedido agora viaja PELO BUS ao daemon
+                // (BusReq::Game → craft-game → game-notify) e a verdade
+                // volta pelo fio GameMode: o assento só acende com o
+                // estágio VESTIDO de verdade; sem fio (barra órfã de
+                // daemon) o fork direto é a queda de sempre)
+                if bus.borrow().is_some() {
+                    pede_jogo(&bus, elite_core::GameCmd::Toggle);
                 } else {
-                    btn.add_css_class("on");
+                    solta(&["craft-game", "toggle"]);
                 }
-                solta(&["craft-game", "toggle"]);
+            });
+        }
+        {
+            // E198 T3 — O DIREITO DESLIGA NA HORA (o comentário de era
+            // prometia o gesto e NENHUM handler vestia — a bancada
+            // nomeou a promessa furada): o Off imediato pelo MESMO fio
+            // do toggle, um verbo, uma verdade
+            let bus = st.borrow().bus_cli.clone();
+            clique_solto(&btn_game, move |botao| if botao == 3 {
+                if bus.borrow().is_some() {
+                    pede_jogo(&bus, elite_core::GameCmd::Off);
+                } else {
+                    solta(&["craft-game", "off"]);
+                }
             });
         }
         {
@@ -1045,7 +1065,9 @@ fn build(app: &gtk::Application) {
     // frame 0 já nasce cheio, o belt de 30s renova pelo /sys (sem
     // fork nenhum — o /sys é barato). E147: ícone GTK + percentual
     // (o glifo Nerd f0e7 morre com a fonte que não o tinha).
-    if le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0")).is_some() {
+    let tem_contador_bateria =
+        le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0")).is_some();
+    if tem_contador_bateria {
         let btn_bat = gtk::Button::new();
         btn_bat.set_widget_name("batbtn");
         btn_bat.set_has_frame(false);
@@ -1071,9 +1093,20 @@ fn build(app: &gtk::Application) {
         st.borrow_mut().btn_bat = Some(btn_bat);
     }
 
-    // 1.0-109 §2.3 — O DIVISOR ENTRE HARDWARE E SESSÃO (o último grupo
-    //    da faixa: o ⏻ da sessão lê-se DE LONGE, separado da máquina)
-    dir.append(&separa_grupo());
+    // 1.0-109 §2.3 → E198 T5 — O DIVISOR ENTRE HARDWARE E SESSÃO (o
+    //    último grupo da faixa: o ⏻ da sessão lê-se DE LONGE, separado
+    //    da máquina). E198 T5 — O PONTO RESIDUAL MORRE (a bancada
+    //    1.0-115 fotografou o 'ponto azul' entre Bluetooth e Energia:
+    //    o divisor de 1px SEM contador ao lado — desktop sem BAT0 —
+    //    lia-se como um PIXEL solto no vão, não como grupo; o divisor
+    //    só VIVE quando o grupo dele tem o que separar: a bateria (o
+    //    CONTADOR) presente — sem contador o assento DESCE
+    //    (set_visible(false)) e o vão fica LIMPO)
+    let sep_sessao = separa_grupo();
+    if !tem_contador_bateria {
+        sep_sessao.set_visible(false);
+    }
+    dir.append(&sep_sessao);
 
     // ── A SESSÃO (a cura A5: sem fuzzel, sem can-suspend). E147: o
     //    ícone é Image de ÍCONE (system-shutdown — nunca mais codepoint
@@ -1169,7 +1202,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-115 — a barra EVENT-DRIVEN): 28px · a MESMA ilha escura da dock · \
+        "craft-bar-rs {VERSION} no ar (1.0-116 — a barra EVENT-DRIVEN): 28px · a MESMA ilha escura da dock · \
          TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
@@ -1741,14 +1774,14 @@ fn arma_cano_sinais() {
                 if sig == 0 {
                     continue; // o byte era eco de um sinal já colhido
                 }
-                let sig8 = libc::SIGRTMIN() + 8;
-                if sig == sig8 {
-                    std::thread::spawn(move || {
-                        if let Some(t) = um_longo("craft-game", &["pill"]) {
-                            entrega(Msg::Game(json_text(&t)));
-                        }
-                    });
-                } else if sig == libc::SIGUSR2 {
+                // E198 T3 — O SIGRTMIN+8 MORREU (o pill waybar de era:
+                // NADA na casa manda o sinal — o estado do jogo é o FIO
+                // GameMode do bus, o game-notify do craft-game; o eco
+                // deste caminho era a METADE do glifo duplo da bancada).
+                // O sinal segue ARMADO na disposição de sempre (a barra
+                // nunca morre por sinal de ninguém): o byte de qualquer
+                // fóssil é COLHIDO e ignorado
+                if sig == libc::SIGUSR2 {
                     // a pele relê NA MAIN THREAD (o idle da ponte veste)
                     entrega(Msg::Sinal(libc::SIGUSR2));
                 }
@@ -1786,7 +1819,8 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 veste_tooltip(
                     &s.btn_audio,
                     &format!(
-                        "Áudio {}%{} — clique: pwvucontrol · scroll: volume · direito: mudo",
+                        "Áudio · {} · {}%{} — clique: pwvucontrol · scroll: volume · direito: mudo",
+                        sink.nome,
                         (sink.vol * 100.0).round() as i64,
                         if sink.mudo { " · MUDO" } else { "" },
                     ),
@@ -1802,7 +1836,8 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 veste_tooltip(
                     &s.btn_mic,
                     &format!(
-                        "Microfone {}%{} — clique: pwvucontrol · scroll: ganho · direito: mudo",
+                        "Microfone · {} · {}%{} — clique: pwvucontrol · scroll: ganho · direito: mudo",
+                        fonte.nome,
                         (fonte.vol * 100.0).round() as i64,
                         if fonte.mudo { " · MUDO" } else { "" },
                     ),
@@ -2032,14 +2067,6 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
         Msg::Bus(cli) => {
             // o fio (re)nasceu: o handle fica com a UI para os pedidos
             *st.borrow_mut().bus_cli.borrow_mut() = Some(cli);
-        }
-        Msg::Game(txt) => {
-            // E191 T2 — o pill de texto de era morre com o menu: o
-            // assento é o TOGGLE (sempre visível); o eco do CLI só
-            // confirma o estado no papel
-            let _ = txt;
-            let s = st.borrow_mut();
-            s.btn_game.set_visible(true);
         }
         Msg::Sinal(sig) => {
             if sig == libc::SIGUSR2 {
@@ -2342,6 +2369,19 @@ fn pede_bus(
 ) {
     if let Some(cli) = bus.borrow().as_ref() {
         let _ = cli.send_req(elite_core::BusReq::Media(verbo));
+    }
+}
+
+/// E198 T3 — o pedido do MODO DE JOGO pelo fio (o verbo viaja ao daemon
+/// que forka o craft-game — o estágio REAL volta pelo GameMode do bus
+/// que o game-notify publica; o flip otimista de era mentia quando o
+/// gamemoded recusava e o assento ficava aceso sem motor).
+fn pede_jogo(
+    bus: &Rc<RefCell<Option<std::sync::Arc<elite_core::bus::BusClient>>>>,
+    verbo: elite_core::GameCmd,
+) {
+    if let Some(cli) = bus.borrow().as_ref() {
+        let _ = cli.send_req(elite_core::BusReq::Game(verbo));
     }
 }
 

@@ -254,6 +254,78 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · Dose 1.0-115 → 1.0-116 — o registro vivo (o hotfix de bancada)
+
+> **1.0-116 · A DOSE DO HOTFIX E198 (as SEIS curas do dump real da
+> bancada 1.0-115: Btrfs Assistant, ConnMan-GTK, Modo de
+> Jogo/Calendário, MPRIS, Dock/brave-origin e a higiene da top bar +
+> o chaveiro `.gpg`; o `pkgrel` 115→116 NO MESMO commit do
+> fechamento, lei E41)** — o registro vivo: `docs/releases/1.0-116.md`.
+>
+> **T1 — O SNAPSHOTS VIRA BTRFS-ASSISTANT**: `timeshift` sai, o par do
+> `snapper` de [extra] entra (`depends=` + cinto do preflight nos DOIS
+> ramos, a lição E75.1 de sempre); o menu.xml do skel executa
+> `craft-root-gui btrfs-assistant` e o menu.xml VIVO dos rigs MIGRA
+> nas duas portas com backup `.bak-elite-ba` (grep-gated — o skel é
+> absent-only e NUNCA alcançou os rigs: o furo que a bancada
+> fotografou); o `craft-root-gui` ganha o FILO DE WAYLAND pro Qt (o
+> `WAYLAND_DISPLAY` só viaja com o SOCKET VIVO do dono, a mesma régua
+> do `DISPLAY` — o PyQt abre nativo ou na ponte XWayland, nunca
+> silencioso; a GDK segue vestida no `x11` de sempre). **T2 — O
+> CONNMAN-GTK DE FONTE PINADA**: o pacote é AUR-ONLY e o build o PARIU
+> (`jgke/connman-gtk @ b72c6ab…` — o padrão pywal/wlrctl; meson+GTK3,
+> `use_status_icon=false`); entra na FILA do makepkg ANTES do
+> elite-system e o `pacman -U` o veste NO CONTAINER (a lei E75.1
+> satisfeita à mão: o `depends=` fala dele e o ambiente JÁ O TEM),
+> viaja no `[elite-local]` como ASSET do canal (o padrão brave, com
+> a dieta da loja) — o rig recebe a GUI na MESMA dose: o clique
+> esquerdo da top bar abre a JANELA, nunca mais o terminal
+> `connmanctl>`; o direito (toggle da tecnologia) e o scroll (troca
+> de meio + toast + persistência) seguem a gramática E195-b intacta.
+> **T3 — O MODO DE JOGO E O CALENDÁRIO HONESTOS**: o glifo duplo
+> morre (o badge quadrado `#gamebtn.on` lia-se como DOIS glifos — um
+> ícone limpo com o ACENTO no próprio glifo pela regra genérica
+> `button.on image`); o FÓSSIL do pill waybar (`SIGRTMIN+8` →
+> `craft-game pill` → `json_text` → glifo Nerd sem fonte) é sepultado
+> COM VOZ junto com o teste dele; o clique pede PELO BUS
+> (`BusReq::Game`) — o assento só acende com a verdade do fio
+> GameMode (o flip otimista de era mentia quando o gamemoded
+> recusava), o DIREITO desliga na hora (promessa de era sem
+> handler); o calendário veste SÓ o botão do MEIO no gesture (o
+> capture de era engolia o botão 1 e o MESMO clique alternava o card
+> DUAS vezes — pisca, morre, nada abre). **T4 — O MPRIS QUE NÃO SOME
+> NA PAUSA**: dois réus no daemon — (a) o `xesam:title: ""` de
+> transição vencia o cache no `.or()` e o juízo `None` destruía o
+> cache EM CASCATA (hoje campo vazio é INFORMAÇÃO AUSENTE e a ficha
+> só morre com o DONO D-Bus); (b) o `varre_players` publicava `None`
+> quando a LEITURA falhava às cegas (player VIVO, estado opaco — a
+> pausa não emite evento para re-vestir; hoje a leitura distingue
+> OPACO (conserva o estado de sempre, com o réu no papel) de SEM
+> MÍDIA (o vazio honesto)): só o NameOwnerChanged sem dono ou o
+> Stopped SEM mídia escondem a pílula — pausa veste ▶/⏸, Previous
+> ignorado é silêncio. **T5 — A DOCK COLADA E O BRAVE-ORIGIN
+> MAPEADO**: o menu de contexto posiciona UMA vez ANTES do map (o
+> duplo posicionamento pós-show piscava no lugar errado) e sem
+> geometria o COLCHÃO ancora na BASE (nunca o centro da tela, com o
+> réu no papel); o CANÔNICO `sock::canon` casa o app_id
+> `brave-origin` no pin `brave-browser.desktop` de sempre em TODAS as
+> gramáticas (exato/stem/near/key_mapped/índice — o ícone não fica
+> órfão ao voltar das mesas 2/3/4, o guard vê o mapeamento e o clique
+> foca a janela EXISTENTE); o `Msg::Mesa` re-pede o quadro fresco ao
+> daemon (`BusReq::Snapshot`, idempotente pelo diff-guard); o pick da
+> Auto-suspensão nasce da LARGURA MEDIDA (os botões montam antes do
+> `present()` e o GTK mede a árvore com o CSS vivo — rótulos
+> INTEIROS, sem scrollbar horizontal estreita); os tooltips de
+> áudio/mic vestem o NOME do dispositivo; o PONTO AZUL residual entre
+> Bluetooth e Energia morre (o divisor de sessão desce sem contador
+> via `set_visible(false)` e ganha CORPO de 12px); o chaveiro veste o
+> `pubring.gpg` pela MESMA RÉGUA de 1024 bytes (na dose E no fix, o
+> selo nasce com QUALQUER anel gordo) + `chmod 0755` do gnupg + `0644`
+> nos TRÊS anéis (a leitura sem sudo volta). **Provas**: porteira GO
+> 1337/0 (36 contratos novos E198, 12 da lei que evoluiu) · cargo
+> test 252/0 (núcleo puro) · clippy ZERO · rustdoc -D warnings ZERO ·
+> shellcheck ZERO.
+
 ## §8 · Dose 1.0-114 → 1.0-115 — o registro vivo (o hotfix pós-bancada)
 
 > **1.0-115 · A DOSE DO HOTFIX E197 (a cura dos SEIS achados reais do

@@ -54,28 +54,37 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # morre em 'Missing dependencies: fastfetch' sem o pacote no
     # ambiente de build — o fastfetch é de repo oficial [extra] e entra
     # no cinto dos DOIS ramos).
-    # E195 T2 — O CONNMAN É depends= DO PACOTE (a diretriz: a rede da
-    # casa é o ConnMan de repo oficial [extra] — o nmcli de era morre com
-    # o NetworkManager inteiro; o connman-gtk é de AUR e NÃO entra no
-    # depends (o makepkg morreria em 'target not found' no container
-    # Arch puro) — a porta GUI dele abre DIRETO quando o dono o instala
-    # pelo yay, com a queda honesta no connmanctl oficial do foot).
-    # E197 T1 — O TIMESHIFT É depends= DO PACOTE (a run 46345786735
-    # provou a lição E75.1 pela TERCEIRA vez: o makepkg do container
-    # confere o depends contra o AMBIENTE DE BUILD e morre em 'Missing
-    # dependencies: timeshift' sem o pacote no cinto — o timeshift é de
-    # repo oficial [extra] e entra nos DOIS ramos do preflight).
+    # E195 T2 → E198 T2 — O CONNMAN É depends= DO PACOTE (a diretriz: a rede
+    # da casa é o ConnMan de repo oficial [extra] — o nmcli de era morre com
+    # o NetworkManager inteiro). O CONNMAN-GTK de AUR entrou pela FONTE
+    # PINADA: a E198 T2 constrói o jgke/connman-gtk NO PRÓPRIO build (o
+    # padrão pywal/wlrctl da casa — commit vendado, makepkg como builder) e
+    # o pacote é instalado no container ANTES do makepkg do elite-system
+    # (a lei E75.1 satisfeita pelo pacman -U no db do ambiente de build) —
+    # o clique esquerdo da top bar abre a GUI, nunca o terminal; o pacote
+    # viaja no [elite-local] e chega ao rig pela MESMA dose).
+    # E197 T1 → E198 T1 — O BTRFS-ASSISTANT É depends= DO PACOTE (a
+    # bancada 1.0-115 falou: o menu Snapshots executa o gerenciador num
+    # pacote que o rig não tem — o timeshift de era cede o lugar ao
+    # btrfs-assistant de repo oficial [extra], o par do snapper de
+    # sempre; a run 46345786735 ensinou a lição E75.1: o makepkg do
+    # container confere o depends contra o AMBIENTE DE BUILD e morre em
+    # 'Missing dependencies' sem o pacote no cinto — o btrfs-assistant
+    # entra nos DOIS ramos do preflight).
+    # E198 T2 — O gtk3/meson/ninja veste o cinto dos DOIS ramos (o
+    # makedepends do connman-gtk de fonte pinada é conferido pelo makepkg
+    # do canal também — o gtk3 é o depends dele no ambiente de build).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
-        connman timeshift
+        meson ninja gtk3 connman btrfs-assistant
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
-        meson ninja wayland wayland-protocols libxkbcommon wlopm polkit blueman \
-        connman timeshift
+        meson ninja gtk3 wayland wayland-protocols libxkbcommon wlopm polkit blueman \
+        connman btrfs-assistant
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -191,6 +200,55 @@ package() {
     cd wlrctl-*/
     DESTDIR="$pkgdir" meson install --no-rebuild -C build
     install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
+EOPKGBUILD
+
+# ── E198 T2 — O CONNMAN-GTK DE FONTE PINADA (a GUI oficial da rede na ──
+#  bancada: o clique esquerdo da top bar abria o TERMINAL connmanctl
+#  porque o pacote era AUR-ONLY e nunca chegou ao rig — a E195 T2
+#  documentava a fronteira, a E198 derruba o muro). O upstream é o
+#  jgke/connman-gtk (GPL-2.0, meson+GTK3, 'unmaintained' mas ESTÁVEL:
+#  o ConnMan não muda de D-Bus há anos — a GUI fala o Manager/Agent de
+#  sempre). O PIN é o commit b72c6ab3bb19c07325c8e659902b046daa23c506
+#  (master @ 2020-05-10, meson 1.1.1 — tarball de commit é imutável, a
+#  mesma escola do PYWAL_PIN). O pacote entra na FILA do makepkg ANTES
+#  do elite-system e é INSTALADO NO CONTAINER pelo pacman -U no próprio
+#  loop (a lei E75.1 vestida à mão: o depends= do elite-system fala
+#  connman-gtk e o makepkg confere contra o db do ambiente — os repos
+#  oficiais NÃO o têm, o build o PARIU). Depois viaja no [elite-local]:
+#  o canal publica o asset e o rig o instala na MESMA dose do
+#  elite-system; a ISO o nasce pelo pacstrap do file://.
+mkdir -p /tmp/elite-src/connman-gtk
+# PIN de commit (a escola R6/pywal: URL branch-driven pode mudar sem
+# aviso; o tarball de commit é imutável). Extração vira
+# connman-gtk-<sha>-… → o build()/package() usa glob.
+CONNMAN_GTK_PIN="b72c6ab3bb19c07325c8e659902b046daa23c506" # master @ 2020-05-10
+curl -fsSL -o /tmp/elite-src/connman-gtk/connman-gtk-master.tar.gz \
+    "https://codeload.github.com/jgke/connman-gtk/tar.gz/${CONNMAN_GTK_PIN}"
+cat > /tmp/elite-src/connman-gtk/PKGBUILD <<'EOPKGBUILD'
+pkgname=connman-gtk
+pkgver=1.1.1
+pkgrel=1
+pkgdesc="GUI GTK para o ConnMan (build local Elite — AUR; upstream jgke/connman-gtk, commit pinado)"
+arch=(x86_64)
+url="https://github.com/jgke/connman-gtk"
+license=(GPL2)
+depends=(gtk3 connman)
+makedepends=(meson ninja gettext)
+source=("connman-gtk-master.tar.gz")
+sha256sums=('SKIP')
+build() {
+    cd connman-gtk-*/
+    # use_status_icon=false: o GtkStatusIcon é fossil do X11 (a casa é
+    # Wayland/labwc — SEM tray do XEmbed; sem o status icon o bin é SÓ a
+    # janela de gerenciamento, o que o clique da barra pede)
+    meson setup build --buildtype release -Duse_status_icon=false
+    meson compile -C build
+}
+package() {
+    cd connman-gtk-*/
+    DESTDIR="$pkgdir" meson install --no-rebuild -C build
+    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE" 2>/dev/null || true
 }
 EOPKGBUILD
 
@@ -3384,7 +3442,30 @@ pkgver=1.0
 #      — o :0 do SDDM não é da sessão) e os banners honestos (ConnMan
 #      por evento, 1.0-115). O pkgrel 114→115 NO MESMO COMMIT (lei
 #      E41 — o hotfix COMPLETO num número só).
-pkgrel=115
+# E198 (1.0-116 · O HOTFIX DE BANCADA DA 1.0-115) — AS SEIS CURAS DO
+#      DUMP REAL: T1 o SNAPSHOTS VIRA BTRFS-ASSISTANT (o timeshift de
+#      era cede o lugar ao par do snapper — pacote de repo oficial
+#      [extra] em depends, o menu roteia o gerenciador Qt pelo
+#      craft-root-gui com o fio Wayland do dono); T2 o CONNMAN-GTK
+#      NASCE NO RIG (AUR-ONLY: o build o PARIU de fonte pinada
+#      jgke/connman-gtk e o [elite-local] o entrega na MESMA dose — o
+#      clique esquerdo abre a GUI, o terminal connmanctl nunca mais; o
+#      direito alterna a tecnologia ativa, o scroll o meio, com toast e
+#      ícone); T3 o MODO DE JOGO E O CALENDÁRIO HONESTOS (o glifo duplo
+#      morre com o fóssil do pill waybar, o clique fala com o estágio
+#      REAL pelo bus.sock — o flip otimista de era mentia; o calendário
+#      abre/fecha SEM o toggle duplo do capture no botão 1); T4 o MPRIS
+#      QUE NÃO SOME NA PAUSA (a destruição do cache em cascata morre —
+#      pausa/previous nunca derrubam a pílula, só o NameOwnerChanged
+#      sem dono ou o Stopped SEM mídia); T5 a DOCK COLADA E O
+#      brave-origin MAPEADO (o popover abre ACIMA do ícone SEM o
+#      duplo posicionamento pós-map, o app_id brave-origin casa o pin
+#      brave-browser.desktop, o resync na volta da mesa, o pick da
+#      auto-suspensão LARGO, os tooltips de áudio/mic vivos, o badge
+#      vazio oculto, o pubring.gpg no juízo do chaveiro com o 0755 do
+#      gnupg). O pkgrel 115→116 NO MESMO COMMIT (lei E41 — o hotfix
+#      COMPLETO num número só).
+pkgrel=116
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3398,13 +3479,21 @@ license=(GPL3)
 # binário; a dependência É a instalação do post-upgrade: o pacman entrega
 # o fastfetch NA MESMA transação da dose (rodar pacman dentro do hook de
 # transação seria deadlock no db.lck — a via canônica é o depends).
-# E197 T1 — O TIMESHIFT É DEPENDÊNCIA DURA (a evidência do dump-114-
-# completo: `erro: o pacote "timeshift" não foi encontrado` — o menu
-# Snapshots e o timeshift.desktop apontam pro timeshift-gtk de um
-# pacote que SÓ existia na ISO (packages.add) e NUNCA no rig instalado
-# pelo canal; a via canônica é a MESMA do fastfetch: o depends entrega
-# na MESMA transação da dose, zero comando manual do dono).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman timeshift)
+# E197 T1 → E198 T1 — O BTRFS-ASSISTANT É DEPENDÊNCIA DURA (a bancada
+# 1.0-115 falou: pacman -Q btrfs-assistant AUSENTE e o menu Snapshots
+# executando um gerenciador que não abre — o timeshift de era cede o
+# lugar ao PAR DO SNAPPER: o btrfs-assistant de repo oficial [extra]
+# gerencia subvolumes e snapshots do snapper SEM código próprio; a via
+# canônica é a MESMA do fastfetch: o depends entrega na MESMA transação
+# da dose, zero comando manual do dono).
+# E198 T2 — O CONNMAN-GTK É DEPENDÊNCIA DURA (a bancada 1.0-115 falou:
+# pacman -Q connman-gtk AUSENTE e o clique esquerdo da top bar caindo
+# no TERMINAL connmanctl — o pacote é AUR-ONLY e o build o PARIU de
+# fonte pinada (seção [elite-local], o padrão pywal/wlrctl): o pacman
+# -U do loop o veste no AMBIENTE de build antes do makepkg (lei E75.1),
+# o canal publica o ASSET e o rig o recebe na MESMA dose — a GUI nasce
+# com o pacote, o terminal nunca mais).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant connman-gtk)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)
@@ -3591,9 +3680,14 @@ chown -R builder "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
 # (o repo completo do release vivo entra no job por download+repo-add).
 # 2.0 Fase 2 — O craft-toplevel SAIU DA FILA (o pacote morreu com o C:
 # o replaces do elite-system segue limpando o legado dos rigs velhos).
-PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl elite-system)
+# E198 T2 — O connman-gtk ENTROU NA FILA (e no canal): o pacote de
+# fonte pinada é CÓDIGO DE CASA no sentido da lei E75.1 — o depends= do
+# elite-system o confere contra o AMBIENTE de build e o makepkg do
+# canal morreria sem ele instalado; o pacote viaja no [elite-local] e
+# a publish copia o ASSET (o padrão brave: db + bytes na mesma dose).
+PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl connman-gtk elite-system)
 if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
-    PKG_LIST=(elite-system)
+    PKG_LIST=(connman-gtk elite-system)
 fi
 for pkgdir in "${PKG_LIST[@]}"; do
     (cd "/tmp/elite-src/$pkgdir" && runuser -l builder -c "cd /tmp/elite-src/$pkgdir && CARGO_TARGET_DIR=${ELITE_CARGO_TARGET_DIR} makepkg -f --noconfirm") \
@@ -3609,6 +3703,17 @@ for pkgdir in "${PKG_LIST[@]}"; do
     # nome é fóssil e não pode existir no repo no momento do repo-add.
     rm -f /var/cache/elite-local/"$pkgdir"-*.pkg.tar.zst
     cp "/tmp/elite-src/$pkgdir/"*.pkg.tar.zst /var/cache/elite-local/
+    # E198 T2 — O PACOTE DE FONTE PINADA VESTE O AMBIENTE DE BUILD: o
+    # connman-gtk é AUR-ONLY (os repos do container não o têm) e o
+    # depends= do elite-system fala dele — o pacman -U instala o pacote
+    # recém-nascido no db do CONTAINER antes da iteração do elite-system
+    # (a lei E75.1 satisfeita à mão: o makepkg confere o depends contra
+    # o ambiente e o ambiente JÁ O TEM). A ordem da fila garante a
+    # vestimenta: connman-gtk vem ANTES do elite-system.
+    if [ "$pkgdir" = "connman-gtk" ]; then
+        pacman -U --noconfirm /var/cache/elite-local/connman-gtk-*.pkg.tar.zst >/dev/null 2>&1 \
+            || echo "  (aviso: o pacman -U do connman-gtk no container falhou — o makepkg do elite-system abaixo cobrará o depends)" >&2
+    fi
 done
 # E114.2 — O BRAVE DO PIN VAI AO CANAL (a 2ª camada do buraco nomeado pela
 # E113: o canal baixava o ASSET da release viva — que é do ESTÁGIO da ISO,

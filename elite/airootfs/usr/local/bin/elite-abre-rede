@@ -5,11 +5,14 @@
 # COMPLETA MANTIDA PELA COMUNIDADE — nunca wrapper caseiro. O clique da
 # barra, a tecla W-n e a gaveta de aplicativos vestem ESTA porta:
 #   · connman-gtk PRESENTE → abre ELE (o gerenciador GTK completo:
-#     Wi-Fi, Ethernet, VPN, IP/DNS — de AUR no Arch, o dono instala
-#     com `yay -S connman-gtk` e a porta veste na hora);
-#   · AUSENTE → a queda HONESTA: o connmanctl OFICIAL no foot da casa
-#     (a MESMA ferramenta da comunidade na interface de terminal —
-#     conectar, escanear, tecnologias — nunca um popover caseiro).
+#     Wi-Fi, Ethernet, VPN, IP/DNS — E198 T2: o pacote AUR-ONLY nasce
+#     AGORA COM A CASA: o build o PARIU de fonte pinada e o [elite-
+#     local] o entrega na MESMA dose do elite-system — o clique da
+#     barra abre a GUI, nunca o terminal);
+#   · AUSENTE → a queda HONESTA de era: o connmanctl OFICIAL no foot
+#     da casa (a MESMA ferramenta da comunidade na interface de
+#     terminal — conectar, escanear, tecnologias — nunca um popover
+#     caseiro; só veste em rig de fora da dose).
 # Idempotente por natureza (o gerenciador é quem decide a instância).
 set -u
 
@@ -17,9 +20,9 @@ uso() {
     printf '%s\n' \
         'uso: elite-abre-rede — abre o gerenciador de rede da casa' \
         '' \
-        '  A ferramenta COMPLETA da comunidade: connman-gtk quando' \
-        '  instalado (yay -S connman-gtk); sem ele, o connmanctl oficial' \
-        '  no foot (a mesma ferramenta, a interface de terminal).' \
+        '  A ferramenta COMPLETA da comunidade: o connman-gtk que a' \
+        '  dose da casa entrega (depends= do elite-system); sem ele, o' \
+        '  connmanctl oficial no foot (a mesma ferramenta, no terminal).' \
         '  Acionado pelo W-n, pelo clique da barra e pela gaveta.'
     exit 0
 }

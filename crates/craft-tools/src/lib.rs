@@ -559,7 +559,15 @@ impl MenuCamada {
         seta: &gtk4::Widget,
     ) {
         use gtk4::prelude::*;
-        self.abre(ancora, no_fundo);
+        // E198 T5 — UMA POSIÇÃO SÓ, ANTES DO MAP (a bancada 1.0-115
+        // fotografou o menu de contexto flutuando com vão no meio da
+        // tela: o abre de era posicionava, DAVA show() e o
+        // posiciona_menu de cima re-vestia âncoras/margens COM A
+        // SUPERFÍCIE JÁ MAPEADA — o layer-shell re-configurava a vivo
+        // e a janela nascia/piscava no lugar errado, colada em nada).
+        // A ordem nova: posiciona UMA vez (pré-map, atômico), a SETA
+        // alinha pela MESMA geometria, o show() nasce NO LUGAR — o
+        // menu cola no ícone que o chamou.
         if let Some((cx, ml, larg)) =
             posiciona_menu(&self.win, ancora.upcast_ref(), no_fundo)
         {
@@ -568,6 +576,9 @@ impl MenuCamada {
             let teto = ((larg - 22).max(8)) as f64;
             seta.set_margin_start(desloc.round().clamp(8.0, teto) as i32);
         }
+        self.ja.set(false); // a guarda do palco rearma a cada nascimento
+        *self.nasc.borrow_mut() = std::time::Instant::now();
+        self.win.show();
     }
 
     /// o clique no botão que é a âncora do menu (o relógio, o ícone da
@@ -611,6 +622,27 @@ impl MenuCamada {
 /// monitor, margem esquerda medida, largura do conteúdo) para a seta
 /// indicadora do menu da dock alinhar ao MESMO centro — o
 /// posicionamento é UMA verdade só.
+/// E198 T5 — O COLCHÃO DE QUEDA DO MENU (a bancada 1.0-115: sem a
+/// geometria da âncora — botão sem mãe, bounds indisponíveis, monitor
+/// perdido — o layer-shell CENTRA a superfície no MEIO da tela por
+/// desenho, o 'vão flutuante' do dono; o colchão ancora a janela na
+/// BASE da tela, PERTO da mãe que chamou, com 8px de respiro: a queda
+/// honesta SEMPRE mora ao lado do chamador, nunca no centro). Devolve
+/// None com o réu nomeado no papel (eprintln do chamador).
+#[cfg(feature = "gui")]
+fn colchao_da_base(win: &gtk4::Window) -> Option<(f64, i32, i32)> {
+    use gtk4_layer_shell::LayerShell;
+    win.set_anchor(gtk4_layer_shell::Edge::Top, false);
+    win.set_anchor(gtk4_layer_shell::Edge::Left, false);
+    win.set_anchor(gtk4_layer_shell::Edge::Right, false);
+    win.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
+    win.set_margin(gtk4_layer_shell::Edge::Bottom, 8);
+    eprintln!(
+        "[craft-tools] menu: sem geometria da âncora — o COLCHÃO da base veste (E198 T5: nunca o centro da tela)"
+    );
+    None
+}
+
 #[cfg(feature = "gui")]
 pub fn posiciona_menu(
     win: &gtk4::Window,
@@ -622,15 +654,29 @@ pub fn posiciona_menu(
         return None; // janela comum: sem camada, sem âncoras (honesto)
     }
     use gtk4_layer_shell::LayerShell;
-    let native = ancora.native()?; // sem superfície mãe: sem posição de verdade
+    // E198 T5 — AS SAÍDAS PRECOCES VESTEM O COLCHÃO (a bancada 1.0-115:
+    // sem geometria de âncora o layer-shell CENTRA a janela no MEIO da
+    // tela por desenho — o vão flutuante; o colchão ancora o menu na
+    // BASE, PERTO da mãe que o chamou, e devolve None com o réu
+    // nomeado: a posição deixa de ser silêncio, nunca mais centro)
+    let native = match ancora.native() {
+        Some(n) => n,
+        None => return colchao_da_base(win),
+    };
     let mae: gtk4::glib::Object = native.upcast_ref::<gtk4::glib::Object>().clone();
-    let raiz = mae.downcast_ref::<gtk4::Window>()?;
+    let raiz = match mae.downcast_ref::<gtk4::Window>() {
+        Some(r) => r,
+        None => return colchao_da_base(win),
+    };
     // os limites do botão no espaço da mãe (a âncora da margem)
-    let b = ancora.compute_bounds(raiz)?;
+    let b = match ancora.compute_bounds(raiz) {
+        Some(b) => b,
+        None => return colchao_da_base(win),
+    };
     // o monitor da mãe (as margens são medidas NO OUTPUT dela)
     // a queda honesta do monitor: o 1º do display (a mãe sem superfície
     // ainda não mapeou — o menu segue o display dela)
-    let mon = raiz
+    let mon = match raiz
         .surface()
         .and_then(|s| s.display().monitor_at_surface(&s))
         .or_else(|| {
@@ -640,7 +686,10 @@ pub fn posiciona_menu(
                     .item(0)
                     .and_then(|m| m.downcast::<gtk4::gdk::Monitor>().ok())
             })
-        })?;
+        }) {
+        Some(m) => m,
+        None => return colchao_da_base(win),
+    };
     let geo = mon.geometry();
     // a origem da mãe no monitor: a barra é a faixa INTEIRA (0, 0); a
     // dock CENTRADA no eixo livre do layer-shell

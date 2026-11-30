@@ -226,6 +226,27 @@ jobs:
                 rm -rf db-prune
               fi
               cp /work/out/pacotes/elite-system-*.pkg.tar.zst .
+              # E198 T2 — O CONNMAN-GTK NO CANAL (o depends= do elite-system
+              # fala dele e o rig precisa do ASSET na release: o AUR-ONLY
+              # é parido pelo próprio build de fonte pinada — o padrão
+              # brave: o parido nesta run vence, o asset da release viva é
+              # o plano B, nenhum dos dois o canal segue sem ele com o réu
+              # nomeado — MAS o makepkg do elite-system JÁ morreu sem o
+              # pacote no container: chegar aqui sem connman-gtk é IMPOSSÍVEL
+              # por desenho, o ramo é o cinto da verdade).
+              if ls /work/out/pacotes/connman-gtk-*.pkg.tar.zst >/dev/null 2>&1; then
+                cp /work/out/pacotes/connman-gtk-*.pkg.tar.zst .
+                echo "── connman-gtk de fonte pinada entra no db:"
+                ls -lh connman-gtk-*.pkg.tar.zst
+                CG_NO_CANAL=1
+              elif gh release download "$TAG" --repo "$REPO" --pattern "connman-gtk-*.pkg.tar.zst" --clobber; then
+                echo "── connman-gtk do ASSET da release viva entra no db:"
+                ls -lh connman-gtk-*.pkg.tar.zst
+                CG_NO_CANAL=1
+              else
+                echo "── SEM connman-gtk (nem parido, nem asset) — o canal segue sem ele (réu nomeado no log da run)"
+                CG_NO_CANAL=""
+              fi
               # E114 — O BRAVE NO CANAL (o buraco nomeado pela E113: o canal
               # publicava SÓ elite-system (+ a ponte) e o rig ficava em
               # 1.99.55 com o pin da casa em 1.99.57 — o navegador do rig
@@ -263,14 +284,19 @@ jobs:
               # pede — artefato de desenvolvimento).
               PKGARGS="elite-system-*.pkg.tar.zst"
               [ -n "$BRAVE_NO_CANAL" ] && PKGARGS="$PKGARGS brave-origin-*.pkg.tar.zst"
+              [ -n "$CG_NO_CANAL" ] && PKGARGS="$PKGARGS connman-gtk-*.pkg.tar.zst"
               repo-add --quiet elite-local.db.tar.gz $PKGARGS
               # pacman consulta <repo>.db SEM sufixo (E32) — arquivo real, não symlink
               rm -f elite-local.db && cp elite-local.db.tar.gz elite-local.db
               # E114 — O SELO COBRE EXATAMENTE O QUE O DB ADVERSA (o selo da
               # era anterior não sabia do brave): regenerado aqui sobre o
               # conjunto real; sem brave, o selo do makepkg segue valendo.
-              if [ -n "$BRAVE_NO_CANAL" ]; then
-                sha256sum elite-system-*.pkg.tar.zst brave-origin-*.pkg.tar.zst > sha256sums-pacotes.txt
+              if [ -n "$BRAVE_NO_CANAL" ] || [ -n "$CG_NO_CANAL" ]; then
+                _selo_args="elite-system-*.pkg.tar.zst"
+                [ -n "$BRAVE_NO_CANAL" ] && _selo_args="$_selo_args brave-origin-*.pkg.tar.zst"
+                [ -n "$CG_NO_CANAL" ] && _selo_args="$_selo_args connman-gtk-*.pkg.tar.zst"
+                # shellcheck disable=SC2086  # a expansão de globs É o desígnio (a lista é nomes de pacote, nunca uma palavra)
+                sha256sum $_selo_args > sha256sums-pacotes.txt
               else
                 cp /work/out/pacotes/sha256sums-pacotes.txt .
               fi
@@ -291,6 +317,11 @@ jobs:
                 echo "── brave $nm_brave: sobe com --clobber (o db cobra O byte desta build)"
                 gh release upload "$TAG" "$nm_brave" --repo "$REPO" --clobber
               fi
+              if [ -n "$CG_NO_CANAL" ]; then
+                nm_cg="$(basename connman-gtk-*.pkg.tar.zst)"
+                echo "── connman-gtk $nm_cg: sobe com --clobber (o db cobra O byte desta build — E198 T2)"
+                gh release upload "$TAG" "$nm_cg" --repo "$REPO" --clobber
+              fi
               # E101 — A LOJA SEM PILHA (o dono: "cheio de assets sujos"):
               # o --clobber sobrepõe o NOME igual, mas cada pkgrel é um nome
               # NOVO — 44 versões do elite-system lotaram a release viva
@@ -302,7 +333,7 @@ jobs:
               # o resto morre como argumento solto — a run #63 provou: o
               # upload rodou, a dieta virou poeira e o step ficou VERDE.
               # O veneno era silencioso; agora é lei do papel).
-              for nm in elite-system brave-origin; do
+              for nm in elite-system brave-origin connman-gtk; do
                   # E114 — o brave mora no CWD (baixado do asset), os outros
                   # dois em /work/out/pacotes: a busca cobre os dois endereços
                   keep="$(ls /work/out/pacotes/${nm}-*.pkg.tar.zst ./${nm}-*.pkg.tar.zst 2>/dev/null | head -1 | xargs -r -n1 basename)"
@@ -316,7 +347,7 @@ jobs:
               done
               echo "── assets de PACOTE da release viva após a run:"
               gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[].name" \
-                | grep -E "elite-system|brave-origin|elite-local\.db|sha256sums-pacotes" || true
+                | grep -E "elite-system|brave-origin|connman-gtk|elite-local\.db|sha256sums-pacotes" || true
               # E103 — A VERIFICAÇÃO DO CANAL: CADA arquivo no db precisa
               # ter asset na release viva (a classe 404 é impossível — o
               # canal se prova antes de o rig pagar a recusa). O

@@ -602,26 +602,12 @@ pub fn perfil_oposto(atual: &str) -> &'static str {
     }
 }
 
-/// O valor de "text" do JSON do waybar que a família craft-* emite
-/// ({"text": "…", "class": "…", "tooltip": "…"} — sem serde: o par
-/// aspas é o contrato; scape de aspas não existe na família, os
-/// textos são glifos e nomes). None/alguns vazio = o pill SAI (o
-/// assento só existe com conteúdo — a lei da era waybar mantida).
-pub fn json_text(s: &str) -> Option<String> {
-    let i = s.find("\"text\"")?;
-    let resto = &s[i + "\"text\"".len()..];
-    let dp = resto.find(':')?;
-    let depois = &resto[dp + 1..];
-    let abre = depois.find('"')?;
-    let conteudo = &depois[abre + 1..];
-    let fecha = conteudo.find('"')?;
-    let txt = &conteudo[..fecha];
-    if txt.is_empty() {
-        None
-    } else {
-        Some(txt.to_string())
-    }
-}
+// E198 T3 — O JSON_TEXT DO WAYBAR MORREU COM O PILL (a bancada 1.0-115:
+// nenhum chamador vivo — o estado do jogo é o FIO GameMode do bus e a
+// pílula MPRIS é o MediaState do elite-core; o parser de era, a METADE
+// do glifo duplo — o eco do 'craft-game pill' vestia glifo Nerd que a
+// fonte da casa não tem — foi sepultado COM VOZ, junto com o caminho
+// SIGRTMIN+8 que o consumia na ui.rs e o teste que o contratava).
 
 // ── E149 → E195 T2 · O MAPA DIRETO (a diretriz do dono: o clique
 //    ESQUERDO abre a FERRAMENTA de verdade do módulo — pwvucontrol/
@@ -1191,24 +1177,8 @@ mod tests {
         assert!(!bt_ligado(""));
     }
 
-    // ── o JSON mínimo da família ──────────────────────────────────────
-
-    #[test]
-    fn json_da_familia_text_e_tooltip() {
-        let jogo_on = r#"{"text":"🎮","class":"on","tooltip":"Modo de jogo ativo"}"#;
-        assert_eq!(json_text(jogo_on).as_deref(), Some("🎮"));
-        // text vazio = o pill SAI (o assento só existe com conteúdo)
-        let off = r#"{"text":"","class":"","tooltip":""}"#;
-        assert_eq!(json_text(off), None);
-        // sem o campo: None honesto
-        assert_eq!(json_text("não é json"), None);
-        // o player com o tempo no texto (a gramática da E124)
-        let player = r#"{"text":" ♪ Faixa 1 · 1:23/3:45","class":"playing","tooltip":"Artista — Faixa"}"#;
-        assert!(json_text(player).unwrap().contains("1:23/3:45"));
-        // chaves fora de ordem (o contrato é o PAR, não a posição)
-        let trocado = r#"{"class":"on","tooltip":"T","text":"X"}"#;
-        assert_eq!(json_text(trocado).as_deref(), Some("X"));
-    }
+    // E198 T3 — o teste do json_text morreu com o parser (o pill waybar
+    // de era não tem mais consumidor na barra: ver o túmulo no corpo)
 
     // ── a bateria pelo /sys ────────────────────────────────────────────
 

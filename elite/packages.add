@@ -394,28 +394,34 @@ brave-origin
 ## (git/EDITOR — o TUI de sempre para quem o quiser).
 gnome-text-editor
 
-## E195 T2 — A REDE DA CASA É O CONNMAN (a diretriz do princípio 2:
-## pacotes REAIS da comunidade, ZERO wrapper próprio): o NetworkManager
-## inteiro sai (packages.remove — nmcli, o applet, o editor, o iwgtk da
-## stack dele) e o ConnMan de repo oficial [extra] assume o link
-## (daemon D-Bus net.connman leve, wpa_supplicant por demanda, DHCP
-## interno). A GUI COMPLETA é o connman-gtk (Wi-Fi, Ethernet, VPN,
-## IP/DNS) — AUR no Arch: o dono instala com `yay -S connman-gtk` e a
-## porta única elite-abre-rede veste ele na hora; SEM ele a queda
-## honesta é o connmanctl OFICIAL no foot. O craft-net caseiro e o
+## E195 T2 → E198 T2 — A REDE DA CASA É O CONNMAN (a diretriz do
+## princípio 2: pacotes REAIS da comunidade, ZERO wrapper próprio): o
+## NetworkManager inteiro sai (packages.remove — nmcli, o applet, o
+## editor, o iwgtk da stack dele) e o ConnMan de repo oficial [extra]
+## assume o link (daemon D-Bus net.connman leve, wpa_supplicant por
+## demanda, DHCP interno). A GUI COMPLETA é o connman-gtk (Wi-Fi,
+## Ethernet, VPN, IP/DNS) — AUR-ONLY no Arch e AURI-VIDA da bancada:
+## a E198 T2 o PARIU de fonte pinada no próprio build (jgke/
+## connman-gtk, commit vendado — o padrão pywal/wlrctl) e o [elite-
+## local] o entrega na MESMA dose do elite-system; o clique esquerdo
+## da top bar abre a GUI pela porta única elite-abre-rede, SEM o
+## terminal connmanctl de queda. O craft-net caseiro e o
 ## nm-connection-editor de era saíram da árvore no MESMO commit.
 connman
+connman-gtk
 blueman
 
-## E195 T3 — O SNAPSHOTS É O TIMESHIFT OFICIAL (a diretriz do princípio
-## 2: pacote REAL da comunidade — o craft-snap caseiro de E194-b morreu
-## com o binário): o timeshift 26.x de repo oficial [extra] entrega o
-## gerenciador GTK COMPLETO (criar, agendar e restaurar snapshots Btrfs
-## — o menu "Snapshots" abre o timeshift-gtk pelo craft-root-gui de
-## sempre; ZERO código próprio da casa na ponta). O snapper/grub-btrfsd
-## da infraestrutura de boot seguem vivos como sempre (o
-## craft-rollback continua o resgate de era).
-timeshift
+## E195 T3 → E198 T1 — O SNAPSHOTS É O BTRFS-ASSISTANT (a bancada
+## 1.0-115 fotografou o timeshift de era prometendo o que o menu não
+## entregava): o btrfs-assistant 3.x de repo oficial [extra] é o par DO
+## SNAPPER de sempre — gerencia subvolumes, snapshots e restauração
+## pela GUI Qt COMPLETA (o menu "Snapshots" abre o btrfs-assistant
+## pelo craft-root-gui de sempre com o fio Wayland do dono; ZERO
+## código próprio da casa na ponta — e a lógica do snapper segue
+## INTOCADA, um rei só no motor). O grub-btrfsd da infraestrutura de
+## boot segue vivo como sempre (o craft-rollback continua o resgate de
+## era).
+btrfs-assistant
 
 ## ── E151 · O FIM DO XORG OCIOSO E DO UDISKIE PYTHON (o debloat extremo,
 ##    a diretriz do dono) ──

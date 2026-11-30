@@ -186,16 +186,18 @@
     <item label="Limpeza">
       <action name="Execute" command="foot -T 'Limpar o sistema' -e craft-clean" />
     </item>
-    <!-- E191 T4 → E194-b T4 → E195 T3 — O SNAPSHOTS É O TIMESHIFT
-         OFICIAL (a diretriz do princípio 2: pacote REAL da comunidade —
-         o craft-snap caseiro de E194-b morre com o binário; o timeshift
-         26.x de repo oficial [extra] entrega o gerenciador GTK COMPLETO
-         para criar, agendar e restaurar snapshots Btrfs SEM código
-         próprio) pelo craft-root-gui de sempre (o pkexec timeshift-gtk
-         na ponte do dono — o root veste a GUI NA SESSÃO certa). O
-         rótulo "Snapshots" (9) veste a lei dos 16 da casa. -->
+    <!-- E191 T4 → E194-b T4 → E195 T3 → E198 T1 — O SNAPSHOTS É O
+         BTRFS-ASSISTANT (a bancada 1.0-115 fotografou o gerenciador de
+         era prometendo o que não entregava: o par agora é o
+         PAR DO SNAPPER, o btrfs-assistant de repo oficial [extra],
+         nascido na MESMA transação do elite-system pelo depends= —
+         subvolumes, snapshots e restauração SEM código próprio) pelo
+         craft-root-gui de sempre com o FILO DE WAYLAND do dono (o
+         WAYLAND_DISPLAY/XDG_RUNTIME_DIR/DISPLAY repassados: o PyQt
+         abre NA SESSÃO certa, nunca silencioso). O rótulo "Snapshots"
+         (9) veste a lei dos 16 da casa. -->
     <item label="Snapshots">
-      <action name="Execute" command="craft-root-gui timeshift-gtk" />
+      <action name="Execute" command="craft-root-gui btrfs-assistant" />
     </item>
     <item label="Telas">
       <action name="Execute" command="wdisplays" />

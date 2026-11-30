@@ -728,6 +728,18 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 s.mesa = n.max(1);
             }
             update_indicators(&st.borrow());
+            // E198 T5 — O RESSYNC DA VOLTA DA MESA (a bancada 1.0-115
+            // fotografou o brave-origin órfão ao voltar de 2/3/4 → 1:
+            // o modelo é 100% PUSH e o quadro que a mesa nova pede é o
+            // que o daemon JÁ publicou — mas o guard de lançamento de
+            // era podia ter expirado solto e o mapeamento nunca vestiu).
+            // O verbo Snapshot PEDE o quadro FRESCO ao daemon
+            // (boas_vindas de novo: Windows + Workspace), o
+            // sync_dynamic re-avalia a cobertura com o CANÔNICO novo e
+            // o ícone do navegador re-veste o pin de sempre. Idempotente
+            // por natureza (o diff-guard come o eco: conjunto igual =
+            // zero remontagem).
+            pede_verbo(st, elite_core::BusReq::Snapshot);
         }
         Msg::Sinal(sig) => {
             // 1.0-110 T1 — o veredito do CANO (o handler cru guardou o

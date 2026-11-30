@@ -184,6 +184,25 @@ pub fn near_match(a: &str, c: &str) -> bool {
     false
 }
 
+/// E198 T5 — O CANÔNICO DE APP_ID DA CASA (a bancada 1.0-115
+/// fotografou: `raw entrou: brave-origin` + `guard liberado:
+/// brave-browser.desktop morreu sem mapear` — o PACOTE da casa chama
+/// o binário de brave-origin e o .desktop é o brave-browser.desktop
+/// de sempre: o app_id vivo diverge do desktop-id por UM hífen e
+/// nenhuma gramática de era (exata/stem/near) casava os dois — o
+/// ícone ficava ÓRFÃO e o guard do lançamento expirava solto ao
+/// voltar das mesas 2/3/4). O dicionário canônico casa o par em
+/// TODAS as comparações da dock: a janela do navegador VESTE o pin de
+/// sempre e o foco acha a janela EXISTENTE (nunca uma instância
+/// nova). A régua é a norma de sempre + o par nomeado.
+pub fn canon(id: &str) -> String {
+    let n = norm(id);
+    match n.as_str() {
+        "brave-origin" => "brave-browser".to_string(),
+        _ => n,
+    }
+}
+
 /// O STEM de um app_id composto ("org.xfce.Thunar" → "thunar"; vazio
 /// para id vazio).
 pub fn stem_of(app_id: &str) -> &str {
@@ -208,11 +227,11 @@ pub fn windows_of_key(
     // E134 — o casamento NASCE NORMALIZADO ('_' == '-'): hydra_plus
     // casa hydra-plus em TODAS as formas (exato, stem, near) — o
     // agrupamento de pin + aberto em UM só ícone é a ordem do dono.
-    let cands: Vec<String> = candidates.iter().map(|c| norm(c)).collect();
+    let cands: Vec<String> = candidates.iter().map(|c| canon(c)).collect();
     let name = norm(display_name.trim());
     let mut out = Vec::new();
     for w in snap.windows.values() {
-        let a = norm(&w.app_id);
+        let a = canon(&w.app_id);
         // E195-b T3 — O TÍTULO É LAZY (a diretriz byte a byte: o título
         // da janela só veste a norma QUANDO o fallback por nome pode
         // conversar — no strict ele NUNCA nasce, um aloc a menos por
@@ -247,10 +266,10 @@ pub fn windows_of_key(
 pub fn raw_windows(snap: &Snapshot, key: &str, strict: bool) -> Vec<u64> {
     // E134 — a norma do travessão ('_' == '-') vale TAMBÉM no raw: a
     // janela "hydra-plus" veste a chave "hydra_plus" que o comm cravou
-    let k = norm(key);
+    let k = canon(key);
     let mut out = Vec::new();
     for w in snap.windows.values() {
-        let a = norm(&w.app_id);
+        let a = canon(&w.app_id);
         let stem = norm(stem_of(&a));
         // o RAW é EXATO por desenho (a lei E130 do botão cru): o app_id
         // inteiro OU o stem — o near_match de subdomínio ('kolunmi'
@@ -301,12 +320,14 @@ pub fn cycle_next(snap: &Snapshot, wids: &[u64], last_act: Option<u64>) -> Optio
 /// casa o app_id: exato OU contenção com fronteira (a mesma gramática).
 pub fn key_mapped(snap: &Snapshot, key: &str) -> bool {
     // E134 — a norma do travessão aqui também (hydra_plus mapeia)
-    let stem = norm(key.strip_suffix(".desktop").unwrap_or(key));
+    // E198 T5 — o CANÔNICO veste (brave-origin.desktop ↔ janela
+    // brave-origin ↔ pin brave-browser.desktop: o guard VÊ o mapeamento)
+    let stem = canon(key.strip_suffix(".desktop").unwrap_or(key));
     if stem.is_empty() {
         return false;
     }
     for w in snap.windows.values() {
-        let a = norm(&w.app_id);
+        let a = canon(&w.app_id);
         if !a.is_empty() && (a == stem || near_match(&a, &stem)) {
             return true;
         }
@@ -347,6 +368,57 @@ mod tests {
             WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: None },
             WindowInfo { id: 12, app_id: "thunar".into(), title: Some("Arquivos — a|b|c".into()), focused: false, minimized: true, fullscreen: true, desk: None },
         ]
+    }
+
+    // ── E198 T5 — O CANÔNICO DO NAVEGADOR DA CASA ──────────────────────
+
+    #[test]
+    fn e198_o_canonico_casa_o_brave_origin_no_pin_de_sempre() {
+        // A EVIDÊNCIA DA BANCADA 1.0-115: 'raw entrou: brave-origin' +
+        // 'guard liberado: brave-browser.desktop morreu sem mapear' — o
+        // pacote da casa chama o binário de brave-origin e o .desktop é
+        // o brave-browser.desktop de sempre; o app_id vivo diverge do
+        // desktop-id por UM hífen e nenhuma gramática de era casava os
+        // dois. O canônico veste TODAS as vias:
+        let brave = vec![WindowInfo {
+            id: 70,
+            app_id: "brave-origin".into(),
+            title: Some("Brave".into()),
+            focused: true,
+            minimized: false,
+            fullscreen: false,
+            desk: None,
+        }];
+        let snap = de_bus_windows(&brave);
+        // (a) o GUARD do lançamento vê o mapeamento (a janela viva
+        // casa o pin brave-browser.desktop — o guard nunca expira solto)
+        assert!(
+            key_mapped(&snap, "brave-browser.desktop"),
+            "o guard do brave-browser.desktop VÊ a janela brave-origin"
+        );
+        // (b) a COBERTURA do pin: a janela casa os candidatos do
+        // .desktop de sempre (nunca vira raw órfão)
+        let wids = windows_of_key(&snap, &["brave-browser".to_string()], "Brave", true);
+        assert_eq!(wids, vec![70], "a janela brave-origin é coberta pelo pin de sempre");
+        // (c) o RAW também casa na volta (a chave canônica foca a MESMA
+        // janela — o clique nunca abre instância nova)
+        assert_eq!(raw_windows(&snap, "brave-origin", true), vec![70]);
+        // (d) o canônico é a norma de sempre + o par da casa em
+        // QUALQUER grafia (nada muda para os outros)
+        assert_eq!(canon("Brave_Origin"), "brave-browser");
+        assert_eq!(canon("foot"), "foot");
+        // (e) e o upstream (app_id brave-browser) segue casando (o
+        // canônico NÃO estreita a gramática — só soma o par da casa)
+        let upstream = de_bus_windows(&[WindowInfo {
+            id: 71,
+            app_id: "brave-browser".into(),
+            title: Some("Brave".into()),
+            focused: false,
+            minimized: false,
+            fullscreen: false,
+            desk: None,
+        }]);
+        assert!(key_mapped(&upstream, "brave-browser.desktop"));
     }
 
     #[test]

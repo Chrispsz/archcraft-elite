@@ -131,17 +131,13 @@
 /* E194 T6 — O BRANCO DO OFF (a diretriz: o ícone BRANCO no OFF lê-se
  * de longe; o .on veste o ROXO @elite-accent no assento inteiro + o
  * ícone aceso — o interruptor de 1 clique fala os DOIS estados) */
+/* E198 T3 — O GLIFO ÚNICO LIMPO (a bancada 1.0-115 fotografou o glifo
+ * duplo/sobreposto: o BADGE quadrado de assento + o ícone dentro
+ * liam-se como DOIS glifos — o interruptor de 1 clique vira UM ícone
+ * só: OFF o branco de sempre, ON o ACENTO no PRÓPRIO glifo pela regra
+ * genérica `button.on image` (E194 T7 — o MESMO assento aceso dos
+ * disparadores de menu; o quadrado de fundo de era MORRE). */
 #barbox #gamebtn image { color: @elite-text-bright; }
-/* 1.0-110 T5 — O BADGE ROXO DO MODO DE JOGO (a diretriz: acender
- * ícone/badge na barra enquanto o modo vive): a classe .on veste o
- * acento na SUPERFÍCIE do assento — o ícone branco lê-se DE LONGE e o
- * badge é o assento INTEIRO aceso, não só o glifo pequeno). */
-#barbox #gamebtn.on image { color: @elite-text-bright; }
-#barbox #gamebtn.on {
-  background: @elite-accent;
-  border-radius: 8px;
-  transition: background 140ms ease;
-}
 /* E194 T4 — A CONEXÃO ATIVA LÊ-SE NO ÍCONE DA REDE (a diretriz:
  * priorizar a conexão ativa — cabo OU Wi-Fi — com o ícone ILUMINADO em
  * branco quando conectado via cabo, com sinal quando em Wi-Fi e
@@ -163,6 +159,11 @@
 #barbox separator {
   background: @elite-border;
   min-width: 1px;
+  /* E198 T5 — O CORPO DO DIVISOR (a bancada 1.0-115 leu o divisor sem
+   * min-height como um PONTO residual de 1px no vão: o divisor é LINHA —
+   * 12px de corpo vertical lê-se como grupo, nunca como pixel solto; o
+   * divisor de sessão sem contador desce por set_visible no build) */
+  min-height: 12px;
   margin: 6px 6px;
 }
 

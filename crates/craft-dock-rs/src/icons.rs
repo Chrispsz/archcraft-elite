@@ -851,7 +851,11 @@ pub fn resolve_desktop<'a>(
     entries: &'a [DesktopEntry],
     key: &str,
 ) -> Option<&'a DesktopEntry> {
-    let c = key.to_lowercase();
+    // E198 T5 — O CANÔNICO DA CASA veste a busca (a rota raw de um
+    // app_id brave-origin acha o brave-browser.desktop de sempre: a
+    // gramática exata/stem/near de era nunca casava o par de UM
+    // hífen — ver sock::canon)
+    let c = crate::sock::canon(key);
     if c.is_empty() {
         return None;
     }

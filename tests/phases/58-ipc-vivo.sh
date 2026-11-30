@@ -160,7 +160,7 @@ file_has "menu: o carimbo ✓ na opção SALVA da auto-suspensão (o dono vê on
 file_has "menu: o carimbo ✓ no estado do modo de jogo" "elite/airootfs/usr/local/bin/craft-game" '✓ Ativo'
 file_has "css: o pick veste a borda lilás e os cantos 14px (a paridade com #menuwin)" "crates/elite-core/assets/theme.css" 'border-radius: 14px'
 file_has "css: o TEXTO ESCURO em todo estado destacado do pick (o contraste legível)" "crates/elite-core/assets/theme.css" 'row:selected button'
-file_has "css: o badge roxo do modo de jogo (a classe .on acende o assento)" "crates/elite-core/assets/theme.css" '#gamebtn.on'
+file_has "css E198: o glifo do jogo é ÚNICO e limpo (o quadrado de fundo de era morre — o .on veste o acento no ícone pela regra genérica)" "crates/elite-core/assets/theme.css" 'E198 T3 — O GLIFO ÚNICO LIMPO'
 file_has "css: a micro-animação da pílula (140ms SÓ opacity — GPU-friendly)" "crates/elite-core/assets/theme.css" '.faixa-nova'
 file_has "pick: a busca some SEM reservar espaço quando a lista é curta (≤8)" "crates/craft-tools/src/bin/craft-pick.rs" 'itens.len() <= 8'
 file_has "menu-camada: o teclado SOB DEMANDA (o Exclusive de era bloqueava Backspace/Ctrl+V)" "crates/craft-tools/src/lib.rs" 'KeyboardMode::OnDemand'

@@ -17,10 +17,16 @@
 #      UM mecanismo só, não N remendos por app.
 #   2. ESTE BIN é o LANÇADOR ÚNICO da casa para GUI root: `craft-root-gui
 #      <cmd> [args…]` — via pkexec, com GDK_BACKEND=x11, DISPLAY
-#      preservado, WAYLAND_DISPLAY REMOVIDO (o root não usa o socket do
-#      dono — a GDK do root morre no wayland-0 0700; o XWayland é a ponte
-#      dele) e XAUTHORITY quando precisar. O elite-gparted vira ponte
-#      fina para AQUI (um mecanismo só); os .desktop de root da casa
+#      preservado e XAUTHORITY quando precisar. O XWayland é a ponte da
+#      GDK do root (a GDK de era morria no wayland-0 0700 — o X11 é a
+#      prova de sempre). E198 T1: o FILO DE WAYLAND para o QT — o
+#      WAYLAND_DISPLAY VIAJA com o socket VIVO do dono (o PyQt do
+#      btrfs-assistant abre NATIVO quando o plugin dele existe; o root
+#      fala o socket do dono por DAC_OVERRIDE — o 0700 bloqueia o OUTRO
+#      usuário, nunca o root) e o XDG_RUNTIME_DIR/DISPLAY seguem
+#      EXPLÍCITOS na vestimenta (o pkexec entrega um env LIMPO: o que
+#      não é nomeado não atravessa). O elite-gparted vira ponte fina
+#      para AQUI (um mecanismo só); os .desktop de root da casa
 #      (gparted e o que vier) roteiam TODOS por este bin.
 #   3. E194 T1 — O DISPLAY É DO DONO: a evidência do dump (o XWayland do
 #      labwc sobe em :1 do dono ENQUANTO :0 pertence ao SDDM) matou o
@@ -190,13 +196,26 @@ fi
 
 # ── A VESTIMENTA: cada variável viaja EXPLÍCITA (o pkexec entrega um
 # ambiente LIMPO — o que não é nomeado não atravessa) e só entra na lista o
-# valor NÃO-VAZIO. WAYLAND_DISPLAY NÃO VIAJA (o root não usa o socket do
-# dono — 0700; o GDK_BACKEND=x11 veste a GDK na ponte do XWayland). A
-# montagem é por PREPEND em ordem reversa: $@ nasce os argumentos do
-# usuário e cada peça entra NA FRENTE (um só set -- por peça).
+# valor NÃO-VAZIO. O GDK_BACKEND=x11 veste a GDK na ponte do XWayland de
+# sempre (a GTK do root no socket do dono é a morte documentada da E192);
+# o WAYLAND_DISPLAY E198 T1 é o FILO DO QT (o PyQt do btrfs-assistant
+# prefere o nativo quando o plugin existe — e o root fala o socket do
+# dono por DAC_OVERRIDE; SEM plugin o Qt cai na ponte xcb do DISPLAY,
+# nunca silencioso). A montagem é por PREPEND em ordem reversa: $@ nasce
+# os argumentos do usuário e cada peça entra NA FRENTE (um só set -- por
+# peça).
+# E198 T1 — O fio de Wayland SÓ viaja com o SOCKET VIVO no runtime do
+# dono (o env de uma sessão morta é mentira — a MESMA régua do DISPLAY
+# acima: o nome sozinho não é prova, o socket no chão é).
+WAYL="${WAYLAND_DISPLAY:-}"
+if [ -n "$WAYL" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] \
+   && [ ! -S "$XDG_RUNTIME_DIR/$WAYL" ]; then
+    WAYL=""
+fi
 set -- "$ALVO" "$@"
 [ -n "$XA" ]                   && set -- "XAUTHORITY=$XA" "$@"
 [ -n "$DISP" ]                 && set -- "DISPLAY=$DISP" "$@"
+[ -n "$WAYL" ]                 && set -- "WAYLAND_DISPLAY=$WAYL" "$@"
 set -- "GDK_BACKEND=x11" "$@"
 [ -n "${XDG_SESSION_TYPE:-}" ] && set -- "XDG_SESSION_TYPE=$XDG_SESSION_TYPE" "$@"
 [ -n "${XDG_RUNTIME_DIR:-}" ]  && set -- "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "$@"

@@ -259,7 +259,7 @@ file_has "bar E195-b T2: o ganho do MIC no passo de 5% (a simetria com a saída 
 file_has "docs E195-b T4: o REGISTRO VIVO do 1.0-113 na constituição (E195 + E195-b no MESMO número — o precedente do clobber na testing)" "AGENTS.md" 'Dose 1.0-112 → 1.0-113'
 file_has "docs E195-b T4: a seção E195-b no doc de release (a rede inteligente, os 3 gestos, a auditoria e o rustdoc no MESMO 113)" "docs/releases/1.0-113.md" '## E195-b — O Complemento'
 file_has "docs E195-b T4: o README reflete a arquitetura FINAL (ConnMan na porta — o iwgtk de era saiu)" "README.md" 'connman-gtk'
-file_has "docs E195-b T4: o Timeshift oficial no README do Snapshots (ZERO código próprio na ponta)" "README.md" 'Timeshift oficial'
+file_has "docs E195-b T4 → E198 T1: o Btrfs Assistant no README do Snapshots (o par do snapper — ZERO código próprio na ponta, nascido na MESMA dose)" "README.md" 'Btrfs Assistant'
 file_has "docs E195-b T4: o núcleo puro da barra documentado em rustdoc (a lei do degrau — o módulo //!)" "crates/craft-bar-rs/src/state.rs" '//! O NÚCLEO PURO da barra'
 file_has "docs E195-b T4: a fundação documentada em rustdoc (os contratos que cruzam o bus.sock)" "crates/elite-core/src/lib.rs" '//! elite-core'
 file_has "net: o toggle de 1 clique do jogo veste o MESMO motor do CLI (governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
@@ -322,8 +322,8 @@ file_hasnt "menu: o item Modo de jogo SAI (o toggle de 1 clique vive na barra)" 
 # o timeshift de [extra] decide NA
 # HORA: o assistente instalado abre pelo craft-root-gui, o padrão lista o
 # snapper real, a raiz não-Btrfs ganha aviso claro)
-file_has "menu E194-b/E195: Snapshots abre SEMPRE (o timeshift oficial de [extra] — nunca mais falha silenciosa)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui timeshift-gtk"'
-file_hasnt "menu E194-b/E195: o sh -c do btrfs-assistant de era MORREU (a porta é o timeshift oficial)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command -v btrfs-assistant'
+file_has "menu E195→E198: Snapshots abre o BTRFS-ASSISTANT pelo craft-root-gui (o par do snapper — pacote de [extra] na MESMA transação da dose)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui btrfs-assistant"'
+file_hasnt "menu E198: o timeshift de era NÃO VOLTA ao cardápio (a coroa trocou de mão)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'timeshift'
 file_has "menu E191: Telas pela FERRAMENTA dedicada (wdisplays — SEM Hz no rótulo)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" '<action name="Execute" command="wdisplays" />'
 file_has "menu: a Auto-suspensão roda NATIVA (craft-idle menu — sem foot)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" "command=\"craft-idle menu\""
 # 1.0-105 — a forma do foot (com espaço) é a bandeira do seletor: o -T
@@ -359,7 +359,7 @@ file_has "build E195: a regra do sono VIAJA no pacote (pk_install veste o arquiv
 file_has "build E195: o MESTRE do sono viaja idem (o cinto E150 do rig vivo)" "$BS" 'files/usr/local/share/elite/polkit/50-elite-power.rules'
 file_has "belt E195: o post-upgrade ENTREGA a regra do sono (ausente nasce · divergente renova · igual no-op)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_PK50_SRC'
 # E195 T6 — o acabamento da janela Auto-suspensão + o toast do print
-file_has "pick E195: a janela COMPACTA da lista curta (largura do conteúdo · altura natural — o vazio de era morre)" "crates/craft-tools/src/bin/craft-pick.rs" 'win.set_default_size(largura, -1)'
+file_has "pick E195→E198: a janela COMPACTA da lista curta (largura do CONTEÚDO MEDIDO · altura natural — o vazio de era morre, o chute 9px/char idem)" "crates/craft-tools/src/bin/craft-pick.rs" 'win.set_default_size(nat.clamp(360, 720), -1)'
 file_has "shot E195: o toast discreto do print (ID fixo -r + o app da casa no -a)" "$AIROOTFS/usr/local/bin/craft-shot" "-r 7474"
 # T6 (herança): o verbo nativo Suspend(false) + o lock no retorno já são lei
 file_has "suspend E190/E195: o verbo nativo Suspend(false) com a queda honesta systemctl (a regra do sono veste o CAMINHO)" "crates/elite-daemon/src/idle.rs" '"Suspend", &(false)'
@@ -417,7 +417,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 115 (elite-system 1.0-115 — O HOTFIX PÓS-BANCADA: os achados do dump-114-completo curados na raiz — timeshift em depends, chaveiro julgado pela saúde antes do selo, o par /etc/xdg/swaync do belt, a auto-cura sintática do autostart, o OnlineCheckMode de um fôlego, o GID do polkitd e o xhost do dono; lei E41 no MESMO commit)" "$BS" 'pkgrel=115'
+file_has "build.sh: o pkgrel da dose é 116 (elite-system 1.0-116 — O HOTFIX DE BANCADA: as seis curas do dump da 1.0-115 — o btrfs-assistant do Snapshots, o connman-gtk de fonte pinada, o modo de jogo e o calendário honestos, o MPRIS que não some na pausa, a dock colada com o brave-origin mapeado e a higiene da top bar + o chaveiro .gpg; lei E41 no MESMO commit)" "$BS" 'pkgrel=116'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -527,7 +527,7 @@ file_line_exact "pkg E195: o connman de [extra] entra na ISO (o dono novo do lin
 file_line_exact "pkg E195: o NetworkManager sai da ISO INTEIRO (packages.remove com voz)" "elite/packages.remove" 'networkmanager'
 file_line_exact "pkg E195: o applet do NM sai junto" "elite/packages.remove" 'network-manager-applet'
 file_line_exact "pkg E195: o iwgtk da stack de era sai junto (não fala ConnMan)" "elite/packages.remove" 'iwgtk'
-file_has "depends E195: o connman é depends= do elite-system (a rede chega na MESMA transação da dose; E197: o timeshift junto — o menu Snapshots tem o binário no rig do canal)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman timeshift)'
+file_has "depends E195→E198: o connman é depends= do elite-system (a rede chega na MESMA transação da dose; E198: o btrfs-assistant do Snapshots e o connman-gtk de fonte pinada juntos)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant connman-gtk)'
 file_has "container E195: o cinto do canal instala o connman (o nm-applet de era sai do container)" ".ci/build.sh" 'connman'
 file_hasnt "build E195: o network-manager-applet NÃO VOLTA no cinto do canal" ".ci/build.sh" 'network-manager-applet'
 # 1.0-108 — A EVIDÊNCIA DO RIG 1.0-107.3: o botão Aplicativos abria o
@@ -1080,7 +1080,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E195: o depends da dose (o fastfetch do card + o connman do link — o nm-applet de era saiu; E197: o timeshift do Snapshots entra)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman timeshift)'
+file_has "pkg E195→E198: o depends da dose (o fastfetch do card + o connman do link; E198: o btrfs-assistant + o connman-gtk)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant connman-gtk)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1442,7 +1442,7 @@ file_has "bar E195: o tooltip do MICROFONE com o percentual real ('Microfone · 
 file_has "mpris E195: A PÍLULA VIVE COM O DONO D-BUS (o Stopped de transição veste o ⏸ — só o dono fechando oculta)" "crates/elite-daemon/src/mpris.rs" 'A PÍLULA VIVE COM O DONO D-BUS'
 file_has "mpris E195: o cache SOBREVIVE ao dict vazio (o veredito LIMPA de era morre com o FIM É FIM)" "crates/elite-daemon/src/mpris.rs" 'O CACHE NÃO MORRE COM O STOPPED'
 file_has "mpris E195: o GetAll FUNDE com o cache (a MESMA lei do sinal — leitura única de verdade)" "crates/elite-daemon/src/mpris.rs" 'funde_track(player, raw)'
-file_has "game E195: a cor muda NO MESMO CLIQUE (o flip otimista veste o assento e o fio confirma)" "crates/craft-bar-rs/src/ui.rs" 'if btn.has_css_class("on") {'
+file_hasnt "game E195→E198: o flip otimista MORRE (o clique pede pelo BUS — só o fio GameMode veste o assento, nunca o gesto adivinha)" "crates/craft-bar-rs/src/ui.rs" 'has_css_class'
 file_has "bar E195: o gamepad mora no GRUPO DO SISTEMA (depois do divisor — a pílula MPRIS imediatamente à esquerda)" "crates/craft-bar-rs/src/ui.rs" 'o gamepad abre o GRUPO DO SISTEMA'
 file_has "bar E195: a largura CONFORTÁVEL da pílula (34 chars — título/artista + contador mm:ss)" "crates/craft-bar-rs/src/state.rs" 'chars().count() > 34'
 # T5 — O MPRIS FIXO NO CLIQUE + O CONTADOR mm:ss / AO VIVO (o bug
@@ -1512,13 +1512,13 @@ file_has "reconf E194-b: o SIGUSR2 na craft-bar-rs viva (a barra relê a folha m
 # T4 → E195 T3 — O SNAPSHOTS É O TIMESHIFT OFICIAL (a diretriz do
 #      princípio 2: o craft-snap caseiro morre com o binário — o item do
 #      menu abre o gerenciador GTK COMPLETO da comunidade pelo root-gui):
-file_has "menu E195: Snapshots abre o TIMESHIFT oficial pelo craft-root-gui (criar/agendar/restaurar Btrfs — sem código próprio)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui timeshift-gtk"'
+file_has "menu E195→E198: Snapshots abre o BTRFS-ASSISTANT pelo craft-root-gui (subvolumes/snapshots do snapper — sem código próprio)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui btrfs-assistant"'
 file_hasnt "menu E195: o craft-snap NÃO VOLTA no item (o lançador caseiro morreu)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-snap"'
 file_hasnt "tree E195: o craft-snap.rs NÃO VOLTA (o bin morreu com o wrapper)" "crates/craft-tools/src/bin" 'craft-snap.rs'
 file_hasnt "toml E195: o [[bin]] craft-snap NÃO VOLTA na esteira" "crates/craft-tools/Cargo.toml" 'name = "craft-snap"'
-file_line_exact "pkg E195: o timeshift de [extra] entra na ISO (o gerenciador completo da comunidade)" "$PKG" 'timeshift'
+file_line_exact "pkg E195→E198: o btrfs-assistant de [extra] entra na ISO (o par do snapper — o gerenciador Qt completo da comunidade)" "$PKG" 'btrfs-assistant'
 file_hasnt "pkg E195: a VEDAÇÃO de timeshift NÃO VOLTA no packages.remove (o rei é o timeshift oficial)" "elite/packages.remove" '^timeshift$'
-file_has "build E195: o timeshift-gtk chega como depends= do elite-system? NÃO — pacote da ISO (packages.add veste a gaveta e o menu chama o bin)" "elite/packages.add" 'timeshift'
+file_has "build E195→E198: o btrfs-assistant entra na ISO (packages.add veste a gaveta E o depends= entrega no rig)" "elite/packages.add" 'btrfs-assistant'
 # T5 — O TECLADO SOB DEMANDA + O HOVER DE COR ÚNICA:
 file_has "pick E194-b: a janela_camada dos seletores veste o ONDEMAND (a mesma guarda is-active dos menus ancorados)" "crates/craft-tools/src/lib.rs" 'pub fn janela_camada'
 file_has "css E194-b: O HOVER DE COR ÚNICA com TEXTO CLARO (o grafite @elite-surface + o #f8fafc por cima — 10.26:1 AAA)" "crates/elite-core/assets/theme.css" '#pickwin list row:hover { background: @elite-surface; }'
@@ -1571,17 +1571,17 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197: timeshift em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'fastfetch connman timeshift)'
+file_has "build E197→E198: btrfs-assistant + connman-gtk em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'fastfetch connman btrfs-assistant connman-gtk)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
-file_has "ci E197: o timeshift NO CINTO dos DOIS ramos do preflight (a linha de install com recuo — não o depends)" ".ci/build.sh" '        connman timeshift'
+file_has "ci E197→E198: o btrfs-assistant + o toolchain do connman-gtk NO CINTO dos DOIS ramos do preflight (a linha de install com recuo — não o depends)" ".ci/build.sh" '        meson ninja gtk3 connman btrfs-assistant'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
 #      enganava o [ -f ] e o stamp de 24h prendia a cura para sempre):
-file_has "keys E197: o LIMIAR de 1024 bytes no craft-fix-keys (o stub nunca mais passa por vivo — o [ -f ] de era nunca viu o conteúdo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '-lt 1024 ] && _kb_vazio=1'
+file_has "keys E197→E198: o LIMIAR de 1024 nos DOIS anéis no craft-fix-keys (o stub nunca passa por vivo — o .gpg de era era julgado pela existência)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam" -lt 1024 ] && [ "$_kb_g_tam" -lt 1024 ]'
 file_has "keys E197: a SAÚDE julgada ANTES do selo (o stamp de um dia com rede verde não mascara o anel doente)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'SAÚDE É JULGADA ANTES DO SELO'
 file_has "keys E197: o guard de 24h SÓ veste sobre chaveiro SAUDÁVEL" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'if [ "$_kb_vazio" != 1 ] && [ $((now - last)) -lt 86400 ]'
 file_has "keys E197: o SELO SÓ COME COM O ANEL GORDO (o -Sy prova a REDE, nunca o ANEL — o juízo final é o tamanho)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'SELO SÓ COME COM O ANEL GORDO'
 file_has "keys E197: o selo medido DEPOIS da cura (o tamanho re-lido no chão)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_tam2'
-file_has "dose E197: o LIMIAR de 1024 no garante_keyring do elite-dose (a mesma régua da 5ª camada)" "$AIROOTFS/usr/local/bin/elite-dose" '-lt 1024 ] && _kbx_vazio=1'
+file_has "dose E197→E198: o LIMIAR de 1024 nos DOIS anéis no garante_keyring do elite-dose (a mesma régua, o .gpg julgado pelo tamanho)" "$AIROOTFS/usr/local/bin/elite-dose" '[ "$_kbx_tam" -lt 1024 ] && [ "$_kbg_tam" -lt 1024 ]'
 # T3 — O SWAYNC 0.12.6 COM A DUPLA DEFAULT NO CHÃO (o crash-loop
 #      'COULD NOT FIND CSS FILE!' mesmo com --config/--style no $HOME):
 file_has "swaync E197: o /etc/xdg/swaync RESTAURADO na dose (o par default nasce do belt — a gramática E150)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'O /ETC/XDG/SWAYNC RESTAURADO'
@@ -1608,8 +1608,62 @@ file_has "polkit E197: o GID do polkitd vestido na transação idem (transação
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E197: o banner fala ConnMan (o NM morreu com o E195 — o papel não mente)" "crates/elite-daemon/src/main.rs" 'ConnMan por evento'
-file_has "bar E197: o banner 1.0-115 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-115 — a barra EVENT-DRIVEN'
-file_has "bar E197: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.115"'
+file_has "bar E197→E198: o banner 1.0-116 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-116 — a barra EVENT-DRIVEN'
+file_has "bar E197→E198: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.116"'
+
+
+# ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
+# ══ 1.0-115: btrfs-assistant, connman-gtk, jogo/calendário, MPRIS, ══
+# ══ dock/brave-origin e a higiene da top bar + o chaveiro .gpg ══
+
+# ── T1 — O SNAPSHOTS É O BTRFS-ASSISTANT (o par do snapper) ──────────
+file_has "build E198 T1: o menu.xml VIVO migra o timeshift de era na DOSE (backup .bak-elite-ba — o skel é absent-only)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'menu.xml.bak-elite-ba'
+file_has "build E198 T1: a migração idem na TRANSAÇÃO (a porta que TODO -Syu cruza)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'menu.xml.bak-elite-ba'
+file_has "rootgui E198 T1: o FILO DE WAYLAND do Qt (o WAYLAND_DISPLAY só viaja com o SOCKET VIVO do dono — o btrfs-assistant abre nativo)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'WAYLAND_DISPLAY=$WAYL'
+file_has "rootgui E198 T1: o fio SÓ veste com o socket no chão (o env de sessão morta é mentira — a régua do DISPLAY)" "$AIROOTFS/usr/local/bin/craft-root-gui" '[ ! -S "$XDG_RUNTIME_DIR/$WAYL" ]'
+
+# ── T2 — O CONNMAN-GTK DE FONTE PINADA (o AUR-ONLY nasce no build) ──
+file_has "build E198 T2: o PIN do connman-gtk (commit vendado — a escola pywal/wlrctl, tarball de commit é imutável)" ".ci/build.sh" 'CONNMAN_GTK_PIN="b72c6ab3bb19c07325c8e659902b046daa23c506"'
+file_has "build E198 T2: o pacote na FILA do makepkg ANTES do elite-system" ".ci/build.sh" 'PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl connman-gtk elite-system)'
+file_has "build E198 T2: o canal também pare o par (elite-system precisa do depends no container)" ".ci/build.sh" 'PKG_LIST=(connman-gtk elite-system)'
+file_has "build E198 T2: o pacman -U veste o AMBIENTE de build (a lei E75.1 satisfeita à mão — o AUR-ONLY não está nos repos)" ".ci/build.sh" 'pacman -U --noconfirm /var/cache/elite-local/connman-gtk-*.pkg.tar.zst'
+file_has "canal E198 T2: o connman-gtk entra no db e sobe como ASSET (o padrão brave — a MESMA dose entrega a GUI)" ".github/workflows/publish-packages.yml" 'connman-gtk-*.pkg.tar.zst'
+file_has "canal E198 T2: a dieta da loja cobre o pacote novo (uma versão só no ar)" ".github/workflows/publish-packages.yml" 'for nm in elite-system brave-origin connman-gtk; do'
+file_has "rede E198 T2: a porta única fala da dose (o yay de era era o único caminho)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'depends= do elite-system'
+
+# ── T3 — O MODO DE JOGO E O CALENDÁRIO HONESTOS ─────────────────────
+file_has "bar E198 T3: o clique do jogo PEDE PELO BUS (o estágio real volta pelo fio GameMode — o flip otimista de era mentia)" "crates/craft-bar-rs/src/ui.rs" 'pede_jogo(&bus, elite_core::GameCmd::Toggle)'
+file_has "bar E198 T3: o DIREITO desliga NA HORA (a promessa de era sem handler — um verbo, uma verdade)" "crates/craft-bar-rs/src/ui.rs" 'pede_jogo(&bus, elite_core::GameCmd::Off)'
+file_has "bar E198 T3: o fóssil do pill waybar MORREU na barra (a METADE do glifo duplo)" "crates/craft-bar-rs/src/ui.rs" 'O SIGRTMIN+8 MORREU'
+file_has "bar E198 T3: o parser do JSON de era sepultado COM VOZ (o eco do glifo Nerd que a fonte não tinha)" "crates/craft-bar-rs/src/state.rs" 'O JSON_TEXT DO WAYBAR MORREU COM O PILL'
+file_has "bar E198 T3: o calendário veste SÓ o botão do MEIO no gesture (o 1 é do clicked — o toggle duplo do capture morre)" "crates/craft-bar-rs/src/ui.rs" 'O ELSE DE ERA ENGOLIA O BOTÃO 1'
+
+# ── T4 — O MPRIS QUE NÃO SOME NA PAUSA ───────────────────────────────
+file_has "mpris E198 T4: o CAMPO VAZIO não vence o cache (o Previous da 1ª faixa não mata a ficha — a cascata morre)" "crates/elite-daemon/src/mpris.rs" '.filter(|t| !t.is_empty())'
+file_has "mpris E198 T4: o juízo None NÃO MATA o cache (a ficha só morre com o DONO D-Bus)" "crates/elite-daemon/src/mpris.rs" 'O JUÍZO NONE NÃO MATA MAIS O CACHE'
+file_has "mpris E198 T4: a leitura OPACA do censo (o ERRO de caminho nunca é fim — a pausa não emite evento para re-vestir)" "crates/elite-daemon/src/mpris.rs" 'enum LeituraPlayer'
+file_has "mpris E198 T4: o juízo puro do censo sem candidatos (a porta dos testes da varre_players)" "crates/elite-daemon/src/mpris.rs" 'pub fn censo_esconde'
+file_has "mpris E198 T4: o silêncio honesto do censo opaco (o estado de sempre fica — o papel nomeia)" "crates/elite-daemon/src/mpris.rs" 'erro de leitura nunca é fim'
+
+# ── T5 — A DOCK COLADA, O BRAVE-ORIGIN E O POLIMENTO ─────────────────
+file_has "dock E198 T5: UMA posição só ANTES do map (o duplo posicionamento pós-show de era piscava no lugar errado)" "crates/craft-tools/src/lib.rs" 'UMA POSIÇÃO SÓ, ANTES DO MAP'
+file_has "dock E198 T5: o COLCHÃO de queda (sem geometria a janela desce na BASE — nunca o centro da tela)" "crates/craft-tools/src/lib.rs" 'fn colchao_da_base'
+file_has "dock E198 T5: o CANÔNICO casa o app_id brave-origin no pin de sempre (o guard vê o mapeamento — o ícone não fica órfão)" "crates/craft-dock-rs/src/sock.rs" 'pub fn canon'
+file_has "dock E198 T5: o RESSYNC da volta da mesa (o verbo Snapshot pede o quadro fresco ao daemon)" "crates/craft-dock-rs/src/ui.rs" 'pede_verbo(st, elite_core::BusReq::Snapshot)'
+file_has "dock E198 T5: o índice de .desktop veste o canônico (a rota raw acha o brave-browser de sempre)" "crates/craft-dock-rs/src/icons.rs" 'let c = crate::sock::canon(key);'
+file_has "pick E198 T5: a largura MEDIDA do conteúdo (os rótulos da Auto-suspensão CABEM INTEIROS — sem scrollbar horizontal estreita)" "crates/craft-tools/src/bin/craft-pick.rs" 'corpo.measure(gtk4::Orientation::Horizontal, -1)'
+file_has "pick E198 T5: o frame 0 veste ANTES do present (a janela nasce do conteúdo, não do chute 9px/char)" "crates/craft-tools/src/bin/craft-pick.rs" 'O FRAME 0 VESTE ANTES DO PRESENT'
+file_has "bar E198 T5: o divisor de sessão DESCE sem contador (o ponto azul residual entre Bluetooth e Energia morre no desktop)" "crates/craft-bar-rs/src/ui.rs" 'sep_sessao.set_visible(false)'
+file_has "css E198 T5: o divisor TEM corpo (12px — LINHA, nunca o pixel solto de 1px)" "crates/elite-core/assets/theme.css" 'min-height: 12px'
+file_has "bar E198 T5: o tooltip do áudio viva o NOME do sink no gesto também (o mixer de era era só número)" "crates/craft-bar-rs/src/ui.rs" 'Áudio · {} · {}%'
+
+# ── T5 — O CHAVEIRO .GPG (a régua do tamanho veste o anel de sempre) ─
+file_has "keyring E198 T5: o anel pubring.gpg julgado pelo TAMANHO na dose (a mesma régua do kbx — o .gpg de era era existência só)" "$AIROOTFS/usr/local/bin/elite-dose" '_kbg_tam="$(wc -c <"$_kbg"'
+file_has "keyring E198 T5: o 0755 do gnupg na dose (a travessia do diretório — a leitura sem sudo precisa do caminho)" "$AIROOTFS/usr/local/bin/elite-dose" 'run_root chmod 0755 /etc/pacman.d/gnupg'
+file_has "keyring E198 T5: o 644 veste os TRÊS anéis na dose (o .gpg de era ficava 600)" "$AIROOTFS/usr/local/bin/elite-dose" 'pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg'
+file_has "keyring E198 T5: o anel .gpg julgado pelo TAMANHO no fix idem" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_g_tam="$(wc -c'
+file_has "keyring E198 T5: o selo nasce com QUALQUER anel gordo (o .gpg de era era invisível ao selo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam2" -ge 1024 ] || [ "$_kb_g_tam2" -ge 1024 ]'
+file_has "keyring E198 T5: o 0755 + o 644 dos três anéis no fix idem" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

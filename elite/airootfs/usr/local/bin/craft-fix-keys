@@ -77,14 +77,23 @@ esac
 # a dose veste MESMO dentro das 24h.
 _kb_vazio=0
 _kb_tam=0
+_kb_g_tam=0
 if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
     _kb_tam="$(wc -c </etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)"
     case "${_kb_tam:-0}" in ''|*[!0-9]*) _kb_tam=0 ;; esac
-    [ "$_kb_tam" -lt 1024 ] && _kb_vazio=1
 fi
-if [ "$_kb_vazio" != 1 ] \
-   && [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] \
-   && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; then
+if [ -f /etc/pacman.d/gnupg/pubring.gpg ]; then
+    _kb_g_tam="$(wc -c </etc/pacman.d/gnupg/pubring.gpg 2>/dev/null || echo 0)"
+    case "${_kb_g_tam:-0}" in ''|*[!0-9]*) _kb_g_tam=0 ;; esac
+fi
+# E198 T5 — O ANEL .GPG VESTE A MESMA RÉGUA (a evidência da bancada
+# 1.0-115: no Arch/GnuPG atual o anel público mora em pubring.gpg — o
+# kbx pode nem existir; julgar o kbx pelo TAMANHO e o .gpg pela
+# EXISTÊNCIA re-vestia um gnupg de .gpg gordo à toa. O gnupg é gordo
+# quando QUALQUER anel passa de 1024 bytes; doente/ausente é o SEM
+# anel gordo E SEM trustdb)
+if [ "$_kb_tam" -lt 1024 ] && [ "$_kb_g_tam" -lt 1024 ] \
+   && [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ]; then
     _kb_vazio=1
 fi
 # E197 T2 — o guard de 24h SÓ veste sobre chaveiro SAUDÁVEL: doente, a
@@ -144,7 +153,7 @@ fi
 if [ "$_kb_vazio" = 1 ]; then
     $SUDO pacman-key --init >/dev/null 2>&1 || true
     $SUDO pacman-key --populate archlinux >/dev/null 2>&1 || true
-    echo "craft-fix-keys: gnupg doente/ausente (kbx de ${_kb_tam} bytes) — nasceu com init + populate archlinux (E194 T1; o stub nunca mais passa por vivo — E195 T1; o limiar de 1024 bytes veste — E197 T2)" >&2
+    echo "craft-fix-keys: gnupg doente/ausente (kbx de ${_kb_tam} bytes · gpg de ${_kb_g_tam} bytes) — nasceu com init + populate archlinux (E194 T1; o stub nunca mais passa por vivo — E195 T1; o limiar de 1024 bytes veste — E197 T2; o anel .gpg julgado pelo TAMANHO — E198 T5)" >&2
 fi
 if [ -f /usr/share/pacman/keyrings/cachyos.gpg ]; then
     $SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
@@ -160,12 +169,17 @@ fi
 # E195 T1 — O MODO 644 (o pacman -Si/-Qi sem sudo volta a ler o anel
 # público sem 'Warning: bad permissions' — o gpg honra o modo do arquivo
 # existente, a regra re-veste em qualquer skew futuro)
-for _kb_ch in /etc/pacman.d/gnupg/pubring.kbx /etc/pacman.d/gnupg/trustdb.gpg; do
+# E198 T5 — O 0755 DO GNUPG E O 644 DO ANEL .GPG (a leitura sem sudo
+# precisa da TRAVESSIA do diretório: o 700 de fábrica bloqueia o dono
+# ANTES do anel; e o pubring.gpg de era ficava 600 para sempre — os
+# TRÊS anéis vestem o 644 agora)
+$SUDO chmod 0755 /etc/pacman.d/gnupg 2>/dev/null || true
+for _kb_ch in /etc/pacman.d/gnupg/pubring.kbx /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg; do
     if [ -f "$_kb_ch" ]; then
         $SUDO chmod 644 "$_kb_ch" 2>/dev/null || true
     fi
 done
-unset _kb_ch _kb_tam
+unset _kb_ch _kb_tam _kb_g_tam
 # (_kb_vazio segue VIVO: o selo de E197 T2 adiante ainda julga o
 # doente que a cura local vestiu)
 # v2.10.5 — O SELO SÓ COME COM A CURA FEITA: o carimbo de 24h era
@@ -193,15 +207,22 @@ if $SUDO timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring >/
     # populate) de um stub doente também MERECIA selo quando o anel
     # NASCEU gordo — o juízo final é o TAMANHO, nunca o -Sy
     _kb_tam2=0
+    _kb_g_tam2=0
     if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
         _kb_tam2="$(wc -c </etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)"
         case "${_kb_tam2:-0}" in ''|*[!0-9]*) _kb_tam2=0 ;; esac
     fi
-    if [ "$_kb_tam2" -ge 1024 ]; then
+    if [ -f /etc/pacman.d/gnupg/pubring.gpg ]; then
+        _kb_g_tam2="$(wc -c </etc/pacman.d/gnupg/pubring.gpg 2>/dev/null || echo 0)"
+        case "${_kb_g_tam2:-0}" in ''|*[!0-9]*) _kb_g_tam2=0 ;; esac
+    fi
+    # E198 T5 — o selo nasce com QUALQUER anel gordo (o .gpg de era era
+    # invisível ao selo: magro para sempre sem re-tenta)
+    if [ "$_kb_tam2" -ge 1024 ] || [ "$_kb_g_tam2" -ge 1024 ]; then
         mkdir -p "${STAMP%/*}" 2>/dev/null || true
         date +%s > "$STAMP" 2>/dev/null || true
     else
-        echo "craft-fix-keys: o anel ainda é magro (kbx de ${_kb_tam2} bytes) — sem selo, o timer re-tenta (a rede ou o populate falhou — E197 T2)" >&2
+        echo "craft-fix-keys: o anel ainda é magro (kbx de ${_kb_tam2} bytes · gpg de ${_kb_g_tam2} bytes) — sem selo, o timer re-tenta (a rede ou o populate falhou — E197 T2)" >&2
     fi
 else
     echo "craft-fix-keys: keyring não atualizado (sem rede?) — re-tenta no próximo boot" >&2

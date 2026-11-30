@@ -685,15 +685,27 @@ pub fn funde_track(player: &str, novo: PropsRaw) -> Option<MediaState> {
             // PlaybackStatus vivo é a MUDANÇA DE ESTADO de sempre; o
             // dict SEM ficha E SEM playback é o player respirando — o
             // cache segura o assento até o dono morrer.
-            let estado_vivo = matches!(
-                novo.playback.as_deref(),
-                Some("Playing") | Some("Paused") | Some("playing") | Some("paused")
-            );
-            let _ = estado_vivo; // (a leitura segue documentada acima)
+            //
+            // E198 T4 — O CAMPO VAZIO NÃO VENCE O CACHE (a bancada
+            // 1.0-115 fotografou a pílula sumindo no Previous da
+            // primeira faixa: o player de transição emite
+            // `xesam:title: ""` — título PRESENTE porém VAZIO — e o
+            // `.or()` de era deixava a STRING VAZIA GANHAR do cache:
+            // o fundido perdia a ficha, o juízo dizia None e a
+            // DESTRUIÇÃO EM CASCATA abaixo matava o cache que
+            // sustentaria o próximo sinal. Um xesam vazio é
+            // INFORMAÇÃO AUSENTE, nunca faixa encerrada: o filtro
+            // come o vazio e o cache fala).
             PropsRaw {
                 playback: novo.playback.or(base.playback),
-                title: novo.title.or(base.title),
-                artist: novo.artist.or(base.artist),
+                title: novo
+                    .title
+                    .filter(|t| !t.is_empty())
+                    .or_else(|| base.title.clone().filter(|t| !t.is_empty())),
+                artist: novo
+                    .artist
+                    .filter(|a| !a.is_empty())
+                    .or_else(|| base.artist.clone().filter(|a| !a.is_empty())),
                 length: novo.length.or(base.length),
                 can_next: novo.can_next.or(base.can_next),
                 can_prev: novo.can_prev.or(base.can_prev),
@@ -708,12 +720,29 @@ pub fn funde_track(player: &str, novo: PropsRaw) -> Option<MediaState> {
             mapa.insert(player.to_string(), TrackCache { raw: fundido });
         }
         None => {
-            mapa.remove(player);
+            // E198 T4 — O JUÍZO NONE NÃO MATA MAIS O CACHE (a outra
+            // metade da cascata: o mapa.remove de era destruía a ficha
+            // de UM veredito — ruído, transição — e o sinal parcial
+            // seguinte fundia com o NADA; a ficha só morre com o DONO
+            // D-Bus, no on_owner de sempre. Um None aqui é o juízo do
+            // MOMENTO, nunca a pena de morte do histórico)
         }
     }
     drop(tracks);
     bumpa_ordem(player);
     estado
+}
+
+/// E198 T4 — O JUÍZO PURO DO CENSO SEM CANDIDATOS (a porta dos testes):
+/// nenhum elegível não é prova de FIM. O censo de era publicava None
+/// quando a LEITURA falhava — player VIVO no bus, estado opaco — e a
+/// pausa/previous de bancada não emite evento NENHUM para re-vestir o
+/// que um erro de caminho derrubou às cegas. O fim honesto segue a lei
+/// da E195 T5: NENHUM nome com dono vivo (o NameOwnerChanged já
+/// colheu) OU todos legíveis sem mídia (o vazio) — um vivo opaco
+/// CONSERVA o estado de sempre.
+pub fn censo_esconde(algum_opaco: bool, vivos: usize) -> bool {
+    !(algum_opaco && vivos > 0)
 }
 
 /// 1.0-109 §2.2 — o anúncio do player toca a fila da ORDEM (o mais
@@ -776,16 +805,36 @@ fn on_owner(msg: &zbus::Message) {
 /// fica em Pausado; sem elegível NENHUM, o pill OCULTA na hora (a
 /// diretriz: o pill some no mesmo instante do último player morrer).
 pub fn varre_players() {
+    // E198 T4 — SEM BUS: silêncio (o erro de caminho NUNCA é fim — o
+    // estado de sempre fica; o bus volta, o censo volta)
     let Ok(c) = zbus::blocking::Connection::session() else {
         return;
     };
-    let players = varre_todos(&c);
+    let mut algum_opaco = false;
+    let players = varre_todos(&c, &mut algum_opaco);
     match escolhe_ativo(&players).cloned() {
         Some((nome, _, estado)) => {
             *PLAYER_ATIVO.lock().unwrap() = Some(nome);
             publica(estado);
         }
         None => {
+            // E198 T4 — A HONESTIDADE DO CENSO SEM CANDIDATOS: nenhum
+            // elegível não é prova de FIM. O juízo puro (censo_esconde,
+            // a porta dos testes) veste a lei da E195 T5 com a
+            // honestidade da leitura: um vivo OPACO conserva a pílula
+            // (a pausa de bancada não emite evento nenhum para
+            // re-vestir o que um erro às cegas derrubou); o fim
+            // honesto é NENHUM nome com dono (o NameOwnerChanged já
+            // colheu) ou TODO vivo legível sem mídia (o vazio)
+            let vivos = players.len();
+            if !censo_esconde(algum_opaco, vivos) {
+                // o estado de sempre CONSERVA (nada publicado, nada
+                // colhido): o papel nomeia o silêncio honesto
+                eprintln!(
+                    "[elite-daemon] mpris: censo sem elegíveis com player vivo opaco ({vivos}) — o estado de sempre fica (E198 T4: erro de leitura nunca é fim)"
+                );
+                return;
+            }
             *PLAYER_ATIVO.lock().unwrap() = None;
             publica(None);
         }
@@ -799,7 +848,10 @@ pub fn varre_players() {
 /// a leitura COMPLETA de agora) e a fila sai na ORDEM DOS ANÚNCIOS (o
 /// "último elegível vivo" é o último que anunciou — o ListNames é
 /// alfabético, não ordem de vida).
-fn varre_todos(c: &zbus::blocking::Connection) -> Vec<(String, bool, Option<MediaState>)> {
+fn varre_todos(
+    c: &zbus::blocking::Connection,
+    algum_opaco: &mut bool,
+) -> Vec<(String, bool, Option<MediaState>)> {
     let mut out = Vec::new();
     for (nome, dono) in nomes_com_dono(c) {
         NOMES_DE_BUS
@@ -807,9 +859,21 @@ fn varre_todos(c: &zbus::blocking::Connection) -> Vec<(String, bool, Option<Medi
             .unwrap()
             .get_or_insert_with(HashMap::new)
             .insert(dono, nome.clone());
-        let estado = le_player(c, &nome);
-        let tocando = estado.as_ref().map(|e| e.playing).unwrap_or(false);
-        out.push((nome, tocando, estado));
+        // E198 T4 — o opaco fica FORA da eleição (nada veste) mas
+        // ACENDE a bandeira: o juízo de cima CONSERVA o estado de
+        // sempre em vez de publicar o None às cegas
+        match le_player(c, &nome) {
+            LeituraPlayer::Estado(estado) => {
+                let tocando = estado.playing;
+                out.push((nome, tocando, Some(estado)));
+            }
+            LeituraPlayer::SemMidia => {
+                out.push((nome, false, None));
+            }
+            LeituraPlayer::Opaco => {
+                *algum_opaco = true;
+            }
+        }
     }
     // a ordem dos ANÚNCIOS manda (o mais recente no fim — o .rev() do
     // escolhe_ativo casa o "último que anunciou"); quem nunca anunciou
@@ -821,25 +885,44 @@ fn varre_todos(c: &zbus::blocking::Connection) -> Vec<(String, bool, Option<Medi
     out
 }
 
+/// E198 T4 — A LEITURA DE UM PLAYER COM A HONESTIDADE DE TRÊS FACES
+/// (a bancada 1.0-115 fotografou a pílula sumindo ao pausar: o censo
+/// de era tratava ERRO de leitura como fim — o player VIVO no bus
+/// ficava opaco e o None às cegas derrubava a pílula para sempre, sem
+/// evento que a vestisse de novo). O FAIL do caminho (proxy/GetAll)
+/// é OPACO: o dono segue vivo, o estado de sempre CONSERVA; o None do
+/// juízo (legível e sem mídia) segue o vazio honesto de sempre.
+#[derive(Debug, Clone)]
+enum LeituraPlayer {
+    /// o caminho falhou (player vivo, estado opaco — NUNCA é fim)
+    Opaco,
+    /// legível e SEM mídia elegível (o vazio honesto)
+    SemMidia,
+    /// legível com estado vestível
+    Estado(MediaState),
+}
+
 /// o estado INICIAL de UM player: GetAll do org.mpris.MediaPlayer2.
 /// Player (o mesmo dict do PropertiesChanged — o MESMO juízo do
 /// PropsRaw; quem nasce tocando nasce publicado). 1.0-109 §2.2 — a
 /// leitura COMPLETA VESTE O CACHE da faixa (o sinal parcial que vier
-/// depois funde com ela — a cura do ícone travado).
-fn le_player(c: &zbus::blocking::Connection, player: &str) -> Option<MediaState> {
+/// depois funde com ela — a cura do ícone travado). E198 T4 — o
+/// FAIL do caminho devolve Opaco (a leitura distingue o ERRO do
+/// vazio: o primeiro conserva a pílula, o segundo é o fim honesto).
+fn le_player(c: &zbus::blocking::Connection, player: &str) -> LeituraPlayer {
     let Ok(proxy) = zbus::blocking::Proxy::new(
         c,
         player,
         "/org/mpris/MediaPlayer2",
         "org.mpris.MediaPlayer2.Player",
     ) else {
-        return None;
+        return LeituraPlayer::Opaco;
     };
     let Ok(dict) = proxy.call::<_, _, std::collections::HashMap<String, zbus::zvariant::OwnedValue>>(
         "GetAll",
         &("org.mpris.MediaPlayer2.Player"),
     ) else {
-        return None;
+        return LeituraPlayer::Opaco;
     };
     let raw = PropsRaw::do_dict(&dict);
     // E195 T5 — A LEITURA COMPLETA FUNDE COM O CACHE (a mesma lei do
@@ -848,7 +931,10 @@ fn le_player(c: &zbus::blocking::Connection, player: &str) -> Option<MediaState>
     // pílula; o dict COM ficha nova veste a nova de sempre). O
     // funde_track é a ÚNICA verdade do merge: insere o fundido, colhe
     // o sem-ficha-e-sem-cache e bumpa a ordem.
-    funde_track(player, raw)
+    match funde_track(player, raw) {
+        Some(e) => LeituraPlayer::Estado(e),
+        None => LeituraPlayer::SemMidia,
+    }
 }
 
 /// O JUÍZO PURO da tradução (a porta dos testes): dado o sender ÚNICO
@@ -1298,6 +1384,82 @@ mod tests {
         let eco_fundido = funde_track(mpv, eco).unwrap();
         assert!(!eco_fundido.playing);
         assert_eq!(eco_fundido.title.as_deref(), Some("X"), "o cache vive até o dono D-Bus fechar");
+    }
+
+    // ── E198 T4 — A PAUSA/previous NUNCA DERRUBA A PÍLULA ──────────────
+
+    #[test]
+    fn e198_o_titulo_vazio_da_transicao_nao_mata_a_ficha_do_cache() {
+        // A EVIDÊNCIA DA BANCADA 1.0-115: clicar Previous na PRIMEIRA
+        // faixa (o player ignora o comando e mantém a mesma faixa SEM
+        // mudança de metadados) derrubava a pílula — o réu era o
+        // `xesam:title: ""` da transição: título PRESENTE porém VAZIO
+        // vencia o cache no `.or()` de era, o fundido perdia a ficha,
+        // o juízo dizia None e a cascata matava o cache. O vazio é
+        // INFORMAÇÃO AUSENTE: o cache fala.
+        let _serie = SERIE.lock().unwrap_or_else(|e| e.into_inner());
+        let brave = "org.mpris.MediaPlayer2.brave.instance19801";
+        let tocando = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Need 2", "xesam:artist": ["Pinegrove"], "mpris:length": 213000000}
+        }));
+        assert!(funde_track(brave, tocando).is_some());
+        // o Previous ignorado: o dict da transição vem com o título
+        // VAZIO (a ficha 'sumiu' por um piscar) — o cache segura
+        let transicao = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "", "xesam:artist": [""]}
+        }));
+        let fundido = funde_track(brave, transicao).expect("o título vazio não mata a ficha");
+        assert_eq!(fundido.title.as_deref(), Some("Need 2"));
+        assert_eq!(fundido.artist.as_deref(), Some("Pinegrove"));
+        // e o eco PARCIAL do gesto seguinte funde com o cache vivo
+        let eco = PropsRaw::do_json(&json!({"PlaybackStatus": "Paused"}));
+        let pausado = funde_track(brave, eco).expect("o eco parcial funde com o cache que sobreviveu");
+        assert!(!pausado.playing, "o ▶ veste com a ficha de sempre");
+        assert_eq!(pausado.title.as_deref(), Some("Need 2"));
+    }
+
+    #[test]
+    fn e198_o_juizo_none_nao_mata_o_cache_da_faixa() {
+        // a outra metade da cascata: o mapa.remove de era destruía o
+        // cache de UM veredito (o ruído julga None no momento) e o
+        // sinal parcial seguinte fundia com o NADA — a ficha só morre
+        // com o DONO D-Bus (on_owner), nunca com um juízo
+        let _serie = SERIE.lock().unwrap_or_else(|e| e.into_inner());
+        let mpv = "org.mpris.MediaPlayer2.mpv.e198";
+        let tocando = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Missa em Ré", "mpris:length": 300000000}
+        }));
+        assert!(funde_track(mpv, tocando).is_some());
+        // um ruído de momento (título genérico): o juízo diz None — o
+        // CACHE SOBREVIVE (sem pena de morte)
+        let ruido = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Audio", "mpris:length": 300000000}
+        }));
+        assert!(funde_track(mpv, ruido).is_none());
+        // o eco parcial depois: funde com o cache VIVO (a ficha de
+        // sempre segura o assento — o dono D-Bus segue vivo)
+        let eco = PropsRaw::do_json(&json!({"PlaybackStatus": "Paused"}));
+        let pausado = funde_track(mpv, eco).expect("o cache sobreviveu ao juízo None");
+        assert_eq!(pausado.title.as_deref(), Some("Missa em Ré"), "a ficha só morre com o dono D-Bus");
+        assert!(!pausado.playing);
+    }
+
+    #[test]
+    fn e198_o_censo_esconde_sozinho_no_fim_honesto() {
+        // o juízo puro do censo sem candidatos (a porta dos testes da
+        // varre_players): o player VIVO com leitura OPACA nunca é fim —
+        // a pausa de bancada não emite evento nenhum para re-vestir o
+        // que um erro às cegas derrubou; o fim é NENHUM vivo ou TODO
+        // legível sem mídia
+        assert!(!censo_esconde(true, 1), "um vivo opaco conserva a pílula");
+        assert!(!censo_esconde(true, 3), "vários vivos, um opaco: conserva");
+        assert!(censo_esconde(false, 0), "nenhum nome com dono: o fim de sempre");
+        assert!(censo_esconde(false, 2), "todos legíveis sem mídia: o vazio honesto");
+        assert!(censo_esconde(true, 0), "opaco sem vivo é contradição de papel: fim");
     }
 
     #[test]

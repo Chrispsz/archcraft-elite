@@ -261,11 +261,13 @@ fn build(
     // teto de sempre e o scroll)
     let lista_curta = itens.len() <= 8;
     if lista_curta {
-        // a largura pelo item MAIS LONGO (≈9px/char no corpo 15px da
-        // casa + o respiro dos paddings — clamp honesto 360..560)
-        let maior = itens.iter().map(|i| i.chars().count()).max().unwrap_or(20) as i32;
-        let largura = (maior * 9 + 120).clamp(360, 560);
-        win.set_default_size(largura, -1);
+        // E198 T5 — O PADRÃO PROVISÓRIO HONESTO (a largura VERDADEIRA
+        // veste ABAIXO, do CONTEÚDO MEDIDO: os botões nascem antes do
+        // present e o GTK mede a árvore com o CSS vivo — a heurística
+        // 9px/char de era chutava a JetBrainsMono 15px e os paddings
+        // dos botões/rows, e a bancada 1.0-115 fotografou os rótulos
+        // CORTADOS com a scrollbar horizontal estreita)
+        win.set_default_size(360, -1);
     } else {
         win.set_default_size(560, 420);
     }
@@ -433,29 +435,34 @@ fn build(
             }
         });
     }
-    // o frame 0: a lista inteira (a busca vazia mostra tudo)
+    // E198 T5 — O FRAME 0 VESTE ANTES DO PRESENT (a bancada 1.0-115
+    // fotografou os rótulos da Auto-suspensão CORTADOS: os botões de
+    // era nasciam NO IDLE de depois do present — a janela já estava
+    // comprometida com o chute de 9px/char. A ordem nova: a lista
+    // inteira (a busca vazia mostra tudo) nasce NA MÃO, o GTK MEDE a
+    // largura NATURAL da árvore VESTIDA (o CSS dos paddings dos
+    // botões/rows conta no measure) e a janela NASCE do conteúdo: o
+    // rótulo mais longo CABE INTEIRO, sem scrollbar horizontal e sem
+    // espaço vazio — o clamp honesto 360..720 guarda as bordas)
     {
-        let lista = lista.clone();
         let tx = tx.clone();
         let montados = montados.clone();
         let todos = todos.clone();
-        gtk4::glib::idle_add_local_once(move || {
-            let visiveis = craft_tools::filtra_itens(&todos, "");
-            for item in visiveis {
-                let tx = tx.clone();
-                let btn = gtk4::Button::with_label(&item);
-                btn.set_has_frame(false);
-                btn.set_halign(gtk4::Align::Start);
-                let valor = item.clone();
-                btn.connect_clicked(move |_| {
-                    println!("{valor}");
-                    let _ = tx.send(Some(valor.clone()));
-                    sai(0);
-                });
-                lista.append(&btn);
-                montados.borrow_mut().push(btn);
-            }
-        });
+        let visiveis = craft_tools::filtra_itens(&todos, "");
+        for item in visiveis {
+            let tx = tx.clone();
+            let btn = gtk4::Button::with_label(&item);
+            btn.set_has_frame(false);
+            btn.set_halign(gtk4::Align::Start);
+            let valor = item.clone();
+            btn.connect_clicked(move |_| {
+                println!("{valor}");
+                let _ = tx.send(Some(valor.clone()));
+                sai(0);
+            });
+            lista.append(&btn);
+            montados.borrow_mut().push(btn);
+        }
     }
 
     // 1.0-110 T5 — O TECLADO DA LISTA CURTA (sem a busca não há campo
@@ -514,6 +521,14 @@ fn build(
     corpo.append(&busca);
     corpo.append(&scroll);
     win.set_child(Some(&corpo));
+    // E198 T5 — A LARGURA DO CONTEÚDO (a árvore já vive na janela: o
+    // measure resolve o CSS da casa e devolve o NATURAL dos botões
+    // COM os paddings; a lista curta nasce DO TAMANHO DOS RÓTULOS —
+    // NUNCA do chute da era)
+    if lista_curta {
+        let (_, nat, _, _) = corpo.measure(gtk4::Orientation::Horizontal, -1);
+        win.set_default_size(nat.clamp(360, 720), -1);
+    }
     win.present();
     // 1.0-108 — O INSTANTE DO NASCIMENTO (a carência de 300ms conta DA
     // apresentação da janela — o primeiro frame do labwc vem DEPOIS do

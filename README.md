@@ -73,9 +73,9 @@ o driver do próprio hardware.
 | Tuning | `cachyos-settings`, zram zstd, sysctl/udev próprios, BBR + fq |
 | Gaming | gamemode, gamescope, mangohud, Vulkan RADV/Intel (lib32 sobe on-demand no firstboot), LACT, btop |
 | GPU | NVIDIA open pré-compilado no build (rig A) / RADV (rig B) |
-| Arquivos | Thunar + tumbler (GUI), **ConnMan + connman-gtk** para rede (E195 T2 — o NetworkManager inteiro saiu; o wrapper caseiro `craft-net` morreu: a ferramenta COMPLETA da comunidade veste a porta) e blueman para bluetooth, craft-extract para extrair (verbo da casa — o thunar-archive-plugin saiu na E46; o Comprimir saiu na E72 por ordem do dono; xarchiver fica para abrir/gerenciar) |
+| Arquivos | Thunar + tumbler (GUI), **ConnMan + connman-gtk** para rede (E195 T2 — o NetworkManager inteiro saiu; E198 T2: o connman-gtk AUR-ONLY nasce NO PRÓPRIO BUILD de fonte pinada e chega na MESMA dose — a GUI nunca mais é promessa de `yay`) e blueman para bluetooth, craft-extract para extrair (verbo da casa — o thunar-archive-plugin saiu na E46; o Comprimir saiu na E72 por ordem do dono; xarchiver fica para abrir/gerenciar) |
 | Navegador | Brave Origin (release oficial, versão e sha256 fixados no build) |
-| Rollback | btrfs + **Timeshift oficial** no Snapshots (E195 T3 — criar/agendar/restaurar pelo gerenciador GTK completo, ZERO código próprio na ponta) + snapper + grub-btrfs (snapshot no menu do GRUB — a porta do rollback de sempre) |
+| Rollback | btrfs + **Btrfs Assistant** no Snapshots (E198 T1 — o par do snapper: criar/agendar/restaurar subvolumes e snapshots pelo gerenciador Qt completo de [extra], ZERO código próprio na ponta, nascido na MESMA dose pelo depends=) + snapper + grub-btrfs (snapshot no menu do GRUB — a porta do rollback de sempre) |
 
 Debloat do upstream no teto do que não quebra o sistema (impressão,
 cloud-init, sessões Openbox/BSPWM/X11, terminais extras, fontes CJK…,
