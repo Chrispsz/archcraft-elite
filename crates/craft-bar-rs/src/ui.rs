@@ -77,11 +77,11 @@
 //     popover pendurado) e a COVEIRA dos filhos curtos (E146/C — o
 //     spawn→wait, zero <defunct>).
 use crate::state::{
-    bt_ligado, conectado_da_tecnologia, icone_rede_modo, icone_volume, json_text,
-    le_bateria, media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
-    parse_volume_wpctl, parse_wpctl_status, perfil_oposto, primeiro_device,
-    powered_da_tecnologia, relogio_ptbr, servico_ethernet, tecnologia_existe,
-    tooltip_rede, DispositivoAudio, EstadoRede, NetMode,
+    bt_ligado, conectado_da_tecnologia, dy_de_gesto, icone_rede_modo, icone_volume,
+    json_text, le_bateria, media_pill, modo_preferido, modo_vivo, net_mode_texto,
+    parse_net_mode, parse_volume_wpctl, parse_wpctl_status, perfil_oposto,
+    primeiro_device, powered_da_tecnologia, relogio_ptbr, servico_ethernet,
+    tecnologia_existe, tooltip_rede, DispositivoAudio, EstadoRede, NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -689,7 +689,14 @@ fn build(app: &gtk::Application) {
             let ultimo = Rc::new(Cell::new(
                 std::time::Instant::now() - Duration::from_secs(10),
             ));
-            scroll(&btn_game, move |_dy| {
+            // E196 A1 — O LIMIAR VESTE O GESTO (o GTK4 emite deltas de
+            // roda ±1.0 por entalhe E deltas fracionários ~0.1 por
+            // evento do trackpad Smooth — só o entalhe é gesto de troca:
+            // o eco encostado do trackpad NÃO troca o perfil sozinho)
+            scroll(&btn_game, move |dy| {
+                if !dy_de_gesto(dy) {
+                    return; // o eco fracionário do trackpad — o LIMIAR come
+                }
                 let agora = std::time::Instant::now();
                 if agora.duration_since(ultimo.get()) < Duration::from_millis(350) {
                     return; // o eco do MESMO gesto — o debounce come
@@ -769,7 +776,14 @@ fn build(app: &gtk::Application) {
             let ultimo = std::rc::Rc::new(std::cell::Cell::new(
                 std::time::Instant::now() - std::time::Duration::from_secs(10),
             ));
+            // E196 A1 — O LIMIAR ANTES DO DEBOUNCE (o eco fracionário
+            // do trackpad ~0.1 por evento NÃO é gesto — o entalhe ±1.0
+            // da roda é; o limiar é o PRIMEIRO portão, o debounce de
+            // 300ms o freio de sempre)
             scroll(&btn_player, move |dy| {
+                if !dy_de_gesto(dy) {
+                    return; // o eco fracionário do trackpad — o LIMIAR come
+                }
                 let agora = std::time::Instant::now();
                 if agora.duration_since(ultimo.get()) < std::time::Duration::from_millis(300) {
                     return; // o eco do MESMO gesto — o debounce come
@@ -947,7 +961,13 @@ fn build(app: &gtk::Application) {
             let ultimo = Rc::new(Cell::new(
                 std::time::Instant::now() - Duration::from_secs(10),
             ));
-            scroll(&btn_rede, move |_dy| {
+            // E196 A1 — O LIMIAR VESTE O GESTO (a diretriz da
+            // blindagem: só o entalhe da roda ±1.0 é TROCA — o eco
+            // fracionário do trackpad encostado não desconecta NADA)
+            scroll(&btn_rede, move |dy| {
+                if !dy_de_gesto(dy) {
+                    return; // o eco fracionário do trackpad — o LIMIAR come
+                }
                 let agora = std::time::Instant::now();
                 if agora.duration_since(ultimo.get()) < Duration::from_millis(NET_TROCA_MS) {
                     return; // o eco do MESMO gesto — o debounce come
@@ -1003,7 +1023,13 @@ fn build(app: &gtk::Application) {
             let ultimo = Rc::new(Cell::new(
                 std::time::Instant::now() - Duration::from_secs(10),
             ));
-            scroll(&btn_bt, move |_dy| {
+            // E196 A1 — O LIMIAR VESTE O GESTO (o mesmo portão da
+            // rede: o eco encostado do trackpad não desconecta o
+            // fone — só o entalhe da roda vale TROCA)
+            scroll(&btn_bt, move |dy| {
+                if !dy_de_gesto(dy) {
+                    return; // o eco fracionário do trackpad — o LIMIAR come
+                }
                 let agora = std::time::Instant::now();
                 if agora.duration_since(ultimo.get()) < Duration::from_millis(400) {
                     return; // o eco do MESMO gesto — o debounce come
@@ -1202,16 +1228,43 @@ fn build(app: &gtk::Application) {
 /// Roda UM comando curto e devolve a stdout (None em qualquer erro —
 /// a UI CONSERVA o estado anterior: um engasgo nunca apaga o que o
 /// dono vê). Custo: um fork; o dono é a thread de fundo.
+/// E196 A1 — O TETO DE 10s (a blindagem: um aliado engasgado — um
+/// connmanctl sem daemon morto, um wpctl com o PipeWire pendurado —
+/// NUNCA mais pendura a worker thread para sempre; o watchdog mata o
+/// filho no teto e devolve None, a UI conserva o estado anterior).
 fn um_longo(prog: &str, args: &[&str]) -> Option<String> {
-    let out = Command::new(prog)
+    use std::io::Read;
+    let mut filho = Command::new(prog)
         .args(args)
         .stdin(Stdio::null())
-        .output()
+        .stdout(Stdio::piped())
+        .spawn()
         .ok()?;
-    if !out.status.success() {
-        return None;
+    let inicio = std::time::Instant::now();
+    loop {
+        match filho.try_wait() {
+            Ok(Some(status)) => {
+                let mut saida = String::new();
+                if let Some(mut so) = filho.stdout.take() {
+                    let _ = so.read_to_string(&mut saida);
+                }
+                if !status.success() {
+                    return None;
+                }
+                return Some(saida);
+            }
+            Ok(None) => {
+                if inicio.elapsed() > Duration::from_secs(10) {
+                    let _ = filho.kill();
+                    let _ = filho.wait();
+                    log(&format!("um_longo: {prog} engasgado — morto pelo teto de 10s (a UI conserva o estado anterior)"));
+                    return None;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            Err(_) => return None,
+        }
     }
-    Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 /// A FOTO COMPLETA do áudio (E147): o `wpctl status` alimenta as
@@ -1300,6 +1353,14 @@ fn alterna_rede_connman(modo: NetMode) {
         NetMode::Wifi => {
             // a foto do gesto: o Powered:True/False da tecnologia
             let foto = um_longo("connmanctl", &["technologies"]);
+            // E196 A1 — O CONNMAN MORTO FALA HONESTO (a blindagem:
+            // rig sem resposta do connmanctl NÃO ganha o toast
+            // mentiroso de "ativado" — a voz nomeia o dono ausente
+            // e o gesto não dispara às cegas)
+            if foto.is_none() {
+                toast_rede("Sem resposta do ConnMan — o serviço de rede não atendeu");
+                return;
+            }
             let ligado = foto
                 .as_deref()
                 .and_then(|t| powered_da_tecnologia(t, "wifi"));
@@ -1315,11 +1376,18 @@ fn alterna_rede_connman(modo: NetMode) {
             // a foto do gesto: o Connected da tecnologia + o SERVIÇO do
             // fio (sem cabo na mesa não há serviço — o toast avisa e o
             // estado NÃO quebra)
+            let servicos = um_longo("connmanctl", &["services"]);
+            // E196 A1 — O CONNMAN MORTO FALA HONESTO (o mesmo portão
+            // do sem fio: sem resposta o toast nomeia o dono ausente,
+            // nunca "sem cabo" de mentira)
+            if servicos.is_none() {
+                toast_rede("Sem resposta do ConnMan — o serviço de rede não atendeu");
+                return;
+            }
             let foto = um_longo("connmanctl", &["technologies"]);
             let conectado = foto
                 .as_deref()
                 .and_then(|t| conectado_da_tecnologia(t, "ethernet"));
-            let servicos = um_longo("connmanctl", &["services"]);
             let Some(eth) = servicos.as_deref().and_then(servico_ethernet) else {
                 toast_rede("Sem cabo conectado");
                 return;
@@ -1353,6 +1421,12 @@ fn troca_rede_connman(atual: NetMode) {
     // o juízo de EXISTÊNCIA do outro lado (rig de uma tecnologia só:
     // aviso discreto, NADA quebra)
     let foto = um_longo("connmanctl", &["technologies"]);
+    // E196 A1 — O CONNMAN MORTO FALA HONESTO (sem resposta o aviso
+    // nomeia o dono ausente — o "só um meio" de mentira morre)
+    if foto.is_none() {
+        toast_rede("Sem resposta do ConnMan — o serviço de rede não atendeu");
+        return;
+    }
     let existe = foto
         .as_deref()
         .map(|t| tecnologia_existe(t, tec_outra))

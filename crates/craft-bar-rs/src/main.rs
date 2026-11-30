@@ -5,7 +5,7 @@
 // ELITE · craft-bar-rs — main.rs (E140). A TOP BAR nativa da casa:
 // a aposentadoria do waybar (a ordem do dono, dossiê 1.0-80→1.0-88 —
 // "100% Rust Nativo na Interface Própria"). Um binário, GTK4 +
-// gtk4-layer-shell, falando wpctl/nmcli/bluetoothctl pelos filhos
+// gtk4-layer-shell, falando wpctl/connmanctl/bluetoothctl pelos filhos
 // curtos que a casa já tem e ouvindo o elite-daemon pelos sinais
 // SIGRTMIN+8 (o modo de jogo acende por EVENTO, nunca por polling
 // dos 3s da era waybar) e pelo FIO do bus.sock (mídia, jogo e
@@ -32,10 +32,11 @@
 //     (wpctl status parseado com rótulo humano §5) e o mixer completo
 //     (pwvucontrol) no rodapé; direito = pwvucontrol; scroll = volume;
 //   · REDE PERSISTENTE: o botão NÃO EXISTE a estado "sumido" — Cabo /
-//     Wi-Fi / Desligado têm ÍCONE GTK e tooltip SEMPRE; esquerdo abre
-//     o SELETOR RÁPIDO da casa (craft-pick: toggles Wi-Fi/Ethernet +
-//     redes ao alcance com sinal, a conexão em 1 clique pelo nmcli),
-//     meio o nm-connection-editor e direito alterna a conexão ativa;
+//     Wi-Fi / Desligado têm ÍCONE GTK e tooltip SEMPRE; esquerdo e meio
+//     abrem a PORTA ÚNICA elite-abre-rede (E195-b: connman-gtk presente
+//     abre ELE, a queda honesta veste o connmanctl OFICIAL no foot) e
+//     o direito alterna o MEIO SELECIONADO (Wi-Fi liga/desliga o RÁDIO,
+//     cabo conecta/desconecta o SERVIÇO do fio — E195-b T1);
 //   · BLUETOOTH (E147 — o painel que RESPONDE): esquerdo abre o painel
 //     com o Switch do power e conectar/desconectar a um clique pelo
 //     bluetoothctl; direito o blueman-manager (que o elite-clean NÃO

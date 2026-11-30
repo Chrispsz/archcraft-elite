@@ -1014,7 +1014,7 @@ pub fn first_binary(raw: &str) -> Option<String> {
 /// foot-server é o daemon do foot (nunca janela de app) e o footclient
 /// é a PONTE do cliente (a janela é do foot de sempre — o client só
 /// poluiria os ícones abertos com o glifo genérico da ponte).
-pub const RAW_DENY_STEMS: [&str; 11] = [
+pub const RAW_DENY_STEMS: [&str; 13] = [
     "gcr-prompter",
     "lxqt-policykit",
     "polkit-gnome",
@@ -1029,6 +1029,11 @@ pub const RAW_DENY_STEMS: [&str; 11] = [
     "craft-",
     "elite-",
     "xdg-desktop-portal",
+    // E196 A3 — O `yad` E O `calamares` (a mesma classe do portal:
+    // o diálogo yad do elite-tune/craft-appimage e o instalador da
+    // sessão live NÃO são apps do dono — o ícone fantasma morre)
+    "yad",
+    "calamares",
 ];
 
 /// A chave do SEM-NOME (o _raw_key do Python, 1:1): app_id em
@@ -1116,7 +1121,7 @@ pub fn elite_desktop_id(key: &str) -> String {
 
 /// E106/5 — o CORPO do .desktop do sem-nome (puro, testado): Name = o
 /// nome do botão, Exec = a PROVA de origem que o botão raw usa no
-/// "Nova janela" (argv[0]/AppImage do /proc — o caminho com espaço veste
+/// "Nova janela" (`argv[0]`/AppImage do /proc — o caminho com espaço veste
 /// aspas, a spec manda e o sh da casa entende), StartupWMClass = a
 /// chave crua (a janela casa na hora), Terminal=false e NoDisplay=false
 /// (o dono QUER ver o que fixou). Icon só quando há caminho resolvido

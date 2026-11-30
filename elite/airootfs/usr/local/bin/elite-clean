@@ -354,7 +354,7 @@ step "fase 1 · redundantes (E132; E147 — o BLUEMAN SAIU DA LISTA)"
 # elite-clean remove o pacote blueman do sistema" — o clique de
 # bluetooth da barra chamava um gerenciador QUE A PRÓPRIA CASA APAGOU:
 # "não responde a nada"). A constituição §5/§7 nomeou o blueman COMO a
-# ferramenta de Bluetooth da casa (Rede = iwgtk + nm-connection-editor;
+# ferramenta de Bluetooth da casa (Rede = ConnMan/connman-gtk pela porta elite-abre-rede;
 # Bluetooth = blueman) — nenhum script da casa apaga mais o gerenciador
 # que a interface usa. Os SUBSTITUTOS reais seguem: o polkit-gnome
 # aposentou pelo lxqt-policykit-agent e o network-manager-applet

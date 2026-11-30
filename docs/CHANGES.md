@@ -6,6 +6,36 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-114 (E196, a AUDITORIA PRÉ-ISO — a blindagem de ponta a ponta em
+  6 sub-auditorias forenses) — A TRANSIÇÃO FECHADA, A GAVETA ROTEADA, O
+  YAD NEGADO E O PAPEL HONESTO**: **A1** a transição NM→ConnMan fecha o
+  ciclo (o `main.conf` curado NO CINTO E150 — `PreferredTechnologies =
+  ethernet,wifi`, `SingleConnectedTechnology = false`,
+  `AllowHostnameUpdates = false`, `NetworkInterfaceBlacklist` de VM: o
+  DHCP da casa NUNCA toca docker/veth/virbr; o HANDOVER SEM REBOOT: o
+  connman sobe PRIMEIRO, o NM vivo desce na MESMA dose — cinto: se o
+  connman recusar, NADA cai; o wpa_supplicant NUNCA mascarado — a D-Bus
+  activation do Wi-Fi nunca morre calada; o alias D-Bus de era do NM sai
+  do `/etc/systemd/system`; o LIMIAR `dy.abs() >= 0.5` vestido nos 4
+  botões de troca — o eco fracionário do trackpad NÃO desconecta NADA; o
+  teto de 10s do `um_longo` — aliado engasgado nunca pendura a worker; o
+  toast HONESTO do ConnMan morto; o alias `rede=elite-abre-rede` no
+  verbos-2 do tune — o craft-net morto não volta); **A2** o
+  `timeshift-launcher.desktop` da gaveta roteado pelo craft-root-gui nas
+  DUAS portas (o `timeshift-gtk` DIRETO — o wrapper pkexec nu de classe
+  E192 T1 morre) + o fóssil `craft-snap.desktop` colhido dos `$HOME` +
+  o papel da udev wake-guard veste a lei viva 1.0-107; **A3** o
+  `yad`/`calamares` nas DUAS denylists da dock (o ícone fantasma da
+  mesma classe do portal E195 T4) + o prefixo `elite.` com ponto fechado
+  + o `expect("sem display GDK")` do make_raw_button MORREU (degradação
+  honesta — a única linha de pânico produtivo das UIs); **A4** o chaveiro
+  confirmado são em 5 camadas (íntegro, ficou); **A5** a regra polkit do
+  NM enterrada com voz + o rustdoc VERDE com os `argv[0]`/`[MUTED]` em
+  code spans + os fósseis de papel (craft-pick W-n, rustdoc nmcli, censo
+  networkmanager→connman, o papel do wpa nomeando o NM morto); **A6** os
+  portões: porteira GO 1272/0 · cargo test 248/0 · clippy ZERO ·
+  rustdoc -D warnings ZERO · shellcheck ZERO. O `pkgrel` 113→114 NO
+  MESMO commit (lei E41). Registro vivo: `docs/releases/1.0-114.md`.
 - **1.0-113 (E195, zero processos em loop e pacotes reais da comunidade
   em 7 etapas) — A HIGIENE CRÍTICA, O CONNMAN, O TIMESHIFT, A DOCK CURADA,
   A TOP BAR CURADA, O SUSPEND REAL E O FECHAMENTO 113**: **T1** a higiene

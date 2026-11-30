@@ -845,7 +845,7 @@ fn modo_full() {
     say("");
     say("═ 1. IDENTIDADE & VERSÃO ═");
     say(&format!("kernel: {}", std::fs::read_to_string("/proc/version").unwrap_or_default().trim()));
-    for pkg in ["elite-system", "labwc", "fuzzel", "swaync", "pipewire", "wireplumber", "bluez", "networkmanager"] {
+    for pkg in ["elite-system", "labwc", "fuzzel", "swaync", "pipewire", "wireplumber", "bluez", "connman"] {
         if let Some(v) = colhe(&["pacman", "-Q", pkg]) {
             say(&format!("pacote: {}", v.trim()));
         }

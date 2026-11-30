@@ -19,8 +19,9 @@
 //     reinterpretado por days_from_civil — a prova é o teste contra
 //     datas conhecidas, inclusive o limite de ano bissexto).
 //   · OS PARSERS dos aliados da casa: `wpctl get-volume` (volume+MUDO
-//     em UMA linha), `nmcli -t device` (o estado da rede SEM ícone que
-//     some — Cabo/Wi-Fi/Desligado é SEMPRE um dos três, o botão é
+//     em UMA linha), `connmanctl technologies/services` (o estado do
+//     ConnMan: Powered/Connected da TECNOLOGIA e o SERVIÇO do fio —
+//     Cabo/Wi-Fi/Desligado é SEMPRE um dos três, o botão é
 //     PERSISTENTE por construção), `bluetoothctl show` (Powered:),
 //     `craft-game pill` (o JSON mínimo do waybar: text/class/tooltip —
 //     o contrato é ESTE e a barra é cliente dele, sem serde: o par
@@ -39,9 +40,10 @@
 // ESCOPO HONESTO (o que NÃO mora aqui — nomeado):
 //   ✗ roteamento de áudio (a casa do roteador é o craft-audio-route,
 //     shell, com o snapshot E139 — a barra só MOSTRA e muta);
-//   ✗ o EDITOR COMPLETO de conexões (nm-connection-editor é a tela de
-//     verdade — o SELETOR RÁPIDO de 1.0-106 é o craft-pick da casa,
-//     armado pelos parses daqui); 
+//   ✗ o GERENCIADOR COMPLETO de redes (a porta única é o
+//     elite-abre-rede: o connman-gtk da comunidade abre ELE quando
+//     instalado, a queda honesta veste o connmanctl OFICIAL no foot —
+//     E195-b T1; a barra só MOSTRA e alterna o meio); 
 //   ✗ o veredito do modo de jogo (o elite-daemon é o dono; a barra
 //     acende o pill no SIGRTMIN+8 que ELE manda).
 
@@ -276,7 +278,7 @@ pub fn dia_semana(dias: i64) -> u32 {
 // ── O ÁUDIO pelo wpctl (a cura A3 do lado da barra) ────────────────────
 
 /// O par (volume 0.0-1.0+over, MUDO) da linha do `wpctl get-volume`:
-/// "Volume: 0.45" / "Volume: 1.50 [MUTED]". None = saída inesperada
+/// `Volume: 0.45` / `Volume: 1.50 [MUTED]`. None = saída inesperada
 /// (a barra CONSERVA o estado anterior — um wpctl engasgado nunca
 /// apaga o que o dono vê).
 pub fn parse_volume_wpctl(s: &str) -> Option<(f64, bool)> {
@@ -344,7 +346,7 @@ pub enum EstadoRede {
 // ── 1.0-110 T1 — OS PARSERS nmcli DA BARRA MORRERAM COM O POLLER ──
 //      (enterro com voz): o `nmcli -t device status` da barra era o
 //      belt de 5s — o estado da rede agora é o PUSH do daemon
-//      (BusMsg::Network por evento do NetworkManager, o judgamento puro
+//      (BusMsg::Network por evento do ConnMan, o judgamento puro
 //      mora no elite-daemon::network::julga_dispositivos). O
 
 // ── E195-b T1 — O MEIO SELECIONADO (a REDE INTELIGENTE da diretriz) ──
@@ -572,6 +574,23 @@ pub fn primeiro_device(saida: &str) -> Option<(&str, &str)> {
     None
 }
 
+// ── E196 A1 — O LIMIAR DO GESTO DE SCROLL (a diretriz da blindagem: o
+//      EventControllerScroll do GTK4 emita TANTO deltas de roda (±1.0
+//      por entalhe, ScrollUnit::Wheel) QUANTO deltas fracionários do
+//      trackpad (ScrollUnit::Smooth, ~0.1 por evento); os botões de
+//      TROCA — rede, jogo, bluetooth, mídia — só vestem o gesto com
+//      `dy.abs() >= 0.5`: o micro-delta do trackpad encostado NÃO vira
+//      troca acidental e a rajada fracionária longa não soma trocas
+//      duplas no mesmo gesto (o debounce de 350/400/300ms segue como
+//      o freio de sempre — o limiar é o primeiro portão dele).
+
+/// E196 A1 — o delta do scroll É um gesto de troca? (a diretriz
+/// palavra por palavra: mínimo `dy.abs() >= 0.5` somado ao debounce —
+/// o entalhe da roda vale, o eco fracionário do trackpad não).
+pub fn dy_de_gesto(dy: f64) -> bool {
+    dy.abs() >= 0.5
+}
+
 /// E195-b T2 — O PERFIL OPOSTO do powerprofilesctl (o scroll do
 /// #gamebtn alterna performance ↔ balanced — a diretriz: o modo de
 /// jogo veste o motor da CPU no mesmo assento).
@@ -776,6 +795,23 @@ mod tests {
         // índice — a UI nunca manda lixo, mas o núcleo não morre por ele)
         // 8 % 7 = 1 = Seg (o clamp do índice é honesto)
         assert_eq!(relogio_ptbr(8, 1, 1, 0, 0), "Seg, 01 Jan · 00:00");
+    }
+
+    #[test]
+    fn e196_o_limiar_do_gesto_come_o_eco_do_trackpad() {
+        // E196 A1 — o entalhe da RODA é gesto (±1.0 por evento); o eco
+        // fracionário do trackpad (~0.1 por evento do ScrollUnit::Smooth)
+        // NÃO veste troca nenhuma — o limiar de 0.5 é o primeiro portão
+        assert!(dy_de_gesto(1.0));
+        assert!(dy_de_gesto(-1.0));
+        assert!(dy_de_gesto(0.5));
+        assert!(dy_de_gesto(-0.5));
+        assert!(!dy_de_gesto(0.49));
+        assert!(!dy_de_gesto(-0.49));
+        assert!(!dy_de_gesto(0.1));
+        assert!(!dy_de_gesto(0.0));
+        // a fronteira é o ABS (a direção do gesto nunca decide o limiar)
+        assert_eq!(dy_de_gesto(-0.6), dy_de_gesto(0.6));
     }
 
     #[test]

@@ -57,7 +57,7 @@ pub fn environ_var(raw: &[u8], key: &str) -> Option<String> {
     None
 }
 
-/// `/proc/<pid>/cmdline`: o argv[0] (a prova do resto — AppImage lançado
+/// `/proc/<pid>/cmdline`: o `argv[0]` (a prova do resto — AppImage lançado
 /// na mão, sem environ, ainda carrega o caminho aqui).
 pub fn cmdline_argv0(raw: &[u8]) -> String {
     raw.split(|&b| b == 0)
@@ -124,7 +124,7 @@ pub fn maps_mount(raw: &str) -> Option<String> {
 /// _proc_appimage do Python E130: varre a raiz /proc (PARÂMETRO, o
 /// teste usa um layout falso), só processos do uid dado, comm casando
 /// pela casca de 15, environ APPIMAGE= existente em disco (ou o
-/// argv[0] .appimage com o stem casando), exe apontando para dentro
+/// `argv[0]` .appimage com o stem casando), exe apontando para dentro
 /// do mount. Sem prova, None — a sonda NUNCA adivinha.
 pub fn proc_appimage(proc_root: &Path, key: &str, uid: u32) -> Option<(PathBuf, Option<PathBuf>)> {
     let entries = fs::read_dir(proc_root).ok()?;
@@ -177,7 +177,7 @@ pub fn proc_appimage(proc_root: &Path, key: &str, uid: u32) -> Option<(PathBuf, 
     None
 }
 
-/// O argv[0] EXECUTÁVEL de um processo vivo sob esta chave — a PROVA
+/// O `argv[0]` EXECUTÁVEL de um processo vivo sob esta chave — a PROVA
 /// DE ORIGEM do botão raw (o direito "nova sessão" do SEM-NOME: só
 /// lança o que existe e é executável; sem prova, o log ensina).
 /// E130 do Python (_raw_launch), 1:1, com a raiz parametrizada.
@@ -215,9 +215,9 @@ pub fn proc_argv0_executable(proc_root: &Path, key: &str, uid: u32) -> Option<Pa
 }
 
 /// E106/5 — o EXEC provável do sem-nome (a PROVA de origem para o
-/// .desktop local da fixação): o argv[0] EXECUTÁVEL do processo vivo →
+/// .desktop local da fixação): o `argv[0]` EXECUTÁVEL do processo vivo →
 /// o AppImage do environ APPIMAGE= (o duplo-clique lança o .AppImage
-/// e o argv[0] às vezes veste o mount do runtime — o environ carrega o
+/// e o `argv[0]` às vezes veste o mount do runtime — o environ carrega o
 /// CAMINHO de verdade). Sem prova, None: a casa NUNCA fixa o que não
 /// lança (o item "Fixar na Dock" nem nasce no menu).
 pub fn raw_exec_provavel(proc_root: &Path, key: &str, uid: u32) -> Option<String> {
@@ -349,7 +349,7 @@ pub fn wine_path_to_unix(raw: &str) -> String {
 /// raiz /proc (PARÂMETRO — o teste monta um layout falso), processos do
 /// uid dado, comm casando pela casca de 15; cada ARGV é traduzido
 /// (Z:\ → /) e o PRIMEIRO token terminado em .exe QUE EXISTE em disco
-/// vence (o argv[0] do jogo é o próprio exe — e o Steam/Proton o
+/// vence (o `argv[0]` do jogo é o próprio exe — e o Steam/Proton o
 /// empurra completo no cmdline). Sem prova, None — a sonda não adivinha.
 pub fn proc_wine_exe(proc_root: &Path, key: &str, uid: u32) -> Option<PathBuf> {
     let entries = fs::read_dir(proc_root).ok()?;
@@ -450,7 +450,7 @@ mod tests {
 
     #[test]
     fn e106_o_exec_provavel_do_sem_nome() {
-        // (1) o argv[0] executável é a prova direta (o duplo-clique)
+        // (1) o `argv[0]` executável é a prova direta (o duplo-clique)
         let root = tmpdir("execprov");
         let bin = root.join("apps/Hydra");
         fs::create_dir_all(bin.parent().unwrap()).unwrap();
@@ -470,7 +470,7 @@ mod tests {
             raw_exec_provavel(&root.join("proc"), "hydra", current_uid()),
             Some(bin.to_string_lossy().into_owned())
         );
-        // (2) o argv[0] morto (mount que já era) cai no environ APPIMAGE=
+        // (2) o `argv[0]` morto (mount que já era) cai no environ APPIMAGE=
         // (um /proc À PARTE: a sonda devolve a 1ª prova que acha)
         let root2 = tmpdir("execprov2");
         let appimg = root2.join("apps/Hydra Plus.AppImage");
@@ -490,7 +490,7 @@ mod tests {
         );
         env.push(0);
         fs::write(pid2.join("environ"), &env).unwrap();
-        // o argv[0] aponta para o mount que NÃO existe em disco: a
+        // o `argv[0]` aponta para o mount que NÃO existe em disco: a
         // sonda cai no environ e devolve o .AppImage de verdade
         fs::write(
             pid2.join("cmdline"),
@@ -553,7 +553,7 @@ mod tests {
         let (found, mnt) = proc_appimage(&root.join("proc"), "bazaar", current_uid()).unwrap();
         assert_eq!(found, appimg);
         assert!(mnt.is_none());
-        // a prova de origem do direito: o argv[0] é executável
+        // a prova de origem do direito: o `argv[0]` é executável
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&appimg, fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(

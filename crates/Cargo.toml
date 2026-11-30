@@ -22,7 +22,8 @@
 #   craft-bar-rs — a TOP BAR em gtk-rs (E140: a aposentadoria do
 #     waybar — relógio pt_BR FIXO que nunca muda de texto, áudio/mic
 #     pelo wpctl com mute instantâneo no clique, rede com ícone
-#     PERSISTENTE abrindo iwgtk/nm-connection-editor, bluetooth
+#     PERSISTENTE abrindo a porta única elite-abre-rede (connman-gtk/
+#     connmanctl, E195-b T1), bluetooth
 #     dedicado no blueman, pill do jogo no SIGRTMIN+8 do daemon e a
 #     sessão em PopoverMenu NATIVO sem fuzzel; a mesma lei do degrau:
 #     o núcleo state.rs é std-only e testa sem GTK).

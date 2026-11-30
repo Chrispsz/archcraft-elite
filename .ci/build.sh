@@ -489,6 +489,16 @@ cp -p /work/elite/airootfs/etc/polkit-1/rules.d/49-elite.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/49-elite.rules
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/50-elite-power.rules
+# E196 A1 — O MESTRE CONNMAN TAMBÉM VIAJA NO PACOTE (a blindagem pré-ISO:
+# o /etc/connman/main.conf é dono do PACOTE connman — o elite-system
+# NUNCA instala por cima (a lição /etc/default/scx: dois pacotes no
+# mesmo arquivo é --overwrite em TODO -Syu); o CINTO da gramática E150
+# veste: o elite-post-upgrade entrega o mestre ao /etc ausente ou
+# divergente com .bak — os knobs da casa (PreferredTechnologies,
+# blacklist de VM, hostname do dono) chegam ao rig vivo SEM reboot)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/connman
+cp -p /work/elite/airootfs/etc/connman/main.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/connman/main.conf
 # E129 — O TEMA QT VESTE O RICE: o qt6ct.conf da casa viaja no pacote
 # (icon_theme=Papirus-Dark — o MESMO dos settings.ini GTK) e o
 # elite-post-upgrade o entrega aos homes vivos SE AUSENTE (personalizado
@@ -828,6 +838,13 @@ ${hnames}
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"'$'\n'
     MOLDE[pkbelt_rm]='    [ -e "/usr/local/share/elite/polkit/49-elite.rules" ] && rm -f "/usr/local/share/elite/polkit/49-elite.rules"
     [ -e "/usr/local/share/elite/polkit/50-elite-power.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-power.rules"'$'\n'
+    # E196 A1 — O MESTRE CONNMAN NO CINTO (o /etc/connman/main.conf é
+    # dono do PACOTE connman: o elite-system carrega SÓ o mestre no
+    # /usr/local/share/elite/connman — o elite-post-upgrade o entrega
+    # ao /etc pela gramática E150 (ausente nasce, divergente .bak))
+    MOLDE[cm_install]='    install -d "${pkgdir}/usr/local/share/elite/connman"
+    install -m644 "${startdir}/files/usr/local/share/elite/connman/main.conf" "${pkgdir}/usr/local/share/elite/connman/main.conf"'$'\n'
+    MOLDE[cm_rm]='    [ -e "/usr/local/share/elite/connman/main.conf" ] && rm -f "/usr/local/share/elite/connman/main.conf"'$'\n'
     MOLDE[pt_install]='    install -Dm644 "${startdir}/elite-post-transaction.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-post-transaction.hook"'$'\n'
     MOLDE[q6_install]='    install -d "${pkgdir}/usr/local/share/elite/qt6ct"
     install -m644 "${startdir}/files/usr/local/share/elite/qt6ct/qt6ct.conf" "${pkgdir}/usr/local/share/elite/qt6ct/qt6ct.conf"
@@ -3323,7 +3340,24 @@ pkgver=1.0
 #      Auto-suspensão + o toast do print com -r; T7 este fechamento. O
 #      pkgrel 112→113 NO MESMO COMMIT (lei E41 — a dose COMPLETA num
 #      número só).
-pkgrel=113
+#      1.0-114 — A AUDITORIA PRÉ-ISO (E196, blindagem de ponta a ponta):
+#      A1 a transição NM→ConnMan FECHA O CICLO (o main.conf curado no
+#      cinto E150 — ethernet vence, VMs fora do DHCP, hostname do dono ·
+#      o HANDOVER SEM REBOOT: connman sobe primeiro, NM vivo desce na
+#      MESMA dose · o wpa nunca mascarado · o LIMIAR dy>=0.5 do scroll
+#      come o eco fracionário do trackpad nos 4 botões de troca · o
+#      teto de 10s do um_longo · o toast honesto do ConnMan morto);
+#      A2 o timeshift-launcher da gaveta roteado pelo craft-root-gui
+#      (o timeshift-gtk DIRETO, o wrapper pkexec nu morre) + o fóssil
+#      craft-snap.desktop colhido dos $HOME; A3 o yad/calamares na
+#      denylist da dock (o ícone fantasma da mesma classe do portal) +
+#      o expect do display GDK virou degradação honesta; A4 o alias
+#      rede=elite-abre-rede no verbos-2 do tune (o craft-net morto não
+#      volta); A5 a regra polkit do NM enterrada + o rustdoc verde com
+#      os argv[0] em code spans + os fósseis de papel (craft-pick W-n,
+#      rustdoc nmcli, censo networkmanager→connman). O pkgrel 113→114
+#      NO MESMO COMMIT (lei E41 — a blindagem COMPLETA num número só).
+pkgrel=114
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3423,7 +3457,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@pk_rm@@pkbelt_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@    return 0
+@unit_loop@@hook_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@pk_rm@@pkbelt_rm@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -3469,7 +3503,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
+@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@cm_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

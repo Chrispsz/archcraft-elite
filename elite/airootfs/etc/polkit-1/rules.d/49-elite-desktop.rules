@@ -42,12 +42,8 @@ polkit.addRule(function(action, subject) {
         && subject.local && subject.active) {
         return polkit.Result.YES;
     }
-    // Rede p/ o usuário ativo (Wi-Fi on/off, editar conexões próprias) —
-    // sem exigir o grupo "network" da rule upstream. Exceção deliberada:
-    // modificar configuração GLOBAL do sistema segue pedindo admin.
-    if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0
-        && subject.local && subject.active
-        && action.id != "org.freedesktop.NetworkManager.settings.modify.global-system") {
-        return polkit.Result.YES;
-    }
+    // E196 A1 — A REDE DO NETWORKMANAGER MORREU COM ELE (a E195 T2 tirou
+    // o NM do sistema inteiro — a regra de rede de era é regra MORTA:
+    // nenhuma ação viva para julgar. O dono da rede é o ConnMan, cujo
+    // usuário fala com o net.connman DIRETO no system bus, sem polkit).
 });

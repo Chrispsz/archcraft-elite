@@ -26,7 +26,7 @@
 //     dreno de 50ms (thread NUNCA toca GTK — a lei da casa);
 //   · a gramática UMA do clique (v2.10.10): esquerdo foca/cicla (1
 //     janela do app E ela é a FOCADA = MINIMIZA, o toggle E89) ·
-//     direito NOVA SESSÃO (o Exec do .desktop; no raw, o argv[0]
+//     direito NOVA SESSÃO (o Exec do .desktop; no raw, o `argv[0]`
 //     PROVADO no /proc) · meio encerra (CLOSE por id, STRICT E36 — o
 //     título nunca manda WM_DELETE);
 //   · E71: A PROVA NO LANÇAMENTO (uma LIST FRESCA julga antes de
@@ -1272,8 +1272,8 @@ fn app_icon_image(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry) -> gtk::
 ///   (2) o STEAM (`steam_app_<id>` → `steam_icon_<id>` / steam);
 ///   (3) o que o GEAR LEVER já extraiu (~/.local/share/icons + o
 ///       Icon= do .desktop de usuário) e a BUSCA nas raízes E132;
-///   (4) o CACHE da casa (~/.cache/elite/appimage-icons/<sha256-do-
-///       caminho> — o lugar que a era Python usava; rigs conservam);
+///   (4) o CACHE da casa (`~/.cache/elite/appimage-icons/<sha256-do-caminho>`
+///       — o lugar que a era Python usava; rigs conservam);
 ///   (5) o .DirIcon do mount VIVO (o squashfs montado é legível —
 ///       vale mesmo sob --no-sandbox, o /proc/exe aponta para dentro);
 ///   (6) a EXTRAÇÃO EM THREAD de fundo (a UI não bloqueia no walk do
@@ -1293,8 +1293,11 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
     let img = gtk::Image::new();
     img.set_pixel_size(ICON_SIZE);
 
-    let display = gdk::Display::default().expect("sem display GDK");
-    let theme = gtk::IconTheme::for_display(&display);
+    // E196 A3 — O EXPECT DE ERA MORRE (a blindagem: display GDK ausente
+    // no meio da remontagem degradava para pânico e matava a dock — o
+    // tema vira Option e o glifo honesto cobre o resto)
+    let display = gdk::Display::default();
+    let theme = display.as_ref().map(gtk::IconTheme::for_display);
     let (home, uid) = {
         let s = st.borrow();
         (s.home.clone(), s.uid)
@@ -1302,20 +1305,24 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
 
     let mut done = false;
     // (1) o TEMA com as variantes fold
-    for cand in icons::theme_icon_candidates(key) {
-        if theme.has_icon(&cand) {
-            img.set_icon_name(Some(&cand));
-            done = true;
-            break;
-        }
-    }
-    // (2) o STEAM
-    if !done {
-        for cand in icons::steam_icon_candidates(key) {
+    if let Some(theme) = theme.as_ref() {
+        for cand in icons::theme_icon_candidates(key) {
             if theme.has_icon(&cand) {
                 img.set_icon_name(Some(&cand));
                 done = true;
                 break;
+            }
+        }
+    }
+    // (2) o STEAM
+    if !done {
+        if let Some(theme) = theme.as_ref() {
+            for cand in icons::steam_icon_candidates(key) {
+                if theme.has_icon(&cand) {
+                    img.set_icon_name(Some(&cand));
+                    done = true;
+                    break;
+                }
             }
         }
     }
@@ -1894,7 +1901,7 @@ fn windows_of_state(s: &State, act: &Act, strict: bool) -> Vec<u64> {
     todos.into_iter().filter(|id| janela_da_mesa(s, *id)).collect()
 }
 
-/// A chave do guard/anel de um alvo (did do .desktop ou "raw:<key>").
+/// A chave do guard/anel de um alvo (did do .desktop ou `raw:<key>`).
 fn act_key(act: &Act) -> String {
     match act {
         Act::App { did, .. } => did.clone(),
@@ -2017,7 +2024,7 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
 /// janela" do menu E140): o verbo EXPLÍCITO de duplicar NÃO passa
 /// chave (o guard é para o vão do foco, não para o pedido claro do
 /// dono). No SEM-NOME, a PROVA de origem do /proc é quem lança (o
-/// argv[0] executável → o AppImage do environ — E106/5: o MESMO
+/// `argv[0]` executável → o AppImage do environ — E106/5: o MESMO
 /// Exec que o .desktop local da fixação carrega); sem prova, o log
 /// ensina (nunca adivinha).
 fn on_right_antigo(st: &Rc<RefCell<State>>, act: &Act) {
@@ -2143,10 +2150,18 @@ fn launch_cmd(st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>) {
 /// `craft-*`, `elite-*` e `xdg-desktop-portal*` NUNCA nascem botão — os
 /// motores e diálogos da casa não são apps do dono; o ícone fantasma
 /// que piscava na dock de era era o portal dos diálogos de arquivo).
+/// E196 A3 — O `yad` E O `calamares` ENTRAM (a mesma classe do portal:
+/// os diálogos yad do elite-tune/craft-appimage/craft-flatpak e o
+/// instalador da sessão live NÃO são apps do dono) E o prefixo
+/// `elite.` com PONTO fecha a janela latente dos IDs GTK da casa
+/// (elite.craft.* — camada layer-shell hoje, toplevel amanhã).
 pub(crate) fn app_id_negado(app_id: &str) -> bool {
     app_id.starts_with("xdg-desktop-portal")
         || app_id.starts_with("craft-")
         || app_id.starts_with("elite-")
+        || app_id.starts_with("elite.")
+        || app_id.starts_with("yad")
+        || app_id.starts_with("calamares")
 }
 
 fn sync_dynamic(st: &Rc<RefCell<State>>) {

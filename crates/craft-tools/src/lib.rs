@@ -262,7 +262,7 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("W-l", "travar a tela"),
                 ("W-Escape / W-x / C-A-Delete", "o menu da sessão (bloquear, suspender, sair)"),
                 ("W-a", "o mixer de verdade (pwvucontrol)"),
-                ("W-n", "o editor de redes (nm-connection-editor)"),
+                ("W-n", "as redes (elite-abre-rede: connman-gtk)"),
                 ("W-S-b", "o bluetooth (blueman-manager)"),
                 ("W-v", "o histórico do clipboard (cliphist)"),
                 ("W-f / A-Return / A-F11", "tela cheia — o ToggleFullscreen DO COMPOSITOR (os jogos Proton/XWayland incluídos; 1.0-105)"),

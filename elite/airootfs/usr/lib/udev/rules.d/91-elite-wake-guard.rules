@@ -6,28 +6,19 @@
 # 16:54:54) curou desarmando TODO controlador USB PCI — e cobrou o preço que
 # o dono só viu depois (dump 182602, seção 10): dormiu e NADA acordava —
 # teclado e mouse sem voz, o único despertar vivo era o botão de power,
-# que o logind atende como HandlePowerKey=poweroff. A ordem do dono:
-#   'uma ação, por exemplo, no teclado libere… Ative o monitor. Não
-#    necessariamente no mouse — o mouse é menos confiável, qualquer toque
-#    na mesa fica ativando o computador.'
-# A política é por DISPOSITIVO, não por classe de controlador:
-#   · TECLADO USB (HID protocolo 01): ACORDA — a decisão mora no
-#     craft-wake-guard usb-apply (o gancho RUN), que lê as interfaces do
-#     dispositivo e decide; teclado composto (com leitor/touchpad) acorda;
-#   · MOUSE e TODO o resto do bus USB: DORMEM (o echo por dispositivo);
-#   · E139 — O ARMO CEGO DO CONTROLADOR MORREU: a linha ATTR{class}=
-#     "0x0c03*" → wakeup="enabled" da era E122 ARMAVA TODO controlador
-#     USB no add — inclusive o XHC0 onde mora o Bluetooth Intel (e as
-#     sobras PCIe despertavam a máquina sem teclado nenhum). O gate é do
-#     craft-wake-guard: o controlador só permanece ARMADO com TECLADO
-#     HID 01 na PRÓPRIA árvore (o apply de boot julga — a unit
-#     elite-wake-guard.service — e o teclado que chega quente arma a
-#     cadeia dele pelo usb-apply; quem não tem teclado DESARMA);
-#   · PS2K/PS2M e a re-aplicação de CADA boot: elite-wake-guard.service
-#     → craft-wake-guard apply (o /proc/acpi/wakeup não passa por udev).
+# que o logind atende como HandlePowerKey=poweroff.
+# 1.0-107 (E196 A2 — o papel veste a lei VIVA): TODO USB DORME, teclado
+# incluso (o dongle 2.4G que fingia a mão do dono matou a exceção de
+# era E122/E139 — a interface HID 01 nunca foi prova de mão); o
+# despertar é a MÃO DO DONO: power (PWRB/PBTN), tecla de sono (SLPB),
+# teclado PS/2 (PS2K) e tampa (LID) — o craft-wake-guard usb-apply no
+# gancho RUN ecoa o "disabled" para o dispositivo que chega QUENTE
+# (nada renasce armado pelo hotplug) e o apply de boot
+# (elite-wake-guard.service → elite-acpi-wakeup.service) reafirma a
+# allowlist do /proc/acpi/wakeup a cada sono e cada boot.
 # A marreta antiga (`craft-wake-guard off|on`) segue viva como resgate.
-# Juiz da cura: o craft-dump (seção 10 + o bloco RUNTIME DA CASA E139)
-# mostra os controladores com o gate por teclado e o status do
-# wake-guard; o próximo sono real acorda pelo TECLADO.
+# Juiz da cura: o craft-dump (seção 10) mostra os controladores
+# dormindo e o status do wake-guard; o sono real acorda só na mão do
+# dono.
 # ═══════════════════════════════════════════════════════════════════════════
 ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", RUN+="/usr/local/bin/craft-wake-guard usb-apply %p"

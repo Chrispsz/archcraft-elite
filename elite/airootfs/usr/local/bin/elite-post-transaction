@@ -664,13 +664,13 @@ elif command -v systemctl >/dev/null 2>&1; then
         systemctl daemon-reload >/dev/null 2>&1 || true
         tlog "boot E190: NetworkManager-wait-online DESABILITADO+MASCARADO (o desktop não espera a rede — E132 pela via da transação)"
     fi
-    #      · wpa_supplicant — DISABLE (nunca MASK: o NetworkManager o
-    #        ativa POR DEMANDA pelo D-Bus — fi.w1.wpa_supplicant1 — e o
+    #      · wpa_supplicant — DISABLE (nunca MASK: o ConnMan o ativa
+    #        POR DEMANDA pelo D-Bus — fi.w1.wpa_supplicant1 — e o
     #        Wi-Fi nasce com o primeiro perfil; a máscara mataria a
-    #        ativação)
+    #        ativação — E196 A1: o papel nomeia o dono de verdade)
     if systemctl is-enabled wpa_supplicant.service >/dev/null 2>&1; then
         systemctl disable wpa_supplicant.service >/dev/null 2>&1 \
-            && tlog "boot E190: wpa_supplicant DESABILITADO do boot (o NM o ativa por demanda no D-Bus — o Wi-Fi segue)"
+            && tlog "boot E190: wpa_supplicant DESABILITADO do boot (o ConnMan o ativa por demanda no D-Bus — o Wi-Fi segue)"
     fi
     #      · lvm2-monitor — só quando NÃO há volumes LVM (o vgs decide;
     #        com volume vivo o monitor fica, com lista vazia o polling
@@ -769,21 +769,27 @@ fi
 #      Idempotente: override com o roteador = no-op; override do DONO sem
 #      o roteador = intocado (o dono é o dono); app ausente = nada.
 if command -v sed >/dev/null 2>&1; then
-    for _app in gparted ventoygui gsmartcontrol partitionmanager; do
+    for _app in gparted ventoygui gsmartcontrol partitionmanager timeshift-launcher; do
         _orig="/usr/share/applications/$_app.desktop"
         _alvo="/usr/local/share/applications/$_app.desktop"
         [ -f "$_orig" ] || continue
         # o override JÁ existente fica INTOCADO (o roteador da casa de
         # uma dose anterior OU o override do PRÓPRIO dono — os dois mandam)
         [ -f "$_alvo" ] && continue
-        if sed "s|^Exec=.*|Exec=/usr/local/bin/craft-root-gui ${_app} %f|" "$_orig" > "$_alvo" 2>/dev/null \
+        # E196 A2 — O TIMESHIFT VESTE O BINÁRIO REAL (o desktop do pacote
+        # chama o WRAPPER timeshift-launcher, que pkexeca o timeshift-gtk;
+        # o roteador da casa abre o timeshift-gtk DIRETO — o pkexec do
+        # craft-root-gui já é o elevador, o wrapper duplo morre)
+        _bin="$_app"
+        [ "$_app" = "timeshift-launcher" ] && _bin="timeshift-gtk"
+        if sed "s|^Exec=.*|Exec=/usr/local/bin/craft-root-gui ${_bin} %f|" "$_orig" > "$_alvo" 2>/dev/null \
            && grep -q 'craft-root-gui' "$_alvo" 2>/dev/null; then
             tlog "root-gui E194: $_app.desktop roteado pelo craft-root-gui (a GUI root abre na sessão do dono — display dinâmico + xhost no clique)"
         else
             rm -f "$_alvo" 2>/dev/null || true
         fi
     done
-    unset _app _orig _alvo
+    unset _app _orig _alvo _bin
 fi
 
 # ── 18. E194-b T1 — O UDISKIE XDG APOSENTA (a evidência do dump 1.0-112: ────

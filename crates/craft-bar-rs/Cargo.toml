@@ -8,8 +8,8 @@
 # AllowSuspend=yes é a palavra do sleep.conf da casa).
 #
 # A ARQUITETURA DO SANDBOX (a lei do degrau, herdada da dock E132):
-# a camada de lógica (state.rs — datas pt_BR, parsers do wpctl/nmcli/
-# bluetoothctl, o juízo dos glifos e o debounce do drawer) é std-only
+# a camada de lógica (state.rs — datas pt_BR, parsers do wpctl/
+# connmanctl/bluetoothctl, o juízo dos glifos e o debounce do drawer) é std-only
 # e compila/testa em QUALQUER lugar; a camada de UI (ui.rs) depende de
 # gtk4 + gtk4-layer-shell e só compila onde houver GTK dev — por isso
 # vive atrás da feature "gui":

@@ -573,6 +573,39 @@ unset _uid _shome
 #      (craft-net.desktop/nm-connection-editor.desktop) saem do
 #      /usr/local/share/applications e dos $HOME vivos (a porta única
 #      é o elite-abre-rede).
+#      E196 A1 — A BLINDAGEM FECHA O CICLO SEM REBOOT: (1) o mestre
+#      main.conf do cinto veste ANTES do start (a ethernet vence a
+#      preferência, as interfaces de VM ficam fora do DHCP, o hostname
+#      é do dono — o /etc é dono do PACOTE connman, a gramática E150
+#      entrega: AUSENTE nasce, DIVERGENTE renova com .bak ÚNICO, IGUAL
+#      é no-op); (2) o wpa_supplicant NUNCA pode estar MASCARADO (a
+#      aposta do Wi-Fi é a D-Bus activation fi.w1.wpa_supplicant1 —
+#      mask de higiene caseira de era matava o rádio no silêncio);
+#      (3) o HANDOVER DE VERDADE: o connman SOBE PRIMEIRO (cinto: se
+#      ele recusar, o NM segue dono e NADA cai), e SÓ ENTÃO o NM vivo
+#      DESCE na mesma dose (um dono de dhcp só, SEM o reboot duplo —
+#      o Wi-Fi religa sozinho nas redes salvas do ConnMan); (4) o
+#      alias D-Bus de era do NM sai do /etc/systemd/system (o disable
+#      do post-transaction cobre, o cinto aqui fecha sozinho).
+_CM_SRC="/usr/local/share/elite/connman/main.conf"
+_CM_DST="/etc/connman/main.conf"
+_CM_MUDOU=0
+if [ -r "$_CM_SRC" ]; then
+    if [ ! -e "$_CM_DST" ]; then
+        mkdir -p "${_CM_DST%/*}" 2>/dev/null || true
+        if install -m644 "$_CM_SRC" "$_CM_DST" 2>/dev/null; then
+            _CM_MUDOU=1
+            tlog "rede E196: main.conf do ConnMan ENTREGUE (a ethernet vence, as VMs ficam fora do DHCP — os defaults compilados morreram)"
+        fi
+    elif ! cmp -s "$_CM_SRC" "$_CM_DST"; then
+        [ -e "$_CM_DST.bak" ] || cp -p "$_CM_DST" "$_CM_DST.bak" 2>/dev/null || true
+        if install -m644 "$_CM_SRC" "$_CM_DST" 2>/dev/null; then
+            _CM_MUDOU=1
+            tlog "rede E196: main.conf do ConnMan RENOVADO (cmp divergia do mestre — backup .bak ao lado, os knobs da casa vestem)"
+        fi
+    fi
+fi
+unset _CM_SRC _CM_DST
 if [ -e /usr/lib/systemd/system/connman.service ] || [ -e /lib/systemd/system/connman.service ]; then
     _cmu=""
     for _cmp in /usr/lib/systemd/system/connman.service /lib/systemd/system/connman.service; do
@@ -584,18 +617,50 @@ if [ -e /usr/lib/systemd/system/connman.service ] || [ -e /lib/systemd/system/co
             && tlog "rede E195: connman.service ENABLED na dose (o dono novo do link — net.connman no system bus)"
         rm -f /etc/systemd/system/multi-user.target.wants/NetworkManager.service 2>/dev/null \
             && tlog "rede E195: NetworkManager fora do wants do boot (UM dono de rede só — nunca dois dhcp na mesma interface)"
-        if ! pgrep -x NetworkManager >/dev/null 2>&1 \
-            && ! systemctl is-active connman.service >/dev/null 2>&1; then
-            systemctl start connman.service >/dev/null 2>&1 \
-                && tlog "rede E195: connman SUBIU na hora (nenhum NM segurando o link — a sessão segue com internet)" \
-                || tlog "rede E195: o connman sobe no boot (o start agora recusou — a rede viva NUNCA cai pela dose)"
+        # E196 A1 — O ALIAS D-BUS DE ERA (o disable do post-transaction
+        # cobre a dose inteira; o cinto aqui fecha o rastro que sobrevive
+        # quando o upgrade roda sozinho pelo elite-update)
+        rm -f /etc/systemd/system/dbus-org.freedesktop.NetworkManager1.service 2>/dev/null || true
+        # E196 A1 — O WPA NUNCA MASCARADO (o Wi-Fi do ConnMan é a D-Bus
+        # activation fi.w1.wpa_supplicant1: mask de higiene caseira de era
+        # matava o rádio SEM voz; o unmask é no-op idempotente quando sã)
+        if [ -L /etc/systemd/system/wpa_supplicant.service ] \
+            && [ "$(readlink /etc/systemd/system/wpa_supplicant.service 2>/dev/null)" = "/dev/null" ]; then
+            systemctl unmask wpa_supplicant.service >/dev/null 2>&1 \
+                && tlog "rede E196: wpa_supplicant.service DESMASCARADO (a D-Bus activation do Wi-Fi volta a nascer — o rádio ressuscita)"
+        fi
+        # E196 A1 — O HANDOVER SEM REBOOT (o connman sobe PRIMEIRO; se ele
+        # recusar, o NM segue dono e a rede NUNCA cai; vivo o connman, o
+        # NM vivo desce na MESMA dose — um dono de dhcp só, zero reboot
+        # duplo; o Wi-Fi religa sozinho nas redes salvas do ConnMan)
+        if ! systemctl is-active connman.service >/dev/null 2>&1; then
+            systemctl start connman.service >/dev/null 2>&1 || true
+        fi
+        if systemctl is-active connman.service >/dev/null 2>&1; then
+            # renovou o main.conf com o serviço VIVO: um restart veste os
+            # knobs NA hora (o lease da ethernet re-veste no mesmo gesto —
+            # blip de um segundo, nunca queda de sessão)
+            if [ "$_CM_MUDOU" = "1" ]; then
+                systemctl try-restart connman.service >/dev/null 2>&1 || true
+            fi
+            if pgrep -x NetworkManager >/dev/null 2>&1; then
+                systemctl stop NetworkManager.service >/dev/null 2>&1 \
+                    && tlog "rede E196: HANDOVER COMPLETO (o connman vive, o NM DESCEU na dose — UM dono de dhcp, SEM reboot)" \
+                    || tlog "rede E196: o NM recusou descer (ele segue até o boot — o connman já é o dono do wants)"
+            else
+                tlog "rede E195: connman no comando (nenhum NM segurando o link — a sessão segue com internet)"
+            fi
         else
-            tlog "rede E195: o connman assume no boot (o NM vivo segue dono do link até lá)"
+            tlog "rede E195: o connman assume no boot (o start recusou com o NM vivo — a rede viva NUNCA cai pela dose)"
         fi
     fi
     unset _cmu _cmp
 fi
-for _rede_fossil in craft-net.desktop nm-connection-editor.desktop; do
+unset _CM_MUDOU
+# ── E196 A2 — O CRAFT-SNAP DESKTOP FOSSIL TAMBÉM SAI (o snapshot caseiro
+#      morreu na E195 T3 — o menu e o bin já apontam pro timeshift oficial;
+#      a gaveta de um rig de era ainda indexava o .desktop morto do $HOME)
+for _rede_fossil in craft-net.desktop nm-connection-editor.desktop craft-snap.desktop; do
     rm -f "/usr/local/share/applications/$_rede_fossil" 2>/dev/null || true
     for _rfh in /home/*; do
         [ -d "$_rfh" ] || continue
@@ -1642,21 +1707,27 @@ unset _ofan _alvo
 #      DONO, nunca pelo pkexec nu que perde a tela; o override da casa com o
 #      roteador vence o .desktop do pacote na frente do XDG_DATA_DIRS) ─────
 if command -v sed >/dev/null 2>&1; then
-    for _app in gparted ventoygui gsmartcontrol partitionmanager; do
+    for _app in gparted ventoygui gsmartcontrol partitionmanager timeshift-launcher; do
         _orig="/usr/share/applications/$_app.desktop"
         _alvo="/usr/local/share/applications/$_app.desktop"
         [ -f "$_orig" ] || continue
         # o override JÁ existente fica INTOCADO (o roteador da casa de
         # uma dose anterior OU o override do PRÓPRIO dono — os dois mandam)
         [ -f "$_alvo" ] && continue
-        if sed "s|^Exec=.*|Exec=/usr/local/bin/craft-root-gui ${_app} %f|" "$_orig" > "$_alvo" 2>/dev/null \
+        # E196 A2 — O TIMESHIFT VESTE O BINÁRIO REAL (o desktop do pacote
+        # chama o WRAPPER timeshift-launcher, que pkexeca o timeshift-gtk;
+        # o roteador da casa abre o timeshift-gtk DIRETO — o pkexec do
+        # craft-root-gui já é o elevador, o wrapper duplo morre)
+        _bin="$_app"
+        [ "$_app" = "timeshift-launcher" ] && _bin="timeshift-gtk"
+        if sed "s|^Exec=.*|Exec=/usr/local/bin/craft-root-gui ${_bin} %f|" "$_orig" > "$_alvo" 2>/dev/null \
            && grep -q 'craft-root-gui' "$_alvo" 2>/dev/null; then
             tlog "root-gui E194: $_app.desktop roteado pelo craft-root-gui (a GUI root abre na sessão do dono)"
         else
             rm -f "$_alvo" 2>/dev/null || true
         fi
     done
-    unset _app _orig _alvo
+    unset _app _orig _alvo _bin
 fi
 
 # ── E194-b T3 — O RECONFIGURE IMEDIATO (a atualização SEM estado misto:

@@ -254,6 +254,45 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · Dose 1.0-113 → 1.0-114 — o registro vivo (a auditoria pré-ISO)
+
+> **1.0-114 · A DOSE DA AUDITORIA E196 (a blindagem de ponta a ponta —
+> 6 sub-auditorias forenses A1–A6 sobre TODO o repositório, Rust/Shell/
+> XML/CSS/Polkit/hooks/perfil de ISO, ANTES do teste de bancada e da
+> geração da ISO; o `pkgrel` 113→114 NO MESMO commit do fechamento,
+> lei E41)** — o registro vivo: `docs/releases/1.0-114.md`. O dono não
+> pôde testar na bancada: cada falha silenciosa caçada aqui é uma falha
+> que o rig NUNCA verá. A metodologia: 4 agentes exploradores read-only
+> devolvem o mapa forense (arquivo:linha + veredito
+> ÍNTEGRO/BUG/RISCO/FÓSSIL) e a correção veste DEPOIS, à mão.
+>
+> **A1 — A REDE FECHA O CICLO**: o `main.conf` do ConnMan curado NO
+> CINTO E150 (`/usr/local/share/elite/connman/main.conf` — o `/etc` é
+> dono do PACOTE connman; a entrega é AUSENTE nasce/DIVERGENTE `.bak`,
+> idempotente): ethernet vence a preferência, os DOIS meios vivem, o
+> hostname é do dono e a `NetworkInterfaceBlacklist` tira docker/veth/
+> virbr/vmnet do DHCP da casa; o HANDOVER SEM REBOOT (connman sobe
+> primeiro — NM vivo desce DEPOIS na mesma dose, um dono de dhcp só);
+> o wpa_supplicant NUNCA mascarado (mask de era matava o rádio no
+> silêncio); o alias D-Bus de era do NM sai do `/etc/systemd/system`;
+> o LIMIAR `dy_de_gesto` (dy.abs() >= 0.5) vestido nos 4 scrolls de
+> troca (o eco fracionário do trackpad não desconecta NADA — a função
+> nasceu ÓRFÃ no auto-commit perdido, a mesma família do
+> `launching_falou`); o teto de 10s do `um_longo`; o toast honesto do
+> ConnMan morto; o alias `rede=elite-abre-rede` do verbos-2.
+> **A2** — o timeshift-launcher roteado pelo craft-root-gui nas duas
+> portas (timeshift-gtk DIRETO, o pkexec nu da gaveta morre) + o fóssil
+> craft-snap.desktop colhido. **A3** — yad/calamares nas duas denylists
+> da dock + o expect do display GDK virou degradação honesta. **A5** —
+> a regra polkit do NM enterrada, o rustdoc verde (argv[0] em spans) e
+> os fósseis de papel (W-n do pick, rustdoc nmcli, censo connman, o
+> papel do wpa). **ÍNTEGRO confirmado** (não mexido): plug de cabo →
+> net-mode, craft-root-gui, 50-elite-power, suspend lock-antes-freeze,
+> resume display integral, swaync único, udiskie morto, keyring 5
+> camadas, ISO espelhada, MPRIS event-driven, idle 0.0%. **Provas**:
+> porteira GO 1272/0 (33 contratos novos) · cargo test 248/0 · clippy
+> ZERO · rustdoc -D warnings ZERO · shellcheck ZERO.
+
 ## §8 · Dose 1.0-112 → 1.0-113 — o registro vivo (zero loop e pacotes reais da comunidade)
 
 > **1.0-113 · A DOSE DOS PRINCÍPIOS (E195, 7 etapas + E195-b, 5 complementos

@@ -417,7 +417,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 113 (elite-system 1.0-113 — ZERO LOOP E PACOTES REAIS DA COMUNIDADE: a higiene dos processos com o swaync único e o udiskie morto, o ConnMan e o Timeshift oficiais no lugar dos wrappers, a dock curada e a top bar com áudio/MIC reais e a pílula MPRIS fixa, o suspend real pelo polkit do wheel; lei E41 no MESMO commit)" "$BS" 'pkgrel=113'
+file_has "build.sh: o pkgrel da dose é 114 (elite-system 1.0-114 — A AUDITORIA PRÉ-ISO: a transição NM→ConnMan fechada com main.conf no cinto E150 e handover sem reboot, o limiar do scroll nos 4 botões, o timeshift da gaveta roteado, o yad na denylist da dock e o papel honesto; lei E41 no MESMO commit)" "$BS" 'pkgrel=114'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1207,7 +1207,7 @@ file_has "boot E190: o drop-in do coolercontrold desacoplado do caminho crítico
 file_has "boot E190: o post-transaction muda a vaga do coolercontrold (graphical.target.wants — os 2,37s voltam pro dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'graphical.target.wants/coolercontrold.service'
 file_has "boot E190: o choose-mirror MASCARADO no instalado (a ferramenta é da Live)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'choose-mirror DESABILITADO+MASCARADO no instalado'
 file_has "boot E190: o NM-wait-online MASCARADO pela transação idem (E132 renova o manto)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'NetworkManager-wait-online DESABILITADO+MASCARADO'
-file_has "boot E190: o wpa_supplicant DESABILITADO sem máscara (o NM o ativa por demanda — o Wi-Fi segue)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'wpa_supplicant DESABILITADO do boot'
+file_has "boot E190: o wpa_supplicant DESABILITADO sem máscara (o ConnMan o ativa por demanda — o Wi-Fi segue)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'wpa_supplicant DESABILITADO do boot'
 file_has "boot E190: o lvm2-monitor desce sem volume LVM (o vgs decide)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'lvm2-monitor DESABILITADO (nenhum volume LVM'
 file_has "boot E190: o GRUB_TIMEOUT=2 no post-upgrade (o loader de 10s prendia 5,184s)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=2/'
 file_has "boot E190: o GRUB_TIMEOUT=2 no tune firstboot (o espelho da instalação limpa)" "$AIROOTFS/usr/local/bin/elite-tune" 'GRUB_TIMEOUT=2'
@@ -1382,8 +1382,8 @@ file_has "keyring E195: o pubring.kbx VAZIO (<64 bytes) é julgado AUSENTE na do
 file_has "keyring E195: o MODO 644 nasce em pubring.kbx E trustdb.gpg na dose (o pacman -Si sem sudo lê sem aviso)" "$AIROOTFS/usr/local/bin/elite-dose" 'run_root chmod 644 "$_ch"'
 file_has "keyring E195: o craft-fix-keys veste o MESMO juízo do kbx vazio (a 5ª camada da cura fala a mesma lei)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_vazio=1'
 file_has "keyring E195: o MODO 644 no timer/sessão idem (o gpg honra o modo do arquivo — a regra re-veste em qualquer skew)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'chmod 644 "$_kb_ch"'
-file_has "rootgui E194: a transação roteia os .desktop administrativos pelo lançador único (ventoygui e a família)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
-file_has "rootgui E194: a dose de upgrade veste o MESMO cinto (a família admin inteira na sessão do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/local/bin/craft-root-gui ${_app} %f'
+file_has "rootgui E194: a transação roteia os .desktop administrativos pelo lançador único (ventoygui e a família — E196: o _bin veste o binário REAL, o wrapper timeshift morre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Exec=/usr/local/bin/craft-root-gui ${_bin} %f'
+file_has "rootgui E194: a dose de upgrade veste o MESMO cinto (a família admin inteira na sessão do dono — E196: o _bin veste o binário REAL)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/local/bin/craft-root-gui ${_bin} %f'
 # T2 — A PERSISTÊNCIA DE Hz/RES/VRR NO UNLOCK+WAKE + A CURA DO 1º CLIQUE
 # MORTO (a evidência do dump: DP-1 caía de 200.000000 Hz para 60.000000
 # Hz com o Adaptive Sync desligado após bloquear/desbloquear e suspender
@@ -1527,6 +1527,45 @@ file_has "css E194-b: a seleção segue o hover INVERTIDO da escola libadwaita (
 # T6 — O DOCK TOGGLE DO DIREITO (o carimbo do fechou_em vira consulta pública):
 file_has "dock E194-b: o carimbo do último fecho é consulta PÚBLICA (o MESMO juiz do alterna da barra)" "crates/craft-tools/src/lib.rs" 'pub fn acabou_de_fechar'
 file_has "dock E194-b: o 2º direito NO MESMO ícone fecha NA HORA (o toggle consulta o carimbo — sem reabrir e sem piscar)" "crates/craft-dock-rs/src/ui.rs" 'menu.acabou_de_fechar()'
+
+# ══ E196 (1.0-114 · A AUDITORIA PRÉ-ISO) — A BLINDAGEM DA TRANSIÇÃO, ══
+# ══ O LIMIAR DO GESTO, A DENYLIST DO YAD E O PAPEL HONESTO ══
+# A1 — A REDE FECHA O CICLO (main.conf curado, handover SEM reboot, wpa
+#      nunca mascarado, o limiar do scroll come o eco do trackpad):
+file_has "conf E196: o main.conf do ConnMan na árvore (a ethernet VENCE a preferência de rota)" "elite/airootfs/etc/connman/main.conf" 'PreferredTechnologies = ethernet,wifi'
+file_has "conf E196: os DOIS meios VIVEM (SingleConnectedTechnology false — o fio sai, o sem fio veste SEM queda de sessão)" "elite/airootfs/etc/connman/main.conf" 'SingleConnectedTechnology = false'
+file_has "conf E196: o hostname é do DONO (AllowHostnameUpdates false — o nome nunca espalha pelo DHCP)" "elite/airootfs/etc/connman/main.conf" 'AllowHostnameUpdates = false'
+file_has "conf E196: a BLACKLIST de VM no main.conf (docker/veth/virbr/vmnet NUNCA vestem o DHCP da casa)" "elite/airootfs/etc/connman/main.conf" 'NetworkInterfaceBlacklist = vmnet,vboxnet,virbr,ifb,ve-,vb-,docker,veth'
+file_has "build E196: o mestre connman NO CINTO do pacote (o /etc é do PACOTE connman — o cinto E150 entrega, nunca o install por cima)" ".ci/build.sh" 'usr/local/share/elite/connman/main.conf'
+file_has "build E196: a marca @cm_install@ no molde do PKGBUILD (o belt instala o mestre no pacote)" ".ci/build.sh" '@cm_install@'
+file_has "build E196: a marca @cm_rm@ no pre_install do molde (o cinto sai limpo na desinstalação)" ".ci/build.sh" '@cm_rm@'
+file_has "hook E196: a entrega E150 do main.conf na dose (AUSENTE nasce, DIVERGENTE renova com .bak ÚNICO — idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'main.conf do ConnMan RENOVADO'
+file_has "hook E196: o HANDOVER SEM REBOOT (o connman sobe PRIMEIRO, o NM vivo desce DEPOIS na MESMA dose — um dono de dhcp só)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'HANDOVER COMPLETO'
+file_has "hook E196: o wpa_supplicant DESMASCARADO na dose (a D-Bus activation do Wi-Fi nunca morre calada)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'DESMASCARADO'
+file_has "hook E196: o alias D-Bus de era do NM sai do /etc/systemd/system (o cinto fecha sozinho no upgrade solto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'dbus-org.freedesktop.NetworkManager1.service'
+file_has "bar E196: o LIMIAR do gesto vestido NO handler (o eco fracionário ~0.1 do trackpad NÃO troca o meio)" "crates/craft-bar-rs/src/ui.rs" 'dy_de_gesto(dy)'
+file_has "bar E196: o LIMIAR é pub e testado no state (a fronteira abs >= 0.5 — a direção nunca decide)" "crates/craft-bar-rs/src/state.rs" 'pub fn dy_de_gesto'
+file_has "bar E196: o TETO de 10s do um_longo (aliado engasgado nunca pendura a worker thread)" "crates/craft-bar-rs/src/ui.rs" 'morto pelo teto de 10s'
+file_has "bar E196: o toast HONESTO do ConnMan morto (o 'ativado' de mentira morre — a voz nomeia o dono ausente)" "crates/craft-bar-rs/src/ui.rs" 'Sem resposta do ConnMan'
+file_has "tune E196: o alias rede aponta pra elite-abre-rede (o craft-net morto NÃO volta pelo verbos-2 nos rigs vivos)" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='elite-abre-rede'"
+file_hasnt "tune E196: o craft-net morto NÃO VOLTA no elite-tune" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='craft-net'"
+file_hasnt "polkit E196: a regra NetworkManager MORREU com o NM (nada julga ação fantasma na 49-desktop)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite-desktop.rules" 'org.freedesktop.NetworkManager.'
+file_has "pick E196: o W-n promete a PORTA REAL (elite-abre-rede/connman-gtk — não o editor morto de era)" "crates/craft-tools/src/lib.rs" 'as redes (elite-abre-rede'
+file_has "dump E196: o censo de pacotes fala CONNMAN (o networkmanager de era reportaria ausente para sempre)" "crates/craft-dump-rs/src/main.rs" '"connman"'
+file_has "hook E196: o papel nomeia o dono de verdade do wpa (o ConnMan ativa por demanda — o NM morreu)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'o ConnMan o ativa por demanda'
+# A3 — A DOCK E O GESTO (o yad fantasma, o display que degrada):
+file_has "dock E196: o yad na DENYLIST interna (o diálogo do tune/appimage/flatpak NUNCA vira ícone fantasma)" "crates/craft-dock-rs/src/ui.rs" 'app_id.starts_with("yad")'
+file_has "dock E196: o calamares na DENYLIST idem (o instalador da live não é app do dono)" "crates/craft-dock-rs/src/ui.rs" 'app_id.starts_with("calamares")'
+file_has "dock E196: o prefixo elite. COM PONTO fechado (a janela latente dos IDs GTK da casa)" "crates/craft-dock-rs/src/ui.rs" 'app_id.starts_with("elite.")'
+file_has "dock E196: o yad no RAW_DENY_STEMS (o stem cru também morre)" "crates/craft-dock-rs/src/icons.rs" '"yad",'
+file_has "dock E196: o calamares no RAW_DENY_STEMS idem" "crates/craft-dock-rs/src/icons.rs" '"calamares",'
+file_has "dock E196: o expect do display GDK MORREU (degradação honesta — o glifo cobre, a dock não pânica)" "crates/craft-dock-rs/src/ui.rs" 'display.as_ref().map(gtk::IconTheme::for_display)'
+# A2 — O SNAPSHOTS DE PONTA A PONTA (a gaveta roteada, o fóssil colhido):
+file_has "root-gui E196: o timeshift-launcher roteado pelo lançador na DOSE (o wrapper morre — o timeshift-gtk DIRETO)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_bin="timeshift-gtk"'
+file_has "root-gui E196: o timeshift-launcher roteado na PORTA DA TRANSAÇÃO idem" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'timeshift-launcher'
+file_has "fossil E196: o craft-snap.desktop COLHIDO dos $HOME de era (a gaveta nunca indexa o morto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-snap.desktop'
+# A5 — O RUSTDOC VERDE (os argv[0] em code spans — o parser nunca engole):
+file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nunca engole o bracket)" "crates/craft-dock-rs/src/procapp.rs" '`argv[0]`'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
