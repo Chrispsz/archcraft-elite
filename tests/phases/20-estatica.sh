@@ -1653,6 +1653,7 @@ file_has "dock E198 T5: UMA posição só ANTES do map (o duplo posicionamento p
 file_has "dock E198 T5: o COLCHÃO de queda (sem geometria a janela desce na BASE — nunca o centro da tela)" "crates/craft-tools/src/lib.rs" 'fn colchao_da_base'
 file_has "dock E198 T5: o CANÔNICO casa o app_id brave-origin no pin de sempre (o guard vê o mapeamento — o ícone não fica órfão)" "crates/craft-dock-rs/src/sock.rs" 'pub fn canon'
 file_has "dock E198 T5: o RESSYNC da volta da mesa (o verbo Snapshot pede o quadro fresco ao daemon)" "crates/craft-dock-rs/src/ui.rs" 'pede_verbo(st, elite_core::BusReq::Snapshot)'
+file_has "dock E198 T5.3: o RESSYNC SÓ NA MUDANÇA REAL (a run 8cf3bb1 flagrou o LOOP perfeito: Snapshot → boas_vindas → Workspace → Snapshot... cada volta UMA conexão nova — 79% de CPU em idle; o guard da mudança corta o ciclo)" "crates/craft-dock-rs/src/ui.rs" 'O RESSYNC SÓ NA MUDANÇA REAL DA MESA'
 file_has "dock E198 T5: o índice de .desktop veste o canônico (a rota raw acha o brave-browser de sempre)" "crates/craft-dock-rs/src/icons.rs" 'let c = crate::sock::canon(key);'
 file_has "pick E198 T5: a largura MEDIDA do conteúdo (os rótulos da Auto-suspensão CABEM INTEIROS — sem scrollbar horizontal estreita)" "crates/craft-tools/src/bin/craft-pick.rs" 'corpo.measure(gtk4::Orientation::Horizontal, -1)'
 file_has "pick E198 T5: o frame 0 veste ANTES do present (a janela nasce do conteúdo, não do chute 9px/char)" "crates/craft-tools/src/bin/craft-pick.rs" 'O FRAME 0 VESTE ANTES DO PRESENT'

@@ -723,23 +723,29 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // 1.0-100 — A MESA NOVA (sync do rc.xml): só CLASSES —
             // zero remontagem (o diff-guard E139 manda: o conjunto
             // de botões não mudou, a árvore é a mesma)
-            {
+            let mudou = {
                 let mut s = st.borrow_mut();
-                s.mesa = n.max(1);
-            }
+                let novo = n.max(1);
+                let mudou = s.mesa != novo;
+                s.mesa = novo;
+                mudou
+            };
             update_indicators(&st.borrow());
-            // E198 T5 — O RESSYNC DA VOLTA DA MESA (a bancada 1.0-115
-            // fotografou o brave-origin órfão ao voltar de 2/3/4 → 1:
-            // o modelo é 100% PUSH e o quadro que a mesa nova pede é o
-            // que o daemon JÁ publicou — mas o guard de lançamento de
-            // era podia ter expirado solto e o mapeamento nunca vestiu).
-            // O verbo Snapshot PEDE o quadro FRESCO ao daemon
-            // (boas_vindas de novo: Windows + Workspace), o
-            // sync_dynamic re-avalia a cobertura com o CANÔNICO novo e
-            // o ícone do navegador re-veste o pin de sempre. Idempotente
-            // por natureza (o diff-guard come o eco: conjunto igual =
-            // zero remontagem).
-            pede_verbo(st, elite_core::BusReq::Snapshot);
+            // E198 T5 — O RESSYNC SÓ NA MUDANÇA REAL DA MESA (a lição
+            // da run 8cf3bb1 flagrou em carne: pedir o quadro em TODA
+            // publicação de Workspace era o LOOP PERFEITO — o
+            // boas_vindas responde com Workspace DE NOVO, a dock pedia
+            // de novo, e cada volta abria UMA CONEXÃO de sessão nova
+            // (a tempestade de NameOwnerChanged acordava nucleo, zbus e
+            // async-io: 79% de CPU 'em idle'). O GUARD da mudança corta
+            // o ciclo: o resync veste na volta REAL da mesa (2/3/4 → 1
+            // — o brave-origin órfão da bancada), o eco de sempre
+            // (Workspace do mesmo valor, foco comum, boas-vindas) é
+            // SILÊNCIO; o diff-guard do sync_dynamic segue comendo o
+            // conjunto igual = zero remontagem)
+            if mudou {
+                pede_verbo(st, elite_core::BusReq::Snapshot);
+            }
         }
         Msg::Sinal(sig) => {
             // 1.0-110 T1 — o veredito do CANO (o handler cru guardou o
