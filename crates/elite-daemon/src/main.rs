@@ -53,6 +53,8 @@ mod discos;
 mod doctor;
 mod idle;
 mod mpris;
+#[cfg(test)]
+mod spin_probe;
 // 1.0-110 T1 — A REDE NO FIO (o publicador event-driven de
 // BusMsg::Network: o censo NM no arranque + cada PropertiesChanged /
 // StateChanged / DeviceAdded vale um censo novo — zero nmcli em loop)

@@ -270,7 +270,13 @@ if kill -0 "$DAEMON_PID" 2>/dev/null; then
     if [ "$_cpu_ok" = 1 ]; then
         t_ok "elite-daemon: CPU ${_cpu}% em idle após 3s (o spin de 95,6% está morto — o contrato é <5%)"
     else
-        t_fail "elite-daemon: CPU < 5% em idle após 3s" "medido ${_cpu}% (o spin de era voltou?)"
+        # E198-b T2 — O RÉU TEM NOME AGORA (a run 46353490061/46354012161
+        # mediu 87-88% SEM apontar a THREAD: o fracasso ganha o retrato
+        # POR THREAD — o ps -L ordenado por CPU veste os 8 primeiros
+        # réus e o stderr do daemon viaja JUNTO; o próximo veredito não
+        # é mais um número solto, é o nome do fio que gira)
+        _fios="$(ps -L -o tid=,pcpu=,comm= -p "$DAEMON_PID" 2>/dev/null | sort -k2 -rn | head -8 | tr '\n' '|')"
+        t_fail "elite-daemon: CPU < 5% em idle após 3s" "medido ${_cpu}% · fios por CPU: ${_fios:-?} · stderr: $(tail -5 "$daemon_err" 2>/dev/null | tr '\n' ' ')"
     fi
 else
     t_fail "elite-daemon: vivo após o assentamento" "o daemon morreu no headless (stderr: $(tail -3 "$daemon_err" 2>/dev/null | tr '\n' ' '))"
