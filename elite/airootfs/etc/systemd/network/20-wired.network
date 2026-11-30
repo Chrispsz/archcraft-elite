@@ -1,0 +1,16 @@
+# /etc/systemd/network/20-wired.network — E200 F2 — A REDE CABEADA NATIVA
+# (a diretriz da dose: o DHCP e o DNS unificados no systemd-networkd +
+# systemd-resolved — o ConnMan e o NetworkManager aposentaram da pilha,
+# o userspace do systemd é o dono do link). O MATCH de nome veste TODA
+# interface de fio (en* do predictable-names + eth* do legado); DHCP=yes
+# pede o lease v4 E v6 ao networkd; o IPv6AcceptRA segue os routers da
+# rede (a casa não bloqueia o que a rede oferece). Este arquivo é o
+# MESTRE do cinto /usr/local/share/elite/networkd/20-wired.network (o
+# /etc/systemd/network é domínio de ADMIN: a regra E150 veste — AUSENTE
+# nasce, DIVERGENTE renova com .bak, IGUAL é no-op).
+[Match]
+Name=en* eth*
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes

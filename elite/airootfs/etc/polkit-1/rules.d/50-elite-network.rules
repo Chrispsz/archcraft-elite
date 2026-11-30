@@ -1,0 +1,22 @@
+// ═════════════════════════════════════════════════════════════════════════
+// Archcraft ELITE · 50-elite-network.rules — O GESTO DA REDE SEM SENHA (E200)
+// ═════════════════════════════════════════════════════════════════════════
+// A REDE NATIVA DA DOSE (1.0-118): o clique DIREITO do botão de rede da
+// craft-bar-rs liga/desliga a interface ATIVA — o sem fio pelo iwctl (o
+// D-Bus do iwd já veste o usuário interativo, sem polkit), o CABO pelo
+// `networkctl up/down <iface>`. O networkctl é o verbo VARLINK do
+// systemd-networkd (io.systemd.Network.Link.Up/Down) e a action polkit
+// DELE é a org.freedesktop.network1.manage-links — SEM esta regra o
+// gesto do dono do wheel cairia na senha (ou no silêncio, sem agente no
+// caminho da barra). O juízo é o MESMO do elevador 49-elite.rules: o
+// grupo wheel é o juiz, subject.active é a sessão viva — a casa não
+// inventa grupo novo e NADA de wildcard (só ESTA action do networkd,
+// o resto do org.freedesktop.network1.* segue pedindo como sempre).
+// ═════════════════════════════════════════════════════════════════════════
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.network1.manage-links"
+        && subject.isInGroup("wheel")
+        && subject.active) {
+        return polkit.Result.YES;
+    }
+});

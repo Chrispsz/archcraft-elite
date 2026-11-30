@@ -1,40 +1,45 @@
-//! A REDE no fio: o ouvidor net.connman (GetServices por ordem de
-//! prioridade + sinais) — a ethernet viva vence, o offline é tipado,
-//! a barra só assina o push.
+//! A REDE no fio: o ouvidor iwd + systemd-networkd (D-Bus puro, POR
+//! EVENTO) — a ethernet viva vence, o offline é tipado, a barra só
+//! assina o push.
 
 // ═════════════════════════════════════════════════════════════════════════
-// elite-daemon — network.rs (E195 T2) — A REDE NO FIO, POR EVENTO: CONNMAN
+// elite-daemon — network.rs (E195 T2 → E200 F2) — A REDE NATIVA DA CASA
 // ═════════════════════════════════════════════════════════════════════════
-// A DIRETRIZ E195 (1.0-113 · PRINCÍPIO 2): substituir o wrapper próprio
-// (craft-net) e o NetworkManager inteiro pela ferramenta COMPLETA mantida
-// pela comunidade Linux — o ConnMan (connman 2.0, repo oficial [extra]) +
-// o connman-gtk de porta GUI. O daemon segue o ÚNICO ouvidor do estado
-// (a mesma escola de sempre: o censo NASCE no arranque e cada sinal do
-// mundo externo vale um censo NOVO — a barra e a dock só assinam o push
-// do bus; ZERO polling, ZERO belt de fork).
+// A DIRETRIZ E200 (1.0-118 · arquitetura de serviços da ISO): a rede é
+// 100% do userspace do systemd + iwd — pacotes de repo oficial, ZERO
+// daemon de terceiro na pilha (o ConnMan e o wpa_supplicant aposentam
+// da mesma forma que o NetworkManager de era). O daemon segue o ÚNICO
+// ouvidor do estado (a mesma escola de sempre: o censo NASCE no arranque
+// e cada sinal do mundo externo vale um censo NOVO — a barra e a dock
+// só assinam o push do bus; ZERO polling, ZERO belt de fork).
 //
-// O CONNMAN no fio (net.connman · system bus):
-//   · Manager.GetServices() → [(object_path, dict)] — os serviços EM
-//     ORDEM DE PRIORIDADE do próprio daemon (a ethernet é o serviço de
-//     menor dúvida por desenho DELE — a lei do cabo da casa é a lei
-//     DELE); as props da casa: Type ("ethernet"/"wifi") · State
-//     ("online" = conectado COM internet · "ready" = conectado com IP,
-//     sem veredito de gateway · o resto é trânsito) · Name (o SSID ou
-//     "Wired") · Strength (0..100 do wifi) · IPv4 dict (Address) ·
-//     Ethernet dict (Interface — o tooltip fala 'enp7s0');
-//   · OS SINAIS: match rule do SENDER net.connman (sem filtro de
-//     interface — o ServicesChanged do manager é o nascimento/morte/
-//     reordenação de serviços; o PropertyChanged é o estado de
-//     tecnologia; o TechnologyAdded/Removed é o rádio nascendo/mor-
-//     rendo). Sinal relevante → censo NOVO → publica SE MUDOU (o
-//     idempotente cala o chatty).
+// OS DOIS DONOS DE VERDADE no system bus:
+//   · iwd (serviço "net.connman.iwd" — o nome de bus é histórico, o
+//     dono é o iwd): o rádio Wi-Fi. ObjectManager.GetManagedObjects
+//     no "/" devolve as Stations (net.connman.iwd.Station: State =
+//     connected/disconnected/connecting/disconnecting/roaming ·
+//     ConnectedNetwork = object path) e as Networks (Name = o SSID).
+//     O iwd NÃO faz DHCP na casa (main.conf: EnableNetworkConfiguration
+//     = false) — quem veste IP é o networkd;
+//   · systemd-networkd ("org.freedesktop.network1"): o link e o IP.
+//     Manager.ListLinks() → a(iso) (ifindex · ifname · path) e
+//     Manager.DescribeLink(ifindex) → s JSON (Name · OperationalState ·
+//     Addresses[] com Family==2 = IPv4) — o MESMO contrato que o
+//     networkctl --json bebe, documentado no vtable do networkd-bus.
+//
+// OS SINAIS (a malha do ouvido): DUAS match rules, uma por remetente —
+// TODO PropertiesChanged do iwd (a station conectando, a rede nascendo)
+// e do networkd (o link ganhando carrier, o DHCP vestindo o endereço,
+// o OperationalState mudando) vale um censo NOVO → publica SE MUDOU (o
+// idempotente cala o chatty).
 //
 // O JUÍZO é PURO (a porta dos testes): o censo devolve a lista de
-// serviços (tipo · estado · rótulo · interface · ip) e
-// `julga_servicos` veste o contrato tipado SEM saber de D-Bus — a
-// ethernet online/ready vence (a lei de sempre: cabo é o caminho de
-// menor dúvida), senão o Wi-Fi online/ready, senão o Offline tipado
-// (o botão NUNCA some — offline é um estado, não ausência).
+// links (nome · tipo · estado operacional · ip) + a foto do Wi-Fi do
+// iwd (estado · SSID) e `julga_links` veste o contrato tipado SEM saber
+// de D-Bus — a ethernet routable/degraded vence (a lei de sempre: cabo
+// é o caminho de menor dúvida), senão o Wi-Fi conectado com link vivo,
+// senão o Offline tipado (o botão NUNCA some — offline é um estado, não
+// ausência).
 // ═════════════════════════════════════════════════════════════════════════
 
 use std::collections::HashMap;
@@ -42,81 +47,113 @@ use std::collections::HashMap;
 use elite_core::{BusMsg, NetworkKind, NetworkState};
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
 
-/// o estado vivo (None = o ConnMan nunca falou — sem snapshot, sem mentira).
+/// o estado vivo (None = o mundo nunca falou — sem snapshot, sem mentira).
 static NET: std::sync::Mutex<Option<NetworkState>> = std::sync::Mutex::new(None);
 
-/// o estado para o snapshot de boas-vindas (None = ConnMan ausente/calado).
+/// o estado para o snapshot de boas-vindas (None = rede ausente/calada).
 pub fn estado() -> Option<NetworkState> {
     NET.lock().unwrap().clone()
 }
 
-/// Um serviço do censo (a forma PURA que o juízo veste — sem D-Bus no
+/// O TIPO do link pelo NOME da interface (a classificação de kernel:
+/// `en*`/`eth*` é cabo, `wl*` é o sem fio — o resto não é a rede do
+/// ícone da casa).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TipoLink {
+    Cabo,
+    Wifi,
+}
+
+/// UM link do networkd (a forma PURA que o juízo veste — sem D-Bus no
 /// tipo, os testes alimentam a lista direta).
 #[derive(Debug, Clone, PartialEq)]
-pub struct ServicoConnman {
-    /// "ethernet" | "wifi" (o resto não é a rede do ícone da casa)
-    pub tipo: String,
-    /// "online" | "ready" | "idle" | "association" | "configuration" |
-    /// "disconnect" | "failure" (a gramática connman-service(7))
-    pub estado: String,
-    /// o rótulo humano (o SSID no Wi-Fi; "Wired" ou o nome da eth no cabo)
-    pub rotulo: Option<String>,
-    /// a interface do serviço ('enp7s0'/'wlp5s0' — o TOOLTIP fala, o
-    /// ícone NUNCA veste o nome cru de hardware)
-    pub iface: Option<String>,
-    /// o primeiro IPv4 do serviço (o tooltip real do dono)
+pub struct LinkFoto {
+    /// o nome da interface ('enp7s0'/'wlp5s0' — o TOOLTIP fala, o ícone
+    /// NUNCA veste o nome cru de hardware)
+    pub nome: String,
+    /// a classificação pelo nome (cabo | sem fio)
+    pub tipo: TipoLink,
+    /// o OperationalState do networkd (networkctl(1)): "routable" =
+    /// rota viva · "degraded" = IP sem gateway · "carrier" = L2 sem IP
+    /// · "off"/"no-carrier"/"dormant" = silêncio
+    pub operacional: String,
+    /// o primeiro IPv4 do DescribeLink (None = sem IP vestido)
     pub ip: Option<String>,
 }
 
-/// E195 T2 — OS ESTADOS VIVOS do ConnMan (connman-service(7)): "online"
-/// é conectado COM o veredito de internet; "ready" é conectado COM IP
-/// (DHCP vestido, gateway sem confirmação — para o ÍCONE da casa é
-/// REDE VIVA do mesmo jeito: o dono lê o cabo aceso); o resto é
-/// trânsito de conexão (association/configuration/idle/disconnect/
-/// failure) — nunca veste ícone de conectado.
-pub fn estado_vivo(estado: &str) -> bool {
-    matches!(estado, "online" | "ready")
+/// A FOTO do Wi-Fi do iwd (a Station viva: o estado de conexão + o SSID
+/// da rede conectada — a forma PURA dos testes).
+#[derive(Debug, Clone, PartialEq)]
+pub struct WifiFoto {
+    /// o State da Station iwd: "connected" | "disconnected" |
+    /// "connecting" | "disconnecting" | "roaming"
+    pub estado: String,
+    /// o SSID da rede conectada (None = sem rede conectada)
+    pub ssid: Option<String>,
 }
 
-/// O JUÍZO PURO (a porta dos testes): a lista de serviços do ConnMan
-/// (EM ORDEM DE PRIORIDADE dele) vira o contrato tipado. A ETHERNET
-/// viva vence (a lei da dose — cabo é o caminho de menor dúvida, o
-/// Wi-Fi não rouba o assento de quem tem fio), senão o PRIMEIRO Wi-Fi
+/// E200 F2 — o link do networkd está VIVO? ("routable" = rota vestida;
+/// "degraded" = IP sem gateway confirmado — para o ÍCONE da casa é
+/// REDE VIVA do mesmo jeito: o dono lê o cabo aceso; "carrier" é L2
+/// sem IP — meio-caminho, nunca veste ícone de conectado).
+pub fn link_vivo(operacional: &str) -> bool {
+    matches!(operacional, "routable" | "degraded")
+}
+
+/// O JUÍZO PURO (a porta dos testes): a lista de links do networkd + a
+/// foto do Wi-Fi do iwd viram o contrato tipado. A ETHERNET viva vence
+/// (a lei da dose — cabo é o caminho de menor dúvida, o Wi-Fi não rouba
+/// o assento de quem tem fio), senão o Wi-Fi da iwd CONECTADO com link
 /// vivo veste o SSID no rótulo, senão o Offline tipado (o botão NUNCA
 /// desaparece — estado offline é um estado).
-pub fn julga_servicos(svc: &[ServicoConnman]) -> NetworkState {
-    let mut wifi: Option<&ServicoConnman> = None;
-    for s in svc {
-        if !estado_vivo(&s.estado) {
-            continue; // trânsito de conexão não é rede do ícone
-        }
-        if s.tipo == "ethernet" {
-            // a ETHERNET vence NA HORA (a lei: cabo > sem fio) — o
-            // rótulo "Wired" do ConnMan vira o nome humano da casa
+pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState {
+    for l in links {
+        if l.tipo == TipoLink::Cabo && link_vivo(&l.operacional) {
+            // a ETHERNET vence NA HORA (a lei: cabo > sem fio)
             return NetworkState {
                 kind: NetworkKind::Cabo,
-                label: s.rotulo.clone().filter(|r| !r.is_empty()),
-                iface: s.iface.clone().filter(|r| !r.is_empty()),
-                ip: s.ip.clone().filter(|r| !r.is_empty()),
+                label: None,
+                iface: non_empty(&l.nome),
+                ip: l.ip.clone(),
             };
         }
-        if s.tipo == "wifi" && wifi.is_none() {
-            wifi = Some(s);
-        }
     }
-    match wifi {
-        Some(s) => NetworkState {
+    // o Wi-Fi: a station do iwd CONECTADA + o link wl do networkd vivo
+    // (sem a foto do link o veredito do iwd veste sozinho — o juízo
+    // nunca esconde a rede que o rádio já confirmou)
+    let wifi_vivo = match wifi {
+        Some(w) if w.estado == "connected" => {
+            let wl = links.iter().find(|l| l.tipo == TipoLink::Wifi);
+            match wl {
+                Some(l) => link_vivo(&l.operacional),
+                None => true,
+            }
+        }
+        _ => false,
+    };
+    if wifi_vivo {
+        let wl = links.iter().find(|l| l.tipo == TipoLink::Wifi);
+        return NetworkState {
             kind: NetworkKind::Wifi,
-            label: s.rotulo.clone().filter(|r| !r.is_empty()),
-            iface: s.iface.clone().filter(|r| !r.is_empty()),
-            ip: s.ip.clone().filter(|r| !r.is_empty()),
-        },
-        None => NetworkState {
-            kind: NetworkKind::Offline,
-            label: None,
-            iface: None,
-            ip: None,
-        },
+            label: wifi.and_then(|w| w.ssid.clone()),
+            iface: wl.map(|l| l.nome.clone()).filter(|n| !n.is_empty()),
+            ip: wl.and_then(|l| l.ip.clone()),
+        };
+    }
+    NetworkState {
+        kind: NetworkKind::Offline,
+        label: None,
+        iface: None,
+        ip: None,
+    }
+}
+
+/// string vazia vira None (o contrato não mente com "")
+fn non_empty(s: &str) -> Option<String> {
+    if s.is_empty() {
+        None
+    } else {
+        Some(s.to_string())
     }
 }
 
@@ -126,103 +163,148 @@ fn publica(st: NetworkState) {
     crate::nucleo::pub_bus(&BusMsg::Network(st));
 }
 
-/// o CENSO: os serviços vivos do ConnMan viram o contrato (None =
-/// ConnMan ausente/bus calado — o mundo sem connman é honesto no papel,
-/// nunca palpite).
+/// o CENSO: os links do networkd + a station do iwd viram o contrato
+/// (cada fonte calada contribui com a parte dela — o mundo sem iwd ou
+/// sem networkd é honesto no que viu, nunca palpite).
 fn censo(c: &zbus::blocking::Connection) -> Option<NetworkState> {
+    let links = links_do_networkd(c).unwrap_or_default();
+    let wifi = foto_wifi_iwd(c);
+    Some(julga_links(&links, wifi.as_ref()))
+}
+
+/// OS LINKS do systemd-networkd: ListLinks (a(iso) — ifindex · ifname ·
+/// path) + DescribeLink(ifindex) → JSON (Name · OperationalState ·
+/// Addresses[Family==2] = o IPv4 do tooltip). Err = networkd ausente no
+/// system bus (rig de fora da dose: a foto fica com o iwd sozinho).
+fn links_do_networkd(c: &zbus::blocking::Connection) -> Option<Vec<LinkFoto>> {
     let manager = zbus::blocking::Proxy::new(
         c,
-        "net.connman",
-        "/",
-        "net.connman.Manager",
+        "org.freedesktop.network1",
+        "/org/freedesktop/network1",
+        "org.freedesktop.network1.Manager",
     )
     .ok()?;
-    let servicos: Vec<(OwnedObjectPath, HashMap<String, OwnedValue>)> =
-        manager.call("GetServices", &()).ok()?;
-    let mut lista: Vec<ServicoConnman> = Vec::new();
-    for (_, props) in servicos {
-        let Some(s) = servico_de_props(&props) else {
+    let lista: Vec<(i32, String, OwnedObjectPath)> =
+        manager.call("ListLinks", &()).ok()?;
+    let mut fotos = Vec::new();
+    for (idx, nome, _) in lista {
+        let tipo = if nome.starts_with("en") || nome.starts_with("eth") {
+            TipoLink::Cabo
+        } else if nome.starts_with("wl") {
+            TipoLink::Wifi
+        } else {
+            continue; // lo/veth/docker/VM não são a rede do ícone
+        };
+        // o DescribeLink devolve o JSON do networkctl --json: o MESMO
+        // contrato documentado do vtable (a casa não inventa parser)
+        let desc: String = manager.call("DescribeLink", &(idx)).ok()?;
+        let (operacional, ip) = parse_describe_link(&desc);
+        fotos.push(LinkFoto {
+            nome,
+            tipo,
+            operacional,
+            ip,
+        });
+    }
+    Some(fotos)
+}
+
+/// UM campo do JSON do DescribeLink: OperationalState (s) + o primeiro
+/// IPv4 de Addresses (Family==2 — os bytes viram o texto do tooltip).
+fn parse_describe_link(desc: &str) -> (String, Option<String>) {
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(desc) else {
+        return (String::new(), None);
+    };
+    let operacional = v
+        .get("OperationalState")
+        .and_then(|o| o.as_str())
+        .unwrap_or_default()
+        .to_string();
+    let ip = v.get("Addresses").and_then(|a| a.as_array()).and_then(|arr| {
+        arr.iter().find_map(|end| {
+            let familia = end.get("Family").and_then(|f| f.as_i64())?;
+            if familia != 2 {
+                return None; // AF_INET só (o IPv6 não é o tooltip de sempre)
+            }
+            let bytes = end.get("Address").and_then(|b| b.as_array())?;
+            let oct: Option<Vec<u8>> =
+                bytes.iter().map(|o| o.as_u64().map(|n| n as u8)).collect();
+            let oct = oct?;
+            if oct.len() != 4 {
+                return None;
+            }
+            Some(format!("{}.{}.{}.{}", oct[0], oct[1], oct[2], oct[3]))
+        })
+    });
+    (operacional, ip)
+}
+
+/// A FOTO do Wi-Fi do iwd: GetManagedObjects no "/" (o ObjectManager
+/// DELE) — a Station com State + ConnectedNetwork, a Network conectada
+/// com Name (o SSID). None = iwd ausente (rig só-cabo: honesto).
+fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
+    let objs: HashMap<OwnedObjectPath, HashMap<String, HashMap<String, OwnedValue>>> =
+        zbus::blocking::Proxy::new(
+            c,
+            "net.connman.iwd",
+            "/",
+            "org.freedesktop.DBus.ObjectManager",
+        )
+        .ok()?
+        .call("GetManagedObjects", &())
+        .ok()?;
+    // a STATION viva (a primeira — o desktop de casa tem um rádio)
+    let mut foto = WifiFoto {
+        estado: String::new(),
+        ssid: None,
+    };
+    let mut conectada: Option<OwnedObjectPath> = None;
+    for (path, ifaces) in &objs {
+        let Some(station) = ifaces.get("net.connman.iwd.Station") else {
             continue;
         };
-        lista.push(s);
+        if let Some(estado) = station.get("State").and_then(|v| v.downcast_ref::<String>().ok()) {
+            foto.estado = estado.clone();
+        }
+        if let Some(rede) = station.get("ConnectedNetwork") {
+            if let Ok(p) = rede.downcast_ref::<OwnedObjectPath>() {
+                conectada = Some(p.clone());
+            } else if let Ok(s) = rede.downcast_ref::<zbus::zvariant::Str>() {
+                conectada = Some(OwnedObjectPath::try_from(s.as_str()).ok()?);
+            }
+        }
+        let _ = path;
     }
-    Some(julga_servicos(&lista))
+    if foto.estado.is_empty() {
+        return None; // sem station (rig sem rádio) — não é rede, é silêncio
+    }
+    // o SSID da rede conectada (a Network apontada pela station)
+    if let Some(rede) = conectada {
+        if let Some(ifaces) = objs.get(&rede) {
+            if let Some(network) = ifaces.get("net.connman.iwd.Network") {
+                if let Some(nome) = network.get("Name").and_then(|v| v.downcast_ref::<String>().ok())
+                {
+                    foto.ssid = Some(nome.clone()).filter(|n| !n.is_empty());
+                }
+            }
+        }
+    }
+    Some(foto)
 }
 
-/// UM serviço do dict do ConnMan (o parser PURO da porta dos testes —
-/// o dict vive no tipo HashMap<String, OwnedValue>, os testes montam o
-/// mesmo shape sem D-Bus).
-fn servico_de_props(props: &HashMap<String, OwnedValue>) -> Option<ServicoConnman> {
-    let tipo = props
-        .get("Type")
-        .and_then(|v| v.downcast_ref::<String>().ok())
-        .unwrap_or_default();
-    if tipo != "ethernet" && tipo != "wifi" {
-        return None; // bluetooth/vpn/gadget/p2p não são o ícone da casa
-    }
-    let estado = props
-        .get("State")
-        .and_then(|v| v.downcast_ref::<String>().ok())
-        .unwrap_or_default();
-    let rotulo = props
-        .get("Name")
-        .and_then(|v| v.downcast_ref::<String>().ok())
-        .filter(|n| !n.is_empty());
-    // o IPv4 dict (Method/Address/Netmask/Gateway) — só nos vivos (o
-    // Address de trânsito é mentira de meio-caminho)
-    let (iface, ip) = if estado_vivo(&estado) {
-        (
-            campo_do_dict(props.get("Ethernet"), "Interface"),
-            campo_do_dict(props.get("IPv4"), "Address"),
-        )
-    } else {
-        (None, None)
-    };
-    Some(ServicoConnman {
-        tipo,
-        estado,
-        rotulo,
-        iface,
-        ip,
-    })
-}
-
-/// UM campo String de um dict variant do ConnMan (o IPv4/Ethernet do
-/// serviço são dict<string,variant> — o campo da casa é uma String).
-fn campo_do_dict(v: Option<&OwnedValue>, campo: &str) -> Option<String> {
-    let dict = v?.downcast_ref::<zbus::zvariant::Dict>().ok()?;
-    // o K da gramática do zvariant 4 é &String (a chave vira Value por
-    // TryInto — o &str crus não veste o genérico)
-    let chave = campo.to_string();
-    let valor: Option<String> = dict.get(&chave).ok().flatten();
-    valor.filter(|s| !s.is_empty())
-}
-
-/// A THREAD: o ouvidor ConnMan. Nasce com o CENSO (o frame 0 da barra
-/// já veste a verdade) e dorme nos sinais do system bus (o serviço
-/// subindo/caindo, o rádio nascendo, a tecnologia mudando — cada sinal
-/// do net.connman vale um censo NOVO e o publica SE MUDOU — o
-/// idempotente cala o chatty).
-pub fn thread() {
-    let Ok(c) = zbus::blocking::Connection::system() else {
-        return; // sem system bus o mundo é honesto: nenhum snapshot
-    };
-    if let Some(st) = censo(&c) {
-        publica(st);
-    }
-    // a MALHA do ouvidor: TODO sinal do ConnMan (o remetente é a
-    // cerca — ServicesChanged do manager é a vida/morte/reordenação
-    // dos serviços; TechnologyAdded/Removed é o rádio; o
-    // PropertyChanged é o estado de tecnologia).
+/// UM ouvido (a match rule de UM remetente): TODO sinal do dono vale
+/// censo NOVO — o idempotente cala o chatty (a publicação só veste na
+/// mudança REAL do contrato).
+fn ouve(c: &zbus::blocking::Connection, remetente: &str) {
     let regra = match zbus::MatchRule::builder()
         .msg_type(zbus::message::Type::Signal)
-        .sender("net.connman")
+        .sender(remetente)
         .map(|r| r.build())
     {
         Ok(r) => r,
         Err(_) => return,
     };
-    let Ok(mut iter) = zbus::blocking::MessageIterator::for_match_rule(regra, &c, Some(16)) else {
+    let Ok(mut iter) = zbus::blocking::MessageIterator::for_match_rule(regra, c, Some(16)) else {
         return;
     };
     loop {
@@ -230,24 +312,12 @@ pub fn thread() {
             return;
         }
         for msg in iter.by_ref() {
-            let Ok(msg) = msg else { continue };
-            // só as notícias da REDE valem censo (ServicesChanged é a
-            // vida inteira; TechnologyAdded/Removed é o rádio; o
-            // PropertyChanged de tecnologia idem — o resto do ConnMan
-            // é ruído interno de sessão)
-            let membro = msg
-                .header()
-                .member()
-                .map(|m| m.to_string())
-                .unwrap_or_default();
-            let noticiavel = matches!(
-                membro.as_str(),
-                "ServicesChanged" | "TechnologyAdded" | "TechnologyRemoved" | "PropertyChanged"
-            );
-            if !noticiavel {
-                continue;
-            }
-            if let Some(nova) = censo(&c) {
+            let Ok(_msg) = msg else { continue };
+            // TODO sinal do dono daquela match rule é notícia de rede
+            // (o PropertiesChanged do iwd é a station conectando; o do
+            // networkd é o DHCP vestindo — nenhum filtro de membro:
+            // censo completo, o idempotente publica SÓ a mudança)
+            if let Some(nova) = censo(c) {
                 let mudou = *NET.lock().unwrap() != Some(nova.clone());
                 if mudou {
                     publica(nova);
@@ -257,187 +327,206 @@ pub fn thread() {
     }
 }
 
+/// A THREAD: o ouvidor da rede nativa. Nasce com o CENSO (o frame 0 da
+/// barra já veste a verdade) e abre DOIS ouvidos — um por remetente
+/// (iwd e networkd), cada sinal do mundo vale censo NOVO e o publica
+/// SE MUDOU (o idempotente cala o chatty; zero polling, zero fork).
+pub fn thread() {
+    let Ok(c) = zbus::blocking::Connection::system() else {
+        return; // sem system bus o mundo é honesto: nenhum snapshot
+    };
+    if let Some(st) = censo(&c) {
+        publica(st);
+    }
+    // DOIS ouvidos, DOIS fios: cada match rule bloqueia no próprio
+    // iterator — o iwd e o networkd nunca esperam um ao outro
+    let c_iwd = c.clone();
+    std::thread::Builder::new()
+        .name("rede-iwd".into())
+        .spawn(move || ouve(&c_iwd, "net.connman.iwd"))
+        .ok();
+    ouve(&c, "org.freedesktop.network1");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn svc(tipo: &str, estado: &str, rotulo: Option<&str>) -> ServicoConnman {
-        ServicoConnman {
-            tipo: tipo.to_string(),
-            estado: estado.to_string(),
-            rotulo: rotulo.map(str::to_string),
-            iface: None,
+    fn link(nome: &str, tipo: TipoLink, operacional: &str) -> LinkFoto {
+        LinkFoto {
+            nome: nome.to_string(),
+            tipo,
+            operacional: operacional.to_string(),
             ip: None,
         }
     }
 
-    fn svc_foto(
-        tipo: &str,
-        estado: &str,
-        rotulo: Option<&str>,
-        iface: Option<&str>,
-        ip: Option<&str>,
-    ) -> ServicoConnman {
-        ServicoConnman {
-            tipo: tipo.to_string(),
-            estado: estado.to_string(),
-            rotulo: rotulo.map(str::to_string),
-            iface: iface.map(str::to_string),
+    fn link_ip(nome: &str, tipo: TipoLink, operacional: &str, ip: Option<&str>) -> LinkFoto {
+        LinkFoto {
+            nome: nome.to_string(),
+            tipo,
+            operacional: operacional.to_string(),
             ip: ip.map(str::to_string),
         }
     }
 
+    fn wifi(estado: &str, ssid: Option<&str>) -> WifiFoto {
+        WifiFoto {
+            estado: estado.to_string(),
+            ssid: ssid.map(str::to_string),
+        }
+    }
+
     #[test]
-    fn a_ethernet_viva_vence_o_wifi_online() {
+    fn a_ethernet_viva_vence_o_wifi_conectado() {
         // a LEI da dose: cabo é o caminho de menor dúvida — mesmo com o
-        // Wi-Fi tocando, o ícone é o DA CABO (e o rótulo é o do cabo)
-        let st = julga_servicos(&[
-            svc("wifi", "online", Some("MinhaRede")),
-            svc("ethernet", "online", Some("Wired")),
-        ]);
+        // Wi-Fi conectado, o ícone é o DA CABO (e a foto é a do cabo)
+        let st = julga_links(
+            &[
+                link("wlp5s0", TipoLink::Wifi, "routable"),
+                link("enp7s0", TipoLink::Cabo, "routable"),
+            ],
+            Some(&wifi("connected", Some("MinhaRede"))),
+        );
         assert_eq!(st.kind, NetworkKind::Cabo);
+        assert_eq!(st.iface.as_deref(), Some("enp7s0"));
     }
 
     #[test]
-    fn o_ready_e_rede_viva_do_mesmo_jeito() {
-        // E195 T2 — o "ready" do ConnMan (IP vestido, gateway sem
+    fn o_degraded_e_rede_viva_do_mesmo_jeito() {
+        // E200 F2 — o "degraded" do networkd (IP vestido, gateway sem
         // veredito) é REDE VIVA para o ícone: o dono lê o cabo aceso
-        // — só o trânsito de conexão é silêncio
-        let st = julga_servicos(&[svc("ethernet", "ready", Some("Wired"))]);
+        // — só o carrier (L2 sem IP) é meio-caminho
+        let st = julga_links(&[link("enp7s0", TipoLink::Cabo, "degraded")], None);
         assert_eq!(st.kind, NetworkKind::Cabo);
-        // e o wifi ready idem
-        let st = julga_servicos(&[svc("wifi", "ready", Some("MinhaRede"))]);
-        assert_eq!(st.kind, NetworkKind::Wifi);
-        assert_eq!(st.label.as_deref(), Some("MinhaRede"));
+        // o carrier NÃO veste ícone de conectado (sem IP não é rede)
+        let st = julga_links(&[link("enp7s0", TipoLink::Cabo, "carrier")], None);
+        assert_eq!(st.kind, NetworkKind::Offline);
+        let st = julga_links(&[link("enp7s0", TipoLink::Cabo, "off")], None);
+        assert_eq!(st.kind, NetworkKind::Offline);
     }
 
     #[test]
-    fn o_transito_de_conexao_nao_e_rede_viva() {
-        // association/configuration/idle/disconnect/failure: nenhum
-        // veste ícone de conectado (o botão não mente meio-caminho)
-        for estado in ["idle", "association", "configuration", "disconnect", "failure"] {
-            let st = julga_servicos(&[svc("ethernet", estado, Some("Wired"))]);
+    fn sem_cabo_o_wifi_conectado_veste_o_ssid_no_rotulo() {
+        let st = julga_links(
+            &[link("wlp5s0", TipoLink::Wifi, "routable")],
+            Some(&wifi("connected", Some("Vivo:Fibra"))),
+        );
+        assert_eq!(st.kind, NetworkKind::Wifi);
+        assert_eq!(st.label.as_deref(), Some("Vivo:Fibra"));
+        assert_eq!(st.iface.as_deref(), Some("wlp5s0"));
+    }
+
+    #[test]
+    fn o_wifi_conectando_nao_e_rede_viva() {
+        // connecting/disconnecting/roaming: nenhum veste ícone (o
+        // botão não mente meio-caminho — a mesma lei do trânsito de era)
+        for estado in ["disconnected", "connecting", "disconnecting", "roaming"] {
+            let st = julga_links(
+                &[link("wlp5s0", TipoLink::Wifi, "off")],
+                Some(&wifi(estado, Some("MinhaRede"))),
+            );
             assert_eq!(st.kind, NetworkKind::Offline, "estado {estado} não é vivo");
         }
     }
 
     #[test]
-    fn sem_cabo_o_wifi_veste_o_ssid_no_rotulo() {
-        let st = julga_servicos(&[
-            svc("ethernet", "idle", None), // cabo fora (sem serviço vivo)
-            svc("wifi", "online", Some("Vivo:Fibra")),
-        ]);
+    fn o_wifi_do_iwd_sem_link_do_networkd_veste_sozinho() {
+        // o juízo nunca esconde a rede que o RÁDIO confirmou: station
+        // connected + nenhum link wl na foto do networkd (DescribeLink
+        // calado) = Wi-Fi vivo do mesmo jeito
+        let st = julga_links(&[], Some(&wifi("connected", Some("MinhaRede"))));
         assert_eq!(st.kind, NetworkKind::Wifi);
-        assert_eq!(st.label.as_deref(), Some("Vivo:Fibra"));
+        assert_eq!(st.label.as_deref(), Some("MinhaRede"));
+    }
+
+    #[test]
+    fn o_wifi_com_link_morto_do_networkd_nao_mente() {
+        // station connected mas o link wl do networkd em 'off': o rádio
+        // disse conectado, o link não tem IP — o ícone não mente rede
+        let st = julga_links(
+            &[link("wlp5s0", TipoLink::Wifi, "off")],
+            Some(&wifi("connected", Some("MinhaRede"))),
+        );
+        assert_eq!(st.kind, NetworkKind::Offline);
     }
 
     #[test]
     fn o_offline_e_um_estado_tipado_nao_um_botao_sumido() {
-        let st = julga_servicos(&[
-            svc("ethernet", "idle", None),
-            svc("wifi", "idle", None),
-        ]);
+        let st = julga_links(&[], None);
         assert_eq!(st.kind, NetworkKind::Offline);
-        assert!(st.label.is_none());
-        // a lista vazia idem (o ConnMan calado nunca mente estado)
-        assert_eq!(julga_servicos(&[]).kind, NetworkKind::Offline);
-    }
-
-    #[test]
-    fn o_rotulo_vazio_e_honestamente_none() {
-        // o ConnMan às vezes entrega Name vazio — o contrato não mente
-        let st = julga_servicos(&[svc("ethernet", "online", Some(""))]);
-        assert_eq!(st.kind, NetworkKind::Cabo);
-        assert!(st.label.is_none(), "rótulo vazio vira None (nunca '')");
-    }
-
-    #[test]
-    fn o_bluetooth_e_a_vpn_nao_sao_a_rede_do_icone() {
-        // o parser FILTROU no coletor (só ethernet/wifi entram na lista)
-        // — o juízo prova que o tipo alheio nunca veste nada sozinho
-        let st = julga_servicos(&[svc("bluetooth", "online", Some("Pareamento"))]);
-        assert_eq!(st.kind, NetworkKind::Offline);
-        let st = julga_servicos(&[svc("vpn", "ready", Some("Trabalho"))]);
+        assert!(st.label.is_none() && st.iface.is_none() && st.ip.is_none());
+        // o link morto + wifi desconectado idem
+        let st = julga_links(
+            &[link("enp7s0", TipoLink::Cabo, "no-carrier")],
+            Some(&wifi("disconnected", None)),
+        );
         assert_eq!(st.kind, NetworkKind::Offline);
     }
 
     #[test]
-    fn e195_a_foto_completa_do_vencedor_iface_e_ip_no_tooltip() {
+    fn e200_a_foto_completa_do_vencedor_iface_e_ip_no_tooltip() {
         // o tooltip do dono fala INTERFACE, REDE e IP: o vencedor do
-        // juízo carrega a foto completa do serviço vivo
-        let st = julga_servicos(&[
-            svc_foto("wifi", "online", Some("MinhaRede"), Some("wlp5s0"), Some("192.168.1.42")),
-            svc_foto(
-                "ethernet",
-                "online",
-                Some("Wired"),
-                Some("enp7s0"),
-                Some("192.168.0.10"),
-            ),
-        ]);
+        // juízo carrega a foto completa do DescribeLink
+        let st = julga_links(
+            &[
+                link_ip("wlp5s0", TipoLink::Wifi, "routable", Some("192.168.1.42")),
+                link_ip("enp7s0", TipoLink::Cabo, "routable", Some("192.168.0.10")),
+            ],
+            Some(&wifi("connected", Some("MinhaRede"))),
+        );
         assert_eq!(st.kind, NetworkKind::Cabo);
         assert_eq!(st.iface.as_deref(), Some("enp7s0"));
         assert_eq!(st.ip.as_deref(), Some("192.168.0.10"));
         // sem cabo, o Wi-Fi veste a foto DELE
-        let st = julga_servicos(&[svc_foto(
-            "wifi",
-            "online",
-            Some("MinhaRede"),
-            Some("wlp5s0"),
-            Some("192.168.1.42"),
-        )]);
+        let st = julga_links(
+            &[link_ip("wlp5s0", TipoLink::Wifi, "degraded", Some("192.168.1.42"))],
+            Some(&wifi("connected", Some("MinhaRede"))),
+        );
         assert_eq!(st.kind, NetworkKind::Wifi);
-        assert_eq!(st.iface.as_deref(), Some("wlp5s0"));
         assert_eq!(st.ip.as_deref(), Some("192.168.1.42"));
-        // offline: sem foto nenhuma (o tooltip fala menos, nunca mente)
-        let st = julga_servicos(&[svc_foto("ethernet", "idle", None, Some("enp7s0"), None)]);
-        assert_eq!(st.kind, NetworkKind::Offline);
-        assert!(st.iface.is_none() && st.ip.is_none());
     }
 
     #[test]
-    fn e195_o_parser_do_dict_do_servico_veste_o_contrato() {
-        // o parser PURO: o dict do ConnMan (Type/State/Name + os dicts
-        // IPv4/Ethernet) vira o ServicoConnman — os testes montam o
-        // MESMO shape do bus sem D-Bus
-        let mut props: HashMap<String, OwnedValue> = HashMap::new();
-        props.insert(
-            "Type".to_string(),
-            zbus::zvariant::Value::from("wifi".to_string()).try_into().unwrap(),
+    fn e200_o_parser_do_describe_link_veste_o_contrato_do_networkctl() {
+        // o JSON do DescribeLink é o MESMO do networkctl --json: o
+        // parser casa OperationalState + o primeiro IPv4 (Family==2)
+        let json = r#"{"AddressState":"routable","AdministrativeState":"configured",
+            "CarrierState":"carrier","Name":"enp7s0","OperationalState":"routable",
+            "Addresses":[{"Family":2,"Address":[192,168,0,10],"PrefixLength":24},
+                         {"Family":10,"Address":[254,128,0,0,0,0,0,0],"PrefixLength":64}]}"#;
+        let (op, ip) = parse_describe_link(json);
+        assert_eq!(op, "routable");
+        assert_eq!(ip.as_deref(), Some("192.168.0.10"));
+        // JSON quebrado: honesto (vazio + None — nunca palpite)
+        let (op, ip) = parse_describe_link("{");
+        assert_eq!(op, "");
+        assert!(ip.is_none());
+        // sem IPv4: None (o IPv6 não é o tooltip de sempre)
+        let (op, ip) = parse_describe_link(
+            r#"{"OperationalState":"carrier","Addresses":[{"Family":10,"Address":[32,1],"PrefixLength":8}]}"#,
         );
-        props.insert(
-            "State".to_string(),
-            zbus::zvariant::Value::from("online".to_string()).try_into().unwrap(),
+        assert_eq!(op, "carrier");
+        assert!(ip.is_none());
+    }
+
+    #[test]
+    fn e200_o_rotulo_do_wifi_vazio_e_honestamente_none() {
+        // o iwd às vezes entrega Name vazio — o contrato não mente
+        let st = julga_links(
+            &[link("wlp5s0", TipoLink::Wifi, "routable")],
+            Some(&wifi("connected", Some(""))),
         );
-        props.insert(
-            "Name".to_string(),
-            zbus::zvariant::Value::from("MinhaRede".to_string()).try_into().unwrap(),
-        );
-        // os dicts aninhados (IPv4/Ethernet) nascem Value::Dict
-        let mut ipv4: HashMap<String, zbus::zvariant::Value> = HashMap::new();
-        ipv4.insert(
-            "Address".to_string(),
-            zbus::zvariant::Value::from("192.168.1.42".to_string()),
-        );
-        props.insert("IPv4".to_string(), ipv4.into());
-        let mut eth: HashMap<String, zbus::zvariant::Value> = HashMap::new();
-        eth.insert(
-            "Interface".to_string(),
-            zbus::zvariant::Value::from("wlp5s0".to_string()),
-        );
-        props.insert("Ethernet".to_string(), eth.into());
-        let s = servico_de_props(&props).unwrap();
-        assert_eq!(s.tipo, "wifi");
-        assert_eq!(s.estado, "online");
-        assert_eq!(s.rotulo.as_deref(), Some("MinhaRede"));
-        assert_eq!(s.ip.as_deref(), Some("192.168.1.42"));
-        assert_eq!(s.iface.as_deref(), Some("wlp5s0"));
-        // o tipo alheio é None (não é a rede do ícone)
-        let mut alheio: HashMap<String, OwnedValue> = HashMap::new();
-        alheio.insert(
-            "Type".to_string(),
-            zbus::zvariant::Value::from("bluetooth".to_string()).try_into().unwrap(),
-        );
-        assert!(servico_de_props(&alheio).is_none());
+        assert_eq!(st.kind, NetworkKind::Wifi);
+        assert!(st.label.is_none(), "rótulo vazio vira None (nunca '')");
+    }
+
+    #[test]
+    fn e200_o_ethernet_nao_leva_rotulo_a_casa_fala() {
+        // o tooltip da casa já abre com "Rede cabeada" — o label do
+        // contrato é None (nunca "Wired" de era, nunca o nome cru)
+        let st = julga_links(&[link("enp7s0", TipoLink::Cabo, "routable")], None);
+        assert_eq!(st.kind, NetworkKind::Cabo);
+        assert!(st.label.is_none());
     }
 }

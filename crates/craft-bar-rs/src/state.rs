@@ -1,4 +1,4 @@
-//! O NÚCLEO PURO da barra: datas pt_BR, os parsers (wpctl, connmanctl,
+//! O NÚCLEO PURO da barra: datas pt_BR, os parsers (wpctl,
 //! bluetoothctl) e os juízos de ícone/tooltip — std-only, testado sem
 //! GTK (a lei do degrau).
 
@@ -19,10 +19,7 @@
 //     reinterpretado por days_from_civil — a prova é o teste contra
 //     datas conhecidas, inclusive o limite de ano bissexto).
 //   · OS PARSERS dos aliados da casa: `wpctl get-volume` (volume+MUDO
-//     em UMA linha), `connmanctl technologies/services` (o estado do
-//     ConnMan: Powered/Connected da TECNOLOGIA e o SERVIÇO do fio —
-//     Cabo/Wi-Fi/Desligado é SEMPRE um dos três, o botão é
-//     PERSISTENTE por construção), `bluetoothctl show` (Powered:),
+//     em UMA linha) e `bluetoothctl show` (Powered:),
 //     `craft-game pill` (o JSON mínimo do waybar: text/class/tooltip —
 //     o contrato é ESTE e a barra é cliente dele, sem serde: o par
 //     aspas-vírgula do "text" é o contrato estável da família).
@@ -41,9 +38,9 @@
 //   ✗ roteamento de áudio (a casa do roteador é o craft-audio-route,
 //     shell, com o snapshot E139 — a barra só MOSTRA e muta);
 //   ✗ o GERENCIADOR COMPLETO de redes (a porta única é o
-//     elite-abre-rede: o connman-gtk da comunidade abre ELE quando
-//     instalado, a queda honesta veste o connmanctl OFICIAL no foot —
-//     E195-b T1; a barra só MOSTRA e alterna o meio); 
+//     elite-abre-rede: o iwgtk da comunidade abre ELE quando
+//     instalado, a queda honesta veste o iwctl OFICIAL no foot —
+//     E200 F2; a barra só MOSTRA e alterna o meio); 
 //   ✗ o veredito do modo de jogo (o elite-daemon é o dono; a barra
 //     acende o pill no SIGRTMIN+8 que ELE manda).
 
@@ -421,64 +418,12 @@ pub fn modo_vivo(m: NetMode, e: EstadoRede) -> bool {
     )
 }
 
-/// E195-b T1 — o PRIMEIRO serviço ethernet do `connmanctl services`
-/// (a saída lista `*AR Wired  ethernet_enp7s0_cable` — o token
-/// `ethernet_*` é o serviço que connect/disconnect veste; None = sem
-/// cabo na mesa).
-pub fn servico_ethernet(saida: &str) -> Option<&str> {
-    for linha in saida.lines() {
-        for token in linha.split_whitespace() {
-            if token.starts_with("ethernet_") {
-                return Some(token);
-            }
-        }
-    }
-    None
-}
-
-/// E195-b T1 — a TECNOLOGIA existe no `connmanctl technologies` (o
-/// bloco `[/net/connman/technology/wifi]` — o juízo do scroll: rig
-/// sem a tecnologia do outro lado avisa no toast e NÃO quebra o
-/// estado).
-pub fn tecnologia_existe(saida: &str, tecnologia: &str) -> bool {
-    let marca = format!("/technology/{tecnologia}]");
-    saida.lines().any(|l| {
-        let linha = l.trim();
-        linha.starts_with('[') && linha.contains(&marca)
-    })
-}
-
-/// E195-b T1 — o Connected:True/False da tecnologia na saída do
-/// `connmanctl technologies` (o direito do CABO lê na hora do gesto —
-/// conectado desconecta, desconectado conecta o serviço).
-pub fn conectado_da_tecnologia(saida: &str, tecnologia: &str) -> Option<bool> {
-    campo_da_tecnologia(saida, tecnologia, "Connected")
-}
-
-/// E195-b T1 — UM campo bool do BLOCO da tecnologia no
-/// `connmanctl technologies` (Powered/Connected — o parser casa o
-/// bloco `[/net/connman/technology/<tec>]` e o campo dele; a porta
-/// pura dos testes, zero D-Bus).
-fn campo_da_tecnologia(saida: &str, tecnologia: &str, campo: &str) -> Option<bool> {
-    let marca = format!("/technology/{tecnologia}]");
-    let mut no_bloco = false;
-    for l in saida.lines() {
-        let linha = l.trim();
-        if linha.starts_with('[') {
-            no_bloco = linha.contains(&marca);
-            continue;
-        }
-        if no_bloco {
-            if let Some((nome, valor)) = linha.split_once('=') {
-                if nome.trim().eq_ignore_ascii_case(campo) {
-                    return Some(valor.trim().eq_ignore_ascii_case("true"));
-                }
-            }
-        }
-    }
-    None
-}
-
+// ── E200 F2 — OS PARSERS DO connmanctl MORRERAM COM O CONNMAN (a rede ──
+//      nativa da casa não tem `connmanctl technologies` para vestir: o
+//      DIREITO do botão alterna a interface com o iwctl/networkctl
+//      DIRETO — a direção do gesto nasce do EstadoRede que o daemon
+//      publica, SEM fork de leitura — e o SCROLL só troca a preferência
+//      persistida. Nenhum parser de terminal de rede vive na barra.
 
 //      `estado_rede_nmcli`/`essid_nmcli` de era saíram junto: nenhum
 //      fantasma de parser vive sem chamador na casa.
@@ -531,10 +476,10 @@ pub fn tooltip_rede(
 }
 
 // ── 1.0-106 — O SELETOR RÁPIDO DE REDE (o esquerdo da barra: o craft-pick
-//    E195 T2 — O SELETOR DE REDE CASEIRO MORREU COM O CRAFT-NET (a
+//    E195 T2 → E200 F2 — O SELETOR DE REDE CASEIRO MORREU COM O CRAFT-NET (a
 //    diretriz do princípio 2: a porta de rede da barra é a FERRAMENTA
-//    da comunidade — connman-gtk/connmanctl; os parses daqui saíram
-//    junto com o elite_core::rede de era, o last-net.state e o nmcli).
+//    da comunidade — iwgtk/iwctl; os parses daqui saíram junto com o
+//    elite_core::rede de era, o last-net.state, o nmcli e o connmanctl).
 
 // ── O BLUETOOTH (o par dedicated da diretriz) ──────────────────────────
 
@@ -547,16 +492,9 @@ pub fn bt_ligado(saida: &str) -> bool {
         .any(|l| l.trim().eq_ignore_ascii_case("powered: yes"))
 }
 
-/// E195 T2 — O Powered:True/False da tecnologia na saída do
-/// `connmanctl technologies` (o bloco de cada tecnologia é
-/// [/net/connman/technology/wifi] com nome/type/powered — o parse casa
-/// o BLOCO da tecnologia pedida e o campo powered dela; o toggle do
-/// clique direito lê na hora do gesto, nunca parser residente de era).
-/// E195-b T1 — delegada ao campo genérico do bloco (Powered/Connected
-/// são a MESMA gramática — um parser só, duas perguntas).
-pub fn powered_da_tecnologia(saida: &str, tecnologia: &str) -> Option<bool> {
-    campo_da_tecnologia(saida, tecnologia, "Powered")
-}
+// ── E200 F2 — O powered_da_tecnologia MORREU COM O CONNMAN (a regra de
+//      ouro: nenhum parser vive sem chamador — o rádio do sem fio é o
+//      iwctl D-Bus do iwd, a direção do gesto nasce do EstadoRede).
 
 // ── O JSON MÍNIMO da família (game) ──────────────────────
 
@@ -613,14 +551,14 @@ pub fn perfil_oposto(atual: &str) -> &'static str {
 // fonte da casa não tem — foi sepultado COM VOZ, junto com o caminho
 // SIGRTMIN+8 que o consumia na ui.rs e o teste que o contratava).
 
-// ── E149 → E195 T2 · O MAPA DIRETO (a diretriz do dono: o clique
+// ── E149 → E200 F2 · O MAPA DIRETO (a diretriz do dono: o clique
 //    ESQUERDO abre a FERRAMENTA de verdade do módulo — pwvucontrol/
-//    connman-gtk/blueman — e o DIREITO a ação rápida; os popovers
+//    iwgtk/blueman — e o DIREITO a ação rápida; os popovers
 //    customizados da casa morreram com os parsers de LISTA deles — o
 //    parse do rádio do nmcli (`parse_wifi_radio`) morreu JUNTO com o
-//    NetworkManager: o toggle do ConnMan lê o powered do
-//    `connmanctl technologies` na hora do gesto, nunca um parser
-//    residente de era) ────────────────────────────────────────────
+//    NetworkManager, e o do ConnMan morreu com o ConnMan: o toggle de
+//    E200 lê a DIREÇÃO no EstadoRede do fio do daemon, nunca um
+//    parser residente de era) ────────────────────────────────────
 
 // ── E149 · A FOTO DE ÁUDIO (o NÚCLEO PURO que alimenta o ÍCONE do
 //    botão e os toggles rápidos — o mixer completo mora no pwvucontrol,
@@ -804,25 +742,8 @@ mod tests {
         assert_eq!(dy_de_gesto(-0.6), dy_de_gesto(0.6));
     }
 
-    #[test]
-    fn e195_a_tecnologia_do_connman_fala_o_powered_do_gesto() {
-        // E195 T2 — o toggle do direito lê o bloco da TECNOLOGIA na
-        // saída do `connmanctl technologies` (a gramática: o bloco
-        // [/net/connman/technology/wifi] com powered = True/False)
-        let saida = "[/net/connman/technology/ethernet]\nname = Wired\ntype = ethernet\npowered = True\n\n[/net/connman/technology/wifi]\nname = WiFi\ntype = wifi\npowered = False\n";
-        let t = powered_da_tecnologia(saida, "wifi");
-        assert_eq!(t, Some(false));
-        let t = powered_da_tecnologia(saida, "ethernet");
-        assert_eq!(t, Some(true));
-        // tecnologia ausente: None honesto (o clique alterna para LIGAR)
-        assert_eq!(crate::state::powered_da_tecnologia(saida, "bluetooth"), None);
-    }
-
-    // ── E195-b T1 — A REDE INTELIGENTE (o meio selecionado) ──────────
-
-    /// A gramática COMPLETA do `connmanctl technologies` usada nos testes
-    /// do meio selecionado (os DOIS blocos — wifi vivo, ethernet parado).
-    const TECNOLOGIAS: &str = "[/net/connman/technology/ethernet]\nname = Wired\ntype = ethernet\npowered = True\nconnected = False\n\n[/net/connman/technology/wifi]\nname = WiFi\ntype = wifi\npowered = True\nconnected = True\n";
+    // ── E195-b T1 — A REDE INTELIGENTE (o meio selecionado; os testes do
+    //      connmanctl de era morreram com o ConnMan — E200 F2) ──────────
 
     #[test]
     fn e195b_o_net_mode_fala_a_gramatica_do_arquivo() {
@@ -883,39 +804,6 @@ mod tests {
         assert!(!modo_vivo(NetMode::Cabo, EstadoRede::Desligado));
         assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Cabo));
         assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Desligado));
-    }
-
-    #[test]
-    fn e195b_o_servico_ethernet_do_connmanctl_services() {
-        // a saída do `connmanctl services`: o estado na frente, o TOKEN
-        // do serviço no fim — o ethernet_* é quem conecta/desconecta
-        let servicos = "*AR Wired              ethernet_enp7s0_cable\n     Casa 5G           wifi_5a1b2c3d4e5f_managed_psk\n";
-        assert_eq!(servico_ethernet(servicos), Some("ethernet_enp7s0_cable"));
-        // só wifi na mesa: None (sem cabo não há serviço de fio)
-        let so_wifi = "     Casa 5G           wifi_5a1b2c3d4e5f_managed_psk\n";
-        assert_eq!(servico_ethernet(so_wifi), None);
-        // vazio/estranho: None honesto
-        assert_eq!(servico_ethernet(""), None);
-        assert_eq!(servico_ethernet("sem servico nenhum aqui"), None);
-    }
-
-    #[test]
-    fn e195b_a_tecnologia_existe_e_o_connected_do_direito_do_cabo() {
-        // o juízo do scroll: a TECNOLOGIA do outro lado precisa existir
-        // (rig de uma tecnologia só avisa no toast — o estado não quebra)
-        assert!(tecnologia_existe(TECNOLOGIAS, "wifi"));
-        assert!(tecnologia_existe(TECNOLOGIAS, "ethernet"));
-        assert!(!tecnologia_existe(TECNOLOGIAS, "bluetooth"));
-        assert!(!tecnologia_existe("", "wifi"));
-        // o Connected da tecnologia (o direito do CABO: conectado
-        // desconecta, desconectado conecta — a foto do próprio gesto)
-        assert_eq!(conectado_da_tecnologia(TECNOLOGIAS, "wifi"), Some(true));
-        assert_eq!(conectado_da_tecnologia(TECNOLOGIAS, "ethernet"), Some(false));
-        assert_eq!(conectado_da_tecnologia(TECNOLOGIAS, "bluetooth"), None);
-        // o Powered segue lendo a MESMA gramática (a delegação não
-        // mudou o contrato de E195 T2 — a prova de regressão)
-        assert_eq!(powered_da_tecnologia(TECNOLOGIAS, "ethernet"), Some(true));
-        assert_eq!(powered_da_tecnologia(TECNOLOGIAS, "wifi"), Some(true));
     }
 
     // ── E195-b T2 — A SIMETRIA DE 3 GESTOS (bluetooth/jogo) ─────────

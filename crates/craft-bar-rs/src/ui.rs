@@ -13,11 +13,10 @@
 // botões da barra):
 //   · CLIQUE ESQUERDO = o controle principal abre DIRETO — áudio →
 //     pwvucontrol (pavucontrol honesto quando só ele existe), rede →
-//     A FERRAMENTA COMPLETA DA COMUNIDADE (E195 T2: connman-gtk — o
-//     gerenciador GTK do ConnMan; a queda honesta é o connmanctl
-//     OFICIAL no foot), bluetooth → blueman-manager, apps → o
-//     CRAFT-APPS (1.0-108 — a MESMA gaveta da tecla Windows), bateria
-//     → craft-bat;
+//     A FERRAMENTA COMPLETA DA COMUNIDADE (E200 F2: iwgtk — a GUI
+//     GTK4 do iwd pela porta única elite-abre-rede), bluetooth →
+//     blueman-manager, apps → o CRAFT-APPS (1.0-108 — a MESMA
+//     gaveta da tecla Windows), bateria → craft-bat;
 //   · CLIQUE DIREITO = a AÇÃO RÁPIDA sem janela nenhuma — mute/desmute
 //     da SAÍDA, a CONEXÃO ATIVA liga/desliga (networking para o cabo,
 //     rádio para o Wi-Fi — 1.0-106), power do Bluetooth;
@@ -77,11 +76,10 @@
 //     popover pendurado) e a COVEIRA dos filhos curtos (E146/C — o
 //     spawn→wait, zero <defunct>).
 use crate::state::{
-    bt_ligado, conectado_da_tecnologia, dy_de_gesto, icone_rede_modo, icone_volume,
-    le_bateria, media_pill, modo_preferido, modo_vivo, net_mode_texto,
-    parse_net_mode, parse_volume_wpctl, parse_wpctl_status, perfil_oposto,
-    primeiro_device, powered_da_tecnologia, relogio_ptbr, servico_ethernet,
-    tecnologia_existe, tooltip_rede, DispositivoAudio, EstadoRede, NetMode,
+    bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria, media_pill,
+    modo_preferido, modo_vivo, net_mode_texto, parse_net_mode, parse_volume_wpctl,
+    parse_wpctl_status, perfil_oposto, primeiro_device, relogio_ptbr, tooltip_rede,
+    DispositivoAudio, EstadoRede, NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -150,9 +148,9 @@ enum Msg {
     AudioBus(elite_core::AudioState),
     /// (estado, essid, rádio do Wi-Fi, interface, IP) da rede — 1.0-110
     /// T1: a fonte VIVA é o push do daemon (BusMsg::Network por evento do
-    /// ConnMan — E195 T2: o ouvidor net.connman do daemon é o único
-    /// ouvidor); o assento é PERSISTENTE por desenho. E194 T4 — a FOTO
-    /// COMPLETA (iface + IP) viaja no MESMO quadro (o tooltip fala
+    /// iwd + systemd-networkd — E200 F2: o ouvidor D-Bus do daemon é o
+    /// único ouvidor); o assento é PERSISTENTE por desenho. E194 T4 — a
+    /// FOTO COMPLETA (iface + IP) viaja no MESMO quadro (o tooltip fala
     /// interface · rede · IP).
     Rede(EstadoRede, Option<String>, Option<bool>, Option<String>, Option<String>),
     /// E195-b T1 — o MEIO SELECIONADO trocou (o scroll do #netbtn
@@ -937,24 +935,25 @@ fn build(app: &gtk::Application) {
         // Wi-Fi/Desligado com ÍCONE GTK SEMPRE). 1.0-110 T1 — O ESTADO
         // é o PUSH do daemon (BusMsg::Network por evento do ConnMan —
         // E195 T2: plug/unplug veste <500ms, zero belt de fork). E195
-        // T2 — O CLIQUE ABRE A FERRAMENTA COMPLETA DA COMUNIDADE (a
-        // diretriz do princípio 2: o craft-net caseiro MORRE — o
-        // esquerdo abre a PORTA ÚNICA `elite-abre-rede` (connman-gtk
-        // quando presente, o connmanctl OFICIAL no foot como queda
-        // honesta — a MESMA porta da tecla W-n e da gaveta).
-        // E195-b T1 — A GRAMÁTICA DE 3 GESTOS (a REDE INTELIGENTE):
+        // T2 → E200 F2 — O CLIQUE ABRE A FERRAMENTA COMPLETA DA COMUNIDADE
+        // (a diretriz do princípio 2: o esquerdo abre a PORTA ÚNICA
+        // `elite-abre-rede` — o iwgtk GTK4 do iwd quando presente, a
+        // queda honesta veste o iwctl OFICIAL no foot; a MESMA porta
+        // da tecla W-n e da gaveta).
+        // E195-b T1 → E200 F2 — A GRAMÁTICA DE 3 GESTOS (a REDE NATIVA):
         // · ESQUERDO abre o gerenciador IMEDIATAMENTE (zero atraso de
         //   clique — a porta única da casa);
-        // · DIREITO liga/desliga APENAS o meio SELECIONADO (wifi:
-        //   connmanctl enable/disable wifi — a placa e o LED;
-        //   ethernet: connmanctl connect/disconnect <eth> — o serviço
-        //   do fio, nunca o rádio do sem fio);
-        // · SCROLL (cima OU baixo, debounce 350ms) alterna
-        //   Cabo ↔ Wi-Fi: desconecta o meio atual, habilita/conecta o
-        //   outro disparando a reconexão automática às redes salvas,
-        //   atualiza o net-mode e o ícone NA HORA e conversa no toast
-        //   único (notify-send -r 9102). Rig de uma tecnologia só:
-        //   aviso discreto no toast, o estado NÃO quebra.
+        // · DIREITO liga/desliga a INTERFACE ATIVA do meio SELECIONADO
+        //   (wifi: iwctl device <iface> set-property Powered on/off —
+        //   a placa e o LED, a volta reconecta às redes conhecidas;
+        //   ethernet: networkctl up/down <iface> — o link de fio); a
+        //   direção nasce do EstadoRede do fio do daemon e o efeito
+        //   volta pelo MESMO bus (o ouvidor iwd/networkd publica a
+        //   mudança real — o ícone veste <500ms);
+        // · SCROLL (cima OU baixo, limiar 0.5 + debounce 350ms) alterna
+        //   a PREFERÊNCIA ethernet ↔ wifi: persiste no
+        //   `~/.config/elite/net-mode`, veste o ícone NA HORA e avisa
+        //   no toast único (notify-send -r 9102).
         // O ícone é SEMPRE do MEIO SELECIONADO (aceso conectado, opaco
         // desconectado — o fio do daemon acende a luz).
         btn_rede.set_widget_name("netbtn");
@@ -965,8 +964,8 @@ fn build(app: &gtk::Application) {
         ));
         {
             btn_rede.connect_clicked(move |_| {
-                // E195-b T1 — A PORTA ÚNICA (a diretriz: o clique abre o
-                // connman-gtk VIA elite-abre-rede — o W-n e a gaveta
+                // E200 F2 — A PORTA ÚNICA (a diretriz: o clique abre o
+                // iwgtk VIA elite-abre-rede — o W-n e a gaveta
                 // vestem a MESMA porta, um endereço só)
                 abre_rede();
             });
@@ -976,12 +975,16 @@ fn build(app: &gtk::Application) {
             clique_solto(&btn_rede, move |botao| if botao == 2 {
                 abre_rede();
             } else if botao == 3 {
-                // E195-b T1 — O DIREITO É DO MEIO SELECIONADO (a
-                // diretriz: liga/desliga APENAS o meio atualmente
-                // selecionado — o wifi alterna o RÁDIO, o ethernet
-                // alterna o SERVIÇO do fio; o ícone do meio fica)
-                let modo = st.borrow().net_mode;
-                std::thread::spawn(move || alterna_rede_connman(modo));
+                // E200 F2 — O DIREITO É DA INTERFACE ATIVA (a
+                // diretriz: liga/desliga a interface do meio atualmente
+                // selecionado — o wifi alterna o RÁDIO pelo iwctl, o
+                // ethernet alterna o LINK pelo networkctl; a direção é
+                // o EstadoRede vivo do fio, o efeito volta pelo bus)
+                let (modo, rede) = {
+                    let s = st.borrow();
+                    (s.net_mode, s.rede)
+                };
+                std::thread::spawn(move || alterna_rede(modo, rede));
             });
         }
         {
@@ -1006,7 +1009,7 @@ fn build(app: &gtk::Application) {
                 }
                 ultimo.set(agora);
                 let atual = st.borrow().net_mode;
-                std::thread::spawn(move || troca_rede_connman(atual));
+                std::thread::spawn(move || troca_rede(atual));
             });
         }
         dir.append(&btn_rede);
@@ -1214,12 +1217,13 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-116 — a barra EVENT-DRIVEN): 28px · a MESMA ilha escura da dock · \
+        "craft-bar-rs {VERSION} no ar (1.0-118 — a barra EVENT-DRIVEN): 28px · a MESMA ilha escura da dock · \
          TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
-         rede: esquerdo a porta elite-abre-rede · direito alterna SÓ o meio selecionado (E195-b T1) · scroll TROCA cabo/Wi-Fi (net-mode persistido)"
+         rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · \
+         scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)"
     ));
 
     // 1.0-110 T1 — OS SINAIS PELO CANO (self-pipe): o handler
@@ -1350,10 +1354,10 @@ fn pede_audio_detalhe() {
     });
 }
 
-/// E195-b T1 — A PORTA ÚNICA DA REDE (a diretriz: o clique abre o
-/// connman-gtk VIA `elite-abre-rede` — o bin da casa decide o
-/// gerenciador (connman-gtk presente abre ELE; a queda honesta veste o
-/// connmanctl OFICIAL no foot); o clique da barra, a tecla W-n e a
+/// E195-b T1 → E200 F2 — A PORTA ÚNICA DA REDE (a diretriz: o clique
+/// abre o iwgtk VIA `elite-abre-rede` — o bin da casa decide o
+/// gerenciador (iwgtk presente abre ELE; a queda honesta veste o
+/// iwctl OFICIAL no foot); o clique da barra, a tecla W-n e a
 /// gaveta de aplicativos vestem a MESMA porta — um endereço só, zero
 /// lógica de ferramenta duplicada na barra).
 fn abre_rede() {
@@ -1385,61 +1389,50 @@ fn persiste_net_mode(modo: NetMode) {
     let _ = elite_core::persist::write_atomic(&path, net_mode_texto(modo).as_bytes());
 }
 
-/// E195-b T1 — O DIREITO LIGA/DESLIGA APENAS O MEIO SELECIONADO (a
-/// diretriz palavra por palavra): o MEIO da persistência decide o
-/// alvo — `wifi` alterna o RÁDIO (`connmanctl enable/disable wifi`: a
-/// placa física E o LED apagam); `ethernet` alterna o SERVIÇO do fio
-/// (`connmanctl connect/disconnect <eth>`: o link do driver NUNCA é
-/// tocado, o rádio do sem fio NUNCA é acionado). A leitura do estado é
-/// a foto do PRÓPRIO gesto (um fork pontual, nunca residente — a lei
-/// E135); o toast único `-r 9102` confirma na tela.
-fn alterna_rede_connman(modo: NetMode) {
+/// E200 F2 — O DIREITO LIGA/DESLIGA A INTERFACE ATIVA (a diretriz
+/// palavra por palavra): o MEIO da persistência decide o alvo — `wifi`
+/// alterna o RÁDIO da interface do sem fio (`iwctl device <iface>
+/// set-property Powered on/off`: a placa física E o LED apagam — a
+/// volta religa sozinho nas redes CONHECIDAS do iwd, o auto-connect de
+/// desenho DELE); `ethernet` alterna o LINK de fio (`networkctl
+/// up/down <iface>`: o estado administrativo da interface — a regra
+/// 50-elite-network.rules da casa autoriza o wheel na action
+/// org.freedesktop.network1.manage-links, o gesto nunca pede senha).
+/// A INTERFACE nasce do /sys/class/net (leitura direta, zero fork — a
+/// lei E135), a DIREÇÃO do EstadoRede que o daemon publica (conectado
+/// desliga, desconectado liga), e o efeito volta pelo MESMO fio (o
+/// ouvidor iwd/networkd do daemon vê o PropertiesChanged e publica a
+/// mudança REAL no bus.sock — o ícone veste <500ms) com o toast único
+/// `-r 9102` confirmando na tela.
+fn alterna_rede(modo: NetMode, rede: EstadoRede) {
     match modo {
         NetMode::Wifi => {
-            // a foto do gesto: o Powered:True/False da tecnologia
-            let foto = um_longo("connmanctl", &["technologies"]);
-            // E196 A1 — O CONNMAN MORTO FALA HONESTO (a blindagem:
-            // rig sem resposta do connmanctl NÃO ganha o toast
-            // mentiroso de "ativado" — a voz nomeia o dono ausente
-            // e o gesto não dispara às cegas)
-            if foto.is_none() {
-                toast_rede("Sem resposta do ConnMan — o serviço de rede não atendeu");
+            // o alvo é a interface wl do /sys (sem rádio o toast nomeia
+            // a ausência — a casa nunca dispara às cegas)
+            let Some(iface) = iface_de_sys(&["wl"]) else {
+                toast_rede("Sem interface Wi-Fi nesta máquina");
                 return;
-            }
-            let ligado = foto
-                .as_deref()
-                .and_then(|t| powered_da_tecnologia(t, "wifi"));
-            let verbo = if ligado.unwrap_or(false) { "disable" } else { "enable" };
-            solta(&["connmanctl", verbo, "wifi"]);
-            toast_rede(if verbo == "disable" {
-                "Wi-Fi desativado"
-            } else {
+            };
+            let ligar = rede != EstadoRede::Wifi;
+            let verbo = if ligar { "on" } else { "off" };
+            solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo]);
+            toast_rede(if ligar {
                 "Wi-Fi ativado"
+            } else {
+                "Wi-Fi desativado"
             });
         }
         NetMode::Cabo => {
-            // a foto do gesto: o Connected da tecnologia + o SERVIÇO do
-            // fio (sem cabo na mesa não há serviço — o toast avisa e o
-            // estado NÃO quebra)
-            let servicos = um_longo("connmanctl", &["services"]);
-            // E196 A1 — O CONNMAN MORTO FALA HONESTO (o mesmo portão
-            // do sem fio: sem resposta o toast nomeia o dono ausente,
-            // nunca "sem cabo" de mentira)
-            if servicos.is_none() {
-                toast_rede("Sem resposta do ConnMan — o serviço de rede não atendeu");
-                return;
-            }
-            let foto = um_longo("connmanctl", &["technologies"]);
-            let conectado = foto
-                .as_deref()
-                .and_then(|t| conectado_da_tecnologia(t, "ethernet"));
-            let Some(eth) = servicos.as_deref().and_then(servico_ethernet) else {
-                toast_rede("Sem cabo conectado");
+            // o alvo é a interface en do /sys (sem porta o toast avisa e
+            // o estado NÃO quebra — rig só-Wi-Fi de mesa)
+            let Some(iface) = iface_de_sys(&["en", "eth"]) else {
+                toast_rede("Sem interface cabeada nesta máquina");
                 return;
             };
-            let verbo = if conectado.unwrap_or(false) { "disconnect" } else { "connect" };
-            solta(&["connmanctl", verbo, eth]);
-            toast_rede(if verbo == "disconnect" {
+            let derrubar = rede == EstadoRede::Cabo;
+            let verbo = if derrubar { "down" } else { "up" };
+            solta(&["networkctl", verbo, &iface]);
+            toast_rede(if derrubar {
                 "Rede cabeada desconectada"
             } else {
                 "Rede cabeada conectada"
@@ -1448,71 +1441,45 @@ fn alterna_rede_connman(modo: NetMode) {
     }
 }
 
-/// E195-b T1 — O SCROLL TROCA CABO ↔ Wi-Fi (a diretriz completa):
-/// desconecta o meio atual (o Wi-Fi desliga o RÁDIO — a volta religa e
-/// reconecta às redes SALVAS; o cabo solta o SERVIÇO do fio),
-/// habilita/conecta o OUTRO disparando a reconexão automática, veste o
-/// `net-mode` e o ícone NA HORA (Msg::NetModo — o fio do daemon acende
-/// a luz quando a conexão veste) e conversa no toast único. O rig de
-/// UMA tecnologia só ganha o AVISO DISCRETO no toast — o estado não
-/// quebra (a diretriz explícita).
-fn troca_rede_connman(atual: NetMode) {
+/// E200 F2 — A INTERFACE PELO /sys (a leitura direta do kernel: zero
+/// fork, zero parser de terminal — a primeira `en*`/`eth*`/`wl*` do
+/// /sys/class/net é o alvo do gesto da casa).
+fn iface_de_sys(prefixos: &[&str]) -> Option<String> {
+    let dir = std::fs::read_dir("/sys/class/net").ok()?;
+    for e in dir.flatten() {
+        let nome = e.file_name().to_string_lossy().to_string();
+        if prefixos.iter().any(|p| nome.starts_with(p)) {
+            return Some(nome);
+        }
+    }
+    None
+}
+
+/// E200 F2 — O SCROLL ALTERNA A PREFERÊNCIA ethernet ↔ wifi (a
+/// diretriz completa da dose): o gesto troca o MEIO SELECIONADO,
+/// persiste no `~/.config/elite/net-mode` (a escolha do dono sobrevive
+/// ao boot — a escrita atômica da fundação veste o arquivo), veste o
+/// ícone NA HORA (Msg::NetModo — o glifo do meio novo acende opaco até
+/// o fio do daemon confirmar a conexão viva) e conversa no toast único
+/// `-r 9102` (curto — a troca de preferência é um aviso, não um
+/// relatório). A REDE em si NÃO é tocada pelo gesto: quem veste o link
+/// é o desenho nativo (o networkd prefere o cabo pelo .network da
+/// casa — duas rotas default cabem no mesmo boot; a interface manual
+/// é o clique DIREITO, o gestor completo é o iwgtk do clique
+/// ESQUERDO — cada gesto UMA porta, a gramática de 3 gestos da casa).
+fn troca_rede(atual: NetMode) {
     let outra = if atual == NetMode::Cabo {
         NetMode::Wifi
     } else {
         NetMode::Cabo
     };
-    let tec_outra = if outra == NetMode::Cabo { "ethernet" } else { "wifi" };
-    // o juízo de EXISTÊNCIA do outro lado (rig de uma tecnologia só:
-    // aviso discreto, NADA quebra)
-    let foto = um_longo("connmanctl", &["technologies"]);
-    // E196 A1 — O CONNMAN MORTO FALA HONESTO (sem resposta o aviso
-    // nomeia o dono ausente — o "só um meio" de mentira morre)
-    if foto.is_none() {
-        toast_rede("Sem resposta do ConnMan — o serviço de rede não atendeu");
-        return;
-    }
-    let existe = foto
-        .as_deref()
-        .map(|t| tecnologia_existe(t, tec_outra))
-        .unwrap_or(false);
-    if !existe {
-        toast_rede("Só um meio de rede neste rig — a troca não veste");
-        return;
-    }
-    // 1. DESCONECTA o meio atual (o fio solta o serviço; o sem fio
-    // desliga o rádio — a volta religa sozinho nas redes salvas)
-    match atual {
-        NetMode::Wifi => {
-            solta(&["connmanctl", "disable", "wifi"]);
-        }
-        NetMode::Cabo => {
-            let servicos = um_longo("connmanctl", &["services"]);
-            if let Some(eth) = servicos.as_deref().and_then(servico_ethernet) {
-                solta(&["connmanctl", "disconnect", eth]);
-            }
-        }
-    }
-    // 2. HABILITA/CONECTA o outro (o ConnMan reconecta às redes salvas
-    // no enable do rádio; o fio veste o serviço do cabo — sem cabo na
-    // mesa a troca NÃO veste: aviso e o meio segue o atual)
-    match outra {
-        NetMode::Wifi => {
-            solta(&["connmanctl", "enable", "wifi"]);
-        }
-        NetMode::Cabo => {
-            let servicos = um_longo("connmanctl", &["services"]);
-            let Some(eth) = servicos.as_deref().and_then(servico_ethernet) else {
-                toast_rede("Sem cabo para vestir — o meio atual segue");
-                return;
-            };
-            solta(&["connmanctl", "connect", eth]);
-        }
-    }
-    // 3. O MODO E O ÍCONE NA HORA (a diretriz: atualiza o net-mode e o
+    // 1. O MODO E O ÍCONE NA HORA (a diretriz: atualiza o net-mode e o
     // ícone da barra imediatamente — o glifo do meio novo acende opaco
     // até o fio do daemon confirmar a conexão viva)
     entrega(Msg::NetModo(outra));
+    persiste_net_mode(outra);
+    // 2. O TOAST CURTO (o swaync fala a troca — o cartão substitui o
+    // anterior, nunca empilha)
     toast_rede(if outra == NetMode::Cabo {
         "Rede: Wi-Fi → Cabo"
     } else {
