@@ -237,6 +237,22 @@ depends=(gtk3 connman)
 makedepends=(meson ninja gettext)
 source=("connman-gtk-master.tar.gz")
 sha256sums=('SKIP')
+prepare() {
+    cd connman-gtk-*/
+    # E198 T2.1 — O STUB DO CONFIGURATOR VESTE O HEADER (a run 46353490078
+    # flagrou: o GCC moderno MATA o conflito de tipos que o de 2020
+    # engolia — o #else do configurator.c declara config_window_open
+    # (gpointer*, …) contra o header (GtkApplication*, …); o upstream
+    # dorme desde 2020, o AUR nunca viu o ramo; o stub veste a
+    # assinatura do header e o ramo volta a compilar. A GUARDA é alta:
+    # o sed que não veste MATA a build com o réu nomeado — o upstream
+    # mexeu, o pin se revisa)
+    sed -i 's|void config_window_open(gpointer \*ignored, gpointer user_data) {}|void config_window_open(GtkApplication *app, gpointer user_data) {}|' src/configurator.c
+    if ! grep -q 'void config_window_open(GtkApplication \*app, gpointer user_data) {}' src/configurator.c; then
+        echo "ELITE-FAIL: o patch do stub do configurator.c não vestiu (o upstream do pin mudou? — rever o CONNMAN_GTK_PIN)" >&2
+        return 1
+    fi
+}
 build() {
     cd connman-gtk-*/
     # use_status_icon=false: o GtkStatusIcon é fossil do X11 (a casa é
