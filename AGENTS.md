@@ -20,6 +20,11 @@
 > (`crates/elite-core/assets/theme.css`) é a fonte de verdade da pele;
 > em conflito entre guia e constituição, a constituição vence.
 >
+> **§0.1 · A FORMA FINAL (lei de veto):** antes de editar código ou pacote,
+> leia `docs/FORMA-FINAL.md`. Qualquer código novo no núcleo precisa justificar
+> por que não é pacote maduro; qualquer pacote novo precisa obedecer à matriz
+> de domínios. Divergir exige justificativa com prova.
+>
 > **Regra de segredos (válida para todas as seções abaixo):** NUNCA escrever
 > o valor bruto de nenhum token/credencial dentro deste arquivo ou de
 > QUALQUER arquivo rastreado pelo Git — o GitHub Secret Scanning revoga
@@ -417,7 +422,7 @@ registrada no mesmo commit.
 > 6 sub-auditorias forenses A1–A6 sobre TODO o repositório, Rust/Shell/
 > XML/CSS/Polkit/hooks/perfil de ISO, ANTES do teste de bancada e da
 > geração da ISO; o `pkgrel` 113→114 NO MESMO commit do fechamento,
-> lei E41)** — o registro vivo: `docs/releases/1.0-114.md`. O dono não
+> lei E41)** — o registro vivo: `docs/archive/releases/1.0-114.md`. O dono não
 > pôde testar na bancada: cada falha silenciosa caçada aqui é uma falha
 > que o rig NUNCA verá. A metodologia: 4 agentes exploradores read-only
 > devolvem o mapa forense (arquivo:linha + veredito
@@ -456,7 +461,7 @@ registrada no mesmo commit.
 > no MESMO número — o `pkgrel` 112→113 NO MESMO commit do fechamento T7,
 > lei E41; o E195-b segue no 113 pelo precedente E193-b/E194-b do upload
 > `--clobber` na prerelease testing)** — o registro vivo:
-> `docs/releases/1.0-113.md`. Os princípios que reinam: **ESTABILIDADE,
+> `docs/archive/releases/1.0-113.md`. Os princípios que reinam: **ESTABILIDADE,
 > ZERO LOOP E ZERO GAMBIARRA** (todo respawn em loop, todo processo Python
 > residual e toda reentrância de evento morrem na evidência do dump
 > `bancada-112-final`) + **PACOTES REAIS DA COMUNIDADE** (os wrappers
@@ -502,7 +507,7 @@ registrada no mesmo commit.
 
 > **1.0-112 · A CURA INTEGRAL EM DOSE ÚNICA (E194, 9 etapas no mesmo
 > número — o `pkgrel` 111→112 NO MESMO commit da dose completa, lei
-> E41)** — o registro vivo: `docs/releases/1.0-112.md`. O princípio que
+> E41)** — o registro vivo: `docs/archive/releases/1.0-112.md`. O princípio que
 > reina: **DESENHO UNIVERSAL** (sockets XWayland `:0/:1/…`,
 > interfaces de rede, monitores/Hz/VRR e bootloader detectados
 > DINAMICAMENTE — nenhuma spec de máquina fixa).
@@ -609,7 +614,7 @@ registrada no mesmo commit.
 > no **110** nos Commits 1/4..3/4 (a lei E41 do ciclo: o canal testing
 > NUNCA publica pacote pela metade) e o **Commit 4/4 (E193)** sobe o
 > **110→111 NO MESMO commit** — a dose COMPLETA E190+E191+E192+E193 num
-> número só. O registro vivo: `docs/releases/1.0-111.md` · os orçamentos
+> número só. O registro vivo: `docs/archive/releases/1.0-111.md` · os orçamentos
 > medidos com trava: `docs/gestao/EFICIENCIA.md`. O PRINCÍPIO que reina no
 > ciclo: **NUNCA fixar spec de máquina** — nenhum Hz em rótulo, nenhuma
 > saída/monitor/so-AMD hardcoded; detecção dinâmica com fallback seguro.
@@ -677,7 +682,7 @@ registrada no mesmo commit.
 
 > **1.0-110 · Commit 1/2 (a diretriz do dono: o MOTOR — nenhum pixel muda,
 > o pkgrel 109→110 no MESMO commit do conteúdo, lei E41)** — o registro
-> vivo: a dose inteira vive em `docs/releases/1.0-110.md`. **T1 O MPRIS
+> vivo: a dose inteira vive em `docs/archive/releases/1.0-110.md`. **T1 O MPRIS
 > EM TEMPO REAL** (a perícia do rig: os TRÊS bugs provados — o duplex de
 > era era UM laço só e o `for owner_iter` era INALCANÇÁVEL, a pílula
 > FANTASMA ao fechar o navegador; fechar SÓ a aba do YouTube Music não
@@ -742,7 +747,7 @@ registrada no mesmo commit.
 > a dock por mesa e a suíte executiva; o pkgrel fica NO 110 — os dois
 > commits vestem o MESMO release porque a publicação do canal testing
 > é UMA, lei E41)** — o registro vivo: a dose vive em
-> `docs/releases/1.0-110.md`. **T1 O BARRAMENTO VIVO SEM POLLING**: o
+> `docs/archive/releases/1.0-110.md`. **T1 O BARRAMENTO VIVO SEM POLLING**: o
 > daemon publica `BusMsg::Network` POR EVENTO (o módulo `network.rs`:
 > censo NM no arranque + cada sinal do NetworkManager no system bus
 > vale um censo novo — o julgamento puro `julga_dispositivos`:
@@ -999,7 +1004,7 @@ registrada no mesmo commit.
 ## §8 · Dose 1.0-106 → 1.0-107 — o registro vivo (a matriz, o sono e a consolidação)
 
 > **1.0-107.3 — o registro do ciclo da auditoria total** vive em
-> `docs/releases/1.0-107.3.md`: a perícia do conjunto FINAL de pacotes da
+> `docs/archive/releases/1.0-107.3.md`: a perícia do conjunto FINAL de pacotes da
 > ISO (234 simulados byte a byte: 4 redundâncias colhidas — o pavucontrol
 > duplicando o pwvucontrol, o pulsemixer TUI sem chamador, o
 > network-manager-applet que a higiene tirava dos rigs enquanto a ISO
@@ -1013,7 +1018,7 @@ registrada no mesmo commit.
 > gate que não via o que julgava).
 
 > **1.0-107.2 — o registro do ciclo da filosofia ao extremo** vive em
-> `docs/releases/1.0-107.2.md`: o supervisor EVENTO puro (self-pipe
+> `docs/archive/releases/1.0-107.2.md`: o supervisor EVENTO puro (self-pipe
 > SIGCHLD + vigia inotify), o teto do `bars.log` (256 KiB), o allowlist
 > ACPI UNIVERSAL (`PWRB`/`SLPB`/`PBTN`/`PS2K`/`LID` armados no boot), o
 > **craft-doctor** (o diagnóstico em 1 comando, <50ms — o elo é symlink

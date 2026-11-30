@@ -257,7 +257,7 @@ file_has "bar E195-b T2: o DIREITO do relógio COPIA data/hora (wl-copy + toast 
 file_has "bar E195-b T2: o scroll da MÍDIA com debounce de 300ms (a simetria dos 3 gestos — o eco da roda não pula faixa dupla)" "crates/craft-bar-rs/src/ui.rs" 'from_millis(300)'
 file_has "bar E195-b T2: o ganho do MIC no passo de 5% (a simetria com a saída — o 3% de era era meio-gesto)" "crates/craft-bar-rs/src/ui.rs" 'dy < 0.0, 5, "@DEFAULT_AUDIO_SOURCE@"'
 file_has "docs E195-b T4: o REGISTRO VIVO do 1.0-113 na constituição (E195 + E195-b no MESMO número — o precedente do clobber na testing)" "AGENTS.md" 'Dose 1.0-112 → 1.0-113'
-file_has "docs E195-b T4: a seção E195-b no doc de release (a rede inteligente, os 3 gestos, a auditoria e o rustdoc no MESMO 113)" "docs/releases/1.0-113.md" '## E195-b — O Complemento'
+file_has "docs E195-b T4: a seção E195-b no doc de release (a rede inteligente, os 3 gestos, a auditoria e o rustdoc no MESMO 113 — quarentena: o histórico 1.0-001..114 mora no docs/archive/releases)" "docs/archive/releases/1.0-113.md" '## E195-b — O Complemento'
 file_has "docs E195-b T4: o README reflete a arquitetura FINAL (ConnMan na porta — o iwgtk de era saiu)" "README.md" 'connman-gtk'
 file_has "docs E195-b T4 → E198 T1: o Btrfs Assistant no README do Snapshots (o par do snapper — ZERO código próprio na ponta, nascido na MESMA dose)" "README.md" 'Btrfs Assistant'
 file_has "docs E195-b T4: o núcleo puro da barra documentado em rustdoc (a lei do degrau — o módulo //!)" "crates/craft-bar-rs/src/state.rs" '//! O NÚCLEO PURO da barra'

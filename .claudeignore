@@ -1,0 +1,18 @@
+# .claudeignore — quarentena de contexto para o agente da casa
+# (o histórico integral mora em docs/archive/releases/ — o modelo de
+#  contexto só paga pelo presente: 115, 116 e a forma final).
+
+# O arquivo morto de releases (1.0-001 a 1.0-114)
+docs/archive/
+
+# Artefatos de build que nunca são fonte
+target/
+crates/.cargo-home/
+.ci/work/
+*.pkg.tar.zst
+
+# Logs e lixo temporário
+*.log
+porteira.log
+dev.log
+tool-results/

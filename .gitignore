@@ -29,3 +29,8 @@ upload/
 skills/
 scripts/live/
 .ci/validate-calamares.py
+
+# As skills modulares da casa (.claude/skills) são FONTES rastreáveis —
+# a regra 'skills/' acima veda artefatos de ambiente, não a documentação
+# viva do agente (a quarentena de contexto veste no .claudeignore).
+!.claude/skills/

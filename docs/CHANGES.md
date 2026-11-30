@@ -131,7 +131,7 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   networkmanager→connman, o papel do wpa nomeando o NM morto); **A6** os
   portões: porteira GO 1272/0 · cargo test 248/0 · clippy ZERO ·
   rustdoc -D warnings ZERO · shellcheck ZERO. O `pkgrel` 113→114 NO
-  MESMO commit (lei E41). Registro vivo: `docs/releases/1.0-114.md`.
+  MESMO commit (lei E41). Registro vivo: `docs/archive/releases/1.0-114.md`.
 - **1.0-113 (E195, zero processos em loop e pacotes reais da comunidade
   em 7 etapas) — A HIGIENE CRÍTICA, O CONNMAN, O TIMESHIFT, A DOCK CURADA,
   A TOP BAR CURADA, O SUSPEND REAL E O FECHAMENTO 113**: **T1** a higiene
@@ -497,7 +497,7 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   porteira veste o SMOKE REAL dos binários compilados (o exit 2 em <1s
   sem zumbi, a CPU <5% medida no /proc, os menus abrindo/fechando no
   labwc headless). Detalhe:
-  `docs/releases/1.0-108.md`.
+  `docs/archive/releases/1.0-108.md`.
 
 - **1.0-107.3 — A AUDITORIA TOTAL (pacotes do sistema, lógicas de borda,
   zero dead code e arquitetura impecável)**: a perícia do **conjunto
@@ -521,7 +521,7 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   7-de-8** (a swaync_skin faltava da festa que dizia "TODAS"), o fork
   morto do laço do `/proc` do craft-apps (read builtin, zero fork) e o
   teto do idle.log no resgate. Detalhe:
-  `docs/releases/1.0-107.3.md`.
+  `docs/archive/releases/1.0-107.3.md`.
 
 - **1.0-107.2 — A FILOSOFIA AO EXTREMO (auditoria integral, hardware
   moderno, inovação zero-bloat e otimização máxima)**: o supervisor
@@ -538,7 +538,7 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   do container no repo montado) e a **promessa E103.1 vestida** (o
   typo `branches: ain]` da E43 no gatilho do Canal nunca casava nada —
   agora `branches: [main]` de verdade). Detalhe:
-  `docs/releases/1.0-107.2.md`.
+  `docs/archive/releases/1.0-107.2.md`.
 
 - **1.0-107.1 — O CICLO INTERMEDIÁRIO (auditoria, build & organização)**:
   a forense byte a byte da base (zero fósseis: o zumbi `cond/peek_lock`
@@ -555,7 +555,7 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   recebe pela promoção explícita (`promover-testing.yml`) depois da
   validação no hardware real — com resumo técnico no
   `$GITHUB_STEP_SUMMARY` de cada workflow. Detalhe:
-  `docs/releases/1.0-107.1.md`.
+  `docs/archive/releases/1.0-107.1.md`.
 
 - **E105 — O QUE O DUMP 195332 NOMEOU** (o dono: "ela voltou duas vezes
   para a tela de bloqueio, pediu a senha de novo"; "o íconezinho de
