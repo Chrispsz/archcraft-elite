@@ -1629,6 +1629,8 @@ file_has "build E198 T2: o canal também pare o par (elite-system precisa do dep
 file_has "build E198 T2: o pacman -U veste o AMBIENTE de build (a lei E75.1 satisfeita à mão — o AUR-ONLY não está nos repos)" ".ci/build.sh" 'pacman -U --noconfirm /var/cache/elite-local/connman-gtk-*.pkg.tar.zst'
 file_has "canal E198 T2: o connman-gtk entra no db e sobe como ASSET (o padrão brave — a MESMA dose entrega a GUI)" ".github/workflows/publish-packages.yml" 'connman-gtk-*.pkg.tar.zst'
 file_has "build E198 T2.1: o PATCH do stub do configurator (a run 46353490078 flagrou o conflito de tipos do GCC moderno — o stub veste o header, com a guarda alta)" ".ci/build.sh" 'E198 T2.1 — O STUB DO CONFIGURATOR VESTE O HEADER'
+file_has "build E198 T2.2: o pacote ÚNICO sem gêmeo -debug (a run 46354012090 pariu o par — a lei E103: o db adversa só o que embarca)" ".ci/build.sh" 'options=(!debug)'
+file_has "build E198 T2.2: o bin de COMUNIDADE mora em /usr (o prefix default do meson é /usr/local — o blueman de sempre é o endereço)" ".ci/build.sh" 'meson setup build --buildtype release --prefix=/usr -Duse_status_icon=false'
 file_has "canal E198 T2: a dieta da loja cobre o pacote novo (uma versão só no ar)" ".github/workflows/publish-packages.yml" 'for nm in elite-system brave-origin connman-gtk; do'
 file_has "rede E198 T2: a porta única fala da dose (o yay de era era o único caminho)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'depends= do elite-system'
 

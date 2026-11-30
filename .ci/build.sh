@@ -235,6 +235,12 @@ url="https://github.com/jgke/connman-gtk"
 license=(GPL2)
 depends=(gtk3 connman)
 makedepends=(meson ninja gettext)
+# E198 T2.2 — O LAYOUT DO ARCO E O PACOTE ÚNICO (a run 46354012090
+# fotografou o parido gêmeo: o makepkg do container cria o pacote
+# -debug de fábrica e o glob do canal o levaria ao db — a lei E103
+# adversa só o que embarca; e o prefix default do meson é /usr/local,
+# o bin de COMMUNIDADE mora em /usr como o blueman de sempre)
+options=(!debug)
 source=("connman-gtk-master.tar.gz")
 sha256sums=('SKIP')
 prepare() {
@@ -258,7 +264,7 @@ build() {
     # use_status_icon=false: o GtkStatusIcon é fossil do X11 (a casa é
     # Wayland/labwc — SEM tray do XEmbed; sem o status icon o bin é SÓ a
     # janela de gerenciamento, o que o clique da barra pede)
-    meson setup build --buildtype release -Duse_status_icon=false
+    meson setup build --buildtype release --prefix=/usr -Duse_status_icon=false
     meson compile -C build
 }
 package() {
@@ -3726,9 +3732,15 @@ for pkgdir in "${PKG_LIST[@]}"; do
     # (a lei E75.1 satisfeita à mão: o makepkg confere o depends contra
     # o ambiente e o ambiente JÁ O TEM). A ordem da fila garante a
     # vestimenta: connman-gtk vem ANTES do elite-system.
+    # E198 T2.2 — O ERRO É ALTO (a run 46354012090: o silêncio de era
+    # engolia o réu e o makepkg do elite-system morria longe da causa —
+    # 'Missing dependencies: connman-gtk' sem voz; o -U fala a cara AGORA
+    # e a build morre NO passo dono do problema)
     if [ "$pkgdir" = "connman-gtk" ]; then
-        pacman -U --noconfirm /var/cache/elite-local/connman-gtk-*.pkg.tar.zst >/dev/null 2>&1 \
-            || echo "  (aviso: o pacman -U do connman-gtk no container falhou — o makepkg do elite-system abaixo cobrará o depends)" >&2
+        if ! pacman -U --noconfirm /var/cache/elite-local/connman-gtk-*.pkg.tar.zst; then
+            echo "ELITE-FAIL: o pacman -U do connman-gtk no container (o depends= do elite-system exige — o réu está acima)" >&2
+            exit 1
+        fi
     fi
 done
 # E114.2 — O BRAVE DO PIN VAI AO CANAL (a 2ª camada do buraco nomeado pela
