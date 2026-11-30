@@ -1027,6 +1027,27 @@ pub fn run_session() -> Result<(), String> {
                 "elite-daemon session: o config.json do swaync NASCEU no $HOME (o par completo e VÁLIDO antes da vaga — E190)"
             );
         }
+        // E197 T3 — O DIAGNÓSTICO DA PORTA DE SISTEMA (a evidência do
+        // dump-114-completo: o swaync 0.12.6 exigia o par default
+        // /etc/xdg/swaync/{config.json,style.css} NO CHÃO — o pacote só
+        // entrega o configSchema.json e o binário morria `exit status 1`
+        // MESMO com --config/--style apontando no $HOME vivo). O daemon
+        // NÃO pode criar arquivo em /etc (mundo do root): a CURA é dos
+        // hooks da casa (elite-post-upgrade/post-transaction nascem o
+        // par do belt); AQUI o PAPER nomeia a divergência para o dono
+        // — o pulso de respawn (backoff com teto de 60s) segue honesto
+        // até a próxima transação vestir o chão
+        {
+            let falta_conf = !std::path::Path::new("/etc/xdg/swaync/config.json").exists();
+            let falta_css = !std::path::Path::new("/etc/xdg/swaync/style.css").exists();
+            if falta_conf || falta_css {
+                eprintln!(
+                    "elite-daemon session: /etc/xdg/swaync INCOMPLETO ({}{}) — o swaync 0.12.6 pode recusar o arranque; a transação seguinte nasce o par do belt da casa (E197 T3)",
+                    if falta_conf { "config.json " } else { "" },
+                    if falta_css { "style.css" } else { "" }
+                );
+            }
+        }
         // E190 T2 — o comando é SEMPRE o par completo: a entrega
         // ATÔMICA acima garante config.json E style.css no $HOME — o
         // ramo `swaync -s` de era (o binário meio vestido) morre com

@@ -33,9 +33,22 @@ pub fn display_do_socket(nome: &str) -> Option<String> {
     Some(format!(":{n}"))
 }
 
+/// E197 T6 — o socket é do DONO? (o fstat que o papel prometia e o
+/// código de era NÃO fazia: a passada inicial autorizava TODO socket
+/// do /tmp/.X11-unix, incluindo o `:0` do SDDM — o bars.log do rig
+/// engolia `xhost: unable to open display ":0"` a cada arranque; o
+/// socket XWayland da sessão é criado PELO usuário, o do greeter é
+/// root/sddm: o dono do inode é a régua). Puro juízo, sem IO — a
+/// suíte testa sem chão nenhum.
+pub fn socket_e_do_dono(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    meta.uid() == unsafe { libc::getuid() }
+}
+
 /// os displays vivos do diretório de sockets (leitura direta do chão —
 /// o inotify cobre o que nasce DEPOIS; a passada inicial cobre o que já
-/// subiu antes do daemon).
+/// subiu antes do daemon). E197 T6: SÓ os sockets DONOS DO USUÁRIO —
+/// o `:0` do SDDM nunca mais acorda o xhost para recusar.
 pub fn displays_do_dir(dir: &std::path::Path) -> Vec<String> {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return Vec::new();
@@ -44,9 +57,15 @@ pub fn displays_do_dir(dir: &std::path::Path) -> Vec<String> {
     for e in rd.flatten() {
         let nome = e.file_name();
         let Some(nome) = nome.to_str() else { continue };
-        if let Some(d) = display_do_socket(nome) {
-            v.push(d);
+        let Some(d) = display_do_socket(nome) else { continue };
+        if !e
+            .metadata()
+            .map(|m| socket_e_do_dono(&m))
+            .unwrap_or(false)
+        {
+            continue;
         }
+        v.push(d);
     }
     v.sort();
     v
@@ -132,7 +151,21 @@ pub fn thread() {
                 if inicio + nome_len <= n as usize {
                     if let Ok(nome) = std::str::from_utf8(&buf[inicio..inicio + nome_len]) {
                         if let Some(d) = display_do_socket(nome.trim_end_matches('\0')) {
-                            nascidos.push(d);
+                            // E197 T6 — O NASCIDO SÓ SE FOR DO DONO: o
+                            // greeter do SDDM renasceu o `:0` dele
+                            // durante a sessão e o ouvidor de era
+                            // re-autorizava o DISPLAY de OUTRO mundo
+                            // (o xhost recusava na cara do bars.log); o
+                            // fstat do inode é a régua — o socket do
+                            // usuário é o único que a sessão alcança
+                            let do_dono = std::fs::metadata(dir.join(
+                                nome.trim_end_matches('\0'),
+                            ))
+                            .map(|m| socket_e_do_dono(&m))
+                            .unwrap_or(false);
+                            if do_dono {
+                                nascidos.push(d);
+                            }
                         }
                     }
                 }
@@ -179,6 +212,21 @@ mod tests {
         assert_eq!(v, vec![":7".to_string()]);
         let _ = std::fs::remove_file(tmp.join("X7"));
         let _ = std::fs::remove_file(tmp.join("lixo"));
+        let _ = std::fs::remove_dir(&tmp);
+    }
+
+    #[test]
+    fn e197_o_socket_do_dono_e_a_regua() {
+        // o fstat prometido no papel vira contrato: um inode do PRÓPRIO
+        // uid é do dono; a régua pura casa o Metadata SEM chão (o teste
+        // do dir acima já prova o filtro no mundo real — os arquivos
+        // nascem do uid do runner)
+        let tmp = std::env::temp_dir().join(format!("elite-xwl-dono-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp);
+        let f = std::fs::File::create(tmp.join("X3")).unwrap();
+        let meta = f.metadata().unwrap();
+        assert!(socket_e_do_dono(&meta), "o inode do próprio uid É do dono");
+        let _ = std::fs::remove_file(tmp.join("X3"));
         let _ = std::fs::remove_dir(&tmp);
     }
 }

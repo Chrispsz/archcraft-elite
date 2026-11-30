@@ -254,6 +254,55 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · Dose 1.0-114 → 1.0-115 — o registro vivo (o hotfix pós-bancada)
+
+> **1.0-115 · A DOSE DO HOTFIX E197 (a cura dos SEIS achados reais do
+> `dump-114-completo` NA RAIZ — a bancada recebeu o 1.0-114 e o dump
+> nomeou cada promessa que o papel fez e o chão não cumpriu; o
+> `pkgrel` 114→115 NO MESMO commit do fechamento, lei E41)** — o
+> registro vivo: `docs/releases/1.0-115.md`.
+>
+> **T1 — O TIMESHIFT É PACOTE DO RIG**: `timeshift` em `depends=` do
+> elite-system (a evidência: `erro: o pacote "timeshift" não foi
+> encontrado` — o menu Snapshots apontava pro binário de um pacote que
+> SÓ a ISO tinha; a via canônica do fastfetch: a dependência entrega na
+> MESMA transação da dose, zero comando manual). **T2 — O CHAVEIRO
+> JULGADO PELA SAÚDE, NÃO PELO SELO**: o `pubring.kbx` de 32 bytes
+> `0600` sobrevivia ao `elite-keyring-fix.service` porque o stamp de 24h
+> era consultado ANTES de olhar o anel (um `-Sy` verde provava a REDE,
+> nunca o ANEL); o limiar agora é **1024 bytes** (nunca confiar apenas
+> em `[ -f ]`), doente/ausente a cura corre NA HORA (init + populate +
+> a chave CachyOS `882DCFE…8DB35A47` sem o pacote + `0644` no anel
+> público) e o selo SÓ NASCE com o anel RE-MEDIDO gordo (sem rede, sem
+> selo — o timer re-tenta); o `garante_keyring` do elite-dose veste a
+> mesma régua. **T3 — O SWAYNC NO CHÃO**: o par
+> `/etc/xdg/swaync/{config.json,style.css}` AUSENTE nasce do BELT nas
+> duas portas (o 0.12.6 exigia a dupla default NO CHÃO mesmo com
+> `--config/--style` no `$HOME` — o crash-loop `COULD NOT FIND CSS
+> FILE!` do dump; gramática E150: domínio do pacote swaync) + o par do
+> `$HOME` de cada dono na transação + o DIAGNÓSTICO honesto no
+> `supervise.rs` (o papel nomeia — a cura é dos hooks, o pulso segue
+> com backoff). **T4 — A AUTO-CURA SINTÁTICA DO AUTOSTART**: fi/elif/
+> else ÓRFÃOS de um sed de era matavam a sessão no login — `sh -n` é o
+> juiz nos DOIS hooks, a LINHA nomeada pelo parser sai se for bloco
+> órfão (os dois formatos de erro, bash e dash), insalvable o FALLBACK
+> veste com `.bak`; o `/etc/xdg/labwc/autostart` nasce do belt E146
+> quando ausente (sem file-conflict com o vendor labwc — a gramática
+> E150, o belt é o caminho). **T5 — O ONLINE CHECK DE UM FÔLEGO**: o
+> `OnlineCheckMode = one-shot` no main.conf (o spam do `ipv6.connman.net`
+> a cada 4 min morre) + o belt entregue na PRÓPRIA transação quando o
+> `/etc` está sem o cabeçalho da casa (com `try-restart` no serviço
+> vivo — a dose sem reboot). **T6 — OS METADADOS E OS BANNERS**: o GID
+> `polkitd` no `/etc/polkit-1/rules.d` via scriptlet/hooks (dynamic-
+> user: o GID se resolve no chão de cada rig — o `pacman -Qkk` cala) +
+> o xhost que NUNCA mais acorda para o display do greeter (o fstat do
+> DONO é a régua na passada E no evento — o `:0` do SDDM não é da
+> sessão; o código de era não fazia o fstat que a doc prometia desde o
+> E194) + os banners honestos (daemon: "rede ConnMan por evento"; barra:
+> `1.0-115`). **Provas**: porteira GO 1299/0 (27 contratos novos) ·
+> cargo test 249/0 · clippy ZERO · rustdoc -D warnings ZERO ·
+> shellcheck ZERO.
+
 ## §8 · Dose 1.0-113 → 1.0-114 — o registro vivo (a auditoria pré-ISO)
 
 > **1.0-114 · A DOSE DA AUDITORIA E196 (a blindagem de ponta a ponta —

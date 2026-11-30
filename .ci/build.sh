@@ -3357,7 +3357,29 @@ pkgver=1.0
 #      os argv[0] em code spans + os fósseis de papel (craft-pick W-n,
 #      rustdoc nmcli, censo networkmanager→connman). O pkgrel 113→114
 #      NO MESMO COMMIT (lei E41 — a blindagem COMPLETA num número só).
-pkgrel=114
+# E197 (1.0-115 · O HOTFIX PÓS-BANCADA) — A CURA DOS ACHADOS DO dump-
+#      114-completo NA RAIZ: T1 o timeshift em depends (o menu Snapshots
+#      apontava pro binário de um pacote que SÓ a ISO tinha — o rig do
+#      canal nunca o recebeu); T2 o chaveiro julgado pela SAÚDE ANTES do
+#      selo de 24h (o stub de 32 bytes enganava o [ -f ] e o stamp de um
+#      dia com rede verde prendia a cura para sempre — o limiar agora é
+#      1024 bytes e o selo só nasce com o anel gordo); T3 o par
+#      /etc/xdg/swaync do BELT nas duas portas (o 0.12.6 exigia a dupla
+#      default no chão mesmo com --config/--style — o crash-loop
+#      'COULD NOT FIND CSS FILE!' do dump); T4 a AUTO-CURA SINTÁTICA do
+#      autostart (fi/elif/else órfãos de um sed de era matavam a sessão
+#      no login — sh -n juiz, linha nomeada sai, fallback do belt com
+#      .bak) + o /etc/xdg/labwc/autostart nascido do belt (gramática
+#      E150: sem file-conflict com o vendor); T5 o OnlineCheckMode =
+#      one-shot (o spam do ipv6.connman.net a cada 4 min morre) + o
+#      main.conf entregue na PRÓPRIA transação quando o /etc está sem o
+#      cabeçalho da casa; T6 o GID do polkitd no rules.d (o Qkk cala —
+#      dynamic-user, resolvido no chão de cada rig), o xhost que NUNCA
+#      mais acorda para o display do greeter (o fstat do DONO é a régua
+#      — o :0 do SDDM não é da sessão) e os banners honestos (ConnMan
+#      por evento, 1.0-115). O pkgrel 114→115 NO MESMO COMMIT (lei
+#      E41 — o hotfix COMPLETO num número só).
+pkgrel=115
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3371,7 +3393,13 @@ license=(GPL3)
 # binário; a dependência É a instalação do post-upgrade: o pacman entrega
 # o fastfetch NA MESMA transação da dose (rodar pacman dentro do hook de
 # transação seria deadlock no db.lck — a via canônica é o depends).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman)
+# E197 T1 — O TIMESHIFT É DEPENDÊNCIA DURA (a evidência do dump-114-
+# completo: `erro: o pacote "timeshift" não foi encontrado` — o menu
+# Snapshots e o timeshift.desktop apontam pro timeshift-gtk de um
+# pacote que SÓ existia na ISO (packages.add) e NUNCA no rig instalado
+# pelo canal; a via canônica é a MESMA do fastfetch: o depends entrega
+# na MESMA transação da dose, zero comando manual do dono).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman timeshift)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)

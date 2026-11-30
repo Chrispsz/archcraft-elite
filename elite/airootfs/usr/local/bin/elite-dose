@@ -394,22 +394,25 @@ garante_keyring() {
     # modo 600 — um STUB vazio do GnuPG não é chaveiro: a régua de era
     # só olhava trustdb.gpg/pubring.gpg e o kbx vazio passava como
     # 'vivo' para sempre, sem chaves e sem leitura sem sudo). O juízo
-    # agora é TRIPLO: (a) um pubring.kbx MENOR que 64 bytes é VAZIO; (b)
-    # um gnupg SEM nenhuma das três marcas é ausente; (c) um gnupg
-    # VÁLIDO (kbx gordo OU trustdb/pubring .gpg) NUNCA é apagado nem
-    # refeito — a populate de sempre apenas SOMA.
+    # agora é TRIPLO: (a) um pubring.kbx MENOR que 1024 bytes é STUB
+    # (E197 T2 — a evidência do dump-114-completo: o kbx de 32 bytes
+    # passava por vivo no [ -f ] de era mesmo com o limiar de 64; um
+    # anel com chaves de verdade tem DEZENAS de KB); (b) um gnupg SEM
+    # nenhuma das três marcas é ausente; (c) um gnupg VÁLIDO (kbx gordo
+    # OU trustdb/pubring .gpg) NUNCA é apagado nem refeito — a populate
+    # de sempre apenas SOMA.
     _kbx="/etc/pacman.d/gnupg/pubring.kbx"
     _kbx_vazio=0
     if [ -f "$_kbx" ]; then
         _kbx_tam="$(wc -c <"$_kbx" 2>/dev/null || echo 0)"
         case "${_kbx_tam:-0}" in ''|*[!0-9]*) _kbx_tam=0 ;; esac
-        [ "$_kbx_tam" -lt 64 ] && _kbx_vazio=1
+        [ "$_kbx_tam" -lt 1024 ] && _kbx_vazio=1
     fi
     if [ "$_kbx_vazio" = 1 ] \
        || { [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ] && [ ! -e /etc/pacman.d/gnupg/pubring.gpg ]; }; then
         run_root pacman-key --init >/dev/null 2>&1 || true
         run_root pacman-key --populate archlinux >/dev/null 2>&1 || true
-        ulog "keyring: gnupg VAZIO (kbx de ${_kbx_tam:-0} bytes) — nasceu com init + populate archlinux (nenhum pubring válido é apagado — E194 T1; o stub de 32 bytes nunca mais passa por vivo — E195 T1)"
+        ulog "keyring: gnupg doente/ausente (kbx de ${_kbx_tam:-0} bytes) — nasceu com init + populate archlinux (nenhum pubring válido é apagado — E194 T1; o stub nunca mais passa por vivo — E195 T1; o limiar de 1024 bytes veste — E197 T2)"
     fi
     # (2) o populate local: archlinux SEMPRE; o cachyos SÓ com o keyring
     # DELE no chão (sem o pacote, o populate de era morria INTEIRO — a

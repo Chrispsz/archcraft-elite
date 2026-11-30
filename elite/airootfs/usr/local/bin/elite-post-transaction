@@ -513,7 +513,37 @@ unset _deb
 #       (d) o fóssil do craft-net.desktop/nm-connection-editor.desktop
 #           de era sai da gaveta de aplicativos do $HOME vivo e do
 #           /usr/local/share/applications (o enterro com voz: a porta
-#           única de rede é o elite-abre-rede).
+#           única de rede é o elite-abre-rede);
+#       (e) E197 T5 — O MESTRE main.conf ENTREGUE NA PRÓPRIA TRANSIÇÃO
+#           (a evidência do dump-114-completo: o /etc/connman/main.conf
+#           só vestia na PORTA do scriptlet (pacman -U do elite-system)
+#           — o pacote CONNMAN instalado sozinho ou uma ISO de era
+#           nascia com os defaults compilados e o journal SPAMAVA a
+#           falha do ipv6.connman.net a cada 4 minutos): o belt
+#           /usr/local/share/elite/connman/main.conf veste quando o
+#           /etc está AUSENTE ou SEM o cabeçalho da casa (gramática
+#           E150: o arquivo COM cabeçalho é domínio do dono — a dose
+#           não pisa na edição local; o elite-post-upgrade renova
+#           divergências pela porta do cmp de sempre).
+if [ -r /usr/local/share/elite/connman/main.conf ]; then
+    _cm_vestiu=0
+    if [ ! -e /etc/connman/main.conf ]; then
+        mkdir -p /etc/connman 2>/dev/null || true
+        if install -m644 /usr/local/share/elite/connman/main.conf \
+                         /etc/connman/main.conf 2>/dev/null; then
+            _cm_vestiu=1
+            tlog "rede E197: main.conf do ConnMan ENTREGUE na transação (a ethernet vence, as VMs fora do DHCP, o online check de um fôlego — o spam do ipv6.connman.net morre)"
+        fi
+    elif ! grep -q 'A CURA DOS DEFAULTS DO CONNMAN' /etc/connman/main.conf 2>/dev/null; then
+        [ -e /etc/connman/main.conf.bak ] \
+            || cp -p /etc/connman/main.conf /etc/connman/main.conf.bak 2>/dev/null || true
+        if install -m644 /usr/local/share/elite/connman/main.conf \
+                         /etc/connman/main.conf 2>/dev/null; then
+            _cm_vestiu=1
+            tlog "rede E197: main.conf do ConnMan RENOVADO na transação (o /etc estava sem o cabeçalho da casa — backup .bak ao lado; o spam do ipv6.connman.net morre)"
+        fi
+    fi
+fi
 if command -v systemctl >/dev/null 2>&1; then
     # (a) o CONNMAN ENABLED — o dono novo do link
     if [ -e /usr/lib/systemd/system/connman.service ] || [ -e /lib/systemd/system/connman.service ]; then
@@ -540,9 +570,27 @@ if command -v systemctl >/dev/null 2>&1; then
         else
             tlog "rede E195: o connman assume no boot (o NM vivo segue dono do link até lá — nunca dois donos de dhcp na mesma interface)"
         fi
+        # (e) E197 T5 — o conf NOVO com o serviço VIVO: um try-restart
+        # veste os knobs NA HORA (o lease da ethernet re-veste no mesmo
+        # gesto — blip de um segundo, nunca queda de sessão; a dose
+        # vale SEM reboot)
+        if [ "${_cm_vestiu:-0}" = 1 ] \
+           && systemctl is-active connman.service >/dev/null 2>&1; then
+            systemctl try-restart connman.service >/dev/null 2>&1 || true
+        fi
     else
         tlog "rede E195: connman.service AUSENTE — o elite-update entrega o pacote (depends do elite-system)"
     fi
+fi
+unset _cm_vestiu
+# E197 T6 — O GID DO POLKITD NA TRANSAÇÃO (o mesmo cinto do scriptlet:
+# uma transação de OUTRO pacote pode recriar o /etc/polkit-1/rules.d
+# root:root — o Qkk volta a nomear; a conta polkitd é dynamic-user, o
+# GID se resolve no chão de cada rig; idempotente por natureza)
+if [ -d /etc/polkit-1/rules.d ] && getent group polkitd >/dev/null 2>&1 \
+   && [ "$(stat -c %G /etc/polkit-1/rules.d 2>/dev/null)" != "polkitd" ]; then
+    chgrp polkitd /etc/polkit-1/rules.d 2>/dev/null \
+        && tlog "polkit E197: /etc/polkit-1/rules.d vestiu o grupo polkitd na transação (o Qkk cala)"
 fi
 # (d) OS FÓSSEIS DA GAVETA de era (craft-net.desktop do wrapper morto +
 #     nm-connection-editor.desktop do editor de NM — a porta única é o
@@ -872,6 +920,125 @@ if [ -f /etc/xdg/labwc/autostart ] \
     fi
     unset _sysbak
 fi
+
+# ── 18b. E197 T3 — O PAR DO SWAYNC NAS DUAS PORTAS (a evidência do    ──────
+#       dump-114-completo: crash-loop `COULD NOT FIND CSS FILE!
+#       REINSTALL THE PACKAGE!` do swaync 0.12.6 — o /etc/xdg/swaync do
+#       pacote veio SÓ com o configSchema.json e o binário exige a
+#       dupla default NO CHÃO mesmo com --config/--style apontando no
+#       $HOME). O cinto é duplo e idempotente:
+#       (a) o par /etc/xdg/swaync/{config.json,style.css} AUSENTE nasce
+#           do belt /usr/local/share/elite/swaync/ (a gramática E150:
+#           domínio do pacote swaync — a casa nunca instala por cima
+#           do PRESENTE; a transação seguinte re-veste se um update do
+#           pacote varrer o chão);
+#       (b) o par ~/.config/swaync/{config.json,style.css} de cada dono
+#           vivo AUSENTE nasce do MESMO belt (o daemon entrega no
+#           arranque da sessão — este é o cinto da transação para o
+#           login que chega ANTES do daemon re-vestir).
+for _swc_f in config.json style.css; do
+    if [ ! -e "/etc/xdg/swaync/$_swc_f" ] \
+       && [ -r "/usr/local/share/elite/swaync/$_swc_f" ]; then
+        mkdir -p /etc/xdg/swaync 2>/dev/null || true
+        if install -m644 "/usr/local/share/elite/swaync/$_swc_f" \
+                         "/etc/xdg/swaync/$_swc_f" 2>/dev/null; then
+            tlog "swaync E197: /etc/xdg/swaync/$_swc_f NASCEU do belt na transação (a dupla default que o 0.12.6 exige — o crash-loop do dump morre)"
+        fi
+    fi
+done
+unset _swc_f
+for _swch in /home/*; do
+    [ -d "$_swch" ] || continue
+    _swuid="$(stat -c %u "$_swch" 2>/dev/null || echo 0)"
+    case "$_swuid" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_swuid" -ge 1000 ] || continue
+    for _swc_f in config.json style.css; do
+        _swalvo="$_swch/.config/swaync/$_swc_f"
+        [ -s "$_swalvo" ] && continue
+        [ -r "/usr/local/share/elite/swaync/$_swc_f" ] || continue
+        mkdir -p "$_swch/.config/swaync" 2>/dev/null || true
+        if cp -p "/usr/local/share/elite/swaync/$_swc_f" "$_swalvo" 2>/dev/null; then
+            chown "$_swuid:$(stat -c %g "$_swch" 2>/dev/null || echo "$_swuid")" "$_swalvo" 2>/dev/null || true
+            tlog "swaync E197: ~/.config/swaync/$_swc_f do uid $_swuid NASCEU do belt na transação (o par completo antes do login — o 'COULD NOT FIND CSS FILE!' de qualquer cenário morre)"
+        fi
+    done
+done
+unset _swch _swuid _swc_f _swalvo
+
+# ── 18c. E197 T4 — A AUTO-CURA SINTÁTICA DO AUTOSTART (a evidência do ──────
+#       dump-114-completo: o ~/.config/labwc/autostart de um $HOME
+#       migrado carregava fi/elif/else ÓRFÃOS de um sed de era — o labwc
+#       executa o arquivo com sh e a SESSÃO INTEIRA nasce quebrada ou
+#       meio vestida). A cura em três passos, sempre com .bak:
+#       (a) sh -n passa → o arquivo é do dono, NADA a fazer;
+#       (b) sh -n falha → a LINHA nomeada pelo erro sai se for bloco
+#           órfão (fi/else/elif/then — o parser do sh aponta a linha
+#           EXATA do token inesperado; até 10 passes);
+#       (c) insalvable → o FALLBACK /etc/xdg/labwc/autostart veste com
+#           .bak do original.
+_autostart_cura() {
+    _ac_alvo="$1"
+    _ac_fallback="$2"
+    [ -f "$_ac_alvo" ] || return 0
+    sh -n "$_ac_alvo" 2>/dev/null && return 0
+    cp -p "$_ac_alvo" "$_ac_alvo.bak-elite-e197" 2>/dev/null || true
+    _ac_i=0
+    while [ "$_ac_i" -lt 10 ]; do
+        sh -n "$_ac_alvo" 2>/dev/null && break
+        # o parser aponta a linha EXATA do token inesperado — o bash
+        # fala `line N`, o dash `arquivo: N:` (a casa cobre os dois)
+        _ac_ln="$(sh -n "$_ac_alvo" 2>&1 | head -1 \
+                  | sed -n -e 's/.*line \([0-9][0-9]*\).*/\1/p' \
+                            -e 's/^[^:]*: *\([0-9][0-9]*\):.*/\1/p' \
+                  | head -1)"
+        case "${_ac_ln:-}" in ''|*[!0-9]*) break ;; esac
+        _ac_txt="$(sed -n "${_ac_ln}p" "$_ac_alvo" 2>/dev/null)"
+        case "$_ac_txt" in
+            *fi*|*elif*|*else*|*then*)
+                sed -i "${_ac_ln}d" "$_ac_alvo" 2>/dev/null || break
+                ;;
+            *) break ;;
+        esac
+        _ac_i=$((_ac_i + 1))
+    done
+    if sh -n "$_ac_alvo" 2>/dev/null; then
+        tlog "autostart E197: $_ac_alvo CURADO (blocos órfãos de era colhidos, backup .bak-elite-e197 ao lado — a sessão nasce inteira)"
+    elif [ -f "$_ac_fallback" ] && sh -n "$_ac_fallback" 2>/dev/null; then
+        cp -p "$_ac_alvo" "$_ac_alvo.bak-elite-e197-broken" 2>/dev/null || true
+        if cp -p "$_ac_fallback" "$_ac_alvo" 2>/dev/null; then
+            tlog "autostart E197: $_ac_alvo era INSCURÁVEL — o fallback $_ac_fallback veste (original quebrado preservado em .bak-elite-e197-broken)"
+        fi
+    else
+        tlog "autostart E197: $_ac_alvo insalvable SEM fallback no chão — o original segue (backup .bak-elite-e197 ao lado; o elite-heal-sessao reconstrói do mestre no login)"
+    fi
+}
+# E197 T4 — O /ETC/XDG/LABWC/AUTOSTART NASCE DO BELT (a gramática E150:
+# o /etc/xdg/labwc é domínio do PACOTE labwc/vendor — instalar o arquivo
+# no PKGBUILD seria file-conflict na transação (a cura mataria o próprio
+# -Syu); o belt /usr/local/share/elite/labwc/autostart (E146) veste o
+# AUSENTE, o PRESENTE é intocado — ele é o FALLBACK das curas e o alvo
+# da varredura de residentes de era da seção 18)
+if [ ! -e /etc/xdg/labwc/autostart ] \
+   && [ -r /usr/local/share/elite/labwc/autostart ]; then
+    mkdir -p /etc/xdg/labwc 2>/dev/null || true
+    if install -m644 /usr/local/share/elite/labwc/autostart \
+                     /etc/xdg/labwc/autostart 2>/dev/null; then
+        tlog "autostart E197: /etc/xdg/labwc/autostart NASCEU do belt (o fallback vivo no chão — a cura dos $HOME doentes tem para onde cair)"
+    fi
+fi
+for _ach in /home/*; do
+    [ -d "$_ach" ] || continue
+    _acuid="$(stat -c %u "$_ach" 2>/dev/null || echo 0)"
+    case "$_acuid" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_acuid" -ge 1000 ] || continue
+    if [ -f "$_ach/.config/labwc/autostart" ]; then
+        _autostart_cura "$_ach/.config/labwc/autostart" \
+                        /etc/xdg/labwc/autostart
+    fi
+done
+unset _ach _acuid
+unset -f _autostart_cura 2>/dev/null || true
+unset _ac_alvo _ac_fallback _ac_i _ac_ln _ac_txt
 
 # ── 19. E194-b T2 — A LIMPEZA PÓS-ATUALIZAÇÃO EM SEGUNDO PLANO (a       ────
 #       diretriz: limpeza automática SEGURA após atualizações): o hook

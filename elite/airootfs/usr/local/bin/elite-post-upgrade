@@ -273,6 +273,24 @@ fi
 systemctl reset-failed 'polkit-agent-helper@*' >/dev/null 2>&1 || true
 tlog "polkit: reset-failed dos agentes mortos (o journal conta o presente, não o passado)"
 
+# ── E197 T6 — O GID DO POLKITD NO RULES.D (a evidência do dump-114-
+#      completo: o pacman -Qkk nomeava a divergência de metadados do
+#      /etc/polkit-1/rules.d — o dir nasce root:root pelo pacote de
+#      factory, mas o polkit de Arch espera o grupo polkitd no dir das
+#      regras (a conta polkitd é dynamic-user: o GID nasce no chão de
+#      CADA rig — por isso a vestimenta é do SCRIPTLET, nunca do
+#      package() do molde; um GID numérico gravado no pacote mentiria
+#      em toda máquina). Idempotente: chgrp no-op quando já veste.
+if [ -d /etc/polkit-1/rules.d ] && getent group polkitd >/dev/null 2>&1; then
+    _pk_gid_atual="$(stat -c %G /etc/polkit-1/rules.d 2>/dev/null || true)"
+    if [ "$_pk_gid_atual" != "polkitd" ]; then
+        if chgrp polkitd /etc/polkit-1/rules.d 2>/dev/null; then
+            tlog "polkit E197: /etc/polkit-1/rules.d vestiu o grupo polkitd (o pacman -Qkk para de nomear a divergência — o GID dinâmico resolvido no chão de cada rig)"
+        fi
+    fi
+fi
+unset _pk_gid_atual
+
 # 1.0-109 — A REGRA DA CASA CHEGA DE VERDADE AO RIG (a evidência do
 # dump 1.0-108: o /etc/polkit-1/rules.d/49-elite.rules seguia AUSENTE
 # no rig mesmo com o pacote dono do caminho — o mestre viaja agora em
@@ -563,6 +581,30 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
     fi
 done
 unset _uid _shome
+
+# ── E197 T3 — O /ETC/XDG/SWAYNC RESTAURADO (a evidência do dump-114- ──────
+#      completo: swaync 0.12.6 em crash-loop `COULD NOT FIND CSS FILE!
+#      REINSTALL THE PACKAGE!` + exit status 1 MESMO com o par
+#      config.json/style.css VIVO no ~/.config/swaync — o réu era a
+#      porta /etc/xdg/swaync do PACOTE: o pacote só entrega o
+#      configSchema.json e o par de MESTRES da casa nunca viveu ali;
+#      o binário 0.12.6 exige a dupla default NO CHÃO para validar o
+#      arranque). A cura pela gramática E150 (o /etc/xdg/swaync é
+#      domínio do PACOTE swaync — a casa NUNCA instala por cima do
+#      arquivo do alheio): AUSENTE nasce do belt
+#      /usr/local/share/elite/swaync/, PRESENTE é no-op (idempotente,
+#      roda 2× = mesmo estado final).
+for _swc_f in config.json style.css; do
+    if [ ! -e "/etc/xdg/swaync/$_swc_f" ] \
+       && [ -r "/usr/local/share/elite/swaync/$_swc_f" ]; then
+        mkdir -p /etc/xdg/swaync 2>/dev/null || true
+        if install -m644 "/usr/local/share/elite/swaync/$_swc_f" \
+                         "/etc/xdg/swaync/$_swc_f" 2>/dev/null; then
+            tlog "swaync E197: /etc/xdg/swaync/$_swc_f NASCEU do belt (o par default que o 0.12.6 exige no chão — o crash-loop 'COULD NOT FIND CSS FILE!' do dump morre)"
+        fi
+    fi
+done
+unset _swc_f
 
 # ── E195 T2 — A TRANSIÇÃO DE REDE NO RIG VIVO (o cinto do elite-post-
 #      transaction na porta da dose: o NetworkManager sai, o ConnMan de
@@ -1283,12 +1325,71 @@ _autostart_expurga() { # $1 = arquivo, $2 = rótulo do dono
     fi
     tlog "E195: autostart $2 EXPURGADO (toda linha ativa com swaync/udiskie/blueman-applet saiu com backup — a instância única do swaync é a vaga do supervisor, o automount é evento do daemon)"
 }
+# ── E197 T4 — A AUTO-CURA SINTÁTICA (a evidência do dump-114-completo: o
+#      ~/.config/labwc/autostart de um $HOME migrado carregava fi/elif/
+#      else ÓRFÃOS de um sed de era SEM mencionar residente nenhum — a
+#      expurga acima retornava SEM OLHAR a sintaxe e o labwc executava
+#      o arquivo quebrado: a sessão nascia morta ou meio vestida). A
+#      cura: sh -n passa é do dono; falha, a LINHA nomeada pelo parser
+#      sai se for bloco órfão (fi/else/elif/then, até 10 passes); nada
+#      veste, o FALLBACK /etc/xdg/labwc/autostart (nascido do belt
+#      abaixo) assume com .bak. Sempre com backup, sempre idempotente.
+_autostart_sintaxe() { # $1 = arquivo, $2 = rótulo do dono
+    [ -f "$1" ] || return 0
+    sh -n "$1" 2>/dev/null && return 0
+    cp -p "$1" "$1.bak-elite-e197" 2>/dev/null || true
+    _asi_i=0
+    while [ "$_asi_i" -lt 10 ]; do
+        sh -n "$1" 2>/dev/null && break
+        _asi_ln="$(sh -n "$1" 2>&1 | head -1 \
+                   | sed -n -e 's/.*line \([0-9][0-9]*\).*/\1/p' \
+                             -e 's/^[^:]*: *\([0-9][0-9]*\):.*/\1/p' \
+                   | head -1)"
+        case "${_asi_ln:-}" in ''|*[!0-9]*) break ;; esac
+        _asi_txt="$(sed -n "${_asi_ln}p" "$1" 2>/dev/null)"
+        case "$_asi_txt" in
+            *fi*|*elif*|*else*|*then*)
+                sed -i "${_asi_ln}d" "$1" 2>/dev/null || break
+                ;;
+            *) break ;;
+        esac
+        _asi_i=$((_asi_i + 1))
+    done
+    if sh -n "$1" 2>/dev/null; then
+        tlog "autostart E197: $2 CURADO (blocos órfãos de era colhidos, backup .bak-elite-e197 ao lado — a sessão nasce inteira)"
+    elif [ -f /etc/xdg/labwc/autostart ] \
+         && sh -n /etc/xdg/labwc/autostart 2>/dev/null; then
+        cp -p "$1" "$1.bak-elite-e197-broken" 2>/dev/null || true
+        if cp -p /etc/xdg/labwc/autostart "$1" 2>/dev/null; then
+            tlog "autostart E197: $2 era INSCURÁVEL — o fallback /etc/xdg/labwc/autostart veste (original preservado em .bak-elite-e197-broken)"
+        fi
+    else
+        tlog "autostart E197: $2 insalvable SEM fallback no chão — o original segue (backup .bak-elite-e197 ao lado; o elite-heal-sessao reconstrói do mestre no login)"
+    fi
+}
+# E197 T4 — o /ETC/XDG/LABWC/AUTOSTART NASCE DO BELT (a gramática E150: o
+# /etc/xdg/labwc é domínio do PACOTE labwc/vendor — instalar o arquivo no
+# PKGBUILD seria file-conflict na transação (a cura mataria o próprio
+# -Syu); o belt /usr/local/share/elite/labwc/autostart (E146) veste o
+# AUSENTE, o PRESENTE é intocado — o FALLBACK das curas precisa de chão)
+if [ ! -e /etc/xdg/labwc/autostart ] \
+   && [ -r /usr/local/share/elite/labwc/autostart ]; then
+    mkdir -p /etc/xdg/labwc 2>/dev/null || true
+    if install -m644 /usr/local/share/elite/labwc/autostart \
+                     /etc/xdg/labwc/autostart 2>/dev/null; then
+        tlog "autostart E197: /etc/xdg/labwc/autostart NASCEU do belt (o fallback vivo no chão — a cura dos $HOME doentes tem para onde cair)"
+    fi
+fi
 for _hdir3 in /home/*; do
     [ -d "$_hdir3" ] || continue
     _auid3="$(stat -c %u "$_hdir3" 2>/dev/null || echo 0)"
     case "$_auid3" in ''|0|*[!0-9]*) continue ;; esac
     [ "$_auid3" -ge 1000 ] || continue
     _autostart_expurga "$_hdir3/.config/labwc/autostart" "vivo do uid $_auid3"
+    # E197 T4 — a cura sintática VESTE DEPOIS da expurga (a expurga só
+    # olha quem menciona residente de era; o fi/elif órfão SEM palavra
+    # era invisível para ela — aqui o sh -n é o juiz de TODO arquivo)
+    _autostart_sintaxe "$_hdir3/.config/labwc/autostart" "vivo do uid $_auid3"
     if pgrep -u "$_auid3" -x udiskie >/dev/null 2>&1; then
         pkill -u "$_auid3" -x udiskie 2>/dev/null || true
         tlog "E195: udiskie do uid $_auid3 CEIFADO (o automount é evento do daemon — o ouvidor UDisks2 já está no ar; 59,6 MiB de Python de volta pro dono)"
@@ -1307,11 +1408,14 @@ for _hdir3 in /home/*; do
     fi
 done
 unset _hdir3 _auid3 _bak
+unset _asi_i _asi_ln _asi_txt
 # E195 T1 — o LADO DO SISTEMA idem (o labwc executa /etc/xdg/labwc/
 # autostart DEPOIS do do usuário: um disparo de era nesse arquivo é o
 # gêmeo silencioso que a migração do $HOME nunca viu)
 _autostart_expurga "/etc/xdg/labwc/autostart" "do sistema (/etc/xdg/labwc)"
-unset _autostart_expurga
+# E197 T4 — a sintaxe do lado do sistema no MESMO juízo
+_autostart_sintaxe "/etc/xdg/labwc/autostart" "do sistema (/etc/xdg/labwc)"
+unset -f _autostart_expurga _autostart_sintaxe 2>/dev/null || true
 
 # ── E194-b T1 — O UDISKIE XDG APOSENTA NA DOSE IDEM (o mesmo cinto da   ────
 #      seção 18 do elite-post-transaction, aqui na porta do upgrade: a

@@ -417,7 +417,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 114 (elite-system 1.0-114 — A AUDITORIA PRÉ-ISO: a transição NM→ConnMan fechada com main.conf no cinto E150 e handover sem reboot, o limiar do scroll nos 4 botões, o timeshift da gaveta roteado, o yad na denylist da dock e o papel honesto; lei E41 no MESMO commit)" "$BS" 'pkgrel=114'
+file_has "build.sh: o pkgrel da dose é 115 (elite-system 1.0-115 — O HOTFIX PÓS-BANCADA: os achados do dump-114-completo curados na raiz — timeshift em depends, chaveiro julgado pela saúde antes do selo, o par /etc/xdg/swaync do belt, a auto-cura sintática do autostart, o OnlineCheckMode de um fôlego, o GID do polkitd e o xhost do dono; lei E41 no MESMO commit)" "$BS" 'pkgrel=115'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -527,7 +527,7 @@ file_line_exact "pkg E195: o connman de [extra] entra na ISO (o dono novo do lin
 file_line_exact "pkg E195: o NetworkManager sai da ISO INTEIRO (packages.remove com voz)" "elite/packages.remove" 'networkmanager'
 file_line_exact "pkg E195: o applet do NM sai junto" "elite/packages.remove" 'network-manager-applet'
 file_line_exact "pkg E195: o iwgtk da stack de era sai junto (não fala ConnMan)" "elite/packages.remove" 'iwgtk'
-file_has "depends E195: o connman é depends= do elite-system (a rede chega na MESMA transação da dose)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman)'
+file_has "depends E195: o connman é depends= do elite-system (a rede chega na MESMA transação da dose; E197: o timeshift junto — o menu Snapshots tem o binário no rig do canal)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman timeshift)'
 file_has "container E195: o cinto do canal instala o connman (o nm-applet de era sai do container)" ".ci/build.sh" 'connman'
 file_hasnt "build E195: o network-manager-applet NÃO VOLTA no cinto do canal" ".ci/build.sh" 'network-manager-applet'
 # 1.0-108 — A EVIDÊNCIA DO RIG 1.0-107.3: o botão Aplicativos abria o
@@ -1080,7 +1080,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E195: o depends da dose (o fastfetch do card + o connman do link — o nm-applet de era saiu)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman)'
+file_has "pkg E195: o depends da dose (o fastfetch do card + o connman do link — o nm-applet de era saiu; E197: o timeshift do Snapshots entra)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman timeshift)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1566,6 +1566,48 @@ file_has "root-gui E196: o timeshift-launcher roteado na PORTA DA TRANSAÇÃO id
 file_has "fossil E196: o craft-snap.desktop COLHIDO dos $HOME de era (a gaveta nunca indexa o morto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-snap.desktop'
 # A5 — O RUSTDOC VERDE (os argv[0] em code spans — o parser nunca engole):
 file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nunca engole o bracket)" "crates/craft-dock-rs/src/procapp.rs" '`argv[0]`'
+
+# ══ E197 (1.0-115 · O HOTFIX PÓS-BANCADA) — A CURA DOS ACHADOS DO ══
+# ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
+# T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
+#      que o canal nunca entregou):
+file_has "build E197: timeshift em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'fastfetch connman timeshift)'
+# T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
+#      enganava o [ -f ] e o stamp de 24h prendia a cura para sempre):
+file_has "keys E197: o LIMIAR de 1024 bytes no craft-fix-keys (o stub nunca mais passa por vivo — o [ -f ] de era nunca viu o conteúdo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '-lt 1024 ] && _kb_vazio=1'
+file_has "keys E197: a SAÚDE julgada ANTES do selo (o stamp de um dia com rede verde não mascara o anel doente)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'SAÚDE É JULGADA ANTES DO SELO'
+file_has "keys E197: o guard de 24h SÓ veste sobre chaveiro SAUDÁVEL" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'if [ "$_kb_vazio" != 1 ] && [ $((now - last)) -lt 86400 ]'
+file_has "keys E197: o SELO SÓ COME COM O ANEL GORDO (o -Sy prova a REDE, nunca o ANEL — o juízo final é o tamanho)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'SELO SÓ COME COM O ANEL GORDO'
+file_has "keys E197: o selo medido DEPOIS da cura (o tamanho re-lido no chão)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_tam2'
+file_has "dose E197: o LIMIAR de 1024 no garante_keyring do elite-dose (a mesma régua da 5ª camada)" "$AIROOTFS/usr/local/bin/elite-dose" '-lt 1024 ] && _kbx_vazio=1'
+# T3 — O SWAYNC 0.12.6 COM A DUPLA DEFAULT NO CHÃO (o crash-loop
+#      'COULD NOT FIND CSS FILE!' mesmo com --config/--style no $HOME):
+file_has "swaync E197: o /etc/xdg/swaync RESTAURADO na dose (o par default nasce do belt — a gramática E150)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'O /ETC/XDG/SWAYNC RESTAURADO'
+file_has "swaync E197: o /etc/xdg/swaync RESTAURADO na transação idem (a porta que TODO pacote cruza)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'O PAR DO SWAYNC NAS DUAS PORTAS'
+file_has "swaync E197: o par do $HOME nasce do belt na transação (o cinto para o login que chega antes do daemon)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'NASCEU do belt na transação'
+file_has "daemon E197: o DIAGNÓSTICO honesto do /etc/xdg/swaync no supervisor (o papel nomeia — a cura é dos hooks)" "crates/elite-daemon/src/supervise.rs" 'E197 T3 — O DIAGNÓSTICO DA PORTA DE SISTEMA'
+# T4 — A AUTO-CURA SINTÁTICA DO AUTOSTART (o fi/elif órfão matava a
+#      sessão inteira no login):
+file_has "autostart E197: a CURA SINTÁTICA na dose (sh -n juiz, a linha nomeada pelo parser sai, fallback com .bak)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'AUTO-CURA SINTÁTICA'
+file_has "autostart E197: a CURA SINTÁTICA na transação idem" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'A AUTO-CURA SINTÁTICA DO AUTOSTART'
+file_has "autostart E197: o /etc/xdg/labwc/autostart NASCE DO BELT na dose (o fallback tem chão — sem file-conflict com o vendor)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'install -m644 /usr/local/share/elite/labwc/autostart'
+file_has "autostart E197: o /etc/xdg/labwc/autostart NASCE DO BELT na transação idem" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'install -m644 /usr/local/share/elite/labwc/autostart'
+file_has "autostart E197: os blocos órfãos casados pelo parser (fi/else/elif/then — os dois formatos de erro, bash e dash)" "$AIROOTFS/usr/local/bin/elite-post-transaction" "*fi*|*elif*|*else*|*then*)"
+file_has "autostart E197: a cura veste DEPOIS da expurga na dose (o fi órfão SEM palavra de residente era invisível)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a cura sintática VESTE DEPOIS da expurga'
+# T5 — O ONLINE CHECK DE UM FÔLEGO (o spam do ipv6.connman.net de 4 em 4
+#      minutos morre):
+file_has "conf E197: OnlineCheckMode one-shot no main.conf (o spam do ipv6.connman.net a cada 4 min morre)" "elite/airootfs/etc/connman/main.conf" 'OnlineCheckMode = one-shot'
+file_has "hook E197: o main.conf entregue NA TRANSAÇÃO quando o /etc está sem o cabeçalho da casa (a porta que o connman cruza sozinho)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'A CURA DOS DEFAULTS DO CONNMAN'
+file_has "hook E197: o try-restart veste os knobs NA HORA (a dose sem reboot — blip de lease, nunca queda de sessão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'veste os knobs NA HORA'
+# T6 — OS METADADOS E OS BANNERS (o Qkk cala, o xhost não acorda para o
+#      display do greeter, o papel fala a verdade da era):
+file_has "polkit E197: o GID do polkitd vestido na dose (o Qkk cala — o GID dinâmico resolvido no chão de cada rig)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chgrp polkitd /etc/polkit-1/rules.d'
+file_has "polkit E197: o GID do polkitd vestido na transação idem (transação de OUTRO pacote pode recriar o dir)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'chgrp polkitd /etc/polkit-1/rules.d'
+file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
+file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
+file_has "daemon E197: o banner fala ConnMan (o NM morreu com o E195 — o papel não mente)" "crates/elite-daemon/src/main.rs" 'ConnMan por evento'
+file_has "bar E197: o banner 1.0-115 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-115 — a barra EVENT-DRIVEN'
+file_has "bar E197: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.115"'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

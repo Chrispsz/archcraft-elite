@@ -6,6 +6,48 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-115 (E197, O HOTFIX PÓS-BANCADA — a cura dos seis achados do
+  `dump-114-completo` na raiz) — O TIMESHIFT DO RIG, O CHAVEIRO SEM SELO
+  MENTIROSO, O SWAYNC NO CHÃO, O AUTOSTART CURADO, O ONE-SHOT E OS
+  METADADOS**: **T1** o `timeshift` em `depends=` do elite-system (o menu
+  Snapshots apontava pro binário de um pacote que SÓ a ISO tinha — o
+  `-Syu` do rig dizia `pacote "timeshift" não encontrado`; a via canônica
+  do fastfetch: a dependência entrega na MESMA transação, zero manual);
+  **T2** o chaveiro julgado pela SAÚDE ANTES do selo de 24h (o stub de
+  `pubring.kbx` de 32 bytes `0600` sobrevivia ao `elite-keyring-fix` porque
+  o stamp era consultado ANTES de olhar o anel — um `-Sy` verde de um dia
+  com rede prendia a cura PARA SEMPRE; o limiar agora é **1024 bytes**
+  (nunca confiar apenas em `[ -f ]`), doente/ausente a cura corre NA HORA
+  (init + populate archlinux + a chave CachyOS `882DCFE…8DB35A47`
+  importada/assinada sem o pacote de keyring + `chmod 0644` no anel
+  público) e o SELO SÓ NASCE com o anel RE-MEDIDO gordo — sem rede, sem
+  selo, o timer re-tenta; o `garante_keyring` do elite-dose veste a mesma
+  régua); **T3** o par `/etc/xdg/swaync/{config.json,style.css}` AUSENTE
+  nasce do BELT nas duas portas (o swaync 0.12.6 exigia a dupla default no
+  chão MESMO com `--config/--style` apontando no `$HOME` — o crash-loop
+  `COULD NOT FIND CSS FILE!` do dump; gramática E150: domínio do pacote
+  swaync) + o par do `$HOME` de cada dono vivo na transação + o
+  DIAGNÓSTICO honesto no `supervise.rs` (o papel nomeia o
+  `/etc/xdg/swaync` incompleto — a cura é dos hooks, o pulso segue com
+  backoff); **T4** a AUTO-CURA SINTÁTICA do `~/.config/labwc/autostart`
+  nos dois hooks (fi/elif/else órfãos de um sed de era matavam a sessão
+  no login: `sh -n` juiz, a linha nomeada pelo parser sai se for bloco
+  órfão, insalvable o fallback veste com `.bak`) + o
+  `/etc/xdg/labwc/autostart` nascido do belt E146 quando ausente (sem
+  file-conflict com o vendor labwc); **T5** o `OnlineCheckMode =
+  one-shot` no main.conf (o journal spamava a falha do `ipv6.connman.net`
+  a cada 4 min — o one-shot pergunta UMA vez) + o belt entregue na
+  PRÓPRIA transação quando o `/etc` está sem o cabeçalho da casa (com
+  `try-restart` no serviço vivo — a dose sem reboot); **T6** o GID
+  `polkitd` no `/etc/polkit-1/rules.d` via scriptlet/hooks (dynamic-user:
+  o GID se resolve no chão de cada rig — o `pacman -Qkk` cala) + o xhost
+  que NUNCA mais acorda para o display do greeter (o fstat do DONO é a
+  régua na passada inicial E no evento do inotify — o `:0` do SDDM não é
+  da sessão) + os banners honestos (daemon: "rede ConnMan por evento";
+  barra: `1.0-115`). Porteira GO 1299/0 (27 contratos novos) · cargo
+  test 249/0 · clippy ZERO · rustdoc -D warnings ZERO · shellcheck ZERO.
+  O `pkgrel` 114→115 NO MESMO commit (lei E41). Registro vivo:
+  `docs/releases/1.0-115.md`.
 - **1.0-114 (E196, a AUDITORIA PRÉ-ISO — a blindagem de ponta a ponta em
   6 sub-auditorias forenses) — A TRANSIÇÃO FECHADA, A GAVETA ROTEADA, O
   YAD NEGADO E O PAPEL HONESTO**: **A1** a transição NM→ConnMan fecha o
