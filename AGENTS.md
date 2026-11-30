@@ -254,6 +254,42 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · E198-b — as lições da CI da 1.0-116 (o registro vivo do fechamento)
+
+> **E198-b (o fechamento em 5 lições de run — a CI ensinou como a
+> bancada ensina)**: **T0** o STUB DO CONFIGURATOR VESTE O HEADER (a
+> run 46353490078: o GCC moderno MATA o conflito de tipos que o de
+> 2020 engolia — o `#else` do configurator.c do jgke/connman-gtk
+> declara `config_window_open(gpointer*, …)` contra o header
+> `(GtkApplication*, …)`; a cura é o `prepare()` com sed + GUARDA
+> ALTA: o grep que não acha o patch vestido MATA a build com o réu
+> nomeado); **T1** O PACOTE ÚNICO NO ENDEREÇO CERTO E O ERRO ALTO (a
+> run 46354012090: o makepkg do container paria o gêmeo `-debug` de
+> fábrica — `options=(!debug)` veste, a lei E103; o prefix default do
+> meson é `/usr/local` e o bin de comunidade mora em `/usr`
+> (`--prefix=/usr`); e o `pacman -U` do cinto fala a CARA — o
+> `2>&1` de era escondia o réu e o makepkg do elite-system morria
+> três passos depois com `Missing dependencies` sem voz); **T2** O
+> RÉU GANHA NOME (as runs 46353490061/46354012161 mediram 87-88% de
+> CPU em idle SEM apontar o fio — a sonda do smoke agora viaja com o
+> RETRATO POR THREAD: `ps -L` ordenado por CPU + o stderr do daemon;
+> o próximo spin se nomeia sozinho); **T3** o probe descartável de
+> caça COLHIDO (entrou num commit por engano e poderia envenenar o
+> env dos irmãos de série — a lição E193); **T4** O LOOP PERFEITO
+> MORTO (a run 8cf3bb1 nomeou a tempestade no retrato:
+> elite-nucleo 26,5% · zbus 11,9% · async-io 8,7% · mpris-own 4,2% —
+> o RESSYNC da E198 T5 pedia o quadro `Snapshot` em TODA publicação
+> de Workspace e o `boas_vindas` RESPONDE com Workspace de novo:
+> Snapshot → boas_vindas → Workspace → Snapshot…, cada volta abrindo
+> UMA conexão de sessão nova e acordando TODOS os fios; O GUARD DA
+> MUDANÇA REAL corta o ciclo — o resync veste só na volta 2/3/4 → 1,
+> o eco de sempre é silêncio, e a CPU volta aos 0,3% da lei). A
+> sonda de CPU armada ficou (a arma da caça é permanente). **Provas
+> finais (e547472)**: Test Suite **success** (CPU 0,3% · 1386 ✔ · 0
+> ✘) · Canal testing **success** (a release testing carrega
+> `elite-system-1.0-116` + `connman-gtk-1.1.1-1` + o db que os
+> adversa + o selo).
+
 ## §8 · Dose 1.0-115 → 1.0-116 — o registro vivo (o hotfix de bancada)
 
 > **1.0-116 · A DOSE DO HOTFIX E198 (as SEIS curas do dump real da
