@@ -1853,6 +1853,20 @@ mod tests {
         assert!(swaync_orfao_de_mim(0), "o inobservável é julgado órfão (honesto)");
     }
 
+    /// E201-c — O VIVO DE VERDADE (o runner do CI tem um PID 1 que NÃO
+    /// colhe zumbis: o SIGTERM da ceifa MATA o órfão na 1ª volta, mas o
+    /// /proc do zumbi PERSISTE até o container morrer — a mesma régua do
+    /// comm_vivo de produção veste o juízo: estado 'Z' não é vida)
+    fn vivo_nao_zumbi(pid: i32) -> bool {
+        let Ok(stat) = std::fs::read_to_string(format!("/proc/{pid}/stat")) else {
+            return false;
+        };
+        let Some(depois) = stat.rsplit(')').next() else {
+            return false;
+        };
+        depois.trim().chars().next().unwrap_or('Z') != 'Z'
+    }
+
     #[test]
     fn e201_f4a_zero_sigterm_espurio_em_multiplos_ciclos() {
         // E201 F4a — O CONTRATO DETERMINÍSTICO DO DÉBITO DA 1.0-116: o
@@ -1957,7 +1971,7 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(100));
         let mut restam_vivos: Vec<i32> = pids_por_comm("swaync")
             .into_iter()
-            .filter(|p| *p != filho.id() as i32)
+            .filter(|p| *p != filho.id() as i32 && vivo_nao_zumbi(*p))
             .collect();
         let ppid_do_orfao = restam_vivos
             .first()
@@ -1975,7 +1989,7 @@ mod tests {
             }
             restam_vivos = pids_por_comm("swaync")
                 .into_iter()
-                .filter(|p| *p != filho.id() as i32)
+                .filter(|p| *p != filho.id() as i32 && vivo_nao_zumbi(*p))
                 .collect();
             if restam_vivos.is_empty() {
                 break;
