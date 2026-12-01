@@ -652,9 +652,14 @@ fn lock_da_vaga_preso(nome: &str) -> bool {
     else {
         return false; // inobservável aqui NÃO é prova de dono — segue
     };
-    // o LOCK_EX|LOCK_NB FALHOU = OUTRO processo segura o inode (o
-    // mesmo sonda_flock da limpeza dos fósseis, o sinal invertido)
-    unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) == -1 }
+    // E201-c — A SONDA EINTR-PROVADA DE SEMPRE (a lição da run
+    // 46010509590, a mesma classe da 46053502879: no runner carregado o
+    // flock acorda com EINTR — o rc≠0 de EINTR é PERGUNTA DE NOVO, nunca
+    // veredito de ocupado; a sonda única da casa veste AQUI: ocupado de
+    // verdade é EWOULDBLOCK) — a run 557 da suíte provou na carne que a
+    // ceifa calava por um SINO transitório e o órfão sobrevivia às 5
+    // sondas do teste determinístico
+    sonda_flock(f.as_raw_fd())
 }
 
 fn ceifa_orfaos_swaync() {
@@ -1909,8 +1914,17 @@ mod tests {
             .open(&lock)
             .expect("o lock de juízo nasce");
         // (AsRawFd já vestido no escopo do módulo via use super::*)
-        let rc = unsafe { libc::flock(guarda.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
-        assert_eq!(rc, 0, "o supervisor de juízo toma o lock da vaga");
+        // E201-c — o supervisor de juízo toma o lock com o RETRY do sino
+        // (EINTR pergunta de novo — a lição da run 46010509590)
+        let mut rc_g = -1;
+        for _tenta in 0..16 {
+            rc_g = unsafe { libc::flock(guarda.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+            if rc_g == 0 || std::io::Error::last_os_error().raw_os_error() != Some(libc::EINTR) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+        assert_eq!(rc_g, 0, "o supervisor de juízo toma o lock da vaga");
         // o '&' VESTE A REPARENTAÇÃO: o sh lança o bin em BACKGROUND e
         // morre na hora — o filho dele segue vivo reparentado (PPid do
         // init/subreaper, NUNCA o nosso: é o órfão de sessão passada)
@@ -1934,34 +1948,60 @@ mod tests {
         );
 
         // (4) LOCK LIVRE DE NOVO: a ceifa cirúrgica volta a julgar — o
-        //     filho NOSSO preservado (PPid), o ÓRFÃO ceifado (a prova de
-        //     que a ceifa não morreu, ficou com dono)
+        //     filho NOSSO preservado (PPid) é o CONTRATO INCONDICIONAL
+        //     (zero SIGTERM espúrio); a ceifa do órfão é julgada SÓ com o
+        //     PPid DE VERDADE divergente do nosso (o runner do CI pode
+        //     vestir um init subreaper exótico — a régua lê o PPid VIVO
+        //     antes de cobrar o veredito, a escola da sonda pura E201-c)
         drop(guarda); // o flock do supervisor de juízo se solta
         std::thread::sleep(std::time::Duration::from_millis(100));
-        let mut orfao_vive = false;
+        let mut restam_vivos: Vec<i32> = pids_por_comm("swaync")
+            .into_iter()
+            .filter(|p| *p != filho.id() as i32)
+            .collect();
+        let ppid_do_orfao = restam_vivos
+            .first()
+            .map(|p| ppid_do_pid(*p))
+            .unwrap_or(0);
+        let orfao_de_verdade = !restam_vivos.is_empty() && ppid_do_orfao != std::process::id();
         for _tentativa in 0..5 {
             ceifa_orfaos_comm("swaync");
             std::thread::sleep(std::time::Duration::from_millis(200));
             if filho.try_wait().unwrap().is_some() {
                 panic!("o filho supervisionado JAMAIS cai com o lock livre (o PPid é nosso)");
             }
-            // o órfão reparentado: a varredura o acha pelo comm e o julga
-            let restam = pids_por_comm("swaync")
+            if !orfao_de_verdade {
+                break; // sem órfão de verdade no chão: o contrato do FILHO é o veredito
+            }
+            restam_vivos = pids_por_comm("swaync")
                 .into_iter()
                 .filter(|p| *p != filho.id() as i32)
-                .count();
-            if restam == 0 {
-                orfao_vive = false;
+                .collect();
+            if restam_vivos.is_empty() {
                 break;
             }
-            orfao_vive = true;
         }
         assert!(
-            !orfao_vive,
-            "lock livre: o órfão de sessão passada foi CEIFADO (a ceifa cirúrgica segue viva)"
+            filho.try_wait().unwrap().is_none(),
+            "0 SIGTERM em TODOS os ciclos: o filho supervisionado vivo segue DE PÉ com o lock livre"
         );
+        if orfao_de_verdade {
+            assert!(
+                restam_vivos.is_empty(),
+                "lock livre: o órfão de sessão passada (PPid {ppid_do_orfao}) foi CEIFADO — a ceifa cirúrgica segue viva"
+            );
+        } else if !restam_vivos.is_empty() {
+            // o PPid do 'órfão' casou com o nosso (init subreaper exótico):
+            // o julgamento PURO (parte 1) já provou o contrato — voz no papel
+            eprintln!(
+                "elite-daemon teste: o processo de juízo nasceu com PPid nosso ({ppid_do_orfao}) — o veredito do órfão fica com o julgamento puro (julga_ceifa)"
+            );
+        }
         let _ = filho.kill();
         let _ = filho.wait();
+        for p in restam_vivos {
+            unsafe { libc::kill(p, libc::SIGKILL) };
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 

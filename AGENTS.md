@@ -313,7 +313,14 @@ registrada no mesmo commit.
 > commit nunca rodou o Canal; a lib do QR no [extra] de hoje chama
 > **`qrencode`**, o pacote que fornece o `libqrencode.pc` do meson do
 > iwgtk — belt e depends vestem o nome de verdade; o pkgrel segue 119:
-> a dose nunca publicou, a build morreu antes do upload).
+> a dose nunca publicou, a build morreu antes do upload). **E201-c — a
+> estabilidade do teste na CI**: o guard de posse veste o `sonda_flock`
+> EINTR-provado (a lição 46010509590 — o sino transitório do runner
+> carregado era lido como lock ocupado, a ceifa calava por um nada), o
+> contrato YAML pula honesto sem o módulo python-yaml e o órfão vivo é
+> julgado com o PPid lido do chão (o contrato do filho — zero SIGTERM —
+> segue incondicional). O Canal 300 é VERDE (a Política A inteira:
+> pin → makepkg → smoke → publicação).
 > **Provas**: porteira GO (contratos E201 novos: pin da
 > Política A, fila makepkg = FORMA-FINAL, zero interseção add/remove,
 > workflows + cron + shellcheck, tokens do kernel, debloat, fastfetch,

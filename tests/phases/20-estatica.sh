@@ -1834,8 +1834,10 @@ file_has "polkit E201: o alinhamento idem na TRANSAÇÃO (transação de outro p
 file_has "polkit E201: o alinhamento na NASCENÇA da ISO (o customize do build — Qkk limpo desde a instalação)" "elite/fragments/elite-customize.sh" 'chown -R root:polkitd'
 file_has "forma E201: o kernel BORE documentado (o escalonador NATIVO no kernel — o lavd inativo via Condition)" "docs/FORMA-FINAL.md" 'BORE nativo no kernel'
 
-# ── E201 F2 — OS YAMLs DOS WORKFLOWS NASCEM VÁLIDOS (o parser julga) ───
-if command -v python >/dev/null 2>&1; then
+# ── E201 F2/c — OS YAMLs DOS WORKFLOWS NASCEM VÁLIDOS (o parser julga;
+#    sem o módulo yaml o pulo é HONESTO — 'import yaml' falhando nunca é
+#    'yml inválido': a run 557 provou a classe no container da suíte) ───
+if command -v python >/dev/null 2>&1 && python -c "import yaml" >/dev/null 2>&1; then
     _e201_yaml_ok=1
     _e201_yaml_reu=""
     for _e201_wf in .github/workflows/*.yml; do
@@ -1851,7 +1853,7 @@ if command -v python >/dev/null 2>&1; then
     fi
     unset _e201_yaml_ok _e201_yaml_reu _e201_wf
 else
-    t_skip "ci E201 F2: os YAMLs dos workflows nascem válidos" "python-yaml ausente no ambiente"
+    t_skip "ci E201 F2: os YAMLs dos workflows nascem válidos" "python ou o módulo yaml ausente no ambiente (a suíte do CI não instala pyyaml — o Canal é o juiz completo)"
 fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
