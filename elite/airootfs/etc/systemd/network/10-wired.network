@@ -1,0 +1,44 @@
+# /etc/systemd/network/10-wired.network — E200 F2 → 1.0-121 F2 (A-1) — A
+# REDE CABEADA NATIVA (a diretriz da dose: o DHCP e o DNS unificados no
+# systemd-networkd + systemd-resolved — o ConnMan e o NetworkManager
+# aposentaram da pilha, o userspace do systemd é o dono do link). O MATCH
+# de nome veste TODA interface de fio (en* do predictable-names + eth* do
+# legado) e o Type=ether fecha o casamento (fio de VERDADE — nada de
+# veth/vlan colhido por engano); DHCP=yes pede o lease v4 E v6 ao
+# networkd; o IPv6AcceptRA segue os routers da rede.
+#
+# A-1 (1.0-121 F2) — O NOME É A METADE DA CURA: o systemd-networkd FUNDE
+# TODOS os .network que casam com a interface e, na fusão, quem vem
+# PRIMEIRO na ordem lexical manda nos valores únicos. O cachyos-settings
+# entrega 20-ethernet.network/20-wlan.network/20-wwan.network e os
+# MESTRES de era (20-wired/25-wireless) nasciam DEPOIS na fila — o
+# enp7s0 DESCONECTADO herdava o RequiredForOnline=routable do 20-*
+# deles e o networkctl amanhecia preso em 'Online state: partial' (a
+# prova do dump-119: a fusão dos 20-* travava o boot sem voz). O
+# prefixo 10-* coloca a casa na FRENTE da fila para sempre (o nome é
+# NOSSO: renome de pacote nenhum reverte) e o belt da dose planta os
+# drop-ins neutralizadores nos 20-* do cachyos (a segunda camada — o
+# rm seria revertido a cada -Syu, o .d/ do /etc é persistente).
+# Este arquivo é o MESTRE do cinto /usr/local/share/elite/networkd/
+# 10-wired.network (o /etc/systemd/network é domínio de ADMIN: a regra
+# E150 veste — AUSENTE nasce, DIVERGENTE renova com .bak, IGUAL é no-op).
+[Match]
+Name=en* eth*
+Type=ether
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes
+
+[Link]
+# A-1 — o fio DESCONECTADO NÃO é exigência de online (a cura do
+# 'partial': quem decide o boot é o rádio vivo, não o fio vazio)
+RequiredForOnline=no
+
+[DHCPv4]
+# A-1 — a métrica da casa: o fio GANHA do rádio quando os dois têm
+# lease (100 < 600 — a rota default cabeada é a preferida)
+RouteMetric=100
+
+[IPv6AcceptRA]
+RouteMetric=100

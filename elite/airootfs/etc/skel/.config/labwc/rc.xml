@@ -26,7 +26,8 @@
       fullscreen REAL é do compositor; o A-Return é o clássico Alt+Enter
       dos jogos); o Thunar (gerenciador de arquivos) muda para C-A-f
     · W-←/→/↑/↓ → snap em metades (mesma semântica do snap MoveResizeTo dele)
-    · W-n → rede (connman-gtk, GUI da comunidade) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
+    · W-n → rede (elite-abre-rede: iwgtk quando presente, iwctl no foot
+      de queda — E195 T2) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
     · W-x → menu de sessão (criador: rori-powermenu da era; 2.0: o menu
       elite-sessao NATIVO do labwc)
     · C-A-Delete → sessão (criador: Exit com prompt; 2.0: menu elite-sessao)
@@ -321,10 +322,10 @@
     <keybind key="W-e">
       <action name="Execute" command="gnome-text-editor" />
     </keybind>
-    <!-- Rede (W-n · a ferramenta COMPLETA da comunidade — E195 T2: o
-         NetworkManager saiu inteiro da casa; a porta é a MESMA do
-         clique da barra — o elite-abre-rede decide: connman-gtk quando
-         o dono o tem, o connmanctl oficial no foot de queda honesta) -->
+    <!-- Rede (W-n · E195 T2: o NetworkManager saiu inteiro da casa; a
+         porta é a MESMA do clique da barra — o elite-abre-rede decide:
+         iwgtk quando o dono o tem, o iwctl oficial no foot de queda
+         honesta) -->
     <keybind key="W-n">
       <action name="Execute" command="elite-abre-rede" />
     </keybind>
@@ -753,9 +754,9 @@
          name="ToggleAlwaysOnTop" /></windowRule> -->
     <!-- Outro exemplo: <windowRule identifier="foot" skipTaskbar="yes" /> -->
     <!-- E191 T4 → E195 T2 — A WINDOWRULE DO NMTUI DE ERA MORREU COM ELE
-         (a porta da rede é a FERRAMENTA DA COMUNIDADE sob demanda — o
-         connman-gtk coloca a si próprio; o connmanctl no foot de queda
-         honesta ganha o app-id foot de sempre, a janela da casa) -->
+         (a porta da rede é o elite-abre-rede de sempre — o iwgtk
+         veste a própria janela; o iwctl no foot de queda honesta
+         ganha o app-id foot de sempre, a janela da casa) -->
   </windowRules>
 
 </labwc_config>

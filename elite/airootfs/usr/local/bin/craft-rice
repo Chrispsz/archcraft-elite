@@ -232,10 +232,13 @@ LOCK_FOSSILS="8db51ea1b3f1538ff8205da0acfee007ad09f45a312680f4c7584259ee7a254c 3
 # do OSD SEM --rc-adopt); marcador = renova; outro conteúdo = PERSONALIZADO.
 # Fósseis rc.xml: v2.3.0 (c2374d0) · v2.3.3 (ca551a0) · v2.3.6 (285c5a0) ·
 # v2.7.0 (ca30384) · v2.8.0 (0d3966e) · v2.9.0 (4982e58) · v2.10.5 (fd4bfdb) ·
-# v2.10.6 (c13e9b4) · E36 (e1c48ab) · E73 (b483f32) · E74 (5b9b0c6).
+# v2.10.6 (c13e9b4) · E36 (e1c48ab) · E73 (b483f32) · E74 (5b9b0c6) ·
+# 1.0-120 (085d2ed — pré-F2: o comentário do W-n ainda citava o
+# connman-gtk; 1.0-121 F2 L-5 removeu o fantasma e quem segura a
+# versão velha renova).
 RC_SRC="${ELITE_RC_SRC:-/usr/local/share/elite/labwc/rc.xml}"
 RC_DST="${XDG_CONFIG_HOME:-$HOME/.config}/labwc/rc.xml"
-RC_FOSSILS="6e587404c68ae1bd9cbfa3031e252c7c977c638508acc37a093e602de1c89027 e2da4dd412e27eb5a675a0e8017daf5bf5ad3353ac456ef416f937150d106868 ccab2c54730b0b6d826e0bd705ff097797b636b6c670de83f235544830676ce6 161346f2df37a7806ee3c00d2e772653d5ee05fe62f89fc30a249c517b4b8aa5 b738b6a0209b541bfc32dc73541d43ddf9205bad5430f96b4a0bce21fbc01ae0 3bf86bafa2bc961164b545669e065afef3515f89ce0067482a791d4c3804f5dc f1db32b41677107fe0ca3c18f32ba759746f0299316d06676f85aadf1b92f48c edda13fcddb603ce63722104597c2e046529fb89905d008bd24ba3508d03f8cf b631ad7586d7a5185193bf0ff7c326b88ebb778ac5bc8de7887338da4a388816 0838944e0a6a0adcfed9fd78f2bfac584753aebe18f43b4464643276fd7625b7 a1a972d5482926e88c0de2bcc27b7e14337f412147e84f0a6734309f53b47ac4"
+RC_FOSSILS="6e587404c68ae1bd9cbfa3031e252c7c977c638508acc37a093e602de1c89027 e2da4dd412e27eb5a675a0e8017daf5bf5ad3353ac456ef416f937150d106868 ccab2c54730b0b6d826e0bd705ff097797b636b6c670de83f235544830676ce6 161346f2df37a7806ee3c00d2e772653d5ee05fe62f89fc30a249c517b4b8aa5 b738b6a0209b541bfc32dc73541d43ddf9205bad5430f96b4a0bce21fbc01ae0 3bf86bafa2bc961164b545669e065afef3515f89ce0067482a791d4c3804f5dc f1db32b41677107fe0ca3c18f32ba759746f0299316d06676f85aadf1b92f48c edda13fcddb603ce63722104597c2e046529fb89905d008bd24ba3508d03f8cf b631ad7586d7a5185193bf0ff7c326b88ebb778ac5bc8de7887338da4a388816 0838944e0a6a0adcfed9fd78f2bfac584753aebe18f43b4464643276fd7625b7 a1a972d5482926e88c0de2bcc27b7e14337f412147e84f0a6734309f53b47ac4 085d2ed24235af3b9407082aefae429a4c72b4c1e669c41f6a8519f5067c3d84"
 
 OSD_SRC="${ELITE_OSD_SRC:-/usr/local/share/elite/swayosd/config.toml}"
 OSD_DST="${XDG_CONFIG_HOME:-$HOME/.config}/swayosd/config.toml"
@@ -298,6 +301,27 @@ GTK4_FOSSILS="7bc79984e29997dbdf401245f7c8530e18eb6e145bb67afda57b309c8cad5052 e
 QTC_SRC="${ELITE_QTC_SRC:-/usr/local/share/elite/qt6ct/qt6ct.conf}"
 QTC_DST="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
 QTC_FOSSILS="ccb2683f56523a9c088a441feac762f1d7c922bcab8bfb2f5dfe797dae1f1026"
+
+# 1.0-121 F2 (C-2/L-4) — A PELE DO TERMINAL (a perícia do dump-119: o
+# ~/.config/foot/foot.ini do rig vivia DECAPITADO — as seções [main] e
+# [mouse] amputadas em ain]/ouse] (o corruptor come o '[m' de casa) e
+# o fóssil v1.5 do AMOLED (#000000) sem NENHUM marcador de renovação:
+# o shell zsh, a fonte Nerd 10.5 e o hide-when-typing nunca valeram.
+# O mestre vira SKIN de verdade: marcador = renova; fóssil = as
+# versões HISTÓRICAS do git (v1.3/v1.5/v1.6 pré-marcador — quem
+# renovar é a nossa velha); outro conteúdo = PERSONALIZADO, intocável
+# (a lei do domínio v3). EXCEÇÃO com PROVA: a DECAPITAÇÃO ain]/ouse]
+# é assinatura de CORRUPÇÃO mecânica (nenhuma mão digita '[main]' — o
+# corruptor de era come o '[m'); arquivo com a digital renova COM
+# backup mesmo sem marcador/fóssil — a cura da ferida, não a edição
+# do dono. O foot lê o arquivo NO PRÓXIMO NASCIMENTO: sem reconfigure
+# — a pele vale no terminal que abrir depois).
+FOOT_SRC="${ELITE_FOOT_SRC:-/usr/local/share/elite/foot/foot.ini}"
+FOOT_DST="${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini"
+# Fósseis foot.ini: as 6 versões históricas do git sobre
+# elite/airootfs/etc/skel/.config/foot/foot.ini (v1.3/v1.4/v1.5/v1.6
+# pré-marcador — o e5ef78de é a v1.6 de 1.0-120, a última pré-F2)
+FOOT_FOSSILS="231f99a43562459fad665ee038fdc2a87dc8b69dd830becb80a65aee4be3797b 464c9eef48f97bfb9d3af303609ab2c51ffe46481beffc89f6cc6f756c1d2b95 4bec952584a23f8bc7674a22fb21974d898f243ff5c0cb0c8946416988ca1017 983db1d93815b1dddbcf06611a634f8cada6b621ef44a408c501be3580103924 ce7c83cca0204df49375334a5a6960fc9e237437adb2fb67c33e8763232b05b6 e5ef78def1203ef43d41b4c66826ceb080c0ce26d82be721808fd59f708571bc"
 
 
 # ── a pele ÚNICA (uma gramática, seis peles — E115 soma a topbar) ──────
@@ -421,6 +445,26 @@ qtc_skin() {
     # E130 — o tema Qt na dança das irmãs (renova por marcador/fóssil)
     skin_ensure "$QTC_SRC" "$QTC_DST" "$QTC_FOSSILS" "${1:-none}" "qt6ct.conf"
 }
+foot_skin() {
+    # 1.0-121 F2 (C-2/L-4) — o terminal da casa (a pele decapitada do
+    # dump-119: a PROVA de corrupção vem ANTES da gramática — a digital
+    # ain]/ouse] é do corruptor mecânico, não da mão do dono; o fóssil
+    # v1.5 e a ausência seguem pela gramática E101 de sempre)
+    if [ -f "$FOOT_DST" ] \
+       && grep -qE '^(ain|ouse)\]$' "$FOOT_DST" 2>/dev/null; then
+        if ! bak_unica "$FOOT_DST"; then
+            say "craft-rice: FALHA no backup do foot.ini DECAPITADO — renovação RECUSADA (o arquivo segue doente no lugar)"
+            return 1
+        fi
+        if cp -p "$FOOT_SRC" "$FOOT_DST" 2>/dev/null; then
+            say "craft-rice: foot.ini DECAPITADO curado (a digital ain]/ouse] do corruptor de era — as seções [main]/[mouse] renasceram com backup único ao lado)"
+            return 0
+        fi
+        say "craft-rice: FALHA ao curar o foot.ini decapitado (o cp recusou) — o arquivo segue no lugar"
+        return 1
+    fi
+    skin_ensure "$FOOT_SRC" "$FOOT_DST" "$FOOT_FOSSILS" "${1:-none}" "foot.ini"
+}
 
 # ── o despacho (as portas de adoção explícita) ──────────────────────────
 case "${1:-}" in
@@ -433,6 +477,7 @@ case "${1:-}" in
                   # 7 de 8 — a mesma ausência que o SC2120 da suíte nomeou)
                   lock_skin "adopt"; rc_skin "adopt"; osd_skin "adopt"; menu_skin "adopt"
                   swaync_skin "adopt"; theo_skin "adopt"; gtk_skin "adopt"; qtc_skin "adopt"
+                  foot_skin "adopt"
                   exit 0 ;;
 esac
 
@@ -450,6 +495,10 @@ gtk_skin   || true       # E130 — settings GTK valem no PRÓXIMO app GTK (sem
                          # reconfigure; o Papirus-Dark chega sem relogin)
 qtc_skin   || true       # E130 — qt6ct.conf vale no próximo app Qt (a dança
                          # das irmãs; personalizado segue intocável)
+foot_skin  || true       # 1.0-121 F2 — o foot.ini vale no PRÓXIMO terminal
+                         # que nascer (sem reconfigure: o foot lê no
+                         # nascimento — o fóssil v1.5/decapitado cura, o
+                         # personalizado segue intocável)
 osd_skin   && CHANGED=2  # config do OSD renovado: o server RE-LÊ no nascimento
                          # (o pkill abaixo ressuscita com a pele nova)
 swaync_skin && {        # 1.0-107 — a central RELANÇA com a pele nova (o

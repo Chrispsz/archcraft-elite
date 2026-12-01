@@ -1576,8 +1576,14 @@ E70CODE
       fi
     fi
     # 8c. O escuro alcança a libadwaita (o LACT claro do print)
+    # 1.0-121 F2 (C-3) — O GATE VESTE O MARCADOR SEMÂNTICO (a régua do
+    # elite-heal-sessao: "color-scheme 'prefer-dark'" — o comentário
+    # 'Tema escuro UNIVERSAL (E70' de era não casa o mestre §10
+    # (TEMA, maiúsculo) e apõe o bloco DUPLICADO no autostart novo;
+    # a MESMA agulha nas duas portas: autostart que já crava o escuro
+    # está servido, o que falta ganha o bloco no fim)
     ASTF="$h/.config/labwc/autostart"
-    if [[ -f "$ASTF" ]] && ! grep -q 'Tema escuro UNIVERSAL (E70' "$ASTF" 2>/dev/null; then
+    if [[ -f "$ASTF" ]] && ! grep -qF "color-scheme 'prefer-dark'" "$ASTF" 2>/dev/null; then
       say "Sessão ($u): color-scheme prefer-dark → autostart (libadwaita/portal abrem escuros)"
       if (( ! DRY )); then
         backup "$ASTF"
@@ -1596,13 +1602,29 @@ E70DARK
       fi
     fi
     # 8d. O escuro AGORA (sem esperar boot) + os fragmentos do rice VIVOS
+    # 1.0-121 F2 (C-3) — O BUS É DESCOBERTO, NÃO PRESUMIDO: o dump-119
+    # fotografou o 8d batendo no gsettings SEM sessão (o
+    # /run/user/$uid/bus de um usuário que NÃO está logado não existe —
+    # o dconf recusava e o papel gritava 'sem dbus do usuário' em todo
+    # boot de rig headless); o gate [[ -S ]] só tenta quando o socket
+    # do usuário logado está VIVO no chão — e o veredito honesto
+    # nomeia cada desfecho (o autostart 8c cobre o próximo login)
     if (( ! DRY )); then
-      if runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-           gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1; then
-        say "Sessão ($u): color-scheme prefer-dark gravado no dconf AGORA"
-      else
-        warn "Sessão ($u): gsettings sem dbus do usuário — o escuro vale no próximo login (o autostart 8c cobre)"
+      _f2_bus=""
+      if [[ -S "/run/user/$uid/bus" ]]; then
+        _f2_bus="/run/user/$uid/bus"
       fi
+      if [[ -n "$_f2_bus" ]]; then
+        if runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$_f2_bus" \
+             gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1; then
+          say "Sessão ($u): color-scheme prefer-dark gravado no dconf AGORA (o bus do usuário logado vivo em $_f2_bus)"
+        else
+          warn "Sessão ($u): o bus existe mas o gsettings recusou — o escuro vale no próximo login (o autostart 8c cobre)"
+        fi
+      else
+        say "Sessão ($u): sem socket D-Bus do usuário logado (/run/user/$uid/bus ausente — sem sessão viva) — o escuro vale no próximo login (o autostart 8c cobre)"
+      fi
+      unset _f2_bus
       if [[ -x /usr/local/bin/craft-rice ]]; then
         WSOCK=""
         for w in /run/user/"$uid"/wayland-*; do [[ -S "$w" ]] && WSOCK="${w##*/}" && break; done

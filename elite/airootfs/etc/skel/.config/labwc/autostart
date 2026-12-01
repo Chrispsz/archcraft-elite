@@ -151,7 +151,18 @@ unset BARLOG
 #     escuro na sessão inteira (libadwaita + portal + Qt6 + GTK3-dconf)
 #     e o gtk-theme é o espelho do settings.ini (Catppuccin Mocha Mauve —
 #     a família do rice). Idempotente por natureza, roda a cada login.
+#     1.0-121 F2 (C-3) — O §10 COMPLETO: o icon-theme 'Papirus-Dark'
+#     (viaja no packages.add E126 — o que a MÁQUINA garante no GTK3
+#     segue no settings.ini com o Adwaita de 1.0-109; o dconf veste a
+#     FAMÍLIA do rice para os apps libadwaita) e o cursor-theme Bibata
+#     (o MESMO ponteiro dos settings.ini da casa) entram no mesmo
+#     gesto — a coesão da libadwaita de ponta a ponta. O elite-heal-
+#     sessao renova o autostart FÓSSIL que não tem este bloco; o
+#     elite-tune 8d grava o color-scheme NO dconf quando o bus do
+#     usuário logado está vivo.
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 &
     gsettings set org.gnome.desktop.interface gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark' >/dev/null 2>&1 &
+    gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' >/dev/null 2>&1 &
+    gsettings set org.gnome.desktop.interface cursor-theme 'Bibata' >/dev/null 2>&1 &
 fi

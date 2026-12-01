@@ -119,8 +119,8 @@ fi
 unset _e200_inter
 # A SUÍTE COMPLETA PRESENTE (os mestres da pilha nativa + a regra polkit)
 file_exists "suíte E200: o main.conf do iwd na árvore (o rádio sem DHCP — o networkd é o dono do IP)" "elite/airootfs/etc/iwd/main.conf"
-file_exists "suíte E200: o 20-wired.network na árvore (TODO fio com DHCP+RA)" "elite/airootfs/etc/systemd/network/20-wired.network"
-file_exists "suíte E200: o 25-wireless.network na árvore (TODO rádio — o par do iwd)" "elite/airootfs/etc/systemd/network/25-wireless.network"
+file_exists "suíte E200 F2: o 10-wired.network na árvore (TODO fio com DHCP+RA — 1.0-121 F2 A-1: o prefixo 10-* é a precedência lexical da fusão)" "elite/airootfs/etc/systemd/network/10-wired.network"
+file_exists "suíte E200 F2: o 10-wireless.network na árvore (TODO rádio — o par do iwd; o 10-* vence os 20-* do cachyos-settings na fila da fusão)" "elite/airootfs/etc/systemd/network/10-wireless.network"
 file_exists "suíte E200: a regra polkit da rede (o networkctl sem senha no wheel)" "elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules"
 # os alvos importados precisam existir quando file_exists não cobre chaves — o ufw.conf é arquivo:
 [ -f "elite/airootfs/etc/ufw/ufw.conf" ] && t_ok "suíte E200: o ufw.conf da casa na árvore (ENABLED=yes — o interruptor do oneshot)" \
@@ -469,7 +469,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 120 (elite-system 1.0-120 F1: o debloat desacoplado do db.lck pelo worker systemd-run, BROWSER=firefox + MOZ_ENABLE_WAYLAND na nascença e nos rigs vivos, o cmdline do GRUB NORMALIZADO A-4 e o scx-lavd com a Condition de fallback; lei E41 no MESMO commit)" "$BS" 'pkgrel=120'
+file_has "build.sh: o pkgrel da dose é 121 (elite-system 1.0-121 F2: a rede determinística 10-* com RouteMetric/RequiredForOnline + drop-ins neutralizadores, o foot.ini vira SKIN com a cura da decapitação, o §10 completo com o heal renovando o fóssil pré-§10 e o bus descoberto no 8d, o rc.xml sem o fantasma connman-gtk; lei E41 no MESMO commit)" "$BS" 'pkgrel=121'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1588,9 +1588,9 @@ file_has "dock E194-b: o 2º direito NO MESMO ícone fecha NA HORA (o toggle con
 # DESLIGADO — o networkd é o dono do IP; o par .network veste os DOIS
 # meios com DHCP+RA; a gramática de entrega é o cinto E150)
 file_has "conf E200: o main.conf do iwd com EnableNetworkConfiguration false (um dono por papel: o DHCP é do networkd)" "elite/airootfs/etc/iwd/main.conf" 'EnableNetworkConfiguration=false'
-file_has "conf E200: o 20-wired.network veste TODO fio (en* + eth* com DHCP v4/v6 e RA — o match de nome da casa)" "elite/airootfs/etc/systemd/network/20-wired.network" 'Name=en* eth*'
-file_has "conf E200: o 25-wireless.network veste TODO rádio (wl* — o iwd conecta, o networkd veste o lease)" "elite/airootfs/etc/systemd/network/25-wireless.network" 'Name=wl*'
-file_has "build E200: os mestres da rede nativa NO CINTO do pacote (iwd + networkd — o cinto E150 entrega, nunca o install por cima)" ".ci/build.sh" 'usr/local/share/elite/networkd/20-wired.network'
+file_has "conf E200 F2: o 10-wired.network veste TODO fio (en* + eth* + Type=ether — o match de nome da casa com a prova do TIPO)" "elite/airootfs/etc/systemd/network/10-wired.network" 'Name=en* eth*'
+file_has "conf E200 F2: o 10-wireless.network veste TODO rádio (wl* — o iwd conecta, o networkd veste o lease)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'Name=wl*'
+file_has "build E200 F2: os mestres 10-* da rede nativa NO CINTO do pacote (iwd + networkd — o cinto E150 entrega, nunca o install por cima)" ".ci/build.sh" 'usr/local/share/elite/networkd/10-wired.network'
 file_has "build E200: a marca @net_install@ no molde do PKGBUILD (o belt instala os mestres no pacote)" ".ci/build.sh" '@net_install@'
 file_has "build E196: a marca @cm_rm@ no pre_install do molde (o cinto sai limpo na desinstalação)" ".ci/build.sh" '@cm_rm@'
 file_has "hook E200: a entrega E150 dos mestres na dose (AUSENTE nasce, DIVERGENTE renova com .bak ÚNICO — idempotente, o loop dos três)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'RENOVADO (cmp divergia do mestre'
@@ -1664,8 +1664,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar E201: o banner 1.0-120 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-120 — a barra EVENT-DRIVEN'
-file_has "bar E201: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.120"'
+file_has "bar E201: o banner 1.0-121 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-121 — a barra EVENT-DRIVEN'
+file_has "bar E201: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.121"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1897,6 +1897,59 @@ file_has "dose F1: o _ensure_token PROVA com o grep depois do sed (o papel de er
 file_has "tune F1: o ensure_cmdline_token prova idem (sem prova, sem mudança — o rebuild fantasma segue morto)" "$AIROOTFS/usr/local/bin/elite-tune" 'O SED PROMETE, O GREP PROVA'
 file_has "dose F1: o scx-lavd habilitado SEM depender do kernel VIVO (a ConditionPathExists é o fallback: kernel sem sched_ext PULA no boot, o próximo kernel com sched_ext veste sozinho — o rig do dump-119 deixa de deixar a unit órfã)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o próximo kernel com sched_ext veste sozinho'
 file_has "tune F1: o enable idem no painel (unit + binário no disco = o wants nasce — o BORE segue de chão)" "$AIROOTFS/usr/local/bin/elite-tune" 'o próximo kernel com sched_ext veste sozinho'
+
+# ══ 1.0-121 F2 — A REDE DETERMINÍSTICA (A-1) + O FOOT DECAPITADO ═════
+# ══ (C-2/L-4) + O ESCURO GARANTIDO (C-3) + O FANTASMA DO RC.XML (L-5) ══
+# (a) A-1 — os mestres 10-*: a precedência lexical da FUSÃO (RouteMetric
+#     + RequiredForOnline explícitos, o Type fecha o match)
+file_has "net F2: o fio com RequiredForOnline=no (a cura do 'partial' do dump-119: o enp7s0 desconectado nunca mais trava o networkctl)" "elite/airootfs/etc/systemd/network/10-wired.network" 'RequiredForOnline=no'
+file_has "net F2: o rádio com RequiredForOnline=routable (o lease vestido é a exigência — a política da casa)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'RequiredForOnline=routable'
+file_has "net F2: a métrica do fio 100 (ganha do rádio quando os dois vivos)" "elite/airootfs/etc/systemd/network/10-wired.network" 'RouteMetric=100'
+file_has "net F2: a métrica do rádio 600 (perde do fio — a rota default é a cabeada)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'RouteMetric=600'
+file_has "net F2: o Type=ether fecha o match do fio (fio de verdade — nada de veth colhido por engano)" "elite/airootfs/etc/systemd/network/10-wired.network" 'Type=ether'
+file_has "net F2: o Type=wlan fecha o match do rádio (rádio de verdade)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'Type=wlan'
+# (a) A-1 — os drop-ins neutralizadores: PERSISTENTES no /etc de ADMIN
+file_exists "net F2: o drop-in do 20-ethernet.network do cachyos-settings (a segunda camada — o rm seria revertido a cada -Syu)" "elite/airootfs/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf"
+file_exists "net F2: o drop-in do 20-wlan.network (o valor do pacote veda divergir da casa)" "elite/airootfs/etc/systemd/network/20-wlan.network.d/90-elite-f2.conf"
+file_exists "net F2: o drop-in do 20-wwan.network (o modem nunca trava o boot)" "elite/airootfs/etc/systemd/network/20-wwan.network.d/90-elite-f2.conf"
+file_has "net F2: o drop-in do fio neutraliza o RequiredForOnline do pacote" "elite/airootfs/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf" 'RequiredForOnline=no'
+file_has "net F2: o drop-in do rádio espelha a política da casa (duas camadas, um veredito)" "elite/airootfs/etc/systemd/network/20-wlan.network.d/90-elite-f2.conf" 'RequiredForOnline=routable'
+file_has "build F2: os drop-ins no CINTO do pacote (o belt planta os .d/ no rig vivo — a transação e a dose)" ".ci/build.sh" 'usr/local/share/elite/networkd/dropins/20-ethernet.conf'
+# (a) A-1 — a migração nos DOIS portões: 10-* vestem, os velhos aposentam,
+#      o networkctl reload veste a fusão SEM queda
+file_has "hook F2: o belt da transação entrega os mestres 10-* (a precedência lexical — o loop nomeia os DOIS)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _e200_n in 10-wired.network 10-wireless.network'
+file_has "dose F2: o belt do upgrade entrega os mesmos 10-* (os dois portões, um veredito)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"networkd/10-wired.network" "networkd/10-wireless.network"'
+file_has "hook F2: os nomes de era APOSENTAM na transação (o 20-wired/25-wireless de só deixar é fusão de duplicata — o .bak guarda a era)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _f2_velho in 20-wired.network 25-wireless.network'
+file_has "dose F2: a aposentadoria idem na dose de upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _f2_velho in 20-wired.network 25-wireless.network'
+file_has "hook F2: os drop-ins plantados na transação (persistente contra todo -Syu — o loop dos TRÊS do cachyos-settings)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _f2_di in 20-ethernet 20-wlan 20-wwan'
+file_has "dose F2: os drop-ins plantados idem no upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _f2_di in 20-ethernet 20-wlan 20-wwan'
+file_has "hook F2: o networkctl reload veste a fusão NA HORA na transação (quem mexe nos .network recarrega o networkd — sem queda, sem reboot)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'networkctl reload'
+file_has "dose F2: o networkctl reload idem no upgrade (a migração não espera o reboot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'networkctl reload'
+# (b) C-2/L-4 — o foot.ini: [main]/[mouse] vivos, marcador, pele e cura
+file_has "foot F2: a seção [main] viva no mestre (o shell zsh e a fonte Nerd 10.5 — a decapitação ain] nunca mais)" "elite/airootfs/etc/skel/.config/foot/foot.ini" 'shell = /usr/bin/zsh -l'
+file_has "foot F2: a seção [mouse] viva no mestre (o hide-when-typing — a ouse] nunca mais)" "elite/airootfs/etc/skel/.config/foot/foot.ini" 'hide-when-typing = yes'
+file_has "foot F2: o marcador da casa no mestre (a renovação E101 autorizada — o fóssil v1.5 do rig renova)" "elite/airootfs/etc/skel/.config/foot/foot.ini" 'entregue por craft-rice'
+file_has "rice F2: a pele do terminal nasce (FOOT_SRC/FOOT_DST — o mestre viaja no cinto e chega ao home vivo)" "$AIROOTFS/usr/local/bin/craft-rice" 'FOOT_SRC='
+file_has "rice F2: a rede de fósseis do foot.ini (as versões históricas do git — a nossa velha renova)" "$AIROOTFS/usr/local/bin/craft-rice" 'FOOT_FOSSILS='
+file_has "rice F2: o juízo da DECAPITAÇÃO (a digital ain]/ouse] é do corruptor mecânico — prova de corrupção, não personalização)" "$AIROOTFS/usr/local/bin/craft-rice" "grep -qE '^(ain|ouse)\]$'"
+file_has "rice F2: a pele do foot no fluxo (o próximo terminal nasce com a cara da casa)" "$AIROOTFS/usr/local/bin/craft-rice" 'foot_skin  || true'
+file_has "rice F2: a porta --skin-adopt entrega o foot junto (TODAS as peles de verdade — 9 de 9)" "$AIROOTFS/usr/local/bin/craft-rice" 'foot_skin "adopt"'
+file_has "build F2: o mestre do foot NO CINTO do pacote (o belt /usr/local/share/elite/foot — sempre corrente na dose)" ".ci/build.sh" 'usr/local/share/elite/foot/foot.ini'
+file_has "dose F2: o foot AMOLED re-vestido do MESTRE DO PACOTE (o /etc/skel do rig é da época da instalação — a rede do belt é sempre corrente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'RE-VESTIDO do mestre do pacote'
+file_has "dose F2: a decapitação curada NA DOSE (backup único + re-veste — duas portas, um veredito)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'foot/foot.ini DECAPITADO curado na dose'
+# (c) C-3 — o §10 completo no mestre, o heal renovando o fóssil, o 8d
+#     com o bus DESCOBERTO
+file_has "autostart F2: o §10 com o color-scheme prefer-dark (a libadwaita escura — a chave mestra)" "elite/airootfs/etc/skel/.config/labwc/autostart" "color-scheme 'prefer-dark'"
+file_has "autostart F2: o §10 com o gtk-theme Catppuccin (o espelho do settings.ini)" "elite/airootfs/etc/skel/.config/labwc/autostart" "gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark'"
+file_has "autostart F2: o §10 com o icon-theme Papirus-Dark (a família do rice nos apps libadwaita)" "elite/airootfs/etc/skel/.config/labwc/autostart" "icon-theme 'Papirus-Dark'"
+file_has "autostart F2: o §10 com o cursor-theme Bibata (o mesmo ponteiro dos settings.ini)" "elite/airootfs/etc/skel/.config/labwc/autostart" "cursor-theme 'Bibata'"
+file_has "heal F2: o juízo do fóssil PRÉ-§10 (a casa sem o bloco do escuro RECONSTRÓI do mestre — o dump-119 fotografou o libadwaita claro)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'fóssil PRÉ-§10'
+file_has "heal F2: o veredito EM ORDEM exige o §10 (a régua do heal fala do bloco do escuro no lugar)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" '§10 do escuro no lugar'
+file_has "tune F2: o gate 8c veste o MARCADOR SEMÂNTICO (a mesma agulha do heal — o comentário de era apõe bloco duplicado)" "$AIROOTFS/usr/local/bin/elite-tune" 'grep -qF "color-scheme'
+file_has "tune F2: o 8d DESCOBRE o bus do usuário logado (o gate [[ -S ]] — sem sessão viva o papel nomeia, não grita)" "$AIROOTFS/usr/local/bin/elite-tune" 'if [[ -S "/run/user/$uid/bus" ]]; then'
+# (d) L-5 — o fantasma do rc.xml morre
+file_hasnt "rc F2: o connman-gtk AUSENTE do rc.xml (o fantasma de era — a porta é o elite-abre-rede)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'connman-gtk'
+file_has "rice F2: o fóssil 1.0-120 do rc.xml na rede (o 085d2ed — quem segura o comentário de era renova para o L-5)" "$AIROOTFS/usr/local/bin/craft-rice" '085d2ed24235af3b9407082aefae429a4c72b4c1e669c41f6a8519f5067c3d84'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

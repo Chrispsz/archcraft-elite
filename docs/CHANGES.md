@@ -38,6 +38,56 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   no boot e nunca FAILS — o próximo kernel com sched_ext veste o lavd
   sozinho). O `pkgrel` **119 → 120 NO MESMO commit** (lei E41).
 
+- **1.0-121 (FRETE 2 DA AUDITORIA DO DUMP-119 — A REDE
+  DETERMINÍSTICA A-1, O FOOT DECAPITADO C-2/L-4, O ESCURO GARANTIDO
+  C-3 E O FANTASMA DO RC.XML L-5)**: a segunda frente da perícia em
+  UM commit. **A-1** o `systemd-networkd` FUNDE todos os `.network`
+  que casam e quem vem primeiro no nome manda nos valores únicos — os
+  `20-*.network` do `cachyos-settings` vinham na frente dos mestres
+  de era e o `enp7s0` desconectado herdava o
+  `RequiredForOnline=routable` deles (networkctl preso em
+  `Online state: partial`, a prova do dump-119); a cura em camadas:
+  os mestres sobem para o **prefixo `10-*`** (a precedência lexical
+  da fusão é da casa para sempre) com `Type=ether/wlan`,
+  **`RouteMetric` 100/600** e **`RequiredForOnline=no/routable`**
+  explícitos + **drop-ins neutralizadores** plantados no `/etc` de
+  ADMIN (o rm dos `20-*` seria revertido a cada `-Syu`; o `.d/` é
+  persistente) + a migração nos DOIS portões (transação e dose:
+  `10-*` vestem, os nomes velhos **aposentam** com `.bak`, e o
+  **`networkctl reload`** veste a fusão NA HORA — sem queda, sem
+  reboot). **C-2/L-4** o `foot.ini` dos rigs vivia DECAPITADO (as
+  seções `[main]`/`[mouse]` amputadas em `ain]`/`ouse]` — o
+  corruptor mecânico de era come o `[m`) e o fóssil v1.5 do AMOLED
+  sem marcador: o terminal vira **SKIN de verdade** (marcador/fóssil
+  renova com backup, personalizado intocável; a digital
+  `ain]`/`ouse]` é **prova de corrupção** e cura COM backup; o mestre
+  viaja no belt `/usr/local/share/elite/foot/` — sempre corrente, o
+  skel do rig é da época da instalação; o post-upgrade cura a
+  decapitação NA DOSE). **C-3** o §10 do autostart fica
+  **COMPLETO** (`color-scheme 'prefer-dark'` + `gtk-theme` +
+  **`icon-theme 'Papirus-Dark'`** + **`cursor-theme 'Bibata'`**), o
+  `elite-heal-sessao` ganha o juízo do **fóssil PRÉ-§10** (autostart
+  da casa sem o bloco do escuro = RECONSTRUÇÃO do mestre com backup
+  — o libadwaita claro do dump morre), o gate do tune 8c vira o
+  **marcador semântico** `color-scheme 'prefer-dark'` (o
+  comentário de era não casava o mestre e apendava bloco
+  duplicado) e o 8d **DESCOBRE o bus** do usuário logado
+  (`[[ -S /run/user/$uid/bus ]]` — sem sessão viva o papel nomeia,
+  não grita). **L-5** TODAS as menções ao `connman-gtk` saem do
+  `rc.xml` (a porta de rede é o `elite-abre-rede` de sempre) e o
+  hash 1.0-120 entra na rede de fósseis (quem segura o comentário
+  com o fantasma renova). PROTEÇÃO honrada: o `swaync` do dump já
+  estava curado no boot corrente — **zero linhas** em `supervise.rs`
+  ou no CSS da central. Porteira **GO 1478/0/15** (contratos F2:
+  os `10-*`, os drop-ins, a aposentadoria, o reload, o foot com
+  `[main]`/`[mouse]` + marcador + pele + belt, o §10 completo, o
+  juízo PRÉ-§10, o 8c semântico, o bus do 8d, o rc.xml sem
+  fantasma) · cargo 255/0 · clippy ZERO · rustdoc ZERO · shellcheck
+  ZERO · e a CARNE: o fóssil do foot RENOVOU, o decapitado CUROU,
+  o personalizado seguiu intocado, o autostart fóssil RECONSTRUIU
+  com §10 e a 2ª corrida disse EM ORDEM. O `pkgrel` **120 → 121 NO
+  MESMO commit** (lei E41).
+
 - **1.0-119 (E201, A POLÍTICA A RATIFICADA + O CI AUTOMATIZADO — o gate
   pré-ISO: o iwgtk é o ÚNICO build externo pinado (tag v0.9 + sha256 no
   CI junto do elite-system no [elite-local]), o canal e a suíte vestem

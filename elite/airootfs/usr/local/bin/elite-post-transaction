@@ -596,17 +596,32 @@ EODEB
     unset _deb_legado _deb_alvos _ff_falta _iw_falta _deb_spawn
 fi
 
-# ── 13b. E200 F2 — A TRANSIÇÃO DE REDE NATIVA: iwd + systemd-networkd ──
-#       (a auditoria dos mirrors fechou o círculo: connman/cmst/iwgtk
-#       AUR-only, a lei do fechamento veda build externo — a pilha 100%
-#       userspace do systemd assume; o rig NUNCA fica sem internet):
+# ── 13b. E200 F2 → 1.0-121 F2 (A-1) — A TRANSIÇÃO DE REDE NATIVA: ──
+#       iwd + systemd-networkd (a auditoria dos mirrors fechou o
+#       círculo: connman/cmst/iwgtk AUR-only, a lei do fechamento veda
+#       build externo — a pilha 100% userspace do systemd assume; o rig
+#       NUNCA fica sem internet):
 #       (a) O CINTO E150 ENTREGA OS MESTRES na própria transação: o
 #           /etc/iwd/main.conf (donos do PACOTE iwd — ausente nasce,
 #           com cabeçalho da casa é intocado), o par
-#           /etc/systemd/network/{20-wired,25-wireless}.network
+#           /etc/systemd/network/{10-wired,10-wireless}.network
 #           (domínio de ADMIN — ausente nasce, divergente .bak ÚNICO,
-#           igual é no-op) e a regra polkit 50-elite-network.rules
+#           igual é no-op; 1.0-121 F2: o prefixo 10-* é a PRECEDÊNCIA
+#           LEXICAL da fusão do networkd — os 20-*.network do
+#           cachyos-settings vinham na frente dos nomes de era e o
+#           RequiredForOnline deles travava o networkctl em 'partial'
+#           com o fio desconectado, a prova do dump-119; os nomes
+#           velhos 20-wired/25-wireless APOSENTAM com .bak na mesma
+#           dose — dois mestres da casa no mesmo link é fusão de
+#           duplicata) e a regra polkit 50-elite-network.rules
 #           (o gesto sem senha do networkctl no wheel);
+#       (a2) 1.0-121 F2 — OS DROP-INS NEUTRALIZADORES dos 20-*.network
+#           do cachyos-settings: plantados no /etc de ADMIN (o rm do
+#           arquivo do pacote seria revertido a cada -Syu — o .d/
+#           plantado é PERSISTENTE; a política da casa veda o
+#           RequiredForOnline deles de divergir: fio/wwan 'no', rádio
+#           'routable'), com o networkctl reload na mão de SEMPRE que
+#           mexe na fusão — a pilha re-lê os .network SEM queda;
 #       (b) OS WANTS VESTEM A PILHA: systemd-networkd.service +
 #           systemd-resolved.service + iwd.service + ufw.service no
 #           multi-user (ln -sf — a lei do hook sem PID 1 no boot), o
@@ -639,8 +654,9 @@ if command -v systemctl >/dev/null 2>&1; then
             tlog "rede E200: /etc/iwd/main.conf vestido pelo belt (o DHCP é do networkd — um dono por papel)"
         fi
     fi
-    # (a) O CINTO DOS MESTRES — networkd (ausente nasce, divergente .bak)
-    for _e200_n in 20-wired.network 25-wireless.network; do
+    # (a) 1.0-121 F2 — O CINTO DOS MESTRES — networkd (ausente nasce,
+    # divergente .bak; o nome 10-* é a precedência lexical da fusão)
+    for _e200_n in 10-wired.network 10-wireless.network; do
         if [ -r "/usr/local/share/elite/networkd/$_e200_n" ]; then
             if [ ! -e "/etc/systemd/network/$_e200_n" ]; then
                 mkdir -p /etc/systemd/network 2>/dev/null || true
@@ -659,6 +675,36 @@ if command -v systemctl >/dev/null 2>&1; then
         fi
     done
     unset _e200_n
+    # (a) 1.0-121 F2 — OS NOMES DE ERA APOSENTAM (20-wired/25-wireless:
+    # o prefixo 10-* assumiu a precedência lexical da fusão — o mestre
+    # velho DE SÓ deixar é fusão de duplicata no mesmo link; o .bak
+    # guarda a última versão de era, o networkd ignora *.bak)
+    for _f2_velho in 20-wired.network 25-wireless.network; do
+        if [ -e "/etc/systemd/network/$_f2_velho" ]; then
+            mv "/etc/systemd/network/$_f2_velho" \
+               "/etc/systemd/network/$_f2_velho.bak" 2>/dev/null \
+                || rm -f "/etc/systemd/network/$_f2_velho" 2>/dev/null || true
+            tlog "rede F2: /etc/systemd/network/$_f2_velho APOSENTADO (o mestre veste o 10-* — a precedência lexical da fusão; o .bak guarda a era)"
+        fi
+    done
+    unset _f2_velho
+    # (a2) 1.0-121 F2 — OS DROP-INS NEUTRALIZADORES nos 20-*.network do
+    # cachyos-settings (o RequiredForOnline deles travava o boot no
+    # 'partial'; o rm seria revertido a cada -Syu — o .d/ no /etc é
+    # persistente; ausente nasce, divergente renova, igual é no-op)
+    for _f2_di in 20-ethernet 20-wlan 20-wwan; do
+        if [ -r "/usr/local/share/elite/networkd/dropins/$_f2_di.conf" ]; then
+            _f2_dst="/etc/systemd/network/$_f2_di.network.d/90-elite-f2.conf"
+            if [ ! -e "$_f2_dst" ] \
+               || ! cmp -s "/usr/local/share/elite/networkd/dropins/$_f2_di.conf" "$_f2_dst"; then
+                mkdir -p "/etc/systemd/network/$_f2_di.network.d" 2>/dev/null || true
+                install -m644 "/usr/local/share/elite/networkd/dropins/$_f2_di.conf" \
+                              "$_f2_dst" 2>/dev/null \
+                    && tlog "rede F2: $_f2_di.network.d/90-elite-f2.conf vestido (o RequiredForOnline do cachyos-settings neutralizado — persistente contra todo -Syu)"
+            fi
+        fi
+    done
+    unset _f2_di _f2_dst
     # (a) O CINTO — a regra polkit da rede (a escola 49-elite.rules:
     # ausente nasce, divergente renova, igual é no-op)
     if [ -r /usr/local/share/elite/polkit/50-elite-network.rules ]; then
@@ -719,6 +765,13 @@ if command -v systemctl >/dev/null 2>&1; then
         ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || true
         if command -v ufw >/dev/null 2>&1; then
             ufw --force enable >/dev/null 2>&1 || true
+        fi
+        # 1.0-121 F2 (A-1) — A FUSÃO RE-LIDA NA HORA: o networkctl reload
+        # veste os 10-*/drop-ins SEM queda (quem mexe nos .network
+        # recarrega o networkd — a migração não espera o reboot)
+        if command -v networkctl >/dev/null 2>&1; then
+            networkctl reload >/dev/null 2>&1 \
+                && tlog "rede F2: networkctl reload (a fusão re-lida: 10-* + drop-ins vestem AGORA — sem queda, sem reboot)" || true
         fi
         for _e200_velho in NetworkManager.service connman.service; do
             if systemctl is-active "$_e200_velho" >/dev/null 2>&1; then

@@ -477,6 +477,15 @@ cp -p /work/elite/airootfs/etc/skel/.config/swaync/config.json \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/swaync/config.json
 cp -p /work/elite/airootfs/etc/skel/.config/swaync/style.css \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/swaync/style.css
+# 1.0-121 F2 (C-2/L-4) — O foot.ini DA CASA NO CINTO (a cura do terminal
+# decapitado: o rig vivia com o fóssil v1.5 do AMOLED porque o arquivo
+# morava SÓ no skel — veículo da ISO; o craft-rice agora o entrega como
+# SKIN pela gramática E101: marcador/fóssil renova com backup,
+# personalizado intocável, e a DECAPITAÇÃO ain]/ouse] é prova de
+# corrupção que renova COM backup — a perícia do dump-119 no papel)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/foot
+cp -p /work/elite/airootfs/etc/skel/.config/foot/foot.ini \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/foot/foot.ini
 # E126 — A REGRA DO DESPERTAR EMBARCA NO PACOTE (o buraco de entrega que o
 # dump 173137 fotografou: a regra E122 morava só no airootfs da ISO — os
 # rigs instalados seguiam com o fóssil E24 de 3/nov desarmando TODO o USB
@@ -544,10 +553,28 @@ mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/iwd
 cp -p /work/elite/airootfs/etc/iwd/main.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/iwd/main.conf
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd
-cp -p /work/elite/airootfs/etc/systemd/network/20-wired.network \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/20-wired.network
-cp -p /work/elite/airootfs/etc/systemd/network/25-wireless.network \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/25-wireless.network
+# 1.0-121 F2 (A-1) — OS MESTRES SOBEM PARA O PREFIXO 10-*: a precedência
+# lexical da fusão do systemd-networkd (quem casa primeiro no NOME manda
+# nos valores únicos — os 20-*.network do cachyos-settings vinham na
+# frente dos 20-wired/25-wireless de era e o RequiredForOnline deles
+# travava o networkctl em 'partial' com o fio desconectado, a prova do
+# dump-119); o belt da dose também APOSENTA os nomes velhos no /etc do
+# rig e planta os drop-ins neutralizadores (a segunda camada)
+cp -p /work/elite/airootfs/etc/systemd/network/10-wired.network \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/10-wired.network
+cp -p /work/elite/airootfs/etc/systemd/network/10-wireless.network \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/10-wireless.network
+# 1.0-121 F2 (A-1) — OS DROP-INS NEUTRALIZADORES dos 20-*.network do
+# cachyos-settings no cinto (o rm seria revertido a cada -Syu; o .d/
+# plantado no /etc é persistente — o deploy é do belt da transação e
+# da dose, E150 de sempre)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/dropins
+cp -p /work/elite/airootfs/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/dropins/20-ethernet.conf
+cp -p /work/elite/airootfs/etc/systemd/network/20-wlan.network.d/90-elite-f2.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/dropins/20-wlan.conf
+cp -p /work/elite/airootfs/etc/systemd/network/20-wwan.network.d/90-elite-f2.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/dropins/20-wwan.conf
 # E200 F2 — O GESTO DA REDE SEM SENHA no cinto polkit (a action
 # org.freedesktop.network1.manage-links do networkctl: sem a regra o
 # clique direito do botão de rede da barra cairia na senha; mestre no
@@ -897,11 +924,25 @@ ${hnames}
     MOLDE[net_install]='    install -d "${pkgdir}/usr/local/share/elite/iwd"
     install -m644 "${startdir}/files/usr/local/share/elite/iwd/main.conf" "${pkgdir}/usr/local/share/elite/iwd/main.conf"
     install -d "${pkgdir}/usr/local/share/elite/networkd"
-    install -m644 "${startdir}/files/usr/local/share/elite/networkd/20-wired.network" "${pkgdir}/usr/local/share/elite/networkd/20-wired.network"
-    install -m644 "${startdir}/files/usr/local/share/elite/networkd/25-wireless.network" "${pkgdir}/usr/local/share/elite/networkd/25-wireless.network"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/elite/networkd/10-wired.network" "${pkgdir}/usr/local/share/elite/networkd/10-wired.network"
+    install -m644 "${startdir}/files/usr/local/share/elite/networkd/10-wireless.network" "${pkgdir}/usr/local/share/elite/networkd/10-wireless.network"
+    install -d "${pkgdir}/usr/local/share/elite/networkd/dropins"
+    install -m644 "${startdir}/files/usr/local/share/elite/networkd/dropins/20-ethernet.conf" "${pkgdir}/usr/local/share/elite/networkd/dropins/20-ethernet.conf"
+    install -m644 "${startdir}/files/usr/local/share/elite/networkd/dropins/20-wlan.conf" "${pkgdir}/usr/local/share/elite/networkd/dropins/20-wlan.conf"
+    install -m644 "${startdir}/files/usr/local/share/elite/networkd/dropins/20-wwan.conf" "${pkgdir}/usr/local/share/elite/networkd/dropins/20-wwan.conf"'$'\n'
     MOLDE[net_rm]='    [ -e "/usr/local/share/elite/iwd/main.conf" ] && rm -f "/usr/local/share/elite/iwd/main.conf"
-    [ -e "/usr/local/share/elite/networkd/20-wired.network" ] && rm -f "/usr/local/share/elite/networkd/20-wired.network"
-    [ -e "/usr/local/share/elite/networkd/25-wireless.network" ] && rm -f "/usr/local/share/elite/networkd/25-wireless.network"'$'\n'
+    [ -e "/usr/local/share/elite/networkd/10-wired.network" ] && rm -f "/usr/local/share/elite/networkd/10-wired.network"
+    [ -e "/usr/local/share/elite/networkd/10-wireless.network" ] && rm -f "/usr/local/share/elite/networkd/10-wireless.network"
+    [ -e "/usr/local/share/elite/networkd/dropins/20-ethernet.conf" ] && rm -f "/usr/local/share/elite/networkd/dropins/20-ethernet.conf"
+    [ -e "/usr/local/share/elite/networkd/dropins/20-wlan.conf" ] && rm -f "/usr/local/share/elite/networkd/dropins/20-wlan.conf"
+    [ -e "/usr/local/share/elite/networkd/dropins/20-wwan.conf" ] && rm -f "/usr/local/share/elite/networkd/dropins/20-wwan.conf"'$'\n'
+    # 1.0-121 F2 (C-2/L-4) — A PELE DO TERMINAL NO CINTO (o foot.ini da
+    # casa vira SKIN de verdade: marcador/fóssil renova, personalizado
+    # intocável, e a DECAPITAÇÃO ain]/ouse] é prova de corrupção que
+    # renova COM backup — o juízo da frente no craft-rice)
+    MOLDE[foot_install]='    install -d "${pkgdir}/usr/local/share/elite/foot"
+    install -m644 "${startdir}/files/usr/local/share/elite/foot/foot.ini" "${pkgdir}/usr/local/share/elite/foot/foot.ini"'$'\n'
+    MOLDE[foot_rm]='    [ -e "/usr/local/share/elite/foot/foot.ini" ] && rm -f "/usr/local/share/elite/foot/foot.ini"'$'\n'
     MOLDE[pkbelt_install]='    install -d "${pkgdir}/usr/local/share/elite/polkit"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"
@@ -3483,7 +3524,23 @@ pkgver=1.0
 #      NORMALIZADO para aspas duplas (o fóssil A-4) e o scx-lavd
 #      habilitado com a Condition de fallback. O pkgrel 119→120
 #      NO MESMO COMMIT (lei E41 — a dose COMPLETA num número só).
-pkgrel=120
+# 1.0-121 F2 (A AUDITORIA DO DUMP-119 VIRA CÓDIGO, FRENTE 2) — A-1 a
+#      rede DETERMINÍSTICA: os mestres sobem para o prefixo 10-* (a
+#      precedência lexical da FUSÃO do networkd — os 20-*.network do
+#      cachyos-settings vinham na frente e o RequiredForOnline deles
+#      travava o networkctl em 'partial' com o fio desconectado) com
+#      RouteMetric 100/600 e RequiredForOnline no/routable + os
+#      drop-ins neutralizadores persistentes no /etc (o rm seria
+#      revertido a cada -Syu) + networkctl reload na migração; C-2/L-4
+#      o foot.ini decapitado vira SKIN de verdade (marcador/fóssil
+#      renova, a decapitação ain]/ouse] é PROVA de corrupção — o
+#      fóssil v1.5 do rig renova com backup); C-3 o §10 do autostart
+#      completo (icon-theme Papirus-Dark + cursor Bibata junto do
+#      color-scheme e do gtk-theme) com o heal renovando o fóssil que
+#      não o tem e o tune 8d DESCOBRINDO o bus do usuário logado; L-5
+#      o rc.xml sem o fantasma connman-gtk. O pkgrel 120→121
+#      NO MESMO COMMIT (lei E41).
+pkgrel=121
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

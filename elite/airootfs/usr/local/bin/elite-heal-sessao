@@ -247,14 +247,34 @@ cura_autostart() {
         printf 'autostart: DOENTE — FÓSSIL DE SPAWN de era (residente da era morta nascendo no autostart; o arranque limpo carrega só os alicerces — swaybg/polkit; o swaync é do supervisor e o automount é evento do daemon E190)\n'
     fi
 
-    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_n" -eq 1 ] && sh_ok "$_ca_f"; then
-        printf 'autostart: EM ORDEM (1 lançador elite-daemon session · sintaxe sã · zero spawn fóssil · arranque limpo 1.0-108)\n'
+    # 1.0-121 F2 (C-3) — O JUÍZO DO FÓSSIL PRÉ-§10 (a perícia do
+    # dump-119: o autostart DA CASA de era passa em TODOS os juízos de
+    # cima — 1 lançador, sintaxe sã, sem spawn fóssil — mas nasceu ANTES
+    # do §10 e nunca o ganhou: o heal renovava SÓ o bloco BEGIN/END do
+    # daemon e o color-scheme seguia 'default' com os apps libadwaita
+    # CLAROS no meio do rice escuro). O antídoto é o MESMO de sempre:
+    # arquivo da casa SEM o bloco §10 é FÓSSIL — reconstrução do mestre
+    # (que carrega o §10 COMPLETO: color-scheme, gtk-theme, icon-theme
+    # Papirus-Dark e cursor Bibata). Personalizado SEM o §10 segue
+    # intocado (a escolha do dono vence — o tune 8c ainda apõe o bloco
+    # no fim quando falta).
+    _ca_escuro=0
+    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] \
+        && head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
+        && ! grep -qF "color-scheme 'prefer-dark'" "$_ca_f" 2>/dev/null; then
+        _ca_escuro=1
+        printf 'autostart: DOENTE — fóssil PRÉ-§10 (sem o bloco do tema escuro universal; os apps libadwaita nascem claros — a perícia do dump-119 C-3)\n'
+    fi
+
+    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ] \
+        && [ "$_ca_n" -eq 1 ] && sh_ok "$_ca_f"; then
+        printf 'autostart: EM ORDEM (1 lançador elite-daemon session · sintaxe sã · zero spawn fóssil · §10 do escuro no lugar · arranque limpo 1.0-108)\n'
         return 0
     fi
 
-    # o diagnóstico no papel ANTES da mão (o fóssil de era já se
-    # nomeou acima — este bloco cobre os outros dois réus)
-    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ]; then
+    # o diagnóstico no papel ANTES da mão (o fóssil de era e o pré-§10
+    # já se nomearam acima — este bloco cobre os outros dois réus)
+    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ]; then
         if ! sh_ok "$_ca_f"; then
             printf 'autostart: DOENTE — sintaxe quebrada (sh -n falhou) · %s lançador(es)\n' "$_ca_n"
         else

@@ -711,7 +711,7 @@ unset _swc_f
 #     o /etc/iwd é dono do PACOTE iwd, o /etc/systemd/network é
 #     domínio de ADMIN: o elite-system carrega SÓ os mestres)
 _e200_cm=""
-for _e200_m in "iwd/main.conf" "networkd/20-wired.network" "networkd/25-wireless.network"; do
+for _e200_m in "iwd/main.conf" "networkd/10-wired.network" "networkd/10-wireless.network"; do
     _e200_src="/usr/local/share/elite/$_e200_m"
     _e200_dst="/etc/$_e200_m"
     [ -r "$_e200_src" ] || continue
@@ -729,6 +729,41 @@ for _e200_m in "iwd/main.conf" "networkd/20-wired.network" "networkd/25-wireless
     fi
 done
 unset _e200_m _e200_src _e200_dst
+# (1b) 1.0-121 F2 (A-1) — OS NOMES DE ERA APOSENTAM + OS DROP-INS
+#      NEUTRALIZADORES: o prefixo 10-* é a PRECEDÊNCIA LEXICAL da
+#      fusão do networkd (os 20-*.network do cachyos-settings vinham
+#      na frente dos 20-wired/25-wireless de era e o RequiredFor-
+#      Online deles travava o networkctl em 'partial' com o fio
+#      desconectado — a prova do dump-119). O mestre velho de só
+#      DEIXAR é fusão de duplicata: aposenta com .bak (o networkd
+#      ignora *.bak). O rm dos 20-* do cachyos-settings seria
+#      REVERTIDO a cada -Syu — o drop-in plantado no /etc de ADMIN é
+#      PERSISTENTE: fio/wwan RequiredForOnline=no, rádio=routable
+#      (a MESMA política dos mestres 10-* — duas camadas, um
+#      veredito; E150 de sempre: ausente nasce, divergente renova
+#      com .bak ÚNICO, igual é no-op).
+for _f2_velho in 20-wired.network 25-wireless.network; do
+    if [ -e "/etc/systemd/network/$_f2_velho" ]; then
+        mv "/etc/systemd/network/$_f2_velho" \
+           "/etc/systemd/network/$_f2_velho.bak" 2>/dev/null \
+            || rm -f "/etc/systemd/network/$_f2_velho" 2>/dev/null || true
+        tlog "rede F2: /etc/systemd/network/$_f2_velho APOSENTADO (o mestre veste o 10-* — a precedência lexical da fusão; o .bak guarda a era)"
+    fi
+done
+unset _f2_velho
+for _f2_di in 20-ethernet 20-wlan 20-wwan; do
+    _f2_src="/usr/local/share/elite/networkd/dropins/$_f2_di.conf"
+    _f2_dst="/etc/systemd/network/$_f2_di.network.d/90-elite-f2.conf"
+    [ -r "$_f2_src" ] || continue
+    if [ ! -e "$_f2_dst" ] || ! cmp -s "$_f2_src" "$_f2_dst"; then
+        mkdir -p "${_f2_dst%/*}" 2>/dev/null || true
+        [ -e "$_f2_dst.bak" ] || cp -p "$_f2_dst" "$_f2_dst.bak" 2>/dev/null || true
+        if install -m644 "$_f2_src" "$_f2_dst" 2>/dev/null; then
+            tlog "rede F2: $_f2_di.network.d/90-elite-f2.conf vestido (o RequiredForOnline do cachyos-settings neutralizado — persistente contra todo -Syu)"
+        fi
+    fi
+done
+unset _f2_di _f2_src _f2_dst
 # (2) A REGRA POLKIT DA REDE (a escola 49-elite.rules: o networkctl
 #     sem senha no wheel — o clique direito da barra nunca pede)
 if [ -r /usr/local/share/elite/polkit/50-elite-network.rules ]; then
@@ -793,6 +828,13 @@ if command -v systemctl >/dev/null 2>&1; then
     done
     unset _e200_novo
     if systemctl is-active systemd-networkd.service >/dev/null 2>&1; then
+        # 1.0-121 F2 (A-1) — A FUSÃO RE-LIDA NA HORA: o networkctl reload
+        # veste os 10-*/drop-ins SEM queda (quem mexe nos .network
+        # recarrega o networkd — a migração não espera o reboot)
+        if command -v networkctl >/dev/null 2>&1; then
+            networkctl reload >/dev/null 2>&1 \
+                && tlog "rede F2: networkctl reload (a fusão re-lida: 10-* + drop-ins vestem AGORA — sem queda, sem reboot)" || true
+        fi
         # o main.conf renovado com o iwd VIVO: um try-restart veste na
         # hora (o rádio re-scana no mesmo gesto — blip, nunca queda)
         if [ -n "$_e200_cm" ] && systemctl is-active iwd.service >/dev/null 2>&1; then
@@ -1763,18 +1805,39 @@ EOF
         fi
     done
     # o foot.ini é CONF da casa (não pele): o de fábrica AMOLED é
-    # RE-VESTIDO do skel (o shell zsh, a fonte e a geometria E126 nunca
-    # ficam sem dono); o dono que editou o dele (sem o marcador) fica
-    # intocado.
+    # RE-VESTIDO do MESTRE DO PACOTE (o belt /usr/local/share/elite/foot
+    # — SEMPRE corrente na dose; o /etc/skel do rig é da época da
+    # instalação e serve de rede; o shell zsh, a fonte e a geometria
+    # E126 nunca ficam sem dono); o dono que editou o dele (sem o
+    # marcador) fica intocado.
+    # 1.0-121 F2 (C-2/L-4) — A DECAPITAÇÃO também cura NA DOSE: a
+    # digital ain]/ouse] é do corruptor mecânico de era (a perícia do
+    # dump-119) — backup único e re-veste do mestre; o craft-rice do
+    # boot faz o MESMO juízo pela pele (duas portas, um veredito).
     _falvo="$_sh/.config/foot/foot.ini"
-    if [ -f "$_falvo" ] && grep -qF 'background = 000000' "$_falvo" 2>/dev/null \
-        && [ -f /etc/skel/.config/foot/foot.ini ]; then
-        if cp -p /etc/skel/.config/foot/foot.ini "$_falvo" 2>/dev/null; then
-            chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_falvo" 2>/dev/null || true
-            tlog "skel $_suid: foot/foot.ini AMOLED de fábrica RE-VESTIDO do skel (a base oficial #11111b do guia 02 — o dono que editou o dele fica intocado)"
+    _f2_mestre=""
+    if [ -r /usr/local/share/elite/foot/foot.ini ]; then
+        _f2_mestre="/usr/local/share/elite/foot/foot.ini"
+    elif [ -f /etc/skel/.config/foot/foot.ini ]; then
+        _f2_mestre="/etc/skel/.config/foot/foot.ini"
+    fi
+    if [ -n "$_f2_mestre" ] && [ -f "$_falvo" ]; then
+        if grep -qF 'background = 000000' "$_falvo" 2>/dev/null; then
+            if cp -p "$_f2_mestre" "$_falvo" 2>/dev/null; then
+                chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_falvo" 2>/dev/null || true
+                tlog "skel $_suid: foot/foot.ini AMOLED de fábrica RE-VESTIDO do mestre do pacote (a base oficial #11111b do guia 02 — o dono que editou o dele fica intocado)"
+            fi
+        elif grep -qE '^(ain|ouse)\]$' "$_falvo" 2>/dev/null; then
+            _f2_bak="$(ls -1 "$_falvo".bak-* 2>/dev/null | tail -n 1)"
+            [ -z "$_f2_bak" ] || rm -f "$_falvo".bak-* 2>/dev/null || true
+            if cp -p "$_falvo" "$_falvo.bak-$(date +%Y%m%d-%H%M%S)" 2>/dev/null \
+               && cp -p "$_f2_mestre" "$_falvo" 2>/dev/null; then
+                chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_falvo" 2>/dev/null || true
+                tlog "skel $_suid: foot/foot.ini DECAPITADO curado na dose (a digital ain]/ouse] do corruptor de era — backup único ao lado, as seções [main]/[mouse] renasceram)"
+            fi
         fi
     fi
-    unset _pele _pele_path _pele_marcador _palvo _falvo
+    unset _pele _pele_path _pele_marcador _palvo _falvo _f2_mestre _f2_bak
     sync_skel "$_hdir" "$_auid"
     # ── 1.0-110 T6 — A MIGRAÇÃO DO rc.xml VIVO (o scroll da mesa no ──
     #      desktop): o sync_skel é ABSENT-ONLY e o rig instalado antes
