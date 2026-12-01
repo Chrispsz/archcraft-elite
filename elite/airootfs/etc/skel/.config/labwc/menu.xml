@@ -202,6 +202,27 @@
     <item label="Telas">
       <action name="Execute" command="wdisplays" />
     </item>
+    <!-- E200 F3 — AS FERRAMENTAS DEDICADAS DA FORMA FINAL (o menu de
+         AÇÕES DE SISTEMA ganha os verbos de hardware que a casa não
+         reescreve: pacotes maduros de [extra], Wayland-nativos, sob
+         demanda, zero daemon; o rótulo veste a LEI DOS 16 de sempre
+         e o craft-root-gui veste a política do firewall com o fio
+         do dono de sempre) -->
+    <item label="Monitor">
+      <action name="Execute" command="resources" />
+    </item>
+    <item label="Discos">
+      <action name="Execute" command="gnome-disks" />
+    </item>
+    <item label="Firewall">
+      <action name="Execute" command="craft-root-gui gufw" />
+    </item>
+    <item label="Impressoras">
+      <action name="Execute" command="system-config-printer" />
+    </item>
+    <item label="Scanner">
+      <action name="Execute" command="simple-scan" />
+    </item>
     <!-- E194 T8 — O CRAFT-PREFS SAI DA CASA (a diretriz da bancada: a
          crate, o bin e a porta morrem — o ajuste fino do ponteiro e do
          VRR vive no craft-display/elite-tune de sempre, sem janela

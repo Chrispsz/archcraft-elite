@@ -491,9 +491,15 @@ if command -v pacman >/dev/null 2>&1; then
     # juízo de dependentes de sempre; o grep bilíngue casa o 'Required
     # By: None' do pacman em inglês E o 'Necessário para: Nenhum' do
     # locale pt_BR da casa).
+    # E200 F2/F3 — A LISTA VESTE A DOSE (o iwgtk SAIU da higiene: a
+    # auditoria provou AUR-only — ele é PORTA OPCIONAL do dono via yay,
+    # a higiene nunca desinstala o que o dono abriu; o connman/cmst/wpa
+    # e o xarchiver ENTRAM: os reis de era aposentam com o MESMO juízo
+    # de dependentes de sempre).
     for _deb in waybar gpsd udiskie networkmanager networkmanager-openvpn \
-                nm-connection-editor network-manager-applet iwgtk \
-                brave-origin connman-gtk; do
+                nm-connection-editor network-manager-applet \
+                brave-origin connman-gtk connman cmst wpa_supplicant \
+                xarchiver; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
             if pacman -Qi "$_deb" 2>/dev/null \
                 | grep -qE '^(Required By|Necessário para) *: *(None|Nenhum)'; then
@@ -522,90 +528,143 @@ if ! pacman -Qq firefox >/dev/null 2>&1; then
     fi
 fi
 
-# ── 13b. E195 T2 — A TRANSIÇÃO DE REDE: NETWORKMANAGER FORA, CONNMAN DENTRO ──
-#       (a diretriz do princípio 2: pacotes reais da comunidade — o ConnMan
-#       de [extra] assume o link; o rig nunca fica SEM internet):
-#       (a) o connman.service vira ENABLED (o ln -sf do wants — a lei do
-#           build em container sem PID 1 também vale no hook);
-#       (b) o NetworkManager.service vira DISABLED (o wants sai do chão —
-#           o boot seguinte já nasce com UM dono de rede só);
-#       (c) o ConnMan SOBE NA HORA quando o D-Bus vive E o NM não está
-#           segurando as interfaces (co-corrida de NM+connman é briga
-#           de dhcp por desenho: quem segura o link é quem fica até o
-#           reboot — a honestidade nomeia o cenário no papel);
-#       (d) o fóssil do craft-net.desktop/nm-connection-editor.desktop
-#           de era sai da gaveta de aplicativos do $HOME vivo e do
-#           /usr/local/share/applications (o enterro com voz: a porta
-#           única de rede é o elite-abre-rede);
-#       (e) E197 T5 — O MESTRE main.conf ENTREGUE NA PRÓPRIA TRANSIÇÃO
-#           (a evidência do dump-114-completo: o /etc/connman/main.conf
-#           só vestia na PORTA do scriptlet (pacman -U do elite-system)
-#           — o pacote CONNMAN instalado sozinho ou uma ISO de era
-#           nascia com os defaults compilados e o journal SPAMAVA a
-#           falha do ipv6.connman.net a cada 4 minutos): o belt
-#           /usr/local/share/elite/connman/main.conf veste quando o
-#           /etc está AUSENTE ou SEM o cabeçalho da casa (gramática
-#           E150: o arquivo COM cabeçalho é domínio do dono — a dose
-#           não pisa na edição local; o elite-post-upgrade renova
-#           divergências pela porta do cmp de sempre).
-if [ -r /usr/local/share/elite/connman/main.conf ]; then
-    _cm_vestiu=0
-    if [ ! -e /etc/connman/main.conf ]; then
-        mkdir -p /etc/connman 2>/dev/null || true
-        if install -m644 /usr/local/share/elite/connman/main.conf \
-                         /etc/connman/main.conf 2>/dev/null; then
-            _cm_vestiu=1
-            tlog "rede E197: main.conf do ConnMan ENTREGUE na transação (a ethernet vence, as VMs fora do DHCP, o online check de um fôlego — o spam do ipv6.connman.net morre)"
-        fi
-    elif ! grep -q 'A CURA DOS DEFAULTS DO CONNMAN' /etc/connman/main.conf 2>/dev/null; then
-        [ -e /etc/connman/main.conf.bak ] \
-            || cp -p /etc/connman/main.conf /etc/connman/main.conf.bak 2>/dev/null || true
-        if install -m644 /usr/local/share/elite/connman/main.conf \
-                         /etc/connman/main.conf 2>/dev/null; then
-            _cm_vestiu=1
-            tlog "rede E197: main.conf do ConnMan RENOVADO na transação (o /etc estava sem o cabeçalho da casa — backup .bak ao lado; o spam do ipv6.connman.net morre)"
-        fi
-    fi
-fi
+# ── 13b. E200 F2 — A TRANSIÇÃO DE REDE NATIVA: iwd + systemd-networkd ──
+#       (a auditoria dos mirrors fechou o círculo: connman/cmst/iwgtk
+#       AUR-only, a lei do fechamento veda build externo — a pilha 100%
+#       userspace do systemd assume; o rig NUNCA fica sem internet):
+#       (a) O CINTO E150 ENTREGA OS MESTRES na própria transação: o
+#           /etc/iwd/main.conf (donos do PACOTE iwd — ausente nasce,
+#           com cabeçalho da casa é intocado), o par
+#           /etc/systemd/network/{20-wired,25-wireless}.network
+#           (domínio de ADMIN — ausente nasce, divergente .bak ÚNICO,
+#           igual é no-op) e a regra polkit 50-elite-network.rules
+#           (o gesto sem senha do networkctl no wheel);
+#       (b) OS WANTS VESTEM A PILHA: systemd-networkd.service +
+#           systemd-resolved.service + iwd.service + ufw.service no
+#           multi-user (ln -sf — a lei do hook sem PID 1 no boot), o
+#           cups.socket no sockets.target (NUNCA cups.service), e os
+#           fósseis connman/NetworkManager/wpa_supplicant SAEM do
+#           wants (um supplicant só: o iwd);
+#       (c) O HANDOVER SEM QUEDA (a escola E196): a pilha NOVA sobe
+#           primeiro (networkd não briga — ele veste o que o DHCP
+#           largar; o iwd religa o rádio nas redes conhecidas); SÓ
+#           DEPOIS os donos de era descem se a pilha viva responde;
+#           NM/connman vivos que recusem seguem até o reboot (a rede
+#           viva NUNCA cai pela dose);
+#       (d) O RESOLV.CONF do resolved (o stub 127.0.0.53 é o endereço
+#           canônico da casa — o link idempotente) e a POLÍTICA do ufw
+#           (deny incoming / allow outgoing, --force idempotente);
+#       (e) OS FÓSSEIS DA GAVETA de era (craft-net.desktop,
+#           nm-connection-editor.desktop, cmst.desktop,
+#           connman-gtk.desktop — a porta única de rede é o
+#           elite-abre-rede com o iwgtk/iwctl de sempre).
 if command -v systemctl >/dev/null 2>&1; then
-    # (a) o CONNMAN ENABLED — o dono novo do link
-    if [ -e /usr/lib/systemd/system/connman.service ] || [ -e /lib/systemd/system/connman.service ]; then
-        _cm_un="$(find /usr/lib/systemd/system /lib/systemd/system -maxdepth 1 -name connman.service -print -quit 2>/dev/null)"
-        mkdir -p /etc/systemd/system/multi-user.target.wants 2>/dev/null || true
-        if [ -n "$_cm_un" ] && ln -sfn "$_cm_un" /etc/systemd/system/multi-user.target.wants/connman.service 2>/dev/null; then
-            tlog "rede E195: connman.service ENABLED (o dono novo do link — net.connman no system bus)"
+    # (a) O CINTO DOS MESTRES — iwd
+    if [ -r /usr/local/share/elite/iwd/main.conf ] \
+       && { [ ! -e /etc/iwd/main.conf ] \
+            || ! grep -q 'E200 F2' /etc/iwd/main.conf 2>/dev/null; }; then
+        mkdir -p /etc/iwd 2>/dev/null || true
+        [ -e /etc/iwd/main.conf ] \
+            || cp -p /etc/iwd/main.conf /etc/iwd/main.conf.bak 2>/dev/null || true
+        if install -m644 /usr/local/share/elite/iwd/main.conf \
+                         /etc/iwd/main.conf 2>/dev/null; then
+            tlog "rede E200: /etc/iwd/main.conf vestido pelo belt (o DHCP é do networkd — um dono por papel)"
         fi
-        unset _cm_un
-        # (b) o NETWORKMANAGER DISABLED (o wants sai — nunca mask: o
-        # binário é do dono, o boot é que decide quem manda)
-        if systemctl is-enabled NetworkManager.service >/dev/null 2>&1; then
-            systemctl disable NetworkManager.service >/dev/null 2>&1 || true
-            tlog "rede E195: NetworkManager.service DESABILITADO (o boot seguinte nasce com UM dono de rede só — o connman)"
-        fi
-        # (c) o ConnMan SOBE AGORA quando pode (sem briga de dhcp: o NM
-        # vivo segue dono até o reboot; calado/caindo, o connman veste)
-        if ! pgrep -x NetworkManager >/dev/null 2>&1 \
-            && ! systemctl is-active connman.service >/dev/null 2>&1 \
-            && pgrep -x dbus-daemon >/dev/null 2>&1; then
-            if systemctl start connman.service >/dev/null 2>&1; then
-                tlog "rede E195: connman.service SUBIU na hora da dose (o D-Bus vivo e nenhum NM segurando o link)"
+    fi
+    # (a) O CINTO DOS MESTRES — networkd (ausente nasce, divergente .bak)
+    for _e200_n in 20-wired.network 25-wireless.network; do
+        if [ -r "/usr/local/share/elite/networkd/$_e200_n" ]; then
+            if [ ! -e "/etc/systemd/network/$_e200_n" ]; then
+                mkdir -p /etc/systemd/network 2>/dev/null || true
+                install -m644 "/usr/local/share/elite/networkd/$_e200_n" \
+                              "/etc/systemd/network/$_e200_n" 2>/dev/null \
+                    && tlog "rede E200: /etc/systemd/network/$_e200_n NASCEU do belt (o DHCP/DNS unificados no networkd+resolved)"
+            elif ! cmp -s "/usr/local/share/elite/networkd/$_e200_n" \
+                          "/etc/systemd/network/$_e200_n"; then
+                [ -e "/etc/systemd/network/$_e200_n.bak" ] \
+                    || cp -p "/etc/systemd/network/$_e200_n" \
+                             "/etc/systemd/network/$_e200_n.bak" 2>/dev/null || true
+                install -m644 "/usr/local/share/elite/networkd/$_e200_n" \
+                              "/etc/systemd/network/$_e200_n" 2>/dev/null \
+                    && tlog "rede E200: /etc/systemd/network/$_e200_n RENOVADO (cmp divergia do mestre — backup .bak ao lado)"
             fi
-        else
-            tlog "rede E195: o connman assume no boot (o NM vivo segue dono do link até lá — nunca dois donos de dhcp na mesma interface)"
         fi
-        # (e) E197 T5 — o conf NOVO com o serviço VIVO: um try-restart
-        # veste os knobs NA HORA (o lease da ethernet re-veste no mesmo
-        # gesto — blip de um segundo, nunca queda de sessão; a dose
-        # vale SEM reboot)
-        if [ "${_cm_vestiu:-0}" = 1 ] \
-           && systemctl is-active connman.service >/dev/null 2>&1; then
-            systemctl try-restart connman.service >/dev/null 2>&1 || true
+    done
+    unset _e200_n
+    # (a) O CINTO — a regra polkit da rede (a escola 49-elite.rules:
+    # ausente nasce, divergente renova, igual é no-op)
+    if [ -r /usr/local/share/elite/polkit/50-elite-network.rules ]; then
+        if [ ! -e /etc/polkit-1/rules.d/50-elite-network.rules ] \
+           || ! cmp -s /usr/local/share/elite/polkit/50-elite-network.rules \
+                       /etc/polkit-1/rules.d/50-elite-network.rules; then
+            install -m644 /usr/local/share/elite/polkit/50-elite-network.rules \
+                          /etc/polkit-1/rules.d/50-elite-network.rules 2>/dev/null \
+                && tlog "rede E200: 50-elite-network.rules vestida (o networkctl sem senha no wheel — o clique direito da barra nunca pede)"
         fi
+    fi
+    # (b) OS WANTS DA PILHA
+    for _e200_u in systemd-networkd.service systemd-resolved.service \
+                   iwd.service ufw.service; do
+        _e200_un="$(find /usr/lib/systemd/system /lib/systemd/system \
+                    -maxdepth 1 -name "$_e200_u" -print -quit 2>/dev/null)"
+        if [ -n "$_e200_un" ]; then
+            mkdir -p /etc/systemd/system/multi-user.target.wants 2>/dev/null || true
+            ln -sfn "$_e200_un" "/etc/systemd/system/multi-user.target.wants/$_e200_u" 2>/dev/null \
+                && tlog "rede E200: $_e200_u ENABLED (a pilha nativa assume o wants)"
+        fi
+    done
+    unset _e200_u _e200_un
+    # (b) O CUPS POR SOCKET (NUNCA cups.service — 0 MB em repouso)
+    _e200_cs="$(find /usr/lib/systemd/system /lib/systemd/system \
+                -maxdepth 1 -name cups.socket -print -quit 2>/dev/null)"
+    if [ -n "$_e200_cs" ]; then
+        mkdir -p /etc/systemd/system/sockets.target.wants 2>/dev/null || true
+        ln -sfn "$_e200_cs" /etc/systemd/system/sockets.target.wants/cups.socket 2>/dev/null \
+            && tlog "rede E200: cups.socket ENABLED (socket activation — a impressora acorda na primeira página)"
+        rm -f /etc/systemd/system/multi-user.target.wants/cups.service 2>/dev/null || true
+    fi
+    unset _e200_cs
+    # (b) OS FÓSSEIS DE ERA SAEM DO WANTS (um supplicant só: o iwd;
+    # nunca mask — o binário é do dono, o boot é que decide quem manda)
+    for _e200_r in connman.service NetworkManager.service \
+                   wpa_supplicant.service NetworkManager-wait-online.service; do
+        rm -f "/etc/systemd/system/multi-user.target.wants/$_e200_r" 2>/dev/null || true
+        rm -f "/etc/systemd/system/dbus-org.freedesktop.NetworkManager1.service" 2>/dev/null || true
+    done
+    unset _e200_r
+    # (c) O HANDOVER SEM QUEDA: a pilha nova SOBE primeiro (o networkd
+    # não briga pelo dhcp — ele veste o que largarem; o iwd religa o
+    # rádio nas conhecidas); só então os donos de era descem SE a
+    # pilha responde (quem recusa segue vivo até o reboot — a rede
+    # viva nunca cai pela dose)
+    if ! systemctl is-active systemd-networkd.service >/dev/null 2>&1; then
+        systemctl start systemd-networkd.service >/dev/null 2>&1 || true
+    fi
+    if ! systemctl is-active systemd-resolved.service >/dev/null 2>&1; then
+        systemctl start systemd-resolved.service >/dev/null 2>&1 || true
+    fi
+    if ! systemctl is-active iwd.service >/dev/null 2>&1; then
+        systemctl start iwd.service >/dev/null 2>&1 || true
+    fi
+    if systemctl is-active systemd-networkd.service >/dev/null 2>&1; then
+        # (d) o resolv.conf do resolved + a política do ufw NA CARNE
+        ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || true
+        if command -v ufw >/dev/null 2>&1; then
+            ufw --force enable >/dev/null 2>&1 || true
+        fi
+        for _e200_velho in NetworkManager.service connman.service; do
+            if systemctl is-active "$_e200_velho" >/dev/null 2>&1; then
+                systemctl stop "$_e200_velho" >/dev/null 2>&1 \
+                    && tlog "rede E200: HANDOVER COMPLETO ($_e200_velho desceu — o networkd veste o link, UM dono de dhcp, SEM reboot)" \
+                    || tlog "rede E200: $_e200_velho recusou descer (segue até o boot — o wants já é da pilha nova)"
+            fi
+        done
+        unset _e200_velho
+        tlog "rede E200: a pilha nativa veste (iwd + networkd + resolved — a porta GUI é o elite-abre-rede de sempre)"
     else
-        tlog "rede E195: connman.service AUSENTE — o elite-update entrega o pacote (depends do elite-system)"
+        tlog "rede E200: a pilha assume no boot (o start recusou com o dono de era vivo — a rede viva NUNCA cai pela dose)"
     fi
 fi
-unset _cm_vestiu
 # E197 T6 — O GID DO POLKITD NA TRANSAÇÃO (o mesmo cinto do scriptlet:
 # uma transação de OUTRO pacote pode recriar o /etc/polkit-1/rules.d
 # root:root — o Qkk volta a nomear; a conta polkitd é dynamic-user, o
@@ -618,7 +677,11 @@ fi
 # (d) OS FÓSSEIS DA GAVETA de era (craft-net.desktop do wrapper morto +
 #     nm-connection-editor.desktop do editor de NM — a porta única é o
 #     elite-abre-rede; a gaveta nova não lista fantasma)
-for _fossil in craft-net.desktop nm-connection-editor.desktop; do
+# E200 F2 — os fósseis da rede de era: o cmst.desktop e o
+# connman-gtk.desktop entram no enterro (a porta única segue o
+# elite-abre-rede — iwgtk quando presente, iwctl oficial na queda)
+for _fossil in craft-net.desktop nm-connection-editor.desktop \
+               cmst.desktop connman-gtk.desktop; do
     rm -f "/usr/local/share/applications/$_fossil" 2>/dev/null || true
     for _hfos in /home/*; do
         [ -d "$_hfos" ] || continue

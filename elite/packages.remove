@@ -47,13 +47,13 @@ nvidia-settings
 ## é o 7zip que já está na ISO). O receio v1.2 de "deps de tema Xfce" não
 ## se realizou: os dois são GTK3 sem tema de ícones (a API do Arch
 ## confirma os arquivos — xarchiver.tap + thunarx-3/*.so).
-## gufw/ufw ENTRAM (bloatware do upstream: a firewall GUI vinha de
-## fábrica com o serviço ufw ENABLED no boot — ver apply-overlay.sh [7]
-## e E14).
-firefox
+## E200 F3 — A REVERSÃO DA FORMA FINAL §4: firefox, gufw e ufw SAÍRAM
+## desta lista (entram em packages.add — o navegador de repo oficial e
+## o firewall vestido DO JEITO CERTO pela casa: ufw.service habilitado
+## no customize com a política deny incoming/allow outgoing). O E14 de
+## era removia o ufw que o upstream ligava de fábrica; a casa agora é
+## a dona da política.
 thunar-volman
-gufw
-ufw
 ## E114→E136 — O EDITOR GRÁFICO DA CASA: o mousepad VOLTOU na E114 (a
 ## palavra do dono da época) e VOLTA A SAIR na E136 (a PARTE 2/2: o
 ## gnome-text-editor GTK4/libadwaita é o padrão novo — 'editores
@@ -63,7 +63,9 @@ mousepad
 vim
 zathura
 zathura-pdf-poppler
-file-roller
+## file-roller — E200 F3: A LINHA MORREU (a coroa de arquivos troca de
+## mão: o gerenciador de [extra] entra em packages.add no lugar do
+## xarchiver de era — ver o bloco E200 no fim desta lista).
 ## E138 — o pavucontrol VOLTOU (a ordem do dono, dump v2.13: ele é o
 ## mixer completo da central de áudio — em repo, GTK, o roteamento por
 ## app mora nele); a linha saiu daqui para não haver esquizofrenia
@@ -83,10 +85,13 @@ waybar
 ## Openbox/BSPWM ficam instalados como fallback (fg-booster é X11/EWMH).
 archcraft-sway-free
 
-## Stack de impressão (~400MB instalados com deps)
-cups
+## Stack de impressão (~400MB instalados com deps) — E200 F3: o par
+## cups + cups-filters SAIU daqui (reversão da FORMA FINAL §4: voltam
+## em packages.add com system-config-printer + simple-scan +
+## sane-airscan e socket activation — cups.socket no customize, 0 MB
+## em repouso). Os drivers legados de nicho seguem fora (deps do
+## cups-filters resolvem sozinhas no pacstrap).
 cups-pdf
-cups-filters
 ghostscript
 gsfonts
 foomatic-db-engine
@@ -383,10 +388,12 @@ gst-plugins-ugly
 gst-plugins-bad
 gst-plugin-pipewire
 
-## Rede: NM faz DHCP interno e usa wpa_supplicant como backend wi-fi —
-## o dhcpcd (2º DHCP) e o iwd (2º backend) são duplicação de daemon
+## Rede — E200 F2: A LINHA DO iwd MORREU (a coroa troca de mão: o iwd
+## de [extra] é o Supplicant Wi-Fi DA CASA agora — entra em
+## packages.add com o systemd-networkd vestindo DHCP/DNS; ver o bloco
+## E200 no fim desta lista). O dhcpcd segue fora: o networkd é o DHCP
+## único da casa.
 dhcpcd
-iwd
 
 ## Resíduos/dualezas sem função na Elite
 xdotool            # upstream trazia! dep do fg-booster extinto (v2.2) — agora banido nos DOIS lados
@@ -507,7 +514,11 @@ xf86-input-libinput  # driver DDX de input do Xorg REAL — o xorg-server saiu d
 ##    o NetworkManager segue vivo até o reboot da instalação).
 networkmanager
 network-manager-applet
-iwgtk
+## iwgtk — E200 F2: a linha morreu (AUR-only: a auditoria dos mirrors
+## provou que nenhum repo ativo o entrega; ele é PORTA OPCIONAL via yay
+## quando o dono o quer — o elite-abre-rede abre quando presente, cai
+## no iwctl oficial quando ausente; nada de prometer remoção de um
+## pacote que a ISO nunca teve).
 
 ## ── E199 F1 — AS COROAS QUE TROCAM DE MÃO (a forma final decide: o ──────
 ##    navegador e a GUI de rede voltam a ser PACOTES DE REPO OFICIAL —
@@ -526,3 +537,16 @@ connman-gtk
 ## porta lateral. O elite-post-upgrade retira os DOIS dos rigs vivos.
 networkmanager-openvpn
 nm-connection-editor
+
+## ── E200 F2/F3 — A PILHA NOVA SEPULTA OS REIS DE ERA ─────────────────
+##    A auditoria dos mirrors provou: o cmst e o iwgtk são AUR-only e a
+##    lei do fechamento veda build PKGBUILD externo no CI (pacman -Qm
+##    vazio em instalação limpa) — a pilha oficial iwd +
+##    systemd-networkd assume a rede e os titulares de era saem da ISO
+##    E dos rigs vivos pelo elite-post-upgrade idempotente (o juízo de
+##    dependente de sempre: a higiene nunca desinstala o que tem
+##    dependente vivo).
+connman
+cmst
+wpa_supplicant
+xarchiver

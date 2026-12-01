@@ -135,7 +135,10 @@ pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState 
         let wl = links.iter().find(|l| l.tipo == TipoLink::Wifi);
         return NetworkState {
             kind: NetworkKind::Wifi,
-            label: wifi.and_then(|w| w.ssid.clone()),
+            // o rótulo vazio é AUSENTE no juízo puro (o iwd às vezes
+            // entrega Name = "" — o contrato nunca mente, qualquer que
+            // seja a porta que montou a foto)
+            label: wifi.and_then(|w| w.ssid.as_deref()).and_then(non_empty),
             iface: wl.map(|l| l.nome.clone()).filter(|n| !n.is_empty()),
             ip: wl.and_then(|l| l.ip.clone()),
         };
@@ -267,8 +270,11 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
             foto.estado = estado.clone();
         }
         if let Some(rede) = station.get("ConnectedNetwork") {
-            if let Ok(p) = rede.downcast_ref::<OwnedObjectPath>() {
-                conectada = Some(p.clone());
+            // o path EMPRESTADO do Value veste o Owned (o zvariant só
+            // downcasta o ObjectPath<'_> — a conversão é do dono); o Str
+            // é o fallback dos firmwares que mandam o path como string
+            if let Ok(p) = rede.downcast_ref::<zbus::zvariant::ObjectPath>() {
+                conectada = Some(OwnedObjectPath::from(p.clone()));
             } else if let Ok(s) = rede.downcast_ref::<zbus::zvariant::Str>() {
                 conectada = Some(OwnedObjectPath::try_from(s.as_str()).ok()?);
             }

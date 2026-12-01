@@ -6,6 +6,42 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-118 (E200, O FECHAMENTO DA SUÍTE OFICIAL — a auditoria real
+  dos mirrors decide: a rede migra para a pilha 100% userspace do
+  systemd (iwd + systemd-networkd + systemd-resolved), os builds
+  PKGBUILD externos morrem no CI de vez (o canal vira o pacote único,
+  pacman -Qm vazio na instalação limpa), a impressão e o firewall
+  voltam como cidadãos da forma final (cups por SOCKET, NUNCA
+  cups.service; ufw com deny incoming/allow outgoing) e as ferramentas
+  dedicadas ganham o menu)**: **F0** A AUDITORIA DOS MIRRORS POR PROVA
+  (a API do archlinux.org + os DBs do CachyOS descomprimidos: 12
+  pacotes em [extra], o `yay` em [cachyos] — e o `cmst`/`iwgtk`
+  AUR-ONLY, a aposta E199 corrigida com o `elite-abre-rede` honesto:
+  iwgtk quando presente via yay, iwctl oficial no foot na queda);
+  **F1** O CANAL É O PACOTE ÚNICO (os blocos brave/connman-gtk do
+  `publish-packages.yml` morrem, o repo-add adversa EXATAMENTE o
+  elite-system, a fila do makepkg fica SÓ no código de casa vendado);
+  **F2** A REDE NATIVA (o `iwd` de [extra] no depends=, o main.conf
+  com o DHCP desligado, o par .network dos DOIS meios, a regra polkit
+  do networkctl sem senha no wheel, o ouvidor D-Bus do daemon lendo
+  iwd E networkd por evento, o direito da barra alternando rádio por
+  iwctl e link por networkctl, o handover sem queda nos DOIS hooks,
+  o craft-dump na língua nova); **F3** A FORMA FINAL FECHA (ufw/gufw
+  com a política da casa, cups+cups-filters+system-config-printer+
+  simple-scan+sane-airscan por socket, file-roller no lugar do
+  xarchiver, o menu com Monitor/Discos/Firewall/Impressoras/Scanner,
+  o cinto do preflight com a suíte inteira nos DOIS ramos);
+  **F4** O ZENITY OPCIONAL NO CRAFT-EXTRACT (a pendência E199: a
+  extração nunca mais morre por causa do diálogo). Porteira GO
+  1370/0 (33 contratos novos + as eras E195–E198 harmonizadas) ·
+  cargo 253/0 · clippy ZERO · rustdoc ZERO · shellcheck ZERO.
+- **1.0-117 (E199, A ESTABILIZAÇÃO — absorvida pela 1.0-118, NUNCA
+  publicou sozinha: o firefox de [extra] aposenta o brave-origin, o
+  debloat residual fecha a stack NM, o polimento de bancada veste o
+  MPRIS da época das publicações, o debounce do clique, o tooltip de
+  uma linha, o tom uniforme dos assentos e o tuning
+  mitigations=off/nowatchdog)**: registro vivo em
+  `docs/releases/1.0-117.md`.
 - **1.0-116 (E198, O HOTFIX DE BANCADA — as seis curas do dump da
   1.0-115: Btrfs Assistant, ConnMan-GTK, Modo de Jogo/Calendário, MPRIS,
   Dock/brave-origin e a higiene da top bar + o chaveiro .gpg)**: **T1** o

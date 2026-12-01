@@ -455,8 +455,8 @@ pub fn tooltip_rede(
     let mapa = "clique: gerenciar · direito: ligar/desligar o meio · scroll: trocar cabo/Wi-Fi";
     let foto_limpa = match (iface, ip) {
         (Some(i), Some(p)) => format!("{i} · {p}"),
-        (Some(i), None) => format!("{i}"),
-        (None, Some(p)) => format!("{p}"),
+        (Some(i), None) => i.to_string(),
+        (None, Some(p)) => p.to_string(),
         _ => String::new(),
     };
     // E199 F2.3 — A PRIMEIRA LINHA É DIRETA (a bancada pediu o tooltip

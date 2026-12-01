@@ -261,21 +261,18 @@ mpv
 imv
 thunar
 tumbler
-## v2.8.0 — ARQUIVOS: compactar/descompactar TUDO no explorador (dono:
-## "o sistema e explorador de arquivos tem 7zip implementado pra conseguir
-## descompactar e compactar tudo" — o 7zip CLI já está na ISO, faltava a
-## mão no Thunar). xarchiver = o gerenciador GTK3 para ABRIR/GERENCIAR
-## arquivos (1,9 MB instalado — o mais leve da categoria; o file-roller
-## saiu na v1.1 e não volta). Backend: o 7zip da linha de cima — 7z, zip,
-## tar.*, gz, xz, zst, bz2, cab. Integração provada na API do Arch: o
-## xarchiver traz usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap — MAS
-## o PLUGIN thunarx (thunar-archive-plugin) SAIU na E46 (packages.remove):
-## a mão no Thunar é dos verbos da CASA (craft-extract E46 no uca.xml do
-## skel; o craft-compress E35 morreu com honra na E72 — ordem do dono
-## "remove esse botao de comprimir") — o duplo verbo confundiu o
-## dono na carne ("esse criar arquivo que é o botão novo?") e a faca de
-## dois gumes virou corte.
-xarchiver
+## v2.8.0 → E200 — ARQUIVOS: compactar/descompactar TUDO no explorador
+## (dono: "o sistema e explorador de arquivos tem 7zip implementado pra
+## conseguir descompactar e compactar tudo" — o 7zip CLI já está na
+## ISO, faltava a mão no Thunar). E200 F3 — A COROA TROCA: o
+## file-roller de repo oficial [extra] (GNOME, GTK4/libadwaita quando
+## os kits estão, o mesmo FILE da casa) assume ABRIR/GERENCIAR — o
+## xarchiver GTK3 de era saiu (packages.remove + elite-post-upgrade:
+## o gerenciador de 2007 não é o padrão de uma casa GTK4). A mão no
+## Thunar segue dos verbos da CASA (craft-extract no uca.xml do skel);
+## o backend continua o 7zip de sempre — 7z, zip, tar.*, gz, xz, zst,
+## bz2, cab.
+file-roller
 ## zenity — o diálogo GTK da casa (craft-extract E46 e demais peças —
 ## ~1 MB instalado, gtk3 e libnotify JÁ estão na ISO). Era o diálogo do
 ## craft-compress (E35→E72: a peça morreu — o zenity --forms REAL recusava
@@ -397,21 +394,21 @@ pwvucontrol
 ## (git/EDITOR — o TUI de sempre para quem o quiser).
 gnome-text-editor
 
-## E195 T2 → E199 F1 — A REDE DA CASA É O CONNMAN (a diretriz do
-## princípio 2: pacotes REAIS da comunidade, ZERO wrapper próprio): o
-## NetworkManager inteiro sai (packages.remove — nmcli, o applet, o
-## editor, o iwgtk da stack dele) e o ConnMan de repo oficial [extra]
-## assume o link (daemon D-Bus net.connman leve, wpa_supplicant por
-## demanda, DHCP interno). E199 F1 — A GUI COMPLETA É O CMST (a coroa
-## troca de mão: o connman-gtk de fonte pinada AUR aposenta — o cmst
-## de repo oficial [extra], Qt6 ATIVO e mantido pela comunidade, é a
-## GUI completa — Wi-Fi, Ethernet, VPN, IP/DNS — pela porta única
-## elite-abre-rede; o clique esquerdo da top bar abre a janela, SEM
-## o terminal connmanctl de queda e SEM estágio de build local). O
-## craft-net caseiro e o nm-connection-editor de era saíram da árvore
-## no MESMO commit.
-connman
-cmst
+## E200 F2 — A REDE NATIVA DA CASA É O iwd + systemd-networkd (a
+## auditoria dos mirrors PROVOU na carne: o cmst e o iwgtk são
+## AUR-ONLY — nenhum mirror ativo [core]/[extra]/[multilib]/[cachyos*]
+## os entrega — e a lei do fechamento E200 veda build PKGBUILD externo
+## no CI; a pilha 100% oficial vence: o iwd de [extra] é o Supplicant
+## Wi-Fi nativo do kernel-adjacente (D-Bus net.connman.iwd, WPA
+## completo, EAP), o systemd-networkd + systemd-resolved da BASE vestem
+## DHCP/DNS/roteamento por .network — ZERO daemon de terceiro, ZERO
+## wrapper próprio, o ouvidor D-Bus do elite-daemon lê os DOIS por
+## evento). A porta única elite-abre-rede abre o iwgtk QUANDO PRESENTE
+## (instalável à mão pelo yay da dose) e cai no iwctl oficial no foot
+## de sempre — a queda é a ferramenta da comunidade, nunca silêncio.
+## O connman, o cmst e o wpa_supplicant aposentam (packages.remove +
+## elite-post-upgrade idempotente).
+iwd
 blueman
 
 ## E195 T3 → E198 T1 — O SNAPSHOTS É O BTRFS-ASSISTANT (a bancada
@@ -484,3 +481,31 @@ elite-system
 ## branch compat/turnrush-appimage — 12 dias órfã, 133 commits atrás:
 ## o recurso entra no tronco e a branch se aposenta.)
 fuse2
+
+## ── E200 F3 — A REVERSÃO CONSCIENTE DA FORMA FINAL (§4): FIREWALL E  ───
+## IMPRESSÃO VOLTAM COMO CIDADÃOS — ufw + gufw de [extra] (netfilter
+## no kernel, 0 MB RAM em repouso; o E14 de era removeu o que vinha
+## LIGADO DE FÁBRICA no upstream — agora a casa O ENTREGA do jeito
+## certo: ufw.service habilitado com deny incoming / allow outgoing
+## no customize, a GUI gufw pela porta craft-root-gui do menu). O
+## cups + cups-filters + system-config-printer + simple-scan +
+## sane-airscan completam a linha de impressão da FORMA FINAL §3 com
+## socket activation (cups.socket, NUNCA cups.service — 0 MB quando
+## ninguém imprime) e o sane-airscan cobrindo os scanners de rede
+## modernos (eSCL/WSD).
+ufw
+gufw
+cups
+cups-filters
+system-config-printer
+simple-scan
+sane-airscan
+
+## ── E200 F3 — AS FERRAMENTAS DEDICADAS DO MENU (domínio Hardware): ────
+## resources de [extra] (o monitor de sistema GTK4/libadwaita — o
+## "Monitor" do menu, o retrato vivo de processos/memória/GPU) e o
+## gnome-disk-utility de [extra] (os "Discos" do menu — o gerenciador
+## de discos/partições SMART que a casa não reescreve). Ambos
+## Wayland-nativos, sob demanda, zero daemon.
+resources
+gnome-disk-utility

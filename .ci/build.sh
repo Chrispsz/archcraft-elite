@@ -68,25 +68,24 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # container confere o depends contra o AMBIENTE DE BUILD e morre em
     # 'Missing dependencies' sem o pacote no cinto — o btrfs-assistant
     # entra nos DOIS ramos do preflight).
-    # E199 F1 — O CMST veste o cinto dos DOIS ramos (o depends= do
-    # elite-system o confere no ambiente de build — de repo oficial, o
-    # makepkg do canal resolve SEM estágio local; o gtk3 sai do belt:
-    # nenhum pacote local o exige mais).
-    # E199 F1 — O CMST É depends= DO PACOTE (a GUI de rede troca de
-    # mão: o connman-gtk de fonte pinada AUR aposenta — o cmst de repo
-    # oficial [extra], Qt6 ativo, assume a porta única elite-abre-rede;
-    # de repo, o makepkg do canal resolve SEM estágio local e SEM
-    # pacman -U — a lei E75.1 fica satisfeita pelo belt dos DOIS ramos).
+    # E200 F2/F3 — O CINTO CONFERE O depends= NOVO (a lei E75.1: o
+    # makepkg confere contra o AMBIENTE de build — cada nome do
+    # depends= veste o belt ANTES; o [cachyos] do mirrorlist resolve
+    # o yay, o [extra] resolve o resto — ZERO build externo no CI).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
-        meson ninja connman btrfs-assistant cmst
+        meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
+        system-config-printer simple-scan sane-airscan file-roller \
+        resources gnome-disk-utility firefox yay
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
-        meson ninja connman btrfs-assistant cmst \
+        meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
+        system-config-printer simple-scan sane-airscan file-roller \
+        resources gnome-disk-utility firefox yay \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
 
@@ -206,12 +205,15 @@ package() {
 }
 EOPKGBUILD
 
-# ── E199 F1 — O ESTÁGIO DO CONNMAN-GTK MORREU (a decisão FECHADA da
-#  forma: o cmst de repo oficial [extra] assume a porta GUI da rede —
-#  Qt6 ATIVO, mantido pela comunidade, zero AUR morto com stub de
-#  configurator e zero pacote local no [elite-local]; o depends= do
-#  elite-system resolve contra o belt dos DOIS ramos e a fila do
-#  makepkg encurta: a era do patch de fonte pinada b72c6ab encerra).
+# ── E199 F1 → E200 F2 — O ESTÁGIO DE GUI DE REDE MORREU DE VEZ (a
+#  decisão FECHADA em DUAS passadas: a E199 aposentou o connman-gtk de
+#  fonte pinada apostando no cmst de repo — a auditoria E200 dos
+#  mirrors PROVOU que o cmst e o iwgtk são AUR-ONLY e a lei do
+#  fechamento veda build PKGBUILD externo; a rede é a pilha 100%
+#  oficial iwd + systemd-networkd e a porta GUI cai no iwctl oficial
+#  (ou abre o iwgtk quando o dono o instala pelo yay) — ZERO AUR
+#  morto, zero stub de configurator, zero pacote local no [elite-local];
+#  a fila do makepkg fica SÓ no código de casa).
 
 # 2.0 Fase 2 — O CRAFT-TOPLEVEL APOSENTOU (o cliente Wayland é o
 #  PRÓPRIO elite-daemon agora: zwlr-foreign-toplevel v2 NATIVO no
@@ -513,16 +515,28 @@ cp -p /work/elite/airootfs/etc/polkit-1/rules.d/49-elite.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/49-elite.rules
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/50-elite-power.rules
-# E196 A1 — O MESTRE CONNMAN TAMBÉM VIAJA NO PACOTE (a blindagem pré-ISO:
-# o /etc/connman/main.conf é dono do PACOTE connman — o elite-system
-# NUNCA instala por cima (a lição /etc/default/scx: dois pacotes no
-# mesmo arquivo é --overwrite em TODO -Syu); o CINTO da gramática E150
-# veste: o elite-post-upgrade entrega o mestre ao /etc ausente ou
-# divergente com .bak — os knobs da casa (PreferredTechnologies,
-# blacklist de VM, hostname do dono) chegam ao rig vivo SEM reboot)
-mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/connman
-cp -p /work/elite/airootfs/etc/connman/main.conf \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/connman/main.conf
+# E200 F2 — OS MESTRES DA REDE NATIVA TAMBÉM VIAJAM NO PACOTE (a
+# blindagem pré-ISO, a escola E196 A1: o /etc/iwd/main.conf é dono do
+# PACOTE iwd e o /etc/systemd/network é domínio de ADMIN — o
+# elite-system NUNCA instala por cima (a lição /etc/default/scx: dois
+# pacotes no mesmo arquivo é --overwrite em TODO -Syu); o CINTO da
+# gramática E150 veste: o elite-post-upgrade entrega cada mestre ao
+# /etc ausente ou divergente com .bak — a pilha iwd + networkd chega
+# ao rig vivo SEM reboot, um dono por papel)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/iwd
+cp -p /work/elite/airootfs/etc/iwd/main.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/iwd/main.conf
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd
+cp -p /work/elite/airootfs/etc/systemd/network/20-wired.network \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/20-wired.network
+cp -p /work/elite/airootfs/etc/systemd/network/25-wireless.network \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/networkd/25-wireless.network
+# E200 F2 — O GESTO DA REDE SEM SENHA no cinto polkit (a action
+# org.freedesktop.network1.manage-links do networkctl: sem a regra o
+# clique direito do botão de rede da barra cairia na senha; mestre no
+# pacote, cinto E150 no rig vivo)
+cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/50-elite-network.rules
 # E129 — O TEMA QT VESTE O RICE: o qt6ct.conf da casa viaja no pacote
 # (icon_theme=Papirus-Dark — o MESMO dos settings.ini GTK) e o
 # elite-post-upgrade o entrega aos homes vivos SE AUSENTE (personalizado
@@ -857,18 +871,27 @@ ${hnames}
     MOLDE[pk_rm]='    [ -e "/etc/polkit-1/rules.d/49-elite.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/49-elite.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/49-elite.rules"
     [ -e "/etc/polkit-1/rules.d/50-elite-power.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-power.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-power.rules"
     [ -e "/etc/polkit-1/rules.d/50-elite-wheel.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-wheel.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-wheel.rules"'$'\n'
+    # E200 F2 — OS MESTRES DA REDE NATIVA NO CINTO (o /etc/iwd é dono do
+    # PACOTE iwd e o /etc/systemd/network é domínio de ADMIN: o
+    # elite-system carrega SÓ os mestres no /usr/local/share/elite — o
+    # elite-post-upgrade os entrega ao /etc pela gramática E150
+    # (ausente nasce, divergente .bak); a regra polkit da rede segue o
+    # MESMO cinto dos mestres 49/50-elite.rules)
+    MOLDE[net_install]='    install -d "${pkgdir}/usr/local/share/elite/iwd"
+    install -m644 "${startdir}/files/usr/local/share/elite/iwd/main.conf" "${pkgdir}/usr/local/share/elite/iwd/main.conf"
+    install -d "${pkgdir}/usr/local/share/elite/networkd"
+    install -m644 "${startdir}/files/usr/local/share/elite/networkd/20-wired.network" "${pkgdir}/usr/local/share/elite/networkd/20-wired.network"
+    install -m644 "${startdir}/files/usr/local/share/elite/networkd/25-wireless.network" "${pkgdir}/usr/local/share/elite/networkd/25-wireless.network"'$'\n'
+    MOLDE[net_rm]='    [ -e "/usr/local/share/elite/iwd/main.conf" ] && rm -f "/usr/local/share/elite/iwd/main.conf"
+    [ -e "/usr/local/share/elite/networkd/20-wired.network" ] && rm -f "/usr/local/share/elite/networkd/20-wired.network"
+    [ -e "/usr/local/share/elite/networkd/25-wireless.network" ] && rm -f "/usr/local/share/elite/networkd/25-wireless.network"'$'\n'
     MOLDE[pkbelt_install]='    install -d "${pkgdir}/usr/local/share/elite/polkit"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"
-    install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"
+    install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-network.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-network.rules"'$'\n'
     MOLDE[pkbelt_rm]='    [ -e "/usr/local/share/elite/polkit/49-elite.rules" ] && rm -f "/usr/local/share/elite/polkit/49-elite.rules"
-    [ -e "/usr/local/share/elite/polkit/50-elite-power.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-power.rules"'$'\n'
-    # E196 A1 — O MESTRE CONNMAN NO CINTO (o /etc/connman/main.conf é
-    # dono do PACOTE connman: o elite-system carrega SÓ o mestre no
-    # /usr/local/share/elite/connman — o elite-post-upgrade o entrega
-    # ao /etc pela gramática E150 (ausente nasce, divergente .bak))
-    MOLDE[cm_install]='    install -d "${pkgdir}/usr/local/share/elite/connman"
-    install -m644 "${startdir}/files/usr/local/share/elite/connman/main.conf" "${pkgdir}/usr/local/share/elite/connman/main.conf"'$'\n'
-    MOLDE[cm_rm]='    [ -e "/usr/local/share/elite/connman/main.conf" ] && rm -f "/usr/local/share/elite/connman/main.conf"'$'\n'
+    [ -e "/usr/local/share/elite/polkit/50-elite-power.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-power.rules"
+    [ -e "/usr/local/share/elite/polkit/50-elite-network.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-network.rules"'$'\n'
     MOLDE[pt_install]='    install -Dm644 "${startdir}/elite-post-transaction.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-post-transaction.hook"'$'\n'
     MOLDE[q6_install]='    install -d "${pkgdir}/usr/local/share/elite/qt6ct"
     install -m644 "${startdir}/files/usr/local/share/elite/qt6ct/qt6ct.conf" "${pkgdir}/usr/local/share/elite/qt6ct/qt6ct.conf"
@@ -3426,7 +3449,7 @@ pkgver=1.0
 #      vazio oculto, o pubring.gpg no juízo do chaveiro com o 0755 do
 #      gnupg). O pkgrel 115→116 NO MESMO COMMIT (lei E41 — o hotfix
 #      COMPLETO num número só).
-pkgrel=117
+pkgrel=118
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3454,7 +3477,18 @@ license=(GPL3)
 # -U do loop o veste no AMBIENTE de build antes do makepkg (lei E75.1),
 # o canal publica o ASSET e o rig o recebe na MESMA dose — a GUI nasce
 # com o pacote, o terminal nunca mais).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant cmst)
+# E200 F2/F3 — A RECONCILIAÇÃO DA AUDITORIA (os mirrors ativos
+# falaram): o iwd + systemd-networkd (pilha 100% oficial) assumem a
+# rede no lugar do connman/cmst (AUR-only, vedados pelo fechamento);
+# o firefox de [extra] (decisão E199) e o yay do repo [cachyos]
+# (o helper AUR oficial, presente no mirror auditado) vestem o
+# depends= junto da família de ferramentas da forma final — o ufw/
+# gufw da reversão E14, a linha de impressão completa (cups via
+# cups.socket, NUNCA cups.service) e as ferramentas dedicadas do
+# menu (resources, gnome-disk-utility, file-roller). A via canônica
+# é a MESMA do fastfetch/btrfs-assistant: o depends= entrega tudo NA
+# MESMA transação da dose, zero comando manual.
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw cups cups-filters system-config-printer   simple-scan sane-airscan file-roller resources gnome-disk-utility   firefox yay)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)
@@ -3586,7 +3620,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@cm_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
+@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
@@ -3641,9 +3675,10 @@ chown -R builder "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
 # (o repo completo do release vivo entra no job por download+repo-add).
 # 2.0 Fase 2 — O craft-toplevel SAIU DA FILA (o pacote morreu com o C:
 # o replaces do elite-system segue limpando o legado dos rigs velhos).
-# E199 F1 — O connman-gtk SAIU DA FILA (o cmst de [extra] resolve no
-# belt do makepkg SEM estágio local: a fila volta ao código de casa
-# pywal/qt5vk/wlrctl — nada de GUI de rede parida no canal).
+# E199 F1 → E200 F2 — O connman-gtk SAIU DA FILA e NUNCA VOLTOU (a
+# pilha oficial iwd + systemd-networkd resolve no belt SEM estágio
+# local: a fila fica SÓ no código de casa pywal/qt5vk/wlrctl — nada
+# de GUI de rede parida no canal, a lei do fechamento E200).
 PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl elite-system)
 if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     PKG_LIST=(elite-system)

@@ -58,8 +58,13 @@ die() {
 SEVENZ="$(command -v 7z || command -v 7zz || true)"
 [[ -n "$SEVENZ" ]] ||
     die "craft-extract" "O motor 7-Zip não está instalado.\nNo terminal: sudo pacman -S 7zip"
-command -v zenity >/dev/null 2>&1 ||
-    die "craft-extract" "O programa 'zenity' não está instalado.\nNo terminal: sudo pacman -S zenity"
+# E199 F4 — O ZENITY É OPCIONAL (a pendência fechada na E200: o
+# craft-extract nunca mais morre na porta por causa do diálogo — sem
+# zenity a extração corre SILENTE com o log de sempre e o notify-send
+# veste o erro crítico; o zenity --question de colisão degrada para
+# NÃO-substituir conservador: nada toca a pasta sem a palavra do dono)
+TEM_GUI=0
+command -v zenity >/dev/null 2>&1 && TEM_GUI=1
 
 # ── a seleção: o uca.xml manda %F (um argumento por item selecionado) ──
 [[ $# -ge 1 ]] ||
@@ -98,14 +103,21 @@ for arq in "$@"; do
     bgpid=$!
 
     # janela de progresso: pulsa até o motor terminar; fechar = cancelar
-    ( while kill -0 "$bgpid" 2>/dev/null; do
-          echo "#Extraindo $(basename -- "$arq")"
-          sleep 0.3
-      done
-      echo 100 ) | zenity --progress --title="Extrair aqui" --pulsate --auto-close \
-          --text="Extraindo" 2>/dev/null &
-    zpid=$!
-    wait "$zpid" 2>/dev/null || true
+    # (E199 F4: sem zenity o motor corre com o log de sempre — o rc é
+    # o juiz, o silêncio não é erro)
+    zpid=""
+    if [ "$TEM_GUI" = "1" ]; then
+        ( while kill -0 "$bgpid" 2>/dev/null; do
+              echo "#Extraindo $(basename -- "$arq")"
+              sleep 0.3
+          done
+          echo 100 ) | zenity --progress --title="Extrair aqui" --pulsate --auto-close \
+              --text="Extraindo" 2>/dev/null &
+        zpid=$!
+        wait "$zpid" 2>/dev/null || true
+    else
+        wait "$bgpid" 2>/dev/null || true
+    fi
 
     if kill -0 "$bgpid" 2>/dev/null; then
         # a janela fechou antes do fim = o usuário cancelou
@@ -137,14 +149,18 @@ for arq in "$@"; do
     done < <(find "$palco" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
 
     if [[ -n "$colide" ]]; then
-        zenity --question --title="Extrair aqui" \
-            --text="Já existe nesta pasta:\n$(printf '%b' "$colide" | head -6)\nSubstituir?" \
-            2>/dev/null || {
-                rm -rf -- "$palco"
-                log "extrair: cancelado (colisão não substituída): $(basename -- "$arq")"
-                continue
-            }
-        cp -a -- "$palco/." "$dest/"   # o dono disse sim: o palco sobe por cima
+        # E199 F4: sem zenity a colisão NÃO substitui (conservador de
+        # sempre: nada toca a pasta sem a palavra do dono — o log nomeia)
+        if [ "$TEM_GUI" = "1" ] \
+           && zenity --question --title="Extrair aqui" \
+                --text="Já existe nesta pasta:\n$(printf '%b' "$colide" | head -6)\nSubstituir?" \
+                2>/dev/null; then
+            cp -a -- "$palco/." "$dest/"   # o dono disse sim: o palco sobe por cima
+        else
+            rm -rf -- "$palco"
+            log "extrair: cancelado (colisão não substituída): $(basename -- "$arq")"
+            continue
+        fi
     else
         cp -a -- "$palco/." "$dest/"
     fi

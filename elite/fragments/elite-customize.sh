@@ -437,9 +437,12 @@ EOL
 ## exatamente isso no squashfs → sistema instalado).
 rm -f /etc/mkinitcpio.d/linux.preset
 
-## [E7] post-install do Archcraft: tira da lista de serviços habilitados
-##      os que a Elite debloatou (cups via cups-filters→avahi) — evita
-##      erro de "unit inexistente" no log da instalação
+## [E7 → E200 F3] post-install do Archcraft: tira da lista de serviços
+##      habilitados os que a Elite debloatou (avahi-daemon segue fora —
+##      a descoberta de impressoras vive no cups-filters quando pedida).
+##      O cups.service SAIU da lista vedada: a impressão VOLTOU pela
+##      forma final §4 — mas SOB SOCKET (cups.socket no bloco E200
+##      adiante: NUNCA cups.service, 0 MB em repouso).
 ELITE_PIS="/usr/bin/chrooted_post_install.sh"
 if [[ -f "$ELITE_PIS" ]]; then
     sed -i -e "s/'cups.service'//" -e "s/'avahi-daemon.service'//" "$ELITE_PIS"
@@ -494,19 +497,14 @@ if command -v pacman >/dev/null 2>&1; then
     fi
 fi
 
-## [E14] v1.5 — gufw/ufw FORA (spec do dono: bloatware). O upstream
-##       archcraft lista ufw+gufw no packages.x86_64 E habilita
-##       ufw.service no boot (multi-user.target.wants/ufw.service).
-##       O apply-overlay [7] já derruba o symlink do wants no PROFILE;
-##       este bloco varre o que porventura existir no chroot final e
-##       remove os pacotes com seus órfãos (se algum outro pacote os
-##       puxar de volta, a remoção falha segura e o NoDisplay do gufw
-##       — overlay — esconde o atalho).
-rm -f /etc/systemd/system/multi-user.target.wants/ufw.service
-if command -v pacman >/dev/null 2>&1; then
-    pacman -Rns --noconfirm gufw ufw 2>/dev/null \
-        || echo "ELITE E14: gufw/ufw não removíveis (dependência?) — serviço derrubado, atalho oculto via NoDisplay" >&2
-fi
+## [E14 → E200 F3] A REVERSÃO CONSCIENTE DA FORMA FINAL §4: o ufw/gufw
+##       VOLTA LIMPO (a E14 de era removia o par porque o upstream o
+##       entregava com o serviço de fábrica; a dose devolve o par do
+##       jeito da casa: ufw.service habilitado — oneshot, veste as
+##       regras no boot e MORRE, netfilter no kernel, 0 MB RAM — com a
+##       política deny incoming / allow outgoing; a GUI gufw mora na
+##       porta craft-root-gui do menu). O bloco -Rns de era morreu: o
+##       pacote ESTÁ na ISO agora (packages.add da dose).
 
 ## [E115] — O CHAVEIRO FORA DO LIVE E DA ISO (a palavra do dono: 'nem era
 ##       para ter esse chaveiro'). O gnome-keyring é o daemon da API
@@ -682,9 +680,11 @@ fi
 
 ## [E18] v2.3.2 — HIGIENE DO post_install UPSTREAM (log do Calamares do
 ##      dono, 25/out — três ruídos que se repetem EM TODA instalação):
-##   a) "Failed to enable unit: Unit ufw.service does not exist" — o
-##      script upstream habilita ufw, mas o ufw SAIU da ISO (E14, spec do
-##      dono). Mesma cura do E7 (cups/avahi): some da lista de units.
+##   a) [E200 F3] A CURA DA ERA MORREU (o ufw VOLTOU à ISO pela forma
+##      final §4: o script upstream habilita ufw.service e o pacote
+##      EXISTE de novo — o sed vedado de era saiu junto com a E14; a
+##      habilitação do upstream agora é BEM-VINDA, o cinto E200 adiante
+##      reafirma o wants com a política da casa).
 ##   b) "error: target not found: nvidia-open" — o caminho "sem NVIDIA"
 ##      tenta remover o pacote 'nvidia-open' (nome pré-compilado do
 ##      kernel stock, packages.remove v1.1); o real da Elite é
@@ -698,10 +698,6 @@ ELITE_PIS="/usr/bin/chrooted_post_install.sh"
 ELITE_PIL="/usr/bin/post_install.sh"
 for _pis in "$ELITE_PIS" "$ELITE_PIL"; do
     [[ -f "$_pis" ]] || continue
-    if grep -q "'ufw.service'" "$_pis"; then
-        sed -i "s/'ufw.service'//g" "$_pis"
-        echo "E18a: ufw.service fora da lista de units do post_install ($(basename "$_pis")) — o pacote saiu no E14"
-    fi
     if grep -qE 'nvidia-open([^-a-zA-Z0-9_]|$)' "$_pis"; then
         sed -i -E 's/nvidia-open([^-a-zA-Z0-9_]|$)/nvidia-open-dkms\1/g' "$_pis"
         echo "E18b: nvidia-open → nvidia-open-dkms no post_install ($(basename "$_pis")) — nome real do pacote"
@@ -935,23 +931,53 @@ for _e24_u in wpa_supplicant.service lvm2-monitor.service; do
         "/etc/systemd/system/sysinit.target.wants/$_e24_u" 2>/dev/null || true
 done
 echo "E24: wpa_supplicant/lvm2-monitor FORA do boot da Live (o ConnMan ativa o wpa por demanda — E195 T2; a Live não tem LVM)"
-# E195 T2 — O CONNMAN É O DONO DO LINK NA NASCENÇA (o NetworkManager
-# saiu da ISO inteira — packages.remove; o pacstrap instalou o connman
-# do packages.add): o wants do multi-user veste ELE (o ln -sf direto é
-# a lei do build sem PID 1; o NM-wait-online de cima segue MASCARADO —
-# história, o serviço dele nem existe mais aqui).
-if [ -e /usr/lib/systemd/system/connman.service ] || [ -e /lib/systemd/system/connman.service ]; then
-    _e195_cm=""
-    for _e195_p in /usr/lib/systemd/system/connman.service /lib/systemd/system/connman.service; do
-        [ -e "$_e195_p" ] && _e195_cm="$_e195_p" && break
-    done
-    if [ -n "$_e195_cm" ]; then
+# E195 T2 → E200 F2 — A REDE NATIVA VESTE A NASCENÇA (o ConnMan aposenta
+# COM o NetworkManager: a pilha 100% userspace-do-systemd assume — o iwd
+# é o rádio, o networkd veste o link, o resolved veste o DNS; o ln -sf
+# direto é a lei do build sem PID 1). O connman.service NUNCA entra no
+# wants (a remoção idempotente garante que o fóssil de era não renasça
+# no boot da Live); o wpa_supplicant segue FORA (o iwd é o supplicant).
+for _e200_p in systemd-networkd.service systemd-resolved.service iwd.service ufw.service; do
+    for _e200_base in /usr/lib/systemd/system /lib/systemd/system; do
+        [ -e "${_e200_base}/${_e200_p}" ] || continue
         mkdir -p /etc/systemd/system/multi-user.target.wants
-        ln -sfn "$_e195_cm" /etc/systemd/system/multi-user.target.wants/connman.service
-        rm -f /etc/systemd/system/multi-user.target.wants/NetworkManager.service 2>/dev/null || true
-        echo "E195: connman.service ENABLED na nascença (o dono do link — net.connman no system bus; o NM sai do wants junto)"
+        ln -sfn "${_e200_base}/${_e200_p}" "/etc/systemd/system/multi-user.target.wants/${_e200_p}"
+        echo "E200: ${_e200_p} ENABLED na nascença (a pilha nativa da casa)"
+        break
+    done
+done
+unset _e200_p _e200_base
+# o fóssil de era (connman/NM/wpa no wants) nunca renasce no boot
+for _e200_r in connman.service NetworkManager.service wpa_supplicant.service NetworkManager-wait-online.service; do
+    rm -f "/etc/systemd/system/multi-user.target.wants/${_e200_r}" 2>/dev/null || true
+done
+unset _e200_r
+# E200 F3 — A IMPRESSÃO POR SOCKET (NUNCA cups.service — 0 MB em repouso:
+# o systemd ENGRAZA o daemon na primeira impressão e o mata no idle;
+# o resolved precisa do link do resolv.conf para os DNS da rede)
+if [ -e /usr/lib/systemd/system/cups.socket ] || [ -e /lib/systemd/system/cups.socket ]; then
+    _e200_cs=""
+    for _e200_p in /usr/lib/systemd/system/cups.socket /lib/systemd/system/cups.socket; do
+        [ -e "$_e200_p" ] && _e200_cs="$_e200_p" && break
+    done
+    if [ -n "$_e200_cs" ]; then
+        mkdir -p /etc/systemd/system/sockets.target.wants
+        ln -sfn "$_e200_cs" /etc/systemd/system/sockets.target.wants/cups.socket
+        rm -f /etc/systemd/system/multi-user.target.wants/cups.service 2>/dev/null || true
+        echo "E200: cups.socket ENABLED na nascença (socket activation — NUNCA cups.service)"
     fi
-    unset _e195_cm _e195_p
+    unset _e200_cs _e200_p
+fi
+# E200 F3 — O RESOLV.CONF DO RESOLVED (o systemd-resolved veste o DNS:
+# o stub 127.0.0.53 é o endereço canônico; o link idempotente cobre o
+# chão que o pacote veste por preset)
+ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || true
+# E200 F3 — A POLÍTICA DO FIREWALL NA CARNE (o ufw nasce ARMADO: deny
+# incoming / allow outgoing — o default do ufw é a política da casa; o
+# --force é idempotente e cala a pergunta interativa do chroot)
+if command -v ufw >/dev/null 2>&1; then
+    ufw --force enable >/dev/null 2>&1 || true
+    echo "E200: ufw ARMADO (deny incoming / allow outgoing — netfilter no kernel)"
 fi
 if [ -e /usr/lib/systemd/system/coolercontrold.service ] || [ -e /lib/systemd/system/coolercontrold.service ]; then
     rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true

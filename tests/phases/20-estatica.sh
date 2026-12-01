@@ -86,7 +86,11 @@ unset _nao_residente
 # ══ O PACOTE (as ferramentas dedicadas da diretriz, o debloat) ══
 # 2.0 Fase 2 — o swayidle APOSENTOU (a vigília é do elite-daemon nativo)
 PKG="elite/packages.add"
-for p in connman blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers brave-origin cliphist swayosd lxqt-policykit; do
+# E200 F2/F3 — A SUÍTE OFICIAL DA AUDITORIA (os mirrors falaram: o
+# connman/cmst/iwgtk são AUR-only e o brave-origin aposentou na E199 —
+# a família de [extra]/[cachyos] veste a dose: pilha de rede nativa,
+# firewall, impressão por socket e as ferramentas dedicadas do menu)
+for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit ufw gufw cups cups-filters system-config-printer simple-scan sane-airscan file-roller resources gnome-disk-utility yay; do
     file_line_exact "packages.add: a ferramenta dedicada $p" "$PKG" "$p"
 done
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
@@ -99,6 +103,51 @@ file_line_absent "packages.add: o hyprpolkitagent NÃO volta (o polkit é ÚNICO
 file_line_exact "packages.remove: o xorg-server aposentado (o greeter veste wayland — E151)" "elite/packages.remove" 'xorg-server'
 file_line_exact "packages.remove: o udiskie APOSENTADO de verdade (E190 T4 — o automount é evento do daemon)" "elite/packages.remove" 'udiskie'
 file_line_exact "packages.remove: o hyprpolkitagent aposentado (o lxqt-policykit é o ÚNICO)" "elite/packages.remove" 'hyprpolkitagent'
+
+# ══ E200 F2/F3 — OS CONTRATOS DO FECHAMENTO (a reconciliação da       ══
+# ══ auditoria dos mirrors: zero esquizofrenia add∩remove, a suíte     ══
+# ══ completa presente, o cups por socket e os reis de era vedados)    ══
+# ZERO INTERSEÇÃO add∩remove (a esquizofrenia que a porteira caça: um
+# nome NAS DUAS listas é a dose prometendo e removendo o mesmo pacote)
+_e200_inter=$(comm -12 <(grep -E '^[a-z0-9][a-z0-9._+-]*\+?-[0-9]' /dev/null 2>/dev/null; grep -E "^[a-z0-9][a-z0-9._+-]*$" "$PKG" | sort -u) \
+    <(grep -E "^[a-z0-9][a-z0-9._+-]*$" "elite/packages.remove" | sort -u))
+if [ -z "$_e200_inter" ]; then
+    t_ok "porteira E200: ZERO interseção packages.add ∩ packages.remove (nenhum pacote prometido e removido na mesma dose)"
+else
+    t_fail "porteira E200: ZERO interseção packages.add ∩ packages.remove" "na AMBAS as listas: $_e200_inter"
+fi
+unset _e200_inter
+# A SUÍTE COMPLETA PRESENTE (os mestres da pilha nativa + a regra polkit)
+file_exists "suíte E200: o main.conf do iwd na árvore (o rádio sem DHCP — o networkd é o dono do IP)" "elite/airootfs/etc/iwd/main.conf"
+file_exists "suíte E200: o 20-wired.network na árvore (TODO fio com DHCP+RA)" "elite/airootfs/etc/systemd/network/20-wired.network"
+file_exists "suíte E200: o 25-wireless.network na árvore (TODO rádio — o par do iwd)" "elite/airootfs/etc/systemd/network/25-wireless.network"
+file_exists "suíte E200: a regra polkit da rede (o networkctl sem senha no wheel)" "elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules"
+# os alvos importados precisam existir quando file_exists não cobre chaves — o ufw.conf é arquivo:
+[ -f "elite/airootfs/etc/ufw/ufw.conf" ] && t_ok "suíte E200: o ufw.conf da casa na árvore (ENABLED=yes — o interruptor do oneshot)" \
+    || t_fail "suíte E200: o ufw.conf da casa na árvore" "inexistente: elite/airootfs/etc/ufw/ufw.conf"
+# CUPS POR SOCKET, NUNCA cups.service (0 MB em repouso — a forma final)
+file_has "customize E200: o cups.socket veste a NASCENÇA (socket activation — a impressora acorda na primeira página)" "elite/fragments/elite-customize.sh" 'sockets.target.wants/cups.socket'
+file_has "customize E200: o cups.service PROIBIDO no wants (NUNCA o daemon vivo de fábrica)" "elite/fragments/elite-customize.sh" 'rm -f /etc/systemd/system/multi-user.target.wants/cups.service'
+# OS REIS DE ERA VEDADOS NO BOOT (connman/NM/wpa — um supplicant só: o iwd)
+file_has "customize E200: o connman.service FORA do wants da nascença (o fóssil de era nunca renasce no boot)" "elite/fragments/elite-customize.sh" 'for _e200_r in connman.service NetworkManager.service'
+# A POLÍTICA DO FIREWALL NA CARNE (deny incoming / allow outgoing)
+file_has "customize E200: o ufw ARMADO na nascença (a política da casa — idempotente pelo --force)" "elite/fragments/elite-customize.sh" 'ufw --force enable'
+# OS REMOVIDOS DA DOSE (packages.remove com voz — a lista da tarefa E200)
+for _e200_v in connman cmst wpa_supplicant xarchiver; do
+    file_line_exact "porteira E200: o rei de era $_e200_v vedado da ISO (packages.remove — a auditoria sepulta)" "elite/packages.remove" "$_e200_v"
+done
+unset _e200_v
+# O MENU VESTE AS FERRAMENTAS DEDICADAS (entradas curtas ≤ 16 — a lei E136)
+file_has "menu E200: Monitor abre o resources (o retrato GTK4 de processos/memória/GPU)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="resources"'
+file_has "menu E200: Discos abre o gnome-disks (o gerenciador de [extra] — o rótulo curto)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="gnome-disks"'
+file_has "menu E200: Firewall abre o gufw pela porta craft-root-gui (o fio do dono de sempre)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui gufw"'
+file_has "menu E200: Impressoras abre o system-config-printer (a GUI de [extra] da linha de impressão)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="system-config-printer"'
+file_has "menu E200: Scanner abre o simple-scan (a GUI de [extra] com o sane-airscan por trás)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="simple-scan"'
+# O CRAFT-EXTRACT NUNCA MORRE POR DIÁLOGO (a pendência E199 fechada)
+file_has "bin E199 F4: o zenity é OPCIONAL no craft-extract (a extração sem diálogo corre com o log de sempre)" "$AIROOTFS/usr/local/bin/craft-extract" 'TEM_GUI=1'
+# A REDE NA BARRA FALA A LÍNGUA NOVA (iwctl/networkctl — o direito E200)
+file_has "bar E200: o direito do wifi alterna o RÁDIO pelo iwctl (set-property Powered — a placa e o LED)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo])'
+file_has "bar E200: o direito do cabo alterna o LINK pelo networkctl (up/down — a action polkit da casa)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["networkctl", verbo, &iface])'
 file_has "packages.remove: os legados i3-wm/feh/openbox/i3status vedados (a faxina E151)" "elite/packages.remove" 'feh'
 file_line_exact "packages.remove: o swayidle aposentado (a vigília é do daemon)" "elite/packages.remove" 'swayidle'
 file_line_exact "packages.remove: o craft-toplevel aposentado (o C de 3 gerações)" "elite/packages.remove" 'craft-toplevel'
@@ -247,8 +296,11 @@ file_has "bar E195-b T1: a TROCA veste o net-mode e o ícone NA HORA (Msg::NetMo
 file_has "bar E195-b T1: o TOAST ÚNICO da rede (notify-send -r 9102 — cliques repetidos não empilham cartões no swaync)" "crates/craft-bar-rs/src/ui.rs" '"9102",'
 file_has "bar E195-b T1: o ícone é do MEIO SELECIONADO (cabo ethernet/wifi — aceso no vivo, opaco no resto; a prioridade veste na CHEGADA do fio)" "crates/craft-bar-rs/src/state.rs" 'fn icone_rede_modo'
 file_has "bar E195-b T1: o juízo da PRIORIDADE AO CABO (o modo de quem acordou — cabo vence, sem cabo o sem fio veste)" "crates/craft-bar-rs/src/state.rs" 'fn modo_preferido'
-file_has "bar E195-b T1: o parser do serviço ethernet do connmanctl services (o direito/troca do CABO conecta e desconecta o SERVIÇO do fio)" "crates/craft-bar-rs/src/state.rs" 'fn servico_ethernet'
-file_has "bar E195-b T1: o parser da TECNOLOGIA e do Connected (rig de um meio só avisa no toast — o estado não quebra)" "crates/craft-bar-rs/src/state.rs" 'fn conectado_da_tecnologia'
+# E200 F2 — OS PARSERS DO connmanctl MORRERAM COM O CONNMAN (o estado
+# da barra agora vem EXCLUSIVAMENTE do bus: o ouvidor iwd/networkd do
+# daemon publica o EstadoRede por evento — zero fork de CLI no assento)
+file_has "bar E200: o juízo do modo preferido veste o EstadoRede do bus (a prioridade do meio sem parser de CLI)" "crates/craft-bar-rs/src/state.rs" 'fn modo_preferido'
+file_has "bar E200: o tooltip da rede fala iface/rede/IP pelo EstadoRede publicado (a foto do daemon — zero censo local)" "crates/craft-bar-rs/src/state.rs" 'fn tooltip_rede'
 file_has "bar E195-b T2: o scroll do BLUETOOTH conecta/desconecta o ÚLTIMO PAREADO (toast único -r 9104 com o nome)" "crates/craft-bar-rs/src/ui.rs" 'fn troca_device_bluetooth'
 file_has "bar E195-b T2: o parser do device do bluetoothctl (o MAC e o nome — a porta dos testes do scroll)" "crates/craft-bar-rs/src/state.rs" 'fn primeiro_device'
 file_has "bar E195-b T2: o scroll do MODO DE JOGO alterna o PERFIL DE ENERGIA (powerprofilesctl quando disponível — toast único -r 9105)" "crates/craft-bar-rs/src/ui.rs" 'fn troca_perfil_energia'
@@ -258,12 +310,12 @@ file_has "bar E195-b T2: o scroll da MÍDIA com debounce de 300ms (a simetria do
 file_has "bar E195-b T2: o ganho do MIC no passo de 5% (a simetria com a saída — o 3% de era era meio-gesto)" "crates/craft-bar-rs/src/ui.rs" 'dy < 0.0, 5, "@DEFAULT_AUDIO_SOURCE@"'
 file_has "docs E195-b T4: o REGISTRO VIVO do 1.0-113 na constituição (E195 + E195-b no MESMO número — o precedente do clobber na testing)" "AGENTS.md" 'Dose 1.0-112 → 1.0-113'
 file_has "docs E195-b T4: a seção E195-b no doc de release (a rede inteligente, os 3 gestos, a auditoria e o rustdoc no MESMO 113 — quarentena: o histórico 1.0-001..114 mora no docs/archive/releases)" "docs/archive/releases/1.0-113.md" '## E195-b — O Complemento'
-file_has "docs E195-b T4: o README reflete a arquitetura FINAL (ConnMan na porta — o iwgtk de era saiu)" "README.md" 'connman-gtk'
+file_has "docs E200: o README reflete a arquitetura FINAL da rede (a pilha nativa iwd + systemd-networkd na porta — o ConnMan de era saiu)" "README.md" 'iwd + systemd-networkd + systemd-resolved'
 file_has "docs E195-b T4 → E198 T1: o Btrfs Assistant no README do Snapshots (o par do snapper — ZERO código próprio na ponta, nascido na MESMA dose)" "README.md" 'Btrfs Assistant'
 file_has "docs E195-b T4: o núcleo puro da barra documentado em rustdoc (a lei do degrau — o módulo //!)" "crates/craft-bar-rs/src/state.rs" '//! O NÚCLEO PURO da barra'
 file_has "docs E195-b T4: a fundação documentada em rustdoc (os contratos que cruzam o bus.sock)" "crates/elite-core/src/lib.rs" '//! elite-core'
 file_has "net: o toggle de 1 clique do jogo veste o MESMO motor do CLI (governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
-file_has "bar E195-b: o direito da rede alterna APENAS O MEIO SELECIONADO (wifi liga/desliga o rádio · ethernet conecta/desconecta o SERVIÇO do fio)" "crates/craft-bar-rs/src/ui.rs" 'fn alterna_rede_connman(modo: NetMode)'
+file_has "bar E200 F2: o direito da rede alterna o MEIO SELECIONADO (wifi liga/desliga o RÁDIO pelo iwctl · ethernet o LINK pelo networkctl — a regra polkit 50 veste o wheel)" "crates/craft-bar-rs/src/ui.rs" 'fn alterna_rede(modo: NetMode, rede: EstadoRede)'
 file_has "bar: a sessão é O endereço único de Bloquear/Encerrar (o dedupe da diretriz)" "crates/craft-bar-rs/src/ui.rs" '("Encerrar sessão", &["craft-logout"][..])'
 file_has "bar: o ícone por NOME GTK (o glifo Nerd quebrado morre)" "crates/craft-bar-rs/src/ui.rs" 'audio-volume-high-symbolic'
 file_has "bar: o juízo do ícone de volume pelo estado (o núcleo nomeia)" "crates/craft-bar-rs/src/state.rs" 'audio-volume-muted-symbolic'
@@ -417,7 +469,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 116 (elite-system 1.0-116 — O HOTFIX DE BANCADA: as seis curas do dump da 1.0-115 — o btrfs-assistant do Snapshots, o connman-gtk de fonte pinada, o modo de jogo e o calendário honestos, o MPRIS que não some na pausa, a dock colada com o brave-origin mapeado e a higiene da top bar + o chaveiro .gpg; lei E41 no MESMO commit)" "$BS" 'pkgrel=116'
+file_has "build.sh: o pkgrel da dose é 118 (elite-system 1.0-118 — O FECHAMENTO E200: a suíte oficial fecha com o firefox de [extra], o yay do [cachyos] e a rede nativa iwd + systemd-networkd — os builds PKGBUILD externos aposentam do CI, a impressão volta por socket, o firewall veste a política da casa e as ferramentas dedicadas ganham o menu; lei E41 no MESMO commit)" "$BS" 'pkgrel=118'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -496,38 +548,38 @@ file_has "bluetooth: o Powered do adaptador no D-Bus nativo (o ícone nasce cert
 #      do princípio 2: interface de rede é ferramenta da COMUNIDADE —
 #      o wrapper caseiro, o nm-connection-editor, o nmcli e o
 #      last-net.state de era saíram da árvore no mesmo gesto)
-file_has "bar E195: o clique abre a porta ÚNICA (connman-gtk com a queda connmanctl/foot — nunca popover caseiro)" "crates/craft-bar-rs/src/ui.rs" 'connman-gtk'
+file_has "bar E200 F2: o clique abre a porta ÚNICA (elite-abre-rede com o iwgtk e a queda iwctl/foot — nunca popover caseiro)" "crates/craft-bar-rs/src/ui.rs" 'iwgtk'
 file_hasnt "bar E195: o LANÇAMENTO do craft-net NÃO VOLTA (o wrapper caseiro morreu — a porta é da comunidade)" "crates/craft-bar-rs/src/ui.rs" 'Command::new("craft-net")'
 file_hasnt "bar E195: o FORK do nmcli NÃO VOLTA na barra (o NetworkManager saiu inteiro da casa)" "crates/craft-bar-rs/src/ui.rs" 'Command::new("nmcli")'
 file_hasnt "bar E195: o last-net.state de era NÃO VOLTA (o par de device/conexão era do NM)" "crates/craft-bar-rs/src/ui.rs" 'last-net.state'
 file_has "bar E195: o toggle da rede fala powered do connmanctl (a foto do gesto — nunca belt)" "crates/craft-bar-rs/src/ui.rs" 'connmanctl'
-file_has "bar E195: o parser do powered da tecnologia mora no NÚCLEO PURO (state.rs — testável sem gui)" "crates/craft-bar-rs/src/state.rs" 'pub fn powered_da_tecnologia'
+file_has "bar E200: o juízo do meio vivo mora no NÚCLEO PURO (state.rs — testável sem gui, o EstadoRede do bus é a única fonte)" "crates/craft-bar-rs/src/state.rs" 'fn modo_vivo'
 file_has "bar E195: o gesto da rede notifica no swaync (a confirmação da diretriz de sempre)" "crates/craft-bar-rs/src/ui.rs" '"Elite · Rede"'
 file_hasnt "core E195: o módulo rede.rs de era NÃO VOLTA (o julgamento mora no ouvidor ConnMan do daemon)" "crates/elite-core/src/lib.rs" 'pub mod rede'
 file_has "daemon E195: o ouvidor é o net.connman no system bus (o censo nasce no arranque, cada sinal vale censo novo)" "crates/elite-daemon/src/network.rs" 'net.connman'
-file_has "daemon E195: o censo lê os GetServices do Manager (a ordem de prioridade DELE)" "crates/elite-daemon/src/network.rs" 'GetServices'
-file_has "daemon E195: o juízo puro veste o estado online/ready (o trânsito de conexão nunca veste ícone)" "crates/elite-daemon/src/network.rs" 'fn estado_vivo'
-file_has "daemon E195: o IPv4/Ethernet dict do serviço vira a FOTO do tooltip (interface e IP)" "crates/elite-daemon/src/network.rs" 'fn campo_do_dict'
-file_has "bin E195: a porta única elite-abre-rede (connman-gtk → connmanctl no foot de queda honesta)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'exec connman-gtk'
-file_has "bin E195: a queda honesta é o connmanctl OFICIAL no foot (a MESMA ferramenta da comunidade)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'exec foot -T Redes -e connmanctl'
+file_has "daemon E200 F2: o censo lê os LINKS do systemd-networkd (ListLinks — a foto do link é do dono do IP)" "crates/elite-daemon/src/network.rs" 'links_do_networkd'
+file_has "daemon E200 F2: o juízo puro veste o link routable do networkd (o estado operacional é do dono do link)" "crates/elite-daemon/src/network.rs" 'fn julga_links'
+file_has "daemon E200 F2: a FOTO do Wi-Fi nasce do ObjectManager do iwd (a Station viva — estado e SSID)" "crates/elite-daemon/src/network.rs" 'fn foto_wifi_iwd'
+file_has "bin E200 F2: a porta única elite-abre-rede (iwgtk → iwctl no foot de queda honesta — a ferramenta da comunidade nas duas portas)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'exec iwgtk'
+file_has "bin E200 F2: a queda honesta é o iwctl OFICIAL do iwd no foot (a MESMA ferramenta da comunidade)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'exec foot -T Redes -e iwctl'
 file_hasnt "tree E195: o craft-net.rs NÃO VOLTA (o bin morreu com o wrapper)" "crates/craft-tools/src/bin" 'craft-net.rs'
 file_hasnt "toml E195: o [[bin]] craft-net NÃO VOLTA na esteira" "crates/craft-tools/Cargo.toml" 'name = "craft-net"'
 file_hasnt "tree E195: o override nm-connection-editor.desktop NÃO VOLTA (o editor de NM morreu com ele)" "elite/airootfs/usr/local/share/applications" 'nm-connection-editor.desktop'
 file_hasnt "tree E195: o craft-net.desktop NÃO VOLTA na gaveta" "elite/airootfs/usr/local/share/applications" 'craft-net.desktop'
 # E195 T2 — a TRANSIÇÃO nos ganchos: connman enabled, NM disabled,
 # sobe na hora quando nenhum NM segura o link; fósseis da gaveta colhidos
-file_has "hook E195: a transição da rede veste na TRANSAÇÃO (connman ENABLED no wants)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'multi-user.target.wants/connman.service'
-file_has "hook E195: o NetworkManager sai do wants do boot (UM dono de rede só)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'NetworkManager.service DESABILITADO'
-file_has "hook E195: o connman SOBE NA HORA quando nenhum NM segura o link (nunca dois dhcp na interface)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'connman.service SUBIU na hora'
+file_has "hook E200 F2: a pilha nativa veste na TRANSAÇÃO (networkd/resolved/iwd/ufw no wants — o loop nomeia os QUATRO)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _e200_u in systemd-networkd.service systemd-resolved.service'
+file_has "hook E200 F2: o HANDOVER SEM QUEDA na transação (a pilha sobe primeiro, o dono de era desce depois — a rede nunca cai)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'HANDOVER COMPLETO'
+file_has "hook E200 F2: os fósseis de era saem do wants na transação (connman/NM/wpa — um supplicant só: o iwd)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _e200_r in connman.service NetworkManager.service'
 file_has "hook E195: os FÓSSEIS da gaveta de era colhidos na transação (craft-net/nm-connection-editor)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _fossil in craft-net.desktop nm-connection-editor.desktop'
-file_has "hook E195: a dose de upgrade veste o MESMO cinto (o wants do connman + os fósseis)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'multi-user.target.wants/connman.service'
-file_has "hook E195: a stack do NM entra no debloat da transação (com o veredito de dependente de sempre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'networkmanager network-manager-applet iwgtk'
+file_has "hook E200 F2: a dose de upgrade veste o MESMO cinto (os mestres iwd/networkd + os wants da pilha — o loop dos QUATRO)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _e200_u in systemd-networkd.service systemd-resolved.service'
+file_has "hook E200 F2: a stack de era entra no debloat da transação (connman/cmst/wpa junto do NM — o juízo de dependente de sempre; o iwgtk NÃO está: porta opcional do dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-origin connman-gtk connman cmst wpa_supplicant'
 # E195 T2 — o pacote: connman de repo oficial entra, a stack NM sai
-file_line_exact "pkg E195: o connman de [extra] entra na ISO (o dono novo do link)" "$PKG" 'connman'
+file_line_exact "pkg E200 F2: o iwd de [extra] entra na ISO (o Supplicant Wi-Fi da casa — a pilha nativa)" "$PKG" 'iwd'
 file_line_exact "pkg E195: o NetworkManager sai da ISO INTEIRO (packages.remove com voz)" "elite/packages.remove" 'networkmanager'
 file_line_exact "pkg E195: o applet do NM sai junto" "elite/packages.remove" 'network-manager-applet'
-file_line_exact "pkg E195: o iwgtk da stack de era sai junto (não fala ConnMan)" "elite/packages.remove" 'iwgtk'
-file_has "depends E195→E198: o connman é depends= do elite-system (a rede chega na MESMA transação da dose; E198: o btrfs-assistant do Snapshots e o connman-gtk de fonte pinada juntos)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant connman-gtk)'
+file_line_absent "pkg E200 F2: o iwgtk NÃO é removido (AUR-only pela auditoria: PORTA OPCIONAL via yay — a higiene nunca promete remover o que o dono pode querer)" "elite/packages.remove" 'iwgtk'
+file_has "depends E200 F2/F3: a pilha nativa + a suíte da forma final são depends= do elite-system (tudo na MESMA transação da dose — a reconciliação da auditoria dos mirrors)" ".ci/build.sh" 'btrfs-assistant iwd ufw gufw cups cups-filters system-config-printer'
 file_has "container E195: o cinto do canal instala o connman (o nm-applet de era sai do container)" ".ci/build.sh" 'connman'
 file_hasnt "build E195: o network-manager-applet NÃO VOLTA no cinto do canal" ".ci/build.sh" 'network-manager-applet'
 # 1.0-108 — A EVIDÊNCIA DO RIG 1.0-107.3: o botão Aplicativos abria o
@@ -852,7 +904,7 @@ file_absent "automount: a regra udev 91 de era APOSENTOU (o udiskie é o dono)" 
 file_absent "automount: a unit oneshot de era APOSENTOU" "$AIROOTFS/etc/systemd/system/elite-automount@.service"
 file_absent "automount: o helper elite-automount de era APOSENTOU (nada de fóssil na árvore)" "$AIROOTFS/usr/local/bin/elite-automount"
 file_has "post-upgrade: os fósseis do par udev de era COLHIDOS na dose (com voz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'fóssil de era $_fossil_automount'
-file_has "post-transaction: o debloat na lista nova com o udiskie E a stack do NM (E190 T4 + E195 T2 — o bloco mora NO hook com o db.lck solto)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _deb in waybar gpsd udiskie networkmanager network-manager-applet iwgtk; do'
+file_has "post-transaction: o debloat na lista E200 com o udiskie E a stack de era INTEIRA (connman/cmst/wpa/xarchiver junto do NM — o bloco mora NO hook com o db.lck solto; o iwgtk FORA: porta opcional)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-origin connman-gtk connman cmst wpa_supplicant'
 file_has "daemon: o udiskie segue FORA da fila do supervisor (o autostart é o dono)" "crates/elite-daemon/src/supervise.rs" 'RESIDENTES_DEFAULT'
 file_hasnt "daemon: o residente udiskie não volta à fila (o arranque limpo é o dono)" "crates/elite-daemon/src/supervise.rs" '("udiskie",'
 file_has "daemon: a mordaca do autostart duplicado do agente (Hidden=true por usuário)" "crates/elite-daemon/src/supervise.rs" 'entrega_mordaca_polkit'
@@ -1080,7 +1132,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E195→E198: o depends da dose (o fastfetch do card + o connman do link; E198: o btrfs-assistant + o connman-gtk)" ".ci/build.sh" 'depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch connman btrfs-assistant connman-gtk)'
+file_has "pkg E200: o depends da dose (a suíte da forma final inteira — o firefox de [extra] e o yay do [cachyos] na MESMA transação)" ".ci/build.sh" 'resources gnome-disk-utility'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1267,7 +1319,7 @@ file_has "idle E191: o SUSPEND_MIN veste o MESMO pipeline do verbo (o tipo-2 cha
 file_has "bar E191: o clique esquerdo do jogo é o TOGGLE (o motor do CLI: governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
 file_hasnt "bar E191: o menu do craft-pick NÃO volta como porta do jogo" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "menu"])'
 file_has "bar E191: o assento do jogo vive SEMPRE (OFF neutro — o tooltip veste o estado real)" "crates/craft-bar-rs/src/ui.rs" 's.btn_game.set_visible(true)'
-file_has "css E194: o ícone OFF do jogo é BRANCO NÍTIDO (a diretriz do interruptor: branco OFF · o roxo @elite-accent veste o .on ligado)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text-bright; }'
+file_has "css E194→E199 F2: o ícone OFF do jogo veste o TOM UNIFORME dos assentos (@elite-text — a bancada pediu o tom dos ícones de Áudio/Mic/Energia no repouso; o .on ligado segue o acento pela regra genérica)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text; }'
 # T3 — Os menus ancorados, sem foco branco e com origem:
 file_has "menu E191: can-focus=false nos itens (o Enter acidental nunca dispara; o teclado segue das janelas)" "crates/craft-bar-rs/src/ui.rs" 'btn.set_focusable(false)'
 file_has "menu E191: o outline de :focus do #menuwin MORRE (o #pickwin conserva o seu — o filtro precisa)" "crates/elite-core/assets/theme.css" '#menuwin button:focus,'
@@ -1431,7 +1483,7 @@ file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiro
 # direto no clique, o estado POR EVENTO do ouvidor ConnMan do daemon):
 file_has "rede E194/E195: o ícone LÊ a conexão ativa (.vivo iluminado · .apagado offline — a gramática R6)" "crates/elite-core/assets/theme.css" '#netbtn.vivo image'
 file_has "rede E194/E195: a FOTO COMPLETA no contrato (iface + IP com serde default — o fio tolera o daemon velho)" "crates/elite-core/src/lib.rs" 'pub ip: Option<String>'
-file_has "rede E195: o censo do daemon coleta a interface e o IPv4 do SERVIÇO ConnMan (o tooltip fala os três)" "crates/elite-daemon/src/network.rs" 'fn campo_do_dict'
+file_has "rede E200: o censo do daemon coleta a interface e o IPv4 do LINK do networkd (o tooltip fala os três)" "crates/elite-daemon/src/network.rs" 'fn parse_describe_link'
 # E195 T5 — A CURA DA TOP BAR (as evidências do dump: o 255 no volume,
 #      a pílula piscando nas transições, o glifo alien e o espaçador largo)
 file_has "audio E195: o VOLUME REAL pelo wpctl no publica (o 255 de era era o pactl '%' multiplicado por 100 de novo)" "crates/elite-daemon/src/audio.rs" 'fn foto_wpctl'
@@ -1458,7 +1510,7 @@ file_has "mpris E194: o label do contador na pílula (tabular-nums — os dígit
 file_has "mpris E194: o COLAPSO TOTAL sem mídia (o contêiner inteiro desce — nenhum espaço vivo entre jogo e volume)" "crates/craft-bar-rs/src/ui.rs" 's.player_tempo.set_visible(false);'
 # T6 — O MODO DE JOGO DE 1 CLIQUE REAL (o glifo nítido, o toast sem spam):
 file_has "jogo E194: o GAMEPAD nítido no assento (applications-games — o controle desenhado, não o glifo fino de input)" "crates/craft-bar-rs/src/ui.rs" 'applications-games-symbolic'
-file_has "jogo E194: o ícone BRANCO no OFF (a diretriz: branco OFF · roxo @elite-accent ON — o interruptor lê-se de longe)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text-bright; }'
+file_has "jogo E194→E199 F2: o ícone do jogo no OFF pelo TOM UNIFORME (@elite-text de sempre · roxo @elite-accent no ON — a bancada suavizou o branco do repouso)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text; }'
 file_has "jogo E194: o TOAST com ID fixo de SUBSTITUIÇÃO (notify-send -r — o clique nº 1 e o nº 10 vestem UMA nota, nunca uma pilha)" "elite/airootfs/usr/local/bin/craft-game" '-r "${NOTE_ID:-4711}"'
 # (o clique esquerdo DIRETO em craft-game toggle segue da E191 T2; o menu
 # NUNCA teve o item "Modo de jogo" — o interruptor é o ÚNICO endereço)
@@ -1532,26 +1584,30 @@ file_has "dock E194-b: o 2º direito NO MESMO ícone fecha NA HORA (o toggle con
 # ══ O LIMIAR DO GESTO, A DENYLIST DO YAD E O PAPEL HONESTO ══
 # A1 — A REDE FECHA O CICLO (main.conf curado, handover SEM reboot, wpa
 #      nunca mascarado, o limiar do scroll come o eco do trackpad):
-file_has "conf E196: o main.conf do ConnMan na árvore (a ethernet VENCE a preferência de rota)" "elite/airootfs/etc/connman/main.conf" 'PreferredTechnologies = ethernet,wifi'
-file_has "conf E196: os DOIS meios VIVEM (SingleConnectedTechnology false — o fio sai, o sem fio veste SEM queda de sessão)" "elite/airootfs/etc/connman/main.conf" 'SingleConnectedTechnology = false'
-file_has "conf E196: o hostname é do DONO (AllowHostnameUpdates false — o nome nunca espalha pelo DHCP)" "elite/airootfs/etc/connman/main.conf" 'AllowHostnameUpdates = false'
-file_has "conf E196: a BLACKLIST de VM no main.conf (docker/veth/virbr/vmnet NUNCA vestem o DHCP da casa)" "elite/airootfs/etc/connman/main.conf" 'NetworkInterfaceBlacklist = vmnet,vboxnet,virbr,ifb,ve-,vb-,docker,veth'
-file_has "build E196: o mestre connman NO CINTO do pacote (o /etc é do PACOTE connman — o cinto E150 entrega, nunca o install por cima)" ".ci/build.sh" 'usr/local/share/elite/connman/main.conf'
-file_has "build E196: a marca @cm_install@ no molde do PKGBUILD (o belt instala o mestre no pacote)" ".ci/build.sh" '@cm_install@'
+# E200 F2 — A SUÍTE NATIVA NA ÁRVORE (o main.conf do iwd com o DHCP
+# DESLIGADO — o networkd é o dono do IP; o par .network veste os DOIS
+# meios com DHCP+RA; a gramática de entrega é o cinto E150)
+file_has "conf E200: o main.conf do iwd com EnableNetworkConfiguration false (um dono por papel: o DHCP é do networkd)" "elite/airootfs/etc/iwd/main.conf" 'EnableNetworkConfiguration=false'
+file_has "conf E200: o 20-wired.network veste TODO fio (en* + eth* com DHCP v4/v6 e RA — o match de nome da casa)" "elite/airootfs/etc/systemd/network/20-wired.network" 'Name=en* eth*'
+file_has "conf E200: o 25-wireless.network veste TODO rádio (wl* — o iwd conecta, o networkd veste o lease)" "elite/airootfs/etc/systemd/network/25-wireless.network" 'Name=wl*'
+file_has "build E200: os mestres da rede nativa NO CINTO do pacote (iwd + networkd — o cinto E150 entrega, nunca o install por cima)" ".ci/build.sh" 'usr/local/share/elite/networkd/20-wired.network'
+file_has "build E200: a marca @net_install@ no molde do PKGBUILD (o belt instala os mestres no pacote)" ".ci/build.sh" '@net_install@'
 file_has "build E196: a marca @cm_rm@ no pre_install do molde (o cinto sai limpo na desinstalação)" ".ci/build.sh" '@cm_rm@'
-file_has "hook E196: a entrega E150 do main.conf na dose (AUSENTE nasce, DIVERGENTE renova com .bak ÚNICO — idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'main.conf do ConnMan RENOVADO'
+file_has "hook E200: a entrega E150 dos mestres na dose (AUSENTE nasce, DIVERGENTE renova com .bak ÚNICO — idempotente, o loop dos três)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'RENOVADO (cmp divergia do mestre'
 file_has "hook E196: o HANDOVER SEM REBOOT (o connman sobe PRIMEIRO, o NM vivo desce DEPOIS na MESMA dose — um dono de dhcp só)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'HANDOVER COMPLETO'
-file_has "hook E196: o wpa_supplicant DESMASCARADO na dose (a D-Bus activation do Wi-Fi nunca morre calada)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'DESMASCARADO'
+# E200 F2 — o wpa_supplicant APOSENTOU (o supplicant é o iwd; o
+# contrato veda a volta dele ao wants — nunca mask, o fóssil só sai)
+file_has "hook E200: o wpa_supplicant FORA do wants na dose (o supplicant da casa é o iwd — um só, nunca dois)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _e200_r in connman.service NetworkManager.service'
 file_has "hook E196: o alias D-Bus de era do NM sai do /etc/systemd/system (o cinto fecha sozinho no upgrade solto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'dbus-org.freedesktop.NetworkManager1.service'
 file_has "bar E196: o LIMIAR do gesto vestido NO handler (o eco fracionário ~0.1 do trackpad NÃO troca o meio)" "crates/craft-bar-rs/src/ui.rs" 'dy_de_gesto(dy)'
 file_has "bar E196: o LIMIAR é pub e testado no state (a fronteira abs >= 0.5 — a direção nunca decide)" "crates/craft-bar-rs/src/state.rs" 'pub fn dy_de_gesto'
 file_has "bar E196: o TETO de 10s do um_longo (aliado engasgado nunca pendura a worker thread)" "crates/craft-bar-rs/src/ui.rs" 'morto pelo teto de 10s'
-file_has "bar E196: o toast HONESTO do ConnMan morto (o 'ativado' de mentira morre — a voz nomeia o dono ausente)" "crates/craft-bar-rs/src/ui.rs" 'Sem resposta do ConnMan'
+file_has "bar E196→E200: o toast HONESTO da interface ausente (o 'ativado' de mentira morre — a voz nomeia a ausência, nunca dispara às cegas)" "crates/craft-bar-rs/src/ui.rs" 'Sem interface cabeada nesta máquina'
 file_has "tune E196: o alias rede aponta pra elite-abre-rede (o craft-net morto NÃO volta pelo verbos-2 nos rigs vivos)" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='elite-abre-rede'"
 file_hasnt "tune E196: o craft-net morto NÃO VOLTA no elite-tune" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='craft-net'"
 file_hasnt "polkit E196: a regra NetworkManager MORREU com o NM (nada julga ação fantasma na 49-desktop)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite-desktop.rules" 'org.freedesktop.NetworkManager.'
 file_has "pick E196: o W-n promete a PORTA REAL (elite-abre-rede/connman-gtk — não o editor morto de era)" "crates/craft-tools/src/lib.rs" 'as redes (elite-abre-rede'
-file_has "dump E196: o censo de pacotes fala CONNMAN (o networkmanager de era reportaria ausente para sempre)" "crates/craft-dump-rs/src/main.rs" '"connman"'
+file_has "dump E200: o censo de pacotes fala IWD (o networkmanager/connman de era reportariam ausente para sempre)" "crates/craft-dump-rs/src/main.rs" '"iwd"'
 file_has "hook E196: o papel nomeia o dono de verdade do wpa (o ConnMan ativa por demanda — o NM morreu)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'o ConnMan o ativa por demanda'
 # A3 — A DOCK E O GESTO (o yad fantasma, o display que degrada):
 file_has "dock E196: o yad na DENYLIST interna (o diálogo do tune/appimage/flatpak NUNCA vira ícone fantasma)" "crates/craft-dock-rs/src/ui.rs" 'app_id.starts_with("yad")'
@@ -1571,9 +1627,9 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E198: btrfs-assistant + connman-gtk em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'fastfetch connman btrfs-assistant connman-gtk)'
+file_has "build E197→E200: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'file-roller resources gnome-disk-utility'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
-file_has "ci E197→E198: o btrfs-assistant + o toolchain do connman-gtk NO CINTO dos DOIS ramos do preflight (a linha de install com recuo — não o depends)" ".ci/build.sh" '        meson ninja gtk3 connman btrfs-assistant'
+file_has "ci E197→E200: a suíte NOVA NO CINTO dos DOIS ramos do preflight (a linha de install com recuo — não o depends)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw cups cups-filters'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
 #      enganava o [ -f ] e o stamp de 24h prendia a cura para sempre):
 file_has "keys E197→E198: o LIMIAR de 1024 nos DOIS anéis no craft-fix-keys (o stub nunca passa por vivo — o .gpg de era era julgado pela existência)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam" -lt 1024 ] && [ "$_kb_g_tam" -lt 1024 ]'
@@ -1598,9 +1654,9 @@ file_has "autostart E197: os blocos órfãos casados pelo parser (fi/else/elif/t
 file_has "autostart E197: a cura veste DEPOIS da expurga na dose (o fi órfão SEM palavra de residente era invisível)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a cura sintática VESTE DEPOIS da expurga'
 # T5 — O ONLINE CHECK DE UM FÔLEGO (o spam do ipv6.connman.net de 4 em 4
 #      minutos morre):
-file_has "conf E197: OnlineCheckMode one-shot no main.conf (o spam do ipv6.connman.net a cada 4 min morre)" "elite/airootfs/etc/connman/main.conf" 'OnlineCheckMode = one-shot'
-file_has "hook E197: o main.conf entregue NA TRANSAÇÃO quando o /etc está sem o cabeçalho da casa (a porta que o connman cruza sozinho)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'A CURA DOS DEFAULTS DO CONNMAN'
-file_has "hook E197: o try-restart veste os knobs NA HORA (a dose sem reboot — blip de lease, nunca queda de sessão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'veste os knobs NA HORA'
+file_has "conf E200: o resolv.conf é o STUB do resolved (127.0.0.53 — o DNS unificado da casa)" "elite/fragments/elite-customize.sh" 'stub-resolv.conf'
+file_has "hook E200: os mestres entregues NA TRANSAÇÃO (o belt iwd/networkd veste na porta da dose — ausente nasce, sem cabeçalho renova)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'usr/local/share/elite/networkd/$_e200_n'
+file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose sem reboot — blip de rádio, nunca queda de sessão)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl try-restart iwd.service'
 # T6 — OS METADADOS E OS BANNERS (o Qkk cala, o xhost não acorda para o
 #      display do greeter, o papel fala a verdade da era):
 file_has "polkit E197: o GID do polkitd vestido na dose (o Qkk cala — o GID dinâmico resolvido no chão de cada rig)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chgrp polkitd /etc/polkit-1/rules.d'
@@ -1608,8 +1664,8 @@ file_has "polkit E197: o GID do polkitd vestido na transação idem (transação
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E197: o banner fala ConnMan (o NM morreu com o E195 — o papel não mente)" "crates/elite-daemon/src/main.rs" 'ConnMan por evento'
-file_has "bar E197→E198: o banner 1.0-116 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-116 — a barra EVENT-DRIVEN'
-file_has "bar E197→E198: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.116"'
+file_has "bar E200: o banner 1.0-118 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-118 — a barra EVENT-DRIVEN'
+file_has "bar E200: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.118"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1623,16 +1679,18 @@ file_has "rootgui E198 T1: o FILO DE WAYLAND do Qt (o WAYLAND_DISPLAY só viaja 
 file_has "rootgui E198 T1: o fio SÓ veste com o socket no chão (o env de sessão morta é mentira — a régua do DISPLAY)" "$AIROOTFS/usr/local/bin/craft-root-gui" '[ ! -S "$XDG_RUNTIME_DIR/$WAYL" ]'
 
 # ── T2 — O CONNMAN-GTK DE FONTE PINADA (o AUR-ONLY nasce no build) ──
-file_has "build E198 T2: o PIN do connman-gtk (commit vendado — a escola pywal/wlrctl, tarball de commit é imutável)" ".ci/build.sh" 'CONNMAN_GTK_PIN="b72c6ab3bb19c07325c8e659902b046daa23c506"'
-file_has "build E198 T2: o pacote na FILA do makepkg ANTES do elite-system" ".ci/build.sh" 'PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl connman-gtk elite-system)'
-file_has "build E198 T2: o canal também pare o par (elite-system precisa do depends no container)" ".ci/build.sh" 'PKG_LIST=(connman-gtk elite-system)'
-file_has "build E198 T2: o pacman -U veste o AMBIENTE de build (a lei E75.1 satisfeita à mão — o AUR-ONLY não está nos repos)" ".ci/build.sh" 'pacman -U --noconfirm /var/cache/elite-local/connman-gtk-*.pkg.tar.zst'
-file_has "canal E198 T2: o connman-gtk entra no db e sobe como ASSET (o padrão brave — a MESMA dose entrega a GUI)" ".github/workflows/publish-packages.yml" 'connman-gtk-*.pkg.tar.zst'
-file_has "build E198 T2.1: o PATCH do stub do configurator (a run 46353490078 flagrou o conflito de tipos do GCC moderno — o stub veste o header, com a guarda alta)" ".ci/build.sh" 'E198 T2.1 — O STUB DO CONFIGURATOR VESTE O HEADER'
+# E200 F1 — ZERO BUILDS PKGBUILD EXTERNOS NO CI (a auditoria fechou o
+# círculo: a fila do makepkg é SÓ código de casa — pywal/qt5vk/wlrctl
+# vendados no repo; o brave-origin aposentou na E199 e o connman-gtk
+# nunca voltou — o pacman -Qm vazio na instalação limpa é a lei)
+file_has "build E200 F1: a fila do makepkg é SÓ código de casa (zero GUI de rede parida no canal — o fechamento da auditoria)" ".ci/build.sh" 'PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl elite-system)'
+file_has "build E200 F1: o ramo do canal pare o pacote ÚNICO (o PACKAGES_ONLY veste UM só makepkg)" ".ci/build.sh" 'PKG_LIST=(elite-system)'
+file_has "canal E200 F1: o db adversa EXATAMENTE o pacote único (zero brave/connman-gtk no repo-add — o fechamento da era das builds externas)" ".github/workflows/publish-packages.yml" 'PKGARGS="elite-system-*.pkg.tar.zst"'
+file_has "canal E200 F1: a dieta da loja cobre o pacote único (uma versão só no ar)" ".github/workflows/publish-packages.yml" 'for nm in elite-system; do'
 file_has "build E198 T2.2: o pacote ÚNICO sem gêmeo -debug (a run 46354012090 pariu o par — a lei E103: o db adversa só o que embarca)" ".ci/build.sh" 'options=(!debug)'
-file_has "build E198 T2.2: o bin de COMUNIDADE mora em /usr (o prefix default do meson é /usr/local — o blueman de sempre é o endereço)" ".ci/build.sh" 'meson setup build --buildtype release --prefix=/usr -Duse_status_icon=false'
-file_has "canal E198 T2: a dieta da loja cobre o pacote novo (uma versão só no ar)" ".github/workflows/publish-packages.yml" 'for nm in elite-system brave-origin connman-gtk; do'
-file_has "rede E198 T2: a porta única fala da dose (o yay de era era o único caminho)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'depends= do elite-system'
+# E200 F1 — O STUB DE CONFIGURATOR E O PREFIX DO MESON MORRERAM com o
+# estágio inteiro do connman-gtk (nenhum PKGBUILD externo para vestir)
+file_has "rede E200 F2: a porta única fala do caminho honesto (o iwgtk é porta opcional pelo yay da dose — nunca promessa de repo)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'pelo yay'
 
 # ── T3 — O MODO DE JOGO E O CALENDÁRIO HONESTOS ─────────────────────
 file_has "bar E198 T3: o clique do jogo PEDE PELO BUS (o estágio real volta pelo fio GameMode — o flip otimista de era mentia)" "crates/craft-bar-rs/src/ui.rs" 'pede_jogo(&bus, elite_core::GameCmd::Toggle)'

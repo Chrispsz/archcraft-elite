@@ -43,7 +43,7 @@
 |---|---|---|---|
 | **Núcleo** | `elite-system` (Rust) | [elite-local] | Orquestração e superfícies da casa. |
 | **Kernel** | `linux-cachyos-bore` + `scx_lavd` | CachyOS | Otimizado de fábrica. |
-| **Rede** | `ConnMan` + `connman-gtk` | extra + [elite-local] | Cabo priorizado, troca Cabo ↔ Wi-Fi, sem NM. |
+| **Rede** | `iwd` + `systemd-networkd` + `systemd-resolved` (GUI: `iwgtk` opcional via yay / `iwctl` no foot) | extra (base) | E200: pilha 100% userspace do systemd, zero daemon de terceiro; a auditoria provou cmst/iwgtk AUR-only e a lei do fechamento veda build externo. |
 | **Áudio / BT** | PipeWire + `pwvucontrol` · BlueZ + `blueman` | CachyOS / extra | Stacks padrão + GUIs sob demanda. |
 | **Display / OSD / Notif** | `wdisplays` · `swayosd` · `swaync` | extra | Padrão wlroots/Wayland. |
 | **Snapshots** | `snapper` + `btrfs-assistant` + `snap-pac` + `grub-btrfs` | extra | Substitui `timeshift` sem reescrever lógica Btrfs. |

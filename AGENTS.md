@@ -259,6 +259,48 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · E200 — o fechamento da suíte oficial e a rede iwd (1.0-117/1.0-118)
+
+> **E200 (1.0-118 · O FECHAMENTO — o commit ÚNICO de fechamento)**: a
+> dose absorve a E199 (que nunca publicou: o commit `2e18e53` aplicou
+> o pkgrel 117, o firefox de [extra], o debloat residual e o
+> polimento de bancada — mas a sessão caiu antes da porteira e a
+> aposta `cmst` de repo nunca existiu). A E200 decide **por PROVA**:
+> **F0 A AUDITORIA DOS MIRRORS** (a API JSON do archlinux.org + os
+> DBs zst dos repos CachyOS descomprimidos e varridos: 12 pacotes em
+> [extra], o `yay` 13.1.0 em [cachyos] — e o `cmst`/`iwgtk`
+> **AUR-ONLY**; a cura da aposta: o `elite-abre-rede` abre o iwgtk
+> QUANDO PRESENTE (porta opcional pelo yay) e cai no iwctl OFICIAL no
+> foot — a fala do bin nunca promete repo que não existe);
+> **F1 O CANAL É O PACOTE ÚNICO** (os blocos brave-origin/connman-gtk
+> do publish-packages.yml morrem inteiros, o repo-add adversa
+> EXATAMENTE o elite-system, a fila do makepkg fica SÓ no código de
+> casa — `pacman -Qm` vazio na instalação limpa, a lei do
+> fechamento); **F2 A REDE NATIVA** (a pilha 100% userspace do
+> systemd: o `iwd` rádio (main.conf com o DHCP desligado — um dono
+> por papel), o networkd + resolved vestem link/DNS (o par .network
+> dos DOIS meios + o stub no resolv.conf), a regra polkit
+> 50-elite-network.rules do networkctl sem senha no wheel, o ouvidor
+> D-Bus do daemon lendo iwd E networkd POR EVENTO (julga_links/foto_
+> wifi_iwd — o bug zvariant do WIP colhido, o rótulo vazio honesto),
+> o direito da barra alternando o rádio por `iwctl set-property` e o
+> link por `networkctl up/down`, o HANDOVER SEM QUEDA nos DOIS hooks
+> idempotentes, o craft-dump e os serviços críticos na língua nova);
+> **F3 A FORMA FINAL FECHA** (a reversão E14: ufw/gufw com
+> deny-incoming/allow-outgoing; a impressão por cups.socket NUNCA
+> cups.service + system-config-printer/simple-scan/sane-airscan; o
+> file-roller no lugar do xarchiver; o menu com
+> Monitor/Discos/Firewall/Impressoras/Scanner ≤ 16; o cinto E75.1 com
+> a suíte nos DOIS ramos); **F4** a pendência E199 do ZENITY no
+> craft-extract (opcional — a extração nunca mais morre por diálogo).
+> **Provas**: porteira **GO 1370/0/13** (33 contratos novos + as eras
+> E195/E196/E197/E198 HARMONIZADAS à pilha nova — 50 contratos
+> vencidos renovados, zero silêncio) · cargo test
+> --no-default-features **253/0** · clippy ZERO · rustdoc ZERO ·
+> shellcheck ZERO · XML/menu E107 ZERO. O juízo gui (gtk4) é do Canal
+> (L6); o runtime é da bancada Arch — estático/unitário na suíte,
+> runtime no rig, a separação da tarefa.
+
 ## §8 · E198-b — as lições da CI da 1.0-116 (o registro vivo do fechamento)
 
 > **E198-b (o fechamento em 5 lições de run — a CI ensinou como a

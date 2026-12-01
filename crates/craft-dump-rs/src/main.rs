@@ -845,7 +845,8 @@ fn modo_full() {
     say("");
     say("═ 1. IDENTIDADE & VERSÃO ═");
     say(&format!("kernel: {}", std::fs::read_to_string("/proc/version").unwrap_or_default().trim()));
-    for pkg in ["elite-system", "labwc", "fuzzel", "swaync", "pipewire", "wireplumber", "bluez", "connman"] {
+    // E200 F2 — o censo veste a pilha nativa (o connman aposentou: iwd + networkd + resolved)
+    for pkg in ["elite-system", "labwc", "fuzzel", "swaync", "pipewire", "wireplumber", "bluez", "iwd"] {
         if let Some(v) = colhe(&["pacman", "-Q", pkg]) {
             say(&format!("pacote: {}", v.trim()));
         }
@@ -1038,12 +1039,16 @@ fn modo_full() {
         }
     }
     say("");
-    // E195 T2 — o censo de rede fala CONNMANCTL (o nmcli morreu com o
-    // NetworkManager — a telemetria nomeia o dono novo do link)
-    if let Some(n) = colhe(&["connmanctl", "state"]) {
-        say(&format!("connman: {n}"));
+    // E195 T2 → E200 F2 — o censo de rede fala a LÍNGUA da pilha nativa
+    // (o nmcli morreu com o NetworkManager, o connmanctl morreu com o
+    // ConnMan — a telemetria veste o iwctl do iwd e o networkctl do
+    // systemd-networkd: os donos novos do link)
+    if let Some(n) = colhe(&["networkctl", "status"]) {
+        for l in n.lines() {
+            say(l);
+        }
     }
-    if let Some(n) = colhe(&["connmanctl", "technologies"]) {
+    if let Some(n) = colhe(&["iwctl", "station", "list"]) {
         for l in n.lines() {
             say(l);
         }

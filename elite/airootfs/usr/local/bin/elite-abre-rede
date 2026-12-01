@@ -4,10 +4,11 @@
 # A DIRETRIZ DO PRINCÍPIO 2 (1.0-113): a interface de rede é a FERRAMENTA
 # COMPLETA MANTIDA PELA COMUNIDADE — nunca wrapper caseiro. O clique da
 # barra, a tecla W-n e a gaveta de aplicativos vestem ESTA porta:
-#   · iwgtk PRESENTE → abre ELE (a GUI GTK4 pura do iwd de repo oficial
-#     [extra]: redes Wi-Fi conhecidas/disponíveis, conexão de 1 clique e
-#     o estado da station — E200 F2: a rede nativa da casa é o
-#     iwd + systemd-networkd, o iwgtk é o par GTK do desenho);
+#   · iwgtk PRESENTE → abre ELE (a GUI GTK4 pura do iwd — a auditoria
+#     E200 dos mirrors provou AUR-only: a casa NÃO o promete de repo,
+#     ele é PORTA OPCIONAL instalável pelo yay da dose quando o dono
+#     quer o par GTK do desenho; a rede nativa da casa é o
+#     iwd + systemd-networkd);
 #   · AUSENTE → a queda HONESTA: o iwctl OFICIAL no foot da casa (a
 #     MESMA ferramenta da comunidade na interface de terminal — scan,
 #     connect, station — só veste em rig de fora da dose).
@@ -18,9 +19,9 @@ uso() {
     printf '%s\n' \
         'uso: elite-abre-rede — abre o gerenciador de rede da casa' \
         '' \
-        '  A ferramenta COMPLETA da comunidade: o iwgtk que a dose' \
-        '  entrega (depends= do elite-system); sem ele, o iwctl' \
-        '  oficial no foot (a mesma ferramenta, no terminal).' \
+        '  A ferramenta COMPLETA da comunidade: o iwgtk, porta' \
+        '  opcional instalável pelo yay da dose; sem ele, o' \
+        '  iwctl oficial no foot (a mesma ferramenta, no terminal).' \
         '  Acionado pelo W-n, pelo clique da barra e pela gaveta.'
     exit 0
 }

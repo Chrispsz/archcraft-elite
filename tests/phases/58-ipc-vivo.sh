@@ -138,13 +138,13 @@ file_has "dump: a cabeça de output indentada RECONHECIDA (o '  DP-1' não é fa
 
 # ── 9. Rede sensível ao contexto (o kind do fio decide) ──────────────────
 file_has "rede: o publicador event-driven mora no daemon (o NM no system bus por sinal)" "crates/elite-daemon/src/network.rs" 'fn thread()'
-file_has "rede E195: o julgamento puro do ConnMan (ethernet online/ready vence · o offline é tipado)" "crates/elite-daemon/src/network.rs" 'fn julga_servicos'
+file_has "rede E200 F2: o julgamento puro da pilha nativa (o link routable do networkd vence · o offline é tipado)" "crates/elite-daemon/src/network.rs" 'fn julga_links'
 file_hasnt "rede: o NUNCA 'networking off' (o cabo vivo não derruba o rádio)" "crates/craft-bar-rs/src/ui.rs" '"networking", "off"'
-file_has "rede E195-b: o direito do SEM FIO vira o RÁDIO do ConnMan (a placa e o LED apagam — o verbo do meio selecionado)" "crates/craft-bar-rs/src/ui.rs" '"connmanctl", verbo, "wifi"'
+file_has "rede E200 F2: o direito do SEM FIO vira o RÁDIO pelo iwctl (a placa e o LED apagam — o set-property Powered do meio selecionado)" "crates/craft-bar-rs/src/ui.rs" '"iwctl", "device", &iface, "set-property", "Powered", verbo'
 # E191 T4 — o nmtui flutuante MORREU em TODAS as portas (o editor
 # dedicado é o nm-connection-editor; a windowRule de era sai junto)
 file_hasnt "rede: a windowRule do craft-net-tui NÃO volta (o nmtui morreu nas portas)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'identifier="craft-net-tui"'
-file_has "rede E195: o wpa_supplicant fica DISABLE (o ConnMan o ativa por demanda no D-Bus)" "elite/fragments/elite-customize.sh" 'wpa_supplicant.service lvm2-monitor.service'
+file_has "rede E200 F2: o wpa_supplicant FORA do boot da Live (o supplicant da casa é o iwd — nunca dois)" "elite/fragments/elite-customize.sh" 'wpa_supplicant.service lvm2-monitor.service'
 
 # ── 10. O BARRAMENTO VIVO SEM POLLING (a ponte e o cano da diretriz) ────
 file_hasnt "barra: o poller de belts NÃO volta (áudio/rede/bluetooth/jogo vêm por push)" "crates/craft-bar-rs/src/ui.rs" 'fn poller'
