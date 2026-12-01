@@ -6,6 +6,38 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-120 (FRETE 1 DA AUDITORIA DO DUMP-119 — O DEBLOAT DESACOPLADO
+  DO db.lck, O FIREFOX NO ENVIRONMENT, O GRUB NORMALIZADO A-4 E O
+  SCX-LAVD COM FALLBACK)**: a perícia do dump vira código em UM
+  commit. **C-1/L-2** o `elite-post-transaction` para de mentir — o
+  hook libalpm corre DENTRO do pacman com o db.lck PRESO (a prova: as
+  8 remoções de `-Rns` mortas no mesmo segundo 18:10:11 do jornal); a
+  remoção veste o **WORKER oneshot desacoplado** (`systemd-run
+  --unit=elite-debloat --collect`: espera o lock sumir com teto
+  honesto de 120s e executa **UMA invocação atômica** `pacman -Rns
+  --noconfirm <alvos>`; o colar `ELITE_DEBLOAT_CHILD` mata a recursão
+  na porta; os blocos irmãos firefox/iwgtk saem do lock junto); a
+  whitelist fica **EXPLÍCITA** (waybar, udiskie, networkmanager,
+  networkmanager-openvpn, nm-connection-editor, brave-origin, connman,
+  connman-gtk, xarchiver, wpa_supplicant e o **python-pywal órfão da
+  E201** — um pacote SÓ sai se está NA LISTA) com a **trava L-1** em
+  carne (os adotados da `packages.add` E200 F3 — cups,
+  system-config-printer, simple-scan, sane-airscan,
+  gnome-disk-utility — JAMAIS são alvo, nem por edição descuidada).
+  **L-9** o `/etc/environment` veste `BROWSER=firefox` +
+  `MOZ_ENABLE_WAYLAND=1` na nascença (E12 do customize) e nos rigs
+  vivos (migração idempotente no post-upgrade e no tune — os pins da
+  dock e o mimeapps.list já migravam no bloco E199 F1). **A-4** o
+  cmdline do GRUB é **NORMALIZADO para aspas duplas** nos DOIS portões
+  (o upstream archcraft entrega aspas SIMPLES e TODO sed da casa casava
+  NADA — o splash duplicado e o fóssil de ~05/nov sobreviviam a cada
+  dose; o `_ensure_token`/`ensure_cmdline_token` agora **PROVA** com o
+  grep depois do sed: sem prova, sem voz) e o **scx-lavd é habilitado
+  sem depender do kernel vivo** (a `ConditionPathExists=/sys/kernel/
+  sched_ext` da própria unit é o fallback: kernel sem sched_ext PULA
+  no boot e nunca FAILS — o próximo kernel com sched_ext veste o lavd
+  sozinho). O `pkgrel` **119 → 120 NO MESMO commit** (lei E41).
+
 - **1.0-119 (E201, A POLÍTICA A RATIFICADA + O CI AUTOMATIZADO — o gate
   pré-ISO: o iwgtk é o ÚNICO build externo pinado (tag v0.9 + sha256 no
   CI junto do elite-system no [elite-local]), o canal e a suíte vestem

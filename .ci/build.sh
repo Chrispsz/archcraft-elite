@@ -3476,9 +3476,14 @@ pkgver=1.0
 #      e o papel alinhado à arquitetura definitiva; F4 os débitos do
 #      rig (o SIGTERM periódico do swaync morto pelo guard de posse do
 #      lock, mitigations=off + nowatchdog na dose, fastfetch no skel,
-#      o GID do polkitd, o debloat residual completo). O pkgrel
-#      118→119 NO MESMO COMMIT (lei E41 — a dose COMPLETA num número só).
-pkgrel=119
+#      o GID do polkitd, o debloat residual completo). 1.0-120 F1: o
+#      debloat DESACOPLADO do db.lck (worker systemd-run fora do processo
+#      ALPM, whitelist explícita + trava L-1), BROWSER=firefox +
+#      MOZ_ENABLE_WAYLAND na ISO e nos rigs vivos, o cmdline do GRUB
+#      NORMALIZADO para aspas duplas (o fóssil A-4) e o scx-lavd
+#      habilitado com a Condition de fallback. O pkgrel 119→120
+#      NO MESMO COMMIT (lei E41 — a dose COMPLETA num número só).
+pkgrel=120
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

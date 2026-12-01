@@ -1217,7 +1217,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-119 — a barra EVENT-DRIVEN): 28px · a MESMA ilha escura da dock · \
+        "craft-bar-rs {VERSION} no ar (1.0-120 — a barra EVENT-DRIVEN): 28px · a MESMA ilha escura da dock · \
          TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \

@@ -345,7 +345,7 @@ file_has "heal: a rotação dos backups (1 por base)" "$AIROOTFS/usr/local/bin/e
 file_has "rice: o backup único (a rotação E146)" "$AIROOTFS/usr/local/bin/craft-rice" 'bak_unica'
 file_has "rice: o xmllint é o juiz principal do XML" "$AIROOTFS/usr/local/bin/craft-rice" 'xmllint --noout'
 file_has "dump: o modo --full (o consolidado limpo E146)" "crates/craft-dump-rs/src/main.rs" 'modo_full'
-file_has "post-transaction: o debloat waybar/gpsd com consulta de dependentes (1.0-110: FORA do scriptlet — o hook roda com o db.lck SOLTO)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Required By'
+file_has "post-transaction: o debloat DESACOPLADO do processo ALPM (1.0-120 F1: o hook corre DENTRO do pacman com o db.lck PRESO — a prova do dump-119: as 8 remoções de era morriam no mesmo segundo 18:10:11; o worker systemd-run espera o lock sumir e veste a invocação única FORA dele)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'systemd-run --unit=elite-debloat --collect'
 file_has "post-transaction: o pacman-init mascarado no sistema instalado (−4,35s de boot; a Live preservada pelo /run/archiso)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman-init.service'
 file_hasnt "post-upgrade: o pacman -Rns NÃO volta ao scriptlet (corrida de pacman dentro do pacman)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns'
 file_has "post-upgrade: mitigations=off no GRUB da dose" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mitigations=off'
@@ -469,7 +469,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 119 (elite-system 1.0-119 — A POLÍTICA A E201: o iwgtk pinado é o ÚNICO build externo da casa junto do pacote único, a fila makepkg auditada, o CI veste grupos/cron/causa-raiz e os débitos do rig morrem; lei E41 no MESMO commit)" "$BS" 'pkgrel=119'
+file_has "build.sh: o pkgrel da dose é 120 (elite-system 1.0-120 F1: o debloat desacoplado do db.lck pelo worker systemd-run, BROWSER=firefox + MOZ_ENABLE_WAYLAND na nascença e nos rigs vivos, o cmdline do GRUB NORMALIZADO A-4 e o scx-lavd com a Condition de fallback; lei E41 no MESMO commit)" "$BS" 'pkgrel=120'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -573,7 +573,7 @@ file_has "hook E200 F2: o HANDOVER SEM QUEDA na transação (a pilha sobe primei
 file_has "hook E200 F2: os fósseis de era saem do wants na transação (connman/NM/wpa — um supplicant só: o iwd)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _e200_r in connman.service NetworkManager.service'
 file_has "hook E195: os FÓSSEIS da gaveta de era colhidos na transação (craft-net/nm-connection-editor)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _fossil in craft-net.desktop nm-connection-editor.desktop'
 file_has "hook E200 F2: a dose de upgrade veste o MESMO cinto (os mestres iwd/networkd + os wants da pilha — o loop dos QUATRO)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _e200_u in systemd-networkd.service systemd-resolved.service'
-file_has "hook E200 F2: a stack de era entra no debloat da transação (connman/cmst/wpa junto do NM — o juízo de dependente de sempre; o iwgtk NÃO está: porta opcional do dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-origin connman-gtk connman cmst wpa_supplicant'
+file_has "hook E200 F2: a stack de era entra na WHITELIST explícita do debloat (connman junto do NM — 1.0-120 F1: um pacote SÓ sai se está NA LISTA; o iwgtk NÃO está: porta do dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-origin connman connman-gtk xarchiver'
 # E195 T2 — o pacote: connman de repo oficial entra, a stack NM sai
 file_line_exact "pkg E200 F2: o iwd de [extra] entra na ISO (o Supplicant Wi-Fi da casa — a pilha nativa)" "$PKG" 'iwd'
 file_line_exact "pkg E195: o NetworkManager sai da ISO INTEIRO (packages.remove com voz)" "elite/packages.remove" 'networkmanager'
@@ -904,7 +904,7 @@ file_absent "automount: a regra udev 91 de era APOSENTOU (o udiskie é o dono)" 
 file_absent "automount: a unit oneshot de era APOSENTOU" "$AIROOTFS/etc/systemd/system/elite-automount@.service"
 file_absent "automount: o helper elite-automount de era APOSENTOU (nada de fóssil na árvore)" "$AIROOTFS/usr/local/bin/elite-automount"
 file_has "post-upgrade: os fósseis do par udev de era COLHIDOS na dose (com voz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'fóssil de era $_fossil_automount'
-file_has "post-transaction: o debloat na lista E200 com o udiskie E a stack de era INTEIRA (connman/cmst/wpa/xarchiver junto do NM — o bloco mora NO hook com o db.lck solto; o iwgtk FORA: porta opcional)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-origin connman-gtk connman cmst wpa_supplicant'
+file_has "post-transaction: o debloat na whitelist 1.0-120 F1 com o udiskie E o xarchiver junto do NM (a lista EXPLÍCITA com trava L-1 — o iwgtk FORA: porta do dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-origin connman connman-gtk xarchiver'
 file_has "daemon: o udiskie segue FORA da fila do supervisor (o autostart é o dono)" "crates/elite-daemon/src/supervise.rs" 'RESIDENTES_DEFAULT'
 file_hasnt "daemon: o residente udiskie não volta à fila (o arranque limpo é o dono)" "crates/elite-daemon/src/supervise.rs" '("udiskie",'
 file_has "daemon: a mordaca do autostart duplicado do agente (Hidden=true por usuário)" "crates/elite-daemon/src/supervise.rs" 'entrega_mordaca_polkit'
@@ -1664,8 +1664,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar E201: o banner 1.0-119 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-119 — a barra EVENT-DRIVEN'
-file_has "bar E201: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.119"'
+file_has "bar E201: o banner 1.0-120 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-120 — a barra EVENT-DRIVEN'
+file_has "bar E201: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.120"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1747,7 +1747,7 @@ if grep -qE '^iwgtk$' "elite/packages.add" 2>/dev/null; then
 else
     t_fail "pct E201 F1: a linha viva do iwgtk no packages.add" "a entrada iwgtk não está sozinha em linha ativa"
 fi
-file_has "dose E201 F1: o iwgtk veste no rig pela transação (idempotente --needed com o db.lck LIVRE — a casa do pacman de instalação)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -S --needed --noconfirm iwgtk'
+file_has "dose E201 F1 → 1.0-120 F1: o iwgtk veste no rig pelo CORPO do worker (idempotente --needed com o banco LIVRE de verdade — fora do processo ALPM)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -S --needed --noconfirm iwgtk'
 file_has "forma E201 F1: o FORMA-FINAL ratifica a Política A por escrito (§3a — o mesmo commit da dose)" "docs/FORMA-FINAL.md" 'Política A ratificada'
 file_has "forma E201 F1b: a fila auditada no papel (pywal órfão fora; os shims vendados nomeados com o dependente vivo)" "docs/FORMA-FINAL.md" 'Política A ratificada — a fila `makepkg` do CI (E201)'
 # a interseção add∩remove ZERO já veste pelo bloco E200 de sempre (o
@@ -1791,17 +1791,19 @@ N_WDOG3="$(grep -c 'nowatchdog' "$AIROOTFS/usr/local/bin/elite-install-stage" 2>
 if [ "$N_WDOG3" -ge 3 ]; then t_ok "install-stage E201 F4b: nowatchdog nos TRÊS ramos ($N_WDOG3)"
 else t_fail "install-stage E201 F4b: nowatchdog nos três ramos" "achado $N_WDOG3 (< 3)"; fi
 
-# ── F4c — O DEBLOAT RESIDUAL COMPLETO (os 12 do dump-116) ──────────────
-_e201_deb="networkmanager networkmanager-openvpn nm-connection-editor network-manager-applet waybar brave-origin connman connman-gtk cmst wpa_supplicant udiskie xarchiver"
+# ── F4c → 1.0-120 F1 — A WHITELIST EXPLÍCITA DO DEBLOAT (a lista da ──
+#    frente: os 11 de era + o python-pywal órfão da E201; um pacote SÓ
+#    sai se está NA LISTA — e os adotados da casa JAMAIS)
+_e201_deb="networkmanager networkmanager-openvpn nm-connection-editor waybar brave-origin connman connman-gtk wpa_supplicant udiskie xarchiver python-pywal"
 _e201_faltam=""
 for _e201_p in $_e201_deb; do
     grep -q -- "$_e201_p" "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null \
         || _e201_faltam="$_e201_faltam $_e201_p"
 done
 if [ -z "$_e201_faltam" ]; then
-    t_ok "hook E201 F4c: os 12 residuais do dump-116 TODOS na casa de remoção de sempre (post-transaction, db.lck LIVRE)"
+    t_ok "hook 1.0-120 F1: a whitelist explícita TODA na casa de remoção (o worker desacoplado do db.lck — a prova do dump-119)"
 else
-    t_fail "hook E201 F4c: os 12 residuais na casa de remoção" "faltando:$_e201_faltam"
+    t_fail "hook 1.0-120 F1: a whitelist explícita na casa de remoção" "faltando:$_e201_faltam"
 fi
 _e201_faltam2=""
 for _e201_p in $_e201_deb; do
@@ -1809,12 +1811,25 @@ for _e201_p in $_e201_deb; do
         || _e201_faltam2="$_e201_faltam2 $_e201_p"
 done
 if [ -z "$_e201_faltam2" ]; then
-    t_ok "dose E201 F4c: a lista completa no papel da migração (o ponteiro da dose — a remoção é da transação, lei 1.0-110 T6)"
+    t_ok "dose 1.0-120 F1: a whitelist completa no papel da migração (o ponteiro da dose — a remoção é do worker, a lista é a mesma)"
 else
-    t_fail "dose E201 F4c: a lista completa no papel da migração" "faltando:$_e201_faltam2"
+    t_fail "dose 1.0-120 F1: a whitelist completa no papel da migração" "faltando:$_e201_faltam2"
 fi
 unset _e201_deb _e201_faltam _e201_faltam2 _e201_p
-file_has "hook E201 F4c: o veredito bilíngue de dependentes segue a régua (Required By None / Necessário para Nenhum)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '^(Required By|Necessário para) *: *(None|Nenhum)'
+# a trava L-1 — os ADOTADOS da casa nunca são alvo (packages.add E200 F3):
+# a whitelist REAL do hook é extraída e cada adotado é procurado NELA
+_f1_lista="$(grep -A2 '_deb_legado=' "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null | tr -d '\\\n')"
+_f1_vazamentos=""
+for _f1_nunca in cups system-config-printer simple-scan sane-airscan gnome-disk-utility; do
+    case " $_f1_lista " in *" $_f1_nunca "*) _f1_vazamentos="$_f1_vazamentos $_f1_nunca" ;; esac
+done
+if [ -z "$_f1_vazamentos" ]; then
+    t_ok "hook F1: a trava L-1 — NENHUM adotado da packages.add na whitelist (cups/system-config-printer/simple-scan/sane-airscan/gnome-disk-utility AUSÊNCIA ABSOLUTA)"
+else
+    t_fail "hook F1: a trava L-1 — adotado na whitelist" "vazando:$_f1_vazamentos"
+fi
+unset _f1_lista _f1_vazamentos _f1_nunca
+file_has "hook F1: a trava L-1 em carne (adotado no alvo = a lista esvazia e o papel nomeia o porquê — o belt de código para quem editar a lista de olho fechado)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cidadão ADOTADO jamais sai (packages.add E200 F3)'
 
 # ── F4a — O GUARD DE POSSE DO LOCK (o SIGTERM periódico morto) ─────────
 file_has "daemon E201 F4a: o julgamento PURO da ceifa (lock sem dono vivo E não-filho — o contrato do teste)" "crates/elite-daemon/src/supervise.rs" 'pub fn julga_ceifa'
@@ -1855,6 +1870,33 @@ if command -v python >/dev/null 2>&1 && python -c "import yaml" >/dev/null 2>&1;
 else
     t_skip "ci E201 F2: os YAMLs dos workflows nascem válidos" "python ou o módulo yaml ausente no ambiente (a suíte do CI não instala pyyaml — o Canal é o juiz completo)"
 fi
+
+# ══ 1.0-120 F1 — O DEBLOAT DESACOPLADO + O FIREFOX NO ENVIRONMENT + ════
+# ══ O GRUB NORMALIZADO (A-4) + O SCX-LAVD COM FALLBACK CONDITION ══════
+# (a) o worker fora do processo ALPM — a invocação única atômica
+file_has "hook F1: o worker nasce em /run pela transação (heredoc do hook — o corpo corre FORA do processo ALPM)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '/run/elite-debloat-worker.sh'
+file_has "hook F1: a espera honesta do db.lck com teto 120s (mais que isso é rig travado — NUNCA se força o banco)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'while [ -e /var/lib/pacman/db.lck ] && [ "$_i" -lt 120 ]; do'
+file_has "hook F1: a invocação ÚNICA atômica no corpo do worker (UMA só chamada -Rns com o banco livre — o pacman é o juiz de dependentes de sempre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Rns --noconfirm "$@"'
+file_has "hook F1: o colar anti-recursão (o pacman do worker re-convoca o hook e o hook vê o colar — a cadeia morre na porta)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'ELITE_DEBLOAT_CHILD'
+file_has "hook F1: o portão silencioso (nada pendente = nenhum worker despachado — a transação segue leve)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'zero unidade despachada'
+file_has "hook F1: a whitelist EXPLÍCITA com o python-pywal órfão da E201 e o connman no papel (o dump-119 nomeou ambos)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'wpa_supplicant python-pywal'
+file_hasnt "hook F1: a consulta bilíngue 'Required By' de era FORA (o juiz de dependentes da invocação única é o PRÓPRIO pacman — atomicidade)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Necessário para'
+file_hasnt "hook F1: o gpsd de era FORA da whitelist (a invocação única colhe os dependentes do waybar no MESMO gesto — um-por-um era o regime do lock preso)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'waybar gpsd udiskie'
+file_has "hook F1: o worker registra no MESMO papel da casa (o /var/log/elite-post-transaction.log — a voz de sempre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'LOG=/var/log/elite-post-transaction.log'
+# (b) o firefox no /etc/environment (L-9: BROWSER=brave → firefox + MOZ)
+file_has "dose F1: BROWSER=brave → firefox no /etc/environment da dose (a migração idempotente — backup único, o dono que já vestiu firefox fica intocado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|^BROWSER=brave$|BROWSER=firefox|'
+file_has "dose F1: o MOZ_ENABLE_WAYLAND=1 nasce se ausente (o firefox Wayland-nativo — sem ele o MOZ sobe pelo XWayland)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "printf 'MOZ_ENABLE_WAYLAND=1"
+file_has "tune F1: o espelho ensure_browser_env no painel (o contrato crava os DOIS lados — a coroa veste na MESMA dose)" "$AIROOTFS/usr/local/bin/elite-tune" 'ensure_browser_env()'
+file_has "tune F1: a chamada junto dos tokens de kernel (o apply_grub_tokens entrega, o browser veste)" "$AIROOTFS/usr/local/bin/elite-tune" '  ensure_browser_env'
+file_has "customize F1: o E12 veste BROWSER=firefox e MOZ_ENABLE_WAYLAND=1 na NASCENÇA da ISO (o sed drift-friendly de sempre + a chave nova grep-gated)" "elite/fragments/elite-customize.sh" 'MOZ_ENABLE_WAYLAND=1'
+file_hasnt "customize F1: BROWSER=brave AUSENTE do nascimento (a coroa do navegador é firefox de fábrica — L-9 nunca renasce)" "elite/fragments/elite-customize.sh" 'BROWSER=brave'
+# (c) o GRUB normalizado (A-4) + o scx-lavd com fallback
+file_has "dose F1: o cmdline NORMALIZADO para aspas duplas (o fóssil A-4 do dump-119 — aspas simples do upstream impediam TODO sed da casa; o splash duplicado e os tokens passam a casar de verdade)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cmdline NORMALIZADA para aspas duplas'
+file_has "tune F1: a normalização idem no painel (o contrato crava os DOIS lados)" "$AIROOTFS/usr/local/bin/elite-tune" 'cmdline NORMALIZADA para aspas duplas'
+file_has "dose F1: o _ensure_token PROVA com o grep depois do sed (o papel de era jurava 'entrou' com o sed casando NADA — sem prova, sem voz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'O SED PROMETE, O GREP PROVA'
+file_has "tune F1: o ensure_cmdline_token prova idem (sem prova, sem mudança — o rebuild fantasma segue morto)" "$AIROOTFS/usr/local/bin/elite-tune" 'O SED PROMETE, O GREP PROVA'
+file_has "dose F1: o scx-lavd habilitado SEM depender do kernel VIVO (a ConditionPathExists é o fallback: kernel sem sched_ext PULA no boot, o próximo kernel com sched_ext veste sozinho — o rig do dump-119 deixa de deixar a unit órfã)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o próximo kernel com sched_ext veste sozinho'
+file_has "tune F1: o enable idem no painel (unit + binário no disco = o wants nasce — o BORE segue de chão)" "$AIROOTFS/usr/local/bin/elite-tune" 'o próximo kernel com sched_ext veste sozinho'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

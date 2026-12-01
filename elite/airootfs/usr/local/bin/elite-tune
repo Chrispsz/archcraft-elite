@@ -217,7 +217,15 @@ ensure_cmdline_token() {
   else
     printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet %s"\n' "$token" >> "$file"
   fi
-  return 0
+  # 1.0-120 F1 — O SED PROMETE, O GREP PROVA (a lição do fóssil A-4 do
+  # dump-119: aspas simples do upstream = o sed casava NADA e o papel
+  # jurava 'entrou'; a normalização do apply_grub_tokens garante as
+  # aspas duplas — o grep fecha o contrato: sem prova, sem mudança)
+  if grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$file" 2>/dev/null | grep -qF -- "$token"; then
+    return 0
+  fi
+  say "grub: FALHOU cravar ${token} no cmdline (o sed não casou — réu nomeado)"
+  return 1
 }
 
 # ── gpu_cleanup_foreign: auto-limpeza do stack estranho à GPU detectada ──
@@ -307,6 +315,29 @@ apply_grub_tokens() { # tokens de kernel + grub-mkconfig ([4] firstboot / [3] in
     _mudou=1
     say "grub: GRUB_TIMEOUT=2 (o loader de 10s de era prendia 5,184s do boot — E190)"
   fi
+  # 1.0-120 F1 — A NORMALIZAÇÃO DAS ASPAS (a raiz do fóssil A-4 do
+  # dump-119: o upstream archcraft entrega o cmdline com aspas SIMPLES
+  # — 'quiet splash ... splash ...' — e TODO o sed da casa casa aspas
+  # DUPLAS: nada dedupava, nada entrava, e o papel jurava 'entrou'. A
+  # cura veste UMA vez: a linha sem aspas duplas renasce com elas (a
+  # gramática do grub-mkconfig de sempre) — muda de verdade = backup +
+  # rebuild no mesmo gesto; os tokens e a dedup abaixo passam a casar
+  # de verdade — o espelho do elite-post-upgrade, o CONTRATO da suíte
+  # crava os DOIS lados)
+  local _cmdq _vnorm
+  if _cmdq="$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub 2>/dev/null)" && [[ -n "$_cmdq" ]]; then
+    case "$_cmdq" in
+      *\"*) : ;;
+      *)
+        _vnorm="${_cmdq#*=}"; _vnorm="${_vnorm#\'}"; _vnorm="${_vnorm%\'}"
+        [[ -n "$_vnorm" ]] || _vnorm="quiet"
+        backup /etc/default/grub
+        sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${_vnorm}\"|" /etc/default/grub
+        _mudou=1
+        say "grub: cmdline NORMALIZADA para aspas duplas (o fóssil de aspas simples do upstream A-4 impedia TODO sed da casa — 1.0-120 F1)"
+        ;;
+    esac
+  fi
   # E190 T1 — O SPLASH DUPLICADO MORRE (a auditoria do rig: o cmdline
   # carregava 'splash ... splash' — o token entrou DUAS vezes pelas
   # eras de migrate); a dedup preserva a ORDEM e o PRIMEIRO de cada
@@ -366,6 +397,28 @@ apply_grub_tokens() { # tokens de kernel + grub-mkconfig ([4] firstboot / [3] in
   else
     say "grub: tokens da casa já no cmdline — grub-mkconfig NÃO roda (o rebuild fantasma morre, E130)"
   fi
+}
+
+ensure_browser_env() { # /etc/environment BROWSER=firefox + MOZ_ENABLE_WAYLAND (1.0-120 F1 · [3]/[4])
+  # L-9 do dump-119: o rig de era acordou com BROWSER=brave no
+  # /etc/environment — o brave-origin sai pelo debloat da frente e o
+  # link externo precisa do firefox NA MESMA dose. Idempotente de
+  # sempre: backup único quando muda; o dono que JÁ vestiu firefox é
+  # domínio dele (intocado); MOZ_ENABLE_WAYLAND=1 nasce se ausente (o
+  # firefox Wayland-nativo da casa — o espelho do elite-post-upgrade,
+  # o CONTRATO da suíte crava os DOIS lados)
+  local _m=0 _envf=/etc/environment
+  [[ $EUID -ne 0 || $DRY -eq 1 ]] && return 0
+  [[ -f $_envf ]] || return 0
+  if grep -q '^BROWSER=brave' "$_envf" 2>/dev/null; then
+    backup "$_envf"
+    sed -i 's|^BROWSER=brave$|BROWSER=firefox|' "$_envf" && _m=1
+  fi
+  if ! grep -q '^MOZ_ENABLE_WAYLAND=1' "$_envf" 2>/dev/null; then
+    printf 'MOZ_ENABLE_WAYLAND=1\n' >> "$_envf" && _m=1
+  fi
+  (( _m )) && say "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 no /etc/environment (L-9 — o firefox veste a coroa no mesmo gesto)"
+  return 0
 }
 
 write_elite_sysctl() { # a lei do sysctl ([2i] firstboot quando ausente / [5] interativo)
@@ -639,13 +692,13 @@ EOF
   # o /usr/bin/scx_lavd SEM .service — a scx-lavd.service da casa o roda
   # DIRETO; presente a interface E o binário, ela é a DONA e o loader
   # genérico desliga — UM escalonador sched_ext por vez)
-  if [ -d /sys/kernel/sched_ext ] && [ -x /usr/bin/scx_lavd ] \
+  if [ -x /usr/bin/scx_lavd ] \
      && systemctl cat scx-lavd.service >/dev/null 2>&1; then
     run systemctl disable --now scx_loader.service 2>/dev/null || true
     run systemctl enable --now scx-lavd.service 2>/dev/null || true
-    say "scx-lavd: a unit DIRETA da casa habilitada (o lavd latência-first sem o loader — 1.0-93)"
+    say "scx-lavd: a unit DIRETA da casa habilitada (1.0-120 F1 — o enable NÃO depende mais do kernel VIVO: a ConditionPathExists=/sys/kernel/sched_ext é o fallback de verdade, kernel sem sched_ext PULA no boot e nunca FAILS; o BORE segue de chão e o próximo kernel com sched_ext veste sozinho)"
   else
-    say "scx-lavd: sched_ext/scx_lavd/unit ausente (o BORE do kernel segue — a unit fica PULADA, nunca FAILED)"
+    say "scx-lavd: scx_lavd/unit ausente (o BORE do kernel segue — a unit fica PULADA, nunca FAILED)"
   fi
 }
 
@@ -1204,6 +1257,9 @@ EOF
 
   # 4. tokens de kernel (GRUB) — E37: apply_grub_tokens (o espelho morreu)
   apply_grub_tokens
+  # 1.0-120 F1 — o BROWSER do /etc/environment migra junto dos tokens (o
+  # espelho do elite-post-upgrade; a coroa do navegador veste NA MESMA dose)
+  ensure_browser_env
   # E190 T1 — O NOATIME DO BTRFS NO PRIMEIRO BOOT (a ordem do dono:
   # 'garantir noatime nas montagens btrfs (/, /home, /var/cache,
   # /var/log) durante o firstboot' — o espelho do elite-post-transaction

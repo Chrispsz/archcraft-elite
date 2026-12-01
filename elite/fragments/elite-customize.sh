@@ -467,16 +467,24 @@ for d in openbox bspwm polybar tint2 rofi dunst alacritty kitty zathura mousepad
     rm -rf "/etc/skel/.config/$d"
 done
 
-## [E12] v1.1 — /etc/environment: app-layer moderna (MEGA PROMPT).
+## [E12 → 1.0-120 F1] /etc/environment: app-layer moderna (MEGA PROMPT).
 ##       O upstream seta EDITOR=nano / BROWSER=firefox / TERMINAL=alacritty
-##       (stale: alacritty saiu na v1.0.3, firefox sai na v1.1). Sed no lugar
-##       (drift-friendly: só as 3 chaves mudam, o resto do arquivo upstream
-##       é preservado — nunca overlay inteiro de arquivo alheio).
+##       (stale: alacritty saiu na v1.0.3). Sed no lugar (drift-friendly:
+##       só as chaves mudam, o resto do arquivo upstream é preservado —
+##       nunca overlay inteiro de arquivo alheio). 1.0-120 F1 (L-9): o
+##       BROWSER da casa é o FIREFOX de [extra] (o brave-origin aposentou
+##       na E199) e o MOZ_ENABLE_WAYLAND=1 nasce junto (o firefox
+##       Wayland-nativo — sem ele o MOZ sobe pelo XWayland); a chave entra
+##       UMA vez (grep-gated: rig/ISO que já a tem é domínio do dono).
 ENVF="/etc/environment"
 if [[ -f "$ENVF" ]]; then
     sed -i -e 's|^EDITOR=.*|EDITOR=nano|'   \
            -e 's|^BROWSER=.*|BROWSER=firefox|' \
            -e 's|^TERMINAL=.*|TERMINAL=foot|' "$ENVF"
+    if ! grep -q '^MOZ_ENABLE_WAYLAND=1' "$ENVF"; then
+        printf 'MOZ_ENABLE_WAYLAND=1\n' >> "$ENVF"
+        echo "E12/1.0-120: MOZ_ENABLE_WAYLAND=1 no /etc/environment (o firefox sobe Wayland-nativo)"
+    fi
 fi
 
 ## [E13] v1.2 — gpsd no live (burn test do dono: xgps/xgpsspeed no menu).

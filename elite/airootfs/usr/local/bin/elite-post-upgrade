@@ -182,7 +182,17 @@ _ensure_token() {
     grep '^GRUB_CMDLINE_LINUX_DEFAULT=' "$_f" 2>/dev/null | grep -qF -- "$_t" && return 1
     if [ -f "$_f" ]; then
         cp -p "$_f" "$_f.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
-        sed -i -E "/^GRUB_CMDLINE_LINUX_DEFAULT=/ s|\"([^\"]*)\"|\"\1 ${_t}\"|" "$_f" 2>/dev/null || return 1
+        sed -i -E "/^GRUB_CMDLINE_LINUX_DEFAULT=/ s|\"([^\"]*)\"|\"\1 ${_t}\"|" "$_f" 2>/dev/null
+        # 1.0-120 F1 — O SED PROMETE, O GREP PROVA (a lição do fóssil
+        # A-4 do dump-119: o cmdline de aspas SIMPLES do upstream fazia
+        # o sed casar NADA e o papel de era jurava 'entrou'; a
+        # normalização abaixo garante as aspas duplas — o grep fecha o
+        # contrato: sem prova, sem voz)
+        if grep '^GRUB_CMDLINE_LINUX_DEFAULT=' "$_f" 2>/dev/null | grep -qF -- "$_t"; then
+            return 0
+        fi
+        tlog "grub: FALHOU cravar $_t (o sed não casou — réu nomeado no papel)"
+        return 1
     else
         printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet %s"\n' "$_t" > "$_f" 2>/dev/null || return 1
     fi
@@ -190,6 +200,32 @@ _ensure_token() {
 }
 _grub_mudou=0
 [ -f /etc/default/grub ] || { printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > /etc/default/grub 2>/dev/null; _grub_mudou=1; }
+# 1.0-120 F1 — A NORMALIZAÇÃO DAS ASPAS (a raiz do fóssil A-4 do
+#      dump-119: o upstream archcraft entrega o cmdline com aspas
+#      SIMPLES — 'quiet splash ... splash ...' — e TODO o sed da casa
+#      casa aspas DUPLAS: nada dedupava, nada entrava, e o papel de era
+#      jurava 'entrou' com o fóssil de ~05/nov intacto. A cura veste UMA
+#      vez: a linha sem aspas duplas renasce com elas (a gramática do
+#      grub-mkconfig de sempre) — muda de verdade = backup + rebuild no
+#      mesmo gesto; os tokens e a dedup abaixo passam a casar de
+#      verdade)
+if _cmdlinha="$(grep '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub 2>/dev/null)" \
+    && [ -n "$_cmdlinha" ]; then
+    case "$_cmdlinha" in
+        *\"*) : ;;
+        *)
+            _valor="${_cmdlinha#*=}"; _valor="${_valor#\'}"; _valor="${_valor%\'}"
+            [ -n "$_valor" ] || _valor="quiet"
+            cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
+            if sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"$_valor\"|" /etc/default/grub 2>/dev/null; then
+                tlog "grub: cmdline NORMALIZADA para aspas duplas (o fóssil de aspas simples do upstream A-4 impedia TODO sed da casa — 1.0-120 F1)"
+                _grub_mudou=1
+            fi
+            unset _valor
+            ;;
+    esac
+fi
+unset _cmdlinha
 # E190 T1 — O TIMEOUT DO LOADER (a auditoria do rig: GRUB_TIMEOUT=10
 # prendia o boot por 5,184s no carregador — 2s veste a escolha do dono
 # com a margem do menu; muda = o rebuild corre no mesmo gesto)
@@ -267,6 +303,31 @@ if [ "$_grub_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     else
         tlog "grub: grub-mkconfig falhou (os tokens ficaram no default/grub — o próximo tune/primeiro boot re-tenta)"
     fi
+fi
+
+# ── 5b. O BROWSER DO /etc/environment MIGRA (1.0-120 F1 · L-9: o dump-119 ─
+#      fotografou BROWSER=brave vestido no rig vivo — o brave-origin sai
+#      pelo debloat da frente e o link externo precisa do firefox NA
+#      MESMA dose, senão a coroa troca de mão com o trono vazio). A
+#      migração é idempotente de sempre: backup único quando muda, o
+#      dono que JÁ vestiu firefox é domínio dele (intocado); o
+#      MOZ_ENABLE_WAYLAND=1 nasce se ausente (o firefox Wayland-nativo
+#      da casa). Os pins da dock e o mimeapps.list migram no bloco
+#      E199 F1 do loop de homes abaixo — o mesmo gesto de coroa.
+if [ -f /etc/environment ]; then
+    _env_mudou=0
+    if grep -q '^BROWSER=brave' /etc/environment 2>/dev/null; then
+        cp -p /etc/environment /etc/environment.bak-elite-ff 2>/dev/null || true
+        sed -i 's|^BROWSER=brave$|BROWSER=firefox|' /etc/environment 2>/dev/null \
+            && _env_mudou=1
+    fi
+    if ! grep -q '^MOZ_ENABLE_WAYLAND=1' /etc/environment 2>/dev/null; then
+        printf 'MOZ_ENABLE_WAYLAND=1\n' >> /etc/environment 2>/dev/null \
+            && _env_mudou=1
+    fi
+    [ "$_env_mudou" = 1 ] \
+        && tlog "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 vestidos no /etc/environment (L-9 do dump-119 — o brave saiu, o firefox veste no mesmo gesto)"
+    unset _env_mudou
 fi
 
 # ── 6. O HELPER DO POLKIT COM O SETUID DE FÁBRICA + O TRONO LIMPO ──
@@ -778,7 +839,7 @@ unset _rede_fossil _rfh _rfuid
 #      ferramenta ESPECIALIZADA da comunidade, sem preset genérico da
 #      casa) e lactd (o painel AMD — belt do firstboot para o rig que
 #      nunca o viu).
-if [ -d /sys/kernel/sched_ext ] && [ -x /usr/bin/scx_lavd ] \
+if [ -x /usr/bin/scx_lavd ] \
    && systemctl cat scx-lavd.service >/dev/null 2>&1; then
     # 1.0-105 — O CONFLITO DO /etc/default/scx MORRE (o caminho é do
     #     pacote OFICIAL scx-scheds: dois pacotes no mesmo arquivo é
@@ -788,9 +849,18 @@ if [ -d /sys/kernel/sched_ext ] && [ -x /usr/bin/scx_lavd ] \
     #     assinatura — E139 sem arquivo alheio) e no drop-in do
     #     scx.service (elite-tune); o loader genérico desliga — UM
     #     escalonador sched_ext por vez.
+    # 1.0-120 F1 — O ENABLE NÃO DEPENDE MAIS DO KERNEL VIVO (a prova do
+    #     dump-119: o rig sched_ext-AUSENTE deixava a unit para sempre
+    #     desabilitada — um kernel FUTURO com sched_ext teria de esperar
+    #     OUTRA dose para vesti-la; agora o enable desce SEMPRE que a
+    #     unit + o binário vivem no disco e a ConditionPathExists=
+    #     /sys/kernel/sched_ext da PRÓPRIA unit é o fallback de
+    #     verdade: kernel sem sched_ext PULA no boot, nunca FAILS — o
+    #     BORE segue de chão, o próximo kernel com sched_ext veste
+    #     sozinho)
     systemctl disable --now scx_loader.service >/dev/null 2>&1 || true
     systemctl enable --now scx-lavd.service >/dev/null 2>&1 \
-        && tlog "scx-lavd: a unit DIRETA da casa habilitada na dose (o lavd latência-first — a escolha viaja na unit, nunca no /etc/default/scx do scx-scheds)"
+        && tlog "scx-lavd: a unit DIRETA da casa habilitada na dose (1.0-120 F1 — a Condition é o fallback: kernel sem sched_ext pula no boot, o próximo kernel com sched_ext veste sozinho)"
 fi
 if systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
    && systemctl cat coolercontrold.service >/dev/null 2>&1; then
@@ -1502,25 +1572,27 @@ for _hdir_eb in /home/*; do
 done
 unset _hdir_eb _auid_eb _udh
 
-# ── 1.0-93 — O SCX_LAVD DE VERDADE (a ordem do dono: o scx-scheds
-#      instala /usr/bin/scx_lavd SEM .service nenhum — a unit nova da
-#      casa /etc/systemd/system/scx-lavd.service o roda DIRETO). A
-#      ConditionPathExists do unit segura kernel sem sched_ext (unit
-#      PULADA, nunca FAILED); aqui o enable só desce com a interface E
-#      o binário EM DISCO. O scx_loader genérico é DESLIGADO na mesma
-#      jogada (UM escalonador sched_ext por vez — quem sobe primeiro
-#      ganha; a dona é a unit nova) ─────────────────────────────────
-if [ -d /sys/kernel/sched_ext ] && [ -x /usr/bin/scx_lavd ]; then
+# ── 1.0-93 → 1.0-120 F1 — O SCX_LAVD DE VERDADE (a ordem do dono: o
+#      scx-scheds instala /usr/bin/scx_lavd SEM .service nenhum — a unit
+#      nova da casa /etc/systemd/system/scx-lavd.service o roda DIRETO).
+#      A ConditionPathExists do unit segura kernel sem sched_ext (unit
+#      PULADA, nunca FAILED) — e o enable de 1.0-120 F1 NÃO depende mais
+#      do kernel VIVO: unit + binário no disco = o wants nasce, e o
+#      próximo kernel com sched_ext veste o lavd SOZINHO no boot. O
+#      scx_loader genérico é DESLIGADO na mesma jogada (UM escalonador
+#      sched_ext por vez — quem sobe primeiro ganha; a dona é a unit
+#      nova) ───────────────────────────────────────────────────────
+if [ -x /usr/bin/scx_lavd ]; then
     if systemctl cat scx-lavd.service >/dev/null 2>&1; then
         systemctl disable --now scx_loader.service >/dev/null 2>&1 \
             && tlog "scx: scx_loader DESLIGADO (a unit nova scx-lavd.service é a dona do escalonador — 1.0-93)"
         systemctl enable --now scx-lavd.service >/dev/null 2>&1 \
-            && tlog "scx: scx-lavd.service habilitado na dose (o lavd latência-first DIRETO, sem o loader genérico — 1.0-93)"
+            && tlog "scx: scx-lavd.service habilitado na dose (1.0-120 F1 — o lavd DIRETO sem o loader; a Condition é o fallback, o próximo kernel com sched_ext veste sozinho)"
     else
         tlog "scx: a unit scx-lavd.service não chegou ao disco (o pacote traz — a próxima dose liga)"
     fi
 else
-    tlog "scx: sched_ext ausente no kernel OU scx_lavd não instalado — o BORE do kernel segue como chão (a unit fica PULADA, nunca FAILED)"
+    tlog "scx: scx_lavd não instalado — o BORE do kernel segue como chão (a unit fica PULADA, nunca FAILED)"
 fi
 
 # ── 1.0-93 — O GRUB SEM MITIGAÇÕES E SEM WATCHDOG (a ordem do dono:
@@ -1887,17 +1959,22 @@ for _fossil_automount in \
     fi
 done
 unset _fossil_automount
-# E199 F0.2 → E201 F4c — A LISTA RESIDUAL COMPLETA (o dump-116 nomeou
-#      os 12 restos do rig vivo): networkmanager, networkmanager-openvpn,
-#      nm-connection-editor, network-manager-applet, waybar, brave-origin,
-#      connman, connman-gtk, cmst, wpa_supplicant, udiskie e xarchiver
-#      entram no LOOP do elite-post-transaction (Required By None
-#      bilíngue + -Rns com o db.lck LIVRE — a casa de TODAS as remoções
-#      de pacman da dose, lei 1.0-110 T6: o post_upgrade é filho da
-#      transação, JAMAIS toca o db); o firefox ASSUME a coroa e o iwgtk
-#      PINADO da Política A veste a porta GUI da rede no MESMO endereço
-#      (pacman -S no post-transaction: o rig nunca fica sem navegador nem
-#      sem a GUI da pilha nativa).
+# E199 F0.2 → 1.0-120 F1 — A WHITELIST EXPLÍCITA DO DEBLOAT (o dump-119
+#      fechou o veredito da auditoria): networkmanager,
+#      networkmanager-openvpn, nm-connection-editor, waybar,
+#      brave-origin, connman, connman-gtk, wpa_supplicant, udiskie,
+#      xarchiver e o python-pywal órfão da E201 entram na WHITELIST do
+#      elite-post-transaction — e a remoção veste AGORA no WORKER
+#      DESACOPLADO (systemd-run --unit=elite-debloat: o hook corre
+#      DENTRO do pacman com o db.lck PRESO — a prova do dump-119 matou
+#      a mentira do 'db.lck solto'; o worker espera o lock sumir e
+#      executa a invocação única atômica FORA do processo ALPM); o
+#      firefox ASSUME a coroa e o iwgtk PINADO da Política A veste a
+#      porta GUI da rede NO MESMO worker (o rig nunca fica sem
+#      navegador nem sem a GUI da pilha nativa); a trava L-1 veda para
+#      sempre os adotados da packages.add E200 F3 (cups,
+#      system-config-printer, simple-scan, sane-airscan,
+#      gnome-disk-utility).
 # 1.0-110 T6 — O DEBLOAT MUDOU DE CASA (a corrida do pacman DENTRO do
 # pacman): a REMOÇÃO de pacotes de era corria AQUI — o elite-post-upgrade
 # é o scriptlet post_upgrade do PKGBUILD, filho da PRÓPRIA transação com

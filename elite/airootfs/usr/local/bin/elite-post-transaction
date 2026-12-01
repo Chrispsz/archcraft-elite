@@ -466,83 +466,134 @@ if [ -f "$_cc" ] && ! pacman -Qq liquidctl >/dev/null 2>&1; then
 fi
 unset _cc _cc_mudou
 
-# ── 13. O DEBLOAT DO PACMAN FORA DO PACMAN (1.0-110 T6 — o bloco muda de
-#      casa): o `pacman -Rns` de era corria no elite-post-upgrade — o
-#      scriptlet post_upgrade é filho da PRÓPRIA transação (o db.lck
-#      SEGURADO): chamar pacman ali dentro era corrida morta à espera de
-#      acontecer. ESTE hook (libalpm PostTransaction) roda DEPOIS do
-#      db.lck solto — a remoção consulta o dependente com o banco
-#      LIVRE. O veredito é o de sempre: sem dependente nenhum, sai; com
-#      dependente no db, FICA (a remoção forçada quebraria a casa).
-if command -v pacman >/dev/null 2>&1; then
-    # E190 T4 — o udiskie entra na lista (zero residentes legados: o
-    # automount é EVENTO do ouvidor UDisks2 do elite-daemon; o mesmo
-    # veredito de sempre — sem dependente sai, com dependente fica)
-    # E195 T2 — A STACK DO NETWORKMANAGER entra na lista (a diretriz do
-    # princípio 2: a rede da casa é o ConnMan de repo oficial): o
-    # daemon VIVO sobrevive à própria remoção até o reboot (os inodes
-    # deletados seguem servindo os sockets — a internet NUNCA cai no
-    # meio da dose) e o connman.service ENABLED abaixo assume o link no
-    # boot seguinte (a transição é de UM reboot, nunca de um segundo de
-    # rede a menos).
-    # E199 F0.2 — O DEBLOAT RESIDUAL FECHA A LISTA (a estabilização
-    # pré-ISO: os plugins e o editor da stack NetworkManager morta + as
-    # coroas aposentadas — brave-origin e connman-gtk — saem com o MESMO
-    # juízo de dependentes de sempre; o grep bilíngue casa o 'Required
-    # By: None' do pacman em inglês E o 'Necessário para: Nenhum' do
-    # locale pt_BR da casa).
-    # E200 F2/F3 — A LISTA VESTE A DOSE (o iwgtk SAIU da higiene: a
-    # auditoria provou AUR-only — ele é PORTA OPCIONAL do dono via yay,
-    # a higiene nunca desinstala o que o dono abriu; o connman/cmst/wpa
-    # e o xarchiver ENTRAM: os reis de era aposentam com o MESMO juízo
-    # de dependentes de sempre).
-    for _deb in waybar gpsd udiskie networkmanager networkmanager-openvpn \
-                nm-connection-editor network-manager-applet \
-                brave-origin connman-gtk connman cmst wpa_supplicant \
-                xarchiver; do
+# ── 13. O DEBLOAT FORA DO PROCESSO ALPM (1.0-110 T6 → 1.0-120 F1 — A ──
+#      PROVA DO DUMP-119 FECHOU O VEREDITO): o papel de era dizia "o hook
+#      PostTransaction roda DEPOIS do db.lck solto" — MENTIRA do papel: o
+#      hook libalpm corre DENTRO do processo pacman pai com o
+#      /var/lib/pacman/db.lck AINDA SEGURADO (o jornal do rig 1.0-119: a
+#      transação completa às 18:10:06, o hook sobe às 18:10:07 e as OITO
+#      remoções -Rns de era morrem no MESMO segundo 18:10:11 — lock
+#      preso, silêncio, e o Qqe amanheceu com waybar/connman/NM/
+#      brave-origin/xarchiver/udiskie todos instalados). A cura: o hook
+#      só FILTRA quem de verdade está instalado (leitura -Qq, zero
+#      lock) e despacha o WORKER oneshot (systemd-run --collect)
+#      DESACOPLADO do processo ALPM — ele espera o db.lck sumir (teto
+#      honesto de 120s) e executa UMA ÚNICA invocação atômica
+#      `pacman -Rns --noconfirm <alvos>`; o pacman segue o juiz de
+#      sempre (dependente vivo = recusa, o alvo FICA, com voz no papel).
+#      O colar ELITE_DEBLOAD_CHILD (env do worker herdado pelo pacman
+#      filho) mata a recursão na porta: o pacman do worker re-convoca
+#      ESTE hook, o hook vê o colar e não despacha worker novo.
+#      1.0-120 F1 — A WHITELIST EXPLÍCITA (o dump-119 nomeou o
+#      python-pywal órfão da E201 e o connman no papel): um pacote SÓ
+#      sai se está NA LISTA. A trava L-1 em carne (belt de código): os
+#      cidadãos ADOTADOS — cups, system-config-printer, simple-scan,
+#      sane-airscan, gnome-disk-utility (packages.add E200 F3) —
+#      JAMAIS são alvo, nem por edição descuidada de lista futura.
+if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
+    _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
+nm-connection-editor brave-origin connman connman-gtk xarchiver \
+wpa_supplicant python-pywal"
+    _deb_alvos=""
+    for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
-            if pacman -Qi "$_deb" 2>/dev/null \
-                | grep -qE '^(Required By|Necessário para) *: *(None|Nenhum)'; then
-                if pacman -Rns --noconfirm "$_deb" >/dev/null 2>&1; then
-                    tlog "debloat E199: $_deb REMOVIDO na pós-transação (nenhum dependente — a coroa trocou de mão: firefox e cmst assumem)"
-                fi
-            else
-                tlog "debloat E199: $_deb FICA (há dependente no db — a remoção forçada quebraria a casa)"
-            fi
+            _deb_alvos="$_deb_alvos $_deb"
         fi
     done
+    unset _deb
+    _deb_alvos="${_deb_alvos# }"
+    # a trava L-1 (a lista já nasce limpa; o guard veste a lei no corpo
+    # para quem um dia editar a whitelist de olho fechado): adotado da
+    # casa no alvo = a lista esvazia e o papel nomeia o porquê
+    case " $_deb_alvos " in
+        *" cups "*|*" system-config-printer "*|*" simple-scan "*|\
+        *" sane-airscan "*|*" gnome-disk-utility "*)
+            tlog "debloat F1: trava L-1 — cidadão ADOTADO jamais sai (packages.add E200 F3); a lista esvazia"
+            _deb_alvos=""
+            ;;
+    esac
+    _ff_falta=0
+    pacman -Qq firefox >/dev/null 2>&1 || _ff_falta=1
+    _iw_falta=0
+    pacman -Qq iwgtk >/dev/null 2>&1 || _iw_falta=1
+    # o portão de sempre: nada pendente (nenhum legado instalado E o par
+    # firefox+iwgtk no lugar) = o hook NÃO acorda worker nenhum — a
+    # transação segue leve, zero unidade despachada
+    if [ -n "$_deb_alvos" ] || [ "$_ff_falta" = 1 ] || [ "$_iw_falta" = 1 ]; then
+        _deb_spawn=0
+        if cat >/run/elite-debloat-worker.sh 2>/dev/null <<'EODEB'; then
+#!/bin/sh
+# elite-debloat-worker (1.0-120 F1) — NASCE na transação, CORRE fora
+# dela: o systemd-run o desacopla do processo ALPM (o pai pacman solta
+# o db.lck ao morrer); ele espera o lock sumir e veste a invocação
+# única atômica + o par idempotente firefox/iwgtk. O carimbo
+# ELITE_DEBLOAT_CHILD veste o colar anti-recursão: o pacman dele
+# re-convoca o elite-post-transaction e o hook vê o colar.
+set -u
+LOG=/var/log/elite-post-transaction.log
+tlog() {
+    mkdir -p "${LOG%/*}" 2>/dev/null || true
+    printf '[%s] %s\n' "$(date '+%F %T')" "$1" >>"$LOG" 2>/dev/null || true
+}
+export ELITE_DEBLOAT_CHILD=1
+# 1. A ESPERA HONESTA do db.lck (teto 120s: mais que isso é rig travado
+#    — o worker SAI sem tocar, a próxima transação re-tenta; NUNCA se
+#    força o banco)
+_i=0
+while [ -e /var/lib/pacman/db.lck ] && [ "$_i" -lt 120 ]; do
+    sleep 1
+    _i=$((_i + 1))
+done
+if [ -e /var/lib/pacman/db.lck ]; then
+    tlog "debloat F1: db.lck ainda preso após 120s — o worker sai sem tocar (a próxima transação re-tenta)"
+    exit 0
 fi
-unset _deb
-# ── E199 F1 — O FIREFOX NASCE NO RIG VIVO (a coroa do navegador troca
-#      de mão SEM deixar o rig sem navegador: o brave-origin sai pelo
-#      debloat acima e o firefox de repo oficial [extra] entra NO
-#      MESMO gesto — AQUI na pós-transação com o db.lck LIVRE (a casa
-#      do pacman de instalação/remoção de sempre; o post_upgrade é
-#      filho da transação, jamais toca o db). --needed e o guard -Q
-#      fazem o bloco idempotente: rodar 2× é no-op na segunda.
+# 2. A REMOÇÃO — UMA invocação atômica com o banco LIVRE (o juiz de
+#    dependentes é o pacman de sempre: recusa = os alvos FICAM, com voz
+#    no papel — a casa nunca força)
+if [ "$#" -gt 0 ]; then
+    if pacman -Rns --noconfirm "$@" >/dev/null 2>&1; then
+        tlog "debloat F1: REMOVIDO fora do processo ALPM (invocação única atômica, db.lck livre): $*"
+    else
+        tlog "debloat F1: remoção RECUSADA pelo pacman (dependente vivo no db? — os alvos FICAM, a casa nunca força): $*"
+    fi
+fi
+# 3. OS BLOCOS IRMÃOS DE ERA (o -S firefox e o -S iwgtk morriam no
+#    MESMO lock preso da transação-mãe — agora vestem no worker com o
+#    banco LIVRE; --needed + guard -Q: idempotente de sempre, rodar 2x
+#    é no-op na segunda)
 if ! pacman -Qq firefox >/dev/null 2>&1; then
     if pacman -S --needed --noconfirm firefox >/dev/null 2>&1; then
-        tlog "E199: firefox INSTALADO na pós-transação (o navegador da casa de repo oficial — o brave-origin aposentou, o rig nunca fica sem navegador)"
+        tlog "E199: firefox INSTALADO fora do processo ALPM (o navegador da casa de repo oficial — o brave-origin aposentou, o rig nunca fica sem navegador)"
     else
-        tlog "E199: firefox não instalou (rede/repo fora?) — a próxima transação re-tenta (o brave-origin segue até lá)"
+        tlog "E199: firefox não instalou (rede/repo fora?) — a próxima transação re-tenta"
     fi
 fi
-
-# ── 13a. E201 F1 — O IWGTK PINADO NASCE NO RIG VIVO (a Política A: o ────
-#        ÚNICO build externo da casa, publicado JUNTO do elite-system no
-#        [elite-local]): a porta GUI da pilha nativa iwd + systemd-networkd
-#        veste AQUI na pós-transação com o db.lck LIVRE (a casa do pacman
-#        de instalação de sempre — o post_upgrade é filho da transação,
-#        jamais toca o db; a MESMA lei E199 F1 do firefox). --needed e o
-#        guard -Q fazem o bloco idempotente: rodar 2x é no-op na segunda;
-#        rig sem o repo local [elite-local] no pacman.conf (era pré-dose)
-#        recebe só o aviso honesto — a próxima dose com o repo veste.
 if ! pacman -Qq iwgtk >/dev/null 2>&1; then
     if pacman -S --needed --noconfirm iwgtk >/dev/null 2>&1; then
-        tlog "E201: iwgtk INSTALADO na pós-transação (a GUI do iwd, pinada da Política A no [elite-local] — o elite-abre-rede ganha a porta PADRÃO)"
+        tlog "E201: iwgtk INSTALADO fora do processo ALPM (a GUI do iwd, pinada da Política A no [elite-local] — o elite-abre-rede ganha a porta PADRÃO)"
     else
-        tlog "E201: iwgtk não instalou (repo [elite-local] ausente no pacman.conf? — a próxima transação com o repo veste; o iwctl no foot segue de pé)"
+        tlog "E201: iwgtk não instalou (repo [elite-local] ausente no pacman.conf? — o iwctl no foot segue de pé)"
     fi
+fi
+EODEB
+            _deb_spawn=1
+        fi
+        if [ "$_deb_spawn" = 1 ]; then
+            chmod 755 /run/elite-debloat-worker.sh 2>/dev/null || _deb_spawn=0
+        fi
+        if [ "$_deb_spawn" = 1 ]; then
+            if systemd-run --unit=elite-debloat --collect \
+                    /run/elite-debloat-worker.sh $_deb_alvos >/dev/null 2>&1; then
+                tlog "debloat F1: worker elite-debloat DESPACHADO fora do processo ALPM (alvos:${_deb_alvos:- nenhum} · firefox:$_ff_falta · iwgtk:$_iw_falta — espera o db.lck sumir, invocação única atômica)"
+            else
+                tlog "debloat F1: o worker NÃO subiu (unit elite-debloat viva? systemd-run recusou?) — a próxima transação re-tenta"
+            fi
+        else
+            tlog "debloat F1: o worker não nasceu em /run/elite-debloat-worker.sh (escrita recusada?) — a próxima transação re-tenta"
+        fi
+    fi
+    unset _deb_legado _deb_alvos _ff_falta _iw_falta _deb_spawn
 fi
 
 # ── 13b. E200 F2 — A TRANSIÇÃO DE REDE NATIVA: iwd + systemd-networkd ──

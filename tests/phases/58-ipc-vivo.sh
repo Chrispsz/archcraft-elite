@@ -81,7 +81,7 @@ file_has "reexec: o CLOEXEC do fd da trava LIMPO antes do exec (o fcntl herda o 
 
 # ── 4. Upgrade sem corrida: nenhum pacman dentro do pacman ──────────────
 file_hasnt "upgrade: o scriptlet post_upgrade NÃO roda pacman (a corrida do db.lck morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns'
-file_has "upgrade: o debloat mora no hook PostTransaction (db.lck SOLTO)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Rns'
+file_has "upgrade: o debloat mora no hook PostTransaction FORA do processo ALPM (1.0-120 F1: o worker systemd-run espera o db.lck sumir e veste a invocação única — o dump-119 provou o lock preso na mão do pai)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Rns'
 # 1.0-110 T6 — o rc.xml VIVO é MIGRADO (o sync ausente-only nunca entrega
 # o Execute do elite-daemon desk aos rigs de antes da 1.0-100):
 file_has "upgrade: o rc.xml VIVO ganha o Execute do desk (a migração com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-desk'
