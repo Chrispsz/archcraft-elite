@@ -307,7 +307,14 @@ registrada no mesmo commit.
 > 0750 nos DOIS endereços (customize + dose, o `pacman -Qkk polkit`
 > cala); o BORE documentado (o `linux-cachyos-bore` usa o escalonador
 > BORE NATIVO no kernel — o `scx-lavd` segue inativo via `Condition`
-> sem erro). **Provas**: porteira GO (contratos E201 novos: pin da
+> sem erro). **E201-b — a cura do canal**: a run 299 morreu no belt (a
+> prova da lição E75.1: o `yay` é AUR/[cachyos]-only — fora dos DOIS
+> belts e do `depends=` do pacote único, bug latente da E200 cujo
+> commit nunca rodou o Canal; a lib do QR no [extra] de hoje chama
+> **`qrencode`**, o pacote que fornece o `libqrencode.pc` do meson do
+> iwgtk — belt e depends vestem o nome de verdade; o pkgrel segue 119:
+> a dose nunca publicou, a build morreu antes do upload).
+> **Provas**: porteira GO (contratos E201 novos: pin da
 > Política A, fila makepkg = FORMA-FINAL, zero interseção add/remove,
 > workflows + cron + shellcheck, tokens do kernel, debloat, fastfetch,
 > polkit) · cargo test `--workspace` e `--no-default-features` ·

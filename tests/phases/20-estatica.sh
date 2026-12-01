@@ -1739,7 +1739,9 @@ file_has "build E201 F1: o sha256 do tarball pinado (o determinismo da Política
 file_has "build E201 F1: a GUARDA ALTA do pin (divergiu o tarball, a build MORRE com o réu nomeado)" ".ci/build.sh" 'política A — o tarball do iwgtk divergiu do pin'
 file_has "build E201 F1: o sha256sums= do PKGBUILD do iwgtk (o mesmo selo dos bytes exatos)" ".ci/build.sh" "sha256sums=('84a82dc730fe536034a65d148840e975c1353f4114db527439170ff410583d31')"
 file_has "build E201 F1: o iwgtk compila no prefix /usr (a lição E198 T1 do endereço de comunidade)" ".ci/build.sh" 'meson setup build --prefix=/usr'
-file_has "build E201 F1: o cinto do canal veste as deps do pin (libqrencode + scdoc — a lei E75.1 no belt)" ".ci/build.sh" 'firefox yay libqrencode scdoc'
+file_has "build E201 F1/E201-b: o cinto do canal veste as deps do pin (qrencode + scdoc — a lei E75.1 no belt; o yay é AUR-only, FORA do belt do container Arch)" ".ci/build.sh" 'firefox qrencode scdoc'
+file_has "build E201-b: o depends do iwgtk veste o NOME Arch da lib (qrencode — o pacote [extra] que fornece o libqrencode.pc)" ".ci/build.sh" 'depends=(gtk4 qrencode iwd)'
+file_hasnt "build E201-b: o depends= do pacote único NÃO exige o yay (AUR/[cachyos]-only — a run 299 morreu nele; o RIG o recebe pelo packages.add)" ".ci/build.sh" 'firefox yay)'
 if grep -qE '^iwgtk$' "elite/packages.add" 2>/dev/null; then
     t_ok "pct E201 F1: a LINHA viva do iwgtk no packages.add (a ISO nasce com ele — a Política A)"
 else

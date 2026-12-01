@@ -59,17 +59,26 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # container confere o depends contra o AMBIENTE DE BUILD e morre em
     # 'Missing dependencies' sem o pacote no cinto — o btrfs-assistant
     # entra nos DOIS ramos do preflight).
-    # E200 F2/F3 → E201 F1 — O CINTO CONFERE O depends= (a lei E75.1: o
-    # makepkg confere contra o AMBIENTE de build — cada nome do
-    # depends= veste o belt ANTES; o [cachyos] do mirrorlist resolve
-    # o yay, o [extra] resolve o resto — e o ÚNICO build externo é o
-    # iwgtk pinado da Política A, parido ANTES na própria fila).
+    # E200 F2/F3 → E201 F1/E201-b — O CINTO CONFERE O depends= (a lei
+    # E75.1: o makepkg confere contra o AMBIENTE de build — cada nome do
+    # depends= veste o belt ANTES; o [extra] resolve o resto e o ÚNICO
+    # build externo é o iwgtk pinado da Política A, parido ANTES na
+    # própria fila; o yay do RIG é cidadão do packages.add pelo
+    # [cachyos] do mirrorlist — o belt do container Arch NUNCA o veste).
+    # E201-b — A CURA DO CANAL (a run 299 provou na carne a lição E75.1
+    # de novo: o container archlinux:base-devel só resolve [core]/[extra]/
+    # [multilib] — o yay é AUR/[cachyos]-ONLY e o NOME da lib do QR no
+    # [extra] de hoje é 'qrencode' (o pacote fornece a libqrencode.so e o
+    # libqrencode.pc que o meson do iwgtk consulta); o yay do RIG nasce
+    # pelo packages.add do [cachyos] da ISO — NUNCA pelo belt do Arch
+    # puro, e o depends= do pacote único não pode exigir o que o
+    # container não resolve)
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
         system-config-printer simple-scan sane-airscan file-roller \
-        resources gnome-disk-utility firefox yay libqrencode scdoc
+        resources gnome-disk-utility firefox qrencode scdoc
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
@@ -77,7 +86,7 @@ else
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
         system-config-printer simple-scan sane-airscan file-roller \
-        resources gnome-disk-utility firefox yay libqrencode scdoc \
+        resources gnome-disk-utility firefox qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
 
@@ -206,7 +215,7 @@ pkgdesc='Interface GTK4 para o iwd (a porta GUI da pilha nativa iwd + systemd-ne
 arch=(x86_64)
 url='https://github.com/J-Lentz/iwgtk'
 license=(GPL3)
-depends=(gtk4 libqrencode iwd)
+depends=(gtk4 qrencode iwd)
 makedepends=(meson ninja scdoc)
 options=(!debug)
 source=("iwgtk-0.9.tar.gz")
@@ -3496,9 +3505,8 @@ license=(GPL3)
 # o veste no rig de forma idempotente quando o repo local o tem).
 # E200 F2/F3 → E201 F1 — A RECONCILIAÇÃO DA AUDITORIA (os mirrors ativos
 # falaram): o iwd + systemd-networkd (pilha 100% oficial) assumem a
-# rede no lugar do connman/cmst (AUR-only, aposentados);
-# o firefox de [extra] (decisão E199) e o yay do repo [cachyos]
-# (o helper AUR oficial, presente no mirror auditado) vestem o
+# rede no lugar do connman/cmst (AUR-only, aposentados); o firefox
+# de [extra] (decisão E199) veste o
 # depends= junto da família de ferramentas da forma final — o ufw/
 # gufw da reversão E14, a linha de impressão completa (cups via
 # cups.socket, NUNCA cups.service) e as ferramentas dedicadas do
@@ -3507,8 +3515,11 @@ license=(GPL3)
 # MESMA transação da dose, zero comando manual. O iwgtk PINADO da
 # Política A (E201 F1) nasce no [elite-local] da casa e o rig o recebe
 # na MESMA dose — a GUI da rede é da casa, não promessa de repo de
-# terceiro.
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw cups cups-filters system-config-printer   simple-scan sane-airscan file-roller resources gnome-disk-utility   firefox yay)
+# terceiro. E201-b: o yay NÃO veste o depends= (AUR/[cachyos]-only — a
+# run 299 provou que o container Arch puro não o resolve; o RIG o
+# recebe pelo packages.add do [cachyos] da ISO, o makepkg do canal
+# nunca mais morre por ele).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw cups cups-filters system-config-printer   simple-scan sane-airscan file-roller resources gnome-disk-utility   firefox)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)
