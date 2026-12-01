@@ -628,7 +628,7 @@ fn main() {
             eprintln!(
                 "elite-daemon session: ouvidores no ar (bus.sock + wayland \
                  nativo + mpris + áudio + netlink som/drm + bluetooth + rede \
-                 ConnMan por evento + discos UDisks2 por evento + logind \
+                 iwd+networkd por evento + discos UDisks2 por evento + logind \
                  sono/unlock + wake-guard pré-sono \
                  + re-aplicação do monitor do boot \
                  + autorização root no XWayland)"

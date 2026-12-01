@@ -137,10 +137,9 @@ jobs:
         run: |
           set -o pipefail
           # o modo PACKAGES_ONLY de .ci/build.sh: makepkg de elite-system
-          # e SAÍDA — nenhuma ISO, nenhum pacstrap, minutos (o elite-craft
-          # parou na E50; o craft-toplevel parou na 2.0 Fase 2 — o C de 3
-          # gerações morreu, o cliente Wayland é o próprio elite-daemon).
-
+          # + iwgtk (o pin da Política A E201) e SAÍDA — nenhuma ISO,
+          # nenhum pacstrap, minutos.
+          echo "::group::makepkg — elite-system + iwgtk pinado (Política A E201)"
           docker run --rm \
             -v "$PWD":/work \
             -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
@@ -148,6 +147,7 @@ jobs:
             -w /work \
             archlinux:base-devel \
             bash .ci/build.sh 2>&1 | tee pacotes-output.log
+          echo "::endgroup::"
 
       # ── FASE 2 — O SMOKE DE RUNTIME (o portão antes do db) ──────────────
       # A ordem nova: pacote parido → SESSÃO BOOTED → só então repo-add/
@@ -170,11 +170,13 @@ jobs:
           # smoke faz o SKIP honesto — o portão só fecha DE VERDADE com o
           # mesmo regime do build da ISO; a contraprova fica no log da run
           # 45586913853, passo do smoke)
+          echo "::group::smoke de runtime — labwc headless (o portão do db)"
           docker run --rm --privileged \
             -v "$PWD":/work \
             -w /work \
             archlinux:base-devel \
             bash tests/ci-runtime-smoke.sh 2>&1 | tee smoke-runtime.log
+          echo "::endgroup::"
 
       - name: Marco do smoke (fim) + publicação (início)
         run: echo "TS_SMOKE_FIM=$(date +%s)" >> "$GITHUB_ENV"
@@ -225,22 +227,17 @@ jobs:
                 fi
                 rm -rf db-prune
               fi
-              cp /work/out/pacotes/elite-system-*.pkg.tar.zst .
-              # E200 F1 — O CANAL É O PACOTE ÚNICO (a auditoria fechou o
-              # círculo: o firefox de [extra] aposentou o brave-origin na
-              # E199 e o cmst/iwgtk AUR-only aposentaram a GUI parida de
-              # fonte pinada — NENHUM build PKGBUILD externo sobe mais ao
-              # canal; o repo-add adversa EXATAMENTE o elite-system da
-              # casa; pacman -Qm vazio na instalação limpa, a lei do
-              # fechamento).
-              # E103 — O DB ADVERSA SÓ O QUE EMBARCA (a prova do dono no
-              # papel, 10/nov: pwvucontrol-debug/wlrctl-debug no repo-add
-              # e 404 no download do rig — o pacman RECUSOU a dose INTEIRA
-              # por uma peça que não existe na release). A lei nova: o db
-              # recebe EXATAMENTE o conjunto que sobe; -debug e amigos que
-              # o makepkg gerar ficam FORA (o rig de produção nunca os
-              # pede — artefato de desenvolvimento).
-              PKGARGS="elite-system-*.pkg.tar.zst"
+              cp /work/out/pacotes/elite-system-*.pkg.tar.zst /work/out/pacotes/iwgtk-*.pkg.tar.zst .
+              # E201 F1 — A POLÍTICA A RATIFICADA (o ÚNICO build externo
+              # pinado): o iwgtk (tag upstream + sha256 no .ci/build.sh)
+              # sobe ao canal JUNTO do elite-system — o repo-add adversa
+              # o par da casa; o rig o recebe na MESMA dose pelo
+              # elite-post-transaction (idempotente --needed). Fora dele,
+              # ZERO build PKGBUILD externo: os shims vendados
+              # (qt5-virtualkeyboard/wlrctl) seguem no repo da ISO completa
+              # e NÃO no canal diário — o db adversa EXATAMENTE o conjunto
+              # que sobe (a lei E103 de sempre).
+              PKGARGS="elite-system-*.pkg.tar.zst iwgtk-*.pkg.tar.zst"
               repo-add --quiet elite-local.db.tar.gz $PKGARGS
               # pacman consulta <repo>.db SEM sufixo (E32) — arquivo real, não symlink
               rm -f elite-local.db && cp elite-local.db.tar.gz elite-local.db
@@ -251,7 +248,7 @@ jobs:
               echo "── selo da run:"
               cat sha256sums-pacotes.txt
               gh release upload "$TAG" elite-local.db elite-local.db.tar.gz \
-                elite-system-*.pkg.tar.zst \
+                elite-system-*.pkg.tar.zst iwgtk-*.pkg.tar.zst \
                 sha256sums-pacotes.txt \
                 --repo "$REPO" --clobber
               # E101 — A LOJA SEM PILHA (o dono: "cheio de assets sujos"):
@@ -265,8 +262,9 @@ jobs:
               # o resto morre como argumento solto — a run #63 provou: o
               # upload rodou, a dieta virou poeira e o step ficou VERDE.
               # O veneno era silencioso; agora é lei do papel).
-              for nm in elite-system; do
-                  # E200 F1 — o pacote único mora em /work/out/pacotes
+              for nm in elite-system iwgtk; do
+                  # E200 F1 → E201 F1 — os pacotes da casa moram em
+                  # /work/out/pacotes (elite-system + iwgtk pinado)
                   keep="$(ls /work/out/pacotes/${nm}-*.pkg.tar.zst ./${nm}-*.pkg.tar.zst 2>/dev/null | head -1 | xargs -r -n1 basename)"
                   [ -n "$keep" ] || continue
                   gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[].name" \
@@ -278,7 +276,7 @@ jobs:
               done
               echo "── assets de PACOTE da release viva após a run:"
               gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[].name" \
-                | grep -E "elite-system|elite-local\.db|sha256sums-pacotes" || true
+                | grep -E "elite-system|iwgtk|elite-local\.db|sha256sums-pacotes" || true
               # E103 — A VERIFICAÇÃO DO CANAL: CADA arquivo no db precisa
               # ter asset na release viva (a classe 404 é impossível — o
               # canal se prova antes de o rig pagar a recusa). O
@@ -311,6 +309,7 @@ jobs:
             '''
 
       - name: Resumo técnico do canal ($GITHUB_STEP_SUMMARY)
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -326,7 +325,7 @@ jobs:
             echo "| versão (elite-system pkgrel) | ${pkgrel:-?} |"
             echo "| commit | \`${GITHUB_SHA:0:10}\` |"
             echo "| duração · guarda E41 + modo | $(dur "$TS_T0" "$TS_BUILD_INICIO") |"
-            echo "| duração · makepkg (elite-system) | $(dur "$TS_BUILD_INICIO" "$TS_BUILD_FIM") |"
+            echo "| duração · makepkg (elite-system + iwgtk) | $(dur "$TS_BUILD_INICIO" "$TS_BUILD_FIM") |"
             echo "| duração · smoke de runtime | $(dur "$TS_BUILD_FIM" "$TS_SMOKE_FIM") |"
             echo
             echo "### Assets da prerelease testing"
@@ -339,8 +338,23 @@ jobs:
                 echo "| $nome | ${mb} MiB |"
               done <<< "$gh_out"
             else
-              echo "| (sem assets — primeira publicação) | — |"
+              echo "| (sem assets — primeira publicação ou falha antes do upload) | — |"
             fi
+            echo
+            # E201 F2 — A CAUSA RAIZ NA CARA (a falha da run entra no
+            # resumo: os últimos gritos do makepkg/smoke nomeiam o réu —
+            # o vermelho deixa de ser um número só no dashboard; o bloco
+            # cala quando os logs ainda não existem no passo de sempre)
+            echo "### Causa raiz (nas falhas — os últimos gritos dos logs)"
+            echo
+            echo '```'
+            for _log in pacotes-output.log smoke-runtime.log; do
+              [ -s "$_log" ] || continue
+              echo "── $_log (últimas 12 linhas):"
+              tail -n 12 "$_log" | sed 's/\r$//' || true
+              echo
+            done
+            echo '```'
             echo
             echo "O selo \`sha256sums-pacotes.txt\` da prerelease é a prova byte a byte da build."
             echo "Promoção a estável: workflow **Promover testing → stable** (gatilho manual, após a validação no hardware real)."

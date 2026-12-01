@@ -503,28 +503,30 @@ pulsemixer           # o TUI de áudio do upstream SEM chamador na casa (o áudi
 network-manager-applet # a ESQUIZOFRENIA em 2 atos: a higiene E132 da dose REMOVE o applet dos rigs ('redundante — a casa tem substituto') enquanto a ISO NASCE com ele do upstream — o botão de rede é módulo NATIVO da craft-bar-rs (iwgtk/nm-connection-editor nas portas). Zero chamador em casa (nm-applet só em comentário histórico).
 xf86-input-libinput  # driver DDX de input do Xorg REAL — o xorg-server saiu da ISO na E151 (o greeter é Wayland nativo): o Xwayland tem o PRÓPRIO input (não carrega driver DDX de input, só os apps falam com ele) — o pacote é peso morto desde a E151. Os xf86-video-* da mesma família já saíram; este escapou do bloco.
 
-## ── E195 T2 — O NETWORKMANAGER SAI INTEIRO (a diretriz do princípio 2:  ──
-##    pacotes reais da comunidade — a rede da casa é o CONNMAN de [extra]
-##    + o connman-gtk de AUR na porta GUI; o nmcli, o applet, o editor
-##    e o iwgtk da stack dele morrem JUNTO nos rigs pelo
-##    elite-post-transaction com o veredito de dependente de sempre).
-##    A LISTA da ISO: o pacstrap resolve o connman NO MESMO evento (o
-##    packages.add carrega ele — o sistema nasce com o serviço novo
-##    habilitado pelo hook de transição; o live nunca fica sem rede:
+## ── E195 T2 → E200 F2 → E201 F1 — O NETWORKMANAGER SAI INTEIRO (a
+##    diretriz do princípio 2: pacote real da comunidade — a rede da casa
+##    é a PILHA NATIVA iwd + systemd-networkd + systemd-resolved, com o
+##    iwgtk PINADO da Política A (E201) na porta GUI construída pela
+##    própria casa no [elite-local]; o nmcli, o applet e o editor de era
+##    morrem JUNTO nos rigs pelo elite-post-transaction com o veredito
+##    de dependente de sempre).
+##    A LISTA da ISO: o pacstrap resolve a pilha nativa NO MESMO evento
+##    (o packages.add carrega iwd + iwgtk — o live nunca fica sem rede:
 ##    o NetworkManager segue vivo até o reboot da instalação).
 networkmanager
 network-manager-applet
-## iwgtk — E200 F2: a linha morreu (AUR-only: a auditoria dos mirrors
-## provou que nenhum repo ativo o entrega; ele é PORTA OPCIONAL via yay
-## quando o dono o quer — o elite-abre-rede abre quando presente, cai
-## no iwctl oficial quando ausente; nada de prometer remoção de um
-## pacote que a ISO nunca teve).
+## iwgtk — E200 F2 → E201 F1: a linha seguiu MORRETA na remove e VIVE no
+## packages.add (a Política A o pinou: build externo ÚNICO da casa no
+## [elite-local], ZERO interseção com esta lista — a remoção de era era
+## de uma ISO que nunca o teve; a ISO da Política A NASCE com ele).
 
-## ── E199 F1 — AS COROAS QUE TROCAM DE MÃO (a forma final decide: o ──────
-##    navegador e a GUI de rede voltam a ser PACOTES DE REPO OFICIAL —
-##    firefox e cmst assumem as portas; os titulares de era saem da ISO
-##    e dos rigs pela dose com o juízo de dependentes de sempre — a
-##    higiene da casa nunca desinstala o que tem dependente vivo).
+## ── E199 F1 → E201 F1 — AS COROAS QUE TROCAM DE MÃO (a forma final
+##    decide: o navegador volta a ser PACOTE DE REPO OFICIAL — o firefox
+##    [extra] assume a porta; a GUI de rede é o iwgtk PINADO da Política
+##    A (E201) na pilha nativa iwd + systemd-networkd; os titulares de
+##    era saem da ISO e dos rigs pela dose com o juízo de dependentes de
+##    sempre — a higiene da casa nunca desinstala o que tem dependente
+##    vivo).
 ##    O brave-origin (a build/CI externa de release pinada) e o
 ##    connman-gtk (fonte pinada AUR com stub de configurator) aposentam:
 ##    SEM código da casa na ponta, a manutenção pós-congelamento encolhe.

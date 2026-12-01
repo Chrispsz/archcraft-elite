@@ -78,18 +78,24 @@ alias zshconfig='nano ~/.zshrc'
 
 # ── elite-hello-1 · Saudação: o terminal abre com o retrato do sistema ──
 # E73 (o dono: "faz o terminal abrir por padrao com aquelas paradas que
-# mostra o kernel e etc"): o craft-hello (fastfetch com o logo Archcraft +
-# fallback próprio) roda a cada shell interativo novo — kernel, uptime e
-# pacotes na cara sem comando nenhum. Fuga honesta: export
-# ELITE_NO_HELLO=1 desliga (o W-S-h usa a mesma porta pra não dobrar).
+# mostra o kernel e etc"): o retrato corre a cada shell interativo novo
+# — kernel, uptime e pacotes na cara sem comando nenhum. Fuga honesta:
+# export ELITE_NO_HELLO=1 desliga (o W-S-h usa a mesma porta pra não
+# dobrar).
 # 1.0-109 — O GUARDA TRIPLO (a diretriz da Etapa 2: scripts, pipes,
 # subshells e testes da porteira NUNCA recebem saída extra): o $- julga
 # o shell INTERATIVO, o [ -t 1 ] julga a saída TTY de verdade (o pipe
 # e o redirecionamento calam o card) e o ELITE_NO_FETCH/ELITE_NO_HELLO
 # são as fugas honestas da casa.
-if [[ $- == *i* ]] && [ -t 1 ] && (( $+commands[craft-hello] )) \
+# E201 Complemento — O FASTFETCH DIRETO (a linha canônica da casa: o
+# binário chama SEM wrapper — ele lê o ~/.config/fastfetch/config.jsonc
+# do dono por default, entregue ao home pela migração da dose; o TMUX
+# nunca dobra o card, um painel uma saudação; o craft-hello segue vivo
+# para o W-S-h e o alias de sempre com o fallback de era).
+if [[ -o interactive && -z "$TMUX" && -x /usr/bin/fastfetch ]] \
+   && [[ $- == *i* ]] && [ -t 1 ] \
    && [[ -z "${ELITE_NO_FETCH:-}" && -z "${ELITE_NO_HELLO:-}" ]]; then
-  craft-hello
+  fastfetch
 fi
 
 # ── elite-verbos-2 · Os verbos da casa em português, sem decorar nada ──

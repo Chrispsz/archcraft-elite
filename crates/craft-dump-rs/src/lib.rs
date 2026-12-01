@@ -171,6 +171,19 @@ bluetooth.service                            enabled         enabled
     }
 
     #[test]
+    fn e201_f4a_o_censo_do_sigterm_do_swaync() {
+        // o papel da sessão com a assinatura da era (~129s) CONTA as
+        // mortes por SIGTERM; o papel do guard de posse é ZERO
+        let papel_doente = "elite-daemon supervise: swaync SAIU signal: 15 (SIGTERM) (viveu 129s) — relança em 4s\n\
+elite-daemon supervise: swaync SAIU signal: 15 (SIGTERM) (viveu 130s) — relança em 4s";
+        assert_eq!(swaync_sigterm_reinicios(papel_doente), 2, "a assinatura da era conta");
+        let papel_saudavel = "elite-daemon supervise: swaync SAIU exit status: 0 (viveu 4200s)\n\
+elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está PRESO — um supervisor vivo é o dono da vaga; E201 F4a)";
+        assert_eq!(swaync_sigterm_reinicios(papel_saudavel), 0, "saída limpa e guard de posse são ZERO reinícios");
+        assert_eq!(swaync_sigterm_reinicios(""), 0);
+    }
+
+    #[test]
     fn e190_o_ntsync_do_kernel_vivo_vale_sem_o_token_do_loader() {
         // E190 T4 — o ntsync PRESENTE não depende mais SÓ do cmdline:
         // o módulo vivo (/sys/module/ntsync) ou o device aberto
@@ -573,6 +586,21 @@ pub fn rank_rss(mut v: Vec<(u32, String, u64)>, n: usize) -> Vec<(u32, String, u
 }
 
 /// E150 — a contagem de pacotes (as linhas não-vazias do pacman -Q/-Qe/-Qm).
+/// E201 F4a — o censo dos reinícios por SIGTERM do swaync (a checagem
+/// do craft-dump: o ciclo de ~129s da 1.0-116 — timer do keyring →
+/// pacman -Sy → hook → pkill às cegas — assinava CADA morte com
+/// `swaync SAIU signal: 15 (SIGTERM)` no papel da sessão; o guard de
+/// posse do lock (E199 F0.3 + E201 F4a) veste quando a contagem é
+/// ZERO — contagem > 0 nomeia o réu vivo com a assinatura exata).
+pub fn swaync_sigterm_reinicios(papel: &str) -> usize {
+    papel
+        .lines()
+        .filter(|l| {
+            l.contains("swaync") && l.contains("SAIU") && l.contains("SIGTERM")
+        })
+        .count()
+}
+
 pub fn conta_linhas(texto: &str) -> usize {
     texto.lines().filter(|l| !l.trim().is_empty()).count()
 }

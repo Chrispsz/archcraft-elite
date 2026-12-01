@@ -40,7 +40,7 @@ Executados dentro de um container Arch Linux **privilegiado**
 - `.ci-cache/pacman` → montado em `/var/cache/pacman/pkg` — os ~2 GB de
   tarballs baixados uma vez, reusados enquanto a lista de pacotes não muda.
 - `.ci-cache/elite-local` → montado em `/var/cache/elite-local` — os pacotes
-  construídos no build (brave-origin, wlrctl) pula download/rebuild
+  construídos no build (wlrctl, iwgtk pinado) pula download/rebuild
   (−4 a −5 min) via *skip-if-present*.
 - Chave: `elite-pkgs-v1-<hash de packages.add/remove/pacman-repos.build.add>`
   com `restore-keys` — mudou a lista, cache novo aproveitando o que serve.

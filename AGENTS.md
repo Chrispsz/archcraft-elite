@@ -259,6 +259,60 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · E201 — a Política A ratificada, o CI otimizado e os débitos do rig (1.0-119)
+
+> **E201 (1.0-119 · O GATE PRÉ-ISO — o commit ÚNICO)**: a dose que fecha
+> a pendência de publicação e veste a automação. **F0** a higiene de
+> histórico local (o scaffold do sandbox colhido antes de qualquer
+> edição; o push final com credencial SÓ EM MEMÓRIA, jamais no
+> `.git/config`). **F1 A POLÍTICA A RATIFICADA**: o `iwgtk` é o **ÚNICO
+> build externo pinado** da casa — tag upstream `v0.9` + `sha256sums`
+> dos bytes exatos no `.ci/build.sh` (guarda alta: tarball divergente
+> MATA a build com o réu nomeado), publicado **JUNTO do `elite-system`**
+> no `[elite-local]` (o canal soma os dois assets; o
+> `elite-post-transaction` o veste no rig com `--needed` idempotente);
+> o `elite-abre-rede` abre o iwgtk como **PORTA PADRÃO** (o `iwctl` no
+> `foot` só é o fallback quando o binário ausenta); o FORMA-FINAL é
+> emendado NO MESMO commit. **F1b A AUDITORIA REAL DA FILA makepkg**: o
+> `python-pywal` é **ÓRFÃO** (seus dependentes, archcraft-openbox/bspwm,
+> saíram da ISO) e **SAIU** da fila; o `qt5-virtualkeyboard` (stub) e o
+> `wlrctl` (fonte vendada) **SEGUEM** como shims vendados estritamente
+> necessários — dependente vivo: o sddm-theme (Qt5 vestigial) e o pulo
+> W-<n> do `elite-daemon` (`workspace.rs`). **F2 O CI OTIMIZADO**: os
+> logs em `::group::`/`::endgroup::`, o resumo no `$GITHUB_STEP_SUMMARY`
+> com **causa-raiz nas falhas** (os últimos gritos dos logs), o cache de
+> Cargo persistente (target + registry/git) e o `maintenance-cron.yml`
+> **de 3 em 3 dias às 03:00 UTC** (+`workflow_dispatch`): vigia o pin do
+> iwgtk contra o upstream, os mirrors Arch/CachyOS, a porteira e o build
+> dos pacotes — **vermelho só em quebra real**; o
+> `scripts/ci-health-check.sh` é o vigia de CLI (gh → REST com
+> `$GH_TOKEN` → aviso e exit 0 sem credencial). **F3 A FAXINA DE
+> FÓSSEIS**: os resíduos ativos e os comentários históricos de
+> brave-origin/connman/connman-gtk/cmst/NetworkManager/waybar/xarchiver
+> saem da árvore viva; README/FORMA-FINAL/CHANGES/release/AGENTS §8
+> falam a arquitetura definitiva. **F4 OS DÉBITOS DE ESTABILIDADE DO
+> RIG (1.0-116)**: o **SIGTERM periódico do swaync (~129s)** morre de
+> vez — a ceifa do daemon cala INTEIRA quando o lock da vaga tem dono
+> vivo (guard de posse `lock_da_vaga_preso` + o julgamento puro
+> `julga_ceifa`, o teste determinístico prova ZERO disparos em
+> MÚLTIPLOS ciclos na carne; o craft-dump registra o censo de 0
+> reinícios por SIGTERM); os tokens `mitigations=off` + `nowatchdog`
+> vestem idempotentes no `elite-install-stage` (todos os ramos de GPU) E
+> no `elite-post-upgrade` (o `grub-mkconfig` só roda na mudança real);
+> o debloat residual completo (os 12 do dump-116) na casa de sempre (o
+> `elite-post-transaction` com o db.lck LIVRE, a lei 1.0-110 T6).
+> **Complemento**: o fastfetch no lar canônico (`~/.config/fastfetch/
+> config.jsonc` absent-only + a linha canônica do `.zshrc` — o binário
+> DIRETO, o TMUX nunca dobra o card); o polkit alinhado root:polkitd
+> 0750 nos DOIS endereços (customize + dose, o `pacman -Qkk polkit`
+> cala); o BORE documentado (o `linux-cachyos-bore` usa o escalonador
+> BORE NATIVO no kernel — o `scx-lavd` segue inativo via `Condition`
+> sem erro). **Provas**: porteira GO (contratos E201 novos: pin da
+> Política A, fila makepkg = FORMA-FINAL, zero interseção add/remove,
+> workflows + cron + shellcheck, tokens do kernel, debloat, fastfetch,
+> polkit) · cargo test `--workspace` e `--no-default-features` ·
+> clippy `-D warnings` · rustdoc `-D warnings` · shellcheck ZERO.
+
 ## §8 · E200 — o fechamento da suíte oficial e a rede iwd (1.0-117/1.0-118)
 
 > **E200 (1.0-118 · O FECHAMENTO — o commit ÚNICO de fechamento)**: a

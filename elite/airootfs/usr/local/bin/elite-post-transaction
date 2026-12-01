@@ -528,6 +528,23 @@ if ! pacman -Qq firefox >/dev/null 2>&1; then
     fi
 fi
 
+# ── 13a. E201 F1 — O IWGTK PINADO NASCE NO RIG VIVO (a Política A: o ────
+#        ÚNICO build externo da casa, publicado JUNTO do elite-system no
+#        [elite-local]): a porta GUI da pilha nativa iwd + systemd-networkd
+#        veste AQUI na pós-transação com o db.lck LIVRE (a casa do pacman
+#        de instalação de sempre — o post_upgrade é filho da transação,
+#        jamais toca o db; a MESMA lei E199 F1 do firefox). --needed e o
+#        guard -Q fazem o bloco idempotente: rodar 2x é no-op na segunda;
+#        rig sem o repo local [elite-local] no pacman.conf (era pré-dose)
+#        recebe só o aviso honesto — a próxima dose com o repo veste.
+if ! pacman -Qq iwgtk >/dev/null 2>&1; then
+    if pacman -S --needed --noconfirm iwgtk >/dev/null 2>&1; then
+        tlog "E201: iwgtk INSTALADO na pós-transação (a GUI do iwd, pinada da Política A no [elite-local] — o elite-abre-rede ganha a porta PADRÃO)"
+    else
+        tlog "E201: iwgtk não instalou (repo [elite-local] ausente no pacman.conf? — a próxima transação com o repo veste; o iwctl no foot segue de pé)"
+    fi
+fi
+
 # ── 13b. E200 F2 — A TRANSIÇÃO DE REDE NATIVA: iwd + systemd-networkd ──
 #       (a auditoria dos mirrors fechou o círculo: connman/cmst/iwgtk
 #       AUR-only, a lei do fechamento veda build externo — a pilha 100%
@@ -669,11 +686,17 @@ fi
 # uma transação de OUTRO pacote pode recriar o /etc/polkit-1/rules.d
 # root:root — o Qkk volta a nomear; a conta polkitd é dynamic-user, o
 # GID se resolve no chão de cada rig; idempotente por natureza)
-if [ -d /etc/polkit-1/rules.d ] && getent group polkitd >/dev/null 2>&1 \
-   && [ "$(stat -c %G /etc/polkit-1/rules.d 2>/dev/null)" != "polkitd" ]; then
-    chgrp polkitd /etc/polkit-1/rules.d 2>/dev/null \
-        && tlog "polkit E197: /etc/polkit-1/rules.d vestiu o grupo polkitd na transação (o Qkk cala)"
+# E201 Complemento — A RÉGUA COMPLETA na transação idem (dono E modo nos
+# DOIS endereços: chown -R root:polkitd + chmod 750 — o Qkk polkit cala)
+if getent group polkitd >/dev/null 2>&1; then
+    for _pkd_e201 in /etc/polkit-1/rules.d /usr/share/polkit-1/rules.d; do
+        [ -d "$_pkd_e201" ] || continue
+        chown -R root:polkitd "$_pkd_e201" 2>/dev/null \
+            && chmod 750 "$_pkd_e201" 2>/dev/null \
+            && tlog "polkit E201: $_pkd_e201 alinhado root:polkitd 0750 na transação (o Qkk polkit cala)"
+    done
 fi
+unset _pkd_e201
 # (d) OS FÓSSEIS DA GAVETA de era (craft-net.desktop do wrapper morto +
 #     nm-connection-editor.desktop do editor de NM — a porta única é o
 #     elite-abre-rede; a gaveta nova não lista fantasma)

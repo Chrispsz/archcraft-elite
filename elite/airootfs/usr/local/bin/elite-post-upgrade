@@ -253,6 +253,14 @@ if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/nul
     _ensure_token /etc/default/grub mem_sleep_default=deep \
         && { tlog "grub: mem_sleep_default=deep entrou (o hardware entrega o deep e o kernel não tem s2idle — o único sono vira o default)"; _grub_mudou=1; }
 fi
+# E201 F4b — O PAR DO KERNEL BORE DA DOSE (a reconciliação do dump-116:
+# o elite-install-stage crava mitigations=off + nowatchdog na instalação
+# desde sempre — os rigs de era só os ganham quando o dono reinstala; a
+# DOSE veste o par com o MESMO _ensure_token idempotente de sempre: entra
+# UMA vez, o rebuild do grub.cfg SÓ quando o default/grub muda de
+# verdade — sem rebuild fantasma, a lei E129 do bloco)
+_ensure_token /etc/default/grub mitigations=off          && { tlog "grub: mitigations=off entrou (o desktop de jogo da casa — o install-stage crava na instalação, a dose veste o rig vivo, E201 F4b)"; _grub_mudou=1; }
+_ensure_token /etc/default/grub nowatchdog               && { tlog "grub: nowatchdog entrou (o watchdog de softlockup é peso no desktop da casa — o par do mitigations=off, E201 F4b)"; _grub_mudou=1; }
 if [ "$_grub_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
         tlog "grub: grub-mkconfig rodou (o cmdline novo vale no PRÓXIMO boot — o atual segue de pé)"
@@ -281,15 +289,21 @@ tlog "polkit: reset-failed dos agentes mortos (o journal conta o presente, não 
 #      CADA rig — por isso a vestimenta é do SCRIPTLET, nunca do
 #      package() do molde; um GID numérico gravado no pacote mentiria
 #      em toda máquina). Idempotente: chgrp no-op quando já veste.
-if [ -d /etc/polkit-1/rules.d ] && getent group polkitd >/dev/null 2>&1; then
-    _pk_gid_atual="$(stat -c %G /etc/polkit-1/rules.d 2>/dev/null || true)"
-    if [ "$_pk_gid_atual" != "polkitd" ]; then
-        if chgrp polkitd /etc/polkit-1/rules.d 2>/dev/null; then
-            tlog "polkit E197: /etc/polkit-1/rules.d vestiu o grupo polkitd (o pacman -Qkk para de nomear a divergência — o GID dinâmico resolvido no chão de cada rig)"
+# E201 Complemento — A RÉGUA COMPLETA (o `pacman -Qkk polkit` LIMPO é o
+# contrato: dono E modo E os DOIS endereços — o /etc/polkit-1/rules.d da
+# casa E o /usr/share/polkit-1/rules.d do pacote, dono recursivo
+# root:polkitd e modo 750; a conta polkitd é dynamic-user, o GID nasce no
+# chão de CADA rig — por isso a vestimenta é do SCRIPTLET, nunca do
+# package() do molde. Idempotente: chown/chmod no-op quando já veste)
+if getent group polkitd >/dev/null 2>&1; then
+    for _pk_dir in /etc/polkit-1/rules.d /usr/share/polkit-1/rules.d; do
+        [ -d "$_pk_dir" ] || continue
+        if chown -R root:polkitd "$_pk_dir" 2>/dev/null            && chmod 750 "$_pk_dir" 2>/dev/null; then
+            tlog "polkit E201: $_pk_dir alinhado root:polkitd 0750 (o pacman -Qkk polkit cala — dono e modo nos DOIS endereços)"
         fi
-    fi
+    done
 fi
-unset _pk_gid_atual
+unset _pk_dir
 
 # 1.0-109 — A REGRA DA CASA CHEGA DE VERDADE AO RIG (a evidência do
 # dump 1.0-108: o /etc/polkit-1/rules.d/49-elite.rules seguia AUSENTE
@@ -1873,12 +1887,17 @@ for _fossil_automount in \
     fi
 done
 unset _fossil_automount
-# E199 F0.2 — A LISTA RESIDUAL JUNTA O CURLÃO NO MESMO ENDEREÇO: o
-#      networkmanager-openvpn, o nm-connection-editor, o brave-origin e o
-#      connman-gtk entram no LOOP do elite-post-transaction (Required By
-#      None bilíngue + -Rns com o db.lck LIVRE) — a casa das remoções de
-#      sempre; o firefox ASSUME a coroa no MESMO gesto (pacman -S no
-#      post-transaction: o rig nunca fica sem navegador).
+# E199 F0.2 → E201 F4c — A LISTA RESIDUAL COMPLETA (o dump-116 nomeou
+#      os 12 restos do rig vivo): networkmanager, networkmanager-openvpn,
+#      nm-connection-editor, network-manager-applet, waybar, brave-origin,
+#      connman, connman-gtk, cmst, wpa_supplicant, udiskie e xarchiver
+#      entram no LOOP do elite-post-transaction (Required By None
+#      bilíngue + -Rns com o db.lck LIVRE — a casa de TODAS as remoções
+#      de pacman da dose, lei 1.0-110 T6: o post_upgrade é filho da
+#      transação, JAMAIS toca o db); o firefox ASSUME a coroa e o iwgtk
+#      PINADO da Política A veste a porta GUI da rede no MESMO endereço
+#      (pacman -S no post-transaction: o rig nunca fica sem navegador nem
+#      sem a GUI da pilha nativa).
 # 1.0-110 T6 — O DEBLOAT MUDOU DE CASA (a corrida do pacman DENTRO do
 # pacman): a REMOÇÃO de pacotes de era corria AQUI — o elite-post-upgrade
 # é o scriptlet post_upgrade do PKGBUILD, filho da PRÓPRIA transação com
@@ -1958,6 +1977,63 @@ for _hdir_eb in /home/*; do
     fi
 done
 unset _hdir_eb _auid_eb _labwc_pid _wd
+
+# ── E201 Complemento — O FASTFETCH NO LAR CANÔNICO (a migração da dose:
+#      o ~/.config/fastfetch/config.jsonc absent-only do skel + a linha
+#      CANÔNICA do .zshrc — o binário direto, SEM wrapper; o TMUX nunca
+#      dobra o card e os guards de sempre ($-/[ -t 1 ]/fugas) seguem —
+#      a personalização do dono é INTOCÁVEL, lei do domínio v3) ──────────
+for _hdir_e201 in /home/*; do
+    [ -d "$_hdir_e201" ] || continue
+    _auid_e201="$(stat -c %u "$_hdir_e201" 2>/dev/null || echo 0)"
+    case "$_auid_e201" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_auid_e201" -ge 1000 ] || continue
+    # (a) o config do fastfetch nasce ABSENT-ONLY (skel primeiro — o
+    #     mestre do pacote é a queda; o do dono VENCE sempre)
+    _ff_dst="$_hdir_e201/.config/fastfetch/config.jsonc"
+    if [ ! -f "$_ff_dst" ]; then
+        _ff_src=""
+        for _ff_m in /etc/skel/.config/fastfetch/config.jsonc \
+                     /usr/local/share/elite/fastfetch/config.jsonc; do
+            [ -f "$_ff_m" ] && _ff_src="$_ff_m" && break
+        done
+        if [ -n "$_ff_src" ]; then
+            mkdir -p "$_hdir_e201/.config/fastfetch" 2>/dev/null || true
+            if cp -p "$_ff_src" "$_ff_dst" 2>/dev/null; then
+                chown "$_auid_e201:$(stat -c %g "$_hdir_e201" 2>/dev/null || echo "$_auid_e201")" "$_ff_dst" 2>/dev/null || true
+                tlog "fastfetch E201: config.jsonc NASCEU no home do uid $_auid_e201 (o card direto lê o lar canônico — absent-only, o do dono vence)"
+            fi
+        fi
+        unset _ff_src
+    fi
+    # (b) a linha CANÔNICA do .zshrc (o bloco elite-hello-1 de era cede
+    #     lugar ao fastfetch DIRETO; backup único antes do gesto)
+    _zrc_e201="$_hdir_e201/.zshrc"
+    if [ -f "$_zrc_e201" ] && ! grep -q -- '-x /usr/bin/fastfetch' "$_zrc_e201" 2>/dev/null; then
+        cp -p "$_zrc_e201" "$_zrc_e201.bak-elite-e201-$(date +%s)" 2>/dev/null || true
+        # o bloco de era inteiro sai (do marcador ao fi — sem estado misto)
+        sed -i '/^# ── elite-hello-1/,/^fi$/d' "$_zrc_e201" 2>/dev/null || true
+        # qualquer chamada solta de era morre junto (o card nunca dobra)
+        sed -i '/^[[:space:]]*craft-hello$/d' "$_zrc_e201" 2>/dev/null || true
+        if cat >> "$_zrc_e201" <<'EOZ201'
+# ── elite-hello-1 · Saudação: o terminal abre com o retrato do sistema ──
+# E201 Complemento — O FASTFETCH DIRETO (a linha canônica da casa: o
+# binário chama SEM wrapper e lê o ~/.config/fastfetch/config.jsonc do
+# dono por default; o TMUX nunca dobra o card; os guards de sempre:
+# interativo + TTY + as fugas ELITE_NO_FETCH/ELITE_NO_HELLO).
+if [[ -o interactive && -z "$TMUX" && -x /usr/bin/fastfetch ]] \
+   && [[ $- == *i* ]] && [ -t 1 ] \
+   && [[ -z "${ELITE_NO_FETCH:-}" && -z "${ELITE_NO_HELLO:-}" ]]; then
+  fastfetch
+fi
+EOZ201
+        then
+            chown "$_auid_e201:$(stat -c %g "$_hdir_e201" 2>/dev/null || echo "$_auid_e201")" "$_zrc_e201" 2>/dev/null || true
+            tlog "fastfetch E201: a linha canônica veste o .zshrc do uid $_auid_e201 (o bloco de era com backup — o card é o binário direto)"
+        fi
+    fi
+done
+unset _hdir_e201 _auid_e201 _ff_dst _ff_m _zrc_e201
 
 tlog "post-upgrade: concluído (a migração é idempotente — rodar de novo é no-op com papel)"
 exit 0

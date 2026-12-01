@@ -6,6 +6,46 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-119 (E201, A POLÍTICA A RATIFICADA + O CI AUTOMATIZADO — o gate
+  pré-ISO: o iwgtk é o ÚNICO build externo pinado (tag v0.9 + sha256 no
+  CI junto do elite-system no [elite-local]), o canal e a suíte vestem
+  grupos de log com causa-raiz no resumo, o maintenance-cron vigia
+  pin/mirrors/porteira/build de 3 em 3 dias, os débitos de estabilidade
+  do rig da 1.0-116 morrem (o SIGTERM periódico do swaync ~129s, os
+  tokens mitigations=off/nowatchdog na dose, o debloat residual
+  completo) e a faxina de fósseis alinha o papel à arquitetura
+  definitiva)**: **F1** A POLÍTICA A (o iwgtk pinado por tag + sha256
+  com guarda alta — divergiu o tarball, a build MORRE com o réu
+  nomeado; publicado JUNTO do elite-system: o repo-add soma os DOIS, a
+  dieta da loja cobre os dois, o elite-post-transaction veste no rig
+  com --needed idempotente; o elite-abre-rede ganha a PORTA PADRÃO —
+  o iwctl no foot é o fallback; o FORMA-FINAL §3a emendado NO MESMO
+  commit com a fila makepkg auditada: pywal ÓRFÃO SAIU, qt5vk (stub,
+  sddm-theme) e wlrctl (fonte vendada, o pulo W-<n> do daemon) SEGUEM);
+  **F2** O CI (grupos `::group::`, resumo com durações/versão/assets e
+  a CAUSA-RAIZ nas falhas; o maintenance-cron.yml de 3 em 3 dias às
+  03:00 UTC + workflow_dispatch — pin do iwgtk contra o upstream
+  (relatório; tag sumida = quebra), mirrors Arch/CachyOS, porteira no
+  container e build PACKAGES_ONLY, vermelho SÓ em quebra real; o
+  scripts/ci-health-check.sh é o vigia de CLI: gh autenticado → REST
+  com $GH_TOKEN → aviso honesto e exit 0); **F3** A FAXINA (os
+  comentários residuais de brave/connman/connman-gtk/cmst/NM/waybar/
+  xarchiver saem da árvore viva; README/FORMA-FINAL/CHANGES/release/
+  AGENTS §8 na arquitetura definitiva); **F4** OS DÉBITOS DO RIG (a
+  ceifa do swaync cala INTEIRA com o lock da vaga PRESO por supervisor
+  vivo — julga_ceifa + lock_da_vaga_preso, o teste determinístico
+  prova ZERO SIGTERM em múltiplos ciclos NA CARNE e o craft-dump
+  registra o censo de 0 reinícios por SIGTERM; mitigations=off +
+  nowatchdog idempotentes no elite-install-stage TODOS os ramos e no
+  elite-post-upgrade com grub-mkconfig só na mudança; o debloat dos 12
+  residuais na casa de sempre — post-transaction com db.lck LIVRE);
+  **Complemento** (o fastfetch no lar canônico: config.jsonc absent-only
+  + a linha canônica do .zshrc chamando o binário DIRETO, o TMUX nunca
+  dobra o card; o polkit root:polkitd 0750 nos DOIS endereços no
+  customize e na dose; o BORE documentado no FORMA-FINAL §3b —
+  escalonador nativo no kernel, scx-lavd inativo via Condition sem
+  erro). Porteira GO · cargo test · clippy ZERO · rustdoc ZERO ·
+  shellcheck ZERO.
 - **1.0-118 (E200, O FECHAMENTO DA SUÍTE OFICIAL — a auditoria real
   dos mirrors decide: a rede migra para a pilha 100% userspace do
   systemd (iwd + systemd-networkd + systemd-resolved), os builds

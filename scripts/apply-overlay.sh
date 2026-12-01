@@ -117,9 +117,10 @@ say "Mesclando repos no pacman.conf (build)"
 PC="$PROFILE/pacman.conf"
 sed -i '/^DownloadUser/d' "$PC"
 
-# [elite-local]: repo file:// construído pelo CI (.ci/build.sh) — resolve as
-# dependências que o upstream Archcraft quebrou (python-pywal saiu dos repos
-# oficiais; qt5-virtualkeyboard é vestígio Qt5 do archcraft-sddm-theme).
+# [elite-local]: repo file:// construído pelo CI (.ci/build.sh) — resolve o
+# que o upstream Archcraft quebrou (qt5-virtualkeyboard é vestígio Qt5 do
+# archcraft-sddm-theme; o iwgtk é o build externo ÚNICO pinado da Política
+# A E201, publicado junto do elite-system).
 # O caminho /var/cache/elite-local existe no host E no chroot do pacstrap
 # (via overlay) — e é removido da ISO final pelo customize [E8].
 if ! grep -q '^\[elite-local\]' "$PC"; then

@@ -469,7 +469,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 118 (elite-system 1.0-118 — O FECHAMENTO E200: a suíte oficial fecha com o firefox de [extra], o yay do [cachyos] e a rede nativa iwd + systemd-networkd — os builds PKGBUILD externos aposentam do CI, a impressão volta por socket, o firewall veste a política da casa e as ferramentas dedicadas ganham o menu; lei E41 no MESMO commit)" "$BS" 'pkgrel=118'
+file_has "build.sh: o pkgrel da dose é 119 (elite-system 1.0-119 — A POLÍTICA A E201: o iwgtk pinado é o ÚNICO build externo da casa junto do pacote único, a fila makepkg auditada, o CI veste grupos/cron/causa-raiz e os débitos do rig morrem; lei E41 no MESMO commit)" "$BS" 'pkgrel=119'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1399,7 +1399,7 @@ fi
 unset _hz_rotulo
 # A trava 7 — o card do foot NASCE na saudação (o fastfetch é depends da
 # dose E191; o exec é o craft-hello de sempre no shell interativo):
-file_has "zsh E193: o card do terminal nasce na saudação (craft-hello — o fastfetch por trás)" "$AIROOTFS/etc/skel/.zshrc" '  craft-hello'
+file_has "zsh E201: o card do terminal nasce pela LINHA CANÔNICA (o fastfetch DIRETO — o craft-hello de era cede o lugar ao binário)" "$AIROOTFS/etc/skel/.zshrc" '  fastfetch'
 # A trava 2 — o save preserva o VRR por desenho (o parser do estado vivo
 # lê a linha Adaptive Sync e a linha canônica grava o adaptive do dono):
 file_has "display E193: o save grava o adaptive do estado vivo (o VRR do dono atravessa o save — E192 T3)" "$AIROOTFS/usr/local/bin/craft-display" '/Adaptive Sync:/ { adap=$NF }'
@@ -1659,13 +1659,13 @@ file_has "hook E200: os mestres entregues NA TRANSAÇÃO (o belt iwd/networkd ve
 file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose sem reboot — blip de rádio, nunca queda de sessão)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl try-restart iwd.service'
 # T6 — OS METADADOS E OS BANNERS (o Qkk cala, o xhost não acorda para o
 #      display do greeter, o papel fala a verdade da era):
-file_has "polkit E197: o GID do polkitd vestido na dose (o Qkk cala — o GID dinâmico resolvido no chão de cada rig)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chgrp polkitd /etc/polkit-1/rules.d'
-file_has "polkit E197: o GID do polkitd vestido na transação idem (transação de OUTRO pacote pode recriar o dir)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'chgrp polkitd /etc/polkit-1/rules.d'
+# E201 Complemento — a régua COMPLETA (dono E modo nos DOIS endereços) venceu
+# o chgrp de era: os contratos novos vestem no bloco E201 do fim da fase
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
-file_has "daemon E197: o banner fala ConnMan (o NM morreu com o E195 — o papel não mente)" "crates/elite-daemon/src/main.rs" 'ConnMan por evento'
-file_has "bar E200: o banner 1.0-118 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-118 — a barra EVENT-DRIVEN'
-file_has "bar E200: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.118"'
+file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
+file_has "bar E201: o banner 1.0-119 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-119 — a barra EVENT-DRIVEN'
+file_has "bar E201: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.119"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1680,17 +1680,19 @@ file_has "rootgui E198 T1: o fio SÓ veste com o socket no chão (o env de sess�
 
 # ── T2 — O CONNMAN-GTK DE FONTE PINADA (o AUR-ONLY nasce no build) ──
 # E200 F1 — ZERO BUILDS PKGBUILD EXTERNOS NO CI (a auditoria fechou o
-# círculo: a fila do makepkg é SÓ código de casa — pywal/qt5vk/wlrctl
-# vendados no repo; o brave-origin aposentou na E199 e o connman-gtk
-# nunca voltou — o pacman -Qm vazio na instalação limpa é a lei)
-file_has "build E200 F1: a fila do makepkg é SÓ código de casa (zero GUI de rede parida no canal — o fechamento da auditoria)" ".ci/build.sh" 'PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl elite-system)'
-file_has "build E200 F1: o ramo do canal pare o pacote ÚNICO (o PACKAGES_ONLY veste UM só makepkg)" ".ci/build.sh" 'PKG_LIST=(elite-system)'
-file_has "canal E200 F1: o db adversa EXATAMENTE o pacote único (zero brave/connman-gtk no repo-add — o fechamento da era das builds externas)" ".github/workflows/publish-packages.yml" 'PKGARGS="elite-system-*.pkg.tar.zst"'
-file_has "canal E200 F1: a dieta da loja cobre o pacote único (uma versão só no ar)" ".github/workflows/publish-packages.yml" 'for nm in elite-system; do'
+# círculo da E201 F1b: a fila do makepkg é o pin único + os shims
+# vendados estritamente necessários + o pacote da casa — o pywal órfão
+# saiu, o pacman -Qm da instalação limpa segue só com o pin da casa)
+file_has "build E201 F1b: a fila do makepkg veste a auditoria REAL (pywal órfão FORA; shims vendados + o pin + o pacote único)" ".ci/build.sh" 'PKG_LIST=(qt5-virtualkeyboard wlrctl iwgtk elite-system)'
+file_has "build E201 F1b: o ramo do canal veste o PIN da Política A junto do pacote único (o PACKAGES_ONLY soma os DOIS)" ".ci/build.sh" 'PKG_LIST=(iwgtk elite-system)'
+file_hasnt "build E201 F1b: o pywal órfão NÃO volta à fila (o estágio dele colhido — a fila bate com o FORMA-FINAL §3a)" ".ci/build.sh" 'mkdir -p /tmp/elite-src/python-pywal'
+file_has "canal E201 F1: o db adversa o par da casa (elite-system + o iwgtk pinado da Política A — o repo-add soma os DOIS)" ".github/workflows/publish-packages.yml" 'PKGARGS="elite-system-*.pkg.tar.zst iwgtk-*.pkg.tar.zst"'
+file_has "canal E201 F1: a dieta da loja cobre o par (uma versão só no ar de CADA pacote da casa)" ".github/workflows/publish-packages.yml" 'for nm in elite-system iwgtk; do'
+file_has "canal E201 F1: o upload soma o pin (o iwgtk sobe junto do elite-system — a dose do rig recebe os DOIS)" ".github/workflows/publish-packages.yml" 'elite-system-*.pkg.tar.zst iwgtk-*.pkg.tar.zst'
 file_has "build E198 T2.2: o pacote ÚNICO sem gêmeo -debug (a run 46354012090 pariu o par — a lei E103: o db adversa só o que embarca)" ".ci/build.sh" 'options=(!debug)'
-# E200 F1 — O STUB DE CONFIGURATOR E O PREFIX DO MESON MORRERAM com o
-# estágio inteiro do connman-gtk (nenhum PKGBUILD externo para vestir)
-file_has "rede E200 F2: a porta única fala do caminho honesto (o iwgtk é porta opcional pelo yay da dose — nunca promessa de repo)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'pelo yay'
+# E200 F1 → E201 F1 — O ESTÁGIO DE GUI DE REDE é o PIN da Política A (o
+# único build externo pinado; o connman-gtk de era nunca voltou)
+file_has "rede E201 F1: a porta única abre o iwgtk como PADRÃO (a Política A — o pin da casa no [elite-local], nunca promessa de repo de terceiro)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'Política A E201'
 
 # ── T3 — O MODO DE JOGO E O CALENDÁRIO HONESTOS ─────────────────────
 file_has "bar E198 T3: o clique do jogo PEDE PELO BUS (o estágio real volta pelo fio GameMode — o flip otimista de era mentia)" "crates/craft-bar-rs/src/ui.rs" 'pede_jogo(&bus, elite_core::GameCmd::Toggle)'
@@ -1726,6 +1728,129 @@ file_has "keyring E198 T5: o 644 veste os TRÊS anéis na dose (o .gpg de era fi
 file_has "keyring E198 T5: o anel .gpg julgado pelo TAMANHO no fix idem" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_g_tam="$(wc -c'
 file_has "keyring E198 T5: o selo nasce com QUALQUER anel gordo (o .gpg de era era invisível ao selo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam2" -ge 1024 ] || [ "$_kb_g_tam2" -ge 1024 ]'
 file_has "keyring E198 T5: o 0755 + o 644 dos três anéis no fix idem" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg'
+
+# ══ E201 (1.0-119 · A POLÍTICA A RATIFICADA + O CI + OS DÉBITOS) ══════
+# ══ O GATE PRÉ-ISO: pin, fila, cron, kernel, debloat, fastfetch, ══════
+# ══ polkit — os contratos da dose que fecha a pendência de ISO ═══════
+
+# ── F1 — O PIN DA POLÍTICA A (o ÚNICO build externo pinado) ───────────
+file_has "build E201 F1: o pin do iwgtk por TAG upstream (a Política A — o build externo ÚNICO da casa)" ".ci/build.sh" 'IWGTK_PIN="v0.9"'
+file_has "build E201 F1: o sha256 do tarball pinado (o determinismo da Política A — tag + sha juntos)" ".ci/build.sh" 'IWGTK_SHA256="84a82dc730fe536034a65d148840e975c1353f4114db527439170ff410583d31"'
+file_has "build E201 F1: a GUARDA ALTA do pin (divergiu o tarball, a build MORRE com o réu nomeado)" ".ci/build.sh" 'política A — o tarball do iwgtk divergiu do pin'
+file_has "build E201 F1: o sha256sums= do PKGBUILD do iwgtk (o mesmo selo dos bytes exatos)" ".ci/build.sh" "sha256sums=('84a82dc730fe536034a65d148840e975c1353f4114db527439170ff410583d31')"
+file_has "build E201 F1: o iwgtk compila no prefix /usr (a lição E198 T1 do endereço de comunidade)" ".ci/build.sh" 'meson setup build --prefix=/usr'
+file_has "build E201 F1: o cinto do canal veste as deps do pin (libqrencode + scdoc — a lei E75.1 no belt)" ".ci/build.sh" 'firefox yay libqrencode scdoc'
+if grep -qE '^iwgtk$' "elite/packages.add" 2>/dev/null; then
+    t_ok "pct E201 F1: a LINHA viva do iwgtk no packages.add (a ISO nasce com ele — a Política A)"
+else
+    t_fail "pct E201 F1: a linha viva do iwgtk no packages.add" "a entrada iwgtk não está sozinha em linha ativa"
+fi
+file_has "dose E201 F1: o iwgtk veste no rig pela transação (idempotente --needed com o db.lck LIVRE — a casa do pacman de instalação)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -S --needed --noconfirm iwgtk'
+file_has "forma E201 F1: o FORMA-FINAL ratifica a Política A por escrito (§3a — o mesmo commit da dose)" "docs/FORMA-FINAL.md" 'Política A ratificada'
+file_has "forma E201 F1b: a fila auditada no papel (pywal órfão fora; os shims vendados nomeados com o dependente vivo)" "docs/FORMA-FINAL.md" 'Política A ratificada — a fila `makepkg` do CI (E201)'
+# a interseção add∩remove ZERO já veste pelo bloco E200 de sempre (o
+# contrato da auditoria dos mirrors — o iwgtk só é prometido, nunca
+# prometido E removido na mesma dose)
+
+# ── F2 — O CI OTIMIZADO + O CRON + O VIGIA DE CLI ──────────────────────
+file_has "canal E201 F2: os grupos de log no makepkg do canal (::group:: — o olho abre só o que quebrou)" ".github/workflows/publish-packages.yml" '::group::makepkg'
+file_has "canal E201 F2: a CAUSA RAIZ no resumo do canal (os últimos gritos dos logs viajam com o vermelho)" ".github/workflows/publish-packages.yml" 'Causa raiz (nas falhas'
+file_has "canal E201 F2: o resumo corre MESMO em falha (if: always — o papel nunca fica mudo)" ".github/workflows/publish-packages.yml" 'if: always()'
+file_has "suite E201 F2: a causa raiz no veredito da suíte (a fase que quebrou entra no resumo)" ".github/workflows/tests.yml" 'Causa raiz (a cadeia que quebrou)'
+file_exists "ci E201 F2: o workflow do vigia cron existe (a automação agendada da Política A)" ".github/workflows/maintenance-cron.yml"
+file_has "ci E201 F2: o cron de 3 em 3 dias às 03:00 UTC (a esquina do vigia pré-ISO)" ".github/workflows/maintenance-cron.yml" '0 3 */3 * *'
+file_has "ci E201 F2: o vigia tem o gatilho manual (workflow_dispatch — a mão do dono)" ".github/workflows/maintenance-cron.yml" 'workflow_dispatch'
+file_has "ci E201 F2: o vigia compara o pin com o upstream (relatório; tag sumida = quebra real)" ".github/workflows/maintenance-cron.yml" 'IWGTK_PIN'
+file_has "ci E201 F2: o vigia julga a porteira e o build (vermelho SÓ em quebra real)" ".github/workflows/maintenance-cron.yml" 'tests/run-tests.sh'
+file_exists "ci E201 F2: o vigia de CLI existe (o retrato da CI no terminal da bancada)" "scripts/ci-health-check.sh"
+file_has "ci E201 F2: o vigia de CLI sem credencial é aviso honesto e exit 0 (nunca hard-fail)" "scripts/ci-health-check.sh" 'sem hard-fail'
+# o shellcheck REAL do vigia (a lente da casa julga o script novo — o
+# mesmo passo de qualidade dos irmãos de scripts/)
+if command -v shellcheck >/dev/null 2>&1; then
+    if shellcheck -S warning -x scripts/ci-health-check.sh >/dev/null 2>&1; then
+        t_ok "ci E201 F2: o vigia de CLI nasce shellcheck-LIMPO na lente da casa (o passo de qualidade de sempre)"
+    else
+        t_fail "ci E201 F2: o vigia de CLI nasce shellcheck-limpo" "$(shellcheck -S warning -x scripts/ci-health-check.sh 2>&1 | head -4 | tr '\n' ' ')"
+    fi
+else
+    t_skip "ci E201 F2: o vigia de CLI nasce shellcheck-limpo" "shellcheck ausente no ambiente (o CI instala)"
+fi
+file_absent "fóssil E201 F3: o check-brave de era APOSENTOU (o guard do pin do navegador morto com a E199)" "scripts/check-brave.sh"
+
+# ── F4b — O PAR DO KERNEL NA DOSE (mitigations=off + nowatchdog) ───────
+file_has "dose E201 F4b: mitigations=off veste idempotente na DOSE (o _ensure_token — entra UMA vez)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_ensure_token /etc/default/grub mitigations=off'
+file_has "dose E201 F4b: nowatchdog veste idempotente idem (o par do desempenho do desktop)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_ensure_token /etc/default/grub nowatchdog'
+# o install-stage segue coberto pelos contratos de sempre (N_MIT >= 2 —
+# os ramos AMD+NVIDIA; o ramo Intel/desconhecida da E201 soma o par)
+N_MIT3="$(grep -c 'mitigations=off' "$AIROOTFS/usr/local/bin/elite-install-stage" 2>/dev/null || true)"
+if [ "$N_MIT3" -ge 3 ]; then t_ok "install-stage E201 F4b: mitigations=off nos TRÊS ramos (AMD+NVIDIA+Intel — $N_MIT3 ocorrências)"
+else t_fail "install-stage E201 F4b: mitigations=off nos três ramos" "achado $N_MIT3 (< 3)"; fi
+N_WDOG3="$(grep -c 'nowatchdog' "$AIROOTFS/usr/local/bin/elite-install-stage" 2>/dev/null || true)"
+if [ "$N_WDOG3" -ge 3 ]; then t_ok "install-stage E201 F4b: nowatchdog nos TRÊS ramos ($N_WDOG3)"
+else t_fail "install-stage E201 F4b: nowatchdog nos três ramos" "achado $N_WDOG3 (< 3)"; fi
+
+# ── F4c — O DEBLOAT RESIDUAL COMPLETO (os 12 do dump-116) ──────────────
+_e201_deb="networkmanager networkmanager-openvpn nm-connection-editor network-manager-applet waybar brave-origin connman connman-gtk cmst wpa_supplicant udiskie xarchiver"
+_e201_faltam=""
+for _e201_p in $_e201_deb; do
+    grep -q -- "$_e201_p" "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null \
+        || _e201_faltam="$_e201_faltam $_e201_p"
+done
+if [ -z "$_e201_faltam" ]; then
+    t_ok "hook E201 F4c: os 12 residuais do dump-116 TODOS na casa de remoção de sempre (post-transaction, db.lck LIVRE)"
+else
+    t_fail "hook E201 F4c: os 12 residuais na casa de remoção" "faltando:$_e201_faltam"
+fi
+_e201_faltam2=""
+for _e201_p in $_e201_deb; do
+    grep -q -- "$_e201_p" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 2>/dev/null \
+        || _e201_faltam2="$_e201_faltam2 $_e201_p"
+done
+if [ -z "$_e201_faltam2" ]; then
+    t_ok "dose E201 F4c: a lista completa no papel da migração (o ponteiro da dose — a remoção é da transação, lei 1.0-110 T6)"
+else
+    t_fail "dose E201 F4c: a lista completa no papel da migração" "faltando:$_e201_faltam2"
+fi
+unset _e201_deb _e201_faltam _e201_faltam2 _e201_p
+file_has "hook E201 F4c: o veredito bilíngue de dependentes segue a régua (Required By None / Necessário para Nenhum)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '^(Required By|Necessário para) *: *(None|Nenhum)'
+
+# ── F4a — O GUARD DE POSSE DO LOCK (o SIGTERM periódico morto) ─────────
+file_has "daemon E201 F4a: o julgamento PURO da ceifa (lock sem dono vivo E não-filho — o contrato do teste)" "crates/elite-daemon/src/supervise.rs" 'pub fn julga_ceifa'
+file_has "daemon E201 F4a: o guard de posse do lock (flock preso = supervisor vivo dono da vaga — a ceifa CALA)" "crates/elite-daemon/src/supervise.rs" 'fn lock_da_vaga_preso'
+file_has "daemon E201 F4a: o teste determinístico de ZERO SIGTERM em múltiplos ciclos (a prova do débito da 1.0-116)" "crates/elite-daemon/src/supervise.rs" 'fn e201_f4a_zero_sigterm_espurio_em_multiplos_ciclos'
+file_has "dump E201 F4a: o censo dos reinícios por SIGTERM no craft-dump (0 é o contrato vivo do rig)" "crates/craft-dump-rs/src/lib.rs" 'pub fn swaync_sigterm_reinicios'
+file_has "dump E201 F4a: a linha do censo no papel do dump (a assinatura dos ~129s contada)" "crates/craft-dump-rs/src/main.rs" '0 reinícios por SIGTERM no boot'
+
+# ── Complemento — fastfetch no lar canônico + polkit alinhado ──────────
+file_exists "skel E201: o config do fastfetch no lar canônico (~/.config/fastfetch)" "$AIROOTFS/etc/skel/.config/fastfetch/config.jsonc"
+file_has "zsh E201: a linha canônica do fastfetch DIRETO no .zshrc do skel (o TMUX nunca dobra o card)" "$AIROOTFS/etc/skel/.zshrc" '[[ -o interactive && -z "$TMUX" && -x /usr/bin/fastfetch ]]'
+file_has "dose E201: a migração do config absent-only (o do dono VENCE — lei do domínio v3)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'fastfetch E201: config.jsonc NASCEU'
+file_has "dose E201: a migração da linha canônica no .zshrc vivo (backup único, sem estado misto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'fastfetch E201: a linha canônica veste'
+file_has "polkit E201: o dono e modo nos DOIS endereços na DOSE (root:polkitd 0750 — o Qkk polkit cala)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chown -R root:polkitd'
+file_has "polkit E201: o chmod 750 na DOSE (o par do dono — a régua completa)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chmod 750'
+file_has "polkit E201: o alinhamento idem na TRANSAÇÃO (transação de outro pacote pode recriar o dir)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'chown -R root:polkitd'
+file_has "polkit E201: o alinhamento na NASCENÇA da ISO (o customize do build — Qkk limpo desde a instalação)" "elite/fragments/elite-customize.sh" 'chown -R root:polkitd'
+file_has "forma E201: o kernel BORE documentado (o escalonador NATIVO no kernel — o lavd inativo via Condition)" "docs/FORMA-FINAL.md" 'BORE nativo no kernel'
+
+# ── E201 F2 — OS YAMLs DOS WORKFLOWS NASCEM VÁLIDOS (o parser julga) ───
+if command -v python >/dev/null 2>&1; then
+    _e201_yaml_ok=1
+    _e201_yaml_reu=""
+    for _e201_wf in .github/workflows/*.yml; do
+        if ! python -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" "$_e201_wf" >/dev/null 2>&1; then
+            _e201_yaml_ok=0
+            _e201_yaml_reu="$_e201_yaml_reu $_e201_wf"
+        fi
+    done
+    if [ "$_e201_yaml_ok" = 1 ]; then
+        t_ok "ci E201 F2: os YAMLs dos workflows nascem válidos (o parser julga workflow por workflow)"
+    else
+        t_fail "ci E201 F2: os YAMLs dos workflows nascem válidos" "inválidos:$_e201_yaml_reu"
+    fi
+    unset _e201_yaml_ok _e201_yaml_reu _e201_wf
+else
+    t_skip "ci E201 F2: os YAMLs dos workflows nascem válidos" "python-yaml ausente no ambiente"
+fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

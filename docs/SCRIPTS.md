@@ -71,7 +71,6 @@ a tornou verdade: 39 bins + scripts de repo; o craft-compress morreu com honra n
 | Script | Papel em uma linha |
 |---|---|
 | `scripts/apply-overlay.sh` | monta o profile archiso com a árvore `elite/` (idempotente, seds com guard) |
-| `scripts/check-brave.sh` | guard do pin do Brave (nunca rebaixa; atualiza pin+sha juntos) |
 | `scripts/log-forensics.sh` | forense determinística do log de build (padrões fatais que já passaram em silêncio) |
 | `scripts/qemu-boot-test.sh` | boot-test da ISO no QEMU com a cmdline REAL (probe da sessão viva) |
 | `scripts/dev-sync.sh` | O HOT-RELOAD da casa (Fase 2): compila só o que mudou (o cargo é o juiz), instala em `~/.local/bin` (o pacote continua dono de `/usr/local/bin`) e reinicia APENAS barra/dock na sessão viva — o daemon adota pela lei E138; `bar`/`dock`/`--all`/`--restart-only`/`--daemon`/`--smoke` |

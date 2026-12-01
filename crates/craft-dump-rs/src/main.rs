@@ -585,6 +585,40 @@ fn main() {
         }
     }
 
+    // ── E201 F4a · O CENSO DO SIGTERM DO SWAYNC (o débito da 1.0-116:
+    //    o ciclo de ~129s — timer do keyring → pacman -Sy → hook →
+    //    pkill às cegas — assinava cada morte no papel da sessão; o
+    //    guard de posse do lock veste ZERO na contagem do bars.log +
+    //    journal do usuário no boot corrente — réu nomeado quando conta)
+    {
+        let mut papel = String::new();
+        let bars = std::path::PathBuf::from(&home_dono)
+            .join(".cache/elite/bars.log");
+        if let Ok(txt) = std::fs::read_to_string(&bars) {
+            papel.push_str(&txt);
+        }
+        if let Some(j) = colhe(&[
+            "journalctl",
+            &format!("_UID={uid}"),
+            "-b",
+            "--no-pager",
+            "-n",
+            "200",
+        ]) {
+            papel.push('\n');
+            papel.push_str(&j);
+        }
+        let n = craft_dump_rs::swaync_sigterm_reinicios(&papel);
+        say("");
+        if n == 0 {
+            say("swaync: 0 reinícios por SIGTERM no boot (o guard de posse do lock veste — E201 F4a; a era dos ~129s morreu)");
+        } else {
+            say(&format!(
+                "swaync: {n} reinício(s) por SIGTERM no boot (A ASSINATURA DO CICLO DE ~129s — o réu é uma ceita às cegas de fora: ver o guard de posse do lock E201 F4a e o elite-post-transaction)"
+            ));
+        }
+    }
+
     // ── 1.0-94 · AS CAUDAS DA SESSÃO (os papéis que o dono precisa ler ───
     //    quando algo quebra — o dump curto da 1.0-93 escondia os gritos
     //    do respawn da barra e o porquê da limpeza; caudas de 20 linhas,

@@ -311,6 +311,18 @@ else
     # idempotente — o que já saiu, saiu).
     arch-chroot "$ROOT" systemctl disable lactd.service 2>/dev/null || true
     arch-chroot "$ROOT" pacman -Rns --noconfirm lact 2>/dev/null || true
+    # E201 F4b — O PAR DO KERNEL BORE TAMBÉM NA CPU SEM VENDOR (a dose
+    # 1.0-119 veste o par do desempenho em TODAS as instalações — o
+    # cmdline do kernel é da CASA, não do ramo de GPU; idempotente
+    # grep-antes-do-sed como os vizinhos sagrados)
+    if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "${ROOT}/etc/default/grub" 2>/dev/null; then
+        grep -q 'mitigations=off' "${ROOT}/etc/default/grub" ||
+            sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mitigations=off"/' "${ROOT}/etc/default/grub"
+        grep -q 'nowatchdog' "${ROOT}/etc/default/grub" ||
+            sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ nowatchdog"/' "${ROOT}/etc/default/grub"
+    else
+        printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet mitigations=off nowatchdog"\n' >> "${ROOT}/etc/default/grub"
+    fi
 fi
 
 # ── 3. FASE FINAL DE BOOT (v1.9 — spec M1.1 do dono, prematurity EOF) ──────

@@ -44,22 +44,13 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # 1.0-104 — O BLUEMAN É depends= DO PACOTE (o gerenciador Bluetooth
     # da barra é de repo oficial [extra]: resolve no rig E no container
     # do canal — o makepkg confere o depends contra o AMBIENTE DE BUILD e
-    # o blueman entra no cinto dos DOIS ramos; pwvucontrol/iwgtk são de
-    # repo CachyOS/AUR — a garantia deles é a ADOCAO da dose no rig e a
-    # lista da ISO: depends= deles mataria o canal do pacote no
-    # container Arch puro, 'target not found').
+    # o blueman entra no cinto dos DOIS ramos).
     # 1.0-109 — O FASTFETCH É depends= DO PACOTE (a diretriz §2.4: o card
     # do terminal nasce pela MESMA transação do pacman — E181; a run
     # 46097816510 provou a lição E75.1 DE NOVO: o makepkg do container
     # morre em 'Missing dependencies: fastfetch' sem o pacote no
     # ambiente de build — o fastfetch é de repo oficial [extra] e entra
     # no cinto dos DOIS ramos).
-    # E195 T2 → E199 F1 — O CONNMAN É depends= DO PACOTE (a diretriz: a rede
-    # da casa é o ConnMan de repo oficial [extra] — o nmcli de era morre com
-    # o NetworkManager inteiro). O CMST assume a PORTA GUI: de repo oficial
-    # [extra] (Qt6 ativo, mantido pela comunidade), resolve no belt dos
-    # DOIS ramos SEM estágio de fonte pinada e SEM pacman -U — a era do
-    # connman-gtk AUR (pin b72c6ab + stub de configurator) aposenta.
     # E197 T1 → E198 T1 — O BTRFS-ASSISTANT É depends= DO PACOTE (a
     # bancada 1.0-115 falou: o menu Snapshots executa o gerenciador num
     # pacote que o rig não tem — o timeshift de era cede o lugar ao
@@ -68,16 +59,17 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # container confere o depends contra o AMBIENTE DE BUILD e morre em
     # 'Missing dependencies' sem o pacote no cinto — o btrfs-assistant
     # entra nos DOIS ramos do preflight).
-    # E200 F2/F3 — O CINTO CONFERE O depends= NOVO (a lei E75.1: o
+    # E200 F2/F3 → E201 F1 — O CINTO CONFERE O depends= (a lei E75.1: o
     # makepkg confere contra o AMBIENTE de build — cada nome do
     # depends= veste o belt ANTES; o [cachyos] do mirrorlist resolve
-    # o yay, o [extra] resolve o resto — ZERO build externo no CI).
+    # o yay, o [extra] resolve o resto — e o ÚNICO build externo é o
+    # iwgtk pinado da Política A, parido ANTES na própria fila).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
         system-config-printer simple-scan sane-airscan file-roller \
-        resources gnome-disk-utility firefox yay
+        resources gnome-disk-utility firefox yay libqrencode scdoc
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
@@ -85,7 +77,7 @@ else
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
         system-config-printer simple-scan sane-airscan file-roller \
-        resources gnome-disk-utility firefox yay \
+        resources gnome-disk-utility firefox yay libqrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
 
@@ -99,48 +91,25 @@ if ! pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com 2>
 fi
 pacman-key --lsign-key F3B607488DB35A47
 
-say "Construindo repo local [elite-local] (python-pywal real + stub qt5-virtualkeyboard)"
-# O upstream do Archcraft está hoje inbuildável: archcraft-openbox/bspwm
-# dependem de python-pywal (que saiu dos repos oficiais) e o
-# archcraft-sddm-theme depende de qt5-virtualkeyboard (módulo Qt5 removido
-# do Arch; o sddm-git do próprio Archcraft é base Qt6 — dependência
-# vestigial). Construímos os dois e servimos num repo file:// local que
-# existe no host E dentro do chroot do pacstrap (mesmo caminho).
-pacman -S --needed --noconfirm python >/dev/null
+say "Construindo repo local [elite-local] (shims vendados + iwgtk pinado — Política A E201)"
+# E201 F1b — A AUDITORIA REAL DA FILA makepkg (a documentação bate 100%
+# com a fila real — a lei do papel): o python-pywal é ÓRFÃO (seus únicos
+# dependentes, archcraft-openbox/bspwm, saíram da ISO no debloat de
+# sempre — nada na pilha atual labwc+Wayland+elite-daemon o invoca) e
+# SAIU da fila; o stub qt5-virtualkeyboard SEGUE (dependente vivo: o
+# archcraft-sddm-theme da greeter declara a dep Qt5 vestigial — o
+# sddm-git é Qt6; o stub satisfaz o solver SEM runtime) e o wlrctl
+# SEGUE (dependente vivo: o elite-daemon o invoca no pulo de mesa
+# wlrctl keyboard type — crates/elite-daemon/src/workspace.rs).
+# E201 F1 — A POLÍTICA A RATIFICADA (o ÚNICO build externo pinado):
+# o iwgtk (GUI GTK4 do iwd) nasce AQUI de tag upstream + sha256 do
+# tarball — publicado JUNTO do elite-system no [elite-local] da casa
+# (o canal soma os DOIS assets; o rig o recebe pela dose). Fora dele,
+# ZERO build PKGBUILD externo no CI: shims internos vendados
+# estritamente necessários (qt5-virtualkeyboard, wlrctl) + o pacote
+# único — a fila documentada em docs/FORMA-FINAL.md §3a é ESTA.
 mkdir -p /var/cache/elite-local
-rm -rf /tmp/elite-src && mkdir -p /tmp/elite-src/python-pywal /tmp/elite-src/qt5-virtualkeyboard /tmp/elite-src/wlrctl
-
-cd /tmp/elite-src/python-pywal
-# PIN de commit (R6 da revisão v1.6): a URL branch-driven (refs/heads/master)
-# pode mudar sem aviso; o tarball de commit é imutável. Extração vira
-# pywal-<sha> → o cd do package() usa glob.
-PYWAL_PIN="236aa48e741ff8d65c4c3826db2813bf2ee6f352" # master @ 2026-10-20
-curl -fsSL -o pywal-master.tar.gz "https://codeload.github.com/dylanaraps/pywal/tar.gz/${PYWAL_PIN}"
-cat > PKGBUILD <<'EOPKGBUILD'
-pkgname=python-pywal
-pkgver=3.3.1
-pkgrel=1
-pkgdesc="Generate and change color-schemes on the fly (build local Elite — saiu dos repos oficiais; snapshot do master, py3.13-safe)"
-arch=(any)
-url="https://github.com/dylanaraps/pywal"
-license=(MIT)
-depends=(python)
-source=("pywal-master.tar.gz")
-sha256sums=('SKIP')
-package() {
-    cd pywal-*/  # barra final: só diretórios (o tarball pywal-master.tar.gz NÃO casa)
-    _site=$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
-    install -d "${pkgdir}${_site}"
-    cp -a pywal "${pkgdir}${_site}/"
-    install -Dm755 /dev/stdin "${pkgdir}/usr/bin/wal" <<'EOS'
-#!/usr/bin/python
-from pywal.__main__ import main
-if __name__ == "__main__":
-    main()
-EOS
-    install -Dm644 LICENSE.md "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
-}
-EOPKGBUILD
+rm -rf /tmp/elite-src && mkdir -p /tmp/elite-src/qt5-virtualkeyboard /tmp/elite-src/wlrctl /tmp/elite-src/iwgtk
 
 cd /tmp/elite-src/qt5-virtualkeyboard
 cat > PKGBUILD <<'EOPKGBUILD'
@@ -163,9 +132,9 @@ package() {
 }
 EOPKGBUILD
 
-# ── v2.7.0: WLRCTL (o foco da dock) — FONTE VENDADA, sha256 PINADO ────
-#  O wlrctl (wlr-foreign-toplevel — o mecanismo que faz a dock FOCAR a
-#  janela do programa que já roda) NUNCA esteve nos repos oficiais do
+# ── v2.7.0: WLRCTL (o pulo de mesa do daemon) — FONTE VENDADA, sha256 PINADO ────
+#  O wlrctl (wlr-foreign-toplevel/zwp-virtual-keyboard — o pulo W-<n>
+#  de mesa do elite-daemon) NUNCA esteve nos repos oficiais do
 #  Arch (a build #110 provou: 'target not found: wlrctl' — a suposição
 #  errada foi pega pelo gate, como manda a casa). O upstream mora no
 #  sourcehut (git.sr.ht/~brocellous/wlrctl), que está fora do ar em
@@ -205,15 +174,54 @@ package() {
 }
 EOPKGBUILD
 
-# ── E199 F1 → E200 F2 — O ESTÁGIO DE GUI DE REDE MORREU DE VEZ (a
-#  decisão FECHADA em DUAS passadas: a E199 aposentou o connman-gtk de
-#  fonte pinada apostando no cmst de repo — a auditoria E200 dos
-#  mirrors PROVOU que o cmst e o iwgtk são AUR-ONLY e a lei do
-#  fechamento veda build PKGBUILD externo; a rede é a pilha 100%
-#  oficial iwd + systemd-networkd e a porta GUI cai no iwctl oficial
-#  (ou abre o iwgtk quando o dono o instala pelo yay) — ZERO AUR
-#  morto, zero stub de configurator, zero pacote local no [elite-local];
-#  a fila do makepkg fica SÓ no código de casa).
+# ── E201 F1 — O IWGTK PINADO (Política A ratificada: o ÚNICO build ──────
+#  externo da casa, junto dos shims vendados no [elite-local]): a GUI
+#  GTK4 do iwd mora no github J-Lentz/iwgtk e é AUR-ONLY — a porta GUI
+#  da pilha nativa iwd + systemd-networkd + systemd-resolved nasce AQUI
+#  de TAG upstream imutável + sha256sums dos bytes exatos (o mesmo
+#  determinismo do pywal/wlrctl de sempre): mudou o tarball ou a tag,
+#  o GUARDA abaixo MATA a build com o réu nomeado (o eco da guarda
+#  alta do configurator de era — rever o IWGTK_PIN é decisão do dono,
+#  nunca silêncio do CI). Publicado JUNTO do elite-system no canal
+#  (PKGARGS soma os dois; o elite-abre-rede o abre como PORTA PADRÃO
+#  e o elite-post-transaction o veste no rig de forma idempotente
+#  quando o repo local o tem).
+cd /tmp/elite-src/iwgtk
+IWGTK_PIN="v0.9" # tag upstream J-Lentz/iwgtk @ release 'iwgtk 0.9'
+IWGTK_SHA256="84a82dc730fe536034a65d148840e975c1353f4114db527439170ff410583d31"
+curl -fsSL --retry 3 --retry-delay 3 -o iwgtk-0.9.tar.gz \
+    "https://codeload.github.com/J-Lentz/iwgtk/tar.gz/refs/tags/${IWGTK_PIN}"
+# a GUARDA ALTA da Política A: o sha do download confere ANTES do
+# makepkg — o upstream divergindo do pin, a build MORRE com o réu no
+# papel (o maintenance-cron da E201 vigia o upstream entre doses)
+echo "${IWGTK_SHA256}  iwgtk-0.9.tar.gz" | sha256sum -c - || {
+    echo "ELITE-FAIL: política A — o tarball do iwgtk divergiu do pin ${IWGTK_PIN} (sha esperado ${IWGTK_SHA256}): o upstream mudou? — rever o IWGTK_PIN no MESMO commit da decisão" >&2
+    exit 1
+}
+cat > PKGBUILD <<'EOPKGBUILD'
+pkgname=iwgtk
+pkgver=0.9
+pkgrel=1
+pkgdesc='Interface GTK4 para o iwd (a porta GUI da pilha nativa iwd + systemd-networkd — build externo ÚNICO pinado da casa, Política A E201)'
+arch=(x86_64)
+url='https://github.com/J-Lentz/iwgtk'
+license=(GPL3)
+depends=(gtk4 libqrencode iwd)
+makedepends=(meson ninja scdoc)
+options=(!debug)
+source=("iwgtk-0.9.tar.gz")
+sha256sums=('84a82dc730fe536034a65d148840e975c1353f4114db527439170ff410583d31')
+build() {
+    cd iwgtk-0.9/
+    meson setup build --prefix=/usr --buildtype=release
+    meson compile -C build
+}
+package() {
+    cd iwgtk-0.9/
+    DESTDIR="$pkgdir" meson install --no-rebuild -C build
+    install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+}
+EOPKGBUILD
 
 # 2.0 Fase 2 — O CRAFT-TOPLEVEL APOSENTOU (o cliente Wayland é o
 #  PRÓPRIO elite-daemon agora: zwlr-foreign-toplevel v2 NATIVO no
@@ -270,7 +278,7 @@ tar -C /work/crates \
     $RUST_CRATES Cargo.toml Cargo.lock
 RUST_TAR_SHA="$(sha256sum /tmp/elite-src/elite-system/rust-workspace.tar.gz | cut -d' ' -f1)"
 export RUST_TAR_SHA   # o python do molde lê via os.environ (a sha entra no sha256sums=)
-# caminho ABSOLUTO: aqui o CWD é /tmp/elite-src/<pkg> (o cd da seção pywal
+# caminho ABSOLUTO: aqui o CWD é /tmp/elite-src/<pkg> (o cd da seção iwgtk
 # acima) — o relativo nasceria vazio (a lição vai no próprio comentário).
 for f in /work/elite/airootfs/usr/local/bin/*; do
     b="${f##*/}"
@@ -3449,7 +3457,19 @@ pkgver=1.0
 #      vazio oculto, o pubring.gpg no juízo do chaveiro com o 0755 do
 #      gnupg). O pkgrel 115→116 NO MESMO COMMIT (lei E41 — o hotfix
 #      COMPLETO num número só).
-pkgrel=118
+# E201 (1.0-119 · A POLÍTICA A RATIFICADA + O CI AUTOMATIZADO) — A DOSE
+#      DO FECHAMENTO PRÉ-ISO: F1 o iwgtk PINADO é o ÚNICO build externo
+#      (tag v0.9 + sha256 no CI junto do elite-system, Política A — a
+#      fila makepkg auditada: pywal órfão SAIU, qt5vk/wlrctl vendados
+#      SEGUEM); F2 o Canal veste grupos de log + resumo com causa-raiz
+#      e o maintenance-cron vigia pin/mirrors/porteira a cada 3 dias;
+#      F3 a faxina de fósseis (brave/connman/cmst/NM/waybar/xarchiver)
+#      e o papel alinhado à arquitetura definitiva; F4 os débitos do
+#      rig (o SIGTERM periódico do swaync morto pelo guard de posse do
+#      lock, mitigations=off + nowatchdog na dose, fastfetch no skel,
+#      o GID do polkitd, o debloat residual completo). O pkgrel
+#      118→119 NO MESMO COMMIT (lei E41 — a dose COMPLETA num número só).
+pkgrel=119
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3470,16 +3490,13 @@ license=(GPL3)
 # gerencia subvolumes e snapshots do snapper SEM código próprio; a via
 # canônica é a MESMA do fastfetch: o depends entrega na MESMA transação
 # da dose, zero comando manual do dono).
-# E198 T2 — O CONNMAN-GTK É DEPENDÊNCIA DURA (a bancada 1.0-115 falou:
-# pacman -Q connman-gtk AUSENTE e o clique esquerdo da top bar caindo
-# no TERMINAL connmanctl — o pacote é AUR-ONLY e o build o PARIU de
-# fonte pinada (seção [elite-local], o padrão pywal/wlrctl): o pacman
-# -U do loop o veste no AMBIENTE de build antes do makepkg (lei E75.1),
-# o canal publica o ASSET e o rig o recebe na MESMA dose — a GUI nasce
-# com o pacote, o terminal nunca mais).
-# E200 F2/F3 — A RECONCILIAÇÃO DA AUDITORIA (os mirrors ativos
+# E201 F3 — o fóssil do connman-gtk saiu COM VOZ (o AUR de era aposentou
+# na E199/E200: a GUI da rede é o iwgtk PINADO da Política A no
+# [elite-local], NÃO depends= do pacote único — o elite-post-transaction
+# o veste no rig de forma idempotente quando o repo local o tem).
+# E200 F2/F3 → E201 F1 — A RECONCILIAÇÃO DA AUDITORIA (os mirrors ativos
 # falaram): o iwd + systemd-networkd (pilha 100% oficial) assumem a
-# rede no lugar do connman/cmst (AUR-only, vedados pelo fechamento);
+# rede no lugar do connman/cmst (AUR-only, aposentados);
 # o firefox de [extra] (decisão E199) e o yay do repo [cachyos]
 # (o helper AUR oficial, presente no mirror auditado) vestem o
 # depends= junto da família de ferramentas da forma final — o ufw/
@@ -3487,7 +3504,10 @@ license=(GPL3)
 # cups.socket, NUNCA cups.service) e as ferramentas dedicadas do
 # menu (resources, gnome-disk-utility, file-roller). A via canônica
 # é a MESMA do fastfetch/btrfs-assistant: o depends= entrega tudo NA
-# MESMA transação da dose, zero comando manual.
+# MESMA transação da dose, zero comando manual. O iwgtk PINADO da
+# Política A (E201 F1) nasce no [elite-local] da casa e o rig o recebe
+# na MESMA dose — a GUI da rede é da casa, não promessa de repo de
+# terceiro.
 depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw cups cups-filters system-config-printer   simple-scan sane-airscan file-roller resources gnome-disk-utility   firefox yay)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
@@ -3670,18 +3690,19 @@ chown -R builder /tmp/elite-src
 export ELITE_CARGO_TARGET_DIR="${ELITE_CARGO_TARGET_DIR:-/work/crates/target}"
 mkdir -p "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
 chown -R builder "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
-# E43 — PACKAGES_ONLY=1 (canal diário, publish-packages.yml): só os
-# pacotes de CÓDIGO DE CASA — pywal/qt5vk/wlrctl não mudam no dia a dia
-# (o repo completo do release vivo entra no job por download+repo-add).
+# E43 — PACKAGES_ONLY=1 (canal diário, publish-packages.yml): o código
+# de casa + o PIN da Política A — o iwgtk nasce no canal JUNTO do
+# elite-system (a dose do rig recebe os DOIS numa transação; os shims
+# qt5vk/wlrctl não mudam no dia a dia — o repo completo do release
+# vivo entra no job por download+repo-add).
 # 2.0 Fase 2 — O craft-toplevel SAIU DA FILA (o pacote morreu com o C:
 # o replaces do elite-system segue limpando o legado dos rigs velhos).
-# E199 F1 → E200 F2 — O connman-gtk SAIU DA FILA e NUNCA VOLTOU (a
-# pilha oficial iwd + systemd-networkd resolve no belt SEM estágio
-# local: a fila fica SÓ no código de casa pywal/qt5vk/wlrctl — nada
-# de GUI de rede parida no canal, a lei do fechamento E200).
-PKG_LIST=(python-pywal qt5-virtualkeyboard wlrctl elite-system)
+# E201 F1b — O PYTHON-PYWAL SAIU DA FILA (órfão de verdade: os únicos
+# dependentes, archcraft-openbox/bspwm, saíram da ISO no debloat — a
+# fila real é EXATAMENTE a documentada na FORMA-FINAL §3a).
+PKG_LIST=(qt5-virtualkeyboard wlrctl iwgtk elite-system)
 if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
-    PKG_LIST=(elite-system)
+    PKG_LIST=(iwgtk elite-system)
 fi
 for pkgdir in "${PKG_LIST[@]}"; do
     (cd "/tmp/elite-src/$pkgdir" && runuser -l builder -c "cd /tmp/elite-src/$pkgdir && CARGO_TARGET_DIR=${ELITE_CARGO_TARGET_DIR} makepkg -f --noconfirm") \
@@ -3698,14 +3719,10 @@ for pkgdir in "${PKG_LIST[@]}"; do
     rm -f /var/cache/elite-local/"$pkgdir"-*.pkg.tar.zst
     cp "/tmp/elite-src/$pkgdir/"*.pkg.tar.zst /var/cache/elite-local/
 done
-# E114.2 — O BRAVE DO PIN VAI AO CANAL (a 2ª camada do buraco nomeado pela
-# E113: o canal baixava o ASSET da release viva — que é do ESTÁGIO da ISO,
-# preso no pin da era do último build completo — e o rig recebia o navegador
-# velho com 'already existed' no papel). O fluxo do canal agora PARTE O
-# BRAVE DO PIN ATUAL (o mesmo estágio do build completo) ANTES de sair:
-# pin movido = asset novo na release = o rig recebe o navegador vivo na
-# dose seguinte. O pulo honesto: keyring/mirrorlist (o canal não os muda)
-# ficam para o build completo.
+# E201 F3 — O BRAVE APOSENTOU NA E199 (a coroa do navegador é o
+# firefox de [extra] desde então — a era do pin de 186 MB, do
+# check-brave e do estágio de release morreu COM VOZ; os comentários
+# residuais de era saíram junto na faxina da E201).
 PKG_ONLY_SKIP_REST=0
 if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     PKG_ONLY_SKIP_REST=1
@@ -3714,7 +3731,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     if [[ -n "${HOST_UID:-}" ]]; then
         chown -R "${HOST_UID}:${HOST_GID:-$HOST_UID}" "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
     fi
-    say "PACKAGES_ONLY=1 — pacotes de casa prontos; o estágio do BRAVE segue (E114.2: o canal parte o pin) e a ISO não é construída"
+    say "PACKAGES_ONLY=1 — pacotes da casa prontos (elite-system + iwgtk pinado); a ISO não é construída"
 fi
 if [[ "$PKG_ONLY_SKIP_REST" != 1 ]]; then
 # cachyos-keyring + cachyos-v3-mirrorlist também entram no [elite-local]:

@@ -394,21 +394,21 @@ pwvucontrol
 ## (git/EDITOR — o TUI de sempre para quem o quiser).
 gnome-text-editor
 
-## E200 F2 — A REDE NATIVA DA CASA É O iwd + systemd-networkd (a
-## auditoria dos mirrors PROVOU na carne: o cmst e o iwgtk são
-## AUR-ONLY — nenhum mirror ativo [core]/[extra]/[multilib]/[cachyos*]
-## os entrega — e a lei do fechamento E200 veda build PKGBUILD externo
-## no CI; a pilha 100% oficial vence: o iwd de [extra] é o Supplicant
-## Wi-Fi nativo do kernel-adjacente (D-Bus net.connman.iwd, WPA
-## completo, EAP), o systemd-networkd + systemd-resolved da BASE vestem
-## DHCP/DNS/roteamento por .network — ZERO daemon de terceiro, ZERO
-## wrapper próprio, o ouvidor D-Bus do elite-daemon lê os DOIS por
-## evento). A porta única elite-abre-rede abre o iwgtk QUANDO PRESENTE
-## (instalável à mão pelo yay da dose) e cai no iwctl oficial no foot
-## de sempre — a queda é a ferramenta da comunidade, nunca silêncio.
-## O connman, o cmst e o wpa_supplicant aposentam (packages.remove +
-## elite-post-upgrade idempotente).
+## E200 F2 → E201 F1 — A REDE NATIVA DA CASA É O iwd + systemd-networkd
+## (a pilha 100% userspace do systemd: o iwd de [extra] é o Supplicant
+## Wi-Fi nativo (D-Bus net.connman.iwd, WPA completo, EAP), o
+## systemd-networkd + systemd-resolved da BASE vestem DHCP/DNS/roteamento
+## por .network — ZERO daemon de terceiro, ZERO wrapper próprio, o ouvidor
+## D-Bus do elite-daemon lê os DOIS por evento). A POLÍTICA A RATIFICADA
+## (E201): o iwgtk — a GUI GTK4 do iwd, AUR-only nos mirrors — é o ÚNICO
+## BUILD EXTERNO PINADO da casa (tag upstream + sha256sums no
+## .ci/build.sh, publicado JUNTO do elite-system no [elite-local]): a
+## porta única elite-abre-rede o abre como PADRÃO (o iwctl oficial no
+## foot é o fallback quando o binário ausenta). O connman, o cmst e o
+## wpa_supplicant aposentam (packages.remove + elite-post-upgrade
+## idempotente).
 iwd
+iwgtk
 blueman
 
 ## E195 T3 → E198 T1 — O SNAPSHOTS É O BTRFS-ASSISTANT (a bancada

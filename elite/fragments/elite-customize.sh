@@ -189,11 +189,12 @@ grep -q '^LocalFileSigLevel' /tmp/elite-pc-options \
 SigLevel = Never
 Include = /etc/pacman.d/archcraft-mirrorlist
 
-# >>> ELITE (E32): os pacotes da casa atualizam pelo terminal TAMBÉM —
-# brave-origin (o navegador! era o único pacote congelado da distro),
-# pwvucontrol, craft-toplevel e wlrctl. A CI publica o repo como ASSETS
-# da release única viva; 'releases/latest/download' SEMPRE aponta para a
-# release que está no ar (lei: só uma vive — a URL nunca apodrece).
+# >>> ELITE (E32 → E201 F1): os pacotes da casa atualizam pelo terminal
+# TAMBÉM — o elite-system (o pacote único) e o iwgtk pinado da Política A,
+# com os shims vendados de sempre (qt5-virtualkeyboard/wlrctl). A CI
+# publica o repo como ASSETS da release única viva;
+# 'releases/latest/download' SEMPRE aponta para a release que está no ar
+# (lei: só uma vive — a URL nunca apodrece).
 # O file:// abaixo é o db nascido COM a ISO (o E8 preserva só o db):
 # sync nunca fica vermelho sem rede e no próprio build (o db de fábrica
 # resolve antes de a release existir). Antes de ambos: casa vence em caso
@@ -978,6 +979,21 @@ ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || tr
 if command -v ufw >/dev/null 2>&1; then
     ufw --force enable >/dev/null 2>&1 || true
     echo "E200: ufw ARMADO (deny incoming / allow outgoing — netfilter no kernel)"
+fi
+# E201 Complemento — O POLKIT ALINHADO NA NASCENÇA (o pacman -Qkk polkit
+# LIMPO é o contrato da ISO instalada: as pastas de regras nos DOIS
+# endereços nascem root:polkitd 0750 — a conta polkitd é dynamic-user,
+# o GID se resolve no chão de CADA instalação, por isso a vestimenta é
+# do customize do build e dos scriptlets da dose, nunca do package())
+if getent group polkitd >/dev/null 2>&1; then
+    for _e201_pk in /etc/polkit-1/rules.d /usr/share/polkit-1/rules.d; do
+        [ -d "$_e201_pk" ] || continue
+        if chown -R root:polkitd "$_e201_pk" 2>/dev/null \
+           && chmod 750 "$_e201_pk" 2>/dev/null; then
+            echo "E201: $_e201_pk alinhado root:polkitd 0750 (o Qkk polkit cala desde a nascença)"
+        fi
+    done
+    unset _e201_pk
 fi
 if [ -e /usr/lib/systemd/system/coolercontrold.service ] || [ -e /lib/systemd/system/coolercontrold.service ]; then
     rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true

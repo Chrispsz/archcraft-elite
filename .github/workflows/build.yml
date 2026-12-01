@@ -226,8 +226,9 @@ jobs:
           compression-level: 0
 
       # ── E32 — O REPO DA CASA [elite-local] ──────────────────────────
-      # "Deixe tudo atualizável": os pkgs da casa (brave-origin, pwvucontrol,
-      # elite-system, wlrctl + keyring/mirrorlist) viajam como artifact
+      # "Deixe tudo atualizável": os pkgs da casa (elite-system, iwgtk
+      # pinado da Política A E201, os shims qt5vk/wlrctl
+      # + keyring/mirrorlist) viajam como artifact
       # até o release job, que os publica como ASSETS da release viva — a
       # URL 'releases/latest/download' do [elite-local] no pacman.conf
       # (E32) resolve para cá. O selo sha256 segue no artifact e é
@@ -362,7 +363,7 @@ jobs:
               echo "**ISO única** (≤ 2 GiB) — direto no Ventoy/Rufus."
             fi
             echo ""
-            echo "**Atualização pelo terminal** (E32/E43): os pacotes da casa (\`brave-origin\`, \`pwvucontrol\`, \`elite-system\`, \`wlrctl\`) acompanham esta release como assets — são o repo \`[elite-local]\` que o \`pacman.conf\` da ISO consome; \`elite-dose\` (= \`sudo pacman -Syu\`) atualiza TUDO, navegador incluso (a face gráfica é o \`craft-update\` — janela nativa com o mesmo motor). A partir da E43, os COMMITS de código de casa chegam como atualização ENTRE releases (canal diário — sem formatar nem reinstalar); desde a E50 o veículo é UM só (o elite-system — o elite-craft e o craft-toplevel citados antes eram o par legado já aposentado)."
+            echo "**Atualização pelo terminal** (E32/E43→E201): os pacotes da casa (\`elite-system\`, \`iwgtk\` — o pin da Política A —, \`wlrctl\` e os shims) acompanham esta release como assets — são o repo \`[elite-local]\` que o \`pacman.conf\` da ISO consome; \`elite-dose\` (= \`sudo pacman -Syu\`) atualiza TUDO, navegador incluso (a face gráfica é o \`craft-update\` — janela nativa com o mesmo motor). A partir da E43, os COMMITS de código de casa chegam como atualização ENTRE releases (canal diário — sem formatar nem reinstalar); desde a E50 o veículo é UM só (o elite-system — o elite-craft e o craft-toplevel citados antes eram o par legado já aposentado)."
           } > body.md
 
       - name: Release (push de tag v*)

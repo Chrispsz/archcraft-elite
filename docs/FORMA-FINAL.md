@@ -42,8 +42,8 @@
 | Domínio | Ferramenta | Repo | Justificativa |
 |---|---|---|---|
 | **Núcleo** | `elite-system` (Rust) | [elite-local] | Orquestração e superfícies da casa. |
-| **Kernel** | `linux-cachyos-bore` + `scx_lavd` | CachyOS | Otimizado de fábrica. |
-| **Rede** | `iwd` + `systemd-networkd` + `systemd-resolved` (GUI: `iwgtk` opcional via yay / `iwctl` no foot) | extra (base) | E200: pilha 100% userspace do systemd, zero daemon de terceiro; a auditoria provou cmst/iwgtk AUR-only e a lei do fechamento veda build externo. |
+| **Kernel** | `linux-cachyos-bore` + `scx_lavd` (inativo) | CachyOS | E201: o BORE é o escalonador NATIVO no kernel (custo zero em userspace); o `scx-lavd` segue instalado mas INATIVO via `Condition` (o path `/sys/kernel/sched_ext`) — o boot nunca grita erro, o dono liga se quiser. |
+| **Rede** | `iwd` + `systemd-networkd` + `systemd-resolved` + `iwgtk` (PINADO — Política A) | extra (base) + [elite-local] | E201: pilha 100% userspace do systemd, zero daemon de terceiro; o iwgtk é o ÚNICO build externo pinado da casa (tag + sha256 no CI, junto do elite-system) — a porta GUI é da casa, não promessa de repo de terceiro. |
 | **Áudio / BT** | PipeWire + `pwvucontrol` · BlueZ + `blueman` | CachyOS / extra | Stacks padrão + GUIs sob demanda. |
 | **Display / OSD / Notif** | `wdisplays` · `swayosd` · `swaync` | extra | Padrão wlroots/Wayland. |
 | **Snapshots** | `snapper` + `btrfs-assistant` + `snap-pac` + `grub-btrfs` | extra | Substitui `timeshift` sem reescrever lógica Btrfs. |
@@ -60,6 +60,38 @@
 A matriz é **fechada**: pacote novo fora dela precisa provar por que
 nenhum item da linha não serve. A casa não mantém fork próprio do que o
 mundo já mantém bem.
+
+## 3a · Política A ratificada — a fila `makepkg` do CI (E201)
+
+**Um build externo único pinado** (`iwgtk`, por tag upstream +
+`sha256sums` dos bytes exatos — `.ci/build.sh`), publicado **junto do
+`elite-system`** no repositório local da casa (`[elite-local]`), além
+dos **shims internos vendados estritamente necessários**. A fila REAL
+do `makepkg` do CI é EXATAMENTE:
+
+| Pacote | Natureza | Por que segue |
+|---|---|---|
+| `iwgtk` | **Build externo pinado (Política A)** | A GUI GTK4 do iwd é AUR-only nos mirrors; tag `v0.9` + sha256 pinados, guard alta mata a build em divergência, o canal publica com o elite-system e o `elite-post-transaction` veste no rig. |
+| `qt5-virtualkeyboard` | Shim interno (stub vazio) | Dependente vivo: o `archcraft-sddm-theme` da greeter declara a dep Qt5 vestigial (o sddm-git é Qt6); o stub satisfaz o solver SEM runtime. |
+| `wlrctl` | Shim interno (fonte vendada + sha256) | Dependente vivo: o `elite-daemon` o invoca no pulo de mesa `W-<n>` (`workspace.rs` — `wlrctl keyboard type`); fora dos repos oficiais, a fonte vive em `vendor/`. |
+| `elite-system` | O pacote único da casa | Todo o código da casa — o número que o dono olha. |
+
+Fora desta fila, **ZERO build PKGBUILD externo no CI** (a lei do
+fechamento): o `python-pywal` saiu como **órfão** na auditoria E201
+(os dependentes archcraft-openbox/bspwm deixaram a ISO no debloat) —
+esta tabela é o contrato que a porteira audita: a fila do
+`.ci/build.sh` bate byte a byte com este papel.
+
+## 3b · Kernel BORE (E201 — o registro explícito)
+
+O `linux-cachyos-bore` usa o **escalonador BORE nativo no kernel** (a
+otimização vive DENTRO do scheduler — custo zero em userspace, o
+princípio de sempre: o scheduling é do KERNEL). O par `scx-scheds`/
+`scx-tools` segue instalado para quem quer o experimento, com o
+`scx_lavd` **inativo por desenho**: a drop-in da casa condiciona a
+unit ao `/sys/kernel/sched_ext` (`ConditionPathExists=`) — sem o
+sched_ext do kernel o serviço NÃO sobe e NEM ERRA (o boot cala limpo;
+o dono liga o lavd na mão quando o quiser).
 
 ## 4 · Reconciliação obrigatória de ISO
 

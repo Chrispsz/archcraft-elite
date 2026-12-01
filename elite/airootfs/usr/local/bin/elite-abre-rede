@@ -1,17 +1,16 @@
 #!/bin/sh
-# elite-abre-rede — A PORTA ÚNICA DA REDE DA CASA (E195 T2 → E199 F1 → E200 F2)
+# elite-abre-rede — A PORTA ÚNICA DA REDE DA CASA (E195 T2 → E201 F1)
 # ─────────────────────────────────────────────────────────────────────────
 # A DIRETRIZ DO PRINCÍPIO 2 (1.0-113): a interface de rede é a FERRAMENTA
 # COMPLETA MANTIDA PELA COMUNIDADE — nunca wrapper caseiro. O clique da
 # barra, a tecla W-n e a gaveta de aplicativos vestem ESTA porta:
-#   · iwgtk PRESENTE → abre ELE (a GUI GTK4 pura do iwd — a auditoria
-#     E200 dos mirrors provou AUR-only: a casa NÃO o promete de repo,
-#     ele é PORTA OPCIONAL instalável pelo yay da dose quando o dono
-#     quer o par GTK do desenho; a rede nativa da casa é o
-#     iwd + systemd-networkd);
+#   · iwgtk PRESENTE → abre ELE (a GUI GTK4 pura do iwd — o ÚNICO build
+#     externo PINADO da casa, Política A E201: tag upstream + sha256 no
+#     .ci/build.sh, publicado JUNTO do elite-system no [elite-local] e
+#     vestido no rig pela dose de forma idempotente — a PORTA PADRÃO);
 #   · AUSENTE → a queda HONESTA: o iwctl OFICIAL no foot da casa (a
 #     MESMA ferramenta da comunidade na interface de terminal — scan,
-#     connect, station — só veste em rig de fora da dose).
+#     connect, station; só veste em rig de fora da dose).
 # Idempotente por natureza (o gerenciador é quem decide a instância).
 set -u
 
@@ -20,8 +19,9 @@ uso() {
         'uso: elite-abre-rede — abre o gerenciador de rede da casa' \
         '' \
         '  A ferramenta COMPLETA da comunidade: o iwgtk, porta' \
-        '  opcional instalável pelo yay da dose; sem ele, o' \
-        '  iwctl oficial no foot (a mesma ferramenta, no terminal).' \
+        '  PADRÃO da casa — o build externo ÚNICO pinado (Política A' \
+        '  E201) no repo local [elite-local]; sem ele, o iwctl' \
+        '  oficial no foot (a mesma ferramenta, no terminal).' \
         '  Acionado pelo W-n, pelo clique da barra e pela gaveta.'
     exit 0
 }

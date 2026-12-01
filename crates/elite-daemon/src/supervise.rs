@@ -627,19 +627,68 @@ fn pids_por_comm(esperado: &str) -> Vec<i32> {
     pids
 }
 
+/// E201 F4a — O JULGAMENTO PURO DA CEIFA (a prova determinística do
+/// contrato: ZERO SIGTERM espúrio ao longo de MÚLTIPLOS ciclos de
+/// supervisão). O veredito só condena quando o lock da vaga NÃO está
+/// preso por um supervisor vivo E o PID não é filho supervisionado
+/// nosso — qualquer dos lados veste = PRESERVA. O supervisor NÃO
+/// dispara SIGTERM em intervalo fixo: a ceifa é um gesto de ARRANQUE
+/// (antes da vaga nascer), nunca um timer de ciclo.
+pub fn julga_ceifa(lock_de_supervisor_vivo: bool, ppid: u32) -> bool {
+    !lock_de_supervisor_vivo && swaync_orfao_de_mim(ppid)
+}
+
+/// E201 F4a — O GUARD DE POSSE DO LOCK (a ceifa só age quando o
+/// lock-file da vaga NÃO pertence a uma sessão viva: um flock PRESO
+/// em resident-swaync.lock prova um supervisor vivo dono da vaga — o
+/// reexec preserva o PID e os filhos, e a ceifa CALA INTEIRA; lock
+/// livre/ausente = nenhum dono vivo, o julgamento por PPid segue).
+fn lock_da_vaga_preso(nome: &str) -> bool {
+    let Ok(f) = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(run_dir().join(format!("resident-{nome}.lock")))
+    else {
+        return false; // inobservável aqui NÃO é prova de dono — segue
+    };
+    // o LOCK_EX|LOCK_NB FALHOU = OUTRO processo segura o inode (o
+    // mesmo sonda_flock da limpeza dos fósseis, o sinal invertido)
+    unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) == -1 }
+}
+
 fn ceifa_orfaos_swaync() {
-    if !comm_vivo("swaync") {
+    ceifa_orfaos_comm("swaync");
+}
+
+/// E201 F4a — a ceifa PARAMETRIZADA (o teste determinístico prova o
+/// contrato na CARNE com um comm de juízo: o guard de posse do lock +
+/// o julgamento por PPid valem para QUALQUER residente da casa).
+fn ceifa_orfaos_comm(comm: &str) {
+    if !comm_vivo(comm) {
         return;
     }
-    // E199 F0.3 — A CEIFA CIRÚRGICA (fim do pkill às cegas): cada swaync
-    // vivo do uid é JULGADO pelo PPid — filho supervisionado NOSSO
-    // (reexec de era, sessão corrente) é PULADO; só o órfão de sessão
-    // passada desce. Um swaync cujo PPid é 0/inobservável é julgado
-    // órfão com voz no papel (o honesto de sempre).
+    // E201 F4a — O GUARD DE POSSE VESTE PRIMEIRO (a lição do dump-116:
+    // o SIGTERM periódico de ~129s nascia de ceitas às cegas de fora —
+    // timer do keyring → pacman -Sy → hook da transação; o lado do
+    // daemon cala a ceifa INTEIRA quando o lock da vaga tem dono vivo:
+    // o filho supervisionado é SAGRADO e o lock da sessão atual já é
+    // NOSSO por definição — só um supervisor morto deixa o lock livre)
+    if lock_da_vaga_preso(comm) {
+        eprintln!(
+            "elite-daemon session: a ceifa do {comm} CALA (o lock resident-{comm}.lock está PRESO — um supervisor vivo é o dono da vaga; E201 F4a)"
+        );
+        return;
+    }
+    // E199 F0.3 — A CEIFA CIRÚRGICA (fim do pkill às cegas): cada
+    // residente vivo do uid é JULGADO pelo PPid — filho supervisionado
+    // NOSSO (reexec de era, sessão corrente) é PULADO; só o órfão de
+    // sessão passada desce. Um processo cujo PPid é 0/inobservável é
+    // julgado órfão com voz no papel (o honesto de sempre).
     let mut preservados = 0usize;
     let mut ceifados = 0usize;
-    for pid in pids_por_comm("swaync") {
-        if swaync_orfao_de_mim(ppid_do_pid(pid)) {
+    for pid in pids_por_comm(comm) {
+        if julga_ceifa(false, ppid_do_pid(pid)) {
             unsafe { libc::kill(pid, libc::SIGTERM) };
             ceifados += 1;
         } else {
@@ -648,12 +697,12 @@ fn ceifa_orfaos_swaync() {
     }
     if ceifados > 0 {
         eprintln!(
-            "elite-daemon session: {ceifados} swaync órfão(s) de sessão passada CEIFADO(S) antes da vaga (a colisão D-Bus main.vala:60 do rig morre, E190; a ceifa é CIRÚRGICA de E199 — nunca mais às cegas)"
+            "elite-daemon session: {ceifados} {comm} órfão(s) de sessão passada CEIFADO(S) antes da vaga (a colisão D-Bus main.vala:60 do rig morre, E190; a ceifa é CIRÚRGICA de E199 — nunca mais às cegas)"
         );
     }
     if preservados > 0 {
         eprintln!(
-            "elite-daemon session: {preservados} swaync FILHO(S) supervisionado(s) PRESERVADO(S) na ceifa (o PPid é nosso — o reexec não despeja quem é nosso; a bancada ~129s morre)"
+            "elite-daemon session: {preservados} {comm} FILHO(S) supervisionado(s) PRESERVADO(S) na ceifa (o PPid é nosso — o reexec não despeja quem é nosso; a bancada ~129s morre)"
         );
     }
 }
@@ -1797,6 +1846,123 @@ mod tests {
         // SEGUE condenável — a ceifa não morreu, ficou cirúrgica
         assert!(swaync_orfao_de_mim(1), "o órfão do init segue ceifável");
         assert!(swaync_orfao_de_mim(0), "o inobservável é julgado órfão (honesto)");
+    }
+
+    #[test]
+    fn e201_f4a_zero_sigterm_espurio_em_multiplos_ciclos() {
+        // E201 F4a — O CONTRATO DETERMINÍSTICO DO DÉBITO DA 1.0-116: o
+        // supervisor NUNCA dispara SIGTERM em intervalo fixo; a ceifa de
+        // órfãos só age quando o lock-file da vaga NÃO pertence a uma
+        // sessão viva E o PID não é o filho supervisionado vivo. A prova
+        // veste em MÚLTIPLOS ciclos de supervisão (o julgamento puro) e
+        // NA CARNE (processos reais com o comm de juízo "swaync").
+        // (1) o JULGAMENTO PURO ao longo de 8 ciclos: o filho nosso é
+        //     PRESERVADO com lock LIVRE *ou* PRESO — nenhuma volta mata
+        for ciclo in 0..8 {
+            assert!(
+                !julga_ceifa(true, std::process::id()),
+                "ciclo {ciclo}: lock de supervisor vivo PRESERVA sempre"
+            );
+            assert!(
+                !julga_ceifa(false, std::process::id()),
+                "ciclo {ciclo}: o filho supervisionado vivo NUNCA recebe SIGTERM"
+            );
+        }
+        //     e o órfão de verdade (PPid do init) só desce com lock LIVRE
+        assert!(julga_ceifa(false, 1), "órfão com lock livre segue ceifável");
+        assert!(!julga_ceifa(true, 1), "lock preso preserva ATÉ o órfão (o dono da vaga decide)");
+
+        // (2) NA CARNE: um /bin/sleep veste o comm "swaync" (o comm é o
+        //     basename do binário — a régua de /proc pura da ceifa) e o
+        //     ciclo de supervisão roda 4× com o lock LIVRE: o FILHO NOSSO
+        //     segue VIVO (0 disparos de SIGTERM)
+        let dir = std::env::temp_dir().join(format!("elite-e201-ceifa-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("o chão do juízo nasce");
+        let bin = dir.join("swaync");
+        std::fs::copy("/bin/sleep", &bin).expect("o comm de juízo nasce (cópia do sleep)");
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755))
+            .expect("o comm de juízo é executável");
+        let mut filho = std::process::Command::new(&bin)
+            .arg("300")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("o filho supervisionado de juízo nasce");
+        for _ciclo in 0..4 {
+            ceifa_orfaos_comm("swaync");
+        }
+        assert!(
+            filho.try_wait().unwrap().is_none(),
+            "0 SIGTERM em 4 ciclos de ceifa: o filho supervisionado vivo segue DE PÉ"
+        );
+
+        // (3) O LOCK PRESO CALA A CEIFA INTEIRA: o flock de um
+        //     "supervisor vivo" no resident-swaync.lock preserva ATÉ um
+        //     órfão reparentado (o dono da vaga decide — nunca a ceifa)
+        std::fs::create_dir_all(run_dir()).ok();
+        let lock = run_dir().join("resident-swaync.lock");
+        let guarda = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(&lock)
+            .expect("o lock de juízo nasce");
+        // (AsRawFd já vestido no escopo do módulo via use super::*)
+        let rc = unsafe { libc::flock(guarda.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+        assert_eq!(rc, 0, "o supervisor de juízo toma o lock da vaga");
+        // o '&' VESTE A REPARENTAÇÃO: o sh lança o bin em BACKGROUND e
+        // morre na hora — o filho dele segue vivo reparentado (PPid do
+        // init/subreaper, NUNCA o nosso: é o órfão de sessão passada)
+        let mut sh = std::process::Command::new("sh")
+            .arg("-c")
+            .arg(format!("{:?} 300 &", bin))
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("o sh de juízo nasce");
+        assert!(
+            sh.wait().expect("o sh de juízo morre").success(),
+            "o sh de juízo morre limpo (o filho em background segue)"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        ceifa_orfaos_comm("swaync");
+        // o filho nosso segue vivo E o órfão também (o lock CALA tudo)
+        assert!(
+            filho.try_wait().unwrap().is_none(),
+            "lock preso: o filho supervisionado segue intocado"
+        );
+
+        // (4) LOCK LIVRE DE NOVO: a ceifa cirúrgica volta a julgar — o
+        //     filho NOSSO preservado (PPid), o ÓRFÃO ceifado (a prova de
+        //     que a ceifa não morreu, ficou com dono)
+        drop(guarda); // o flock do supervisor de juízo se solta
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let mut orfao_vive = false;
+        for _tentativa in 0..5 {
+            ceifa_orfaos_comm("swaync");
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            if filho.try_wait().unwrap().is_some() {
+                panic!("o filho supervisionado JAMAIS cai com o lock livre (o PPid é nosso)");
+            }
+            // o órfão reparentado: a varredura o acha pelo comm e o julga
+            let restam = pids_por_comm("swaync")
+                .into_iter()
+                .filter(|p| *p != filho.id() as i32)
+                .count();
+            if restam == 0 {
+                orfao_vive = false;
+                break;
+            }
+            orfao_vive = true;
+        }
+        assert!(
+            !orfao_vive,
+            "lock livre: o órfão de sessão passada foi CEIFADO (a ceifa cirúrgica segue viva)"
+        );
+        let _ = filho.kill();
+        let _ = filho.wait();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

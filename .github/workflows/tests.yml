@@ -114,6 +114,9 @@ jobs:
             cargo-target-
       - name: Montar o quebra-cabeça (5 fases + veredito)
         run: |
+          # E201 F2 — OS GRUPOS DE LOG (a porteira em cadeia veste os
+          # ::group:: do runner: cada fase dobrável no papel da run — o
+          # olho do dono abre SÓ a fase que quebrou)
           bash tests/run-tests.sh 2>&1 | tee porteira.log; rc=${PIPESTATUS[0]}
           # 1.0-107.1 — o RESUMO TÉCNICO da suíte (canal · contratos · veredito)
           veredito="$(grep -oE 'VEREDICTO: [A-Z]+' porteira.log | tail -1 | cut -d' ' -f2 || true)"
@@ -129,6 +132,23 @@ jobs:
             echo "| falhas | ${falhas:-?} |"
             echo "| veredito | ${veredito:-?} |"
           } >> "$GITHUB_STEP_SUMMARY"
+          # E201 F2 — A CAUSA RAIZ NA CARA (o vermelho viaja com os
+          # últimos gritos da cadeia: a fase que quebrou e o contrato
+          # que falhou entram no resumo — o dashboard deixa de ser só
+          # um número)
+          if [ "$rc" != "0" ]; then
+            {
+              echo
+              echo "### Causa raiz (a cadeia que quebrou)"
+              echo
+              echo '```'
+              grep -E 'FALHOU|✗|NO-GO|BLOQUEADA' porteira.log | tail -n 12 || true
+              echo
+              echo "── porteira.log (últimas 12 linhas):"
+              tail -n 12 porteira.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           exit "$rc"
       - name: shfmt (informativo — não bloqueia)
         run: shfmt -d scripts/*.sh .ci/*.sh elite/fragments/*.sh || true

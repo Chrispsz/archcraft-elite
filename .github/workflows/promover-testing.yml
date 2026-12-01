@@ -68,7 +68,7 @@ jobs:
           mkdir -p promo && cd promo
           gh release download testing --repo "$GITHUB_REPOSITORY" \
             --pattern 'elite-system-*.pkg.tar.zst' \
-            --pattern 'brave-origin-*.pkg.tar.zst' \
+            --pattern 'iwgtk-*.pkg.tar.zst' \
             --pattern 'elite-local.db.tar.gz' \
             --pattern 'sha256sums-pacotes.txt' || true
           # o selo da testing é a prova do que sobe: conferido antes do upload
@@ -121,27 +121,35 @@ jobs:
               fi
               cp /work/promo/elite-system-*.pkg.tar.zst .
               PKGARGS="elite-system-*.pkg.tar.zst"
-              # o brave da ESTÁVEL permanece o da build completa de tag; o
-              # da testing SÓ entra se ela o carregar (a build de validação
-              # completa — o pin pode ter mudado entre tags)
-              if ls /work/promo/brave-origin-*.pkg.tar.zst >/dev/null 2>&1; then
-                cp /work/promo/brave-origin-*.pkg.tar.zst .
-                PKGARGS="$PKGARGS brave-origin-*.pkg.tar.zst"
+              # E201 F1 — O PIN DA POLÍTICA A acompanha a promoção (o canal
+              # publica elite-system + iwgtk juntos; o pin SÓ entra se a
+              # testing o carregar — a guarda é a mesma de sempre)
+              if ls /work/promo/iwgtk-*.pkg.tar.zst >/dev/null 2>&1; then
+                cp /work/promo/iwgtk-*.pkg.tar.zst .
+                PKGARGS="$PKGARGS iwgtk-*.pkg.tar.zst"
               fi
               repo-add --quiet elite-local.db.tar.gz $PKGARGS
               rm -f elite-local.db && cp elite-local.db.tar.gz elite-local.db
               sha256sum elite-system-*.pkg.tar.zst > sha256sums-pacotes.txt
-              if ls brave-origin-*.pkg.tar.zst >/dev/null 2>&1; then
-                sha256sum brave-origin-*.pkg.tar.zst >> sha256sums-pacotes.txt
+              if ls iwgtk-*.pkg.tar.zst >/dev/null 2>&1; then
+                sha256sum iwgtk-*.pkg.tar.zst >> sha256sums-pacotes.txt
               fi
               echo "── selo da promoção:"
               cat sha256sums-pacotes.txt
-              gh release upload "$TAG" elite-local.db elite-local.db.tar.gz \
-                elite-system-*.pkg.tar.zst sha256sums-pacotes.txt \
+              # E201 F1 — o pin da Política A sobe JUNTO quando a testing
+              # o carrega (o rig recebe os DOIS pela mesma transação)
+              UPLOAD_ARGS="elite-local.db elite-local.db.tar.gz \
+                elite-system-*.pkg.tar.zst sha256sums-pacotes.txt"
+              if ls iwgtk-*.pkg.tar.zst >/dev/null 2>&1; then
+                UPLOAD_ARGS="$UPLOAD_ARGS iwgtk-*.pkg.tar.zst"
+              fi
+              # shellcheck disable=SC2086 # a lista é GLOBS de verdade — a
+              # expansão é o desígnio do repo-add/upload da casa
+              gh release upload "$TAG" $UPLOAD_ARGS \
                 --repo "$REPO" --clobber
               # a LOJA SEM PILHA: publicada a versão promovida, toda OUTRA
               # versão do MESMO pacote sai do ar (a dieta de sempre).
-              for nm in elite-system brave-origin; do
+              for nm in elite-system iwgtk; do
                   keep="$(ls ./${nm}-*.pkg.tar.zst 2>/dev/null | head -1 | xargs -r -n1 basename)"
                   [ -n "$keep" ] || continue
                   gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[].name" \
