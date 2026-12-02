@@ -3604,7 +3604,22 @@ pkgver=1.0
 #      tabela por categoria e o número do cache é do que SAIU (o
 #      'avaliados' inflado do dump-123 morre).
 #      O pkgrel 123→124 NO MESMO COMMIT (lei E41).
-pkgrel=124
+# F6 (1.0-125) — A RÉGUA ÚNICA DOS MENUS DE CAMADA, A TOP BAR FIXA E O
+#      FOOT 105x30 (a auditoria do dump-124 vira código): o RESPIRO_MENU
+#      único de 3px cola o #menuwin no ícone-âncora (o vão flutuante
+#      alto de 6px/4px duplos morre); a seta do menu da dock pinta a
+#      BASE real do card (#11111b) com aresta mauve 0.28 — card e seta
+#      lêem-se UM objeto; o #menuwin veste base sólida + borda forte
+#      0.28 + raio 11px com itens 5px 14px/min-height 26px; o cabeçalho
+#      da sessão integra o card (padding 4px 12px 2px, a régua
+#      redundante abaixo do título morre); o #pickwin veste a MESMA
+#      identidade (margens 8/10, espaçamento 6px, hscrollbar Never de
+#      sempre); a ALTURA DA BARRA é FIXA (border 1px transparente na
+#      base dos botões — o .on do jogo troca COR, nunca geometria; faixa
+#      travada 26/28px e interruptor 18/22px); o foot nasce 105x30 (a
+#      88x28 vira fóssil 7ª do craft-rice — o rig vivo renova sozinho).
+#      O pkgrel 124→125 NO MESMO COMMIT (lei E41).
+pkgrel=125
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

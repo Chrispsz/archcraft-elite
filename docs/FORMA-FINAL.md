@@ -211,9 +211,37 @@ régua aqui — nada delas se reverte sem justificativa escrita com prova:
   **GRUB padrão de fábrica** (tema de era ceifado dos rigs pela dose);
   **keyring só cura quando `pacman-key --list-keys` falha**.
 
+## 8 · F6 (1.0-125) — a régua única dos menus de camada & a top bar fixa
+
+- **Respiro único**: `RESPIRO_MENU = 3` px em `craft-tools` — a MESMA
+  régua entre botão-âncora e `#menuwin` na dock e na barra (o vão
+  flutuante alto de era — 6 px na dock × 4 px na barra — morre).
+- **Seta do menu da dock**: o triângulo Cairo é a CONTINUAÇÃO do card —
+  preenchimento na base real `@elite-base` (#11111b) e aresta mauve
+  0.28 (o MESMO tom da borda do `#menuwin`), encostada na borda
+  externa apontando direto para o ícone clicado.
+- **Card `#menuwin` compacto**: base sólida `@elite-base`, borda FORTE
+  `@elite-border-strong` (rgba(203,166,247,0.28)), raio 11 px, itens
+  `padding: 5px 14px` + `min-height: 26px`; o cabeçalho "Sessão"
+  integra o card (padding 4px 12px 2px — a régua redundante abaixo do
+  título morre; o único separador é o lógico sessão × energia).
+- **Pick na MESMA identidade**: `#pickwin` veste a base sólida, a
+  borda forte e o raio 11 px; margens internas 8/10 px e espaçamento
+  vertical 6 px, com a rolagem horizontal proibida (`Policy::Never`)
+  de sempre.
+- **Top bar FIXA no Modo de Jogo**: a base `#barbox button` veste
+  `border: 1px solid transparent` — o `.on` troca cor/fundo, nunca
+  geometria (a raiz do crescimento vertical do dump-124); a faixa
+  travada `min-height: 26px; max-height: 28px` e o interruptor
+  `#gamebtn` 18/22 px.
+- **foot 105x30**: `initial-window-size-chars = 105x30` (fôlego no
+  1080p da bancada); a 88x28 de era entra na rede de fósseis do
+  `craft-rice` (7ª entrada) — o rig vivo renova sozinho no próximo
+  boot.
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 5
-(1.0-119 → 1.0-124). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 6
+(1.0-119 → 1.0-125). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

@@ -483,7 +483,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 124 (elite-system 1.0-124 F5 — o modo de jogo no núcleo: AtomicBool + PowerProfile no fio + sysfs pelo elite-power + inibidor logind por fd; a mídia persistente com o Previous guardado e a trava de 500ms; a dock arrasta por prensão longa; a sessão ancorada com separador lógico; o pick vertical; o polkit de cara limpa com QSS Mocha e o env no papel do uid; a impressão fora da dose com migração; o GRUB padrão de fábrica; o keyring só cura quando o pacman-key falha — lei E41 no MESMO commit)" "$BS" 'pkgrel=124'
+file_has "build.sh: o pkgrel da dose é 125 (elite-system 1.0-125 F6 — a régua única dos menus de camada: o RESPIRO_MENU de 3px na dock E na barra; a seta do menu pinta a base real do card com aresta mauve 0.28; o #menuwin compacto (base sólida · borda forte · raio 11px · itens 5px 14px); o cabeçalho da sessão integra o card; o #pickwin na MESMA identidade; a altura da barra FIXA no .on do jogo; o foot 105x30 com a 88x28 fóssil — lei E41 no MESMO commit)" "$BS" 'pkgrel=125'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1220,7 +1220,7 @@ file_has "menu: a janela do menu veste a camada Overlay (a diretriz §2.1 — ac
 file_has "menu: o teclado EXCLUSIVO do menu (o Esc é a porta do teclado — fecha imediato)" "crates/craft-tools/src/lib.rs" 'MenuCamada'
 file_has "menu: a GUARDA DO PALCO (is-active FALSE = o clique foi PARA FORA — o menu desce)" "crates/craft-tools/src/lib.rs" 'o palco é de outro: o menu desce NO MESMO instante'
 file_has "menu: o posicionamento pelas ÂNCORAS do layer-shell (nunca a janela comum absoluta)" "crates/craft-tools/src/lib.rs" 'pub fn posiciona_menu'
-file_has "menu E195-b: a margem da base é a distância do ÍCONE ao chão + respiro (o cast do graphene f32 fecha a conta — o menu da dock cola 6px acima do botão clicado)" "crates/craft-tools/src/lib.rs" 'raiz.height() as f32 - b.y() + 6.0'
+file_has "menu E195-b→F6: a margem da base é a distância do ÍCONE ao chão + o RESPIRO ÚNICO (o cast do graphene f32 fecha a conta — o menu da dock cola 3px acima do botão clicado)" "crates/craft-tools/src/lib.rs" 'raiz.height() as f32 - b.y() + RESPIRO_MENU as f32'
 file_has "css: a janela do menu veste a obsidiana com a borda sutil da casa" "crates/elite-core/assets/theme.css" '#menuwin {'
 file_has "css: o botão do menu veste a escada do pick (repouso transparente · hover sobe UM degrau)" "crates/elite-core/assets/theme.css" '#menuwin button:hover'
 file_has "css: o divisor sutil dos grupos do menu (a mesma régua do §2.3)" "crates/elite-core/assets/theme.css" '#menuwin separator'
@@ -1344,7 +1344,7 @@ file_has "menu E191: can-focus=false nos itens (o Enter acidental nunca dispara;
 file_has "menu E191: o outline de :focus do #menuwin MORRE (o #pickwin conserva o seu — o filtro precisa)" "crates/elite-core/assets/theme.css" '#menuwin button:focus,'
 file_has "menu E191: o CABEÇALHO de origem do cardápio (o popup nomeia a mãe)" "crates/craft-bar-rs/src/ui.rs" '"menu-cabecalho"'
 file_has "menu E191: o DISPARADOR acende .on enquanto o cardápio vive (o is-active desce o assento)" "crates/craft-bar-rs/src/ui.rs" 'btn.add_css_class("on")'
-file_has "menu E191: o respiro da barra veste 4px (a dock conserva os 6px)" "crates/craft-tools/src/lib.rs" 'as i32 + 4'
+file_has "menu E191→F6: o respiro da barra veste a régua ÚNICA RESPIRO_MENU (a MESMA da dock — o 4px próprio de era morreu)" "crates/craft-tools/src/lib.rs" 'as i32 + RESPIRO_MENU)'
 file_has "idle-menu E191: o rótulo EXPLICA o que vai acontecer (bloqueio E sono no mesmo texto)" "elite/airootfs/usr/local/bin/craft-idle" 'Bloqueia em 5 min · Suspende em 20 min'
 file_has "idle-menu E191: o Nunca suspender com rótulo claro" "elite/airootfs/usr/local/bin/craft-idle" 'Nunca suspender'
 file_has "idle-menu E191: o Bloquear tela agora (o Travar de era veste o nome da casa)" "elite/airootfs/usr/local/bin/craft-idle" 'Bloquear tela agora'
@@ -1491,8 +1491,8 @@ file_has "dock E195: o MATCHING do título veste FRONTIERA de palavra (o contain
 file_has "dock E195: os DINÂMICOS nascem da LISTA REAL DE TOPLEVELS (o scan de comms do /proc morre com o fantasma preso)" "crates/craft-dock-rs/src/ui.rs" 'A LISTA REAL DE TOPLEVELS'
 file_has "dock E195: a DENYLIST interna (craft-* · elite-* · portal — motores e diálogos da casa NUNCA vestem ícone)" "crates/craft-dock-rs/src/ui.rs" 'pub(crate) fn app_id_negado'
 file_has "dock E195: a denylist mora TAMBÉM nos stems do RAW (a mesma cerca na porta de baixo)" "crates/craft-dock-rs/src/icons.rs" '"craft-",'
-file_has "dock E195-b: o menu cola 6px acima do ÍCONE CLICADO (a margem da base veste o cast do graphene — o f32 da conta nunca mais mata a build do Canal)" "crates/craft-tools/src/lib.rs" '(raiz.height() as f32 - b.y() + 6.0) as i32'
-file_has "dock E195: a SETA NÍTIDA (grafite sólido #262637 + a aresta lilás — o corpo da cor do MENU de era era INVISÍVEL)" "crates/craft-dock-rs/src/ui.rs" 'A SETA NÍTIDA'
+file_has "dock E195-b→F6: o menu cola RESPIRO_MENU acima do ÍCONE CLICADO (a margem da base veste o cast do graphene — o f32 da conta nunca mais mata a build do Canal)" "crates/craft-tools/src/lib.rs" '(raiz.height() as f32 - b.y() + RESPIRO_MENU as f32) as i32'
+file_has "dock F6: A SETA ENCONSTADA NA BORDA EXTERNA (a continuação do card — base real #11111b + aresta mauve 0.28)" "crates/craft-dock-rs/src/ui.rs" 'A SETA ENCONSTADA NA BORDA EXTERNA'
 file_hasnt "dock E195: o scan_user_comms NÃO VOLTA na montagem (só nos testes como a lição)" "crates/craft-dock-rs/src/ui.rs" 'scan_user_comms'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
 file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiroso sepultado da folha mestra)" "crates/elite-core/assets/theme.css" 'as regras .other-workspace'
@@ -1683,8 +1683,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F4→F5: o banner 1.0-124 (a dose viva no papel da barra — o jogo é o ESTADO do daemon, o perfil pede pelo FIO)" "crates/craft-bar-rs/src/ui.rs" '1.0-124 F5 — o jogo é o ESTADO do daemon'
-file_has "bar F4→F5: a VERSION da dose (1.0.124 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.124"'
+file_has "bar F5→F6: o banner 1.0-125 (a dose viva no papel da barra — a régua única dos menus de camada, a altura fixa no .on)" "crates/craft-bar-rs/src/ui.rs" '1.0-125 F6 — a régua única dos menus de camada'
+file_has "bar F5→F6: a VERSION da dose (1.0.125 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.125"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2204,6 +2204,53 @@ file_has "debloat F5: a linha INTEIRA no packages.remove (a ISO não carrega)" "
 file_has "debloat F5: o README documenta a instalação sob demanda" "README.md" 'Impressão e scanner sob demanda'
 file_has "debloat F5: o FORMA-FINAL §3 fala o comando da linha sob demanda" "docs/FORMA-FINAL.md" 'pacman -S cups cups-filters system-config-printer simple-scan sane-airscan sane'
 file_hasnt "debloat F5: o cups.socket NÃO é reerguido na transação (o ENABLE de era morreu — a diretriz do dump-123)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cups.socket ENABLED'
+
+# ══ F6 (1.0-125) — A RÉGUA ÚNICA DOS MENUS DE CAMADA · TOP BAR FIXA ══
+#      · FOOT 105x30 (a auditoria do dump-124 vira código: cada
+#      correção da frente 6 com o SEU contrato — a regressão vira teste)
+
+# (a) O RESPIRO ÚNICO (craft-tools: a MESMA régua na dock e na barra)
+file_has "respiro F6: a constante ÚNICA do menu de camada (3px — o vão flutuante alto de era morre)" "crates/craft-tools/src/lib.rs" 'pub const RESPIRO_MENU: i32 = 3'
+file_has "respiro F6: a BARRA veste a MESMA régua da dock (o 4px próprio de era morre)" "crates/craft-tools/src/lib.rs" 'as i32 + RESPIRO_MENU)'
+file_has "respiro F6: o teste da régua no binário (o contrato de carne — 3px na dock E na barra)" "crates/craft-tools/src/lib.rs" 'fn o_respiro_do_menu_de_camada_e_unico'
+
+# (b) A SETA DO MENU DA DOCK (a continuação do card)
+file_has "seta F6: o preenchimento na BASE REAL do card (17/17/27 = #11111b de @elite-base)" "crates/craft-dock-rs/src/ui.rs" 'cr.set_source_rgb(17.0 / 255.0, 17.0 / 255.0, 27.0 / 255.0)'
+file_has "seta F6: a aresta no lilás FORTE 0.28 (o MESMO tom da borda do #menuwin)" "crates/craft-dock-rs/src/ui.rs" 'cr.set_source_rgba(203.0 / 255.0, 166.0 / 255.0, 247.0 / 255.0, 0.28)'
+file_has "seta F6: o espaço morto interno do card morre (o respiro é do padding dos itens)" "crates/craft-dock-rs/src/ui.rs" 'O ESPAÇO MORTO INTERNO MORRE'
+
+# (c) O CARD #menuwin COMPACTO (a identidade base sólida + borda forte)
+file_has "css F6: o token da BORDA FORTE dos menus (0.28 — o card LÊ-SE contra o fundo)" "crates/elite-core/assets/theme.css" '@define-color elite-border-strong rgba(203, 166, 247, 0.28)'
+file_has "css F6: o #menuwin veste a BASE sólida da casa" "crates/elite-core/assets/theme.css" 'background: @elite-base;'
+file_has "css F6: o #menuwin veste a BORDA FORTE (o MESMO card em toda a casa)" "crates/elite-core/assets/theme.css" 'border: 1px solid @elite-border-strong;'
+file_has "css F6: o raio do card é 11px (o 14px de era cede ao compacto)" "crates/elite-core/assets/theme.css" 'border-radius: 11px;'
+file_has "css F6: os itens do menu vestem o padding compacto 5px 14px" "crates/elite-core/assets/theme.css" 'padding: 5px 14px;'
+file_has "css F6: o item do menu veste a altura mínima da casa (26px)" "crates/elite-core/assets/theme.css" 'min-height: 26px;'
+
+# (d) O CABEÇALHO DA SESSÃO INTEGRA O CARD (a régua redundante morre)
+file_has "sessão F6: o cabeçalho integra o card (a régua redundante abaixo do título morre — o ÚNICO separador é o lógico sessão × energia)" "crates/craft-bar-rs/src/ui.rs" 'A RÉGUA REDUNDANTE MORRE'
+file_has "css F6: o cabeçalho veste o padding compacto (4px 12px 2px — cola ao conteúdo)" "crates/elite-core/assets/theme.css" 'padding: 4px 12px 2px;'
+
+# (e) A IDENTIDADE UNIFICADA DO PICK
+file_has "pick F6: o #pickwin veste a BASE sólida (#11111b — a MESMA dos menus de camada)" "crates/elite-core/assets/theme.css" '#pickwin { background: @elite-base; }'
+file_has "pick F6: as margens compactas do pick (8px curta / 10px longa)" "crates/craft-tools/src/bin/craft-pick.rs" 'set_margin_top(if lista_curta { 8 } else { 10 })'
+file_has "pick F6: o espaçamento vertical dos itens cai para 6px" "crates/craft-tools/src/bin/craft-pick.rs" 'gtk4::Orientation::Vertical, 6)'
+file_has "pick F6: a rolagem horizontal segue PROIBIDA (a lista vertical de verdade — o contrato F5 re-vestido)" "crates/craft-tools/src/bin/craft-pick.rs" 'set_hscrollbar_policy(gtk4::PolicyType::Never)'
+
+# (f) A ALTURA FIXA DA TOP BAR NO MODO DE JOGO
+file_has "barra F6: a base dos botões veste 1px TRANSPARENTE (o .on troca COR, nunca GEOMETRIA — a raiz do crescimento vertical do dump-124)" "crates/elite-core/assets/theme.css" 'border: 1px solid transparent;'
+file_has "barra F6: a faixa TRAVADA (min 26px · max 28px — nunca cresce)" "crates/elite-core/assets/theme.css" 'min-height: 26px; max-height: 28px;'
+file_has "barra F6: o interruptor do jogo TRAVADO (min 18px · max 22px)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn { min-height: 18px; max-height: 22px; }'
+file_has "barra F6: a ESPECIFICIDADE resolvida na cara (id+classe vence a regra genérica do gatilho .on)" "crates/elite-core/assets/theme.css" 'A ESPECIFICIDADE RESOLVIDA NA CARA'
+
+# (g) O FOOT 105x30 + A MIGRAÇÃO DO FÓSSIL
+file_has "foot F6: a geometria padrão 105x30 (a janela ganha fôlego no 1080p da bancada)" "elite/airootfs/etc/skel/.config/foot/foot.ini" 'initial-window-size-chars = 105x30'
+file_has "foot F6: a 88x28 de era é a 7ª da rede de fósseis (o rig vivo renova sozinho)" "elite/airootfs/usr/local/bin/craft-rice" '7e5f2f90871e661bb85db3e2573f3549728339ad93f2636175629bbf01883d20'
+file_hasnt "foot F6: a 88x28 viva NÃO é mais a geometria do mestre (só o fóssil fala dela)" "elite/airootfs/etc/skel/.config/foot/foot.ini" 'initial-window-size-chars = 88x28'
+
+# (h) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F6: o FORMA-FINAL.md consolida a frente 6 (a régua única dos menus)" "docs/FORMA-FINAL.md" 'F6 (1.0-125)'
+file_exists "forma F6: o release 1.0-125.md registra a dose" "docs/releases/1.0-125.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

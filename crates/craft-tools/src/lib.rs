@@ -545,8 +545,8 @@ impl MenuCamada {
         self.win.show();
     }
 
-    /// E194 T3 — A ABERTURA COM A SETA INDICADORA (a diretriz do menu de
-    /// contexto da dock: colado 6px acima do ícone, CENTRADO nele, com o
+    /// E194 T3 → F6 — A ABERTURA COM A SETA INDICADORA (a diretriz do menu de
+    /// contexto da dock: colado RESPIRO_MENU acima do ícone, CENTRADO nele, com o
     /// indicador visual apontando o item que o abriu): o posicionamento
     /// veste o menu (abre de sempre) e a SETA ganha a margem que casa o
     /// CENTRO do botão-âncora dentro da largura medida — o triângulo é
@@ -643,6 +643,13 @@ fn colchao_da_base(win: &gtk4::Window) -> Option<(f64, i32, i32)> {
     None
 }
 
+/// F6 (1.0-125) — O RESPIRO ÚNICO DO MENU DE CAMADA (a diretriz da
+/// frente 6: 3px entre o botão-âncora e o `#menuwin` — o MESMO respiro
+/// na dock e na barra; o vão de era era DOIS arranjos (6px na dock,
+/// 4px na barra) onde a casa pede UMA régua só: o menu nasce COCADO no
+/// ícone que o chamou, sem o vão flutuante alto da bancada 1.0-124).
+pub const RESPIRO_MENU: i32 = 3;
+
 #[cfg(feature = "gui")]
 pub fn posiciona_menu(
     win: &gtk4::Window,
@@ -710,10 +717,10 @@ pub fn posiciona_menu(
     win.set_anchor(gtk4_layer_shell::Edge::Left, true);
     win.set_margin(gtk4_layer_shell::Edge::Left, ml);
     if no_fundo {
-        // E195 T4 — A DOCK ANCORADA NO ÍCONE (a diretriz: o menu cola
-        // 6px acima do ÍCONE CLICADO, nunca flutuando alto na tela): a
-        // margem da base é a distância do TOPO do botão até o chão da
-        // janela mãe (raiz.height() - b.y()) + o respiro de 6px — o
+        // E195 T4 → F6 — A DOCK ANCORADA NO ÍCONE (a diretriz: o menu cola
+        // RESPIRO_MENU acima do ÍCONE CLICADO, nunca flutuando alto na
+        // tela): a margem da base é a distância do TOPO do botão até o
+        // chão da janela mãe (raiz.height() - b.y()) + o respiro ÚNICO — o
         // menu nasce COCADO no ícone que o chamou (a mãe mora na base:
         // o menu sobe ATRÁS dela)
         win.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
@@ -723,15 +730,15 @@ pub fn posiciona_menu(
         // o as i32 fecha a margem que o layer-shell lê)
         win.set_margin(
             gtk4_layer_shell::Edge::Bottom,
-            (raiz.height() as f32 - b.y() + 6.0) as i32,
+            (raiz.height() as f32 - b.y() + RESPIRO_MENU as f32) as i32,
         );
     } else {
         // a barra mora no TOPO: o menu desce ABAIXO do botão que o
-        // chamou (o fundo do botão + o respiro — E191 T3: 4px de
-        // respiro na barra, 6px ficam na dock — a margem é arranjo
-        // fino, não layout)
+        // chamou (o fundo do botão + o respiro ÚNICO da casa — F6: a
+        // MESMA régua RESPIRO_MENU da dock, o 4px próprio de era morre
+        // com o vão flutuante — a margem é arranjo fino, não layout)
         win.set_anchor(gtk4_layer_shell::Edge::Top, true);
-        win.set_margin(gtk4_layer_shell::Edge::Top, (b.y() + b.height()) as i32 + 4);
+        win.set_margin(gtk4_layer_shell::Edge::Top, (b.y() + b.height()) as i32 + RESPIRO_MENU);
     }
     Some((cx, ml, larg))
 }
@@ -739,6 +746,14 @@ pub fn posiciona_menu(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn o_respiro_do_menu_de_camada_e_unico() {
+        // F6 (1.0-125) — a régua ÚNICA: 3px na dock E na barra (o vão
+        // flutuante alto da bancada 1.0-124 — 6px na dock × 4px na
+        // barra — morre; a constante é a ÚNICA fonte da margem)
+        assert_eq!(RESPIRO_MENU, 3, "o respiro do menu de camada é A régua da casa — 3px na dock e na barra");
+    }
 
     #[test]
     fn o_verbo_de_ajuda_e_seguro_em_qualquer_bin() {

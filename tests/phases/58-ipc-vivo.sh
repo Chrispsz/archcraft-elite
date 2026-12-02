@@ -160,7 +160,7 @@ file_has "barra: o relógio agenda a VIRADA do minuto (um timeout por minuto)" "
 file_has "barra: o volume scroll TRAILING de 70ms (a rajada vira UM wpctl no silêncio)" "crates/craft-bar-rs/src/ui.rs" 'VOLUME_TRAILING_MS: u64 = 70'
 file_has "menu: o carimbo ✓ na opção SALVA da auto-suspensão (o dono vê onde está)" "elite/airootfs/usr/local/bin/craft-idle" '✓ '
 file_has "menu: o carimbo ✓ no estado do modo de jogo" "elite/airootfs/usr/local/bin/craft-game" '✓ Ativo'
-file_has "css: o pick veste a borda lilás e os cantos 14px (a paridade com #menuwin)" "crates/elite-core/assets/theme.css" 'border-radius: 14px'
+file_has "css: o pick veste a borda lilás FORTE e os cantos 11px (a paridade F6 com #menuwin — a identidade unificada dos menus de camada)" "crates/elite-core/assets/theme.css" 'border-radius: 11px'
 file_has "css: o TEXTO ESCURO em todo estado destacado do pick (o contraste legível)" "crates/elite-core/assets/theme.css" 'row:selected button'
 file_has "css E198: o glifo do jogo é ÚNICO e limpo (o quadrado de fundo de era morre — o .on veste o acento no ícone pela regra genérica)" "crates/elite-core/assets/theme.css" 'E198 T3 — O GLIFO ÚNICO LIMPO'
 file_has "css: a micro-animação da pílula (140ms SÓ opacity — GPU-friendly)" "crates/elite-core/assets/theme.css" '.faixa-nova'

@@ -271,11 +271,17 @@ fn build(
     } else {
         win.set_default_size(560, 420);
     }
-    let corpo = gtk4::Box::new(gtk4::Orientation::Vertical, 10);
-    corpo.set_margin_top(if lista_curta { 10 } else { 14 });
-    corpo.set_margin_bottom(if lista_curta { 10 } else { 14 });
-    corpo.set_margin_start(if lista_curta { 12 } else { 16 });
-    corpo.set_margin_end(if lista_curta { 12 } else { 16 });
+    // F6 (1.0-125) — AS MARGENS COMPACTAS DA IDENTIDADE UNIFICADA (a
+    // diretriz da frente 6: o pick veste o MESMO card dos menus de
+    // camada — base sólida, borda forte, raio 11px — e o respiro
+    // interno acompanha: 8px na lista curta, 10px na longa, o
+    // espaçamento vertical dos itens cai para 6px; o hscrollbar Never
+    // de sempre segue VIVO — a lista é vertical de verdade)
+    let corpo = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+    corpo.set_margin_top(if lista_curta { 8 } else { 10 });
+    corpo.set_margin_bottom(if lista_curta { 8 } else { 10 });
+    corpo.set_margin_start(if lista_curta { 10 } else { 12 });
+    corpo.set_margin_end(if lista_curta { 10 } else { 12 });
 
     // a BUSCA: o foco nasce AQUI (o dedo do dono já digita)
     // 1.0-110 T5 — A BARRA "Digite para filtrar" SOME SEM RESERVAR

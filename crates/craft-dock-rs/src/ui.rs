@@ -1870,10 +1870,13 @@ fn abre_menu_dock(st: &Rc<RefCell<State>>, act: &Act, btn: &gtk::Button) {
 /// SOME (o menu não promete o que não lança — honestidade).
 fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::DrawingArea) {
     let corpo = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    // E194 T3 — A BASE É DA SETA (o espaçamento limpo da diretriz: a
-    // margem de baixo é DELA — o triângulo cola na borda do menu e
-    // aponta o ícone da dock)
-    corpo.set_margin_top(4);
+    // E194 T3 → F6 — O ESPAÇO MORTO INTERNO MORRE (a diretriz da frente 6:
+    // o respiro vertical do card é do PADDING dos botões (5px 14px da
+    // folha mestra), não de uma margem extra do corpo — o margin_top de
+    // 4px de era empurrava o card inteiro pra baixo e a seta nascia
+    // DESCOLADA da borda externa; a base é da SETA: margem de baixo 0 —
+    // o triângulo cola NA borda do menu e aponta o ícone da dock)
+    corpo.set_margin_top(0);
     corpo.set_margin_bottom(0);
     match act {
         Act::App { did, name, .. } => {
@@ -1980,37 +1983,41 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
     (corpo, seta)
 }
 
-/// E194 T3 — A SETA DO MENU DA DOCK (a diretriz: colado 6px acima do
-/// ícone, centrado nele, com o indicador visual apontando o item da
-/// dock): um triângulo GTK puro desenhado no cairo — SEM glifo de
-/// fonte (a lei E147 do render que nunca quebra): a base veste a
-/// obsidiana sólida da ilha (#0d0d12 — a nota sólida do elite-bg) e as
-/// arestas vestem o grafite da borda da casa (#262637 — a MESMA régua
-/// das bordas internas da folha mestra).
+/// E194 T3 → F6 — A SETA DO MENU DA DOCK (a diretriz: colado
+/// RESPIRO_MENU acima do ícone, centrado nele, com o indicador visual
+/// apontando o item da dock): um triângulo GTK puro desenhado no cairo
+/// — SEM glifo de fonte (a lei E147 do render que nunca quebra): o
+/// preenchimento veste a BASE REAL do `#menuwin` (@elite-base
+/// #11111b — o card é base sólida na frente 6: a seta é a
+/// CONTINUAÇÃO do fundo do card, encostada na borda externa) e a
+/// aresta veste o lilás translúcido FORTE da borda do menu
+/// (rgba(203,166,247,0.28) — o MESMO tom do #menuwin da folha mestra:
+/// card e seta LÊ-SE como um objeto só apontando o ícone clicado).
 fn seta_do_menu() -> gtk::DrawingArea {
     let seta = gtk::DrawingArea::new();
     seta.set_size_request(14, 8);
     seta.set_halign(gtk::Align::Start);
     seta.set_valign(gtk::Align::End);
     seta.set_margin_bottom(0);
-    // E195 T4 — A SETA NÍTIDA (a diretriz: centralizada e VISÍVEL
-    // apontando o ícone — o triângulo de era era PREENCHIDO com a
-    // MESMA obsidiana do menu (#0d0d12) e só as arestas de 1px no
-    // grafite: INVISÍVEL por desenho; hoje o corpo veste o GRAFITE
-    // sólido #262637 (lê-se na obsidiana do menu E na ilha da dock) e
-    // a aresta veste o lilás translúcido da borda da casa)
+    // F6 (1.0-125) — A SETA ENCONSTADA NA BORDA EXTERNA (a diretriz:
+    // o triângulo é a continuação do card — preenchimento na BASE
+    // real do #menuwin (@elite-base #11111b) e aresta no lilás
+    // translúcido FORTE da borda de 0.28: o menu e a seta lêem-se
+    // como UM objeto, apontando DIRETO para o ícone clicado da dock;
+    // o grafite sólido #262637 de era 'destoava' do fundo novo do
+    // card — era OUTRO material colado na borda)
     seta.set_draw_func(|_, cr, w, h| {
-        // o corpo: grafite sólido da casa
-        cr.set_source_rgb(38.0 / 255.0, 38.0 / 255.0, 55.0 / 255.0);
+        // o preenchimento: a BASE REAL do card (@elite-base #11111b)
+        cr.set_source_rgb(17.0 / 255.0, 17.0 / 255.0, 27.0 / 255.0);
         cr.new_path();
         cr.move_to(0.0, 0.0);
         cr.line_to(w as f64, 0.0);
         cr.line_to(w as f64 / 2.0, h as f64);
         cr.close_path();
         let _ = cr.fill();
-        // a aresta: o lilás translúcido da borda (#cba6f7 a 16% — o
-        // MESMO tom do elite-border da folha mestra)
-        cr.set_source_rgba(203.0 / 255.0, 166.0 / 255.0, 247.0 / 255.0, 0.35);
+        // a aresta: o lilás translúcido FORTE da borda do menu
+        // (#cba6f7 a 28% — o MESMO tom do #menuwin da folha mestra)
+        cr.set_source_rgba(203.0 / 255.0, 166.0 / 255.0, 247.0 / 255.0, 0.28);
         cr.set_line_width(1.0);
         cr.new_path();
         cr.move_to(0.5, 0.5);

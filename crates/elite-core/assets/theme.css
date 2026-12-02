@@ -46,6 +46,13 @@
 @define-color elite-surface rgba(38, 38, 55, 0.95);
 @define-color elite-surface-strong rgba(46, 46, 61, 0.97);
 @define-color elite-border rgba(203, 166, 247, 0.16);
+/* F6 (1.0-125) — A BORDA FORTE DOS MENUS DE CAMADA (a régua da frente 6:
+ * os cards #menuwin/#pickwin vestem a aresta mauve a 28% — mais
+ * presente que a borda sutil 0.16 das faixas: o card LÊ-SE contra o
+ * fundo, e a seta do menu da dock pinta a MESMA aresta no cairo —
+ * card e seta lêem-se como um objeto só; a disciplina do token único
+ * R1 segue: só @define-color define, só @elite-* consome). */
+@define-color elite-border-strong rgba(203, 166, 247, 0.28);
 /* 1.0-104 — A BORDA INTERNA da pílula da dock (a ordem do dono: 1px
  * sutil de luz rgba(255,255,255,0.12) por DENTRO da ilha — os ícones
  * escuros não somem na superfície escura; a ilha ganha o recorte de
@@ -68,12 +75,20 @@
 
 /* ── Barra (craft-bar-rs · layer-shell topo · E151 obsidiana 28px) ──────── */
 #barwindow { background: @elite-bg; }
-#barbox { padding: 1px 8px; min-height: 26px; }
+/* F6 (1.0-125) — A ALTURA TRAVADA DA FAIXA (a perícia do dump-124: a
+ * barra CRESIA verticalmente quando o Modo de Jogo acendia — a faixa
+ * veste min/max-height explícitos: 26/28px, a régua de sempre) */
+#barbox { padding: 1px 8px; min-height: 26px; max-height: 28px; }
 /* 1.0-109 §2.1: o seletor menubutton de era saiu com o MenuButton (o ⏻
  * é botão puro — o cardápio é a janela de camada #menuwin) */
 #barbox button, #barbox > button {
   background: transparent;
-  border: none;
+  /* F6 (1.0-125) — A GEOMETRIA DO BOTÃO É CONSTANTE (a raiz do crescimento
+   * vertical do dump-124: a base `border: none` somava 0px e o `.on` do
+   * jogo vestia `border: 1px` — o box do botão crescia +2px e a FAIXA
+   * inteira alongava a cada clique; a base agora veste 1px TRANSPARENTE:
+   * o `.on` troca COR/fundo, nunca GEOMETRIA — a barra fica FIXA) */
+  border: 1px solid transparent;
   border-radius: 8px;
   padding: 1px 8px;
   color: @elite-text;
@@ -147,6 +162,10 @@
 /* E199 F2 — O TOM UNIFORME DO ASSENTO (a bancada pediu o tom dos
  * ícones de Áudio/Mic/Energia no repouso: @elite-text de todos; ON
  * veste o acento pela regra genérica button.on image de sempre) */
+/* F6 (1.0-125) — O ASSENTO TRAVADO DO INTERRUPTOR (a régua da frente 6:
+ * min/max-height explícitos no #gamebtn — o interruptor vive DENTRO da
+ * faixa travada 26/28px, o `.on` nunca empurra a barra) */
+#barbox #gamebtn { min-height: 18px; max-height: 22px; }
 #barbox #gamebtn image { color: @elite-text; }
 /* F4 (1.0-123) — O INTERRUPTOR ACENDE O ASSENTO INTEIRO (a diretriz da
  * frente 4: o Modo de Jogo ativo veste o mauve #cba6f7 de VERDADE —
@@ -157,6 +176,10 @@
   background: @elite-accent-fill;
   border: 1px solid @elite-accent-strong;
 }
+/* F6 (1.0-125) — A ESPECIFICIDADE RESOLVIDA NA CARA (o interruptor do
+ * jogo veste branco NÍTIDO: `#barbox #gamebtn.on image` (id+classe)
+ * vence `#barbox button.on image` (classe) na ordem de sempre — a
+ * regra abaixo NÃO pinta o jogo, só o gatilho comum dos menus) */
 #barbox #gamebtn.on image { color: @elite-text-bright; }
 /* E194 T4 — A CONEXÃO ATIVA LÊ-SE NO ÍCONE DA REDE (a diretriz:
  * priorizar a conexão ativa — cabo OU Wi-Fi — com o ícone ILUMINADO em
@@ -225,13 +248,17 @@
 }
 /* E191 T3 — O CABEÇALHO DE ORIGEM (o cardápio nomeia a mãe que o
  * abriu — o texto-dim aponta a origem do gesto) */
+/* F6 (1.0-125) — O CABEÇALHO INTEGRA O CARD (a diretriz da frente 6:
+ * o padding compacto 4px 12px 2px COLA o título ao conteúdo — a
+ * régua dupla de margens de era + o separador redundante abaixo
+ * descolavam o cabeçalho do card: o título é a PRIMEIRA linha do
+ * card, não um cartão flutuante acima dele) */
 #menuwin #menu-cabecalho {
   color: @elite-text-bright;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  margin-top: 4px;
-  margin-bottom: 4px;
+  padding: 4px 12px 2px;
 }
 #dockbox button:focus,
 #dockbox button:focus-visible {
@@ -363,22 +390,23 @@
  * E147 — a E149 enterrou os popovers e a folha continuou vestindo
  * fantasmas (o seletor de switch de popover vivia DUPLICADO, de
  * 1.0-93 e E151). */
-#pickwin { background: @elite-bg; }
+#pickwin { background: @elite-base; }
 #pickwin box { color: @elite-text; }
 #pickwin button {
   background: transparent;
   color: @elite-text;
   border-radius: 10px;
-  padding: 10px 22px;
+  padding: 6px 16px;
   font-weight: 600;
 }
-/* 1.0-110 T5 — A PARIDADE VISUAL COM OS POPUPS DA BARRA (a diretriz:
- * o pick veste a MESMA borda lilás e os cantos ARREDONDADOS da casa —
- * #border 1px @elite-border + 14px, as quinas quadradas de 90° de
- * era morrem; o #menuwin abaixo unifica no MESMO 14px). */
+/* 1.0-110 T5 → F6 — A IDENTIDADE UNIFICADA (a diretriz da frente 6: o
+ * pick veste o MESMO card dos menus de camada — a BASE sólida
+ * #11111b, a borda FORTE @elite-border-strong e o raio 11px do
+ * #menuwin: a Auto-suspensão e o clique direito da dock LÊEM-SE
+ * como UM sistema; as quinas quadradas de 90° de era morrem). */
 #pickwin {
-  border: 1px solid @elite-border;
-  border-radius: 14px;
+  border: 1px solid @elite-border-strong;
+  border-radius: 11px;
 }
 /* E106 — O ITEM DA LISTA ESCURO DE VERDADE (a prova do rig: a lista do
  * seletor nascia com o fundo CLARO do tema externo no hover — os botões
@@ -461,16 +489,22 @@
  * craft-apps, que mora na camada top do layer-shell; o popover de era
  * nascia FILHO da superfície top e a gaveta cobria o menu inteiro) ── */
 #menuwin {
-  background: @elite-bg;
-  border: 1px solid @elite-border;
-  border-radius: 14px;
+  background: @elite-base;
+  border: 1px solid @elite-border-strong;
+  border-radius: 11px;
 }
 #menuwin box { color: @elite-text; }
+/* F6 (1.0-125) — O CARD COMPACTO (a diretriz da frente 6: a base
+ * sólida #11111b da casa + a aresta FORTE 0.28 + o raio 11px; os
+ * itens vestem padding 5px 14px e min-height 26px — o respiro é
+ * do CARD, não do item: o menu de camada LÊ-SE compacto, sem o
+ * padding 8px 16px inflado de era) */
 #menuwin button {
   background: transparent;
   color: @elite-text;
   border-radius: 8px;
-  padding: 8px 16px;
+  padding: 5px 14px;
+  min-height: 26px;
   font-weight: 500;
 }
 /* a mesma escada do pick: o repouso é a obsidiana transparente, o hover

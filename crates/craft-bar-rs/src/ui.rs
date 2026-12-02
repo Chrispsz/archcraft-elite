@@ -1248,7 +1248,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-124 F5 — o jogo é o ESTADO do daemon: clique esquerdo OU direito alternam atomicamente · o scroll pede o perfil de energia pelo FIO (zero powerprofilesctl) · o Previous da primeira faixa é comido no daemon · a trava de faixa é 500ms · 28px · a MESMA ilha escura da dock · \
+        "craft-bar-rs {VERSION} no ar (1.0-125 F6 — a régua única dos menus de camada: o respiro 3px cola o #menuwin no ícone · o cabeçalho da sessão integra o card · a altura da barra é FIXA no .on do jogo (border transparente de base) · 28px · a MESMA ilha escura da dock · \
          TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
@@ -1669,21 +1669,27 @@ fn abre_calendario(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
 fn monta_menu_sessao(st: &Rc<RefCell<State>>) -> gtk::Box {
     let menu = st.borrow().menu_power.clone();
     let corpo = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    corpo.set_margin_top(4);
-    corpo.set_margin_bottom(4);
+    // F6 (1.0-125) — o respiro vertical é do CARD (padding do cabeçalho
+    // 4px 12px 2px e dos botões 5px 14px da folha mestra): as margens
+    // extras do corpo morrem com a régua redundante — o card compacto
+    corpo.set_margin_top(0);
+    corpo.set_margin_bottom(0);
     // E191 T3 — O CABEÇALHO DE ORIGEM (a diretriz: o cardápio NOMEIA a
     // mãe que o abriu — o texto-dim no topo do #menuwin aponta a
     // origem do gesto; quem lê sabe ONDE está antes do primeiro item)
     // E194 T7 — O CABEÇALHO DE SESSÃO EM DESTAQUE (a diretriz:
     // centralizar e dar destaque limpo — o nome do cardápio CENTRALIZADO
     // no topo, #f8fafc, o rótulo da mãe que abre o cardápio)
+    // F6 (1.0-125) — A RÉGUA REDUNDANTE MORRE (a diretriz da frente 6:
+    // o separador logo abaixo do cabeçalho "Sessão" duplicava a régua
+    // do card — o cabeçalho integra o card pelo padding compacto da
+    // folha mestra e o ÚNICO separador lógico vivo é o da fronteira
+    // sessão × energia, antes de Reiniciar/Desligar)
     {
         let cab = gtk::Label::new(Some("Sessão"));
         cab.set_halign(gtk::Align::Center);
         cab.set_widget_name("menu-cabecalho");
         corpo.append(&cab);
-        let sep = gtk::Separator::new(gtk::Orientation::Horizontal);
-        corpo.append(&sep);
     }
     // F5 (1.0-124) — O GRUPO DA SESSÃO PRIMEIRO (a diretriz da frente 5:
     // a ordem consistente Bloquear tela · Encerrar sessão · Suspender,

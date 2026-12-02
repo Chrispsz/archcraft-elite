@@ -323,10 +323,12 @@ QTC_FOSSILS="ccb2683f56523a9c088a441feac762f1d7c922bcab8bfb2f5dfe797dae1f1026"
 # — a pele vale no terminal que abrir depois).
 FOOT_SRC="${ELITE_FOOT_SRC:-/usr/local/share/elite/foot/foot.ini}"
 FOOT_DST="${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini"
-# Fósseis foot.ini: as 6 versões históricas do git sobre
+# Fósseis foot.ini: as 7 versões históricas do git sobre
 # elite/airootfs/etc/skel/.config/foot/foot.ini (v1.3/v1.4/v1.5/v1.6
-# pré-marcador — o e5ef78de é a v1.6 de 1.0-120, a última pré-F2)
-FOOT_FOSSILS="231f99a43562459fad665ee038fdc2a87dc8b69dd830becb80a65aee4be3797b 464c9eef48f97bfb9d3af303609ab2c51ffe46481beffc89f6cc6f756c1d2b95 4bec952584a23f8bc7674a22fb21974d898f243ff5c0cb0c8946416988ca1017 983db1d93815b1dddbcf06611a634f8cada6b621ef44a408c501be3580103924 ce7c83cca0204df49375334a5a6960fc9e237437adb2fb67c33e8763232b05b6 e5ef78def1203ef43d41b4c66826ceb080c0ce26d82be721808fd59f708571bc"
+# pré-marcador — o e5ef78de é a v1.6 de 1.0-120, a última pré-F2;
+# F6 1.0-125: o 7e5f2f é a 88x28 de 1.0-121..124, a última pré-F6 —
+# quem segura a geometria velha renova para a 105x30 no próximo boot)
+FOOT_FOSSILS="231f99a43562459fad665ee038fdc2a87dc8b69dd830becb80a65aee4be3797b 464c9eef48f97bfb9d3af303609ab2c51ffe46481beffc89f6cc6f756c1d2b95 4bec952584a23f8bc7674a22fb21974d898f243ff5c0cb0c8946416988ca1017 983db1d93815b1dddbcf06611a634f8cada6b621ef44a408c501be3580103924 ce7c83cca0204df49375334a5a6960fc9e237437adb2fb67c33e8763232b05b6 e5ef78def1203ef43d41b4c66826ceb080c0ce26d82be721808fd59f708571bc 7e5f2f90871e661bb85db3e2573f3549728339ad93f2636175629bbf01883d20"
 
 
 # ── a pele ÚNICA (uma gramática, seis peles — E115 soma a topbar) ──────
