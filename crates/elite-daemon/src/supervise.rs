@@ -31,6 +31,7 @@
 // ou `nome::bus::comando`; linhas # e vazias ignoradas).
 use std::io;
 use std::os::unix::io::AsRawFd;
+use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -1061,6 +1062,90 @@ pub fn julga_orfao_relogin(dele_sessao: &str, nosso_sessao: &str, dele_wl: &str,
     dele_wl != nosso_wl
 }
 
+/// F4/A-3 (1.0-123) — O VEREDITO DO ÓRFÃO DO AGENTE POLKIT (função PURA,
+/// a porta dos testes): o agente lxqt-policykit vive VINCULADO à sessão
+/// gráfica que o lançou — órfão quando a IDENTIDADE dele diverge da
+/// nossa OU o chão dele morreu:
+///   · o XDG_SESSION_ID é a identidade de sempre: presente nos dois
+///     lados e divergente = a sessão que lançou o agente ENCERROU (o
+///     relogin é sessão OUTRA — o agente dela fala com um polkitd que
+///     já nem o escuta);
+///   · o XDG_RUNTIME_DIR do agente INEXISTENTE no chão = o bus da
+///     sessão dele MORREU (o agente registrado num socket fantasma é
+///     INALCANÇÁVEL para o pkexec — o rc=127 do craft-root-gui do
+///     dump-122: `cmd=gufw rc=127 · display=:1 · xauth=nenhum`, sem
+///     agente de verdade na sessão viva);
+///   · identidade AUSENTE de um lado = o imune de sempre: PRESERVA (a
+///     casa nunca mata o que não consegue julgar).
+pub fn julga_orfao_polkit(dele_sessao: &str, nosso_sessao: &str, rt_do_agente: &str, rt_vivo: bool) -> bool {
+    // a identidade divergente (presente nos dois lados) OU o chão morto
+    // (o runtime do agente sumiu do disco): qualquer um dos lados
+    // condena — o agente fantasma é órfão MESMO com sessão igual (o
+    // logind pode reusar o id após o reboot; o chão é a prova física)
+    let sessao_divergente =
+        !dele_sessao.is_empty() && !nosso_sessao.is_empty() && dele_sessao != nosso_sessao;
+    let chao_morto = !rt_do_agente.is_empty() && !rt_vivo;
+    sessao_divergente || chao_morto
+}
+
+/// F4/A-3 — O AGENTE POLKIT ÚNICO DA SESSÃO VIVA (a ceifa + o cinto): o
+/// autostart §5 lança o agente no frame 0 (guard pelo COMM TRUNCADO real
+/// 'lxqt-policykit-' — o kernel corta em 15 chars, o nome inteiro nunca
+/// casou); ESTE é o cinto do daemon: (1) todo agente do uid JULGADO órfão
+/// (sessão encerrada OU runtime morto — o `pgrep -x lxqt-policykit-agent`
+/// de era NUNCA via NENHUM, o guard nascia agente em todo arranque e os
+/// órfãos acumulavam entre reinícios de compositor) desce ANTES de
+/// qualquer coisa; (2) se NENHUM agente vivo sobrou, UM nasce com o env
+/// desta sessão (o pkexec do craft-root-gui nunca mais morre rc=127 sem
+/// agente alcançável). Zero fork de pgrep: a varredura é /proc pura de
+/// sempre (pids_por_comm corta o comm no limite do kernel).
+fn garante_agente_polkit() {
+    const AGENTE: &str = "lxqt-policykit-agent";
+    let nosso_sessao = std::env::var("XDG_SESSION_ID").unwrap_or_default();
+    let mut ceifados = 0usize;
+    let mut vivos = 0usize;
+    for pid in pids_por_comm(AGENTE) {
+        let dele_sessao = var_do_pid(pid, "XDG_SESSION_ID");
+        let rt_do_agente = var_do_pid(pid, "XDG_RUNTIME_DIR");
+        // o chão do agente VIVE? (o runtime que o polkitd dele fala)
+        let rt_vivo = std::path::Path::new(&rt_do_agente).exists();
+        if julga_orfao_polkit(&dele_sessao, &nosso_sessao, &rt_do_agente, rt_vivo) {
+            unsafe { libc::kill(pid, libc::SIGTERM) };
+            ceifados += 1;
+        } else {
+            vivos += 1;
+        }
+    }
+    if ceifados > 0 {
+        eprintln!(
+            "elite-daemon session: {ceifados} agente(s) polkit órfão(s) de sessão passada CEIFADO(S) (sessão encerrada ou runtime morto — o pkexec nunca mais fala com um agente fantasma; F4/A-3)"
+        );
+    }
+    if vivos == 0 && PathBuf::from("/usr/bin/lxqt-policykit-agent").exists() {
+        // o NASCIMENTO do cinto: SEM agente vivo na sessão nova, UM nasce
+        // AGORA com o env desta sessão (o daemon herda WAYLAND_DISPLAY/
+        // DISPLAY/XDG_RUNTIME_DIR/DBUS_SESSION_BUS_ADDRESS do autostart —
+        // o agente registra no bus VIVO). O G_DEBUG raspado é a lei dos
+        // filhos de display de sempre (E190 T2); o grupo próprio segura
+        // a independência de vida.
+        match Command::new("/usr/bin/lxqt-policykit-agent")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .env_remove("G_DEBUG")
+            .process_group(0)
+            .spawn()
+        {
+            Ok(_) => eprintln!(
+                "elite-daemon session: agente polkit NASCEU pelo cinto do daemon (nenhum vivo no frame 0 — UM só na sessão, F4/A-3)"
+            ),
+            Err(e) => eprintln!(
+                "elite-daemon session: o agente polkit não nasceu pelo cinto ({e}) — o pkexec pede no terminal"
+            ),
+        }
+    }
+}
+
 pub fn run() -> Result<(), String> {
     supervisa(
         "/tmp/elite-daemon-supervise.lock",
@@ -1095,7 +1180,12 @@ pub fn run_session() -> Result<(), String> {
     // somaria o segundo — o guard de sempre da gramática E151 veste
     // O AUTOSTART agora). O que a sessão garante aqui é a MORDAÇA do
     // /etc/xdg/autostart (o supressor por usuário — UM agente só na
-    // máquina) e a voz no papel quando o agente do arranque não existe.
+    // máquina), a voz no papel quando o agente do arranque não existe
+    // E (F4/A-3 · 1.0-123) O CINTO DO AGENTE ÚNICO: a ceifa dos órfãos
+    // de sessão passada + o nascimento de UM quando nenhum vivo ficou
+    // (o guard do autostart agora casa o COMM TRUNCADO de verdade — o
+    // nome inteiro de era nunca via NENHUM agente e os órfãos entre
+    // reinícios de compositor eram o rc=127 do pkexec do dump-122).
     {
         let conf_base = std::env::var("XDG_CONFIG_HOME")
             .map(PathBuf::from)
@@ -1115,6 +1205,7 @@ pub fn run_session() -> Result<(), String> {
                 "elite-daemon session: agente polkit ÚNICO (o autostart duplicado do lxqt-policykit amordaçado por usuário — E151/1.0-108)"
             );
         }
+        garante_agente_polkit();
     }
     // 1.0-107 — O SWAYNC COM DONO ÚNICO (a volta da central por ordem do
     // dono, agora SEM o crash-loop da era): o unit `swaync.service` do
@@ -2507,5 +2598,39 @@ mod tests {
         // como o trono — flock livre = passa, sem recusa de fantasma)
         assert!(!trava_irmao(&dir.join("elite/nao-existe.lock")), "chão novo, porta livre");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // ── F4/A-3 (1.0-123) — O AGENTE POLKIT ÚNICO (a regressão do dump-122
+    //      vira teste: o pgrep -x do nome inteiro NUNCA via o comm
+    //      truncado — os órfãos de sessão passada acumulavam e o pkexec
+    //      morria rc=127 sem agente alcançável) ─────────────────────────
+
+    #[test]
+    fn f4_o_orfao_do_polkit_e_julgado_pela_sessao_e_pelo_chao() {
+        // sessões DIVERGENTES = órfão de relogin (o agente da sessão
+        // passada fala com um polkitd que já nem o escuta)
+        assert!(julga_orfao_polkit("41", "42", "/run/user/1000", true));
+        assert!(!julga_orfao_polkit("42", "42", "/run/user/1000", true));
+        // o RUNTIME morto = agente fantasma (registrado num socket que
+        // não existe mais — INALCANÇÁVEL para o pkexec)
+        assert!(julga_orfao_polkit("", "42", "/run/user/999", false));
+        assert!(julga_orfao_polkit("42", "42", "/run/user/999", false));
+        // runtime VIVO e sessões iguais (ou inobserváveis) = PRESERVA
+        assert!(!julga_orfao_polkit("", "42", "/run/user/1000", true));
+        assert!(!julga_orfao_polkit("42", "", "/run/user/1000", true));
+        // o IMUNE de sempre: nada observável do agente = nunca condena
+        assert!(!julga_orfao_polkit("", "", "", false));
+    }
+
+    #[test]
+    fn f4_o_comm_do_polkit_e_o_truncado_do_kernel() {
+        // TASK_COMM_LEN: 15 chars + NUL — o comm REAL do
+        // lxqt-policykit-agent é 'lxqt-policykit-' (o nome inteiro
+        // NUNCA casa no /proc; o guard do autostart e o logout da casa
+        // falam o nome truncado de verdade)
+        assert_eq!(comm_corta("lxqt-policykit-agent"), "lxqt-policykit-");
+        assert_eq!("lxqt-policykit-".len(), 15);
+        // nomes curtos seguem INTEIROS (o corte é só do limite)
+        assert_eq!(comm_corta("swaync"), "swaync");
     }
 }

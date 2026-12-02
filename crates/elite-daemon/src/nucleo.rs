@@ -160,6 +160,15 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
 /// o jogo MANUAL pelo bus (o pill da barra clica AQUI): o cérebro é o
 /// craft-game (o mesmo motor do menu — os verbos on/off/toggle com o
 /// feedback na tela E106); um fork por clique (raro por desenho).
+/// F4 (1.0-123) — O ESTADO VOLTA PELO FIO NO MESMO GESTO (a perícia do
+/// dump-122: o assento da barra dependia SÓ do game-notify que o
+/// craft-game dispara — quando o CLI cala (env, permissão, gamemoded
+/// recusando) a classe CSS `on` e o tooltip ficavam MUDOS, sem
+/// indicativo de ligado/desligado). O cinto: APÓS o verbo o daemon
+/// RE-CONSULTA o QueryStatus (o juiz de sempre) e PUBLICA o GameMode
+/// — o estado vestido de verdade chega ao fio em TODO desfecho,
+/// sucesso ou recusa (o craft-game ausente também publica: a barra
+/// veste o 'inativo' honesto em vez do congelado de era).
 fn jogo_manual(verb: elite_core::GameCmd) -> bool {
     let arg = match verb {
         elite_core::GameCmd::On => "on",
@@ -167,11 +176,23 @@ fn jogo_manual(verb: elite_core::GameCmd) -> bool {
         elite_core::GameCmd::Toggle => "toggle",
         elite_core::GameCmd::Status => "status",
     };
-    std::process::Command::new("/usr/local/bin/craft-game")
+    let ok = std::process::Command::new("/usr/local/bin/craft-game")
         .arg(arg)
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .status()
         .map(|s| s.success())
-        .unwrap_or(false)
+        .unwrap_or(false);
+    // F4 — o ESTADO REAL re-publicado (o gm_status é o juiz de sempre;
+    // a pub_bus é silêncio honesto quando o bus não existe)
+    let gm = match zbus::blocking::Connection::session() {
+        Ok(c) => crate::scan::gm_status(&Some(c)) == 1,
+        Err(_) => false,
+    };
+    pub_bus(&BusMsg::GameMode(elite_core::GameModeState {
+        active: gm,
+        game: None,
+        gpu_performance: gm,
+    }));
+    ok
 }

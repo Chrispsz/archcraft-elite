@@ -121,8 +121,71 @@ lado sem o outro é a esquizofrenia add∩remove que a porteira já caçou.
 
 Medição é parte da lei: meta sem número é promessa, não contrato.
 
+## 6 · F4 (1.0-123) — o fechamento UX/UI & hardening consolidado
+
+As decisões fechadas nas **Frentes 1 a 4** (1.0-119 → 1.0-123) viram
+régua aqui — nada delas se reverte sem justificativa escrita com prova:
+
+- **F1 — o hook e a transação**: o `elite-post-transaction` **filtra sem
+  lock** e despacha o *worker* oneshot desacoplado (`systemd-run`), o
+  `db.lck` é esperado com teto honesto, a whitelist de debloat é
+  **explícita** e os adotados da `packages.add` (cups, scanner, discos)
+  **jamais** são alvo (trava L-1). O `/etc/environment` veste
+  `BROWSER=firefox` na nascença e nos rigs vivos.
+- **F2 — a rede nativa**: os mestres `.network` da casa moram no prefixo
+  **`10-*`** (precedência lexical da fusão sobre os `20-*` do
+  cachyos-settings, eternamente), `RequiredForOnline=no` no fio (a cura
+  do `partial`), `RouteMetric` 100/600, e os drop-ins neutralizadores no
+  `/etc` de admin; o terminal é pele `craft-rice` (marcador/fóssil).
+- **F3 — o scriptlet explícito e a auditoria no binário**: o
+  `elite-system.install` no startdir (o pacman GRAVA o scriptlet no
+  `/var/lib/pacman/local` — a prova da próxima dose), a cura de sessão
+  viva desce o quarteto §10 no dconf quando o bus do dono está vivo, o
+  áudio negocia a janela de 8s, e o `craft-dump` carrega a auditoria
+  profunda (networkd/escuro/fio×pipewire/polkit/residuais) em Rust puro.
+- **F4 — a barra fala, o boot é AMOLED, o menu enxuto, o SSD global, o
+  polkit único**:
+  - **Modo de Jogo**: o estado é o fio do `bus.sock` — o daemon
+    **re-publica o GameMode após o verbo** e o assento da barra veste a
+    classe CSS `on` (mauve `#cba6f7` em fundo/borda + ícone aceso) com
+    tooltip do núcleo puro (`tooltip_jogo`: "Modo de jogo: ATIVO" ×
+    "inativo"). O flip otimista segue VEDADO.
+  - **Rede na barra**: o clique **direito** alterna a **interface
+    ATIVA** (juízo puro `alvo_do_direito`: conectado pelo cabo derruba o
+    LINK, conectado pelo rádio desliga o RÁDIO, sem rede liga o meio
+    `net-mode`); o **scroll** troca a preferência cabo/Wi-Fi persistida;
+    o gesto pede o **snapshot** ao daemon — o ícone veste na hora,
+    nunca mudo.
+  - **GRUB AMOLED puro**: o tema do boot **não carrega wallpaper da área
+    de trabalho** — `desktop-color: #000000` + tipografia Catppuccin
+    Mocha (`#cdd6f4`/`#cba6f7`) + barra `#a855f7`; `GRUB_BACKGROUND` é
+    limpo com backup e o `wallpaper.png` fóssil sai dos dois endereços
+    (post-transaction ceifa, post-upgrade entrega o mestre novo,
+    install-stage nunca planta).
+  - **menu.xml enxuto**: "Monitor de Recursos" (o rótulo de 19 chars —
+    o **teto E136 sobe para 20 caracteres**, contado pelo juiz
+    `craft-audit menu-labels`), **zero** "Firewall"/"Impressoras" no
+    cardápio rápido (os pacotes seguem no sistema).
+  - **Decoração global SSD**: `<decoration>server</decoration>` no core
+    + `<windowRule serverDecoration="yes" />` antes das regras
+    específicas — a moldura é do SISTEMA em TODO programa (inclusive
+    GTK4/libadwaita como `pwvucontrol`); migração idempotente no
+    `craft-rice`/`elite-heal-sessao`/`elite-post-upgrade`.
+  - **autostart fóssil**: arquivo da casa **sem marcadores BEGIN/END é
+    fóssil pré-E146** — o heal reconstrói do mestre com backup único (o
+    §10 do quarteto gsettings roda em todo boot); personalizado segue
+    intocável (o `elite-tune 8c` apõe o bloco na ausência).
+  - **Polkit único**: o comm real do agente é **truncado pelo kernel**
+    (`lxqt-policykit-`) — `pgrep -x lxqt-policykit-agent` é **VEDADO**
+    (contrato da porteira); o daemon **ceifa órfãos** (sessão encerrada
+    ou runtime morto) e garante **um** agente vivo na sessão; o
+    `craft-root-gui` repassa `DBUS_SESSION_BUS_ADDRESS` com socket vivo,
+    xhost com retry da credencial e alvo absoluto — o `rc=127` do
+    dump-122 (agente inalcançável) morre pela causa-raiz.
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116. O registro de cada dose vive
-em `docs/releases/`; o histórico integral (1.0-001 a 1.0-114) mora em
-`docs/archive/releases/` — quarentena de contexto, não esquecimento.*
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 4
+(1.0-119 → 1.0-123). O registro de cada dose vive em `docs/releases/`;
+o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
+— quarentena de contexto, não esquecimento.*

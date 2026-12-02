@@ -1288,6 +1288,35 @@ unset _ach _acuid
 unset -f _autostart_cura 2>/dev/null || true
 unset _ac_alvo _ac_fallback _ac_i _ac_ln _ac_txt
 
+# ── 18d. F4/1.0-123 — O GRUB AMOLED PURO NA TRANSAÇÃO (a diretriz da    ─────
+#       frente 4: o wallpaper da área de trabalho NUNCA veste a tela de
+#       boot — o fundo da casa é o preto #000000 puro com a tipografia
+#       Catppuccin Mocha do theme.txt). A porta da TRANSAÇÃO é leve e
+#       idempotente: os FÓSSEIS da era E150 saem do chão (o wallpaper.png
+#       dos DOIS temas vivos — quem não existe não veste boot nenhum) e
+#       o GRUB_BACKGROUND vivo do /etc/default/grub é comentado COM
+#       backup. O REBUILD do grub.cfg é território do elite-post-upgrade
+#       (a dose completa entrega o mestre NOVO do belt e re-roda o
+#       mkconfig pela lei E130 — aqui só o chão é limpo; sem o mestre
+#       novo o rebuild de nada valeria).
+if [ -d /usr/share/grub/themes/archcraft ]; then
+    if [ -f /usr/share/grub/themes/archcraft/wallpaper.png ]; then
+        rm -f /usr/share/grub/themes/archcraft/wallpaper.png 2>/dev/null \
+            && tlog "grub F4: wallpaper fóssil REMOVIDO de /usr/share/grub/themes/archcraft (o boot da casa é AMOLED puro — nenhum wallpaper da área de trabalho)"
+    fi
+fi
+if [ -d /boot/grub/themes/archcraft ]; then
+    if [ -f /boot/grub/themes/archcraft/wallpaper.png ]; then
+        rm -f /boot/grub/themes/archcraft/wallpaper.png 2>/dev/null \
+            && tlog "grub F4: wallpaper fóssil REMOVIDO de /boot/grub/themes/archcraft (a cópia do menu de boot — AMOLED puro)"
+    fi
+fi
+if [ -f /etc/default/grub ] && grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null; then
+    cp -p /etc/default/grub "/etc/default/grub.bak-f4-$(date +%s)" 2>/dev/null || true
+    sed -i 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|' /etc/default/grub
+    tlog "grub F4: GRUB_BACKGROUND comentado na transação (nenhum wallpaper declarado no boot — o elite-post-upgrade re-roda o mkconfig)"
+fi
+
 # ── 19. E194-b T2 — A LIMPEZA PÓS-ATUALIZAÇÃO EM SEGUNDO PLANO (a       ────
 #       diretriz: limpeza automática SEGURA após atualizações): o hook
 #       devolve o controle ao pacman NA HORA (nohup desacoplado, output

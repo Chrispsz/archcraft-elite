@@ -403,20 +403,23 @@ cp -p /work/elite/airootfs/etc/sddm.conf.d/elite.conf \
 # falar delas; o elite.conf segue dono do Current)
 cp -p /work/elite/airootfs/etc/sddm.conf.d/99-elite.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/sddm/99-elite.conf
-# E150 — O TEMA GRUB DA CASA NO PACOTE (a pele roxa no boot: o wallpaper
-# escuro/roxo + a barra de seleção #a855f7): o mestre mora em
-# /usr/local/share/elite/grub/ e o elite-post-upgrade entrega ao rig
-# vivo em /usr/share/grub/themes/archcraft E /boot/grub/themes/archcraft
-# (+ GRUB_THEME/GRUB_DISTRIBUTOR no /etc/default/grub, com o mkconfig
-# guardado pela lei E130). O WALLPAPER bebe do skel (a MESMA fonte
-# binária da sessão — UMA fonte, zero binário novo no git) e a BARRA
-# viaja decodificada do select_bar.png.b64 do overlay (o git da casa é
-# TEXT-ONLY; o base64 -d do coreutils materializa no staging).
+# E150 → F4/1.0-123 — O TEMA GRUB DA CASA NO PACOTE (o AMOLED puro: fundo
+# preto #000000 SEM WALLPAPER DA ÁREA DE TRABALHO — a perícia do
+# dump-122: o grub-mkconfig da 1.0-122 herdou o wallpaper da sessão como
+# fundo do boot, visualmente inadequado; o tema veste visual próprio
+# minimalista com tipografia Catppuccin Mocha #cdd6f4/#cba6f7 e a barra
+# de seleção #a855f7): o mestre mora em /usr/local/share/elite/grub/ e
+# o elite-post-upgrade entrega ao rig vivo em /usr/share/grub/themes/
+# archcraft E /boot/grub/themes/archcraft (+ GRUB_THEME/GRUB_DISTRIBUTOR
+# no /etc/default/grub, com o mkconfig guardado pela lei E130; o
+# WALLPAPER.png FÓSSIL dos temas vivos é REMOVIDO na dose e o
+# GRUB_BACKGROUND limpo no /etc/default/grub). A BARRA viaja decodificada
+# do select_bar.png.b64 do overlay (o git da casa é TEXT-ONLY; o base64
+# -d do coreutils materializa no staging — ZERO binário de wallpaper no
+# pacote: o desktop-image MORREU, o desktop-color manda).
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/grub
 cp -p /work/elite/airootfs/usr/share/grub/themes/archcraft/theme.txt \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/grub/theme.txt
-cp -p /work/elite/airootfs/etc/skel/.config/labwc/wallpaper.png \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/grub/wallpaper.png
 base64 -d /work/elite/airootfs/usr/share/grub/themes/archcraft/select_bar.png.b64 \
       > /tmp/elite-src/elite-system/files/usr/local/share/elite/grub/select_bar.png
 # E103 — AS PELES rc.xml + swayosd NO PACOTE (a gramática E91 generalizada):
@@ -870,7 +873,6 @@ ${hnames}
     MOLDE[gm_rm]='    [ -e "/etc/gamemode.ini" ] && ! pacman -Qo "/etc/gamemode.ini" >/dev/null 2>&1 && rm -f "/etc/gamemode.ini"'$'\n'
     MOLDE[grub_install]='    install -d "${pkgdir}/usr/local/share/elite/grub"
     install -m644 "${startdir}/files/usr/local/share/elite/grub/theme.txt" "${pkgdir}/usr/local/share/elite/grub/theme.txt"
-    install -m644 "${startdir}/files/usr/local/share/elite/grub/wallpaper.png" "${pkgdir}/usr/local/share/elite/grub/wallpaper.png"
     install -m644 "${startdir}/files/usr/local/share/elite/grub/select_bar.png" "${pkgdir}/usr/local/share/elite/grub/select_bar.png"'$'\n'
     MOLDE[gtk_install]='    install -d "${pkgdir}/usr/local/share/elite/gtk-3.0"
     install -d "${pkgdir}/usr/local/share/elite/gtk-4.0"
@@ -3557,7 +3559,36 @@ pkgver=1.0
 #      read_dir, residuais da whitelist SEM os adotados — Rust puro,
 #      zero shell com glob desprotegido). O pkgrel 121→122
 #      NO MESMO COMMIT (lei E41).
-pkgrel=122
+# 1.0-123 F4 (FECHAMENTO UX/UI & HARDENING, FRENTE 4) — a barra FALA:
+#      o MODO DE JOGO acende o ASSENTO INTEIRO na classe .on (fundo/
+#      borda mauve #cba6f7 + tooltip do núcleo puro tooltip_jogo —
+#      'Modo de jogo: ATIVO' × 'inativo'; o daemon RE-PUBLICA o
+#      GameMode após o verbo: o estado veste em TODO desfecho) e o
+#      DIREITO da rede alveja a INTERFACE ATIVA pelo juízo puro
+#      alvo_do_direito (cabo conectado derruba o LINK, rádio conectado
+#      desliga o RÁDIO, sem rede liga o meio net-mode) com o SNAPSHOT
+#      pedido no gesto (o ícone veste na hora); o GRUB veste AMOLED
+#      PURO #000000 SEM wallpaper da área de trabalho (desktop-color +
+#      Catppuccin Mocha no theme.txt, GRUB_BACKGROUND limpo com backup,
+#      wallpaper.png fóssil REMOVIDO nos dois endereços — post-
+#      transaction ceifa, post-upgrade entrega o mestre novo SEM
+#      binário de wallpaper, install-stage nunca planta); o menu.xml
+#      ENXUTO ('Monitor de Recursos' com o TETO E136 SUBIDO para 20
+#      chars — o juiz craft-audit menu-labels conta cada rótulo —
+#      zero Firewall/Impressoras no cardápio rápido); a DECORAÇÃO
+#      GLOBAL SSD documentada no rc.xml (<decoration>server + a
+#      windowRule serverDecoration="yes" de sempre) com a MIGRAÇÃO
+#      idempotente no craft-rice (fósseis 1.0-122) e no heal
+#      (cura_ssd/cura_menu_enxuto com backup e prova); o autostart
+#      FÓSSIL PRÉ-MARCADORES cura (arquivo da casa sem BEGIN/END =
+#      reconstrução do mestre — o §10 roda em todo boot); o POLKIT
+#      ÚNICO pelo COMM TRUNCADO real (pgrep -x lxqt-policykit-agent
+#      VEDADO — o daemon ceifa os órfãos de sessão morta e garante UM
+#      agente vivo; o craft-root-gui repassa DBUS_SESSION_BUS_ADDRESS
+#      com socket vivo e o xhost com retry — o rc=127 do dump-122 morre
+#      pela causa-raiz); o FORMA-FINAL.md consolida as Frentes 1 a 4.
+#      O pkgrel 122→123 NO MESMO COMMIT (lei E41).
+pkgrel=123
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

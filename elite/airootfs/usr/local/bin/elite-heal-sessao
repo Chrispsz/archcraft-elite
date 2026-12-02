@@ -266,15 +266,35 @@ cura_autostart() {
         printf 'autostart: DOENTE — fóssil PRÉ-§10 (sem o bloco do tema escuro universal; os apps libadwaita nascem claros — a perícia do dump-119 C-3)\n'
     fi
 
+    # F4 (1.0-123) — O JUÍZO DO FÓSSIL PRÉ-MARCADORES (a perícia do
+    # dump-122: o autostart VIVO do dono era ANTERIOR aos marcadores
+    # BEGIN/END — nasceu antes da E146 e NENHUM juízo de era o via:
+    # 1 lançador de pé, sintaxe sã, sem spawn fóssil… e o corpo velho
+    # seguia no chão SEM o §10 e SEM a gramática da casa — o DIVERGE
+    # escuro do dump nasceu AQUI). Arquivo da CASA (cabeçalho) SEM a
+    # linha de abertura do bloco gerenciado é FÓSSIL de era: o corpo
+    # velho cai e o MESTRE do pacote veste (backup único antes de
+    # gravar — a reconstrução de sempre; o heal do rig de prova
+    # fotografa a prova re-feita).
+    _ca_marcas=0
     if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ] \
+        && head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
+        && ! grep -qF '# BEGIN ELITE-DAEMON-SESSION' "$_ca_f" 2>/dev/null; then
+        _ca_marcas=1
+        printf 'autostart: DOENTE — fóssil PRÉ-MARCADORES (corpo anterior à E146: sem o bloco gerenciado BEGIN/END; o mestre do pacote veste — a perícia do dump-122)\n'
+    fi
+
+    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ] \
+        && [ "$_ca_marcas" -eq 0 ] \
         && [ "$_ca_n" -eq 1 ] && sh_ok "$_ca_f"; then
-        printf 'autostart: EM ORDEM (1 lançador elite-daemon session · sintaxe sã · zero spawn fóssil · §10 do escuro no lugar · arranque limpo 1.0-108)\n'
+        printf 'autostart: EM ORDEM (1 lançador elite-daemon session · sintaxe sã · zero spawn fóssil · §10 do escuro no lugar · bloco marcado · arranque limpo 1.0-108)\n'
         return 0
     fi
 
-    # o diagnóstico no papel ANTES da mão (o fóssil de era e o pré-§10
-    # já se nomearam acima — este bloco cobre os outros dois réus)
-    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ]; then
+    # o diagnóstico no papel ANTES da mão (o fóssil de era, o pré-§10 e o
+    # pré-marcadores já se nomearam acima — este bloco cobre os outros réus)
+    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ] \
+        && [ "$_ca_marcas" -eq 0 ]; then
         if ! sh_ok "$_ca_f"; then
             printf 'autostart: DOENTE — sintaxe quebrada (sh -n falhou) · %s lançador(es)\n' "$_ca_n"
         else
@@ -384,6 +404,119 @@ cura_xml() {
 }
 
 
+# ── F4 (1.0-123) — A MIGRAÇÃO DA DECORAÇÃO GLOBAL SSD (a diretriz da ─────
+#      frente 4: TODOS os programas nascem com a moldura do SISTEMA —
+#      inclusive os GTK4/libadwaita (pwvucontrol) que desenhariam a
+#      própria borda CSD. O rc.xml da CASA (marcador/fóssil) renova pelo
+#      craft-rice de sempre com o mestre NOVO; ESTA é a porta do rig
+#      cujo rc.xml é SÃO mas SEM marcador e SEM fóssil (a gramática das
+#      skins o chamaria de 'personalizado' — a F4 é MIGRAÇÃO de lei da
+#      casa, não edição de gosto): a cirurgia insere o
+#      <decoration>server</decoration> no <core> e o
+#      <windowRule serverDecoration="yes" /> como PRIMEIRO filho das
+#      windowRules, com backup único, prova XML ANTES e DEPOIS, e
+#      restauração em falha — a mesma régua de sempre. Idempotente:
+#      os dois presentes = EM ORDEM e nada é tocado.
+cura_ssd() {
+    _cs_f="$LABWC/rc.xml"
+    [ -f "$_cs_f" ] || return 0
+    _cs_falta_dec=0
+    _cs_falta_rule=0
+    grep -q '<decoration>server</decoration>' "$_cs_f" 2>/dev/null || _cs_falta_dec=1
+    grep -q 'serverDecoration="yes"' "$_cs_f" 2>/dev/null || _cs_falta_rule=1
+    if [ "$_cs_falta_dec" -eq 0 ] && [ "$_cs_falta_rule" -eq 0 ]; then
+        printf 'ssd: EM ORDEM (a decoração global é do servidor — F4)\n'
+        return 0
+    fi
+    # a inserção no DOENTE seria a cura cega de era: o juiz XML veste primeiro
+    if ! xml_ok "$_cs_f"; then
+        printf 'ssd: rc.xml NÃO é XML são — a cura XML de sempre veste primeiro (a migração F4 recusa editar o doente)\n'
+        return 0
+    fi
+    bak_unica "$_cs_f" || {
+        printf 'ssd: backup FALHOU — migração RECUSADA (o arquivo seu segue)\n'
+        return 1
+    }
+    # a CONSTRUÇÃO PROGRAMÁTICA (a nota técnica do canal de transporte:
+    # a inserção nasce do awk com as strings LITERAIS — nenhum eco de
+    # acentuação atravessa o pipeline) — o <decoration> logo após o
+    # <core>, o <windowRule> logo após as <windowRules>
+    awk -v falta_dec="$_cs_falta_dec" -v falta_rule="$_cs_falta_rule" '
+        falta_dec == 1 && $0 ~ /<core>/ {
+            print
+            print "    <decoration>server</decoration>"
+            next
+        }
+        falta_rule == 1 && $0 ~ /<windowRules>/ {
+            print
+            print "    <windowRule serverDecoration=\"yes\" />"
+            next
+        }
+        { print }
+    ' "$_cs_f" > "$_cs_f.novo" 2>/dev/null
+    if [ -s "$_cs_f.novo" ] && xml_ok "$_cs_f.novo" \
+       && grep -q '<decoration>server</decoration>' "$_cs_f.novo" 2>/dev/null \
+       && grep -q 'serverDecoration="yes"' "$_cs_f.novo" 2>/dev/null; then
+        chmod --reference="$_cs_f" "$_cs_f.novo" 2>/dev/null || chmod 644 "$_cs_f.novo"
+        if mv -f "$_cs_f.novo" "$_cs_f" 2>/dev/null; then
+            chown "$DONO" "$_cs_f" 2>/dev/null
+            printf 'ssd: rc.xml GANHOU a decoração global do servidor (core + windowRule serverDecoration — F4 · backup único ao lado)\n'
+            MUDOU_XML=1
+            return 0
+        fi
+    fi
+    rm -f "$_cs_f.novo" 2>/dev/null
+    printf 'ssd: a prova pós-escrita FALHOU — restaurando o backup\n'
+    _cs_bak="$(ls -1 "$_cs_f".bak-* 2>/dev/null | tail -n 1)"
+    [ -n "$_cs_bak" ] && cp -p "$_cs_bak" "$_cs_f" 2>/dev/null
+    return 1
+}
+
+# ── F4 (1.0-123) — A MIGRAÇÃO DO MENU ENXUTO (a diretriz da frente 4: ────
+#      'Monitor' vira 'Monitor de Recursos' e os atalhos esporádicos
+#      'Firewall' e 'Impressoras' SAEM do cardápio rápido — os PACOTES
+#      seguem no sistema, só o menu emagrece). O menu da CASA
+#      (marcador/fóssil) renova pelo craft-rice de sempre; ESTA é a
+#      porta do rig cujo menu.xml é SÃO mas carrega os rótulos de era:
+#      reconstrução do MESTRE ENXUTO com backup e prova (o mestre
+#      precisa carregar o rótulo novo — reconstruir de mestre velho
+#      seria regressão, o juiz recusa). Idempotente.
+cura_menu_enxuto() {
+    _cm_f="$LABWC/menu.xml"
+    [ -f "$_cm_f" ] || return 0
+    # o cardápio de ERA: o rótulo curto 'Monitor' e os atalhos esporádicos
+    grep -qE '<item label="(Monitor|Firewall|Impressoras)">' "$_cm_f" 2>/dev/null || return 0
+    _cm_mestre="$(mestre_de menu.xml)"
+    if [ -z "$_cm_mestre" ] \
+       || ! grep -q '<item label="Monitor de Recursos">' "$_cm_mestre" 2>/dev/null \
+       || grep -qE '<item label="(Monitor|Firewall|Impressoras)">' "$_cm_mestre" 2>/dev/null; then
+        # o MESTRE NOVO não é o enxuto da F4 (belt ausente no rig velho —
+        # ou mestre de era: reconstruir dele seria REGRESSÃO, o juiz recusa)
+        printf 'menu: o mestre ENXUTO (F4) não está no disco — a migração fica para a dose que o trouxer\n'
+        return 0
+    fi
+    if ! menu_ok "$_cm_f"; then
+        printf 'menu: o DOENTE cai na cura XML de sempre (a F4 só veste o são — o juiz é o parser)\n'
+        return 0
+    fi
+    bak_unica "$_cm_f" || {
+        printf 'menu: backup FALHOU — migração RECUSADA\n'
+        return 1
+    }
+    if cp -p "$_cm_mestre" "$_cm_f" 2>/dev/null && chown "$DONO" "$_cm_f" 2>/dev/null; then
+        if menu_ok "$_cm_f"; then
+            printf 'menu: RECONSTRUÍDO do mestre ENXUTO (Monitor de Recursos · sem Firewall/Impressoras — F4 · backup único ao lado)\n'
+            MUDOU_XML=1
+            return 0
+        fi
+        printf 'menu: a prova pós-escrita FALHOU — restaurando o backup\n'
+        _cm_bak="$(ls -1 "$_cm_f".bak-* 2>/dev/null | tail -n 1)"
+        [ -n "$_cm_bak" ] && cp -p "$_cm_bak" "$_cm_f" 2>/dev/null
+        return 1
+    fi
+    return 1
+}
+
 # ── A CURA DO ÍCONE GARANTIDO (1.0-109 — a diretriz: aplicar o
 #    gtk-icon-theme-name=Adwaita no home SE AUSENTE — o tema de ícones
 #    que a MÁQUINA garante (adwaita-icon-theme viaja na base do Arch);
@@ -431,6 +564,12 @@ saneia_baks "$LABWC"
 cura_autostart
 cura_xml "menu.xml" menu_ok
 cura_xml "rc.xml" xml_ok
+# F4 (1.0-123) — AS MIGRAÇÕES DA FRENTE 4 nos rigs vivos (idempotentes:
+# o menu enxuto 'Monitor de Recursos' sem Firewall/Impressoras e a
+# decoração global SSD no rc.xml — MUDOU_XML acorda o SIGHUP do labwc,
+# a pele vale NA SESSÃO VIVA sem relogin)
+cura_menu_enxuto
+cura_ssd
 cura_gtk
 cura_fetch
 

@@ -88,7 +88,13 @@ encerra craft-bar-rs craft-dock-rs
 #    clipboard, o wallpaper — E190 T4: o udiskie APOSENTOU com o
 #    automount evento do daemon; o fóssil de rig velho que ainda
 #    esteja vivo desce na mesma vassourada)
-encerra swaync swayosd-server lxqt-policykit-agent udiskie cliphist wl-paste swaybg
+# F4/A-3 (1.0-123) — O COMM TRUNCADO DE VERDADE (a perícia do
+#    dump-122: o comm do lxqt-policykit-agent é CORTADO pelo kernel em
+#    15 chars — 'lxqt-policykit-' — e o pgrep -x do nome inteiro NUNCA
+#    casava: o agente ficava VIVO no logout de toda sessão, acumulando
+#    órfãos entre reinícios de compositor; o nome truncado casa, o
+#    agente desce com a família como os irmãos)
+encerra swaync swayosd-server lxqt-policykit- udiskie cliphist wl-paste swaybg
 
 # 4. OS FÓSSEIS DO CHÃO (o relogin limpo de sempre: socket morto não
 #    atravessa sessão — a varredura do elite-daemon é o cinto, a daqui é

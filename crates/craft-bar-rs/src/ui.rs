@@ -76,10 +76,10 @@
 //     popover pendurado) e a COVEIRA dos filhos curtos (E146/C — o
 //     spawn→wait, zero <defunct>).
 use crate::state::{
-    bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria, media_pill,
-    modo_preferido, modo_vivo, net_mode_texto, parse_net_mode, parse_volume_wpctl,
-    parse_wpctl_status, perfil_oposto, primeiro_device, relogio_ptbr, tooltip_rede,
-    DispositivoAudio, EstadoRede, NetMode,
+    alvo_do_direito, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
+    media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
+    parse_volume_wpctl, parse_wpctl_status, perfil_oposto, primeiro_device, relogio_ptbr,
+    tooltip_jogo, tooltip_rede, AlvoDireito, DispositivoAudio, EstadoRede, NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -661,10 +661,12 @@ fn build(app: &gtk::Application) {
         // performance + perfil da GPU DETECTADA + inibidor do logind +
         // o toast do swaync); o estado REAL volta pelo fio (o bus
         // publica o GameMode — o tooltip veste a verdade)
+        // F4 (1.0-123) — O TOOLTIP NASCE PELO NÚCLEO PURO (tooltip_jogo):
+        // a palavra é a MESMA do fio (o frame 0 do boas-vindas veste o
+        // estado de verdade logo depois — a perícia do dump-122 nomeou
+        // o assento sem indicativo claro: agora o estado fala NA CARA)
         btn_game.set_visible(true);
-        btn_game.set_tooltip_text(Some(
-            "Modo de jogo — clique: ligar/desligar · direito: desligar na hora · scroll: perfil de energia (performance/balanced)",
-        ));
+        btn_game.set_tooltip_text(Some(tooltip_jogo(false)));
         {
             let bus = st.borrow().bus_cli.clone();
             // E199 F2.1 — O DEBOUNCE DO CLIQUE (~300ms): a rajada
@@ -975,16 +977,24 @@ fn build(app: &gtk::Application) {
             clique_solto(&btn_rede, move |botao| if botao == 2 {
                 abre_rede();
             } else if botao == 3 {
-                // E200 F2 — O DIREITO É DA INTERFACE ATIVA (a
-                // diretriz: liga/desliga a interface do meio atualmente
-                // selecionado — o wifi alterna o RÁDIO pelo iwctl, o
-                // ethernet alterna o LINK pelo networkctl; a direção é
-                // o EstadoRede vivo do fio, o efeito volta pelo bus)
-                let (modo, rede) = {
+                // E200 F2 → F4 (1.0-123) — O DIREITO É DA INTERFACE ATIVA
+                // (a perícia do dump-122: o alvo de era era o MEIO
+                // SELECIONADO e o gesto ligava um rádio já ligado —
+                // 'nada acontecia'; o juízo agora nasce do NÚCLEO PURO
+                // alvo_do_direito: conectado pelo cabo o LINK desce,
+                // conectado pelo rádio o RÁDIO desliga, sem rede o
+                // meio SELECIONADO (net-mode) acorda; o efeito volta
+                // pelo bus E o snapshot pedido no MESMO gesto garante
+                // o ícone vestindo na hora — nunca mudo)
+                let (modo, rede, cli) = {
                     let s = st.borrow();
-                    (s.net_mode, s.rede)
+                    let cli = s.bus_cli.borrow().clone();
+                    (s.net_mode, s.rede, cli)
                 };
-                std::thread::spawn(move || alterna_rede(modo, rede));
+                std::thread::spawn(move || {
+                    alterna_rede(modo, rede);
+                    pede_snapshot(&cli);
+                });
             });
         }
         {
@@ -1217,7 +1227,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-121 — a barra EVENT-DRIVEN): 28px · a MESMA ilha escura da dock · \
+        "craft-bar-rs {VERSION} no ar (1.0-123 — a barra EVENT-DRIVEN + F4: o jogo acende o assento inteiro · o direito da rede alveja a interface ATIVA · 28px · a MESMA ilha escura da dock · \
          TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
@@ -1389,31 +1399,33 @@ fn persiste_net_mode(modo: NetMode) {
     let _ = elite_core::persist::write_atomic(&path, net_mode_texto(modo).as_bytes());
 }
 
-/// E200 F2 — O DIREITO LIGA/DESLIGA A INTERFACE ATIVA (a diretriz
-/// palavra por palavra): o MEIO da persistência decide o alvo — `wifi`
-/// alterna o RÁDIO da interface do sem fio (`iwctl device <iface>
-/// set-property Powered on/off`: a placa física E o LED apagam — a
-/// volta religa sozinho nas redes CONHECIDAS do iwd, o auto-connect de
-/// desenho DELE); `ethernet` alterna o LINK de fio (`networkctl
-/// up/down <iface>`: o estado administrativo da interface — a regra
-/// 50-elite-network.rules da casa autoriza o wheel na action
-/// org.freedesktop.network1.manage-links, o gesto nunca pede senha).
-/// A INTERFACE nasce do /sys/class/net (leitura direta, zero fork — a
-/// lei E135), a DIREÇÃO do EstadoRede que o daemon publica (conectado
-/// desliga, desconectado liga), e o efeito volta pelo MESMO fio (o
-/// ouvidor iwd/networkd do daemon vê o PropertiesChanged e publica a
-/// mudança REAL no bus.sock — o ícone veste <500ms) com o toast único
-/// `-r 9102` confirmando na tela.
+/// E200 F2 → F4 (1.0-123) — O DIREITO LIGA/DESLIGA A INTERFACE ATIVA (a
+/// diretriz palavra por palavra, a perícia do dump-122 no meio): o alvo
+/// nasce do NÚCLEO PURO `alvo_do_direito` — a INTERFACE ATIVA manda: `wifi`
+/// CONECTADO desliga o RÁDIO (`iwctl device <iface> set-property Powered
+/// off`: a placa física E o LED apagam — a volta religa sozinho nas redes
+/// CONHECIDAS do iwd, o auto-connect de desenho DELE); `ethernet` CONECTADO
+/// derruba o LINK de fio (`networkctl down <iface>`: o estado administrativo
+/// da interface — a regra 50-elite-network.rules da casa autoriza o wheel na
+/// action org.freedesktop.network1.manage-links, o gesto nunca pede senha);
+/// SEM rede nenhuma o direito LIGA o meio SELECIONADO (net-mode persistido —
+/// a preferência do dono decide qual interface acorda). A INTERFACE nasce do
+/// /sys/class/net (leitura direta, zero fork — a lei E135), o efeito volta
+/// pelo MESMO fio (o ouvidor iwd/networkd do daemon vê o PropertiesChanged e
+/// publica a mudança REAL no bus.sock — o ícone veste <500ms; o snapshot
+/// pedido pelo gesto é o CINTO que garante o vestir NA HORA) com o toast
+/// único `-r 9102` confirmando na tela.
 fn alterna_rede(modo: NetMode, rede: EstadoRede) {
-    match modo {
-        NetMode::Wifi => {
+    let alvo = alvo_do_direito(modo, rede);
+    match alvo {
+        AlvoDireito::DerrubarRadio | AlvoDireito::LigarRadio => {
             // o alvo é a interface wl do /sys (sem rádio o toast nomeia
             // a ausência — a casa nunca dispara às cegas)
             let Some(iface) = iface_de_sys(&["wl"]) else {
                 toast_rede("Sem interface Wi-Fi nesta máquina");
                 return;
             };
-            let ligar = rede != EstadoRede::Wifi;
+            let ligar = matches!(alvo, AlvoDireito::LigarRadio);
             let verbo = if ligar { "on" } else { "off" };
             solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo]);
             toast_rede(if ligar {
@@ -1422,14 +1434,14 @@ fn alterna_rede(modo: NetMode, rede: EstadoRede) {
                 "Wi-Fi desativado"
             });
         }
-        NetMode::Cabo => {
+        AlvoDireito::DerrubarCabo | AlvoDireito::LigarCabo => {
             // o alvo é a interface en do /sys (sem porta o toast avisa e
             // o estado NÃO quebra — rig só-Wi-Fi de mesa)
             let Some(iface) = iface_de_sys(&["en", "eth"]) else {
                 toast_rede("Sem interface cabeada nesta máquina");
                 return;
             };
-            let derrubar = rede == EstadoRede::Cabo;
+            let derrubar = matches!(alvo, AlvoDireito::DerrubarCabo);
             let verbo = if derrubar { "down" } else { "up" };
             solta(&["networkctl", verbo, &iface]);
             toast_rede(if derrubar {
@@ -2029,19 +2041,22 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // clique: o botão vive SEMPRE — OFF ícone neutro, ON o .on
             // roxo da folha mestra — e o TOOLTIP carrega a verdade do
             // momento: o dono lê o que o clique vai fazer)
+            // F4 (1.0-123) — O FEEDBACK DE LIGADO/DESLIGADO VESTE NA CARA
+            // (a perícia do dump-122: o ícone 16px em mauve sobre a
+            // obsidiana era quase indistinguível do neutro — a classe
+            // `on` agora acende o ASSENTO INTEIRO pela folha mestra
+            // #gamebtn.on: fundo/borda mauve #cba6f7 + ícone aceso; o
+            // tooltip nasce do NÚCLEO PURO tooltip_jogo — UM juízo, a
+            // UI veste — 'Modo de jogo: ATIVO' vs 'Modo de jogo:
+            // inativo', lê-se de longe)
             let s = st.borrow_mut();
             s.btn_game.set_visible(true);
             if ativa {
                 s.btn_game.add_css_class("on");
-                s.btn_game.set_tooltip_text(Some(
-                    "Modo de jogo ATIVO — clique: desligar (volta ao equilíbrio)",
-                ));
             } else {
                 s.btn_game.remove_css_class("on");
-                s.btn_game.set_tooltip_text(Some(
-                    "Modo de jogo — clique: ligar (performance)",
-                ));
             }
+            veste_tooltip(&s.btn_game, tooltip_jogo(ativa));
         }
         Msg::Bus(cli) => {
             // o fio (re)nasceu: o handle fica com a UI para os pedidos
@@ -2361,6 +2376,21 @@ fn pede_jogo(
 ) {
     if let Some(cli) = bus.borrow().as_ref() {
         let _ = cli.send_req(elite_core::BusReq::Game(verbo));
+    }
+}
+
+/// F4 (1.0-123) — O SNAPSHOT PEDIDO PELO GESTO (o cinto do vestir NA
+/// HORA): o direito da rede muda o chão (networkctl/iwctl) e o fio do
+/// daemon publica o PropertiesChanged logo depois — mas o gesto também
+/// PEDE o frame novo (BusReq::Snapshot → boas-vindas: o daemon re-veste
+/// o estado inteiro no fio): o ícone veste no MESMO segundo mesmo
+/// quando o ouvidor engasga, sem belt de polling nenhum (a rajada de
+/// eventos continua sendo a via de sempre — este pedido é UM tiro por
+/// gesto, idempotente no estado). O handle viaja CLONADO do Arc (a
+/// thread do gesto não carrega Rc nenhum — a lei Send de sempre).
+fn pede_snapshot(cli: &Option<std::sync::Arc<elite_core::bus::BusClient>>) {
+    if let Some(cli) = cli.as_ref() {
+        let _ = cli.send_req(elite_core::BusReq::Snapshot);
     }
 }
 

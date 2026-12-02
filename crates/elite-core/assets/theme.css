@@ -58,6 +58,13 @@
 @define-color elite-off #6c7086;
 @define-color elite-accent #a855f7;
 @define-color elite-accent-strong #cba6f7;
+/* F4 (1.0-123) — O PREENCHIMENTO DO ASSENTO ATIVO (a perícia do
+ * dump-122: o ícone 16px em mauve sobre a obsidiana era quase
+ * indistinguível do neutro — o interruptor do Modo de Jogo não
+ * 'acendia' na prática; o token carrega o preenchimento translúcido
+ * do acento suave para o assento INTEIRO — a disciplina do token
+ * único de R1 segue: só @define-color define, só @elite-* consome). */
+@define-color elite-accent-fill rgba(203, 166, 247, 0.18);
 
 /* ── Barra (craft-bar-rs · layer-shell topo · E151 obsidiana 28px) ──────── */
 #barwindow { background: @elite-bg; }
@@ -141,6 +148,16 @@
  * ícones de Áudio/Mic/Energia no repouso: @elite-text de todos; ON
  * veste o acento pela regra genérica button.on image de sempre) */
 #barbox #gamebtn image { color: @elite-text; }
+/* F4 (1.0-123) — O INTERRUPTOR ACENDE O ASSENTO INTEIRO (a diretriz da
+ * frente 4: o Modo de Jogo ativo veste o mauve #cba6f7 de VERDADE —
+ * preenchimento translúcido + BORDA do acento suave no botão e ícone
+ * branco nítido: lê-se DE LONGE, antes do tooltip; o inativo segue o
+ * neutro @elite-text dos irmãos — os dois estados falam sozinhos). */
+#barbox #gamebtn.on {
+  background: @elite-accent-fill;
+  border: 1px solid @elite-accent-strong;
+}
+#barbox #gamebtn.on image { color: @elite-text-bright; }
 /* E194 T4 — A CONEXÃO ATIVA LÊ-SE NO ÍCONE DA REDE (a diretriz:
  * priorizar a conexão ativa — cabo OU Wi-Fi — com o ícone ILUMINADO em
  * branco quando conectado via cabo, com sinal quando em Wi-Fi e

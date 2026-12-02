@@ -339,32 +339,29 @@ for GF in "$PROFILE/grub/grub.cfg" "$PROFILE/grub/loopback.cfg"; do
     && say "AVISO: bloco archcraftos NÃO removido (padrão upstream mudou?) — conferir"
 done
 
-# ── [6.1d] E150 — O TEMA GRUB DA CASA NA ISO (a pele roxa no boot) ──
+# ── [6.1d] E150 → F4/1.0-123 — O TEMA GRUB DA CASA NA ISO (o AMOLED puro) ──
 #  O menu de boot da ISO era CONSOLE puro (o loadfont do upstream falha:
 #  ${prefix}/fonts/unicode.pf2 nunca existiu na ISO — o if engole e
-#  segue texto). A casa entrega a fonte + o tema archcraft (o MESMO
-#  wallpaper roxo da sessão — o arquivo do skel — e a barra de seleção
-#  #a855f7 decodificada do select_bar.png.b64) em $PROFILE/grub/themes/
-#  archcraft — o mkarchcraftiso copia TODO o $PROFILE/grub/!*.cfg para
-#  /boot/grub da ISO (files_to_copy do _make_bootmode_uefi.grub) — e
-#  veste gfxterm + theme nos cfgs (o serial é re-anexado no MESMO
-#  bloco). O rootfs live ganha /usr/share/grub/themes/archcraft
-#  MATERIALIZADO (wallpaper + barra decodificada — o unpackfs carrega
-#  pro sistema instalado; o elite-install-stage entrega no /boot alvo).
-#  O git fica TEXT-ONLY: o PNG só existe MATERIALIZADO (a mesma escola
-#  do skel wallpaper — UMA fonte binária de sempre).
+#  segue texto). A casa entrega a fonte + o tema archcraft (o fundo
+#  PRETO AMOLED PURO #000000 SEM NENHUM wallpaper da área de trabalho —
+#  a perícia do dump-122: o wallpaper da sessão herdado no boot era
+#  visualmente inadequado; a tipografia Catppuccin Mocha #cdd6f4/#cba6f7
+#  e a barra de seleção #a855f7 decodificada do select_bar.png.b64) em
+#  $PROFILE/grub/themes/archcraft — o mkarchcraftiso copia TODO o
+#  $PROFILE/grub/!*.cfg para /boot/grub da ISO (files_to_copy do
+#  _make_bootmode_uefi.grub) — e veste gfxterm + theme nos cfgs (o
+#  serial é re-anexado no MESMO bloco). O rootfs live ganha
+#  /usr/share/grub/themes/archcraft MATERIALIZADO (barra decodificada —
+#  o unpackfs carrega pro sistema instalado; o elite-install-stage
+#  entrega no /boot alvo). O git fica TEXT-ONLY: o PNG só existe
+#  MATERIALIZADO (a mesma escola de sempre — ZERO binário de wallpaper
+#  no tema do boot: o desktop-image MORRE, o desktop-color manda).
 GRUBTHEME_SRC="elite/airootfs/usr/share/grub/themes/archcraft"
-SKELWALL_SRC="elite/airootfs/etc/skel/.config/labwc/wallpaper.png"
 materializa_tema() {
-  # $1 = dir destino (recebe theme.txt + wallpaper.png + select_bar.png)
+  # $1 = dir destino (recebe theme.txt + select_bar.png — SEM wallpaper)
   local dst="$1"
   mkdir -p "$dst"
   cp -p "$GRUBTHEME_SRC/theme.txt" "$dst/theme.txt"
-  if [[ -f "$SKELWALL_SRC" ]]; then
-    cp -p "$SKELWALL_SRC" "$dst/wallpaper.png"
-  else
-    say "AVISO: wallpaper do skel ausente — o tema veste o desktop-color #11111b"
-  fi
   base64 -d "$GRUBTHEME_SRC/select_bar.png.b64" > "$dst/select_bar.png" 2>/dev/null \
     || say "AVISO: select_bar.png.b64 não decodificou (a barra cai no estilo de cor)"
 }
@@ -395,12 +392,12 @@ if [[ -f "$GRUBTHEME_SRC/theme.txt" && -f /usr/share/grub/unicode.pf2 ]]; then
       feito = 1
     }
     { print }' "$GF" > "$GF.tmp" && mv "$GF.tmp" "$GF"
-    say "grub: tema da casa injetado em $(basename "$GF") (gfxterm + wallpaper roxo + barra #a855f7; o serial re-anexado no mesmo bloco)"
+    say "grub: tema da casa injetado em $(basename "$GF") (gfxterm + AMOLED puro #000000 + barra #a855f7; o serial re-anexado no mesmo bloco)"
   done
 else
   say "AVISO: tema GRUB não injetado (theme.txt do airootfs OU unicode.pf2 do grub ausentes — o menu segue texto)"
 fi
-unset GRUBTHEME_SRC SKELWALL_SRC
+unset GRUBTHEME_SRC
 
 # guarda de sanidade: NENHUMA entrada pode ter sobrado apontando pro kernel
 # stock (ele não existe mais na ISO — boot de entrada órfã = kernel panic)

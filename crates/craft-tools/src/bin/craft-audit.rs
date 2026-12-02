@@ -16,6 +16,7 @@
 //   craft-audit brave-bg <Local State>               — background_mode=false
 //   craft-audit binds-osd <rc.xml>                   — as 5 reescritas E74
 //   craft-audit exec-resolve <menu> <rc> <bindir> <packages> <build.sh>
+//   craft-audit menu-labels <menu.xml>               — os rótulos na ordem (o teto E136 = 20 da F4)
 //
 // Contratos de saída (a suíte e os scripts da casa leem ESTES códigos):
 //   xml/menu/ini/yaml/hello  → 0 válido · 1 inválido
@@ -41,7 +42,8 @@ fn uso() -> String {
   brave-bg <Local State>   background_mode.enabled=false (idempotente)
   binds-osd <rc.xml>        as 5 reescritas E74 (swayosd com fallback)
   exec-resolve <menu> <rc> <bindir> <packages.add> <build.sh>
-                           TODO Execute aponta para binário real"
+                           TODO Execute aponta para binário real
+  menu-labels <menu.xml>   os rótulos na ordem (o teto E136 = 20 da F4)"
         .to_string()
 }
 
@@ -66,6 +68,7 @@ fn main() {
         "brave-bg" => cmd_brave_bg(&resto),
         "binds-osd" => cmd_binds_osd(&resto),
         "exec-resolve" => cmd_exec_resolve(&resto),
+        "menu-labels" => cmd_menu_labels(&resto),
         _ => {
             eprintln!("verbo desconhecido: {verbo}");
             eprintln!("{}", uso());
@@ -90,6 +93,25 @@ fn cmd_le_arquivo(args: &[String], julga: impl Fn(&str) -> bool) -> i32 {
     } else {
         1
     }
+}
+
+// F4 (1.0-123) — os RÓTULOS do menu na ordem (o teto E136 = 20: a suíte
+// lê `LABELS=n` + a lista e aponta o rótulo que passar do teto)
+fn cmd_menu_labels(args: &[String]) -> i32 {
+    let Some(caminho) = args.first() else {
+        eprintln!("uso: menu-labels <menu.xml>");
+        return 2;
+    };
+    let Ok(texto) = std::fs::read_to_string(caminho) else {
+        eprintln!("{caminho}: ilegível/ausente");
+        return 1;
+    };
+    let rotulos = craft_tools::audit::rotulos_menu(&texto);
+    println!("LABELS={}", rotulos.len());
+    for r in &rotulos {
+        println!("{r}");
+    }
+    0
 }
 
 fn cmd_ini(args: &[String]) -> i32 {

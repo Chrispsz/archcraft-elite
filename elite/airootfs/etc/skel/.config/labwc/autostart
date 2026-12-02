@@ -98,8 +98,17 @@ fi
 #     agora nasce no frame 0 do labwc, não na fila do supervisor; o
 #     rc.xml, o craft-update e o pkexec da dose dependem dele no
 #     PRIMEIRO clique — sem motor no meio).
+#     F4/A-3 (1.0-123) — O COMM TRUNCADO DE VERDADE (a perícia do
+#     dump-122: o kernel corta o comm em 15 chars — o do agente é
+#     'lxqt-policykit-' e o pgrep -x do nome INTEIRO nunca casa com
+#     NADA: o guard de era 'via' zero agentes sempre, o agente nascia
+#     em TODO arranque e os órfãos de sessão passada sobreviviam ao
+#     reinício do compositor — o pkexec morria rc=127 sem agente
+#     alcançável). O nome truncado casa com o comm real do /proc; o
+#     elite-daemon session veste o CINTO logo depois (ceifa do órfão
+#     de sessão morta + nascimento de UM quando nenhum fica de pé).
 if command -v lxqt-policykit-agent >/dev/null 2>&1 \
-    && ! pgrep -x lxqt-policykit-agent >/dev/null 2>&1; then
+    && ! pgrep -x lxqt-policykit- >/dev/null 2>&1; then
     lxqt-policykit-agent >/dev/null 2>&1 &
 fi
 

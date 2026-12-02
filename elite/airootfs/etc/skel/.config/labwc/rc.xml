@@ -72,6 +72,13 @@
 <labwc_config>
 
   <core>
+    <!-- F4 (1.0-123) — A DECORAÇÃO GLOBAL É DO SERVIDOR (a diretriz da
+         frente 4: TODOS os programas nascem com a moldura do SISTEMA —
+         inclusive os GTK4/libadwaita (pwvucontrol e cia.) que desenhariam
+         a própria borda CSD: com <decoration>server aqui + o
+         <windowRule serverDecoration="yes" /> no primeiro lugar das
+         windowRules, a moldura é SEMPRE do labwc; a migração dos rigs
+         vivos veste pelo craft-rice/heal-sessao/post-upgrade). -->
     <decoration>server</decoration>
     <!-- Gaps entre janelas/bordas (novo no labwc vs Openbox do criador) -->
     <gap>10</gap>

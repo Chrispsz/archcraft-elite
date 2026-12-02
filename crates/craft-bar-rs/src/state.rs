@@ -496,6 +496,58 @@ pub fn bt_ligado(saida: &str) -> bool {
 //      ouro: nenhum parser vive sem chamador — o rádio do sem fio é o
 //      iwctl D-Bus do iwd, a direção do gesto nasce do EstadoRede).
 
+// ── F4 (1.0-123) — O FEEDBACK VISUAL DO MODO DE JOGO E O ALVO DO ─────
+//      DIREITO DA REDE: os dois juízos que o dump-122 nomeou DIVERGENTES
+//      no uso ao vivo do rig moram AQUI como funções PURAS (a lei do
+//      degrau de sempre: nenhum juízo mora na camada GTK — a UI veste).
+
+/// F4 — O TOOLTIP DO MODO DE JOGO (função PURA, a porta dos testes): a
+/// palavra que o dono lê no hover do assento — ATIVO em CAIXA ALTA
+/// quando o estágio do daemon está vestido de verdade, inativo quando o
+/// equilíbrio segue (a perícia do dump-122: o assento não mudava de cor
+/// nem dava indicativo claro de ligado/desligado — o tooltip agora fala
+/// o estado NA CARA e a classe CSS `on` acende o mauve #cba6f7).
+pub fn tooltip_jogo(ativa: bool) -> &'static str {
+    if ativa {
+        "Modo de jogo: ATIVO — clique: desligar (volta ao equilíbrio) · scroll: perfil de energia"
+    } else {
+        "Modo de jogo: inativo — clique: ligar (performance) · scroll: perfil de energia"
+    }
+}
+
+/// F4 — O ALVO DO CLIQUE DIREITO DA REDE (função PURA, a porta dos
+/// testes): a interface ATIVA manda — conectado pelo CABO o direito
+/// DERRUBA o fio (`networkctl down`), conectado pelo WI-FI desliga O
+/// RÁDIO (`iwctl … Powered off`); SEM rede nenhuma o direito LIGA o
+/// meio SELECIONADO (`net-mode` — a preferência persistida do dono
+/// decide qual interface acorda). A ambiguidade de era morre aqui: o
+/// alvo era o MEIO SELECIONADO (não o CONECTADO) e o gesto ligava um
+/// rádio já ligado — 'nada acontecia' na prática do rig do dump-122,
+/// com o toast jurando Wi-Fi ativado.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AlvoDireito {
+    /// conectado pelo fio: o LINK desce (`networkctl down`).
+    DerrubarCabo,
+    /// conectado pelo rádio: o RÁDIO desliga (`iwctl … Powered off`).
+    DerrubarRadio,
+    /// sem rede e meio selecionado = cabo: o LINK sobe (`networkctl up`).
+    LigarCabo,
+    /// sem rede e meio selecionado = Wi-Fi: o RÁDIO acorda (`iwctl … on`).
+    LigarRadio,
+}
+
+/// F4 — o juízo puro do alvo (ver [`AlvoDireito`]).
+pub fn alvo_do_direito(modo: NetMode, rede: EstadoRede) -> AlvoDireito {
+    match rede {
+        EstadoRede::Cabo => AlvoDireito::DerrubarCabo,
+        EstadoRede::Wifi => AlvoDireito::DerrubarRadio,
+        EstadoRede::Desligado => match modo {
+            NetMode::Cabo => AlvoDireito::LigarCabo,
+            NetMode::Wifi => AlvoDireito::LigarRadio,
+        },
+    }
+}
+
 // ── O JSON MÍNIMO da família (game) ──────────────────────
 
 /// E195-b T2 — O PRIMEIRO DEVICE da saída do `bluetoothctl devices
@@ -744,6 +796,37 @@ mod tests {
 
     // ── E195-b T1 — A REDE INTELIGENTE (o meio selecionado; os testes do
     //      connmanctl de era morreram com o ConnMan — E200 F2) ──────────
+
+    // ── F4 (1.0-123) — O FEEDBACK DO JOGO E O ALVO DO DIREITO (os dois ─
+    //      juízos que o dump-122 nomeou: a regressão vira teste) ────────
+
+    #[test]
+    fn f4_o_tooltip_do_jogo_fala_o_estado_na_cara() {
+        // ATIVO em caixa alta quando vestido; inativo no equilíbrio — o
+        // dono lê o estado no hover, a classe CSS `on` acende o mauve
+        let ligado = tooltip_jogo(true);
+        let parado = tooltip_jogo(false);
+        assert!(ligado.starts_with("Modo de jogo: ATIVO"));
+        assert!(parado.starts_with("Modo de jogo: inativo"));
+        // os dois falam o mapa de gestos (o clique veste o toggle)
+        assert!(ligado.contains("clique"));
+        assert!(parado.contains("clique"));
+    }
+
+    #[test]
+    fn f4_o_direito_da_rede_alveja_a_interface_ativa() {
+        // conectado pelo CABO: o LINK desce (networkctl down) — mesmo com
+        // o meio SELECIONADO sendo Wi-Fi (a ambiguidade de era ligava o
+        // rádio já ligado e 'nada acontecia' no rig do dump-122)
+        assert_eq!(alvo_do_direito(NetMode::Wifi, EstadoRede::Cabo), AlvoDireito::DerrubarCabo);
+        assert_eq!(alvo_do_direito(NetMode::Cabo, EstadoRede::Cabo), AlvoDireito::DerrubarCabo);
+        // conectado pelo WI-FI: o RÁDIO desliga (iwctl Powered off)
+        assert_eq!(alvo_do_direito(NetMode::Cabo, EstadoRede::Wifi), AlvoDireito::DerrubarRadio);
+        assert_eq!(alvo_do_direito(NetMode::Wifi, EstadoRede::Wifi), AlvoDireito::DerrubarRadio);
+        // SEM rede: o direito LIGA o meio SELECIONADO (net-mode decide)
+        assert_eq!(alvo_do_direito(NetMode::Cabo, EstadoRede::Desligado), AlvoDireito::LigarCabo);
+        assert_eq!(alvo_do_direito(NetMode::Wifi, EstadoRede::Desligado), AlvoDireito::LigarRadio);
+    }
 
     #[test]
     fn e195b_o_net_mode_fala_a_gramatica_do_arquivo() {

@@ -61,7 +61,7 @@ file_hasnt "autostart: nenhuma spawn direta de waybar" "$AIROOTFS/etc/skel/.conf
 # o frame 0 nasce de pé por conta própria.
 file_has "autostart: o AMBIENTE no D-Bus antes de tudo (labwc:wlroots da diretriz)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'XDG_CURRENT_DESKTOP=labwc:wlroots'
 file_has "autostart: o swaybg é alicerce de frame 0 (não depende do motor)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'swaybg -m fill'
-file_has "autostart: o agente polkit nasce com guard pgrep (UM só na sessão)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'pgrep -x lxqt-policykit-agent'
+file_has "autostart F4: o agente polkit nasce com guard pgrep do COMM TRUNCADO (UM só na sessão — o kernel corta em 15 chars)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'pgrep -x lxqt-policykit-'
 file_has "autostart: o automount é EVENTO do daemon (E190 T4 — o udiskie APOSENTOU)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'ouvidor UDisks2'
 file_has "autostart: o keyring de sempre (craft-fix-keys)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'craft-fix-keys'
 file_has "autostart: o clipboard de sempre (cliphist)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'cliphist store'
@@ -140,8 +140,19 @@ unset _e200_v
 # O MENU VESTE AS FERRAMENTAS DEDICADAS (entradas curtas ≤ 16 — a lei E136)
 file_has "menu E200: Monitor abre o resources (o retrato GTK4 de processos/memória/GPU)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="resources"'
 file_has "menu E200: Discos abre o gnome-disks (o gerenciador de [extra] — o rótulo curto)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="gnome-disks"'
-file_has "menu E200: Firewall abre o gufw pela porta craft-root-gui (o fio do dono de sempre)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui gufw"'
-file_has "menu E200: Impressoras abre o system-config-printer (a GUI de [extra] da linha de impressão)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="system-config-printer"'
+# F4 (1.0-123) — OS ATALHOS ESPORÁDICOS SAEM do cardápio rápido (os
+# PACOTES seguem no sistema: gufw pela porta craft-root-gui do terminal,
+# system-config-printer pela gaveta — a F4 enxuta o menu de rotina)
+if grep -q 'command="craft-root-gui gufw"' "elite/airootfs/etc/skel/.config/labwc/menu.xml" 2>/dev/null; then
+    t_fail "menu F4: o atalho do Firewall FORA do menu rápido (a porta é o terminal — o menu é de rotina)" "item Firewall ainda no cardápio"
+else
+    t_ok "menu F4: zero atalho Firewall no cardápio rápido (o gufw segue no sistema — a porta craft-root-gui do terminal)"
+fi
+if grep -q 'command="system-config-printer"' "elite/airootfs/etc/skel/.config/labwc/menu.xml" 2>/dev/null; then
+    t_fail "menu F4: o atalho de Impressoras FORA do menu rápido (a porta é a gaveta)" "item Impressoras ainda no cardápio"
+else
+    t_ok "menu F4: zero atalho Impressoras no cardápio rápido (o system-config-printer segue instalado — a gaveta lança)"
+fi
 file_has "menu E200: Scanner abre o simple-scan (a GUI de [extra] com o sane-airscan por trás)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="simple-scan"'
 # O CRAFT-EXTRACT NUNCA MORRE POR DIÁLOGO (a pendência E199 fechada)
 file_has "bin E199 F4: o zenity é OPCIONAL no craft-extract (a extração sem diálogo corre com o log de sempre)" "$AIROOTFS/usr/local/bin/craft-extract" 'TEM_GUI=1'
@@ -469,7 +480,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 122 (elite-system 1.0-122 F3: o scriptlet EXPLÍCITO elite-system.install com a cura de sessão viva no post-upgrade, o áudio Bluetooth com nome próprio + janela de negociação A-5, o censo do dump recortado pelo boot corrente A-2 e a auditoria profunda no binário L-1/L-6; lei E41 no MESMO commit)" "$BS" 'pkgrel=122'
+file_has "build.sh: o pkgrel da dose é 123 (elite-system 1.0-123 F4 — o fechamento UX/UI: o modo de jogo acende o assento na barra e o direito da rede alveja a interface ATIVA com snapshot; o GRUB AMOLED puro sem wallpaper da área de trabalho; o menu enxuto com Monitor de Recursos no teto E136=20; a decoração global SSD migrada; o autostart fóssil pré-marcadores curado; o polkit único pelo comm truncado com o rc=127 do craft-root-gui morto pela causa-raiz; o FORMA-FINAL consolidado — lei E41 no MESMO commit)" "$BS" 'pkgrel=123'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -820,19 +831,25 @@ file_has "pkexec: o elite-gparted é a PONTE FINA do lançador único (E192 — 
 file_has "greeter: o juízo é POR CONTEÚDO (cmp — o SHA único morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cmp -s "$_GREET_SRC" "$_GREET_DST"'
 file_has "greeter: o kde_settings.conf do Bibata viaja no pacote" "$BS" '/usr/local/share/elite/sddm/kde_settings.conf'
 file_has "greeter: a dose entrega o cursor no /etc/sddm.conf.d (preservando o papel do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/sddm.conf.d/kde_settings.conf'
-# O TEMA GRUB DA CASA (a pele roxa no boot — ISO, install e dose; o git
-# TEXT-ONLY: o wallpaper bebe do skel e a barra viaja em base64):
+# O TEMA GRUB DA CASA (F4/1.0-123 — o AMOLED PURO no boot: ISO, install e
+# dose; o git TEXT-ONLY: a barra viaja em base64, ZERO wallpaper):
 file_exists "grub: o theme.txt da casa existe no overlay" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt"
 file_exists "grub: a barra de seleção viaja em base64 (o git text-only)" "elite/airootfs/usr/share/grub/themes/archcraft/select_bar.png.b64"
-file_has "grub: o tema veste o wallpaper da casa e a barra #a855f7" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'selected_item_pixmap_style = "select_bar.png"'
-file_has "grub: a ISO decodifica a barra e bebe o wallpaper do skel" "scripts/apply-overlay.sh" 'base64 -d'
+file_has "grub F4: o fundo é o AMOLED PURO #000000 (desktop-color — zero imagem)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'desktop-color: "#000000"'
+file_has "grub F4: a tipografia Catppuccin Mocha no boot (texto #cdd6f4)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'item_color = "#cdd6f4"'
+file_has "grub F4: o destaque/timeout mauve #cba6f7 (a paleta da casa)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'title-color: "#cba6f7"'
+file_has "grub: a barra de seleção #a855f7 segue (o roxo da casa no boot)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'selected_item_pixmap_style = "select_bar.png"'
+file_has "grub: a ISO decodifica a barra (base64 — o git text-only)" "scripts/apply-overlay.sh" 'base64 -d'
 file_has "grub: a ISO materializa o tema no rootfs do live (unpackfs carrega)" "scripts/apply-overlay.sh" '$PROFILE/airootfs/usr/share/grub/themes/archcraft'
 file_has "grub: o GRUB_DISTRIBUTOR da casa (os títulos batizados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_DISTRIBUTOR="Archcraft ELITE"'
 file_has "grub: o install-stage crava GRUB_THEME+DISTRIBUTOR no primeiro menu" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME='
 file_has "grub: o mestre do tema viaja no pacote (elite/grub)" "$BS" '/usr/local/share/elite/grub/theme.txt'
-file_has "grub: o pacote bebe o wallpaper do skel (UMA fonte binária)" "$BS" '/work/elite/airootfs/etc/skel/.config/labwc/wallpaper.png'
 file_has "grub: a ISO injeta o tema no menu de boot (apply-overlay)" "scripts/apply-overlay.sh" 'themes/archcraft/theme.txt'
 file_has "grub: a dose entrega em /usr/share E /boot/grub/themes" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/boot/grub/themes/archcraft'
+file_has "grub F4: a dose LIMPA o GRUB_BACKGROUND vivo (com backup — nenhum wallpaper declarado no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|'
+file_has "grub F4: a dose REMOVE o wallpaper fóssil dos temas vivos" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'rm -f "${_alvo}/wallpaper.png"'
+file_has "grub F4: a transação ceifa o wallpaper fóssil dos DOIS endereços" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'rm -f /usr/share/grub/themes/archcraft/wallpaper.png'
+file_has "grub F4: o install-stage não carrega wallpaper no primeiro menu" "$AIROOTFS/usr/local/bin/elite-install-stage" 'rm -f "${GRUBDIR}/themes/archcraft/wallpaper.png"'
 # O DUMP SISTÊMICO (a ordem do dono: todos os subsistemas no papel curto):
 file_has "dump: o consumo GLOBAL (free -m parseado nos 6 campos)" "crates/craft-dump-rs/src/lib.rs" 'pub fn parse_free_m'
 file_has "dump: o zramctl vivo no papel" "crates/craft-dump-rs/src/main.rs" 'zramctl'
@@ -1006,7 +1023,7 @@ file_has "suspend: o craft-idle veste o craft-suspend no Suspender agora" "$AIRO
 file_exists "logout: o craft-logout mora na casa" "$AIROOTFS/usr/local/bin/craft-logout"
 file_has "logout: o ORQUESTRADOR cai primeiro (quem respawnava a família)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra elite-daemon'
 file_has "logout: as SUPERFÍCIES caem na ordem (barra e dock)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra craft-bar-rs craft-dock-rs'
-file_has "logout: os AGENTES auxiliares caem no fim (central, OSD, polkit, automount, clipboard, wallpaper)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit-agent udiskie cliphist wl-paste swaybg'
+file_has "logout: os AGENTES auxiliares caem no fim (central, OSD, polkit, automount, clipboard, wallpaper — F4: o comm TRUNCADO do agente casa de verdade)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit- udiskie cliphist wl-paste swaybg'
 file_has "logout: o fóssil de /run é varrido ANTES do labwc --exit" "$AIROOTFS/usr/local/bin/craft-logout" 'exec labwc --exit'
 file_hasnt "logout: o labwc --exit NU não volta ao menu da casa" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="labwc --exit"'
 # 1.0-108 — OS 120 Hz NO ARRANQUE (o craft-display apply NÃO-BLOQUEANTE na
@@ -1664,8 +1681,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar E201: o banner 1.0-121 (a dose viva no papel da barra)" "crates/craft-bar-rs/src/ui.rs" '1.0-121 — a barra EVENT-DRIVEN'
-file_has "bar E201: o VERSION do corpo acompanha a dose" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.121"'
+file_has "bar F4: o banner 1.0-123 (a dose viva no papel da barra — o jogo acende o assento, o direito alveia a interface ATIVA)" "crates/craft-bar-rs/src/ui.rs" '1.0-123 — a barra EVENT-DRIVEN + F4'
+file_has "bar F4: o VERSION do corpo acompanha a dose (1.0.123)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.123"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2019,6 +2036,96 @@ else
     t_fail "dump F3: adotado na lista de residuais" "vazando:$_f3_vaza"
 fi
 unset _f3_res _f3_vaza _f3_nunca
+
+# ══ F4 (1.0-123) — O FECHAMENTO UX/UI & HARDENING (a frente 4 inteira: ══
+#      a barra fala o estado, o boot é AMOLED puro, o menu enxuto, o SSD
+#      global, o autostart fóssil cura SEM marcadores, o polkit é UM só
+#      e o FORMA-FINAL consolida — cada correção vira contrato)
+SKEL_LABWC="elite/airootfs/etc/skel/.config/labwc"
+
+# (a) O PGREP -X DO NOME INTEIRO É VEDADO (a causa-raiz do rc=127 do
+#     dump-122: o comm é TRUNCADO em 15 chars — 'lxqt-policykit-' — e o
+#     nome inteiro nunca casa com NADA; guard às cegas = órfãos eternos)
+if grep -rn 'pgrep -x lxqt-policykit-agent' "$AIROOTFS" 2>/dev/null | head -3 | grep -q .; then
+    t_fail "polkit F4: NENHUM pgrep -x lxqt-policykit-agent na casa (o comm é truncado — nunca casa)" \
+        "$(grep -rn 'pgrep -x lxqt-policykit-agent' "$AIROOTFS" 2>/dev/null | head -2 | tr '\n' ' ')"
+else
+    t_ok "polkit F4: ZERO pgrep -x lxqt-policykit-agent na árvore (o comm truncado 'lxqt-policykit-' é a régua)"
+fi
+file_has "polkit F4: o guard do autostart casa o comm TRUNCADO de verdade" "$SKEL_LABWC/autostart" 'pgrep -x lxqt-policykit-'
+file_has "polkit F4: o logout encerra o agente pelo comm truncado" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit-'
+file_has "polkit F4: o daemon CEIFA os órfãos e garante UM agente (julga_orfao_polkit + garante_agente_polkit)" "crates/elite-daemon/src/supervise.rs" 'fn garante_agente_polkit'
+file_has "polkit F4: o julgamento puro do órfão (sessão × chão — a porta dos testes)" "crates/elite-daemon/src/supervise.rs" 'pub fn julga_orfao_polkit'
+
+# (b) A DECORAÇÃO GLOBAL SSD NO rc.xml (a moldura do SISTEMA em TODOS os
+#     programas — inclusive GTK4/libadwaita como o pwvucontrol)
+file_has "ssd F4: o core do rc.xml declara decoration server" "$SKEL_LABWC/rc.xml" '<decoration>server</decoration>'
+file_has "ssd F4: a windowRule serverDecoration=yes antes das específicas" "$SKEL_LABWC/rc.xml" '<windowRule serverDecoration="yes" />'
+file_has "ssd F4: a migração idempotente no heal (a cirurgia com prova)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_ssd()'
+file_has "ssd F4: a dose chama o heal por home (a migração alcança rigs vivos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite-heal-sessao'
+
+# (c) O MENU ENXUTO ('Monitor de Recursos' · teto E136 = 20 · sem
+#     Firewall/Impressoras · XML íntegro)
+file_has "menu F4: 'Monitor de Recursos' abre o resources (o rótulo de 19 chars)" "$SKEL_LABWC/menu.xml" '<item label="Monitor de Recursos">'
+if grep -qE '<item label="(Firewall|Impressoras)">' "$SKEL_LABWC/menu.xml" 2>/dev/null; then
+    t_fail "menu F4: Firewall/Impressoras FORA do cardápio rápido (os pacotes ficam — só o menu emagrece)" \
+        "$(grep -nE '<item label="(Firewall|Impressoras)"' "$SKEL_LABWC/menu.xml" | head -2)"
+else
+    t_ok "menu F4: zero 'Firewall'/'Impressoras' no menu.xml (a gaveta e o terminal são as portas delas)"
+fi
+# o TETO E136 = 20 caracteres (o rótulo de 19 da F4 comporta; nada passa)
+if [ -n "${ELITE_JUDGE:-}" ]; then
+    _f4_rotulos="$("$ELITE_JUDGE" menu-labels "$SKEL_LABWC/menu.xml" 2>/dev/null || true)"
+    if [ -n "$_f4_rotulos" ] && printf '%s' "$_f4_rotulos" | head -1 | grep -q '^LABELS='; then
+        _f4_total="$(printf '%s\n' "$_f4_rotulos" | head -1 | cut -d= -f2)"
+        _f4_longos="$(printf '%s\n' "$_f4_rotulos" | tail -n +2 | awk 'length($0) > 20' | head -3 | tr '\n' ' ')"
+        if [ -z "$_f4_longos" ]; then
+            t_ok "menu F4: os $_f4_total rótulos respeitam o teto E136 de 20 chars (a lei subiu com o rótulo de 19)"
+        else
+            t_fail "menu F4: rótulos ≤ 20 chars (o teto E136 da F4)" "$_f4_longos"
+        fi
+    else
+        t_skip "menu F4: o teto de rótulos" "o juiz de casa não expôs menu-labels (verbo menu-labels ausente)"
+    fi
+    unset _f4_rotulos _f4_total _f4_longos
+else
+    t_skip "menu F4: o teto de rótulos" "craft-audit ausente no ambiente (cargo fora — juízo do CI)"
+fi
+file_has "menu F4: a migração do mestre enxuto no heal (cura_menu_enxuto)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_menu_enxuto'
+file_has "menu F4: a rede de fósseis do craft-rice ganha a 1.0-122 pré-F4" "$AIROOTFS/usr/local/bin/craft-rice" '8ba9d443f961457f0d82cc23b3beb8fa2666854eaea3aa49b4e0b208c26bd511'
+file_has "ssd F4: a rede de fósseis do rc.xml ganha a 1.0-122 pré-F4" "$AIROOTFS/usr/local/bin/craft-rice" '6c8c5c80f53552287c36a80eade2a58bc235e123cfcf162c4e394e4ecf09b1eb'
+
+# (d) O GRUB SEM WALLPAPER DA ÁREA DE TRABALHO (o AMOLED puro — contratos
+#     no bloco GRUB acima; aqui a PROIBIÇÃO no tema)
+if grep -q 'desktop-image:' "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 2>/dev/null; then
+    t_fail "grub F4: NENHUMA diretiva desktop-image no theme.txt (o wallpaper do desktop não é pele de boot)" \
+        "$(grep -n 'desktop-image:' elite/airootfs/usr/share/grub/themes/archcraft/theme.txt | head -2)"
+else
+    t_ok "grub F4: zero diretiva desktop-image no theme.txt (o fundo é o desktop-color #000000 puro)"
+fi
+if grep -q 'elite/grub/wallpaper.png' "$BS" 2>/dev/null; then
+    t_fail "grub F4: o PACOTE não embarca wallpaper no tema (zero binário de boot)" \
+        "$(grep -n 'elite/grub/wallpaper.png' "$BS" | head -2)"
+else
+    t_ok "grub F4: o build.sh NÃO embarca wallpaper.png no pacote do tema"
+fi
+
+# (e) O MODO DE JOGO E A REDE NA BARRA (a classe CSS ativa + os handlers)
+file_has "bar F4: o tooltip do jogo nasce do NÚCLEO PURO (tooltip_jogo)" "crates/craft-bar-rs/src/ui.rs" 'tooltip_jogo(false)'
+file_has "bar F4: o fio GameMode veste a classe on e o tooltip do núcleo" "crates/craft-bar-rs/src/ui.rs" 'veste_tooltip(&s.btn_game, tooltip_jogo(ativa))'
+file_has "bar F4: a folha mestra acende o ASSENTO inteiro do gamebtn.on" "crates/elite-core/assets/theme.css" '#barbox #gamebtn.on {'
+file_has "bar F4: o daemon PUBLICA o GameMode após o verbo (o cinto do estado)" "crates/elite-daemon/src/nucleo.rs" 'pub_bus(&BusMsg::GameMode'
+file_has "bar F4: o alvo do direito nasce do NÚCLEO PURO (alvo_do_direito)" "crates/craft-bar-rs/src/ui.rs" 'let alvo = alvo_do_direito(modo, rede);'
+file_has "bar F4: o gesto do direito pede o SNAPSHOT (o ícone veste na hora)" "crates/craft-bar-rs/src/ui.rs" 'fn pede_snapshot'
+file_has "bar F4: o direito do wifi desliga o RÁDIO pelo iwctl (set-property Powered)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo])'
+file_has "bar F4: o direito do cabo derruba o LINK pelo networkctl (up/down)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["networkctl", verbo, &iface])'
+
+# (f) O AUTOSTART FÓSSIL CURA SEM MARCADORES (a perícia do dump-122: o
+#     corpo pré-E146 que nenhum juízo de era via) + O FORMA-FINAL CONSOLIDADO
+file_has "autostart F4: o juízo do fóssil PRÉ-MARCADORES no heal" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'fóssil PRÉ-MARCADORES'
+file_has "root-gui F4: o DBUS_SESSION_BUS_ADDRESS viaja no pkexec (socket vivo)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'DBUS_SESSION_BUS_ADDRESS=$DBUS_ADDR'
+file_has "root-gui F4: o xhost com RETRY da credencial (a ponte do root)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'DISPLAY="$DISP" XAUTHORITY="$_xh_xa"'
+file_has "forma F4: o FORMA-FINAL.md consolida as frentes 1 a 4" "docs/FORMA-FINAL.md" 'F4 (1.0-123)'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

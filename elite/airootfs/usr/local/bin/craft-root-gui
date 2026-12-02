@@ -40,6 +40,18 @@
 # foi FECHADO (escolha do dono — silêncio, E150). Só erro REAL gera
 # notificação (notify-send — a central swaync veste) e papel.
 #
+# F4 (1.0-123) — A CURA DO rc=127 DO DUMP-122 (`cmd=gufw rc=127 ·
+# display=:1 · xauth=nenhum`): a causa-raiz era o AGENTE POLKIT — o
+# comm do lxqt-policykit-agent é TRUNCADO pelo kernel em 15 chars e o
+# `pgrep -x` do nome inteiro nunca via NENHUM (guard do autostart e
+# logout às cegas: órfãos de sessão passada acumulavam entre reinícios
+# do compositor e o pkexec morria 127 sem agente ALCANÇÁVEL — a cura
+# veste o comm truncado no autostart/craft-logout E a ceifa+nascimento
+# no elite-daemon session). AQUI o cinto do lançador: o xhost
+# +si:localuser:root com RETRY da credencial quando o Xwayland está
+# ativo, o DBUS_SESSION_BUS_ADDRESS viajando com o SOCKET VIVO do dono
+# e o alvo resolvido por CAMINHO ABSOLUTO antes do pkexec.
+#
 # uso:      craft-root-gui <cmd> [args…] — a senha é pedida UMA vez (polkit)
 # ex.:      craft-root-gui gparted        (o que o gparted.desktop chama)
 # bin:      /usr/local/bin/craft-root-gui
@@ -174,8 +186,41 @@ fi
 # idempotente por natureza e best-effort calado: sem o xhost no sistema a
 # ponte segue pelo cookie XAUTHORITY (a segunda pele de sempre)). NUNCA
 # `+all`: root é confiável, o resto do mundo não (SI:localuser, sem rede).
+# F4 (1.0-123) — O XHOST GARANTIDO QUANDO O XWAYLAND ESTÁ ATIVO (a
+#      perícia do rc=127 do dump-122: `display=:1 · xauth=nenhum` — sem
+#      cookie no chão, o xhost é a ÚNICA ponte do root no display do
+#      dono; o comando agora TENTA DUAS VEZES, a 2ª com o XAUTHORITY
+#      achado ao lado — o Xwayland do labwc às vezes pede a credencial
+#      para o PRÓPRIO dono listar a ACL — e a falha deixa VOZ no
+#      bars.log quando nenhuma via veste: o rc=127 de era era mudo).
 if command -v xhost >/dev/null 2>&1; then
-    DISPLAY="$DISP" xhost +si:localuser:root >/dev/null 2>&1 || true
+    _xh_ok=0
+    DISPLAY="$DISP" xhost +si:localuser:root >/dev/null 2>&1 && _xh_ok=1
+    if [ "$_xh_ok" -ne 1 ]; then
+        # a 2ª tentativa com a credencial do dono ao lado (o cookie do
+        # Xwayland — quando existe): best-effort calado de sempre
+        _xh_xa="${XAUTHORITY:-}"
+        if [ -z "$_xh_xa" ]; then
+            _xh_rt="${XDG_RUNTIME_DIR:-/run/user/$(id -u 2>/dev/null || echo 0)}"
+            for _xh_cand in "$HOME/.Xauthority" "$_xh_rt/.Xauthority" "$_xh_rt"/.Xauthority-*; do
+                [ -f "$_xh_cand" ] && { _xh_xa="$_xh_cand"; break; }
+            done
+            unset _xh_rt
+        fi
+        if [ -n "$_xh_xa" ]; then
+            DISPLAY="$DISP" XAUTHORITY="$_xh_xa" \
+                xhost +si:localuser:root >/dev/null 2>&1 && _xh_ok=1
+        fi
+    fi
+    if [ "$_xh_ok" -ne 1 ]; then
+        # o papel da ponte: quem lê o bars.log sabe POR QUE o root não
+        # abriu (a casa nunca morre calada)
+        _xh_bl="${XDG_CACHE_HOME:-$HOME/.cache}/elite/bars.log"
+        ( mkdir -p "${_xh_bl%/*}" 2>/dev/null
+          printf '[%s] craft-root-gui: xhost +si:localuser:root não vestiu (display=%s) — a ponte do root depende do cookie XAUTHORITY\n' \
+              "$(date '+%F %T')" "$DISP" >>"$_xh_bl" ) 2>/dev/null || true
+    fi
+    unset _xh_ok _xh_xa _xh_cand _xh_bl
 fi
 
 # ── O XAUTHORITY: a credencial do USUÁRIO que o root vai vestir ───────────
@@ -216,10 +261,23 @@ set -- "$ALVO" "$@"
 [ -n "$XA" ]                   && set -- "XAUTHORITY=$XA" "$@"
 [ -n "$DISP" ]                 && set -- "DISPLAY=$DISP" "$@"
 [ -n "$WAYL" ]                 && set -- "WAYLAND_DISPLAY=$WAYL" "$@"
+# F4 (1.0-123) — O BUS DA SESSÃO VIAJA INTEIRO (a perícia do rc=127 do
+# dump-122: o pkexec entrega o env LIMPO e o DBUS_SESSION_BUS_ADDRESS
+# faltava — apps root que falam D-Bus nasciam SURDOS na sessão; o
+# endereço só entra com o SOCKET VIVO no runtime, a MESMA régua do
+# WAYLAND_DISPLAY: o nome sozinho não é prova, o socket no chão é)
+DBUS_ADDR="${DBUS_SESSION_BUS_ADDRESS:-}"
+if [ -n "$DBUS_ADDR" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] \
+   && [ "${DBUS_ADDR#unix:path=}" != "$DBUS_ADDR" ] \
+   && [ ! -S "${DBUS_ADDR#unix:path=}" ]; then
+    DBUS_ADDR=""
+fi
+[ -n "$DBUS_ADDR" ]            && set -- "DBUS_SESSION_BUS_ADDRESS=$DBUS_ADDR" "$@"
 set -- "GDK_BACKEND=x11" "$@"
 [ -n "${XDG_SESSION_TYPE:-}" ] && set -- "XDG_SESSION_TYPE=$XDG_SESSION_TYPE" "$@"
 [ -n "${XDG_RUNTIME_DIR:-}" ]  && set -- "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "$@"
 set -- env "$@"
+unset DBUS_ADDR
 
 # ── A CHAMADA: ESPERA o rc — o clique nunca é mudo (feedback só no erro
 # REAL; 126 = o dono fechou o diálogo = escolha, silêncio — E150). O

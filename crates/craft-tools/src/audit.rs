@@ -160,6 +160,38 @@ fn texto_evento_sujo(t: &[u8]) -> bool {
     !t.iter().all(|&b| b.is_ascii_whitespace() || b == 0x0d || b == 0x0a || b == 0x09)
 }
 
+/// F4 (1.0-123) — OS RÓTULOS DO MENU (o teto E136 = 20 caracteres: a
+/// função PURA devolve TODO `label` de `<item>`/`<menu>` na ordem do
+/// arquivo — a porta dos testes e o verbo `menu-labels` do juiz de casa;
+/// o teto SUBIU de 16 para 20 na frente 4 para comportar o 'Monitor de
+/// Recursos' de 19 chars — o contrato da porteira conta cada rótulo).
+pub fn rotulos_menu(texto: &str) -> Vec<String> {
+    use quick_xml::events::Event;
+    let mut leitor = quick_xml::Reader::from_str(texto);
+    leitor.config_mut().trim_text(false);
+    let mut buf = Vec::new();
+    let mut rotulos = Vec::new();
+    loop {
+        match leitor.read_event_into(&mut buf) {
+            Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
+                let nome = e.name();
+                if nome.as_ref() == b"item" || nome.as_ref() == b"menu" {
+                    for a in e.attributes().flatten() {
+                        if a.key.as_ref() == b"label" {
+                            if let Ok(v) = a.unescape_value() {
+                                rotulos.push(v.into_owned());
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(Event::Eof) => return rotulos,
+            Err(_) => return rotulos, // parse quebrado: o que deu (o juiz de XML veste antes)
+            _ => {}
+        }
+    }
+}
+
 // ── INI: a lição E137 + o estrito do fuzzel.ini ──────────────────────────
 
 /// Julga um INI no espírito do configparser: seções `[nome]`, `chave =
@@ -750,6 +782,29 @@ mod tests {
         assert!(!menu_sem_orfao("<menu><item /></menu> órfão")); // el.tail sujo
         assert!(!menu_sem_orfao("<menu><![CDATA[x]]></menu>")); // CDATA é texto
         assert!(!menu_sem_orfao("<menu><item")); // quebrado nem chega a ser menu
+    }
+
+    // ── F4 (1.0-123) — O TETO E136 = 20 (o rótulo de 19 comporta; a ──────
+    //      regressão vira teste: o menu-labels do juiz conta cada rótulo)
+
+    #[test]
+    fn f4_os_rotulos_do_menu_saem_na_ordem_e_completos() {
+        let xml = "<openbox_menu>\
+             <menu id=\"root-menu\" label=\"Raiz\">\
+             <item label=\"Monitor de Recursos\"><action name=\"Execute\" command=\"resources\" /></item>\
+             <item label=\"Discos\" />\
+             <menu id=\"sub\" label=\"Captura de tela\" />\
+             </menu></openbox_menu>";
+        let rotulos = rotulos_menu(xml);
+        assert_eq!(rotulos, vec!["Raiz", "Monitor de Recursos", "Discos", "Captura de tela"]);
+        // o rótulo de 19 da F4 veste o teto NOVO; nada passa de 20
+        assert_eq!("Monitor de Recursos".chars().count(), 19);
+        assert!(rotulos.iter().all(|r| r.chars().count() <= 20));
+        // um rótulo de 21 é réu do teto (o juiz da porteira aponta)
+        assert!("Um rótulo bem comprido demais!!".chars().count() > 20);
+        // sem label: lista vazia; parse quebrado: o que deu
+        assert!(rotulos_menu("<menu><item /></menu>").is_empty());
+        assert_eq!(rotulos_menu("<menu><item label=\"A\">").len(), 1);
     }
 
     #[test]

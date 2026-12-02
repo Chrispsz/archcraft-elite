@@ -1,31 +1,33 @@
-# Archcraft ELITE — tema GRUB da casa (E150 · a pele roxa no boot)
+# Archcraft ELITE — tema GRUB da casa (E150 · F4/1.0-123 — o AMOLED puro)
 # ─────────────────────────────────────────────────────────────────────────
-# O fundo cinza do tema upstream morre: o wallpaper escuro/roxo da casa
-# (a MESMA onda de seda da sessão — o arquivo do skel, entregue pelos
-# veículos da casa; o GRUB estica o desktop-image por default, o 16:9
-# nativo cobre a tela) veste o menu de boot. A barra de seleção é o
-# roxo oficial #a855f7 com a borda #cba6f7 (select_bar.png — styled box
-# 9-slice: o centro uniforme estica limpo; o PNG viaja como
-# select_bar.png.b64 e cada veículo decodifica com o base64 -d do
-# coreutils — o git da casa fica TEXT-ONLY). Sem pixmap de janela: o
-# menu é transparente sobre o wallpaper (o peso do tema é O wallpaper).
+# O WALLPAPER DA ÁREA DE TRABALHO SAI DO BOOT (a perícia do dump-122: o
+# grub-mkconfig da 1.0-122 herdou o wallpaper da sessão como fundo do
+# menu de boot — visualmente inadequado para a tela de arranque). O GRUB
+# da casa veste visual próprio MINIMALISTA: fundo preto AMOLED PURO
+# (#000000 — NENHUM desktop-image, NENHUM GRUB_BACKGROUND: o wallpaper
+# do desktop NÃO é pele de boot), tipografia limpa Catppuccin Mocha —
+# texto #cdd6f4, destaque/timeout #cba6f7 (mauve), título da casa em
+# mauve). A barra de seleção segue o roxo oficial #a855f7 com a borda
+# #cba6f7 (select_bar.png — styled box 9-slice: o centro uniforme
+# estica limpo; o PNG viaja como select_bar.png.b64 e cada veículo
+# decodifica com o base64 -d do coreutils — o git da casa fica
+# TEXT-ONLY). O peso do tema é a TIPOGRAFIA: preto puro + roxo.
 #
 # GRUB_DISTRIBUTOR="Archcraft ELITE" (cravado no /etc/default/grub pela
 # dose) é quem batiza os títulos gerados — o theme.txt não mexe neles.
 # As fontes são o "Unknown Regular" do unicode.pf2 (o que o grub-mkconfig
 # carrega com GRUB_THEME — nada de DejaVu que o boot não tem garantido).
 
-# o fundo da casa
-desktop-image: "wallpaper.png"
-desktop-color: "#11111b"
+# o fundo da casa: AMOLED PURO (zero imagem — desktop-color manda)
+desktop-color: "#000000"
 terminal-font: "Unknown Regular 16"
 
-# o título da casa (Mauve da paleta oficial — contraste medido sobre a onda)
+# o título da casa (Mauve da paleta oficial — contraste AAA sobre o preto)
 title-text: "Archcraft ELITE"
 title-color: "#cba6f7"
 title-font: "Unknown Regular 16"
 
-# o menu de boot: itens nítidos, seleção roxa
+# o menu de boot: itens nítidos, seleção roxa (texto da casa #cdd6f4)
 + boot_menu {
     left = 18%
     width = 64%

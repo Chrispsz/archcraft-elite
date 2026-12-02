@@ -150,7 +150,13 @@
          'Atualizar' (9) e 'Limpeza' (7): o menu alinha, nada
          quebra linha, o dono lê a ação de uma vez (a lista E133/E134
          ratificou os NOMES — a PARTE 2/2 aperta o TETO; o contrato da
-         suíte conta cada rótulo ≤16). -->
+         suíte conta cada rótulo).
+         F4 (1.0-123) — O TETO SOBE PARA 20: a diretriz da frente 4
+         renomeia 'Monitor' para 'Monitor de Recursos' (19 chars — o
+         rótulo autoexplicativo que o dono pediu) e o teto E136 acompanha:
+         rótulos de no máximo 20 CARACTERES por item (o contrato da suíte
+         conta cada rótulo ≤20; a LEI segue a mesma — inteiro, sem quebra,
+         sem recorte no cap do menu). -->
     <!-- 2.0 — AS JANELAS NATIVAS: o foot -e sai da porta do dono (a
          diretriz E149: atualizar, limpar e ajudar são EXECUÇÃO DIRETA
          no terminal (foot -e dispara a tarefa na hora; o motor é o
@@ -202,23 +208,24 @@
     <item label="Telas">
       <action name="Execute" command="wdisplays" />
     </item>
-    <!-- E200 F3 — AS FERRAMENTAS DEDICADAS DA FORMA FINAL (o menu de
-         AÇÕES DE SISTEMA ganha os verbos de hardware que a casa não
-         reescreve: pacotes maduros de [extra], Wayland-nativos, sob
-         demanda, zero daemon; o rótulo veste a LEI DOS 16 de sempre
-         e o craft-root-gui veste a política do firewall com o fio
-         do dono de sempre) -->
-    <item label="Monitor">
+    <!-- E200 F3 → F4 (1.0-123) — AS FERRAMENTAS DEDICADAS DA FORMA FINAL
+         (o menu de AÇÕES DE SISTEMA ganha os verbos de hardware que a
+         casa não reescreve: pacotes maduros de [extra], Wayland-nativos,
+         sob demanda, zero daemon; o rótulo veste a LEI DOS 20 — o teto
+         E136 SOBE de 16 para 20 caracteres para comportar 'Monitor de
+         Recursos', o rótulo de 19 chars que a diretriz da frente 4
+         pediu: 'Monitor' era ambíguo demais para o dono que procura o
+         retrato de processos/memória/GPU). O 'Firewall' e as
+         'Impressoras' SAEM do menu rápido do botão direito (a diretriz
+         F4: atalhos esporádicos, portas de uso raro que poluem o
+         cardápio de rotina — os PACOTES seguem no sistema: gufw pela
+         porta craft-root-gui do terminal, system-config-printer pelo
+         lançador da gaveta; o menu fica os VERBOS DE TODO DIA). -->
+    <item label="Monitor de Recursos">
       <action name="Execute" command="resources" />
     </item>
     <item label="Discos">
       <action name="Execute" command="gnome-disks" />
-    </item>
-    <item label="Firewall">
-      <action name="Execute" command="craft-root-gui gufw" />
-    </item>
-    <item label="Impressoras">
-      <action name="Execute" command="system-config-printer" />
     </item>
     <item label="Scanner">
       <action name="Execute" command="simple-scan" />

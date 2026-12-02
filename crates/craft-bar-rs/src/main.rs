@@ -73,7 +73,7 @@ use std::path::PathBuf;
 
 /// A versão do corpo (a dose E140 — o waybar 0.16 foi o último
 /// motor alheio da top bar da casa).
-pub const VERSION: &str = "1.0.121";
+pub const VERSION: &str = "1.0.123";
 
 // ── os caminhos da casa (os MESMOS lugares da família elite/) ──────────
 

@@ -1651,17 +1651,25 @@ if [ "${_grub_mudou:-0}" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     fi
 fi
 
-# ── E150 — O TEMA GRUB DA CASA NOS RIGS VIVOS (a ordem do dono, base
-#      1.0-98: o menu de boot cinza do tema upstream veste o wallpaper
-#      escuro/roxo da casa com a barra de seleção #a855f7): o MESTRE
-#      viaja no pacote (/usr/local/share/elite/grub/ — a mesma escola
-#      do greeter) e a dose entrega em DOIS endereços —
-#      /usr/share/grub/themes/archcraft (o estado do sistema que o
-#      grub-mkconfig lê pelo GRUB_THEME) E /boot/grub/themes/archcraft
-#      (a cópia do menu de boot — o GRUB lê do /boot no arranque).
-#      GRUB_DISTRIBUTOR="Archcraft ELITE" batiza os títulos gerados. O
-#      grub-mkconfig SÓ roda quando algo MUDOU de verdade (a lei E130 —
-#      sem rebuild fantasma).
+# ── E150 → F4/1.0-123 — O TEMA GRUB DA CASA NOS RIGS VIVOS (o AMOLED ──
+#      puro: a perícia do dump-122 fotografou o grub-mkconfig da 1.0-122
+#      herdando o WALLPAPER DA ÁREA DE TRABALHO como fundo do menu de
+#      boot — visualmente inadequado para a tela de arranque. O GRUB da
+#      casa veste visual próprio MINIMALISTA: fundo preto AMOLED PURO
+#      #000000 (desktop-color NO theme.txt — NENHUM desktop-image, o
+#      wallpaper.png FÓSSIL dos temas vivos é REMOVIDO nos DOIS
+#      endereços) com a tipografia Catppuccin Mocha (#cdd6f4 texto ·
+#      #cba6f7 destaque/timeout) e a barra de seleção #a855f7: o MESTRE
+#      viaja no pacote (/usr/local/share/elite/grub/ — theme.txt +
+#      select_bar.png, ZERO wallpaper) e a dose entrega em DOIS
+#      endereços — /usr/share/grub/themes/archcraft (o estado do
+#      sistema que o grub-mkconfig lê pelo GRUB_THEME) E
+#      /boot/grub/themes/archcraft (a cópia do menu de boot — o GRUB lê
+#      do /boot no arranque). O GRUB_BACKGROUND do /etc/default/grub é
+#      LIMPO (linha comentada — nenhum wallpaper declarado por fora) e
+#      o GRUB_DISTRIBUTOR="Archcraft ELITE" batiza os títulos gerados.
+#      O grub-mkconfig SÓ roda quando algo MUDOU de verdade (a lei E130
+#      — sem rebuild fantasma).
 _GRUBTHEME_SRC="/usr/local/share/elite/grub"
 _GRUBTHEME_DST="/usr/share/grub/themes/archcraft"
 _grub_tema_mudou=0
@@ -1671,23 +1679,29 @@ if [ -f "${_GRUBTHEME_SRC}/theme.txt" ]; then
         [ -f "${_GRUBTHEME_SRC}/theme.txt" ] || return 1
         mkdir -p "$_alvo" 2>/dev/null || return 1
         _diff=0
-        for _peca in theme.txt wallpaper.png select_bar.png; do
+        for _peca in theme.txt select_bar.png; do
             [ -f "${_GRUBTHEME_SRC}/$_peca" ] || continue
             if ! cmp -s "${_GRUBTHEME_SRC}/$_peca" "${_alvo}/$_peca" 2>/dev/null; then
                 _diff=1
                 cp -p "${_GRUBTHEME_SRC}/$_peca" "${_alvo}/$_peca" 2>/dev/null || true
             fi
         done
+        # F4 — o WALLPAPER FÓSSIL da era E150 sai do tema (o desktop-image
+        # morreu no mestre: quem o carrega no disco é fóssil da dose
+        # passada — a saída dele é mudança de PRAÇA: o mkconfig re-roda)
+        if [ -f "${_alvo}/wallpaper.png" ]; then
+            rm -f "${_alvo}/wallpaper.png" 2>/dev/null && _diff=1
+        fi
         [ "$_diff" = 1 ]
     }
     if _entregar_tema "$_GRUBTHEME_DST"; then
-        tlog "grub: tema da casa entregue em $_GRUBTHEME_DST (wallpaper roxo + barra #a855f7)"
+        tlog "grub: tema da casa entregue em $_GRUBTHEME_DST (AMOLED puro #000000 + Catppuccin Mocha + barra #a855f7 — F4)"
         _grub_tema_mudou=1
     fi
     # o /boot/grub (a cópia que o menu de boot lê — só quando o /boot é
     # gravável pela dose; montagem separada sem permissão é pulo honesto)
     if [ -d /boot/grub ] && _entregar_tema /boot/grub/themes/archcraft; then
-        tlog "grub: tema da casa entregue em /boot/grub/themes/archcraft (a cópia do menu de boot)"
+        tlog "grub: tema da casa entregue em /boot/grub/themes/archcraft (a cópia do menu de boot — AMOLED puro)"
         _grub_tema_mudou=1
     fi
     # os TOKENS do /etc/default/grub (GRUB_THEME + GRUB_DISTRIBUTOR)
@@ -1695,6 +1709,16 @@ if [ -f "${_GRUBTHEME_SRC}/theme.txt" ]; then
     if ! grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
         printf 'GRUB_THEME="/usr/share/grub/themes/archcraft/theme.txt"\n' >> /etc/default/grub
         tlog "grub: GRUB_THEME cravado (o mkconfig nasce com a pele da casa)"
+        _grub_tema_mudou=1
+    fi
+    # F4 — O GRUB_BACKGROUND LIMPO (a diretriz da frente: nenhum
+    # wallpaper da área de trabalho declarado no boot — a linha viva de
+    # era é COMENTADA com backup no mesmo gesto; mudou de verdade =
+    # rebuild no mesmo fôlego, a lei E130 de sempre)
+    if grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null; then
+        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
+        sed -i 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|' /etc/default/grub
+        tlog "grub: GRUB_BACKGROUND limpo (o boot da casa é AMOLED puro — nenhum wallpaper da área de trabalho no menu; F4)"
         _grub_tema_mudou=1
     fi
     if grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub 2>/dev/null; then
@@ -1711,7 +1735,7 @@ if [ -f "${_GRUBTHEME_SRC}/theme.txt" ]; then
     fi
     if [ "$_grub_tema_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
         if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
-            tlog "grub: grub-mkconfig rodou com a pele nova (o menu roxo vale no PRÓXIMO boot)"
+            tlog "grub: grub-mkconfig rodou com a pele nova (o menu AMOLED puro vale no PRÓXIMO boot)"
         else
             tlog "grub: grub-mkconfig falhou (o tema e os tokens ficaram — o próximo tune/primeiro boot re-tenta)"
         fi
