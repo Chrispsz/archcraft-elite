@@ -95,6 +95,13 @@ pub struct AudioState {
     pub sink_name: Option<String>,
     /// o HDMI sem alto-falante cedeu para a analógica (marcador E140)
     pub analog_preferred: bool,
+    /// 1.0-122 F3 (A-5) — o default é sink BLUETOOTH (bluez_output.*):
+    /// o rádio NUNCA veste o rótulo "analógica prioritária" (o dump-121
+    /// fotografou 'saída HB200 (61 · analógica prioritária)' — o
+    /// fone BT não é fio nenhum); serde default false = o daemon velho
+    /// sem o campo segue cruzando o fio
+    #[serde(default)]
+    pub sink_bluetooth: bool,
 }
 
 /// Mídia: o player MPRIS ativo (a barra v2 escuta PropertiesChanged —
@@ -329,11 +336,35 @@ mod tests {
             source_volume: 62,
             sink_name: Some("Starship/Matisse HD Audio Controller".into()),
             analog_preferred: true,
+            sink_bluetooth: false,
         };
         let msg = BusMsg::Audio(audio.clone());
         let json = serde_json::to_string(&msg).unwrap();
         let back: BusMsg = serde_json::from_str(&json).unwrap();
         assert_eq!(back, msg);
+
+        // 1.0-122 F3 (A-5) — o rádio no fio: o fone BT veste o próprio
+        // rótulo e o JSON VELHO (sem o campo) segue parseando — o
+        // serde default carrega o daemon de era cruzando o fio novo
+        let bt = AudioState {
+            sink_volume: 61,
+            sink_muted: false,
+            source_muted: false,
+            source_volume: 0,
+            sink_name: Some("HB200".into()),
+            analog_preferred: false,
+            sink_bluetooth: true,
+        };
+        let msg_bt = BusMsg::Audio(bt);
+        let json_bt = serde_json::to_string(&msg_bt).unwrap();
+        let back_bt: BusMsg = serde_json::from_str(&json_bt).unwrap();
+        assert_eq!(back_bt, msg_bt);
+        // o papel de era (sem sink_bluetooth) ainda cruza o fio (a tag
+        // "t":"audio" é a língua do bus — o campo novo carrega o default)
+        let json_velho = r#"{"t":"audio","sink_volume":61,"sink_muted":false,"source_muted":false,"source_volume":0,"sink_name":"HB200","analog_preferred":false}"#;
+        let era: BusMsg = serde_json::from_str(json_velho).unwrap();
+        let BusMsg::Audio(a) = era else { panic!("era") };
+        assert!(!a.sink_bluetooth, "o JSON de era carrega o default (false) sem quebrar");
 
         let win = WindowInfo {
             id: 10,

@@ -184,6 +184,124 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
     }
 
     #[test]
+    fn f3_a2_o_censo_do_swaync_e_recortado_do_boot_corrente() {
+        // A FOTO DO DUMP-121: 7 mortes de 27-28/nov no arquivo + o boot
+        // corrente LIMPO — o censo de arquivo inteiro jurava "7 no boot";
+        // o recorte do MARCADOR devolve o ZERO do boot vivo
+        let boot_vivo = "aaaa1111-2222-3333-4444-555566667777";
+        let boot_velho = "zzzz9999-8888-7777-6666-555544443333";
+        let mut papel = String::new();
+        // a história de 27-28/nov (o boot VELHO com as 7 mortes de era)
+        papel.push_str(&format!(
+            "elite-daemon session: boot {boot_velho} — o papel do boot corrente começa aqui (F3 A-2)\n"
+        ));
+        for _ in 0..7 {
+            papel.push_str("elite-daemon supervise: swaync SAIU signal: 15 (SIGTERM) (viveu 129s) — relança em 4s\n");
+        }
+        // o boot CORRENTE: marcador vivo + sessão limpa
+        papel.push_str(&format!(
+            "elite-daemon session: boot {boot_vivo} — o papel do boot corrente começa aqui (F3 A-2)\n"
+        ));
+        papel.push_str("elite-daemon supervise: swaync SAIU exit status: 0 (viveu 9000s) — relança em 2s\n");
+        assert_eq!(swaync_sigterm_reinicios_do_boot(&papel, boot_vivo), Some(0),
+            "o boot corrente LIMPO devolve ZERO (as 7 de era ficam no histórico, FORA do censo)");
+        // o boot VELHO conta as DELE no recorte LINEAR (a fronteira é o
+        // boot_id — a história de era é a prova forense que segue viva)
+        assert_eq!(swaync_sigterm_reinicios_do_boot(&papel, boot_velho), Some(7),
+            "o recorte do boot VELHO conta as 7 de era (a perícia de história segue viva)");
+        // a morte NO boot corrente conta
+        papel.push_str("elite-daemon supervise: swaync SAIU signal: 15 (SIGTERM) (viveu 10s) — relança em 2s\n");
+        assert_eq!(swaync_sigterm_reinicios_do_boot(&papel, boot_vivo), Some(1),
+            "a morte DEPOIS do marcador do boot vivo é a única que conta");
+        assert_eq!(swaync_sigterm_reinicios_do_boot(&papel, boot_velho), Some(8),
+            "o arquivo é LINEAR: o recorte do boot velho vê até o fim do papel");
+        // papel de era (sem marcador): None honesto — quem chama nomeia
+        assert_eq!(swaync_sigterm_reinicios_do_boot("swaync SAIU signal: 15 (SIGTERM)", boot_vivo), None,
+            "sem marcador o papel não inventa fronteira");
+        assert_eq!(swaync_sigterm_reinicios_do_boot("", boot_vivo), None);
+    }
+
+    #[test]
+    fn f3_a5_o_rotulo_do_audio_do_fio_distingue_o_radio() {
+        use elite_core::AudioState;
+        let base = |bt: bool, an: bool| AudioState {
+            sink_volume: 61,
+            sink_muted: false,
+            source_muted: false,
+            source_volume: 0,
+            sink_name: Some("HB200".into()),
+            analog_preferred: an,
+            sink_bluetooth: bt,
+        };
+        // A FOTO DO DUMP-121: 'saída HB200 (61 · analógica prioritária)'
+        // — o fone BT com o rótulo do fio; agora o rádio veste o NOME
+        assert_eq!(rotulo_audio(&base(true, true)), " · Bluetooth");
+        assert_eq!(rotulo_audio(&base(true, false)), " · Bluetooth");
+        assert_eq!(rotulo_audio(&base(false, true)), " · analógica prioritária");
+        assert_eq!(rotulo_audio(&base(false, false)), "");
+    }
+
+    #[test]
+    fn f3_o_ini_e_o_veredito_do_escuro() {
+        let ini = "[Settings]\ngtk-theme-name = Catppuccin-Mocha-Standard-Mauve-Dark\ngtk-application-prefer-dark-theme = true\n";
+        assert_eq!(ini_valor(ini, "gtk-application-prefer-dark-theme").as_deref(), Some("true"));
+        assert_eq!(ini_valor(ini, "gtk-theme-name").as_deref(), Some("Catppuccin-Mocha-Standard-Mauve-Dark"));
+        assert_eq!(ini_valor(ini, "gtk-icon-theme-name"), None, "a chave ausente é None");
+        assert_eq!(ini_valor("", "x"), None);
+        // os QUATRO vereditos (a foto do dump-121: dconf 'default' com
+        // o rice escuro no ini — o DIVERGE que nomeia o réu)
+        assert!(veredito_escuro(Some("'prefer-dark'"), Some(true)).starts_with("CONFERE"));
+        assert!(veredito_escuro(Some("'prefer-dark'"), Some(false)).starts_with("DIVERGE"));
+        assert!(veredito_escuro(Some("'default'"), Some(true)).starts_with("DIVERGE"),
+            "a foto do dump-121: dconf claro com o ini escuro");
+        assert!(veredito_escuro(None, None).starts_with("SEM escuro"));
+    }
+
+    #[test]
+    fn f3_o_fio_x_o_pipewire_no_papel() {
+        assert_eq!(classe_do_nome_do_sink("bluez_output.00_11_22"), "bluetooth");
+        assert_eq!(classe_do_nome_do_sink("alsa_output.pci-0000_14_0"), "analógica");
+        assert_eq!(classe_do_nome_do_sink("alsa_output.pci-0000_0c_0.3.hdmi-stereo"), "hdmi");
+        // o fio espelha o chão (a classe bate — o mesmo rádio dos dois lados)
+        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("HB200"), true).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), Some("Starship"), false).starts_with("CONFERE"));
+        // o fio MENTE (o chão é rádio e o fio diz fio — estado velho)
+        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("Starship"), false).starts_with("DIVERGE"));
+        // o fio calado com o chão vivo (o daemon engasgado)
+        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), None, false).starts_with("DIVERGE"));
+        // sem pactl o papel nomeia, não inventa
+        assert!(veredito_fio_audio(None, Some("x"), false).starts_with("SEM pactl"));
+    }
+
+    #[test]
+    fn f3_l6_os_residuais_da_whitelist_sem_os_adotados() {
+        // o chão do rig de era (waybar + connman vivos, o resto limpo)
+        let qq = "bash\nwaybar\nconnman\nfirefox\ncups\nsystem-config-printer\nsimple-scan\nsane-airscan\ngnome-disk-utility\n";
+        let r = residuais_instalados(qq);
+        assert_eq!(r, vec!["waybar", "connman"], "só os fósseis da whitelist contam (na ordem da lei)");
+        // A TRAVA L-1 em carne: os ADOTADOS (packages.add E200 F3) JAMAIS
+        // são marcados — nem instalados eles entram na lista de réus
+        for adotado in ["cups", "system-config-printer", "simple-scan", "sane-airscan", "gnome-disk-utility"] {
+            assert!(
+                !RESIDUAIS_ESPERADOS.contains(&adotado),
+                "o adotado {adotado} não é residual (a trava L-1 no papel)"
+            );
+        }
+        // o chão limpo devolve vazio
+        assert!(residuais_instalados("bash\nfirefox\nzsh\n").is_empty());
+        assert!(residuais_instalados("").is_empty());
+    }
+
+    #[test]
+    fn f3_o_resumo_do_polkit_no_papel() {
+        let linhas = polkit_resumo(34, 2, &["org.archcraft.elite.update.policy".into()]);
+        assert!(linhas[0].contains("34 action(s)"));
+        assert!(linhas[1].contains("org.archcraft.elite.update.policy"));
+        let vazio = polkit_resumo(0, 0, &[]);
+        assert!(vazio[1].contains("rig de prova"));
+    }
+
+    #[test]
     fn e190_o_ntsync_do_kernel_vivo_vale_sem_o_token_do_loader() {
         // E190 T4 — o ntsync PRESENTE não depende mais SÓ do cmdline:
         // o módulo vivo (/sys/module/ntsync) ou o device aberto
@@ -335,10 +453,25 @@ pub fn linhas_bus(c: &BusColheita) -> Vec<String> {
             "bus: áudio — saída {} ({}{})",
             a.sink_name.as_deref().unwrap_or("?"),
             a.sink_volume,
-            if a.analog_preferred { " · analógica prioritária" } else { "" }
+            rotulo_audio(a)
         ));
     }
     out
+}
+
+/// 1.0-122 F3 (A-5) — o RÓTULO da saída no papel do fio: o rádio veste
+/// o NOME PRÓPRIO (o dump-121 fotografou 'saída HB200 (61 · analógica
+/// prioritária)' — um fone BLUETOOTH com o rótulo do fio); a
+/// analógica prioritária é do fio de verdade; o HDMI veste nada.
+/// Puro — a porta dos testes.
+pub fn rotulo_audio(a: &elite_core::AudioState) -> &'static str {
+    if a.sink_bluetooth {
+        " · Bluetooth"
+    } else if a.analog_preferred {
+        " · analógica prioritária"
+    } else {
+        ""
+    }
 }
 
 /// O PARSER do pactl info (a linha "Default Sink:" — o juízo puro).
@@ -599,6 +732,162 @@ pub fn swaync_sigterm_reinicios(papel: &str) -> usize {
             l.contains("swaync") && l.contains("SAIU") && l.contains("SIGTERM")
         })
         .count()
+}
+
+/// 1.0-122 F3 (A-2) — o censo do boot CORRENTE: o bars.log é
+/// append-only com teto e carrega a HISTÓRIA de dias/boots — contar o
+/// ARQUIVO INTEIRO era o falso-positivo da perícia (a foto do dump:
+/// "7 reinícios por SIGTERM no boot" com os 7 sendo fósseis de
+/// 27-28/nov e o boot vivo em ZERO). O marcador
+/// `elite-daemon session: boot <id> — o papel do boot corrente começa
+/// aqui (F3 A-2)` nasce no arranque de cada sessão: o recorte é do
+/// PRIMEIRO marcador com o boot_id VIVO até o fim do papel. Some(n) =
+/// marcador achado, n = mortes do BOOT; None = papel sem marcador (o
+/// rig de era antes da dose — quem chama nomeia e cai na contagem de
+/// sempre com voz no papel). Puro — a porta dos testes.
+pub fn swaync_sigterm_reinicios_do_boot(papel: &str, boot_id: &str) -> Option<usize> {
+    let marca = format!("boot {boot_id} ");
+    let inicio = papel
+        .lines()
+        .position(|l| l.contains("elite-daemon session:") && l.contains(&marca))?;
+    Some(
+        papel
+            .lines()
+            .skip(inicio)
+            .filter(|l| {
+                l.contains("swaync") && l.contains("SAIU") && l.contains("SIGTERM")
+            })
+            .count(),
+    )
+}
+
+// ── 1.0-122 F3 — A AUDITORIA PROFUNDA NO PRÓPRIO BINÁRIO (A-2/L-1/L-6:
+//    as seções que a perícia rodava NA MÃO viram código — gsettings ×
+//    ini, o fio × o PipeWire, polkit por read_dir e os residuais da
+//    whitelist; Rust puro, zero shell com glob desprotegido) ─────────
+
+/// 1.0-122 F3 (C-3 espelho) — o VALOR de uma chave de um INI (a linha
+/// `chave=valor`, sem seção — a gramática do settings.ini do GTK;
+/// None = chave ausente). Puro — a porta dos testes.
+pub fn ini_valor(texto: &str, chave: &str) -> Option<String> {
+    texto.lines().find_map(|l| {
+        let l = l.trim();
+        l.strip_prefix(chave)
+            .and_then(|r| r.trim_start().strip_prefix('='))
+            .map(|v| v.trim().to_string())
+    })
+}
+
+/// 1.0-122 F3 (C-3 espelho) — O VEREDITO DO ESCURO (gsettings × ini):
+/// a libadwaita lê o `color-scheme` do dconf (o gsettings é a porta),
+/// o GTK3 lê o `gtk-application-prefer-dark-theme` do settings.ini —
+/// os DOIS lados no papel com o veredito CONFERE/DIVERGE (o dump-121
+/// fotografou o color-scheme 'default' com o rice escuro no chão).
+/// Puro — a porta dos testes.
+pub fn veredito_escuro(color_scheme: Option<&str>, ini_dark: Option<bool>) -> &'static str {
+    let gsettings_escuro = color_scheme.map(|c| c.contains("prefer-dark")).unwrap_or(false);
+    let ini_escuro = ini_dark.unwrap_or(false);
+    match (gsettings_escuro, ini_escuro) {
+        (true, true) => "CONFERE — o escuro de ponta a ponta (dconf + ini)",
+        (true, false) => "DIVERGE — o dconf é escuro e o ini não (o GTK3 de era abre claro; o tune 8c veste o ini)",
+        (false, true) => "DIVERGE — o ini é escuro e o dconf NÃO (o libadwaita abre claro — a foto do dump-121; o §10/heal veste no próximo arranque)",
+        (false, false) => "SEM escuro em nenhum dos lados (rig fora do rice — nomeado, não inventado)",
+    }
+}
+
+/// 1.0-122 F3 (L-1 espelho) — a CLASSE de um NOME de sink do pactl
+/// (sem as propriedades do JSON — o papel curto só tem o nome):
+/// "bluetooth" (bluez_output.*) · "hdmi" · "analógica". Puro.
+pub fn classe_do_nome_do_sink(nome: &str) -> &'static str {
+    let n = nome.to_lowercase();
+    if n.starts_with("bluez_output") {
+        "bluetooth"
+    } else if n.contains("hdmi") || n.contains("displayport") {
+        "hdmi"
+    } else {
+        "analógica"
+    }
+}
+
+/// 1.0-122 F3 (L-1 espelho) — O VEREDITO DO FIO × PIPEWIRE: o default
+/// do pactl (o chão) contra o estado publicado no bus.sock (o fio) —
+/// a classe do sink tem que BATER (o fio que mente é o daemon
+/// engasgado publicando estado velho). Puro — a porta dos testes.
+pub fn veredito_fio_audio(
+    pactl_default: Option<&str>,
+    bus_sink: Option<&str>,
+    bus_bluetooth: bool,
+) -> &'static str {
+    let Some(pactl) = pactl_default else {
+        return "SEM pactl (rig de prova — nomeado, não inventado)";
+    };
+    if bus_sink.is_none() {
+        return "DIVERGE — o pactl tem default e o fio NÃO publica áudio (o daemon engasgado? o censo do bus acima fala)";
+    }
+    let chao = classe_do_nome_do_sink(pactl);
+    let fio = if bus_bluetooth { "bluetooth" } else { "analógica" };
+    if chao == fio {
+        "CONFERE — o fio espelha o PipeWire (a mesma classe de saída)"
+    } else if chao == "bluetooth" || fio == "bluetooth" {
+        "DIVERGE — o fio e o chão discordam no RÁDIO (o estado publicado é velho: o daemon reinicia no próximo evento)"
+    } else {
+        "DIVERGE — o fio e o chão discordam (o estado publicado é velho)"
+    }
+}
+
+/// 1.0-122 F3 (L-6) — A LISTA DE RESIDUAIS da casa: a whitelist do
+/// debloat (elite-post-transaction, 1.0-120 F1) espelhada AQUI — quem
+/// está NELA e instalado é fóssil de era a colher. Os ADOTADOS
+/// (cups, system-config-printer, simple-scan, sane-airscan,
+/// gnome-disk-utility — packages.add E200 F3) NUNCA entram: a trava
+/// L-1 de código espelhada no papel (o dump não marca cidadão como
+/// fóssil). Sincronizada com o FORMA-FINAL §3a/§4.
+pub const RESIDUAIS_ESPERADOS: [&str; 11] = [
+    "waybar",
+    "udiskie",
+    "networkmanager",
+    "networkmanager-openvpn",
+    "nm-connection-editor",
+    "brave-origin",
+    "connman",
+    "connman-gtk",
+    "xarchiver",
+    "wpa_supplicant",
+    "python-pywal",
+];
+
+/// 1.0-122 F3 (L-6) — os residuais INSTALADOS (a saída do `pacman -Qq`
+/// filtra a whitelist: quem sobrou é fóssil de era no chão). Puro — a
+/// porta dos testes.
+pub fn residuais_instalados(pacman_qq: &str) -> Vec<&'static str> {
+    let instalados: std::collections::HashSet<&str> = pacman_qq
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    RESIDUAIS_ESPERADOS
+        .iter()
+        .filter(|r| instalados.contains(**r))
+        .copied()
+        .collect()
+}
+
+/// 1.0-122 F3 (L-1 espelho) — O RESUMO do censo polkit (a contagem de
+/// .policy/.rules do read_dir + as AÇÕES da casa): o papel nomeia o
+/// chão do polkit sem shell nenhum (a perícia de era usava glob zsh
+/// desprotegido — aqui é fs::read_dir no chamador e este papel puro).
+pub fn polkit_resumo(n_actions: usize, n_rules: usize, casa: &[String]) -> Vec<String> {
+    let mut out = Vec::new();
+    out.push(format!(
+        "polkit: {n_actions} action(s) .policy · {n_rules} rule(s) .rules no chão"
+    ));
+    if casa.is_empty() {
+        out.push("polkit: nenhuma action da casa (rig de prova — nomeado)".into());
+    } else {
+        let lista = casa.join(" · ");
+        out.push(format!("polkit: as actions da CASA — {lista}"));
+    }
+    out
 }
 
 pub fn conta_linhas(texto: &str) -> usize {
@@ -970,6 +1259,7 @@ mod tests_fase2 {
                         srv.send_to(id, &BusMsg::Audio(elite_core::AudioState {
                             sink_volume: 40, sink_muted: false, source_muted: false, source_volume: 55,
                             sink_name: Some("Starship/Matisse".into()), analog_preferred: true,
+                            sink_bluetooth: false,
                         }));
                     }
                     Incoming::Req { cliente, req_id, .. } => {

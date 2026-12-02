@@ -131,11 +131,13 @@ where
 
 // ── as CLASSES (o juízo puro — a porta dos testes) ───────────────────────
 
-/// as classes da casa: 'bad' (nunca default) · 'target' (nascem no
+/// as classes da casa: 'bad' (nunca default) · 'bluetooth' (o rádio —
+/// nasce no trono como o target, 1.0-122 F3/A-5) · 'target' (nascem no
 /// trono) · 'ok' (analógica de verdade) · 'hdmi' (por último).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Classe {
     Bad,
+    Bluetooth,
     Target,
     Ok,
     Hdmi,
@@ -144,12 +146,23 @@ pub enum Classe {
 impl Classe {
     pub fn rank(self) -> u8 {
         match self {
-            Classe::Target => 0,
+            // A-5 — o rádio e o fone de fio EMPATAM no trono (a era
+            // dava Target aos dois: o rank preserva o desempate de
+            // sempre — a DIFERENÇA mora no rótulo, nunca na lei)
+            Classe::Bluetooth | Classe::Target => 0,
             Classe::Ok => 1,
             Classe::Hdmi => 2,
             Classe::Bad => 3,
         }
     }
+}
+
+/// 1.0-122 F3 (A-5) — a classe é ANALÓGICA? (o rótulo do bus: true só
+/// para o fio de verdade — Target/Ok; o rádio e o HDMI NUNCA vestem
+/// "analógica prioritária": o dump-121 fotografou o fone HB200 BT com
+/// o rótulo do fio). Puro — a porta dos testes.
+pub fn classe_analogica(c: Classe) -> bool {
+    matches!(c, Classe::Target | Classe::Ok)
 }
 
 /// E30/E36 — o juízo de classe do sink (desc + name + form_factor +
@@ -181,7 +194,14 @@ pub fn classifica(s: &SinkData) -> Classe {
     let ff = s.properties.get("device.form_factor").cloned().unwrap_or_default().to_lowercase();
     let bus = s.properties.get("device.bus").cloned().unwrap_or_default().to_lowercase();
     let prof = s.properties.get("device.profile.name").cloned().unwrap_or_default().to_lowercase();
-    if ff == "headphone" || ff == "headset" || ff == "speaker" || ff == "hands-free" || bus == "bluetooth" {
+    // A-5 — O RÁDIO TEM NOME PRÓPRIO: bus bluetooth ou o prefixo do
+    // PipeWire (bluez_output.*) → Classe::Bluetooth (mesmo rank do
+    // Target, rótulo distinto no bus — o fone BT nunca veste
+    // "analógica prioritária")
+    if bus == "bluetooth" || desc.contains("bluez_output") {
+        return Classe::Bluetooth;
+    }
+    if ff == "headphone" || ff == "headset" || ff == "speaker" || ff == "hands-free" {
         return Classe::Target;
     }
     if prof.contains("hdmi") || desc.contains("hdmi") || desc.contains("displayport") || desc.contains("dp audio") {
@@ -248,6 +268,8 @@ pub fn julga(sinks: &[SinkData], dflt: &str, prev: &[String], trigger: &str, hdm
         return v;
     }
     // 3) sink NOVO de classe alvo → o som vai para ele na hora
+    // A-5 — o alvo fala as DUAS caras: o fone de fio (Target) e o
+    // rádio (Bluetooth) — os dois nascem no trono quando chegam
     if trigger != "start" {
         let chegaram: Vec<&str> = sinks
             .iter()
@@ -255,7 +277,9 @@ pub fn julga(sinks: &[SinkData], dflt: &str, prev: &[String], trigger: &str, hdm
             .filter(|n| !prev.iter().any(|p| p == n))
             .collect();
         for s in sinks {
-            if chegaram.contains(&s.name.as_str()) && classifica(s) == Classe::Target {
+            if chegaram.contains(&s.name.as_str())
+                && matches!(classifica(s), Classe::Target | Classe::Bluetooth)
+            {
                 return Veredito::Trocar {
                     sink: s.name.clone(),
                     motivo: "conectado",
@@ -605,6 +629,50 @@ pub fn rodada(trigger: &str) {
         return;
     }
     let dflt = default_sink();
+    // 1.0-122 F3 (A-5) — A JANELA DA NEGOCIAÇÃO BLUETOOTH: quando o
+    // default que SUMIU é um sink do rádio, a reconexão negocia o
+    // perfil (A2DP/HSP) por segundos e DEVOLVE o sink ao ar; saltar o
+    // trono para o HDMI/analógica no meio da negociação é o THRASH do
+    // audio.log (sumiu → HDMI → 'HDMI sem som' → bluez, tudo no MESMO
+    // segundo — a foto do dump-121). Dentro da janela a LEI ESPERA:
+    // publica o estado honesto e agenda o re-juízo de fim de janela
+    // (thread one-shot NASCIDA pelo evento — zero polling, zero CPU em
+    // repouso); o sink que volta (ou o fim da janela) reencontra a LEI
+    // de sempre. O `grava_conhecidos` NÃO roda na janela (o prev segue
+    // com o nome do rádio — o BT que volta NÃO é 'chegado', é o DONO
+    // de sempre voltando ao trono que já é dele).
+    let agora = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let sumiu_bt = !dflt.is_empty()
+        && e_bluetooth(&dflt)
+        && !sinks.iter().any(|s| s.name == dflt);
+    {
+        let mut bt = BT_SUMIU_EM.lock().unwrap();
+        if sumiu_bt {
+            if bt.is_none() {
+                *bt = Some(agora);
+                log_audio(&format!(
+                    "JANELA BT: {dflt} sumiu — a negociação do perfil tem até {JANELA_NEGOCIACAO_BT}s (o trono NÃO salta pro HDMI no meio — A-5 F3)"
+                ));
+            }
+            if let Some(inicio) = *bt {
+                if janela_negociacao_bt(agora.saturating_sub(inicio)) {
+                    drop(bt);
+                    publica_estado(&sinks, &dflt);
+                    agenda_revalidacao_bt();
+                    return;
+                }
+            }
+            // expirou: a LEI de sempre (o rádio não voltou — o trono
+            // segue para o melhor remanescente como sempre seguiu)
+            *bt = None;
+        } else if bt.is_some() {
+            // voltou (ou o default trocou de dono): a janela fecha
+            *bt = None;
+        }
+    }
     // E132 — o auto_null PRESO: runtime OU configurado em auto_null com
     // placa viva = a escolha persistente não existe; reafirma o runtime
     let conf = configured_sink();
@@ -624,6 +692,50 @@ pub fn rodada(trigger: &str) {
     }
     grava_conhecidos(&known_path(), &sinks);
     publica_estado(&sinks, &default_sink());
+}
+
+/// 1.0-122 F3 (A-5) — a duração da janela de negociação Bluetooth (a
+/// reconexão de perfil do bluez devolve o sink em ~1–3s; 8s é o teto
+/// honesto — o rádio que não volta cede o trono à LEI de sempre).
+pub const JANELA_NEGOCIACAO_BT: u64 = 8;
+
+/// 1.0-122 F3 (A-5) — o nome é de sink Bluetooth? (bluez_output.* — o
+/// PipeWire nomeia o rádio assim; o sink SUMIU, só o NOME restou para
+/// julgar). Puro — a porta dos testes.
+pub fn e_bluetooth(nome: &str) -> bool {
+    nome.starts_with("bluez_output")
+}
+
+/// 1.0-122 F3 (A-5) — a janela AINDA vale? (decorridos < teto). Puro —
+/// a porta dos testes.
+pub fn janela_negociacao_bt(decorridos_s: u64) -> bool {
+    decorridos_s < JANELA_NEGOCIACAO_BT
+}
+
+/// A-5 — o relógio da janela (o SEGUNDO em que o rádio sumiu; None =
+/// janela fechada). Aberto pelo EVENTO da queda, fechado pelo retorno.
+static BT_SUMIU_EM: std::sync::Mutex<Option<u64>> = std::sync::Mutex::new(None);
+
+/// A-5 — o despertador de fim de janela já está no ar? (evita empilhar
+/// threads one-shot na enxurrada de eventos da negociação)
+static BT_REAGENDADA: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// A-5 — o DESPERTADOR de fim de janela: a thread one-shot dorme o teto
+/// mais 1s e re-julga (o rádio que nunca voltou cede o trono à LEI — sem
+/// este despertador a ausência de eventos deixaria o default apontando
+/// um sink morto). Nasce do EVENTO, morre no disparo: zero polling.
+fn agenda_revalidacao_bt() {
+    if BT_REAGENDADA.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return; // o despertador já está no ar
+    }
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(JANELA_NEGOCIACAO_BT + 1));
+        BT_REAGENDADA.store(false, std::sync::atomic::Ordering::SeqCst);
+        if !crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
+            rodada("janela-bt");
+        }
+    });
 }
 
 /// publica o AudioState no bus (o daemon é a fonte única do estado).
@@ -670,7 +782,11 @@ pub fn publica_estado(sinks: &[SinkData], dflt: &str) {
         source_muted: fonte_mudo,
         source_volume: fonte_vol,
         sink_name: atual.map(|s| s.description.clone()).filter(|d| !d.is_empty()),
-        analog_preferred: atual.map(|s| classifica(s) != Classe::Hdmi).unwrap_or(false),
+        // A-5 — o rótulo do fio é só do fio (Target/Ok); o rádio veste
+        // o rótulo próprio e o HDMI nenhum — o '!= Hdmi' de era dava
+        // "analógica prioritária" ao fone BT do dump-121
+        analog_preferred: atual.map(|s| classe_analogica(classifica(s))).unwrap_or(false),
+        sink_bluetooth: atual.map(|s| classifica(s) == Classe::Bluetooth).unwrap_or(false),
     };
     *AUDIO.lock().unwrap() = Some(estado.clone());
     crate::nucleo::pub_bus(&elite_core::BusMsg::Audio(estado));
@@ -879,9 +995,60 @@ mod tests {
         // e o chip sozinho idem (a geração nova sem a marca no desc)
         let mvs = sink("alsa_output.usb-MV-SILICON_Microphone", "AM8 Analog Stereo", "", "usb", "", 0.5);
         assert_eq!(classifica(&mvs), Classe::Bad);
-        // o fone BT é TARGET
+        // 1.0-122 F3 (A-5) — o fone BT é BLUETOOTH: nome próprio no
+        // juízo (bus bluetooth OU o prefixo bluez_output do PipeWire),
+        // rank de trono IGUAL ao Target — o rótulo é que nunca mais
+        // mente "analógica prioritária" no bus
         let bt = sink("bluez_output.00_11_22", "WH-1000XM5", "headset", "bluetooth", "a2dp-sink", 0.7);
-        assert_eq!(classifica(&bt), Classe::Target);
+        assert_eq!(classifica(&bt), Classe::Bluetooth);
+        assert_eq!(bt_class_rank(&bt), 0, "o rádio EMPATA com o Target no trono (o desempate de sempre)");
+        // o sink BT sem a prop device.bus também é rádio (o NOME fala)
+        let bt_nome = sink("bluez_output.AA_BB_CC", "HB200", "headset", "", "a2dp-sink", 0.6);
+        assert_eq!(classifica(&bt_nome), Classe::Bluetooth);
+        // A-5 — o rótulo do fio é SÓ do fio: o rádio nunca veste
+        assert!(!classe_analogica(classifica(&bt)), "o rádio NÃO é analógica (A-5 — o rótulo do dump-121)");
+        assert!(!classe_analogica(classifica(&hdmi)), "o HDMI nunca veste o rótulo do fio");
+        assert!(classe_analogica(classifica(&st)), "a analógica Ok veste");
+        let fone_fio = sink("alsa_output.pci-1", "Family 17h Headphones", "headphone", "pci", "analog-stereo", 0.5);
+        assert!(classe_analogica(classifica(&fone_fio)), "o fone de FIO (Target) veste o rótulo do fio");
+        assert!(!classe_analogica(Classe::Bad), "o proibido nunca veste");
+    }
+
+    /// A-5 — o rank sem depender de empréstimo de variável do teste irmão
+    fn bt_class_rank(s: &SinkData) -> u8 {
+        classifica(s).rank()
+    }
+
+    #[test]
+    fn a5_a_janela_da_negociacao_bt_e_o_nome_do_radio() {
+        // o NOME do rádio (o PipeWire nomeia bluez_output.*)
+        assert!(e_bluetooth("bluez_output.00_11_22_33_44_55"));
+        assert!(e_bluetooth("bluez_output.x"));
+        assert!(!e_bluetooth("alsa_output.pci-0000_14_0"));
+        assert!(!e_bluetooth("auto_null"));
+        assert!(!e_bluetooth(""));
+        // a JANELA: decorridos < 8s vale; 8s em diante a LEI de sempre
+        assert!(janela_negociacao_bt(0), "a queda acabou de acontecer");
+        assert!(janela_negociacao_bt(7), "a negociação ainda pode devolver o sink");
+        assert!(!janela_negociacao_bt(JANELA_NEGOCIACAO_BT), "o teto é exclusivo");
+        assert!(!janela_negociacao_bt(60), "minutos depois a LEI decide o trono");
+    }
+
+    #[test]
+    fn a5_o_radio_que_chega_toma_o_trono_como_o_target() {
+        // o fone BT conecta DEPOIS do arranque (trigger event): nasce no
+        // trono igual ao fone de fio — a classe Bluetooth é alvo de
+        // chegada (a era já dava Target ao rádio; a lei segue idêntica)
+        let caixa = sink("alsa_output.pci-1", "Starship/Matisse", "internal", "pci", "analog-stereo", 0.4);
+        let fone_bt = sink("bluez_output.00_11", "HB200", "headset", "bluetooth", "a2dp", 0.7);
+        let prev = vec![caixa.name.clone()];
+        let v = julga(&[caixa.clone(), fone_bt.clone()], caixa.name.as_str(), &prev, "event", false);
+        assert!(matches!(v, Veredito::Trocar { ref sink, .. } if sink == "bluez_output.00_11"),
+            "o rádio que chega toma o trono (A-5 — classe alvo de chegada)");
+        // e o rádio NO trono segue no trono (nenhum HDMI o incomoda)
+        let hdmi = sink("alsa_output.pci-2", "Navi 31 HDMI/DP", "hdmi", "pci", "hdmi-stereo", 0.6);
+        let v2 = julga(&[fone_bt, hdmi], "bluez_output.00_11", &["bluez_output.00_11".to_string()], "event", false);
+        assert_eq!(v2, Veredito::Nada, "o rádio no trono é lei satisfeita");
     }
 
     #[test]

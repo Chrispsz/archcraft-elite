@@ -3540,7 +3540,24 @@ pkgver=1.0
 #      não o tem e o tune 8d DESCOBRINDO o bus do usuário logado; L-5
 #      o rc.xml sem o fantasma connman-gtk. O pkgrel 120→121
 #      NO MESMO COMMIT (lei E41).
-pkgrel=121
+# 1.0-122 F3 (A AUDITORIA DOS DUMPS 1.0-120/121 VIRA CÓDIGO, FRENTE 3) —
+#      C-3/F1 o SCRIPTLET EXPLÍCITO elite-system.install (install= no
+#      PKGBUILD: o post_install/post_upgrade embutido de era nunca chegou
+#      ao rig — /var/lib/pacman/local/elite-system-*/install não existia e
+#      o pacman nunca rodou NADA no -Syu) com a CURA DE SESSÃO VIVA no
+#      post-upgrade (gsettings color-scheme via D-Bus do usuário logado
+#      junto do heal); A-5 o áudio BLUETOOTH com nome próprio (Classe::
+#      Bluetooth no daemon, o rótulo do bus nunca mais mente 'analógica
+#      prioritária' pro fone BT, a JANELA DE NEGOCIAÇÃO de 8s mata o
+#      thrash HDMI→analógica→bluez por evento, zero polling); A-2 o censo
+#      do craft-dump RECORTADO pelo boot corrente (o marcador de boot_id
+#      nasce no arranque da sessão no bars.log — o histórico de dias
+#      para de contaminar as métricas); L-1/L-6 a AUDITORIA PROFUNDA no
+#      binário (networkd, gsettings×ini, fio×pipewire, polkit por
+#      read_dir, residuais da whitelist SEM os adotados — Rust puro,
+#      zero shell com glob desprotegido). O pkgrel 121→122
+#      NO MESMO COMMIT (lei E41).
+pkgrel=122
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3585,6 +3602,17 @@ depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assi
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)
+# 1.0-122 F3 (C-3/F1) — O SCRIPTLET EXPLÍCITO: o post_install/post_upgrade
+# de EMBEDDED de era nunca chegou ao rig (a perícia dos dumps 1.0-120/121:
+# /var/lib/pacman/local/elite-system-*/install NÃO EXISTIA — sem o arquivo
+# de scriptlet o pacman NUNCA rodou nada no -Syu e a migração autônoma
+# inteira morria calada: /etc/environment com BROWSER=brave, GRUB com aspas
+# simples, scx-lavd disabled, o heal de sessão nunca chamado). O
+# install=elite-system.install é o contrato EXPLÍCITO: o arquivo viaja no
+# startdir, o makepkg o embute no .INSTALL do pacote e o pacman o grava em
+# /var/lib/pacman/local/<pkg>/install — o dump da próxima dose PROVA o
+# arquivo no chão (a régua da frente 3).
+install=elite-system.install
 # E103 — o listener C aposentou (E132): o makedepends polkit sai junto
 # (nada compila contra o libpolkitagent neste pacote desde a E132).
 # E132 — o toolchain Rust entra como makedepends EXCLUSIVO do BUILD
@@ -3676,16 +3704,12 @@ pre_install() {
 # inicial). O corpo mora no elite-post-upgrade (bin do pacote — o
 # post_upgrade corre DEPOIS da extração, o bin novo já vive) e é
 # IDEMPOTENTE por desenho (rodar 2× = mesmo estado final, §4).
-post_install() {
-    if [ -x /usr/local/bin/elite-post-upgrade ]; then
-        /usr/local/bin/elite-post-upgrade post_install || true
-    fi
-}
-post_upgrade() {
-    if [ -x /usr/local/bin/elite-post-upgrade ]; then
-        /usr/local/bin/elite-post-upgrade post_upgrade || true
-    fi
-}
+# 1.0-122 F3 — AS FUNÇÕES MUDAM DE CASA: post_install/post_upgrade saem
+# do EMBEDDED de era e vestem o SCRIPTLET EXPLÍCITO elite-system.install
+# (install= acima) — uma fonte única de verdade, o arquivo que o pacman
+# GRAVA no /var/lib/pacman/local e que o dump pericia; o pre_install da
+# ADOÇÃO segue EMBUTIDO (a lista @names@ nasce do MANIFEST — a mão da
+# substituição do molde é quem a veste, o scriptlet estático não a tem).
 package() {
     install -d "${pkgdir}/usr/local/bin"
     cp -a "${startdir}/files/usr/local/bin/." "${pkgdir}/usr/local/bin/"
@@ -3750,6 +3774,33 @@ MOLDE_PKGBUILD
 }
 
 molde_pkbuild /tmp/elite-src/elite-system
+
+# 1.0-122 F3 (C-3/F1) — O SCRIPTLET EXPLÍCITO NO STARTDIR: o install=
+# do PKGBUILD aponta AQUI — o makepkg lê este arquivo no $startdir, o
+# embute no .INSTALL do pacote e o pacman o GRAVA em
+# /var/lib/pacman/local/elite-system-<ver>/install (a prova que o dump
+# pericia na próxima dose). O corpo chama o elite-post-upgrade COM
+# FALLBACK SEGURO (bin ausente/inexecutável = silêncio, nunca quebra a
+# transação do pacman — a migração autônoma §4 corre DEPOIS da extração,
+# o bin novo já vive no chão) e o `|| true` do corpo segue a lei E129 de
+# sempre (a cura é idempotente por desenho, rodar 2× = mesmo estado).
+cat > /tmp/elite-src/elite-system/elite-system.install <<'EOINSTALL'
+# elite-system.install — o scriptlet do pacman (1.0-122 F3 · C-3/F1)
+# A MIGRAÇÃO AUTÔNOMA da constituição §4 (AGENTS.md): o usuário final
+# NUNCA roda comando manual de pós-instalação — toda correção de /etc,
+# Polkit, systemd, sysctl, GRUB, Flatpaks, dotfiles e a CURA DE SESSÃO
+# VIVA corre no elite-post-upgrade, AQUI no pacman -Syu.
+post_install() {
+    if [ -x /usr/local/bin/elite-post-upgrade ]; then
+        /usr/local/bin/elite-post-upgrade post_install || true
+    fi
+}
+post_upgrade() {
+    if [ -x /usr/local/bin/elite-post-upgrade ]; then
+        /usr/local/bin/elite-post-upgrade post_upgrade || true
+    fi
+}
+EOINSTALL
 
 # makepkg se recusa a rodar como root — usuário builder descartável
 useradd -m builder 2>/dev/null || true

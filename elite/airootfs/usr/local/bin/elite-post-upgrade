@@ -1996,6 +1996,55 @@ EOPREFS
 done
 unset _hdir _auid _heal_out _hl
 
+# ── 1.0-122 F3 (C-3) — A CURA DE SESSÃO VIVA: O ESCURO AGORA (a foto do
+#      dump-121: o gsettings color-scheme seguia 'default' DEPOIS da dose
+#      porque o scriptlet de era NUNCA rodou — e mesmo com o heal
+#      reconstruindo o autostart com o §10, o libadwaita da sessão VIVA
+#      só nascia escuro no PRÓXIMO login). O post-upgrade agora veste o
+#      dconf do usuário LOGADO NA HORA: o gate [[ -S ]] só tenta quando o
+#      socket D-Bus do dono está VIVO no chão (a mesma descoberta do tune
+#      8d — sem sessão o papel NOMEIA, não grita 'sem dbus') e o runuser
+#      desce o gsettings NO CONTEXTO do dono com o DBUS_SESSION_BUS_
+#      ADDRESS apontando o socket dele. Os QUATRO gsettings são o §10 do
+#      autostart mestre (color-scheme + gtk-theme + icon-theme +
+#      cursor-theme — o espelho completo, idempotente por natureza: vestir
+#      de novo o que já está vestido é no-op).
+for _hdir_f3 in /home/*; do
+    [ -d "$_hdir_f3" ] || continue
+    _auid_f3="$(stat -c %u "$_hdir_f3" 2>/dev/null || echo 0)"
+    case "$_auid_f3" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_auid_f3" -ge 1000 ] || continue
+    if [ -S "/run/user/$_auid_f3/bus" ]; then
+        if runuser -u "#$_auid_f3" -- \
+            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
+            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' \
+            >/dev/null 2>&1 \
+        && runuser -u "#$_auid_f3" -- \
+            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
+            gsettings set org.gnome.desktop.interface gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark' \
+            >/dev/null 2>&1 \
+        && runuser -u "#$_auid_f3" -- \
+            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
+            gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' \
+            >/dev/null 2>&1 \
+        && runuser -u "#$_auid_f3" -- \
+            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
+            gsettings set org.gnome.desktop.interface cursor-theme 'Bibata' \
+            >/dev/null 2>&1; then
+            tlog "escuro F3: o §10 vestiu NO DCONF do uid $_auid_f3 AGORA (o bus vivo da sessão logada — o libadwaita escuro sem relogin)"
+        else
+            tlog "escuro F3: o bus do uid $_auid_f3 existe mas o gsettings recusou — o §10 do autostart cobre o próximo login (o heal F2 garantiu o bloco)"
+        fi
+    else
+        tlog "escuro F3: sem socket D-Bus do uid $_auid_f3 (sem sessão logada) — o §10 do autostart cobre o próximo login"
+    fi
+done
+unset _hdir_f3 _auid_f3
+
 # ── 1.0-93 → 1.0-108 — O DEBLOAT DOS RIGS VIVOS (a ordem do dono):
 #      waybar e gpsd saem quando nenhum pacote depende deles (a consulta
 #      é no pacman; dependente vivo = o pacote fica, com voz no papel).

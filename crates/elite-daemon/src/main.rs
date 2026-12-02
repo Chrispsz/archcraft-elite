@@ -545,6 +545,12 @@ fn main() {
             // — ver fim_da_sessao; o audit 102: o Broken pipe do fio
             // Wayland não podia mais deixar o dono vivo no lock).
             PORTA_SESSION.store(true, Ordering::SeqCst);
+            // 1.0-122 F3 (A-2) — O MARCADOR DE BOOT NO PAPEL: a primeira
+            // coisa que a sessão viva faz no bars.log é desenhar a
+            // FRONTEIRA do boot corrente (boot_id do kernel) — o censo
+            // do craft-dump recorta daqui e o histórico de dias
+            // anteriores para de contaminar as métricas do boot vivo
+            supervise::marca_boot_no_papel();
             // 2.0 — O NÚCLEO VIVO: o bus.sock (a barra e a dock ganham
             // o fio), o cliente Wayland NATIVO (o craft-toplevel.c morre
             // — janelas, vigília e trava automática da casa), o MPRIS

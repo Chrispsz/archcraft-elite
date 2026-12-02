@@ -469,7 +469,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 121 (elite-system 1.0-121 F2: a rede determinística 10-* com RouteMetric/RequiredForOnline + drop-ins neutralizadores, o foot.ini vira SKIN com a cura da decapitação, o §10 completo com o heal renovando o fóssil pré-§10 e o bus descoberto no 8d, o rc.xml sem o fantasma connman-gtk; lei E41 no MESMO commit)" "$BS" 'pkgrel=121'
+file_has "build.sh: o pkgrel da dose é 122 (elite-system 1.0-122 F3: o scriptlet EXPLÍCITO elite-system.install com a cura de sessão viva no post-upgrade, o áudio Bluetooth com nome próprio + janela de negociação A-5, o censo do dump recortado pelo boot corrente A-2 e a auditoria profunda no binário L-1/L-6; lei E41 no MESMO commit)" "$BS" 'pkgrel=122'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1950,6 +1950,75 @@ file_has "tune F2: o 8d DESCOBRE o bus do usuário logado (o gate [[ -S ]] — s
 # (d) L-5 — o fantasma do rc.xml morre
 file_hasnt "rc F2: o connman-gtk AUSENTE do rc.xml (o fantasma de era — a porta é o elite-abre-rede)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'connman-gtk'
 file_has "rice F2: o fóssil 1.0-120 do rc.xml na rede (o 085d2ed — quem segura o comentário de era renova para o L-5)" "$AIROOTFS/usr/local/bin/craft-rice" '085d2ed24235af3b9407082aefae429a4c72b4c1e669c41f6a8519f5067c3d84'
+
+# ══ 1.0-122 F3 · A AUDITORIA DOS DUMPS 1.0-120/121 VIRA CÓDIGO ═════════
+# (a) O SCRIPTLET EXPLÍCITO — a raiz da frente: o post_install/post_upgrade
+#     embedded de era NUNCA chegou ao rig (o /var/lib/pacman/local/
+#     elite-system-*/install não existia — o pacman nunca rodou NADA no
+#     -Syu e a migração autônoma inteira morria calada)
+file_has "build F3: o scriptlet EXPLÍCITO no PKGBUILD (o pacman grava em /var/lib/pacman/local/<pkg>/install — a prova da próxima dose)" ".ci/build.sh" 'install=elite-system.install'
+file_has "build F3: o scriptlet nasce NO STARTDIR (o makepkg lê no \$startdir e embute no .INSTALL do pacote)" ".ci/build.sh" 'cat > /tmp/elite-src/elite-system/elite-system.install'
+file_has "scriptlet F3: o post_install chama o elite-post-upgrade COM fallback seguro (bin ausente = silêncio, nunca quebra a transação)" ".ci/build.sh" '/usr/local/bin/elite-post-upgrade post_install || true'
+file_has "scriptlet F3: o post_upgrade chama o elite-post-upgrade COM fallback seguro" ".ci/build.sh" '/usr/local/bin/elite-post-upgrade post_upgrade || true'
+file_has "build F3: o corpo de scriptlet EMBEDDED do molde APOSENTOU (a fonte única de verdade é o arquivo .install)" ".ci/build.sh" 'AS FUNÇÕES MUDAM DE CASA'
+# (b) A CURA DE SESSÃO VIVA no post-upgrade — o escuro AGORA (o dump-121
+#     fotografou o color-scheme 'default' DEPOIS da dose: o heal vestia o
+#     autostart §10 mas a sessão VIVA seguia clara até o próximo login)
+file_has "dose F3: a cura de sessão VIVA (o gsettings no dconf do usuário logado AGORA — sem relogin)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gsettings set org.gnome.desktop.interface color-scheme'
+file_has "dose F3: o QUARTETO do §10 no dconf vivo (gtk-theme junto do color-scheme — o espelho completo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "gsettings set org.gnome.desktop.interface gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark'"
+file_has "dose F3: o gate do bus VIVO (sem sessão o papel NOMEIA, não grita 'sem dbus' — a descoberta do tune 8d)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'if [ -S "/run/user/$_auid_f3/bus" ]; then'
+file_has "dose F3: o runuser desce NO CONTEXTO do dono (o DBUS_SESSION_BUS_ADDRESS do socket dele)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus"'
+# (c) O ÁUDIO BLUETOOTH (A-5) — nome próprio no juízo, rótulo próprio no
+#     fio, janela de negociação orientada a evento (zero polling)
+file_has "audio F3: a Classe::Bluetooth com nome próprio (o fone BT do dump-121 nunca mais 'analógica prioritária')" "crates/elite-daemon/src/audio.rs" 'Classe::Bluetooth'
+file_has "audio F3: o rótulo do fio é SÓ do fio (classe_analogica — o rádio e o HDMI nunca vestem)" "crates/elite-daemon/src/audio.rs" 'pub fn classe_analogica'
+file_has "audio F3: o NOME do rádio (bluez_output.* — o sink sumiu, só o nome restou para julgar)" "crates/elite-daemon/src/audio.rs" 'pub fn e_bluetooth'
+file_has "audio F3: a JANELA da negociação BT (o thrash sumiu→HDMI→analógica→bluez morre pela espera orientada a evento)" "crates/elite-daemon/src/audio.rs" 'pub fn janela_negociacao_bt'
+file_has "audio F3: o despertador one-shot do fim da janela (o rádio que não volta cede o trono à LEI — zero polling)" "crates/elite-daemon/src/audio.rs" 'fn agenda_revalidacao_bt'
+file_has "core F3: o campo sink_bluetooth no contrato do fio (serde default — o daemon de era cruza o fio novo)" "crates/elite-core/src/lib.rs" 'pub sink_bluetooth: bool'
+# (d) O CENSO RECORTADO PELO BOOT CORRENTE (A-2) — o marcador de boot_id
+#     nasce no arranque da sessão; o histórico de dias para de
+#     contaminar as métricas do boot vivo
+file_has "daemon F3: o marcador de boot no bars.log (a fronteira do censo — o boot_id do kernel no papel)" "crates/elite-daemon/src/supervise.rs" 'pub fn marca_boot_no_papel'
+file_has "daemon F3: o marcador nasce NO ARRANQUE da sessão (a primeira coisa que a sessão viva desenha no papel)" "crates/elite-daemon/src/main.rs" 'supervise::marca_boot_no_papel()'
+file_has "dump F3: o censo do boot CORRENTE (Some(n) = recorte do marcador; None = papel de era, nomeado)" "crates/craft-dump-rs/src/lib.rs" 'pub fn swaync_sigterm_reinicios_do_boot'
+file_has "dump F3: o censo lê o boot_id VIVO do kernel (a fronteira é o chão, nunca o relógio do papel)" "crates/craft-dump-rs/src/main.rs" '/proc/sys/kernel/random/boot_id'
+file_has "dump F3: o rótulo Bluetooth no papel do fio (o 'saída HB200 (61 · analógica prioritária)' do dump-121 morre)" "crates/craft-dump-rs/src/lib.rs" 'pub fn rotulo_audio'
+# (e) A AUDITORIA PROFUNDA NO BINÁRIO (L-1/L-6) — as seções que a
+#     perícia rodava NA MÃO viram código (Rust puro, zero glob zsh)
+file_has "dump F3: a auditoria profunda no papel CURTO (o dump que o rig lê sem shell nenhum)" "crates/craft-dump-rs/src/main.rs" 'auditoria profunda (F3'
+file_has "dump F3: o veredito do ESCURO gsettings × ini (a foto do dump-121: dconf 'default' com o rice escuro)" "crates/craft-dump-rs/src/lib.rs" 'pub fn veredito_escuro'
+file_has "dump F3: o veredito do FIO × PIPEWIRE (o estado publicado contra o chão do pactl)" "crates/craft-dump-rs/src/lib.rs" 'pub fn veredito_fio_audio'
+file_has "dump F3: o polkit por READ_DIR puro (zero shell com glob desprotegido — a perícia de era era réu de glob)" "crates/craft-dump-rs/src/main.rs" 'std::fs::read_dir("/usr/share/polkit-1/actions")'
+file_has "dump F3: o gsettings no BUS DO DONO (o dconf vivo no papel — o socket da sessão logada)" "crates/craft-dump-rs/src/main.rs" 'fn colhe_com_bus'
+file_has "dump F3: os RESIDUAIS da whitelist no papel (a trava L-1 espelhada na telemetria)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS'
+file_has "dump F3: o filtro dos residuais (o pacman -Qq filtrado pela lista da casa)" "crates/craft-dump-rs/src/lib.rs" 'pub fn residuais_instalados'
+# a SINCRONIA das listas — os RESIDUAIS do craft-dump são a whitelist
+# REAL do elite-post-transaction (a fonte única): cada um PROCURADO nela
+_f3_wl="$(grep -A2 '_deb_legado=' "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null | sed 's/^[^=]*=//; s/"//g; s/\\//g' | tr '\n' ' ')"
+_f3_faltam=""
+for _f3_r in waybar udiskie networkmanager networkmanager-openvpn nm-connection-editor brave-origin connman connman-gtk xarchiver wpa_supplicant python-pywal; do
+    case " $_f3_wl " in *" $_f3_r "*) ;; *) _f3_faltam="$_f3_faltam $_f3_r" ;; esac
+done
+if [ -z "$_f3_faltam" ]; then
+    t_ok "dump F3: a lista de RESIDUAIS é a whitelist REAL do hook (os 11 batem com o elite-post-transaction — a fonte única)"
+else
+    t_fail "dump F3: a lista de RESIDUAIS diverge da whitelist do hook" "faltando:$_f3_faltam"
+fi
+unset _f3_wl _f3_faltam _f3_r
+# e os ADOTADOS da packages.add E200 F3 NUNCA vestem o papel de fóssil
+# (a trava L-1 espelhada: procurados na lista de residuais do dump)
+_f3_res="$(sed -n '/pub const RESIDUAIS_ESPERADOS/,/^];/p' crates/craft-dump-rs/src/lib.rs 2>/dev/null | tr -d '",' | tr '\n' ' ')"
+_f3_vaza=""
+for _f3_nunca in cups system-config-printer simple-scan sane-airscan gnome-disk-utility; do
+    case " $_f3_res " in *" $_f3_nunca "*) _f3_vaza="$_f3_vaza $_f3_nunca" ;; esac
+done
+if [ -z "$_f3_vaza" ]; then
+    t_ok "dump F3: a trava L-1 no papel — NENHUM adotado da packages.add na lista de residuais (a telemetria não marca cidadão como fóssil)"
+else
+    t_fail "dump F3: adotado na lista de residuais" "vazando:$_f3_vaza"
+fi
+unset _f3_res _f3_vaza _f3_nunca
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

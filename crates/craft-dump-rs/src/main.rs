@@ -390,10 +390,11 @@ fn main() {
     say("");
     let caminho = elite_core::bus_sock_path(uid);
     let arquivo_existe = caminho.exists();
-    match craft_dump_rs::colhe_do_bus(&caminho) {
+    let colheita_bus = craft_dump_rs::colhe_do_bus(&caminho);
+    match &colheita_bus {
         craft_dump_rs::ColheitaBus::Vivo(colheita) => {
             say(&format!("bus.sock VIVO ({}):", caminho.display()));
-            for linha in craft_dump_rs::linhas_bus(&colheita) {
+            for linha in craft_dump_rs::linhas_bus(colheita) {
                 say(&format!("  {linha}"));
             }
         }
@@ -431,15 +432,15 @@ fn main() {
     say("");
     let mut pactl_env = std::process::Command::new("pactl");
     pactl_env.env("XDG_RUNTIME_DIR", format!("/run/user/{uid}"));
-    match pactl_env
+    let pactl_sink: Option<String> = pactl_env
         .args(["info"])
         .stdin(std::process::Stdio::null())
         .output()
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .and_then(|s| craft_dump_rs::pactl_default_sink(&s))
-    {
+        .and_then(|s| craft_dump_rs::pactl_default_sink(&s));
+    match &pactl_sink {
         Some(sink) => say(&format!("áudio: default do PipeWire = {sink}")),
         None => say("áudio: pactl indisponível/sem resposta (rig real julga)"),
     }
@@ -470,15 +471,129 @@ fn main() {
         None => say("áudio: default de entrada indisponível (o pactl acima fala o resto)"),
     }
 
+    // ── 1.0-122 F3 · A AUDITORIA PROFUNDA NO PRÓPRIO BINÁRIO (A-2/L-1/L-6
+    //    espelhos — as seções que a perícia dos dumps rodava NA MÃO
+    //    viram código: networkd, o escuro gsettings×ini, o fio × o
+    //    PipeWire, o polkit por read_dir e os residuais da whitelist;
+    //    Rust puro, zero shell com glob desprotegido) ──────────────────
+    // 1.0-94 — O HOME DO DONO resolve ANTES (o dump do pkexec colhe a
+    //    sessão de QUEM pediu — o ini do escuro e os papéis abaixo são
+    //    do dono, nunca do root)
+    let passwd = std::fs::read_to_string("/etc/passwd").unwrap_or_default();
+    let home_dono = craft_dump_rs::home_do_uid(uid, &passwd)
+        .or_else(|| std::env::var("HOME").ok())
+        .unwrap_or_else(|| "/root".into());
+    say("");
+    say("auditoria profunda (F3 · o papel que o rig lê sem shell nenhum):");
+    // (a) networkd — o juízo do link no papel CURTO (o "Online State:
+    //     partial" da A-1/F2 era o retrato que faltava no retrato)
+    if let Some(n) = colhe(&["networkctl", "status"]) {
+        for linha in n
+            .lines()
+            .filter(|l| {
+                l.contains("Online State") || l.contains("Required For Online") || l.contains("Link File")
+            })
+            .take(10)
+        {
+            say(&format!("  networkd: {linha}"));
+        }
+    } else {
+        say("  networkd: networkctl indisponível (rig de prova — nomeado, não inventado)");
+    }
+    // (b) O ESCURO DE PONTA A PONTA — o gsettings (o dconf do dono, o
+    //     bus vivo da sessão) contra o settings.ini do gtk-4 (o papel
+    //     do GTK de sempre): a foto do dump-121 era o 'default' com o
+    //     rice escuro no chão — o veredito CONFERE/DIVERGE nomeia o réu
+    let ini_gtk4 = std::path::PathBuf::from(&home_dono)
+        .join(".config/gtk-4.0/settings.ini");
+    let ini_dark = std::fs::read_to_string(&ini_gtk4)
+        .ok()
+        .and_then(|t| craft_dump_rs::ini_valor(&t, "gtk-application-prefer-dark-theme"))
+        .map(|v| v.contains("true"));
+    let color_scheme = colhe_com_bus(
+        &["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
+        uid,
+    )
+    .map(|s| s.trim().to_string());
+    match &color_scheme {
+        Some(cs) => say(&format!("  escuro: gsettings color-scheme = {cs} (o dconf do dono — o bus vivo)")),
+        None => say("  escuro: gsettings sem resposta (sem bus do dono — nomeado, não inventado)"),
+    }
+    match ini_dark {
+        Some(v) => say(&format!(
+            "  escuro: ini gtk-4 gtk-application-prefer-dark-theme = {v} ({:?})",
+            ini_gtk4
+        )),
+        None => say(&format!(
+            "  escuro: ini gtk-4 sem a chave ({:?} — o tune 8c veste o ini)",
+            ini_gtk4
+        )),
+    }
+    say(&format!("  escuro: {}", craft_dump_rs::veredito_escuro(color_scheme.as_deref(), ini_dark)));
+    // (c) O FIO × O PIPEWIRE — o default do pactl (o chão) contra o
+    //     áudio publicado no bus.sock (o fio): o estado velho do daemon
+    //     engasgado é o DIVERGE que o papel nomeia
+    let (bus_sink, bus_bt) = match &colheita_bus {
+        craft_dump_rs::ColheitaBus::Vivo(c) => (
+            c.audio.as_ref().and_then(|a| a.sink_name.clone()),
+            c.audio.as_ref().map(|a| a.sink_bluetooth).unwrap_or(false),
+        ),
+        _ => (None, false),
+    };
+    say(&format!(
+        "  fio × pipewire: {}",
+        craft_dump_rs::veredito_fio_audio(pactl_sink.as_deref(), bus_sink.as_deref(), bus_bt)
+    ));
+    // (d) O POLKIT NO CHÃO — read_dir puro (a perícia de era usava glob
+    //     zsh desprotegido; aqui é o fs do binário): as .policy, as
+    //     .rules e as AÇÕES da casa nomeadas
+    {
+        let mut n_actions = 0usize;
+        let mut casa: Vec<String> = Vec::new();
+        if let Ok(rd) = std::fs::read_dir("/usr/share/polkit-1/actions") {
+            for e in rd.flatten() {
+                let nome = e.file_name().to_string_lossy().to_string();
+                if nome.ends_with(".policy") {
+                    n_actions += 1;
+                    if nome.contains("elite") || nome.contains("archcraft") {
+                        casa.push(nome);
+                    }
+                }
+            }
+        }
+        let mut n_rules = 0usize;
+        if let Ok(rd) = std::fs::read_dir("/etc/polkit-1/rules.d") {
+            n_rules = rd.flatten().filter(|e| {
+                e.file_name().to_string_lossy().ends_with(".rules")
+            }).count();
+        }
+        for linha in craft_dump_rs::polkit_resumo(n_actions, n_rules, &casa) {
+            say(&format!("  {linha}"));
+        }
+    }
+    // (e) OS RESIDUAIS DA WHITELIST — o pacman -Qq do chão filtrado
+    //     pela lista da casa (os ADOTADOS nunca entram — a trava L-1
+    //     espelhada no papel)
+    match colhe(&["pacman", "-Qq"]) {
+        Some(qq) => {
+            let residuais = craft_dump_rs::residuais_instalados(&qq);
+            if residuais.is_empty() {
+                say("  residuais: ZERO fósseis da whitelist no chão (o debloat F1 venceu — a trava L-1 segue)");
+            } else {
+                say("  residuais: o(s) fóssil(is) de era ainda no chão (o worker do debloat F1 colhe na próxima dose):");
+                for r in residuais {
+                    say(&format!("    · {r}"));
+                }
+            }
+        }
+        None => say("  residuais: pacman indisponível (rig de prova — nomeado, não inventado)"),
+    }
+
     // ── A VIGÍLIA: o conf vivo (o daemon arma com ESTES valores) ─────────
     // 1.0-94 — O CONF É DO DONO (o rig da 1.0-93: o dump do pkexec lia
     // o idle.conf de /root e dizia "ausente"; o papel agora resolve o
     // home de QUEM pediu). E150 — os TRÊS tempos no papel (LOCK/OFF/
     // SUSPEND — a fábrica 5/10/20 e o gesto separado; o 0 é NUNCA)
-    let passwd = std::fs::read_to_string("/etc/passwd").unwrap_or_default();
-    let home_dono = craft_dump_rs::home_do_uid(uid, &passwd)
-        .or_else(|| std::env::var("HOME").ok())
-        .unwrap_or_else(|| "/root".into());
     let conf_idle = std::path::PathBuf::from(&home_dono)
         .join(".config/elite/idle.conf");
     say("");
@@ -590,32 +705,68 @@ fn main() {
     //    pkill às cegas — assinava cada morte no papel da sessão; o
     //    guard de posse do lock veste ZERO na contagem do bars.log +
     //    journal do usuário no boot corrente — réu nomeado quando conta)
+    // 1.0-122 F3 (A-2) — O RECORTA DO BOOT CORRENTE: o bars.log carrega a
+    //    HISTÓRIA de dias/boots e a contagem de arquivo inteiro era o
+    //    FALSO-POSITIVO da perícia (a foto do dump: "7 no boot" com as 7
+    //    sendo fósseis de 27-28/nov). O marcador de boot (nascido no
+    //    arranque da sessão pelo elite-daemon — F3 A-2) desenha a
+    //    fronteira: o censo conta SÓ o boot vivo; sem marcador (rig de
+    //    era antes da dose) o papel nomeia o recorte e cai na contagem
+    //    de sempre. O journal segue -b (boot corrente por natureza).
     {
-        let mut papel = String::new();
         let bars = std::path::PathBuf::from(&home_dono)
             .join(".cache/elite/bars.log");
-        if let Ok(txt) = std::fs::read_to_string(&bars) {
-            papel.push_str(&txt);
-        }
-        if let Some(j) = colhe(&[
+        let bars_txt = std::fs::read_to_string(&bars).unwrap_or_default();
+        let boot_id = std::fs::read_to_string("/proc/sys/kernel/random/boot_id")
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        let journal = colhe(&[
             "journalctl",
             &format!("_UID={uid}"),
             "-b",
             "--no-pager",
             "-n",
             "200",
-        ]) {
-            papel.push('\n');
-            papel.push_str(&j);
-        }
-        let n = craft_dump_rs::swaync_sigterm_reinicios(&papel);
+        ])
+        .unwrap_or_default();
+        let n_journal = craft_dump_rs::swaync_sigterm_reinicios(&journal);
         say("");
-        if n == 0 {
-            say("swaync: 0 reinícios por SIGTERM no boot (o guard de posse do lock veste — E201 F4a; a era dos ~129s morreu)");
+        if boot_id.is_empty() {
+            // sem boot_id (container de prova): a contagem de sempre
+            let n = craft_dump_rs::swaync_sigterm_reinicios(&bars_txt) + n_journal;
+            if n == 0 {
+                say("swaync: 0 reinícios por SIGTERM no boot (o guard de posse do lock veste — E201 F4a; a era dos ~129s morreu)");
+            } else {
+                say(&format!(
+                    "swaync: {n} reinício(s) por SIGTERM no boot (A ASSINATURA DO CICLO DE ~129s — o réu é uma ceita às cegas de fora: ver o guard de posse do lock E201 F4a e o elite-post-transaction)"
+                ));
+            }
         } else {
-            say(&format!(
-                "swaync: {n} reinício(s) por SIGTERM no boot (A ASSINATURA DO CICLO DE ~129s — o réu é uma ceita às cegas de fora: ver o guard de posse do lock E201 F4a e o elite-post-transaction)"
-            ));
+            match craft_dump_rs::swaync_sigterm_reinicios_do_boot(&bars_txt, &boot_id) {
+                Some(n_bars) => {
+                    let n = n_bars + n_journal;
+                    if n == 0 {
+                        say("swaync: 0 reinícios por SIGTERM no boot CORRENTE (o recorte do marcador F3 A-2 + o journal -b; o guard de posse do lock veste — E201 F4a)");
+                    } else {
+                        say(&format!(
+                            "swaync: {n} reinício(s) por SIGTERM no boot CORRENTE (o recorte do marcador F3 A-2 + o journal -b — A ASSINATURA DO CICLO DE ~129s: ver o guard de posse do lock E201 F4a e o elite-post-transaction)"
+                        ));
+                    }
+                }
+                None => {
+                    // rig de era (papel sem marcador): contagem de sempre
+                    // COM VOZ — o papel nunca mente o recorte que fez
+                    let n = craft_dump_rs::swaync_sigterm_reinicios(&bars_txt) + n_journal;
+                    if n == 0 {
+                        say("swaync: 0 reinícios por SIGTERM (rig de era SEM marcador de boot no bars.log — o arquivo INTEIRO contou; a próxima dose escreve o marcador F3 A-2 e o censo passa a recortar o boot vivo)");
+                    } else {
+                        say(&format!(
+                            "swaync: {n} reinício(s) por SIGTERM (rig de era SEM marcador de boot no bars.log — o ARQUIVO INTEIRO contou, histórico de dias incluso; a próxima dose escreve o marcador F3 A-2 e o censo passa a recortar o boot vivo)"
+                        ));
+                    }
+                }
+            }
         }
     }
 
@@ -763,6 +914,27 @@ fn colhe_com_runtime(argv: &[&str], uid: u32) -> Option<String> {
     let out = std::process::Command::new(argv[0])
         .args(&argv[1..])
         .env("XDG_RUNTIME_DIR", format!("/run/user/{uid}"))
+        .stdin(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// 1.0-122 F3 — a colheita NO BUS DA SESSÃO do dono (o gsettings fala
+/// com o D-Bus do usuário logado: o XDG_RUNTIME_DIR aponta o runtime e
+/// o DBUS_SESSION_BUS_ADDRESS aponta o socket — o gate é do chamador,
+/// que só tenta com o bus VIVO no chão).
+fn colhe_com_bus(argv: &[&str], uid: u32) -> Option<String> {
+    let out = std::process::Command::new(argv[0])
+        .args(&argv[1..])
+        .env("XDG_RUNTIME_DIR", format!("/run/user/{uid}"))
+        .env(
+            "DBUS_SESSION_BUS_ADDRESS",
+            format!("unix:path=/run/user/{uid}/bus"),
+        )
         .stdin(std::process::Stdio::null())
         .output()
         .ok()?;

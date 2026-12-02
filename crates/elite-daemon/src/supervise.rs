@@ -363,6 +363,37 @@ fn log_path() -> PathBuf {
     base.join("elite/bars.log")
 }
 
+/// 1.0-122 F3 (A-2) — O MARCADOR DE BOOT NO PAPEL: o bars.log é
+/// append-only com teto — ele carrega a HISTÓRIA de dias/boots e o
+/// censo do craft-dump contava o ARQUIVO INTEIRO (a perícia do
+/// dump-119/121: '7 reinícios por SIGTERM no boot' quando os 7 eram
+/// fósseis de 27-28/nov e o boot corrente tinha ZERO). O marcador
+/// nasce no ARRANQUE da sessão com o boot_id do kernel
+/// (/proc/sys/kernel/random/boot_id): o papel do boot corrente é o
+/// recorte do PRIMEIRO marcador com o id VIVO — o histórico antigo
+/// segue no arquivo (a prova forense dos réus de era) e PARA de
+/// contaminar o censo do boot.
+pub fn marca_boot_no_papel() {
+    let Ok(boot_id) = std::fs::read_to_string("/proc/sys/kernel/random/boot_id") else {
+        return; // sem boot_id (container de prova): o papel segue como era
+    };
+    let boot_id = boot_id.trim();
+    if boot_id.is_empty() {
+        return;
+    }
+    let log = log_path();
+    if let Some(pai) = log.parent() {
+        let _ = std::fs::create_dir_all(pai);
+    }
+    if let Ok(mut fh) = std::fs::OpenOptions::new().append(true).create(true).open(&log) {
+        use std::io::Write;
+        let _ = writeln!(
+            fh,
+            "elite-daemon session: boot {boot_id} — o papel do boot corrente começa aqui (F3 A-2)"
+        );
+    }
+}
+
 /// E135 — o dir das travas por residente: $XDG_RUNTIME_DIR/elite (RAM —
 /// a lei do dono: caches de sessão moram em /run/user/$UID/).
 pub(crate) fn run_dir() -> PathBuf {
