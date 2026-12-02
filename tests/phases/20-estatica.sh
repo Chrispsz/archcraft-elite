@@ -2239,9 +2239,26 @@ file_has "pick F6: a rolagem horizontal segue PROIBIDA (a lista vertical de verd
 
 # (f) A ALTURA FIXA DA TOP BAR NO MODO DE JOGO
 file_has "barra F6: a base dos botões veste 1px TRANSPARENTE (o .on troca COR, nunca GEOMETRIA — a raiz do crescimento vertical do dump-124)" "crates/elite-core/assets/theme.css" 'border: 1px solid transparent;'
-file_has "barra F6: a faixa TRAVADA (min 26px · max 28px — nunca cresce)" "crates/elite-core/assets/theme.css" 'min-height: 26px; max-height: 28px;'
-file_has "barra F6: o interruptor do jogo TRAVADO (min 18px · max 22px)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn { min-height: 18px; max-height: 22px; }'
+file_has "barra F6: a faixa PRESA no piso 26px (o teto é papel da GEOMETRIA CONSTANTE — o border transparente —, nunca de propriedade do parser)" "crates/elite-core/assets/theme.css" '#barbox { padding: 1px 8px; min-height: 26px; }'
+file_has "barra F6: o interruptor do jogo PRESO no piso 18px (o .on nunca empurra a barra)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn { min-height: 18px; }'
 file_has "barra F6: a ESPECIFICIDADE resolvida na cara (id+classe vence a regra genérica do gatilho .on)" "crates/elite-core/assets/theme.css" 'A ESPECIFICIDADE RESOLVIDA NA CARA'
+
+# (f2) HOTFIX CI (1.0-125 · commit 1399980) — O PARSER DO GTK É O JUIZ:
+# a run 46909023839 do Canal caiu no smoke de runtime com 'Theme parser
+# error: No property named max-height' (<data>:81 e :168 — a folha mestra
+# do craft-bar-rs/craft-dock-rs); o parser do GTK4 conhece PISO
+# (min-height/min-width), NUNCA a irmã maior. O critério do CI (ZERO
+# Gtk-WARNING nos logs da sessão) nasce AQUI na árvore, ANTES do push:
+# a propriedade rejeitada está VEDADA na folha mestra E no CSS embutido
+# da família GUI — o erro de era nunca mais atravessa a porteira.
+file_hasnt "css HOTFIX: a propriedade de TETO que derrubou o CI (parser do GTK não a conhece) está VEDADA na folha mestra" "crates/elite-core/assets/theme.css" 'max-height'
+file_hasnt "css HOTFIX: a irmã de LARGURA da família rejeitada pelo parser segue VEDADA (a mesma gramática)" "crates/elite-core/assets/theme.css" 'max-width'
+_N_TETO="$(grep -roE 'max-(height|width)[[:space:]]*:' crates/elite-core/assets/theme.css crates/craft-bar-rs/src crates/craft-dock-rs/src crates/craft-tools/src 2>/dev/null | wc -l)"
+if [ "${_N_TETO:-0}" -eq 0 ]; then
+    t_ok "css HOTFIX: ZERO propriedade de teto na folha e no CSS embutido da família GUI (a gramática que o parser aceita — o critério do smoke reproduzido na porteira)"
+else
+    t_fail "css HOTFIX: propriedade de teto veste a folha ou o CSS embutido" "achado ${_N_TETO} ocorrência(s) — o parser do GTK vai gritar no smoke"
+fi
 
 # (g) O FOOT 105x30 + A MIGRAÇÃO DO FÓSSIL
 file_has "foot F6: a geometria padrão 105x30 (a janela ganha fôlego no 1080p da bancada)" "elite/airootfs/etc/skel/.config/foot/foot.ini" 'initial-window-size-chars = 105x30'

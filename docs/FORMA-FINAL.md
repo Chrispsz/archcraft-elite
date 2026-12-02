@@ -232,8 +232,11 @@ régua aqui — nada delas se reverte sem justificativa escrita com prova:
 - **Top bar FIXA no Modo de Jogo**: a base `#barbox button` veste
   `border: 1px solid transparent` — o `.on` troca cor/fundo, nunca
   geometria (a raiz do crescimento vertical do dump-124); a faixa
-  travada `min-height: 26px; max-height: 28px` e o interruptor
-  `#gamebtn` 18/22 px.
+  presa no piso `min-height: 26px` e o interruptor `#gamebtn` no piso
+  18 px — a trava real é a GEOMETRIA CONSTANTE do border: o teto de
+  altura NÃO é propriedade que o parser do GTK4 conheça (hotfix CI da
+  1.0-125: a gramática da folha tem PISO, e a porteira veda a irmã
+  maior na árvore antes do push).
 - **foot 105x30**: `initial-window-size-chars = 105x30` (fôlego no
   1080p da bancada); a 88x28 de era entra na rede de fósseis do
   `craft-rice` (7ª entrada) — o rig vivo renova sozinho no próximo

@@ -76,9 +76,12 @@
 /* ── Barra (craft-bar-rs · layer-shell topo · E151 obsidiana 28px) ──────── */
 #barwindow { background: @elite-bg; }
 /* F6 (1.0-125) — A ALTURA TRAVADA DA FAIXA (a perícia do dump-124: a
- * barra CRESIA verticalmente quando o Modo de Jogo acendia — a faixa
- * veste min/max-height explícitos: 26/28px, a régua de sempre) */
-#barbox { padding: 1px 8px; min-height: 26px; max-height: 28px; }
+ * barra CRESIA verticalmente quando o Modo de Jogo acendia — o TETO
+ * NÃO é propriedade que o parser do GTK conheça (o hotfix do CI da
+ * 1.0-125: a gramática da folha tem PISO, nunca a irmã maior); a
+ * trava real é a GEOMETRIA CONSTANTE — piso 26px + o border 1px
+ * transparente da base: o `.on` troca COR, nunca tamanho) */
+#barbox { padding: 1px 8px; min-height: 26px; }
 /* 1.0-109 §2.1: o seletor menubutton de era saiu com o MenuButton (o ⏻
  * é botão puro — o cardápio é a janela de camada #menuwin) */
 #barbox button, #barbox > button {
@@ -163,9 +166,11 @@
  * ícones de Áudio/Mic/Energia no repouso: @elite-text de todos; ON
  * veste o acento pela regra genérica button.on image de sempre) */
 /* F6 (1.0-125) — O ASSENTO TRAVADO DO INTERRUPTOR (a régua da frente 6:
- * min/max-height explícitos no #gamebtn — o interruptor vive DENTRO da
- * faixa travada 26/28px, o `.on` nunca empurra a barra) */
-#barbox #gamebtn { min-height: 18px; max-height: 22px; }
+ * o piso 18px prende o #gamebtn DENTRO da faixa presa no piso 26px; o
+ * teto é papel do PISO e da geometria constante do border — o `.on`
+ * nunca empurra a barra; o hotfix do CI da 1.0-125 tira da folha a
+ * propriedade que o parser do GTK não conhece) */
+#barbox #gamebtn { min-height: 18px; }
 #barbox #gamebtn image { color: @elite-text; }
 /* F4 (1.0-123) — O INTERRUPTOR ACENDE O ASSENTO INTEIRO (a diretriz da
  * frente 4: o Modo de Jogo ativo veste o mauve #cba6f7 de VERDADE —

@@ -3616,7 +3616,9 @@ pkgver=1.0
 #      identidade (margens 8/10, espaçamento 6px, hscrollbar Never de
 #      sempre); a ALTURA DA BARRA é FIXA (border 1px transparente na
 #      base dos botões — o .on do jogo troca COR, nunca geometria; faixa
-#      travada 26/28px e interruptor 18/22px); o foot nasce 105x30 (a
+#      presa no piso 26px e interruptor no piso 18px — o teto NÃO é
+#      propriedade que o parser do GTK conheça, o hotfix do CI); o foot
+#      nasce 105x30 (a
 #      88x28 vira fóssil 7ª do craft-rice — o rig vivo renova sozinho).
 #      O pkgrel 124→125 NO MESMO COMMIT (lei E41).
 pkgrel=125
