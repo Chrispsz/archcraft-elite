@@ -232,7 +232,7 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("craft-clean", "a limpeza direto no terminal (a fase 1 auto-segura; a avançada é elite-clean menu)"),
                 ("craft-help", "este mapa — os comandos da casa em pt_BR (direto no terminal)"),
                 ("craft-pick", "o seletor nativo da casa (as listas dos bins — a gramática dmenu em GTK4 na camada de sobreposição)"),
-                ("craft-idle", "a auto-suspensão (os minutos no ~/.config/elite/idle.conf — 'craft-idle menu' é a janela com os presets 5/15/30 min, 1 hora, Desativado, Travar agora e Suspender agora — cada preset mostra o sono associado; 'craft-idle 10' muda na hora)"),
+                ("craft-idle", "a auto-suspensão (os minutos no ~/.config/elite/idle.conf — 'craft-idle menu' é a janela com TODAS as opções do sono visíveis sem rolagem: 15, 20, 30, 45 min, 1 hora, Nunca, mais Bloquear tela agora e Suspender agora; o bloqueio de tela é fixo em 5 min (F10); 'craft-idle 20' crava o sono em 20 min na hora)"),
                 ("craft-game", "o modo de jogo MANUAL (status/on/off/toggle/menu — o ESTADO vive no elite-daemon: governor + GPU + inibidor de sono aplicados por ele no MESMO clique, o botão da barra acende pelo fio; sem daemon a queda honesta veste o sysfs direto)"),
                 ("craft-apps", "a gaveta de aplicativos com toggle (W-d abre · W-d de novo fecha — o nwg-drawer da casa com memória)"),
             ],
@@ -242,7 +242,7 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
             vec![
                 ("craft-display", "o arranjo do monitor (apply/watch/save — a persistência dos Hz entre boots)"),
                 ("craft-rollback", "os snapshots do sistema (criar/restaurar)"),
-                ("craft-flatpak", "o CLI do Flatpak (as lojas de verdade: Bazaar e Warehouse)"),
+                ("craft-flatpak", "o CLI do Flatpak (a loja de verdade: Bazaar — o Warehouse saiu na F10; Gear Lever para os AppImages)"),
                 ("craft-appimage", "o CLI do AppImage (o gerenciador de verdade: Gear Lever)"),
                 ("craft-lock", "travar a tela agora (W-l — o mapeamento é instantâneo, sem piscada preta)"),
                 ("craft-suspend", "o sono SEGURO: trava a tela e SÓ suspende com o lock PINTADO (a superfície mapeada antes do freeze)"),

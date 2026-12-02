@@ -561,3 +561,14 @@ connman
 cmst
 wpa_supplicant
 xarchiver
+
+## ── F10 (1.0-129) — O ENXUGAMENTO DE REDUNDÂNCIAS (a escolha do dono no ──
+## dump-128): o GParted é o ÚNICO gestor de discos gráfico (o gnome-disk-
+## utility "Discos" sai da dose — packages.remove idem) e o Bazaar é a
+## loja Flatpak padrão (o warehouse, se o upstream o listar, sai; o
+## octopi-cachecleaner é o módulo nicho do octopi — o pacman -Sc do
+## craft-clean cobre a limpeza de cache). Nomes fora da lista upstream
+## são só avisados (o apply-overlay ignora).
+octopi-cachecleaner
+warehouse
+gnome-disk-utility

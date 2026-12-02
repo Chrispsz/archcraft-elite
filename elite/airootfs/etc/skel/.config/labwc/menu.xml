@@ -116,7 +116,7 @@
       <action name="Execute" command="resources" />
     </item>
     <item label="Discos">
-      <action name="Execute" command="gnome-disks" />
+      <action name="Execute" command="craft-root-gui gparted" />
     </item>
 
     <separator />

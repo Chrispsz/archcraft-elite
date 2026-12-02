@@ -90,7 +90,7 @@ PKG="elite/packages.add"
 # connman/cmst/iwgtk são AUR-only e o brave-origin aposentou na E199 —
 # a família de [extra]/[cachyos] veste a dose: pilha de rede nativa,
 # firewall, impressão por socket e as ferramentas dedicadas do menu)
-for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit ufw gufw file-roller resources gnome-disk-utility yay; do
+for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit ufw gufw file-roller resources yay; do
     file_line_exact "packages.add: a ferramenta dedicada $p" "$PKG" "$p"
 done
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
@@ -139,7 +139,8 @@ done
 unset _e200_v
 # O MENU VESTE AS FERRAMENTAS DEDICADAS (entradas curtas ≤ 16 — a lei E136)
 file_has "menu E200: Monitor abre o resources (o retrato GTK4 de processos/memória/GPU)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="resources"'
-file_has "menu E200: Discos abre o gnome-disks (o gerenciador de [extra] — o rótulo curto)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="gnome-disks"'
+file_has "menu E200→F10: Discos abre o GParted pelo craft-root-gui (o gestor de discos GRÁFICO ÚNICO da casa — polkit/Wayland limpos)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui gparted"'
+file_hasnt "menu F10: o gnome-disks não volta ao cardápio (o gnome-disk-utility saiu da dose)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'gnome-disks'
 # F4 (1.0-123) — OS ATALHOS ESPORÁDICOS SAEM do cardápio rápido (os
 # PACOTES seguem no sistema: gufw pela porta craft-root-gui do terminal,
 # system-config-printer pela gaveta — a F4 enxuta o menu de rotina)
@@ -401,7 +402,7 @@ file_has "idle: o verbo menu existe (o painel do dono — forma do foot -T)" "$A
 file_absent "jogo: o game.conf morreu com o modo automático (o manual é o único)" "elite/airootfs/etc/skel/.config/elite/game.conf"
 file_has "trava: a fábrica do idle trava em 5 (LOCK_MIN da casa)" "elite/airootfs/etc/skel/.config/elite/idle.conf" 'LOCK_MIN=5'
 # E150 — o gesto separado: a tela APAGA no tempo PRÓPRIO (fábrica 10)
-file_has "trava: a fábrica do idle apaga em 10 (o gesto separado E150)" "elite/airootfs/etc/skel/.config/elite/idle.conf" 'OFF_MIN=10'
+file_has "trava F10: a fábrica do idle apaga em 5 (junto do lock — o gesto único E43 da frente 10)" "elite/airootfs/etc/skel/.config/elite/idle.conf" 'OFF_MIN=5'
 # a gaveta com memória
 file_line_exact "apps: o craft-apps é bin da casa (a gaveta com toggle)" "$AIROOTFS/usr/local/bin/craft-apps" '#!/bin/sh'
 file_has "apps: o toggle mata a gaveta DO DONO pelo comm" "$AIROOTFS/usr/local/bin/craft-apps" 'nwg-drawer'
@@ -483,7 +484,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 128 (elite-system 1.0-128 F9 — o theme.txt do GRUB sem o trio inválido do parser; o player MPRIS2 completo: delta hidratado pelo GetAll, LKG do mensageiro congelado em Paused, relógio híbrido Seeked/Position e carência de 4s, scroll trailing de 180ms; o playerctld com o symlink /dev/null da user-unit; o fastfetch com a chave text; o backoff cliente de 500ms; o xhost sob demanda no craft-root-gui com zero Xwayland no boot; o multi-hardware AMD/Intel/NVIDIA no elite-power modo + install-stage — lei E41 no MESMO commit)" "$BS" 'pkgrel=128'
+file_has "build.sh: o pkgrel da dose é 129 (elite-system 1.0-129 F10 — o keyring persistente em disco com a contagem real de chaves; a sessão viva do upgrade com WAYLAND_DISPLAY provado no /proc; o SDDM em Wayland puro pelo 10-elite-wayland.conf; a dock sem duplicata por app_id canônico; o MPRIS2 sincronizado (playerctld por nome, LKG que destrava, carência de 5s); o card do sono sem rolagem com o bloqueio em 5 min; o rc.xml negociado e o enxugamento gnome-disk-utility/warehouse/octopi-cachecleaner — lei E41 no MESMO commit)" "$BS" 'pkgrel=129'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -911,9 +912,10 @@ file_hasnt "dock: o clique do MEIO não encerra (o Fechar mora no menu completo)
 
 # ══ E151-c — O DEBLOAT EXTREMO NA ÁRVORE (o greeter wayland, o polkit
 # ÚNICO, o automount sem daemon e o motor da dose ágil) ══
-file_exists "sddm: o drop-in wayland da casa existe no overlay" "$AIROOTFS/etc/sddm.conf.d/elite_wayland.conf"
-file_has "sddm: o DisplayServer é WAYLAND (o fim do Xorg ocioso)" "$AIROOTFS/etc/sddm.conf.d/elite_wayland.conf" 'DisplayServer=wayland'
-file_has "sddm: o compositor do greeter é o LABWC (zero pacote novo)" "$AIROOTFS/etc/sddm.conf.d/elite_wayland.conf" 'CompositorCommand=labwc'
+file_exists "sddm F10: o drop-in wayland da casa existe no overlay com o nome que ordena a chave (10-)" "$AIROOTFS/etc/sddm.conf.d/10-elite-wayland.conf"
+file_has "sddm: o DisplayServer é WAYLAND (o fim do Xorg ocioso)" "$AIROOTFS/etc/sddm.conf.d/10-elite-wayland.conf" 'DisplayServer=wayland'
+file_has "sddm: o compositor do greeter é o LABWC (zero pacote novo)" "$AIROOTFS/etc/sddm.conf.d/10-elite-wayland.conf" 'CompositorCommand=labwc'
+file_absent "sddm F10: o drop-in legado elite_wayland.conf não volta (dois donos da mesma chave é o SDDM lendo só um)" "$AIROOTFS/etc/sddm.conf.d/elite_wayland.conf"
 file_has "post-upgrade: o drop-in wayland só desce com o labwc no disco (a rede anti-tela-preta)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/bin/labwc'
 # 1.0-108 — O AUTOMOUNT VOLTOU AO ARRANQUE LIMPO (a reversão da E151 pela
 # diretriz do dono: o udiskie --automount --notify --no-tray é alicoe de
@@ -1151,7 +1153,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200: o depends da dose (a suíte da forma final inteira — o firefox de [extra] e o yay do [cachyos] na MESMA transação)" ".ci/build.sh" 'resources gnome-disk-utility'
+file_has "pkg E200→F10: o depends da dose (a suíte da forma final — o resources e o firefox de [extra] na MESMA transação, SEM o gnome-disk-utility)" ".ci/build.sh" 'file-roller resources firefox)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1345,7 +1347,7 @@ file_has "menu E191: o outline de :focus do #menuwin MORRE (o #pickwin conserva 
 file_hasnt "menu E191→F7: o CABEÇALHO de origem MORRE no cardápio (o ⏻ já nomeia a mãe — a diretriz da frente 7)" "crates/craft-bar-rs/src/ui.rs" '"menu-cabecalho"'
 file_has "menu E191: o DISPARADOR acende .on enquanto o cardápio vive (o is-active desce o assento)" "crates/craft-bar-rs/src/ui.rs" 'btn.add_css_class("on")'
 file_has "menu E191→F6: o respiro da barra veste a régua ÚNICA RESPIRO_MENU (a MESMA da dock — o 4px próprio de era morreu)" "crates/craft-tools/src/lib.rs" 'as i32 + RESPIRO_MENU)'
-file_has "idle-menu E191: o rótulo EXPLICA o que vai acontecer (bloqueio E sono no mesmo texto)" "elite/airootfs/usr/local/bin/craft-idle" 'Bloqueia em 5 min · Suspende em 20 min'
+file_has "idle-menu E191→F10: o rótulo EXPLICA o que vai acontecer (sono E bloqueio fixo no mesmo texto)" "elite/airootfs/usr/local/bin/craft-idle" 'Suspende em 20 min · Bloqueia em 5 min'
 file_has "idle-menu E191: o Nunca suspender com rótulo claro" "elite/airootfs/usr/local/bin/craft-idle" 'Nunca suspender'
 file_has "idle-menu E191: o Bloquear tela agora (o Travar de era veste o nome da casa)" "elite/airootfs/usr/local/bin/craft-idle" 'Bloquear tela agora'
 # T6 — O CARD DO FOOT (o logo Arch Linux do skel):
@@ -1452,7 +1454,7 @@ file_has "keyring E194: o craft-fix-keys veste a MESMA lei (init condicional + s
 #      o anel público nasce 644 e NENHUM pubring válido é sobrescrito.
 file_has "keyring E195: o pubring.kbx VAZIO (<64 bytes) é julgado AUSENTE na dose (o stub de 32 bytes nunca mais passa por vivo)" "$AIROOTFS/usr/local/bin/elite-dose" '_kbx_vazio=1'
 file_has "keyring E195: o MODO 644 nasce em pubring.kbx E trustdb.gpg na dose (o pacman -Si sem sudo lê sem aviso)" "$AIROOTFS/usr/local/bin/elite-dose" 'run_root chmod 644 "$_ch"'
-file_has "keyring E195: o craft-fix-keys veste o MESMO juízo do kbx vazio (a 5ª camada da cura fala a mesma lei)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_vazio=1'
+file_has "keyring E195→F10: o craft-fix-keys veste o MESMO juízo real do anel (a 5ª camada fala a mesma lei — a contagem de chaves)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_anel_saudavel "$_anel"'
 file_has "keyring E195: o MODO 644 no timer/sessão idem (o gpg honra o modo do arquivo — a regra re-veste em qualquer skew)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'chmod 644 "$_kb_ch"'
 file_has "rootgui E194: a transação roteia os .desktop administrativos pelo lançador único (ventoygui e a família — E196: o _bin veste o binário REAL, o wrapper timeshift morre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Exec=/usr/local/bin/craft-root-gui ${_bin} %f'
 file_has "rootgui E194: a dose de upgrade veste o MESMO cinto (a família admin inteira na sessão do dono — E196: o _bin veste o binário REAL)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/local/bin/craft-root-gui ${_bin} %f'
@@ -1647,16 +1649,15 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'file-roller resources gnome-disk-utility'
+file_has "build E197→E200→F10: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'btrfs-assistant iwd ufw gufw file-roller resources firefox)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
 #      enganava o [ -f ] e o stamp de 24h prendia a cura para sempre):
-file_has "keys E197→E198: o LIMIAR de 1024 nos DOIS anéis no craft-fix-keys (o stub nunca passa por vivo — o .gpg de era era julgado pela existência)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam" -lt 1024 ] && [ "$_kb_g_tam" -lt 1024 ]'
-file_has "keys E197: a SAÚDE julgada ANTES do selo (o stamp de um dia com rede verde não mascara o anel doente)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'SAÚDE É JULGADA ANTES DO SELO'
-file_has "keys E197: o guard de 24h SÓ veste sobre chaveiro SAUDÁVEL" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'if [ "$_kb_vazio" != 1 ] && [ $((now - last)) -lt 86400 ]'
-file_has "keys E197: o SELO SÓ COME COM O ANEL GORDO (o -Sy prova a REDE, nunca o ANEL — o juízo final é o tamanho)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'SELO SÓ COME COM O ANEL GORDO'
-file_has "keys E197: o selo medido DEPOIS da cura (o tamanho re-lido no chão)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_tam2'
+file_hasnt "keys E197→F10: o LIMIAR de 1024 nos DOIS anéis NÃO volta (a contagem real de chaves é o juiz)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam" -lt 1024 ]'
+file_has "keys E197→F10: a SAÚDE (a contagem) julgada ANTES de qualquer selo" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'F10 — O PORTÃO DA SAÚDE REAL'
+file_has "keys E197→F10: o SELO SÓ NASCE COM O ANEL REAL (≥ 5 chaves + CachyOS — o -Sy prova a REDE, nunca o ANEL)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'F10 — O SELO SÓ NASCE COM O ANEL REAL'
+file_has "keys E197→F10: o anel re-lido DEPOIS da cura local (a contagem no chão)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_anel="$(_anel_texto)"'
 file_has "dose E197→E198: o LIMIAR de 1024 nos DOIS anéis no garante_keyring do elite-dose (a mesma régua, o .gpg julgado pelo tamanho)" "$AIROOTFS/usr/local/bin/elite-dose" '[ "$_kbx_tam" -lt 1024 ] && [ "$_kbg_tam" -lt 1024 ]'
 # T3 — O SWAYNC 0.12.6 COM A DUPLA DEFAULT NO CHÃO (o crash-loop
 #      'COULD NOT FIND CSS FILE!' mesmo com --config/--style no $HOME):
@@ -1684,8 +1685,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F9: o banner 1.0-128 (a dose viva no papel da barra — o delta fundido, o LKG do mensageiro, o relógio híbrido e o scroll trailing de 180ms)" "crates/craft-bar-rs/src/ui.rs" '1.0-128 F9 — o player MPRIS2 de verdade'
-file_has "bar F9: a VERSION da dose (1.0.128 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.128"'
+file_has "bar F10: o banner 1.0-129 (a dose viva no papel da barra — o LKG que destrava, o playerctld ignorado por nome, a carência de 5s, a dock sem duplicata)" "crates/craft-bar-rs/src/ui.rs" '1.0-129 F10 — o player MPRIS2 sincronizado'
+file_has "bar F10: a VERSION da dose (1.0.129 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.129"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1745,9 +1746,9 @@ file_has "bar E198 T5: o tooltip do áudio viva o NOME do sink no gesto também 
 file_has "keyring E198 T5: o anel pubring.gpg julgado pelo TAMANHO na dose (a mesma régua do kbx — o .gpg de era era existência só)" "$AIROOTFS/usr/local/bin/elite-dose" '_kbg_tam="$(wc -c <"$_kbg"'
 file_has "keyring E198 T5: o 0755 do gnupg na dose (a travessia do diretório — a leitura sem sudo precisa do caminho)" "$AIROOTFS/usr/local/bin/elite-dose" 'run_root chmod 0755 /etc/pacman.d/gnupg'
 file_has "keyring E198 T5: o 644 veste os TRÊS anéis na dose (o .gpg de era ficava 600)" "$AIROOTFS/usr/local/bin/elite-dose" 'pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg'
-file_has "keyring E198 T5: o anel .gpg julgado pelo TAMANHO no fix idem" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_g_tam="$(wc -c'
-file_has "keyring E198 T5: o selo nasce com QUALQUER anel gordo (o .gpg de era era invisível ao selo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam2" -ge 1024 ] || [ "$_kb_g_tam2" -ge 1024 ]'
-file_has "keyring E198 T5: o 0755 + o 644 dos três anéis no fix idem" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg'
+file_has "keyring E198 T5→F10: o anel .gpg entra na CONTAGEM do fix idem (o gpg lê os dois anéis)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '--list-keys --with-colons'
+file_has "keyring E198 T5→F10: o selo nasce com o anel REAL contado (o .gpg de era era invisível ao selo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'if _anel_saudavel "$_anel"; then'
+file_has "keyring E198 T5: o 0755 + o 644 dos três anéis no fix idem" "$AIROOTFS/usr/local/bin/craft-fix-keys" '"$_GNUPG/pubring.gpg" "$_GNUPG/trustdb.gpg"'
 
 # ══ E201 (1.0-119 · A POLÍTICA A RATIFICADA + O CI + OS DÉBITOS) ══════
 # ══ O GATE PRÉ-ISO: pin, fila, cron, kernel, debloat, fastfetch, ══════
@@ -2023,7 +2024,7 @@ for _f3_r in waybar udiskie networkmanager networkmanager-openvpn nm-connection-
     case " $_f3_wl " in *" $_f3_r "*) ;; *) _f3_faltam="$_f3_faltam $_f3_r" ;; esac
 done
 if [ -z "$_f3_faltam" ]; then
-    t_ok "dump F5: a lista de RESIDUAIS é a whitelist REAL do hook (os 19 batem com o elite-post-transaction — a fonte única, a linha de impressão inclusa)"
+    t_ok "dump F5→F10: a lista de RESIDUAIS é a whitelist REAL do hook (os 21 batem com o elite-post-transaction — a fonte única, a linha de impressão e o enxugamento F10 inclusos)"
 else
     t_fail "dump F5: a lista de RESIDUAIS diverge da whitelist do hook" "faltando:$_f3_faltam"
 fi
@@ -2032,7 +2033,7 @@ unset _f3_wl _f3_faltam _f3_r
 # (a trava L-1 espelhada: procurados na lista de residuais do dump)
 _f3_res="$(sed -n '/pub const RESIDUAIS_ESPERADOS/,/^];/p' crates/craft-dump-rs/src/lib.rs 2>/dev/null | tr -d '",' | tr '\n' ' ')"
 _f3_vaza=""
-for _f3_nunca in firefox iwgtk gufw gnome-disk-utility resources; do
+for _f3_nunca in firefox iwgtk gufw resources gparted; do
     case " $_f3_res " in *" $_f3_nunca "*) _f3_vaza="$_f3_vaza $_f3_nunca" ;; esac
 done
 if [ -z "$_f3_vaza" ]; then
@@ -2064,9 +2065,11 @@ file_has "polkit F4: o julgamento puro do órfão (sessão × chão — a porta 
 
 # (b) A DECORAÇÃO GLOBAL SSD NO rc.xml (a moldura do SISTEMA em TODOS os
 #     programas — inclusive GTK4/libadwaita como o pwvucontrol)
-file_has "ssd F4: o core do rc.xml declara decoration server" "$SKEL_LABWC/rc.xml" '<decoration>server</decoration>'
-file_has "ssd F4: a windowRule serverDecoration=yes antes das específicas" "$SKEL_LABWC/rc.xml" '<windowRule serverDecoration="yes" />'
-file_has "ssd F4: a migração idempotente no heal (a cirurgia com prova)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_ssd()'
+file_hasnt "rc.xml F10: a chave decoration=server do core NÃO volta (a moldura é negociada — sem SSD forçado nos apps CSD)" "$SKEL_LABWC/rc.xml" '<decoration>server</decoration>'
+file_hasnt "rc.xml F10: a windowRule UNIVERSAL serverDecoration=yes NÃO volta (só os clientes X11/Proton declaram a moldura)" "$SKEL_LABWC/rc.xml" '<windowRule serverDecoration="yes" />'
+file_has "rc.xml F10: os clientes X11/Proton seguem com a moldura declarada (eles não negociam xdg-decoration)" "$SKEL_LABWC/rc.xml" '<windowRule identifier="steam_app_*" serverDecoration="yes" ignoreConfigureRequest="yes" />'
+file_has "ssd F4→F10: a migração idempotente no heal APOSENTA o par de era (a cirurgia com prova)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_decoracao_negociada()'
+file_hasnt "heal F10: a cura_ssd de era (que INSERIA o par) não volta" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_ssd()'
 file_has "ssd F4: a dose chama o heal por home (a migração alcança rigs vivos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite-heal-sessao'
 
 # (c) O MENU ENXUTO ('Monitor de Recursos' · teto E136 = 20 · sem
@@ -2099,6 +2102,7 @@ fi
 file_has "menu F4: a migração do mestre enxuto no heal (cura_menu_enxuto)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_menu_enxuto'
 file_has "menu F4: a rede de fósseis do craft-rice ganha a 1.0-122 pré-F4" "$AIROOTFS/usr/local/bin/craft-rice" '8ba9d443f961457f0d82cc23b3beb8fa2666854eaea3aa49b4e0b208c26bd511'
 file_has "ssd F4: a rede de fósseis do rc.xml ganha a 1.0-122 pré-F4" "$AIROOTFS/usr/local/bin/craft-rice" '6c8c5c80f53552287c36a80eade2a58bc235e123cfcf162c4e394e4ecf09b1eb'
+file_has "rc.xml F10: a rede de fósseis ganha a 1.0-128 pré-F10 (o SSD forçado de era renova pelo mestre negociado)" "$AIROOTFS/usr/local/bin/craft-rice" 'daf1a8117dd10e2f2a59c2857bfeed28723f3d8d96352aec9aff982b28a6efa3'
 
 # (d) O GRUB SEM WALLPAPER DA ÁREA DE TRABALHO (o AMOLED puro — contratos
 #     no bloco GRUB acima; aqui a PROIBIÇÃO no tema)
@@ -2337,12 +2341,12 @@ else
 fi
 file_has "rc F7: o W-s abre o resources (o monitor GTK4/libadwaita da casa)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="Execute" command="resources" />'
 file_hasnt "rc F7: o foot -e btop de era MORRE no atalho" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'foot -e btop'
-file_has "whitelist F7: o btop na lista LEGADA do post-transaction (o rig de era despeja no upgrade da dose)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'python-pycups btop"'
+file_has "whitelist F7: o btop na lista LEGADA do post-transaction (o rig de era despeja no upgrade da dose)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'python-pycups btop'
 file_has "rice F7: o fóssil do rc.xml 1.0-125 na rede (o W-s do btop renova sozinho no boot)" "$AIROOTFS/usr/local/bin/craft-rice" 'db960b36c316014e746c9c5752b2be01fc6a989be7ffd08f4fcba218e1ebd1c0'
 file_has "rice F7: o fóssil do menu.xml 1.0-125 na rede (o cardápio em blocos renova sozinho no boot)" "$AIROOTFS/usr/local/bin/craft-rice" 'ba16c62a13984f151fd7631b8fcce952581011115db8e649e5a9ac049e7fbcd8'
 
 # (o) O FAST-PATH DO KEYRING (os 15,582s pós-boot morrem)
-file_has "keys F7: o fast-path do trustdb.gpg NÃO-VAZIO antes do pacman-key (um stat responde o juízo)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ -s /etc/pacman.d/gnupg/trustdb.gpg ]'
+file_hasnt "keys F7→F10: o fast-path do trustdb NÃO-VAZIO não volta (o trustdb de 1200 B vazio passava por vivo — a contagem é o juiz)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ -s /etc/pacman.d/gnupg/trustdb.gpg ]'
 
 # (p) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F7: o FORMA-FINAL.md consolida a frente 7 (o polimento cirúrgico)" "docs/FORMA-FINAL.md" 'F7 (1.0-126)'
@@ -2404,11 +2408,11 @@ file_has "env F8: o MALLOC_ARENA_MAX=2 no portão do elite-customize" "elite/fra
 
 # (f) O PLAYERCTLD MASCARADO (o fantasma do MPRIS2 nem nasce)
 file_has "mpris F8: o playerctld.service MASCARADO globalmente no post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl --global mask playerctld.service'
-file_has "mpris F8: o playerctld NEM ENTRA NO CENSO (o filtro fecha a porta de leitura)" "crates/elite-daemon/src/mpris.rs" 'n.contains("playerctld")'
+file_has "mpris F8→F10: o playerctld NEM ENTRA NO CENSO (o filtro do NOME fecha a porta de leitura)" "crates/elite-daemon/src/mpris.rs" 'if eh_fantasma(&n)'
 file_has "mpris F8: o playerctld nunca veste a pílula (o gate no juízo do estado)" "crates/elite-daemon/src/mpris.rs" 'player.contains("playerctld")'
 
 # (g) O FAST-PATH DO KEYRING vira belt DUPLO (o reinstall de rotina morre)
-file_has "keys F8: o segundo fast-path COLADO no reinstall (re-medido, o -Sy só nasce quando o chaveiro PEDE)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'F8 fast-path no reinstall'
+file_has "keys F8→F10: o -Sy só nasce quando o anel PEDE (re-medido pela contagem depois da cura local)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring'
 
 # (h) O INIBIDOR IDEMPOTENTE E O ACK PRONTAMENTE (o 'elite-daemon suspend
 #     indisponível' da bancada morre com a queda local duplicada)
@@ -2461,7 +2465,7 @@ file_has "mpris F9: o card congelado veste SEM matar o congelamento (a voz inter
 file_has "mpris F9: o OUVIDOR DO SEEKED (a régua do relógio híbrido — o evento corrige a posição)" "crates/elite-daemon/src/mpris.rs" 'fn on_seeked'
 file_has "mpris F9: o AVANÇO LOCAL monotônico (1s/s em Playing, preso no fim da faixa)" "crates/elite-daemon/src/mpris.rs" 'pub fn avanca_um_segundo'
 file_has "mpris F9: a SINCRONIA por Position quando > 0 (o 65000000 µs do dump)" "crates/elite-daemon/src/mpris.rs" 'pub fn sincroniza_posicao'
-file_has "mpris F9: a CARÊNCIA de 4s da transição (o Stopped transitório do Firefox é ignorado)" "crates/elite-daemon/src/mpris.rs" 'CARENCIA_TRANSICAO_MS: u64 = 4_000'
+file_has "mpris F9→F10: a CARÊNCIA de 5s da transição (o Stopped transitório do Firefox é ignorado — F10: 5s para o Previous da faixa 1)" "crates/elite-daemon/src/mpris.rs" 'CARENCIA_TRANSICAO_MS: u64 = 5_000'
 file_has "bar F9: o TRAILING de 180ms no scroll de faixa (a rajada vira UM comando limpo)" "crates/craft-bar-rs/src/ui.rs" 'const MIDIA_TRAILING_MS: u64 = 180'
 
 # (c) O playerctld no escopo --user (o '(activatable)' do dump-127 morre
@@ -2497,11 +2501,99 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F9: o pkgrel=128 da dose (127→128 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=128'
+file_has "build F10: o pkgrel=129 da dose (128→129 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=129'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
 file_exists "forma F9: o release 1.0-128.md registra a dose" "docs/releases/1.0-128.md"
+
+# ══ F10 (1.0-129 · Frente 10) — O CHAVEIRO PERSISTENTE, A SESSÃO VIVA, ══
+# ══ O SDDM WAYLAND PURO, A DOCK SEM DUPLICATA, O MPRIS2 SINCRONIZADO E ══
+# ══ O MENU DO SONO SEM SCROLL & A HIGIENE DE PACOTES/CÓDIGO              ══
+
+# (a) O CHAVEIRO PACMAN EM DISCO + A VALIDAÇÃO REAL DE CHAVES
+file_has "keyring F10: o craft-fix-keys conta as chaves REAIS do anel (gpg --list-keys --with-colons · '^pub:')" "$AIROOTFS/usr/local/bin/craft-fix-keys" "--list-keys --with-colons"
+file_has "keyring F10: o juízo é ≥ 5 chaves públicas + a CachyOS no anel (_anel_saudavel — a porta dos testes)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_anel_saudavel'
+file_has "keyring F10: a chave CachyOS nomeada no juízo" "$AIROOTFS/usr/local/bin/craft-fix-keys" '882DCFE48E2051D48E2562ABF3B607488DB35A47'
+file_has "keyring F10: init + populate sempre que falta chave (a ordem da spec)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pacman-key --init'
+file_hasnt "keyring F10: o limiar cego de 1024 bytes NÃO volta (o trustdb de 1200 B passava por povoado)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '-lt 1024'
+file_hasnt "keyring F10: o fast-path de bytes do F8 não volta" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_kb_f8_tam'
+file_has "keyring F10: o diagnóstico do tmpfs nomeia o réu no papel" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'findmnt -n -o FSTYPE --target'
+file_has "keyring F10: o post-upgrade desmonta o tmpfs sobre /etc/pacman.d/gnupg" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'umount "$_gpg_dir"'
+file_has "keyring F10: o conteúdo vivo do tmpfs volta ao diretório REAL do disco" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cp -a "$_gpg_tmp"/. "$_gpg_dir"/'
+file_has "keyring F10: a unit do archiso é MASCARADA no rig (/dev/null no caminho canônico)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ln -sf /dev/null "$_gpg_unit"'
+file_has "keyring F10: a linha tmpfs do fstab é comentada com backup" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'fstab.bak-elite-f10'
+file_has "keyring F10: a cura do tmpfs é só no rig INSTALADO (o live precisa do tmpfs)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '[ ! -e /run/archiso ]'
+file_has "stage F10: a unit etc-pacman.d-gnupg.mount é mascarada NO ALVO (o primeiro boot não remonta o tmpfs)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'etc-pacman.d-gnupg.mount pacman-init.service'
+
+# (b) A SESSÃO VIVA DO UPGRADE (§12)
+file_has "bars F10: a identidade da sessão é colhida do /proc do daemon VIVO antes do SIGTERM" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/proc/$_opid/environ'
+file_has "bars F10: o XDG_SESSION_ID viaja com o renascimento" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'XDG_SESSION_ID=$_sid'
+file_has "bars F10: a espera ativa pelo velho sobe para 15s (150 passos de 100ms)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'while [ "$_daemonespera" -lt 150 ]'
+file_has "bars F10: o teimoso que não solta em 15s recebe SIGKILL (o flock morre com o processo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pkill -K -u "$_uid" -x elite-daemon'
+file_has "bars F10: o WAYLAND_DISPLAY é PROVADO no /proc do daemon novo" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'provado no /proc/$_npid/environ'
+file_has "bars F10: o handshake espera 15s (cobre os 10s do espera_wayland do daemon)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'while [ "$_hs" -lt 150 ]'
+file_hasnt "bars F10: o handshake de 5s de era não volta" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'SEM handshake no bus.sock em 5s'
+
+# (c) O GREETER EM WAYLAND PURO (zero Xorg no boot)
+file_has "greeter F10: o post-upgrade entrega o 10-elite-wayland.conf por cmp" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/sddm.conf.d/10-elite-wayland.conf'
+file_has "greeter F10: o legado elite_wayland.conf SAI do chão (um dono por chave)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'rm -f /etc/sddm.conf.d/elite_wayland.conf'
+file_has "greeter F10: o DisplayServer= de OUTRO drop-in é expurgado com backup" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'DisplayServer='
+file_has "stage F10: o install-stage entrega o drop-in no alvo SÓ com o labwc" "$AIROOTFS/usr/local/bin/elite-install-stage" '${ROOT}/etc/sddm.conf.d/10-elite-wayland.conf'
+file_has "build F10: o mestre 10-elite-wayland.conf viaja no pacote" ".ci/build.sh" '/usr/local/share/elite/sddm/10-elite-wayland.conf'
+
+# (d) A DOCK SEM ÍCONES DUPLICADOS
+file_has "dock F10: o juízo canônico app_id↔desktop-id (a porta dos testes — firefox / firefox.desktop / org.mozilla.firefox)" "crates/craft-dock-rs/src/sock.rs" 'pub fn raw_duplica_pin'
+file_has "dock F10: a cobertura dos pins é de TODAS as mesas (a janela em outra mesa não vira raw)" "crates/craft-dock-rs/src/ui.rs" 'A COBERTURA É DE TODAS AS MESAS'
+file_has "dock F10: o cinto canônico veste no passo dos raw" "crates/craft-dock-rs/src/ui.rs" 'sock::raw_duplica_pin(&w.app_id, &pin_ids)'
+file_hasnt "dock F10: o windows_of_state filtrado pela mesa não volta na cobertura dos raw" "crates/craft-dock-rs/src/ui.rs" 'covered.extend(windows_of_state(&s, &row.act, false))'
+
+# (e) O MPRIS2 SINCRONIZADO
+file_has "mpris F10: o fantasma do playerctl é ignorado POR NOME (a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn eh_fantasma'
+file_has "mpris F10: o PropertiesChanged do fantasma morre na porta" "crates/elite-daemon/src/mpris.rs" 'if eh_fantasma(&player) {'
+file_has "mpris F10: o Seeked do fantasma nunca corrige o relógio" "crates/elite-daemon/src/mpris.rs" 'o fantasma do playerctl nunca corrige o relógio'
+file_has "mpris F10: a revisão do LKG a cada 1.5s apenas enquanto o congelamento vive" "crates/elite-daemon/src/mpris.rs" 'pub const LKG_REVISAO_MS: u64 = 1_500'
+file_has "mpris F10: o juízo puro do destravamento (Playing OU Position avançou — a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn destrava_lkg'
+file_has "mpris F10: a vigia do LKG lê o PlaybackStatus e a Position REAIS pelo D-Bus" "crates/elite-daemon/src/mpris.rs" 'fn lkg_vigia'
+file_has "mpris F10: o PlaybackStatus real pelo Properties.Get" "crates/elite-daemon/src/mpris.rs" '"PlaybackStatus"'
+file_has "mpris F10: o LKG destravado publica com a Position real (o publica limpa o congelamento)" "crates/elite-daemon/src/mpris.rs" 'o card destravou com a Position real do D-Bus'
+file_has "mpris F10: a carência que PRESERVA o card no Previous da faixa 1 (a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn preserva_na_transicao'
+file_has "mpris F10: o None transitório dentro da janela não derruba o card" "crates/elite-daemon/src/mpris.rs" 'if preserva_na_transicao(desde, atual.as_ref())'
+file_has "mpris F10: a ativação D-Bus do playerctld NEUTRALIZADA no post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/bin/false'
+file_has "stage F10: a ativação D-Bus do playerctld neutralizada NO ALVO" "$AIROOTFS/usr/local/bin/elite-install-stage" 'Exec=/usr/bin/false'
+file_has "dbus F10: o override da casa no primeiro diretório do dbus-daemon" "$AIROOTFS/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service" 'Exec=/usr/bin/false'
+file_has "build F10: o override D-Bus viaja no pacote" ".ci/build.sh" 'org.mpris.MediaPlayer2.playerctld.service'
+
+# (f) O MENU DO SONO SEM ROLAGEM + O BLOQUEIO FIXO EM 5 MIN
+file_has "idle F10: o bloqueio de tela é FIXO em 5 min (LOCK_FIXO)" "$AIROOTFS/usr/local/bin/craft-idle" 'LOCK_FIXO=5'
+file_has "idle F10: a opção 15 min visível (literal)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspende em 15 min · Bloqueia em 5 min'
+file_has "idle F10: a opção 20 min visível (literal)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspende em 20 min · Bloqueia em 5 min'
+file_has "idle F10: a opção 30 min visível (literal)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspende em 30 min · Bloqueia em 5 min'
+file_has "idle F10: a opção 45 min visível (literal)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspende em 45 min · Bloqueia em 5 min'
+file_has "idle F10: a opção 1 hora visível" "$AIROOTFS/usr/local/bin/craft-idle" 'frase_preset 60'
+file_has "idle F10: a opção Nunca visível (literal — com o bloqueio fixo no rótulo)" "$AIROOTFS/usr/local/bin/craft-idle" 'Nunca suspender · Bloqueia em 5 min'
+file_has "idle F10: o preset escreve LOCK_MIN e OFF_MIN com o bloqueio fixo" "$AIROOTFS/usr/local/bin/craft-idle" '"$LOCK_FIXO" "$LOCK_FIXO" "$_susp"'
+file_has "idle F10: o ciclo dos presets do sono (15 → 20 → 30 → 45 → 1h → Nunca)" "$AIROOTFS/usr/local/bin/craft-idle" '45) _novo=60 ;;'
+file_has "pick F10: a lista curta propaga a altura NATURAL (zero scrollbar no card do sono)" "crates/craft-tools/src/bin/craft-pick.rs" 'scroll.set_propagate_natural_height(true)'
+file_has "trava F10: a fábrica trava em 5 e apaga em 5 (o gesto único E43)" "elite/airootfs/etc/skel/.config/elite/idle.conf" 'OFF_MIN=5'
+
+# (h) O ENXUGAMENTO DE PACOTES (GParted único · Bazaar loja única)
+file_line_absent "pkg F10: o gnome-disk-utility SAI da packages.add" "$PKG" 'gnome-disk-utility'
+file_has "hook F10: o gnome-disk-utility entra na whitelist do debloat (os rigs de era despejam)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'gnome-disk-utility octopi-cachecleaner'
+file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (o Bazaar é a loja única)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.flattool.Warehouse'
+file_hasnt "dose F10: o Warehouse não volta à lista de lojas adotadas" "$AIROOTFS/usr/local/bin/elite-dose" '"Warehouse:io.github.flattool.Warehouse"'
+file_hasnt "iso F10: o Warehouse não volta ao ecossistema Flatpak de fábrica" "elite/fragments/elite-customize.sh" 'io.github.flattool.Warehouse'
+file_has "dump F10: os residuais esperados são 21 (a linha de impressão + o enxugamento F10)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 21]'
+file_has "remove F10: o gnome-disk-utility comentado no packages.x86_64 upstream" "elite/packages.remove" 'gnome-disk-utility'
+file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packages.remove" 'octopi-cachecleaner'
+file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
+
+# (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
+file_has "build F10: o pkgrel=129 da dose (128→129 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=129'
+
+# (j) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
+file_exists "forma F10: o release 1.0-129.md registra a dose" "docs/releases/1.0-129.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

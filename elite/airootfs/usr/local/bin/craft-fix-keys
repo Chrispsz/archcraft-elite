@@ -1,5 +1,5 @@
 #!/bin/sh
-# craft-fix-keys — cura o keyring CachyOS (v1.5 · NOVO)
+# craft-fix-keys — cura o keyring CachyOS (v1.6 · F10)
 # ─────────────────────────────────────────────────────────────────────────
 # ESPECIFICAÇÃO DO DONO: "pacman/yay falha com 'signature from CachyOS
 # <admin@cachyos.org> is unknown trust' e banco PGP inválido". Comandos
@@ -9,7 +9,7 @@
 #   pacman-key --populate archlinux cachyos
 #   pacman -Sy --noconfirm cachyos-keyring archlinux-keyring
 #
-# Camadas da cura na v1.5 (esta é a ÚLTIMA, self-healing de runtime):
+# Camadas da cura na v1.6 (esta é a ÚLTIMA, self-healing de runtime):
 #   1. BUILD: cachyos-keyring virou PACOTE da ISO (packages.add) — o
 #      scriptlet do pacote popula o keyring dentro do chroot;
 #   2. BUILD: elite-customize [E2b] roda init+populate explícito;
@@ -22,21 +22,26 @@
 # terminal pra senha o sudo falha em silêncio — as camadas 1-3 já curaram
 # o essencial; aqui é belt-and-suspenders. Nunca bloqueia a sessão.
 #
-# v2.5.0 — GUARD de 24h: a cura completa custa gpg + download de TODOS os
-# sync DBs (10–20MB de rede + I/O) a CADA login (o audit 24-b flagrou).
-# Belt-and-suspenders roda 1× ao dia, não a cada sessão; o stamp mora no
-# state do usuário (sobe limpo no live).
+# F10 (1.0-129) — O JUÍZO É A CONTAGEM REAL DE CHAVES (a prova do
+# dump-128: `findmnt` fotografou um tmpfs sobre /etc/pacman.d/gnupg — o
+# trustdb.gpg de 1200 B nascia VAZIO antes de cada cura e o limiar
+# cego de "≥ 1024 bytes" do E197/E198/F7/F8 dizia POVOADO, pulando o
+# `pacman-key --populate`; as chaves morriam a cada reboot e o
+# pacman-key --list-keys de 15s era consultado SÓ depois do palpite).
+# A régua nova é o próprio anel: `gpg --homedir … --list-keys
+# --with-colons | grep -c '^pub:'` conta as chaves PÚBLICAS de
+# verdade (≥ 5 = anel povoado — o archlinux sozinho entrega dezenas) e
+# a chave CachyOS 882DCFE48E2051D48E2562ABF3B607488DB35A47 precisa
+# estar no anel (o [cachyos] da casa assina com ela). Faltando UMA das
+# duas, `pacman-key --init && pacman-key --populate` veste NA HORA —
+# sem carência de selo, sem limiar de bytes. O tmpfs é a doença do
+# elite-post-upgrade (a dose desmonta e persiste no disco); aqui o
+# diagnóstico só NOMEIA o réu no papel.
 #
 # v2.10.16.1 · E29.1 — O CAMINHO DO SELO DO ROOT É ABSOLUTO (a prova do
 # run 41078548156: elite-keyring-fix consumiu 2min5s de CPU COM o selo
-# já semeado em /root/.local/state — o guard NUNCA o leu). A causa: o
-# serviço systemd (elite-keyring-fix, SEM User= e SEM Environment=HOME)
-# roda com $HOME NÃO-DEFINIDO — o "${XDG_STATE_HOME:-$HOME/...}" velho
-# resolvia para /.local/state (a RAIZ do filesystem) e o selo plantado
-# em /root era invisível para ele. Root agora tem caminho ÚNICO e
-# absoluto; usuário normal segue no seu state (o sudo -n do Arch reseta
-# HOME para o alvo — liveuser lê o próprio home). Sem gambiarra de
-# migração: o rig legado faz UMA cura e escreve o selo no caminho novo.
+# já semeado em /root/.local/state — o guard NUNCA o leu). Root agora
+# tem caminho ÚNICO e absoluto; usuário normal segue no seu state.
 
 # E90 — o --help que faltava (a lacuna nº 1 do UX-ROADMAP)
 uso() {
@@ -46,7 +51,10 @@ uso() {
         '' \
         '  no LIVE roda na sessão (sudo via terminal); no sistema INSTALADO o' \
         '  trabalho é do timer root elite-keyring-fix.timer — esta porta é o' \
-        '  plano B do dono. rc 0 = chaveiro vivo.'
+        '  plano B do dono. rc 0 = chaveiro vivo.' \
+        '' \
+        '  F10 (1.0-129): a saúde é a CONTAGEM REAL de chaves (≥ 5 públicas' \
+        '  + a chave CachyOS no anel) — nunca o tamanho em bytes do arquivo.'
     exit 0
 }
 case "${1:-}" in -h|--help|uso) uso ;; esac
@@ -65,85 +73,6 @@ esac
 # suprimiria o guard para sempre — clamp.
 [ "$last" -gt "$now" ] && last=0
 
-# E197 T2 — A SAÚDE É JULGADA ANTES DO SELO (a evidência do dump-114-
-# completo: pubring.kbx de 32 bytes 0600 mesmo DEPOIS do elite-keyring-
-# fix.service rodar — o réu era a ORDEM: o stamp de 24h era consultado
-# ANTES de OLHAR o chaveiro; um selo escrito por um dia em que a rede
-# respondeu (o pacman -Sy verdes) mascarava o stub vazio para SEMPRE).
-# O juízo agora é: (a) pubring.kbx MENOR que 1024 bytes é STUB
-# (um anel com chaves de verdade tem DEZENAS de KB — o stub nasce de
-# 32; NUNCA confiar apenas em [ -f ]); (b) gnupg sem NENHUMA das três
-# marcas é ausente; (c) doente ou ausente, o SELO NÃO SEGURA a cura —
-# a dose veste MESMO dentro das 24h.
-_kb_vazio=0
-_kb_tam=0
-_kb_g_tam=0
-if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
-    _kb_tam="$(wc -c </etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)"
-    case "${_kb_tam:-0}" in ''|*[!0-9]*) _kb_tam=0 ;; esac
-fi
-if [ -f /etc/pacman.d/gnupg/pubring.gpg ]; then
-    _kb_g_tam="$(wc -c </etc/pacman.d/gnupg/pubring.gpg 2>/dev/null || echo 0)"
-    case "${_kb_g_tam:-0}" in ''|*[!0-9]*) _kb_g_tam=0 ;; esac
-fi
-# E198 T5 — O ANEL .GPG VESTE A MESMA RÉGUA (a evidência da bancada
-# 1.0-115: no Arch/GnuPG atual o anel público mora em pubring.gpg — o
-# kbx pode nem existir; julgar o kbx pelo TAMANHO e o .gpg pela
-# EXISTÊNCIA re-vestia um gnupg de .gpg gordo à toa. O gnupg é gordo
-# quando QUALQUER anel passa de 1024 bytes; doente/ausente é o SEM
-# anel gordo E SEM trustdb)
-if [ "$_kb_tam" -lt 1024 ] && [ "$_kb_g_tam" -lt 1024 ] \
-   && [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ]; then
-    _kb_vazio=1
-fi
-# F5 (1.0-124) — O PORTÃO DA SAÚDE REAL (a diretriz da frente 5: o
-# elite-keyring-fix.service dos 15,7s do dump-123 corria o pacman -Sy
-# dos keyrings em TODO disparo do timer de 6h — 4x ao dia com o anel
-# SAUDÁVEL, segurando o db.lck e mexendo no /etc/pacman.d/gnupg no
-# caminho de toda transação; a corrupção do rig veio EXATAMENTE de uma
-# dessas corridas). O juiz novo é o próprio chaveiro: `pacman-key
-# --list-keys` RESPONDEU = saúde, NADA a curar — a atualização de
-# keyring de ROTINA é do -Syu do dono (o pacote assinado pelas chaves
-# VIVAS), nunca do timer; o portão só abre quando o chaveiro PEDE
-# (stub vazio, anel corrompido — o list-keys falha e a cura de sempre
-# veste por baixo)
-# F7 (1.0-126) — O FAST-PATH ANTES DO JUIZ (a perícia do dump-125: o
-# `timeout 60 pacman-key --list-keys` custa 15,582s pós-boot MESMO com
-# o anel saudável — o gpg sobe o anel inteiro para responder — e o
-# post-transaction ecoava a consulta na MESMA cascata: o timer de 6h e
-# o autostart pagavam os 15s TODO dia. O trustdb.gpg NÃO-VAZIO é a
-# prova de chaveiro vivo que custa DOIS stats: o fast-path responde na
-# HORA e o pacman-key (o juiz LENTO) só acorda SEM a prova no chão — a
-# confiança é a MESMA do E197/E198: a trustdb NÃO-VAZIA com o anel
-# GORDO (≥ 1024 bytes, o limiar de era medido ACIMA) é chaveiro povoado
-# — o init-sozinho de era (trustdb sem anel) NÃO passa: a cura segue)
-if [ -s /etc/pacman.d/gnupg/trustdb.gpg ]    && { [ "${_kb_tam:-0}" -ge 1024 ] || [ "${_kb_g_tam:-0}" -ge 1024 ]; }; then
-    exit 0
-fi
-if command -v pacman-key >/dev/null 2>&1 \
-   && timeout 60 pacman-key --list-keys >/dev/null 2>&1; then
-    [ "$(id -u)" -eq 0 ] \
-        && echo "craft-fix-keys: o chaveiro está saudável (pacman-key --list-keys responde) — nada a curar (F5 · 1.0-124)" >&2
-    exit 0
-fi
-
-# E197 T2 — o guard de 24h SÓ veste sobre chaveiro SAUDÁVEL: doente, a
-# cura corre NA HORA (o stamp de um dia em que a rede respondeu não é
-# testemunha do anel — a lição do dump)
-if [ "$_kb_vazio" != 1 ] && [ $((now - last)) -lt 86400 ]; then
-    exit 0
-fi
-
-# v2.10.12 — A CAMADA DE SESSÃO SÓ AGE NO LIVE (dump nl3z, journal
-# 22:31:36: sudo 'a password is required' no sistema instalado — o ruído
-# do journal a cada 24h): no liveuser o sudo é NOPASSWD e a cura faz
-# sentido; no instalado o sudo -n falha calado POR DESENHO e o trabalho
-# é do elite-keyring-fix.service (ROOT, timer 6h — a cura E23). Mesmo
-# binário no serviço: root passa direto (id -u 0), a sessão instalada sai.
-if [ "$(id -u)" -ne 0 ] && [ ! -e /run/archiso ]; then
-    exit 0
-fi
-
 if [ "$(id -u)" -eq 0 ]; then
     SUDO=''
 else
@@ -151,137 +80,127 @@ else
     SUDO='sudo -n'   # -n: nunca trava pedindo senha em background
 fi
 
+_GNUPG="/etc/pacman.d/gnupg"
+_CHAVE_CACHYOS=882DCFE48E2051D48E2562ABF3B607488DB35A47
+# F10 — O ANEL EM TEXTO (uma leitura do gpg serve a contagem E a prova da
+# chave CachyOS; vazio quando o gpg ou o anel não respondem — o juízo
+# abaixo diz "doente" e a cura veste)
+_anel_texto() {
+    command -v gpg >/dev/null 2>&1 || { printf ''; return 0; }
+    $SUDO gpg --homedir "$_GNUPG" --list-keys --with-colons 2>/dev/null || printf ''
+}
+# F10 — A CONTAGEM REAL (as linhas '^pub:' — uma por chave pública)
+_conta_chaves() {
+    _n="$(printf '%s\n' "$1" | grep -c '^pub:' 2>/dev/null || echo 0)"
+    case "${_n:-}" in ''|*[!0-9]*) _n=0 ;; esac
+    printf '%s' "$_n"
+}
+# F10 — O JUÍZO PURO: ≥ 5 chaves públicas E a CachyOS no anel (a porta dos
+# testes: _anel_saudavel "<texto>" → 0 = saudável, 1 = doente)
+_anel_saudavel() {
+    [ "$(_conta_chaves "$1")" -ge 5 ] || return 1
+    printf '%s\n' "$1" | grep -qi "$_CHAVE_CACHYOS" || return 1
+    return 0
+}
+
+# v2.10.12 — A CAMADA DE SESSÃO SÓ AGE NO LIVE (dump nl3z, journal
+# 22:31:36: sudo 'a password is required' no sistema instalado — o ruído
+# do journal a cada 24h): no liveuser o sudo é NOPASSWD e a cura faz
+# sentido; no instalado o sudo -n falha calado POR DESENHO e o trabalho
+# é do elite-keyring-fix.service (ROOT, timer 6h — a cura E23).
+if [ "$(id -u)" -ne 0 ] && [ ! -e /run/archiso ]; then
+    exit 0
+fi
+
+# F10 — O DIAGNÓSTICO DO TMPFS (a doença do dump-128 nomeada no papel; a
+# cura do mount é do elite-post-upgrade — aqui só a voz)
+if command -v findmnt >/dev/null 2>&1 \
+   && [ "$(findmnt -n -o FSTYPE --target "$_GNUPG" 2>/dev/null | head -n 1)" = "tmpfs" ]; then
+    echo "craft-fix-keys: /etc/pacman.d/gnupg vive num TMPFS — as chaves morrem a cada reboot (a dose 1.0-129 do elite-post-upgrade desmonta e persiste no disco)" >&2
+fi
+
+# F10 — O PORTÃO DA SAÚDE REAL (a contagem de chaves manda; o anel
+# saudável sai na hora — a atualização de ROTINA dos keyrings é do -Syu
+# do dono, nunca do timer)
+_anel="$(_anel_texto)"
+if _anel_saudavel "$_anel"; then
+    [ "$(id -u)" -eq 0 ] \
+        && echo "craft-fix-keys: o chaveiro está saudável ($(_conta_chaves "$_anel") chaves públicas · CachyOS no anel) — nada a curar (F10 · 1.0-129)" >&2
+    exit 0
+fi
+# E197 T2 — o guard de 24h SÓ veste sobre chaveiro SAUDÁVEL: doente, a
+# cura corre NA HORA (o stamp de um dia em que a rede respondeu não é
+# testemunha do anel)
+# (o selo de era só vale para o -Sy de rotina — a cura LOCAL abaixo
+#  corre sempre que o anel está doente)
+
 # v2.10.28 · E58 — A CLASSE COMPLETA: quem chega SEGUNDO, espera (verify
 # da ISO 05/nov: 'pacman-init.service: Failed with result' no serial). O
 # E38/E29 ensinou o RESTART do pacman-init a esperar (drop-in 10-elite-
 # retry, ExecStartPre craft-keyring-wait) — mas o PRIMEIRO confronto
 # ficava descoberto: este script (autostart da sessão, ~40s, sudo
 # NOPASSWD no live) rodava pacman-key SEM esperar ninguém, no meio do
-# --updatedb do pacman-init (boot TCG do verify: userspace 5min27s). Duas
-# mãos no MESMO /etc/pacman.d/gnupg = o perdedor sai 'Failed with result'
-# e o gate v1.5.2 reprova a ISO inteira por um tropeço evitável. A cura
-# mora AQUI — no ponto que TODOS os caminhos atravessam (autostart da
-# sessão, unit root do timer, rigs): o mesmo guard de sempre, com o mesmo
+# --updatedb do pacman-init. Duas mãos no MESMO /etc/pacman.d/gnupg = o
+# perdedor sai 'Failed with result'. A cura mora AQUI — no ponto que
+# TODOS os caminhos atravessam: o mesmo guard de sempre, com o mesmo
 # teto (420s), antes da primeira mão tocar no chaveiro.
 [ -x /usr/local/bin/craft-keyring-wait ] && /usr/local/bin/craft-keyring-wait
 
 # E194 T1 — O GNUPG NUNCA É APAGADO (um /etc/pacman.d/gnupg VÁLIDO é do
-# dono: a presença de trustdb/pubring é a prova de chaveiro vivo — aqui
-# NUNCA nasce rm de gnupg nenhum) e o CachyOS veste SÓ o que tem: com o
-# pacote de keyring no chão o populate de sempre; SEM ele, a seção
-# [cachyos*] do pacman.conf é atendida pela CHAVE MESTRA importada e
-# assinada localmente (a evidência do dump 1.0-111: o populate de era
-# morria INTEIRO na chave que o pacote ausente nunca entregou).
-# E195 T1 — O KBX VAZIO É O AUSENTE (a evidência do dump bancada-112-
-# final: pubring.kbx de 32 bytes com modo 600 — o stub do GnuPG não é
-# chaveiro: init+populate veste e o MODO 644 nasce em pubring.kbx E
-# trustdb.gpg — o anel de assinaturas PÚBLICAS não é segredo e o
-# `pacman -Si` sem sudo volta a ler sem aviso).
-# E197 T2 — o juízo (_kb_vazio) já foi feito ANTES do selo (a ordem é
-# a cura: o stub de 32 bytes nunca mais espera 24h pelo stamp mentiroso
-# do dump-114; o limiar é 1024 bytes — o [ -f ] de era nunca viu o
-# conteúdo)
-if [ "$_kb_vazio" = 1 ]; then
-    $SUDO pacman-key --init >/dev/null 2>&1 || true
-    $SUDO pacman-key --populate archlinux >/dev/null 2>&1 || true
-    echo "craft-fix-keys: gnupg doente/ausente (kbx de ${_kb_tam} bytes · gpg de ${_kb_g_tam} bytes) — nasceu com init + populate archlinux (E194 T1; o stub nunca mais passa por vivo — E195 T1; o limiar de 1024 bytes veste — E197 T2; o anel .gpg julgado pelo TAMANHO — E198 T5)" >&2
-fi
+# dono) e o CachyOS veste SÓ o que tem: com o pacote de keyring no chão
+# o populate de sempre; SEM ele, a seção [cachyos*] do pacman.conf é
+# atendida pela CHAVE MESTRA importada e assinada localmente.
+# F10 — A CURA COMPLETA SEMPRE QUE FALTA CHAVE (init + populate — o
+# init num trustdb existente é idempotente; o populate re-assina o que
+# faltava; o modo 644 dos anéis segue a lei E195/E198)
+$SUDO pacman-key --init >/dev/null 2>&1 || true
 if [ -f /usr/share/pacman/keyrings/cachyos.gpg ]; then
     $SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
 else
     $SUDO pacman-key --populate archlinux >/dev/null 2>&1 || true
-    if grep -qE '^[[:space:]]*\[cachyos[^]]*\]' /etc/pacman.conf 2>/dev/null \
-       && ! $SUDO pacman-key --list-keys 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null 2>&1; then
-        $SUDO pacman-key --recv-keys 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null 2>&1 || true
+    if ! printf '%s\n' "$_anel" | grep -qi "$_CHAVE_CACHYOS"; then
+        $SUDO pacman-key --recv-keys "$_CHAVE_CACHYOS" >/dev/null 2>&1 || true
         $SUDO pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null 2>&1 || true
         echo "craft-fix-keys: a chave do CachyOS semeada e assinada localmente (o pacote de keyring não está no chão — E194 T1)" >&2
     fi
 fi
+echo "craft-fix-keys: gnupg doente ($(_conta_chaves "$_anel") chaves públicas antes · CachyOS $(printf '%s\n' "$_anel" | grep -qi "$_CHAVE_CACHYOS" && echo presente || echo ausente)) — nasceu com init + populate (F10: a contagem real de chaves é o juiz — o limiar de 1024 bytes morreu)" >&2
 # E195 T1 — O MODO 644 (o pacman -Si/-Qi sem sudo volta a ler o anel
-# público sem 'Warning: bad permissions' — o gpg honra o modo do arquivo
-# existente, a regra re-veste em qualquer skew futuro)
-# E198 T5 — O 0755 DO GNUPG E O 644 DO ANEL .GPG (a leitura sem sudo
-# precisa da TRAVESSIA do diretório: o 700 de fábrica bloqueia o dono
-# ANTES do anel; e o pubring.gpg de era ficava 600 para sempre — os
-# TRÊS anéis vestem o 644 agora)
-$SUDO chmod 0755 /etc/pacman.d/gnupg 2>/dev/null || true
-for _kb_ch in /etc/pacman.d/gnupg/pubring.kbx /etc/pacman.d/gnupg/pubring.gpg /etc/pacman.d/gnupg/trustdb.gpg; do
+# público sem 'Warning: bad permissions'); E198 T5 — O 0755 DO GNUPG E O
+# 644 DO ANEL .GPG (a leitura sem sudo precisa da TRAVESSIA do diretório)
+$SUDO chmod 0755 "$_GNUPG" 2>/dev/null || true
+for _kb_ch in "$_GNUPG/pubring.kbx" "$_GNUPG/pubring.gpg" "$_GNUPG/trustdb.gpg"; do
     if [ -f "$_kb_ch" ]; then
         $SUDO chmod 644 "$_kb_ch" 2>/dev/null || true
     fi
 done
-unset _kb_ch _kb_tam _kb_g_tam
-# (_kb_vazio segue VIVO: o selo de E197 T2 adiante ainda julga o
-# doente que a cura local vestiu)
-# v2.10.5 — O SELO SÓ COME COM A CURA FEITA: o carimbo de 24h era
-# escrito MESMO quando o pacman -Sy falhava (sem rede) — o script
-# mentia 'curado' e não re-tentava por um dia inteiro. Sem rede, sem
-# selo: o próximo boot re-tenta (as camadas 1-3 do keyring seguem
-# cobrindo o dia-a-dia; isso é a 4ª camada).
-# E197 T2 — O SELO SÓ COME COM O ANEL GORDO (a lição do dump-114: um
-# -Sy verde com o stub de 32 bytes no chão escreveu selo e amarrou a
-# cura por 24h — o pacman -Sy prova a REDE, nunca o ANEL): o selo nasce
-# SÓ quando o pubring.kbx medido DEPOIS da cura passa do limiar de
-# 1024 bytes; doente ainda, sem selo — o próximo timer (6h) re-tenta.
-# v2.10.28 · E55 — O GUARDIÃO NÃO PODE VIRAR REFÉM: o pacman -Sy da cura
-# é UNATTENDED (elite-keyring-fix.timer, 2min após CADA boot) e não tinha
-# TETO de tempo — numa conexão travada (o histórico de espelho 404 do rig
-# do dono), um pacman pendurado toma o db.lck e o segura PARA SEMPRE:
-# todo pacman manual depois morre em 3s com "não foi possível travar a
-# base de dados" (dump p0bve: o timer no ar às 16:26:40; o sintoma do
-# dono: a sincronização falha em 3s, sempre). O teto de 300s devolve a
-# física — cura lenta NÃO é cura eterna: o timeout mata, o selo não é
-# escrito e o caminho honesto de v2.10.5 abaixo re-tenta no boot seguinte.
-# F8 (1.0-127) — O SEGUNDO FAST-PATH, COLADO NO REINSTALL (a prova do
-# dump-126: às 13:36:34, 2min após o boot, o elite-keyring-fix.timer
-# AINDA reinstalou archlinux-keyring + cachyos-keyring e disparou o
-# elite-post-transaction.hook — o fast-path da porta de cima foi
-# atravessado no caminho e o -Sy vestiu com o anel SAUDÁVEL no chão.
-# O cinto F8: o MESMO juízo (trustdb.gpg existente E o anel povoado
-# ≥ 1024 bytes) é RE-MEDIDO aqui, imediatamente ANTES do pacman
-# -Sy/reinstall — o download só nasce quando o chaveiro PEDE de
-# verdade; a régua é a MESMA do E197/E198 e o -Sy de ROTINA segue
-# sendo do -Syu do dono)
-# (o juízo é RE-MEDIDO AQUI — os tamanhos da porta de cima já foram
-#  consumidos pela cura e o unset de era; a régua fresca é a mesma)
-_kb_f8_tam=0
-_kb_f8_g=0
-if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
-    _kb_f8_tam="$(wc -c </etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)"
-    case "${_kb_f8_tam:-0}" in ''|*[!0-9]*) _kb_f8_tam=0 ;; esac
-fi
-if [ -f /etc/pacman.d/gnupg/pubring.gpg ]; then
-    _kb_f8_g="$(wc -c </etc/pacman.d/gnupg/pubring.gpg 2>/dev/null || echo 0)"
-    case "${_kb_f8_g:-0}" in ''|*[!0-9]*) _kb_f8_g=0 ;; esac
-fi
-if [ -s /etc/pacman.d/gnupg/trustdb.gpg ] && { [ "$_kb_f8_tam" -ge 1024 ] || [ "$_kb_f8_g" -ge 1024 ]; }; then
+unset _kb_ch
+# F10 — O SELO SÓ NASCE COM O ANEL REAL (a prova é a contagem DEPOIS da
+# cura local: ≥ 5 chaves + CachyOS = o rig está curado SEM rede nenhuma;
+# o -Sy dos keyrings segue como o belt de sempre, e o selo só o segura
+# quando o anel já provou saúde)
+_anel="$(_anel_texto)"
+if _anel_saudavel "$_anel"; then
+    mkdir -p "${STAMP%/*}" 2>/dev/null || true
+    date +%s > "$STAMP" 2>/dev/null || true
     [ "$(id -u)" -eq 0 ] \
-        && echo "craft-fix-keys: F8 fast-path no reinstall — o chaveiro segue povoado (trustdb + anel ≥ 1024 bytes), o -Sy de rotina é do dono" >&2
+        && echo "craft-fix-keys: chaveiro CURADO — $(_conta_chaves "$_anel") chaves públicas · CachyOS no anel (F10 · 1.0-129)" >&2
     exit 0
 fi
-unset _kb_f8_tam _kb_f8_g
-if $SUDO timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring >/dev/null 2>&1 \
-   || [ "$_kb_vazio" = 1 ]; then
-    # E197 T2 — a rede pode ter falhado (timeout): a cura LOCAL (init +
-    # populate) de um stub doente também MERECIA selo quando o anel
-    # NASCEU gordo — o juízo final é o TAMANHO, nunca o -Sy
-    _kb_tam2=0
-    _kb_g_tam2=0
-    if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
-        _kb_tam2="$(wc -c </etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)"
-        case "${_kb_tam2:-0}" in ''|*[!0-9]*) _kb_tam2=0 ;; esac
-    fi
-    if [ -f /etc/pacman.d/gnupg/pubring.gpg ]; then
-        _kb_g_tam2="$(wc -c </etc/pacman.d/gnupg/pubring.gpg 2>/dev/null || echo 0)"
-        case "${_kb_g_tam2:-0}" in ''|*[!0-9]*) _kb_g_tam2=0 ;; esac
-    fi
-    # E198 T5 — o selo nasce com QUALQUER anel gordo (o .gpg de era era
-    # invisível ao selo: magro para sempre sem re-tenta)
-    if [ "$_kb_tam2" -ge 1024 ] || [ "$_kb_g_tam2" -ge 1024 ]; then
+# v2.10.5 — O SELO SÓ COME COM A CURA FEITA: o -Sy de rede é o último
+# recurso (sem rede, sem selo: o próximo boot re-tenta)
+# v2.10.28 · E55 — O GUARDIÃO NÃO PODE VIRAR REFÉM: o teto de 300s devolve
+# a física — cura lenta NÃO é cura eterna
+if $SUDO timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring >/dev/null 2>&1; then
+    $SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
+    _anel="$(_anel_texto)"
+    if _anel_saudavel "$_anel"; then
         mkdir -p "${STAMP%/*}" 2>/dev/null || true
         date +%s > "$STAMP" 2>/dev/null || true
+        [ "$(id -u)" -eq 0 ] \
+            && echo "craft-fix-keys: chaveiro CURADO pela rede — $(_conta_chaves "$_anel") chaves públicas · CachyOS no anel (F10)" >&2
     else
-        echo "craft-fix-keys: o anel ainda é magro (kbx de ${_kb_tam2} bytes · gpg de ${_kb_g_tam2} bytes) — sem selo, o timer re-tenta (a rede ou o populate falhou — E197 T2)" >&2
+        echo "craft-fix-keys: o anel segue doente depois do -Sy ($(_conta_chaves "$_anel") chaves públicas · CachyOS $(printf '%s\n' "$_anel" | grep -qi "$_CHAVE_CACHYOS" && echo presente || echo ausente)) — sem selo, o timer re-tenta" >&2
     fi
 else
     echo "craft-fix-keys: keyring não atualizado (sem rede?) — re-tenta no próximo boot" >&2

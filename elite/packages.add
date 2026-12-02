@@ -506,11 +506,12 @@ fuse2
 ufw
 gufw
 
-## ── E200 F3 — AS FERRAMENTAS DEDICADAS DO MENU (domínio Hardware): ────
+## ── E200 F3 → F10 (1.0-129) — AS FERRAMENTAS DEDICADAS DO MENU ────────
 ## resources de [extra] (o monitor de sistema GTK4/libadwaita — o
-## "Monitor" do menu, o retrato vivo de processos/memória/GPU) e o
-## gnome-disk-utility de [extra] (os "Discos" do menu — o gerenciador
-## de discos/partições SMART que a casa não reescreve). Ambos
-## Wayland-nativos, sob demanda, zero daemon.
+## "Monitor" do menu, o retrato vivo de processos/memória/GPU).
+## Wayland-nativo, sob demanda, zero daemon. F10 (a escolha do dono no
+## dump-128): o gnome-disk-utility ("Discos") SAI da dose — o GParted
+## (que já viaja na ISO) é o ÚNICO gestor de discos gráfico da casa e
+## abre limpo pelo craft-root-gui/polkit no Wayland; os rigs de era
+## despejam o pacote pela whitelist do elite-post-transaction.
 resources
-gnome-disk-utility

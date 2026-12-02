@@ -276,18 +276,19 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
     #[test]
     fn f3_l6_os_residuais_da_whitelist_sem_os_adotados() {
         // o chão do rig de era (waybar + connman vivos, o resto limpo)
-        let qq = "bash\nwaybar\nconnman\nfirefox\ncups\nsystem-config-printer\nsimple-scan\nsane-airscan\ngnome-disk-utility\n";
+        let qq = "bash\nwaybar\nconnman\nfirefox\ncups\nsystem-config-printer\nsimple-scan\nsane-airscan\ngnome-disk-utility\noctopi-cachecleaner\n";
         let r = residuais_instalados(qq);
         // F5 — a linha de impressão ENTRA nos fósseis esperados (saiu da
-        // dose: o rig de era carrega e o debloat despeja no upgrade)
+        // dose: o rig de era carrega e o debloat despeja no upgrade);
+        // F10 — o gnome-disk-utility e o octopi-cachecleaner idem
         assert_eq!(
             r,
-            vec!["waybar", "connman", "cups", "system-config-printer", "simple-scan", "sane-airscan"],
+            vec!["waybar", "connman", "cups", "system-config-printer", "simple-scan", "sane-airscan", "gnome-disk-utility", "octopi-cachecleaner"],
             "só os fósseis da whitelist contam (na ordem da lei)"
         );
         // A TRAVA L-1 em carne: os ADOTADOS da packages.add VIVA JAMAIS
         // são marcados — nem instalados eles entram na lista de réus
-        for adotado in ["firefox", "iwgtk", "gufw", "gnome-disk-utility", "resources"] {
+        for adotado in ["firefox", "iwgtk", "gufw", "resources", "gparted"] {
             assert!(
                 !RESIDUAIS_ESPERADOS.contains(&adotado),
                 "o adotado {adotado} não é residual (a trava L-1 no papel)"
@@ -848,7 +849,7 @@ pub fn veredito_fio_audio(
 /// gnome-disk-utility — packages.add E200 F3) NUNCA entram: a trava
 /// L-1 de código espelhada no papel (o dump não marca cidadão como
 /// fóssil). Sincronizada com o FORMA-FINAL §3a/§4.
-pub const RESIDUAIS_ESPERADOS: [&str; 19] = [
+pub const RESIDUAIS_ESPERADOS: [&str; 21] = [
     "waybar",
     "udiskie",
     "networkmanager",
@@ -871,6 +872,11 @@ pub const RESIDUAIS_ESPERADOS: [&str; 19] = [
     "sane-airscan",
     "colord-sane",
     "python-pycups",
+    // F10 (1.0-129) — O ENXUGAMENTO DE REDUNDÂNCIAS saiu da dose e vira
+    // fóssil esperado nos rigs de era (o debloat despeja no upgrade: o
+    // GParted é o gestor de discos ÚNICO e o craft-clean cobre o cache)
+    "gnome-disk-utility",
+    "octopi-cachecleaner",
 ];
 
 /// 1.0-122 F3 (L-6) — os residuais INSTALADOS (a saída do `pacman -Qq`

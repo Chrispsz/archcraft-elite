@@ -28,18 +28,21 @@ XCURSOR_SIZE=24
 # E70 — A MOLDURA ÚNICA (o print do dono: VS Code em XWayland desenhava
 # titlebar própria): o hint OFICIAL do Electron — todo app Electron ≥28
 # (AppImage incluído) nasce Wayland nativo sem flag nenhuma. Wayland
-# nativo = a janela negocia xdg-decoration e a regra universal da casa
-# (rc.xml mestre, E123: <windowRule serverDecoration="yes"/> — o ÚNICO
-# arquivo de regras que o labwc lê) entrega a moldura do COMPOSITOR.
+# nativo = a janela negocia xdg-decoration com o labwc (F10 · 1.0-129:
+# a regra universal de era que forçava a moldura do compositor em TODO
+# app morreu — quem pede SSD recebe, quem desenha CSD é respeitado; o
+# MOZ_GTK_TITLEBAR_DECORATION=system é o pedido do Firefox pela moldura
+# do compositor).
 # Bloco 3: o valor agora é wayland FIXO (o bloco dos backends puros no
 # fim deste arquivo é O dono da chave).
 
 # E74 — FASE 2 (a spec: "SSD e CSD unificados para TODAS as janelas"): o
-# GTK3 respeita o GTK_CSD=0 e entrega a decoração ao COMPOSITOR — a mesma
-# moldura da casa (rc.xml mestre, E123) para quem não passa pela
-# negociação xdg-decoration. GTK4/libadwaita ignora o hint (CSD-nato,
-# realidade do protocolo, documentada honestamente) — a regra universal
-# do compositor segue sendo a lei geral.
+# GTK3 respeita o GTK_CSD=0 e entrega a decoração ao COMPOSITOR — a
+# moldura da casa para quem não desenha a própria (o hint é do GTK, não
+# do compositor: F10 · 1.0-129 aposentou a regra universal que forçava
+# SSD nos apps CSD). GTK4/libadwaita ignora o hint (CSD-nato, realidade
+# do protocolo, documentada honestamente) — a negociação xdg-decoration
+# é a lei geral.
 GTK_CSD=0
 
 # ── BLOCO 3 (1.0-98) — OS BACKENDS WAYLAND PUROS (a ordem do dono) ────────

@@ -470,8 +470,8 @@ pub fn estado_de_props(player: &str, raw: &PropsRaw) -> Option<MediaState> {
     // NATIVO dedicado segue INCONDICIONAL — o MESMO juízo veste o
     // PropertiesChanged, o censo e o funde_track (a ficha que o pill
     // lê é a ficha JULGADA, nunca a crua)
-    if player.contains("playerctld") {
-        return None; // o fantasma do playerctl nunca veste a pílula
+    if eh_fantasma(player) {
+        return None; // o fantasma do playerctl nunca veste a pílula (F10: o juízo do nome é UM)
     }
     let base = player_base(player);
     if eh_navegador(base) {
@@ -635,6 +635,93 @@ fn le_position(player: &str) -> Option<u64> {
     u64::try_from(v).ok()
 }
 
+/// F10 — O PlaybackStatus VIVO do player (Get "PlaybackStatus" no
+/// org.mpris.MediaPlayer2.Player — a revisão do LKG lê o status REAL
+/// antes de destravar; None honesto em qualquer falha de caminho).
+fn le_playback(player: &str) -> Option<String> {
+    let c = zbus::blocking::Connection::session().ok()?;
+    let p = zbus::blocking::Proxy::new(
+        &c,
+        player,
+        "/org/mpris/MediaPlayer2",
+        "org.freedesktop.DBus.Properties",
+    )
+    .ok()?;
+    let v: zbus::zvariant::OwnedValue = p
+        .call(
+            "Get",
+            &("org.mpris.MediaPlayer2.Player", "PlaybackStatus"),
+        )
+        .ok()?;
+    match &*v {
+        zbus::zvariant::Value::Str(s) => Some(s.to_string()),
+        _ => None,
+    }
+}
+
+/// F10 — A VIGIA DO LKG (a revisão periódica leve: 1.5s APENAS enquanto
+/// o congelamento vive; o carimbo de Position da revisão anterior mora
+/// fora do laço — o avanço entre duas leituras é a prova de mídia
+/// tocando). Destravou = publica (o publica limpa o LKG e o relógio da
+/// pílula segue pelo ticker de sempre).
+fn lkg_vigia() {
+    std::thread::Builder::new()
+        .name("elite-mpris-lkg".into())
+        .spawn(|| {
+            let mut revisoes: u64 = 0;
+            let mut pos_anerior: Option<u64> = None;
+            loop {
+                let (card, intervalo) = {
+                    let lkg = LKG.lock().unwrap();
+                    match lkg.as_ref() {
+                        Some(c) => (
+                            Some(c.clone()),
+                            if revisoes < LKG_REVISAO_DESACELERA {
+                                LKG_REVISAO_MS
+                            } else {
+                                LKG_REVISAO_LENTO_MS
+                            },
+                        ),
+                        None => (None, LKG_REVISAO_MS),
+                    }
+                };
+                std::thread::sleep(Duration::from_millis(intervalo));
+                if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
+                    return;
+                }
+                let Some(card) = card else {
+                    revisoes = 0;
+                    pos_anerior = None;
+                    continue;
+                };
+                let Some(player) = card.player.clone() else {
+                    continue;
+                };
+                if eh_fantasma(&player) {
+                    continue;
+                }
+                revisoes += 1;
+                let playback = le_playback(&player);
+                let pos = le_position(&player);
+                if let Some(destravado) =
+                    destrava_lkg(Some(&card), playback.as_deref(), pos, pos_anerior)
+                {
+                    eprintln!(
+                        "elite-daemon: mpris LKG — o mensageiro parou e a mídia válida voltou a tocar (PlaybackStatus={} · Position={:?} µs) — o card destravou com a Position real do D-Bus",
+                        playback.as_deref().unwrap_or("?"),
+                        pos
+                    );
+                    publica(Some(destravado));
+                    revisoes = 0;
+                    pos_anerior = None;
+                    continue;
+                }
+                pos_anerior = pos;
+            }
+        })
+        .ok();
+}
+
 /// F5 (1.0-124) — O JUÍZO PURO DO RETROCEDER (a porta dos testes): o
 /// Previous é COMIDO (o pedido não derruba nem esconde a pílula) quando
 /// (a) o player DISSE que não há faixa anterior (`CanGoPrevious ==
@@ -695,10 +782,82 @@ static ULTIMA_FAIXA: Mutex<Option<std::time::Instant>> = Mutex::new(None);
 /// ping vive, a pílula veste ESTE card — nunca o título do mensageiro).
 static LKG: Mutex<Option<MediaState>> = Mutex::new(None);
 
-/// F9 — A CARÊNCIA DA TRANSIÇÃO (4s): o Firefox emite "Stopped" POR
-/// MILISSEGUNDOS nas trocas Next/Previous antes da faixa nova chegar —
-/// dentro desta janela o Stopped é ruído de transição, nunca fim.
-pub const CARENCIA_TRANSICAO_MS: u64 = 4_000;
+/// F9 → F10 (1.0-129) — A CARÊNCIA DA TRANSIÇÃO (5s): o Firefox emite
+/// "Stopped" POR MILISSEGUNDOS nas trocas Next/Previous antes da faixa
+/// nova chegar — dentro desta janela o Stopped é ruído de transição,
+/// nunca fim. F10: a janela SOBE de 4s para 5s e ganha o cinto do
+/// Previous na faixa 1 (a prova do dump-128: retroceder na PRIMEIRA
+/// faixa reinicia a própria faixa — o Firefox manda Position=0 com um
+/// PlaybackStatus transitório e um dict SEM ficha por instantes; o
+/// `preserva_na_transicao` segura o card válido até a faixa voltar).
+pub const CARENCIA_TRANSICAO_MS: u64 = 5_000;
+
+/// F10 — O FANTASMA DO PLAYERCTL POR NOME (a porta dos testes): TODO
+/// bus_name que contenha "playerctld" é ignorado pelo daemon — no
+/// PropertiesChanged, no Seeked, no censo e nos verbos (a prova do
+/// dump-128: `org.mpris.MediaPlayer2.playerctld` ainda respondia no
+/// barramento; o player da pílula é SEMPRE o bus_name CONCRETO).
+pub fn eh_fantasma(player: &str) -> bool {
+    player.contains("playerctld")
+}
+
+/// F10 — O JUÍZO PURO DA CARÊNCIA QUE PRESERVA (a porta dos testes):
+/// dentro da janela da ÚLTIMA troca Next/Previous aceita, um veredito
+/// None (o dict transitório SEM ficha do Firefox reiniciando a faixa 1)
+/// NÃO derruba o card válido que já está na pílula — o card fica até a
+/// faixa voltar pelo PropertiesChanged/Seeked de sempre. Fora da janela
+/// (ou sem card) o None segue o caminho de sempre (o censo decide).
+pub fn preserva_na_transicao(
+    desde_a_troca: Option<Duration>,
+    atual: Option<&MediaState>,
+) -> bool {
+    let na_janela = desde_a_troca
+        .map(|d| d < Duration::from_millis(CARENCIA_TRANSICAO_MS))
+        .unwrap_or(false);
+    na_janela && atual.map(|m| m.player.is_some()).unwrap_or(false)
+}
+
+/// F10 — A REVISÃO DO LKG (1.5s apenas enquanto o congelamento vive):
+/// o card do mensageiro congelado em "Paused" NÃO pode ficar preso
+/// depois que o áudio do WhatsApp/Telegram termina — a vigia lê o
+/// PlaybackStatus e a Position REAIS do player congelado pelo D-Bus
+/// (Properties.Get) e destrava assim que a mídia válida voltar a tocar.
+pub const LKG_REVISAO_MS: u64 = 1_500;
+/// F10 — após 20 revisões (30s) sem destravar, o ritmo cai para 5s (a
+/// mídia PAUSADA de verdade pelo dono não custa um Get e meio por
+/// segundo para sempre; a retomada continua sendo vista em ≤5s).
+pub const LKG_REVISAO_DESACELERA: u64 = 20;
+pub const LKG_REVISAO_LENTO_MS: u64 = 5_000;
+/// F10 — o avanço mínimo de Position (µs) entre duas revisões que prova
+/// mídia TOCANDO mesmo com o PlaybackStatus atrasado do Firefox.
+pub const LKG_AVANCO_PROVA_US: u64 = 500_000;
+
+/// F10 — O JUÍZO PURO DO DESTRAVAMENTO (a porta dos testes): dado o card
+/// LKG, o PlaybackStatus lido e a Position lida (e a Position da revisão
+/// anterior), devolve o card DESTRAVADO em "Playing" com a Position real
+/// quando (a) o player diz "Playing" OU (b) a Position AVANÇOU entre as
+/// revisões (o Firefox atrasa o PlaybackStatus de volta à aba que toca,
+/// mas a Position dele anda). Mídia ainda parada = None (o congelamento
+/// segue — o mensageiro ainda ocupa o player).
+pub fn destrava_lkg(
+    card: Option<&MediaState>,
+    playback_lido: Option<&str>,
+    pos_lida: Option<u64>,
+    pos_anterior: Option<u64>,
+) -> Option<MediaState> {
+    let card = card?;
+    let tocando = playback_lido
+        .map(|p| p.eq_ignore_ascii_case("playing"))
+        .unwrap_or(false);
+    let avancou = matches!((pos_lida, pos_anterior), (Some(a), Some(b)) if a > b + LKG_AVANCO_PROVA_US);
+    if !tocando && !avancou {
+        return None;
+    }
+    let mut destravado = card.clone();
+    destravado.playing = true;
+    destravado.position_us = sincroniza_posicao(card.position_us, pos_lida);
+    Some(destravado)
+}
 
 /// F9 — O JUÍZO PURO DO PING (a porta dos testes): o sinal é o áudio de
 /// mensageiro/mídia curta que NÃO pode derrubar a mídia válida da
@@ -799,6 +958,11 @@ pub fn stopped_transitorio(playback: Option<&str>, desde_a_troca: Option<Duratio
 pub fn cmd(verb: elite_core::MediaCmd) -> bool {
     let player = PLAYER_ATIVO.lock().unwrap().clone();
     let Some(player) = player else { return false };
+    // F10 — o fantasma do playerctl nunca recebe verbo (o ativo é sempre
+    // CONCRETO; o guard é o cinto do nome)
+    if eh_fantasma(&player) {
+        return false;
+    }
     // o clique direito: F8 — RAISE + PID/DESKTOPENTRY + FOCO (a diretriz
     // da frente 8, o clique direito FUNCIONAL no Wayland: além do foco
     // pela identidade de era, o daemon tenta o org.mpris.MediaPlayer2.
@@ -995,6 +1159,9 @@ pub fn thread() {
     // E194 T5 — O TICKER DA POSIÇÃO (1s apenas enquanto Playing — o
     // contador da pílula; a cadência morre com a mídia)
     ticker_posicao();
+    // F10 (1.0-129) — A VIGIA DO LKG (a revisão de 1.5s só enquanto o
+    // card do mensageiro está congelado: o destravamento pós-WhatsApp)
+    lkg_vigia();
     // F9 (1.0-128) — O OUVIDOR DO SEEKED (a régua do relógio híbrido:
     // o player CORRIGE a posição no EVENTO — o avanço local de 1s é o
     // palpite do ticker, o Seeked(pos_us) é a verdade; a thread é
@@ -1157,6 +1324,9 @@ fn on_seeked(msg: &zbus::Message) {
     let Some(player) = nome_do_player(&c, &sender) else {
         return;
     };
+    if eh_fantasma(&player) {
+        return; // F10: o fantasma do playerctl nunca corrige o relógio
+    }
     // só o ATIVO corrige (a posição é DA faixa da pílula — nada de
     // aba estranha roubando o relógio do dono)
     let ativo = PLAYER_ATIVO.lock().unwrap().clone();
@@ -1206,19 +1376,21 @@ fn on_props(msg: &zbus::Message) {
     let Some(player) = nome_do_player(&c, &sender) else {
         return;
     };
+    // F10 — O FANTASMA DO PLAYERCTL NEM ENTRA (a prova do dump-128: o
+    // org.mpris.MediaPlayer2.playerctld ainda respondia no barramento —
+    // todo sinal DELE morre na porta, antes de qualquer merge)
+    if eh_fantasma(&player) {
+        return;
+    }
     let raw = PropsRaw::do_dict(&dict);
-    // F9 — A CARÊNCIA DA TRANSIÇÃO (4s): o "Stopped" transitório do
+    // F9 → F10 — A CARÊNCIA DA TRANSIÇÃO (5s): o "Stopped" transitório do
     // Firefox nas trocas Next/Previous NEM FUNDE — o sinal morre AQUI e
     // a faixa nova chega em milissegundos pelo dict de sempre (o fim de
-    // verdade segue sendo o NameOwnerChanged, a lei E195 T5)
-    {
-        let desde = ULTIMA_FAIXA
-            .lock()
-            .unwrap()
-            .map(|i| i.elapsed());
-        if stopped_transitorio(raw.playback.as_deref(), desde) {
-            return; // o transitório da troca — a pílula segue vestida
-        }
+    // verdade segue sendo o NameOwnerChanged, a lei E195 T5). O `desde`
+    // segue VIVO para o juízo do None logo abaixo (o Previous na faixa 1)
+    let desde = ULTIMA_FAIXA.lock().unwrap().map(|i| i.elapsed());
+    if stopped_transitorio(raw.playback.as_deref(), desde) {
+        return; // o transitório da troca — a pílula segue vestida
     }
     // F9 — A HIDRATAÇÃO DO SEM-CACHE (a cura do delta mentiroso: o
     // Play/Pause do Firefox manda SÓ PlaybackStatus — sem cache do
@@ -1265,6 +1437,13 @@ fn on_props(msg: &zbus::Message) {
             );
             publica_interna(Some(congelado), false);
             return;
+        }
+        // F10 — A CARÊNCIA PRESERVA O CARD VÁLIDO (a prova do dump-128:
+        // retroceder na faixa 1 derrubava o card — o Firefox reinicia a
+        // própria faixa com um dict SEM ficha por instantes; dentro da
+        // janela de 5s da troca aceita o None é ruído de transição)
+        if preserva_na_transicao(desde, atual.as_ref()) {
+            return; // o card válido segue — a faixa volta pelo próximo sinal
         }
         varre_players();
         return;
@@ -1745,7 +1924,7 @@ fn nomes_com_dono(c: &zbus::blocking::Connection) -> Vec<(String, String)> {
         // verbos e polui a mesa; o mask do elite-post-upgrade fecha a
         // porta de NASCIMENTO e ESTE filtro fecha a de leitura — a
         // pílula fala com o bus_name CONCRETO do player de verdade)
-        if n.contains("playerctld") {
+        if eh_fantasma(&n) {
             continue;
         }
         if let Ok(bus) = zbus::names::BusName::try_from(n.as_str()) {
@@ -2076,19 +2255,113 @@ mod tests {
     }
 
     #[test]
-    fn f9_o_stopped_transitorio_da_janela_de_4s_e_ignorado() {
-        // o "Stopped" DENTRO da janela de 4s da última troca Next/Previous
-        // aceita é o transitório do Firefox — IGNORADO por inteiro
+    fn f9_f10_o_stopped_transitorio_da_janela_de_5s_e_ignorado() {
+        // o "Stopped" DENTRO da janela (4s na F9 → 5s na F10) da última
+        // troca Next/Previous aceita é o transitório do Firefox — IGNORADO
+        assert_eq!(CARENCIA_TRANSICAO_MS, 5_000, "F10: a carência sobe para 5s");
         assert!(stopped_transitorio(Some("Stopped"), Some(Duration::from_millis(3_999))));
         assert!(stopped_transitorio(Some("stopped"), Some(Duration::from_millis(50))));
+        assert!(stopped_transitorio(Some("Stopped"), Some(Duration::from_millis(4_999))));
         // fora da janela: o Stopped é o de sempre (a ficha do cache
         // segue E195 T5 — o fim mora no NameOwnerChanged)
-        assert!(!stopped_transitorio(Some("Stopped"), Some(Duration::from_millis(4_001))));
+        assert!(!stopped_transitorio(Some("Stopped"), Some(Duration::from_millis(5_001))));
         assert!(!stopped_transitorio(Some("Stopped"), None), "sem troca recente não há carência");
         // os OUTROS estados nunca são transitório de troca
         assert!(!stopped_transitorio(Some("Playing"), Some(Duration::from_millis(10))));
         assert!(!stopped_transitorio(Some("Paused"), Some(Duration::from_millis(10))));
         assert!(!stopped_transitorio(None, Some(Duration::from_millis(10))));
+    }
+
+    #[test]
+    fn f10_o_fantasma_do_playerctld_e_ignorado_por_nome() {
+        // A PROVA DO DUMP-128: org.mpris.MediaPlayer2.playerctld ainda
+        // respondia no barramento — TODO nome com playerctld é fantasma
+        assert!(eh_fantasma("org.mpris.MediaPlayer2.playerctld"));
+        assert!(eh_fantasma("playerctld"));
+        assert!(eh_fantasma("org.mpris.MediaPlayer2.playerctld.instance1_42"));
+        assert!(!eh_fantasma("org.mpris.MediaPlayer2.firefox.instance_1_43"));
+        assert!(!eh_fantasma("org.mpris.MediaPlayer2.brave"));
+        assert!(!eh_fantasma(""));
+        // e o juízo de estado nunca veste a pílula com o fantasma
+        let nativo = PropsRaw {
+            playback: Some("Playing".into()),
+            title: Some("Hotel California".into()),
+            artist: Some("Eagles".into()),
+            album: None,
+            url: None,
+            length: Some(391_000_000),
+            can_next: Some(true),
+            can_prev: Some(true),
+            meta_limpa: None,
+        };
+        assert!(estado_de_props("org.mpris.MediaPlayer2.playerctld", &nativo).is_none());
+        assert!(estado_de_props("org.mpris.MediaPlayer2.spotify", &nativo).is_some());
+    }
+
+    #[test]
+    fn f10_o_lkg_destrava_quando_a_midia_valida_volta_a_tocar() {
+        let valida = MediaState {
+            player: Some("org.mpris.MediaPlayer2.firefox.instance_1_43".into()),
+            title: Some("Hotel California".into()),
+            artist: Some("Eagles".into()),
+            playing: true,
+            position_us: 57_000_000,
+            length_us: 391_000_000,
+            can_previous: Some(true),
+            can_next: Some(true),
+        };
+        let congelado = congela_lkg(true, Some(&valida)).unwrap();
+        assert!(!congelado.playing, "o card do mensageiro veste Paused");
+        // (a) o player VOLTOU a dizer Playing: destrava com a Position real
+        let destravado = destrava_lkg(Some(&congelado), Some("Playing"), Some(72_000_000), Some(70_000_000))
+            .expect("Playing destrava");
+        assert!(destravado.playing);
+        assert_eq!(destravado.position_us, 72_000_000, "a Position real do D-Bus veste");
+        assert_eq!(destravado.title.as_deref(), Some("Hotel California"));
+        assert_eq!(destravado.player, valida.player, "o bus_name da mídia válida segue");
+        // (b) o PlaybackStatus atrasado (Paused) mas a Position AVANÇOU: a
+        // mídia está tocando — destrava com a Position lida
+        let avancou = destrava_lkg(Some(&congelado), Some("Paused"), Some(61_500_000), Some(57_000_000))
+            .expect("o avanço da Position prova a mídia tocando");
+        assert!(avancou.playing);
+        assert_eq!(avancou.position_us, 61_500_000);
+        // (c) o mensageiro ainda ocupa o player: Paused + Position parada
+        // = o congelamento segue (None)
+        assert!(destrava_lkg(Some(&congelado), Some("Paused"), Some(57_000_000), Some(57_000_000)).is_none());
+        assert!(destrava_lkg(Some(&congelado), None, None, Some(57_000_000)).is_none());
+        // (d) sem card não há o que destravar
+        assert!(destrava_lkg(None, Some("Playing"), Some(1), None).is_none());
+        // (e) o ritmo da revisão: 1.5s enquanto vivo, 5s depois de 20 revisões
+        assert_eq!(LKG_REVISAO_MS, 1_500);
+        assert_eq!(LKG_REVISAO_LENTO_MS, 5_000);
+    }
+
+    #[test]
+    fn f10_a_carencia_preserva_o_card_no_previous_da_faixa_1() {
+        let valida = MediaState {
+            player: Some("org.mpris.MediaPlayer2.firefox.instance_1_43".into()),
+            title: Some("Hotel California".into()),
+            artist: Some("Eagles".into()),
+            playing: true,
+            position_us: 0, // o Firefox reiniciou a faixa 1 (Position = 0)
+            length_us: 391_000_000,
+            can_previous: Some(true),
+            can_next: Some(true),
+        };
+        // dentro da janela de 5s da troca aceita, o None transitório NÃO
+        // derruba o card válido (o dict sem ficha do Firefox reiniciando)
+        assert!(preserva_na_transicao(Some(Duration::from_millis(200)), Some(&valida)));
+        assert!(preserva_na_transicao(Some(Duration::from_millis(4_999)), Some(&valida)));
+        // fora da janela o None segue o caminho de sempre (o censo decide)
+        assert!(!preserva_na_transicao(Some(Duration::from_millis(5_001)), Some(&valida)));
+        assert!(!preserva_na_transicao(None, Some(&valida)));
+        // sem card na pílula não há o que preservar
+        assert!(!preserva_na_transicao(Some(Duration::from_millis(10)), None));
+        let sem_player = MediaState { player: None, ..valida.clone() };
+        assert!(!preserva_na_transicao(Some(Duration::from_millis(10)), Some(&sem_player)));
+        // a Position 0 do reinício NUNCA veste como posição lida (a régua
+        // do sincroniza_posicao de sempre: 0 é ausência, nunca posição)
+        assert_eq!(sincroniza_posicao(57_000_000, Some(0)), 57_000_000);
     }
 
     #[test]

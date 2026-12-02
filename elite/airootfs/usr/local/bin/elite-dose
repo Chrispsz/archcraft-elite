@@ -668,7 +668,10 @@ adota_lojas() {
     # vivo na gaveta/dock pelo .desktop dele e o pacote flatpak segue no
     # sistema porque o Bazaar É um flatpak; o binário agora NASCE adotado). A remoção do okular (e dos runtimes
     # órfãos --unused) roda no bloco logo abaixo — idempotente.)
-    for nome in "Warehouse:io.github.flattool.Warehouse" "Gear Lever:it.mijorus.gearlever" "Bazaar:io.github.kolunmi.Bazaar"; do
+    # F10 (1.0-129) — O WAREHOUSE SAI (a escolha do dono no dump-128: o
+    # Bazaar é a loja Flatpak padrão da casa — o Warehouse de era é
+    # desinstalado abaixo, idempotente como o okular)
+    for nome in "Gear Lever:it.mijorus.gearlever" "Bazaar:io.github.kolunmi.Bazaar"; do
         id="${nome#*:}"; nome="${nome%%:*}"
         if flatpak info --system "$id" >/dev/null 2>&1; then
             ulog "lojas: $nome já presente — nada a fazer"
@@ -690,6 +693,16 @@ adota_lojas() {
     # leva os runtimes que SÓ o okular puxava (o Qt do Flathub inteiro,
     # quando é o único app Qt) — higiene de disco/RAM de graça. Best-effort:
     # sem flatpak, sem rede ou recusado = linha no papel, dose segue.
+    # F10 (1.0-129) — O WAREHOUSE SAI DO SISTEMA (o Bazaar é a loja ÚNICA)
+    if flatpak info --system io.github.flattool.Warehouse >/dev/null 2>&1; then
+        _wh_rc=0
+        _wh_out="$(flatpak uninstall --system --noninteractive io.github.flattool.Warehouse 2>&1)" || _wh_rc=$?
+        if [ "$_wh_rc" = 0 ]; then
+            ulog "lojas: io.github.flattool.Warehouse REMOVIDO (a escolha do dono F10 — o Bazaar é a loja da casa)"
+        else
+            ulog "lojas: Warehouse não saiu agora (rc=$_wh_rc, stderr: $(printf '%s' "$_wh_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
+        fi
+    fi
     if flatpak info --system org.kde.okular >/dev/null 2>&1; then
         _okr_rc=0
         _okr_out="$(flatpak uninstall --system --noninteractive org.kde.okular 2>&1)" || _okr_rc=$?

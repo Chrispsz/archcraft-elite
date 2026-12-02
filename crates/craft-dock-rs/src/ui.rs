@@ -2543,9 +2543,27 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
         let s = st.borrow();
         if s.tl_alive {
             let mut covered: Vec<u64> = Vec::new();
+            // F10 (1.0-129) — A COBERTURA É DE TODAS AS MESAS (a prova do
+            // dump-128: `raw entrou: firefox` ao lado do firefox.desktop
+            // fixado ao trocar de área de trabalho — o windows_of_state de
+            // era filtrava pela mesa CORRENTE, a janela do firefox em
+            // OUTRA mesa não contava como coberta pelo pin e o passo (3)
+            // nascia um SEGUNDO botão idêntico; o botão do pin fica
+            // MONTADO em qualquer mesa — E194 T3 — e a bolinha é quem
+            // fala da mesa corrente; a cobertura segue a MESMA régua)
             for row in s.pins.iter().chain(s.dyns.values()) {
-                covered.extend(windows_of_state(&s, &row.act, false));
+                match &row.act {
+                    Act::App { cands, name, .. } => {
+                        covered.extend(sock::windows_of_key(&s.snap, cands, name, false))
+                    }
+                    Act::Raw { key, .. } => covered.extend(sock::raw_windows(&s.snap, key, false)),
+                }
             }
+            // o cinto canônico (a diretriz: firefox / firefox.desktop /
+            // org.mozilla.firefox são O MESMO app — um app_id que casa
+            // UM pin nunca vira raw, mesmo que a gramática de foco não
+            // tenha coberto a janela por título)
+            let pin_ids: Vec<String> = s.pin_ids.iter().cloned().collect();
             // os dinâmicos DESTA rodada também cobrem (antes de existirem)
             for (_, e) in &current {
                 covered.extend(sock::windows_of_key(
@@ -2557,6 +2575,13 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
             }
             for w in s.snap.windows.values() {
                 if covered.contains(&w.id) {
+                    continue;
+                }
+                // F10 — o raw que duplicaria um pin não nasce (a prova do
+                // `raw entrou: firefox`: o app_id canônico da janela casa
+                // o desktop-id de um pin fixado — o indicador de múltiplas
+                // janelas e o ciclo por clique seguem no botão do pin)
+                if sock::raw_duplica_pin(&w.app_id, &pin_ids) {
                     continue;
                 }
                 // E194 T3 — sem filtro de mesa no botão (a diretriz: o

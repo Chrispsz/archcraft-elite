@@ -213,6 +213,34 @@ pub fn stem_of(app_id: &str) -> &str {
     }
 }
 
+/// F10 (1.0-129) — O RAW QUE DUPLICARIA UM PIN NUNCA NASCE (a prova do
+/// dump-128: `raw entrou: firefox` ao lado do firefox.desktop fixado —
+/// ao trocar de mesa ou abrir janela auxiliar, a janela do firefox em
+/// OUTRA mesa não contava como coberta pelo pin e nascia um SEGUNDO
+/// botão idêntico). O juízo puro (a porta dos testes): o app_id
+/// canônico da janela (e o stem dele) casa o desktop-id de UM pin —
+/// `firefox` / `firefox.desktop` / `org.mozilla.firefox` são O MESMO
+/// app pela gramática da casa (a norma do travessão, o stem composto e
+/// a contenção com fronteira do near_match). Múltiplas janelas ou
+/// eventos raw do mesmo app JAMAIS geram ícones duplicados.
+pub fn raw_duplica_pin(app_id: &str, pin_ids: &[String]) -> bool {
+    if app_id.trim().is_empty() {
+        return false;
+    }
+    let a = canon(app_id);
+    let stem_a = norm(stem_of(&a));
+    if stem_a.is_empty() {
+        return false;
+    }
+    pin_ids.iter().any(|did| {
+        let d = canon(did.strip_suffix(".desktop").unwrap_or(did));
+        let stem_d = norm(stem_of(&d));
+        stem_a == stem_d
+            || (!stem_d.is_empty() && near_match(&stem_a, &stem_d))
+            || near_match(&a, &d)
+    })
+}
+
 /// v2.10.3→v2.10.6 — as janelas REAIS de um app no snapshot: app_id
 /// casa os candidatos (case-insensitive: exato, STEM composto, ou
 /// contenção com fronteira) OU o título contém o nome de exibição
@@ -523,6 +551,29 @@ mod tests {
         assert!(key_mapped(&snap, "hydra_plus.desktop"));
         assert_eq!(norm("foot"), "foot");
         assert!(windows_of_key(&snap, &["foot".to_string()], "", true).is_empty());
+    }
+
+    #[test]
+    fn f10_o_raw_que_duplicaria_o_pin_nunca_nasce() {
+        // A PROVA DO DUMP-128: `raw entrou: firefox` ao lado do
+        // firefox.desktop fixado — o app_id vivo casa o pin pelas TRÊS
+        // formas canônicas (firefox / firefox.desktop / org.mozilla.firefox)
+        let pins = vec![
+            "firefox.desktop".to_string(),
+            "org.xfce.Thunar.desktop".to_string(),
+            "footclient.desktop".to_string(),
+        ];
+        assert!(raw_duplica_pin("firefox", &pins));
+        assert!(raw_duplica_pin("org.mozilla.firefox", &pins));
+        assert!(raw_duplica_pin("Firefox", &pins));
+        assert!(raw_duplica_pin("thunar", &pins));
+        // o app SEM pin nenhum segue raw (o botão do sem-nome é a lei E106)
+        assert!(!raw_duplica_pin("hydra", &pins));
+        // a fronteira de palavra: foot NÃO é footclient
+        assert!(!raw_duplica_pin("foot", &pins));
+        // vazio e sem pins: nunca duplica
+        assert!(!raw_duplica_pin("", &pins));
+        assert!(!raw_duplica_pin("firefox", &[]));
     }
 
     #[test]

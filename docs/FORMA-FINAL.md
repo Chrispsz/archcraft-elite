@@ -165,11 +165,12 @@ régua aqui — nada delas se reverte sem justificativa escrita com prova:
     o **teto E136 sobe para 20 caracteres**, contado pelo juiz
     `craft-audit menu-labels`), **zero** "Firewall"/"Impressoras" no
     cardápio rápido (os pacotes seguem no sistema).
-  - **Decoração global SSD**: `<decoration>server</decoration>` no core
-    + `<windowRule serverDecoration="yes" />` antes das regras
-    específicas — a moldura é do SISTEMA em TODO programa (inclusive
-    GTK4/libadwaita como `pwvucontrol`); migração idempotente no
-    `craft-rice`/`elite-heal-sessao`/`elite-post-upgrade`.
+  - **Decoração global SSD** → **aposentada na F10 (1.0-129)**: o par de
+    era (a chave `decoration` do core valendo `server` + a windowRule
+    universal `serverDecoration=yes`) forçava a moldura do sistema em
+    TODO programa; a frente 10 devolve a **negociação padrão
+    xdg-decoration** (sem SSD forçado nos apps CSD) e o
+    `elite-heal-sessao` aposenta o par nos rigs vivos — ver o §12.
   - **autostart fóssil**: arquivo da casa **sem marcadores BEGIN/END é
     fóssil pré-E146** — o heal reconstrói do mestre com backup único (o
     §10 do quarteto gsettings roda em todo boot); personalizado segue
@@ -478,9 +479,121 @@ fecha cinco vereditos que viram código em UM commit, sem refactor de
   nvidia-drm.fbdev=1` + `nvidia-open-dkms`/`nvidia-utils`/
   `lib32-nvidia-utils`).
 
+## 12 · F10 (1.0-129) — o chaveiro persistente em disco, a sessão viva
+## do upgrade, o SDDM Wayland puro, a dock sem duplicata, o MPRIS2
+## sincronizado e o menu do sono sem scroll
+
+A auditoria profunda do **`dump-128-completo.txt`** cruza cada evidência
+com o código-fonte e vira correção em UM commit (a regra de estabilidade
+segue: nenhum refactor do `MenuCamada`/`bus.sock`). O `pkgrel` **128 →
+129 NO MESMO commit** (lei E41).
+
+- **O chaveiro `pacman` persistente em disco + a validação real de
+  chaves**: o `findmnt` fotografou `tmpfs` sobre `/etc/pacman.d/gnupg` —
+  a unit `etc-pacman.d-gnupg.mount` do archiso (o tmpfs do live, onde o
+  squashfs é só-leitura) vem ao alvo pelo unpackfs do Calamares e
+  remonta o tmpfs a CADA boot do rig instalado: o `trustdb.gpg` de
+  1200 B nasce vazio, as chaves morrem no reboot e o `craft-fix-keys`
+  de era (limiar cego de `≥ 1024 bytes`) pulava o `pacman-key
+  --populate`. A cura: (a) o `elite-post-upgrade` (só no rig instalado)
+  copia o conteúdo vivo do tmpfs para um temp privado, **desmonta** o
+  tmpfs, devolve o conteúdo ao diretório REAL do disco, **mascara** a
+  unit (`/dev/null` no caminho canônico) e comenta a linha equivalente
+  do `/etc/fstab` com backup; o `elite-install-stage` mascara a unit e
+  o `pacman-init.service` NO ALVO; (b) o `craft-fix-keys` julga pela
+  **contagem real de chaves** (`gpg --homedir … --list-keys
+  --with-colons | grep -c '^pub:'` **≥ 5** + a chave CachyOS
+  `882DCFE48E2051D48E2562ABF3B607488DB35A47` no anel) e roda
+  `pacman-key --init && pacman-key --populate` sempre que falta chave —
+  o selo só nasce com o anel REAL contado depois da cura.
+- **A sessão viva durante o `pacman -Syu` (§12)**: o log do dump provou
+  `elite-daemon session lançado SEM handshake no bus.sock` — o root da
+  transação não carrega o ambiente da sessão e o daemon velho, colhendo
+  os filhos pelo `wait()` sem teto, podia seguir vivo depois da espera
+  de 5s de era: o daemon novo batia no `guarda_bus`, julgava "dono vivo
+  da MESMA sessão" e saía 0 calado (barra e dock só voltavam no
+  relogin). A cura: a identidade da sessão (`XDG_SESSION_ID`,
+  `XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE`, `DISPLAY`) é colhida do
+  `/proc/<pid>/environ` do daemon VIVO antes do SIGTERM e viaja com o
+  `setsid` ao lado de `XDG_RUNTIME_DIR`/`WAYLAND_DISPLAY`/
+  `DBUS_SESSION_BUS_ADDRESS`; a espera ativa pelo velho sobe para
+  **15s** e o teimoso recebe **SIGKILL** (o flock morre com o processo;
+  o lock do chão fica com a trava livre para o `colhe_relogin` do
+  novo); o `WAYLAND_DISPLAY` é **provado no `/proc/<pid>/environ` do
+  daemon novo** (a voz no papel) e o handshake espera 15s (cobre os
+  10s do `espera_wayland` do daemon).
+- **Zero `Xorg` no boot via SDDM Wayland**: o pid 967
+  (`/usr/lib/Xorg … -auth /run/sddm/xauth_…`, 90.8 MiB) provou que o
+  greeter subia em X11 mesmo com o drop-in de era no disco — dois
+  arquivos podiam falar da MESMA chave `DisplayServer`. O mestre da casa
+  passa a ser **`/etc/sddm.conf.d/10-elite-wayland.conf`**
+  (`DisplayServer=wayland` + `CompositorCommand=labwc`, entregue por
+  `cmp` SÓ com o labwc em disco — a rede anti-tela-preta E151); o legado
+  `elite_wayland.conf` SAI do chão e todo `DisplayServer=` de outro
+  drop-in (ou do `/etc/sddm.conf`) é **expurgado com backup** — UM dono
+  por chave. O `elite-install-stage` entrega o mesmo no alvo.
+- **A dock sem ícones duplicados na troca de mesa**: o `raw entrou:
+  firefox` ao lado do `firefox.desktop` fixado tinha causa no passo (3)
+  do `sync_dynamic`: a cobertura dos pins era filtrada pela mesa
+  CORRENTE e a janela do firefox em OUTRA mesa não contava como
+  coberta. A cobertura agora é de **todas as mesas** (o botão do pin
+  fica montado — E194 T3 — e a bolinha segue falando da mesa corrente) e
+  o cinto canônico `raw_duplica_pin` (`sock.rs`) impede o raw de
+  qualquer `app_id` que case o desktop-id de um pin (`firefox` /
+  `firefox.desktop` / `org.mozilla.firefox` são O MESMO app pela norma
+  da casa, o stem composto e a fronteira do `near_match`). O indicador
+  de múltiplas janelas e o ciclo por clique seguem no botão do pin.
+- **O MPRIS2 sincronizado**:
+  - **O `playerctld` ignorado por NOME em toda porta** (`eh_fantasma`):
+    `PropertiesChanged`, `Seeked`, censo e verbos — mais a **ativação
+    D-Bus neutralizada**: o `.service` do playerctl em
+    `/usr/share/dbus-1/services` perde o `Exec` real (`/usr/bin/false`,
+    backup único) no `elite-post-upgrade` e no `elite-install-stage`, e
+    o override da casa em `/usr/local/share/dbus-1/services` (o
+    PRIMEIRO diretório do dbus-daemon) viaja no pacote.
+  - **O destravamento automático pós-mensageiro**: a vigia do LKG
+    revisa a cada **1.5s apenas enquanto o congelamento vive** o
+    `PlaybackStatus` e a `Position` REAIS do player congelado
+    (`Properties.Get`); a mídia válida voltando a `Playing` — OU a
+    `Position` avançando ≥ 0.5s entre revisões (o Firefox atrasa o
+    status de volta à aba que toca) — **destrava** o card em `Playing`
+    com a `Position` real do D-Bus. Depois de 20 revisões sem destravar
+    o ritmo cai para 5s (mídia pausada de verdade não custa um Get e
+    meio por segundo para sempre).
+  - **A carência de 5s e o Previous na faixa 1**: a janela de transição
+    sobe de 4s para **5s** e o `preserva_na_transicao` segura o card
+    válido quando o Firefox reinicia a própria faixa com um dict SEM
+    ficha por instantes (`Position = 0` + `PlaybackStatus` transitório);
+    o `Seeked(0)` segue sendo a régua do reinício e o `Position = 0`
+    lido nunca veste como posição.
+- **O menu do sono sem rolagem + a higiene**: o `craft-idle menu` lista
+  **todas** as opções do sono visíveis — `15 min · 20 min · 30 min ·
+  45 min · 1 hora · Nunca` — mais "Bloquear tela agora" e "Suspender
+  agora" (8 linhas = o teto da lista curta do `craft-pick`, que agora
+  **propaga a altura natural** — zero scrollbar); o bloqueio de tela é
+  **fixo em 5 min** (`LOCK_MIN=5`, `OFF_MIN=5` — o gesto único E43) e
+  `craft-idle N` crava o sono em N minutos. No `rc.xml` o par de era
+  que forçava SSD em todo app (a chave `decoration` do core valendo
+  `server` + a windowRule universal `serverDecoration=yes`) é
+  **aposentado**: vale a negociação padrão `xdg-decoration` (quem pede
+  SSD recebe, quem desenha CSD é respeitado; os clientes X11/Proton
+  seguem com a regra explícita dele), o `elite-heal-sessao` migra os
+  rigs vivos (`cura_decoracao_negociada`) e o fóssil 1.0-128 entra na
+  rede do `craft-rice`.
+- **O enxugamento de pacotes (a escolha do dono)**: o **GParted** é o
+  ÚNICO gestor de discos gráfico (o "Discos" do cardápio abre
+  `craft-root-gui gparted`; o `gnome-disk-utility` sai da
+  `packages.add`, do `depends` da dose e é despejado dos rigs pela
+  whitelist do `elite-post-transaction`); o **Bazaar** é a loja Flatpak
+  padrão (o `warehouse` sai do ecossistema de fábrica e é desinstalado
+  dos rigs pelo `elite-dose`; o `octopi-cachecleaner` entra na
+  whitelist idem — o `craft-clean` cobre o cache). A auditoria dos
+  pacotes explícitos da ISO (`packages.add`, 104 linhas) está
+  registrada em `docs/releases/1.0-129.md`.
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 9
-(1.0-119 → 1.0-128). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 10
+(1.0-119 → 1.0-129). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

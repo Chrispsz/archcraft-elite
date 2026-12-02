@@ -72,14 +72,19 @@
 <labwc_config>
 
   <core>
-    <!-- F4 (1.0-123) — A DECORAÇÃO GLOBAL É DO SERVIDOR (a diretriz da
-         frente 4: TODOS os programas nascem com a moldura do SISTEMA —
-         inclusive os GTK4/libadwaita (pwvucontrol e cia.) que desenhariam
-         a própria borda CSD: com <decoration>server aqui + o
-         <windowRule serverDecoration="yes" /> no primeiro lugar das
-         windowRules, a moldura é SEMPRE do labwc; a migração dos rigs
-         vivos veste pelo craft-rice/heal-sessao/post-upgrade). -->
-    <decoration>server</decoration>
+    <!-- F4 (1.0-123) → F10 (1.0-129) — A DECORAÇÃO É NEGOCIADA, NUNCA
+         FORÇADA (a diretriz da frente 10: "manter apenas a negociação
+         padrão xdg-decoration sem forçar SSD em apps CSD"). O par de era
+         (a chave `decoration` do core valendo "server" + a windowRule
+         universal com serverDecoration=yes) FORÇAVA a moldura do
+         compositor em TODO cliente — inclusive nos apps CSD de verdade
+         (Firefox, GTK4/libadwaita), que negociam CSD pelo
+         xdg-decoration e recebiam uma ordem contrária à própria janela.
+         Hoje vale o DEFAULT do labwc: quem negocia SSD recebe SSD, quem
+         desenha a própria moldura (CSD) é respeitado; os clientes
+         X11/Proton seguem com a regra explícita deles nas windowRules
+         (eles não negociam nada). A migração dos rigs vivos APOSENTA o
+         par de era pelo elite-heal-sessao (cura_decoracao_negociada). -->
     <!-- Gaps entre janelas/bordas (novo no labwc vs Openbox do criador) -->
     <gap>10</gap>
     <!-- VRR/FreeSync quando o monitor suportar (RX 7600 + FreeSync) -->
@@ -719,20 +724,16 @@
   </libinput>
 
   <windowRules>
-    <!-- E123 — A MOLDURA É UMA SÓ (spec do dono 06/nov: "todas,
-         absolutamente todas as janelas seguem o mesmo padrão"). Regra SEM
-         identifier casa com TODA janela (labwc-config(5) + src/view.c:
-         query_str_match sem condition devolve true) e o serverDecoration
-         "sobrepõe qualquer outra definição no primeiro mapa" (man). O
-         casamento do labwc é GLOB (fnmatch(3) case-insensitive —
-         labwc-config(5): "shell wildcard patterns (see glob(7))") — em
-         glob, "^a|b$" casa com NADA, não use regex aqui.
-         App que PRECISA ficar nu: regra identifier="meu-app"
-         serverDecoration="no" DEPOIS desta (last-match-wins — o man:
-         "later config entries have higher priority") e tire o marcador
-         do cabeçalho: o arquivo vira personalizado e a casa nunca mais
-         o renova. -->
-    <windowRule serverDecoration="yes" />
+    <!-- F10 (1.0-129) — A REGRA UNIVERSAL DE ERA MORREU (a higiene de
+         regras da frente 10: a windowRule sem identifier que cravava
+         serverDecoration=yes em TODA janela era a ordem que desrespeitava
+         a negociação xdg-decoration dos apps CSD — a moldura agora é
+         NEGOCIADA pelo default do labwc, sem regra). O que FICA é só o
+         que não negocia: os clientes X11/Proton (abaixo) e as ações de
+         primeiro mapa. App que precise de regra própria: escreva DEPOIS
+         destas (last-match-wins — o man: "later config entries have
+         higher priority") e tire o marcador do cabeçalho: o arquivo vira
+         personalizado e a casa nunca mais o renova. -->
     <!-- E70/E123 — A ÁREA SE ORGANIZA NO LANÇAMENTO: o navegador e o Code
          nascem maximizados por AÇÃO no primeiro mapa (o man lista as
          propriedades da windowRule e maximized não está nelas · maximized
@@ -745,9 +746,10 @@
          labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
          o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do
          Wine/Hydra). O contrato do jogo:
-           · serverDecoration="yes" — a moldura CONSISTENTE no primeiro
-             mapa (o E126 cura o hint nua ao SAIR do fullscreen; ESTA
-             regra cura o NASCIMENTO decorado);
+           · serverDecoration="yes" — o cliente X11 NÃO negocia
+             xdg-decoration: a moldura CONSISTENTE no primeiro mapa é
+             declarada SÓ para ele (o E126 cura o hint nua ao SAIR do
+             fullscreen; ESTA regra cura o NASCIMENTO decorado);
            · ignoreConfigureRequest="yes" — o jogo X11 NÃO se posiciona e
              não se dimensiona sozinho (o man: "prevents a X11 window to
              position and size itself"): o LOOP DE PISCADA dos jogos

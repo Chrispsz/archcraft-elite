@@ -81,7 +81,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
-        resources gnome-disk-utility firefox qrencode scdoc
+        resources firefox qrencode scdoc
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
@@ -89,7 +89,7 @@ else
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
-        resources gnome-disk-utility firefox qrencode scdoc \
+        resources firefox qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
 
@@ -389,8 +389,18 @@ cp -p /work/elite/airootfs/etc/sddm.conf.d/kde_settings.conf \
 # DisplayServer=wayland + CompositorCommand=labwc — o post-upgrade o
 # entrega em /etc/sddm.conf.d SÓ com o labwc em disco; sem ele o SDDM
 # volta ao X11 de sempre — a rede anti-tela-preta é a lei)
-cp -p /work/elite/airootfs/etc/sddm.conf.d/elite_wayland.conf \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/sddm/elite_wayland.conf
+# F10 (1.0-129) — O NOME ORDENA A CHAVE: o mestre é o 10-elite-wayland.conf
+# (o post-upgrade e o install-stage entregam por cmp, removem o legado
+# elite_wayland.conf e expurgam DisplayServer= de outro drop-in — UM dono
+# por chave; o Xorg de 90.8 MiB do greeter do dump-128 morre)
+cp -p /work/elite/airootfs/etc/sddm.conf.d/10-elite-wayland.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/sddm/10-elite-wayland.conf
+# F10 (1.0-129) — O OVERRIDE D-BUS DO PLAYERCTLD VIAJA NO PACOTE (o
+# /usr/local/share/dbus-1/services é o PRIMEIRO diretório do dbus-daemon:
+# o Exec=/usr/bin/false vence o .service ACTIVATABLE do playerctl)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/dbus-1/services
+cp -p /work/elite/airootfs/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service \
+      /tmp/elite-src/elite-system/files/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service
 # E106/5b — O TEMA PT_BR DA CASA NO PACOTE: o tema `elite` do SDDM
 # (metadata.desktop + theme.conf + Main.qml — 100% pt_BR, fundo pintado
 # no QML, zero binário de papel no repo) viaja como mestre em
@@ -967,7 +977,7 @@ ${hnames}
     MOLDE[sddm_install]='    install -d "${pkgdir}/usr/local/share/elite/sddm"
     install -m644 "${startdir}/files/usr/local/share/elite/sddm/theme.conf" "${pkgdir}/usr/local/share/elite/sddm/theme.conf"
     install -m644 "${startdir}/files/usr/local/share/elite/sddm/kde_settings.conf" "${pkgdir}/usr/local/share/elite/sddm/kde_settings.conf"
-    install -m644 "${startdir}/files/usr/local/share/elite/sddm/elite_wayland.conf" "${pkgdir}/usr/local/share/elite/sddm/elite_wayland.conf"
+    install -m644 "${startdir}/files/usr/local/share/elite/sddm/10-elite-wayland.conf" "${pkgdir}/usr/local/share/elite/sddm/10-elite-wayland.conf"
     install -d "${pkgdir}/usr/local/share/elite/sddm/elite"
     install -m644 "${startdir}/files/usr/local/share/elite/sddm/elite/metadata.desktop" "${pkgdir}/usr/local/share/elite/sddm/elite/metadata.desktop"
     install -m644 "${startdir}/files/usr/local/share/elite/sddm/elite/theme.conf" "${pkgdir}/usr/local/share/elite/sddm/elite/theme.conf"
@@ -977,6 +987,7 @@ ${hnames}
     MOLDE[sddm_rm]='    [ -e "/usr/local/share/elite/sddm/theme.conf" ] && rm -f "/usr/local/share/elite/sddm/theme.conf"
     [ -e "/usr/local/share/elite/sddm/kde_settings.conf" ] && rm -f "/usr/local/share/elite/sddm/kde_settings.conf"
     [ -e "/usr/local/share/elite/sddm/elite_wayland.conf" ] && rm -f "/usr/local/share/elite/sddm/elite_wayland.conf"
+    [ -e "/usr/local/share/elite/sddm/10-elite-wayland.conf" ] && rm -f "/usr/local/share/elite/sddm/10-elite-wayland.conf"
     [ -e "/usr/local/share/elite/sddm/elite" ] && rm -rf "/usr/local/share/elite/sddm/elite"
     [ -e "/usr/local/share/elite/sddm/elite.conf" ] && rm -f "/usr/local/share/elite/sddm/elite.conf"
     [ -e "/usr/local/share/elite/sddm/99-elite.conf" ] && rm -f "/usr/local/share/elite/sddm/99-elite.conf"'$'\n'
@@ -995,8 +1006,10 @@ ${hnames}
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[swcmask_install]='    install -d "${pkgdir}/etc/systemd/user"
-    ln -sfn /dev/null "${pkgdir}/etc/systemd/user/swaync.service"'$'\n'
-    MOLDE[swcmask_rm]='    [ -L "/etc/systemd/user/swaync.service" ] && rm -f "/etc/systemd/user/swaync.service"'$'\n'
+    ln -sfn /dev/null "${pkgdir}/etc/systemd/user/swaync.service"
+    install -Dm644 "${startdir}/files/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service" "${pkgdir}/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"'$'\n'
+    MOLDE[swcmask_rm]='    [ -L "/etc/systemd/user/swaync.service" ] && rm -f "/etc/systemd/user/swaync.service"
+    [ -e "/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service" ] && rm -f "/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"'$'\n'
     MOLDE[theo_install]='    install -d "${pkgdir}/usr/local/share/elite/labwc"
     install -m644 "${startdir}/files/usr/local/share/elite/labwc/themerc-override" "${pkgdir}/usr/local/share/elite/labwc/themerc-override"'$'\n'
     MOLDE[tum_install]='    install -Dm644 "${startdir}/files/etc/xdg/tumbler/tumbler.rc" "${pkgdir}/etc/xdg/tumbler/tumbler.rc"'$'\n'
@@ -3664,7 +3677,27 @@ pkgver=1.0
 #      camadas (zero WhatsApp/mensageiro na pílula) com o clique direito
 #      resolvendo PID/DesktopEntry pelo barramento.
 #      O pkgrel 127→128 NO MESMO COMMIT (lei E41).
-pkgrel=128
+# F10 (1.0-129 · Frente 10) — O CHAVEIRO PERSISTENTE, A SESSÃO VIVA, O
+#      SDDM WAYLAND PURO, A DOCK SEM DUPLICATA, O MPRIS2 SINCRONIZADO E O
+#      MENU DO SONO SEM SCROLL: a perícia do dump-128-completo.txt
+#      cruzada com o código vira correção em UM commit — (1) o craft-fix-
+#      keys julga pela CONTAGEM REAL de chaves (≥ 5 públicas + CachyOS) e
+#      o elite-post-upgrade/install-stage desmontam o tmpfs sobre
+#      /etc/pacman.d/gnupg e mascaram a unit do archiso; (2) o §12 colhe
+#      a identidade da sessão do daemon VIVO, espera 15s pelo velho
+#      (SIGKILL no teimoso) e prova o WAYLAND_DISPLAY no /proc do novo;
+#      (3) o drop-in do greeter vira 10-elite-wayland.conf com a chave
+#      DisplayServer de UM dono só; (4) a dock cobre as janelas de TODAS
+#      as mesas e o cinto canônico app_id↔desktop-id impede o raw
+#      duplicado; (5) o playerctld é ignorado por NOME em toda porta + a
+#      ativação D-Bus neutralizada, o LKG destrava pela revisão de 1.5s
+#      (PlaybackStatus/Position reais) e a carência de 5s preserva o
+#      card no Previous da faixa 1; (6) o card do sono do craft-idle lista
+#      15/20/30/45 min/1 h/Nunca sem rolagem com o bloqueio fixo em 5 min,
+#      o rc.xml aposenta o SSD forçado (negociação xdg-decoration) e a
+#      dose perde gnome-disk-utility/warehouse/octopi-cachecleaner.
+#      O pkgrel 128→129 NO MESMO COMMIT (lei E41).
+pkgrel=129
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3709,7 +3742,7 @@ license=(GPL3)
 # diretriz da frente 5: o rig sem impressora não carrega ~400 MB na
 # dose — a instalação é sob demanda pela FORMA-FINAL §3; a MIGRAÇÃO dos
 # rigs de era veste pela whitelist do elite-post-transaction)
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources gnome-disk-utility firefox)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)

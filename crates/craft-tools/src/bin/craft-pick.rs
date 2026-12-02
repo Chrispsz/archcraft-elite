@@ -313,7 +313,16 @@ fn build(
     scroll.set_propagate_natural_width(true);
     // E195 T6 — a lista curta NASCE natural (sem teto de 260px de era
     // empurrando o vazio embaixo); a longa segue com o scroll de sempre
-    if !lista_curta {
+    // F10 (1.0-129) — A LISTA CURTA PROPAGA A ALTURA NATURAL (a prova do
+    // dump-128: o menu da Auto-suspensão ganhava uma barra de rolagem
+    // com oito opções — o ScrolledWindow sem propagate_natural_height
+    // pedia a altura padrão dele e o resto rolava). Com a propagação, a
+    // janela cresce até a ALTURA MEDIDA DOS BOTÕES: zero scrollbar
+    // enquanto a lista é curta (≤ 8 — o card do sono da casa inteiro
+    // visível); a lista longa segue com o teto e o scroll de sempre.
+    if lista_curta {
+        scroll.set_propagate_natural_height(true);
+    } else {
         scroll.set_min_content_height(260);
         scroll.set_vexpand(true);
     }

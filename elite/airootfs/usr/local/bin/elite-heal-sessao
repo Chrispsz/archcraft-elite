@@ -119,7 +119,7 @@ sh_ok() {
 # solto = arquivo amputado por edição de era (o rig carregava a
 # diretriz do jogo SEM a abertura do comentário desde o E103). O
 # rc.xml segue no juizo simples (textos LÁ são conteúdo legítimo:
-# <gap>10</gap>, <decoration>server</decoration>).
+# <gap>10</gap>, <adaptiveSync>auto</adaptiveSync>).
 xml_ok() {
     [ -r "$1" ] || return 1
     if command -v xmllint >/dev/null 2>&1; then
@@ -404,69 +404,55 @@ cura_xml() {
 }
 
 
-# ── F4 (1.0-123) — A MIGRAÇÃO DA DECORAÇÃO GLOBAL SSD (a diretriz da ─────
-#      frente 4: TODOS os programas nascem com a moldura do SISTEMA —
-#      inclusive os GTK4/libadwaita (pwvucontrol) que desenhariam a
-#      própria borda CSD. O rc.xml da CASA (marcador/fóssil) renova pelo
-#      craft-rice de sempre com o mestre NOVO; ESTA é a porta do rig
-#      cujo rc.xml é SÃO mas SEM marcador e SEM fóssil (a gramática das
-#      skins o chamaria de 'personalizado' — a F4 é MIGRAÇÃO de lei da
-#      casa, não edição de gosto): a cirurgia insere o
-#      <decoration>server</decoration> no <core> e o
-#      <windowRule serverDecoration="yes" /> como PRIMEIRO filho das
-#      windowRules, com backup único, prova XML ANTES e DEPOIS, e
-#      restauração em falha — a mesma régua de sempre. Idempotente:
-#      os dois presentes = EM ORDEM e nada é tocado.
-cura_ssd() {
+# ── F4 (1.0-123) → F10 (1.0-129) — A DECORAÇÃO NEGOCIADA (a diretriz da ──
+#      frente 10: "manter apenas a negociação padrão xdg-decoration sem
+#      forçar SSD em apps CSD"). A migração F4 de era INSERIA o par de
+#      era (a chave decoration do core valendo server + a windowRule
+#      universal serverDecoration=yes) no rc.xml do rig cujo arquivo é SÃO
+#      mas sem marcador e sem fóssil — hoje a mesma porta APOSENTA o par:
+#      as duas linhas saem com backup único, prova XML ANTES e DEPOIS, e
+#      restauração em falha (a régua de sempre). O rc.xml da CASA
+#      (marcador/fóssil — o fóssil 1.0-128 entrou na rede do craft-rice)
+#      renova pelo mestre de sempre. Idempotente: o par ausente = EM
+#      ORDEM e nada é tocado. Os clientes X11/Proton seguem com a regra
+#      explícita deles (identifier=steam_app_* e *.exe) — só a UNIVERSAL
+#      sem identifier sai.
+cura_decoracao_negociada() {
     _cs_f="$LABWC/rc.xml"
     [ -f "$_cs_f" ] || return 0
-    _cs_falta_dec=0
-    _cs_falta_rule=0
-    grep -q '<decoration>server</decoration>' "$_cs_f" 2>/dev/null || _cs_falta_dec=1
-    grep -q 'serverDecoration="yes"' "$_cs_f" 2>/dev/null || _cs_falta_rule=1
-    if [ "$_cs_falta_dec" -eq 0 ] && [ "$_cs_falta_rule" -eq 0 ]; then
-        printf 'ssd: EM ORDEM (a decoração global é do servidor — F4)\n'
+    _cs_tem=0
+    grep -q '<decoration>server</decoration>' "$_cs_f" 2>/dev/null && _cs_tem=1
+    grep -q '<windowRule serverDecoration="yes" />' "$_cs_f" 2>/dev/null && _cs_tem=1
+    if [ "$_cs_tem" -eq 0 ]; then
+        printf 'decoração: EM ORDEM (a negociação xdg-decoration padrão — sem SSD forçado nos apps CSD — F10)\n'
         return 0
     fi
-    # a inserção no DOENTE seria a cura cega de era: o juiz XML veste primeiro
     if ! xml_ok "$_cs_f"; then
-        printf 'ssd: rc.xml NÃO é XML são — a cura XML de sempre veste primeiro (a migração F4 recusa editar o doente)\n'
+        printf 'decoração: rc.xml NÃO é XML são — a cura XML de sempre veste primeiro (a migração F10 recusa editar o doente)\n'
         return 0
     fi
     bak_unica "$_cs_f" || {
-        printf 'ssd: backup FALHOU — migração RECUSADA (o arquivo seu segue)\n'
+        printf 'decoração: backup FALHOU — migração RECUSADA (o arquivo seu segue)\n'
         return 1
     }
-    # a CONSTRUÇÃO PROGRAMÁTICA (a nota técnica do canal de transporte:
-    # a inserção nasce do awk com as strings LITERAIS — nenhum eco de
-    # acentuação atravessa o pipeline) — o <decoration> logo após o
-    # <core>, o <windowRule> logo após as <windowRules>
-    awk -v falta_dec="$_cs_falta_dec" -v falta_rule="$_cs_falta_rule" '
-        falta_dec == 1 && $0 ~ /<core>/ {
-            print
-            print "    <decoration>server</decoration>"
-            next
-        }
-        falta_rule == 1 && $0 ~ /<windowRules>/ {
-            print
-            print "    <windowRule serverDecoration=\"yes\" />"
-            next
-        }
-        { print }
-    ' "$_cs_f" > "$_cs_f.novo" 2>/dev/null
+    # a CONSTRUÇÃO PROGRAMÁTICA (a nota técnica do canal de transporte: as
+    # linhas saem pelo grep -v com as strings LITERAIS — nenhum eco de
+    # acentuação atravessa o pipeline)
+    grep -v -e '<decoration>server</decoration>' \
+            -e '<windowRule serverDecoration="yes" />' "$_cs_f" > "$_cs_f.novo" 2>/dev/null
     if [ -s "$_cs_f.novo" ] && xml_ok "$_cs_f.novo" \
-       && grep -q '<decoration>server</decoration>' "$_cs_f.novo" 2>/dev/null \
-       && grep -q 'serverDecoration="yes"' "$_cs_f.novo" 2>/dev/null; then
+       && ! grep -q '<decoration>server</decoration>' "$_cs_f.novo" 2>/dev/null \
+       && ! grep -q '<windowRule serverDecoration="yes" />' "$_cs_f.novo" 2>/dev/null; then
         chmod --reference="$_cs_f" "$_cs_f.novo" 2>/dev/null || chmod 644 "$_cs_f.novo"
         if mv -f "$_cs_f.novo" "$_cs_f" 2>/dev/null; then
             chown "$DONO" "$_cs_f" 2>/dev/null
-            printf 'ssd: rc.xml GANHOU a decoração global do servidor (core + windowRule serverDecoration — F4 · backup único ao lado)\n'
+            printf 'decoração: rc.xml APOSENTOU o par de era (decoration server + windowRule universal) — a moldura volta a ser negociada pelo xdg-decoration (F10 · backup único ao lado)\n'
             MUDOU_XML=1
             return 0
         fi
     fi
     rm -f "$_cs_f.novo" 2>/dev/null
-    printf 'ssd: a prova pós-escrita FALHOU — restaurando o backup\n'
+    printf 'decoração: a prova pós-escrita FALHOU — restaurando o backup\n'
     _cs_bak="$(ls -1 "$_cs_f".bak-* 2>/dev/null | tail -n 1)"
     [ -n "$_cs_bak" ] && cp -p "$_cs_bak" "$_cs_f" 2>/dev/null
     return 1
@@ -569,7 +555,7 @@ cura_xml "rc.xml" xml_ok
 # decoração global SSD no rc.xml — MUDOU_XML acorda o SIGHUP do labwc,
 # a pele vale NA SESSÃO VIVA sem relogin)
 cura_menu_enxuto
-cura_ssd
+cura_decoracao_negociada
 cura_gtk
 cura_fetch
 

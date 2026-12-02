@@ -327,9 +327,11 @@ if [ -f /etc/environment ]; then
     fi
     # F7 (1.0-126) — O FIREFOX VESTE O SSD DA SESSÃO (a diretriz da
     # frente 7: MOZ_GTK_TITLEBAR_DECORATION=system — o título da janela
-    # é a DECORAÇÃO do labwc (SSD de sempre, serverDecoration=yes), não
-    # a CSD do MOZ que desenhava UMA titlebar própria por cima do
-    # arranjo da casa; a chave nasce se ausente, idempotente de sempre)
+    # é a DECORAÇÃO do labwc (o Firefox PEDE a moldura do servidor na
+    # negociação xdg-decoration — F10: a windowRule universal de era que
+    # forçava SSD em todo app morreu, e o pedido do próprio Firefox é o
+    # que veste), não a CSD do MOZ que desenhava UMA titlebar própria por
+    # cima do arranjo da casa; a chave nasce se ausente, idempotente)
     if ! grep -q '^MOZ_GTK_TITLEBAR_DECORATION=system' /etc/environment 2>/dev/null; then
         printf 'MOZ_GTK_TITLEBAR_DECORATION=system\n' >> /etc/environment 2>/dev/null \
             && _env_mudou=1
@@ -646,6 +648,32 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
     [ "$_uid" -ge 1000 ] 2>/dev/null || continue
     _home="$(getent passwd "$_uid" 2>/dev/null | cut -d: -f6)"
     [ -n "$_home" ] && [ -d "$_home" ] || continue
+    # F10 (1.0-129) — A IDENTIDADE DA SESSÃO VEM DO DAEMON VIVO (a prova do
+    #      elite-post-upgrade.log do dump-128: o elite-daemon session foi
+    #      lançado no uid 1000 SEM handshake no bus.sock (o teto de 5s de
+    #      era) — o root
+    #      da transação NÃO carrega o ambiente da sessão; o /proc do
+    #      daemon VIVO é a fonte da verdade: XDG_SESSION_ID (a identidade
+    #      que o colhe_relogin e o julga_orfao_polkit do daemon leem),
+    #      XDG_CURRENT_DESKTOP, XDG_SESSION_TYPE e o DISPLAY do XWayland
+    #      viajam com o renascimento — colhidos ANTES do SIGTERM)
+    _sid=""; _desk=""; _stype=""; _disp=""
+    _opids="$(pgrep -u "$_uid" -x elite-daemon 2>/dev/null | tr '\n' ' ')"
+    for _opid in $_opids; do
+        _oenv="$(tr '\0' '\n' <"/proc/$_opid/environ" 2>/dev/null || true)"
+        [ -n "$_oenv" ] || continue
+        _sid="$(printf '%s\n' "$_oenv" | sed -n 's/^XDG_SESSION_ID=//p' | head -n 1)"
+        _desk="$(printf '%s\n' "$_oenv" | sed -n 's/^XDG_CURRENT_DESKTOP=//p' | head -n 1)"
+        _stype="$(printf '%s\n' "$_oenv" | sed -n 's/^XDG_SESSION_TYPE=//p' | head -n 1)"
+        _disp="$(printf '%s\n' "$_oenv" | sed -n 's/^DISPLAY=//p' | head -n 1)"
+        break
+    done
+    unset _opids _opid _oenv
+    _envsess=""
+    [ -n "$_sid" ] && _envsess="$_envsess XDG_SESSION_ID=$_sid"
+    [ -n "$_desk" ] && _envsess="$_envsess XDG_CURRENT_DESKTOP=$_desk"
+    [ -n "$_stype" ] && _envsess="$_envsess XDG_SESSION_TYPE=$_stype"
+    [ -n "$_disp" ] && _envsess="$_envsess DISPLAY=$_disp"
     # sem sessão Wayland viva não há o que renascer (o próximo login
     # nasce com o código novo — o autostart é a porta)
     _wd=""
@@ -709,32 +737,79 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
     # PALPITE de relógio: o daemon morto há 300ms ainda segurava o flock
     # da sessão e o supervisor novo nascia no-op CALADO — a dose não
     # chegava à sessão viva e o papel jurava 'NOVO'; a espera agora é
-    # ATIVA com teto de ~5s: 50 passos de 100ms esperando o PID do
-    # elite-daemon SAIR do ps e o lock da sessão SOLTAR — quem sai no
-    # primeiro passo não espera nada, quem demora não passa do teto)
+    # ATIVA com teto: N passos de 100ms esperando o PID do elite-daemon
+    # SAIR do ps e o lock da sessão SOLTAR)
+    # F10 (1.0-129) — O TETO SOBE PARA 15s E O TEIMOSO MORRE (a prova do
+    #      dump-128: o handshake de 5s de era nunca foi respondido — o daemon velho
+    #      colhia os filhos pelo wait() SEM teto e, vivo depois dos 5s de
+    #      era, fazia o daemon NOVO bater no guarda_bus, julgar 'dono
+    #      vivo da MESMA sessão' e SAIR 0 calado — a barra e a dock só
+    #      voltavam no relogin). Quem não solta em 15s recebe SIGKILL: o
+    #      flock morre com o processo, o ARQUIVO do lock que fica no chão
+    #      tem a trava LIVRE e o colhe_relogin do novo segue (o juízo
+    #      peek_lock_livre dele é a prova). O renascimento só nasce com
+    #      o chão LIMPO — a voz no papel nomeia o que aconteceu.
     _daemonespera=0
-    while [ "$_daemonespera" -lt 50 ]; do
+    while [ "$_daemonespera" -lt 150 ]; do
         pgrep -u "$_uid" -x elite-daemon >/dev/null 2>&1 || break
         sleep 0.1
         _daemonespera=$((_daemonespera + 1))
     done
-    [ "$_daemonespera" -gt 0 ] && tlog "bars F7: o elite-daemon velho do uid $_uid levou $((_daemonespera * 100))ms para sair (espera ATIVA, teto 5s — o sleep 1 de palpite morre)"
+    if pgrep -u "$_uid" -x elite-daemon >/dev/null 2>&1; then
+        pkill -K -u "$_uid" -x elite-daemon 2>/dev/null || true
+        _daemonespera=0
+        while [ "$_daemonespera" -lt 50 ]; do
+            pgrep -u "$_uid" -x elite-daemon >/dev/null 2>&1 || break
+            sleep 0.1
+            _daemonespera=$((_daemonespera + 1))
+        done
+        tlog "bars F10: o elite-daemon velho do uid $_uid NÃO soltou em 15s — SIGKILL (o flock morre com o processo; o lock do chão fica com a trava livre para o novo)"
+    elif [ "$_daemonespera" -gt 0 ]; then
+        tlog "bars F7: o elite-daemon velho do uid $_uid levou $((_daemonespera * 100))ms para sair (espera ATIVA, teto 15s — o sleep 1 de palpite morre)"
+    fi
     # F7 — O RENASCIMENTO DESACOPLADO (setsid: o supervisor novo NÃO morre
     # com o pacman/hook que o pariu — a sessão viva segue de pé DEPOIS da
     # transação; o env da SESSÃO viaja inteiro: XDG_RUNTIME_DIR,
-    # WAYLAND_DISPLAY, DBUS_SESSION_BUS_ADDRESS e HOME)
+    # WAYLAND_DISPLAY, DBUS_SESSION_BUS_ADDRESS e HOME — F10: mais a
+    # identidade da sessão colhida do daemon vivo acima)
+    # shellcheck disable=SC2086 # _envsess é uma lista VAR=valor deliberada
     runuser -u "#$_uid" -- env \
         XDG_RUNTIME_DIR="/run/user/$_uid" \
         WAYLAND_DISPLAY="$_wd" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_uid/bus" \
-        HOME="$_home" \
+        HOME="$_home" $_envsess \
         setsid /usr/local/bin/elite-daemon session >/dev/null 2>&1 </dev/null &
+    # F10 — A PROVA DO AMBIENTE NO /proc DO NOVO (o handshake de era
+    #      julgava só o verbo; o WAYLAND_DISPLAY no ambiente do processo
+    #      NASCIDO é a prova de que o env chegou — quem nasce sem ele
+    #      espera os 10s do espera_wayland antes do bus e o handshake
+    #      de 5s de era morria antes da mão dada)
+    _npid=""
+    _nesp=0
+    while [ "$_nesp" -lt 50 ]; do
+        _npid="$(pgrep -u "$_uid" -n -x elite-daemon 2>/dev/null || true)"
+        [ -n "$_npid" ] && break
+        sleep 0.1
+        _nesp=$((_nesp + 1))
+    done
+    _nwd=""
+    if [ -n "$_npid" ] && [ -r "/proc/$_npid/environ" ]; then
+        _nwd="$(tr '\0' '\n' <"/proc/$_npid/environ" 2>/dev/null | sed -n 's/^WAYLAND_DISPLAY=//p' | head -n 1)"
+    fi
+    if [ -n "$_nwd" ]; then
+        tlog "bars F10: elite-daemon session (pid $_npid) nasceu com WAYLAND_DISPLAY=$_nwd provado no /proc/$_npid/environ (o env da sessão viajou com o setsid)"
+    else
+        tlog "bars F10: WAYLAND_DISPLAY=$_wd injetado no renascimento (pid ${_npid:-?} sem environ legível — a voz honesta)"
+    fi
+    unset _npid _nesp _nwd
     # F7 — O HANDSHAKE PROVADO NO bus.sock (a dose só fala 'NOVO' quando
-    # o fio RESPONDE de verdade: até 5s de espera ativa pelo socket VIVO
-    # e o verbo de status do craft-game — o Ack no bus é a prova de mão
-    # dada; falhou = a voz no papel, o próximo login cobre)
+    # o fio RESPONDE de verdade: espera ativa pelo socket VIVO e o verbo
+    # de status do craft-game — o Ack no bus é a prova de mão dada;
+    # falhou = a voz no papel, o próximo login cobre). F10: o teto de 5s
+    # de era cobria só metade dos 10s do espera_wayland do daemon — a
+    # espera agora é 15s (150 passos de 100ms)
     _hs=0; _hs_ok=0
-    while [ "$_hs" -lt 50 ]; do
+    while [ "$_hs" -lt 150 ]; do
         if [ -S "/run/user/$_uid/elite/bus.sock" ] \
            && runuser -u "#$_uid" -- env \
                 XDG_RUNTIME_DIR="/run/user/$_uid" \
@@ -757,10 +832,73 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
             HOME="$_home" \
             notify-send -u low -t 4000 "Archcraft ELITE" "A dose vestiu a sessão viva: barra e dock renasceram com o código novo (sem relogin)" >/dev/null 2>&1 || true
     else
-        tlog "bars F7: elite-daemon session lançado no uid $_uid SEM handshake no bus.sock em 5s (a voz honesta: o próximo login ergue a sessão com o código novo)"
+        tlog "bars F7: elite-daemon session lançado no uid $_uid SEM handshake no bus.sock em 15s (a voz honesta: o próximo login ergue a sessão com o código novo)"
     fi
-    unset _daemonespera _hs _hs_ok
+    unset _daemonespera _hs _hs_ok _envsess _sid _desk _stype _disp
 done
+
+# ── 12b. F10 (1.0-129) — O CHAVEIRO DO PACMAN EM DISCO (a prova da ───────
+#      auditoria profunda nº 1 do dump-128: `findmnt` fotografou
+#      `tmpfs` montado sobre /etc/pacman.d/gnupg — a unit
+#      etc-pacman.d-gnupg.mount do archiso (o tmpfs do LIVE, onde o
+#      squashfs é só-leitura) foi copiada ao alvo pelo unpackfs do
+#      Calamares e remonta o tmpfs a CADA boot do sistema INSTALADO: o
+#      trustdb.gpg de 1200 bytes nasce vazio, as chaves somem no reboot e
+#      o craft-fix-keys de era (limiar cego de 1024 bytes) pulava o
+#      populate). A cura é em TRÊS gestos idempotentes, só no rig
+#      instalado (o LIVE precisa do tmpfs — o squashfs não aceita
+#      escrita): (a) o conteúdo vivo do tmpfs é copiado para um temp
+#      PRIVADO, o tmpfs DESMONTA e o conteúdo volta ao diretório REAL do
+#      disco (Btrfs) — as chaves que já estavam vivas não se perdem;
+#      (b) a unit do archiso é MASCARADA (/dev/null no caminho canônico —
+#      a gramática da casa para units de terceiro) e o daemon-reload
+#      cola; (c) a linha de fstab do mesmo alvo, se existir, é COMENTADA
+#      com backup. Sem tmpfs e sem unit = no-op calado.
+if [ ! -e /run/archiso ]; then
+    _gpg_dir="/etc/pacman.d/gnupg"
+    _gpg_fs=""
+    if [ -d "$_gpg_dir" ] && command -v findmnt >/dev/null 2>&1; then
+        _gpg_fs="$(findmnt -n -o FSTYPE --target "$_gpg_dir" 2>/dev/null | head -n 1)"
+    fi
+    if [ "$_gpg_fs" = "tmpfs" ]; then
+        command -v gpgconf >/dev/null 2>&1 \
+            && gpgconf --homedir "$_gpg_dir" --kill all >/dev/null 2>&1 || true
+        _gpg_tmp="$(mktemp -d /var/tmp/elite-gnupg.XXXXXX 2>/dev/null || true)"
+        if [ -n "$_gpg_tmp" ] && cp -a "$_gpg_dir"/. "$_gpg_tmp"/ 2>/dev/null; then
+            if umount "$_gpg_dir" 2>/dev/null; then
+                _gpg_n=0
+                if cp -a "$_gpg_tmp"/. "$_gpg_dir"/ 2>/dev/null; then
+                    _gpg_n="$(find "$_gpg_dir" -type f 2>/dev/null | wc -l | tr -d ' ')"
+                fi
+                tlog "keyring F10: o tmpfs sobre /etc/pacman.d/gnupg DESMONTADO — o chaveiro persiste no disco ($_gpg_n arquivo(s) devolvidos ao diretório real; as chaves sobrevivem ao reboot)"
+            else
+                tlog "keyring F10: o tmpfs sobre /etc/pacman.d/gnupg NÃO desmontou (em uso?) — a próxima dose re-tenta (o conteúdo vivo segue no tmpfs)"
+            fi
+        else
+            tlog "keyring F10: a cópia do chaveiro vivo do tmpfs FALHOU — nada desmontado (a próxima dose re-tenta)"
+        fi
+        rm -rf "$_gpg_tmp" 2>/dev/null || true
+        unset _gpg_tmp _gpg_n
+    fi
+    _gpg_unit="/etc/systemd/system/etc-pacman.d-gnupg.mount"
+    if [ -e "$_gpg_unit" ] || [ -L "$_gpg_unit" ]; then
+        if [ ! -L "$_gpg_unit" ] || [ "$(readlink -f "$_gpg_unit" 2>/dev/null)" != "/dev/null" ]; then
+            ln -sf /dev/null "$_gpg_unit" 2>/dev/null \
+                && tlog "keyring F10: etc-pacman.d-gnupg.mount MASCARADA (/dev/null no caminho do archiso — o tmpfs do live não remonta no rig instalado)" \
+                || tlog "keyring F10: a máscara da etc-pacman.d-gnupg.mount FALHOU (a próxima dose re-tenta)"
+        fi
+    fi
+    if [ -f /etc/fstab ] && grep -qE '^[^#].+[[:space:]]/etc/pacman\.d/gnupg[[:space:]]' /etc/fstab 2>/dev/null; then
+        [ -e /etc/fstab.bak-elite-f10 ] || cp -p /etc/fstab /etc/fstab.bak-elite-f10 2>/dev/null || true
+        if sed -i -E 's|^([^#].+[[:space:]]/etc/pacman\.d/gnupg[[:space:]].*)$|# F10 (1.0-129): o tmpfs do keyring aposentou — \1|' /etc/fstab 2>/dev/null; then
+            tlog "keyring F10: a linha tmpfs de /etc/pacman.d/gnupg no /etc/fstab COMENTADA (backup fstab.bak-elite-f10 ao lado)"
+        fi
+    fi
+    if [ "$_gpg_fs" = "tmpfs" ] || [ -e "$_gpg_unit" ] || [ -L "$_gpg_unit" ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    unset _gpg_dir _gpg_fs _gpg_unit
+fi
 
 # ── 13. E134 — O CHAVEIRO DO GNOME SAI DA CASA (a ordem do dono, dump ──
 #      1.0-80: 'gkr-pam: unable to locate daemon control file' no SDDM,
@@ -840,6 +978,26 @@ if mkdir -p /etc/systemd/user 2>/dev/null \
 else
     tlog "mpris F9: o symlink do playerctld na user-unit FALHOU (a mask global segue no chão — a próxima dose re-tenta)"
 fi
+# F10 (1.0-129) — A PORTA D-BUS DO PLAYERCTLD FECHA (a prova do dump-128:
+#      o `org.mpris.MediaPlayer2.playerctld` AINDA respondeu no
+#      barramento — a ATIVAÇÃO D-Bus do playerctl (o .service em
+#      /usr/share/dbus-1/services) nasce o fantasma a cada consulta que
+#      chega no nome, mesmo com a user-unit mascarada; o daemon o ignora
+#      por nome, mas a porta é de quem a fecha). Dois gestos: (a) o
+#      arquivo do pacote perde o Exec real (backup único; o
+#      /usr/bin/false nunca registra nome nenhum — idempotente por
+#      grep, e a próxima dose re-veste se o playerctl atualizar); (b) o
+#      override da casa em /usr/local/share/dbus-1/services (o
+#      PRIMEIRO diretório do dbus-daemon — o padrão do XDG_DATA_DIRS)
+#      viaja no pacote e vence o do pacote concorrente.
+_pc_svc="/usr/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"
+if [ -f "$_pc_svc" ] && ! grep -qE '^Exec=/usr/bin/false' "$_pc_svc" 2>/dev/null; then
+    [ -e "$_pc_svc.bak-elite-f10" ] || cp -p "$_pc_svc" "$_pc_svc.bak-elite-f10" 2>/dev/null || true
+    if sed -i -E 's|^Exec=.*$|Exec=/usr/bin/false|' "$_pc_svc" 2>/dev/null; then
+        tlog "mpris F10: a ativação D-Bus do playerctld NEUTRALIZADA (Exec=/usr/bin/false no .service do playerctl — backup .bak-elite-f10 ao lado; o fantasma nem nasce por ativação)"
+    fi
+fi
+unset _pc_svc
 # a instância VIVA de user-unit (a que nasceu antes da mask) desce na
 # hora: o supervisor da sessão é quem relança no ar dela
 loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
@@ -1579,25 +1737,51 @@ unset _E99_SRC _E99_DST
 #      de sempre; nos rigs que têm o xorg-server a rede segue viva —
 #      a ISO é que para de nascer com o Xorg). Cmp manda (E150):
 #      destino == mestre = no-op; divergente = renova com .bak.
-_EW_SRC="/usr/local/share/elite/sddm/elite_wayland.conf"
-_EW_DST="/etc/sddm.conf.d/elite_wayland.conf"
+_EW_SRC="/usr/local/share/elite/sddm/10-elite-wayland.conf"
+_EW_DST="/etc/sddm.conf.d/10-elite-wayland.conf"
 if [ -x /usr/bin/labwc ] && [ -r "$_EW_SRC" ]; then
     if [ ! -e "$_EW_DST" ]; then
         if mkdir -p "${_EW_DST%/*}" 2>/dev/null \
             && cp -p "$_EW_SRC" "$_EW_DST" 2>/dev/null; then
-            tlog "greeter: elite_wayland.conf ENTREGUE (DisplayServer=wayland + CompositorCommand=labwc — o fim do Xorg ocioso; o labwc existe no disco)"
+            tlog "greeter: 10-elite-wayland.conf ENTREGUE (DisplayServer=wayland + CompositorCommand=labwc — o fim do Xorg ocioso; o labwc existe no disco)"
         fi
     elif ! cmp -s "$_EW_SRC" "$_EW_DST"; then
         [ -e "$_EW_DST.bak" ] || cp -p "$_EW_DST" "$_EW_DST.bak" 2>/dev/null || true
         if cp -p "$_EW_SRC" "$_EW_DST" 2>/dev/null; then
-            tlog "greeter: elite_wayland.conf RENOVADO (cmp divergia do mestre — E151; backup .bak ao lado)"
+            tlog "greeter: 10-elite-wayland.conf RENOVADO (cmp divergia do mestre — E151; backup .bak ao lado)"
         fi
     fi
 else
     if [ -e "$_EW_DST" ]; then
         rm -f "$_EW_DST" 2>/dev/null || true
-        tlog "greeter: elite_wayland.conf REMOVIDO (labwc ausente — o greeter volta ao X11 de sempre; a rede anti-tela-preta é a lei E151)"
+        tlog "greeter: 10-elite-wayland.conf REMOVIDO (labwc ausente — o greeter volta ao X11 de sempre; a rede anti-tela-preta é a lei E151)"
     fi
+fi
+# F10 (1.0-129) — UM DONO POR CHAVE (a prova do dump-128: o Xorg do
+#      greeter (pid 967, 90.8 MiB) subiu no boot SEGUINTE à dose que
+#      entregou o drop-in wayland de era — dois arquivos podiam falar
+#      da MESMA chave DisplayServer e o SDDM lê só um). O legado
+#      elite_wayland.conf SAI do chão (o mestre novo é o 10-) e toda
+#      linha `DisplayServer=` de OUTRO arquivo do /etc/sddm.conf.d (e
+#      do /etc/sddm.conf) é expurgada com backup único — a chave volta
+#      a ter UM dono: o 10-elite-wayland.conf da casa. Só com o labwc
+#      em disco (sem ele, o drop-in nem existe e nada é expurgado).
+if [ -x /usr/bin/labwc ] && [ -r "$_EW_SRC" ]; then
+    if [ -e /etc/sddm.conf.d/elite_wayland.conf ]; then
+        rm -f /etc/sddm.conf.d/elite_wayland.conf 2>/dev/null \
+            && tlog "greeter F10: o drop-in legado elite_wayland.conf REMOVIDO (o dono da chave DisplayServer é o 10-elite-wayland.conf)"
+    fi
+    for _ew_outro in /etc/sddm.conf /etc/sddm.conf.d/*.conf; do
+        [ -f "$_ew_outro" ] || continue
+        [ "$_ew_outro" = "$_EW_DST" ] && continue
+        if grep -qE '^[[:space:]]*DisplayServer=' "$_ew_outro" 2>/dev/null; then
+            [ -e "$_ew_outro.bak-elite-f10" ] || cp -p "$_ew_outro" "$_ew_outro.bak-elite-f10" 2>/dev/null || true
+            if sed -i -E 's|^([[:space:]]*DisplayServer=.*)$|# F10 (1.0-129): a chave DisplayServer é do 10-elite-wayland.conf — \1|' "$_ew_outro" 2>/dev/null; then
+                tlog "greeter F10: DisplayServer= expurgado de $_ew_outro (dois donos da mesma chave é o SDDM lendo só um — backup .bak-elite-f10 ao lado)"
+            fi
+        fi
+    done
+    unset _ew_outro
 fi
 unset _EW_SRC _EW_DST
 

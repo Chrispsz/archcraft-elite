@@ -878,7 +878,7 @@ fi
 if command -v flatpak >/dev/null 2>&1; then
     if flatpak remotes 2>/dev/null | grep -q '^flathub'; then
         echo "E23: remote Flathub presente (hook elite-flathub do pacstrap)"
-        _e23_apps="io.github.kolunmi.Bazaar io.github.flattool.Warehouse it.mijorus.gearlever"
+        _e23_apps="io.github.kolunmi.Bazaar it.mijorus.gearlever"
         _e23_falhas=0
         for _e23_app in $_e23_apps; do
             if flatpak list --system --app --columns=application 2>/dev/null | grep -qx "$_e23_app"; then
@@ -896,7 +896,7 @@ if command -v flatpak >/dev/null 2>&1; then
             fi
         done
         if (( _e23_falhas == 0 )); then
-            echo "E23: ecossistema Flatpak de fábrica COMPLETO (Bazaar + Warehouse + Gear Lever --system)"
+            echo "E23: ecossistema Flatpak de fábrica COMPLETO (Bazaar + Gear Lever --system — F10: o Warehouse saiu, o Bazaar é a loja ÚNICA)"
         else
             echo "E23: $_e23_falhas app(s) ficaram para a 1ª dose do rig (best-effort — a ISO segue)"
         fi
