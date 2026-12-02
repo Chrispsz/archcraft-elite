@@ -44,3 +44,83 @@
 
 /* headerbar: sem sombra própria nos cantos dos botões (círculo limpo) */
 headerbar .titlebutton { outline: none; }
+
+/* ═════════════════════════════════════════════════════════════════════
+ * F5 (1.0-124) — O IWGTK NA PALETA CATPPUCCIN MOCHA (a diretriz da
+ * frente 5: harmonizar switches, botões e listas do gerenciador de
+ * rede com o escuro da casa — o GTK3 default vestia o switch claro
+ * verde-cinza no meio da sessão obsidiana). A paleta é a MESMA da
+ * folha mestra: base #11111b · superfície #181825 · borda #313244 ·
+ * acento #cba6f7 · texto #cdd6f4 — o switch LIGADO acende no mauve,
+ * os botões e linhas de lista vestem as superfícies da casa.
+ * ═════════════════════════════════════════════════════════════════ */
+switch {
+  border-radius: 9999px;
+  border: 1px solid #313244;
+  background-color: #181825;
+  color: #cdd6f4;
+  min-width: 44px;
+  min-height: 24px;
+}
+switch:checked {
+  background-color: #cba6f7;
+  border-color: #b4befe;
+  color: #11111b;
+}
+switch slider {
+  border-radius: 9999px;
+  border: 1px solid #313244;
+  background-color: #cdd6f4;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 0;
+}
+switch:checked slider {
+  background-color: #11111b;
+  border-color: #b4befe;
+}
+switch:disabled { opacity: 0.55; }
+
+button {
+  border-radius: 6px;
+  border: 1px solid #313244;
+  background-color: #181825;
+  color: #cdd6f4;
+  padding: 4px 12px;
+}
+button:hover { background-color: #313244; }
+button:active, button:checked {
+  background-color: #45475a;
+  color: #f8fafc;
+}
+button.suggested-action, button.destructive-action {
+  background-color: #cba6f7;
+  color: #11111b;
+  border-color: #b4befe;
+  font-weight: 600;
+}
+
+list, listbox, .sidebar list {
+  background-color: #11111b;
+  color: #cdd6f4;
+}
+list row, listbox row {
+  background-color: #181825;
+  color: #cdd6f4;
+  border-radius: 6px;
+  margin: 2px 4px;
+  padding: 6px 8px;
+}
+list row:hover, listbox row:hover { background-color: #313244; }
+list row:selected, listbox row:selected {
+  background-color: #cba6f7;
+  color: #11111b;
+}
+
+entry {
+  border-radius: 6px;
+  border: 1px solid #313244;
+  background-color: #181825;
+  color: #cdd6f4;
+}
+entry:focus { border-color: #cba6f7; }

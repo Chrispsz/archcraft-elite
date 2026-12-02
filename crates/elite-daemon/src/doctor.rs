@@ -407,11 +407,11 @@ fn diag_gamemode(conn_sys: &Option<zbus::blocking::Connection>) -> Diag {
         return Diag {
             nome: "gamemode",
             ok: true,
-            nota: "gamemoded sob demanda (acorda no craft-game — a paz)".into(),
+            nota: "gamemoded sob demanda (acorda com os jogos que o invocam — a paz)".into(),
         };
     };
-    match crate::scan::gm_status(conn_sys) {
-        1 => Diag { nome: "gamemode", ok: true, nota: "ATIVO (o holder manual segura idle:sleep)".into() },
+    match crate::scan::gm_status(c) {
+        1 => Diag { nome: "gamemode", ok: true, nota: "ATIVO (um jogo registrado segurando idle:sleep)".into() },
         _ => Diag { nome: "gamemode", ok: true, nota: "gamemoded no ar, nenhum jogo segurando".into() },
     }
 }

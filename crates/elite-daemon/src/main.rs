@@ -11,11 +11,14 @@
 // integralmente o modo automático… deixar o daemon LIVRE de varredura
 // de processos"): o daemon_loop de era (a detecção /proc de jogo E132,
 // o EPP dinâmico, o perfil de GPU, o debounce de 3s, a aposentadoria do
-// gamemoded e o --once) sai INTEIRO com o watcher — o modo de jogo é o
-// MANUAL do craft-game (menu + ícone da top bar: gamemoded holder +
-// inhibitor idle:sleep + o pill pelo fio), e o daemon só PUBLICA o
-// estado que o craft-game reporta (`game-notify` — o QueryStatus REAL
-// no bus da sessão, a barra acende no MESMO instante do clique).
+// gamemoded e o --once) saiu INTEIRO com o watcher.
+// F5 (1.0-124) — O MODO DE JOGO MORA NO NÚCLEO (a reescrita completa):
+// o estado é do daemon (`game.rs` — AtomicBool atômico por construção,
+// perfil de energia, sysfs CPU/GPU pelo ajudante raiz `elite-power`,
+// inibidor logind idle:sleep pelo fd que o kernel colhe no crash); o
+// craft-game CLI e o botão da barra são CLIENTES do verbo no bus — a
+// era dos processos auxiliares por clique (os 12 elite-daemon-game do
+// dump-123) está enterrada.
 //
 // ESCOPO HONESTO (o degrau é incrementado, a lei AGENTS.md §2):
 //   · `session` — O LANÇADOR ÚNICO da sessão gráfica (clientes de
@@ -25,8 +28,6 @@
 //     wake-guard pré-sono, MPRIS, BlueZ, áudio);
 //   · `supervise` — o supervisor dos residentes da sessão (swayosd,
 //     swaync com dono único 1.0-107) com try_wait nativo e backoff de 2s;
-//   · `game-notify` — o CLI do toggle manual do craft-game (publica o
-//     QueryStatus REAL no bus — o pill da barra acende no mesmo clique);
 //   · `desk N|left|right|…` — o SYNC da mesa (o rc.xml registra a
 //     troca; a dock veste .other-workspace na hora);
 //   · instância ÚNICA por flock de arquivo (a lei E30 — o 2º sai 0);
@@ -58,6 +59,9 @@ mod mpris;
 // StateChanged / DeviceAdded vale um censo novo — zero nmcli em loop)
 mod network;
 mod nucleo;
+// F5 (1.0-124) — O MODO DE JOGO MORA NO NÚCLEO: o estado atômico, o
+// plano de força (sysfs CPU/GPU pelo elite-power) e o inibidor logind
+mod game;
 mod scan;
 mod supervise;
 mod wayland;
@@ -359,19 +363,18 @@ pub(crate) fn espera_evento(teto_ms: i32) {
 }
 
 fn usage() -> &'static str {
-    "uso: elite-daemon [session | supervise | game-notify | desk … | suspend | doctor | --help | --version]\n\
-     \x20 o orquestrador ÚNICO da sessão (1.0-107 — o daemon LIVRE de varredura\n\
-     \x20 de processos: o modo de jogo é o MANUAL do craft-game, o daemon só\n\
-     \x20 publica o estado que o CLI reporta no bus da sessão).\n\
+    "uso: elite-daemon [session | supervise | game … | desk … | suspend | doctor | --help | --version]\n\
+     \x20 o orquestrador ÚNICO da sessão (1.0-124 F5 — o modo de jogo é o\n\
+     \x20 ESTADO do próprio daemon: sysfs + inibidor logind + perfil de energia\n\
+     \x20 pelo bus, zero processo auxiliar no caminho do gesto).\n\
+     \x20 game on|off|toggle|status = F5 — o CLI do modo de jogo (o craft-game veste\n\
+     \x20 AQUI: manda o verbo pelo bus e o status imprime a verdade do daemon).\n\
      \x20 session = E135 — O LANÇADOR ÚNICO da sessão gráfica (clientes de\n\
      \x20 display + residentes com o gate de posse; o craft-bars shell vira\n\
      \x20 `exec elite-daemon session` — zero /bin/sh residente) e os ouvidores\n\
      \x20 de evento (bus.sock + wayland + mpris + áudio + netlink + logind).\n\
      \x20 supervise = o supervisor dos residentes da sessão (swayosd, swaync\n\
      \x20 — respawn com backoff exponencial e teto).\n\
-     \x20 game-notify = 1.0-104 — o craft-game CLI reporta o toggle manual: publica\n\
-     \x20 o estado REAL (QueryStatus) no bus da sessão e a barra acende o pill\n\
-     \x20 do jogo no MESMO instante (o cinto do 30s é a rede, o fio é o gesto).\n\
      \x20 desk N|left|right|left-occupied|right-occupied = o SYNC da mesa\n\
      \x20 (1.0-100 — o rc.xml registra a troca; a dock veste .other-workspace).\n\
      \x20 suspend = 1.0-110 — a PORTA CURTA DO SONO (o verbo SUSPEND no bus da\n\
@@ -503,31 +506,65 @@ fn main() {
             }
             std::process::exit(if ok { 0 } else { 1 });
         }
-        // 1.0-104 — O CLI DO TOGGLE MANUAL (a ordem do dono: o craft-game
-        // on/off reporta o PERFIL COMPLETO — governor, DND, inibidor de
-        // ocioso — e o ESTADO viaja no fio do elite-daemon: a barra acende
-        // o pill roxo no MESMO instante do clique, sem esperar o cinto de
-        // 30s do craft-game pill). CORPO CURTO como o desk: conecta no
-        // bus.sock COMO CLIENTE, consulta o QueryStatus REAL (gamemode é
-        // o juiz de sempre) e PUBLICA o GameMode — zero residente, zero
-        // lock (a lei E30 não tem dono aqui: o aviso é mensagem, não
-        // vaga). Sem bus vivo = saída 0 honesta (a barra segue com o
-        // cinto; o estado é o mesmo, só o timing degrada).
-        Some("game-notify") => {
+        // F5 (1.0-124) — A PORTA game-notify MORREU COM O MODO EXTERNO:
+        // o dump 1.0-123 fotografou DOZE `bus.cliente N = elite-daemon-game`
+        // nascidos dos cliques do botão — cada um um processo curto que
+        // morria em silêncio (SEM_POWERPROFILESCTL + gamemoded calado) sem
+        // nunca mudar `bus: modo de jogo inativo`. O estado do jogo mora
+        // AGORA no `game.rs` do próprio daemon (AtomicBool + sysfs +
+        // inibidor logind); o craft-game CLI vira CLIENTE do verbo no bus.
+        // A PORTA NOVA DO CLI (F5): `elite-daemon game <verbo>` — conecta
+        // no bus.sock COMO CLIENTE, manda UM Req::Game, espera o Ack (o
+        // teto de 3s do sono); o verbo `status` imprime o estado E o
+        // perfil publicados no MESMO gesto (o papel do CLI é a verdade
+        // do daemon — nada de processo auxiliar publicando às cegas).
+        Some("game") => {
+            let verb = match args.get(2).map(String::as_str) {
+                Some("on") => elite_core::GameCmd::On,
+                Some("off") => elite_core::GameCmd::Off,
+                Some("toggle") => elite_core::GameCmd::Toggle,
+                _ => elite_core::GameCmd::Status,
+            };
             let uid = unsafe { libc::getuid() };
             let sock = elite_core::bus_sock_path(uid);
-            if let Some((cli, _rx)) =
-                elite_core::bus::BusClient::connect(&sock, "elite-daemon-game")
-            {
-                let conn = scan::gm_connect();
-                let ativo = scan::gm_status(&conn) == 1;
-                cli.publish(&elite_core::BusMsg::GameMode(elite_core::GameModeState {
-                    active: ativo,
-                    game: None,
-                    gpu_performance: ativo,
-                }));
+            let Some((cli, rx)) =
+                elite_core::bus::BusClient::connect(&sock, "craft-game")
+            else {
+                eprintln!("elite-daemon game: sem bus da sessão — o estado mora no daemon vivo (o craft-game veste a queda honesta)");
+                std::process::exit(1);
+            };
+            let id = cli.send_req(elite_core::BusReq::Game(verb));
+            let teto = std::time::Instant::now() + std::time::Duration::from_millis(3000);
+            let mut ok = false;
+            let mut estado_visto = false;
+            while std::time::Instant::now() < teto {
+                match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                    Ok(elite_core::BusMsg::Ack { id: rid, ok: veredito }) if Some(rid) == id => {
+                        ok = veredito;
+                        if verb != elite_core::GameCmd::Status || estado_visto {
+                            break;
+                        }
+                    }
+                    Ok(elite_core::BusMsg::GameMode(gm)) => {
+                        println!("modo {}", if gm.active { "ativo" } else { "inativo" });
+                        println!(
+                            "perfil {}",
+                            match gm.profile {
+                                elite_core::PowerProfile::Performance => "performance",
+                                elite_core::PowerProfile::Balanced => "balanced",
+                                elite_core::PowerProfile::Economy => "economy",
+                            }
+                        );
+                        estado_visto = true;
+                        if ok {
+                            break;
+                        }
+                    }
+                    Ok(_) => continue,
+                    Err(_) => break,
+                }
             }
-            std::process::exit(0);
+            std::process::exit(if ok { 0 } else { 1 });
         }
         // E135 — a porta session: O LANÇADOR ÚNICO da sessão gráfica
         // (clientes de display + residentes com o gate de posse E135;

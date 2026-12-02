@@ -124,6 +124,16 @@ pub struct MediaState {
     /// gigante ou <= 0 é AO VIVO — a vida não tem barra de fim)
     #[serde(default)]
     pub length_us: u64,
+    /// F5 (1.0-124) — O CONTROLE Previous DO PLAYER (None = o player
+    /// não expõe CanGoPrevious; Some(false) = SEM faixa anterior — o
+    /// daemon guarda o verbo: retroceder na primeira faixa não derruba
+    /// nem esconde a pílula, o pedido é COMIDO com honestidade)
+    #[serde(default)]
+    pub can_previous: Option<bool>,
+    /// F5 (1.0-124) — idem CanGoNext (o par simétrico do contrato —
+    /// quem não fala é tolerado pelo default do fio)
+    #[serde(default)]
+    pub can_next: Option<bool>,
 }
 
 /// Rede: o botão NUNCA desaparece — estado offline é um estado tipado.
@@ -168,6 +178,31 @@ pub struct GameModeState {
     pub game: Option<String>,
     /// GPU em performance (o sysfs 3D_FULL_SCREEN devolvido ao sair — Fase 2)
     pub gpu_performance: bool,
+    /// F5 (1.0-124) — O PERFIL DE ENERGIA da casa (o scroll do botão de
+    /// jogo troca; o governor de CPU e o DPM da GPU nascem DELE quando o
+    /// jogo está inativo). serde default = Balanceado: o daemon velho
+    /// sem o campo segue cruzando o fio (a lei do fio lento de sempre).
+    #[serde(default)]
+    pub profile: PowerProfile,
+}
+
+/// F5 (1.0-124) — O PERFIL DE ENERGIA da casa (o poder que mora no
+/// daemon: o scroll do botão de jogo pede a troca PELO BUS, o daemon
+/// aplica o governor de CPU e o nível DPM da GPU DIRETO no sysfs pelo
+/// ajudante raiz `elite-power` — ZERO power-profiles-daemon, zero
+/// gamemoded no caminho do gesto). O modo de jogo ATIVO sobrepõe o
+/// perfil (performance/high), mas o perfil ESCOLHIDO sobrevive e veste
+/// no desligar do jogo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PowerProfile {
+    /// CPU performance · GPU high — o máximo sustentado.
+    Performance,
+    /// CPU schedutil · GPU auto — o equilíbrio da casa (default).
+    #[default]
+    Balanced,
+    /// CPU powersave · GPU low — a economia de sempre.
+    Economy,
 }
 
 /// Janela: o toplevel visto pelo compositor (zwlr-foreign-toplevel).
@@ -273,6 +308,12 @@ pub enum BusReq {
     /// system COMPARTILHADA (fallback systemctl suspend) — o caminho
     /// ÚNICO do sono da casa (o journalctl do logind registra a chamada).
     Suspend,
+    /// F5 (1.0-124) — O PERFIL DE ENERGIA pelo fio (o scroll do botão de
+    /// jogo da barra pede AQUI): o daemon guarda o perfil escolhido,
+    /// aplica o governor de CPU + o DPM da GPU pelo sysfs (o modo de
+    /// jogo ATIVO sobrepõe até o desligar) e publica o GameMode novo no
+    /// MESMO gesto — o tooltip veste o perfil na hora.
+    Profile { to: PowerProfile },
 }
 
 /// Os verbos de mídia (MPRIS) no fio do bus.
@@ -481,5 +522,74 @@ mod tests {
         assert_eq!(windows[0].id, 1);
         assert!(windows[2].minimized);
         assert!(windows[2].fullscreen);
+    }
+
+    // ── F5 (1.0-124) — o perfil de energia e os controles da mídia ──
+
+    #[test]
+    fn f5_o_perfil_de_energia_cruza_o_fio_e_o_papel_de_era_veste() {
+        // o quadro NOVO: GameMode com perfil Economy
+        let msg = BusMsg::GameMode(GameModeState {
+            active: false,
+            game: None,
+            gpu_performance: false,
+            profile: PowerProfile::Economy,
+        });
+        let json = serde_json::to_string(&msg).unwrap();
+        let back: BusMsg = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, msg);
+        // a língua do fio é snake_case ("economy", não "Economy")
+        assert!(json.contains("\"profile\":\"economy\""), "o perfil viaja em snake_case: {json}");
+
+        // o papel de ERA (sem o campo profile) segue parseando — o
+        // default Balanceado carrega o daemon velho cruzando o fio novo
+        let velho = r#"{"t":"game_mode","active":true,"game":null,"gpu_performance":true}"#;
+        let era: BusMsg = serde_json::from_str(velho).unwrap();
+        let BusMsg::GameMode(gm) = era else { panic!("era") };
+        assert!(gm.active);
+        assert_eq!(gm.profile, PowerProfile::Balanced, "o default do fio é o Balanceado");
+    }
+
+    #[test]
+    fn f5_o_verbo_profile_viaja_no_fio_com_o_id_do_pedido() {
+        let req = BusReq::Profile { to: PowerProfile::Performance };
+        let msg = BusMsg::Req { id: 7, req: req.clone() };
+        let json = serde_json::to_string(&msg).unwrap();
+        let back: BusMsg = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, msg);
+        // a tag do verbo é "profile" (snake_case, tag externa do BusReq)
+        assert!(json.contains("\"req\":{\"profile\":{\"to\":\"performance\"}}"), "o verbo no fio: {json}");
+    }
+
+    #[test]
+    fn f5_a_midia_carrega_os_controles_do_player_sem_quebrar_o_papel_de_era() {
+        let m = MediaState {
+            player: Some("org.mpris.MediaPlayer2.firefox".into()),
+            title: Some("Faixa 1".into()),
+            artist: None,
+            playing: false,
+            position_us: 1_000_000,
+            length_us: 200_000_000,
+            can_previous: Some(false),
+            can_next: Some(true),
+        };
+        let json = serde_json::to_string(&BusMsg::Media(m)).unwrap();
+        let back: BusMsg = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, BusMsg::Media(MediaState {
+            player: Some("org.mpris.MediaPlayer2.firefox".into()),
+            title: Some("Faixa 1".into()),
+            artist: None,
+            playing: false,
+            position_us: 1_000_000,
+            length_us: 200_000_000,
+            can_previous: Some(false),
+            can_next: Some(true),
+        }));
+        // o papel de ERA (sem os controles) segue cruzando o fio: None
+        let velho = r#"{"t":"media","player":"org.mpris.MediaPlayer2.firefox","title":"Faixa 1","artist":null,"playing":true,"position_us":0,"length_us":0}"#;
+        let era: BusMsg = serde_json::from_str(velho).unwrap();
+        let BusMsg::Media(m) = era else { panic!("era") };
+        assert_eq!(m.can_previous, None);
+        assert_eq!(m.can_next, None);
     }
 }

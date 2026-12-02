@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Archcraft ELITE · elite-mocha.qss (F5 · 1.0-124) — A PELE DO AGENTE
+   POLKIT (lxqt-policykit-agent) na paleta Catppuccin Mocha da casa.
+   ═══════════════════════════════════════════════════════════════════════
+   A DIRETRIZ DA FRENTE 5: o diálogo de senha de era vestia o default
+   cinza-claro do Qt numa sessão obsidiana — a caixa que PEDE a senha é
+   a cara MAIS visível do sistema no momento mais crítico. A pele veste
+   o MESMO mauve #cba6f7 do assento do jogo (o acento da casa) no botão
+   de ação, o texto #cdd6f4 sobre o #11111b, e os campos de senha com a
+   borda do acento no foco. O agente nasce com `-style ESTE_ARQUIVO` no
+   autostart (o Qt aceita arquivo QSS no -style — sem theme engine
+   nova, sem pacote extra: a pele é texto).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+QDialog, QMessageBox {
+    background-color: #11111b;
+    color: #cdd6f4;
+}
+
+QLabel {
+    color: #cdd6f4;
+    font-size: 13px;
+    background: transparent;
+}
+QLabel[warning="true"] {
+    color: #f38ba8;
+}
+
+QLineEdit, QLineEdit[echoMode="Password"] {
+    background-color: #181825;
+    color: #cdd6f4;
+    border: 1px solid #313244;
+    border-radius: 6px;
+    padding: 6px 8px;
+    selection-background-color: #cba6f7;
+    selection-color: #11111b;
+}
+QLineEdit:focus {
+    border: 1px solid #cba6f7;
+}
+
+QPushButton {
+    background-color: #181825;
+    color: #cdd6f4;
+    border: 1px solid #313244;
+    border-radius: 6px;
+    padding: 6px 16px;
+    font-weight: 600;
+}
+QPushButton:hover {
+    background-color: #313244;
+    border: 1px solid #45475a;
+}
+QPushButton:pressed {
+    background-color: #45475a;
+}
+/* o botão de AÇÃO veste o mauve da casa com o texto escuro legível */
+QPushButton:default, QPushButton[default="true"] {
+    background-color: #cba6f7;
+    color: #11111b;
+    border: 1px solid #b4befe;
+    font-weight: 700;
+}
+QPushButton:default:hover {
+    background-color: #b4befe;
+    color: #11111b;
+}
+QPushButton:default:pressed {
+    background-color: #a6adc8;
+    color: #11111b;
+}
+
+QProgressBar {
+    background-color: #181825;
+    border: 1px solid #313244;
+    border-radius: 4px;
+    color: #cdd6f4;
+    text-align: center;
+}
+QProgressBar::chunk {
+    background-color: #cba6f7;
+    border-radius: 3px;
+}
+
+QScrollBar:vertical {
+    background: #11111b;
+    width: 8px;
+    border: none;
+}
+QScrollBar::handle:vertical {
+    background: #313244;
+    border-radius: 4px;
+    min-height: 24px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0;
+    border: none;
+}

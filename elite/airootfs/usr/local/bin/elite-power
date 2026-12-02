@@ -1,0 +1,87 @@
+#!/bin/sh
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-power (F5 · 1.0-124) — O AJUDANTE RAIZ DO PLANO
+# DE FORÇA: o escritor honrado do sysfs (CPU + GPU) do modo de jogo e dos
+# perfis de energia da casa.
+# ═════════════════════════════════════════════════════════════════════════
+# A PERÍCIA DO DUMP 1.0-123: o scroll do perfil chamava `powerprofilesctl`
+# de um pacote que a casa NÃO instala (SEM_POWERPROFILESCTL — o gesto nascia
+# morto) e o clique do jogo spawnava um processo auxiliar por clique que
+# morria em silêncio (os 12 elite-daemon-game do bars.log). O estado vive
+# AGORA no elite-daemon (game.rs) — e QUANDO o sysfs precisa vestir, é
+# ESTE binário que escreve: uma invocação, um plano, rc honesto.
+#
+# O CAMINHO: o elite-daemon chama `pkexec /usr/local/bin/elite-power set
+# GOVERNADOR NIVEL_DPM` — a regra 49-elite.rules autoriza o caminho EXATO
+# para o wheel ativo (sem diálogo, sem senha); o craft-game CLI usa a
+# MESMA porta na queda honesta (daemon ausente). NADA de wildcard — fora
+# da regra, o polkit pergunta como sempre.
+#
+# O CONTRATO:
+#   elite-power set <governador> <nivel_dpm>
+#     · <governador> — performance | schedutil | powersave (scaling_governor)
+#     · <nivel_dpm>  — high | auto | low (power_dpm_force_performance_level)
+#   escreve em TODAS as CPUs com cpufreq e TODAS as GPUs amdgpu com DPM
+#   (o card0 de simpledrm não tem o arquivo — a existência é o filtro);
+#   idempotente (repetir o mesmo plano é silêncio); rc 0 = vestiu em tudo
+#   que existe, rc 2 = uso errado, rc 3 = NADA para vestir (o rc é a voz
+#   que o daemon loga — nunca silêncio).
+# ═════════════════════════════════════════════════════════════════════════
+set -u
+
+# as leis da casa nos helps (E90: a ajuda nunca eleva)
+case "${1:-}" in
+    -h|--help|uso)
+        echo "uso: elite-power set <governador-cpu> <nivel-dpm-gpu>"
+        echo "  governador: performance | schedutil | powersave"
+        echo "  nivel dpm:  high | auto | low"
+        echo "  (o elite-daemon e o craft-game chamam — o plano nasce do game.rs)"
+        exit 0
+        ;;
+esac
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "elite-power: precisa de raiz (o elite-daemon chama pelo pkexec da regra 49-elite)" >&2
+    exit 1
+fi
+
+[ $# -eq 3 ] && [ "$1" = "set" ] || {
+    echo "elite-power: uso errado — 'elite-power set <governador> <nivel>' (ver --help)" >&2
+    exit 2
+}
+
+GOV="$2"
+DPM="$3"
+
+# o plano é fechado (a casa nunca repassa string solta pro sysfs)
+case "$GOV" in
+    performance|schedutil|powersave) ;;
+    *) echo "elite-power: governador inválido '$GOV'" >&2; exit 2 ;;
+esac
+case "$DPM" in
+    high|auto|low) ;;
+    *) echo "elite-power: nível DPM inválido '$DPM'" >&2; exit 2 ;;
+esac
+
+CPU_OK=0
+for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    [ -w "$f" ] || continue
+    printf '%s\n' "$GOV" > "$f" 2>/dev/null && CPU_OK=$((CPU_OK + 1)) || {
+        echo "elite-power: falhou em $f (o rc segue honesto)" >&2
+    }
+done
+
+GPU_OK=0
+for f in /sys/class/drm/card*/device/power_dpm_force_performance_level; do
+    [ -w "$f" ] || continue
+    printf '%s\n' "$DPM" > "$f" 2>/dev/null && GPU_OK=$((GPU_OK + 1)) || {
+        echo "elite-power: falhou em $f (o rc segue honesto)" >&2
+    }
+done
+
+# a voz do fim (o daemon loga no bars.log — a lição do rc=127: nada morre calado)
+if [ "$CPU_OK" -eq 0 ] && [ "$GPU_OK" -eq 0 ]; then
+    echo "elite-power: NADA para vestir (nenhuma CPU com cpufreq, nenhuma GPU com DPM) — plano $GOV/$DPM"
+    exit 3
+fi
+echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu) · GPU $DPM ($GPU_OK card)"

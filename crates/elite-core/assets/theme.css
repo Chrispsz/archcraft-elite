@@ -281,6 +281,21 @@
   margin: 8px 7px;
   background: alpha(@elite-off, 0.45);
 }
+/* F5 (1.0-124) — O ARRASTE DA DOCK POR PRENSÃO LONGA: o pin segurado
+ * (~1.6s) veste o MODO DE ARRASTE — a classe .arrastando acende a
+ * borda mauve no ícone puxado e a pílula inteira pulsa devagar
+ * (a classe .pulso alterna num intervalo do código, o transition
+ * suaviza as duas bordas — o dono LÊ que a ordem está editável). */
+#dockbox button.arrastando {
+  background: @elite-accent-fill;
+  border: 1px solid @elite-accent-strong;
+}
+#dockbox button.arrastando image { color: @elite-text-bright; }
+#dockbox.pulso {
+  border-color: @elite-accent-strong;
+  box-shadow: inset 0 0 0 1px @elite-accent;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
 
 /* ── 1.0-93 · o botão de apps (ícone + palavra) e o calendário ─────────── */
 #barbox #appbtn {

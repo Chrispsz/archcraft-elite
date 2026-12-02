@@ -330,6 +330,11 @@ pub fn estado_de_props(player: &str, raw: &PropsRaw) -> Option<MediaState> {
         // posição veste o ticker de 1s do daemon — 0 = desconhecido)
         position_us: 0,
         length_us: raw.length.unwrap_or(0).max(0) as u64,
+        // F5 (1.0-124) — OS CONTROLES da faixa viajam no MESMO quadro:
+        // o daemon julga o Previous com eles (a primeira faixa não
+        // derruba a pílula, o pedido é comido com honestidade)
+        can_previous: raw.can_prev,
+        can_next: raw.can_next,
     })
 }
 
@@ -350,6 +355,8 @@ fn publica(estado: Option<MediaState>) {
         playing: false,
         position_us: 0,
         length_us: 0,
+        can_previous: None,
+        can_next: None,
     })));
     if !tocando {
         crate::wayland::reseta_idle();
@@ -416,6 +423,39 @@ fn le_position(player: &str) -> Option<u64> {
     u64::try_from(v).ok()
 }
 
+/// F5 (1.0-124) — O JUÍZO PURO DO RETROCEDER (a porta dos testes): o
+/// Previous é COMIDO (o pedido não derruba nem esconde a pílula) quando
+/// (a) o player DISSE que não há faixa anterior (`CanGoPrevious ==
+/// Some(false)` — o YouTube/firmeza de playlist), OU (b) a posição está
+/// no INÍCIO (<3s) e o player NÃO AFIRMA que há anterior
+/// (`CanGoPrevious != Some(true)` — o "sem faixa anterior" do contrato:
+/// o início da primeira faixa com o controle calado é o pedido vazio).
+/// `CanGoPrevious == Some(true)` no início da faixa é o Previous de
+/// PLAYLIST de sempre (o player sabe, o gesto passa).
+pub fn pode_voltar(can_prev: Option<bool>, position_us: u64) -> bool {
+    if can_prev == Some(false) {
+        return false; // o player jurou: SEM faixa anterior
+    }
+    if position_us < 3_000_000 && can_prev != Some(true) {
+        return false; // início da faixa SEM a promessa de anterior
+    }
+    true
+}
+
+/// F5 (1.0-124) — O JUÍZO PURO DO FREIO DE FAIXA (a porta dos testes):
+/// a troca de faixa por scroll vira UMA faixa por gesto — o verbo
+/// Next/Previous a menos de 500ms do último é o ECO da mesma roda, o
+/// daemon COME (retorna "engolido": o Ack segue ok, o player não salta).
+pub fn freio_de_faixa(ultima: Option<std::time::Instant>, agora: std::time::Instant) -> bool {
+    match ultima {
+        Some(u) => agora.duration_since(u) < Duration::from_millis(500),
+        None => false,
+    }
+}
+
+/// a marca da ÚLTIMA troca de faixa aceita (o freio de 500ms da F5).
+static ULTIMA_FAIXA: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+
 /// OS VERBOS no player ativo (D-Bus direto — zero playerctl).
 pub fn cmd(verb: elite_core::MediaCmd) -> bool {
     let player = PLAYER_ATIVO.lock().unwrap().clone();
@@ -434,6 +474,34 @@ pub fn cmd(verb: elite_core::MediaCmd) -> bool {
         elite_core::MediaCmd::Previous => "Previous",
         elite_core::MediaCmd::Focus => unreachable!(),
     };
+    // F5 (1.0-124) — O GUARDA DO PREVIOUS E O FREIO DE FAIXA: a
+    // primeira faixa não retrocede às cegas (o player que JUROU não ter
+    // anterior, ou o início da faixa sem promessa — o pedido é COMIDO
+    // com a pílula INTACTA, o eco da diretriz: nunca derrubar, nunca
+    // esconder); e a rajada de scroll muda UMA faixa por gesto (o eco
+    // dentro dos 500ms da última troca aceita morre AQUI, no daemon —
+    // a barra é o primeiro freio, este é o juiz de sempre)
+    if metodo == "Previous" || metodo == "Next" {
+        let agora = std::time::Instant::now();
+        {
+            let marca = ULTIMA_FAIXA.lock().unwrap();
+            if freio_de_faixa(*marca, agora) {
+                return true; // o eco do MESMO gesto — comido, Ack ok
+            }
+        }
+        if metodo == "Previous" {
+            let (can_prev, pos) = MEDIA
+                .lock()
+                .unwrap()
+                .as_ref()
+                .map(|m| (m.can_previous, m.position_us))
+                .unwrap_or((None, 0));
+            if !pode_voltar(can_prev, pos) {
+                return true; // sem faixa anterior — o pedido vazio é silêncio
+            }
+        }
+        *ULTIMA_FAIXA.lock().unwrap() = Some(agora);
+    }
     let Ok(c) = zbus::blocking::Connection::session() else {
         return false;
     };
@@ -1219,14 +1287,14 @@ mod tests {
     #[test]
     fn o_ativo_e_o_ultimo_que_tocou() {
         let players = vec![
-            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0 })),
-            ("b".to_string(), true, Some(MediaState { player: Some("b".into()), title: None, artist: None, playing: true , position_us: 0, length_us: 0 })),
-            ("c".to_string(), false, Some(MediaState { player: Some("c".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0 })),
+            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
+            ("b".to_string(), true, Some(MediaState { player: Some("b".into()), title: None, artist: None, playing: true , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
+            ("c".to_string(), false, Some(MediaState { player: Some("c".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
         ];
         assert_eq!(escolhe_ativo(&players).unwrap().0, "b");
         // ninguém tocando: o último COM estado vence
         let calados = vec![
-            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0 })),
+            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
             ("b".to_string(), false, None),
         ];
         assert_eq!(escolhe_ativo(&calados).unwrap().0, "a");
@@ -1240,10 +1308,46 @@ mod tests {
                 title: Some("Need 2".into()), artist: Some("Pinegrove".into()), playing: true,
         position_us: 0,
         length_us: 0,
+        can_previous: None,
+        can_next: None,
     })),
             ("org.mpris.MediaPlayer2.mpd".to_string(), false, None),
         ];
         assert_eq!(escolhe_ativo(&familia).unwrap().0, "org.mpris.MediaPlayer2.brave.instance1868");
+    }
+
+    // ── F5 (1.0-124) — o guarda do Previous e o freio de faixa ──
+
+    #[test]
+    fn f5_o_previous_sem_faixa_anterior_e_comido_com_a_pilula_intacta() {
+        // (a) o player JUROU que não há anterior: o pedido é vazio
+        assert!(!pode_voltar(Some(false), 0), "CanGoPrevious==false é SEM anterior");
+        assert!(!pode_voltar(Some(false), 120_000_000), "false vale em QUALQUER posição");
+        // (b) o INÍCIO da faixa (<3s) SEM promessa de anterior: vazio
+        assert!(!pode_voltar(None, 0), "posição 0 com controle calado é a primeira faixa");
+        assert!(!pode_voltar(None, 2_999_999), "2,99s ainda é o início");
+        // o Previous de PLAYLIST de sempre: o player AFIRMA que há
+        assert!(pode_voltar(Some(true), 0), "CanGoPrevious==true no início é o previous de playlist");
+        assert!(pode_voltar(Some(true), 500_000), "idem colado no início");
+        // o meio da faixa com o controle calado: o gesto passa (o player
+        // decide — a casa não inventa limite que o dono não pediu)
+        assert!(pode_voltar(None, 30_000_000), "o meio da faixa retrocede de sempre");
+        assert!(pode_voltar(None, 3_000_000), "3s é o fim do início");
+    }
+
+    #[test]
+    fn f5_o_freio_de_faixa_come_o_eco_da_mesma_rolagem() {
+        let agora = std::time::Instant::now();
+        // sem marca: o primeiro gesto passa
+        assert!(!freio_de_faixa(None, agora), "o primeiro gesto nunca é eco");
+        // colado no último aceito (<500ms): é o ECO da mesma roda
+        let ultima = agora - Duration::from_millis(200);
+        assert!(freio_de_faixa(Some(ultima), agora), "200ms do último é o eco");
+        // depois da janela: gesto NOVO, passa
+        let velha = agora - Duration::from_millis(600);
+        assert!(!freio_de_faixa(Some(velha), agora), "600ms é um gesto novo");
+        let velha2 = agora - Duration::from_millis(500);
+        assert!(!freio_de_faixa(Some(velha2), agora), "a janela fecha exata em 500ms");
     }
 
     // ── 1.0-104 — o TRADUTOR do envelope (o sender único → nome MPRIS) ──

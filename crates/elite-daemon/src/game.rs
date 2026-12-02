@@ -1,0 +1,243 @@
+//! O MODO DE JOGO DA CASA — o estado mora NO DAEMON (F5 · 1.0-124).
+//!
+// ═════════════════════════════════════════════════════════════════════════
+// elite-daemon — game.rs (1.0-124 · F5) — O PODER QUE MORA NO NÚCLEO
+// ═════════════════════════════════════════════════════════════════════════
+// A PERÍCIA DO DUMP 1.0-123 FECHOU O VEREDITO DUAS VEZES:
+//   · o `bars.log` fotografou `bus.cliente 3..14 = elite-daemon-game` —
+//     DOZE processos auxiliares nascidos dos cliques do botão, todos
+//     mortos em silêncio, o estado NUNCA mudou (`bus: modo de jogo
+//     inativo` no dump corrente);
+//   · o `SEM_POWERPROFILESCTL` da Seção 1: o scroll do perfil de energia
+//     chamava um binário que o pacote da casa NÃO instala — o gesto
+//     nascia morto.
+// A REESCRITA: ZERO processo externo frágil no caminho do gesto. O
+// estado `game_mode` é UM AtomicBool do daemon (o toggle é atômico por
+// construção — um clique, um verbo, uma verdade); o PERFIL de energia
+// (Performance/Balanceado/Economia) é um Mutex ao lado; o governor de
+// CPU e o nível DPM da GPU vestem PELO SYSFS no ajudante raiz
+// `elite-power` (UMA invocação por mudança, autorizada sem senha pela
+// regra 49-elite da casa — o caminho exato, jamais wildcard); e a
+// inibição de idle/sono enquanto ativo é UM fd do logind
+// (org.freedesktop.login1.Manager.Inhibit "idle:sleep" mode block)
+// SEGURADO pelo próprio daemon — o `inibidores_seguram` da vigília JÁ
+// consulta o ListInhibitors: o jogo ativo segura o lock E o sono pelo
+// MESMO juízo de sempre, e se o daemon morrer o kernel FECHA o fd e o
+// inibidor cai sozinho (crash-safety por desenho, sem cleanup nenhum).
+// O CINTO do estado: TODO desfecho publica o GameMode no bus — o
+// assento da barra acende/ergue no MESMO gesto, o tooltip carrega o
+// perfil, e o gamemoded de pacote segue vivo para os JOGOS que o
+// invocam por conta própria (a casa nunca foi o procurador deles).
+// ═════════════════════════════════════════════════════════════════════════
+
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use elite_core::{BusMsg, GameCmd, GameModeState, PowerProfile};
+
+use crate::nucleo::pub_bus;
+
+/// o interruptor da casa (um clique = um verbo = UMA verdade).
+static ATIVO: AtomicBool = AtomicBool::new(false);
+
+/// o perfil de energia ESCOLHIDO (sobrevive ao jogo: veste no desligar).
+static PERFIL: Mutex<PowerProfile> = Mutex::new(PowerProfile::Balanced);
+
+/// F5 — O FD DO INIBIDOR logind ("idle:sleep", block): segurado AQUI.
+/// Fechar = soltar; o processo morrendo fecha sozinho (a vigília da casa
+/// lê o ListInhibitors — o jogo ativo cala o lock E o sono da hora).
+static INIBIDOR: Mutex<Option<zbus::zvariant::OwnedFd>> = Mutex::new(None);
+
+/// F5 — O PLANO DE FORÇA (função PURA, a porta dos testes): o jogo
+/// ATIVO sobrepõe o perfil (performance + high, o contrato do gesto);
+/// inativo, o perfil ESCOLHIDO veste — Performance (performance/high),
+/// Balanceado (schedutil/auto, o default da casa), Economia
+/// (powersave/low). Devolve (governador de CPU, nível DPM da GPU).
+pub fn plano_de_forca(ativo: bool, perfil: PowerProfile) -> (&'static str, &'static str) {
+    if ativo {
+        return ("performance", "high");
+    }
+    match perfil {
+        PowerProfile::Performance => ("performance", "high"),
+        PowerProfile::Balanced => ("schedutil", "auto"),
+        PowerProfile::Economy => ("powersave", "low"),
+    }
+}
+
+/// F5 — o verbo do jogo pelo fio (o botão da barra e o craft-game CLI
+/// pedem AQUI): On/Off/Toggle mudam o estado atomicamente, Status só
+/// re-publica a verdade. TODO desfecho publica no bus no MESMO gesto.
+pub fn verbo(cmd: GameCmd) -> bool {
+    match cmd {
+        GameCmd::On => define(true),
+        GameCmd::Off => define(false),
+        GameCmd::Toggle => define(!ATIVO.load(Ordering::SeqCst)),
+        GameCmd::Status => {
+            publica();
+            true
+        }
+    }
+}
+
+/// F5 — o perfil de energia pelo fio (o SCROLL do botão de jogo): o
+/// perfil escolhido veste NA HORA quando o jogo está inativo; com o
+/// jogo ATIVO o plano segue performance (o perfil fica GUARDADO e veste
+/// no desligar — o pedido nunca é perdido, só adiado pelo contrato).
+pub fn perfil(to: PowerProfile) -> bool {
+    *PERFIL.lock().unwrap() = to;
+    aplica();
+    publica();
+    true
+}
+
+/// F5 — o estado vivo (o snapshot de boas-vindas e o censo do dump).
+pub fn estado() -> GameModeState {
+    let ativo = ATIVO.load(Ordering::SeqCst);
+    GameModeState {
+        active: ativo,
+        game: None,
+        gpu_performance: ativo,
+        profile: *PERFIL.lock().unwrap(),
+    }
+}
+
+/// F5 — o cinto de sempre: TODO desfecho veste o fio (o assento da
+/// barra acende no MESMO gesto — a lição F4 sem o game-notify de era).
+pub fn publica() {
+    pub_bus(&BusMsg::GameMode(estado()));
+}
+
+fn define(on: bool) -> bool {
+    ATIVO.store(on, Ordering::SeqCst);
+    inibe(on);
+    aplica();
+    publica();
+    true
+}
+
+/// F5 — A APLICAÇÃO NO SYSFS: uma thread curta veste o plano pelo
+/// ajudante raiz `elite-power` (pkexec com a regra 49-elite da casa —
+/// caminho EXATO, sem senha para o wheel ativo; a invocação ÚNICA por
+/// mudança, rc honesto no papel de sempre). A aplicação é MELHOR
+/// ESFORÇO: o estado do daemon é a verdade da UI, o sysfs é o efeito
+/// — a falha ganha VOZ no bars.log, nunca silêncio (a lição do rc=127).
+fn aplica() {
+    let (gov, dpm) = plano_de_forca(ATIVO.load(Ordering::SeqCst), *PERFIL.lock().unwrap());
+    std::thread::Builder::new()
+        .name("elite-jogo-aplica".into())
+        .spawn(move || {
+            let alvo = ["/usr/local/bin/elite-power".to_string(), "set".to_string(), gov.to_string(), dpm.to_string()];
+            let alvo: Vec<&str> = alvo.iter().map(|s| s.as_str()).collect();
+            // o pkexec resolve o caminho da casa; SEM ele (ambiente de
+            // teste, container) a tentativa direta veste quando o daemon
+            // já corre com poder — nunca mais que UMA tentativa honesta
+            let saida = std::process::Command::new("pkexec")
+                .args(&alvo)
+                .output()
+                .or_else(|_| {
+                    std::process::Command::new("/usr/local/bin/elite-power")
+                        .args(&alvo[1..])
+                        .output()
+                });
+            match saida {
+                Ok(o) if o.status.success() => {
+                    eprintln!(
+                        "elite-daemon: jogo/perfil aplicado — CPU {gov} · GPU {dpm} (o sysfs vestiu)"
+                    );
+                }
+                Ok(o) => {
+                    eprintln!(
+                        "elite-daemon: elite-power terminou rc={} — o plano CPU {gov} · GPU {dpm} NÃO vestiu (honesto no papel)",
+                        o.status.code().unwrap_or(-1)
+                    );
+                }
+                Err(e) => {
+                    eprintln!(
+                        "elite-daemon: pkexec/elite-power indisponível ({e}) — o estado segue, o sysfs fica"
+                    );
+                }
+            }
+        })
+        .ok();
+}
+
+/// F5 — O INIBIDOR DO LOGIND: Inhibit("idle:sleep", block) devolve UM
+/// fd; o daemon SEGURA o fd enquanto o jogo vive e o FECHA ao desligar
+/// (drop do OwnedFd = close(2) = inibidor solto). O processo morrendo
+/// fecha o fd sozinho — o modo de jogo JAMAIS trava o sono de um rig
+/// com o daemon morto. Falha de caminho é VOZ no papel, não aborto (o
+/// jogo segue: o governor e o assento não dependem do logind).
+fn inibe(on: bool) {
+    let mut guarda = INIBIDOR.lock().unwrap();
+    if on {
+        if guarda.is_some() {
+            return; // já segurado — o verbo repetido não empilha fds
+        }
+        let Some(conn) = crate::idle::conn_system() else {
+            eprintln!("elite-daemon: logind inacessível — o jogo segue SEM o inibidor (voz no papel)");
+            return;
+        };
+        let proxy = zbus::blocking::Proxy::new(
+            conn,
+            "org.freedesktop.login1",
+            "/org/freedesktop/login1",
+            "org.freedesktop.login1.Manager",
+        );
+        let Ok(proxy) = proxy else {
+            eprintln!("elite-daemon: o proxy do logind não nasceu — o jogo segue SEM o inibidor");
+            return;
+        };
+        match proxy.call::<_, _, zbus::zvariant::OwnedFd>(
+            "Inhibit",
+            &("idle:sleep", "elite-daemon", "Modo de jogo ativo", "block"),
+        ) {
+            Ok(fd) => {
+                *guarda = Some(fd);
+                eprintln!("elite-daemon: inibidor logind (idle:sleep · block) segurado pelo jogo");
+            }
+            Err(e) => {
+                eprintln!("elite-daemon: o Inhibit do logind recusou ({e}) — o jogo segue, a vigília decide");
+            }
+        }
+    } else {
+        // o drop do OwnedFd fecha o fd — o inibidor cai no mesmo gesto
+        *guarda = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ── F5 (1.0-124) — o plano de forca do modo de jogo ──
+
+    #[test]
+    fn f5_o_plano_de_forca_do_jogo_ativo_e_sempre_performance_high() {
+        for perfil in [PowerProfile::Performance, PowerProfile::Balanced, PowerProfile::Economy] {
+            assert_eq!(
+                plano_de_forca(true, perfil),
+                ("performance", "high"),
+                "o jogo ATIVO sobrepõe o perfil {perfil:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn f5_o_plano_de_forca_inativo_veste_o_perfil_escolhido() {
+        assert_eq!(plano_de_forca(false, PowerProfile::Performance), ("performance", "high"));
+        assert_eq!(plano_de_forca(false, PowerProfile::Balanced), ("schedutil", "auto"));
+        assert_eq!(plano_de_forca(false, PowerProfile::Economy), ("powersave", "low"));
+    }
+
+    #[test]
+    fn f5_o_estado_comeca_inativo_e_balanceado_e_o_verbo_status_nao_mexe() {
+        // o estado vivo do daemon nasce inativo/balanceado (o boot da
+        // casa nunca acorda com o jogo ligado); o Status só consulta —
+        // a prova do verbo repetido NÃO empilha mudança nenhuma
+        let antes = estado();
+        assert!(!antes.active);
+        assert_eq!(antes.profile, PowerProfile::Balanced);
+        assert!(verbo(GameCmd::Status));
+        assert_eq!(estado(), antes, "o Status é consulta, nunca mutação");
+    }
+}

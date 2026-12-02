@@ -96,6 +96,24 @@ if [ "$_kb_tam" -lt 1024 ] && [ "$_kb_g_tam" -lt 1024 ] \
    && [ ! -e /etc/pacman.d/gnupg/trustdb.gpg ]; then
     _kb_vazio=1
 fi
+# F5 (1.0-124) — O PORTÃO DA SAÚDE REAL (a diretriz da frente 5: o
+# elite-keyring-fix.service dos 15,7s do dump-123 corria o pacman -Sy
+# dos keyrings em TODO disparo do timer de 6h — 4x ao dia com o anel
+# SAUDÁVEL, segurando o db.lck e mexendo no /etc/pacman.d/gnupg no
+# caminho de toda transação; a corrupção do rig veio EXATAMENTE de uma
+# dessas corridas). O juiz novo é o próprio chaveiro: `pacman-key
+# --list-keys` RESPONDEU = saúde, NADA a curar — a atualização de
+# keyring de ROTINA é do -Syu do dono (o pacote assinado pelas chaves
+# VIVAS), nunca do timer; o portão só abre quando o chaveiro PEDE
+# (stub vazio, anel corrompido — o list-keys falha e a cura de sempre
+# veste por baixo)
+if command -v pacman-key >/dev/null 2>&1 \
+   && timeout 60 pacman-key --list-keys >/dev/null 2>&1; then
+    [ "$(id -u)" -eq 0 ] \
+        && echo "craft-fix-keys: o chaveiro está saudável (pacman-key --list-keys responde) — nada a curar (F5 · 1.0-124)" >&2
+    exit 0
+fi
+
 # E197 T2 — o guard de 24h SÓ veste sobre chaveiro SAUDÁVEL: doente, a
 # cura corre NA HORA (o stamp de um dia em que a rede respondeu não é
 # testemunha do anel — a lição do dump)

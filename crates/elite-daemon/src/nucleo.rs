@@ -30,6 +30,11 @@ use std::sync::{Arc, OnceLock};
 use elite_core::bus::{BusServer, Incoming};
 use elite_core::{bus_sock_path, BusMsg, BusReq};
 
+// 1.0-107 — O CLI curto do game-notify MORREU COM O MODO EXTERNO (a
+// reescrita F5 · 1.0-124): o estado do jogo mora no `game.rs` do
+// daemon — nenhum processo auxiliar conecta ao bus para publicar o
+// que o dono já sabe; o craft-game CLI vira CLIENTE do verbo.
+
 /// o estado global (o bus vivo da sessão).
 pub struct Estado {
     bus: Arc<BusServer>,
@@ -99,19 +104,11 @@ fn boas_vindas(bus: &BusServer, cliente: u32) {
     if let Some(rede) = crate::network::estado() {
         bus.send_to(cliente, &BusMsg::Network(rede));
     }
-    // o modo de jogo do momento (o QueryStatus é a verdade de sempre)
-    let gm = match zbus::blocking::Connection::session() {
-        Ok(c) => {
-            let conn = Some(c);
-            crate::scan::gm_status(&conn) == 1
-        }
-        Err(_) => false,
-    };
-    bus.send_to(cliente, &BusMsg::GameMode(elite_core::GameModeState {
-        active: gm,
-        game: None,
-        gpu_performance: gm,
-    }));
+    // F5 (1.0-124) — O MODO DE JOGO DA CASA MORA NO DAEMON: o estado é
+    // o AtomicBool do `game.rs` (um clique, um verbo, uma verdade — o
+    // QueryStatus de era e o game-notify externo morreram com a reescrita;
+    // o boas-vindas veste o estado REAL do núcleo no frame 0)
+    bus.send_to(cliente, &BusMsg::GameMode(crate::game::estado()));
 }
 
 /// a mesa de despacho (um pedido nasce, vai ao módulo certo, o Ack volta).
@@ -132,7 +129,15 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                         true
                     }
                     BusReq::Media(verb) => crate::mpris::cmd(verb),
-                    BusReq::Game(verb) => jogo_manual(verb),
+                    // F5 (1.0-124) — O JOGO PELO NÚCLEO: o verbo veste o
+                    // AtomicBool do game.rs (aplica sysfs + inibidor logind
+                    // + publica no MESMO gesto — o fork do craft-game de
+                    // era e o game-notify morto nasceram exatamente daqui)
+                    BusReq::Game(verb) => crate::game::verbo(verb),
+                    // F5 (1.0-124) — O PERFIL DE ENERGIA pelo fio (o scroll
+                    // do botão de jogo da barra pede AQUI: o daemon guarda,
+                    // aplica pelo sysfs e publica — zero powerprofilesctl)
+                    BusReq::Profile { to } => crate::game::perfil(to),
                     BusReq::Workspace { to } => crate::workspace::pula(to),
                     // 1.0-100 — O SYNC DA MESA (audit 99 §4): o rc.xml
                     // fez a troca (GoToDesktop/SendToDesktop + Execute do
@@ -155,44 +160,4 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
             }
         }
     }
-}
-
-/// o jogo MANUAL pelo bus (o pill da barra clica AQUI): o cérebro é o
-/// craft-game (o mesmo motor do menu — os verbos on/off/toggle com o
-/// feedback na tela E106); um fork por clique (raro por desenho).
-/// F4 (1.0-123) — O ESTADO VOLTA PELO FIO NO MESMO GESTO (a perícia do
-/// dump-122: o assento da barra dependia SÓ do game-notify que o
-/// craft-game dispara — quando o CLI cala (env, permissão, gamemoded
-/// recusando) a classe CSS `on` e o tooltip ficavam MUDOS, sem
-/// indicativo de ligado/desligado). O cinto: APÓS o verbo o daemon
-/// RE-CONSULTA o QueryStatus (o juiz de sempre) e PUBLICA o GameMode
-/// — o estado vestido de verdade chega ao fio em TODO desfecho,
-/// sucesso ou recusa (o craft-game ausente também publica: a barra
-/// veste o 'inativo' honesto em vez do congelado de era).
-fn jogo_manual(verb: elite_core::GameCmd) -> bool {
-    let arg = match verb {
-        elite_core::GameCmd::On => "on",
-        elite_core::GameCmd::Off => "off",
-        elite_core::GameCmd::Toggle => "toggle",
-        elite_core::GameCmd::Status => "status",
-    };
-    let ok = std::process::Command::new("/usr/local/bin/craft-game")
-        .arg(arg)
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
-    // F4 — o ESTADO REAL re-publicado (o gm_status é o juiz de sempre;
-    // a pub_bus é silêncio honesto quando o bus não existe)
-    let gm = match zbus::blocking::Connection::session() {
-        Ok(c) => crate::scan::gm_status(&Some(c)) == 1,
-        Err(_) => false,
-    };
-    pub_bus(&BusMsg::GameMode(elite_core::GameModeState {
-        active: gm,
-        game: None,
-        gpu_performance: gm,
-    }));
-    ok
 }

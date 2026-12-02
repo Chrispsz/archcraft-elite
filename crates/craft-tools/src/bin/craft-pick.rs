@@ -296,6 +296,15 @@ fn build(
     lista.set_selection_mode(gtk4::SelectionMode::Single);
     let scroll = gtk4::ScrolledWindow::new();
     scroll.set_child(Some(&lista));
+    // F5 (1.0-124) — A ROLAGEM LATERAL MORRE (a diretriz da frente 5: o
+    // menu da Auto-suspensão listava as opções num scroll HORIZONTAL
+    // ruim — os rótulos longos ("✓ Bloqueia em 1 hora · Suspende em
+    // 1h15") estouravam a largura e a janela ganhava a barra lateral
+    // fina de era; a política NUNCA gera a barra horizontal: a lista é
+    // VERTICAL de verdade, a largura nasce do CONTEÚDO medido abaixo
+    // e o clamp de 720 segura a borda do monitor)
+    scroll.set_hscrollbar_policy(gtk4::PolicyType::Never);
+    scroll.set_propagate_natural_width(true);
     // E195 T6 — a lista curta NASCE natural (sem teto de 260px de era
     // empurrando o vazio embaixo); a longa segue com o scroll de sempre
     if !lista_curta {

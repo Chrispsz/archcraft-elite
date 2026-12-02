@@ -85,13 +85,22 @@ waybar
 ## Openbox/BSPWM ficam instalados como fallback (fg-booster é X11/EWMH).
 archcraft-sway-free
 
-## Stack de impressão (~400MB instalados com deps) — E200 F3: o par
-## cups + cups-filters SAIU daqui (reversão da FORMA FINAL §4: voltam
-## em packages.add com system-config-printer + simple-scan +
-## sane-airscan e socket activation — cups.socket no customize, 0 MB
-## em repouso). Os drivers legados de nicho seguem fora (deps do
-## cups-filters resolvem sozinhas no pacstrap).
+## Stack de impressão/scanner (~400MB instalados com deps) — F5
+## (1.0-124): a linha INTEIRA SAI da dose (o rig sem impressora não
+## carrega cups/sane de fábrica — a instalação sob demanda mora na
+## FORMA-FINAL §3 e no README; os rigs da dose de era DESPEJAM no
+## upgrade pela whitelist do elite-post-transaction). Os drivers
+## legados de nicho seguem fora (deps do cups-filters resolvem
+## sozinhas no pacstrap de quem instalar).
+cups
+cups-filters
 cups-pdf
+system-config-printer
+simple-scan
+sane
+sane-airscan
+colord-sane
+python-pycups
 ghostscript
 gsfonts
 foomatic-db-engine

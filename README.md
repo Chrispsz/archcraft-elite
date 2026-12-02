@@ -77,10 +77,23 @@ o driver do próprio hardware.
 | Navegador | Firefox (repo oficial [extra] — E199 F1: a build externa do Brave aposentou; zero código da casa na ponta) |
 | Rollback | btrfs + **Btrfs Assistant** no Snapshots (E198 T1 — o par do snapper: criar/agendar/restaurar subvolumes e snapshots pelo gerenciador Qt completo de [extra], ZERO código próprio na ponta, nascido na MESMA dose pelo depends=) + snapper + grub-btrfs (snapshot no menu do GRUB — a porta do rollback de sempre) |
 
-Debloat do upstream no teto do que não quebra o sistema (impressão,
-cloud-init, sessões Openbox/BSPWM/X11, terminais extras, fontes CJK…,
-e o teto extra da v2.3.0: temas de ícones/GTK/cursors, wallpapers,
-xorg, GStreamer, DDX). Lista completa, pacote a
+Debloat do upstream no teto do que não quebra o sistema (impressão e
+scanner — instaláveis sob demanda, ver abaixo —, cloud-init, sessões
+Openbox/BSPWM/X11, terminais extras, fontes CJK…, e o teto extra da
+v2.3.0: temas de ícones/GTK/cursors, wallpapers, xorg, GStreamer, DDX).
+
+### Impressão e scanner sob demanda (F5)
+
+A dose não carrega mais a linha de impressão: o rig sem impressora
+poupa ~400 MB e o `cups.socket` deixa de acordar a cada atualização.
+Quando uma impressora (ou scanner) entra na mesa, NUM comando:
+
+```sh
+sudo pacman -S cups cups-filters system-config-printer simple-scan sane-airscan sane
+```
+
+A linha volta inteira com socket activation (`cups.socket` — 0 MB em
+repouso), a GUI de configuração e o simples-scan do menu de aplicativos. Lista completa, pacote a
 pacote, com justificativa e comando de restauração: [docs/CHANGES.md](docs/CHANGES.md).
 
 ## Teclas principais

@@ -15,14 +15,9 @@
 use zbus::blocking::Proxy;
 
 // ── o cliente GameMode (D-Bus NATIVO — zbus blocking) ────────────────────
-// A conexão é PERSISTENTE (o bash abria dbus-send por chamada — um fork
-// por registro e um por status, cinco vezes mais caro que o daemon vivo).
-pub type GmConn = Option<zbus::blocking::Connection>;
-
-pub fn gm_connect() -> GmConn {
-    zbus::blocking::Connection::system().ok()
-}
-
+// F5 (1.0-124) — o gm_connect de era morreu com o game-notify: o juízo
+// vivo aqui é o do DOCTOR (o gamemoded de pacote sob demanda — o estado
+// do MODO DE JOGO da casa mora no game.rs, nunca neste escâner).
 fn gm_proxy(c: &zbus::blocking::Connection) -> zbus::Result<Proxy<'_>> {
     Proxy::new(
         c,
@@ -32,10 +27,10 @@ fn gm_proxy(c: &zbus::blocking::Connection) -> zbus::Result<Proxy<'_>> {
     )
 }
 
-/// o veredito do modo: QueryStatus 1 = ATIVO (o holder manual do dono
-/// conta; jogos de fora idem — o gamemoded é o juiz de sempre).
-pub fn gm_status(conn: &GmConn) -> i32 {
-    let Some(c) = conn.as_ref() else { return 0 };
+/// o veredito do gamemoded de PACOTE (o doctor pergunta): QueryStatus 1
+/// = algum jogo registrado por conta própria (o modo de jogo DA CASA é
+/// o AtomicBool do game.rs — este escâner é só o diagnóstico).
+pub fn gm_status(c: &zbus::blocking::Connection) -> i32 {
     let Ok(p) = gm_proxy(c) else { return 0 };
     let body = (std::process::id() as i32, std::process::id() as i32, 0i32);
     p.call::<_, _, i32>("QueryStatus", &body).unwrap_or(0)

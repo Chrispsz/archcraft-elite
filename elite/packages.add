@@ -482,24 +482,18 @@ elite-system
 ## o recurso entra no tronco e a branch se aposenta.)
 fuse2
 
-## ── E200 F3 — A REVERSÃO CONSCIENTE DA FORMA FINAL (§4): FIREWALL E  ───
-## IMPRESSÃO VOLTAM COMO CIDADÃOS — ufw + gufw de [extra] (netfilter
-## no kernel, 0 MB RAM em repouso; o E14 de era removeu o que vinha
-## LIGADO DE FÁBRICA no upstream — agora a casa O ENTREGA do jeito
-## certo: ufw.service habilitado com deny incoming / allow outgoing
-## no customize, a GUI gufw pela porta craft-root-gui do menu). O
-## cups + cups-filters + system-config-printer + simple-scan +
-## sane-airscan completam a linha de impressão da FORMA FINAL §3 com
-## socket activation (cups.socket, NUNCA cups.service — 0 MB quando
-## ninguém imprime) e o sane-airscan cobrindo os scanners de rede
-## modernos (eSCL/WSD).
+## ── E200 F3 → F5 (1.0-124) — O FIREWALL SEGUE CIDADÃO, A IMPRESSÃO   ───
+## SAI DA DOSE (ufw + gufw de [extra]: netfilter no kernel, 0 MB RAM em
+## repouso; ufw.service habilitado com deny incoming / allow outgoing no
+## customize, a GUI gufw pela porta craft-root-gui). A LINHA DE
+## IMPRESSÃO/SCANNER SAI INTEIRA da dose — a diretriz F5: o rig SEM
+## impressora carregava ~400 MB de pacotes + o cups.socket acordando
+## socket a cada transação; a FORMA-FINAL §3 documenta o caminho de
+## INSTALAÇÃO SOB DEMANDA (`sudo pacman -S cups cups-filters
+## system-config-printer simple-scan sane-airscan sane` — o dono que
+## ganha impressora veste a linha NUM comando).
 ufw
 gufw
-cups
-cups-filters
-system-config-printer
-simple-scan
-sane-airscan
 
 ## ── E200 F3 — AS FERRAMENTAS DEDICADAS DO MENU (domínio Hardware): ────
 ## resources de [extra] (o monitor de sistema GTK4/libadwaita — o

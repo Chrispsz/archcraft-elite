@@ -417,31 +417,30 @@ if [ -f "${ROOT}/boot/vmlinuz-linux-cachyos-bore" ] &&
         sed -i 's|^#GRUB_DISABLE_OS_PROBER=false|GRUB_DISABLE_OS_PROBER=false|' "${ROOT}/etc/default/grub"
         echo "ELITE: os-prober habilitado (GRUB 2.12+ vem com o knob desligado — dual-boot entra no menu)"
     fi
-    # E150 → F4/1.0-123 — O AMOLED PURO NASCE NO PRIMEIRO MENU (a diretriz
-    # da frente 4: o wallpaper da área de trabalho NUNCA veste o boot): o
-    # tema GRUB da casa em /usr/share/grub/themes/archcraft (veio pelo
-    # unpackfs do live — fundo preto #000000 puro com a tipografia
-    # Catppuccin Mocha, SEM NENHUM wallpaper) + /boot/grub/themes/archcraft
-    # (a cópia do menu de boot) + os tokens do /etc/default/grub do alvo
-    # (GRUB_THEME e GRUB_DISTRIBUTOR="Archcraft ELITE") — o primeiro
-    # grub.cfg JÁ nasce com o fundo AMOLED puro e a barra #a855f7.
-    if [ -d "${ROOT}/usr/share/grub/themes/archcraft" ] &&
-        [ -f "${ROOT}/usr/share/grub/themes/archcraft/theme.txt" ]; then
-        mkdir -p "${GRUBDIR}/themes/archcraft"
-        cp -p "${ROOT}"/usr/share/grub/themes/archcraft/* "${GRUBDIR}/themes/archcraft/" 2>/dev/null || true
-        rm -f "${GRUBDIR}/themes/archcraft/wallpaper.png" 2>/dev/null || true
-        echo "ELITE: [M1.1] tema GRUB da casa entregue em /boot/grub/themes/archcraft (AMOLED puro #000000 + Catppuccin Mocha + barra #a855f7 — F4)"
+    # F5 (1.0-124) — O MENU DE BOOT NASCE NO PADRÃO LIMPO DO GRUB (a
+    # diretriz da frente 5: "sem GRUB_THEME customizado estranho" — o
+    # tema de era saiu da ISO E do instalador; o primeiro grub.cfg veste
+    # o menu de FÁBRICA do GRUB: GRUB_TIMEOUT=2 e os parâmetros de
+    # kernel de sempre, ZERO tema customizado). O DISTRIBUTOR batiza os
+    # títulos (texto puro — a casa assina o menu sem pintá-lo); o
+    # GRUB_THEME fossilizado de um live de era SAI do default/grub do
+    # alvo com backup (o instalado de hoje não herda o visual de ontem).
+    {
         _gdf="${ROOT}/etc/default/grub"
         [ -f "$_gdf" ] || printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > "$_gdf"
-        grep -q '^GRUB_THEME=' "$_gdf" 2>/dev/null || \
-            printf 'GRUB_THEME="/usr/share/grub/themes/archcraft/theme.txt"\n' >> "$_gdf"
+        if grep -q '^GRUB_THEME=' "$_gdf" 2>/dev/null; then
+            cp -p "$_gdf" "${_gdf}.bak-elite-f5" 2>/dev/null || true
+            sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' "$_gdf"
+            echo "ELITE: [M1.1] GRUB_THEME de era comentado no alvo (o boot veste o menu padrão do GRUB — F5)"
+        fi
         if grep -q '^GRUB_DISTRIBUTOR=' "$_gdf" 2>/dev/null; then
             sed -i 's|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR="Archcraft ELITE"|' "$_gdf"
         else
             printf 'GRUB_DISTRIBUTOR="Archcraft ELITE"\n' >> "$_gdf"
         fi
-        echo "ELITE: [M1.1] GRUB_THEME + GRUB_DISTRIBUTOR=Archcraft ELITE cravados no /etc/default/grub do alvo"
-    fi
+        rm -rf "${GRUBDIR}/themes/archcraft" 2>/dev/null || true
+        rm -rf "${ROOT}/usr/share/grub/themes/archcraft" 2>/dev/null || true
+    }
     echo "ELITE: [M1.1] grub-mkconfig no alvo (re-geração completa do menu)"
     if arch-chroot "$ROOT" grub-mkconfig -o /boot/grub/grub.cfg; then
         if [ -s "${ROOT}/boot/grub/grub.cfg" ] &&

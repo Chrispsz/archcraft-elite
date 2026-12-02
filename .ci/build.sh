@@ -73,19 +73,22 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # pelo packages.add do [cachyos] da ISO — NUNCA pelo belt do Arch
     # puro, e o depends= do pacote único não pode exigir o que o
     # container não resolve)
+    # F5 (1.0-124) — a linha de impressão SAIU do belt (e do depends=):
+    # o rig sem impressora não carrega cups/sane — a instalação é sob
+    # demanda pela FORMA-FINAL §3 (o belt só carrega o que a dose pede)
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
-        meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
-        system-config-printer simple-scan sane-airscan file-roller \
+        meson ninja btrfs-assistant iwd ufw gufw \
+        file-roller \
         resources gnome-disk-utility firefox qrencode scdoc
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
-        meson ninja btrfs-assistant iwd ufw gufw cups cups-filters \
-        system-config-printer simple-scan sane-airscan file-roller \
+        meson ninja btrfs-assistant iwd ufw gufw \
+        file-roller \
         resources gnome-disk-utility firefox qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
@@ -403,25 +406,12 @@ cp -p /work/elite/airootfs/etc/sddm.conf.d/elite.conf \
 # falar delas; o elite.conf segue dono do Current)
 cp -p /work/elite/airootfs/etc/sddm.conf.d/99-elite.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/sddm/99-elite.conf
-# E150 → F4/1.0-123 — O TEMA GRUB DA CASA NO PACOTE (o AMOLED puro: fundo
-# preto #000000 SEM WALLPAPER DA ÁREA DE TRABALHO — a perícia do
-# dump-122: o grub-mkconfig da 1.0-122 herdou o wallpaper da sessão como
-# fundo do boot, visualmente inadequado; o tema veste visual próprio
-# minimalista com tipografia Catppuccin Mocha #cdd6f4/#cba6f7 e a barra
-# de seleção #a855f7): o mestre mora em /usr/local/share/elite/grub/ e
-# o elite-post-upgrade entrega ao rig vivo em /usr/share/grub/themes/
-# archcraft E /boot/grub/themes/archcraft (+ GRUB_THEME/GRUB_DISTRIBUTOR
-# no /etc/default/grub, com o mkconfig guardado pela lei E130; o
-# WALLPAPER.png FÓSSIL dos temas vivos é REMOVIDO na dose e o
-# GRUB_BACKGROUND limpo no /etc/default/grub). A BARRA viaja decodificada
-# do select_bar.png.b64 do overlay (o git da casa é TEXT-ONLY; o base64
-# -d do coreutils materializa no staging — ZERO binário de wallpaper no
-# pacote: o desktop-image MORREU, o desktop-color manda).
-mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/grub
-cp -p /work/elite/airootfs/usr/share/grub/themes/archcraft/theme.txt \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/grub/theme.txt
-base64 -d /work/elite/airootfs/usr/share/grub/themes/archcraft/select_bar.png.b64 \
-      > /tmp/elite-src/elite-system/files/usr/local/share/elite/grub/select_bar.png
+# F5 (1.0-124) — O TEMA GRUB SAIU DO PACOTE (a diretriz da frente 5: o
+# boot veste o menu de FÁBRICA do GRUB — "sem GRUB_THEME customizado
+# estranho"; o mestre /usr/local/share/elite/grub morreu com o tema: o
+# pacote NÃO carrega theme.txt nem select_bar, o elite-post-upgrade
+# CEIFA o fóssil dos rigs de era e o GRUB_TIMEOUT=2 + os tokens de
+# kernel seguem de sempre no elite-tune).
 # E103 — AS PELES rc.xml + swayosd NO PACOTE (a gramática E91 generalizada):
 # o rc.xml do rig (binds E103 do OSD) e o config.toml do swayosd (a barra
 # acima da dock) alcançam homes vivos via craft-rice (marcador/fóssil) —
@@ -871,9 +861,11 @@ ${hnames}
     [ -e "/usr/local/share/elite/chromium-flags/code-flags.conf" ] && rm -f "/usr/local/share/elite/chromium-flags/code-flags.conf"'$'\n'
     MOLDE[gm_install]='    install -Dm644 "${startdir}/files/etc/gamemode.ini" "${pkgdir}/etc/gamemode.ini"'$'\n'
     MOLDE[gm_rm]='    [ -e "/etc/gamemode.ini" ] && ! pacman -Qo "/etc/gamemode.ini" >/dev/null 2>&1 && rm -f "/etc/gamemode.ini"'$'\n'
-    MOLDE[grub_install]='    install -d "${pkgdir}/usr/local/share/elite/grub"
-    install -m644 "${startdir}/files/usr/local/share/elite/grub/theme.txt" "${pkgdir}/usr/local/share/elite/grub/theme.txt"
-    install -m644 "${startdir}/files/usr/local/share/elite/grub/select_bar.png" "${pkgdir}/usr/local/share/elite/grub/select_bar.png"'$'\n'
+    # F5 (1.0-124) — O MOLDE DO TEMA GRUB MORREU (a diretriz da frente 5:
+    # o boot veste o menu de FÁBRICA — o pacote não carrega theme.txt nem
+    # select_bar; a MIGRAÇÃO dos rigs de era mora no elite-post-upgrade)
+    MOLDE[grub_install]='    # F5: o tema GRUB saiu do pacote (o menu de boot é o upstream — a
+    # migração dos rigs de era mora no elite-post-upgrade)'$'\n'
     MOLDE[gtk_install]='    install -d "${pkgdir}/usr/local/share/elite/gtk-3.0"
     install -d "${pkgdir}/usr/local/share/elite/gtk-4.0"
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-3.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-3.0/settings.ini"
@@ -3588,7 +3580,31 @@ pkgver=1.0
 #      com socket vivo e o xhost com retry — o rc=127 do dump-122 morre
 #      pela causa-raiz); o FORMA-FINAL.md consolida as Frentes 1 a 4.
 #      O pkgrel 122→123 NO MESMO COMMIT (lei E41).
-pkgrel=123
+# 1.0-124 F5 (MODO DE JOGO NO NÚCLEO · MÍDIA · MENUS · DEBLOAD FINAL):
+#      o jogo é o ESTADO do daemon (game.rs: AtomicBool + PowerProfile
+#      no fio + sysfs pelo elite-power + inibidor logind por fd — os 12
+#      elite-daemon-game do dump-123 e o SEM_POWERPROFILESCTL morrem
+#      juntos; o craft-game vira cliente do verbo e o scroll da barra
+#      pede BusReq::Profile); a MÍDIA persiste (CanGoPrevious/Position
+#      no MediaState, Previous comido na primeira faixa, trava de
+#      500ms por faixa); a DOCK arrasta por prensão longa (~1.6s, pulso
+#      .pulso, slot swap ao vivo, ordem salva no dock-pins); a SESSÃO
+#      ancorada com separador lógico (Bloquear · Encerrar · Suspender |
+#      Reiniciar · Desligar) e o pick VERTICAL (hscroll Never); o
+#      POLKIT de cara limpa (QSS Catppuccin Mocha no -style do agente +
+#      o env da sessão no papel do uid e o alvo SOZINHO na linha do
+#      pkexec pelo braço raiz elite-root-gui); o CSD do iwgtk vestido
+#      quando o gtk3-nocsd existe; o craft-logout ceifa os residuais
+#      gráficos (o .parentlock do Firefox morre); a IMPRESSÃO/SCANNER
+#      sai da dose com migração pelo debloat (FORMA-FINAL §3 documenta
+#      a instalação sob demanda); o GRUB veste o PADRÃO de fábrica (o
+#      tema de era ceifado dos rigs); o KEYRING só cura quando o
+#      pacman-key --list-keys FALHA; o craft-update fala etapas
+#      numeradas e a honestidade pós-motor; o elite-clean veste a
+#      tabela por categoria e o número do cache é do que SAIU (o
+#      'avaliados' inflado do dump-123 morre).
+#      O pkgrel 123→124 NO MESMO COMMIT (lei E41).
+pkgrel=124
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3629,7 +3645,11 @@ license=(GPL3)
 # run 299 provou que o container Arch puro não o resolve; o RIG o
 # recebe pelo packages.add do [cachyos] da ISO, o makepkg do canal
 # nunca mais morre por ele).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw cups cups-filters system-config-printer   simple-scan sane-airscan file-roller resources gnome-disk-utility   firefox)
+# F5 (1.0-124) — a linha de impressão/scanner SAIU do depends= (a
+# diretriz da frente 5: o rig sem impressora não carrega ~400 MB na
+# dose — a instalação é sob demanda pela FORMA-FINAL §3; a MIGRAÇÃO dos
+# rigs de era veste pela whitelist do elite-post-transaction)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources gnome-disk-utility firefox)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)

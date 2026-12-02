@@ -137,7 +137,7 @@ pub fn connect_bus(path: &Path) -> Option<UnixStream> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::GameModeState;
+    use crate::{GameModeState, PowerProfile};
     use std::io::Cursor;
 
     #[test]
@@ -195,6 +195,7 @@ mod tests {
             active: true,
             game: Some("steam_app_413150".into()),
             gpu_performance: true,
+            profile: PowerProfile::Performance,
         });
         send_frame(&mut client, &msg).unwrap();
         let (mut server, _) = listener2.accept().unwrap();

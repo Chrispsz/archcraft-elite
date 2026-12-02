@@ -46,7 +46,7 @@
 
 use std::path::Path;
 
-use elite_core::MediaState;
+use elite_core::{MediaState, PowerProfile};
 
 // ── O BUS 2.0 (os estados que o daemon publica — o juízo de VESTIR) ────
 
@@ -501,17 +501,49 @@ pub fn bt_ligado(saida: &str) -> bool {
 //      no uso ao vivo do rig moram AQUI como funções PURAS (a lei do
 //      degrau de sempre: nenhum juízo mora na camada GTK — a UI veste).
 
-/// F4 — O TOOLTIP DO MODO DE JOGO (função PURA, a porta dos testes): a
-/// palavra que o dono lê no hover do assento — ATIVO em CAIXA ALTA
-/// quando o estágio do daemon está vestido de verdade, inativo quando o
-/// equilíbrio segue (a perícia do dump-122: o assento não mudava de cor
-/// nem dava indicativo claro de ligado/desligado — o tooltip agora fala
-/// o estado NA CARA e a classe CSS `on` acende o mauve #cba6f7).
-pub fn tooltip_jogo(ativa: bool) -> &'static str {
+/// F5 (1.0-124) — O RÓTULO DO PERFIL (função PURA, a porta dos testes):
+/// a palavra do dono para o plano de energia do daemon — o tooltip do
+/// botão de jogo carrega o perfil ESCOLHIDO na MESMA linha do estado.
+pub fn rotulo_perfil(perfil: PowerProfile) -> &'static str {
+    match perfil {
+        PowerProfile::Performance => "Performance",
+        PowerProfile::Balanced => "Balanceado",
+        PowerProfile::Economy => "Economia",
+    }
+}
+
+/// F5 (1.0-124) — O PASSO DO SCROLL (função PURA, a porta dos testes):
+/// o scroll do botão de jogo caminha no anel Performance → Balanceado →
+/// Economia → Performance; `sobe` é a direção do gesto (cima = próximo
+/// do anel, baixo = o anterior — o giro tem SENTIDO, não sorte).
+pub fn perfil_passo(perfil: PowerProfile, sobe: bool) -> PowerProfile {
+    match (perfil, sobe) {
+        (PowerProfile::Performance, true) => PowerProfile::Balanced,
+        (PowerProfile::Balanced, true) => PowerProfile::Economy,
+        (PowerProfile::Economy, true) => PowerProfile::Performance,
+        (PowerProfile::Performance, false) => PowerProfile::Economy,
+        (PowerProfile::Balanced, false) => PowerProfile::Performance,
+        (PowerProfile::Economy, false) => PowerProfile::Balanced,
+    }
+}
+
+/// F4 → F5 (1.0-124) — O TOOLTIP DO MODO DE JOGO (função PURA, a porta
+/// dos testes): a palavra que o dono lê no hover do assento — ATIVO em
+/// CAIXA ALTA quando o estágio do daemon está vestido de verdade, e o
+/// PERFIL DE ENERGIA na MESMA linha (a diretriz F5: o tooltip fala
+/// "Modo de jogo: ATIVO · Perfil: Performance" — o estado E o plano na
+/// mesma respirada; a classe CSS `on` acende o mauve #cba6f7).
+pub fn tooltip_jogo(ativa: bool, perfil: PowerProfile) -> String {
     if ativa {
-        "Modo de jogo: ATIVO — clique: desligar (volta ao equilíbrio) · scroll: perfil de energia"
+        format!(
+            "Modo de jogo: ATIVO · Perfil: {p} — clique: desligar · scroll: trocar perfil",
+            p = rotulo_perfil(perfil)
+        )
     } else {
-        "Modo de jogo: inativo — clique: ligar (performance) · scroll: perfil de energia"
+        format!(
+            "Modo de jogo: inativo · Perfil: {p} — clique: ligar · scroll: trocar perfil",
+            p = rotulo_perfil(perfil)
+        )
     }
 }
 
@@ -583,17 +615,6 @@ pub fn primeiro_device(saida: &str) -> Option<(&str, &str)> {
 /// o entalhe da roda vale, o eco fracionário do trackpad não).
 pub fn dy_de_gesto(dy: f64) -> bool {
     dy.abs() >= 0.5
-}
-
-/// E195-b T2 — O PERFIL OPOSTO do powerprofilesctl (o scroll do
-/// #gamebtn alterna performance ↔ balanced — a diretriz: o modo de
-/// jogo veste o motor da CPU no mesmo assento).
-pub fn perfil_oposto(atual: &str) -> &'static str {
-    if atual.trim().eq_ignore_ascii_case("performance") {
-        "balanced"
-    } else {
-        "performance"
-    }
 }
 
 // E198 T3 — O JSON_TEXT DO WAYBAR MORREU COM O PILL (a bancada 1.0-115:
@@ -803,11 +824,15 @@ mod tests {
     #[test]
     fn f4_o_tooltip_do_jogo_fala_o_estado_na_cara() {
         // ATIVO em caixa alta quando vestido; inativo no equilíbrio — o
-        // dono lê o estado no hover, a classe CSS `on` acende o mauve
-        let ligado = tooltip_jogo(true);
-        let parado = tooltip_jogo(false);
-        assert!(ligado.starts_with("Modo de jogo: ATIVO"));
-        assert!(parado.starts_with("Modo de jogo: inativo"));
+        // dono lê o estado no hover, a classe CSS `on` acende o mauve;
+        // F5: o PERFIL DE ENERGIA viaja na MESMA linha do estado
+        let ligado = tooltip_jogo(true, PowerProfile::Performance);
+        let parado = tooltip_jogo(false, PowerProfile::Balanced);
+        assert!(ligado.starts_with("Modo de jogo: ATIVO · Perfil: Performance"));
+        assert!(parado.starts_with("Modo de jogo: inativo · Perfil: Balanceado"));
+        // o jogo ATIVO sobrepõe o plano, mas o tooltip fala o perfil ESCOLHIDO
+        let eco = tooltip_jogo(true, PowerProfile::Economy);
+        assert!(eco.contains("Perfil: Economia"), "o perfil escolhido segue visível: {eco}");
         // os dois falam o mapa de gestos (o clique veste o toggle)
         assert!(ligado.contains("clique"));
         assert!(parado.contains("clique"));
@@ -918,14 +943,19 @@ mod tests {
     }
 
     #[test]
-    fn e195b_o_perfil_oposto_do_powerprofilesctl() {
-        // o scroll do #gamebtn alterna performance ↔ balanced
-        assert_eq!(perfil_oposto("performance"), "balanced");
-        assert_eq!(perfil_oposto("balanced"), "performance");
-        assert_eq!(perfil_oposto("power-saver"), "performance");
-        // a gramática do CLI: espaços e caixa alta não enganam o juízo
-        assert_eq!(perfil_oposto(" performance\n"), "balanced");
-        assert_eq!(perfil_oposto("Performance"), "balanced");
+    fn f5_o_passo_do_scroll_caminha_no_anel_dos_perfis() {
+        // o anel completo na direção de SUBIR (o giro da roda para cima)
+        assert_eq!(perfil_passo(PowerProfile::Performance, true), PowerProfile::Balanced);
+        assert_eq!(perfil_passo(PowerProfile::Balanced, true), PowerProfile::Economy);
+        assert_eq!(perfil_passo(PowerProfile::Economy, true), PowerProfile::Performance);
+        // o anel na direção de DESCER (o giro tem SENTIDO)
+        assert_eq!(perfil_passo(PowerProfile::Performance, false), PowerProfile::Economy);
+        assert_eq!(perfil_passo(PowerProfile::Balanced, false), PowerProfile::Performance);
+        assert_eq!(perfil_passo(PowerProfile::Economy, false), PowerProfile::Balanced);
+        // o rótulo do dono veste cada perfil (o tooltip fala a palavra)
+        assert_eq!(rotulo_perfil(PowerProfile::Performance), "Performance");
+        assert_eq!(rotulo_perfil(PowerProfile::Balanced), "Balanceado");
+        assert_eq!(rotulo_perfil(PowerProfile::Economy), "Economia");
     }
 
     #[test]
@@ -1130,6 +1160,8 @@ mod tests {
             playing: true,
             position_us: 83_000_000,
             length_us: 213_000_000,
+            can_previous: Some(true),
+            can_next: Some(true),
         };
         let pill = media_pill(&m).unwrap();
         assert_eq!(pill.tempo.as_deref(), Some("1:23 / 3:33"));
@@ -1179,7 +1211,7 @@ mod tests {
             title: Some("Stardew OST".into()),
             artist: Some("ConcernedApe".into()),
             playing: true,
-         position_us: 0, length_us: 0 };
+         position_us: 0, length_us: 0, can_previous: Some(true), can_next: Some(true) };
         let pill = media_pill(&m).unwrap();
         // 1.0-109 §2.2 — a ordem é "Título — Artista" e o ícone é a AÇÃO
         assert_eq!(pill.texto, "Stardew OST — ConcernedApe");
@@ -1197,7 +1229,7 @@ mod tests {
         assert_eq!(pill2.icone, "media-playback-start-symbolic");
         assert!(pill2.tooltip.contains("Firefox · Pausado"));
         // sem mídia: o pill NÃO NASCE (o botão sai da barra)
-        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0 };
+        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None };
         assert!(media_pill(&vazio).is_none());
         // o texto é truncado em 34 (E195 T5); o tooltip guarda o INTEIRO
         let longo = MediaState {
@@ -1205,7 +1237,7 @@ mod tests {
             title: Some("Uma música muito comprida cujo nome não cabe na barra de jeito nenhum".into()),
             artist: None,
             playing: true,
-         position_us: 0, length_us: 0 };
+         position_us: 0, length_us: 0, can_previous: None, can_next: None };
         let pill3 = media_pill(&longo).unwrap();
         assert!(pill3.texto.chars().count() <= 34, "pill largo: {:?}", pill3.texto);
         assert!(pill3.tooltip.contains("de jeito nenhum"));

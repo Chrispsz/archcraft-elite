@@ -105,9 +105,11 @@ fi
 
 # ── 6. Menu ⏻ limpo: EXATAMENTE as 5 ações de sessão ────────────────────
 # as 5 ações da sessão: Bloquear · Suspender (verbo nativo) · Reiniciar
-# · Desligar · Encerrar — NENHUM atalho de era volta ao cardápio
+# · Desligar · Encerrar — NENHUM atalho de era volta ao cardápio.
+# F5 (1.0-124): a ORDEM veste grupos (Bloquear · Encerrar · Suspender |
+# separador | Reiniciar · Desligar) — a def + 3 chamadas + o laço das 2
 _n_acoes="$(grep -c 'linha_menu_bar(' crates/craft-bar-rs/src/ui.rs 2>/dev/null || true)"
-if [ "${_n_acoes:-0}" = "3" ] \
+if [ "${_n_acoes:-0}" = "4" ] \
     && grep -q '"Bloquear tela", &\["craft-lock"\]' crates/craft-bar-rs/src/ui.rs \
     && grep -q 'elite_core::BusReq::Suspend' crates/craft-bar-rs/src/ui.rs \
     && grep -q '"Reiniciar", &\["systemctl", "reboot"\]' crates/craft-bar-rs/src/ui.rs \
@@ -116,7 +118,7 @@ if [ "${_n_acoes:-0}" = "3" ] \
     && ! grep -q '"Modo de jogo", ' crates/craft-bar-rs/src/ui.rs; then
     t_ok "menu ⏻: EXATAMENTE as 5 ações de sessão (nenhum atalho de era volta)"
 else
-    t_fail "menu ⏻: exatamente as 5 ações de sessão" "achado ${_n_acoes:-?} linha(s) de linha_menu_bar (esperado 3: a def + o lock + o laço das três) — ou falta rótulo das 5 ações"
+    t_fail "menu ⏻: exatamente as 5 ações de sessão" "achado ${_n_acoes:-?} linha(s) de linha_menu_bar (esperado 4: a def + o lock + o encerrar + o laço das duas) — ou falta rótulo das 5 ações"
 fi
 file_hasnt "menu ⏻: o rótulo cravado de Hz morre (o menu nunca mente o monitor)" "crates/craft-bar-rs/src/ui.rs" 'Monitores ('
 file_hasnt "menu ⏻: o cardápio não promete atalho de jogo" "crates/craft-bar-rs/src/ui.rs" '"Modo de jogo", '

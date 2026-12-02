@@ -1128,7 +1128,16 @@ fn garante_agente_polkit() {
         // o agente registra no bus VIVO). O G_DEBUG raspado é a lei dos
         // filhos de display de sempre (E190 T2); o grupo próprio segura
         // a independência de vida.
-        match Command::new("/usr/bin/lxqt-policykit-agent")
+        // F5 (1.0-124) — A PELE MOCHA NO CINTO TAMBÉM: o nascimento do
+        // daemon veste o MESMO QSS da casa do autostart (o -style de
+        // arquivo do Qt — o diálogo de senha nasce escuro com o botão
+        // mauve; o arquivo ausente é a queda honesta do default)
+        let qss = "/usr/local/share/elite/polkit/elite-mocha.qss";
+        let mut cmd = Command::new("/usr/bin/lxqt-policykit-agent");
+        if std::path::Path::new(qss).exists() {
+            cmd.arg("-style").arg(qss);
+        }
+        match cmd
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())

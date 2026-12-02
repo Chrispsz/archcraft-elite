@@ -278,10 +278,16 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
         // o chão do rig de era (waybar + connman vivos, o resto limpo)
         let qq = "bash\nwaybar\nconnman\nfirefox\ncups\nsystem-config-printer\nsimple-scan\nsane-airscan\ngnome-disk-utility\n";
         let r = residuais_instalados(qq);
-        assert_eq!(r, vec!["waybar", "connman"], "só os fósseis da whitelist contam (na ordem da lei)");
-        // A TRAVA L-1 em carne: os ADOTADOS (packages.add E200 F3) JAMAIS
+        // F5 — a linha de impressão ENTRA nos fósseis esperados (saiu da
+        // dose: o rig de era carrega e o debloat despeja no upgrade)
+        assert_eq!(
+            r,
+            vec!["waybar", "connman", "cups", "system-config-printer", "simple-scan", "sane-airscan"],
+            "só os fósseis da whitelist contam (na ordem da lei)"
+        );
+        // A TRAVA L-1 em carne: os ADOTADOS da packages.add VIVA JAMAIS
         // são marcados — nem instalados eles entram na lista de réus
-        for adotado in ["cups", "system-config-printer", "simple-scan", "sane-airscan", "gnome-disk-utility"] {
+        for adotado in ["firefox", "iwgtk", "gufw", "gnome-disk-utility", "resources"] {
             assert!(
                 !RESIDUAIS_ESPERADOS.contains(&adotado),
                 "o adotado {adotado} não é residual (a trava L-1 no papel)"
@@ -842,7 +848,7 @@ pub fn veredito_fio_audio(
 /// gnome-disk-utility — packages.add E200 F3) NUNCA entram: a trava
 /// L-1 de código espelhada no papel (o dump não marca cidadão como
 /// fóssil). Sincronizada com o FORMA-FINAL §3a/§4.
-pub const RESIDUAIS_ESPERADOS: [&str; 11] = [
+pub const RESIDUAIS_ESPERADOS: [&str; 19] = [
     "waybar",
     "udiskie",
     "networkmanager",
@@ -854,6 +860,17 @@ pub const RESIDUAIS_ESPERADOS: [&str; 11] = [
     "xarchiver",
     "wpa_supplicant",
     "python-pywal",
+    // F5 (1.0-124) — A LINHA DE IMPRESSÃO/SCANNER na migração: saiu da
+    // dose e vira fóssil esperado nos rigs de era (o debloat despeja no
+    // upgrade — quem imprime instala sob demanda e sai da lista)
+    "cups",
+    "cups-filters",
+    "system-config-printer",
+    "simple-scan",
+    "sane",
+    "sane-airscan",
+    "colord-sane",
+    "python-pycups",
 ];
 
 /// 1.0-122 F3 (L-6) — os residuais INSTALADOS (a saída do `pacman -Qq`
@@ -1252,9 +1269,12 @@ mod tests_fase2 {
                             playing: true,
                             position_us: 0,
                             length_us: 0,
+                            can_previous: Some(true),
+                            can_next: Some(true),
                         }));
                         srv.send_to(id, &BusMsg::GameMode(elite_core::GameModeState {
                             active: true, game: Some("steam_app_413150".into()), gpu_performance: true,
+                            profile: elite_core::PowerProfile::Performance,
                         }));
                         srv.send_to(id, &BusMsg::Audio(elite_core::AudioState {
                             sink_volume: 40, sink_muted: false, source_muted: false, source_volume: 55,

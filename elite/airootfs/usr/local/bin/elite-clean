@@ -178,11 +178,19 @@ srun() {
 
 # E133 — O CONTADOR ÚNICO DO TOTAL (a fonte de cada número é o passo dele;
 # o fim soma e fala MiB E GB — o dono pediu 'em MB/GB').
+# F5 (1.0-124) — O TOTAL POR CATEGORIA (a diretriz da frente 5: o fim
+# da limpeza mostra a TABELA enxuta por categoria — o dono LÊ o que
+# saiu sem decodificar jargão de era; as chaves são palavras de gente).
 TOTAL_MIB=0
-add_mib() { # $1 = MiB medidos → soma no total e imprime quando > 0
+declare -A CAT_MIB=()
+add_mib() { # $1 = MiB medidos · $2 (opcional) = a categoria da tabela
   local m="${1:-0}"
+  local cat="${2:-}"
   [[ "$m" =~ ^[0-9]+$ ]] || m=0
   TOTAL_MIB=$((TOTAL_MIB + m))
+  if [ -n "$cat" ]; then
+    CAT_MIB["$cat"]=$(( ${CAT_MIB["$cat"]:-0} + m ))
+  fi
   [ "$m" -gt 0 ] && printf '     −%s MiB\n' "$m"
   return 0
 }
@@ -342,13 +350,13 @@ if srun journalctl --vacuum-time=7d --vacuum-size=100M >/dev/null 2>&1; then
   _jd=$((_jb - _ja)); [ "$_jd" -lt 0 ] && _jd=0
   echo "  journal: ${_jb} MiB → ${_ja} MiB"
   clog "journal: ${_jb}→${_ja} MiB (liberado ${_jd} MiB)"
-  add_mib "$_jd"
+  add_mib "$_jd" "Journal (logs do sistema)"
 else
   skipped "journalctl --vacuum (sudo indisponível?)"
   clog "journal: PULADO (sudo indisponível)"
 fi
 
-step "fase 1 · redundantes (E132; E147 — o BLUEMAN SAIU DA LISTA)"
+step "fase 1 · pacotes redundantes de era"
 # E147 — A CURA DO CONFLITO ESTRUTURAL (a evidência do dono: "há
 # conflito estrutural onde o rc.xml chama blueman-manager, enquanto o
 # elite-clean remove o pacote blueman do sistema" — o clique de
@@ -424,7 +432,7 @@ _vt="$(find /var/tmp -mindepth 1 -maxdepth 1 -mtime +7 2>/dev/null | head -50 ||
 if [ -n "$_vt" ]; then
   _vtm="$(printf '%s\n' "$_vt" | while IFS= read -r _p; do du -sm "$_p" 2>/dev/null | awk '{print $1}'; done | awk '{s+=$1} END{print s+0}')"
   srun find /var/tmp -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf {} + 2>/dev/null \
-    && { echo "  $(printf '%s\n' "$_vt" | wc -l | tr -d ' ') órfão(s) de /var/tmp apagado(s) ($_vtm MiB)"; clog "/var/tmp: apagados (${_vtm} MiB)"; add_mib "$_vtm"; }
+    && { echo "  $(printf '%s\n' "$_vt" | wc -l | tr -d ' ') órfão(s) de /var/tmp apagado(s) ($_vtm MiB)"; clog "/var/tmp: apagados (${_vtm} MiB)"; add_mib "$_vtm" "Cores velhas de /var/tmp"; }
 else
   echo "  nenhum órfão de /var/tmp (tudo com menos de 7 dias)"
   clog "/var/tmp: nenhum >7d"
@@ -436,7 +444,7 @@ if [ -d "$HOME/.cache/octopi" ]; then
   mib="${mib:-0}"
   rm -rf -- "$HOME/.cache/octopi"/* 2>/dev/null || true
   echo "  $mib MiB varridos (ícones/imports antigos — reconstroem no uso)"
-  add_mib "$mib"
+  add_mib "$mib" "Caches de gerenciadores"
 else
   echo "  (sem cache do octopi — nada a fazer)"
 fi
@@ -447,7 +455,7 @@ if [ -d "$HOME/.cache/yay" ]; then
   mib="${mib:-0}"
   rm -rf -- "$HOME/.cache/yay"/* 2>/dev/null || true
   echo "  $mib MiB varridos (fontes/pkgbuilds de builds passados — o próximo -S baixa de novo)"
-  add_mib "$mib"
+  add_mib "$mib" "Caches de gerenciadores"
 else
   echo "  (sem cache do yay — nada a fazer)"
 fi
@@ -460,18 +468,59 @@ clog "passo: cache do Brave iniciado (checa navegador vivo antes de tocar)"
 if pgrep -x brave >/dev/null 2>&1; then
   echo "  (Brave está ABERTO — pulado: feche o navegador e rode a limpeza de novo)"
   clog "Brave cache: PULADO (o navegador está vivo)"
-elif [ -d "$HOME/.cache/BraveSoftware" ]; then
-  mib="$(du -sm "$HOME/.cache/BraveSoftware" 2>/dev/null | awk '{print $1}')"
-  mib="${mib:-0}"
+elif compgen -G "$HOME/.cache/BraveSoftware/Brave-Browser/*/Cache" >/dev/null 2>&1 \
+   || compgen -G "$HOME/.cache/BraveSoftware/Brave-Browser/*/Code*Cache" >/dev/null 2>&1 \
+   || compgen -G "$HOME/.cache/BraveSoftware/Brave-Browser/*/GPUCache" >/dev/null 2>&1; then
+  # F5 — O NÚMERO É DO QUE SAIU (a auditoria do dump-123 flagrou o
+  # '1742 MiB avaliados' reportado DUAS vezes em 5s: o de era media o
+  # DIRETÓRIO INTEIRO mas só varria Cache/Code*Cache/GPUCache — o
+  # total liberado nascia INFLADO e o resumo notificado mentia para o
+  # dono; agora o du é POR CACHE varrido, o número é o espaço que
+  # REALMENTE voltou)
+  mib=0
+  for _bc in "$HOME/.cache/BraveSoftware"/Brave-Browser/*/Cache \
+             "$HOME/.cache/BraveSoftware"/Brave-Browser/*/Code*Cache \
+             "$HOME/.cache/BraveSoftware"/Brave-Browser/*/GPUCache; do
+    [ -d "$_bc" ] || continue
+    _bm="$(du -sm "$_bc" 2>/dev/null | awk '{print $1}')"
+    [[ "$_bm" =~ ^[0-9]+$ ]] && mib=$((mib + _bm))
+  done
   rm -rf -- "$HOME/.cache/BraveSoftware"/Brave-Browser/*/Cache \
             "$HOME/.cache/BraveSoftware"/Brave-Browser/*/Code*Cache \
             "$HOME/.cache/BraveSoftware"/Brave-Browser/*/GPUCache 2>/dev/null || true
-  echo "  $mib MiB avaliados (Cache/Code Cache/GPUCache varridos — o perfil intacto; reconstroem no uso)"
-  add_mib "$mib"
-  clog "Brave cache: varrido (${mib} MiB avaliados — só os caches regeneráveis)"
+  unset _bc _bm
+  echo "  $mib MiB de caches do navegador (o perfil fica intacto — reconstroem no uso)"
+  add_mib "$mib" "Caches de navegador"
+  clog "Brave cache: varrido (${mib} MiB medidos por cache — só os regeneráveis)"
 else
   echo "  (sem cache do Brave — nada a fazer)"
   clog "Brave cache: ausente"
+fi
+
+# F5 (1.0-124) — O FIREFOX É O NAVEGADOR DA CASA (a E199 F1 aposentou o
+# Brave de dose — o cache dele é o prêmio REAL do rig de hoje): a MESMA
+# régua de sempre — SÓ com o navegador fechado, SÓ o cache2
+# regenerável (senhas/histórico/extensões moram no perfil, NUNCA aqui)
+step "fase 1 · Firefox: cache do navegador da casa"
+clog "passo: cache do Firefox iniciado (checa navegador vivo antes de tocar)"
+if pgrep -x firefox >/dev/null 2>&1; then
+  echo "  (Firefox está ABERTO — pulado: feche o navegador e rode a limpeza de novo)"
+  clog "Firefox cache: PULADO (o navegador está vivo)"
+elif compgen -G "$HOME/.cache/mozilla/firefox/*/cache2" >/dev/null 2>&1; then
+  mib=0
+  for _fc in "$HOME/.cache/mozilla"/firefox/*/cache2; do
+    [ -d "$_fc" ] || continue
+    _fm="$(du -sm "$_fc" 2>/dev/null | awk '{print $1}')"
+    [[ "$_fm" =~ ^[0-9]+$ ]] && mib=$((mib + _fm))
+  done
+  rm -rf -- "$HOME/.cache/mozilla"/firefox/*/cache2 2>/dev/null || true
+  unset _fc _fm
+  echo "  $mib MiB de caches do navegador (o perfil fica intacto — reconstroem no uso)"
+  add_mib "$mib" "Caches de navegador"
+  clog "Firefox cache: varrido (${mib} MiB medidos por cache2)"
+else
+  echo "  (sem cache do Firefox — nada a fazer)"
+  clog "Firefox cache: ausente"
 fi
 
 step "fase 1 · lixeira do desktop"
@@ -509,7 +558,7 @@ for _l in "${XDG_CACHE_HOME:-$HOME/.cache}/elite/"*.log; do
 done
 if [ "$_podados" -gt 0 ]; then
   echo "  $_podados papel(is) da Elite podado(s) (bars/display/dock/… — os últimos 256 KiB ficam)"
-  clog "papéis: $_podados podado(s) para 256 KiB (a régua E36 na mão do dono — E139)"
+  clog "papéis: $_podados podado(s) para 256 KiB (a régua de rotação da casa)"
 else
   echo "  (nenhum papel da Elite passou do teto — a rotação do boot/dose segura)"
 fi
@@ -595,7 +644,8 @@ fi
 fase1
 if [ "$AUTO_SAFE" = 1 ]; then
   echo
-  echo "  --auto-safe: fase 2 (órfãos/flatpak/shaders) NÃO corre — a porta da automação não pergunta"
+  echo "  (a limpeza avançada — pacotes órfãos, runtimes de Flatpak e miniaturas —"
+  echo "   fica de fora neste modo automático; rode 'elite-clean menu' no terminal)"
   clog "--auto-safe: fase 2 pulada (sem prompts por desenho)"
 else
   if [[ -t 0 && -t 1 ]]; then
@@ -611,11 +661,23 @@ depois="$(cache_mib)"
 liberado=$(( antes - depois ))
 (( liberado < 0 )) && liberado=0
 TOTAL_MIB=$(( TOTAL_MIB + liberado ))
+CAT_MIB["Cache do pacman"]=$(( ${CAT_MIB["Cache do pacman"]:-0} + liberado ))
 _sem_fim=0
 clog "fim: cache do pacman ${antes}→${depois} MiB · TOTAL LIBERADO: ${TOTAL_MIB} MiB"
+# F5 (1.0-124) — O RESUMO É UMA TABELA POR CATEGORIA (a diretriz da
+# frente 5: 'uma tabela/lista enxuta por categoria e o total liberado' —
+# o dono LÊ o que saiu; o detalhe técnico de cada passo segue no passo
+# dele acima e o papel completo no clean.log de sempre)
 echo
-printf '✔ limpo. cache do pacman: %s MiB → %s MiB (liberado: %s MiB)\n' "$antes" "$depois" "$liberado"
-printf '✔ TOTAL LIBERADO (todas as fases): %s\n' "$(hum_gb "$TOTAL_MIB")"
+echo "✔ limpo — o que foi liberado:"
+for _cat in "Caches de navegador" "Cache do pacman" "Journal (logs do sistema)" \
+            "Lixeira do desktop" "Caches de gerenciadores" "Papéis da casa (logs)" \
+            "Core dumps" "Cores velhas de /var/tmp"; do
+  [ -n "${CAT_MIB[$_cat]:-}" ] || continue
+  printf '   · %-30s %s\n' "$_cat" "$(hum_gb "${CAT_MIB[$_cat]}")"
+done
+unset _cat
+printf '✔ TOTAL LIBERADO: %s\n' "$(hum_gb "$TOTAL_MIB")"
 printf '   (a fonte de cada número está no passo dele acima e no papel ~/.cache/elite/clean.log)\n'
 # 1.0-107 — O RESUMO REAL NA NOTÍFICAÇÃO (a diretriz §8: "exibir
 # notificações objetivas… com resumo real (…espaço liberado em MB/GB)"):

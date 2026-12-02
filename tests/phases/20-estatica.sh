@@ -90,7 +90,7 @@ PKG="elite/packages.add"
 # connman/cmst/iwgtk são AUR-only e o brave-origin aposentou na E199 —
 # a família de [extra]/[cachyos] veste a dose: pilha de rede nativa,
 # firewall, impressão por socket e as ferramentas dedicadas do menu)
-for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit ufw gufw cups cups-filters system-config-printer simple-scan sane-airscan file-roller resources gnome-disk-utility yay; do
+for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit ufw gufw file-roller resources gnome-disk-utility yay; do
     file_line_exact "packages.add: a ferramenta dedicada $p" "$PKG" "$p"
 done
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
@@ -106,7 +106,7 @@ file_line_exact "packages.remove: o hyprpolkitagent aposentado (o lxqt-policykit
 
 # ══ E200 F2/F3 — OS CONTRATOS DO FECHAMENTO (a reconciliação da       ══
 # ══ auditoria dos mirrors: zero esquizofrenia add∩remove, a suíte     ══
-# ══ completa presente, o cups por socket e os reis de era vedados)    ══
+# ══ completa presente e a impressão FORA da dose (F5 — sob demanda)  ══
 # ZERO INTERSEÇÃO add∩remove (a esquizofrenia que a porteira caça: um
 # nome NAS DUAS listas é a dose prometendo e removendo o mesmo pacote)
 _e200_inter=$(comm -12 <(grep -E '^[a-z0-9][a-z0-9._+-]*\+?-[0-9]' /dev/null 2>/dev/null; grep -E "^[a-z0-9][a-z0-9._+-]*$" "$PKG" | sort -u) \
@@ -125,9 +125,9 @@ file_exists "suíte E200: a regra polkit da rede (o networkctl sem senha no whee
 # os alvos importados precisam existir quando file_exists não cobre chaves — o ufw.conf é arquivo:
 [ -f "elite/airootfs/etc/ufw/ufw.conf" ] && t_ok "suíte E200: o ufw.conf da casa na árvore (ENABLED=yes — o interruptor do oneshot)" \
     || t_fail "suíte E200: o ufw.conf da casa na árvore" "inexistente: elite/airootfs/etc/ufw/ufw.conf"
-# CUPS POR SOCKET, NUNCA cups.service (0 MB em repouso — a forma final)
-file_has "customize E200: o cups.socket veste a NASCENÇA (socket activation — a impressora acorda na primeira página)" "elite/fragments/elite-customize.sh" 'sockets.target.wants/cups.socket'
-file_has "customize E200: o cups.service PROIBIDO no wants (NUNCA o daemon vivo de fábrica)" "elite/fragments/elite-customize.sh" 'rm -f /etc/systemd/system/multi-user.target.wants/cups.service'
+# F5 (1.0-124) — A IMPRESSÃO FORA DA DOSE INTEIRA (a diretriz da frente 5:
+# nem pacote, nem socket na nascença — quem imprime instala sob demanda)
+file_hasnt "customize F5: o cups.socket NÃO veste a nascença (a impressão é sob demanda)" "elite/fragments/elite-customize.sh" 'sockets.target.wants/cups.socket'
 # OS REIS DE ERA VEDADOS NO BOOT (connman/NM/wpa — um supplicant só: o iwd)
 file_has "customize E200: o connman.service FORA do wants da nascença (o fóssil de era nunca renasce no boot)" "elite/fragments/elite-customize.sh" 'for _e200_r in connman.service NetworkManager.service'
 # A POLÍTICA DO FIREWALL NA CARNE (deny incoming / allow outgoing)
@@ -153,7 +153,7 @@ if grep -q 'command="system-config-printer"' "elite/airootfs/etc/skel/.config/la
 else
     t_ok "menu F4: zero atalho Impressoras no cardápio rápido (o system-config-printer segue instalado — a gaveta lança)"
 fi
-file_has "menu E200: Scanner abre o simple-scan (a GUI de [extra] com o sane-airscan por trás)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="simple-scan"'
+file_hasnt "menu F5: o item Scanner SAIU (a linha de impressão é sob demanda — atalho morto é dívida)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'simple-scan'
 # O CRAFT-EXTRACT NUNCA MORRE POR DIÁLOGO (a pendência E199 fechada)
 file_has "bin E199 F4: o zenity é OPCIONAL no craft-extract (a extração sem diálogo corre com o log de sempre)" "$AIROOTFS/usr/local/bin/craft-extract" 'TEM_GUI=1'
 # A REDE NA BARRA FALA A LÍNGUA NOVA (iwctl/networkctl — o direito E200)
@@ -314,8 +314,8 @@ file_has "bar E200: o juízo do modo preferido veste o EstadoRede do bus (a prio
 file_has "bar E200: o tooltip da rede fala iface/rede/IP pelo EstadoRede publicado (a foto do daemon — zero censo local)" "crates/craft-bar-rs/src/state.rs" 'fn tooltip_rede'
 file_has "bar E195-b T2: o scroll do BLUETOOTH conecta/desconecta o ÚLTIMO PAREADO (toast único -r 9104 com o nome)" "crates/craft-bar-rs/src/ui.rs" 'fn troca_device_bluetooth'
 file_has "bar E195-b T2: o parser do device do bluetoothctl (o MAC e o nome — a porta dos testes do scroll)" "crates/craft-bar-rs/src/state.rs" 'fn primeiro_device'
-file_has "bar E195-b T2: o scroll do MODO DE JOGO alterna o PERFIL DE ENERGIA (powerprofilesctl quando disponível — toast único -r 9105)" "crates/craft-bar-rs/src/ui.rs" 'fn troca_perfil_energia'
-file_has "bar E195-b T2: o juízo do perfil oposto (performance ↔ balanced — o motor da CPU no MESMO assento do jogo)" "crates/craft-bar-rs/src/state.rs" 'fn perfil_oposto'
+file_has "bar F5: o scroll do MODO DE JOGO pede o PERFIL PELO FIO (BusReq::Profile — o daemon aplica no sysfs, ZERO powerprofilesctl)" "crates/craft-bar-rs/src/ui.rs" 'fn pede_perfil_energia'
+file_has "bar F5: o juízo do anel de perfis (Performance → Balanceado → Economia — o giro tem sentido)" "crates/craft-bar-rs/src/state.rs" 'fn perfil_passo'
 file_has "bar E195-b T2: o DIREITO do relógio COPIA data/hora (wl-copy + toast discreto — o clipboard sempre tem a hora)" "crates/craft-bar-rs/src/ui.rs" 'fn copia_relogio'
 file_has "bar E195-b T2: o scroll da MÍDIA com debounce de 300ms (a simetria dos 3 gestos — o eco da roda não pula faixa dupla)" "crates/craft-bar-rs/src/ui.rs" 'from_millis(300)'
 file_has "bar E195-b T2: o ganho do MIC no passo de 5% (a simetria com a saída — o 3% de era era meio-gesto)" "crates/craft-bar-rs/src/ui.rs" 'dy < 0.0, 5, "@DEFAULT_AUDIO_SOURCE@"'
@@ -327,7 +327,7 @@ file_has "docs E195-b T4: o núcleo puro da barra documentado em rustdoc (a lei 
 file_has "docs E195-b T4: a fundação documentada em rustdoc (os contratos que cruzam o bus.sock)" "crates/elite-core/src/lib.rs" '//! elite-core'
 file_has "net: o toggle de 1 clique do jogo veste o MESMO motor do CLI (governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
 file_has "bar E200 F2: o direito da rede alterna o MEIO SELECIONADO (wifi liga/desliga o RÁDIO pelo iwctl · ethernet o LINK pelo networkctl — a regra polkit 50 veste o wheel)" "crates/craft-bar-rs/src/ui.rs" 'fn alterna_rede(modo: NetMode, rede: EstadoRede)'
-file_has "bar: a sessão é O endereço único de Bloquear/Encerrar (o dedupe da diretriz)" "crates/craft-bar-rs/src/ui.rs" '("Encerrar sessão", &["craft-logout"][..])'
+file_has "bar: o Encerrar do cardápio veste o CRAFT-LOGOUT (a família cai em ordem — F5: assento próprio no grupo da sessão)" "crates/craft-bar-rs/src/ui.rs" 'linha_menu_bar("Encerrar sessão", &["craft-logout"][..], &menu)'
 file_has "bar: o ícone por NOME GTK (o glifo Nerd quebrado morre)" "crates/craft-bar-rs/src/ui.rs" 'audio-volume-high-symbolic'
 file_has "bar: o juízo do ícone de volume pelo estado (o núcleo nomeia)" "crates/craft-bar-rs/src/state.rs" 'audio-volume-muted-symbolic'
 file_hasnt "bar: o bgapps NÃO VOLTA (a ordem do dono: fora da interface e do código)" "crates/craft-bar-rs/src/ui.rs" 'craft-bgapps'
@@ -368,8 +368,11 @@ file_has "probe: o lock privado também no probe da sessão" "$AIROOTFS/usr/loca
 file_has "bar: a armadura RT (o 'real-time event N' não mata mais a barra)" "crates/craft-bar-rs/src/ui.rs" 'fn arma_rt'
 file_has "dock: a armadura RT (a instabilidade visual morre na classe)" "crates/craft-dock-rs/src/ui.rs" 'fn arma_rt'
 # o DONO ÚNICO do bus: o modo game vira CLIENTE publicante
-file_has "daemon: a publicação é broadcast do dono do bus (o game-notify publica pelo fio)" "crates/elite-daemon/src/nucleo.rs" 'e.bus.broadcast(msg)' 
-file_has "daemon: o CLI game-notify publica o QueryStatus REAL no bus (o pill acende no clique)" "crates/elite-daemon/src/main.rs" 'cli.publish(&elite_core::BusMsg::GameMode' 
+file_has "daemon: a publicação é broadcast do dono do bus (o fio do núcleo de sempre)" "crates/elite-daemon/src/nucleo.rs" 'e.bus.broadcast(msg)'
+# F5 (1.0-124) — o CLI do jogo manda o VERBO e lê a verdade (o game-notify
+# de era — um processo por clique — morreu com o modo externo)
+file_has "daemon F5: o CLI do jogo é a PORTA do verbo (elite-daemon game on|off|toggle|status)" "crates/elite-daemon/src/main.rs" 'Some("game") =>'
+file_hasnt "daemon F5: o game-notify de era MORREU (nenhum cli.publish de GameMode no main)" "crates/elite-daemon/src/main.rs" 'cli.publish(&elite_core::BusMsg::GameMode'
 file_has "bus: a publicação de cliente retransmitida (sem eco ao remetente)" "crates/elite-core/src/bus.rs" 'fn publish'
 # o craft-clean sobe como raiz de verdade (o pkexec na frente)
 file_has "tools: o pkexec na frente do elite-clean (a porta --as-root é de raiz)" "crates/craft-tools/src/lib.rs" '"pkexec".to_string()'
@@ -480,7 +483,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 123 (elite-system 1.0-123 F4 — o fechamento UX/UI: o modo de jogo acende o assento na barra e o direito da rede alveja a interface ATIVA com snapshot; o GRUB AMOLED puro sem wallpaper da área de trabalho; o menu enxuto com Monitor de Recursos no teto E136=20; a decoração global SSD migrada; o autostart fóssil pré-marcadores curado; o polkit único pelo comm truncado com o rc=127 do craft-root-gui morto pela causa-raiz; o FORMA-FINAL consolidado — lei E41 no MESMO commit)" "$BS" 'pkgrel=123'
+file_has "build.sh: o pkgrel da dose é 124 (elite-system 1.0-124 F5 — o modo de jogo no núcleo: AtomicBool + PowerProfile no fio + sysfs pelo elite-power + inibidor logind por fd; a mídia persistente com o Previous guardado e a trava de 500ms; a dock arrasta por prensão longa; a sessão ancorada com separador lógico; o pick vertical; o polkit de cara limpa com QSS Mocha e o env no papel do uid; a impressão fora da dose com migração; o GRUB padrão de fábrica; o keyring só cura quando o pacman-key falha — lei E41 no MESMO commit)" "$BS" 'pkgrel=124'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -590,7 +593,7 @@ file_line_exact "pkg E200 F2: o iwd de [extra] entra na ISO (o Supplicant Wi-Fi 
 file_line_exact "pkg E195: o NetworkManager sai da ISO INTEIRO (packages.remove com voz)" "elite/packages.remove" 'networkmanager'
 file_line_exact "pkg E195: o applet do NM sai junto" "elite/packages.remove" 'network-manager-applet'
 file_line_absent "pkg E200 F2: o iwgtk NÃO é removido (AUR-only pela auditoria: PORTA OPCIONAL via yay — a higiene nunca promete remover o que o dono pode querer)" "elite/packages.remove" 'iwgtk'
-file_has "depends E200 F2/F3: a pilha nativa + a suíte da forma final são depends= do elite-system (tudo na MESMA transação da dose — a reconciliação da auditoria dos mirrors)" ".ci/build.sh" 'btrfs-assistant iwd ufw gufw cups cups-filters system-config-printer'
+file_has "depends F5: a pilha nativa + a suíte da forma final são depends= SEM a linha de impressão (sob demanda — FORMA-FINAL §3)" ".ci/build.sh" 'btrfs-assistant iwd ufw gufw file-roller'
 file_has "container E195: o cinto do canal instala o connman (o nm-applet de era sai do container)" ".ci/build.sh" 'connman'
 file_hasnt "build E195: o network-manager-applet NÃO VOLTA no cinto do canal" ".ci/build.sh" 'network-manager-applet'
 # 1.0-108 — A EVIDÊNCIA DO RIG 1.0-107.3: o botão Aplicativos abria o
@@ -833,23 +836,22 @@ file_has "greeter: o kde_settings.conf do Bibata viaja no pacote" "$BS" '/usr/lo
 file_has "greeter: a dose entrega o cursor no /etc/sddm.conf.d (preservando o papel do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/sddm.conf.d/kde_settings.conf'
 # O TEMA GRUB DA CASA (F4/1.0-123 — o AMOLED PURO no boot: ISO, install e
 # dose; o git TEXT-ONLY: a barra viaja em base64, ZERO wallpaper):
-file_exists "grub: o theme.txt da casa existe no overlay" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt"
-file_exists "grub: a barra de seleção viaja em base64 (o git text-only)" "elite/airootfs/usr/share/grub/themes/archcraft/select_bar.png.b64"
-file_has "grub F4: o fundo é o AMOLED PURO #000000 (desktop-color — zero imagem)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'desktop-color: "#000000"'
-file_has "grub F4: a tipografia Catppuccin Mocha no boot (texto #cdd6f4)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'item_color = "#cdd6f4"'
-file_has "grub F4: o destaque/timeout mauve #cba6f7 (a paleta da casa)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'title-color: "#cba6f7"'
-file_has "grub: a barra de seleção #a855f7 segue (o roxo da casa no boot)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt" 'selected_item_pixmap_style = "select_bar.png"'
-file_has "grub: a ISO decodifica a barra (base64 — o git text-only)" "scripts/apply-overlay.sh" 'base64 -d'
-file_has "grub: a ISO materializa o tema no rootfs do live (unpackfs carrega)" "scripts/apply-overlay.sh" '$PROFILE/airootfs/usr/share/grub/themes/archcraft'
+# F5 (1.0-124) — O GRUB VESTE O PADRÃO DE FÁBRICA (a diretriz da frente 5:
+# "sem GRUB_THEME customizado estranho" — o tema de era saiu da árvore, da
+# ISO e do pacote; a MIGRAÇÃO dos rigs ceifa o fóssil e regenera o menu)
+file_absent "grub F5: o tema da casa MORREU no overlay (o menu é o upstream)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt"
+file_absent "grub F5: a barra de seleção base64 morreu junto (o git text-only segue)" "elite/airootfs/usr/share/grub/themes/archcraft/select_bar.png.b64"
+file_hasnt "grub F5: a ISO NÃO materializa tema nenhum (o menu de boot é o de fábrica)" "scripts/apply-overlay.sh" 'GRUBTHEME_SRC'
+file_hasnt "grub F5: o pacote NÃO carrega o mestre do tema (a cópia do theme.txt para o belt morreu)" "$BS" 'elite-system/files/usr/local/share/elite/grub/theme.txt'
 file_has "grub: o GRUB_DISTRIBUTOR da casa (os títulos batizados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_DISTRIBUTOR="Archcraft ELITE"'
-file_has "grub: o install-stage crava GRUB_THEME+DISTRIBUTOR no primeiro menu" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME='
-file_has "grub: o mestre do tema viaja no pacote (elite/grub)" "$BS" '/usr/local/share/elite/grub/theme.txt'
-file_has "grub: a ISO injeta o tema no menu de boot (apply-overlay)" "scripts/apply-overlay.sh" 'themes/archcraft/theme.txt'
-file_has "grub: a dose entrega em /usr/share E /boot/grub/themes" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/boot/grub/themes/archcraft'
-file_has "grub F4: a dose LIMPA o GRUB_BACKGROUND vivo (com backup — nenhum wallpaper declarado no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|'
-file_has "grub F4: a dose REMOVE o wallpaper fóssil dos temas vivos" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'rm -f "${_alvo}/wallpaper.png"'
-file_has "grub F4: a transação ceifa o wallpaper fóssil dos DOIS endereços" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'rm -f /usr/share/grub/themes/archcraft/wallpaper.png'
-file_has "grub F4: o install-stage não carrega wallpaper no primeiro menu" "$AIROOTFS/usr/local/bin/elite-install-stage" 'rm -f "${GRUBDIR}/themes/archcraft/wallpaper.png"'
+file_has "grub F5: o install-stage COMENTA o GRUB_THEME de era com backup (o primeiro menu nasce padrão)" "$AIROOTFS/usr/local/bin/elite-install-stage" 's|^GRUB_THEME=|#GRUB_THEME=|'
+file_has "grub F5: a dose COMENTA o GRUB_THEME dos rigs vivos (migração com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|^GRUB_THEME=|#GRUB_THEME=|'
+file_has "grub F5: a dose REMOVE o tema fóssil dos rigs (os DOIS endereços)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/boot/grub/themes/archcraft'
+file_has "grub F5: a dose LIMPA o GRUB_BACKGROUND vivo (com backup — nenhum wallpaper declarado no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|'
+file_has "grub F5: a transação ceifa o tema fóssil dos DOIS endereços" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'rm -rf "$_grub_fossil"'
+file_has "grub F5: a transação COMENTA o GRUB_THEME vivo (com backup — o post-upgrade re-roda o mkconfig)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 's|^GRUB_THEME=|#GRUB_THEME=|'
+file_has "grub: o REBUILD automático quando o GRUB vive (a lei E130 de sempre — o menu padrão vale no próximo boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub-mkconfig -o /boot/grub/grub.cfg'
+file_hasnt "grub F5: o tune NÃO toca no tema (os tokens de kernel seguem de sempre)" "$AIROOTFS/usr/local/bin/elite-tune" 'GRUB_THEME'
 # O DUMP SISTÊMICO (a ordem do dono: todos os subsistemas no papel curto):
 file_has "dump: o consumo GLOBAL (free -m parseado nos 6 campos)" "crates/craft-dump-rs/src/lib.rs" 'pub fn parse_free_m'
 file_has "dump: o zramctl vivo no papel" "crates/craft-dump-rs/src/main.rs" 'zramctl'
@@ -1010,7 +1012,7 @@ file_has "lock: o blur_passes=0 é LEI SEMPRE (nenhuma passada lenta antes do ma
 # craft-suspend quando o daemon está ausente):
 file_has "bar: o Suspender do cardápio veste o VERBO NATIVO (BusReq::Suspend — o login1 de verdade)" "crates/craft-bar-rs/src/ui.rs" 'cli.send_req(elite_core::BusReq::Suspend)'
 file_has "bar: o Suspender cai no craft-suspend quando o daemon falta (o MESMO caminho)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-suspend"]);'
-file_has "bar: o Encerrar do cardápio veste o CRAFT-LOGOUT (a família cai em ordem)" "crates/craft-bar-rs/src/ui.rs" '("Encerrar sessão", &["craft-logout"][..])'
+file_has "bar: o Encerrar do cardápio veste o CRAFT-LOGOUT (a família cai em ordem — F5: assento próprio no grupo da sessão)" "crates/craft-bar-rs/src/ui.rs" 'linha_menu_bar("Encerrar sessão", &["craft-logout"][..], &menu)'
 # 1.0-108 — O CRAFT-SUSPEND (a ordem do dono: a superfície do lock MAPEADA
 # antes do systemctl suspend):
 file_exists "suspend: o craft-suspend mora na casa" "$AIROOTFS/usr/local/bin/craft-suspend"
@@ -1126,7 +1128,7 @@ file_hasnt "game: o watch morreu com o automático (a varredura contínua é dí
 file_hasnt "game: o AUTO=1 morreu (o conf de era não é lido)" "$AIROOTFS/usr/local/bin/craft-game" 'AUTO='
 file_hasnt "game: o filtro WINE_HELPER_PATS morreu (a heurística de /proc é de era)" "$AIROOTFS/usr/local/bin/craft-game" 'WINE_HELPER_PATS'
 file_hasnt "game: o gm_whois morreu (a perícia de /proc do hook de era)" "$AIROOTFS/usr/local/bin/craft-game" 'gm_whois'
-file_has "game: o inibidor prende idle:sleep (bloqueio E suspensão na jogatina)" "$AIROOTFS/usr/local/bin/craft-game" '--what=idle:sleep'
+file_has "game F5: o inibidor é do DAEMON (idle:sleep por fd — o holder de bash morreu com o motor de era)" "crates/elite-daemon/src/game.rs" '"idle:sleep", "elite-daemon", "Modo de jogo ativo", "block"'
 file_has "game: o item do menu diz o estado (Ativar/Desativar conforme o momento)" "$AIROOTFS/usr/local/bin/craft-game" 'Desativar modo de jogo'
 file_hasnt "daemon: a varredura round() de /proc morreu (o scan é só o cliente GameMode)" "crates/elite-daemon/src/scan.rs" 'pub fn round'
 file_hasnt "game.ini: o hook start de era não aponta mais pro craft-game" "$AIROOTFS/etc/gamemode.ini" 'craft-game hook'
@@ -1193,7 +1195,7 @@ file_hasnt "menu: o rótulo longo Trava automática de era morre (16 caracteres 
 file_hasnt "bar: o rótulo longo Trava automática morre no menu da barra" "crates/craft-bar-rs/src/ui.rs" '"Trava automática"'
 file_has "css: o divisor sutil dos grupos da faixa na folha mestra (Mídia · Hardware · Sessão)" "crates/elite-core/assets/theme.css" '#barbox separator'
 file_has "bar: o divisor ENTRE mídia e hardware (a direita em BLOCOS)" "crates/craft-bar-rs/src/ui.rs" 'dir.append(&separa_grupo())'
-file_has "tools: o texto honesto do atualizador (sincronizando e verificando — a senha NUNCA foi daqui)" "crates/craft-tools/src/bin/craft-update.rs" 'sincronizando repositórios e verificando pacotes'
+file_has "tools F5: o texto honesto do atualizador (etapas numeradas — a senha NUNCA foi daqui)" "crates/craft-tools/src/bin/craft-update.rs" '1/3 · Sincronizando repositórios e verificando pacotes…'
 file_hasnt "tools: o texto mentiroso de era morre (a senha é do diálogo do polkit)" "crates/craft-tools/src/bin/craft-update.rs" 'digite sua senha para continuar'
 file_has "tools: o resumo dos pacotes ANTES de aplicar (pacman -Qu sem elevação)" "crates/craft-tools/src/bin/craft-update.rs" '"-Qu"'
 # ── 1.0-109 Etapa 2 — O PLAYER DE MÍDIA MINIMALISTA E REATIVO (a
@@ -1646,7 +1648,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 #      que o canal nunca entregou):
 file_has "build E197→E200: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'file-roller resources gnome-disk-utility'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
-file_has "ci E197→E200: a suíte NOVA NO CINTO dos DOIS ramos do preflight (a linha de install com recuo — não o depends)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw cups cups-filters'
+file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
 #      enganava o [ -f ] e o stamp de 24h prendia a cura para sempre):
 file_has "keys E197→E198: o LIMIAR de 1024 nos DOIS anéis no craft-fix-keys (o stub nunca passa por vivo — o .gpg de era era julgado pela existência)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '[ "$_kb_tam" -lt 1024 ] && [ "$_kb_g_tam" -lt 1024 ]'
@@ -1681,8 +1683,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F4: o banner 1.0-123 (a dose viva no papel da barra — o jogo acende o assento, o direito alveia a interface ATIVA)" "crates/craft-bar-rs/src/ui.rs" '1.0-123 — a barra EVENT-DRIVEN + F4'
-file_has "bar F4: o VERSION do corpo acompanha a dose (1.0.123)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.123"'
+file_has "bar F4→F5: o banner 1.0-124 (a dose viva no papel da barra — o jogo é o ESTADO do daemon, o perfil pede pelo FIO)" "crates/craft-bar-rs/src/ui.rs" '1.0-124 F5 — o jogo é o ESTADO do daemon'
+file_has "bar F4→F5: a VERSION da dose (1.0.124 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.124"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1713,7 +1715,7 @@ file_has "rede E201 F1: a porta única abre o iwgtk como PADRÃO (a Política A 
 
 # ── T3 — O MODO DE JOGO E O CALENDÁRIO HONESTOS ─────────────────────
 file_has "bar E198 T3: o clique do jogo PEDE PELO BUS (o estágio real volta pelo fio GameMode — o flip otimista de era mentia)" "crates/craft-bar-rs/src/ui.rs" 'pede_jogo(&bus, elite_core::GameCmd::Toggle)'
-file_has "bar E198 T3: o DIREITO desliga NA HORA (a promessa de era sem handler — um verbo, uma verdade)" "crates/craft-bar-rs/src/ui.rs" 'pede_jogo(&bus, elite_core::GameCmd::Off)'
+file_has "bar F5: o DIREITO alterna COMO o esquerdo (a diretriz da reescrita: clique esquerdo OU direito — um verbo, uma verdade)" "crates/craft-bar-rs/src/ui.rs" 'pede_jogo(&bus, elite_core::GameCmd::Toggle)'
 file_has "bar E198 T3: o fóssil do pill waybar MORREU na barra (a METADE do glifo duplo)" "crates/craft-bar-rs/src/ui.rs" 'O SIGRTMIN+8 MORREU'
 file_has "bar E198 T3: o parser do JSON de era sepultado COM VOZ (o eco do glifo Nerd que a fonte não tinha)" "crates/craft-bar-rs/src/state.rs" 'O JSON_TEXT DO WAYBAR MORREU COM O PILL'
 file_has "bar E198 T3: o calendário veste SÓ o botão do MEIO no gesture (o 1 é do clicked — o toggle duplo do capture morre)" "crates/craft-bar-rs/src/ui.rs" 'O ELSE DE ERA ENGOLIA O BOTÃO 1'
@@ -1833,20 +1835,22 @@ else
     t_fail "dose 1.0-120 F1: a whitelist completa no papel da migração" "faltando:$_e201_faltam2"
 fi
 unset _e201_deb _e201_faltam _e201_faltam2 _e201_p
-# a trava L-1 — os ADOTADOS da casa nunca são alvo (packages.add E200 F3):
-# a whitelist REAL do hook é extraída e cada adotado é procurado NELA
-_f1_lista="$(grep -A2 '_deb_legado=' "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null | tr -d '\\\n')"
-_f1_vazamentos=""
-for _f1_nunca in cups system-config-printer simple-scan sane-airscan gnome-disk-utility; do
-    case " $_f1_lista " in *" $_f1_nunca "*) _f1_vazamentos="$_f1_vazamentos $_f1_nunca" ;; esac
+# F5 (1.0-124) — A MIGRAÇÃO DA IMPRESSÃO: a linha ENTRA na whitelist do
+# debloat (os rigs da dose de era despejam no upgrade — a diretriz da
+# frente 5); o juízo é POR ALVO (o adotado vivo sai do alvo, o legado
+# segue — o gufw nunca segura o cups de era)
+_f1_lista="$(grep -A3 '_deb_legado=' "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null | sed 's/^[^=]*=//; s/"//g; s/\\//g' | tr '\n' ' ')"
+_f1_faltam=""
+for _f1_migra in cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups; do
+    case " $_f1_lista " in *" $_f1_migra "*) : ;; *) _f1_faltam="$_f1_faltam $_f1_migra" ;; esac
 done
-if [ -z "$_f1_vazamentos" ]; then
-    t_ok "hook F1: a trava L-1 — NENHUM adotado da packages.add na whitelist (cups/system-config-printer/simple-scan/sane-airscan/gnome-disk-utility AUSÊNCIA ABSOLUTA)"
+if [ -z "$_f1_faltam" ]; then
+    t_ok "hook F5: a linha de impressão INTEIRA na whitelist da migração (cups · filters · s-c-p · simple-scan · sane · airscan · colord-sane · pycups)"
 else
-    t_fail "hook F1: a trava L-1 — adotado na whitelist" "vazando:$_f1_vazamentos"
+    t_fail "hook F5: a linha de impressão na whitelist do debloat" "faltando:$_f1_faltam"
 fi
-unset _f1_lista _f1_vazamentos _f1_nunca
-file_has "hook F1: a trava L-1 em carne (adotado no alvo = a lista esvazia e o papel nomeia o porquê — o belt de código para quem editar a lista de olho fechado)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cidadão ADOTADO jamais sai (packages.add E200 F3)'
+unset _f1_lista _f1_faltam _f1_migra
+file_has "hook F5: a trava L-1 vira FILTRO por alvo (o adotado vivo nunca segura o legado — o gufw não trava o cups de era)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'packages.add vivo); fica'
 
 # ── F4a — O GUARD DE POSSE DO LOCK (o SIGTERM periódico morto) ─────────
 file_has "daemon E201 F4a: o julgamento PURO da ceifa (lock sem dono vivo E não-filho — o contrato do teste)" "crates/elite-daemon/src/supervise.rs" 'pub fn julga_ceifa'
@@ -2012,26 +2016,26 @@ file_has "dump F3: os RESIDUAIS da whitelist no papel (a trava L-1 espelhada na 
 file_has "dump F3: o filtro dos residuais (o pacman -Qq filtrado pela lista da casa)" "crates/craft-dump-rs/src/lib.rs" 'pub fn residuais_instalados'
 # a SINCRONIA das listas — os RESIDUAIS do craft-dump são a whitelist
 # REAL do elite-post-transaction (a fonte única): cada um PROCURADO nela
-_f3_wl="$(grep -A2 '_deb_legado=' "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null | sed 's/^[^=]*=//; s/"//g; s/\\//g' | tr '\n' ' ')"
+_f3_wl="$(grep -A3 '_deb_legado=' "$AIROOTFS/usr/local/bin/elite-post-transaction" 2>/dev/null | sed 's/^[^=]*=//; s/"//g; s/\\//g' | tr '\n' ' ')"
 _f3_faltam=""
-for _f3_r in waybar udiskie networkmanager networkmanager-openvpn nm-connection-editor brave-origin connman connman-gtk xarchiver wpa_supplicant python-pywal; do
+for _f3_r in waybar udiskie networkmanager networkmanager-openvpn nm-connection-editor brave-origin connman connman-gtk xarchiver wpa_supplicant python-pywal cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups; do
     case " $_f3_wl " in *" $_f3_r "*) ;; *) _f3_faltam="$_f3_faltam $_f3_r" ;; esac
 done
 if [ -z "$_f3_faltam" ]; then
-    t_ok "dump F3: a lista de RESIDUAIS é a whitelist REAL do hook (os 11 batem com o elite-post-transaction — a fonte única)"
+    t_ok "dump F5: a lista de RESIDUAIS é a whitelist REAL do hook (os 19 batem com o elite-post-transaction — a fonte única, a linha de impressão inclusa)"
 else
-    t_fail "dump F3: a lista de RESIDUAIS diverge da whitelist do hook" "faltando:$_f3_faltam"
+    t_fail "dump F5: a lista de RESIDUAIS diverge da whitelist do hook" "faltando:$_f3_faltam"
 fi
 unset _f3_wl _f3_faltam _f3_r
 # e os ADOTADOS da packages.add E200 F3 NUNCA vestem o papel de fóssil
 # (a trava L-1 espelhada: procurados na lista de residuais do dump)
 _f3_res="$(sed -n '/pub const RESIDUAIS_ESPERADOS/,/^];/p' crates/craft-dump-rs/src/lib.rs 2>/dev/null | tr -d '",' | tr '\n' ' ')"
 _f3_vaza=""
-for _f3_nunca in cups system-config-printer simple-scan sane-airscan gnome-disk-utility; do
+for _f3_nunca in firefox iwgtk gufw gnome-disk-utility resources; do
     case " $_f3_res " in *" $_f3_nunca "*) _f3_vaza="$_f3_vaza $_f3_nunca" ;; esac
 done
 if [ -z "$_f3_vaza" ]; then
-    t_ok "dump F3: a trava L-1 no papel — NENHUM adotado da packages.add na lista de residuais (a telemetria não marca cidadão como fóssil)"
+    t_ok "dump F3/F5: a trava L-1 no papel — NENHUM adotado da packages.add VIVA na lista de residuais (a telemetria não marca cidadão como fóssil)"
 else
     t_fail "dump F3: adotado na lista de residuais" "vazando:$_f3_vaza"
 fi
@@ -2111,10 +2115,10 @@ else
 fi
 
 # (e) O MODO DE JOGO E A REDE NA BARRA (a classe CSS ativa + os handlers)
-file_has "bar F4: o tooltip do jogo nasce do NÚCLEO PURO (tooltip_jogo)" "crates/craft-bar-rs/src/ui.rs" 'tooltip_jogo(false)'
-file_has "bar F4: o fio GameMode veste a classe on e o tooltip do núcleo" "crates/craft-bar-rs/src/ui.rs" 'veste_tooltip(&s.btn_game, tooltip_jogo(ativa))'
+file_has "bar F4→F5: o tooltip do jogo nasce do NÚCLEO PURO (tooltip_jogo com o PERFIL)" "crates/craft-bar-rs/src/ui.rs" 'tooltip_jogo(false, elite_core::PowerProfile::Balanced)'
+file_has "bar F4→F5: o fio GameMode veste a classe on e o tooltip com o perfil vivo" "crates/craft-bar-rs/src/ui.rs" 'veste_tooltip(&s.btn_game, &tooltip_jogo(ativa, perfil))'
 file_has "bar F4: a folha mestra acende o ASSENTO inteiro do gamebtn.on" "crates/elite-core/assets/theme.css" '#barbox #gamebtn.on {'
-file_has "bar F4: o daemon PUBLICA o GameMode após o verbo (o cinto do estado)" "crates/elite-daemon/src/nucleo.rs" 'pub_bus(&BusMsg::GameMode'
+file_has "bar F4→F5: o daemon PUBLICA o GameMode após o verbo (o cinto do estado — agora no game.rs)" "crates/elite-daemon/src/game.rs" 'pub_bus(&BusMsg::GameMode'
 file_has "bar F4: o alvo do direito nasce do NÚCLEO PURO (alvo_do_direito)" "crates/craft-bar-rs/src/ui.rs" 'let alvo = alvo_do_direito(modo, rede);'
 file_has "bar F4: o gesto do direito pede o SNAPSHOT (o ícone veste na hora)" "crates/craft-bar-rs/src/ui.rs" 'fn pede_snapshot'
 file_has "bar F4: o direito do wifi desliga o RÁDIO pelo iwctl (set-property Powered)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo])'
@@ -2126,6 +2130,80 @@ file_has "autostart F4: o juízo do fóssil PRÉ-MARCADORES no heal" "$AIROOTFS/
 file_has "root-gui F4: o DBUS_SESSION_BUS_ADDRESS viaja no pkexec (socket vivo)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'DBUS_SESSION_BUS_ADDRESS=$DBUS_ADDR'
 file_has "root-gui F4: o xhost com RETRY da credencial (a ponte do root)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'DISPLAY="$DISP" XAUTHORITY="$_xh_xa"'
 file_has "forma F4: o FORMA-FINAL.md consolida as frentes 1 a 4" "docs/FORMA-FINAL.md" 'F4 (1.0-123)'
+file_has "forma F5: o FORMA-FINAL.md consolida a frente 5 (o jogo no núcleo + o fechamento UX)" "docs/FORMA-FINAL.md" 'F5 (1.0-124)'
+
+# ══ F5 (1.0-124) — O MODO DE JOGO NO NÚCLEO · MÍDIA · MENUS · POLKIT ══
+#      (a frente 5 inteira: cada correção do dump-123 vira contrato —
+#      a regressão vira teste, a lei de sempre)
+
+# (a) O MODO DE JOGO É O ESTADO DO DAEMON (game.rs + elite-power + CLI)
+file_exists "jogo F5: o módulo game.rs existe (o estado mora no daemon)" "crates/elite-daemon/src/game.rs"
+file_has "jogo F5: o PLANO DE FORÇA puro (jogo ativo = performance/high; inativo = o perfil escolhido)" "crates/elite-daemon/src/game.rs" 'pub fn plano_de_forca'
+file_has "jogo F5: o INIBIDOR logind idle:sleep por fd (o kernel colhe no crash — zero holder de bash)" "crates/elite-daemon/src/game.rs" '"Inhibit"'
+file_has "jogo F5: o despacho do verbo Profile (o scroll da barra pede pelo fio)" "crates/elite-daemon/src/nucleo.rs" 'BusReq::Profile { to } => crate::game::perfil(to)'
+file_has "jogo F5: o boas-vindas veste o estado do NÚCLEO (o QueryStatus de era morreu)" "crates/elite-daemon/src/nucleo.rs" 'crate::game::estado()'
+file_has "jogo F5: o verbo do jogo veste o game.rs (o fork do craft-game morreu)" "crates/elite-daemon/src/nucleo.rs" 'BusReq::Game(verb) => crate::game::verbo(verb)'
+file_has "jogo F5: o contrato do perfil no fio (GameModeState.profile + PowerProfile)" "crates/elite-core/src/lib.rs" 'pub profile: PowerProfile'
+file_has "jogo F5: o verbo Profile no protocolo do bus" "crates/elite-core/src/lib.rs" 'Profile { to: PowerProfile }'
+file_exists "jogo F5: o AJUDANTE RAIZ elite-power existe (o escritor do sysfs)" "$AIROOTFS/usr/local/bin/elite-power"
+file_has "jogo F5: o elite-power só aceita plano FECHADO (governador/nível validados)" "$AIROOTFS/usr/local/bin/elite-power" 'performance|schedutil|powersave'
+file_has "jogo F5: o elite-power na regra 49-elite (pkexec sem senha, caminho EXATO)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite.rules" '"/usr/local/bin/elite-power"'
+file_has "jogo F5: o craft-game é CLIENTE do verbo (elite-daemon game — o motor de era morreu)" "$AIROOTFS/usr/local/bin/craft-game" 'elite-daemon game'
+file_has "jogo F5: a queda honesta do CLI veste o MESMO elite-power (sem daemon, o sysfs veste)" "$AIROOTFS/usr/local/bin/craft-game" 'pkexec /usr/local/bin/elite-power set'
+file_hasnt "jogo F5: a PORTA game-notify de era MORREU (nenhum Some(\"game-notify\") no main)" "crates/elite-daemon/src/main.rs" 'Some("game-notify")'
+file_hasnt "jogo F5: o powerprofilesctl MORREU da barra (o SEM_POWERPROFILESCTL do dump-123 — nenhum fork do CLI de era)" "crates/craft-bar-rs/src/ui.rs" 'um_longo("powerprofilesctl"'
+file_has "jogo F5: o anel de perfis caminhado pelo scroll (perfil_passo no uso)" "crates/craft-bar-rs/src/ui.rs" 'perfil_passo(perfil, dy < 0.0)'
+
+# (b) A MÍDIA PERSISTENTE (guardas no daemon + trava de faixa)
+file_has "mídia F5: o guarda do Previous puro (a primeira faixa é comida com a pílula intacta)" "crates/elite-daemon/src/mpris.rs" 'pub fn pode_voltar'
+file_has "mídia F5: o freio de faixa de 500ms puro (um giro = UMA faixa)" "crates/elite-daemon/src/mpris.rs" 'pub fn freio_de_faixa'
+file_has "mídia F5: o guarda vestido no cmd (o verbo é julgado ANTES do D-Bus)" "crates/elite-daemon/src/mpris.rs" 'if !pode_voltar(can_prev, pos)'
+file_has "mídia F5: os controles no contrato do fio (can_previous/can_next no MediaState)" "crates/elite-core/src/lib.rs" 'pub can_previous: Option<bool>'
+file_has "mídia F5: os controles preenchidos no estado (o fundido veste CanGoPrevious)" "crates/elite-daemon/src/mpris.rs" 'can_previous: raw.can_prev'
+file_has "mídia F5: a trava da BARRA sobe para 500ms por faixa (o eco da roda morre na barra OU no daemon)" "crates/craft-bar-rs/src/ui.rs" 'from_millis(500)'
+
+# (c) A DOCK: o arraste por prensão longa + a ordem no papel
+file_has "dock F5: a prensa longa de 1.6s arma o arraste (constante da casa)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTE_ARMA_MS: u64 = 1600'
+file_has "dock F5: o rastreador do arraste na pílula (motion em CAPTURA durante o grab)" "crates/craft-dock-rs/src/ui.rs" 'arraste_move(&st_rastreio, x)'
+file_has "dock F5: a troca de slot AO VIVO (reorder — o grab do gesto sobrevive)" "crates/craft-dock-rs/src/ui.rs" 'reorder_child_after(b, None::<&gtk::Button>)'
+file_has "dock F5: o modo de arraste veste as classes da folha mestra (arrastando/pulso)" "crates/elite-core/assets/theme.css" '#dockbox button.arrastando'
+file_has "dock F5: o pulso da pílula na folha mestra (a borda mauve acende no modo)" "crates/elite-core/assets/theme.css" '#dockbox.pulso'
+file_has "dock F5: a ordem nova salva no papel (reordena_linhas — a porta dos testes)" "crates/craft-dock-rs/src/main.rs" 'pub fn reordena_linhas'
+file_has "dock F5: o teste da ordem do arraste (a linha inteira viaja — hint/cauda)" "crates/craft-dock-rs/src/main.rs" 'fn f5_a_ordem_do_arraste_veste_as_linhas_inteiras'
+
+# (d) A SESSÃO ANCORADA + o pick vertical
+file_has "sessão F5: o separador lógico entre sessão e energia (o cardápio ⏻)" "crates/craft-bar-rs/src/ui.rs" 'O SEPARADOR LÓGICO (sessão'
+file_has "sessão F5: a ordem Bloquear · Encerrar · Suspender | Reiniciar · Desligar" "crates/craft-bar-rs/src/ui.rs" 'Bloquear tela · Encerrar sessão · Suspender'
+file_has "pick F5: a rolagem horizontal PROIBIDA (a lista é vertical de verdade)" "crates/craft-tools/src/bin/craft-pick.rs" 'set_hscrollbar_policy(gtk4::PolicyType::Never)'
+
+# (e) O POLKIT DE CARA LIMPA + o iwgtk + o logout
+file_exists "polkit F5: o QSS Catppuccin Mocha da casa existe" "$AIROOTFS/usr/local/share/elite/polkit/elite-mocha.qss"
+file_has "polkit F5: o agente nasce com o QSS da casa (-style de arquivo do Qt)" "$AIROOTFS/etc/skel/.config/labwc/autostart" '-style /usr/local/share/elite/polkit/elite-mocha.qss'
+file_has "polkit F5: o cinto do daemon nasce com o MESMO QSS (o respawn veste a pele)" "crates/elite-daemon/src/supervise.rs" 'elite-mocha.qss'
+file_exists "root F5: o braço raiz elite-root-gui existe (o env no papel do uid)" "$AIROOTFS/usr/local/bin/elite-root-gui"
+file_has "root F5: o alvo SOZINHO na linha do pkexec (o diálogo lê o programa, não a cadeia de env)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'elite-root-gui "$ALVO"'
+file_has "root F5: o papel do uid carrega o fio (root-gui.env, 0600)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'root-gui.env'
+file_has "root F5: o braço lê o papel com JUÍZO (só as chaves da casa — nada é sourced)" "$AIROOTFS/usr/local/bin/elite-root-gui" 'XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*'
+file_has "root F5: o braço na regra 49-elite (camada limpa autorizada pelo caminho exato)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite.rules" '"/usr/local/bin/elite-root-gui"'
+file_has "iwgtk F5: a folha GTK3 veste os switches Mocha (a paleta da casa no gerenciador de rede)" "$AIROOTFS/etc/skel/.config/gtk-3.0/gtk.css" 'switch:checked'
+file_has "iwgtk F5: o CSD guardado pelo gtk3-nocsd quando existe (a porta veste sozinha)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'libgtk3-nocsd.so.0'
+file_has "logout F5: os residuais gráficos ceifados com TERM (o .parentlock do Firefox morre)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra firefox'
+
+# (f) O KEYRING RÁPIDO + O DEBLOAT DA IMPRESSÃO + O CRAFT-UPDATE/CLEAN
+file_has "keyring F5: o portão pacman-key --list-keys (saúde = NADA a curar — os 15.7s do dump-123 morrem)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'pacman-key --list-keys'
+file_has "update F5: as etapas numeradas na dose do terminal (1/3 · 2/3 · 3/3)" "crates/craft-tools/src/bin/craft-update.rs" '1/3 · Sincronizando'
+file_has "update F5: o 'está atualizado' só fala DEPOIS da prova (pacman -Qu pós-motor)" "crates/craft-tools/src/bin/craft-update.rs" 'fn nada_pendente'
+file_has "clean F5: o resumo vira tabela por categoria" "$AIROOTFS/usr/local/bin/elite-clean" 'o que foi liberado:'
+file_has "clean F5: o número do cache é do que SAIU (o 'avaliados' inflado do dump-123 morre)" "$AIROOTFS/usr/local/bin/elite-clean" 'medidos por cache'
+file_has "clean F5: o cache do FIREFOX na faxina (o navegador da casa desde a E199 F1)" "$AIROOTFS/usr/local/bin/elite-clean" 'firefox/*/cache2'
+file_hasnt "clean F5: o jargão 'auto-safe' sai da cara do terminal" "$AIROOTFS/usr/local/bin/elite-clean" 'echo "  --auto-safe'
+
+# (g) A IMPRESSÃO FORA DA DOSE (packages · hook · menu · docs)
+file_line_absent "debloat F5: nenhum pacote cups como linha de packages.add (a linha é sob demanda)" "elite/packages.add" "cups"
+file_has "debloat F5: a linha INTEIRA no packages.remove (a ISO não carrega)" "elite/packages.remove" 'colord-sane'
+file_has "debloat F5: o README documenta a instalação sob demanda" "README.md" 'Impressão e scanner sob demanda'
+file_has "debloat F5: o FORMA-FINAL §3 fala o comando da linha sob demanda" "docs/FORMA-FINAL.md" 'pacman -S cups cups-filters system-config-printer simple-scan sane-airscan sane'
+file_hasnt "debloat F5: o cups.socket NÃO é reerguido na transação (o ENABLE de era morreu — a diretriz do dump-123)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cups.socket ENABLED'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

@@ -961,22 +961,11 @@ for _e200_r in connman.service NetworkManager.service wpa_supplicant.service Net
     rm -f "/etc/systemd/system/multi-user.target.wants/${_e200_r}" 2>/dev/null || true
 done
 unset _e200_r
-# E200 F3 — A IMPRESSÃO POR SOCKET (NUNCA cups.service — 0 MB em repouso:
-# o systemd ENGRAZA o daemon na primeira impressão e o mata no idle;
-# o resolved precisa do link do resolv.conf para os DNS da rede)
-if [ -e /usr/lib/systemd/system/cups.socket ] || [ -e /lib/systemd/system/cups.socket ]; then
-    _e200_cs=""
-    for _e200_p in /usr/lib/systemd/system/cups.socket /lib/systemd/system/cups.socket; do
-        [ -e "$_e200_p" ] && _e200_cs="$_e200_p" && break
-    done
-    if [ -n "$_e200_cs" ]; then
-        mkdir -p /etc/systemd/system/sockets.target.wants
-        ln -sfn "$_e200_cs" /etc/systemd/system/sockets.target.wants/cups.socket
-        rm -f /etc/systemd/system/multi-user.target.wants/cups.service 2>/dev/null || true
-        echo "E200: cups.socket ENABLED na nascença (socket activation — NUNCA cups.service)"
-    fi
-    unset _e200_cs _e200_p
-fi
+# F5 (1.0-124) — A IMPRESSÃO SAIU DA DOSE INTEIRA (a diretriz da
+# frente 5: o live e o instalado não carregam cups/sane — a linha de
+# impressão instala SOB DEMANDA pela FORMA-FINAL §3; o socket de
+# nascença de era morre JUNTO: nenhum cups.socket no wants da ISO,
+# nenhuma descoberta de impressora acordando serviço em repouso)
 # E200 F3 — O RESOLV.CONF DO RESOLVED (o systemd-resolved veste o DNS:
 # o stub 127.0.0.53 é o endereço canônico; o link idempotente cobre o
 # chão que o pacote veste por preset)

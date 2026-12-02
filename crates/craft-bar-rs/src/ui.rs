@@ -78,8 +78,8 @@
 use crate::state::{
     alvo_do_direito, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
     media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
-    parse_volume_wpctl, parse_wpctl_status, perfil_oposto, primeiro_device, relogio_ptbr,
-    tooltip_jogo, tooltip_rede, AlvoDireito, DispositivoAudio, EstadoRede, NetMode,
+    parse_volume_wpctl, parse_wpctl_status, primeiro_device, relogio_ptbr,
+    tooltip_jogo, tooltip_rede, perfil_passo, AlvoDireito, DispositivoAudio, EstadoRede, NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -163,8 +163,9 @@ enum Msg {
     Bt(Option<bool>),
     /// 2.0 — o estado MPRIS do bus (zero playerctl; o pill some sem mídia)
     Media(Option<MediaState>),
-    /// 2.0 — o modo de jogo pelo FIO (o SIGRTMIN+8 é o cinto)
-    BusGame(bool),
+    /// 2.0 → F5 (1.0-124) — o modo de jogo pelo FIO (o estado E o perfil
+    /// de energia chegam JOS NO mesmo quadro GameMode — o tooltip veste)
+    BusGame(bool, elite_core::PowerProfile),
     /// 2.0 — o handle do bus vivo (o Arc do cliente — os cliques pedem
     /// por ele; chega por mensagem porque o Rc da UI não cruza threads)
     Bus(std::sync::Arc<elite_core::bus::BusClient>),
@@ -247,6 +248,10 @@ struct State {
     /// 1.0-109 §2.1 — O CARDÁPIO DA SESSÃO na MESMA camada Overlay (o
     /// MenuButton/PopoverMenu de era morreu com o popover pendurado).
     menu_power: craft_tools::MenuCamada,
+    /// F5 (1.0-124) — O PERFIL DE ENERGIA vivo (o fio GameMode carrega o
+    /// perfil escolhido; o scroll do botão de jogo caminha no anel a
+    /// PARTIR dele — o estado é do daemon, a barra só guarda o eco)
+    perfil_energia: elite_core::PowerProfile,
 }
 
 // ── 1.0-110 T1 — A PONTE VIVA DA CASA (o canal que a glib 0.22 não ───
@@ -395,7 +400,7 @@ fn build(app: &gtk::Application) {
                                 }));
                             }
                             elite_core::BusMsg::GameMode(gm) => {
-                                entrega(Msg::BusGame(gm.active));
+                                entrega(Msg::BusGame(gm.active, gm.profile));
                             }
                             // 1.0-106 — o BlueZ do daemon (o Powered
                             // consultado no arranque + cada mudança): o
@@ -485,6 +490,7 @@ fn build(app: &gtk::Application) {
         bus_cli: Rc::new(RefCell::new(None)),
         menu_cal: craft_tools::MenuCamada::novo("craft-calendario"),
         menu_power: craft_tools::MenuCamada::novo("craft-sessao"),
+        perfil_energia: elite_core::PowerProfile::Balanced,
     }));
     // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
     registra_estado(&st);
@@ -666,7 +672,7 @@ fn build(app: &gtk::Application) {
         // estado de verdade logo depois — a perícia do dump-122 nomeou
         // o assento sem indicativo claro: agora o estado fala NA CARA)
         btn_game.set_visible(true);
-        btn_game.set_tooltip_text(Some(tooltip_jogo(false)));
+        btn_game.set_tooltip_text(Some(&tooltip_jogo(false, elite_core::PowerProfile::Balanced)));
         {
             let bus = st.borrow().bus_cli.clone();
             // E199 F2.1 — O DEBOUNCE DO CLIQUE (~300ms): a rajada
@@ -698,26 +704,30 @@ fn build(app: &gtk::Application) {
             });
         }
         {
-            // E198 T3 — O DIREITO DESLIGA NA HORA (o comentário de era
-            // prometia o gesto e NENHUM handler vestia — a bancada
-            // nomeou a promessa furada): o Off imediato pelo MESMO fio
-            // do toggle, um verbo, uma verdade
+            // F5 (1.0-124) — O DIREITO ALTERNA COMO O ESQUERDO (a diretriz
+            // da reescrita: clique esquerdo OU direito alternam
+            // ATOMICAMENTE o estado no daemon — o Off de dedo de era
+            // morre com o estado atômico: um verbo, uma verdade, o
+            // assento veste pelo fio no MESMO gesto)
             let bus = st.borrow().bus_cli.clone();
             clique_solto(&btn_game, move |botao| if botao == 3 {
                 if bus.borrow().is_some() {
-                    pede_jogo(&bus, elite_core::GameCmd::Off);
+                    pede_jogo(&bus, elite_core::GameCmd::Toggle);
                 } else {
-                    solta(&["craft-game", "off"]);
+                    solta(&["craft-game", "toggle"]);
                 }
             });
         }
         {
-            // E195-b T2 — O SCROLL DO MODO DE JOGO VESTE O PERFIL DE
-            // ENERGIA (a diretriz de simetria: performance ↔ balanced
-            // pelo powerprofilesctl QUANDO DISPONÍVEL — a GPU e o
-            // inibidor são do craft-game, o motor da CPU é daqui; o
-            // debounce de 350ms come o eco da roda, o toast único -r
-            // 9105 confirma o perfil)
+            // F5 (1.0-124) — O SCROLL TROCA O PERFIL PELO FIO DO DAEMON (a
+            // reescrita do modo de jogo: o perfil de energia é o estado do
+            // elite-daemon — o pedido viaja como BusReq::Profile, o
+            // governor de CPU e o DPM da GPU vestem NO sysfs pelo
+            // ajudante raiz da casa, ZERO powerprofilesctl — a perícia do
+            // dump-123 fotografou o SEM_POWERPROFILESCTL: o gesto de era
+            // nascia morto); o debounce de 350ms come o eco da roda e o
+            // toast único -r 9105 confirma o perfil novo
+            let st = st.clone();
             let ultimo = Rc::new(Cell::new(
                 std::time::Instant::now() - Duration::from_secs(10),
             ));
@@ -734,7 +744,15 @@ fn build(app: &gtk::Application) {
                     return; // o eco do MESMO gesto — o debounce come
                 }
                 ultimo.set(agora);
-                std::thread::spawn(troca_perfil_energia);
+                // o anel caminha a partir do perfil VIVO do estado (o
+                // giro tem SENTIDO: cima = próximo, baixo = anterior)
+                let (perfil, bus) = {
+                    let s = st.borrow();
+                    let cli = s.bus_cli.borrow().clone();
+                    (s.perfil_energia, cli)
+                };
+                let alvo = perfil_passo(perfil, dy < 0.0);
+                std::thread::spawn(move || pede_perfil_energia(bus.as_ref(), alvo));
             });
         }
         // E195 T5 — O GAMEPAD ENTRA NO GRUPO DO SISTEMA (a diretriz:
@@ -803,22 +821,25 @@ fn build(app: &gtk::Application) {
             // 1.0-109 §2.2 — O SCROLL COM DEBOUNCE (a diretriz: o gesto
             // do trackpad/roda dispara VÁRIOS eventos no mesmo toque —
             // sem o freio a faixa saltava em DOBRO; o Instant segura o
-            // segundo salto dentro da janela). E195-b T2 — a janela
-            // veste os 300ms da diretriz de simetria dos 3 gestos.
+            // segundo salto dentro da janela). F5 (1.0-124) — A TRAVA É
+            // DE 500ms POR FAIXA (a diretriz da reescrita da mídia: um
+            // giro do scroll muda EXATAMENTE UMA faixa — a janela subiu
+            // dos 300ms de era para casar o freio do daemon: o eco da
+            // roda morre na BARRA ou no DAEMON, nunca alcança o player).
             let ultimo = std::rc::Rc::new(std::cell::Cell::new(
                 std::time::Instant::now() - std::time::Duration::from_secs(10),
             ));
             // E196 A1 — O LIMIAR ANTES DO DEBOUNCE (o eco fracionário
             // do trackpad ~0.1 por evento NÃO é gesto — o entalhe ±1.0
-            // da roda é; o limiar é o PRIMEIRO portão, o debounce de
-            // 300ms o freio de sempre)
+            // da roda é; o limiar é o PRIMEIRO portão, a trava de
+            // 500ms por faixa é o freio de sempre)
             scroll(&btn_player, move |dy| {
                 if !dy_de_gesto(dy) {
                     return; // o eco fracionário do trackpad — o LIMIAR come
                 }
                 let agora = std::time::Instant::now();
-                if agora.duration_since(ultimo.get()) < std::time::Duration::from_millis(300) {
-                    return; // o eco do MESMO gesto — o debounce come
+                if agora.duration_since(ultimo.get()) < std::time::Duration::from_millis(500) {
+                    return; // o eco do MESMO gesto — a trava de faixa come
                 }
                 ultimo.set(agora);
                 // a diretriz: scroll para CIMA (dy<0) = PRÓXIMA faixa ·
@@ -1227,7 +1248,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-123 — a barra EVENT-DRIVEN + F4: o jogo acende o assento inteiro · o direito da rede alveja a interface ATIVA · 28px · a MESMA ilha escura da dock · \
+        "craft-bar-rs {VERSION} no ar (1.0-124 F5 — o jogo é o ESTADO do daemon: clique esquerdo OU direito alternam atomicamente · o scroll pede o perfil de energia pelo FIO (zero powerprofilesctl) · o Previous da primeira faixa é comido no daemon · a trava de faixa é 500ms · 28px · a MESMA ilha escura da dock · \
          TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
@@ -1520,12 +1541,19 @@ fn copia_relogio(texto: &str) {
     ]);
 }
 
-/// E195-b T2 — O SCROLL DO MODO DE JOGO VESTE O PERFIL DE ENERGIA (a
-/// diretriz: performance ↔ balanced pelo `powerprofilesctl` QUANDO
-/// DISPONÍVEL — a leitura do perfil atual é a foto do gesto; sem a
-/// ferramenta o toast discreto avisa e nada quebra).
-fn troca_perfil_energia() {
-    let Some(atual) = um_longo("powerprofilesctl", &["get"]) else {
+/// F5 (1.0-124) — O PEDIDO DE PERFIL PELO FIO (a reescrita do modo de
+/// jogo): o scroll do #gamebtn manda `BusReq::Profile` ao daemon — o
+/// governor de CPU e o DPM da GPU vestem no sysfs pelo ajudante raiz,
+/// o estado NOVO volta pelo GameMode no MESMO gesto (o tooltip veste o
+/// perfil na hora). Sem fio (barra órfã de daemon) o toast discreto
+/// avisa — a barra JAMAIS escreve no sysfs por conta própria.
+fn pede_perfil_energia(
+    bus: Option<&std::sync::Arc<elite_core::bus::BusClient>>,
+    alvo: elite_core::PowerProfile,
+) {
+    let ok = bus.map(|cli| cli.send_req(elite_core::BusReq::Profile { to: alvo }).is_some())
+        .unwrap_or(false);
+    if !ok {
         solta(&[
             "notify-send",
             "-a",
@@ -1535,12 +1563,16 @@ fn troca_perfil_energia() {
             "-t",
             "2500",
             "Perfil de energia",
-            "powerprofilesctl ausente — o perfil segue o de agora",
+            "o daemon da sessão está fora — o perfil segue o de agora",
         ]);
         return;
+    }
+    // o toast discreto de sempre (o estado oficial veste pelo fio)
+    let rotulo = match alvo {
+        elite_core::PowerProfile::Performance => "Performance",
+        elite_core::PowerProfile::Balanced => "Balanceado",
+        elite_core::PowerProfile::Economy => "Economia",
     };
-    let perfil = perfil_oposto(&atual);
-    solta(&["powerprofilesctl", "set", perfil]);
     solta(&[
         "notify-send",
         "-a",
@@ -1548,9 +1580,9 @@ fn troca_perfil_energia() {
         "-r",
         "9105",
         "-t",
-        "3000",
+        "2500",
         "Perfil de energia",
-        &format!("Perfil: {perfil}"),
+        &format!("Perfil: {rotulo}"),
     ]);
 }
 
@@ -1653,13 +1685,22 @@ fn monta_menu_sessao(st: &Rc<RefCell<State>>) -> gtk::Box {
         let sep = gtk::Separator::new(gtk::Orientation::Horizontal);
         corpo.append(&sep);
     }
+    // F5 (1.0-124) — O GRUPO DA SESSÃO PRIMEIRO (a diretriz da frente 5:
+    // a ordem consistente Bloquear tela · Encerrar sessão · Suspender,
+    // o separador lógico, e SÓ ENTÃO a energia Reiniciar · Desligar —
+    // as ações de SESSÃO cuidam da tela aberta, as de ENERGIA da
+    // máquina inteira: grupos separados por um divisor, nunca misturados)
     // o LOCK é a porta de sempre
     corpo.append(&linha_menu_bar("Bloquear tela", &["craft-lock"][..], &menu));
+    // o ENCERRAR ORDEIRO abre o grupo da sessão (a família cai em ordem
+    // antes do labwc --exit: daemon → superfícies → agentes)
+    corpo.append(&linha_menu_bar("Encerrar sessão", &["craft-logout"][..], &menu));
     // O SONO PELO VERBO NATIVO (o E188: o daemon trava DESACOPLADO,
     // espera a superfície do lock mapeada e chama o
     // org.freedesktop.login1.Manager.Suspend — o journalctl do logind
-    // registra a chamada de verdade); a queda honesta é o craft-suspend
-    // (o mesmo caminho vestido de CLI para o daemon ausente)
+    // registra a chamada); a queda honesta é o craft-suspend
+    // (o mesmo caminho vestido de CLI para o daemon ausente) — o sono
+    // é o ÚLTIMO do grupo da sessão (o que está na tela dorme junto)
     {
         let btn = gtk::Button::new();
         let rot = gtk::Label::new(Some("Suspender"));
@@ -1693,12 +1734,12 @@ fn monta_menu_sessao(st: &Rc<RefCell<State>>) -> gtk::Box {
         }
         corpo.append(&btn);
     }
+    // F5 — O SEPARADOR LÓGICO (sessão × energia: o divisor da folha
+    // mestra #menuwin separator de sempre — o mesmo divisor da dock)
+    corpo.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
     for (rotulo, argv) in [
         ("Reiniciar", &["systemctl", "reboot"][..]),
         ("Desligar", &["systemctl", "poweroff"][..]),
-        // o encerrar ORDEIRO (a família cai em ordem antes do labwc
-        // --exit: daemon → superfícies → agentes)
-        ("Encerrar sessão", &["craft-logout"][..]),
     ] {
         corpo.append(&linha_menu_bar(rotulo, argv, &menu));
     }
@@ -2036,7 +2077,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 }
             }
         }
-        Msg::BusGame(ativa) => {
+        Msg::BusGame(ativa, perfil) => {
             // E191 T2 — O ESTADO REAL VESTE O ASSENTO (o toggle de 1
             // clique: o botão vive SEMPRE — OFF ícone neutro, ON o .on
             // roxo da folha mestra — e o TOOLTIP carrega a verdade do
@@ -2049,14 +2090,17 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // tooltip nasce do NÚCLEO PURO tooltip_jogo — UM juízo, a
             // UI veste — 'Modo de jogo: ATIVO' vs 'Modo de jogo:
             // inativo', lê-se de longe)
-            let s = st.borrow_mut();
+            let mut s = st.borrow_mut();
+            // F5 — o perfil VIVO guarda no estado (o próximo scroll
+            // caminha no anel A PARTIR daqui) e o tooltip veste os dois
+            s.perfil_energia = perfil;
             s.btn_game.set_visible(true);
             if ativa {
                 s.btn_game.add_css_class("on");
             } else {
                 s.btn_game.remove_css_class("on");
             }
-            veste_tooltip(&s.btn_game, tooltip_jogo(ativa));
+            veste_tooltip(&s.btn_game, &tooltip_jogo(ativa, perfil));
         }
         Msg::Bus(cli) => {
             // o fio (re)nasceu: o handle fica com a UI para os pedidos

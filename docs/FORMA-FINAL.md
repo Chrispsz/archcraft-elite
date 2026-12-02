@@ -53,9 +53,9 @@
 | **Navegador** | `firefox` | extra | **Decisão fechada:** aposenta build/CI externo de Brave. |
 | **Pacotes / Partições** | `octopi` + `yay` · `gparted` | CachyOS / extra | GUI + AUR + particionamento via `craft-root-gui`. |
 | **Polkit / Chaveiro** | `lxqt-policykit` · `craft-fix-keys` | extra / próprio | Qt6 leve + cura idempotente do keyring. |
-| **Energia** | `logind` + `wake-guard` + `power-profiles-daemon` | extra / próprio | Suspend real + perfis. |
+| **Energia** | `logind` + `wake-guard` + `elite-power` (sysfs) | próprio | F5: perfis de energia e modo de jogo aplicados DIRETO no sysfs pelo daemon (zero `power-profiles-daemon`), inibidor logind por fd. |
 | **Firewall** | `ufw` + `gufw` | extra | **Reversão consciente de E14:** netfilter no kernel, `0 MB` RAM. |
-| **Impressora / Scanner** | `cups` (`cups.socket`) + `cups-filters` + `system-config-printer` + `simple-scan` (`sane-airscan`) | extra | **Reversão consciente de debloat:** socket activation, `0 MB` em repouso. |
+| **Impressora / Scanner** | — (sob demanda) | — | **F5: a linha saiu da dose** (o rig sem impressora carregava ~400 MB + socket acordando a cada transação). Instalação consciente: `sudo pacman -S cups cups-filters system-config-printer simple-scan sane-airscan sane`. |
 
 A matriz é **fechada**: pacote novo fora dela precisa provar por que
 nenhum item da linha não serve. A casa não mantém fork próprio do que o
@@ -95,16 +95,15 @@ o dono liga o lavd na mão quando o quiser).
 
 ## 4 · Reconciliação obrigatória de ISO
 
-A forma final **reverte remoções anteriores** que o uso real condenou:
-`ufw`, `gufw`, `cups` e `cups-filters` saem do bloco de debloat de era
-(**E14** em `elite/packages.remove:50-55,87` e a varredura
-`customize:497-508` do `elite/fragments/elite-customize.sh`) e voltam
-como cidadãos de `packages.add` — **a dose de aplicação deve editar
-`packages.add`, `packages.remove` e `customize` JUNTOS**: remover as
-quatro entradas de `packages.remove`, adicioná-las em `packages.add`
-(com `system-config-printer`, `simple-scan` e `sane-airscan`), e
-habilitar `ufw.service` + `cups.socket` no bloco `customize`. Editar um
-lado sem o outro é a esquizofrenia add∩remove que a porteira já caçou.
+A forma final **reverte remoções anteriores** que o uso real condenou
+(`ufw`/`gufw`, desde E200 F3) e **ratifica as que o uso real condenou de
+volta** (F5 · 1.0-124): a linha de impressão/scanner saiu da dose — o rig
+sem impressora carregava ~400 MB de pacotes + o `cups.socket` reerguido a
+cada transação (dump-123 fotografou os dois). **A dose de aplicação deve
+editar `packages.add`, `packages.remove`, o debloat do
+`elite-post-transaction` e o menu JUNTOS** — quem imprime instala sob
+demanda (seção 3). Editar um lado sem o outro é a esquizofrenia add∩remove
+que a porteira já caçou.
 
 ## 5 · Metas medidas e leis permanentes
 
@@ -183,9 +182,38 @@ régua aqui — nada delas se reverte sem justificativa escrita com prova:
     xhost com retry da credencial e alvo absoluto — o `rc=127` do
     dump-122 (agente inalcançável) morre pela causa-raiz.
 
+## 7 · F5 (1.0-124) — o modo de jogo no núcleo & o fechamento UX
+
+- **Modo de jogo é estado do daemon**: `elite-daemon/src/game.rs` —
+  AtomicBool + perfil de energia (`PowerProfile` no fio do bus: scroll
+  do botão pede `BusReq::Profile`), sysfs pelo ajudante raiz
+  `elite-power` (pkexec da regra 49-elite, caminho exato), **inibidor
+  logind `idle:sleep` por fd** (o kernel colhe no crash — zero holder
+  de bash). O `craft-game` é CLIENTE do verbo (`elite-daemon game …`);
+  o `game-notify` de era morreu com os 12 processos do dump-123.
+- **Mídia persistente**: o Previous na primeira faixa é COMIDO no
+  daemon (`CanGoPrevious`/`Position` no `MediaState`), a trava de
+  faixa é **500 ms** (um giro = uma faixa), a pílula só desce quando o
+  dono D-Bus fecha.
+- **Dock**: arraste por **prensão longa (~1,6 s)** — classe
+  `.arrastando` + pulso `.pulso` da pílula, troca de slot AO VIVO
+  (reorder, nunca recriação), a ordem nova salva no `dock-pins`.
+- **Sessão ancorada**: o popover ⏻ veste a ordem Bloquear · Encerrar ·
+  Suspender | separador | Reiniciar · Desligar; o menu da
+  Auto-suspensão é lista vertical (o scroll horizontal do craft-pick
+  morre pela política `Never`).
+- **Polkit de cara limpa**: o diálogo veste o QSS Catppuccin Mocha da
+  casa (`/usr/local/share/elite/polkit/elite-mocha.qss` no `-style` do
+  agente) e o `craft-root-gui` sobe o ALVO sozinho (o env da sessão
+  viaja no papel 0600 do uid — o braço raiz `elite-root-gui` lê com
+  juízo: só as chaves da casa atravessam, nada é sourced).
+- **Impressão/scanner fora da dose** (instalação sob demanda, seção 3);
+  **GRUB padrão de fábrica** (tema de era ceifado dos rigs pela dose);
+  **keyring só cura quando `pacman-key --list-keys` falha**.
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 4
-(1.0-119 → 1.0-123). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 5
+(1.0-119 → 1.0-124). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

@@ -22,10 +22,12 @@ fn main() {
         return; // a ajuda sai ANTES de qualquer elevação (lei E90)
     }
     let argv = craft_tools::args_atualizacao();
-    // 1.0-109 §2.3 — O TEXTO HONESTO DA ETAPA (a diretriz: o 'digite sua
-    // senha para continuar' de era MENTIA — a senha é do diálogo do
-    // polkit, o que roda ANTES é a sincronização e a verificação).
-    println!("ELITE · Atualização do Sistema — sincronizando repositórios e verificando pacotes");
+    // F5 (1.0-124) — AS ETAPAS NUMERADAS (a diretriz da frente 5: o dono
+    // LÊ onde a dose está — 1/3 sincroniza, 2/3 mostra os pacotes com
+    // versão antiga → nova, 3/3 aplica; o texto de era era UMA linha
+    // longa sem progresso nenhum).
+    println!("ELITE · Atualização do Sistema");
+    println!("  1/3 · Sincronizando repositórios e verificando pacotes…");
     // 1.0-109 §2.3 — O RESUMO DOS PACOTES ANTES DE APLICAR (a diretriz:
     // o dono VÊ o que a dose veste — o pacman -Qu do usuário lista o
     // que o db CORRENTE conhece; a sync de verdade é do motor
@@ -33,6 +35,7 @@ fn main() {
     // pacman = 'nada novo' — a casa sabe ler o silêncio; pacman
     // ausente = sem resumo, a dose segue).
     resumo_pacotes();
+    println!("  3/3 · Aplicando a atualização (a senha é do diálogo do sistema)…");
     // 1.0-108 — A GUARDA DO PKEXEC ÓRFÃO: o terminal que morrer no meio
     // (HUP/INT/TERM) leva o pkexec filho JUNTO — o diálogo branco do
     // polkit nunca mais fica travado na tela (ver craft_tools::corre_com_guarda)
@@ -43,7 +46,18 @@ fn main() {
     // fechada não é erro, é o dono mudando de ideia): nada na tela,
     // nada de pausa — o terminal fecha na hora, zero falso alarme.
     if rc == 0 {
-        println!("ELITE · o sistema está atualizado.");
+        // F5 — O 'ESTÁ ATUALIZADO' SÓ FALA DEPOIS DA PROVA (a diretriz:
+        // a saída de era jurava 'o sistema está atualizado' com pacotes
+        // PENDENTES na mesa — o rc 0 do motor não é veredito do repo;
+        // o pacman -Qu de DEPOIS é: vazio = atualizado de verdade,
+        // lista = os pendentes FALADOS na cara, com o caminho do papel)
+        if nada_pendente() {
+            println!("ELITE · o sistema está atualizado.");
+        } else {
+            println!("ELITE · a atualização terminou, mas estes pacotes seguem disponíveis:");
+            lista_pendentes();
+            println!("  (o motor pode ter segurado atualizações parciais — o papel mora em ~/.cache/elite/update.log)");
+        }
         pausa_enter();
     } else if rc == 126 || rc == 127 {
         // o exit 0 é a verdade do cancelamento (nada rodou, nada falhou —
@@ -72,12 +86,34 @@ fn resumo_pacotes() {
     let texto = String::from_utf8_lossy(&out.stdout);
     let linhas: Vec<&str> = texto.lines().filter(|l| !l.trim().is_empty()).collect();
     if linhas.is_empty() {
-        println!("ELITE · nenhum pacote novo no db corrente (o motor sincroniza antes de aplicar)");
+        println!("  2/3 · nenhum pacote novo no db corrente (o motor sincroniza antes de aplicar)");
         return;
     }
-    println!("ELITE · {} pacote(s) disponíveis no db corrente:", linhas.len());
+    // F5 — o N e as versões (antiga → nova) na etapa 2/3
+    println!("  2/3 · {} pacote(s) disponíveis (versão atual → nova):", linhas.len());
     for l in &linhas {
-        println!("  {l}");
+        println!("    {l}");
+    }
+}
+
+/// F5 (1.0-124) — A PROVA DO FIM: o pacman -Qu DEPOIS do motor (o rc 0
+/// não é veredito do repo — a leitura fresca é). Pacman ausente = a
+/// palavra de sempre (o rc do motor veste).
+fn nada_pendente() -> bool {
+    let Ok(out) = std::process::Command::new("pacman").arg("-Qu").output() else {
+        return true;
+    };
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .all(|l| l.trim().is_empty())
+}
+
+/// F5 — os pendentes FALADOS (a lista honesta de depois do motor).
+fn lista_pendentes() {
+    if let Ok(out) = std::process::Command::new("pacman").arg("-Qu").output() {
+        for l in String::from_utf8_lossy(&out.stdout).lines().filter(|l| !l.trim().is_empty()) {
+            println!("    {l}");
+        }
     }
 }
 

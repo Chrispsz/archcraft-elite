@@ -96,6 +96,15 @@ encerra craft-bar-rs craft-dock-rs
 #    agente desce com a família como os irmãos)
 encerra swaync swayosd-server lxqt-policykit- udiskie cliphist wl-paste swaybg
 
+# F5 (1.0-124) — 3½. OS APLICATIVOS GRÁFICOS RESIDUAIS (a diretriz da
+# frente 5: o Firefox (e os irmãos de janela pesada) que sobrevive ao
+# logout deixa o .parentlock do perfil PRESO no próximo login — o "Firefox
+# já está em execução, mas não responde" de toda sessão nova; a vassourada
+# é TERM com assentamento curto: o navegador de verdade TRATA o TERM e
+# solta o lock do perfil dele em vida — o KILL do cgroup de era deixava
+# o lock no chão para a sessão seguinte herdar)
+encerra firefox firefox-bin chromium brave chromium-browser gpartedbin iwgtk blueman-manager foot
+
 # 4. OS FÓSSEIS DO CHÃO (o relogin limpo de sempre: socket morto não
 #    atravessa sessão — a varredura do elite-daemon é o cinto, a daqui é
 #    a vassoura própria do logout)

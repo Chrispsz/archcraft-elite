@@ -227,9 +227,6 @@
     <item label="Discos">
       <action name="Execute" command="gnome-disks" />
     </item>
-    <item label="Scanner">
-      <action name="Execute" command="simple-scan" />
-    </item>
     <!-- E194 T8 — O CRAFT-PREFS SAI DA CASA (a diretriz da bancada: a
          crate, o bin e a porta morrem — o ajuste fino do ponteiro e do
          VRR vive no craft-display/elite-tune de sempre, sem janela

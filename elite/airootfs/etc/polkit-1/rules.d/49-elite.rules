@@ -14,7 +14,13 @@
 //   · /usr/local/bin/elite-update       — a porta canônica da dose;
 //   · /usr/local/bin/elite-clean        — o motor da limpeza (--as-root);
 //   · /usr/local/bin/elite-acpi-wakeup  — a varredura de gatilhos ACPI;
-//   · /usr/local/bin/craft-rollback     — o resgate do snapper.
+//   · /usr/local/bin/craft-rollback     — o resgate do snapper;
+//   · /usr/local/bin/elite-power  (F5 · 1.0-124) — o escritor do sysfs
+//     do modo de jogo/perfil de energia (o daemon chama NO clique —
+//     sem esta regra o toggle pediria senha a cada gesto);
+//   · /usr/local/bin/elite-root-gui (F5 · 1.0-124) — a cara LIMPA do
+//     pkexec gráfico (o env da sessão nasce do papel do uid — o diálogo
+//     mostra o alvo, não a cadeia de env de era).
 //
 // O grupo wheel É o juiz (sudo/pam_wheel já decidem quem é admin neste
 // rig; o polkit apenas RESPEITA a decisão — a casa não inventa grupo
@@ -32,7 +38,9 @@ polkit.addRule(function(action, subject) {
         "/usr/local/bin/elite-update",
         "/usr/local/bin/elite-clean",
         "/usr/local/bin/elite-acpi-wakeup",
-        "/usr/local/bin/craft-rollback"
+        "/usr/local/bin/craft-rollback",
+        "/usr/local/bin/elite-power",
+        "/usr/local/bin/elite-root-gui"
     ];
     if (action.id == "org.freedesktop.policykit.exec"
         && subject.isInGroup("wheel")

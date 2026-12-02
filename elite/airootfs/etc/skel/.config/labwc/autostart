@@ -107,9 +107,17 @@ fi
 #     alcançável). O nome truncado casa com o comm real do /proc; o
 #     elite-daemon session veste o CINTO logo depois (ceifa do órfão
 #     de sessão morta + nascimento de UM quando nenhum fica de pé).
+# F5 (1.0-124) — A PELE MOCHA DO AGENTE: o diálogo de senha veste o QSS
+# da casa (o Qt aceita ARQUIVO no -style — sem engine nova, sem pacote:
+# a paleta Catppuccin Mocha com o botão mauve de texto escuro legível;
+# o arquivo ausente é a queda honesta do default — nunca trava o agente)
 if command -v lxqt-policykit-agent >/dev/null 2>&1 \
     && ! pgrep -x lxqt-policykit- >/dev/null 2>&1; then
-    lxqt-policykit-agent >/dev/null 2>&1 &
+    if [ -r /usr/local/share/elite/polkit/elite-mocha.qss ]; then
+        lxqt-policykit-agent -style /usr/local/share/elite/polkit/elite-mocha.qss >/dev/null 2>&1 &
+    else
+        lxqt-policykit-agent >/dev/null 2>&1 &
+    fi
 fi
 
 # ── 6. O AUTOMOUNT É EVENTO DO DAEMON (E190 T4 — o udiskie APOSENTOU) ────

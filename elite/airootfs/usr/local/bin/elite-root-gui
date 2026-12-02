@@ -1,0 +1,88 @@
+#!/bin/sh
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-root-gui (F5 · 1.0-124) — O BRAÇO RAIZ DA CARA
+# LIMPA DO ROOT GRÁFICO
+# ═════════════════════════════════════════════════════════════════════════
+# A DIRETRIZ DA FRENTE 5: o diálogo do polkit de era exibia a CADEIA CRUA
+# de transporte ("/usr/bin/env XDG_RUNTIME_DIR=/run/user/1000 … gparted"
+# — env é MECANISMO, não mensagem). O craft-root-gui agora escreve o fio
+# da sessão no PAPEL do uid (root-gui.env, 0600, dono do uid que pediu) e
+# sobe ESTE binário pelo pkexec com o ALVO SOZINHO na linha — o diálogo
+# lê o programa que o dono escolheu, e AQUI o fio veste o alvo.
+#
+# A SEGURANÇA é o desenho (a regra 49-elite autoriza o caminho EXATO —
+# fora dela o polkit pergunta como sempre):
+#   · o papel é LIDO com juízo: SÓ as chaves da casa atravessam (DISPLAY,
+#     XAUTHORITY, WAYLAND_DISPLAY, DBUS_SESSION_BUS_ADDRESS, XDG_*,
+#     GDK_BACKEND) — o root NUNCA executa linha nenhuma do arquivo (nenhum
+#     source, nenhum eval: o papel é do dono, o juízo é do root);
+#   · o papel só veste se o DONO do arquivo é o uid que pediu (stat %u ==
+#     PKEXEC_UID — a palavra do pkexec sobre quem chamou);
+#   · o alvo é executado por CAMINHO ABSOLUTO e o loop é recusado na porta.
+#
+# uso (interno): pkexec /usr/local/bin/elite-root-gui <alvo> [args…]
+# ═════════════════════════════════════════════════════════════════════════
+set -u
+
+case "${1:-}" in
+    -h|--help|uso)
+        printf '%s\n' \
+            'uso: elite-root-gui <alvo> [args…] — o braço raiz do craft-root-gui' \
+            '  (o fio da sessão nasce do papel root-gui.env do uid que pediu;' \
+            '  o diálogo do polkit lê o alvo, nunca a cadeia de env de era)'
+        exit 0
+        ;;
+esac
+
+if [ "$(id -u)" -ne 0 ]; then
+    printf 'elite-root-gui: é o braço raiz do craft-root-gui (sobe pelo pkexec da regra 49-elite)\n' >&2
+    exit 1
+fi
+if [ $# -lt 1 ]; then
+    printf 'elite-root-gui: falta o alvo absoluto (ver --help)\n' >&2
+    exit 2
+fi
+ALVO="$1"
+shift
+
+# o loop morre na porta (o alvo nunca é o próprio braço da casa)
+case "$ALVO" in
+    /usr/local/bin/elite-root-gui|/usr/local/bin/craft-root-gui|/usr/local/bin/elite-gparted)
+        printf 'elite-root-gui: o alvo resolveu para o próprio braço — loop recusado\n' >&2
+        exit 1
+        ;;
+esac
+if [ ! -x "$ALVO" ]; then
+    printf 'elite-root-gui: o alvo "%s" não existe — instale-o primeiro\n' "$ALVO" >&2
+    exit 127
+fi
+
+# ── O PAPEL DO UID QUE PEDIU (o PKEXEC_UID é a palavra do pkexec) ──────────
+# só veste o arquivo cujo DONO é quem chamou (stat %u == PKEXEC_UID): o
+# uid não forja o fio de outro usuário, e o root nunca executa linha
+# nenhuma — as chaves LIDAS vestem o alvo pelo `env`, um argumento por
+# variável (juízo fechado: SÓ as chaves da casa atravessam, nada é
+# sourced, nada é avaliado).
+ENV_PAR=""
+if [ -n "${PKEXEC_UID:-}" ]; then
+    ENVF="/run/user/$PKEXEC_UID/elite/root-gui.env"
+    if [ -f "$ENVF" ] \
+       && [ "$(stat -c %u "$ENVF" 2>/dev/null || echo x)" = "$PKEXEC_UID" ]; then
+        while IFS= read -r linha || [ -n "$linha" ]; do
+            case "$linha" in
+                DISPLAY=*|XAUTHORITY=*|WAYLAND_DISPLAY=*|DBUS_SESSION_BUS_ADDRESS=*|XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*)
+                    ENV_PAR="$ENV_PAR $linha"
+                    ;;
+                GDK_BACKEND=*) : ;;  # a GDK veste de LEI abaixo, não do papel
+                *) : ;;  # chave fora da casa: silêncio, nunca atravessa
+            esac
+        done < "$ENVF"
+    fi
+fi
+
+# a GDK da ponte XWayland de sempre (a lei E192 — a GTK do root no
+# wayland-0 0700 é a morte documentada; o WAYLAND_DISPLAY do papel é o
+# filo do Qt, que prefere o nativo quando o plugin existe): o `env` veste
+# o alvo com o fio inteiro NUMA só respirada
+# shellcheck disable=SC2086  # ENV_PAR são pares KEY=VALUE já julgados
+exec env $ENV_PAR GDK_BACKEND=x11 "$ALVO" "$@"

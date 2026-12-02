@@ -27,9 +27,22 @@ uso() {
 }
 case "${1:-}" in -h|--help|uso) uso ;; esac
 
+# F5 (1.0-124) — O CSD REBELDE DO IWGTK MORRE QUANDO A CASA TEM A ARMA:
+# o iwgtk desenha a própria headerbar (CSD) e IGNORA o hint
+# serverDecoration do rc.xml — o gtk3-nocsd é a ferramenta da comunidade
+# para devolver a decoração ao compositor; o pacote não viaja na dose
+# (a curadoria F1 de era o julgou nicho) — QUANDO o dono o instala, a
+# porta veste SOZINHA (LD_PRELOAD guardado pela existência; sem ele a
+# janela segue CSD de sempre — a queda honesta, nunca o silêncio).
 if command -v iwgtk >/dev/null 2>&1; then
+    for _nocsd in /usr/lib/gtk3-nocsd/libgtk3-nocsd.so.0 /usr/lib64/gtk3-nocsd/libgtk3-nocsd.so.0; do
+        if [ -e "$_nocsd" ]; then
+            LD_PRELOAD="$_nocsd${LD_PRELOAD:+:$LD_PRELOAD}" exec iwgtk
+        fi
+    done
     exec iwgtk
 fi
+unset _nocsd
 # a queda honesta: o CLI OFICIAL do iwd no terminal da casa
 if command -v foot >/dev/null 2>&1 && command -v iwctl >/dev/null 2>&1; then
     exec foot -T Redes -e iwctl

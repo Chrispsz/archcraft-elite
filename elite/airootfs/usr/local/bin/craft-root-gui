@@ -257,34 +257,50 @@ if [ -n "$WAYL" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] \
    && [ ! -S "$XDG_RUNTIME_DIR/$WAYL" ]; then
     WAYL=""
 fi
-set -- "$ALVO" "$@"
-[ -n "$XA" ]                   && set -- "XAUTHORITY=$XA" "$@"
-[ -n "$DISP" ]                 && set -- "DISPLAY=$DISP" "$@"
-[ -n "$WAYL" ]                 && set -- "WAYLAND_DISPLAY=$WAYL" "$@"
-# F4 (1.0-123) — O BUS DA SESSÃO VIAJA INTEIRO (a perícia do rc=127 do
-# dump-122: o pkexec entrega o env LIMPO e o DBUS_SESSION_BUS_ADDRESS
-# faltava — apps root que falam D-Bus nasciam SURDOS na sessão; o
-# endereço só entra com o SOCKET VIVO no runtime, a MESMA régua do
-# WAYLAND_DISPLAY: o nome sozinho não é prova, o socket no chão é)
+# ── F5 (1.0-124) — O ENV NO PAPEL DO UID, O ALVO SOZINHO NA LINHA ─────────
+# (a diretriz da frente 5: o diálogo do polkit lê o PROGRAMA, não a
+# cadeia de env crua de era — "/usr/bin/env XDG_RUNTIME_DIR=… gparted"
+# era MECANISMO vestido de mensagem). As variáveis da sessão caem num
+# papel 0600 do DONO no runtime dele; o braço raiz elite-root-gui lê o
+# papel com juízo (SÓ as chaves da casa atravessam — o root nunca
+# executa linha nenhuma do arquivo) e veste o alvo.
 DBUS_ADDR="${DBUS_SESSION_BUS_ADDRESS:-}"
 if [ -n "$DBUS_ADDR" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] \
    && [ "${DBUS_ADDR#unix:path=}" != "$DBUS_ADDR" ] \
    && [ ! -S "${DBUS_ADDR#unix:path=}" ]; then
     DBUS_ADDR=""
 fi
-[ -n "$DBUS_ADDR" ]            && set -- "DBUS_SESSION_BUS_ADDRESS=$DBUS_ADDR" "$@"
-set -- "GDK_BACKEND=x11" "$@"
-[ -n "${XDG_SESSION_TYPE:-}" ] && set -- "XDG_SESSION_TYPE=$XDG_SESSION_TYPE" "$@"
-[ -n "${XDG_RUNTIME_DIR:-}" ]  && set -- "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "$@"
-set -- env "$@"
-unset DBUS_ADDR
+# o PAPEL do fio (uma linha KEY=VALUE por variável viva; a GDK da ponte
+# XWayland de sempre viaja de lei — a GDK do root no wayland-0 0700 é
+# a morte documentada da E192)
+ENV_LINHAS="GDK_BACKEND=x11
+"
+[ -n "$XA" ] && ENV_LINHAS="${ENV_LINHAS}XAUTHORITY=$XA
+"
+[ -n "$DISP" ] && ENV_LINHAS="${ENV_LINHAS}DISPLAY=$DISP
+"
+[ -n "$WAYL" ] && ENV_LINHAS="${ENV_LINHAS}WAYLAND_DISPLAY=$WAYL
+"
+[ -n "$DBUS_ADDR" ] && ENV_LINHAS="${ENV_LINHAS}DBUS_SESSION_BUS_ADDRESS=$DBUS_ADDR
+"
+[ -n "${XDG_SESSION_TYPE:-}" ] && ENV_LINHAS="${ENV_LINHAS}XDG_SESSION_TYPE=$XDG_SESSION_TYPE
+"
+[ -n "${XDG_RUNTIME_DIR:-}" ] && ENV_LINHAS="${ENV_LINHAS}XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR
+"
+RUN_ELITE="${XDG_RUNTIME_DIR:-/run/user/$(id -u 2>/dev/null || echo 0)}/elite"
+mkdir -p "$RUN_ELITE" 2>/dev/null || true
+ENVF="$RUN_ELITE/root-gui.env"
+printf '%s' "$ENV_LINHAS" > "$ENVF" 2>/dev/null || true
+chmod 600 "$ENVF" 2>/dev/null || true
+unset DBUS_ADDR ENV_LINHAS RUN_ELITE
 
-# ── A CHAMADA: ESPERA o rc — o clique nunca é mudo (feedback só no erro
-# REAL; 126 = o dono fechou o diálogo = escolha, silêncio — E150). O
-# stderr do root cai num mktemp do usuário (o root escreve, o dono lê).
+# ── A CHAMADA: o ALVO SOZINHO na linha do pkexec (o braço raiz veste o
+# env do papel) — ESPERA o rc: o clique nunca é mudo (feedback só no
+# erro REAL; 126 = o dono fechou o diálogo = escolha, silêncio — E150).
+# O stderr do root cai num mktemp do usuário (o root escreve, o dono lê).
 errf="$(mktemp "${TMPDIR:-/tmp}/elite-root-gui.XXXXXX" 2>/dev/null)" || errf=/dev/null
 rc=0
-"$PKEXEC_BIN" "$@" 2>"$errf" || rc=$?
+"$PKEXEC_BIN" /usr/local/bin/elite-root-gui "$ALVO" "$@" 2>"$errf" || rc=$?
 if [ "$rc" -ne 0 ] && [ "$rc" -ne 126 ]; then
     motivo="terminou com erro (rc=$rc)"
     [ "$rc" -eq 127 ] && motivo="a senha foi recusada ou a autorização foi negada — tente de novo"

@@ -479,7 +479,7 @@ impl BusClient {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{BusMsg, BusReq, GameModeState, WindowInfo};
+    use crate::{BusMsg, BusReq, GameModeState, PowerProfile, WindowInfo};
     use std::path::PathBuf;
 
     fn tmpdir(tag: &str) -> PathBuf {
@@ -542,6 +542,7 @@ mod tests {
             active: true,
             game: Some("steam_app_413150".into()),
             gpu_performance: true,
+            profile: PowerProfile::Performance,
         }));
         for rx in [&rx_bar, &rx_dock] {
             let msg = rx.recv_timeout(Duration::from_secs(2)).unwrap();
@@ -600,6 +601,7 @@ mod tests {
             active: true,
             game: None,
             gpu_performance: true,
+            profile: PowerProfile::Performance,
         })));
         let msg = rx_bar.recv_timeout(Duration::from_secs(2)).expect("a publicação não alcançou a barra");
         match msg {
@@ -726,6 +728,8 @@ mod tests {
             artist: None,
             playing: false,
             position_us: 0,
+            can_previous: None,
+            can_next: None,
     length_us: 0,
 }));
         assert!(rx_bar.recv_timeout(Duration::from_secs(2)).is_ok());

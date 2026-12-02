@@ -306,9 +306,108 @@ fn uid_do_procfs() -> u32 {
         .unwrap_or(1000)
 }
 
+/// F5 (1.0-124) — A ORDEM NOVA DO PAPEL (função PURA, a porta dos
+/// testes): as linhas do dock-pins vestem a ordem da PÍLULA (cada linha
+/// de pin reemitida INTEIRA — o hint da 2ª coluna e o comentário de
+/// cauda sobrevivem à mudança de posição); as linhas que não são pins
+/// (comentários soltos, ids fora da pílula) seguem no fim. None quando
+/// NENHUM id casa (nada a reescrever — o unpin do dono chegou antes).
+#[cfg(any(test, feature = "gui"))]
+pub fn reordena_linhas(txt: &str, ids: &[String]) -> Option<String> {
+    // as linhas classificadas: (é pin?, primeiro token, linha inteira)
+    let mut linhas: Vec<(bool, String, String)> = Vec::new();
+    for linha in txt.lines() {
+        let t = linha.trim();
+        let primeira = t.split_whitespace().next().unwrap_or("").to_string();
+        let eh_pin = !primeira.is_empty() && ids.contains(&primeira);
+        linhas.push((eh_pin, primeira, linha.to_string()));
+    }
+    if !linhas.iter().any(|(eh, _, _)| *eh) {
+        return None; // nenhum pin casou — o papel não é nosso
+    }
+    let mut out = String::new();
+    // os pins na ORDEM NOVA da pílula (a linha ORIGINAL viaja inteira)
+    for id in ids {
+        if let Some((_, _, linha)) = linhas.iter().find(|(eh, i, _)| *eh && i == id) {
+            out.push_str(linha);
+            out.push('\n');
+        }
+    }
+    // o resto (comentários, ids fora da pílula) segue depois
+    for (eh, _, linha) in &linhas {
+        if !eh {
+            out.push_str(linha);
+            out.push('\n');
+        }
+    }
+    Some(out)
+}
+
+/// F5 — A ESCRITA ATÔMICA da ordem nova (tmp+rename no MESMO dir — a
+/// energia cortada nunca deixa meio papel). Devolve true se vestiu.
+#[cfg(any(test, feature = "gui"))]
+pub fn pins_reordena(ids: &[String]) -> bool {
+    let path = pins_path();
+    let Ok(txt) = std::fs::read_to_string(&path) else {
+        return false;
+    };
+    let Some(out) = reordena_linhas(&txt, ids) else {
+        return false;
+    };
+    let tmp = path.with_extension("elite-tmp");
+    std::fs::write(&tmp, out.as_bytes()).is_ok() && std::fs::rename(&tmp, &path).is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── F5 (1.0-124) — o arraste dos pins vira papel ──
+
+    #[test]
+    fn f5_a_ordem_do_arraste_veste_as_linhas_inteiras() {
+        // o papel com hint e comentário de cauda (a linha INTEIRA viaja)
+        let papel = "# os fixados\nfoot.desktop\nthunar.desktop org.xfce.Thunar # o files\nfirefox.desktop\n";
+        // o dono arrastou o Firefox para a FRENTE (a pílula: ff, foot, thunar)
+        let novo = reordena_linhas(
+            papel,
+            &[
+                "firefox.desktop".to_string(),
+                "foot.desktop".to_string(),
+                "thunar.desktop".to_string(),
+            ],
+        )
+        .unwrap();
+        let linhas: Vec<&str> = novo.lines().collect();
+        assert_eq!(linhas[0], "firefox.desktop", "o arrastado abre a fila");
+        assert_eq!(linhas[1], "foot.desktop");
+        assert_eq!(
+            linhas[2], "thunar.desktop org.xfce.Thunar # o files",
+            "a linha INTEIRA viaja (hint + cauda)"
+        );
+        assert_eq!(linhas[3], "# os fixados", "o comentário segue vivo no fim");
+    }
+
+    #[test]
+    fn f5_a_reordenacao_sem_pin_casado_e_none_honesto() {
+        // o unpin do dono chegou ANTES do soltar: nada a reescrever
+        let papel = "# só comentários\nfoo.desktop\n";
+        assert!(reordena_linhas(papel, &["bar.desktop".to_string()]).is_none());
+        // papel vazio: idem (nada nosso no chão)
+        assert!(reordena_linhas("", &["foo.desktop".to_string()]).is_none());
+    }
+
+    #[test]
+    fn f5_o_id_fora_da_pílula_não_morre_na_reordenação() {
+        // um pin no papel que a pílula não listou (dinâmico demorado)
+        // SEGUE no papel — a reordenação nunca apaga o que não moveu
+        let papel = "foot.desktop\nfoo.desktop\nbar.desktop\n";
+        let novo = reordena_linhas(papel, &["bar.desktop".to_string()]).unwrap();
+        let linhas: Vec<&str> = novo.lines().collect();
+        assert_eq!(linhas[0], "bar.desktop", "o arrastado abre");
+        assert!(linhas.contains(&"foot.desktop"), "o não-listado sobrevive");
+        assert!(linhas.contains(&"foo.desktop"), "o não-listado sobrevive (2)");
+    }
 
     #[test]
     fn pins_da_casa_com_hint_e_comentarios() {
