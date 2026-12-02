@@ -20,7 +20,9 @@
 # Executa no LIVE (dontChroot: true) e especializa o ALVO:
 #   1. btrfs → recopia TODOS os vmlinuz do pendrive p/ /boot (o unpackfs
 #      rsync chegava truncado em btrfs — bug do rig B, v1.0.4)
-#   2. GPU   → AMD remove o stack NVIDIA inteiro do alvo (MODULES=amdgpu +
+#   2. GPU   → AMD/Intel/NVIDIA: parâmetros e stack do hardware presente
+#      (F9: AMD amdgpu.ppfeaturemask+vulkan-radeon · Intel i915.enable_fbc
+#      +vulkan-intel · NVIDIA modeset/fbdev+dkms/utils; MODULES=amdgpu +
 #              ppfeaturemask no GRUB) · NVIDIA fixa MODULES + modeset/fbdev
 #              + modprobe.d · unknown não toca em nada (VM)
 #   3. initramfs regenerado NO alvo (v1.9 M1.1: mkinitcpio -P completo —
@@ -226,6 +228,7 @@ for v in /sys/class/drm/card*/device/vendor; do
     case "$(cat "$v" 2>/dev/null)" in
         0x10de) ELITE_GPU=nvidia ;;
         0x1002) [ "$ELITE_GPU" != "nvidia" ] && ELITE_GPU=amd ;;
+        0x8086) [ "$ELITE_GPU" = "unknown" ] && ELITE_GPU=intel ;;
     esac
 done
 echo "ELITE: GPU do alvo = $ELITE_GPU"
@@ -235,6 +238,12 @@ if [ "$ELITE_GPU" = "amd" ]; then
     rm -f "${ROOT}"/usr/lib/modules/*/updates/dkms/nvidia*.ko* 2>/dev/null || true
     sed -i 's|^MODULES=.*|MODULES=(amdgpu)|' "${ROOT}/etc/mkinitcpio.conf" 2>/dev/null || true
     printf '%s\n' '# ELITE: AMD - destrava undervolt/OC p/ LACT' 'options amdgpu ppfeaturemask=0xffffffff' > "${ROOT}/etc/modprobe.d/00-elite-amdgpu.conf"
+    # F9 (1.0-128) — O STACK VULKAN/VA-API DO HARDWARE PRESENTE (a
+    # diretriz da frente 9: só o que a placa da casa usa — vulkan-radeon
+    # + libva-mesa-driver no AMD; --needed é o idempotente de sempre)
+    arch-chroot "$ROOT" pacman -S --needed --noconfirm vulkan-radeon libva-mesa-driver >/dev/null 2>&1 \
+        && echo "ELITE: AMD — vulkan-radeon + libva-mesa-driver vestidos (o stack do hardware presente)" \
+        || echo "ELITE: AVISO — o stack Vulkan/VA-API do AMD não vestiu (o pacman do alvo fala; o próximo -Syu cobre)"
     # 2.0 — o par da diretriz entra SOMANDO (idempotente: grep antes do sed;
     # o tuning de boot do CachyOS base é PRESERVADO — nada de template genérico)
     if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "${ROOT}/etc/default/grub" 2>/dev/null; then
@@ -284,6 +293,11 @@ elif [ "$ELITE_GPU" = "nvidia" ]; then
     # sozinho). A instalação agora os habilita — o elite-tune (interativo)
     # continua como segunda porta, idempotente.
     arch-chroot "$ROOT" systemctl enable nvidia-suspend.service nvidia-resume.service nvidia-hibernate.service nvidia-persistenced.service 2>/dev/null || true
+    # F9 (1.0-128) — O STACK NVIDIA EXPLÍCITO (o dkms/utils já viajam na
+    # ISO; o --needed re-afirma o par do hardware presente — idempotente)
+    arch-chroot "$ROOT" pacman -S --needed --noconfirm nvidia-open-dkms nvidia-utils lib32-nvidia-utils >/dev/null 2>&1 \
+        && echo "ELITE: NVIDIA — nvidia-open-dkms + nvidia-utils + lib32-nvidia-utils vestidos (o stack do hardware presente)" \
+        || echo "ELITE: AVISO — o stack NVIDIA não vestiu (o pacman do alvo fala; o próximo -Syu cobre)"
     if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "${ROOT}/etc/default/grub" 2>/dev/null; then
         grep -q 'nvidia_drm.fbdev' "${ROOT}/etc/default/grub" ||
             sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ nvidia_drm.modeset=1 nvidia_drm.fbdev=1"/' "${ROOT}/etc/default/grub"
@@ -302,6 +316,38 @@ elif [ "$ELITE_GPU" = "nvidia" ]; then
         if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/null; then
             grep -q 'mem_sleep_default=deep' "${ROOT}/etc/default/grub" ||
                 sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mem_sleep_default=deep"/' "${ROOT}/etc/default/grub"
+        fi
+    fi
+elif [ "$ELITE_GPU" = "intel" ]; then
+    # F9 (1.0-128) — O RAMO INTEL EXPLÍCITO (a diretriz da frente 9: a
+    # detecção por vendor PCI 0x8086 veste OS PARÂMETROS E O STACK do
+    # hardware presente): o LACT sai (o painel é da família AMD), o
+    # stack NVIDIA sai (pacote de um fabricante não mora no sistema do
+    # outro), o i915.enable_fbc=1 economiza banda da iGPU e o
+    # vulkan-intel + intel-media-driver são o Vulkan/VA-API da casa
+    arch-chroot "$ROOT" systemctl disable lactd.service 2>/dev/null || true
+    arch-chroot "$ROOT" pacman -Rns --noconfirm lact 2>/dev/null || true
+    arch-chroot "$ROOT" pacman -Rdd --noconfirm nvidia-open-dkms nvidia-utils lib32-nvidia-utils 2>/dev/null || true
+    rm -f "${ROOT}"/usr/lib/modules/*/updates/dkms/nvidia*.ko* 2>/dev/null || true
+    arch-chroot "$ROOT" pacman -S --needed --noconfirm vulkan-intel intel-media-driver >/dev/null 2>&1 \
+        && echo "ELITE: Intel — vulkan-intel + intel-media-driver vestidos (o stack do hardware presente)" \
+        || echo "ELITE: AVISO — o stack Vulkan/VA-API do Intel não vestiu (o pacman do alvo fala; o próximo -Syu cobre)"
+    if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "${ROOT}/etc/default/grub" 2>/dev/null; then
+        grep -q 'i915.enable_fbc' "${ROOT}/etc/default/grub" \
+            || sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ i915.enable_fbc=1"/' "${ROOT}/etc/default/grub"
+    else
+        printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet i915.enable_fbc=1"\n' >> "${ROOT}/etc/default/grub"
+    fi
+    # o par do kernel BORE + o deep do hardware (o MESMO juízo idempotente
+    # dos irmãos de vendor — o cmdline é da CASA, não do ramo de GPU)
+    if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "${ROOT}/etc/default/grub" 2>/dev/null; then
+        grep -q 'mitigations=off' "${ROOT}/etc/default/grub" \
+            || sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mitigations=off"/' "${ROOT}/etc/default/grub"
+        grep -q 'nowatchdog' "${ROOT}/etc/default/grub" \
+            || sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ nowatchdog"/' "${ROOT}/etc/default/grub"
+        if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/null; then
+            grep -q 'mem_sleep_default=deep' "${ROOT}/etc/default/grub" \
+                || sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mem_sleep_default=deep"/' "${ROOT}/etc/default/grub"
         fi
     fi
 else
@@ -355,6 +401,18 @@ for _g7k in 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"' \
     fi
 done
 unset _g7k _g7nome
+
+# F9 (1.0-128) — O PLAYERCTLD MASCARADO NA INSTALAÇÃO (a prova do
+# dump-127: o daemon duplicado do playerctl seguía `(activatable)` no
+# barramento do usuário — o mask global de alguns systemd não planta o
+# symlink; o /dev/null no CAMINHO CANÔNICO da user-unit fecha a porta
+# de nascimento do fantasma no DIA 1, a mesma gramática do
+# elite-post-upgrade)
+mkdir -p "${ROOT}/etc/systemd/user" 2>/dev/null || true
+if ln -sf /dev/null "${ROOT}/etc/systemd/user/playerctld.service" 2>/dev/null; then
+    echo "ELITE: playerctld.service → /dev/null no /etc/systemd/user do alvo (o player fantasma do MPRIS2 nem nasce)"
+fi
+arch-chroot "$ROOT" systemctl --global mask playerctld.service >/dev/null 2>&1 || true
 
 # ── 3. FASE FINAL DE BOOT (v1.9 — spec M1.1 do dono, prematurity EOF) ──────
 # O rig do dono fotografou o GRUB do disco INSTALADO gritando

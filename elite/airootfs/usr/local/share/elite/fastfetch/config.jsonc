@@ -51,7 +51,10 @@
     {
       "type": "command",
       "key": "Elite",
-      "shell": "pacman -Q elite-system 2>/dev/null | awk '{print $2}'"
+      // F9 (1.0-128) — a chave é "text" (a que o parser do fastfetch
+      // lê de verdade no módulo command — o "shell" de era calava o
+      // Elite no card da bancada 1.0-127)
+      "text": "pacman -Q elite-system 2>/dev/null | awk '{print $2}'"
     },
     "uptime",
     "wm",

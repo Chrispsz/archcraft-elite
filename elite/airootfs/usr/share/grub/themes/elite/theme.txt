@@ -1,4 +1,4 @@
-# Archcraft ELITE — tema do GRUB (F7 1.0-126 → F8 1.0-127)
+# Archcraft ELITE — tema do GRUB (F7 1.0-126 → F8 1.0-127 → F9 1.0-128)
 # ─────────────────────────────────────────────────────────────────────────
 # 1920x1080 · a base sólida da casa (@elite-base #11111b — AMOLED puro,
 # NENHUMA imagem de fundo no boot): texto #cdd6f4, seleção mauve #cba6f7,
@@ -19,11 +19,24 @@
 # de fontes do grub instalado e o parser caía no default calado):
 # TODAS as referências vestem "Unknown Regular 16" — o glifo que o
 # grub GARANTE no chão.
+# F9 (1.0-128) — A AUDITORIA DE CHAVES CONTRA O PARSER (a prova da
+# bancada 1.0-127: `gfxmenu/theme_loader.c:theme_set_string:293:
+# unknown property 'terminal-color'` na linha 25 col 25 — o GRUB
+# ABRIU o castelo em (hd0,gpt2)/@/boot/grub/themes/elite/theme.txt e
+# morreu na PRIMEIRA propriedade que o parser NÃO conhece). A régua
+# F9: as chaves GLOBAIS do theme.txt são SÓ as que o parser gfxmenu
+# do GRUB 2 aceita (title-text · title-font · title-color ·
+# desktop-image · desktop-color · terminal-font · terminal-box ·
+# terminal-left · terminal-top · terminal-width · terminal-height ·
+# terminal-border) — o trio de era `terminal-color`, `message-color`
+# e `message-bg-color` NÃO EXISTE no vocabulário do theme_set_string
+# e sai INTEIRO: o texto do terminal das mensagens veste o
+# terminal-font vivo e as cores do próprio gfxmenu (o menu nunca
+# mais aborta o tema inteiro por UMA chave desconhecida); os
+# componentes (+ boot_menu, + label) seguem auditados — cada chave
+# deles é propriedade documentada do parser.
 desktop-color: "#11111b"
 title-color: "#cdd6f4"
-message-color: "#cdd6f4"
-message-bg-color: "#11111b"
-terminal-color: "#cdd6f4"
 terminal-font: "Unknown Regular 16"
 
 + boot_menu {

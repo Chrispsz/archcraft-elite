@@ -68,7 +68,6 @@ mod wayland;
 // E192 T1 — O ROOT VESTIDO NA SESSÃO (o ouvidor do XWayland: a
 // autorização `xhost +si:localuser:root` veste no EVENTO do socket — o
 // default da sessão inteira, re-aplicado se a ponte renascer)
-mod xwayland;
 mod workspace;
 
 const VERSION: &str = "2.2.0";
@@ -633,6 +632,11 @@ fn main() {
             if !supervise::guarda_bus() {
                 std::process::exit(0);
             }
+            // F9 (1.0-128) — O BUS ANTES DAS SUPERFÍCIES (a diretriz da
+            // frente 9: o bus.sock NASCE AQUI, ANTES de qualquer vaga —
+            // a barra e a dock do supervisa a seguir só sobem com o fio
+            // VIVO no chão; o handshake do §12 do elite-post-upgrade
+            // prova o par bus.sock+verbo ANTES de anunciar a dose)
             nucleo::liga_bus();
             wayland::start();
             // 1.0-106 — o MPRIS nasce com o CENSO INICIAL (o pill acende no
@@ -663,18 +667,22 @@ fn main() {
             // com retry curto (3 passadas de 1.5s — o do_apply reconcilia
             // por dentro; a passada extra é no-op quando tudo confere).
             std::thread::spawn(thread_display_boot);
-            // E192 T1 — O DEFAULT DA SESSÃO: o ouvidor do XWayland autoriza
-            // o root LOCAL no servidor X da ponte assim que ele sobe (e em
-            // TODO renascimento) — UM mecanismo só para TODA GUI root da
-            // casa (o craft-root-gui nasce vestido; o remendo por app morre)
-            std::thread::spawn(xwayland::thread);
+            // F9 (1.0-128) — O DEFAULT DE SESSÃO DO XHOST MORRE (a prova
+            // do dump-127: `localuser:root being added to access control
+            // list` + `elite-daemon xwayland: root autorizado no :1` NO
+            // BARRAMENTO do boot — o xhost ANTECIPADO da era E192 acordava
+            // a ponte Xorg de 89 MiB num boot que nasceria 100% Wayland
+            // puro; a autorização do root X11 é AGORA SOB DEMANDA no
+            // craft-root-gui, no clique do app root — o boot sobe com
+            // ZERO Xwayland até um app X11 de verdade ser aberto)
             eprintln!(
                 "elite-daemon session: ouvidores no ar (bus.sock + wayland \
                  nativo + mpris + áudio + netlink som/drm + bluetooth + rede \
                  iwd+networkd por evento + discos UDisks2 por evento + logind \
                  sono/unlock + wake-guard pré-sono \
                  + re-aplicação do monitor do boot \
-                 + autorização root no XWayland)"
+                 + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero \
+                 Xwayland no boot)"
             );
             match supervise::run_session() {
                 Ok(()) => std::process::exit(0),

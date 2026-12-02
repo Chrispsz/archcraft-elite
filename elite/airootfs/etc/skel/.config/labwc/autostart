@@ -34,6 +34,20 @@ if command -v dbus-update-activation-environment >/dev/null 2>&1; then
         WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots >/dev/null 2>&1 || true
 fi
 
+# ── 0b. F9 (1.0-128) — O PAR NVIDIA SÓ ONDE O DRIVER VIVE (a diretriz da
+#      frente 9: AMD e Intel seguem 100% PUROS — os exports da ponte
+#      proprietária (GBM_BACKEND, __GLX_VENDOR_LIBRARY_NAME e o cursor
+#      software do wlroots) só nascem quando o módulo nvidia_drm está
+#      CARREGADO no chão desta máquina; o daemon, a barra e a dock herdam
+#      a ponte certa — nenhum rig AMD/Intel carrega a variável de outro
+#      mundo)
+if [ -d /sys/module/nvidia_drm ]; then
+    GBM_BACKEND=nvidia-drm
+    __GLX_VENDOR_LIBRARY_NAME=nvidia
+    WLR_NO_HARDWARE_CURSORS=1
+    export GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME WLR_NO_HARDWARE_CURSORS
+fi
+
 # ── 1. OS ÓRFÃOS DA SESSÃO ANTERIOR MORREM NO FRAME 0 ────────────────────
 #     ${XDG_RUNTIME_DIR:-/run/user/$UID}/elite/ é tmpfs da SESSÃO, mas o
 #     relogin rápido e o crash deixam fósseis que MENTEM à sessão nova

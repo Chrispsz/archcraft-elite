@@ -103,6 +103,12 @@ const ALTURA: i32 = 28;
 /// por 70ms — cada passo REARMA a janela; o daemon coalesce 400ms na
 /// frente dele).
 const VOLUME_TRAILING_MS: u64 = 70;
+/// F9 (1.0-128) — O DEBOUNCE TRAILING DA FAIXA no scroll do #playerbtn
+/// (a diretriz da frente 9: 180ms — a rajada da roda/trackpad virava
+/// MÚLTIPLOS Next/Previous que o Firefox DESCARTAVA no retrocesso; o
+/// gesto INTEIRO acumula numa janela e UM comando limpo sai DEPOIS do
+/// silêncio — o freio de 500ms do daemon segue na frente dele).
+const MIDIA_TRAILING_MS: u64 = 180;
 /// E195-b T1 — O DEBOUNCE DA TROCA DE MEIO no scroll do #netbtn (a
 /// diretriz: 350ms — a roda/trackpad dispara vários eventos no mesmo
 /// gesto, o freio veste a troca UMA vez).
@@ -823,37 +829,26 @@ fn build(app: &gtk::Application) {
         }
         {
             let bus = st.borrow().bus_cli.clone();
-            // 1.0-109 §2.2 — O SCROLL COM DEBOUNCE (a diretriz: o gesto
-            // do trackpad/roda dispara VÁRIOS eventos no mesmo toque —
-            // sem o freio a faixa saltava em DOBRO; o Instant segura o
-            // segundo salto dentro da janela). F5 (1.0-124) — A TRAVA É
-            // DE 500ms POR FAIXA (a diretriz da reescrita da mídia: um
-            // giro do scroll muda EXATAMENTE UMA faixa — a janela subiu
-            // dos 300ms de era para casar o freio do daemon: o eco da
-            // roda morre na BARRA ou no DAEMON, nunca alcança o player).
-            let ultimo = std::rc::Rc::new(std::cell::Cell::new(
-                std::time::Instant::now() - std::time::Duration::from_secs(10),
-            ));
-            // E196 A1 — O LIMIAR ANTES DO DEBOUNCE (o eco fracionário
-            // do trackpad ~0.1 por evento NÃO é gesto — o entalhe ±1.0
-            // da roda é; o limiar é o PRIMEIRO portão, a trava de
-            // 500ms por faixa é o freio de sempre)
-            scroll(&btn_player, move |dy| {
-                if !dy_de_gesto(dy) {
-                    return; // o eco fracionário do trackpad — o LIMIAR come
+            // F9 (1.0-128) — O SCROLL COM TRAILING DE 180ms (a diretriz
+            // da frente 9: a trava LEADING de 500ms de era mandava o
+            // comando NO PRIMEIRO passo e o resto da rajada morria no
+            // limiar — o Firefox engolia rajadas e DESCARTAVA o
+            // retrocesso; agora a rajada INTEIRA acumula na MESMA
+            // janela rearmada a cada passo e UM comando limpo sai
+            // DEPOIS do silêncio de 180ms — a MESMA gramática do volume,
+            // o freio de 500ms do daemon segue como juiz na frente)
+            let acumulado: Rc<RefCell<(i64, u64)>> = Rc::new(RefCell::new((0, 0)));
+            scroll(&btn_player, {
+                let acumulado = Rc::clone(&acumulado);
+                let bus = Rc::clone(&bus);
+                move |dy| {
+                    if !dy_de_gesto(dy) {
+                        return; // o eco fracionário do trackpad — o LIMIAR come
+                    }
+                    // a diretriz de sempre: scroll para CIMA (dy<0) =
+                    // PRÓXIMA faixa · para BAIXO (dy>0) = faixa ANTERIOR
+                    acumula_faixa(&acumulado, dy < 0.0, &bus);
                 }
-                let agora = std::time::Instant::now();
-                if agora.duration_since(ultimo.get()) < std::time::Duration::from_millis(500) {
-                    return; // o eco do MESMO gesto — a trava de faixa come
-                }
-                ultimo.set(agora);
-                // a diretriz: scroll para CIMA (dy<0) = PRÓXIMA faixa ·
-                // para BAIXO (dy>0) = faixa ANTERIOR
-                pede_bus(&bus, if dy < 0.0 {
-                    elite_core::MediaCmd::Next
-                } else {
-                    elite_core::MediaCmd::Previous
-                });
             });
         }
         dir.append(&btn_player);
@@ -1253,7 +1248,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-127 F8 — a pílula de mídia com PRIVACIDADE ABSOLUTA e o sono sem eco: o daemon filtra o player em DUAS camadas (whatsapp/telegram/discord/messenger/signal/blob NUNCA vestem a pílula — o nativo dedicado passa com PRIORIDADE, o navegador precisa de mídia de verdade) · o clique DIREITO resolve Raise/PID/DesktopEntry e foca a janela do player · TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
+        "craft-bar-rs {VERSION} no ar (1.0-128 F9 — o player MPRIS2 de verdade: o DELTA do Play/Pause funde com o cache hidratado pelo GetAll (a pílula nunca mais some no clique) · o PING do mensageiro CONGELA o card válido em Pausado (o LKG preserva título/artista/duração/posição/bus_name — a retomada é 1 clique) · o RELÓGIO HÍBRIDO avança local 1s/s e sincroniza no Seeked/Position · o SCROLL de faixa com TRAILING de 180ms (um comando limpo — o Firefox não engole mais o retrocesso) · TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
@@ -2410,6 +2405,43 @@ fn pede_bus(
     if let Some(cli) = bus.borrow().as_ref() {
         let _ = cli.send_req(elite_core::BusReq::Media(verbo));
     }
+}
+
+/// F9 (1.0-128) — O ACUMULADOR DA FAIXA NO SCROLL TRAILING (a diretriz
+/// da frente 9: cada passo da rajada soma NO acumulador compartilhado E
+/// rearma a janela de 180ms — o gesto silenciou, UM verbo viaja ao
+/// daemon pela direção LÍQUIDA da rajada; o Firefox nunca mais engole
+/// rajadas de Next/Previous e o retrocesso veste de verdade). A
+/// GERAÇÃO guarda quem é a última janela: as velhas acordam e CALAM.
+fn acumula_faixa(
+    acumulado: &Rc<RefCell<(i64, u64)>>,
+    proxima: bool,
+    bus: &Rc<RefCell<Option<std::sync::Arc<elite_core::bus::BusClient>>>>,
+) {
+    let mut acc = acumulado.borrow_mut();
+    acc.0 += if proxima { 1 } else { -1 };
+    acc.1 = acc.1.wrapping_add(1);
+    let geracao = acc.1;
+    drop(acc);
+    let acumulado = Rc::clone(acumulado);
+    let bus = Rc::clone(bus);
+    glib::timeout_add_local_once(Duration::from_millis(MIDIA_TRAILING_MS), move || {
+        let mut acc = acumulado.borrow_mut();
+        if acc.1 != geracao {
+            return; // a janela VELHA: a última geração veste (trailing)
+        }
+        let total = acc.0;
+        *acc = (0, 0);
+        drop(acc);
+        if total != 0 {
+            // a direção LÍQUIDA da rajada: UM comando limpo ao player
+            pede_bus(&bus, if total > 0 {
+                elite_core::MediaCmd::Next
+            } else {
+                elite_core::MediaCmd::Previous
+            });
+        }
+    });
 }
 
 /// E198 T3 — o pedido do MODO DE JOGO pelo fio (o verbo viaja ao daemon

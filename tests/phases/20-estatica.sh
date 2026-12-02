@@ -483,7 +483,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 127 (elite-system 1.0-127 F8 — o GRUB na raiz Btrfs com o castelo em /boot; a dock RENTE com o RESPIRO_DOCK de 4px e a seta mauve vibrante; o módulo Elite injetado no fastfetch do dono; o qt6-wayland selando o gatilho do Xwayland; o MALLOC_ARENA_MAX=2; o playerctld mascarado; o fast-path duplo do keyring; o INIBIDOR idempotente e o Ack do sono PRONTAMENTE; o elite-clean recuperando RAM; o MPRIS2 com o filtro de privacidade em duas camadas — lei E41 no MESMO commit)" "$BS" 'pkgrel=127'
+file_has "build.sh: o pkgrel da dose é 128 (elite-system 1.0-128 F9 — o theme.txt do GRUB sem o trio inválido do parser; o player MPRIS2 completo: delta hidratado pelo GetAll, LKG do mensageiro congelado em Paused, relógio híbrido Seeked/Position e carência de 4s, scroll trailing de 180ms; o playerctld com o symlink /dev/null da user-unit; o fastfetch com a chave text; o backoff cliente de 500ms; o xhost sob demanda no craft-root-gui com zero Xwayland no boot; o multi-hardware AMD/Intel/NVIDIA no elite-power modo + install-stage — lei E41 no MESMO commit)" "$BS" 'pkgrel=128'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1359,8 +1359,9 @@ file_has "rootgui E192: o lançador único existe (o alvo é o BINÁRIO REAL —
 file_has "rootgui E192: a GDK veste o XWayland (WAYLAND_DISPLAY nunca viaja — o socket do dono é 0700)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'GDK_BACKEND=x11'
 file_has "rootgui E192: o loop é recusado na porta (o alvo nunca é o próprio lançador)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'loop recusado'
 file_has "rootgui E192: o .desktop da casa roteia pelo lançador único" "$AIROOTFS/usr/local/share/applications/gparted.desktop" 'Exec=/usr/local/bin/craft-root-gui gparted %f'
-file_has "rootgui E192: o ouvidor do XWayland no daemon (a autorização da sessão INTEIRA por evento)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(xwayland::thread)'
-file_has "rootgui E192: o xhost é +si:localuser:root (NUNCA +all — ServerInterpreted, sem rede)" "crates/elite-daemon/src/xwayland.rs" '"+si:localuser:root"'
+file_hasnt "rootgui F9: o DEFAULT de sessão do xhost MORREU no daemon (a prova do dump-127: o xhost antecipado acordava o Xorg de 89 MiB no boot — zero Xwayland até um app X11 de verdade)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(xwayland::thread)'
+file_hasnt "rootgui F9: o módulo xwayland de era não volta (a autorização é SOB DEMANDA no craft-root-gui)" "crates/elite-daemon/src/main.rs" 'mod xwayland;'
+file_has "rootgui F9: o xhost é +si:localuser:root SOB DEMANDA no craft-root-gui (NUNCA +all — ServerInterpreted, sem rede)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'DISPLAY="$DISP" xhost +si:localuser:root'
 file_has "rootgui E192: a dose colhe o override de era no \$HOME vivo (o lançador único nunca é vencido)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gparted.desktop de era COLHIDO'
 # T2 — O CHAVEIRO À PROVA DE FALHA (o 'problema de chaves' morre na porta):
 file_has "keyring E192: o populate ANTES da transação (idempotente, sem rede — as chaves instaladas semeiam)" "$AIROOTFS/usr/local/bin/elite-dose" 'pacman-key --populate archlinux cachyos'
@@ -1680,11 +1681,11 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 #      display do greeter, o papel fala a verdade da era):
 # E201 Complemento — a régua COMPLETA (dono E modo nos DOIS endereços) venceu
 # o chgrp de era: os contratos novos vestem no bloco E201 do fim da fase
-file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
-file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
+file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
+file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F7→F8: o banner 1.0-127 (a dose viva no papel da barra — a pílula de mídia com privacidade absoluta e o clique direito que traz o player à frente)" "crates/craft-bar-rs/src/ui.rs" '1.0-127 F8 — a pílula de mídia com PRIVACIDADE ABSOLUTA'
-file_has "bar F5→F6→F8: a VERSION da dose (1.0.127 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.127"'
+file_has "bar F9: o banner 1.0-128 (a dose viva no papel da barra — o delta fundido, o LKG do mensageiro, o relógio híbrido e o scroll trailing de 180ms)" "crates/craft-bar-rs/src/ui.rs" '1.0-128 F9 — o player MPRIS2 de verdade'
+file_has "bar F9: a VERSION da dose (1.0.128 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.128"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2146,7 +2147,7 @@ file_has "jogo F5: o verbo do jogo veste o game.rs (o fork do craft-game morreu)
 file_has "jogo F5: o contrato do perfil no fio (GameModeState.profile + PowerProfile)" "crates/elite-core/src/lib.rs" 'pub profile: PowerProfile'
 file_has "jogo F5: o verbo Profile no protocolo do bus" "crates/elite-core/src/lib.rs" 'Profile { to: PowerProfile }'
 file_exists "jogo F5: o AJUDANTE RAIZ elite-power existe (o escritor do sysfs)" "$AIROOTFS/usr/local/bin/elite-power"
-file_has "jogo F5: o elite-power só aceita plano FECHADO (governador/nível validados)" "$AIROOTFS/usr/local/bin/elite-power" 'performance|schedutil|powersave'
+file_has "jogo F5→F9: o elite-power só aceita plano FECHADO (modo validado — jogo|performance|balanceado|economia)" "$AIROOTFS/usr/local/bin/elite-power" 'jogo|performance|balanceado|economia'
 file_has "jogo F5: o elite-power na regra 49-elite (pkexec sem senha, caminho EXATO)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite.rules" '"/usr/local/bin/elite-power"'
 file_has "jogo F5: o craft-game é CLIENTE do verbo (elite-daemon game — o motor de era morreu)" "$AIROOTFS/usr/local/bin/craft-game" 'elite-daemon game'
 file_has "jogo F5: a queda honesta do CLI veste o MESMO elite-power (sem daemon, o sysfs veste)" "$AIROOTFS/usr/local/bin/craft-game" 'pkexec /usr/local/bin/elite-power set'
@@ -2160,7 +2161,7 @@ file_has "mídia F5: o freio de faixa de 500ms puro (um giro = UMA faixa)" "crat
 file_has "mídia F5: o guarda vestido no cmd (o verbo é julgado ANTES do D-Bus)" "crates/elite-daemon/src/mpris.rs" 'if !pode_voltar(can_prev, pos)'
 file_has "mídia F5: os controles no contrato do fio (can_previous/can_next no MediaState)" "crates/elite-core/src/lib.rs" 'pub can_previous: Option<bool>'
 file_has "mídia F5: os controles preenchidos no estado (o fundido veste CanGoPrevious)" "crates/elite-daemon/src/mpris.rs" 'can_previous: raw.can_prev'
-file_has "mídia F5: a trava da BARRA sobe para 500ms por faixa (o eco da roda morre na barra OU no daemon)" "crates/craft-bar-rs/src/ui.rs" 'from_millis(500)'
+file_has "mídia F5→F9: o freio de 500ms por faixa vive NO DAEMON (a barra veste o trailing de 180ms da F9 — o eco da roda morre nos dois portões)" "crates/elite-daemon/src/mpris.rs" 'from_millis(500)'
 
 # (c) A DOCK: o arraste por prensão longa + a ordem no papel
 file_has "dock F5: a prensa longa de 1.6s arma o arraste (constante da casa)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTE_ARMA_MS: u64 = 1600'
@@ -2437,6 +2438,70 @@ file_has "wayland F8: a escada de candidatos do foco (Raise + entry + base + com
 # (k) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F8: o FORMA-FINAL.md consolida a frente 8" "docs/FORMA-FINAL.md" 'F8 (1.0-127)'
 file_exists "forma F8: o release 1.0-127.md registra a dose" "docs/releases/1.0-127.md"
+
+# ══ F9 (1.0-128 · Frente 9) — O GRUB LIMPO, O PLAYER MPRIS2 COMPLETO, ══
+# ══ O FASTFETCH "text", A SUPERVISÃO 500ms, O ZERO XWAYLAND NO BOOT E O ══
+# ══ MULTI-HARDWARE AMD/INTEL/NVIDIA ══
+
+# (a) O theme.txt DO GRUB SÓ COM CHAVES DO PARSER (a prova da bancada:
+#     theme_set_string:293: unknown property 'terminal-color' na linha
+#     25 — o GRUB ABRIA o castelo e MORRIA na primeira chave inválida)
+file_hasnt "grub F9: a propriedade inválida terminal-color NUNCA volta (o réu 25:25 da bancada 1.0-127)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'terminal-color:'
+file_hasnt "grub F9: a message-color de era não volta (fora do vocabulário do gfxmenu)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'message-color:'
+file_hasnt "grub F9: a message-bg-color de era não volta (fora do vocabulário do gfxmenu)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'message-bg-color:'
+file_has "grub F9: as chaves globais VÁLIDAS do parser (desktop-color · title-color · terminal-font)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'terminal-font: "Unknown Regular 16"'
+file_has "grub F9: o castelo em /boot sincroniza por cmp antes do cp (a dose entrega o theme.txt corrigido)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cmp -s "$_f8_fonte" "/boot/grub/themes/elite/$_f8_nome"'
+
+# (b) O PLAYER MPRIS2 COMPLETO — o delta, o LKG, o relógio híbrido e a
+#     carência de 4s (o dump-127-mpris inteiro vira lei)
+file_has "mpris F9: a HIDRATAÇÃO do sem-cache (o GetAll veste o cache ANTES do merge — o delta do Play/Pause nunca esconde a pílula)" "crates/elite-daemon/src/mpris.rs" 'A HIDRATAÇÃO DO SEM-CACHE'
+file_has "mpris F9: o JUÍZO do ping do mensageiro (navegador + sigilo/mídia curta — a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn ping_de_mensageiro'
+file_has "mpris F9: o CONGELAMENTO LKG (o card válido veste Paused — título/artista/duração/posição/bus_name preservados)" "crates/elite-daemon/src/mpris.rs" 'pub fn congela_lkg'
+file_has "mpris F9: o card congelado veste SEM matar o congelamento (a voz interna do re-censo)" "crates/elite-daemon/src/mpris.rs" 'pub fn publica_interna'
+file_has "mpris F9: o OUVIDOR DO SEEKED (a régua do relógio híbrido — o evento corrige a posição)" "crates/elite-daemon/src/mpris.rs" 'fn on_seeked'
+file_has "mpris F9: o AVANÇO LOCAL monotônico (1s/s em Playing, preso no fim da faixa)" "crates/elite-daemon/src/mpris.rs" 'pub fn avanca_um_segundo'
+file_has "mpris F9: a SINCRONIA por Position quando > 0 (o 65000000 µs do dump)" "crates/elite-daemon/src/mpris.rs" 'pub fn sincroniza_posicao'
+file_has "mpris F9: a CARÊNCIA de 4s da transição (o Stopped transitório do Firefox é ignorado)" "crates/elite-daemon/src/mpris.rs" 'CARENCIA_TRANSICAO_MS: u64 = 4_000'
+file_has "bar F9: o TRAILING de 180ms no scroll de faixa (a rajada vira UM comando limpo)" "crates/craft-bar-rs/src/ui.rs" 'const MIDIA_TRAILING_MS: u64 = 180'
+
+# (c) O playerctld no escopo --user (o '(activatable)' do dump-127 morre
+#     no symlink literal da user-unit)
+file_has "mpris F9: o SYMLINK /dev/null da user-unit do playerctld no post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ln -sf /dev/null /etc/systemd/user/playerctld.service'
+file_has "mpris F9: o SYMLINK idem no install-stage (a porta fechada no DIA 1)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'ln -sf /dev/null "${ROOT}/etc/systemd/user/playerctld.service"'
+
+# (d) O FASTFETCH COM A CHAVE "text" (a que o parser lê de verdade)
+file_has "fastfetch F9: o módulo Elite com a chave text no skel (o parser do fastfetch lê text, nunca shell)" "$AIROOTFS/etc/skel/.config/fastfetch/config.jsonc" '"text": "pacman -Q elite-system'
+file_has "fastfetch F9: o módulo Elite com a chave text no mestre do belt" "$AIROOTFS/usr/local/share/elite/fastfetch/config.jsonc" '"text": "pacman -Q elite-system'
+file_hasnt "fastfetch F9: a chave shell de era não volta no skel" "$AIROOTFS/etc/skel/.config/fastfetch/config.jsonc" '"shell": "pacman -Q elite-system'
+file_has "fastfetch F9: a MIGRAÇÃO shell→text no rig vivo (a dose conserta o que a F8 injetou)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|"shell"[[:space:]]*:[[:space:]]*"pacman -Q elite-system|"text": "pacman -Q elite-system|'
+
+# (e) A SUPERVISÃO VIVA da barra e da dock (backoff curto de 500ms)
+file_has "supervisão F9: o BACKOFF_CLIENTE de 500ms para craft-bar-rs/craft-dock-rs (a dose que troca o binário devolve a superfície no meio segundo)" "crates/elite-daemon/src/supervise.rs" 'const BACKOFF_CLIENTE: Duration = Duration::from_millis(500)'
+file_has "supervisão F9: o cliente de display paga o chão curto na vaga (o crash-loop segue exponencial)" "crates/elite-daemon/src/supervise.rs" 'VagaSpec { backoff_base: BACKOFF_CLIENTE, ..s }'
+
+# (f) O MULTI-HARDWARE — elite-power modo + autostart NVIDIA + os vendors
+file_has "power F9: o contrato MODO multi-hardware (jogo|performance|balanceado|economia — o verbo do daemon)" "$AIROOTFS/usr/local/bin/elite-power" 'elite-power modo jogo|performance|balanceado|economia'
+file_has "power F9: o EPP da CPU (energy_performance_preference sempre que o nó existir)" "$AIROOTFS/usr/local/bin/elite-power" 'energy_performance_preference'
+file_has "power F9: o driver de CPU nomeado no papel (amd-pstate/intel_pstate/acpi-cpufreq)" "$AIROOTFS/usr/local/bin/elite-power" 'scaling_driver'
+file_has "power F9: o Intel min→boost no turbo (gt_min_freq_mhz/rps_min_freq_mhz ao gt_boost/gt_max)" "$AIROOTFS/usr/local/bin/elite-power" 'gt_boost_freq_mhz'
+file_has "power F9: o mínimo PADRÃO Intel SALVO e RESTAURADO ao sair (nada de freq máxima cravada)" "$AIROOTFS/usr/local/bin/elite-power" '/var/lib/elite/power'
+file_has "power F9: o NVIDIA pm best-effort (nvidia-smi -pm 1 no jogo — placas sem suporte NÃO falham)" "$AIROOTFS/usr/local/bin/elite-power" 'nvidia-smi -pm 1'
+file_has "game F9: o MODO DO PLANO no daemon (a porta dos testes do verbo multi-hardware)" "crates/elite-daemon/src/game.rs" 'pub fn modo_do_plano'
+file_has "game F9: o daemon chama o verbo modo do elite-power (CPU+EPP+AMD+Intel+NVIDIA num gesto)" "crates/elite-daemon/src/game.rs" '"modo".to_string()'
+file_has "autostart F9: o par NVIDIA SÓ quando o módulo vive (/sys/module/nvidia_drm — AMD e Intel 100% puros)" "$AIROOTFS/etc/skel/.config/labwc/autostart" '/sys/module/nvidia_drm'
+file_has "autostart F9: o WLR_NO_HARDWARE_CURSORS dentro do gate NVIDIA (nunca no AMD/Intel)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'WLR_NO_HARDWARE_CURSORS=1'
+file_has "stage F9: o vendor INTEL na detecção (0x8086 — o ramo explícito da frente 9)" "$AIROOTFS/usr/local/bin/elite-install-stage" '0x8086) [ "$ELITE_GPU" = "unknown" ] && ELITE_GPU=intel'
+file_has "stage F9: o i915.enable_fbc=1 do ramo Intel (a banda da iGPU)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'i915.enable_fbc=1'
+file_has "stage F9: o stack Vulkan/VA-API do AMD (vulkan-radeon + libva-mesa-driver)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'vulkan-radeon libva-mesa-driver'
+file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-driver)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'vulkan-intel intel-media-driver'
+file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
+
+# (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
+file_has "build F9: o pkgrel=128 da dose (127→128 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=128'
+
+# (h) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
+file_exists "forma F9: o release 1.0-128.md registra a dose" "docs/releases/1.0-128.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

@@ -75,6 +75,22 @@ pub fn plano_de_forca(ativo: bool, perfil: PowerProfile) -> (&'static str, &'sta
     }
 }
 
+/// F9 (1.0-128) — O MODO DO PLANO (função PURA, a porta dos testes): o
+/// nome do modo que o `elite-power` MULTI-HARDWARE veste (CPU + EPP +
+/// AMD + Intel + NVIDIA em um verbo) — o jogo ativo é SEMPRE "jogo" (a
+/// sobreposição de sempre: o turbo de TODOS os vendors); inativo, o
+/// perfil escolhido fala (o balanceado é o default da casa).
+pub fn modo_do_plano(ativo: bool, perfil: PowerProfile) -> &'static str {
+    if ativo {
+        return "jogo";
+    }
+    match perfil {
+        PowerProfile::Performance => "performance",
+        PowerProfile::Balanced => "balanceado",
+        PowerProfile::Economy => "economia",
+    }
+}
+
 /// F5 — o verbo do jogo pelo fio (o botão da barra e o craft-game CLI
 /// pedem AQUI): On/Off/Toggle mudam o estado atomicamente, Status só
 /// re-publica a verdade. TODO desfecho publica no bus no MESMO gesto.
@@ -129,15 +145,25 @@ fn define(on: bool) -> bool {
 /// F5 — A APLICAÇÃO NO SYSFS: uma thread curta veste o plano pelo
 /// ajudante raiz `elite-power` (pkexec com a regra 49-elite da casa —
 /// caminho EXATO, sem senha para o wheel ativo; a invocação ÚNICA por
-/// mudança, rc honesto no papel de sempre). A aplicação é MELHOR
-/// ESFORÇO: o estado do daemon é a verdade da UI, o sysfs é o efeito
-/// — a falha ganha VOZ no bars.log, nunca silêncio (a lição do rc=127).
+/// mudança, rc honesto no papel de sempre). F9 (1.0-128) — o verbo é o
+/// `modo` MULTI-HARDWARE: o elite-power veste CPU+EPP+AMD+Intel+NVIDIA
+/// de UM jeito (o plano_de_forca segue como a voz do papel AMD de
+/// sempre). A aplicação é MELHOR ESFORÇO: o estado do daemon é a
+/// verdade da UI, o sysfs é o efeito — a falha ganha VOZ no bars.log,
+/// nunca silêncio (a lição do rc=127).
 fn aplica() {
-    let (gov, dpm) = plano_de_forca(ATIVO.load(Ordering::SeqCst), *PERFIL.lock().unwrap());
+    let ativo = ATIVO.load(Ordering::SeqCst);
+    let perfil = *PERFIL.lock().unwrap();
+    let (gov, dpm) = plano_de_forca(ativo, perfil);
+    let modo = modo_do_plano(ativo, perfil);
     std::thread::Builder::new()
         .name("elite-jogo-aplica".into())
         .spawn(move || {
-            let alvo = ["/usr/local/bin/elite-power".to_string(), "set".to_string(), gov.to_string(), dpm.to_string()];
+            let alvo = [
+                "/usr/local/bin/elite-power".to_string(),
+                "modo".to_string(),
+                modo.to_string(),
+            ];
             let alvo: Vec<&str> = alvo.iter().map(|s| s.as_str()).collect();
             // o pkexec resolve o caminho da casa; SEM ele (ambiente de
             // teste, container) a tentativa direta veste quando o daemon
@@ -153,12 +179,12 @@ fn aplica() {
             match saida {
                 Ok(o) if o.status.success() => {
                     eprintln!(
-                        "elite-daemon: jogo/perfil aplicado — CPU {gov} · GPU {dpm} (o sysfs vestiu)"
+                        "elite-daemon: jogo/perfil aplicado — modo {modo} (CPU {gov} · GPU {dpm} — o sysfs multi-hardware vestiu)"
                     );
                 }
                 Ok(o) => {
                     eprintln!(
-                        "elite-daemon: elite-power terminou rc={} — o plano CPU {gov} · GPU {dpm} NÃO vestiu (honesto no papel)",
+                        "elite-daemon: elite-power terminou rc={} — o modo {modo} NÃO vestiu (honesto no papel)",
                         o.status.code().unwrap_or(-1)
                     );
                 }
@@ -276,6 +302,19 @@ mod tests {
         assert_eq!(plano_de_forca(false, PowerProfile::Performance), ("performance", "high"));
         assert_eq!(plano_de_forca(false, PowerProfile::Balanced), ("schedutil", "auto"));
         assert_eq!(plano_de_forca(false, PowerProfile::Economy), ("powersave", "low"));
+    }
+
+    #[test]
+    fn f9_o_modo_do_plano_multi_hardware() {
+        // F9 (1.0-128) — o verbo do elite-power multi-hardware: o jogo
+        // ATIVO é SEMPRE "jogo" (o turbo de todos os vendors); inativo,
+        // o perfil escolhido fala — o balanceado é o default da casa
+        for perfil in [PowerProfile::Performance, PowerProfile::Balanced, PowerProfile::Economy] {
+            assert_eq!(modo_do_plano(true, perfil), "jogo", "o jogo sobrepõe {perfil:?}");
+        }
+        assert_eq!(modo_do_plano(false, PowerProfile::Performance), "performance");
+        assert_eq!(modo_do_plano(false, PowerProfile::Balanced), "balanceado");
+        assert_eq!(modo_do_plano(false, PowerProfile::Economy), "economia");
     }
 
     #[test]

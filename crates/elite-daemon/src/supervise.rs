@@ -75,6 +75,13 @@ const CONF_PATH: &str = "/usr/local/share/elite/daemon.conf";
 /// E135 — o backoff BASE do respawn (o 1º renasce em 2s — a lei de
 /// sempre; 1.0-110 T4 dobra a espera a CADA morte seguida, com teto).
 const BACKOFF: Duration = Duration::from_secs(2);
+/// F9 (1.0-128) — O BACKOFF CURTO DO CLIENTE DE DISPLAY (a diretriz da
+/// frente 9: 500ms para craft-bar-rs/craft-dock-rs — a atualização de
+/// pacote TROCA os binários e a morte da barra/dock no meio da dose
+/// renasce NO MEIO SEGUNDO, a sessão nunca fica cega; o backoff
+/// EXPONENCIAL de sempre segue valendo para o crash-loop — só o CHÃO
+/// é mais baixo para as SUPERFÍCIES da casa).
+const BACKOFF_CLIENTE: Duration = Duration::from_millis(500);
 /// 1.0-110 T4 — O TETO DO BACKOFF EXPONENCIAL (a evidência do
 /// bars.log: `COULD NOT FIND CSS FILE!` + coredump main.vala:60 com
 /// respawn de 2s fixo PARA SEMPRE — a vaga doente não pode acordar o
@@ -829,6 +836,9 @@ struct Vaga {
     /// EXPONENCIAL com teto: a morte seguida dobra, a vida estável
     /// ≥ VIDA_ESTAVEL renasce do CHÃO — ver proximo_backoff).
     espera: Duration,
+    /// F9 — o CHÃO do backoff desta vaga (500ms para os clientes de
+    /// display, 2s para os residentes de sempre).
+    backoff_base: Duration,
     /// o instante do NASCIMENTO do filho nosso (a vida dele julga a
     /// estabilidade — 1.0-110 T4).
     vida: Instant,
@@ -868,6 +878,9 @@ struct VagaSpec {
     res: Residente,
     /// processo de fora com este comm = vaga ADOTADA (E138)
     comm: Option<String>,
+    /// F9 — o chão do backoff DESTA vaga (cliente de display paga o
+    /// CURTO de 500ms; residente de sempre paga os 2s da lei E135)
+    backoff_base: Duration,
 }
 
 
@@ -878,7 +891,7 @@ impl From<Residente> for VagaSpec {
             .split_whitespace()
             .next()
             .map(|t| t.to_string());
-        VagaSpec { res, comm }
+        VagaSpec { res, comm, backoff_base: BACKOFF }
     }
 }
 
@@ -1178,7 +1191,10 @@ pub fn run_session() -> Result<(), String> {
                 bus: None,
             }
             .into();
-            s
+            // F9 — o cliente de display paga o backoff CURTO (500ms): a
+            // dose que troca o binário no meio da sessão devolve a
+            // superfície NO MEIO SEGUNDO — o crash-loop segue exponencial
+            VagaSpec { backoff_base: BACKOFF_CLIENTE, ..s }
         })
         .collect();
     specs.extend(fila_residentes().into_iter().map(VagaSpec::from));
@@ -1316,6 +1332,7 @@ pub fn run_session() -> Result<(), String> {
                 bus: Some("org.freedesktop.Notifications".to_string()),
             },
             comm: None,
+            backoff_base: BACKOFF,
         });
     }
     // E190 T4 — A VAGA DO WATCH-SAVE MORREU COM O SEU RESIDENTE: o laço
@@ -1353,6 +1370,7 @@ pub fn run_session() -> Result<(), String> {
             bus: None,
         },
         comm: Some("swaybg".to_string()),
+        backoff_base: BACKOFF,
     });
     // 1.0-93 — O LOCK DA SESSÃO MUDA DE CASA (a ordem do dono, rig da
     // 1.0-92: o `/tmp/elite-daemon-session.lock` sofria `os error 13` —
@@ -1660,7 +1678,8 @@ fn supervisa(
             filho: None,
             trava: None,
             desde: Instant::now(),
-            espera: BACKOFF,
+            espera: spec.backoff_base,
+            backoff_base: spec.backoff_base,
             vida: Instant::now(),
             nasceu: false,
             ausente: false,
@@ -1713,16 +1732,16 @@ fn supervisa(
                         // quando do residente são é vida normal)
                         let viveu = v.vida.elapsed();
                         v.espera = if viveu >= VIDA_ESTAVEL {
-                            BACKOFF
+                            v.backoff_base
                         } else {
                             proximo_backoff(v.espera)
                         };
                         eprintln!(
-                            "elite-daemon supervise: {} SAIU {} (viveu {:.0}s) — relança em {}s",
+                            "elite-daemon supervise: {} SAIU {} (viveu {:.0}s) — relança em {:?}",
                             v.res.nome,
                             st,
                             viveu.as_secs_f64(),
-                            v.espera.as_secs()
+                            v.espera
                         );
                         v.filho = None;
                         v.trava = None;
@@ -1799,7 +1818,7 @@ fn supervisa(
                     v.trava = trava;
                     v.nasceu = true;
                     v.vida = Instant::now();
-                    v.espera = BACKOFF; // a subida SÃ renasce o chão
+                    v.espera = v.backoff_base; // a subida SÃ renasce o chão DELA
                     v.adotada = false; // filho NOSSO no ar: a adoção acabou
                 }
                 Err(e) if e.kind() == io::ErrorKind::NotFound => {
@@ -1813,8 +1832,8 @@ fn supervisa(
                 }
                 Err(e) => {
                     eprintln!(
-                        "elite-daemon supervise: {} não subiu ({}) — tenta em {}s",
-                        v.res.nome, e, v.espera.as_secs()
+                        "elite-daemon supervise: {} não subiu ({}) — tenta em {:?}",
+                        v.res.nome, e, v.espera
                     );
                     v.nasceu = true;
                     v.desde = Instant::now();
@@ -1949,6 +1968,22 @@ mod tests {
         // e o TETO é a LEI: o dobro de 32s seria 64s — a espera capa em 60s
         assert_eq!(proximo_backoff(Duration::from_secs(32)), BACKOFF_TETO);
         assert_eq!(proximo_backoff(BACKOFF_TETO), BACKOFF_TETO);
+    }
+
+    #[test]
+    fn f9_o_cliente_de_display_paga_o_backoff_curto_de_500ms() {
+        // F9 (1.0-128) — a diretriz da frente 9: a barra e a dock são
+        // as SUPERFÍCIES da casa — a morte delas NO MEIO da dose (o
+        // pacman trocando o binário) renasce NO MEIO SEGUNDO; o
+        // crash-loop segue EXPONENCIAL de sempre (o dobro do 500ms é
+        // 1s, depois 2s, 4s… até o teto de 60s — a vaga doente não
+        // acorda o sistema por causa do chão mais baixo)
+        assert_eq!(BACKOFF_CLIENTE, Duration::from_millis(500));
+        assert!(BACKOFF_CLIENTE < BACKOFF, "o cliente de display paga MAIS BARATO que o residente");
+        assert_eq!(proximo_backoff(BACKOFF_CLIENTE), Duration::from_secs(1));
+        assert_eq!(proximo_backoff(Duration::from_secs(1)), Duration::from_secs(2));
+        // e o chão do residente de sempre SEGUE os 2s da lei E135
+        assert_eq!(BACKOFF, Duration::from_secs(2));
     }
 
     #[test]
@@ -2472,6 +2507,7 @@ mod tests {
             trava: None,
             desde,
             espera: BACKOFF,
+            backoff_base: BACKOFF,
             vida: Instant::now(),
             nasceu,
             ausente,

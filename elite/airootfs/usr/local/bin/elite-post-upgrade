@@ -556,19 +556,32 @@ if [ -r "$_ff_mestre" ] && command -v sha256sum >/dev/null 2>&1; then
         # frente 8: o config.jsonc que o dono MANTEVE personalizado
         # segue INTOCÁVEL na lei do domínio — MAS se ele ainda NÃO tem o
         # módulo da versão da dose, a casa INJETA APENAS o módulo
-        # {"type":"command","key":"Elite",shell pacman -Q elite-system}
+        # {"type":"command","key":"Elite",text pacman -Q elite-system}
         # logo ABAIXO do módulo "kernel" (o logo atual e o resto do
         # card seguem de DONO); a cirurgia é por linha: acha a linha do
         # kernel (string nua OU objeto), acha o FECHAMENTO do objeto
         # quando é multilinha e insere o bloco com backup único)
+        # F9 (1.0-128) — A CHAVE QUE O PARSER DO FASTFETCH LÊ (a prova da
+        # bancada 1.0-127: o post-upgrade injetava "shell": "pacman -Q
+        # elite-system…" — no módulo command do fastfetch a chave é
+        # "TEXT", o "shell" de era calava o módulo Elite no card do
+        # dono). A MIGRAÇÃO é por linha: qualquer "shell" do Elite já
+        # presente no rig vira "text" com backup único (a chave nova
+        # nasce nos DOIS mestres e na injeção abaixo).
+        if grep -q '"shell"[[:space:]]*:[[:space:]]*"pacman -Q elite-system' "$_ffalvo" 2>/dev/null; then
+            cp -p "$_ffalvo" "$_ffalvo.bak-elite-f9-$(date +%s)" 2>/dev/null || true
+            sed -i 's|"shell"[[:space:]]*:[[:space:]]*"pacman -Q elite-system|"text": "pacman -Q elite-system|' "$_ffalvo" 2>/dev/null \
+                && tlog "fastfetch F9: módulo Elite migrado shell→text no uid $_ffuid (a chave que o parser do fastfetch lê de verdade — o Elite volta ao card)"
+        fi
         if [ -f "$_ffalvo" ] && ! grep -q '"key"[[:space:]]*:[[:space:]]*"Elite"' "$_ffalvo" 2>/dev/null; then
             _ff_injeta="$(awk '
-                # o MÓDULO Elite da dose: logo abaixo do kernel
+                # o MÓDULO Elite da dose: logo abaixo do kernel (F9 —
+                # a chave é "text": é ela que o parser do fastfetch lê)
                 function bloco() {
                     print "    {"
                     print "      \"type\": \"command\","
                     print "      \"key\": \"Elite\","
-                    print "      \"shell\": \"pacman -Q elite-system 2>/dev/null | awk \x27{print $2}\x27\""
+                    print "      \"text\": \"pacman -Q elite-system 2>/dev/null | awk \x27{print $2}\x27\""
                     print "    },"
                 }
                 # a linha do kernel: a string NUA ("kernel") ou o objeto
@@ -806,14 +819,27 @@ done
 systemctl --global mask swaync.service >/dev/null 2>&1 \
     && tlog "swaync 1.0-107: unit do systemd --user MASCARADO globalmente (o crash-loop start-limit-hit morre; o dono único é o supervisor da sessão)" \
     || tlog "swaync 1.0-107: mask global falhou (o supervisor segue dono único pela vaga — a próxima dose re-tenta)"
-# F8 (1.0-127) — O PLAYERCTLD MASCARADO (a prova do dump-126: o MPRIS2 da
-# mesa andava com o daemon DUPLICADO do playerctl — o playerctld.service
-# nasce --user e registra o org.mpris.MediaPlayer2.playerctld, um player
-# FANTASMA que rouba verbos e polui o censo; o mpris.rs da casa já o
-# IGNORA por nome — a mask fecha a PORTA: o processo nem nasce)
+# F8 (1.0-127) → F9 (1.0-128) — O PLAYERCTLD MASCARADO NO ESCOPO DE
+# SESSÃO (a prova do dump-126: o MPRIS2 da mesa andava com o daemon
+# DUPLICADO do playerctl — o playerctld.service nasce --user e registra
+# o org.mpris.MediaPlayer2.playerctld, um player FANTASMA que rouba
+# verbos e polui o censo; o mpris.rs da casa já o IGNORA por nome — a
+# mask fecha a PORTA: o processo nem nasce). F9 — O SYMLINK LITERAL:
+# a auditoria do dump-127 fotografou o playerctld SEGUINDO
+# `(activatable)` no barramento do usuário — o `systemctl --global
+# mask` de alguns systemd NÃO planta o symlink no /etc/systemd/user;
+# o /dev/null no CAMINHO CANÔNICO da user-unit fecha a porta de
+# NASCIMENTO do fantasma em QUALQUER versão (a mesma gramática do
+# gnome-keyring E134: mask global + symlink literal juntos).
 systemctl --global mask playerctld.service >/dev/null 2>&1 \
     && tlog "mpris F8: playerctld.service MASCARADO globalmente (o daemon duplicado do playerctl nem nasce — o player da pílula é o CONCRETO, nunca o fantasma)" \
-    || tlog "mpris F8: mask do playerctld falhou (o mpris.rs segue ignorando o nome — a próxima dose re-tenta)"
+    || tlog "mpris F8: mask do playerctld falhou (o symlink F9 abaixo segue — a próxima dose re-tenta)"
+if mkdir -p /etc/systemd/user 2>/dev/null \
+   && ln -sf /dev/null /etc/systemd/user/playerctld.service 2>/dev/null; then
+    tlog "mpris F9: /etc/systemd/user/playerctld.service → /dev/null (o symlink LITERAL da user-unit — o '(activatable)' do dump-127 morre no escopo --user)"
+else
+    tlog "mpris F9: o symlink do playerctld na user-unit FALHOU (a mask global segue no chão — a próxima dose re-tenta)"
+fi
 # a instância VIVA de user-unit (a que nasceu antes da mask) desce na
 # hora: o supervisor da sessão é quem relança no ar dela
 loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do

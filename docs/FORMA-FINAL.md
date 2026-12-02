@@ -391,7 +391,96 @@ quatro vereditos que viram código em UM commit, sem refactor de
 
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 8
-(1.0-119 → 1.0-127). O registro de cada dose vive em `docs/releases/`;
+## 11 · F9 (1.0-128) — o GRUB limpo do parser, o player MPRIS2 completo,
+## o fastfetch "text", a supervisão 500ms, o zero Xwayland no boot e o
+## multi-hardware AMD/Intel/NVIDIA
+
+A perícia da **1.0-127** (`dump-127-mpris.txt` + `dump-127-completo.txt`)
+fecha cinco vereditos que viram código em UM commit, sem refactor de
+`MenuCamada`/`bus.sock` (a regra de estabilidade segue).
+
+- **O theme.txt do GRUB só com chaves do parser**: a bancada provou
+  `gfxmenu/theme_loader.c:theme_set_string:293: unknown property
+  'terminal-color'` na linha 25:25 — o GRUB abria o castelo em
+  `/boot/grub/themes/elite/theme.txt` e morria na primeira chave
+  inválida. A auditoria F9 contra o vocabulário do `gfxmenu` do GRUB 2
+  derruba o trio de era (`terminal-color`, `message-color`,
+  `message-bg-color`): as chaves globais são SÓ as do parser
+  (`title-text` · `title-font` · `title-color` · `desktop-image` ·
+  `desktop-color` · `terminal-font` · `terminal-box` · `terminal-left` ·
+  `terminal-top` · `terminal-width` · `terminal-height` ·
+  `terminal-border`), e os componentes (`+ boot_menu`, `+ label`) seguem
+  auditados; o post-upgrade e o install-stage sincronizam o castelo
+  corrigido por `cmp` antes do `cp` e o `grub-mkconfig` só roda quando
+  mudou de verdade.
+- **O player MPRIS2 completo** (a evidência `bus: mídia — SEM ESTADO no
+  fio` com "Hotel California" Playing no barramento):
+  - **Delta merge**: o Firefox emite `PropertiesChanged` SÓ com
+    `PlaybackStatus` no Play/Pause — o bus_name SEM cache fundia o delta
+    com o NADA e escondia a pílula; o daemon agora HIDRATA pelo `GetAll`
+    quando o bus_name não tem cache e julga as regras de mídia sobre o
+    estado mesclado COMPLETO.
+  - **Congelamento LKG (mensageiros)**: o Firefox usa UM objeto MPRIS2
+    para todas as abas — o ping de mensageiro (título delatado, mídia
+    `< 45s` ou URL `blob:`/`data:`) sobre uma mídia válida viva NÃO
+    derruba a pílula e NUNCA exibe o título do mensageiro: o card
+    anterior congela em `"Paused"` preservando título, artista,
+    duração, posição acumulada e o `bus_name` (retomada com 1 clique
+    quando o áudio termina; o congelamento morre com um estado válido
+    novo, o bus vazio ou o dono D-Bus fechando).
+  - **Relógio híbrido**: a posição avança LOCALMENTE 1s/s em `Playing`
+    (preso no fim da faixa; o Get de era a cada segundo era polling — a
+    lei §5), o sinal `Seeked(pos_us)` e a propriedade `Position`
+    (`> 0` — o `65000000` µs do dump) são as réguas, a TROCA de faixa
+    zera o contador e a pausa acumula o tempo decorrido.
+  - **Carência de 4s**: o `Stopped` transitório do Firefox nas
+    transições `Next`/`Previous` é ignorado dentro da janela (o fim
+    continua sendo o `NameOwnerChanged`).
+  - **Trailing debounce de 180ms** no scroll da pílula (barra): a
+    rajada vira UM comando limpo pela direção líquida — o Firefox não
+    descarta mais o retrocesso; o freio de 500ms do daemon segue como o
+    juiz de sempre.
+  - **playerctld no escopo `--user`**: o `(activatable)` do dump morre
+    no symlink literal `/etc/systemd/user/playerctld.service → /dev/null`
+    (mask global + symlink, a gramática do gnome-keyring E134) no
+    post-upgrade e no install-stage.
+- **O fastfetch com a chave `"text"`**: o módulo command do fastfetch lê
+  `text`, nunca `shell` — a injeção F8 calava o módulo Elite no card do
+  dono; os DOIS mestres (skel + belt), a injeção e a MIGRAÇÃO do rig
+  vivo (`shell` → `text` por linha, com backup) vestem a chave certa.
+- **Supervisão viva + zero Xorg no boot**: `craft-bar-rs`/`craft-dock-rs`
+  já eram vagas do supervisor — o CHÃO do backoff deles desce para
+  **500ms** (a dose que troca o binário devolve a superfície no meio
+  segundo; o crash-loop segue exponencial até o teto de 60s); o
+  `bus.sock` nasce ANTES da barra e da dock (o handshake do §12 prova o
+  par). E o `xhost +si:localuser:root` ANTECIPADO do daemon morre (a
+  prova do dump: `localuser:root being added` + `elite-daemon xwayland:
+  root autorizado no :1` acordando o Xorg de 89 MiB no boot) — a
+  autorização é SOB DEMANDA no `craft-root-gui`, no clique do app root:
+  o boot sobe **100% Wayland puro (0 MiB de Xwayland)**.
+- **Multi-hardware ao máximo (AMD · Intel · NVIDIA)**: o `elite-power`
+  veste o verbo `modo jogo|performance|balanceado|economia` — CPU
+  (`scaling_governor` + `energy_performance_preference` sempre que o nó
+  existir, driver nomeado no papel), **AMD**
+  (`power_dpm_force_performance_level` de sempre +
+  `amdgpu.ppfeaturemask=0xffffffff`), **Intel** (o `gt_min_freq_mhz`/
+  `rps_min_freq_mhz` sobe ao `gt_boost_freq_mhz`/`gt_max_freq_mhz` no
+  jogo, o mínimo padrão SALVO em `/var/lib/elite/power` e RESTAURADO ao
+  sair) e **NVIDIA** (`nvidia-smi -pm 1` best-effort no jogo, `-pm 0` ao
+  sair); o `labwc/autostart` exporta `GBM_BACKEND=nvidia-drm`,
+  `__GLX_VENDOR_LIBRARY_NAME=nvidia` e `WLR_NO_HARDWARE_CURSORS=1`
+  **apenas** com `/sys/module/nvidia_drm` no chão (AMD e Intel 100%
+  puros); o `elite-install-stage` detecta o vendor PCI
+  (`0x1002`/`0x8086`/`0x10de`) e veste OS parâmetros e o stack
+  Vulkan/VA-API do hardware presente (`amdgpu.ppfeaturemask` +
+  `vulkan-radeon`/`libva-mesa-driver` · `i915.enable_fbc=1` +
+  `vulkan-intel`/`intel-media-driver` · `nvidia-drm.modeset=1
+  nvidia-drm.fbdev=1` + `nvidia-open-dkms`/`nvidia-utils`/
+  `lib32-nvidia-utils`).
+
+---
+
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 9
+(1.0-119 → 1.0-128). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

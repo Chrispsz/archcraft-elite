@@ -3663,8 +3663,8 @@ pkgver=1.0
 #      notificação); e o MPRIS2 veste o FILTRO DE PRIVACIDADE em duas
 #      camadas (zero WhatsApp/mensageiro na pílula) com o clique direito
 #      resolvendo PID/DesktopEntry pelo barramento.
-#      O pkgrel 126→127 NO MESMO COMMIT (lei E41).
-pkgrel=127
+#      O pkgrel 127→128 NO MESMO COMMIT (lei E41).
+pkgrel=128
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

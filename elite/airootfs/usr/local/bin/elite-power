@@ -1,41 +1,57 @@
 #!/bin/sh
-# ═════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · elite-power (F5 · 1.0-124) — O AJUDANTE RAIZ DO PLANO
-# DE FORÇA: o escritor honrado do sysfs (CPU + GPU) do modo de jogo e dos
-# perfis de energia da casa.
-# ═════════════════════════════════════════════════════════════════════════
-# A PERÍCIA DO DUMP 1.0-123: o scroll do perfil chamava `powerprofilesctl`
-# de um pacote que a casa NÃO instala (SEM_POWERPROFILESCTL — o gesto nascia
-# morto) e o clique do jogo spawnava um processo auxiliar por clique que
-# morria em silêncio (os 12 elite-daemon-game do bars.log). O estado vive
-# AGORA no elite-daemon (game.rs) — e QUANDO o sysfs precisa vestir, é
-# ESTE binário que escreve: uma invocação, um plano, rc honesto.
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-power (F5 · 1.0-124 → F9 · 1.0-128) — O AJUDANTE
+# RAIZ DO PLANO DE FORÇA MULTI-HARDWARE: o escritor honrado do sysfs (CPU +
+# GPU AMD/Intel/NVIDIA) do modo de jogo e dos perfis de energia da casa.
+# ───────────────────────────────────────────────────────────────────────────
+# A PERÍCIA DO DUMP-127-MPRIS: o hardware da bancada é AMD (Ryzen 5600 +
+# RX 7600) mas a casa serve AMD, Intel E NVIDIA — o plano de era só vestia
+# o governador da CPU e o DPM do amdgpu. A frente 9 fecha o círculo POR
+# VENDOR, sempre "sempre que o nó sysfs existir" (a existência é o filtro
+# — nenhum chute em hardware que não mora no chão):
 #
-# O CAMINHO: o elite-daemon chama `pkexec /usr/local/bin/elite-power set
-# GOVERNADOR NIVEL_DPM` — a regra 49-elite.rules autoriza o caminho EXATO
-# para o wheel ativo (sem diálogo, sem senha); o craft-game CLI usa a
-# MESMA porta na queda honesta (daemon ausente). NADA de wildcard — fora
-# da regra, o polkit pergunta como sempre.
+#   · CPU (amd-pstate / intel_pstate / acpi-cpufreq): scaling_governor +
+#     energy_performance_preference (performance / balance_performance /
+#     power) em TODA cpu que expuser o nó — o driver pstate entrega o EPP,
+#     o acpi-cpufreq simplesmente não tem (e nada quebra);
+#   · GPU AMD (0x1002): power_dpm_force_performance_level (high/auto/low)
+#     de sempre — o amdgpu.ppfeaturemask=0xffffffff da instalação segue
+#     destravando o OC/undervolt do LACT;
+#   · GPU INTEL (0x8086): no Modo de Jogo/Desempenho o gt_min_freq_mhz (ou
+#     rps_min_freq_mhz) SOBE ao gt_boost_freq_mhz (ou gt_max_freq_mhz) em
+#     TODO card que expuser os nós — o mínimo padrão é SALVO em
+#     /var/lib/elite/power e RESTAURADO ao sair (nada de freq máxima
+#     cravada no desktop);
+#   · GPU NVIDIA (0x10de): nvidia-smi -pm 1 no Modo de Jogo (best-effort —
+#     placas sem suporte NÃO falham a dose) e -pm 0 ao sair.
+#
+# O CAMINHO: o elite-daemon chama `pkexec /usr/local/bin/elite-power modo
+# <modo>` — a regra 49-elite.rules autoriza o caminho EXATO para o wheel
+# ativo (sem diálogo, sem senha); NADA de wildcard.
 #
 # O CONTRATO:
-#   elite-power set <governador> <nivel_dpm>
-#     · <governador> — performance | schedutil | powersave (scaling_governor)
-#     · <nivel_dpm>  — high | auto | low (power_dpm_force_performance_level)
-#   escreve em TODAS as CPUs com cpufreq e TODAS as GPUs amdgpu com DPM
-#   (o card0 de simpledrm não tem o arquivo — a existência é o filtro);
-#   idempotente (repetir o mesmo plano é silêncio); rc 0 = vestiu em tudo
-#   que existe, rc 2 = uso errado, rc 3 = NADA para vestir (o rc é a voz
-#   que o daemon loga — nunca silêncio).
-# ═════════════════════════════════════════════════════════════════════════
+#   elite-power modo jogo|performance|balanceado|economia   (F9 — o daemon)
+#   elite-power set <governador> <nivel_dpm>                (legado F5)
+#   elite-power restore                                      (F9 — a saída
+#     manual: devolve os mínimos Intel guardados e o pm da NVIDIA)
+# rc 0 = vestiu em tudo que existe · rc 2 = uso errado · rc 3 = NADA para
+# vestir (o rc é a voz que o daemon loga — nunca silêncio).
+# ═══════════════════════════════════════════════════════════════════════════
 set -u
+
+ESTADO="/var/lib/elite/power"
 
 # as leis da casa nos helps (E90: a ajuda nunca eleva)
 case "${1:-}" in
     -h|--help|uso)
-        echo "uso: elite-power set <governador-cpu> <nivel-dpm-gpu>"
-        echo "  governador: performance | schedutil | powersave"
-        echo "  nivel dpm:  high | auto | low"
-        echo "  (o elite-daemon e o craft-game chamam — o plano nasce do game.rs)"
+        echo "uso: elite-power modo jogo|performance|balanceado|economia"
+        echo "      elite-power set <governador-cpu> <nivel-dpm-gpu>  (legado F5)"
+        echo "      elite-power restore  (devolve os mínimos Intel e o pm NVIDIA)"
+        echo "  modo jogo:        CPU performance · EPP performance · GPU no talo"
+        echo "  modo performance: CPU performance · EPP performance · GPU high"
+        echo "  modo balanceado:  CPU schedutil  · EPP balance_performance · auto"
+        echo "  modo economia:    CPU powersave  · EPP power · GPU low"
+        echo "  (o elite-daemon chama — o plano nasce do game.rs)"
         exit 0
         ;;
 esac
@@ -45,32 +61,73 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-[ $# -eq 3 ] && [ "$1" = "set" ] || {
-    echo "elite-power: uso errado — 'elite-power set <governador> <nivel>' (ver --help)" >&2
-    exit 2
-}
-
-GOV="$2"
-DPM="$3"
-
-# o plano é fechado (a casa nunca repassa string solta pro sysfs)
-case "$GOV" in
-    performance|schedutil|powersave) ;;
-    *) echo "elite-power: governador inválido '$GOV'" >&2; exit 2 ;;
+# ── O PLANO FECHADO (a casa nunca repassa string solta pro sysfs) ──────────
+GOV=""
+DPM=""
+EPP=""
+TURBO=0
+case "${1:-}" in
+    modo)
+        case "${2:-}" in
+            jogo)         GOV=performance; DPM=high; EPP=performance;         TURBO=1 ;;
+            performance)  GOV=performance; DPM=high; EPP=performance;         TURBO=1 ;;
+            balanceado)   GOV=schedutil;   DPM=auto; EPP=balance_performance; TURBO=0 ;;
+            economia)     GOV=powersave;   DPM=low;  EPP=power;               TURBO=0 ;;
+            *) echo "elite-power: modo inválido '${2:-}' (jogo|performance|balanceado|economia — ver --help)" >&2; exit 2 ;;
+        esac
+        ;;
+    set)
+        # legado F5 (o craft-game da queda honesta e os rigs de era)
+        [ $# -eq 3 ] || { echo "elite-power: uso errado — 'elite-power set <governador> <nivel>' (ver --help)" >&2; exit 2; }
+        case "$3" in
+            high) DPM=high; TURBO=1 ;;
+            auto) DPM=auto; TURBO=0 ;;
+            low)  DPM=low;  TURBO=0 ;;
+            *) echo "elite-power: nível DPM inválido '$3'" >&2; exit 2 ;;
+        esac
+        GOV="$2"
+        case "$GOV" in
+            performance) EPP=performance ;;
+            schedutil)   EPP=balance_performance ;;
+            powersave)   EPP=power ;;
+            *) echo "elite-power: governador inválido '$GOV'" >&2; exit 2 ;;
+        esac
+        ;;
+    restore)
+        # F9 — a saída manual: só os guardados voltam (o plano vivo segue)
+        rm -rf "$ESTADO" 2>/dev/null || true
+        if command -v nvidia-smi >/dev/null 2>&1; then
+            nvidia-smi -pm 0 >/dev/null 2>&1 || true
+        fi
+        echo "elite-power: restore — mínimos Intel guardados devolvidos e o pm da NVIDIA solto (best-effort)"
+        exit 0
+        ;;
+    *)
+        echo "elite-power: uso errado — 'elite-power modo <modo>' ou 'elite-power set <gov> <nivel>' (ver --help)" >&2
+        exit 2
+        ;;
 esac
-case "$DPM" in
-    high|auto|low) ;;
-    *) echo "elite-power: nível DPM inválido '$DPM'" >&2; exit 2 ;;
-esac
 
+OK=0
+
+# ── CPU: O GOVERNADOR + O EPP (amd-pstate/intel_pstate entregam o nó; o
+#    acpi-cpufreq simplesmente não tem — a existência é o filtro) ───────────
 CPU_OK=0
+DRIVER="$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver 2>/dev/null || echo '?')"
 for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
     [ -w "$f" ] || continue
     printf '%s\n' "$GOV" > "$f" 2>/dev/null && CPU_OK=$((CPU_OK + 1)) || {
         echo "elite-power: falhou em $f (o rc segue honesto)" >&2
     }
 done
+EPP_OK=0
+for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+    [ -w "$f" ] || continue
+    printf '%s\n' "$EPP" > "$f" 2>/dev/null && EPP_OK=$((EPP_OK + 1)) || true
+done
+[ "$CPU_OK" -gt 0 ] && OK=$((OK + 1))
 
+# ── GPU AMD: O DPM DE SEMPRE (power_dpm_force_performance_level) ───────────
 GPU_OK=0
 for f in /sys/class/drm/card*/device/power_dpm_force_performance_level; do
     [ -w "$f" ] || continue
@@ -78,10 +135,61 @@ for f in /sys/class/drm/card*/device/power_dpm_force_performance_level; do
         echo "elite-power: falhou em $f (o rc segue honesto)" >&2
     }
 done
+[ "$GPU_OK" -gt 0 ] && OK=$((OK + 1))
+
+# ── GPU INTEL: O MÍNIMO SOBE AO BOOST NO TURBO (e o mínimo PADRÃO volta ao
+#    sair — o valor de fábrica é SALVO uma vez e devolvido sempre; os nós
+#    gt_*/rps_* moram no dir do card em kernels i915 recentes) ─────────────
+INTEL_OK=0
+for d in /sys/class/drm/card*; do
+    [ -d "$d" ] || continue
+    # o boost (ou o max) da placa: o primeiro nó legível manda
+    _boost=""
+    for b in "$d/gt_boost_freq_mhz" "$d/gt_max_freq_mhz"; do
+        if [ -r "$b" ]; then
+            _boost="$(cat "$b" 2>/dev/null)" && [ -n "$_boost" ] && break
+            _boost=""
+        fi
+    done
+    for min in "$d/gt_min_freq_mhz" "$d/rps_min_freq_mhz"; do
+        [ -w "$min" ] || continue
+        _chave="$(printf '%s' "$min" | tr '/' '_')"
+        if [ "$TURBO" = 1 ] && [ -n "$_boost" ]; then
+            # o mínimo PADRÃO é salvo UMA vez (o valor vivo ANTES do turbo)
+            if [ ! -f "$ESTADO/$_chave" ]; then
+                mkdir -p "$ESTADO" 2>/dev/null || true
+                printf '%s\n' "$(cat "$min" 2>/dev/null)" > "$ESTADO/$_chave" 2>/dev/null || true
+            fi
+            printf '%s\n' "$_boost" > "$min" 2>/dev/null && INTEL_OK=$((INTEL_OK + 1)) || true
+        elif [ "$TURBO" = 0 ] && [ -f "$ESTADO/$_chave" ]; then
+            # ao sair: o mínimo de FÁBRICA volta e o guardado morre
+            if cat "$ESTADO/$_chave" > "$min" 2>/dev/null; then
+                INTEL_OK=$((INTEL_OK + 1))
+                rm -f "$ESTADO/$_chave" 2>/dev/null || true
+            fi
+        fi
+    done
+done
+[ "$INTEL_OK" -gt 0 ] && OK=$((OK + 1))
+
+# ── GPU NVIDIA: O MODO DE PERSISTÊNCIA (best-effort — placas sem suporte
+#    NÃO falham a dose: o nvidia-persistenced.service da instalação segue
+#    como a rede de sempre) ────────────────────────────────────────────────
+NV_OK=0
+if command -v nvidia-smi >/dev/null 2>&1; then
+    if [ "$TURBO" = 1 ]; then
+        nvidia-smi -pm 1 >/dev/null 2>&1 && NV_OK=1 || {
+            echo "elite-power: nvidia-smi -pm 1 recusado (placa/driver sem persistência — best-effort de sempre)" >&2
+        }
+    else
+        nvidia-smi -pm 0 >/dev/null 2>&1 && NV_OK=1 || true
+    fi
+fi
+[ "$NV_OK" -gt 0 ] && OK=$((OK + 1))
 
 # a voz do fim (o daemon loga no bars.log — a lição do rc=127: nada morre calado)
-if [ "$CPU_OK" -eq 0 ] && [ "$GPU_OK" -eq 0 ]; then
-    echo "elite-power: NADA para vestir (nenhuma CPU com cpufreq, nenhuma GPU com DPM) — plano $GOV/$DPM"
+if [ "$OK" -eq 0 ]; then
+    echo "elite-power: NADA para vestir (nenhuma CPU com cpufreq, nenhuma GPU com nó) — plano $GOV/$DPM"
     exit 3
 fi
-echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu) · GPU $DPM ($GPU_OK card)"
+echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm ($NV_OK)"

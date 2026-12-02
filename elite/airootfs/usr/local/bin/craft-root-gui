@@ -1,6 +1,6 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
-# craft-root-gui — O ROOT QUE ABRE JANELA (E192 T1 — o default da sessão)
+# craft-root-gui — O ROOT QUE ABRE JANELA (E192 T1 → F9 1.0-128)
 # ─────────────────────────────────────────────────────────────────────────
 # O BUG DE CLASSE: `pkexec gparted` pede a senha, a senha PASSA… e a janela
 # NUNCA nasce — o pkexec entrega ao root um ambiente LIMPO por lei e o
@@ -9,12 +9,16 @@
 # (o elite-gparted de E95→E138, remendo por aplicativo); E192 veste UM
 # DEFAULT DE SESSÃO e UM LANÇADOR ÚNICO:
 #
-#   1. A AUTORIZAÇÃO É DA SESSÃO INTEIRA: o elite-daemon (xwayland.rs)
-#      escuta o socket do XWayland NO EVENTO (inotify em /tmp/.X11-unix) e
-#      veste `xhost +si:localuser:root` assim que ele sobe — idempotente,
-#      RE-APLICADO se o XWayland renascer. NUNCA `+all` (root é confiável;
-#      o resto do mundo não — ServerInterpreted, sem rede, sem wildcard).
-#      UM mecanismo só, não N remendos por app.
+#   1. F9 (1.0-128) — A AUTORIZAÇÃO É SOB DEMANDA, NO CLIQUE: a prova
+#      do dump-127 fotografou `localuser:root being added to access
+#      control list` + `elite-daemon xwayland: root autorizado no :1`
+#      NO BARRAMENTO DO BOOT — o default de sessão de era (o ouvidor
+#      inotify do elite-daemon) acordava a ponte Xorg de 89 MiB num
+#      boot que nasceria 100% Wayland puro. O xhost +si:localuser:root
+#      mora AGORA SÓ AQUI, vestido NO CLIQUE do app root — o boot sobe
+#      com ZERO Xwayland até um app X11 de verdade ser aberto. NUNCA
+#      `+all` (root é confiável; o resto do mundo não —
+#      ServerInterpreted, sem rede, sem wildcard). UM mecanismo só.
 #   2. ESTE BIN é o LANÇADOR ÚNICO da casa para GUI root: `craft-root-gui
 #      <cmd> [args…]` — via pkexec, com GDK_BACKEND=x11, DISPLAY
 #      preservado e XAUTHORITY quando precisar. O XWayland é a ponte da
@@ -32,8 +36,8 @@
 #      labwc sobe em :1 do dono ENQUANTO :0 pertence ao SDDM) matou o
 #      glob de era que parava no PRIMEIRO nome — a ponte agora é o
 #      socket DONO DO USUÁRIO ATUAL (fstat), com o xhost aplicado NO
-#      CONTEXTO DO DONO antes do pkexec (cinto extra sobre a autorização
-#      de sessão do daemon).
+#      CONTEXTO DO DONO antes do pkexec (F9: o ÚNICO mecanismo agora —
+#      o cinto é o próprio dono do lançamento).
 #
 # O RC DE ACORDO COM O PRÓPRIO pkexec (man pkexec, a lição E138): 127 =
 # autorização não obtida (senha recusada/agente falhou); 126 = o diálogo
