@@ -325,6 +325,26 @@ else
     fi
 fi
 
+# F7 (1.0-126) — O TEMA GRUB DA CASA NA INSTALAÇÃO (a frente 7 veste o
+# menu de boot com a identidade da casa: o theme.txt viaja NO PACOTE
+# elite-system — /usr/share/grub/themes/elite/theme.txt, 1920x1080,
+# base sólida #11111b, seleção mauve, SEM desktop-image; AQUI os tokens
+# cravam no /etc/default/grub do ALVO — o stage roda ANTES do grubcfg
+# do calamares, o tema nasce VESTIDO no primeiro boot; idempotente de
+# sempre: o grep antes do printf, GPU-nenhum — é a cara da casa)
+for _g7k in 'GRUB_THEME="/usr/share/grub/themes/elite/theme.txt"' \
+            'GRUB_GFXMODE=1920x1080x32,auto' \
+            'GRUB_GFXPAYLOAD_LINUX=keep'; do
+    _g7nome="${_g7k%%=*}"
+    if grep -q "^${_g7nome}=" "${ROOT}/etc/default/grub" 2>/dev/null; then
+        grep -qF "$_g7k" "${ROOT}/etc/default/grub" 2>/dev/null \
+            || sed -i "s|^${_g7nome}=.*|${_g7k}|" "${ROOT}/etc/default/grub" 2>/dev/null || true
+    else
+        printf '%s\n' "$_g7k" >> "${ROOT}/etc/default/grub" 2>/dev/null || true
+    fi
+done
+unset _g7k _g7nome
+
 # ── 3. FASE FINAL DE BOOT (v1.9 — spec M1.1 do dono, prematurity EOF) ──────
 # O rig do dono fotografou o GRUB do disco INSTALADO gritando
 #   "premature end of file /@/boot/vmlinuz-linux" + "you need to load the

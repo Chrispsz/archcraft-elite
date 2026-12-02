@@ -203,13 +203,22 @@ pub(crate) fn conn_system() -> Option<&'static zbus::blocking::Connection> {
 ///      system COMPARTILHADA — o `false` é a ordem E190: sem o modo
 ///      interativo da 1.0-110, o HARDWARE dorme de verdade (nunca
 ///      parar apenas no lock) — com o fallback honesto para o
-///      `systemctl suspend` se o D-Bus retornar erro.
+///      `systemctl suspend -i` se o D-Bus retornar erro (F7: o -i
+///      atravessa inibidor nenhum).
 /// O verbo IPC (BusReq::Suspend) e o craft-suspend vestem ESTE caminho.
 /// Os hooks pós-sono (display-recover no modo salvo, áudio e
 /// wake-guard) seguem INTACTOS nas thread_logind/wakeguard/despertar —
 /// a marca de pós-sono cobre o acordar que só VÊ o Unlock (o sinal do
 /// PrepareForSleep perdido no limbo).
-pub fn suspende() {
+/// F7 (1.0-126) — O VEREDITO VOLTA (a diretriz da frente 7: `suspende`
+/// devolve `bool` — o sono desceu DE VERDADE pelo login1 OU pela queda
+/// honesta do systemctl -i; o Ack do BusReq::Suspend carrega o
+/// resultado REAL, nunca mais o palpite de 'a thread nasceu'), e a
+/// VIGÍLIA DO JOGO SOLTÀ o sono pedido entre a superfície do lock e o
+/// mergulho (o inibidor block de era RECUSAVA o Suspend com o jogo
+/// vivo — o dono que pede o sono tem a última palavra; o rearma do
+/// acordar devolve a vigília).
+pub fn suspende() -> bool {
     // o PLANO é LEI (a trava anti-regressão: `suspende` veste o
     // contrato PURO — o teste quebra ANTES de o rig quebrar)
     let plano = plano_de_sono();
@@ -223,19 +232,29 @@ pub fn suspende() {
     if plano.espera_superficie {
         lock_mapeado();
     }
+    // F7 (1.0-126) — O JOGO SOLTÀ O SONO PEDIDO (a diretriz da frente 7:
+    // a suspensão REAL vence o inibidor do modo de jogo — o Suspend do
+    // login1 RECUSA com inibidor block vivo; a inibição cai AQUI, o
+    // estado ATIVO segue de pé e o game::rearma_se_ativo do acordar
+    // devolve a vigília na MESMA sessão)
+    crate::game::solta_temporario();
     debug_assert!(!plano.suspend_interativo, "E190 T3: o verbo é Suspend(false) — sem modo interativo");
     if !dorme_login1() {
         eprintln!(
-            "elite-daemon: o Suspend do logind falhou — a queda honesta veste o systemctl suspend (1.0-110 T3)"
+            "elite-daemon: o Suspend do logind falhou — a queda honesta veste o systemctl suspend -i (1.0-110 T3 · F7: o -i não esbarra em inibidor nenhum)"
         );
         if plano.fallback_systemctl {
-            let _ = std::process::Command::new("systemctl")
-                .arg("suspend")
+            return std::process::Command::new("systemctl")
+                .args(["suspend", "-i"])
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
-                .status();
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false);
         }
+        return false;
     }
+    true // o mergulho desceu pela via PRÓPRIA do daemon
 }
 
 /// E190 T3 — O PLANO DO SONO (o contrato PURO da trava anti-regressão:

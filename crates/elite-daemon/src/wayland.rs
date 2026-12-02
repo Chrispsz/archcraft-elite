@@ -759,7 +759,15 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                         // de suspensão — o verbo login1.Manager.Suspend
                         // desce pela conexão COMPARTILHADA, com o hyprlock
                         // DESACOPLADO e MAPEADO antes do freeze)
-                        casa_idle::suspende();
+                        // F7 (1.0-126) — o veredito vira VOZ: o bool do
+                        // suspende fala no papel quando o mergulho NÃO
+                        // desceu (a vigília re-arma e o próximo ciclo
+                        // re-tenta o sono)
+                        if !casa_idle::suspende() {
+                            eprintln!(
+                                "elite-daemon: vigília E60 — o sono NÃO desceu (o veredito do suspende é falso — o próximo ciclo re-tenta)"
+                            );
+                        }
                     }
                     desarma_idle(notif);
                     estado.trava_armada = false;

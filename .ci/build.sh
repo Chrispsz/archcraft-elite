@@ -356,6 +356,14 @@ shopt -u nullglob
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/fastfetch
 cp -p /work/elite/airootfs/usr/local/share/elite/fastfetch/config.jsonc \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/fastfetch/config.jsonc
+# F7 (1.0-126) — O TEMA GRUB DA CASA NO PACOTE (a frente 7 devolve o
+# menu de boot à identidade da casa: o theme.txt PURO — sem desktop-image
+# esticada — viaja em /usr/share/grub/themes/elite/ e os portões
+# (post-upgrade para os rigs vivos, install-stage para a instalação
+# nova) cravam o GRUB_THEME com o GFXMODE 1920x1080 fixo da bancada)
+mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/elite
+cp -p /work/elite/airootfs/usr/share/grub/themes/elite/theme.txt \
+      /tmp/elite-src/elite-system/files/usr/share/grub/themes/elite/theme.txt
 # E91 — A LOCK SKIN NO PACOTE: o hyprlock.conf v3 (E88) morava só no skel
 # — home VIVO nunca o recebia (o dono: "o bloqueio de tela não mudou
 # nada"). A pele-mestra viaja AQUI e o craft-rice a entrega ao home com a
@@ -861,11 +869,14 @@ ${hnames}
     [ -e "/usr/local/share/elite/chromium-flags/code-flags.conf" ] && rm -f "/usr/local/share/elite/chromium-flags/code-flags.conf"'$'\n'
     MOLDE[gm_install]='    install -Dm644 "${startdir}/files/etc/gamemode.ini" "${pkgdir}/etc/gamemode.ini"'$'\n'
     MOLDE[gm_rm]='    [ -e "/etc/gamemode.ini" ] && ! pacman -Qo "/etc/gamemode.ini" >/dev/null 2>&1 && rm -f "/etc/gamemode.ini"'$'\n'
-    # F5 (1.0-124) — O MOLDE DO TEMA GRUB MORREU (a diretriz da frente 5:
-    # o boot veste o menu de FÁBRICA — o pacote não carrega theme.txt nem
-    # select_bar; a MIGRAÇÃO dos rigs de era mora no elite-post-upgrade)
-    MOLDE[grub_install]='    # F5: o tema GRUB saiu do pacote (o menu de boot é o upstream — a
-    # migração dos rigs de era mora no elite-post-upgrade)'$'\n'
+    # F5 (1.0-124) → F7 (1.0-126) — O TEMA GRUB DA CASA VOLTA LIMPO (a
+    # diretriz da frente 7: 1920x1080, base sólida #11111b, texto
+    # #cdd6f4, seleção mauve #cba6f7, SEM desktop-image esticada — o
+    # theme.txt PURO viaja no pacote em /usr/share/grub/themes/elite/ e
+    # o elite-post-upgrade + elite-install-stage cravam o GRUB_THEME)
+    MOLDE[grub_install]='    install -d "${pkgdir}/usr/share/grub/themes/elite"
+    install -m644 "${startdir}/files/usr/share/grub/themes/elite/theme.txt" "${pkgdir}/usr/share/grub/themes/elite/theme.txt"'$'\n'
+    MOLDE[grub_rm]='    [ -e "/usr/share/grub/themes/elite/theme.txt" ] && rm -f "/usr/share/grub/themes/elite/theme.txt"'$'\n'
     MOLDE[gtk_install]='    install -d "${pkgdir}/usr/local/share/elite/gtk-3.0"
     install -d "${pkgdir}/usr/local/share/elite/gtk-4.0"
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-3.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-3.0/settings.ini"
@@ -3621,7 +3632,7 @@ pkgver=1.0
 #      nasce 105x30 (a
 #      88x28 vira fóssil 7ª do craft-rice — o rig vivo renova sozinho).
 #      O pkgrel 124→125 NO MESMO COMMIT (lei E41).
-pkgrel=125
+pkgrel=126
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

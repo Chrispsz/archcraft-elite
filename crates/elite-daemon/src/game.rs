@@ -205,6 +205,31 @@ fn inibe(on: bool) {
     }
 }
 
+/// F7 (1.0-126) — A VIGÍLIA SOLTÀ O SONO PEDIDO (a diretriz da frente 7:
+/// a suspensão REAL vence o inibidor do jogo — o dono que pede o sono
+/// tem a última palavra): a inibição cai TEMPORARIAMENTE (o fd fecha,
+/// o logind dorme) entre a superfície do lock e o mergulho, e o estado
+/// ATIVO segue DE PÉ — o jogo não se desliga sozinho, só solta a
+/// vigília pelo tempo do sono; SEM este solta o `Suspend` do login1
+/// RECUSA (inibidor block) e o sono de era não descia com o jogo vivo.
+pub fn solta_temporario() {
+    let mut guarda = INIBIDOR.lock().unwrap();
+    // o drop do OwnedFd fecha o fd — o inibidor cai no mesmo gesto
+    *guarda = None;
+}
+
+/// F7 — O REARME AO ACORDAR (PrepareForSleep(false)): se o jogo SEGUE
+/// ativo depois do sono, a inibição RENASCE — a vigília de antes do
+/// mergulho volta ao dono na MESMA sessão, como se o sono não tivesse
+/// acontecido; inativo, nada a rearmar (o verbo Off de sempre segue
+/// sendo a única porta de saída).
+pub fn rearma_se_ativo() {
+    if !ATIVO.load(Ordering::SeqCst) {
+        return; // o jogo desligou (ou nunca ligou): a vigília segue de sempre
+    }
+    inibe(true);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -71,7 +71,7 @@ o driver do próprio hardware.
 | Diagnóstico | `craft-dump` — o "btop completão" v2.0: abre com o veredito da sessão (probe + units falhados) e traz a tabela REAL de janelas do toplevel, pins, driver da GPU em uso, monitores (wlr-randr), rede, áudio, temperaturas, boots, rollback, pacotes e logs num arquivo (com `--upload` p/ URL curta) |
 | Scheduler | `ananicy-cpp` com regras CachyOS — o scheduler é o BORE do kernel (scx userspace saiu na v2.2) |
 | Tuning | `cachyos-settings`, zram zstd, sysctl/udev próprios, BBR + fq |
-| Gaming | gamemode, gamescope, mangohud, Vulkan RADV/Intel (lib32 sobe on-demand no firstboot), LACT, btop |
+| Gaming | gamemode, gamescope, mangohud, Vulkan RADV/Intel (lib32 sobe on-demand no firstboot), LACT, resources (monitor de sistema) |
 | GPU | NVIDIA open pré-compilado no build (rig A) / RADV (rig B) |
 | Arquivos | Thunar + tumbler (GUI), **iwd + systemd-networkd + systemd-resolved + `iwgtk`** para rede (a pilha 100% userspace do systemd; E201 — Política A: o iwgtk é o ÚNICO build externo PINADO da casa, tag + sha256 no CI, publicado junto do elite-system no `[elite-local]`; a queda é o `iwctl` oficial no foot quando o binário ausenta) e blueman para bluetooth, craft-extract para extrair (verbo da casa — o thunar-archive-plugin saiu na E46; o Comprimir saiu na E72 por ordem do dono; file-roller de [extra] fica para abrir/gerenciar (E200 F3 — o xarchiver de era aposentou)) |
 | Navegador | Firefox (repo oficial [extra] — E199 F1: a build externa do Brave aposentou; zero código da casa na ponta) |

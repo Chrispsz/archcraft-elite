@@ -208,8 +208,10 @@ régua aqui — nada delas se reverte sem justificativa escrita com prova:
   viaja no papel 0600 do uid — o braço raiz `elite-root-gui` lê com
   juízo: só as chaves da casa atravessam, nada é sourced).
 - **Impressão/scanner fora da dose** (instalação sob demanda, seção 3);
-  **GRUB padrão de fábrica** (tema de era ceifado dos rigs pela dose);
-  **keyring só cura quando `pacman-key --list-keys` falha**.
+  **GRUB da casa** (o tema de era ceifado pela F5; a F7 veste o
+  `themes/elite` — seção 9);
+  **keyring só cura quando a trustdb está vazia** (F7: o fast-path
+  `[ -s trustdb.gpg ]` antecede o `pacman-key`).
 
 ## 8 · F6 (1.0-125) — a régua única dos menus de camada & a top bar fixa
 
@@ -242,9 +244,70 @@ régua aqui — nada delas se reverte sem justificativa escrita com prova:
   `craft-rice` (7ª entrada) — o rig vivo renova sozinho no próximo
   boot.
 
+## 9 · F7 (1.0-126) — o polimento cirúrgico: menus, agenda, fastfetch,
+suspensão real, update interativo & GRUB
+
+- **A janela é o palco, o card é a pele**: `#menuwin` veste
+  `transparent / border none / box-shadow none` e o container interno
+  `#menu-card` veste a pele da frente 6 (base `@elite-base`, borda
+  FORTE, raio 11 px); a seta Cairo da dock mora FORA do card, na base
+  da janela, encostada na borda inferior — sem aresta horizontal no
+  topo (a borda do card fecha o triângulo): card e seta lêem-se UM
+  objeto nascendo do ícone. A âncora vertical da dock é a PÍLULA
+  VISÍVEL (o ancestral `#dockbox` — o padding do ícone deixa de contar
+  como vão), com o respiro de 3 px até a PONTA da seta.
+- **Sessão e Agenda compactas**: o label "Sessão" MORRE (o ⏻ já
+  identifica o cardápio; os itens nascem a 3 px da barra); o calendário
+  veste o MESMO `#menu-card` (margens de 8 px de era mortas) com
+  células e cabeçalho mês/ano em `padding: 2px 4px` + régua mínima
+  24 px.
+- **fastfetch inteiro**: o logo builtin passa a `arch_small` (7 linhas
+  — o emblema cabe INTEIRO ao lado do card de módulos; o corte ao meio
+  do shot 124208 morre) sem `padding.top`; novo módulo `Elite`
+  (`pacman -Q elite-system`) abaixo de OS/Kernel; migração no
+  `elite-post-upgrade` (ausente planta, fóssil renova com backup,
+  personalizado intocável — o mestre viaja no belt).
+- **Update interativo**: o `craft-update` consulta `checkupdates`
+  (db temporário de usuário — sem root, sem db.lck; queda honesta no
+  `pacman -Qu`), exibe `Sistema atualizado · elite-system X.Y-Z` sem
+  pendências, lista cada pacote (atual → nova), pergunta
+  `Aplicar estas atualizações agora? [S/n]` (só em terminal) e, ao
+  concluir com `elite-system`/kernel na lista, pergunta
+  `Reiniciar agora para aplicar todas as mudanças?` (S/Enter reboot,
+  `n` mantém a sessão).
+- **Sessão viva no upgrade (§12)**: a espera ATIVA (teto 5 s) pelo
+  daemon velho substitui o `sleep 1` de palpite; o renascimento é
+  `setsid` (o supervisor não morre com o pacman), o handshake é
+  PROVADO no `bus.sock` (verbo `craft-game status`) e o
+  `notify-send` conta ao dono — a dose veste sem relogin.
+- **Suspensão real com jogo ativo**: `game::solta_temporario()` derruba
+  a inibição (mantendo `ATIVO`) entre o lock mapeado e o mergulho — o
+  `Suspend` do login1 não é mais RECUSADO pelo inibidor block;
+  `game::rearma_se_ativo()` no `PrepareForSleep(false)` devolve a
+  vigília; `idle::suspende()` devolve `bool` e o `Ack` do
+  `BusReq::Suspend` carrega o RESULTADO REAL; as quedas vestem
+  `systemctl suspend -i`.
+- **GRUB da casa (1920×1080)**: `themes/elite/theme.txt` no pacote —
+  `desktop-color #11111b`, texto `#cdd6f4`, seleção mauve `#cba6f7`,
+  SEM `desktop-image`; `GRUB_THEME` + `GRUB_GFXMODE=1920x1080x32,auto` +
+  `GRUB_GFXPAYLOAD_LINUX=keep` cravados no post-upgrade (rigs vivos) e
+  no install-stage (instalação nova).
+- **Firefox SSD + debloat**: `MOZ_GTK_TITLEBAR_DECORATION=system` nos
+  três portões do `/etc/environment` (a titlebar é a decoração do
+  labwc, não a CSD do MOZ); `btop` sai da dose — o W-s e o menu vestem
+  o `resources` (GTK4/libadwaita), o rig de era despeja o btop pela
+  whitelist do post-transaction e o rc.xml/menu.xml renovam pela rede
+  de fósseis do craft-rice.
+- **Menu em blocos lógicos**: o `menu.xml` lê-se em SEIS blocos com
+  régua própria (acesso · sistema · hardware · vigília · sessão ·
+  energia), rótulos ≤ 20 caracteres, texto puro, sem ícones.
+- **Keyring fast-path**: `[ -s trustdb.gpg ]` antecede o
+  `pacman-key --list-keys` — os 15,582 s pós-boot e a cascata duplicada
+  do post-transaction morrem (o juiz lento só acorda sem a prova).
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 6
-(1.0-119 → 1.0-125). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 7
+(1.0-119 → 1.0-126). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

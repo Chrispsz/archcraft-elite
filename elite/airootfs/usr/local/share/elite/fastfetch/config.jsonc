@@ -1,20 +1,31 @@
 {
   // ═══════════════════════════════════════════════════════════════════
-  // Archcraft ELITE · fastfetch — O CARD ENXUTO DO TERMINAL (1.0-109)
+  // Archcraft ELITE · fastfetch — O CARD ENXUTO DO TERMINAL (1.0-109 →
+  // E201 → F7 1.0-126)
   // ═══════════════════════════════════════════════════════════════════
   // A diretriz da Etapa 2: o retrato que abre o terminal é MINIMALISTA e
   // instantâneo (estilo CachyOS) — o logo ANSI do Arch em paleta
-  // obsidiana/ciano/roxo e SÓ os módulos que o dono LÊ: OS, Kernel, WM,
-  // Terminal, CPU, GPU, Memória, Disco (/) e Uptime. O card de 17 módulos
-  // de era (host/packages/shell/colors) sai — o emblema é a cara, não o
-  // inventário. O ~/.config/fastfetch/config.jsonc do usuário VENCE
-  // (a casa não briga com o dono do home — lei do domínio v3).
+  // obsidiana/ciano/roxo e SÓ os módulos que o dono LÊ. E201: o .zshrc
+  // chama o binário DIRETO e lê ESTE arquivo por DEFAULT; o do usuário
+  // VENCE e a migração da dose é ABSENT-ONLY (a casa não briga com o
+  // dono do home, lei do domínio v3).
+  //
+  // F7 (1.0-126) — O LOGO INTEIRO, SEM O CORTE (a perícia do shot
+  // 124208: o logo builtin 'arch' tem 18 linhas e o card de módulos
+  // ~13 — o fastfetch imprime o logo em lockstep com os módulos e o
+  // RESTO do logo (linhas 14+) desabava ABAIXO do bloco de texto, com
+  // as linhas em branco da descida do cursor: o emblema nascia CORTADO
+  // ao meio por um bloco vazio; o padding.top: 1 de era ainda abria
+  // UMA linha em branco acima). A cura: o logo 'arch_small' (7 linhas
+  // — o triângulo do Arch, ciano de sempre) cabe INTEIRO ao lado do
+  // card de módulos, SEM padding vertical: nada desaba, nada corta, o
+  // emblema lê-se UMA peça e o card termina abaixo dele — a mesma
+  // régua do estilo CachyOS que inspirou o card.
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
     "type": "builtin",
-    "source": "arch",
+    "source": "arch_small",
     "padding": {
-      "top": 1,
       "left": 2
     }
   },
@@ -37,6 +48,11 @@
     "separator",
     "os",
     "kernel",
+    {
+      "type": "command",
+      "key": "Elite",
+      "shell": "pacman -Q elite-system 2>/dev/null | awk '{print $2}'"
+    },
     "uptime",
     "wm",
     "terminal",

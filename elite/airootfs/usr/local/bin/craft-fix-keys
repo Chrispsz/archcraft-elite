@@ -107,6 +107,19 @@ fi
 # VIVAS), nunca do timer; o portão só abre quando o chaveiro PEDE
 # (stub vazio, anel corrompido — o list-keys falha e a cura de sempre
 # veste por baixo)
+# F7 (1.0-126) — O FAST-PATH ANTES DO JUIZ (a perícia do dump-125: o
+# `timeout 60 pacman-key --list-keys` custa 15,582s pós-boot MESMO com
+# o anel saudável — o gpg sobe o anel inteiro para responder — e o
+# post-transaction ecoava a consulta na MESMA cascata: o timer de 6h e
+# o autostart pagavam os 15s TODO dia. O trustdb.gpg NÃO-VAZIO é a
+# prova de chaveiro vivo que custa DOIS stats: o fast-path responde na
+# HORA e o pacman-key (o juiz LENTO) só acorda SEM a prova no chão — a
+# confiança é a MESMA do E197/E198: a trustdb NÃO-VAZIA com o anel
+# GORDO (≥ 1024 bytes, o limiar de era medido ACIMA) é chaveiro povoado
+# — o init-sozinho de era (trustdb sem anel) NÃO passa: a cura segue)
+if [ -s /etc/pacman.d/gnupg/trustdb.gpg ]    && { [ "${_kb_tam:-0}" -ge 1024 ] || [ "${_kb_g_tam:-0}" -ge 1024 ]; }; then
+    exit 0
+fi
 if command -v pacman-key >/dev/null 2>&1 \
    && timeout 60 pacman-key --list-keys >/dev/null 2>&1; then
     [ "$(id -u)" -eq 0 ] \

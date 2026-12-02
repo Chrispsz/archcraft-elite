@@ -251,20 +251,13 @@
   outline: none;
   box-shadow: none;
 }
-/* E191 T3 — O CABEÇALHO DE ORIGEM (o cardápio nomeia a mãe que o
- * abriu — o texto-dim aponta a origem do gesto) */
-/* F6 (1.0-125) — O CABEÇALHO INTEGRA O CARD (a diretriz da frente 6:
- * o padding compacto 4px 12px 2px COLA o título ao conteúdo — a
- * régua dupla de margens de era + o separador redundante abaixo
- * descolavam o cabeçalho do card: o título é a PRIMEIRA linha do
- * card, não um cartão flutuante acima dele) */
-#menuwin #menu-cabecalho {
-  color: @elite-text-bright;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 4px 12px 2px;
-}
+/* E191 T3 → F7 (1.0-126) — O CABEÇALHO DA SESSÃO MORRE INTEIRO (a
+ * diretriz da frente 7: o ⏻ JÁ identifica o cardápio — o label
+ * 'Sessão' no topo era o título redundante; os itens nascem colados
+ * a 3px da barra e o card fala sozinho). A regra do #menu-cabecalho
+ * sai junto (zero widget veste o nome — a lei do CSS morto da casa;
+ * a gramática do rótulo de seção do pick segue na regra dele,
+ * #pickwin label#secao) */
 #dockbox button:focus,
 #dockbox button:focus-visible {
   outline: none;
@@ -338,17 +331,38 @@
 #barbox #appbtn:active { background: @elite-surface-strong; }
 #barbox #appbtn:hover label { color: @elite-text-bright; }
 /* E151 — O CALENDÁRIO LEGÍVEL (a diretriz: o cabeçalho mês/ano veste o
- * #f8fafc — o "mês e ano invisíveis" do dump morrem). */
+ * #f8fafc — o "mês e ano invisíveis" do dump morrem).
+ * F7 (1.0-126) — A AGENDA COMPACTA (a diretriz da frente 7: o card do
+ * calendário nasce RENTE — o excesso de tamanho e o espaço vazio
+ * morrem): o calendar veste TRANSPARENTE sobre o #menu-card de sempre
+ * (a pele é do card, o widget é o conteúdo), as células de dia e o
+ * cabeçalho mês/ano vestem padding 2px 4px + a régua mínima 24px —
+ * o card inteiro desce compacto, a 3px da barra, lendo-se UM card
+ * da família dos menus de camada) */
 #menuwin calendar {
-  background: @elite-bg;
+  background: transparent;
   color: @elite-text;
   border: none;
-  padding: 6px;
+  padding: 4px;
 }
 #menuwin calendar > header {
   color: @elite-text-bright;
+  padding: 2px 4px;
+  min-width: 24px;
+  min-height: 24px;
 }
-#menuwin calendar header button { color: @elite-text-bright; }
+#menuwin calendar header button {
+  color: @elite-text-bright;
+  padding: 2px 4px;
+  min-width: 24px;
+  min-height: 24px;
+}
+#menuwin calendar > grid > label.day-name,
+#menuwin calendar > grid > label.day-number {
+  padding: 2px 4px;
+  min-width: 24px;
+  min-height: 24px;
+}
 /* R4 — seleção com "hover invertido": fundo acento suave, texto da base
  * (#11111b sobre #cba6f7 = 9.23:1 AAA medido — o padrão libadwaita).
  * 1.0-104 — O MARCADOR DE SELEÇÃO NO DIA CERTO (a ordem do dono: o roxo
@@ -492,8 +506,23 @@
 /* ── 1.0-109 §2.1 · O MENU DE CAMADA (o menu do clique direito da dock e
  * os popups da barra vestem a camada Overlay — SEMPRE acima da gaveta do
  * craft-apps, que mora na camada top do layer-shell; o popover de era
- * nascia FILHO da superfície top e a gaveta cobria o menu inteiro) ── */
+ * nascia FILHO da superfície top e a gaveta cobria o menu inteiro) ──
+ * F7 (1.0-126) — A JANELA É O PALCO, O CARD É A PELE (a diretriz da
+ * frente 7: o #menuwin veste TRANSPARENTE — a janela layer-shell é SÓ
+ * o palco que carrega a seta; o fundo, a borda e o raio moram NO
+ * CONTAINER interno #menu-card dos itens; a DrawingArea da seta vive
+ * FORA do card, na base da janela — card e seta lêem-se UM objeto
+ * nascendo do ícone, a seta aponta EXTERNA, nunca dentro do card) */
 #menuwin {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+/* F7 — O CARD DOS ITENS (a MESMA pele da frente 6 — base sólida
+ * @elite-base, aresta FORTE @elite-border-strong, raio 11px — agora
+ * no container interno: a janela transparente deixa a seta respirar
+ * FORA sem borda cortando o triângulo) */
+#menu-card {
   background: @elite-base;
   border: 1px solid @elite-border-strong;
   border-radius: 11px;

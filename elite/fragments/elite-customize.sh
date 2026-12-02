@@ -485,6 +485,12 @@ if [[ -f "$ENVF" ]]; then
         printf 'MOZ_ENABLE_WAYLAND=1\n' >> "$ENVF"
         echo "E12/1.0-120: MOZ_ENABLE_WAYLAND=1 no /etc/environment (o firefox sobe Wayland-nativo)"
     fi
+    # F7 (1.0-126): o firefox veste o SSD da sessão (a titlebar é da
+    # decoração do labwc, nunca a CSD do MOZ; grep-gated de sempre)
+    if ! grep -q '^MOZ_GTK_TITLEBAR_DECORATION=system' "$ENVF"; then
+        printf 'MOZ_GTK_TITLEBAR_DECORATION=system\n' >> "$ENVF"
+        echo "E12/F7: MOZ_GTK_TITLEBAR_DECORATION=system no /etc/environment (o título da janela é a decoração da casa)"
+    fi
 fi
 
 ## [E13] v1.2 — gpsd no live (burn test do dono: xgps/xgpsspeed no menu).

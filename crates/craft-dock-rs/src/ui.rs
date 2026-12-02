@@ -1869,20 +1869,24 @@ fn abre_menu_dock(st: &Rc<RefCell<State>>, act: &Act, btn: &gtk::Button) {
 /// a fixação gera o endereço e segue o fluxo normal; SEM prova o item
 /// SOME (o menu não promete o que não lança — honestidade).
 fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::DrawingArea) {
-    let corpo = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    // E194 T3 → F6 — O ESPAÇO MORTO INTERNO MORRE (a diretriz da frente 6:
-    // o respiro vertical do card é do PADDING dos botões (5px 14px da
-    // folha mestra), não de uma margem extra do corpo — o margin_top de
-    // 4px de era empurrava o card inteiro pra baixo e a seta nascia
-    // DESCOLADA da borda externa; a base é da SETA: margem de baixo 0 —
-    // o triângulo cola NA borda do menu e aponta o ícone da dock)
+    // F7 (1.0-126) — O CORPO É O PALCO, O CARD É A PELE (a diretriz da
+    // frente 7: o corpo é a caixa TRANSPARENTE da janela #menuwin; a
+    // pele — fundo @elite-base, aresta mauve FORTE, raio 11px — mora no
+    // CONTAINER interno #menu-card que carrega os itens; a SETA vive
+    // FORA do card, na base do corpo, encostada na borda inferior do
+    // card — o triângulo aponta EXTERNO ao ícone, card e seta lêem-se
+    // UM objeto nascendo do ícone; a margem do corpo segue ZERO — o
+    // respiro é o RESPIRO_MENU do posiciona_menu até a ponta da seta)
+    let corpo = gtk::Box::new(gtk::Orientation::Vertical, 0);
     corpo.set_margin_top(0);
     corpo.set_margin_bottom(0);
+    let card = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    card.set_widget_name("menu-card");
     match act {
         Act::App { did, name, .. } => {
             let fixado = st.borrow().pin_ids.contains(did);
             let rotulo = if fixado { "Desafixar da Dock" } else { "Fixar na Dock" };
-            corpo.append(&linha_de_menu(rotulo, {
+            card.append(&linha_de_menu(rotulo, {
                 let st = st.clone();
                 let did = did.clone();
                 let name = name.clone();
@@ -1913,7 +1917,7 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
             let prova = procapp::raw_exec_provavel(Path::new("/proc"), key, st.borrow().uid);
             if ja_fixado || prova.is_some() {
                 let rotulo = if ja_fixado { "Desafixar da Dock" } else { "Fixar na Dock" };
-                corpo.append(&linha_de_menu(rotulo, {
+                card.append(&linha_de_menu(rotulo, {
                     let st = st.clone();
                     let key = key.clone();
                     let name = name.clone();
@@ -1956,7 +1960,7 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
     // NOVA JANELA (o verbo do direito antigo) — 1.0-109 §2.1: a gaveta
     // aberta desce JUNTO (a diretriz: o menu fecha o craft-apps para a
     // janela nova nascer À VISTA na hora)
-    corpo.append(&linha_de_menu("Nova janela", {
+    card.append(&linha_de_menu("Nova janela", {
         let st = st.clone();
         let act = act.clone();
         move || {
@@ -1966,7 +1970,7 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
         }
     }));
     // FECHAR (o verbo do meio antigo — CLOSE gracioso por id)
-    corpo.append(&linha_de_menu("Fechar", {
+    card.append(&linha_de_menu("Fechar", {
         let st = st.clone();
         let act = act.clone();
         move || {
@@ -1975,6 +1979,13 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
             on_middle(&st, &act);
         }
     }));
+    // F7 (1.0-126) — O CARD SOBE PARA O PALCO E A SETA FICA FORA (a
+    // diretriz da frente 7: o #menu-card (a pele) entra no corpo
+    // (o palco transparente da janela) e a SETA é anexada DEPOIS,
+    // ABAIXO do card — encostada na borda inferior dele, apontando
+    // EXTERNO ao ícone da dock; o card de itens e o triângulo somam
+    // UM objeto só: a seta é a CONTINUAÇÃO do card nascendo do ícone)
+    corpo.append(&card);
     // E194 T3 — A SETA INDICADORA (a diretriz: o menu aponta o ícone
     // que o abriu — o triângulo na base, alinhado ao CENTRO do botão
     // pela MESMA geometria que posicionou o menu)
@@ -1983,29 +1994,33 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
     (corpo, seta)
 }
 
-/// E194 T3 → F6 — A SETA DO MENU DA DOCK (a diretriz: colado
+/// E194 T3 → F7 — A SETA DO MENU DA DOCK (a diretriz: colado
 /// RESPIRO_MENU acima do ícone, centrado nele, com o indicador visual
 /// apontando o item da dock): um triângulo GTK puro desenhado no cairo
 /// — SEM glifo de fonte (a lei E147 do render que nunca quebra): o
-/// preenchimento veste a BASE REAL do `#menuwin` (@elite-base
-/// #11111b — o card é base sólida na frente 6: a seta é a
-/// CONTINUAÇÃO do fundo do card, encostada na borda externa) e a
-/// aresta veste o lilás translúcido FORTE da borda do menu
-/// (rgba(203,166,247,0.28) — o MESMO tom do #menuwin da folha mestra:
-/// card e seta LÊ-SE como um objeto só apontando o ícone clicado).
+/// preenchimento veste a BASE REAL do card (@elite-base #11111b — o
+/// card é base sólida; a seta é a CONTINUAÇÃO do fundo do card, POR
+/// FORA dele, na base da janela transparente) e as arestas inclinadas
+/// vestem o lilás translúcido FORTE da borda do menu
+/// (rgba(203,166,247,0.28) — o MESMO tom do #menu-card da folha
+/// mestra: card e seta LÊ-SE como um objeto só apontando o ícone
+/// clicado).
 fn seta_do_menu() -> gtk::DrawingArea {
     let seta = gtk::DrawingArea::new();
     seta.set_size_request(14, 8);
     seta.set_halign(gtk::Align::Start);
     seta.set_valign(gtk::Align::End);
     seta.set_margin_bottom(0);
-    // F6 (1.0-125) — A SETA ENCONSTADA NA BORDA EXTERNA (a diretriz:
-    // o triângulo é a continuação do card — preenchimento na BASE
-    // real do #menuwin (@elite-base #11111b) e aresta no lilás
-    // translúcido FORTE da borda de 0.28: o menu e a seta lêem-se
-    // como UM objeto, apontando DIRETO para o ícone clicado da dock;
-    // o grafite sólido #262637 de era 'destoava' do fundo novo do
-    // card — era OUTRO material colado na borda)
+    // F6 (1.0-125) → F7 (1.0-126) — A SETA É EXTERNA AO CARD (a diretriz
+    // da frente 7: a janela #menuwin veste TRANSPARENTE e o triângulo
+    // mora FORA do #menu-card, na base da janela, ENCOSTADO na borda
+    // inferior do card — a aresta horizontal do topo é a PRÓPRIA borda
+    // do card (o stroke do topo de era desenhava a linha DUPLA); a seta
+    // veste o preenchimento na BASE REAL do card (@elite-base #11111b)
+    // e as arestas INCLINADAS no lilás translúcido FORTE da borda
+    // (rgba(203,166,247,0.28) — o MESMO tom do #menu-card da folha
+    // mestra: o card e a seta lêem-se UM objeto só apontando DIRETO
+    // para o ícone clicado da dock, por FORA)
     seta.set_draw_func(|_, cr, w, h| {
         // o preenchimento: a BASE REAL do card (@elite-base #11111b)
         cr.set_source_rgb(17.0 / 255.0, 17.0 / 255.0, 27.0 / 255.0);
@@ -2015,15 +2030,16 @@ fn seta_do_menu() -> gtk::DrawingArea {
         cr.line_to(w as f64 / 2.0, h as f64);
         cr.close_path();
         let _ = cr.fill();
-        // a aresta: o lilás translúcido FORTE da borda do menu
-        // (#cba6f7 a 28% — o MESMO tom do #menuwin da folha mestra)
+        // as arestas INCLINADAS: o lilás translúcido FORTE da borda do
+        // menu (#cba6f7 a 28% — o MESMO tom do #menu-card da folha
+        // mestra); SEM a aresta horizontal do topo — a borda inferior
+        // do card é a linha que fecha o triângulo (F7: nada duplicado)
         cr.set_source_rgba(203.0 / 255.0, 166.0 / 255.0, 247.0 / 255.0, 0.28);
         cr.set_line_width(1.0);
         cr.new_path();
         cr.move_to(0.5, 0.5);
         cr.line_to(w as f64 / 2.0, h as f64 - 0.5);
         cr.line_to(w as f64 - 0.5, 0.5);
-        cr.close_path();
         let _ = cr.stroke();
     });
     seta

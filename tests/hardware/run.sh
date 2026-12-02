@@ -272,6 +272,7 @@ GRUB_DEFAULT=0
 GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash zswap.enabled=0 transparent_hugepage=madvise mem_sleep_default=deep mitigations=off nowatchdog"
 GRUB_CMDLINE_LINUX="loglevel=3"
+GRUB_DISTRIBUTOR="Archcraft ELITE"
 EOF
     else
         cat > "$esp/grub" <<EOF
@@ -279,6 +280,7 @@ GRUB_DEFAULT=0
 GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash zswap.enabled=0 transparent_hugepage=madvise mitigations=off nowatchdog"
 GRUB_CMDLINE_LINUX="loglevel=3"
+GRUB_DISTRIBUTOR="Archcraft ELITE"
 EOF
     fi
     cmp_bytes "P$num GRUB: o cmdline da casa é o esperado do perfil (byte a byte)" \
@@ -294,10 +296,10 @@ EOF
     fi
     # as DUAS seções que mudaram (tokens sysctl+madvise[+deep] e
     # mitigations/nowatchdog) reconstruíram UMA vez cada na 1ª dose
-    if [ "${gm1:-0}" = 2 ]; then
-        emit_ok "P$num GRUB: grub-mkconfig UMA vez por seção que mudou (2 seções = 2 na 1ª dose)"
+    if [ "${gm1:-0}" = 3 ]; then
+        emit_ok "P$num GRUB: grub-mkconfig UMA vez por seção que mudou (2 seções de tokens + a F7 do distribuidor/tema = 3 na 1ª dose)"
     else
-        emit_fail "P$num GRUB: grub-mkconfig UMA vez por seção que mudou" "veio ${gm1:-0}× na 1ª dose (esperado 2)"
+        emit_fail "P$num GRUB: grub-mkconfig UMA vez por seção que mudou" "veio ${gm1:-0}× na 1ª dose (esperado 3)"
     fi
     count_is "P$num GRUB: a 2ª dose NÃO reconstrói (o rebuild fantasma morre)" \
         "$r/stubs/grub-mkconfig.log" 'grub-mkconfig' "${gm1:-0}"

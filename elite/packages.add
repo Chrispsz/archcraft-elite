@@ -38,8 +38,10 @@ cachyos-ananicy-rules
 ananicy-cpp
 
 ## ── ELITE: stack de gaming (Vulkan incluso — o upstream NÃO traz!) ──
-## v1.5: nvtop SAIU (spec do dono — bloatware; btop cobre a visão
-## geral de sistema/processos/GPU básica no terminal)
+## v1.5 → F7 (1.0-126): nvtop SAIU (spec do dono — bloatware) e o btop
+## SAI AGORA (a diretriz da frente 7: a visão de sistema/processos é o
+## `resources` — o monitor GTK4/libadwaita de [extra], o MESMO do menu e
+## do W-s; um monitor TUI a menos no disco, a mesma informação na cara)
 ## v2.2 (leveza radical): a ISO é 64-bit PURO — o stack lib32 inteiro
 ## (mesa/vulkan/gamemode/mangohud; centenas de MB instalados que o live
 ## NUNCA usa: não há Steam nem app 32-bit na ISO) saiu de fábrica. No
@@ -69,7 +71,6 @@ coolercontrol
 # E74 — Fase 6 do protocolo: VAAPI Intel moderno (o vulkan-intel cobre o
 # Vulkan; o decodificador de vídeo em hardware era a lacuna do perfil Intel)
 intel-media-driver
-btop
 lact
 # E106/5b — O REALTIMEKIT NO BOOT (o journal do rig fotografou o
 # xdg-desktop-portal chorando 'Failed to load RealtimeKit property'

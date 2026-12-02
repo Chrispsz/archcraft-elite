@@ -325,8 +325,17 @@ if [ -f /etc/environment ]; then
         printf 'MOZ_ENABLE_WAYLAND=1\n' >> /etc/environment 2>/dev/null \
             && _env_mudou=1
     fi
+    # F7 (1.0-126) — O FIREFOX VESTE O SSD DA SESSÃO (a diretriz da
+    # frente 7: MOZ_GTK_TITLEBAR_DECORATION=system — o título da janela
+    # é a DECORAÇÃO do labwc (SSD de sempre, serverDecoration=yes), não
+    # a CSD do MOZ que desenhava UMA titlebar própria por cima do
+    # arranjo da casa; a chave nasce se ausente, idempotente de sempre)
+    if ! grep -q '^MOZ_GTK_TITLEBAR_DECORATION=system' /etc/environment 2>/dev/null; then
+        printf 'MOZ_GTK_TITLEBAR_DECORATION=system\n' >> /etc/environment 2>/dev/null \
+            && _env_mudou=1
+    fi
     [ "$_env_mudou" = 1 ] \
-        && tlog "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 vestidos no /etc/environment (L-9 do dump-119 — o brave saiu, o firefox veste no mesmo gesto)"
+        && tlog "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 + MOZ_GTK_TITLEBAR_DECORATION=system vestidos no /etc/environment (L-9 do dump-119 + F7: o firefox veste a coroa E a decoração SSD da sessão)"
     unset _env_mudou
 fi
 
@@ -492,6 +501,50 @@ for _hdir in /home/*; do
     fi
 done
 
+# ── 11c. F7 (1.0-126) — O FASTFETCH DA DOSE NOS RIGS VIVOS (a migração ──
+#      do config.jsonc: a perícia do shot 124208 fotografou o logo do
+#      Arch CORTADO AO MEIO no terminal — o logo builtin de 18 linhas
+#      desabava abaixo do card de módulos; a frente 7 veste o
+#      arch_small INTEIRO + o módulo Elite (pacman -Q elite-system) e
+#      ESTA é a entrega para o rig vivo: AUSENTE nasce do mestre do
+#      belt (a via do sync_skel cobre a instalação nova); FÓSSIL (as
+#      caras de era 1.0-109..125, os shas históricos do git) renova do
+#      mestre COM backup; personalizado é INTOCÁVEL (a lei do domínio
+#      v3 — a casa não briga com o dono do home)
+_ff_mestre="/usr/local/share/elite/fastfetch/config.jsonc"
+if [ -r "$_ff_mestre" ] && command -v sha256sum >/dev/null 2>&1; then
+    _ff_fosseis="1f6ecc2d3c1ee1708377135b71a9148bdacdf925a125b9ec4d69370bcd31061e 455030bb92b4f81b2f77b2f989b8df1d8acde830b0e212bc09a9b07fbb544656 3cbcc732cdd819afb1077f7535820520a6fa1cd72966c958bcf1cc2a899cd585 b426a1b5c2fbd053e553a1a9560c0c40721663cae9de2ad600a9f0efa1f1aa72"
+    loginctl list-users --no-legend 2>/dev/null | while read -r _ffuid _ _; do
+        [ -n "$_ffuid" ] || continue
+        [ "$_ffuid" -ge 1000 ] 2>/dev/null || continue
+        _ffhome="$(getent passwd "$_ffuid" 2>/dev/null | cut -d: -f6)"
+        [ -n "$_ffhome" ] && [ -d "$_ffhome" ] || continue
+        _ffalvo="$_ffhome/.config/fastfetch/config.jsonc"
+        if [ ! -e "$_ffalvo" ]; then
+            mkdir -p "$_ffhome/.config/fastfetch" 2>/dev/null || true
+            if install -m644 "$_ff_mestre" "$_ffalvo" 2>/dev/null; then
+                chown "$_ffuid:$(stat -c %g "$_ffhome" 2>/dev/null || echo "$_ffuid")" "$_ffalvo" 2>/dev/null || true
+                tlog "fastfetch F7: config.jsonc PLANTADO no uid $_ffuid (o mestre do belt — o logo inteiro arch_small + o módulo Elite)"
+            fi
+        elif cmp -s "$_ff_mestre" "$_ffalvo" 2>/dev/null; then
+            : # já a cara nova da dose — nada a fazer (idempotente)
+        else
+            _ffsum="$(sha256sum "$_ffalvo" 2>/dev/null | cut -d' ' -f1)"
+            case " $_ff_fosseis " in
+                *" $_ffsum "*)
+                    cp -p "$_ffalvo" "$_ffalvo.bak-elite-f7-$(date +%s)" 2>/dev/null || true
+                    if install -m644 "$_ff_mestre" "$_ffalvo" 2>/dev/null; then
+                        chown "$_ffuid:$(stat -c %g "$_ffhome" 2>/dev/null || echo "$_ffuid")" "$_ffalvo" 2>/dev/null || true
+                        tlog "fastfetch F7: config.jsonc fóssil RENOVADO no uid $_ffuid com backup (o logo cortado de era morre — arch_small inteiro + módulo Elite)"
+                    fi
+                    ;;
+            esac
+        fi
+    done
+    unset _ff_fosseis _ffuid _ffhome _ffalvo _ffsum
+fi
+unset _ff_mestre
+
 # ── 12. E134 — O FÓSSIL DA DOCK PYTHON MORRE E O SUPERVISOR RENASCE ──────
 #      A prova do dump 1.0-80: OITO craft-bars vivos no mesmo rig
 #      (BARS_RESTARTS=63), o flock segurado por órfãos de relogins
@@ -576,14 +629,61 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
             tlog "E135: residente legado '$_velho' morto no uid $_uid (o elite-daemon session é o ouvidor nativo)"
         fi
     done
-    sleep 1
+    # F7 (1.0-126) — A ESPERA ATIVA PELO VELHO (o sleep 1 de era era
+    # PALPITE de relógio: o daemon morto há 300ms ainda segurava o flock
+    # da sessão e o supervisor novo nascia no-op CALADO — a dose não
+    # chegava à sessão viva e o papel jurava 'NOVO'; a espera agora é
+    # ATIVA com teto de ~5s: 50 passos de 100ms esperando o PID do
+    # elite-daemon SAIR do ps e o lock da sessão SOLTAR — quem sai no
+    # primeiro passo não espera nada, quem demora não passa do teto)
+    _daemonespera=0
+    while [ "$_daemonespera" -lt 50 ]; do
+        pgrep -u "$_uid" -x elite-daemon >/dev/null 2>&1 || break
+        sleep 0.1
+        _daemonespera=$((_daemonespera + 1))
+    done
+    [ "$_daemonespera" -gt 0 ] && tlog "bars F7: o elite-daemon velho do uid $_uid levou $((_daemonespera * 100))ms para sair (espera ATIVA, teto 5s — o sleep 1 de palpite morre)"
+    # F7 — O RENASCIMENTO DESACOPLADO (setsid: o supervisor novo NÃO morre
+    # com o pacman/hook que o pariu — a sessão viva segue de pé DEPOIS da
+    # transação; o env da SESSÃO viaja inteiro: XDG_RUNTIME_DIR,
+    # WAYLAND_DISPLAY, DBUS_SESSION_BUS_ADDRESS e HOME)
     runuser -u "#$_uid" -- env \
         XDG_RUNTIME_DIR="/run/user/$_uid" \
         WAYLAND_DISPLAY="$_wd" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_uid/bus" \
         HOME="$_home" \
-        /usr/local/bin/elite-daemon session >/dev/null 2>&1 &
-    tlog "bars 2.0: elite-daemon session NOVO na sessão do uid $_uid (barra + dock Rust + vigília + roteador de áudio voltam em ≤5s, com o código da dose)"
+        setsid /usr/local/bin/elite-daemon session >/dev/null 2>&1 </dev/null &
+    # F7 — O HANDSHAKE PROVADO NO bus.sock (a dose só fala 'NOVO' quando
+    # o fio RESPONDE de verdade: até 5s de espera ativa pelo socket VIVO
+    # e o verbo de status do craft-game — o Ack no bus é a prova de mão
+    # dada; falhou = a voz no papel, o próximo login cobre)
+    _hs=0; _hs_ok=0
+    while [ "$_hs" -lt 50 ]; do
+        if [ -S "/run/user/$_uid/elite/bus.sock" ] \
+           && runuser -u "#$_uid" -- env \
+                XDG_RUNTIME_DIR="/run/user/$_uid" \
+                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_uid/bus" \
+                HOME="$_home" \
+                /usr/local/bin/craft-game status >/dev/null 2>&1; then
+            _hs_ok=1
+            break
+        fi
+        sleep 0.1
+        _hs=$((_hs + 1))
+    done
+    if [ "$_hs_ok" = 1 ]; then
+        tlog "bars F7: elite-daemon session NOVO na sessão do uid $_uid com handshake PROVADO no bus.sock (barra + dock Rust + vigília voltam com o código da dose — espera ativa, setsid, verbo respondido)"
+        # F7 — A NOTIFICAÇÃO DO RENASCIMENTO (o dono VÊ que a dose vestiu
+        # sem relogin: a central de sempre fala pela sessão viva)
+        runuser -u "#$_uid" -- env \
+            XDG_RUNTIME_DIR="/run/user/$_uid" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_uid/bus" \
+            HOME="$_home" \
+            notify-send -u low -t 4000 "Archcraft ELITE" "A dose vestiu a sessão viva: barra e dock renasceram com o código novo (sem relogin)" >/dev/null 2>&1 || true
+    else
+        tlog "bars F7: elite-daemon session lançado no uid $_uid SEM handshake no bus.sock em 5s (a voz honesta: o próximo login ergue a sessão com o código novo)"
+    fi
+    unset _daemonespera _hs _hs_ok
 done
 
 # ── 13. E134 — O CHAVEIRO DO GNOME SAI DA CASA (a ordem do dono, dump ──
@@ -1651,65 +1751,77 @@ if [ "${_grub_mudou:-0}" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     fi
 fi
 
-# F5 (1.0-124) — O GRUB VOLTA AO PADRÃO LIMPO (a diretriz da frente 5:
-# "sem GRUB_THEME customizado estranho" — o tema de era saiu do pacote E
-# da ISO; AQUI é a MIGRAÇÃO dos rigs vivos: o fóssil dos DOIS endereços
-# sai do chão, o GRUB_THEME do /etc/default/grub é COMENTADO com backup
-# no mesmo gesto e o grub-mkconfig regenera o MENU DE FÁBRICA (a lei
-# E130: só roda quando algo MUDOU de verdade). O GRUB_TIMEOUT=2, os
-# tokens de kernel do elite-tune e o GRUB_DISTRIBUTOR seguem de sempre —
-# o que morre é a PELE customizada, não a assinatura).
-# a MIGRAÇÃO só acorda com FÓSSIL NO CHÃO (o rig limpo da ISO nova não
-# paga mkconfig nenhum: sem GRUB_THEME vivo, sem tema em /usr ou /boot e
-# sem GRUB_BACKGROUND, NADA há a migrar — a idempotência da lei E130)
-_grub_f5_fossil=0
-grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null && _grub_f5_fossil=1
-grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null && _grub_f5_fossil=1
-[ -d /usr/share/grub/themes/archcraft ] && _grub_f5_fossil=1
-[ -d /boot/grub/themes/archcraft ] && _grub_f5_fossil=1
-_grub_padrao_mudou=0
-if [ "$_grub_f5_fossil" = 1 ] && grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
-    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
-    sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' /etc/default/grub
-    tlog "grub F5: GRUB_THEME comentado com backup (o menu veste o padrão de fábrica do GRUB)"
-    _grub_padrao_mudou=1
+# F5 (1.0-124) → F7 (1.0-126) — O GRUB VESTE A IDENTIDADE DA CASA (a
+# diretriz da frente 5 aposentou a pele de era "estranha"; a frente 7
+# devolve o menu de boot COM A CARA DA CASA, agora LIMPA de verdade: o
+# theme.txt PURO em /usr/share/grub/themes/elite/ — 1920x1080, base
+# sólida #11111b AMOLED, texto #cdd6f4, seleção mauve #cba6f7, SEM
+# desktop-image esticada — viaja NO PACOTE e AQUI é o cravamento nos
+# rigs vivos: GRUB_THEME + GRUB_GFXMODE=1920x1080x32,auto +
+# GRUB_GFXPAYLOAD_LINUX=keep; os fósseis da era F5 (tema archcraft nos
+# DOIS endereços, GRUB_BACKGROUND) seguem APOSENTANDO e o mkconfig
+# regenera SÓ quando algo MUDOU (a lei E130)). O GRUB_TIMEOUT=2, os
+# tokens de kernel e o GRUB_DISTRIBUTOR seguem de sempre.
+_grub_f7_mudou=0
+# (a) O TEMA DA CASA CRAVADO (idempotente: o grep antes do sed; o
+#     arquivo existe porque VIAJA NO PACOTE — sem ele a casa segue com
+#     o que tem, a voz no papel)
+if [ -r /usr/share/grub/themes/elite/theme.txt ]; then
+    if ! grep -q '^GRUB_THEME="/usr/share/grub/themes/elite/theme.txt"' /etc/default/grub 2>/dev/null; then
+        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
+        sed -i '\|^#*GRUB_THEME=|d' /etc/default/grub 2>/dev/null || true
+        printf 'GRUB_THEME="/usr/share/grub/themes/elite/theme.txt"\n' >> /etc/default/grub \
+            && { tlog "grub F7: GRUB_THEME cravado no tema elite (1920x1080 · base sólida #11111b · seleção mauve — SEM desktop-image)"; _grub_f7_mudou=1; }
+    fi
+    if ! grep -q '^GRUB_GFXMODE=1920x1080x32,auto' /etc/default/grub 2>/dev/null; then
+        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
+        sed -i '\|^#*GRUB_GFXMODE=|d' /etc/default/grub 2>/dev/null || true
+        printf 'GRUB_GFXMODE=1920x1080x32,auto\n' >> /etc/default/grub \
+            && { tlog "grub F7: GRUB_GFXMODE=1920x1080x32,auto (a resolução fixa da bancada — o menu não negocia modo nenhum)"; _grub_f7_mudou=1; }
+    fi
+    if ! grep -q '^GRUB_GFXPAYLOAD_LINUX=keep' /etc/default/grub 2>/dev/null; then
+        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
+        sed -i '\|^#*GRUB_GFXPAYLOAD_LINUX=|d' /etc/default/grub 2>/dev/null || true
+        printf 'GRUB_GFXPAYLOAD_LINUX=keep\n' >> /etc/default/grub \
+            && { tlog "grub F7: GRUB_GFXPAYLOAD_LINUX=keep (o console herda o modo do menu — sem flicker de re-negociação)"; _grub_f7_mudou=1; }
+    fi
 fi
-if [ "$_grub_f5_fossil" = 1 ] && grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null; then
+# (b) OS FÓSSEIS DE ERA SEGUEM APOSENTANDO (o tema archcraft dos DOIS
+#     endereços e o GRUB_BACKGROUND de era — a F7 só veste o que é da
+#     casa; a pele alheia segue fora)
+if grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null; then
     cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
     sed -i 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|' /etc/default/grub
-    tlog "grub F5: GRUB_BACKGROUND limpo (nenhum wallpaper declarado no boot)"
-    _grub_padrao_mudou=1
+    tlog "grub F7: GRUB_BACKGROUND limpo (nenhum wallpaper esticado no boot — a base sólida é o fundo)"
+    _grub_f7_mudou=1
 fi
 for _grub_fossil in /usr/share/grub/themes/archcraft /boot/grub/themes/archcraft; do
     if [ -d "$_grub_fossil" ]; then
         rm -rf "$_grub_fossil" 2>/dev/null || true
-        tlog "grub F5: tema fóssil REMOVIDO de $_grub_fossil (o pacote não carrega mais a pele — o menu de boot é o upstream)"
-        _grub_padrao_mudou=1
+        tlog "grub F7: tema fóssil REMOVIDO de $_grub_fossil (a pele de era segue fora — o tema elite da casa veste)"
+        _grub_f7_mudou=1
     fi
 done
 unset _grub_fossil
-if [ "$_grub_f5_fossil" = 1 ]; then
+# (c) A ASSINATURA (o GRUB_DISTRIBUTOR de sempre — batiza os títulos)
+if ! grep -q '^GRUB_DISTRIBUTOR="Archcraft ELITE"' /etc/default/grub 2>/dev/null; then
+    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
     if grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub 2>/dev/null; then
-        if ! grep -q '^GRUB_DISTRIBUTOR="Archcraft ELITE"' /etc/default/grub; then
-            cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
-            sed -i 's|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR="Archcraft ELITE"|' /etc/default/grub
-            tlog "grub: GRUB_DISTRIBUTOR renomeado para \"Archcraft ELITE\" (os títulos do menu nascem batizados)"
-            _grub_padrao_mudou=1
-        fi
+        sed -i 's|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR="Archcraft ELITE"|' /etc/default/grub
     else
         printf 'GRUB_DISTRIBUTOR="Archcraft ELITE"\n' >> /etc/default/grub
-        tlog "grub: GRUB_DISTRIBUTOR=\"Archcraft ELITE\" cravado no default/grub"
-        _grub_padrao_mudou=1
     fi
+    tlog "grub: GRUB_DISTRIBUTOR=\"Archcraft ELITE\" (os títulos do menu nascem batizados)"
+    _grub_f7_mudou=1
 fi
-if [ "$_grub_padrao_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
+if [ "$_grub_f7_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
-        tlog "grub F5: grub-mkconfig rodou com o menu padrão (o visual upstream vale no PRÓXIMO boot)"
+        tlog "grub F7: grub-mkconfig rodou com o tema elite (a cara da casa vale no PRÓXIMO boot)"
     else
-        tlog "grub F5: grub-mkconfig falhou (os tokens ficaram — o próximo tune/primeiro boot re-tenta)"
+        tlog "grub F7: grub-mkconfig falhou (os tokens ficaram — o próximo tune/primeiro boot re-tenta)"
     fi
 fi
-unset _grub_padrao_mudou _grub_f5_fossil
+unset _grub_f7_mudou
 
 # ── 1.0-95 — A CURA DOS ARQUIVOS DE SESSÃO (E146 — o relato final do
 #      dono periciado): o autostart do home VIVO chegou CORROMPIDO (8

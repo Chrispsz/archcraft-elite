@@ -25,40 +25,18 @@
   que é um negócio mais universal do sistema').
 
   ══════════════════════════════════════════════════════════════════════════
-  E109 — A PORTA QUE NÃO ERA PACOTE (o dump 181701 + o veredito do dono
-  palavra por palavra: 'eu esperava um gerenciador de app images como um
-  pacote realmente instalado no sistema e não isso… eu também queria algo
-  que fosse um pacote realmente no sistema, algo que gerenciasse… não a
-  criação de um menu louco que tenta fazer comandos… Por mim, poderia ser
-  removido ambos do menu, o app images e o Flatpaks'): os DOIS itens que
-  a E107 ergueu como 'portas de pacote' eram MENUS DE COMANDO da casa —
-  o dono queria FERRAMENTAS REAIS (pacote especializado que gerencia o
-  formato). Os itens SAEM do botão direito; os bins (craft-appimage,
-  craft-flatpak) seguem como CLI honesto para quem usa terminal — e a
-  direção fica no papel: gerenciadores de verdade (Flathub: Gear Lever
-  para AppImage, Warehouse para Flatpak) entram como candidato de adoção
-  QUANDO o dono ratificar. A base não se destrói com gambiarra ('a gente
-  tem que ir pelas melhores soluções, soluções que funcionam realmente').
-  ══════════════════════════════════════════════════════════════════════════
-  E114 — A PORTA DAS TELAS SAI E A LIMPEZA GANHA RAIZ NO DIÁLOGO CERTO
-  (o papel 183150 + a palavra do dono): (1) o item 'Telas — resolução e
-  Hz…' saiu — 'já tem o programa para mexer nos hertz e tal, então acho
-  que nem precisa dessa opção aqui na parte do botão direito' — o
-  wdisplays é a porta e a persistência E89 segue VIVA (o watch grava a
-  mudança que o dono fizer POR QUALQUER porta; o apply do boot nasce
-  aplicado); o craft-display segue vivo como CLI do socorro (craft-help
-  nomeia). (2) a Limpeza roda com raiz PELO DIÁLOGO GRÁFICO (pkexec — o
-  mesmo que o octopi abre): o sudo no escuro do terminal era a parede
-  invisível ('ele tenta até abrir uma tela, mas ele não executa uma
-  limpeza no sistema realmente') — agora o diálogo pede a senha, o
-  relatório fica no terminal e o papel em ~/.cache/elite/clean.log conta
-  tudo.
+  F7 (1.0-126) — O MENU EM BLOCOS LÓGICOS LIMPOS (a diretriz da frente 7:
+  o cardápio lê-se em GRUPOS separados por régua, cada bloco um assunto
+  da rotina — acesso, sistema, hardware, vigília, sessão, energia; os
+  comentários órfãos das eras condensam em UMA linha por bloco e os
+  itens seguem a LEI DOS 20 (rótulos ≤ 20 caracteres, texto puro, sem
+  ícones — as regras E124/E136 de sempre com o teto F4).
   ══════════════════════════════════════════════════════════════════════════
   ESTRUTURA herdada do menu do criador do Archcraft (obmenu-generator;
   o labwc lê menu.xml ESTÁTICO). Sintaxe: labwc docs/menu.xml +
   labwc-menu(5) (formato openbox_menu).
 
-  DUAS REGRAS COM CONTRATO CI (v1.6.3; a 2ª da v2.2):
+  REGRAS COM CONTRATO CI (v1.6.3; a 2ª da v2.2):
     1. TODO Execute command=X tem binário REAL na ISO (packages.add ∪
        /usr/local/bin ∪ allowlist base) — o debloat não quebra item em
        silêncio.
@@ -78,10 +56,6 @@
     <item label="Maximizar">
       <action name="ToggleMaximize" />
     </item>
-    <!-- E133 — O FECHAMENTO DO DONO (o pedido: 'todos os textos dos menus
-         em português natural, popular e autoexplicativo, eliminando termos
-         em inglês ou genéricos'): 'Fullscreen' era o último termo em
-         inglês do menu da janela — o verbo da casa agora é 'Tela cheia'. -->
     <item label="Tela cheia">
       <action name="ToggleFullscreen" />
     </item>
@@ -96,37 +70,24 @@
     </item>
   </menu>
 
-  <!-- root-menu (botão direito no desktop)
-       E107: AÇÕES DE SISTEMA, nada de programas soltos (o dono:
-       'trazer pelo menos o essencial, o importante… mais prático, mais
-       direto, o sistema configurável de verdade'). A ordem é a rotina:
-       capturar, atualizar, limpar, pacotes, dock, jogo, lock, sair.
-       E114: a porta das telas saiu (o wdisplays é a porta e a
-       persistência E89 é do watch — ver o comentário E114 acima). -->
+  <!-- root-menu (botão direito no desktop) — F7: SEIS BLOCOS LÓGICOS,
+       cada assunto da rotina com a SUA régua (E107: AÇÕES DE SISTEMA;
+       E114: a porta das telas é o wdisplays; E132/E140: a gaveta e a
+       dock são os endereços das ferramentas) -->
   <menu id="root-menu">
-    <!-- o dono: 'pode ter o terminal, que é um negócio mais universal
-         assim do sistema' -->
+
+    <!-- ── BLOCO 1 · O ACESSO (a porta de todo dia: o terminal universal
+         do dono e a gaveta de aplicativos) ── -->
     <item label="Terminal">
       <action name="Execute" command="sh -c 'exec &quot;${TERMINAL:-foot}&quot;'" />
     </item>
-    <!-- E30 (v2.10.18): captura rápida no menu (pedido do dono — 'botão de
-         captura de tela rápida'; o modo região é o default do craft-shot e
-         W-p segue vivo no teclado; tela inteira = W-S-p).
-         E121 (dump 173257 — o dono: 'o captura de tela só tem aquele modo
-         que a gente arrasta… não sei se é a melhor alternativa, mas OK'):
-         o modo tela inteira EXISTIA no CLI e no W-S-p e NENHUMA porta do
-         dono o mostrava — a capacidade invisível não existe para quem usa.
-         O item irmão entra SEM tocar no modo arrastar (o default e o
-         caminho que o dono já usa seguem byte a byte). -->
-    <!-- E124 (o relato do dono: 'nomes curtos, resumidos, entendíveis' —
-         'Captura (tela inteira)' cortava em '(tela int…' na largura do
-         menu): os DOIS itens soltos viram UM submenu — o pai abre, os
-         dois modos ficam nomeados por inteiro e o rótulo repetido
-         ('Captura…') morre: redundância a menos no menu da casa -->
-    <!-- E136 — A LEI DOS 16 (a PARTE 2/2 do dono: rótulos de no máximo
-         16 CARACTERES por item, menu limpo e alinhado, sem quebra): o
-         rótulo do arrastar tinha 17 — o verbo da casa agora é
-         'Arrastar região' (15). -->
+    <item label="Aplicativos">
+      <action name="Execute" command="craft-apps" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 2 · O SISTEMA (manter a casa: capturar, atualizar,
+         limpar, os snapshots do btrfs) ── -->
     <menu id="captura-menu" label="Captura de tela">
       <item label="Arrastar região">
         <action name="Execute" command="craft-shot" />
@@ -135,166 +96,55 @@
         <action name="Execute" command="craft-shot full" />
       </item>
     </menu>
-    <!-- E114 — O ITEM DAS TELAS SAIU (a ordem do dono: o wdisplays já
-         é a porta dos hertz e a persistência E89 é do watch do
-         craft-display — ver o comentário E114 do cabeçalho; o CLI
-         segue vivo para o socorro) -->
-    <separator />
-    <!-- E132 — A 'LOJA DE APPS' SAIU DO BOTÃO DIREITO (a ordem do dono,
-         dump pós-1.0-78: o item era porta redundante — o Bazaar continua
-         na gaveta/dock pelo .desktop dele e o pacote FLATPAK segue no
-         sistema: o io.github.kolunmi.Bazaar é um Flatpak e DEPENDE dele;
-         o que morre é só o atalho duplicado do menu, não a loja). -->
-    <!-- E136 — A LEI DOS 16 na prática: o rótulo do update tinha 17 e o
-         da limpeza 18 — os verbos curtos e INTEIROS da casa agora são
-         'Atualizar' (9) e 'Limpeza' (7): o menu alinha, nada
-         quebra linha, o dono lê a ação de uma vez (a lista E133/E134
-         ratificou os NOMES — a PARTE 2/2 aperta o TETO; o contrato da
-         suíte conta cada rótulo).
-         F4 (1.0-123) — O TETO SOBE PARA 20: a diretriz da frente 4
-         renomeia 'Monitor' para 'Monitor de Recursos' (19 chars — o
-         rótulo autoexplicativo que o dono pediu) e o teto E136 acompanha:
-         rótulos de no máximo 20 CARACTERES por item (o contrato da suíte
-         conta cada rótulo ≤20; a LEI segue a mesma — inteiro, sem quebra,
-         sem recorte no cap do menu). -->
-    <!-- 2.0 — AS JANELAS NATIVAS: o foot -e sai da porta do dono (a
-         diretriz E149: atualizar, limpar e ajudar são EXECUÇÃO DIRETA
-         no terminal (foot -e dispara a tarefa na hora; o motor é o
-         mesmo elite-update/pkexec com o diálogo gráfico da sessão).
-         1.0-105 — O TÍTULO DA JANELA pelo -T do foot (COM ESPAÇO — a
-         forma COLADA de era do título não vale no foot): a janela nasce
-         com o NOME da tarefa na moldura (foot -T "...") -->
     <item label="Atualizar">
       <action name="Execute" command="foot -T 'Atualizar o sistema' -e craft-update" />
     </item>
-    <!-- E114 — A LIMPEZA COM RAIZ NO DIÁLOGO CERTO (pkexec, o diálogo
-         GRÁFICO que o octopi abre; o relatório fica no terminal e o
-         modo `menu` segura a janela até o Enter).
-         E124 — O CAMINHO ABSOLUTO (o relato do dono de 19/11: 'eu
-         autentico e ele dá um erro de env'): a fonte provou — o pkexec
-         REINICIA o ambiente e o PATH do alvo raiz é /usr/sbin:/usr/bin:
-         /sbin:/bin:/root/bin (pkexec.c, 'Set PATH to a safe list'),
-         SEM /usr/local/bin, onde moram os bins da casa: o env não
-         achava o craft-clean e moria com 'No such file or directory'
-         DEPOIS da senha aceita — e a mensagem de fallback MENTIA ('a
-         senha não foi aceita'). O caminho ABSOLUTO mata a classe e a
-         mensagem agora fala o rc honesto + o papel.
-         E134 — O PKEXEC DIRETO, SEM /usr/bin/env (a causa provada dos
-         'polkit-agent-helper@… FAILED' do dump 1.0-80): `pkexec env
-         HOME=… craft-clean` tem o lookup em /usr/bin/env — FORA da
-         regra 49-elite.rules da casa, que autoriza EXATAMENTE
-         os caminhos da casa (polkit: strcmp do lookup). O pedido caía
-         na senha comum e o helper nascia FAILED no systemctl. Agora o
-         alvo É o craft-clean (o caminho da regra — sem senha para o
-         wheel local ativo) e o dono chega por ARGUMENTO: a porta
-         'as-root USUÁRIO HOME' do binário entrega a lixeira e os
-         caches do dono CERTOS, sem environment injection. -->
     <item label="Limpeza">
       <action name="Execute" command="foot -T 'Limpar o sistema' -e craft-clean" />
     </item>
-    <!-- E191 T4 → E194-b T4 → E195 T3 → E198 T1 — O SNAPSHOTS É O
-         BTRFS-ASSISTANT (a bancada 1.0-115 fotografou o gerenciador de
-         era prometendo o que não entregava: o par agora é o
-         PAR DO SNAPPER, o btrfs-assistant de repo oficial [extra],
-         nascido na MESMA transação do elite-system pelo depends= —
-         subvolumes, snapshots e restauração SEM código próprio) pelo
-         craft-root-gui de sempre com o FILO DE WAYLAND do dono (o
-         WAYLAND_DISPLAY/XDG_RUNTIME_DIR/DISPLAY repassados: o PyQt
-         abre NA SESSÃO certa, nunca silencioso). O rótulo "Snapshots"
-         (9) veste a lei dos 16 da casa. -->
     <item label="Snapshots">
       <action name="Execute" command="craft-root-gui btrfs-assistant" />
     </item>
+
+    <separator />
+    <!-- ── BLOCO 3 · O HARDWARE (as telas, o retrato de recursos — o
+         `resources` de [extra], o MESMO do W-s — e os discos) ── -->
     <item label="Telas">
       <action name="Execute" command="wdisplays" />
     </item>
-    <!-- E200 F3 → F4 (1.0-123) — AS FERRAMENTAS DEDICADAS DA FORMA FINAL
-         (o menu de AÇÕES DE SISTEMA ganha os verbos de hardware que a
-         casa não reescreve: pacotes maduros de [extra], Wayland-nativos,
-         sob demanda, zero daemon; o rótulo veste a LEI DOS 20 — o teto
-         E136 SOBE de 16 para 20 caracteres para comportar 'Monitor de
-         Recursos', o rótulo de 19 chars que a diretriz da frente 4
-         pediu: 'Monitor' era ambíguo demais para o dono que procura o
-         retrato de processos/memória/GPU). O 'Firewall' e as
-         'Impressoras' SAEM do menu rápido do botão direito (a diretriz
-         F4: atalhos esporádicos, portas de uso raro que poluem o
-         cardápio de rotina — os PACOTES seguem no sistema: gufw pela
-         porta craft-root-gui do terminal, system-config-printer pelo
-         lançador da gaveta; o menu fica os VERBOS DE TODO DIA). -->
     <item label="Monitor de Recursos">
       <action name="Execute" command="resources" />
     </item>
     <item label="Discos">
       <action name="Execute" command="gnome-disks" />
     </item>
-    <!-- E194 T8 — O CRAFT-PREFS SAI DA CASA (a diretriz da bancada: a
-         crate, o bin e a porta morrem — o ajuste fino do ponteiro e do
-         VRR vive no craft-display/elite-tune de sempre, sem janela
-         duplicada; o cardápio fica AÇÕES DE SISTEMA de verdade) -->
-    <!-- E194 T7 — A ORGANIZAÇÃO LIMPA DO CARDÁPIO (a diretriz: melhorar
-         a organização do menu.xml): os blocos de comentário órfãos das
-         eras (o jogo que saiu na E191 T2 — o interruptor é o PRÓPRIO
-         botão da barra; as gavetas fuzzel de era do E106/E140 — a
-         fixação mora no botão direito do ícone da dock; o AppImages e
-         Flatpaks do E109) condensam NESTE parágrafo: o cardápio é de
-         AÇÕES DE SISTEMA, a gaveta e a dock são os endereços das
-         ferramentas, e cada item daqui é um verbo de primeira classe. -->
+
     <separator />
-    <!-- A AUTO-SUSPENSÃO (o preset do idle no painel nativo da casa —
-         craft-idle menu: a escolha vale na hora, sem relogin; o rótulo
-         'Auto-suspensão' de 14 caracteres veste a lei dos 16) -->
+    <!-- ── BLOCO 4 · A VIGÍLIA (a escolha do sono automático da casa,
+         na hora e sem relogin) ── -->
     <item label="Auto-suspensão">
       <action name="Execute" command="craft-idle menu" />
     </item>
+
     <separator />
-    <!-- E90 — O MAPA DOS COMANDOS. E106 — a pausa do E96: a janela
-         ABRE E FICA. -->
-    <!-- E124 — 'Ajuda — comandos da Elite' cortava em 'comandos…' na
-         largura do menu: o nome curto abre o mapa completo -->
+    <!-- ── BLOCO 5 · A SESSÃO (o mapa de comandos, a trava, o sono
+         pedido e o encerramento ordeiro da família) ── -->
     <item label="Ajuda">
-      <!-- 1.0-104 — A GEOMETRIA QUE NÃO QUEBRA PALAVRAS (a ordem do dono:
-           o mapa quebrava as palavras no meio ('rot eamento', 'mí dia') na
-           largura default do foot — a janela do mapa nasce com a GEOMETRIA
-           SUFICIENTE (foot W 115x28: 115 colunas × 28 linhas, a flag de
-           tamanho em CARACTERES do próprio foot) para o mapa caber INTEIRO -->
       <action name="Execute" command="foot -W 115x28 -T 'Ajuda — comandos da Elite' -e craft-help" />
-    </item>
-    <!-- E133→E134→E136 — OS RÓTULOS DO DONO, palavra por palavra (a lista
-         final do fechamento 1.0-81 — 'Aplicativos', 'Terminal',
-         'Captura de tela', o update, a limpeza, 'Apps da dock', 'Modo
-         de jogo', 'Trava automática', 'Ajuda', 'Bloquear tela',
-         'Encerrar sessão', 'Reiniciar', 'Desligar' — nomes CURTOS e
-         inteiros, nenhum termo em inglês e nenhum
-         recorte no cap do menu (themerc E134: menu.width.min 200 /
-         menu.width.max 280). Os atalhos (W-l, W-Escape/W-x/C-A-Del)
-         seguem byte a byte — o que muda é a PALAVRA que o dono lê. -->
-    <item label="Aplicativos">
-      <action name="Execute" command="craft-apps" />
     </item>
     <item label="Bloquear tela">
       <action name="Execute" command="craft-lock" />
     </item>
-    <!-- E140 — O SUSPENDER QUE FALTAVA (a ordem do dono, dossiê
-         1.0-88: o menu de clique direito do desktop NEM TINHA a
-         opção Suspender — o sono só existia pelo timeout do idle ou
-         pelo fuzzel da topbar; agora é verbo de primeira classe AO
-         LADO do Reiniciar, `systemctl suspend` DIRETO — sem
-         can-suspend, o sleep.conf da casa já disse AllowSuspend=yes
-         (E122) e o popover da craft-bar-rs fala a mesma língua). -->
-    <!-- 1.0-108 — O SONO PELO CRAFT-SUSPEND (o lock MAPEADO antes do
-         freeze — a evidência do rig 1.0-107.3) -->
     <item label="Suspender">
       <action name="Execute" command="craft-suspend" />
     </item>
-    <!-- E106 — O SAIR DIRETO (o dono: reboot e desligar já estão aqui —
-         o que faltava era o SAIR). O menu gráfico completo do power
-         segue vivo no ⏻ da topbar e nos atalhos (W-Escape/W-x/C-A-Del). -->
-    <!-- 1.0-108 — O ENCERRAR ORDEIRO (a família da casa cai em ORDEM
-         antes do exit do labwc: o fóssil de /run/user/$UID/elite morre) -->
     <item label="Encerrar sessão">
       <action name="Execute" command="craft-logout" />
     </item>
+
     <separator />
+    <!-- ── BLOCO 6 · A ENERGIA (a máquina inteira: reiniciar ou
+         desligar — os verbos finais de sempre) ── -->
     <item label="Reiniciar">
       <action name="Execute" command="systemctl reboot" />
     </item>

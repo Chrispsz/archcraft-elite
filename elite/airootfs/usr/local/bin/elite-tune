@@ -417,7 +417,12 @@ ensure_browser_env() { # /etc/environment BROWSER=firefox + MOZ_ENABLE_WAYLAND (
   if ! grep -q '^MOZ_ENABLE_WAYLAND=1' "$_envf" 2>/dev/null; then
     printf 'MOZ_ENABLE_WAYLAND=1\n' >> "$_envf" && _m=1
   fi
-  (( _m )) && say "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 no /etc/environment (L-9 — o firefox veste a coroa no mesmo gesto)"
+  # F7 (1.0-126) — o firefox veste o SSD da sessão (a titlebar é da
+  # DECORAÇÃO do labwc, não a CSD do MOZ; a chave nasce se ausente)
+  if ! grep -q '^MOZ_GTK_TITLEBAR_DECORATION=system' "$_envf" 2>/dev/null; then
+    printf 'MOZ_GTK_TITLEBAR_DECORATION=system\n' >> "$_envf" && _m=1
+  fi
+  (( _m )) && say "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 + MOZ_GTK_TITLEBAR_DECORATION=system no /etc/environment (L-9 + F7 — o firefox veste a coroa E a decoração da casa)"
   return 0
 }
 

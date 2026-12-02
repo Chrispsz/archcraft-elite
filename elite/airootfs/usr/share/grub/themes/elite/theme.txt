@@ -1,0 +1,48 @@
+# Archcraft ELITE — tema do GRUB (F7 · 1.0-126)
+# ─────────────────────────────────────────────────────────────────────────
+# 1920x1080 · a base sólida da casa (@elite-base #11111b — AMOLED puro,
+# NENHUMA imagem de fundo no boot: o wallpaper de era foi fóssil
+# da F5 e a frente 7 veste a MESMA paleta Catppuccin Mocha da sessão):
+# texto #cdd6f4, seleção mauve #cba6f7, o recorte #45475a — o menu de
+# boot lê-se limpo no AOC 24G42HE (1920x1080@144, GRUB_GFXMODE fixo).
+desktop-color: "#11111b"
+title-color: "#cdd6f4"
+message-color: "#cdd6f4"
+message-bg-color: "#11111b"
+terminal-color: "#cdd6f4"
+terminal-font: "Gnu Unifont Mono Regular 16"
+
++ boot_menu {
+    left = 25%
+    top = 30%
+    width = 50%
+    height = 40%
+    item_font = "Gnu Unifont Mono Regular 16"
+    item_color = "#cdd6f4"
+    selected_item_color = "#cba6f7"
+    item_height = 32
+    item_spacing = 10
+    icon_width = 0
+    icon_height = 0
+}
+
++ label {
+    id = "__timeout__"
+    text = "Iniciando em %d segundos"
+    color = "#cdd6f4"
+    font = "Gnu Unifont Mono Regular 14"
+    left = 25%
+    top = 80%
+    width = 50%
+    align = "center"
+}
+
++ label {
+    text = "Archcraft ELITE"
+    color = "#45475a"
+    font = "Gnu Unifont Mono Regular 12"
+    left = 0%
+    top = 92%
+    width = 100%
+    align = "center"
+}

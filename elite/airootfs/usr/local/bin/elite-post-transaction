@@ -501,7 +501,7 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
 nm-connection-editor brave-origin connman connman-gtk xarchiver \
 wpa_supplicant python-pywal \
-cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups"
+cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop"
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then

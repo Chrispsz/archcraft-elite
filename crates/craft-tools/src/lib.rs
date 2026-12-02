@@ -706,6 +706,28 @@ pub fn posiciona_menu(
         0
     };
     let cx = px as f64 + b.x() as f64 + b.width() as f64 / 2.0;
+    // F7 (1.0-126) — A ÂNCORA VERTICAL É A PÍLULA VISÍVEL (a diretriz
+    // da frente 7: o menu da dock cola na pílula DE VERDADE — os
+    // limites do botão-âncora nascem DENTRO do padding do #dockbox e
+    // a margem de era contava o padding como vão entre o card e o
+    // ícone; o ancestral #dockbox é a PÍLULA VIVA — os limites DELA
+    // vestem a âncora vertical e a margem transparente da dockwin
+    // acima da pílula fica FORA do cálculo; a régua RESPIRO_MENU
+    // agora vai até a PONTA da seta, que mora na base da janela,
+    // FORA do card — o card nasce rente, a seta aponta o ícone)
+    let b_pill = {
+        let mut alvo = ancora.clone();
+        let mut cur = Some(ancora.clone());
+        while let Some(w) = cur {
+            if w.widget_name() == "dockbox" {
+                alvo = w;
+                break;
+            }
+            cur = w.parent();
+        }
+        alvo.compute_bounds(raiz)
+    };
+    let ancora_y = b_pill.map(|p| p.y() as f32).unwrap_or(b.y());
     // a largura NATURAL do conteúdo mede a margem ANTES de mapear (o
     // menu centra no botão; o clamp segura as bordas do monitor)
     let (_, larg, _, _) = win
@@ -717,12 +739,13 @@ pub fn posiciona_menu(
     win.set_anchor(gtk4_layer_shell::Edge::Left, true);
     win.set_margin(gtk4_layer_shell::Edge::Left, ml);
     if no_fundo {
-        // E195 T4 → F6 — A DOCK ANCORADA NO ÍCONE (a diretriz: o menu cola
-        // RESPIRO_MENU acima do ÍCONE CLICADO, nunca flutuando alto na
-        // tela): a margem da base é a distância do TOPO do botão até o
-        // chão da janela mãe (raiz.height() - b.y()) + o respiro ÚNICO — o
-        // menu nasce COCADO no ícone que o chamou (a mãe mora na base:
-        // o menu sobe ATRÁS dela)
+        // E195 T4 → F7 — A DOCK ANCORADA NA PÍLULA VISÍVEL (a diretriz:
+        // o menu cola RESPIRO_MENU acima da PÍLULA, nunca flutuando alto
+        // na tela): a margem da base é a distância do TOPO da pílula
+        // visível até o chão da janela mãe (a pílula carrega a margem
+        // transparente da dockwin FORA dos limites medidos) + o respiro
+        // ÚNICO — a PONTA da seta (na base da janela, FORA do card)
+        // nasce a 3px da pílula e o card cola rente nela
         win.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
         // E195-b T0 — O CAST DO graphene (a cura do Canal vermelho: o
         // compute_bounds do gtk4 0.11 devolve graphene::Rect — os eixos
@@ -730,7 +753,7 @@ pub fn posiciona_menu(
         // o as i32 fecha a margem que o layer-shell lê)
         win.set_margin(
             gtk4_layer_shell::Edge::Bottom,
-            (raiz.height() as f32 - b.y() + RESPIRO_MENU as f32) as i32,
+            (raiz.height() as f32 - ancora_y + RESPIRO_MENU as f32) as i32,
         );
     } else {
         // a barra mora no TOPO: o menu desce ABAIXO do botão que o

@@ -343,8 +343,12 @@
     <keybind key="W-S-b">
       <action name="Execute" command="blueman-manager" />
     </keybind>
+    <!-- F7 (1.0-126) — O MONITOR DE RECURSOS NO W-s (a diretriz da frente
+         7: o btop sai da dose — a visão de sistema é o `resources`
+         GTK4/libadwaita, o MESMO monitor do menu de botão direito; o
+         atalho abre a cara NATIVA da casa, não um terminal emprestado) -->
     <keybind key="W-s">
-      <action name="Execute" command="foot -e btop" />
+      <action name="Execute" command="resources" />
     </keybind>
     <!-- E140 — O MIXER DE VERDADE (a ordem do dono, dossiê 1.0-88: o
          craft-audio aposentou com o waybar — o mute instantâneo mora no

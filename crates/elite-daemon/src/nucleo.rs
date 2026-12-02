@@ -120,6 +120,29 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                 boas_vindas(&bus, id);
             }
             Incoming::Req { cliente, req_id, req } => {
+                // F7 (1.0-126) — O SONO TEM A THREAD PRÓPRIA E O ACK
+                // REAL (a diretriz da frente 7: o veredito do mergulho —
+                // dorme_login1 OU o fallback systemctl -i — é colhido
+                // PELA thread e devolvido NO fio quando o sono JÁ é
+                // verdade (o D-Bus do Suspend responde no RESUME); a
+                // fila do bus NUNCA espera o freeze — o Ack de era era
+                // o palpite de 'a thread nasceu', o de agora é o
+                // resultado do mergulho de verdade)
+                if matches!(req, BusReq::Suspend) {
+                    let bus_fio = Arc::clone(&bus);
+                    let nasceu = std::thread::Builder::new()
+                        .name("elite-suspende".into())
+                        .spawn(move || {
+                            let ok = crate::idle::suspende();
+                            bus_fio.send_to(cliente, &BusMsg::Ack { id: req_id, ok });
+                        })
+                        .is_ok();
+                    if !nasceu {
+                        // a thread nem nasceu: o Ack honesto do fracasso
+                        bus.send_to(cliente, &BusMsg::Ack { id: req_id, ok: false });
+                    }
+                    continue;
+                }
                 let ok = match req {
                     BusReq::Activate { id } => crate::wayland::ativa(id),
                     BusReq::Minimize { id } => crate::wayland::minimiza(id),
@@ -146,15 +169,12 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // sintetizar aqui fechava o loop W-<n> → sync → W-<n>)
                     BusReq::DeskSet { to } => crate::workspace::define(to),
                     BusReq::DeskStep { dir } => crate::workspace::passo(&dir),
-                    // 1.0-110 T3 — O VERBO DA SUSPENSÃO NATIVA (o item
-                    // "Suspender" da barra E o craft-suspend mandam AQUI):
-                    // a thread própria segura o Ack NA HORA — o lock e a
-                    // espera da superfície (teto 3s) moram no idle::suspende,
-                    // longe do despacho (a fila do bus nunca espera o sono)
-                    BusReq::Suspend => std::thread::Builder::new()
-                        .name("elite-suspende".into())
-                        .spawn(crate::idle::suspende)
-                        .is_ok(),
+                    // 1.0-110 T3 → F7 — O VERBO DA SUSPENSÃO NATIVA (o
+                    // item "Suspender" da barra E o craft-suspend mandam
+                    // AQUI): veste a thread própria com o Ack REAL (o
+                    // ramo de cima; o braço abaixo é inalcançável — a
+                    // guarda do matches! segura a gramática do enum)
+                    BusReq::Suspend => unreachable!("o sono veste a thread própria com Ack real (F7)"),
                 };
                 bus.send_to(cliente, &BusMsg::Ack { id: req_id, ok });
             }

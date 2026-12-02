@@ -1191,6 +1191,13 @@ fn thread_logind(nome_sinal: &str, corpo_bool: bool) {
                 if !start {
                     std::thread::spawn(audio::resume);
                     despertar();
+                    // F7 (1.0-126) — O JOGO REARMA AO ACORDAR (a diretriz
+                    // da frente 7: a inibição caiu no mergulho —
+                    // game::solta_temporario do idle::suspende — para o
+                    // sono descer de verdade com o jogo vivo; acordou, o
+                    // jogo que SEGUE ativo recobra a vigília de sempre na
+                    // MESMA sessão, sem pedido novo do dono)
+                    crate::game::rearma_se_ativo();
                 }
             }
         } else {

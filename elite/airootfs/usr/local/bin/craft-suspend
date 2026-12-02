@@ -18,12 +18,16 @@
 # `elite-daemon suspend` manda o verbo SUSPEND no bus da sessão e o
 # daemon desce o CAMINHO ÚNICO do sono da casa — lock desacoplado,
 # superfície mapeada (teto 3s + assento 400ms) e
-# org.freedesktop.login1.Manager.Suspend(true) pela conexão zbus system
-# COMPARTILHADA (com o fallback systemctl — o journalctl -b -u
+# org.freedesktop.login1.Manager.Suspend(false) pela conexão zbus system
+# COMPARTILHADA (com o fallback systemctl suspend -i — o journalctl -b -u
 # systemd-logind do rig de era registrava ZERO chamadas de suspensão:
 # o item "Suspender" disparava só o hyprlock). O caminho LOCAL abaixo
 # segue como a QUEDA honesta (mundo sem daemon/bus — o boot frio sem
 # sessão, o TTY nu: o mesmo ofício, as mesmas âncoras de sempre).
+# F7 (1.0-126) — o Ack do verbo carrega o RESULTADO REAL (o F7 do
+# nucleo: o veredito do mergulho volta no fio) e a queda local veste
+# o `systemctl suspend -i` (o -i atravessa inibidor nenhum — a
+# suspensão REAL vence, a diretriz da frente 7).
 #
 # DESENHO:
 #   · o craft-lock roda em BACKGROUND (a senha do dono nunca segura o
@@ -112,8 +116,11 @@ else
 fi
 
 # 3. O SISTEMA DORME (com o lock pintado — o acordar nunca é tela preta)
+# F7 (1.0-126) — O -I DA QUEDA HONESTA (o systemctl suspend nu é
+# RECUSADO por inibidor block vivo — o do modo de jogo da casa; o -i
+# atravessa: a suspensão REAL vence, a diretriz da frente 7)
 if command -v systemctl >/dev/null 2>&1; then
-    systemctl suspend >/dev/null 2>&1 &
+    systemctl suspend -i >/dev/null 2>&1 &
     exit 0
 fi
 # a queda honesta (a casa sem systemd é a casa sem sono — a voz nomeia)
