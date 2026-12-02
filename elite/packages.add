@@ -248,6 +248,16 @@ libpulse
 # o lxqt-policykit 2.4, Qt6, WM-agnóstico, no extra desde abr/26 — o
 # AGENTE ELEITO da casa, lançado e supervisionado pelo elite-daemon.
 lxqt-policykit
+# F8 (1.0-127) — O PLUGIN WAYLAND DO Qt6 (a prova do dump-126: o pid 963
+# Xorg de 90 MiB no boot OCIOSO — a sessão mandava QT_QPA_PLATFORM=wayland
+# no environment do labwc e TODO Qt6 da casa (o agente do polkit, o
+# greeter do SDDM com DisplayServer=wayland, o octopi) sem o plugin
+# wayland do Qt é o cliente X11 que ACORDA a ponte Xwayland no arranque
+# (sem o plugin a plataforma cai no xcb — a ponte nasce e nunca mais
+# morre). O plugin na dose SELA o gatilho: a sessão sobe 100% Wayland
+# puro — 0 MiB de Xwayland até um app X11 de verdade ser aberto; os rigs
+# vivos ADOTAM na próxima dose (ADOCAO do elite-dose))
+qt6-wayland
 xdg-desktop-portal-wlr
 # E155 (1.0-107.3) — O BACKEND GTK DOS PORTAIS (a lacuna da perícia do
 # conjunto final): o portal-wlr sozinho só fala ScreenCast/RemoteDesktop

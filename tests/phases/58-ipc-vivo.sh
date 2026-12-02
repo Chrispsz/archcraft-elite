@@ -68,7 +68,7 @@ else
     t_skip "ipc: o verbo atravessa o fio" "cargo/gtk4 ausentes — o Canal veste (tests.yml)"
 fi
 file_has "suspend: o verbo NATIVO mora no fio (BusReq::Suspend — o item Suspender da barra)" "crates/elite-core/src/lib.rs" 'Suspend,'
-file_has "suspend F7: o Ack do sono é o RESULTADO REAL (a thread própria colhe o veredito do suspende e devolve no fio)" "crates/elite-daemon/src/nucleo.rs" 'let ok = crate::idle::suspende();'
+file_has "suspend F8: o veredito do sono continua na thread própria (o Ack nasce PRONTAMENTE no nascimento dela — a resposta NUNCA espera o freeze; o veredito real vira VOZ no bars.log)" "crates/elite-daemon/src/nucleo.rs" 'let ok = crate::idle::suspende();'
 file_has "suspend: o caminho nativo é o login1.Manager.Suspend pela zbus system COMPARTILHADA" "crates/elite-daemon/src/idle.rs" 'org.freedesktop.login1.Manager.Suspend'
 file_has "idle: o retry de 30s da vigília inibida (a cadeia nunca morre)" "crates/elite-daemon/src/wayland.rs" 'arma_idle_ms(30_000'
 

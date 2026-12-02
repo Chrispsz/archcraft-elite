@@ -277,12 +277,21 @@ fn aplica(
     sh.conn.flush().is_ok()
 }
 
-/// A janela do PLAYER (o clique direito do MPRIS): casa o app_id/título
-/// contra a identidade do player e foca a mais recente que casa (o
-/// match é benigno — só foca, nunca fecha).
-pub fn foca_player(identidade: &str) -> bool {
+/// F8 (1.0-127) — A ESCADA DE CANDIDATOS (a diretriz da frente 8: o
+/// clique direito da pílula resolve o PID do bus_name pelo BARRAMENTO,
+/// o DesktopEntry e o comm do /proc — o foco casa pela ficha MAIS
+/// RICA: o primeiro candidato que veste UMA janela ganha o palco; o
+/// match é o MESMO benigno de sempre — só foca, nunca fecha).
+pub fn foca_player_multi(candidatos: &[String]) -> bool {
     let Some(sh) = SHARED.get() else { return false };
-    let alvo = identidade.to_lowercase();
+    let alvos: Vec<String> = candidatos
+        .iter()
+        .map(|c| c.trim().to_lowercase())
+        .filter(|c| !c.is_empty())
+        .collect();
+    if alvos.is_empty() {
+        return false;
+    }
     let id = {
         // 1.0-110 T2 — UM lock: o anel e a lista na MESMA foto (o match
         // de era atravessava DOIS mundos que podiam divergir)
@@ -292,11 +301,15 @@ pub fn foca_player(identidade: &str) -> bool {
             .find(|(_, r)| {
                 let a = r.app_id.to_lowercase();
                 let t = r.title.to_lowercase();
-                (!a.is_empty()
-                    && (a.contains(&alvo)
-                        || alvo.contains(a.as_str())
-                        || a.split(['.', '-']).any(|p| !p.is_empty() && alvo.contains(p))))
-                    || (!t.is_empty() && t.contains(&alvo))
+                alvos.iter().any(|alvo| {
+                    (!a.is_empty()
+                        && (a.contains(alvo.as_str())
+                            || alvo.contains(a.as_str())
+                            || a
+                                .split(['.', '-'])
+                                .any(|p| !p.is_empty() && alvo.contains(p))))
+                        || (!t.is_empty() && t.contains(alvo.as_str()))
+                })
             })
             .map(|(id, _)| id)
     };

@@ -308,7 +308,7 @@ HOUSE_OVERWRITE=(
 #     CachyOS/AUR e depends= deles MATA o canal do pacote no container
 #     Arch puro — a garantia deles é ESTA adoção no rig com os repos
 #     CachyOS + a lista da ISO).
-ADOCAO=(lxqt-policykit pacman-contrib octopi yay flatpak swayosd gamemode gnome-text-editor papirus-icon-theme xorg-xprop xorg-xauth xorg-xhost coolercontrol scx-scheds iwgtk blueman pwvucontrol)
+ADOCAO=(lxqt-policykit qt6-wayland pacman-contrib octopi yay flatpak swayosd gamemode gnome-text-editor papirus-icon-theme xorg-xprop xorg-xauth xorg-xhost coolercontrol scx-scheds iwgtk blueman pwvucontrol)
 # E139 — O PAVUCONTROL SAI DA ADOÇÃO (a auditoria do 1.0-86: pacote
 #     OPCIONAL não é âncora — a adoção silenciosa instalava pacote que
 #     o dono não pediu em toda dose). A ISO já o traz (packages.add — a

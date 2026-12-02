@@ -422,7 +422,12 @@ ensure_browser_env() { # /etc/environment BROWSER=firefox + MOZ_ENABLE_WAYLAND (
   if ! grep -q '^MOZ_GTK_TITLEBAR_DECORATION=system' "$_envf" 2>/dev/null; then
     printf 'MOZ_GTK_TITLEBAR_DECORATION=system\n' >> "$_envf" && _m=1
   fi
-  (( _m )) && say "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 + MOZ_GTK_TITLEBAR_DECORATION=system no /etc/environment (L-9 + F7 — o firefox veste a coroa E a decoração da casa)"
+  # F8 (1.0-127) — as ARENAS do glibc fecham em 2 (a retenção de RAM das
+  # barras GTK: cada thread abre UMA arena de 8 MiB que vaga retida)
+  if ! grep -q '^MALLOC_ARENA_MAX=2' "$_envf" 2>/dev/null; then
+    printf 'MALLOC_ARENA_MAX=2\n' >> "$_envf" && _m=1
+  fi
+  (( _m )) && say "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 + MOZ_GTK_TITLEBAR_DECORATION=system + MALLOC_ARENA_MAX=2 no /etc/environment (L-9 + F7 — o firefox veste a coroa E a decoração · F8 — as arenas do glibc fecham em 2)"
   return 0
 }
 

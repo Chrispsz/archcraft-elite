@@ -563,6 +563,44 @@ else
   echo "  (nenhum papel da Elite passou do teto — a rotação do boot/dose segura)"
 fi
 unset _podados _l
+
+# F8 (1.0-127) — A RECUPERAÇÃO NÃO DESTRUTIVA DE RAM (a diretriz da
+# frente 8: uma etapa de recuperação de memória SEM fechar app nenhum E
+# SEM pedir confirmação — vale no modo normal E no --auto-safe): mede o
+# MemAvailable de /proc/meminfo, derruba o PAGECACHE LIMPO
+# (vm.drop_caches=1 — só páginas limpas: NADA de dentries/inodes, NADA
+# de processos), DESFRAGMENTA as páginas físicas livres
+# (vm.compact_memory), encerra o blueman-applet OCIOSO (sem
+# blueman-manager aberto — o Bluetooth é da BARRA via bus.sock) e mede
+# de novo: o GANHO EXATO nasce no resumo final E na notificação. O
+# número de RAM NÃO soma no TOTAL de disco — são moedas diferentes (o
+# total da limpeza segue sendo o que SAIU do disco).
+mem_available_mib() {
+  awk '/^MemAvailable:/ {printf "%d", $2/1024; exit}' /proc/meminfo 2>/dev/null || echo 0
+}
+step "fase 1 · RAM: pagecache limpo + compactação (sem fechar app nenhum)"
+RAM_ANTES="$(mem_available_mib)"
+if [ "$(id -u)" = 0 ]; then
+  sync
+  sysctl -w vm.drop_caches=1 >/dev/null 2>&1 || echo 1 > /proc/sys/vm/drop_caches 2>/dev/null || true
+  echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
+else
+  echo "  (sem root: o pagecache/compactação pedem raiz — a medição e o blueman seguem)"
+fi
+# o blueman-applet OCIOSO (o Bluetooth da casa é da BARRA: bus.sock +
+# bluetoothctl — o applet de bandeja é o residente de era; só desce SEM
+# a janela do blueman-manager aberta na mesa)
+if pgrep -x blueman-applet >/dev/null 2>&1 && ! pgrep -x blueman-manager >/dev/null 2>&1; then
+  if pkill -x blueman-applet 2>/dev/null; then
+    echo "  blueman-applet ocioso ENCERRADO (o Bluetooth é da barra — nenhuma janela do manager aberta)"
+    clog "ram F8: blueman-applet ocioso encerrado (sem blueman-manager vivo — o Bluetooth é da barra)"
+    sleep 1
+  fi
+fi
+RAM_DEPOIS="$(mem_available_mib)"
+RAM_GANHO=$(( RAM_DEPOIS - RAM_ANTES ))
+(( RAM_GANHO < 0 )) && RAM_GANHO=0
+clog "ram F8: MemAvailable ${RAM_ANTES}→${RAM_DEPOIS} MiB (+${RAM_GANHO} MiB — drop_caches=1 + compact_memory + blueman ocioso)"
 }
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -678,6 +716,10 @@ for _cat in "Caches de navegador" "Cache do pacman" "Journal (logs do sistema)" 
 done
 unset _cat
 printf '✔ TOTAL LIBERADO: %s\n' "$(hum_gb "$TOTAL_MIB")"
+# F8 (1.0-127) — O GANHO DE RAM no resumo (moeda PRÓPRIA: a
+# disponibilidade de memória, NUNCA somada ao total de disco)
+printf '   RAM disponível: %s → %s · +%d MiB recuperados (pagecache limpo + compactação — nenhum app fechado)\n' \
+    "${RAM_ANTES}" "${RAM_DEPOIS}" "${RAM_GANHO}"
 printf '   (a fonte de cada número está no passo dele acima e no papel ~/.cache/elite/clean.log)\n'
 # 1.0-107 — O RESUMO REAL NA NOTÍFICAÇÃO (a diretriz §8: "exibir
 # notificações objetivas… com resumo real (…espaço liberado em MB/GB)"):
@@ -690,7 +732,7 @@ if [ -n "${_LIMPA_UID:-}" ]; then
     if [ -S "/run/user/$_LIMPA_UID/bus" ]; then
         runuser -u "#$_LIMPA_UID" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_LIMPA_UID/bus" \
             notify-send -a 'Elite' -u normal -t 6000 \
-            'Elite: limpeza concluída' "Total liberado: $_clean_resumo" \
+            'Elite: limpeza concluída' "Total liberado: $_clean_resumo · RAM disponível: ${RAM_ANTES} → ${RAM_DEPOIS} (+${RAM_GANHO} MiB)" \
             >/dev/null 2>&1 || true
         clog "fim: resumo notificado à sessão do uid $_LIMPA_UID (total liberado $_clean_resumo)"
     fi

@@ -1320,20 +1320,23 @@ unset _ac_alvo _ac_fallback _ac_i _ac_ln _ac_txt
 # F5 (1.0-124) — O TEMA INTEIRO SAI DO CHÃO (a diretriz da frente 5: o
 # boot veste o menu de FÁBRICA do GRUB — o tema de era não viaja mais
 # no pacote; os DOIS endereços fossilizados dos rigs de dose passada
-# saem na transação e o GRUB_THEME do default/grub é comentado COM
-# backup; o REBUILD do mkconfig é território do elite-post-upgrade)
+# saem na transação e o REBUILD do mkconfig é território do
+# elite-post-upgrade)
+# F8 (1.0-127) — O GRUB_THEME NUNCA MAIS É COMENTADO AQUI (a bancada
+# 1.0-126 fotografou a prova: o /etc/default/grub seguiu com o
+# #GRUB_THEME="...elite/theme.txt" COMENTADO depois da dose — o réu
+# era ESTE bloco de era F5, que comentava o tema vivo em TODA
+# transação e matava o tema da casa no caminho do post-upgrade que o
+# crava. O tema da casa é da casa: este portão NÃO toca no GRUB_THEME
+# — o elite-post-upgrade F8 é o único dono, e ele veste o CAMINHO DE
+# BOOT /boot/grub/themes/elite com o castelo copiado)
 for _grub_fossil in /usr/share/grub/themes/archcraft /boot/grub/themes/archcraft; do
     if [ -d "$_grub_fossil" ]; then
         rm -rf "$_grub_fossil" 2>/dev/null \
-            && tlog "grub F5: tema fóssil REMOVIDO de $_grub_fossil (o menu de boot é o padrão do GRUB — a pele de era saiu da casa)"
+            && tlog "grub F5: tema fóssil REMOVIDO de $_grub_fossil (a pele de era saiu — o tema elite da casa veste)"
     fi
 done
 unset _grub_fossil
-if [ -f /etc/default/grub ] && grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
-    cp -p /etc/default/grub "/etc/default/grub.bak-f5-$(date +%s)" 2>/dev/null || true
-    sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' /etc/default/grub
-    tlog "grub F5: GRUB_THEME comentado na transação (o mkconfig do post-upgrade veste o menu padrão)"
-fi
 if [ -f /etc/default/grub ] && grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null; then
     cp -p /etc/default/grub "/etc/default/grub.bak-f4-$(date +%s)" 2>/dev/null || true
     sed -i 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|' /etc/default/grub

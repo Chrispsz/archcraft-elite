@@ -48,6 +48,17 @@ static PERFIL: Mutex<PowerProfile> = Mutex::new(PowerProfile::Balanced);
 /// lê o ListInhibitors — o jogo ativo cala o lock E o sono da hora).
 static INIBIDOR: Mutex<Option<zbus::zvariant::OwnedFd>> = Mutex::new(None);
 
+/// F8 (1.0-127) — O CINTO DA AQUISIÇÃO (a prova do dump-126: o
+/// `elite-daemon suspend` registrou "indisponível" com o jogo vivo —
+/// a aquisição de ERA segurava o lock do INIBIDOR DURANTE a chamada
+/// D-Bus do Inhibit: o `solta_temporario` do caminho do sono ficava
+/// PRESO atrás do mesmo mutex e a resposta do BusReq travava em
+/// cadeia). A aquisição agora veste um mutex PRÓPRIO: o INIBIDOR
+/// nunca espera o barramento, o solta do sono nunca espera a
+/// aquisição — e a aquisição é IDEMPOTENTE por construção (o segundo
+/// chamador espera o cinto, re-confere e sai sem empilhar fd).
+static AQUISICAO: Mutex<()> = Mutex::new(());
+
 /// F5 — O PLANO DE FORÇA (função PURA, a porta dos testes): o jogo
 /// ATIVO sobrepõe o perfil (performance + high, o contrato do gesto);
 /// inativo, o perfil ESCOLHIDO veste — Performance (performance/high),
@@ -167,41 +178,54 @@ fn aplica() {
 /// fecha o fd sozinho — o modo de jogo JAMAIS trava o sono de um rig
 /// com o daemon morto. Falha de caminho é VOZ no papel, não aborto (o
 /// jogo segue: o governor e o assento não dependem do logind).
+/// F8 (1.0-127) — IDEMPOTENTE E SEM BLOQUEIO (a aquisição veste o
+/// cinto próprio AQUISICAO: o chamado D-Bus do Inhibit corre FORA do
+/// lock do INIBIDOR — o `solta_temporario` do caminho do sono nunca
+/// espera a aquisição — e o chamador que chega JUNTO espera o cinto,
+/// re-confere o INIBIDOR já vestido e sai SEM empilhar um segundo fd
+/// na mesma sessão; duas aquisições nunca correm soltas).
 fn inibe(on: bool) {
-    let mut guarda = INIBIDOR.lock().unwrap();
-    if on {
-        if guarda.is_some() {
-            return; // já segurado — o verbo repetido não empilha fds
-        }
-        let Some(conn) = crate::idle::conn_system() else {
-            eprintln!("elite-daemon: logind inacessível — o jogo segue SEM o inibidor (voz no papel)");
-            return;
-        };
-        let proxy = zbus::blocking::Proxy::new(
-            conn,
-            "org.freedesktop.login1",
-            "/org/freedesktop/login1",
-            "org.freedesktop.login1.Manager",
-        );
-        let Ok(proxy) = proxy else {
-            eprintln!("elite-daemon: o proxy do logind não nasceu — o jogo segue SEM o inibidor");
-            return;
-        };
-        match proxy.call::<_, _, zbus::zvariant::OwnedFd>(
-            "Inhibit",
-            &("idle:sleep", "elite-daemon", "Modo de jogo ativo", "block"),
-        ) {
-            Ok(fd) => {
-                *guarda = Some(fd);
-                eprintln!("elite-daemon: inibidor logind (idle:sleep · block) segurado pelo jogo");
-            }
-            Err(e) => {
-                eprintln!("elite-daemon: o Inhibit do logind recusou ({e}) — o jogo segue, a vigília decide");
-            }
-        }
-    } else {
+    if !on {
         // o drop do OwnedFd fecha o fd — o inibidor cai no mesmo gesto
-        *guarda = None;
+        *INIBIDOR.lock().unwrap() = None;
+        return;
+    }
+    if INIBIDOR.lock().unwrap().is_some() {
+        return; // já segurado — o verbo repetido não empilha fds
+    }
+    // F8 — o cinto serializa as aquisições; o D-Bus corre FORA do
+    // INIBIDOR (o solta do sono nunca espera o barramento)
+    let _cinto = AQUISICAO.lock().unwrap();
+    if INIBIDOR.lock().unwrap().is_some() {
+        return; // o primeiro da fila vestiu — o eco sai calado
+    }
+    if let Some(fd) = pede_inibidor() {
+        *INIBIDOR.lock().unwrap() = Some(fd);
+        eprintln!("elite-daemon: inibidor logind (idle:sleep · block) segurado pelo jogo");
+    }
+}
+
+/// F8 — A CHAMADA PURA DO LOGIND (a aquisição sem estado: Inhibit devolve
+/// o fd ou None honesto com VOZ no papel — o jogo segue: o governor e o
+/// assento não dependem do logind).
+fn pede_inibidor() -> Option<zbus::zvariant::OwnedFd> {
+    let conn = crate::idle::conn_system()?;
+    let proxy = zbus::blocking::Proxy::new(
+        conn,
+        "org.freedesktop.login1",
+        "/org/freedesktop/login1",
+        "org.freedesktop.login1.Manager",
+    )
+    .ok()?;
+    match proxy.call::<_, _, zbus::zvariant::OwnedFd>(
+        "Inhibit",
+        &("idle:sleep", "elite-daemon", "Modo de jogo ativo", "block"),
+    ) {
+        Ok(fd) => Some(fd),
+        Err(e) => {
+            eprintln!("elite-daemon: o Inhibit do logind recusou ({e}) — o jogo segue, a vigília decide");
+            None
+        }
     }
 }
 

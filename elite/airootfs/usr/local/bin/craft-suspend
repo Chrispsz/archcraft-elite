@@ -24,10 +24,15 @@
 # o item "Suspender" disparava só o hyprlock). O caminho LOCAL abaixo
 # segue como a QUEDA honesta (mundo sem daemon/bus — o boot frio sem
 # sessão, o TTY nu: o mesmo ofício, as mesmas âncoras de sempre).
-# F7 (1.0-126) — o Ack do verbo carrega o RESULTADO REAL (o F7 do
-# nucleo: o veredito do mergulho volta no fio) e a queda local veste
-# o `systemctl suspend -i` (o -i atravessa inibidor nenhum — a
-# suspensão REAL vence, a diretriz da frente 7).
+# F7 (1.0-126) → F8 (1.0-127) — o Ack do verbo nasce PRONTAMENTE (o
+# F8 do nucleo: a resposta NUNCA espera o freeze — o Suspend do
+# login1 só responde no RESUME e o CLI de 3s de teto expirava com o
+# 'indisponível' de era, descendo a queda LOCAL DUPLICADA por cima do
+# sono já despachado; hoje o Ack confirma o caminho único no
+# nascimento da thread e o VEREDITO real do mergulho vira voz no
+# bars.log) e a queda local veste o `systemctl suspend -i` (o -i
+# atravessa inibidor nenhum — a suspensão REAL vence, a diretriz da
+# frente 7).
 #
 # DESENHO:
 #   · o craft-lock roda em BACKGROUND (a senha do dono nunca segura o

@@ -307,7 +307,91 @@ suspensão real, update interativo & GRUB
 
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 7
-(1.0-119 → 1.0-126). O registro de cada dose vive em `docs/releases/`;
+
+
+## 10 · F8 (1.0-127) — o GRUB na raiz Btrfs, a dock rente, a RAM
+## inteligente & o player MPRIS2 completo
+
+A perícia da **1.0-126** (`dump-126-completo.txt` + shot-133513) fecha
+quatro vereditos que viram código em UM commit, sem refactor de
+`MenuCamada`/`janela_camada`/`bus.sock` (a regra de estabilidade segue).
+
+- **O GRUB na raiz Btrfs (a causa-raiz dupla)**: o `/etc/default/grub`
+  da bancada seguiu com o `GRUB_THEME` **comentado** e o
+  `/boot/grub/themes` só com o starfield — dois réus: o tema morava no
+  `/usr/share/grub/themes/elite` (endereço que o GRUB do menu de boot
+  não lê de forma confiável na raiz Btrfs) e o fóssil F5 do
+  `elite-post-transaction` **comentava** o `GRUB_THEME` vivo em TODA
+  transação. A cura: o **castelo inteiro** é copiado para
+  `/boot/grub/themes/elite` (`theme.txt` com **só nomes de fonte
+  válidos** — `Unknown Regular 16`, o nome interno do `unicode.pf2`, o
+  único que o parser do GRUB garante no anel — + o `unicode.pf2` e todo
+  `.pf2` do diretório, que o `00_header` do `grub-mkconfig` carrega), o
+  `GRUB_THEME` crava no **caminho de boot**
+  (`GRUB_THEME="/boot/grub/themes/elite/theme.txt"`, qualquer linha
+  comentada ou viva sai antes), o fóssil do post-transaction morre e o
+  install-stage planta o castelo no `/boot` do alvo (o expurgo de era
+  só caça pele alheia — o tema da casa é intocável).
+- **A dock rente com a seta mauve**: o balão abria ~80 px acima da
+  dock porque a margem de era **somava** a altura da dockwin
+  (`raiz.height() - ancora_y`) por cima de um chão que o layer-shell
+  **já assenta acima da zona exclusiva da dock** (a pílula + o vão
+  transparente contam na geometria do compositor). A régua F8:
+  `RESPIRO_DOCK = 4` — o `Edge::Bottom` do `#menuwin` nasce a 4 px do
+  topo visível da pílula, qualquer padding/altura transparente da
+  janela da dock fica **fora** da margem; e o triângulo Cairo veste o
+  **mauve vibrante** `rgba(203, 166, 247, 0.92)` — o farol que aponta
+  o ícone clicado (o triângulo escuro que quase desaparecia morre).
+- **O fastfetch do dono**: o config personalizado que ainda não tem o
+  módulo `Elite` ganha **apenas** `{"type":"command","key":"Elite",
+  "shell":"pacman -Q elite-system …"}` injetado **abaixo do kernel**
+  (com backup; o logo e o card do dono seguem intocados).
+- **O corte de RAM/Xwayland**: o `qt6-wayland` entra na dose e na
+  ADOCAÇÃO (a sessão manda `QT_QPA_PLATFORM=wayland` e TODO Qt6 sem o
+  plugin é o cliente X11 que acorda a ponte no arranque — o Xorg de
+  90 MiB do boot ocioso morre; 0 MiB de Xwayland até um app X11 de
+  verdade); `MALLOC_ARENA_MAX=2` nos três portões do
+  `/etc/environment` (as arenas de 8 MiB por thread das barras GTK
+  95/93 MiB param de vagar retidas); o `playerctld.service` é
+  **mascarado** globalmente (o player fantasma do MPRIS2 nem nasce); o
+  segundo fast-path do `craft-fix-keys` colado no reinstall (o
+  timer das 13:36:34 que reinstalava keyrings com o anel saudável
+  morre — re-medido na hora, o `-Sy` de rotina é do `-Syu` do dono); a
+  aquisição do `INIBIDOR` fica **idempotente e sem bloqueio** (o D-Bus
+  corre fora do lock — o `solta_temporario` do sono nunca espera) e o
+  **Ack do `BusReq::Suspend` nasce prontamente** (o veredito real vira
+  voz no bars.log; o craft-suspend nunca mais cai na queda local
+  duplicada do "elite-daemon suspend indisponível").
+- **O `elite-clean` recupera RAM** (sem fechar app, sem perguntar, nos
+  dois modos): mede `MemAvailable`, `sync` + `vm.drop_caches=1` (só
+  pagecache limpo) + `vm.compact_memory`, encerra o `blueman-applet`
+  ocioso (sem `blueman-manager` aberto — o Bluetooth é da barra) e
+  exibe o ganho exato no resumo e na notificação
+  (`RAM disponível: X → Y · +Z MiB`) — moeda própria, nunca somada ao
+  total de disco.
+- **O player MPRIS2 completo**: o filtro de privacidade em **duas
+  camadas** no `estado_de_props` (o MESMO juízo do sinal, do censo e do
+  cache) — camada 1: navegador (`firefox`/`brave`/`chromium`/
+  `google-chrome`/`zen`) com `whatsapp`/`telegram`/`discord`/
+  `messenger`/`signal`/`meet.google`/`microsoft teams`/`blob:`/`data:`
+  no título/álbum/url é **rejeitado e oculto imediatamente** (o caso
+  real do "(11) WhatsApp" herdando artista e duração do cache do
+  YouTube Music morre); camada 2: `mpris:length == 0` (stream ao vivo)
+  ou `≥ 45s` **E** origem de plataforma de mídia na url **OU** artista
+  vivo com título distinto do nome do navegador. Nativos dedicados
+  (`spotify`/`mpv`/`vlc`/`amberol`/`elisa`/`rhythmbox`/`gapless`)
+  passam **incondicional com prioridade** na eleição; o
+  `org.mpris.MediaPlayer2.playerctld` é ignorado; os verbos
+  `PlayPause`/`Next`/`Previous` seguem exclusivamente ao `bus_name`
+  concreto. O **clique direito** no widget: tenta
+  `org.mpris.MediaPlayer2.Raise`, resolve o **PID do bus_name** pelo
+  `org.freedesktop.DBus.GetConnectionUnixProcessID`, lê o
+  `DesktopEntry` e o `comm` do `/proc` — o foco veste pela ficha mais
+  rica (`foca_player_multi`).
+
+---
+
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 8
+(1.0-119 → 1.0-127). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

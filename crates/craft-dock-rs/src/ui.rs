@@ -1994,14 +1994,14 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
     (corpo, seta)
 }
 
-/// E194 T3 → F7 — A SETA DO MENU DA DOCK (a diretriz: colado
-/// RESPIRO_MENU acima do ícone, centrado nele, com o indicador visual
+/// E194 T3 → F7 → F8 — A SETA DO MENU DA DOCK (a diretriz: colado
+/// RESPIRO_DOCK acima do ícone, centrado nele, com o indicador visual
 /// apontando o item da dock): um triângulo GTK puro desenhado no cairo
 /// — SEM glifo de fonte (a lei E147 do render que nunca quebra): o
-/// preenchimento veste a BASE REAL do card (@elite-base #11111b — o
-/// card é base sólida; a seta é a CONTINUAÇÃO do fundo do card, POR
-/// FORA dele, na base da janela transparente) e as arestas inclinadas
-/// vestem o lilás translúcido FORTE da borda do menu
+/// preenchimento veste o MAUVE VIBRANTE da casa (rgba(203, 166, 247,
+/// 0.92) #cba6f7 — a diretriz F8: o farol que aponta o ícone clicado,
+/// nunca o triângulo escuro de era que quase desaparecia) e as arestas
+/// inclinadas vestem o lilás translúcido FORTE da borda do menu
 /// (rgba(203,166,247,0.28) — o MESMO tom do #menu-card da folha
 /// mestra: card e seta LÊ-SE como um objeto só apontando o ícone
 /// clicado).
@@ -2022,8 +2022,13 @@ fn seta_do_menu() -> gtk::DrawingArea {
     // mestra: o card e a seta lêem-se UM objeto só apontando DIRETO
     // para o ícone clicado da dock, por FORA)
     seta.set_draw_func(|_, cr, w, h| {
-        // o preenchimento: a BASE REAL do card (@elite-base #11111b)
-        cr.set_source_rgb(17.0 / 255.0, 17.0 / 255.0, 27.0 / 255.0);
+        // F8 (1.0-127) — O PREENCHIMENTO MAUVE VIBRANTE (a diretriz da
+        // frente 8: o triângulo escuro de era (#11111b) QUASE
+        // DESAPARECIA contra a tela — o preenchimento veste o mauve
+        // VIBRANTE da casa rgba(203, 166, 247, 0.92) #cba6f7: a seta é
+        // o FAROL que aponta o ícone clicado da dock, lida a primeira
+        // olhada; a base sólida de era morre com o triângulo fantasma)
+        cr.set_source_rgba(203.0 / 255.0, 166.0 / 255.0, 247.0 / 255.0, 0.92);
         cr.new_path();
         cr.move_to(0.0, 0.0);
         cr.line_to(w as f64, 0.0);

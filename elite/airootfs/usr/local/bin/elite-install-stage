@@ -325,14 +325,25 @@ else
     fi
 fi
 
-# F7 (1.0-126) — O TEMA GRUB DA CASA NA INSTALAÇÃO (a frente 7 veste o
-# menu de boot com a identidade da casa: o theme.txt viaja NO PACOTE
-# elite-system — /usr/share/grub/themes/elite/theme.txt, 1920x1080,
-# base sólida #11111b, seleção mauve, SEM desktop-image; AQUI os tokens
-# cravam no /etc/default/grub do ALVO — o stage roda ANTES do grubcfg
-# do calamares, o tema nasce VESTIDO no primeiro boot; idempotente de
-# sempre: o grep antes do printf, GPU-nenhum — é a cara da casa)
-for _g7k in 'GRUB_THEME="/usr/share/grub/themes/elite/theme.txt"' \
+# F7 (1.0-126) → F8 (1.0-127) — O TEMA GRUB DA CASA NA INSTALAÇÃO (a
+# frente 7 veste o menu de boot com a identidade da casa; o theme.txt
+# viaja NO PACOTE elite-system — /usr/share/grub/themes/elite; A FRENTE
+# 8 planta O CASTELO INTEIRO NO /BOOT DO ALVO: o theme.txt com só nomes
+# de fonte VÁLIDOS ("Unknown Regular 16" — o nome interno do
+# unicode.pf2) + o unicode.pf2 + TODO .pf2 do diretório do tema são
+# copiados para ${ROOT}/boot/grub/themes/elite e o GRUB_THEME crava no
+# CAMINHO DE BOOT — o GRUB da raiz Btrfs não depende do /usr/share na
+# hora do menu; o stage roda ANTES do grubcfg do calamares, o tema
+# nasce VESTIDO no primeiro boot; idempotente de sempre: o grep antes
+# do printf, GPU-nenhum — é a cara da casa)
+for _f8_origem in /usr/share/grub/themes/elite/* /usr/share/grub/unicode.pf2; do
+    [ -f "$_f8_origem" ] || continue
+    _f8_alvo_dir="${ROOT}/boot/grub/themes/elite"
+    mkdir -p "$_f8_alvo_dir" 2>/dev/null || true
+    cp -f "$_f8_origem" "$_f8_alvo_dir/" 2>/dev/null || true
+done
+unset _f8_origem _f8_alvo_dir
+for _g7k in 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"' \
             'GRUB_GFXMODE=1920x1080x32,auto' \
             'GRUB_GFXPAYLOAD_LINUX=keep'; do
     _g7nome="${_g7k%%=*}"
@@ -437,21 +448,23 @@ if [ -f "${ROOT}/boot/vmlinuz-linux-cachyos-bore" ] &&
         sed -i 's|^#GRUB_DISABLE_OS_PROBER=false|GRUB_DISABLE_OS_PROBER=false|' "${ROOT}/etc/default/grub"
         echo "ELITE: os-prober habilitado (GRUB 2.12+ vem com o knob desligado — dual-boot entra no menu)"
     fi
-    # F5 (1.0-124) — O MENU DE BOOT NASCE NO PADRÃO LIMPO DO GRUB (a
-    # diretriz da frente 5: "sem GRUB_THEME customizado estranho" — o
-    # tema de era saiu da ISO E do instalador; o primeiro grub.cfg veste
-    # o menu de FÁBRICA do GRUB: GRUB_TIMEOUT=2 e os parâmetros de
-    # kernel de sempre, ZERO tema customizado). O DISTRIBUTOR batiza os
-    # títulos (texto puro — a casa assina o menu sem pintá-lo); o
+    # F5 (1.0-124) → F8 (1.0-127) — O MENU DE BOOT NASCE LIMPO SÓ PARA
+    # O TEMA ALHEIO (a diretriz da frente 5: "sem GRUB_THEME customizado
+    # estranho" — o tema de ERA saiu da ISO e do instalador; o
     # GRUB_THEME fossilizado de um live de era SAI do default/grub do
-    # alvo com backup (o instalado de hoje não herda o visual de ontem).
+    # alvo com backup. F8: o TEMA DA CASA (o castelo
+    # /boot/grub/themes/elite cravado ACIMA) é INTOCÁVEL por este
+    # expurgo — o F5 de era comentava QUALQUER ^GRUB_THEME= vivo e
+    # matava o tema elite recém-vestido no MESMO stage; a régua agora
+    # só descomenta a linha que NÃO é a da casa).
     {
         _gdf="${ROOT}/etc/default/grub"
         [ -f "$_gdf" ] || printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > "$_gdf"
-        if grep -q '^GRUB_THEME=' "$_gdf" 2>/dev/null; then
+        if grep -q '^GRUB_THEME=' "$_gdf" 2>/dev/null \
+           && ! grep -q '^GRUB_THEME="[^"]*elite/theme.txt"' "$_gdf" 2>/dev/null; then
             cp -p "$_gdf" "${_gdf}.bak-elite-f5" 2>/dev/null || true
             sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' "$_gdf"
-            echo "ELITE: [M1.1] GRUB_THEME de era comentado no alvo (o boot veste o menu padrão do GRUB — F5)"
+            echo "ELITE: [M1.1] GRUB_THEME de era (alheio à casa) comentado no alvo — o tema elite segue VESTIDO (F8)"
         fi
         if grep -q '^GRUB_DISTRIBUTOR=' "$_gdf" 2>/dev/null; then
             sed -i 's|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR="Archcraft ELITE"|' "$_gdf"

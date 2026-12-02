@@ -3632,7 +3632,39 @@ pkgver=1.0
 #      nasce 105x30 (a
 #      88x28 vira fóssil 7ª do craft-rice — o rig vivo renova sozinho).
 #      O pkgrel 124→125 NO MESMO COMMIT (lei E41).
-pkgrel=126
+# F7 (1.0-126) — O POLIMENTO CIRÚRGICO: o #menuwin transparente + o
+#      #menu-card interno (a seta EXTERNA apontando o ícone), a sessão
+#      e a agenda COMPACTAS, o fastfetch com o logo INTEIRO (arch_small)
+#      + o módulo Elite, o craft-update INTERATIVO com reboot
+#      inteligente, a SUSPENSÃO REAL (o jogo solta, o daemon rearma, o
+#      Ack carrega o veredito) e o tema GRUB da casa 1920x1080.
+#      O pkgrel 125→126 NO MESMO COMMIT (lei E41).
+# F8 (1.0-127) — O GRUB NA RAIZ BTRFS + A DOCK RENTE + A RAM INTELIGENTE
+#      E O PLAYER MPRIS2 COMPLETO: o castelo do tema GRUB é COPIADO para
+#      /boot/grub/themes/elite (theme.txt com só nomes de fonte VÁLIDOS
+#      "Unknown Regular 16" + o unicode.pf2 + todo .pf2 do diretório —
+#      o GRUB não depende do /usr/share na raiz Btrfs) e o GRUB_THEME
+#      crava no CAMINHO DE BOOT (o fóssil F5 do post-transaction que
+#      COMENTAVA o tema vivo em toda transação morre — a causa da
+#      bancada 1.0-126 com o tema comentado e o starfield sozinho); a
+#      dock cola com o RESPIRO_DOCK de 4px (a margem de era SOMAVA a
+#      altura da dockwin por cima do chão que o layer-shell já assenta
+#      acima da zona exclusiva — o vão ~80px da bancada morre) e a seta
+#      veste o MAUVE VIBRANTE rgba(203,166,247,0.92); o módulo Elite é
+#      INJETADO abaixo do kernel no fastfetch personalizado do dono; o
+#      qt6-wayland SELA o gatilho do Xwayland no arranque (0 MiB até um
+#      app X11 de verdade); o MALLOC_ARENA_MAX=2 fecha as arenas do
+#      glibc nas barras; o playerctld é MASCARADO; o fast-path do
+#      keyring vira belt DUPLO (o reinstall de rotina morre); a
+#      aquisição do INIBIDOR é idempotente e sem bloqueio, o Ack do
+#      BusReq::Suspend vira PRONTAMENTE (o craft-suspend nunca mais cai
+#      na queda local duplicada); o elite-clean recupera RAM (drop_caches
+#      limpo + compact_memory + blueman ocioso — o ganho no resumo e na
+#      notificação); e o MPRIS2 veste o FILTRO DE PRIVACIDADE em duas
+#      camadas (zero WhatsApp/mensageiro na pílula) com o clique direito
+#      resolvendo PID/DesktopEntry pelo barramento.
+#      O pkgrel 126→127 NO MESMO COMMIT (lei E41).
+pkgrel=127
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

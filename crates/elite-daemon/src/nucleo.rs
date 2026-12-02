@@ -120,26 +120,47 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                 boas_vindas(&bus, id);
             }
             Incoming::Req { cliente, req_id, req } => {
-                // F7 (1.0-126) — O SONO TEM A THREAD PRÓPRIA E O ACK
-                // REAL (a diretriz da frente 7: o veredito do mergulho —
-                // dorme_login1 OU o fallback systemctl -i — é colhido
-                // PELA thread e devolvido NO fio quando o sono JÁ é
-                // verdade (o D-Bus do Suspend responde no RESUME); a
-                // fila do bus NUNCA espera o freeze — o Ack de era era
-                // o palpite de 'a thread nasceu', o de agora é o
-                // resultado do mergulho de verdade)
+                // F7 (1.0-126) → F8 (1.0-127) — O SONO TEM A THREAD
+                // PRÓPRIA E O ACK PRONTAMENTE (a bancada 1.0-126 provou
+                // o defeito de era: o `elite-daemon suspend` CLI esperava
+                // 3s pelo Ack, o Ack de F7 só voltava DEPOIS do mergulho
+                // inteiro — o lock, a superfície, o Suspend do login1 QUE
+                // SÓ RESPONDE NO RESUME — e o CLI expirava: o
+                // craft-suspend registrava 'elite-daemon suspend
+                // indisponível' e descia a QUEDA LOCAL DUPLICADA (o
+                // segundo systemctl -i por cima do sono já despachado).
+                // A régua F8: a resposta NUNCA bloqueia — o Ack nasce NO
+                // NASCIMENTO da thread (ok = o caminho único do sono
+                // vestiu), o VEREDITO REAL do mergulho continua colhido
+                // PELA thread e vira VOZ no bars.log (dorme_login1 OU a
+                // queda systemctl -i — a fila do bus segue livre, o CLI
+                // segue curto, o sono segue único)
                 if matches!(req, BusReq::Suspend) {
-                    let bus_fio = Arc::clone(&bus);
                     let nasceu = std::thread::Builder::new()
                         .name("elite-suspende".into())
                         .spawn(move || {
                             let ok = crate::idle::suspende();
-                            bus_fio.send_to(cliente, &BusMsg::Ack { id: req_id, ok });
+                            // F8 — o veredito REAL vira VOZ no papel da
+                            // casa (o Ack já foi: a resposta nunca esperou
+                            // o freeze — o journal do logind e o bars.log
+                            // continuam sendo a perícia do mergulho)
+                            let veredito = if ok {
+                                "desceu de verdade"
+                            } else {
+                                "FALHOU — o log acima nomeia o réu"
+                            };
+                            eprintln!(
+                                "elite-daemon: sono {veredito} (o veredito do mergulho pela thread própria — F8: o Ack prontamente já vestiu o caminho único)"
+                            );
                         })
                         .is_ok();
                     if !nasceu {
                         // a thread nem nasceu: o Ack honesto do fracasso
                         bus.send_to(cliente, &BusMsg::Ack { id: req_id, ok: false });
+                    } else {
+                        // F8 — O ACK PRONTAMENTE: o caminho único vestiu,
+                        // o CLI morre CURTO (zero queda local duplicada)
+                        bus.send_to(cliente, &BusMsg::Ack { id: req_id, ok: true });
                     }
                     continue;
                 }

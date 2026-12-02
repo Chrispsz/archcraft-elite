@@ -800,7 +800,7 @@ fn build(app: &gtk::Application) {
         }
         btn_player.set_visible(false);
         btn_player.set_tooltip_text(Some(
-            "Mídia — clique: play/pause · scroll: faixa · direito: focar o player",
+            "Mídia — clique: play/pause · scroll: faixa · direito: trazer o player à frente",
         ));
         // 1.0-105 — o ESQUERDO (Play/Pause) pelo `clicked`; o MEIO/DIREITO
         // seguem no gesture (próxima faixa / focar o player)
@@ -1253,8 +1253,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-126 F7 — o polimento cirúrgico dos menus de camada: o #menuwin veste TRANSPARENTE e o card de itens veste a pele no #menu-card interno · a seta da dock mora FORA do card apontando o ícone · o cardápio da sessão e a agenda COMPACTOS (sem o label redundante, rentes à barra) · a altura da barra segue FIXA no .on do jogo · 28px · a MESMA ilha escura da dock · \
-         TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
+        "craft-bar-rs {VERSION} no ar (1.0-127 F8 — a pílula de mídia com PRIVACIDADE ABSOLUTA e o sono sem eco: o daemon filtra o player em DUAS camadas (whatsapp/telegram/discord/messenger/signal/blob NUNCA vestem a pílula — o nativo dedicado passa com PRIORIDADE, o navegador precisa de mídia de verdade) · o clique DIREITO resolve Raise/PID/DesktopEntry e foca a janela do player · TODO estado PELO PUSH do bus (áudio/rede/bluetooth/jogo — o poller de 2s/5s/10s/30s morreu) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \

@@ -232,6 +232,34 @@ unset _kb_ch _kb_tam _kb_g_tam
 # dono: a sincronização falha em 3s, sempre). O teto de 300s devolve a
 # física — cura lenta NÃO é cura eterna: o timeout mata, o selo não é
 # escrito e o caminho honesto de v2.10.5 abaixo re-tenta no boot seguinte.
+# F8 (1.0-127) — O SEGUNDO FAST-PATH, COLADO NO REINSTALL (a prova do
+# dump-126: às 13:36:34, 2min após o boot, o elite-keyring-fix.timer
+# AINDA reinstalou archlinux-keyring + cachyos-keyring e disparou o
+# elite-post-transaction.hook — o fast-path da porta de cima foi
+# atravessado no caminho e o -Sy vestiu com o anel SAUDÁVEL no chão.
+# O cinto F8: o MESMO juízo (trustdb.gpg existente E o anel povoado
+# ≥ 1024 bytes) é RE-MEDIDO aqui, imediatamente ANTES do pacman
+# -Sy/reinstall — o download só nasce quando o chaveiro PEDE de
+# verdade; a régua é a MESMA do E197/E198 e o -Sy de ROTINA segue
+# sendo do -Syu do dono)
+# (o juízo é RE-MEDIDO AQUI — os tamanhos da porta de cima já foram
+#  consumidos pela cura e o unset de era; a régua fresca é a mesma)
+_kb_f8_tam=0
+_kb_f8_g=0
+if [ -f /etc/pacman.d/gnupg/pubring.kbx ]; then
+    _kb_f8_tam="$(wc -c </etc/pacman.d/gnupg/pubring.kbx 2>/dev/null || echo 0)"
+    case "${_kb_f8_tam:-0}" in ''|*[!0-9]*) _kb_f8_tam=0 ;; esac
+fi
+if [ -f /etc/pacman.d/gnupg/pubring.gpg ]; then
+    _kb_f8_g="$(wc -c </etc/pacman.d/gnupg/pubring.gpg 2>/dev/null || echo 0)"
+    case "${_kb_f8_g:-0}" in ''|*[!0-9]*) _kb_f8_g=0 ;; esac
+fi
+if [ -s /etc/pacman.d/gnupg/trustdb.gpg ] && { [ "$_kb_f8_tam" -ge 1024 ] || [ "$_kb_f8_g" -ge 1024 ]; }; then
+    [ "$(id -u)" -eq 0 ] \
+        && echo "craft-fix-keys: F8 fast-path no reinstall — o chaveiro segue povoado (trustdb + anel ≥ 1024 bytes), o -Sy de rotina é do dono" >&2
+    exit 0
+fi
+unset _kb_f8_tam _kb_f8_g
 if $SUDO timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring >/dev/null 2>&1 \
    || [ "$_kb_vazio" = 1 ]; then
     # E197 T2 — a rede pode ter falhado (timeout): a cura LOCAL (init +

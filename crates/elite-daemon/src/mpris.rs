@@ -142,10 +142,22 @@ pub fn tocando() -> bool {
 /// critério do CENSO de todos os varre_*): o último que tocou; sem
 /// tocando, o último vivo; sem player, nada.
 pub fn escolhe_ativo(players: &[(String, bool, Option<MediaState>)]) -> Option<&(String, bool, Option<MediaState>)> {
+    // F8 (1.0-127) — O NATIVO TEM PRIORIDADE (a diretriz da frente 8:
+    // players nativos dedicados passam INCONDICIONAL COM PRIORIDADE
+    // sobre navegadores — o mpv tocando vence o brave tocando mesmo se
+    // o navegador anunciou por último; sem nativo na mesa, o juízo de
+    // sempre: o último que tocou, senão o último vivo com estado)
     players
         .iter()
         .rev()
-        .find(|(_, tocando, _)| *tocando)
+        .find(|(nome, tocando, _)| *tocando && eh_nativo(player_base(nome)))
+        .or_else(|| players.iter().rev().find(|(_, tocando, _)| *tocando))
+        .or_else(|| {
+            players
+                .iter()
+                .rev()
+                .find(|(nome, _, estado)| estado.is_some() && eh_nativo(player_base(nome)))
+        })
         .or_else(|| players.iter().rev().find(|(_, _, estado)| estado.is_some()))
 }
 
@@ -164,6 +176,153 @@ pub const TITULOS_RUIDO: [&str; 5] = [
 /// faixa mais curta QUE ISSO com ficha vazia é ruído de rede social.
 pub const TETO_CURTO_US: i64 = 60_000_000;
 
+// ═════════════════════════════════════════════════════════════════════
+// F8 (1.0-127) — O FILTRO DE PRIVACIDADE EM DUAS CAMADAS (a diretriz
+// da frente 8: ZERO vazamento de WhatsApp/mensageiros na pílula da
+// barra). O CASO REAL da bancada: o player do navegador publicava
+// xesam:title "(11) WhatsApp" HERDANDO o xesam:artist e o mpris:length
+// do cache do YouTube Music de OUTRA aba — o filtro de ERA (título
+// genérico + faixa curta com ficha vazia) deixava o mensageiro passar
+// porque a ficha vinha GORDA de empréstimo. As duas camadas:
+//   CAMADA 1 — BLOQUEIO IMEDIATO E INCONDICIONAL (antes de QUALQUER
+//     outra regra): player de NAVEGADOR cujo título/álbum/url contenha
+//     o nome de mensageiro (ou URL blob:/data:) é rejeitado e OCULTO
+//     na hora, SEM carência — nem o artista herdado nem a duração do
+//     cache salvam o disfarce;
+//   CAMADA 2 — ALLOWLIST DE MÍDIA: players NATIVOS dedicados passam
+//     INCONDICIONAL (com prioridade na eleição); navegador que passou
+//     pela camada 1 só veste com mpris:length == 0 (stream ao vivo
+//     com título válido) OU >= 45s E (origem de plataforma de mídia NA
+//     url OU artista não vazio com título distinto do nome do browser).
+// ═════════════════════════════════════════════════════════════════════
+
+/// F8 — os players de NAVEGADOR (a ficha deles é a aba que estiver
+/// tocando — o mensageiro mora AQUI; o sufixo .instanceNNNN é cortado
+/// pelo player_base antes do juízo).
+pub const NAVEGADORES: [&str; 5] = ["firefox", "brave", "chromium", "google-chrome", "zen"];
+
+/// F8 — os players NATIVOS dedicados (a ficha é o player DE VERDADE —
+/// allowlist incondicional com prioridade sobre navegadores).
+pub const NATIVOS: [&str; 7] = ["spotify", "mpv", "vlc", "amberol", "elisa", "rhythmbox", "gapless"];
+
+/// F8 — as PALAVRAS DE SIGILO da camada 1 (case-insensitive, substring
+/// no título/álbum/url): mensageiros e as URLs opacas blob:/data:.
+pub const PALAVRAS_SIGILO: [&str; 9] = [
+    "whatsapp",
+    "telegram",
+    "discord",
+    "messenger",
+    "signal",
+    "meet.google",
+    "microsoft teams",
+    "blob:",
+    "data:",
+];
+
+/// F8 — as PLATAFORMAS DE MÍDIA da camada 2 (origem aceitável na
+/// xesam:url do navegador — o dono ESCUTA mídia, não conversa).
+pub const PLATAFORMAS_MIDIA: [&str; 13] = [
+    "youtube.com",
+    "music.youtube.com",
+    "youtu.be",
+    "spotify.com",
+    "soundcloud.com",
+    "deezer.com",
+    "tidal.com",
+    "twitch.tv",
+    "netflix.com",
+    "primevideo.com",
+    "crunchyroll.com",
+    "bandcamp.com",
+    "vimeo.com",
+];
+
+/// F8 — o piso de mídia do navegador (45s em µs — o contrato da camada
+/// 2: mpris:length == 0 é stream ao vivo com título válido; >= 45s é
+/// faixa de mídia de verdade; o meio é o ping de mensageiro).
+pub const PISO_MIDIA_NAV_US: i64 = 45_000_000;
+
+/// F8 — O BASE DO PLAYER (o juízo puro: "org.mpris.MediaPlayer2.brave.
+/// instance10559" → "brave" — o prefixo do MPRIS e o sufixo de
+/// instância são o envelope, o MEIO é quem toca; "playerctld" corta no
+/// MESMO juízo — o fantasma nunca é player da casa).
+pub fn player_base(player: &str) -> &str {
+    let sem_prefixo = player.strip_prefix("org.mpris.MediaPlayer2.").unwrap_or(player);
+    // o sufixo .instanceNNNN (o contrato do MPRIS para múltiplas
+    // instâncias do navegador) sai INTEIRO — o base é a família
+    if let Some(pos) = sem_prefixo.rfind(".instance") {
+        return &sem_prefixo[..pos];
+    }
+    sem_prefixo
+}
+
+/// F8 — o player é um NAVEGADOR? (a ficha dele é a aba — o mensageiro
+/// mora aí; o google-chrome grafia com traço, o resto é família).
+pub fn eh_navegador(base: &str) -> bool {
+    NAVEGADORES.contains(&base)
+}
+
+/// F8 — o player é um NATIVO dedicado? (allowlist incondicional — a
+/// ficha é do player de verdade, com prioridade sobre navegadores).
+pub fn eh_nativo(base: &str) -> bool {
+    NATIVOS.contains(&base)
+}
+
+/// F8 — a CAMADA 1 (o juízo puro: qualquer texto da ficha contém
+/// qualquer palavra de sigilo — case-insensitive, substring — e a
+/// rejeição é IMEDIATA E INCONDICIONAL, antes de qualquer outra regra).
+pub fn vaza_sigilo(textos: &[&str]) -> bool {
+    textos
+        .iter()
+        .filter(|t| !t.trim().is_empty())
+        .any(|t| {
+            let baixo = t.to_lowercase();
+            PALAVRAS_SIGILO.iter().any(|p| baixo.contains(p))
+        })
+}
+
+/// F8 — a origem de mídia da url (a camada 2 aceita plataforma de mídia
+/// no xesam:url — o dono escuta mídia, não conversa).
+pub fn origem_de_midia(url: &str) -> bool {
+    let baixo = url.to_lowercase();
+    PLATAFORMAS_MIDIA.iter().any(|p| baixo.contains(p))
+}
+
+/// F8 — A CAMADA 2 (o juízo puro do navegador que passou pela camada
+/// 1): a duração é de MÍDIA (mpris:length == 0 = stream ao vivo com
+/// título válido, OU >= 45s) E a origem convence (plataforma de mídia
+/// na url OU artista não vazio com título distinto do nome do
+/// navegador — o "(11) WhatsApp" herdando artista de outra aba é
+/// delatado pela camada 1 ANTES de chegar aqui).
+pub fn midia_de_navegador_legitima(raw: &PropsRaw, base: &str) -> bool {
+    let duracao_ok = match raw.length {
+        Some(0) => true, // stream ao vivo com título válido
+        Some(l) if l >= PISO_MIDIA_NAV_US => true,
+        _ => false,
+    };
+    if !duracao_ok {
+        return false;
+    }
+    let plataforma = raw.url.as_deref().map(origem_de_midia).unwrap_or(false);
+    if plataforma {
+        return true;
+    }
+    let artista_vivo = raw
+        .artist
+        .as_deref()
+        .map(|a| !a.trim().is_empty())
+        .unwrap_or(false);
+    let titulo_distinto = raw
+        .title
+        .as_deref()
+        .map(|t| {
+            let baixo = t.trim().to_lowercase();
+            !baixo.is_empty() && !baixo.contains(base)
+        })
+        .unwrap_or(false);
+    artista_vivo && titulo_distinto
+}
+
 /// os campos crus que a casa lê do PropertiesChanged (a normalização
 /// de DOIS mundos: o dict do zvariant na produção, o serde_json nos
 /// testes — o juízo mora em `estado_de_props`, UM lugar só).
@@ -179,6 +338,12 @@ pub struct PropsRaw {
     pub playback: Option<String>,
     pub title: Option<String>,
     pub artist: Option<String>,
+    /// F8 (1.0-127) — O ALBUM E A URL (o filtro de privacidade lê o
+    /// xesam:album e o xesam:url: o caso real da bancada — o título
+    /// "(11) WhatsApp" herdando artista e duração do cache do YouTube
+    /// Music de OUTRA aba — só a ficha INTEIRA delata o mensageiro)
+    pub album: Option<String>,
+    pub url: Option<String>,
     /// 1.0-109 §2.2.6 — o FILTRO ANTI-RUÍDO lê a ficha da faixa:
     /// mpris:length (i64, µs) · CanGoNext/CanGoPrevious (bool) e a
     /// PRESENÇA do dict Metadata (o dict PRESENTE sem xesam:* é a
@@ -208,6 +373,8 @@ impl PropsRaw {
             .and_then(|v| v.downcast_ref::<bool>().ok());
         let mut title = None;
         let mut artist = None;
+        let mut album = None;
+        let mut url = None;
         let mut length = None;
         let mut meta_limpa = None;
         if let Some(meta) = dict
@@ -219,6 +386,8 @@ impl PropsRaw {
                 let Ok(chave) = chave.downcast_ref::<String>() else { continue };
                 match chave.as_str() {
                     "xesam:title" => title = valor.downcast_ref::<String>().ok(),
+                    "xesam:album" => album = valor.downcast_ref::<String>().ok(),
+                    "xesam:url" => url = valor.downcast_ref::<String>().ok(),
                     "xesam:artist" => {
                         // o artista é ARRAY de string no contrato — com
                         // fallback para a string ÚNICA (player mesquinho)
@@ -240,7 +409,7 @@ impl PropsRaw {
                 }
             }
         }
-        PropsRaw { playback, title, artist, length, can_next, can_prev, meta_limpa }
+        PropsRaw { playback, title, artist, album, url, length, can_next, can_prev, meta_limpa }
     }
 
     /// o dict de papel (os testes alimentam o mesmo juízo — a MESMA
@@ -259,6 +428,8 @@ impl PropsRaw {
             playback: props.get("PlaybackStatus").and_then(|v| v.as_str()).map(str::to_string),
             title: texto("xesam:title"),
             artist: texto("xesam:artist").or_else(|| lista("xesam:artist")),
+            album: texto("xesam:album"),
+            url: texto("xesam:url"),
             length: meta
                 .and_then(|m| m.get("mpris:length"))
                 .and_then(|v| v.as_i64()),
@@ -290,6 +461,31 @@ impl PropsRaw {
 /// ignora a instância parada sem faixa — o pill é da mídia VIVA).
 pub fn estado_de_props(player: &str, raw: &PropsRaw) -> Option<MediaState> {
     let playback = raw.playback.as_deref().unwrap_or("");
+    // F8 (1.0-127) — O GATE DUAS CAMADAS ANTES DE TUDO (a diretriz da
+    // frente 8: zero vazamento de mensageiro na pílula): o playerctld é
+    // IGNORADO (o daemon duplicado do playerctl nunca é player da casa
+    // — o mpris da mesa fala com o bus_name CONCRETO); o NAVEGADOR
+    // passa pela camada 1 (sigilo no título/álbum/url = rejeição
+    // IMEDIATA, sem carência) e pela camada 2 (allowlist de mídia); o
+    // NATIVO dedicado segue INCONDICIONAL — o MESMO juízo veste o
+    // PropertiesChanged, o censo e o funde_track (a ficha que o pill
+    // lê é a ficha JULGADA, nunca a crua)
+    if player.contains("playerctld") {
+        return None; // o fantasma do playerctl nunca veste a pílula
+    }
+    let base = player_base(player);
+    if eh_navegador(base) {
+        if vaza_sigilo(&[
+            raw.title.as_deref().unwrap_or(""),
+            raw.album.as_deref().unwrap_or(""),
+            raw.url.as_deref().unwrap_or(""),
+        ]) {
+            return None; // camada 1: sigilo delatado — oculta na hora
+        }
+        if !midia_de_navegador_legitima(raw, base) {
+            return None; // camada 2: a aba não é mídia — silêncio
+        }
+    }
     // E195 T5 — A PÍLULA VIVE COM O DONO D-BUS (a diretriz palavra por
     // palavra: NUNCA esconder ao clicar Play/Pause nem nas transições
     // Previous/Next — o navegador emite Stopped POR MILISSEGUNDOS e o
@@ -460,13 +656,15 @@ static ULTIMA_FAIXA: Mutex<Option<std::time::Instant>> = Mutex::new(None);
 pub fn cmd(verb: elite_core::MediaCmd) -> bool {
     let player = PLAYER_ATIVO.lock().unwrap().clone();
     let Some(player) = player else { return false };
-    // o clique direito: FOCAR a janela do player (o wayland casa)
+    // o clique direito: F8 — RAISE + PID/DESKTOPENTRY + FOCO (a diretriz
+    // da frente 8, o clique direito FUNCIONAL no Wayland: além do foco
+    // pela identidade de era, o daemon tenta o org.mpris.MediaPlayer2.
+    // Raise do player, resolve o PID do bus_name PELO BARRAMENTO
+    // (org.freedesktop.DBus.GetConnectionUnixProcessID) e o
+    // DesktopEntry — o foco casa pela ficha MAIS RICA: o entry, o base
+    // do player e o COMM do /proc do processo de verdade)
     if let elite_core::MediaCmd::Focus = verb {
-        let identidade = player
-            .strip_prefix("org.mpris.MediaPlayer2.")
-            .unwrap_or(&player)
-            .to_string();
-        return crate::wayland::foca_player(&identidade);
+        return foca_o_player(&player);
     }
     let metodo = match verb {
         elite_core::MediaCmd::PlayPause => "PlayPause",
@@ -522,6 +720,93 @@ pub fn cmd(verb: elite_core::MediaCmd) -> bool {
         agenda_refresco();
     }
     ok
+}
+
+/// F8 (1.0-127) — O CLIQUE DIREITO DE VERDADE (a diretriz da frente 8:
+/// "ao clicar com o botão direito no widget de mídia, além de tentar o
+/// org.mpris.MediaPlayer2.Raise, resolva o PID do bus_name via
+/// org.freedesktop.DBus.GetConnectionUnixProcessID (e/ou DesktopEntry) e
+/// acione o foco"): a MÃO é uma escada de QUATRO degraus — o Raise do
+/// MPRIS (o player sobe a janela DELE), o DesktopEntry do player (o
+/// nome de app que o .desktop jurou), o base do bus_name (o juízo de
+/// era) e o COMM do /proc do PID resolvido PELO BARRAMENTO (o nome do
+/// processo de verdade — o firefox.instance10559 é "firefox" no
+/// /proc); o foco veste no PRIMEIRO casamento da wayland — o clique
+/// direito nunca mais é o gesto mudo de aba de navegador.
+fn foca_o_player(player: &str) -> bool {
+    // (1) O RAISE (melhor esforço — o player de nativo sobe a janela
+    //     dele sozinho; o navegador costuma ignorar, aí a escada segue)
+    if let Ok(c) = zbus::blocking::Connection::session() {
+        if let Ok(p) = zbus::blocking::Proxy::new(
+            &c,
+            player,
+            "/org/mpris/MediaPlayer2",
+            "org.mpris.MediaPlayer2",
+        ) {
+            let _ = p.call_noreply::<_, ()>("Raise", &());
+        }
+    }
+    // (2-4) OS CANDIDATOS DE FOCO (a ficha mais rica primeiro)
+    let mut candidatos: Vec<String> = Vec::new();
+    if let Some(entry) = le_desktop_entry(player) {
+        // o entry pode ser o id reverso "org.mozilla.firefox" — o BASE
+        // do fim já casa pelo pedaço; o inteiro casa pelo contain
+        candidatos.push(entry);
+    }
+    candidatos.push(player_base(player).to_string());
+    if let Some(pid) = pid_do_bus_name(player) {
+        if let Some(comm) = comm_do_pid(pid) {
+            candidatos.push(comm);
+        }
+    }
+    crate::wayland::foca_player_multi(&candidatos)
+}
+
+/// F8 — o DesktopEntry do player (a propriedade da raiz do MPRIS: o
+/// nome de app que o .desktop jurou — o candidato de foco mais rico).
+fn le_desktop_entry(player: &str) -> Option<String> {
+    let c = zbus::blocking::Connection::session().ok()?;
+    let p = zbus::blocking::Proxy::new(
+        &c,
+        player,
+        "/org/mpris/MediaPlayer2",
+        "org.freedesktop.DBus.Properties",
+    )
+    .ok()?;
+    let valor: zbus::zvariant::OwnedValue =
+        p.call("Get", &("org.mpris.MediaPlayer2", "DesktopEntry")).ok()?;
+    valor.downcast_ref::<String>().ok().as_deref().map(str::to_string)
+}
+
+/// F8 — o PID do bus_name PELO BARRAMENTO (org.freedesktop.DBus.
+/// GetConnectionUnixProcessID: o processo de VERDADE por trás do nome
+/// — o comm dele no /proc é o candidato que casa com o app_id das
+/// janelas Wayland).
+fn pid_do_bus_name(player: &str) -> Option<u32> {
+    let c = zbus::blocking::Connection::session().ok()?;
+    let p = zbus::blocking::Proxy::new(
+        &c,
+        "org.freedesktop.DBus",
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+    )
+    .ok()?;
+    let (pid,) = p
+        .call::<_, _, (u32,)>("GetConnectionUnixProcessID", &(player.to_string()))
+        .ok()?;
+    Some(pid)
+}
+
+/// F8 — o COMM do /proc (o nome do processo pelo kernel — 15 chars de
+/// verdade, o MESMO juiz do comm_vivo da casa).
+fn comm_do_pid(pid: u32) -> Option<String> {
+    let comm = std::fs::read_to_string(format!("/proc/{pid}/comm")).ok()?;
+    let comm = comm.trim();
+    if comm.is_empty() {
+        None
+    } else {
+        Some(comm.to_string())
+    }
 }
 
 /// 1.0-110 T1 — agenda o refresco coalescido: UM byte no canal (a
@@ -780,6 +1065,17 @@ pub fn funde_track(player: &str, novo: PropsRaw) -> Option<MediaState> {
                     .artist
                     .filter(|a| !a.is_empty())
                     .or_else(|| base.artist.clone().filter(|a| !a.is_empty())),
+                // F8 — o álbum e a url fundem com o MESMO juízo do título
+                // (o filtro de privacidade lê a ficha INTEIRA fundida — o
+                // mensageiro delatado numa aba herdado do cache de outra)
+                album: novo
+                    .album
+                    .filter(|a| !a.is_empty())
+                    .or_else(|| base.album.clone().filter(|a| !a.is_empty())),
+                url: novo
+                    .url
+                    .filter(|u| !u.is_empty())
+                    .or_else(|| base.url.clone().filter(|u| !u.is_empty())),
                 length: novo.length.or(base.length),
                 can_next: novo.can_next.or(base.can_next),
                 can_prev: novo.can_prev.or(base.can_prev),
@@ -1130,6 +1426,14 @@ fn nomes_com_dono(c: &zbus::blocking::Connection) -> Vec<(String, String)> {
         if !n.starts_with("org.mpris.MediaPlayer2.") {
             continue;
         }
+        // F8 — o playerctld NEM ENTRA NO CENSO (o daemon duplicado do
+        // playerctl nasce --user e registra um player FANTASMA que rouba
+        // verbos e polui a mesa; o mask do elite-post-upgrade fecha a
+        // porta de NASCIMENTO e ESTE filtro fecha a de leitura — a
+        // pílula fala com o bus_name CONCRETO do player de verdade)
+        if n.contains("playerctld") {
+            continue;
+        }
         if let Ok(bus) = zbus::names::BusName::try_from(n.as_str()) {
             if let Ok(dono) = proxy.get_name_owner(bus) {
                 out.push((n, dono.to_string()));
@@ -1163,6 +1467,170 @@ fn nome_do_player(c: &zbus::blocking::Connection, sender: &str) -> Option<String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── F8 (1.0-127) — O FILTRO DE PRIVACIDADE EM DUAS CAMADAS ──
+
+    #[test]
+    fn f8_o_base_do_player_corta_prefixo_e_instancia() {
+        assert_eq!(player_base("org.mpris.MediaPlayer2.brave.instance10559"), "brave");
+        assert_eq!(player_base("org.mpris.MediaPlayer2.firefox"), "firefox");
+        assert_eq!(player_base("org.mpris.MediaPlayer2.mpv"), "mpv");
+        assert_eq!(player_base("org.mpris.MediaPlayer2.playerctld"), "playerctld");
+        assert_eq!(player_base("nome-nu"), "nome-nu");
+    }
+
+    #[test]
+    fn f8_o_juizo_de_navegador_e_nativo() {
+        assert!(eh_navegador("firefox"));
+        assert!(eh_navegador("brave"));
+        assert!(eh_navegador("chromium"));
+        assert!(eh_navegador("google-chrome"));
+        assert!(eh_navegador("zen"));
+        assert!(!eh_navegador("mpv"));
+        assert!(eh_nativo("spotify"));
+        assert!(eh_nativo("mpv"));
+        assert!(eh_nativo("vlc"));
+        assert!(eh_nativo("amberol"));
+        assert!(eh_nativo("elisa"));
+        assert!(eh_nativo("rhythmbox"));
+        assert!(eh_nativo("gapless"));
+        assert!(!eh_nativo("firefox"));
+        assert!(!eh_navegador("spotify"));
+    }
+
+    #[test]
+    fn f8_camada1_o_sigilo_e_incondicional_no_titulo_album_e_url() {
+        // o CASO REAL da bancada: "(11) WhatsApp" com artista e duração
+        // HERDADOS do cache do YouTube Music de outra aba — a camada 1
+        // rejeita ANTES de qualquer outra regra (a ficha gorda de
+        // empréstimo não salva o disfarce)
+        assert!(vaza_sigilo(&["(11) WhatsApp", "", ""]));
+        assert!(vaza_sigilo(&["", "Conversa do Telegram", ""]));
+        assert!(vaza_sigilo(&["", "", "https://web.whatsapp.com/"]));
+        assert!(vaza_sigilo(&["Discord — #geral", "", ""]));
+        assert!(vaza_sigilo(&["", "", "blob:https://music.youtube.com/abc"]));
+        assert!(vaza_sigilo(&["", "", "data:audio/webm;base64,AAAA"]));
+        assert!(vaza_sigilo(&["Reunião do Microsoft Teams", "", ""]));
+        assert!(vaza_sigilo(&["", "", "https://meet.google.com/abc-defg"]));
+        assert!(vaza_sigilo(&["Signal — mensagem", "", ""]));
+        // mídia de verdade NÃO vaza
+        assert!(!vaza_sigilo(&["Need 2", "Pinegrove", "https://music.youtube.com/watch?v=x"]));
+        assert!(!vaza_sigilo(&["", "", "https://www.youtube.com/watch?v=x"]));
+        // case-insensitive
+        assert!(vaza_sigilo(&["WHATSAPP VOICE", "", ""]));
+    }
+
+    #[test]
+    fn f8_camada1_o_navegador_do_whatsapp_e_oculto_com_ficha_gorda() {
+        // a prova do caso real: título delatado + artista e duração
+        // herdados — None na CARA (o widget OCULTA, sem carência)
+        let props = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {
+                "xesam:title": "(11) WhatsApp",
+                "xesam:artist": ["Pinegrove"],
+                "mpris:length": 213000000
+            }
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.firefox.instance42", &props).is_none());
+        // o URL blob: idem — a aba opaca nunca é mídia
+        let props2 = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "F", "xesam:url": "blob:https://x"}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.brave", &props2).is_none());
+    }
+
+    #[test]
+    fn f8_camada2_o_navegador_precisa_de_midia_de_verdade() {
+        // duração curta SEM plataforma/artist: o ping do mensageiro
+        let curta = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Xpto", "mpris:length": 8_000_000}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.brave", &curta).is_none());
+        // duração == 0 (stream ao vivo) com título válido E origem: veste
+        let stream = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "AO VIVO", "mpris:length": 0, "xesam:url": "https://www.youtube.com/watch?v=live"}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.brave", &stream).is_some());
+        // >= 45s com plataforma na url: veste
+        let yt = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Need 2", "mpris:length": 213000000, "xesam:url": "https://music.youtube.com/watch?v=x"}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.brave.instance7", &yt).is_some());
+        // >= 45s SEM url mas com artista vivo e título distinto: veste
+        let artista = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Spring", "xesam:artist": "ConcernedApe", "mpris:length": 120000000}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.firefox", &artista).is_some());
+        // >= 45s SEM url, SEM artista: a aba não convence — silêncio
+        let muda = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Alguma aba", "mpris:length": 120000000}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.firefox", &muda).is_none());
+        // o título que é o NOME do navegador (a aba que só respira): não veste
+        let generica = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Brave", "xesam:artist": "Brave", "mpris:length": 120000000}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.brave", &generica).is_none());
+    }
+
+    #[test]
+    fn f8_o_nativo_e_incondicional_e_o_playerctld_nunca_e_player() {
+        // o nativo dedicado NÃO passa pelos filtros de navegador: a
+        // ficha dele é a ficha do player de verdade
+        let nativo = PropsRaw::do_json(&json!({
+            "PlaybackStatus": "Playing",
+            "Metadata": {"xesam:title": "Spring", "xesam:artist": "ConcernedApe"}
+        }));
+        assert!(estado_de_props("org.mpris.MediaPlayer2.mpv", &nativo).is_some());
+        // o fantasma do playerctl NUNCA veste (o mask fecha o
+        // nascimento, o filtro fecha a leitura)
+        assert!(estado_de_props("org.mpris.MediaPlayer2.playerctld", &nativo).is_none());
+    }
+
+    #[test]
+    fn f8_o_nativo_tem_prioridade_na_eleicao() {
+        let mk = |nome: &str, toc: bool| (
+            nome.to_string(),
+            toc,
+            Some(MediaState {
+                player: Some(nome.into()),
+                title: Some("T".into()),
+                artist: None,
+                playing: toc,
+                position_us: 0,
+                length_us: 100_000_000,
+                can_previous: None,
+                can_next: None,
+            }),
+        );
+        // o mpv tocando vence o brave tocando que anunciou por último
+        let mesa = vec![mk("org.mpris.MediaPlayer2.brave", true), mk("org.mpris.MediaPlayer2.mpv", true)];
+        assert_eq!(escolhe_ativo(&mesa).unwrap().0, "org.mpris.MediaPlayer2.mpv");
+        // sem nativo: o último que tocou (o juízo de sempre)
+        let mesa2 = vec![mk("org.mpris.MediaPlayer2.brave", true), mk("org.mpris.MediaPlayer2.firefox", true)];
+        assert_eq!(escolhe_ativo(&mesa2).unwrap().0, "org.mpris.MediaPlayer2.firefox");
+        // ninguém tocando: o nativo com estado vence o navegador
+        let mesa3 = vec![mk("org.mpris.MediaPlayer2.brave", false), mk("org.mpris.MediaPlayer2.vlc", false)];
+        assert_eq!(escolhe_ativo(&mesa3).unwrap().0, "org.mpris.MediaPlayer2.vlc");
+    }
+
+    #[test]
+    fn f8_a_origem_de_midia_e_substring_da_url() {
+        assert!(origem_de_midia("https://music.youtube.com/watch?v=x"));
+        assert!(origem_de_midia("https://youtu.be/abc"));
+        assert!(origem_de_midia("https://open.spotify.com/track/1"));
+        assert!(origem_de_midia("https://www.twitch.tv/streamer"));
+        assert!(!origem_de_midia("https://web.whatsapp.com/"));
+        assert!(!origem_de_midia(""));
+    }
 
     #[test]
     fn e199_f22_o_fim_imediato_e_so_o_bus_vazio() {
@@ -1221,9 +1689,11 @@ mod tests {
     #[test]
     fn o_artist_pode_ser_string_unica() {
         // o player mesquinho manda string ÚNICA — o fallback veste
+        // (F8: o firefox é NAVEGADOR — a ficha precisa da duração de
+        // mídia e do artista vivo para passar a camada 2)
         let props = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Playing",
-            "Metadata": {"xesam:title": "Spring", "xesam:artist": "ConcernedApe"}
+            "Metadata": {"xesam:title": "Spring", "xesam:artist": "ConcernedApe", "mpris:length": 213000000}
         }));
         let est = estado_de_props("org.mpris.MediaPlayer2.firefox", &props).unwrap();
         assert_eq!(est.title.as_deref(), Some("Spring"));
@@ -1431,7 +1901,7 @@ mod tests {
         // desce a pílula)
         let parada_sem_faixa = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Stopped",
-            "Metadata": {"xesam:title": "Need 2", "mpris:length": 213000000}
+            "Metadata": {"xesam:title": "Need 2", "xesam:artist": ["Pinegrove"], "mpris:length": 213000000}
         }));
         let pausada = estado_de_props(brave, &parada_sem_faixa).unwrap();
         assert!(!pausada.playing, "o Stopped com ficha veste o ⏸ (o dono D-Bus segue vivo)");
@@ -1687,14 +2157,21 @@ mod tests {
         }));
         assert!(estado_de_props("org.mpris.MediaPlayer2.firefox", &curto).is_none());
         // o curto com ficha COMPLETA é música (artista E controles — o
-        // jingle de 40s do player que navega faixas)
+        // jingle de 40s do player que navega faixas). F8: no NAVEGADOR o
+        // piso de mídia é 45s (a camada 2 — o ping de mensageiro não
+        // vira música por causa dos controles); o NATIVO dedicado segue
+        // com o juízo de era (a ficha do player de verdade é a verdade)
         let curto_completo = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Playing",
             "CanGoNext": true,
             "CanGoPrevious": true,
             "Metadata": {"xesam:title": "Jingle", "xesam:artist": ["A Casa"], "mpris:length": 40000000}
         }));
-        assert!(estado_de_props("org.mpris.MediaPlayer2.firefox", &curto_completo).is_some());
+        assert!(estado_de_props("org.mpris.MediaPlayer2.mpv", &curto_completo).is_some());
+        assert!(
+            estado_de_props("org.mpris.MediaPlayer2.firefox", &curto_completo).is_none(),
+            "F8: o jingle de 40s no NAVEGADOR fica ABAIXO do piso de mídia (45s) — a aba não convence"
+        );
         // o curto SEM controles é ruído MESMO com artista (o ping da
         // rede social tem título de música e nome de canal como artista)
         let curto_sem_controles = PropsRaw::do_json(&json!({

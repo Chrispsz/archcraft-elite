@@ -491,6 +491,12 @@ if [[ -f "$ENVF" ]]; then
         printf 'MOZ_GTK_TITLEBAR_DECORATION=system\n' >> "$ENVF"
         echo "E12/F7: MOZ_GTK_TITLEBAR_DECORATION=system no /etc/environment (o título da janela é a decoração da casa)"
     fi
+    # F8 (1.0-127): as ARENAS do glibc fecham em 2 (zero arena de 8 MiB
+    # vagando por thread das barras GTK — a retenção de RAM morre)
+    if ! grep -q '^MALLOC_ARENA_MAX=2' "$ENVF"; then
+        printf 'MALLOC_ARENA_MAX=2\n' >> "$ENVF"
+        echo "E12/F8: MALLOC_ARENA_MAX=2 no /etc/environment (as arenas do glibc fecham em 2 — as barras devolvem a RAM)"
+    fi
 fi
 
 ## [E13] v1.2 — gpsd no live (burn test do dono: xgps/xgpsspeed no menu).

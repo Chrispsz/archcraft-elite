@@ -483,7 +483,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 126 (elite-system 1.0-126 F7 — o polimento cirúrgico dos menus de camada: a janela transparente + o #menu-card interno + a seta EXTERNA apontando o ícone; a sessão e a agenda COMPACTAS; o fastfetch com o logo INTEIRO (arch_small) + o módulo Elite; o craft-update INTERATIVO com reboot inteligente; a SUSPENSÃO REAL (o jogo solta, o daemon rearma, o Ack carrega o veredito); o tema GRUB da casa 1920x1080; o btop fora com o W-s no resources; o fast-path do keyring — lei E41 no MESMO commit)" "$BS" 'pkgrel=126'
+file_has "build.sh: o pkgrel da dose é 127 (elite-system 1.0-127 F8 — o GRUB na raiz Btrfs com o castelo em /boot; a dock RENTE com o RESPIRO_DOCK de 4px e a seta mauve vibrante; o módulo Elite injetado no fastfetch do dono; o qt6-wayland selando o gatilho do Xwayland; o MALLOC_ARENA_MAX=2; o playerctld mascarado; o fast-path duplo do keyring; o INIBIDOR idempotente e o Ack do sono PRONTAMENTE; o elite-clean recuperando RAM; o MPRIS2 com o filtro de privacidade em duas camadas — lei E41 no MESMO commit)" "$BS" 'pkgrel=127'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -844,12 +844,12 @@ file_absent "grub F5: a barra de seleção base64 morreu junto (o git text-only 
 file_hasnt "grub F5: a ISO NÃO materializa tema nenhum (o menu de boot é o de fábrica)" "scripts/apply-overlay.sh" 'GRUBTHEME_SRC'
 file_hasnt "grub F5: o pacote NÃO carrega o mestre do tema (a cópia do theme.txt para o belt morreu)" "$BS" 'elite-system/files/usr/local/share/elite/grub/theme.txt'
 file_has "grub: o GRUB_DISTRIBUTOR da casa (os títulos batizados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_DISTRIBUTOR="Archcraft ELITE"'
-file_has "grub F5: o install-stage COMENTA o GRUB_THEME de era com backup (o primeiro menu nasce padrão)" "$AIROOTFS/usr/local/bin/elite-install-stage" 's|^GRUB_THEME=|#GRUB_THEME=|'
-file_has "grub F5→F7: a dose CRAVA o GRUB_THEME da casa nos rigs vivos (o tema elite 1920x1080 — a migração com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_THEME="/usr/share/grub/themes/elite/theme.txt"'
+file_has "grub F8: o install-stage só comenta o GRUB_THEME ALHEIO à casa (o tema elite é intocável pelo expurgo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'elite/theme.txt"'
+file_has "grub F5→F7→F8: a dose CRAVA o GRUB_THEME da casa no CAMINHO DE BOOT nos rigs vivos (o tema elite 1920x1080 — a migração com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
 file_has "grub F5: a dose REMOVE o tema fóssil dos rigs (os DOIS endereços)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/boot/grub/themes/archcraft'
 file_has "grub F5: a dose LIMPA o GRUB_BACKGROUND vivo (com backup — nenhum wallpaper declarado no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|'
 file_has "grub F5: a transação ceifa o tema fóssil dos DOIS endereços" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'rm -rf "$_grub_fossil"'
-file_has "grub F5: a transação COMENTA o GRUB_THEME vivo (com backup — o post-upgrade re-roda o mkconfig)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 's|^GRUB_THEME=|#GRUB_THEME=|'
+file_hasnt "grub F8: a transação NUNCA mais comenta o GRUB_THEME (o fóssil F5 que matava o tema vivo morreu)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'GRUB_THEME comentado na transação'
 file_has "grub: o REBUILD automático quando o GRUB vive (a lei E130 de sempre — o menu padrão vale no próximo boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub-mkconfig -o /boot/grub/grub.cfg'
 file_hasnt "grub F5: o tune NÃO toca no tema (os tokens de kernel seguem de sempre)" "$AIROOTFS/usr/local/bin/elite-tune" 'GRUB_THEME'
 # O DUMP SISTÊMICO (a ordem do dono: todos os subsistemas no papel curto):
@@ -1220,7 +1220,7 @@ file_has "menu: a janela do menu veste a camada Overlay (a diretriz §2.1 — ac
 file_has "menu: o teclado EXCLUSIVO do menu (o Esc é a porta do teclado — fecha imediato)" "crates/craft-tools/src/lib.rs" 'MenuCamada'
 file_has "menu: a GUARDA DO PALCO (is-active FALSE = o clique foi PARA FORA — o menu desce)" "crates/craft-tools/src/lib.rs" 'o palco é de outro: o menu desce NO MESMO instante'
 file_has "menu: o posicionamento pelas ÂNCORAS do layer-shell (nunca a janela comum absoluta)" "crates/craft-tools/src/lib.rs" 'pub fn posiciona_menu'
-file_has "menu E195-b→F7: a margem da base é a distância da PÍLULA VISÍVEL ao chão + o RESPIRO ÚNICO (a régua até a PONTA da seta — o card cola rente na dock)" "crates/craft-tools/src/lib.rs" 'raiz.height() as f32 - ancora_y + RESPIRO_MENU as f32'
+file_has "menu E195-b→F7→F8: a margem da base da dock é SÓ o RESPIRO_DOCK (o layer-shell já assenta a Overlay acima da zona exclusiva — o vão ~80px morre)" "crates/craft-tools/src/lib.rs" 'win.set_margin(gtk4_layer_shell::Edge::Bottom, RESPIRO_DOCK)'
 file_has "css: a janela do menu veste a obsidiana com a borda sutil da casa" "crates/elite-core/assets/theme.css" '#menuwin {'
 file_has "css: o botão do menu veste a escada do pick (repouso transparente · hover sobe UM degrau)" "crates/elite-core/assets/theme.css" '#menuwin button:hover'
 file_has "css: o divisor sutil dos grupos do menu (a mesma régua do §2.3)" "crates/elite-core/assets/theme.css" '#menuwin separator'
@@ -1491,7 +1491,7 @@ file_has "dock E195: o MATCHING do título veste FRONTIERA de palavra (o contain
 file_has "dock E195: os DINÂMICOS nascem da LISTA REAL DE TOPLEVELS (o scan de comms do /proc morre com o fantasma preso)" "crates/craft-dock-rs/src/ui.rs" 'A LISTA REAL DE TOPLEVELS'
 file_has "dock E195: a DENYLIST interna (craft-* · elite-* · portal — motores e diálogos da casa NUNCA vestem ícone)" "crates/craft-dock-rs/src/ui.rs" 'pub(crate) fn app_id_negado'
 file_has "dock E195: a denylist mora TAMBÉM nos stems do RAW (a mesma cerca na porta de baixo)" "crates/craft-dock-rs/src/icons.rs" '"craft-",'
-file_has "dock E195-b→F7: o menu cola RESPIRO_MENU acima da PÍLULA VISÍVEL (o ancestral #dockbox veste a âncora — o cast do graphene segue)" "crates/craft-tools/src/lib.rs" 'raiz.height() as f32 - ancora_y + RESPIRO_MENU as f32) as i32'
+file_has "dock E195-b→F8: o b_pill/ancora_y de era MORRE da fórmula (a medição da pílula não soma mais a altura da dockwin)" "crates/craft-tools/src/lib.rs" 'a medição MORRE com a causa'
 file_has "dock F6→F7: A SETA É EXTERNA AO CARD (a continuação da pele — base real #11111b + arestas inclinadas mauve 0.28, SEM a aresta do topo)" "crates/craft-dock-rs/src/ui.rs" 'A SETA É EXTERNA AO CARD'
 file_hasnt "dock E195: o scan_user_comms NÃO VOLTA na montagem (só nos testes como a lição)" "crates/craft-dock-rs/src/ui.rs" 'scan_user_comms'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
@@ -1683,8 +1683,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon E197: o socket do DONO é a régua (o :0 do SDDM nunca mais acorda o xhost para recusar)" "crates/elite-daemon/src/xwayland.rs" 'pub fn socket_e_do_dono'
 file_has "daemon E197: o fstat NO EVENTO do inotify (o renascido só se for do dono)" "crates/elite-daemon/src/xwayland.rs" 'O NASCIDO SÓ SE FOR DO DONO'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F6→F7: o banner 1.0-126 (a dose viva no papel da barra — a régua única dos menus de camada, a altura fixa no .on)" "crates/craft-bar-rs/src/ui.rs" '1.0-126 F7 — o polimento cirúrgico dos menus de camada'
-file_has "bar F5→F6: a VERSION da dose (1.0.126 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.126"'
+file_has "bar F7→F8: o banner 1.0-127 (a dose viva no papel da barra — a pílula de mídia com privacidade absoluta e o clique direito que traz o player à frente)" "crates/craft-bar-rs/src/ui.rs" '1.0-127 F8 — a pílula de mídia com PRIVACIDADE ABSOLUTA'
+file_has "bar F5→F6→F8: a VERSION da dose (1.0.127 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.127"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2215,7 +2215,7 @@ file_has "respiro F6: a BARRA veste a MESMA régua da dock (o 4px próprio de er
 file_has "respiro F6: o teste da régua no binário (o contrato de carne — 3px na dock E na barra)" "crates/craft-tools/src/lib.rs" 'fn o_respiro_do_menu_de_camada_e_unico'
 
 # (b) A SETA DO MENU DA DOCK (a continuação do card)
-file_has "seta F6: o preenchimento na BASE REAL do card (17/17/27 = #11111b de @elite-base)" "crates/craft-dock-rs/src/ui.rs" 'cr.set_source_rgb(17.0 / 255.0, 17.0 / 255.0, 27.0 / 255.0)'
+file_has "seta F6→F8: o preenchimento MAUVE VIBRANTE rgba(203, 166, 247, 0.92) — o farol que aponta o ícone clicado" "crates/craft-dock-rs/src/ui.rs" '247.0 / 255.0, 0.92'
 file_has "seta F6: a aresta no lilás FORTE 0.28 (o MESMO tom da borda do #menuwin)" "crates/craft-dock-rs/src/ui.rs" 'cr.set_source_rgba(203.0 / 255.0, 166.0 / 255.0, 247.0 / 255.0, 0.28)'
 file_has "seta F7: o card mora no CONTAINER interno #menu-card (o corpo transparente carrega a pele)" "crates/craft-dock-rs/src/ui.rs" 'card.set_widget_name("menu-card")'
 file_has "seta F7: A SETA É EXTERNA AO CARD (a DrawingArea na base da janela, encostada na borda inferior do card — o triângulo aponta o ícone por FORA)" "crates/craft-dock-rs/src/ui.rs" 'A SETA É EXTERNA AO CARD'
@@ -2321,7 +2321,7 @@ file_has "grub F7: o texto #cdd6f4 e a seleção mauve #cba6f7 (a paleta Mocha n
 file_hasnt "grub F7: NENHUMA imagem de fundo no theme (a propriedade vedada da F5 segue fora)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'desktop-image:'
 file_has "grub F7: o GFXMODE fixo da bancada (1920x1080x32,auto — o menu não negocia modo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_GFXMODE=1920x1080x32,auto'
 file_has "grub F7: o payload do console KEEP (sem flicker de re-negociação)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_GFXPAYLOAD_LINUX=keep'
-file_has "stage F7: o install-stage CRAVA o tema no alvo (antes do grubcfg do calamares)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/usr/share/grub/themes/elite/theme.txt"'
+file_has "stage F7→F8: o install-stage CRAVA o tema no CAMINHO DE BOOT do alvo (antes do grubcfg do calamares)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
 file_has "build F7: o theme.txt VIAJA no pacote (o molde instala em /usr/share/grub/themes/elite)" "$BS" 'files/usr/share/grub/themes/elite/theme.txt'
 
 # (n) O FIREFOX SSD + O DEBLOAT DO BTOP
@@ -2355,6 +2355,88 @@ file_hasnt "foot F6: a 88x28 viva NÃO é mais a geometria do mestre (só o fós
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F6: o FORMA-FINAL.md consolida a frente 6 (a régua única dos menus)" "docs/FORMA-FINAL.md" 'F6 (1.0-125)'
 file_exists "forma F6: o release 1.0-125.md registra a dose" "docs/releases/1.0-125.md"
+
+
+# ══ F8 (1.0-127) — O GRUB NA RAIZ BTRFS · A DOCK RENTE · A RAM · O MPRIS2 ══
+
+# (a) O CASTELO DO TEMA GRUB EM /BOOT (a causa-raiz da bancada 1.0-126: o
+#     tema comentado + o starfield sozinho — DOIS réus: o tema morava no
+#     /usr/share que o GRUB não lê na raiz Btrfs, e o fóssil F5 do
+#     post-transaction COMENTAVA o GRUB_THEME vivo em toda transação)
+file_has "grub F8: o theme.txt usa SÓ nomes de fonte VÁLIDOS do parser (o Unknown Regular 16 do unicode.pf2)" "elite/airootfs/usr/share/grub/themes/elite/theme.txt" 'terminal-font: "Unknown Regular 16"'
+file_hasnt "grub F8: o nome de fonte de era (que o anel do grub nunca conheceu) MORRE" "elite/airootfs/usr/share/grub/themes/elite/theme.txt" 'Gnu Unifont'
+file_has "grub F8: o post-upgrade COPIA o castelo para /boot/grub/themes/elite (o menu não depende do /usr/share)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/boot/grub/themes/elite'
+file_has "grub F8: o unicode.pf2 entra no castelo (o 00_header carrega os .pf2 do DIRETÓRIO do tema)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/share/grub/unicode.pf2'
+file_has "grub F8: o GRUB_THEME crava no CAMINHO DE BOOT" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
+file_has "grub F8: o post-upgrade APAGA qualquer linha GRUB_THEME comentada ou viva antes de cravar a da casa" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '^[[:space:]]*#[[:space:]]*GRUB_THEME=/d'
+file_hasnt "grub F8: o fóssil F5 do post-transaction que COMENTAVA o tema vivo MORRE" "$AIROOTFS/usr/local/bin/elite-post-transaction" 's|^GRUB_THEME=|#GRUB_THEME=|'
+file_has "grub F8: o install-stage planta o castelo NO /BOOT DO ALVO (o primeiro boot nasce vestido)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
+file_has "grub F8: o install-stage não comenta o tema DA CASA (o expurgo de era só caça pele alheia)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'elite/theme.txt"'
+
+# (b) A DOCK RENTE (4px) + A SETA MAUVE VIBRANTE (o vão ~80px da bancada:
+#     a margem de era SOMAVA a altura da dockwin por cima do chão que o
+#     layer-shell já assenta acima da zona exclusiva da dock)
+file_has "tools F8: o RESPIRO_DOCK de 4px (a régua própria da dock — a barra segue com o 3 de sempre)" "crates/craft-tools/src/lib.rs" 'pub const RESPIRO_DOCK: i32 = 4;'
+file_has "tools F8: a margem da base da dock é SÓ o respiro (o b_pill/ancora_y de era MORRE da fórmula)" "crates/craft-tools/src/lib.rs" 'win.set_margin(gtk4_layer_shell::Edge::Bottom, RESPIRO_DOCK)'
+file_hasnt "tools F8: a soma da altura da janela mãe MORRE (o vão duplicado ~80px da bancada)" "crates/craft-tools/src/lib.rs" 'raiz.height() as f32 - ancora_y'
+file_has "dock F8: o preenchimento da seta veste o MAUVE VIBRANTE rgba(203, 166, 247, 0.92)" "crates/craft-dock-rs/src/ui.rs" '247.0 / 255.0, 0.92'
+file_hasnt "dock F8: o preenchimento escuro de era (o triângulo que quase desaparecia) MORRE" "crates/craft-dock-rs/src/ui.rs" '17.0 / 255.0, 17.0 / 255.0'
+
+# (c) O MÓDULO ELITE NO FASTFETCH DO DONO (injeção abaixo do kernel, o
+#     card personalizado INTOCÁVEL)
+file_has "fastfetch F8: o módulo Elite INJETADO no config do dono que não o tem (abaixo do kernel)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'módulo Elite INJETADO abaixo do kernel'
+file_has "fastfetch F8: a injeção é grep-gated (o dono que JÁ tem o módulo é domínio dele)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"key"[[:space:]]*:[[:space:]]*"Elite"'
+
+# (d) O XWAYLAND SELADO NO ARRANQUE (o pid 963 de 90 MiB no boot ocioso)
+_n_qt6wl="$(grep -c '^qt6-wayland$' elite/packages.add 2>/dev/null || true)"
+if [ "${_n_qt6wl:-0}" -ge 1 ]; then
+    t_ok "dose F8: o qt6-wayland na lista (o plugin que TODO Qt6 da casa precisa para não cair no xcb — o gatilho do Xwayland no arranque morre)"
+else
+    t_fail "dose F8: o qt6-wayland AINDA fora da dose" "o pid 963 do dump-126 segue vivo — greve de plugin"
+fi
+file_has "dose F8: o qt6-wayland na ADOCAO (o rig vivo veste na próxima dose)" "$AIROOTFS/usr/local/bin/elite-dose" 'lxqt-policykit qt6-wayland'
+
+# (e) AS ARENAS DO GLIBC (a retenção de RAM das barras 95/93 MiB)
+file_has "env F8: o MALLOC_ARENA_MAX=2 no portão do post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "printf 'MALLOC_ARENA_MAX=2"
+file_has "env F8: o MALLOC_ARENA_MAX=2 no portão do elite-tune" "$AIROOTFS/usr/local/bin/elite-tune" "printf 'MALLOC_ARENA_MAX=2"
+file_has "env F8: o MALLOC_ARENA_MAX=2 no portão do elite-customize" "elite/fragments/elite-customize.sh" 'E12/F8: MALLOC_ARENA_MAX=2 no /etc/environment'
+
+# (f) O PLAYERCTLD MASCARADO (o fantasma do MPRIS2 nem nasce)
+file_has "mpris F8: o playerctld.service MASCARADO globalmente no post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl --global mask playerctld.service'
+file_has "mpris F8: o playerctld NEM ENTRA NO CENSO (o filtro fecha a porta de leitura)" "crates/elite-daemon/src/mpris.rs" 'n.contains("playerctld")'
+file_has "mpris F8: o playerctld nunca veste a pílula (o gate no juízo do estado)" "crates/elite-daemon/src/mpris.rs" 'player.contains("playerctld")'
+
+# (g) O FAST-PATH DO KEYRING vira belt DUPLO (o reinstall de rotina morre)
+file_has "keys F8: o segundo fast-path COLADO no reinstall (re-medido, o -Sy só nasce quando o chaveiro PEDE)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'F8 fast-path no reinstall'
+
+# (h) O INIBIDOR IDEMPOTENTE E O ACK PRONTAMENTE (o 'elite-daemon suspend
+#     indisponível' da bancada morre com a queda local duplicada)
+file_has "game F8: a aquisição do INIBIDOR veste o cinto próprio (o D-Bus corre FORA do lock do INIBIDOR)" "crates/elite-daemon/src/game.rs" 'static AQUISICAO: Mutex<()>'
+file_has "nucleo F8: o Ack do Suspend nasce PRONTAMENTE (a resposta nunca espera o freeze)" "crates/elite-daemon/src/nucleo.rs" 'O ACK PRONTAMENTE'
+file_has "idle F8: o sono que FALHOU devolve a vigília ao jogo (sem vigília órfã)" "crates/elite-daemon/src/idle.rs" 'rearma_se_ativo'
+
+# (i) A RECUPERAÇÃO DE RAM NO ELITE-CLEAN (sem fechar app, sem perguntar)
+file_has "clean F8: o drop_caches=1 (só pagecache limpo — dentries/inodes intocados)" "$AIROOTFS/usr/local/bin/elite-clean" 'vm.drop_caches=1'
+file_has "clean F8: o compact_memory desfragmeta as páginas livres" "$AIROOTFS/usr/local/bin/elite-clean" 'compact_memory'
+file_has "clean F8: o MemAvailable medido ANTES/DEPOIS (o ganho exato no papel)" "$AIROOTFS/usr/local/bin/elite-clean" 'mem_available_mib()'
+file_has "clean F8: o blueman-applet OCIOSO encerrado (sem blueman-manager aberto)" "$AIROOTFS/usr/local/bin/elite-clean" 'pkill -x blueman-applet'
+file_has "clean F8: o ganho de RAM no RESUMO (moeda própria, nunca somada ao disco)" "$AIROOTFS/usr/local/bin/elite-clean" 'RAM disponível: %s → %s'
+
+# (j) O MPRIS2 COM PRIVACIDADE ABSOLUTA (duas camadas) + O CLIQUE DIREITO
+file_has "mpris F8: as PALAVRAS de SIGILO da camada 1 (whatsapp/telegram/discord/messenger/signal/blob)" "crates/elite-daemon/src/mpris.rs" 'pub const PALAVRAS_SIGILO'
+file_has "mpris F8: a CAMADA 1 no juízo (rejeição imediata no título/álbum/url)" "crates/elite-daemon/src/mpris.rs" 'pub fn vaza_sigilo'
+file_has "mpris F8: a CAMADA 2 (a allowlist de mídia do navegador)" "crates/elite-daemon/src/mpris.rs" 'pub fn midia_de_navegador_legitima'
+file_has "mpris F8: o piso de 45s da mídia de navegador" "crates/elite-daemon/src/mpris.rs" 'PISO_MIDIA_NAV_US: i64 = 45_000_000'
+file_has "mpris F8: o xesam:album e o xesam:url lidos na ficha (o mensageiro delatado na aba)" "crates/elite-daemon/src/mpris.rs" '"xesam:url" => url = valor.downcast_ref::<String>().ok()'
+file_has "mpris F8: o NATIVO com prioridade na eleição (o mpv vence o brave)" "crates/elite-daemon/src/mpris.rs" 'eh_nativo(player_base(nome))'
+file_has "mpris F8: o clique direito tenta o Raise do MPRIS" "crates/elite-daemon/src/mpris.rs" 'call_noreply::<_, ()>("Raise"'
+file_has "mpris F8: o PID do bus_name resolvido PELO BARRAMENTO (GetConnectionUnixProcessID)" "crates/elite-daemon/src/mpris.rs" 'GetConnectionUnixProcessID'
+file_has "mpris F8: o comm do /proc vira candidato de foco (o processo de verdade)" "crates/elite-daemon/src/mpris.rs" 'fn comm_do_pid'
+file_has "wayland F8: a escada de candidatos do foco (Raise + entry + base + comm)" "crates/elite-daemon/src/wayland.rs" 'pub fn foca_player_multi'
+
+# (k) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F8: o FORMA-FINAL.md consolida a frente 8" "docs/FORMA-FINAL.md" 'F8 (1.0-127)'
+file_exists "forma F8: o release 1.0-127.md registra a dose" "docs/releases/1.0-127.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

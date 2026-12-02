@@ -650,6 +650,20 @@ fn colchao_da_base(win: &gtk4::Window) -> Option<(f64, i32, i32)> {
 /// ícone que o chamou, sem o vão flutuante alto da bancada 1.0-124).
 pub const RESPIRO_MENU: i32 = 3;
 
+/// F8 (1.0-127) — O RESPIRO DA DOCK (a diretriz da frente 8: 4px entre
+/// a PONTA da seta e o TOPO VISÍVEL da pílula — a régua própria da
+/// dock; a barra segue com o RESPIRO_MENU de 3px de sempre). A prova da
+/// bancada 1.0-126 (shot-20261202-133513): o balão abria ~80px acima
+/// da dock porque a margem SOMAVA a altura da janela da dock (o
+/// `raiz.height()` de era media do CHÃO da tela até o topo da dockwin
+/// — e o layer-shell já assenta a camada Overlay ACIMA da zona
+/// exclusiva da dock: a pílula + o vão transparente JÁ contam na
+/// geometria do compositor); a régua F8 DESCONTA qualquer
+/// padding/altura transparente da janela da dock da margem — o
+/// Edge::Bottom do `#menuwin` nasce a 4px do TOPO VISÍVEL da pílula,
+/// com a seta apontando o ícone clicado.
+pub const RESPIRO_DOCK: i32 = 4;
+
 #[cfg(feature = "gui")]
 pub fn posiciona_menu(
     win: &gtk4::Window,
@@ -706,28 +720,12 @@ pub fn posiciona_menu(
         0
     };
     let cx = px as f64 + b.x() as f64 + b.width() as f64 / 2.0;
-    // F7 (1.0-126) — A ÂNCORA VERTICAL É A PÍLULA VISÍVEL (a diretriz
-    // da frente 7: o menu da dock cola na pílula DE VERDADE — os
-    // limites do botão-âncora nascem DENTRO do padding do #dockbox e
-    // a margem de era contava o padding como vão entre o card e o
-    // ícone; o ancestral #dockbox é a PÍLULA VIVA — os limites DELA
-    // vestem a âncora vertical e a margem transparente da dockwin
-    // acima da pílula fica FORA do cálculo; a régua RESPIRO_MENU
-    // agora vai até a PONTA da seta, que mora na base da janela,
-    // FORA do card — o card nasce rente, a seta aponta o ícone)
-    let b_pill = {
-        let mut alvo = ancora.clone();
-        let mut cur = Some(ancora.clone());
-        while let Some(w) = cur {
-            if w.widget_name() == "dockbox" {
-                alvo = w;
-                break;
-            }
-            cur = w.parent();
-        }
-        alvo.compute_bounds(raiz)
-    };
-    let ancora_y = b_pill.map(|p| p.y() as f32).unwrap_or(b.y());
+    // F7 (1.0-126) — a ÂNCORA VERTICAL de era (b_pill/ancora_y) media a
+    // pílula para SOMAR a altura da dockwin na margem — o F8 PROVOU que
+    // a soma era o vão duplicado (o layer-shell já assenta a Overlay
+    // acima da zona exclusiva da dock) e a régua nova é SÓ o
+    // RESPIRO_DOCK; a medição MORRE com a causa (o CENTRO do botão
+    // acima segue sendo a âncora da seta no abre_com_seta)
     // a largura NATURAL do conteúdo mede a margem ANTES de mapear (o
     // menu centra no botão; o clamp segura as bordas do monitor)
     let (_, larg, _, _) = win
@@ -739,22 +737,26 @@ pub fn posiciona_menu(
     win.set_anchor(gtk4_layer_shell::Edge::Left, true);
     win.set_margin(gtk4_layer_shell::Edge::Left, ml);
     if no_fundo {
-        // E195 T4 → F7 — A DOCK ANCORADA NA PÍLULA VISÍVEL (a diretriz:
-        // o menu cola RESPIRO_MENU acima da PÍLULA, nunca flutuando alto
-        // na tela): a margem da base é a distância do TOPO da pílula
-        // visível até o chão da janela mãe (a pílula carrega a margem
-        // transparente da dockwin FORA dos limites medidos) + o respiro
-        // ÚNICO — a PONTA da seta (na base da janela, FORA do card)
-        // nasce a 3px da pílula e o card cola rente nela
+        // E195 T4 → F7 → F8 (1.0-127) — A DOCK RENTE DE VERDADE (a
+        // diretriz da frente 8, palavra por palavra: "ancore o
+        // Edge::Bottom do #menuwin diretamente na altura visível da
+        // pílula da dock + margem inferior da dock + 4px, descontando
+        // qualquer padding/altura transparente da janela da dock").
+        // A BANCADA 1.0-126 (shot-20261202-133513) PROVOU A CAUSA: o
+        // balão abria ~80px acima da dock porque a margem de ERA SOMAVA
+        // `raiz.height() - ancora_y` — a altura INTEIRA da dockwin
+        // (pílula + vão transparente) — por cima de um chão que o
+        // layer-shell JÁ assenta ACIMA da zona exclusiva da dock: a
+        // pílula visível + a margem inferior da dockwin contam na
+        // GEOMETRIA do compositor, e somá-los de novo era o vão
+        // duplicado (~altura da dock + seta + respiro ≈ 80px). A régua
+        // F8: a margem da base é SÓ o RESPIRO_DOCK (4px) do topo
+        // visível da pílula — o card cola rente, a seta aponta o ícone
+        // e a dock lê-se o chão de sempre; o b_pill/ancora_y de era
+        // segue medindo o CENTRO horizontal do botão-âncora (a seta
+        // alinha por ELE, lá em cima no abre_com_seta)
         win.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
-        // E195-b T0 — O CAST DO graphene (a cura do Canal vermelho: o
-        // compute_bounds do gtk4 0.11 devolve graphene::Rect — os eixos
-        // são f32; o height() da mãe é i32. A soma veste o MESMO f32 e
-        // o as i32 fecha a margem que o layer-shell lê)
-        win.set_margin(
-            gtk4_layer_shell::Edge::Bottom,
-            (raiz.height() as f32 - ancora_y + RESPIRO_MENU as f32) as i32,
-        );
+        win.set_margin(gtk4_layer_shell::Edge::Bottom, RESPIRO_DOCK);
     } else {
         // a barra mora no TOPO: o menu desce ABAIXO do botão que o
         // chamou (o fundo do botão + o respiro ÚNICO da casa — F6: a
@@ -776,6 +778,19 @@ mod tests {
         // flutuante alto da bancada 1.0-124 — 6px na dock × 4px na
         // barra — morre; a constante é a ÚNICA fonte da margem)
         assert_eq!(RESPIRO_MENU, 3, "o respiro do menu de camada é A régua da casa — 3px na dock e na barra");
+    }
+
+    #[test]
+    fn f8_o_respiro_da_dock_e_4px_da_ponta_da_seta() {
+        // F8 (1.0-127) — a régua própria da dock (a diretriz da frente
+        // 8: o Edge::Bottom do #menuwin nasce a 4px do TOPO VISÍVEL da
+        // pílula — a margem de ERA somava a altura inteira da dockwin
+        // por cima do chão que o layer-shell JÁ assenta acima da zona
+        // exclusiva da dock: o vão duplicado ~80px da bancada
+        // 1.0-126 morre; QUALQUER padding/altura transparente da
+        // janela da dock fica FORA da margem — a constante é a ÚNICA
+        // fonte)
+        assert_eq!(RESPIRO_DOCK, 4, "o respiro da dock é 4px da ponta da seta ao topo visível da pílula (F8)");
     }
 
     #[test]

@@ -244,14 +244,27 @@ pub fn suspende() -> bool {
             "elite-daemon: o Suspend do logind falhou — a queda honesta veste o systemctl suspend -i (1.0-110 T3 · F7: o -i não esbarra em inibidor nenhum)"
         );
         if plano.fallback_systemctl {
-            return std::process::Command::new("systemctl")
+            let desceu = std::process::Command::new("systemctl")
                 .args(["suspend", "-i"])
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
                 .status()
                 .map(|s| s.success())
                 .unwrap_or(false);
+            // F8 (1.0-127) — O JOGO SEM VIGÍLIA ÓRFÃ (a prova da classe:
+            // o solta_temporario de cima derrubou o inibidor para o sono
+            // descer; se o mergulho FALHOU nos DOIS caminhos, a vigília do
+            // jogo ficava NUA até o próximo toggle — o sono que não veio
+            // não pode deixar a casa sem vigília: o rearma devolve o
+            // inibidor do jogo que SEGUE ativo; se o sono VEIO, o rearma
+            // de sempre mora no PrepareForSleep(false) do acordar)
+            if !desceu {
+                crate::game::rearma_se_ativo();
+            }
+            return desceu;
         }
+        // F8 — idem o caminho sem fallback: sem sono, sem vigília órfã
+        crate::game::rearma_se_ativo();
         return false;
     }
     true // o mergulho desceu pela via PRÓPRIA do daemon

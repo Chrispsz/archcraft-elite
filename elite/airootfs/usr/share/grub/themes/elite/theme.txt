@@ -1,23 +1,37 @@
-# Archcraft ELITE — tema do GRUB (F7 · 1.0-126)
+# Archcraft ELITE — tema do GRUB (F7 1.0-126 → F8 1.0-127)
 # ─────────────────────────────────────────────────────────────────────────
 # 1920x1080 · a base sólida da casa (@elite-base #11111b — AMOLED puro,
-# NENHUMA imagem de fundo no boot: o wallpaper de era foi fóssil
-# da F5 e a frente 7 veste a MESMA paleta Catppuccin Mocha da sessão):
-# texto #cdd6f4, seleção mauve #cba6f7, o recorte #45475a — o menu de
-# boot lê-se limpo no AOC 24G42HE (1920x1080@144, GRUB_GFXMODE fixo).
+# NENHUMA imagem de fundo no boot): texto #cdd6f4, seleção mauve #cba6f7,
+# o recorte #45475a — o menu de boot lê-se limpo no AOC 24G42HE
+# (1920x1080@144, GRUB_GFXMODE fixo).
+# F8 — O TEMA NA RAIZ BTRFS (a bancada 1.0-126 fotografou o
+# /etc/default/grub com o GRUB_THEME COMENTADO e o /boot/grub/themes
+# só com o starfield): o tema viaja NO PACOTE em /usr/share mas o
+# menu do GRUB lê o /BOOT — o elite-post-upgrade e o elite-install-
+# stage COPIAM o castelo inteiro (theme.txt + o unicode.pf2 da casa
+# e TODO .pf2 do diretório) para /boot/grub/themes/elite e cravam o
+# GRUB_THEME no CAMINHO DE BOOT: o menu nunca depende do /usr/share
+# da raiz Btrfs na hora do boot.
+# F8 — SÓ NOMES DE FONTE VÁLIDOS NO PARSER (a régua da frente 8: o
+# "Unknown Regular 16" é o NOME INTERNO do unicode.pf2 do próprio
+# grub — o 00_header do grub-mkconfig carrega TODO .pf2 do DIRETÓRIO
+# do tema; o nome de fonte de era da frente 7 nunca existiu no anel
+# de fontes do grub instalado e o parser caía no default calado):
+# TODAS as referências vestem "Unknown Regular 16" — o glifo que o
+# grub GARANTE no chão.
 desktop-color: "#11111b"
 title-color: "#cdd6f4"
 message-color: "#cdd6f4"
 message-bg-color: "#11111b"
 terminal-color: "#cdd6f4"
-terminal-font: "Gnu Unifont Mono Regular 16"
+terminal-font: "Unknown Regular 16"
 
 + boot_menu {
     left = 25%
     top = 30%
     width = 50%
     height = 40%
-    item_font = "Gnu Unifont Mono Regular 16"
+    item_font = "Unknown Regular 16"
     item_color = "#cdd6f4"
     selected_item_color = "#cba6f7"
     item_height = 32
@@ -30,7 +44,7 @@ terminal-font: "Gnu Unifont Mono Regular 16"
     id = "__timeout__"
     text = "Iniciando em %d segundos"
     color = "#cdd6f4"
-    font = "Gnu Unifont Mono Regular 14"
+    font = "Unknown Regular 16"
     left = 25%
     top = 80%
     width = 50%
@@ -40,7 +54,7 @@ terminal-font: "Gnu Unifont Mono Regular 16"
 + label {
     text = "Archcraft ELITE"
     color = "#45475a"
-    font = "Gnu Unifont Mono Regular 12"
+    font = "Unknown Regular 16"
     left = 0%
     top = 92%
     width = 100%
