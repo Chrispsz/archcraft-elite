@@ -525,12 +525,14 @@ ensure_amd_vulkan_env() { # as vars Vulkan/RADV da casa (E136 — só família A
   say "AMD: AMD_VULKAN_ICD=RADV + cache de shaders 2G no /etc/environment (o RADV_PERFTEST fica NA MÃO do dono — a casa não carimba risco)"
 }
 
-ensure_kernel_modernos() { # ntsync + sensores + scx_loader (E136 — PARTE 2/2) — $1 = iso | graft
+ensure_kernel_modernos() { # ntsync + sensores + scx-lavd (E136 — PARTE 2/2) — $1 = iso | graft
   # A MISSÃO PARTE 2/2: o kernel moderno inteiro serve à mesa — ntsync
   # (Proton/Wine nativo, sem esync/fsync), lm_sensors da placa-mãe (o
-  # nct6775 acorda no boot) e o scx_loader (sched_ext sob demanda com o
-  # watchdog do próprio loader — módulo que falha NUNCA trava a máquina:
-  # o BORE do kernel segue escalonando). Idempotente nos DOIS modos.
+  # nct6775 acorda no boot) e o sched_ext sob demanda pela unit DIRETA
+  # scx-lavd da casa (1.0-93 — o loader genérico scx_loader é DESLIGADO
+  # aqui: UM escalonador userspace por vez; módulo que falha NUNCA
+  # trava a máquina: o BORE do kernel segue escalonando). Idempotente
+  # nos DOIS modos.
   wfile /etc/modules-load.d/elite-ntsync.conf <<'EOF'
 # ── ELITE (E136): ntsync no boot (kernel sem o módulo: aviso do
 # systemd-modules-load e o boot segue — o Proton cai no futex de sempre)
@@ -868,7 +870,7 @@ if (( STATUS )); then
   # imprimia a linha do systemctl E o eco (o dump-130 fotografou
   # `service elite-firstboot inactive` seguido de um `inactive` órfão — o
   # is-active JÁ devolve 'inactive' com rc 3); a saída é capturada UMA vez
-  for s in ananicy-cpp grub-btrfsd lactd elite-firstboot scx_loader bluetooth coolercontrold; do
+  for s in ananicy-cpp grub-btrfsd lactd elite-firstboot scx-lavd bluetooth coolercontrold; do
     _st="$(systemctl is-active "$s.service" 2>/dev/null || true)"
     printf 'service %-15s %s\n' "$s" "${_st:-inactive}"
   done
@@ -1247,9 +1249,10 @@ EOF
   # E136→E141b — O BLUETOOTH LIMPO E O SCX: o bluetooth.service serve as
   # FERRAMENTAS DE VERDADE da casa (o blueman-manager é a central — o
   # botão de Bluetooth da barra e o bind W-S-b do rc.xml; a era
-  # craft-connect com menu fuzzel foi APOSENTADA pela E141b); o
-  # scx_loader já subiu no ensure_kernel_modernos
-  # (o say de lá conta a história). Sem adaptador, o bluetoothd sobe
+  # craft-connect com menu fuzzel foi APOSENTADA pela E141b); o sched_ext
+  # é da unit DIRETA scx-lavd — o ensure_kernel_modernos DESLIGA o loader
+  # genérico scx_loader (1.0-93: UM escalonador por vez; o say de lá
+  # conta a história). Sem adaptador, o bluetoothd sobe
   # limpo e espera (não é FAILED — é rede sem rádio).
   run systemctl enable --now bluetooth.service 2>/dev/null || true
   # snapshots: o grub-btrfsd vigia /.snapshots — sem o subvolume a unit

@@ -83,7 +83,7 @@ fi
 # ── 3. serviços críticos ATIVOS (is-active — o estado de verdade)
 if command -v systemctl >/dev/null 2>&1; then
     SERVICO_MORTO=""
-    for svc in NetworkManager bluetooth coolercontrold scx_loader; do
+    for svc in NetworkManager bluetooth coolercontrold scx-lavd; do
         estado="$(systemctl is-active "$svc" 2>/dev/null || echo dead)"
         [ "$estado" = "active" ] || SERVICO_MORTO="$SERVICO_MORTO $svc($estado)"
     done

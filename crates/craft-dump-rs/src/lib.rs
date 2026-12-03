@@ -47,7 +47,9 @@ pub const SERVICOS_CRITICOS: &[&str] = &[
     "iwd",
     "bluetooth",
     "coolercontrold",
-    "scx_loader",
+    // 1.0-93: a unit DIRETA da casa é a dona do sched_ext — o loader
+    // genérico scx_loader é Conflicts= (desligado, nunca crítico).
+    "scx-lavd",
 ];
 
 /// Juízo de um comm de processo contra a lista do legado.
@@ -208,7 +210,7 @@ mod tests {
         let saida = "\
 craft-dock-rs.service                        enabled         enabled
 coolercontrold.service                       enabled         enabled
-scx_loader.service                           enabled         enabled
+scx-lavd.service                             enabled         enabled
 systemd-networkd.service                     enabled         enabled
 systemd-resolved.service                     enabled         enabled
 iwd.service                                  enabled         enabled

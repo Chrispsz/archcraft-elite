@@ -25,7 +25,10 @@ nvidia-open-dkms
 ## v2.2 cortou o scx-scheds/scx-tools (scheduler userspace por cima
 ## do BORE); a ordem nova do dono restaura o par com o scx_loader em
 ## modo automático e o scx_lavd de perfil (latência-first, o desktop
-## responsivo E o jogo). O travesseiro triplo contra a trava: a
+## responsivo E o jogo). 1.0-93 — A UNIT DIRETA DA CASA: a
+## scx-lavd.service é a DONA do escalonador (ExecStart=/usr/bin/scx_lavd)
+## e o scx_loader genérico é DESLIGADO (Conflicts=) — UM escalonador
+## sched_ext por vez. O travesseiro triplo contra a trava: a
 ## drop-in elite condiciona a unit ao /sys/kernel/sched_ext (kernel
 ## sem sched_ext = unit PULADA, não FAILED), o loader é o watchdog do
 ## próprio scheduler (cai → o BORE do kernel segue) e o primeiroboot
