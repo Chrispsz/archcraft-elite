@@ -1761,7 +1761,7 @@ fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     };
     let Some(idx) = idx else { return };
     {
-        let mut s = st.borrow_mut();
+        let s = st.borrow_mut();
         s.arrasto_ativo.set(true);
         s.arrasto_alvo.set(idx);
         // F17 — O BOTÃO ARMADO: a IDENTIDADE do pin puxado (o índice é
@@ -1875,10 +1875,14 @@ fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
 /// motion da pílula seguia vivo SEM grab, trocando slots às cegas com
 /// o índice velho — e o `Vec::remove` fora dos limites era o SIGABRT.
 fn cancela_arraste(st: &Rc<RefCell<State>>) {
+    // F17 — a colheita numa local PRIMEIRO (o RefMut interno da tupla
+    // no fim do bloco de era não atravessava a queda do `s` — o
+    // compilador do Canal é o juiz: E0597 morto no nascimento)
     let (botao, pulso) = {
-        let mut s = st.borrow_mut();
+        let s = st.borrow_mut();
         s.arrasto_ativo.set(false);
-        (s.arrasto_botao.borrow_mut().take(), s.arrasto_pulso.take())
+        let colhido = (s.arrasto_botao.borrow_mut().take(), s.arrasto_pulso.take());
+        colhido
     };
     if let Some(sid) = pulso {
         sid.remove(); // o pulso de 300ms morre (o timeout também se
