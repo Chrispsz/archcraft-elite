@@ -105,7 +105,7 @@ note_fail() { # E37/n16: pendência anunciada NA HORA e no epílogo
   FAILURES+=("$1"); warn "PENDÊNCIA: $1"
 }
 
-DRY=0; YES=0; FIRSTBOOT=0; APPS=0; STATUS=0
+DRY=0; YES=0; FIRSTBOOT=0; APPS=0; STATUS=0; SECBOOT=0
 FAILURES=()   # E37/n16: memória de pendências do modo interativo (epílogo honesto)
 # E90 — O VERBO SEGURO ANTES DE QUALQUER JUÍZO (o contrato 35-ajuda: a
 # descoberta não pede root nem sudo — o -h sai 0 como usuário comum, a
@@ -113,13 +113,15 @@ FAILURES=()   # E37/n16: memória de pendências do modo interativo (epílogo ho
 for a in "$@"; do
   case $a in
     -h|--help|uso)
-      echo "uso: elite-tune [--dry-run|--yes|--firstboot|--apps|--status] — o painel de tuning da casa"
+      echo "uso: elite-tune [--dry-run|--yes|--firstboot|--apps|--status|--secureboot] — o painel de tuning da casa"
       echo ""
       echo "  (sudo, sem flags)   o menu interativo de tuning (hardware detectado)"
       echo "  --firstboot         o graft do primeiro boot (pacotes/atalhos/lib32)"
       echo "  --apps              o menu de apps (baixo só o que vou usar)"
       echo "  --status            a certificação READ-ONLY (sem sudo: kernel, zram,"
-      echo "                      cmdline, repos, serviços, GPU, firstboot)"
+      echo "                      cmdline, repos, serviços, GPU, firstboot, boot/gaming)"
+      echo "  --secureboot        o atalho do guiado de Secure Boot (F16: chaves do"
+      echo "                      dono + Microsoft preservadas — executa o elite-secureboot)"
       echo "  --dry-run / --yes   o ensaio / a confirmação do menu"
       echo "  -h | --help | uso   este papel"
       echo ""
@@ -130,8 +132,23 @@ for a in "$@"; do
     --firstboot) FIRSTBOOT=1 ;;
     --apps)     APPS=1 ;;
     --status)   STATUS=1 ;;
+    --secureboot) SECBOOT=1 ;;
   esac
 done
+# F16 (1.0-135) — O ATALHO DO SECURE BOOT: o dono pede pelo tune, quem
+# veste é o elite-secureboot (o utilitário guiado dono do fluxo — UM
+# motor, uma porta; o tune só encaminha). Root não vira requisito AQUI:
+# o guiado pede sudo na porta dele quando precisa (e o --status dele é
+# livre). O exec preserva o resto dos argv (--yes atravessa, --status
+# nunca chega junto — o case acima já teria setado as duas e o SECBOOT
+# vence: o atalho é a última intenção do dono).
+if [ "${SECBOOT:-0}" -eq 1 ]; then
+    if command -v elite-secureboot >/dev/null 2>&1; then
+        exec elite-secureboot "$@"
+    fi
+    echo "X> o elite-secureboot não está no PATH (atualize o elite-system: sudo pacman -Syu)" >&2
+    exit 1
+fi
 
 # Constantes validadas (projeto archcraft-cachyos-elite)
 KERNEL_PKG="${KERNEL_PKG:-linux-cachyos-bore}"   # BORE p/ interatividade/gaming
@@ -457,7 +474,8 @@ net.ipv4.tcp_congestion_control = bbr"
 vm.swappiness = 180
 vm.vfs_cache_pressure = 50
 vm.page_lock_unfairness = 1
-vm.max_map_count = 2147483642
+# vm.max_map_count: MUDOU DE CASA (F16) — o runtime de jogo mora no
+# 99-elite-gaming.conf (um dono por chave, o valor 1048576 das refs EAC)
 kernel.sched_autogroup_enabled = 1
 vm.page-cluster = 0
 vm.watermark_boost_factor = 0
@@ -467,9 +485,26 @@ vm.dirty_ratio = 10
 vm.compaction_proactiveness = 0
 ${_net}
 EOF
+  # F16 (1.0-135) — O ARQUIVO MESTRE DO GAMING NASCE JUNTO (a mesma lei
+  # única: quem regenera o performance regenera o gaming — os dois são o
+  # sysctl da casa; a vigília do post-transaction cobre os dois)
+  wfile /etc/sysctl.d/99-elite-gaming.conf <<'EOF'
+# ── ELITE: o runtime de jogo moderno (F16 · 1.0-135) ────────────────
+# vm.max_map_count = 1048576: o motor moderno (UE5/Proton) reserva
+# milhares de mapeamentos por processo — o default 65530 derruba o
+# jogo com ENOMEM no meio da partida; o valor é o PADRÃO das refs
+# (CachyOS/Fedora/Ubuntu entregam exatamente 1048576).
+vm.max_map_count = 1048576
+# kernel.unprivileged_userns_clone = 1: o clone() de user namespace
+# sem root é o alicerce das sandboxes (pressure-vessel do Steam, bwrap
+# do Flatpak, browsers). Kernel com o patch entrega a chave; sem o
+# patch (CachyOS/BORE: userns unprivileged já nasce ligado) o systemd-
+# sysctl só avisa — o cinto fecha onde a chave existe.
+kernel.unprivileged_userns_clone = 1
+EOF
   local _bbrdiz="ausente neste kernel"
   if [ -n "$_net" ]; then _bbrdiz="INCLUIDO"; fi
-  say "sysctl: 99-elite-performance.conf com swappiness = 180 (E137→E138 — zram zstd + MGLRU; sem drift pela regra udev 99-elite-zram; bbr ${_bbrdiz})"
+  say "sysctl: 99-elite-performance.conf (swappiness 180, E137→E138) + 99-elite-gaming.conf (max_map_count=1048576 + userns_clone=1, F16 — o runtime de jogo de fábrica; bbr ${_bbrdiz})"
 }
 
 # E132 — O THP MADVISE AGORA (a ordem do dono): o cmdline do GRUB vale no
@@ -911,7 +946,37 @@ if (( STATUS )); then
   echo ""
   # F12 — o btop SAIU da dose na F7 (1.0-126): o retrato de sistema da
   # casa é o resources (W-s); a verificação manual nomeia o que EXISTE
+  # F16 (1.0-135) — O BLOCO BOOT & GAMING (informativo, read-only): o
+  # retrato do boot seguro + o runtime de jogo vivo — as MESMAS sondas
+  # do craft-doctor (efivars/sysfs direto, zero fork desnecessário) e
+  # do elite-secureboot --status; a certificação mostra o que a fábrica
+  # entregou (UEFI/TPM/SB + sysctl gaming + ICDs Vulkan) sem julgar —
+  # a cura de cada pendência tem dono (elite-secureboot / BIOS)
+  echo "── boot & gaming (F16) ──"
+  printf '%-22s %s\n' "boot:" "$([ -d /sys/firmware/efi ] && echo 'UEFI' || echo 'BIOS/Legacy (Secure Boot é território UEFI)')"
+  printf '%-22s %s\n' "TPM 2.0:" "$([ -e /dev/tpmrm0 ] && echo 'presente (o measured boot do EAC Linux v2)' || echo 'AUSENTE (ligue fTPM/PTT na BIOS)')"
+  _sb_q="?"; for f in /sys/firmware/efi/efivars/SecureBoot-*; do
+    [ -r "$f" ] || continue
+    case "$(od -An -tu1 -j4 -N1 "$f" 2>/dev/null | tr -d '[:space:]')" in
+      1) _sb_q="ativado" ;; 0) _sb_q="desativado" ;; esac
+    break
+  done
+  printf '%-22s %s\n' "Secure Boot:" "$_sb_q"
+  printf '%-22s %s\n' "chaves sbctl:" "$([ -d /usr/share/secureboot/keys ] && echo 'presentes (elite-secureboot já vestiu)' || echo 'ainda não (sudo elite-secureboot)')"
+  printf '%-22s %s\n' "vm.max_map_count:" "$(cat /proc/sys/vm/max_map_count 2>/dev/null || echo '—') (alvo 1048576)"
+  printf '%-22s %s\n' "userns_clone:" "$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null || echo 'n/d (kernel sem a chave — userns de fábrica)')"
+  _icds=""
+  for _j in /usr/share/vulkan/icd.d/*.json; do
+    [ -e "$_j" ] || continue
+    _b="${_j##*/}"; _b="${_b%.json}"
+    _icds="$_icds$_b "
+  done
+  _icds="${_icds% }"
+  printf '%-22s %s\n' "ICDs Vulkan:" "${_icds:-NENHUM em /usr/share/vulkan/icd.d/ (instale o driver: sudo elite-drivers --apply)}"
+  unset _sb_q _icds
+  echo ""
   echo "Verificações manuais: resources | elite-tune --apps | craft-update --check"
+  echo "Boot seguro: elite-tune --secureboot | doc: /usr/local/share/elite/docs/SECUREBOOT-GAMING.md"
   exit 0
 fi
 

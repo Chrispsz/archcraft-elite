@@ -272,6 +272,7 @@ GRUB_DEFAULT=0
 GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash zswap.enabled=0 transparent_hugepage=madvise mem_sleep_default=deep mitigations=off nowatchdog"
 GRUB_CMDLINE_LINUX="loglevel=3"
+GRUB_DISABLE_OS_PROBER=false
 GRUB_DISTRIBUTOR="Archcraft ELITE"
 EOF
     else
@@ -280,6 +281,7 @@ GRUB_DEFAULT=0
 GRUB_TIMEOUT=2
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash zswap.enabled=0 transparent_hugepage=madvise mitigations=off nowatchdog"
 GRUB_CMDLINE_LINUX="loglevel=3"
+GRUB_DISABLE_OS_PROBER=false
 GRUB_DISTRIBUTOR="Archcraft ELITE"
 EOF
     fi

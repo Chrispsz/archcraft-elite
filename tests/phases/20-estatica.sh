@@ -11,7 +11,14 @@ AIROOTFS="elite/airootfs"
 # ══ O TUNING SAGRADO (§7: nada de template genérico; só se SOMA) ══
 file_has "sysctl: swappiness 180 (a casa zram)" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'vm.swappiness = 180'
 file_has "sysctl: vfs_cache_pressure 50" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'vm.vfs_cache_pressure = 50'
-file_has "sysctl: max_map_count topo (jogos/proton)" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'vm.max_map_count = 2147483642'
+# F16 — a chave MUDOU DE CASA: o runtime de jogo mora no mestre dedicado
+# 99-elite-gaming.conf (um dono por chave; o 2147483642 de era cedeu ao
+# 1048576 das referências EAC Linux v2 — CachyOS/Fedora/Ubuntu)
+file_has "sysctl F16: max_map_count 1048576 no MESTRE DEDICADO do gaming" "$AIROOTFS/etc/sysctl.d/99-elite-gaming.conf" 'vm.max_map_count = 1048576'
+file_has "sysctl F16: unprivileged_userns_clone 1 (Steam/Flatpak sandboxes)" "$AIROOTFS/etc/sysctl.d/99-elite-gaming.conf" 'kernel.unprivileged_userns_clone = 1'
+file_has "sysctl F16: o performance NÃO é mais dono do max_map_count (um dono por chave — o ponteiro documenta a mudança)" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'vm.max_map_count MUDOU DE CASA (F16' 
+file_has "sysctl F16: a lei única do tune escreve o gaming JUNTO (write_elite_sysctl regenera os DOIS)" "elite/airootfs/usr/local/bin/elite-tune" 'wfile /etc/sysctl.d/99-elite-gaming.conf'
+file_has "sysctl F16: a vigília do post-transaction cobre o gaming (o drift de jogo vale no -Syu)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'ELITE_SYSCTL_GAMING=/etc/sysctl.d/99-elite-gaming.conf' 
 file_has "sysctl: BBR + fq (a rede da casa)" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'net.ipv4.tcp_congestion_control = bbr'
 file_has "sysctl: qdisc fq" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'net.core.default_qdisc = fq'
 file_has "udev: a regra zram da casa vence o vendor (SYSCTL 180)" "$AIROOTFS/etc/udev/rules.d/99-elite-zram.rules" 'SYSCTL{vm.swappiness}="180"'
@@ -485,7 +492,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 134 (elite-system 1.0-134 F15 — o bug bounty interno: injeção do env do root-gui curada, injeção do sh -c da dose curada, symlink attack da poda e das escritas de raiz no $HOME fechado pelo mktemp/caminho_livre, HOME do --as-root conferido no passwd, fim do spin de CPU na queda do D-Bus, coveiras de zumbis, bus.sock 0600 e o cinto E75.1 dos binários invocados — lei E41 no MESMO commit)" "$BS" 'pkgrel=134'
+file_has "build.sh: o pkgrel da dose é 135 (elite-system 1.0-135 F16 — Secure Boot out-of-the-box na ISO com shim+MOK, dual-boot mestre com Microsoft preservadas, o guiado elite-secureboot com sbctl no depends, o mestre de gaming sysctl, o Secret Service do gnome-keyring no frame 0 com PAM no sddm e os loaders Vulkan 64/32 — lei E41 no MESMO commit)" "$BS" 'pkgrel=135'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1155,7 +1162,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F13→F14→F15: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache e o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl na MESMA transação)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)'
+file_has "pkg E200→F13→F14→F15→F16: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1651,7 +1658,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F13→F14→F15: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)'
+file_has "build E197→E200→F13→F14→F15→F16: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -2505,7 +2512,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F14→F15: o pkgrel da dose acompanha a frente (133→134 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=134'
+file_has "build F15→F16: o pkgrel da dose acompanha a frente (134→135 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=135'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2594,7 +2601,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F14→F15: o pkgrel da dose acompanha a frente (133→134 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=134'
+file_has "build F15→F16: o pkgrel da dose acompanha a frente (134→135 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=135'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2727,7 +2734,7 @@ unset _f13_p
 file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
 file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
-file_has "build F13→F15: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty segue na mesma linha)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)'
+file_has "build F13→F16: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring seguem na mesma linha)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)'
 file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 
 # (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
@@ -2898,6 +2905,86 @@ file_has "bounty BB-09: o belt do build completo veste o cinto E75.1 do bounty" 
         wireplumber libpulse playerctl swayosd brightnessctl'
 # (j) A DOCUMENTAÇÃO DA FRENTE 15
 file_exists "bounty F15: o relatório do bounty 1.0-134.md registra a rodada" "docs/releases/1.0-134.md"
+
+# ══ F16 (1.0-135) — SECURE BOOT OUT-OF-THE-BOX + DUAL-BOOT + RUNTIME ══
+# (a) A ISO: o bootmode UEFI vira GRUB (a cadeia shim→GRUB→kernel exige o
+#     protocolo shim_lock que o systemd-boot não fala) e os patches do
+#     mkarchcraftiso vestem o shim_lock + o hook de assinatura
+file_has "F16 ISO: o profiledef troca uefi.systemd-boot por uefi.grub (a cadeia shim do Secure Boot)" "scripts/apply-overlay.sh" "s|^           'uefi.systemd-boot')"
+file_has "F16 ISO: o hook de assinatura é injetado entre _build_iso_base e o xorriso" "scripts/apply-overlay.sh" 'ELITE-F16: a cadeia Secure Boot da ISO'
+file_has "F16 ISO: o awk ceifa o --disable-shim-lock SÓ do bloco x64 (o GRUB precisa do shim_lock p/ verificar o kernel)" "scripts/apply-overlay.sh" 'buf[i] !~ /^ *--disable-shim-lock /'
+file_exists "F16 ISO: o hook de assinatura existe (scripts/iso-secureboot-hook.sh)" "scripts/iso-secureboot-hook.sh"
+file_has "F16 ISO: o hook dispõe shim+grub+mmx64+elite.cer na FAT do El Torito" "scripts/iso-secureboot-hook.sh" "mcopy -o -i "
+file_has "F16 ISO: o hook assina OS KERNELS da ISO9660 (o GRUB verifica via shim_lock)" "scripts/iso-secureboot-hook.sh" 'vmlinuz-*'
+file_has "F16 ISO: o hook GATEIA a assinatura Microsoft do shim (binário corrompido nunca vira mídia)" "scripts/iso-secureboot-hook.sh" 'assinatura Microsoft'
+file_has "F16 ISO: NUNCA fbx64.efi na mídia (a lei do caminho removível: sem fallback o shim carrega o second stage DIRETO)" "scripts/iso-secureboot-hook.sh" 'fbx64'
+file_has "F16 ISO: o build pina o shim-signed por URL+sha256 (Política A — o pino do iwgtk vestido de novo)" ".ci/build.sh" 'SHIM_SHA256='
+file_has "F16 ISO: o build gera a chave EFÊMERA por build (chave privada em repo público NUNCA)" ".ci/build.sh" 'openssl req -newkey rsa:2048'
+file_has "F16 ISO: o container de build veste grub+sbsigntools (grub-mkstandalone do uefi.grub + sbsign do hook)" ".ci/build.sh" 'grub sbsigntools'
+# (b) O DUAL-BOOT MESTRE: os-prober na ISO e o knob ativo nos TRÊS atores
+#     (stage descomenta, stage+post-upgrade acrescentam a linha MESTRE à
+#     prova do comentário do pacote)
+file_has "F16 dual-boot: os-prober segue na ISO (o pacote do menu do Windows)" "elite/packages.add" 'os-prober'
+file_has "F16 dual-boot: o install-stage descomenta o knob do pacote" "elite/airootfs/usr/local/bin/elite-install-stage" 's|^#GRUB_DISABLE_OS_PROBER=false|GRUB_DISABLE_OS_PROBER=false|'
+file_has "F16 dual-boot: o install-stage acrescenta a LINHA MESTRE (à prova de upstream)" "elite/airootfs/usr/local/bin/elite-install-stage" "printf 'GRUB_DISABLE_OS_PROBER=false"
+file_has "F16 dual-boot: o elite-post-upgrade veste o MESMO mestre nos rigs vivos (a dose)" "elite/airootfs/usr/local/bin/elite-post-upgrade" "printf 'GRUB_DISABLE_OS_PROBER=false"
+file_has "F16 dual-boot: o customize E27 crava o knob no live (o unpackfs leva ao instalado)" "elite/fragments/elite-customize.sh" "printf 'GRUB_DISABLE_OS_PROBER=false"
+# (c) O GUIADO elite-secureboot: a flag -m é LEI, o live é recusado, a
+#     NVRAM nunca é tocada pela dose (a regra crítica da frente 16)
+file_exists "F16 guiado: o elite-secureboot existe" "elite/airootfs/usr/local/bin/elite-secureboot"
+file_has "F16 guiado: o enroll SEMPRE com -m (as Microsoft preservadas — Windows/OptionROM vivos)" "elite/airootfs/usr/local/bin/elite-secureboot" 'sbctl enroll-keys -m'
+file_has "F16 guiado: o live é recusado (chaves pertencem ao disco instalado)" "elite/airootfs/usr/local/bin/elite-secureboot" '/run/archiso'
+file_has "F16 guiado: o GRUB veste a receita CachyOS (tpm + sem shim lock no disco)" "elite/airootfs/usr/local/bin/elite-secureboot" '--modules="tpm" --disable-shim-lock'
+file_has "F16 guiado: o verify fecha o guiado (o veredito é a assinatura, não a fé)" "elite/airootfs/usr/local/bin/elite-secureboot" 'sbctl verify'
+file_has "F16 guiado: o atalho no painel de tuning (elite-tune --secureboot)" "elite/airootfs/usr/local/bin/elite-tune" 'exec elite-secureboot'
+file_has "F16 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca)" ".ci/build.sh" 'brightnessctl sbctl gnome-keyring)'
+file_has "F16 guiado: o elite-tune --status mostra o bloco boot & gaming" "elite/airootfs/usr/local/bin/elite-tune" 'boot & gaming (F16)'
+# A LEI DA NVRAM no código VIVO (o comentário da lei NOMEIA o inimigo —
+# o julgamento é sobre LINHA ATIVA: nenhum enroll/create de chaves fora
+# de comentário em nenhum ator da dose)
+if grep -v '^[[:space:]]*#' elite/airootfs/usr/local/bin/elite-post-upgrade 2>/dev/null | grep -q 'enroll-keys\|create-keys'; then
+    t_fail "F16 guiado: o elite-post-upgrade NUNCA matricula chaves (a lei da NVRAM)" "linha ATIVA com enroll/create-keys na dose"
+else
+    t_ok "F16 guiado: o elite-post-upgrade NUNCA matricula chaves (a lei da NVRAM — nenhuma linha ativa)"
+fi
+if grep -v '^[[:space:]]*#' elite/airootfs/usr/local/bin/elite-post-transaction 2>/dev/null | grep -q 'enroll-keys\|create-keys'; then
+    t_fail "F16 guiado: o elite-post-transaction idem (a dose inteira é a lei)" "linha ATIVA com enroll/create-keys no hook"
+else
+    t_ok "F16 guiado: o elite-post-transaction idem (a transação nunca toca NVRAM)"
+fi
+file_has "F16 guiado: a lei da NVRAM está ESCRITA na dose (o contrato da frente 16 no papel)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'A LEI DA NVRAM'
+# (d) O RUNTIME: Secret Service no frame 0 + PAM no sddm + Vulkan loaders
+file_has "F16 runtime: gnome-keyring na ISO (o cofre dos launchers)" "elite/packages.add" 'gnome-keyring'
+file_has "F16 runtime: o autostart sobe o Secret Service SEM prompt (frame 0)" "elite/airootfs/etc/skel/.config/labwc/autostart" 'gnome-keyring-daemon --start --components=secrets'
+file_has "F16 runtime: o PAM do sddm destrava o keyring no login (post-upgrade 5c — o grep fecha o contrato)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'pam_gnome_keyring.so auto_start'
+file_has "F16 runtime: o PAM do sddm na NASCENÇA da ISO (customize E26)" "elite/fragments/elite-customize.sh" 'pam_gnome_keyring.so'
+file_has "F16 runtime: o loader Vulkan 64-bit é cidadão da lista (sem transitividade)" "elite/packages.add" 'vulkan-icd-loader'
+file_has "F16 runtime: o loader Vulkan 32-bit acompanha (EAC/Steam 32-bit; [multilib] já vivo no conf)" "elite/packages.add" 'lib32-vulkan-icd-loader'
+# (e) O DIAGNÓSTICO: o bloco informativo do doctor (efivar direto, zero
+#     fork, nunca muda o rc) + os regressos no cargo test
+file_has "F16 doctor: o bloco boot & gaming informativo existe" "crates/elite-daemon/src/doctor.rs" 'pub fn bloco_boot_gaming()'
+file_has "F16 doctor: o byte da efivar lido DIRETO (o MESMO julgo do od -j4 do guiado)" "crates/elite-daemon/src/doctor.rs" 'pub fn le_efivar_flag'
+file_has "F16 doctor: o bloco NÃO muda o rc (informativo por lei — a cura tem dono nomeado)" "crates/elite-daemon/src/doctor.rs" 'NÃO-bloqueante'
+file_has "F16 doctor: o regresso do byte da efivar no cargo test" "crates/elite-daemon/src/doctor.rs" 'fn f16_o_byte_da_efivar_do_secure_boot'
+file_has "F16 doctor: o regresso do render informativo no cargo test (nunca marca réu)" "crates/elite-daemon/src/doctor.rs" 'fn f16_o_bloco_boot_gaming_e_informativo_e_nomeia_a_porta'
+# (f) A DOC DA FRENTE indexada nos dois mapas
+file_exists "F16 doc: o guia SECUREBOOT-GAMING.md existe" "docs/SECUREBOOT-GAMING.md"
+file_has "F16 doc: o guia indexado no SCRIPTS.md (o mapa dos comandos)" "docs/SCRIPTS.md" 'elite-secureboot'
+file_has "F16 doc: o guia indexado no README (a tabela de features)" "README.md" 'SECUREBOOT-GAMING.md'
+file_has "F16 doc: o guia viaja NO PACOTE (doc_install do MOLDE)" ".ci/build.sh" 'docs/SECUREBOOT-GAMING.md" "${pkgdir}/usr/local/share/elite/docs/SECUREBOOT-GAMING.md'
+# (g) O PACOTE: o mestre de gaming viaja com backup + dono único na ISO
+file_has "F16 pkg: o gaming conf é EDITÁVEL pelo dono (backup= como o performance)" ".ci/build.sh" 'backup=(etc/sysctl.d/99-elite-performance.conf etc/sysctl.d/99-elite-gaming.conf)'
+file_has "F16 pkg: o kmod_install embarca o mestre de gaming" ".ci/build.sh" 'files/etc/sysctl.d/99-elite-gaming.conf" "${pkgdir}/etc/sysctl.d/99-elite-gaming.conf'
+file_has "F16 pkg: a remoção E57 conta o gaming no dono único da ISO" ".ci/build.sh" 'airootfs/etc/sysctl.d/99-elite-gaming.conf'
+# (h) OS DRIFTS DO UPSTREAM CURADOS PELA FRENTE (a auditoria da árvore
+#     contra o profile de HOJE — 310a3cb: o overlay de era morria no
+#     grep de prova da compressão e os menus nasciam doentes)
+file_has "F16 drift: a compressão veste o VETOR do upstream novo (airootfs_image_tool_options zstd 15/512K)" "scripts/apply-overlay.sh" "airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '512K')"
+file_has "F16 drift: a prova de compressão AVISA, nunca mata (o grep de era abortava o overlay ANTES do file_permissions)" "scripts/apply-overlay.sh" 'AVISO: nenhum layout de compressão casou'
+file_has "F16 drift: o kernel do syslinux é ÚNICO em TODO label (o rewrite global com âncora de fim — arch/archnomodeset de era apontavam o stock ausente)" "scripts/apply-overlay.sh" 'sub(/vmlinuz-linux$/, "vmlinuz-linux-cachyos-bore")'
+file_has "F16 drift: a ordem das regex do grub — o ESPECÍFICO vence o genérico (o del do archcraftos era sobrescrito pelo def de [^p])" "scripts/apply-overlay.sh" 'A ORDEM VENCE'
+# (i) O RELATÓRIO DA FRENTE
+file_exists "F16 doc: o relatório 1.0-135.md registra a frente" "docs/releases/1.0-135.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

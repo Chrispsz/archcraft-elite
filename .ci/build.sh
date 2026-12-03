@@ -89,7 +89,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         wireplumber libpulse playerctl swayosd brightnessctl
 else
     pacman -Syu --noconfirm --needed \
-        git rsync curl archiso xorriso mtools dosfstools \
+        git rsync curl archiso xorriso mtools dosfstools grub sbsigntools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
@@ -661,6 +661,10 @@ mkdir -p /tmp/elite-src/elite-system/files/etc/sysctl.d \
          /tmp/elite-src/elite-system/files/etc/systemd/system/scx_loader.service.d
 cp -p /work/elite/airootfs/etc/sysctl.d/99-elite-performance.conf \
       /tmp/elite-src/elite-system/files/etc/sysctl.d/99-elite-performance.conf
+# F16 — o mestre do gaming viaja JUNTO (max_map_count 1048576 +
+# userns_clone 1: o runtime de UE5/Proton/EAC/Flatpak de fábrica)
+cp -p /work/elite/airootfs/etc/sysctl.d/99-elite-gaming.conf \
+      /tmp/elite-src/elite-system/files/etc/sysctl.d/99-elite-gaming.conf
 # E137→E138 — A REGRA DO SWAPPINESS SEM DRIFT NO PACOTE: a
 # 99-elite-zram.rules (a /etc, COM DONO — o pacman a atualiza em toda
 # dose; o nome 99 é A ORDEM do dono: vence o 30-zram/70-cachyos-settings
@@ -762,6 +766,10 @@ cp -p /work/elite/airootfs/etc/xdg/tumbler/tumbler.rc \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/docs
 cp -p /work/docs/SCRIPTS.md \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/docs/SCRIPTS.md
+# F16 — o guia do Secure Boot/gaming viaja no pacote (a doc da frente 16:
+# o passo a passo do elite-secureboot e do runtime de jogo)
+cp -p /work/docs/SECUREBOOT-GAMING.md \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/docs/SECUREBOOT-GAMING.md
 # E95 — O OVERRIDE DO GPARTED NO PACOTE: a mesma desktop-id na FRENTE do
 # XDG_DATA_DIRS (o environment da sessão labwc põe /usr/local/share
 # primeiro) — dock, gaveta e fuzzel resolvem gparted.desktop para AQUI,
@@ -896,8 +904,10 @@ ${hnames}
     MOLDE[dc_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/daemon.conf" "${pkgdir}/usr/local/share/elite/daemon.conf"'$'\n'
     MOLDE[dc_rm]='    [ -e "/usr/local/share/elite/daemon.conf" ] && rm -f "/usr/local/share/elite/daemon.conf"'$'\n'
     MOLDE[doc_install]='    install -d "${pkgdir}/usr/local/share/elite/docs"
-    install -m644 "${startdir}/files/usr/local/share/elite/docs/SCRIPTS.md" "${pkgdir}/usr/local/share/elite/docs/SCRIPTS.md"'$'\n'
-    MOLDE[doc_rm]='    [ -e "/usr/local/share/elite/docs/SCRIPTS.md" ] && rm -f "/usr/local/share/elite/docs/SCRIPTS.md"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/elite/docs/SCRIPTS.md" "${pkgdir}/usr/local/share/elite/docs/SCRIPTS.md"
+    install -m644 "${startdir}/files/usr/local/share/elite/docs/SECUREBOOT-GAMING.md" "${pkgdir}/usr/local/share/elite/docs/SECUREBOOT-GAMING.md"'$'\n'
+    MOLDE[doc_rm]='    [ -e "/usr/local/share/elite/docs/SCRIPTS.md" ] && rm -f "/usr/local/share/elite/docs/SCRIPTS.md"
+    [ -e "/usr/local/share/elite/docs/SECUREBOOT-GAMING.md" ] && rm -f "/usr/local/share/elite/docs/SECUREBOOT-GAMING.md"'$'\n'
     MOLDE[ef_install]='    install -Dm644 "${startdir}/elite-flathub.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-flathub.hook"'$'\n'
     MOLDE[ff_install]='    install -d "${pkgdir}/usr/local/share/elite/fastfetch"
     install -m644 "${startdir}/files/usr/local/share/elite/fastfetch/config.jsonc" "${pkgdir}/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
@@ -921,6 +931,7 @@ ${hnames}
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-4.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-4.0/settings.ini"'$'\n'
     MOLDE[kmod_install]='    install -d "${pkgdir}/etc/sysctl.d"
     install -m644 "${startdir}/files/etc/sysctl.d/99-elite-performance.conf" "${pkgdir}/etc/sysctl.d/99-elite-performance.conf"
+    install -m644 "${startdir}/files/etc/sysctl.d/99-elite-gaming.conf" "${pkgdir}/etc/sysctl.d/99-elite-gaming.conf"
     install -d "${pkgdir}/etc/udev/rules.d"
     install -m644 "${startdir}/files/etc/udev/rules.d/99-elite-zram.rules" "${pkgdir}/etc/udev/rules.d/99-elite-zram.rules"
     install -m644 "${startdir}/files/etc/udev/rules.d/60-ntsync.rules" "${pkgdir}/etc/udev/rules.d/60-ntsync.rules"
@@ -929,7 +940,7 @@ ${hnames}
     install -m644 "${startdir}/files/etc/modules-load.d/elite-sensors.conf" "${pkgdir}/etc/modules-load.d/elite-sensors.conf"
     install -d "${pkgdir}/etc/tmpfiles.d"
     install -m644 "${startdir}/files/etc/tmpfiles.d/elite-mglru.conf" "${pkgdir}/etc/tmpfiles.d/elite-mglru.conf"'$'\n'
-    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf; do
+    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[lock_install]='    install -d "${pkgdir}/usr/local/share/elite/hyprlock"
@@ -3808,7 +3819,7 @@ pkgver=1.0
 #      lei (BB-10) e o cinto E75.1 dos binários invocados (BB-09:
 #      wireplumber/libpulse/playerctl/swayosd/brightnessctl no depends).
 #      O pkgrel 133→134 NO MESMO COMMIT (lei E41).
-pkgrel=134
+pkgrel=135
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3869,10 +3880,12 @@ license=(GPL3)
 #      fastfetch/btrfs-assistant: o depends= entrega tudo NA MESMA
 #      transação (wireplumber é o dono do wpctl, libpulse o do pactl —
 #      todos de repo oficial).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
-backup=(etc/sysctl.d/99-elite-performance.conf)
+# F16 — o gaming conf é EDITÁVEL pelo dono como o performance (a régua
+# da casa regenera; a edição sobrevive como .pacnew, nunca perdida)
+backup=(etc/sysctl.d/99-elite-performance.conf etc/sysctl.d/99-elite-gaming.conf)
 # 1.0-122 F3 (C-3/F1) — O SCRIPTLET EXPLÍCITO: o post_install/post_upgrade
 # de EMBEDDED de era nunca chegou ao rig (a perícia dos dumps 1.0-120/121:
 # /var/lib/pacman/local/elite-system-*/install NÃO EXISTIA — sem o arquivo
@@ -4258,6 +4271,60 @@ mkdir -p elite/airootfs/usr/local/share/elite
 printf '%s\n' "$ELITE_VER" > elite/airootfs/usr/local/share/elite/VERSION
 say "Marker da casa: $(cat elite/airootfs/usr/local/share/elite/VERSION)"
 
+# ═══════════════════════════════════════════════════════════════════
+# F16 (1.0-135) — O PALCO DO SECURE BOOT DA ISO LIVE
+# A cadeia: firmware(Microsoft de fábrica) → shim pinado do Ubuntu
+# (BOOTX64.EFI) → GRUB standalone assinado (grubx64.efi, shim_lock) →
+# kernels da ISO9660 assinados; MokManager (mmx64.efi) para a
+# matrícula MOK ÚNICA no primeiro boot (\EFI\BOOT\elite.cer). O palco
+# alimenta o hook que o apply-overlay injeta no mkarchcraftiso
+# (ELITE_SECUREBOOT_STAGE); sem o palco o hook é no-op e a ISO segue
+# como sempre (SB-off bootável). A chave é EFÊMERA por build: o
+# certificado público viaja na mídia para a matrícula MOK — chave
+# privada em repo público NUNCA (a lei da casa).
+# Política A (E201): o binário de terceiro é PINADO por URL+sha256
+# (o mesmo padrão do iwgtk) — o shim-signed do Ubuntu é o par
+# shim+MokManager do MESMO .deb (o pareamento das chaves embutidas é
+# garantia de origem, não sorte).
+# ═══════════════════════════════════════════════════════════════════
+ELITE_SB_STAGE=/tmp/elite-secureboot-stage
+export ELITE_SECUREBOOT_STAGE="$ELITE_SB_STAGE"
+SHIM_URL="https://mirrors.kernel.org/ubuntu/pool/main/s/shim-signed/shim-signed_1.59+15.8-0ubuntu2_amd64.deb"
+SHIM_SHA256="f8ed71ce2d91a304b6d5eb84997f846f331b554578bc02dbfe78e13ad8ac81a9"
+mkdir -p "$ELITE_SB_STAGE"
+if [ ! -s "$ELITE_SB_STAGE/shimx64.efi" ]; then
+    say "F16: baixando o shim-signed pinado ($SHIM_URL)"
+    curl -fsSL --retry 3 --retry-delay 5 -o /tmp/elite-shim.deb "$SHIM_URL" \
+        || { echo "ELITE-FAIL: o download do shim falhou (rede?) — a cadeia Secure Boot da ISO exige o binário" >&2; exit 1; }
+    echo "$SHIM_SHA256  /tmp/elite-shim.deb" | sha256sum -c - \
+        || { echo "ELITE-FAIL: sha256 do shim NÃO confere (o pino da Política A) — NUNCA siga com binário divergente" >&2; exit 1; }
+    rm -rf /tmp/elite-shim-x && mkdir -p /tmp/elite-shim-x
+    ( cd /tmp/elite-shim-x && ar x /tmp/elite-shim.deb && tar -xf data.tar.xz ) \
+        || { echo "ELITE-FAIL: extração do .deb do shim" >&2; exit 1; }
+    # shimx64.efi.dualsigned: as DUAS assinaturas Microsoft (UEFI CA
+    # 2011 — universal — mais a Canonical); mmx64.efi: o MokManager
+    # assinado pela Canonical (a chave que o shim EMBUTE aceita — o
+    # pareamento é do mesmo .deb). NÃO copiamos fbx64.efi (a lei da
+    # mídia removível: sem fallback o shim carrega o second stage direto)
+    install -m 0644 /tmp/elite-shim-x/usr/lib/shim/shimx64.efi.dualsigned "$ELITE_SB_STAGE/shimx64.efi"
+    install -m 0644 /tmp/elite-shim-x/usr/lib/shim/mmx64.efi "$ELITE_SB_STAGE/mmx64.efi"
+    rm -rf /tmp/elite-shim-x /tmp/elite-shim.deb
+fi
+if [ ! -s "$ELITE_SB_STAGE/DB.der" ]; then
+    say "F16: gerando a chave efêmera do build (vive só nesta run)"
+    # CN único por build (o MokManager mostra o nome na matrícula)
+    _sb_cn="Archcraft Elite Live $(date -u +%Y%m%d)"
+    openssl req -newkey rsa:2048 -nodes -keyout "$ELITE_SB_STAGE/DB.key" \
+        -new -x509 -days 3650 -subj "/CN=$_sb_cn/" \
+        -out "$ELITE_SB_STAGE/DB.crt" >/dev/null 2>&1 \
+        || { echo "ELITE-FAIL: geração da chave efêmera" >&2; exit 1; }
+    openssl x509 -in "$ELITE_SB_STAGE/DB.crt" -outform DER -out "$ELITE_SB_STAGE/DB.der" \
+        || { echo "ELITE-FAIL: DER do certificado (o formato do MokManager)" >&2; exit 1; }
+    unset _sb_cn
+fi
+install -m 0755 /work/scripts/iso-secureboot-hook.sh "$ELITE_SB_STAGE/hook.sh"
+say "F16: palco Secure Boot pronto em $ELITE_SB_STAGE (shim+mmx64 pinados, chave efêmera, hook)"
+
 say "Aplicando overlay Elite sobre o profile Archcraft"
 cd /work
 # o repo local também precisa existir DENTRO do chroot do pacstrap no
@@ -4370,6 +4437,7 @@ if grep -qxF 'elite-system' "${PD_E57%profiledef.sh}packages.x86_64"; then
     # (A drop-in do scx_loader JÁ viajava pelo cp -a das units — a lei
     # valia para ela desde a E136; os confs é que eram órfãos de install.)
     kmod_e57=( "${PD_E57%profiledef.sh}"airootfs/etc/sysctl.d/99-elite-performance.conf \
+               "${PD_E57%profiledef.sh}"airootfs/etc/sysctl.d/99-elite-gaming.conf \
                "${PD_E57%profiledef.sh}"airootfs/etc/udev/rules.d/99-elite-zram.rules \
                "${PD_E57%profiledef.sh}"airootfs/etc/udev/rules.d/60-ntsync.rules \
                "${PD_E57%profiledef.sh}"airootfs/etc/udev/rules.d/99-elite-io.rules \

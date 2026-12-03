@@ -433,8 +433,106 @@ pub fn run() -> i32 {
     let (texto, rc) = relatorio(&diags);
     let mut stdout = std::io::stdout();
     let _ = stdout.write_all(texto.as_bytes());
+    // F16 (1.0-135) — O BLOCO BOOT & GAMING (informativo, NÃO-bloqueante
+    // por lei da frente 16: o boot seguro e o runtime de jogo são NOTÍCIA,
+    // nunca veredito — a cura de cada pendência tem dono nomeado: o
+    // elite-secureboot guiado ou a BIOS; nada aqui muda o rc do doctor)
+    let _ = stdout.write_all(bloco_boot_gaming().as_bytes());
     let _ = stdout.flush();
     rc
+}
+
+// ── F16 · O BLOCO BOOT & GAMING (informativo) ──────────────────────────
+// As leis do desenho herdam o doctor de sempre: ZERO fork no caminho
+// feliz (efivars/sysfs/proc lidos DIRETO — od de shell nenhum), zero
+// binário externo (o sbctl NÃO é chamado: o estado vivo das efivars é
+// a MESMA fonte que ele leria) e a saída é NOTÍCIA (✓/!/· — nunca ✗:
+// Secure Boot desligado não é doença da SESSÃO, é escolha do boot).
+
+/// O byte de valor de uma efivar (payload = 4 bytes de atributos +
+/// valor): SecureBoot-*/SetupMode-* carregam 1 byte (1 = ligado).
+/// PURO — a sonda de teste alimenta bytes de mentira.
+pub fn le_efivar_flag(bytes: &[u8]) -> Option<u8> {
+    match bytes {
+        [_, _, _, _, v, ..] => Some(*v),
+        _ => None,
+    }
+}
+
+/// O render do bloco (PURO — recebe os fatos, devolve o papel).
+pub fn render_boot_gaming(
+    uefi: bool,
+    tpm: bool,
+    secure_boot: Option<u8>,
+    max_map: &str,
+    userns: &str,
+    icds: &[String],
+) -> String {
+    let mut s = String::from("── boot & gaming (F16 · informativo) ──\n");
+    s.push_str(if uefi {
+        "  · boot        UEFI (o caminho moderno — requisito do Secure Boot)\n"
+    } else {
+        "  · boot        BIOS/Legacy (Secure Boot é território UEFI — reinstale em UEFI para o boot seguro)\n"
+    });
+    s.push_str(if tpm {
+        "  · TPM 2.0     presente (o measured boot que o EAC Linux v2 exige)\n"
+    } else {
+        "  · TPM 2.0     ausente (ligue fTPM/PTT na BIOS — EAC Linux v2 exige; o sbctl segue sem)\n"
+    });
+    let sb = match secure_boot {
+        Some(1) => "ativado".to_string(),
+        Some(0) => "desativado (o guiado veste: elite-tune --secureboot)".to_string(),
+        _ => "desconhecido (efivarfs ausente?)".to_string(),
+    };
+    s.push_str(&format!("  · Secure Boot {sb}\n"));
+    s.push_str(&format!("  · max_map_count {max_map} (alvo 1048576 — UE5/Proton/EAC)\n"));
+    s.push_str(&format!("  · userns_clone  {userns}\n"));
+    if icds.is_empty() {
+        s.push_str("  · Vulkan ICDs  NENHUM em /usr/share/vulkan/icd.d/ (instale o driver: sudo elite-drivers --apply)\n");
+    } else {
+        s.push_str(&format!("  · Vulkan ICDs  {}\n", icds.join(", ")));
+    }
+    s.push_str("── a doc da frente: /usr/local/share/elite/docs/SECUREBOOT-GAMING.md ──\n");
+    s
+}
+
+/// A SONDA: junta os fatos do /sys + /proc (zero fork) e renderiza.
+pub fn bloco_boot_gaming() -> String {
+    let uefi = std::path::Path::new("/sys/firmware/efi").exists();
+    let tpm = std::path::Path::new("/dev/tpmrm0").exists();
+    // SecureBoot-*: a primeira efivar que abrir (o GUID varia por fw)
+    let mut sb: Option<u8> = None;
+    if let Ok(dir) = std::fs::read_dir("/sys/firmware/efi/efivars") {
+        for e in dir.flatten() {
+            let nome = e.file_name();
+            let nome = nome.to_string_lossy();
+            if !nome.starts_with("SecureBoot-") {
+                continue;
+            }
+            if let Ok(b) = std::fs::read(e.path()) {
+                sb = le_efivar_flag(&b);
+                break;
+            }
+        }
+    }
+    let max_map = std::fs::read_to_string("/proc/sys/vm/max_map_count")
+        .map(|t| t.trim().to_string())
+        .unwrap_or_else(|_| "—".into());
+    let userns = std::fs::read_to_string("/proc/sys/kernel/unprivileged_userns_clone")
+        .map(|t| t.trim().to_string())
+        .unwrap_or_else(|_| "n/d (kernel sem a chave — userns de fábrica)".into());
+    let mut icds = Vec::new();
+    if let Ok(dir) = std::fs::read_dir("/usr/share/vulkan/icd.d") {
+        for e in dir.flatten() {
+            let nome = e.file_name();
+            let nome = nome.to_string_lossy();
+            if let Some(base) = nome.strip_suffix(".json") {
+                icds.push(base.to_string());
+            }
+        }
+    }
+    icds.sort();
+    render_boot_gaming(uefi, tpm, sb, &max_map, &userns, &icds)
 }
 
 #[cfg(test)]
@@ -548,5 +646,45 @@ LIXO_SEM_IGUAL
         assert!(!wakeup_espurio("SLPB") && !wakeup_espurio("PBTN"));
         assert!(wakeup_mao("PWRB") && wakeup_mao("SLPB") && wakeup_mao("PBTN") && wakeup_mao("PS2K") && wakeup_mao("LID"));
         assert!(!wakeup_mao("XHC0") && !wakeup_mao("PS2M"));
+    }
+
+    #[test]
+    fn f16_o_byte_da_efivar_do_secure_boot() {
+        // o payload da efivar SecureBoot-*: 4 bytes de atributos + O byte
+        // de valor (1 = ligado, 0 = desligado) — o MESMO julgo que o
+        // `od -j4 -N1` do elite-secureboot faz no shell
+        assert_eq!(le_efivar_flag(&[0x07, 0, 0, 0, 1]), Some(1), "atributos + 1 = Secure Boot LIGADO");
+        assert_eq!(le_efivar_flag(&[0x07, 0, 0, 0, 0]), Some(0), "atributos + 0 = Secure Boot DESLIGADO");
+        assert_eq!(le_efivar_flag(&[0x07, 0, 0, 0, 1, 0xAA]), Some(1), "bytes extras atrás não mudam o valor");
+        // payloads CURTOS (arquivo vazio/truncado) são None — o honesto
+        // fala "desconhecido", nunca adivinha
+        assert_eq!(le_efivar_flag(&[]), None);
+        assert_eq!(le_efivar_flag(&[0x07, 0, 0]), None);
+    }
+
+    #[test]
+    fn f16_o_bloco_boot_gaming_e_informativo_e_nomeia_a_porta() {
+        // a lei da frente 16: o bloco é NOTÍCIA, nunca veredito — nenhuma
+        // linha com ✗ (o réu da sessão mora no relatório de cima; o
+        // Secure Boot desligado é escolha do boot, a porta de cura é o
+        // elite-secureboot)
+        let s = render_boot_gaming(true, true, Some(1), "1048576", "1", &["radeon".into(), "intel".into()]);
+        assert!(s.contains("boot & gaming (F16"), "o bloco se apresenta: {s}");
+        assert!(s.contains("UEFI") && s.contains("TPM 2.0     presente"), "UEFI+TPM na primeira leitura: {s}");
+        assert!(s.contains("Secure Boot ativado"), "SB ligado é notícia: {s}");
+        assert!(s.contains("1048576") && s.contains("userns_clone  1"), "os dois sysctl de F16: {s}");
+        assert!(s.contains("radeon, intel"), "ICDs Vulkan listados: {s}");
+        assert!(!s.contains('✗'), "o bloco NUNCA marca réu (informativo): {s}");
+        assert!(s.contains("SECUREBOOT-GAMING.md"), "a doc da frente no papel: {s}");
+        // o rig SEM nada: BIOS + sem TPM + SB off + sem ICDs — as portas
+        // de cura nomeadas, o tom segue informativo
+        let s = render_boot_gaming(false, false, Some(0), "65530", "n/d", &[]);
+        assert!(s.contains("BIOS/Legacy") && s.contains("TPM 2.0     ausente"), "as faltas com voz: {s}");
+        assert!(s.contains("desativado (o guiado veste: elite-tune --secureboot)"), "a porta de cura do SB: {s}");
+        assert!(s.contains("NENHUM em /usr/share/vulkan/icd.d/"), "sem ICDs é notícia com porta: {s}");
+        assert!(!s.contains('✗'), "mesmo o rig pelado não vira réu no bloco: {s}");
+        // o canto exótico (efivarfs ausente): desconhecido, nunca chute
+        let s = render_boot_gaming(true, true, None, "1048576", "1", &[]);
+        assert!(s.contains("desconhecido (efivarfs"), "sem efivar o doctor admite: {s}");
     }
 }

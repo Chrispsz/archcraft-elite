@@ -227,6 +227,25 @@ if [[ $EUID -eq 0 && -x /usr/bin/pacman ]]; then
   done
 fi
 
+# ── [6.0] F16 (1.0-135) — O UEFI DA ISO VIRA GRUB (bootmodes) ──────────
+#  A cadeia Secure Boot out-of-the-box da frente 16 exige GRUB no UEFI:
+#  o shim da Microsoft só aceita second stages que falam o protocolo
+#  shim_lock (o GRUB implementa; o systemd-boot NÃO — carrega o kernel
+#  pelo LoadImage do firmware, que só conhece o db de fábrica, e a chave
+#  efêmera do build vive no MOK). Bônus de coerência: BIOS e UEFI passam
+#  a mostrar o MESMO menu da casa (o grub.cfg que a [6.1c] já veste).
+#  O modo uefi.grub do mkarchcraftiso monta o ESP (efiboot.img + isofs
+#  EFI/BOOT) e é o único consumidor do grub.cfg/loopback.cfg no UEFI; os
+#  arquivos efiboot/loader/entries do upstream ficam órfãos de bootmode
+#  (a [6.1] segue vestindo-os à prova de o upstream voltar — nunca sai
+#  da árvore por causa de um padrão que muda).
+sed -i "s|^           'uefi.systemd-boot')\$|           'uefi.grub')|" "$PROFILE/profiledef.sh"
+if grep -q "^bootmodes=('bios.syslinux'\$" "$PROFILE/profiledef.sh" \
+   && grep -q "^           'uefi.grub')\$" "$PROFILE/profiledef.sh"; then
+    say "F16: bootmodes UEFI = uefi.grub (a cadeia shim→GRUB→kernel assinado; o systemd-boot não fala shim_lock)"
+else
+    say "AVISO F16: o padrão de bootmodes do profiledef mudou upstream — conferir (a ISO nasceria sem a cadeia UEFI nova)"
+fi
 # ── [6] Entradas de boot — menu LIMPO, kernel BORE único, copy-to-RAM ─
 #  v1.1 (diretriz do dono — MEGA PROMPT): "limpa aquelas entradas de boot
 #  deixando amd e a nvidia moderna apenas, ambos carregando já na ram".
@@ -279,9 +298,17 @@ fi
 #        archnonfree vira BORE+NVIDIA, arch ganha copytoram+AMD
 SL="$PROFILE/syslinux/archiso_sys-linux.cfg"
 if [[ -f "$SL" ]]; then
-  awk '
+  awk -v img="$BORE_IMG" '
     /^LABEL / { lbl = $2; del = (lbl == "archfree"); nv = (lbl == "archnonfree") }
     del { next }                                  # bloco OpenSource fora
+    # F16 — O KERNEL É ÚNICO EM TODO LABEL (a doença de era exposta pelo
+    # bootmode uefi.grub: os labels arch/archnomodeset seguiam apontando
+    # o kernel STOCK — removido da ISO desde o v1.1 — e o BIOS menu
+    # nascia com entradas de kernel panic; o gate QEMU nunca viu porque
+    # boota com -kernel direto). O rewrite agora é GLOBAL por linha,
+    # com âncora de fim: vmlinuz-linux$ NUNCA casa o BORE.
+    /^LINUX .*vmlinuz-linux$/  { sub(/vmlinuz-linux$/, "vmlinuz-linux-cachyos-bore") }
+    /^INITRD .*initramfs-linux\.img$/ { sub(/initramfs-linux\.img$/, img) }
     nv && /^LINUX /  { $0 = "LINUX /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux-cachyos-bore" }
     nv && /^INITRD / { $0 = "INITRD /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux-cachyos-bore.img" }
     nv && /^APPEND / {
@@ -306,11 +333,16 @@ for GF in "$PROFILE/grub/grub.cfg" "$PROFILE/grub/loopback.cfg"; do
   [[ -f "$GF" ]] || continue
   awk -v img="$BORE_IMG" '
     /menuentry .*--id / {
+      # F16 — A ORDEM VENCE: o genérico veste PRIMEIRO e o ESPECÍFICO
+      # sobrescreve (o de era declarava del ANTES do [^p] — e o
+      # 'archcraft[^p]' casa o 'o' de archcraftos, sobrescrevendo o del
+      # com def: o bloco OpenSource NUNCA morreu de verdade, só vestia
+      # o tratamento do default — a guarda avisava e ninguém ouvia)
       cur = ""
-      if ($0 ~ /--id .archcraftos./)    cur = "del"
+      if ($0 ~ /--id .archcraft./)      cur = "def"
       if ($0 ~ /--id .archcraftpn./)    cur = "nv"
-      if ($0 ~ /--id .archcraft[^p]/)   cur = "def"
       if ($0 ~ /--id .archcraftnm./)    cur = "nm"
+      if ($0 ~ /--id .archcraftos./)    cur = "del"
     }
     cur == "del" && /^}/ { cur = ""; next }
     cur == "del" { next }
@@ -440,6 +472,68 @@ rm -rf "$SD/cloud-init.target.wants"
 say "Patch: pacstrap não-interativo no mkarchcraftiso (remove -i)"
 sed -i 's|pacstrap -C "${work_dir}/${buildmode}.pacman.conf" -i -c -G -M|pacstrap -C "${work_dir}/${buildmode}.pacman.conf" -c -G -M|g' "$PROFILE/mkarchcraftiso"
 
+# ── [8.7] F16 (1.0-135) — OS DOIS PATCHES DO SECURE BOOT ──────────────
+#  (a) O GRUB x64 NASCE COM SHIM_LOCK: o upstream arquista passa
+#      --disable-shim-lock ao grub-mkstandalone — o oposto da cadeia da
+#      frente 16 (o GRUB PRECISA do módulo para verificar o kernel pelo
+#      protocolo do shim quando o Secure Boot está ativo). O awk remove
+#      a flag SÓ da invocação x64 (a de BOOTIA32 fica: não há shim
+#      ia32 na mídia — o mixed-mode segue como sempre foi).
+#      Idempotente por construção (a flag some do bloco x64 e nunca volta).
+MK="$PROFILE/mkarchcraftiso"
+awk '
+    /^ *grub-mkstandalone / { inmk=1; n=0; delete buf; buf[n++]=$0; next }
+    inmk {
+        buf[n++]=$0
+        if ($0 !~ /\\$/) {
+            inmk=0; alvo_x64=0
+            for (i=0; i<n; i++) if (buf[i] ~ /BOOT\$\{uefi_arch\[\$arch\]\}\.EFI/) alvo_x64=1
+            if (alvo_x64) {
+                for (i=0; i<n; i++) if (buf[i] !~ /^ *--disable-shim-lock /) printf "%s\n", buf[i]
+            } else {
+                for (i=0; i<n; i++) printf "%s\n", buf[i]
+            }
+        }
+        next
+    }
+    { print }
+' "$MK" > "$MK.elite-sb" && mv "$MK.elite-sb" "$MK"
+if [ "$(grep -c -- '--disable-shim-lock' "$MK")" = "1" ]; then
+    say "F16: GRUB x64 com shim_lock ATIVO (a flag saiu do bloco x64; a ia32 segue — mixed-mode sem shim na mídia)"
+else
+    say "AVISO F16: o padrão do grub-mkstandalone mudou upstream ($(grep -c -- '--disable-shim-lock' "$MK") ocorrências) — conferir a mão"
+fi
+#  (b) O HOOK DA ASSINATURA: entre o _build_iso_base (FAT+isofs prontos)
+#      e o _build_iso_image (xorriso), o hook do palco assina a cadeia
+#      (shim→grub→kernels) e dispõe BOOTX64/grubx64/mmx64/elite.cer nos
+#      DOIS endereços (FAT do El Torito + ISO9660). Sem o palco
+#      (ELITE_SECUREBOOT_STAGE vazio — build local sem o prep do CI), o
+#      hook sai 0 na primeira linha e a ISO segue bootável em SB-off
+#      exatamente como sempre (o palco é opcional por desenho).
+if ! grep -q 'ELITE-F16' "$MK"; then
+    awk '
+        /^    _build_iso_base$/ {
+            linha=$0
+            if ((getline prox) > 0 && prox ~ /^    _run_once _build_iso_image$/) {
+                print linha
+                print "    # ELITE-F16: a cadeia Secure Boot da ISO (shim→GRUB→kernel assinados) — scripts/iso-secureboot-hook.sh"
+                print "    if [[ -v ELITE_SECUREBOOT_STAGE ]]; then bash \"${ELITE_SECUREBOOT_STAGE}/hook.sh\" \"${work_dir}\" \"${isofs_dir}\" \"${install_dir}\" \"${arch}\"; fi"
+                print prox
+            } else {
+                print linha
+                if (prox != "") print prox
+            }
+            next
+        }
+        { print }
+    ' "$MK" > "$MK.elite-hook" && mv "$MK.elite-hook" "$MK"
+fi
+if grep -q 'ELITE-F16' "$MK"; then
+    say "F16: hook de assinatura injetado no mkarchcraftiso (palco: ELITE_SECUREBOOT_STAGE)"
+else
+    say "AVISO F16: o anchor _build_iso_base mudou upstream — o hook NÃO foi injetado (conferir a mão)"
+fi
+
 # ── [8.5] customize_airootfs.sh: guarda do bloco sway ──────────────
 #  O upstream do customize trata as 3 edições como presentes (openbox/
 #  bspwm/sway). O debloat Elite remove o archcraft-skeleton-wayland →
@@ -500,21 +594,38 @@ sed -i -e 's|iso_name="archcraft"|iso_name="archcraft-elite"|' \
        -e 's|iso_application="Archcraft Live/Installation/Rescue CD"|iso_application="Archcraft Elite Edition - Gaming Tuned Live/Installer"|' \
        "$PROFILE/profiledef.sh"
 
-# ── [9.1] E151 → 1.0-107.1 · A compressão da ISO = zstd CALIBRADO ──
+# ── [9.1] E151 → 1.0-107.1 → F16 · A compressão da ISO = zstd CALIBRADO ──
 #  O xz -9e da era upstream pagava horas de CPU por ~5% de tamanho — o
-#  zstd aposentou a era (descompressão MUITO mais rápida no boot do
+#  zstd aposenta a era (decompressão MUITO mais rápida no boot do
 #  live e no copy-to-RAM). A calibração do ciclo intermediário: o -19
 #  pagava CPU máxima pelos ÚLTIMOS ~2% de tamanho em cima de dados já
 #  comprimidos (os .pkg.tar.zst do [elite-local] no /var/cache e os
 #  binários LTO+strip do Rust são quase incompressíveis — nível 19 é
 #  desperdício duplo); o nível 15 com bloco de 512K equilibra tempo de
-#  CI, tamanho da ISO e velocidade de descompressão. multithread
-#  (-T0) usa o runner inteiro.
-say "Compressão da ISO: zstd nível 15 multithread, bloco 512K (calibrado)"
+#  CI, tamanho da ISO e velocidade de descompressão (o mksquashfs usa
+#  TODOS os cores do runner por default).
+#  F16 (1.0-135) — O DRIFT DO UPSTREAM CURADO: o profile upstream de
+#  hoje (310a3cb) aposentou as vars COMPRESSION/COMPRESSION_OPTIONS —
+#  a compressão mora em airootfs_image_tool_options (vetor de flags do
+#  mksquashfs, lido DIRETO pelo mkarchcraftiso atual). O sed de era
+#  virava no-op calado E o grep de prova matava o overlay INTEIRO no
+#  set -e ANTES do [9b] (o file_permissions nunca rodava contra o
+#  upstream novo — a ISO nasceria xz de novo e os bins da casa 0644).
+#  A cura veste o VETOR do layout novo (com a prova que AVISA, nunca
+#  mata) e conserva o par de sed antigo como cinto se o upstream
+#  voltar às vars de era.
+say "Compressão da ISO: zstd nível 15, bloco 512K (calibrado — no vetor do upstream de hoje)"
+sed -i "s|^airootfs_image_tool_options=.*|airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '512K')|" "$PROFILE/profiledef.sh"
 sed -i -e 's|^COMPRESSION=.*|COMPRESSION="zstd"|' \
        -e 's|^COMPRESSION_OPTIONS=.*|COMPRESSION_OPTIONS=(-15 -T0 -b 512K)|' \
        "$PROFILE/profiledef.sh"
-grep -E '^COMPRESSION' "$PROFILE/profiledef.sh"
+if grep -q "^airootfs_image_tool_options=('-comp' 'zstd'" "$PROFILE/profiledef.sh"; then
+    say "  o vetor do mksquashfs veste o zstd calibrado (o layout 310a3cb+)"
+elif grep -qE '^COMPRESSION="zstd"' "$PROFILE/profiledef.sh"; then
+    say "  as vars de era COMPRESSION vestem o zstd (o layout antigo voltou?)"
+else
+    say "  AVISO: nenhum layout de compressão casou — a ISO usa o default do upstream (conferir profiledef)"
+fi
 
 # ── [9b] Permissões exec dos binários Elite (fix diag-boot2: 203/EXEC)
 #  O mkarchcraftiso copia o airootfs custom com `cp --no-preserve=mode`
@@ -537,6 +648,7 @@ say "Registrando 0755 dos binários Elite no file_permissions do profiledef"
 PD="$PROFILE/profiledef.sh"
 if grep -q '^file_permissions=(' "$PD"; then
   for p in /usr/local/bin/elite-tune /usr/local/bin/elite-status \
+           /usr/local/bin/elite-secureboot \
            /usr/local/bin/elite-clean /usr/local/bin/elite-dose \
            /usr/local/bin/elite-drivers /usr/local/bin/elite-ferramentas \
            /usr/local/bin/elite-flathub /usr/local/bin/elite-gparted \

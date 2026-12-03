@@ -1303,6 +1303,9 @@ fn modo_full() {
         ("/boot/grub/themes/elite/theme.txt", "/boot/grub/themes/elite/theme.txt"),
         ("/etc/modules-load.d/elite-bbr.conf", "/etc/modules-load.d/elite-bbr.conf"),
         ("/etc/sysctl.d/99-elite-performance.conf", "/etc/sysctl.d/99-elite-performance.conf"),
+        // F16 — o mestre do gaming no papel (max_map_count + userns_clone:
+        // o rig de jogo se denuncia quando a dose não veste)
+        ("/etc/sysctl.d/99-elite-gaming.conf", "/etc/sysctl.d/99-elite-gaming.conf"),
         ("/etc/mkinitcpio.conf (HOOKS)", "/etc/mkinitcpio.conf"),
     ] {
         say(&format!("── {rotulo} ──"));

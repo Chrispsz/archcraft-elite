@@ -444,17 +444,21 @@ linux-firmware-marvell # firmware nicho, fora da curadoria de firmware (v1.1)
 rxvt-unicode-terminfo  # terminal removido, terminfo órfã
 archcraft-openbox-themes # temas OB de sessões mortas (o rice tem themerc-override próprio)
 
-## E115 — O CHAVEIRO SAI DA NASCENÇA (a palavra do dono: 'eu não sei por
-## que tem o chaveiro do GNOME, sendo que nosso sistema não é GNOME, não
-## usa interface GNOME nem nada do tipo, então nem era para ter esse
-## chaveiro'). O gnome-keyring NÃO é o desktop GNOME — é o daemon da API
-## Secret Service (onde apps guardam senhas) que a BASE upstream trazia;
-## com o Brave da casa em --password-store=basic (o mesmo commit), NINGUÉM
-## o consulta: zero popup, zero gcr-prompter, zero 'couldn't unlock' no
-## journal. O p11-kit-server NÃO sai (dep do gnutls/mesa — certificados
-## TLS; encanamento, escondido da lista de 2º plano pelo craft-bgapps).
-## Se um pacote futuro voltar a precisar, o pacman o traz de novo sozinho.
-gnome-keyring
+## E115 → F16 (1.0-135) — O CHAVEIRO: SAIU na E115, VOLTOU na F16 (a
+## ordem nova do dono supera a de era). A E115 tirou o daemon da API
+## Secret Service ('nosso sistema não é GNOME') porque NINGUÉM o
+## consultava — o Brave de então usava --password-store=basic. A F16
+## (Secure Boot & Gaming) exige o org.freedesktop.secrets de FÁBRICA: os
+## launchers de jogo (Steam/Heroic/Epic, nativos E Flatpaks) persistem
+## tokens OAuth por ele — sem o daemon, o primeiro login de launcher
+## enfrente um prompt de cofre no meio da sessão (a dor que a frente
+## mata: o daemon nasce no frame 0 SEM prompt e o keyring de login
+## destrava pela senha do login via pam_gnome_keyring). A LEI E200
+## exige coerência: saiu da REMOVE porque VOLTOU para a ADD (o pacote
+## nunca pode morar nas duas). O p11-kit-server segue NÃO-removido (dep
+## do gnutls/mesa — encanamento TLS). O resto da palavra da E115
+## permanece verdade: NÃO é o desktop GNOME, é o daemon da API.
+##gnome-keyring
 
 ## 2.0 Fase 2 — A VIGÍLIA É DO DAEMON: o swayidle aposentou (o
 ## ext-idle-notify-v1 nativo do elite-daemon trava/apaga/suspende e

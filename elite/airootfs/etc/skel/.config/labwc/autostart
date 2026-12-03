@@ -149,6 +149,19 @@ if [ -x /usr/local/bin/craft-fix-keys ]; then
     /usr/local/bin/craft-fix-keys &
 fi
 
+# ── 7b. F16 (1.0-135) — O SECRET SERVICE DA SESSÃO (org.freedesktop.secrets)
+#     O gnome-keyring fornece o cofre que launchers nativos e Flatpaks
+#     (Steam/Heroic/Epic) usam para persistir tokens OAuth. Nasce SEM
+#     prompt no frame 0 (--start --components=secrets — só o serviço de
+#     segredos, zero GUI); o keyring de LOGIN destrava com a senha do
+#     login pelas linhas pam_gnome_keyring que o elite-post-upgrade/
+#     customize vestem no sddm — o dono nunca enfrenta um prompt de
+#     cofre no meio da sessão. O eval veste as variáveis de controle no
+#     ambiente da sessão (a mesma receita do Arch Wiki).
+if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
+fi
+
 # ── 8. CLIPBOARD COM HISTÓRICO PERSISTENTE ────────────────────────────────
 #     cliphist — a receita oficial do labwc (W-v abre o histórico no
 #     seletor). A PODA síncrona antes do watcher: o DB cresceria sem

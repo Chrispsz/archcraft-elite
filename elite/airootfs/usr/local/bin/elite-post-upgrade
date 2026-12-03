@@ -357,6 +357,28 @@ fi
 # verdade — sem rebuild fantasma, a lei E129 do bloco)
 _ensure_token /etc/default/grub mitigations=off          && { tlog "grub: mitigations=off entrou (o desktop de jogo da casa — o install-stage crava na instalação, a dose veste o rig vivo, E201 F4b)"; _grub_mudou=1; }
 _ensure_token /etc/default/grub nowatchdog               && { tlog "grub: nowatchdog entrou (o watchdog de softlockup é peso no desktop da casa — o par do mitigations=off, E201 F4b)"; _grub_mudou=1; }
+# F16 (1.0-135) — O DUAL-BOOT MESTRE (a ordem da frente 16): o knob do
+# os-prober garante GRUB_DISABLE_OS_PROBER=false NO /etc/default/grub
+# do rig — sem ele o GRUB 2.12+ não enxerga o Windows ao lado e o menu
+# nasce cego. O install-stage descomenta a linha do pacote na
+# instalação; ESTE é o cinto dos rigs vivos (a dose): a linha ATIVA
+# falta (upstream mudou o comentado, rig de era nunca recebeu) →
+# append idempotente; muda de verdade = o rebuild corre no mesmo gesto
+# (a lei E129 do bloco). Nada de os-prober AQUI (o binário é do
+# pacote/ISO; quem gera o menu é o grub-mkconfig).
+if ! grep -qE '^GRUB_DISABLE_OS_PROBER=false' /etc/default/grub 2>/dev/null; then
+    if printf 'GRUB_DISABLE_OS_PROBER=false\n' >> /etc/default/grub 2>/dev/null; then
+        tlog "grub: GRUB_DISABLE_OS_PROBER=false entrou (F16 — o dual-boot com Windows nasce visível no menu)"
+        _grub_mudou=1
+    fi
+fi
+# F16 (1.0-135) — A LEI DA NVRAM (a regra crítica da frente 16): ESTE
+# script NUNCA cria, matricula ou altera chaves de Secure Boot — nem
+# `sbctl create-keys`, nem `sbctl enroll-keys`, NADA de NVRAM na dose.
+# O Secure Boot é gesto EXPLÍCITO do dono (sudo elite-secureboot — o
+# guiado com a Microsoft preservada). O hook do pacman do sbctl segue
+# dormente em sistema sem chaves e reassina SOZINHO quando elas já
+# existem (a assinatura NÃO é NVRAM); a dose só entrega o binário.
 if [ "$_grub_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
         tlog "grub: grub-mkconfig rodou (o cmdline novo vale no PRÓXIMO boot — o atual segue de pé)"
@@ -411,6 +433,47 @@ if [ -f /etc/environment ]; then
     [ "$_env_mudou" = 1 ] \
         && tlog "environment: BROWSER=firefox + MOZ_ENABLE_WAYLAND=1 + MOZ_GTK_TITLEBAR_DECORATION=system + MALLOC_ARENA_MAX=2 vestidos no /etc/environment (L-9 do dump-119 + F7: o firefox veste a coroa E a decoração SSD · F8: as arenas do glibc fecham em 2 — a retenção de RAM das barras morre)"
     unset _env_mudou
+fi
+
+# ── 5c. F16 (1.0-135) — O SECRET SERVICE DESTRANCADO NO LOGIN ──────────
+#      O gnome-keyring (novo depends, a lei E75.1: o autostart da casa
+#      o invoca) fornece o org.freedesktop.secrets que launchers
+#      nativos e Flatpaks (Steam/Heroic/Epic) usam para persistir
+#      tokens OAuth. O daemon nasce sem prompt no frame 0 (autostart
+#      com --start --components=secrets); o que faltava era o PAM: sem
+#      o pam_gnome_keyring no sddm, o keyring de login nasce TRAVADO e
+#      o primeiro cliente enfrenta um prompt de senha no meio da
+#      sessão. As duas linhas `optional` desbloqueiam o keyring com a
+#      senha do login (a receita oficial do Arch Wiki/gnome-keyring) —
+#      idempotente de grep, backup único no primeiro toque, e o
+#      `optional` garante que PAM segue de pé MESMO sem o módulo
+#      (linha que falha não derruba a stack).
+if [ -f /etc/pam.d/sddm ] && command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    _pam_mudou=0
+    if ! grep -q 'pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null; then
+        cp -p /etc/pam.d/sddm "/etc/pam.d/sddm.bak-elite-keyring-$(date +%s)" 2>/dev/null || true
+        # auth: desbloqueia na hora da senha (logo após o include do system-login)
+        if grep -q '^auth       include    system-login' /etc/pam.d/sddm 2>/dev/null \
+            && ! grep -q '^auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null; then
+            sed -i '/^auth       include    system-login/a auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null \
+                && _pam_mudou=1
+        fi
+        # session: inicia o keyring no assento (auto_start na sessão do usuário)
+        if grep -q '^session    include    system-login' /etc/pam.d/sddm 2>/dev/null \
+            && ! grep -q '^session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null; then
+            sed -i '/^session    include    system-login/a session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null \
+                && _pam_mudou=1
+        fi
+        # o grep fecha o contrato (o sed promete, o grep prova — a lei
+        # 1.0-120 F1): sem as duas linhas VIVAS, o papel não canta vitória
+        if grep -q '^auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null \
+            && grep -q '^session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null; then
+            [ "$_pam_mudou" = 1 ] && tlog "keyring: pam_gnome_keyring vestiu o sddm (o keyring de login destrava com a senha do login — F16, sem prompt no meio da sessão)"
+        else
+            tlog "keyring: pam do sddm NÃO vestiu (padrão do arquivo mudou? o grep fecha o contrato — conferir /etc/pam.d/sddm à mão)"
+        fi
+    fi
+    unset _pam_mudou
 fi
 
 # ── 6. O HELPER DO POLKIT COM O SETUID DE FÁBRICA + O TRONO LIMPO ──

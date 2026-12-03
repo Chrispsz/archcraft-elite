@@ -43,7 +43,11 @@ set -u
 LOG=/var/log/elite-post-transaction.log
 STAMP=/var/lib/elite/kernel-seen
 KPKG=linux-cachyos-bore   # o kernel da casa (mesma constante do craft-update)
+# F16 (1.0-135) — a vigília cobre os DOIS confs da casa: o performance
+# de sempre E o 99-elite-gaming.conf (o mestre do runtime de jogo —
+# max_map_count + userns_clone); o loop abaixo itera os arquivos vivos
 ELITE_SYSCTL=/etc/sysctl.d/99-elite-performance.conf
+ELITE_SYSCTL_GAMING=/etc/sysctl.d/99-elite-gaming.conf
 
 tlog() {
     mkdir -p "${LOG%/*}" 2>/dev/null || true
@@ -157,6 +161,21 @@ if [ -r "$ELITE_SYSCTL" ]; then
             drift="$drift $key($cur≠$val)"
         fi
     done < "$ELITE_SYSCTL"
+    # F16 — o gaming conf entra na MESMA vigília (as chaves de jogo
+    # também valem no -Syu, não só no boot)
+    if [ -r "$ELITE_SYSCTL_GAMING" ]; then
+        while IFS= read -r line; do
+            case "$line" in ''|'#'*) continue ;; esac
+            key="${line%%=*}"; val="${line#*=}"
+            key="$(printf '%s' "$key" | awk '{$1=$1;print}')"
+            val="$(printf '%s' "$val" | awk '{$1=$1;print}')"
+            [ -n "$key" ] || continue
+            cur="$(sysctl -n "$key" 2>/dev/null || true)"
+            if [ -n "$cur" ] && [ "$cur" != "$val" ]; then
+                drift="$drift $key($cur≠$val)"
+            fi
+        done < "$ELITE_SYSCTL_GAMING"
+    fi
     if [ -n "$drift" ]; then
         tlog "sysctl da casa com drift:${drift} — re-aplicando ${ELITE_SYSCTL} (o tuning vale no -Syu, não só no boot)"
         # E110 — A FALHA NOMEADA (família E108: o stderr engolido era o

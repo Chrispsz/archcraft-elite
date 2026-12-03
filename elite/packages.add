@@ -54,6 +54,16 @@ ananicy-cpp
 gamemode
 gamescope
 mangohud
+# F16 (1.0-135) — OS LOADERS VULKAN EXPLÍCITOS (a frente 16): o loader
+# 64-bit já chegava por dependência dos ICDs — agora é CIDADÃO da lista
+# (o contrato da frente: vulkan-icd-loader na lista, sem depender de
+# transitividade); e o loader 32-bit (lib32-vulkan-icd-loader, ~1 MB —
+# NÃO é o stack lib32 inteiro de era) acompanha para os jogos 32-bit
+# que o EAC Linux v2/Steam levantam (o [multilib] já vem no pacman.conf
+# do build e do sistema — E3). O stack lib32 COMPLETO (mesa/drivers)
+# segue on-demand como a v2.2 desenhou (elite-tune/firstboot).
+vulkan-icd-loader
+lib32-vulkan-icd-loader
 # E106/5b — A GUI DO MANGOHUD (o journal do dono não pediu, a diretriz
 # sim: o overlay gráfico que desenha as curvas do overlay no clique —
 # sem ele o mangohud só fala por arquivo de texto na mão).
@@ -93,6 +103,20 @@ grub-btrfs
 ## mas o pacote NÃO estava na ISO — o knob era código morto e nem o
 ## Windows entraria. ~200 KB; roda SÓ no grub-mkconfig do instalado.
 os-prober
+# F16 (1.0-135) — O MOTOR DO SECURE BOOT DA CASA: sbctl cria/matrícula as
+# chaves do dono (guiado: sudo elite-secureboot) e reassina kernel/GRUB
+# sozinho nas doses seguintes (o hook do pacman dele — DORMENTE em
+# sistema sem chaves: nenhuma NVRAM é tocada por update de pacote, a lei
+# da frente 16). Também é depends do elite-system (E75.1: o guiado o
+# invoca) — os rigs adotados o recebem pela MESMA transação da dose.
+sbctl
+# F16 (1.0-135) — O SECRET SERVICE (org.freedesktop.secrets): o cofre
+# que launchers nativos e Flatpaks (Steam/Heroic/Epic) usam para tokens
+# OAuth. Nasce no frame 0 pelo autostart (--start --components=secrets,
+# zero prompt) e destrava com a senha do login (pam_gnome_keyring no
+# sddm — vestido pelo customize/post-upgrade). Também depends do
+# elite-system (E75.1: o autostart da casa o invoca).
+gnome-keyring
 ## v2.3.6 — o rig flagrou: grub-btrfsd FAILED ('No directory found at
 ## /.snapshots') e o timeshift NUNCA foi configurado (promessa pela
 ## metade). O par canônico do grub-btrfs é o snapper (vigia /.snapshots

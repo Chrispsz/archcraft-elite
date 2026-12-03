@@ -1055,3 +1055,47 @@ if [ -e /usr/lib/systemd/system/coolercontrold.service ] || [ -e /lib/systemd/sy
     unset _e24_cc
 fi
 unset _e24_u _e24_masked
+
+## [E26] F16 (1.0-135) — O SECRET SERVICE DESTRANCADO NA NASCENÇA: as
+##       linhas pam_gnome_keyring no /etc/pam.d/sddm do LIVE (o arquivo é
+##       DO PACOTE sddm — nunca de overlay airootfs, a lei E57 de um dono
+##       por caminho; a vestimenta é AQUI no chroot, pós-pacstrap, e nos
+##       rigs vivos pelo elite-post-upgrade 5c). O `optional` deixa a
+##       stack de pé mesmo sem o módulo; o keyring de login destrava com
+##       a senha do login e os launchers (Steam/Heroic/Epic, nativos e
+##       Flatpaks) persistem tokens OAuth SEM prompt no meio da sessão.
+if [ -f /etc/pam.d/sddm ] && command -v gnome-keyring-daemon >/dev/null 2>&1 \
+    && ! grep -q 'pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null; then
+    _e26_ok=1
+    if grep -q '^auth       include    system-login' /etc/pam.d/sddm 2>/dev/null; then
+        sed -i '/^auth       include    system-login/a auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null || _e26_ok=0
+    fi
+    if grep -q '^session    include    system-login' /etc/pam.d/sddm 2>/dev/null; then
+        sed -i '/^session    include    system-login/a session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null || _e26_ok=0
+    fi
+    # o grep fecha o contrato (o sed promete, o grep prova): só canta
+    # vitória com as DUAS linhas VIVAS no papel
+    if [ "$_e26_ok" = 1 ] \
+        && grep -q '^auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null \
+        && grep -q '^session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null; then
+        echo "E26: pam_gnome_keyring vestiu o sddm (o Secret Service destranca no login — F16)"
+    else
+        echo "E26: AVISO — o pam do sddm não vestiu (padrão upstream mudou? conferir à mão)"
+    fi
+    unset _e26_ok
+fi
+
+## [E27] F16 (1.0-135) — O DUAL-BOOT MESTRE NO /etc/default/grub DO LIVE:
+##       GRUB_DISABLE_OS_PROBER=false como LINHA ATIVA (o pacote grub
+##       entrega o knob comentado; o stage descomenta no alvo e a dose
+##       veste os rigs — AQUI é o cinto da ISO: o arquivo /etc/default/
+##       grub é DO PACOTE (nunca overlay, a lei E57), a linha ativa da
+##       casa entra no chroot pós-pacstrap e o unpackfs a leva para o
+##       sistema instalado; o grub-mkconfig do Calamares já nasce vendo
+##       o Windows ao lado).
+if [ -f /etc/default/grub ] \
+    && ! grep -qE '^GRUB_DISABLE_OS_PROBER=false' /etc/default/grub 2>/dev/null; then
+    if printf 'GRUB_DISABLE_OS_PROBER=false\n' >> /etc/default/grub 2>/dev/null; then
+        echo "E27: GRUB_DISABLE_OS_PROBER=false cravado no /etc/default/grub do live (o dual-boot nasce visível — F16)"
+    fi
+fi

@@ -1,0 +1,147 @@
+# Secure Boot & Gaming — o guia direto da casa (F16)
+
+> **Versão**: 1.0-135 (Frente 16) · **Doc**: `/usr/local/share/elite/docs/SECUREBOOT-GAMING.md`
+> **Fonte**: wiki CachyOS (Secure Boot Setup + Easy Anti-Cheat Linux v2), Bazzite,
+> Fedora/Ubuntu (shim-signed), Arch Wiki (sbctl/gnome-keyring) — sintetizadas
+> para a experiência mais direta possível, **sem pacote, atalho ou regra
+> específicos de nenhum jogo**.
+
+---
+
+## 1. O que JÁ VEM PRONTO de fábrica
+
+| Peça | Estado | Onde |
+|---|---|---|
+| **ISO Live dá boot com Secure Boot ATIVO** | cadeia `shim` (assinado pela Microsoft) → GRUB assinado → kernel assinado; exige **uma única confirmação do MokManager** no primeiro boot | pendrive/ISO |
+| **Dual-boot com Windows** | `os-prober` na ISO + `GRUB_DISABLE_OS_PROBER=false` cravado no `/etc/default/grub` (instalação e dose) | GRUB |
+| **Runtime de jogo (sysctl)** | `vm.max_map_count = 1048576` + `kernel.unprivileged_userns_clone = 1` | `/etc/sysctl.d/99-elite-gaming.conf` |
+| **Secret Service** (tokens OAuth de Steam/Heroic/Epic, nativos e Flatpaks) | `gnome-keyring` na ISO/depends + daemon no frame 0 (sem prompt) + `pam_gnome_keyring` no login do SDDM | autostart + PAM |
+| **Vulkan 64/32-bit** | `vulkan-icd-loader` + `lib32-vulkan-icd-loader` + ICDs do seu vendor (Radeon/Intel) + `gamescope` + `gamemode` | packages.add |
+| **Diagnóstico** | `craft-doctor` e `elite-tune --status` mostram UEFI/TPM/Secure Boot/sysctl/ICDs (bloco informativo) | qualquer terminal |
+| **Motor do Secure Boot no instalado** | `sbctl` (depends do elite-system; hook do pacman **dormente** sem chaves — reassina sozinho quando elas existem) | `elite-secureboot` |
+
+**O que NÃO acontece sozinho (por lei)**: nenhuma atualização de pacote cria,
+matricula ou altera chaves de Secure Boot/NVRAM. O `elite-post-upgrade`
+**nunca** toca em chaves — Secure Boot no sistema instalado é gesto explícito
+seu, via `elite-secureboot`.
+
+## 2. O único ajuste na BIOS (uma vez)
+
+1. **Boot UEFI** (não Legacy/CSM) — o Secure Boot só existe no mundo UEFI.
+2. **TPM 2.0 ligado** — AMD **fTPM** ou Intel **PTT** (menu Security/Advanced
+   → TPM/Security Device). É o *measured boot* que o EAC Linux v2 exige.
+
+Confira sem reiniciar: `elite-tune --status` → bloco `boot & gaming`
+(`UEFI` + `TPM 2.0 presente`).
+
+## 3. A ISO Live com Secure Boot ligado (o pendrive)
+
+A ISO já nasce com a cadeia assinada. Em placa com Secure Boot **de fábrica**:
+
+1. Dê boot pelo pendrive/ISO — o `shim` carrega e falha ao verificar o GRUB
+   (a chave da ISO ainda não é conhecida). **O MokManager abre sozinho**.
+2. No MokManager: **Enroll key from disk** → navegue até
+   `\EFI\BOOT\elite.cer` → **Enroll key** → confirme → **Reboot**.
+3. Boot pelo pendrive de novo — pronto: GRUB e kernel verificam, o menu da
+   casa aparece. **Uma única confirmação por mídia** (cada ISO traz chave
+   nova — sem chave privada em repo público, por lei).
+
+> Nota NVIDIA no live: com Secure Boot ativo o módulo dkms do driver não
+> carrega no live (não é assinado pela chave da mídia) — use a entrada
+> **AMD/default** para o pendrive; no sistema instalado veja o §6.
+
+## 4. O sistema instalado: `elite-secureboot` (o guiado)
+
+```sh
+sudo elite-secureboot            # guiado completo (ou: elite-tune --secureboot)
+elite-secureboot --status        # o retrato read-only, sem root
+```
+
+O guiado é **idempotente** (rodar de novo só verifica) e faz, na ordem:
+
+1. **Preflight** — UEFI, TPM 2.0, estado atual (`sbctl status`);
+2. **Chaves suas** — `sbctl create-keys` (pula se existirem);
+3. **Matrícula com a Microsoft preservada** — `sbctl enroll-keys -m`
+   (a flag `-m` é lei da casa: sem ela o firmware recusaria o **Windows ao
+   lado** e o OptionROM da GPU no próximo boot);
+4. **GRUB na receita CachyOS** — `grub-install` com módulo `tpm` e sem shim
+   lock, assinado com sua chave;
+5. **Kernels assinados** — todos os `/boot/vmlinuz-*` entram na base do
+   sbctl (o hook do pacman reassina sozinho nas próximas atualizações);
+6. **Prova final** — `sbctl verify` lista cada peça assinada.
+
+Se o firmware não estiver em **Setup Mode**, o guiado para com a instrução
+exata (BIOS → Secure Boot → *Delete/Reset keys*; atalho:
+`systemctl reboot --firmware-setup`) — nada é alterado sem sua confirmação.
+
+**Dual-boot Windows**: as chaves Microsoft ficam na NVRAM (`Vendor Keys:
+microsoft`) e o `os-prober` coloca o Windows no menu do GRUB automaticamente.
+Se o Windows usa **BitLocker**, tenha a chave de recuperação à mão antes de
+matricular (a troca de chaves muda o que o TPM mede e o Windows pode pedir a
+chave uma vez).
+
+## 5. O runtime de jogo (já vestido, nada a fazer)
+
+- **`vm.max_map_count = 1048576`** — UE5/Proton sem ENOMEM no meio da
+  partida (o valor padrão das referências CachyOS/Fedora/Ubuntu);
+- **`kernel.unprivileged_userns_clone = 1`** — sandboxes do usuário:
+  pressure-vessel (Steam), bwrap (Flatpak), browsers;
+- **Secret Service** — `org.freedesktop.secrets` no ar desde o frame 0; os
+  launchers guardam tokens OAuth sem prompt (o keyring de login destrava com
+  a senha do login via PAM);
+- **Vulkan** — loaders 64/32-bit + ICDs do vendor; confira:
+  `ls /usr/share/vulkan/icd.d/` (ou o bloco do `craft-doctor`).
+
+### gamescope no labwc (a moldura de jogo)
+
+```sh
+# uma partida com filtro + HDR-ready + VRR-friendly:
+gamescope -W 2560 -H 1440 -r 144 -f -- %COMMAND%        # ou o binário do jogo
+# gamemode junto (o boost sob demanda da casa):
+gamemoderun gamescope -f -- steam
+```
+
+O `gamescope` é uma nested compositor session — janela no labwc com o jogo
+dentro (scaling/sharpness/limite de FPS). O `gamemode` já está integrado ao
+`craft-game` da casa (o toggle do menu liga/desliga o modo jogo).
+
+## 6. EAC Linux v2 — o que a base entrega e o caminho estrito
+
+A base F16 entrega **tudo que é plataforma**: Secure Boot com chaves suas +
+Microsoft, TPM 2.0 (measured boot), lockdown de integridade, módulos com
+assinatura exigida, `max_map_count`/userns, Vulkan, Secret Service.
+
+O **EAC Linux v2** (a geração nova do Easy Anti-Cheat) é mais estrito: exige
+**kernel assinado por chave que a Epic confia** (Microsoft/fedora/CachyOS-EAC
+— chave própria de `sbctl` não entra na lista dele). O caminho completo e
+suportado na base CachyOS já mora no seu sistema (o `cachyos-settings` traz o
+assistente):
+
+```sh
+sudo pacman -S linux-cachyos-eac systemd-boot-cachyos-signed cachyos-eac-signing-key
+sudo eac-setup          # o assistente oficial (TPM/IOMMU/SB → entradas de boot)
+sudo eac-setup boot     # reinicia UMA vez na entrada EAC (só para jogar)
+```
+
+É um **kernel dedicado com entrada de boot própria** — o boot normal da casa
+não muda em nada. Os requisitos de firmware são os mesmos do §2 (TPM + IOMMU
+ligados).
+
+## 7. NVIDIA + Secure Boot no instalado (a nota honesta)
+
+Kernel e GRUB assinados funcionam em qualquer GPU. O **módulo** do driver
+NVIDIA (dkms) precisa de assinatura própria quando o lockdown está ativo —
+o fluxo canônico é o par MOK/dkms:
+
+```sh
+sudo dkms mokgenkey        # gera o par de módulos
+sudo mokutil --import /var/lib/dkms/mok/MOK.der   # matricula no próximo boot
+```
+
+Rigs AMD não têm esta pendência (o driver é in-tree). Se não quiser
+assinar módulos, o sistema segue 100% funcional com Secure Boot **ligado**
+— apenas o driver NVIDIA exige o passo acima depois de `elite-secureboot`.
+
+---
+
+*Indexado em `SCRIPTS.md` e `README.md` · frente 16 · `docs/releases/1.0-135.md`*

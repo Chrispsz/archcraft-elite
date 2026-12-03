@@ -588,6 +588,19 @@ if [ -f "${ROOT}/boot/vmlinuz-linux-cachyos-bore" ] &&
         sed -i 's|^#GRUB_DISABLE_OS_PROBER=false|GRUB_DISABLE_OS_PROBER=false|' "${ROOT}/etc/default/grub"
         echo "ELITE: os-prober habilitado (GRUB 2.12+ vem com o knob desligado — dual-boot entra no menu)"
     fi
+    # F16 (1.0-135) — O KNOB MESTRE À PROVA DE UPSTREAM: a descomentação
+    # acima depende da linha comentada EXATA do pacote grub (se o upstream
+    # mudar o texto, o sed vira no-op calado). O cinto: se NENHUMA linha
+    # ATIVA GRUB_DISABLE_OS_PROBER=false existir no alvo, ela é
+    # ACRESCENTADA (append idempotente — o grub-mkconfig lê a última
+    # palavra do /etc/default/grub; a linha do pacote comentada e a da
+    # casa ativa convivem sem briga). O elite-post-upgrade veste o MESMO
+    # cinto nos rigs vivos (a dose).
+    if [ -f "${ROOT}/etc/default/grub" ] &&
+        ! grep -qE '^GRUB_DISABLE_OS_PROBER=false' "${ROOT}/etc/default/grub" 2>/dev/null; then
+        printf 'GRUB_DISABLE_OS_PROBER=false\n' >> "${ROOT}/etc/default/grub"
+        echo "ELITE: os-prober cravado no mestre (linha ativa própria — F16, à prova do comentário do pacote)"
+    fi
     # F5 (1.0-124) → F8 (1.0-127) — O MENU DE BOOT NASCE LIMPO SÓ PARA
     # O TEMA ALHEIO (a diretriz da frente 5: "sem GRUB_THEME customizado
     # estranho" — o tema de ERA saiu da ISO e do instalador; o

@@ -1,0 +1,333 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# elite-secureboot — O GUIADO DO SECURE BOOT DA CASA (F16 · 1.0-135)
+# ═══════════════════════════════════════════════════════════════════════════
+# O QUE É: o utilitário idempotente que veste o Secure Boot OWN no sistema
+# INSTALADO (chaves do dono + certificados Microsoft preservados) sem
+# colocar rig nenhum em risco — nada aqui roda sozinho: o elite-post-
+# upgrade JAMAIS cria/altera chaves ou NVRAM (a lei da frente 16, o
+# contrato "passivo/seguro vs acionado explicitamente pelo usuário").
+#
+# O FLUXO (a receita provada da wiki CachyOS — mesma base Arch, mesmo
+# GRUB, mesmo sbctl — lida na árvore da frente 16):
+#   1. preflight: modo UEFI, TPM 2.0 (/dev/tpmrm0), estado atual
+#      (`sbctl status` — Setup Mode / Secure Boot / chaves existentes);
+#   2. `sbctl create-keys` (idempotente: pula se as chaves já existem);
+#   3. `sbctl enroll-keys -m` — A FLAG -M É LEI: matricula as chaves do
+#      dono JUNTO das Microsoft (KEK/db/dbx de fábrica) para que o
+#      dual-boot com Windows e o OptionROM de GPU (vBIOS assinada pela
+#      Microsoft) continuem carregando — sem -m, placa-mãe com Secure
+#      Boot ligado recusa OptionROM e o Windows ao lado morre no boot;
+#   4. GRUB veste a receita da casa: grub-install com o módulo `tpm` e
+#      SEM o shim lock (o GRUB do disco não encadeia pelo shim — o
+#      carregador do firmware é que o verifica; com o módulo shim_lock
+#      presente e SEM shim, o kernel não sobe com Secure Boot ativo —
+#      a prova da wiki CachyOS, seção GRUB) e é assinado com a chave
+#      nova (`sbctl sign -s`);
+#   5. todos os kernels /boot/vmlinuz-* entram na base do sbctl
+#      (`sbctl sign -s`) — o hook do pacman do sbctl reassina TUDO
+#      sozinho nas atualizações seguintes (dormente sem chaves, vivo
+#      depois delas — nunca toca NVRAM);
+#   6. `sbctl verify` — a prova final: cada peça assinada ou o réu
+#      nomeado na tela.
+#
+# AS LEIS DA CASA QUE VESTEM AQUI:
+#   · E90 — o verbo seguro antes de qualquer juízo: `-h`/`--help` sai 0
+#     como usuário comum; `--status` é READ-ONLY e dispensa root;
+#   · idempotência de grep-antes-de-tocar (a escola E129): rodar 2× não
+#     duplica NVRAM, não re-instala GRUB à toa, não re-assina o que já
+#     está na base do sbctl;
+#   · a voz honesta: cada passo imprime O que fez e O que falta; a
+#     única interação obrigatória é a confirmação do enroll (o momento
+#     que muda a NVRAM — o dono decide);
+#   · o LIVE não é cliente: recusa em /run/archiso (chaves pertencem ao
+#     disco instalado, não ao pendrive efêmero).
+#
+# Uso:
+#   sudo elite-secureboot            # o guiado completo (preflight→verify)
+#   elite-secureboot --status        # o retrato read-only (sem root)
+#   sudo elite-secureboot --yes      # o guiado sem confirmações (script)
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+LOG=/var/log/elite-secureboot.log
+SBCTL_KEYS=/usr/share/secureboot/keys
+
+tlog() {
+    [ "$(id -u)" -eq 0 ] || return 0
+    mkdir -p "${LOG%/*}" 2>/dev/null || true
+    printf '[%s] %s\n' "$(date '+%F %T')" "$1" >>"$LOG" 2>/dev/null || true
+}
+
+uso() {
+    cat <<'EOF'
+uso: elite-secureboot — o guiado do Secure Boot da casa (F16)
+
+  sudo elite-secureboot        o guiado completo: preflight → chaves →
+                               enroll (-m, Microsoft preservadas) →
+                               GRUB tpm/no-shim-lock → assinaturas → verify
+  elite-secureboot --status    o retrato READ-ONLY (UEFI, TPM 2.0,
+                               Setup Mode, Secure Boot, sbctl, GRUB)
+  sudo elite-secureboot --yes  o guiado sem confirmações
+  elite-tune --secureboot      o atalho do painel de tuning (F16)
+  -h | --help | uso            este papel
+
+  O passo a passo curto mora em /usr/local/share/elite/docs/SECUREBOOT-GAMING.md
+EOF
+    exit 0
+}
+
+G='\033[1;32m'; Y='\033[1;33m'; R='\033[1;31m'; B='\033[1;36m'; N='\033[0m'
+say()  { echo -e "${G}==>${N} $1"; }
+warn() { echo -e "${Y}!>${N} $1"; }
+err()  { echo -e "${R}X>${N} $1"; }
+perg() {  # perg <pergunta> — só no interativo; --yes responde por sim
+    [ "$YES" -eq 1 ] && return 0
+    printf '%b' "${B}?${N} $1 [s/N] "
+    read -r r </dev/tty 2>/dev/null || read -r r || return 1
+    case "$r" in s|S|y|Y) return 0 ;; *) return 1 ;; esac
+}
+
+STATUS=0; YES=0
+for a in "$@"; do
+    case $a in
+        -h|--help|uso) uso ;;
+        --status)      STATUS=1 ;;
+        --secureboot)  : ;;   # o atalho do elite-tune repassa a PRÓPRIA flag — alias no-op
+        --yes)         YES=1 ;;
+        *) err "flag desconhecida: $a (o papel é -h)"; exit 2 ;;
+    esac
+done
+
+# ════════════════════════════════════════════════════════════════════
+# A SONDA (compartilhada por --status e o guiado) — read-only de fábrica
+# ════════════════════════════════════════════════════════════════════
+uebi_vivo=0; tpm_vivo=0; sb_ativo="?"; setup_mode="?"; chaves_sb=0
+[ -d /sys/firmware/efi ] && uebi_vivo=1
+[ -e /dev/tpmrm0 ] && tpm_vivo=1
+# Secure Boot vivo + Setup Mode direto das efivars (zero fork — o byte 4
+# do payload SecureBoot-<guid>: 1 = ligado, 0 = desligado)
+for f in /sys/firmware/efi/efivars/SecureBoot-*; do
+    [ -r "$f" ] || continue
+    b="$(od -An -tu1 -j4 -N1 "$f" 2>/dev/null | tr -d '[:space:]')"
+    sb_ativo="$b"
+    break
+done
+case "$sb_ativo" in 1) sb_ativo="ativado" ;; 0) sb_ativo="desativado" ;; *) sb_ativo="desconhecido (efivarfs ausente?)" ;; esac
+for f in /sys/firmware/efi/efivars/SetupMode-*; do
+    [ -r "$f" ] || continue
+    b="$(od -An -tu1 -j4 -N1 "$f" 2>/dev/null | tr -d '[:space:]')"
+    setup_mode="$b"
+    break
+done
+case "$setup_mode" in 1) setup_mode="ativado (firmware aceita novas chaves)" ;; 0) setup_mode="desativado (chaves de fábrica no comando)" ;; *) setup_mode="desconhecido" ;; esac
+[ -d "$SBCTL_KEYS" ] && chaves_sb=1
+
+# A descoberta do GRUB do disco: o ESP onde o carregador mora
+# (/boot/efi é o layout do instalador; /efi e /boot cobrem os demais) e
+# o bootloader-id = o diretório do grubx64.efi no ESP (o mesmo nome que
+# o grub-install usou — a descoberta é pelo filesystem, ZERO binário
+# extra na lei E75.1: nenhum efibootmgr no cinto)
+esp_dir=""; grub_id=""; grub_efi=""
+for m in /boot/efi /efi /boot; do
+    [ -d "$m" ] || continue
+    fst="$(findmnt -n -o FSTYPE "$m" 2>/dev/null || true)"
+    [ "$fst" = "vfat" ] || continue
+    for g in "$m"/EFI/*/grubx64.efi; do
+        [ -f "$g" ] || continue
+        d="$(dirname "$g")"; b="$(basename "$d")"
+        case "$b" in BOOT|boot) continue ;; esac   # o fallback não é o id
+        esp_dir="$m"; grub_id="$b"; grub_efi="$g"
+        break
+    done
+    [ -n "$grub_efi" ] && break
+done
+
+# ════════════════════════════════════════════════════════════════════
+# MODO --status (READ-ONLY — sem root, sem NVRAM, sem disco)
+# ════════════════════════════════════════════════════════════════════
+if [ "$STATUS" -eq 1 ]; then
+    echo "── elite-secureboot · o retrato do boot seguro ──"
+    if [ "$uebi_vivo" -eq 1 ]; then
+        echo "  ✓ boot            UEFI (o sistema acordou pelo caminho moderno)"
+    else
+        echo "  ✗ boot            BIOS/Legacy (o Secure Boot é território UEFI — reinstale em modo UEFI antes)"
+    fi
+    if [ "$tpm_vivo" -eq 1 ]; then
+        echo "  ✓ TPM 2.0         /dev/tpmrm0 presente (o measured boot que o EAC Linux v2 exige)"
+    else
+        echo "  ! TPM 2.0         ausente (ligue fTPM/PTT na BIOS — EAC Linux v2 exige; o sbctl segue sem)"
+    fi
+    echo "  · Secure Boot     $sb_ativo"
+    echo "  · Setup Mode      $setup_mode"
+    if command -v sbctl >/dev/null 2>&1; then
+        echo "  ✓ sbctl           instalado (o motor da casa)"
+    else
+        echo "  ✗ sbctl           ausente (o depends do elite-system entrega — atualize: sudo pacman -Syu)"
+    fi
+    if [ "$chaves_sb" -eq 1 ]; then
+        echo "  ✓ chaves próprias $SBCTL_KEYS (o elite-secureboot já passou por aqui)"
+    else
+        echo "  · chaves próprias ainda não criadas (o guiado cria: sudo elite-secureboot)"
+    fi
+    if [ -n "$grub_efi" ]; then
+        echo "  ✓ GRUB            $grub_efi (id: $grub_id, esp: $esp_dir)"
+    else
+        echo "  · GRUB            não encontrado no ESP (systemd-boot/UKI? o guiado pula o passo GRUB)"
+    fi
+    if [ "$uebi_vivo" -eq 1 ] && command -v sbctl >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ]; then
+        echo ""
+        sbctl status 2>/dev/null || true
+    fi
+    exit 0
+fi
+
+# ════════════════════════════════════════════════════════════════════
+# O GUIADO (a partir daqui: root obrigatório, passos nomeados)
+# ════════════════════════════════════════════════════════════════════
+if [ -d /run/archiso ]; then
+    err "isto é o LIVE (o pendrive efêmero) — chaves pertencem ao disco instalado."
+    err "instale o sistema (ou adote a dose) e rode: sudo elite-secureboot"
+    exit 1
+fi
+if [ "$(id -u)" -ne 0 ]; then
+    err "o guiado muda NVRAM e assina /boot — rode com sudo."
+    exit 1
+fi
+command -v sbctl >/dev/null 2>&1 \
+    || { err "sbctl ausente (o depends do elite-system entrega — sudo pacman -Syu elite-system)"; exit 1; }
+
+say "1/6 · o preflight (nada toca o sistema nesta etapa)"
+if [ "$uebi_vivo" -ne 1 ]; then
+    err "o sistema acordou em BIOS/Legacy — o Secure Boot é território UEFI."
+    err "cure: converta o disco para GPT+UEFI (uma reinstalação limpa é o caminho honesto) e volte."
+    exit 1
+fi
+echo "    UEFI ✓ · TPM 2.0 $([ "$tpm_vivo" -eq 1 ] && echo '✓' || echo 'AUSENTE') · Secure Boot: $sb_ativo · Setup Mode: $setup_mode"
+if [ "$tpm_vivo" -ne 1 ]; then
+    warn "TPM 2.0 ausente: o sbctl segue sem ele, mas o EAC Linux v2 exige o measured boot —"
+    warn "ligue o fTPM (AMD) / PTT (Intel) na BIOS antes de jogar títulos com anti-cheat moderno."
+fi
+sbctl status || true
+tlog "guiado iniciado: UEFI=$uebi_vivo TPM=$tpm_vivo SB=$sb_ativo SetupMode=$setup_mode chaves=$chaves_sb"
+
+# A RODADA JÁ PRONTA é a idempotência de saída (o guiado de novo no
+# sistema vestido: verifica e sai — sem NVRAM, sem reinstalação)
+if [ "$sb_ativo" = "ativado" ] && [ "$chaves_sb" -eq 1 ]; then
+    say "Secure Boot já ativo com chaves próprias — a prova (sbctl verify):"
+    if sbctl verify; then
+        say "a cadeia inteira está assinada e verificada — nada a fazer (idempotente de saída)."
+        tlog "saída idempotente: SB ativo + verify limpo"
+        exit 0
+    fi
+    warn "há peças sem assinatura — o guiado segue para vestir o que falta."
+fi
+
+say "2/6 · as chaves do dono (sbctl create-keys — pula se já existem)"
+if [ "$chaves_sb" -eq 1 ]; then
+    echo "    $SBCTL_KEYS já existe — chaves preservadas (a chave que assinou o boot de hoje é a mesma)"
+else
+    if sbctl create-keys; then
+        tlog "chaves criadas em $SBCTL_KEYS"
+    else
+        err "o create-keys falhou (o papel do sbctl acima nomeia o réu) — nada foi matriculado."
+        exit 1
+    fi
+fi
+
+say "3/6 · a matrícula na NVRAM (sbctl enroll-keys -m — as Microsoft preservadas)"
+if [ "$sb_ativo" = "ativado" ] && [ "$setup_mode" = "desativado (chaves de fábrica no comando)" ] && [ "$chaves_sb" -eq 1 ]; then
+    # chaves já matriculadas de verdade (SB ativo exige db válido): o
+    # enroll de novo seria redundância — o passo morre aqui e o verify
+    # do fim decide se falta assinatura
+    echo "    as chaves já mandam no boot (Secure Boot ativo + chaves presentes) — matrícula pulada"
+elif sbctl status 2>/dev/null | grep -q 'Setup Mode:.*Enabled'; then
+    echo "    será matriculado: SUAS chaves (PK/KEK/db) + os certificados Microsoft (KEK/db de fábrica)"
+    echo "    — o Windows ao lado e o OptionROM da GPU seguem carregando (dual-boot preservado)"
+    if command -v cryptsetup >/dev/null 2>&1 && lsblk -o FSTYPE 2>/dev/null | grep -q crypto; then
+        warn "LUS/disco criptografado presente: a troca de chaves muda o que o TPM mede —"
+        warn "tenha a senha/frase à mão (o CachyOS documenta a mesma classe para BitLocker)."
+    fi
+    if perg "matricular as chaves na NVRAM agora?"; then
+        # A FLAG -M É LEI DA CASA (F16): sem ela o firmware recusaria o
+        # Windows/OptionROM da Microsoft no próximo boot
+        if sbctl enroll-keys -m; then
+            tlog "enroll-keys -m concluído (Microsoft preservadas)"
+        else
+            err "o enroll falhou — o firmware recusou (Setup Mode de verdade? o papel acima nomeia)."
+            err "na BIOS: apague as chaves (Delete/Reset keys → Setup Mode) e rode o guiado de novo."
+            exit 1
+        fi
+    else
+        warn "matrícula adiada pelo dono — o guiado para aqui (nada foi alterado na NVRAM)."
+        exit 0
+    fi
+elif [ "$chaves_sb" -eq 1 ]; then
+    # chaves criadas e (provavelmente) já matriculadas, mas o firmware
+    # ainda não está em Setup Mode nem com SB ativo: o dono reinstalaria
+    # chaves por cima sem querer — a voz certa é a BIOS, não o enroll
+    warn "chaves sbctl existem mas o firmware não está em Setup Mode — nada re-matriculado."
+    warn "se o boot segue SEM Secure Boot: ligue-o na BIOS (systemctl reboot --firmware-setup) —"
+    warn "as chaves do dono + as Microsoft já devem estar na NVRAM (sbctl status acima confere)."
+    warn "se a NVRAM foi zerada depois (Delete keys volta ao Setup Mode), o guiado re-roda do zero."
+    echo "    seguindo para as assinaturas (o enroll foi pulado — nada na NVRAM tocou)…"
+else
+    err "o firmware NÃO está em Setup Mode e não há chaves sbctl no comando do boot."
+    err "cure na BIOS: Secure Boot → Delete/Reset keys (entra em Setup Mode), boot de volta e re-rode."
+    err "atalho da casa: systemctl reboot --firmware-setup"
+    exit 1
+fi
+
+say "4/6 · o GRUB do disco veste a receita (tpm + sem shim lock)"
+if [ -n "$grub_efi" ]; then
+    say "  grub-install --target=x86_64-efi --efi-directory=$esp_dir --bootloader-id=$grub_id --modules=tpm --disable-shim-lock"
+    if grub-install --target=x86_64-efi --efi-directory="$esp_dir" --bootloader-id="$grub_id" \
+        --modules="tpm" --disable-shim-lock; then
+        tlog "GRUB reinstalado (id=$grub_id esp=$esp_dir tpm=on shim_lock=off)"
+    else
+        err "o grub-install falhou — o GRUB antigo segue no ESP (nada perdido);"
+        err "o papel acima nomeia o réu (partição /boot cheia? ESP corrompida?)."
+        exit 1
+    fi
+    sbctl sign -s "$grub_efi" || { err "falhou assinar $grub_efi"; exit 1; }
+    tlog "assinado: $grub_efi"
+    # o fallback do ESP (se existir) entra na base junto
+    if [ -f "$esp_dir/EFI/BOOT/BOOTX64.EFI" ]; then
+        sbctl sign -s "$esp_dir/EFI/BOOT/BOOTX64.EFI" && tlog "assinado: $esp_dir/EFI/BOOT/BOOTX64.EFI" || true
+    fi
+else
+    warn "nenhum grubx64.efi no ESP — o passo GRUB é pulado (systemd-boot/UKI? assine o seu carregador à mão)."
+fi
+
+say "5/6 · os kernels do disco entram na base do sbctl (o hook reassina sozinho nas próximas doses)"
+n_k=0
+for k in /boot/vmlinuz-*; do
+    [ -f "$k" ] || continue
+    if sbctl sign -s "$k"; then
+        n_k=$((n_k+1)); echo "    assinado: $k"
+    else
+        err "falhou assinar $k (o papel do sbctl acima nomeia o réu)"
+        exit 1
+    fi
+done
+[ "$n_k" -gt 0 ] || warn "nenhum /boot/vmlinuz-* encontrado — nada assinado nesta etapa (o seu kernel mora em outro lugar?)"
+tlog "kernels assinados: $n_k"
+
+say "6/6 · a prova final (sbctl verify — o veredito é a assinatura, não a fé)"
+sbctl verify
+rc=$?
+if [ "$rc" -eq 0 ]; then
+    echo ""
+    say "CONCLUÍDO. Falta só a BIOS (se o Secure Boot ainda estiver desligado):"
+    echo "    systemctl reboot --firmware-setup  →  ligue Secure Boot (padrão 'Windows UEFI Mode' nas ASUS)"
+    [ "$tpm_vivo" -ne 1 ] && warn "e ligue o fTPM/PTT (TPM 2.0) na mesma visita — o EAC Linux v2 exige."
+    tlog "guiado concluído: verify rc=0"
+else
+    echo ""
+    warn "o verify listou peças sem assinatura (rc=$rc) — assine-as (sbctl sign -s <arquivo>)"
+    warn "antes de ligar o Secure Boot na BIOS, ou o boot para no carregador."
+    tlog "guiado concluído COM ressalvas: verify rc=$rc"
+fi
+echo ""
+echo "    o passo a passo completo mora em /usr/local/share/elite/docs/SECUREBOOT-GAMING.md"
+exit "$rc"
