@@ -211,11 +211,26 @@ pub fn classifica(s: &SinkData) -> Classe {
 }
 
 /// o MELHOR remanescente (a LEI: target > ok > hdmi; bad jamais).
+/// F17 (1.0-136) — O BONECO NUNCA É DESTINO (a evidência do
+/// dump-total-135: `FALHA set-default-sink auto_null (saída sumiu)` em
+/// TODA largada de daemon — o PipeWire ainda subindo devolve SÓ o
+/// auto_null e o juízo de era o coroava "melhor remanescente": a
+/// troca para o boneco é sempre inútil (o resume decide pela foto) e
+/// na largada é uma CORRIDA (o pactl falha com a placa nascendo em
+/// baixo — a linha de FALHA sistemática). O boneco sai da eleição:
+/// sem candidato REAL o veredito é Nada — o evento do runtime decide).
 pub fn escolhe(sinks: &[SinkData]) -> Option<&SinkData> {
     sinks
         .iter()
         .filter(|s| classifica(s) != Classe::Bad && !s.name.is_empty())
+        .filter(|s| !e_boneco(&s.name))
         .min_by_key(|s| classifica(s).rank())
+}
+
+/// F17 — o sink é o BONECO do PipeWire? (auto_null — a saída vazia que
+/// nasce antes das placas; puro, a porta dos testes).
+pub fn e_boneco(nome: &str) -> bool {
+    nome.starts_with("auto_null")
 }
 
 /// o veredito do motor (o que FAZER — puro, testado):
@@ -899,7 +914,28 @@ pub fn estado() -> Option<elite_core::AudioState> {
 
 /// E139 — a FOTO PRÉ-SONO (o PrepareForSleep(true) chama ANTES do
 /// freeze: o pactl responde em ms quando o PipeWire vive).
+/// F17 (1.0-136) — A FOTO É ÚNICA POR SONO (a evidência do
+/// dump-total-135: cada sleep-save/resume DUPLICADO no mesmo
+/// epoch — o `idle::suspende` fotografa ANTES de chamar o
+/// login1.Manager.Suspend e o PrepareForSleep(true) do
+/// thread_wakeguard chega LOGO ATRÁS re-fotografando o mesmo
+/// instante — a dupla de era era o eco do MESMO sono, com o
+/// craft-lock --if-needed nascendo duas vezes na mesma janela).
+/// A janela de 3s colhe UMA foto por mergulho: a segunda chamada
+/// da janela é silêncio (a foto já está no chão — idempotente por
+/// construção).
 pub fn sleep_save() {
+    {
+        static ULTIMA_FOTO: std::sync::Mutex<Option<std::time::Instant>> =
+            std::sync::Mutex::new(None);
+        let mut ultima = ULTIMA_FOTO.lock().unwrap();
+        if let Some(t) = *ultima {
+            if t.elapsed() < std::time::Duration::from_secs(3) {
+                return; // o eco do MESMO sono (suspende + PrepareForSleep)
+            }
+        }
+        *ultima = Some(std::time::Instant::now());
+    }
     let d = default_sink();
     if d.is_empty() {
         log_audio("sleep-save: sem default vivo — o resume decide pela lei");
@@ -998,6 +1034,34 @@ pub fn thread_subscribe() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn f17_o_boneco_nunca_e_destino_da_troca() {
+        // A PROVA DO DUMP-135: `FALHA set-default-sink auto_null (saída
+        // sumiu)` em TODA largada — o PipeWire subindo devolve SÓ o
+        // boneco e a eleição de era o coroava "melhor remanescente"
+        // (rank Ok acima do HDMI!); a corrida do pactl com a placa
+        // nascendo embaixo era a linha sistemática de FALHA
+        assert!(e_boneco("auto_null"));
+        assert!(e_boneco("auto_null.2"));
+        assert!(!e_boneco("alsa_output.pci-0000_0c_00_4.analog-stereo"));
+        assert!(!e_boneco("bluez_output.ED_25_F0_0E_B7_A4.1"));
+
+        // a largada de era: o default REAL sumiu, só o boneco em cena →
+        // NADA (o boneco nunca é destino; o evento do runtime decide)
+        let boneco = sink("auto_null", "Saída de falsa", "", "", "", 0.8);
+        let v = julga(std::slice::from_ref(&boneco), "alsa_output.pci-0000_0c_00_4.analog-stereo", &[], "start", false);
+        assert!(matches!(v, Veredito::Nada), "só o boneco em cena: o veredito é Nada — nunca uma Trocar para auto_null");
+
+        // a escolhe não devolve o boneco NEM misturado com reais
+        let caixa = sink("alsa_output.pci-0000_0c_00_4.analog-stereo", "ALC897 Analog", "", "", "", 0.5);
+        let lista = [boneco, caixa.clone()];
+        let escolhido = escolhe(&lista);
+        assert!(escolhido.is_some_and(|s| s.name == caixa.name), "com candidatos reais o boneco nem concorre");
+
+        // e o boneco SOZINHO não é candidato
+        assert!(escolhe(&[sink("auto_null", "Dummy Output", "", "", "", 0.8)]).is_none());
+    }
 
     #[test]
     fn f12_o_fallback_zerado_do_bluetooth_ganha_o_piso_da_voz() {

@@ -1694,8 +1694,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F14: o banner 1.0-133 (a dose viva no papel da barra — a integração e a manutenção silenciosa)" "crates/craft-bar-rs/src/ui.rs" '1.0-133 F14 — a integração e a manutenção silenciosa'
-file_has "bar F14: a VERSION da dose (1.0.133 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.133"'
+file_has "bar F17: o banner 1.0-136 (a dose viva no papel da barra — o arraste blindado; o contrato de era F14 re-vestido pela frente 17)" "crates/craft-bar-rs/src/ui.rs" '1.0-136 F17 · o arraste blindado'
+file_has "bar F17: a VERSION da dose (1.0.136 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.136"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2985,6 +2985,33 @@ file_has "F16 drift: o kernel do syslinux é ÚNICO em TODO label (o rewrite glo
 file_has "F16 drift: a ordem das regex do grub — o ESPECÍFICO vence o genérico (o del do archcraftos era sobrescrito pelo def de [^p])" "scripts/apply-overlay.sh" 'A ORDEM VENCE'
 # (i) O RELATÓRIO DA FRENTE
 file_exists "F16 doc: o relatório 1.0-135.md registra a frente" "docs/releases/1.0-135.md"
+
+# ══ F17 (1.0-136 · Frente 17) — O ARRASTE BLINDADO DA DOCK + O BONECO ══
+# ══ DO PIPEWIRE + A FOTO ÚNICA DO SONO + O DRIFT DO BANNER ══
+# (a) A RAIZ DO SIGABRT DE 20:05:42 (o coredump do dump-total-135: o
+#     craft-dock-rs abortado DENTRO de closure de sinal no arraste —
+#     panic="abort" de E151 veste o signal 6; o índice do arraste é um
+#     endereço VOLÁTIL e a remontagem dos pins trocava a Vec sob a mão)
+file_has "F17 dock: a guarda de limites do índice do arraste (a porta dos testes)" "crates/craft-dock-rs/src/main.rs" 'pub fn arraste_valido'
+file_has "F17 dock: o juízo PURO do slot (None cobre a pílula de um pin, o próprio slot E o endereço morto)" "crates/craft-dock-rs/src/main.rs" 'pub fn slot_mais_proximo'
+file_has "F17 dock: o regresso do endereço morto no cargo test (o cenário do core de 20:05)" "crates/craft-dock-rs/src/main.rs" 'fn f17_o_indice_velho_da_remontagem_nao_e_endereco_vivo'
+file_has "F17 dock: o regresso do julgamento do slot no cargo test" "crates/craft-dock-rs/src/main.rs" 'fn f17_o_slot_mais_proximo_calada_e_devolve_so_a_troca_real'
+file_has "F17 dock: o BOTÃO ARMADO no estado (a identidade que o índice velho nunca provou)" "crates/craft-dock-rs/src/ui.rs" 'arrasto_botao'
+file_has "F17 dock: o CANCELA do arraste (o antídoto do abort — o gesto nunca sobrevive aos widgets de era)" "crates/craft-dock-rs/src/ui.rs" 'fn cancela_arraste'
+file_has "F17 dock: a remontagem CANCELA o arraste aberto (o estado de gesto morre com os widgets)" "crates/craft-dock-rs/src/ui.rs" 'a remontagem cancelou o arraste aberto'
+file_has "F17 dock: o guarda de identidade no motion (limites + o botão armado é o pin do slot)" "crates/craft-dock-rs/src/ui.rs" 'A GUARDA DE IDENTIDADE ANTES DE TODO JUÍZO'
+file_has "F17 dock: o DENYLIST fala UMA VEZ por sessão (as centenas de linhas do lxqt-policykit-agent do dump morrem)" "crates/craft-dock-rs/src/ui.rs" 'deny_falou'
+file_has "F17 dock: o cabeçalho do escopo segue a CARNE (o direito é o menu E140; o meio não veste verbo — E151)" "crates/craft-dock-rs/src/main.rs" 'o MEIO não veste verbo nenhum'
+# (b) O BONECO DO PIPEWIRE (a FALHA set-default-sink auto_null de TODA
+#     largada do daemon — a foto do audio.log do dump-total-135)
+file_has "F17 audio: o boneco nunca é destino (o auto_null sai da eleição)" "crates/elite-daemon/src/audio.rs" 'pub fn e_boneco'
+file_has "F17 audio: o regresso do boneco no cargo test (a largada de era devolvia Nada, nunca Trocar)" "crates/elite-daemon/src/audio.rs" 'fn f17_o_boneco_nunca_e_destino_da_troca'
+# (c) A FOTO ÚNICA DO SONO (o sleep-save DUPLICADO no mesmo epoch — o
+#     eco suspende×PrepareForSleep do dump-total-135)
+file_has "F17 audio: a foto pré-sono é ÚNICA por mergulho (a janela de 3s colhe o eco)" "crates/elite-daemon/src/audio.rs" 'A FOTO É ÚNICA POR SONO'
+# (d) O rc.xml da sessão (o cabeçalho fóssil do W-e — a carne é o
+#     gnome-text-editor E136 desde 1.0-129)
+file_has "F17 labwc: o cabeçalho do W-e fala o editor VIVO (gnome-text-editor — o fóssil 'nano no foot' morre)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'W-e → editor (gnome-text-editor'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

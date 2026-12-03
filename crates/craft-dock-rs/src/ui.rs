@@ -269,9 +269,25 @@ struct State {
     /// ordem (true = o pin está puxado, o motion da pílula troca slots
     /// ao VIVO); o índice é o slot CORRENTE do pin arrastado; o pulso é
     /// o intervalo que alterna a classe .pulso da pílula (Some = vivo).
+    /// F17 (1.0-136) — O BOTÃO ARMADO entra no estado: o índice é um
+    /// endereço VOLÁTIL (a remontagem diff-guard do vigia/SIGUSR2 pode
+    /// trocar a Vec dos pins SOB a mão — o `pin morto podado` do
+    /// dump-total-135 é a prova); o arraste só continua VIVO quando o
+    /// botão armado CONTINUA sendo o pin do slot — remontou, o arraste
+    /// desarma LIMPO (o SIGABRT de 20:05:42 era o pânico do índice
+    /// velho no `Vec::remove`, e com panic="abort" o pânico é o abort
+    /// do core — nenhuma casa de arraste julga endereço sem dono).
     arrasto_ativo: std::cell::Cell<bool>,
     arrasto_alvo: std::cell::Cell<usize>,
     arrasto_pulso: std::cell::Cell<Option<glib::SourceId>>,
+    /// F17 — o BOTÃO do pin armado (a identidade que o índice velho
+    /// nunca provou sozinho; None = nenhum arraste aberto).
+    arrasto_botao: RefCell<Option<gtk::Button>>,
+    /// F17 — O DENYLIST FALA UMA VEZ (a evidência do dump-total-135:
+    /// centenas de linhas do MESMO `'lxqt-policykit-agent' é diálogo de
+    /// daemon` — um por evento de janela; o papel não repete a mesma
+    /// lição por sessão).
+    deny_falou: HashSet<String>,
 }
 
 // ── 1.0-110 T1 — A PONTE VIVA DA DOCK (o canal que a glib 0.22 não ───
@@ -483,6 +499,8 @@ fn build(app: &gtk::Application) {
         arrasto_ativo: std::cell::Cell::new(false),
         arrasto_alvo: std::cell::Cell::new(0),
         arrasto_pulso: std::cell::Cell::new(None),
+        arrasto_botao: RefCell::new(None),
+        deny_falou: HashSet::new(),
     }));
     // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
     registra_estado(&st);
@@ -1033,6 +1051,17 @@ fn rebuild_pins(st: &Rc<RefCell<State>>) {
         chave.push('\u{2}');
     }
     if st.borrow().pins_chave != chave {
+        // F17 (1.0-136) — O ARRASTE ABERTO MORRE COM OS WIDGETS DE ERA:
+        // a remontagem troca a Vec inteira (o botão armado vai junto) —
+        // o estado de gesto NUNCA sobrevive à remontagem (o motion da
+        // pílula seguia vivo com o índice velho e o `Vec::remove` fora
+        // dos limites era o SIGABRT do core de 20:05:42; o dono re-
+        // arrasta na pílula nova se ainda quiser — a ordem do papel é a
+        // verdade de sempre)
+        if st.borrow().arrasto_ativo.get() {
+            cancela_arraste(st);
+            log("pins: a remontagem cancelou o arraste aberto (o gesto morre com os widgets de era — F17)");
+        }
         let mut rows: Vec<PinRow> = Vec::new();
         let mut pin_ids = HashSet::new();
         for (entry, hint) in &resolved {
@@ -1660,10 +1689,16 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
             // F5 — O ARRASTE TERMINA: a ordem nova SALVA no papel e o
             // gesto MORRE AQUI (nenhum verbo de clique no soltar de um
             // pin arrastado — o clique de foco seria a surpresa pior)
+            // F17 — o arraste CANCELADO pela remontagem não chega ao
+            // solta (ele já desarmou limpo; o `arrastando` local só
+            // cai — o eco segue morto: um release de preensão longa
+            // nunca é verbo de clique)
             if arrastando.get() {
                 arrastando.set(false);
                 eco.set(true); // o clicked que vier atrás também morre
-                solta_o_arraste(&st, &btn_solto);
+                if st.borrow().arrasto_ativo.get() {
+                    solta_o_arraste(&st, &btn_solto);
+                }
                 return;
             }
             let (px, py) = press.get();
@@ -1726,9 +1761,13 @@ fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     };
     let Some(idx) = idx else { return };
     {
-        let s = st.borrow();
+        let mut s = st.borrow_mut();
         s.arrasto_ativo.set(true);
         s.arrasto_alvo.set(idx);
+        // F17 — O BOTÃO ARMADO: a IDENTIDADE do pin puxado (o índice é
+        // volátil — a remontagem sob a mão troca a Vec inteira; o botão
+        // é quem prova que o slot AINDA é o mesmo pin)
+        *s.arrasto_botao.borrow_mut() = Some(btn.clone());
     }
     btn.add_css_class("arrastando");
     log("arraste da dock ARMADO (prensão longa ~1.6s) — mova para trocar e solte para salvar");
@@ -1755,6 +1794,16 @@ fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
 /// o pin cujo CENTRO está mais próximo; um slot DIFERENTE do alvo troca
 /// a posição AO VIVO (a Vec veste a ordem e os widgets são REORDENADOS,
 /// nunca recriados — o grab do gesto sobrevive: reorder não unparenta).
+/// F17 (1.0-136) — A GUARDA DE IDENTIDADE ANTES DE TODO JUÍZO: o índice
+/// do arraste é um endereço VOLÁTIL — o vigia inotify do papel, o
+/// SIGUSR2 do craft-pin e a remontagem diff-guard podem trocar a Vec
+/// dos pins SOB a mão (conjunto menor, `pin morto podado`); o juízo de
+/// era indexava a Vec NOVA com o endereço VELHO e o `Vec::remove(alvo)`
+/// fora dos limites era o PÂNICO — com panic="abort" (E151) o pânico
+/// em closure de sinal é o SIGABRT do coredump de 20:05:42. Agora:
+/// limites PROVADOS (crate::arraste_valido) E o botão armado CONTINUA
+/// sendo o pin do slot — remontou, o arraste desarma LIMPO com log
+/// (cancela_arraste), nunca aborta.
 fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
     let alvo = st.borrow().arrasto_alvo.get();
     // os centros dos pins na coordenada da pílula (a alocação dos
@@ -1770,23 +1819,38 @@ fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
             })
             .collect()
     };
-    if centros.len() < 2 {
-        return; // um pin só não tem com quem trocar
-    }
-    let mut melhor = alvo;
-    let mut melhor_d = f64::INFINITY;
-    for (i, c) in &centros {
-        let d = (c - x).abs();
-        if d < melhor_d {
-            melhor_d = d;
-            melhor = *i;
+    // F17 — A REMONTAGEM SOB A MÃO: o índice velho não é endereço vivo
+    // OU o botão armado deixou de ser o pin do slot (a pílula trocou os
+    // widgets com o arraste aberto) → o arraste desarma LIMPO
+    {
+        let s = st.borrow();
+        let botao_armado = s.arrasto_botao.borrow().clone();
+        let ainda_e_dele = crate::arraste_valido(alvo, s.pins.len())
+            && botao_armado
+                .as_ref()
+                .is_some_and(|b| *b == s.pins[alvo].button);
+        if !ainda_e_dele {
+            drop(s);
+            cancela_arraste(st);
+            log("arraste: a pílula remontou sob a mão — o arraste desarma LIMPO (a ordem do papel segue a verdade dos widgets vivos)");
+            return;
         }
     }
-    if melhor == alvo {
-        return; // o ponteiro ainda mora no slot dele
-    }
+    // F17 — o juízo PURO do slot (a porta dos testes no main.rs): None
+    // cobre a pílula de um pin, o vencedor que é o próprio slot E o
+    // atual fora da lista (o julgamento não nasce com endereço morto)
+    let Some(melhor) = crate::slot_mais_proximo(&centros, x, alvo) else {
+        return; // nada a trocar (ou o endereço já não é vivo)
+    };
     {
         let mut s = st.borrow_mut();
+        // F17 — o remove vestido de GUARDA: o endereço é re-provado no
+        // INSTANTE da troca (nenhum pânico de índice mora neste caminho)
+        if !crate::arraste_valido(alvo, s.pins.len()) {
+            drop(s);
+            cancela_arraste(st);
+            return;
+        }
         // a troca ao VIVO: remove do slot de partida, insere no novo
         let row = s.pins.remove(alvo);
         s.pins.insert(melhor, row);
@@ -1801,12 +1865,53 @@ fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
     }
 }
 
+/// F17 (1.0-136) — O ARRASTE DESARMA LIMPO (o antídoto do abort): a
+/// remontagem dos pins (vigia inotify · SIGUSR2 · diff-guard) destrói
+/// os widgets de era — e o estado de gesto NUNCA sobrevive aos widgets
+/// que já não existem. A remontagem e o motion julgador chamam AQUI:
+/// o modo cai, o pulso morre, as classes caem da pílula E do botão
+/// armado (que pode já estar fora da árvore — o remove_css_class em
+/// widget desparentado é no-op seguro, nunca pânico). Sem isso o
+/// motion da pílula seguia vivo SEM grab, trocando slots às cegas com
+/// o índice velho — e o `Vec::remove` fora dos limites era o SIGABRT.
+fn cancela_arraste(st: &Rc<RefCell<State>>) {
+    let (botao, pulso) = {
+        let mut s = st.borrow_mut();
+        s.arrasto_ativo.set(false);
+        (s.arrasto_botao.borrow_mut().take(), s.arrasto_pulso.take())
+    };
+    if let Some(sid) = pulso {
+        sid.remove(); // o pulso de 300ms morre (o timeout também se
+        // autocolhe no próximo giro via arrasto_ativo — o cinto duplo)
+    }
+    let pill = st.borrow().pill.clone();
+    pill.remove_css_class("pulso");
+    if let Some(btn) = &botao {
+        btn.remove_css_class("arrastando");
+    }
+}
+
 /// F5 — O ARRASTE TERMINA (o release): o modo desarma, o pulso cai e a
 /// ORDEM NOVA salva no dock-pins (cada linha viaja INTEIRA — o hint e
 /// o comentário de cauda dela sobrevivem à mudança de posição).
+/// F17 — o SOLTA também veste a guarda de identidade: o botão solto
+/// tem que continuar morando na Vec viva (remontou, o arraste JÁ foi
+/// cancelado pela remontagem — o solta cala em vez de salvar uma
+/// ordem que a pílula já não conhece).
 fn solta_o_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     if !st.borrow().arrasto_ativo.get() {
-        return; // nada a fechar (o release de um clique comum)
+        return; // nada a fechar (o clique comum ou o arraste já cancelado)
+    }
+    // F17 — o botão solto ainda mora na Vec viva? (a remontagem pode
+    // ter cancelado o arraste ANTES do release chegar)
+    let ainda_na_pilha = {
+        let s = st.borrow();
+        s.pins.iter().any(|row| row.button == *btn)
+    };
+    if !ainda_na_pilha {
+        cancela_arraste(st);
+        log("arraste: o solto não mora mais na pílula (remontagem) — nada a salvar, o papel segue a verdade");
+        return;
     }
     if let Some(sid) = st.borrow().arrasto_pulso.take() {
         sid.remove();
@@ -1815,6 +1920,9 @@ fn solta_o_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     pill.remove_css_class("pulso");
     btn.remove_css_class("arrastando");
     st.borrow().arrasto_ativo.set(false);
+    // F17 — o botão armado sai do estado junto com o modo (nenhum
+    // resíduo de identidade entre arrastes)
+    st.borrow_mut().arrasto_botao.replace(None);
     // a ordem nova (os dids dos pins na ordem da pílula)
     let ids: Vec<String> = st
         .borrow()
@@ -2562,6 +2670,11 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     }
     // (3) os RAW: janelas do snapshot não cobertas por pin/dinâmico
     let mut raws: Vec<(String, String)> = Vec::new();
+    // F17 — os NEGADOS desta rodada (o papel fala DEPOIS do borrow: a
+    // coleção nasce DENTRO da leitura do snapshot; o juízo de
+    // 'fala uma vez' corre FORA — o RefCell da casa nunca vira
+    // double-borrow por um log)
+    let mut negados: Vec<String> = Vec::new();
     {
         let s = st.borrow();
         if s.tl_alive {
@@ -2621,13 +2734,31 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                         raws.push((key, name));
                     }
                 } else if !w.app_id.is_empty() || !w.title.trim().is_empty() {
-                    log(&format!(
-                        "raw DENYLIST/sem nome: '{}' é diálogo de daemon — \
-                         sem botão (E106)",
-                        if w.app_id.is_empty() { &w.title } else { &w.app_id }
-                    ));
+                    // F17 — O DENYLIST FALA UMA VEZ POR SESSÃO (a
+                    // evidência do dump-total-135: CENTENAS de linhas
+                    // do MESMO 'lxqt-policykit-agent' — um por evento
+                    // de janela do diálogo do polkit; a lição é a
+                    // mesma do launching_falou E195 T4: o papel fala
+                    // na PRIMEIRA vez, o resto é silêncio)
+                    negados.push(if w.app_id.is_empty() {
+                        w.title.clone()
+                    } else {
+                        w.app_id.clone()
+                    });
                 }
             }
+        }
+    }
+    // F17 — o julgamento do DENYLIST FORA do borrow (um por sessão:
+    // o papel fala na PRIMEIRA vez que a chave nega; o resto é
+    // silêncio — as centenas de linhas do dump-total-135 morrem)
+    for nome in &negados {
+        if st.borrow_mut().deny_falou.insert(nome.clone()) {
+            log(&format!(
+                "raw DENYLIST/sem nome: '{}' é diálogo de daemon — \
+                 sem botão (E106; a sessão já sabe — não repete, F17)",
+                nome
+            ));
         }
     }
     // (4) o diff: nada remonta quando nada mudou

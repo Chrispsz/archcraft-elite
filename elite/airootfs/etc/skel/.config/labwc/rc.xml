@@ -17,7 +17,9 @@
     · W-b mantido como alias do navegador
     · 1.0-105 — W-f → ToggleFullscreen do compositor · C-A-f → arquivos
       (Thunar, v1.5: FM padrão xdg-mime)
-    · W-e → editor (nano no foot, v1.5: helix saiu — EDITOR=nano)
+    · W-e → editor (gnome-text-editor, E136 — o nano FICA no terminal:
+      EDITOR/git; o fóssil "nano no foot" aqui jurava o que o bind
+      abaixo já não fazia — F17 alinha o papel com a carne)
     · W-q e W-c → fechar (o criador usa ambos) · A-F4 · W-i / A-F5 → minimizar
     · W-m / A-F10 → maximizar · A-F11 → fullscreen (fullscreen do criador!)
     · 1.0-105 — W-f / A-Return / A-F11 → ToggleFullscreen DO COMPOSITOR

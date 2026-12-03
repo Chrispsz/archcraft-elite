@@ -18,10 +18,14 @@
 //   ✓ pins (~/.config/elite/dock-pins — 1 desktop-id por linha, 2ª
 //     coluna = hint de app_id, '#' é comentário; pin inválido é
 //     ignorado com log, NUNCA crash — a lei da run #93);
-//   ✓ a gramática UMA do clique: esquerdo foca/cicla (toggle MIN no
-//     app focado, E89) · direito NOVA SESSÃO (o Exec do .desktop; no
-//     raw, o argv[0] provado no /proc) · meio encerra (CLOSE por id,
-//     strict E36);
+//   ✓ a gramática UMA do clique (a viva de E140/E151): esquerdo foca/
+//     cicla (toggle MIN no app focado, E89) · direito abre o MENU DE
+//     CAMADA (Fixar/Desafixar · Nova janela · Fechar — E140, na janela
+//     Overlay própria 1.0-109 §2.1) · o MEIO não veste verbo nenhum
+//     (E151: um destino = um lugar — o "Fechar" do menu é o único
+//     dono do encerrar; o cabeçalho de era que prometia "meio encerra"
+//     aqui jurava o que o gesto já não fazia — a documentação segue a
+//     carne, F17);
 //   ✓ o snapshot do bus.sock por ASSINATURA (thread de fundo com o
 //     BusClient persistente do elite-core — Hello + reconexão honesta
 //     5→20→100ms E135; cada `Windows` publicado é push com latência
@@ -343,6 +347,55 @@ pub fn reordena_linhas(txt: &str, ids: &[String]) -> Option<String> {
     Some(out)
 }
 
+// ── F17 (1.0-136) — O ARRASTE BLINDADO ─────────────────────────────────
+//      (a raiz do SIGABRT do rig 1.0-135: o coredump de 20:05:42 — o
+//      craft-dock-rs morto por abort DENTRO de um closure de sinal do
+//      GTK, no meio do arraste de um ícone; com panic="abort" (E151) o
+//      pânico em produção É o signal 6 do core. O réu: o modo de
+//      arraste guarda o ÍNDICE do pin puxado — e o índice é um
+//      endereço VOLÁTIL: o vigia inotify do papel, o SIGUSR2 do
+//      craft-pin e a remontagem diff-guard podem TROCAR a Vec dos
+//      pins SOB a mão do dono (conjunto menor ou diferente — o
+//      `pin morto podado` do dump-total-135 é a prova viva), e o
+//      `Vec::remove(alvo)` com o alvo velho é o pânico fora dos
+//      trilhos. A cura é DUPLA e PURA: todo juízo de índice do
+//      caminho do arraste passa pela guarda de limites + identidade
+//      (o botão armado tem que CONTINUAR sendo o pin do slot —
+//      remontou, o arraste desarma LIMPO com log, nunca aborta), e a
+//      remontagem CANCELA o arraste aberto ANTES de trocar os
+//      widgets — nenhum estado de gesto sobrevive aos widgets que
+//      já não existem).
+
+/// F17 — A GUARDA DE LIMITES do índice do arraste (o contrato puro:
+/// `alvo` só é um endereço vivo enquanto morar DENTRO da Vec atual
+/// dos pins; fora dela o arraste desarma — o pânico de `Vec::remove`
+/// fora dos limites, que com panic="abort" vestia o SIGABRT do core
+/// do rig, não tem mais onde nascer).
+pub fn arraste_valido(alvo: usize, n_pins: usize) -> bool {
+    alvo < n_pins
+}
+
+/// F17 — O SLOT MAIS PRÓXIMO (o juízo puro do motion do arraste: o
+/// pin cujo CENTRO está mais perto do `x`; `None` quando a pílula tem
+/// menos de 2 pins, quando o vencedor é o PRÓPRIO slot atual (nada a
+/// trocar) ou quando o `atual` já não é endereço vivo — o motion
+/// cala, o abort de era não tem réu).
+pub fn slot_mais_proximo(centros: &[(usize, f64)], x: f64, atual: usize) -> Option<usize> {
+    if centros.len() < 2 || !arraste_valido(atual, centros.len()) {
+        return None;
+    }
+    let mut melhor = atual;
+    let mut melhor_d = f64::INFINITY;
+    for (i, c) in centros {
+        let d = (c - x).abs();
+        if d < melhor_d {
+            melhor_d = d;
+            melhor = *i;
+        }
+    }
+    (melhor != atual).then_some(melhor)
+}
+
 /// F5 — A ESCRITA ATÔMICA da ordem nova (tmp+rename no MESMO dir — a
 /// energia cortada nunca deixa meio papel). Devolve true se vestiu.
 #[cfg(any(test, feature = "gui"))]
@@ -361,6 +414,37 @@ pub fn pins_reordena(ids: &[String]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── F17 (1.0-136) — o arraste blindado (a raiz do SIGABRT) ──
+
+    #[test]
+    fn f17_o_indice_velho_da_remontagem_nao_e_endereco_vivo() {
+        // o cenário do core de 20:05: o arraste armou no slot 3 de uma
+        // pílula de 4 pins e a remontagem (vigia/SIGUSR2) devolveu 2
+        // (o `pin morto podado` do dump-total-135 é a prova viva)
+        assert!(arraste_valido(3, 4), "o slot 3 na pílula de 4 é vivo");
+        assert!(!arraste_valido(3, 2), "o slot 3 na pílula de 2 é o endereço morto de era (o pânico do Vec::remove)");
+        assert!(!arraste_valido(0, 0), "pílula vazia: nenhum endereço");
+        assert!(arraste_valido(0, 1), "o único pin é endereço vivo");
+    }
+
+    #[test]
+    fn f17_o_slot_mais_proximo_calada_e_devolve_so_a_troca_real() {
+        let centros = [(0usize, 24.0), (1, 72.0), (2, 120.0)];
+        // o ponteiro no território do slot 2: nada a trocar
+        assert_eq!(slot_mais_proximo(&centros, 118.0, 2), None, "o vencedor é o próprio slot — None");
+        // o ponteiro puxado até o território do slot 0: a troca veste
+        assert_eq!(slot_mais_proximo(&centros, 20.0, 2), Some(0));
+        // a fronteira exata (24↔72, x=48) é EMPATE: o argmin estrito
+        // CONSERVA o slot atual — zero jitter na fronteira
+        assert_eq!(slot_mais_proximo(&centros, 48.0, 0), None, "empate na fronteira conserva o atual");
+        // pílula de UM pin: ninguém com quem trocar (o guarda de <2 de era)
+        assert_eq!(slot_mais_proximo(&[(0, 50.0)], 10.0, 0), None);
+        // o atual VELHO (fora dos limites da lista nova): o motion cala
+        // — o julgamento não nasce com endereço morto
+        assert_eq!(slot_mais_proximo(&centros, 20.0, 7), None, "o atual fora da lista é a remontagem sob a mão");
+        assert_eq!(slot_mais_proximo(&[], 20.0, 0), None, "lista vazia: silêncio");
+    }
 
     // ── F5 (1.0-124) — o arraste dos pins vira papel ──
 

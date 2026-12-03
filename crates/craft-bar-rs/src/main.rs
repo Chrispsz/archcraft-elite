@@ -73,7 +73,12 @@ use std::path::PathBuf;
 
 /// A versão do corpo (a dose E140 — o waybar 0.16 foi o último
 /// motor alheio da top bar da casa).
-pub const VERSION: &str = "1.0.133";
+/// F17 (1.0-136) — O DRIFT MORRE (a prova do dump-total-135: o banner
+/// da barra no ar dizia `craft-bar-rs 1.0.133` com o pacote 1.0-135
+/// vestido — as frentes 15/16 esqueceram de vestir a versão do corpo;
+/// o banner é a IDENTIDADE da dose no bars.log, o papel de diagnóstico
+/// lê ele — nunca mais o rig jurando a frente errada).
+pub const VERSION: &str = "1.0.136";
 
 // ── os caminhos da casa (os MESMOS lugares da família elite/) ──────────
 

@@ -1248,7 +1248,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-133 F14 — a integração e a manutenção silenciosa: os portais XDG roteados (FileChooser de Flatpaks sem timeout, o Settings com o escuro da casa) · o cursor ÚNICO em XWayland/Flatpaks (default/index.theme herda o Bibata — o valor real do greeter veste o comentário que a F13 escreveu) · o Firefox com a política do file-picker XDG nativo · os utilitários rápidos (pwvucontrol/blueman/GParted/polkit/craft-pick) nascem CENTRALIZADOS · os timers paccache(-k2)/fstrim/timesyncd de fábrica com o pacman-contrib no depends · o resumo final da dose no post-upgrade · \
+        "craft-bar-rs {VERSION} no ar (1.0-136 F17 · o arraste blindado: a dock nunca mais aborta sob a remontagem — a guarda de limites+identidade do índice do arraste, o cancela_arraste na remontagem e o juízo puro do slot; a versão do corpo VESTIU (o drift de era: o banner jurava 1.0-133 com o pacote 1.0-135 no ar — o papel de diagnóstico lê o banner, o rig não pode jurar a frente errada); o boneco do PipeWire nunca mais é destino de troca (a FALHA set-default-sink auto_null de toda largada morre no daemon) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
