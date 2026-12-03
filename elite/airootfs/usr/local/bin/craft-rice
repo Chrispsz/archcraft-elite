@@ -307,19 +307,21 @@ MENU_FOSSILS="093e446216230b9dd648362ca40c648059645941b2dec561cb67e13d9eef2818 3
 # settings: e87703b/e58c639/a97767e/b664547); marcador = renova; outro
 # conteúdo = PERSONALIZADO, intocável (a lei do domínio v3). O qt6ct.conf
 # entra na dança (o E129 o entregava SÓ se ausente — agora renova como as
-# irmãs; o fóssil é a versão E129 que os rigs já receberam).
+# irmãs; os fósseis são as versões que os rigs já receberam: a E129 e a
+# F12-Adwaita — F13 devolve o Papirus-Dark e quem segura qualquer velha
+# renova).
 THEO_SRC="${ELITE_THEO_SRC:-/usr/local/share/elite/labwc/themerc-override}"
 THEO_DST="${XDG_CONFIG_HOME:-$HOME/.config}/labwc/themerc-override"
 THEO_FOSSILS="73e4ef12336eb6ed10c896b9dc406e1cce1e955051d65ccd3f7b61e21a35873e be5f248b4927e4cfa864ea3999024ad5686a8ec738bf44ae8bebedfd9c3cbd02 21bf015029d5af005ff3c5e60f4b6cbe5f5e350397706b3a73d390f07b0a014f 1c534f3372b767d2ab73e56eb3c7f9b5c820457323dda7ef5ab9683418ec8b68 665a5dc984897bc1f13511cd7af3cda539dae64a69de5de10f3719e9178ec3fa 08f6e0dacb47e6ac3ec73e7730cfec51f4fdb46f23b2f94b670a5a71dd52ea45 b846f6e1a39b9bafc3ea1b2153b9ac49f5ae320125c740df128c32987db73c7d"
 GTK3_SRC="${ELITE_GTK3_SRC:-/usr/local/share/elite/gtk-3.0/settings.ini}"
 GTK3_DST="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/settings.ini"
-GTK3_FOSSILS="2bf1756c37632cf2b3a759e50ccb3cce0e9f76d2089c09eaa5748953fa859af8 bffb6758c12a503f5384939e39c5f0bbadc9152e13a6e0e291cd973f8eed208e b7942970e5fb195c652136fe95b5a3bc51a2172d241bec0a478cd2cfa5e2f0e0 743227eba46e3f626f2774346c3846161d4f5396fbc7dc1678540ad51bd66500"
+GTK3_FOSSILS="2bf1756c37632cf2b3a759e50ccb3cce0e9f76d2089c09eaa5748953fa859af8 bffb6758c12a503f5384939e39c5f0bbadc9152e13a6e0e291cd973f8eed208e b7942970e5fb195c652136fe95b5a3bc51a2172d241bec0a478cd2cfa5e2f0e0 743227eba46e3f626f2774346c3846161d4f5396fbc7dc1678540ad51bd66500 4ca80bda5aa15e38d59d16631c6b154950a027c1473ab3e65ee53d743fbc0216"
 GTK4_SRC="${ELITE_GTK4_SRC:-/usr/local/share/elite/gtk-4.0/settings.ini}"
 GTK4_DST="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/settings.ini"
-GTK4_FOSSILS="7bc79984e29997dbdf401245f7c8530e18eb6e145bb67afda57b309c8cad5052 e1408677ee6089c36058b2d0946857527c81fc178a7b72aa25ef8da498ff28ac 895e2f9e897360594c92cd3c569b195536372e0f48e1cbb9d16ccfe84d095ba5 868d86be69fd194d695ea54cea6e1661ec1f8f71f4df70f225a1a7a9d1c429b4"
+GTK4_FOSSILS="7bc79984e29997dbdf401245f7c8530e18eb6e145bb67afda57b309c8cad5052 e1408677ee6089c36058b2d0946857527c81fc178a7b72aa25ef8da498ff28ac 895e2f9e897360594c92cd3c569b195536372e0f48e1cbb9d16ccfe84d095ba5 868d86be69fd194d695ea54cea6e1661ec1f8f71f4df70f225a1a7a9d1c429b4 f1383f1dd5ac7f6e73f699a189ef6417f9a42343d7b2dd533e4d9f1e4586df78"
 QTC_SRC="${ELITE_QTC_SRC:-/usr/local/share/elite/qt6ct/qt6ct.conf}"
 QTC_DST="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
-QTC_FOSSILS="ccb2683f56523a9c088a441feac762f1d7c922bcab8bfb2f5dfe797dae1f1026"
+QTC_FOSSILS="ccb2683f56523a9c088a441feac762f1d7c922bcab8bfb2f5dfe797dae1f1026 a5cd7f7d9dce5ade928114c435be82a0fbd8f0be152d12297d021a3d12eaf9da"
 
 # 1.0-121 F2 (C-2/L-4) — A PELE DO TERMINAL (a perícia do dump-119: o
 # ~/.config/foot/foot.ini do rig vivia DECAPITADO — as seções [main] e

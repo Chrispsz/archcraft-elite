@@ -24,7 +24,8 @@
 # ═════════════════════════════════════════════════════════════════════════
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
-REPO="$(pwd)"
+# F13 — o REPO de era era calculado e NUNCA lido (o cwd já é a raiz do
+# repo pela linha acima; o caminho vivo sai do dirname no uso)
 WORK="$(mktemp -d /tmp/elite-isoq.XXXXXX)"
 SERIAL="$WORK/serial.log"
 PAPER="$WORK/papel.log"

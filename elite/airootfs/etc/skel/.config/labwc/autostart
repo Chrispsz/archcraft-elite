@@ -183,17 +183,26 @@ unset BARLOG
 #     e o gtk-theme é o espelho do settings.ini (Catppuccin Mocha Mauve —
 #     a família do rice). Idempotente por natureza, roda a cada login.
 #     1.0-121 F2 (C-3) — O §10 COMPLETO: o icon-theme 'Papirus-Dark'
-#     (viaja no packages.add E126 — o que a MÁQUINA garante no GTK3
-#     segue no settings.ini com o Adwaita de 1.0-109; o dconf veste a
-#     FAMÍLIA do rice para os apps libadwaita) e o cursor-theme Bibata
-#     (o MESMO ponteiro dos settings.ini da casa) entram no mesmo
-#     gesto — a coesão da libadwaita de ponta a ponta. O elite-heal-
-#     sessao renova o autostart FÓSSIL que não tem este bloco; o
-#     elite-tune 8d grava o color-scheme NO dconf quando o bus do
-#     usuário logado está vivo.
+#     (F13: o mesmo Papirus-Dark dos settings.ini GTK3/GTK4 e do qt6ct
+#     — coesão visual total) e o cursor-theme Bibata (o MESMO ponteiro
+#     dos settings.ini da casa e do greeter — 99-elite.conf) entram no
+#     mesmo gesto. O elite-heal-sessao renova o autostart FÓSSIL que
+#     não tem este bloco; o elite-tune 8d grava o color-scheme NO dconf
+#     quando o bus do usuário logado está vivo.
+#     F13 — A GRAVAÇÃO SÓ QUANDO DIVERGE: cada chave lê o valor vivo do
+#     dconf (um get barato) e o set assíncrono só nasce quando difere —
+#     um dconf write a cada login deixa de existir (o valor certo é
+#     intocado, o dconf não é tocado quatro vezes por sessão).
 if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 &
-    gsettings set org.gnome.desktop.interface gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark' >/dev/null 2>&1 &
-    gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' >/dev/null 2>&1 &
-    gsettings set org.gnome.desktop.interface cursor-theme 'Bibata' >/dev/null 2>&1 &
+    _gs() { # _gs <schema:key> <valor-bruto> — grava SÓ quando diverge (o
+            # get barato evita o write de dconf a cada login; o valor veste
+            # as aspas GVariant aqui dentro, o chamador manda o nick cru)
+        _gv="$(gsettings get "$1" 2>/dev/null || true)"
+        [ "$_gv" = "'$2'" ] || gsettings set "$1" "'$2'" >/dev/null 2>&1 &
+    }
+    _gs org.gnome.desktop.interface color-scheme prefer-dark
+    _gs org.gnome.desktop.interface gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark
+    _gs org.gnome.desktop.interface icon-theme Papirus-Dark
+    _gs org.gnome.desktop.interface cursor-theme Bibata
+    unset -f _gs
 fi

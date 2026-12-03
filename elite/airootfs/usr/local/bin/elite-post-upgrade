@@ -457,7 +457,8 @@ fi
 #      NUNCA levava ao rig já instalado): as seis peles viajam pelo
 #      craft-rice (gramática E101/E123 — marcador/backup/intocável) e o
 #      qt6ct.conf da casa nasce SE AUSENTE (Adwaita — o mesmo tema dos
-#      settings.ini GTK; F12: o fóssil Papirus-Dark renova com backup).
+#      settings.ini GTK; F13: a coesão é Papirus-Dark (o post-upgrade
+#      renova os fósseis de ícone dos homes com backup).
 #      O labwc --reconfigure aplica NA SESSÃO VIVA (a descoberta do
 #      WAYLAND_DISPLAY no /run/user/$uid — a escola E126 do craft-update).
 # 1.0-95 — O RICE ALCANÇA TODO HOME VIVO, NÃO SÓ O LOGADO (a lacuna que
@@ -485,21 +486,43 @@ for _hdir in /home/*; do
     elif [ -r /usr/local/share/elite/qt6ct/qt6ct.conf ] \
          && [ -f "$_home/.config/qt6ct/qt6ct.conf" ] \
          && ! cmp -s /usr/local/share/elite/qt6ct/qt6ct.conf "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null; then
-        # F12 (1.0-131) — O FÓSSIL DO PAPYRUS-DARK (o pacote papirus-icon-
-        # theme SAIU da ISO na v2.2; o qt6ct.conf de era cravava
-        # icon_theme=Papirus-Dark e o Qt6 caía no fallback 'Oxygen not
-        # found'): o arquivo do home que SÓ difere do mestre novo por
-        # ESSA linha é o fóssil — renova com backup; qualquer OUTRA
-        # divergência é personalização do dono e fica intocável
-        if sed 's/^icon_theme=Papirus-Dark$/icon_theme=Adwaita/' "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null \
+        # F13 (1.0-132) — COESÃO VISUAL TOTAL: o mestre é o Papirus-Dark
+        # (o papirus-icon-theme é agora DEPENDS da dose — o tema nunca
+        # falta); o arquivo do home que SÓ difere do mestre pela linha
+        # icon_theme (os fósseis Adwaita da F12 e os Papirus de era)
+        # renova com backup; qualquer OUTRA divergência é personalização
+        # do dono e fica intocável (o craft-rice cobre as outras eras
+        # pela rede de fósseis)
+        if sed -E 's/^icon_theme=(Adwaita|Papirus-Dark)$/icon_theme=Papirus-Dark/' "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null \
            | cmp -s - /usr/local/share/elite/qt6ct/qt6ct.conf 2>/dev/null; then
-            cp -p "$_home/.config/qt6ct/qt6ct.conf" "$_home/.config/qt6ct/qt6ct.conf.bak-elite-f12" 2>/dev/null || true
+            cp -p "$_home/.config/qt6ct/qt6ct.conf" "$_home/.config/qt6ct/qt6ct.conf.bak-elite-f13" 2>/dev/null || true
             if cp /usr/local/share/elite/qt6ct/qt6ct.conf "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null; then
                 chown "$uid:$uid" "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null || true
-                tlog "qt6ct F12: o fóssil icon_theme=Papirus-Dark RENOVOU para Adwaita no uid $uid (o pacote Papirus saiu da ISO — backup .bak-elite-f12 ao lado)"
+                tlog "qt6ct F13: o icon_theme do uid $uid RENOVOU para Papirus-Dark (coesão visual total com GTK3/GTK4/libadwaita — backup .bak-elite-f13 ao lado)"
             fi
         fi
     fi
+    # F13 (1.0-132) — COESÃO VISUAL TOTAL NOS HOMES VIVOS: os
+    # settings.ini GTK3/GTK4 que SÓ divergem do mestre da dose pela
+    # linha do ícone (os fósseis Adwaita — a 1.0-131 os entregou)
+    # RENOVAM para o Papirus-Dark com backup (a mesma régua do qt6ct
+    # acima; o craft-rice cobre as eras anteriores pela rede de
+    # fósseis)
+    for _gtk in gtk-3.0 gtk-4.0; do
+        _gtk_m="/usr/local/share/elite/$_gtk/settings.ini"
+        _gtk_d="$_home/.config/$_gtk/settings.ini"
+        if [ -r "$_gtk_m" ] && [ -f "$_gtk_d" ] \
+           && ! cmp -s "$_gtk_m" "$_gtk_d" 2>/dev/null \
+           && sed -E 's/^gtk-icon-theme-name=(Adwaita|Papirus-Dark)$/gtk-icon-theme-name=Papirus-Dark/' "$_gtk_d" 2>/dev/null \
+              | cmp -s - "$_gtk_m" 2>/dev/null; then
+            cp -p "$_gtk_d" "$_gtk_d.bak-elite-f13" 2>/dev/null || true
+            if cp "$_gtk_m" "$_gtk_d" 2>/dev/null; then
+                chown "$uid:$uid" "$_gtk_d" 2>/dev/null || true
+                tlog "gtk F13: o icon-theme do $_gtk/settings.ini do uid $uid RENOVOU para Papirus-Dark (coesão visual total com Qt6/libadwaita — backup .bak-elite-f13 ao lado)"
+            fi
+        fi
+    done
+    unset _gtk_m _gtk_d _gtk
     # o rice + o reconfigure na sessão viva (guard: socket do compositor)
     _wd=""
     for _w in /run/user/"$uid"/wayland-*; do

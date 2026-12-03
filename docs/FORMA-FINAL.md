@@ -718,9 +718,54 @@ commit** (lei E41).
   gaveta de era) ganham a seção "APOSENTADOS"; os atalhos do
   `craft-shot` são `W-p`/`W-S-p`.
 
+## 15 · F13 (1.0-132) — a coesão visual total (`Papirus-Dark`), a
+## limpeza profunda e a higiene do repositório
+
+A rodada de coesão e higiene (rig indisponível — tudo garantido pelos
+gates e pela dose). O `pkgrel` **131 → 132 NO MESMO commit** (lei E41).
+
+- **`Papirus-Dark` em toda a pilha**: os mestres `gtk-3.0/settings.ini`,
+  `gtk-4.0/settings.ini` e `qt6ct/qt6ct.conf` voltam ao `Papirus-Dark`
+  (a ida ao Adwaita da F12 reverte), coerentes com o §10 do `autostart`
+  (a libadwaita já vestia Papirus-Dark pelo gsettings); o
+  **`papirus-icon-theme` entra no `depends` do PKGBUILD** (e segue na
+  `packages.add` da ISO) — o tema nunca falta em NENHUM rig, a lição do
+  dump 1.0-108 (`Fallback Icon Theme (Oxygen) not found`) veste pela
+  garantia do pacote; o **greeter veste o Bibata do desktop**
+  (`99-elite.conf` CursorTheme=Bibata — zero cursor divergente do login
+  ao desktop). A migração nos rigs: o `elite-post-upgrade` renova os
+  fósseis de ícone dos homes (qt6ct + gtk-3.0/gtk-4.0) **só quando o
+  arquivo só difere do mestre pela linha do ícone** (backup
+  `.bak-elite-f13` — a personalização do dono é intocável) e o
+  `craft-rice` ganha os fósseis F12/GTK3/GTK4 na rede (o mestre novo
+  veste quem segura qualquer velha).
+- **A auditoria de coerência**: `gtk-theme-name` Catppuccin Mocha Mauve
+  nos dois INIs, `gtk-cursor-theme-name=Bibata`, o escuro
+  (`gtk-application-prefer-dark-theme=true`) e o layout À DIREITA (E151)
+  confirmados; `themerc-override` (mauve), swaync/swayosd/nwg-drawer e o
+  THEME_CSS do elite-core são CSS da casa (sem família de ícones); o
+  `QT_QPA_PLATFORMTHEME=qt6ct` segue no environment.
+- **A limpeza profunda**: a varredura de funções mortas nos bins shell
+  (`declaração × referência` sobre toda a casa) devolveu ZERO réus; os
+  `#[allow(dead_code)]` do Rust são o par gui/no-gui legítimo (o núcleo
+  std-only); as dependências dos `Cargo.toml` estão todas em uso; o
+  fóssil `BraveSoftware/Brave-Browser/Local State` do skel sai (o Brave
+  aposentou na E199; o patch do `elite-tune` segue para perfis velhos);
+  `[profile.release]` já calibrado (lto=fat, codegen-units=1,
+  strip=symbols, panic=abort — a calibragem E151 segue de pé).
+- **Otimização**: o §10 do `autostart` grava SÓ quando diverge (o `get`
+  barato evita o write de dconf a cada login — quatro sets por sessão
+  morrem); a "última dose" do `elite-status` com UM awk (o
+  `grep|tail|sed` encadeado morre); o `autostart` continua sem `sleep`
+  cego nenhum.
+- **Higiene**: `.gitignore` cobre os artefatos de ambiente e o token;
+  zero `.bak` versionado; a Test Suite roda a porteira inteira (todos os
+  bins e contratos) + os gates cargo; o Canal compila o PKGBUILD
+  (integridade). O `SCRIPTS.md` segue fiel (a pele GTK do craft-rice).
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 12
-(1.0-119 → 1.0-131). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 13
+(1.0-119 → 1.0-132). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

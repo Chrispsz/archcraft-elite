@@ -892,8 +892,10 @@ if (( STATUS )); then
   printf 'elite-system:    %s\n' "${es_ver:-ausente}"
   if [ -r /var/log/elite-update.log ]; then
     # F12 — a frase INTEIRA (o cut -c1-70 de era cortava 'nenhum snapshot'
-    # no meio — a certificação nunca trunca a voz da última dose)
-    last_dose="$( { grep -E 'canal: |manual: |sistema: ' /var/log/elite-update.log 2>/dev/null || true; } | tail -1 | sed 's/^\[[^]]*\] //')"
+    # no meio — a certificação nunca trunca a voz da última dose).
+    # F13 — UM ÚNICO awk no lugar do grep|tail|sed encadeado (UM fork em
+    # vez de TRÊS — o papel grande de dias de doses não custa mais nada)
+    last_dose="$(awk '/canal: |manual: |sistema: /{sub(/^\[[^]]*\] /,""); linha=$0} END{print linha}' /var/log/elite-update.log 2>/dev/null)"
     printf 'última dose:    %s\n' "${last_dose:-(nenhuma)}"
   fi
   npend="$( { pacman -Qu 2>/dev/null || true; } | wc -l)"
@@ -1603,7 +1605,7 @@ E70CODE
     # a MESMA agulha nas duas portas: autostart que já crava o escuro
     # está servido, o que falta ganha o bloco no fim)
     ASTF="$h/.config/labwc/autostart"
-    if [[ -f "$ASTF" ]] && ! grep -qF "color-scheme 'prefer-dark'" "$ASTF" 2>/dev/null; then
+    if [[ -f "$ASTF" ]] && ! grep -qF "color-scheme prefer-dark" "$ASTF" 2>/dev/null; then
       say "Sessão ($u): color-scheme prefer-dark → autostart (libadwaita/portal abrem escuros)"
       if (( ! DRY )); then
         backup "$ASTF"

@@ -71,7 +71,10 @@ jobs:
                    elite/airootfs/usr/local/bin/exo-open \
                    elite/airootfs/usr/local/bin/calamares-elite-log \
                    elite/airootfs/usr/lib/systemd/system-sleep/elite-* \
-                   elite/airootfs/etc/skel/.config/labwc/autostart; do
+                   elite/airootfs/etc/skel/.config/labwc/autostart \
+                   elite/airootfs/etc/profile.d/*.sh \
+                   tests/*.sh tests/phases/*.sh tests/hardware/run.sh \
+                   tests/session_smoke/run.sh tests/iso-qemu/run.sh; do
             shellcheck -S warning -x "$f" || rc=1
           done
           exit $rc

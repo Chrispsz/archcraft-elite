@@ -261,7 +261,7 @@ cura_autostart() {
     _ca_escuro=0
     if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] \
         && head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
-        && ! grep -qF "color-scheme 'prefer-dark'" "$_ca_f" 2>/dev/null; then
+        && ! grep -qF "color-scheme prefer-dark" "$_ca_f" 2>/dev/null; then
         _ca_escuro=1
         printf 'autostart: DOENTE — fóssil PRÉ-§10 (sem o bloco do tema escuro universal; os apps libadwaita nascem claros — a perícia do dump-119 C-3)\n'
     fi

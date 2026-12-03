@@ -484,7 +484,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 131 (elite-system 1.0-131 F12 — a consolidação e a limpeza: elite-status sem fósseis, net-mode com \\n, piso da voz no fallback zerado, qt6ct Adwaita, autostart/rc.xml/kde_settings limpos, brave-flags fora, craft-dump com GRUB/BOOT/KERNEL, SCRIPTS.md fiel — lei E41 no MESMO commit)" "$BS" 'pkgrel=131'
+file_has "build.sh: o pkgrel da dose é 132 (elite-system 1.0-132 F13 — a coesão visual total: Papirus-Dark em GTK3/GTK4/qt6ct/libadwaita/greeter com o pacote no depends; a migração dos fósseis nos homes; o §10 grava só quando diverge; o fóssil BraveSoftware fora; o awk único na última dose — lei E41 no MESMO commit)" "$BS" 'pkgrel=132'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1002,8 +1002,9 @@ file_has "lock: o conf mestre veste fade_on_empty = false (o campo não pisca)" 
 file_has "build.sh: o mestre polkit viaja no pacote (o cinto do post-upgrade)" "$BS" '/usr/local/share/elite/polkit/49-elite.rules'
 file_has "post-upgrade: o cinto entrega o 49-elite.rules (ausente nasce · divergente renova)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_PK49_SRC="/usr/local/share/elite/polkit/49-elite.rules"'
 file_has "post-upgrade: o cinto entrega com mode 0644 (a gramática do polkit)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'install -m644 "$_PK49_SRC" "$_PK49_DST"'
-file_has "gtk: o tema de ícones é o que a MÁQUINA garante (Adwaita no GTK3)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-icon-theme-name=Adwaita'
-file_has "gtk: o tema de ícones é o que a MÁQUINA garante (Adwaita no GTK4)" "$AIROOTFS/etc/skel/.config/gtk-4.0/settings.ini" 'gtk-icon-theme-name=Adwaita'
+file_has "gtk F13: a COESÃO VISUAL TOTAL — o Papirus-Dark no GTK3 (o pacote viaja no depends da dose)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-icon-theme-name=Papirus-Dark'
+file_has "gtk F13: a COESÃO VISUAL TOTAL — o Papirus-Dark no GTK4" "$AIROOTFS/etc/skel/.config/gtk-4.0/settings.ini" 'gtk-icon-theme-name=Papirus-Dark'
+file_hasnt "gtk F13: o Adwaita de era não volta aos mestres GTK" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-icon-theme-name=Adwaita'
 file_has "heal: o ícone GARANTIDO veste a AUSÊNCIA no home (a escolha do dono vence)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_gtk'
 file_has "heal: o guard do ícone só veste a linha AUSENTE (idempotente)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'gtk-icon-theme-name='
 # o craft-suspend espera o lock VIVO antes do freeze (a diretriz da dose):
@@ -1153,7 +1154,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F10: o depends da dose (a suíte da forma final — o resources e o firefox de [extra] na MESMA transação, SEM o gnome-disk-utility)" ".ci/build.sh" 'file-roller resources firefox)'
+file_has "pkg E200→F13: o depends da dose (a suíte da forma final — o firefox de [extra] e o papirus-icon-theme da coesão visual na MESMA transação)" ".ci/build.sh" 'file-roller resources firefox papirus-icon-theme)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1649,7 +1650,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F10: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'btrfs-assistant iwd ufw gufw file-roller resources firefox)'
+file_has "build E197→E200→F13: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -1685,8 +1686,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F12: o banner 1.0-131 (a dose viva no papel da barra — a consolidação e a limpeza)" "crates/craft-bar-rs/src/ui.rs" '1.0-131 F12 — a consolidação'
-file_has "bar F12: a VERSION da dose (1.0.131 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.131"'
+file_has "bar F13: o banner 1.0-132 (a dose viva no papel da barra — a coesão visual total)" "crates/craft-bar-rs/src/ui.rs" '1.0-132 F13 — a coesão visual total'
+file_has "bar F13: a VERSION da dose (1.0.132 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.132"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1760,7 +1761,8 @@ file_has "build E201 F1: o sha256 do tarball pinado (o determinismo da Política
 file_has "build E201 F1: a GUARDA ALTA do pin (divergiu o tarball, a build MORRE com o réu nomeado)" ".ci/build.sh" 'política A — o tarball do iwgtk divergiu do pin'
 file_has "build E201 F1: o sha256sums= do PKGBUILD do iwgtk (o mesmo selo dos bytes exatos)" ".ci/build.sh" "sha256sums=('84a82dc730fe536034a65d148840e975c1353f4114db527439170ff410583d31')"
 file_has "build E201 F1: o iwgtk compila no prefix /usr (a lição E198 T1 do endereço de comunidade)" ".ci/build.sh" 'meson setup build --prefix=/usr'
-file_has "build E201 F1/E201-b: o cinto do canal veste as deps do pin (qrencode + scdoc — a lei E75.1 no belt; o yay é AUR-only, FORA do belt do container Arch)" ".ci/build.sh" 'firefox qrencode scdoc'
+file_has "build E201 F1/E201-b: o cinto do canal veste as deps do pin (qrencode + scdoc — a lei E75.1 no belt; o yay é AUR-only, FORA do belt do container Arch)" ".ci/build.sh" 'firefox papirus-icon-theme qrencode scdoc'
+file_has "build F13: o cinto dos DOIS ramos veste o papirus-icon-theme (o depends= novo e a lei E75.1)" ".ci/build.sh" 'resources firefox papirus-icon-theme qrencode' 
 file_has "build E201-b: o depends do iwgtk veste o NOME Arch da lib (qrencode — o pacote [extra] que fornece o libqrencode.pc)" ".ci/build.sh" 'depends=(gtk4 qrencode iwd)'
 file_hasnt "build E201-b: o depends= do pacote único NÃO exige o yay (AUR/[cachyos]-only — a run 299 morreu nele; o RIG o recebe pelo packages.add)" ".ci/build.sh" 'firefox yay)'
 if grep -qE '^iwgtk$' "elite/packages.add" 2>/dev/null; then
@@ -1962,10 +1964,11 @@ file_has "dose F2: o foot AMOLED re-vestido do MESTRE DO PACOTE (o /etc/skel do 
 file_has "dose F2: a decapitação curada NA DOSE (backup único + re-veste — duas portas, um veredito)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'foot/foot.ini DECAPITADO curado na dose'
 # (c) C-3 — o §10 completo no mestre, o heal renovando o fóssil, o 8d
 #     com o bus DESCOBERTO
-file_has "autostart F2: o §10 com o color-scheme prefer-dark (a libadwaita escura — a chave mestra)" "elite/airootfs/etc/skel/.config/labwc/autostart" "color-scheme 'prefer-dark'"
-file_has "autostart F2: o §10 com o gtk-theme Catppuccin (o espelho do settings.ini)" "elite/airootfs/etc/skel/.config/labwc/autostart" "gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark'"
-file_has "autostart F2: o §10 com o icon-theme Papirus-Dark (a família do rice nos apps libadwaita)" "elite/airootfs/etc/skel/.config/labwc/autostart" "icon-theme 'Papirus-Dark'"
-file_has "autostart F2: o §10 com o cursor-theme Bibata (o mesmo ponteiro dos settings.ini)" "elite/airootfs/etc/skel/.config/labwc/autostart" "cursor-theme 'Bibata'"
+file_has "autostart F2: o §10 com o color-scheme prefer-dark (a libadwaita escura — a chave mestra)" "elite/airootfs/etc/skel/.config/labwc/autostart" "color-scheme prefer-dark"
+file_has "autostart F13: o §10 grava SÓ quando diverge (o get barato evita o write de dconf a cada login)" "elite/airootfs/etc/skel/.config/labwc/autostart" "grava SÓ quando diverge"
+file_has "autostart F2: o §10 com o gtk-theme Catppuccin (o espelho do settings.ini)" "elite/airootfs/etc/skel/.config/labwc/autostart" "gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark"
+file_has "autostart F2: o §10 com o icon-theme Papirus-Dark (a família do rice nos apps libadwaita)" "elite/airootfs/etc/skel/.config/labwc/autostart" "icon-theme Papirus-Dark"
+file_has "autostart F2: o §10 com o cursor-theme Bibata (o mesmo ponteiro dos settings.ini e do greeter — F13)" "elite/airootfs/etc/skel/.config/labwc/autostart" "cursor-theme Bibata"
 file_has "heal F2: o juízo do fóssil PRÉ-§10 (a casa sem o bloco do escuro RECONSTRÓI do mestre — o dump-119 fotografou o libadwaita claro)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'fóssil PRÉ-§10'
 file_has "heal F2: o veredito EM ORDEM exige o §10 (a régua do heal fala do bloco do escuro no lugar)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" '§10 do escuro no lugar'
 file_has "tune F2: o gate 8c veste o MARCADOR SEMÂNTICO (a mesma agulha do heal — o comentário de era apõe bloco duplicado)" "$AIROOTFS/usr/local/bin/elite-tune" 'grep -qF "color-scheme'
@@ -2501,7 +2504,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F12: o pkgrel=131 da dose (130→131 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=131'
+file_has "build F13: o pkgrel=132 da dose (131→132 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=132'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2590,7 +2593,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F12: o pkgrel=131 da dose (130→131 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=131'
+file_has "build F13: o pkgrel=132 da dose (131→132 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=132'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2670,10 +2673,12 @@ file_has "audio F12: o default da última rodada (a prova da troca de dono)" "cr
 file_has "audio F12: o mudo sai junto do piso" "crates/elite-daemon/src/audio.rs" '"set-sink-mute", sink, "0"'
 file_has "audio F12: o piso só na troca de dono (a mão do dono no zero é a lei)" "crates/elite-daemon/src/audio.rs" 'dflt_antes == Some(dflt)'
 # (d) o ícone do Qt6 alinhado ao GTK
-file_has "qt6ct F12: o icon_theme=Adwaita (o MESMO dos settings.ini GTK)" "$AIROOTFS/usr/local/share/elite/qt6ct/qt6ct.conf" 'icon_theme=Adwaita'
-file_hasnt "qt6ct F12: o Papirus-Dark de era não volta ao mestre" "$AIROOTFS/usr/local/share/elite/qt6ct/qt6ct.conf" 'icon_theme=Papirus-Dark'
+file_has "qt6ct F13: a COESÃO VISUAL TOTAL — o Papirus-Dark no Qt6 (o MESMO dos settings.ini GTK e do §10 da libadwaita)" "$AIROOTFS/usr/local/share/elite/qt6ct/qt6ct.conf" 'icon_theme=Papirus-Dark'
+file_hasnt "qt6ct F13: o Adwaita da F12 não volta ao mestre" "$AIROOTFS/usr/local/share/elite/qt6ct/qt6ct.conf" 'icon_theme=Adwaita'
 file_has "post F12: o fóssil Papirus-Dark dos homes RENOVA com backup (só quando o arquivo só difere por essa linha)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-f12'
-file_has "gtk: o icon-theme Adwaita do GTK3 (a régua que o Qt6 segue)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-icon-theme-name=Adwaita'
+file_has "qt6ct F13: o post-upgrade renova o fóssil de ícone (Adwaita da F12 e Papirus de era — só quando só difere por essa linha)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'icon_theme=(Adwaita|Papirus-Dark)'
+file_has "gtk F13: o post-upgrade renova o fóssil do settings.ini GTK (a mesma régua do qt6ct)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gtk-icon-theme-name=(Adwaita|Papirus-Dark)'
+file_has "qt6ct F13: os fósseis da F12/GTK3/GTK4 entraram na rede do craft-rice" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 # (e) a limpeza dos fósseis
 file_has "post F12: o comentário órfão do swaync sai do autostart (backup ao lado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o comentário órfão do swaync saiu'
 file_has "post F12: o [Autologin] do live sai do kde_settings.conf do rig (liveuser ausente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'User=liveuser) SAIU do kde_settings.conf'
@@ -2709,6 +2714,42 @@ file_hasnt "docs F12: o item inexistente 'Verificar atualizações' no menu não
 # (i) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F12: o FORMA-FINAL.md consolida a frente 12" "docs/FORMA-FINAL.md" 'F12 (1.0-131)'
 file_exists "forma F12: o release 1.0-131.md registra a dose" "docs/releases/1.0-131.md"
+
+# ══ F13 (1.0-132 · Frente 13) — A COESÃO VISUAL TOTAL E A LIMPEZA      ══
+
+# (a) O PAPIRUS-DARK EM TODA A PILHA
+for _f13_p in "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" "$AIROOTFS/etc/skel/.config/gtk-4.0/settings.ini" "$AIROOTFS/usr/local/share/elite/qt6ct/qt6ct.conf"; do
+    file_has "coesão F13: Papirus-Dark em $_f13_p" "$_f13_p" 'Papirus-Dark'
+    file_hasnt "coesão F13: nenhum Adwaita residual em $_f13_p" "$_f13_p" 'icon_theme=Adwaita'
+done
+unset _f13_p
+file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
+file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
+file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
+file_has "build F13: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig)" ".ci/build.sh" 'resources firefox papirus-icon-theme)'
+file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
+
+# (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
+file_has "post F13: o qt6ct dos homes renova para Papirus-Dark (só quando só difere a linha do ícone)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'icon_theme=(Adwaita|Papirus-Dark)'
+file_has "post F13: os settings.ini GTK dos homes renovam idem (backup .bak-elite-f13)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gtk-icon-theme-name=(Adwaita|Papirus-Dark)'
+file_hasnt "post F13: a migração reversa da F12 (Papirus→Adwaita) não volta" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'RENOVOU para Adwaita'
+
+# (c) A AUDITORIA DE COERÊNCIA
+file_has "gtk: o cursor Bibata no GTK3 (o MESMO do greeter e do XCURSOR_THEME)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-cursor-theme-name=Bibata'
+file_has "gtk: o escuro por padrão (prefer-dark no GTK3)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-application-prefer-dark-theme=true'
+file_has "gtk: o escuro por padrão (idem GTK4)" "$AIROOTFS/etc/skel/.config/gtk-4.0/settings.ini" 'gtk-application-prefer-dark-theme=true'
+file_has "gtk: o layout À DIREITA no GTK3 (a lei E151)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-decoration-layout=:minimize,maximize,close'
+file_has "greeter: o tema elite segue dono da chave Current" "$AIROOTFS/etc/sddm.conf.d/elite.conf" 'Current=elite'
+file_has "greeter: o Wayland puro segue lei do 10-" "$AIROOTFS/etc/sddm.conf.d/10-elite-wayland.conf" 'DisplayServer=wayland'
+
+# (d) A LIMPEZA PROFUNDA (dead code e fósseis de árvore)
+file_absent "árvore F13: o BraveSoftware do skel MORREU (o Brave aposentou na E199 — nenhum skel de navegador morto)" "$AIROOTFS/etc/skel/.config/BraveSoftware/Brave-Browser/Local State"
+file_has "status F13: a última dose com UM awk (o grep|tail|sed encadeado morreu)" "$AIROOTFS/usr/local/bin/elite-tune" "awk '/canal: |manual: |sistema: /"
+file_has "autostart F13: o §10 grava SÓ quando diverge" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'grava SÓ quando diverge'
+
+# (e) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F13: o FORMA-FINAL.md consolida a frente 13" "docs/FORMA-FINAL.md" 'F13 (1.0-132)'
+file_exists "forma F13: o release 1.0-132.md registra a dose" "docs/releases/1.0-132.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

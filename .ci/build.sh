@@ -65,6 +65,10 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # build externo é o iwgtk pinado da Política A, parido ANTES na
     # própria fila; o yay do RIG é cidadão do packages.add pelo
     # [cachyos] do mirrorlist — o belt do container Arch NUNCA o veste).
+    # F13 (1.0-132) — O PAPIRUS-ICON-THEME NO CINTO DOS DOIS RAMOS (a
+    # coesão visual total: o tema entrou no depends= do pacote único e a
+    # lei E75.1 veste — o makepkg do container confere contra o AMBIENTE
+    # de build, cada nome do depends= veste o belt ANTES)
     # E201-b — A CURA DO CANAL (a run 299 provou na carne a lição E75.1
     # de novo: o container archlinux:base-devel só resolve [core]/[extra]/
     # [multilib] — o yay é AUR/[cachyos]-ONLY e o NOME da lib do QR no
@@ -81,7 +85,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
-        resources firefox qrencode scdoc
+        resources firefox papirus-icon-theme qrencode scdoc
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
@@ -89,7 +93,7 @@ else
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
-        resources firefox qrencode scdoc \
+        resources firefox papirus-icon-theme qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
 
@@ -3725,7 +3729,15 @@ pkgver=1.0
 #      craft-dump --full com a seção GRUB/BOOT/KERNEL (a lacuna do
 #      dump-130) e o SCRIPTS.md fiel à 1.0-131.
 #      O pkgrel 130→131 NO MESMO COMMIT (lei E41).
-pkgrel=131
+# F13 (1.0-132 · Frente 13) — A COESÃO VISUAL TOTAL E A LIMPEZA PROFUNDA:
+#      Papirus-Dark em TODA a pilha (GTK3/GTK4/qt6ct/libadwaita/greeter —
+#      o papirus-icon-theme vira DEPENDS da dose; os fósseis Adwaita da
+#      F12 renovam nos homes pelo post-upgrade SÓ-quando-só-difere-a-linha
+#      e pela rede de fósseis do craft-rice); o cursor Bibata do greeter
+#      (o MESMO do desktop); o §10 do autostart grava SÓ quando diverge;
+#      o fóssil BraveSoftware do skel fora; o awk único na última dose do
+#      elite-status. O pkgrel 131→132 NO MESMO COMMIT (lei E41).
+pkgrel=132
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3770,7 +3782,7 @@ license=(GPL3)
 # diretriz da frente 5: o rig sem impressora não carrega ~400 MB na
 # dose — a instalação é sob demanda pela FORMA-FINAL §3; a MIGRAÇÃO dos
 # rigs de era veste pela whitelist do elite-post-transaction)
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)

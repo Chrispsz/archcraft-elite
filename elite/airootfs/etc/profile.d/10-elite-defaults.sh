@@ -1,3 +1,6 @@
+#!/bin/sh
+# (o shebang F13: o shellcheck 0.11 exige alvo declarado — o arquivo é SOURCED
+# pelo perfil; a linha é inerte para o source)
 # ═══════════════════════════════════════════════════════════════════════════
 # Archcraft ELITE · 10-elite-defaults.sh — OS APPS PADRÃO COMO VARIÁVEIS
 # (E103 — a abstração XDG da missão do dono)
