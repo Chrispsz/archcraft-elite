@@ -657,9 +657,70 @@ portas duplicadas e o `craft-dump` nunca mais despeja binário. O
   `dump-129-profundo.txt` (26.584 linhas com `IHDR`/`IDAT` e 1.697
   linhas do `bars.log`) é o último do tipo.
 
+## 14 · F12 (1.0-131) — a consolidação e a limpeza: status sem fósseis,
+## o fallback do áudio, o ícone do Qt6, os fósseis do Brave e o dump
+## que nunca corta
+
+A rodada de consolidação depois do dump-130: cada achado do papel vira
+correção cirúrgica em UM commit. O `pkgrel` **130 → 131 NO MESMO
+commit** (lei E41).
+
+- **`elite-tune --status` sem fósseis**: as "Verificações manuais" nomeiam
+  o `resources` (o `btop` saiu na F7); cada serviço imprime UMA linha (a
+  saída do `systemctl is-active` é capturada — o `|| echo inactive` de era
+  ecoava um segundo `inactive`); a "última dose" sai inteira (o
+  `cut -c1-70` morreu).
+- **`net-mode` com `\n` no fim**: o `~/.config/elite/net-mode` da casa
+  nascia `ethernet` sem quebra (o `cat` colava o prompt; o parse já
+  tolerava).
+- **O fallback do áudio (a prova do dump-130)**: o `Default Configured
+  Devices` do WirePlumber nomeava o rádio Bluetooth desconectado
+  (`bluez_output.ED_25…` — a escolha persistida DELE, correta: o rádio que
+  volta reentra sozinho) e o PipeWire derrubou o trono para a analógica
+  SEM passar pelo `Trocar` da casa — o piso da voz E140 só vestia em
+  TROCA, e a analógica ficou `[vol: 0.00]`. Nenhum arquivo-mestre da casa
+  carrega ID de dispositivo (auditado: `bluez_output.*` só aparece como
+  PADRÃO de classe). A cura `julga_piso_fallback`: quando o default TROCA
+  de dono (o rádio saiu; o boot nasceu sem ele) e quem herdou o trono é a
+  analógica/fone no zero OU muda, a casa veste 40% + sem mudo — só na
+  troca de dono (a mão do dono no zero é a lei).
+- **O `playerctld` (decisão F10 mantida)**: o nome continua listado como
+  `(activatable)` porque o `.service` é do pacote `playerctl` (a lista
+  vem dos arquivos, não dos processos); com `Exec=/usr/bin/false` a
+  ativação falha rápido, sem processo e sem unidade — o daemon nunca o
+  chama (ignorado por nome). O ruído só existe para quem chama o nome à
+  mão (`busctl call`), e é a prova de que a porta está fechada.
+- **O ícone do Qt6 alinhado ao GTK**: `qt6ct.conf` com
+  `icon_theme=Adwaita` (o `gtk-icon-theme-name` dos `settings.ini`); o
+  fóssil `Papirus-Dark` dos homes renova com backup só quando o arquivo
+  só difere do mestre por essa linha.
+- **A limpeza de fósseis**: o comentário órfão do swaync sai do
+  `autostart` dos rigs (o spawn vive no `elite-daemon session`); o
+  `rc.xml` fica fiel às tags ativas (os comentários de era sobre a chave
+  `decoration` e a regra universal saem — fóssil 1.0-130 na rede do
+  `craft-rice`); o cabeçalho do `theme.conf` do SDDM fala o greeter
+  Wayland/labwc; o bloco `[Autologin] User=liveuser` SAI do
+  `kde_settings.conf` dos rigs (o mestre da ISO o mantém — o live
+  precisa dele); o `brave-flags.conf` sai da árvore, do PKGBUILD e dos
+  rigs (o Brave aposentou na E199).
+- **O `craft-dump --full` nunca corta**: a seção **8b. GRUB, BOOT E
+  KERNEL** (a lacuna que o dump ad-hoc do dono deixou — o `head
+  /boot/grub/grub.cfg` sem root) entra no consolidado: cmdline,
+  `/etc/default/grub`, o castelo do tema, o `modules-load`, o sysctl e o
+  `mkinitcpio`; o `grub.cfg` root-only é NOMEADO (com a dica do
+  `pkexec`), nunca um erro calado.
+- **O `SCRIPTS.md` fiel à 1.0-131**: os bins ativos ausentes
+  (`elite-daemon`, `craft-root-gui`, `craft-suspend`, `elite-abre-rede`,
+  `elite-heal-sessao`, `craft-pick`, `craft-bar-rs`, `elite-dose`,
+  `elite-clean`, `elite-power`, `elite-acpi-wakeup`, `elite-root-gui`)
+  entram no índice e nas seções; os aposentados (craft-bars,
+  craft-connect, craft-audio, craft-menu, o player, o power menu, a
+  gaveta de era) ganham a seção "APOSENTADOS"; os atalhos do
+  `craft-shot` são `W-p`/`W-S-p`.
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 11
-(1.0-119 → 1.0-130). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 12
+(1.0-119 → 1.0-131). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

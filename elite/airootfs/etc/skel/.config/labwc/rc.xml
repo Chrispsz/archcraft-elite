@@ -72,19 +72,11 @@
 <labwc_config>
 
   <core>
-    <!-- F4 (1.0-123) → F10 (1.0-129) — A DECORAÇÃO É NEGOCIADA, NUNCA
-         FORÇADA (a diretriz da frente 10: "manter apenas a negociação
-         padrão xdg-decoration sem forçar SSD em apps CSD"). O par de era
-         (a chave `decoration` do core valendo "server" + a windowRule
-         universal com serverDecoration=yes) FORÇAVA a moldura do
-         compositor em TODO cliente — inclusive nos apps CSD de verdade
-         (Firefox, GTK4/libadwaita), que negociam CSD pelo
-         xdg-decoration e recebiam uma ordem contrária à própria janela.
-         Hoje vale o DEFAULT do labwc: quem negocia SSD recebe SSD, quem
-         desenha a própria moldura (CSD) é respeitado; os clientes
-         X11/Proton seguem com a regra explícita deles nas windowRules
-         (eles não negociam nada). A migração dos rigs vivos APOSENTA o
-         par de era pelo elite-heal-sessao (cura_decoracao_negociada). -->
+    <!-- A DECORAÇÃO É NEGOCIADA (F10/F11 — nenhuma chave do core a
+         força): vale o default do labwc — quem negocia SSD pelo
+         xdg-decoration recebe SSD, quem desenha a própria moldura (CSD)
+         é respeitado; os clientes X11/Proton declaram a deles nas
+         windowRules. -->
     <!-- Gaps entre janelas/bordas (novo no labwc vs Openbox do criador) -->
     <gap>10</gap>
     <!-- VRR/FreeSync quando o monitor suportar (RX 7600 + FreeSync) -->
@@ -724,16 +716,12 @@
   </libinput>
 
   <windowRules>
-    <!-- F10 (1.0-129) — A REGRA UNIVERSAL DE ERA MORREU (a higiene de
-         regras da frente 10: a windowRule sem identifier que cravava
-         serverDecoration=yes em TODA janela era a ordem que desrespeitava
-         a negociação xdg-decoration dos apps CSD — a moldura agora é
-         NEGOCIADA pelo default do labwc, sem regra). O que FICA é só o
-         que não negocia: os clientes X11/Proton (abaixo) e as ações de
-         primeiro mapa. App que precise de regra própria: escreva DEPOIS
-         destas (last-match-wins — o man: "later config entries have
-         higher priority") e tire o marcador do cabeçalho: o arquivo vira
-         personalizado e a casa nunca mais o renova. -->
+    <!-- As regras da casa: as ações de primeiro mapa (abaixo) e os
+         clientes X11/Proton (eles não negociam xdg-decoration). App que
+         precise de regra própria: escreva DEPOIS destas (last-match-wins
+         — o man: "later config entries have higher priority") e tire o
+         marcador do cabeçalho: o arquivo vira personalizado e a casa
+         nunca mais o renova. -->
     <!-- E70/E123 — A ÁREA SE ORGANIZA NO LANÇAMENTO: o navegador e o Code
          nascem maximizados por AÇÃO no primeiro mapa (o man lista as
          propriedades da windowRule e maximized não está nelas · maximized

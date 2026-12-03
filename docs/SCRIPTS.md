@@ -4,9 +4,12 @@ Formato: **o quê faz / como rodar / como reverter / dependências**.
 
 ## Índice completo (E36 — todo binário vivo tem linha aqui)
 
-O detalhado mora nas seções abaixo; o índice cobre TODOS os vivos (a promessa
-"uso de cada script" do README era falsa com ~15 seções para 41 peças — E36
-a tornou verdade: 39 bins + scripts de repo; o craft-compress morreu com honra na E72 — ordem do dono; os 3 bins do protocolo E74 (optimize/drivers/ferramentas) entraram depois; o elite-gparted é o E95).
+O detalhado mora nas seções abaixo; o índice cobre TODOS os vivos da **1.0-131**
+(F12): os bins Rust da esteira (`elite-daemon`, `craft-bar-rs`, `craft-dock-rs`,
+`craft-dump`, `craft-update`, `craft-clean`, `craft-help`, `craft-pick`,
+`craft-audit`), os bins shell de `/usr/local/bin` e os scripts do repo. Os
+aposentados (craft-bars, craft-connect, craft-audio, craft-menu, o player, o
+power menu Python etc.) têm a seção "APOSENTADOS" no fim — história, não uso.
 
 | Peça | Papel em uma linha |
 |---|---|
@@ -26,39 +29,41 @@ a tornou verdade: 39 bins + scripts de repo; o craft-compress morreu com honra n
 | `calamares-elite-log` | wrapper do Calamares — log silencioso + cópia para /var/log |
 | `craft-appimage` | o canto do AppImage (E97; CLI desde a E109 — o ITEM do botão direito saiu pela ordem do dono: 'menus de comando não são pacote realmente instalado'; os gerenciadores reais, Gear Lever no Flathub, ficam como candidato QUANDO o dono ratificar): REGISTRA o .AppImage baixado no menu da casa — extrai o .desktop e o ícone DE DENTRO do próprio arquivo (`--appimage-extract`), gera `~/.local/share/applications/appimage-<nome>.desktop` apontando para o ARQUIVO ORIGINAL e o fuzzel/dock/drawer passam a enxergá-lo; sem argumento abre o SELETOR (zenity), `menu` é a porta do item 'AppImages…' (registrar/remover/ver com desfecho na tela), `--list`/`--remove` gerenciam; sem daemon, sem AUR (a decisão contra o appimagelauncher: um verbo da casa para o que 30 linhas resolvem) |
 | `craft-apps` | a gaveta de aplicativos COM MEMÓRIA (1.0-94 — o relato do dono da 1.0-93: só abria pelo menu/botão direito): um CLI de UM tiro (zero residente) que MATA a gaveta nwg-drawer viva do dono (comm no /proc + cerca de uid) ou ABRE uma nova com as flags da casa (setsid, stderr no /dev/null); W-d e Super sozinhas viram toggle — apertar de novo FECHA; o botão Aplicativos da barra alterna igual e o ESC segue valendo dentro da gaveta (três portas de fecho) |
-| `craft-audio` | a CENTRAL RÁPIDA DE ÁUDIO E MICROFONE (E138 — a ordem do dono, dump v2.13): seletor instantâneo de Saídas (Sinks) e Entradas (Sources) pelo craft-menu com o ● do padrão, volume e mudo no submenu DO dispositivo (toques em sequência, sem reabrir) e o botão direto do mixer completo (pavucontrol — roteamento por app e ajustes avançados); `--input` abre na visão de microfones (o atalho do indicador de mic da topbar); W-a é a porta do teclado (o TUI pulsemixer saiu do fluxo padrão — fim de TUI); o roteador automático `craft-audio-route` segue por evento e nunca briga com a escolha manual |
-| `craft-audio-route` | roteamento automático de áudio (fone pluga, som troca; classe microfone EN+pt nunca é default) |
-| `craft-bars` | supervisor da sessão (waybar, dock, toplevel, idle, áudio, swaync, udiskie, polkit) + forense `bars.log` |
 | `craft-bat` | resumo de bateria via /sys (clique no módulo da barra) |
-| `craft-bgapps` | menu de apps em 2º plano (o botão que só existe quando há o que encerrar) |
 | `craft-clean` | manutenção: cache de pacman, órfãos, journal vacuum · E109: O PAPEL DA LIMPEZA (`~/.cache/elite/clean.log` família E36 — cada passo deixa o veredito nomeado; a denúncia 'limpeza do sistema também não funciona' morreu sem log para julgar) |
-| `craft-connect` | central de rede PT-BR (Wi-Fi, cabo, Bluetooth, salvas) sob o botão de rede; E36: senha mascarada (zenity) + linha de BT só com adaptador |
 | `craft-dock` | toggle/reload da dock via SIGUSR (âncora — não mata editor alheio) |
+| `elite-daemon` | O ORQUESTRADOR ÚNICO da sessão (2.0): `elite-daemon session &` é o único lançador do `autostart` — sobe o `bus.sock` ANTES das superfícies (`craft-bar-rs`, `craft-dock-rs`), o cliente Wayland nativo (janelas/mesas/vigília/trava), o MPRIS2, o áudio (roteamento de sinks por evento), a rede (iwd/networkd), o Bluetooth, o automount UDisks2, o logind (sono/unlock) e o wake-guard; também é o CLI do fio: `elite-daemon desk <n|left|right|…>` (os binds W-1..4, W-[ e W-]), `game status|on|off|toggle`, `mpris`, `supervise`; o `craft-doctor` é o argv0 dele (symlink) |
+| `craft-bar-rs` | a top bar nativa em Rust (GTK4 + layer-shell): relógio, módulo de rede (esquerdo `elite-abre-rede`, direito liga/desliga o meio ativo, scroll troca `net-mode`), Bluetooth, mídia (a pílula MPRIS2 com LKG/destravamento), volume/mic em assentos próprios, o ⏻ (Sessão/Auto-suspensão/Sair) e a agenda; todo o estado vem PELO PUSH do `bus.sock` (zero pollers) |
+| `craft-root-gui` | o LANÇADOR ÚNICO de GUIs root (E192): `craft-root-gui <cmd>` pede a senha UMA vez (pkexec) e veste o root com o display da sessão viva (Wayland + XWayland via `xhost +si:localuser:root` SOB DEMANDA); o `gparted.desktop` da casa e o item "Discos" do `menu.xml` chamam `craft-root-gui gparted`; o `elite-gparted`/`elite-root-gui` são as pontes finas de era para o mesmo mecanismo |
+| `craft-suspend` | trava a tela e SÓ ENTÃO suspende (`systemctl suspend -i` — atravessa inibidor nenhum): espera o lock do `craft-lock` MAPEAR antes do freeze (o dono nunca acorda em tela preta); porta do menu Sessão, do "Suspender agora" do `craft-idle` e do `craft-logout` |
+| `elite-abre-rede` | a PORTA ÚNICA da rede (E195 T2/E201): abre o gerenciador da casa — `iwgtk` (a GUI do iwd, pinada no [elite-local]); sem ele cai no `iwctl` num foot; W-n |
+| `elite-heal-sessao` | o MÉDICO da sessão por uid: cura `autostart` (um único lançador `elite-daemon session`, sintaxe sã, zero spawn fóssil), `menu.xml` e `rc.xml` (parse, a decoração NEGOCIADA da F10 — `cura_decoracao_negociada` aposenta o SSD forçado de era), o polkit único, o daemon único (flock E30); chamado pelo `elite-post-upgrade` para cada home vivo |
+| `craft-pick` | o SELETOR NATIVO das camadas (GTK4, `craft-pick -T "título"` lê as opções do stdin e devolve a escolhida): a janela do `craft-idle menu` (o card do sono sem rolagem — F10), do `craft-game menu`, do clipboard (W-v) e do `craft-flatpak`; lista curta (≤ 8) nasce com altura natural, sem scrollbar |
+| `craft-doctor` | o DIAGNÓSTICO EM 1 COMANDO (1.0-107.2 — o elo symlink do `elite-daemon`: o argv0 decide a porta): confere a sessão viva (bus.sock, WAYLAND_DISPLAY no D-Bus, labwc, socket do compositor, supervisão, inibidores) e diz o que fazer em cada réu |
+| `elite-dose` | a DOSE da casa (`craft-update --adotar` é a porta): adota as âncoras (firefox, yay, flatpak, lxqt-policykit…), as lojas (Bazaar + Gear Lever; o Warehouse é DESINSTALADO — F10), o Flathub e a higiene dos runtimes órfãos; best-effort, nunca bloqueia a transação |
+| `elite-clean` | a LIMPEZA da casa (o motor do `craft-clean`): paccache, journal vacuum, links quebrados, caches dos navegadores vivos e a RAM (`drop_caches` + `compact_memory` — o ganho MiB no resumo, F8); `--auto-safe` é o modo sem prompts do `craft-clean` |
+| `elite-power` | o plano de energia por MODO multi-hardware (F9): `elite-power modo jogo|performance|balanceado|economia` veste AMD (DPPM/EPP), Intel (min→boost com save/restore) e NVIDIA (`-pm`) num gesto; o `craft-game`/o daemon chamam o verbo `modo` |
+| `elite-acpi-wakeup` | a POLÍTICA DE QUEM ACORDA a máquina (1.0-108): todo o USB dorme; despertar só power/sleep/PS2K/LID — desarma os gatilhos espúrios (GPP0/GPP8/XHC…) no boot pela unit `elite-acpi-wakeup.service` |
+| `elite-root-gui` | o braço raiz do `craft-root-gui` (o pkexec chama ESTE bin como root): descobre o display e executa o alvo — mesma escola do `elite-gparted` |
 | `craft-doctor` | 1.0-107.2 — O DIAGNÓSTICO EM 1 COMANDO (o elo symlink do `elite-daemon`: o argv0 decide a porta — mesmo binário, zero bloat): julga os invariantes vitais da máquina real em <50ms — o ambiente Wayland no D-Bus (`WAYLAND_DISPLAY`/`XDG_CURRENT_DESKTOP` no systemd do usuário), o `bus.sock` (handshake com o teto da fundação), o agente Polkit ativo (leitura de `/proc` comm, zero fork), o dono único de `org.freedesktop.Notifications`, a tabela `/proc/acpi/wakeup` (família espúria dormindo, `PWRB`/`SLPB`/`PBTN`/`PS2K`/`LID` armados), o default do PipeWire (nunca `auto_null`) e o estado do gamemoded (informativo — sob demanda); o relatório nomeia O réu (`✓`/`✗` + nota honesta), exit 0 = saúde inteira, 1 = invariante quebrado; `elite-daemon doctor` é a mesma porta |
-| `craft-dock-rs` | a dock NATIVA em Rust (E134 — GTK4 + gtk4-layer-shell, o corpo PyGObject `craft-dock-gui` foi aposentado): pins .desktop, dinâmicos por app, fecho no meio; E36: fecho nunca casa por título; E53: janela SEM .desktop (AppImage de fábrica) vira botão raw — foco/cicla/fecha por id de verdade e o ícone honesto (cadeia E130/E132/E133: tema → Gear Lever → cache sha256 → .DirIcon → caches de jogo Steam/Lutris/Hydra → extrator PE/ICO do .exe); E54: esquerdo foca/abre (raw reabre pelo argv[0] provado no /proc) · meio encerra · direito nova sessão (os field codes %f/%U saem do Exec antes de lançar — E134); E89: o clique no app FOCADO MINIMIZA (toggle MIN por id) e todo foco/abertura encerra a gaveta aberta; E134: casamento '_'=='-' (hydra_plus ↔ hydra-plus — pin + aberto em UM só ícone) e SINCRONIZAÇÃO IMEDIATA com o snapshot do craft-toplevel (o indicador preso após fechar janelas transitórias morreu) |
+| `craft-dock-rs` | a dock NATIVA em Rust (E134 → F11): GTK4 + gtk4-layer-shell, pins `.desktop` (`~/.config/elite/dock-pins`), botões dinâmicos/raw do snapshot do `bus.sock`, indicador e clique por MESA ATIVA (a presença é a do protocolo `output_enter`/`output_leave` por toplevel_id — F11; app só em outra mesa = clique LANÇA nova janela, nunca `activate` cross-mesa), dedup canônica `app_id`↔desktop-id (F10), o meio encerra e o direito abre nova instância; o foco é o verbo `Activate` do `elite-daemon` pelo fio (zero `wlrctl`) |
 | `craft-display` | E89 — A TELA QUE LEMBRA: persistência de modo/Hz/posição/escala/adaptive-sync em `~/.config/elite/displays.conf`; `apply` (autostart — o arranjo salvo nasce aplicado, com espera pelos outputs), `watch` (a mudança estável do dono grava sozinha, feita por QUALQUER porta), `save` (fotografa o AGORA), `status` (salvo vs atual + o stamp da sessão) e o menu fuzzel com TODOS os modos do EDID (aplicado+salvo no mesmo clique; a porta avançada é o wdisplays, um item de distância) | · E105: o stamp não é fé — conf ≠ realidade estável (~30s) = REAPLICA o arranjo salvo (o mode1 reset do resume devolvia o rig a 60 Hz com o conf em 200 Hz e o watch calado) | · E107: a aplicadora é PURA e a máquina de estados mora SÓ no do_apply — o retry RETENTA de verdade (o contador anda até o teto de 6; a v2.11.4 anunciava 'RE-TENTANDO (1/6)' e recusava dentro, o eco duplo de 5s no papel e o rig a 60 Hz); o save RECUSA estado sem a marca de modo atual (nada de 'mode:-' no conf — o lixo que matava o 200 Hz salvo) e o watch SÓ grava com o apply da sessão assentado (o default do boot não é escolha)
-| `craft-drawer` | Launchpad (nwg-drawer) — W-d · v1.7 (E98): o toggle que mata ESPERA a morte (o pkill assíncrono reabria a gaveta no clique-eco), o TÚMULO de 600ms engole o eco do fechamento e o CÃO DE GUARDA encerra a gaveta presa aos 300s (pid+comm provado) |
 | `craft-dump` | perícia completa em um arquivo (`--upload` = termbin PÚBLICO, avisado desde o E36) · v2.7 (E90, área 4): o randr INTEIRO (teto 140 — o teto 30 cortava o 200 Hz do papel), WOL/ethtool + PME na caça ao despertar, displays.conf + `craft-display status` na seção 7, os coredumps do toplevel na seção 6 (o réu dos delays da dock) e o relato do elite-resume-usb na seção 10 · v2.8 (E98, seção 12): A DOSE NO PAPEL — tail do elite-update.log + as linhas elite-system do pacman.log (o minuto da aterrissagem deixa de ser janela); o ps da seção 3 filtra nwg-drawer e lxqt-policykit · v2.9 (E100): A FOTO DA PELE — a seção 12 fotografa o conf do lock do home vs a mestre do pacote (sha256 + 1ª linha de cada + veredito da gramática: pele da casa em uso / fóssil aguardando / personalizado com a porta `--lock-adopt` no papel) | · v2.10 (E105): A FOTO DA MÍDIA E DO LOCK — o barramento MPRIS (players vivos + status + faixa; o playerctld proxy sai da foto) e o lock (nascimentos do lock.log + lock vivo + journal do lock/polkit): o fantasma da top bar e o duplo senha nascem COM o réu no papel | · v2.11 (E107): A FOTO DO MENU — o menu.xml do home no papel (parse de verdade com veredito, a pele vs a mestre do pacote com sha256, o ls com os .bak): o rig que cai no menu de fábrica de 3 itens se DENUNCIA no papel + o status do craft-display com o env do dono INJETADO certo (a injeção E106 escapava as variáveis — o filho expandia vazio e o status saía cego)
 | `craft-extract` | "Extrair aqui" do Thunar — o verbo da casa (E46; o plugin thunar-archive saiu): palco temporário, colisão pergunta, notificação; motor 7z/7zz (o `7zip` do Arch entrega `7zz`) |
 | `craft-fix-keys` | cura do keyring pacman (sessão no live; no instalado o trabalho é do timer root) |
-| `craft-flatpak` | a gestão de Flatpaks pelo TERMINAL (E107; CLI desde a E109 — o ITEM do botão direito saiu pela mesma ordem do dono; Warehouse no Flathub como candidato de ferramenta real): buscar no Flathub e instalar (zenity + lista craft-menu), remover por lista, LIMPAR runtimes e DADOS óRFÃOS (`uninstall --unused --delete-data` — o 'leftover data' que o dono nomeou) e atualizar tudo — o flatpak e o remote já viajam na casa desde a E97; desfecho de cada gesto na tela (notify) e no papel (`~/.cache/elite/flatpak.log`) |
+| `craft-flatpak` | a gestão de Flatpaks pelo TERMINAL (E107; CLI desde a E109): `loja` abre o Bazaar, `atualizar`, `limpar`; a loja da casa é o Bazaar (o Warehouse saiu na F10) |
 | `craft-hello` | a SAUDAÇÃO: o terminal abre com o retrato do sistema (E73 — o .zshrc chama a cada shell interativo; fastfetch com o logo Archcraft do config da casa em `/usr/local/share/elite/fastfetch/config.jsonc`, o `~/.config/fastfetch/config.jsonc` do usuário VENCE; fallback próprio sem fastfetch; `ELITE_NO_HELLO=1` desliga) · E90: o ONBOARDING — após o retrato, a versão do elite-system + a última dose do canal + o ponteiro `craft-help` (3 linhas, ~15ms) |
 | `craft-help` | E90 — O MAPA DOS COMANDOS (a lacuna nº 1 do UX-ROADMAP: a cirurgia deixava de ser invisível) · E109: O MAPA EM DUAS VOZES ('Tem muito comando… nem sei se precisa de tanto' — as 13 PORTAS DO DONO em destaque e o resto rotulado 'O QUE RODA SOZINHO — nada para decorar'): os comandos da casa com 1 linha cada, os atalhos REAIS do rc.xml, o estado do canal (versão/dose) e o ponteiro para a doc completa; `craft-help <termo>` filtra (ex.: dock, idle, display); a doc viaja no pacote em `/usr/local/share/elite/docs/SCRIPTS.md` |
 | `craft-idle` | o ESCRITOR do conf da trava automática (2.0: a vigília é o ext-idle-notify do elite-daemon, o swayidle morreu; este bin escreve `~/.config/elite/idle.conf` e o daemon relê a CADA armação — mudança na hora, sem restart) · `menu` (1.0-94): o painel nativo com os presets (5/10/15/30/Nunca, o estado atual no título — o item do menu do dono; sem craft-pick, cai no cycle de sempre); `N` grava o número direto, `cycle` percorre os presets, `status` lê o papel vivo |
 | `craft-keyring-wait` | espera o pacman transacional (teto 420s) — ExecStartPre do pacman-init |
 | `craft-lock` | trava a sessão (hyprlock com o wallpaper resolvido) · E100: cada lock NOVO renova a lock skin antes de nascer (`craft-rice --lock-quiet` — a dose da casa vale no próximo lock, não no próximo relogin; lock já vivo sai cedo antes, o `--if-needed` intacto) | · v2.6 (E105): a PORTEIRA flock única no nascimento (a corrida idle×sleep-hook não gera spawn paralelo; a porta fecha com o hyprlock vivo) + o lock.log (argv + ppid = a porta e quem chamou) + o sedito do wallpaper PRESO ao bloco background (o avatar E103 deixou de virar wallpaper — a fotinha cortada e o preview feio morreram)
 | `craft-logout` | WRAPPER do craft-power — o menu Sessão é UM (W-Escape / W-x / C-A-Delete; ARQUITETURA nº 9: o teclado herda Suspender e Tempo de idle) |
-| `craft-menu` | o motor dmenu dos menus craft-* (fuzzel --dmenu + âncoras + log); E74: slot `dock` — âncora bottom-center para o menu do botão direito da dock |
-| `craft-menu-dismiss` | fecha qualquer menu/OSD aberto (lei de cross-dismiss) · v1.1 (E98): O MARTELO ALCANÇA A GAVETA — o clique no desktop encerra qualquer nwg-drawer aberto (comm exato), com linha no menus.log |
 | `craft-game` | modo de jogo da casa (E103): menu/status/on/off/watch/hook (`menu` é a porta do item do menu do dono — o painel craft-pick com o estado na cara; 1.0-94: o menu.xml voltou a chamá-lo) — o cérebro sobre o gamemode (governor+GPU via D-Bus, RAM zero no idle; watch registra o pid do jogo, holder para o manual; avisos -u low) · E109: o Status do menu ABRE O PAPEL INTEIRO no foot (o veredito completo + o resumo de como o gamemode funciona — 'clico em status, ele gera um log… não sei como funciona isso') |
 | `craft-pin` | fixar/remover/listar pins da dock (`dock-pins` + .bak); E36: duplicata sai rc 1 |
-| `craft-pin-pick` | picker gráfico de apps para fixar (direito no desktop → Apps da dock…); E36: toast honesto para duplicata/falha · E109: O MARCADOR POR LINHA (o case ' $pins ' contra o arquivo multilinha: o newline entre os pins quebrava o casamento e NENHUM pin acendia o ✓ — 'só tá detectando que o Thunar tá na dock… ele não remove'; comparação por linha no $1, a gramática do rm) |
-| `craft-player` | O PLAYER DA TOPBAR COM JUÍZO (E122 — nasce do relato do dono: o pillar pegou um RECADO DE WHATSAPP e ficou na barra depois do fecho da página): `state` = um tick para o módulo `custom/player` do waybar (JSON, interval 1) e `status` = o veredito humano (a escola do craft-game); as três leis — (1) MENSAGEM NÃO É MÍDIA: navegador com origem de recado (WhatsApp/Telegram/Messenger/Signal — host da url do MediaSession, inclusive `blob:`, e o título quando não há url) não entra na barra, com as listas extensíveis no topo do script (a porta de ENTRADA fica intacta: YouTube/Music, Spotify e a mídia de qualquer site continuam aparecendo); (2) O ZUMBI MORRE: navegador "Playing" com posição congelada 2 ticks = aba fechada com MPRIS órfão — sai da barra com linha no papel; (3) o custo é UMA leitura de playerctl por tick (a mesma cadência que o módulo interno já polia); as transições ENTROU/SAIU moram em `~/.cache/elite/player.log` (teto E36) e o estado do tick morre com a sessão (XDG_RUNTIME_DIR — boot nasce limpo) |
-| `craft-power` | menu Sessão completo (sair/suspender/reiniciar/desligar/idle) — E46: o rollback saiu do menu (a porta dele é a entrada de snapshot no GRUB; ordem do dono) |
 | `craft-rollback` | snapshots snapper — criar/restaurar com polkit |
 | `craft-rice` | o rice da casa viaja NO PACOTE (E54→E123): garante as SEIS peles da casa nos homes vivos — e as REGRAS DE JANELA moram NO rc.xml mestre (o ÚNICO arquivo de regras que o labwc lê: `serverDecoration="yes"` SEM identifier = toda janela + brave/Code maximizados por AÇÃO `Maximize` no primeiro mapa; o casamento é glob(7) — labwc-config(5)); E123: os drop-ins `rc.xml.d` eram ficção (o labwc nunca leu o diretório — repo inteiro sem uma ocorrência; as regras regex nunca casariam nada) e saem dos rigs pela LEI DE REMOÇÃO com o marcador como senha (arquivo marcado em rc.xml.d = fóssil removido com voz; sem marcador = intocável); gramática E91: ausente, marcador ou fóssil renova com backup `.bak-<stamp>`, personalizado = intocável + papel honesto, `labwc-msg reconfigure` aplica na sessão viva; chamado pelo craft-bars no arranque da sessão · E91: A LOCK SKIN — o hyprlock.conf v3 alcança homes VIVOS (a pele-mestra viaja no pacote em `/usr/local/share/elite/hyprlock/`; conf da casa [marcador] ou FÓSSIL [hash de versão antiga] = renova; personalizado = intocável + papel honesto; `--lock-adopt` = a porta explícita com backup `.bak-<stamp>`) · E100: `--lock-quiet` = a MESMA gramática sem papel (o craft-lock chama antes de CADA lock); a rede de fósseis ganhou o sha da v4; e a pele v5 do skel é a IRMÃ DO GREETER (Iosevka, a paleta do archcraft-sddm-theme, as pílulas 380×54, a data "A, %-d de B", o usuário na tela — e a LEI DO SINAL: o Y do hyprlock é pra cima, valign=top com y positivo = fora da tela, o réu que escondeu o relógio por três eras) |
-| `craft-shot` | captura de tela (região/tela) — W-p / W-S-p |
-| `craft-update` | atualização do sistema — v5.7 (E128, 2026-11-20): A CADÊNCIA MORRE INTEIRA (a constituição do dono, AGENTS.md §5, revoga a E51 — nenhum timer roda update no boot ou em background; a família elite-channel/bootupdate/sysupdate service+timer saiu da árvore e é disabled+MASCARADA pela `elite_cadencia` nas DUAS portas, idempotente) + o okular SAI (`org.kde.okular` uninstall + `--unused` idempotentes no `adota_lojas`) e o Bazaar NASCE adotado; a dose sob demanda fica: `--sistema` (com snapshot PRE/POST, o alvo do `elite-update`) · v5.6 (E90): o `--check` NASCE (o veredito READ-ONLY: versões instaladas, pendências da base LOCAL com a IDADE dela, cadência e a tag viva se houver rede — zero -Sy, zero root, zero transação; a porta barata de 'tem atualização?' + o item 'Verificar atualizações' no menu do desktop); v5.5 (E64): A ATUALIZAÇÃO FINA (os 5 curáveis do AUD-B) — prova de rede ANTES de qualquer transação (curl 8s no db da casa: falha de rede = adiamento honesto, nunca notify CRITICAL a cada boot nem snapshot PRE desperdiçado), sentinela nas TRÊS portas (canal/sistema também ESPERAM com teto em vez de morrer calados na briga com o keyring aos 120s do boot; lock órfão curado nas 3 — na automática o teto estourado é adiamento rc 0) e checagem não é notícia (notify só por delta da casa — escola E48); v5.4 (E62): O PAPEL É DO DONO TAMBÉM — o log da automação nasce root:root 644 (a dose ao ligar é a 1ª a escrever) e a porta MANUAL do dono escrevia contra a parede (o bash gritava 'linha 154: /var/log/elite-update.log: Permissão negada' — a foto do rig, 05/nov): root mantém o papel aberto (666 — a casa é de um dono), o dono cura o próprio pelo sudo que a porta ACABOU de autorizar (`sudo -n` — NUNCA prompt por causa de log; sudo frio = silêncio honesto) e o append viaja em subshell calado; v5.2 (E54): A SENTINELA DA BASE — o lock do pacman deixou de morder o dono: a porta manual ESPERA outra transação viva (teto `ELITE_LOCK_WAIT`, 120s), remove lock ÓRFÃO (db.lck sem transação viva — sobra de desligamento; um pacman que nascer no meio da limpeza aborta) e a recusa vira mensagem honesta com o rc (nunca mais o erro cru); `--canal` ocupado = silêncio (a mesma lei da `--sistema`, E46). v5 (E50): O SISTEMA EM UM PACOTE SÓ — o -Syu leva `elite-system` como alvo ÚNICO (o pacman substitui o par legado elite-craft/craft-toplevel na MESMA transação, replaces); `--canal` = dose da casa (só os pacotes [elite-local], --needed, offline-safe); v4.1 (E48): a casa mudou na transação = o swayidle da SESSÃO VIVA é reiniciado; v4.2 (E49): o refresh é POR DELTA e POR PACOTE (dock/toplevel/áudio/idle — o daemon de janelas agora viaja DENTRO do pacote único) + verbo `--adotar` (a ponte do craft-toplevel 1.0-5 fecha a rodada nos rigs que nunca tiveram pacote); porta de entrada: menu raiz "Atualizar sistema" |
+| `craft-shot` | captura de tela (região/tela) — `W-p` (região) e `W-S-p` (tela inteira); `W-Print` e `W-S-s` também disparam a região |
+| `craft-update` | atualização do sistema — v5.7 (E128): sob demanda, NUNCA por timer (a cadência morreu inteira); `--check` (veredito READ-ONLY da base local), `--sistema` (a dose com snapshot PRE/POST — o alvo do `elite-update`), `--canal` (só os pacotes [elite-local]) e `--adotar`; o alvo do `-Syu` é o `elite-system` (pacote único, E50); o menu do desktop chama `craft-update` no item "Atualizar" (`foot -T 'Atualizar o sistema' -e craft-update`) e o `craft-update --check` é a verificação manual da certificação |
 | `craft-vigil` | A VIGÍLIA do lock (E60): vigia armado pelo craft-lock a TODO lock novo — suspende o PC com `systemctl suspend -i` quando o hyprlock completa SUSPEND_MIN minutos vivo (o tempo TRAVADO decide, o relógio de idle deixou de ser o único juiz); destravou = desarma com linha no papel; graça de 15s pelo nascimento do lock; o braço swayidle fica como segunda rede (o primeiro a disparar vence); E61: a vigília ganhou OUVIDOS — CPU do próprio hyprlock (utime+stime, a única voz da mão em compositor que não conta input travado) + marca `idle-activity` renovada pelo resume do swayidle — dormir EXIGE ticks quietos (nunca suspende sob o dono digitando a senha); E90: SEM ARGUMENTOS — qualquer verbo é recusado com rc 2 (a 2ª vigília acidental nunca nasce; a lei E30 na entrada) |
 | `craft-rescue-screen` | A ESCOTILHA DO MONITOR CEGO (E75): o ciclo off→1s→on (wlopm) nos sockets da sessão — a cura na mão do dono quando o monitor volta do suspend SEM SINAL (PC e periféricos vivos); uso a partir de um TTY (Ctrl+Alt+F3 → login → `craft-rescue-screen` → Ctrl+Alt+F1/F2 de volta — o lock do hyprlock sobrevive ao passeio); root varre TODAS as sessões gráficas vivas (a mesma varredura do elite-resume-display); rc no papel (idle.log/journal) |
 | `craft-wake-guard` | status/off/on do wake-guard USB (suspende sem acordar sozinho) |
@@ -267,66 +272,92 @@ craft-bgapps list     # a lista BRUTA no stdout (a forense do "não sei se detec
 
 ---
 
-## craft-connect (v6.0 — A CENTRAL RÁPIDA QUE CONTROLA O NetworkManager) — `/usr/local/bin/craft-connect`
+## elite-abre-rede — `/usr/local/bin/elite-abre-rede` (a pilha de rede nativa)
 
-**O quê:** o menu do ícone de rede da barra — e agora ele CONTROLA a rede, não só chama o gerenciador. O `nmcli` (o cli do PRÓPRIO NetworkManager) é a fonte única de verdade — cada verbo é UM comando do serviço. **v6 (v2.7.0) — RÁPIDO DE VERDADE + salvas que se gerem** (o dono: "o menu de redes não ficou tão responsivo e rápido apesar de finalmente funcionar… buscar redes por exemplo demora um pouco" + "no mínimo seria interessante conseguir excluir rede diretamente da tela de conexões salvas ou até mesmo editar a senha… deixar a parte de editor para editar as redes invés de criar um menu só pra isso"):
-- **A LISTA ABRE DO CACHE** — `nmcli device wifi list --rescan no`: instantânea (a varredura bloqueante da era v5 travava a abertura por 2–8s). A varredura nova roda EM FUNDO (fogo-e-esquece na abertura da central e ao entrar em Redes Wi-Fi) — a próxima lista já nasce fresca;
-- **Atualizar…** — a varredura EXPLÍCITA: pede o rescan e espera a PROVA da varredura nova pelo relógio do dispositivo (`nmcli -g LAST_SCAN device show <dev>` — comparar listas falha quando o fundo já varreu). Sem relógio, sem espera (honesto, nunca preso);
-- **PARALELO** — status de dispositivos e rádio consultados ao MESMO tempo (wait) — a central responde na hora;
-- **Cabo**: Ligar/Desligar por dispositivo (`nmcli device connect/disconnect` — estados ao vivo no menu);
-- **Wi-Fi**: liga/desliga o rádio (`nmcli radio wifi`);
-- **REDES WI-FI**: lista com sinal e 🔒 (● = conectada); rede salva sobe pelo nome (senha do cofre do NM, sem prompt); rede aberta conecta direta; rede nova protegida pede a senha no menu (`craft-menu --ask`);
-- **CONEXÕES SALVAS que se GEREM** — o pick da conexão abre os VERBOS DELA, estado-aware: Conectar/Desconectar (`nmcli connection up/down`, ● = ativa) · **Alterar senha…** (Wi-Fi: `nmcli connection modify … 802-11-wireless-security.psk` + `up` para provar a senha nova AGORA) · **Esquecer…** (`nmcli connection delete` COM confirmação — apagar rede salva não pode ser acidente). SEM menu separado de gestão: a tela de salvas edita as redes no próprio lugar (o editor gráfico fica para a CRIAÇÃO manual, definição do próprio dono);
-- **Bluetooth: dispositivos…** — o verbo que o dono APROVOU segue (blueman-manager, bluetui de fallback);
-- **Editor de conexões…** — a CRIAÇÃO manual mora no nm-connection-editor.
-
-O bug do picker v3 (conectou 3× com senha correta e falhou — menus.log 23:14) morreu de vez: o par linha→SSID/segredo vive num MAPA escrito pelo MESMO awk que desenha a lista (`$XDG_RUNTIME_DIR/elite-net.<uid>.map`) — o valor devolvido ao NM é o que o NM entregou, nunca parse de tela. Cada ação reabre o menu com o estado NOVO. O menu nasce SOB O BOTÃO de rede (--at=network) e abre no clique ESQUERDO (v2.7.0 — a lei dos dois botões; o 2º clique fecha).
+**O quê:** a PORTA ÚNICA da rede (E195 T2 → E201): o NetworkManager e o `nmcli` APOSENTARAM — a casa fala `systemd-networkd` + `iwd` + `systemd-resolved` (os masters em `/etc/systemd/network/*.network`, o `/etc/iwd/main.conf` da casa, a regra polkit `50-elite-network.rules` autoriza o wheel). O clique esquerdo no módulo de rede da `craft-bar-rs` e o `W-n` abrem o gerenciador da casa: o `iwgtk` (a GUI do iwd, pinada no [elite-local]); sem ele no disco, a queda honesta é o `iwctl` num foot. O clique DIREITO liga/desliga a interface ativa (`networkctl down`/`iwctl set-property Powered off` — sem senha pela regra polkit) e o scroll troca a preferência cabo/Wi-Fi (`~/.config/elite/net-mode`, com `\n` no fim — F12).
 
 ```bash
-craft-connect   # clique ESQUERDO no ícone de rede: cabo on/off, Wi-Fi on/off, conectar redes, gerenciar salvas
+elite-abre-rede   # W-n · clique esquerdo no módulo de rede
 ```
 
-**Como rodar:** clique ESQUERDO no módulo `network` da barra. Teclado segue: W-n (editor), W-S-b (bluetui).
-
-**Depende de:** nmcli (NetworkManager), craft-menu; nm-connection-editor (editor), blueman-manager/bluetui (Bluetooth), foot+impala como fallback TUI.
+**Depende de:** iwgtk (a GUI), iwd + systemd-networkd (a pilha), foot (a queda).
 
 ---
 
-## craft-dock-rs (E134 — A DOCK RUST DEFINITIVA) — `/usr/local/bin/craft-dock-rs`
+## craft-suspend — `/usr/local/bin/craft-suspend`
 
-> E134 — a migração definitiva: o corpo PyGObject (`craft-dock-gui`, 2137 linhas,
-> ~45–60 MB de interpretador residente) foi APOSENTADO; o binário Rust compila
-> OBRIGATORIAMENTE no build do pacote (o '|| echo AVISO' da E132 publicou a
-> 1.0-80 sem o binário — o dump fotografou o Python vivo; a build agora morre
-> vermelha sem a dock). O post_upgrade remove o arquivo velho e encerra o
-> processo Python dos rigs da dose anterior.
-
-**O quê:** a dock GTK nativa (layer BOTTOM, sempre visível, zona exclusiva, pílula de ícones reais via Gio.DesktopAppInfo — história v2.0/v2.3.4 no cabeçalho do script). **v2.7.0 (o dono: "clicar num programa já aberto ele deve ir para a tarefa aberta invés de abrir outra pois vi que isso acontece com alguns programas, se o usuário quiser abrir outra rapidamente ele pode fazer clicando no ícone com o botão direito")**:
-- **ESQUERDO num pin** — se o programa ESTÁ rodando (pílula), FOCAR a janela dele (`wlrctl window focus app_id:…` — wlr-foreign-toplevel, que o labwc fala); se NÃO está, abrir. Não rodando = abrir DIRETO (zero subprocesso no caminho comum — instantâneo). A adivinhação do app_id segue ordem: hint explícito (2ª coluna do dock-pins) → StartupWMClass → binário → stem do desktop-id; TODOS falharam → abre (nunca pior que antes);
-- **DIREITO num pin** — abrir OUTRA instância, sempre (o verbo rápido para "quero outro agora");
-- **A DOCK PURA (v2.9.0 — a gaiola morreu com prova)** — o rig do dono desmentiu a v2.8 NA CARNE ("matou o uso do mouse no sistema — só topbar e dock funcionam"): a gaiola nascia com a região de entrada CHEIA (o campo era setado DEPOIS da chamada que a aplicava — a chamada não aplicava nada) e a região só crescia por união — uma rede invisível engolindo o clique de TODA janela (Calamares incluso). CURA ESTRUTURAL: ZERO superfícies auxiliares — a dock é SÓ a pílula dela (layer BOTTOM); o clique fora de menu é lei do rc.xml (craft-menu-dismiss). O que a dock não tem, ela não quebra;
-- **Tooltip honesto** — com wlrctl: "esquerdo: focar/abrir · direito: nova janela"; sem: "clique: abrir";
-- **TRANSIÇÃO SUAVE (v2.11/E48 — o dono: "ao fechar programas a transição da dock deve ser suave invés de piscar")** — cada botão dinâmico vive num GtkRevealer (SLIDE_LEFT, 280ms): entra deslizando, sai deslizando, e o widget só deixa a árvore DEPOIS do slide (o destroy na detecção da saída era o piscar); o fio espera o fim dos deslizes em voo; `show_all` só quando algo entra/sai.
+**O quê:** trava a tela e SÓ ENTÃO suspende (1.0-108): espera o lock do `craft-lock` MAPEAR (a superfície pintada) antes do `systemctl suspend -i` — o `-i` atravessa inibidor nenhum, então o sono pedido pelo dono tem a última palavra e ele nunca acorda em tela preta. É a porta do menu Sessão, do "Suspender agora" do `craft-idle` e do `craft-logout`; o daemon responde pelo `bus.sock` (`BusReq::Suspend`) e devolve o veredito REAL do mergulho.
 
 ```bash
-craft-dock toggle   # W-S-d: esconder/mostrar (SIGUSR1)
-craft-dock reload   # craft-pin: re-lê os pins (SIGUSR2)
+craft-suspend
 ```
 
-**Depende de:** python3 + PyGObject (Gtk 3, GtkLayerShell), wlrctl (foco — compilado no build a partir da FONTE VENDADA em `vendor/wlrctl-0.2.2.tar.gz`, sha256 pinado; sem ele o esquerdo só abre), pgrep.
+**Depende de:** craft-lock, hyprlock, systemctl (logind).
 
 ---
 
-## craft-shot (v1.x) — `/usr/local/bin/craft-shot`
+## craft-root-gui — `/usr/local/bin/craft-root-gui`
 
-**O quê:** screenshots defensivos (grim + slurp + wl-copy). `area` = região selecionada com o mouse → clipboard + arquivo; `full` = tela cheia → arquivo. O arquivo nasce em `~/Pictures/shot-YYYYmmdd-HHMMSS.png`. Cancelar o slurp = silêncio (fechar a seleção não é erro — nenhum toast de falha).
+**O quê:** o LANÇADOR ÚNICO de GUIs root (E192 → F10): `craft-root-gui <cmd> [args]` pede a senha UMA vez (pkexec → `elite-root-gui` como root), descobre o display da sessão viva (`WAYLAND_DISPLAY`/`XDG_RUNTIME_DIR`; o root X11 é autorizado no XWayland SOB DEMANDA com `xhost +si:localuser:root` — nunca `+all`) e executa o alvo. O `gparted.desktop` da casa (`Exec=/usr/local/bin/craft-root-gui gparted %f`) e o item **Discos** do `menu.xml` (`craft-root-gui gparted`) passam por aqui; `btrfs-assistant` (Snapshots) idem. O `elite-gparted` e o `elite-root-gui` são as pontes finas de era para o MESMO mecanismo.
+
+```bash
+craft-root-gui gparted            # o GParted como root na sessão (Discos)
+craft-root-gui btrfs-assistant    # os snapshots
+```
+
+**Depende de:** pkexec + o agente polkit da sessão (lxqt-policykit), xhost/xorg-xauth (só para alvos X11).
+
+---
+
+## elite-heal-sessao — `/usr/local/bin/elite-heal-sessao`
+
+**O quê:** o MÉDICO da sessão por uid (`elite-heal-sessao <uid>`): cura o `autostart` (um só lançador `elite-daemon session`, sintaxe sã, zero spawn fóssil, o §10 do escuro no lugar), o `menu.xml` (gramática estrita) e o `rc.xml` (parse sã + a decoração NEGOCIADA — `cura_decoracao_negociada` aposenta o SSD forçado de era com backup e prova XML), o agente polkit ÚNICO e o daemon único (flock E30). O `elite-post-upgrade` o chama para cada home vivo a cada dose; o papel vai no journal.
+
+```bash
+sudo elite-heal-sessao 1000
+```
+
+**Depende de:** sh, xmllint (o juiz de XML quando existe), o flock do daemon.
+
+---
+
+## craft-pick — `/usr/local/bin/craft-pick`
+
+**O quê:** o SELETOR NATIVO das camadas (1.0-98 → F10): lê as opções do stdin, mostra uma janela GTK4 de camada (`craft-pick -T "título"`) e imprime a escolhida (Esc/fora = vazio, exit 0). Lista curta (≤ 8 itens) nasce com altura NATURAL e largura do conteúdo — zero scrollbar (F10: `propagate_natural_height`); a longa tem busca e scroll. É a janela do `craft-idle menu` (as oito linhas do sono), do `craft-game menu`, do clipboard (`W-v`) e do `craft-flatpak`.
+
+```bash
+printf '%s\n' "um" "dois" | craft-pick -T "Escolha"
+```
+
+**Depende de:** GTK4 + gtk4-layer-shell (o binário compila no build do pacote).
+
+---
+
+## craft-dock-rs — `/usr/local/bin/craft-dock-rs`
+
+**O quê:** a dock NATIVA em Rust (E134 → F11): GTK4 + gtk4-layer-shell, layer BOTTOM com zona exclusiva, pílula de ícones reais (Gio.DesktopAppInfo), pins do `~/.config/elite/dock-pins`, botões dinâmicos/raw nascidos do snapshot de janelas do `bus.sock` (o `elite-daemon` é o cliente `wlr-foreign-toplevel` — a dock NÃO fala wlrctl nem /proc). O corpo PyGObject (`craft-dock-gui`) e o `craft-dock` Python APOSENTARAM; o `craft-dock` vivo é o toggle/reload por sinal.
+
+- **ESQUERDO num pin** — a política da MESA ATIVA (F11): se o app tem janela na mesa corrente (a presença é a do PROTOCOLO por toplevel_id — `output_enter`/`output_leave`), foca/cicla entre as da mesa; se só tem janelas em OUTRAS mesas, LANÇA uma nova janela na mesa atual (nunca `activate` cross-mesa — o labwc trocaria o viewport); sem janela nenhuma, abre;
+- **DIREITO num pin** — nova instância sempre;
+- **MEIO** — encerra as janelas do app NA MESA ATUAL (WM_DELETE gracioso, estrito por `app_id`);
+- **DEDUP CANÔNICA (F10)** — `firefox` / `firefox.desktop` / `org.mozilla.firefox` são O MESMO app: janelas em qualquer mesa vestem o MESMO botão (o indicador fala da mesa corrente);
+- **Indicador** — a bolinha `running` só acende com ≥ 1 janela presente na mesa ativa;
+- **`craft-dock toggle`** (W-S-d, SIGUSR1) e **`craft-dock reload`** (`craft-pin`, SIGUSR2).
+
+**Depende de:** GTK4, gtk4-layer-shell, o `bus.sock` do `elite-daemon` (o fallback wlrctl é ESCOPO NÃO PORTADO — o daemon morto degrada ao lançamento com voz no log).
+
+---
+
+## craft-shot — `/usr/local/bin/craft-shot`
+
+**O quê:** capturas de tela (grim + slurp + wl-copy). `area` = região selecionada com o mouse → clipboard + arquivo; `full` = tela inteira → arquivo. O arquivo nasce em `~/Pictures/shot-YYYYMMDD-HHMMSS.jpg`.
 
 ```bash
 craft-shot area   # região → clipboard + arquivo
 craft-shot full   # tela inteira → arquivo
 ```
 
-**Como rodar:** atalhos W-P (região) e W-Shift-P (tela inteira) do rc.xml. O botão de print da barra nasceu (v2.3.7) e morreu (v2.3.10, "melhor remover") — os verbos vivem no teclado, sem assento fixo na barra.
+**Como rodar:** atalhos do `rc.xml`: `W-p` e `W-Print` (região), `W-S-p` (tela inteira), `W-S-s` (região). O botão de print da barra morreu ("melhor remover") — os verbos vivem no teclado.
 
 **Depende de:** grim, slurp (área), wl-clipboard, notify-send (opcional).
 
@@ -341,3 +372,15 @@ craft-bat
 ```
 
 **Depende de:** sh, /sys/class/power_supply.
+
+---
+
+## craft-audio / craft-audio-route — APOSENTADOS (2.0)
+
+**Estado:** a central de áudio e o roteador Python APOSENTARAM na 2.0 — o áudio é do `elite-daemon` (roteamento de sinks por evento do PipeWire: o fone/rádio que chega vira default, o HDMI cede à analógica, o piso da voz E140 e o fallback zerado F12) e a voz é a pílula de volume/mic da `craft-bar-rs`; a GUI de mixagem é o `pwvucontrol` (atalho `W-a`; o `pavucontrol` saiu na E138).
+
+---
+
+## craft-bars / craft-connect / craft-menu / craft-menu-dismiss / craft-bgapps / craft-pin-pick / craft-player / craft-power / craft-drawer — APOSENTADOS (2.0)
+
+**Estado:** estes bins Python saíram da árvore. O supervisor da sessão é o `elite-daemon session`; a rede é `elite-abre-rede` + iwd/networkd; os menus de camada são o `craft-pick`; a fixação da dock é o `craft-pin` editando o `dock-pins`; o player é a pílula MPRIS2 da barra; o menu Sessão é o ⏻ da `craft-bar-rs` (com o `craft-logout`/`craft-suspend` como portas); a gaveta de apps é o `craft-apps` (W-d / Super_L).

@@ -1248,7 +1248,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-130 F11 — a dock estável por mesa: a presença na mesa ativa é a verdade do PROTOCOLO por toplevel_id (output_enter/output_leave — o indicador e o clique nunca mais herdam o estado entre janelas do mesmo app_id; app só em outra mesa = sem indicador e o clique LANÇA nova janela na mesa atual) · o MPRIS2 sincronizado da F10 · o keyring persistente · o greeter em Wayland puro · \
+        "craft-bar-rs {VERSION} no ar (1.0-131 F12 — a consolidação: o piso da voz no fallback zerado do Bluetooth, o net-mode com a quebra de linha, o ícone Adwaita no Qt6 alinhado ao GTK · a dock estável por mesa da F11 · o MPRIS2 sincronizado · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
@@ -1416,7 +1416,10 @@ fn toast_rede(msg: &str) {
 /// boot; roda em thread própria — nenhum fsync no fio da UI).
 fn persiste_net_mode(modo: NetMode) {
     let path = elite_core::persist::elite_config_dir().join("net-mode");
-    let _ = elite_core::persist::write_atomic(&path, net_mode_texto(modo).as_bytes());
+    // F12 (1.0-131) — A QUEBRA DE LINHA NO FIM (o arquivo de era nascia
+    // `ethernet` sem o \n — o `cat` do dono colava o prompt na palavra e
+    // qualquer `wc -l` mentia zero; o parse_net_mode já tolerava o trim)
+    let _ = elite_core::persist::write_atomic(&path, format!("{}\n", net_mode_texto(modo)).as_bytes());
 }
 
 /// E200 F2 → F4 (1.0-123) — O DIREITO LIGA/DESLIGA A INTERFACE ATIVA (a

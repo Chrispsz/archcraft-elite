@@ -456,8 +456,8 @@ fi
 # ── 8. O RICE E O QT DO USUÁRIO ATIVO (a peça que o firstboot-done ──
 #      NUNCA levava ao rig já instalado): as seis peles viajam pelo
 #      craft-rice (gramática E101/E123 — marcador/backup/intocável) e o
-#      qt6ct.conf da casa nasce SE AUSENTE (Papirus-Dark — o mesmo tema
-#      dos settings.ini; o Qt6 para de ficar nu no meio do rice escuro).
+#      qt6ct.conf da casa nasce SE AUSENTE (Adwaita — o mesmo tema dos
+#      settings.ini GTK; F12: o fóssil Papirus-Dark renova com backup).
 #      O labwc --reconfigure aplica NA SESSÃO VIVA (a descoberta do
 #      WAYLAND_DISPLAY no /run/user/$uid — a escola E126 do craft-update).
 # 1.0-95 — O RICE ALCANÇA TODO HOME VIVO, NÃO SÓ O LOGADO (a lacuna que
@@ -480,7 +480,24 @@ for _hdir in /home/*; do
             mkdir -p "$_home/.config/qt6ct" 2>/dev/null || true
             cp /usr/local/share/elite/qt6ct/qt6ct.conf "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null \
                 && chown -R "$uid:$uid" "$_home/.config/qt6ct" 2>/dev/null \
-                && tlog "qt6ct: qt6ct.conf da casa nasceu no uid $uid (Papirus-Dark — o Qt6 veste o rice; personalização futura do dono é intocável)"
+                && tlog "qt6ct: qt6ct.conf da casa nasceu no uid $uid (Adwaita — o Qt6 veste o rice; personalização futura do dono é intocável)"
+        fi
+    elif [ -r /usr/local/share/elite/qt6ct/qt6ct.conf ] \
+         && [ -f "$_home/.config/qt6ct/qt6ct.conf" ] \
+         && ! cmp -s /usr/local/share/elite/qt6ct/qt6ct.conf "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null; then
+        # F12 (1.0-131) — O FÓSSIL DO PAPYRUS-DARK (o pacote papirus-icon-
+        # theme SAIU da ISO na v2.2; o qt6ct.conf de era cravava
+        # icon_theme=Papirus-Dark e o Qt6 caía no fallback 'Oxygen not
+        # found'): o arquivo do home que SÓ difere do mestre novo por
+        # ESSA linha é o fóssil — renova com backup; qualquer OUTRA
+        # divergência é personalização do dono e fica intocável
+        if sed 's/^icon_theme=Papirus-Dark$/icon_theme=Adwaita/' "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null \
+           | cmp -s - /usr/local/share/elite/qt6ct/qt6ct.conf 2>/dev/null; then
+            cp -p "$_home/.config/qt6ct/qt6ct.conf" "$_home/.config/qt6ct/qt6ct.conf.bak-elite-f12" 2>/dev/null || true
+            if cp /usr/local/share/elite/qt6ct/qt6ct.conf "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null; then
+                chown "$uid:$uid" "$_home/.config/qt6ct/qt6ct.conf" 2>/dev/null || true
+                tlog "qt6ct F12: o fóssil icon_theme=Papirus-Dark RENOVOU para Adwaita no uid $uid (o pacote Papirus saiu da ISO — backup .bak-elite-f12 ao lado)"
+            fi
         fi
     fi
     # o rice + o reconfigure na sessão viva (guard: socket do compositor)
@@ -1706,6 +1723,32 @@ if [ -e "$_EC_DST" ] && [ -e /etc/sddm.conf.d/kde_settings.conf ] \
     fi
 fi
 unset _EC_SRC _EC_DST
+# F12 (1.0-131) — O [Autologin] DO LIVE NÃO ENTRA NO INSTALADO (o belt
+#      do 2e do elite-tune --firstboot: o drop-in kde_settings.conf do
+#      ISO nasce com User=liveuser — usuário que NÃO existe no rig; a
+#      unidade de primeiro boot o removia, mas o rig que pulou o
+#      firstboot (ou o arquivo restaurado por um .bak) ficava com o
+#      bloco morto). Idempotente: só quando liveuser não existe e o
+#      bloco está lá — o Theme/General ficam, backup ao lado
+if [ ! -e /run/archiso ] && [ -f /etc/sddm.conf.d/kde_settings.conf ] \
+   && grep -q '^\[Autologin\]' /etc/sddm.conf.d/kde_settings.conf 2>/dev/null \
+   && ! getent passwd liveuser >/dev/null 2>&1; then
+    cp -p /etc/sddm.conf.d/kde_settings.conf "/etc/sddm.conf.d/kde_settings.conf.bak-elite-f12-$(date +%s)" 2>/dev/null || true
+    if awk 'BEGIN{skip=0} /^\[Autologin\]/{skip=1; next} /^\[/{skip=0} skip==0{print}' \
+        /etc/sddm.conf.d/kde_settings.conf > /etc/sddm.conf.d/kde_settings.conf.elite 2>/dev/null \
+       && mv -f /etc/sddm.conf.d/kde_settings.conf.elite /etc/sddm.conf.d/kde_settings.conf 2>/dev/null; then
+        tlog "greeter F12: o bloco [Autologin] do live (User=liveuser) SAIU do kde_settings.conf (o rig não tem liveuser — backup ao lado)"
+    fi
+fi
+# F12 — OS FÓSSEIS DO BRAVE SAIEM DO RIG (o Brave aposentou na E199 F1 — o
+#      Firefox é o navegador da casa): o conf de flags do pacote e o do
+#      home, mais o legado elite_wayland.conf do SDDM (a F10 o remove no
+#      bloco do greeter; aqui é o belt de qualquer dose)
+for _bf in /usr/local/share/elite/chromium-flags/brave-flags.conf /home/*/.config/brave-flags.conf; do
+    [ -e "$_bf" ] || continue
+    rm -f "$_bf" 2>/dev/null && tlog "fóssil F12: brave-flags.conf REMOVIDO de $_bf (o Brave aposentou na E199 — o Firefox é o navegador)"
+done
+unset _bf
 
 # ── 1.0-108 — O 99-elite.conf (O CHÃO TÉCNICO DO GREETER: InputMethod=
 #      vazio · CursorTheme=Adwaita · ReuseSession=false — as três chaves
@@ -1957,6 +2000,21 @@ unset _asi_i _asi_ln _asi_txt
 # E195 T1 — o LADO DO SISTEMA idem (o labwc executa /etc/xdg/labwc/
 # autostart DEPOIS do do usuário: um disparo de era nesse arquivo é o
 # gêmeo silencioso que a migração do $HOME nunca viu)
+# F12 (1.0-131) — O COMENTÁRIO ÓRFÃO DO SWAYNC (a perícia do dump-130:
+# `# Central de notificações (garantindo CSS antes de iniciar)` ficou
+# sozinho no autostart do dono depois que o spawn migrou para o
+# elite-daemon session — o comentário de um comando que não existe
+# mais mente ao leitor; sai com backup, idempotente por grep)
+for _ao in /etc/xdg/labwc/autostart /home/*/.config/labwc/autostart; do
+    [ -f "$_ao" ] || continue
+    if grep -qE '^[[:space:]]*#[[:space:]]*Central de notifica[çc][õo]es \(garantindo CSS antes de iniciar\)[[:space:]]*$' "$_ao" 2>/dev/null; then
+        cp -p "$_ao" "$_ao.bak-elite-f12-$(date +%s)" 2>/dev/null || true
+        if sed -i -E '/^[[:space:]]*#[[:space:]]*Central de notifica[çc][õo]es \(garantindo CSS antes de iniciar\)[[:space:]]*$/d' "$_ao" 2>/dev/null; then
+            tlog "autostart F12: o comentário órfão do swaync saiu de $_ao (o spawn vive no elite-daemon session — backup ao lado)"
+        fi
+    fi
+done
+unset _ao
 _autostart_expurga "/etc/xdg/labwc/autostart" "do sistema (/etc/xdg/labwc)"
 # E197 T4 — a sintaxe do lado do sistema no MESMO juízo
 _autostart_sintaxe "/etc/xdg/labwc/autostart" "do sistema (/etc/xdg/labwc)"

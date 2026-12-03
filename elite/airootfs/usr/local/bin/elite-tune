@@ -864,9 +864,15 @@ if (( STATUS )); then
   # E140 — coolercontrold entra na mesa de status (a âncora da dose
   # adota o pacote e o garante_ancoras_vivas sobe o daemon — o papel
   # de certificação mostra o estado real dele junto da família)
+  # F12 (1.0-131) — UMA LINHA POR SERVIÇO: o `|| echo inactive` de era
+  # imprimia a linha do systemctl E o eco (o dump-130 fotografou
+  # `service elite-firstboot inactive` seguido de um `inactive` órfão — o
+  # is-active JÁ devolve 'inactive' com rc 3); a saída é capturada UMA vez
   for s in ananicy-cpp grub-btrfsd lactd elite-firstboot scx_loader bluetooth coolercontrold; do
-    printf 'service %-15s %s\n' "$s" "$(systemctl is-active $s.service 2>/dev/null || echo inactive)"
+    _st="$(systemctl is-active "$s.service" 2>/dev/null || true)"
+    printf 'service %-15s %s\n' "$s" "${_st:-inactive}"
   done
+  unset _st
   echo ""
   if command -v nvidia-smi >/dev/null 2>&1; then
     nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
@@ -885,7 +891,9 @@ if (( STATUS )); then
   es_ver="$( { pacman -Q elite-system 2>/dev/null || true; } | awk '{print $2}')"
   printf 'elite-system:    %s\n' "${es_ver:-ausente}"
   if [ -r /var/log/elite-update.log ]; then
-    last_dose="$( { grep -E 'canal: |manual: |sistema: ' /var/log/elite-update.log 2>/dev/null || true; } | tail -1 | sed 's/^\[[^]]*\] //' | cut -c1-70)"
+    # F12 — a frase INTEIRA (o cut -c1-70 de era cortava 'nenhum snapshot'
+    # no meio — a certificação nunca trunca a voz da última dose)
+    last_dose="$( { grep -E 'canal: |manual: |sistema: ' /var/log/elite-update.log 2>/dev/null || true; } | tail -1 | sed 's/^\[[^]]*\] //')"
     printf 'última dose:    %s\n' "${last_dose:-(nenhuma)}"
   fi
   npend="$( { pacman -Qu 2>/dev/null || true; } | wc -l)"
@@ -897,7 +905,9 @@ if (( STATUS )); then
   done
   printf 'pendências:     %s na base local (sincronizada %s)\n' "$npend" "${oldest:-?}"
   echo ""
-  echo "Verificações manuais: btop | elite-tune --apps | craft-update --check"
+  # F12 — o btop SAIU da dose na F7 (1.0-126): o retrato de sistema da
+  # casa é o resources (W-s); a verificação manual nomeia o que EXISTE
+  echo "Verificações manuais: resources | elite-tune --apps | craft-update --check"
   exit 0
 fi
 

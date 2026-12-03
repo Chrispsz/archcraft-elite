@@ -484,7 +484,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 130 (elite-system 1.0-130 F11 — a presença na mesa ativa pelo protocolo por toplevel_id; a trava L-1 sem o gnome-disk-utility + a varredura de órfãos; os overrides NoDisplay do lançador; o craft-dump de texto puro — lei E41 no MESMO commit)" "$BS" 'pkgrel=130'
+file_has "build.sh: o pkgrel da dose é 131 (elite-system 1.0-131 F12 — a consolidação e a limpeza: elite-status sem fósseis, net-mode com \\n, piso da voz no fallback zerado, qt6ct Adwaita, autostart/rc.xml/kde_settings limpos, brave-flags fora, craft-dump com GRUB/BOOT/KERNEL, SCRIPTS.md fiel — lei E41 no MESMO commit)" "$BS" 'pkgrel=131'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1685,8 +1685,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F11: o banner 1.0-130 (a dose viva no papel da barra — a dock estável por mesa)" "crates/craft-bar-rs/src/ui.rs" '1.0-130 F11 — a dock estável por mesa'
-file_has "bar F11: a VERSION da dose (1.0.130 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.130"'
+file_has "bar F12: o banner 1.0-131 (a dose viva no papel da barra — a consolidação e a limpeza)" "crates/craft-bar-rs/src/ui.rs" '1.0-131 F12 — a consolidação'
+file_has "bar F12: a VERSION da dose (1.0.131 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.131"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2501,7 +2501,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F11: o pkgrel=130 da dose (129→130 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=130'
+file_has "build F12: o pkgrel=131 da dose (130→131 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=131'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2590,7 +2590,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F11: o pkgrel=130 da dose (129→130 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=130'
+file_has "build F12: o pkgrel=131 da dose (130→131 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=131'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2653,6 +2653,62 @@ file_has "dump F11: o inventário leve — flatpak list --app" "crates/craft-dum
 # (f) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F11: o FORMA-FINAL.md consolida a frente 11" "docs/FORMA-FINAL.md" 'F11 (1.0-130)'
 file_exists "forma F11: o release 1.0-130.md registra a dose" "docs/releases/1.0-130.md"
+
+# ══ F12 (1.0-131 · Frente 12) — A CONSOLIDAÇÃO E A LIMPEZA            ══
+
+# (a) elite-tune --status sem fósseis
+file_hasnt "status F12: o btop NÃO volta nas verificações manuais (saiu na F7)" "$AIROOTFS/usr/local/bin/elite-tune" 'Verificações manuais: btop'
+file_has "status F12: as verificações manuais nomeiam o resources (o retrato de sistema da casa)" "$AIROOTFS/usr/local/bin/elite-tune" 'Verificações manuais: resources'
+file_has "status F12: UMA linha por serviço (a saída do is-active capturada — o eco de era morreu)" "$AIROOTFS/usr/local/bin/elite-tune" '_st="$(systemctl is-active "$s.service" 2>/dev/null || true)"'
+file_hasnt "status F12: o eco inativo duplicador de era (is-active || echo inactive) não volta" "$AIROOTFS/usr/local/bin/elite-tune" '|| echo inactive)"'
+file_hasnt "status F12: o cut -c1-70 que truncava a última dose não volta no COMANDO da dose" "$AIROOTFS/usr/local/bin/elite-tune" "| cut -c1-70)"
+# (b) net-mode com a quebra de linha
+file_has "bar F12: o net-mode gravado COM a quebra de linha no fim" "crates/craft-bar-rs/src/ui.rs" 'format!("{}\n", net_mode_texto(modo))'
+# (c) o piso da voz no fallback zerado
+file_has "audio F12: o juízo puro do fallback zerado (a porta dos testes)" "crates/elite-daemon/src/audio.rs" 'pub fn julga_piso_fallback'
+file_has "audio F12: o default da última rodada (a prova da troca de dono)" "crates/elite-daemon/src/audio.rs" 'static DFLT_ANTES'
+file_has "audio F12: o mudo sai junto do piso" "crates/elite-daemon/src/audio.rs" '"set-sink-mute", sink, "0"'
+file_has "audio F12: o piso só na troca de dono (a mão do dono no zero é a lei)" "crates/elite-daemon/src/audio.rs" 'dflt_antes == Some(dflt)'
+# (d) o ícone do Qt6 alinhado ao GTK
+file_has "qt6ct F12: o icon_theme=Adwaita (o MESMO dos settings.ini GTK)" "$AIROOTFS/usr/local/share/elite/qt6ct/qt6ct.conf" 'icon_theme=Adwaita'
+file_hasnt "qt6ct F12: o Papirus-Dark de era não volta ao mestre" "$AIROOTFS/usr/local/share/elite/qt6ct/qt6ct.conf" 'icon_theme=Papirus-Dark'
+file_has "post F12: o fóssil Papirus-Dark dos homes RENOVA com backup (só quando o arquivo só difere por essa linha)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-f12'
+file_has "gtk: o icon-theme Adwaita do GTK3 (a régua que o Qt6 segue)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-icon-theme-name=Adwaita'
+# (e) a limpeza dos fósseis
+file_has "post F12: o comentário órfão do swaync sai do autostart (backup ao lado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o comentário órfão do swaync saiu'
+file_has "post F12: o [Autologin] do live sai do kde_settings.conf do rig (liveuser ausente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'User=liveuser) SAIU do kde_settings.conf'
+file_has "post F12: o brave-flags.conf é fóssil nos rigs" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'fóssil F12: brave-flags.conf REMOVIDO'
+file_has "hook F12: o brave-flags.conf sai do pacote e dos homes" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-flags F12: o fóssil do pacote REMOVIDO'
+file_hasnt "hook F12: a sincronização do brave-flags de era não volta" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-flags: conf da casa sincronizado'
+file_absent "árvore F12: o brave-flags.conf do skel MORREU (o Brave aposentou na E199)" "$AIROOTFS/etc/skel/.config/brave-flags.conf"
+file_has "build F12: o PKGBUILD declara a SAÍDA do brave-flags.conf" ".ci/build.sh" 'F12 (1.0-131) — O CONFO DO NAVEGADOR NO PACOTE: o brave-flags.conf'
+file_hasnt "build F12: o install do brave-flags.conf de era não volta ao molde" ".ci/build.sh" 'chromium-flags/brave-flags.conf" "${pkgdir}' 
+file_hasnt "build F12: o cp do brave-flags.conf de era não volta" ".ci/build.sh" 'chromium-flags/brave-flags.conf"'
+file_has "sddm F12: o cabeçalho do theme.conf fala o greeter Wayland/labwc" "$AIROOTFS/usr/share/sddm/themes/archcraft/theme.conf" 'greeter em WAYLAND pelo labwc'
+# (f) o rc.xml fiel às tags ativas + o fóssil na rede do craft-rice
+file_hasnt "rc.xml F12: o comentário de era sobre a chave decoration do core não volta" "$SKEL_LABWC/rc.xml" 'chave `decoration` do core'
+file_hasnt "rc.xml F12: o comentário de era sobre a windowRule universal não volta" "$SKEL_LABWC/rc.xml" 'serverDecoration=yes'
+file_has "rice F12: o fóssil 1.0-130 entra na rede (o rc.xml comentado de era renova pelo fiel)" "$AIROOTFS/usr/local/bin/craft-rice" 'F12: os comentários de era'
+# (g) o craft-dump com a seção que o dump-130 cortou
+file_has "dump F12: a seção GRUB, BOOT E KERNEL no --full (a lacuna do dump-130)" "crates/craft-dump-rs/src/main.rs" '8b. GRUB, BOOT E KERNEL'
+file_has "dump F12: o grub.cfg root-only é NOMEADO (nunca um erro calado)" "crates/craft-dump-rs/src/main.rs" 'ROOT-ONLY — Permissão negada'
+# (h) o SCRIPTS.md fiel à 1.0-131
+file_has "docs F12: o SCRIPTS.md indexa o elite-daemon" "docs/SCRIPTS.md" '| `elite-daemon` |'
+file_has "docs F12: o SCRIPTS.md indexa o craft-root-gui (Discos → gparted)" "docs/SCRIPTS.md" '| `craft-root-gui` |'
+file_has "docs F12: o SCRIPTS.md indexa o craft-suspend" "docs/SCRIPTS.md" '| `craft-suspend` |'
+file_has "docs F12: o SCRIPTS.md indexa o elite-abre-rede" "docs/SCRIPTS.md" '| `elite-abre-rede` |'
+file_has "docs F12: o SCRIPTS.md indexa o elite-heal-sessao" "docs/SCRIPTS.md" '| `elite-heal-sessao` |'
+file_has "docs F12: o SCRIPTS.md indexa o craft-pick" "docs/SCRIPTS.md" '| `craft-pick` |'
+file_hasnt "docs F12: a linha do craft-bars (supervisor aposentado) não volta ao índice" "docs/SCRIPTS.md" '| `craft-bars` | supervisor da sessão'
+file_hasnt "docs F12: o craft-connect nmcli não volta" "docs/SCRIPTS.md" 'CONTROLA O NetworkManager'
+file_hasnt "docs F12: a dependência PyGObject da dock de era não volta" "docs/SCRIPTS.md" 'Depende de:** python3 + PyGObject'
+file_has "docs F12: o craft-audio está APOSENTADO e o W-a é o pwvucontrol" "docs/SCRIPTS.md" 'pwvucontrol` (atalho `W-a`'
+file_has "docs F12: os atalhos do craft-shot em minúsculas (W-p / W-S-p)" "docs/SCRIPTS.md" '`W-p` (região)'
+file_hasnt "docs F12: o item inexistente 'Verificar atualizações' no menu não volta" "docs/SCRIPTS.md" "'Verificar atualizações' no menu"
+
+# (i) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F12: o FORMA-FINAL.md consolida a frente 12" "docs/FORMA-FINAL.md" 'F12 (1.0-131)'
+file_exists "forma F12: o release 1.0-131.md registra a dose" "docs/releases/1.0-131.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

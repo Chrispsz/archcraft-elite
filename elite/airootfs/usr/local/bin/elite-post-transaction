@@ -239,32 +239,34 @@ if [ ! -e /run/archiso ] && [ ! -d /var/log/journal ]; then
     fi
 fi
 
-# ── 6. O CONFO DO NAVEGADOR E O EDITOR GRÁFICO VIAJAM (E114) ─────────────
-#      O brave-flags.conf era SKEL: rig vivo NUNCA recebia a cura (o réu
-#      do vídeo branco do YouTube — a linha Vulkan da era v1.1 — morava
-#      no home do dono e nenhuma dose o tocava). O conf da casa viaja no
-#      PACOTE (/usr/local/share/elite/chromium-flags/) e este hook o
-#      sincroniza ao home de cada usuário real — dono do arquivo é o
-#      usuário (o papai root não deixa lixo). Idempotente: só copia
+# ── 6. O CONFO DO EDITOR GRÁFICO VIAJA (E114 → F12) ─────────────────────
+#      F12 (1.0-131): o brave-flags.conf SAIU (o Brave aposentou na E199
+#      F1 — o Firefox é o navegador da casa); o fóssil do home e o do
+#      pacote são removidos aqui com voz. O code-flags do VSCodium segue
+#      viajando no PACOTE (/usr/local/share/elite/chromium-flags/) e este
+#      hook o sincroniza ao home de cada usuário real — dono do arquivo é
+#      o usuário (o papai root não deixa lixo). Idempotente: só copia
 #      quando difere, com linha no papel.
 #      E o editor gráfico (gnome-text-editor — E136): quem não tem
 #      associação text/plain ganha a porta moderna do dono ('padronize
 #      gnome-text-editor como editor gráfico leve padrão'); quem JÁ
 #      escolheu o seu, fica com o seu (a escolha do dono é intocável).
-SRC_FLAGS=/usr/local/share/elite/chromium-flags/brave-flags.conf
 SRC_CODEFLAGS=/usr/local/share/elite/chromium-flags/code-flags.conf
-if [ ! -e /run/archiso ] && { [ -r "$SRC_FLAGS" ] || [ -r "$SRC_CODEFLAGS" ]; }; then
+# F12 — O FÓSSIL DO BRAVE SAI DO PACOTE E DOS HOMES (o Brave aposentou)
+if [ ! -e /run/archiso ]; then
+    [ -e /usr/local/share/elite/chromium-flags/brave-flags.conf ] \
+        && rm -f /usr/local/share/elite/chromium-flags/brave-flags.conf \
+        && tlog "brave-flags F12: o fóssil do pacote REMOVIDO (o Brave aposentou na E199 — o Firefox é o navegador)"
+    for _bh in /home/*/.config/brave-flags.conf; do
+        [ -e "$_bh" ] || continue
+        rm -f "$_bh" 2>/dev/null && tlog "brave-flags F12: o fóssil $_bh REMOVIDO (o Brave aposentou na E199)"
+    done
+    unset _bh
+fi
+if [ ! -e /run/archiso ] && [ -r "$SRC_CODEFLAGS" ]; then
     while IFS=: read -r _u _p _uid _gid _g _h _s; do
         [ "$_uid" -ge 1000 ] 2>/dev/null || continue
         [ -d "$_h" ] || continue
-        _tgt="$_h/.config/brave-flags.conf"
-        if ! cmp -s "$SRC_FLAGS" "$_tgt" 2>/dev/null; then
-            if install -Dm644 -o "$_uid" -g "$_gid" "$SRC_FLAGS" "$_tgt" 2>/dev/null; then
-                tlog "brave-flags: conf da casa sincronizado para $_u (o réu do vídeo branco morre no PRÓXIMO abrir do navegador)"
-            else
-                tlog "brave-flags: FALHOU sincronizar para $_u (réu nomeado no papel)"
-            fi
-        fi
         # E134 — O CODE-FLAGS DO VSCODIUM (a ordem do dono 1.0-81: o
         # --password-store=basic nos Electron da casa — zero chaveiro,
         # zero popup; o conf viaja no pacote como o do Brave)

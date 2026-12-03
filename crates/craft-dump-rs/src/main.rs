@@ -1286,6 +1286,56 @@ fn modo_full() {
         }
     }
 
+    // ── 8b. GRUB, BOOT E KERNEL (F12 — a lacuna do dump-130: a perícia
+    //    ad-hoc do dono morria no `head /boot/grub/grub.cfg` — Permissão
+    //    negada — e o relatório que ele lia cortava na Seção 6. O
+    //    consolidado da casa nasce com ESTA seção: tudo o que é legível
+    //    sem root (cmdline, /etc/default/grub, o castelo do tema, o
+    //    modules-load e o sysctl da casa) entra; o grub.cfg é root-only e
+    //    é NOMEADO como tal (nunca um erro calado) — com root ele entra
+    //    inteiro.
+    say("");
+    say("═ 8b. GRUB, BOOT E KERNEL ═");
+    say("── /proc/cmdline ──");
+    say(std::fs::read_to_string("/proc/cmdline").unwrap_or_default().trim());
+    for (rotulo, caminho) in [
+        ("/etc/default/grub", "/etc/default/grub"),
+        ("/boot/grub/themes/elite/theme.txt", "/boot/grub/themes/elite/theme.txt"),
+        ("/etc/modules-load.d/elite-bbr.conf", "/etc/modules-load.d/elite-bbr.conf"),
+        ("/etc/sysctl.d/99-elite-performance.conf", "/etc/sysctl.d/99-elite-performance.conf"),
+        ("/etc/mkinitcpio.conf (HOOKS)", "/etc/mkinitcpio.conf"),
+    ] {
+        say(&format!("── {rotulo} ──"));
+        match std::fs::read_to_string(caminho) {
+            Ok(t) if caminho == "/etc/mkinitcpio.conf" => {
+                for l in t.lines().filter(|l| l.starts_with("HOOKS=") || l.starts_with("MODULES=")) {
+                    say(l);
+                }
+            }
+            Ok(t) => {
+                for l in t.lines() {
+                    say(l);
+                }
+            }
+            Err(_) => say("  [AUSENTE ou ilegível]"),
+        }
+    }
+    say("── /boot/grub/grub.cfg (menuentries) ──");
+    match std::fs::read_to_string("/boot/grub/grub.cfg") {
+        Ok(t) => {
+            for l in t.lines().filter(|l| l.trim_start().starts_with("menuentry ") || l.contains("linux")) {
+                say(l);
+            }
+        }
+        Err(_) => say("  [ROOT-ONLY — Permissão negada: rode `pkexec craft-dump --full` para o grub.cfg entrar inteiro; o resto do consolidado segue completo]"),
+    }
+    say("── o kernel vivo ──");
+    say(&format!("  {}", std::fs::read_to_string("/proc/version").unwrap_or_default().trim()));
+    for m in ["tcp_bbr", "ntsync", "zram"] {
+        let vivo = std::path::Path::new(&format!("/sys/module/{m}")).exists();
+        say(&format!("  módulo {m}: {}", if vivo { "vivo" } else { "ausente" }));
+    }
+
     // ── 9. DISPLAY / ÁUDIO / BLUETOOTH / REDE ───────────────────────────
     say("");
     say("═ 9. DISPLAY, ÁUDIO, BLUETOOTH & REDE ═");

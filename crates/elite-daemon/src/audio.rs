@@ -316,6 +316,42 @@ pub fn julga(sinks: &[SinkData], dflt: &str, prev: &[String], trigger: &str, hdm
     Veredito::Nada
 }
 
+/// F12 (1.0-131) — O JUÍZO PURO DO FALLBACK ZERADO (a porta dos
+/// testes): a prova do dump-130 — o `Default Configured Devices` do
+/// WirePlumber nomeava o rádio Bluetooth desconectado
+/// (`bluez_output.ED_25…`), o PipeWire derrubou o trono para a
+/// analógica sozinho (SEM passar pelo `Trocar` da casa — o piso da voz
+/// E140 só vestia em TROCA) e a analógica ficou `[vol: 0.00]`. Quando o
+/// default MUDA de dono (o `dflt_antes` é outro — o rádio saiu, o boot
+/// nasceu sem ele) e o sink que herdou o trono é analógico/fone com
+/// volume no zero OU mudo, a casa veste o piso da voz: 40% + sem mudo.
+/// Default IGUAL ao da rodada anterior = a mão do dono no volume é a
+/// lei (nunca reerguer o zero que ELE escolheu a cada evento).
+pub fn julga_piso_fallback(sinks: &[SinkData], dflt: &str, dflt_antes: Option<&str>) -> Veredito {
+    if dflt.is_empty() || dflt_antes == Some(dflt) {
+        return Veredito::Nada;
+    }
+    let Some(atual) = sinks.iter().find(|s| s.name == dflt) else {
+        return Veredito::Nada;
+    };
+    if !matches!(classifica(atual), Classe::Ok | Classe::Target) {
+        return Veredito::Nada;
+    }
+    if atual.volume() > 0.001 && !atual.mute {
+        return Veredito::Nada;
+    }
+    Veredito::Trocar {
+        sink: dflt.to_string(),
+        motivo: "o trono caiu numa saída zerada/muda — o piso da voz (F12)",
+        piso: true,
+    }
+}
+
+/// F12 — o default da ÚLTIMA rodada (a prova de que o trono TROCOU de
+/// dono sem passar pela casa — o fallback do PipeWire quando o rádio
+/// Bluetooth sai).
+static DFLT_ANTES: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
 /// E106/5a — O JUÍZO DO PÓS-SONO (puro — a porta dos testes). O relato do
 /// rig: na volta da suspensão, com o fone Bluetooth morto no caminho, o
 /// default PERMANECIA preso no HDMI mudo do monitor. A FOTO pré-sono manda
@@ -598,6 +634,16 @@ pub fn aplica(v: &Veredito) -> bool {
                 } else {
                     log_audio(&format!("FALHA set-sink-volume 40% {sink}"));
                 }
+                // F12 — o mudo sai junto do piso (a saída que herda o
+                // trono zerada NUNCA fica muda: 'sem iniciar mutado/zerado')
+                let ok = Command::new("pactl")
+                    .args(["set-sink-mute", sink, "0"])
+                    .output()
+                    .map(|o| o.status.success())
+                    .unwrap_or(false);
+                if ok {
+                    log_audio(&format!("MUDO → off ({sink} — o piso da voz, F12)"));
+                }
             }
             true
         }
@@ -689,6 +735,16 @@ pub fn rodada(trigger: &str) {
         let prev = carrega_conhecidos(&known_path());
         let veredito = julga(&sinks, &dflt, &prev, trigger, hdmi_ok);
         aplica(&veredito);
+        // F12 — O FALLBACK ZERADO: o trono trocou de dono SEM a casa
+        // (o rádio saiu e o PipeWire caiu na analógica) e quem herdou
+        // está no zero/mudo → o piso da voz (só na troca de dono)
+        if matches!(veredito, Veredito::Nada) {
+            let antes = DFLT_ANTES.lock().map(|g| g.clone()).unwrap_or_default();
+            aplica(&julga_piso_fallback(&sinks, &dflt, Some(antes.as_str())));
+        }
+    }
+    if let Ok(mut g) = DFLT_ANTES.lock() {
+        *g = dflt.clone();
     }
     grava_conhecidos(&known_path(), &sinks);
     publica_estado(&sinks, &default_sink());
@@ -927,6 +983,34 @@ pub fn thread_subscribe() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn f12_o_fallback_zerado_do_bluetooth_ganha_o_piso_da_voz() {
+        // A PROVA DO DUMP-130: o configured nomeava o rádio desconectado, o
+        // PipeWire caiu na analógica SOZINHO e ela estava [vol: 0.00]
+        let caixa = sink("alsa_output.pci-0000_0c_00_4.analog-stereo", "ALC897 Analog", "", "", "", 0.0);
+        let mut caixa_muda = sink("alsa_output.pci-0000_0c_00_4.analog-stereo", "ALC897 Analog", "", "", "", 0.7);
+        caixa_muda.mute = true;
+        let radio = "bluez_output.ED_25_F0_0E_B7_A4.1";
+        // o trono TROCOU de dono (o rádio era o default antes) e a analógica
+        // está no zero → o piso da voz
+        let v = julga_piso_fallback(std::slice::from_ref(&caixa), &caixa.name, Some(radio));
+        assert!(matches!(v, Veredito::Trocar { ref sink, piso: true, .. } if sink == &caixa.name), "a analógica zerada que herda o trono ganha 40%");
+        // muda (volume alto, mute true) idem
+        assert!(matches!(julga_piso_fallback(std::slice::from_ref(&caixa_muda), &caixa_muda.name, Some(radio)), Veredito::Trocar { piso: true, .. }));
+        // o default NÃO trocou de dono: a mão do dono no zero é a lei
+        assert!(matches!(julga_piso_fallback(std::slice::from_ref(&caixa), &caixa.name, Some(caixa.name.as_str())), Veredito::Nada));
+        // com volume de verdade: nada a fazer
+        let caixa_ok = sink("alsa_output.pci-0000_0c_00_4.analog-stereo", "ALC897 Analog", "", "", "", 0.55);
+        assert!(matches!(julga_piso_fallback(std::slice::from_ref(&caixa_ok), &caixa_ok.name, Some(radio)), Veredito::Nada));
+        // sem default ou default desconhecido: nada
+        assert!(matches!(julga_piso_fallback(std::slice::from_ref(&caixa_ok), "", Some(radio)), Veredito::Nada));
+        assert!(matches!(julga_piso_fallback(std::slice::from_ref(&caixa_ok), "auto_null", Some(radio)), Veredito::Nada));
+        // o HDMI zerado que herda o trono NÃO é a casa do piso (a LEI E140
+        // o cede à analógica antes — o piso é da analógica/fone)
+        let hdmi = sink("alsa_output.pci-0000_0a_00_1.hdmi-stereo", "Navi HDMI", "", "", "", 0.0);
+        assert!(matches!(julga_piso_fallback(std::slice::from_ref(&hdmi), &hdmi.name, Some(radio)), Veredito::Nada));
+    }
 
     fn sink(nome: &str, desc: &str, ff: &str, bus: &str, prof: &str, vol: f64) -> SinkData {
         let mut props = std::collections::HashMap::new();

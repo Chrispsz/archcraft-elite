@@ -680,14 +680,13 @@ cat > /tmp/elite-src/elite-system/files/usr/local/share/elite/daemon.conf <<'EOD
 #swayosd::swayosd-server
 #craft-audio-route::craft-audio-route
 EODCONF
-# E114 — O CONFO DO NAVEGADOR NO PACOTE: o brave-flags.conf era SKEL — rig
-# vivo nunca recebia (a cura do vídeo branco do YouTube — o réu Vulkan da
-# era v1.1 fora — morria sem veículo). Viaja em /usr/local/share/elite/
-# chromium-flags/ e o elite-post-transaction sincroniza ao home (dono do
-# arquivo = o usuário; idempotente, com linha no papel).
+# E114 → F12 (1.0-131) — O CONFO DO NAVEGADOR NO PACOTE: o brave-flags.conf
+# SAIU (o Brave aposentou na E199 F1 — o Firefox é o navegador da casa e
+# não lê flags de Brave; o elite-post-upgrade remove o fóssil dos rigs).
+# O CODE-FLAGS segue viajando em /usr/local/share/elite/chromium-flags/ e
+# o elite-post-transaction o sincroniza ao home (dono do arquivo = o
+# usuário; idempotente, com linha no papel).
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/chromium-flags
-cp -p /work/elite/airootfs/etc/skel/.config/brave-flags.conf \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/chromium-flags/brave-flags.conf
 # E134 — O CODE-FLAGS TAMBÉM VIAJA (a ordem do dono 1.0-81: --password-store=
 # basic nos apps Chromium/Electron — Brave já tinha o flag da E115; o
 # VSCodium ganha o SEU conf de pacote e o elite-post-transaction sincroniza
@@ -873,10 +872,8 @@ ${hnames}
     install -m644 "${startdir}/files/usr/local/share/elite/fastfetch/config.jsonc" "${pkgdir}/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
     MOLDE[ff_rm]='    [ -e "/usr/local/share/elite/fastfetch/config.jsonc" ] && rm -f "/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
     MOLDE[flags_install]='    install -d "${pkgdir}/usr/local/share/elite/chromium-flags"
-    install -m644 "${startdir}/files/usr/local/share/elite/chromium-flags/brave-flags.conf" "${pkgdir}/usr/local/share/elite/chromium-flags/brave-flags.conf"
     install -m644 "${startdir}/files/usr/local/share/elite/chromium-flags/code-flags.conf" "${pkgdir}/usr/local/share/elite/chromium-flags/code-flags.conf"'$'\n'
-    MOLDE[flags_rm]='    [ -e "/usr/local/share/elite/chromium-flags/brave-flags.conf" ] && rm -f "/usr/local/share/elite/chromium-flags/brave-flags.conf"
-    [ -e "/usr/local/share/elite/chromium-flags/code-flags.conf" ] && rm -f "/usr/local/share/elite/chromium-flags/code-flags.conf"'$'\n'
+    MOLDE[flags_rm]='    [ -e "/usr/local/share/elite/chromium-flags/code-flags.conf" ] && rm -f "/usr/local/share/elite/chromium-flags/code-flags.conf"'$'\n'
     MOLDE[gm_install]='    install -Dm644 "${startdir}/files/etc/gamemode.ini" "${pkgdir}/etc/gamemode.ini"'$'\n'
     MOLDE[gm_rm]='    [ -e "/etc/gamemode.ini" ] && ! pacman -Qo "/etc/gamemode.ini" >/dev/null 2>&1 && rm -f "/etc/gamemode.ini"'$'\n'
     # F5 (1.0-124) → F7 (1.0-126) — O TEMA GRUB DA CASA VOLTA LIMPO (a
@@ -3716,7 +3713,19 @@ pkgver=1.0
 #      valida o texto antes de despejar, janela de 120 linhas por .log e
 #      inventário pacman -Qqe/-Qdtq/flatpak.
 #      O pkgrel 129→130 NO MESMO COMMIT (lei E41).
-pkgrel=130
+# F12 (1.0-131 · Frente 12) — A CONSOLIDAÇÃO E A LIMPEZA: o elite-status
+#      sem o fóssil do btop, sem o `inactive` duplicado e sem a última
+#      dose truncada; o net-mode com o \n no fim; o piso da voz no
+#      FALLBACK zerado (o rádio Bluetooth sai, a analógica herda o trono
+#      no zero — 40% + sem mudo, só na troca de dono); o qt6ct com o
+#      icon_theme=Adwaita (o fóssil Papirus-Dark renova com backup); o
+#      comentário órfão do swaync fora do autostart; o rc.xml fiel às
+#      tags ativas; o [Autologin] do live fora do kde_settings.conf do
+#      rig; o brave-flags.conf FORA da árvore, do pacote e dos rigs; o
+#      craft-dump --full com a seção GRUB/BOOT/KERNEL (a lacuna do
+#      dump-130) e o SCRIPTS.md fiel à 1.0-131.
+#      O pkgrel 130→131 NO MESMO COMMIT (lei E41).
+pkgrel=131
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
