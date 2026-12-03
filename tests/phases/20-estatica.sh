@@ -485,7 +485,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 133 (elite-system 1.0-133 F14 — a integração desktop: portais XDG roteados, cursor único XWayland/Flatpaks com o greeter no valor real, Firefox com a política do file-picker XDG, utilitários centralizados no rc.xml, timers paccache(-k2)/fstrim/timesyncd com o pacman-contrib no depends e o resumo final da dose — lei E41 no MESMO commit)" "$BS" 'pkgrel=133'
+file_has "build.sh: o pkgrel da dose é 134 (elite-system 1.0-134 F15 — o bug bounty interno: injeção do env do root-gui curada, injeção do sh -c da dose curada, symlink attack da poda e das escritas de raiz no $HOME fechado pelo mktemp/caminho_livre, HOME do --as-root conferido no passwd, fim do spin de CPU na queda do D-Bus, coveiras de zumbis, bus.sock 0600 e o cinto E75.1 dos binários invocados — lei E41 no MESMO commit)" "$BS" 'pkgrel=134'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1155,7 +1155,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F13→F14: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão e o pacman-contrib do paccache na MESMA transação)" ".ci/build.sh" 'file-roller resources firefox papirus-icon-theme pacman-contrib)'
+file_has "pkg E200→F13→F14→F15: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache e o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl na MESMA transação)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1651,7 +1651,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F13→F14: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib)'
+file_has "build E197→E200→F13→F14→F15: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -2505,7 +2505,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F14: o pkgrel=133 da dose (132→133 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=133'
+file_has "build F14→F15: o pkgrel da dose acompanha a frente (133→134 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=134'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2594,7 +2594,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F14: o pkgrel=133 da dose (132→133 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=133'
+file_has "build F14→F15: o pkgrel da dose acompanha a frente (133→134 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=134'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2727,7 +2727,7 @@ unset _f13_p
 file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
 file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
-file_has "build F13→F14: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig)" ".ci/build.sh" 'resources firefox papirus-icon-theme pacman-contrib)'
+file_has "build F13→F15: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty segue na mesma linha)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)'
 file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 
 # (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
@@ -2832,5 +2832,73 @@ file_has "post F14: o cursor default nasce ABSENT-ONLY por home (o do dono vence
 file_has "forma F14: o FORMA-FINAL.md consolida a frente 14" "docs/FORMA-FINAL.md" 'F14 (1.0-133)'
 file_exists "forma F14: o release 1.0-133.md registra a dose" "docs/releases/1.0-133.md"
 
+# ══ F15 (1.0-134 · Frente 15) — O BUG BOUNTY INTERNO: cada cura ganha ══
+#    o contrato de regressão (a regra de ouro do programa: bug corrigido
+#    SEM teste de regressão é bug a caminho de voltar)
+# (a) BB-01 — A INJEÇÃO DO sh -c COSTURADO NA DOSE: a quarantena de
+#     órfãos nunca mais monta string de shell com ELITE_BACKUP_DIR (a
+#     aspa simples de era quebrava a cadeia e executava comando
+#     arbitrário como root); o juízo é DOIS run_root diretos, QUOTADOS
+file_hasnt "bounty BB-01: NENHUM run_root sh -c costurado com variável na dose (a injeção da quarantena nunca volta)" "$AIROOTFS/usr/local/bin/elite-dose" 'run_root sh -c "install'
+file_has "bounty BB-01: a quarantena são DOIS run_root diretos (install -d + mv, cada argumento QUOTADO — nenhum shell no meio)" "$AIROOTFS/usr/local/bin/elite-dose" 'run_root install -d -- "$bdir" && run_root mv -- "$p" "$dest"'
+# (b) BB-02 — A INJEÇÃO DO env $ENV_PAR NO BRAÇO RAIZ: o word-splitting
+#     fazia valor com espaço virar COMANDO executado como root (o papel
+#     root-gui.env é escrevível pelo próprio dono); cada linha agora é
+#     UM argumento posicional (set -- quotado)
+file_hasnt 'bounty BB-02: o env cru EXPANDIDO SEM ASPAS nunca mais veste o alvo (o word-splitting de era executava o pedaço como root)' "$AIROOTFS/usr/local/bin/elite-root-gui" 'env $ENV_PAR'
+file_has "bounty BB-02: cada linha do papel vira UM argumento posicional (set -- quotado — sem re-splitting, sem glob)" "$AIROOTFS/usr/local/bin/elite-root-gui" 'set -- "$linha" "$@"'
+# (c) BB-03/BB-04 — O SYMLINK ATTACK DA PODA + O DONO DO PAPEL: o
+#     "$log.poda" previsível de era era symlink plantável (a raiz
+#     escrevia o tail do dono em QUALQUER arquivo do sistema); o palco
+#     nasce de mktemp (O_EXCL, nome imprevisível) e o papel podado
+#     HERDA o dono (nunca mais root:root no ~/.cache/elite)
+file_has "bounty BB-03: o palco da poda da DOSE nasce de mktemp (nome imprevisível — o symlink plantável de era nunca mais)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.elite-poda.XXXXXX'
+file_has "bounty BB-04: o papel podado pela DOSE herda o dono (a lição 1.0-108 do elite-clean, agora na dose também)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chown "$_ruid:$_rgid" "$_rl_tmp"'
+file_has "bounty BB-03: a poda da dose recusa symlink no caminho (~/.cache ou ~/.cache/elite do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o root nunca escreve através do link do dono'
+file_has 'bounty BB-03: o palco da poda da LIMPEZA nasce de mktemp (o nome .poda previsível de era era symlink plantável no --as-root)' "$AIROOTFS/usr/local/bin/elite-clean" '.elite-poda.XXXXXX'
+file_has 'bounty BB-03: o palco do clog da LIMPEZA nasce de mktemp (o nome .tmp previsível de era era symlink plantável)' "$AIROOTFS/usr/local/bin/elite-clean" '.elite-clog.XXXXXX'
+file_has 'bounty BB-03: o backup único do heal nasce de mktemp (o nome carimbado .bak-stamp de era era symlink plantável)' "$AIROOTFS/usr/local/bin/elite-heal-sessao" '.elite-bak.XXXXXX'
+# (d) BB-05 — O HOME DO --as-root É O LAR DO PASSWD: a porta recusa
+#     caminho alheio (a lixeira/caches de raiz nunca apontam pra fora)
+file_has "bounty BB-05: o --as-root confere o HOME contra o campo 6 do passwd (caminho alheio recusado)" "$AIROOTFS/usr/local/bin/elite-clean" 'não é o lar de'
+# (e) BB-06 — O JULGAMENTO caminho_livre EM TODA ESCRITA DE RAIZ NO
+#     $HOME: o cp/cat de era seguia symlink do dono (plantar
+#     ~/.config/labwc/autostart → /etc/alvo e a cura escrevia /etc/alvo)
+file_has "bounty BB-06: o julgamento caminho_livre mora na DOSE (nenhuma escrita de raiz atravessa symlink do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'caminho_livre() {'
+file_has "bounty BB-06: o julgamento caminho_livre mora no HEAL (a cura de sessão nunca escreve através do link)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'caminho_livre() {'
+N_F15_GUARD="$(grep -c 'caminho_livre "' "$AIROOTFS/usr/local/bin/elite-post-upgrade" 2>/dev/null || echo 0)"
+N_F15_GUARD=$((N_F15_GUARD + $(grep -c 'caminho_livre "' "$AIROOTFS/usr/local/bin/elite-heal-sessao" 2>/dev/null || echo 0)))
+if [ "$N_F15_GUARD" -ge 10 ]; then t_ok "bounty BB-06: o julgamento veste TODAS as escritas de raiz no \$HOME ($N_F15_GUARD guardas — sync_skel/foot/rc/menu/zshrc/dock-pins/mime/heal)"
+else t_fail "bounty BB-06: guardas caminho_livre insuficientes" "achado $N_F15_GUARD (< 10)"; fi
+unset N_F15_GUARD
+# (f) BB-07 — O FIM DO SPIN NA QUEDA DO D-Bus: o `Err(_) => continue`
+#     de era queimava 100% de CPU (iterator morto devolvendo Err em
+#     rajada); o juízo agora QUEBRA o for e RESPIRA antes de renascer
+file_hasnt "bounty BB-07: NENHUM ouvidor engole Err com continue (o spin de 100% de CPU na queda do bus nunca mais)" "crates/elite-daemon/src/network.rs" 'let Ok(_msg) = msg else { continue }'
+file_has "bounty BB-07: o ouvido da rede QUEBRA no Err e respira 2s antes de renascer" "crates/elite-daemon/src/network.rs" 'let Ok(_msg) = msg else { break }'
+file_has "bounty BB-07: o ouvido da rede respira antes de renascer o ouvidor" "crates/elite-daemon/src/network.rs" 'std::thread::sleep(std::time::Duration::from_secs(2));'
+file_has "bounty BB-07: o ouvido do bluetooth QUEBRA no Err (nunca continue)" "crates/elite-daemon/src/bluetooth.rs" 'let Ok(msg) = msg else { break }'
+file_has "bounty BB-07: o ouvido dos discos QUEBRA no Err (nunca continue)" "crates/elite-daemon/src/discos.rs" 'let Ok(msg) = msg else { break }'
+file_has "bounty BB-07: o ouvido do seeked QUEBRA no Err (nunca continue)" "crates/elite-daemon/src/mpris.rs" 'Err(_) => break'
+# (g) BB-08 — AS COVEIRAS DOS ZUMBIS: o pactl do subscribe, os
+#     notify-send e o agente polkit são COLHIDOS (o handle largado de
+#     era deixava <defunct> pendurado no daemon)
+file_has "bounty BB-08: o pactl do subscribe é COLHIDO antes do renascer (o zumbi de cada restart do pipewire nunca mais)" "crates/elite-daemon/src/audio.rs" 'let _ = filho.wait();'
+file_has "bounty BB-08: a nota do áudio nasce com COVEIRA (o notify-send nunca vira defunct)" "crates/elite-daemon/src/audio.rs" 'A COVEIRA DA NOTA'
+file_has "bounty BB-08: a nota dos discos nasce com COVEIRA (o notify-send nunca vira defunct)" "crates/elite-daemon/src/discos.rs" 'A COVEIRA DA NOTA'
+file_has "bounty BB-08: o agente polkit nasce com COVEIRA (o handle de era era descartado no Ok(_))" "crates/elite-daemon/src/supervise.rs" 'elite-polkit-coveira'
+# (h) BB-10 — O bus.sock 0600 POR LEI: o bind de era herdava o umask
+#     (0755 na prática); o belt da casa é o modo FECHADO por si
+file_has "bounty BB-10: o bind_bus veste o modo 0600 por lei (o umask do processo nunca mais decide)" "crates/elite-core/src/ipc.rs" 'Permissions::from_mode(0o600)'
+file_has "bounty BB-10: o regresso do modo mora no cargo test (umask folgado, socket 0600)" "crates/elite-core/src/ipc.rs" 'bus_sock_nasce_0600_mesmo_com_umask_folgado'
+# (i) BB-09 — O CINTO E75.1 DO BOUNTY nos DOIS ramos do belt do container
+file_has "bounty BB-09: o belt do canal (PACKAGES_ONLY) veste o cinto E75.1 do bounty" ".ci/build.sh" 'qrencode scdoc \
+        wireplumber libpulse playerctl swayosd brightnessctl'
+file_has "bounty BB-09: o belt do build completo veste o cinto E75.1 do bounty" ".ci/build.sh" 'wlopm polkit blueman \
+        wireplumber libpulse playerctl swayosd brightnessctl'
+# (j) A DOCUMENTAÇÃO DA FRENTE 15
+file_exists "bounty F15: o relatório do bounty 1.0-134.md registra a rodada" "docs/releases/1.0-134.md"
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
+     

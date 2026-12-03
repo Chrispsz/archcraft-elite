@@ -80,12 +80,20 @@ fn monta(c: &zbus::blocking::Connection, caminho: &str) -> Result<(), zbus::Erro
 
 /// a NOTA da casa (o mesmo veículo do áudio: notify-send pelo swaync).
 fn nota(corpo: &str) {
-    let _ = std::process::Command::new("notify-send")
-        .args(["-a", "Elite · Discos", "-u", "low", "-t", "4000", "Discos", corpo])
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn();
+    // BB-F15-08 (Frente 15 · 1.0-134) — A COVEIRA DA NOTA (a mesma lição
+    // do áudio: o spawn sem colheita deixava <defunct> no daemon)
+    let corpo = corpo.to_string();
+    let _ = std::thread::Builder::new().spawn(move || {
+        if let Ok(mut filho) = std::process::Command::new("notify-send")
+            .args(["-a", "Elite · Discos", "-u", "low", "-t", "4000", "Discos", &corpo])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+        {
+            let _ = filho.wait();
+        }
+    });
 }
 
 /// o RÓTULO humano do bloco (o IdLabel do pen — a cara da notificação;
@@ -187,18 +195,30 @@ pub fn thread() {
         Ok(r) => r,
         Err(_) => return,
     };
-    let Ok(mut iter) = zbus::blocking::MessageIterator::for_match_rule(regra, &c, Some(16)) else {
-        return;
-    };
+    // BB-F15-07 (Frente 15 · 1.0-134) — O FIM DO SPIN NA QUEDA DO BUS: o
+    // `continue` no Err do iterator de era queimava 100% de CPU quando o
+    // system bus caía — o juízo agora QUEBRA o for, RESPIRA 2s e RENASCE
+    // o ouvidor (conexão nova + match rule nova)
     loop {
         if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
             return;
         }
+        let Ok(c) = zbus::blocking::Connection::system() else {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            continue;
+        };
+        let Ok(mut iter) =
+            zbus::blocking::MessageIterator::for_match_rule(regra.clone(), &c, Some(16))
+        else {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            continue;
+        };
         for msg in iter.by_ref() {
-            let Ok(msg) = msg else { continue };
             if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
                 return;
             }
+            // BB-F15-07 — a queda do bus QUEBRA o ouvido (nunca `continue`)
+            let Ok(msg) = msg else { break };
             // só o InterfacesAdded é gesto de montagem (o Removed do
             // ObjectManager não é caso — o kernel desmonta sozinho)
             if msg
@@ -226,6 +246,8 @@ pub fn thread() {
                     .ok();
             }
         }
+        // o bus caiu: respira ANTES de renascer (nunca re-entrar no for morto)
+        std::thread::sleep(std::time::Duration::from_secs(2));
     }
 }
 

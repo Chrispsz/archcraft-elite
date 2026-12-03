@@ -585,12 +585,22 @@ pub fn log_audio(msg: &str) {
 }
 
 fn nota(corpo: &str) {
-    let _ = Command::new("notify-send")
-        .args(["-a", "Elite · Áudio", "-u", "low", "-t", "3000", "Áudio", corpo])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn();
+    // BB-F15-08 (Frente 15 · 1.0-134) — A COVEIRA DA NOTA: o spawn sem
+    // colheita de era deixava o notify-send morto como <defunct> pendurado
+    // no daemon até o fim da sessão (a mesma lição E146/C da dock) — a
+    // thread dedicada colhe o exit na hora da morte
+    let corpo = corpo.to_string();
+    let _ = std::thread::Builder::new().spawn(move || {
+        if let Ok(mut filho) = Command::new("notify-send")
+            .args(["-a", "Elite · Áudio", "-u", "low", "-t", "3000", "Áudio", &corpo])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+        {
+            let _ = filho.wait();
+        }
+    });
 }
 
 /// APLICA um veredito (o pactl no caminho certo, o rc CHECADO — a
@@ -975,7 +985,12 @@ pub fn thread_subscribe() {
             ultimo = std::time::Instant::now();
             rodada("event");
         }
-        // o subscribe morreu (pipewire reiniciou) — recomeça
+        // o subscribe morreu (pipewire reiniciou) — BB-F15-08: o filho é
+        // COLHIDO ANTES do renascer (o handle de era era largado sem wait
+        // e cada restart do pipewire deixava um pactl <defunct> pendurado
+        // no daemon até o fim da sessão)
+        let _ = filho.wait();
+        // respira e recomeça
         std::thread::sleep(Duration::from_secs(2));
     }
 }

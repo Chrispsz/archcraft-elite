@@ -1186,6 +1186,10 @@ pub fn thread() {
             else {
                 return;
             };
+            // BB-F15-07 (Frente 15 · 1.0-134) — O FIM DO SPIN NA QUEDA DO
+            // BUS: o `Err(_) => continue` de era queimava 100% de CPU
+            // quando o session bus caía — o juízo agora QUEBRA o for e
+            // RESPIRA 2s antes de re-tentar o iterator morto
             loop {
                 if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
                     return;
@@ -1196,9 +1200,11 @@ pub fn thread() {
                     }
                     match msg {
                         Ok(msg) => on_seeked(&msg),
-                        Err(_) => continue,
+                        // BB-F15-07 — a queda do bus QUEBRA o ouvido
+                        Err(_) => break,
                     }
                 }
+                std::thread::sleep(std::time::Duration::from_secs(2));
             }
         })
         .ok();
@@ -1243,6 +1249,9 @@ pub fn thread() {
             else {
                 return;
             };
+            // BB-F15-07 — O MESMO FIM DO SPIN (o `Err(_) => continue` de
+            // era queimava 100% de CPU na queda do session bus): o Err
+            // QUEBRA o for e o fio RESPIRA 2s antes de re-tentar
             loop {
                 if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
                     return;
@@ -1253,9 +1262,11 @@ pub fn thread() {
                     }
                     match msg {
                         Ok(msg) => on_owner(&msg),
-                        Err(_) => continue,
+                        // BB-F15-07 — a queda do bus QUEBRA o ouvido
+                        Err(_) => break,
                     }
                 }
+                std::thread::sleep(std::time::Duration::from_secs(2));
             }
         })
         .ok();

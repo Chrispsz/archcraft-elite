@@ -1354,8 +1354,9 @@ unset _rede_fossil _rfh _rfuid
 #      E136 morava só no estágio do pacote e o molde nunca a installou;
 #      AGORA o pacote entrega os confs e ESTA seção liga os serviços por
 #      dose, idempotente e condicionada (unit ausente = pulo honesto,
-#      nunca erro): scx_loader (scx_lavd — latência-first, o watchdog do
-#      loader é o cinto e o BORE é o chão), coolercontrold (as curvas de
+#      nunca erro): scx-lavd (a unit DIRETA da casa, 1.0-93 — latência-
+#      first; o loader genérico scx_loader sai na mesma jogada e o BORE
+#      é o chão), coolercontrold (as curvas de
 #      ventoinha da placa-mãe destravadas no boot — o CoolerControl é a
 #      ferramenta ESPECIALIZADA da comunidade, sem preset genérico da
 #      casa) e lactd (o painel AMD — belt do firstboot para o rig que
@@ -1595,19 +1596,47 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _ruid _; do
     [ "$_ruid" -ge 1000 ] 2>/dev/null || continue
     _rhome="$(getent passwd "$_ruid" 2>/dev/null | cut -d: -f6)"
     [ -n "$_rhome" ] && [ -d "$_rhome" ] || continue
+    _rgid="$(getent passwd "$_ruid" 2>/dev/null | cut -d: -f4)"
+    [ -n "$_rgid" ] || _rgid="$_ruid"
+    # BB-F15-03 (Frente 15 · 1.0-134) — O JULGAMENTO DO CAMINHO ANTES DA
+    # PODA: um symlink do dono em ~/.cache ou ~/.cache/elite fazia a raiz
+    # LER e ESCREVER ATRAVÉS do alvo — a poda segue o juízo da escrita:
+    # nenhum link no trajeto, nenhum toque
+    if [ -L "$_rhome/.cache" ] || [ -L "$_rhome/.cache/elite" ]; then
+        tlog "rotação F15: ~/.cache/elite do uid $_ruid é symlink — a poda recusa (o root nunca escreve através do link do dono)"
+        continue
+    fi
     _podados=0
     for _rl in "$_rhome/.cache/elite/"*.log; do
         [ -f "$_rl" ] || continue
+        [ -L "$_rl" ] && continue
         if [ "$(wc -c <"$_rl" 2>/dev/null || echo 0)" -gt 262144 ]; then
-            if tail -c 131072 "$_rl" > "$_rl.poda" 2>/dev/null && mv -f "$_rl.poda" "$_rl" 2>/dev/null; then
-                _podados=$((_podados + 1))
+            # BB-F15-03 (Frente 15 · 1.0-134) — O PALCO DA PODA NASCE DE
+            # mktemp: o nome previsível "$_rl.poda" de era era um SYMLINK
+            # PLANTÁVEL do dono — a raiz escrevia o tail (CONTEÚDO 100%
+            # controlado pelo dono) em QUALQUER arquivo do sistema
+            # (cron.d, authorized_keys: escalação total). O mktemp nasce
+            # O_EXCL e o nome é imprevisível; o mv -f FINAL nunca segue
+            # symlink do destino (rename(2), não open(2))
+            _rl_tmp="$(mktemp "${_rl%/*}/.elite-poda.XXXXXX" 2>/dev/null)" || continue
+            if tail -c 131072 "$_rl" > "$_rl_tmp" 2>/dev/null; then
+                # BB-F15-04 (Frente 15 · 1.0-134) — O PAPEL PODADO HERDA O
+                # DONO: a era deixava o log renascido root:root e os apps
+                # do dono perdiam a escrita SILENCIOSAMENTE no boot
+                # seguinte (a lição 1.0-108 do elite-clean, agora na dose)
+                chown "$_ruid:$_rgid" "$_rl_tmp" 2>/dev/null || true
+                if mv -f "$_rl_tmp" "$_rl" 2>/dev/null; then
+                    _podados=$((_podados + 1))
+                else
+                    rm -f "$_rl_tmp" 2>/dev/null || true
+                fi
             else
-                rm -f "$_rl.poda" 2>/dev/null || true
+                rm -f "$_rl_tmp" 2>/dev/null || true
             fi
         fi
     done
     [ "$_podados" -gt 0 ] && tlog "rotação E139: $_podados papel(is) de ~/.cache/elite do uid $_ruid podado(s) para 256 KiB (o meio do uptime — o trio autostart/dose/craft-clean fecha)"
-    unset _podados _rl
+    unset _podados _rl _rl_tmp
     # a ceifa dos atalhos mortos (o Exec sem alvo no disco)
     _ceifados=0
     for _d in "$_rhome/.local/share/applications/"appimage_*.desktop "$_rhome/.local/share/applications/"gearlever_*.desktop; do
@@ -1676,6 +1705,20 @@ if [ -f /usr/local/bin/craft-bgapps ]; then
         && tlog "E147: fóssil craft-bgapps REMOVIDO (o indicador de 2º planos saiu da barra pela ordem do dono — o bin não tem consumidor)"
 fi
 
+# BB-F15-06 (Frente 15 · 1.0-134) — O JULGAMENTO DO TRAJETO: TODA escrita
+# de raiz dentro de um $HOME passa pelo caminho_livre — NENHUM symlink no
+# caminho (o cp de era seguia o link do dono e a raiz escrevia o mestre
+# da casa — ou o papel do próprio dono — em ARQUIVO ALHEIO: plantar
+# ~/.config/labwc/autostart → /etc/alvo e a dose curava "/etc/alvo").
+caminho_livre() { # $1 = path absoluto → rc 0 = nenhum symlink no trajeto
+    _cl_p="$1"
+    while [ -n "$_cl_p" ] && [ "$_cl_p" != "/" ]; do
+        [ -L "$_cl_p" ] && return 1
+        _cl_p="${_cl_p%/*}"
+    done
+    return 0
+}
+
 sync_skel() {
     # sync_skel <home> <uid> — entrega do /etc/skel/.config o que o rig
     # NÃO tem (gtk-3.0, gtk-4.0, fuzzel, nwg-drawer, swayosd, swaync —
@@ -1694,6 +1737,10 @@ sync_skel() {
         for _sf in "/etc/skel/.config/$_cfg"/*; do
             [ -f "$_sf" ] || continue
             _alvo="$_sh/.config/$_cfg/$(basename "$_sf")"
+            # BB-F15-06 — o trajeto do alvo é julgado ANTES da entrega:
+            # symlink em qualquer degrau de ~/.config/… = a peles NÃO
+            # veste (a raiz nunca escreve através do link do dono)
+            caminho_livre "$_alvo" || continue
             if [ ! -e "$_alvo" ]; then
                 mkdir -p "$_sh/.config/$_cfg" 2>/dev/null || true
                 if cp -p "$_sf" "$_alvo" 2>/dev/null; then
@@ -2400,6 +2447,15 @@ EOF
         _f2_mestre="/etc/skel/.config/foot/foot.ini"
     fi
     if [ -n "$_f2_mestre" ] && [ -f "$_falvo" ]; then
+        # BB-F15-06 — o trajeto do foot.ini é julgado ANTES de qualquer
+        # cp: symlink em qualquer degrau = a dose NÃO toca (a raiz nunca
+        # escreve o mestre da casa ATRAVÉS do link do dono)
+        if ! caminho_livre "$_falvo"; then
+            tlog "skel $_suid: foot/foot.ini com symlink no trajeto — a re-veste recusa (BB-F15-06)"
+            _falvo=""
+        fi
+    fi
+    if [ -n "$_f2_mestre" ] && [ -n "$_falvo" ] && [ -f "$_falvo" ]; then
         if grep -qF 'background = 000000' "$_falvo" 2>/dev/null; then
             if cp -p "$_f2_mestre" "$_falvo" 2>/dev/null; then
                 chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_falvo" 2>/dev/null || true
@@ -2408,14 +2464,21 @@ EOF
         elif grep -qE '^(ain|ouse)\]$' "$_falvo" 2>/dev/null; then
             _f2_bak="$(ls -1 "$_falvo".bak-* 2>/dev/null | tail -n 1)"
             [ -z "$_f2_bak" ] || rm -f "$_falvo".bak-* 2>/dev/null || true
-            if cp -p "$_falvo" "$_falvo.bak-$(date +%Y%m%d-%H%M%S)" 2>/dev/null \
+            # BB-F15-03 — o backup nasce de mktemp: o ".bak-$stamp"
+            # previsível de era era um symlink plantável (a raiz escrevia
+            # o próprio foot.ini do dono através do link); o mv -f final
+            # nunca segue symlink do destino (rename(2))
+            _f2_tmp="$(mktemp "${_falvo%/*}/.elite-foot-bak.XXXXXX" 2>/dev/null)" || _f2_tmp=""
+            if [ -n "$_f2_tmp" ] \
+               && cp -p "$_falvo" "$_f2_tmp" 2>/dev/null \
+               && mv -f "$_f2_tmp" "$_falvo.bak-$(date +%Y%m%d-%H%M%S)" 2>/dev/null \
                && cp -p "$_f2_mestre" "$_falvo" 2>/dev/null; then
                 chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_falvo" 2>/dev/null || true
                 tlog "skel $_suid: foot/foot.ini DECAPITADO curado na dose (a digital ain]/ouse] do corruptor de era — backup único ao lado, as seções [main]/[mouse] renasceram)"
             fi
         fi
     fi
-    unset _pele _pele_path _pele_marcador _palvo _falvo _f2_mestre _f2_bak
+    unset _pele _pele_path _pele_marcador _palvo _falvo _f2_mestre _f2_bak _f2_tmp
     sync_skel "$_hdir" "$_auid"
     # ── 1.0-110 T6 — A MIGRAÇÃO DO rc.xml VIVO (o scroll da mesa no ──
     #      desktop): o sync_skel é ABSENT-ONLY e o rig instalado antes
@@ -2428,7 +2491,11 @@ EOF
     #      ÚNICA vez (grep-gated: rc.xml que já fala 'elite-daemon desk'
     #      é domínio do dono, intocado).
     _rcxml="$_hdir/.config/labwc/rc.xml"
-    if [ -f "$_rcxml" ] && ! grep -q 'elite-daemon desk' "$_rcxml" 2>/dev/null; then
+    # BB-F15-06 — o trajeto é julgado antes de TOCAR (o cat > de era
+    # seguia symlink do dono e a raiz escrevia o rc DELE em arquivo
+    # alheio; o .bak-elite-desk previsível era symlink plantável)
+    caminho_livre "$_rcxml" || _rcxml=""
+    if [ -n "$_rcxml" ] && [ -f "$_rcxml" ] && ! grep -q 'elite-daemon desk' "$_rcxml" 2>/dev/null; then
         _rctmp="$(mktemp 2>/dev/null || echo /tmp/elite-rc.$$.tmp)"
         if awk '
             { print }
@@ -2469,7 +2536,10 @@ EOF
     #      device default, logo após o <tap>; sem <libinput> no arquivo é
     #      domínio do dono também (nada nasce de força).
     _rcxml2="$_hdir/.config/labwc/rc.xml"
-    if [ -f "$_rcxml2" ] && grep -q '<libinput>' "$_rcxml2" 2>/dev/null \
+    # BB-F15-06 — o mesmo julgamento do trajeto (o .bak-elite-flat e o
+    # cat > nunca atravessam symlink do dono)
+    caminho_livre "$_rcxml2" || _rcxml2=""
+    if [ -n "$_rcxml2" ] && [ -f "$_rcxml2" ] && grep -q '<libinput>' "$_rcxml2" 2>/dev/null \
         && ! grep -q 'accelProfile' "$_rcxml2" 2>/dev/null; then
         _rctmp2="$(mktemp 2>/dev/null || echo /tmp/elite-rc2.$$.tmp)"
         if awk '
@@ -2501,7 +2571,10 @@ EOF
     #      (timeshift-gtk OU timeshift-launcher) pelo btrfs-assistant
     #      — o pacote que o depends= entrega NA MESMA transação.
     _mnx="$_hdir/.config/labwc/menu.xml"
-    if [ -f "$_mnx" ] && ! grep -q 'btrfs-assistant' "$_mnx" 2>/dev/null \
+    # BB-F15-06 — o mesmo julgamento do trajeto (o .bak-elite-ba nunca
+    # atravessa symlink do dono; o sed -i já renomeia, não segue)
+    caminho_livre "$_mnx" || _mnx=""
+    if [ -n "$_mnx" ] && [ -f "$_mnx" ] && ! grep -q 'btrfs-assistant' "$_mnx" 2>/dev/null \
        && grep -q 'craft-root-gui timeshift' "$_mnx" 2>/dev/null; then
         if cp -p "$_mnx" "$_mnx.bak-elite-ba" 2>/dev/null; then
             sed -i 's|command="craft-root-gui timeshift-gtk"|command="craft-root-gui btrfs-assistant"|;s|command="craft-root-gui timeshift-launcher"|command="craft-root-gui btrfs-assistant"|' "$_mnx" 2>/dev/null || true
@@ -2530,7 +2603,10 @@ EOF
     #      não só nos homes novos do skel; grep-gated: o dono que já tem a
     #      saudação é dele, intocado — a MESMA guarda tripla do skel)
     _zshrc="$_hdir/.zshrc"
-    if [ -f "$_zshrc" ] && ! grep -q 'craft-hello' "$_zshrc" 2>/dev/null; then
+    # BB-F15-06 — o julgamento do trajeto (o cat >> de era seguia o
+    # symlink do dono e a raiz anexava o bloco da casa em arquivo alheio)
+    caminho_livre "$_zshrc" || _zshrc=""
+    if [ -n "$_zshrc" ] && [ -f "$_zshrc" ] && ! grep -q 'craft-hello' "$_zshrc" 2>/dev/null; then
         cat >>"$_zshrc" 2>/dev/null <<'EOPREFS' && \
             tlog "skel $_auid: a SAUDAÇÃO do terminal MIGRADA para o ~/.zshrc (o craft-hello de cada shell novo — E194 T8)"
 
@@ -2551,7 +2627,11 @@ EOPREFS
     #      vez, COM BACKUP: o arquivo que já fala firefox é domínio do
     #      dono, intocado).
     _dp199="$_hdir/.config/elite/dock-pins"
-    if [ -f "$_dp199" ] && grep -q 'brave-browser' "$_dp199" 2>/dev/null; then
+    # BB-F15-06 — o julgamento do trajeto (o .bak-elite-ff previsível
+    # nunca atravessa symlink do dono: a raiz não escreve o pin DELE em
+    # arquivo alheio)
+    caminho_livre "$_dp199" || _dp199=""
+    if [ -n "$_dp199" ] && [ -f "$_dp199" ] && grep -q 'brave-browser' "$_dp199" 2>/dev/null; then
         if cp -p "$_dp199" "$_dp199.bak-elite-ff" 2>/dev/null; then
             sed -i 's|brave-browser\.desktop|firefox.desktop|g' "$_dp199" 2>/dev/null || true
             grep -q 'firefox.desktop' "$_dp199" 2>/dev/null \
@@ -2563,7 +2643,9 @@ EOPREFS
     #      brave-browser.desktop: http/https/chrome/html/xhtml vestem o
     #      firefox.desktop de upstream — grep-gated, backup único).
     _mime199="$_hdir/.config/mimeapps.list"
-    if [ -f "$_mime199" ] && grep -q 'brave-browser\.desktop' "$_mime199" 2>/dev/null; then
+    # BB-F15-06 — o mesmo julgamento do trajeto do dock-pins
+    caminho_livre "$_mime199" || _mime199=""
+    if [ -n "$_mime199" ] && [ -f "$_mime199" ] && grep -q 'brave-browser\.desktop' "$_mime199" 2>/dev/null; then
         if cp -p "$_mime199" "$_mime199.bak-elite-ff" 2>/dev/null; then
             sed -i 's|brave-browser\.desktop|firefox.desktop|g' "$_mime199" 2>/dev/null || true
             grep -q 'firefox.desktop' "$_mime199" 2>/dev/null \

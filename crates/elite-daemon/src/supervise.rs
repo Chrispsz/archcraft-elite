@@ -1158,9 +1158,20 @@ fn garante_agente_polkit() {
             .process_group(0)
             .spawn()
         {
-            Ok(_) => eprintln!(
-                "elite-daemon session: agente polkit NASCEU pelo cinto do daemon (nenhum vivo no frame 0 — UM só na sessão, F4/A-3)"
-            ),
+            Ok(mut filho) => {
+                // BB-F15-08 (Frente 15 · 1.0-134) — A COVEIRA DO AGENTE: o
+                // handle de era era DESCARTADO no Ok(_), e o agente morto
+                // (logout/queda) ficava <defunct> pendurado no daemon — a
+                // thread dedicada colhe o exit na hora da morte
+                let _ = std::thread::Builder::new()
+                    .name("elite-polkit-coveira".into())
+                    .spawn(move || {
+                        let _ = filho.wait();
+                    });
+                eprintln!(
+                    "elite-daemon session: agente polkit NASCEU pelo cinto do daemon (nenhum vivo no frame 0 — UM só na sessão, F4/A-3)"
+                )
+            }
             Err(e) => eprintln!(
                 "elite-daemon session: o agente polkit não nasceu pelo cinto ({e}) — o pkexec pede no terminal"
             ),

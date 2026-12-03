@@ -78,6 +78,20 @@ fi
 
 LABWC="$HOME_ALVO/.config/labwc"
 MASTER_DIR="${ELITE_MASTER_DIR:-/usr/local/share/elite/labwc}"
+
+# BB-F15-06 (Frente 15 · 1.0-134) — O JULGAMENTO DO TRAJETO: o heal corre
+# como ROOT e escreve no $HOME do dono — NENHUM symlink no caminho (o
+# cp/cat de era seguia o link e a raiz escrevia o mestre da casa — ou o
+# conteúdo do PRÓPRIO dono — em ARQUIVO ALHEIO: plantar
+# ~/.config/labwc/autostart → /etc/alvo e a cura "reconstruía" /etc/alvo)
+caminho_livre() { # $1 = path absoluto → rc 0 = nenhum symlink no trajeto
+    _cl_p="$1"
+    while [ -n "$_cl_p" ] && [ "$_cl_p" != "/" ]; do
+        [ -L "$_cl_p" ] && return 1
+        _cl_p="${_cl_p%/*}"
+    done
+    return 0
+}
 # 1.0-100 — O MESTRE DO SKEL É A REDE (o audit 99 §7 fotografou o rig
 # com o autostart da ERA LEGADA vivo porque o mestre do pacote
 # (/usr/local/share/elite/labwc) nunca chegou ao disco — a
@@ -156,10 +170,21 @@ conta_lancadores() {
 
 # ── O BACKUP ÚNICO (rotação: o .bak-* velho sai antes do novo nascer ──
 #    — o dir do rig carregava 28 fósseis; a casa guarda UM, o mais novo)
+# BB-F15-03 (Frente 15 · 1.0-134) — O PALCO DO BACKUP NASCE DE mktemp: o
+# nome carimbado "$_bk_f.bak-$stamp" de era era um SYMLINK PLANTÁVEL do
+# dono — o cp de raiz escrevia o conteúdo DELE através do link em
+# qualquer arquivo do sistema. O mktemp nasce O_EXCL (nome imprevisível)
+# e o mv -f final nunca segue symlink do destino (rename(2))
 bak_unica() {
     _bk_f="$1"
     rm -f "$_bk_f".bak-* 2>/dev/null
-    cp -p "$_bk_f" "$_bk_f.bak-$(date +%Y%m%d-%H%M%S)" 2>/dev/null
+    _bk_tmp="$(mktemp "${_bk_f%/*}/.elite-bak.XXXXXX" 2>/dev/null)" || return 1
+    if cp -p "$_bk_f" "$_bk_tmp" 2>/dev/null \
+       && mv -f "$_bk_tmp" "$_bk_f.bak-$(date +%Y%m%d-%H%M%S)" 2>/dev/null; then
+        return 0
+    fi
+    rm -f "$_bk_tmp" 2>/dev/null || true
+    return 1
 }
 
 # ── A ROTAÇÃO GERAL: no máx. 1 .bak-* por base (o mais recente fica) ───
@@ -206,6 +231,12 @@ saneia_baks() {
 # ── A CURA DO AUTOSTART ──────────────────────────────────────────────────
 cura_autostart() {
     _ca_f="$LABWC/autostart"
+    # BB-F15-06 — o trajeto é julgado antes de TOCAR (nenhuma escrita de
+    # raiz atravessa symlink do dono)
+    caminho_livre "$_ca_f" || {
+        printf 'autostart: SYMLINK no trajeto — cura RECUSADA (o root nunca escreve através do link do dono · BB-F15-06)\n'
+        return 1
+    }
     [ -f "$_ca_f" ] || return 0
     _ca_n="$(conta_lancadores "$_ca_f")"
 
@@ -334,21 +365,29 @@ cura_autostart() {
 
     # RAMO 2 — cirúrgico (arquivo personalizado ou mestre indisponível):
     # os lançadores espúrios SAEM, UM bloco marcado entra no fim
+    # BB-F15-03 — o palco nasce de mktemp (nome imprevisível, O_EXCL): o
+    # "$_ca_f.novo" previsível de era era um symlink plantável do dono —
+    # a raiz escrevia o conteúdo DELE através do link em arquivo alheio
+    _ca_novo="$(mktemp "${_ca_f%/*}/.elite-autostart.XXXXXX" 2>/dev/null)" || _ca_novo=""
+    [ -z "$_ca_novo" ] && {
+        printf 'autostart: o palco temporário não nasceu — cura RECUSADA (o arquivo seu segue)\n'
+        return 1
+    }
     {
         grep -vE '^[[:space:]]*(((/usr)?/local)?/bin/)?elite-daemon[[:space:]]+session.*&' "$_ca_f" 2>/dev/null
         printf '\n# BEGIN ELITE-DAEMON-SESSION (bloco gerenciado pela casa — E146)\nelite-daemon session &\n# END ELITE-DAEMON-SESSION\n'
-    } > "$_ca_f.novo" 2>/dev/null
+    } > "$_ca_novo" 2>/dev/null
 
-    if [ -s "$_ca_f.novo" ] && sh_ok "$_ca_f.novo" \
-       && [ "$(conta_lancadores "$_ca_f.novo")" -eq 1 ]; then
-        chmod --reference="$_ca_f" "$_ca_f.novo" 2>/dev/null || chmod 755 "$_ca_f.novo"
-        if mv -f "$_ca_f.novo" "$_ca_f" 2>/dev/null; then
+    if [ -s "$_ca_novo" ] && sh_ok "$_ca_novo" \
+       && [ "$(conta_lancadores "$_ca_novo")" -eq 1 ]; then
+        chmod --reference="$_ca_f" "$_ca_novo" 2>/dev/null || chmod 755 "$_ca_novo"
+        if mv -f "$_ca_novo" "$_ca_f" 2>/dev/null; then
             chown "$DONO" "$_ca_f" 2>/dev/null
             printf 'autostart: CURADO por cirurgia (lançadores espúrios fora, 1 bloco marcado no fim · backup único ao lado)\n'
             return 0
         fi
     fi
-    rm -f "$_ca_f.novo" 2>/dev/null
+    rm -f "$_ca_novo" 2>/dev/null
     printf 'autostart: a cirurgia FALHOU na prova — restaurando o backup\n'
     _ca_bak="$(ls -1 "$_ca_f".bak-* 2>/dev/null | tail -n 1)"
     [ -n "$_ca_bak" ] && cp -p "$_ca_bak" "$_ca_f" 2>/dev/null
@@ -359,6 +398,11 @@ cura_autostart() {
 cura_xml() {
     # $1 = nome do arquivo · $2 = juiz (menu_ok ou xml_ok)
     _cx_f="$LABWC/$1"
+    # BB-F15-06 — o mesmo julgamento do trajeto da cura do autostart
+    caminho_livre "$_cx_f" || {
+        printf '%s: SYMLINK no trajeto — cura RECUSADA (o root nunca escreve através do link do dono · BB-F15-06)\n' "$1"
+        return 1
+    }
     # 1.0-100 — o mestre com o SKEL como rede (o mesmo gesto do
     # autostart: o mestre do pacote pode não existir no disco; o skel
     # sempre viaja — mestre_de devolve o primeiro que existir)
@@ -419,6 +463,11 @@ cura_xml() {
 #      sem identifier sai.
 cura_decoracao_negociada() {
     _cs_f="$LABWC/rc.xml"
+    # BB-F15-06 — o mesmo julgamento do trajeto de sempre
+    caminho_livre "$_cs_f" || {
+        printf 'decoração: SYMLINK no trajeto — migração RECUSADA (o root nunca escreve através do link do dono · BB-F15-06)\n'
+        return 1
+    }
     [ -f "$_cs_f" ] || return 0
     _cs_tem=0
     grep -q '<decoration>server</decoration>' "$_cs_f" 2>/dev/null && _cs_tem=1
@@ -438,20 +487,28 @@ cura_decoracao_negociada() {
     # a CONSTRUÇÃO PROGRAMÁTICA (a nota técnica do canal de transporte: as
     # linhas saem pelo grep -v com as strings LITERAIS — nenhum eco de
     # acentuação atravessa o pipeline)
+    # BB-F15-03 — o palco nasce de mktemp (o "$_cs_f.novo" previsível de
+    # era era symlink plantável — a raiz escrevia o rc DELE através do
+    # link em arquivo alheio)
+    _cs_novo="$(mktemp "${_cs_f%/*}/.elite-decoracao.XXXXXX" 2>/dev/null)" || _cs_novo=""
+    [ -z "$_cs_novo" ] && {
+        printf 'decoração: o palco temporário não nasceu — migração RECUSADA (o arquivo seu segue)\n'
+        return 1
+    }
     grep -v -e '<decoration>server</decoration>' \
-            -e '<windowRule serverDecoration="yes" />' "$_cs_f" > "$_cs_f.novo" 2>/dev/null
-    if [ -s "$_cs_f.novo" ] && xml_ok "$_cs_f.novo" \
-       && ! grep -q '<decoration>server</decoration>' "$_cs_f.novo" 2>/dev/null \
-       && ! grep -q '<windowRule serverDecoration="yes" />' "$_cs_f.novo" 2>/dev/null; then
-        chmod --reference="$_cs_f" "$_cs_f.novo" 2>/dev/null || chmod 644 "$_cs_f.novo"
-        if mv -f "$_cs_f.novo" "$_cs_f" 2>/dev/null; then
+            -e '<windowRule serverDecoration="yes" />' "$_cs_f" > "$_cs_novo" 2>/dev/null
+    if [ -s "$_cs_novo" ] && xml_ok "$_cs_novo" \
+       && ! grep -q '<decoration>server</decoration>' "$_cs_novo" 2>/dev/null \
+       && ! grep -q '<windowRule serverDecoration="yes" />' "$_cs_novo" 2>/dev/null; then
+        chmod --reference="$_cs_f" "$_cs_novo" 2>/dev/null || chmod 644 "$_cs_novo"
+        if mv -f "$_cs_novo" "$_cs_f" 2>/dev/null; then
             chown "$DONO" "$_cs_f" 2>/dev/null
             printf 'decoração: rc.xml APOSENTOU o par de era (decoration server + windowRule universal) — a moldura volta a ser negociada pelo xdg-decoration (F10 · backup único ao lado)\n'
             MUDOU_XML=1
             return 0
         fi
     fi
-    rm -f "$_cs_f.novo" 2>/dev/null
+    rm -f "$_cs_novo" 2>/dev/null
     printf 'decoração: a prova pós-escrita FALHOU — restaurando o backup\n'
     _cs_bak="$(ls -1 "$_cs_f".bak-* 2>/dev/null | tail -n 1)"
     [ -n "$_cs_bak" ] && cp -p "$_cs_bak" "$_cs_f" 2>/dev/null
@@ -469,6 +526,11 @@ cura_decoracao_negociada() {
 #      seria regressão, o juiz recusa). Idempotente.
 cura_menu_enxuto() {
     _cm_f="$LABWC/menu.xml"
+    # BB-F15-06 — o mesmo julgamento do trajeto de sempre
+    caminho_livre "$_cm_f" || {
+        printf 'menu: SYMLINK no trajeto — migração RECUSADA (o root nunca escreve através do link do dono · BB-F15-06)\n'
+        return 1
+    }
     [ -f "$_cm_f" ] || return 0
     # o cardápio de ERA: o rótulo curto 'Monitor' e os atalhos esporádicos
     grep -qE '<item label="(Monitor|Firewall|Impressoras)">' "$_cm_f" 2>/dev/null || return 0
@@ -513,6 +575,9 @@ cura_menu_enxuto() {
 cura_gtk() {
     for _cg_versao in gtk-3.0 gtk-4.0; do
         _cg_ini="$HOME_ALVO/.config/$_cg_versao/settings.ini"
+        # BB-F15-06 — o julgamento do trajeto (o append de raiz nunca
+        # atravessa symlink do dono)
+        caminho_livre "$_cg_ini" || continue
         [ -f "$_cg_ini" ] || continue
         if grep -q '^gtk-icon-theme-name=' "$_cg_ini" 2>/dev/null; then
             continue # a escolha do dono vence (a cura é só da ausência)
@@ -535,6 +600,9 @@ cura_fetch() {
     _cf_mestre="/usr/local/share/elite/fastfetch/config.jsonc"
     _cf_alvo="$HOME_ALVO/.config/fastfetch/config.jsonc"
     [ -r "$_cf_mestre" ] || return 0
+    # BB-F15-06 — o julgamento do trajeto (o cp de raiz nunca atravessa
+    # symlink do dono)
+    caminho_livre "$_cf_alvo" || return 0
     [ -e "$_cf_alvo" ] && return 0 # a cara do dono vence (a cura é da ausência)
     mkdir -p "${_cf_alvo%/*}" 2>/dev/null || true
     if cp -p "$_cf_mestre" "$_cf_alvo" 2>/dev/null; then

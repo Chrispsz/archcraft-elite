@@ -83,12 +83,23 @@ if [ "$_asroot" = 1 ]; then
         echo "elite-clean: HOME '$_ar_home' não existe (o --as-root recusa)" >&2
         exit 2
     fi
+    # BB-F15-05 (Frente 15 · 1.0-134) — O HOME É DO USUÁRIO MESMO: a era
+    # aceitava QUALQUER diretório existente como HOME — o wheel podia
+    # apontar a limpeza de raiz (lixeira rm -rf, caches, papéis) para um
+    # CAMINHO ALHEIO (ex.: --as-root dono /home/vitima). A porta agora
+    # confere o campo 6 do passwd: o home tem que SER o lar declarado
+    # do usuário que pediu — nada de caminho emprestado
+    _ar_casa="$(getent passwd "$_ar_user" 2>/dev/null | cut -d: -f6)"
+    if [ -z "$_ar_casa" ] || [ "$_ar_casa" != "$_ar_home" ]; then
+        echo "elite-clean: HOME '$_ar_home' não é o lar de '$_ar_user' no passwd (o --as-root recusa caminho alheio)" >&2
+        exit 2
+    fi
     export HOME="$_ar_home" USER="$_ar_user"
     # 1.0-107 — O UID do dono para o resumo da notificação (o --auto-safe
     # corre como raiz pelo pkexec; o notify desce pelo bus da SESSÃO dele)
     _LIMPA_UID="$_ar_uid"
 fi
-unset _asroot _args _ar_user _ar_home _ar_uid
+unset _asroot _args _ar_user _ar_home _ar_uid _ar_casa
 
 # E109 — O PAPEL DA LIMPEZA (teto 256 KiB — a lei da família E36).
 CLEAN_LOG="${XDG_CACHE_HOME:-$HOME/.cache}/elite/clean.log"
@@ -105,9 +116,23 @@ herda_dono() { # $1 = referência (o arquivo/diretório do dono)  $2 = o novo
 clog() {
     mkdir -p "${CLEAN_LOG%/*}" 2>/dev/null || true
     if [ -f "$CLEAN_LOG" ] && [ "$(wc -c <"$CLEAN_LOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
-        if tail -c 131072 "$CLEAN_LOG" > "$CLEAN_LOG.tmp" 2>/dev/null; then
-            herda_dono "$CLEAN_LOG" "$CLEAN_LOG.tmp"
-            mv -f "$CLEAN_LOG.tmp" "$CLEAN_LOG" || true
+        # BB-F15-03 (Frente 15 · 1.0-134) — O PALCO NASCE DE mktemp: o
+        # nome previsível "$CLEAN_LOG.tmp" de era era um SYMLINK plantável
+        # pelo dono — no modo --as-root a raiz escrevia conteúdo do log
+        # ATRAVÉS do link em qualquer arquivo do sistema. O mktemp nasce
+        # O_EXCL (nome imprevisível) e o mv -f final nunca segue symlink
+        # do destino (rename(2)); symlink no PRÓPRIO log recusa a poda
+        if [ ! -L "$CLEAN_LOG" ]; then
+          _cl_tmp="$(mktemp "${CLEAN_LOG%/*}/.elite-clog.XXXXXX" 2>/dev/null)" || _cl_tmp=""
+          if [ -n "$_cl_tmp" ]; then
+            if tail -c 131072 "$CLEAN_LOG" > "$_cl_tmp" 2>/dev/null; then
+              herda_dono "$CLEAN_LOG" "$_cl_tmp"
+              mv -f "$_cl_tmp" "$CLEAN_LOG" || rm -f "$_cl_tmp" 2>/dev/null || true
+            else
+              rm -f "$_cl_tmp" 2>/dev/null || true
+            fi
+          fi
+          unset _cl_tmp
         fi
     fi
     printf '[%s] %s\n' "$(date '+%F %T')" "$*" >>"$CLEAN_LOG" 2>/dev/null || true
@@ -543,17 +568,28 @@ step "fase 1 · papéis da Elite (logs podados para os últimos 256 KiB)"
 _podados=0
 for _l in "${XDG_CACHE_HOME:-$HOME/.cache}/elite/"*.log; do
   [ -f "$_l" ] || continue
+  [ -L "$_l" ] && continue
   if [ "$(wc -c <"$_l" 2>/dev/null || echo 0)" -gt 262144 ]; then
-    if tail -c 131072 "$_l" > "$_l.poda" 2>/dev/null; then
-      # o papel podado herda o dono do original — o modo --as-root de
-      # raiz JAMAIS deixa root:root no ~/.cache/elite do dono (1.0-108)
-      herda_dono "$_l" "$_l.poda"
-      if mv -f "$_l.poda" "$_l" 2>/dev/null; then
-        _podados=$((_podados + 1))
+    # BB-F15-03 (Frente 15 · 1.0-134) — o palco da poda nasce de mktemp
+    # (nome imprevisível, O_EXCL): o "$_l.poda" previsível de era era um
+    # symlink plantável — no modo --as-root a raiz escrevia o tail do
+    # próprio dono ATRAVÉS do link em QUALQUER arquivo do sistema
+    _l_tmp="$(mktemp "${_l%/*}/.elite-poda.XXXXXX" 2>/dev/null)" || _l_tmp=""
+    if [ -n "$_l_tmp" ]; then
+      if tail -c 131072 "$_l" > "$_l_tmp" 2>/dev/null; then
+        # o papel podado herda o dono do original — o modo --as-root de
+        # raiz JAMAIS deixa root:root no ~/.cache/elite do dono (1.0-108)
+        herda_dono "$_l" "$_l_tmp"
+        if mv -f "$_l_tmp" "$_l" 2>/dev/null; then
+          _podados=$((_podados + 1))
+        else
+          rm -f "$_l_tmp" 2>/dev/null || true
+        fi
+      else
+        rm -f "$_l_tmp" 2>/dev/null || true
       fi
-    else
-      rm -f "$_l.poda" 2>/dev/null || true
     fi
+    unset _l_tmp
   fi
 done
 if [ "$_podados" -gt 0 ]; then
@@ -562,7 +598,7 @@ if [ "$_podados" -gt 0 ]; then
 else
   echo "  (nenhum papel da Elite passou do teto — a rotação do boot/dose segura)"
 fi
-unset _podados _l
+unset _podados _l _l_tmp
 
 # F8 (1.0-127) — A RECUPERAÇÃO NÃO DESTRUTIVA DE RAM (a diretriz da
 # frente 8: uma etapa de recuperação de memória SEM fechar app nenhum E

@@ -122,15 +122,31 @@ pub fn thread() {
         Ok(r) => r,
         Err(_) => return,
     };
-    let Ok(mut iter) = zbus::blocking::MessageIterator::for_match_rule(regra, &c, Some(8)) else {
-        return;
-    };
+    // BB-F15-07 (Frente 15 · 1.0-134) — O FIM DO SPIN NA QUEDA DO BUS: o
+    // `continue` no Err do iterator de era queimava 100% de CPU quando o
+    // system bus caía — o juízo agora QUEBRA o for, RESPIRA 2s e RENASCE
+    // o ouvidor (conexão nova + match rule nova: o bluez que voltou é
+    // atendido de novo)
     loop {
         if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
             return;
         }
+        let Ok(c) = zbus::blocking::Connection::system() else {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            continue;
+        };
+        let Ok(mut iter) =
+            zbus::blocking::MessageIterator::for_match_rule(regra.clone(), &c, Some(8))
+        else {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            continue;
+        };
         for msg in iter.by_ref() {
-            let Ok(msg) = msg else { continue };
+            if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
+                return;
+            }
+            // BB-F15-07 — a queda do bus QUEBRA o ouvido (nunca `continue`)
+            let Ok(msg) = msg else { break };
             let Ok((iface, dict, _invalidadas)) = msg
                 .body()
                 .deserialize::<(String, HashMap<String, OwnedValue>, Vec<String>)>()
@@ -151,6 +167,8 @@ pub fn thread() {
                 }
             }
         }
+        // o bus caiu: respira ANTES de renascer (nunca re-entrar no for morto)
+        std::thread::sleep(std::time::Duration::from_secs(2));
     }
 }
 

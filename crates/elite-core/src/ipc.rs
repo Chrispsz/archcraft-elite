@@ -14,6 +14,7 @@
 // ═════════════════════════════════════════════════════════════════════════
 
 use std::io::{Read, Write};
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::Path;
 
@@ -95,12 +96,21 @@ pub fn recv_frame(r: &mut impl Read) -> Result<Option<BusMsg>, IpcError> {
 /// LIGA o socket da sessão: bind no caminho (o tmpfs da sessão já existe),
 /// com o cleanup honesto do fóssil (socket órfão de sessão morta é
 /// desconectado — o labwc relogin deixa o fio morto no disco).
+///
+/// BB-F15-10 (Frente 15 · 1.0-134) — O MODO 0600 EXPLÍCITO: o bind de
+/// UnixListener herda o umask do processo (0755 & ~umask na prática) — o
+/// runtime dir 0700 do systemd MITIGA, mas o belt da casa é o socket
+/// FECHAR a porta por si: 0600 dono-ler-escrever, nada de grupo/outros
+/// (o bus da sessão é do dono — nenhuma outra credencial conecta).
 pub fn bind_bus(path: &Path) -> std::io::Result<UnixListener> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
     let _ = std::fs::remove_file(path); // fóssil órfão sai (errno tolerado)
-    UnixListener::bind(path)
+    let listener = UnixListener::bind(path)?;
+    // o belt do modo (best-effort: filesystems exóticos não derrubam o bus)
+    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+    Ok(listener)
 }
 
 /// CONECTA como cliente (None = o daemon ainda não subiu — o cliente
@@ -162,6 +172,31 @@ mod tests {
         let mut cur = Cursor::new(len.to_vec());
         let err = recv_frame(&mut cur).unwrap_err();
         assert!(matches!(err, IpcError::FrameTooBig(_)));
+    }
+
+    // BB-F15-10 (Frente 15 · 1.0-134) — O REGRESSO DO MODO: o bus.sock
+    // nasce 0600 MESMO com umask folgado de processo (a era herdava
+    // 0755 & ~umask — o cinto era só o 0700 do runtime dir do systemd)
+    #[test]
+    fn bus_sock_nasce_0600_mesmo_com_umask_folgado() {
+        let dir = std::env::temp_dir().join(format!("elite-ipc-modo-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sock = dir.join("bus.sock");
+        let velho = umask_folgado();
+        let listener = bind_bus(&sock).unwrap();
+        let modo = std::fs::metadata(&sock).unwrap().permissions().mode();
+        let _ = listener;
+        let _ = std::fs::remove_file(&sock);
+        let _ = std::fs::remove_dir(&dir);
+        unsafe { libc::umask(velho) };
+        assert_eq!(modo & 0o777, 0o600, "o bus.sock tem que nascer 0600 (BB-F15-10)");
+    }
+
+    // umask 022 é o folgado comum (0755 & ~022 = 0755: a era nascia
+    // aberta para grupo/outros) — o teste veste EXATAMENTE ele para
+    // provar que o 0600 vem do bind_bus, não do ambiente
+    fn umask_folgado() -> u32 {
+        unsafe { libc::umask(0o022) }
     }
 
     #[test]

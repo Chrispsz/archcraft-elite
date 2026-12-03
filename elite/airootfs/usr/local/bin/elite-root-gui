@@ -63,26 +63,38 @@ fi
 # nenhuma — as chaves LIDAS vestem o alvo pelo `env`, um argumento por
 # variável (juízo fechado: SÓ as chaves da casa atravessam, nada é
 # sourced, nada é avaliado).
-ENV_PAR=""
+#
+# BB-F15-02 (Frente 15 · 1.0-134) — O FIM DA STRING EXPANDIDA SEM ASPAS:
+# a era montava os pares numa STRING e vestia EXPANDIDA SEM ASPAS no env —
+# o word-splitting fazia um VALOR com espaço virar COMANDO executado
+# COMO ROOT (o papel é escrevível pelo próprio dono: uma linha
+# 'XDG_SESSION_TYPE=x /tmp/pwn' fazia o env EXECUTAR /tmp/pwn — injeção
+# total, o alvo allowlistado nem entrava na linha). A montagem agora é
+# por PARÂMETROS POSICIONAIS: cada linha lida entra com
+# `set -- "$linha" "$@"` — UM argumento por linha, SEM re-splitting, SEM
+# glob (a expansão quotada é a prova; o `env` só vê pares KEY=VALUE
+# inteiros e o alvo no fim).
 if [ -n "${PKEXEC_UID:-}" ]; then
     ENVF="/run/user/$PKEXEC_UID/elite/root-gui.env"
     if [ -f "$ENVF" ] \
        && [ "$(stat -c %u "$ENVF" 2>/dev/null || echo x)" = "$PKEXEC_UID" ]; then
+        # a ordem do `env` é LEI: pares ANTES, comando DEPOIS — o alvo e
+        # os args dele entram PRIMEIRO no fim da fila e cada par do papel
+        # é PREPENDIDO na frente (um argumento por linha, inteiro)
+        set -- "GDK_BACKEND=x11" "$ALVO" "$@"
         while IFS= read -r linha || [ -n "$linha" ]; do
             case "$linha" in
                 DISPLAY=*|XAUTHORITY=*|WAYLAND_DISPLAY=*|DBUS_SESSION_BUS_ADDRESS=*|XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*)
-                    ENV_PAR="$ENV_PAR $linha"
+                    set -- "$linha" "$@"
                     ;;
-                GDK_BACKEND=*) : ;;  # a GDK veste de LEI abaixo, não do papel
+                GDK_BACKEND=*) : ;;  # a GDK veste de LEI acima, não do papel
                 *) : ;;  # chave fora da casa: silêncio, nunca atravessa
             esac
         done < "$ENVF"
+        exec env "$@"
     fi
 fi
 
-# a GDK da ponte XWayland de sempre (a lei E192 — a GTK do root no
-# wayland-0 0700 é a morte documentada; o WAYLAND_DISPLAY do papel é o
-# filo do Qt, que prefere o nativo quando o plugin existe): o `env` veste
-# o alvo com o fio inteiro NUMA só respirada
-# shellcheck disable=SC2086  # ENV_PAR são pares KEY=VALUE já julgados
-exec env $ENV_PAR GDK_BACKEND=x11 "$ALVO" "$@"
+# sem papel do uid (pkexec de outro caminho): o alvo veste só a GDK da
+# lei (a mesma ponte XWayland de sempre — agora SEM nenhuma string solta)
+exec env GDK_BACKEND=x11 "$ALVO" "$@"

@@ -301,7 +301,15 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
 /// UM ouvido (a match rule de UM remetente): TODO sinal do dono vale
 /// censo NOVO — o idempotente cala o chatty (a publicação só veste na
 /// mudança REAL do contrato).
-fn ouve(c: &zbus::blocking::Connection, remetente: &str) {
+///
+/// BB-F15-07 (Frente 15 · 1.0-134) — O FIM DO SPIN NA QUEDA DO BUS: a era
+/// engolia o Err do iterator com `continue` DENTRO do for — quando o
+/// system bus caía (iwd/networkd reiniciando) o iterator devolvia Err
+/// em rajada e o fio queimava 100% de CPU num loop apertado SEM SONO.
+/// O juízo agora: Err QUEBRA o for, o fio RESPIRA 2s e RENASCE o
+/// ouvidor INTEIRO (conexão nova + match rule nova — o serviço que
+/// voltou é atendido de novo, não só silenciado).
+fn ouve(remetente: &str) {
     let regra = match zbus::MatchRule::builder()
         .msg_type(zbus::message::Type::Signal)
         .sender(remetente)
@@ -310,26 +318,41 @@ fn ouve(c: &zbus::blocking::Connection, remetente: &str) {
         Ok(r) => r,
         Err(_) => return,
     };
-    let Ok(mut iter) = zbus::blocking::MessageIterator::for_match_rule(regra, c, Some(16)) else {
-        return;
-    };
     loop {
         if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
             return;
         }
+        let Ok(c) = zbus::blocking::Connection::system() else {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            continue;
+        };
+        let Ok(mut iter) =
+            zbus::blocking::MessageIterator::for_match_rule(regra.clone(), &c, Some(16))
+        else {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            continue;
+        };
         for msg in iter.by_ref() {
-            let Ok(_msg) = msg else { continue };
+            if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
+                return;
+            }
+            // BB-F15-07 — a queda do bus QUEBRA o ouvido (nunca `continue`:
+            // o Err em rajada era o spin de 100% de CPU de era)
+            let Ok(_msg) = msg else { break };
             // TODO sinal do dono daquela match rule é notícia de rede
             // (o PropertiesChanged do iwd é a station conectando; o do
             // networkd é o DHCP vestindo — nenhum filtro de membro:
             // censo completo, o idempotente publica SÓ a mudança)
-            if let Some(nova) = censo(c) {
+            if let Some(nova) = censo(&c) {
                 let mudou = *NET.lock().unwrap() != Some(nova.clone());
                 if mudou {
                     publica(nova);
                 }
             }
         }
+        // o bus caiu (EOF/Err): respira ANTES de renascer — o spin de
+        // era nascia exatamente AQUI, no re-entro imediato do for morto
+        std::thread::sleep(std::time::Duration::from_secs(2));
     }
 }
 
@@ -345,13 +368,13 @@ pub fn thread() {
         publica(st);
     }
     // DOIS ouvidos, DOIS fios: cada match rule bloqueia no próprio
-    // iterator — o iwd e o networkd nunca esperam um ao outro
-    let c_iwd = c.clone();
+    // iterator — o iwd e o networkd nunca esperam um ao outro (cada
+    // ouvido cria a PRÓPRIA conexão no loop de renascimento BB-F15-07)
     std::thread::Builder::new()
         .name("rede-iwd".into())
-        .spawn(move || ouve(&c_iwd, "net.connman.iwd"))
+        .spawn(move || ouve("net.connman.iwd"))
         .ok();
-    ouve(&c, "org.freedesktop.network1");
+    ouve("org.freedesktop.network1");
 }
 
 #[cfg(test)]

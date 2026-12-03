@@ -85,7 +85,8 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
-        resources firefox papirus-icon-theme pacman-contrib qrencode scdoc
+        resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
+        wireplumber libpulse playerctl swayosd brightnessctl
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
@@ -94,7 +95,8 @@ else
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
-        wayland wayland-protocols libxkbcommon wlopm polkit blueman
+        wayland wayland-protocols libxkbcommon wlopm polkit blueman \
+        wireplumber libpulse playerctl swayosd brightnessctl
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -3791,7 +3793,22 @@ pkgver=1.0
 #      (paccache -k2 com o pacman-contrib agora DEPENDS da dose — lei
 #      E75.1, fstrim, timesyncd) e o RESUMO FINAL da dose no
 #      elite-post-upgrade. O pkgrel 132→133 NO MESMO COMMIT (lei E41).
-pkgrel=133
+# F15 (1.0-134 · Frente 15) — O BUG BOUNTY INTERNO E O HARDENING: a
+#      injeção do env $ENV_PAR no braço raiz do root-gui (BB-02: cada
+#      linha do papel vira UM argumento posicional), a injeção do sh -c
+#      costurado na quarantena de órfãos da dose (BB-01: dois run_root
+#      diretos, NENHUM shell no meio), o symlink attack da poda de logs
+#      (BB-03: mktemp O_EXCL + herda dono — a raiz nunca escreve através
+#      do link do dono), o julgamento caminho_livre em TODA escrita de
+#      raiz no $HOME (BB-06: sync_skel/foot/rc.xml/menu.xml/zshrc/heal),
+#      o HOME do --as-root conferido no passwd (BB-05), o fim do spin
+#      de 100% de CPU na queda do D-Bus (BB-07: Err quebra o for, 2s de
+#      respiração e o ouvidor RENASCE), as coveiras dos zumbis (BB-08:
+#      pactl/notify-send/agente polkit COLHIDOS), o bus.sock 0600 por
+#      lei (BB-10) e o cinto E75.1 dos binários invocados (BB-09:
+#      wireplumber/libpulse/playerctl/swayosd/brightnessctl no depends).
+#      O pkgrel 133→134 NO MESMO COMMIT (lei E41).
+pkgrel=134
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3842,7 +3859,17 @@ license=(GPL3)
 # que não garante; a via canônica é a MESMA do fastfetch/btrfs-assistant:
 # o depends entrega NA MESMA transação da dose e o post-upgrade habilita
 # o timer de uma vez, idempotente).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib)
+# F15 (1.0-134 · Frente 15) — O CINTO DOS BINÁRIOS QUE O PACOTE INVOCA
+#      (a lei E75.1 varrida pela auditoria de bounty): o elite-daemon
+#      chama wpctl/pactl no boot de TODO rig (audio.rs — o módulo de
+#      som da barra) e o rc.xml mestre veste playerctl/swayosd-client/
+#      brightnessctl nas teclas de mídia — os rigs ADOTADOS (a ponte
+#      E51.1 da era v2) recebem o rc.xml pela dose SEM os binários e as
+#      teclas nasciam MORTAS em silêncio. A via canônica é a MESMA do
+#      fastfetch/btrfs-assistant: o depends= entrega tudo NA MESMA
+#      transação (wireplumber é o dono do wpctl, libpulse o do pactl —
+#      todos de repo oficial).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)

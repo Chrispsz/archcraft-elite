@@ -533,7 +533,14 @@ cura_orfao() {
         # do LCK/VMARK/ULOG/UNIT_DIR: a prova em sandbox nunca escreve /var)
         bdir="${ELITE_BACKUP_DIR:-/var/backups/elite}"
         dest="${bdir}/${base}.bak-${ts}"
-        if run_root sh -c "install -d '${bdir}' && mv '${p}' '${dest}'"; then
+        # BB-F15-01 (Frente 15 · 1.0-134) — O FIM DO sh -c COSTURADO: a era
+        # montava a quarantena numa STRING de shell com aspas simples em
+        # volta de variáveis — a aspa de ELITE_BACKUP_DIR (ou de um path
+        # órfão com aspa) QUEBRAVA a cadeia e executava COMANDO ARBITRÁRIO
+        # como root (injeção clássica). A quarantena agora são DOIS
+        # run_root diretos — cada argumento viaja QUOTADO pelo array do
+        # próprio sudo, NENHUM shell no meio
+        if run_root install -d -- "$bdir" && run_root mv -- "$p" "$dest"; then
             ulog "cura-órfão: '$p' SEM dono → quarantena bak- em '$dest' (nunca destruição — restaure à mão se quiser)"
             healed=1
         else
