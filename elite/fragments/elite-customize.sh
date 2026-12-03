@@ -665,12 +665,14 @@ echo "E15: locale/man/info/doc/gtk-doc podados (licenses intactas)"
 ##      resto).
 for _iv in /usr/share/icons/*; do
     [[ -d "$_iv" ]] || continue
+    # F14 (1.0-133): `default` entra na família — o index.theme do
+    # cursor default da casa (Inherits=Bibata) mora lá e é NOSSO.
     case "$(basename "$_iv")" in
-        Adwaita*|Bibata*|Papirus*|hicolor|locolor) ;;
+        Adwaita*|Bibata*|Papirus*|hicolor|locolor|default) ;;
         *) echo "E16 AVISO: tema de ícones fora da família da casa detectado: $(basename "$_iv") (o pacote mudou?)" >&2 ;;
     esac
 done
-echo "E16: tema de ícones da casa — Papirus-Dark (default) + base (Adwaita/hicolor)"
+echo "E16: tema de ícones da casa — Papirus-Dark (default) + base (Adwaita/hicolor) + cursor default (Bibata)"
 
 
 ## [E17] v1.8.2 — LACT: o daemon habilitado DE FÁBRICA.
@@ -696,6 +698,41 @@ if [[ -f /usr/lib/systemd/system/lactd.service ]]; then
     fi
 else
     echo "E17 AVISO: lactd.service ausente — LACT segue em modo leitura (pacote mudou?)"
+fi
+
+
+## [E25] F14 (1.0-133) — OS TIMERS ESSENCIAIS DE FÁBRICA: paccache.timer
+##      (limpeza semanal do cache do pacman — pacman-contrib E75.1, o
+##      drop-in paccache.timer.d/override.conf mantém as ÚLTIMAS 2
+##      versões), fstrim.timer (trim semanal de SSD/NVMe) e
+##      systemd-timesyncd.service (o NTP da base — sem relógio sincronizado
+##      o TLS quebra certificado APÓS boot/suspensão e a rede da casa
+##      vira miragem). HABILITAR NO BUILD = os symlinks nascem no /etc do
+##      airootfs → o LIVE e o INSTALADO (unpackfs) herdam — a mesma
+##      escola do E17 (o build roda em container SEM PID 1: ln -sf DIRETO,
+##      o que o systemctl enable faz). Guard por unidade: pacote mudou =
+##      aviso honesto e segue (a suíte ancora o resto).
+if [[ -f /usr/lib/systemd/system/paccache.timer ]] \
+   && [[ -f /usr/lib/systemd/system/fstrim.timer ]] \
+   && [[ -f /usr/lib/systemd/system/systemd-timesyncd.service ]]; then
+    mkdir -p /etc/systemd/system/timers.target.wants \
+             /etc/systemd/system/multi-user.target.wants
+    ln -sf /usr/lib/systemd/system/paccache.timer \
+        /etc/systemd/system/timers.target.wants/paccache.timer
+    ln -sf /usr/lib/systemd/system/fstrim.timer \
+        /etc/systemd/system/timers.target.wants/fstrim.timer
+    ln -sf /usr/lib/systemd/system/systemd-timesyncd.service \
+        /etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service
+    if [[ -e /etc/systemd/system/timers.target.wants/paccache.timer ]] \
+       && [[ -e /etc/systemd/system/timers.target.wants/fstrim.timer ]] \
+       && [[ -e /etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service ]]; then
+        echo "E25: paccache.timer (-k2) + fstrim.timer + systemd-timesyncd habilitados (manutenção silenciosa de fábrica)"
+    else
+        echo "ELITE-FAIL: symlink dos timers essenciais não criado (fs somente-leitura?)" >&2
+        exit 1
+    fi
+else
+    echo "E25 AVISO: unidade de timer essencial ausente (pacman-contrib/util-linux mudaram?) — a habilitação segue no elite-post-upgrade do rig"
 fi
 
 

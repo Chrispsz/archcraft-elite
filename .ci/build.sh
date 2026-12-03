@@ -85,7 +85,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
-        resources firefox papirus-icon-theme qrencode scdoc
+        resources firefox papirus-icon-theme pacman-contrib qrencode scdoc
 else
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools \
@@ -93,7 +93,7 @@ else
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
-        resources firefox papirus-icon-theme qrencode scdoc \
+        resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman
 fi
 
@@ -501,6 +501,31 @@ cp -p /work/elite/airootfs/etc/skel/.config/swaync/style.css \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/foot
 cp -p /work/elite/airootfs/etc/skel/.config/foot/foot.ini \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/foot/foot.ini
+# F14 (1.0-133) — A INTEGRAÇÃO DESKTOP EMBARCA NO PACOTE: os portais XDG
+# roteados (o FileChooser de Flatpaks/navegador sem timeout), o cursor
+# default do sistema e por usuário (Inherits=Bibata — UM ponteiro do
+# login ao último app) e o mestre da política do Firefox (o post-upgrade
+# o entrega ao /etc com merge honesto — o /etc/firefox/policies NUNCA
+# viaja direto no pacote: o policies.json alheio do rig seria conflito de
+# arquivo e a dose inteira abortava).
+mkdir -p /tmp/elite-src/elite-system/files/usr/share/xdg-desktop-portal
+cp -p /work/elite/airootfs/usr/share/xdg-desktop-portal/labwc-portals.conf \
+      /tmp/elite-src/elite-system/files/usr/share/xdg-desktop-portal/labwc-portals.conf
+mkdir -p /tmp/elite-src/elite-system/files/usr/share/icons/default
+cp -p /work/elite/airootfs/usr/share/icons/default/index.theme \
+      /tmp/elite-src/elite-system/files/usr/share/icons/default/index.theme
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/icons/default
+cp -p /work/elite/airootfs/usr/local/share/elite/icons/default/index.theme \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/icons/default/index.theme
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/firefox
+cp -p /work/elite/airootfs/usr/local/share/elite/firefox/policies.json \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/firefox/policies.json
+# F14 (1.0-133) — O OVERRIDE DO PACCACHE (o -k2 da casa: as ÚLTIMAS 2
+# versões no cache — o timer do pacman-contrib agora é depends da dose
+# e o drop-in viaja COM ele).
+mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.timer.d
+cp -p /work/elite/airootfs/etc/systemd/system/paccache.timer.d/override.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.timer.d/override.conf
 # E126 — A REGRA DO DESPERTAR EMBARCA NO PACOTE (o buraco de entrega que o
 # dump 173137 fotografou: a regra E122 morava só no airootfs da ISO — os
 # rigs instalados seguiam com o fóssil E24 de 3/nov desarmando TODO o USB
@@ -959,6 +984,23 @@ ${hnames}
     MOLDE[foot_install]='    install -d "${pkgdir}/usr/local/share/elite/foot"
     install -m644 "${startdir}/files/usr/local/share/elite/foot/foot.ini" "${pkgdir}/usr/local/share/elite/foot/foot.ini"'$'\n'
     MOLDE[foot_rm]='    [ -e "/usr/local/share/elite/foot/foot.ini" ] && rm -f "/usr/local/share/elite/foot/foot.ini"'$'\n'
+    # F14 (1.0-133) — A INTEGRAÇÃO DESKTOP NO CINTO: portais XDG roteados,
+    # cursor default Bibata (sistema + mestre por usuário) e o mestre da
+    # política do Firefox (o /etc/firefox/policies é entregue PELO
+    # POST-UPGRADE com merge honesto — nunca pelo pacman: policies.json
+    # alheio no rig é conflito de arquivo e a dose aborta).
+    MOLDE[port_install]='    install -Dm644 "${startdir}/files/usr/share/xdg-desktop-portal/labwc-portals.conf" "${pkgdir}/usr/share/xdg-desktop-portal/labwc-portals.conf"
+    install -Dm644 "${startdir}/files/usr/share/icons/default/index.theme" "${pkgdir}/usr/share/icons/default/index.theme"
+    install -Dm644 "${startdir}/files/usr/local/share/elite/icons/default/index.theme" "${pkgdir}/usr/local/share/elite/icons/default/index.theme"
+    install -Dm644 "${startdir}/files/usr/local/share/elite/firefox/policies.json" "${pkgdir}/usr/local/share/elite/firefox/policies.json"'$'\n'
+    MOLDE[port_rm]='    [ -e "/usr/share/xdg-desktop-portal/labwc-portals.conf" ] && rm -f "/usr/share/xdg-desktop-portal/labwc-portals.conf"
+    [ -e "/usr/share/icons/default/index.theme" ] && rm -f "/usr/share/icons/default/index.theme"
+    [ -e "/usr/local/share/elite/icons/default/index.theme" ] && rm -f "/usr/local/share/elite/icons/default/index.theme"
+    [ -e "/usr/local/share/elite/firefox/policies.json" ] && rm -f "/usr/local/share/elite/firefox/policies.json"'$'\n'
+    # F14 (1.0-133) — O OVERRIDE DO PACCACHE NO CINTO (o -k2 da casa viaja
+    # com o timer — a unidade é do pacman-contrib, o drop-in é NOSSO).
+    MOLDE[paccache_install]='    install -Dm644 "${startdir}/files/etc/systemd/system/paccache.timer.d/override.conf" "${pkgdir}/etc/systemd/system/paccache.timer.d/override.conf"'$'\n'
+    MOLDE[paccache_rm]='    [ -e "/etc/systemd/system/paccache.timer.d/override.conf" ] && rm -f "/etc/systemd/system/paccache.timer.d/override.conf"'$'\n'
     MOLDE[pkbelt_install]='    install -d "${pkgdir}/usr/local/share/elite/polkit"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"
@@ -3737,7 +3779,19 @@ pkgver=1.0
 #      (o MESMO do desktop); o §10 do autostart grava SÓ quando diverge;
 #      o fóssil BraveSoftware do skel fora; o awk único na última dose do
 #      elite-status. O pkgrel 131→132 NO MESMO COMMIT (lei E41).
-pkgrel=132
+# F14 (1.0-133 · Frente 14) — A INTEGRAÇÃO E A MANUTENÇÃO SILENCIOSA: os
+#      portais XDG roteados (labwc-portals.conf — o FileChooser de
+#      Flatpaks/navegador sem timeout, o Settings lendo o escuro da casa),
+#      o cursor ÚNICO em XWayland/Flatpaks (default/index.theme herdando o
+#      Bibata — o VALOR real do greeter 99-elite.conf veste o comentário
+#      que a F13 escreveu), o Firefox Wayland com a política do
+#      file-picker XDG (merge honesto no policies.json do rig), as regras
+#      de CENTRALIZAÇÃO dos utilitários no rc.xml mestre (a rede de
+#      fósseis veste quem segura a velha), os timers essenciais de fábrica
+#      (paccache -k2 com o pacman-contrib agora DEPENDS da dose — lei
+#      E75.1, fstrim, timesyncd) e o RESUMO FINAL da dose no
+#      elite-post-upgrade. O pkgrel 132→133 NO MESMO COMMIT (lei E41).
+pkgrel=133
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3782,7 +3836,13 @@ license=(GPL3)
 # diretriz da frente 5: o rig sem impressora não carrega ~400 MB na
 # dose — a instalação é sob demanda pela FORMA-FINAL §3; a MIGRAÇÃO dos
 # rigs de era veste pela whitelist do elite-post-transaction)
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme)
+# F14 (1.0-133) — O PACMAN-CONTRIB É DEPENDÊNCIA DURA (lei E75.1: o
+# paccache.timer pertence AO PACOTE pacman-contrib — sem ele o timer
+# da manutenção silenciosa não existe no disco e a casa não promete o
+# que não garante; a via canônica é a MESMA do fastfetch/btrfs-assistant:
+# o depends entrega NA MESMA transação da dose e o post-upgrade habilita
+# o timer de uma vez, idempotente).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 backup=(etc/sysctl.d/99-elite-performance.conf)
@@ -3879,7 +3939,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@pk_rm@@pkbelt_rm@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@    return 0
+@unit_loop@@hook_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -3921,7 +3981,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
+@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

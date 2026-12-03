@@ -1,0 +1,15 @@
+# Archcraft ELITE · o cursor DEFAULT do sistema (F14 · 1.0-133)
+#
+# O XCURSOR lê ESTE arquivo quando ninguém nomeia um tema (XWayland sem
+# XCURSOR_THEME herdado, Flatpaks dentro do sandbox — o /usr/share do
+# host viaja com eles —, apps Java e clientes X11 de queda). O
+# Inherits veste o MESMO Bibata do desktop (XCURSOR_THEME do
+# environment do labwc, themerc-override cursor.theme, GTK settings.ini
+# e o greeter 99-elite.conf) — UM ponteiro do login ao último app.
+# Nenhum pacote upstream é dono deste caminho na casa (o
+# xorg-xcursor-themes do grupo X11 não viaja na ISO Wayland).
+[Icon Theme]
+Name=Default
+Comment=Default Cursor Theme — o Bibata da casa (F14)
+Inherits=Bibata
+Size=24

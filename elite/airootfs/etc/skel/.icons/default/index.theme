@@ -1,0 +1,14 @@
+# Archcraft ELITE · o cursor DEFAULT do usuário (F14 · 1.0-133)
+#
+# O mesmo default do sistema, agora POR USUÁRIO (o ~/.icons na frente do
+# caminho de busca do Xcursor): o home que nunca escolheu tema nasce com
+# o Bibata da casa — XWayland, Flatpaks e apps X11 de queda vestem o
+# MESMO ponteiro sem herdar XCURSOR_THEME nenhum. O /usr/share/icons/
+# default/index.theme é a irmã de sistema deste arquivo (uma casa só).
+# O escolha do dono no nwg-look vence (o GTK settings.ini dele manda
+# para os apps GTK; este arquivo é o piso, não o teto).
+[Icon Theme]
+Name=Default
+Comment=Default Cursor Theme — o Bibata da casa (F14)
+Inherits=Bibata
+Size=24

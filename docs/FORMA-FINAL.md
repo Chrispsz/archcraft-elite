@@ -765,7 +765,77 @@ gates e pela dose). O `pkgrel` **131 → 132 NO MESMO commit** (lei E41).
 
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 13
-(1.0-119 → 1.0-132). O registro de cada dose vive em `docs/releases/`;
+## 16 · F14 (1.0-133) — a integração desktop (portais XDG, cursor único,
+## Firefox nativo), a ergonomia no labwc e a manutenção silenciosa
+
+A rodada de integração determinística (rig indisponível — tudo
+auditado contra a árvore e garantido aos rigs via `elite-post-upgrade`/
+`.install` e pelos gates). O `pkgrel` **132 → 133 NO MESMO commit**
+(lei E41).
+
+- **Portais XDG roteados**: `/usr/share/xdg-desktop-portal/labwc-portals.conf`
+  da casa (`default=gtk;wlr`, `ScreenCast=wlr`, `Screenshot=wlr`) — o
+  seletor de arquivos de Flatpaks (Bazaar, Gear Lever) e do navegador
+  para de viver o timeout de D-Bus e o Settings chega aos Flatpaks com
+  o ESCURO + o Papirus-Dark da casa; o arquivo viaja NO PACOTE (o rig
+  recebe pelo pacman — nenhum dono alheio no caminho).
+- **O cursor ÚNICO — XWayland, Flatpaks e o greeter NO VALOR REAL**: a
+  perícia da F14 descobriu que a F13 mudou SÓ o comentário do
+  `99-elite.conf` — a chave no chão ficou `CursorTheme=Adwaita` e a
+  porteira de era casou no texto do cabeçalho. O valor real agora veste
+  o Bibata e o contrato é `file_line_exact` no VALOR (com
+  `file_hasnt` para Adwaita residual — o tropeço não se repete). O
+  `/usr/share/icons/default/index.theme` + o `skel/.icons/default/`
+  herdam o MESMO Bibata (o piso do Xcursor para XWayland sem env
+  herdado, Flatpaks dentro do sandbox e clientes X11 de queda); o
+  post-upgrade entrega o `~/.icons/default/index.theme` ABSENT-ONLY
+  por home (a escada do fastfetch E201) e o mestre por usuário viaja no
+  pacote.
+- **Firefox nativo (o navegador desde a E199 F1)**:
+  `MOZ_ENABLE_WAYLAND=1` já era do Bloco 3 do `environment`; a política
+  `widget.use-xdg-desktop-portal.file-picker = 1` nasce em
+  `/etc/firefox/policies/policies.json` (ISO) e no mestre do pacote —
+  o rig recebe por MERGE honesto no `elite-post-upgrade` (python3
+  preserva as políticas que já existem; sem python3, backup
+  `.bak-elite-f14` antes de qualquer substituição; o JSON alheio nunca
+  é destruído). O `/etc/firefox/policies` NUNCA viaja direto no pacman
+  (políticas alheias no rig seriam conflito de arquivo e abortariam a
+  dose inteira).
+- **Ergonomia no `rc.xml` (v1.4)**: as windowRules de CENTRALIZAÇÃO
+  (`Center`) para os utilitários de uma vaga — `com.saivert.pwvucontrol`,
+  `blueman-manager`/`Blueman-manager`, `Gparted`/`gparted`,
+  `lxqt-policykit-agent`/`polkit-gnome-authentication-agent-1` e
+  `elite.craft.Pick` — cada identifier é um app NOMEADO (zero regra
+  genérica; janelas normais e apps CSD intocados). O
+  `XF86AudioMicMute` já vivia no corpo (`swayosd-client --input-volume
+  mute-toggle || pactl set-source-mute @DEFAULT_SOURCE@ toggle`) —
+  agora contratado e nomeado no papel. A rede de fósseis do rc.xml
+  ganha a 1.0-131/132 (o mestre novo veste quem segura a velha).
+- **Manutenção silenciosa (lei E75.1)**: `paccache.timer` (o
+  **`pacman-contrib` entra no `depends` do PKGBUILD, nos DOIS ramos do
+  `pacman -Syu` do CI e na `packages.add`** — o timer pertence AO
+  PACOTE), `fstrim.timer` e `systemd-timesyncd.service` habilitados de
+  fábrica na ISO (o bloco E25 do customize, ln direto — a escola do
+  E17) e de forma idempotente pelo `elite-post-upgrade`; o drop-in
+  `paccache.timer.d/override.conf` da casa mantém as ÚLTIMAS 2 versões
+  do cache. O `systemd-time-wait-sync` segue MASCARADO (a ESPERA de
+  boot é outra coisa — sincronizar não espera ninguém no arranque).
+- **A perícia do pacote íntegro**: o audit MOLDE×template descobriu
+  que `foot_install`/`foot_rm` (e `grub_rm`/`net_rm`) estavam DEFINIDOS
+  mas SEM marcador no template do PKGBUILD — o `foot.ini` da pele do
+  terminal nunca chegou aos rigs pela via do pacote. Os quatro
+  marcadores vestem o template e a porteira ganha o contrato
+  `MOLDE F14` (o audit rodando na suíte — o mesmo tropeço não se
+  repete).
+- **A experiência de dose**: o `elite-post-upgrade` fecha com o
+  **RESUMO FINAL** curto e legível (GRUB/kernel, peles, timers,
+  Firefox/portais, sessão) com o veredito honesto — reconfigura o labwc
+  vivo NA HORA (a lei E194-b de sempre) e só RECOMENDA reinício quando
+  kernel/GRUB mudaram de verdade (kernel mtime > boot corrente).
+
+---
+
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 14
+(1.0-119 → 1.0-133). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

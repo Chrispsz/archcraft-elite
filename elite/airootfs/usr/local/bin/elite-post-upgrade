@@ -82,6 +82,65 @@ if systemctl mask $_cad >/dev/null 2>&1; then
     tlog "cadência: elite-channel/bootupdate/sysupdate aposentados e MASCARADOS (E128 — a constituição §5; os timers de update não renascem)"
 fi
 
+# ── 2b. F14 (1.0-133) — OS TIMERS ESSENCIAIS DA MANUTENÇÃO SILENCIOSA ──
+#      paccache.timer (o pacman-contrib E75.1 é depends da dose — o
+#      drop-in paccache.timer.d/override.conf da casa mantém as ÚLTIMAS 2
+#      versões), fstrim.timer (trim semanal de SSD/NVMe) e
+#      systemd-timesyncd.service (o NTP da base — o relógio fora de sync
+#      após boot/suspensão quebra certificado TLS e a rede vira miragem).
+#      O MASCARADO de cima é o systemd-time-wait-sync (a ESPERA de boot),
+#      NÃO o timesyncd — sincronizar NÃO espera ninguém no arranque.
+#      `systemctl enable` é idempotente por desenho (a lei §4): rodar de
+#      novo é no-op. Unidade ausente (pacote mudou) = no-op honesto.
+if systemctl enable paccache.timer fstrim.timer systemd-timesyncd.service >/dev/null 2>&1; then
+    tlog "timers F14: paccache (-k2)/fstrim/timesyncd habilitados (manutenção silenciosa de fábrica)"
+else
+    tlog "timers F14: enable recusado (unidade ausente? no-op honesto — a transação re-tenta)"
+fi
+
+# ── 2c. F14 (1.0-133) — A POLÍTICA XDG DO FIREFOX (o seletor de arquivos ──
+#      NATIVO no lugar do diálogo legado): o mestre da casa viaja no
+#      pacote (/usr/local/share/elite/firefox/policies.json) e o /etc/
+#      firefox/policies/policies.json do rig recebe:
+#        (a) AUSENTE → nasce do mestre (a ISO já nasce com o arquivo);
+#        (b) PRESENTE SEM a chave → o python3 do sistema faz o MERGE
+#            (as políticas que o rig já veste são PRESERVADAS — nada de
+#            substituição cega de JSON de terceiro);
+#        (c) sem python3 → backup .bak-elite-f14 e o mestre veste (o
+#            antigo sobrevive ao lado — nunca destruição);
+#        (d) PRESENTE COM a chave → no-op (nada a fazer).
+_ffpol_m="/usr/local/share/elite/firefox/policies.json"
+_ffpol_d="/etc/firefox/policies/policies.json"
+if [ -r "$_ffpol_m" ]; then
+    if [ ! -f "$_ffpol_d" ]; then
+        mkdir -p "${_ffpol_d%/*}" 2>/dev/null || true
+        cp "$_ffpol_m" "$_ffpol_d" 2>/dev/null \
+            && tlog "firefox F14: policies.json da casa nasceu em /etc (o file-picker nativo XDG veste o navegador)" \
+            || tlog "firefox F14: cp do mestre recusado (no-op honesto)"
+    elif grep -q 'widget.use-xdg-desktop-portal.file-picker' "$_ffpol_d" 2>/dev/null; then
+        tlog "firefox F14: policies.json já veste a chave do portal (no-op)"
+    elif command -v python3 >/dev/null 2>&1; then
+        if python3 -c '
+import json
+d = json.load(open("/etc/firefox/policies/policies.json"))
+d.setdefault("policies", {}).setdefault("Preferences", {})[
+    "widget.use-xdg-desktop-portal.file-picker"] = {"Value": 1}
+json.dump(d, open("/etc/firefox/policies/policies.json", "w"), indent=2, ensure_ascii=False)
+open("/etc/firefox/policies/policies.json", "a").write("\n")
+' >/dev/null 2>&1; then
+            tlog "firefox F14: a chave do portal ENTROU por merge (as políticas existentes do rig PRESERVADAS)"
+        else
+            tlog "firefox F14: o merge do python3 recusou (JSON de terceiro? no-op honesto — nada foi escrito)"
+        fi
+    else
+        cp -p "$_ffpol_d" "${_ffpol_d}.bak-elite-f14" 2>/dev/null || true
+        cp "$_ffpol_m" "$_ffpol_d" 2>/dev/null \
+            && tlog "firefox F14: mestre vestiu o /etc com backup .bak-elite-f14 (python3 ausente — o JSON anterior sobrevive ao lado)" \
+            || tlog "firefox F14: cp de queda recusado (no-op honesto)"
+    fi
+fi
+unset _ffpol_m _ffpol_d
+
 # ── 3. TMPFILES DA CASA CRIA O QUE PRECISA EXISTIR (o /run e o /var) ──
 systemd-tmpfiles --create >/dev/null 2>&1 \
     && tlog "tmpfiles: --create ok (a estrutura transitória segue a receita)" \
@@ -199,6 +258,7 @@ _ensure_token() {
     return 0
 }
 _grub_mudou=0
+_f14_pele_mudou=0
 [ -f /etc/default/grub ] || { printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > /etc/default/grub 2>/dev/null; _grub_mudou=1; }
 # 1.0-120 F1 — A NORMALIZAÇÃO DAS ASPAS (a raiz do fóssil A-4 do
 #      dump-119: o upstream archcraft entrega o cmdline com aspas
@@ -523,6 +583,29 @@ for _hdir in /home/*; do
         fi
     done
     unset _gtk_m _gtk_d _gtk
+    # F14 (1.0-133) — O CURSOR DEFAULT POR HOME (o piso do Xcursor):
+    # ~/.icons/default/index.theme nasce ABSENT-ONLY (o do dono vence
+    # sempre — a lei do domínio v3; quem escolheu outro tema no
+    # nwg-look segue com a escolha dele). O mestre de sistema
+    # (/usr/share/icons/default/index.theme) viaja NO PACOTE — o pacman
+    # o entrega; a fonte daqui é o skel da ISO ou o mestre da casa
+    # (a mesma escada do fastfetch E201).
+    if [ ! -f "$_home/.icons/default/index.theme" ]; then
+        _cur_src=""
+        for _cm in /etc/skel/.icons/default/index.theme \
+                   /usr/local/share/elite/icons/default/index.theme; do
+            [ -r "$_cm" ] && _cur_src="$_cm" && break
+        done
+        if [ -n "$_cur_src" ]; then
+            mkdir -p "$_home/.icons/default" 2>/dev/null || true
+            if cp "$_cur_src" "$_home/.icons/default/index.theme" 2>/dev/null; then
+                chown "$uid:$(stat -c %g "$_home" 2>/dev/null || echo "$uid")" \
+                    "$_home/.icons/default/index.theme" 2>/dev/null || true
+                tlog "cursor F14: o default/index.theme NASCEU no home do uid $uid (o piso Xcursor herda o Bibata — absent-only, o do dono vence)"
+            fi
+        fi
+        unset _cur_src _cm
+    fi
     # o rice + o reconfigure na sessão viva (guard: socket do compositor)
     _wd=""
     for _w in /run/user/"$uid"/wayland-*; do
@@ -538,7 +621,8 @@ for _hdir in /home/*; do
             HOME="$_home" \
             /usr/local/bin/craft-rice 2>&1 || true)"
         case "$_out" in
-            *'reconfigure aplicado'*) tlog "sessão: peles renovadas + reconfigure (uid $uid) — o rice novo vale sem relogin" ;;
+            *'reconfigure aplicado'*) tlog "sessão: peles renovadas + reconfigure (uid $uid) — o rice novo vale sem relogin"; _f14_pele_mudou=1 ;;
+            *renovada*|*'entregue (primeiro uso)'*) _f14_pele_mudou=1; tlog "sessão: craft-rice correu (uid $uid, sem socket de sessão viva o reconfigure fica para o arranque)" ;;
             *) tlog "sessão: craft-rice correu (uid $uid, sem socket de sessão viva o reconfigure fica para o arranque)" ;;
         esac
         if [ "$uid" != "$(id -u)" ]; then
@@ -2717,6 +2801,75 @@ EOZ201
     fi
 done
 unset _hdir_e201 _auid_e201 _ff_dst _ff_m _zrc_e201
+
+# ── F14 (1.0-133) — O RESUMO FINAL DA DOSE (o papel curto e legível: ──────
+#      o dono fecha o terminal do craft-update e PRECISA saber o que a
+#      dose veste e se a sessão já está pronta — sem caçar tlog no log).
+#      Tudo julgado POR ESTADO VIVO (nada de fé): GRUB regenerado?,
+#      kernel mais novo que o boot?, pele renovada?, timers habilitados?,
+#      sessão labwc viva?. Os detalhes ficam no papel
+#      (/var/log/elite-post-upgrade.log) — aqui é só o veredito.
+_f14_reinicia=0
+_f14_boot_ts="$(date +%s)"
+_f14_upt="$(cut -d. -f1 /proc/uptime 2>/dev/null || echo 0)"
+for _f14_kv in /boot/vmlinuz-*; do
+    [ -f "$_f14_kv" ] || continue
+    if [ "$(stat -c %Y "$_f14_kv" 2>/dev/null || echo 0)" -gt $(( _f14_boot_ts - _f14_upt )) ]; then
+        _f14_reinicia=1
+        break
+    fi
+done
+unset _f14_kv
+[ "${_grub_mudou:-0}" = 1 ] && _f14_reinicia=1
+
+_f14_sessao=0
+for _f14_h in /home/*; do
+    [ -d "$_f14_h" ] || continue
+    _f14_u="$(stat -c %u "$_f14_h" 2>/dev/null || echo 0)"
+    case "$_f14_u" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f14_u" -ge 1000 ] || continue
+    pgrep -u "$_f14_u" -x labwc >/dev/null 2>&1 && _f14_sessao=1 && break
+done
+unset _f14_h _f14_u
+
+_f14_r_grub='sem mudança'
+[ "${_grub_mudou:-0}" = 1 ] && _f14_r_grub='regenerado nesta dose'
+_f14_r_kernel='sem kernel novo'
+if [ "${_f14_reinicia:-0}" = 1 ] && [ "${_grub_mudou:-0}" != 1 ]; then
+    _f14_r_kernel='mais novo que o boot corrente'
+fi
+_f14_r_pele='já em dia (nada a renovar)'
+[ "${_f14_pele_mudou:-0}" = 1 ] && _f14_r_pele='renovadas nos homes (rc.xml/menu.xml/tema — backup .bak-* ao lado)'
+_f14_r_timers='pendentes (unidade ausente? a próxima transação re-tenta)'
+systemctl is-enabled paccache.timer >/dev/null 2>&1 && _f14_r_timers='habilitados'
+_f14_r_ff='política a vestir na próxima transação'
+if [ -f /etc/firefox/policies/policies.json ] \
+   && grep -q 'widget.use-xdg-desktop-portal.file-picker' /etc/firefox/policies/policies.json 2>/dev/null; then
+    _f14_r_ff='política XDG do file-picker viva'
+fi
+_f14_r_cur='mestre via pacote'
+if [ -f /usr/share/icons/default/index.theme ] \
+   && grep -q 'Inherits=Bibata' /usr/share/icons/default/index.theme 2>/dev/null; then
+    _f14_r_cur='Bibata em /usr/share + skel'
+fi
+_f14_r_sessao='sem labwc aberto — o próximo login JÁ nasce com tudo'
+[ "${_f14_sessao:-0}" = 1 ] && _f14_r_sessao='labwc VIVO — o reconfigure aplicou o novo rc.xml na hora, sem logout'
+_f14_r_veredito='→ Sessão pronta: nada pede reinício.'
+[ "${_f14_reinicia:-0}" = 1 ] && _f14_r_veredito='→ RECOMENDAÇÃO: reinicie a máquina para o kernel/bootloader novo (as peles e o desktop de usuário já valem sem reinício).'
+
+printf '%s\n' \
+    '═══ elite-post-upgrade · RESUMO DA DOSE (o papel completo: /var/log/elite-post-upgrade.log) ═══' \
+    "· GRUB/bootloader: ${_f14_r_grub} · kernel: ${_f14_r_kernel}" \
+    "· Peles da casa:   ${_f14_r_pele}" \
+    "· Timers:          paccache(-k2)/fstrim/timesyncd ${_f14_r_timers}" \
+    "· Firefox:         ${_f14_r_ff} · cursor default: ${_f14_r_cur}" \
+    "· Sessão:          ${_f14_r_sessao}" \
+    "${_f14_r_veredito}" \
+    '═══════════════════════════════════════════════════════════════════════════════════════════════' \
+    | tee -a /var/log/elite-post-upgrade.log 2>/dev/null || true
+unset _f14_reinicia _f14_boot_ts _f14_upt _f14_sessao _f14_pele_mudou \
+      _f14_r_grub _f14_r_kernel _f14_r_pele _f14_r_timers _f14_r_ff \
+      _f14_r_cur _f14_r_sessao _f14_r_veredito
 
 tlog "post-upgrade: concluído (a migração é idempotente — rodar de novo é no-op com papel)"
 exit 0

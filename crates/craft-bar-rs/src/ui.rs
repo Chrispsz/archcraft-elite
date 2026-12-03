@@ -1248,7 +1248,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-132 F13 — a coesão visual total: Papirus-Dark em GTK3/GTK4/Qt6/libadwaita (o pacote vira DEPENDS da dose) e o Bibata do greeter igual ao desktop · a dock estável por mesa da F11 · o MPRIS2 sincronizado · \
+        "craft-bar-rs {VERSION} no ar (1.0-133 F14 — a integração e a manutenção silenciosa: os portais XDG roteados (FileChooser de Flatpaks sem timeout, o Settings com o escuro da casa) · o cursor ÚNICO em XWayland/Flatpaks (default/index.theme herda o Bibata — o valor real do greeter veste o comentário que a F13 escreveu) · o Firefox com a política do file-picker XDG nativo · os utilitários rápidos (pwvucontrol/blueman/GParted/polkit/craft-pick) nascem CENTRALIZADOS · os timers paccache(-k2)/fstrim/timesyncd de fábrica com o pacman-contrib no depends · o resumo final da dose no post-upgrade · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \

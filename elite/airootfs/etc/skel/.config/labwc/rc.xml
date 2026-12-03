@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.3) · E123 (entregue por craft-rice)
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.4) · E123 (entregue por craft-rice)
 
   ══════════════════════════════════════════════════════════════════════════
   DERIVADO DO ARQUIVO OFICIAL DO CRIADOR DO ARCHCRAFT
@@ -46,6 +46,10 @@
       tecla Print (criador usa Print → ob-screenshot, que é X11)
     · labwc ganha de graça: <core><gap>, cornerRadius, dropShadows, snapping
       overlay — não existem no Openbox do criador
+    · F14 (1.0-133) — v1.4: as windowRules de CENTRALIZAÇÃO (os utilitários
+      rápidos de sistema nascem no CENTRO da tela, nunca colados no canto
+      (0,0)) e o XF86AudioMicMute ganha linha no papel (o atalho já vivia
+      no corpo — o SCRIPTS.md e este cabeçalho dizem a mesma língua)
     · BLOCO 3 (1.0-98) — A SESSÃO COSMIC: o arraste magnético nasce de
       VERDADE (o range da v1.6 era lido como atributo e o parser espera
       CONTEÚDO — range 0 = snap de arraste morto no rig); quadrantes em
@@ -730,6 +734,33 @@
          alternância. E199 F1: o identifier da coroa é o firefox de sempre. -->
     <windowRule identifier="firefox"><action name="Maximize" /></windowRule>
     <windowRule identifier="Code"><action name="Maximize" /></windowRule>
+    <!-- F14 (1.0-133) — OS UTILITÁRIOS RÁPIDOS NASCEM NO CENTRO: as
+         ferramentas de uma vaga (o mixer pwvucontrol do botão de áudio, o
+         blueman-manager do W-S-b, o GParted do craft-root-gui, o agente
+         polkit e o craft-pick do card de menu) são janelas de UMA decisão —
+         nascer coladas no canto superior esquerdo (0,0) é barulho visual
+         que o dono caça na tela. SEM regra genérica: cada identifier é um
+         app NOMEADO (glob de app_id/WM_CLASS exato) — janelas normais e
+         apps CSD nunca são tocados. Os nomes são os REAIS da casa:
+           · com.saivert.pwvucontrol — o app_id da GApplication do pwvucontrol
+             (a casa usa a mesma convenção no exemplo do pavucontrol abaixo);
+           · blueman-manager (binário/desktop-id) e Blueman-manager (a
+             res_class que o GTK X11 capitaliza) — os dois nomes de um só
+             app;
+           · Gparted (a res_class do XWayland — o pkexec do craft-root-gui
+             nasce X11 sem GDK_BACKEND) e gparted (a res_name de queda);
+           · lxqt-policykit-agent (o agente polkit da casa, Qt6 — E151) e
+             polkit-gnome-authentication-agent-1 (o id genérico do polkit
+             de era — a cinta para rig de terceiro);
+           · elite.craft.Pick — o app_id do seletor nativo da casa. -->
+    <windowRule identifier="com.saivert.pwvucontrol"><action name="Center" /></windowRule>
+    <windowRule identifier="blueman-manager"><action name="Center" /></windowRule>
+    <windowRule identifier="Blueman-manager"><action name="Center" /></windowRule>
+    <windowRule identifier="Gparted"><action name="Center" /></windowRule>
+    <windowRule identifier="gparted"><action name="Center" /></windowRule>
+    <windowRule identifier="lxqt-policykit-agent"><action name="Center" /></windowRule>
+    <windowRule identifier="polkit-gnome-authentication-agent-1"><action name="Center" /></windowRule>
+    <windowRule identifier="elite.craft.Pick"><action name="Center" /></windowRule>
     <!-- 1.0-104 — OS CLIENTES XWAYLAND/PROTON DA CASA (labwc 0.20.3,
          labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
          o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do

@@ -453,11 +453,12 @@ file_has "greeter: o blur leve está ligado (FullBlur true, custo só do instant
 file_has "greeter: ZERO saudação (HeaderText vazio — uma voz por tela)" "$AIROOTFS/usr/share/sddm/themes/archcraft/theme.conf" 'HeaderText=""'
 file_has "greeter: o hover NUNCA inverte para claro (acento suave #cba6f7)" "$AIROOTFS/usr/share/sddm/themes/archcraft/theme.conf" 'HoverSessionButtonTextColor="#cba6f7"'
 # A SESSÃO DE ENTRADA + O CHÃO TÉCNICO 1.0-108 (99-elite.conf — as três
-# chaves da diretriz: InputMethod vazio, CursorTheme=Adwaita garantido
-# no disco pelo adwaita-icon-theme, ReuseSession=false; um dono por
-# chave — o elite.conf segue dono SÓ do Current):
+# chaves da diretriz: InputMethod vazio, CursorTheme=Bibata (F14: o
+# MESMO ponteiro do desktop — o Adwaita de era era o piso da base e a
+# F13 só comentou, o valor real veste na 1.0-133), ReuseSession=false;
+# um dono por chave — o elite.conf segue dono SÓ do Current):
 file_has "greeter 99: o InputMethod vazio (o stub do teclado virtual de era morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'InputMethod='
-file_has "greeter 99: o cursor é Adwaita (o tema que a MÁQUINA garante — 'Could not setup default cursor' morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Adwaita'
+file_has "greeter 99: o cursor veste o Bibata (o MESMO do desktop — o Adwaita de era NÃO volta)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_has "greeter 99: o ReuseSession=false (a sessão reciclada das dores de relogin morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'ReuseSession=false'
 file_has "greeter: o elite.conf segue dono SÓ do Current (um dono por chave)" "$AIROOTFS/etc/sddm.conf.d/elite.conf" 'Current=elite'
 file_hasnt "greeter: o elite.conf NÃO veste mais o chão do 99 (dois donos pela mesma chave não)" "$AIROOTFS/etc/sddm.conf.d/elite.conf" 'InputMethod='
@@ -484,7 +485,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 132 (elite-system 1.0-132 F13 — a coesão visual total: Papirus-Dark em GTK3/GTK4/qt6ct/libadwaita/greeter com o pacote no depends; a migração dos fósseis nos homes; o §10 grava só quando diverge; o fóssil BraveSoftware fora; o awk único na última dose — lei E41 no MESMO commit)" "$BS" 'pkgrel=132'
+file_has "build.sh: o pkgrel da dose é 133 (elite-system 1.0-133 F14 — a integração desktop: portais XDG roteados, cursor único XWayland/Flatpaks com o greeter no valor real, Firefox com a política do file-picker XDG, utilitários centralizados no rc.xml, timers paccache(-k2)/fstrim/timesyncd com o pacman-contrib no depends e o resumo final da dose — lei E41 no MESMO commit)" "$BS" 'pkgrel=133'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1061,7 +1062,7 @@ file_has "greeter elite: a data do topo usa o locale pt_BR nativo" "$AIROOTFS/us
 file_has "greeter elite: o login fala com o sddm (sessão incluída)" "$AIROOTFS/usr/share/sddm/themes/elite/Main.qml" 'sddm.login('
 file_has "greeter elite: o desligar fala com o sddm" "$AIROOTFS/usr/share/sddm/themes/elite/Main.qml" 'sddm.powerOff()'
 file_has "greeter elite: o conf da casa veste o tema" "$AIROOTFS/etc/sddm.conf.d/elite.conf" 'Current=elite'
-file_has "greeter elite: o cursor é o Adwaita GARANTIDO da casa (o 'Could not setup default cursor' morto — 1.0-108)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Adwaita'
+file_has "greeter elite: o cursor veste o Bibata NO VALOR (o Adwaita de era morto — a F13 comentou e a F14 veste; 1.0-108 → 1.0-133)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_hasnt "greeter elite: UM dono por chave (kde_settings sem a chave de tema)" "$AIROOTFS/etc/sddm.conf.d/kde_settings.conf" 'Current='
 file_hasnt "greeter elite: UM dono por chave (kde_settings sem a chave de cursor)" "$AIROOTFS/etc/sddm.conf.d/kde_settings.conf" 'CursorTheme='
 file_has "greeter elite: o Main.qml viaja no pacote (mestre sddm/elite)" "$BS" '/usr/local/share/elite/sddm/elite/Main.qml'
@@ -1154,7 +1155,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F13: o depends da dose (a suíte da forma final — o firefox de [extra] e o papirus-icon-theme da coesão visual na MESMA transação)" ".ci/build.sh" 'file-roller resources firefox papirus-icon-theme)'
+file_has "pkg E200→F13→F14: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão e o pacman-contrib do paccache na MESMA transação)" ".ci/build.sh" 'file-roller resources firefox papirus-icon-theme pacman-contrib)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1650,7 +1651,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F13: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme)'
+file_has "build E197→E200→F13→F14: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -1686,8 +1687,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F13: o banner 1.0-132 (a dose viva no papel da barra — a coesão visual total)" "crates/craft-bar-rs/src/ui.rs" '1.0-132 F13 — a coesão visual total'
-file_has "bar F13: a VERSION da dose (1.0.132 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.132"'
+file_has "bar F14: o banner 1.0-133 (a dose viva no papel da barra — a integração e a manutenção silenciosa)" "crates/craft-bar-rs/src/ui.rs" '1.0-133 F14 — a integração e a manutenção silenciosa'
+file_has "bar F14: a VERSION da dose (1.0.133 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.133"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1761,8 +1762,8 @@ file_has "build E201 F1: o sha256 do tarball pinado (o determinismo da Política
 file_has "build E201 F1: a GUARDA ALTA do pin (divergiu o tarball, a build MORRE com o réu nomeado)" ".ci/build.sh" 'política A — o tarball do iwgtk divergiu do pin'
 file_has "build E201 F1: o sha256sums= do PKGBUILD do iwgtk (o mesmo selo dos bytes exatos)" ".ci/build.sh" "sha256sums=('84a82dc730fe536034a65d148840e975c1353f4114db527439170ff410583d31')"
 file_has "build E201 F1: o iwgtk compila no prefix /usr (a lição E198 T1 do endereço de comunidade)" ".ci/build.sh" 'meson setup build --prefix=/usr'
-file_has "build E201 F1/E201-b: o cinto do canal veste as deps do pin (qrencode + scdoc — a lei E75.1 no belt; o yay é AUR-only, FORA do belt do container Arch)" ".ci/build.sh" 'firefox papirus-icon-theme qrencode scdoc'
-file_has "build F13: o cinto dos DOIS ramos veste o papirus-icon-theme (o depends= novo e a lei E75.1)" ".ci/build.sh" 'resources firefox papirus-icon-theme qrencode' 
+file_has "build E201 F1/E201-b: o cinto do canal veste as deps do pin (qrencode + scdoc — a lei E75.1 no belt; o yay é AUR-only, FORA do belt do container Arch)" ".ci/build.sh" 'firefox papirus-icon-theme pacman-contrib qrencode scdoc'
+file_has "build F13: o cinto dos DOIS ramos veste o papirus-icon-theme (o depends= novo e a lei E75.1)" ".ci/build.sh" 'resources firefox papirus-icon-theme pacman-contrib qrencode' 
 file_has "build E201-b: o depends do iwgtk veste o NOME Arch da lib (qrencode — o pacote [extra] que fornece o libqrencode.pc)" ".ci/build.sh" 'depends=(gtk4 qrencode iwd)'
 file_hasnt "build E201-b: o depends= do pacote único NÃO exige o yay (AUR/[cachyos]-only — a run 299 morreu nele; o RIG o recebe pelo packages.add)" ".ci/build.sh" 'firefox yay)'
 if grep -qE '^iwgtk$' "elite/packages.add" 2>/dev/null; then
@@ -2504,7 +2505,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F13: o pkgrel=132 da dose (131→132 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=132'
+file_has "build F14: o pkgrel=133 da dose (132→133 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=133'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2593,7 +2594,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F13: o pkgrel=132 da dose (131→132 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=132'
+file_has "build F14: o pkgrel=133 da dose (132→133 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=133'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2726,7 +2727,7 @@ unset _f13_p
 file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
 file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
-file_has "build F13: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig)" ".ci/build.sh" 'resources firefox papirus-icon-theme)'
+file_has "build F13→F14: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig)" ".ci/build.sh" 'resources firefox papirus-icon-theme pacman-contrib)'
 file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 
 # (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
@@ -2750,6 +2751,86 @@ file_has "autostart F13: o §10 grava SÓ quando diverge" "$AIROOTFS/etc/skel/.c
 # (e) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F13: o FORMA-FINAL.md consolida a frente 13" "docs/FORMA-FINAL.md" 'F13 (1.0-132)'
 file_exists "forma F13: o release 1.0-132.md registra a dose" "docs/releases/1.0-132.md"
+
+# ══ F14 (1.0-133 · Frente 14) — A INTEGRAÇÃO WAYLAND/PORTAIS/FIREFOX, ══
+# ══ A ERGONOMIA NO LABWC, A MANUTENÇÃO SILENCIOSA E O RESUMO DA DOSE  ══
+
+# (a) O ROTEAMENTO EXPLÍCITO DOS PORTAIS XDG (o FileChooser de Flatpaks e
+#     navegador sem timeout de D-Bus; o Settings lendo o escuro da casa)
+file_exists "portais F14: o labwc-portals.conf NASCE na árvore" "$AIROOTFS/usr/share/xdg-desktop-portal/labwc-portals.conf"
+file_has "portais F14: o default=gtk;wlr (o GTK generalista + o wlr de tela)" "$AIROOTFS/usr/share/xdg-desktop-portal/labwc-portals.conf" 'default=gtk;wlr'
+file_has "portais F14: o ScreenCast é do wlr EXPLICITAMENTE" "$AIROOTFS/usr/share/xdg-desktop-portal/labwc-portals.conf" 'org.freedesktop.impl.portal.ScreenCast=wlr'
+file_has "portais F14: o Screenshot é do wlr EXPLICITAMENTE" "$AIROOTFS/usr/share/xdg-desktop-portal/labwc-portals.conf" 'org.freedesktop.impl.portal.Screenshot=wlr'
+file_has "portais F14: o roteamento viaja NO PACOTE (o rig recebe pelo pacman)" ".ci/build.sh" 'share/xdg-desktop-portal/labwc-portals.conf'
+
+# (b) O CURSOR ÚNICO — XWayland, Flatpaks, skel e o GREETER NO VALOR REAL
+#     (a F13 mudou SÓ o comentário do 99-elite.conf: o contrato de era
+#     casou no cabeçalho e o chão ficou Adwaita — o file_line_exact é o
+#     juiz agora, o tropeço não se repete)
+file_has "cursor F14: o default do sistema herda o Bibata" "$AIROOTFS/usr/share/icons/default/index.theme" 'Inherits=Bibata'
+file_has "cursor F14: o skel herda o Bibata (o piso por usuário)" "$AIROOTFS/etc/skel/.icons/default/index.theme" 'Inherits=Bibata'
+file_has "cursor F14: o mestre por usuário viaja no pacote (a escada E201)" ".ci/build.sh" 'share/elite/icons/default/index.theme'
+file_line_exact "cursor F14: o greeter veste o Bibata NO VALOR (a chave real do 99-elite.conf)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
+file_hasnt "cursor F14: nenhum CursorTheme=Adwaita residual no chão" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Adwaita'
+file_has "cursor F14: o XCURSOR_THEME do environment segue Bibata (a mesma casa)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'XCURSOR_THEME=Bibata'
+
+# (c) O FIREFOX NATIVO (o navegador padrão desde a E199 F1)
+file_has "firefox F14: a política XDG do file-picker nasce na ISO" "$AIROOTFS/etc/firefox/policies/policies.json" 'widget.use-xdg-desktop-portal.file-picker'
+file_has "firefox F14: o mestre da política viaja no pacote (merge honesto no rig)" ".ci/build.sh" 'share/elite/firefox/policies.json'
+file_has "firefox F14: o MOZ_ENABLE_WAYLAND=1 é da sessão (o Bloco 3 do environment)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'MOZ_ENABLE_WAYLAND=1'
+file_has "firefox F14: o post-upgrade PRESERVA as políticas existentes (merge, nunca substituição cega)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'firefox F14: a chave do portal ENTROU por merge'
+file_hasnt "firefox F14: o /etc/firefox/policies NUNCA viaja direto no pacman (conflito de arquivo alheio aborta a dose)" ".ci/build.sh" 'files/etc/firefox'
+
+# (d) A ERGONOMIA NO RC.XML — a centralização dos utilitários e o mic mute
+file_has "rc.xml F14: o pwvucontrol centraliza (o app_id da GApplication)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="com.saivert.pwvucontrol"><action name="Center"'
+file_has "rc.xml F14: o blueman-manager centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="blueman-manager"><action name="Center"'
+file_has "rc.xml F14: o GParted centraliza (a res_class do XWayland)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="Gparted"><action name="Center"'
+file_has "rc.xml F14: o agente polkit da casa centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="lxqt-policykit-agent"><action name="Center"'
+file_has "rc.xml F14: o craft-pick centraliza (o app_id elite.craft.Pick)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="elite.craft.Pick"><action name="Center"'
+file_hasnt "rc.xml F14: NENHUMA regra genérica sem identifier (janelas normais e apps CSD intocados)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<windowRule><action name="Center"'
+file_has "rc.xml F14: o XF86AudioMicMute vive no corpo (a tecla do AULA F75)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'XF86AudioMicMute'
+file_has "rc.xml F14: o mic alterna o OSD de ENTRADA (swayosd --input-volume mute-toggle)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'swayosd-client --input-volume mute-toggle'
+file_has "rc.xml F14: o mic alterna o DEFAULT_SOURCE de queda (pactl)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'pactl set-source-mute @DEFAULT_SOURCE@ toggle'
+file_has "rice F14: a rede de fósseis do rc.xml ganha a 1.0-131/132 pré-F14 (quem segura a velha renova)" "$AIROOTFS/usr/local/bin/craft-rice" '6ec48ffa1154ec9e59a8b236d2c6ee854b3b3f93317f0078878a8d7eaf84f983'
+
+# (e) A MANUTENÇÃO SILENCIOSA — os timers essenciais e a lei E75.1
+file_has "timers F14: o override do paccache mantém as ÚLTIMAS 2 versões" "$AIROOTFS/etc/systemd/system/paccache.timer.d/override.conf" 'paccache -rk2'
+file_has "timers F14: o drop-in viaja NO PACOTE (o timer é do pacman-contrib, o -k2 é nosso)" ".ci/build.sh" 'paccache.timer.d/override.conf'
+file_has "timers F14: a ISO habilita os TRÊS no build (a escola do E17 — ln direto)" "elite/fragments/elite-customize.sh" 'paccache.timer'
+file_has "timers F14: o timesyncd é habilitado na ISO (o TLS não quebra após boot/suspensão)" "elite/fragments/elite-customize.sh" 'systemd-timesyncd.service'
+file_has "timers F14: o post-upgrade habilita os TRÊS idempotente no rig" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable paccache.timer fstrim.timer systemd-timesyncd.service'
+N_CONTRIB="$(grep -c 'pacman-contrib' "$BS" 2>/dev/null || true)"
+if [ "$N_CONTRIB" -ge 3 ]; then t_ok "E75.1: o pacman-contrib veste os TRÊS canais ($N_CONTRIB: depends= + os 2 ramos do pacman -Syu do CI + o belt)"
+else t_fail "E75.1: o pacman-contrib nos TRÊS canais" "achado $N_CONTRIB (< 3)"; fi
+file_has "packages.add: o pacman-contrib é da ISO desde o E96 (a linha de sempre)" "elite/packages.add" 'pacman-contrib'
+file_has "E75.1: o paccache.timer é DO pacman-contrib (a lei nomeia o dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman-contrib E75.1'
+
+# (f) O PACOTE INTEGRO — os marcadores do PKGBUILD nunca faltam de novo
+#     (a perícia da F14: foot_install/foot_rm/grub_rm/net_rm estavam
+#     DEFINIDOS mas SEM marcador no template — as peles nunca chegavam
+#     ao rig; o audit MOLDE×template é o juiz agora)
+MOLDE_AUDIT="$(grep -o '@[a-z0-9_]*@' "$BS" 2>/dev/null | sed 's/@//g' | sort -u)"
+MOLDE_MAL=""
+for _m in $(grep -o 'MOLDE\[[a-z0-9_]*_install\]' "$BS" | sed 's/MOLDE\[//;s/\]//' | sort -u); do
+    printf '%s' "$MOLDE_AUDIT" | grep -qxF "$_m" || MOLDE_MAL="$MOLDE_MAL $_m"
+done
+for _m in $(grep -o 'MOLDE\[[a-z0-9_]*_rm\]' "$BS" | sed 's/MOLDE\[//;s/\]//' | sort -u); do
+    printf '%s' "$MOLDE_AUDIT" | grep -qxF "$_m" || MOLDE_MAL="$MOLDE_MAL $_m"
+done
+unset _m
+if [ -z "$MOLDE_MAL" ]; then t_ok "MOLDE F14: TODOS os install/rm do PKGBUILD têm marcador no template (o foot.ini da F12-era nunca mais morre no caminho)"
+else t_fail "MOLDE F14: marcador ausente no template" "$MOLDE_MAL"; fi
+unset MOLDE_AUDIT MOLDE_MAL
+
+# (g) O RESUMO FINAL DA DOSE E A RECARGA SEGURA DO LABWC
+file_has "post F14: o RESUMO da dose fala a língua do veredito (kernel/peles/timers/firefox/sessão)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'RESUMO DA DOSE'
+file_has "post F14: o resumo RECOMENDA o reinício só quando kernel/GRUB mudou" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'RECOMENDAÇÃO: reinicie a máquina'
+file_has "post F14: a sessão viva recebe o reconfigure NA HORA (a lei E194-b de sempre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'labwc --reconfigure'
+file_has "post F14: o cursor default nasce ABSENT-ONLY por home (o do dono vence)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cursor F14: o default/index.theme NASCEU no home'
+
+# (h) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F14: o FORMA-FINAL.md consolida a frente 14" "docs/FORMA-FINAL.md" 'F14 (1.0-133)'
+file_exists "forma F14: o release 1.0-133.md registra a dose" "docs/releases/1.0-133.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
