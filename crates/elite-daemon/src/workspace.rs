@@ -21,7 +21,7 @@
 // papel do código e do inventário dizem exatamente isto.
 // ═════════════════════════════════════════════════════════════════════════
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
@@ -33,6 +33,15 @@ use elite_core::BusMsg;
 struct Mesa {
     atual: u32,
     por_janela: HashMap<u32, u32>,
+    /// F11 (1.0-130) — A PRESENÇA POR toplevel_id: os outputs onde ESTA
+    /// janela está `output_enter`-ada (o protocolo fala por ID — nunca
+    /// por app_id: duas janelas do Firefox em mesas distintas têm
+    /// conjuntos distintos e nenhuma herda o estado da outra)
+    entradas: HashMap<u32, HashSet<u32>>,
+    /// F11 — os ids cujo `done` inicial já chegou: a partir daí, um
+    /// conjunto de entradas VAZIO é a prova de "fora do viewport"
+    /// (algum output_leave ou nunca entrou); antes do done é silêncio
+    falou: HashSet<u32>,
 }
 
 static MESA: Mutex<Option<Mesa>> = Mutex::new(None);
@@ -125,17 +134,79 @@ pub fn mesa_da_janela(janela: u32) -> Option<u32> {
 /// entregou).
 pub fn nasce(janela: u32) {
     let mut guard = MESA.lock().unwrap();
-    let mesa = guard.get_or_insert_with(|| Mesa { atual: 1, por_janela: HashMap::new() });
+    let mesa = guard.get_or_insert_with(Mesa::new);
     mesa.por_janela.insert(janela, mesa.atual);
 }
 
+impl Mesa {
+    fn new() -> Self {
+        Mesa { atual: 1, por_janela: HashMap::new(), entradas: HashMap::new(), falou: HashSet::new() }
+    }
+}
+
 /// E194 T3 — A JANELA MORREU: a tag sai do mapa (o papel não cresce por
-/// janela fantasma de sessão passada).
+/// janela fantasma de sessão passada) — e a presença (F11) morre junto.
 pub fn morre(janela: u32) {
     let mut guard = MESA.lock().unwrap();
     if let Some(mesa) = guard.as_mut() {
         mesa.por_janela.remove(&janela);
+        mesa.entradas.remove(&janela);
+        mesa.falou.remove(&janela);
     }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// F11 (1.0-130) — A PRESENÇA NA MESA ATIVA É DO PROTOCOLO, POR toplevel_id
+// ═════════════════════════════════════════════════════════════════════════
+// A REGRESSÃO DA 1.0-129 (o relato do dono): ícones "teletransportando"
+// entre as mesas 1-4 e o clique esquerdo PUXANDO o dono de volta para a
+// mesa 1. O labwc 0.20.3 NÃO fala protocolo de mesas — o que ele fala é
+// o zwlr_foreign_toplevel_handle_v1 por JANELA: `output_enter(output)`
+// quando a janela passa a ser visível no output e `output_leave(output)`
+// quando sai do viewport (a troca de mesa emite leave para as janelas da
+// mesa antiga e enter para as da nova). A casa agora ESCUTA esses dois
+// eventos por toplevel_id e publica o veredito por id — a heurística
+// `desk` (a mesa onde a janela foi FOCADA) segue como queda honesta só
+// quando o protocolo ainda não falou daquela janela.
+
+/// F11 — O JUÍZO PURO (a porta dos testes): o conjunto de outputs onde a
+/// janela está entrada e se o `done` dela já chegou decidem a presença.
+pub fn presenca_de(entradas: Option<&HashSet<u32>>, falou: bool) -> Option<bool> {
+    match entradas {
+        Some(e) if !e.is_empty() => Some(true),
+        Some(_) if falou => Some(false),
+        _ => None,
+    }
+}
+
+/// F11 — `output_enter` da janela no output (só ESTE evento acende).
+pub fn entra(janela: u32, output: u32) {
+    let mut guard = MESA.lock().unwrap();
+    let mesa = guard.get_or_insert_with(Mesa::new);
+    mesa.entradas.entry(janela).or_default().insert(output);
+}
+
+/// F11 — `output_leave` da janela no output (só ESTE evento apaga).
+pub fn sai(janela: u32, output: u32) {
+    let mut guard = MESA.lock().unwrap();
+    if let Some(mesa) = guard.as_mut() {
+        if let Some(e) = mesa.entradas.get_mut(&janela) {
+            e.remove(&output);
+        }
+    }
+}
+
+/// F11 — o `done` da janela chegou: o lote inicial (ou uma troca) foi
+/// visto — a partir daqui um conjunto vazio é "fora do viewport".
+pub fn falou(janela: u32) {
+    let mut guard = MESA.lock().unwrap();
+    guard.get_or_insert_with(Mesa::new).falou.insert(janela);
+}
+
+/// F11 — A PRESENÇA PUBLICADA por id (None = o protocolo ainda não falou).
+pub fn presenca(janela: u32) -> Option<bool> {
+    let guard = MESA.lock().unwrap();
+    guard.as_ref().and_then(|m| presenca_de(m.entradas.get(&janela), m.falou.contains(&janela)))
 }
 
 /// o instante do ÚLTIMO SET/STEP do sync (ms do boot da casa — o
@@ -158,7 +229,7 @@ fn sync_fresco() -> bool {
 /// cinto dos binds `<default/>` do labwc que a casa não vê).
 pub fn aprende(janela: u32) {
     let mut guard = MESA.lock().unwrap();
-    let mesa = guard.get_or_insert_with(|| Mesa { atual: 1, por_janela: HashMap::new() });
+    let mesa = guard.get_or_insert_with(Mesa::new);
     if sync_fresco() {
         // o sync é a autoridade: a janela focada MORA na mesa corrente
         mesa.por_janela.insert(janela, mesa.atual);
@@ -189,7 +260,7 @@ pub fn define(n: u32) -> bool {
     SYNC_EM.store(crate::agora_ms(), Ordering::Relaxed);
     {
         let mut guard = MESA.lock().unwrap();
-        let mesa = guard.get_or_insert_with(|| Mesa { atual: 1, por_janela: HashMap::new() });
+        let mesa = guard.get_or_insert_with(Mesa::new);
         mesa.atual = n;
     }
     publica();
@@ -275,7 +346,7 @@ pub fn pula(n: u32) -> bool {
     // a hipótese segue — o teclado do dono é a fonte final)
     {
         let mut guard = MESA.lock().unwrap();
-        let mesa = guard.get_or_insert_with(|| Mesa { atual: 1, por_janela: HashMap::new() });
+        let mesa = guard.get_or_insert_with(Mesa::new);
         mesa.atual = n;
     }
     publica();
@@ -317,6 +388,31 @@ mod tests {
   </desktops>
 </labwc_config>
 "#;
+
+    #[test]
+    fn f11_a_presenca_e_por_toplevel_id_e_so_o_protocolo_fala() {
+        // A REGRESSÃO DA 1.0-129: o estado de visibilidade era herdado entre
+        // janelas do mesmo app_id — hoje o juízo é o conjunto de outputs DE
+        // CADA id + o done dele
+        let vazio: HashSet<u32> = HashSet::new();
+        // o protocolo ainda não falou (sem done): silêncio honesto
+        assert_eq!(presenca_de(None, false), None);
+        assert_eq!(presenca_de(Some(&vazio), false), None);
+        // entrou num output: presente na mesa ativa
+        let mut um: HashSet<u32> = HashSet::new();
+        um.insert(7);
+        assert_eq!(presenca_de(Some(&um), true), Some(true));
+        assert_eq!(presenca_de(Some(&um), false), Some(true));
+        // saiu de tudo depois do done: FORA do viewport (a janela em outra
+        // mesa — o indicador apaga e o clique LANÇA, nunca ativa)
+        assert_eq!(presenca_de(Some(&vazio), true), Some(false));
+        // dois ids do mesmo app com conjuntos distintos: nenhum herda
+        let mut dois: HashSet<u32> = HashSet::new();
+        dois.insert(7);
+        dois.insert(9);
+        assert_eq!(presenca_de(Some(&dois), true), Some(true));
+        assert_eq!(presenca_de(Some(&vazio), true), Some(false));
+    }
 
     #[test]
     fn os_quatro_nomes_do_rc_da_casa() {
@@ -363,6 +459,8 @@ mod tests {
         *guard = Some(Mesa {
             atual,
             por_janela: por_janela.iter().copied().collect(),
+            entradas: HashMap::new(),
+            falou: HashSet::new(),
         });
     }
 

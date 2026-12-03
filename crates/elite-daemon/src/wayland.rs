@@ -234,6 +234,10 @@ pub fn windows_mru() -> Vec<WindowInfo> {
                 minimized: r.minimized,
                 fullscreen: r.fullscreen,
                 desk: crate::workspace::mesa_da_janela(*id),
+                // F11 — a presença na mesa ativa é a verdade do PROTOCOLO
+                // por toplevel_id (output_enter/output_leave); None = o
+                // done inicial ainda não chegou (a dock cai no desk)
+                on_current_workspace: crate::workspace::presenca(*id),
             })
         })
         .collect()
@@ -648,8 +652,12 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     crate::gaveta_desce();
                 }
             }
-            // o marco de consistência: publica o snapshot do momento
+            // o marco de consistência: publica o snapshot do momento.
+            // F11 — o done da JANELA é o marco de fala do protocolo: a
+            // partir daqui um conjunto de entradas vazio é "fora do
+            // viewport" (a janela em outra mesa) — nunca antes
             E::Done => {
+                workspace::falou(*id);
                 estado.publica();
             }
             // a janela FECHOU: sai do snapshot NO MESMO evento (a dock
@@ -668,7 +676,19 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                 handle.destroy();
                 estado.publica();
             }
-            E::OutputEnter { .. } | E::OutputLeave { .. } => {}
+            // F11 (1.0-130) — A PRESENÇA NA MESA ATIVA PELA JANELA: o
+            // output_enter/output_leave deSTE toplevel_id é a única
+            // fonte da presença (nenhum callback de state/done herda ou
+            // reatribui o estado entre janelas do mesmo app_id — a cura
+            // do teletransporte entre mesas da 1.0-129)
+            E::OutputEnter { output } => {
+                let oid = output.id().protocol_id();
+                workspace::entra(*id, oid);
+            }
+            E::OutputLeave { output } => {
+                let oid = output.id().protocol_id();
+                workspace::sai(*id, oid);
+            }
             _ => {}
         }
     }

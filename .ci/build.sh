@@ -3697,7 +3697,26 @@ pkgver=1.0
 #      o rc.xml aposenta o SSD forçado (negociação xdg-decoration) e a
 #      dose perde gnome-disk-utility/warehouse/octopi-cachecleaner.
 #      O pkgrel 128→129 NO MESMO COMMIT (lei E41).
-pkgrel=129
+# F11 (1.0-130 · Frente 11) — A ESTABILIZAÇÃO DA DOCK POR MESA, A
+#      AUDITORIA PROFUNDA DE PACOTES, A HIGIENE DO LANÇADOR E O CRAFT-
+#      DUMP DE TEXTO PURO: (1) a presença na mesa ativa é a verdade do
+#      PROTOCOLO por toplevel_id (output_enter/output_leave — on_current_
+#      workspace no WindowInfo; o indicador e o clique nunca mais herdam
+#      o estado entre janelas do mesmo app_id: app só em outra mesa = sem
+#      indicador e o clique LANÇA nova janela na mesa atual, nunca
+#      activate cross-mesa); (2) a trava L-1 do debloat perde o
+#      gnome-disk-utility (a F10 o pôs na whitelist sem tirá-lo dos
+#      adotados — o -Qdtq do rig 1.0-129 ainda o listava), a whitelist
+#      ganha xorg-server/xf86-input-libinput/downgrade/xcur2png/jasper/
+#      pv/tcpdump/inotify-tools/mesa-utils/vulkan-tools, o worker ganha a
+#      VARREDURA DE ÓRFÃOS (pacman -Qdtq -Rns) e o install-stage varre os
+#      órfãos do alvo; (3) os overrides NoDisplay de octopi-cachecleaner,
+#      org.gnome.FileRoller e blueman-adapters viajam no pacote e o hook
+#      os re-veste nos rigs; (4) o craft-dump bloqueia binários/locks,
+#      valida o texto antes de despejar, janela de 120 linhas por .log e
+#      inventário pacman -Qqe/-Qdtq/flatpak.
+#      O pkgrel 129→130 NO MESMO COMMIT (lei E41).
+pkgrel=130
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

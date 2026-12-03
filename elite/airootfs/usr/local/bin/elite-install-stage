@@ -474,6 +474,28 @@ if [ -x "${ROOT}/usr/bin/labwc" ] && [ -r "$_ew_src" ]; then
 fi
 unset _ew_src _ew_dst
 
+# F11 (1.0-130) — ZERO RESÍDUO NO ALVO (a auditoria de pós-instalação: o
+# pacman db do live vem pelo unpackfs com órfãos de era — o gnome-disk-
+# utility do rig 1.0-129 era um deles; a varredura FINAL do chroot
+# despeja o que ninguém exige e nomeia a trilha; recusa do pacman = fica,
+# com voz — o juiz de dependentes é sempre o pacman)
+if [ -x "${ROOT}/usr/bin/pacman" ]; then
+    _orf_alvo="$(arch-chroot "$ROOT" pacman -Qdtq 2>/dev/null | tr '\n' ' ' || true)"
+    _orf_alvo="${_orf_alvo% }"
+    if [ -n "$_orf_alvo" ]; then
+        echo "ELITE: órfãos no alvo (pacman -Qdtq): $_orf_alvo"
+        # shellcheck disable=SC2086 # a lista é uma lista de pacotes deliberada
+        if arch-chroot "$ROOT" pacman -Rns --noconfirm $_orf_alvo >/dev/null 2>&1; then
+            echo "ELITE: órfãos REMOVIDOS do alvo (pacman -Qdtq vazio no primeiro boot)"
+        else
+            echo "ELITE: AVISO — a remoção dos órfãos foi recusada pelo pacman (dependente vivo — ficam): $_orf_alvo"
+        fi
+    else
+        echo "ELITE: pacman -Qdtq VAZIO no alvo (zero resíduo)"
+    fi
+    unset _orf_alvo
+fi
+
 # ── 3. FASE FINAL DE BOOT (v1.9 — spec M1.1 do dono, prematurity EOF) ──────
 # O rig do dono fotografou o GRUB do disco INSTALADO gritando
 #   "premature end of file /@/boot/vmlinuz-linux" + "you need to load the

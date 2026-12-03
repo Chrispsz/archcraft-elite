@@ -227,6 +227,18 @@ pub struct WindowInfo {
     /// (daemon velho sem a mesa não quebra o dock novo e vice-versa).
     #[serde(default)]
     pub desk: Option<u32>,
+    /// F11 (1.0-130) — A PRESENÇA NA MESA ATIVA PELA PRÓPRIA JANELA (a
+    /// verdade do protocolo `zwlr_foreign_toplevel_handle_v1`: cada
+    /// toplevel_id recebe `output_enter` (visível no output) e
+    /// `output_leave` (saiu do viewport) — o daemon mantém o conjunto de
+    /// outputs onde ESTA janela está entrada e publica o veredito por
+    /// id: `Some(true)` = entrada em algum output, `Some(false)` = o
+    /// compositor já falou dela e não está em output nenhum, `None` = o
+    /// protocolo ainda não falou (a janela nasceu e o `done` inicial
+    /// não chegou — o consumidor cai na heurística `desk` de sempre).
+    /// NUNCA é herdado de outro toplevel do mesmo app_id.
+    #[serde(default)]
+    pub on_current_workspace: Option<bool>,
 }
 
 /// Workspace atual (o labwc expõe via wayland; a barra v2 mostra por IPC).
@@ -414,7 +426,7 @@ mod tests {
             focused: true,
             minimized: false,
             fullscreen: false,
-            desk: Some(3),
+            desk: Some(3), on_current_workspace: None,
         };
         let msg = BusMsg::Windows { windows: vec![win.clone()] };
         let json = serde_json::to_string(&msg).unwrap();
@@ -509,9 +521,9 @@ mod tests {
         // contrato prova que a lista preserva a ordem no fio
         let snap = BusMsg::Windows {
             windows: vec![
-                WindowInfo { id: 1, app_id: "foot".into(), title: None, focused: true, minimized: false, fullscreen: false, desk: None },
-                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Brave".into()), focused: false, minimized: false, fullscreen: false, desk: None },
-                WindowInfo { id: 3, app_id: "foot".into(), title: None, focused: false, minimized: true, fullscreen: true, desk: None },
+                WindowInfo { id: 1, app_id: "foot".into(), title: None, focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Brave".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+                WindowInfo { id: 3, app_id: "foot".into(), title: None, focused: false, minimized: true, fullscreen: true, desk: None, on_current_workspace: None },
             ],
         };
         let json = serde_json::to_string(&snap).unwrap();

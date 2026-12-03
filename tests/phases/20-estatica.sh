@@ -484,7 +484,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 129 (elite-system 1.0-129 F10 — o keyring persistente em disco com a contagem real de chaves; a sessão viva do upgrade com WAYLAND_DISPLAY provado no /proc; o SDDM em Wayland puro pelo 10-elite-wayland.conf; a dock sem duplicata por app_id canônico; o MPRIS2 sincronizado (playerctld por nome, LKG que destrava, carência de 5s); o card do sono sem rolagem com o bloqueio em 5 min; o rc.xml negociado e o enxugamento gnome-disk-utility/warehouse/octopi-cachecleaner — lei E41 no MESMO commit)" "$BS" 'pkgrel=129'
+file_has "build.sh: o pkgrel da dose é 130 (elite-system 1.0-130 F11 — a presença na mesa ativa pelo protocolo por toplevel_id; a trava L-1 sem o gnome-disk-utility + a varredura de órfãos; os overrides NoDisplay do lançador; o craft-dump de texto puro — lei E41 no MESMO commit)" "$BS" 'pkgrel=130'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1685,8 +1685,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F10: o banner 1.0-129 (a dose viva no papel da barra — o LKG que destrava, o playerctld ignorado por nome, a carência de 5s, a dock sem duplicata)" "crates/craft-bar-rs/src/ui.rs" '1.0-129 F10 — o player MPRIS2 sincronizado'
-file_has "bar F10: a VERSION da dose (1.0.129 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.129"'
+file_has "bar F11: o banner 1.0-130 (a dose viva no papel da barra — a dock estável por mesa)" "crates/craft-bar-rs/src/ui.rs" '1.0-130 F11 — a dock estável por mesa'
+file_has "bar F11: a VERSION da dose (1.0.130 — o banner da barra fala a dose viva)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.130"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2024,7 +2024,7 @@ for _f3_r in waybar udiskie networkmanager networkmanager-openvpn nm-connection-
     case " $_f3_wl " in *" $_f3_r "*) ;; *) _f3_faltam="$_f3_faltam $_f3_r" ;; esac
 done
 if [ -z "$_f3_faltam" ]; then
-    t_ok "dump F5→F10: a lista de RESIDUAIS é a whitelist REAL do hook (os 21 batem com o elite-post-transaction — a fonte única, a linha de impressão e o enxugamento F10 inclusos)"
+    t_ok "dump F5→F11: a lista de RESIDUAIS é a whitelist REAL do hook (os 31 batem com o elite-post-transaction — a fonte única, a linha de impressão e o enxugamento F10 inclusos)"
 else
     t_fail "dump F5: a lista de RESIDUAIS diverge da whitelist do hook" "faltando:$_f3_faltam"
 fi
@@ -2501,7 +2501,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F10: o pkgrel=129 da dose (128→129 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=129'
+file_has "build F11: o pkgrel=130 da dose (129→130 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=130'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2580,20 +2580,79 @@ file_has "trava F10: a fábrica trava em 5 e apaga em 5 (o gesto único E43)" "e
 # (h) O ENXUGAMENTO DE PACOTES (GParted único · Bazaar loja única)
 file_line_absent "pkg F10: o gnome-disk-utility SAI da packages.add" "$PKG" 'gnome-disk-utility'
 file_has "hook F10: o gnome-disk-utility entra na whitelist do debloat (os rigs de era despejam)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'gnome-disk-utility octopi-cachecleaner'
+file_hasnt "hook F11: o gnome-disk-utility NÃO volta à lista dos ADOTADOS (a trava L-1 de F10 o segurava e o -Qdtq do rig 1.0-129 o listava órfão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_deb_adotados="firefox iwgtk gufw ufw gnome-disk-utility resources"' 
 file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (o Bazaar é a loja única)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.flattool.Warehouse'
 file_hasnt "dose F10: o Warehouse não volta à lista de lojas adotadas" "$AIROOTFS/usr/local/bin/elite-dose" '"Warehouse:io.github.flattool.Warehouse"'
 file_hasnt "iso F10: o Warehouse não volta ao ecossistema Flatpak de fábrica" "elite/fragments/elite-customize.sh" 'io.github.flattool.Warehouse'
-file_has "dump F10: os residuais esperados são 21 (a linha de impressão + o enxugamento F10)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 21]'
+file_has "dump F10→F11: os residuais esperados são 31 (a linha de impressão, o enxugamento F10 e a auditoria cruzada F11)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 31]'
 file_has "remove F10: o gnome-disk-utility comentado no packages.x86_64 upstream" "elite/packages.remove" 'gnome-disk-utility'
 file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packages.remove" 'octopi-cachecleaner'
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F10: o pkgrel=129 da dose (128→129 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=129'
+file_has "build F11: o pkgrel=130 da dose (129→130 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=130'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
 file_exists "forma F10: o release 1.0-129.md registra a dose" "docs/releases/1.0-129.md"
+
+# ══ F11 (1.0-130 · Frente 11) — A DOCK POR MESA, A AUDITORIA DE ══
+# ══ PACOTES, A HIGIENE DO LANÇADOR E O CRAFT-DUMP DE TEXTO PURO      ══
+
+# (a) A PRESENÇA NA MESA ATIVA PELO PROTOCOLO, POR toplevel_id
+file_has "core F11: o WindowInfo carrega on_current_workspace (serde default — o fio tolerante)" "crates/elite-core/src/lib.rs" 'pub on_current_workspace: Option<bool>'
+file_has "daemon F11: o output_enter deSTE toplevel_id é a única fonte que ACENDE" "crates/elite-daemon/src/wayland.rs" 'E::OutputEnter { output } => {'
+file_has "daemon F11: o output_leave deSTE toplevel_id é a única fonte que APAGA" "crates/elite-daemon/src/wayland.rs" 'E::OutputLeave { output } => {'
+file_hasnt "daemon F11: o output_enter/output_leave mudo de era não volta" "crates/elite-daemon/src/wayland.rs" 'E::OutputEnter { .. } | E::OutputLeave { .. } => {}'
+file_has "daemon F11: o done da JANELA é o marco de fala do protocolo" "crates/elite-daemon/src/wayland.rs" 'workspace::falou(*id);'
+file_has "daemon F11: o snapshot publica a presença por id" "crates/elite-daemon/src/wayland.rs" 'on_current_workspace: crate::workspace::presenca(*id),'
+file_has "daemon F11: o juízo puro da presença (a porta dos testes)" "crates/elite-daemon/src/workspace.rs" 'pub fn presenca_de'
+file_has "daemon F11: as entradas por toplevel_id (nunca por app_id)" "crates/elite-daemon/src/workspace.rs" 'entradas: HashMap<u32, HashSet<u32>>'
+file_has "daemon F11: a janela morta leva a presença junto" "crates/elite-daemon/src/workspace.rs" 'mesa.entradas.remove(&janela);'
+file_has "dock F11: a presença é a da PRÓPRIA janela pelo protocolo (presenca_na_mesa — a porta dos testes)" "crates/craft-dock-rs/src/sock.rs" 'pub fn presenca_na_mesa'
+file_has "dock F11: o janela_da_mesa veste presenca_na_mesa (o desk aprendido só quando o protocolo não falou)" "crates/craft-dock-rs/src/ui.rs" 'sock::presenca_na_mesa(w.on_current_workspace, w.desk, s.mesa)'
+file_hasnt "dock F11: o janela_da_mesa de era (só o desk) não volta" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk)'
+file_has "dock F11: a política determinística — app só em outra mesa LANÇA (sem activate cross-mesa)" "crates/craft-dock-rs/src/ui.rs" 'sem activate cross-mesa — F11'
+file_has "dock F11: o indicador segue pela régua única (windows_of_state → janela_da_mesa)" "crates/craft-dock-rs/src/ui.rs" 'let on = !windows_of_state(s, &row.act, false).is_empty();'
+file_has "dock F11: o WindowEntry espelha o campo do fio" "crates/craft-dock-rs/src/sock.rs" 'pub on_current_workspace: Option<bool>'
+
+# (b) A AUDITORIA DE PACOTES + A VARREDURA DE ÓRFÃOS
+file_has "hook F11: o worker varre os órfãos (pacman -Qdtq → -Rns)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qdtq'
+file_has "hook F11: o portão dos órfãos acorda o worker" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_orf_falta=1'
+file_has "hook F11: os legados do Xorg real e os diagnósticos sem chamador entram na whitelist" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'xorg-server xf86-input-libinput downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools'
+file_has "stage F11: o install-stage varre os órfãos do ALVO (zero resíduo no primeiro boot)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'pacman -Qdtq'
+for _f11_pk in downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools; do
+    file_line_exact "remove F11: $_f11_pk comentado no packages.x86_64 upstream" "elite/packages.remove" "$_f11_pk"
+done
+unset _f11_pk
+file_has "dump F11: a lista de residuais ganha o xorg-server (o debloat dos rigs)" "crates/craft-dump-rs/src/lib.rs" '"xorg-server",'
+
+# (c) A HIGIENE DO LANÇADOR
+for _f11_dsk in octopi-cachecleaner.desktop org.gnome.FileRoller.desktop blueman-adapters.desktop; do
+    file_has "lançador F11: o override NoDisplay de $_f11_dsk viaja no pacote" "$AIROOTFS/usr/local/share/applications/$_f11_dsk" 'NoDisplay=true'
+    file_has "hook F11: o hook re-veste o override de $_f11_dsk nos rigs" "$AIROOTFS/usr/local/bin/elite-post-transaction" "$_f11_dsk"
+done
+unset _f11_dsk
+file_hasnt "lançador F11: o gparted.desktop da casa segue VISÍVEL (sem NoDisplay)" "$AIROOTFS/usr/local/share/applications/gparted.desktop" 'NoDisplay=true'
+file_has "lançador F11: o gparted.desktop roteia pelo craft-root-gui (o wrapper do elite-gparted)" "$AIROOTFS/usr/local/share/applications/gparted.desktop" 'Exec=/usr/local/bin/craft-root-gui gparted %f'
+
+# (d) O CRAFT-DUMP DE TEXTO PURO
+file_has "dump F11: o bloqueio estrito de binários/locks (a porta dos testes)" "crates/craft-dump-rs/src/lib.rs" 'pub fn arquivo_de_papel'
+file_has "dump F11: a validação de texto antes de despejar (NUL, magic de imagem, chuva de controles)" "crates/craft-dump-rs/src/lib.rs" 'pub fn texto_valido'
+file_has "dump F11: a janela recente de 120 linhas por .log" "crates/craft-dump-rs/src/lib.rs" 'pub const JANELA_LOG: usize = 120;'
+file_has "dump F11: o --full valida o texto antes do say" "crates/craft-dump-rs/src/main.rs" 'craft_dump_rs::texto_valido(&bytes)'
+file_has "dump F11: o --full veste a janela de 120 nos .log" "crates/craft-dump-rs/src/main.rs" 'craft_dump_rs::ultimas_linhas(&txt, craft_dump_rs::JANELA_LOG)'
+file_hasnt "dump F11: o LOGS COMPLETOS sem truncamento de era não volta" "crates/craft-dump-rs/src/main.rs" 'LOGS COMPLETOS (~/.cache/elite — sem truncamento)'
+file_has "dump F11: o inventário leve — pacman -Qqe" "crates/craft-dump-rs/src/main.rs" '"-Qqe"'
+file_has "dump F11: o inventário leve — pacman -Qdtq" "crates/craft-dump-rs/src/main.rs" '"-Qdtq"'
+file_has "dump F11: o inventário leve — flatpak list --app" "crates/craft-dump-rs/src/main.rs" '"flatpak", "list", "--app"'
+
+# (e) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit) — os contratos
+#     do build F11 acima (pkgrel=130, banner e VERSION 1.0-130)
+
+# (f) A DOCUMENTAÇÃO DA FRENTE
+file_has "forma F11: o FORMA-FINAL.md consolida a frente 11" "docs/FORMA-FINAL.md" 'F11 (1.0-130)'
+file_exists "forma F11: o release 1.0-130.md registra a dose" "docs/releases/1.0-130.md"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

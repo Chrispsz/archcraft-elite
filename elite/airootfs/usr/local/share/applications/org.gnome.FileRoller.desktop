@@ -1,0 +1,22 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · org.gnome.FileRoller.desktop (F11 — O OVERRIDE DA CASA)
+# ═══════════════════════════════════════════════════════════════════════════
+# POR QUE ELE EXISTE: a gaveta do rig 1.0-129 listava o "Gestor de
+# Ficheiros" (o File Roller do GNOME, em pt_PT) ao lado do "Gestor de
+# Arquivos" (o Thunar da casa) — dois rótulos que parecem a MESMA coisa
+# para o dono. A compactação/extração segue ATIVA pelo
+# thunar-archive-plugin (o menu de contexto do Thunar) — o lançador
+# solto é a porta duplicada. Ocultar = a MESMA desktop-id na frente do
+# XDG_DATA_DIRS. Restaurar: apague este arquivo. Roda na mão: file-roller.
+# ═══════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Name=File Roller
+GenericName=Archive Manager
+Comment=Create and modify archives
+Icon=org.gnome.FileRoller
+Exec=file-roller %U
+Terminal=false
+Type=Application
+Categories=GTK;GNOME;Utility;Archiving;Compression;X-XFCE;X-XFCE-Utilities;
+StartupNotify=true
+NoDisplay=true

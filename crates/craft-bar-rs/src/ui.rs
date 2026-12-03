@@ -1248,7 +1248,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-129 F10 — o player MPRIS2 sincronizado: o LKG do mensageiro DESTRAVA sozinho quando a mídia válida volta a tocar (a revisão de 1.5s lê o PlaybackStatus e a Position reais do D-Bus) · o playerctld é ignorado por NOME em toda porta · a carência de 5s preserva o card no Previous da faixa 1 · a dock sem ícones duplicados na troca de mesa (a cobertura é de TODAS as mesas + o cinto canônico do app_id) · o greeter em Wayland puro sem Xorg · o keyring do pacman persiste em disco · \
+        "craft-bar-rs {VERSION} no ar (1.0-130 F11 — a dock estável por mesa: a presença na mesa ativa é a verdade do PROTOCOLO por toplevel_id (output_enter/output_leave — o indicador e o clique nunca mais herdam o estado entre janelas do mesmo app_id; app só em outra mesa = sem indicador e o clique LANÇA nova janela na mesa atual) · o MPRIS2 sincronizado da F10 · o keyring persistente · o greeter em Wayland puro · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \

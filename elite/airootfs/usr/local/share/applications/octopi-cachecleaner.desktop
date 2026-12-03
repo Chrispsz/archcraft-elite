@@ -1,0 +1,22 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · octopi-cachecleaner.desktop (F11 — O OVERRIDE DA CASA)
+# ═══════════════════════════════════════════════════════════════════════════
+# POR QUE ELE EXISTE: o pacote octopi 0.19.0-2 do [cachyos] nasce com os
+# QUATRO .desktop (não há sub-pacotes): o Octopi principal já integra a
+# limpeza de cache no próprio menu (Arquivo → Limpar cache) e o
+# craft-clean da casa cobre o paccache do sistema — o CacheCleaner é a
+# porta DUPLICADA. Ocultar = a MESMA desktop-id na FRENTE do
+# XDG_DATA_DIRS (/usr/local/share vem primeiro no environment da
+# sessão labwc), a mesma escola do octopi-notifier/repoeditor (E98).
+# Restaurar: apague este arquivo. Roda na mão: /usr/bin/octopi-cachecleaner.
+# ═══════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Name=Octopi CacheCleaner
+Comment=Clean the pacman cache
+Icon=octopi
+Exec=/usr/bin/octopi-cachecleaner
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;System;
+StartupNotify=true
+NoDisplay=true

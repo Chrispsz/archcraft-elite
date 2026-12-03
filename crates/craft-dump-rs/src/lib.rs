@@ -118,6 +118,74 @@ pub fn juizo_boot(cmdline: &str) -> Vec<String> {
     .collect()
 }
 
+// ═════════════════════════════════════════════════════════════════════════
+// F11 (1.0-130) — O PAPEL DO DUMP É TEXTO PURO (a prova do
+// dump-129-profundo.txt: 26.584 linhas com `IHDR`/`IDAT` do avatar.png
+// e do wall-blur.png no meio dos logs — o consolidado nascia ilegível e
+// os logs recentes ficavam atrás do binário)
+// ═════════════════════════════════════════════════════════════════════════
+
+/// F11 — O BLOQUEIO ESTRITO (a porta dos testes): o nome do arquivo de
+/// ~/.cache/elite pode viajar no papel? Imagens (png/jpg/jpeg/webp/
+/// ico), binários (.bin), locks (.lock) e os dois binários nomeados da
+/// casa (avatar.png, wall-blur.png) NUNCA entram; os .bak* de era
+/// idem.
+pub fn arquivo_de_papel(nome: &str) -> bool {
+    let n = nome.trim().to_ascii_lowercase();
+    if n.is_empty() || n.contains(".bak") {
+        return false;
+    }
+    for ext in [".png", ".jpg", ".jpeg", ".webp", ".ico", ".bin", ".lock"] {
+        if n.ends_with(ext) {
+            return false;
+        }
+    }
+    !(n == "avatar.png" || n == "wall-blur.png")
+}
+
+/// F11 — O TEXTO VÁLIDO (a porta dos testes): um byte NUL, um número
+/// demais de bytes de controle (fora \t \n \r) ou um MAGIC de imagem
+/// (PNG/JPEG/GIF/WebP/BMP) no começo = NÃO é papel — o arquivo é nomeado
+/// e pulado, nunca despejado.
+pub fn texto_valido(bytes: &[u8]) -> bool {
+    if bytes.is_empty() {
+        return true; // vazio é texto vazio (nomeado, sem conteúdo)
+    }
+    const MAGIC: [&[u8]; 5] = [
+        b"\x89PNG",
+        b"\xff\xd8\xff",
+        b"GIF8",
+        b"RIFF",
+        b"BM",
+    ];
+    if MAGIC.iter().any(|m| bytes.starts_with(m)) {
+        return false;
+    }
+    if bytes.contains(&0u8) {
+        return false;
+    }
+    let controles = bytes
+        .iter()
+        .filter(|&&b| b < 0x20 && b != b'\t' && b != b'\n' && b != b'\r')
+        .count();
+    controles * 100 <= bytes.len() // mais de 1% de controle é binário
+}
+
+/// F11 — A JANELA RECENTE (a porta dos testes): as últimas N linhas do
+/// texto (o `tail -n 120` do papel — o log de 1.697 linhas do
+/// dump-129 enterrava os últimos minutos atrás de dias de história).
+pub fn ultimas_linhas(texto: &str, n: usize) -> Vec<&str> {
+    let todas: Vec<&str> = texto.lines().collect();
+    if todas.len() > n {
+        todas[todas.len() - n..].to_vec()
+    } else {
+        todas
+    }
+}
+
+/// F11 — O TETO DA JANELA (as últimas 120 linhas de cada .log)
+pub const JANELA_LOG: usize = 120;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -849,7 +917,7 @@ pub fn veredito_fio_audio(
 /// gnome-disk-utility — packages.add E200 F3) NUNCA entram: a trava
 /// L-1 de código espelhada no papel (o dump não marca cidadão como
 /// fóssil). Sincronizada com o FORMA-FINAL §3a/§4.
-pub const RESIDUAIS_ESPERADOS: [&str; 21] = [
+pub const RESIDUAIS_ESPERADOS: [&str; 31] = [
     "waybar",
     "udiskie",
     "networkmanager",
@@ -877,6 +945,18 @@ pub const RESIDUAIS_ESPERADOS: [&str; 21] = [
     // GParted é o gestor de discos ÚNICO e o craft-clean cobre o cache)
     "gnome-disk-utility",
     "octopi-cachecleaner",
+    // F11 (1.0-130) — a auditoria cruzada: os legados do Xorg real e os
+    // diagnósticos sem chamador saem dos rigs pelo worker do debloat
+    "xorg-server",
+    "xf86-input-libinput",
+    "downgrade",
+    "xcur2png",
+    "jasper",
+    "pv",
+    "tcpdump",
+    "inotify-tools",
+    "mesa-utils",
+    "vulkan-tools",
 ];
 
 /// 1.0-122 F3 (L-6) — os residuais INSTALADOS (a saída do `pacman -Qq`
@@ -1261,8 +1341,8 @@ mod tests_fase2 {
                         assert!(who.starts_with("craft"));
                         srv.send_to(id, &BusMsg::Windows {
                             windows: vec![
-                                WindowInfo { id: 1, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: None },
-                                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Arch Wiki".into()), focused: true, minimized: false, fullscreen: false, desk: None },
+                                WindowInfo { id: 1, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+                                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Arch Wiki".into()), focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
                             ],
                         });
                         srv.send_to(id, &BusMsg::Workspace(elite_core::WorkspaceInfo {
@@ -1604,5 +1684,56 @@ mod tests_e150_sistemico {
         ]);
         assert!(l.iter().any(|x| x.contains("wayland-0 · socket")));
         assert!(l.iter().any(|x| x.contains("dconf · dir")));
+    }
+}
+
+#[cfg(test)]
+mod tests_f11_papel {
+    use super::*;
+
+    #[test]
+    fn f11_o_bloqueio_estrito_dos_binarios_e_locks() {
+        // A PROVA DO dump-129-profundo: avatar.png e wall-blur.png viravam
+        // 1.600 linhas de IHDR/IDAT no meio do consolidado
+        for nome in ["avatar.png", "wall-blur.png", "shot.jpg", "capa.jpeg", "x.webp", "i.ico", "d.bin", "clean.lock", "dock.log.bak-1", "Dock.PNG"] {
+            assert!(!arquivo_de_papel(nome), "{nome} NÃO viaja no papel");
+        }
+        for nome in ["dock.log", "bar.log", "bars.log", "audio.log", "idle.conf", "fuzzel-flags", "display-applied"] {
+            assert!(arquivo_de_papel(nome), "{nome} é papel");
+        }
+        assert!(!arquivo_de_papel(""), "vazio nunca");
+    }
+
+    #[test]
+    fn f11_o_texto_e_validado_antes_de_despejar() {
+        assert!(texto_valido(b""));
+        assert!(texto_valido(b"elite-daemon: no ar\n\t tab\r\n"));
+        // o NUL do binário
+        assert!(!texto_valido(b"texto\0binario"));
+        // os magic de imagem
+        assert!(!texto_valido(b"\x89PNG\r\n\x1a\nIHDR"));
+        assert!(!texto_valido(b"\xff\xd8\xff\xe0JFIF"));
+        assert!(!texto_valido(b"GIF89a"));
+        assert!(!texto_valido(b"RIFF\x00\x00WEBP"));
+        assert!(!texto_valido(b"BM\x00\x00"));
+        // a chuva de controles (um binário sem magic conhecido)
+        let controle = [0x01u8; 64];
+        assert!(!texto_valido(&controle));
+        // texto com acentuação UTF-8 é texto
+        assert!(texto_valido("elite-daemon: sessão — não
+".as_bytes()));
+    }
+
+    #[test]
+    fn f11_a_janela_recente_e_as_ultimas_120_linhas() {
+        let texto: String = (1..=300).map(|i| format!("linha {i}\n")).collect();
+        let cauda = ultimas_linhas(&texto, JANELA_LOG);
+        assert_eq!(cauda.len(), 120);
+        assert_eq!(cauda.first(), Some(&"linha 181"));
+        assert_eq!(cauda.last(), Some(&"linha 300"));
+        // curto: inteiro
+        let curto = "a\nb\nc\n";
+        assert_eq!(ultimas_linhas(curto, JANELA_LOG).len(), 3);
+        assert!(ultimas_linhas("", JANELA_LOG).is_empty());
     }
 }

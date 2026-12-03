@@ -779,9 +779,16 @@ fn main() {
     let cache_dono = std::path::PathBuf::from(&home_dono).join(".cache/elite");
     for nome in ["bars.log", "bar.log", "dock.log", "clean.log", "update.log"] {
         let caminho_log = cache_dono.join(nome);
-        let Ok(txt) = std::fs::read_to_string(&caminho_log) else {
+        // F11 — o texto é validado ANTES de despejar (um .log nunca é
+        // binário — mas o papel nunca aposta: a prova vale antes do say)
+        let Ok(bytes) = std::fs::read(&caminho_log) else {
             continue;
         };
+        if !craft_dump_rs::texto_valido(&bytes) {
+            say(&format!("  ── {nome} [BINÁRIO — não viaja no papel (F11)]"));
+            continue;
+        }
+        let txt = String::from_utf8_lossy(&bytes);
         let linhas: Vec<&str> = txt.lines().collect();
         let cauda: Vec<&str> = if linhas.len() > 20 {
             linhas[linhas.len() - 20..].to_vec()
@@ -811,6 +818,25 @@ fn main() {
                 craft_dump_rs::conta_linhas(&qe),
                 craft_dump_rs::conta_linhas(&qm)
             ));
+            // F11 (1.0-130) — O INVENTÁRIO LEVE (a auditoria de pacotes
+            // lê o papel: os órfãos nomeados um a um — vazio = zero
+            // resíduo — e os flatpaks da casa)
+            let orfaos = colhe(&["pacman", "-Qdtq"]).unwrap_or_default();
+            if orfaos.trim().is_empty() {
+                say("pacotes órfãos (pacman -Qdtq): NENHUM (zero resíduo)");
+            } else {
+                say("pacotes órfãos (pacman -Qdtq — candidatas ao debloat):");
+                for l in orfaos.lines().filter(|l| !l.trim().is_empty()) {
+                    say(&format!("  {l}"));
+                }
+            }
+            if let Some(f) = colhe(&["flatpak", "list", "--app", "--columns=application"]) {
+                let n = craft_dump_rs::conta_linhas(&f);
+                say(&format!("flatpaks (flatpak list --app): {n} app(s)"));
+                for l in f.lines().filter(|l| !l.trim().is_empty()) {
+                    say(&format!("  {l}"));
+                }
+            }
         }
     }
     if let Ok(log_pacman) = std::fs::read_to_string("/var/log/pacman.log") {
@@ -1147,30 +1173,73 @@ fn modo_full() {
         }
     }
 
-    // ── 6. LOGS COMPLETOS (~/.cache/elite — inteiro, sem truncar) ───────
+    // ── 6. LOGS RECENTES (~/.cache/elite — a janela de 120 linhas) ─────
+    //    F11 (1.0-130) — O PAPEL É TEXTO PURO: o dump-129-profundo
+    //    fotografou 1.600 linhas de IHDR/IDAT (avatar.png, wall-blur.png)
+    //    no meio dos logs e 1.697 linhas do bars.log de DIAS de história
+    //    enterrando os últimos minutos. A lei de agora: (a) o bloqueio
+    //    estrito dos binários/locks (arquivo_de_papel) + a validação de
+    //    texto (texto_valido) ANTES de despejar; (b) a JANELA RECENTE de
+    //    120 linhas por .log (ultimas_linhas) — o consolidado nunca mais
+    //    é truncado por um binário nem por um histórico gigante.
     say("");
-    say("═ 6. LOGS COMPLETOS (~/.cache/elite — sem truncamento) ═");
+    say("═ 6. LOGS RECENTES (~/.cache/elite — as últimas 120 linhas de cada .log · sem binários) ═");
     let cache = std::path::Path::new(&home_dono).join(".cache/elite");
     if let Ok(rd) = std::fs::read_dir(&cache) {
-        let mut logs: Vec<_> = rd.flatten().filter(|e| {
-            let n = e.file_name().to_string_lossy().to_string();
-            n.ends_with(".log") && !n.contains(".bak")
-        }).collect();
-        logs.sort_by_key(|e| e.file_name().to_string_lossy().to_string());
-        for e in logs {
+        let mut arquivos: Vec<_> = rd
+            .flatten()
+            .filter(|e| {
+                let n = e.file_name().to_string_lossy().to_string();
+                craft_dump_rs::arquivo_de_papel(&n)
+            })
+            .collect();
+        arquivos.sort_by_key(|e| e.file_name().to_string_lossy().to_string());
+        for e in arquivos {
             let nome = e.file_name().to_string_lossy().to_string();
-            let Ok(txt) = std::fs::read_to_string(e.path()) else {
+            let Ok(bytes) = std::fs::read(e.path()) else {
                 continue;
             };
-            let n = txt.lines().count();
-            say(&format!(">>> {cache:?}/{nome} (linhas: {n}) <<<"));
-            for l in txt.lines() {
+            if !craft_dump_rs::texto_valido(&bytes) {
+                say(&format!(">>> {cache:?}/{nome} <<< [BINÁRIO/lock — não viaja no papel (F11)]"));
+                say("");
+                continue;
+            }
+            let txt = String::from_utf8_lossy(&bytes);
+            let total = txt.lines().count();
+            let eh_log = nome.to_ascii_lowercase().ends_with(".log");
+            let linhas: Vec<&str> = if eh_log {
+                craft_dump_rs::ultimas_linhas(&txt, craft_dump_rs::JANELA_LOG)
+            } else {
+                txt.lines().collect()
+            };
+            say(&format!(">>> {cache:?}/{nome} (linhas: {total} · no papel: {}) <<<", linhas.len()));
+            for l in linhas {
                 say(l);
             }
             say("");
         }
     } else {
         say("  ~/.cache/elite ausente");
+    }
+
+    // ── 6b. O INVENTÁRIO LEVE DE PACOTES (F11 — a auditoria futura
+    //    lê o papel sem rodar um comando: explícitos, órfãos e flatpaks)
+    say("");
+    say("═ 6b. INVENTÁRIO DE PACOTES (pacman -Qqe · pacman -Qdtq · flatpak list --app) ═");
+    for (rotulo, argv) in [
+        ("explícitos (pacman -Qqe)", vec!["pacman", "-Qqe"]),
+        ("órfãos (pacman -Qdtq — vazio = zero resíduo)", vec!["pacman", "-Qdtq"]),
+        ("flatpaks (flatpak list --app --columns=application)", vec!["flatpak", "list", "--app", "--columns=application"]),
+    ] {
+        match colhe(&argv) {
+            Some(out) => {
+                say(&format!("── {rotulo} ──"));
+                for l in out.lines().filter(|l| !l.trim().is_empty()) {
+                    say(l);
+                }
+            }
+            None => say(&format!("── {rotulo} ── [indisponível]")),
+        }
     }
 
     // ── 7. JOURNAL (system + user) ──────────────────────────────────────

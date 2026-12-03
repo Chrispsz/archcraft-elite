@@ -502,7 +502,8 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
 nm-connection-editor brave-origin connman connman-gtk xarchiver \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
-gnome-disk-utility octopi-cachecleaner"
+gnome-disk-utility octopi-cachecleaner \
+xorg-server xf86-input-libinput downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools"
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
@@ -517,7 +518,11 @@ gnome-disk-utility octopi-cachecleaner"
     # MIGRAÇÃO quando um adotado dividia o rig com um legado: o gufw
     # vivo não pode segurar o cups de era na mesa): o cidadão adotado
     # sai do alvo COM voz no papel, o legado segue para o worker
-    _deb_adotados="firefox iwgtk gufw ufw gnome-disk-utility resources"
+    # F11 (1.0-130) — A TRAVA L-1 CORRIGIDA: o gnome-disk-utility SAIU da
+    # lista dos adotados (a F10 o pôs na whitelist sem tirá-lo daqui — a
+    # trava dizia "cidadão adotado; fica" e o pacman -Qdtq do rig
+    # 1.0-129 ainda o listava como órfão: a prova da auditoria de pacotes)
+    _deb_adotados="firefox iwgtk gufw ufw resources gparted"
     _deb_filtrado=""
     for _deb in $_deb_alvos; do
         case " $_deb_adotados " in
@@ -532,10 +537,17 @@ gnome-disk-utility octopi-cachecleaner"
     pacman -Qq firefox >/dev/null 2>&1 || _ff_falta=1
     _iw_falta=0
     pacman -Qq iwgtk >/dev/null 2>&1 || _iw_falta=1
+    # F11 (1.0-130) — O PORTÃO DOS ÓRFÃOS: o pacman -Qdtq não-vazio
+    # também acorda o worker (a varredura de órfãos dele despeja o
+    # resíduo de era — "zero resíduo" é a lei da frente 11)
+    _orf_falta=0
+    if command -v pacman >/dev/null 2>&1 && [ -n "$(pacman -Qdtq 2>/dev/null)" ]; then
+        _orf_falta=1
+    fi
     # o portão de sempre: nada pendente (nenhum legado instalado E o par
     # firefox+iwgtk no lugar) = o hook NÃO acorda worker nenhum — a
     # transação segue leve, zero unidade despachada
-    if [ -n "$_deb_alvos" ] || [ "$_ff_falta" = 1 ] || [ "$_iw_falta" = 1 ]; then
+    if [ -n "$_deb_alvos" ] || [ "$_ff_falta" = 1 ] || [ "$_iw_falta" = 1 ] || [ "$_orf_falta" = 1 ]; then
         _deb_spawn=0
         if cat >/run/elite-debloat-worker.sh 2>/dev/null <<'EODEB'; then
 #!/bin/sh
@@ -574,6 +586,26 @@ if [ "$#" -gt 0 ]; then
         tlog "debloat F1: remoção RECUSADA pelo pacman (dependente vivo no db? — os alvos FICAM, a casa nunca força): $*"
     fi
 fi
+# 2b. F11 (1.0-130) — A VARREDURA DOS ÓRFÃOS (pacman -Qdtq): o que
+#     ninguém exige sai com -Rns (o juiz de dependentes é o pacman de
+#     sempre — recusa = fica, com voz); a trilha é nomada no papel, um
+#     pacote por linha — "pacman -Qdtq vazio" é a prova da casa limpa
+_orf_q="$(pacman -Qdtq 2>/dev/null || true)"
+if [ -n "$_orf_q" ]; then
+    _orf_lista="$(printf '%s\n' "$_orf_q" | tr '\n' ' ')"
+    _orf_lista="${_orf_lista% }"
+    tlog "debloat F11: órfãos no chão (pacman -Qdtq): $_orf_lista"
+    if pacman -Rns --noconfirm $_orf_lista >/dev/null 2>&1; then
+        tlog "debloat F11: órfãos REMOVIDOS (pacman -Qdtq vazio depois da varredura): $_orf_lista"
+    else
+        tlog "debloat F11: a remoção dos órfãos foi RECUSADA pelo pacman (dependente vivo no db? — ficam, a casa nunca força): $_orf_lista"
+    fi
+    _orf_sobra="$(pacman -Qdtq 2>/dev/null || true)"
+    [ -n "$_orf_sobra" ] && tlog "debloat F11: pacman -Qdtq ainda lista: $(printf '%s' "$_orf_sobra" | tr '\n' ' ')"
+else
+    tlog "debloat F11: pacman -Qdtq VAZIO — zero resíduo no chão"
+fi
+unset _orf_q _orf_lista _orf_sobra
 # 3. OS BLOCOS IRMÃOS DE ERA (o -S firefox e o -S iwgtk morriam no
 #    MESMO lock preso da transação-mãe — agora vestem no worker com o
 #    banco LIVRE; --needed + guard -Q: idempotente de sempre, rodar 2x
@@ -609,8 +641,29 @@ EODEB
             tlog "debloat F1: o worker não nasceu em /run/elite-debloat-worker.sh (escrita recusada?) — a próxima transação re-tenta"
         fi
     fi
-    unset _deb_legado _deb_alvos _ff_falta _iw_falta _deb_spawn
+    unset _deb_legado _deb_alvos _ff_falta _iw_falta _orf_falta _deb_spawn
 fi
+
+# ── 13a. F11 (1.0-130) — A GAVETA LIMPA NOS RIGS VIVOS (a auditoria do
+#       lançador: o pacote entrega os overrides NoDisplay em
+#       /usr/local/share/applications — a frente do XDG_DATA_DIRS — mas
+#       um rig cuja dose anterior perdeu o arquivo re-veste AQUI: para
+#       cada desktop-id oculto da casa, o upstream vivo em /usr/share
+#       sem o override em /usr/local vira override (o conteúdo do
+#       upstream + NoDisplay=true), idempotente por presença. O gparted
+#       .desktop da casa (o wrapper do elite-gparted) segue VISÍVEL — a
+#       grade mostra o GParted.
+for _dsk in octopi-cachecleaner.desktop org.gnome.FileRoller.desktop blueman-adapters.desktop; do
+    if [ ! -e "/usr/local/share/applications/$_dsk" ] && [ -f "/usr/share/applications/$_dsk" ]; then
+        if mkdir -p /usr/local/share/applications 2>/dev/null \
+           && sed '/^NoDisplay=/d' "/usr/share/applications/$_dsk" > "/usr/local/share/applications/$_dsk.elite.tmp" 2>/dev/null \
+           && printf 'NoDisplay=true\n' >> "/usr/local/share/applications/$_dsk.elite.tmp" \
+           && mv -f "/usr/local/share/applications/$_dsk.elite.tmp" "/usr/local/share/applications/$_dsk" 2>/dev/null; then
+            tlog "gaveta F11: $_dsk OCULTO (override NoDisplay em /usr/local/share/applications — a frente do XDG_DATA_DIRS)"
+        fi
+    fi
+done
+unset _dsk
 
 # ── 13b. E200 F2 → 1.0-121 F2 (A-1) — A TRANSIÇÃO DE REDE NATIVA: ──
 #       iwd + systemd-networkd (a auditoria dos mirrors fechou o

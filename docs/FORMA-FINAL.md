@@ -591,9 +591,75 @@ segue: nenhum refactor do `MenuCamada`/`bus.sock`). O `pkgrel` **128 →
   pacotes explícitos da ISO (`packages.add`, 104 linhas) está
   registrada em `docs/releases/1.0-129.md`.
 
+## 13 · F11 (1.0-130) — a dock estável por mesa, a auditoria profunda
+## de pacotes, a higiene do lançador e o craft-dump de texto puro
+
+A **estabilização** antes da reestruturação do repositório: a regressão
+da 1.0-129 na dock é corrigida pela verdade do protocolo, a auditoria
+cruzada de pacotes fecha o `pacman -Qdtq` vazio, o lançador perde as
+portas duplicadas e o `craft-dump` nunca mais despeja binário. O
+`pkgrel` **129 → 130 NO MESMO commit** (lei E41).
+
+- **A presença na mesa ativa é do PROTOCOLO, por `toplevel_id`**: o
+  `zwlr_foreign_toplevel_handle_v1` não fala número de mesa — fala
+  `output_enter`/`output_leave` **por janela** quando ela entra ou sai do
+  viewport. A regressão da F10 ("cobertura de TODAS as mesas + o cinto
+  canônico do app_id") deixava o estado de visibilidade contaminatedo
+  entre janelas do mesmo `app_id`: ícones "teletransportando" entre as
+  mesas e o clique esquerdo **puxando o dono de volta** (o
+  `zwlr_foreign_toplevel_handle_v1.activate` numa janela de outra mesa
+  troca o viewport do labwc). A cura: `WindowInfo.on_current_workspace`
+  (`Some(true)` = entrada em algum output, `Some(false)` = o compositor
+  já falou dela e está fora do viewport, `None` = o `done` inicial ainda
+  não chegou — cai na heurística `desk` de sempre), alimentado
+  **exclusivamente** pelos dois eventos daquele id (`workspace::entra`/
+  `sai`, com o `done` da janela como marco de fala). O indicador
+  "aberto na mesa" só acende com ≥ 1 id do app presente; o app só em
+  outras mesas fica deduplicado sem indicador; e o clique esquerdo é
+  determinístico: há janela na mesa atual → foco/ciclo entre elas; só em
+  outras mesas → **lança nova janela na mesa atual** (nunca
+  `activate` cross-mesa — o papel nomeia a escolha).
+- **A auditoria cruzada de pacotes** (`pacman -Qqe` + `-Qdtq` da bancada
+  1.0-129 contra cada `craft-*`/`elite-*`, unit, hook e config do
+  labwc): a **trava L-1** do debloat perde o `gnome-disk-utility` (a F10
+  o pôs na whitelist sem tirá-lo dos "adotados" — o `-Qdtq` do rig ainda
+  o listava órfão); a whitelist ganha `xorg-server`,
+  `xf86-input-libinput` (o greeter é Wayland puro desde a F10 — ZERO
+  Xorg provado), `downgrade` (o `craft-rollback` é o da casa),
+  `xcur2png`, `jasper`, `pv`, `tcpdump`, `inotify-tools`, `mesa-utils` e
+  `vulkan-tools` (sem chamador em nenhum script/atalho); o worker do
+  debloat ganha a **varredura de órfãos** (`pacman -Qdtq` → `-Rns`, com
+  voz) e o portão o acorda também quando há órfãos; o `elite-install-
+  stage` varre os órfãos **do alvo** antes do boot final. Mantidos por
+  referência real: `xorg-xhost` (`craft-root-gui`), `qt6-webengine`
+  (CoolerControl), `qt-sudo` (octopi), `plymouth` (initramfs), `jq`
+  (hooks upstream), `xorg-xwayland` (apps X11) e a lista oficial de
+  ferramentas (gparted, octopi, btrfs-assistant, lact, coolercontrol,
+  pwvucontrol, iwgtk, blueman, ventoy-bin, qalculate-gtk, papers,
+  gnome-text-editor, thunar, mpv, foot). A tabela completa vive em
+  `docs/releases/1.0-130.md`.
+- **A higiene do lançador**: os overrides `NoDisplay=true` de
+  `octopi-cachecleaner.desktop` (o Octopi principal já limpa o cache e o
+  `craft-clean` cobre o sistema), `org.gnome.FileRoller.desktop` (o
+  "Gestor de Ficheiros" duplicava o "Gestor de Arquivos" do Thunar; a
+  compactação segue pelo `thunar-archive-plugin`) e
+  `blueman-adapters.desktop` (o `blueman-manager` centraliza adaptadores e
+  dispositivos) viajam no `elite-system` em
+  `/usr/local/share/applications/` e o `elite-post-transaction` os
+  re-veste nos rigs que perderam o arquivo; o `gparted.desktop` da casa
+  (wrapper do `elite-gparted` pelo `craft-root-gui`) segue visível.
+- **O `craft-dump` de texto puro**: o bloqueio estrito (`*.png/jpg/jpeg/
+  webp/ico/bin/lock`, `avatar.png`, `wall-blur.png`, `*.bak*`), a
+  validação de texto antes de despejar (NUL, magic de imagem, chuva de
+  bytes de controle), a **janela recente de 120 linhas** por `.log`
+  (`ultimas_linhas`) e o **inventário leve** (`pacman -Qqe`,
+  `pacman -Qdtq`, `flatpak list --app`) nos dois modos do dump — o
+  `dump-129-profundo.txt` (26.584 linhas com `IHDR`/`IDAT` e 1.697
+  linhas do `bars.log`) é o último do tipo.
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 10
-(1.0-119 → 1.0-129). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 11
+(1.0-119 → 1.0-130). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

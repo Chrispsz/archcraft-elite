@@ -50,6 +50,10 @@ pub struct WindowEntry {
     /// sem gui carrega o atributo de cortesia da casa).
     #[cfg_attr(not(feature = "gui"), allow(dead_code))]
     pub desk: Option<u32>,
+    /// F11 (1.0-130) — a presença na mesa ativa pelo PROTOCOLO (o
+    /// output_enter/output_leave DESTE id — ver presenca_na_mesa)
+    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
+    pub on_current_workspace: Option<bool>,
 }
 
 /// O snapshot LIST: janelas por id + a janela focada (0 = nenhuma).
@@ -86,6 +90,7 @@ pub fn de_bus_windows(windows: &[elite_core::WindowInfo]) -> Snapshot {
                 app_id: w.app_id.clone(),
                 title: w.title.clone().unwrap_or_default(),
                 desk: w.desk,
+                on_current_workspace: w.on_current_workspace,
             },
         );
     }
@@ -210,6 +215,21 @@ pub fn stem_of(app_id: &str) -> &str {
         ""
     } else {
         app_id.rsplit('.').next().unwrap_or("")
+    }
+}
+
+/// F11 (1.0-130) — A PRESENÇA NA MESA ATIVA (a porta dos testes): a
+/// verdade do PROTOCOLO por toplevel_id manda — `on_current_workspace`
+/// é o output_enter/output_leave DESTA janela (Some(true) = está no
+/// viewport, Some(false) = o compositor falou dela e ela só vive em
+/// outra mesa). `None` (o done inicial ainda não chegou) cai na
+/// heurística `desk` de sempre: a mesa onde a janela foi focada;
+/// `desk` desconhecido é presumido visível (o desconhecido não mentiu).
+/// O estado NUNCA é herdado de outra janela do mesmo app_id.
+pub fn presenca_na_mesa(on_current_workspace: Option<bool>, desk: Option<u32>, mesa: u32) -> bool {
+    match on_current_workspace {
+        Some(b) => b,
+        None => desk.map(|d| d == mesa).unwrap_or(true),
     }
 }
 
@@ -392,9 +412,9 @@ mod tests {
     /// o WINDOWS de amostra da casa (a ordem é o anel MRU: 0 = topo).
     fn sample_windows() -> Vec<WindowInfo> {
         vec![
-            WindowInfo { id: 10, app_id: "io.github.kolunmi.Bazaar".into(), title: Some("Bazaar — downloads".into()), focused: true, minimized: false, fullscreen: false, desk: None },
-            WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: None },
-            WindowInfo { id: 12, app_id: "thunar".into(), title: Some("Arquivos — a|b|c".into()), focused: false, minimized: true, fullscreen: true, desk: None },
+            WindowInfo { id: 10, app_id: "io.github.kolunmi.Bazaar".into(), title: Some("Bazaar — downloads".into()), focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+            WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+            WindowInfo { id: 12, app_id: "thunar".into(), title: Some("Arquivos — a|b|c".into()), focused: false, minimized: true, fullscreen: true, desk: None, on_current_workspace: None },
         ]
     }
 
@@ -416,6 +436,7 @@ mod tests {
             minimized: false,
             fullscreen: false,
             desk: None,
+            on_current_workspace: None,
         }];
         let snap = de_bus_windows(&brave);
         // (a) o GUARD do lançamento vê o mapeamento (a janela viva
@@ -445,6 +466,7 @@ mod tests {
             minimized: false,
             fullscreen: false,
             desk: None,
+            on_current_workspace: None,
         }]);
         assert!(key_mapped(&upstream, "brave-browser.desktop"));
     }
@@ -471,7 +493,7 @@ mod tests {
         assert!(vazio.windows.is_empty());
         assert_eq!(vazio.focused, 0);
         // o título None do fio vira vazio (a gramática interna)
-        let sem_titulo = de_bus_windows(&[WindowInfo { id: 1, app_id: "x".into(), title: None, focused: false, minimized: false, fullscreen: false, desk: None }]);
+        let sem_titulo = de_bus_windows(&[WindowInfo { id: 1, app_id: "x".into(), title: None, focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None }]);
         assert_eq!(sem_titulo.windows[&1].title, "");
     }
 
@@ -515,6 +537,7 @@ mod tests {
             minimized: false,
             fullscreen: false,
             desk: None,
+            on_current_workspace: None,
         }]);
         let cands = vec!["thunar".to_string()];
         // a janela do app está no snapshot: o esquerdo veste o verbo de
@@ -544,13 +567,45 @@ mod tests {
         // "hydra-plus" — '_' e '-' são O MESMO traço no casamento
         assert_eq!(norm("Hydra_Plus"), "hydra-plus");
         assert_eq!(norm("hydra-plus"), "hydra-plus");
-        let snap = de_bus_windows(&[WindowInfo { id: 77, app_id: "hydra-plus".into(), title: Some("Hydra".into()), focused: true, minimized: false, fullscreen: false, desk: None }]);
+        let snap = de_bus_windows(&[WindowInfo { id: 77, app_id: "hydra-plus".into(), title: Some("Hydra".into()), focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None }]);
         let cands = vec!["hydra_plus".to_string()];
         assert_eq!(windows_of_key(&snap, &cands, "", true), vec![77]);
         assert_eq!(raw_windows(&snap, "hydra_plus", true), vec![77]);
         assert!(key_mapped(&snap, "hydra_plus.desktop"));
         assert_eq!(norm("foot"), "foot");
         assert!(windows_of_key(&snap, &["foot".to_string()], "", true).is_empty());
+    }
+
+    #[test]
+    fn f11_a_presenca_na_mesa_e_da_propria_janela_pelo_protocolo() {
+        // A REGRESSÃO DA 1.0-129: o firefox aberto na mesa 1 "puxava" o dono
+        // de volta ao clicar na mesa 2 — o indicador acendia pela mesa
+        // APRENDIDA e o clique ativava a janela de outra mesa. Hoje:
+        let mut w = WindowInfo { id: 1, app_id: "firefox".into(), title: None, focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: None };
+        // (a) o protocolo ainda não falou: a heurística desk de sempre
+        assert!(presenca_na_mesa(w.on_current_workspace, w.desk, 1));
+        assert!(!presenca_na_mesa(w.on_current_workspace, w.desk, 2));
+        // (b) o protocolo FALOU: a janela só vive na mesa 1 e o dono está na 2
+        // → SEM indicador na mesa atual (a desk aprendida é ignorada)
+        w.on_current_workspace = Some(false);
+        assert!(!presenca_na_mesa(w.on_current_workspace, w.desk, 2));
+        assert!(!presenca_na_mesa(w.on_current_workspace, w.desk, 1), "fora do viewport é fora em qualquer mesa — só o enter acende");
+        // (c) o output_enter acendeu: presente na mesa ativa
+        w.on_current_workspace = Some(true);
+        assert!(presenca_na_mesa(w.on_current_workspace, w.desk, 2));
+        assert!(presenca_na_mesa(w.on_current_workspace, w.desk, 1));
+        // (d) a mesa desconhecida sem protocolo é presumida visível
+        w.on_current_workspace = None;
+        w.desk = None;
+        assert!(presenca_na_mesa(w.on_current_workspace, w.desk, 4));
+        // (e) duas janelas do mesmo app_id com estados distintos: cada uma
+        // veste a própria verdade (a amostra do snapshot preserva o campo)
+        let snap = de_bus_windows(&[
+            WindowInfo { id: 1, app_id: "firefox".into(), title: None, focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
+            WindowInfo { id: 2, app_id: "firefox".into(), title: None, focused: true, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
+        ]);
+        assert_eq!(snap.windows[&1].on_current_workspace, Some(false));
+        assert_eq!(snap.windows[&2].on_current_workspace, Some(true));
     }
 
     #[test]

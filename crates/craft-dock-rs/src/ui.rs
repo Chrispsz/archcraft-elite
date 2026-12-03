@@ -2164,11 +2164,15 @@ fn remove_desktop_gerado(st: &Rc<RefCell<State>>, id_local: &str) {
 /// conta no clique e não nasce botão dinâmico; o desk None segue
 /// PRESUMIDO VISÍVEL (a convenção 1.0-100: o desconhecido não mentiu).
 fn janela_da_mesa(s: &State, id: u64) -> bool {
+    // F11 (1.0-130) — A VERDADE DO PROTOCOLO PELA PRÓPRIA JANELA: o
+    // on_current_workspace (output_enter/output_leave DESTE toplevel_id)
+    // manda; o desk aprendido só responde quando o protocolo ainda não
+    // falou. O estado nunca vira de outra janela do mesmo app_id — a
+    // cura do teletransporte entre mesas da 1.0-129
     s.snap
         .windows
         .get(&id)
-        .and_then(|w| w.desk)
-        .map(|d| d == s.mesa)
+        .map(|w| sock::presenca_na_mesa(w.on_current_workspace, w.desk, s.mesa))
         .unwrap_or(true)
 }
 
@@ -2257,6 +2261,25 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
         // quadro do compositor, não uma leitura de rodada passada; o
         // round-trip de LIST de era bloqueava a main thread até 1s).
         // O guard E71 do lançamento segue sendo a rede do vão de foco.
+        // F11 (1.0-130) — A POLÍTICA DETERMINÍSTICA: nenhuma janela do
+        // app na MESA ATUAL (o protocolo disse on_current_workspace=false
+        // para todas) = NUNCA activate em janela de outra mesa (o labwc
+        // trocaria o viewport e puxaria o dono de volta — a regressão
+        // da 1.0-129); o clique LANÇA uma nova janela na mesa atual e o
+        // papel nomeia a escolha
+        let em_outras: Vec<u64> = {
+            let s = st.borrow();
+            match act {
+                Act::App { cands, name, .. } => sock::windows_of_key(&s.snap, cands, name, false),
+                Act::Raw { key, .. } => sock::raw_windows(&s.snap, key, false),
+            }
+            .into_iter()
+            .filter(|id| s.snap.windows.get(id).map(|w| w.on_current_workspace == Some(false)).unwrap_or(false))
+            .collect()
+        };
+        if !em_outras.is_empty() {
+            log(&format!("clique: {} janela(s) do app só em OUTRA mesa — nova janela na mesa atual (sem activate cross-mesa — F11)", em_outras.len()));
+        }
         launch(st, act, Some(&key));
         return;
     }

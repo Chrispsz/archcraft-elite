@@ -1,0 +1,21 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · blueman-adapters.desktop (F11 — O OVERRIDE DA CASA)
+# ═══════════════════════════════════════════════════════════════════════════
+# POR QUE ELE EXISTE: o blueman instala DUAS portas — o blueman-manager
+# (o "Bluetooth" da casa: adaptadores E dispositivos numa tela só, o
+# W-S-b do rc.xml) e o blueman-adapters (a janela SÓ de adaptadores,
+# redundante dentro do manager). O Bluetooth da barra é do daemon via
+# bus.sock/bluetoothctl; o manager abre sob demanda. Ocultar = a MESMA
+# desktop-id na frente do XDG_DATA_DIRS. Restaurar: apague este arquivo.
+# Roda na mão: blueman-adapters.
+# ═══════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Name=Bluetooth Adapters
+Comment=Set Bluetooth adapter properties
+Icon=blueman
+Exec=blueman-adapters
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;Settings;HardwareSettings;X-XFCE-Settings;X-XFCE-HardwareSettings;
+StartupNotify=true
+NoDisplay=true
