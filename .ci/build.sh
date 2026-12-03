@@ -80,14 +80,22 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # F5 (1.0-124) — a linha de impressão SAIU do belt (e do depends=):
     # o rig sem impressora não carrega cups/sane — a instalação é sob
     # demanda pela FORMA-FINAL §3 (o belt só carrega o que a dose pede)
+    # F16 (1.0-135) — sbctl + gnome-keyring entram no belt (lei E75.1:
+    # o depends= da dose ganhou os dois — o makepkg do container confere
+    # contra o AMBIENTE de build; sem o belt, o Canal morre em
+    # 'Missing dependencies' ANTES de nascer)
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
         meson ninja btrfs-assistant iwd ufw gufw \
         file-roller \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
-        wireplumber libpulse playerctl swayosd brightnessctl
+        wireplumber libpulse playerctl swayosd brightnessctl \
+        sbctl gnome-keyring
 else
+    # F16 (1.0-135) — o mesmo cinto do ramo ISO: sbctl + gnome-keyring no
+    # belt (E75.1 — o makepkg da dose no container de build resolve o
+    # depends= INTEIRO contra o ambiente)
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools grub sbsigntools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
@@ -96,7 +104,8 @@ else
         file-roller \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
-        wireplumber libpulse playerctl swayosd brightnessctl
+        wireplumber libpulse playerctl swayosd brightnessctl \
+        sbctl gnome-keyring
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
