@@ -1087,30 +1087,35 @@ if [ ! -e /run/archiso ]; then
     unset _gpg_dir _gpg_fs _gpg_unit
 fi
 
-# ── 13. E134 — O CHAVEIRO DO GNOME SAI DA CASA (a ordem do dono, dump ──
-#      1.0-80: 'gkr-pam: unable to locate daemon control file' no SDDM,
-#      CENTENAS de gcr-prompter no dock.log, senha pedida no Bazaar). A
-#      casa não é GNOME: o Secret Service não presta serviço aqui e só
-#      gera prompt fantasma. Idempotente em três gestos:
-#        (a) as units de USUÁRIO são MASCARADAS (global + o drop do
-#            ~/.config/systemd/user de cada usuário — symlink /dev/null,
-#            reversível com unmask) e as instâncias vivas são encerradas;
-#        (b) as linhas pam_gnome_keyring.so SAEM do /etc/pam.d/sddm e
-#            do /etc/pam.d/login (backup .bak- ao lado — a escola bak-);
-#        (c) o PACOTE sai pela higiene do craft-update --sistema (NUNCA
-#            aqui: o db.lck da própria transação mataria o pacman dentro
-#            de scriptlet — a lição E132 documentada na higiene_e132).
-#      Os apps Chromium/Electron usam --password-store=basic (o conf
-#      viaja pelo elite-post-transaction) — nenhuma senha a perder.
-systemctl --global mask gnome-keyring-daemon.service gnome-keyring-daemon.socket gcr-prompter.service >/dev/null 2>&1 \
-    && tlog "keyring E134: units de usuário gnome-keyring-daemon/gcr-prompter MASCARADAS globalmente (o daemon não nasce mais em NENHUM login)" \
-    || tlog "keyring E134: mask global falhou (réu nomeado — as unidades seguem; a próxima dose re-tenta)"
-for _pamd in /etc/pam.d/sddm /etc/pam.d/login; do
-    if [ -f "$_pamd" ] && grep -q 'pam_gnome_keyring.so' "$_pamd" 2>/dev/null; then
-        cp -p "$_pamd" "${_pamd}.bak-e134-$(date +%s)" 2>/dev/null || true
-        if sed -i '/pam_gnome_keyring\.so/d' "$_pamd" 2>/dev/null; then
-            tlog "keyring E134: pam_gnome_keyring.so SAIU do $_pamd (o 'gkr-pam: unable to locate daemon control file' do SDDM morre; o .bak- ao lado devolve)"
-        fi
+# ── 13. F16.1 — O CHAVEIRO DO GNOME VOLTOU À CASA (a aposentadoria da ──
+#      E134, revertida pela F16: a perícia do dump-135 fotografou a
+#      AUTOCONTRADIÇÃO — a seção 5c plantava as linhas pam_gnome_keyring
+#      no sddm e ESTA seção (E134, logo abaixo na MESMA corrida) as
+#      ARRANCAVA de volta, mascarava as units de usuário GLOBALMENTE
+#      (o "Failed to enable unit: ... gnome-keyring-daemon.socket is
+#      masked" de toda instalação do pacote) e matava o daemon que o
+#      autostart da casa acabara de subir. O gnome-keyring é depends=
+#      da dose desde a F16 (o org.freedesktop.secrets de Steam/Heroic/
+#      Epic) — os gestos de ERA morrem aqui e a máscara velha DESCE:
+#        (a) UNMASK global das três units de era (gnome-keyring-daemon
+#            .service/.socket + gcr-prompter.service — o symlink
+#            /dev/null do --global mask sai do /etc/systemd/user);
+#        (b) os symlinks /dev/null de era no ~/.config/systemd/user de
+#            cada usuário logado saem (a E134 os plantava);
+#        (c) NENHUMA linha pam é mais arrancada à força: o 5c é o dono
+#            do pam.d/sddm (logins com senha destravam o keyring) e o
+#            cinto novo do sddm-AUTOLOGIN abaixo cala o gkr-pam do
+#            boot automático (o upstream sddm envia pam_gnome_keyring
+#            no sddm-autologin; sem senha no autologin o módulo só
+#            grita 'no password is available' no journal -p err a cada
+#            boot — a prova do dump-135, linhas 33991/34060).
+systemctl --global unmask gnome-keyring-daemon.service gnome-keyring-daemon.socket gcr-prompter.service >/dev/null 2>&1 \
+    && tlog "keyring F16.1: as units de usuário do gnome-keyring DESMASCARADAS globalmente (a máscara da E134 morre — o Secret Service da F16 respira)" \
+    || tlog "keyring F16.1: o unmask global não respondeu (systemd do rig? a próxima dose re-tenta)"
+for _gkr_u in gnome-keyring-daemon.service gnome-keyring-daemon.socket gcr-prompter.service; do
+    if [ -L "/etc/systemd/user/$_gkr_u" ] && [ "$(readlink "/etc/systemd/user/$_gkr_u" 2>/dev/null)" = "/dev/null" ]; then
+        rm -f "/etc/systemd/user/$_gkr_u" 2>/dev/null \
+            && tlog "keyring F16.1: o symlink /dev/null de era saiu do /etc/systemd/user/$_gkr_u (a máscara literal morre)"
     fi
 done
 loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
@@ -1118,18 +1123,27 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
     [ "$_uid" -ge 1000 ] 2>/dev/null || continue
     _home="$(getent passwd "$_uid" 2>/dev/null | cut -d: -f6)"
     [ -n "$_home" ] && [ -d "$_home" ] || continue
-    mkdir -p "$_home/.config/systemd/user" 2>/dev/null || true
     for _u in gnome-keyring-daemon.service gnome-keyring-daemon.socket gcr-prompter.service; do
-        ln -sf /dev/null "$_home/.config/systemd/user/$_u" 2>/dev/null || true
-    done
-    chown -R "$_uid:$_uid" "$_home/.config/systemd/user" 2>/dev/null || true
-    for _proc in gnome-keyring-daemon gcr-prompter; do
-        if pgrep -u "$_uid" -x "$_proc" >/dev/null 2>&1; then
-            pkill -u "$_uid" -x "$_proc" 2>/dev/null || true
-            tlog "keyring E134: $_proc do uid $_uid ENCERRADO (o diálogo fantasma que pedia senha no Bazaar morre com ele)"
+        if [ -L "$_home/.config/systemd/user/$_u" ] \
+           && [ "$(readlink "$_home/.config/systemd/user/$_u" 2>/dev/null)" = "/dev/null" ]; then
+            rm -f "$_home/.config/systemd/user/$_u" 2>/dev/null \
+                && tlog "keyring F16.1: o symlink /dev/null de era saiu do home do uid $_uid ($_u — o daemon da F16 vive)"
         fi
     done
 done
+unset _gkr_u
+# F16.1 — O CINTO DO SDDM-AUTOLOGIN (o gkr-pam calado no boot
+# automático: o upstream sddm envia as linhas pam_gnome_keyring no
+# /etc/pam.d/sddm-autologin e o autologin NÃO TEM SENHA — o módulo
+# não pode destrancar nada e só deixa 'couldn't unlock the login
+# keyring' no journal -p err de todo boot; o desbloqueio REAL é do
+# pam.d/sddm — os logins com senha, onde há senha para entregar).
+if [ -f /etc/pam.d/sddm-autologin ] && grep -q 'pam_gnome_keyring' /etc/pam.d/sddm-autologin 2>/dev/null; then
+    cp -p /etc/pam.d/sddm-autologin "/etc/pam.d/sddm-autologin.bak-elite-f16-$(date +%s)" 2>/dev/null || true
+    if sed -i '/pam_gnome_keyring\.so/d' /etc/pam.d/sddm-autologin 2>/dev/null; then
+        tlog "keyring F16.1: pam_gnome_keyring.so SAIU do sddm-autologin (o autologin não tem senha — o gkr-pam do journal -p err morre; o desbloqueio é do pam.d/sddm nos logins com senha; o .bak- ao lado devolve)"
+    fi
+fi
 
 # ── 1.0-107 — O DONO ÚNICO DO SWAYNC (a volta da central por ordem do ─────
 #      dono, agora SEM o crash-loop da era): o unit `swaync.service` do
@@ -1622,6 +1636,46 @@ for _f81 in /etc/udev/rules.d/81-elite-zram.rules /usr/lib/udev/rules.d/81-elite
 done
 unset _f81
 
+# ── F16.1 — A COVA DOS FÓSSEIS DE /etc (a diretriz da triagem do ──────
+#      dump-135, "um dono por chave": as regras/molds de ERA que o
+#      pacote nunca foi dono seguem no chão dos rigs para sempre — cada
+#      um nomeado, cada remoção idempotente; a lista é FECHADA, nada
+#      fora dela é tocado):
+#        · /etc/udev/rules.d/60-io-elite.rules — a regra de v2.10.5
+#          (SSD SATA none, HDD bfq) CONFLITA com a 99-elite-io E151
+#          (mq-deadline; HDD não tocado): a 99 vence o SSD SATA por
+#          ordem, mas o HDD ficava bfq pela 60 — a política E151
+#          efetiva era MENTIDA no disco girante;
+#        · /etc/udev/rules.d/90-elite-wake-guard.rules.elite-fossil —
+#          a regra udev de era (E24) renomeada pela própria casa: a
+#          unit elite-wake-guard.service é a dona da política;
+#        · /etc/modules-load.d/nct6775.conf — o fóssil VAZIO (a dedup
+#          E190 tirou a linha, o arquivo oco ficou);
+#        · os .bak de era do networkd/modprobe/sddm.conf.d — os mestres
+#          vestem, a história já foi contada (20-wired/25-wireless
+#          aposentados pela F2, 00-elite-amdgpu.conf.bak.* de
+#          timestamp, 99-elite.conf.bak e kde_settings.conf.bak do
+#          cinto sddm).
+for _fossil in \
+    /etc/udev/rules.d/60-io-elite.rules \
+    /etc/udev/rules.d/90-elite-wake-guard.rules.elite-fossil \
+    /etc/modules-load.d/nct6775.conf \
+    /etc/systemd/network/20-wired.network.bak \
+    /etc/systemd/network/25-wireless.network.bak \
+    /etc/sddm.conf.d/99-elite.conf.bak \
+    /etc/sddm.conf.d/kde_settings.conf.bak; do
+    if [ -e "$_fossil" ]; then
+        rm -f "$_fossil" 2>/dev/null \
+            && tlog "fósseis F16.1: $_fossil REMOVIDO (a era dele morreu — um dono por chave no /etc da casa)"
+    fi
+done
+for _fossil_amd in /etc/modprobe.d/00-elite-amdgpu.conf.bak.*; do
+    [ -e "$_fossil_amd" ] || continue
+    rm -f "$_fossil_amd" 2>/dev/null \
+        && tlog "fósseis F16.1: $_fossil_amd REMOVIDO (o .bak de timestamp da amdgpu de era)"
+done
+unset _fossil _fossil_amd
+
 # ── E139 — A GPU AMD VERIFICADA + A ROTAÇÃO DOS PAPÉIS + A CEIFA DOS ──────
 #      ATALHOS MORTOS (o fecho da auditoria do 1.0-86):
 #      (a) o ppfeaturemask=0xffffffff era ordem do CMDLINE da ISO
@@ -1986,6 +2040,21 @@ if [ -r "$_E99_SRC" ]; then
     fi
 fi
 unset _E99_SRC _E99_DST
+
+# F16.1 — O /etc/sddm.conf PRINCIPAL SANA A CHAVE ALHEIA (a prova do
+#      dump-135: o arquivo de ADMIN seguia com `InputMethod=qtvirtualkeyboard'
+#      ativa enquanto o 99-elite.conf da casa (o dono da chave) entrega
+#      `InputMethod=' — dois donos pela MESMA chave; o conf.d vence na
+#      leitura, mas o fóssil de era confunde a perícia e qualquer
+#      renome de prioridade acordaria o teclado virtual morto. A
+#      escolar F10 do DisplayServer: a linha ATIVA do arquivo principal
+#      sai comentada, o backup único ao lado — a chave tem UM dono).
+if [ -f /etc/sddm.conf ] && grep -qE '^InputMethod=' /etc/sddm.conf 2>/dev/null; then
+    cp -p /etc/sddm.conf /etc/sddm.conf.bak-elite-inputmethod 2>/dev/null || true
+    if sed -i -E 's|^(InputMethod=.*)$|# F16.1 (a chave é do 99-elite.conf do conf.d): \1|' /etc/sddm.conf 2>/dev/null; then
+        tlog "greeter F16.1: InputMethod do /etc/sddm.conf principal COMENTADO (a chave é do 99-elite.conf — um dono por chave; o .bak-elite-inputmethod ao lado devolve)"
+    fi
+fi
 
 # ── E151 — O GREETER EM WAYLAND NATIVO (a diretriz do debloat: o Xorg
 #      ocioso de ~91 MB morre): o drop-in da casa
@@ -2979,7 +3048,15 @@ unset _f14_h _f14_u
 
 _f14_r_grub='sem mudança'
 [ "${_grub_mudou:-0}" = 1 ] && _f14_r_grub='regenerado nesta dose'
-_f14_r_kernel='sem kernel novo'
+# F16.1 — O VEREDITO DE KERNEL É DO PÓS-TRANSAÇÃO (a prova do dump-135:
+# o scriptlet do elite-system corre ANTES do pacote do kernel na MESMA
+# transação — o resumo das 18:53:06 declarou 'sem kernel novo · Sessão
+# pronta: nada pede reinício' e o hook pós-transação corrigiu 17s
+# depois com 'kernel atualizado — REINICIE'; o scriptlet NÃO vê o
+# futuro da fila do pacman. A janela mtime segue pegando o kernel que
+# chegou ANTES do elite-system na fila; o veredito COMPLETO é sempre
+# do elite-post-transaction — o texto agora nomeia a autoridade)
+_f14_r_kernel='sem kernel novo (o veredito final de reboot é do hook pós-transação)'
 if [ "${_f14_reinicia:-0}" = 1 ] && [ "${_grub_mudou:-0}" != 1 ]; then
     _f14_r_kernel='mais novo que o boot corrente'
 fi

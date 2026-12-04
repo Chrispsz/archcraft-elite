@@ -101,10 +101,57 @@ pub fn julga_wakeup(tabela: &str) -> (Vec<String>, bool) {
 /// desligados; a tabela vazia não é doença, é o botão morando em OUTRO
 /// lugar do kernel). A saúde segue a LEI PURA (zero espúrios *enabled
 /// fora da allowlist) e aceita a fonte do dono ARMADA na tabela OU o
-/// DRIVER do botão presente no kernel (/sys/bus/acpi/drivers/button ·
-/// /proc/acpi/button/power — o hardware fixo é a fonte de sempre).
+/// DRIVER do botão presente no kernel (a sonda `botao_no_kernel` —
+/// as moradas dele abaixo — o hardware fixo é a fonte de sempre).
 pub fn wakeup_saudavel(espurios: &[String], mao_armada: bool, botao_no_kernel: bool) -> bool {
     espurios.is_empty() && (mao_armada || botao_no_kernel)
+}
+
+/// F16.1 — AS MORADAS DO DRIVER DO BOTÃO (a prova do dump-135: no kernel
+/// 7.x o driver ACPI button DEIXOU o barramento acpi e virou platform
+/// driver — o dmesg fotografa `input: Power Button as /devices/platform/
+/// PNP0C0C:00/input/input0` + `LNXPWRBN` (o fixo); `/sys/bus/acpi/drivers/
+/// button` NÃO EXISTE mais nessas kernels e o doctor de 1.0-109 dizia
+/// "o kernel não tem o driver do botão" MENTINDO — a máquina acorda
+/// pelo power normalmente). As moradas, da nova para a velha:
+///   · /sys/bus/platform/drivers/acpi-button — a conversão platform do
+///     driver (kernel 6.11+; o nome do driver é "acpi-button")
+///   · /sys/bus/platform/drivers/button — a grafia sem prefixo (futuro)
+///   · /sys/bus/acpi/drivers/button — a morada de ≤6.10 (built-in OU
+///     módulo — o lsmod NÃO prova nada: built-in não lista)
+///   · /proc/acpi/button/power — a interface procfs das kernels antigas
+pub fn botao_paths_do_kernel() -> [std::path::PathBuf; 4] {
+    [
+        "/sys/bus/platform/drivers/acpi-button".into(),
+        "/sys/bus/platform/drivers/button".into(),
+        "/sys/bus/acpi/drivers/button".into(),
+        "/proc/acpi/button/power".into(),
+    ]
+}
+
+/// F16.1 — O BOTÃO NO /sys/class/input (a prova INDEPENDENTE da morada do
+/// driver: o kernel cria um nó de input chamado "Power Button" para o
+/// PWRB (dispositivo ACPI PNP0C0C) E para o fixo PWRF (LNXPWRBN) — o
+/// dmesg do dump-135 fotografa os DOIS). Puro: recebe os nomes lidos de
+/// /sys/class/input/input*/name e julga — a porta dos testes.
+pub fn input_tem_power_button(nomes: &[String]) -> bool {
+    nomes.iter().any(|n| n.contains("Power Button"))
+}
+
+/// F16.1 — a coleta dos nomes de input VIVOS (a sonda do diag: cada
+/// /sys/class/input/input*/name no chão; falha de leitura = fora da
+/// lista, nunca panic).
+fn nomes_de_input() -> Vec<String> {
+    let mut nomes = Vec::new();
+    if let Ok(rd) = std::fs::read_dir("/sys/class/input") {
+        for e in rd.flatten() {
+            let nome = e.path().join("name");
+            if let Ok(t) = std::fs::read_to_string(&nome) {
+                nomes.push(t.trim().to_string());
+            }
+        }
+    }
+    nomes
 }
 
 /// O RELATÓRIO (PURO): render alinhado + o código de saída (0 = saúde
@@ -328,11 +375,16 @@ fn diag_wakeup() -> Diag {
         };
     };
     let (espurios, mao_armada) = julga_wakeup(&tabela);
-    // 1.0-109 — O BOTÃO DE HARDWARE FIXO do desktop AM4 (a ACPI Fixed
-    // Hardware não mora no /proc/acpi/wakeup: o driver do botão no
-    // kernel é a prova de que a máquina acorda com o botão físico)
-    let botao_no_kernel = std::path::Path::new("/sys/bus/acpi/drivers/button").exists()
-        || std::path::Path::new("/proc/acpi/button/power").exists();
+    // 1.0-109 → F16.1 — O BOTÃO DE HARDWARE FIXO do desktop AM4 (a ACPI
+    // Fixed Hardware não mora no /proc/acpi/wakeup) — a sonda cobre as
+    // moradas do driver NOVAS (o kernel 7.x converteu o ACPI button em
+    // PLATFORM driver: /sys/bus/platform/drivers/acpi-button) E as
+    // velhas, MAIS a prova independente do /sys/class/input (o nó
+    // "Power Button" do PWRB/PWRF nasce em QUALQUER barramento)
+    let botao_no_kernel = botao_paths_do_kernel()
+        .iter()
+        .any(|p| p.exists())
+        || input_tem_power_button(&nomes_de_input());
     if wakeup_saudavel(&espurios, mao_armada, botao_no_kernel) {
         let de_onde = if mao_armada {
             "PWRB/SLPB/PBTN/PS2K/LID armados"
@@ -353,7 +405,7 @@ fn diag_wakeup() -> Diag {
             if !nota.is_empty() {
                 nota.push_str(" · ");
             }
-            nota.push_str("NENHUMA fonte do dono (a tabela não tem PWRB/SLPB/PBTN/PS2K/LID e o kernel não tem o driver do botão — a máquina nem com o botão físico acorda)");
+            nota.push_str("NENHUMA fonte do dono (a tabela não tem PWRB/SLPB/PBTN/PS2K/LID e o kernel não tem o driver do botão em nenhuma morada — platform/acpi/procfs/input — a máquina nem com o botão físico acorda)");
         }
         Diag { nome: "wakeup", ok: false, nota }
     }
@@ -601,6 +653,32 @@ mod tests {
         assert!(!wakeup_saudavel(&nenhum, false, false));
         // espúrio ACORDADO: o réu segue nomeado COM ou SEM o botão
         assert!(!wakeup_saudavel(&["XHC0".to_string()], true, true));
+    }
+
+    #[test]
+    fn f16_1_o_botao_do_kernel7_mora_no_platform_bus_e_no_input() {
+        // A PROVA DO DUMP-135 (rig AM4, kernel 7.3.7-cachyos-bore): o
+        // dmesg fotografa `input: Power Button as /devices/platform/
+        // PNP0C0C:00/input/input0` e `LNXPWRBN:00/input/input1` — o
+        // driver ACPI button virou PLATFORM driver e as moradas de
+        // 1.0-109 (/sys/bus/acpi/drivers/button, /proc/acpi/button/power)
+        // NÃO existem mais: o doctor dizia "o kernel não tem o driver
+        // do botão" e o invariante nascia QUEBRADO com a mesa sã
+        let paths = botao_paths_do_kernel();
+        assert!(paths.contains(&"/sys/bus/platform/drivers/acpi-button".into()),
+            "a morada NOVA do kernel 6.11+ (platform driver) tem de estar na sonda");
+        assert!(paths.contains(&"/sys/bus/acpi/drivers/button".into()),
+            "a morada VELHA (≤6.10) segue coberta — o rig antigo não regride");
+        // o input do PWRB/PWRF: o nome canônico "Power Button" em
+        // QUALQUER barramento é a prova independente da morada do driver
+        let com_power = ["AT Translated Set 2 keyboard".to_string(), "Power Button".to_string()];
+        assert!(input_tem_power_button(&com_power));
+        let sem_power = ["AULA F75 Max Keyboard".to_string(), "XCTECH Wireless-Receiver Mouse".to_string()];
+        assert!(!input_tem_power_button(&sem_power));
+        assert!(!input_tem_power_button(&[]));
+        // o rig do dump (nenhuma entrada armada na tabela) fica SAUDÁVEL
+        // com o botão do kernel — o falso positivo morre
+        assert!(wakeup_saudavel(&[], false, true));
     }
 
     #[test]

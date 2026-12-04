@@ -492,7 +492,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 135 (elite-system 1.0-135 F16 — Secure Boot out-of-the-box na ISO com shim+MOK, dual-boot mestre com Microsoft preservadas, o guiado elite-secureboot com sbctl no depends, o mestre de gaming sysctl, o Secret Service do gnome-keyring no frame 0 com PAM no sddm e os loaders Vulkan 64/32 — lei E41 no MESMO commit)" "$BS" 'pkgrel=135'
+file_has "build.sh: o pkgrel da dose é 137 (elite-system 1.0-137 F16.1 — a cura da triagem do dump-total-135: o overwrite do cursor default, o par xorg fora do debloat com fallback 1-a-1, o doctor do kernel 7.x, o craft-dump sem mentira, o cluster do keyring com a E134 aposentada, o paccache.service.d, o limiar de RAM do clean e a cova dos fósseis — lei E41 no MESMO commit; o 136 é da F18 da irmã)" "$BS" 'pkgrel=137'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -2423,7 +2423,8 @@ file_has "mpris F8→F10: o playerctld NEM ENTRA NO CENSO (o filtro do NOME fech
 file_has "mpris F8: o playerctld nunca veste a pílula (o gate no juízo do estado)" "crates/elite-daemon/src/mpris.rs" 'player.contains("playerctld")'
 
 # (g) O FAST-PATH DO KEYRING vira belt DUPLO (o reinstall de rotina morre)
-file_has "keys F8→F10: o -Sy só nasce quando o anel PEDE (re-medido pela contagem depois da cura local)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring'
+file_has "keys F8→F10→F16.1: o -Sy só nasce quando o anel PEDE (--needed: sem reinstall da mesma versão; selo de 24h da TENTATIVA de rede — as 16 corridas redundantes do dump-135 morrem)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'timeout 300 pacman -Sy --needed --noconfirm archlinux-keyring cachyos-keyring'
+file_has "keys F16.1: o selo de TENTATIVA do -Sy segura a rede em 1×/dia (o timer de 6h não martela mais o banco)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'F16.1 — O -Sy DE REDE COM --needed E O SELO DE 24h DA TENTATIVA'
 
 # (h) O INIBIDOR IDEMPOTENTE E O ACK PRONTAMENTE (o 'elite-daemon suspend
 #     indisponível' da bancada morre com a queda local duplicada)
@@ -2512,7 +2513,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F15→F16: o pkgrel da dose acompanha a frente (134→135 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=135'
+file_has "build F15→F16→F16.1: o pkgrel da dose acompanha a frente (136→137 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=137'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2595,13 +2596,13 @@ file_hasnt "hook F11: o gnome-disk-utility NÃO volta à lista dos ADOTADOS (a t
 file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (o Bazaar é a loja única)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.flattool.Warehouse'
 file_hasnt "dose F10: o Warehouse não volta à lista de lojas adotadas" "$AIROOTFS/usr/local/bin/elite-dose" '"Warehouse:io.github.flattool.Warehouse"'
 file_hasnt "iso F10: o Warehouse não volta ao ecossistema Flatpak de fábrica" "elite/fragments/elite-customize.sh" 'io.github.flattool.Warehouse'
-file_has "dump F10→F11: os residuais esperados são 31 (a linha de impressão, o enxugamento F10 e a auditoria cruzada F11)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 31]'
+file_has "dump F10→F11→F16.1: os residuais esperados são 29 (o par xorg saiu — depends= dura do sddm; a prova do dump-135)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 29]'
 file_has "remove F10: o gnome-disk-utility comentado no packages.x86_64 upstream" "elite/packages.remove" 'gnome-disk-utility'
 file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packages.remove" 'octopi-cachecleaner'
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F15→F16: o pkgrel da dose acompanha a frente (134→135 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=135'
+file_has "build F15→F16→F16.1: o pkgrel da dose acompanha a frente (136→137 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=137'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2630,13 +2631,16 @@ file_has "dock F11: o WindowEntry espelha o campo do fio" "crates/craft-dock-rs/
 # (b) A AUDITORIA DE PACOTES + A VARREDURA DE ÓRFÃOS
 file_has "hook F11: o worker varre os órfãos (pacman -Qdtq → -Rns)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qdtq'
 file_has "hook F11: o portão dos órfãos acorda o worker" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_orf_falta=1'
-file_has "hook F11: os legados do Xorg real e os diagnósticos sem chamador entram na whitelist" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'xorg-server xf86-input-libinput downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools'
+file_has "hook F11→F16.1: os diagnósticos sem chamador seguem na whitelist (o par xorg/xf86 SAIU — depends= dura do sddm 0.21, o -Rns combinado era recusado inteiro: a prova do dump-135)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools'
+file_has "hook F16.1: o FALLBACK 1-a-1 do worker (a recusa combinada não congela mais os DEZ alvos no chão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'REMOVIDO no fallback 1-a-1'
 file_has "stage F11: o install-stage varre os órfãos do ALVO (zero resíduo no primeiro boot)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'pacman -Qdtq'
 for _f11_pk in downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools; do
     file_line_exact "remove F11: $_f11_pk comentado no packages.x86_64 upstream" "elite/packages.remove" "$_f11_pk"
 done
 unset _f11_pk
-file_has "dump F11: a lista de residuais ganha o xorg-server (o debloat dos rigs)" "crates/craft-dump-rs/src/lib.rs" '"xorg-server",'
+file_has "dump F11→F16.1: os residuais espelham a whitelist VIVA (sem o par xorg — o dump-135 provou o sddm segurando os dois)" "crates/craft-dump-rs/src/lib.rs" '"downgrade",'
+file_hasnt "dump F16.1: o xorg-server NÃO é fóssil esperado (depends= dura do sddm — a rede de segurança do greeter)" "crates/craft-dump-rs/src/lib.rs" '"xorg-server",'
+file_hasnt "dump F16.1: o xf86-input-libinput idem (dependência do xorg-server vivo)" "crates/craft-dump-rs/src/lib.rs" '"xf86-input-libinput",'
 
 # (c) A HIGIENE DO LANÇADOR
 for _f11_dsk in octopi-cachecleaner.desktop org.gnome.FileRoller.desktop blueman-adapters.desktop; do
@@ -2801,8 +2805,14 @@ file_has "rc.xml F14: o mic alterna o DEFAULT_SOURCE de queda (pactl)" "$AIROOTF
 file_has "rice F14: a rede de fósseis do rc.xml ganha a 1.0-131/132 pré-F14 (quem segura a velha renova)" "$AIROOTFS/usr/local/bin/craft-rice" '6ec48ffa1154ec9e59a8b236d2c6ee854b3b3f93317f0078878a8d7eaf84f983'
 
 # (e) A MANUTENÇÃO SILENCIOSA — os timers essenciais e a lei E75.1
-file_has "timers F14: o override do paccache mantém as ÚLTIMAS 2 versões" "$AIROOTFS/etc/systemd/system/paccache.timer.d/override.conf" 'paccache -rk2'
-file_has "timers F14: o drop-in viaja NO PACOTE (o timer é do pacman-contrib, o -k2 é nosso)" ".ci/build.sh" 'paccache.timer.d/override.conf'
+#     F16.1 — o drop-in muda de paccache.TIMER.d para paccache.SERVICE.d:
+#     a seção [Service] numa .timer é IGNORADA pelo systemd ("Unknown
+#     section 'Service'. Ignoring." no journal do dump-135 em todo boot) —
+#     o ExecStart é da SERVICE, o -k2 nunca vestiu na morada de era
+file_has "timers F14→F16.1: o override do paccache mantém as ÚLTIMAS 2 versões (na unidade DONA do ExecStart)" "$AIROOTFS/etc/systemd/system/paccache.service.d/override.conf" 'paccache -rk2'
+file_has "timers F16.1: o drop-in é SERVICE.d de verdade (a seção [Service] na .timer de era era ignorada)" "$AIROOTFS/etc/systemd/system/paccache.service.d/override.conf" '[Service]'
+file_has "timers F14→F16.1: o drop-in viaja NO PACOTE (o timer é do pacman-contrib, o -k2 é nosso)" ".ci/build.sh" 'paccache.service.d/override.conf'
+file_has "timers F16.1: a .timer.d de era é REMOVIDA dos rigs pelo install do pacote" ".ci/build.sh" 'paccache.timer.d/override.conf" ] && rm -f'
 file_has "timers F14: a ISO habilita os TRÊS no build (a escola do E17 — ln direto)" "elite/fragments/elite-customize.sh" 'paccache.timer'
 file_has "timers F14: o timesyncd é habilitado na ISO (o TLS não quebra após boot/suspensão)" "elite/fragments/elite-customize.sh" 'systemd-timesyncd.service'
 file_has "timers F14: o post-upgrade habilita os TRÊS idempotente no rig" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable paccache.timer fstrim.timer systemd-timesyncd.service'
@@ -3041,7 +3051,44 @@ file_has "F18 rice: a pele CSS na gramática do rice (marcador/fóssil/personali
 file_has "F18 rice: os fósseis do gtk.css GTK3 (a v1.6.1+F5 de 126 linhas que os rigs seguram + a de era)" "elite/airootfs/usr/local/bin/craft-rice" '612592bd4abbb3fffae6aedc4c60f59eacd8017ca355208c9c0f76e3c298d2d4'
 file_has "F18 rice: os fósseis do gtk.css GTK4 (a v1.8.2 de 111 linhas + a de era)" "elite/airootfs/usr/local/bin/craft-rice" '33db00ad6a27c256c7181de52622e38525d83561f8e340007e2fc49adff570ef'
 file_has "F18 rice: a pele GTK4 (gtk.css) na família do gtk_skin" "elite/airootfs/usr/local/bin/craft-rice" 'pele GTK4 (gtk.css)'
+# ══ F16.1 (1.0-137) — A CURA DA TRIAGEM DO DUMP-TOTAL-135 (a frente de ══
+#    sistema/infra em paralelo: cada achado com gatilho exato, cada cura
+#    com contrato na árvore)
+# (a) A DOSE QUE NÃO MORRE NO CURSOR — o HOUSE_OVERWRITE ganha a família
+#     do index.theme (a dose de 12/03 morreu rc=1 e congelou o carimbo)
+file_has "dose F16.1: o overwrite do cursor default do /usr/share (a dose morria 'exists in filesystem' no index.theme — a prova do pacman.log 18:46→18:52)" "$AIROOTFS/usr/local/bin/elite-dose" "'--overwrite' '/usr/share/icons/default/index.theme'"
+# (b) O DOCTOR DO KERNEL 7.x — o botão ACPI virou platform driver e a
+#     sonda de 1.0-109 não via mais a morada (✗ wakeup mentindo)
+file_has "doctor F16.1: a morada NOVA do driver do botão (o kernel 6.11+ converteu o ACPI button em platform driver)" "crates/elite-daemon/src/doctor.rs" '"/sys/bus/platform/drivers/acpi-button"'
+file_has "doctor F16.1: a prova independente do /sys/class/input (o nó Power Button do PWRB/PWRF em qualquer barramento)" "crates/elite-daemon/src/doctor.rs" 'pub fn input_tem_power_button'
+# (c) O CRAFT-DUMP SEM MENTIRA — sched_ext pela interface state, sem
+#     duplicar o scx-lavd, o alvo 1048576 e o header do list-timers fora
+#     da contagem
+file_has "dump F16.1: o sched_ext lê o ARQUIVO state da interface (o read no diretório morria EISDIR e dizia AUSENTE)" "crates/craft-dump-rs/src/main.rs" '"/sys/kernel/sched_ext/state"'
+file_has "dump F16.1: o alvo do max_map_count é o 1048576 da F16 (o 2147483642 de era mentia no rótulo)" "crates/craft-dump-rs/src/main.rs" 'vm.max_map_count (jogos: 1048576 — F16)'
+file_has "dump F16.1: o header do list-timers NÃO é timer (o 'próximos 8' mostrava 7 de verdade)" "crates/craft-dump-rs/src/main.rs" 'o header do list-timers não é timer'
+# (d) O CLUSTER DO KEYRING — a E134 aposentada (UNMASK, a
+#     autocontradição com a 5c da F16) e o gkr-pam do autologin calado
+file_has "keyring F16.1: o UNMASK das units de era (a máscara E134 matava o Secret Service da F16 e gritava 'is masked' na instalação)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl --global unmask gnome-keyring-daemon.service gnome-keyring-daemon.socket gcr-prompter.service'
+file_has "keyring F16.1: o cinto do sddm-autologin (o upstream envia gkr-pam e o autologin não tem senha — o 'couldn't unlock' do journal -p err morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "sed -i '/pam_gnome_keyring\\.so/d' /etc/pam.d/sddm-autologin"
+file_hasnt "keyring F16.1: a E134 NÃO arranca mais o pam do sddm (a 5c é a dona — a autocontradição morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _pamd in /etc/pam.d/sddm /etc/pam.d/login'
+# (e) O LIMIAR DE RAM DO CLEAN — drop_caches/compact só na escassez
+file_has "clean F16.1: o limiar real de memória livre (com 20 GiB+ disponíveis o pagecache segue no chão)" "$AIROOTFS/usr/local/bin/elite-clean" 'ELITE_CLEAN_RAM_MIN_MIB'
+# (f) A COVA DOS FÓSSEIS DE /etc + o 60-io de era fora da árvore
+file_has "fósseis F16.1: a cova fechada nomeia cada fóssil de /etc (o 60-io conflitava com a E151, o nct6775.conf oco, os .bak de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'A COVA DOS FÓSSEIS DE /etc'
+file_absent "udev F16.1: o 60-io-elite.rules de era NÃO existe mais na árvore (SSD none/HDD bfq contra a E151 mq-deadline)" "$AIROOTFS/etc/udev/rules.d/60-io-elite.rules"
+# (g) O GAMEMODE COM PLENO PODER — a regra polkit dos helpers
+file_has "polkit F16.1: o gamemode autorizado no wheel ativo (as otimizações 'Not authorized' do dump-135 vestem de verdade)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 'com.feralinteractive.GameMode.governor-helper'
+# (h) O SECUREBOOT COM RÓTULO INEQUÍVOCO
+file_has "secureboot F16.1: o rótulo separa BINÁRIO de CHAVES na firmware (o '✓ instalado' + '✗ not installed' da mesma tela morre)" "$AIROOTFS/usr/local/bin/elite-secureboot" "o 'Installed:' dele é sobre as CHAVES"
+# (i) OS TEXTOS DE WAKE ALINHADOS À 1.0-108
+file_has "wake F16.1: o sleep-report fala a LEI PURA (o texto de era 'teclado acorda' morreu com a exceção E122)" "$AIROOTFS/usr/lib/systemd/system-sleep/elite-sleep-report" 'política 1.0-108 re-afirmada'
+file_has "wake F16.1: a unit do wake-guard documenta a LEI PURA (o comentário E122 era a política morta)" "$AIROOTFS/etc/systemd/system/elite-wake-guard.service" 'A LEI PURA 1.0-108'
+file_has "wake F16.1: a unit da varredura ACPI tem Description (a unidade sem rosto morre)" "$AIROOTFS/etc/systemd/system/elite-acpi-wakeup.service" 'Description=Elite: a varredura dos gatilhos espúrios de wake ACPI'
+# (j) O RESUMO DA DOSE HONESTO — o veredito de kernel é do pós-transação
+file_has "resumo F16.1: o scriptlet não declara mais 'sem kernel novo' como fato (o hook pós-transação é a autoridade — a prova 18:53:06 vs 18:53:23)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o veredito final de reboot é do hook pós-transação'
+# (k) O InputMethod do /etc/sddm.conf principal saneado
+file_has "greeter F16.1: a chave InputMethod do arquivo principal comentada (um dono por chave — o 99-elite.conf)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '# F16.1 (a chave é do 99-elite.conf do conf.d)'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
-     

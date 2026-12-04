@@ -518,13 +518,24 @@ unset _cc _cc_mudou
 #      era DESPEJAM no upgrade DAQUI (o pacman julga dependentes de
 #      sempre: recusa = FICA, com voz no papel) e quem imprime instala
 #      sob demanda pela FORMA-FINAL §3.
+#      F16.1 — O PAR XORG SAI DA LISTA (a perícia do dump-135 fechou o
+#      veredito: o sddm 0.21.0 de [extra] tem depends= DURA em
+#      xorg-server — e o xorg-server depende de xf86-input-libinput;
+#      o -Rns combinado era RECUSADO INTEIRO "could not satisfy
+#      dependencies" e os 10 fósseis seguiam no chão em TODA dose
+#      desde 12/02 — a premissa de era "xcur2png não instalado" era
+#      falsa, o pacman -Qq prova os 10 instalados; o par é a REDE DE
+#      SEGURANÇA do greeter documentada no 10-elite-wayland.conf, não
+#      fóssil). O worker ganhou o FALLBACK 1-a-1: recusa da invocação
+#      combinada = cada alvo julgado SOZINHO (os livres saem, o
+#      preso por dependente fica COM VOZ no papel).
 if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
 nm-connection-editor brave-origin connman connman-gtk xarchiver \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
 gnome-disk-utility octopi-cachecleaner \
-xorg-server xf86-input-libinput downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools"
+downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools"
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
@@ -600,11 +611,25 @@ fi
 # 2. A REMOÇÃO — UMA invocação atômica com o banco LIVRE (o juiz de
 #    dependentes é o pacman de sempre: recusa = os alvos FICAM, com voz
 #    no papel — a casa nunca força)
+#    F16.1 — O FALLBACK 1-a-1 (a prova do dump-135: a recusa da
+#    invocação COMBINADA por UM dependente vivo congelava os DEZ alvos
+#    no chão em toda dose; agora cada alvo é julgado SOZINHO — os
+#    livres saem na hora, o preso fica com o nome no papel)
 if [ "$#" -gt 0 ]; then
     if pacman -Rns --noconfirm "$@" >/dev/null 2>&1; then
         tlog "debloat F1: REMOVIDO fora do processo ALPM (invocação única atômica, db.lck livre): $*"
     else
-        tlog "debloat F1: remoção RECUSADA pelo pacman (dependente vivo no db? — os alvos FICAM, a casa nunca força): $*"
+        tlog "debloat F1: a invocação COMBINADA foi RECUSADA (dependente vivo no db?) — o fallback 1-a-1 julga cada alvo sozinho: $*"
+        _w_ficaram=""
+        for _w_a in "$@"; do
+            if pacman -Rns --noconfirm "$_w_a" >/dev/null 2>&1; then
+                tlog "debloat F1: REMOVIDO no fallback 1-a-1 (db.lck livre): $_w_a"
+            else
+                _w_ficaram="$_w_ficaram $_w_a"
+            fi
+        done
+        [ -n "$_w_ficaram" ] && tlog "debloat F1: FICARAM presos por dependente vivo (o pacman é o juiz — a casa nunca força):$_w_ficaram"
+        unset _w_a _w_ficaram
     fi
 fi
 # 2b. F11 (1.0-130) — A VARREDURA DOS ÓRFÃOS (pacman -Qdtq): o que

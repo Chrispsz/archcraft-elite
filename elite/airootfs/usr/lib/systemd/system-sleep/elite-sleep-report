@@ -79,13 +79,15 @@ kbd_pci() { # $1 = endereço PCI (0000:0c:00.3) → 0 se controlador 0x0c03
 
 case "${1:-}" in
     pre)
-        # ── (0) A POLÍTICA E122 RE-AFIRMADA ── o selo de uma noite anterior
-        #    pode ter desarmado a cadeia; o apply re-arma o despertar do
-        #    teclado inteiro (device + controlador + fonte ACPI) e dorme o
-        #    mouse — o selo NUNCA é quem decide sozinho a política da casa.
+        # ── (0) A POLÍTICA 1.0-108 RE-AFIRMADA ── o selo de uma noite
+        #    anterior pode ter deixado a mesa desarmada; o apply veste a
+        #    LEI PURA (todo USB dorme, o despertar é a mão do dono
+        #    universal) — o selo NUNCA é quem decide sozinho a política
+        #    da casa (F16.1: o texto de era dizia 'teclado acorda, mouse
+        #    dorme' — a exceção E122 morreu na 1.0-108)
         if [ -x "$WG" ]; then
             if "$WG" apply >/dev/null 2>&1; then
-                echo "[elite-sleep] pré-sono: política E122 re-afirmada (craft-wake-guard apply — teclado acorda, mouse dorme)"
+                echo "[elite-sleep] pré-sono: política 1.0-108 re-afirmada (craft-wake-guard apply — todo USB dorme, despertar = power/sleep/PS2K/LID)"
             else
                 echo "[elite-sleep] pré-sono: craft-wake-guard apply não respondeu (a regra udev e o boot seguinte re-tentam)"
             fi
@@ -120,12 +122,12 @@ case "${1:-}" in
             done
         fi
         echo "[elite-sleep] pré-sono: SELO ACPI E130 aplicado — cadeia do teclado ISENTA:${isentos:- (nenhuma estava armada)} · réus espúrios SELADOS:${selados:- (nenhum estava armado)}"
-        echo "[elite-sleep] (a harmonização: o teclado acorda — E122; as pontes AMD/GPE e os wake USB virtuais dormem com o PC — E88)"
+        echo "[elite-sleep] (a harmonização 1.0-108: TODO o USB dorme com o PC — a pontes AMD/GPE e os wake USB virtuais selados — e o despertar é a mão do dono: power/sleep/PS2K/LID)"
         restantes="$(awk '/\*enabled/ { printf "%s ", $1 }' "$WAKEUP" 2>/dev/null)"
         if [ -n "$restantes" ]; then
-            echo "[elite-sleep] (armadas após o selo — a CADEIA DO TECLADO, esperado: $restantes)"
+            echo "[elite-sleep] (armadas após o selo — a MÃO DO DONO, esperado: $restantes)"
         else
-            echo "[elite-sleep] nenhuma armada — dorme selado (sem cadeia de teclado neste hardware)"
+            echo "[elite-sleep] nenhuma armada — dorme selado (a tabela deste hardware não entrega a mão do dono armável; o power button acorda pelo evento fixo ACPI PM1 — a prova é o resume vivo)"
         fi
         ;;
     post)

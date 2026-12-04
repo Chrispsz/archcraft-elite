@@ -161,9 +161,9 @@ if [ "$STATUS" -eq 1 ]; then
     echo "  · Secure Boot     $sb_ativo"
     echo "  · Setup Mode      $setup_mode"
     if command -v sbctl >/dev/null 2>&1; then
-        echo "  ✓ sbctl           instalado (o motor da casa)"
+        echo "  ✓ sbctl (binário)  presente no pacote (o motor da casa)"
     else
-        echo "  ✗ sbctl           ausente (o depends do elite-system entrega — atualize: sudo pacman -Syu)"
+        echo "  ✗ sbctl (binário)  ausente (o depends do elite-system entrega — atualize: sudo pacman -Syu)"
     fi
     if [ "$chaves_sb" -eq 1 ]; then
         echo "  ✓ chaves próprias $SBCTL_KEYS (o elite-secureboot já passou por aqui)"
@@ -177,6 +177,9 @@ if [ "$STATUS" -eq 1 ]; then
     fi
     if [ "$uebi_vivo" -eq 1 ] && command -v sbctl >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ]; then
         echo ""
+        echo "  (o retrato cru do sbctl — o 'Installed:' dele é sobre as CHAVES"
+        echo "   na firmware, NÃO sobre o binário: '✗ not installed' com o pacote"
+        echo "   no chão significa apenas que o elite-secureboot ainda não vestiu)"
         sbctl status 2>/dev/null || true
     fi
     exit 0

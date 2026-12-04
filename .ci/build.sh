@@ -542,12 +542,16 @@ cp -p /work/elite/airootfs/usr/local/share/elite/icons/default/index.theme \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/firefox
 cp -p /work/elite/airootfs/usr/local/share/elite/firefox/policies.json \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/firefox/policies.json
-# F14 (1.0-133) — O OVERRIDE DO PACCACHE (o -k2 da casa: as ÚLTIMAS 2
-# versões no cache — o timer do pacman-contrib agora é depends da dose
-# e o drop-in viaja COM ele).
-mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.timer.d
-cp -p /work/elite/airootfs/etc/systemd/system/paccache.timer.d/override.conf \
-      /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.timer.d/override.conf
+# F14 (1.0-133) → F16.1 — O OVERRIDE DO PACCACHE (o -k2 da casa: as
+# ÚLTIMAS 2 versões no cache — o timer do pacman-contrib agora é
+# depends da dose e o drop-in viaja COM ele; F16.1: o drop-in muda de
+# paccache.timer.d para paccache.SERVICE.d — a seção [Service] é
+# IGNORADA numa .timer pelo systemd, o journal do dump-135 fotografou
+# "Unknown section 'Service'. Ignoring." em todo boot e o -k2 nunca
+# vestiu; o ExecStart é da SERVICE, o drop-in segue a unidade dona).
+mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.service.d
+cp -p /work/elite/airootfs/etc/systemd/system/paccache.service.d/override.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.service.d/override.conf
 # E126 — A REGRA DO DESPERTAR EMBARCA NO PACOTE (o buraco de entrega que o
 # dump 173137 fotografou: a regra E122 morava só no airootfs da ISO — os
 # rigs instalados seguiam com o fóssil E24 de 3/nov desarmando TODO o USB
@@ -1032,10 +1036,13 @@ ${hnames}
     [ -e "/usr/share/icons/default/index.theme" ] && rm -f "/usr/share/icons/default/index.theme"
     [ -e "/usr/local/share/elite/icons/default/index.theme" ] && rm -f "/usr/local/share/elite/icons/default/index.theme"
     [ -e "/usr/local/share/elite/firefox/policies.json" ] && rm -f "/usr/local/share/elite/firefox/policies.json"'$'\n'
-    # F14 (1.0-133) — O OVERRIDE DO PACCACHE NO CINTO (o -k2 da casa viaja
-    # com o timer — a unidade é do pacman-contrib, o drop-in é NOSSO).
-    MOLDE[paccache_install]='    install -Dm644 "${startdir}/files/etc/systemd/system/paccache.timer.d/override.conf" "${pkgdir}/etc/systemd/system/paccache.timer.d/override.conf"'$'\n'
-    MOLDE[paccache_rm]='    [ -e "/etc/systemd/system/paccache.timer.d/override.conf" ] && rm -f "/etc/systemd/system/paccache.timer.d/override.conf"'$'\n'
+    # F14 (1.0-133) → F16.1 — O OVERRIDE DO PACCACHE NO CINTO (o -k2 da
+    # casa viaja com o timer — a unidade é do pacman-contrib, o drop-in é
+    # NOSSO; F16.1: SERVICE.d é a morada certa do ExecStart — a .timer.d
+    # de era é removida dos rigs pelo rm do mesmo fôlego).
+    MOLDE[paccache_install]='    install -Dm644 "${startdir}/files/etc/systemd/system/paccache.service.d/override.conf" "${pkgdir}/etc/systemd/system/paccache.service.d/override.conf"'$'\n'
+    MOLDE[paccache_rm]='    [ -e "/etc/systemd/system/paccache.service.d/override.conf" ] && rm -f "/etc/systemd/system/paccache.service.d/override.conf"'$'\n'
+    MOLDE[paccache_rm_old]='    [ -e "/etc/systemd/system/paccache.timer.d/override.conf" ] && rm -f "/etc/systemd/system/paccache.timer.d/override.conf"'$'\n'
     MOLDE[pkbelt_install]='    install -d "${pkgdir}/usr/local/share/elite/polkit"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"
@@ -3841,7 +3848,24 @@ pkgver=1.0
 #      lei (BB-10) e o cinto E75.1 dos binários invocados (BB-09:
 #      wireplumber/libpulse/playerctl/swayosd/brightnessctl no depends).
 #      O pkgrel 133→134 NO MESMO COMMIT (lei E41).
-pkgrel=135
+# F16.1 (1.0-137) — A CURA DA TRIAGEM DO DUMP-TOTAL-135 (a frente de
+#      sistema/infra em paralelo): o overwrite do cursor default no
+#      HOUSE_OVERWRITE (a dose morria rc=1 no index.theme), o par
+#      xorg-server/xf86-input-libinput FORA do debloat (depends= dura do
+#      sddm — o -Rns combinado era recusado inteiro) COM o fallback 1-a-1
+#      no worker, o doctor enxergando o botão de power do kernel 7.x
+#      (platform driver + /sys/class/input), o craft-dump sem a
+#      duplicação do scx-lavd/com o sched_ext da interface state/com o
+#      alvo 1048576 do max_map_count e sem o header do list-timers
+#      contado como timer, o cluster do keyring curado (a E134
+#      aposentada com UNMASK — a autocontradição com a 5c da F16 — e o
+#      gkr-pam do sddm-autologin calado), o paccache.service.d com o -k2
+#      de verdade (a .timer.d de era era [Service] ignorada), o limiar
+#      de RAM do elite-clean, os fósseis de /etc na cova, o 60-io de era
+#      fora da árvore, a regra polkit do gamemode e o craft-fix-keys
+#      com --needed + selo de 24h. O pkgrel 136→137 NO MESMO COMMIT
+#      (lei E41 — o 136 é da dose da irmã F18).
+pkgrel=137
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4001,7 +4025,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@    return 0
+@unit_loop@@hook_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,

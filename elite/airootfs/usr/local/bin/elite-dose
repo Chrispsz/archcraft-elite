@@ -253,7 +253,16 @@ HOUSE_OVERWRITE=(
     '--overwrite' '/usr/local/share/elite/*'
     '--overwrite' '/usr/local/share/applications/*'
     '--overwrite' '/usr/share/libalpm/hooks/elite-*'
+    '--overwrite' '/usr/share/icons/default/index.theme'
 )
+# F16.1 — A FAMÍLIA DO CURSOR DEFAULT DO SISTEMA (a prova do dump-135:
+# a dose de 12/03 às 18:46 morreu rc=1 em 'exists in filesystem' no
+# /usr/share/icons/default/index.theme — o arquivo é da CASA (F14: o
+# Bibata herda o default de /usr/share) e nenhum pacote o declara; o
+# -Syu manual COM o overwrite vestiu na primeira. Sem a família aqui,
+# TODO -Syu de pacote de ícone trava a dose INTEIRA, o carimbo de
+# sincronia congela e o doctor carrega 'pacman FALHOU (rc=1)' para
+# sempre). O overwrite de UM arquivo da casa: zero risco ao alheio.
 
 # E94 — A ADOÇÃO DE ÂNCORAS. packages.add só nutre a ISO: o rig JÁ-INSTALADO
 # nunca recebe um pacote novo da casa se ele não for dependência de nada —

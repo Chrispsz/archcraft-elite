@@ -97,9 +97,13 @@ _conta_chaves() {
 }
 # F10 — O JUÍZO PURO: ≥ 5 chaves públicas E a CachyOS no anel (a porta dos
 # testes: _anel_saudavel "<texto>" → 0 = saudável, 1 = doente)
+# F16.1 — os greps SEM -q: o `grep -qi` fecha o pipe na PRIMEIRA casa e o
+# printf builtin morria com SIGPIPE a cada corrida do timer (a prova do
+# dump-135, journal: "craft-fix-keys: linha 102: printf: Pipe quebrada")
+# — sem o -q o grep lê o texto INTEIRO e o pipe nunca quebra
 _anel_saudavel() {
     [ "$(_conta_chaves "$1")" -ge 5 ] || return 1
-    printf '%s\n' "$1" | grep -qi "$_CHAVE_CACHYOS" || return 1
+    printf '%s\n' "$1" | grep -i "$_CHAVE_CACHYOS" >/dev/null 2>&1 || return 1
     return 0
 }
 
@@ -158,13 +162,13 @@ if [ -f /usr/share/pacman/keyrings/cachyos.gpg ]; then
     $SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
 else
     $SUDO pacman-key --populate archlinux >/dev/null 2>&1 || true
-    if ! printf '%s\n' "$_anel" | grep -qi "$_CHAVE_CACHYOS"; then
+    if ! printf '%s\n' "$_anel" | grep -i "$_CHAVE_CACHYOS" >/dev/null 2>&1; then
         $SUDO pacman-key --recv-keys "$_CHAVE_CACHYOS" >/dev/null 2>&1 || true
         $SUDO pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null 2>&1 || true
         echo "craft-fix-keys: a chave do CachyOS semeada e assinada localmente (o pacote de keyring não está no chão — E194 T1)" >&2
     fi
 fi
-echo "craft-fix-keys: gnupg doente ($(_conta_chaves "$_anel") chaves públicas antes · CachyOS $(printf '%s\n' "$_anel" | grep -qi "$_CHAVE_CACHYOS" && echo presente || echo ausente)) — nasceu com init + populate (F10: a contagem real de chaves é o juiz — o limiar de 1024 bytes morreu)" >&2
+echo "craft-fix-keys: gnupg doente ($(_conta_chaves "$_anel") chaves públicas antes · CachyOS $(printf '%s\n' "$_anel" | grep -i "$_CHAVE_CACHYOS" >/dev/null 2>&1 && echo presente || echo ausente)) — nasceu com init + populate (F10: a contagem real de chaves é o juiz — o limiar de 1024 bytes morreu)" >&2
 # E195 T1 — O MODO 644 (o pacman -Si/-Qi sem sudo volta a ler o anel
 # público sem 'Warning: bad permissions'); E198 T5 — O 0755 DO GNUPG E O
 # 644 DO ANEL .GPG (a leitura sem sudo precisa da TRAVESSIA do diretório)
@@ -191,7 +195,22 @@ fi
 # recurso (sem rede, sem selo: o próximo boot re-tenta)
 # v2.10.28 · E55 — O GUARDIÃO NÃO PODE VIRAR REFÉM: o teto de 300s devolve
 # a física — cura lenta NÃO é cura eterna
-if $SUDO timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring >/dev/null 2>&1; then
+# F16.1 — O -Sy DE REDE COM --needed E O SELO DE 24h DA TENTATIVA (a
+# prova do dump-135: 16 corridas redundantes do `pacman -Sy` em 3 dias
+# no pacman.log — o timer de 6h reinstalava a MESMA versão dos keyrings
+# a cada disparada com o anel doente; o selo de TENTATIVA segura a rede
+# em UMA vez por dia — a cura LOCAL de cima continua em toda corrida)
+_sy_tentativa="$STAMP.tentativa"
+_sy_ultimo="$(cat "$_sy_tentativa" 2>/dev/null || echo 0)"
+case "$_sy_ultimo" in ''|*[!0-9]*) _sy_ultimo=0 ;; esac
+[ "$_sy_ultimo" -gt "$now" ] && _sy_ultimo=0
+if [ $((now - _sy_ultimo)) -lt 86400 ]; then
+    echo "craft-fix-keys: o anel segue doente e a tentativa de rede de 24h já gastou (última há $(( (now - _sy_ultimo) / 3600 ))h) — o timer re-tenta amanhã; a cura local segue em toda corrida" >&2
+    exit 0
+fi
+mkdir -p "${_sy_tentativa%/*}" 2>/dev/null || true
+date +%s > "$_sy_tentativa" 2>/dev/null || true
+if $SUDO timeout 300 pacman -Sy --needed --noconfirm archlinux-keyring cachyos-keyring >/dev/null 2>&1; then
     $SUDO pacman-key --populate archlinux cachyos >/dev/null 2>&1 || true
     _anel="$(_anel_texto)"
     if _anel_saudavel "$_anel"; then
@@ -200,9 +219,10 @@ if $SUDO timeout 300 pacman -Sy --noconfirm archlinux-keyring cachyos-keyring >/
         [ "$(id -u)" -eq 0 ] \
             && echo "craft-fix-keys: chaveiro CURADO pela rede — $(_conta_chaves "$_anel") chaves públicas · CachyOS no anel (F10)" >&2
     else
-        echo "craft-fix-keys: o anel segue doente depois do -Sy ($(_conta_chaves "$_anel") chaves públicas · CachyOS $(printf '%s\n' "$_anel" | grep -qi "$_CHAVE_CACHYOS" && echo presente || echo ausente)) — sem selo, o timer re-tenta" >&2
+        echo "craft-fix-keys: o anel segue doente depois do -Sy ($(_conta_chaves "$_anel") chaves públicas · CachyOS $(printf '%s\n' "$_anel" | grep -i "$_CHAVE_CACHYOS" >/dev/null 2>&1 && echo presente || echo ausente)) — sem selo, o timer re-tenta" >&2
     fi
 else
     echo "craft-fix-keys: keyring não atualizado (sem rede?) — re-tenta no próximo boot" >&2
 fi
+unset _sy_tentativa _sy_ultimo
 exit 0

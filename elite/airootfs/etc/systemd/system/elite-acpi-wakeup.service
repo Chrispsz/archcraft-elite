@@ -8,11 +8,14 @@
 # do S3. O elite-acpi-wakeup desarma a fila no /proc/acpi/wakeup (TOGGLE
 # idempotente: só escreve quem está *enabled).
 #
-# A ORDEM é a LEI da casa: DEPOIS do elite-wake-guard (a política do
-# DESPERTAR de verdade — o teclado acorda, o resto dorme — re-arma o
-# controlador da árvore do teclado em TODO boot e TODO PrepareForSleep
-# pela E122). Este unit só desarma o que a política DELE não protege;
-# quem corre depois vence o toggle — o teclado continua acordando.
+# A ORDEM é a LEI da casa: DEPOIS do elite-wake-guard (a LEI PURA 1.0-108
+# — TODO o USB dorme, o despertar é a mão do dono universal
+# PWRB/SLPB/PBTN/PS2K/LID; a MESMA allowlist das duas leis). Este unit
+# veste a OUTRA FACE no mesmo giro: re-arma a mão do dono que o firmware
+# entrega dormindo e desarma TODO o resto — quem corre depois vence o
+# toggle e as DUAS leis dizem a MESMA coisa (o comentário de era que
+# dizia "o teclado continua acordando" morreu com a exceção E122).
+Description=Elite: a varredura dos gatilhos espúrios de wake ACPI
 ConditionPathExists=/usr/local/bin/elite-acpi-wakeup
 After=elite-wake-guard.service
 

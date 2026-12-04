@@ -1,15 +1,17 @@
 [Unit]
 # ═══════════════════════════════════════════════════════════════════════════
-# ELITE (E122) — A POLÍTICA DO DESPERTAR, a cada boot.
+# ELITE (E122 → 1.0-107 → 1.0-108) — A POLÍTICA DO DESPERTAR, a cada boot.
 # ═══════════════════════════════════════════════════════════════════════════
-# O relato do dono (dump 182602, seção 10): dormiu e NADA acordava — o
-# /proc/acpi/wakeup do rig mostrava XHC0/PS2K/PS2M TODOS *disabled (a era
-# E24 desarmou TODO controlador USB PCI e o dono fotografou o preço:
-# monitor apagado, PC vivo, teclado e mouse sem voz, o power button que
-# o logind atende como poweroff). A cura é a política do craft-wake-guard:
-# TECLADO acorda (USB HID protocolo 01 + PS2K), MOUSE e o resto do bus
-# dormem (a vibração na mesa não acende nada), controlador USB 0x0c03
-# armado (a porta por onde o teclado fala).
+# A LEI PURA 1.0-108 (a diretriz do dono: ler /proc/acpi/wakeup DIRETAMENTE
+# e alternar TODO *enabled FORA da allowlist para *disabled): TODO o USB
+# dorme (teclado incluso — o dongle 2.4G fingidor de era matou a exceção
+# E122 para sempre), TODO controlador USB PCI (class 0x0c03) dorme com o
+# elo ACPI dele, e o despertar é SÓ a mão do dono UNIVERSAL — power
+# (PWRB/PBTN), sleep físico (SLPB), PS2K (o teclado PS/2 que dongle
+# nenhum finge) e LID (a tampa do notebook); PS2M e TODO o resto do ACPI
+# dorme, WoL morto por força. (O comentário de era E122 — "TECLADO acorda
+# via USB HID/0x0c03 armado" — era a política MORTA: F16.1 alinhou o
+# papel com a lei que o craft-wake-guard ExecStart aplica desde 1.0-108.)
 #
 # POR QUE UMA UNIT a cada boot: a regra udev da casa v2 (ISO: 90-*; pacote:
 # /usr/lib/udev/rules.d/91-elite-wake-guard.rules — a E126) cobre a ISO

@@ -150,7 +150,7 @@ fn main() {
     say("sysctl vivo:");
     for (chave, rotulo) in [
         ("/proc/sys/vm/swappiness", "vm.swappiness (a lei da casa: 180)"),
-        ("/proc/sys/vm/max_map_count", "vm.max_map_count (jogos: 2147483642)"),
+        ("/proc/sys/vm/max_map_count", "vm.max_map_count (jogos: 1048576 — F16)"),
         (
             "/proc/sys/net/ipv4/tcp_congestion_control",
             "tcp_congestion_control (a casa: bbr)",
@@ -220,19 +220,31 @@ fn main() {
         for unit in craft_dump_rs::SERVICOS_CRITICOS {
             say(&format!("  {}", craft_dump_rs::linha_servico(&saida, unit)));
         }
-        say(&format!(
-            "  {}",
-            craft_dump_rs::linha_servico(&saida, "scx-lavd")
-        ));
         // o ESTADO vivo do escalonador (a unit ligada ≠ o daemon ativo)
+        // F16.1 — UMA chamada só: o scx-lavd é MEMBRO da SERVICOS_CRITICOS
+        // desde a 1.0-93 e a chamada explícita de era DUPLICAVA a linha
+        // "serviço: scx-lavd PRESENTE" no papel (a prova do dump-135)
         if let Some(ativo) = colhe(&["systemctl", "is-active", "scx-lavd"]) {
             say(&format!("  scx-lavd.service: {}", ativo.trim()));
         }
-        if let Ok(sched_ext) = std::fs::read_to_string("/sys/kernel/sched_ext") {
-            say(&format!(
-                "  sched_ext: {}",
-                if sched_ext.trim() == "1" { "DISPONÍVEL" } else { "estado inesperado" }
-            ));
+        // F16.1 — sched_ext: a interface do kernel 6.12+ mora no ARQUIVO
+        // /sys/kernel/sched_ext/state ("enabled"/"disabled") — o
+        // read_to_string no DIRETÓRIO /sys/kernel/sched_ext morria com
+        // EISDIR e o papel dizia "AUSENTE" em kernel COM sched_ext (a
+        // prova do dump-135: scx_lavd ATIVO no journal e o dump mentindo
+        // "DORME neste kernel")
+        if let Ok(state) = std::fs::read_to_string("/sys/kernel/sched_ext/state") {
+            let s = state.trim();
+            let veredito = if s == "enabled" {
+                "DISPONÍVEL (state=enabled)".to_string()
+            } else {
+                format!("presente (state={s})")
+            };
+            say(&format!("  sched_ext: {veredito}"));
+        } else if std::path::Path::new("/sys/kernel/sched_ext").exists() {
+            // a interface existe sem o arquivo state (kernel de
+            // transição): presente — o estado vivo é o serviço acima
+            say("  sched_ext: DISPONÍVEL (a interface no chão — o estado vivo é o scx-lavd.service acima)");
         } else {
             say("  sched_ext: AUSENTE (kernel sem a interface)");
             // 1.0-94 — o interplay nomeado: unit presente + kernel sem
@@ -245,14 +257,23 @@ fn main() {
 
     // ── E150 · TIMERS E FALHAS DO SYSTEMD (a ordem do dono: serviços E
     //    timers RODANDO + as unidades failed nomeadas) ─────────────────
+    //    F16.1 — o HEADER do list-timers ("NEXT LEFT LAST UNIT...") não
+    //    começa com espaço e era CONSUMIDO como 1º item: o papel dizia
+    //    "os próximos 8" e só mostrava 7 de verdade (a prova do
+    //    dump-135: 7 timers no rig, o header contado às escondidas)
     if !saida.is_empty() {
         say("");
-        say("timers da casa (list-timers · os próximos 8):");
         if let Some(timers) = colhe(&["systemctl", "list-timers", "--all", "--no-pager"]) {
             let mut n = 0;
             for linha in timers.lines() {
                 if linha.starts_with(' ') || linha.is_empty() {
                     continue; // as rodapés alinhados não são timers
+                }
+                if linha.starts_with("NEXT") {
+                    continue; // o header do list-timers não é timer (F16.1)
+                }
+                if n == 0 {
+                    say("timers da casa (list-timers · os próximos):");
                 }
                 say(&format!("  {linha}"));
                 n += 1;
@@ -260,8 +281,11 @@ fn main() {
                     break;
                 }
             }
+            if n == 0 {
+                say("timers da casa (list-timers · os próximos): NENHUM agendado");
+            }
         } else {
-            say("  list-timers indisponível (nomeado, não inventado)");
+            say("timers da casa (list-timers · os próximos): list-timers indisponível (nomeado, não inventado)");
         }
         if let Some(failed) = colhe(&["systemctl", "--failed", "--no-legend", "--plain"]) {
             let n_fail = failed.lines().filter(|l| !l.trim().is_empty()).count();

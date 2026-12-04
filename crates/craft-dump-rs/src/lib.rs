@@ -919,7 +919,13 @@ pub fn veredito_fio_audio(
 /// gnome-disk-utility — packages.add E200 F3) NUNCA entram: a trava
 /// L-1 de código espelhada no papel (o dump não marca cidadão como
 /// fóssil). Sincronizada com o FORMA-FINAL §3a/§4.
-pub const RESIDUAIS_ESPERADOS: [&str; 31] = [
+/// F16.1 — O PAR XORG SAIU DA LISTA (a prova do dump-135: o sddm
+/// 0.21.0 de \[extra\] tem depends= DURA em xorg-server, e o xorg-server
+/// depende de xf86-input-libinput — o -Rns combinado do worker era
+/// RECUSADO inteiro "could not satisfy dependencies" e os 10 fósseis
+/// seguiam no chão em toda dose; o par NÃO é fóssil, é a REDE DE
+/// SEGURANÇA do greeter documentada no 10-elite-wayland.conf).
+pub const RESIDUAIS_ESPERADOS: [&str; 29] = [
     "waybar",
     "udiskie",
     "networkmanager",
@@ -947,10 +953,10 @@ pub const RESIDUAIS_ESPERADOS: [&str; 31] = [
     // GParted é o gestor de discos ÚNICO e o craft-clean cobre o cache)
     "gnome-disk-utility",
     "octopi-cachecleaner",
-    // F11 (1.0-130) — a auditoria cruzada: os legados do Xorg real e os
-    // diagnósticos sem chamador saem dos rigs pelo worker do debloat
-    "xorg-server",
-    "xf86-input-libinput",
+    // F11 (1.0-130) → F16.1 — a auditoria cruzada: os diagnósticos sem
+    // chamador seguem fósseis; o par xorg-server/xf86-input-libinput
+    // SAIU (depends= dura do sddm — rede de segurança do greeter, ver
+    // o comentário da constante)
     "downgrade",
     "xcur2png",
     "jasper",

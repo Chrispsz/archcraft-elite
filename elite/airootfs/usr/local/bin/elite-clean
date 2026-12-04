@@ -614,12 +614,27 @@ unset _podados _l _l_tmp
 mem_available_mib() {
   awk '/^MemAvailable:/ {printf "%d", $2/1024; exit}' /proc/meminfo 2>/dev/null || echo 0
 }
+# F16.1 — O LIMIAR REAL DE MEMÓRIA LIVRE (a diretriz da triagem do
+# dump-135: a corrida das 19:51 derrubou pagecache com 26990 MiB
+# LIVRES e ganhou ZERO MiB — "+0 MiB" no próprio papel; limpar cache
+# de disco com RAM de sobra é custo puro (o kernel devolve as páginas
+# sozinho sob pressão). O padrão da casa: 20 GiB — abaixo disso a
+# recuperação veste, acima o pulo é honesto e nomeado. A régua viaja
+# no ambiente (ELITE_CLEAN_RAM_MIN_MIB) para o dono afinar sem editar
+# o script.
+RAM_MIN_MIB="${ELITE_CLEAN_RAM_MIN_MIB:-20480}"
+case "$RAM_MIN_MIB" in ''|*[!0-9]*) RAM_MIN_MIB=20480 ;; esac
 step "fase 1 · RAM: pagecache limpo + compactação (sem fechar app nenhum)"
 RAM_ANTES="$(mem_available_mib)"
 if [ "$(id -u)" = 0 ]; then
-  sync
-  sysctl -w vm.drop_caches=1 >/dev/null 2>&1 || echo 1 > /proc/sys/vm/drop_caches 2>/dev/null || true
-  echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
+  if [ "$RAM_ANTES" -ge "$RAM_MIN_MIB" ]; then
+    echo "  RAM abundante (${RAM_ANTES} MiB livres ≥ ${RAM_MIN_MIB} MiB) — o pagecache segue NO chão (o kernel devolve sozinho sob pressão; nada a recuperar)"
+    clog "ram F16.1: pulo honesto — MemAvailable ${RAM_ANTES} MiB ≥ limiar ${RAM_MIN_MIB} MiB (drop_caches/compact só vestem na escassez)"
+  else
+    sync
+    sysctl -w vm.drop_caches=1 >/dev/null 2>&1 || echo 1 > /proc/sys/vm/drop_caches 2>/dev/null || true
+    echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
+  fi
 else
   echo "  (sem root: o pagecache/compactação pedem raiz — a medição e o blueman seguem)"
 fi

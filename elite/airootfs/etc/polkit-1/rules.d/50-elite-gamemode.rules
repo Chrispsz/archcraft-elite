@@ -1,0 +1,33 @@
+// ═══════════════════════════════════════════════════════════════════════
+// Archcraft ELITE · 50-elite-gamemode.rules — O GAMEMODE COM PLENO PODER
+// (F16.1 — a frente do runtime de jogo)
+// ═══════════════════════════════════════════════════════════════════════
+// A EVIDÊNCIA DO DUMP-TOTAL-135 (journal, 19:28:37 e 19:32:57): o
+// gamemode pediu as suas otimizações e o pkexec RECUSOU —
+//   'pkexec ... /usr/lib/gamemode/cpugovctl set performance ... Not
+//    authorized' · 'gpuclockctl 1 set high' · 'procsysctl
+//    split_lock_mitigate 0'
+// DUAS rodadas durante o jogo, TODAS negadas: o governor não vestiu, o
+// clock da GPU não subiu, o split-lock seguiu mitigado — o gamemode
+// (depends= da dose desde a F16, o BOOST sob demanda do modo de jogo)
+// rodava VAZIO. O pacote do [extra] entrega as actions com auth_admin e
+// NENHUMA rule autoriza — ESTA regra fecha o circuito da frente de
+// gaming: o grupo wheel ATIVO na sessão local libera os helpers do
+// gamemode SEM prompt (a MESMA gramática da 50-elite-power: o wheel é o
+// juiz de admin da casa, a sessão ativa é quem joga).
+// ═══════════════════════════════════════════════════════════════════════
+polkit.addRule(function(action, subject) {
+    var gamemode = [
+        "com.feralinteractive.GameMode.governor-helper",
+        "com.feralinteractive.GameMode.gpu-helper",
+        "com.feralinteractive.GameMode.cpu-helper",
+        "com.feralinteractive.GameMode.procsys-helper",
+        "com.feralinteractive.GameMode.profile-helper"
+    ];
+    if (gamemode.indexOf(action.id) >= 0
+        && subject.isInGroup("wheel")
+        && subject.active
+        && subject.local) {
+        return polkit.Result.YES;
+    }
+});
