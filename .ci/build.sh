@@ -83,7 +83,9 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # F16 (1.0-135) — sbctl + gnome-keyring entram no belt (lei E75.1:
     # o depends= da dose ganhou os dois — o makepkg do container confere
     # contra o AMBIENTE de build; sem o belt, o Canal morre em
-    # 'Missing dependencies' ANTES de nascer)
+    # 'Missing dependencies' ANTES de nascer). F16.2 — o inotify-tools
+    # idem (o grub-btrfsd do depends=: o belt resolve o AMBIENTE antes
+    # do makepkg olhar o depends= — a run 47353655848 fotografou a falta)
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
@@ -91,11 +93,11 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         file-roller \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring
+        sbctl gnome-keyring inotify-tools
 else
     # F16 (1.0-135) — o mesmo cinto do ramo ISO: sbctl + gnome-keyring no
     # belt (E75.1 — o makepkg da dose no container de build resolve o
-    # depends= INTEIRO contra o ambiente)
+    # depends= INTEIRO contra o ambiente). F16.2 — o inotify-tools idem
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools grub sbsigntools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
@@ -105,7 +107,7 @@ else
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring
+        sbctl gnome-keyring inotify-tools
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
