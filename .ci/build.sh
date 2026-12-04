@@ -85,7 +85,10 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # contra o AMBIENTE de build; sem o belt, o Canal morre em
     # 'Missing dependencies' ANTES de nascer). F16.2 — o inotify-tools
     # idem (o grub-btrfsd do depends=: o belt resolve o AMBIENTE antes
-    # do makepkg olhar o depends= — a run 47353655848 fotografou a falta)
+    # do makepkg olhar o depends= — a run 47353655848 fotografou a falta).
+    # F22 (1.0-142) — o rtkit idem (os 3 erros RealtimeKit do portal:
+    # o depends= novo exige o belt — a run 47408345030 fotografou a
+    # 'Missing dependencies: -> rtkit' na primeira subida)
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
@@ -93,11 +96,13 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         file-roller \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools
+        sbctl gnome-keyring inotify-tools rtkit
 else
     # F16 (1.0-135) — o mesmo cinto do ramo ISO: sbctl + gnome-keyring no
     # belt (E75.1 — o makepkg da dose no container de build resolve o
-    # depends= INTEIRO contra o ambiente). F16.2 — o inotify-tools idem
+    # depends= INTEIRO contra o ambiente). F16.2 — o inotify-tools idem.
+    # F22 (1.0-142) — o rtkit idem (a run 47408345030: 'Missing
+    # dependencies: -> rtkit' — o belt veste antes do makepkg olhar)
     pacman -Syu --noconfirm --needed \
         git rsync curl archiso xorriso mtools dosfstools grub sbsigntools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
@@ -107,7 +112,7 @@ else
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools
+        sbctl gnome-keyring inotify-tools rtkit
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -4216,8 +4221,13 @@ pre_install() {
 # do EMBEDDED de era e vestem o SCRIPTLET EXPLÍCITO elite-system.install
 # (install= acima) — uma fonte única de verdade, o arquivo que o pacman
 # GRAVA no /var/lib/pacman/local e que o dump pericia; o pre_install da
-# ADOÇÃO segue EMBUTIDO (a lista @names@ nasce do MANIFEST — a mão da
-# substituição do molde é quem a veste, o scriptlet estático não a tem).
+# ADOÇÃO segue EMBUTIDO (a lista de nomes nasce do MANIFEST — a mão da
+# substituição do molde é quem a veste, o scriptlet estático não a tem;
+# a marca viva mora NO for do pre_install — o comentário NUNCA carrega
+# @marca@: a substituição não distingue código de papel e a lista inteira
+# entrava NO COMENTÁRIO, virando comando solto no source do makepkg — o
+# 'craft-appimage: command not found' de toda run de era, benigno duas
+# vezes e mentira uma: F22 colhe o fóssil).
 package() {
     install -d "${pkgdir}/usr/local/bin"
     cp -a "${startdir}/files/usr/local/bin/." "${pkgdir}/usr/local/bin/"
