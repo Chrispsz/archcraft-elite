@@ -512,6 +512,10 @@ pub fn le_efivar_flag(bytes: &[u8]) -> Option<u8> {
 }
 
 /// O render do bloco (PURO — recebe os fatos, devolve o papel).
+/// F21 (1.0-141): os fatos do TRAJE EAC Linux v2 entram no papel —
+/// `eac_kernel` (o pacote linux-cachyos-eac no disco) e `eac_entry`
+/// (a entrada de boot materializada pelo eac-setup no ESP); a dose
+/// veste sozinha, o papel AUDITA (nunca julga a máquina do dono).
 pub fn render_boot_gaming(
     uefi: bool,
     tpm: bool,
@@ -519,6 +523,8 @@ pub fn render_boot_gaming(
     max_map: &str,
     userns: &str,
     icds: &[String],
+    eac_kernel: bool,
+    eac_entry: bool,
 ) -> String {
     let mut s = String::from("── boot & gaming (F16 · informativo) ──\n");
     s.push_str(if uefi {
@@ -544,6 +550,17 @@ pub fn render_boot_gaming(
     } else {
         s.push_str(&format!("  · Vulkan ICDs  {}\n", icds.join(", ")));
     }
+    // F21 — A LINHA DO TRAJE EAC (a auditoria instantânea: o que a dose
+    // veste sozinha, o papel confere; quem quiser o retrato completo
+    // lê o elite-eac --status — aqui é o bloco de sempre, uma linha)
+    let eac = if eac_kernel && eac_entry {
+        "vestido (kernel EAC + entrada de boot — Fortnite/EAC pronto)"
+    } else if eac_kernel {
+        "kernel presente, entrada de boot pendente (a dose veste)"
+    } else {
+        "pendente (veste sozinho com launcher: elite-eac --status descreve)"
+    };
+    s.push_str(&format!("  · traje EAC v2 {eac}\n"));
     s.push_str("── a doc da frente: /usr/local/share/elite/docs/SECUREBOOT-GAMING.md ──\n");
     s
 }
@@ -584,7 +601,37 @@ pub fn bloco_boot_gaming() -> String {
         }
     }
     icds.sort();
-    render_boot_gaming(uefi, tpm, sb, &max_map, &userns, &icds)
+    // F21 — OS FATOS EAC (zero fork): o kernel dedicado é um diretório
+    // de módulos *-eac em /usr/lib/modules; a entrada de boot é um
+    // .conf do loader do ESP (os três caminhos da casa) que nomeia o
+    // linux-cachyos-eac — o eac-setup materializa os dois quando veste
+    let eac_kernel = std::fs::read_dir("/usr/lib/modules")
+        .map(|d| {
+            d.flatten().any(|e| {
+                e.file_name().to_string_lossy().ends_with("-eac")
+            })
+        })
+        .unwrap_or(false);
+    let eac_entry = ["/boot/efi", "/efi", "/boot"]
+        .iter()
+        .any(|esp| {
+            let dir = std::path::Path::new(esp).join("loader/entries");
+            std::fs::read_dir(&dir)
+                .map(|d| {
+                    d.flatten().any(|e| {
+                        let p = e.path();
+                        if p.extension().is_some_and(|x| x == "conf") {
+                            std::fs::read_to_string(&p)
+                                .map(|c| c.contains("linux-cachyos-eac"))
+                                .unwrap_or(false)
+                        } else {
+                            false
+                        }
+                    })
+                })
+                .unwrap_or(false)
+        });
+    render_boot_gaming(uefi, tpm, sb, &max_map, &userns, &icds, eac_kernel, eac_entry)
 }
 
 #[cfg(test)]
@@ -746,7 +793,7 @@ LIXO_SEM_IGUAL
         // linha com ✗ (o réu da sessão mora no relatório de cima; o
         // Secure Boot desligado é escolha do boot, a porta de cura é o
         // elite-secureboot)
-        let s = render_boot_gaming(true, true, Some(1), "1048576", "1", &["radeon".into(), "intel".into()]);
+        let s = render_boot_gaming(true, true, Some(1), "1048576", "1", &["radeon".into(), "intel".into()], true, true);
         assert!(s.contains("boot & gaming (F16"), "o bloco se apresenta: {s}");
         assert!(s.contains("UEFI") && s.contains("TPM 2.0     presente"), "UEFI+TPM na primeira leitura: {s}");
         assert!(s.contains("Secure Boot ativado"), "SB ligado é notícia: {s}");
@@ -754,15 +801,33 @@ LIXO_SEM_IGUAL
         assert!(s.contains("radeon, intel"), "ICDs Vulkan listados: {s}");
         assert!(!s.contains('✗'), "o bloco NUNCA marca réu (informativo): {s}");
         assert!(s.contains("SECUREBOOT-GAMING.md"), "a doc da frente no papel: {s}");
+        assert!(s.contains("traje EAC v2"), "a linha EAC de F21 no papel: {s}");
+        assert!(s.contains("vestido (kernel EAC + entrada de boot"), "o traje completo veste o papel: {s}");
         // o rig SEM nada: BIOS + sem TPM + SB off + sem ICDs — as portas
         // de cura nomeadas, o tom segue informativo
-        let s = render_boot_gaming(false, false, Some(0), "65530", "n/d", &[]);
+        let s = render_boot_gaming(false, false, Some(0), "65530", "n/d", &[], false, false);
         assert!(s.contains("BIOS/Legacy") && s.contains("TPM 2.0     ausente"), "as faltas com voz: {s}");
         assert!(s.contains("desativado (o guiado veste: elite-tune --secureboot)"), "a porta de cura do SB: {s}");
         assert!(s.contains("NENHUM em /usr/share/vulkan/icd.d/"), "sem ICDs é notícia com porta: {s}");
         assert!(!s.contains('✗'), "mesmo o rig pelado não vira réu no bloco: {s}");
+        assert!(s.contains("pendente (veste sozinho com launcher"), "sem traje EAC é pendência com porta, nunca réu: {s}");
         // o canto exótico (efivarfs ausente): desconhecido, nunca chute
-        let s = render_boot_gaming(true, true, None, "1048576", "1", &[]);
+        let s = render_boot_gaming(true, true, None, "1048576", "1", &[], false, false);
         assert!(s.contains("desconhecido (efivarfs"), "sem efivar o doctor admite: {s}");
+    }
+
+    #[test]
+    fn f21_a_linha_do_traje_eac_nas_tres_vozes() {
+        // F21 (1.0-141) — o render PURO do traje EAC nas três vozes:
+        // vestido (kernel + entrada), meio-vestido (kernel sem entrada —
+        // a dose seguinte materializa) e pendente (a máquina sem traje,
+        // a linha nomeia a porta e NUNCA vira réu — informativo de lei)
+        let s = render_boot_gaming(true, true, Some(1), "1048576", "1", &[], true, true);
+        assert!(s.contains("vestido (kernel EAC + entrada de boot — Fortnite/EAC pronto)"), "vestido: {s}");
+        let s = render_boot_gaming(true, true, Some(1), "1048576", "1", &[], true, false);
+        assert!(s.contains("kernel presente, entrada de boot pendente (a dose veste)"), "meio-vestido: {s}");
+        let s = render_boot_gaming(true, true, Some(1), "1048576", "1", &[], false, false);
+        assert!(s.contains("pendente (veste sozinho com launcher: elite-eac --status descreve)"), "pendente com porta: {s}");
+        assert!(!s.contains('✗'), "nenhuma voz EAC é réu: {s}");
     }
 }

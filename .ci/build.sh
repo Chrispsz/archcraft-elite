@@ -874,6 +874,25 @@ Description = Elite: remote Flathub no flatpak (idempotente)
 When = PostTransaction
 Exec = /usr/local/bin/elite-flathub
 EOFH
+# F21 (1.0-141) — O HOOK DO TRAJE EAC: o jogador que instala um launcher
+# de jogo (steam/heroic/lutris) vê a plataforma EAC Linux v2 subir NA
+# MESMA transação (mesma escola do flathub: Target estreito, o bin da
+# casa convocado no fim; o --ensure é idempotente e cala sem launcher
+# útil — o gatilho estreito só acende quando há jogo na mesa)
+cat > /tmp/elite-src/elite-system/elite-eac-launcher.hook <<'EOEL'
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = steam
+Target = heroic-games-launcher
+Target = lutris
+
+[Action]
+Description = Elite: traje EAC Linux v2 (kernel assinado + entrada de boot — idempotente)
+When = PostTransaction
+Exec = /usr/local/bin/elite-eac --ensure
+EOEL
 # ─────────────────────────────────────────────────────────────────────
 # 1.0-103 — O MOLDE EM SH PURO (a erradicação do Python): o heredoc
 # PYE50 de 2500 linhas de python morre — a LÓGICA vira sh nativo (as
@@ -949,6 +968,9 @@ ${hnames}
     MOLDE[doc_rm]='    [ -e "/usr/local/share/elite/docs/SCRIPTS.md" ] && rm -f "/usr/local/share/elite/docs/SCRIPTS.md"
     [ -e "/usr/local/share/elite/docs/SECUREBOOT-GAMING.md" ] && rm -f "/usr/local/share/elite/docs/SECUREBOOT-GAMING.md"'$'\n'
     MOLDE[ef_install]='    install -Dm644 "${startdir}/elite-flathub.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-flathub.hook"'$'\n'
+    # F21 (1.0-141) — O HOOK DO TRAJE EAC no pacote (o gatilho estreito
+    # do launcher: steam/heroic/lutris na transação = ensure no mesmo fôlego)
+    MOLDE[eac_install]='    install -Dm644 "${startdir}/elite-eac-launcher.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-eac-launcher.hook"'$'\n'
     MOLDE[ff_install]='    install -d "${pkgdir}/usr/local/share/elite/fastfetch"
     install -m644 "${startdir}/files/usr/local/share/elite/fastfetch/config.jsonc" "${pkgdir}/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
     MOLDE[ff_rm]='    [ -e "/usr/local/share/elite/fastfetch/config.jsonc" ] && rm -f "/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
@@ -3920,7 +3942,22 @@ pkgver=1.0
 #      o guard E88 com o luto E101 de 3s (o falso 'morreu sem mapear'
 #      morre) e o comentário do acordar que ainda anunciava o ConnMan
 #      aposentado (E33). O pkgrel 139→140 NO MESMO COMMIT (lei E41).
-pkgrel=140
+# F21 (1.0-141 · Frente 21) — O EAC VESTE SOZINHO E A GPU SEM PALPITE:
+#      o traje EAC Linux v2 (kernel assinado pela CachyOS-EAC + systemd-
+#      boot assinado + chave de assinatura + eac-setup) deixa de ser
+#      manual do dono (§6 da doc F16 pedia 4 comandos) e veste pelo
+#      elite-eac --ensure — convocado pela DOSE (elite-post-upgrade em
+#      toda atualização) e pelo HOOK elite-eac-launcher.hook (o
+#      steam/heroic/lutris que entra na transação acende o traje no
+#      mesmo fôlego); o --status do elite-eac e a linha 'traje EAC v2'
+#      do elite-tune --status são a auditoria instantânea; o
+#      gpu_device=1 PALPITE de era (verdade só no rig da casa) morre
+#      pela sonda sysfs dinâmica (vendor 0x1002 + driver amdgpu no
+#      /sys/class/drm — o índice REAL de cada máquina, no overlay, no
+#      firstboot e na vigília do post-transaction); a lei F16 intacta
+#      (nenhuma chave/NVRAM de Secure Boot tocada pela dose). O pkgrel
+#      140→141 NO MESMO COMMIT (lei E41).
+pkgrel=141
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4128,7 +4165,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
+@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

@@ -112,6 +112,33 @@ file_has "css F20: o botão do TÍTULO do player veste a pele chata (zero moldur
 file_has "dock F20: o LUTO E101 de 3s no guard E88 (o falso 'morreu sem mapear' morre — o tick julga o prazo)" "crates/craft-dock-rs/src/ui.rs" 'luto: HashMap<String, Instant>'
 file_has "dock F20: o julgamento do luto no tick (mapeou no prazo = aposenta em silêncio; venceu = libera honesto)" "crates/craft-dock-rs/src/ui.rs" 'guard aposentado: {k} mapeou NO LUTO E101'
 file_has "daemon F20/E33: o comentário do acordar fala a PILHA NATIVA (iwd+networkd — o ConnMan aposentou na E200, o papel não mente)" "crates/elite-daemon/src/main.rs" 'o ConnMan APOSENTOU'
+# ══ F21 (1.0-141) — O EAC VESTE SOZINHO E A GPU SEM PALPITE (a frente ══
+#     da dose: o traje EAC Linux v2 automático pela dose + hook de
+#     launcher, o gpu_device dinâmico pela sonda sysfs — a lei F16
+#     intacta: nenhuma chave/NVRAM de Secure Boot tocada) ══
+file_exists "eac F21: o binário elite-eac nasce na casa (o ensuredor do traje Linux v2)" "elite/airootfs/usr/local/bin/elite-eac"
+file_has "eac F21: o ensure é idempotente por pacman -Qq + sonda de entrada (a escola E129)" "elite/airootfs/usr/local/bin/elite-eac" 'pacman -S --needed --noconfirm'
+file_has "eac F21: o gate do gatilho (sem launcher e sem traje parcial o ensure CALA — nada de kernel dedicado em máquina sem jogo)" "elite/airootfs/usr/local/bin/elite-eac" 'sem launcher e sem traje parcial'
+file_has "eac F21: o eac-setup com stdin fechado e timeout (a transação do pacman NUNCA pendura)" "elite/airootfs/usr/local/bin/elite-eac" 'timeout 180 eac-setup </dev/null'
+file_has "eac F21: a LEI DO db.lck (a dose corre no lock preso — o worker systemd-run desacoplado veste com o banco livre)" "elite/airootfs/usr/local/bin/elite-eac" 'elite-eac-veste'
+file_has "eac F21: o colar anti-recursão do worker (o pacman dele re-convoca os hooks — o colar mata a re-entrada)" "elite/airootfs/usr/local/bin/elite-eac" 'ELITE_EAC_CHILD'
+file_has "eac F21: o reboot para a entrada EAC NUNCA corre sozinho (o eac-setup boot é escolha do momento de jogar)" "elite/airootfs/usr/local/bin/elite-eac" 'eac-setup boot` (o reboot para a'
+file_has "eac F21: o --status é READ-ONLY e nomeia as pendências sem julgar (a lei E90)" "elite/airootfs/usr/local/bin/elite-eac" 'o retrato READ-ONLY'
+file_has "eac F21: o LIVE não é cliente (chaves e entradas pertencem ao disco instalado)" "elite/airootfs/usr/local/bin/elite-eac" '/run/archiso'
+file_has "dose F21: o post-upgrade convoca o ensure em TODA dose (a constituição §4 contra o manual de jogo)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/usr/local/bin/elite-eac --ensure'
+file_has "hook F21: o elite-eac-launcher.hook nasce no build (steam/heroic/lutris na transação = traje no mesmo fôlego)" ".ci/build.sh" 'elite-eac-launcher.hook'
+file_has "build F21: o hook do EAC entra no pacote (usr/share/libalpm/hooks — o gatilho estreito de verdade)" ".ci/build.sh" 'elite-eac-launcher.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-eac-launcher.hook'
+file_has "status F21: a linha do traje EAC v2 no bloco boot & gaming do elite-tune" "elite/airootfs/usr/local/bin/elite-tune" 'traje EAC v2:'
+file_has "doctor F21: o render_boot_gaming ganha os fatos EAC (kernel + entrada — a auditoria instantânea em Rust tipado)" "crates/elite-daemon/src/doctor.rs" 'eac_kernel: bool'
+file_has "doctor F21: a sonda EAC lê o kernel dedicado em /usr/lib/modules (zero fork)" "crates/elite-daemon/src/doctor.rs" 'ends_with("-eac")'
+file_has "gpu F21: o overlay do gamemode NÃO crava mais o palpite gpu_device=1 (o hardcode card1 da RX do rig da casa)" "elite/airootfs/etc/gamemode.ini" 'gpu_device=  ← o índice REAL nasce aqui'
+file_hasnt "gpu F21: o PALPITE fixo gpu_device=1 não volta ao overlay (verdade no rig da casa, mentira nas outras máquinas)" "elite/airootfs/etc/gamemode.ini" 'gpu_device=1'
+file_has "gpu F21: a sonda dinâmica no post-transaction (vendor 0x1002 + driver amdgpu — o índice REAL de cada máquina)" "elite/airootfs/usr/local/bin/elite-post-transaction" '[ "$_v" = "0x1002" ]'
+file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda sysfs cede à verdade lida)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'o palpite de era cede à sonda sysfs'
+file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
+file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
+file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
+file_has "build F21: pkgrel 141 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=141'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -584,7 +611,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 140 (elite-system 1.0-140 F20 — o shell Rust maduro: o gerenciador central de overlays com hierarquia rígida e cross-dismiss pelo fio (FechaOverlays com o who), o arraste dos pins por movimento (6px/250ms — a espera de 1.6s morre) com a classe .dragging de borda mauve 2px, o guard E88 com o luto E101 de 3s e o comentário ConnMan aposentado — lei E41 no MESMO commit; o 139 é da F16.2)" "$BS" 'pkgrel=140'
+file_has "build.sh: o pkgrel da dose é 141 (elite-system 1.0-141 F21 — o traje EAC Linux v2 que veste sozinho pela dose e pelo hook do launcher, o gpu_device dinâmico pela sonda sysfs e a lei F16 intacta — lei E41 no MESMO commit; o 140 é da F20)" "$BS" 'pkgrel=141'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -2613,7 +2640,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F20: o pkgrel da dose acompanha a frente (139→140 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=140'
+file_has "build F20→F21: o pkgrel da dose acompanha a frente (140→141 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=141'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2705,7 +2732,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F20: o pkgrel da dose acompanha a frente (139→140 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=140'
+file_has "build F20→F21: o pkgrel da dose acompanha a frente (140→141 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=141'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'

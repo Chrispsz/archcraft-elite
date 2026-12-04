@@ -583,6 +583,36 @@ ensure_amd_vulkan_env() { # as vars Vulkan/RADV da casa (E136 — só família A
   say "AMD: AMD_VULKAN_ICD=RADV + cache de shaders 12G no /etc/environment (o RADV_PERFTEST fica NA MÃO do dono — a casa não carimba risco)"
 }
 
+ensure_gpu_device_dynamic() { # F21 (1.0-141) — o gpu_device do gamemode SEM palpite
+  # A cura do palpite fixo de era (1.0-101 cravava gpu_device=1 —
+  # verdade no RIG da casa, mentira em toda outra máquina). A sonda
+  # lê o chão: cada /sys/class/drm/card* com vendor 0x1002 E driver
+  # amdgpu é a GPU de verdade; o índice REAL entra no /etc/gamemode.ini
+  # (ausente = nasce; o palpite de era = cede à sonda; sem amdgpu =
+  # nada nasce — o bloco [gpu] é ignorado pelo upstream em não-AMD).
+  local _c _v _idx=""
+  for _c in /sys/class/drm/card[0-9]*; do
+    [ -r "$_c/device/vendor" ] || continue     # simpledrm/console: sem vendor
+    read -r _v < "$_c/device/vendor" 2>/dev/null || continue
+    [ "$_v" = "0x1002" ] || continue            # só a família AMD
+    [ "$(basename "$(readlink -f "$_c/device/driver" 2>/dev/null)" 2>/dev/null)" = "amdgpu" ] || continue
+    _idx="${_c##*/}"; _idx="${_idx#card}"
+    break
+  done
+  [ -n "$_idx" ] || return 0
+  if (( DRY )); then
+    say "[dry] gamemode: gpu_device=$_idx (a sonda viu a amdgpu no card$_idx)"
+    return 0
+  fi
+  if ! grep -q '^gpu_device=' /etc/gamemode.ini 2>/dev/null; then
+    printf 'gpu_device=%s\n' "$_idx" >> /etc/gamemode.ini 2>/dev/null \
+      && say "gamemode: gpu_device=$_idx ACRESCENTADO (a sonda viu a amdgpu no card$_idx — o erro 'Couldn't open vendor file' morre)"
+  elif ! grep -q "^gpu_device=$_idx\$" /etc/gamemode.ini 2>/dev/null; then
+    sed -i "s|^gpu_device=.*|gpu_device=$_idx|" /etc/gamemode.ini 2>/dev/null \
+      && say "gamemode: gpu_device → $_idx (o palpite de era cede à sonda sysfs)"
+  fi
+}
+
 ensure_kernel_modernos() { # ntsync + sensores + scx-lavd (E136 — PARTE 2/2) — $1 = iso | graft
   # A MISSÃO PARTE 2/2: o kernel moderno inteiro serve à mesa — ntsync
   # (Proton/Wine nativo, sem esync/fsync), lm_sensors da placa-mãe (o
@@ -996,7 +1026,25 @@ if (( STATUS )); then
   done
   _icds="${_icds% }"
   printf '%-22s %s\n' "ICDs Vulkan:" "${_icds:-NENHUM em /usr/share/vulkan/icd.d/ (instale o driver: sudo elite-drivers --apply)}"
-  unset _sb_q _icds
+  # F21 (1.0-141) — A LINHA EAC (o traje Linux v2 da Epic: kernel
+  # assinado pela CachyOS-EAC + entrada de boot própria — o que a dose
+  # veste SOZINHA; a sonda é read-only e delega ao elite-eac o retrato
+  # completo; o critério de entrada é o CONTEÚDO do .conf — a MESMA
+  # sonda do doctor, o nome do arquivo nunca foi prova)
+  _eac="pendente (elite-eac --status o descreve)"
+  if pacman -Qq linux-cachyos-eac >/dev/null 2>&1; then
+    _eac="kernel presente, entrada de boot pendente (a próxima dose veste)"
+    for _eac_esp in /boot/efi /efi /boot; do
+      [ -d "$_eac_esp/loader/entries" ] || continue
+      if grep -ql 'linux-cachyos-eac' "$_eac_esp"/loader/entries/*.conf 2>/dev/null; then
+        _eac="vestido (kernel EAC + entrada de boot presentes)"
+        break
+      fi
+    done
+    unset _eac_esp
+  fi
+  printf '%-22s %s\n' "traje EAC v2:" "$_eac"
+  unset _sb_q _icds _eac
   echo ""
   echo "Verificações manuais: resources | elite-tune --apps | craft-update --check"
   echo "Boot seguro: elite-tune --secureboot | doc: /usr/local/share/elite/docs/SECUREBOOT-GAMING.md"
@@ -1561,6 +1609,10 @@ fi
 # E136 — as vars Vulkan/RADV da família AMD no enxerto também (a função
 # única serve os DOIS modos — a doença do espelho E37 nunca nasce)
 if [[ "${VENDOR:-}" == "amd" ]]; then ensure_amd_vulkan_env; fi
+# F21 (1.0-141) — O GPU_DEVICE DINÂMICO DO GAMEMODE (a sonda sysfs é a
+# verdade de CADA máquina — o palpite fixo de era 1.0-101 morreu; em
+# GPU não-AMD a sonda cala sozinha: sem amdgpu, nada nasce)
+ensure_gpu_device_dynamic
 
 # ── [5] Memória + I/O (idempotente — na ISO já vêm assados) ───────
 # Auto-limpeza também no modo interativo (enxerto em sistema existente):

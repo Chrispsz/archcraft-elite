@@ -3082,6 +3082,27 @@ EOZ201
 done
 unset _hdir_e201 _auid_e201 _ff_dst _ff_m _zrc_e201
 
+# ── F21 (1.0-141) — O TRAJE EAC LINUX v2 VESTE SOZINHO (a constituição ────
+#      §4 contra o último manual de jogo da casa: o §6 da doc da frente 16
+#      pedia QUATRO comandos do dono — pacman -S linux-cachyos-eac …,
+#      sudo eac-setup, sudo eac-setup boot, BIOS. O ensure é idempotente
+#      e best-effort: pacotes da plataforma EAC + entradas de boot, NUNCA
+#      chaves/NVRAM de Secure Boot (a lei F16 intacta — material
+#      criptográfico do firmware segue gesto explícito do elite-secureboot);
+#      sem launcher instalado e sem traje parcial ele cala (nada de kernel
+#      dedicado em máquina sem jogo); o `eac-setup boot` (o reboot para a
+#      entrada EAC) NUNCA corre aqui — bootar para jogar é escolha do
+#      momento, não da dose)
+if [ -x /usr/local/bin/elite-eac ] && [ -d /run/systemd/system ]; then
+    if /usr/local/bin/elite-eac --ensure; then
+        tlog "EAC F21: ensure concluído (idempotente — o traje Linux v2 vestiu o que faltava)"
+    else
+        # best-effort de verdade: a pendência (rede/firmware) já foi
+        # nomeada com voz pelo próprio elite-eac — a dose NUNCA quebra
+        tlog "EAC F21: ensure com pendência nomeada (a próxima dose re-tenta)"
+    fi
+fi
+
 # ── F14 (1.0-133) — O RESUMO FINAL DA DOSE (o papel curto e legível: ──────
 #      o dono fecha o terminal do craft-update e PRECISA saber o que a
 #      dose veste e se a sessão já está pronta — sem caçar tlog no log).

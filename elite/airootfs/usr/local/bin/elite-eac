@@ -1,0 +1,338 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# elite-eac — O VESTIR AUTOMÁTICO DO EAC LINUX v2 (F21 · 1.0-141)
+# ═══════════════════════════════════════════════════════════════════════════
+# O QUE É: o ensuredor idempotente do runtime Easy Anti-Cheat Linux v2 — a
+# geração nova que a Epic só aceita com KERNEL ASSINADO POR CHAVE QUE ELA
+# CONFIA (a chave própria do sbctl NÃO entra na lista dela; a doc da frente
+# 16 §6 sempre disse isso). Até a 1.0-140 o caminho era QUATRO comandos
+# manuais do dono (pacman -S linux-cachyos-eac … · sudo eac-setup · sudo
+# eac-setup boot · BIOS) — a violação frontal da constituição §4 que esta
+# dose cura: o traje EAC agora veste SOZINHO, na dose e no instante em que
+# um launcher de jogo entra na máquina.
+#
+# O DESENHO (a fronteira da lei F16 segue DESENHADA):
+#   · o que é PLATAFORMA e PASSIVO — pacotes (kernel EAC assinado pela
+#     CachyOS-EAC, o systemd-boot assinado, a chave de assinatura) e as
+#     entradas de boot do eac-setup: veste SOZINHO (elite-eac --ensure,
+#     convocado pelo elite-post-upgrade em TODA dose e pelo hook pacman
+#     elite-eac-launcher.hook quando Steam/Heroic/Lutris entram na
+#     transação);
+#   · o que é FIRMEZA DE FIRMWARE — TPM 2.0, IOMMU, Setup Mode: NUNCA é
+#     tocado por aqui (a BIOS é o único gesto físico que resta, nomeado
+#     com voz no --status);
+#   · o que é ESCOLHA DE JOGO — bootar pela entrada EAC (a entrada
+#     própria do kernel dedicado) é decisão do momento de jogar: o
+#     `eac-setup boot` (o reboot para a entrada) NUNCA corre sozinho.
+#
+# OS TRÊS GATILHOS (zero comando manual em nenhum deles):
+#   1. a DOSE: elite-post-upgrade chama `elite-eac --ensure` (best-effort,
+#      silencioso no sucesso, pendência nomeada no papel quando falta
+#      algo que a máquina dá — rede, firmware);
+#   2. o LAUNCHER: elite-eac-launcher.hook (pacman) dispara o --ensure
+#      quando steam/heroic-games-launcher/lutris instalados — o jogador
+#      que instala o Steam vê o traje EAC subir NA MESMA transação;
+#   3. o FLATPAK: launchers flatpak (Heroic) não passam pelo hook — o
+#      --ensure da dose seguinte os enxerga (a vigilância de sempre).
+#
+# AS LEIS DA CASA QUE VESTEM AQUI:
+#   · E90 — o verbo seguro antes de qualquer juízo: `-h`/`--help` sai 0
+#     como usuário comum; `--status` é READ-ONLY e dispensa root;
+#   · idempotência de grep-antes-de-tocar (escola E129): rodar 2× não
+#     reinstala, não re-roda o eac-setup (a entrada já viva é a prova),
+#     não duplica NADA — o guard `pacman -Qq` + a sonda de entrada
+#     decidem cada passo;
+#   · a lei F16 INTACTA: NENHUMA chave de Secure Boot/NVRAM de KEK/db é
+#     criada, matriculada ou alterada aqui — o traje EAC é PACOTE +
+#     ENTRADA DE BOOT, nunca material criptográfico do firmware;
+#   · o LIVE não é cliente: recusa em /run/archiso (chaves e entradas
+#     pertencem ao disco instalado, não ao pendrive efêmero);
+#   · a rede é BEST-EFFORT: sem rede no --ensure a pendência é nomeada
+#     e a dose seguinte re-tenta (nunca falha a transação do pacman).
+#
+# Uso:
+#   elite-eac --status        # o retrato READ-ONLY do traje EAC (sem root)
+#   sudo elite-eac --ensure   # o vestir idempotente (a dose o convoca)
+#   elite-tune --status       # o bloco boot & gaming mostra a linha EAC
+#   -h | --help | uso         # este papel
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+EAC_PKGS=(linux-cachyos-eac systemd-boot-cachyos-signed cachyos-eac-signing-key)
+# os launchers que ACENDEM o gatilho (nativo por pacman · flatpak pela
+# lista de apps do sistema — o --ensure da dose cobre o resto)
+LAUNCHERS_PACMAN=(steam heroic-games-launcher lutris)
+LAUNCHERS_FLATPAK=(com.heroicgameslauncher.hgl com.valvesoftware.Steam)
+
+LOG=/var/log/elite-eac.log
+
+tlog() {
+    [ "$(id -u)" -eq 0 ] || return 0
+    mkdir -p "${LOG%/*}" 2>/dev/null || true
+    printf '[%s] %s\n' "$(date '+%F %T')" "$1" >>"$LOG" 2>/dev/null || true
+}
+
+uso() {
+    cat <<'EOF'
+uso: elite-eac — o vestir automático do EAC Linux v2 (F21)
+
+  elite-eac --status        o retrato READ-ONLY: pacotes, launcher,
+                            entrada de boot EAC, firmware (TPM/IOMMU/SB)
+  sudo elite-eac --ensure   o vestir idempotente: pacotes da plataforma
+                            EAC + eac-setup (best-effort; a dose o
+                            convoca sozinha — nunca é pré-requisito)
+  elite-tune --status       o bloco boot & gaming (a linha EAC de sempre)
+  -h | --help | uso         este papel
+
+  O hook elite-eac-launcher.hook convoca o --ensure sozinho quando
+  steam/heroic-games-launcher/lutris entram na transação do pacman.
+  A BIOS (TPM 2.0 + IOMMU + Setup Mode p/ o secure boot) é o único
+  gesto físico — o --status nomeia o que falta, sem julgar.
+EOF
+    exit 0
+}
+
+G='\033[1;32m'; Y='\033[1;33m'; R='\033[1;31m'; B='\033[1;36m'; N='\033[0m'
+say()  { echo -e "${G}==>${N} $1"; }
+warn() { echo -e "${Y}!>${N} $1"; }
+err()  { echo -e "${R}X>${N} $1"; }
+
+ENSURE=0; STATUS=0
+for a in "$@"; do
+    case $a in
+        -h|--help|uso) uso ;;
+        --status)      STATUS=1 ;;
+        --ensure)      ENSURE=1 ;;
+        *) err "flag desconhecida: $a (o papel é -h)"; exit 2 ;;
+    esac
+done
+[ "$ENSURE" -eq 1 ] || STATUS=1   # sem flag: o retrato (a voz segura)
+
+# ════════════════════════════════════════════════════════════════════
+# AS SONDAS (compartilhadas por --status e --ensure — read-only)
+# ════════════════════════════════════════════════════════════════════
+no_live() { [ -d /run/archiso ]; }
+
+pkg_vivo() { pacman -Qq "$1" >/dev/null 2>&1; }
+
+launcher_vivo() {
+    local p
+    for p in "${LAUNCHERS_PACMAN[@]}"; do
+        pkg_vivo "$p" && return 0
+    done
+    local f
+    for f in "${LAUNCHERS_FLATPAK[@]}"; do
+        flatpak list --system --app 2>/dev/null | grep -qF "$f" && return 0
+    done
+    return 1
+}
+
+# A ENTRADA DE BOOT EAC: o eac-setup materializa o systemd-boot assinado
+# com as entradas do kernel dedicado — a prova viva é o carregador no ESP
+# (o layout CachyOS: /boot/efi/EFI/… ou /efi/EFI/… com o systemd-boot da
+# casa EAC; a sonda aceita qualquer ESP vfat dos três caminhos da casa).
+entrada_eac_viva() {
+    local m d
+    for m in /boot/efi /efi /boot; do
+        [ -d "$m" ] || continue
+        fst="$(findmnt -n -o FSTYPE "$m" 2>/dev/null || true)"
+        [ "$fst" = "vfat" ] || continue
+        # o loader de sistema do caminho EAC (o gêmeo assinado do
+        # systemd-boot — o ID CachyOS carrega 'cachyos' no nome)
+        for d in "$m"/EFI/*/; do
+            [ -d "$d" ] || continue
+            ls "$d" 2>/dev/null | grep -qi 'systemd-boot\|cachyos.*signed\|.*eac' || continue
+            # a entrada com o kernel EAC dentro do diretório do loader
+            ls "$d" 2>/dev/null | grep -q 'linux-cachyos-eac\|vmlinuz.*eac' && return 0
+        done
+        # entradas de boot no formato systemd-boot (loader/entries)
+        if ls "$m"/loader/entries/*.conf >/dev/null 2>&1; then
+            grep -ql 'linux-cachyos-eac' "$m"/loader/entries/*.conf 2>/dev/null && return 0
+        fi
+    done
+    return 1
+}
+
+tpm_vivo=0; [ -e /dev/tpmrm0 ] && tpm_vivo=1
+sb_ativo="?"
+for f in /sys/firmware/efi/efivars/SecureBoot-*; do
+    [ -r "$f" ] || continue
+    b="$(od -An -tu1 -j4 -N1 "$f" 2>/dev/null | tr -d '[:space:]')"
+    sb_ativo="$b"; break
+done
+case "$sb_ativo" in 1) sb_ativo="ativado" ;; 0) sb_ativo="desativado" ;; *) sb_ativo="desconhecido" ;; esac
+
+# ════════════════════════════════════════════════════════════════════
+# MODO --status (READ-ONLY — sem root, sem tocar em nada)
+# ════════════════════════════════════════════════════════════════════
+if [ "$STATUS" -eq 1 ] && [ "$ENSURE" -eq 0 ]; then
+    echo "── elite-eac · o retrato do traje EAC Linux v2 (F21) ──"
+    if no_live; then
+        echo "  · ambiente      LIVE (o traje pertence ao disco instalado)"
+    fi
+    if launcher_vivo; then
+        echo "  ✓ launcher      presente (o gatilho da automação já tem dono)"
+    else
+        echo "  · launcher      ausente (o traje veste quando um jogo/launcher entra)"
+    fi
+    for p in "${EAC_PKGS[@]}"; do
+        if pkg_vivo "$p"; then
+            printf '  ✓ %-24s presente\n' "$p"
+        else
+            printf '  · %-24s ainda não (o --ensure veste: a dose ou o hook do launcher)\n' "$p"
+        fi
+    done
+    if command -v eac-setup >/dev/null 2>&1; then
+        echo "  ✓ eac-setup     presente (o assistente oficial da CachyOS)"
+    else
+        echo "  · eac-setup     ausente (vem com linux-cachyos-eac)"
+    fi
+    if entrada_eac_viva; then
+        echo "  ✓ entrada EAC   viva no ESP (boot pela entrada = Fortnite/EAC pronto)"
+    else
+        echo "  · entrada EAC   ainda não materializada (o --ensure roda o eac-setup)"
+    fi
+    if [ "$tpm_vivo" -eq 1 ]; then
+        echo "  ✓ TPM 2.0       presente (o measured boot que o EAC Linux v2 exige)"
+    else
+        echo "  ! TPM 2.0       ausente (ligue fTPM/PTT na BIOS — EAC Linux v2 exige)"
+    fi
+    echo "  · Secure Boot   $sb_ativo (a entrada EAC assinada dispensa as chaves suas)"
+    echo "── a doc: /usr/local/share/elite/docs/SECUREBOOT-GAMING.md §6 ──"
+    exit 0
+fi
+
+# ════════════════════════════════════════════════════════════════════
+# MODO --ensure (o vestir — root, idempotente, best-effort)
+# ════════════════════════════════════════════════════════════════════
+if no_live; then
+    # o LIVE cala (a lei da frente 16): nada de kernel EAC no pendrive
+    exit 0
+fi
+if [ "$(id -u)" -ne 0 ]; then
+    err "o --ensure instala pacotes e materializa entradas — rode com sudo."
+    exit 1
+fi
+
+# o gate do gatilho: sem launcher E SEM traje prévio, o --ensure não
+# despeja um kernel dedicado em máquina sem jogo (a leveza da casa — o
+# traje só veste quando há quem o use: um launcher instalado OU o
+# traje parcial de era que a dose termina de vestir)
+_traje_parcial=0
+for p in "${EAC_PKGS[@]}"; do pkg_vivo "$p" && _traje_parcial=1 && break; done
+if [ "$_traje_parcial" -eq 0 ] && ! launcher_vivo; then
+    tlog "ensure: pulado (sem launcher e sem traje parcial — nada a vestir)"
+    exit 0
+fi
+unset _traje_parcial
+
+# o que falta vestir (as sondas read-only decidem TUDO antes de tocar)
+_faltam=()
+for p in "${EAC_PKGS[@]}"; do
+    pkg_vivo "$p" || _faltam+=("$p")
+done
+_precisa_entry=0
+entrada_eac_viva || _precisa_entry=1
+
+# idempotente de saída: os pacotes no chão E a entrada viva = nada a fazer
+if [ "${#_faltam[@]}" -eq 0 ] && [ "$_precisa_entry" -eq 0 ]; then
+    tlog "ensure: idempotente de saída (traje completo: pacotes + entrada EAC viva)"
+    exit 0
+fi
+
+# ── A LEI DO db.lck (a lição 1.0-120 F1 em carne): a dose e o hook    ──
+# correm DENTRO da transação do pacman (o lock preso) — pacman -S ali
+# é deadlock. O ensure despacha o WORKER oneshot desacoplado
+# (systemd-run --collect) que espera o lock sumir (teto honesto de
+# 300s) e veste o traje com o banco LIVRE. Na mão do dono (sudo
+# direto, sem lock): veste NA HORA. O colar ELITE_EAC_CHILD mata a
+# recursão na porta (o pacman do worker re-convoca os hooks da casa).
+if [ -e /var/lib/pacman/db.lck ] && [ -z "${ELITE_EAC_CHILD:-}" ]; then
+    if cat >/run/elite-eac-worker.sh 2>/dev/null <<'EOEW'; then
+#!/bin/sh
+# elite-eac-worker (F21 · 1.0-141) — NASCE na transação, CORRE fora
+# dela: o systemd-run o desacopla do processo ALPM (o pai pacman solta
+# o db.lck ao morrer); espera o lock sumir e convoca o ensure VIVO (o
+# colar ELITE_EAC_CHILD veste a re-entrada: o pacman dele re-convoca
+# os hooks da casa e o ensure do hook vê o colar e não despacha de novo)
+set -u
+LOG=/var/log/elite-eac.log
+tlog() {
+    mkdir -p "${LOG%/*}" 2>/dev/null || true
+    printf '[%s] %s\n' "$(date '+%F %T')" "$1" >>"$LOG" 2>/dev/null || true
+}
+export ELITE_EAC_CHILD=1
+# A ESPERA HONESTA do db.lck (teto 300s — o kernel EAC é download
+# grande; mais que isso é rig travado: o worker SAI sem tocar, a
+# próxima dose re-tenta; NUNCA se força o banco)
+_i=0
+while [ -e /var/lib/pacman/db.lck ] && [ "$_i" -lt 300 ]; do
+    sleep 1
+    _i=$((_i + 1))
+done
+if [ -e /var/lib/pacman/db.lck ]; then
+    tlog "worker: db.lck ainda preso após 300s — sai sem tocar (a próxima dose re-tenta)"
+    exit 0
+fi
+exec /usr/local/bin/elite-eac --ensure
+EOEW
+        chmod 700 /run/elite-eac-worker.sh 2>/dev/null || true
+        if systemd-run --unit=elite-eac-veste --collect --quiet \
+              /bin/sh /run/elite-eac-worker.sh >/dev/null 2>&1; then
+            tlog "ensure: worker elite-eac-veste despachado (fora do processo ALPM — espera o db.lck e veste o traje)"
+            exit 0
+        fi
+        tlog "ensure: systemd-run recusado — o traje veste na próxima dose (best-effort)"
+        exit 0
+    fi
+    tlog "ensure: /run indisponível para o worker — o traje veste na próxima dose (best-effort)"
+    exit 0
+fi
+
+say "1/3 · a plataforma EAC (os pacotes assinados pela CachyOS-EAC)"
+if [ "${#_faltam[@]}" -gt 0 ]; then
+    # o pacman decide a rede: sem espelho vivo ele nomeia o réu e a
+    # dose seguinte re-tenta (best-effort de verdade, nunca trava a transação)
+    if pacman -S --needed --noconfirm "${_faltam[@]}"; then
+        tlog "pacotes EAC instalados: ${_faltam[*]}"
+    else
+        warn "o pacman não conseguiu instalar: ${_faltam[*]}"
+        warn "sem rede/espelho agora? a próxima dose re-tenta sozinha (best-effort)."
+        exit 0
+    fi
+fi
+unset _faltam
+
+say "2/3 · a entrada de boot (eac-setup — o assistente oficial)"
+if entrada_eac_viva; then
+    echo "    a entrada EAC já vive no ESP (o eac-setup não re-roda — idempotente)"
+elif command -v eac-setup >/dev/null 2>&1; then
+    # o assistente lê TPM/IOMMU/SB e materializa as entradas; com o
+    # stdin fechado e o timeout da casa ele NUNCA pendura a transação —
+    # o que faltar de firmware ele APONTA (a pendência vira voz no
+    # --status, a BIOS é o gesto do dono)
+    if timeout 180 eac-setup </dev/null; then
+        tlog "eac-setup concluído (entrada EAC materializada)"
+    else
+        _rc=$?
+        warn "o eac-setup saiu com rc=$_rc — o papel dele acima nomeia o réu"
+        warn "(TPM/IOMMU/Setup Mode são firmware: o --status traduz o que falta)"
+        tlog "eac-setup rc=$_rc (pendência de firmware nomeada — best-effort)"
+        exit 0
+    fi
+else
+    warn "eac-setup ausente (o linux-cachyos-eac o entrega — a dose seguinte veste)"
+    exit 0
+fi
+
+say "3/3 · a prova (a entrada vista pelo olho da casa)"
+if entrada_eac_viva; then
+    say "CONCLUÍDO. O traje EAC vive: boot pela entrada EAC = Fortnite/EAC pronto."
+    [ "$tpm_vivo" -ne 1 ] && warn "falta a BIOS: TPM 2.0 (fTPM/PTT) — o EAC Linux v2 exige o measured boot."
+    tlog "ensure concluído: entrada EAC viva"
+    exit 0
+else
+    warn "a entrada ainda não aparece no ESP — rode elite-eac --status (o réu é nomeado lá)."
+    tlog "ensure: entrada não materializada (pendência nomeada)"
+    exit 0
+fi

@@ -1,6 +1,6 @@
 # Secure Boot & Gaming — o guia direto da casa (F16)
 
-> **Versão**: 1.0-135 (Frente 16) · **Doc**: `/usr/local/share/elite/docs/SECUREBOOT-GAMING.md`
+> **Versão**: 1.0-141 (Frente 16 + F21) · **Doc**: `/usr/local/share/elite/docs/SECUREBOOT-GAMING.md`
 > **Fonte**: wiki CachyOS (Secure Boot Setup + Easy Anti-Cheat Linux v2), Bazzite,
 > Fedora/Ubuntu (shim-signed), Arch Wiki (sbctl/gnome-keyring) — sintetizadas
 > para a experiência mais direta possível, **sem pacote, atalho ou regra
@@ -105,7 +105,7 @@ O `gamescope` é uma nested compositor session — janela no labwc com o jogo
 dentro (scaling/sharpness/limite de FPS). O `gamemode` já está integrado ao
 `craft-game` da casa (o toggle do menu liga/desliga o modo jogo).
 
-## 6. EAC Linux v2 — o que a base entrega e o caminho estrito
+## 6. EAC Linux v2 — o traje que veste sozinho (F21 · 1.0-141)
 
 A base F16 entrega **tudo que é plataforma**: Secure Boot com chaves suas +
 Microsoft, TPM 2.0 (measured boot), lockdown de integridade, módulos com
@@ -113,19 +113,36 @@ assinatura exigida, `max_map_count`/userns, Vulkan, Secret Service.
 
 O **EAC Linux v2** (a geração nova do Easy Anti-Cheat) é mais estrito: exige
 **kernel assinado por chave que a Epic confia** (Microsoft/fedora/CachyOS-EAC
-— chave própria de `sbctl` não entra na lista dele). O caminho completo e
-suportado na base CachyOS já mora no seu sistema (o `cachyos-settings` traz o
-assistente):
+— chave própria de `sbctl` não entra na lista dele). **Este traje agora veste
+sozinho** (F21 — o manual de quatro comandos de era morreu):
 
-```sh
-sudo pacman -S linux-cachyos-eac systemd-boot-cachyos-signed cachyos-eac-signing-key
-sudo eac-setup          # o assistente oficial (TPM/IOMMU/SB → entradas de boot)
-sudo eac-setup boot     # reinicia UMA vez na entrada EAC (só para jogar)
-```
+| Gatilho | O que acontece | Quando |
+|---|---|---|
+| **A dose** (`elite-post-upgrade`) | `elite-eac --ensure`: instala `linux-cachyos-eac` + `systemd-boot-cachyos-signed` + `cachyos-eac-signing-key` (se faltarem) e roda o `eac-setup` oficial | todo `pacman -Syu` |
+| **O launcher entra** (`elite-eac-launcher.hook`) | o mesmo `--ensure` dispara na MESMA transação que instala Steam/Heroic/Lutris | `pacman -S steam` |
+| **Sem launcher** | o ensure **cala** (nada de kernel dedicado em máquina sem jogo) | sempre |
 
-É um **kernel dedicado com entrada de boot própria** — o boot normal da casa
-não muda em nada. Os requisitos de firmware são os mesmos do §2 (TPM + IOMMU
-ligados).
+O desenho respeita a **lei da frente 16**: nenhum material criptográfico do
+firmware é criado ou alterado (as chaves suas seguem no gesto explícito do
+`elite-secureboot`) — o traje EAC é **pacote + entrada de boot própria**
+(systemd-boot assinado pela CachyOS-EAC, coexistindo com o GRUB da casa no
+menu do firmware). O `eac-setup boot` (o reboot **para** a entrada EAC)
+**nunca corre sozinho**: bootar pelo kernel EAC é a escolha do momento de
+jogar, não da dose.
+
+**O que ainda é seu (e só seu):**
+1. **BIOS**: TPM 2.0 (fTPM/PTT) + IOMMU ligados — confira sem reiniciar:
+   `elite-eac --status` (o retrato read-only com cada peça e a pendência
+   nomeada; `elite-tune --status` mostra a linha `traje EAC v2` no bloco
+   boot & gaming);
+2. **Bootar pela entrada EAC** quando for jogar o título protegido (o menu
+   do firmware ou o próprio `sudo eac-setup boot`, se preferir o atalho) —
+   o boot normal da casa não muda em nada.
+
+Fluxo completo do jogador de Fortnite: instala o Steam (ou Heroic) → o hook
+veste o traje na mesma transação → liga TPM/IOMMU na BIOS uma vez → no dia
+do jogo, boot pela entrada EAC → Proton + EAC runtime Linux. **Zero comando
+manual de configuração.**
 
 ## 7. NVIDIA + Secure Boot no instalado (a nota honesta)
 
