@@ -544,20 +544,32 @@ EOF
   fi
 }
 
-ensure_amd_vulkan_env() { # as vars Vulkan/RADV da casa (E136 — só família AMD)
+ensure_amd_vulkan_env() { # as vars Vulkan/RADV da casa (E136 — só família AMD; F19 calibra o teto)
   # AMD_VULKAN_ICD=RADV: o ICD da casa Mesa (o firmware PRO driver NÃO
   # mora aqui — sem a var, um rig com ambos instalados podia cair no
   # errado). MESA_SHADER_CACHE_MAX_SIZE: o cache de shaders com teto
-  # GORDO (os jogos de 2026 comem o default 1G inteiro no primeiro boot;
-  # 2G segura a compilação sem recomeçar). RADV_PERFTEST: FORA por lei —
-  # as flags trocam de significado por geração de GPU (a 'segura' de
-  # ontem é a corruptora de hoje); quem quiser experimentar, exporta na
-  # sessão — a casa não carimba risco no /etc/environment.
+  # GORDO — F19 (1.0-138) recalibra 2G→12G: os jogos de 2026 comem o
+  # default 1G inteiro no PRIMEIRO boot e o 2G de era mal segurava a
+  # segunda partida (a recompilação perdida = stutter de shader no
+  # meio do jogo); 12G é a régua das referências de jogo dedicado (o
+  # teto é LIMITE, não reserva: o disco só gasta o que os shaders
+  # realmente ocuparem). RADV_PERFTEST: FORA por lei — as flags trocam
+  # de significado por geração de GPU (a 'segura' de ontem é a
+  # corruptora de hoje; a gpl/aco de era já é default do Mesa moderno);
+  # quem quiser experimentar, exporta na sessão — a casa não carimba
+  # risco no /etc/environment.
   backup /etc/environment
-  for v in AMD_VULKAN_ICD=RADV MESA_SHADER_CACHE_MAX_SIZE=2G; do
+  # F19 — MIGRAÇÃO: o rig de era segura MESA_SHADER_CACHE_MAX_SIZE=2G;
+  # a chave SOBE para 12G (sed com a var antiga como âncora — a linha
+  # nova nasce da velha, zero chave duplicada no arquivo).
+  if (( ! DRY )) && grep -q '^MESA_SHADER_CACHE_MAX_SIZE=2G$' /etc/environment 2>/dev/null; then
+    sed -i 's|^MESA_SHADER_CACHE_MAX_SIZE=2G$|MESA_SHADER_CACHE_MAX_SIZE=12G|' /etc/environment 2>/dev/null \
+      && say "AMD: MESA_SHADER_CACHE_MAX_SIZE 2G → 12G no /etc/environment (o teto de shader da F19 — o rig de era migra)"
+  fi
+  for v in AMD_VULKAN_ICD=RADV MESA_SHADER_CACHE_MAX_SIZE=12G; do
     (( DRY )) || grep -qxF "$v" /etc/environment 2>/dev/null || echo "$v" >> /etc/environment
   done
-  say "AMD: AMD_VULKAN_ICD=RADV + cache de shaders 2G no /etc/environment (o RADV_PERFTEST fica NA MÃO do dono — a casa não carimba risco)"
+  say "AMD: AMD_VULKAN_ICD=RADV + cache de shaders 12G no /etc/environment (o RADV_PERFTEST fica NA MÃO do dono — a casa não carimba risco)"
 }
 
 ensure_kernel_modernos() { # ntsync + sensores + scx-lavd (E136 — PARTE 2/2) — $1 = iso | graft
@@ -1656,12 +1668,15 @@ E70CODE
       fi
     fi
     # 8b. ELECTRON_OZONE_PLATFORM_HINT no environment (Electron ≥28/AppImage)
+    #     F19: o valor veste wayland (a lei E132 de era — o 'auto' podia
+    #     escolher x11; o mestre do skel crava wayland desde então e o
+    #     bloco legado seguia cravando auto — o fóssil morre aqui)
     ENVF="$h/.config/labwc/environment"
     if [[ -f "$ENVF" ]] && ! grep -q '^ELECTRON_OZONE_PLATFORM_HINT=' "$ENVF" 2>/dev/null; then
-      say "Sessão ($u): ELECTRON_OZONE_PLATFORM_HINT=auto → environment (Electron nasce Wayland)"
+      say "Sessão ($u): ELECTRON_OZONE_PLATFORM_HINT=wayland → environment (todo Electron ≥28 nasce Wayland determinístico)"
       if (( ! DRY )); then
         backup "$ENVF"
-        printf '\n# E70 — A MOLDURA ÚNICA: todo Electron (AppImage incluído) nasce\n# Wayland nativo — o compositor decora, a moldura é UMA.\nELECTRON_OZONE_PLATFORM_HINT=auto\n' >> "$ENVF"
+        printf '\n# E70 — A MOLDURA ÚNICA: todo Electron (AppImage incluído) nasce\n# Wayland nativo — o compositor decora, a moldura é UMA.\n# (F19: o hint veste wayland — o auto de era podia cair no x11)\nELECTRON_OZONE_PLATFORM_HINT=wayland\n' >> "$ENVF"
         chown "$(stat -c '%U:%G' "$h")" "$ENVF" 2>/dev/null || true
       fi
     fi
@@ -1738,6 +1753,37 @@ E70DARK
         printf '\n# E74 — FASE 2: a moldura ÚNICA alcança o GTK3. O hint oficial\n# fecha a porta que a negociação xdg-decoration não fecha; GTK4/\n# libadwaita ignora o hint (CSD-nato, realidade do protocolo — a regra\n# universal do craft-rice segue sendo a lei geral).\nGTK_CSD=0\n' >> "$ENVF"
         chown "$(stat -c '%U:%G' "$h")" "$ENVF" 2>/dev/null || true
       fi
+    fi
+    # 8f. F19 (1.0-138) — O RUNTIME DE JOGO NA SESSÃO: o par Proton/SDL
+    #     chega ao environment VIVO (o skel veste o BLOCO 5 nas ISOs novas;
+    #     os rigs de era ganham aqui — a mesma escola 8b/8e: append
+    #     idempotente por chave, backup único, chown do dono). O
+    #     ELECTRON_OZONE auto→wayland de rigs que vestiram o 8b de ERA
+    #     migra junto (a lei E132 na carne, não só no papel).
+    if [[ -f "$ENVF" ]]; then
+      _f19_fez=0
+      if grep -q '^ELECTRON_OZONE_PLATFORM_HINT=auto$' "$ENVF" 2>/dev/null; then
+        say "Sessão ($u): ELECTRON_OZONE_PLATFORM_HINT auto → wayland (a lei E132 veste o rig de era)"
+        if (( ! DRY )); then
+          backup "$ENVF"
+          sed -i 's|^ELECTRON_OZONE_PLATFORM_HINT=auto$|ELECTRON_OZONE_PLATFORM_HINT=wayland|' "$ENVF" 2>/dev/null \
+            && _f19_fez=1
+        fi
+      fi
+      for _f19v in 'PROTON_ENABLE_WAYLAND=1' 'PROTON_USE_NTSYNC=1' 'SDL_VIDEODRIVER=wayland,x11'; do
+        if ! grep -q "^${_f19v%%=*}=" "$ENVF" 2>/dev/null; then
+          say "Sessão ($u): $_f19v → environment (o runtime de jogo da F19)"
+          if (( ! DRY )); then
+            ((_f19_fez)) || backup "$ENVF"
+            printf '\n# F19 — O RUNTIME DE JOGO: Proton wayland misto + ntsync nativo\n# (módulo no boot, /dev/ntsync 0666) + SDL wayland-first com x11 de queda.\n%s\n' "$_f19v" >> "$ENVF"
+            _f19_fez=1
+          fi
+        fi
+      done
+      if (( _f19_fez )) && (( ! DRY )); then
+        chown "$(stat -c '%U:%G' "$h")" "$ENVF" 2>/dev/null || true
+      fi
+      unset _f19v _f19_fez
     fi
   done
 else

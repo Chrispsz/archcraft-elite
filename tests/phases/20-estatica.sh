@@ -56,6 +56,36 @@ file_has "rc.xml: W-S-b é o blueman-manager (a tela dedicada)" "$AIROOTFS/etc/s
 file_has "rc.xml: o mixer é o pwvucontrol" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'pwvucontrol'
 file_has "rc.xml: o editor é o gnome-text-editor" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'gnome-text-editor'
 file_hasnt "rc.xml: o mousepad legado não volta" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'mousepad'
+# F19 (1.0-138) — O CORE DO COMPOSITOR VESTE O JOGO: adaptiveSync e
+# allowTearing em fullscreen (VRR/FreeSync LIGADO só na janela em tela
+# cheia — o desktop segue em refresh fixo sem flicker de VRR em cena
+# estática; o tearing SÓ na tela cheia que PEDE via wp-tearing-control —
+# o desktop segue tear-free). O <keyboard> segue INTOCÁVEL nesta frente
+# (a fronteira com a irmã).
+file_has "rc.xml F19: o VRR veste fullscreen (labwc-config(5) §CORE — o desktop em refresh fixo, o jogo no refresh variável)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<adaptiveSync>fullscreen</adaptiveSync>'
+file_has "rc.xml F19: o tearing veste fullscreen (wp-tearing-control-v1 — só a tela cheia que pede)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<allowTearing>fullscreen</allowTearing>'
+file_hasnt "rc.xml F19: o adaptiveSync auto de era não volta" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<adaptiveSync>auto'
+file_hasnt "rc.xml F19: o allowTearing no de era não volta" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<allowTearing>no<'
+file_has "rc.xml F19: a rede de fósseis do rice ganha o pré-F19 (1e692f2a — quem segura a velha renova)" "elite/airootfs/usr/local/bin/craft-rice" '1e692f2ab58c39841169b594e7502ebb8e47386ce959ed770b04c4635cd9ecce'
+# F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
+# Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
+# wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
+# do Bloco 3 (determinística da casa vence o template genérico).
+file_has "environment F19: a versão v2.4.0 (o BLOCO 5 nasce)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'v2.4.0'
+file_has "environment F19: PROTON_ENABLE_WAYLAND=1 (o modo MISTO — nada forçado)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'PROTON_ENABLE_WAYLAND=1'
+file_has "environment F19: PROTON_USE_NTSYNC=1 (o ntsync do kernel 6.14+ — módulo no boot, /dev 0666)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'PROTON_USE_NTSYNC=1'
+file_has "environment F19: SDL_VIDEODRIVER wayland-first com x11 de queda (o SDL2 de fábrica é x11-first)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'SDL_VIDEODRIVER=wayland,x11'
+file_has "environment F19: o bloco de entrega pros rigs vivos existe (8f — a mesma escola 8b/8e)" "elite/airootfs/usr/local/bin/elite-tune" '8f. F19 (1.0-138)'
+file_has "tune F19: o 8b legado crava wayland (o fóssil auto morre — a lei E132 na mão do entregador)" "elite/airootfs/usr/local/bin/elite-tune" 'ELECTRON_OZONE_PLATFORM_HINT=wayland'
+file_hasnt "tune F19: o 8b de era não grava auto em rig novo (o printf-format fóssil morre)" "elite/airootfs/usr/local/bin/elite-tune" 'ELECTRON_OZONE_PLATFORM_HINT=auto\\n'
+file_has "tune F19: o cache de shader veste 12G (o 2G de era mal segurava a segunda partida)" "elite/airootfs/usr/local/bin/elite-tune" 'MESA_SHADER_CACHE_MAX_SIZE=12G'
+file_has "tune F19: a migração 2G→12G dos rigs de era (sed ancorado — zero chave duplicada)" "elite/airootfs/usr/local/bin/elite-tune" 'MESA_SHADER_CACHE_MAX_SIZE=2G$'
+# F19 — O FÓSSIL DO REGEN: o post-upgrade não replanta o
+# vm.max_map_count=2147483642 (a chave é do 99-elite-gaming.conf desde
+# a F16 — um dono por chave; o regen só atingia rigs velhos e mentia a
+# lei em cada passada)
+file_has "post-upgrade F19: o regen aponta o dono novo do max_map_count (o comentário-âncora)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'vm.max_map_count: MUDOU DE CASA (F16'
+file_hasnt "post-upgrade F19: o fóssil 2147483642 do regen não volta" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'vm.max_map_count = 2147483642'
 file_has "autostart: o orquestrador ÚNICO é o elite-daemon session" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'elite-daemon session'
 file_hasnt "autostart: o craft-bars não volta (a cola sh morreu)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'craft-bars &'
 file_hasnt "autostart: nenhuma spawn direta de waybar" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'waybar &'
@@ -492,7 +522,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 137 (elite-system 1.0-137 F16.1 — a cura da triagem do dump-total-135: o overwrite do cursor default, o par xorg fora do debloat com fallback 1-a-1, o doctor do kernel 7.x, o craft-dump sem mentira, o cluster do keyring com a E134 aposentada, o paccache.service.d, o limiar de RAM do clean e a cova dos fósseis — lei E41 no MESMO commit; o 136 é da F18 da irmã)" "$BS" 'pkgrel=137'
+file_has "build.sh: o pkgrel da dose é 138 (elite-system 1.0-138 F19 — o core do compositor veste o par fullscreen (VRR/tearing só em tela cheia), o BLOCO 5 do environment (Proton wayland misto + ntsync + SDL wayland-first), o 8f do tune entregando aos rigs vivos, o cache RADV 12G com migração e o fóssil 2147483642 do regen aposentado — lei E41 no MESMO commit; o 137 é da F16.1)" "$BS" 'pkgrel=138'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -2513,7 +2543,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F15→F16→F16.1: o pkgrel da dose acompanha a frente (136→137 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=137'
+file_has "build F19: o pkgrel da dose acompanha a frente (137→138 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=138'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2602,7 +2632,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F15→F16→F16.1: o pkgrel da dose acompanha a frente (136→137 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=137'
+file_has "build F19: o pkgrel da dose acompanha a frente (137→138 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=138'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'

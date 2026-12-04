@@ -3865,7 +3865,17 @@ pkgver=1.0
 #      fora da árvore, a regra polkit do gamemode e o craft-fix-keys
 #      com --needed + selo de 24h. O pkgrel 136→137 NO MESMO COMMIT
 #      (lei E41 — o 136 é da dose da irmã F18).
-pkgrel=137
+# F19 (1.0-138) — a frente de sistema/performance: o <core> do labwc
+#      veste o par fullscreen (adaptiveSync VRR só em tela cheia +
+#      allowTearing pelo wp-tearing-control), o BLOCO 5 do environment
+#      (PROTON_ENABLE_WAYLAND misto + PROTON_USE_NTSYNC + SDL wayland-
+#      first com x11 de queda), o 8f do tune entrega o trio aos rigs
+#      vivos (e o 8b legado veste wayland — o fóssil auto morre), o
+#      cache de shader RADV 2G→12G com migração, o fóssil 2147483642 do
+#      regen do post-upgrade aposenta (a chave é do gaming.conf da F16)
+#      e a rede de fósseis do rice ganha o pré-F19. O pkgrel 137→138
+#      NO MESMO COMMIT (lei E41).
+pkgrel=138
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

@@ -1,4 +1,4 @@
-# Archcraft ELITE · ambiente da sessão labwc (v2.3.5)
+# Archcraft ELITE · ambiente da sessão labwc (v2.4.0)
 # ─────────────────────────────────────────────────────────────────────────
 # v2.3.5 — ÍCONES DE FLATPAK (relato do dono: "instalei o Sober e ficou
 # sem ícone"): os .desktop e ícones de flatpaks de sistema vivem em
@@ -54,9 +54,10 @@ GTK_CSD=0
 #   · MOZ_ENABLE_WAYLAND — o Firefox-family (quando hospedar um) nativo;
 #   · ELECTRON_OZONE_PLATFORM_HINT=wayland — o hint DECIDE (era auto):
 #     todo Electron ≥28 nasce ozone-wayland determinístico — a ordem do
-#     Bloco 3 fecha o "auto" que podia escolher x11; o Chromium-family da
-#     casa já nasce nativo pelos flags (code-flags.conf:
-#     --ozone-platform=wayland; o hint E132 do dono de era, hoje no
+#     Bloco 3 fecha o "auto" que podia escolher x11 (o hint 'auto' de era
+#     E70 vive APENAS no bloco legado do elite-tune 8b, que a F19 também
+#     veste wayland); o Chromium-family da casa já nasce nativo pelos
+#     flags (code-flags.conf: --ozone-platform=wayland)
 #   · QT_WAYLAND_DISABLE_WINDOWDECORATION — a moldura ÚNICA E123 também
 #     no Qt: nenhuma janela desenha CSD próprio, o labwc manda na moldura.
 GDK_BACKEND=wayland
@@ -72,3 +73,39 @@ QT_QPA_PLATFORMTHEME=qt6ct
 QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 MOZ_ENABLE_WAYLAND=1
 ELECTRON_OZONE_PLATFORM_HINT=wayland
+
+# ── BLOCO 5 (1.0-138 · F19) — O RUNTIME DE JOGO NA SESSÃO ─────────────────
+# A frente de performance veste o par Proton/SDL (a mesa segue Wayland
+# nativa de ponta a ponta — o XWayland vira EXCEÇÃO pedida, nunca omissão):
+#   · PROTON_ENABLE_WAYLAND=1 — Proton ≥9 (modo MISTO): o driver wayland
+#     do Wine fica DISPONÍVEL — janela wayland onde o jogo suporta,
+#     XWayland onde não; nada é FORÇADO (o 'wayland' exclusivo é decisão
+#     do dono por jogo, na mão, nunca carimbo da casa);
+#   · PROTON_USE_NTSYNC=1 — a sincronização NATIVA de processo: o módulo
+#     ntsync sobe no boot (elite-ntsync.conf) e o /dev/ntsync nasce 0666
+#     (60-ntsync.rules — E136 PARTE 2/2 de sempre); o Proton que ENTENDE
+#     a var troca o esync/fsync emulado pelo kernel direto — o mais
+#     velho ignora a var e segue no futex (degradação honesta);
+#   · SDL_VIDEODRIVER=wayland,x11 — o SDL2 de fábrica PREFERE x11 quando
+#     WAYLAND_DISPLAY existe (a ordem interna dele é x11-first); a lista
+#     explícita vira wayland-first com x11 de queda: o jogo SDL nativo
+#     segue o frame clock do compositor no Hz nativo do painel e o app
+#     quebrado cai no XWayland em vez de morrer.
+# O Qt (wayland FIXO) e o Electron (hint=wayland) seguem as leis de era
+# do Bloco 3: a determinística da casa vence o template genérico de
+# fallback — o x11 de reserva mora SÓ onde o toolkit não negocia (SDL)
+# ou onde o jogo decide por conta própria (Proton misto).
+PROTON_ENABLE_WAYLAND=1
+PROTON_USE_NTSYNC=1
+SDL_VIDEODRIVER=wayland,x11
+# ── F19 · A AVALIAÇÃO DO WLR_RENDERER=vulkan (o veredito: NÃO cravar) ──────
+# O wlroots moderno tem renderer Vulkan experimental — mas o
+# WLR_RENDERER=vulkan NO environment é CARIMBO SEM REDE: a var não tem
+# fallback condicional (ou o renderer compila e vive, ou o labwc morre
+# na sessão — tela preta no login de quem atualizar num stack sem o
+# suporte). O ganho real de frame pacing da casa mora em outro lugar:
+# o gles2 de sempre já faz DIRECT SCANOUT (a janela em tela cheia que
+# cobre o output pinta direto no buffer da GPU — zero cópia no
+# compositor), e o VRR/tearing do <core> agem no NÍVEL DO OUTPUT,
+# independente do renderer. Quando o renderer Vulkan virar default
+# upstream SEM risco de sessão, a chave entra aqui com festa.

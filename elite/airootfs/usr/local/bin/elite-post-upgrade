@@ -167,12 +167,18 @@ if [ "$_mib" -gt 0 ] 2>/dev/null; then
     _tem_sw="$(sed -n 's/^vm\.swappiness *= *//p' /etc/sysctl.d/99-elite-performance.conf 2>/dev/null | tail -1)"
     if [ "$_tem_chave" = velhas ]; then
         cp -p /etc/sysctl.d/99-elite-performance.conf "/etc/sysctl.d/99-elite-performance.conf.bak-e137-$(date +%s)" 2>/dev/null || true
+        # F19 (1.0-138) — O FÓSSIL 2147483642 MORRE AQUI: a chave do
+        # max_map_count MUDOU DE DONO na F16 (o 99-elite-gaming.conf com
+        # 1048576 das referências EAC — um dono por chave); o regen de era
+        # replantava o número velho SOB o dono novo em toda passada de rig
+        # antigo (a ordem lexical salvava o boot, o arquivo mentia a lei).
         printf '%s\n' \
             "# ── ELITE: performance consolidado (E137 — regenerado pelo post_upgrade; a ordem PROMPT 3: swappiness 180 com zram zstd + MGLRU)" \
             "vm.swappiness = 180" \
             "vm.vfs_cache_pressure = 50" \
             "vm.page_lock_unfairness = 1" \
-            "vm.max_map_count = 2147483642" \
+            "# vm.max_map_count: MUDOU DE CASA (F16 · 1.0-135) — mora no" \
+            "# 99-elite-gaming.conf (um dono por chave, o valor 1048576)" \
             "kernel.sched_autogroup_enabled = 1" \
             "vm.page-cluster = 0" \
             "vm.watermark_boost_factor = 0" \
@@ -181,7 +187,7 @@ if [ "$_mib" -gt 0 ] 2>/dev/null; then
             "vm.dirty_ratio = 10" \
             "vm.compaction_proactiveness = 0" \
             > /etc/sysctl.d/99-elite-performance.conf 2>/dev/null \
-            && tlog "sysctl: 99-elite-performance.conf REGENERADO com a lei E137 (RAM ${_mib} MiB → swappiness 180 + dirty 5/10 + compaction 0)"
+            && tlog "sysctl: 99-elite-performance.conf REGENERADO com a lei E137 (RAM ${_mib} MiB → swappiness 180 + dirty 5/10 + compaction 0; o max_map_count NÃO nasce aqui — o dono é o 99-elite-gaming.conf da F16, fóssil 2147483642 aposentado pela F19)"
     elif [ "$_tem_sw" != "$_sw" ]; then
         sed -i "s/^vm\.swappiness *=.*/vm.swappiness = 180/" /etc/sysctl.d/99-elite-performance.conf 2>/dev/null \
             && tlog "sysctl: swappiness recalibrado → 180 (a ordem PROMPT 3 na dose — o drift do 30-zram.rules do vendor morre pela regra 81 da casa)"

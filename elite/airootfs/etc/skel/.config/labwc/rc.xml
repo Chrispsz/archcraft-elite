@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.4) · E123 (entregue por craft-rice)
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.5) · E123 (entregue por craft-rice)
 
   ══════════════════════════════════════════════════════════════════════════
   DERIVADO DO ARQUIVO OFICIAL DO CRIADOR DO ARCHCRAFT
@@ -52,6 +52,11 @@
       rápidos de sistema nascem no CENTRO da tela, nunca colados no canto
       (0,0)) e o XF86AudioMicMute ganha linha no papel (o atalho já vivia
       no corpo — o SCRIPTS.md e este cabeçalho dizem a mesma língua)
+    · F19 (1.0-138) — v1.5: O CORE DO JOGO: <adaptiveSync> e <allowTearing>
+      vestem fullscreen (VRR/FreeSync da RX 7600 LIGADO só na janela em
+      tela cheia — o desktop segue em refresh fixo, sem flicker de VRR
+      em cena estática; o tearing SÓ na tela cheia que PEDE via
+      wp-tearing-control — o desktop segue tear-free por lei)
     · BLOCO 3 (1.0-98) — A SESSÃO COSMIC: o arraste magnético nasce de
       VERDADE (o range da v1.6 era lido como atributo e o parser espera
       CONTEÚDO — range 0 = snap de arraste morto no rig); quadrantes em
@@ -85,10 +90,28 @@
          windowRules. -->
     <!-- Gaps entre janelas/bordas (novo no labwc vs Openbox do criador) -->
     <gap>10</gap>
-    <!-- VRR/FreeSync quando o monitor suportar (RX 7600 + FreeSync) -->
-    <adaptiveSync>auto</adaptiveSync>
-    <!-- Para gaming competitivo: "yes" libera tearing imediato (com VRR fica imperceptível) -->
-    <allowTearing>no</allowTearing>
+    <!-- F19 (1.0-138) — O VRR DA JANELA CERTA: 'fullscreen' (labwc-config(5)
+         §CORE, valores never|always|fullscreen) liga o adaptive sync da
+         RX 7600 + FreeSync SÓ quando uma janela está em tela cheia — o
+         frame pacing do jogo segue o refresh variável do painel (o ritmo
+         do render vira o ritmo do scanout); o DESKTOP segue em refresh
+         FIXO: VRR em cena estática/janela é a fonte clássica de flicker
+         no idle e nos menus escuros (a troca de taxa muda o comportamento
+         do painel em superfícies paradas). O 'auto' de era ligava quando
+         o output suportava — em QUALQUER cena; 'fullscreen' é a régua
+         CachyOS/SteamOS: desktop estável + VRR no jogo, sem artefato. -->
+    <adaptiveSync>fullscreen</adaptiveSync>
+    <!-- F19 (1.0-138) — O TEARING DO JOGADOR, NÃO DO DESKTOP: 'fullscreen'
+         aceita o pedido de tearing (wp-tearing-control-v1) APENAS da
+         janela em tela cheia que PEDE immediate flips (o jogo competitivo
+         que quer latência mínima pede via hint — o Proton/SDL moderno
+         sabem pedir). Desktop e janelas comuns seguem tear-free/vsync:
+         'yes' de era estenderia o tearing a CENA inteira (uma janela
+         parcial pedindo tearing = o compositor cede na saída toda);
+         'no' negava ao jogo o hint que ele pediu. Com o VRR fullscreen
+         acima o tearing raramente ENGAJA — fica de reserva para o caso
+         limite (tela cheia que pede tearing e o painel NÃO suporta VRR). -->
+    <allowTearing>fullscreen</allowTearing>
   </core>
 
   <placement>
