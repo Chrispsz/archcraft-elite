@@ -20,6 +20,13 @@
 #          incondicional vendia como instalado o que o pacman não baixou).
 #          O eco do plano (  $ pacman …) passa a existir TAMBÉM no modo
 #          real do pacman_s — o rc real não pode custar a linha do plano.
+#        · POL 04-12 (as leis de sempre vestindo o resto do corpo): o
+#          --dry-run é SECO no corpo INTEIRO do apply_grub_tokens — os 4
+#          seds/printf do grub vestem run()/guard (o dry não grava nada,
+#          nem backup — v4.4) e as 2 masks do interativo vestem o run()
+#          do espelho firstboot; o lactd do enxerto interativo veste o
+#          gate E126 (LACT é família AMD — o daemon não acorda onde não
+#          tem o que fazer). A suíte crava os DOIS caminhos.
 #
 #  v4.8 (v2.3.4 — FIM DO INSTALADOR NO INSTALADO): o unpackfs copia o root
 #        do LIVE inteiro p/ o disco — o Calamares e o atalho "Instalar o
@@ -325,9 +332,13 @@ apply_grub_tokens() { # tokens de kernel + grub-mkconfig ([4] firstboot / [3] in
   if [[ -f /etc/default/grub && "$_to_atual" != "2" ]]; then
     backup /etc/default/grub
     if [[ -n "$_to_atual" ]]; then
-      sed -i -E 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=2/' /etc/default/grub
+      run sed -i -E 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=2/' /etc/default/grub
     else
-      printf 'GRUB_TIMEOUT=2\n' >> /etc/default/grub
+      # POL 04-12: o `run printf … >> f` redirecionaria o ECO do plano
+      # junto (o stdout do run inteiro desce pro arquivo) — a ramificação
+      # do seco aqui é o guard explícito (a forma (( DRY )) || … da casa).
+      echo "  ${B}\$${N} printf 'GRUB_TIMEOUT=2' >> /etc/default/grub"
+      (( DRY )) || printf 'GRUB_TIMEOUT=2\n' >> /etc/default/grub
     fi
     _mudou=1
     say "grub: GRUB_TIMEOUT=2 (o loader de 10s de era prendia 5,184s do boot — E190)"
@@ -349,7 +360,7 @@ apply_grub_tokens() { # tokens de kernel + grub-mkconfig ([4] firstboot / [3] in
         _vnorm="${_cmdq#*=}"; _vnorm="${_vnorm#\'}"; _vnorm="${_vnorm%\'}"
         [[ -n "$_vnorm" ]] || _vnorm="quiet"
         backup /etc/default/grub
-        sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${_vnorm}\"|" /etc/default/grub
+        run sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${_vnorm}\"|" /etc/default/grub
         _mudou=1
         say "grub: cmdline NORMALIZADA para aspas duplas (o fóssil de aspas simples do upstream A-4 impedia TODO sed da casa — 1.0-120 F1)"
         ;;
@@ -372,7 +383,7 @@ apply_grub_tokens() { # tokens de kernel + grub-mkconfig ([4] firstboot / [3] in
     _novo="${_novo% }"
     if [[ -n "$_novo" && "$_novo" != "$_valor" ]]; then
       backup /etc/default/grub
-      sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${_novo}\"|" /etc/default/grub
+      run sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${_novo}\"|" /etc/default/grub
       _mudou=1
       say "grub: cmdline DEDUPADA ('${_valor}' → '${_novo}' — o splash duplicado de era morre, E190)"
     fi
@@ -394,7 +405,7 @@ apply_grub_tokens() { # tokens de kernel + grub-mkconfig ([4] firstboot / [3] in
   # CONTRATO da suíte, não cópia de código) e o madvise entra no lugar.
   if grep -q 'transparent_hugepage=always' /etc/default/grub 2>/dev/null; then
     backup /etc/default/grub
-    sed -i -E 's/transparent_hugepage=always ?//g; s/  +/ /g; s/" "/"/' /etc/default/grub 2>/dev/null || true
+    run sed -i -E 's/transparent_hugepage=always ?//g; s/  +/ /g; s/" "/"/' /etc/default/grub 2>/dev/null || true
     _mudou=1
   fi
   ensure_cmdline_token /etc/default/grub transparent_hugepage=madvise && _mudou=1
@@ -1569,8 +1580,8 @@ run systemctl daemon-reload
 run systemctl start systemd-zram-setup@zram0.service || true
 
 write_elite_sysctl   # E37: a lei única (era cópia literal do bloco do firstboot)
-systemctl mask NetworkManager-wait-online.service >/dev/null 2>&1 || true
-systemctl mask systemd-time-wait-sync.service >/dev/null 2>&1 || true
+run systemctl mask NetworkManager-wait-online.service 2>/dev/null || true
+run systemctl mask systemd-time-wait-sync.service 2>/dev/null || true
 say "boot: wait-online + time-wait-sync MASCARADOS (o userspace não espera rede — E132)"
 
 # E74 — Fase 5 do protocolo: a matemática de RAM virou lei própria (o
@@ -1615,7 +1626,17 @@ pacman_s gamemode lib32-gamemode gamescope \
 # (findmnt decide; guard do snapper por SAÍDA — D6/E33; timer do E32).
 # O 'mesmo bloco do firstboot' deixou de ser promessa: é a MESMA FUNÇÃO.
 ensure_btrfs_stack
-run systemctl enable --now lactd.service 2>/dev/null || true
+# E126 INTERATIVO — o gate do firstboot veste o enxerto (a MESMA lei nos
+# DOIS caminhos: revisar um caminho É revisar o outro, E37). LACT é o
+# painel da família AMD — em NVIDIA/Intel o daemon não tem o que fazer e
+# não acorda (o lado do PACOTE fica no papel: o interativo não tem a
+# auto-limpeza do firstboot que já remove o lact do rig alheio).
+if [ "${VENDOR:-}" = "amd" ]; then
+  run systemctl enable --now lactd.service 2>/dev/null || true
+else
+  run systemctl disable lactd.service 2>/dev/null || true
+  say "GPU ${VENDOR:-desconhecida}: lactd desligado (o LACT é o painel da família AMD — o item do dono)"
+fi
 
 # ── [7] Shader cache NVIDIA ─────────────────────────────────────────
 if [[ "$VENDOR" == "nvidia" ]]; then

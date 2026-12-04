@@ -86,6 +86,23 @@ file_has "tune F19: a migração 2G→12G dos rigs de era (sed ancorado — zero
 # lei em cada passada)
 file_has "post-upgrade F19: o regen aponta o dono novo do max_map_count (o comentário-âncora)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'vm.max_map_count: MUDOU DE CASA (F16'
 file_hasnt "post-upgrade F19: o fóssil 2147483642 do regen não volta" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'vm.max_map_count = 2147483642'
+# POL 04-12 (área 2 · elite-tune) — O SECO VESTE O SECO E O GATE E126
+# VESTE O ENXERTO: dry é seco no corpo INTEIRO do apply_grub_tokens (os
+# seds/printf do grub descem pelo run()/guard — o --dry-run não grava
+# nada) e as 2 masks do interativo vestem o run() do espelho firstboot;
+# o lactd do enxerto interativo ganha o gate de vendor (a MESMA lei nos
+# DOIS caminhos — revisar um caminho É revisar o outro, E37/E126).
+file_has "tune POL: o timeout do GRUB só desce pelo run (dry é seco no corpo do apply_grub_tokens)" "elite/airootfs/usr/local/bin/elite-tune" "run sed -i -E 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=2/' /etc/default/grub"
+file_has "tune POL: o printf do timeout veste o guard explícito (run+redirecionamento carregaria o eco do plano junto)" "elite/airootfs/usr/local/bin/elite-tune" "(( DRY )) || printf 'GRUB_TIMEOUT=2"
+file_has "tune POL: a normalização das aspas desce pelo run" "elite/airootfs/usr/local/bin/elite-tune" 'run sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${_vnorm}\"|'
+file_has "tune POL: a dedup do splash desce pelo run" "elite/airootfs/usr/local/bin/elite-tune" 'run sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${_novo}\"|'
+file_has "tune POL: a remoção do thp=always desce pelo run" "elite/airootfs/usr/local/bin/elite-tune" "run sed -i -E 's/transparent_hugepage=always"
+file_hasnt "tune POL: o sed NU do timeout não volta (o run é a porta do seco)" "elite/airootfs/usr/local/bin/elite-tune" "      sed -i -E 's/^GRUB_TIMEOUT="
+file_hasnt "tune POL: a mask NUA do interativo não volta (o espelho firstboot veste run)" "elite/airootfs/usr/local/bin/elite-tune" 'systemctl mask NetworkManager-wait-online.service >/dev/null'
+N_GATE="$(grep -cF 'if [ "${VENDOR:-}" = "amd" ]; then' "$AIROOTFS/usr/local/bin/elite-tune" 2>/dev/null || true)"
+if [ "$N_GATE" -ge 2 ]; then t_ok "tune POL: o gate E126 do lactd veste os DOIS caminhos (firstboot + enxerto interativo — $N_GATE ocorrências)"
+else t_fail "tune POL: o gate E126 do lactd veste os DOIS caminhos" "achado $N_GATE (< 2)"; fi
+file_has "tune POL: o gate interativo é o MESMO gate do firstboot (a MESMA lei nos DOIS caminhos)" "elite/airootfs/usr/local/bin/elite-tune" 'E126 INTERATIVO'
 file_has "autostart: o orquestrador ÚNICO é o elite-daemon session" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'elite-daemon session'
 file_hasnt "autostart: o craft-bars não volta (a cola sh morreu)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'craft-bars &'
 file_hasnt "autostart: nenhuma spawn direta de waybar" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'waybar &'
