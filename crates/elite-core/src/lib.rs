@@ -273,6 +273,16 @@ pub enum BusMsg {
     Workspace(WorkspaceInfo),
     /// o cliente diz quem é (o daemon nomeia no papel do dump)
     Hello { who: String },
+    /// F20 — O GERENCIADOR CENTRAL DE OVERLAYS NO FIO: um cliente abriu
+    /// um overlay de prioridade (menu de sessão/agenda/popover da top
+    /// bar/menu de contexto da dock) ou lançou uma janela EXTERNA
+    /// (pwvucontrol, blueman-manager…) — a publicação é retransmitida a
+    /// TODAS as superfícies da sessão e cada uma fecha os SEUS overlays
+    /// na hora (o `who` nomeia o autor: ninguém fecha o overlay que
+    /// ACABOU de abrir — o cross-dismiss de era engolia o próprio
+    /// clique de abertura). A hierarquia é rígida: sessão/agenda >
+    /// popovers/menu de contexto > gaveta de apps > janelas normais.
+    FechaOverlays { who: String },
     /// 2.0 — o veredito de um pedido do cliente (id do Req; ok = o
     /// comando foi ACEITO — o efeito mora no estado publicado a seguir)
     Ack { id: u32, ok: bool },

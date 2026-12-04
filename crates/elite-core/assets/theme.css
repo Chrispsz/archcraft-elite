@@ -141,6 +141,27 @@
   font-variant-numeric: tabular-nums;
 }
 #barbox #playerbtn image { color: @elite-accent-strong; }
+/* F20 — O TÍTULO/CAPA É BOTÃO PRÓPRIO (a diretriz do player da top bar:
+ * clicar no título foca a janela do reprodutor — o botão interno veste
+ * a pele CHATA do pill: zero moldura, zero fundo, o hover sutil acena
+ * que a porta existe sem gritar; o ícone de ação do pill segue
+ * Play/Pause no botão externo). */
+#barbox #playerbtn button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  outline: none;
+}
+#barbox #playerbtn button:hover { background: transparent; }
+#barbox #playerbtn button label {
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: @elite-text;
+}
+#barbox #playerbtn button label:hover { color: @elite-text-bright; }
 /* 1.0-110 T5 — A MICRO-ANIMAÇÃO DA PÍLULA (a diretriz: 140ms suaves
  * SÓ opacity/transform — zero layout thrash, GPU-friendly; a classe
  * .faixa-nova acorda NA TROCA de faixa e o timeout devolve: o pulso
@@ -310,12 +331,26 @@
  * (~1.6s) veste o MODO DE ARRASTE — a classe .arrastando acende a
  * borda mauve no ícone puxado e a pílula inteira pulsa devagar
  * (a classe .pulso alterna num intervalo do código, o transition
- * suaviza as duas bordas — o dono LÊ que a ordem está editável). */
+ * suaviza as duas bordas — o dono LÊ que a ordem está editável).
+ * F20 — O GESTO DE ARRASTE DE 6px/250ms E A CLASSE CANÔNICA .dragging:
+ * mover ≥6px com o botão segurado ARMA o modo na hora (a prensa de
+ * 1.6s de era cansava a mão) e o pin puxado veste a borda mauve
+ * SÓLIDA de 2px (#cba6f7 — o acento da casa); os VIZINHOS deslizam
+ * com a transição de 150ms (transform + margin — zero layout thrash:
+ * o reorder da pílula vira deslocamento suave, o dono VÊ o slot
+ * abrindo antes do ícone chegar). */
+#dockbox button { transition: transform 150ms ease, margin 150ms ease; }
 #dockbox button.arrastando {
   background: @elite-accent-fill;
   border: 1px solid @elite-accent-strong;
 }
 #dockbox button.arrastando image { color: @elite-text-bright; }
+#dockbox button.dragging {
+  background: @elite-accent-fill;
+  border: 2px solid #cba6f7;
+  box-shadow: 0 0 8px rgba(203, 166, 247, 0.35);
+}
+#dockbox button.dragging image { color: @elite-text-bright; }
 #dockbox.pulso {
   border-color: @elite-accent-strong;
   box-shadow: inset 0 0 0 1px @elite-accent;

@@ -343,7 +343,8 @@ pub enum EstadoRede {
 // ── 1.0-110 T1 — OS PARSERS nmcli DA BARRA MORRERAM COM O POLLER ──
 //      (enterro com voz): o `nmcli -t device status` da barra era o
 //      belt de 5s — o estado da rede agora é o PUSH do daemon
-//      (BusMsg::Network por evento do ConnMan, o judgamento puro
+//      (BusMsg::Network por evento do iwd + systemd-networkd — E200
+//      F2: a pilha nativa da casa; o julgamento puro
 //      mora no elite-daemon::network::julga_dispositivos). O
 
 // ── E195-b T1 — O MEIO SELECIONADO (a REDE INTELIGENTE da diretriz) ──

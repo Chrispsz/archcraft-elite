@@ -1042,13 +1042,16 @@ fn despertar() {
             .stderr(Stdio::null())
             .status();
         dispara("/usr/local/bin/craft-display", &["apply"]);
-        // E195 T2 — A REDE REAVALIADA NO ACORDAR SEM FORK (a ordem de
+        // E195 T2 → E200 F2 — A REDE REAVALIADA NO ACORDAR SEM FORK (a ordem de
         // sempre: "o estado de conectividade seja reavaliado SEM travar
         // o módulo da barra"): o fork nmcli de era morreu com o próprio
-        // NM — o ConnMan RE-VERIFICA o gateway dele NO DESPERTAR e o
-        // ServicesChanged que nasce do veredito acorda o ouvidor do
+        // NM — o stack iwd + systemd-networkd RE-VERIFICA os links NO
+        // DESPERTAR e os sinais (net.connman.iwd.State/networkd's
+        // PropertiesChanged) que nascem do veredito acordam o ouvidor do
         // daemon NO EVENTO (o censo novo publica o ícone no ciclo dele
-        // — zero fork, a fila é do D-Bus).
+        // — zero fork, a fila é do D-Bus). F20/E33: o comentário de era
+        // ainda anunciava 'o ConnMan RE-VERIFICA' — o ConnMan APOSENTOU
+        // na E200; quem re-verifica é a PILHA NATIVA da casa.
         // o lock de pé no acordar (o hyprlock vivo segue vivo; o morto
         // no sono renasce — a tela nunca acorda sem a trava)
         if !supervise::comm_vivo("hyprlock") {

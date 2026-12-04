@@ -115,15 +115,20 @@ const TICK_S: u64 = 5;
 /// é um idle POR QUADRO na ponte viva: zero cadência acordando a dock
 /// em idle — a mesma lei da barra).
 ///
-/// E140 — A TOLERÂNCIA DE ARRASTO: released a ≥5px do press é ARRASTO,
-/// não clique (a ordem do dono, Parte 2 do dossiê — a mesma lei da
-/// barra; o clique curto que o press×click duplicava nunca mais).
-const ARRASTO_PX: f64 = 5.0;
-/// F5 (1.0-124) — A PRENSÃO LONGA QUE ARMA O ARRASTE (1.6s: dentro da
-/// janela 1.5–2s da diretriz — o clique curto nunca vira arraste e a
-/// espera não cansa a mão; o botão já solto ou movido além da
-/// tolerância desarma o relógio antes de disparar).
-const ARRASTE_ARMA_MS: u64 = 1600;
+/// E140 → F20 — A TOLERÂNCIA DE ARRASTO: released a ≥6px do press é
+/// ARRASTO, não clique (a ordem do dono, Parte 2 do dossiê — a mesma
+/// lei da barra; F20 veste o limiar do GESTO DE ARRASTE: 6px de
+/// movimento com o botão segurado ARMA o modo na hora — a espera
+/// longa deixou de ser o único caminho). O clique curto que o
+/// press×click duplicava nunca mais.
+const ARRASTO_PX: f64 = 6.0;
+/// F5 (1.0-124) → F20 — A PRENSÃO LONGA QUE ARMA O ARRASTE (250ms:
+/// o limiar de movimento de 6px veste o CAMINHO PRINCIPAL — mover já
+/// arma; a prensa parada de 1.6s de era cansava a mão e o dono
+/// soltava antes; 250ms é o long-press de quem segura PARADO, o
+/// movimento arma sem esperar). O botão já solto ou movido além da
+/// tolerância desarma o relógio antes de disparar.
+const ARRASTE_ARMA_MS: u64 = 250;
 /// E71 — o guard do lançamento em voo (o vão até a janela mapear).
 const GUARD_S: f64 = 8.0;
 
@@ -174,6 +179,11 @@ enum Msg {
     /// MainContext::channel (provado no compilador da casa); o dreno
     /// de 50ms morreu com ele — a dock dorme até o fio/falar.
     Sinal(i32),
+    /// F20 — O FECHO CRUZADO CHEGOU PELO FIO: outra superfície abriu um
+    /// overlay de prioridade (sessão/agenda/popover) ou lançou janela
+    /// externa — o menu de contexto da dock desce NO MESMO idle (o
+    /// `who` do fio já excluiu o autor da própria mensagem).
+    FechaOverlays,
 }
 
 /// O alvo dos cliques de um botão: um app COM .desktop (pin/dinâmico)
@@ -247,6 +257,14 @@ struct State {
     /// que faltava na struct (a build do Canal esbarrava nele desde o
     /// E195 T4: os usos e o init nasceram, a declaração não).
     launching_falou: std::collections::HashSet<String>,
+    /// F20 — O LUTO DO LANÇADOR (a graça E101 de 3s que faltava): o
+    /// lançador morreu sem mapear e a janela pode nascer DEPOIS (o
+    /// app daemonizado de era logava 'morreu sem mapear' FALSO e o
+    /// guard liberava cedo demais — o clique seguinte abria a SEGUNDA
+    /// instância); a chave entra em LUTO com prazo: mapeou dentro dele
+    /// = aposentado em silêncio (o falso positivo morre), venceu o
+    /// prazo = o 'morreu sem mapear' de sempre, AGORA honesto.
+    luto: HashMap<String, Instant>,
     children: Vec<(std::process::Child, Option<String>)>,
     home: PathBuf,
     uid: u32,
@@ -488,6 +506,8 @@ fn build(app: &gtk::Application) {
         // E195 T4 — o GUARD FALA UMA VEZ POR VOO (a prova do dock.log:
         // 12x a mesma frase de 'lançamento em voo' — o papel não é spam)
         launching_falou: std::collections::HashSet::new(),
+        // F20 — o LUTO DO LANÇADOR (a graça E101 de 3s — o juízo do tick)
+        luto: HashMap::new(),
         bus: None,
         menu: craft_tools::MenuCamada::novo("craft-dock-menu"),
         children: Vec::new(),
@@ -632,6 +652,17 @@ fn bg_reader(sock_path: PathBuf) {
                     // CORRENTE no idle seguinte (classes, nunca remontagem)
                     elite_core::BusMsg::Workspace(w) => {
                         entrega(Msg::Mesa(w.current));
+                    }
+                    // F20 — O GERENCIADOR CENTRAL DE OVERLAYS NO FIO:
+                    // outra superfície abriu overlay prioritário (menu de
+                    // sessão/agenda/popover da top bar) ou lançou janela
+                    // externa — o menu de contexto da dock desce no idle
+                    // seguinte (o autor da mensagem já se excluiu no fio:
+                    // ninguém fecha o que ACABOU de abrir)
+                    elite_core::BusMsg::FechaOverlays { who } => {
+                        if who != "craft-dock-rs" {
+                            entrega(Msg::FechaOverlays);
+                        }
                     }
                     _ => {} // os estados dos outros domínios não são da dock
                 }
@@ -820,6 +851,36 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 _ => {}
             }
         }
+        // F20 — O FECHO CRUZADO DO BUS: outra superfície abriu overlay
+        // prioritário (menu de sessão/agenda/popover da top bar) ou
+        // lançou janela externa — o menu de contexto da dock desce NO
+        // MESMO idle (a hierarquia rígida: o degrau de cima manda)
+        Msg::FechaOverlays => {
+            let algum = {
+                let s = st.borrow();
+                let a = s.menu.aberto();
+                if a {
+                    s.menu.fecha();
+                }
+                a
+            };
+            if algum {
+                log("menu da dock desceu pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)");
+            }
+        }
+    }
+}
+
+/// F20 — O AVISO DE FECHO CRUZADO NO FIO (o gerenciador central de
+///      overlays na prática): a dock abriu o menu de contexto ou
+///      lançou uma janela externa — a publicação `FechaOverlays` é
+///      retransmitida pelo daemon a TODAS as superfícies e cada uma
+///      fecha os seus (o `who` livra o autor do próprio fecho).
+fn publica_fecha_overlays(st: &Rc<RefCell<State>>) {
+    if let Some(cli) = st.borrow().bus.clone() {
+        let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
+            who: "craft-dock-rs".into(),
+        });
     }
 }
 
@@ -871,6 +932,7 @@ fn poll_tick(st: &Rc<RefCell<State>>) {
                 .collect();
             for k in mapped {
                 s.launching.remove(&k);
+                s.luto.remove(&k); // F20 — o luto morre com o mapa (sem log dobrado)
                 log(&format!("guard aposentado: {k} mapeou — clique é foco imediato"));
             }
         }
@@ -879,6 +941,39 @@ fn poll_tick(st: &Rc<RefCell<State>>) {
         let now = Instant::now();
         s.launching
             .retain(|_k, t| now.duration_since(*t).as_secs_f64() < GUARD_S);
+        // F20 — O JULGAMENTO DO LUTO (a graça E101 de 3s): o lançador
+        // morreu sem mapear e a chave aguardava — mapeou no prazo = o
+        // guard aposenta em SILÊNCIO (o falso 'morreu sem mapear' de
+        // era morre); venceu o prazo = o libera com o log de sempre,
+        // AGORA honesto (nenhuma janela nasceu: o lançamento falhou
+        // de verdade). O toggle/minimização de janela JÁ MAPEADA nunca
+        // chega aqui (o clique de janela viva é pede_verbo, sem spawn
+        // — o luto distingue o LANÇAMENTO novo do toggle de sempre).
+        if !s.luto.is_empty() {
+            let agora = Instant::now();
+            let prontos: Vec<String> = s
+                .luto
+                .iter()
+                .filter(|(k, prazo)| agora >= **prazo || sock::key_mapped(&s.snap, *k))
+                .map(|(k, _)| (*k).clone())
+                .collect();
+            for k in prontos {
+                s.luto.remove(&k);
+                if sock::key_mapped(&s.snap, &k) {
+                    s.launching.remove(&k);
+                    s.launching_falou.remove(&k);
+                    log(&format!(
+                        "guard aposentado: {k} mapeou NO LUTO E101 (o lançador morreu e a janela nasceu depois — o falso 'morreu sem mapear' de era morre)"
+                    ));
+                } else {
+                    s.launching.remove(&k);
+                    s.launching_falou.remove(&k);
+                    log(&format!(
+                        "guard liberado: {k} morreu sem mapear (E88 + luto E101 de 3s vencido — nenhuma janela nasceu, o log é honesto agora)"
+                    ));
+                }
+            }
+        }
     }
     // 1.0-110 T1 — O RELOAD PERIÓDICO DOS PINS MORREU COM O VIGIA: o
     // craft-pin add/rm acorda o FileMonitor do diretório NO MESMO
@@ -888,10 +983,12 @@ fn poll_tick(st: &Rc<RefCell<State>>) {
 /// A ceifa dos zumbis (v2.10.3): todo app lançado pela dock é filho
 /// DELA; saído sem colheita vira zumbi com comm vivo no /proc — o
 /// indicador "continuava" depois do fecho. E88: a morte sem mapear
-/// LIBERA o clique na hora. A E101 (a graça de 3s da classe
-/// daemonizada — o lançador morre rc=0 e a janela mapeia DEPOIS) é
-/// NOMEADA como não portada: a LIST fresca na morte cobre a corrida
-/// vencida; a não-vencida libera o guard (o meio-tempo falta).
+/// entra em LUTO (F20 — a graça de 3s da E101 enfim PORTADA): o
+/// lançador daemonizado morre rc=0 e a janela mapeia DEPOIS — o
+/// 'morreu sem mapear' de era era falso positivo na cara do dono e
+/// liberava o guard cedo demais; o TICK julga o luto (mapeou no
+/// prazo = aposenta em silêncio; venceu = libera com o log de sempre,
+/// AGORA honesto — a LIST fresca na morte cobre a corrida vencida).
 fn reap_children(s: &mut State) {
     let mut vivos = Vec::new();
     for (mut child, key) in s.children.drain(..) {
@@ -911,10 +1008,23 @@ fn reap_children(s: &mut State) {
                         ));
                         continue; // (o guard segue — o MAP do tick aposenta)
                     }
-                    s.launching.remove(k);
+                    // F20 — O LUTO NO LUGAR DO LOG IMEDIATO (a graça E101
+                    // de 3s que faltava): o lançador daemonizado morre
+                    // rc=0 e a janela mapeia DEPOIS dele — o 'morreu sem
+                    // mapear' de era era FALSO na maioria das vezes e
+                    // liberava o guard cedo demais (o clique seguinte
+                    // abria a SEGUNDA instância). A chave entra em LUTO:
+                    // o tick julga — mapeou no prazo = aposenta em
+                    // silêncio; venceu = o log de sempre, AGORA honesto.
+                    // O GUARD SEGURA (a chave segue em launching — o
+                    // clique durante o luto é o de sempre, foco quando a
+                    // janela nascer).
+                    s.luto.insert(
+                        k.clone(),
+                        Instant::now() + Duration::from_secs(3),
+                    );
                     log(&format!(
-                        "guard liberado: {k} morreu sem mapear (E88; a graça de \
-                         3s da E101 é degrau seguinte — nomeada, não fingida)"
+                        "guard em luto: {k} — o lançador morreu sem mapear; a graça E101 de 3s julga (mapeou = aposenta, venceu = libera)"
                     ));
                 }
             }
@@ -1595,6 +1705,17 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     let btn_c = btn.clone();
     let press = std::rc::Rc::new(std::cell::Cell::new((0.0f64, 0.0f64)));
     let eco = std::rc::Rc::new(std::cell::Cell::new(false));
+    // F20 — O BOTÃO 1 ESTÁ SEGURADO? (a chave do GESTO DE ARRASTE por
+    // MOVIMENTO: o motion só ARMA o modo com o dedo na tecla — sem isso
+    // o hover de 6px dispararia arraste sem prensão nenhuma. O par
+    // Cell<bool> é setado no press/release do GestureClick de sempre —
+    // a arquitetura provada da casa veste o limiar de 6px do gesto de
+    // arraste SEM um segundo gesto brigando pelo claim da sequência:
+    // o GtkGestureDrag ao lado do GestureClick disputaria o sequência
+    // no mesmo widget e o released do clique — que FECHA o arraste —
+    // morreria cancelado; o motion de rastreio vê TUDO durante o grab
+    // implícito, o mesmo fio de sempre).
+    let pressionado = std::rc::Rc::new(std::cell::Cell::new(false));
     // F5 (1.0-124) — O ARRASTE POR PRENSÃO LONGA (só PINS: o botão
     // mora na s.pins — os dinâmicos/raws não reordenam papel nenhum):
     // o press do botão 1 arma UM relógio de 1.6s; o soltar antes, o
@@ -1622,8 +1743,10 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
     {
         let press = press.clone();
+        let pressionado = pressionado.clone();
         gesture.connect_pressed(move |_g, _n, x, y| {
             press.set((x, y));
+            pressionado.set(true); // F20 — a prensão viva (a chave do armar por movimento)
         });
     }
     // F5 — o relógio da prensa longa nasce NO press do botão 1
@@ -1651,25 +1774,50 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
             );
             relogio.set(Some(sid));
         });
-        // F5 — o movimento ANTES da ativação desarma o relógio (a
-        // tolerância do dossiê: mover >5px é intenção de outra coisa).
-        // O rastreador é o EventControllerMotion DO PRÓPRIO BOTÃO em
-        // CAPTURA (o gtk4-rs só expõe o sinal motion NELE — o Gesture
-        // de clique não fala motion; durante o grab implícito do gesto
-        // os eventos seguem mirando o botão: o rastreio vê tudo)
-        let press = press.clone();
-        let relogio = relogio_arraste.clone();
-        let rastreio_btn = gtk::EventControllerMotion::new();
-        rastreio_btn.set_propagation_phase(gtk::PropagationPhase::Capture);
-        rastreio_btn.connect_motion(move |_m, x, y| {
-            let (px, py) = press.get();
-            if ((x - px) * (x - px) + (y - py) * (y - py)).sqrt() >= ARRASTO_PX {
-                if let Some(sid) = relogio.take() {
-                    sid.remove();
+        // F5 → F20 — O ARMAR POR MOVIMENTO (o limiar de 6px do gesto de
+        // arraste: com o botão 1 SEGURADO, mover ≥6px ARMA o modo NA
+        // HORA — a prensa longa de 250ms é o caminho ALTERNATIVO para
+        // quem segura parado; a espera de 1.6s de era cansava a mão e
+        // o dono soltava antes). O motion de rastreio vê tudo durante
+        // o grab implícito do clique — o MESMO fio que alimenta o
+        // juízo de slot ao vivo (arraste_move).
+        {
+            let st = st.clone();
+            let btn_move = btn.clone();
+            let arrastando = arrastando.clone();
+            let press = press.clone();
+            let pressionado = pressionado.clone();
+            let relogio = relogio_arraste.clone();
+            let rastreio_btn = gtk::EventControllerMotion::new();
+            rastreio_btn.set_propagation_phase(gtk::PropagationPhase::Capture);
+            rastreio_btn.connect_motion(move |_m, x, y| {
+                let (px, py) = press.get();
+                if ((x - px) * (x - px) + (y - py) * (y - py)).sqrt() < ARRASTO_PX {
+                    return; // dentro da tolerância: nada a armar
                 }
-            }
-        });
-        btn.add_controller(rastreio_btn);
+                if !pressionado.get() {
+                    // sem prensão é HOVER: o movimento só desarma o
+                    // relógio da prensa (mover antes de segurar é
+                    // intenção de outra coisa)
+                    if let Some(sid) = relogio.take() {
+                        sid.remove();
+                    }
+                    return;
+                }
+                // F20 — a prensão viva + o limiar vencido: o modo de
+                // arraste ARMA agora (o movimento venceu a espera)
+                if arrastando.get() || st.borrow().arrasto_ativo.get() {
+                    return; // o modo já veste — o slot juízo segue no motion
+                }
+                if let Some(sid) = relogio.take() {
+                    sid.remove(); // o movimento venceu a espera
+                }
+                arrastando.set(true);
+                entra_no_arraste(&st, &btn_move);
+                log("arraste da dock ARMADO pelo movimento (≥6px com o botão segurado — F20: sem esperar a prensa)");
+            });
+            btn.add_controller(rastreio_btn);
+        }
     }
     {
         let st = st.clone();
@@ -1679,8 +1827,12 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
         let ultimo_verbo = ultimo_verbo.clone();
         let arrastando = arrastando.clone();
         let relogio = relogio_arraste.clone();
+        let pressionado = pressionado.clone();
         let btn_solto = btn_c.clone();
         gesture.connect_released(move |g, _n, x, y| {
+            // F20 — a prensão MORRE em TODO release (a chave do armar
+            // por movimento desarma junto — o hover nunca arma)
+            pressionado.set(false);
             // F5 — o relógio da prensa desarma em TODO release (o
             // clique curto nunca vira arraste)
             if let Some(sid) = relogio.take() {
@@ -1769,8 +1921,13 @@ fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
         // é quem prova que o slot AINDA é o mesmo pin)
         *s.arrasto_botao.borrow_mut() = Some(btn.clone());
     }
+    // F20 — AS DUAS CLASSES: .arrastando de sempre (a pele de era que
+    // a folha mestra conhece) E .dragging (a classe canônica do gesto
+    // de arraste — a borda mauve 2px sólida e a transição dos vizinhos
+    // vestem na MESMA passada)
     btn.add_css_class("arrastando");
-    log("arraste da dock ARMADO (prensão longa ~1.6s) — mova para trocar e solte para salvar");
+    btn.add_css_class("dragging");
+    log("arraste da dock ARMADO (movimento ≥6px ou prensa de 250ms — F20) — mova para trocar e solte para salvar");
     // o PULSO da pílula: alterna .pulso num intervalo próprio (a folha
     // mestra veste a borda mauve com transition — o dono LÊ o modo)
     let st_pulso = st.clone();
@@ -1892,6 +2049,7 @@ fn cancela_arraste(st: &Rc<RefCell<State>>) {
     pill.remove_css_class("pulso");
     if let Some(btn) = &botao {
         btn.remove_css_class("arrastando");
+        btn.remove_css_class("dragging");
     }
 }
 
@@ -1923,6 +2081,7 @@ fn solta_o_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     let pill = st.borrow().pill.clone();
     pill.remove_css_class("pulso");
     btn.remove_css_class("arrastando");
+    btn.remove_css_class("dragging");
     st.borrow().arrasto_ativo.set(false);
     // F17 — o botão armado sai do estado junto com o modo (nenhum
     // resíduo de identidade entre arrastes)
@@ -1969,6 +2128,13 @@ fn abre_menu_dock(st: &Rc<RefCell<State>>, act: &Act, btn: &gtk::Button) {
         menu.fecha(); // o toggle de sempre: o direito de novo desce
         return;
     }
+    // F20 — A ABERTURA EXCLUSIVA DO MENU DE CONTEXTO: a gaveta de
+    // aplicativos desce NO MESMO gesto (o menu nasce por cima, sem
+    // concorrência no degrau) e as outras superfícies (os menus da
+    // barra, os popovers) descem pelo FIO — a hierarquia rígida da
+    // casa: menu de contexto > gaveta; abrir um fecha o outro
+    dismiss_overlays();
+    publica_fecha_overlays(st);
     let (corpo, seta) = monta_menu_dock(st, act);
     menu.conteudo(&corpo);
     menu.abre_com_seta(btn, true, seta.upcast_ref()); // a mãe mora na BASE: o menu sobe ATRÁS dela
@@ -2509,6 +2675,10 @@ fn launch(st: &Rc<RefCell<State>>, act: &Act, key: Option<&str>) {
 
 fn launch_cmd(st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>) {
     dismiss_overlays();
+    // F20 — o lançamento de janela externa AVISA A CASA pelo fio (a
+    // gaveta e os popovers de TODAS as superfícies descem: a janela
+    // nova nasce À VISTA, sem overlay de era na frente dela)
+    publica_fecha_overlays(st);
     if cmd.is_empty() {
         return;
     }

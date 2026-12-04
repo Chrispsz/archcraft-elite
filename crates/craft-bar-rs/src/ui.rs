@@ -181,6 +181,12 @@ enum Msg {
     /// NEM MainContext::channel, provado no compilador; o cano é a via
     /// crua do Unix de sempre, zero dreno de 100ms acordando a faixa).
     Sinal(i32),
+    /// F20 — O FECHO CRUZADO CHEGOU PELO FIO: OUTRA superfície abriu um
+    /// overlay de prioridade ou lançou uma janela externa — os menus
+    /// da barra descem NO MESMO idle (o gerenciador central de overlays
+    /// na prática: cada um fecha os seus, o `who` do fio já excluiu o
+    /// autor da própria mensagem).
+    FechaOverlays,
 }
 
 /// A FOTO do áudio da casa (o padrão de SAÍDA e o de ENTRADA — os dois
@@ -423,8 +429,8 @@ fn build(app: &gtk::Application) {
                             }
                             // 1.0-110 T1 — A REDE PELO FIO (o daemon
                             // publica o NetworkState POR EVENTO do
-                            // ConnMan — E195 T2: plug/unplug veste o
-                            // ícone <500ms, zero belt de fork)
+                            // iwd + systemd-networkd — E200 F2: plug/unplug
+                            // veste o ícone <500ms, zero belt de fork)
                             elite_core::BusMsg::Network(n) => {
                                 entrega(Msg::Rede(
                                     match n.kind {
@@ -437,6 +443,18 @@ fn build(app: &gtk::Application) {
                                     n.iface,
                                     n.ip,
                                 ));
+                            }
+                            // F20 — O GERENCIADOR CENTRAL DE OVERLAYS NO FIO:
+                            // outra superfície abriu overlay prioritário ou
+                            // lançou janela externa — os menus da barra
+                            // descem no idle seguinte (o autor da mensagem
+                            // já se excluiu no fio: ninguém fecha o que
+                            // ACABOU de abrir — o cross-dismiss de era
+                            // engolia o próprio clique de abertura)
+                            elite_core::BusMsg::FechaOverlays { who } => {
+                                if who != "craft-bar-rs" {
+                                    entrega(Msg::FechaOverlays);
+                                }
                             }
                             _ => {} // os outros domínios não são da barra
                         }
@@ -791,6 +809,10 @@ fn build(app: &gtk::Application) {
             // 3:45] — o label do tempo com dígitos TABULARES; o AO VIVO
             // veste a live; sem mídia o contêiner INTEIRO desce
             // (visible=false) e não reserva NADA)
+            // F20 — O TÍTULO/CAPA É BOTÃO PRÓPRIO (a diretriz do player
+            // da top bar: clicar no TÍTULO foca a janela do reprodutor
+            // E fecha qualquer overlay aberto; o ícone de ação do pill
+            // segue Play/Pause — as DUAS portas no MESMO assento)
             let linha = gtk::Box::new(gtk::Orientation::Horizontal, 5);
             player_img.set_pixel_size(14);
             player_img.set_valign(gtk::Align::Center);
@@ -798,15 +820,32 @@ fn build(app: &gtk::Application) {
             player_tempo.set_valign(gtk::Align::Center);
             player_tempo.set_widget_name("playertempo");
             player_tempo.set_visible(false);
+            let titulo = gtk::Box::new(gtk::Orientation::Horizontal, 5);
+            titulo.set_valign(gtk::Align::Center);
+            titulo.append(&player_label);
+            titulo.append(&player_tempo);
+            let btn_titulo = gtk::Button::new();
+            btn_titulo.set_has_frame(false);
+            btn_titulo.set_valign(gtk::Align::Center);
+            btn_titulo.set_child(Some(&titulo));
+            {
+                let st = st.clone();
+                let bus = st.borrow().bus_cli.clone();
+                btn_titulo.connect_clicked(move |_| {
+                    // F20 — o clique no título/capa do player: foca a
+                    // janela do reprodutor E fecha qualquer overlay aberto
+                    fecha_overlays_da_barra(&st);
+                    pede_bus(&bus, elite_core::MediaCmd::Focus);
+                });
+            }
             linha.set_valign(gtk::Align::Center);
             linha.append(&player_img);
-            linha.append(&player_label);
-            linha.append(&player_tempo);
+            linha.append(&btn_titulo);
             btn_player.set_child(Some(&linha));
         }
         btn_player.set_visible(false);
         btn_player.set_tooltip_text(Some(
-            "Mídia — clique: play/pause · scroll: faixa · direito: trazer o player à frente",
+            "Mídia — clique no ▶⏸: play/pause · clique no título: trazer o player à frente · scroll: faixa",
         ));
         // 1.0-105 — o ESQUERDO (Play/Pause) pelo `clicked`; o MEIO/DIREITO
         // seguem no gesture (próxima faixa / focar o player)
@@ -817,11 +856,17 @@ fn build(app: &gtk::Application) {
             });
         }
         {
+            let st = st.clone();
             let bus = st.borrow().bus_cli.clone();
             clique_solto(&btn_player, move |botao| {
                 let verbo = match botao {
                     2 => elite_core::MediaCmd::Next,
-                    3 => elite_core::MediaCmd::Focus,
+                    3 => {
+                        // F20 — o FOCO do direito fecha os overlays junto
+                        // (a janela do reprodutor nasce À VISTA)
+                        fecha_overlays_da_barra(&st);
+                        elite_core::MediaCmd::Focus
+                    }
                     _ => return,
                 };
                 pede_bus(&bus, verbo);
@@ -883,9 +928,13 @@ fn build(app: &gtk::Application) {
             "Áudio (saída) — clique: pwvucontrol · scroll: volume · direito: mudo",
         ));
         // 1.0-105 — o ESQUERDO (o mixer dedicado) pelo `clicked`; o
-        // DIREITO (mudo da saída) segue no gesture
+        // DIREITO (mudo da saída) segue no gesture. F20 — o clique que
+        // LANÇA janela externa fecha a gaveta e qualquer popover aberto
+        // (a janela nova nasce À VISTA, sem overlay de era na frente)
         {
+            let st = st.clone();
             btn_audio.connect_clicked(move |_| {
+                fecha_overlays_da_barra(&st);
                 abre_mixer();
             });
         }
@@ -925,8 +974,11 @@ fn build(app: &gtk::Application) {
         ));
         // 1.0-105 — idem do áudio: o ESQUERDO (o mixer, aba de
         // entrada) pelo `clicked`; o DIREITO (mudo do mic) no gesture
+        // F20 — o lançamento externo fecha os overlays (a janela à vista)
         {
+            let st = st.clone();
             btn_mic.connect_clicked(move |_| {
+                fecha_overlays_da_barra(&st);
                 abre_mixer();
             });
         }
@@ -986,16 +1038,20 @@ fn build(app: &gtk::Application) {
             "Rede — clique: gerenciar · direito: ligar/desligar o meio · scroll: trocar cabo/Wi-Fi",
         ));
         {
+            let st = st.clone();
             btn_rede.connect_clicked(move |_| {
                 // E200 F2 — A PORTA ÚNICA (a diretriz: o clique abre o
                 // iwgtk VIA elite-abre-rede — o W-n e a gaveta
-                // vestem a MESMA porta, um endereço só)
+                // vestem a MESMA porta, um endereço só). F20 — o clique
+                // que lança janela externa fecha os overlays da casa
+                fecha_overlays_da_barra(&st);
                 abre_rede();
             });
         }
         {
             let st = st.clone();
             clique_solto(&btn_rede, move |botao| if botao == 2 {
+                fecha_overlays_da_barra(&st);
                 abre_rede();
             } else if botao == 3 {
                 // E200 F2 → F4 (1.0-123) — O DIREITO É DA INTERFACE ATIVA
@@ -1056,9 +1112,12 @@ fn build(app: &gtk::Application) {
         ));
         {
             // 1.0-105 — o ESQUERDO (blueman-manager) pelo `clicked` do
-            // próprio botão; o DIREITO (power) segue no gesture
+            // próprio botão; o DIREITO (power) segue no gesture. F20 —
+            // o lançamento externo fecha os overlays (a janela à vista)
+            let st = st.clone();
             btn_bt.connect_clicked(move |_| {
                 if std::path::Path::new("/usr/bin/blueman-manager").exists() {
+                    fecha_overlays_da_barra(&st);
                     solta(&["blueman-manager"]);
                 } else {
                     log("bluetooth: blueman-manager ausente — o pacote chega pelo elite-update (a cura da casa)");
@@ -1182,6 +1241,11 @@ fn build(app: &gtk::Application) {
         let st = st.clone();
         let btn = btn_power.clone();
         btn_power.connect_clicked(move |_| {
+            // F20 — A ABERTURA EXCLUSIVA: o cardápio da sessão fecha a
+            // agenda, a gaveta e os overlays das outras superfícies (o
+            // alterna do PRÓPRIO cardápio segue livre — o carimbo de
+            // 200ms do fecho é do MenuCamada, o exceto livra o alvo)
+            abre_exclusivo(&st, "power");
             // a mãe mora no TOPO: o menu desce ABAIXO do ⏻
             st.borrow().menu_power.alterna(&btn, false);
         });
@@ -1248,7 +1312,7 @@ fn build(app: &gtk::Application) {
     window.show();
 
     log(&format!(
-        "craft-bar-rs {VERSION} no ar (1.0-136 F17 · o arraste blindado: a dock nunca mais aborta sob a remontagem — a guarda de limites+identidade do índice do arraste, o cancela_arraste na remontagem e o juízo puro do slot; a versão do corpo VESTIU (o drift de era: o banner jurava 1.0-133 com o pacote 1.0-135 no ar — o papel de diagnóstico lê o banner, o rig não pode jurar a frente errada); o boneco do PipeWire nunca mais é destino de troca (a FALHA set-default-sink auto_null de toda largada morre no daemon) · \
+        "craft-bar-rs {VERSION} no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · \
          a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · \
          relógio na VIRADA do minuto (desenha só na virada) · \
          SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · \
@@ -1654,6 +1718,9 @@ fn troca_device_bluetooth() {
 /// clique é o TOGGLE de sempre — aberto FECHA, fechado ABRE ABAIXO do
 /// relógio.
 fn abre_calendario(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
+    // F20 — A ABERTURA EXCLUSIVA: a agenda fecha o cardápio da sessão,
+    // a gaveta e os overlays das outras superfícies pelo fio
+    abre_exclusivo(st, "cal");
     st.borrow().menu_cal.alterna(btn, false); // a mãe mora no TOPO: o card desce
 }
 
@@ -2112,7 +2179,71 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 log("bar.css relido (SIGUSR2 — a pele da casa sem renascer)");
             }
         }
+        // F20 — O FECHO CRUZADO DO BUS: outra superfície abriu overlay
+        // prioritário (sessão/agenda/popover/menu de contexto) ou lançou
+        // janela externa — os menus da barra descem NO MESMO idle (a
+        // hierarquia é rígida: quem nasce em cima manda no degrau de baixo)
+        Msg::FechaOverlays => {
+            let algum = {
+                let s = st.borrow();
+                let a = s.menu_cal.aberto() || s.menu_power.aberto();
+                if a {
+                    s.menu_cal.fecha();
+                    s.menu_power.fecha();
+                }
+                a
+            };
+            if algum {
+                log("menus da barra desceram pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)");
+            }
+        }
     }
+}
+
+/// F20 — O GERENCIADOR CENTRAL DE OVERLAYS DA BARRA (a hierarquia rígida
+///      da casa: 1) menu de Sessão/Energia e Agenda/Calendário; 2) os
+///      popovers da top bar e o menu de contexto da dock; 3) a gaveta de
+///      aplicativos; 4) as janelas normais da sessão — quem nasce em um
+///      degrau FECHA TUDO abaixo e AO LADO no mesmo gesto). ABRIR é
+///      exclusivo: o cardápio da sessão fecha a agenda (e vice-versa),
+///      a gaveta desce pelo craft-apps e as OUTRAS superfícies da sessão
+///      (a dock, os menus dela) descem pelo FIO — a publicação
+///      `FechaOverlays` é retransmitida pelo daemon a todos e o `who`
+///      livra o autor do próprio fecho.
+///      O `exceto` é o menu que está ABRINDO (o alterna dele consulta o
+///      carimbo de 200ms do fecho — fechá-lo aqui seria engolir o próprio
+///      clique de abertura, o réu do cross-dismiss de era).
+fn abre_exclusivo(
+    st: &Rc<RefCell<State>>,
+    exceto: &str,
+) {
+    {
+        let s = st.borrow();
+        if exceto != "cal" {
+            s.menu_cal.fecha();
+        }
+        if exceto != "power" {
+            s.menu_power.fecha();
+        }
+    }
+    // a gaveta desce NO MESMO gesto — pelo pkill direto do comm (o
+    // craft-apps é TOGGLE: chamá-lo com a gaveta FECHADA a ABRIRIA, o
+    // contrário da diretiva; o pkill -x nwg-drawer só desce, nunca
+    // sobe — a MESMA gramática do dismiss_overlays da dock)
+    solta(&["pkill", "-x", "nwg-drawer"]);
+    if let Some(cli) = st.borrow().bus_cli.clone().borrow().clone() {
+        let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
+            who: "craft-bar-rs".into(),
+        });
+    }
+}
+
+/// F20 — O LANÇAMENTO DE JANELA EXTERNA FECHA TUDO (a diretriz: o clique
+///      na barra que dispara pwvucontrol/blueman-manager/elite-abre-rede
+///      fecha a gaveta E qualquer popover aberto — a janela nova nasce
+///      À VISTA, sem overlay de era na frente dela).
+fn fecha_overlays_da_barra(st: &Rc<RefCell<State>>) {
+    abre_exclusivo(st, "nenhum");
 }
 
 /// E147 — O MIXER COMPLETO da central (a diretriz: pwvucontrol é a

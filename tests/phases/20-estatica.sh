@@ -90,6 +90,28 @@ file_has "agents F16.2: o §6.1 aponta o molde .gitmessage" "AGENTS.md" 'commit.
 file_has "ci F16.2: tests.yml sem credencial persistida (a higiene do checkout)" ".github/workflows/tests.yml" 'persist-credentials: false'
 file_has "ci F16.2: maintenance.yml sem credencial persistida" ".github/workflows/maintenance.yml" 'persist-credentials: false'
 file_has "ci F16.2: verify-install.yml sem credencial persistida" ".github/workflows/verify-install.yml" 'persist-credentials: false'
+# ══ F20 (1.0-140) — O SHELL RUST MADURO (o gerenciador central de ══
+#     overlays com hierarquia rígida, o arraste dos pins por movimento
+#     6px/250ms, o luto E101 do guard E88 e o player com título-foco) ══
+file_has "bus F20: a mensagem do fecho cruzado no fio (o gerenciador central de overlays — quem abre avisa a casa)" "crates/elite-core/src/lib.rs" 'FechaOverlays { who: String }'
+file_has "bar F20: a abertura EXCLUSIVA dos menus (abrir a sessão fecha a agenda e a gaveta — e avisa a casa pelo fio)" "crates/craft-bar-rs/src/ui.rs" 'fn abre_exclusivo('
+file_has "bar F20: a gaveta desce pelo pkill do comm (NUNCA pelo toggle do craft-apps — abrir menu não pode ABRIR gaveta)" "crates/craft-bar-rs/src/ui.rs" 'pkill", "-x", "nwg-drawer'
+file_has "bar F20: o lança-externa fecha tudo (pwvucontrol/blueman/elite-abre-rede — a janela nova nasce à vista)" "crates/craft-bar-rs/src/ui.rs" 'fn fecha_overlays_da_barra('
+file_has "bar F20: o TÍTULO do player é botão de FOCO (clicar no título traz o reprodutor à frente e fecha overlays)" "crates/craft-bar-rs/src/ui.rs" 'btn_titulo.connect_clicked'
+file_has "bar F20: o cross-dismiss pelo fio (outra superfície abriu — os menus descem; o who livra o autor)" "crates/craft-bar-rs/src/ui.rs" 'if who != "craft-bar-rs"'
+file_has "dock F20: abrir o menu de contexto desce a gaveta E avisa a casa pelo fio (a hierarquia rígida)" "crates/craft-dock-rs/src/ui.rs" 'fn abre_menu_dock'
+file_has "dock F20: o fecho cruzado pelo fio na dock (os menus dela descem quando outra superfície assume)" "crates/craft-dock-rs/src/ui.rs" 'if who != "craft-dock-rs"'
+file_has "dock F20: o lança-externa publica o fecho no fio (a janela nasce à vista de TODAS as superfícies)" "crates/craft-dock-rs/src/ui.rs" 'fn publica_fecha_overlays('
+file_has "dock F20: o limiar de ARRASTO 6px (o gesto de movimento — a tolerância do clique de sempre re-vestida)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTO_PX: f64 = 6.0;'
+file_has "dock F20: a prensa longa cai para 250ms (a espera de 1.6s de era cansava a mão — o movimento arma na hora)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTE_ARMA_MS: u64 = 250;'
+file_has "dock F20: o armar por MOVIMENTO com prensão viva (≥6px com o botão segurado arma o modo na hora)" "crates/craft-dock-rs/src/ui.rs" 'pressionado.get()'
+file_has "dock F20: a classe canônica .dragging no pin puxado (a borda mauve 2px — junto com a .arrastando de era)" "crates/craft-dock-rs/src/ui.rs" 'btn.add_css_class("dragging")'
+file_has "css F20: a borda mauve SÓLIDA 2px no .dragging (o acento #cba6f7 da casa)" "crates/elite-core/assets/theme.css" 'border: 2px solid #cba6f7;'
+file_has "css F20: os vizinhos deslizam (transição transform+margin de 150ms — o reorder vira movimento suave)" "crates/elite-core/assets/theme.css" 'transition: transform 150ms ease, margin 150ms ease;'
+file_has "css F20: o botão do TÍTULO do player veste a pele chata (zero moldura — a porta existe sem gritar)" "crates/elite-core/assets/theme.css" '#barbox #playerbtn button {'
+file_has "dock F20: o LUTO E101 de 3s no guard E88 (o falso 'morreu sem mapear' morre — o tick julga o prazo)" "crates/craft-dock-rs/src/ui.rs" 'luto: HashMap<String, Instant>'
+file_has "dock F20: o julgamento do luto no tick (mapeou no prazo = aposenta em silêncio; venceu = libera honesto)" "crates/craft-dock-rs/src/ui.rs" 'guard aposentado: {k} mapeou NO LUTO E101'
+file_has "daemon F20/E33: o comentário do acordar fala a PILHA NATIVA (iwd+networkd — o ConnMan aposentou na E200, o papel não mente)" "crates/elite-daemon/src/main.rs" 'o ConnMan APOSENTOU'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -562,7 +584,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 139 (elite-system 1.0-139 F16.2 — o inotify-tools no depends (o grub-btrfsd não morre no boot) e fora do debloat, a regra polkit do gamemode no pacote E no cinto do post-upgrade, o gnome-keyring fora da higiene E132, o PAM do sddm com âncora tolerante, o override duplicado do playerctld aposentado, o coolercontrold reiniciado na dose com prova no journal, a varredura dos fósseis .bak, o banner do wake-guard na lei 1.0-108 e o rc.xml reestruturado (sem Super_L isolado, sem os 15 duplicados, os atalhos essenciais padronizados) — lei E41 no MESMO commit; o 138 é da F19)" "$BS" 'pkgrel=139'
+file_has "build.sh: o pkgrel da dose é 140 (elite-system 1.0-140 F20 — o shell Rust maduro: o gerenciador central de overlays com hierarquia rígida e cross-dismiss pelo fio (FechaOverlays com o who), o arraste dos pins por movimento (6px/250ms — a espera de 1.6s morre) com a classe .dragging de borda mauve 2px, o guard E88 com o luto E101 de 3s e o comentário ConnMan aposentado — lei E41 no MESMO commit; o 139 é da F16.2)" "$BS" 'pkgrel=140'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1235,7 +1257,7 @@ file_has "clean: o resumo real notificado à sessão (o total liberado em MiB/GB
 # §9 — O RELÓGIO SEM TOOLTIP (o calendário é do clique)
 file_has "bar: o tooltip do relógio morre (o calendário é EXCLUSIVO do clique)" "crates/craft-bar-rs/src/ui.rs" 'set_has_tooltip(false)'
 # §9 — a rede reavaliada no retorno do sono (sem travar o módulo)
-file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli de era morreu com o NM)" "crates/elite-daemon/src/main.rs" 'ServicesChanged'
+file_has "rede E195→E200 F2: o despertar da rede é POR EVENTO da PILHA NATIVA (iwd+networkd — o fork nmcli morreu com o NM, o ConnMan aposentou; F20/E33: o papel não anuncia quem saiu)" "crates/elite-daemon/src/main.rs" 'RE-VERIFICA os links NO'
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
@@ -1771,8 +1793,8 @@ file_has "hook E200: o try-restart do iwd com o conf novo veste NA HORA (a dose 
 file_has "daemon F9: o obituário do default de sessão no papel do arranque (zero Xwayland no boot — a diretriz da frente 9)" "crates/elite-daemon/src/main.rs" 'F9: zero'
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
-file_has "bar F17: o banner 1.0-136 (a dose viva no papel da barra — o arraste blindado; o contrato de era F14 re-vestido pela frente 17)" "crates/craft-bar-rs/src/ui.rs" '1.0-136 F17 · o arraste blindado'
-file_has "bar F17: a VERSION da dose (1.0.136 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.136"'
+file_has "bar F17→F20: o banner 1.0-140 F20 (a dose viva no papel da barra — o gerenciador central de overlays)" "crates/craft-bar-rs/src/ui.rs" '1.0-140 F20 · o gerenciador central de overlays'
+file_has "bar F17→F20: a VERSION da dose (1.0-140 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.140"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2255,8 +2277,9 @@ file_has "mídia F5: os controles no contrato do fio (can_previous/can_next no M
 file_has "mídia F5: os controles preenchidos no estado (o fundido veste CanGoPrevious)" "crates/elite-daemon/src/mpris.rs" 'can_previous: raw.can_prev'
 file_has "mídia F5→F9: o freio de 500ms por faixa vive NO DAEMON (a barra veste o trailing de 180ms da F9 — o eco da roda morre nos dois portões)" "crates/elite-daemon/src/mpris.rs" 'from_millis(500)'
 
-# (c) A DOCK: o arraste por prensão longa + a ordem no papel
-file_has "dock F5: a prensa longa de 1.6s arma o arraste (constante da casa)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTE_ARMA_MS: u64 = 1600'
+# (c) A DOCK: o arraste (F20: o movimento de 6px arma NA HORA e a
+#     prensa caiu para 250ms — a espera de 1.6s de era cansava a mão) + a ordem no papel
+file_has "dock F5→F20: a prensa longa de 250ms arma o arraste (constante da casa — o caminho ALTERNATIVO ao movimento)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTE_ARMA_MS: u64 = 250'
 file_has "dock F5: o rastreador do arraste na pílula (motion em CAPTURA durante o grab)" "crates/craft-dock-rs/src/ui.rs" 'arraste_move(&st_rastreio, x)'
 file_has "dock F5: a troca de slot AO VIVO (reorder — o grab do gesto sobrevive)" "crates/craft-dock-rs/src/ui.rs" 'reorder_child_after(b, None::<&gtk::Button>)'
 file_has "dock F5: o modo de arraste veste as classes da folha mestra (arrastando/pulso)" "crates/elite-core/assets/theme.css" '#dockbox button.arrastando'
@@ -2590,7 +2613,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F19→F16.2: o pkgrel da dose acompanha a frente (138→139 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=139'
+file_has "build F20: o pkgrel da dose acompanha a frente (139→140 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=140'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2682,7 +2705,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F19→F16.2: o pkgrel da dose acompanha a frente (138→139 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=139'
+file_has "build F20: o pkgrel da dose acompanha a frente (139→140 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=140'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'

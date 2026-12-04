@@ -3905,7 +3905,20 @@ pkgver=1.0
 #      e o rc.xml reestruturado (sem Super_L isolado, sem os 15
 #      duplicados, os atalhos essenciais padronizados sem conflito). O
 #      pkgrel 138→139 NO MESMO COMMIT (lei E41).
-pkgrel=139
+# F20 (1.0-140 · Frente 20) — O SHELL RUST MADURO: o gerenciador central
+#      de overlays com hierarquia rígida (sessão/agenda > popovers/menu
+#      de contexto > gaveta > janelas — o cross-dismiss pelo fio
+#      `FechaOverlays` com o `who` que livra o autor, a abertura
+#      exclusiva nos menus da barra, o menu de contexto da dock que
+#      desce a gaveta e avisa a casa, o lançamento de janela externa
+#      que fecha TUDO e o botão do TÍTULO do player que foca o
+#      reprodutor), o arraste dos pins por movimento (limiar 6px +
+#      prensa 250ms — a espera de 1.6s de era morre; a classe .dragging
+#      com borda mauve 2px sólida e a transição de 150ms dos vizinhos),
+#      o guard E88 com o luto E101 de 3s (o falso 'morreu sem mapear'
+#      morre) e o comentário do acordar que ainda anunciava o ConnMan
+#      aposentado (E33). O pkgrel 139→140 NO MESMO COMMIT (lei E41).
+pkgrel=140
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
