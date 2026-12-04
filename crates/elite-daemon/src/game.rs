@@ -40,6 +40,23 @@ use crate::nucleo::pub_bus;
 /// o interruptor da casa (um clique = um verbo = UMA verdade).
 static ATIVO: AtomicBool = AtomicBool::new(false);
 
+/// F23 (1.0-143) — O PEDIDO EM ESPERA do debounce (o último modo que a
+/// janela de 400ms veste: os cliques rápidos do dono NÃO nascem um
+/// pkexec cada — a evidência do bars.log 15:21:03/05/06, TRÊS
+/// `pkexec elite-power modo jogo` colados de um gesto só).
+static PENDENTE: Mutex<Option<String>> = Mutex::new(None);
+
+/// F23 — a BANDEIRA da vigia única (uma thread de aplicação por vez:
+/// a que acorda veste o ÚLTIMO pedido da janela e as próximas
+/// 400ms seguintes — a fila de cliques vira UM verbo raiz).
+static VIGIA: AtomicBool = AtomicBool::new(false);
+
+/// F23 — O DEBOUNCE DA CASA (a porta dos testes): 400ms — a janela que
+/// funde os cliques rápidos do power/game da barra num ÚNICO pkexec
+/// (a evidência: 3 invocações em 3s de um gesto; o polkit e o journal
+/// agradecem — o modo final é o ÚLTIMO pedido, nunca a soma).
+pub const DEBOUNCE_MS: u64 = 400;
+
 /// o perfil de energia ESCOLHIDO (sobrevive ao jogo: veste no desligar).
 static PERFIL: Mutex<PowerProfile> = Mutex::new(PowerProfile::Balanced);
 
@@ -89,6 +106,21 @@ pub fn modo_do_plano(ativo: bool, perfil: PowerProfile) -> &'static str {
         PowerProfile::Balanced => "balanceado",
         PowerProfile::Economy => "economia",
     }
+}
+
+/// F23 (1.0-143) — O ARRANQUE DA SESSÃO VESTE O DEFAULT (a diretriz
+/// literal: o daemon nasce `balanceado` — schedutil +
+/// balance_performance + GPU auto — NUNCA o desktop idle com a RX 7600
+/// presa no dpm high de um jogo de era que morreu sem desligar; o
+/// estado nasce inativo/balanceado por construção e AGORA o sysfs
+/// VESTE essa verdade na subida — o rig que renasce após um crash em
+/// jogo acorda com a GPU respirando auto de novo).
+pub fn veste_arranque() {
+    eprintln!(
+        "elite-daemon: arranque — o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash)"
+    );
+    aplica();
+    publica();
 }
 
 /// F5 — o verbo do jogo pelo fio (o botão da barra e o craft-game CLI
@@ -151,51 +183,89 @@ fn define(on: bool) -> bool {
 /// sempre). A aplicação é MELHOR ESFORÇO: o estado do daemon é a
 /// verdade da UI, o sysfs é o efeito — a falha ganha VOZ no bars.log,
 /// nunca silêncio (a lição do rc=127).
+/// F23 (1.0-143) — O DEBOUNCE DE 400ms (a evidência do bars.log do
+/// dump-141: 15:21:03/05/06, TRÊS `pkexec elite-power modo jogo` de UM
+/// gesto do dono — a barra ecoava o clique em rajada e cada eco nascia
+/// UM pkexec). O pedido entra na fila PENDENTE e a VIGIA única veste o
+/// ÚLTIMO depois da janela: os cliques rápidos viram UM verbo raiz, o
+/// modo final é o do último clique (a soma de era nunca vestiu nada
+/// diferente — só pagou o polkit três vezes).
 fn aplica() {
     let ativo = ATIVO.load(Ordering::SeqCst);
     let perfil = *PERFIL.lock().unwrap();
     let (gov, dpm) = plano_de_forca(ativo, perfil);
     let modo = modo_do_plano(ativo, perfil);
-    std::thread::Builder::new()
+    *PENDENTE.lock().unwrap() = Some(modo.to_string());
+    if VIGIA.swap(true, Ordering::SeqCst) {
+        return; // a vigia de sempre já está de plantão: o ÚLTIMO pedido veste
+    }
+    let nasceu = std::thread::Builder::new()
         .name("elite-jogo-aplica".into())
-        .spawn(move || {
-            let alvo = [
-                "/usr/local/bin/elite-power".to_string(),
-                "modo".to_string(),
-                modo.to_string(),
-            ];
-            let alvo: Vec<&str> = alvo.iter().map(|s| s.as_str()).collect();
-            // o pkexec resolve o caminho da casa; SEM ele (ambiente de
-            // teste, container) a tentativa direta veste quando o daemon
-            // já corre com poder — nunca mais que UMA tentativa honesta
-            let saida = std::process::Command::new("pkexec")
-                .args(&alvo)
-                .output()
-                .or_else(|_| {
-                    std::process::Command::new("/usr/local/bin/elite-power")
-                        .args(&alvo[1..])
-                        .output()
-                });
-            match saida {
-                Ok(o) if o.status.success() => {
-                    eprintln!(
-                        "elite-daemon: jogo/perfil aplicado — modo {modo} (CPU {gov} · GPU {dpm} — o sysfs multi-hardware vestiu)"
-                    );
+        .spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(DEBOUNCE_MS));
+            let pedido = PENDENTE.lock().unwrap().take();
+            let Some(modo) = pedido else {
+                // a fila esvaziou: a bandeira desce com o re-check — um
+                // pedido pode ter chegado ENTRE o take e a baixada (a
+                // corrida de µs não existe para o dono, a honestidade sim)
+                VIGIA.store(false, Ordering::SeqCst);
+                if PENDENTE.lock().unwrap().is_some() && !VIGIA.swap(true, Ordering::SeqCst) {
+                    continue; // chegou no vão: a MESMA vigia segue
                 }
-                Ok(o) => {
-                    eprintln!(
-                        "elite-daemon: elite-power terminou rc={} — o modo {modo} NÃO vestiu (honesto no papel)",
-                        o.status.code().unwrap_or(-1)
-                    );
-                }
-                Err(e) => {
-                    eprintln!(
-                        "elite-daemon: pkexec/elite-power indisponível ({e}) — o estado segue, o sysfs fica"
-                    );
-                }
-            }
+                break;
+            };
+            roda_pkexec(&modo, gov, dpm);
+            // a volta do giro: se um pedido NOVO entrou durante a
+            // execução, a próxima janela o veste (a vigia segue de plantão)
         })
-        .ok();
+        .is_ok();
+    if !nasceu {
+        // a vigia nem nasceu: a bandeira desce e o pedido morre com VOZ
+        VIGIA.store(false, Ordering::SeqCst);
+        eprintln!(
+            "elite-daemon: a vigia do pkexec não nasceu — o modo {modo} ficou na fila (honesto no papel)"
+        );
+    }
+}
+
+/// F23 — A CORRIDA ÚNICA do pkexec (o corpo de sempre da aplica, agora
+/// desmontado da fila: a vigia chama com o modo que VENCEU a janela).
+fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
+    let alvo = [
+        "/usr/local/bin/elite-power".to_string(),
+        "modo".to_string(),
+        modo.to_string(),
+    ];
+    let alvo: Vec<&str> = alvo.iter().map(|s| s.as_str()).collect();
+    // o pkexec resolve o caminho da casa; SEM ele (ambiente de
+    // teste, container) a tentativa direta veste quando o daemon
+    // já corre com poder — nunca mais que UMA tentativa honesta
+    let saida = std::process::Command::new("pkexec")
+        .args(&alvo)
+        .output()
+        .or_else(|_| {
+            std::process::Command::new("/usr/local/bin/elite-power")
+                .args(&alvo[1..])
+                .output()
+        });
+    match saida {
+        Ok(o) if o.status.success() => {
+            eprintln!(
+                "elite-daemon: jogo/perfil aplicado — modo {modo} (CPU {gov} · GPU {dpm} — o sysfs multi-hardware vestiu; debounce de {DEBOUNCE_MS}ms fundiu os cliques da janela)"
+            );
+        }
+        Ok(o) => {
+            eprintln!(
+                "elite-daemon: elite-power terminou rc={} — o modo {modo} NÃO vestiu (honesto no papel)",
+                o.status.code().unwrap_or(-1)
+            );
+        }
+        Err(e) => {
+            eprintln!(
+                "elite-daemon: pkexec/elite-power indisponível ({e}) — o estado segue, o sysfs fica"
+            );
+        }
+    }
 }
 
 /// F5 — O INIBIDOR DO LOGIND: Inhibit("idle:sleep", block) devolve UM
@@ -245,7 +315,13 @@ fn pede_inibidor() -> Option<zbus::zvariant::OwnedFd> {
     .ok()?;
     match proxy.call::<_, _, zbus::zvariant::OwnedFd>(
         "Inhibit",
-        &("idle:sleep", "elite-daemon", "Modo de jogo ativo", "block"),
+        // F23 (1.0-143) — SÓ O ALVO "idle" (a evidência do journal do
+        // dump-141: o portal recusa qualquer inibição que não seja
+        // idle — `Inhibiting other than idle not supported` 3×/boot;
+        // o "sleep" de era era um pedido que o mundo moderno não fala;
+        // o sono do dono segue LIVRE por desenho: quem pede o sono tem
+        // a última palavra, o jogo cala a TELA, nunca o botão)
+        &("idle", "elite-daemon", "Modo de jogo ativo", "block"),
     ) {
         Ok(fd) => Some(fd),
         Err(e) => {
@@ -315,6 +391,14 @@ mod tests {
         assert_eq!(modo_do_plano(false, PowerProfile::Performance), "performance");
         assert_eq!(modo_do_plano(false, PowerProfile::Balanced), "balanceado");
         assert_eq!(modo_do_plano(false, PowerProfile::Economy), "economia");
+    }
+
+    #[test]
+    fn f23_o_debounce_da_casa_e_a_janela_do_gesto_rapido() {
+        // F23 — a constante do contrato: 400ms veste o gesto em rajada
+        // da barra (3 pkexec de era → 1 de verdade); a janela nunca é
+        // tão longa que o clique ISOLADO do dono espere pelo sysfs
+        assert_eq!(DEBOUNCE_MS, 400);
     }
 
     #[test]

@@ -134,6 +134,18 @@ pub struct MediaState {
     /// quem não fala é tolerado pelo default do fio)
     #[serde(default)]
     pub can_next: Option<bool>,
+    /// F23 (1.0-143) — O VOLUME DO PLAYER (0.0–1.0 do MPRIS Volume;
+    /// None = o player não falou NESTE sinal — o cache do funde_track
+    /// preserva o último de verdade, o sinal parcial NUNCA zera o que
+    /// já vestiu; serde default = o daemon velho cruza o fio sem ele)
+    #[serde(default)]
+    pub volume: Option<f64>,
+    /// F23 (1.0-143) — A CAPA DA FAIXA (mpris:artUrl — a arte do
+    /// dict Metadata; o MESMO juízo do título: URL vazia é informação
+    /// AUSENTE, o cache fala — a capa não morre com o sinal parcial do
+    /// pause/previous da bancada que não carrega o dict inteiro)
+    #[serde(default)]
+    pub art_url: Option<String>,
 }
 
 /// Rede: o botão NUNCA desaparece — estado offline é um estado tipado.
@@ -594,6 +606,8 @@ mod tests {
             length_us: 200_000_000,
             can_previous: Some(false),
             can_next: Some(true),
+            volume: None,
+            art_url: None,
         };
         let json = serde_json::to_string(&BusMsg::Media(m)).unwrap();
         let back: BusMsg = serde_json::from_str(&json).unwrap();
@@ -606,6 +620,8 @@ mod tests {
             length_us: 200_000_000,
             can_previous: Some(false),
             can_next: Some(true),
+            volume: None,
+            art_url: None,
         }));
         // o papel de ERA (sem os controles) segue cruzando o fio: None
         let velho = r#"{"t":"media","player":"org.mpris.MediaPlayer2.firefox","title":"Faixa 1","artist":null,"playing":true,"position_us":0,"length_us":0}"#;

@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F22: pkgrel 142 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=142'
+file_has "build F23: pkgrel 143 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=143'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -611,7 +611,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 142 (elite-system 1.0-142 F22 — o trio da sessão sob o systemd --user com restart na dose, o saneamento do rc.xml vivo, a coesão do escuro no dconf AGORA e o rtkit do portal — lei E41 no MESMO commit; o 141 é da F21)" "$BS" 'pkgrel=142'
+file_has "build.sh: o pkgrel da dose é 143 (elite-system 1.0-143 F23 — o Volume/artUrl no merge do MPRIS, o debounce de 400ms do pkexec, o modo jogo DE VERDADE no elite-power com pp_power_profile_mode/VRR/renice, o mapa da dock no push do bus, o spam do Gdk calado na barra e o dump/elite-power na SESSÃO do dono — lei E41 no MESMO commit; o 142 é da F22)" "$BS" 'pkgrel=143'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1265,7 +1265,7 @@ file_hasnt "game: o watch morreu com o automático (a varredura contínua é dí
 file_hasnt "game: o AUTO=1 morreu (o conf de era não é lido)" "$AIROOTFS/usr/local/bin/craft-game" 'AUTO='
 file_hasnt "game: o filtro WINE_HELPER_PATS morreu (a heurística de /proc é de era)" "$AIROOTFS/usr/local/bin/craft-game" 'WINE_HELPER_PATS'
 file_hasnt "game: o gm_whois morreu (a perícia de /proc do hook de era)" "$AIROOTFS/usr/local/bin/craft-game" 'gm_whois'
-file_has "game F5: o inibidor é do DAEMON (idle:sleep por fd — o holder de bash morreu com o motor de era)" "crates/elite-daemon/src/game.rs" '"idle:sleep", "elite-daemon", "Modo de jogo ativo", "block"'
+file_has "game F5→F23: o inibidor é do DAEMON (SÓ o alvo idle por fd — o portal recusa o sleep de era e o sono do dono segue LIVRE)" "crates/elite-daemon/src/game.rs" '"idle", "elite-daemon", "Modo de jogo ativo", "block"'
 file_has "game: o item do menu diz o estado (Ativar/Desativar conforme o momento)" "$AIROOTFS/usr/local/bin/craft-game" 'Desativar modo de jogo'
 file_hasnt "daemon: a varredura round() de /proc morreu (o scan é só o cliente GameMode)" "crates/elite-daemon/src/scan.rs" 'pub fn round'
 file_hasnt "game.ini: o hook start de era não aponta mais pro craft-game" "$AIROOTFS/etc/gamemode.ini" 'craft-game hook'
@@ -1821,7 +1821,7 @@ file_has "daemon F9: o obituário do default de sessão no papel do arranque (ze
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
 file_has "bar F17→F20: o banner 1.0-140 F20 (a dose viva no papel da barra — o gerenciador central de overlays)" "crates/craft-bar-rs/src/ui.rs" '1.0-140 F20 · o gerenciador central de overlays'
-file_has "bar F17→F20: a VERSION da dose (1.0-140 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.140"'
+file_has "bar F17→F23: a VERSION da dose (1.0-143 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.143"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2640,7 +2640,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F21→F22: o pkgrel da dose acompanha a frente (141→142 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=142'
+file_has "build F22→F23: o pkgrel da dose acompanha a frente (142→143 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=143'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2732,7 +2732,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F21→F22: o pkgrel da dose acompanha a frente (141→142 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=142'
+file_has "build F22→F23: o pkgrel da dose acompanha a frente (142→143 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=143'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'

@@ -1,8 +1,9 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · elite-power (F5 · 1.0-124 → F9 · 1.0-128) — O AJUDANTE
-# RAIZ DO PLANO DE FORÇA MULTI-HARDWARE: o escritor honrado do sysfs (CPU +
-# GPU AMD/Intel/NVIDIA) do modo de jogo e dos perfis de energia da casa.
+# Archcraft ELITE · elite-power (F5 · 1.0-124 → F9 · 1.0-128 → F23 · 1.0-143)
+# — O AJUDANTE RAIZ DO PLANO DE FORÇA MULTI-HARDWARE: o escritor honrado
+# do sysfs (CPU + GPU AMD/Intel/NVIDIA) do modo de jogo e dos perfis de
+# energia da casa.
 # ───────────────────────────────────────────────────────────────────────────
 # A PERÍCIA DO DUMP-127-MPRIS: o hardware da bancada é AMD (Ryzen 5600 +
 # RX 7600) mas a casa serve AMD, Intel E NVIDIA — o plano de era só vestia
@@ -25,6 +26,29 @@
 #   · GPU NVIDIA (0x10de): nvidia-smi -pm 1 no Modo de Jogo (best-effort —
 #     placas sem suporte NÃO falham a dose) e -pm 0 ao sair.
 #
+# F23 (1.0-143) — O MODO JOGO DE VERDADE (a perícia do dump-141: o jogo
+# rodava com `CPU performance/performance` + `GPU dpm high` +
+# `Adaptive Sync: disabled` e o pp_power_profile_mode PARADO em
+# `0 BOOTUP_DEFAULT*` — o `jogo)` e o `performance)` de era executavam
+# linhas IDÊNTICAS; o "modo de jogo" era só o nome). AGORA o jogo veste
+# o que é DELE e o desktop devolve o que é do desktop:
+#
+#   · pp_power_profile_mode: o jogo veste `1` (3D_FULL_SCREEN — o perfil
+#     que o driver amdgpu reserva pra tela cheia), a saída devolve `0`
+#     (BOOTUP_DEFAULT). SÓ quando o nó existe E lista o modo pedido;
+#   · VRR/Adaptive-Sync: o jogo LIGA (`wlr-randr --adaptive-sync enabled`
+#     em cada saída conectada — o antídoto do tearing do 144Hz), a saída
+#     DESLIGA (o VRR de desktop pisca a tela nas trocas de Hz). Sob
+#     pkexec o sudo LIMPA XDG_RUNTIME_DIR/WAYLAND_DISPLAY: a sessão
+#     gráfica é RECONSTRUÍDA do chão (/run/user/*/wayland-*) e o
+#     wlr-randr corre COMO O DONO pelo runuser (best-effort — sem
+#     sessão viva a dose segue, o rc NUNCA depende do VRR);
+#   · renice -n -5 / ionice -c 2 -n 0 nos processos de jogo VIVOS
+#     (steamapps / .exe / gamescope / wine*-preloader): o gamemoderun
+#     manual deixa de ser EXIGÊNCIA — o clique da barra veste a
+#     prioridade; os PIDs tocados são GUARDADOS e a saída devolve o
+#     nice de fábrica (0 / BE4).
+#
 # O CAMINHO: o elite-daemon chama `pkexec /usr/local/bin/elite-power modo
 # <modo>` — a regra 49-elite.rules autoriza o caminho EXATO para o wheel
 # ativo (sem diálogo, sem senha); NADA de wildcard.
@@ -33,7 +57,8 @@
 #   elite-power modo jogo|performance|balanceado|economia   (F9 — o daemon)
 #   elite-power set <governador> <nivel_dpm>                (legado F5)
 #   elite-power restore                                      (F9 — a saída
-#     manual: devolve os mínimos Intel guardados e o pm da NVIDIA)
+#     manual: devolve os mínimos Intel guardados, o pm da NVIDIA, o
+#     pp_power_profile_mode 0, o VRR desligado e o nice de fábrica)
 # rc 0 = vestiu em tudo que existe · rc 2 = uso errado · rc 3 = NADA para
 # vestir (o rc é a voz que o daemon loga — nunca silêncio).
 # ═══════════════════════════════════════════════════════════════════════════
@@ -47,8 +72,12 @@ case "${1:-}" in
         echo "uso: elite-power modo jogo|performance|balanceado|economia"
         echo "      elite-power set <governador-cpu> <nivel-dpm-gpu>  (legado F5)"
         echo "      elite-power restore  (devolve os mínimos Intel e o pm NVIDIA)"
-        echo "  modo jogo:        CPU performance · EPP performance · GPU no talo"
+        echo "  modo jogo:        CPU performance · EPP performance · GPU high"
+        echo "                    + pp_power_profile_mode 1 (3D_FULL_SCREEN)"
+        echo "                    + VRR ON nas saídas + renice -5/ionice BE0"
+        echo "                    nos processos de jogo (F23)"
         echo "  modo performance: CPU performance · EPP performance · GPU high"
+        echo "                    (o desktop no talo — SEM VRR, SEM renice)"
         echo "  modo balanceado:  CPU schedutil  · EPP balance_performance · auto"
         echo "  modo economia:    CPU powersave  · EPP power · GPU low"
         echo "  (o elite-daemon chama — o plano nasce do game.rs)"
@@ -66,10 +95,14 @@ GOV=""
 DPM=""
 EPP=""
 TURBO=0
+# F23 — o jogo é o ÚNICO modo que veste pp 1 / VRR ON / renice; TODO o
+# resto (performance inclusive) é o desktop de sempre devolvendo o chão
+JOGO=0
 case "${1:-}" in
     modo)
         case "${2:-}" in
-            jogo)         GOV=performance; DPM=high; EPP=performance;         TURBO=1 ;;
+            # F23 — o jogo veste o EXTRA que o performance NÃO veste
+            jogo)         GOV=performance; DPM=high; EPP=performance;         TURBO=1; JOGO=1 ;;
             performance)  GOV=performance; DPM=high; EPP=performance;         TURBO=1 ;;
             balanceado)   GOV=schedutil;   DPM=auto; EPP=balance_performance; TURBO=0 ;;
             economia)     GOV=powersave;   DPM=low;  EPP=power;               TURBO=0 ;;
@@ -94,12 +127,17 @@ case "${1:-}" in
         esac
         ;;
     restore)
-        # F9 — a saída manual: só os guardados voltam (o plano vivo segue)
+        # F9 → F23 — a saída manual: os guardados voltam (o plano vivo
+        # segue) E o jogo devolve o que é do desktop (pp 0 · VRR off ·
+        # nice de fábrica) — a ordem importa: o nice volta ANTES do rm
+        restaura_nice
+        desliga_vrr
+        pp_mode 0
         rm -rf "$ESTADO" 2>/dev/null || true
         if command -v nvidia-smi >/dev/null 2>&1; then
             nvidia-smi -pm 0 >/dev/null 2>&1 || true
         fi
-        echo "elite-power: restore — mínimos Intel guardados devolvidos e o pm da NVIDIA solto (best-effort)"
+        echo "elite-power: restore — mínimos Intel guardados devolvidos, o pm da NVIDIA solto, o pp_power_profile_mode no BOOTUP_DEFAULT, o VRR desligado e o nice de fábrica (best-effort)"
         exit 0
         ;;
     *)
@@ -136,6 +174,20 @@ for f in /sys/class/drm/card*/device/power_dpm_force_performance_level; do
     }
 done
 [ "$GPU_OK" -gt 0 ] && OK=$((OK + 1))
+
+# ── GPU AMD: O PERFIL DE POTÊNCIA (pp_power_profile_mode) ──────────────────
+# F23 (1.0-143) — a evidência do dump-141: o jogo rodava com o nó PARADO
+# em `0 BOOTUP_DEFAULT*`. O jogo veste `1` (3D_FULL_SCREEN — o perfil do
+# driver pra tela cheia), TODO o resto devolve `0` (BOOTUP_DEFAULT).
+# Só veste quando o nó EXISTE, é gravável E LISTA o modo pedido (a
+# existência é o filtro de sempre — nenhum chute em hardware que não
+# fala a gramática; placas sem o perfil simplesmente seguem o DPM).
+if [ "$JOGO" = 1 ]; then
+    PP_OK=$(pp_mode 1)
+else
+    PP_OK=$(pp_mode 0)
+fi
+[ "$PP_OK" -gt 0 ] && OK=$((OK + 1))
 
 # ── GPU INTEL: O MÍNIMO SOBE AO BOOST NO TURBO (e o mínimo PADRÃO volta ao
 #    sair — o valor de fábrica é SALVO uma vez e devolvido sempre; os nós
@@ -187,9 +239,161 @@ if command -v nvidia-smi >/dev/null 2>&1; then
 fi
 [ "$NV_OK" -gt 0 ] && OK=$((OK + 1))
 
+# ── F23 · O VRR/ADAPTIVE-SYNC (o jogo veste, o desktop descarta) ───────────
+# best-effort de ponta a ponta: sem sessão Wayland viva no chão, o modo
+# segue (o rc NUNCA depende do VRR — a voz nomeia, nada morre calado)
+if [ "$JOGO" = 1 ]; then
+    liga_vrr
+else
+    desliga_vrr
+fi
+
+# ── F23 · A PRIORIDADE DOS JOGOS VIVOS (renice/ionice — o gamemoderun
+#    manual deixa de ser exigência) ─────────────────────────────────────────
+if [ "$JOGO" = 1 ]; then
+    NICE_OK=$(veste_nice_jogos)
+else
+    restaura_nice
+    NICE_OK=0
+fi
+
 # a voz do fim (o daemon loga no bars.log — a lição do rc=127: nada morre calado)
 if [ "$OK" -eq 0 ]; then
     echo "elite-power: NADA para vestir (nenhuma CPU com cpufreq, nenhuma GPU com nó) — plano $GOV/$DPM"
     exit 3
 fi
-echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm ($NV_OK)"
+if [ "$JOGO" = 1 ]; then
+    echo "elite-power: plano de JOGO vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp_power_profile_mode 1 3D_FULL_SCREEN ($PP_OK nó) · VRR ON (best-effort) · renice -5/ionice BE0 ($NICE_OK proc) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm ($NV_OK)"
+else
+    echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp_power_profile_mode 0 BOOTUP_DEFAULT ($PP_OK nó) · VRR OFF (best-effort) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm ($NV_OK)"
+fi
+
+# ═══ F23 · AS FUNÇÕES DO JOGO (definidas depois do corpo legível — o sh
+#     lê o arquivo INTEIRO antes do primeiro comando; nada de fonte extra) ═══
+
+# escreve o pp_power_profile_mode pedido (0 BOOTUP_DEFAULT / 1 3D_FULL_
+# SCREEN) em todo card que expõe E LISTA o modo; devolve a conta
+pp_mode() {
+    # $1 = o índice do modo (0|1)
+    _n=0
+    for f in /sys/class/drm/card*/device/pp_power_profile_mode; do
+        [ -w "$f" ] || continue
+        # o modo pedido tem que ESTAR LISTADO no nó (a linha "1 3D_FULL_...")
+        grep -qE "^$1[[:space:]]" "$f" 2>/dev/null || continue
+        if printf '%s\n' "$1" > "$f" 2>/dev/null; then
+            _n=$((_n + 1))
+        fi
+    done
+    echo "$_n"
+}
+
+# a SESSÃO GRÁFICA do dono sob pkexec: o sudo limpa XDG_RUNTIME_DIR e
+# WAYLAND_DISPLAY — o chão é quem fala (o SUDO_* do pkexec vence; sem
+# ele, o primeiro uid com socket wayland VIVO em /run/user)
+sessao_grafica() {
+    SESS_USER=""
+    SESS_UID=""
+    SESS_WL=""
+    if [ -n "${SUDO_USER:-}" ] && [ -n "${SUDO_UID:-}" ]; then
+        SESS_USER="$SUDO_USER"
+        SESS_UID="$SUDO_UID"
+    fi
+    for d in /run/user/*/; do
+        [ -d "$d" ] || continue
+        _uid="${d%/}"
+        _uid="${_uid##*/}"
+        case "$_uid" in ''|*[!0-9]*) continue ;; esac
+        _wl=""
+        for wl in "$d"wayland-*; do
+            [ -S "$wl" ] || continue
+            _wl="${wl##*/}"
+            break
+        done
+        [ -n "$_wl" ] || continue
+        if [ -z "$SESS_USER" ]; then
+            _u="$(getent passwd "$_uid" 2>/dev/null | cut -d: -f1)"
+            [ -n "$_u" ] || continue
+            SESS_USER="$_u"
+            SESS_UID="$_uid"
+        fi
+        [ "$SESS_UID" = "$_uid" ] && SESS_WL="$_wl"
+        [ -n "$SESS_WL" ] && break
+    done
+    [ -n "$SESS_USER" ] && [ -n "$SESS_UID" ] && [ -n "$SESS_WL" ]
+}
+
+# o adaptive-sync de TODAS as saídas conectadas (best-effort; $1 =
+# enabled|disabled) — o wlr-randr corre COMO O DONO (runuser + o runtime
+# e o display reconstruídos do chão)
+adaptive_sync() {
+    command -v wlr-randr >/dev/null 2>&1 || {
+        echo "elite-power: VRR — wlr-randr ausente (best-effort de sempre)" >&2
+        return 0
+    }
+    command -v runuser >/dev/null 2>&1 || {
+        echo "elite-power: VRR — runuser ausente (best-effort de sempre)" >&2
+        return 0
+    }
+    sessao_grafica || {
+        echo "elite-power: VRR — nenhuma sessão Wayland viva no chão (o modo segue sem o adaptive-sync — best-effort)" >&2
+        return 0
+    }
+    _rd="/run/user/$SESS_UID"
+    _lista="$(runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="$_rd" WAYLAND_DISPLAY="$SESS_WL" wlr-randr 2>/dev/null)" || {
+        echo "elite-power: VRR — o wlr-randr do dono não respondeu (best-effort)" >&2
+        return 0
+    }
+    _n=0
+    # as saídas CONECTADAS são as cabeceiras sem recuo (DP-1 "AOC..." (connected))
+    for _out in $(printf '%s\n' "$_lista" | sed -n 's/^\([A-Za-z][A-Za-z0-9_-]*\)[[:space:]].*\(connected.*/\1/p'); do
+        if runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="$_rd" WAYLAND_DISPLAY="$SESS_WL" \
+            wlr-randr --output "$_out" --adaptive-sync "$1" >/dev/null 2>&1; then
+            _n=$((_n + 1))
+        fi
+    done
+    echo "elite-power: VRR $1 em $_n saída(s) de $SESS_USER ($SESS_WL — best-effort pelo runuser)" >&2
+}
+
+liga_vrr() {
+    adaptive_sync enabled
+}
+
+desliga_vrr() {
+    adaptive_sync disabled
+}
+
+# veste -5/BE0 nos processos de jogo VIVOS (steamapps / .exe / gamescope
+# / wine*-preloader); os PIDs tocados são GUARDADOS pro retorno da saída
+veste_nice_jogos() {
+    _n=0
+    mkdir -p "$ESTADO" 2>/dev/null || true
+    : > "$ESTADO/renice.pids" 2>/dev/null || true
+    for p in /proc/[0-9]*; do
+        _pid="${p#/proc/}"
+        _cmd="$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" || continue
+        [ -n "$_cmd" ] || continue
+        case "$_cmd" in
+            *steamapps*|*.exe*|*gamescope*|*wine-preloader*|*wine64-preloader*)
+                if renice -n -5 -p "$_pid" >/dev/null 2>&1; then
+                    ionice -c 2 -n 0 -p "$_pid" >/dev/null 2>&1 || true
+                    printf '%s\n' "$_pid" >> "$ESTADO/renice.pids" 2>/dev/null || true
+                    _n=$((_n + 1))
+                fi
+                ;;
+        esac
+    done
+    echo "$_n"
+}
+
+# devolve o nice de fábrica aos tocados (o arquivo é a memória; o pid
+# morto é pulado — o kernel já recolheu)
+restaura_nice() {
+    [ -f "$ESTADO/renice.pids" ] || return 0
+    while IFS= read -r _pid; do
+        case "$_pid" in ''|*[!0-9]*) continue ;; esac
+        [ -d "/proc/$_pid" ] || continue
+        renice -n 0 -p "$_pid" >/dev/null 2>&1 || true
+        ionice -c 2 -n 4 -p "$_pid" >/dev/null 2>&1 || true
+    done < "$ESTADO/renice.pids"
+    rm -f "$ESTADO/renice.pids" 2>/dev/null || true
+}

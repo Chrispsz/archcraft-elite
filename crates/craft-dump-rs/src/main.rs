@@ -453,20 +453,29 @@ fn main() {
     // do pkexec vinha RAIZ e o pactl ficava SEM RESPOSTA — o socket do
     // PipeWire mora em /run/user/<uid>; o XDG_RUNTIME_DIR da corrida
     // aponta pro dono certo e o áudio aparece no papel de raiz também)
+    // F23 (1.0-143) — A MESA INTEIRA NA SESSÃO DO DONO (o wpctl é a
+    // língua NATIVA do PipeWire — o pactl info é a queda honesta; os
+    // DOIS correm como o DONO pelo runuser: o runtime E o usuário
+    // certos, a falsa negativa do sudo morre no áudio também)
     say("");
-    let mut pactl_env = std::process::Command::new("pactl");
-    pactl_env.env("XDG_RUNTIME_DIR", format!("/run/user/{uid}"));
-    let pactl_sink: Option<String> = pactl_env
-        .args(["info"])
-        .stdin(std::process::Stdio::null())
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .and_then(|s| craft_dump_rs::pactl_default_sink(&s));
+    let pactl_info = colhe_da_sessao(&["pactl", "info"]);
+    let pactl_sink: Option<String> = pactl_info
+        .as_deref()
+        .and_then(craft_dump_rs::pactl_default_sink);
     match &pactl_sink {
         Some(sink) => say(&format!("áudio: default do PipeWire = {sink}")),
         None => say("áudio: pactl indisponível/sem resposta (rig real julga)"),
+    }
+    // F23 — A MESA COMPLETA pela ferramenta nativa (wpctl status — a
+    // vista de áudio do PipeWire; sem ele o pactl info de sempre fala)
+    if let Some(wpctl) = colhe_da_sessao(&["wpctl", "status"]) {
+        for linha in wpctl.lines().take(16) {
+            say(&format!("  wpctl: {linha}"));
+        }
+    } else if let Some(info) = pactl_info.as_deref() {
+        for linha in info.lines().filter(|l| l.starts_with("Default")).take(4) {
+            say(&format!("  pactl: {linha}"));
+        }
     }
     if let Some(sinks) = colhe_com_runtime(&["pactl", "list", "short", "sinks"], uid) {
         for linha in sinks.lines().take(8) {
@@ -480,17 +489,10 @@ fn main() {
     }
     // E150 — a ENTRADA padrão também importa (o microfone da perícia:
     // o default source do pactl info, o mesmo parser da saída)
-    let mut pactl_env2 = std::process::Command::new("pactl");
-    pactl_env2.env("XDG_RUNTIME_DIR", format!("/run/user/{uid}"));
-    match pactl_env2
-        .args(["info"])
-        .stdin(std::process::Stdio::null())
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .and_then(|s| craft_dump_rs::pactl_default_source(&s))
-    {
+    let pactl_default_source = pactl_info
+        .as_deref()
+        .and_then(craft_dump_rs::pactl_default_source);
+    match pactl_default_source {
         Some(source) => say(&format!("áudio: default de ENTRADA = {source}")),
         None => say("áudio: default de entrada indisponível (o pactl acima fala o resto)"),
     }
@@ -635,7 +637,9 @@ fn main() {
     // ── 1.0-94 · OS MONITORES (o wlr-randr cru) + E150 · O CASAMENTO DA
     //    PERSISTÊNCIA (displays.conf × wlr-randr — o juízo do '60 Hz
     //    sempre volta': CONFERE / DIVERGE / AUSENTE por tela) ─────────
-    let randr = colhe(&["wlr-randr"]).unwrap_or_default();
+    // F23 (1.0-143) — O WLR-RANDR NA SESSÃO DO DONO (a falsa negativa
+    // do sudo morre: o runuser veste o runtime E o display do chão)
+    let randr = colhe_da_sessao(&["wlr-randr"]).unwrap_or_default();
     if !randr.is_empty() {
         say("");
         say("monitores (wlr-randr · os primeiros 30):");
@@ -886,9 +890,23 @@ fn main() {
         // 1.0-103 — O JUIZ EMBUTIDO (a erradicação do python: o fallback
         // ElementTree morre; o craft_tools::audit julga DENTRO do binário —
         // zero subprocesso, o juiz viaja NO pacote)
+        // F23 (1.0-143) — O SEGUNDO JUÍZ: A SEMÂNTICA DO labwc (a
+        // evidência do dump-141: o papel dizia VÁLIDO com o labwc
+        // acenando o banner vermelho — a ação de era que o Openbox
+        // falava e o labwc NÃO fala passava pelo juiz de SINTAXE;
+        // o veredito agora veste os DOIS e o VÁLIDO só nasce se o
+        // labwc também fala o arquivo)
         match std::fs::read_to_string(&caminho) {
             Ok(texto) if craft_tools::audit::xml_bem_formado(&texto) => {
-                say(&format!("  {f}: VÁLIDO (juiz embutido da casa)"));
+                let erros = craft_dump_rs::erros_semanticos_labwc(&texto);
+                if erros.is_empty() {
+                    say(&format!("  {f}: VÁLIDO (sintaxe E semântica labwc — o juiz embutido da casa)"));
+                } else {
+                    say(&format!(
+                        "  {f}: SEMÂNTICA INVÁLIDA pro labwc — {} (a poda F22-b do elite-post-upgrade recolhe na próxima dose)",
+                        erros.join(", ")
+                    ));
+                }
             }
             Ok(_) => {
                 say(&format!("  {f}: INVÁLIDO — o heal E146 renova do mestre na próxima dose"));
@@ -948,6 +966,56 @@ fn colhe(argv: &[&str]) -> Option<String> {
     let out = std::process::Command::new(argv[0])
         .args(&argv[1..])
         .env("LC_ALL", "C")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// F23 (1.0-143) — A COLHEITA NA SESSÃO GRÁFICA DO DONO (a cura da
+/// falsa negativa do sudo: o pkexec LIMPA XDG_RUNTIME_DIR e
+/// WAYLAND_DISPLAY — o wlr-randr de raiz nascia CEGO ('DP-1: tela
+/// ausente' com o monitor aceso) e o wpctl/pactl ficavam mudos; a
+/// sessão é resolvida DO CHÃO pelo `sessao_wayland_do_chao` e o
+/// comando corre COMO O DONO pelo `runuser` com o runtime E o display
+/// reconstruídos — o LC_ALL=C do parse viaja no MESMO env). Sem
+/// sessão viva no chão: None honesto (o papel nomeia, nunca inventa);
+/// já rodando COMO o dono, o ambiente vive e a colheita é a de sempre.
+fn colhe_da_sessao(argv: &[&str]) -> Option<String> {
+    let e_raiz = std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with("Uid:"))
+                .and_then(|l| l.split_whitespace().nth(1).and_then(|u| u.parse::<u32>().ok()))
+        })
+        .map(|u| u == 0)
+        .unwrap_or(false);
+    if !e_raiz {
+        return colhe(argv); // o dono corre: o ambiente dele já vive
+    }
+    let passwd = std::fs::read_to_string("/etc/passwd").unwrap_or_default();
+    let sudo_uid = std::env::var("SUDO_UID")
+        .ok()
+        .and_then(|s| s.trim().parse::<u32>().ok());
+    let Some((uid, user, wl)) = craft_dump_rs::sessao_wayland_do_chao(sudo_uid, &passwd) else {
+        return None; // sem sessão gráfica viva: a ausência é nomeada
+    };
+    let runtime = format!("/run/user/{uid}");
+    let out = std::process::Command::new("runuser")
+        .args([
+            "-u",
+            &user,
+            "--",
+            "env",
+            &format!("XDG_RUNTIME_DIR={runtime}"),
+            &format!("WAYLAND_DISPLAY={wl}"),
+            "LC_ALL=C",
+        ])
+        .args(argv)
         .stdin(std::process::Stdio::null())
         .output()
         .ok()?;
@@ -1297,9 +1365,20 @@ fn modo_full() {
         }
         // 1.0-103 — O JUIZ EMBUTIDO (o mesmo da sessão: zero subprocesso,
         // o python ET aposenta com a erradicação da dose)
+        // F23 (1.0-143) — o MESMO segundo juiz da sessão (a semântica
+        // do labwc: o rc de era passa na SINTAXE e o labwc recusa —
+        // aqui o consolidado também fala a verdade DO COMPOSITOR)
         match std::fs::read_to_string(&caminho) {
             Ok(texto) if craft_tools::audit::xml_bem_formado(&texto) => {
-                say("  VÁLIDO (juiz embutido da casa — sem erros)");
+                let erros = craft_dump_rs::erros_semanticos_labwc(&texto);
+                if erros.is_empty() {
+                    say("  VÁLIDO (sintaxe E semântica labwc — sem erros)");
+                } else {
+                    say(&format!(
+                        "  SEMÂNTICA INVÁLIDA pro labwc — {} (a poda F22-b recolhe na próxima dose)",
+                        erros.join(", ")
+                    ));
+                }
             }
             Ok(_) => {
                 say("  INVÁLIDO — o heal E146 renova do mestre na próxima dose");
@@ -1366,15 +1445,22 @@ fn modo_full() {
     // ── 9. DISPLAY / ÁUDIO / BLUETOOTH / REDE ───────────────────────────
     say("");
     say("═ 9. DISPLAY, ÁUDIO, BLUETOOTH & REDE ═");
-    if let Some(r) = colhe(&["wlr-randr"]) {
+    // F23 (1.0-143) — o wlr-randr e o áudio NA SESSÃO DO DONO (o
+    // runuser do chão — a falsa negativa do sudo morre no --full)
+    if let Some(r) = colhe_da_sessao(&["wlr-randr"]) {
         for l in r.lines() {
             say(l);
         }
     } else {
-        say("  [wlr-randr indisponível]");
+        say("  [wlr-randr indisponível na sessão do dono]");
     }
     say("");
-    if let Some(a) = colhe_com_runtime(&["pactl", "info"], uid) {
+    // F23 — o wpctl status NATIVO com a queda honesta pro pactl
+    if let Some(w) = colhe_da_sessao(&["wpctl", "status"]) {
+        for l in w.lines().take(20) {
+            say(l);
+        }
+    } else if let Some(a) = colhe_da_sessao(&["pactl", "info"]) {
         for l in a.lines() {
             say(l);
         }

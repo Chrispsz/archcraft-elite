@@ -4041,8 +4041,11 @@ pkgver=1.0
 #      /sys/class/drm — o índice REAL de cada máquina, no overlay, no
 #      firstboot e na vigília do post-transaction); a lei F16 intacta
 #      (nenhuma chave/NVRAM de Secure Boot tocada pela dose). O pkgrel
-#      140→141 NO MESMO COMMIT (lei E41).
-pkgrel=142
+#      140→141 NO MESMO COMMIT (lei E41). F23 (1.0-143) — o Agente 1: a
+#      frente 23 do NÚCLEO (MPRIS Volume/artUrl no merge, debounce do
+#      pkexec, o jogo de VERDADE no elite-power, o mapa no push da dock,
+#      o spam do Gdk calado e o dump na sessão do dono) — 142→143.
+pkgrel=143
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

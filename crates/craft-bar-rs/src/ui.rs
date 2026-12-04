@@ -308,9 +308,64 @@ fn registra_estado(st: &Rc<RefCell<State>>) {
 
 pub fn run() -> i32 {
     arma_rt();
+    cala_o_gdk();
     let app = gtk::Application::new(Some("elite.craft.Bar"), Default::default());
     app.connect_activate(build);
     app.run().get() as i32
+}
+
+/// F23 (1.0-143) — O CINTO CONTRA O SPAM DO GLIB/GDK (a evidência do
+///      dump-141: `Gdk-WARNING **: gdk_frame_timings_presented()` repetindo
+///      no papel a cada quadro apresentado — o ruído de diagnóstico do
+///      frame clock que NINGUÉM lê enterrava as decisões da casa no
+///      bars.log). O juízo é o da casa: a PRIMEIRA voz de cada mensagem
+///      segue ao destino de sempre (journal/stderr — o diagnóstico vive,
+///      o ERRO nunca é escondido), as REPETIÇÕES são comidas (o spam
+///      morre). As DUAS portas da glib vestem o MESMO cinto: o escritor
+///      ESTRUTURADO (o GDK4 moderno — onde o frame_timings mora) e o
+///      handler LEGADO (a mensagem sem campos, com a 1ª voz no papel
+///      próprio da barra).
+fn cala_o_gdk() {
+    use std::collections::HashSet;
+    use std::sync::Mutex;
+    static JA_FALOU: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+    // a régua do dedupe (true = a PRIMEIRA vez desta mensagem) — função
+    // LIVRE porque as DUAS portas da glib vestem o MESMO cinto (a
+    // closure de era não era Copy e não vestia dois donos)
+    fn primeira(chave: &str) -> bool {
+        let mut g = JA_FALOU.lock().unwrap_or_else(|e| e.into_inner());
+        g.get_or_insert_with(HashSet::new).insert(chave.to_string())
+    }
+    // (a) o escritor ESTRUTURADO da glib (g_warning/g_message modernos:
+    // campos MESSAGE/GLIB_DOMAIN — o gdk_frame_timings_presented() vive
+    // AQUI): a 1ª voz segue pro writer de sempre, a repetição vira
+    // Handled calado
+    glib::log_set_writer_func(move |level, fields| {
+        let msg = fields
+            .iter()
+            .find(|f| f.key() == "MESSAGE")
+            .and_then(|f| f.value_str())
+            .unwrap_or("");
+        let dom = fields
+            .iter()
+            .find(|f| f.key() == "GLIB_DOMAIN")
+            .and_then(|f| f.value_str())
+            .unwrap_or("");
+        if primeira(&format!("{dom}:{msg}")) {
+            glib::log_writer_default(level, fields)
+        } else {
+            glib::LogWriterOutput::Handled
+        }
+    });
+    // (b) o handler LEGADO (a mensagem sem campos estruturados): a 1ª
+    // voz veste o papel PRÓPRIO da barra (o bars.log do daemon segue
+    // limpo), a repetição é silêncio
+    glib::log_set_default_handler(move |domain, level, msg| {
+        let dom = domain.unwrap_or("");
+        if primeira(&format!("{dom}:{msg}")) {
+            crate::log(&format!("glib: [{dom}] {level:?}: {msg} (as repetições desta são caladas — o spam do frame clock morre, F23)"));
+        }
+    });
 }
 
 /// 1.0-94 — A ARMADURA RT (a cura da morte "zsh: real-time event N" /

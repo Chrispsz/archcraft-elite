@@ -639,6 +639,13 @@ fn main() {
             // prova o par bus.sock+verbo ANTES de anunciar a dose)
             nucleo::liga_bus();
             wayland::start();
+            // F23 (1.0-143) — O PLANO DE FORÇA NASCE VESTIDO (a diretriz:
+            // o daemon nasce balanceado — schedutil + balance_performance
+            // + GPU auto + VRR desligado — NUNCA o desktop idle com a RX
+            // 7600 presa no dpm high de um jogo de era que morreu sem
+            // desligar; a thread é curta e o debounce de 400ms de sempre
+            // veste o ÚNICO verbo do arranque)
+            std::thread::spawn(crate::game::veste_arranque);
             // 1.0-106 — o MPRIS nasce com o CENSO INICIAL (o pill acende no
             // frame 0 de quem já tocava) e o BlueZ entra com o Powered
             // consultado NO ARRANQUE (o ícone da barra nasce com a verdade)

@@ -732,6 +732,8 @@ mod tests {
             can_previous: None,
             can_next: None,
     length_us: 0,
+    volume: None,
+    art_url: None,
 }));
         assert!(rx_bar.recv_timeout(Duration::from_secs(2)).is_ok());
         let _ = std::fs::remove_dir_all(&dir);

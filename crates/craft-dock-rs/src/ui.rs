@@ -769,6 +769,13 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
         Msg::Snapshot(opt) => {
             let mut s = st.borrow_mut();
             apply_snapshot(&mut s, opt);
+            // F23 (1.0-143) — O MAPA VALE NO PUSH (a evidência do dump-141:
+            // 'guard em luto: foot.desktop morreu sem mapear' FALSO — o
+            // foot mapeia em <300ms e o julgamento de era esperava o
+            // TICK de 5s; hoje TODO quadro do bus aposenta o guard da
+            // chave que mapeou NO MESMO idle do evento, o luto só julga
+            // quem NÃO mapeou até o prazo de verdade)
+            retira_mapeados_no_push(&mut s);
             update_indicators(&s);
             drop(s); // (o sync_dynamic pede o estado emprestado DE NOVO)
             sync_dynamic(st);
@@ -881,6 +888,37 @@ fn publica_fecha_overlays(st: &Rc<RefCell<State>>) {
         let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
             who: "craft-dock-rs".into(),
         });
+    }
+}
+
+/// F23 (1.0-143) — O MAPA VALE NO PUSH: o quadro FRESCO do bus (o
+///      evento de janela do compositor retransmitido pelo daemon) aposenta
+///      o guard de qualquer chave que mapeou, NO MESMO idle do evento — o
+///      app rápido (o foot de sempre) mapeia em <300ms e o julgamento de
+///      era esperava o TICK de 5s com o prazo do luto vencido NO MEIO; o
+///      'morreu sem mapear' de era era FALSO na cara do dono. O luto
+///      segue de rede de sempre: quem NÃO mapeou nem no push nem no
+///      prazo é o falhou de verdade — o log honesto veste só nele.
+fn retira_mapeados_no_push(s: &mut State) {
+    if (s.launching.is_empty() && s.luto.is_empty()) || s.snap.windows.is_empty() {
+        return;
+    }
+    let mapeados: Vec<String> = s
+        .launching
+        .keys()
+        .chain(s.luto.keys())
+        .filter(|k| sock::key_mapped(&s.snap, k))
+        .cloned()
+        .collect();
+    for k in mapeados {
+        let no_luto = s.luto.remove(&k).is_some();
+        s.launching.remove(&k);
+        s.launching_falou.remove(&k);
+        if no_luto {
+            log(&format!(
+                "guard aposentado: {k} mapeou NO PUSH (F23 — o quadro do evento aposenta antes do tick; o falso 'morreu sem mapear' do app rápido morre)"
+            ));
+        }
     }
 }
 
@@ -1024,7 +1062,7 @@ fn reap_children(s: &mut State) {
                         Instant::now() + Duration::from_secs(3),
                     );
                     log(&format!(
-                        "guard em luto: {k} — o lançador morreu sem mapear; a graça E101 de 3s julga (mapeou = aposenta, venceu = libera)"
+                        "guard em luto: {k} — o lançador morreu rápido; a graça E101 de 3s julga (o PUSH de agora e o tick de sempre: mapeou = aposenta em silêncio, venceu = libera honesto)"
                     ));
                 }
             }

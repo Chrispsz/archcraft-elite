@@ -1163,6 +1163,8 @@ mod tests {
             length_us: 213_000_000,
             can_previous: Some(true),
             can_next: Some(true),
+            volume: None,
+            art_url: None,
         };
         let pill = media_pill(&m).unwrap();
         assert_eq!(pill.tempo.as_deref(), Some("1:23 / 3:33"));
@@ -1212,7 +1214,7 @@ mod tests {
             title: Some("Stardew OST".into()),
             artist: Some("ConcernedApe".into()),
             playing: true,
-         position_us: 0, length_us: 0, can_previous: Some(true), can_next: Some(true) };
+         position_us: 0, length_us: 0, can_previous: Some(true), can_next: Some(true), volume: None, art_url: None };
         let pill = media_pill(&m).unwrap();
         // 1.0-109 §2.2 — a ordem é "Título — Artista" e o ícone é a AÇÃO
         assert_eq!(pill.texto, "Stardew OST — ConcernedApe");
@@ -1230,7 +1232,7 @@ mod tests {
         assert_eq!(pill2.icone, "media-playback-start-symbolic");
         assert!(pill2.tooltip.contains("Firefox · Pausado"));
         // sem mídia: o pill NÃO NASCE (o botão sai da barra)
-        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None };
+        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None };
         assert!(media_pill(&vazio).is_none());
         // o texto é truncado em 34 (E195 T5); o tooltip guarda o INTEIRO
         let longo = MediaState {
@@ -1238,7 +1240,7 @@ mod tests {
             title: Some("Uma música muito comprida cujo nome não cabe na barra de jeito nenhum".into()),
             artist: None,
             playing: true,
-         position_us: 0, length_us: 0, can_previous: None, can_next: None };
+         position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None };
         let pill3 = media_pill(&longo).unwrap();
         assert!(pill3.texto.chars().count() <= 34, "pill largo: {:?}", pill3.texto);
         assert!(pill3.tooltip.contains("de jeito nenhum"));

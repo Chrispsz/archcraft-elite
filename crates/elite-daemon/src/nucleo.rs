@@ -85,9 +85,28 @@ fn boas_vindas(bus: &BusServer, cliente: u32) {
         count: crate::workspace::total(),
         label: crate::workspace::nome(crate::workspace::atual()),
     }));
-    if let Some(media) = crate::mpris::estado() {
-        bus.send_to(cliente, &BusMsg::Media(media));
-    }
+    // F23 (1.0-143) — A MÍDIA VESTE SEMPRE no frame 0 (a evidência
+    // do dump-141: a barra reconectada com o pill vivo recebia OUTROS
+    // domínios mas a MÍDIA só vinha `if let Some` — a reconexão com a
+    // mídia ENCERRADA no meio não dizia NADA e o pill de era seguia
+    // aceso até o próximo sinal; o quadro EXPLÍCITO do vazio é o MESMO
+    // contrato do broadcast da publica_interna: Some veste a faixa,
+    // o vazio tipado veste o "sem mídia" — a barra reconectada nasce
+    // com a verdade INTEIRA, nunca com o silêncio ambíguo)
+    bus.send_to(cliente, &BusMsg::Media(crate::mpris::estado().unwrap_or(
+        elite_core::MediaState {
+            player: None,
+            title: None,
+            artist: None,
+            playing: false,
+            position_us: 0,
+            length_us: 0,
+            can_previous: None,
+            can_next: None,
+            volume: None,
+            art_url: None,
+        },
+    )));
     // 1.0-106 — o BLUETOOTH no snapshot (o ícone da barra nasce com a
     // verdade do adaptador — o Powered do BlueZ consultado no arranque;
     // None = BlueZ calado, a barra conserva o cinto próprio dela)

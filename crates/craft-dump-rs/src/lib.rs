@@ -663,6 +663,125 @@ pub fn home_do_uid(uid: u32, passwd: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
+// ── F23 (1.0-143) · O JUÍZO SEMÂNTICO DO rc.xml CONTRA O labwc ───────────
+// A EVIDÊNCIA DO DUMP-141: o papel dizia 'rc.xml: VÁLIDO (juiz embutido
+// da casa)' com o labwc acenando o BANNER VERMELHO de configuração na
+// sessão — o juiz de era só via a SINTAXE (xml_bem_formado), e as ações
+// de era do Openbox que o labwc NÃO fala passavam pelo portão. A
+// blacklist abaixo é a MESMA lista CERTIFICADA da rotina F22-b do
+// elite-post-upgrade (a certificação é por ausência no labwc-config(5) —
+// nada de palpite: ação FORA da lista é intocada e VÁLIDA de sempre).
+
+/// F23 — as AÇÕES do Openbox que o labwc NÃO fala (blacklist estrita
+/// certificada — a lista gêmea da poda F22-b do elite-post-upgrade).
+pub const ACOES_ERA_LABWC: &[&str] = &[
+    "Desktop", "DesktopLeft", "DesktopRight", "DesktopUp", "DesktopDown",
+    "DesktopLast", "AddDesktop", "RemoveDesktop", "ToggleDock",
+    "DirectionalFocus", "DirectionalTargetWindow", "MoveRelative",
+    "ResizeRelative", "ShadeRelative", "UnshadeRelative", "SetDecor",
+];
+
+/// F23 — os CONTEXTOS de era (o labwc fala 'Root' onde o Openbox falava
+/// 'Desktop' — o contexto do papel de parede).
+pub const CONTEXTOS_ERA_LABWC: &[&str] = &["Desktop"];
+
+/// F23 — o atributo cru de uma tag (`<action name="X">` → "X"; aspas
+/// duplas OU simples — o rc.xml da casa fala duplas, o simples é
+/// tolerado). Std puro, a lei do núcleo de sempre.
+fn attr_da_tag(tag: &str, attr: &str) -> Option<String> {
+    for aspas in ['"', '\''] {
+        let chave = format!("{attr}={aspas}");
+        if let Some(i) = tag.find(&chave) {
+            let inicio = i + chave.len();
+            let fim = tag[inicio..].find(aspas)? + inicio;
+            return Some(tag[inicio..fim].to_string());
+        }
+    }
+    None
+}
+
+/// F23 — O JUÍZO SEMÂNTICO do rc.xml contra o labwc: devolve os achados
+/// CERTIFICADOS (`action:MoveRelative`, `context:Desktop`…) — vazio = o
+/// arquivo é falável PELO LABWC (sintaxe à parte, julgada pelo
+/// xml_bem_formado de sempre; o veredito de papel veste os DOIS juízes
+/// e JAMAIS diz VÁLIDO pro arquivo que o labwc recusa).
+pub fn erros_semanticos_labwc(texto: &str) -> Vec<String> {
+    let mut achados: Vec<String> = Vec::new();
+    let mut resto = texto;
+    while let Some(abre) = resto.find('<') {
+        let Some(fim_rel) = resto[abre..].find('>') else {
+            break; // tag sem fecho: o juiz SINTÁTICO de sempre acusa
+        };
+        let tag = &resto[abre..abre + fim_rel + 1];
+        let nome = attr_da_tag(tag, "name").unwrap_or_default();
+        if tag.starts_with("<action") && ACOES_ERA_LABWC.contains(&nome.as_str()) {
+            let achado = format!("action:{nome}");
+            if !achados.contains(&achado) {
+                achados.push(achado);
+            }
+        }
+        if tag.starts_with("<context") && CONTEXTOS_ERA_LABWC.contains(&nome.as_str()) {
+            let achado = format!("context:{nome}");
+            if !achados.contains(&achado) {
+                achados.push(achado);
+            }
+        }
+        resto = &resto[abre + fim_rel + 1..];
+    }
+    achados
+}
+
+/// F23 — o SOCKET wayland VIVO do uid (o primeiro `wayland-N` de
+/// verdade no runtime dele — o `.lock` de era é arquivo, não socket).
+fn wayland_do_uid(uid: u32) -> Option<String> {
+    use std::os::unix::fs::FileTypeExt;
+    let dir = std::fs::read_dir(format!("/run/user/{uid}")).ok()?;
+    let mut sockets: Vec<String> = dir
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_type().map(|t| t.is_socket()).unwrap_or(false))
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|n| n.starts_with("wayland-") && !n.ends_with(".lock"))
+        .collect();
+    sockets.sort_unstable();
+    sockets.into_iter().next()
+}
+
+/// F23 (1.0-143) — A SESSÃO WAYLAND DO CHÃO (a cura da falsa negativa
+/// do sudo: o pkexec LIMPA XDG_RUNTIME_DIR/WAYLAND_DISPLAY e o dump de
+/// raiz nascia CEGO — 'DP-1: tela ausente no wlr-randr' com o monitor
+/// ACESO na cara do dono; o chão é quem fala: o SUDO_UID do chamador
+/// vence quando o socket DELE está vivo, senão o primeiro uid com
+/// socket wayland de verdade em /run/user, resolvido pro nome no
+/// /etc/passwd). Devolve (uid, user, wayland-N) — None honesto sem
+/// sessão gráfica viva no chão.
+pub fn sessao_wayland_do_chao(sudo_uid: Option<u32>, passwd: &str) -> Option<(u32, String, String)> {
+    if let Some(uid) = sudo_uid {
+        if uid != 0 {
+            if let Some(wl) = wayland_do_uid(uid) {
+                if let Some(user) = nome_do_uid(uid, passwd) {
+                    return Some((uid, user, wl));
+                }
+            }
+        }
+    }
+    let dir = std::fs::read_dir("/run/user").ok()?;
+    let mut uids: Vec<u32> = dir
+        .filter_map(|e| e.ok())
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter_map(|n| n.parse::<u32>().ok())
+        .filter(|u| *u != 0)
+        .collect();
+    uids.sort_unstable();
+    for uid in uids {
+        if let Some(wl) = wayland_do_uid(uid) {
+            if let Some(user) = nome_do_uid(uid, passwd) {
+                return Some((uid, user, wl));
+            }
+        }
+    }
+    None
+}
+
 /// 1.0-94 — A ANOTAÇÃO DOS ERROS CONHECIDOS do boot (a ordem do dono:
 /// o papel curto NÃO pode virar alarme falso — as linhas benignas do
 /// kernel/hardware ganham o veredito NA CARA; None = linha sem perícia
@@ -1365,6 +1484,8 @@ mod tests_fase2 {
                             length_us: 0,
                             can_previous: Some(true),
                             can_next: Some(true),
+                            volume: None,
+                            art_url: None,
                         }));
                         srv.send_to(id, &BusMsg::GameMode(elite_core::GameModeState {
                             active: true, game: Some("steam_app_413150".into()), gpu_performance: true,
@@ -1743,5 +1864,82 @@ mod tests_f11_papel {
         let curto = "a\nb\nc\n";
         assert_eq!(ultimas_linhas(curto, JANELA_LOG).len(), 3);
         assert!(ultimas_linhas("", JANELA_LOG).is_empty());
+    }
+}
+
+// ── F23 (1.0-143) — os testes do juízo semântico contra o labwc ────────────
+#[cfg(test)]
+mod tests_f23 {
+    use super::*;
+
+    #[test]
+    fn f23_o_rc_de_era_e_recusado_pelo_labwc() {
+        // as ações do Openbox que o labwc NÃO fala (a blacklist gêmea
+        // da poda F22-b) + o contexto 'Desktop' de era — o papel NUNCA
+        // mais diz VÁLIDO pro arquivo que o labwc recusa na cara
+        let rc_era = r#"<labwc_config>
+  <keyboard>
+    <keybind key="W-Left">
+      <action name="DesktopLeft" />
+    </keybind>
+    <keybind key="A-Left">
+      <action name="DirectionalFocus" direction="left" />
+    </keybind>
+    <keybind key="W-Right">
+      <action name="MoveRelative" x="10" y="0" />
+    </keybind>
+  </keyboard>
+  <mouse>
+    <context name="Desktop">
+      <mousebind button="Left" action="Press">
+        <action name="Focus" />
+      </mousebind>
+    </context>
+  </mouse>
+</labwc_config>"#;
+        let achados = erros_semanticos_labwc(rc_era);
+        assert!(achados.contains(&"action:DesktopLeft".to_string()), "{achados:?}");
+        assert!(achados.contains(&"action:DirectionalFocus".to_string()), "{achados:?}");
+        assert!(achados.contains(&"action:MoveRelative".to_string()), "{achados:?}");
+        assert!(achados.contains(&"context:Desktop".to_string()), "{achados:?}");
+        // dedup: o mesmo nome repetido fala UMA vez
+        let repetido = r#"<a><action name="MoveRelative" x="1"/><action name="MoveRelative" x="2"/></a>"#;
+        let achados = erros_semanticos_labwc(repetido);
+        assert_eq!(achados, vec!["action:MoveRelative".to_string()]);
+    }
+
+    #[test]
+    fn f23_o_rc_falavel_passa_limpo_pelo_juizo_semantico() {
+        // a gramática do labwc de verdade: GoToDesktop/Execute/Root —
+        // o juiz semântico não acusa NADA (ação FORA da blacklist é
+        // intocada e VÁLIDA de sempre; a sintaxe segue do juiz de era)
+        let rc_bom = r#"<labwc_config>
+  <keyboard>
+    <keybind key="W-1">
+      <action name="GoToDesktop" to="1" />
+    </keybind>
+    <keybind key="W-t">
+      <action name="Execute" command="foot" />
+    </keybind>
+  </keyboard>
+  <mouse>
+    <context name="Root">
+      <mousebind button="Left" action="Press">
+        <action name="Focus" />
+      </mousebind>
+    </context>
+  </mouse>
+</labwc_config>"#;
+        assert!(erros_semanticos_labwc(rc_bom).is_empty());
+        // o vazio e o quase-vazio seguem limpos
+        assert!(erros_semanticos_labwc("").is_empty());
+        assert!(erros_semanticos_labwc("<labwc_config />").is_empty());
+    }
+
+    #[test]
+    fn f23_as_aspas_simples_sao_toleradas_no_atributo() {
+        // o rc de migtação pode trazer aspas simples — o juiz lê IGUAL
+        let rc = "<a><action name='ToggleDock' /></a>";
+        assert_eq!(erros_semanticos_labwc(rc), vec!["action:ToggleDock".to_string()]);
     }
 }

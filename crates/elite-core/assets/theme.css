@@ -470,12 +470,19 @@
  * resposta visível, SEM hex cruso novo (só token da casa). */
 #pickwin button:hover { background: @elite-surface; }
 #pickwin button:active { background: @elite-surface-strong; }
-#pickwin scrolledwindow { background: @elite-bg; }
+/* F23 (1.0-143) — O CANTO INTERNO ACOMPANHA O CARD (a auditoria dos
+ * blocos quadrados: o #pickwin veste o raio 11px mas a scrolledwindow
+ * e a list pintavam a obsidiana OPACA SEM raio nenhum — o canto vivo
+ * do card ficava COBERTO pelo quadrado interno do filho; o 10px é o
+ * 11px do pai MENOS a borda de 1px — o filho arredonda com o pai e o
+ * quadrado de era morre dentro da pílula) */
+#pickwin scrolledwindow { background: @elite-bg; border-radius: 10px; }
 /* E106 — o nó REAL da lista é o `list` do GtkListBox (o `listview` de
  * era casava com NADA: as linhas de hover/seleção nunca vestiram a
  * pele da casa); o fundo mora na obsidiana, o hover sobe o degrau e a
- * seleção veste o acento de sempre (R4/R5 abaixo) */
-#pickwin list { background: @elite-bg; }
+ * seleção veste o acento de sempre (R4/R5 abaixo) — F23: o MESMO
+ * 10px do pai menos a borda (o quadrado interno morre também aqui) */
+#pickwin list { background: @elite-bg; border-radius: 10px; }
 /* 1.0-110 T5 — O BOTÃO DENTRO DO BOTÃO MORRE (a diretriz: o item é um
  * GtkButton DENTRO do row do ListBox — os DOIS pintavam o próprio
  * fundo no hover = dois contornos empilhados). O ROW é o ÚNICO que
@@ -635,4 +642,7 @@
   outline: 2px solid @elite-accent-strong;
   outline-offset: -2px;
 }
-#prefswin scrolledwindow { background: @elite-bg; }
+/* F23 (1.0-143) — o canto interno acompanha a janela (o MESMO juízo do
+ * #pickwin: a scrolledwindow opaca SEM raio cobria o canto vivo do
+ * 14px do pai — o 13px é o 14px MENOS a borda de 1px) */
+#prefswin scrolledwindow { background: @elite-bg; border-radius: 13px; }
