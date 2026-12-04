@@ -1,4 +1,4 @@
-/* Archcraft ELITE · CSD traffic lights — GTK4 (v1.8.2)
+/* Archcraft ELITE · CSD traffic lights — GTK4 (v1.9.0)
  * ─────────────────────────────────────────────────────────────────────────
  * O GTK4 SEMPRE desenha os próprios botões (CSD — nenhum protocolo de
  * decoração no gdk/wayland; fonte: gdksurface-wayland.c). Este css pinta
@@ -109,3 +109,55 @@ windowcontrols > separator {
   min-width: 0;
   margin: 0;
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+ * F18 (1.0-136) — A SELEÇÃO TRANSLÚCIDA (a diretriz do dono: o
+ * preenchimento SÓLIDO roxo-lilás da seleção de arquivos/itens vira o
+ * fundo translúcido sutil com ALTO contraste — a MESMA régua do GTK3
+ * v1.7.0, vestida na família de seletores do GTK4/libadwaita). O véu:
+ * mauve #cba6f7 a 30% sobre o base escuro + texto #f8fafc (~9:1,
+ * WCAG AAA) — o item se LÊ, não GRITA. Cobertura: listview/gridview
+ * rows (as listas e grades de arquivo GTK4 — o diálogo de arquivos,
+ * LACT, Papers, pwvucontrol e irmãs), listbox row, flowboxchild,
+ * treeview e o selection de texto (entry/textview). O backdrop desce
+ * a 14%. LEI DO PARSER da casa segue viva: as propriedades de tamanho
+ * proibidas de era (as que o GTK4 reclama no stderr) não renascem
+ * nesta folha.
+ * ═════════════════════════════════════════════════════════════════════ */
+
+/* o véu translúcido mauve — a seleção de ARQUIVO/ITEM */
+listview > row:selected, listview > row:selected:hover,
+gridview > child:selected, gridview > child:selected:hover,
+flowbox > flowboxchild:selected, flowbox > flowboxchild:selected:hover,
+row:selected, row:selected:hover,
+treeview.view:selected, treeview.view:selected:hover {
+  background-color: rgba(203, 166, 247, 0.30);
+  color: #f8fafc;
+}
+
+/* janela SEM FOCO: o véu desce, o texto esfria — visível, discreto */
+listview > row:backdrop:selected,
+gridview > child:backdrop:selected,
+flowbox > flowboxchild:backdrop:selected,
+row:backdrop:selected,
+treeview.view:backdrop:selected {
+  background-color: rgba(203, 166, 247, 0.14);
+  color: #a6adc8;
+}
+
+/* a seleção de TEXTO (entry/textview): o MESMO véu, um pouco mais
+ * denso — o glifo selecionado precisa de corpo para se ler */
+entry > text > selection,
+textview > text > selection {
+  background-color: rgba(203, 166, 247, 0.40);
+  color: #f8fafc;
+}
+
+/* o laço de borracha (a caixa de seleção por arraste): borda mauve,
+ * corpo quase nada — o gesto se vê sem cobrir os itens sob a caixa */
+rubberband {
+  border: 1px solid rgba(203, 166, 247, 0.45);
+  background-color: rgba(203, 166, 247, 0.12);
+}
+
+/* entregue por craft-rice (o marcador da casa autoriza a renovação pela gramática E91/E130) */

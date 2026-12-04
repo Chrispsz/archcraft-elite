@@ -1,4 +1,4 @@
-/* Archcraft ELITE · CSD traffic lights — GTK3 (v1.6.1)
+/* Archcraft ELITE · CSD traffic lights — GTK3 (v1.7.0)
  * ─────────────────────────────────────────────────────────────────────────
  * POR QUÊ (pesquisa de fonte primária): apps com headerbar (CSD) não
  * recebem a titlebar do labwc — o gdkwindow-wayland.c do GTK3 pede
@@ -112,10 +112,6 @@ list row, listbox row {
   padding: 6px 8px;
 }
 list row:hover, listbox row:hover { background-color: #313244; }
-list row:selected, listbox row:selected {
-  background-color: #cba6f7;
-  color: #11111b;
-}
 
 entry {
   border-radius: 6px;
@@ -124,3 +120,61 @@ entry {
   color: #cdd6f4;
 }
 entry:focus { border-color: #cba6f7; }
+
+/* ═════════════════════════════════════════════════════════════════════
+ * F18 (1.0-136) — A SELEÇÃO TRANSLÚCIDA (a diretriz do dono: o
+ * preenchimento SÓLIDO roxo-lilás da seleção de arquivos/itens — as
+ * pastas selecionadas no Thunar — vira o fundo translúcido sutil com
+ * ALTO contraste). A régua: o mauve #cba6f7 da casa a 30% de
+ * opacidade sobre o base #11111b nasce o véu #493d5d (a tinta vira
+ * gazes) e o texto #f8fafc entrega ~9:1 de contraste (WCAG AAA) — o
+ * item selecionado se LÊ, não GRITA. A cobertura é a família inteira
+ * de seletores de seleção do GTK3: iconview (a grade de ícones do
+ * Thunar — o flagrante do dono), treeview (a visão detalhada E o
+ * painel lateral de atalhos), list/listbox row (listas e sidebars),
+ * flowboxchild (grades GTK3) e o selection de texto de entry/textview.
+ * O backdrop (janela sem foco) desce a 14% — a seleção segue visível,
+ * só sussurra. A regra F5 de era (`list row:selected` com o sólido
+ * #cba6f7) MORRE no mesmo gesto — o véu é a lei agora.
+ * ═════════════════════════════════════════════════════════════════════ */
+
+/* o véu translúcido mauve — a seleção de ARQUIVO/ITEM */
+iconview.view:selected, .iconview:selected,
+flowbox flowboxchild:selected,
+list row:selected, listbox row:selected,
+treeview.view:selected, treeview:selected {
+  background-color: rgba(203, 166, 247, 0.30);
+  color: #f8fafc;
+}
+
+/* o item selecionado sob o ponteiro: um passo mais denso */
+iconview.view:selected:hover, .iconview:selected:hover,
+flowbox flowboxchild:selected:hover,
+list row:selected:hover, listbox row:selected:hover,
+treeview.view:selected:hover, treeview:selected:hover {
+  background-color: rgba(203, 166, 247, 0.38);
+}
+
+/* janela SEM FOCO: o véu desce, o texto esfria — visível, discreto */
+iconview.view:backdrop:selected, .iconview:backdrop:selected,
+list row:backdrop:selected, listbox row:backdrop:selected,
+treeview.view:backdrop:selected, treeview:backdrop:selected {
+  background-color: rgba(203, 166, 247, 0.14);
+  color: #a6adc8;
+}
+
+/* a seleção de TEXTO (entry/textview): o MESMO véu, um pouco mais
+ * denso — o glifo selecionado precisa de corpo para se ler */
+entry selection, textview selection {
+  background-color: rgba(203, 166, 247, 0.40);
+  color: #f8fafc;
+}
+
+/* o laço de borracha (a caixa de seleção por arraste): borda mauve,
+ * corpo quase nada — o gesto se vê sem cobrir os ícones sob a caixa */
+.rubberband {
+  border: 1px solid rgba(203, 166, 247, 0.45);
+  background-color: rgba(203, 166, 247, 0.12);
+}
+
+/* entregue por craft-rice (o marcador da casa autoriza a renovação pela gramática E91/E130) */

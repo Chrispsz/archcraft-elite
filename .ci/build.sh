@@ -481,9 +481,20 @@ cp -p /work/elite/airootfs/etc/skel/.config/labwc/autostart \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-3.0
 cp -p /work/elite/airootfs/etc/skel/.config/gtk-3.0/settings.ini \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-3.0/settings.ini
+# F18 — A PELE DE SELEÇÃO NO PACOTE (o gtk.css da casa: CSD mac + Mocha
+# + a SELEÇÃO TRANSLÚCIDA — o véu mauve 30% com texto #f8fafc no lugar
+# do preenchimento sólido roxo-lilás dos itens selecionados; o skel é
+# veículo da ISO e NUNCA alcança o rig instalado — lição E70.1 — então
+# o MESTRE viaja aqui e o craft-rice o entrega ao home vivo pela
+# gramática E91/E130 de sempre: marcador/fóssil renova, personalizado
+# intocável. O GTK lê no próximo nascimento do app.)
+cp -p /work/elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-3.0/gtk.css
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-4.0
 cp -p /work/elite/airootfs/etc/skel/.config/gtk-4.0/settings.ini \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-4.0/settings.ini
+cp -p /work/elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-4.0/gtk.css
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/swayosd
 cp -p /work/elite/airootfs/etc/skel/.config/swayosd/config.toml \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/swayosd/config.toml
@@ -937,7 +948,9 @@ ${hnames}
     MOLDE[gtk_install]='    install -d "${pkgdir}/usr/local/share/elite/gtk-3.0"
     install -d "${pkgdir}/usr/local/share/elite/gtk-4.0"
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-3.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-3.0/settings.ini"
-    install -m644 "${startdir}/files/usr/local/share/elite/gtk-4.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-4.0/settings.ini"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/elite/gtk-4.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-4.0/settings.ini"
+    install -m644 "${startdir}/files/usr/local/share/elite/gtk-3.0/gtk.css" "${pkgdir}/usr/local/share/elite/gtk-3.0/gtk.css"
+    install -m644 "${startdir}/files/usr/local/share/elite/gtk-4.0/gtk.css" "${pkgdir}/usr/local/share/elite/gtk-4.0/gtk.css"'$'\n'
     MOLDE[kmod_install]='    install -d "${pkgdir}/etc/sysctl.d"
     install -m644 "${startdir}/files/etc/sysctl.d/99-elite-performance.conf" "${pkgdir}/etc/sysctl.d/99-elite-performance.conf"
     install -m644 "${startdir}/files/etc/sysctl.d/99-elite-gaming.conf" "${pkgdir}/etc/sysctl.d/99-elite-gaming.conf"

@@ -321,6 +321,23 @@ GTK3_FOSSILS="2bf1756c37632cf2b3a759e50ccb3cce0e9f76d2089c09eaa5748953fa859af8 b
 GTK4_SRC="${ELITE_GTK4_SRC:-/usr/local/share/elite/gtk-4.0/settings.ini}"
 GTK4_DST="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/settings.ini"
 GTK4_FOSSILS="7bc79984e29997dbdf401245f7c8530e18eb6e145bb67afda57b309c8cad5052 e1408677ee6089c36058b2d0946857527c81fc178a7b72aa25ef8da498ff28ac 895e2f9e897360594c92cd3c569b195536372e0f48e1cbb9d16ccfe84d095ba5 868d86be69fd194d695ea54cea6e1661ec1f8f71f4df70f225a1a7a9d1c429b4 f1383f1dd5ac7f6e73f699a189ef6417f9a42343d7b2dd533e4d9f1e4586df78"
+# F18 — AS PELES DE SELEÇÃO (o gtk.css da casa: o trio mac CSD + a
+# paleta Mocha + A SELEÇÃO TRANSLÚCIDA — o véu mauve de 30% com texto
+# #f8fafc, o fim do preenchimento sólido roxo-lilás nos itens
+# selecionados). O skel é veículo da ISO (lição E70.1: o /etc/skel do
+# rig NUNCA atualiza) — o MESTRE viaja no pacote e a renovação segue a
+# MESMA gramática E91/E130 das irmãs: marcador = renova; fóssil = as
+# versões HISTÓRICAS do git sobre o skel (a v1.6.1+F5 de 126 linhas —
+# a que os rigs atuais seguram — e a v1.6.1 de 46 linhas de era;
+# gtk-4.0: a v1.8.2 de 111 e a de 43); outro conteúdo = PERSONALIZADO,
+# intocável (a lei do domínio v3). O GTK lê no PRÓXIMO NASCIMENTO do
+# app — sem reconfigure.
+GTKCSS3_SRC="${ELITE_GTKCSS3_SRC:-/usr/local/share/elite/gtk-3.0/gtk.css}"
+GTKCSS3_DST="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/gtk.css"
+GTKCSS3_FOSSILS="612592bd4abbb3fffae6aedc4c60f59eacd8017ca355208c9c0f76e3c298d2d4 bde2bf9d753cef422c50a436123fe72467b4207a383561d4581af2ff31099680"
+GTKCSS4_SRC="${ELITE_GTKCSS4_SRC:-/usr/local/share/elite/gtk-4.0/gtk.css}"
+GTKCSS4_DST="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css"
+GTKCSS4_FOSSILS="33db00ad6a27c256c7181de52622e38525d83561f8e340007e2fc49adff570ef 34f4ebd4b9b701bbd54393ef6d9514bbf114d8ccc30596cb23820eba762db597"
 QTC_SRC="${ELITE_QTC_SRC:-/usr/local/share/elite/qt6ct/qt6ct.conf}"
 QTC_DST="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
 QTC_FOSSILS="ccb2683f56523a9c088a441feac762f1d7c922bcab8bfb2f5dfe797dae1f1026 a5cd7f7d9dce5ade928114c435be82a0fbd8f0be152d12297d021a3d12eaf9da"
@@ -461,9 +478,15 @@ theo_skin() {
 gtk_skin() {
     # E130 — DOIS arquivos, UMA pele (os settings da casa): o veredito é o
     # OU dos dois. Os apps GTK leem no próximo NASCIMENTO — sem reconfigure.
+    # F18 — QUATRO arquivos, UMA pele: o gtk.css da casa (CSD mac + paleta
+    # Mocha + a seleção translúcida) entra na MESMA família — o véu de 30%
+    # chega ao home vivo pela gramática de sempre (marcador/fóssil/
+    # personalizado intocável), vestido no próximo app que nascer.
     _g_rc=1
     skin_ensure "$GTK3_SRC" "$GTK3_DST" "$GTK3_FOSSILS" "${1:-none}" "settings GTK3" && _g_rc=0
     skin_ensure "$GTK4_SRC" "$GTK4_DST" "$GTK4_FOSSILS" "${1:-none}" "settings GTK4" && _g_rc=0
+    skin_ensure "$GTKCSS3_SRC" "$GTKCSS3_DST" "$GTKCSS3_FOSSILS" "${1:-none}" "pele GTK3 (gtk.css)" && _g_rc=0
+    skin_ensure "$GTKCSS4_SRC" "$GTKCSS4_DST" "$GTKCSS4_FOSSILS" "${1:-none}" "pele GTK4 (gtk.css)" && _g_rc=0
     return "$_g_rc"
 }
 qtc_skin() {

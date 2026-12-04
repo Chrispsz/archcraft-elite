@@ -3013,6 +3013,35 @@ file_has "F17 audio: a foto pré-sono é ÚNICA por mergulho (a janela de 3s col
 #     gnome-text-editor E136 desde 1.0-129)
 file_has "F17 labwc: o cabeçalho do W-e fala o editor VIVO (gnome-text-editor — o fóssil 'nano no foot' morre)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'W-e → editor (gnome-text-editor'
 
+# ══ F18 (1.0-136 · Frente 18) — A SELEÇÃO TRANSLÚCIDA DOS ARQUIVOS ══
+# ══ E ITENS (a diretriz do dono: o preenchimento sólido roxo-lilás ══
+# ══ — as pastas selecionadas no Thunar — vira o véu mauve 30% com
+# ══ texto claro de alto contraste) ══
+# (a) O GTK3 (o Thunar mora aqui: iconview da grade + treeview da
+#     lista detalhada e do painel lateral)
+file_has "F18 gtk3: a versão da pele (v1.7.0 — a seleção translúcida entra)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'GTK3 (v1.7.0)'
+file_has "F18 gtk3: o véu mauve translúcido no lugar da tinta sólida (a regra F5 do #cba6f7 morre)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'rgba(203, 166, 247, 0.30)'
+file_has "F18 gtk3: o texto claro de alto contraste na seleção (~9:1 — AAA)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" '  color: #f8fafc;'
+file_has "F18 gtk3: a grade do Thunar coberta (o iconview — o flagrante do dono)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'iconview.view:selected'
+file_has "F18 gtk3: a visão detalhada e o painel lateral cobertos (treeview)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'treeview.view:selected, treeview:selected {'
+file_has "F18 gtk3: o backdrop sussurra (janela sem foco: 14%, texto frio)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'rgba(203, 166, 247, 0.14)'
+file_has "F18 gtk3: o laço de borracha da seleção por arraste (borda mauve, corpo quase nada)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" '.rubberband {'
+file_has "F18 gtk3: o marcador da casa (a renovação autorizada pela gramática E91/E130)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'entregue por craft-rice'
+# (b) O GTK4 (a MESMA régua na família de seletores GTK4/libadwaita)
+file_has "F18 gtk4: a versão da pele (v1.9.0)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'GTK4 (v1.9.0)'
+file_has "F18 gtk4: o véu mauve translúcido (a régua do GTK3 vestida no GTK4)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'rgba(203, 166, 247, 0.30)'
+file_has "F18 gtk4: as grades e listas de arquivo GTK4 cobertas (gridview/listview)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'gridview > child:selected'
+file_has "F18 gtk4: o texto selecionado coberto (o selection do entry/textview)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'entry > text > selection,'
+file_has "F18 gtk4: o marcador da casa (a renovação autorizada pela gramática E91/E130)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'entregue por craft-rice'
+# (c) O TRAJETO ao home vivo (lição E70.1: o skel é ISO — o MESTRE
+#     viaja no pacote e o craft-rice renova pela gramática)
+file_has "F18 rice: os mestres gtk.css no pacote (o skel nunca alcança o rig instalado)" ".ci/build.sh" 'files/usr/local/share/elite/gtk-3.0/gtk.css'
+file_has "F18 rice: o install dos mestres gtk.css no cinto do pacote único" ".ci/build.sh" '"${pkgdir}/usr/local/share/elite/gtk-4.0/gtk.css"'
+file_has "F18 rice: a pele CSS na gramática do rice (marcador/fóssil/personalizado)" "elite/airootfs/usr/local/bin/craft-rice" 'GTKCSS3_SRC'
+file_has "F18 rice: os fósseis do gtk.css GTK3 (a v1.6.1+F5 de 126 linhas que os rigs seguram + a de era)" "elite/airootfs/usr/local/bin/craft-rice" '612592bd4abbb3fffae6aedc4c60f59eacd8017ca355208c9c0f76e3c298d2d4'
+file_has "F18 rice: os fósseis do gtk.css GTK4 (a v1.8.2 de 111 linhas + a de era)" "elite/airootfs/usr/local/bin/craft-rice" '33db00ad6a27c256c7181de52622e38525d83561f8e340007e2fc49adff570ef'
+file_has "F18 rice: a pele GTK4 (gtk.css) na família do gtk_skin" "elite/airootfs/usr/local/bin/craft-rice" 'pele GTK4 (gtk.css)'
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
      
