@@ -480,25 +480,45 @@ fi
 #      que ele pagou; a dose segue a mesma lei).
 _cc=/etc/coolercontrol/config.toml
 _cc_mudou=0
-if [ -f "$_cc" ] && ! pacman -Qq liquidctl >/dev/null 2>&1; then
-    if grep -Eq '^[[:space:]]*liquidctl_integration[[:space:]]*=' "$_cc" 2>/dev/null; then
-        if ! grep -Eq '^[[:space:]]*liquidctl_integration[[:space:]]*=[[:space:]]*false' "$_cc" 2>/dev/null; then
-            if sed -i 's/^[[:space:]]*liquidctl_integration[[:space:]]*=.*/liquidctl_integration = false/' "$_cc"; then
-                _cc_mudou=1
-                tlog "coolercontrol: liquidctl_integration = false (1.0-101 — o liqctld Python morre no boot; hwmon da placa segue no GUI)"
-            fi
-        fi
-    elif ! grep -q 'liquidctl_integration' "$_cc" 2>/dev/null; then
-        # o papel legado SEM a chave: a seção [settings] existe no
-        # default do upstream; sem ela, a chave abre a seção nova
-        if grep -q '^\[settings\]' "$_cc" 2>/dev/null; then
-            printf 'liquidctl_integration = false\n' >> "$_cc" 2>/dev/null && _cc_mudou=1
+# F22 (1.0-142) — O CONFIG AUSENTE TAMBÉM VESTE (a evidência do
+# journalctl -b: o coolercontrold ainda gritava 'Python Environment
+# Error: Python liquidctl system package not detected… liqctld exited
+# with a non-zero exit code: 1' — a cura de era só funcionava com o
+# config.toml JÁ existente no chão, e o pacote do CoolerControl NÃO o
+# entrega de fábrica: o daemon sobe SEM porteiro e o Python do
+# liquidctl nascia para morrer em TODO boot). O arquivo ausente nasce
+# AQUI com a seção [settings] da documentação upstream — o porteiro
+# existe antes do primeiro grito)
+if ! pacman -Qq liquidctl >/dev/null 2>&1; then
+    if [ ! -f "$_cc" ]; then
+        if mkdir -p /etc/coolercontrol 2>/dev/null \
+           && printf '# [settings] da documentação upstream do CoolerControl — o porteiro\n# do liquidctl (F22 1.0-142: sem o config, o daemon acorda o Python\n# do liquidctl em todo boot de rig SEM dispositivo AIO; o hwmon da\n# placa-mãe segue no GUI)\n[settings]\nliquidctl_integration = false\n' >"$_cc" 2>/dev/null; then
+            _cc_mudou=1
+            tlog "coolercontrol F22: config.toml NASCEU com liquidctl_integration=false (o arquivo ausente deixava o liqctld Python morrer em todo boot — a evidência do journalctl -b)"
         else
-            printf '\n[settings]\nliquidctl_integration = false\n' >> "$_cc" 2>/dev/null && _cc_mudou=1
+            tlog "coolercontrol F22: FALHOU criar o config.toml ausente (réu nomeado no papel)"
         fi
-        [ "$_cc_mudou" = 1 ] \
-            && tlog "coolercontrol: liquidctl_integration = false ACRESCENTADA (o rig legado não tinha a chave — a cura vale na próxima subida do daemon)" \
-            || tlog "coolercontrol: FALHOU escrever o config.toml (réu nomeado no papel)"
+    fi
+    if [ -f "$_cc" ]; then
+        if grep -Eq '^[[:space:]]*liquidctl_integration[[:space:]]*=' "$_cc" 2>/dev/null; then
+            if ! grep -Eq '^[[:space:]]*liquidctl_integration[[:space:]]*=[[:space:]]*false' "$_cc" 2>/dev/null; then
+                if sed -i 's/^[[:space:]]*liquidctl_integration[[:space:]]*=.*/liquidctl_integration = false/' "$_cc"; then
+                    _cc_mudou=1
+                    tlog "coolercontrol: liquidctl_integration = false (1.0-101 — o liqctld Python morre no boot; hwmon da placa segue no GUI)"
+                fi
+            fi
+        elif ! grep -q 'liquidctl_integration' "$_cc" 2>/dev/null; then
+            # o papel legado SEM a chave: a seção [settings] existe no
+            # default do upstream; sem ela, a chave abre a seção nova
+            if grep -q '^\[settings\]' "$_cc" 2>/dev/null; then
+                printf 'liquidctl_integration = false\n' >> "$_cc" 2>/dev/null && _cc_mudou=1
+            else
+                printf '\n[settings]\nliquidctl_integration = false\n' >> "$_cc" 2>/dev/null && _cc_mudou=1
+            fi
+            [ "$_cc_mudou" = 1 ] \
+                && tlog "coolercontrol: liquidctl_integration = false ACRESCENTADA (o rig legado não tinha a chave — a cura vale na próxima subida do daemon)" \
+                || tlog "coolercontrol: FALHOU escrever o config.toml (réu nomeado no papel)"
+        fi
     fi
     if [ "$_cc_mudou" = 1 ] \
        && systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
@@ -653,10 +673,19 @@ if [ "$#" -gt 0 ]; then
                 tlog "debloat F1: REMOVIDO no fallback 1-a-1 (db.lck livre): $_w_a"
             else
                 _w_ficaram="$_w_ficaram $_w_a"
+                # F22 (1.0-142) — O CARCEREIRO NO PAPEL (a evidência do
+                # craft-dump: xcur2png/vulkan-tools seguem no chão em toda
+                # dose e o papel só dizia 'presos por dependente vivo'
+                # SEM NOMEAR QUEM PRENDE — o Required By do pacman -Qi
+                # nomeia o carcereiro: a próxima auditoria sabe exatamente
+                # qual pacote decidir)
+                _w_req="$(pacman -Qi "$_w_a" 2>/dev/null | sed -n 's/^Required By[[:space:]]*:[[:space:]]*//p' | head -n1)"
+                [ -z "$_w_req" ] && _w_req="(ninguém — a recusa foi outra; ver o log do pacman)"
+                tlog "debloat F22: $_w_a preso — Required By: ${_w_req}"
             fi
         done
         [ -n "$_w_ficaram" ] && tlog "debloat F1: FICARAM presos por dependente vivo (o pacman é o juiz — a casa nunca força):$_w_ficaram"
-        unset _w_a _w_ficaram
+        unset _w_a _w_ficaram _w_req
     fi
 fi
 # 2b. F11 (1.0-130) — A VARREDURA DOS ÓRFÃOS (pacman -Qdtq): o que

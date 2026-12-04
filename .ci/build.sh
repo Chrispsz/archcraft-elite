@@ -779,6 +779,27 @@ cp -p /work/elite/airootfs/etc/skel/.config/code-flags.conf \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/applications
 cp -p /work/elite/airootfs/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop \
       /tmp/elite-src/elite-system/files/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop
+# F22 (1.0-142) — O OVERRIDE DO GEARLEVER NO PACOTE (a evidência do
+# coredump: o glycin-2 do gearlever morre no render Wayland — o
+# GSK_RENDERER=gl é a via estável; override na frente do XDG_DATA_DIRS,
+# a mesma escola do CoolerControl E140)
+cp -p /work/elite/airootfs/usr/local/share/applications/it.mijorus.gearlever.desktop \
+      /tmp/elite-src/elite-system/files/usr/local/share/applications/it.mijorus.gearlever.desktop
+# F22 (1.0-142) — AS UNITS --user DO TRIO DA SESSÃO no pacote (a fonte
+# única é o overlay do airootfs; o pre_install colhe o fóssil de ISO e
+# o package() instala o dono — a mesma dança das units de sistema)
+mkdir -p /tmp/elite-src/elite-system/files/usr/lib/systemd/user
+for _uu in /work/elite/airootfs/usr/lib/systemd/user/*.service; do
+    [ -f "$_uu" ] || continue
+    cp -p "$_uu" /tmp/elite-src/elite-system/files/usr/lib/systemd/user/
+done
+unset _uu
+# F22 (1.0-142) — O MESTRE DO LXQT NO PACOTE (icon_theme=Papirus-Dark:
+# o fim do 'Fallback Icon Theme (Oxygen) not found' do agente de senha;
+# o post_upgrade entrega ao lar absent-only — o skel veste a ISO nova)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/lxqt
+cp -p /work/elite/airootfs/etc/skel/.config/lxqt/lxqt.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/lxqt/lxqt.conf
 # E103 — OS APPS PADRÃO COMO VARIÁVEIS (a abstração XDG): o profile.d da
 # casa crava TERMINAL/FILEMANAGER/EDITOR/VISUAL/BROWSER com os defaults —
 # o usuário vence exportando (a variável PRESENTE não é tocada).
@@ -893,6 +914,27 @@ Description = Elite: traje EAC Linux v2 (kernel assinado + entrada de boot — i
 When = PostTransaction
 Exec = /usr/local/bin/elite-eac --ensure
 EOEL
+# F22 (1.0-142) — O HOOK DO RECOMEÇO DA SESSÃO: o gatilho estreito do
+# pacote único (Target=elite-system — a mesma escola do flathub/EAC:
+# NADA de restart cego em TUDO que o pacman toca; quem mexe na casa
+# acorda a casa): ao fim da transação o elite-post-upgrade no modo
+# `sessao` relança o TRIO --user (daemon-reload + restart) na sessão
+# viva do dono — a barra e a dock renascem com os bytes NOVOS no meio
+# segundo, o labwc (e as janelas do dono) NUNCA caem (a evidência do
+# dump 1.0-137→141: o trio solto morria na transação e o reboot era
+# a única volta)
+cat > /tmp/elite-src/elite-system/elite-session-restart.hook <<'EOESR'
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = elite-system
+
+[Action]
+Description = Elite: o trio da sessão renasce com os bytes novos (systemd --user, sem derrubar o labwc)
+When = PostTransaction
+Exec = /usr/local/bin/elite-post-upgrade sessao
+EOESR
 # ─────────────────────────────────────────────────────────────────────
 # 1.0-103 — O MOLDE EM SH PURO (a erradicação do Python): o heredoc
 # PYE50 de 2500 linhas de python morre — a LÓGICA vira sh nativo (as
@@ -904,7 +946,7 @@ molde_pkbuild() { # molde_pkbuild <staging-dir> — o PKGBUILD nasce AQUI
     local d="$1"
     # E132 — a sha do tar Rust viaja pelo ENV (exportada lá atrás no staging)
     local rust_sha="${RUST_TAR_SHA:?o molde morre sem RUST_TAR_SHA (a sha do tar Rust)}"
-    local files=() units=() hooks=() ovr=()
+    local files=() units=() hooks=() ovr=() userunits=()
     local f u h o sep
     # os arquivos do MANIFEST (a lista inteira, na ordem do arquivo)
     mapfile -t files < <(tr -s '[:space:]' '\n' < "$d/files/MANIFEST" | sed '/^$/d')
@@ -912,6 +954,13 @@ molde_pkbuild() { # molde_pkbuild <staging-dir> — o PKGBUILD nasce AQUI
     if [ -d "$d/files/etc/systemd/system" ]; then
         while IFS= read -r u; do units+=("$u"); done \
             < <(LC_ALL=C find "$d/files/etc/systemd/system" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)
+    fi
+    # F22 (1.0-142) — as UNITS DE USUÁRIO da sessão (o trio --user:
+    # elite-daemon/craft-bar-rs/craft-dock-rs — o alpm entrega em
+    # /usr/lib/systemd/user e o autostart v5 as lança)
+    if [ -d "$d/files/usr/lib/systemd/user" ]; then
+        while IFS= read -r u; do userunits+=("$u"); done \
+            < <(LC_ALL=C find "$d/files/usr/lib/systemd/user" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)
     fi
     if [ -d "$d/files/usr/lib/systemd/system-sleep" ]; then
         while IFS= read -r h; do hooks+=("$h"); done \
@@ -929,6 +978,7 @@ molde_pkbuild() { # molde_pkbuild <staging-dir> — o PKGBUILD nasce AQUI
     sep=''; for u in "${units[@]}"; do unames+="${sep}        \"/etc/systemd/system/$u\" \\"; sep=$'\n'; done
     sep=''; for h in "${hooks[@]}"; do hnames+="${sep}        \"/usr/lib/systemd/system-sleep/$h\" \\"; sep=$'\n'; done
     local unit_loop='' unit_install='' hook_rm='' hook_install=''
+    local userunit_rm='' userunit_install=''
     if ((${#units[@]})); then
         unit_loop="    for f in \\
 ${unames}
@@ -951,6 +1001,23 @@ ${hnames}
     cp -a "${startdir}/files/usr/lib/systemd/system-sleep/." "${pkgdir}/usr/lib/systemd/system-sleep/"
 '
     fi
+    # F22 (1.0-142) — O PAR DAS UNITS DE USUÁRIO (a mesma dança das units
+    # de sistema: a ISO entrega o overlay sem dono, o pre_install colhe o
+    # fóssil e o package() instala o dono — /usr/lib/systemd/user)
+    local userunit_rm='' userunit_install=''
+    if ((${#userunits[@]})); then
+        local unames_user=''
+        sep=''; for u in "${userunits[@]}"; do unames_user+="${sep}        \"/usr/lib/systemd/user/$u\" \\"; sep=$'\n'; done
+        userunit_rm="    for f in \\
+${unames_user}
+    ; do
+        [ -e \"\$f\" ] && rm -f \"\$f\"
+    done
+"
+        userunit_install='    install -d "${pkgdir}/usr/lib/systemd/user"
+    cp -a "${startdir}/files/usr/lib/systemd/user/." "${pkgdir}/usr/lib/systemd/user/"
+'
+    fi
     # ── A MOLDE: mapa marca→valor (1.0-103 — a lente do shellcheck não
     #    segue a indireção ${!marca} de um array de NOMES: as constantes
     #    moram em ELEMENTOS de array associativo e as dinâmicas entram
@@ -971,6 +1038,19 @@ ${hnames}
     # F21 (1.0-141) — O HOOK DO TRAJE EAC no pacote (o gatilho estreito
     # do launcher: steam/heroic/lutris na transação = ensure no mesmo fôlego)
     MOLDE[eac_install]='    install -Dm644 "${startdir}/elite-eac-launcher.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-eac-launcher.hook"'$'\n'
+    # F22 (1.0-142) — O HOOK DO RECOMEÇO DA SESSÃO no pacote (o gatilho
+    # estreito do pacote único: elite-system na transação = o trio --user
+    # relança na sessão viva; a evidência do dump 1.0-137→141)
+    MOLDE[sr_install]='    install -Dm644 "${startdir}/elite-session-restart.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-session-restart.hook"'$'\n'
+    MOLDE[sr_rm]='    [ -e "/usr/share/libalpm/hooks/elite-session-restart.hook" ] && rm -f "/usr/share/libalpm/hooks/elite-session-restart.hook"'$'\n'
+    # F22 — O OVERRIDE DO GEARLEVER (a cura do coredump glycin/wayland:
+    # env GSK_RENDERER=gl na frente do XDG_DATA_DIRS)
+    MOLDE[gl_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/it.mijorus.gearlever.desktop" "${pkgdir}/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
+    MOLDE[gl_rm]='    [ -e "/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && rm -f "/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
+    # F22 — O MESTRE LXQT (icon_theme=Papirus-Dark — o fim do 'Fallback
+    # Icon Theme (Oxygen) not found'; entregue ao lar absent-only pela dose)
+    MOLDE[lxqt_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/lxqt/lxqt.conf" "${pkgdir}/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
+    MOLDE[lxqt_rm]='    [ -e "/usr/local/share/elite/lxqt/lxqt.conf" ] && rm -f "/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
     MOLDE[ff_install]='    install -d "${pkgdir}/usr/local/share/elite/fastfetch"
     install -m644 "${startdir}/files/usr/local/share/elite/fastfetch/config.jsonc" "${pkgdir}/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
     MOLDE[ff_rm]='    [ -e "/usr/local/share/elite/fastfetch/config.jsonc" ] && rm -f "/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
@@ -3957,7 +4037,7 @@ pkgver=1.0
 #      firstboot e na vigília do post-transaction); a lei F16 intacta
 #      (nenhuma chave/NVRAM de Secure Boot tocada pela dose). O pkgrel
 #      140→141 NO MESMO COMMIT (lei E41).
-pkgrel=141
+pkgrel=142
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4018,7 +4098,7 @@ license=(GPL3)
 #      fastfetch/btrfs-assistant: o depends= entrega tudo NA MESMA
 #      transação (wireplumber é o dono do wpctl, libpulse o do pactl —
 #      todos de repo oficial).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools rtkit)
 # F16.2 — O INOTIFY-TOOLS É DEPENDÊNCIA DURA (a evidência do boot: o
 # grub-btrfsd vigia o /.snapshots com o inotifywait — sem o binário o
 # daemon morre na largada e o menu de snapshots do GRUB congela na
@@ -4123,7 +4203,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4165,7 +4245,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@flags_install@@apps_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
@@ -4178,6 +4258,9 @@ MOLDE_PKGBUILD
     MOLDE[unames]="$unames"
     MOLDE[unit_loop]="$unit_loop"
     MOLDE[unit_install]="$unit_install"
+    # F22 — o par das units --user (dinâmicas da varredura do staging)
+    MOLDE[userunit_install]="$userunit_install"
+    MOLDE[userunit_rm]="$userunit_rm"
     MOLDE[hook_rm]="$hook_rm"
     MOLDE[hook_install]="$hook_install"
     MOLDE[gp_install]="$gp_install"

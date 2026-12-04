@@ -1,0 +1,35 @@
+# Archcraft ELITE · craft-bar-rs.service (F22 · 1.0-142)
+# ═══════════════════════════════════════════════════════════════════════════
+# A TOP BAR SOB O userd — irmã da elite-daemon.service: a evidência do
+# dump real (1.0-137→141): a craft-bar-rs rodava SOLTA (PID 1114) e a
+# transação do pacman a matava sem rede de volta. Agora: o pacman troca
+# o binário → o hook restarta ESTA unit → a barra renasce no MEIO
+# SEGUNDO com os bytes NOVOS — a sessão (labwc, janelas do dono)
+# NUNCA cai.
+#
+# After=elite-daemon.service (a diretriz do dono): o arranque ORDENA o
+# daemon primeiro — MAS o lançamento da casa é EM DUAS CHAMADAS (a
+# barra e a dock SOBEM, CONFIRMAM exec, e o daemon depois): o gate de
+# adoção E138 do daemon vê o comm VIVO e ADOTA (a vaga dele nunca
+# spawna a segunda barra — quem já está de pé é adotado, lei E30).
+# PartOf=graphical-session.target: o fim da sessão gráfica despeja a
+# barra junto (nunca órfã de sessão morta).
+#
+# Restart=always + RestartSec=0.5: a morte renasce no meio segundo (a
+# dose de sempre F9 — o backoff curto das superfícies, agora do lado
+# do systemd). O StartLimit é o cinto: 5 subidas/10s = FAILED e a
+# segunda rede (o respawn do próprio daemon, a vaga de sempre) veste.
+[Unit]
+Description=Elite: a top bar nativa (GTK4 + layer-shell, estado por push)
+After=elite-daemon.service
+PartOf=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/craft-bar-rs
+Restart=always
+RestartSec=0.5
+StartLimitIntervalSec=10
+StartLimitBurst=5
+
+# sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão

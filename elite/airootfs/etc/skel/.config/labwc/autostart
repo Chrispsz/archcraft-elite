@@ -1,27 +1,33 @@
 #!/bin/sh
-# Archcraft ELITE · labwc autostart v4 (E190 T4 — O ARRANQUE LIMPO DE
-# VERDADE: zero residentes legados) — executado no início da sessão
-# LABWC — termine comandos com & para não bloquear.
+# Archcraft ELITE · labwc autostart v5 (F22 · 1.0-142 — A SESSÃO SOB
+# O USERD: as superfícies e o orquestrador nascem de UNITS --user e a
+# atualização NUNCA mais derruba a interface) — executado no início da
+# sessão LABWC — termine comandos com & para não bloquear.
 #
-# A ARQUITETURA (2.0 → E190): o AUTOSTART é o berço do FRAME 0 da
+# A ARQUITETURA (2.0 → E190 → F22): o AUTOSTART é o berço do FRAME 0 da
 # sessão — o AMBIENTE, os alicerces que NÃO podem depender do
 # supervisor (wallpaper, agente polkit, keyring, clipboard) e UM SÓ
-# lançador de orquestração: `elite-daemon session &` (o bloco marcado
-# BEGIN/END — o ÚNICO lançador da casa, auditado pelo elite-heal-
-# sessao). TODO o resto — top bar, dock, notificações (swaync), OSD,
-# vigília/trava, motor de jogo, watch de displays e AGORA O AUTOMOUNT
-# — é evento do daemon (E190 T4: o ouvidor UDisks2 do elite-daemon
-# monta o pen drive NO EVENTO com a notificação na cara — o udiskie
-# Python residente APOSENTOU; o watch de telas idem — o wl_output
-# nativo grava cada escolha com debounce de 400ms). NENHUM swaync
+# lançador de orquestração: as units --user da casa (o bloco marcado
+# BEGIN/END — o ÚNICO lançador, auditado pelo elite-heal-sessao).
+# TODO o resto — top bar, dock, notificações (swaync), OSD,
+# vigília/trava, motor de jogo, watch de displays e O AUTOMOUNT
+# — é evento do daemon (E190 T4) ou unit irmã (F22). NENHUM swaync
 # nasce aqui (o daemon é o ÚNICO dono da central — a lei 1.0-107
 # segue) e NENHUM udiskie/blueman-applet volta NUNCA (E190 T4).
 #
 # v2 (1.0-102): a reescrita limpa da era `elite-daemon session`.
 # v3 (1.0-108): os alicerces voltam ao frame 0. v4 (E190): o
-# udiskie sai — o automount é evento do daemon.
+# udiskie sai — o automount é evento do daemon. v5 (F22 · 1.0-142):
+# o lançador solto `elite-daemon session &` MORRE (a evidência do
+# dump 1.0-137→141: processos soltos PIDs 1051/1114/1115 mortos pela
+# transação do pacman, sem volta sem reboot) — o trio
+# elite-daemon/craft-bar-rs/craft-dock-rs veste UNITS do systemd
+# --user (Restart=always, RestartSec=0.5) e o hook da dose
+# (elite-session-restart.hook → elite-post-upgrade sessao) relança
+# AS UNITS na sessão viva: a barra e a dock renascem no meio segundo
+# com os bytes NOVOS, o labwc (e as janelas do dono) NUNCA caem.
 
-# ── 0. O AMBIENTE WAYLAND NO DBUS/USERD ANTES DE TUDO (1.0-107/108) ──────
+# ── 0. O AMBIENTE WAYLAND NO DBUS/USERD ANTES DE TUDO (1.0-107/108 → F22)──
 #     A cura do COLD BOOT VAZIO: os processos D-Bus-ativados e as units
 #     --user do systemd só ENXERGAM o WAYLAND_DISPLAY quando ele mora no
 #     activation environment — a exportação corre ANTES de swaybg/daemon/
@@ -29,9 +35,16 @@
 #     idempotente por natureza, falha calada em sessão sem dbus).
 #     1.0-108: XDG_CURRENT_DESKTOP=labwc:wlroots (a grafia da diretriz —
 #     o xdg-desktop-portal-wlr e o fuzzel casam as DUAS palavras).
+#     F22 (1.0-142) — O CONJUNTO COMPLETO da diretriz: DISPLAY,
+#     XCURSOR_THEME e XCURSOR_SIZE entram no MESMO gesto (as units --user
+#     herdam o gerenciador do userd: sem a exportação, a barra nasceria
+#     com o ponteiro errado e o XWayland morto) e o XDG_SESSION_ID vai
+#     junto (o julgamento de órfãos do daemon lê a identidade da sessão).
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd \
-        WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots >/dev/null 2>&1 || true
+        WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots \
+        DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID \
+        >/dev/null 2>&1 || true
 fi
 
 # ── 0b. F9 (1.0-128) — O PAR NVIDIA SÓ ONDE O DRIVER VIVE (a diretriz da
@@ -173,19 +186,44 @@ if command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1; t
     wl-paste --watch cliphist store &
 fi
 
-# ── 9. O ORQUESTRADOR ÚNICO DA SESSÃO ─────────────────────────────────────
-#     TODO o resto da casa é filho DELE (gate de posse por flock + nome
-#     no bus E135; caiu → volta em 2s; o logout derruba a sessão inteira
-#     e o session.lock sai do chão — 1.0-102, o relogin nasce limpo).
-#     O guard só CLAMA no bars.log quando o motor não existe.
+# ── 9. O TRIO DA SESSÃO NASCE DO USERD (F22 — o lançador único) ──────────
+#     A evidência do dump 1.0-137→141: o trio solto (elite-daemon 1051,
+#     craft-bar-rs 1114, craft-dock-rs 1115) morria na transação do
+#     pacman sem rede — a atualização derrubava a interface do dono e
+#     o reboot era a única volta. AGORA: as units --user da casa são
+#     OS donos dos processos (Restart=always, RestartSec=0.5, e o
+#     respawn de eras do daemon como SEGUNDA rede atrás).
+#     A ORDEM É A PROVA DA NÃO-DUPLICAÇÃO: bar+dock sobem PRIMEIRO (a
+#     chamada espera o exec — o comm já vive no /proc), o daemon
+#     DEPOIS: o gate de adoção E138 dele vê o comm VIVO e ADOTA as
+#     vagas (nunca spawna a segunda barra — a lei E30 de sempre); uma
+#     chamada ÚNICA com o After= do daemon deixaria a corrida do
+#     primeiro julgamento solta — as DUAS chamadas amarram a ordem.
+#     O guard do WAYLAND_DISPLAY veste ANTES (barra sem display nasce
+#     muda) e a queda honesta (sem userd/sem systemctl) é SILENCIO no
+#     papel do bars.log — a sessão sem userd é o mundo headless.
 BARLOG="${XDG_CACHE_HOME:-$HOME/.cache}/elite/bars.log"
-if ! command -v elite-daemon >/dev/null 2>&1; then
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
     mkdir -p "${BARLOG%/*}" 2>/dev/null
-    printf '[%s] AUTOSTART: elite-daemon AUSENTE no sistema — a sessão NÃO sobe (guard 2.0)\n' "$(date '+%F %T')" >>"$BARLOG" 2>/dev/null
+    printf '[%s] AUTOSTART: sem WAYLAND_DISPLAY no frame 0 — o trio userd NÃO sobe (guard F22)\n' "$(date '+%F %T')" >>"$BARLOG" 2>/dev/null
 else
-    # BEGIN ELITE-DAEMON-SESSION (bloco gerenciado pela casa — E146:
+    # BEGIN ELITE-DAEMON-SESSION (bloco gerenciado pela casa — E146/F22:
     # exatamente UM lançador; o elite-heal-sessao audita e renova)
-    elite-daemon session &
+    if command -v systemctl >/dev/null 2>&1 \
+        && systemctl --user is-system-running >/dev/null 2>&1; then
+        # A ORDEM É A PROVA DA NÃO-DUPLICAÇÃO: bar+dock sobem PRIMEIRO
+        # (a chamada espera o exec — o comm já vive no /proc), o daemon
+        # DEPOIS: o gate de adoção E138 dele vê o comm VIVO e ADOTA as
+        # vagas (nunca spawna a segunda barra — a lei E30 de sempre);
+        # uma chamada ÚNICA com o After= do daemon deixaria a corrida
+        # do primeiro julgamento solta — as DUAS chamadas amarram a ordem
+        systemctl --user start craft-bar-rs.service craft-dock-rs.service
+        systemctl --user start elite-daemon.service
+    else
+        # a queda honesta (mundo sem userd vivo): o orquestrador SOLTO
+        # de sempre — a sessão sobe, a dose veste no próximo login
+        elite-daemon session &
+    fi
     # END ELITE-DAEMON-SESSION
 fi
 unset BARLOG

@@ -168,6 +168,16 @@ conta_lancadores() {
     printf '%s' "${_cl_n:-0}"
 }
 
+# F22 (1.0-142) — O LANÇADOR USERD: conta as linhas que sobem o trio
+#    pelas UNITS --user (`systemctl --user start … elite-daemon.service`).
+#    A gramática nova da casa (v5): o lançamento ATIVO é o userd e o
+#    solto `elite-daemon session &` vira a QUEDA HONESTA (o ramo else
+#    de um mundo sem userd vivo — conta 1 na v5, 0 na v4 de era).
+conta_lancadores_userd() {
+    _clu_n="$(grep -cE '^[[:space:]]*systemctl[[:space:]]+--user[[:space:]]+start.*elite-daemon\.service' "$1" 2>/dev/null || true)"
+    printf '%s' "${_clu_n:-0}"
+}
+
 # ── O BACKUP ÚNICO (rotação: o .bak-* velho sai antes do novo nascer ──
 #    — o dir do rig carregava 28 fósseis; a casa guarda UM, o mais novo)
 # BB-F15-03 (Frente 15 · 1.0-134) — O PALCO DO BACKUP NASCE DE mktemp: o
@@ -239,6 +249,11 @@ cura_autostart() {
     }
     [ -f "$_ca_f" ] || return 0
     _ca_n="$(conta_lancadores "$_ca_f")"
+    # F22 — o julgamento das DUAS gramáticas: a v5 (userd vivo) exige
+    # 1 linha systemctl (o solto do else é a queda honesta, ≤1); a v4
+    # de era (0 systemctl) segue exigindo 1 solto — o arquivo de ERA
+    # saudável segue saudável até a dose v5 migrar o bloco marcado
+    _ca_u="$(conta_lancadores_userd "$_ca_f")"
 
     # 1.0-100 — O JUÍZO DO FÓSSIL DE ERA (a cura do audit 99 §7): o
     # autostart DA CASA (cabeçalho da casa) que não menciona
@@ -316,9 +331,13 @@ cura_autostart() {
     fi
 
     if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ] \
-        && [ "$_ca_marcas" -eq 0 ] \
-        && [ "$_ca_n" -eq 1 ] && sh_ok "$_ca_f"; then
-        printf 'autostart: EM ORDEM (1 lançador elite-daemon session · sintaxe sã · zero spawn fóssil · §10 do escuro no lugar · bloco marcado · arranque limpo 1.0-108)\n'
+        && [ "$_ca_marcas" -eq 0 ] && sh_ok "$_ca_f" \
+        && { [ "$_ca_u" -eq 1 ] || { [ "$_ca_u" -eq 0 ] && [ "$_ca_n" -eq 1 ]; }; }; then
+        if [ "$_ca_u" -eq 1 ]; then
+            printf 'autostart: EM ORDEM (v5 F22 · trio userd — 1 lançador systemctl + a queda honesta · sintaxe sã · zero spawn fóssil · §10 do escuro no lugar · bloco marcado)\n'
+        else
+            printf 'autostart: EM ORDEM (v4 de era · 1 lançador elite-daemon session · sintaxe sã · zero spawn fóssil · §10 do escuro no lugar · bloco marcado — a dose F22 migra pro userd)\n'
+        fi
         return 0
     fi
 
@@ -328,6 +347,8 @@ cura_autostart() {
         && [ "$_ca_marcas" -eq 0 ]; then
         if ! sh_ok "$_ca_f"; then
             printf 'autostart: DOENTE — sintaxe quebrada (sh -n falhou) · %s lançador(es)\n' "$_ca_n"
+        elif [ "${_ca_u:-0}" -gt 1 ]; then
+            printf 'autostart: DOENTE — %s lançador(es) systemctl userd (a casa exige 1 — agente de fora injetou de novo?)\n' "$_ca_u"
         else
             printf 'autostart: DOENTE — %s lançador(es) elite-daemon session (a casa exige 1)\n' "$_ca_n"
         fi
@@ -346,13 +367,13 @@ cura_autostart() {
     if head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE'; then
         _ca_mestre="$(mestre_de autostart)"
         if [ -n "$_ca_mestre" ] \
-           && [ "$(conta_lancadores "$_ca_mestre")" -eq 1 ] \
+           && [ "$(conta_lancadores_userd "$_ca_mestre")" -eq 1 ] \
            && sh_ok "$_ca_mestre"; then
             if cp -p "$_ca_mestre" "$_ca_f" 2>/dev/null \
                && chown "$DONO" "$_ca_f" 2>/dev/null \
-               && [ "$(conta_lancadores "$_ca_f")" -eq 1 ] \
+               && [ "$(conta_lancadores_userd "$_ca_f")" -eq 1 ] \
                && sh_ok "$_ca_f"; then
-                printf 'autostart: RECONSTRUÍDO do mestre do pacote (1 lançador, bloco BEGIN/END ELITE-DAEMON-SESSION · backup único ao lado)\n'
+                printf 'autostart: RECONSTRUÍDO do mestre do pacote (v5 F22 — 1 lançador userd + a queda honesta, bloco BEGIN/END · backup único ao lado)\n'
                 return 0
             fi
             printf 'autostart: a reconstrução FALHOU na prova — restaurando o backup\n'

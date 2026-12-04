@@ -51,6 +51,73 @@ fi
 
 tlog "post-upgrade: iniciando (E129 — a migração autônoma da constituição §4)"
 
+# ── F22 (1.0-142) — O RECOMEÇO DO TRIO NA SESSÃO VIVA (a diretriz ──────
+#      literal do dono: atualizar o pacote recarrega barra e dock em
+#      menos de 1 segundo sem jamais derrubar a sessão nem exigir
+#      reboot). Para cada usuário com labwc VIVO no /proc:
+#        (a) `systemctl --user --machine=USER@.host daemon-reload` — o
+#            userd DELE relê as units que a transação acabou de gravar;
+#        (b) o daemon SOLTO de era (o `elite-daemon session &` do
+#            autostart v4) é colhido LIMPO primeiro — a saída dele
+#            despeja os filhos soltos (bar/dock de era) e solta o lock
+#            do session: a ordem é a PROVA DA NÃO-DUPLICAÇÃO (a unit
+#            nunca nasce com o irmão solto de pé — a lição E30);
+#        (c) `systemctl --user --machine=USER@.host restart` do TRIO
+#            (elite-daemon + craft-bar-rs + craft-dock-rs): os processos
+#            renascem com os BYTES NOVOS, o labwc (e as janelas do dono)
+#            NUNCA caem — a evidência do dump 1.0-137→141 morreu.
+#      Sem labwc vivo = silêncio honesto (o próximo login já nasce pelo
+#      autostart v5 — o cinto só veste quem está de pé).
+reinicia_trio_userd() {
+    for _rt_h in /home/*; do
+        [ -d "$_rt_h" ] || continue
+        _rt_uid="$(stat -c %u "$_rt_h" 2>/dev/null || echo 0)"
+        case "$_rt_uid" in ''|0|*[!0-9]*) continue ;; esac
+        [ "$_rt_uid" -ge 1000 ] || continue
+        pgrep -u "$_rt_uid" -x labwc >/dev/null 2>&1 || continue
+        _rt_user="$(stat -c %U "$_rt_h" 2>/dev/null || true)"
+        [ -n "$_rt_user" ] || continue
+        # (a) o userd dele relê as units da transação
+        if ! systemctl --user --machine="${_rt_user}@.host" daemon-reload >/dev/null 2>&1; then
+            tlog "sessão F22: daemon-reload de $_rt_user recusado (sem userd vivo? — o próximo login cobre pelo autostart v5)"
+            continue
+        fi
+        tlog "sessão F22: o userd de $_rt_user releu as units da transação (daemon-reload via --machine)"
+        # (b) o daemon solto de era sai primeiro (a prova da não-duplicata)
+        if ! systemctl --user --machine="${_rt_user}@.host" is-active elite-daemon.service >/dev/null 2>&1 \
+           && pkill -u "$_rt_uid" -x elite-daemon 2>/dev/null; then
+            _rt_i=0
+            while pgrep -u "$_rt_uid" -x elite-daemon >/dev/null 2>&1 && [ "$_rt_i" -lt 10 ]; do
+                sleep 0.2
+                _rt_i=$((_rt_i + 1))
+            done
+            tlog "sessão F22: o daemon solto de $_rt_user colhido limpo (a era pré-unit morre sem irmão duplicado — E30)"
+        fi
+        # (c) o TRIO renasce pelas units com os bytes novos
+        if systemctl --user --machine="${_rt_user}@.host" restart \
+                elite-daemon.service craft-bar-rs.service craft-dock-rs.service >/dev/null 2>&1; then
+            tlog "sessão F22: o trio de $_rt_user RENASCEU pelas units (restart --machine — barra/dock com os bytes novos em <1s, o labwc nunca caiu)"
+        else
+            tlog "sessão F22: o restart do trio de $_rt_user recusado (units ausentes no rig? — o próximo login nasce pelo autostart v5)"
+        fi
+    done
+    unset _rt_h _rt_uid _rt_user _rt_i
+}
+
+# F22 — O MODO `sessao` (o caminho curto do hook): a transação do
+# elite-system convoca ESTE bin via elite-session-restart.hook (Target
+# estreito — o fim da corrida do pacman) — SÓ o recomeço do trio na
+# sessão viva, NADA das migrações (elas já correram no scriptlet
+# post_upgrade da MESMA transação; o modo é rápido por desenho). A
+# segunda porta do mesmo recomeço: o scriptlet chama a FUNÇÃO no fim
+# da migração completa — o hook é o cinto que veste MESMO quando o
+# post_upgrade do pacote não roda (dose só de pacotes, adotados etc.).
+if [ "${1:-}" = "sessao" ]; then
+    reinicia_trio_userd
+    tlog "post-upgrade sessao: concluído (o modo curto do hook F22 — o trio renasceu na sessão viva)"
+    exit 0
+fi
+
 # ── 1. O systemd RELE o mundo (units novas/mascaradas da transação) ──
 systemctl daemon-reload >/dev/null 2>&1 && tlog "systemd: daemon-reload ok" || tlog "systemd: daemon-reload falhou (sem systemd rodando? — ambiente de prova, no-op honesto)"
 
@@ -2993,6 +3060,264 @@ if command -v sed >/dev/null 2>&1; then
     unset _app _orig _alvo _bin
 fi
 
+# ── F22-a (1.0-142) — A MIGRAÇÃO DO AUTOSTART V5 (o trio sob o userd) ────
+#      A evidência do dump 1.0-137→141: o lançador solto `elite-daemon
+#      session &` do v4 deixava o trio SEM dono de processos — a
+#      transação do pacman os matava e o reboot era a única volta. A
+#      migração CIRÚRGICA (a gramática E146 de sempre — o bloco
+#      marcado BEGIN/END é da casa): o lançador solto DENTRO do bloco
+#      marcado vira as DUAS linhas do userd (bar+dock primeiro, o
+#      daemon depois — a ordem da adoção E138); o resto do arquivo do
+#      dono é INTOCADO (os alicerces, o §10, a pele — o mesmo respeito
+#      de sempre). Única vez por arquivo: grep-gated (quem já fala
+#      systemctl userd está servido; quem não tem o bloco marcado é
+#      domínio do elite-heal-sessao, a cura dele segue intacta).
+for _f22_h in /home/*; do
+    [ -d "$_f22_h" ] || continue
+    _f22_uid="$(stat -c %u "$_f22_h" 2>/dev/null || echo 0)"
+    case "$_f22_uid" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f22_uid" -ge 1000 ] || continue
+    _f22_ast="$_f22_h/.config/labwc/autostart"
+    caminho_livre "$_f22_ast" || _f22_ast=""
+    if [ -n "$_f22_ast" ] && [ -f "$_f22_ast" ] \
+       && grep -qF '# BEGIN ELITE-DAEMON-SESSION' "$_f22_ast" 2>/dev/null \
+       && grep -qE '^[[:space:]]*(((/usr)?/local)?/bin/)?elite-daemon[[:space:]]+session.*&' "$_f22_ast" 2>/dev/null \
+       && ! grep -qE '^[[:space:]]*systemctl[[:space:]]+--user[[:space:]]+start.*elite-daemon\.service' "$_f22_ast" 2>/dev/null; then
+        _f22_tmp="$(mktemp "${_f22_ast%/*}/.elite-f22.XXXXXX" 2>/dev/null)" || _f22_tmp=""
+        if [ -n "$_f22_tmp" ]; then
+            if awk '
+                { print }
+                /^[[:space:]]*(((\/usr)?\/local)?\/bin\/)?elite-daemon[[:space:]]+session.*&/ {
+                    print "    # F22 (1.0-142) — o trio nasce do userd (units Restart=always;"
+                    print "    # o gate de adoção E138 do daemon veste logo atrás)"
+                    print "    systemctl --user start craft-bar-rs.service craft-dock-rs.service"
+                    print "    systemctl --user start elite-daemon.service"
+                }
+            ' "$_f22_ast" >"$_f22_tmp" 2>/dev/null && [ -s "$_f22_tmp" ]; then
+                # a linha solta vira comentário (o awk acima já a imprimiu:
+                # o sed local a recolhe para o histórico não mentir o corpo)
+                sed -i 's/^\([[:space:]]*\)elite-daemon[[:space:]]\+session[[:space:]]*&[[:space:]]*$/\1# v5 F22: o lançador solto de era (o userd manda agora)/' "$_f22_tmp" 2>/dev/null || true
+                if sh -n "$_f22_tmp" 2>/dev/null \
+                   && grep -qE '^[[:space:]]*systemctl[[:space:]]+--user[[:space:]]+start.*elite-daemon\.service' "$_f22_tmp" 2>/dev/null; then
+                    _f22_bak="$(mktemp "${_f22_ast%/*}/.elite-f22bak.XXXXXX" 2>/dev/null)" || _f22_bak=""
+                    if [ -n "$_f22_bak" ] && cp -p "$_f22_ast" "$_f22_bak" 2>/dev/null \
+                       && mv -f "$_f22_bak" "${_f22_ast}.bak-elite-f22" 2>/dev/null \
+                       && mv -f "$_f22_tmp" "$_f22_ast" 2>/dev/null; then
+                        chown "$_f22_uid:$(stat -c %g "$_f22_h" 2>/dev/null || echo "$_f22_uid")" "$_f22_ast" 2>/dev/null || true
+                        tlog "skel $_f22_uid: labwc/autostart MIGRADO pro v5 (o lançador solto vira as units --user — o trio renasce na dose; backup em autostart.bak-elite-f22)"
+                    else
+                        rm -f "$_f22_tmp" "$_f22_bak" 2>/dev/null || true
+                        tlog "skel $_f22_uid: a migração v5 FALHOU no swap (backup/swap recusado — o arquivo segue, o próximo login cobre)"
+                    fi
+                    unset _f22_bak
+                else
+                    rm -f "$_f22_tmp" 2>/dev/null || true
+                    tlog "skel $_f22_uid: a migração v5 FALHOU na prova (sh -n/linha userd — o arquivo segue)"
+                fi
+            else
+                rm -f "$_f22_tmp" 2>/dev/null || true
+            fi
+        fi
+    fi
+    unset _f22_ast _f22_tmp
+done
+unset _f22_h _f22_uid
+
+# ── F22-b (1.0-142) — O SANEAMENTO DO rc.xml VIVO (o fim do banner ──────
+#      vermelho do labwc). A evidência do dono: o labwc acusa erro de
+#      configuração no ~/.config/labwc/rc.xml (ações inválidas ou
+#      tags/atributos legados do template de era OU das migrações de
+#      post_upgrade). A rotina IDEMPOTENTE, python3-gated (a mesma
+#      escada do merge F14 do firefox — sem python3 é silêncio honesto
+#      no papel, a gramática do mestre cobre o login novo):
+#        (1) o arquivo PARSEIA? → poda as AÇÕES DE ERA do Openbox que
+#            o labwc NÃO conhece (blacklist estrita de nomes certos —
+#            Desktop*/AddDesktop/RemoveDesktop/ToggleDock/
+#            DirectionalFocus/MoveRelative/ResizeRelative e o contexto
+#            'Desktop' do Openbox → labwc fala 'Root') com BACKUP;
+#        (2) NÃO parseia? → a última casa vence: o .bak-* mais novo
+#            que PARSEIE (as migrações da casa deixam o histórico com
+#            os ATALHOS do dono) e, na falta, o MESTRE do pacote —
+#            SEM apagar nada às cegas (backup único ao lado).
+#      O <resize cornerRange> e o cornerRadius do template são da
+#      gramática VÁLIDA do labwc — intocados por lei da diretriz.
+for _f22_h2 in /home/*; do
+    [ -d "$_f22_h2" ] || continue
+    _f22_uid2="$(stat -c %u "$_f22_h2" 2>/dev/null || echo 0)"
+    case "$_f22_uid2" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f22_uid2" -ge 1000 ] || continue
+    _f22_rc="$_f22_h2/.config/labwc/rc.xml"
+    caminho_livre "$_f22_rc" || _f22_rc=""
+    [ -n "$_f22_rc" ] && [ -f "$_f22_rc" ] || continue
+    if command -v python3 >/dev/null 2>&1; then
+        _f22_ver="$(python3 - "$_f22_rc" <<'EOF22RC' 2>/dev/null || echo "ERRO"
+import sys, os
+import xml.etree.ElementTree as ET
+
+# A BLACKLIST ESTRITA DE ERA (nomes que o Openbox fala e o labwc NÃO:
+# a certificação é por ausência no labwc-config(5) — nada de palpite
+# removendo ação válida do dono; ação FORA da blacklist fica SEMPRE)
+ACOES_ERA = {
+    "Desktop", "DesktopLeft", "DesktopRight", "DesktopUp", "DesktopDown",
+    "DesktopLast", "AddDesktop", "RemoveDesktop", "ToggleDock",
+    "DirectionalFocus", "DirectionalTargetWindow", "MoveRelative",
+    "ResizeRelative", "ShadeRelative", "UnshadeRelative", "SetDecor",
+}
+CTX_ERA = {"Desktop"}  # o labwc fala 'Root' (o contexto do papel de parede)
+
+path = sys.argv[1]
+try:
+    tree = ET.parse(path)
+except ET.ParseError as e:
+    print("PARSE_BROKEN:%s" % str(e).split(",")[0])
+    sys.exit(0)
+
+pai = {c: p for p in tree.iter() for c in p}
+removidos = []
+
+for el in list(tree.iter()):
+    if el.tag == "action" and el.get("name") in ACOES_ERA:
+        p = pai.get(el)
+        if p is not None:
+            p.remove(el)
+            removidos.append("action:" + (el.get("name") or "?"))
+    elif el.tag == "context" and el.get("name") in CTX_ERA:
+        p = pai.get(el)
+        if p is not None:
+            p.remove(el)
+            removidos.append("context:" + (el.get("name") or "?"))
+
+if removidos:
+    tmp = path + ".elite-f22.tmp"
+    tree.write(tmp, encoding="UTF-8", xml_declaration=True)
+    os.replace(tmp, path)
+    print("PODADO:%s" % ",".join(removidos))
+else:
+    print("OK")
+sys.exit(0)
+EOF22RC
+)"
+        case "$_f22_ver" in
+            OK)
+                tlog "rc.xml F22: o do uid $_f22_uid2 já é sã e sem ação de era (zero poda — o banner vermelho não nasce daqui)"
+                ;;
+            PODADO:*)
+                tlog "rc.xml F22: o do uid $_f22_uid2 PODADO (${_f22_ver#PODADO:} — as ações de era do Openbox saíram com backup ao lado; o labwc rele no reconfigure)"
+                cp -p "$_f22_rc" "${_f22_rc}.bak-elite-f22" 2>/dev/null || true
+                ;;
+            PARSE_BROKEN:*)
+                tlog "rc.xml F22: o do uid $_f22_uid2 NÃO parseia ($_f22_ver) — o banner vermelho é ELE; a última casa vence"
+                _f22_rest=""
+                for _f22_b in "$_f22_h2"/.config/labwc/rc.xml.bak-*; do
+                    [ -f "$_f22_b" ] || continue
+                    if python3 -c "import xml.etree.ElementTree as ET,sys; ET.parse(sys.argv[1])" "$_f22_b" >/dev/null 2>&1; then
+                        _f22_rest="$_f22_b"
+                        break
+                    fi
+                done
+                [ -z "$_f22_rest" ] && [ -f /usr/local/share/elite/labwc/rc.xml ] \
+                    && _f22_rest=/usr/local/share/elite/labwc/rc.xml
+                if [ -n "$_f22_rest" ]; then
+                    cp -p "$_f22_rc" "${_f22_rc}.bak-elite-f22-broken" 2>/dev/null || true
+                    if cp -p "$_f22_rest" "$_f22_rc" 2>/dev/null; then
+                        chown "$_f22_uid2:$(stat -c %g "$_f22_h2" 2>/dev/null || echo "$_f22_uid2")" "$_f22_rc" 2>/dev/null || true
+                        tlog "rc.xml F22: o do uid $_f22_uid2 RENOVADO de $_f22_rest (o fóssil quebrado vira .bak-elite-f22-broken — o banner morre no próximo reconfigure)"
+                    fi
+                else
+                    tlog "rc.xml F22: nenhum restauro sã disponível (nem .bak nem mestre) — o fóssil segue, a cura é a mão do dono"
+                fi
+                unset _f22_rest _f22_b
+                ;;
+            ERRO|"")
+                tlog "rc.xml F22: o saneamento do uid $_f22_uid2 recusou (python3 do sistema? — silêncio honesto, o próximo login julga)"
+                ;;
+        esac
+        unset _f22_ver
+    else
+        tlog "rc.xml F22: sem python3 no rig — o saneamento estrutural fica para a próxima (a gramática do mestre cobre o login novo)"
+    fi
+    unset _f22_rc
+done
+unset _f22_h2 _f22_uid2
+
+# ── F22-c (1.0-142) — O ESCURO NO DCONF AGORA (o fim do 'DIVERGE') ──────
+#      A evidência do craft-dump: color-scheme 'default' no dconf com o
+#      ini gtk-4 escuro — o libadwaita abre CLARO no meio do rice. O
+#      autostart §10 cobre o LOGIN; AQUI a dose veste o D-BUS VIVO do
+#      dono (o gsettings por runuser no socket dele — a escola 8d do
+#      elite-tune, agora com as QUATRO chaves da diretriz: color-scheme,
+#      gtk-theme, icon-theme, cursor-theme; só quando DIVERGE — o get
+#      barato evita o write de dconf a cada dose).
+for _f22_h3 in /home/*; do
+    [ -d "$_f22_h3" ] || continue
+    _f22_uid3="$(stat -c %u "$_f22_h3" 2>/dev/null || echo 0)"
+    case "$_f22_uid3" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f22_uid3" -ge 1000 ] || continue
+    [ -S "/run/user/$_f22_uid3/bus" ] || continue
+    _f22_bus="/run/user/$_f22_uid3/bus"
+    _f22_mudou=0
+    for _f22_par in \
+        'color-scheme prefer-dark' \
+        'gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark' \
+        'icon-theme Papirus-Dark' \
+        'cursor-theme Bibata'; do
+        _f22_key="${_f22_par%% *}"
+        _f22_val="${_f22_par#* }"
+        _f22_cur="$(runuser -u "#$_f22_uid3" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$_f22_bus" \
+            gsettings get org.gnome.desktop.interface "$_f22_key" 2>/dev/null || true)"
+        if [ "$_f22_cur" != "'$_f22_val'" ]; then
+            runuser -u "#$_f22_uid3" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$_f22_bus" \
+                gsettings set org.gnome.desktop.interface "$_f22_key" "'$_f22_val'" >/dev/null 2>&1 \
+                && _f22_mudou=$((_f22_mudou + 1))
+        fi
+    done
+    [ "$_f22_mudou" -gt 0 ] \
+        && tlog "escuro F22: $_f22_mudou chave(s) do dconf do uid $_f22_uid3 vestida(s) NO BUS VIVO (o DIVERGE morre — o libadwaita abre escuro AGORA, sem esperar login)"
+    unset _f22_key _f22_val _f22_cur _f22_mudou _f22_bus
+done
+unset _f22_h3 _f22_uid3
+
+# ── F22-d (1.0-142) — O lxqt.conf NO LAR (o fim do 'Fallback Icon Theme ──
+#      (Oxygen) not found' do agente de senha). Mestre do pacote em
+#      /usr/local/share/elite/lxqt/lxqt.conf; entregue ABSENT-ONLY (o
+#      presente é domínio do dono — a gramática v3 de sempre; o skel
+#      veste a ISO nova)
+for _f22_h4 in /home/*; do
+    [ -d "$_f22_h4" ] || continue
+    _f22_uid4="$(stat -c %u "$_f22_h4" 2>/dev/null || echo 0)"
+    case "$_f22_uid4" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f22_uid4" -ge 1000 ] || continue
+    _f22_lx="$_f22_h4/.config/lxqt/lxqt.conf"
+    caminho_livre "$_f22_lx" || continue
+    if [ ! -f "$_f22_lx" ] && [ -f /usr/local/share/elite/lxqt/lxqt.conf ]; then
+        if mkdir -p "$_f22_h4/.config/lxqt" 2>/dev/null \
+           && cp -p /usr/local/share/elite/lxqt/lxqt.conf "$_f22_lx" 2>/dev/null; then
+            chown "$_f22_uid4:$(stat -c %g "$_f22_h4" 2>/dev/null || echo "$_f22_uid4")" "$_f22_lx" 2>/dev/null || true
+            tlog "lxqt F22: lxqt.conf entregue ao lar do uid $_f22_uid4 (icon_theme=Papirus-Dark — o Oxygen do fallback morre absent-only)"
+        fi
+    fi
+    unset _f22_lx
+done
+unset _f22_h4 _f22_uid4
+
+# ── F22-e (1.0-142) — O RTKIT VESTE (o fim dos 3 erros do portal) ───────
+#      A evidência do journalctl -b: o xdg-desktop-portal grita 3×
+#      'Failed to load RealtimeKit property: ServiceUnknown' no login —
+#      o rtkit é depends= agora (a via canônica do fastfetch de sempre:
+#      a MESMA transação entrega) e aqui o cinto habilita: enable
+#      idempotente + start best-effort (o daemon é dbus-ativado de
+#      fábrica — o enable cobre o boot, o start veste a sessão corrente)
+if command -v systemctl >/dev/null 2>&1 \
+   && systemctl list-unit-files rtkit-daemon.service >/dev/null 2>&1; then
+    if ! systemctl is-enabled rtkit-daemon.service >/dev/null 2>&1; then
+        systemctl enable rtkit-daemon.service >/dev/null 2>&1 \
+            && tlog "rtkit F22: rtkit-daemon habilitado (os 3 erros RealtimeKit do xdg-desktop-portal morrem no login)"
+    fi
+    systemctl is-active rtkit-daemon.service >/dev/null 2>&1 \
+        || systemctl start rtkit-daemon.service >/dev/null 2>&1 \
+            && tlog "rtkit F22: rtkit-daemon vivo (o portal consulta o realtime AGORA)"
+fi
+
 # ── E194-b T3 — O RECONFIGURE IMEDIATO (a atualização SEM estado misto:
 #      as migrações do menu.xml e do rc.xml entram em vigor NA HORA — a
 #      sessão viva do dono RELÊ o cardápio sem exigir segundo reboot ou
@@ -3218,6 +3543,14 @@ done
     && tlog "fósseis F16.2: $_f16b_n backup(s) de vestimenta passada coletados (pam.d/sddm/labwc/elite — originais intocados)" \
     || true
 unset _f16b _f16b_h _f16b_uid _f16b_n
+
+# ── F22-f (1.0-142) — O RECOMEÇO DO TRIO (a ÚLTIMA portas da dose: as
+#      migrações vestiram, as units já estão no disco — o trio da
+#      sessão viva renasce com os BYTES NOVOS; o labwc e as janelas do
+#      dono NUNCA caem. A segunda porta do mesmo recomeço é o hook
+#      elite-session-restart.hook no fim da transação — o cinto e o
+#      suspensório de sempre; a dose é idempotente por desenho)
+reinicia_trio_userd
 
 tlog "post-upgrade: concluído (a migração é idempotente — rodar de novo é no-op com papel)"
 exit 0

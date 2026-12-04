@@ -71,7 +71,7 @@ file_has "rc.xml F19: a rede de fósseis do rice ganha o pré-F19 (1e692f2a — 
 #     dose: o grub-btrfsd vivo, o gamemode autorizado no rig, o chaveiro
 #     sem contradição, o escudo D-Bus único, os fósseis .bak coletados e
 #     o teclado de uma voz só) ══
-file_has "build F16.2: o inotify-tools é depends= duro (o inotifywait do grub-btrfsd — o daemon não morre no boot)" ".ci/build.sh" 'inotify-tools)'
+file_has "build F16.2: o inotify-tools é depends= duro (o inotifywait do grub-btrfsd — o daemon não morre no boot)" ".ci/build.sh" 'inotify-tools rtkit)'
 file_hasnt "packages F16.2: o inotify-tools NÃO volta ao debloat (a dose o entrega na transação)" "elite/packages.remove" '^inotify-tools$'
 file_has "build F16.2: a regra polkit do gamemode no pacote (/etc/polkit-1/rules.d)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-gamemode.rules'
 file_has "build F16.2: a regra polkit do gamemode no cinto (mestre para o post-upgrade)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-gamemode.rules'
@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F21: pkgrel 141 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=141'
+file_has "build F22: pkgrel 142 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=142'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -611,7 +611,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 141 (elite-system 1.0-141 F21 — o traje EAC Linux v2 que veste sozinho pela dose e pelo hook do launcher, o gpu_device dinâmico pela sonda sysfs e a lei F16 intacta — lei E41 no MESMO commit; o 140 é da F20)" "$BS" 'pkgrel=141'
+file_has "build.sh: o pkgrel da dose é 142 (elite-system 1.0-142 F22 — o trio da sessão sob o systemd --user com restart na dose, o saneamento do rc.xml vivo, a coesão do escuro no dconf AGORA e o rtkit do portal — lei E41 no MESMO commit; o 141 é da F21)" "$BS" 'pkgrel=142'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1288,7 +1288,7 @@ file_has "rede E195→E200 F2: o despertar da rede é POR EVENTO da PILHA NATIVA
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F13→F14→F15→F16: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)'
+file_has "pkg E200→F13→F14→F15→F16: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools rtkit)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1784,7 +1784,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F13→F14→F15→F16: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)'
+file_has "build E197→E200→F13→F14→F15→F16: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools rtkit)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -2640,7 +2640,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F20→F21: o pkgrel da dose acompanha a frente (140→141 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=141'
+file_has "build F21→F22: o pkgrel da dose acompanha a frente (141→142 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=142'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2732,7 +2732,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F20→F21: o pkgrel da dose acompanha a frente (140→141 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=141'
+file_has "build F21→F22: o pkgrel da dose acompanha a frente (141→142 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=142'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2868,7 +2868,7 @@ unset _f13_p
 file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
 file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
-file_has "build F13→F16: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring seguem na mesma linha)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)'
+file_has "build F13→F16: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring seguem na mesma linha)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools rtkit)'
 file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 
 # (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
@@ -3077,7 +3077,7 @@ file_has "F16 guiado: o live é recusado (chaves pertencem ao disco instalado)" 
 file_has "F16 guiado: o GRUB veste a receita CachyOS (tpm + sem shim lock no disco)" "elite/airootfs/usr/local/bin/elite-secureboot" '--modules="tpm" --disable-shim-lock'
 file_has "F16 guiado: o verify fecha o guiado (o veredito é a assinatura, não a fé)" "elite/airootfs/usr/local/bin/elite-secureboot" 'sbctl verify'
 file_has "F16 guiado: o atalho no painel de tuning (elite-tune --secureboot)" "elite/airootfs/usr/local/bin/elite-tune" 'exec elite-secureboot'
-file_has "F16 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca)" ".ci/build.sh" 'brightnessctl sbctl gnome-keyring inotify-tools)'
+file_has "F16 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca)" ".ci/build.sh" 'brightnessctl sbctl gnome-keyring inotify-tools rtkit)'
 file_has "F16 guiado: o elite-tune --status mostra o bloco boot & gaming" "elite/airootfs/usr/local/bin/elite-tune" 'boot & gaming (F16)'
 # A LEI DA NVRAM no código VIVO (o comentário da lei NOMEIA o inimigo —
 # o julgamento é sobre LINHA ATIVA: nenhum enroll/create de chaves fora
@@ -3219,6 +3219,52 @@ file_has "wake F16.1: a unit da varredura ACPI tem Description (a unidade sem ro
 file_has "resumo F16.1: o scriptlet não declara mais 'sem kernel novo' como fato (o hook pós-transação é a autoridade — a prova 18:53:06 vs 18:53:23)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o veredito final de reboot é do hook pós-transação'
 # (k) O InputMethod do /etc/sddm.conf principal saneado
 file_has "greeter F16.1: a chave InputMethod do arquivo principal comentada (um dono por chave — o 99-elite.conf)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '# F16.1 (a chave é do 99-elite.conf do conf.d)'
+
+# ══ F22 (1.0-142) — A SESSÃO SOB O USERD + O BANNER DO labwc MORRE + ══
+#     A COESÃO DO ESCURO + O RTKIT DO PORTAL (a frente da dose: o trio
+#     elite-daemon/craft-bar-rs/craft-dock-rs veste UNITS --user com
+#     Restart=always/RestartSec=0.5, o hook estreito relança o trio na
+#     sessão viva SEM derrubar o labwc, o saneamento do rc.xml mata o
+#     banner vermelho, as 4 chaves do escuro vestem o dconf NO BUS VIVO,
+#     o lxqt veste Papirus-Dark, o gearlever veste GSK_RENDERER=gl e o
+#     rtkit entra no depends — a evidência do dump 1.0-137→141) ══
+file_exists "unit F22: a elite-daemon.service --user nasce no overlay (o orquestrador ganha dono de processos)" "$AIROOTFS/usr/lib/systemd/user/elite-daemon.service"
+file_exists "unit F22: a craft-bar-rs.service --user nasce no overlay (a barra ganha dono de processos)" "$AIROOTFS/usr/lib/systemd/user/craft-bar-rs.service"
+file_exists "unit F22: a craft-dock-rs.service --user nasce no overlay (a dock ganha dono de processos)" "$AIROOTFS/usr/lib/systemd/user/craft-dock-rs.service"
+file_has "unit F22: o daemon sob session pela unit (a porta de sempre — o argv renasce igual)" "$AIROOTFS/usr/lib/systemd/user/elite-daemon.service" 'ExecStart=/usr/local/bin/elite-daemon session'
+file_has "unit F22: a dock ordena After=elite-daemon.service (a diretriz literal do dono)" "$AIROOTFS/usr/lib/systemd/user/craft-dock-rs.service" 'After=elite-daemon.service'
+file_has "unit F22: a dock veste PartOf=graphical-session.target (nunca órfã de sessão morta)" "$AIROOTFS/usr/lib/systemd/user/craft-dock-rs.service" 'PartOf=graphical-session.target'
+file_has "unit F22: a dock renasce Restart=always no meio segundo (a diretriz literal do dono)" "$AIROOTFS/usr/lib/systemd/user/craft-dock-rs.service" 'Restart=always'
+file_has "unit F22: a dock renasce RestartSec=0.5 (a dose F9 de sempre, agora do lado do systemd)" "$AIROOTFS/usr/lib/systemd/user/craft-dock-rs.service" 'RestartSec=0.5'
+file_has "unit F22: a barra renasce Restart=always no meio segundo (a irmã da dock)" "$AIROOTFS/usr/lib/systemd/user/craft-bar-rs.service" 'Restart=always'
+file_has "unit F22: o StartLimit é o cinto do crash-loop (5 subidas/10s = FAILED, o respawn do daemon veste atrás)" "$AIROOTFS/usr/lib/systemd/user/elite-daemon.service" 'StartLimitIntervalSec=10'
+file_has "build F22: as units --user entram no pacote (o staging varre /usr/lib/systemd/user)" ".ci/build.sh" 'files/usr/lib/systemd/user'
+file_has "build F22: o molde instala as units --user no pkgdir (a mesma dança das units de sistema)" ".ci/build.sh" 'MOLDE[userunit_install]'
+file_has "build F22: o molde colhe o fóssil de ISO no pre_install (a dança da adoção)" ".ci/build.sh" 'MOLDE[userunit_rm]'
+file_has "hook F22: o elite-session-restart.hook nasce no build (Target estreito do pacote único)" ".ci/build.sh" 'elite-session-restart.hook'
+file_has "hook F22: o hook do recomeço entra no pacote (usr/share/libalpm/hooks — o gatilho estreito de verdade)" ".ci/build.sh" 'elite-session-restart.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-session-restart.hook'
+file_has "hook F22: o Exec do hook convoca o modo sessao do post-upgrade (o caminho curto — nada de migração no fim da transação)" ".ci/build.sh" 'Exec = /usr/local/bin/elite-post-upgrade sessao'
+file_has "dose F22: o post-upgrade ganha o modo sessao (o caminho curto do hook)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '= "sessao" ]; then'
+file_has "dose F22: o recomeço do trio via --machine (a diretriz literal: daemon-reload + restart SEM derrubar a sessão)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl --user --machine="${_rt_user}@.host" restart'
+file_has "dose F22: o daemon solto de era sai ANTES do restart (a prova da não-duplicata E30)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pkill -u "$_rt_uid" -x elite-daemon'
+file_has "dose F22: a migração do autostart v5 (o lançador solto vira units — grep-gated, backup ao lado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'MIGRADO pro v5'
+file_has "dose F22: o saneamento do rc.xml (a blacklist estrita de era do Openbox — o banner vermelho morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ACOES_ERA'
+file_has "dose F22: o rc.xml quebrado renova da última casa sã (.bak que parseia, mestre de queda)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'PARSE_BROKEN'
+file_has "dose F22: o escuro veste o dconf NO BUS VIVO (as 4 chaves — o DIVERGE do craft-dump morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'NO BUS VIVO'
+file_has "dose F22: o gtk-theme no bus vivo (a 2ª chave da diretriz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark"
+file_has "dose F22: o cursor-theme Bibata no bus vivo (a 4ª chave — o MESMO ponteiro dos settings.ini)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cursor-theme Bibata'
+file_has "dose F22: o lxqt.conf entregue ao lar absent-only (o Oxygen do fallback morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'lxqt F22: lxqt.conf entregue'
+file_has "skel F22: o lxqt.conf do skel veste Papirus-Dark (a coesão do agente de senha)" "$AIROOTFS/etc/skel/.config/lxqt/lxqt.conf" 'icon_theme=Papirus-Dark'
+file_has "build F22: o mestre lxqt viaja no pacote (a lição E70.1 — o skel é veículo da ISO)" ".ci/build.sh" 'files/usr/local/share/elite/lxqt/lxqt.conf'
+file_has "dose F22: o rtkit habilitado no post-upgrade (os 3 erros RealtimeKit do portal morrem)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable rtkit-daemon.service'
+file_has "apps F22: o override do gearlever veste GSK_RENDERER=gl (o coredump glycin/wayland morre)" "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" 'Exec=env GSK_RENDERER=gl gearlever'
+file_has "build F22: o override do gearlever entra no pacote (a frente do XDG_DATA_DIRS)" ".ci/build.sh" 'MOLDE[gl_install]'
+file_has "t-act F22: o config do coolercontrol NASCE quando ausente (o porteiro existe antes do primeiro grito do liqctld)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'config.toml NASCEU com liquidctl_integration=false'
+file_has "t-act F22: o carcereiro no papel (o Required By nomeia quem prende o fóssil)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Required By: ${_w_req}'
+file_has "autostart F22: o §0 exporta o CONJUNTO COMPLETO pro userd (DISPLAY/XCURSOR_THEME/XCURSOR_SIZE/XDG_SESSION_ID)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID'
+file_has "autostart F22: o trio nasce do userd em DUAS chamadas (bar+dock primeiro, o daemon depois — a adoção E138)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'systemctl --user start craft-bar-rs.service craft-dock-rs.service'
+file_has "heal F22: a gramática nova conta o lançador userd (a régua julga as DUAS eras)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'conta_lancadores_userd() {'
+file_has "depends F22: o rtkit entra no depends do elite-system (o portal consulta o realtime — os 3 erros ServiceUnknown morrem)" ".ci/build.sh" 'inotify-tools rtkit)'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

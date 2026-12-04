@@ -1,0 +1,46 @@
+# Archcraft ELITE · elite-daemon.service (F22 · 1.0-142)
+# ═══════════════════════════════════════════════════════════════════════════
+# O ORQUESTRADOR DA SESSÃO SOB O userd — a evidência do dump real
+# (1.0-137→141): o elite-daemon rodava como processo SOLTO (PID 1051)
+# e, quando o pacman vestia o elite-post-transaction.hook, a interface
+# morria no chão sem voltar — a atualização exigia reboot do dono.
+# A cura arquitetural: o daemon vira UNIT do systemd --user — o
+# pacman troca o binário e o hook RELANÇA a unit (restart), a sessão
+# labwc NUNCA cai (o compositor não é filho da transação).
+#
+# A INTEGRAÇÃO COM O SUPERVISOR DE ERAS (E135/E138 — a lei interna):
+# o modo `session` continua o ORQUESTRADOR de sempre (ouvidores do bus,
+# residentes, wallpaper, vigília) — as SUPERFÍCIES (craft-bar-rs/
+# craft-dock-rs) têm units PRÓPRIAS irmãs e o daemon as ADOTA pelo
+# gate de comm (E138: processo de fora com o comm da vaga = vaga
+# ADOTADA, nunca duplicada). Quem sob de novo primeiro, vence; o outro
+# adota — UM bar, UM dock, UM daemon, sempre.
+#
+# O AMBIENTE: as units --user herdam o gerenciador do userd — o
+# autostart da casa exporta WAYLAND_DISPLAY (e família) pelo
+# dbus-update-activation-environment --systemd ANTES de qualquer
+# start (a receita oficial do labwc, 1.0-107): sem WAYLAND_DISPLAY o
+# daemon (e a barra) nascem cegos.
+#
+# Restart=always + RestartSec=0.5 (a diretriz do dono: a superfície
+# renasce no MEIO SEGUNDO) — o StartLimit explícito vira o CINTO do
+# crash-loop: 5 subidas em 10s = unit FAILED e a palavra passa para o
+# respawn do próprio daemon (a segunda rede, a de sempre — o desenho
+# em escada: systemd primeiro, supervisor de eras atrás).
+[Unit]
+Description=Elite: o orquestrador da sessão (bus, ouvidores, residentes, wallpaper)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/elite-daemon session
+Restart=always
+RestartSec=0.5
+# o cinto do crash-loop (5 subidas/10s: a unit FAILED entrega a vaga
+# ao respawn interno do daemon — nunca 30 renascimentos por minuto)
+StartLimitIntervalSec=10
+StartLimitBurst=5
+
+# sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão
+# (systemctl --user start …) — nada de WantedBy cego no boot

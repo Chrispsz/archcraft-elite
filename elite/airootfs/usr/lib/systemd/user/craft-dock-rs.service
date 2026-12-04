@@ -1,0 +1,30 @@
+# Archcraft ELITE · craft-dock-rs.service (F22 · 1.0-142)
+# ═══════════════════════════════════════════════════════════════════════════
+# A DOCK SOB O userd — irmã da elite-daemon.service e da craft-bar-rs:
+# a evidência do dump real (1.0-137→141): a craft-dock-rs rodava SOLTA
+# (PID 1115) e a transação do pacman a matava sem rede de volta. Agora:
+# o pacman troca o binário → o hook restarta ESTA unit → a dock renasce
+# no MEIO SEGUNDO com os bytes NOVOS — a sessão nunca cai, o dono
+# atualiza no meio do trabalho e a dock volta antes do próximo clique.
+#
+# After=elite-daemon.service + PartOf=graphical-session.target + Restart=
+# always + RestartSec=0.5 (a diretriz literal do dono). O arranque da
+# casa lança bar+dock PRIMEIRO e o daemon DEPOIS (duas chamadas): o
+# gate de adoção E138 do daemon vê o comm VIVO e ADOTA — nunca a
+# segunda dock (lei E30, a lição do udiskie duplicado do dump v2.13).
+# O StartLimit é o cinto do crash-loop: 5 subidas/10s = FAILED e o
+# respawn interno do daemon veste (a segunda rede de sempre).
+[Unit]
+Description=Elite: a dock nativa (GTK4 + layer-shell, o dock de janelas)
+After=elite-daemon.service
+PartOf=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/craft-dock-rs
+Restart=always
+RestartSec=0.5
+StartLimitIntervalSec=10
+StartLimitBurst=5
+
+# sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão
