@@ -805,6 +805,20 @@ unset _uu
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/lxqt
 cp -p /work/elite/airootfs/etc/skel/.config/lxqt/lxqt.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/lxqt/lxqt.conf
+# F24 (1.0-144) — OS APONTADORES DAS PELES OPCIONAIS NO BELT (a evidência
+# do rig 1.0-143: TODO arranque da dock logava 'CSS ausente
+# (/home/dono/.config/elite/dock.css) — usando a folha mestra embutida'
+# — o apontador de 1.0-104 morava SÓ no skel (veículo da ISO: o useradd
+# entrega UMA vez na criação da conta) e NENHUMA porta o levava ao home
+# vivo — o sync_skel de era não listava o ~/.config/elite. O mestre
+# viaja AQUI (a mesma escola do lxqt F22: o /etc/skel do rig é da época
+# da instalação, a lição E70.1 — o belt é corrente em TODA dose) e o
+# elite-post-upgrade o entrega ABSENT-ONLY pela gramática de sempre do
+# bar.css: presente é domínio do dono, NUNCA tocado)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/skins
+cp -p /work/elite/airootfs/etc/skel/.config/elite/bar.css \
+      /work/elite/airootfs/etc/skel/.config/elite/dock.css \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/skins/
 # E103 — OS APPS PADRÃO COMO VARIÁVEIS (a abstração XDG): o profile.d da
 # casa crava TERMINAL/FILEMANAGER/EDITOR/VISUAL/BROWSER com os defaults —
 # o usuário vence exportando (a variável PRESENTE não é tocada).
@@ -1056,6 +1070,14 @@ ${unames_user}
     # Icon Theme (Oxygen) not found'; entregue ao lar absent-only pela dose)
     MOLDE[lxqt_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/lxqt/lxqt.conf" "${pkgdir}/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
     MOLDE[lxqt_rm]='    [ -e "/usr/local/share/elite/lxqt/lxqt.conf" ] && rm -f "/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
+    # F24 — OS APONTADORES DAS PELES OPCIONAIS no belt (bar.css/dock.css:
+    # a porta de edição do dono sobre a folha mestra que mora NO binário;
+    # o elite-post-upgrade os entrega ao ~/.config/elite absent-only)
+    MOLDE[skin_install]='    install -d "${pkgdir}/usr/local/share/elite/skins"
+    install -m644 "${startdir}/files/usr/local/share/elite/skins/bar.css" "${pkgdir}/usr/local/share/elite/skins/bar.css"
+    install -m644 "${startdir}/files/usr/local/share/elite/skins/dock.css" "${pkgdir}/usr/local/share/elite/skins/dock.css"'$'\n'
+    MOLDE[skin_rm]='    [ -e "/usr/local/share/elite/skins/bar.css" ] && rm -f "/usr/local/share/elite/skins/bar.css"
+    [ -e "/usr/local/share/elite/skins/dock.css" ] && rm -f "/usr/local/share/elite/skins/dock.css"'$'\n'
     MOLDE[ff_install]='    install -d "${pkgdir}/usr/local/share/elite/fastfetch"
     install -m644 "${startdir}/files/usr/local/share/elite/fastfetch/config.jsonc" "${pkgdir}/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
     MOLDE[ff_rm]='    [ -e "/usr/local/share/elite/fastfetch/config.jsonc" ] && rm -f "/usr/local/share/elite/fastfetch/config.jsonc"'$'\n'
@@ -4045,7 +4067,23 @@ pkgver=1.0
 #      frente 23 do NÚCLEO (MPRIS Volume/artUrl no merge, debounce do
 #      pkexec, o jogo de VERDADE no elite-power, o mapa no push da dock,
 #      o spam do Gdk calado e o dump na sessão do dono) — 142→143.
-pkgrel=143
+#      F24 (1.0-144) — a ESTABILIZAÇÃO ARQUITETURAL da missão do dono
+#      (dump-143 de ponta a ponta): o StartLimit das units --user veste
+#      a seção [Unit] (o belt do crash-loop armado de verdade — 3
+#      warnings por daemon-reload morrem), a FOTO DO RÁDIO Wi-Fi no
+#      quadro (Powered/conectado/SSID do iwd mesmo com o cabo vencendo
+#      — o ícone do meio selecionado nunca mais mente 'desligado') + o
+#      verbo WifiRadio no bus (o direito da barra desliga o LED de
+#      verdade), o clique da dock CRUZA a mesa (activate + viewport)
+#      com a bolinha meia-luz de outra mesa, a varredura dupla dos
+#      pins mata o fantasma eterno, os campos mortos do contrato saem
+#      (MediaState.volume/artUrl, GameModeState.game/gpu_performance),
+#      a casca Elite separada dos apps nativos (gtk.css sem injeções,
+#      themerc AMOLED neutro, squircles suaves na gaveta), o dock.css
+#      belt chega ao lar, o debloat ganha voz/retry no lock, o
+#      gearlever FLATPAK veste o GSK_RENDERER dentro do sandbox —
+#      143→144 NO MESMO COMMIT (lei E41).
+pkgrel=144
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4113,6 +4151,15 @@ depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assi
 # ISO de fábrica; o pacote SAIU do debloat no mesmo gesto — a via
 # canônica é a MESMA do fastfetch/btrfs-assistant: o depends entrega
 # NA MESMA transação da dose, zero comando manual).
+# F24 (1.0-144) — O RTKIT E A JANELA DO SCRIPTLET (a evidência dos dumps
+# 1.0-142/143: o dbus-broker ativa o rtkit-daemon NO MEIO da transação,
+# antes do hook sysusers criar o usuário rtkit — o pacote do Arch entrega
+# /usr/lib/sysusers.d/rtkit.conf e o hook corre DEPOIS de todos os
+# pacotes; a falha é TRANSITÓRIA por desenho do ALPM. O belt vive no
+# elite-system.install: um try-restart de reconciliação ANTES da
+# migração — o daemon renasce já com o usuário no chão, o journal não
+# carrega o vermelho da instalação; o enable de sempre é do F22 no
+# elite-post-upgrade)
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 # F16 — o gaming conf é EDITÁVEL pelo dono como o performance (a régua
@@ -4211,7 +4258,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4258,7 +4305,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
@@ -4314,12 +4361,32 @@ cat > /tmp/elite-src/elite-system/elite-system.install <<'EOINSTALL'
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
 # Polkit, systemd, sysctl, GRUB, Flatpaks, dotfiles e a CURA DE SESSÃO
 # VIVA corre no elite-post-upgrade, AQUI no pacman -Syu.
+# F24 (1.0-144) — A RECONCILIAÇÃO DO RTKIT ANTES DE TUDO (a evidência dos
+# dumps 1.0-142/143: o rtkit-daemon FALHOU 2× no fim da instalação — o
+# dbus-broker o ATIVA no MEIO da transição, ANTES do hook sysusers do
+# pacman criar o usuário rtkit; o pacote do Arch entrega
+# /usr/lib/sysusers.d/rtkit.conf e o hook PostTransaction corre DEPOIS
+# de todos os pacotes — a janela da ativação precoce é TRANSITÓRIA por
+# desenho do ALPM e o daemon dbus-ativado renasceria na próxima
+# consulta, mas o journal carrega o vermelho da instalação para
+# sempre). O gesto mínimo honesto: o try-restart AQUI reconcilia o
+# daemon AGORA que o usuário já existe (unit ausente/recusa = silêncio
+# — a transação NUNCA quebra por causa dele; o enable de sempre vive
+# no elite-post-upgrade F22, o belt da mesma lição)
 post_install() {
+    if command -v systemctl >/dev/null 2>&1 \
+       && systemctl list-unit-files rtkit-daemon.service >/dev/null 2>&1; then
+        systemctl try-restart rtkit-daemon.service >/dev/null 2>&1 || true
+    fi
     if [ -x /usr/local/bin/elite-post-upgrade ]; then
         /usr/local/bin/elite-post-upgrade post_install || true
     fi
 }
 post_upgrade() {
+    if command -v systemctl >/dev/null 2>&1 \
+       && systemctl list-unit-files rtkit-daemon.service >/dev/null 2>&1; then
+        systemctl try-restart rtkit-daemon.service >/dev/null 2>&1 || true
+    fi
     if [ -x /usr/local/bin/elite-post-upgrade ]; then
         /usr/local/bin/elite-post-upgrade post_upgrade || true
     fi

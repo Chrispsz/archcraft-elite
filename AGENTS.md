@@ -266,6 +266,73 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · F24 — a estabilização arquitetural: o dump-143 de ponta a ponta, o cinto armado, o rádio de verdade e a casca separada (1.0-144)
+
+> **F24 (1.0-144 · A MISSÃO DO DONO — dump-143 forense de ponta a
+> ponta)**: a FASE 0 periciou os QUATRO dumps da 1.0-143 (pos-update,
+> full-boot e os dois forensic-total, 34.548 linhas) e auditou a árvore
+> por código morto — a dose veste as oito frentes da missão em UM commit
+> de escopo. **F0 O DEAD CODE SAI**: `MediaState.volume`/`art_url` (a
+> F23 half-shipped: nenhum consumidor na árvore — só fixtures), o
+> `GameModeState.game` (o último fóssil do detector automático morto na
+> 1.0-107) e o `gpu_performance` (cópia de `active`) saem do contrato
+> (serde tolerante nas duas direções — o papel de era segue cruzando o
+> fio); `PropsRaw::do_json` já era `#[cfg(test)]`; o
+> `alterna_rede`/`iface_de_sys`/`pede_snapshot`/`alvo_do_direito` da
+> barra morrem com o gesto de era que os vestia. **F1 O MPRIS DO F23
+> É A REESCRITA PEDIDA** (a perícia provou: 1.0-143 já vestiu o
+> NameOwnerChanged + PropertiesChanged por zbus, zero playerctl, zero
+> polling — a F24 remove os campos mortos e re-prova a LEI do parser:
+> sinal parcial funde com o cache, campo não pedido é silêncio no `_`,
+> streams/mpv/Spotify/navegador vivos). **F2/F3 A DOCK OUVE A MISSÃO**:
+> o clique em app aberto SÓ em outra mesa agora **ATIVA a janela e o
+> labwc troca o viewport** (a política F11 de 'nunca activate
+> cross-mesa' reverte pela diretriz literal) e a **bolinha meia-luz**
+> (`.outra-mesa`, mauve a 45% na folha mestra) acende para o app vivo
+> em outra mesa; a **varredura dupla** dos pins (re-escaneio integral
+> XDG na MESMA montagem) mata o fantasma eterno do dump-143 (5 ids no
+> papel, 4 remontados — a contagem de faltas de E139 renascia com o
+> processo). **F4 O RÁDIO DE VERDADE**: `NetworkState.wifi` (a FOTO do
+> rádio: `net.connman.iwd.Device.Powered` + Station + SSID) viaja NO
+> QUADRO INTEIRO mesmo com o cabo vencendo — o ícone do MEIO
+> SELECIONADO lê da foto (a cura do 'Wi-Fi desligado' mentiroso do
+> dump-143 com wlan0 CONECTADO em paralelo ao cabo); o novo verbo
+> **`BusReq::WifiRadio`** veste `Powered` no D-Bus do iwd pelo
+> `network::set_radio` (o LED apaga de verdade — rfkill interno, o
+> censo publica a foto nova no mesmo gesto) e o DIREITO da barra pede
+> por ele (`alvo_radio`: o Powered REAL decide — o fork iwctl de era
+> morre; o SCROLL continua EXIBIÇÃO pura). **F5 A CASCA SEPARADA DOS
+> APPS NATIVOS**: as injeções globais saem dos `gtk.css` (`.titlebutton`
+> e o trio GTK4 `windowcontrols` — os apps de terceiro vestem o escuro
+> DELES via `Adwaita-dark`/`prefer-dark`; o véu de seleção F18 fica),
+> o `themerc-override` veste titlebar AMOLED `#0a0a0f` com botões
+> neutros mínimos (hover mauve), o `drawer.css` suaviza os squircles
+> (placa `rgba(255,255,255,0.04)` + borda 0.06, mauve só no
+> hover/seleção, padding para o ícone a ~60%). **F6 O JOGO É
+> INTERRUPTOR MANUAL** (a F23 já vestiu: pp 1/VRR/renice EXCLUSIVOS do
+> modo, o Off restaura o perfil base — a F24 remove os campos mortos
+> do contrato e re-prova). **F7 O GEARLEVER FLATPAK**: o crash
+> persistia porque o export user-level do Flatpak GANHA a corrida do
+> desktop-id E o `GSK_RENDERER` do host NÃO cruza o sandbox — a cura
+> veste `flatpak override --user --env=GSK_RENDERER=gl` (post-upgrade
+> §7b + elite-dose, idempotente; o .desktop override segue para o
+> binário de repo). **F8 O CINTO E O EMPACOTAMENTO**:
+> `StartLimitIntervalSec/Burst` mudam para a `[Unit]` nas três units
+> (o belt do crash-loop estava DESARMADO — 'Unknown key' ×3 por
+> daemon-reload no dump; `systemd-analyze verify` agora calado), o
+> **dock.css ganha BELT master no pacote** (a entrega absent-only do
+> `sync_skel` — o 'CSS ausente' de 34 arranques morre), o debloat
+> worker ganha **voz + retry no lock** (rc + stderr no
+> `/var/log/elite-post-transaction.log`, 5 tentativas contra o
+> db.lck, `reset-failed` da unit colidente) e o rtkit ganha o
+> try-restart de reconciliação no scriptlet. **A PORTEIRA VESTIU**: GO
+> 2265/0/16 (os contratos de era migrados para a dose nova — a lei que
+> evoluiu de sempre); `cargo test` puro 28+145+26+59+41 ✓ (a GUI segue
+> vestindo pelo Canal — o sandbox sem GTK é a lei do degrau). O pkgrel
+> 143→144 NO MESMO COMMIT (lei E41).
+
+---
+
 ## §8 · E201 — a Política A ratificada, o CI otimizado e os débitos do rig (1.0-119)
 
 > **E201 (1.0-119 · O GATE PRÉ-ISO — o commit ÚNICO)**: a dose que fecha

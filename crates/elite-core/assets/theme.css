@@ -313,11 +313,22 @@
 #dockbox button:active { background: @elite-surface-strong; }
 #dockbox button.running {
   /* E36 — a BOLINHA 6x3px centrada do dono · E194 T3 — o ISOLAMENTO
-   * ESTRITO: a bolinha acende SÓ com janela NA MESA CORRENTE (a janela
-   * de outra mesa não acende NADA — o botão segue montado para o clique
-   * lançar a nova instância na mesa atual; as regras .other-workspace
-   * da bolinha meia-luz morreram com o indicador mentiroso). */
+   * ESTRITO: a bolinha CHEIA acende SÓ com janela NA MESA CORRENTE. */
   background-image: linear-gradient(@elite-accent, @elite-accent);
+  background-size: 6px 3px;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+#dockbox button.outra-mesa {
+  /* F24 (1.0-144) — A BOLINHA DE OUTRA MESA (a meia-luz): o app aberto
+   * SÓ em outra área de trabalho acende o mauve a 45% — o dono LÊ que
+   * o app está vivo NOUTRA mesa e o clique LEVA até ele (o activate
+   * troca o viewport, a diretriz da missão 1.0-144). A cheia (.running)
+   * segue EXCLUSIVA da mesa corrente (a régua E194 T3 de sempre). */
+  background-image: linear-gradient(
+    alpha(@elite-accent, 0.45),
+    alpha(@elite-accent, 0.45)
+  );
   background-size: 6px 3px;
   background-position: center bottom;
   background-repeat: no-repeat;

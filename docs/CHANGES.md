@@ -6,6 +6,38 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-144 (F24 · A ESTABILIZAÇÃO ARQUITETURAL — a missão do dono com
+  o dump-143 periciado de ponta a ponta)**: um commit de escopo, o
+  pkgrel 143→144 na lei E41. **O CINTO ARMADO** — o
+  `StartLimitIntervalSec/Burst` das três units `--user` muda para a
+  seção `[Unit]` (o belt do crash-loop estava DESARMADO: 'Unknown key
+  in [Service], ignoring' ×3 por daemon-reload, 5 subidas/10s nunca
+  contaram). **O RÁDIO DE VERDADE** — `NetworkState.wifi` (a foto do
+  `net.connman.iwd.Device.Powered` + Station + SSID) viaja no quadro
+  INTEIRO mesmo com o cabo vencendo o juízo (a cura do ícone 'Wi-Fi
+  desligado' mentiroso com wlan0 conectado) e o novo verbo
+  `BusReq::WifiRadio` veste o Powered no D-Bus pelo daemon — o
+  DIREITO da barra desliga o LED da placa de verdade, o SCROLL segue
+  exibição pura. **A DOCK CRUZA A MESA** — o clique em app aberto só
+  em outra mesa ATIVA a janela (o labwc troca o viewport) e a bolinha
+  meia-luz `.outra-mesa` (mauve a 45%) acende no lugar do vazio; a
+  varredura dupla dos pins mata o fantasma que atravessava os boots.
+  **A CASCA SEPARADA DOS APPS NATIVOS** — as injeções globais saem dos
+  `gtk.css` 3/4 (titlebutton/windowcontrols/switch/button/list; o véu
+  de seleção F18 fica), `Adwaita-dark` no GTK3 + `prefer-dark`, o
+  `themerc-override` veste titlebar AMOLED `#0a0a0f` com botões
+  neutros mínimos e a gaveta suaviza os squircles (placa quase
+  invisível, mauve só no hover). **O DEAD CODE FORA** — os campos
+  mortos da F23 (`MediaState.volume/art_url`, `GameModeState.game`,
+  `gpu_performance`) e a árvore de era do direito da rede saem do
+  contrato e da barra. **O GEARLEVER FLATPAK VESTE O GSK_RENDERER
+  DENTRO DO SANDBOX** (`flatpak override --user --env=` idempotente —
+  a corrida do desktop-id e a fronteira do env nomeadas). **O
+  EMPACOTAMENTO** — o belt master do `dock.css` chega ao lar
+  (entrega absent-only do `sync_skel`), o debloat ganha voz (rc+stderr
+  no log) e retry contra o `db.lck`, o rtkit ganha o try-restart do
+  scriptlet. Porteira GO 2265/0.
+
 - **1.0-120 (FRETE 1 DA AUDITORIA DO DUMP-119 — O DEBLOAT DESACOPLADO
   DO db.lck, O FIREFOX NO ENVIRONMENT, O GRUB NORMALIZADO A-4 E O
   SCX-LAVD COM FALLBACK)**: a perícia do dump vira código em UM

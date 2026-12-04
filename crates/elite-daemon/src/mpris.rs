@@ -351,14 +351,12 @@ pub struct PropsRaw {
     pub length: Option<i64>,
     pub can_next: Option<bool>,
     pub can_prev: Option<bool>,
-    /// F23 (1.0-143) — O VOLUME do player (0.0–1.0, propriedade de
-    /// TOPO nível do org.mpris.MediaPlayer2.Player; None = o sinal
-    /// não falou — o funde_track preserva o cache de verdade).
-    pub volume: Option<f64>,
-    /// F23 (1.0-143) — A CAPA (mpris:artUrl dentro do Metadata; a
-    /// string VAZIA é ausência, nunca veredito — o mesmo juízo do
-    /// título: o cache segura a arte no sinal parcial).
-    pub art_url: Option<String>,
+    // F24 (1.0-144) — OS CAMPOS MORTOS `volume`/`art_url` SAÍRAM SEM
+    // PENHOR (a auditoria da FASE 0: nenhum consumidor na árvore — só
+    // fixtures; a pílula da barra é TEXTO). O dict do Metadata segue
+    // lido CHAVE POR CHAVE: o campo não pedido (mpris:artUrl, Volume
+    // de topo) é silêncio no `_` — players de navegador/Stremio/mpv/
+    // Spotify mandam o que QUEREM e o parser nunca derruba o quadro.
     /// Some(true) quando o dict VEIO com a chave Metadata (o sinal de
     /// que a faixa foi LIMPA: o None de título/artista NELE é verdict,
     /// não ausência de informação).
@@ -379,16 +377,10 @@ impl PropsRaw {
         let can_prev = dict
             .get("CanGoPrevious")
             .and_then(|v| v.downcast_ref::<bool>().ok());
-        // F23 (1.0-143) — O VOLUME DE TOPO (o pause da bancada manda
-        // SÓ PlaybackStatus/Volume: o merge parcial preserva o resto)
-        let volume = dict
-            .get("Volume")
-            .and_then(|v| v.downcast_ref::<f64>().ok());
         let mut title = None;
         let mut artist = None;
         let mut album = None;
         let mut url = None;
-        let mut art_url = None;
         let mut length = None;
         let mut meta_limpa = None;
         if let Some(meta) = dict
@@ -402,15 +394,6 @@ impl PropsRaw {
                     "xesam:title" => title = valor.downcast_ref::<String>().ok(),
                     "xesam:album" => album = valor.downcast_ref::<String>().ok(),
                     "xesam:url" => url = valor.downcast_ref::<String>().ok(),
-                    // F23 (1.0-143) — A CAPA da faixa viaja no Metadata
-                    // (o "mpris:artUrl: não pedimos — silêncio" de era
-                    // morre: a capa é conteúdo do quadro da barra)
-                    "mpris:artUrl" => {
-                        art_url = valor
-                            .downcast_ref::<String>()
-                            .ok()
-                            .filter(|u| !u.is_empty())
-                    }
                     "xesam:artist" => {
                         // o artista é ARRAY de string no contrato — com
                         // fallback para a string ÚNICA (player mesquinho)
@@ -432,7 +415,7 @@ impl PropsRaw {
                 }
             }
         }
-        PropsRaw { playback, title, artist, album, url, length, can_next, can_prev, volume, art_url, meta_limpa }
+        PropsRaw { playback, title, artist, album, url, length, can_next, can_prev, meta_limpa }
     }
 
     /// o dict de papel (os testes alimentam o mesmo juízo — a MESMA
@@ -458,8 +441,6 @@ impl PropsRaw {
                 .and_then(|v| v.as_i64()),
             can_next: props.get("CanGoNext").and_then(|v| v.as_bool()),
             can_prev: props.get("CanGoPrevious").and_then(|v| v.as_bool()),
-            volume: props.get("Volume").and_then(|v| v.as_f64()),
-            art_url: texto("mpris:artUrl").filter(|u| !u.is_empty()),
             meta_limpa: meta.map(|_| true),
         }
     }
@@ -556,10 +537,6 @@ pub fn estado_de_props(player: &str, raw: &PropsRaw) -> Option<MediaState> {
         // derruba a pílula, o pedido é comido com honestidade)
         can_previous: raw.can_prev,
         can_next: raw.can_next,
-        // F23 (1.0-143) — O VOLUME E A CAPA NO QUADRO (a ficha fundida
-        // viaja INTEIRA: o sinal parcial não zera o que o cache sabe)
-        volume: raw.volume,
-        art_url: raw.art_url.clone(),
     })
 }
 
@@ -594,8 +571,6 @@ pub fn publica_interna(estado: Option<MediaState>, limpa_lkg: bool) {
         length_us: 0,
         can_previous: None,
         can_next: None,
-        volume: None,
-        art_url: None,
     })));
     if !tocando {
         crate::wayland::reseta_idle();
@@ -1586,20 +1561,6 @@ pub fn funde_track(player: &str, novo: PropsRaw) -> Option<MediaState> {
                 length: novo.length.or(base.length),
                 can_next: novo.can_next.or(base.can_next),
                 can_prev: novo.can_prev.or(base.can_prev),
-                // F23 (1.0-143) — O VOLUME E A CAPA PRESERVADOS NO
-                // MERGE (a evidência do dump-141: o player em pause/
-                // Previous na 1ª faixa emite PropertiesChanged SEM o
-                // dict Metadata — o Volume de topo vem, a artUrl NÃO;
-                // o merge de era descartava a capa no sinal parcial e
-                // a pílula perdia a arte SEM a faixa mudar. O MESMO
-                // juízo dos campos de era: o que VEIO vence, o que
-                // NÃO veio mora no cache — a string VAZIA de artUrl é
-                // AUSÊNCIA (comida pelo filtro), nunca veredito)
-                volume: novo.volume.or(base.volume),
-                art_url: novo
-                    .art_url
-                    .filter(|u| !u.is_empty())
-                    .or_else(|| base.art_url.clone().filter(|u| !u.is_empty())),
                 meta_limpa: novo.meta_limpa.or(base.meta_limpa),
             }
         }
@@ -2158,8 +2119,6 @@ mod tests {
                 length_us: 100_000_000,
                 can_previous: None,
                 can_next: None,
-                volume: None,
-                art_url: None,
             }),
         );
         // o mpv tocando vence o brave tocando que anunciou por último
@@ -2266,8 +2225,6 @@ mod tests {
             length_us: 391_000_000,
             can_previous: Some(true),
             can_next: Some(true),
-            volume: None,
-            art_url: None,
         };
         // o PING do mensageiro chega: o card CONGELA em "Paused" com a
         // ficha INTEIRA preservada (título, artista, duração, posição
@@ -2352,8 +2309,6 @@ mod tests {
             length: Some(391_000_000),
             can_next: Some(true),
             can_prev: Some(true),
-            volume: None,
-            art_url: None,
             meta_limpa: None,
         };
         assert!(estado_de_props("org.mpris.MediaPlayer2.playerctld", &nativo).is_none());
@@ -2371,8 +2326,6 @@ mod tests {
             length_us: 391_000_000,
             can_previous: Some(true),
             can_next: Some(true),
-            volume: None,
-            art_url: None,
         };
         let congelado = congela_lkg(true, Some(&valida)).unwrap();
         assert!(!congelado.playing, "o card do mensageiro veste Paused");
@@ -2411,8 +2364,6 @@ mod tests {
             length_us: 391_000_000,
             can_previous: Some(true),
             can_next: Some(true),
-            volume: None,
-            art_url: None,
         };
         // dentro da janela de 5s da troca aceita, o None transitório NÃO
         // derruba o card válido (o dict sem ficha do Firefox reiniciando)
@@ -2555,14 +2506,14 @@ mod tests {
     #[test]
     fn o_ativo_e_o_ultimo_que_tocou() {
         let players = vec![
-            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None })),
-            ("b".to_string(), true, Some(MediaState { player: Some("b".into()), title: None, artist: None, playing: true , position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None })),
-            ("c".to_string(), false, Some(MediaState { player: Some("c".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None })),
+            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
+            ("b".to_string(), true, Some(MediaState { player: Some("b".into()), title: None, artist: None, playing: true , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
+            ("c".to_string(), false, Some(MediaState { player: Some("c".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
         ];
         assert_eq!(escolhe_ativo(&players).unwrap().0, "b");
         // ninguém tocando: o último COM estado vence
         let calados = vec![
-            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None })),
+            ("a".to_string(), false, Some(MediaState { player: Some("a".into()), title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None })),
             ("b".to_string(), false, None),
         ];
         assert_eq!(escolhe_ativo(&calados).unwrap().0, "a");
@@ -2578,8 +2529,6 @@ mod tests {
         length_us: 0,
         can_previous: None,
         can_next: None,
-        volume: None,
-        art_url: None,
     })),
             ("org.mpris.MediaPlayer2.mpd".to_string(), false, None),
         ];
@@ -2859,14 +2808,17 @@ mod tests {
     }
 
     #[test]
-    fn f23_o_volume_e_a_capa_sobrevivem_ao_sinal_parcial() {
-        // A EVIDÊNCIA DO DUMP-141: o pause/previous na 1ª faixa emite
-        // PropertiesChanged SEM o dict Metadata (só PlaybackStatus +
-        // Volume de topo) — o merge de era descartava a CAPA e o
-        // VOLUME herdados no sinal parcial; hoje o que VEIO vence e o
-        // que NÃO veio mora no cache (o MESMO juízo do título E198)
+    fn f24_o_sinal_parcial_e_os_campos_nao_pedidos_nao_derrubam_o_quadro() {
+        // F24 (1.0-144) — OS CAMPOS MORTOS `volume`/`art_url` SAÍRAM DO
+        // CONTRATO (nenhum consumidor na árvore — a auditoria da FASE
+        // 0); o que FICA de verdade da F23 é a LEI do parser: o sinal
+        // PARCIAL (pause SEM o dict Metadata) funde com o cache (o
+        // título sobrevive) e os campos NÃO pedidos do dict (Volume de
+        // topo, mpris:artUrl — o que os players de navegador/Stremio/
+        // mpv/Spotify mandam de sobra) são SILÊNCIO no `_` — nunca
+        // derrubam o quadro, nunca zera o que o cache sabe
         let _serie = SERIE.lock().unwrap_or_else(|e| e.into_inner());
-        let mpv = "org.mpris.MediaPlayer2.mpv.f23";
+        let mpv = "org.mpris.MediaPlayer2.mpv.f24";
         let tocando = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Playing",
             "Volume": 0.7,
@@ -2878,40 +2830,25 @@ mod tests {
             }
         }));
         let estado = funde_track(mpv, tocando).expect("a faixa vestiu");
-        assert_eq!(estado.volume, Some(0.7), "o Volume de topo viaja no quadro");
-        assert_eq!(
-            estado.art_url.as_deref(),
-            Some("file:///home/dono/.cache/need2.jpg"),
-            "a capa do Metadata viaja no quadro"
-        );
-        // o sinal PARCIAL do pause: SEM Metadata, com Volume NOVO — a
-        // capa do cache SOBREVIVE e o volume novo VESTE
+        assert_eq!(estado.title.as_deref(), Some("Need 2"));
+        assert_eq!(estado.artist.as_deref(), Some("Pinegrove"));
+        // o sinal PARCIAL do pause: SEM Metadata, com Volume NOVO — o
+        // CAMPO NÃO PEDIDO é silêncio, a ficha do cache SOBREVIVE
         let parcial = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Paused",
             "Volume": 0.35
         }));
         let pausado = funde_track(mpv, parcial).expect("o parcial funde com o cache");
         assert!(!pausado.playing);
-        assert_eq!(pausado.volume, Some(0.35), "o Volume que VEIO vence");
-        assert_eq!(
-            pausado.art_url.as_deref(),
-            Some("file:///home/dono/.cache/need2.jpg"),
-            "a capa que NÃO veio mora no cache — o parcial NUNCA zera"
-        );
         assert_eq!(pausado.title.as_deref(), Some("Need 2"), "a ficha segue de sempre");
-        // o Previous na 1ª faixa: dict com artUrl VAZIA — ausência,
-        // nunca veredito (o cache fala; o MESMO juízo do título vazio)
+        // o dict com artUrl/título VAZIOS: ausência, nunca veredito (o
+        // MESMO juízo do título vazio da E198 — o cache fala)
         let transicao = PropsRaw::do_json(&json!({
             "PlaybackStatus": "Playing",
             "Metadata": {"xesam:title": "", "mpris:artUrl": ""}
         }));
-        let fundido = funde_track(mpv, transicao).expect("a artUrl vazia não mata a capa");
-        assert_eq!(
-            fundido.art_url.as_deref(),
-            Some("file:///home/dono/.cache/need2.jpg"),
-            "a string VAZIA é informação AUSENTE — o cache segura a arte"
-        );
-        assert_eq!(fundido.volume, Some(0.35), "o Volume do cache segue vestido");
+        let fundido = funde_track(mpv, transicao).expect("o vazio não mata a ficha");
+        assert_eq!(fundido.title.as_deref(), Some("Need 2"), "a string VAZIA é AUSENTE — o cache segura");
     }
 
     // ── E198 T4 — A PAUSA/previous NUNCA DERRUBA A PÍLULA ──────────────

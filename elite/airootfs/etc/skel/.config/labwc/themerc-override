@@ -7,36 +7,37 @@
 # tema Openbox — o rice é nosso.
 #
 # v1.7 · A ESCADA OFICIAL (guia 02, docs/skills/02-paleta-oficial.md): as
-# superfícies SOBEM por camada e o #000000 chapado MORRE (a ordem do dono
-# — escola GNOME/COSMIC/rice end-4): titlebar ativa e inativa veste a
-# base #11111b (o texto #cdd6f4 fica 12.97:1 AAA), o menu/OSD seguem a
-# mesma base e o hover sobe UM degrau ao grafite #262637 (a cura da
-# classe do "hover claro" — o texto NUNCA muda de cor no hover).
+# superfícies SOBEM por camada (a ordem do dono — escola GNOME/COSMIC/
+# rice end-4), o menu/OSD seguem a base da casa e o hover sobe UM degrau
+# ao grafite #262637 (a cura da classe do "hover claro" — o texto NUNCA
+# muda de cor no hover).
 #
-# v1.7 · A MOLDURA MACOS CALIBRADA (a ordem do Bloco 3): borda FINA com
-# roxo calibrado — ativa 2px #a855f7 (o acento primário assina a janela
-# em foco), inativa 1px grafite #262637 (contorno discreto). Cantos
-# arredondados nativos (cornerRadius no rc.xml) + os botões "traffic
-# lights" v1.6 intactos.
+# F24 (1.0-144) · A TITLEBAR NEUTRA AMOLED: a dose F24 aposenta a moldura
+# macOS colorida — titlebar ativa #0a0a0f, inativa #000000 (ainda mais
+# morta), texto neutro claro; borda ativa 2px grafite-mauve sutil
+# #493d5d (o véu F18 vira contorno — assina o foco sem gritar), inativa
+# 1px #1a1a24. Harmoniza SSD (foot, Thunar) E libadwaita: a casca Elite
+# fica na casca — os apps nativos vestem o modo escuro DELES.
 #
-# v1.6 · BOTÕES MACOS TRAFFIC-LIGHT: círculos close #ff5f57 / iconify
-# #febc2e / max #28c840 como PNGs do tema Archcraft-Elite (gerados com
-# supersampling, hover com glifo). Layout rc.xml: icon:iconify,max,close
-# = ícone à esquerda + botões à DIREITA — "estilo mac, posição windows".
+# F24 · BOTÕES MINIMALISTAS NEUTRAIS: a MESMA geometria v1.6 (célula 24px,
+# PNGs do tema), mas o trio colorido close/iconify/max MORRE — glifo
+# neutro #a0a0b0, hover com tinta mauve suave #cba6f7 SÓ no hover.
+# Layout rc.xml: icon:iconify,max,close = ícone à esquerda + botões à
+# DIREITA — "estilo mac, posição windows".
 #
 # Receita sintetizada dos melhores rices labwc públicos (hakuspace 272★,
 # Speyll, modern-labwc 143★, dux-shell 8.4k★ + themercs Catppuccin reais
 # codenamekt/zigshell/naravisuals + catppuccin/openbox oficial):
-#  · titlebar centralizada, fina (28px), botões "traffic lights"
-#  · janela ATIVA com borda MAUVE/ACENTO fina de identidade
-#  · botões com hover em pílula translúcida (hakuspace)
+#  · titlebar centralizada, fina (28px), botões minimalistas neutros
+#  · janela ATIVA com borda fina sutil (véu mauve escuro, F24)
+#  · botões com hover em tinta mauve discreta
 #  · sombras GRANDES e suaves (60/40) — o maior diferencial vs default
 #  · menu/OSD coerentes com a paleta oficial (item ativo grafite, OSD acento)
 # Paleta oficial: docs/skills/02-paleta-oficial.md (ratios WCAG medidos)
 
 # ── Geometria ──────────────────────────────────────────────────────────────
-# A borda FINA da ordem do Bloco 3 (1px–2px): ativa 2px em roxo calibrado,
-# inativa 1px grafite — a largura é por ESTADO (window.*.border.width).
+# A borda FINA (1px–2px): ativa 2px em tom véu sutil (F24), inativa
+# 1px grafite escuro — a largura é por ESTADO (window.*.border.width).
 border.width: 1
 window.active.border.width: 2
 window.inactive.border.width: 1
@@ -46,45 +47,47 @@ window.titlebar.padding.height: 2
 window.titlebar.padding.width: 5
 window.label.text.justify: center
 
-# ── Janela ATIVA: base elevada + assinatura #a855f7 na borda ───────────────
-# v1.7 — o #000000 da era AMOLED morre: a titlebar SOBE para a base
-# oficial #11111b (guia 02: superfície elevada, texto 12.97:1 AAA).
-window.active.border.color: #a855f7
-window.active.title.bg.color: #11111b
+# ── Janela ATIVA: AMOLED neutro + contorno véu sutil ───────────────────────
+# F24 — o titlebar desce ao tom AMOLED #0a0a0f (a régua nova: neutral
+# escuro que harmoniza SSD e libadwaita); a borda vira o véu F18 em
+# contorno (#493d5d) — o foco se assina sem o roxo alto.
+window.active.border.color: #493d5d
+window.active.title.bg.color: #0a0a0f
 window.active.label.text.color: #f8fafc
-window.active.handle.bg.color: #11111b
-window.active.grip.bg.color: #262637
+window.active.handle.bg.color: #0a0a0f
+window.active.grip.bg.color: #1a1a24
 
-# ── Janela INATIVA: mesma base, contorno grafite discreto (macOS) ──────────
-window.inactive.border.color: #262637
-window.inactive.title.bg.color: #11111b
+# ── Janela INATIVA: AMOLED chapado, contorno quase nada ────────────────────
+window.inactive.border.color: #1a1a24
+window.inactive.title.bg.color: #000000
 window.inactive.label.text.color: #6c7086
-window.inactive.handle.bg.color: #11111b
-window.inactive.grip.bg.color: #262637
+window.inactive.handle.bg.color: #000000
+window.inactive.grip.bg.color: #1a1a24
 
-# ── Botões "traffic lights" macOS à DIREITA (v1.6 — pedido do dono) ───────
+# ── Botões minimalistas neutros à DIREITA (F24 — 1.0-144) ──────────────────
 # Os PNGs vivem no TEMA /usr/share/themes/Archcraft-Elite/labwc/ (rc.xml
-# <theme><name>); este override cuida da GEOMETRIA. Círculos 12px em célula
-# 24px (proporção macOS); spacing 2 = o trio lê como um grupo. O hover tem
-# glifo NO PRÓPRIO PNG (×/−/⤢ escuros) — o overlay genérico do labwc fica
-# INVISÍVEL (alpha 00) pra não brigar com o visual mac. Cores: close #ff5f57
-# · iconify #febc2e · max #28c840 · inativo #5b5b60 (as .image.color abaixo
-# só tingem XBM — PNG ignora por design; ficam como fallback documentado).
+# <theme><name>); este override cuida da GEOMETRIA (a MESMA da v1.6).
+# Círculos 12px em célula 24px (proporção original); spacing 2 = o trio
+# lê como um grupo. F24: a cor por botão MORRE — glifo neutro #a0a0b0,
+# hover com a tinta mauve suave #cba6f7 SÓ no hover, pressed ao grafite
+# #6c7086. O overlay genérico do labwc fica INVISÍVEL (alpha 00) para
+# não brigar com o PNG (as .image.color abaixo só tingem XBM — PNG
+# ignora por design; ficam como fallback documentado).
 window.button.width: 24
 window.button.height: 24
 window.button.spacing: 2
 window.button.hover.bg.color: #00000000
 window.button.hover.bg.corner-radius: 12
 
-window.active.button.iconify.unpressed.image.color: #febc2e
-window.active.button.max.unpressed.image.color: #28c840
-window.active.button.close.unpressed.image.color: #ff5f57
-window.active.button.iconify.hover.image.color: #febc2e
-window.active.button.max.hover.image.color: #28c840
-window.active.button.close.hover.image.color: #ff5f57
-window.active.button.iconify.pressed.image.color: #2e2e3d
-window.active.button.max.pressed.image.color: #2e2e3d
-window.active.button.close.pressed.image.color: #2e2e3d
+window.active.button.iconify.unpressed.image.color: #a0a0b0
+window.active.button.max.unpressed.image.color: #a0a0b0
+window.active.button.close.unpressed.image.color: #a0a0b0
+window.active.button.iconify.hover.image.color: #cba6f7
+window.active.button.max.hover.image.color: #cba6f7
+window.active.button.close.hover.image.color: #cba6f7
+window.active.button.iconify.pressed.image.color: #6c7086
+window.active.button.max.pressed.image.color: #6c7086
+window.active.button.close.pressed.image.color: #6c7086
 
 window.inactive.button.unpressed.image.color: #5b5b60
 window.inactive.button.hover.image.color: #a6adc8

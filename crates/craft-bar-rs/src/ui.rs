@@ -76,10 +76,10 @@
 //     popover pendurado) e a COVEIRA dos filhos curtos (E146/C — o
 //     spawn→wait, zero <defunct>).
 use crate::state::{
-    alvo_do_direito, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
+    alvo_radio, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
     media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
     parse_volume_wpctl, parse_wpctl_status, primeiro_device, relogio_ptbr,
-    tooltip_jogo, tooltip_rede, perfil_passo, AlvoDireito, DispositivoAudio, EstadoRede, NetMode,
+    tooltip_jogo, tooltip_rede, perfil_passo, DispositivoAudio, EstadoRede, NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -152,13 +152,15 @@ enum Msg {
     /// cada evento do PipeWire — a barra sem belts veste o ícone e o
     /// percentual do push, zero wpctl por cadência).
     AudioBus(elite_core::AudioState),
-    /// (estado, essid, rádio do Wi-Fi, interface, IP) da rede — 1.0-110
-    /// T1: a fonte VIVA é o push do daemon (BusMsg::Network por evento do
-    /// iwd + systemd-networkd — E200 F2: o ouvidor D-Bus do daemon é o
-    /// único ouvidor); o assento é PERSISTENTE por desenho. E194 T4 — a
-    /// FOTO COMPLETA (iface + IP) viaja no MESMO quadro (o tooltip fala
-    /// interface · rede · IP).
-    Rede(EstadoRede, Option<String>, Option<bool>, Option<String>, Option<String>),
+    /// (estado, essid, a FOTO DO RÁDIO Wi-Fi, interface, IP) da rede —
+    /// 1.0-110 T1: a fonte VIVA é o push do daemon (BusMsg::Network por
+    /// evento do iwd + systemd-networkd — E200 F2: o ouvidor D-Bus do
+    /// daemon é o único ouvidor); o assento é PERSISTENTE por desenho.
+    /// E194 T4 — a FOTO COMPLETA (iface + IP) viaja no MESMO quadro (o
+    /// tooltip fala interface · rede · IP). F24 (1.0-144) — a foto do
+    /// RÁDIO (Powered/conectado/SSID) viaja INTEIRA mesmo quando o cabo
+    /// vence: o ícone do MEIO SELECIONADO lê DELA, nunca do vencedor.
+    Rede(EstadoRede, Option<String>, Option<elite_core::WifiEstado>, Option<String>, Option<String>),
     /// E195-b T1 — o MEIO SELECIONADO trocou (o scroll do #netbtn
     /// alterna Cabo ↔ Wi-Fi e veste o modo NA HORA: o ícone troca no
     /// MESMO gesto, o fio do daemon acende quando o meio conecta; a
@@ -224,9 +226,11 @@ struct State {
     /// E194 T5 — o CONTADOR da faixa (mm:ss / mm:ss · AO VIVO — o label
     /// do tempo da pílula, tabular-nums; some com a mídia)
     player_tempo: gtk::Label,
-    /// 1.0-104 — o rádio do Wi-Fi (None = calado — o tooltip não
-    /// inventa o que não leu).
-    wifi_radio: Option<bool>,
+    /// 1.0-104 → F24 (1.0-144) — A FOTO DO RÁDIO Wi-Fi (Powered +
+    /// Station conectada + SSID — None = calado, o tooltip não inventa
+    /// o que não leu; o ícone do meio Wi-Fi lê DAQUI, nunca do
+    /// vencedor do juízo).
+    wifi: Option<elite_core::WifiEstado>,
     btn_bat: Option<gtk::Button>,
     /// O último minuto desenhado no relógio (o label só toca na
     /// virada — nenhum gesto por segundo).
@@ -487,14 +491,22 @@ fn build(app: &gtk::Application) {
                             // iwd + systemd-networkd — E200 F2: plug/unplug
                             // veste o ícone <500ms, zero belt de fork)
                             elite_core::BusMsg::Network(n) => {
+                                // F24 — o SSID da FOTO DO RÁDIO (o dono lê
+                                // a rede do Wi-Fi no tooltip mesmo com o
+                                // cabo vencendo o assento do juízo)
+                                let essid = n
+                                    .wifi
+                                    .as_ref()
+                                    .and_then(|w| w.ssid.clone())
+                                    .or_else(|| n.label.clone());
                                 entrega(Msg::Rede(
                                     match n.kind {
                                         elite_core::NetworkKind::Cabo => EstadoRede::Cabo,
                                         elite_core::NetworkKind::Wifi => EstadoRede::Wifi,
                                         elite_core::NetworkKind::Offline => EstadoRede::Desligado,
                                     },
-                                    n.label,
-                                    None,
+                                    essid,
+                                    n.wifi,
                                     n.iface,
                                     n.ip,
                                 ));
@@ -548,6 +560,7 @@ fn build(app: &gtk::Application) {
             // (modo_preferido veste e persiste — cabo vence na chegada)
             net_mode_inicial,
             EstadoRede::Desligado,
+            None,
         )),
         btn_bt: gtk::Button::new(),
         bt_img: gtk::Image::from_icon_name("bluetooth-disabled-symbolic"),
@@ -556,7 +569,7 @@ fn build(app: &gtk::Application) {
         player_img: gtk::Image::from_icon_name("media-playback-start-symbolic"),
         player_label: gtk::Label::new(None),
         player_tempo: gtk::Label::new(None),
-        wifi_radio: None,
+        wifi: None,
         btn_bat: None,
         minuto_desenhado: u32::MAX,
         rede: EstadoRede::Desligado,
@@ -1090,7 +1103,7 @@ fn build(app: &gtk::Application) {
         btn_rede.set_has_frame(false);
         btn_rede.set_child(Some(&rede_img));
         btn_rede.set_tooltip_text(Some(
-            "Rede — clique: gerenciar · direito: ligar/desligar o meio · scroll: trocar cabo/Wi-Fi",
+            "Rede — clique: gerenciar · direito: ligar/desligar o rádio Wi-Fi · scroll: trocar cabo/Wi-Fi",
         ));
         {
             let st = st.clone();
@@ -1109,23 +1122,32 @@ fn build(app: &gtk::Application) {
                 fecha_overlays_da_barra(&st);
                 abre_rede();
             } else if botao == 3 {
-                // E200 F2 → F4 (1.0-123) — O DIREITO É DA INTERFACE ATIVA
-                // (a perícia do dump-122: o alvo de era era o MEIO
-                // SELECIONADO e o gesto ligava um rádio já ligado —
-                // 'nada acontecia'; o juízo agora nasce do NÚCLEO PURO
-                // alvo_do_direito: conectado pelo cabo o LINK desce,
-                // conectado pelo rádio o RÁDIO desliga, sem rede o
-                // meio SELECIONADO (net-mode) acorda; o efeito volta
-                // pelo bus E o snapshot pedido no MESMO gesto garante
-                // o ícone vestindo na hora — nunca mudo)
-                let (modo, rede, cli) = {
+                // F4 (1.0-123) → F24 (1.0-144) — O DIREITO É DO RÁDIO
+                // (a diretriz da missão separa os gestos de vez: o
+                // SCROLL alterna APENAS a exibição do meio, o DIREITO
+                // alterna O RÁDIO de verdade — Powered do iwd no D-Bus
+                // pelo VERBO do bus, o LED da placa apaga, a
+                // associação paralela morre quando o dono opera só no
+                // cabo). O alvo nasce do `Powered` REAL do quadro (o
+                // juízo puro alvo_radio: ligado desliga, calado liga)
+                // e o efeito volta SOZINHO pelo PropertiesChanged do
+                // ouvidor do daemon (o censo publica a foto nova — o
+                // ícone veste no mesmo gesto, nunca mudo)
+                let (radio, cli) = {
                     let s = st.borrow();
                     let cli = s.bus_cli.borrow().clone();
-                    (s.net_mode, s.rede, cli)
+                    (s.wifi.as_ref().map(|w| w.powered), cli)
                 };
                 std::thread::spawn(move || {
-                    alterna_rede(modo, rede);
-                    pede_snapshot(&cli);
+                    let on = crate::state::alvo_radio(radio);
+                    match cli.as_ref().map(|c| c.send_req(elite_core::BusReq::WifiRadio { on })) {
+                        Some(Some(_)) => toast_rede(if on {
+                            "Rádio Wi-Fi ligando…"
+                        } else {
+                            "Rádio Wi-Fi desligando…"
+                        }),
+                        _ => toast_rede("O daemon calado — o rádio fica"),
+                    }
                 });
             });
         }
@@ -1541,73 +1563,6 @@ fn persiste_net_mode(modo: NetMode) {
     let _ = elite_core::persist::write_atomic(&path, format!("{}\n", net_mode_texto(modo)).as_bytes());
 }
 
-/// E200 F2 → F4 (1.0-123) — O DIREITO LIGA/DESLIGA A INTERFACE ATIVA (a
-/// diretriz palavra por palavra, a perícia do dump-122 no meio): o alvo
-/// nasce do NÚCLEO PURO `alvo_do_direito` — a INTERFACE ATIVA manda: `wifi`
-/// CONECTADO desliga o RÁDIO (`iwctl device <iface> set-property Powered
-/// off`: a placa física E o LED apagam — a volta religa sozinho nas redes
-/// CONHECIDAS do iwd, o auto-connect de desenho DELE); `ethernet` CONECTADO
-/// derruba o LINK de fio (`networkctl down <iface>`: o estado administrativo
-/// da interface — a regra 50-elite-network.rules da casa autoriza o wheel na
-/// action org.freedesktop.network1.manage-links, o gesto nunca pede senha);
-/// SEM rede nenhuma o direito LIGA o meio SELECIONADO (net-mode persistido —
-/// a preferência do dono decide qual interface acorda). A INTERFACE nasce do
-/// /sys/class/net (leitura direta, zero fork — a lei E135), o efeito volta
-/// pelo MESMO fio (o ouvidor iwd/networkd do daemon vê o PropertiesChanged e
-/// publica a mudança REAL no bus.sock — o ícone veste <500ms; o snapshot
-/// pedido pelo gesto é o CINTO que garante o vestir NA HORA) com o toast
-/// único `-r 9102` confirmando na tela.
-fn alterna_rede(modo: NetMode, rede: EstadoRede) {
-    let alvo = alvo_do_direito(modo, rede);
-    match alvo {
-        AlvoDireito::DerrubarRadio | AlvoDireito::LigarRadio => {
-            // o alvo é a interface wl do /sys (sem rádio o toast nomeia
-            // a ausência — a casa nunca dispara às cegas)
-            let Some(iface) = iface_de_sys(&["wl"]) else {
-                toast_rede("Sem interface Wi-Fi nesta máquina");
-                return;
-            };
-            let ligar = matches!(alvo, AlvoDireito::LigarRadio);
-            let verbo = if ligar { "on" } else { "off" };
-            solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo]);
-            toast_rede(if ligar {
-                "Wi-Fi ativado"
-            } else {
-                "Wi-Fi desativado"
-            });
-        }
-        AlvoDireito::DerrubarCabo | AlvoDireito::LigarCabo => {
-            // o alvo é a interface en do /sys (sem porta o toast avisa e
-            // o estado NÃO quebra — rig só-Wi-Fi de mesa)
-            let Some(iface) = iface_de_sys(&["en", "eth"]) else {
-                toast_rede("Sem interface cabeada nesta máquina");
-                return;
-            };
-            let derrubar = matches!(alvo, AlvoDireito::DerrubarCabo);
-            let verbo = if derrubar { "down" } else { "up" };
-            solta(&["networkctl", verbo, &iface]);
-            toast_rede(if derrubar {
-                "Rede cabeada desconectada"
-            } else {
-                "Rede cabeada conectada"
-            });
-        }
-    }
-}
-
-/// E200 F2 — A INTERFACE PELO /sys (a leitura direta do kernel: zero
-/// fork, zero parser de terminal — a primeira `en*`/`eth*`/`wl*` do
-/// /sys/class/net é o alvo do gesto da casa).
-fn iface_de_sys(prefixos: &[&str]) -> Option<String> {
-    let dir = std::fs::read_dir("/sys/class/net").ok()?;
-    for e in dir.flatten() {
-        let nome = e.file_name().to_string_lossy().to_string();
-        if prefixos.iter().any(|p| nome.starts_with(p)) {
-            return Some(nome);
-        }
-    }
-    None
-}
 
 /// E200 F2 — O SCROLL ALTERNA A PREFERÊNCIA ethernet ↔ wifi (a
 /// diretriz completa da dose): o gesto troca o MEIO SELECIONADO,
@@ -1618,9 +1573,10 @@ fn iface_de_sys(prefixos: &[&str]) -> Option<String> {
 /// `-r 9102` (curto — a troca de preferência é um aviso, não um
 /// relatório). A REDE em si NÃO é tocada pelo gesto: quem veste o link
 /// é o desenho nativo (o networkd prefere o cabo pelo .network da
-/// casa — duas rotas default cabem no mesmo boot; a interface manual
-/// é o clique DIREITO, o gestor completo é o iwgtk do clique
-/// ESQUERDO — cada gesto UMA porta, a gramática de 3 gestos da casa).
+/// casa — duas rotas default cabem no mesmo boot; o RÁDIO manual é o
+/// clique DIREITO (F24: Powered do iwd pelo verbo do bus — o LED da
+/// placa), o gestor completo é o iwgtk do clique ESQUERDO — cada
+/// gesto UMA porta, a gramática de 3 gestos da casa).
 fn troca_rede(atual: NetMode) {
     let outra = if atual == NetMode::Cabo {
         NetMode::Wifi
@@ -2044,12 +2000,12 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 ),
             );
         }
-        Msg::Rede(estado, essid, radio, iface, ip) => {
+        Msg::Rede(estado, essid, wifi, iface, ip) => {
             let mut s = st.borrow_mut();
             let antes = s.rede;
             s.rede = estado;
             s.essid = essid.clone();
-            s.wifi_radio = radio;
+            s.wifi = wifi.clone();
             s.rede_iface = iface.clone();
             s.rede_ip = ip.clone();
             // E195-b T1 — A PRIORIDADE AO CABO NA CHEGADA DO FIO (a
@@ -2057,7 +2013,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // selecionado vira Cabo por estabilidade — a TRANSIÇÃO
             // conta, nunca o fio que JÁ estava: a escolha explícita do
             // dono (scroll para o Wi-Fi com cabo na mesa) NÃO é
-            // roubada de volta pelo chatty do ConnMan)
+            // roubada de volta pelo chatty do iwd/networkd)
             if estado == EstadoRede::Cabo && antes != EstadoRede::Cabo && s.net_mode == NetMode::Wifi {
                 s.net_mode = NetMode::Cabo;
                 let modo = s.net_mode;
@@ -2077,10 +2033,13 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // E195-b T1 — O ÍCONE É DO MEIO SELECIONADO (aceso em
             // branco quando o meio está conectado/online, opaco quando
             // desconectado ou desligado — a classe CSS decide a luz,
-            // a gramática R6 da casa: nunca cor inline no Rust)
+            // a gramática R6 da casa: nunca cor inline no Rust).
+            // F24 — o meio Wi-Fi lê a FOTO DO RÁDIO (a conexão de
+            // verdade, nunca o vencedor do assento do juízo)
             let modo = s.net_mode;
-            s.rede_img.set_icon_name(Some(icone_rede_modo(modo, estado)));
-            if modo_vivo(modo, estado) {
+            s.rede_img
+                .set_icon_name(Some(icone_rede_modo(modo, estado, s.wifi.as_ref())));
+            if modo_vivo(modo, estado, s.wifi.as_ref()) {
                 s.btn_rede.remove_css_class("apagado");
                 s.btn_rede.add_css_class("vivo");
             } else {
@@ -2089,7 +2048,13 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             }
             veste_tooltip(
                 &s.btn_rede,
-                &tooltip_rede(estado, essid.as_deref(), radio, iface.as_deref(), ip.as_deref()),
+                &tooltip_rede(
+                    estado,
+                    essid.as_deref(),
+                    wifi.as_ref().map(|w| w.powered),
+                    iface.as_deref(),
+                    ip.as_deref(),
+                ),
             );
         }
         Msg::NetModo(modo) => {
@@ -2101,8 +2066,9 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             s.net_mode = modo;
             s.net_mode_arquivo = true;
             let estado = s.rede;
-            s.rede_img.set_icon_name(Some(icone_rede_modo(modo, estado)));
-            if modo_vivo(modo, estado) {
+            s.rede_img
+                .set_icon_name(Some(icone_rede_modo(modo, estado, s.wifi.as_ref())));
+            if modo_vivo(modo, estado, s.wifi.as_ref()) {
                 s.btn_rede.remove_css_class("apagado");
                 s.btn_rede.add_css_class("vivo");
             } else {
@@ -2114,7 +2080,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 &tooltip_rede(
                     estado,
                     s.essid.as_deref(),
-                    s.wifi_radio,
+                    s.wifi.as_ref().map(|w| w.powered),
                     s.rede_iface.as_deref(),
                     s.rede_ip.as_deref(),
                 ),
@@ -2649,18 +2615,6 @@ fn pede_jogo(
 /// F4 (1.0-123) — O SNAPSHOT PEDIDO PELO GESTO (o cinto do vestir NA
 /// HORA): o direito da rede muda o chão (networkctl/iwctl) e o fio do
 /// daemon publica o PropertiesChanged logo depois — mas o gesto também
-/// PEDE o frame novo (BusReq::Snapshot → boas-vindas: o daemon re-veste
-/// o estado inteiro no fio): o ícone veste no MESMO segundo mesmo
-/// quando o ouvidor engasga, sem belt de polling nenhum (a rajada de
-/// eventos continua sendo a via de sempre — este pedido é UM tiro por
-/// gesto, idempotente no estado). O handle viaja CLONADO do Arc (a
-/// thread do gesto não carrega Rc nenhum — a lei Send de sempre).
-fn pede_snapshot(cli: &Option<std::sync::Arc<elite_core::bus::BusClient>>) {
-    if let Some(cli) = cli.as_ref() {
-        let _ = cli.send_req(elite_core::BusReq::Snapshot);
-    }
-}
-
 /// O filho FORK-AND-FORGET da casa: stdout/stderr no vazio, grupo
 /// próprio (o processo sobrevive à barra por desenho — ferramentas
 /// de verdade não são filhos que a barra colhe).

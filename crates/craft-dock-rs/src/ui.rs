@@ -244,9 +244,10 @@ struct State {
     snap: sock::Snapshot,
     tl_alive: bool,
     /// 1.0-100 — a mesa corrente da sessão (o bus `Workspace`): a régua
-    /// da bolinha running (E194 T3 — a dock isola ESTRITO: só janela NA
-    /// mesa corrente acende o indicador; o clique sem janela na mesa
-    /// lança a nova instância na mesa atual).
+    /// da bolinha running (E194 T3 — a CHEIA acende SÓ com janela NA
+    /// mesa corrente; F24 (1.0-144) — a MEIA-LUZ (.outra-mesa) acende
+    /// para o app vivo SÓ em outra mesa e o clique ATIVA a janela DELE
+    /// trocando o viewport no labwc).
     mesa: u32,
     last_act: HashMap<String, u64>,
     launching: HashMap<String, Instant>,
@@ -1140,7 +1141,7 @@ fn pins_aplica(op: &PodaOp) -> bool {
 fn rebuild_pins(st: &Rc<RefCell<State>>) {
     let mut resolved: Vec<(icons::DesktopEntry, String)> = Vec::new();
     let mut ops: Vec<PodaOp> = Vec::new();
-    let mut falhas: Vec<String> = Vec::new();
+    let mut falhas_hint: Vec<(String, String)> = Vec::new();
     {
         let s = st.borrow();
         for pin in read_pins(&pins_path()) {
@@ -1160,10 +1161,36 @@ fn rebuild_pins(st: &Rc<RefCell<State>>) {
                     }
                     resolved.push((e, pin.hint));
                 }
-                None => falhas.push(pin.desktop_id.clone()),
+                None => falhas_hint.push((pin.desktop_id.clone(), pin.hint.clone())),
             }
         }
     }
+    // F24 (1.0-144) — A VARREDURA DUPLA DA CASA (a evidência do
+    // dump-143: o dock-pins carregava 5 ids e a pílula remontava 4 —
+    // o fantasma 'hydra_plus' atravessava OS BOOTS porque a contagem
+    // de faltas de E139 renascia com o processo: a 1ª falta de cada
+    // arranque MORRIA com a dock e a 2ª passada nunca chegava). A
+    // segunda passada agora é FRESCA E NA MESMA MONTAGEM: um re-escaneio
+    // integral dos dirs XDG (o índice vivo pode estar VELHO — o vigia
+    // inotify varre por evento) e quem resolve vira botão DE VERDADE;
+    // quem falha DUAS VEZES SEGUIDAS é PODADO NA HORA (a régua E139
+    // vira de verdade: 2 faltas no MESMO ciclo, zero fantasma eterno)
+    if !falhas_hint.is_empty() {
+        let (entries_f, index_f, _) = varre_desktops(&crate::home_dir());
+        falhas_hint.retain(|(id, hint)| {
+            match icons::resolve_pin(&index_f, &entries_f, id).cloned() {
+                Some(e) => {
+                    log(&format!(
+                        "pin resolvido na varredura dupla: {id} (o índice vivo estava velho — F24)"
+                    ));
+                    resolved.push((e, hint.clone()));
+                    false
+                }
+                None => true,
+            }
+        });
+    }
+    let falhas: Vec<String> = falhas_hint.into_iter().map(|(id, _)| id).collect();
     // o juízo das faltas: 2 passadas seguidas sem resolver = a poda
     // (fora do borrow — a escrita re-lê o papel fresco dentro dela)
     for id in &falhas {
@@ -1754,9 +1781,10 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     // morreria cancelado; o motion de rastreio vê TUDO durante o grab
     // implícito, o mesmo fio de sempre).
     let pressionado = std::rc::Rc::new(std::cell::Cell::new(false));
-    // F5 (1.0-124) — O ARRASTE POR PRENSÃO LONGA (só PINS: o botão
-    // mora na s.pins — os dinâmicos/raws não reordenam papel nenhum):
-    // o press do botão 1 arma UM relógio de 1.6s; o soltar antes, o
+    // F5 (1.0-124) → F20 (1.0-140) — O ARRASTE POR PRENSÃO LONGA (só
+    // PINS: o botão mora na s.pins — os dinâmicos/raws não reordenam
+    // papel nenhum): o press do botão 1 arma UM relógio de 250ms (a
+    // prensa de 1.6s de era cansava a mão — F20); o soltar antes, o
     // movimento além da tolerância ou o botão que não é pin desarma;
     // o relógio que DISPARA veste o modo de arraste (a classe
     // .arrastando no botão, o pulso na pílula, o motion troca slots).
@@ -1937,17 +1965,19 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     }
 }
 
-// ── F5 (1.0-124) — O ARRASTE DOS PINS POR PRENSÃO LONGA ───────────────
-//      (a diretriz da frente 5: segurar ~1.6s num ícone fixado arma o
+// ── F5 (1.0-124) → F20 (1.0-140) — O ARRASTE DOS PINS ──────────────────
+//      (a diretriz da frente 5, o gesto da frente 20: segurar ~250ms
+//      (ou mover ≥6px com o botão preso) num ícone fixado arma o
 //      modo de edição — a borda mauve acende no ícone puxado, a pílula
 //      pulsa, o movimento horizontal troca os slots AO VIVO e o soltar
 //      salva a ordem nova no dock-pins; o clique curto JAMAIS vira
 //      arraste — o relógio desarma no release/movimento antes dele)
 
-/// F5 — O MODO DE ARRASTE NASCE (o relógio de 1.6s disparou com o
-/// botão esquerdo ainda segurado): a classe .arrastando veste o botão
-/// puxado, o PULSO (a classe .pulso alternada a cada 300ms) acende a
-/// borda da pílula e o índice alvo guarda o slot de PARTIDA.
+/// F5 → F20 — O MODO DE ARRASTE NASCE (o relógio de 250ms disparou com
+/// o botão esquerdo ainda segurado, ou o movimento de 6px armou): a
+/// classe .arrastando veste o botão puxado, o PULSO (a classe .pulso
+/// alternada a cada 300ms) acende a borda da pílula e o índice alvo
+/// guarda o slot de PARTIDA.
 fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     let idx = {
         let s = st.borrow();
@@ -2597,8 +2627,23 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
             .filter(|id| s.snap.windows.get(id).map(|w| w.on_current_workspace == Some(false)).unwrap_or(false))
             .collect()
         };
-        if !em_outras.is_empty() {
-            log(&format!("clique: {} janela(s) do app só em OUTRA mesa — nova janela na mesa atual (sem activate cross-mesa — F11)", em_outras.len()));
+        // F24 (1.0-144) — O CLIQUE CRUZA A MESA (a diretriz da missão
+        // reverte a dieta F11 de vez: o app aberto SÓ em OUTRA mesa — o
+        // clique ATIVA a janela DELE e o labwc TROCA o viewport para a
+        // mesa onde ela mora; o dono CHEGA na janela sem lançar a
+        // segunda instância. O Activate é o verbo de sempre — o foco
+        // veste no compositor e o viewport viaja com ele; a janela
+        // minimizada restaura no MESMO gesto (o daemon ativa +
+        // unset_minimized)
+        if let Some(alvo) = em_outras.last().copied() {
+            if pede_verbo(st, elite_core::BusReq::Activate { id: alvo as u32 }) {
+                st.borrow_mut().last_act.insert(key, alvo);
+                log(&format!(
+                    "clique: {} janela(s) do app só em OUTRA mesa — activate por id {alvo} (o labwc troca o viewport — F24)",
+                    em_outras.len()
+                ));
+                return;
+            }
         }
         launch(st, act, Some(&key));
         return;
@@ -3043,43 +3088,77 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
 /// é degrau seguinte, nomeado no cabeçalho).
 /// E194 T3 — O ISOLAMENTO ESTRITO (a diretriz palavra por palavra: "apps
 /// sem janelas na mesa atual NÃO EXIBEM running-dot"): o windows_of_state
-/// já filtra pela MESA ATIVA — sem janela na mesa, SEM bolinha (o botão
-/// SEGUE para o clique lançar a nova instância na mesa atual; a bolinha
-/// de outra mesa de era era o indicador MENTIROSO). O remonte de botões
-/// POR MESA morreu junto (a dieta de RSS: a troca de mesa REMONTAVA os
-/// dinâmicos inteiros — o botão fica montado enquanto o app vive, só a
-/// bolinha muda).
+/// já filtra pela MESA ATIVA — sem janela na mesa, SEM bolinha CHEIA. O
+/// remonte de botões POR MESA morreu junto (a dieta de RSS: a troca de
+/// mesa REMONTAVA os dinâmicos inteiros — o botão fica montado enquanto
+/// o app vive, só a bolinha muda).
+/// F24 (1.0-144) — A BOLINHA DE OUTRA MESA: o app aberto SÓ em OUTRA
+/// mesa acende a MEIA-LUZ (a classe .outra-mesa — o mauve a 45%): o
+/// dono LÊ que o app está vivo NOUTRA mesa e o clique LEVA até ele (o
+/// activate do F24 troca o viewport). A bolinha CHEIA (.running)
+/// continua EXCLUSIVA da mesa corrente (a régua E194 T3 de sempre).
 fn update_indicators(s: &State) {
     if !s.tl_alive {
         for row in s.pins.iter().chain(s.dyns.values()) {
             row.button.remove_css_class("running");
+            row.button.remove_css_class("outra-mesa");
         }
         for row in s.raws.values() {
             row.button.remove_css_class("running");
+            row.button.remove_css_class("outra-mesa");
         }
         return;
     }
     for row in s.pins.iter().chain(s.dyns.values()) {
         let on = !windows_of_state(s, &row.act, false).is_empty();
+        let outra = !on && !windows_fora_da_mesa(s, &row.act).is_empty();
         if on {
             row.button.add_css_class("running");
         } else {
             row.button.remove_css_class("running");
         }
+        if outra {
+            row.button.add_css_class("outra-mesa");
+        } else {
+            row.button.remove_css_class("outra-mesa");
+        }
     }
-    // os RAW também julgam (a mesma régua da casa: janela viva NA mesa)
+    // os RAW também julgam (a mesma régua da casa: janela viva NA mesa
+    // — ou a meia-luz de outra mesa, o F24 do mesmo gesto)
     for (key, row) in s.raws.iter() {
-        let on = !sock::raw_windows(&s.snap, key, false)
+        let da_mesa: Vec<u64> = sock::raw_windows(&s.snap, key, false)
             .into_iter()
             .filter(|id| janela_da_mesa(s, *id))
-            .collect::<Vec<_>>()
-            .is_empty();
-        if on {
+            .collect();
+        let outra = da_mesa.is_empty()
+            && sock::raw_windows(&s.snap, key, false)
+                .into_iter()
+                .any(|id| !janela_da_mesa(s, id));
+        if !da_mesa.is_empty() {
             row.button.add_css_class("running");
         } else {
             row.button.remove_css_class("running");
         }
+        if outra {
+            row.button.add_css_class("outra-mesa");
+        } else {
+            row.button.remove_css_class("outra-mesa");
+        }
     }
+}
+
+/// F24 — as janelas do alvo FORA da mesa corrente (a contracara da
+/// windows_of_state: quem só vive em OUTRA mesa acende a meia-luz —
+/// o protocolo on_current_workspace == Some(false) ou o desk
+/// aprendido ≠ mesa corrente; o desconhecido não mente, fica de fora).
+fn windows_fora_da_mesa(s: &State, act: &Act) -> Vec<u64> {
+    let todos = match act {
+        Act::App { cands, name, .. } => {
+            sock::windows_of_key(&s.snap, cands, name, false)
+        }
+        Act::Raw { key, .. } => sock::raw_windows(&s.snap, key, false),
+    };
+    todos.into_iter().filter(|id| !janela_da_mesa(s, *id)).collect()
 }
 
 // ── a pele (o MESMO CSS da casa — ~/.config/elite/dock.css) ───────────

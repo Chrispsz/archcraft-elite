@@ -517,10 +517,17 @@ pub fn linhas_bus(c: &BusColheita) -> Vec<String> {
         None => out.push("bus: mídia — SEM ESTADO no fio (o daemon fala?)".into()),
     }
     match &c.jogo {
+        // F24 (1.0-144) — o quadro é a verdade que EXISTE: o nome do
+        // jogo (fóssil do detector automático) e o `gpu_performance`
+        // (cópia de `active`) saíram do contrato — o papel não reza
+        // campo morto
         Some(g) if g.active => out.push(format!(
-            "bus: modo de jogo ATIVO{} — GPU {}",
-            g.game.as_deref().map(|j| format!(" ({j})")).unwrap_or_default(),
-            if g.gpu_performance { "perfil 3D_FULL_SCREEN" } else { "sem perfil" }
+            "bus: modo de jogo ATIVO — perfil base {}",
+            match g.profile {
+                elite_core::PowerProfile::Performance => "performance",
+                elite_core::PowerProfile::Balanced => "balanceado",
+                elite_core::PowerProfile::Economy => "economia",
+            }
         )),
         Some(_) => out.push("bus: modo de jogo inativo".into()),
         None => out.push("bus: modo de jogo — SEM ESTADO no fio".into()),
@@ -1484,11 +1491,9 @@ mod tests_fase2 {
                             length_us: 0,
                             can_previous: Some(true),
                             can_next: Some(true),
-                            volume: None,
-                            art_url: None,
                         }));
                         srv.send_to(id, &BusMsg::GameMode(elite_core::GameModeState {
-                            active: true, game: Some("steam_app_413150".into()), gpu_performance: true,
+                            active: true,
                             profile: elite_core::PowerProfile::Performance,
                         }));
                         srv.send_to(id, &BusMsg::Audio(elite_core::AudioState {
@@ -1518,7 +1523,9 @@ mod tests_fase2 {
         assert!(tudo.contains("2 janela(s)"));
         assert!(tudo.contains("mesa 2/4"));
         assert!(tudo.contains("tocando"));
-        assert!(tudo.contains("3D_FULL_SCREEN"));
+        // F24 — o quadro novo fala o PERFIL BASE (o fóssil do nome do
+        // jogo e o 3D_FULL_SCREEN saíram do contrato)
+        assert!(tudo.contains("perfil base performance"));
         assert!(tudo.contains("Starship/Matisse"));
         // bus morto: RECUSADO honesto (o papel nomeia, nunca inventa)
         assert_eq!(

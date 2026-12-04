@@ -44,7 +44,7 @@
 
 use std::collections::HashMap;
 
-use elite_core::{BusMsg, NetworkKind, NetworkState};
+use elite_core::{BusMsg, NetworkKind, NetworkState, WifiEstado};
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
 
 /// o estado vivo (None = o mundo nunca falou — sem snapshot, sem mentira).
@@ -83,6 +83,9 @@ pub struct LinkFoto {
 
 /// A FOTO do Wi-Fi do iwd (a Station viva: o estado de conexão + o SSID
 /// da rede conectada — a forma PURA dos testes).
+/// F24 (1.0-144) — O RÁDIO DE VERDADE: o `powered` é o
+/// net.connman.iwd.Device.Powered (o LED da placa — o juízo do ícone do
+/// MEIO SELECIONADO lê daqui, mesmo com o cabo vencendo o assento).
 #[derive(Debug, Clone, PartialEq)]
 pub struct WifiFoto {
     /// o State da Station iwd: "connected" | "disconnected" |
@@ -90,6 +93,9 @@ pub struct WifiFoto {
     pub estado: String,
     /// o SSID da rede conectada (None = sem rede conectada)
     pub ssid: Option<String>,
+    /// F24 — o Powered do Device (None = o objeto Device não falou:
+    /// rig sem rádio ou iwd de era — a barra não palpite)
+    pub powered: Option<bool>,
 }
 
 /// E200 F2 — o link do networkd está VIVO? ("routable" = rota vestida;
@@ -107,6 +113,12 @@ pub fn link_vivo(operacional: &str) -> bool {
 /// vivo veste o SSID no rótulo, senão o Offline tipado (o botão NUNCA
 /// desaparece — estado offline é um estado).
 pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState {
+    // F24 — A FOTO DO RÁDIO viaja NO QUADRO INTEIRO (a evidência do
+    // dump-143: cabo E Wi-Fi vivos ao mesmo tempo — o vencedor Cabo
+    // deixava o glifo do MEIO Wi-Fi mentindo 'desligado' para um rádio
+    // LIGADO e conectado; o Powered/SSID da foto é do RÁDIO, nunca do
+    // vencedor do assento)
+    let radio = wifi_estado(wifi);
     for l in links {
         if l.tipo == TipoLink::Cabo && link_vivo(&l.operacional) {
             // a ETHERNET vence NA HORA (a lei: cabo > sem fio)
@@ -115,6 +127,7 @@ pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState 
                 label: None,
                 iface: non_empty(&l.nome),
                 ip: l.ip.clone(),
+                wifi: radio,
             };
         }
     }
@@ -141,6 +154,7 @@ pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState 
             label: wifi.and_then(|w| w.ssid.as_deref()).and_then(non_empty),
             iface: wl.map(|l| l.nome.clone()).filter(|n| !n.is_empty()),
             ip: wl.and_then(|l| l.ip.clone()),
+            wifi: radio,
         };
     }
     NetworkState {
@@ -148,7 +162,18 @@ pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState 
         label: None,
         iface: None,
         ip: None,
+        wifi: radio,
     }
+}
+
+/// F24 — A FOTO DO RÁDIO no contrato (None sem rádio/sem iwd: a barra
+/// nunca palpite o que o mundo não falou).
+fn wifi_estado(wifi: Option<&WifiFoto>) -> Option<WifiEstado> {
+    wifi.map(|w| WifiEstado {
+        powered: w.powered.unwrap_or(false),
+        conectado: w.estado == "connected",
+        ssid: w.ssid.clone(),
+    })
 }
 
 /// string vazia vira None (o contrato não mente com "")
@@ -256,13 +281,21 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
         .ok()?
         .call("GetManagedObjects", &())
         .ok()?;
-    // a STATION viva (a primeira — o desktop de casa tem um rádio)
+    // a STATION viva (a primeira — o desktop de casa tem um rádio) + o
+    // DEVICE dela (F24: o Powered do rádio mora no net.connman.iwd.Device
+    // — o LED da placa que o ícone do meio selecionado lê)
     let mut foto = WifiFoto {
         estado: String::new(),
         ssid: None,
+        powered: None,
     };
     let mut conectada: Option<OwnedObjectPath> = None;
     for (path, ifaces) in &objs {
+        if let Some(device) = ifaces.get("net.connman.iwd.Device") {
+            if let Some(p) = device.get("Powered").and_then(|v| v.downcast_ref::<bool>().ok()) {
+                foto.powered = Some(p);
+            }
+        }
         let Some(station) = ifaces.get("net.connman.iwd.Station") else {
             continue;
         };
@@ -377,6 +410,78 @@ pub fn thread() {
     ouve("org.freedesktop.network1");
 }
 
+/// F24 (1.0-144) — O RÁDIO PELO FIO: Powered = false/true no
+/// net.connman.iwd.Device DIRETO no D-Bus (a mesma porta que o iwctl
+/// usa — o LED da placa apaga DE VERDADE: o iwd veste o rfkill
+/// interno, a associação paralela morre na hora). O estado novo volta
+/// SOZINHO pelo PropertiesChanged do ouvido (o censo publica a foto
+/// nova SEM snapshot pedido — o ícone veste no mesmo gesto). Err =
+/// SEM PALPITE (a falha ganha VOZ no papel do chamador, o rádio fica).
+pub fn set_radio(on: bool) -> bool {
+    let Ok(c) = zbus::blocking::Connection::system() else {
+        return false;
+    };
+    // o Device do GetManagedObjects (a primeira interface
+    // net.connman.iwd.Device do censo — o desktop de casa tem um rádio)
+    let objs: HashMap<OwnedObjectPath, HashMap<String, HashMap<String, OwnedValue>>> =
+        match zbus::blocking::Proxy::new(
+            &c,
+            "net.connman.iwd",
+            "/",
+            "org.freedesktop.DBus.ObjectManager",
+        ) {
+            Ok(p) => match p.call("GetManagedObjects", &()) {
+                Ok(o) => o,
+                Err(e) => {
+                    eprintln!("elite-daemon: o rádio não vestiu — o iwd não respondeu ({e})");
+                    return false;
+                }
+            },
+            Err(e) => {
+                eprintln!("elite-daemon: o rádio não vestiu — proxy do iwd ({e})");
+                return false;
+            }
+        };
+    let device = objs.iter().find(|(_, ifaces)| ifaces.contains_key("net.connman.iwd.Device"));
+    let Some((path, _)) = device else {
+        eprintln!("elite-daemon: o rádio não vestiu — nenhum net.connman.iwd.Device no ar (rig sem Wi-Fi?)");
+        return false;
+    };
+    // o Properties.Set no Device (Powered bool — o contrato do iwd)
+    let props = match zbus::blocking::Proxy::new(
+        &c,
+        "net.connman.iwd",
+        path.as_ref(),
+        "org.freedesktop.DBus.Properties",
+    ) {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("elite-daemon: o rádio não vestiu — proxy das properties ({e})");
+            return false;
+        }
+    };
+    let valor: zbus::zvariant::Value = zbus::zvariant::Value::Bool(on);
+    match props.call::<_, _, ()>("Set", &("net.connman.iwd.Device", "Powered", valor)) {
+        Ok(()) => {
+            eprintln!(
+                "elite-daemon: rádio Wi-Fi {} pelo D-Bus do iwd (Powered={} — o LED veste de verdade)",
+                if on { "LIGADO" } else { "DESLIGADO" },
+                on
+            );
+            // o censo NA HORA (o PropertiesChanged chega pelo ouvido,
+            // mas o dono não espera o eco: a foto nova publica já)
+            if let Some(nova) = censo(&c) {
+                publica(nova);
+            }
+            true
+        }
+        Err(e) => {
+            eprintln!("elite-daemon: o iwd recusou o Powered do rádio ({e}) — o rádio segue como está");
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -403,6 +508,17 @@ mod tests {
         WifiFoto {
             estado: estado.to_string(),
             ssid: ssid.map(str::to_string),
+            powered: Some(true),
+        }
+    }
+
+    /// F24 — a foto com o rádio APAGADO (Powered=false: o LED da placa
+    /// desligado — o ícone do meio Wi-Fi lê DAQUI, nunca do vencedor)
+    fn wifi_radio(powered: bool, estado: &str, ssid: Option<&str>) -> WifiFoto {
+        WifiFoto {
+            estado: estado.to_string(),
+            ssid: ssid.map(str::to_string),
+            powered: Some(powered),
         }
     }
 
@@ -557,5 +673,54 @@ mod tests {
         let st = julga_links(&[link("enp7s0", TipoLink::Cabo, "routable")], None);
         assert_eq!(st.kind, NetworkKind::Cabo);
         assert!(st.label.is_none());
+    }
+
+    // ── F24 (1.0-144) — o rádio de verdade no quadro ──
+
+    #[test]
+    fn f24_o_radio_vivo_viaja_no_quadro_mesmo_com_o_cabo_vencendo() {
+        // A EVIDÊNCIA do dump-143: cabo E Wi-Fi conectados ao mesmo
+        // tempo — o vencedor Cabo, MAS a foto do rádio viaja INTEIRA
+        // (o ícone do MEIO Wi-Fi da barra lê daqui: ligado E
+        // conectado, nunca o 'desligado' mentiroso de era)
+        let st = julga_links(
+            &[link("enp7s0", TipoLink::Cabo, "routable")],
+            Some(&wifi("connected", Some("Natalya Dias"))),
+        );
+        assert_eq!(st.kind, NetworkKind::Cabo, "o cabo vence o assento");
+        let radio = st.wifi.expect("a foto do rádio no quadro mesmo com o cabo");
+        assert!(radio.powered, "o rádio está LIGADO (Powered=true)");
+        assert!(radio.conectado, "a station está connected");
+        assert_eq!(radio.ssid.as_deref(), Some("Natalya Dias"));
+    }
+
+    #[test]
+    fn f24_o_radio_desligado_e_false_no_quadro_e_o_juizo_nao_mente() {
+        // Powered=false (o LED apagado): a foto fala FALSE — o ícone do
+        // meio Wi-Fi acende o glifo de rádio DESLIGADO e o tooltip
+        // diz a verdade (sem rede E sem rádio)
+        let st = julga_links(
+            &[link("enp7s0", TipoLink::Cabo, "routable")],
+            Some(&wifi_radio(false, "disconnected", None)),
+        );
+        assert_eq!(st.kind, NetworkKind::Cabo);
+        let radio = st.wifi.unwrap();
+        assert!(!radio.powered);
+        assert!(!radio.conectado);
+        // sem Powered falado (Device calado): powered=false honesto —
+        // a barra nunca palpite `true` que o mundo não disse
+        let calado = WifiFoto { estado: "disconnected".into(), ssid: None, powered: None };
+        let st = julga_links(&[], Some(&calado));
+        let radio = st.wifi.unwrap();
+        assert!(!radio.powered, "Device calado = false honesto (nunca palpite)");
+    }
+
+    #[test]
+    fn f24_sem_foto_do_wifi_o_quadro_e_none_nao_palpite() {
+        // rig sem iwd/sem rádio: o quadro viaja SEM a foto (None) —
+        // a barra trata o meio Wi-Fi como desconhecido, nunca ligado
+        let st = julga_links(&[link("enp7s0", TipoLink::Cabo, "routable")], None);
+        assert_eq!(st.kind, NetworkKind::Cabo);
+        assert!(st.wifi.is_none());
     }
 }

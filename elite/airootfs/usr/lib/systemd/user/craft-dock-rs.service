@@ -18,13 +18,16 @@
 Description=Elite: a dock nativa (GTK4 + layer-shell, o dock de janelas)
 After=elite-daemon.service
 PartOf=graphical-session.target
+# F24 (1.0-144) — o cinto na seção [Unit] (a lei systemd.unit: as chaves
+# StartLimit* em [Service] eram 'Unknown key, ignoring' — o belt de
+# crash-loop desarmado em silêncio, o warning do dump-143)
+StartLimitIntervalSec=10
+StartLimitBurst=5
 
 [Service]
 Type=exec
 ExecStart=/usr/local/bin/craft-dock-rs
 Restart=always
 RestartSec=0.5
-StartLimitIntervalSec=10
-StartLimitBurst=5
 
 # sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão

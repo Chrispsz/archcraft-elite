@@ -31,16 +31,20 @@
 Description=Elite: o orquestrador da sessão (bus, ouvidores, residentes, wallpaper)
 PartOf=graphical-session.target
 After=graphical-session.target
+# F24 (1.0-144) — O CINTO NA SEÇÃO CERTA: o systemd-analyze do dump-143
+# fotografou 3 warnings por daemon-reload ('Unknown key
+# StartLimitIntervalSec in section [Service], ignoring' — o cinto de
+# crash-loop seguia DESARMADO em silêncio). A lei systemd.unit: as
+# chaves StartLimit* moram em [Unit] — o belt vira de verdade (5
+# subidas/10s = FAILED e a vaga passa ao respawn interno do daemon).
+StartLimitIntervalSec=10
+StartLimitBurst=5
 
 [Service]
 Type=exec
 ExecStart=/usr/local/bin/elite-daemon session
 Restart=always
 RestartSec=0.5
-# o cinto do crash-loop (5 subidas/10s: a unit FAILED entrega a vaga
-# ao respawn interno do daemon — nunca 30 renascimentos por minuto)
-StartLimitIntervalSec=10
-StartLimitBurst=5
 
 # sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão
 # (systemctl --user start …) — nada de WantedBy cego no boot

@@ -231,7 +231,8 @@ unset BARLOG
 # ── 10. TEMA ESCURO UNIVERSAL ─────────────────────────────────────────────
 #     A libadwaita lê o color-scheme do dconf; o gsettings crava o
 #     escuro na sessão inteira (libadwaita + portal + Qt6 + GTK3-dconf)
-#     e o gtk-theme é o espelho do settings.ini (Catppuccin Mocha Mauve —
+#     e o gtk-theme é o espelho do settings.ini (Adwaita-dark — o escuro
+#     NATIVO dos apps de terceiro, a diretriz F24: a casca Elite veste
 #     a família do rice). Idempotente por natureza, roda a cada login.
 #     1.0-121 F2 (C-3) — O §10 COMPLETO: o icon-theme 'Papirus-Dark'
 #     (F13: o mesmo Papirus-Dark dos settings.ini GTK3/GTK4 e do qt6ct
@@ -252,7 +253,7 @@ if command -v gsettings >/dev/null 2>&1; then
         [ "$_gv" = "'$2'" ] || gsettings set "$1" "'$2'" >/dev/null 2>&1 &
     }
     _gs org.gnome.desktop.interface color-scheme prefer-dark
-    _gs org.gnome.desktop.interface gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark
+    _gs org.gnome.desktop.interface gtk-theme Adwaita-dark
     _gs org.gnome.desktop.interface icon-theme Papirus-Dark
     _gs org.gnome.desktop.interface cursor-theme Bibata
     unset -f _gs

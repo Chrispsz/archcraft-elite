@@ -228,8 +228,6 @@ mod tests {
         let mut client = connect_bus(&sock).expect("cliente conecta no socket vivo");
         let msg = BusMsg::GameMode(GameModeState {
             active: true,
-            game: Some("steam_app_413150".into()),
-            gpu_performance: true,
             profile: PowerProfile::Performance,
         });
         send_frame(&mut client, &msg).unwrap();

@@ -19,7 +19,13 @@
  *     DORMENTES (sem widget para casar): mantidos para o caso de alguém
  *     rodar o nwg-drawer sem -nocats e ter o mesmo tema na hora
  *   · flags -pb* REMOVIDAS do craft-drawer: a barra de sessão da base
- *     não existe mais (a sessão mora na menu bar — craft-power) */
+ *     não existe mais (a sessão mora na menu bar — craft-power)
+ *
+ * F24 (1.0-144) · TILES AMOLED: o prato dos tiles vira QUASE invisível
+ * no repouso (branco 4% + borda 6%, squircle intacto) e o acento mauve
+ * acende SÓ em hover/ativo — a gaveta é casca da casa: o resto (apps
+ * nativos) veste o modo escuro DELES. Padding interno sobe para o
+ * ícone 64px respirar (~60% da largura do tile, sem tocar bordas). */
 
 @define-color crust    #11111b;
 @define-color mantle   #181825;
@@ -68,19 +74,34 @@ entry:focus {
     border-color: alpha(@mauve, 0.85)
 }
 
+/* F24 — o reset: sem prato, sem borda; o tile é só o conteúdo */
 button, image {
     background: none;
     border: none
 }
 
-/* Hover: pílula · :active: pressed mais escuro (matriz de estados) */
+/* F24 — o prato dos tiles: QUASE invisível no AMOLED (branco 4%, borda
+ * 6%); o padding 16/20px deixa o ícone 64px em ~60% da largura sem
+ * tocar as bordas do squircle */
+button {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 2px
+}
+
+/* F24 — o acento SÓ no toque: hover acende o véu mauve + borda assina */
 button:hover {
-    background-color: alpha(@surface0, 0.95);
+    background-color: alpha(@mauve, 0.15);
+    border: 1px solid alpha(@mauve, 0.45);
     border-radius: 12px
 }
 
+/* :active: um degrau mais denso — o clique tem corpo */
 button:active {
-    background-color: alpha(@surface1, 0.95);
+    background-color: alpha(@mauve, 0.12);
+    border: 1px solid alpha(@mauve, 0.60);
     border-radius: 12px
 }
 

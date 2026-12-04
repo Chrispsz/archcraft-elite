@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F23: pkgrel 143 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=143'
+file_has "build F24: pkgrel 144 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=144'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -284,8 +284,8 @@ file_hasnt "menu F5: o item Scanner SAIU (a linha de impressão é sob demanda �
 # O CRAFT-EXTRACT NUNCA MORRE POR DIÁLOGO (a pendência E199 fechada)
 file_has "bin E199 F4: o zenity é OPCIONAL no craft-extract (a extração sem diálogo corre com o log de sempre)" "$AIROOTFS/usr/local/bin/craft-extract" 'TEM_GUI=1'
 # A REDE NA BARRA FALA A LÍNGUA NOVA (iwctl/networkctl — o direito E200)
-file_has "bar E200: o direito do wifi alterna o RÁDIO pelo iwctl (set-property Powered — a placa e o LED)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo])'
-file_has "bar E200: o direito do cabo alterna o LINK pelo networkctl (up/down — a action polkit da casa)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["networkctl", verbo, &iface])'
+file_has "bar F24: o direito do rádio pede o VERBO no bus (WifiRadio — o Powered do iwd veste no D-Bus pelo daemon, o LED apaga de verdade)" "crates/craft-bar-rs/src/ui.rs" 'BusReq::WifiRadio { on }'
+file_has "bar F24: o alvo do direito nasce do NÚCLEO PURO (alvo_radio — o Powered REAL do quadro decide, o silêncio nunca bloqueia o gesto)" "crates/craft-bar-rs/src/state.rs" 'pub fn alvo_radio'
 file_has "packages.remove: os legados i3-wm/feh/openbox/i3status vedados (a faxina E151)" "elite/packages.remove" 'feh'
 file_line_exact "packages.remove: o swayidle aposentado (a vigília é do daemon)" "elite/packages.remove" 'swayidle'
 file_line_exact "packages.remove: o craft-toplevel aposentado (o C de 3 gerações)" "elite/packages.remove" 'craft-toplevel'
@@ -453,7 +453,8 @@ file_has "docs E195-b T4 → E198 T1: o Btrfs Assistant no README do Snapshots (
 file_has "docs E195-b T4: o núcleo puro da barra documentado em rustdoc (a lei do degrau — o módulo //!)" "crates/craft-bar-rs/src/state.rs" '//! O NÚCLEO PURO da barra'
 file_has "docs E195-b T4: a fundação documentada em rustdoc (os contratos que cruzam o bus.sock)" "crates/elite-core/src/lib.rs" '//! elite-core'
 file_has "net: o toggle de 1 clique do jogo veste o MESMO motor do CLI (governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
-file_has "bar E200 F2: o direito da rede alterna o MEIO SELECIONADO (wifi liga/desliga o RÁDIO pelo iwctl · ethernet o LINK pelo networkctl — a regra polkit 50 veste o wheel)" "crates/craft-bar-rs/src/ui.rs" 'fn alterna_rede(modo: NetMode, rede: EstadoRede)'
+file_has "bar F24: o fork do iwctl de era NÃO volta no direito (o verbo do bus veste — a placa fala pelo D-Bus do daemon)" "crates/craft-bar-rs/src/ui.rs" 'WifiRadio { on }'
+file_has "bar F24: a alterna_rede de era saiu (o caminho do fork morre — o verbo pelo fio é o dono)" "crates/craft-bar-rs/src/ui.rs" 'alvo_radio(radio)'
 file_has "bar: o Encerrar do cardápio veste o CRAFT-LOGOUT (a família cai em ordem — F5: assento próprio no grupo da sessão)" "crates/craft-bar-rs/src/ui.rs" 'linha_menu_bar("Encerrar sessão", &["craft-logout"][..], &menu)'
 file_has "bar: o ícone por NOME GTK (o glifo Nerd quebrado morre)" "crates/craft-bar-rs/src/ui.rs" 'audio-volume-high-symbolic'
 file_has "bar: o juízo do ícone de volume pelo estado (o núcleo nomeia)" "crates/craft-bar-rs/src/state.rs" 'audio-volume-muted-symbolic'
@@ -611,7 +612,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 143 (elite-system 1.0-143 F23 — o Volume/artUrl no merge do MPRIS, o debounce de 400ms do pkexec, o modo jogo DE VERDADE no elite-power com pp_power_profile_mode/VRR/renice, o mapa da dock no push do bus, o spam do Gdk calado na barra e o dump/elite-power na SESSÃO do dono — lei E41 no MESMO commit; o 142 é da F22)" "$BS" 'pkgrel=143'
+file_has "build.sh: o pkgrel da dose é 144 (elite-system 1.0-144 F24 — o StartLimit na seção [Unit] das units --user, a FOTO DO RÁDIO Wi-Fi no quadro + o verbo WifiRadio no bus, o clique da dock cruzando a mesa com a bolinha meia-luz, a varredura dupla dos pins, os campos mortos do contrato fora, a casca Elite separada dos apps nativos, o dock.css belt, o debloat com voz, o GSK_RENDERER do gearlever flatpak — lei E41 no MESMO commit; o 143 é da F23)" "$BS" 'pkgrel=144'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1633,7 +1634,7 @@ file_has "dock E195-b→F8: o b_pill/ancora_y de era MORRE da fórmula (a mediç
 file_has "dock F6→F7: A SETA É EXTERNA AO CARD (a continuação da pele — base real #11111b + arestas inclinadas mauve 0.28, SEM a aresta do topo)" "crates/craft-dock-rs/src/ui.rs" 'A SETA É EXTERNA AO CARD'
 file_hasnt "dock E195: o scan_user_comms NÃO VOLTA na montagem (só nos testes como a lição)" "crates/craft-dock-rs/src/ui.rs" 'scan_user_comms'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
-file_has "dock E194: a bolinha meia-luz de outra mesa morre (o indicador mentiroso sepultado da folha mestra)" "crates/elite-core/assets/theme.css" 'as regras .other-workspace'
+file_has "dock F24: a bolinha meia-luz de outra mesa VOLTA (o indicador sincronizado — o mauve a 45%, o clique troca o viewport)" "crates/elite-core/assets/theme.css" '#dockbox button.outra-mesa'
 # T4 → E195 T2 — A REDE NATIVA NA TOP BAR (a evidência do dump de era:
 # 'enp7s0:ethernet:connected' enquanto a barra mostrava o ícone de
 # Wi-Fi desconectado — a diretriz E195: a FERRAMENTA da comunidade
@@ -1759,7 +1760,7 @@ file_has "hook E196: o alias D-Bus de era do NM sai do /etc/systemd/system (o ci
 file_has "bar E196: o LIMIAR do gesto vestido NO handler (o eco fracionário ~0.1 do trackpad NÃO troca o meio)" "crates/craft-bar-rs/src/ui.rs" 'dy_de_gesto(dy)'
 file_has "bar E196: o LIMIAR é pub e testado no state (a fronteira abs >= 0.5 — a direção nunca decide)" "crates/craft-bar-rs/src/state.rs" 'pub fn dy_de_gesto'
 file_has "bar E196: o TETO de 10s do um_longo (aliado engasgado nunca pendura a worker thread)" "crates/craft-bar-rs/src/ui.rs" 'morto pelo teto de 10s'
-file_has "bar E196→E200: o toast HONESTO da interface ausente (o 'ativado' de mentira morre — a voz nomeia a ausência, nunca dispara às cegas)" "crates/craft-bar-rs/src/ui.rs" 'Sem interface cabeada nesta máquina'
+file_has "bar F24: o toast HONESTO do daemon calado (a voz nomeia a ausência, nunca dispara às cegas)" "crates/craft-bar-rs/src/ui.rs" 'O daemon calado — o rádio fica'
 file_has "tune E196: o alias rede aponta pra elite-abre-rede (o craft-net morto NÃO volta pelo verbos-2 nos rigs vivos)" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='elite-abre-rede'"
 file_hasnt "tune E196: o craft-net morto NÃO VOLTA no elite-tune" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='craft-net'"
 file_hasnt "polkit E196: a regra NetworkManager MORREU com o NM (nada julga ação fantasma na 49-desktop)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite-desktop.rules" 'org.freedesktop.NetworkManager.'
@@ -1821,7 +1822,7 @@ file_has "daemon F9: o obituário do default de sessão no papel do arranque (ze
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
 file_has "bar F17→F20: o banner 1.0-140 F20 (a dose viva no papel da barra — o gerenciador central de overlays)" "crates/craft-bar-rs/src/ui.rs" '1.0-140 F20 · o gerenciador central de overlays'
-file_has "bar F17→F23: a VERSION da dose (1.0-143 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.143"'
+file_has "bar F17→F24: a VERSION da dose (1.0-144 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.144"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2100,7 +2101,7 @@ file_has "dose F2: a decapitação curada NA DOSE (backup único + re-veste — 
 #     com o bus DESCOBERTO
 file_has "autostart F2: o §10 com o color-scheme prefer-dark (a libadwaita escura — a chave mestra)" "elite/airootfs/etc/skel/.config/labwc/autostart" "color-scheme prefer-dark"
 file_has "autostart F13: o §10 grava SÓ quando diverge (o get barato evita o write de dconf a cada login)" "elite/airootfs/etc/skel/.config/labwc/autostart" "grava SÓ quando diverge"
-file_has "autostart F2: o §10 com o gtk-theme Catppuccin (o espelho do settings.ini)" "elite/airootfs/etc/skel/.config/labwc/autostart" "gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark"
+file_has "autostart F2→F24: o §10 com o gtk-theme Adwaita-dark (o espelho do settings.ini — o escuro nativo dos apps de terceiro)" "elite/airootfs/etc/skel/.config/labwc/autostart" "gtk-theme Adwaita-dark"
 file_has "autostart F2: o §10 com o icon-theme Papirus-Dark (a família do rice nos apps libadwaita)" "elite/airootfs/etc/skel/.config/labwc/autostart" "icon-theme Papirus-Dark"
 file_has "autostart F2: o §10 com o cursor-theme Bibata (o mesmo ponteiro dos settings.ini e do greeter — F13)" "elite/airootfs/etc/skel/.config/labwc/autostart" "cursor-theme Bibata"
 file_has "heal F2: o juízo do fóssil PRÉ-§10 (a casa sem o bloco do escuro RECONSTRÓI do mestre — o dump-119 fotografou o libadwaita claro)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'fóssil PRÉ-§10'
@@ -2125,7 +2126,7 @@ file_has "build F3: o corpo de scriptlet EMBEDDED do molde APOSENTOU (a fonte ú
 #     fotografou o color-scheme 'default' DEPOIS da dose: o heal vestia o
 #     autostart §10 mas a sessão VIVA seguia clara até o próximo login)
 file_has "dose F3: a cura de sessão VIVA (o gsettings no dconf do usuário logado AGORA — sem relogin)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gsettings set org.gnome.desktop.interface color-scheme'
-file_has "dose F3: o QUARTETO do §10 no dconf vivo (gtk-theme junto do color-scheme — o espelho completo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "gsettings set org.gnome.desktop.interface gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark'"
+file_has "dose F3→F24: o QUARTETO do §10 no dconf vivo (gtk-theme Adwaita-dark junto do color-scheme — o espelho completo, o escuro NATIVO)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'"
 file_has "dose F3: o gate do bus VIVO (sem sessão o papel NOMEIA, não grita 'sem dbus' — a descoberta do tune 8d)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'if [ -S "/run/user/$_auid_f3/bus" ]; then'
 file_has "dose F3: o runuser desce NO CONTEXTO do dono (o DBUS_SESSION_BUS_ADDRESS do socket dele)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus"'
 # (c) O ÁUDIO BLUETOOTH (A-5) — nome próprio no juízo, rótulo próprio no
@@ -2261,10 +2262,10 @@ file_has "bar F4→F5: o tooltip do jogo nasce do NÚCLEO PURO (tooltip_jogo com
 file_has "bar F4→F5: o fio GameMode veste a classe on e o tooltip com o perfil vivo" "crates/craft-bar-rs/src/ui.rs" 'veste_tooltip(&s.btn_game, &tooltip_jogo(ativa, perfil))'
 file_has "bar F4: a folha mestra acende o ASSENTO inteiro do gamebtn.on" "crates/elite-core/assets/theme.css" '#barbox #gamebtn.on {'
 file_has "bar F4→F5: o daemon PUBLICA o GameMode após o verbo (o cinto do estado — agora no game.rs)" "crates/elite-daemon/src/game.rs" 'pub_bus(&BusMsg::GameMode'
-file_has "bar F4: o alvo do direito nasce do NÚCLEO PURO (alvo_do_direito)" "crates/craft-bar-rs/src/ui.rs" 'let alvo = alvo_do_direito(modo, rede);'
-file_has "bar F4: o gesto do direito pede o SNAPSHOT (o ícone veste na hora)" "crates/craft-bar-rs/src/ui.rs" 'fn pede_snapshot'
-file_has "bar F4: o direito do wifi desliga o RÁDIO pelo iwctl (set-property Powered)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["iwctl", "device", &iface, "set-property", "Powered", verbo])'
-file_has "bar F4: o direito do cabo derruba o LINK pelo networkctl (up/down)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["networkctl", verbo, &iface])'
+file_has "bar F4→F24: o alvo do direito nasce do NÚCLEO PURO (alvo_radio — o Powered REAL lido do quadro)" "crates/craft-bar-rs/src/ui.rs" 'let on = crate::state::alvo_radio(radio);'
+file_has "bar F4→F24: o efeito do direito volta PELO FIO (o PropertiesChanged do ouvidor publica a foto nova — o censo do set_radio veste na hora)" "crates/elite-daemon/src/network.rs" 'pub fn set_radio'
+file_has "bar F4→F24: o direito do wifi veste o Powered pelo VERBO do bus (o daemon fala o D-Bus do iwd)" "crates/craft-bar-rs/src/ui.rs" 'BusReq::WifiRadio { on }'
+file_has "bar F24: o Msg::Rede carrega a FOTO DO RÁDIO no quadro (WifiEstado — Powered/conectado/SSID, o ícone do meio lê DELA)" "crates/craft-bar-rs/src/ui.rs" 'Option<elite_core::WifiEstado>'
 
 # (f) O AUTOSTART FÓSSIL CURA SEM MARCADORES (a perícia do dump-122: o
 #     corpo pré-E146 que nenhum juízo de era via) + O FORMA-FINAL CONSOLIDADO
@@ -2328,7 +2329,7 @@ file_has "root F5: o alvo SOZINHO na linha do pkexec (o diálogo lê o programa,
 file_has "root F5: o papel do uid carrega o fio (root-gui.env, 0600)" "$AIROOTFS/usr/local/bin/craft-root-gui" 'root-gui.env'
 file_has "root F5: o braço lê o papel com JUÍZO (só as chaves da casa — nada é sourced)" "$AIROOTFS/usr/local/bin/elite-root-gui" 'XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*'
 file_has "root F5: o braço na regra 49-elite (camada limpa autorizada pelo caminho exato)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite.rules" '"/usr/local/bin/elite-root-gui"'
-file_has "iwgtk F5: a folha GTK3 veste os switches Mocha (a paleta da casa no gerenciador de rede)" "$AIROOTFS/etc/skel/.config/gtk-3.0/gtk.css" 'switch:checked'
+file_hasnt "iwgtk F24: as injeções de switch Mocha NÃO voltam (os apps nativos vestem o escuro DELES — só o véu de seleção fica)" "$AIROOTFS/etc/skel/.config/gtk-3.0/gtk.css" 'switch:checked'
 file_has "iwgtk F5: o CSD guardado pelo gtk3-nocsd quando existe (a porta veste sozinha)" "$AIROOTFS/usr/local/bin/elite-abre-rede" 'libgtk3-nocsd.so.0'
 file_has "logout F5: os residuais gráficos ceifados com TERM (o .parentlock do Firefox morre)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra firefox'
 
@@ -2640,7 +2641,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F23: o pkgrel da dose acompanha a frente (142→143 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=143'
+file_has "build F22→F24: o pkgrel da dose acompanha a frente (143→144 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=144'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2732,7 +2733,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F23: o pkgrel da dose acompanha a frente (142→143 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=143'
+file_has "build F22→F24: o pkgrel da dose acompanha a frente (143→144 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=144'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2754,7 +2755,7 @@ file_has "daemon F11: a janela morta leva a presença junto" "crates/elite-daemo
 file_has "dock F11: a presença é a da PRÓPRIA janela pelo protocolo (presenca_na_mesa — a porta dos testes)" "crates/craft-dock-rs/src/sock.rs" 'pub fn presenca_na_mesa'
 file_has "dock F11: o janela_da_mesa veste presenca_na_mesa (o desk aprendido só quando o protocolo não falou)" "crates/craft-dock-rs/src/ui.rs" 'sock::presenca_na_mesa(w.on_current_workspace, w.desk, s.mesa)'
 file_hasnt "dock F11: o janela_da_mesa de era (só o desk) não volta" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk)'
-file_has "dock F11: a política determinística — app só em outra mesa LANÇA (sem activate cross-mesa)" "crates/craft-dock-rs/src/ui.rs" 'sem activate cross-mesa — F11'
+file_has "dock F24: o clique em app de outra mesa ATIVA a janela (o labwc troca o viewport — a diretriz da missão 1.0-144)" "crates/craft-dock-rs/src/ui.rs" 'o labwc troca o viewport — F24'
 file_has "dock F11: o indicador segue pela régua única (windows_of_state → janela_da_mesa)" "crates/craft-dock-rs/src/ui.rs" 'let on = !windows_of_state(s, &row.act, false).is_empty();'
 file_has "dock F11: o WindowEntry espelha o campo do fio" "crates/craft-dock-rs/src/sock.rs" 'pub on_current_workspace: Option<bool>'
 
@@ -3159,7 +3160,7 @@ file_has "F17→F16.2 labwc: o cabeçalho fala o editor VIVO (gnome-text-editor 
 # ══ texto claro de alto contraste) ══
 # (a) O GTK3 (o Thunar mora aqui: iconview da grade + treeview da
 #     lista detalhada e do painel lateral)
-file_has "F18 gtk3: a versão da pele (v1.7.0 — a seleção translúcida entra)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'GTK3 (v1.7.0)'
+file_has "F24 gtk3: a pele dos apps nativos (as injeções de era saem — o véu de seleção F18 fica)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'F24 (1.0-144)'
 file_has "F18 gtk3: o véu mauve translúcido no lugar da tinta sólida (a regra F5 do #cba6f7 morre)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'rgba(203, 166, 247, 0.30)'
 file_has "F18 gtk3: o texto claro de alto contraste na seleção (~9:1 — AAA)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" '  color: #f8fafc;'
 file_has "F18 gtk3: a grade do Thunar coberta (o iconview — o flagrante do dono)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'iconview.view:selected'
@@ -3168,7 +3169,7 @@ file_has "F18 gtk3: o backdrop sussurra (janela sem foco: 14%, texto frio)" "eli
 file_has "F18 gtk3: o laço de borracha da seleção por arraste (borda mauve, corpo quase nada)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" '.rubberband {'
 file_has "F18 gtk3: o marcador da casa (a renovação autorizada pela gramática E91/E130)" "elite/airootfs/etc/skel/.config/gtk-3.0/gtk.css" 'entregue por craft-rice'
 # (b) O GTK4 (a MESMA régua na família de seletores GTK4/libadwaita)
-file_has "F18 gtk4: a versão da pele (v1.9.0)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'GTK4 (v1.9.0)'
+file_has "F24 gtk4: a pele dos apps nativos (os windowcontrols de era saem — o véu de seleção F18 fica)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'F24 (1.0-144)'
 file_has "F18 gtk4: o véu mauve translúcido (a régua do GTK3 vestida no GTK4)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'rgba(203, 166, 247, 0.30)'
 file_has "F18 gtk4: as grades e listas de arquivo GTK4 cobertas (gridview/listview)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'gridview > child:selected'
 file_has "F18 gtk4: o texto selecionado coberto (o selection do entry/textview)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'entry > text > selection,'
@@ -3251,7 +3252,7 @@ file_has "dose F22: a migração do autostart v5 (o lançador solto vira units �
 file_has "dose F22: o saneamento do rc.xml (a blacklist estrita de era do Openbox — o banner vermelho morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ACOES_ERA'
 file_has "dose F22: o rc.xml quebrado renova da última casa sã (.bak que parseia, mestre de queda)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'PARSE_BROKEN'
 file_has "dose F22: o escuro veste o dconf NO BUS VIVO (as 4 chaves — o DIVERGE do craft-dump morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'NO BUS VIVO'
-file_has "dose F22: o gtk-theme no bus vivo (a 2ª chave da diretriz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark"
+file_has "dose F22→F24: o gtk-theme no bus vivo (a 2ª chave — Adwaita-dark, o escuro nativo de terceiro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "Adwaita-dark"
 file_has "dose F22: o cursor-theme Bibata no bus vivo (a 4ª chave — o MESMO ponteiro dos settings.ini)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cursor-theme Bibata'
 file_has "dose F22: o lxqt.conf entregue ao lar absent-only (o Oxygen do fallback morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'lxqt F22: lxqt.conf entregue'
 file_has "skel F22: o lxqt.conf do skel veste Papirus-Dark (a coesão do agente de senha)" "$AIROOTFS/etc/skel/.config/lxqt/lxqt.conf" 'icon_theme=Papirus-Dark'

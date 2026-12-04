@@ -103,8 +103,6 @@ fn boas_vindas(bus: &BusServer, cliente: u32) {
             length_us: 0,
             can_previous: None,
             can_next: None,
-            volume: None,
-            art_url: None,
         },
     )));
     // 1.0-106 — o BLUETOOTH no snapshot (o ícone da barra nasce com a
@@ -201,6 +199,11 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // do botão de jogo da barra pede AQUI: o daemon guarda,
                     // aplica pelo sysfs e publica — zero powerprofilesctl)
                     BusReq::Profile { to } => crate::game::perfil(to),
+                    // F24 (1.0-144) — O RÁDIO Wi-Fi PELO FIO (o DIREITO do
+                    // botão de rede da barra): o Powered do Device do iwd
+                    // veste no D-Bus (o LED apaga de verdade — rfkill
+                    // interno) e o estado volta pelo ouvido do censo
+                    BusReq::WifiRadio { on } => crate::network::set_radio(on),
                     BusReq::Workspace { to } => crate::workspace::pula(to),
                     // 1.0-100 — O SYNC DA MESA (audit 99 §4): o rc.xml
                     // fez a troca (GoToDesktop/SendToDesktop + Execute do

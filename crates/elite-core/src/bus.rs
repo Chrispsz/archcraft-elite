@@ -540,8 +540,6 @@ mod tests {
         // o BROADCAST alcança os DOIS no mesmo instante
         srv.broadcast(&BusMsg::GameMode(GameModeState {
             active: true,
-            game: Some("steam_app_413150".into()),
-            gpu_performance: true,
             profile: PowerProfile::Performance,
         }));
         for rx in [&rx_bar, &rx_dock] {
@@ -599,8 +597,6 @@ mod tests {
         // o game publica; a barra recebe; o game não
         assert!(game.publish(&BusMsg::GameMode(GameModeState {
             active: true,
-            game: None,
-            gpu_performance: true,
             profile: PowerProfile::Performance,
         })));
         let msg = rx_bar.recv_timeout(Duration::from_secs(2)).expect("a publicação não alcançou a barra");
@@ -732,8 +728,6 @@ mod tests {
             can_previous: None,
             can_next: None,
     length_us: 0,
-    volume: None,
-    art_url: None,
 }));
         assert!(rx_bar.recv_timeout(Duration::from_secs(2)).is_ok());
         let _ = std::fs::remove_dir_all(&dir);

@@ -10,9 +10,11 @@
 #  build local usa o mesmo valor no .cargo/config.toml do workspace)
 #
 # MEMBROS:
-#   elite-daemon — o detector de jogo UNIFICADO (v1: o núcleo do
-#     craft-game watch — varredura de /proc sem fork por tick, D-Bus
-#     nativo com o GameMode, instância única por flock de arquivo).
+#   elite-daemon — o ORQUESTRADOR da sessão (o detector automático de
+#     jogos morreu na 1.0-107 — o modo de jogo é interruptor MANUAL;
+#     ouvidores D-Bus do iwd/networkd/BlueZ/MPRIS/PipeWire, supervisor
+#     de superfícies, energia pelo elite-power — tudo por EVENTO no
+#     bus.sock, instância única por flock de arquivo).
 #   craft-dock-rs — a DOCK (taskbar) em gtk-rs (E132: o corpo do
 #     craft-dock-gui em GTK4 + layer-shell; leitura ASSÍNCRONA do
 #     toplevel.sock, Flatpak reverse-DNS com ícone oficial, cadeia de
@@ -22,10 +24,10 @@
 #   craft-bar-rs — a TOP BAR em gtk-rs (E140: a aposentadoria do
 #     waybar — relógio pt_BR FIXO que nunca muda de texto, áudio/mic
 #     pelo wpctl com mute instantâneo no clique, rede com ícone
-#     PERSISTENTE abrindo a porta única elite-abre-rede (connman-gtk/
-#     connmanctl, E195-b T1), bluetooth
-#     dedicado no blueman, pill do jogo no SIGRTMIN+8 do daemon e a
-#     sessão em PopoverMenu NATIVO sem fuzzel; a mesma lei do degrau:
+#     PERSISTENTE e a FOTO DO RÁDIO no quadro (F24: o direito alterna
+#     o Powered do iwd pelo bus; o scroll troca o meio exibido),
+#     bluetooth dedicado no blueman, pill do jogo pelo bus e a
+#     sessão em janela de camada sem fuzzel; a mesma lei do degrau:
 #     o núcleo state.rs é std-only e testa sem GTK).
 [workspace]
 resolver = "2"

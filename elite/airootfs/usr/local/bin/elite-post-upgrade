@@ -684,6 +684,53 @@ if command -v flatpak >/dev/null 2>&1; then
     flatpak uninstall --system --noninteractive --unused >/dev/null 2>&1 || true
 fi
 
+# ── 7b. F24 (1.0-144) — O GEAR LEVER FLATPAK VESTE O RENDER GL DENTRO ─────
+#      DO SANDBOX (a cura do SIGSEGV duplo do rig 1.0-143: o gearlever
+#      4.6.2 FLATPAK morria no login — coredump no caminho do frame-clock
+#      do GTK4 sob Wayland com a libglycin carregada, lançado pelo
+#      `flatpak run app/it.mijorus.gearlever/x86_64/stable`). A perícia
+#      tem DUAS partes e as DUAS matam o remendo de era:
+#        (a) A CORRIDA DO DESKTOP-ID: o export de USUÁRIO do flatpak
+#            (~/.local/share/flatpak/exports/share/applications) GANHA a
+#            disputa do ID it.mijorus.gearlever.desktop sobre o
+#            /usr/local/share da casa (a ordem de busca do XDG põe o dir
+#            do $HOME na frente) — o override com `env GSK_RENDERER=gl`
+#            muitas vezes NÃO era o arquivo que o lançador lia;
+#        (b) A FRONTEIRA DO SANDBOX: MESMO quando o .desktop da casa
+#            vencia a corrida, o `env GSK_RENDERER=gl` vestia o processo
+#            do LANÇADOR FORA da sandbox — o flatpak NÃO propaga o
+#            ambiente do host para dentro do sandbox (é a fronteira do
+#            desenho dele); a variável morria na soleira.
+#      A cura é a CHAVE NATIVA do flatpak: `flatpak override --user
+#      --env=GSK_RENDERER=gl it.mijorus.gearlever` grava a variável NA
+#      CONFIGURAÇÃO da instalação do usuário — o sandbox NASCE com o
+#      render GL clássico, o caminho estável do stack da casa (a mesma
+#      escola do CoolerControl E140). O OVERRIDE da casa em
+#      /usr/local/share/applications SEGUE DE PÉ: ele cobre o binário
+#      DE PACOTE (distro) do gearlever, a via que não é flatpak — as
+#      duas curas têm donos diferentes e não brigam. Idempotente por
+#      natureza (o flatpak override regravando a mesma chave é no-op);
+#      silencioso de verdade (|| true — a dose NUNCA morre por causa da
+#      loja); flatpak ou app AUSENTES = pulo honesto, nada nasce.
+if command -v flatpak >/dev/null 2>&1; then
+    loginctl list-users --no-legend 2>/dev/null | while read -r _gl_uid _; do
+        [ -n "$_gl_uid" ] || continue
+        [ "$_gl_uid" -ge 1000 ] 2>/dev/null || continue
+        _gl_home="$(getent passwd "$_gl_uid" 2>/dev/null | cut -d: -f6)"
+        [ -n "$_gl_home" ] && [ -d "$_gl_home" ] || continue
+        if runuser -u "#$_gl_uid" -- env HOME="$_gl_home" \
+                flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
+            if runuser -u "#$_gl_uid" -- env HOME="$_gl_home" flatpak override --user \
+                    --env=GSK_RENDERER=gl it.mijorus.gearlever >/dev/null 2>&1; then
+                tlog "flatpak F24: GSK_RENDERER=gl vestido DENTRO do sandbox do gearlever do uid $_gl_uid (flatpak override --user — o SIGSEGV do frame-clock GTK4/Wayland morre na fronteira certa; o .desktop da casa segue dono do binário de pacote)"
+            else
+                tlog "flatpak F24: o override do gearlever do uid $_gl_uid recusou (instalação --system sem porta --user? — best-effort, a próxima dose re-tenta)"
+            fi
+        fi
+    done
+    unset _gl_uid
+fi
+
 # ── 8. O RICE E O QT DO USUÁRIO ATIVO (a peça que o firstboot-done ──
 #      NUNCA levava ao rig já instalado): as seis peles viajam pelo
 #      craft-rice (gramática E101/E123 — marcador/backup/intocável) e o
@@ -2000,6 +2047,43 @@ sync_skel() {
             fi
         done
     done
+    # F24 (1.0-144) — OS APONTADORES DAS PELES OPCIONAIS DA BARRA E DA
+    # DOCK (a evidência do rig 1.0-143: TODO arranque da dock logava
+    # 'CSS ausente (/home/dono/.config/elite/dock.css) — usando a folha
+    # mestra embutida' — o apontador de 1.0-104 NUNCA chegou ao home
+    # vivo; o skel é veículo da ISO e o useradd copia UMA vez na criação
+    # da conta, o sync_skel de era não listava o ~/.config/elite e a
+    # purga AMOLED acima REMOVIA a pele de fábrica sem re-entregar o
+    # apontador — o bar.css do rig só existia porque a ISO da instalação
+    # dele o entregou). A entrega segue a MESMA gramática de sempre do
+    # bar.css (a purga de marcadores de era acima + o re-veste
+    # ABSENT-ONLY aqui embaixo): o BELT do pacote
+    # (/usr/local/share/elite/skins/ — corrente em TODA dose, a lição
+    # E70.1 de que o /etc/skel do rig é da época da instalação) é a
+    # fonte; o /etc/skel é só a rede de elite-system de era. PRESENTE é
+    # domínio do dono, NUNCA tocado (a lei das peles — o apontador é
+    # documentação viva, o mestre da pele mora NO binário).
+    for _sk in bar.css dock.css; do
+        _sk_src=""
+        for _skm in /usr/local/share/elite/skins/$_sk \
+                    /etc/skel/.config/elite/$_sk; do
+            [ -r "$_skm" ] && _sk_src="$_skm" && break
+        done
+        [ -n "$_sk_src" ] || continue
+        _sk_alvo="$_sh/.config/elite/$_sk"
+        # BB-F15-06 — o trajeto do alvo é julgado ANTES da entrega (a
+        # raiz nunca escreve através do symlink do dono)
+        caminho_livre "$_sk_alvo" || continue
+        if [ ! -e "$_sk_alvo" ]; then
+            mkdir -p "$_sh/.config/elite" 2>/dev/null || true
+            if cp -p "$_sk_src" "$_sk_alvo" 2>/dev/null; then
+                chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_sk_alvo" 2>/dev/null || true
+                _entregues=$((_entregues + 1))
+                tlog "skel $_suid: elite/$_sk APONTADOR entregue (o dono ganha a porta de edição da pele — a mestra segue morando NO binário; ausente-only, o personalizado é intocável)"
+            fi
+        fi
+    done
+    unset _sk _sk_src _skm _sk_alvo
     # 1.0-107 — O game.conf MORREU COM O MODO AUTOMÁTICO (a diretriz
     # §6: o AUTO=1 era a chave da vaga do motor do jogo de era — o
     # motor e o conf saem INTEIROS com o watcher; o fóssil do rig é
@@ -2948,7 +3032,7 @@ for _hdir_f3 in /home/*; do
         && runuser -u "#$_auid_f3" -- \
             env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
                 DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
-            gsettings set org.gnome.desktop.interface gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark' \
+            gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' \
             >/dev/null 2>&1 \
         && runuser -u "#$_auid_f3" -- \
             env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \

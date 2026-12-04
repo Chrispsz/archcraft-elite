@@ -150,12 +150,14 @@ pub fn perfil(to: PowerProfile) -> bool {
 }
 
 /// F5 — o estado vivo (o snapshot de boas-vindas e o censo do dump).
+/// F24 (1.0-144) — os campos mortos saíram: o `game` era o fóssil do
+/// detector automático (morto na 1.0-107 — o modo é MANUAL, a lei) e o
+/// `gpu_performance` era cópia de `active`; o quadro é a verdade que
+/// a barra LÊ: ativo + o perfil base escolhido (nada mais).
 pub fn estado() -> GameModeState {
     let ativo = ATIVO.load(Ordering::SeqCst);
     GameModeState {
         active: ativo,
-        game: None,
-        gpu_performance: ativo,
         profile: *PERFIL.lock().unwrap(),
     }
 }

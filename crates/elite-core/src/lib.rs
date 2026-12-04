@@ -134,18 +134,14 @@ pub struct MediaState {
     /// quem não fala é tolerado pelo default do fio)
     #[serde(default)]
     pub can_next: Option<bool>,
-    /// F23 (1.0-143) — O VOLUME DO PLAYER (0.0–1.0 do MPRIS Volume;
-    /// None = o player não falou NESTE sinal — o cache do funde_track
-    /// preserva o último de verdade, o sinal parcial NUNCA zera o que
-    /// já vestiu; serde default = o daemon velho cruza o fio sem ele)
-    #[serde(default)]
-    pub volume: Option<f64>,
-    /// F23 (1.0-143) — A CAPA DA FAIXA (mpris:artUrl — a arte do
-    /// dict Metadata; o MESMO juízo do título: URL vazia é informação
-    /// AUSENTE, o cache fala — a capa não morre com o sinal parcial do
-    /// pause/previous da bancada que não carrega o dict inteiro)
-    #[serde(default)]
-    pub art_url: Option<String>,
+    // F24 (1.0-144) — OS CAMPOS MORTOS `volume`/`art_url` (F23) SAÍRAM
+    // DAQUI SEM PENHOR: a pílula da barra é TEXTO (título · artista ·
+    // tempo) — nenhum consumidor vestiu os dois em toda a árvore (a
+    // auditoria da FASE 0 provou: só fixtures de teste os nomeavam).
+    // O tratamento seguro do mpris:artUrl/Volume MORREU COM ELES — o
+    // dict do Metadata é lido CHAVE POR CHAVE e o campo não pedido é
+    // silêncio no `_` (a lei do parser: campo ausente nunca derruba
+    // o quadro — players de navegador/Stremio/mpv/Spotify vivos).
 }
 
 /// Rede: o botão NUNCA desaparece — estado offline é um estado tipado.
@@ -164,6 +160,29 @@ pub struct NetworkState {
     /// o primeiro IPv4 da conexão ativa (E194 T4 — o tooltip fala o IP)
     #[serde(default)]
     pub ip: Option<String>,
+    /// F24 (1.0-144) — A FOTO DO RÁDIO Wi-Fi (Powered do iwd + a
+    /// Station conectada + o SSID dela): viaja NO QUADRO INTEIRO,
+    /// mesmo quando o CABO vence o juízo — o ícone do MEIO
+    /// SELECIONADO na barra lê DAQUI (a evidência do dump-143: com
+    /// cabo E Wi-Fi vivos ao mesmo tempo, o vencedor era Cabo e o
+    /// glifo do Wi-Fi mentia 'desligado' para um rádio LIGADO e
+    /// conectado — o meio exibido nunca mais herda o estado do
+    /// vencedor). None = sem rádio/sem iwd (a barra não palpite).
+    #[serde(default)]
+    pub wifi: Option<WifiEstado>,
+}
+
+/// F24 (1.0-144) — O ESTADO DO RÁDIO Wi-Fi separado do vencedor do
+/// juízo: `powered` é o net.connman.iwd.Device.Powered DE VERDADE (o
+/// LED da placa — rfkill interno do iwd), `conectado` é a Station
+/// State == "connected" (com o SSID no bolso para o tooltip do dono
+/// ler a rede mesmo com o cabo na mesa).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WifiEstado {
+    pub powered: bool,
+    pub conectado: bool,
+    /// o SSID da rede conectada (None = sem rede conectada)
+    pub ssid: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -186,10 +205,11 @@ pub struct BluetoothState {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GameModeState {
     pub active: bool,
-    /// o jogo nomeado (steam_app_413150 → 'Stardew Valley' quando o papel soube)
-    pub game: Option<String>,
-    /// GPU em performance (o sysfs 3D_FULL_SCREEN devolvido ao sair — Fase 2)
-    pub gpu_performance: bool,
+    // F24 (1.0-144) — OS CAMPOS MORTOS `game`/`gpu_performance` SAÍRAM:
+    // o `game` era o ÚLTIMO fóssil do detector automático de jogos
+    // (morto na 1.0-107 — o modo é interruptor MANUAL, a lei F23) e o
+    // `gpu_performance` era CÓPIA de `active` (nenhuma informação nova
+    // atravessava o fio — a auditoria da FASE 0 nomeou os dois).
     /// F5 (1.0-124) — O PERFIL DE ENERGIA da casa (o scroll do botão de
     /// jogo troca; o governor de CPU e o DPM da GPU nascem DELE quando o
     /// jogo está inativo). serde default = Balanceado: o daemon velho
@@ -348,6 +368,13 @@ pub enum BusReq {
     /// jogo ATIVO sobrepõe até o desligar) e publica o GameMode novo no
     /// MESMO gesto — o tooltip veste o perfil na hora.
     Profile { to: PowerProfile },
+    /// F24 (1.0-144) — O RÁDIO Wi-Fi PELO FIO (o DIREITO do botão de
+    /// rede da barra pede AQUI): Powered = false/true no
+    /// net.connman.iwd.Device DIRETO no D-Bus — o LED da placa apaga
+    /// DE VERDADE (o rfkill interno do iwd), a associação paralela
+    /// morre na hora e o estado volta pelo PropertiesChanged do
+    /// ouvidor (o ícone veste SOZINHO, sem snapshot pedido).
+    WifiRadio { on: bool },
 }
 
 /// Os verbos de mídia (MPRIS) no fio do bus.
@@ -471,6 +498,7 @@ mod tests {
             label: None,
             iface: None,
             ip: None,
+            wifi: None,
         };
         let json = serde_json::to_string(&BusMsg::Network(st)).unwrap();
         assert!(json.contains("offline"));
@@ -480,7 +508,19 @@ mod tests {
         let velho = r#"{"t":"network","kind":"cabo","label":"Cabo"}"#;
         let st: NetworkState = serde_json::from_str(velho).unwrap();
         assert_eq!(st.kind, NetworkKind::Cabo);
-        assert!(st.iface.is_none() && st.ip.is_none(), "o papel de era veste sem a foto");
+        assert!(
+            st.iface.is_none() && st.ip.is_none() && st.wifi.is_none(),
+            "o papel de era veste sem a foto"
+        );
+        // F24 (1.0-144) — O RÁDIO NO QUADRO: a foto do Wi-Fi viaja
+        // INTEIRA mesmo quando o juíz cala (None) e o papel de ERA
+        // segue cruzando — o MEIO SELECIONADO da barra nunca mais
+        // herda o estado do vencedor
+        let com_radio = r#"{"t":"network","kind":"cabo","label":null,"wifi":{"powered":true,"conectado":true,"ssid":"Natalya Dias"}}"#;
+        let st: NetworkState = serde_json::from_str(com_radio).unwrap();
+        let w = st.wifi.expect("a foto do rádio no quadro");
+        assert!(w.powered && w.conectado);
+        assert_eq!(w.ssid.as_deref(), Some("Natalya Dias"));
     }
 
     #[test]
@@ -565,8 +605,6 @@ mod tests {
         // o quadro NOVO: GameMode com perfil Economy
         let msg = BusMsg::GameMode(GameModeState {
             active: false,
-            game: None,
-            gpu_performance: false,
             profile: PowerProfile::Economy,
         });
         let json = serde_json::to_string(&msg).unwrap();
@@ -577,6 +615,8 @@ mod tests {
 
         // o papel de ERA (sem o campo profile) segue parseando — o
         // default Balanceado carrega o daemon velho cruzando o fio novo
+        // F24 — o papel de ERA (campos mortos de F23) segue parseando:
+        // serde ignora o desconhecido (o fio lento nas duas direções)
         let velho = r#"{"t":"game_mode","active":true,"game":null,"gpu_performance":true}"#;
         let era: BusMsg = serde_json::from_str(velho).unwrap();
         let BusMsg::GameMode(gm) = era else { panic!("era") };
@@ -606,8 +646,6 @@ mod tests {
             length_us: 200_000_000,
             can_previous: Some(false),
             can_next: Some(true),
-            volume: None,
-            art_url: None,
         };
         let json = serde_json::to_string(&BusMsg::Media(m)).unwrap();
         let back: BusMsg = serde_json::from_str(&json).unwrap();
@@ -620,8 +658,6 @@ mod tests {
             length_us: 200_000_000,
             can_previous: Some(false),
             can_next: Some(true),
-            volume: None,
-            art_url: None,
         }));
         // o papel de ERA (sem os controles) segue cruzando o fio: None
         let velho = r#"{"t":"media","player":"org.mpris.MediaPlayer2.firefox","title":"Faixa 1","artist":null,"playing":true,"position_us":0,"length_us":0}"#;

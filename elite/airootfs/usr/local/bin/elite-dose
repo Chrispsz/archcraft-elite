@@ -704,6 +704,36 @@ adota_lojas() {
             ulog "lojas: $nome não instalou agora (rc=$_flat_rc, stderr: $(printf '%s' "$_flat_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort, nunca bloqueia"
         fi
     done
+    # F24 (1.0-144) — O RENDER GL DENTRO DO SANDBOX DO GEAR LEVER (a
+    # evidência do rig 1.0-143: o gearlever FLATPAK 4.6.2 segfaultou 2×
+    # no caminho do frame-clock do GTK4 sob Wayland com a libglycin
+    # carregada; o .desktop de env GSK_RENDERER=gl da casa PERDIA a
+    # corrida do desktop-id para o export de usuário do flatpak — E
+    # mesmo vencendo o env do host NÃO atravessa a fronteira do
+    # sandbox). A chave nativa `flatpak override --user` grava a
+    # variável NA instalação do usuário: o sandbox nasce com o render
+    # GL clássico. O app AUSENTE = pulo honesto (o guard do flatpak
+    # info decide); a recusa = best-effort de sempre (a loja NUNCA
+    # bloqueia a dose); idempotente por natureza (o override
+    # regravando a mesma chave é no-op). O .desktop da casa segue
+    # dono do binário DE PACOTE — as duas curas não brigam.
+    local gl_uid gl_home
+    while read -r gl_uid _; do
+        [ -n "$gl_uid" ] || continue
+        [ "$gl_uid" -ge 1000 ] 2>/dev/null || continue
+        gl_home="$(getent passwd "$gl_uid" 2>/dev/null | cut -d: -f6)"
+        [ -n "$gl_home" ] && [ -d "$gl_home" ] || continue
+        if runuser -u "#$gl_uid" -- env HOME="$gl_home" \
+                flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
+            if runuser -u "#$gl_uid" -- env HOME="$gl_home" \
+                    flatpak override --user --env=GSK_RENDERER=gl \
+                    it.mijorus.gearlever >/dev/null 2>&1; then
+                ulog "lojas: gearlever com GSK_RENDERER=gl DENTRO do sandbox do uid $gl_uid (o SIGSEGV do dump morre na fronteira certa — o .desktop da casa segue dono do binário de pacote)"
+            else
+                ulog "lojas: o override do gearlever do uid $gl_uid recusou — best-effort, a próxima dose re-tenta"
+            fi
+        fi
+    done < <(loginctl list-users --no-legend 2>/dev/null || true)
     # E128 — O OKULAR SAI DO SISTEMA (idempotente; a ordem do dono de
     # 2026-11-20: apenas Papers + Bazaar moram na casa). O --unused depois
     # leva os runtimes que SÓ o okular puxava (o Qt do Flathub inteiro,

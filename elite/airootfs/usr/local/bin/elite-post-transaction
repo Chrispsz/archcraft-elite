@@ -655,6 +655,42 @@ if [ -e /var/lib/pacman/db.lck ]; then
     tlog "debloat F1: db.lck ainda preso após 120s — o worker sai sem tocar (a próxima transação re-tenta)"
     exit 0
 fi
+# F24 (1.0-144) — O PACMAN DE REMOÇÃO COM PAPEL DE VERDADE (a evidência
+#    do rig 1.0-143: o worker DESPACHAVA, rodava o pacman -Rns dos
+#    fósseis e ZERO entradas [ALPM] seguiam no pacman.log — a remoção
+#    morria CALADA: o stderr ia pro /dev/null, o rc não tinha nome no
+#    papel e a transação de hook JAMAIS pode rodar pacman DENTRO do
+#    lock de outra transação (a prova do dump-119 — a lei de projeto
+#    do worker desacoplado). A régua nova: CADA pacman -Rns sai com o
+#    rc E o rabo do stderr gravados no papel; e se o db.lck VOLTOU a
+#    existir no meio da tentativa (outra transação acordou no mesmo
+#    instante — o craft-update do dono, o worker de dose passada), o
+#    gesto é sono curto + re-tenta (5 passos de 5s, teto 25s): a
+#    remoção espera a fronteira abrir, NUNCA força o banco — o minimal
+#    robusto: esperar aqui dentro veste na MESMA corrida; o lock que
+#    não abre em 25s é nomeado e a PRÓXIMA transação re-tenta).
+deb_pacman_rns() { # $@ = alvos → rc 0 = removidos (o papel fala o resto)
+    _dp_tenta=0
+    while :; do
+        _dp_err="$(mktemp /run/elite-debloat.XXXXXX 2>/dev/null)" || _dp_err=""
+        _dp_rc=0
+        pacman -Rns --noconfirm "$@" >/dev/null 2>"${_dp_err:-/dev/null}" || _dp_rc=$?
+        _dp_rabo=""
+        if [ -n "$_dp_err" ]; then
+            _dp_rabo="$(tail -c 200 "$_dp_err" 2>/dev/null | tr '\n' ';')"
+            rm -f "$_dp_err" 2>/dev/null
+        fi
+        [ "$_dp_rc" = 0 ] && return 0
+        if [ -e /var/lib/pacman/db.lck ] && [ "$_dp_tenta" -lt 5 ]; then
+            tlog "debloat F24: pacman -Rns rc=$_dp_rc com o db.lck PRESO (transação alheia acordou no meio?) — 5s de sono e re-tenta (a remoção NUNCA corre dentro do lock de outro pacman; tentativa $((_dp_tenta + 1)) de 5)"
+            sleep 5
+            _dp_tenta=$((_dp_tenta + 1))
+            continue
+        fi
+        tlog "debloat F24: pacman -Rns rc=$_dp_rc (alvos: $*)${_dp_rabo:+ · stderr: $_dp_rabo}"
+        return "$_dp_rc"
+    done
+}
 # 2. A REMOÇÃO — UMA invocação atômica com o banco LIVRE (o juiz de
 #    dependentes é o pacman de sempre: recusa = os alvos FICAM, com voz
 #    no papel — a casa nunca força)
@@ -663,13 +699,13 @@ fi
 #    no chão em toda dose; agora cada alvo é julgado SOZINHO — os
 #    livres saem na hora, o preso fica com o nome no papel)
 if [ "$#" -gt 0 ]; then
-    if pacman -Rns --noconfirm "$@" >/dev/null 2>&1; then
+    if deb_pacman_rns "$@"; then
         tlog "debloat F1: REMOVIDO fora do processo ALPM (invocação única atômica, db.lck livre): $*"
     else
         tlog "debloat F1: a invocação COMBINADA foi RECUSADA (dependente vivo no db?) — o fallback 1-a-1 julga cada alvo sozinho: $*"
         _w_ficaram=""
         for _w_a in "$@"; do
-            if pacman -Rns --noconfirm "$_w_a" >/dev/null 2>&1; then
+            if deb_pacman_rns "$_w_a"; then
                 tlog "debloat F1: REMOVIDO no fallback 1-a-1 (db.lck livre): $_w_a"
             else
                 _w_ficaram="$_w_ficaram $_w_a"
@@ -697,7 +733,7 @@ if [ -n "$_orf_q" ]; then
     _orf_lista="$(printf '%s\n' "$_orf_q" | tr '\n' ' ')"
     _orf_lista="${_orf_lista% }"
     tlog "debloat F11: órfãos no chão (pacman -Qdtq): $_orf_lista"
-    if pacman -Rns --noconfirm $_orf_lista >/dev/null 2>&1; then
+    if deb_pacman_rns $_orf_lista; then
         tlog "debloat F11: órfãos REMOVIDOS (pacman -Qdtq vazio depois da varredura): $_orf_lista"
     else
         tlog "debloat F11: a remoção dos órfãos foi RECUSADA pelo pacman (dependente vivo no db? — ficam, a casa nunca força): $_orf_lista"
@@ -733,6 +769,12 @@ EODEB
             chmod 755 /run/elite-debloat-worker.sh 2>/dev/null || _deb_spawn=0
         fi
         if [ "$_deb_spawn" = 1 ]; then
+            # F24 — O COLAR DO UNIT DE ERA: um elite-debloat.service em
+            # FAILED de dose passada recusa o systemd-run NOVO pelo
+            # MESMO nome (a prova da rigidez: --collect só colhe o que
+            # JÁ morreu; o reset-failed limpa o cemitério ANTES da
+            # despachada — no-op honesto quando nada jaz)
+            systemctl reset-failed elite-debloat.service >/dev/null 2>&1 || true
             if systemd-run --unit=elite-debloat --collect \
                     /run/elite-debloat-worker.sh $_deb_alvos >/dev/null 2>&1; then
                 tlog "debloat F1: worker elite-debloat DESPACHADO fora do processo ALPM (alvos:${_deb_alvos:- nenhum} · firefox:$_ff_falta · iwgtk:$_iw_falta — espera o db.lck sumir, invocação única atômica)"

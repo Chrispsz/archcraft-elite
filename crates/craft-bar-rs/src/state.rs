@@ -46,7 +46,7 @@
 
 use std::path::Path;
 
-use elite_core::{MediaState, PowerProfile};
+use elite_core::{MediaState, PowerProfile, WifiEstado};
 
 // ── O BUS 2.0 (os estados que o daemon publica — o juízo de VESTIR) ────
 
@@ -399,24 +399,40 @@ pub fn modo_preferido(e: EstadoRede) -> NetMode {
 /// palavra: exibir SEMPRE o ícone correspondente ao meio selecionado —
 /// Cabo quando `ethernet`, Wi-Fi quando `wifi`; o aceso/opaco veste
 /// pela classe CSS, o glifo é do MEIO).
-pub fn icone_rede_modo(m: NetMode, e: EstadoRede) -> &'static str {
+pub fn icone_rede_modo(
+    m: NetMode,
+    e: EstadoRede,
+    wifi: Option<&WifiEstado>,
+) -> &'static str {
     match m {
         NetMode::Cabo => "network-wired-symbolic",
-        NetMode::Wifi => match e {
-            EstadoRede::Wifi => "network-wireless-signal-excellent-symbolic",
-            _ => "network-wireless-offline-symbolic",
-        },
+        NetMode::Wifi => {
+            // F24 (1.0-144) — A CONEXÃO DO RÁDIO, NÃO DO VENCEDOR: com o
+            // cabo E o Wi-Fi vivos, o juízo coroava o Cabo e o glifo do
+            // meio Wi-Fi mentia 'offline' para um rádio conectado (a
+            // evidência do dump-143). A FOTO do rádio (Powered +
+            // Station) manda; SEM foto (daemon de era) o estado do
+            // vencedor veste — a tolerância de sempre do fio
+            let conectado = wifi.map(|w| w.conectado).unwrap_or(e == EstadoRede::Wifi);
+            if conectado {
+                "network-wireless-signal-excellent-symbolic"
+            } else {
+                "network-wireless-offline-symbolic"
+            }
+        }
     }
 }
 
 /// E195-b T1 — o meio selecionado está VIVO no estado do fio? (Cabo
 /// vivo = aceso em branco; o contrário = opaco/apagado — a classe CSS
 /// decide a luz, este juízo decide QUAL).
-pub fn modo_vivo(m: NetMode, e: EstadoRede) -> bool {
-    matches!(
-        (m, e),
-        (NetMode::Cabo, EstadoRede::Cabo) | (NetMode::Wifi, EstadoRede::Wifi)
-    )
+pub fn modo_vivo(m: NetMode, e: EstadoRede, wifi: Option<&WifiEstado>) -> bool {
+    match m {
+        NetMode::Cabo => e == EstadoRede::Cabo,
+        // F24 — o meio Wi-Fi acende pela FOTO do rádio (a station
+        // conectada de verdade, nunca o vencedor do assento)
+        NetMode::Wifi => wifi.map(|w| w.conectado).unwrap_or(e == EstadoRede::Wifi),
+    }
 }
 
 // ── E200 F2 — OS PARSERS DO connmanctl MORRERAM COM O CONNMAN (a rede ──
@@ -453,7 +469,7 @@ pub fn tooltip_rede(
         Some(false) => " · Wi-Fi DESLIGADO",
         None => "",
     };
-    let mapa = "clique: gerenciar · direito: ligar/desligar o meio · scroll: trocar cabo/Wi-Fi";
+    let mapa = "clique: gerenciar · direito: ligar/desligar o rádio Wi-Fi · scroll: trocar cabo/Wi-Fi";
     let foto_limpa = match (iface, ip) {
         (Some(i), Some(p)) => format!("{i} · {p}"),
         (Some(i), None) => i.to_string(),
@@ -548,37 +564,19 @@ pub fn tooltip_jogo(ativa: bool, perfil: PowerProfile) -> String {
     }
 }
 
-/// F4 — O ALVO DO CLIQUE DIREITO DA REDE (função PURA, a porta dos
-/// testes): a interface ATIVA manda — conectado pelo CABO o direito
-/// DERRUBA o fio (`networkctl down`), conectado pelo WI-FI desliga O
-/// RÁDIO (`iwctl … Powered off`); SEM rede nenhuma o direito LIGA o
-/// meio SELECIONADO (`net-mode` — a preferência persistida do dono
-/// decide qual interface acorda). A ambiguidade de era morre aqui: o
-/// alvo era o MEIO SELECIONADO (não o CONECTADO) e o gesto ligava um
-/// rádio já ligado — 'nada acontecia' na prática do rig do dump-122,
-/// com o toast jurando Wi-Fi ativado.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AlvoDireito {
-    /// conectado pelo fio: o LINK desce (`networkctl down`).
-    DerrubarCabo,
-    /// conectado pelo rádio: o RÁDIO desliga (`iwctl … Powered off`).
-    DerrubarRadio,
-    /// sem rede e meio selecionado = cabo: o LINK sobe (`networkctl up`).
-    LigarCabo,
-    /// sem rede e meio selecionado = Wi-Fi: o RÁDIO acorda (`iwctl … on`).
-    LigarRadio,
-}
-
-/// F4 — o juízo puro do alvo (ver [`AlvoDireito`]).
-pub fn alvo_do_direito(modo: NetMode, rede: EstadoRede) -> AlvoDireito {
-    match rede {
-        EstadoRede::Cabo => AlvoDireito::DerrubarCabo,
-        EstadoRede::Wifi => AlvoDireito::DerrubarRadio,
-        EstadoRede::Desligado => match modo {
-            NetMode::Cabo => AlvoDireito::LigarCabo,
-            NetMode::Wifi => AlvoDireito::LigarRadio,
-        },
-    }
+/// F24 (1.0-144) — O ALVO DO DIREITO É SEMPRE O RÁDIO Wi-Fi (função
+/// PURA, a porta dos testes): a diretriz da missão separa os gestos —
+/// o SCROLL alterna APENAS qual meio é EXIBIDO (nunca toca no
+/// adaptador), o DIREITO alterna O RÁDIO DE VERDADE (Powered do iwd
+/// pelo D-Bus: o LED da placa apaga, a associação paralela morre — o
+/// dono no cabo opera limpo). O alvo nasce do `Powered` REAL lido do
+/// quadro: `Some(true)` = ligado → o verbo DESLIGA; `Some(false)` ou
+/// `None` (desligado ou calado) → LIGA (o pedido do dono acorda o que
+/// dorme — o silêncio nunca bloqueia o gesto). O alvo de era (a
+/// interface ATIVA: derrubar o CABO com `networkctl down`) saiu com o
+/// gesto de era — o fio físico se desliga na tomada.
+pub fn alvo_radio(radio: Option<bool>) -> bool {
+    !radio.unwrap_or(false)
 }
 
 // ── O JSON MÍNIMO da família (game) ──────────────────────
@@ -840,18 +838,13 @@ mod tests {
     }
 
     #[test]
-    fn f4_o_direito_da_rede_alveja_a_interface_ativa() {
-        // conectado pelo CABO: o LINK desce (networkctl down) — mesmo com
-        // o meio SELECIONADO sendo Wi-Fi (a ambiguidade de era ligava o
-        // rádio já ligado e 'nada acontecia' no rig do dump-122)
-        assert_eq!(alvo_do_direito(NetMode::Wifi, EstadoRede::Cabo), AlvoDireito::DerrubarCabo);
-        assert_eq!(alvo_do_direito(NetMode::Cabo, EstadoRede::Cabo), AlvoDireito::DerrubarCabo);
-        // conectado pelo WI-FI: o RÁDIO desliga (iwctl Powered off)
-        assert_eq!(alvo_do_direito(NetMode::Cabo, EstadoRede::Wifi), AlvoDireito::DerrubarRadio);
-        assert_eq!(alvo_do_direito(NetMode::Wifi, EstadoRede::Wifi), AlvoDireito::DerrubarRadio);
-        // SEM rede: o direito LIGA o meio SELECIONADO (net-mode decide)
-        assert_eq!(alvo_do_direito(NetMode::Cabo, EstadoRede::Desligado), AlvoDireito::LigarCabo);
-        assert_eq!(alvo_do_direito(NetMode::Wifi, EstadoRede::Desligado), AlvoDireito::LigarRadio);
+    fn f24_o_direito_da_rede_alveja_o_radio_de_verdade() {
+        // F24 — o alvo do DIREITO é o RÁDIO (Powered real): ligado →
+        // desliga; desligado OU calado → liga (o gesto nunca morre no
+        // silêncio — o dono que pede acorda o que dorme)
+        assert!(!alvo_radio(Some(true)), "rádio ligado → o verbo DESLIGA");
+        assert!(alvo_radio(Some(false)), "rádio desligado → o verbo LIGA");
+        assert!(alvo_radio(None), "calado (sem foto) → o verbo LIGA");
     }
 
     #[test]
@@ -880,24 +873,56 @@ mod tests {
         assert_eq!(modo_preferido(EstadoRede::Desligado), NetMode::Wifi);
     }
 
+    fn wifi_estado(powered: bool, conectado: bool) -> WifiEstado {
+        WifiEstado { powered, conectado, ssid: None }
+    }
+
     #[test]
     fn e195b_o_icone_e_do_meio_selecionado() {
         // a diretriz palavra por palavra: o glifo veste o MEIO, nunca o
         // estado do OUTRO (cabo selecionado = glifo de fio, sempre)
-        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Cabo), "network-wired-symbolic");
-        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Wifi), "network-wired-symbolic");
-        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Desligado), "network-wired-symbolic");
-        // wifi selecionado: sinal quando vivo, offline quando não
+        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Cabo, None), "network-wired-symbolic");
+        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Wifi, None), "network-wired-symbolic");
+        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Desligado, None), "network-wired-symbolic");
+        // wifi selecionado: sinal quando vivo, offline quando não (SEM
+        // foto do rádio: o estado do vencedor veste — a tolerância)
         assert_eq!(
-            icone_rede_modo(NetMode::Wifi, EstadoRede::Wifi),
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Wifi, None),
             "network-wireless-signal-excellent-symbolic"
         );
         assert_eq!(
-            icone_rede_modo(NetMode::Wifi, EstadoRede::Desligado),
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Desligado, None),
             "network-wireless-offline-symbolic"
         );
         assert_eq!(
-            icone_rede_modo(NetMode::Wifi, EstadoRede::Cabo),
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Cabo, None),
+            "network-wireless-offline-symbolic"
+        );
+    }
+
+    #[test]
+    fn f24_o_icone_do_meio_wifi_le_a_foto_do_radio_nao_o_vencedor() {
+        // A EVIDÊNCIA do dump-143: cabo E Wi-Fi conectados — o vencedor
+        // Cabo deixava o glifo Wi-Fi mentindo 'offline'. A FOTO do rádio
+        // manda: conectado de verdade acende o sinal MESMO com o cabo
+        // vencendo o assento do juízo
+        let vivo = wifi_estado(true, true);
+        assert_eq!(
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Cabo, Some(&vivo)),
+            "network-wireless-signal-excellent-symbolic",
+            "o rádio conectado acende — o vencedor Cabo não mente mais"
+        );
+        // rádio LIGADO sem conexão: offline honesto (não é 'desligado')
+        let solto = wifi_estado(true, false);
+        assert_eq!(
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Cabo, Some(&solto)),
+            "network-wireless-offline-symbolic"
+        );
+        // rádio DESLIGADO: offline do mesmo jeito (o tooltip fala a
+        // diferença — o glifo da casa tem DUAS luzes, o texto as TRÊS)
+        let apagado = wifi_estado(false, false);
+        assert_eq!(
+            icone_rede_modo(NetMode::Wifi, EstadoRede::Desligado, Some(&apagado)),
             "network-wireless-offline-symbolic"
         );
     }
@@ -907,12 +932,18 @@ mod tests {
         // aceso em branco quando o meio SELECIONADO está conectado;
         // opaco quando desconectado ou desligado (o outro meio vivo
         // NÃO acende o assento do meio escolhido)
-        assert!(modo_vivo(NetMode::Cabo, EstadoRede::Cabo));
-        assert!(modo_vivo(NetMode::Wifi, EstadoRede::Wifi));
-        assert!(!modo_vivo(NetMode::Cabo, EstadoRede::Wifi));
-        assert!(!modo_vivo(NetMode::Cabo, EstadoRede::Desligado));
-        assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Cabo));
-        assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Desligado));
+        assert!(modo_vivo(NetMode::Cabo, EstadoRede::Cabo, None));
+        assert!(modo_vivo(NetMode::Wifi, EstadoRede::Wifi, None));
+        assert!(!modo_vivo(NetMode::Cabo, EstadoRede::Wifi, None));
+        assert!(!modo_vivo(NetMode::Cabo, EstadoRede::Desligado, None));
+        assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Cabo, None));
+        assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Desligado, None));
+        // F24 — a luz do meio Wi-Fi vem da FOTO do rádio: conectado de
+        // verdade acende MESMO com o cabo vencendo o assento
+        let vivo = WifiEstado { powered: true, conectado: true, ssid: None };
+        assert!(modo_vivo(NetMode::Wifi, EstadoRede::Cabo, Some(&vivo)));
+        let solto = WifiEstado { powered: true, conectado: false, ssid: None };
+        assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Cabo, Some(&solto)));
     }
 
     // ── E195-b T2 — A SIMETRIA DE 3 GESTOS (bluetooth/jogo) ─────────
@@ -1163,8 +1194,6 @@ mod tests {
             length_us: 213_000_000,
             can_previous: Some(true),
             can_next: Some(true),
-            volume: None,
-            art_url: None,
         };
         let pill = media_pill(&m).unwrap();
         assert_eq!(pill.tempo.as_deref(), Some("1:23 / 3:33"));
@@ -1214,7 +1243,7 @@ mod tests {
             title: Some("Stardew OST".into()),
             artist: Some("ConcernedApe".into()),
             playing: true,
-         position_us: 0, length_us: 0, can_previous: Some(true), can_next: Some(true), volume: None, art_url: None };
+         position_us: 0, length_us: 0, can_previous: Some(true), can_next: Some(true) };
         let pill = media_pill(&m).unwrap();
         // 1.0-109 §2.2 — a ordem é "Título — Artista" e o ícone é a AÇÃO
         assert_eq!(pill.texto, "Stardew OST — ConcernedApe");
@@ -1232,7 +1261,7 @@ mod tests {
         assert_eq!(pill2.icone, "media-playback-start-symbolic");
         assert!(pill2.tooltip.contains("Firefox · Pausado"));
         // sem mídia: o pill NÃO NASCE (o botão sai da barra)
-        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None };
+        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None };
         assert!(media_pill(&vazio).is_none());
         // o texto é truncado em 34 (E195 T5); o tooltip guarda o INTEIRO
         let longo = MediaState {
@@ -1240,7 +1269,7 @@ mod tests {
             title: Some("Uma música muito comprida cujo nome não cabe na barra de jeito nenhum".into()),
             artist: None,
             playing: true,
-         position_us: 0, length_us: 0, can_previous: None, can_next: None, volume: None, art_url: None };
+         position_us: 0, length_us: 0, can_previous: None, can_next: None };
         let pill3 = media_pill(&longo).unwrap();
         assert!(pill3.texto.chars().count() <= 34, "pill largo: {:?}", pill3.texto);
         assert!(pill3.tooltip.contains("de jeito nenhum"));

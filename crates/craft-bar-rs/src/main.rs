@@ -5,12 +5,13 @@
 // ELITE · craft-bar-rs — main.rs (E140). A TOP BAR nativa da casa:
 // a aposentadoria do waybar (a ordem do dono, dossiê 1.0-80→1.0-88 —
 // "100% Rust Nativo na Interface Própria"). Um binário, GTK4 +
-// gtk4-layer-shell, falando wpctl/connmanctl/bluetoothctl pelos filhos
-// curtos que a casa já tem e ouvindo o elite-daemon pelos sinais
-// SIGRTMIN+8 (o modo de jogo acende por EVENTO, nunca por polling
-// dos 3s da era waybar) e pelo FIO do bus.sock (mídia, jogo e
-// bluetooth — 1.0-106: o Powered do BlueZ chega consultado no
-// arranque do daemon).
+// gtk4-layer-shell, o wpctl/bluetoothctl pelos filhos curtos que a
+// casa já tem e TODO o estado vivo pelo FIO do bus.sock (mídia, jogo,
+// bluetooth, rede — o ouvidor D-Bus do elite-daemona publica por
+// EVENTO, nunca por polling; o SIGRTMIN+8 de era segue sepultado com
+// o detector automático de jogos — o pill acende pelo GameMode do
+// bus; o ConnMan aposentou com o wpa_supplicant — a rede é iwd +
+// networkd, E200).
 //
 // A ARQUITETURA (a lei do degrau — ver Cargo.toml):
 //   · state.rs — o NÚCLEO PURO (datas pt_BR, parsers, glifos,
@@ -33,16 +34,19 @@
 //     (pwvucontrol) no rodapé; direito = pwvucontrol; scroll = volume;
 //   · REDE PERSISTENTE: o botão NÃO EXISTE a estado "sumido" — Cabo /
 //     Wi-Fi / Desligado têm ÍCONE GTK e tooltip SEMPRE; esquerdo e meio
-//     abrem a PORTA ÚNICA elite-abre-rede (E195-b: connman-gtk presente
-//     abre ELE, a queda honesta veste o connmanctl OFICIAL no foot) e
-//     o direito alterna o MEIO SELECIONADO (Wi-Fi liga/desliga o RÁDIO,
-//     cabo conecta/desconecta o SERVIÇO do fio — E195-b T1);
+//     abrem a PORTA ÚNICA elite-abre-rede (E200: iwgtk presente abre
+//     ELE, a queda honesta veste o iwctl OFICIAL no foot); o SCROLL
+//     troca APENAS o MEIO EXIBIDO (net-mode persistido — nunca toca
+//     no adaptador) e o DIREITO alterna o RÁDIO Wi-Fi DE VERDADE
+//     (F24: Powered do iwd pelo verbo do bus — o LED da placa apaga);
+//     o ícone do meio Wi-Fi lê a FOTO DO RÁDIO do quadro, nunca o
+//     vencedor do juízo (a cura do 'desligado' mentiroso do dump-143);
 //   · BLUETOOTH (E147 — o painel que RESPONDE): esquerdo abre o painel
 //     com o Switch do power e conectar/desconectar a um clique pelo
 //     bluetoothctl; direito o blueman-manager (que o elite-clean NÃO
 //     remove mais — o conflito estrutural morreu);
-//   · MODO DE JOGO: pill que acende no SIGRTMIN+8 do elite-daemon (o
-//     mesmo contrato da era waybar — o daemon avisa, a barra acende);
+//   · MODO DE JOGO: pill que acende pelo GameMode do bus.sock (o
+//     daemon publica por EVENTO — o contrato de sempre, sem sinal);
 //   · PLAYER: o MPRIS PELO FIO DO BUS (o PropertiesChanged do daemon);
 //   · SESSÃO: o cardápio na JANELA DE CAMADA Overlay (1.0-109 §2.1:
 //     SEMPRE acima da gaveta — o popover de era era FILHO da superfície
@@ -78,7 +82,7 @@ use std::path::PathBuf;
 /// vestido — as frentes 15/16 esqueceram de vestir a versão do corpo;
 /// o banner é a IDENTIDADE da dose no bars.log, o papel de diagnóstico
 /// lê ele — nunca mais o rig jurando a frente errada).
-pub const VERSION: &str = "1.0.143";
+pub const VERSION: &str = "1.0.144";
 
 // ── os caminhos da casa (os MESMOS lugares da família elite/) ──────────
 
@@ -192,7 +196,6 @@ fn main() {
              \x20    bateria: o resumo (quando existe)\n\
              \x20  · os ícones são SÓ nomes de ícone GTK — NUNCA mais glifo Nerd\n\
              \x20    quebrado (o '\\uf085' foi a evidência do dono)\n\
-             \x20  SIGRTMIN+8: pill do modo de jogo (o elite-daemon avisa) ·\n\
              \x20  SIGUSR2: relê o bar.css. Chamada pelo elite-daemon session;\n\
              \x20  rodar na mão nasce barra duplicada (lei E30)."
         );
