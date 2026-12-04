@@ -1751,36 +1751,17 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     }
     // F5 — o relógio da prensa longa nasce NO press do botão 1
     if eh_pin {
-        let st = st.clone();
-        let btn_prensa = btn.clone();
-        let arrastando = arrastando.clone();
-        let relogio = relogio_arraste.clone();
-        gesture.connect_pressed(move |g, _n, _x, _y| {
-            if g.current_button() != 1 {
-                return; // a prensa longa é do ESQUERDO (o direito é menu)
-            }
-            if st.borrow().arrasto_ativo.get() {
-                return; // já em modo de arraste — nada a armar
-            }
-            let st = st.clone();
-            let btn_prensa = btn_prensa.clone();
-            let arrastando = arrastando.clone();
-            let sid = glib::timeout_add_local_once(
-                Duration::from_millis(ARRASTE_ARMA_MS),
-                move || {
-                    arrastando.set(true);
-                    entra_no_arraste(&st, &btn_prensa);
-                },
-            );
-            relogio.set(Some(sid));
-        });
-        // F5 → F20 — O ARMAR POR MOVIMENTO (o limiar de 6px do gesto de
+        // F20 — O ARMAR POR MOVIMENTO (o limiar de 6px do gesto de
         // arraste: com o botão 1 SEGURADO, mover ≥6px ARMA o modo NA
         // HORA — a prensa longa de 250ms é o caminho ALTERNATIVO para
         // quem segura parado; a espera de 1.6s de era cansava a mão e
         // o dono soltava antes). O motion de rastreio vê tudo durante
         // o grab implícito do clique — o MESMO fio que alimenta o
-        // juízo de slot ao vivo (arraste_move).
+        // juízo de slot ao vivo (arraste_move). O bloco mora ANTES do
+        // relógio da prensa: os clones de `st`/`arrastando` têm que
+        // nascer ANTES de os originais vestirem o closure da prensa
+        // (a lição E0382 da run do Canal — o valor movido não se
+        // clona depois do move).
         {
             let st = st.clone();
             let btn_move = btn.clone();
@@ -1818,6 +1799,29 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
             });
             btn.add_controller(rastreio_btn);
         }
+        let st = st.clone();
+        let btn_prensa = btn.clone();
+        let arrastando = arrastando.clone();
+        let relogio = relogio_arraste.clone();
+        gesture.connect_pressed(move |g, _n, _x, _y| {
+            if g.current_button() != 1 {
+                return; // a prensa longa é do ESQUERDO (o direito é menu)
+            }
+            if st.borrow().arrasto_ativo.get() {
+                return; // já em modo de arraste — nada a armar
+            }
+            let st = st.clone();
+            let btn_prensa = btn_prensa.clone();
+            let arrastando = arrastando.clone();
+            let sid = glib::timeout_add_local_once(
+                Duration::from_millis(ARRASTE_ARMA_MS),
+                move || {
+                    arrastando.set(true);
+                    entra_no_arraste(&st, &btn_prensa);
+                },
+            );
+            relogio.set(Some(sid));
+        });
     }
     {
         let st = st.clone();
