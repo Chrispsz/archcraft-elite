@@ -1,0 +1,26 @@
+# ── O MOLDE DA MENSAGEM (a lei §6.1 do AGENTS.md — o commit PURO) ──────────
+# NENHUM commit do repo carrega linha 'Co-Authored-By:' (nem
+# 'Co-authored-by:') — o autor do commit é o mantenedor da casa, ponto
+# final. Trailer de co-autoria enterrado em mensagem é ruído de
+# ferramenta que NÃO faz parte da autoria real e polui o git log que a
+# auditoria E33 lê. A suíte porteira CONTRATA a lei (20-estatica.sh:
+# grep nos N commits recentes; trailer = porteira VERMELHA).
+# A cura de um commit contaminado: 'git commit --amend' retirando a
+# linha ANTES do push (depois disso o commit fica — nunca force push,
+# a lei L4).
+#
+# A ESTRUTURA DA CASA (linhas abaixo são o molde — apague os comentários):
+#
+#   <frente/área>: <verbo no presente> — o que vestiu e a PROVA (a
+#                   evidência que motivou; E33: o papel nunca mente)
+#
+#   · gesto 1 (o porquê em uma linha — a evidência nomeada)
+#   · gesto 2 …
+#
+#   porteira: <N> testes · <falhas> · GO — pkgrel <x>→<y> (lei E41)
+#
+# LEIS que toda mensagem veste:
+#   · E33 — a mensagem diz o que o diff FEZ, nunca o que ele promete
+#   · E41 — mudou conteúdo do pacote, o pkgrel sobe NO MESMO commit
+#   · L6  — dia sem trabalho honesto = commit de diário, não de enfeite
+#   · L4  — nunca tag, nunca force push, nunca release direto da mesa

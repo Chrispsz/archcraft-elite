@@ -239,7 +239,7 @@ do_set() { # $1 = enabled|disabled — A MARRETA LEGADA (família 0x0c0x inteira
 case "${1:-status}" in
     apply)
         [ "$TEST_MODE" -eq 1 ] || [ "$(id -u)" -eq 0 ] || { printf '%s: aplicar a política precisa root (sudo %s apply)\n' "$PROG" "$PROG" >&2; exit 1; }
-        printf 'Aplicando a política do despertar (1.0-107.2 — todo USB dorme; despertar só na mão do dono: power/sleep/PS2K/LID):\n'
+        printf 'Aplicando a política do despertar (1.0-108 — a LEI PURA: todo USB dorme e todo *enabled fora da allowlist desarma; despertar só na mão do dono: power/sleep/PS2K/LID):\n'
         do_apply
         ;;
     usb-apply)

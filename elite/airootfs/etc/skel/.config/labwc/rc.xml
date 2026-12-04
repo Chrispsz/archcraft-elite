@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.5) · E123 (entregue por craft-rice)
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.6) · E123 (entregue por craft-rice)
 
   ══════════════════════════════════════════════════════════════════════════
   DERIVADO DO ARQUIVO OFICIAL DO CRIADOR DO ARCHCRAFT
@@ -12,40 +12,41 @@
   Adotado do criador (archcraft-openbox rc.xml):
     · Fonte JetBrainsMono NF 9 (ActiveWindow Bold / InactiveWindow Normal)
     · W-space → root-menu · C-A-space → launcher (no lugar do app-menu dele)
-    · C-A-t → terminal (alias) · W-Return → terminal (foot no lugar de alacritty)
-    · W-w → navegador (firefox em 1º, de repo oficial, E199 F1)
-    · W-b mantido como alias do navegador
-    · 1.0-105 — W-f → ToggleFullscreen do compositor · C-A-f → arquivos
-      (Thunar, v1.5: FM padrão xdg-mime)
-    · W-e → editor (gnome-text-editor, E136 — o nano FICA no terminal:
-      EDITOR/git; o fóssil "nano no foot" aqui jurava o que o bind
-      abaixo já não fazia — F17 alinha o papel com a carne)
-    · W-q e W-c → fechar (o criador usa ambos) · A-F4 · W-i / A-F5 → minimizar
-    · W-m / A-F10 → maximizar · A-F11 → fullscreen (fullscreen do criador!)
-    · 1.0-105 — W-f / A-Return / A-F11 → ToggleFullscreen DO COMPOSITOR
-      (a ordem do dono dos jogos Proton/XWayland: com o
-      ignoreConfigureRequest=yes o jogo X11 NÃO se dimensiona sozinho — o
-      fullscreen REAL é do compositor; o A-Return é o clássico Alt+Enter
-      dos jogos); o Thunar (gerenciador de arquivos) muda para C-A-f
-    · W-←/→/↑/↓ → snap em metades (mesma semântica do snap MoveResizeTo dele)
+    · W-Return → terminal (foot no lugar de alacritty; o alias C-A-t de
+      criador saiu na F16.2 — um destino, um atalho)
+    · W-w → navegador (firefox em 1º, de repo oficial, E199 F1; o alias
+      W-b de criador saiu na F16.2)
+    · F16.2 — W-e → gerenciador de arquivos (Thunar, o FM padrão
+      xdg-mime) · C-A-e → editor (gnome-text-editor, E136 — o nano FICA
+      no terminal: EDITOR/git)
+    · W-q e A-F4 → fechar (F16.2: o alias W-c de criador saiu) ·
+      W-i → minimizar (o alias A-F5 saiu)
+    · F16.2 — W-Up e W-m → ToggleMaximize · W-f e F11 →
+      ToggleFullscreen DO COMPOSITOR (a ordem do dono dos jogos
+      Proton/XWayland: com o ignoreConfigureRequest=yes o jogo X11 NÃO
+      se dimensiona sozinho — o fullscreen REAL é do compositor; os
+      aliases A-F10/A-F11/A-Return de era saíram)
+    · W-←/→/↓ → snap em metades (mesma semântica do snap
+      MoveResizeTo dele; F16.2: o W-Up subiu para ToggleMaximize — o
+      snap de topo segue no arraste magnético)
     · W-n → rede (elite-abre-rede: iwgtk quando presente, iwctl no foot
       de queda — E195 T2) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
-    · W-x → menu de sessão (criador: rori-powermenu da era; 2.0: o menu
-      elite-sessao NATIVO do labwc)
-    · C-A-Delete → sessão (criador: Exit com prompt; 2.0: menu elite-sessao)
-    · C-S-R → Reconfigure (alias do W-S-r)
+    · W-Escape → menu de sessão (2.0: o menu elite-sessao NATIVO do
+      labwc; os aliases W-x/C-A-Delete de criador saíram na F16.2)
     · Teclas XF86 de volume/brilho/mídia (o criador também as usa)
 
   Desvios conscientes (documentados):
-    · W-d → Launchpad (nwg-drawer) · W-S-d → toggle da dock — a nota antiga
+    · W-a → gaveta de aplicativos (craft-apps/nwg-drawer — F16.2: herda o
+      posto do W-d de era) · W-S-d → toggle da dock — a nota antiga
       'fuzzel / ToggleShowDesktop preservada' descrevia a v1.2 (E33 curado
       no E36: o código real nunca foi esse)
     · 4 desktops, não 5 (W-1..4 cabe na fileira sem olhar; popupTime 800 p/
       feedback — o criador usa popupTime 0)
-    · Screenshots em W-p/W-S-p (v2.10.5: keysym minúsculo — o keysym 'P'
+    · Screenshots: Print/S-Print (a tecla NATIVA — região/tela inteira,
+      F16.2) e W-p/W-S-p (v2.10.5: keysym minúsculo — o keysym 'P'
       maiúsculo implícita Shift e embaçava o verbo região×tela; o README
-      e o rc.xml agora dizem a mesma língua): o AULA F75 MAX (75%) NÃO tem
-      tecla Print (criador usa Print → ob-screenshot, que é X11)
+      e o rc.xml agora dizem a mesma língua) para o AULA F75 MAX (75%)
+      que NÃO tem tecla Print (criador usa Print → ob-screenshot, X11)
     · labwc ganha de graça: <core><gap>, cornerRadius, dropShadows, snapping
       overlay — não existem no Openbox do criador
     · F14 (1.0-133) — v1.4: as windowRules de CENTRALIZAÇÃO (os utilitários
@@ -57,6 +58,16 @@
       tela cheia — o desktop segue em refresh fixo, sem flicker de VRR
       em cena estática; o tearing SÓ na tela cheia que PEDE via
       wp-tearing-control — o desktop segue tear-free por lei)
+    · F16.2 (1.0-139) — v1.6: O TECLADO DE UMA VOZ SÓ: o bind isolado
+      Super_L morre (todo toque solto na tecla Windows nascia gaveta);
+      os 15 aliases duplicados saem (W-d, C-A-t, W-b, W-c, A-F5, A-F10,
+      A-F11, A-Return, W-Menu, C-S-R, W-x, C-A-Delete, W-Print, W-S-s,
+      C-A-f) — cada verbo tem a sua porta canônica: W-a gaveta, W-Return
+      terminal, W-e arquivos, C-A-e editor, C-A-m mixer, W-f/F11
+      fullscreen, W-Up/W-m maximize, W-q/A-F4 fechar, W-Escape sessão,
+      W-l lock, Print/S-Print captura (W-p/W-S-p seguem p/ o 75% sem
+      Print de E136); a rede de fósseis do craft-rice ganha o pré-F16.2
+      e quem segura a velha renova
     · BLOCO 3 (1.0-98) — A SESSÃO COSMIC: o arraste magnético nasce de
       VERDADE (o range da v1.6 era lido como atributo e o parser espera
       CONTEÚDO — range 0 = snap de arraste morto no rig); quadrantes em
@@ -289,25 +300,21 @@
     </keybind>
 
     <!-- ===== Aplicativos (convenções do criador + núcleo do projeto) ===== -->
-    <!-- Terminal: W-Return (criador) e C-A-t (criador) → foot -->
+    <!-- Terminal: W-Return (criador) → foot (F16.2: o alias C-A-t de era
+         saiu — um destino, um atalho; o W-Return é a porta única) -->
     <keybind key="W-Return">
       <action name="Execute" command="foot" />
     </keybind>
-    <keybind key="C-A-t">
-      <action name="Execute" command="foot" />
-    </keybind>
-    <!-- Launcher: W-d → Launchpad (craft-apps — 1.0-94: a gaveta com
-         MEMÓRIA; W-d de novo FECHA, o ESC segue valendo dentro dela e
-         o botão Aplicativos da barra alterna igual. O relato do dono
-         da 1.0-93: só abria pelo menu — o toggle é porta de primeira
-         classe. O fuzzel clássico fica no C-A-space p/ quem quer digitar. -->
-    <keybind key="W-d">
-      <action name="Execute" command="craft-apps" />
-    </keybind>
-    <!-- v1.9 — spec M4.1 do dono: a tecla SUPER (Windows) SOZINHA aciona
-         o menu de aplicativos (o mesmo Launchpad do botão Arch da barra
-         superior — convenção GNOME/Windows: Super = apps). -->
-    <keybind key="Super_L">
+    <!-- Launcher: W-a → gaveta de aplicativos (craft-apps — 1.0-94: a
+         gaveta com MEMÓRIA; W-a de novo FECHA, o ESC segue valendo
+         dentro dela e o botão Aplicativos da barra alterna igual. O
+         relato do dono da 1.0-93: só abria pelo menu — o toggle é
+         porta de primeira classe. O fuzzel clássico fica no C-A-space
+         p/ quem quer digitar. F16.2: o W-a herda o posto do W-d/Super_L
+         de era — a CONVENÇÃO GNOME/Windows de 'Super = apps' veste no
+         combo de UM modificador, sem o bind isolado Super_L que
+         engolia TODO toque solto na tecla Windows) -->
+    <keybind key="W-a">
       <action name="Execute" command="craft-apps" />
     </keybind>
     <!-- v2.0/v2.3.4 — dock NATIVA (craft-dock-gui): SEMPRE VISÍVEL (layer
@@ -320,40 +327,41 @@
     <keybind key="C-A-space">
       <action name="Execute" command="fuzzel" />
     </keybind>
-    <!-- Navegador: W-w (criador) e alias W-b · firefox de repo oficial em
-         1º (E199 F1: o brave-origin aposentou); os outros são fallback de
-         máquina sem o padrão da casa -->
+    <!-- Navegador: W-w → firefox de repo oficial em 1º (E199 F1: o
+         brave-origin aposentou; F16.2: o alias W-b de era saiu — um
+         destino, um atalho); os outros são fallback de máquina sem o
+         padrão da casa -->
     <keybind key="W-w">
       <action name="Execute" command="sh -c 'for b in firefox librewolf chromium thorium-browser brave qutebrowser; do command -v &quot;$b&quot; &gt;/dev/null &amp;&amp; exec &quot;$b&quot;; done; exec xdg-open https://archlinux.org'" />
     </keybind>
-    <keybind key="W-b">
-      <action name="Execute" command="sh -c 'for b in firefox librewolf chromium thorium-browser brave qutebrowser; do command -v &quot;$b&quot; &gt;/dev/null &amp;&amp; exec &quot;$b&quot;; done; exec xdg-open https://archlinux.org'" />
-    </keybind>
-    <!-- Arquivos: 1.0-105 — o Thunar MUDA PARA C-A-f (a ordem do dono dos
-         jogos: o W-f é o ToggleFullscreen DO COMPOSITOR — o clássico dos
-         jogos em tela cheia; o gerenciador de arquivos segue em C-A-f) ·
-         Editor: W-e → gnome-text-editor (E136 — a PARTE 2/2 do dono: o
-         GNOME Text Editor GTK4/libadwaita é o editor gráfico LEVE padrão
-         da casa, no atalho do desktop e no clique duplo do Thunar; o
-         nano FICA no terminal — EDITOR/git) -->
-    <keybind key="C-A-f">
+    <!-- Arquivos e editor (F16.2 — a dupla de UM modificador cada, sem
+         conflito com os verbos de janela): W-e → gerenciador de
+         arquivos (thunar) e C-A-e → editor (gnome-text-editor, E136 —
+         o nano FICA no terminal: EDITOR/git). O par de era W-e=editor
+         + C-A-f=arquivos cedia o combo de UM modificador ao
+         gerenciador — agora W-e abre a PASTA (o gesto mais frequente)
+         e o editor veste o combo de dois -->
+    <keybind key="W-e">
       <action name="Execute" command="thunar" />
     </keybind>
-    <!-- 1.0-105 — O FULLSCREEN DO COMPOSITOR em PRIMEIRA CLASSE (a ordem
-         do dono dos jogos Proton/XWayland: o W-f e o A-Return (o clássico
-         Alt+Enter dos jogos) acionam o ToggleFullscreen REAL do labwc —
-         com o ignoreConfigureRequest=yes das windowRules de steam_app_*/
+    <keybind key="C-A-e">
+      <action name="Execute" command="gnome-text-editor" />
+    </keybind>
+    <!-- 1.0-105 → F16.2 — O FULLSCREEN DO COMPOSITOR em PRIMEIRA CLASSE
+         (a ordem do dono dos jogos Proton/XWayland: o W-f e o F11 (a
+         tecla de tela cheia UNIVERSAL que o A-F11 de era exigia Fn-row
+         para alcançar) acionam o ToggleFullscreen REAL do labwc — com
+         o ignoreConfigureRequest=yes das windowRules de steam_app_*/
          *.exe o jogo X11 NÃO se posiciona/dimensiona sozinho, o pedido
          dele morre no compositor e ESTE atalho é a tela cheia de
-         verdade — a moldura não desalinha o mouse ao sair) -->
+         verdade — a moldura não desalinha o mouse ao sair. F16.2: os
+         aliases A-Return/A-F11 de era saem — W-f e F11 são as duas
+         portas, sem terceira voz) -->
     <keybind key="W-f">
       <action name="ToggleFullscreen" />
     </keybind>
-    <keybind key="A-Return">
+    <keybind key="F11">
       <action name="ToggleFullscreen" />
-    </keybind>
-    <keybind key="W-e">
-      <action name="Execute" command="gnome-text-editor" />
     </keybind>
     <!-- Rede (W-n · E195 T2: o NetworkManager saiu inteiro da casa; a
          porta é a MESMA do clique da barra — o elite-abre-rede decide:
@@ -376,11 +384,14 @@
     <keybind key="W-s">
       <action name="Execute" command="resources" />
     </keybind>
-    <!-- E140 — O MIXER DE VERDADE (a ordem do dono, dossiê 1.0-88: o
-         craft-audio aposentou com o waybar — o mute instantâneo mora no
-         BOTÃO de áudio da craft-bar-rs e o mixer completo é o pwvucontrol,
-         o mesmo que o clique direito da barra abre) -->
-    <keybind key="W-a">
+    <!-- E140 → F16.2 — O MIXER DE VERDADE (a ordem do dono, dossiê
+         1.0-88: o craft-audio aposentou com o waybar — o mute
+         instantâneo mora no BOTÃO de áudio da craft-bar-rs e o mixer
+         completo é o pwvucontrol, o mesmo que o clique direito da
+         barra abre. F16.2: o C-A-m herda o posto do W-a de era — o
+         combo de UM modificador agora é da GAVETA de apps, o gesto
+         mais frequente da sessão) -->
+    <keybind key="C-A-m">
       <action name="Execute" command="pwvucontrol" />
     </keybind>
     <!-- craft-hello: visão rápida do sistema (E73 — a saudação vive no
@@ -396,11 +407,23 @@
       <action name="Execute" command="sh -c 'cliphist list | craft-pick -T Clipboard | cliphist decode | wl-copy'" />
     </keybind>
 
-    <!-- ===== Screenshot (F75 Max não tem Print → combos em p) =====
-         v2.10.5 — keysym MINÚSCULO: o keysym 'P' maiúsculo implícita
-         Shift (Super+p solto podia não casar) e os DOIS binds brilhavam
-         no mesmo Super+Shift+p — verbo 'região' podia perder. Em minús-
-         culas, W-p = região, W-S-p = tela inteira, SEM ambiguidade. -->
+    <!-- ===== Screenshot (F16.2 — a TECLA Print de sempre + os combos em
+         p para o teclado compacto) v2.10.5 — keysym MINÚSCULO: o keysym
+         'P' maiúsculo implícita Shift (Super+p solto podia não casar) e
+         os DOIS binds brilhavam no mesmo Super+Shift+p — verbo 'região'
+         podia perder. Em minúsculas, W-p = região, W-S-p = tela
+         inteira, SEM ambiguidade. F16.2: Print/S-Print (a tecla NATIVA
+         de captura — região/tecla inteira, a gramática universal) veste
+         em PRIMEIRA classe e os aliases W-Print/W-S-s de era saem (três
+         portas para o MESMO verbo região era redundância sem leitor):
+         o W-p/W-S-p SEGUEM para o AULA F75 Max (75%) que NÃO tem
+         Print/Fn-row (E136). -->
+    <keybind key="Print">
+      <action name="Execute" command="craft-shot area" />
+    </keybind>
+    <keybind key="S-Print">
+      <action name="Execute" command="craft-shot full" />
+    </keybind>
     <keybind key="W-p">
       <action name="Execute" command="craft-shot area" />
     </keybind>
@@ -410,11 +433,9 @@
 
     <!-- ===== E136 — OS ATALHOS UNIVERSAIS 60%/75% (Aula F75 Max) =====
          A PARTE 2/2 do dono: nenhum gesto pode depender de tecla que o
-         teclado compacto NÃO tem (Print/Fn-row ausentes). Tudo o que
-         importa ganha um COMBO de modificador — redundante com os
-         W-p/W-S-p de sempre, nunca no lugar deles:
-           · W-Print e W-S-s → captura de região (grim+slurp no
-             craft-shot; o W-S-s é o combo do costume Windows/GNOME);
+         teclado compacto NÃO tem (Print/Fn-row ausentes). O que
+         importa ganha um COMBO de modificador — redundante com as
+         teclas nativas de sempre, nunca no lugar delas:
            · W-bracketleft/right → workspace anterior/próximo;
            · W-S-space → play/pause; W-S-m → mudo.
          BLOCO 3 — A MIGRAÇÃO DAS SETAS: o Super+Shift+Setas é AGORA o
@@ -422,12 +443,6 @@
          volume e a faixa migram para o Ctrl+Alt+Setas (o MESMO papel,
          o combo irmão de 60/75%); as XF86 continuam mandando no knob
          do F75 e nas teclas Fn de notebook/fone. -->
-    <keybind key="W-Print">
-      <action name="Execute" command="craft-shot area" />
-    </keybind>
-    <keybind key="W-S-s">
-      <action name="Execute" command="craft-shot area" />
-    </keybind>
     <keybind key="W-bracketleft">
       <action name="GoToDesktop" to="left" wrap="yes" />
       <action name="Execute" command="elite-daemon desk left" />
@@ -462,32 +477,30 @@
     <keybind key="A-S-Tab">
       <action name="PreviousWindow" />
     </keybind>
-    <!-- Fechar: W-q e W-c (o criador usa ambos) + A-F4 -->
+    <!-- Fechar: W-q e A-F4 (F16.2: o alias W-c de era saiu — um verbo,
+         duas portas canônicas, sem terceira voz; o W-c segue LIVRE para
+         o futuro — nenhum bind da casa o segura mais) -->
     <keybind key="A-F4">
       <action name="Close" />
     </keybind>
     <keybind key="W-q">
       <action name="Close" />
     </keybind>
-    <keybind key="W-c">
-      <action name="Close" />
-    </keybind>
-    <!-- Minimizar: W-i e A-F5 (criador) -->
+    <!-- Minimizar: W-i (F16.2: o alias A-F5 de era saiu — a Fn-row não
+         é o caminho canônico de quem tem o combo de UM modificador) -->
     <keybind key="W-i">
       <action name="Iconify" />
     </keybind>
-    <keybind key="A-F5">
-      <action name="Iconify" />
+    <!-- Maximizar: W-Up e W-m (F16.2 — o par de UM modificador de
+         sempre: o W-Up de era era ToggleSnapToEdge 'up' — o maximize
+         REAL do compositor é o gesto universal; o snap de topo continua
+         no ARRASTE magnético de sempre, a janela encosta e encaixa.
+         O alias A-F10 de era saiu junto) · Fullscreen: W-f/F11 acima -->
+    <keybind key="W-Up">
+      <action name="ToggleMaximize" />
     </keybind>
-    <!-- Maximizar: W-m e A-F10 (criador) · Fullscreen: A-F11 (criador) -->
     <keybind key="W-m">
       <action name="ToggleMaximize" />
-    </keybind>
-    <keybind key="A-F10">
-      <action name="ToggleMaximize" />
-    </keybind>
-    <keybind key="A-F11">
-      <action name="ToggleFullscreen" />
     </keybind>
     <keybind key="W-S-f">
       <action name="ToggleDecorations" />
@@ -501,7 +514,10 @@
          mesma metade (a região do rc.xml <regions>); senão → a metade.
          O query <tiled> casa o estado do compositor (view->tiled) e o
          SnapToRegion é validado no arranque (região inexistente =
-         'Invalid SnapToRegion id' no log do labwc). -->
+         'Invalid SnapToRegion id' no log do labwc). F16.2: o W-Up
+         subiu para ToggleMaximize acima — o SNAP DE TOPO segue no
+         arraste magnético (a janela encosta no teto e encaixa) e o
+         W-Down segue ToggleSnapToEdge 'down' com o seu ciclo. -->
     <keybind key="W-Left">
       <action name="If">
         <query>
@@ -527,9 +543,6 @@
           <action name="SnapToEdge" direction="right" />
         </else>
       </action>
-    </keybind>
-    <keybind key="W-Up">
-      <action name="ToggleSnapToEdge" direction="up" />
     </keybind>
     <keybind key="W-Down">
       <action name="ToggleSnapToEdge" direction="down" />
@@ -599,37 +612,31 @@
     </keybind>
 
     <!-- ===== Menus / Sessão ===== -->
-    <!-- W-space → root-menu (convenção do criador) -->
+    <!-- W-space → root-menu (convenção do criador) · A-Space → menu da
+         janela (F16.2: o alias W-Menu de era saiu — o W-space é a porta
+         única do root-menu, sem segunda voz) -->
     <keybind key="W-space">
       <action name="ShowMenu" menu="root-menu" />
     </keybind>
     <keybind key="A-Space">
       <action name="ShowMenu" menu="client-menu" atCursor="no" />
     </keybind>
-    <keybind key="W-Menu">
-      <action name="ShowMenu" menu="root-menu" />
-    </keybind>
-    <!-- Lock (W-l) e sessão: W-Escape · W-x (powermenu do criador) ·
-         C-A-Delete → o menu elite-sessao NATIVO do labwc (2.0: o
-         craft-logout/craft-power fuzzel aposentou — a tecla abre o
-         MESMO menu do botão direito, ZERO processo) -->
+    <!-- Lock e sessão (F16.2 — o par de UM modificador): W-l trava a
+         tela e W-Escape abre o menu elite-sessao NATIVO do labwc (2.0:
+         o craft-logout/craft-power fuzzel aposentou — a tecla abre o
+         MESMO menu do botão direito, ZERO processo. Os aliases W-x e
+         C-A-Delete de era saem: o W-Escape é a porta única — os
+         jogos DOS/Proton que usam o Ctrl+Alt+Del de dentro da tela
+         cheia seguem recebendo o gesto do compositor sem menu) -->
     <keybind key="W-l">
       <action name="Execute" command="craft-lock" />
     </keybind>
     <keybind key="W-Escape">
       <action name="ShowMenu" menu="elite-sessao" />
     </keybind>
-    <keybind key="W-x">
-      <action name="ShowMenu" menu="elite-sessao" />
-    </keybind>
-    <keybind key="C-A-Delete">
-      <action name="ShowMenu" menu="elite-sessao" />
-    </keybind>
-    <!-- Recarregar configs: W-S-r e C-S-R (convenção do criador) -->
+    <!-- Recarregar configs: W-S-r (F16.2: o alias C-S-R de era saiu —
+         um verbo, uma porta) -->
     <keybind key="W-S-r">
-      <action name="Reconfigure" />
-    </keybind>
-    <keybind key="C-S-R">
       <action name="Reconfigure" />
     </keybind>
     <keybind key="W-S-e">

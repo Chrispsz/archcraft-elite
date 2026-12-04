@@ -773,8 +773,16 @@ higiene_e132() {
     # dose experimental) saem com o GNOME-KEYRING (a ordem do dono, dump
     # 1.0-80: 'gkr-pam: unable to locate daemon control file' no SDDM,
     # centenas de gcr-prompter no dock.log, senha pedida no Bazaar — o
-    # chaveiro não é da casa; o Bluetooth é a central E137). O -Rns
+    # chaveiro não era da casa; o Bluetooth é a central E137). O -Rns
     # recusa dependentes: pacote com fila fica e o papel nomeia.
+    # F16.2 — O GNOME-KEYRING SAI DA HIGIENE E132 (a contradição interna
+    # morre: desde a F16 (1.0-135) o chaveiro É da casa — depends= da
+    # dose, Secret Service dos launchers/Flatpaks e o pam_gnome_keyring
+    # destravando no login; a higiene que o removia em cada dose
+    # obrigava o post-upgrade a re-vesti-lo no giro seguinte — dois
+    # passos dançando em círculo. O gkr-pam de era era falta do PAM, não
+    # culpa do chaveiro; a F16.2 fecha o circuito no sddm e a higiene
+    # para de brigar com a adoção).
     # E138 — O IMPALA SAI COM VOZ (a ordem do dono, dump v2.13: 'Remova
     # impala e overskride das listas de pacotes e adoção. Zero interface
     # TUI em terminal' — a rede 100% gráfica é a central do craft-connect
@@ -788,7 +796,7 @@ higiene_e132() {
     # 2.0 Fase 2 — O SWAYIDLE E O CRAFT-TOPLEVEL entram (a vigília é do
     # elite-daemon — ext-idle-notify nativo; o cliente Wayland idem — o
     # C de 3 gerações aposentou com o pacote próprio)
-    for pkg in polkit-gnome network-manager-applet bluetui overskride impala gnome-keyring mousepad swayidle craft-toplevel; do
+    for pkg in polkit-gnome network-manager-applet bluetui overskride impala mousepad swayidle craft-toplevel; do
         if pacman -Q "$pkg" >/dev/null 2>&1; then
             if run_root pacman -Rns --noconfirm "$pkg" >>"$ULOG" 2>&1; then
                 ulog "higiene E132: $pkg REMOVIDO (redundante — a casa tem substituto; sem dependentes)"

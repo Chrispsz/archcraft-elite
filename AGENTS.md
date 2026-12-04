@@ -201,6 +201,13 @@ antes do push). A cura de um commit contaminado: `git commit --amend`
 retirando a linha (antes do push; depois disso, o commit fica — nunca
 force push, a lei L4).
 
+**O molde da mensagem viaja no repo (F16.2):** o `.gitmessage` da raiz é
+o modelo de sempre — ative com `git config commit.template .gitmessage`
+e TODO `git commit` nasce com a estrutura da casa (a lei §6.1 na cara de
+quem escreve, os trailers proibidos nomeados no próprio molde; o
+`--amend` continua sendo a cura de um commit que atravessar a porteira
+com metadado de agente).
+
 ---
 
 ---

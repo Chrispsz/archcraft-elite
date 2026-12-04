@@ -441,7 +441,7 @@ if [ -f /etc/environment ]; then
     unset _env_mudou
 fi
 
-# ── 5c. F16 (1.0-135) — O SECRET SERVICE DESTRANCADO NO LOGIN ──────────
+# ── 5c. F16 (1.0-135) → F16.2 — O SECRET SERVICE DESTRANCADO NO LOGIN ──
 #      O gnome-keyring (novo depends, a lei E75.1: o autostart da casa
 #      o invoca) fornece o org.freedesktop.secrets que launchers
 #      nativos e Flatpaks (Steam/Heroic/Epic) usam para persistir
@@ -454,26 +454,34 @@ fi
 #      idempotente de grep, backup único no primeiro toque, e o
 #      `optional` garante que PAM segue de pé MESMO sem o módulo
 #      (linha que falha não derruba a stack).
+#      F16.2 — A ÂNCORA TOLERANTE: o grep de era casava a largura EXATA
+#      dos espaços do sddm de fábrica ('^auth       include') — o
+#      pacman atualiza o /etc/pam.d/sddm, a largura muda e a injeção
+#      morria calada em TODO rig atualizado (a âncora vira mentira E33
+#      no dia em que o papel alheio muda de forma). Agora o par
+#      grep/sed casa QUALQUER largura de espaço/tabs entre os campos
+#      ([[:space:]]+) — o contrato sobrevive ao papel do upstream.
 if [ -f /etc/pam.d/sddm ] && command -v gnome-keyring-daemon >/dev/null 2>&1; then
     _pam_mudou=0
     if ! grep -q 'pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null; then
         cp -p /etc/pam.d/sddm "/etc/pam.d/sddm.bak-elite-keyring-$(date +%s)" 2>/dev/null || true
         # auth: desbloqueia na hora da senha (logo após o include do system-login)
-        if grep -q '^auth       include    system-login' /etc/pam.d/sddm 2>/dev/null \
-            && ! grep -q '^auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null; then
-            sed -i '/^auth       include    system-login/a auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null \
+        if grep -Eq '^[[:space:]]*auth[[:space:]]+include[[:space:]]+system-login' /etc/pam.d/sddm 2>/dev/null \
+            && ! grep -Eq '^[[:space:]]*auth[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so' /etc/pam.d/sddm 2>/dev/null; then
+            sed -i -E '/^[[:space:]]*auth[[:space:]]+include[[:space:]]+system-login/a auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null \
                 && _pam_mudou=1
         fi
         # session: inicia o keyring no assento (auto_start na sessão do usuário)
-        if grep -q '^session    include    system-login' /etc/pam.d/sddm 2>/dev/null \
-            && ! grep -q '^session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null; then
-            sed -i '/^session    include    system-login/a session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null \
+        if grep -Eq '^[[:space:]]*session[[:space:]]+include[[:space:]]+system-login' /etc/pam.d/sddm 2>/dev/null \
+            && ! grep -Eq '^[[:space:]]*session[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so[[:space:]]+auto_start' /etc/pam.d/sddm 2>/dev/null; then
+            sed -i -E '/^[[:space:]]*session[[:space:]]+include[[:space:]]+system-login/a session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null \
                 && _pam_mudou=1
         fi
         # o grep fecha o contrato (o sed promete, o grep prova — a lei
         # 1.0-120 F1): sem as duas linhas VIVAS, o papel não canta vitória
-        if grep -q '^auth       optional   pam_gnome_keyring.so' /etc/pam.d/sddm 2>/dev/null \
-            && grep -q '^session    optional   pam_gnome_keyring.so auto_start' /etc/pam.d/sddm 2>/dev/null; then
+        # (a prova também tolera qualquer largura — o par do grep acima)
+        if grep -Eq '^[[:space:]]*auth[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so' /etc/pam.d/sddm 2>/dev/null \
+            && grep -Eq '^[[:space:]]*session[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so[[:space:]]+auto_start' /etc/pam.d/sddm 2>/dev/null; then
             [ "$_pam_mudou" = 1 ] && tlog "keyring: pam_gnome_keyring vestiu o sddm (o keyring de login destrava com a senha do login — F16, sem prompt no meio da sessão)"
         else
             tlog "keyring: pam do sddm NÃO vestiu (padrão do arquivo mudou? o grep fecha o contrato — conferir /etc/pam.d/sddm à mão)"
@@ -570,6 +578,33 @@ if [ -r "$_PK50_SRC" ]; then
     fi
 fi
 unset _PK50_SRC _PK50_DST
+
+# ── F16.2 — O GAMEMODE COM PLENO PODER NO RIG VIVO (a evidência do
+#      dump: 'pkexec .../cpugovctl set performance ... Not authorized'
+#      em pleno jogo — a regra morava SÓ na ISO e o rig nunca a via;
+#      a MESMA gramática E150 das irmãs 49/50-power: AUSENTE nasce,
+#      DIVERGENTE renova com .bak ÚNICO, IGUAL é no-op (idempotente) —
+#      os helpers do gamemode sobem SEM prompt para o wheel ativo).
+_PKGM_SRC="/usr/local/share/elite/polkit/50-elite-gamemode.rules"
+_PKGM_DST="/etc/polkit-1/rules.d/50-elite-gamemode.rules"
+if [ -r "$_PKGM_SRC" ]; then
+    if [ ! -e "$_PKGM_DST" ]; then
+        mkdir -p "${_PKGM_DST%/*}" 2>/dev/null || true
+        if install -m644 "$_PKGM_SRC" "$_PKGM_DST" 2>/dev/null; then
+            tlog "polkit F16.2: 50-elite-gamemode.rules ENTREGUE (o gamemode com pleno poder — os 'Not authorized' nos helpers morrem; wheel ativo sem prompt)"
+        else
+            tlog "polkit F16.2: FALHA ao gravar o 50-elite-gamemode.rules ausente — o pacote segue dono do caminho"
+        fi
+    elif ! cmp -s "$_PKGM_SRC" "$_PKGM_DST"; then
+        [ -e "$_PKGM_DST.bak" ] || cp -p "$_PKGM_DST" "$_PKGM_DST.bak" 2>/dev/null || true
+        if install -m644 "$_PKGM_SRC" "$_PKGM_DST" 2>/dev/null; then
+            tlog "polkit F16.2: 50-elite-gamemode.rules RENOVADO (cmp divergia do mestre — o pleno poder veste; backup .bak ao lado)"
+        else
+            tlog "polkit F16.2: FALHA ao renovar o 50-elite-gamemode.rules — a regra velha segue no lugar"
+        fi
+    fi
+fi
+unset _PKGM_SRC _PKGM_DST
 
 # ── 7. O OKULAR SAI DO SISTEMA (E128 — idempotente; a ordem do dono:
 #      apenas Papers + Bazaar moram na casa) + os runtimes órfãos
@@ -1190,21 +1225,30 @@ fi
 #      barramento — a ATIVAÇÃO D-Bus do playerctl (o .service em
 #      /usr/share/dbus-1/services) nasce o fantasma a cada consulta que
 #      chega no nome, mesmo com a user-unit mascarada; o daemon o ignora
-#      por nome, mas a porta é de quem a fecha). Dois gestos: (a) o
-#      arquivo do pacote perde o Exec real (backup único; o
-#      /usr/bin/false nunca registra nome nenhum — idempotente por
-#      grep, e a próxima dose re-veste se o playerctl atualizar); (b) o
-#      override da casa em /usr/local/share/dbus-1/services (o
-#      PRIMEIRO diretório do dbus-daemon — o padrão do XDG_DATA_DIRS)
-#      viaja no pacote e vence o do pacote concorrente.
+#      por nome, mas a porta é de quem a fecha). O gesto: o arquivo do
+#      pacote perde o Exec real (backup único; o /usr/bin/false nunca
+#      registra nome nenhum — idempotente por grep, e a próxima dose
+#      re-veste se o playerctl atualizar).
+#      F16.2 — O OVERRIDE GÊMEO APOSENTA (o /usr/local/share/dbus-1/
+#      services/org.mpris.MediaPlayer2.playerctld.service de era era a
+#      SEGUNDA fechadura da mesma porta — um arquivo a mais para o
+#      dbus-daemon ler e para a casa manter; o escudo no .service do
+#      playerctl é o ÚNICO dono do gesto agora. O fóssil do rig vivo é
+#      COLETADO aqui — o pacote novo não o instala mais).
 _pc_svc="/usr/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"
+_pc_ovr="/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"
+if [ -e "$_pc_ovr" ]; then
+    rm -f "$_pc_ovr" 2>/dev/null \
+        && tlog "mpris F16.2: o override gêmeo do playerctld COLETADO (uma porta, uma fechadura — o escudo Exec=/usr/bin/false do .service do playerctl é o único dono)" \
+        || tlog "mpris F16.2: o fóssil do override do playerctld não saiu (a próxima dose re-tenta)"
+fi
 if [ -f "$_pc_svc" ] && ! grep -qE '^Exec=/usr/bin/false' "$_pc_svc" 2>/dev/null; then
     [ -e "$_pc_svc.bak-elite-f10" ] || cp -p "$_pc_svc" "$_pc_svc.bak-elite-f10" 2>/dev/null || true
     if sed -i -E 's|^Exec=.*$|Exec=/usr/bin/false|' "$_pc_svc" 2>/dev/null; then
         tlog "mpris F10: a ativação D-Bus do playerctld NEUTRALIZADA (Exec=/usr/bin/false no .service do playerctl — backup .bak-elite-f10 ao lado; o fantasma nem nasce por ativação)"
     fi
 fi
-unset _pc_svc
+unset _pc_svc _pc_ovr
 # a instância VIVA de user-unit (a que nasceu antes da mask) desce na
 # hora: o supervisor da sessão é quem relança no ar dela
 loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
@@ -1471,6 +1515,22 @@ if systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
    && systemctl cat coolercontrold.service >/dev/null 2>&1; then
     systemctl enable --now coolercontrold.service >/dev/null 2>&1 \
         && tlog "coolercontrol: coolercontrold habilitado na dose (os sensores PWM da placa-mãe destravados — as curvas são do dono, no GUI)"
+    # F16.2 — O RESTART NA DOSE COM PROVA NO JOURNAL (a evidência: a
+    #     dose veste o config.toml (liquidctl_integration = false) mas o
+    #     daemon LÊ o papel só no arranque — o rig seguia acordando o
+    #     liqctld morto até o PRÓXIMO boot; a dose agora REINICIA o
+    #     daemon DEPOIS do papel vestir e o systemctl is-active fecha o
+    #     contrato no journal — o grep da promessa, o is-active da
+    #     prova, a lei 1.0-120 F1 de sempre)
+    if systemctl restart coolercontrold.service >/dev/null 2>&1; then
+        if [ "$(systemctl is-active coolercontrold.service 2>/dev/null)" = "active" ]; then
+            tlog "coolercontrol F16.2: coolercontrold REINICIADO e ATIVO na dose (o config.toml vestido na hora — o liqctld morto não volta a acordar só no próximo boot; a verificação is-active fecha o contrato)"
+        else
+            tlog "coolercontrol F16.2: o restart desceu mas o is-active não confirmou (unit em start pendente? o journal do rig conta — a próxima dose re-tenta)"
+        fi
+    else
+        tlog "coolercontrol F16.2: o restart do coolercontrold FALHOU (daemon de pé com config velho — a próxima dose re-tenta; o boot veste)"
+    fi
     # E106/5b — O LÍQUIDO QUE NÃO EXISTE SAI DO BOOT: o journal do rig
     # fotografou o coolercontrold acordando o liqctld (Python do
     # liquidctl) e estampando "Python liquidctl system package not
@@ -3098,6 +3158,45 @@ printf '%s\n' \
 unset _f14_reinicia _f14_boot_ts _f14_upt _f14_sessao _f14_pele_mudou \
       _f14_r_grub _f14_r_kernel _f14_r_pele _f14_r_timers _f14_r_ff \
       _f14_r_cur _f14_r_sessao _f14_r_veredito
+
+# ── F16.2 — A VARREDURA DOS FÓSSEIS .bak (a dose veste o mestre com ──────
+#      backup único ANTES de cada renovação — o .bak-elite-keyring-<epoch>
+#      do PAM do sddm, o elite.conf.bak do drop-in, o
+#      .bak-elite-inputmethod do sddm.conf e os .bak* do craft-rice no
+#      ~/.config/labwc e ~/.config/elite são provas DE UMA VESTIMENTA que
+#      já aconteceu; acumulados a cada dose viram lixo eterno que ninguém
+#      lê. O MESTRE no lugar é a prova de que o fóssil não serve mais —
+#      a dose coleta o seu PRÓPRIO lixo no mesmo fôlego, SEM tocar nos
+#      originais: o alvo é SÓ o sufixo .bak/.bak-*)
+_f16b_n=0
+for _f16b in /etc/pam.d/*.bak-* /etc/sddm.conf.d/elite.conf.bak \
+             /etc/sddm.conf.bak-elite-inputmethod; do
+    [ -e "$_f16b" ] || continue
+    if rm -f -- "$_f16b" 2>/dev/null; then
+        _f16b_n=$((_f16b_n + 1))
+        tlog "fósseis F16.2: $_f16b coletado (a vestimenta já aconteceu — o mestre no lugar é a prova)"
+    fi
+done
+for _f16b_h in /home/*; do
+    [ -d "$_f16b_h" ] || continue
+    _f16b_uid="$(stat -c %u "$_f16b_h" 2>/dev/null || echo 0)"
+    case "$_f16b_uid" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f16b_uid" -ge 1000 ] || continue
+    # POSIX sh (o <(find) do bash não veste aqui): os fósseis .bak da casa
+    # são arquivos de config dela MESMA (rc.xml.bak-*, elite.conf.bak…) —
+    # sem espaço no nome; o for da lista é o velho da casa
+    for _f16b in "$_f16b_h"/.config/labwc/*.bak* "$_f16b_h"/.config/elite/*.bak*; do
+        [ -e "$_f16b" ] || continue
+        if rm -f -- "$_f16b" 2>/dev/null; then
+            _f16b_n=$((_f16b_n + 1))
+            tlog "fósseis F16.2: $_f16b coletado (craft-rice de era — o mestre no lugar é a prova)"
+        fi
+    done
+done
+[ "$_f16b_n" -gt 0 ] \
+    && tlog "fósseis F16.2: $_f16b_n backup(s) de vestimenta passada coletados (pam.d/sddm/labwc/elite — originais intocados)" \
+    || true
+unset _f16b _f16b_h _f16b_uid _f16b_n
 
 tlog "post-upgrade: concluído (a migração é idempotente — rodar de novo é no-op com papel)"
 exit 0

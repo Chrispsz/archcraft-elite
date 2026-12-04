@@ -581,8 +581,10 @@ gnome-disk-utility
 ## bancada 1.0-129 cruzado com cada craft-*/elite-*, unit, hook e config
 ## do labwc: nada na casa chama estes binários e cada função tem dono —
 ## o downgrade é o craft-rollback, o xcur2png/jasper são ferramentas de
-## build de tema, o pv/tcpdump/inotify-tools/mesa-utils/vulkan-tools são
-## diagnósticos sem atalho ou script da casa; xorg-server e
+## build de tema, o pv/tcpdump/mesa-utils/vulkan-tools são
+## diagnósticos sem atalho ou script da casa (F16.2: o inotify-tools
+## SAIU do debloat — é depends= da dose, o grub-btrfsd morre no boot
+## sem o inotifywait); xorg-server e
 ## xf86-input-libinput JÁ saíram na E151 — os RIGS os despejam agora
 ## pela whitelist do elite-post-transaction). Mantidos por referência
 ## real no código: xorg-xhost (craft-root-gui), qt6-webengine
@@ -593,6 +595,5 @@ xcur2png
 jasper
 pv
 tcpdump
-inotify-tools
 mesa-utils
 vulkan-tools

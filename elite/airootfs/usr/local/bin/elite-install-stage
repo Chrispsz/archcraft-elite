@@ -414,12 +414,13 @@ if ln -sf /dev/null "${ROOT}/etc/systemd/user/playerctld.service" 2>/dev/null; t
 fi
 arch-chroot "$ROOT" systemctl --global mask playerctld.service >/dev/null 2>&1 || true
 
-# F10 (1.0-129) — A ATIVAÇÃO D-BUS DO PLAYERCTLD NO ALVO (a prova do
-# dump-128: o nome org.mpris.MediaPlayer2.playerctld ainda respondeu no
-# barramento — o .service ACTIVATABLE do playerctl sobe o fantasma a cada
-# consulta; o Exec vira /usr/bin/false no arquivo do pacote e o override
-# da casa em /usr/local/share/dbus-1/services — o primeiro diretório do
-# dbus-daemon — viaja no pacote; a dose re-veste se o playerctl atualizar)
+# F10 (1.0-129) → F16.2 — A ATIVAÇÃO D-BUS DO PLAYERCTLD NO ALVO (a
+# prova do dump-128: o nome org.mpris.MediaPlayer2.playerctld ainda
+# respondeu no barramento — o .service ACTIVATABLE do playerctl sobe o
+# fantasma a cada consulta; o Exec vira /usr/bin/false no arquivo do
+# pacote — UM escudo, UM dono: o override gêmeo de
+# /usr/local/share/dbus-1/services aposentou na F16.2; a dose re-veste
+# se o playerctl atualizar)
 _pc_svc_t="${ROOT}/usr/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"
 if [ -f "$_pc_svc_t" ] && ! grep -qE '^Exec=/usr/bin/false' "$_pc_svc_t" 2>/dev/null; then
     cp -p "$_pc_svc_t" "${_pc_svc_t}.bak-elite-f10" 2>/dev/null || true

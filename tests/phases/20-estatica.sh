@@ -67,6 +67,29 @@ file_has "rc.xml F19: o tearing veste fullscreen (wp-tearing-control-v1 — só 
 file_hasnt "rc.xml F19: o adaptiveSync auto de era não volta" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<adaptiveSync>auto'
 file_hasnt "rc.xml F19: o allowTearing no de era não volta" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<allowTearing>no<'
 file_has "rc.xml F19: a rede de fósseis do rice ganha o pré-F19 (1e692f2a — quem segura a velha renova)" "elite/airootfs/usr/local/bin/craft-rice" '1e692f2ab58c39841169b594e7502ebb8e47386ce959ed770b04c4635cd9ecce'
+# ══ F16.2 (1.0-139) — O SISTEMA E O TECLADO CONSOLIDADOS (a frente da
+#     dose: o grub-btrfsd vivo, o gamemode autorizado no rig, o chaveiro
+#     sem contradição, o escudo D-Bus único, os fósseis .bak coletados e
+#     o teclado de uma voz só) ══
+file_has "build F16.2: o inotify-tools é depends= duro (o inotifywait do grub-btrfsd — o daemon não morre no boot)" ".ci/build.sh" 'inotify-tools)'
+file_hasnt "packages F16.2: o inotify-tools NÃO volta ao debloat (a dose o entrega na transação)" "elite/packages.remove" '^inotify-tools$'
+file_has "build F16.2: a regra polkit do gamemode no pacote (/etc/polkit-1/rules.d)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-gamemode.rules'
+file_has "build F16.2: a regra polkit do gamemode no cinto (mestre para o post-upgrade)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-gamemode.rules'
+file_has "dose F16.2: o post-upgrade entrega a regra do gamemode pela escola E150 (ausente nasce, divergente renova)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '_PKGM_SRC="/usr/local/share/elite/polkit/50-elite-gamemode.rules"'
+file_hasnt "dose F16.2: o gnome-keyring NÃO volta à higiene E132 (o chaveiro é da casa desde a F16)" "elite/airootfs/usr/local/bin/elite-dose" 'impala gnome-keyring mousepad'
+file_has "dose F16.2: o PAM do sddm casa pela âncora TOLERANTE (qualquer largura de espaço — o contrato sobrevive ao papel do upstream)" "elite/airootfs/usr/local/bin/elite-post-upgrade" "^[[:space:]]*session[[:space:]]+include[[:space:]]+system-login"
+file_has "dose F16.2: o override gêmeo do playerctld é COLETADO do rig (uma porta, uma fechadura — só o escudo Exec=/usr/bin/false veste)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '_pc_ovr="/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"'
+file_has "dose F16.2: o coolercontrold é REINICIADO na dose com a prova is-active no journal" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'systemctl restart coolercontrold.service'
+file_has "dose F16.2: a varredura dos fósseis .bak (pam.d/sddm/labwc/elite — originais intocados)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/etc/sddm.conf.bak-elite-inputmethod'
+file_has "clean F16.2: a fase 1 coleta os fósseis .bak da casa (o mestre no lugar é a prova)" "elite/airootfs/usr/local/bin/elite-clean" '/etc/pam.d/*.bak-*'
+file_has "wake F16.2: o banner do apply na LEI PURA 1.0-108 (alinhado ao status de sempre)" "elite/airootfs/usr/local/bin/craft-wake-guard" '(1.0-108 — a LEI PURA: todo USB dorme'
+file_hasnt "wake F16.2: o banner 1.0-107.2 de era não volta (dizia a política velha)" "elite/airootfs/usr/local/bin/craft-wake-guard" '1.0-107.2 — todo USB dorme'
+file_has "rc.xml F16.2: a rede de fósseis do rice ganha o pré-F16.2 (d316ae06 — quem segura a velha renova)" "elite/airootfs/usr/local/bin/craft-rice" 'd316ae06e55543b93a0fa42e0cd094c8cb0d61f487306a1d18722125b4324b13'
+file_has "ci F16.2: o molde da mensagem viaja no repo (a lei §6.1 na cara de quem escreve)" ".gitmessage" 'Co-Authored-By'
+file_has "agents F16.2: o §6.1 aponta o molde .gitmessage" "AGENTS.md" 'commit.template .gitmessage'
+file_has "ci F16.2: tests.yml sem credencial persistida (a higiene do checkout)" ".github/workflows/tests.yml" 'persist-credentials: false'
+file_has "ci F16.2: maintenance.yml sem credencial persistida" ".github/workflows/maintenance.yml" 'persist-credentials: false'
+file_has "ci F16.2: verify-install.yml sem credencial persistida" ".github/workflows/verify-install.yml" 'persist-credentials: false'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -539,7 +562,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 138 (elite-system 1.0-138 F19 — o core do compositor veste o par fullscreen (VRR/tearing só em tela cheia), o BLOCO 5 do environment (Proton wayland misto + ntsync + SDL wayland-first), o 8f do tune entregando aos rigs vivos, o cache RADV 12G com migração e o fóssil 2147483642 do regen aposentado — lei E41 no MESMO commit; o 137 é da F16.1)" "$BS" 'pkgrel=138'
+file_has "build.sh: o pkgrel da dose é 139 (elite-system 1.0-139 F16.2 — o inotify-tools no depends (o grub-btrfsd não morre no boot) e fora do debloat, a regra polkit do gamemode no pacote E no cinto do post-upgrade, o gnome-keyring fora da higiene E132, o PAM do sddm com âncora tolerante, o override duplicado do playerctld aposentado, o coolercontrold reiniciado na dose com prova no journal, a varredura dos fósseis .bak, o banner do wake-guard na lei 1.0-108 e o rc.xml reestruturado (sem Super_L isolado, sem os 15 duplicados, os atalhos essenciais padronizados) — lei E41 no MESMO commit; o 138 é da F19)" "$BS" 'pkgrel=139'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -715,8 +738,15 @@ file_has "dock: o foot-server/footclient na DENYLIST (a ponte não é app)" "cra
 # o fullscreen DO COMPOSITOR é de primeira classe (os jogos
 # Proton/XWayland com ignoreConfigureRequest pedem o atalho real):
 file_has "rc.xml: o W-f é o ToggleFullscreen DO COMPOSITOR (1.0-105)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="W-f">'
-file_has "rc.xml: o A-Return idem (o clássico Alt+Enter dos jogos)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="A-Return">'
-file_has "rc.xml: o Thunar segue vivo no C-A-f (um destino = um lugar)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="C-A-f">'
+file_has "rc.xml F16.2: o F11 é a tecla UNIVERSAL de tela cheia (herda o posto do A-F11/A-Return de era)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="F11">'
+file_has "rc.xml F16.2: o Thunar veste o W-e (o combo de UM modificador — o C-A-f de era saiu)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="W-e">'
+file_has "rc.xml F16.2: o editor veste o C-A-e (gnome-text-editor)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="C-A-e">'
+file_has "rc.xml F16.2: o mixer veste o C-A-m (pwvucontrol — o W-a é da gaveta agora)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="C-A-m">'
+file_has "rc.xml F16.2: a gaveta veste o W-a (o W-d/Super_L de era saiu)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="W-a">'
+file_has "rc.xml F16.2: o W-Up é ToggleMaximize (o par de UM modificador com o W-m)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="W-Up">'
+file_has "rc.xml F16.2: o Print/S-Print NATIVO de captura (região/tela inteira)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<keybind key="Print">'
+file_hasnt "rc.xml F16.2: o bind isolado Super_L não volta (todo toque solto na tecla Windows nascia gaveta)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'key="Super_L"'
+file_hasnt "rc.xml F16.2: os aliases duplicados não voltam (um verbo, uma porta)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'key="A-Return"'
 # o resolvedor de ícones vestem o Hydra de ~/.config/hydra e o cache
 # unificado ~/.cache/elite/icons (a extração PE serve para sempre):
 file_has "dock: o resolvedor busca os ícones no ~/.config/hydra do dono" "crates/craft-dock-rs/src/icons.rs" '".config/hydra"'
@@ -1209,7 +1239,7 @@ file_has "rede E195: o despertar da rede é POR EVENTO do ConnMan (o fork nmcli 
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F13→F14→F15→F16: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)'
+file_has "pkg E200→F13→F14→F15→F16: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1705,7 +1735,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F13→F14→F15→F16: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)'
+file_has "build E197→E200→F13→F14→F15→F16: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service)" ".ci/build.sh" 'ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão (o belt só carrega o que a dose pede)" ".ci/build.sh" '        meson ninja btrfs-assistant iwd ufw gufw'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -2560,7 +2590,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F19: o pkgrel da dose acompanha a frente (137→138 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=138'
+file_has "build F19→F16.2: o pkgrel da dose acompanha a frente (138→139 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=139'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2620,8 +2650,11 @@ file_has "mpris F10: a carência que PRESERVA o card no Previous da faixa 1 (a p
 file_has "mpris F10: o None transitório dentro da janela não derruba o card" "crates/elite-daemon/src/mpris.rs" 'if preserva_na_transicao(desde, atual.as_ref())'
 file_has "mpris F10: a ativação D-Bus do playerctld NEUTRALIZADA no post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/bin/false'
 file_has "stage F10: a ativação D-Bus do playerctld neutralizada NO ALVO" "$AIROOTFS/usr/local/bin/elite-install-stage" 'Exec=/usr/bin/false'
-file_has "dbus F10: o override da casa no primeiro diretório do dbus-daemon" "$AIROOTFS/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service" 'Exec=/usr/bin/false'
-file_has "build F10: o override D-Bus viaja no pacote" ".ci/build.sh" 'org.mpris.MediaPlayer2.playerctld.service'
+# F16.2 — o override GÊMEO de /usr/local/share/dbus-1/services APOSENTOU
+# (uma porta, uma fechadura: o escudo no .service do playerctl é o único
+# dono; o fóssil dos rigs é coletado pelo post-upgrade — o contrato da
+# coleta vive no bloco F16.2 acima)
+file_hasnt "dbus F16.2: o MOLDE não instala mais o override gêmeo (a swcmask só veste a mask do swaync)" ".ci/build.sh" 'playerctld.service" "${pkgdir}/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"'
 
 # (f) O MENU DO SONO SEM ROLAGEM + O BLOQUEIO FIXO EM 5 MIN
 file_has "idle F10: o bloqueio de tela é FIXO em 5 min (LOCK_FIXO)" "$AIROOTFS/usr/local/bin/craft-idle" 'LOCK_FIXO=5'
@@ -2649,7 +2682,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F19: o pkgrel da dose acompanha a frente (137→138 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=138'
+file_has "build F19→F16.2: o pkgrel da dose acompanha a frente (138→139 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=139'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2678,10 +2711,10 @@ file_has "dock F11: o WindowEntry espelha o campo do fio" "crates/craft-dock-rs/
 # (b) A AUDITORIA DE PACOTES + A VARREDURA DE ÓRFÃOS
 file_has "hook F11: o worker varre os órfãos (pacman -Qdtq → -Rns)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qdtq'
 file_has "hook F11: o portão dos órfãos acorda o worker" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_orf_falta=1'
-file_has "hook F11→F16.1: os diagnósticos sem chamador seguem na whitelist (o par xorg/xf86 SAIU — depends= dura do sddm 0.21, o -Rns combinado era recusado inteiro: a prova do dump-135)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools'
+file_has "hook F11→F16.1→F16.2: os diagnósticos sem chamador seguem na whitelist (o par xorg/xf86 SAIU — depends= dura do sddm 0.21, o -Rns combinado era recusado inteiro: a prova do dump-135; o inotify-tools SAIU na F16.2 — depends= da dose, o grub-btrfsd o invoca)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools'
 file_has "hook F16.1: o FALLBACK 1-a-1 do worker (a recusa combinada não congela mais os DEZ alvos no chão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'REMOVIDO no fallback 1-a-1'
 file_has "stage F11: o install-stage varre os órfãos do ALVO (zero resíduo no primeiro boot)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'pacman -Qdtq'
-for _f11_pk in downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools; do
+for _f11_pk in downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools; do
     file_line_exact "remove F11: $_f11_pk comentado no packages.x86_64 upstream" "elite/packages.remove" "$_f11_pk"
 done
 unset _f11_pk
@@ -2766,7 +2799,7 @@ file_has "docs F12: o SCRIPTS.md indexa o craft-pick" "docs/SCRIPTS.md" '| `craf
 file_hasnt "docs F12: a linha do craft-bars (supervisor aposentado) não volta ao índice" "docs/SCRIPTS.md" '| `craft-bars` | supervisor da sessão'
 file_hasnt "docs F12: o craft-connect nmcli não volta" "docs/SCRIPTS.md" 'CONTROLA O NetworkManager'
 file_hasnt "docs F12: a dependência PyGObject da dock de era não volta" "docs/SCRIPTS.md" 'Depende de:** python3 + PyGObject'
-file_has "docs F12: o craft-audio está APOSENTADO e o W-a é o pwvucontrol" "docs/SCRIPTS.md" 'pwvucontrol` (atalho `W-a`'
+file_has "docs F12→F16.2: o craft-audio está APOSENTADO e o C-A-m é o pwvucontrol" "docs/SCRIPTS.md" 'pwvucontrol` (atalho `C-A-m`'
 file_has "docs F12: os atalhos do craft-shot em minúsculas (W-p / W-S-p)" "docs/SCRIPTS.md" '`W-p` (região)'
 file_hasnt "docs F12: o item inexistente 'Verificar atualizações' no menu não volta" "docs/SCRIPTS.md" "'Verificar atualizações' no menu"
 
@@ -2785,7 +2818,7 @@ unset _f13_p
 file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
 file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
-file_has "build F13→F16: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring seguem na mesma linha)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)'
+file_has "build F13→F16: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring seguem na mesma linha)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)'
 file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 
 # (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
@@ -2994,7 +3027,7 @@ file_has "F16 guiado: o live é recusado (chaves pertencem ao disco instalado)" 
 file_has "F16 guiado: o GRUB veste a receita CachyOS (tpm + sem shim lock no disco)" "elite/airootfs/usr/local/bin/elite-secureboot" '--modules="tpm" --disable-shim-lock'
 file_has "F16 guiado: o verify fecha o guiado (o veredito é a assinatura, não a fé)" "elite/airootfs/usr/local/bin/elite-secureboot" 'sbctl verify'
 file_has "F16 guiado: o atalho no painel de tuning (elite-tune --secureboot)" "elite/airootfs/usr/local/bin/elite-tune" 'exec elite-secureboot'
-file_has "F16 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca)" ".ci/build.sh" 'brightnessctl sbctl gnome-keyring)'
+file_has "F16 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca)" ".ci/build.sh" 'brightnessctl sbctl gnome-keyring inotify-tools)'
 file_has "F16 guiado: o elite-tune --status mostra o bloco boot & gaming" "elite/airootfs/usr/local/bin/elite-tune" 'boot & gaming (F16)'
 # A LEI DA NVRAM no código VIVO (o comentário da lei NOMEIA o inimigo —
 # o julgamento é sobre LINHA ATIVA: nenhum enroll/create de chaves fora
@@ -3068,7 +3101,7 @@ file_has "F17 audio: o regresso do boneco no cargo test (a largada de era devolv
 file_has "F17 audio: a foto pré-sono é ÚNICA por mergulho (a janela de 3s colhe o eco)" "crates/elite-daemon/src/audio.rs" 'A FOTO É ÚNICA POR SONO'
 # (d) O rc.xml da sessão (o cabeçalho fóssil do W-e — a carne é o
 #     gnome-text-editor E136 desde 1.0-129)
-file_has "F17 labwc: o cabeçalho do W-e fala o editor VIVO (gnome-text-editor — o fóssil 'nano no foot' morre)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'W-e → editor (gnome-text-editor'
+file_has "F17→F16.2 labwc: o cabeçalho fala o editor VIVO (gnome-text-editor no C-A-e — o fóssil 'nano no foot' morre; o W-e é o gerenciador de arquivos agora)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'C-A-e → editor (gnome-text-editor'
 
 # ══ F18 (1.0-136 · Frente 18) — A SELEÇÃO TRANSLÚCIDA DOS ARQUIVOS ══
 # ══ E ITENS (a diretriz do dono: o preenchimento sólido roxo-lilás ══

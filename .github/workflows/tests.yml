@@ -81,6 +81,14 @@ jobs:
               gtk4 gtk4-layer-shell labwc adwaita-icon-theme hicolor-icon-theme \
               dbus swaync swayosd hyprlock
       - uses: actions/checkout@v5
+        # F16.2 — persist-credentials: false (a higiene do 67880ea completa:
+        # o checkout NÃO grava o token do GITHUB_TOKEN no .git/config do
+        # workspace — workflows que rodam git depois do checkout não
+        # herdam credencial de escrita por acidente; credentials é INPUT
+        # do checkout (with:); solto no step é 'unexpected key' e o
+        # GitHub reprova o workflow inteiro)
+        with:
+          persist-credentials: false
       # v2.10.26/E39 — GIT VIVO NO PASSO DA SUÍTE: o set-safe-directory do
       # checkout é config GLOBAL TEMPORÁRIA (env GIT_CONFIG_GLOBAL do passo
       # dele — morre junto). No passo seguinte o git do container volta a

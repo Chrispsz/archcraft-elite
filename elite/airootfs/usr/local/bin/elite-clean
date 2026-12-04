@@ -350,6 +350,47 @@ fi
 # FASE 1 — LIMPEZA AUTOMÁTICA 100% SEGURA (sem pergunta, sem risco)
 # ═══════════════════════════════════════════════════════════════════════
 fase1() {
+step "fase 1 · fósseis .bak da casa (pam.d/sddm/labwc/elite)"
+# F16.2 — A VARREDURA DOS BACKUPS DE UMA TOCADA SÓ (a evidência: o
+# elite-post-upgrade/craft-rice vestem o mestre com backup único ANTES
+# de cada renovação — o .bak-elite-keyring-<epoch> do PAM do sddm, o
+# elite.conf.bak do drop-in, o .bak-elite-inputmethod do sddm.conf e
+# os .bak* do craft-rice no ~/.config/labwc e ~/.config/elite são
+# provas DE UMA VESTIMENTA que já aconteceu; acumulados viram lixo que
+# ninguém lê e que o dono confunde com config viva. O MESTRE no lugar
+# é a prova de que o fóssil não serve mais — a limpeza coleta SEM
+# tocar nos originais: o alvo é SÓ o sufixo .bak/.bak-*).
+_fb_n=0
+for _fb in /etc/pam.d/*.bak-* /etc/sddm.conf.d/elite.conf.bak \
+           /etc/sddm.conf.bak-elite-inputmethod; do
+  [ -e "$_fb" ] || continue
+  if srun rm -f -- "$_fb"; then
+    _fb_n=$((_fb_n + 1))
+    clog "fóssil .bak: $_fb coletado (a vestimenta já aconteceu — o mestre no lugar é a prova)"
+  fi
+done
+for _fb_h in /home/*; do
+  [ -d "$_fb_h" ] || continue
+  _fb_uid="$(stat -c %u "$_fb_h" 2>/dev/null || echo 0)"
+  case "$_fb_uid" in ''|0|*[!0-9]*) continue ;; esac
+  [ "$_fb_uid" -ge 1000 ] || continue
+  _fb_hn=0
+  while IFS= read -r -d '' _fb; do
+    if srun rm -f -- "$_fb"; then
+      _fb_hn=$((_fb_hn + 1))
+      clog "fóssil .bak: $_fb coletado (craft-rice de era — o mestre no lugar é a prova)"
+    fi
+  done < <(find "$_fb_h/.config/labwc" "$_fb_h/.config/elite" -maxdepth 1 -name '*.bak*' -print0 2>/dev/null)
+  [ "$_fb_hn" -gt 0 ] && echo "  ${_fb_h##*/}: $_fb_hn fóssil(eis) .bak coletado(s) do labwc/elite"
+  _fb_n=$((_fb_n + _fb_hn))
+done
+if [ "$_fb_n" -gt 0 ]; then
+  echo "  ✔ $_fb_n fóssil(eis) .bak coletado(s) (pam.d/sddm/labwc/elite — originais intocados)"
+else
+  echo "  (nenhum fóssil .bak no chão — a casa está limpa)"
+fi
+unset _fb _fb_h _fb_hn _fb_uid _fb_n
+
 step "fase 1 · cache: mantendo 2 versões (paccache -rk2) e limpando desinstalados (-ruk0)"
 # E133 — o -ruk0 do dono: pacotes JÁ DESINSTALADOS não guardam versão
 # nenhuma no cache (o -ruk1 velha mantinha 1 — rollback de desinstalado

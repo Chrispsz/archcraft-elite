@@ -530,12 +530,17 @@ unset _cc _cc_mudou
 #      combinada = cada alvo julgado SOZINHO (os livres saem, o
 #      preso por dependente fica COM VOZ no papel).
 if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
+    # F16.2 — O INOTIFY-TOOLS SAI DA WHITELIST (a contradição mortal: ele
+    # é agora depends= da dose — o inotifywait do grub-btrfsd; a
+    # varredora de legados que o removesse em cada transação mataria o
+    # vigia de snapshots na MESMA dose que o instala — dois passos
+    # brigando pelo mesmo pacote, a lição do gnome-keyring da E132)
     _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
 nm-connection-editor brave-origin connman connman-gtk xarchiver \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
 gnome-disk-utility octopi-cachecleaner \
-downgrade xcur2png jasper pv tcpdump inotify-tools mesa-utils vulkan-tools"
+downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools"
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then

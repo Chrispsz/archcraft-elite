@@ -410,12 +410,15 @@ cp -p /work/elite/airootfs/etc/sddm.conf.d/kde_settings.conf \
 # por chave; o Xorg de 90.8 MiB do greeter do dump-128 morre)
 cp -p /work/elite/airootfs/etc/sddm.conf.d/10-elite-wayland.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/sddm/10-elite-wayland.conf
-# F10 (1.0-129) — O OVERRIDE D-BUS DO PLAYERCTLD VIAJA NO PACOTE (o
-# /usr/local/share/dbus-1/services é o PRIMEIRO diretório do dbus-daemon:
-# o Exec=/usr/bin/false vence o .service ACTIVATABLE do playerctl)
-mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/dbus-1/services
-cp -p /work/elite/airootfs/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service \
-      /tmp/elite-src/elite-system/files/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service
+# F16.2 — O OVERRIDE D-BUS DO PLAYERCTLD APOSENTA DA ÁRVORE (a
+# duplicidade morre: desde a F10 o escudo Exec=/usr/bin/false é vestido
+# DIRETAMENTE no .service do playerctl em /usr/share/dbus-1/services
+# pelo elite-post-upgrade — backup único, idempotente por grep e
+# re-vestido a cada atualização do playerctl; o override gêmeo em
+# /usr/local/share/dbus-1/services era a SEGUNDA fechadura da mesma
+# porta, um arquivo a mais para o dbus-daemon ler e para a casa manter.
+# O elite-post-upgrade coleta o fóssil do rig vivo; o escudo segue o
+# MESMO de sempre — uma porta, uma fechadura).
 # E106/5b — O TEMA PT_BR DA CASA NO PACOTE: o tema `elite` do SDDM
 # (metadata.desktop + theme.conf + Main.qml — 100% pt_BR, fundo pintado
 # no QML, zero binário de papel no repo) viaja como mestre em
@@ -647,6 +650,17 @@ cp -p /work/elite/airootfs/etc/systemd/network/20-wwan.network.d/90-elite-f2.con
 # pacote, cinto E150 no rig vivo)
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/50-elite-network.rules
+# F16.2 — A REGRA DO GAMEMODE TAMBÉM VIAJA NO PACOTE (a evidência do
+# dump: 'Not authorized' nos helpers do gamemode em pleno jogo — a
+# regra morava SÓ na árvore da ISO e o rig instalado pelo pacman nunca
+# a recebia; a MESMA gramática das irmãs 49/50-power/50-network: no
+# /etc/polkit-1/rules.d do pacote E o mestre no cinto
+# /usr/local/share/elite/polkit para o elite-post-upgrade vestir o rig
+# vivo pela escola E150)
+cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-gamemode.rules \
+      /tmp/elite-src/elite-system/files/etc/polkit-1/rules.d/50-elite-gamemode.rules
+cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-gamemode.rules \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/polkit/50-elite-gamemode.rules
 # E129 — O TEMA QT VESTE O RICE: o qt6ct.conf da casa viaja no pacote
 # (icon_theme=Papirus-Dark — o MESMO dos settings.ini GTK) e o
 # elite-post-upgrade o entrega aos homes vivos SE AUSENTE (personalizado
@@ -991,9 +1005,11 @@ ${hnames}
     install -m644 "${startdir}/files/etc/profile.d/10-elite-defaults.sh" "${pkgdir}/etc/profile.d/10-elite-defaults.sh"'$'\n'
     MOLDE[pk_install]='    install -dm750 "${pkgdir}/etc/polkit-1/rules.d"
     install -m644 "${startdir}/files/etc/polkit-1/rules.d/49-elite.rules" "${pkgdir}/etc/polkit-1/rules.d/49-elite.rules"
-    install -m644 "${startdir}/files/etc/polkit-1/rules.d/50-elite-power.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-power.rules"'$'\n'
+    install -m644 "${startdir}/files/etc/polkit-1/rules.d/50-elite-power.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-power.rules"
+    install -m644 "${startdir}/files/etc/polkit-1/rules.d/50-elite-gamemode.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-gamemode.rules"'$'\n'
     MOLDE[pk_rm]='    [ -e "/etc/polkit-1/rules.d/49-elite.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/49-elite.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/49-elite.rules"
     [ -e "/etc/polkit-1/rules.d/50-elite-power.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-power.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-power.rules"
+    [ -e "/etc/polkit-1/rules.d/50-elite-gamemode.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-gamemode.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-gamemode.rules"
     [ -e "/etc/polkit-1/rules.d/50-elite-wheel.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-wheel.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-wheel.rules"'$'\n'
     # E200 F2 — OS MESTRES DA REDE NATIVA NO CINTO (o /etc/iwd é dono do
     # PACOTE iwd e o /etc/systemd/network é domínio de ADMIN: o
@@ -1046,10 +1062,12 @@ ${hnames}
     MOLDE[pkbelt_install]='    install -d "${pkgdir}/usr/local/share/elite/polkit"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-power.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-power.rules"
-    install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-network.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-network.rules"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-network.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-network.rules"
+    install -m644 "${startdir}/files/usr/local/share/elite/polkit/50-elite-gamemode.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-gamemode.rules"'$'\n'
     MOLDE[pkbelt_rm]='    [ -e "/usr/local/share/elite/polkit/49-elite.rules" ] && rm -f "/usr/local/share/elite/polkit/49-elite.rules"
     [ -e "/usr/local/share/elite/polkit/50-elite-power.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-power.rules"
-    [ -e "/usr/local/share/elite/polkit/50-elite-network.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-network.rules"'$'\n'
+    [ -e "/usr/local/share/elite/polkit/50-elite-network.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-network.rules"
+    [ -e "/usr/local/share/elite/polkit/50-elite-gamemode.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-gamemode.rules"'$'\n'
     MOLDE[pt_install]='    install -Dm644 "${startdir}/elite-post-transaction.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-post-transaction.hook"'$'\n'
     MOLDE[q6_install]='    install -d "${pkgdir}/usr/local/share/elite/qt6ct"
     install -m644 "${startdir}/files/usr/local/share/elite/qt6ct/qt6ct.conf" "${pkgdir}/usr/local/share/elite/qt6ct/qt6ct.conf"
@@ -1091,10 +1109,8 @@ ${hnames}
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[swcmask_install]='    install -d "${pkgdir}/etc/systemd/user"
-    ln -sfn /dev/null "${pkgdir}/etc/systemd/user/swaync.service"
-    install -Dm644 "${startdir}/files/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service" "${pkgdir}/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"'$'\n'
-    MOLDE[swcmask_rm]='    [ -L "/etc/systemd/user/swaync.service" ] && rm -f "/etc/systemd/user/swaync.service"
-    [ -e "/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service" ] && rm -f "/usr/local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service"'$'\n'
+    ln -sfn /dev/null "${pkgdir}/etc/systemd/user/swaync.service"'$'\n'
+    MOLDE[swcmask_rm]='    [ -L "/etc/systemd/user/swaync.service" ] && rm -f "/etc/systemd/user/swaync.service"'$'\n'
     MOLDE[theo_install]='    install -d "${pkgdir}/usr/local/share/elite/labwc"
     install -m644 "${startdir}/files/usr/local/share/elite/labwc/themerc-override" "${pkgdir}/usr/local/share/elite/labwc/themerc-override"'$'\n'
     MOLDE[tum_install]='    install -Dm644 "${startdir}/files/etc/xdg/tumbler/tumbler.rc" "${pkgdir}/etc/xdg/tumbler/tumbler.rc"'$'\n'
@@ -3875,7 +3891,21 @@ pkgver=1.0
 #      regen do post-upgrade aposenta (a chave é do gaming.conf da F16)
 #      e a rede de fósseis do rice ganha o pré-F19. O pkgrel 137→138
 #      NO MESMO COMMIT (lei E41).
-pkgrel=138
+# F16.2 (1.0-139 · Frente 16.2) — O SISTEMA E O TECLADO CONSOLIDADOS: o
+#      inotify-tools no depends= (o grub-btrfsd não morre mais no boot
+#      — e sai do debloat), a regra polkit 50-elite-gamemode no pacote
+#      E no cinto do post-upgrade (os 'Not authorized' do gamemode
+#      morrem no rig instalado), o gnome-keyring FORA da higiene E132
+#      (o chaveiro é da casa desde a F16 — a contradição dançante
+#      aposenta), o PAM do sddm com âncora tolerante, o override
+#      duplicado do playerctld APOSENTADO da árvore e dos rigs (só o
+#      escudo Exec=/usr/bin/false veste), o coolercontrold REINICIADO
+#      na dose com verificação no journal, a varredura de fósseis .bak
+#      (pam.d/sddm/labwc/elite), o banner do wake-guard na lei 1.0-108
+#      e o rc.xml reestruturado (sem Super_L isolado, sem os 15
+#      duplicados, os atalhos essenciais padronizados sem conflito). O
+#      pkgrel 138→139 NO MESMO COMMIT (lei E41).
+pkgrel=139
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -3936,7 +3966,13 @@ license=(GPL3)
 #      fastfetch/btrfs-assistant: o depends= entrega tudo NA MESMA
 #      transação (wireplumber é o dono do wpctl, libpulse o do pactl —
 #      todos de repo oficial).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools)
+# F16.2 — O INOTIFY-TOOLS É DEPENDÊNCIA DURA (a evidência do boot: o
+# grub-btrfsd vigia o /.snapshots com o inotifywait — sem o binário o
+# daemon morre na largada e o menu de snapshots do GRUB congela na
+# ISO de fábrica; o pacote SAIU do debloat no mesmo gesto — a via
+# canônica é a MESMA do fastfetch/btrfs-assistant: o depends entrega
+# NA MESMA transação da dose, zero comando manual).
 # E138 — o sysctl consolidado é EDITÁVEL pelo dono (a régua da casa o
 # regenera; a edição manual sobrevive como .pacnew, nunca perdida)
 # F16 — o gaming conf é EDITÁVEL pelo dono como o performance (a régua

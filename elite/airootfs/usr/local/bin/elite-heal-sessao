@@ -133,7 +133,7 @@ sh_ok() {
 # solto = arquivo amputado por edição de era (o rig carregava a
 # diretriz do jogo SEM a abertura do comentário desde o E103). O
 # rc.xml segue no juizo simples (textos LÁ são conteúdo legítimo:
-# <gap>10</gap>, <adaptiveSync>auto</adaptiveSync>).
+# <gap>10</gap>, <adaptiveSync>fullscreen</adaptiveSync>).
 xml_ok() {
     [ -r "$1" ] || return 1
     if command -v xmllint >/dev/null 2>&1; then

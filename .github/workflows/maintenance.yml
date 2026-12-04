@@ -54,6 +54,11 @@ jobs:
             git rsync shellcheck python rust cargo \
             pkgconf gtk4 gtk4-layer-shell
       - uses: actions/checkout@v5
+        # F16.2 — persist-credentials: false (a higiene do 67880ea completa:
+        # sem credencial de escrita enterrada no .git/config do workspace;
+        # credentials é INPUT do checkout — solto no step o GitHub reprova)
+        with:
+          persist-credentials: false
       - name: git confia no workspace (o safe.directory do checkout é temporário)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Cache do Cargo (target + registry/git — 1.0-107.2 o cache máximo)
