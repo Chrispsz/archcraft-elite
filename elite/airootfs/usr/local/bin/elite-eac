@@ -131,23 +131,35 @@ launcher_vivo() {
 # com as entradas do kernel dedicado — a prova viva é o carregador no ESP
 # (o layout CachyOS: /boot/efi/EFI/… ou /efi/EFI/… com o systemd-boot da
 # casa EAC; a sonda aceita qualquer ESP vfat dos três caminhos da casa).
+# O juiz é o glob/for de sempre — nunca `ls | grep` (o SC2010 da run
+# 47377390086 fotografou o de era)
 entrada_eac_viva() {
-    local m d
+    local m d f
     for m in /boot/efi /efi /boot; do
         [ -d "$m" ] || continue
         fst="$(findmnt -n -o FSTYPE "$m" 2>/dev/null || true)"
         [ "$fst" = "vfat" ] || continue
         # o loader de sistema do caminho EAC (o gêmeo assinado do
-        # systemd-boot — o ID CachyOS carrega 'cachyos' no nome)
+        # systemd-boot — o ID CachyOS carrega 'cachyos' no nome) com o
+        # kernel EAC dentro
         for d in "$m"/EFI/*/; do
             [ -d "$d" ] || continue
-            ls "$d" 2>/dev/null | grep -qi 'systemd-boot\|cachyos.*signed\|.*eac' || continue
-            # a entrada com o kernel EAC dentro do diretório do loader
-            ls "$d" 2>/dev/null | grep -q 'linux-cachyos-eac\|vmlinuz.*eac' && return 0
+            case "$d" in
+                *systemd-boot*|*cachyos*|*[Ee][Aa][Cc]*) ;;
+                *) continue ;;
+            esac
+            for f in "$d"linux-cachyos-eac* "$d"vmlinuz*eac*; do
+                [ -e "$f" ] && return 0
+            done
         done
-        # entradas de boot no formato systemd-boot (loader/entries)
-        if ls "$m"/loader/entries/*.conf >/dev/null 2>&1; then
-            grep -ql 'linux-cachyos-eac' "$m"/loader/entries/*.conf 2>/dev/null && return 0
+        # entradas de boot no formato systemd-boot (loader/entries): o
+        # CONTEÚDO do .conf é a prova (a MESMA sonda do doctor.rs — o
+        # nome do arquivo nunca foi evidência)
+        if [ -d "$m/loader/entries" ]; then
+            for f in "$m"/loader/entries/*.conf; do
+                [ -r "$f" ] || continue
+                grep -q 'linux-cachyos-eac' "$f" 2>/dev/null && return 0
+            done
         fi
     done
     return 1
