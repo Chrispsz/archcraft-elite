@@ -149,7 +149,9 @@ jobs:
           echo "TARGET_FULL=$TARGET_FULL" >> "$GITHUB_ENV"
 
       - name: Publicar release ${{ inputs.tag }} (artefato reaproveitado)
-        uses: softprops/action-gh-release@v2
+        # pinado por SHA (higiene de CI F19): mesma escola do build.yml —
+        # v2 flutuante nunca mais; o SHA selado == release 2.6.2 de 2026-04-12.
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2 (2.6.2)
         with:
           tag_name: ${{ inputs.tag }}
           target_commitish: ${{ env.TARGET_FULL }}

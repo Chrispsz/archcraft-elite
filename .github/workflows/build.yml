@@ -370,7 +370,10 @@ jobs:
           } > body.md
 
       - name: Release (push de tag v*)
-        uses: softprops/action-gh-release@v2
+        # pinado por SHA (higiene de CI F19): v2 flutuante = confiança cega no
+        # upstream; o SHA selado == release 2.6.2 de 2026-04-12, a versão que
+        # veste hoje. Renovação = decisão do dono, com re-prova.
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2 (2.6.2)
         with:
           files: |
             out/*
