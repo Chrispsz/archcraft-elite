@@ -69,6 +69,14 @@ QT_QPA_PLATFORM=wayland
 # qt6ct.conf da casa (Papirus-Dark + o esquema elite-dark — o
 # ambiente escuro de sempre). O qt5ct fica FORA por desenho (E151:
 # zero apps Qt5 na ISO — nenhum binário leria o conf dele).
+# F27 (1.0-147) — O ESCURO DO Qt DE PONTA A PONTA: o qt6ct.conf da casa
+# (o mesmo do /root/.config plantado pelo post-upgrade — o btrfs-assistant
+# e TODO Qt6 do root leem a MESMA paleta) é a resposta da casa para TODO
+# app Qt6 da sessão E das ferramentas administrativas. O Qt5 segue FORA
+# por desenho (E151: zero apps Qt5 na dose — nenhum binário leria o conf
+# dele); se o dono instalar um app Qt5, o par canônico é `qt5ct` +
+# `QT_QPA_PLATFORMTHEME=qt5ct` no shell do app (uma variável não serve
+# aos DOIS toolkits — a env é única e o Qt6 da casa é o dono dela).
 QT_QPA_PLATFORMTHEME=qt6ct
 QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 MOZ_ENABLE_WAYLAND=1

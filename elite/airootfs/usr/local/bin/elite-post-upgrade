@@ -3357,7 +3357,7 @@ for _f22_h3 in /home/*; do
     _f22_mudou=0
     for _f22_par in \
         'color-scheme prefer-dark' \
-        'gtk-theme Catppuccin-Mocha-Standard-Mauve-Dark' \
+        'gtk-theme Adwaita-dark' \
         'icon-theme Papirus-Dark' \
         'cursor-theme Bibata'; do
         _f22_key="${_f22_par%% *}"
@@ -3642,6 +3642,164 @@ done
     && tlog "fósseis F16.2: $_f16b_n backup(s) de vestimenta passada coletados (pam.d/sddm/labwc/elite — originais intocados)" \
     || true
 unset _f16b _f16b_h _f16b_uid _f16b_n
+
+# ── F27-a (1.0-147) — O VERBO DE CENTRALIZAÇÃO MIGRA NOS RIGS VIVOS ──────
+#      (a evidência do dossiê-v2: o auditor da casa marcava 'Acoes
+#      invalidas: Center' — o "Center" NUNCA foi ação do labwc e as 8
+#      windowRules de utilitários (pwvucontrol, blueman, gparted,
+#      polkit, craft-pick) seguiam INERTES desde a F14: tudo nascia no
+#      0,0. O verbo de verdade do labwc 0.20.3 é MoveToCenter. A
+#      migração é CIRÚRGICA: o sed troca SÓ o nome da ação — o resto do
+#      rc.xml do dono (personalizado ou não) segue INTOCÁVEL, backup
+#      único quando veste; idempotente por natureza (sem "Center" no
+#      papel não há o que fazer; o craft-rice de sempre renova o
+#      fóssil marcado com o mestre NOVO — ESTE bloco veste quem o
+#      marcador não cobre: o rc.xml PERSONALIZADO com o verbo morto)
+for _f27_h1 in /home/*; do
+    [ -d "$_f27_h1" ] || continue
+    _f27_rc="$_f27_h1/.config/labwc/rc.xml"
+    [ -f "$_f27_rc" ] || continue
+    _f27_uid1="$(stat -c %u "$_f27_h1" 2>/dev/null || echo 0)"
+    case "$_f27_uid1" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f27_uid1" -ge 1000 ] || continue
+    if grep -q '<action name="Center" />' "$_f27_rc" 2>/dev/null; then
+        cp -p "$_f27_rc" "$_f27_rc.bak-elite-f27" 2>/dev/null || true
+        if sed -i 's|<action name="Center" />|<action name="MoveToCenter" />|g' "$_f27_rc" 2>/dev/null \
+           && ! grep -q '<action name="Center" />' "$_f27_rc" 2>/dev/null; then
+            tlog "F27: rc.xml do uid $(stat -c %u "$_f27_h1") — o Center de era (inerte desde a F14) virou MoveToCenter (backup .bak-elite-f27 no lugar)"
+        else
+            tlog "F27: rc.xml do uid $(stat -c %u "$_f27_h1") — a migração falhou (o backup restaura; o rice de sempre cobre o marcado)"
+            [ -f "$_f27_rc.bak-elite-f27" ] && cp -p "$_f27_rc.bak-elite-f27" "$_f27_rc" || true
+        fi
+    fi
+done
+unset _f27_h1 _f27_rc _f27_uid1
+
+# ── F27-b (1.0-147) — O ESCURO NATIVO DO ROOT (o fim das ferramentas ──────
+#      administrativas BRANCAS: o btrfs-assistant Qt6 do menu Snapshots
+#      e o GParted GTK3 do craft-root-gui abriam no tema DEFAULT do
+#      toolkit — claro — no meio do rice escuro; o root não tinha NENHUM
+#      conf de tema). AQUI a dose planta os MESMOS confs da casa no
+#      /root/.config (a MESMA gramática do craft-rice: marcador da
+#      casa, renew com backup único quando diverge, personalizado
+#      intocado):
+#        · gtk-3.0/settings.ini e gtk-4.0/settings.ini — o Adwaita-dark
+#          + prefer-dark + Papirus-Dark/Bibata do usuário (o GParted
+#          GTK3 na ponte X11 LÊ este arquivo — sem xsettings, o ini é a
+#          fonte; SEM tema CSS custom: a geometria segue a do toolkit);
+#        · qt6ct/qt6ct.conf — o mesmo Fusion + paleta elite-dark.conf
+#          (caminho de SISTEMA — o /usr/local/share/elite/qt6ct/ — lido
+#          pelo root também); a chave QT_QPA_PLATFORMTHEME=qt6ct veste
+#          de LEI no elite-root-gui.
+#      O arquivo de identidade da casa (o marcador) segue no fim de cada
+#      conf: "# entregue por elite-post-upgrade" — o dono que personalizar
+#      um deles fica INTOCADO para sempre (a gramática de sempre).
+_f27_rconf() { # <arquivo> — planta o /tmp/elite-f27-root.conf com marcador
+    _f27_dst="$1"
+    # o marcador GENÉRICO da casa ("# entregue por …"): cobre o conf
+    # plantado AQUI e o qt6ct do mestre (marcado pelo craft-rice — o
+    # MESMO conf, o MESMO dono: o renew segue a gramática de sempre)
+    _f27_marca='^# entregue por'
+    if [ -f "$_f27_dst" ] && ! grep -q "$_f27_marca" "$_f27_dst" 2>/dev/null; then
+        return 0 # personalizado (ou de terceiro): intocado para sempre
+    fi
+    _f27_novo=0
+    [ -f "$_f27_dst" ] || _f27_novo=1
+    if [ "$_f27_novo" -eq 1 ] || ! cmp -s "$_f27_dst" /tmp/elite-f27-root.conf 2>/dev/null; then
+        [ -f "$_f27_dst" ] && cp -p "$_f27_dst" "$_f27_dst.bak-elite-f27" 2>/dev/null || true
+    fi
+    mkdir -p "${_f27_dst%/*}" 2>/dev/null || true
+    cp -p /tmp/elite-f27-root.conf "$_f27_dst" 2>/dev/null || true
+    [ "$_f27_novo" -eq 1 ] && tlog "F27: $_f27_dst plantado (o escuro do root veste)" || true
+}
+
+# o gtk-3.0 (o GParted é o réu principal — GTK3 lendo o ini na ponte X11)
+cat > /tmp/elite-f27-root.conf <<'EOF'
+[Settings]
+gtk-theme-name=Adwaita-dark
+gtk-icon-theme-name=Papirus-Dark
+gtk-cursor-theme-name=Bibata
+gtk-cursor-theme-size=24
+gtk-application-prefer-dark-theme=true
+gtk-decoration-layout=:minimize,maximize,close
+
+# entregue por elite-post-upgrade
+EOF
+_f27_rconf /root/.config/gtk-3.0/settings.ini
+# o gtk-4.0 (o espelho — apps GTK4 de manutenção que venham a nascer)
+_f27_rconf /root/.config/gtk-4.0/settings.ini
+# o qt6ct (o btrfs-assistant PyQt — a paleta lida via QT_QPA_PLATFORMTHEME)
+if [ -f /usr/local/share/elite/qt6ct/qt6ct.conf ]; then
+    cp -p /usr/local/share/elite/qt6ct/qt6ct.conf /tmp/elite-f27-root.conf 2>/dev/null || true
+    _f27_rconf /root/.config/qt6ct/qt6ct.conf
+fi
+rm -f /tmp/elite-f27-root.conf 2>/dev/null || true
+unset -f _f27_rconf
+unset _f27_dst _f27_marca _f27_novo 2>/dev/null || true
+
+# ── F27-c (1.0-147) — O §10 DO AUTOSTART VIVO (a evidência do ─────────────
+#      dossiê-v2: o autostart do usuário REAL não tinha o bloco "TEMA
+#      ESCURO UNIVERSAL" — fóssil pré-§10 que o heal não renovou; o
+#      escuro do dconf ficava nas mãos da DOSE (elite-tune 8d / F22-c)
+#      e sumia do login). AQUI o bloco entra APPEND-ONLY quando falta:
+#      o papel do dono segue INTACTO (nada é reescrito), backup único
+#      na primeira vez, idempotente para sempre (grep na porta). O
+#      corpo nasce de HEREDOC QUOTADO (literal de verdade — as aspas
+#      GVariant do gsettings viajam INTEIRAS, nunca expandidas aqui).
+cat > /tmp/elite-f27-bloco10 <<'EOF10'
+
+# ── 10. TEMA ESCURO UNIVERSAL (F27 · 1.0-147 — o bloco que faltava) ──────
+if command -v gsettings >/dev/null 2>&1; then
+    _gs() {
+        _gv="$(gsettings get "$1" 2>/dev/null || true)"
+        [ "$_gv" = "'$2'" ] || gsettings set "$1" "'$2'" >/dev/null 2>&1 &
+    }
+    _gs org.gnome.desktop.interface color-scheme prefer-dark
+    _gs org.gnome.desktop.interface gtk-theme Adwaita-dark
+    _gs org.gnome.desktop.interface icon-theme Papirus-Dark
+    _gs org.gnome.desktop.interface cursor-theme Bibata
+    unset -f _gs
+    unset _gv
+fi
+# END F27-BLOCO-10
+EOF10
+for _f27_h2 in /home/*; do
+    [ -d "$_f27_h2" ] || continue
+    _f27_as="$_f27_h2/.config/labwc/autostart"
+    [ -f "$_f27_as" ] || continue
+    if grep -q 'org.gnome.desktop.interface color-scheme' "$_f27_as" 2>/dev/null; then
+        continue # o §10 (ou o bloco F27) já veste — nada a fazer
+    fi
+    _f27_uid2="$(stat -c %u "$_f27_h2" 2>/dev/null || echo 0)"
+    case "$_f27_uid2" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f27_uid2" -ge 1000 ] || continue
+    cp -p "$_f27_as" "$_f27_as.bak-elite-f27" 2>/dev/null || true
+    if cat /tmp/elite-f27-bloco10 >> "$_f27_as" 2>/dev/null; then
+        chown "$_f27_uid2" "$_f27_as" 2>/dev/null || true
+        tlog "F27: o §10 do escuro entrou no autostart do uid $_f27_uid2 (append-only, backup .bak-elite-f27 — o login veste o prefer-dark de verdade)"
+    fi
+done
+unset _f27_h2 _f27_as _f27_uid2
+rm -f /tmp/elite-f27-bloco10 2>/dev/null || true
+
+# ── F27-d (1.0-147) — O FLATPAK VESTE O ESCURO NATIVO (o override ──────
+#      --user idempotente: GTK_THEME=Adwaita-dark — o TEMA NATIVO do
+#      toolkit, NUNCA CSS custom; os apps libadwaita seguem lendo o
+#      color-scheme do portal (o dconf do dono já está prefer-dark) e
+#      o GTK3 dentro da sandbox ganha o espelho direto; o GSK_RENDERER
+#      do gearlever F24 segue intocado — chaves independentes)
+if command -v flatpak >/dev/null 2>&1; then
+    for _f27_h3 in /home/*; do
+        [ -d "$_f27_h3" ] || continue
+        _f27_uid3="$(stat -c %u "$_f27_h3" 2>/dev/null || echo 0)"
+        case "$_f27_uid3" in ''|0|*[!0-9]*) continue ;; esac
+        [ "_f27_uid3" -ge 1000 ] || continue
+        runuser -u "#$_f27_uid3" -- flatpak override --user --env=GTK_THEME=Adwaita-dark \
+            >/dev/null 2>&1 \
+            && tlog "F27: flatpak do uid $_f27_uid3 vestiu o GTK_THEME=Adwaita-dark (override --user idempotente)" || true
+    done
+    unset _f27_h3 _f27_uid3
+fi
 
 # ── F22-f (1.0-142) — O RECOMEÇO DO TRIO (a ÚLTIMA portas da dose: as
 #      migrações vestiram, as units já estão no disco — o trio da

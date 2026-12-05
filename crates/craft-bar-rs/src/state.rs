@@ -153,8 +153,11 @@ pub fn media_pill(m: &MediaState) -> Option<PilulaMidia> {
         .as_deref()
         .map(nome_amigavel)
         .unwrap_or_else(|| "Mídia".to_string());
+    // F27 — o direito PROMETE o que o daemon hoje faz: a escada de foco
+    // casa a janela pelo TÍTULO da faixa (a isolada) e só então pela
+    // identidade do app — "focar a janela" é a verdade do gesto
     let tooltip = format!(
-        "{inteiro}\n{app} · {estado}\nClique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela"
+        "{inteiro}\n{app} · {estado}\nClique: Play/Pause · Scroll: Faixa · Dir.: focar a janela do player"
     );
     Some(PilulaMidia {
         icone,
@@ -508,6 +511,17 @@ pub fn tooltip_jogo(ativa: bool, perfil: PowerProfile) -> String {
             p = rotulo_perfil(perfil)
         )
     }
+}
+
+/// F27 (1.0-147) — O TOOLTIP DA BATERIA COM O ESTADO VIVO (a diretriz
+/// dos tooltips: TODO módulo da barra descreve o que o ponteiro LÊ e o
+/// que cada gesto faz — o dono consulta o estado SEM clicar): o
+/// percentual e o carregando na MESMA respirada do ícone.
+pub fn tooltip_bateria(cap: u32, carregando: bool) -> String {
+    format!(
+        "Bateria · {cap}%{} — clique: o resumo falado",
+        if carregando { " · carregando" } else { "" }
+    )
 }
 
 /// F24 (1.0-144) — O ALVO DO DIREITO É SEMPRE O RÁDIO Wi-Fi (função
@@ -1086,6 +1100,20 @@ mod tests {
     }
 
     // ── F25 (1.0-145) — A PÍLULA DO QUADRO NOVO ──────────────────────────
+
+    // ── F27 (1.0-147) — o tooltip da bateria com o estado vivo ──
+
+    #[test]
+    fn f27_o_tooltip_da_bateria_conta_o_estado() {
+        assert_eq!(
+            tooltip_bateria(84, false),
+            "Bateria · 84% — clique: o resumo falado"
+        );
+        assert_eq!(
+            tooltip_bateria(21, true),
+            "Bateria · 21% · carregando — clique: o resumo falado"
+        );
+    }
 
     fn midia(status: MediaStatus, titulo: &str, artista: &str) -> MediaState {
         MediaState {

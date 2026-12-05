@@ -632,6 +632,23 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                         j.mru.insert(0, *id);
                     }
                 }
+                if act {
+                    // F27 (1.0-147) — A GAVETA DESCE EM TODA ATIVAÇÃO (o
+                    // alargamento do E150: a evidência do dono — Alt+Tab
+                    // (NextWindow) com a gaveta viva deixa a janela no
+                    // FUNDO e o nwg-drawer na frente; com o gaveta_desce
+                    // de era preso na TRANSIÇÃO de foco (`focou`), o
+                    // cenário em que o toplevel JÁ vinha "activated" no
+                    // estado do protocolo (o labwc pode conservar a
+                    // bandeira enquanto o layer-shell da gaveta segura o
+                    // teclado) não disparava NINGUÉM — a janela era
+                    // re-ativada sem transição e o overlay ficava. Hoje
+                    // TODO evento de ativação de um toplevel colhe a
+                    // gaveta: idempotente por construção (o SIGTERM só
+                    // veste quem está vivo — sem gaveta, zero efeito,
+                    // o /proc de sempre é a única moeda).
+                    crate::gaveta_desce();
+                }
                 if focou {
                     // E194 T3 — TODO FOCO APRENDE A MESA (o buraco de era:
                     // o aprendizado só corria atrás do PULO sintetizado da
@@ -643,13 +660,6 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     // tag conhecida da janela focada é a prova da mesa
                     // corrente (o compositor focou = a mesa dela é a ativa)
                     workspace::aprende(*id);
-                    // E150 — A GAVETA DESCE COM O PALCO: uma janela que
-                    // GANHA foco com o nwg-drawer vivo = o dono escolheu
-                    // outro endereço (alt-tab, dock, janela nova — o
-                    // overlay da gaveta nunca fica por cima da casa). O
-                    // drawer que lançou app já se foi sozinho (MainQuit
-                    // nativo); o SIGTERM aqui só colhe quem ficou.
-                    crate::gaveta_desce();
                 }
             }
             // o marco de consistência: publica o snapshot do momento.

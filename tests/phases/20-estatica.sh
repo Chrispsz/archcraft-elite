@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F26: pkgrel 146 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=146'
+file_has "build F27: pkgrel 147 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=147'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -612,7 +612,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 146 (elite-system 1.0-146 F26 — A AUDITORIA FORENSE DO DUMP-145 E O FECHAMENTO ARQUITETURAL: o menu elite-sessao DEFINIDO com o juiz cruzado ShowMenu × menu-id, o craft-dock veste pkill -x, o worker espera o pacman-mãe, o gearlever --system + o quarteto independente, o dconf espelha o Adwaita-dark, o elite-clean com guardas/-rk1/gtk-bak, a rede routable+--any, a SATA com DEVTYPE e o craft-dump v3 --forense — lei E41 no MESMO commit; o 145 é da F25)" "$BS" 'pkgrel=146'
+file_has "build.sh: o pkgrel da dose é 147 (elite-system 1.0-147 F27 — O DOSSIÊ V2 VIRA A DOSE DOS GESTOS E DO ESCURO UNIVERSAL: o arraste da dock por identidade pura + o pânico com evidência, o meio/scroll da dock, o foco do player pelo título, a gaveta em toda ativação, o MoveToCenter de verdade + a migração, o escuro nativo do root + flatpak + §10 append-only e os tooltips completos — lei E41 no MESMO commit; o 146 é da F26)" "$BS" 'pkgrel=147'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1822,7 +1822,7 @@ file_has "daemon F9: o obituário do default de sessão no papel do arranque (ze
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
 file_has "bar F17→F20: o banner 1.0-140 F20 (a dose viva no papel da barra — o gerenciador central de overlays)" "crates/craft-bar-rs/src/ui.rs" '1.0-140 F20 · o gerenciador central de overlays'
-file_has "bar F17→F26: a VERSION da dose (1.0-146 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.146"'
+file_has "bar F17→F27: a VERSION da dose (1.0-147 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.147"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2641,7 +2641,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F26: o pkgrel da dose acompanha a frente (145→146 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=146'
+file_has "build F22→F27: o pkgrel da dose acompanha a frente (146→147 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=147'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2733,7 +2733,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F26: o pkgrel da dose acompanha a frente (145→146 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=146'
+file_has "build F22→F27: o pkgrel da dose acompanha a frente (146→147 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=147'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2924,12 +2924,12 @@ file_has "firefox F14: o post-upgrade PRESERVA as políticas existentes (merge, 
 file_hasnt "firefox F14: o /etc/firefox/policies NUNCA viaja direto no pacman (conflito de arquivo alheio aborta a dose)" ".ci/build.sh" 'files/etc/firefox'
 
 # (d) A ERGONOMIA NO RC.XML — a centralização dos utilitários e o mic mute
-file_has "rc.xml F14: o pwvucontrol centraliza (o app_id da GApplication)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="com.saivert.pwvucontrol"><action name="Center"'
-file_has "rc.xml F14: o blueman-manager centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="blueman-manager"><action name="Center"'
-file_has "rc.xml F14: o GParted centraliza (a res_class do XWayland)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="Gparted"><action name="Center"'
-file_has "rc.xml F14: o agente polkit da casa centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="lxqt-policykit-agent"><action name="Center"'
-file_has "rc.xml F14: o craft-pick centraliza (o app_id elite.craft.Pick)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="elite.craft.Pick"><action name="Center"'
-file_hasnt "rc.xml F14: NENHUMA regra genérica sem identifier (janelas normais e apps CSD intocados)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<windowRule><action name="Center"'
+file_has "rc.xml F14→F27: o pwvucontrol centraliza (o app_id da GApplication · o MoveToCenter de verdade)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="com.saivert.pwvucontrol"><action name="MoveToCenter"'
+file_has "rc.xml F14→F27: o blueman-manager centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="blueman-manager"><action name="MoveToCenter"'
+file_has "rc.xml F14→F27: o GParted centraliza (a res_class do XWayland)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="Gparted"><action name="MoveToCenter"'
+file_has "rc.xml F14→F27: o agente polkit da casa centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="lxqt-policykit-agent"><action name="MoveToCenter"'
+file_has "rc.xml F14→F27: o craft-pick centraliza (o app_id elite.craft.Pick)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="elite.craft.Pick"><action name="MoveToCenter"'
+file_hasnt "rc.xml F14→F27: NENHUMA regra genérica sem identifier (janelas normais e apps CSD intocados)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<windowRule><action name="MoveToCenter"'
 file_has "rc.xml F14: o XF86AudioMicMute vive no corpo (a tecla do AULA F75)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'XF86AudioMicMute'
 file_has "rc.xml F14: o mic alterna o OSD de ENTRADA (swayosd --input-volume mute-toggle)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'swayosd-client --input-volume mute-toggle'
 file_has "rc.xml F14: o mic alterna o DEFAULT_SOURCE de queda (pactl)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'pactl set-source-mute @DEFAULT_SOURCE@ toggle'
@@ -3142,7 +3142,7 @@ file_has "F17 dock: o CANCELA do arraste (o antídoto do abort — o gesto nunca
 file_has "F17 dock: a remontagem CANCELA o arraste aberto (o estado de gesto morre com os widgets)" "crates/craft-dock-rs/src/ui.rs" 'a remontagem cancelou o arraste aberto'
 file_has "F17 dock: o guarda de identidade no motion (limites + o botão armado é o pin do slot)" "crates/craft-dock-rs/src/ui.rs" 'A GUARDA DE IDENTIDADE ANTES DE TODO JUÍZO'
 file_has "F17 dock: o DENYLIST fala UMA VEZ por sessão (as centenas de linhas do lxqt-policykit-agent do dump morrem)" "crates/craft-dock-rs/src/ui.rs" 'deny_falou'
-file_has "F17 dock: o cabeçalho do escopo segue a CARNE (o direito é o menu E140; o meio não veste verbo — E151)" "crates/craft-dock-rs/src/main.rs" 'o MEIO não veste verbo nenhum'
+file_has "F17→F27 dock: o cabeçalho do escopo segue a CARNE (o direito é o menu E140; o meio abre NOVA janela — F27)" "crates/craft-dock-rs/src/main.rs" 'MEIO abre NOVA JANELA do app'
 # (b) O BONECO DO PIPEWIRE (a FALHA set-default-sink auto_null de TODA
 #     largada do daemon — a foto do audio.log do dump-total-135)
 file_has "F17 audio: o boneco nunca é destino (o auto_null sai da eleição)" "crates/elite-daemon/src/audio.rs" 'pub fn e_boneco'
@@ -3408,9 +3408,67 @@ file_has "dump F26: o veredito de XML ganha o CRUZAMENTO (o papel curto também 
 file_has "porteira F26: o prebuild do juiz veste o --manifest-path do workspace (o build de era morria calado da raiz)" "tests/run-tests.sh" '--manifest-path crates/Cargo.toml -p craft-tools'
 file_has "juiz F26: o fóssil FALSO do craft-logout MORRE (ele é o encerrar ordeiro VIVO — o fóssil de E143 era o menu craft-power)" "crates/craft-tools/src/audit.rs" 'CRAFT-LOGOUT SAI DA LISTA'
 
-# (h) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F26: o molde nomeia a frente 26 no histórico do pkgrel (145→146, lei E41)" ".ci/build.sh" 'F26 (1.0-146) —'
-file_has "bar F26: o VERSION da barra veste a dose" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = "1.0.146"'
+# ═══ F27 (1.0-147) — O DOSSIÊ V2 (os gestos completos, o foco confiável,
+# o verbo de verdade e o escuro nativo de ponta a ponta) ═══
+
+# (a) WP-1 · O SIGABRT DA DOCK MORRE DE VEZ (o core de 20:15:33: o
+#     arraste por IDENTIDADE pura — o índice volátil sai do estado — e
+#     o pânico de produção deixa EVIDÊNCIA antes do abort)
+file_has "dock F27: o pânico deixa EVIDÊNCIA no dock.log antes do abort (o core nunca mais morre calado)" "crates/craft-dock-rs/src/ui.rs" 'PÂNICO NA DOCK'
+file_has "bar F27: o pânico deixa EVIDÊNCIA no bars.log antes do abort (o mesmo cinto da dock)" "crates/craft-bar-rs/src/ui.rs" 'PÂNICO NA BARRA'
+file_has "dock F27: o endereço do arraste nasce DERIVADO da identidade (o índice volátil morre no estado)" "crates/craft-dock-rs/src/ui.rs" 'O ÍNDICE DE ÉRA MORRE DE VEZ'
+file_has "dock F27: o motion deriva o alvo pelo position() do botão armado" "crates/craft-dock-rs/src/ui.rs" 's.pins.iter().position(|row| row.button == btn)'
+file_hasnt "dock F27: o campo arrasto_alvo MORREU do estado (nenhum índice guardado sobrevive à remontagem)" "crates/craft-dock-rs/src/ui.rs" 'arrasto_alvo'
+file_has "dock F27: o MEIO abre nova janela (o verbo do item do menu, sem abrir o menu)" "crates/craft-dock-rs/src/ui.rs" '2 => on_right_antigo(&st, &act),'
+file_has "dock F27: o scroll do ícone alterna as janelas do app (o anel do clique ao contrário)" "crates/craft-dock-rs/src/ui.rs" 'fn on_scroll_app'
+file_has "sock F27: o anel ao contrário nasce puro (cycle_prev — a contracara do scroll)" "crates/craft-dock-rs/src/sock.rs" 'pub fn cycle_prev'
+file_has "dock F27: o menu fala o plural honesto (o verbo encerra TODAS as janelas do app)" "crates/craft-dock-rs/src/ui.rs" '"Fechar janela(s)"'
+file_has "dock F27: o tooltip dos pins ensina os QUATRO gestos do ponteiro" "crates/craft-dock-rs/src/ui.rs" 'meio: nova janela · scroll: alternar janelas'
+file_has "dock F27: o --help conta o meio e o scroll de sempre" "crates/craft-dock-rs/src/main.rs" 'meio: nova janela do app (F27)'
+file_hasnt "dock F27: o --help de era do meio-que-encerra MORREU" "crates/craft-dock-rs/src/main.rs" 'meio: encerra'
+
+# (b) WP-2 · O FOCO CONFIÁVEL DA JANELA ISOLADA DO PLAYER (o trace do
+#     dossiê: o clique só fazia o Raise — a mídia na janela isolada
+#     nunca recebia foco)
+file_has "mpris F27: o título da faixa é a PRIMEIRA passada da escada de foco (a janela isolada)" "crates/elite-daemon/src/mpris.rs" 'fn titulo_selecionado'
+file_has "mpris F27: a passada do título veste antes da identidade do app" "crates/elite-daemon/src/mpris.rs" 'A PASSADA DO TÍTULO'
+file_has "mpris F27: o título curto demais NÃO prova nada (o juízo pede prova mínima)" "crates/elite-daemon/src/mpris.rs" 't.chars().count() > 3'
+
+# (c) WP-4 · A GAVETA DESCE EM TODA ATIVAÇÃO (o relato do dono: o
+#     Alt+Tab deixa a janela no fundo com o overlay na frente)
+file_has "daemon F27: a gaveta desce no evento de ativação (o E150 alarga da transição para o evento)" "crates/elite-daemon/src/wayland.rs" 'A GAVETA DESCE EM TODA ATIVAÇÃO'
+
+# (d) WP-3 · O VERBO DE CENTRALIZAÇÃO DE VERDADE (o Center NUNCA foi
+#     ação do labwc — 8 regras inertes desde a F14; o MoveToCenter
+#     veste no mestre E na migração cirúrgica dos rigs vivos)
+file_has "rc F27: o MoveToCenter veste no mestre (o verbo de verdade do labwc 0.20.3)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="MoveToCenter" />'
+file_hasnt "rc F27: o Center de era MORREU do mestre (nunca foi ação — a regra inerte)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="Center" />'
+file_has "rc F27: o cabeçalho v1.7 nomeia a frente (o perfil viaja datado)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'PERFIL ELITE (v1.7)'
+file_has "posup F27: a migração cirúrgica Center→MoveToCenter nos rigs vivos (backup + idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|<action name="Center" />|<action name="MoveToCenter" />|g'
+
+# (e) WP-5 · O ESCURO NATIVO DE PONTA A PONTA (o root, o flatpak, o §10
+#     do autostart fóssil e a unificação do dconf)
+file_has "posup F27: o F22-c alinha o Adwaita-dark (o Catppuccin de era divergia do settings.ini)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "'gtk-theme Adwaita-dark'"
+file_hasnt "posup F27: o Catppuccin do F22-c MORREU do post-upgrade (o dconf jamais diverge do ini)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Catppuccin-Mocha-Standard-Mauve-Dark'
+file_has "posup F27: o /root/.config/gtk-3.0 ganha os confs da casa (o gparted abre escuro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_f27_rconf /root/.config/gtk-3.0/settings.ini'
+file_has "posup F27: o /root/.config/gtk-4.0 espelha (apps GTK4 de manutenção)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_f27_rconf /root/.config/gtk-4.0/settings.ini'
+file_has "posup F27: o /root/.config/qt6ct veste a paleta (o btrfs-assistant abre escuro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_f27_rconf /root/.config/qt6ct/qt6ct.conf'
+file_has "posup F27: o marcador genérico da casa guarda o personalizado (a gramática do rice)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "_f27_marca='^# entregue por'"
+file_has "root-gui F27: a QT_QPA_PLATFORMTHEME veste de LEI no braço root (o Qt lê o conf escuro)" "$AIROOTFS/usr/local/bin/elite-root-gui" '"QT_QPA_PLATFORMTHEME=qt6ct" "$ALVO"'
+file_has "root-gui F27: a porta sem papel também veste a lei do Qt escuro" "$AIROOTFS/usr/local/bin/elite-root-gui" 'exec env GDK_BACKEND=x11 QT_QPA_PLATFORMTHEME=qt6ct'
+file_has "posup F27: o §10 entra APPEND-ONLY no autostart fóssil (o grep na porta — idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cat /tmp/elite-f27-bloco10 >> "$_f27_as"'
+file_has "posup F27: o flatpak veste o GTK_THEME do tema NATIVO (override --user idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --user --env=GTK_THEME=Adwaita-dark'
+
+# (f) WP-6 · OS TOOLTIPS CONTAM TODOS OS GESTOS (bateria com estado,
+#     bluetooth com scroll, player com o foco da janela)
+file_has "bar F27: o tooltip da bateria com o ESTADO (a pureza na state — a porta dos testes)" "crates/craft-bar-rs/src/state.rs" 'pub fn tooltip_bateria'
+file_has "bar F27: o tooltip do bluetooth ligado fala o SCROLL de sempre (o dinâmico herdou a dívida)" "crates/craft-bar-rs/src/ui.rs" 'desligar · scroll: conectar o último pareado'
+file_has "bar F27: o belt veste o tooltip da bateria a cada rodada" "crates/craft-bar-rs/src/ui.rs" 'state::tooltip_bateria(cap, carregando)'
+file_has "bar F27: o tooltip do player promete o foco da janela (a escada do título)" "crates/craft-bar-rs/src/state.rs" 'Dir.: focar a janela do player'
+
+# (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
+file_has "build F27: o molde nomeia a frente 27 no histórico do pkgrel (146→147, lei E41)" ".ci/build.sh" 'F27 (1.0-147) —'
+file_has "bar F27: o VERSION da barra veste a dose" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = "1.0.147"'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

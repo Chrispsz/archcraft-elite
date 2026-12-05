@@ -18,14 +18,14 @@
 //   ✓ pins (~/.config/elite/dock-pins — 1 desktop-id por linha, 2ª
 //     coluna = hint de app_id, '#' é comentário; pin inválido é
 //     ignorado com log, NUNCA crash — a lei da run #93);
-//   ✓ a gramática UMA do clique (a viva de E140/E151): esquerdo foca/
-//     cicla (toggle MIN no app focado, E89) · direito abre o MENU DE
-//     CAMADA (Fixar/Desafixar · Nova janela · Fechar — E140, na janela
-//     Overlay própria 1.0-109 §2.1) · o MEIO não veste verbo nenhum
-//     (E151: um destino = um lugar — o "Fechar" do menu é o único
-//     dono do encerrar; o cabeçalho de era que prometia "meio encerra"
-//     aqui jurava o que o gesto já não fazia — a documentação segue a
-//     carne, F17);
+//   ✓ a gramática UMA do clique (a viva de E140/E151, F27 (1.0-147)
+//     completa os gestos do dono): esquerdo foca/cicla (toggle MIN no
+//     app focado, E89) · MEIO abre NOVA JANELA do app (F27 — o MESMO
+//     verbo do item "Nova janela" do menu, sem abrir o menu) · SCROLL
+//     cima/baixo alterna o foco ENTRE as janelas do app (F27 — o anel
+//     do clique ao contrário, com 2+ janelas) · direito abre o MENU DE
+//     CAMADA (Fixar/Desafixar · Nova janela · Fechar janela(s) — E140,
+//     na janela Overlay própria 1.0-109 §2.1);
 //   ✓ o snapshot do bus.sock por ASSINATURA (thread de fundo com o
 //     BusClient persistente do elite-core — Hello + reconexão honesta
 //     5→20→100ms E135; cada `Windows` publicado é push com latência
@@ -262,7 +262,8 @@ fn main() {
              \x20    interno da sessão; sem argumentos)\n\
              \n\
              \x20  clique esquerdo: foca/cicla (app focado = MINIMIZA, toggle E89)\n\
-             \x20  · meio: encerra · direito: nova janela/sessão\n\
+             \x20  · meio: nova janela do app (F27) · scroll: alterna as janelas\n\
+             \x20  do app (F27) · direito: menu (fixar · nova janela · fechar)\n\
              \x20  pins: ~/.config/elite/dock-pins (craft-pin) · W-S-d alterna\n\
              \x20  (SIGUSR1) · SIGUSR2 re-lê os pins · o papel mora em\n\
              \x20  ~/.cache/elite/dock.log. Chamada pelo elite-daemon session;\n\

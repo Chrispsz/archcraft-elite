@@ -4129,8 +4129,29 @@ pkgver=1.0
 #      regra NVMe e o craft-dump v3 nasce com o modo --forense (repo
 #      detectado em TRÊS camadas, arquivo INTEIRO sem truncamento e a
 #      seção nova de Filesystem & Snapshots) — 145→146 NO MESMO COMMIT
-#      (lei E41).
-pkgrel=146
+#      (lei E41). F27 (1.0-147) — O DOSSIÊ V2 VIRA A DOSE DOS GESTOS E DO
+#      ESCURO UNIVERSAL: o SIGABRT do craft-dock-rs de 20:15:33 morre de
+#      vez (o arraste veste IDENTIDADE PURA — o índice volátil de estado
+#      sai da Vec, TODO endereço nasce derivado no instante; o pânico de
+#      produção agora DEIXA EVIDÊNCIA no dock.log antes do abort — o core
+#      nunca mais morre calado), o MEIO da dock abre nova janela e o
+#      SCROLL alterna as janelas do app (o anel do clique ao contrário —
+#      cycle_prev puro), o foco do player casa a janela ISOLADA pelo
+#      TÍTULO da faixa antes da identidade do app (o Raise solitário do
+#      trace vira escada de duas passadas), a gaveta desce em TODA
+#      ativação de toplevel (o Alt+Tab deixa a janela no fundo com o
+#      overlay na frente — o E150 alarga da transição para o evento), o
+#      rc.xml troca o Center QUE NUNCA FOI AÇÃO do labwc pelo
+#      MoveToCenter de verdade (8 regras inertes desde a F14 + a migração
+#      cirúrgica nos rigs vivos), o escuro NATIVO veste de ponta a ponta
+#      (o /root/.config ganha os confs da casa para o gparted e o
+#      btrfs-assistant, o QT_QPA_PLATFORMTHEME veste de lei no braço root,
+#      o F22-c alinha o Adwaita-dark, o §10 entra append-only no
+#      autostart fóssil e o flatpak veste o GTK_THEME do tema NATIVO) e
+#      os tooltips contam TODOS os gestos do ponteiro (bateria com
+#      estado, bluetooth com scroll, dock com meio/scroll/direito) —
+#      146→147 NO MESMO COMMIT (lei E41).
+pkgrel=147
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

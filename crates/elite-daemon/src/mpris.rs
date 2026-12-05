@@ -430,6 +430,18 @@ pub fn selecionado() -> Option<String> {
     MESA.lock().unwrap_or_else(|e| e.into_inner()).selecionado.clone()
 }
 
+/// F27 (1.0-147) — o TÍTULO da faixa do player SELECIONADO (a
+/// identidade da JANELA ISOLADA do player: o foco da pílula casa o
+/// toplevel por ELE — "Hotel California | YouTube Music" — antes da
+/// identidade genérica do app; vazio/ausente = sem título, a escada
+/// de identidade de sempre decide)
+pub fn titulo_selecionado() -> Option<String> {
+    let mesa = MESA.lock().unwrap_or_else(|e| e.into_inner());
+    let nome = mesa.selecionado.as_deref()?;
+    let titulo = mesa.players.get(nome)?.ficha.titulo.trim().to_string();
+    (!titulo.is_empty()).then_some(titulo)
+}
+
 /// a SÉRIE dos testes que tocam a MESA global (o player mock vivo e o
 /// snapshot do núcleo nunca disputam a mesa um do outro)
 #[cfg(test)]
@@ -512,10 +524,32 @@ fn agenda_refresco(player: &str) {
 /// o clique direito de verdade: o Raise do MPRIS (melhor esforço) e o foco
 /// pela ficha mais rica — o DesktopEntry do player, o base do bus_name e
 /// o comm do /proc do PID resolvido pelo barramento
+/// F27 (1.0-147) — O TÍTULO DA FAIXA ENTRA NA FRENTE DA ESCADA: a
+/// evidência do trace do dossiê-v2 (o clique na pílula só fazia o
+/// Raise no org.mpris.MediaPlayer2.firefox.instance_1_35 — e a mídia
+/// tocando numa janela ISOLADA do navegador nunca recebia foco): o
+/// toplevel do player carrega o TÍTULO da faixa no nome da janela
+/// ("Hotel California | YouTube Music"); a PRIMEIRA passada casa a
+/// janela pelo TÍTULO (a mais específica — a janela isolada), e SÓ
+/// se nenhuma veste é que a identidade genérica do app (DesktopEntry,
+/// base do bus_name, comm) decide — sem o título na frente, o MRU
+/// entregaria a janela PRINCIPAL do navegador (a primeira que casa
+/// "firefox") e a janela do player seguiria no fundo.
 fn foca_o_player(player: &str) -> bool {
     if let Ok(c) = zbus::blocking::Connection::session() {
         if let Ok(p) = zbus::blocking::Proxy::new(&c, player, CAMINHO, "org.mpris.MediaPlayer2") {
             let _ = p.call_noreply::<_, ()>("Raise", &());
+        }
+    }
+    // F27 — A PASSADA DO TÍTULO (a janela isolada do player): títulos
+    // curtos demais (≤ 3 caracteres) não provam nada — um "TV" casaria
+    // qualquer janela com as letras; o juízo pede prova MÍNIMA
+    if let Some(titulo) = titulo_selecionado() {
+        let t = titulo.trim();
+        if t.chars().count() > 3 {
+            if crate::wayland::foca_player_multi(&[t.to_string()]) {
+                return true; // a janela do player achada pelo título da faixa
+            }
         }
     }
     let mut candidatos: Vec<String> = Vec::new();

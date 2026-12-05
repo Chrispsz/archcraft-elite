@@ -313,6 +313,58 @@ registrada no mesmo commit.
 > A dose fecha com pkgrel 145→146 NO MESMO commit (lei E41) e o gate de
 > CI veste as provas COM o juiz ressuscitado (puzzle + pacotes).
 
+## §8 · F27 — o dossiê v2: os gestos completos e o escuro universal (1.0-147)
+
+> **F27 (1.0-147 · O DOSSIÊ V2 — a regra de ouro: um SIGABRT sem
+> backtrace não fecha sem DESARMAMENTO ESTRUTURAL da classe de pânico;
+> e o escuro é do TOOLKIT NATIVO, nunca de CSS custom)**. As leis que
+> esta frente deixa para a casa:
+>
+> 1. **O arraste é IDENTIDADE, nunca índice**: TODO estado de gesto na
+>    GTK carrega o WIDGET (identidade) — endereço de coleção é DERIVADO
+>    por `position()` no instante do juízo (o índice guardado é volátil
+>    por definição: remontagem/SIGUSR2/vigia trocam a Vec sob a mão; o
+>    `Vec::remove` fora dos limites com `panic="abort"` veste o
+>    SIGABRT do core). E o pânico de produção DEIXA EVIDÊNCIA:
+>    `std::panic::set_hook` escreve a localização no log da casa ANTES
+>    do abort — o core nunca mais morre calado (o hook não impede o
+>    abort: o documenta).
+> 2. **A gramática do ponteiro é COMPLETA e ENSINADA**: meio = nova
+>    janela (o verbo do menu sem abrir o menu), scroll = alternar as
+>    janelas do app (o anel do clique ao contrário, silêncio com <2),
+>    direito = menu; e TODO botão da casa carrega tooltip que descreve
+>    TODOS os gestos — nenhuma ação de ponteiro é surpresa (a lição do
+>    Wi-Fi que desligava sem aviso).
+> 3. **O foco do player é ESCADA DE DUAS PASSADAS**: o título da faixa
+>    (`xesam:title`) casa a janela ISOLADA PRIMEIRO (o toplevel do
+>    YouTube Music carrega a faixa no título); a identidade genérica do
+>    app (DesktopEntry/base/comm) só decide se NENHUMA janela vestiu o
+>    título — o MRU entrega a janela errada quando o critério é só o
+>    nome do app. Título curto demais (≤3) não prova nada.
+> 4. **O overlay desce com o EVENTO, não com a transição**: a gaveta
+>    fecha em TODO `activated` de toplevel (a bandeira pode persistir
+>    no protocolo enquanto o layer-shell segura o teclado — julgar só a
+>    transição `focou` deixa o Alt+Tab com o overlay na frente).
+> 5. **A ação é a AÇÃO DOCUMENTADA**: `<action name="X">` do labwc veste
+>    só nomes do labwc-actions(5) — `MoveToCenter` (nunca "Center");
+>    migração cirúrgica por `sed` na AÇÃO com backup renova até o
+>    rc.xml PERSONALIZADO (o marcador do rice cobre o fóssil; o sed
+>    cobre o resto).
+> 6. **O escuro é NATIVO e de ponta a ponta**: Adwaita-dark +
+>    prefer-dark é o par de TODAS as camadas (dconf, settings.ini
+>    usuário E ROOT, flatpak override, portal) — SEM forçar tema CSS
+>    custom (a geometria do toolkit segue intacta); o root ganha os
+>    confs da casa com marcador e gramáttica de renew (o gparted GTK3
+>    lê o ini na ponte X11; o btrfs-assistant Qt6 lê o qt6ct pela
+>    `QT_QPA_PLATFORMTHEME` veste de LEI no braço root); TODO escritor
+>    de gtk-theme fala o MESMO tema (a divergência F3 × F22-c morre);
+>    bloco de login entra APPEND-ONLY (heredoc QUOTED — aspas GVariant
+>    viajam literais, nunca expandidas pelo shell).
+>
+> A dose fecha com pkgrel 146→147 NO MESMO commit (lei E41) e a bancada
+> prova a idempotência de TODAS as migrações (a segunda rodada é
+> silêncio; o personalizado intocado).
+
 ## §8 · F25 — o player MPRIS reescrito do zero: a mesa dos players, o estado canônico e a arbitragem determinística (1.0-145)
 
 > **F25 (1.0-145 · A REESCRITA INTEGRAL DO PLAYER — a bancada real após a

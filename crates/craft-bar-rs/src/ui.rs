@@ -79,7 +79,8 @@ use crate::state::{
     alvo_radio, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
     media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
     parse_volume_wpctl, parse_wpctl_status, primeiro_device, relogio_ptbr,
-    tooltip_jogo, tooltip_rede, perfil_passo, DispositivoAudio, EstadoRede, NetMode,
+    tooltip_bateria, tooltip_jogo, tooltip_rede, perfil_passo, DispositivoAudio, EstadoRede,
+    NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
 use elite_core::MediaState;
@@ -309,6 +310,17 @@ fn registra_estado(st: &Rc<RefCell<State>>) {
 }
 
 pub fn run() -> i32 {
+    // F27 (1.0-147) — O PÂNICO DEIXA DE MORRER CALADO (o mesmo hook da
+    // dock: com panic="abort" (E151) TODO pânico veste SIGABRT sem réu
+    // no papel — o hook escreve a localização no bars.log ANTES do
+    // abort; o core de amanhã nasce documentado)
+    let anterior = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        crate::log(&format!(
+            "PÂNICO NA BARRA (o abort segue — F27 veste a evidência): {info}"
+        ));
+        anterior(info);
+    }));
     arma_rt();
     cala_o_gdk();
     let app = gtk::Application::new(Some("elite.craft.Bar"), Default::default());
@@ -1242,7 +1254,13 @@ fn build(app: &gtk::Application) {
         let btn_bat = gtk::Button::new();
         btn_bat.set_widget_name("batbtn");
         btn_bat.set_has_frame(false);
-        btn_bat.set_tooltip_text(Some("Bateria — clique: o resumo falado"));
+        // F27 — o tooltip nasce com o ESTADO VIVO (o belt de 30s veste a
+        // cada rodada — o dono LÊ o estado no ponteiro antes do clique)
+        if let Some((cap, car)) = le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0")) {
+            btn_bat.set_tooltip_text(Some(&state::tooltip_bateria(cap, car)));
+        } else {
+            btn_bat.set_tooltip_text(Some("Bateria — clique: o resumo falado"));
+        }
         // 1.0-105 — o ESQUERDO pelo `clicked` (o resumo falado da bateria)
         btn_bat.connect_clicked(move |_| {
             solta(&["craft-bat"]);
@@ -1420,6 +1438,10 @@ fn build(app: &gtk::Application) {
                         rot.set_text(&format!("{cap}%"));
                     }
                 }
+                // F27 — o tooltip da bateria veste o estado da rodada (o
+                // percentual e o carregando no ponteiro — a MESMA foto
+                // do ícone, sem esperar o clique do resumo falado)
+                btn.set_tooltip_text(Some(&state::tooltip_bateria(cap, carregando)));
             }
             glib::ControlFlow::Continue
         });
@@ -2083,7 +2105,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                     s.bt_img.set_icon_name(Some("bluetooth-active-symbolic"));
                     s.btn_bt.remove_css_class("off");
                     s.btn_bt.set_tooltip_text(Some(
-                        "Bluetooth ligado — clique: gerenciar dispositivos (blueman) · direito: desligar",
+                        "Bluetooth ligado — clique: gerenciar dispositivos (blueman) · direito: desligar · scroll: conectar o último pareado",
                     ));
                 }
                 Some(false) => {

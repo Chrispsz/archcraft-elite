@@ -10,6 +10,17 @@
 # sobe ESTE binário pelo pkexec com o ALVO SOZINHO na linha — o diálogo
 # lê o programa que o dono escolheu, e AQUI o fio veste o alvo.
 #
+# F27 (1.0-147) — O ESCURO NATIVO DO LADO DE CÁ: as ferramentas
+# administrativas (o btrfs-assistant Qt6 do menu Snapshots, o GParted
+# GTK3) abriam BRANCAS no meio do rice escuro — o root não tinha NENHUM
+# conf de tema. Agora o elite-post-upgrade planta os confs da casa em
+# /root/.config (gtk-3.0, gtk-4.0 e qt6ct — o MESMO Adwaita-dark/
+# Papirus-Dark/elite-dark.conf do usuário) e ESTE braço veste a chave
+# QT_QPA_PLATFORMTHEME=qt6ct de LEI (como a GDK_BACKEND): o Qt6 do root
+# lê o /root/.config/qt6ct/qt6ct.conf com a paleta escura — SEM forçar
+# tema CSS custom (a paleta é o qt6ct NATIVO; a geometria de botão e
+# widget de cada toolkit segue INTACTA).
+#
 # A SEGURANÇA é o desenho (a regra 49-elite autoriza o caminho EXATO —
 # fora dela o polkit pergunta como sempre):
 #   · o papel é LIDO com juízo: SÓ as chaves da casa atravessam (DISPLAY,
@@ -81,7 +92,10 @@ if [ -n "${PKEXEC_UID:-}" ]; then
         # a ordem do `env` é LEI: pares ANTES, comando DEPOIS — o alvo e
         # os args dele entram PRIMEIRO no fim da fila e cada par do papel
         # é PREPENDIDO na frente (um argumento por linha, inteiro)
-        set -- "GDK_BACKEND=x11" "$ALVO" "$@"
+        # F27 — a QT_QPA_PLATFORMTHEME veste de LEI como a GDK: o qt6ct
+        # do root (paleta escura plantada pelo post-upgrade) é quem veste
+        # o btrfs-assistant e o Qt de sempre — SEM tema custom
+        set -- "GDK_BACKEND=x11" "QT_QPA_PLATFORMTHEME=qt6ct" "$ALVO" "$@"
         while IFS= read -r linha || [ -n "$linha" ]; do
             case "$linha" in
                 DISPLAY=*|XAUTHORITY=*|WAYLAND_DISPLAY=*|DBUS_SESSION_BUS_ADDRESS=*|XDG_RUNTIME_DIR=*|XDG_SESSION_TYPE=*)
@@ -95,6 +109,7 @@ if [ -n "${PKEXEC_UID:-}" ]; then
     fi
 fi
 
-# sem papel do uid (pkexec de outro caminho): o alvo veste só a GDK da
-# lei (a mesma ponte XWayland de sempre — agora SEM nenhuma string solta)
-exec env GDK_BACKEND=x11 "$ALVO" "$@"
+# sem papel do uid (pkexec de outro caminho): o alvo veste só as LEIS
+# da casa (a ponte XWayland de sempre + o qt6ct escuro do root — agora
+# SEM nenhuma string solta)
+exec env GDK_BACKEND=x11 QT_QPA_PLATFORMTHEME=qt6ct "$ALVO" "$@"

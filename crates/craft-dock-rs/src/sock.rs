@@ -363,6 +363,25 @@ pub fn cycle_next(snap: &Snapshot, wids: &[u64], last_act: Option<u64>) -> Optio
         .copied()
 }
 
+/// F27 (1.0-147) — a janela ANTERIOR do anel (a contracara do scroll:
+/// baixo = voltar): a última que NÓS focamos menos uma casa, com a
+/// volta pelo fim; sem memória, a MAIS ANTIGA do anel (o fundo do
+/// MRU — o oposto simétrico do cycle_next, o primeiro passo do scroll
+/// para baixo atravessa o anel inteiro no sentido inverso).
+pub fn cycle_prev(snap: &Snapshot, wids: &[u64], last_act: Option<u64>) -> Option<u64> {
+    if wids.is_empty() {
+        return None;
+    }
+    if let Some(last) = last_act {
+        if let Some(i) = wids.iter().position(|w| *w == last) {
+            return Some(wids[(i + wids.len() - 1) % wids.len()]);
+        }
+    }
+    wids.iter()
+        .max_by_key(|w| snap.windows.get(w).map(|e| e.rank).unwrap_or(u32::MAX))
+        .copied()
+}
+
 /// E88 — a chave do lançamento MAPEOU? (o guard só protege o vão entre
 /// o clique e a janela; mapeou = o vão acabou). O stem do desktop-id
 /// casa o app_id: exato OU contenção com fronteira (a mesma gramática).
@@ -667,6 +686,22 @@ mod tests {
         // memória fora do anel: ignora e segue a regra
         assert_eq!(cycle_next(&snap, &wids, Some(99)), Some(10));
         assert_eq!(cycle_next(&snap, &[], Some(1)), None);
+    }
+
+    #[test]
+    fn f27_o_anel_ao_contrario_do_scroll() {
+        let snap = de_bus_windows(&sample_windows());
+        let wids = vec![10u64, 11, 12];
+        // com memória: a ANTERIOR da última que focamos (a volta pelo fim)
+        assert_eq!(cycle_prev(&snap, &wids, Some(10)), Some(12));
+        assert_eq!(cycle_prev(&snap, &wids, Some(11)), Some(10));
+        assert_eq!(cycle_prev(&snap, &wids, Some(12)), Some(11));
+        // sem memória: o FUNDO do MRU (o passo simétrico do cycle_next —
+        // o primeiro scroll para baixo pega a MAIS ANTIGA do anel)
+        assert_eq!(cycle_prev(&snap, &wids, None), Some(12));
+        // memória fora do anel e o vazio: o silêncio de sempre
+        assert_eq!(cycle_prev(&snap, &wids, Some(99)), Some(12));
+        assert_eq!(cycle_prev(&snap, &[], Some(1)), None);
     }
 
     /// O DAEMON FALSO que fala o protocolo do bus: Hello → boas-vindas

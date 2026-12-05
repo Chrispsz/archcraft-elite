@@ -6,6 +6,57 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-147 (F27 · O DOSSIÊ V2 vira a dose dos gestos e do escuro
+  universal — o crash da dock, a janela isolada do player, a gaveta do
+  Alt+Tab, o verbo de centralização QUE NUNCA FOI AÇÃO e o escuro
+  nativo do root)**: o `coredumpctl` do dossiê registrou `SIGABRT` no
+  `craft-dock-rs` (PID 1113, 20:15:33, logo após reordenar ícones por
+  arraste). Sem backtrace disponível, a classe de pânico morre por
+  DESARMAMENTO ESTRUTURAL: o estado do arraste carrega SÓ o botão
+  (identidade) — TODO endereço da `Vec` nasce derivado por
+  `position()` no instante do gesto (o índice volátil de era — o réu
+  da classe `Vec::remove` fora dos limites — sai do estado de vez) e o
+  `set_hook` forense escreve a localização do pânico no `dock.log`
+  ANTES do abort (o `panic="abort"` de E151 segue; o core nunca mais
+  morre calado). Os gestos da dock ficam COMPLETOS: **clique do meio
+  abre nova janela** do app (o mesmo verbo do item do menu, sem abrir
+  o menu — o "meio que encerra" de E151 morre documentado), **scroll
+  cima/baixo alterna o foco entre as janelas** do app com 2+ instâncias
+  (o anel do clique ao contrário — `cycle_prev` puro na casa dos
+  testes) e o menu do direito ganha o plural honesto
+  ("Fechar janela(s)"). O **foco do player** vira escada de duas
+  passadas: a primeira casa a janela PELO TÍTULO DA FAIXA (o trace do
+  dossiê fotografou o clique só disparando `Raise` no
+  `firefox.instance_1_35` — a mídia em janela isolada nunca recebia
+  foco; o toplevel do YouTube Music carrega "Hotel California" no
+  título) e só então a identidade genérica do app decide. A **gaveta
+  de aplicativos desce em TODA ativação** de toplevel (o E150 de era
+  só via a TRANSIÇÃO de foco — o Alt+Tab com o `nwg-drawer` vivo
+  deixava a janela ativada no fundo e o overlay na frente). O **rc.xml
+  troca o `Center` QUE NUNCA FOI AÇÃO do labwc pelo `MoveToCenter` de
+  verdade** (labwc-actions(5) — as 8 windowRules de utilitários
+  seguiam INERTES desde a F14; o auditor da casa já nomeava o réu) com
+  migração cirúrgica idempotente nos rigs vivos (backup
+  `.bak-elite-f27`, sed só na ação, o personalizado intacto). O
+  **escuro NATIVO veste de ponta a ponta**: o `/root/.config` ganha os
+  confs da casa (gtk-3.0/gtk-4.0 `Adwaita-dark` + `prefer-dark` — o
+  GParted GTK3 abre escuro na ponte X11; o qt6ct com a paleta
+  elite-dark — o btrfs-assistant Qt6 idem, via
+  `QT_QPA_PLATFORMTHEME=qt6ct` veste de LEI no braço root), o F22-c
+  alinha o `Adwaita-dark` (o Catppuccin divergia do settings.ini), o
+  §10 do escuro entra APPEND-ONLY no autostart fóssil (o grep na
+  porta, backup único) e o flatpak veste
+  `GTK_THEME=Adwaita-dark` (override `--user` idempotente — o tema
+  NATIVO do toolkit, nunca CSS custom; a geometria segue intacta). Os
+  **tooltips contam todos os gestos do ponteiro**: a bateria ganha
+  estado vivo (percentual + carregando na rodada do belt), o bluetooth
+  dinâmico herda a dica de scroll, o player promete o foco da janela e
+  os ícones da dock ensinam os quatro gestos. Provas: porteira GO
+  2345/0/18; python ET parse de rc.xml/menu.xml; a bancada da dose
+  (primeira rodada veste, segunda é silêncio — idempotência, o
+  personalizado intocado, o qt6ct renovado com backup); pkgrel
+  146→147 NO MESMO commit (lei E41).
+
 - **1.0-146 (F26 · A AUDITORIA FORENSE DO DUMP-145 vira o fechamento
   arquitetural — a tecla morta, o sinal perdido, a fronteira do lock, o
   dconf divergente, o online mentiroso e o papel que não viaja)**: o

@@ -297,7 +297,6 @@ struct State {
     /// velho no `Vec::remove`, e com panic="abort" o pânico é o abort
     /// do core — nenhuma casa de arraste julga endereço sem dono).
     arrasto_ativo: std::cell::Cell<bool>,
-    arrasto_alvo: std::cell::Cell<usize>,
     arrasto_pulso: std::cell::Cell<Option<glib::SourceId>>,
     /// F17 — o BOTÃO do pin armado (a identidade que o índice velho
     /// nunca provou sozinho; None = nenhum arraste aberto).
@@ -344,6 +343,20 @@ fn registra_estado(st: &Rc<RefCell<State>>) {
 }
 
 pub fn run() -> i32 {
+    // F27 (1.0-147) — O PÂNICO DEIXA DE MORRER CALADO (a evidência do
+    // core 20:15:33 do dossiê-v2: SIGABRT com COREFILE present e ZERO
+    // linha nova no dock.log — o pânico de produção com panic="abort"
+    // (E151) vestia o sinal 6 sem réu no papel). O hook corre ANTES do
+    // abort: a localização e a mensagem caem no dock.log NA HORA — o
+    // próximo core nasce COM o backtrace da casa escrito no papel
+    // (set_hook não impede o abort: ele o DOCUMENTA).
+    let anterior = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        crate::log(&format!(
+            "PÂNICO NA DOCK (o abort segue — F27 veste a evidência): {info}"
+        ));
+        anterior(info);
+    }));
     arma_rt();
     let app = gtk::Application::new(Some("elite.craft.Dock"), Default::default());
     app.connect_activate(build);
@@ -518,7 +531,6 @@ fn build(app: &gtk::Application) {
         uid: procapp::current_uid(),
         pins_watch: None,
         arrasto_ativo: std::cell::Cell::new(false),
-        arrasto_alvo: std::cell::Cell::new(0),
         arrasto_pulso: std::cell::Cell::new(None),
         arrasto_botao: RefCell::new(None),
         deny_falou: HashSet::new(),
@@ -1458,8 +1470,11 @@ fn make_app_button(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry, hint: &
     let img = app_icon_image(st, entry);
     btn.set_child(Some(&img));
     let name = if entry.name.is_empty() { entry.id.clone() } else { entry.name.clone() };
+    // F27 — o tooltip ensina TODOS os gestos do ponteiro (a diretriz:
+    // nenhuma ação de clique/scroll sem aviso no ícone — o dono LÊ o
+    // que cada dedo faz ANTES de testar)
     btn.set_tooltip_text(Some(&format!(
-        "{name} — esquerdo: focar/abrir · direito: menu (fixar · nova janela · fechar)"
+        "{name} — esquerdo: focar/abrir · meio: nova janela · scroll: alternar janelas · direito: menu (fixar · nova janela · fechar)"
     )));
     let act = Act::App {
         did: entry.id.clone(),
@@ -1722,8 +1737,9 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
         img.set_icon_name(Some("application-x-executable"));
     }
     btn.set_child(Some(&img));
+    // F27 — o tooltip do sem-nome ensina a MESMA gramática completa
     btn.set_tooltip_text(Some(&format!(
-        "{name} — esquerdo: focar/ciclar · direito: menu (fixar · nova janela · fechar)"
+        "{name} — esquerdo: focar/ciclar · meio: nova janela · scroll: alternar janelas · direito: menu (fixar · nova janela · fechar)"
     )));
     wire_clicks(
         st,
@@ -1937,17 +1953,36 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
             eco.set(true); // o eco do clicked do mouse morre aqui
             match g.current_button() {
                 1 => on_left(&st, &act),
+                // F27 (1.0-147) — O MEIO VESTE A NOVA JANELA (a
+                // diretriz do dono: duplicar o app direto no ícone — o
+                // MESMO verbo do item "Nova janela" do menu, sem abrir
+                // o menu; o "encerrar" de era morreu no E151 e segue
+                // morto — um destino = um lugar, o Fechar é do menu)
+                2 => on_right_antigo(&st, &act),
                 // o direito é o MENU de camada (o verbo "nova sessão"
                 // mora no item dele — o menu do botão que chamou)
                 3 => abre_menu_dock(&st, &act, &btn_c),
                 _ => {}
             }
-            // E151 — O MEIO MORREU COM DIREITO: o verbo "encerrar"
-            // escondido num clique do meio era redundância (o mesmo
-            // verbo mora no item "Fechar" do menu completo do
-            // direito — um destino = um lugar, a lição do dump);
-            // cliques do meio não fazem NADA na dock da casa.
         });
+    }
+    // F27 (1.0-147) — O SCROLL DO ÍCONE ALTERNA AS JANELAS DO APP (a
+    // diretriz do dono: o anel do alt-tab DENTRO do botão — scroll para
+    // CIMA = próxima janela do app, para BAIXO = anterior; com menos de
+    // DUAS janelas o scroll é silêncio (não há com quem alternar). O
+    // MESMO anel do clique esquerdo (a memória é de quem rolou — o
+    // last_act é partilhado com o clique, o ciclo segue COERENTE)
+    {
+        let st = st.clone();
+        let act = act.clone();
+        let roda = gtk::EventControllerScroll::new(
+            gtk::EventControllerScrollFlags::VERTICAL,
+        );
+        roda.connect_scroll(move |_r, _dx, dy| {
+            on_scroll_app(&st, &act, dy);
+            glib::Propagation::Proceed
+        });
+        btn.add_controller(roda);
     }
     btn.add_controller(gesture);
     // o TECLADO segue (Espaço/Enter = o verbo do esquerdo): o
@@ -1976,21 +2011,26 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
 /// F5 → F20 — O MODO DE ARRASTE NASCE (o relógio de 250ms disparou com
 /// o botão esquerdo ainda segurado, ou o movimento de 6px armou): a
 /// classe .arrastando veste o botão puxado, o PULSO (a classe .pulso
-/// alternada a cada 300ms) acende a borda da pílula e o índice alvo
-/// guarda o slot de PARTIDA.
+/// alternada a cada 300ms) acende a borda da pílula e O BOTÃO ARMADO é
+/// a identidade do pin puxado.
+/// F27 (1.0-147) — O ÍNDICE DE ÉRA MORRE DE VEZ: o estado do arraste
+/// carrega SÓ o botão (a identidade); TODO endereço da Vec é DERIVADO
+/// na hora por `position()` — o índice guardado (volátil por
+/// definição: remontagem, SIGUSR2, vigia inotify) era o último réu
+/// possível da classe `Vec::remove` fora dos limites que vestia o
+/// SIGABRT do core mesmo DEPOIS das guardas F17.
 fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
     let idx = {
         let s = st.borrow();
         s.pins.iter().position(|row| row.button == *btn)
     };
-    let Some(idx) = idx else { return };
+    let Some(_idx) = idx else { return };
     {
         let s = st.borrow_mut();
         s.arrasto_ativo.set(true);
-        s.arrasto_alvo.set(idx);
-        // F17 — O BOTÃO ARMADO: a IDENTIDADE do pin puxado (o índice é
-        // volátil — a remontagem sob a mão troca a Vec inteira; o botão
-        // é quem prova que o slot AINDA é o mesmo pin)
+        // F17/F27 — O BOTÃO ARMADO: a IDENTIDADE do pin puxado (o índice
+        // de era nunca mais mora no estado — cada juízo deriva o
+        // endereço VIVO da Vec na hora, sob a mão que o segura)
         *s.arrasto_botao.borrow_mut() = Some(btn.clone());
     }
     // F20 — AS DUAS CLASSES: .arrastando de sempre (a pele de era que
@@ -2034,7 +2074,22 @@ fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
 /// sendo o pin do slot — remontou, o arraste desarma LIMPO com log
 /// (cancela_arraste), nunca aborta.
 fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
-    let alvo = st.borrow().arrasto_alvo.get();
+    // F27 — o endereço VIVO derivado da IDENTIDADE armada (o índice de
+    // era, guardado no estado, era o último réu da classe SIGABRT: a
+    // Vec podia trocar sob a mão e o juízo indexava com o endereço
+    // velho; hoje o `position()` do botão armado devolve o endereço
+    // CORRENTE — fora da Vec é a remontagem, o arraste desarma LIMPO)
+    let botao_armado = st.borrow().arrasto_botao.borrow().clone();
+    let Some(btn) = botao_armado else { return };
+    let alvo = {
+        let s = st.borrow();
+        s.pins.iter().position(|row| row.button == btn)
+    };
+    let Some(alvo) = alvo else {
+        cancela_arraste(st);
+        log("arraste: a pílula remontou sob a mão — o arraste desarma LIMPO (a ordem do papel segue a verdade dos widgets vivos)");
+        return;
+    };
     // os centros dos pins na coordenada da pílula (a alocação dos
     // filhos é relativa à mãe — o MESMO eixo do motion)
     let centros: Vec<(usize, f64)> = {
@@ -2048,23 +2103,6 @@ fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
             })
             .collect()
     };
-    // F17 — A REMONTAGEM SOB A MÃO: o índice velho não é endereço vivo
-    // OU o botão armado deixou de ser o pin do slot (a pílula trocou os
-    // widgets com o arraste aberto) → o arraste desarma LIMPO
-    {
-        let s = st.borrow();
-        let botao_armado = s.arrasto_botao.borrow().clone();
-        let ainda_e_dele = crate::arraste_valido(alvo, s.pins.len())
-            && botao_armado
-                .as_ref()
-                .is_some_and(|b| *b == s.pins[alvo].button);
-        if !ainda_e_dele {
-            drop(s);
-            cancela_arraste(st);
-            log("arraste: a pílula remontou sob a mão — o arraste desarma LIMPO (a ordem do papel segue a verdade dos widgets vivos)");
-            return;
-        }
-    }
     // F17 — o juízo PURO do slot (a porta dos testes no main.rs): None
     // cobre a pílula de um pin, o vencedor que é o próprio slot E o
     // atual fora da lista (o julgamento não nasce com endereço morto)
@@ -2073,9 +2111,13 @@ fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
     };
     {
         let mut s = st.borrow_mut();
-        // F17 — o remove vestido de GUARDA: o endereço é re-provado no
-        // INSTANTE da troca (nenhum pânico de índice mora neste caminho)
-        if !crate::arraste_valido(alvo, s.pins.len()) {
+        // F27 — a troca AO VIVO por endereço RE-DERIVADO no instante do
+        // gesto (o alvo veio da Vec VIVA no topo da função; o cinto de
+        // limites de F17 segue vestido — defesa em profundidade, o
+        // pânico de índice não tem onde nascer nem por engano)
+        if !crate::arraste_valido(alvo, s.pins.len())
+            || !crate::arraste_valido(melhor, s.pins.len())
+        {
             drop(s);
             cancela_arraste(st);
             return;
@@ -2090,7 +2132,6 @@ fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
         for b in botoes.iter().rev() {
             s.pill.reorder_child_after(b, None::<&gtk::Button>);
         }
-        s.arrasto_alvo.set(melhor);
     }
 }
 
@@ -2319,8 +2360,10 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
             on_right_antigo(&st, &act);
         }
     }));
-    // FECHAR (o verbo do meio antigo — CLOSE gracioso por id)
-    card.append(&linha_de_menu("Fechar", {
+    // FECHAR (o verbo do meio antigo — CLOSE gracioso por id): F27
+    // veste o plural HONESTO — o verbo encerra TODAS as janelas do app
+    // (uma por uma, WM_DELETE gracioso), o rótulo diz exatamente isso
+    card.append(&linha_de_menu("Fechar janela(s)", {
         let st = st.clone();
         let act = act.clone();
         move || {
@@ -2692,6 +2735,51 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
         }
     }
     launch(st, act, Some(&key));
+}
+
+/// F27 (1.0-147) — O SCROLL DO ÍCONE (a diretriz do dono: alternar o
+/// foco ENTRE as janelas abertas do app): cima = a PRÓXIMA no anel (o
+/// MESMO cycle_next do clique esquerdo), baixo = a ANTERIOR (o anel ao
+/// contrário — cycle_prev); com menos de DUAS janelas o gesto é
+/// silêncio absoluto (uma janela não tem com quem alternar; zero
+/// janelas idem — o clique esquerdo é quem lança). A memória é a MESMA
+/// do clique (last_act): rolar e clicar seguem no MESMO anel, sem
+/// saltos de memória.
+fn on_scroll_app(st: &Rc<RefCell<State>>, act: &Act, dy: f64) {
+    // o eco fracionário do trackpad morre no LIMIAR de sempre (a barra
+    // usa o mesmo juízo — dy_de_gesto não existe na dock, o limiar é
+    // literal e documentado)
+    if dy.abs() < 0.5 {
+        return;
+    }
+    let key = act_key(act);
+    let wids = windows_of_state(&st.borrow(), act, false);
+    if wids.len() < 2 {
+        return; // menos de duas janelas: o scroll não tem com quem alternar
+    }
+    if !st.borrow().tl_alive {
+        return; // sem fio do daemon o Activate não viaja — o gesto cala
+    }
+    let cima = dy < 0.0;
+    let nxt = {
+        let s = st.borrow();
+        let ancora = s.last_act.get(&key).copied();
+        if cima {
+            sock::cycle_next(&s.snap, &wids, ancora)
+        } else {
+            sock::cycle_prev(&s.snap, &wids, ancora)
+        }
+    };
+    if let Some(n) = nxt {
+        if pede_verbo(st, elite_core::BusReq::Activate { id: n as u32 }) {
+            st.borrow_mut().last_act.insert(key, n);
+            log(&format!(
+                "scroll do app: id {n} ({} janelas — {}) no fio persistente",
+                wids.len(),
+                if cima { "próxima" } else { "anterior" }
+            ));
+        }
+    }
 }
 
 /// O DIREITO ANTIGO — NOVA SESSÃO (v2.10.10, agora o item "Nova

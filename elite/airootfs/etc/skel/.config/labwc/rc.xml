@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.6) · E123 (entregue por craft-rice)
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.7) · E123 (entregue por craft-rice)
+  v1.7 (F27 · 1.0-147): o verbo de centralização vira o MoveToCenter de
+  verdade (o "Center" de era NUNCA foi ação do labwc — 8 regras inertes).
 
   ══════════════════════════════════════════════════════════════════════════
   DERIVADO DO ARQUIVO OFICIAL DO CRIADOR DO ARCHCRAFT
@@ -788,15 +790,21 @@
            · lxqt-policykit-agent (o agente polkit da casa, Qt6 — E151) e
              polkit-gnome-authentication-agent-1 (o id genérico do polkit
              de era — a cinta para rig de terceiro);
-           · elite.craft.Pick — o app_id do seletor nativo da casa. -->
-    <windowRule identifier="com.saivert.pwvucontrol"><action name="Center" /></windowRule>
-    <windowRule identifier="blueman-manager"><action name="Center" /></windowRule>
-    <windowRule identifier="Blueman-manager"><action name="Center" /></windowRule>
-    <windowRule identifier="Gparted"><action name="Center" /></windowRule>
-    <windowRule identifier="gparted"><action name="Center" /></windowRule>
-    <windowRule identifier="lxqt-policykit-agent"><action name="Center" /></windowRule>
-    <windowRule identifier="polkit-gnome-authentication-agent-1"><action name="Center" /></windowRule>
-    <windowRule identifier="elite.craft.Pick"><action name="Center" /></windowRule>
+           · elite.craft.Pick — o app_id do seletor nativo da casa.
+         F27 (1.0-147) — O VERBO SAI DA LENDA: "Center" NUNCA foi ação do
+         labwc (o auditor da casa marcava 'Acoes invalidas: Center' nos
+         dumps e as 8 regras seguiam INERTES — os utilitários nasciam no
+         0,0 de sempre); o verbo de verdade do labwc 0.20.3 é
+         "MoveToCenter" (labwc-actions(5)): as regras vestem de vez e a
+         migração cirúrgica do elite-post-upgrade renova os rigs vivos. -->
+    <windowRule identifier="com.saivert.pwvucontrol"><action name="MoveToCenter" /></windowRule>
+    <windowRule identifier="blueman-manager"><action name="MoveToCenter" /></windowRule>
+    <windowRule identifier="Blueman-manager"><action name="MoveToCenter" /></windowRule>
+    <windowRule identifier="Gparted"><action name="MoveToCenter" /></windowRule>
+    <windowRule identifier="gparted"><action name="MoveToCenter" /></windowRule>
+    <windowRule identifier="lxqt-policykit-agent"><action name="MoveToCenter" /></windowRule>
+    <windowRule identifier="polkit-gnome-authentication-agent-1"><action name="MoveToCenter" /></windowRule>
+    <windowRule identifier="elite.craft.Pick"><action name="MoveToCenter" /></windowRule>
     <!-- 1.0-104 — OS CLIENTES XWAYLAND/PROTON DA CASA (labwc 0.20.3,
          labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
          o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do

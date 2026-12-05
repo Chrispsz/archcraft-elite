@@ -253,6 +253,11 @@ fi
 # nunca silencioso). A montagem é por PREPEND em ordem reversa: $@ nasce
 # os argumentos do usuário e cada peça entra NA FRENTE (um só set -- por
 # peça).
+# F27 (1.0-147) — O ESCURO DO ROOT não nasce AQUI (nasce nos confs de
+# /root/.config plantados pelo elite-post-upgrade: gtk-3.0/gtk-4.0 com
+# Adwaita-dark + prefer-dark e o qt6ct com a paleta elite-dark); a CHAVE
+# que liga o Qt do root ao conf (QT_QPA_PLATFORMTHEME=qt6ct) veste de
+# LEI no braço elite-root-gui, junto da GDK_BACKEND de sempre.
 # E198 T1 — O fio de Wayland SÓ viaja com o SOCKET VIVO no runtime do
 # dono (o env de uma sessão morta é mentira — a MESMA régua do DISPLAY
 # acima: o nome sozinho não é prova, o socket no chão é).
