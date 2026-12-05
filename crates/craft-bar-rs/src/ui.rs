@@ -169,8 +169,9 @@ enum Msg {
     /// Powered do adaptador (None = bluetoothctl ausente/sem adaptador;
     /// o fio do daemon é a fonte de sempre: o BlueZ PropertiesChanged).
     Bt(Option<bool>),
-    /// 2.0 — o estado MPRIS do bus (zero playerctl; o pill some sem mídia)
-    Media(Option<MediaState>),
+    /// 2.0 → F25 (1.0-145) — o quadro MPRIS eleito pelo daemon (o pill
+    /// desce com o quadro inativo — a visibilidade é o juízo do state)
+    Media(MediaState),
     /// 2.0 → F5 (1.0-124) — o modo de jogo pelo FIO (o estado E o perfil
     /// de energia chegam JOS NO mesmo quadro GameMode — o tooltip veste)
     BusGame(bool, elite_core::PowerProfile),
@@ -223,9 +224,6 @@ struct State {
     /// — o glifo Nerd da pílula morre com a fonte que não o tem).
     player_img: gtk::Image,
     player_label: gtk::Label,
-    /// E194 T5 — o CONTADOR da faixa (mm:ss / mm:ss · AO VIVO — o label
-    /// do tempo da pílula, tabular-nums; some com a mídia)
-    player_tempo: gtk::Label,
     /// 1.0-104 → F24 (1.0-144) — A FOTO DO RÁDIO Wi-Fi (Powered +
     /// Station conectada + SSID — None = calado, o tooltip não inventa
     /// o que não leu; o ícone do meio Wi-Fi lê DAQUI, nunca do
@@ -464,11 +462,7 @@ fn build(app: &gtk::Application) {
                     for msg in rx {
                         match msg {
                             elite_core::BusMsg::Media(m) => {
-                                entrega(Msg::Media(if m.player.is_none() && m.title.is_none() {
-                                    None
-                                } else {
-                                    Some(m)
-                                }));
+                                entrega(Msg::Media(m));
                             }
                             elite_core::BusMsg::GameMode(gm) => {
                                 entrega(Msg::BusGame(gm.active, gm.profile));
@@ -568,7 +562,6 @@ fn build(app: &gtk::Application) {
         btn_player: gtk::Button::new(),
         player_img: gtk::Image::from_icon_name("media-playback-start-symbolic"),
         player_label: gtk::Label::new(None),
-        player_tempo: gtk::Label::new(None),
         wifi: None,
         btn_bat: None,
         minuto_desenhado: u32::MAX,
@@ -728,7 +721,6 @@ fn build(app: &gtk::Application) {
         let btn_player = s.btn_player.clone();
         let player_img = s.player_img.clone();
         let player_label = s.player_label.clone();
-        let player_tempo = s.player_tempo.clone();
         let btn_audio = s.btn_audio.clone();
         let audio_img = s.audio_img.clone();
         let btn_mic = s.btn_mic.clone();
@@ -861,22 +853,20 @@ fn build(app: &gtk::Application) {
         // MÍDIA do SISTEMA, nada mais)
 
 
-        // O PLAYER MPRIS NATIVO (2.0: o estado chega PELO FIO — o
-        // PropertiesChanged que o daemon escuta; zero playerctl, zero
-        // polling de 1s). As AÇÕES também viajam no fio: esquerdo =
-        // Play/Pause, scroll cima/baixo = próxima/anterior, direito =
-        // FOCAR a janela do player (o match benigno do daemon).
-        // 1.0-101 — A PÍLULA REFINADA: ícone de STATUS + "Artista -
-        // Título" truncado (≤28 — o juízo mora no state::pilula_midia);
-        // oculta (0px) sem player no bus, visível tocando OU pausado.
+        // O PLAYER MPRIS NATIVO (2.0 → F25 · 1.0-145: o estado chega PELO
+        // FIO — o quadro que o daemon ELEGE entre os players vivos pelo
+        // GetAll + PropertiesChanged; zero playerctl, zero polling). As
+        // AÇÕES também viajam no fio: esquerdo = Play/Pause, scroll
+        // cima/baixo = próxima/anterior, direito = FOCAR a janela do
+        // player (a escada de foco do daemon).
+        // A PÍLULA: ícone de AÇÃO + "Título — Artista" (o juízo mora no
+        // state::media_pill); oculta (o contêiner INTEIRO desce, 0px)
+        // sem mídia válida, visível tocando OU pausado — o pausado veste
+        // a meia-luz (.pausado) e o ▶.
         btn_player.set_widget_name("playerbtn");
         btn_player.set_has_frame(false);
         btn_player.set_valign(gtk::Align::Center);
         {
-            // E194 T5 — O CONTADOR na pílula ([▶ Título — Artista · 1:23 /
-            // 3:45] — o label do tempo com dígitos TABULARES; o AO VIVO
-            // veste a live; sem mídia o contêiner INTEIRO desce
-            // (visible=false) e não reserva NADA)
             // F20 — O TÍTULO/CAPA É BOTÃO PRÓPRIO (a diretriz do player
             // da top bar: clicar no TÍTULO foca a janela do reprodutor
             // E fecha qualquer overlay aberto; o ícone de ação do pill
@@ -885,13 +875,12 @@ fn build(app: &gtk::Application) {
             player_img.set_pixel_size(14);
             player_img.set_valign(gtk::Align::Center);
             player_label.set_valign(gtk::Align::Center);
-            player_tempo.set_valign(gtk::Align::Center);
-            player_tempo.set_widget_name("playertempo");
-            player_tempo.set_visible(false);
+            // o texto é MARKUP escapado (glib::markup_escape_text): o
+            // "&"/"<"/">" de um título nunca derruba o Pango
+            player_label.set_use_markup(true);
             let titulo = gtk::Box::new(gtk::Orientation::Horizontal, 5);
             titulo.set_valign(gtk::Align::Center);
             titulo.append(&player_label);
-            titulo.append(&player_tempo);
             let btn_titulo = gtk::Button::new();
             btn_titulo.set_has_frame(false);
             btn_titulo.set_valign(gtk::Align::Center);
@@ -2122,7 +2111,9 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // a faixa NOVA acorda o pulso .faixa-nova da folha mestra
             // — a transição suave da pele veste e devolve; o título
             // IGUAL não anima NADA, o play/pause não paga pulso)
-            let pill = m.as_ref().and_then(media_pill);
+            // F25 (1.0-145) — o quadro INTEIRO chega (ativo ou vazio): a
+            // pílula nasce do juízo puro do state (None = desce)
+            let pill = media_pill(&m);
             let trocou = match (&pill, st.borrow().media_titulo.as_ref()) {
                 (Some(novo), Some(velho)) => Some(novo.texto.clone()) != Some(velho.clone()),
                 (Some(_), None) => true,
@@ -2133,18 +2124,16 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             match pill {
                 Some(pill) => {
                     s.player_img.set_icon_name(Some(pill.icone));
-                    s.player_label.set_text(&pill.texto);
-                    // E194 T5 — o contador seguro (mm:ss / mm:ss ·
-                    // AO VIVO); o PAUSADO congela no tempo da pausa (o
-                    // Some do tempo vira None) e a pílula SEGUE VISÍVEL
-                    // com o cache preservado — só o dono D-Bus fechando
-                    // a aba/app oculta o assento (a diretriz)
-                    match pill.tempo.as_deref() {
-                        Some(tempo) => {
-                            s.player_tempo.set_text(tempo);
-                            s.player_tempo.set_visible(true);
-                        }
-                        None => s.player_tempo.set_visible(false),
+                    // F25 — o ESCAPE SEGURO antes do Pango (o markup só
+                    // veste texto escapado: o título do dono é DADO,
+                    // nunca gramática)
+                    s.player_label.set_markup(&glib::markup_escape_text(&pill.texto));
+                    // F25 — o PAUSADO veste a meia-luz sutil (.pausado);
+                    // o tocando é a pílula cheia
+                    if pill.pausado {
+                        s.btn_player.add_css_class("pausado");
+                    } else {
+                        s.btn_player.remove_css_class("pausado");
                     }
                     s.btn_player.set_tooltip_text(Some(&pill.tooltip));
                     s.btn_player.set_visible(true);
@@ -2157,10 +2146,11 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                     }
                 }
                 None => {
-                    // E194 T5 — o colapso TOTAL: o contêiner INTEIRO
-                    // desce (visible=false, 0px de margem — nenhum
-                    // espaço vivo entre #gamebtn e o volume sem mídia)
-                    s.player_tempo.set_visible(false);
+                    // F25 — O COLAPSO TOTAL: o contêiner INTEIRO desce
+                    // (visible=false, 0px de margem — nenhum espaço vivo
+                    // entre #gamebtn e o volume sem mídia) e a meia-luz
+                    // sai junto (a próxima pílula nasce limpa)
+                    s.btn_player.remove_css_class("pausado");
                     s.btn_player.set_visible(false);
                 }
             }

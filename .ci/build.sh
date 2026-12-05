@@ -4082,8 +4082,25 @@ pkgver=1.0
 #      themerc AMOLED neutro, squircles suaves na gaveta), o dock.css
 #      belt chega ao lar, o debloat ganha voz/retry no lock, o
 #      gearlever FLATPAK veste o GSK_RENDERER dentro do sandbox —
-#      143→144 NO MESMO COMMIT (lei E41).
-pkgrel=144
+#      143→144 NO MESMO COMMIT (lei E41). F25 (1.0-145) — O PLAYER
+#      MPRIS REESCRITO DO ZERO (a bancada pós-1.0-144: metadados
+#      congelados ao fechar abas de navegador, perda de informação ao
+#      pausar/trocar de faixa, dessincronização entre players e
+#      estados fantasmas na top bar): o mpris.rs de era morre inteiro
+#      (PropsRaw, funde_track, LKG, carência, graça, ticker de posição)
+#      e nasce o motor D-Bus reativo limpo — ListNames + GetNameOwner +
+#      GetAll no descobrimento, NameOwnerChanged apagando da memória o
+#      player que morreu, PropertiesChanged PARCIAL vestindo só o que
+#      veio (o PlaybackStatus sozinho nunca apaga a ficha), Metadata
+#      PRESENTE substituindo a ficha inteira e o Metadata vazio/sem
+#      título ZERANDO a aba fechada na hora; a arbitragem determinística
+#      (tocando mais recente → pausado mais recente → inativo); os
+#      verbos por thread própria ao player eleito; o MediaState só com
+#      o que a pílula consome (active/player_name/status/title/artist/
+#      can_next/can_previous/can_play_pause — o ticker de posição morre);
+#      a pílula da barra desce limpa, escapa o Pango e truncata em
+#      caracteres — 144→145 NO MESMO COMMIT (lei E41).
+pkgrel=145
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

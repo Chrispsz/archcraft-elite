@@ -28,7 +28,7 @@
 use std::sync::{Arc, OnceLock};
 
 use elite_core::bus::{BusServer, Incoming};
-use elite_core::{bus_sock_path, BusMsg, BusReq};
+use elite_core::{bus_sock_path, BusMsg, BusReq, MediaState};
 
 // 1.0-107 — O CLI curto do game-notify MORREU COM O MODO EXTERNO (a
 // reescrita F5 · 1.0-124): o estado do jogo mora no `game.rs` do
@@ -85,26 +85,11 @@ fn boas_vindas(bus: &BusServer, cliente: u32) {
         count: crate::workspace::total(),
         label: crate::workspace::nome(crate::workspace::atual()),
     }));
-    // F23 (1.0-143) — A MÍDIA VESTE SEMPRE no frame 0 (a evidência
-    // do dump-141: a barra reconectada com o pill vivo recebia OUTROS
-    // domínios mas a MÍDIA só vinha `if let Some` — a reconexão com a
-    // mídia ENCERRADA no meio não dizia NADA e o pill de era seguia
-    // aceso até o próximo sinal; o quadro EXPLÍCITO do vazio é o MESMO
-    // contrato do broadcast da publica_interna: Some veste a faixa,
-    // o vazio tipado veste o "sem mídia" — a barra reconectada nasce
-    // com a verdade INTEIRA, nunca com o silêncio ambíguo)
-    bus.send_to(cliente, &BusMsg::Media(crate::mpris::estado().unwrap_or(
-        elite_core::MediaState {
-            player: None,
-            title: None,
-            artist: None,
-            playing: false,
-            position_us: 0,
-            length_us: 0,
-            can_previous: None,
-            can_next: None,
-        },
-    )));
+    // F25 (1.0-145) — A MÍDIA VESTE SEMPRE no frame 0: o quadro INTEIRO
+    // do motor MPRIS novo (o eleito com título, ou o inativo tipado)
+    // hidrata a pílula na hora — a barra que conecta ou reconecta nunca
+    // espera o próximo sinal D-Bus para saber a verdade
+    bus.send_to(cliente, &BusMsg::Media(crate::mpris::estado()));
     // 1.0-106 — o BLUETOOTH no snapshot (o ícone da barra nasce com a
     // verdade do adaptador — o Powered do BlueZ consultado no arranque;
     // None = BlueZ calado, a barra conserva o cinto próprio dela)
@@ -222,5 +207,60 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                 bus.send_to(cliente, &BusMsg::Ack { id: req_id, ok });
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use elite_core::bus::BusClient;
+
+    /// F25 (1.0-145) — A BARRA QUE (RE)CONECTA RECEBE O SNAPSHOT DE MÍDIA
+    /// VIVO NO FRAME 0: a pílula hidrata na hora, sem esperar o próximo
+    /// sinal D-Bus — e a mesa sem mídia manda o quadro INATIVO tipado
+    /// (nunca silêncio ambíguo).
+    #[test]
+    fn f25_o_snapshot_de_boas_vindas_veste_a_midia_viva_na_hora() {
+        let _serie = crate::mpris::SERIE.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("elite-nucleo-midia-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let sock = dir.join("bus.sock");
+        let (srv, rx_nucleo) = BusServer::start(&sock).unwrap();
+        let (_cli, rx_bar) = BusClient::connect(&sock, "craft-bar-rs").unwrap();
+        let Ok(Incoming::Hello { id, who }) = rx_nucleo.recv_timeout(std::time::Duration::from_secs(2)) else {
+            panic!("a barra não se apresentou")
+        };
+        assert_eq!(who, "craft-bar-rs");
+
+        // a mídia VIVA da mesa (um mpv pausado com título)
+        crate::mpris::semeia_para_teste(
+            "org.mpris.MediaPlayer2.mpv",
+            crate::mpris::Tocada::Pausado,
+            crate::mpris::Ficha { titulo: "Stardew OST".into(), artista: String::new() },
+        );
+        boas_vindas(&srv, id);
+        let media = colhe_midia(&rx_bar).expect("o frame 0 não trouxe o quadro de mídia");
+        assert!(media.active);
+        assert_eq!(media.player_name.as_deref(), Some("org.mpris.MediaPlayer2.mpv"));
+        assert_eq!(media.status, elite_core::MediaStatus::Paused);
+        assert_eq!(media.title, "Stardew OST");
+        assert!(media.artist.is_empty());
+
+        // a mesa SEM mídia: o frame 0 traz o vazio tipado (a pílula desce)
+        crate::mpris::semeia_para_teste("org.mpris.MediaPlayer2.mpv", crate::mpris::Tocada::Parado, crate::mpris::Ficha::default());
+        boas_vindas(&srv, id);
+        let vazia = colhe_midia(&rx_bar).expect("o frame 0 não trouxe o quadro vazio");
+        assert!(!vazia.active && vazia.title.is_empty() && vazia.player_name.is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// o primeiro quadro de mídia do canal (os outros domínios vêm antes)
+    fn colhe_midia(rx: &std::sync::mpsc::Receiver<BusMsg>) -> Option<MediaState> {
+        for _ in 0..8 {
+            if let Ok(BusMsg::Media(m)) = rx.recv_timeout(std::time::Duration::from_secs(2)) {
+                return Some(m);
+            }
+        }
+        None
     }
 }

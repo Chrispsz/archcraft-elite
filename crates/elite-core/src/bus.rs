@@ -720,15 +720,15 @@ mod tests {
         // e o broadcast do daemon novo alcança o cliente velho (mesmo
         // canal rx_bar — a UI nunca soube do intervalo)
         srv2.broadcast(&BusMsg::Media(crate::MediaState {
-            player: None,
-            title: None,
-            artist: None,
-            playing: false,
-            position_us: 0,
-            can_previous: None,
-            can_next: None,
-    length_us: 0,
-}));
+            active: true,
+            player_name: Some("org.mpris.MediaPlayer2.mpv".into()),
+            status: crate::MediaStatus::Playing,
+            title: "Stardew OST".into(),
+            artist: String::new(),
+            can_previous: true,
+            can_next: true,
+            can_play_pause: true,
+        }));
         assert!(rx_bar.recv_timeout(Duration::from_secs(2)).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }

@@ -104,44 +104,75 @@ pub struct AudioState {
     pub sink_bluetooth: bool,
 }
 
-/// Mídia: o player MPRIS ativo (a barra v2 escuta PropertiesChanged —
-/// zero polling; este tipo é o contrato do quadro que cruza o bus).
-/// E194 T5 — o TEMPO da faixa viaja no MESMO quadro: position (µs, o
-/// ticker de 1s do daemon SÓ enquanto Playing) e length (µs do
-/// mpris:length) — 0 = desconhecido (o contador cala, nunca quebra).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// F25 (1.0-145) — Mídia: o player MPRIS SELECIONADO pela arbitragem do
+/// daemon (o motor em elite-daemon/src/mpris.rs lê o GetAll de cada
+/// player vivo, funde o PropertiesChanged dele e elege UM para a barra).
+/// O contrato carrega SÓ o que a pílula consome: `active` (false = a
+/// pílula desce sem deixar espaçamento), o bus_name do player, o status
+/// estrito (Playing/Paused/Stopped), o título e o artista já
+/// normalizados (string vazia = ausente — YouTube, navegador, Stremio e
+/// mpv raramente mandam `xesam:artist`) e as três promessas do player
+/// (CanGoNext/CanGoPrevious/CanPlay|CanPause). O ticker de posição de
+/// era (os campos de posição e duração em µs) morreu com o motor antigo:
+/// nenhum Get por segundo, o estado é o que o player ANUNCIA.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct MediaState {
-    /// org.mpris.MediaPlayer2."ident" — ausente = sem mídia (botão some)
-    pub player: Option<String>,
-    pub title: Option<String>,
-    pub artist: Option<String>,
-    pub playing: bool,
-    /// E194 T5 — a POSIÇÃO da faixa em µs (0 = desconhecido; o daemon
-    /// consulta Position a cada 1s APENAS enquanto Playing)
+    /// há um player com título válido na mesa (false = sem mídia)
     #[serde(default)]
-    pub position_us: u64,
-    /// E194 T5 — o mpris:length em µs (0 = desconhecido; sentinela
-    /// gigante ou <= 0 é AO VIVO — a vida não tem barra de fim)
+    pub active: bool,
+    /// o bus_name do player selecionado (`org.mpris.MediaPlayer2.<id>`
+    /// [.instanceNNNN]); None quando inativo
     #[serde(default)]
-    pub length_us: u64,
-    /// F5 (1.0-124) — O CONTROLE Previous DO PLAYER (None = o player
-    /// não expõe CanGoPrevious; Some(false) = SEM faixa anterior — o
-    /// daemon guarda o verbo: retroceder na primeira faixa não derruba
-    /// nem esconde a pílula, o pedido é COMIDO com honestidade)
+    pub player_name: Option<String>,
+    /// o PlaybackStatus do player selecionado (mapeado estritamente)
     #[serde(default)]
-    pub can_previous: Option<bool>,
-    /// F5 (1.0-124) — idem CanGoNext (o par simétrico do contrato —
-    /// quem não fala é tolerado pelo default do fio)
+    pub status: MediaStatus,
+    /// o `xesam:title` (com trim(); vazio = sem mídia)
     #[serde(default)]
-    pub can_next: Option<bool>,
-    // F24 (1.0-144) — OS CAMPOS MORTOS `volume`/`art_url` (F23) SAÍRAM
-    // DAQUI SEM PENHOR: a pílula da barra é TEXTO (título · artista ·
-    // tempo) — nenhum consumidor vestiu os dois em toda a árvore (a
-    // auditoria da FASE 0 provou: só fixtures de teste os nomeavam).
-    // O tratamento seguro do mpris:artUrl/Volume MORREU COM ELES — o
-    // dict do Metadata é lido CHAVE POR CHAVE e o campo não pedido é
-    // silêncio no `_` (a lei do parser: campo ausente nunca derruba
-    // o quadro — players de navegador/Stremio/mpv/Spotify vivos).
+    pub title: String,
+    /// o `xesam:artist` (lista unida por ", " ou string única; vazio = ausente)
+    #[serde(default)]
+    pub artist: String,
+    /// CanGoNext do player (desconhecido = true: o verbo segue, o player julga)
+    #[serde(default = "default_true")]
+    pub can_next: bool,
+    /// CanGoPrevious do player (idem)
+    #[serde(default = "default_true")]
+    pub can_previous: bool,
+    /// CanPlay OU CanPause do player (idem)
+    #[serde(default = "default_true")]
+    pub can_play_pause: bool,
+}
+
+/// o default tolerante do fio para os booleanos de mídia (ausente = o
+/// player não falou; a barra segue aceitando o gesto)
+fn default_true() -> bool {
+    true
+}
+
+impl MediaState {
+    /// o quadro INATIVO (sem player, sem título — a pílula desce)
+    pub fn vazio() -> Self {
+        Self::default()
+    }
+
+    /// o quadro tem o que a pílula mostra? (ativo E título não vazio)
+    pub fn visivel(&self) -> bool {
+        self.active && !self.title.trim().is_empty()
+    }
+}
+
+/// F25 (1.0-145) — O PLAYBACKSTATUS ESTRITO do MPRIS: o daemon mapeia
+/// só os três valores da especificação; qualquer outra assinatura é
+/// ignorada (o estado anterior fica — um player mesquinho nunca derruba
+/// o quadro). `stopped` é o estado de descanso.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaStatus {
+    Playing,
+    Paused,
+    #[default]
+    Stopped,
 }
 
 /// Rede: o botão NUNCA desaparece — estado offline é um estado tipado.
@@ -636,34 +667,43 @@ mod tests {
     }
 
     #[test]
-    fn f5_a_midia_carrega_os_controles_do_player_sem_quebrar_o_papel_de_era() {
+    fn f25_a_midia_carrega_o_contrato_da_pilula_com_defaults_tolerantes() {
         let m = MediaState {
-            player: Some("org.mpris.MediaPlayer2.firefox".into()),
-            title: Some("Faixa 1".into()),
-            artist: None,
-            playing: false,
-            position_us: 1_000_000,
-            length_us: 200_000_000,
-            can_previous: Some(false),
-            can_next: Some(true),
+            active: true,
+            player_name: Some("org.mpris.MediaPlayer2.brave.instance10559".into()),
+            status: MediaStatus::Paused,
+            title: "GALO VÉIO — ZELDA MULTIPLAYER 🎮🔥".into(),
+            artist: String::new(),
+            can_previous: true,
+            can_next: false,
+            can_play_pause: true,
         };
-        let json = serde_json::to_string(&BusMsg::Media(m)).unwrap();
+        let json = serde_json::to_string(&BusMsg::Media(m.clone())).unwrap();
         let back: BusMsg = serde_json::from_str(&json).unwrap();
-        assert_eq!(back, BusMsg::Media(MediaState {
-            player: Some("org.mpris.MediaPlayer2.firefox".into()),
-            title: Some("Faixa 1".into()),
-            artist: None,
-            playing: false,
-            position_us: 1_000_000,
-            length_us: 200_000_000,
-            can_previous: Some(false),
-            can_next: Some(true),
-        }));
-        // o papel de ERA (sem os controles) segue cruzando o fio: None
-        let velho = r#"{"t":"media","player":"org.mpris.MediaPlayer2.firefox","title":"Faixa 1","artist":null,"playing":true,"position_us":0,"length_us":0}"#;
-        let era: BusMsg = serde_json::from_str(velho).unwrap();
-        let BusMsg::Media(m) = era else { panic!("era") };
-        assert_eq!(m.can_previous, None);
-        assert_eq!(m.can_next, None);
+        assert_eq!(back, BusMsg::Media(m));
+        // o status viaja em snake_case e o título com emoji cruza inteiro
+        assert!(json.contains("\"status\":\"paused\""), "o status no fio: {json}");
+        assert!(json.contains("🎮🔥"), "o emoji no fio: {json}");
+        // o quadro inativo: active=false, sem player, Stopped — e NÃO é visível
+        let vazio = MediaState::vazio();
+        assert!(!vazio.active);
+        assert_eq!(vazio.status, MediaStatus::Stopped);
+        assert!(vazio.player_name.is_none());
+        assert!(!vazio.visivel());
+        // ativo com título vazio também não veste a pílula (a regra da aba fechada)
+        let sem_titulo = MediaState { active: true, ..MediaState::vazio() };
+        assert!(!sem_titulo.visivel());
+        // o papel SEM os controles: os defaults tolerantes vestem (o
+        // daemon que não leu Can* nunca desarma o gesto da barra)
+        let sem_controles: BusMsg = serde_json::from_str(
+            r#"{"t":"media","active":true,"player_name":"org.mpris.MediaPlayer2.mpv","status":"playing","title":"T","artist":""}"#,
+        )
+        .unwrap();
+        let BusMsg::Media(m) = sem_controles else { panic!("media") };
+        assert!(m.can_next && m.can_previous && m.can_play_pause);
+        // a pílula só veste o quadro VISÍVEL: ativo E título não vazio
+        assert!(!MediaState::vazio().visivel());
+        assert!(!MediaState { active: true, ..MediaState::vazio() }.visivel());
+        assert!(MediaState { active: true, title: "T".into(), ..MediaState::vazio() }.visivel());
     }
 }

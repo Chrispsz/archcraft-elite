@@ -266,6 +266,64 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · F25 — o player MPRIS reescrito do zero: a mesa dos players, o estado canônico e a arbitragem determinística (1.0-145)
+
+> **F25 (1.0-145 · A REESCRITA INTEGRAL DO PLAYER — a bancada real após a
+> 1.0-143 e a 1.0-144 refutou o "já foi reescrito" da F24)**: o player
+> MPRIS continuou falhando no rig — metadados CONGELADOS ao fechar abas
+> de navegador, perda de informação ao pausar ou trocar de faixa,
+> dessincronização entre múltiplos players e estados fantasmas na top
+> bar. O `crates/elite-daemon/src/mpris.rs` de era (3.222 linhas:
+> `PropsRaw`, `funde_track`, o cache fundido por campo, a carência de
+> 5s, a "graça" de 900ms, o card congelado do mensageiro, o Stopped
+> transitório e o ticker de posição) foi APAGADO e reescrito do zero
+> cruzando os dumps forenses da sessão (o `player.log` do brave com
+> títulos de emoji, o 'sem mídia' do bus nos forensic-total-143) com a
+> especificação `org.mpris.MediaPlayer2` e a crate `zbus` 4 em uso.
+> **O MOTOR D-BUS REATIVO LIMPO**: `ListNames` + `GetNameOwner` +
+> `Properties.GetAll` no descobrimento (PlaybackStatus, Metadata,
+> CanGoNext, CanGoPrevious, CanPlay, CanPause); `NameOwnerChanged`
+> registra o player que nasce e APAGA da memória o que morreu (zero
+> referência morta); `PropertiesChanged` PARCIAL veste SÓ o que veio (o
+> PlaybackStatus sozinho NUNCA apaga o Metadata — Spotify e navegador
+> pausam sem reenviar a ficha); a chave Metadata PRESENTE substitui a
+> ficha INTEIRA (o vídeo sem `xesam:artist` não herda o artista da
+> música anterior); Metadata vazio ou sem `xesam:title` não vazio ZERA
+> a ficha na hora (a aba fechada do Firefox/Brave nunca mais congela o
+> título na barra). **A ARBITRAGEM DETERMINÍSTICA** (pura e testada na
+> `Mesa`): (1) o player TOCANDO com título válido que anunciou a
+> reprodução mais recentemente, (2) senão o PAUSADO com título válido
+> mais recentemente atualizado, (3) senão o quadro inativo; o Parado
+> nunca veste. **OS VERBOS ASSÍNCRONOS**: PlayPause/Next/Previous saem
+> por thread própria direto ao bus_name do player ELEITO (o despacho do
+> bus.sock nunca espera o player; o erro do player que fechou é
+> silêncio honesto), com o refresco coalescido GetAll pós-comando (o
+> Brave que não avisa o ▶/⏸). **O CONTRATO IPC**: `MediaState` carrega
+> SÓ o que a pílula consome (`active`, `player_name`, `status` estrito
+> `MediaStatus`, `title`/`artist` como strings normalizadas,
+> `can_next`/`can_previous`/`can_play_pause`) — `position_us`/
+> `length_us` e o ticker morreram; o snapshot de boas-vindas do
+> `nucleo.rs` manda SEMPRE o quadro (ativo ou vazio) — a barra que
+> reconecta hidrata a pílula na hora. **A PÍLULA DA TOP BAR**: desce
+> limpa (o contêiner inteiro — nenhum espaçamento) quando inativa, sem
+> título ou Stopped; "Título — Artista" ou só "Título"; o rótulo é
+> MARKUP ESCAPADO (`glib::markup_escape_text` — o `&`/`<`/`>` nunca
+> derruba o Pango) e truncado em CARACTERES (`chars().take` — emoji e
+> acento nunca partem); o pausado veste o ▶ e a meia-luz `.pausado`;
+> esquerdo = Play/Pause, scroll = Next/Previous, direito = o foco.
+> **O QUE SOBREVIVE de era**: o fantasma do `playerctld` nunca é player
+> (por nome), a camada 1 da privacidade (navegador + mensageiro nunca
+> veste a pílula) e a escada de foco do clique direito (Raise + PID +
+> comm do /proc). **OS CONTRATOS DA PORTEIRA**: os 55 contratos de era
+> sobre o mpris antigo viraram lápide no `20-estatica.sh` e o bloco F25
+> (≈75 contratos vivos) contrata o motor novo; o teste
+> `vivo_o_player_mock_do_bus` (dois players D-Bus de verdade num
+> `dbus-daemon` de prova) cobre censo, pausa parcial ≤300ms, troca sem
+> artista, aba fechada <200ms, a arbitragem entre dois vivos, a morte
+> do dono e o verbo ao eleito; a série `SERIE` isola a mesa global dos
+> testes. **A PROVA**: `cargo test --workspace --no-default-features`
+> 0 falhas/0 avisos · porteira GO · pkgrel 144→145 (lei E41).
+
 ## §8 · F24 — a estabilização arquitetural: o dump-143 de ponta a ponta, o cinto armado, o rádio de verdade e a casca separada (1.0-144)
 
 > **F24 (1.0-144 · A MISSÃO DO DONO — dump-143 forense de ponta a

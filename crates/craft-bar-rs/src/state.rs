@@ -46,34 +46,52 @@
 
 use std::path::Path;
 
-use elite_core::{MediaState, PowerProfile, WifiEstado};
+use elite_core::{MediaState, MediaStatus, PowerProfile, WifiEstado};
 
 // ── O BUS 2.0 (os estados que o daemon publica — o juízo de VESTIR) ────
 
-/// O TEXTO DO PLAYER pelo estado do bus (2.0: zero playerctl, o
-/// PropertiesChanged do MPRIS chega pelo fio; o pill some sem mídia).
-/// 1.0-101 — A PÍLULA REFINADA do audit 99: ícone de STATUS como NOME
-/// de ícone GTK (media-playback-start/pause), o rótulo truncado em 34 (E195 T5).
-/// 1.0-109 §2.2 — O PILL ÚNICO E REATIVO: o rótulo é "Título — Artista"
-/// (a ordem que o dono LÊ na diretriz); o ÍCONE é a AÇÃO (▶ quando
-/// Pausado/Parado — o ▶ convida o clique; ⏸ quando Tocando — o ⏸
-/// promete a pausa; o pill de era tinha o ícone INVERTIDO e travado);
-/// o TOOLTIP é LIMPO E DESCRITIVO: nunca o nome técnico
-/// org.mpris.MediaPlayer2.* — só o título, o app AMIGÁVEL com o estado
-/// e a legenda dos gestos.
+/// O TEXTO DO PLAYER pelo estado do bus (F25 · 1.0-145: o daemon elege
+/// UM player MPRIS pelo GetAll + PropertiesChanged e o quadro tipado
+/// cruza o fio; a pílula some sem mídia válida).
+///
+/// A LEI DA PÍLULA NOVA:
+/// · VISIBILIDADE LIMPA — `!active`, título vazio (trim) ou status
+///   Stopped = None: a barra desce o contêiner INTEIRO (nenhum
+///   espaçamento, margem ou borda residual); só Playing/Paused vestem;
+/// · O TEXTO é "Título — Artista" com artista não vazio, ou só
+///   "Título" (YouTube, navegador, Stremio e mpv raramente mandam
+///   `xesam:artist`); o truncamento é por CARACTERES UTF-8 (`chars()
+///   .take`) — acentos, emojis e `&`/`<`/`>` nunca quebram;
+/// · O ÍCONE é a AÇÃO (⏸ tocando · ▶ pausado) e o PAUSADO veste a
+///   meia-luz (o `.pausado` da folha mestra — a opacidade sutil);
+/// · O TOOLTIP é limpo: o inteiro, o app AMIGÁVEL com o estado e a
+///   legenda dos gestos — nunca o nome técnico org.mpris.MediaPlayer2.*;
+/// · o ESCAPE é da UI (glib::markup_escape_text antes do Pango): aqui
+///   o texto é cru e completo — o teste prova que ele cruza inteiro.
 pub struct PilulaMidia {
-    /// o ícone de AÇÃO GTK (tocando=⏸ pausa · parado=▶ play).
+    /// o ícone de AÇÃO GTK (tocando=⏸ pausa · pausado=▶ play).
     pub icone: &'static str,
-    /// "Título — Artista" ≤ 34 chars (a largura confortável da E195 T5).
+    /// "Título — Artista" (ou só "Título") truncado em LARGURA_PILULA chars.
     pub texto: String,
-    /// o tooltip COMPLETO em 3 linhas limpas (a lei da casa: nada de
-    /// nome técnico, nada de recorte).
+    /// o tooltip COMPLETO em 3 linhas limpas (nada de nome técnico).
     pub tooltip: String,
-    /// E194 T5 — O CONTADOR SEGURO ("mm:ss / mm:ss" quando
-    /// 1s ≤ mpris:length ≤ 24h · "AO VIVO" na live · None calado quando
-    /// não há nada de verdade para ler). O RESTANTE da faixa (o tempo
-    /// que falta) mora NO TOOLTIP — nunca no texto da barra.
-    pub tempo: Option<String>,
+    /// o estado pausado (a meia-luz sutil da pílula).
+    pub pausado: bool,
+}
+
+/// a largura confortável da pílula (em CARACTERES — a contagem é UTF-8
+/// segura: um emoji vale um)
+pub const LARGURA_PILULA: usize = 34;
+
+/// F25 — O TRUNCAMENTO UTF-8 SEGURO: conta CARACTERES (nunca bytes),
+/// nunca parte um acento ou emoji no meio; o texto maior ganha a reticência
+pub fn trunca_pilula(texto: &str, max: usize) -> String {
+    let total = texto.chars().count();
+    if total <= max {
+        return texto.to_string();
+    }
+    let corte: String = texto.chars().take(max.saturating_sub(1)).collect();
+    format!("{corte}…")
 }
 
 /// 1.0-109 §2.2 — O NOME AMIGÁVEL DO APP (a diretriz: o tooltip NUNCA
@@ -85,18 +103,13 @@ pub fn nome_amigavel(player: &str) -> String {
     let base = player
         .strip_prefix("org.mpris.MediaPlayer2.")
         .unwrap_or(player);
-    let base = match base.find(".instance") {
-        Some(i) => &base[..i],
+    let base = match base.rfind(".instance") {
+        Some(pos) => &base[..pos],
         None => base,
     };
-    let base = base.trim();
-    if base.is_empty() {
-        return "Mídia".to_string();
-    }
-    // a família conhecida vestida com o nome que o dono lê na loja
-    match base.to_ascii_lowercase().as_str() {
-        "brave" => "Brave".to_string(),
+    match base {
         "firefox" => "Firefox".to_string(),
+        "brave" => "Brave".to_string(),
         "chromium" => "Chromium".to_string(),
         "chrome" | "google-chrome" => "Chrome".to_string(),
         "spotify" => "Spotify".to_string(),
@@ -115,107 +128,40 @@ pub fn nome_amigavel(player: &str) -> String {
     }
 }
 
+/// A PÍLULA pelo quadro do fio (None = a barra desce o contêiner INTEIRO).
 pub fn media_pill(m: &MediaState) -> Option<PilulaMidia> {
-    if m.player.is_none() && m.title.is_none() {
-        return None; // sem mídia: o botão SAI (o assento é da sessão)
+    if !m.active || m.title.trim().is_empty() || m.status == MediaStatus::Stopped {
+        return None; // sem mídia em cena: nenhum assento, nenhum espaçamento
     }
-    let titulo = m.title.clone().unwrap_or_else(|| "mídia".into());
-    let artista = m.artist.clone().unwrap_or_default();
+    let titulo = m.title.trim();
+    let artista = m.artist.trim();
     let inteiro = if artista.is_empty() {
-        titulo.clone()
+        titulo.to_string()
     } else {
         format!("{titulo} — {artista}")
     };
-    // E195 T5 — a largura CONFORTÁVEL: 34 chars no TOTAL (a diretriz:
-    // largura confortável para título/artista E o contador mm:ss ao
-    // lado — o pill do grupo de mídia tem o espaço de era do botão
-    // avulso devolvido; o hover segue dizendo o inteiro)
-    let texto = if inteiro.chars().count() > 34 {
-        let t: String = inteiro.chars().take(33).collect();
-        format!("{t}…")
-    } else {
-        inteiro.clone()
+    let texto = trunca_pilula(&inteiro, LARGURA_PILULA);
+    // O ÍCONE É A AÇÃO: ⏸ quando Tocando (a pausa é a promessa do clique);
+    // ▶ quando Pausado ou Parado (o play convida)
+    let (icone, pausado, estado) = match m.status {
+        MediaStatus::Playing => ("media-playback-pause-symbolic", false, "Tocando"),
+        MediaStatus::Paused => ("media-playback-start-symbolic", true, "Pausado"),
+        MediaStatus::Stopped => unreachable!("o Parado desceu na porta de cima"),
     };
-    // 1.0-109 §2.2 — O ÍCONE É A AÇÃO (a diretriz: ▶ quando Pausado ou
-    // Stopped — o play convida o clique; ⏸ quando Tocando — a pausa é a
-    // promessa do clique; o ícone de era INVERTIDO travava em ⏸)
-    let icone = if m.playing {
-        "media-playback-pause-symbolic"
-    } else {
-        "media-playback-start-symbolic"
-    };
-    // 1.0-109 §2.2 — O TOOLTIP LIMPO (3 linhas: a faixa · o app amigável
-    // com o estado · a legenda dos gestos — NUNCA o nome técnico)
     let app = m
-        .player
+        .player_name
         .as_deref()
         .map(nome_amigavel)
         .unwrap_or_else(|| "Mídia".to_string());
-    let estado = if m.playing { "Tocando" } else { "Pausado" };
-    // E194 T5 — o RESTANTE mora no tooltip (o tempo que falta da
-    // faixa; a live fala AO VIVO na cara)
-    let tempo = tempo_da_midia(m.playing, m.position_us, m.length_us);
-    let restante = resto_da_midia(m.position_us, m.length_us);
-    let linha_tempo = match (&tempo, &restante) {
-        (Some(t), Some(r)) => format!("{app} · {estado} · {t} (faltam {r})"),
-        (Some(t), None) => format!("{app} · {estado} · {t}"),
-        _ => format!("{app} · {estado}"),
-    };
     let tooltip = format!(
-        "{inteiro}\n{linha_tempo}\nClique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela"
+        "{inteiro}\n{app} · {estado}\nClique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela"
     );
-    Some(PilulaMidia { icone, texto, tooltip, tempo })
-}
-
-/// E194 T5 — O CONTADOR DE TEMPO SEGURO (a diretriz: exibir
-/// "mm:ss / mm:ss" quando 1s ≤ mpris:length ≤ 24h; em lives — length
-/// ausente, <= 0 ou sentinela gigante — exibir "AO VIVO" sem quebrar
-/// números; só enquanto Playing): position/length em µs.
-pub fn tempo_da_midia(playing: bool, position_us: u64, length_us: u64) -> Option<String> {
-    if !playing {
-        return None; // o contador só vive TOCANDO (a diretriz)
-    }
-    if length_valida(length_us) {
-        let pos = position_us.min(length_us); // o clamp da sentinela
-        Some(format!("{} / {}", mmss(pos), mmss(length_us)))
-    } else if position_saudavel(position_us) {
-        // a LIVE: sem barra de fim (length ausente/inválida) mas com
-        // posição viva — a vida não tem contador de resto
-        Some("AO VIVO".into())
-    } else {
-        None // nada de verdade para ler: o contador cala
-    }
-}
-
-/// E194 T5 — o RESTANTE da faixa (mm:ss que faltam; None na live e
-/// quando o comprimento não é de verdade).
-pub fn resto_da_midia(position_us: u64, length_us: u64) -> Option<String> {
-    if !length_valida(length_us) {
-        return None;
-    }
-    let pos = position_us.min(length_us);
-    Some(mmss(length_us - pos))
-}
-
-/// o teto do comprimento de FÁBRICA da diretriz (24h em µs — a
-/// sentinela gigante dos players doentes nunca veste barra de fim).
-const TETO_LENGTH_US: u64 = 24 * 60 * 60 * 1_000_000;
-
-/// o length é de verdade? (1s ≤ length ≤ 24h — a fronteira da diretriz)
-fn length_valida(length_us: u64) -> bool {
-    (1_000_000..=TETO_LENGTH_US).contains(&length_us)
-}
-
-/// a posição lida é saudável? (tudo até 24h — sentinela gigante é ruído)
-fn position_saudavel(position_us: u64) -> bool {
-    position_us <= TETO_LENGTH_US
-}
-
-/// E194 T5 — o mm:ss (o formato da diretriz; horas passam de 59:59 →
-/// o inteiro cresce honesto, sem quebrar número nenhum).
-fn mmss(us: u64) -> String {
-    let s = us / 1_000_000;
-    format!("{}:{:02}", s / 60, s % 60)
+    Some(PilulaMidia {
+        icone,
+        texto,
+        tooltip,
+        pausado,
+    })
 }
 
 // 1.0-93 — AS PÍLULAS DA MESA E O TÍTULO ATIVO SAIRAM DA BARRA (a ordem
@@ -1139,72 +1085,87 @@ mod tests {
         assert!(so_iface.contains("enp7s0") && !so_iface.contains("· ·"), "{so_iface}");
     }
 
-    // ── E194 T5 — o CONTADOR DE TEMPO SEGURO ─────────────────────────
+    // ── F25 (1.0-145) — A PÍLULA DO QUADRO NOVO ──────────────────────────
 
-    #[test]
-    fn e194_o_contador_mmss_e_o_restante_no_tooltip() {
-        // a faixa de verdade (1s <= length <= 24h): "mm:ss / mm:ss"
-        let t = tempo_da_midia(true, 83_000_000, 213_000_000);
-        assert_eq!(t.as_deref(), Some("1:23 / 3:33"));
-        // o restante mora no tooltip (faltam mm:ss)
-        assert_eq!(resto_da_midia(83_000_000, 213_000_000).as_deref(), Some("2:10"));
-        // a fronteira da diretriz: 1s exato veste; 24h exato veste
-        assert_eq!(
-            tempo_da_midia(true, 0, 1_000_000).as_deref(),
-            Some("0:00 / 0:01")
-        );
-        let um_dia = 24 * 60 * 60 * 1_000_000;
-        assert!(tempo_da_midia(true, 0, um_dia).is_some());
-        // o clamp da sentinela: a posição além do fim veste O FIM
-        assert_eq!(
-            tempo_da_midia(true, 999_000_000_000, 213_000_000).as_deref(),
-            Some("3:33 / 3:33")
-        );
-        // PAUSADO: o contador CALA (congela no tempo da pausa — o label
-        // some, a pílula SEGUE)
-        assert_eq!(tempo_da_midia(false, 83_000_000, 213_000_000), None);
+    fn midia(status: MediaStatus, titulo: &str, artista: &str) -> MediaState {
+        MediaState {
+            active: true,
+            player_name: Some("org.mpris.MediaPlayer2.firefox".into()),
+            status,
+            title: titulo.into(),
+            artist: artista.into(),
+            can_next: true,
+            can_previous: true,
+            can_play_pause: true,
+        }
     }
 
     #[test]
-    fn e194_a_live_ao_vivo_e_o_silencio_dos_numeros_quebrados() {
-        // a LIVE (length ausente/zero/sentinela gigante) com posição
-        // viva: "AO VIVO" — a vida não tem barra de fim
-        assert_eq!(tempo_da_midia(true, 42_000_000, 0).as_deref(), Some("AO VIVO"));
-        assert_eq!(tempo_da_midia(true, 42_000_000, 500_000).as_deref(), Some("AO VIVO"));
-        let gigante: u64 = 9_000_000_000_000_000;
-        assert_eq!(tempo_da_midia(true, 42_000_000, gigante).as_deref(), Some("AO VIVO"));
-        // e a live NÃO fala de restante (não há o que contar)
-        assert_eq!(resto_da_midia(42_000_000, 0), None);
-        assert_eq!(resto_da_midia(42_000_000, gigante), None);
-        // nada de verdade para ler (position sentinela sem length):
-        // o contador cala — nunca número quebrado
-        assert_eq!(tempo_da_midia(true, gigante, 0), None);
-    }
-
-    #[test]
-    fn e194_o_pill_da_midia_carrega_o_tempo() {
-        // a pílula com contador: o tempo viaja no contrato (o label
-        // veste; pausado o tempo Some→None e o pill SEGUE visível)
-        let m = MediaState {
-            player: Some("org.mpris.MediaPlayer2.firefox".into()),
-            title: Some("Need 2".into()),
-            artist: Some("Pinegrove".into()),
-            playing: true,
-            position_us: 83_000_000,
-            length_us: 213_000_000,
-            can_previous: Some(true),
-            can_next: Some(true),
-        };
+    fn f25_o_pill_da_midia_do_bus() {
+        let m = midia(MediaStatus::Playing, "Need 2", "Pinegrove");
         let pill = media_pill(&m).unwrap();
-        assert_eq!(pill.tempo.as_deref(), Some("1:23 / 3:33"));
-        assert!(pill.tooltip.contains("faltam 2:10"), "{}", pill.tooltip);
-        let pausado = MediaState { playing: false, ..m.clone() };
-        let pill2 = media_pill(&pausado).unwrap();
-        assert!(pill2.tempo.is_none(), "pausado: o contador congela calado");
-        assert!(pill2.texto.contains("Need 2"), "o título do cache PRESERVADO na pausa");
+        assert_eq!(pill.texto, "Need 2 — Pinegrove");
+        assert_eq!(pill.icone, "media-playback-pause-symbolic");
+        assert!(!pill.pausado);
+        assert_eq!(pill.tooltip, "Need 2 — Pinegrove\nFirefox · Tocando\nClique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela");
+        // o PAUSADO veste o ▶ e a meia-luz
+        let pill2 = media_pill(&midia(MediaStatus::Paused, "Need 2", "Pinegrove")).unwrap();
+        assert_eq!(pill2.icone, "media-playback-start-symbolic");
+        assert!(pill2.pausado);
+        assert!(pill2.tooltip.contains("Firefox · Pausado"));
+        // SEM artista (YouTube, navegador, Stremio, mpv): só o título
+        let sem_artista = media_pill(&midia(MediaStatus::Playing, "ZELDA MULTIPLAYER", "")).unwrap();
+        assert_eq!(sem_artista.texto, "ZELDA MULTIPLAYER");
+        assert_eq!(sem_artista.tooltip.lines().next(), Some("ZELDA MULTIPLAYER"));
+        // o título com espaços: o trim veste
+        assert_eq!(media_pill(&midia(MediaStatus::Playing, "  Faixa  ", "  Artista ")).unwrap().texto, "Faixa — Artista");
     }
 
-    // ── o Bluetooth: só o estado, o gerenciador é o blueman ───────────
+    #[test]
+    fn f25_a_pilula_desce_limpa_sem_midia_valida() {
+        // o quadro inativo (a aba fechada, o último player morto): None
+        assert!(media_pill(&MediaState::vazio()).is_none());
+        // ativo com título vazio ou só espaços: None (a regra da aba fechada)
+        assert!(media_pill(&midia(MediaStatus::Playing, "", "Pinegrove")).is_none());
+        assert!(media_pill(&midia(MediaStatus::Paused, "   ", "")).is_none());
+        // inativo mesmo com título (o daemon nunca manda, mas a barra não veste)
+        let inativo = MediaState { active: false, ..midia(MediaStatus::Playing, "Need 2", "") };
+        assert!(media_pill(&inativo).is_none());
+        // o Parado com título NÃO veste a pílula (a arbitragem do daemon
+        // nunca o elege; a barra é o segundo cinto)
+        assert!(media_pill(&midia(MediaStatus::Stopped, "Need 2", "")).is_none(), "o Parado não é mídia em cena");
+    }
+
+    #[test]
+    fn f25_o_truncamento_e_utf8_seguro_e_os_caracteres_especiais_cruzam_inteiros() {
+        // o truncamento conta CARACTERES: 34 emojis valem 34 (não 68 bytes)
+        let emojis: String = "🎮".repeat(40);
+        let t = trunca_pilula(&emojis, LARGURA_PILULA);
+        assert_eq!(t.chars().count(), LARGURA_PILULA);
+        assert!(t.ends_with('…'));
+        assert!(t.chars().all(|c| c == '🎮' || c == '…'), "nenhum emoji partido");
+        // o limite exato não ganha reticências
+        let exato: String = "a".repeat(LARGURA_PILULA);
+        assert_eq!(trunca_pilula(&exato, LARGURA_PILULA), exato);
+        // os caracteres especiais do Pango cruzam crus e INTEIROS até o
+        // limite (o escape é o gesto da UI — glib::markup_escape_text)
+        let especial = "Tom & Jerry <3AC/DC> 🎮🔥 — çãéõ";
+        let t = trunca_pilula(&especial, LARGURA_PILULA);
+        assert_eq!(t, especial, "o texto curto cruza inteiro");
+        assert!(t.contains('&') && t.contains('<') && t.contains('>'));
+        // um título longo com acentos: o corte nunca parte um char
+        let longo = "ÇÃÉÕ".repeat(20);
+        let t = trunca_pilula(&longo, LARGURA_PILULA);
+        assert_eq!(t.chars().count(), LARGURA_PILULA);
+        assert!(t.chars().all(|c| "ÇÃÉÕ…".contains(c)));
+        // a pílula com o texto longo: o tooltip leva o INTEIRO, o rótulo o corte
+        let pill = media_pill(&midia(MediaStatus::Playing, &longo, "")).unwrap();
+        assert_eq!(pill.texto.chars().count(), LARGURA_PILULA);
+        assert_eq!(pill.tooltip.lines().next(), Some(longo.as_str()));
+        // um teto mínimo nunca pânica
+        assert_eq!(trunca_pilula("abc", 1), "…");
+        assert_eq!(trunca_pilula("abc", 0), "…");
+    }
 
     #[test]
     fn bluetooth_o_powered_da_verdade() {
@@ -1235,48 +1196,6 @@ mod tests {
         assert_eq!(le_bateria(&dir.join("nao-existe")), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
-
-    #[test]
-    fn o_pill_da_midia_do_bus() {
-        let m = MediaState {
-            player: Some("org.mpris.MediaPlayer2.firefox".into()),
-            title: Some("Stardew OST".into()),
-            artist: Some("ConcernedApe".into()),
-            playing: true,
-         position_us: 0, length_us: 0, can_previous: Some(true), can_next: Some(true) };
-        let pill = media_pill(&m).unwrap();
-        // 1.0-109 §2.2 — a ordem é "Título — Artista" e o ícone é a AÇÃO
-        assert_eq!(pill.texto, "Stardew OST — ConcernedApe");
-        // tocando: o ícone é a PAUSA (⏸ — o clique promete pausar)
-        assert_eq!(pill.icone, "media-playback-pause-symbolic");
-        // o tooltip NUNCA fala o nome técnico — só o app amigável
-        assert!(!pill.tooltip.contains("org.mpris"));
-        assert!(!pill.tooltip.contains("MediaPlayer2"));
-        assert!(pill.tooltip.contains("Firefox · Tocando"));
-        assert!(pill.tooltip.contains("Stardew OST"));
-        assert!(pill.tooltip.contains("Clique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela"));
-        // pausado: o ▶ é o convite do clique (o ícone de era INVERTIDO)
-        let pausado = MediaState { playing: false, ..m.clone() };
-        let pill2 = media_pill(&pausado).unwrap();
-        assert_eq!(pill2.icone, "media-playback-start-symbolic");
-        assert!(pill2.tooltip.contains("Firefox · Pausado"));
-        // sem mídia: o pill NÃO NASCE (o botão sai da barra)
-        let vazio = MediaState { player: None, title: None, artist: None, playing: false , position_us: 0, length_us: 0, can_previous: None, can_next: None };
-        assert!(media_pill(&vazio).is_none());
-        // o texto é truncado em 34 (E195 T5); o tooltip guarda o INTEIRO
-        let longo = MediaState {
-            player: Some("x".into()),
-            title: Some("Uma música muito comprida cujo nome não cabe na barra de jeito nenhum".into()),
-            artist: None,
-            playing: true,
-         position_us: 0, length_us: 0, can_previous: None, can_next: None };
-        let pill3 = media_pill(&longo).unwrap();
-        assert!(pill3.texto.chars().count() <= 34, "pill largo: {:?}", pill3.texto);
-        assert!(pill3.tooltip.contains("de jeito nenhum"));
-    }
-
-    // ── 1.0-109 §2.2 — o nome amigável do app (a diretriz: o tooltip
-    //    NUNCA mostra org.mpris.MediaPlayer2.brave.instance15578) ──────
 
     #[test]
     fn o_nome_amigavel_da_familia() {

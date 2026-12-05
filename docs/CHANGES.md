@@ -6,6 +6,40 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-145 (F25 · O PLAYER MPRIS REESCRITO DO ZERO — a bancada real
+  após a 1.0-143/1.0-144 refutou o "já reescrito": metadados congelados
+  ao fechar abas de navegador, perda de informação ao pausar/trocar de
+  faixa, dessincronização entre players e estados fantasmas na top
+  bar)**: o `mpris.rs` de era (PropsRaw, funde_track, LKG, carência,
+  graça, ticker de posição) é APAGADO e renasce como o motor D-Bus
+  reativo limpo — `ListNames` + `GetNameOwner` + `Properties.GetAll`
+  no descobrimento; `NameOwnerChanged` registra quem nasce e apaga da
+  memória quem morreu; `PropertiesChanged` PARCIAL veste só o que veio
+  (o PlaybackStatus sozinho nunca apaga a ficha), Metadata PRESENTE
+  substitui a ficha inteira (o vídeo sem `xesam:artist` não herda o
+  artista anterior) e Metadata vazio/sem título ZERA a aba fechada na
+  hora. **A ARBITRAGEM DETERMINÍSTICA**: tocando com título (o
+  anúncio de reprodução mais recente) → pausado com título (o mais
+  recente) → quadro inativo; o Parado nunca veste. **OS VERBOS
+  ASSÍNCRONOS** por thread própria ao bus_name do player eleito (o
+  bus.sock nunca espera; o player que fechou é silêncio honesto) com
+  refresco coalescido GetAll pós-comando. **O CONTRATO**:
+  `MediaState` só com o que a pílula consome (`active`, `player_name`,
+  `status` estrito `MediaStatus`, `title`/`artist` strings,
+  `can_next`/`can_previous`/`can_play_pause`) — `position_us`/
+  `length_us` e o ticker morrem; o snapshot de boas-vindas manda
+  SEMPRE o quadro (a barra que reconecta hidrata na hora). **A PÍLULA
+  DA TOP BAR**: desce limpa (o contêiner inteiro) quando inativa, sem
+  título ou Stopped; "Título — Artista" ou só "Título"; rótulo MARKUP
+  ESCAPADO (`glib::markup_escape_text`) e truncado em CARACTERES
+  (emoji/acento nunca partem); o pausado veste o ▶ e a meia-luz
+  `.pausado`. Sobrevivem: o `playerctld` nunca é player, a privacidade
+  do mensageiro no navegador e a escada de foco do clique direito. Os
+  55 contratos de era sobre o mpris antigo viram lápide e o bloco F25
+  contrata o motor novo; `vivo_o_player_mock_do_bus` cobre dois players
+  D-Bus de verdade (censo, pausa parcial, troca sem artista, aba
+  fechada, arbitragem, morte do dono, verbo ao eleito). Porteira GO.
+
 - **1.0-144 (F24 · A ESTABILIZAÇÃO ARQUITETURAL — a missão do dono com
   o dump-143 periciado de ponta a ponta)**: um commit de escopo, o
   pkgrel 143→144 na lei E41. **O CINTO ARMADO** — o

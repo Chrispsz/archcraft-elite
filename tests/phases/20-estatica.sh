@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F24: pkgrel 144 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=144'
+file_has "build F25: pkgrel 145 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=145'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -612,7 +612,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 144 (elite-system 1.0-144 F24 — o StartLimit na seção [Unit] das units --user, a FOTO DO RÁDIO Wi-Fi no quadro + o verbo WifiRadio no bus, o clique da dock cruzando a mesa com a bolinha meia-luz, a varredura dupla dos pins, os campos mortos do contrato fora, a casca Elite separada dos apps nativos, o dock.css belt, o debloat com voz, o GSK_RENDERER do gearlever flatpak — lei E41 no MESMO commit; o 143 é da F23)" "$BS" 'pkgrel=144'
+file_has "build.sh: o pkgrel da dose é 145 (elite-system 1.0-145 F25 — O PLAYER MPRIS REESCRITO DO ZERO: o motor D-Bus reativo limpo (ListNames + GetNameOwner + GetAll, NameOwnerChanged apagando o morto, PropertiesChanged parcial, Metadata vazio zerando a aba fechada, arbitragem determinística), o MediaState só com o que a pílula consome e a pílula da barra limpa/escapada/truncada em caracteres — lei E41 no MESMO commit; o 144 é da F24)" "$BS" 'pkgrel=145'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1345,12 +1345,12 @@ file_has "bar: o scroll do pill com o DEBOUNCE (a diretriz: sem salto duplo — 
 file_has "bar: o nome AMIGÁVEL do app (org.mpris...brave.instance15578 → 'Brave')" "crates/craft-bar-rs/src/state.rs" 'fn nome_amigavel'
 file_has "bar: o tooltip com a LEGENDA DOS GESTOS (a diretriz §2.2.5)" "crates/craft-bar-rs/src/state.rs" 'Clique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela'
 file_hasnt "bar: o tooltip NUNCA fala o nome técnico do bus (o org.mpris morre)" "crates/craft-bar-rs/src/state.rs" 'org.mpris.MediaPlayer2.brave.instance15578 (pausado)'
-file_has "daemon: o MERGE com o cache da faixa (a cura do ícone travado — o sinal parcial)" "crates/elite-daemon/src/mpris.rs" 'fn funde_track'
-file_has "daemon: o FILTRO dos títulos genéricos da diretriz (WhatsApp/Audio/Voice message)" "crates/elite-daemon/src/mpris.rs" '"mensagem de voz"'
-file_has "daemon: o TETO do áudio curto em µs (60s — o mpris:length da ficha)" "crates/elite-daemon/src/mpris.rs" 'TETO_CURTO_US: i64 = 60_000_000'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "daemon: o MERGE com o cache da faixa (a cura do ícone travado — o sinal parcial)" [crates/elite-daemon/src/mpris.rs: fn funde_track]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "daemon: o FILTRO dos títulos genéricos da diretriz (WhatsApp/Audio/Voice message)" [crates/elite-daemon/src/mpris.rs: mensagem de voz]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "daemon: o TETO do áudio curto em µs (60s — o mpris:length da ficha)" [crates/elite-daemon/src/mpris.rs: TETO_CURTO_US: i64 = 60_000_000]
 file_has "daemon: a ficha da faixa lida (mpris:length + CanGoNext/CanGoPrevious)" "crates/elite-daemon/src/mpris.rs" '"CanGoNext"'
-file_has "daemon: a faixa do nome MORTO morre JUNTO (NameOwnerChanged limpa o cache)" "crates/elite-daemon/src/mpris.rs" 'A FAIXA DO NOME MORTO MORRE JUNTO'
-file_has "daemon: a preferência do TOCANDO (o pausado não rouba o assento de quem toca)" "crates/elite-daemon/src/mpris.rs" 'NÃO ROUBA O ASSENTO DE QUEM TOCA'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "daemon: a faixa do nome MORTO morre JUNTO (NameOwnerChanged limpa o cache)" [crates/elite-daemon/src/mpris.rs: A FAIXA DO NOME MORTO MORRE JUNTO]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "daemon: a preferência do TOCANDO (o pausado não rouba o assento de quem toca)" [crates/elite-daemon/src/mpris.rs: NÃO ROUBA O ASSENTO DE QUEM TOCA]
 # ── 1.0-109 Etapa 2 — A ESCADA DE CAMADAS WAYLAND (a diretriz §2.1: os
 #    menus da dock e os popups da barra vestem a camada Overlay — SEMPRE
 #    acima da gaveta do craft-apps, que mora na camada top do layer-shell)
@@ -1382,7 +1382,7 @@ file_has "apps: a invocação ÍNTEGRA sem -ovl (a gaveta é o degrau top do lay
 #    de CSS, robustez de motor, reexec e boot −4,35s)
 file_has "mpris: as DUAS threads independentes (o props bloqueante de era engolia o owner — pílula fantasma)" "crates/elite-daemon/src/mpris.rs" 'elite-mpris-owner'
 file_has "mpris: o canal do refresco coalescido (a rajada de comandos vira UMA releitura)" "crates/elite-daemon/src/mpris.rs" 'REFRESCO_TX'
-file_has "mpris: o FIM É FIM (Stopped OU faixa sem título fora do Playing = mídia ENCERRADA)" "crates/elite-daemon/src/mpris.rs" 'O FIM É FIM'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris: o FIM É FIM (Stopped OU faixa sem título fora do Playing = mídia ENCERRADA)" [crates/elite-daemon/src/mpris.rs: O FIM É FIM]
 file_has "wayland: o estado ÚNICO de janelas (a corrida lista×MRU morre com UM Mutex)" "crates/elite-daemon/src/wayland.rs" 'janelas: Mutex<Janelas>'
 file_has "wayland: o retry de 30s da vigília inibida (a cadeia nunca para)" "crates/elite-daemon/src/wayland.rs" 'arma_idle_ms(30_000, 0)'
 file_has "wayland: o retry de 30s do sono inibido (a trava armada MANTIDA)" "crates/elite-daemon/src/wayland.rs" 'arma_idle_ms(30_000, 2)'
@@ -1402,7 +1402,7 @@ file_has "dump: o LC_ALL=C da colheita (o free imprime Mem: — o parse nunca mo
 file_has "dump: a cabeça de output RECONHECIDA indentada (o falso-positivo DP-1 ausente morre)" "crates/craft-dump-rs/src/lib.rs" 'fn e_cabeca_output'
 file_has "dump: o aviso do portal Inhibit é benigno CONHECIDO (nunca alarme falso)" "crates/craft-dump-rs/src/lib.rs" 'org.freedesktop.portal.Inhibit'
 file_has "suspend: o craft-suspend veste o CAMINHO NATIVO primeiro (o verbo no bus)" "$AIROOTFS/usr/local/bin/craft-suspend" 'elite-daemon suspend'
-file_has "mpris: o PAUSAR acorda a vigília (o contador renasce do zero)" "crates/elite-daemon/src/mpris.rs" 'PAUSOU: o relógio da vigília RENASCE'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris: o PAUSAR acorda a vigília (o contador renasce do zero)" [crates/elite-daemon/src/mpris.rs: PAUSOU: o relógio da vigília RENASCE]
 
 # ══ E190 (1.0-110 · Commit 1/2) — O BOOT EXTREMO, A COLISÃO DO SWAYNC,
 # ══ A SUSPENSÃO REAL, OS ZERO RESIDENTES LEGADOS E A PERSISTÊNCIA VIVA ══
@@ -1456,7 +1456,7 @@ file_has "display E190: o wlr-randr calado no encerramento NUNCA sobrescreve o c
 file_has "display E190: o watch-save APOSENTADO com eco honesto (nunca mais laço)" "$AIROOTFS/usr/local/bin/craft-display" 'watch-save: APOSENTADO'
 file_has "audio E190: o sink falso do Fifine AM8 nominado (o mic de gravação NUNCA é saída)" "crates/elite-daemon/src/audio.rs" 'alsa_output.usb-MV-SILICON_fifine_Microphone'
 file_has "dump E190: o ntsync do KERNEL VIVO (o módulo ou o device provam SEM o token do grub)" "crates/craft-dump-rs/src/lib.rs" 'pub fn ntsync_presente'
-file_has "mpris E190: a pílula em carnes vivas (o fundido preserva o título na pausa — 1.0-110)" "crates/elite-daemon/src/mpris.rs" 'meta_limpa: novo.meta_limpa.or(base.meta_limpa)'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E190: a pílula em carnes vivas (o fundido preserva o título na pausa — 1.0-110)" [crates/elite-daemon/src/mpris.rs: meta_limpa: novo.meta_limpa.or(base.meta_limpa)]
 
 
 # ══ E191 (1.0-110 · Commit 2/4) — SESSÃO VIVA: VÍDEO NO RELUME, TOGGLE DE
@@ -1568,8 +1568,8 @@ file_has "display E193: a linha canônica carrega o campo adaptive (a persistên
 # envenenamento (o pânico segurando a SERIE derrubava a vivo_o_player_mock
 # JUNTA — uma corrida, DOIS réus):
 file_has "mpris E193-b: TODO contrato do TRACKS na série veneno-imune (o pânico de um NUNCA derruba os irmãos)" "crates/elite-daemon/src/mpris.rs" 'unwrap_or_else(|e| e.into_inner())'
-file_has "mpris E193-b: o contrato da chave repetida na fila (o Stopped de um nunca remove a faixa do outro)" "crates/elite-daemon/src/mpris.rs" 'fn o_stopped_e_fim_de_midia_mesmo_com_a_faixa_do_cache() {
-        // E193 — A SÉRIE DO CACHE VESTE ESTE CONTRATO TAMBÉM'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E193-b: o contrato da chave repetida na fila"
+# // E193 — A SÉRIE DO CACHE VESTE ESTE CONTRATO TAMBÉM'
 
 # ══ E194 (1.0-112) — A CURA INTEGRAL PÓS-BANCADA 1.0-111 ══
 # T1 — OS GUIs ROOT NO DISPLAY DO DONO + O CHAVEIRO CACHYOS SEM PACOTE:
@@ -1649,23 +1649,23 @@ file_has "audio E195: a GRAMÁTICA ÚNICA do f64_tol (a string 'NN%' vira FRAÇ�
 file_has "audio E195: o MICROFONE com volume no contrato (a barra exibe '<Microfone> · <XX>%' — serde default tolera o daemon velho)" "crates/elite-core/src/lib.rs" 'pub source_volume: u8'
 file_has "bar E195: o tooltip da SAÍDA com o nome do sink ('Áudio · <Saída> · <XX>%')" "crates/craft-bar-rs/src/ui.rs" 'Áudio · {saida} · {}%'
 file_has "bar E195: o tooltip do MICROFONE com o percentual real ('Microfone · <XX>%')" "crates/craft-bar-rs/src/ui.rs" 'Microfone · {}%'
-file_has "mpris E195: A PÍLULA VIVE COM O DONO D-BUS (o Stopped de transição veste o ⏸ — só o dono fechando oculta)" "crates/elite-daemon/src/mpris.rs" 'A PÍLULA VIVE COM O DONO D-BUS'
-file_has "mpris E195: o cache SOBREVIVE ao dict vazio (o veredito LIMPA de era morre com o FIM É FIM)" "crates/elite-daemon/src/mpris.rs" 'O CACHE NÃO MORRE COM O STOPPED'
-file_has "mpris E195: o GetAll FUNDE com o cache (a MESMA lei do sinal — leitura única de verdade)" "crates/elite-daemon/src/mpris.rs" 'funde_track(player, raw)'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E195: A PÍLULA VIVE COM O DONO D-BUS (o Stopped de transição veste o ⏸ — só o dono fechando oculta)" [crates/elite-daemon/src/mpris.rs: A PÍLULA VIVE COM O DONO D-BUS]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E195: o cache SOBREVIVE ao dict vazio (o veredito LIMPA de era morre com o FIM É FIM)" [crates/elite-daemon/src/mpris.rs: O CACHE NÃO MORRE COM O STOPPED]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E195: o GetAll FUNDE com o cache (a MESMA lei do sinal — leitura única de verdade)" [crates/elite-daemon/src/mpris.rs: funde_track(player, raw)]
 file_hasnt "game E195→E198: o flip otimista MORRE (o clique pede pelo BUS — só o fio GameMode veste o assento, nunca o gesto adivinha)" "crates/craft-bar-rs/src/ui.rs" 'has_css_class'
 file_has "bar E195: o gamepad mora no GRUPO DO SISTEMA (depois do divisor — a pílula MPRIS imediatamente à esquerda)" "crates/craft-bar-rs/src/ui.rs" 'o gamepad abre o GRUPO DO SISTEMA'
-file_has "bar E195: a largura CONFORTÁVEL da pílula (34 chars — título/artista + contador mm:ss)" "crates/craft-bar-rs/src/state.rs" 'chars().count() > 34'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "bar E195: a largura CONFORTÁVEL da pílula (34 chars — título/artista + contador mm:ss)" [crates/craft-bar-rs/src/state.rs: chars().count() > 34]
 # T5 — O MPRIS FIXO NO CLIQUE + O CONTADOR mm:ss / AO VIVO (o bug
 # reproduzido: clicar Play/Pause na pílula fazia ela SUMIR; sem mídia
 # ficava um espaço vivo entre #gamebtn e o volume):
-file_has "mpris E194/E195: O CACHE NÃO MORRE COM O STOPPED (a ficha vive até o dono D-Bus fechar — o LIMPA de era morre com o FIM É FIM)" "crates/elite-daemon/src/mpris.rs" 'O CACHE NÃO MORRE COM O STOPPED'
-file_has "mpris E194: o TICKER da posição (Position a cada 1s APENAS enquanto Playing — zero wakeup em idle)" "crates/elite-daemon/src/mpris.rs" 'fn ticker_posicao() {'
-file_has "mpris E194: o Position VIVO pelo Get (o contador cala em qualquer falha — nunca quebra)" "crates/elite-daemon/src/mpris.rs" 'fn le_position(player: &str) -> Option<u64> {'
-file_has "mpris E194: o TEMPO no contrato do quadro (position_us + length_us com serde default — o fio tolera o velho)" "crates/elite-core/src/lib.rs" 'pub length_us: u64,'
-file_has "mpris E194: o contador SEGURO (mm:ss / mm:ss · AO VIVO na live — a fronteira 1s..24h da diretriz)" "crates/craft-bar-rs/src/state.rs" 'pub fn tempo_da_midia('
-file_has "mpris E194: o RESTANTE mora no tooltip (o tempo que falta — a live não fala de resto)" "crates/craft-bar-rs/src/state.rs" 'pub fn resto_da_midia('
-file_has "mpris E194: o label do contador na pílula (tabular-nums — os dígitos não dançam)" "crates/elite-core/assets/theme.css" '#playerbtn #playertempo {'
-file_has "mpris E194: o COLAPSO TOTAL sem mídia (o contêiner inteiro desce — nenhum espaço vivo entre jogo e volume)" "crates/craft-bar-rs/src/ui.rs" 's.player_tempo.set_visible(false);'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194/E195: O CACHE NÃO MORRE COM O STOPPED (a ficha vive até o dono D-Bus fechar — o LIMPA de era morre com o FIM É FIM)" [crates/elite-daemon/src/mpris.rs: O CACHE NÃO MORRE COM O STOPPED]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194: o TICKER da posição (Position a cada 1s APENAS enquanto Playing — zero wakeup em idle)" [crates/elite-daemon/src/mpris.rs: fn ticker_posicao() {]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194: o Position VIVO pelo Get (o contador cala em qualquer falha — nunca quebra)" [crates/elite-daemon/src/mpris.rs: fn le_position(player: &str) -> Option<u64> {]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194: o TEMPO no contrato do quadro (position_us + length_us com serde default — o fio tolera o velho)" [crates/elite-core/src/lib.rs: pub length_us: u64,]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194: o contador SEGURO (mm:ss / mm:ss · AO VIVO na live — a fronteira 1s..24h da diretriz)" [crates/craft-bar-rs/src/state.rs: pub fn tempo_da_midia(]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194: o RESTANTE mora no tooltip (o tempo que falta — a live não fala de resto)" [crates/craft-bar-rs/src/state.rs: pub fn resto_da_midia(]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194: o label do contador na pílula (tabular-nums — os dígitos não dançam)" [crates/elite-core/assets/theme.css: #playerbtn #playertempo {]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E194: o COLAPSO TOTAL sem mídia (o contêiner inteiro desce — nenhum espaço vivo entre jogo e volume)" [crates/craft-bar-rs/src/ui.rs: s.player_tempo.set_visible(false);]
 # T6 — O MODO DE JOGO DE 1 CLIQUE REAL (o glifo nítido, o toast sem spam):
 file_has "jogo E194: o GAMEPAD nítido no assento (applications-games — o controle desenhado, não o glifo fino de input)" "crates/craft-bar-rs/src/ui.rs" 'applications-games-symbolic'
 file_has "jogo E194→E199 F2: o ícone do jogo no OFF pelo TOM UNIFORME (@elite-text de sempre · roxo @elite-accent no ON — a bancada suavizou o branco do repouso)" "crates/elite-core/assets/theme.css" '#barbox #gamebtn image { color: @elite-text; }'
@@ -1822,7 +1822,7 @@ file_has "daemon F9: o obituário do default de sessão no papel do arranque (ze
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
 file_has "bar F17→F20: o banner 1.0-140 F20 (a dose viva no papel da barra — o gerenciador central de overlays)" "crates/craft-bar-rs/src/ui.rs" '1.0-140 F20 · o gerenciador central de overlays'
-file_has "bar F17→F24: a VERSION da dose (1.0-144 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.144"'
+file_has "bar F17→F25: a VERSION da dose (1.0-145 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.145"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -1859,11 +1859,11 @@ file_has "bar E198 T3: o parser do JSON de era sepultado COM VOZ (o eco do glifo
 file_has "bar E198 T3: o calendário veste SÓ o botão do MEIO no gesture (o 1 é do clicked — o toggle duplo do capture morre)" "crates/craft-bar-rs/src/ui.rs" 'O ELSE DE ERA ENGOLIA O BOTÃO 1'
 
 # ── T4 — O MPRIS QUE NÃO SOME NA PAUSA ───────────────────────────────
-file_has "mpris E198 T4: o CAMPO VAZIO não vence o cache (o Previous da 1ª faixa não mata a ficha — a cascata morre)" "crates/elite-daemon/src/mpris.rs" '.filter(|t| !t.is_empty())'
-file_has "mpris E198 T4: o juízo None NÃO MATA o cache (a ficha só morre com o DONO D-Bus)" "crates/elite-daemon/src/mpris.rs" 'O JUÍZO NONE NÃO MATA MAIS O CACHE'
-file_has "mpris E198 T4: a leitura OPACA do censo (o ERRO de caminho nunca é fim — a pausa não emite evento para re-vestir)" "crates/elite-daemon/src/mpris.rs" 'enum LeituraPlayer'
-file_has "mpris E198 T4: o juízo puro do censo sem candidatos (a porta dos testes da varre_players)" "crates/elite-daemon/src/mpris.rs" 'pub fn censo_esconde'
-file_has "mpris E198 T4: o silêncio honesto do censo opaco (o estado de sempre fica — o papel nomeia)" "crates/elite-daemon/src/mpris.rs" 'erro de leitura nunca é fim'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E198 T4: o CAMPO VAZIO não vence o cache (o Previous da 1ª faixa não mata a ficha — a cascata morre)" [crates/elite-daemon/src/mpris.rs: .filter(|t| !t.is_empty())]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E198 T4: o juízo None NÃO MATA o cache (a ficha só morre com o DONO D-Bus)" [crates/elite-daemon/src/mpris.rs: O JUÍZO NONE NÃO MATA MAIS O CACHE]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E198 T4: a leitura OPACA do censo (o ERRO de caminho nunca é fim — a pausa não emite evento para re-vestir)" [crates/elite-daemon/src/mpris.rs: enum LeituraPlayer]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E198 T4: o juízo puro do censo sem candidatos (a porta dos testes da varre_players)" [crates/elite-daemon/src/mpris.rs: pub fn censo_esconde]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris E198 T4: o silêncio honesto do censo opaco (o estado de sempre fica — o papel nomeia)" [crates/elite-daemon/src/mpris.rs: erro de leitura nunca é fim]
 
 # ── T5 — A DOCK COLADA, O BRAVE-ORIGIN E O POLIMENTO ─────────────────
 file_has "dock E198 T5: UMA posição só ANTES do map (o duplo posicionamento pós-show de era piscava no lugar errado)" "crates/craft-tools/src/lib.rs" 'UMA POSIÇÃO SÓ, ANTES DO MAP'
@@ -2298,12 +2298,12 @@ file_hasnt "jogo F5: o powerprofilesctl MORREU da barra (o SEM_POWERPROFILESCTL 
 file_has "jogo F5: o anel de perfis caminhado pelo scroll (perfil_passo no uso)" "crates/craft-bar-rs/src/ui.rs" 'perfil_passo(perfil, dy < 0.0)'
 
 # (b) A MÍDIA PERSISTENTE (guardas no daemon + trava de faixa)
-file_has "mídia F5: o guarda do Previous puro (a primeira faixa é comida com a pílula intacta)" "crates/elite-daemon/src/mpris.rs" 'pub fn pode_voltar'
-file_has "mídia F5: o freio de faixa de 500ms puro (um giro = UMA faixa)" "crates/elite-daemon/src/mpris.rs" 'pub fn freio_de_faixa'
-file_has "mídia F5: o guarda vestido no cmd (o verbo é julgado ANTES do D-Bus)" "crates/elite-daemon/src/mpris.rs" 'if !pode_voltar(can_prev, pos)'
-file_has "mídia F5: os controles no contrato do fio (can_previous/can_next no MediaState)" "crates/elite-core/src/lib.rs" 'pub can_previous: Option<bool>'
-file_has "mídia F5: os controles preenchidos no estado (o fundido veste CanGoPrevious)" "crates/elite-daemon/src/mpris.rs" 'can_previous: raw.can_prev'
-file_has "mídia F5→F9: o freio de 500ms por faixa vive NO DAEMON (a barra veste o trailing de 180ms da F9 — o eco da roda morre nos dois portões)" "crates/elite-daemon/src/mpris.rs" 'from_millis(500)'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mídia F5: o guarda do Previous puro (a primeira faixa é comida com a pílula intacta)" [crates/elite-daemon/src/mpris.rs: pub fn pode_voltar]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mídia F5: o freio de faixa de 500ms puro (um giro = UMA faixa)" [crates/elite-daemon/src/mpris.rs: pub fn freio_de_faixa]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mídia F5: o guarda vestido no cmd (o verbo é julgado ANTES do D-Bus)" [crates/elite-daemon/src/mpris.rs: if !pode_voltar(can_prev, pos)]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mídia F5: os controles no contrato do fio (can_previous/can_next no MediaState)" [crates/elite-core/src/lib.rs: pub can_previous: Option<bool>]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mídia F5: os controles preenchidos no estado (o fundido veste CanGoPrevious)" [crates/elite-daemon/src/mpris.rs: can_previous: raw.can_prev]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mídia F5→F9: o freio de 500ms por faixa vive NO DAEMON (a barra veste o trailing de 180ms da F9 — o eco da roda morre nos dois portões)" [crates/elite-daemon/src/mpris.rs: from_millis(500)]
 
 # (c) A DOCK: o arraste (F20: o movimento de 6px arma NA HORA e a
 #     prensa caiu para 250ms — a espera de 1.6s de era cansava a mão) + a ordem no papel
@@ -2547,8 +2547,8 @@ file_has "env F8: o MALLOC_ARENA_MAX=2 no portão do elite-customize" "elite/fra
 
 # (f) O PLAYERCTLD MASCARADO (o fantasma do MPRIS2 nem nasce)
 file_has "mpris F8: o playerctld.service MASCARADO globalmente no post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl --global mask playerctld.service'
-file_has "mpris F8→F10: o playerctld NEM ENTRA NO CENSO (o filtro do NOME fecha a porta de leitura)" "crates/elite-daemon/src/mpris.rs" 'if eh_fantasma(&n)'
-file_has "mpris F8: o playerctld nunca veste a pílula (o gate no juízo do estado)" "crates/elite-daemon/src/mpris.rs" 'player.contains("playerctld")'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F8→F10: o playerctld NEM ENTRA NO CENSO (o filtro do NOME fecha a porta de leitura)" [crates/elite-daemon/src/mpris.rs: if eh_fantasma(&n)]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F8: o playerctld nunca veste a pílula (o gate no juízo do estado)" [crates/elite-daemon/src/mpris.rs: player.contains(playerctld)]
 
 # (g) O FAST-PATH DO KEYRING vira belt DUPLO (o reinstall de rotina morre)
 file_has "keys F8→F10→F16.1: o -Sy só nasce quando o anel PEDE (--needed: sem reinstall da mesma versão; selo de 24h da TENTATIVA de rede — as 16 corridas redundantes do dump-135 morrem)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'timeout 300 pacman -Sy --needed --noconfirm archlinux-keyring cachyos-keyring'
@@ -2569,11 +2569,11 @@ file_has "clean F8: o ganho de RAM no RESUMO (moeda própria, nunca somada ao di
 
 # (j) O MPRIS2 COM PRIVACIDADE ABSOLUTA (duas camadas) + O CLIQUE DIREITO
 file_has "mpris F8: as PALAVRAS de SIGILO da camada 1 (whatsapp/telegram/discord/messenger/signal/blob)" "crates/elite-daemon/src/mpris.rs" 'pub const PALAVRAS_SIGILO'
-file_has "mpris F8: a CAMADA 1 no juízo (rejeição imediata no título/álbum/url)" "crates/elite-daemon/src/mpris.rs" 'pub fn vaza_sigilo'
-file_has "mpris F8: a CAMADA 2 (a allowlist de mídia do navegador)" "crates/elite-daemon/src/mpris.rs" 'pub fn midia_de_navegador_legitima'
-file_has "mpris F8: o piso de 45s da mídia de navegador" "crates/elite-daemon/src/mpris.rs" 'PISO_MIDIA_NAV_US: i64 = 45_000_000'
-file_has "mpris F8: o xesam:album e o xesam:url lidos na ficha (o mensageiro delatado na aba)" "crates/elite-daemon/src/mpris.rs" '"xesam:url" => url = valor.downcast_ref::<String>().ok()'
-file_has "mpris F8: o NATIVO com prioridade na eleição (o mpv vence o brave)" "crates/elite-daemon/src/mpris.rs" 'eh_nativo(player_base(nome))'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F8: a CAMADA 1 no juízo (rejeição imediata no título/álbum/url)" [crates/elite-daemon/src/mpris.rs: pub fn vaza_sigilo]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F8: a CAMADA 2 (a allowlist de mídia do navegador)" [crates/elite-daemon/src/mpris.rs: pub fn midia_de_navegador_legitima]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F8: o piso de 45s da mídia de navegador" [crates/elite-daemon/src/mpris.rs: PISO_MIDIA_NAV_US: i64 = 45_000_000]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F8: o xesam:album e o xesam:url lidos na ficha (o mensageiro delatado na aba)" [crates/elite-daemon/src/mpris.rs: xesam:url => url = valor.downcast_ref::<String>().ok()]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F8: o NATIVO com prioridade na eleição (o mpv vence o brave)" [crates/elite-daemon/src/mpris.rs: eh_nativo(player_base(nome))]
 file_has "mpris F8: o clique direito tenta o Raise do MPRIS" "crates/elite-daemon/src/mpris.rs" 'call_noreply::<_, ()>("Raise"'
 file_has "mpris F8: o PID do bus_name resolvido PELO BARRAMENTO (GetConnectionUnixProcessID)" "crates/elite-daemon/src/mpris.rs" 'GetConnectionUnixProcessID'
 file_has "mpris F8: o comm do /proc vira candidato de foco (o processo de verdade)" "crates/elite-daemon/src/mpris.rs" 'fn comm_do_pid'
@@ -2598,14 +2598,14 @@ file_has "grub F9: o castelo em /boot sincroniza por cmp antes do cp (a dose ent
 
 # (b) O PLAYER MPRIS2 COMPLETO — o delta, o LKG, o relógio híbrido e a
 #     carência de 4s (o dump-127-mpris inteiro vira lei)
-file_has "mpris F9: a HIDRATAÇÃO do sem-cache (o GetAll veste o cache ANTES do merge — o delta do Play/Pause nunca esconde a pílula)" "crates/elite-daemon/src/mpris.rs" 'A HIDRATAÇÃO DO SEM-CACHE'
-file_has "mpris F9: o JUÍZO do ping do mensageiro (navegador + sigilo/mídia curta — a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn ping_de_mensageiro'
-file_has "mpris F9: o CONGELAMENTO LKG (o card válido veste Paused — título/artista/duração/posição/bus_name preservados)" "crates/elite-daemon/src/mpris.rs" 'pub fn congela_lkg'
-file_has "mpris F9: o card congelado veste SEM matar o congelamento (a voz interna do re-censo)" "crates/elite-daemon/src/mpris.rs" 'pub fn publica_interna'
-file_has "mpris F9: o OUVIDOR DO SEEKED (a régua do relógio híbrido — o evento corrige a posição)" "crates/elite-daemon/src/mpris.rs" 'fn on_seeked'
-file_has "mpris F9: o AVANÇO LOCAL monotônico (1s/s em Playing, preso no fim da faixa)" "crates/elite-daemon/src/mpris.rs" 'pub fn avanca_um_segundo'
-file_has "mpris F9: a SINCRONIA por Position quando > 0 (o 65000000 µs do dump)" "crates/elite-daemon/src/mpris.rs" 'pub fn sincroniza_posicao'
-file_has "mpris F9→F10: a CARÊNCIA de 5s da transição (o Stopped transitório do Firefox é ignorado — F10: 5s para o Previous da faixa 1)" "crates/elite-daemon/src/mpris.rs" 'CARENCIA_TRANSICAO_MS: u64 = 5_000'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9: a HIDRATAÇÃO do sem-cache (o GetAll veste o cache ANTES do merge — o delta do Play/Pause nunca esconde a pílula)" [crates/elite-daemon/src/mpris.rs: A HIDRATAÇÃO DO SEM-CACHE]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9: o JUÍZO do ping do mensageiro (navegador + sigilo/mídia curta — a porta dos testes)" [crates/elite-daemon/src/mpris.rs: pub fn ping_de_mensageiro]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9: o CONGELAMENTO LKG (o card válido veste Paused — título/artista/duração/posição/bus_name preservados)" [crates/elite-daemon/src/mpris.rs: pub fn congela_lkg]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9: o card congelado veste SEM matar o congelamento (a voz interna do re-censo)" [crates/elite-daemon/src/mpris.rs: pub fn publica_interna]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9: o OUVIDOR DO SEEKED (a régua do relógio híbrido — o evento corrige a posição)" [crates/elite-daemon/src/mpris.rs: fn on_seeked]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9: o AVANÇO LOCAL monotônico (1s/s em Playing, preso no fim da faixa)" [crates/elite-daemon/src/mpris.rs: pub fn avanca_um_segundo]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9: a SINCRONIA por Position quando > 0 (o 65000000 µs do dump)" [crates/elite-daemon/src/mpris.rs: pub fn sincroniza_posicao]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F9→F10: a CARÊNCIA de 5s da transição (o Stopped transitório do Firefox é ignorado — F10: 5s para o Previous da faixa 1)" [crates/elite-daemon/src/mpris.rs: CARENCIA_TRANSICAO_MS: u64 = 5_000]
 file_has "bar F9: o TRAILING de 180ms no scroll de faixa (a rajada vira UM comando limpo)" "crates/craft-bar-rs/src/ui.rs" 'const MIDIA_TRAILING_MS: u64 = 180'
 
 # (c) O playerctld no escopo --user (o '(activatable)' do dump-127 morre
@@ -2641,7 +2641,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F24: o pkgrel da dose acompanha a frente (143→144 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=144'
+file_has "build F22→F25: o pkgrel da dose acompanha a frente (144→145 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=145'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2690,15 +2690,15 @@ file_hasnt "dock F10: o windows_of_state filtrado pela mesa não volta na cobert
 
 # (e) O MPRIS2 SINCRONIZADO
 file_has "mpris F10: o fantasma do playerctl é ignorado POR NOME (a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn eh_fantasma'
-file_has "mpris F10: o PropertiesChanged do fantasma morre na porta" "crates/elite-daemon/src/mpris.rs" 'if eh_fantasma(&player) {'
-file_has "mpris F10: o Seeked do fantasma nunca corrige o relógio" "crates/elite-daemon/src/mpris.rs" 'o fantasma do playerctl nunca corrige o relógio'
-file_has "mpris F10: a revisão do LKG a cada 1.5s apenas enquanto o congelamento vive" "crates/elite-daemon/src/mpris.rs" 'pub const LKG_REVISAO_MS: u64 = 1_500'
-file_has "mpris F10: o juízo puro do destravamento (Playing OU Position avançou — a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn destrava_lkg'
-file_has "mpris F10: a vigia do LKG lê o PlaybackStatus e a Position REAIS pelo D-Bus" "crates/elite-daemon/src/mpris.rs" 'fn lkg_vigia'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: o PropertiesChanged do fantasma morre na porta" [crates/elite-daemon/src/mpris.rs: if eh_fantasma(&player) {]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: o Seeked do fantasma nunca corrige o relógio" [crates/elite-daemon/src/mpris.rs: o fantasma do playerctl nunca corrige o relógio]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: a revisão do LKG a cada 1.5s apenas enquanto o congelamento vive" [crates/elite-daemon/src/mpris.rs: pub const LKG_REVISAO_MS: u64 = 1_500]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: o juízo puro do destravamento (Playing OU Position avançou — a porta dos testes)" [crates/elite-daemon/src/mpris.rs: pub fn destrava_lkg]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: a vigia do LKG lê o PlaybackStatus e a Position REAIS pelo D-Bus" [crates/elite-daemon/src/mpris.rs: fn lkg_vigia]
 file_has "mpris F10: o PlaybackStatus real pelo Properties.Get" "crates/elite-daemon/src/mpris.rs" '"PlaybackStatus"'
-file_has "mpris F10: o LKG destravado publica com a Position real (o publica limpa o congelamento)" "crates/elite-daemon/src/mpris.rs" 'o card destravou com a Position real do D-Bus'
-file_has "mpris F10: a carência que PRESERVA o card no Previous da faixa 1 (a porta dos testes)" "crates/elite-daemon/src/mpris.rs" 'pub fn preserva_na_transicao'
-file_has "mpris F10: o None transitório dentro da janela não derruba o card" "crates/elite-daemon/src/mpris.rs" 'if preserva_na_transicao(desde, atual.as_ref())'
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: o LKG destravado publica com a Position real (o publica limpa o congelamento)" [crates/elite-daemon/src/mpris.rs: o card destravou com a Position real do D-Bus]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: a carência que PRESERVA o card no Previous da faixa 1 (a porta dos testes)" [crates/elite-daemon/src/mpris.rs: pub fn preserva_na_transicao]
+# F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "mpris F10: o None transitório dentro da janela não derruba o card" [crates/elite-daemon/src/mpris.rs: if preserva_na_transicao(desde, atual.as_ref())]
 file_has "mpris F10: a ativação D-Bus do playerctld NEUTRALIZADA no post-upgrade" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'Exec=/usr/bin/false'
 file_has "stage F10: a ativação D-Bus do playerctld neutralizada NO ALVO" "$AIROOTFS/usr/local/bin/elite-install-stage" 'Exec=/usr/bin/false'
 # F16.2 — o override GÊMEO de /usr/local/share/dbus-1/services APOSENTOU
@@ -2733,7 +2733,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F24: o pkgrel da dose acompanha a frente (143→144 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=144'
+file_has "build F22→F25: o pkgrel da dose acompanha a frente (144→145 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=145'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -3266,6 +3266,81 @@ file_has "autostart F22: o §0 exporta o CONJUNTO COMPLETO pro userd (DISPLAY/XC
 file_has "autostart F22: o trio nasce do userd em DUAS chamadas (bar+dock primeiro, o daemon depois — a adoção E138)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'systemctl --user start craft-bar-rs.service craft-dock-rs.service'
 file_has "heal F22: a gramática nova conta o lançador userd (a régua julga as DUAS eras)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'conta_lancadores_userd() {'
 file_has "depends F22: o rtkit entra no depends do elite-system (o portal consulta o realtime — os 3 erros ServiceUnknown morrem)" ".ci/build.sh" 'inotify-tools rtkit)'
+
+# ══ F25 (1.0-145) — O PLAYER MPRIS REESCRITO DO ZERO (daemon + IPC + top bar) ══
+# A evidência da bancada pós-1.0-143/1.0-144 (metadados congelados ao fechar
+# abas de navegador, perda de informação ao pausar/trocar de faixa,
+# dessincronização entre players, estados fantasmas): o mpris.rs de era
+# (PropsRaw, funde_track, LKG, carência, graça, ticker) MORREU inteiro e os
+# contratos de era acima viraram lápide — estes são os contratos VIVOS.
+# (a) O MOTOR D-BUS REATIVO LIMPO
+file_has "mpris F25: a descoberta pelo ListNames do barramento (o censo de arranque)" "crates/elite-daemon/src/mpris.rs" 'dbus.list_names()'
+file_has "mpris F25: a posse do nome pelo GetNameOwner (o envelope dos sinais é o nome ÚNICO)" "crates/elite-daemon/src/mpris.rs" 'get_name_owner(bus)'
+file_has "mpris F25: o estado canônico pelo Properties.GetAll da interface do player" "crates/elite-daemon/src/mpris.rs" 'proxy.call("GetAll", &(IFACE_PLAYER,))'
+file_has "mpris F25: o ouvidor do NameOwnerChanged (o player que nasce entra, o que morre sai)" "crates/elite-daemon/src/mpris.rs" '.member("NameOwnerChanged")'
+file_has "mpris F25: o ouvidor do PropertiesChanged de TODO player (arg0 = a interface MPRIS)" "crates/elite-daemon/src/mpris.rs" '.add_arg(IFACE_PLAYER)'
+file_has "mpris F25: as duas threads independentes (o owner nunca espera o props)" "crates/elite-daemon/src/mpris.rs" '"elite-mpris-owner"'
+file_has "mpris F25: a memória do player morto sai INTEIRA (NameOwnerChanged sem dono)" "crates/elite-daemon/src/mpris.rs" 'pub fn remove(&mut self, nome: &str)'
+file_has "mpris F25: o delta parcial veste só o que veio (o PlaybackStatus sozinho NUNCA apaga a ficha)" "crates/elite-daemon/src/mpris.rs" 'pub struct Delta {'
+file_has "mpris F25: o Metadata PRESENTE substitui a ficha INTEIRA (inclusive a vazia)" "crates/elite-daemon/src/mpris.rs" 'player.ficha = ficha.clone(); // substituição INTEGRAL (inclusive a vazia)'
+file_has "mpris F25: a aba fechada do navegador — Metadata vazio ou sem título ZERA a ficha" "crates/elite-daemon/src/mpris.rs" 'Ficha::default()'
+file_has "mpris F25: o mapeamento ESTRITO do PlaybackStatus (Playing/Paused/Stopped)" "crates/elite-daemon/src/mpris.rs" 'pub fn de_texto(texto: &str) -> Option<Self>'
+file_has "mpris F25: o artista aceita Array<String> (unido por ', ') OU string única" "crates/elite-daemon/src/mpris.rs" 'pub fn artista_de_valor(valor: &Value<'"'"'_>) -> String'
+file_has "mpris F25: o título extraído como String com trim()" "crates/elite-daemon/src/mpris.rs" '.map(|t| t.trim().to_string())'
+file_has "mpris F25: a propriedade INVALIDADA manda reler (a especificação do PropertiesChanged)" "crates/elite-daemon/src/mpris.rs" 'pub fn precisa_reler(invalidadas: &[String]) -> bool'
+# (b) A ARBITRAGEM DETERMINÍSTICA ENTRE PLAYERS
+file_has "mpris F25: a arbitragem pura (tocando com título → pausado com título → nada)" "crates/elite-daemon/src/mpris.rs" 'pub fn elege(&self) -> Option<(&String, &Player)>'
+file_has "mpris F25: entre dois tocando vence o anúncio de reprodução mais recente" "crates/elite-daemon/src/mpris.rs" '.max_by_key(|(_, p)| p.tocou_em)'
+file_has "mpris F25: entre pausados vence o mais recentemente atualizado" "crates/elite-daemon/src/mpris.rs" '.max_by_key(|(_, p)| p.atualizado_em)'
+file_has "mpris F25: o Parado nunca veste a pílula (a especificação: Stopped é descanso)" "crates/elite-daemon/src/mpris.rs" 'par.1.tocada == Tocada::Pausado'
+file_has "mpris F25: a publicação idempotente (quadro igual não repete o broadcast)" "crates/elite-daemon/src/mpris.rs" 'static PUBLICADO: Mutex<Option<MediaState>>'
+file_has "mpris F25: a época dos anúncios (os desempates comparam épocas, nunca relógios)" "crates/elite-daemon/src/mpris.rs" 'static EPOCA: AtomicU64'
+file_has "mpris F25: o privacidade que sobrevive — o mensageiro do navegador nunca veste a pílula" "crates/elite-daemon/src/mpris.rs" 'pub fn ficha_sigilosa(player: &str, ficha: &Ficha) -> bool'
+file_has "mpris F25: o fantasma do playerctld nunca é player da casa" "crates/elite-daemon/src/mpris.rs" 'player_base(player) == "playerctld"'
+file_has "mpris F25: o base do player (prefixo MPRIS e sufixo .instanceNNNN cortados)" "crates/elite-daemon/src/mpris.rs" 'pub fn player_base(player: &str) -> &str'
+# (c) OS COMANDOS ASSÍNCRONOS SEGURADOS
+file_has "mpris F25: o verbo sai por thread própria (o loop do bus.sock nunca espera o player)" "crates/elite-daemon/src/mpris.rs" '"elite-mpris-verbo"'
+file_has "mpris F25: o verbo vai ao bus_name do player SELECIONADO" "crates/elite-daemon/src/mpris.rs" 'let Some(player) = selecionado() else'
+file_has "mpris F25: o erro do player que fechou durante a chamada é silêncio honesto" "crates/elite-daemon/src/mpris.rs" 'o player fechou ou recusou, o estado segue pelos sinais'
+file_has "mpris F25: o refresco coalescido pós-comando (o Brave que não avisa o ▶/⏸ veste o estado real)" "crates/elite-daemon/src/mpris.rs" 'REFRESCO_MS: u64 = 200'
+file_has "mpris F25: o clique direito mantém a escada de foco (Raise + PID + comm do /proc)" "crates/elite-daemon/src/mpris.rs" 'crate::wayland::foca_player_multi(&candidatos)'
+file_has "mpris F25: a queda do barramento QUEBRA o ouvido (nunca o spin de 100% de CPU)" "crates/elite-daemon/src/mpris.rs" 'Err(_) => break'
+file_hasnt "mpris F25: o PropsRaw de era MORREU (o parser JSON/dict legado não existe mais)" "crates/elite-daemon/src/mpris.rs" 'PropsRaw'
+file_hasnt "mpris F25: o funde_track de era MORREU (o cache fundido por campo não existe mais)" "crates/elite-daemon/src/mpris.rs" 'funde_track'
+file_hasnt "mpris F25: o LKG congelado de era MORREU" "crates/elite-daemon/src/mpris.rs" 'LKG'
+file_hasnt "mpris F25: a carência e a graça de era MORRERAM (zero timer de transição)" "crates/elite-daemon/src/mpris.rs" 'CARÊNCIA'
+file_hasnt "mpris F25: o ticker de posição de era MORREU (zero Get por segundo)" "crates/elite-daemon/src/mpris.rs" 'ticker_posicao'
+file_hasnt "mpris F25: o parser JSON de era MORREU (o dict do zvariant é a única fonte)" "crates/elite-daemon/src/mpris.rs" 'do_json'
+# (d) O CONTRATO IPC (elite-core) E O SNAPSHOT DO NÚCLEO
+file_has "core F25: o quadro só com o que a pílula consome (active/player_name/status/title/artist/controles)" "crates/elite-core/src/lib.rs" 'pub player_name: Option<String>,'
+file_has "core F25: o status estrito no contrato (MediaStatus Playing/Paused/Stopped em snake_case)" "crates/elite-core/src/lib.rs" 'pub enum MediaStatus {'
+file_has "core F25: o título e o artista são String normalizadas (vazio = ausente)" "crates/elite-core/src/lib.rs" 'pub artist: String,'
+file_has "core F25: a promessa CanPlay|CanPause viaja no quadro" "crates/elite-core/src/lib.rs" 'pub can_play_pause: bool,'
+file_has "core F25: o quadro INATIVO tipado (MediaState::vazio — a pílula desce sem silêncio ambíguo)" "crates/elite-core/src/lib.rs" 'pub fn vazio() -> Self'
+file_hasnt "core F25: o position_us/length_us de era MORRERAM do contrato (o ticker morreu)" "crates/elite-core/src/lib.rs" 'position_us'
+file_has "daemon F25: o snapshot de boas-vindas manda SEMPRE o quadro de mídia (ativo ou vazio)" "crates/elite-daemon/src/nucleo.rs" 'BusMsg::Media(crate::mpris::estado())'
+file_has "daemon F25: a vigília pergunta o estado do motor novo (tocando = Playing ativo)" "crates/elite-daemon/src/mpris.rs" 'quadro.active && quadro.status == MediaStatus::Playing'
+file_has "daemon F25: o motor nasce no arranque da sessão (a thread do censo)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(mpris::thread)'
+# (e) A PÍLULA NA TOP BAR
+file_has "bar F25: a visibilidade limpa (inativo, título vazio ou Stopped = None: o contêiner inteiro desce)" "crates/craft-bar-rs/src/state.rs" 'm.status == MediaStatus::Stopped'
+file_has "bar F25: o texto 'Título — Artista' ou só 'Título' (o artista vazio não veste o traço)" "crates/craft-bar-rs/src/state.rs" 'format!("{titulo} — {artista}")'
+file_has "bar F25: o truncamento por CARACTERES UTF-8 (chars().take — acentos e emojis nunca partem)" "crates/craft-bar-rs/src/state.rs" 'texto.chars().take(max.saturating_sub(1)).collect()'
+file_has "bar F25: a largura confortável da pílula em caracteres" "crates/craft-bar-rs/src/state.rs" 'pub const LARGURA_PILULA: usize = 34;'
+file_has "bar F25: o estado pausado viaja na pílula (a meia-luz sutil)" "crates/craft-bar-rs/src/state.rs" 'pub pausado: bool,'
+file_has "bar F25: o ícone é a ação (⏸ tocando · ▶ pausado)" "crates/craft-bar-rs/src/state.rs" 'MediaStatus::Playing => ("media-playback-pause-symbolic", false, "Tocando"),'
+file_has "bar F25: o ESCAPE antes do Pango (glib::markup_escape_text — o título é dado, nunca gramática)" "crates/craft-bar-rs/src/ui.rs" 'glib::markup_escape_text(&pill.texto)'
+file_has "bar F25: o rótulo da pílula é markup escapado" "crates/craft-bar-rs/src/ui.rs" 'player_label.set_use_markup(true);'
+file_has "bar F25: a meia-luz do pausado acende e sai com o estado" "crates/craft-bar-rs/src/ui.rs" 's.btn_player.add_css_class("pausado");'
+file_has "bar F25: o colapso total sem mídia (o contêiner inteiro desce sem espaçamento)" "crates/craft-bar-rs/src/ui.rs" 's.btn_player.set_visible(false);'
+file_has "bar F25: o quadro INTEIRO chega pela mensagem (ativo ou vazio — o juízo é do state)" "crates/craft-bar-rs/src/ui.rs" 'Media(MediaState),'
+file_has "bar F25: o clique esquerdo pede Play/Pause pelo bus" "crates/craft-bar-rs/src/ui.rs" 'pede_bus(&bus, elite_core::MediaCmd::PlayPause);'
+file_has "bar F25: o scroll pede Next/Previous pelo bus (a rajada coalescida)" "crates/craft-bar-rs/src/ui.rs" 'acumula_faixa(&acumulado, dy < 0.0, &bus);'
+file_has "css F25: a meia-luz do pausado na folha mestra (o contador de era morreu)" "crates/elite-core/assets/theme.css" '#barbox #playerbtn.pausado { opacity: 0.6; }'
+file_hasnt "css F25: o label do contador de era MORREU da folha mestra" "crates/elite-core/assets/theme.css" '#playertempo'
+file_hasnt "bar F25: o contador de tempo de era MORREU (tempo_da_midia não existe mais)" "crates/craft-bar-rs/src/state.rs" 'tempo_da_midia'
+file_has "dump F25: o papel lê o quadro novo (active + status estrito + strings)" "crates/craft-dump-rs/src/lib.rs" 'elite_core::MediaStatus::Stopped => "parada",'
+# (f) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
+file_has "build F25: o molde nomeia a frente 25 no histórico do pkgrel (144→145, lei E41)" ".ci/build.sh" 'F25 (1.0-145) — O PLAYER'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

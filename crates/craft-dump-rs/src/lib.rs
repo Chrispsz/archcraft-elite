@@ -507,11 +507,21 @@ pub fn linhas_bus(c: &BusColheita) -> Vec<String> {
         ));
     }
     match &c.midia {
-        Some(m) if m.player.is_some() => out.push(format!(
+        // F25 (1.0-145) — o quadro da F25: `active` + `status` estrito +
+        // título/artista como string (vazio = ausente)
+        Some(m) if m.active => out.push(format!(
             "bus: mídia {} — {}{}",
-            if m.playing { "tocando" } else { "pausada" },
-            m.title.as_deref().unwrap_or("?"),
-            m.artist.as_deref().map(|a| format!(" — {a}")).unwrap_or_default()
+            match m.status {
+                elite_core::MediaStatus::Playing => "tocando",
+                elite_core::MediaStatus::Paused => "pausada",
+                elite_core::MediaStatus::Stopped => "parada",
+            },
+            m.title,
+            if m.artist.is_empty() {
+                String::new()
+            } else {
+                format!(" — {}", m.artist)
+            }
         )),
         Some(_) => out.push("bus: sem mídia (nenhum player MPRIS no ar)".into()),
         None => out.push("bus: mídia — SEM ESTADO no fio (o daemon fala?)".into()),
@@ -1483,14 +1493,14 @@ mod tests_fase2 {
                             current: 2, count: 4, label: None,
                         }));
                         srv.send_to(id, &BusMsg::Media(elite_core::MediaState {
-                            player: Some("org.mpris.MediaPlayer2.mpv".into()),
-                            title: Some("Stardew OST".into()),
-                            artist: None,
-                            playing: true,
-                            position_us: 0,
-                            length_us: 0,
-                            can_previous: Some(true),
-                            can_next: Some(true),
+                            active: true,
+                            player_name: Some("org.mpris.MediaPlayer2.mpv".into()),
+                            status: elite_core::MediaStatus::Playing,
+                            title: "Stardew OST".into(),
+                            artist: String::new(),
+                            can_previous: true,
+                            can_next: true,
+                            can_play_pause: true,
                         }));
                         srv.send_to(id, &BusMsg::GameMode(elite_core::GameModeState {
                             active: true,
@@ -1514,7 +1524,7 @@ mod tests_fase2 {
         assert_eq!(c.janelas, 2);
         assert_eq!(c.titulo.as_deref(), Some("Arch Wiki"));
         assert_eq!(c.mesa.as_ref().unwrap().current, 2);
-        assert!(c.midia.as_ref().unwrap().playing);
+        assert!(c.midia.as_ref().unwrap().status == elite_core::MediaStatus::Playing);
         assert!(c.jogo.as_ref().unwrap().active);
         assert_eq!(c.audio.as_ref().unwrap().sink_volume, 40);
         // o papel fala tudo em pt_BR

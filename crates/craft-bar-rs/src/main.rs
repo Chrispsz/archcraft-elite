@@ -82,7 +82,7 @@ use std::path::PathBuf;
 /// vestido — as frentes 15/16 esqueceram de vestir a versão do corpo;
 /// o banner é a IDENTIDADE da dose no bars.log, o papel de diagnóstico
 /// lê ele — nunca mais o rig jurando a frente errada).
-pub const VERSION: &str = "1.0.144";
+pub const VERSION: &str = "1.0.145";
 
 // ── os caminhos da casa (os MESMOS lugares da família elite/) ──────────
 
