@@ -317,10 +317,14 @@
     <keybind key="W-a">
       <action name="Execute" command="craft-apps" />
     </keybind>
-    <!-- v2.0/v2.3.4 — dock NATIVA (craft-dock-gui): SEMPRE VISÍVEL (layer
+    <!-- v2.0/v2.3.4 → F26 — dock NATIVA (craft-dock-rs, o binário Rust
+         supervisionado pelo elite-daemon): SEMPRE VISÍVEL (layer
          BOTTOM + zona exclusiva — o hotspot/tira de 4px da v2.0 morreu no
-         rig); W-S-d alterna manualmente (SIGUSR1) e FUNCIONA EM TELA CHEIA
-         (keybind do compositor não depende do estado da janela). -->
+         rig); W-S-d alterna manualmente (SIGUSR1 — o pkill -x do wrapper
+         casa o COMM do processo, imune à forma do argv[0]: a âncora de
+         path de era nunca casava o spawn pelo nome do daemon) e FUNCIONA
+         EM TELA CHEIA (keybind do compositor não depende do estado da
+         janela). -->
     <keybind key="W-S-d">
       <action name="Execute" command="craft-dock toggle" />
     </keybind>
@@ -807,9 +811,10 @@
              MonoGame/SDL ao maximizar morre na raiz — o jogo pedia o
              tamanho da tela, o labwc maximizava, o jogo via o tamanho
              diferente do pedido e pedia DE NOVO (ConfigureRequest em
-             círculo); o ToggleFullscreen REAL é do COMPOSITOR (A-F11,
-             W-f e A-Return — os atalhos de primeira classe da 1.0-105,
-             a ação labwc — nunca a auto-maximização do cliente). -->
+             círculo); o ToggleFullscreen REAL é do COMPOSITOR (W-f e
+             F11 — as duas portas canônicas de sempre, a ação labwc —
+             nunca a auto-maximização do cliente; os aliases A-F11 e
+             A-Return de era saíram na F16.2). -->
     <windowRule identifier="steam_app_*" serverDecoration="yes" ignoreConfigureRequest="yes" />
     <windowRule identifier="*.exe" serverDecoration="yes" ignoreConfigureRequest="yes" />
     <!-- Exemplo para o dono (COMENTADO — descomente para ativar; a sintaxe

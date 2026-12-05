@@ -15,6 +15,9 @@
 # DEVTYPE=partition); o KERNEL aperta o formato do namespace
 # (nvme<n>n<...>) para nunca vestr nenhum sd*/dm-*.
 ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
-# SSD SATA (rotationals=0 e NÃO nvme — o nvme já saiu acima): mq-deadline
-ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd*[a-z]", \
+# SSD SATA (rotationals=0 e NÃO nvme — o nvme já saiu acima): mq-deadline.
+# F26 (1.0-146) — o MESMO juiz DEVTYPE da regra NVMe de cima (linha 17):
+# só o DISCO PAI veste o escalonador; a partição sd*a1 nasce com
+# DEVTYPE=partition e o udev não tenta escrever em queue/ do filho.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]", \
   ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"

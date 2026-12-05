@@ -13,9 +13,14 @@
 # prática: escondia e não voltava): layer TOP — some só sob tela cheia
 # e gaveta; esconder à mão é o toggle acima, escolha do usuário.
 # ═══════════════════════════════════════════════════════════════════════════
-# v2.10.6 — padrão ANCORADO: 'pkill -f' casa substring do cmdline — o
-# toggle podia mandar USR1 para um EDITOR com o fonte aberto ('vim …/
-# craft-dock-rs' — sinal default = terminate). A âncora pega só a dock
+# v2.10.6 → F26 — O JUÍZO É O COMM, NÃO O CMDLINE: 'pkill -f' casa
+# substring do cmdline (o toggle de era podia mandar USR1 para um EDITOR
+# com o fonte aberto: 'vim …/craft-dock-rs'); a âncora de path
+# '^/usr/local/bin/craft-dock-rs$' que veio depois NUNCA casava o
+# processo real: o elite-daemon spawna pelo NOME (dump forense 1.0-145:
+# /proc/<pid>/cmdline = 'craft-dock-rs', sem path) — o W-S-d morria
+# calado. 'pkill -x' casa o COMM EXATO do processo (o nome do executável
+# no /proc, imune à forma do argv[0] e ao editor com o fonte aberto).
 uso() {
     printf '%s\n' \
         'uso: craft-dock [toggle|reload] — o CLI da dock nativa (craft-dock-rs)' \
@@ -25,8 +30,8 @@ uso() {
     exit 0
 }
 case "${1:-toggle}" in
-    toggle) pkill -USR1 -f '^/usr/local/bin/craft-dock-rs$' 2>/dev/null || true ;;
-    reload) pkill -USR2 -f '^/usr/local/bin/craft-dock-rs$' 2>/dev/null || true ;;
+    toggle) pkill -USR1 -x craft-dock-rs 2>/dev/null || true ;;
+    reload) pkill -USR2 -x craft-dock-rs 2>/dev/null || true ;;
     -h|--help|uso) uso ;;
     *) echo "uso: craft-dock [toggle|reload]" >&2; exit 2 ;;
 esac

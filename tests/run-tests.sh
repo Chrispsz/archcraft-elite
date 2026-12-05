@@ -53,7 +53,14 @@ if [ -z "$ELITE_JUDGE" ]; then
         export PATH="$HOME/.cargo/bin:$PATH"
         # o target COMPARTILHADO com a fase 30 (o cargo compila UMA vez)
         export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/elite-suite-cargo}"
-        if cargo build -q -p craft-tools --no-default-features --bin craft-audit 2>/dev/null \
+        # F26 — O MANIFEST É DO WORKSPACE (crates/Cargo.toml): o build de
+        # era corria da RAIZ do repo (sem Cargo.toml nenhum) e morria
+        # CALADO no 2>/dev/null — o juiz NUNCA subiu (a CI pulava os
+        # contratos de juiz há eras: o log da run 610 @ 1.0-145 nomeia o
+        # pulo 'craft-audit ausente' com o rust INSTALADO no container).
+        # O --manifest-path veste o caminho certo — a porteira volta a
+        # JULGAR de verdade no CI (exec-resolve, menu-xcheck, menu_ok).
+        if cargo build -q --manifest-path crates/Cargo.toml -p craft-tools --no-default-features --bin craft-audit 2>/dev/null \
            && [ -x "$CARGO_TARGET_DIR/debug/craft-audit" ]; then
             ELITE_JUDGE="$CARGO_TARGET_DIR/debug/craft-audit"
             export ELITE_JUDGE

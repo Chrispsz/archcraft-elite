@@ -66,6 +66,33 @@ else
     t_skip "integridade de Execute (o juiz de casa)" "craft-audit ausente no ambiente (cargo fora — juízo do CI)"
 fi
 
+# ── F26 · O CRUZAMENTO ShowMenu × menu-id (a tecla morta do dump-forense:
+#    o W-Escape apontava para um elite-sessao que a reescrita F7 nunca
+#    definiu — o 'VÁLIDO' de sintaxe nunca viu; o juiz cruzado olha os
+#    DOIS arquivos JUNTOS, como o labwc) ──────────────────────────────
+if [ -n "${ELITE_JUDGE:-}" ]; then
+    CRUZ="$("$ELITE_JUDGE" menu-xcheck "$MENU" "$RC" 2>/dev/null)"
+    if printf '%s' "$CRUZ" | head -1 | grep -q '^SHOWMENUS='; then
+        n_show="$(printf '%s\n' "$CRUZ" | head -1 | cut -d= -f2)"
+        if printf '%s\n' "$CRUZ" | tail -n +2 | head -1 | grep -q '^CLEAN$'; then
+            t_ok "cruzamento ShowMenu × menu-id: $n_show refs, TODAS com <menu id> definido (menu ∪ rc — a tecla morta do F26 nunca nasce)"
+        else
+            reus_c="$(printf '%s\n' "$CRUZ" | tail -n +2 | head -6 | tr '\n' ' · ')"
+            t_fail "cruzamento ShowMenu × menu-id: $n_show refs" "$reus_c"
+        fi
+    else
+        t_fail "cruzamento ShowMenu × menu-id (o juiz de casa correu)" "falha no juiz: $(printf '%s' "$CRUZ" | head -2)"
+    fi
+else
+    t_skip "cruzamento ShowMenu × menu-id (o juiz de casa)" "craft-audit ausente no ambiente (cargo fora — juízo do CI)"
+fi
+
+# o contrato da sessão F26: o menu elite-sessao EXISTE no menu.xml (o
+# W-Escape tem alvo — a regressão F7 morta para sempre) e o rc aponta
+file_has "menu F26: o elite-sessao DEFINIDO (as ações de sessão: Ajuda/Bloquear/Suspender/Encerrar)" "$MENU" 'menu id="elite-sessao"'
+file_has "rc F26: W-Escape → ShowMenu elite-sessao (a tecla da sessão com alvo vivo)" "$RC" 'menu="elite-sessao"'
+file_has "craft-dock F26: o wrapper casa o COMM (pkill -x — a âncora de path de era nunca casava o spawn pelo nome)" "$BIN/craft-dock" 'pkill -USR1 -x craft-dock-rs'
+
 # ── o fantasma clássico NUNCA volta (a mordaça explícita do réu histórico)
 if grep -q 'craft-drawer' "$MENU" "$RC" 2>/dev/null; then
     t_fail "comandos fantasmas: craft-drawer banido do menu/rc" "$(grep -n 'craft-drawer' "$MENU" "$RC" | head -2)"

@@ -70,6 +70,30 @@
     </item>
   </menu>
 
+  <!-- elite-sessao — F26 (1.0-146): O MENU DA SESSÃO DO TECLADO (o
+       W-Escape do rc.xml abre ESTE id desde o E143 — a definição se
+       perdeu na reescrita F7 e a tecla apontava para o nada; a checagem
+       cruzada ShowMenu × menu-id agora é juiz da porteira e do craft-dump,
+       o labwc grita 'no menu with id' no log quando falta). A definição
+       mora ANTES do root-menu de propósito: o parser resolve as
+       referências <menu id/> NA ORDEM DO DOCUMENTO. Os QUATRO itens são a
+       FONTE ÚNICA das ações de sessão (o bloco 5 do root-menu referencia
+       o id — zero duplicação: uma ação, um lugar). -->
+  <menu id="elite-sessao" label="Sessão">
+    <item label="Ajuda">
+      <action name="Execute" command="foot -W 115x28 -T 'Ajuda — comandos da Elite' -e craft-help" />
+    </item>
+    <item label="Bloquear tela">
+      <action name="Execute" command="craft-lock" />
+    </item>
+    <item label="Suspender">
+      <action name="Execute" command="craft-suspend" />
+    </item>
+    <item label="Encerrar sessão">
+      <action name="Execute" command="craft-logout" />
+    </item>
+  </menu>
+
   <!-- root-menu (botão direito no desktop) — F7: SEIS BLOCOS LÓGICOS,
        cada assunto da rotina com a SUA régua (E107: AÇÕES DE SISTEMA;
        E114: a porta das telas é o wdisplays; E132/E140: a gaveta e a
@@ -127,20 +151,11 @@
     </item>
 
     <separator />
-    <!-- ── BLOCO 5 · A SESSÃO (o mapa de comandos, a trava, o sono
-         pedido e o encerramento ordeiro da família) ── -->
-    <item label="Ajuda">
-      <action name="Execute" command="foot -W 115x28 -T 'Ajuda — comandos da Elite' -e craft-help" />
-    </item>
-    <item label="Bloquear tela">
-      <action name="Execute" command="craft-lock" />
-    </item>
-    <item label="Suspender">
-      <action name="Execute" command="craft-suspend" />
-    </item>
-    <item label="Encerrar sessão">
-      <action name="Execute" command="craft-logout" />
-    </item>
+    <!-- ── BLOCO 5 · A SESSÃO (o menu elite-sessao por REFERÊNCIA — a
+         fonte única das ações de sessão: W-Escape abre o MESMO menu; o
+         labwc-menu(5) veste <menu id/> como apontamento para a definição
+         que mora antes do root-menu) ── -->
+    <menu id="elite-sessao" />
 
     <separator />
     <!-- ── BLOCO 6 · A ENERGIA (a máquina inteira: reiniciar ou

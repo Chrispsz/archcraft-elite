@@ -728,6 +728,13 @@ cp -p /work/elite/airootfs/etc/tmpfiles.d/elite-mglru.conf \
       /tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-mglru.conf
 cp -p /work/elite/airootfs/etc/systemd/system/scx_loader.service.d/elite.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/scx_loader.service.d/elite.conf
+# F26 (WP-6) — O OVERRIDE DO WAIT-ONLINE no pacote (o par --any dos
+# mestres 10-*: network-online.target dispara com QUALQUER link exigido
+# routável — o rig wifi-off/cabo-vivo do dump-forense nunca mais
+# 'offline' com a rede no ar; o cp -a do package() veste o .d inteiro)
+mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/systemd-networkd-wait-online.service.d
+cp -p /work/elite/airootfs/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf
 # E136 — OS MESTRES DO MANGOHUD NO PACOTE (os 3 perfis zero-config da
 # PARTE 2/2): /usr/local/share/elite/mangohud/*.conf — o elite-mangohud
 # troca o symlink do home para cá (o toggle sem editor; o skel nasce com
@@ -4099,8 +4106,31 @@ pkgver=1.0
 #      o que a pílula consome (active/player_name/status/title/artist/
 #      can_next/can_previous/can_play_pause — o ticker de posição morre);
 #      a pílula da barra desce limpa, escapa o Pango e truncata em
-#      caracteres — 144→145 NO MESMO COMMIT (lei E41).
-pkgrel=145
+#      caracteres — 144→145 NO MESMO COMMIT (lei E41). F26 (1.0-146) —
+#      A AUDITORIA FORENSE DO DUMP-145 VIRA O FECHAMENTO ARQUITETURAL:
+#      o W-Escape ganha o menu elite-sessao QUE EXISTE (a regressão
+#      F7: o ShowMenu apontava para um id que a reescrita nunca definiu
+#      — tecla morta que nenhum VÁLIDO de sintaxe via; o JUIZ CRUZADO
+#      ShowMenu × menu-id nasce no craft-audit, na porteira e no
+#      craft-dump), o wrapper craft-dock veste pkill -x (a âncora de
+#      path de era NUNCA casava o spawn pelo nome do daemon — o W-S-d
+#      morto no rig), o worker de debloat espera o PACMAN-MÃE além do
+#      db.lck (a janela do dump: hooks às 12:04:23-27, -Rns às
+#      12:04:28 — o lock pisca livre ANTES do último hook terminar), o
+#      post_upgrade veste o override --system do gearlever + o quarteto
+#      gsettings por chave INDEPENDENTE, o elite-tune/heal alinham o
+#      dconf ao Adwaita-dark da F24 (o fóssil v2 de autostart SEM
+#      cabeçalho ganha juízo — a divergência dconf × settings.ini
+#      morre), o elite-clean veste as guardas set -e + o paccache -rk1
+#      único + a varredura .bak do gtk (a higiene de pacotes mora SÓ na
+#      dose), a rede veste o par RequiredForOnline=routable ×2 +
+#      wait-online --any (o rig wifi-off/cabo-vivo nunca mais
+#      'offline' com a rede no ar), a SATA veste o DEVTYPE=disk da
+#      regra NVMe e o craft-dump v3 nasce com o modo --forense (repo
+#      detectado em TRÊS camadas, arquivo INTEIRO sem truncamento e a
+#      seção nova de Filesystem & Snapshots) — 145→146 NO MESMO COMMIT
+#      (lei E41).
+pkgrel=146
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

@@ -255,6 +255,24 @@ cura_autostart() {
     # saudável segue saudável até a dose v5 migrar o bloco marcado
     _ca_u="$(conta_lancadores_userd "$_ca_f")"
 
+    # F26 (1.0-146) — O PREDICADO DA CASA ALARGADO (a perícia do
+    # dump-forense 1.0-145: o autostart VIVO do rig era o fóssil v2 de
+    # 1.0-102 — SEM cabeçalho da casa, SEM §10, SEM marcadores — e passava
+    # por TODOS os juízos: os gates de fóssil exigiam o cabeçalho e o
+    # veredito dizia 'EM ORDEM (v4 de era)… §10 no lugar' MENTINDO (o §10
+    # não existia; o dconf do dono divergia do settings.ini por eras — o
+    # escritor do escuro no login NUNCA nasceu nesse rig). Arquivo que
+    # lança BINÁRIO DA CASA (elite-daemon session) é ENTREGA DA CASA,
+    # tenha ou não o cabeçalho da era: os juízos de fóssil passam a vê-lo
+    # — a assinatura 'elite-daemon session' é inconfundível (a casa
+    # entrega, a casa reconstrói; o backup único protege o que o dono
+    # somou, o arquivo pessoal sem binário da casa segue intocado).
+    _ca_casa=0
+    if head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
+        || grep -q 'elite-daemon[[:space:]][[:space:]]*session' "$_ca_f" 2>/dev/null; then
+        _ca_casa=1
+    fi
+
     # 1.0-100 — O JUÍZO DO FÓSSIL DE ERA (a cura do audit 99 §7): o
     # autostart DA CASA (cabeçalho da casa) que não menciona
     # `elite-daemon session` em linha nenhuma é corpo da ERA LEGADA —
@@ -264,7 +282,7 @@ cura_autostart() {
     # cura anterior, o arquivo até TEM 1 lançador e sintaxe sã — mas
     # o corpo velho segue DOENTE (o guard morto na frente do arranque).
     _ca_era=0
-    if head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
+    if [ "$_ca_casa" -eq 1 ] \
         && ! grep -q 'elite-daemon[[:space:]][[:space:]]*session' "$_ca_f" 2>/dev/null; then
         _ca_era=1
         printf 'autostart: DOENTE — corpo da ERA LEGADA (nenhum elite-daemon session; o guard do binário morto da era tomba o arranque — audit 99 §7)\n'
@@ -285,8 +303,7 @@ cura_autostart() {
     # linha viva no autostart de rig velho = fóssil da era — o
     # elite-post-upgrade o ceifa com backup).
     _ca_fossil=0
-    if [ "$_ca_era" -eq 0 ] \
-        && head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
+    if [ "$_ca_era" -eq 0 ] && [ "$_ca_casa" -eq 1 ] \
         && grep -vE '^[[:space:]]*(#|$)' "$_ca_f" 2>/dev/null \
             | grep -qE '(^|[[:space:]/])(craft-bars|polkit-gnome|waybar|craft-toplevel|swayidle|swayosd|swaync|swaync-client)([[:space:]]|&|$)'; then
         _ca_fossil=1
@@ -305,8 +322,7 @@ cura_autostart() {
     # intocado (a escolha do dono vence — o tune 8c ainda apõe o bloco
     # no fim quando falta).
     _ca_escuro=0
-    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] \
-        && head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
+    if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_casa" -eq 1 ] \
         && ! grep -qF "color-scheme prefer-dark" "$_ca_f" 2>/dev/null; then
         _ca_escuro=1
         printf 'autostart: DOENTE — fóssil PRÉ-§10 (sem o bloco do tema escuro universal; os apps libadwaita nascem claros — a perícia do dump-119 C-3)\n'
@@ -324,7 +340,7 @@ cura_autostart() {
     # fotografa a prova re-feita).
     _ca_marcas=0
     if [ "$_ca_era" -eq 0 ] && [ "$_ca_fossil" -eq 0 ] && [ "$_ca_escuro" -eq 0 ] \
-        && head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE' \
+        && [ "$_ca_casa" -eq 1 ] \
         && ! grep -qF '# BEGIN ELITE-DAEMON-SESSION' "$_ca_f" 2>/dev/null; then
         _ca_marcas=1
         printf 'autostart: DOENTE — fóssil PRÉ-MARCADORES (corpo anterior à E146: sem o bloco gerenciado BEGIN/END; o mestre do pacote veste — a perícia do dump-122)\n'
@@ -359,12 +375,13 @@ cura_autostart() {
         return 1
     }
 
-    # RAMO 1 — arquivo da CASA (cabeçalho da casa nas primeiras linhas,
-    # fóssil de era incluído — o cabeçalho era o MESMO): reconstrução do
-    # MESTRE do pacote com o SKEL como rede (1.0-100: o mestre do
-    # pacote pode não existir no disco de rigs antigos — era exatamente
-    # o buraco do audit; o skel SEMPRE viaja na dose)
-    if head -n 20 "$_ca_f" 2>/dev/null | grep -q 'Archcraft ELITE'; then
+    # RAMO 1 — arquivo da CASA (cabeçalho nas primeiras linhas OU a
+    # assinatura 'elite-daemon session' do fóssil v2 de era — F26: o
+    # predicado _ca_casa): reconstrução do MESTRE do pacote com o SKEL
+    # como rede (1.0-100: o mestre do pacote pode não existir no disco de
+    # rigs antigos — era exatamente o buraco do audit; o skel SEMPRE
+    # viaja na dose)
+    if [ "$_ca_casa" -eq 1 ]; then
         _ca_mestre="$(mestre_de autostart)"
         if [ -n "$_ca_mestre" ] \
            && [ "$(conta_lancadores_userd "$_ca_mestre")" -eq 1 ] \

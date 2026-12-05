@@ -28,7 +28,7 @@
 use std::sync::{Arc, OnceLock};
 
 use elite_core::bus::{BusServer, Incoming};
-use elite_core::{bus_sock_path, BusMsg, BusReq, MediaState};
+use elite_core::{bus_sock_path, BusMsg, BusReq};
 
 // 1.0-107 — O CLI curto do game-notify MORREU COM O MODO EXTERNO (a
 // reescrita F5 · 1.0-124): o estado do jogo mora no `game.rs` do
@@ -214,6 +214,10 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
 mod tests {
     use super::*;
     use elite_core::bus::BusClient;
+    // F26 — o MediaState é do QUADRO do snapshot (só o teste consome o
+    // tipo importado: no bin de produção o fluxo é BusMsg::Media de
+    // mpris::estado — o import de era sobrava no build sem testes)
+    use elite_core::MediaState;
 
     /// F25 (1.0-145) — A BARRA QUE (RE)CONECTA RECEBE O SNAPSHOT DE MÍDIA
     /// VIVO NO FRAME 0: a pílula hidrata na hora, sem esperar o próximo

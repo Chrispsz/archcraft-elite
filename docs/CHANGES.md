@@ -6,6 +6,58 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-146 (F26 · A AUDITORIA FORENSE DO DUMP-145 vira o fechamento
+  arquitetural — a tecla morta, o sinal perdido, a fronteira do lock, o
+  dconf divergente, o online mentiroso e o papel que não viaja)**: o
+  `W-Escape` apontava para um `elite-sessao` que a reescrita F7 NUNCA
+  definiu — o menu.xml ganha o `<menu id="elite-sessao">` com as quatro
+  ações de sessão (Ajuda/Bloquear tela/Suspender/Encerrar sessão) e o
+  root-menu o REFERENCIA por `<menu id/>` (zero duplicação: uma ação,
+  um lugar; a definição mora ANTES do root — o parser do labwc resolve
+  a referência na ordem do documento). O **JUIZ CRUZADO ShowMenu ×
+  menu-id** nasce em três casas (`craft-audit menu-xcheck`, a fase 4 da
+  porteira e o veredito de XML do craft-dump) — a tecla morta que
+  nenhum "VÁLIDO" de sintaxe via nunca mais nasce. O `craft-dock
+  toggle` vestia a âncora `^/usr/local/bin/craft-dock-rs$` que NUNCA
+  casava o cmdline real (o elite-daemon spawna pelo nome — o dump
+  fotografou `cmdline: craft-dock-rs`): o wrapper veste `pkill -x`
+  (COMM exato, imune ao argv[0] e ao editor com o fonte aberto) — o
+  W-S-d volta a viver. **A FRONTEIRA DO WORKER DE DEBLOAT**: os hooks
+  pós-transação correm DENTRO do pacman-mãe (a janela do dump: hooks às
+  12:04:23-27, `-Rns` às 12:04:28 com o lock piscando livre um instante
+  ANTES do último hook terminar) — o hook NOMEIA o pacman-mãe
+  (caminhada de ancestrais pelo /proc) e o worker espera o PROCESSO
+  morrer além do `db.lck` (comm conferido: o PID reciclado não engana).
+  O `elite-post-upgrade` veste o override **`--system`** do gearlever
+  antes da porta `--user` e o quarteto gsettings por chave INDEPENDENTE;
+  o `elite-tune` 8c/8d e o heal alinham o dconf ao **Adwaita-dark** da
+  F24 (o fóssil v2 de autostart SEM cabeçalho — quem lança binário da
+  casa é entrega da casa — ganha juízo: a divergência `dconf ×
+  settings.ini` morre). O `elite-clean` veste as guardas `|| true` nas
+  srun sem guarda (o `set -euo pipefail` nunca mais mata o motor), o
+  `paccache -rk1` ÚNICO (a mesma régua do `--post-update` e da dose), a
+  varredura `.bak` do gtk-3.0/gtk-4.0 (o resíduo F24) e PERDE a
+  instalação/remoção de pacotes (a higiene mora SÓ no `elite-dose`
+  higiene_e132/ADOCAO). **A REDE**: o par `RequiredForOnline=routable`
+  nos DOIS mestres + o drop-in `systemd-networkd-wait-online.service.d/
+  10-elite-any.conf` com `--any` — o network-online dispara com
+  QUALQUER link roteável (o rig wifi-off/cabo-vivo do dump nunca mais
+  "offline" com a rede no ar); a SATA veste o `ENV{DEVTYPE}=="disk"`
+  da regra NVMe. **O CRAFT-DUMP v3** ganha o modo `--forense` (as
+  seções [1]-[9] da perícia ad-hoc passam a ser da casa): repo
+  detectado em TRÊS camadas (`ELITE_REPO`, `git rev-parse` do cwd,
+  caminhos padrão — a seção da árvore nunca mais sai vazia), arquivo
+  INTEIRO (zero truncamento — binário é nomeado e pulado) e a seção
+  NOVA de **Filesystem & Snapshots** (findmnt, subvolumes btrfs,
+  snapper, hooks snap-pac, os últimos snapshots com a descrição).
+  **A CAUSA RAIZ DA CI VERDE-COM-BURACO**: o prebuild do juiz
+  (`craft-audit`) corria cargo da raiz do repo — sem manifest — e morria
+  calado; o juiz nunca subiu na CI (a run 610 @ 1.0-145 nomeia os
+  pulos): o `--manifest-path crates/Cargo.toml` o ressuscita (a porteira
+  local: 2324 contratos · 0 falhas · 5 pulos — dez contratos de juiz
+  voltaram a julgar) e o **fóssil falso** do `craft-logout` morre da
+  mordaça (ele é o encerrar ordeiro vivo; o fóssil de E143 era o menu
+  fuzzel `craft-power`). pkgrel 145→146 (lei E41, NO MESMO commit).
 - **1.0-145 (F25 · O PLAYER MPRIS REESCRITO DO ZERO — a bancada real
   após a 1.0-143/1.0-144 refutou o "já reescrito": metadados congelados
   ao fechar abas de navegador, perda de informação ao pausar/trocar de

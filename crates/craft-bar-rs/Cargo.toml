@@ -31,12 +31,15 @@ default = ["gui"]
 # 1.0-109 §2.1 — o craft-tools (o MenuCamada da camada Overlay) é da
 # GUI: sem a feature a dependência NÃO carrega (o núcleo std-only
 # testa em qualquer lugar, a lei do degrau)
-gui = ["gtk4", "gtk4-layer-shell", "libc", "craft-tools"]
+gui = ["gtk4", "gtk4-layer-shell", "libc", "craft-tools", "elite-core"]
 
 [dependencies]
 # 2.0 — a FUNDAÇÃO da casa: os contratos tipados + a folha mestra única
 # (Theme CSS embutido via include_str do elite-core, zero drift de pele).
-elite-core = { path = "../elite-core" }
+# F26 — OPCIONAL como as irmãs da gui: o core veste no feature gui E no
+# dev-dependencies (o núcleo state.rs só compila em test/gui — o lint
+# novo do cargo nomeava a dep morta no build sem-feature do stub).
+elite-core = { path = "../elite-core", optional = true }
 # 1.0-109 §2.1 — O MENU DE CAMADA (o card do calendário e o cardápio
 # da sessão vestem a camada Overlay — SEMPRE acima da gaveta top do
 # craft-apps; o MenuCamada/posiciona_menu moram na fundação
@@ -57,3 +60,6 @@ gtk4 = { version = "0.11", optional = true }
 gtk4-layer-shell = { version = "0.8", optional = true }
 
 [dev-dependencies]
+# F26 — o núcleo state.rs compila em cfg(test): o core veste no teste
+# sem carregar a gui (a lei do degrau — o teste roda em qualquer chão)
+elite-core = { path = "../elite-core" }

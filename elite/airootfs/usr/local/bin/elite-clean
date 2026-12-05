@@ -13,10 +13,14 @@
 #   FASE 1 — 100% segura e automática (sem risco, sem pergunta):
 #     · journal: vacuum de 7 dias E teto de 100M (--vacuum-time=7d
 #       --vacuum-size=100M);
-#     · paccache -rk2 (2 versões por pacote — o rollback seguro) e
-#       paccache -ruk0 (o cache de pacotes JÁ DESINSTALADOS sai inteiro);
-#     · o trio redundante da casa (E132: polkit-gnome/blueman/
-#       network-manager-applet — -Rns recusa dependentes);
+#     · paccache -rk1 (1 versão por pacote instalado — a MESMA política
+#       do --post-update e do cache_enxuga da dose, F26) e paccache
+#       -ruk0 (o cache de pacotes JÁ DESINSTALADOS sai inteiro);
+#     · F26 — A HIGIENE DE PACOTES SAIRIU DAQUI: órfãos e redundantes
+#       de era (polkit-gnome/network-manager-applet/bluetui…) moram SÓ
+#       no elite-dose (higiene_e132 + ADOCAO — o juiz de dependentes é
+#       o pacman e a fronteira da dose é a certa); a limpeza aqui é de
+#       ARQUIVOS e caches, nunca de pacotes;
 #     · links simbólicos QUEBRADOS em ~/.local/share/applications e
 #       ~/.config (find -xtype l — contados no papel, removidos);
 #     · coredumps velhos (systemd-coredump >7 dias) e órfãos de /var/tmp
@@ -310,11 +314,11 @@ post_update() {
   if [ -n "$_cdlist" ]; then
     _cdc="$(printf '%s\n' "$_cdlist" | wc -l | tr -d ' ')"
     srun find /var/lib/systemd/coredump -type f -mtime +7 -delete >/dev/null 2>&1 \
-      && clog "post-update: $_cdc coredump(s) velho(s) apagado(s)"
+      && clog "post-update: $_cdc coredump(s) velho(s) apagado(s)" || true
   fi
   _jb="$(dir_mib /var/log/journal)"
   srun journalctl --vacuum-time=7d --vacuum-size=100M >/dev/null 2>&1 \
-    && clog "post-update: journal ${_jb} → $(dir_mib /var/log/journal) MiB (vacuum 7d/100M)"
+    && clog "post-update: journal ${_jb} → $(dir_mib /var/log/journal) MiB (vacuum 7d/100M)" || true
   unset _cdlist _cdc _jb
 
   # o veredito: o total liberado da porta (cache do pacman + residuais)
@@ -350,7 +354,7 @@ fi
 # FASE 1 — LIMPEZA AUTOMÁTICA 100% SEGURA (sem pergunta, sem risco)
 # ═══════════════════════════════════════════════════════════════════════
 fase1() {
-step "fase 1 · fósseis .bak da casa (pam.d/sddm/labwc/elite)"
+step "fase 1 · fósseis .bak da casa (pam.d/sddm/labwc/gtk/elite)"
 # F16.2 — A VARREDURA DOS BACKUPS DE UMA TOCADA SÓ (a evidência: o
 # elite-post-upgrade/craft-rice vestem o mestre com backup único ANTES
 # de cada renovação — o .bak-elite-keyring-<epoch> do PAM do sddm, o
@@ -360,6 +364,10 @@ step "fase 1 · fósseis .bak da casa (pam.d/sddm/labwc/elite)"
 # ninguém lê e que o dono confunde com config viva. O MESTRE no lugar
 # é a prova de que o fóssil não serve mais — a limpeza coleta SEM
 # tocar nos originais: o alvo é SÓ o sufixo .bak/.bak-*).
+# F26 — O GTK ENTRA NA VARREDURA: os settings.ini/gtk.css .bak-* do
+# ~/.config/gtk-3.0 e ~/.config/gtk-4.0 são o resíduo da renovação F24
+# (a troca Catppuccin → Adwaita-dark deixou o par .bak-20261205-* ao
+# lado de cada mestre — o dump-forense fotografou os seis no chão).
 _fb_n=0
 for _fb in /etc/pam.d/*.bak-* /etc/sddm.conf.d/elite.conf.bak \
            /etc/sddm.conf.bak-elite-inputmethod; do
@@ -380,28 +388,31 @@ for _fb_h in /home/*; do
       _fb_hn=$((_fb_hn + 1))
       clog "fóssil .bak: $_fb coletado (craft-rice de era — o mestre no lugar é a prova)"
     fi
-  done < <(find "$_fb_h/.config/labwc" "$_fb_h/.config/elite" -maxdepth 1 -name '*.bak*' -print0 2>/dev/null)
-  [ "$_fb_hn" -gt 0 ] && echo "  ${_fb_h##*/}: $_fb_hn fóssil(eis) .bak coletado(s) do labwc/elite"
+  done < <(find "$_fb_h/.config/labwc" "$_fb_h/.config/gtk-3.0" "$_fb_h/.config/gtk-4.0" "$_fb_h/.config/elite" -maxdepth 1 -name '*.bak*' -print0 2>/dev/null)
+  [ "$_fb_hn" -gt 0 ] && echo "  ${_fb_h##*/}: $_fb_hn fóssil(eis) .bak coletado(s) do labwc/gtk/elite"
   _fb_n=$((_fb_n + _fb_hn))
 done
 if [ "$_fb_n" -gt 0 ]; then
-  echo "  ✔ $_fb_n fóssil(eis) .bak coletado(s) (pam.d/sddm/labwc/elite — originais intocados)"
+  echo "  ✔ $_fb_n fóssil(eis) .bak coletado(s) (pam.d/sddm/labwc/gtk/elite — originais intocados)"
 else
   echo "  (nenhum fóssil .bak no chão — a casa está limpa)"
 fi
 unset _fb _fb_h _fb_hn _fb_uid _fb_n
 
-step "fase 1 · cache: mantendo 2 versões (paccache -rk2) e limpando desinstalados (-ruk0)"
+step "fase 1 · cache: mantendo 1 versão por instalado (paccache -rk1) e limpando desinstalados (-ruk0)"
+# F26 — A POLÍTICA ÚNICA DA CASA: -rk1 (a MESMA régua do --post-update
+# e do cache_enxuga da dose — a versão instalada e nada de fila extra;
+# o -rk2 de era era a etapa que não vestia a política de ninguém).
 # E133 — o -ruk0 do dono: pacotes JÁ DESINSTALADOS não guardam versão
 # nenhuma no cache (o -ruk1 velha mantinha 1 — rollback de desinstalado
 # não existe, é lixo que nunca volta sozinho).
 clog "passo: paccache iniciado (cache grande pode levar até 1 min)"
 echo "   (o paccache lê o cache inteiro — cache grande leva até 1 min)"
-if srun paccache -rk2 2>/dev/null; then
-  clog "paccache -rk2: OK"
+if srun paccache -rk1 2>/dev/null; then
+  clog "paccache -rk1: OK (a política única da casa)"
 else
   _prc=$?
-  clog "paccache -rk2: PULADO (rc=$_prc — pacman-contrib ausente? sudo recusado? 'sudo pacman -S pacman-contrib' cura à mão)"
+  clog "paccache -rk1: PULADO (rc=$_prc — pacman-contrib ausente? sudo recusado? 'sudo pacman -S pacman-contrib' cura à mão)"
   skipped "paccache (instale pacman-contrib)"
 fi
 srun paccache -ruk0 2>/dev/null && clog "paccache -ruk0: OK (desinstalados saem)" || clog "paccache -ruk0: pulado"
@@ -420,39 +431,6 @@ if srun journalctl --vacuum-time=7d --vacuum-size=100M >/dev/null 2>&1; then
 else
   skipped "journalctl --vacuum (sudo indisponível?)"
   clog "journal: PULADO (sudo indisponível)"
-fi
-
-step "fase 1 · pacotes redundantes de era"
-# E147 — A CURA DO CONFLITO ESTRUTURAL (a evidência do dono: "há
-# conflito estrutural onde o rc.xml chama blueman-manager, enquanto o
-# elite-clean remove o pacote blueman do sistema" — o clique de
-# bluetooth da barra chamava um gerenciador QUE A PRÓPRIA CASA APAGOU:
-# "não responde a nada"). A constituição §5/§7 nomeou o blueman COMO a
-# ferramenta de Bluetooth da casa (Rede = ConnMan/connman-gtk pela porta elite-abre-rede;
-# Bluetooth = blueman) — nenhum script da casa apaga mais o gerenciador
-# que a interface usa. Os SUBSTITUTOS reais seguem: o polkit-gnome
-# aposentou pelo lxqt-policykit-agent e o network-manager-applet
-# aposentou pelos botões da própria barra.
-for pkg in polkit-gnome network-manager-applet; do
-  if pacman -Q "$pkg" >/dev/null 2>&1; then
-    if srun pacman -Rns --noconfirm "$pkg"; then
-      clog "redundante $pkg: removido (substituto da casa no lugar)"
-    else
-      skipped "remoção do $pkg (dependentes?)"
-    fi
-  fi
-done
-# E147 — O REPARO DO RIG QUE JÁ PERDEU O BLUEMAN (a dose 1.0-93/95 o
-# removeu do rig do dono): se o pacote não está e nenhum dependente o
-# prende, ELE VOLTA — o gerenciador que a interface usa nasce de novo
-# pela atualização, sem comando manual (a lei §4). Sem rede = a
-# instalação falha e o papel registra (a próxima dose re-tenta).
-if ! pacman -Q blueman >/dev/null 2>&1 && command -v pacman >/dev/null 2>&1; then
-  if srun pacman -S --noconfirm --needed blueman; then
-    clog "blueman: DEVOLVIDO ao sistema (E147 — o gerenciador da interface não pode estar ausente; o conflito com o rc.xml morre)"
-  else
-    clog "blueman: não voltou nesta corrida (rede/dependentes — a próxima dose re-tenta)"
-  fi
 fi
 
 step "fase 1 · links quebrados em applications e config"
@@ -480,7 +458,7 @@ if [ "$_cd" -gt 0 ] && [ "$_cd" != "0" ]; then
   if [ -n "$_cdlist" ]; then
     _cdc="$(printf '%s\n' "$_cdlist" | wc -l | tr -d ' ')"
     srun find /var/lib/systemd/coredump -type f -mtime +7 -delete 2>/dev/null \
-      && { echo "  $_cdc coredump(s) velho(s) apagado(s)"; clog "coredump: $_cdc apagados"; }
+      && { echo "  $_cdc coredump(s) velho(s) apagado(s)"; clog "coredump: $_cdc apagados"; } || true
   else
     echo "  nenhum coredump com mais de 7 dias"
     clog "coredump: nenhum >7d"
@@ -498,7 +476,7 @@ _vt="$(find /var/tmp -mindepth 1 -maxdepth 1 -mtime +7 2>/dev/null | head -50 ||
 if [ -n "$_vt" ]; then
   _vtm="$(printf '%s\n' "$_vt" | while IFS= read -r _p; do du -sm "$_p" 2>/dev/null | awk '{print $1}'; done | awk '{s+=$1} END{print s+0}')"
   srun find /var/tmp -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf {} + 2>/dev/null \
-    && { echo "  $(printf '%s\n' "$_vt" | wc -l | tr -d ' ') órfão(s) de /var/tmp apagado(s) ($_vtm MiB)"; clog "/var/tmp: apagados (${_vtm} MiB)"; add_mib "$_vtm" "Cores velhas de /var/tmp"; }
+    && { echo "  $(printf '%s\n' "$_vt" | wc -l | tr -d ' ') órfão(s) de /var/tmp apagado(s) ($_vtm MiB)"; clog "/var/tmp: apagados (${_vtm} MiB)"; add_mib "$_vtm" "Cores velhas de /var/tmp"; } || true
 else
   echo "  nenhum órfão de /var/tmp (tudo com menos de 7 dias)"
   clog "/var/tmp: nenhum >7d"

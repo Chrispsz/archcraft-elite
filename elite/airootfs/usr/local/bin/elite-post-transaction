@@ -57,6 +57,31 @@ tlog() {
     printf '[%s] %s\n' "$(date '+%F %T')" "$1" >>"$LOG" 2>/dev/null || true
 }
 
+# ── 0. F26 — O PACMAN-MÃE NOMEADO (a sintonia da fronteira do worker) ─────
+#      Os hooks pós-transação correm DENTRO do processo pacman que segura
+#      o /var/lib/pacman/db.lck: a janela do dump-forense 1.0-145 (hooks às
+#      12:04:23-27, -Rns do worker às 12:04:28) provou que o lock pode
+#      piscar LIVRE um instante ANTES do último hook terminar — o worker
+#      via a fronteira aberta e colidia com a transação-mãe ainda viva.
+#      O ancestral 'pacman' DESTE hook é o nomeado: o worker espera o
+#      PROCESSO inteiro morrer (os hooks de toda a cadeia, o lock e o
+#      epílogo), não só o arquivo. Caminhada de 8 ancestrais pelo
+#      /proc/NNN/comm (o sh de system() incluído); sem pacman no caminho
+#      (hook puxado à mão para prova) = sem nomeado, a espera do lock
+#      segue sendo o juiz.
+PACMAN_MAE=''
+_anc=$$
+_n_anc=0
+while [ "$_n_anc" -lt 8 ] && [ -n "$_anc" ] && [ "$_anc" -gt 1 ] 2>/dev/null; do
+    _comm="$(cat "/proc/$_anc/comm" 2>/dev/null)" || _comm=''
+    case "$_comm" in
+        pacman*) PACMAN_MAE=$_anc; break ;;
+    esac
+    _anc="$(awk '/^PPid:/{print $2}' "/proc/$_anc/status" 2>/dev/null)" || _anc=''
+    _n_anc=$((_n_anc + 1))
+done
+unset _anc _n_anc _comm
+
 # ── 1. A PEDAGOGIA DO KERNEL — trocou na transação, o dono sabe NA HORA ──
 cur="$(pacman -Q "$KPKG" 2>/dev/null | awk '{print $2}')"
 if [ -n "$cur" ]; then
@@ -643,16 +668,28 @@ tlog() {
     printf '[%s] %s\n' "$(date '+%F %T')" "$1" >>"$LOG" 2>/dev/null || true
 }
 export ELITE_DEBLOAT_CHILD=1
-# 1. A ESPERA HONESTA do db.lck (teto 120s: mais que isso é rig travado
-#    — o worker SAI sem tocar, a próxima transação re-tenta; NUNCA se
-#    força o banco)
+# 1. A ESPERA HONESTA da fronteira COMPLETA (F26: o db.lck LIVRE E o
+#    pacman-mãe MORTO — os hooks pós-transação de toda a transação correm
+#    DENTRO do processo dele com o lock seguro; a janela do dump-forense
+#    1.0-145 — o lock piscando livre um instante ANTES do último hook —
+#    morre aqui. O comm confere no /proc para o PID reciclado não enganar.
+#    Teto 120s: mais que isso é rig travado — o worker SAI sem tocar, a
+#    próxima transação re-tenta; NUNCA se força o banco)
+_mae_vivo() {
+    [ -n "${ELITE_PACMAN_MAE:-}" ] || return 1
+    [ "$ELITE_PACMAN_MAE" -gt 1 ] 2>/dev/null || return 1
+    _mae_comm="$(cat "/proc/$ELITE_PACMAN_MAE/comm" 2>/dev/null)" || return 1
+    case "$_mae_comm" in pacman*) return 0 ;; esac
+    return 1
+}
 _i=0
-while [ -e /var/lib/pacman/db.lck ] && [ "$_i" -lt 120 ]; do
+while { [ -e /var/lib/pacman/db.lck ] || _mae_vivo; } && [ "$_i" -lt 120 ]; do
     sleep 1
     _i=$((_i + 1))
 done
-if [ -e /var/lib/pacman/db.lck ]; then
-    tlog "debloat F1: db.lck ainda preso após 120s — o worker sai sem tocar (a próxima transação re-tenta)"
+[ "$_i" -gt 0 ] && tlog "debloat F26: fronteira esperada ${_i}s (db.lck + pacman-mãe PID ${ELITE_PACMAN_MAE:-desconhecido} — o hook nomeou o pai)"
+if [ -e /var/lib/pacman/db.lck ] || _mae_vivo; then
+    tlog "debloat F26: a fronteira NÃO abriu em 120s (db.lck preso ou pacman-mãe PID ${ELITE_PACMAN_MAE:-?} vivo) — o worker sai sem tocar (a próxima transação re-tenta)"
     exit 0
 fi
 # F24 (1.0-144) — O PACMAN DE REMOÇÃO COM PAPEL DE VERDADE (a evidência
@@ -776,8 +813,9 @@ EODEB
             # despachada — no-op honesto quando nada jaz)
             systemctl reset-failed elite-debloat.service >/dev/null 2>&1 || true
             if systemd-run --unit=elite-debloat --collect \
+                    --setenv=ELITE_PACMAN_MAE="$PACMAN_MAE" \
                     /run/elite-debloat-worker.sh $_deb_alvos >/dev/null 2>&1; then
-                tlog "debloat F1: worker elite-debloat DESPACHADO fora do processo ALPM (alvos:${_deb_alvos:- nenhum} · firefox:$_ff_falta · iwgtk:$_iw_falta — espera o db.lck sumir, invocação única atômica)"
+                tlog "debloat F1: worker elite-debloat DESPACHADO fora do processo ALPM (alvos:${_deb_alvos:- nenhum} · firefox:$_ff_falta · iwgtk:$_iw_falta · pacman-mãe:${PACMAN_MAE:-?} — espera a fronteira db.lck+mãe, invocação única atômica)"
             else
                 tlog "debloat F1: o worker NÃO subiu (unit elite-debloat viva? systemd-run recusou?) — a próxima transação re-tenta"
             fi

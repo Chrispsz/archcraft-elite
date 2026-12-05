@@ -31,9 +31,16 @@ DHCP=yes
 IPv6AcceptRA=yes
 
 [Link]
-# A-1 — o fio DESCONECTADO NÃO é exigência de online (a cura do
-# 'partial': quem decide o boot é o rádio vivo, não o fio vazio)
-RequiredForOnline=no
+# A-1 → F26 (1.0-146) — O PAR COM O --ANY DO WAIT-ONLINE: o fio também
+# é EXIGÊNCIA de online (routable) — o override
+# systemd-networkd-wait-online.service.d/10-elite-any.conf veste o
+# --any: o alvo network-online dispara com QUALQUER dos dois links
+# roteável (wifi OU fio, em qualquer modo/net-mode) e NENHUM lado
+# trava o boot sozinho (a doença de era — o wait-online preso no fio
+# vazio 'partial' — era curada com RequiredForOnline=no, que fazia o
+# INVERSO no rig wifi-off/cabo-vivo: o sistema inteiro 'offline' com a
+# rede funcionando; o par routable+--any veste os DOIS lados).
+RequiredForOnline=routable
 
 [DHCPv4]
 # A-1 — a métrica da casa: o fio GANHA do rádio quando os dois têm

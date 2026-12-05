@@ -1771,9 +1771,12 @@ E70CODE
 #     meio do rice escuro): a libadwaita NÃO lê o settings.ini gtk-3/gtk-4
 #     — ela lê o color-scheme do dconf (via portal; sem portal, via
 #     gsettings). Roda a cada boot: o padrão da casa é escuro.
+#     F26 (1.0-146) — O ESPELHO F24: o gtk-theme desce do Catppuccin de era
+#     para o Adwaita-dark (o MESMO tema dos settings.ini que a F24
+#     entregou — o dconf e o ini jamais divergem de novo).
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 &
-    gsettings set org.gnome.desktop.interface gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark' >/dev/null 2>&1 &
+    gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' >/dev/null 2>&1 &
 fi
 E70DARK
         chown "$(stat -c '%U:%G' "$h")" "$ASTF" 2>/dev/null || true
@@ -1793,11 +1796,16 @@ E70DARK
         _f2_bus="/run/user/$uid/bus"
       fi
       if [[ -n "$_f2_bus" ]]; then
+        # F26 — O PAR COMPLETO NO DCONF AGORA (color-scheme + gtk-theme
+        # Adwaita-dark: o espelho F24 dos settings.ini veste na hora, não
+        # só no próximo login)
         if runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$_f2_bus" \
-             gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1; then
-          say "Sessão ($u): color-scheme prefer-dark gravado no dconf AGORA (o bus do usuário logado vivo em $_f2_bus)"
+             gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 \
+           && runuser -u "$u" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$_f2_bus" \
+             gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' >/dev/null 2>&1; then
+          say "Sessão ($u): color-scheme prefer-dark + gtk-theme Adwaita-dark gravados no dconf AGORA (o bus do usuário logado vivo em $_f2_bus — o espelho F24 veste na hora)"
         else
-          warn "Sessão ($u): o bus existe mas o gsettings recusou — o escuro vale no próximo login (o autostart 8c cobre)"
+          warn "Sessão ($u): o bus existe mas o gsettings recusou — o escuro e o tema valem no próximo login (o autostart 8c cobre)"
         fi
       else
         say "Sessão ($u): sem socket D-Bus do usuário logado (/run/user/$uid/bus ausente — sem sessão viva) — o escuro vale no próximo login (o autostart 8c cobre)"

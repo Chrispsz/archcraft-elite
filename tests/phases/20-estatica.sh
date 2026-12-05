@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F25: pkgrel 145 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=145'
+file_has "build F26: pkgrel 146 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=146'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -612,7 +612,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 145 (elite-system 1.0-145 F25 — O PLAYER MPRIS REESCRITO DO ZERO: o motor D-Bus reativo limpo (ListNames + GetNameOwner + GetAll, NameOwnerChanged apagando o morto, PropertiesChanged parcial, Metadata vazio zerando a aba fechada, arbitragem determinística), o MediaState só com o que a pílula consome e a pílula da barra limpa/escapada/truncada em caracteres — lei E41 no MESMO commit; o 144 é da F24)" "$BS" 'pkgrel=145'
+file_has "build.sh: o pkgrel da dose é 146 (elite-system 1.0-146 F26 — A AUDITORIA FORENSE DO DUMP-145 E O FECHAMENTO ARQUITETURAL: o menu elite-sessao DEFINIDO com o juiz cruzado ShowMenu × menu-id, o craft-dock veste pkill -x, o worker espera o pacman-mãe, o gearlever --system + o quarteto independente, o dconf espelha o Adwaita-dark, o elite-clean com guardas/-rk1/gtk-bak, a rede routable+--any, a SATA com DEVTYPE e o craft-dump v3 --forense — lei E41 no MESMO commit; o 145 é da F25)" "$BS" 'pkgrel=146'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1822,7 +1822,7 @@ file_has "daemon F9: o obituário do default de sessão no papel do arranque (ze
 file_has "daemon F9: o BUS antes das superfícies (o bus.sock nasce ANTES da barra e da dock — o handshake do §12 prova o par)" "crates/elite-daemon/src/main.rs" 'O BUS ANTES DAS SUPERFÍCIES'
 file_has "daemon E201: o banner fala a pilha nativa de verdade (iwd + networkd por evento — o papel não mente)" "crates/elite-daemon/src/main.rs" 'iwd+networkd por evento'
 file_has "bar F17→F20: o banner 1.0-140 F20 (a dose viva no papel da barra — o gerenciador central de overlays)" "crates/craft-bar-rs/src/ui.rs" '1.0-140 F20 · o gerenciador central de overlays'
-file_has "bar F17→F25: a VERSION da dose (1.0-145 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.145"'
+file_has "bar F17→F26: a VERSION da dose (1.0-146 — o banner da barra fala a dose viva; o drift 1.0.133→135 do dump-total-135 morre)" "crates/craft-bar-rs/src/main.rs" 'pub const VERSION: &str = "1.0.146"'
 
 
 # ══ E198 (1.0-116 · O HOTFIX DE BANCADA) — AS SEIS CURAS DO DUMP DA ══
@@ -2035,7 +2035,7 @@ fi
 # ══ O GRUB NORMALIZADO (A-4) + O SCX-LAVD COM FALLBACK CONDITION ══════
 # (a) o worker fora do processo ALPM — a invocação única atômica
 file_has "hook F1: o worker nasce em /run pela transação (heredoc do hook — o corpo corre FORA do processo ALPM)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '/run/elite-debloat-worker.sh'
-file_has "hook F1: a espera honesta do db.lck com teto 120s (mais que isso é rig travado — NUNCA se força o banco)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'while [ -e /var/lib/pacman/db.lck ] && [ "$_i" -lt 120 ]; do'
+file_has "hook F1→F26: a espera honesta da fronteira COMPLETA (db.lck E o pacman-mãe morrerem — os hooks pós-transação vivem DENTRO do processo; teto 120s, NUNCA se força o banco)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'while { [ -e /var/lib/pacman/db.lck ] || _mae_vivo; } && [ "$_i" -lt 120 ]; do'
 file_has "hook F1: a invocação ÚNICA atômica no corpo do worker (UMA só chamada -Rns com o banco livre — o pacman é o juiz de dependentes de sempre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Rns --noconfirm "$@"'
 file_has "hook F1: o colar anti-recursão (o pacman do worker re-convoca o hook e o hook vê o colar — a cadeia morre na porta)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'ELITE_DEBLOAT_CHILD'
 file_has "hook F1: o portão silencioso (nada pendente = nenhum worker despachado — a transação segue leve)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'zero unidade despachada'
@@ -2062,7 +2062,7 @@ file_has "tune F1: o enable idem no painel (unit + binário no disco = o wants n
 # ══ (C-2/L-4) + O ESCURO GARANTIDO (C-3) + O FANTASMA DO RC.XML (L-5) ══
 # (a) A-1 — os mestres 10-*: a precedência lexical da FUSÃO (RouteMetric
 #     + RequiredForOnline explícitos, o Type fecha o match)
-file_has "net F2: o fio com RequiredForOnline=no (a cura do 'partial' do dump-119: o enp7s0 desconectado nunca mais trava o networkctl)" "elite/airootfs/etc/systemd/network/10-wired.network" 'RequiredForOnline=no'
+file_has "net F2→F26: o fio é EXIGÊNCIA de online (routable — o par do --any do wait-online; o rig wifi-off/cabo-vivo do dump nunca mais 'offline')" "elite/airootfs/etc/systemd/network/10-wired.network" 'RequiredForOnline=routable'
 file_has "net F2: o rádio com RequiredForOnline=routable (o lease vestido é a exigência — a política da casa)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'RequiredForOnline=routable'
 file_has "net F2: a métrica do fio 100 (ganha do rádio quando os dois vivos)" "elite/airootfs/etc/systemd/network/10-wired.network" 'RouteMetric=100'
 file_has "net F2: a métrica do rádio 600 (perde do fio — a rota default é a cabeada)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'RouteMetric=600'
@@ -2072,7 +2072,7 @@ file_has "net F2: o Type=wlan fecha o match do rádio (rádio de verdade)" "elit
 file_exists "net F2: o drop-in do 20-ethernet.network do cachyos-settings (a segunda camada — o rm seria revertido a cada -Syu)" "elite/airootfs/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf"
 file_exists "net F2: o drop-in do 20-wlan.network (o valor do pacote veda divergir da casa)" "elite/airootfs/etc/systemd/network/20-wlan.network.d/90-elite-f2.conf"
 file_exists "net F2: o drop-in do 20-wwan.network (o modem nunca trava o boot)" "elite/airootfs/etc/systemd/network/20-wwan.network.d/90-elite-f2.conf"
-file_has "net F2: o drop-in do fio neutraliza o RequiredForOnline do pacote" "elite/airootfs/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf" 'RequiredForOnline=no'
+file_has "net F2→F26: o drop-in neutralizador do fio veste routable (a MESMA régua do mestre — duas camadas, um veredito)" "elite/airootfs/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf" 'RequiredForOnline=routable'
 file_has "net F2: o drop-in do rádio espelha a política da casa (duas camadas, um veredito)" "elite/airootfs/etc/systemd/network/20-wlan.network.d/90-elite-f2.conf" 'RequiredForOnline=routable'
 file_has "build F2: os drop-ins no CINTO do pacote (o belt planta os .d/ no rig vivo — a transação e a dose)" ".ci/build.sh" 'usr/local/share/elite/networkd/dropins/20-ethernet.conf'
 # (a) A-1 — a migração nos DOIS portões: 10-* vestem, os velhos aposentam,
@@ -2125,8 +2125,8 @@ file_has "build F3: o corpo de scriptlet EMBEDDED do molde APOSENTOU (a fonte ú
 # (b) A CURA DE SESSÃO VIVA no post-upgrade — o escuro AGORA (o dump-121
 #     fotografou o color-scheme 'default' DEPOIS da dose: o heal vestia o
 #     autostart §10 mas a sessão VIVA seguia clara até o próximo login)
-file_has "dose F3: a cura de sessão VIVA (o gsettings no dconf do usuário logado AGORA — sem relogin)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gsettings set org.gnome.desktop.interface color-scheme'
-file_has "dose F3→F24: o QUARTETO do §10 no dconf vivo (gtk-theme Adwaita-dark junto do color-scheme — o espelho completo, o escuro NATIVO)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'"
+file_has "dose F3→F26: a cura de sessão VIVA por CHAVE INDEPENDENTE (a cadeia && de era matava as quatro quando a primeira recusava)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'gsettings set org.gnome.desktop.interface "${_f3_par%%|*}" "${_f3_par#*|}"'
+file_has "dose F3→F24→F26: o QUARTETO do §10 no dconf vivo (o par color-scheme+gtk-theme Adwaita-dark — o espelho completo, cada chave julgada sozinha)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "for _f3_par in 'color-scheme|prefer-dark' 'gtk-theme|Adwaita-dark'"
 file_has "dose F3: o gate do bus VIVO (sem sessão o papel NOMEIA, não grita 'sem dbus' — a descoberta do tune 8d)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'if [ -S "/run/user/$_auid_f3/bus" ]; then'
 file_has "dose F3: o runuser desce NO CONTEXTO do dono (o DBUS_SESSION_BUS_ADDRESS do socket dele)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus"'
 # (c) O ÁUDIO BLUETOOTH (A-5) — nome próprio no juízo, rótulo próprio no
@@ -2641,7 +2641,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F25: o pkgrel da dose acompanha a frente (144→145 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=145'
+file_has "build F22→F26: o pkgrel da dose acompanha a frente (145→146 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=146'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2733,7 +2733,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F25: o pkgrel da dose acompanha a frente (144→145 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=145'
+file_has "build F22→F26: o pkgrel da dose acompanha a frente (145→146 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=146'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -3341,6 +3341,76 @@ file_hasnt "bar F25: o contador de tempo de era MORREU (tempo_da_midia não exis
 file_has "dump F25: o papel lê o quadro novo (active + status estrito + strings)" "crates/craft-dump-rs/src/lib.rs" 'elite_core::MediaStatus::Stopped => "parada",'
 # (f) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F25: o molde nomeia a frente 25 no histórico do pkgrel (144→145, lei E41)" ".ci/build.sh" 'F25 (1.0-145) — O PLAYER'
+
+# ═══ F26 (1.0-146) — A AUDITORIA FORENSE DO DUMP-145 (o fechamento
+# arquitetural: a tecla morta, o sinal perdido, a fronteira do lock, o
+# dconf divergente, o online mentiroso e o papel que não viaja) ═══
+
+# (a) WP-1 · O MENU DA SESSÃO (a regressão F7: o ShowMenu apontava para
+#     um elite-sessao que NUNCA foi definido — o W-Escape morto)
+file_has "menu F26: o elite-sessao DEFINIDO com as quatro ações (a tecla ganha alvo)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" '<menu id="elite-sessao" label="Sessão">'
+file_has "menu F26: o bloco 5 do root REFERENCIA o elite-sessao (zero duplicação: <menu id/>)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" '<menu id="elite-sessao" />'
+file_has "rc F26: o comentário do W-S-d fala o binário VIVO (craft-dock-rs)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'craft-dock-rs, o binário Rust'
+file_hasnt "rc F26: o comentário legado do craft-dock-gui MORREU do rc" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'dock NATIVA (craft-dock-gui)'
+file_has "dock F26: o sinal casa o COMM (pkill -x — o argv[0] do spawn pelo nome nunca casou a âncora)" "$AIROOTFS/usr/local/bin/craft-dock" 'pkill -USR1 -x craft-dock-rs'
+file_hasnt "dock F26: a âncora de path de era MORREU (nunca casava o cmdline real do daemon)" "$AIROOTFS/usr/local/bin/craft-dock" 'pkill -USR1 -f'
+file_has "rc F26: o alias de era A-F11/A-Return MORREU do comentário do XWayland (a voz única de W-f/F11)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'os aliases A-F11 e'
+
+# (b) WP-2 · A FRONTEIRA DO WORKER (a janela do dump: hooks às
+#     12:04:23-27, -Rns às 12:04:28 — o lock pisca LIVRE antes do
+#     último hook terminar; a transação-mãe segue VIVA)
+file_has "hook F26: o pacman-mãe NOMEADO (a caminhada de ancestrais pelo /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'PACMAN_MAE'
+file_has "hook F26: o worker herda o pai (o setenv do systemd-run)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '--setenv=ELITE_PACMAN_MAE="$PACMAN_MAE"'
+file_has "worker F26: a fronteira COMPLETA (db.lck E o mae_vivo — o comm confere no /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'while { [ -e /var/lib/pacman/db.lck ] || _mae_vivo; }'
+file_has "posup F26: o override --SYSTEM do gearlever ANTES da porta --user (o app nunca abre sem a variável)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever'
+file_has "posup F26: o quarteto do §10 por chave INDEPENDENTE (a cadeia && de era matava as quatro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "for _f3_par in 'color-scheme|prefer-dark' 'gtk-theme|Adwaita-dark'"
+
+# (c) WP-3 · O ELITE-CLEAN SEM MORTE NO MEIO (as guardas set -e + a
+#     política única de cache + a higiene de pacotes centralizada na dose)
+file_has "clean F26: a srun do coredump COM guarda (o set -e nunca mata o motor)" "$AIROOTFS/usr/local/bin/elite-clean" 'coredump(s) velho(s) apagado(s)" || true'
+file_has "clean F26: a srun de /var/tmp COM guarda (a fase 1 nunca morre no meio)" "$AIROOTFS/usr/local/bin/elite-clean" 'Cores velhas de /var/tmp"; } || true'
+file_has "clean F26: a política ÚNICA de cache (-rk1 — a mesma do --post-update e da dose)" "$AIROOTFS/usr/local/bin/elite-clean" 'if srun paccache -rk1 2>/dev/null; then'
+file_hasnt "clean F26: o -rk2 de era MORREU (etapa que não vestia a política de ninguém)" "$AIROOTFS/usr/local/bin/elite-clean" 'srun paccache -rk2'
+file_has "clean F26: o gtk-3.0/gtk-4.0 NA varredura .bak (o resíduo F24 colhido)" "$AIROOTFS/usr/local/bin/elite-clean" '"$_fb_h/.config/gtk-3.0" "$_fb_h/.config/gtk-4.0"'
+file_hasnt "clean F26: a instalação de pacote MORREU da limpeza (a dose é a dona da higiene)" "$AIROOTFS/usr/local/bin/elite-clean" 'pacman -S --noconfirm --needed blueman'
+file_hasnt "clean F26: a lista parcial de remoção MORREU (polkit-gnome/network-manager-applet → elite-dose)" "$AIROOTFS/usr/local/bin/elite-clean" 'for pkg in polkit-gnome network-manager-applet'
+
+# (d) WP-4 · O ESPELHO DCNF × INI (a divergência Catppuccin × Adwaita-dark)
+file_has "tune F26: o bloco apenso fala Adwaita-dark (o espelho F24 dos settings.ini)" "$AIROOTFS/usr/local/bin/elite-tune" "gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'"
+file_hasnt "tune F26: o Catppuccin de era MORREU do bloco do escuro (o dconf jamais diverge)" "$AIROOTFS/usr/local/bin/elite-tune" "gtk-theme 'Catppuccin-Mocha-Standard-Mauve-Dark'"
+file_has "heal F26: o predicado da casa ALARGADO (o fóssil v2 SEM cabeçalho ganha juízo — quem lança binário da casa é entrega da casa)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" '_ca_casa'
+
+# (e) WP-6 · O ONLINE QUE SEGUE O LINK VIVO (o dump: 'offline' com o
+#     enp7s0 routable e o rádio desligado pela barra)
+file_has "rede F26: o fio é EXIGÊNCIA de online (routable — o par do --any)" "$AIROOTFS/etc/systemd/network/10-wired.network" 'RequiredForOnline=routable'
+file_has "rede F26: o drop-in neutralizador do fio veste routable (duas camadas, um veredito)" "$AIROOTFS/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf" 'RequiredForOnline=routable'
+file_has "rede F26: o wait-online veste --any (network-online dispara com QUALQUER link vivo)" "$AIROOTFS/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf" 'ExecStart=systemd-networkd-wait-online --any'
+file_has "build F26: o override do wait-online VIAJA no pacote (o staging do files/)" ".ci/build.sh" 'systemd-networkd-wait-online.service.d/10-elite-any.conf'
+file_has "udev F26: a SATA veste o juiz DEVTYPE=disk (o espelho da regra NVMe de cima)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules" 'ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]"'
+
+# (f) WP-7 · O CRAFT-DUMP v3 FORENSE (o repo, o inteiro, a seção nova)
+file_has "dump F26: o repo detectado em TRÊS camadas (ELITE_REPO, rev-parse do cwd, caminhos padrão)" "crates/craft-dump-rs/src/main.rs" '"git", "rev-parse", "--show-toplevel"'
+file_has "dump F26: o modo --forense nasce (as seções [1]-[9] passam a ser da casa)" "crates/craft-dump-rs/src/main.rs" 'fn modo_forense()'
+file_has "dump F26: o arquivo INTEIRO no papel forense (a lei v3 — zero truncamento)" "crates/craft-dump-rs/src/main.rs" 'fn forense_arquivo('
+file_has "dump F26: a seção NOVA de Filesystem & Snapshots (findmnt/subvolumes/snapper/snap-pac)" "crates/craft-dump-rs/src/main.rs" 'FILESYSTEM & SNAPSHOTS'
+
+# (g) O JUIZ CRUZADO (a tecla morta nunca mais nasce — núcleo, porteira
+#     e papel do rig)
+file_has "juiz F26: menus_cruzam no núcleo (ShowMenu × menu-id, os DOIS arquivos JUNTOS)" "crates/craft-tools/src/audit.rs" 'pub fn menus_cruzam'
+file_has "juiz F26: o verbo menu-xcheck no CLI do juiz" "crates/craft-tools/src/bin/craft-audit.rs" '"menu-xcheck" => cmd_menu_xcheck(&resto),'
+file_has "porteira F26: a fase 4 contrata o cruzamento (o juiz de casa na 40-compositor)" "tests/phases/40-compositor.sh" 'menu-xcheck "$MENU" "$RC"'
+file_has "dump F26: o veredito de XML ganha o CRUZAMENTO (o papel curto também fala)" "crates/craft-dump-rs/src/main.rs" 'menus_cruzam(&menu_txt, &rc_txt)'
+
+# (i) WP-8 · O JUIZ RESSUSCITADO (a causa raiz da CI verde-com-buraco: o
+#     prebuild de era corria cargo DA RAIZ — sem manifest nenhum — e
+#     morria calado no 2>/dev/null; o juiz NUNCA subiu: o log da run 610
+#     @ 1.0-145 nomeia o pulo com o rust INSTALADO no container)
+file_has "porteira F26: o prebuild do juiz veste o --manifest-path do workspace (o build de era morria calado da raiz)" "tests/run-tests.sh" '--manifest-path crates/Cargo.toml -p craft-tools'
+file_has "juiz F26: o fóssil FALSO do craft-logout MORRE (ele é o encerrar ordeiro VIVO — o fóssil de E143 era o menu craft-power)" "crates/craft-tools/src/audit.rs" 'CRAFT-LOGOUT SAI DA LISTA'
+
+# (h) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
+file_has "build F26: o molde nomeia a frente 26 no histórico do pkgrel (145→146, lei E41)" ".ci/build.sh" 'F26 (1.0-146) —'
+file_has "bar F26: o VERSION da barra veste a dose" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = "1.0.146"'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

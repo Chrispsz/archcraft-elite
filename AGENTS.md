@@ -266,6 +266,53 @@ registrada no mesmo commit.
 
 ---
 
+## §8 · F26 — a auditoria forense do dump-145: o fechamento arquitetural (1.0-146)
+
+> **F26 (1.0-146 · O DUMP-145 PERICIADO DE PONTA A PONTA — a regra de
+> ouro: NENHUM "VÁLIDO" de sintaxe mente sozinho; o juízo é CRUZADO)**.
+> As leis que esta frente deixa para a casa:
+>
+> 1. **ShowMenu × menu-id**: TODO `<action name="ShowMenu" menu="X">`
+>    (do rc.xml OU do menu.xml) exige `<menu id="X">` DEFINIDO no
+>    menu.xml — e a definição mora ANTES da referência (o parser do
+>    labwc resolve `<menu id/>` na ordem do documento). O juiz é o
+>    `craft-audit menu-xcheck` (`menus_cruzam` no núcleo): a porteira
+>    contrata na fase 4 e o craft-dump fala no veredito de XML.
+> 2. **O sinal casa o COMM**: wrappers mandam `pkill -x` (o nome do
+>    executável no /proc) — âncora de path NUNCA (o supervisor spawna
+>    pelo nome; o argv[0] não é contrato — a lição do W-S-d morto).
+> 3. **A fronteira do pacman-mãe**: os hooks pós-transação vivem DENTRO
+>    do processo pacman (o lock pisca livre ANTES do último hook); o
+>    worker de debloat espera o `db.lck` E o pacman-mãe MORRER — o PID
+>    nomeado pelo hook (caminhada de ancestrais pelo /proc), o comm
+>    conferido (o PID reciclado não engana).
+> 4. **O dconf espelha o ini**: TODO escritor de `gtk-theme` fala
+>    `Adwaita-dark` (tune 8c/8d, heal, post-upgrade §F3, autostart
+>    §10) — um tema só em TODAS as camadas (a libadwaita lê o dconf,
+>    o GTK3 lê o ini, o portal lê os dois). Arquivo que lança BINÁRIO
+>    da casa é entrega da casa (o predicado `_ca_casa` do heal — o
+>    fóssil v2 sem cabeçalho ganha juízo e reconstrução).
+> 5. **O online segue o link VIVO**: `RequiredForOnline=routable` nos
+>    DOIS mestres + `systemd-networkd-wait-online --any` (o drop-in
+>    `10-elite-any.conf`) — o network-online dispara com QUALQUER link
+>    roteável; o modo wifi/cabo nunca mais decide sozinho se o sistema
+>    "está online".
+> 6. **O papel forense é da casa**: `craft-dump --forense` (v3) — repo
+>    detectado em três camadas (`ELITE_REPO`, `git rev-parse` do cwd,
+>    caminhos padrão), arquivo INTEIRO (zero truncamento; binário
+>    nomeado e pulado) e a seção de Filesystem & Snapshots. A limpeza
+>    de sistema é de ARQUIVOS e caches; a higiene de PACOTES mora SÓ no
+>    `elite-dose` (higiene_e132 + ADOCAO).
+>
+> 7. **O juiz de CASA sobe de verdade**: o prebuild da porteira veste
+>    `--manifest-path crates/Cargo.toml` (o build de era corria cargo da
+>    raiz, sem manifest, e morria calado — a CI pulava os contratos de
+>    juiz há eras); mordaça de fóssil só nomeia MORTOS (o craft-logout é
+>    o encerrar ordeiro vivo — o fóssil era o menu craft-power).
+>
+> A dose fecha com pkgrel 145→146 NO MESMO commit (lei E41) e o gate de
+> CI veste as provas COM o juiz ressuscitado (puzzle + pacotes).
+
 ## §8 · F25 — o player MPRIS reescrito do zero: a mesa dos players, o estado canônico e a arbitragem determinística (1.0-145)
 
 > **F25 (1.0-145 · A REESCRITA INTEGRAL DO PLAYER — a bancada real após a

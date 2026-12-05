@@ -41,15 +41,23 @@ fn main() {
     // contrato 35-ajuda: 100% do mapa responde verbo seguro)
     if args.iter().any(|a| a == "-h" || a == "--help" || a == "uso") {
         println!(
-            "uso: craft-dump [--full] [--upload] — o papel que se conhece (telemetria v2)\n\
+            "uso: craft-dump [--full] [--forense] [--upload] — o papel que se conhece (telemetria v2)\n\
              \n\
              \x20  (sem argumentos)  o retrato rápido da sessão (read-only)\n\
              \x20  --full            o consolidado limpo — configs ativas, logs\n\
              \x20                    completos, um .txt + um .tar.gz no fim\n\
+             \x20  --forense         o dump de auditoria COMPLETO (v3/F26): as\n\
+             \x20                    seções [1]-[9] com o repo DETECTADO em\n\
+             \x20                    três camadas, arquivo INTEIRO (zero\n\
+             \x20                    truncamento) e Filesystem & Snapshots\n\
              \x20  --upload          sobe o papel no termbin.com (PÚBLICO —\n\
              \x20                    avisado antes de subir)\n\
              \x20  -h | --help | uso  este papel"
         );
+        return;
+    }
+    if args.iter().any(|a| a == "--forense") {
+        modo_forense();
         return;
     }
     if args.iter().any(|a| a == "--full") {
@@ -916,6 +924,24 @@ fn main() {
             }
         }
     }
+    // F26 — O CRUZAMENTO ShowMenu × menu-id (a prova do dump-forense
+    // 1.0-145: o W-Escape apontava para o elite-sessao que a reescrita F7
+    // nunca definiu — a tecla morta que o 'VÁLIDO' de sintaxe nunca viu;
+    // o juiz cruzado olha os DOIS arquivos JUNTOS, como o labwc)
+    {
+        let dir_labwc = std::path::PathBuf::from(&home_dono).join(".config/labwc");
+        if let (Ok(rc_txt), Ok(menu_txt)) = (
+            std::fs::read_to_string(dir_labwc.join("rc.xml")),
+            std::fs::read_to_string(dir_labwc.join("menu.xml")),
+        ) {
+            let (total, reus) = craft_tools::audit::menus_cruzam(&menu_txt, &rc_txt);
+            if reus.is_empty() {
+                say(&format!("  cruzamento: {total} ShowMenu, TODOS com <menu id> definido (o teclado nunca aponta para o nada)"));
+            } else {
+                say(&format!("  cruzamento: RÉUS — {} (o heal renova o mestre na próxima dose)", reus.join(" · ")));
+            }
+        }
+    }
 
     say("═ fim do papel — a sessão é o juiz, o papel é a testemunha ═");
 
@@ -1179,28 +1205,20 @@ fn modo_full() {
     say(&format!("  {}", std::fs::read_to_string("/proc/uptime").unwrap_or_default().trim()));
 
     // o git do repo (rastreabilidade — quando o clone mora no disco)
+    // F26 — a detecção de TRÊS camadas do v3 (o env ELITE_REPO, o
+    // rev-parse do cwd e os caminhos padrão): o papel do --full nunca
+    // mais perde o repo por ter corrido FORA do clone
     say("git do repo (git log -n 15 --oneline):");
-    let mut achou_git = false;
-    for cand in [
-        format!("{home_dono}/archcraft-elite"),
-        format!("{home_dono}/.local/src/archcraft-elite"),
-        format!("{home_dono}/src/archcraft-elite"),
-        "/root/archcraft-elite".to_string(),
-        "/srv/archcraft-elite".to_string(),
-    ] {
-        if !std::path::Path::new(&cand).join(".git").exists() {
-            continue;
-        }
+    if let Some(cand) = repo_detectado(&home_dono) {
         if let Some(log) = colhe(&["git", "-C", &cand, "log", "-n", "15", "--oneline"]) {
             say(&format!("  repo: {cand}"));
             for l in log.lines() {
                 say(&format!("  {l}"));
             }
-            achou_git = true;
-            break;
+        } else {
+            say("  clone do repo AUSENTE no disco (a versão acima é do pacman — a fronteira honesta)");
         }
-    }
-    if !achou_git {
+    } else {
         say("  clone do repo AUSENTE no disco (a versão acima é do pacman — a fronteira honesta)");
     }
 
@@ -1385,6 +1403,22 @@ fn modo_full() {
             }
             Err(_) => {
                 say("  [ILEGÍVEL — o heal E146 renova do mestre na próxima dose]");
+            }
+        }
+    }
+    // F26 — O CRUZAMENTO ShowMenu × menu-id no consolidado (a tecla morta
+    // que o 'VÁLIDO' de sintaxe nunca viu — os DOIS arquivos JUNTOS)
+    if let (Ok(rc_txt), Ok(menu_txt)) = (
+        std::fs::read_to_string(conf_base.join("labwc/rc.xml")),
+        std::fs::read_to_string(conf_base.join("labwc/menu.xml")),
+    ) {
+        let (total, reus) = craft_tools::audit::menus_cruzam(&menu_txt, &rc_txt);
+        if reus.is_empty() {
+            say(&format!("  cruzamento ShowMenu × menu-id: {total} refs, TODAS com <menu id> definido (CLEAN)"));
+        } else {
+            say("  cruzamento ShowMenu × menu-id: RÉUS (o heal renova o mestre na próxima dose)");
+            for r in &reus {
+                say(&format!("    ✖ {r}"));
             }
         }
     }
@@ -1580,4 +1614,449 @@ fn processes_full() -> Vec<(u32, u32, char, String, String)> {
     }
     v.sort_by_key(|(pid, _, _, _, _)| *pid);
     v
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// F26 (1.0-146) · craft-dump v3 — O MODO --forense (a evolução da dose:
+// o dump de auditoria COMPLETO passa a ser DA CASA — as seções que a
+// perícia ad-hoc de era montava à mão, com as TRÊS curas da diretriz:
+// o repo DETECTADO em três camadas (a seção da árvore nunca sai vazia),
+// o arquivo INTEIRO (zero truncamento por desenho — o elite-dose de
+// 1784 linhas viaja completo, binário é nomeado e pulado) e a seção
+// NOVA de Filesystem & Snapshots)
+// ═════════════════════════════════════════════════════════════════════════
+
+/// F26 — O REPO DETECTADO em três camadas: o env `ELITE_REPO` (o dono
+/// aponta o clone), o `git rev-parse --show-toplevel` do cwd (o repo em
+/// QUALQUER profundidade acima de onde o dump correu — a cura do "rode
+/// fora do repo e a seção [4] nasce vazia") e os caminhos padrão do
+/// projeto. None = nomeado com a dica honesta no papel.
+fn repo_detectado(home: &str) -> Option<String> {
+    if let Ok(r) = std::env::var("ELITE_REPO") {
+        let r = r.trim().to_string();
+        if !r.is_empty() && std::path::Path::new(&r).join(".git").exists() {
+            return Some(r);
+        }
+    }
+    if let Some(top) = colhe(&["git", "rev-parse", "--show-toplevel"]) {
+        let top = top.trim().to_string();
+        if !top.is_empty() {
+            return Some(top);
+        }
+    }
+    for cand in [
+        format!("{home}/archcraft-elite"),
+        format!("{home}/.local/src/archcraft-elite"),
+        format!("{home}/src/archcraft-elite"),
+        "/root/archcraft-elite".to_string(),
+        "/srv/archcraft-elite".to_string(),
+        "/work/archcraft-elite".to_string(),
+    ] {
+        if std::path::Path::new(&cand).join(".git").exists() {
+            return Some(cand);
+        }
+    }
+    None
+}
+
+/// despeja UM arquivo no papel forense: INTEIRO quando é texto (a lei
+/// v3 — ZERO truncamento; o fóssil de era cortava o elite-dose no meio),
+/// nomeado e pulado quando é binário (a lei do papel é texto).
+fn forense_arquivo(say: &mut dyn FnMut(&str), caminho: &std::path::Path) {
+    say(&format!("=== FILE: {} ===", caminho.display()));
+    say("========================================================================");
+    let Ok(bytes) = std::fs::read(caminho) else {
+        say("  [AUSENTE/ILEGÍVEL]");
+        say("");
+        return;
+    };
+    if !craft_dump_rs::texto_valido(&bytes) {
+        say(&format!(
+            "=== [BINARY SKIPPED]: {} ({} bytes — a lei do papel é texto) ===",
+            caminho.display(),
+            bytes.len()
+        ));
+        say("");
+        return;
+    }
+    let txt = String::from_utf8_lossy(&bytes);
+    for l in txt.lines() {
+        say(l);
+    }
+    say("");
+}
+
+/// a lista ORDENADA e deduplicada de arquivos da casa nos territórios de
+/// sistema (a seção [5]: drop-ins, regras, units, network, sleep…).
+fn forense_territorios(say: &mut dyn FnMut(&str)) {
+    let padroes = [
+        "*elite*", "*ntsync*", "scx*", "*coolercontrol*",
+        "10-wired*", "10-wireless*", "20-wlan*", "20-ethernet*", "20-wwan*",
+        "zram-generator*", "gamemode.ini",
+    ];
+    let territorios = [
+        "/etc/sysctl.d", "/etc/udev/rules.d", "/usr/lib/udev/rules.d",
+        "/etc/systemd/system", "/etc/systemd/network", "/etc/systemd/sleep.conf.d",
+        "/etc/modules-load.d", "/etc/modprobe.d", "/etc/polkit-1/rules.d",
+        "/etc/sddm.conf.d", "/etc/profile.d", "/usr/lib/systemd/user",
+        "/usr/lib/systemd/system-sleep",
+    ];
+    let mut achados: Vec<String> = Vec::new();
+    for dir in territorios {
+        // o find casa CADA padrão no território (maxdepth 3: o .wants/
+        // do systemd tem os symlinks — o -type f colhe o ARQUIVO de
+        // verdade, nunca o link duas vezes)
+        let mut argv: Vec<&str> = vec!["find", dir, "-maxdepth", "3", "-type", "f", "("];
+        for (i, p) in padroes.iter().enumerate() {
+            if i > 0 {
+                argv.push("-o");
+            }
+            argv.push("-name");
+            argv.push(p);
+        }
+        argv.push(")");
+        if let Some(out) = colhe(&argv) {
+            for l in out.lines() {
+                let l = l.trim();
+                if !l.is_empty() && !achados.contains(&l.to_string()) {
+                    achados.push(l.to_string());
+                }
+            }
+        }
+    }
+    // o iwd da casa (main.conf não carrega nome de elite — caminho certo)
+    if std::path::Path::new("/etc/iwd/main.conf").is_file() {
+        achados.push("/etc/iwd/main.conf".into());
+    }
+    achados.sort();
+    if achados.is_empty() {
+        say("  (nenhum drop-in/regra da casa no chão — rig sem a dose vestida)");
+        say("");
+        return;
+    }
+    for a in &achados {
+        forense_arquivo(say, std::path::Path::new(a));
+    }
+}
+
+fn modo_forense() {
+    let (uid, dono) = uid_e_dono();
+    let home_dono = craft_dump_rs::home_do_uid(uid, &std::fs::read_to_string("/etc/passwd").unwrap_or_default())
+        .or_else(|| std::env::var("HOME").ok())
+        .unwrap_or_else(|| "/root".into());
+    let mut p = String::new();
+    let mut say = |l: &str| {
+        p.push_str(l);
+        p.push('\n');
+    };
+
+    // ── O CABEÇALHO (o repo nomeado: detectado ou a dica honesta) ──────
+    let repo = repo_detectado(&home_dono);
+    say("========================================================================");
+    say("ARCHCRAFT ELITE — FULL FORENSIC & SOURCE CODE AUDIT DUMP (craft-dump v3 · F26)");
+    say(&format!(
+        "DATA: {} | REPO DETECTADO: {}",
+        agora_iso(),
+        repo.as_deref().unwrap_or("NAO_ENCONTRADO (rode dentro do clone, exporte ELITE_REPO=caminho ou guarde-o em ~/archcraft-elite)")
+    ));
+    say("========================================================================");
+
+    // ── [1] O PAPEL NATIVO (o retrato v2 inteiro — o mesmo binário) ────
+    say("");
+    say("### [1] CRAFT-DUMP NATIVO ###");
+    if let Ok(exe) = std::env::current_exe() {
+        let exe = exe.to_string_lossy().to_string();
+        if let Some(papel) = colhe(&[&exe]) {
+            for l in papel.lines() {
+                say(l);
+            }
+        } else {
+            say("  [o papel nativo recusou correr — rode `craft-dump` à mão]");
+        }
+    }
+
+    // ── [2] HARDWARE, KERNEL, GPU, VULKAN & MESA ───────────────────────
+    say("");
+    say("### [2] HARDWARE, KERNEL, GPU, VULKAN & MESA ###");
+    for (rotulo, argv) in [
+        ("uname -a", vec!["uname", "-a"]),
+        ("lscpu", vec!["lscpu"]),
+        ("free -m", vec!["free", "-m"]),
+        ("swapon --show --bytes", vec!["swapon", "--show", "--bytes"]),
+        ("zramctl", vec!["zramctl"]),
+        ("vulkaninfo --summary", vec!["vulkaninfo", "--summary"]),
+    ] {
+        say(&format!("── {rotulo} ──"));
+        match colhe(&argv) {
+            Some(out) => {
+                for l in out.lines() {
+                    say(l);
+                }
+            }
+            None => say("  [indisponível]"),
+        }
+        say("");
+    }
+    // o sysfs da GPU (cada card da casa: o perfil vivo, a VRAM, o duty)
+    if let Ok(rd) = std::fs::read_dir("/sys/class/drm") {
+        let mut cards: Vec<String> = rd
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.starts_with("card") && !n.contains('-'))
+            .collect();
+        cards.sort();
+        for c in &cards {
+            let base = format!("/sys/class/drm/{c}/device");
+            say(&format!("--- /sys/class/drm/{c}/device ---"));
+            for attr in [
+                "power_dpm_force_performance_level",
+                "mem_info_vram_total",
+                "mem_info_vram_used",
+                "gpu_busy_percent",
+            ] {
+                if let Ok(v) = std::fs::read_to_string(format!("{base}/{attr}")) {
+                    say(&format!("/{attr}:{}", v.trim_end()));
+                }
+            }
+        }
+        say("");
+    }
+
+    // ── [3] PROCESSOS, SYSTEMD, REDE, AUDIO & ERROS ────────────────────
+    say("### [3] PROCESSOS (TOP RSS), SYSTEMD, REDE, AUDIO & ERROS ###");
+    for (rotulo, argv) in [
+        ("ps aux --sort=-rss (top 40)", vec!["ps", "aux", "--sort=-rss"]),
+        ("systemctl --user list-units --type=service", vec!["systemctl", "--user", "list-units", "--type=service", "--no-pager"]),
+        ("systemctl list-units --failed (o sistema)", vec!["systemctl", "list-units", "--failed", "--no-pager"]),
+        ("journalctl -p err -b -n 30 (as últimas 30 do boot)", vec!["journalctl", "-p", "err", "-b", "-n", "30", "--no-pager"]),
+        ("networkctl (o mapa dos links)", vec!["networkctl"]),
+        ("networkctl status (todos os links)", vec!["networkctl", "status"]),
+        ("wpctl status", vec!["wpctl", "status"]),
+        ("gsettings get-recursively org.gnome.desktop.interface", vec!["gsettings", "get-recursively", "org.gnome.desktop.interface"]),
+    ] {
+        say(&format!("── {rotulo} ──"));
+        match colhe(&argv) {
+            Some(out) => {
+                let linhas: Vec<&str> = out.lines().collect();
+                if linhas.len() > 60 {
+                    for l in &linhas[..60] {
+                        say(l);
+                    }
+                    say(&format!("  … (janela de 60 linhas de {} — comando vivo, o inteiro mora no rig)", linhas.len()));
+                } else {
+                    for l in linhas {
+                        say(l);
+                    }
+                }
+            }
+            None => say("  [indisponível]"),
+        }
+        say("");
+    }
+
+    // ── [4] A ÁRVORE COMPLETA DO REPOSITORIO (nunca mais vazia) ───────
+    say("### [4] ARVORE COMPLETA DO REPOSITORIO ###");
+    match &repo {
+        Some(r) => {
+            say(&format!("repo: {r}"));
+            if let Some(files) = colhe(&["git", "-C", r, "ls-files"]) {
+                let n = files.lines().filter(|l| !l.trim().is_empty()).count();
+                say(&format!("── git ls-files ({n} arquivos rastreados) ──"));
+                for l in files.lines() {
+                    say(l);
+                }
+            }
+            if let Some(log) = colhe(&["git", "-C", r, "log", "-n", "15", "--oneline"]) {
+                say("── git log -n 15 --oneline ──");
+                for l in log.lines() {
+                    say(l);
+                }
+            }
+            if let Some(st) = colhe(&["git", "-C", r, "status", "--short"]) {
+                say("── git status --short (a árvore viva vs HEAD) ──");
+                for l in st.lines() {
+                    say(l);
+                }
+                if st.trim().is_empty() {
+                    say("  (árvore limpa)");
+                }
+            }
+        }
+        None => {
+            say("  NAO_ENCONTRADO — a árvore não viaja neste papel (a dica do");
+            say("  cabeçalho cura: rode dentro do clone, exporte ELITE_REPO ou");
+            say("  guarde o clone em ~/archcraft-elite)");
+        }
+    }
+    say("");
+
+    // ── [5] DROP-INS DE SISTEMA & REGRAS ───────────────────────────────
+    say("### [5] DROP-INS DE SISTEMA & REGRAS ###");
+    forense_territorios(&mut say);
+
+    // ── [6] CONFIGS DE SESSÃO (labwc + gtk + elite; .bak é PROVA) ──────
+    say("### [6] CONFIGS DE SESSAO (LABWC, GTK, ELITE) ###");
+    for base in ["labwc", "gtk-3.0", "gtk-4.0", "elite"] {
+        let dir = std::path::Path::new(&home_dono).join(".config").join(base);
+        say(&format!("── ~/.config/{base} ──"));
+        if let Ok(rd) = std::fs::read_dir(&dir) {
+            let mut nomes: Vec<String> = rd
+                .flatten()
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .collect();
+            nomes.sort();
+            if nomes.is_empty() {
+                say("  (vazio)");
+            }
+            for n in &nomes {
+                // o .bak-* ENTRA: resíduo de renovação é EVIDÊNCIA forense
+                forense_arquivo(&mut say, &dir.join(n));
+            }
+        } else {
+            say("  [AUSENTE]");
+        }
+        say("");
+    }
+
+    // ── [7] BINÁRIOS/SCRIPTS DE /usr/local/bin (INTEIROS — lei v3) ─────
+    say("### [7] BINARIOS/SCRIPTS NATIVOS EM /usr/local/bin ###");
+    if let Ok(rd) = std::fs::read_dir("/usr/local/bin") {
+        let mut nomes: Vec<String> = rd
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .collect();
+        nomes.sort();
+        say(&format!("── {} arquivo(s) no diretório ──", nomes.len()));
+        for n in &nomes {
+            forense_arquivo(&mut say, &std::path::Path::new("/usr/local/bin").join(n));
+        }
+    } else {
+        say("  [/usr/local/bin ausente]");
+    }
+    say("");
+
+    // ── [8] O CÓDIGO-FONTE COMPLETO (linha a linha, sem truncar) ──────
+    say("### [8] CODIGO-FONTE COMPLETO DO REPOSITORIO (LINHA A LINHA) ###");
+    match &repo {
+        Some(r) => {
+            if let Some(files) = colhe(&["git", "-C", r, "ls-files"]) {
+                let lista: Vec<&str> = files.lines().filter(|l| !l.trim().is_empty()).collect();
+                say(&format!("── {} arquivo(s) rastreados, texto INTEIRO (binário nomeado e pulado) ──", lista.len()));
+                for f in &lista {
+                    forense_arquivo(&mut say, &std::path::Path::new(r).join(f));
+                }
+            }
+        }
+        None => {
+            say("  NAO_ENCONTRADO — o código-fonte não viaja neste papel (a dica");
+            say("  do cabeçalho cura a detecção)");
+        }
+    }
+    say("");
+
+    // ── [9] FILESYSTEM & SNAPSHOTS (a seção NOVA da diretriz F26) ─────
+    say("### [9] FILESYSTEM & SNAPSHOTS ###");
+    for (rotulo, argv) in [
+        ("findmnt -no FSTYPE,OPTIONS /", vec!["findmnt", "-no", "FSTYPE,OPTIONS", "/"]),
+        ("findmnt -l -t btrfs (as montagens btrfs vivas)", vec!["findmnt", "-l", "-t", "btrfs"]),
+        ("btrfs subvolume list / (pede root — sem ele, nomeado)", vec!["btrfs", "subvolume", "list", "/"]),
+        ("snapper list (o motor dos snapshots)", vec!["snapper", "list"]),
+        ("systemctl list-timers 'snapper*'", vec!["systemctl", "list-timers", "snapper*", "--no-pager"]),
+    ] {
+        say(&format!("── {rotulo} ──"));
+        match colhe(&argv) {
+            Some(out) => {
+                for l in out.lines() {
+                    say(l);
+                }
+            }
+            None => say("  [indisponível no contexto (root? snapper?) — nomeado, nunca inventado]"),
+        }
+        say("");
+    }
+    // os últimos snapshots no chão (/.snapshots — o subvolume do snapper)
+    say("── /.snapshots (os 12 mais recentes) ──");
+    if let Ok(rd) = std::fs::read_dir("/.snapshots") {
+        let mut ids: Vec<String> = rd
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.parse::<u32>().is_ok())
+            .collect();
+        ids.sort_by_key(|n| std::cmp::Reverse(n.parse::<u32>().unwrap_or(0)));
+        if ids.is_empty() {
+            say("  (vazio — nenhum snapshot no chão)");
+        }
+        for i in ids.iter().take(12) {
+            // a descrição do snapshot é prova: o XML info.xml carrega o
+            // carimbo e a descrição (pre/post pacman dos hooks snap-pac)
+            let desc = std::fs::read_to_string(format!("/.snapshots/{i}/info.xml"))
+                .ok()
+                .and_then(|x| {
+                    x.lines()
+                        .find(|l| l.contains("<description>"))
+                        .map(|l| l.trim().to_string())
+                })
+                .unwrap_or_else(|| "(sem info.xml)".into());
+            say(&format!("  /{i}: {desc}"));
+        }
+    } else {
+        say("  [/.snapshots ausente — raiz sem o par do snapper]");
+    }
+    say("");
+    // os hooks snap-pac no chão (o par pré/pós-pacman) + as unidades
+    say("── os hooks snap-pac no chão (/usr/share/libalpm/hooks) ──");
+    if let Ok(rd) = std::fs::read_dir("/usr/share/libalpm/hooks") {
+        let mut hooks: Vec<String> = rd
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n.contains("snap-pac"))
+            .collect();
+        hooks.sort();
+        if hooks.is_empty() {
+            say("  (nenhum hook snap-pac — o pacote não vestiu)");
+        }
+        for h in &hooks {
+            say(&format!("  {h}"));
+        }
+    } else {
+        say("  [/usr/share/libalpm/hooks ausente]");
+    }
+    say("");
+    say("── as unidades de snapshot (is-enabled) ──");
+    for u in ["grub-btrfsd.service", "snapper-timeline.timer", "snapper-cleanup.timer"] {
+        let estado = colhe(&["systemctl", "is-enabled", u])
+            .map(|s| s.trim().to_string())
+            .unwrap_or_else(|| "indisponível/unit ausente".into());
+        say(&format!("  {u}: {estado}"));
+    }
+    say("");
+
+    say("═ fim do papel forense — a sessão é o juiz, o papel é a testemunha ═");
+
+    // ── O ARQUIVO ÚNICO + O TAR.GZ (a mesma lei do --full) ─────────────
+    let stamp = stamp_agora();
+    let txt = format!("/tmp/elite-forense-{stamp}.txt");
+    let tgz = format!("/tmp/elite-forense-{stamp}.tar.gz");
+    if std::fs::write(&txt, &p).is_err() {
+        println!("dump --forense: FALHOU ao gravar {txt} (o papel completo segue no stdout)");
+        print!("{p}");
+        std::process::exit(1);
+    }
+    let ok = std::process::Command::new("tar")
+        .args(["-czf", &tgz, "-C", "/tmp", &format!("elite-forense-{stamp}.txt")])
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+    if let Some(d) = &dono {
+        let _ = colhe(&["chown", &format!("{d}:{d}"), &txt]);
+        if ok {
+            let _ = colhe(&["chown", &format!("{d}:{d}"), &tgz]);
+        }
+    }
+    println!("dump --forense: {txt}");
+    if ok {
+        println!("dump --forense: {tgz} (o consolidado forense ÚNICO — repo + sistema + código, sem truncamento)");
+    } else {
+        println!("dump --forense: o tar falhou — o .txt acima é o consolidado completo");
+    }
 }

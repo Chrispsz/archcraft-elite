@@ -713,6 +713,20 @@ fi
 #      silencioso de verdade (|| true — a dose NUNCA morre por causa da
 #      loja); flatpak ou app AUSENTES = pulo honesto, nada nasce.
 if command -v flatpak >/dev/null 2>&1; then
+    # F26 (1.0-146) — A CINTA --SYSTEM PRIMEIRO (a ordem da missão: o app
+    # NUNCA abre sem a variável depois da instalação/atualização do
+    # elite-system). O override system-wide (/var/lib/flatpak/overrides)
+    # vale para o app em QUALQUER escopo de instalação, não depende de
+    # sessão logada e sobrevive ao usuário; a porta --user por uid abaixo
+    # segue como o par de sempre (fallback quando o rig só conhece o app
+    # no escopo do usuário). Idempotente por natureza: regravar a mesma
+    # chave é no-op; recusa = best-effort nomeado (a dose nunca morre pela
+    # loja).
+    if flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever >/dev/null 2>&1; then
+        tlog "flatpak F26: GSK_RENDERER=gl vestido no override --SYSTEM do gearlever (a cinta da casa, vale para todo escopo de instalação — o SIGSEGV do frame-clock GTK4/Wayland morre na fronteira certa)"
+    else
+        tlog "flatpak F26: o override --system do gearlever recusou (app só no escopo do usuário?) — a porta --user por uid veste o resto"
+    fi
     loginctl list-users --no-legend 2>/dev/null | while read -r _gl_uid _; do
         [ -n "$_gl_uid" ] || continue
         [ "$_gl_uid" -ge 1000 ] 2>/dev/null || continue
@@ -3024,27 +3038,28 @@ for _hdir_f3 in /home/*; do
     case "$_auid_f3" in ''|0|*[!0-9]*) continue ;; esac
     [ "$_auid_f3" -ge 1000 ] || continue
     if [ -S "/run/user/$_auid_f3/bus" ]; then
-        if runuser -u "#$_auid_f3" -- \
-            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
-                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
-            gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' \
-            >/dev/null 2>&1 \
-        && runuser -u "#$_auid_f3" -- \
-            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
-                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
-            gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' \
-            >/dev/null 2>&1 \
-        && runuser -u "#$_auid_f3" -- \
-            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
-                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
-            gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' \
-            >/dev/null 2>&1 \
-        && runuser -u "#$_auid_f3" -- \
-            env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
-                DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
-            gsettings set org.gnome.desktop.interface cursor-theme 'Bibata' \
-            >/dev/null 2>&1; then
-            tlog "escuro F3: o §10 vestiu NO DCONF do uid $_auid_f3 AGORA (o bus vivo da sessão logada — o libadwaita escuro sem relogin)"
+        # F26 — CADA CHAVE É JULGADA SOZINHA (a cadeia && de era matava as
+        # QUATRO quando a PRIMEIRA recusava — a recusa parcial deixava o
+        # gtk-theme sem tentativa nenhuma e o dconf divergia do settings.ini
+        # por eras). Agora: 4/4 = vestiu; parcial = nomeada no papel.
+        _gs_ok=0
+        _gs_ru=0
+        for _f3_par in 'color-scheme|prefer-dark' 'gtk-theme|Adwaita-dark' \
+                       'icon-theme|Papirus-Dark' 'cursor-theme|Bibata'; do
+            if runuser -u "#$_auid_f3" -- \
+                env XDG_RUNTIME_DIR="/run/user/$_auid_f3" \
+                    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid_f3/bus" \
+                gsettings set org.gnome.desktop.interface "${_f3_par%%|*}" "${_f3_par#*|}" \
+                >/dev/null 2>&1; then
+                _gs_ok=$((_gs_ok + 1))
+            else
+                _gs_ru=1
+            fi
+        done
+        if [ "$_gs_ru" = 0 ]; then
+            tlog "escuro F3: o §10 vestiu NO DCONF do uid $_auid_f3 AGORA (as QUATRO chaves — o bus vivo da sessão logada; o libadwaita escuro sem relogin)"
+        elif [ "$_gs_ok" -gt 0 ]; then
+            tlog "escuro F3: $_gs_ok/4 chaves do §10 vestiram no dconf do uid $_auid_f3 — a recusa parcial é nomeada (o §10 do autostart cobre o resto no próximo login)"
         else
             tlog "escuro F3: o bus do uid $_auid_f3 existe mas o gsettings recusou — o §10 do autostart cobre o próximo login (o heal F2 garantiu o bloco)"
         fi
@@ -3052,7 +3067,7 @@ for _hdir_f3 in /home/*; do
         tlog "escuro F3: sem socket D-Bus do uid $_auid_f3 (sem sessão logada) — o §10 do autostart cobre o próximo login"
     fi
 done
-unset _hdir_f3 _auid_f3
+unset _hdir_f3 _auid_f3 _f3_par _gs_ok _gs_ru
 
 # ── 1.0-93 → 1.0-108 — O DEBLOAT DOS RIGS VIVOS (a ordem do dono):
 #      waybar e gpsd saem quando nenhum pacote depende deles (a consulta

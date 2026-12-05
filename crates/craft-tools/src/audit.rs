@@ -688,9 +688,14 @@ pub fn resolve_exec(
         }
     }
     // os fósseis históricos NUNCA voltam como Execute (a mordaça da casa)
-    const FOSSEIS: [&str; 11] = [
+    // F26 — O CRAFT-LOGOUT SAI DA LISTA: ele é o ENCERRAR ORDEIRO VIVO da
+    // casa (1.0-108 etapa 2-d — o orquestrador cai primeiro, as
+    // superfícies, os agentes e SÓ ENTÃO o labwc --exit); o fóssil de
+    // E143 era o MENU fuzzel craft-power (o binário morreu junto) — o
+    // wrapper ordeiro segue dono do "Encerrar sessão" do menu.xml
+    const FOSSEIS: [&str; 10] = [
         "craft-drawer", "craft-bars", "craft-connect", "craft-menu",
-        "craft-player", "craft-power", "craft-logout", "craft-audio-route",
+        "craft-player", "craft-power", "craft-audio-route",
         "craft-dock-gui", "craft-pin-pick", "craft-toplevel",
     ];
     for arq in [menu, rc] {
@@ -747,11 +752,110 @@ fn comandos_execute(texto: &str) -> Vec<String> {
     comandos
 }
 
+/// F26 — A CHECAGEM CRUZADA ShowMenu × menu-id: TODO
+/// `<action name="ShowMenu" menu="X">` (do rc.xml OU do próprio menu.xml)
+/// tem de apontar para um `<menu id="X">` DEFINIDO no menu.xml — o labwc
+/// grita 'no menu with id' no arranque e a tecla morre CALADA (a perícia
+/// do dump-forense 1.0-145: o W-Escape apontava para um elite-sessao que
+/// a reescrita F7 nunca definiu; o 'VÁLIDO' de sintaxe mentia para os
+/// DOIS arquivos separados). Devolve (total de refs checadas, réus
+/// nomeados); réus vazios = o cruzamento casa.
+pub fn menus_cruzam(menu_xml: &str, rc_xml: &str) -> (usize, Vec<String>) {
+    use quick_xml::events::Event;
+    // FASE 1 — os ids definidos em QUALQUER nível do menu.xml (a única
+    // casa de definições do labwc; coletados INTEIROS antes de qualquer
+    // julgamento — a referência pode preceder a definição no documento)
+    let mut ids: Vec<String> = Vec::new();
+    {
+        let mut leitor = quick_xml::Reader::from_str(menu_xml);
+        let mut buf = Vec::new();
+        loop {
+            match leitor.read_event_into(&mut buf) {
+                Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
+                    if e.name().as_ref() == b"menu" {
+                        for a in e.attributes().flatten() {
+                            if a.key.as_ref() == b"id" {
+                                let id = String::from_utf8_lossy(&a.value).into_owned();
+                                if !id.is_empty() && !ids.contains(&id) {
+                                    ids.push(id);
+                                }
+                            }
+                        }
+                    }
+                }
+                Ok(Event::Eof) => break,
+                Err(_) => break, // XML quebrado: o juízo xml_ok acusa antes
+                _ => {}
+            }
+            buf.clear();
+        }
+    }
+    // FASE 2 — TODO ShowMenu dos DOIS arquivos aponta para um id da fase 1
+    let mut total = 0usize;
+    let mut reus: Vec<String> = Vec::new();
+    for (nome, texto) in [("menu.xml", menu_xml), ("rc.xml", rc_xml)] {
+        let mut leitor = quick_xml::Reader::from_str(texto);
+        let mut buf = Vec::new();
+        loop {
+            match leitor.read_event_into(&mut buf) {
+                Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
+                    if e.name().as_ref() == b"action" {
+                        let mut acao = String::new();
+                        let mut alvo = String::new();
+                        for a in e.attributes().flatten() {
+                            if a.key.as_ref() == b"name" {
+                                acao = String::from_utf8_lossy(&a.value).into_owned();
+                            } else if a.key.as_ref() == b"menu" {
+                                alvo = String::from_utf8_lossy(&a.value).into_owned();
+                            }
+                        }
+                        if acao == "ShowMenu" && !alvo.is_empty() {
+                            total += 1;
+                            if !ids.contains(&alvo) {
+                                reus.push(format!(
+                                    "{nome}: ShowMenu → '{alvo}' sem <menu id> definido no menu.xml (tecla morta — o labwc grita 'no menu with id')"
+                                ));
+                            }
+                        }
+                    }
+                }
+                Ok(Event::Eof) => break,
+                Err(_) => break, // XML quebrado: o juízo xml_ok acusa antes
+                _ => {}
+            }
+            buf.clear();
+        }
+    }
+    (total, reus)
+}
+
 // ── o molde dos testes do núcleo (a lei do degrau: std-only) ─────────────
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn menus_cruzam_acusa_a_tecla_morta_e_aprova_o_cruzado() {
+        let menu = "<openbox_menu><menu id=\"root-menu\" label=\"R\">\
+<menu id=\"elite-sessao\" label=\"S\">\
+<item label=\"Sair\"><action name=\"Execute\" command=\"craft-logout\" /></item>\
+</menu></menu></openbox_menu>";
+        let rc = "<labwc_config><keyboard>\
+<keybind key=\"W-Escape\"><action name=\"ShowMenu\" menu=\"elite-sessao\" /></keybind>\
+<keybind key=\"W-space\"><action name=\"ShowMenu\" menu=\"root-menu\" /></keybind>\
+</keyboard></labwc_config>";
+        let (total, reus) = menus_cruzam(menu, rc);
+        assert_eq!(total, 2);
+        assert!(reus.is_empty(), "cruzamento limpo: {reus:?}");
+        // a regressão F7 do dump-forense: o menu NÃO define elite-sessao
+        let fossil = "<openbox_menu><menu id=\"root-menu\" label=\"R\"></menu></openbox_menu>";
+        let (total_f, reus_f) = menus_cruzam(fossil, rc);
+        assert_eq!(total_f, 2);
+        assert_eq!(reus_f.len(), 1, "só o elite-sessao é réu: {reus_f:?}");
+        assert!(reus_f[0].contains("elite-sessao"), "o réu nomeia o alvo: {}", reus_f[0]);
+        assert!(reus_f[0].contains("rc.xml"), "o réu nomeia o arquivo: {}", reus_f[0]);
+    }
 
     #[test]
     fn xml_bem_formado_julga_os_dois_lados() {

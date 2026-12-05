@@ -17,6 +17,7 @@
 //   craft-audit binds-osd <rc.xml>                   — as 5 reescritas E74
 //   craft-audit exec-resolve <menu> <rc> <bindir> <packages> <build.sh>
 //   craft-audit menu-labels <menu.xml>               — os rótulos na ordem (o teto E136 = 20 da F4)
+//   craft-audit menu-xcheck <menu.xml> <rc.xml>      — TODO ShowMenu tem <menu id> (F26)
 //
 // Contratos de saída (a suíte e os scripts da casa leem ESTES códigos):
 //   xml/menu/ini/yaml/hello  → 0 válido · 1 inválido
@@ -43,7 +44,9 @@ fn uso() -> String {
   binds-osd <rc.xml>        as 5 reescritas E74 (swayosd com fallback)
   exec-resolve <menu> <rc> <bindir> <packages.add> <build.sh>
                            TODO Execute aponta para binário real
-  menu-labels <menu.xml>   os rótulos na ordem (o teto E136 = 20 da F4)"
+  menu-labels <menu.xml>   os rótulos na ordem (o teto E136 = 20 da F4)
+  menu-xcheck <menu.xml> <rc.xml>
+                           TODO ShowMenu aponta para <menu id> definido"
         .to_string()
 }
 
@@ -69,6 +72,7 @@ fn main() {
         "binds-osd" => cmd_binds_osd(&resto),
         "exec-resolve" => cmd_exec_resolve(&resto),
         "menu-labels" => cmd_menu_labels(&resto),
+        "menu-xcheck" => cmd_menu_xcheck(&resto),
         _ => {
             eprintln!("verbo desconhecido: {verbo}");
             eprintln!("{}", uso());
@@ -234,6 +238,34 @@ fn cmd_binds_osd(args: &[String]) -> i32 {
     }
     println!("E74: {n}/5 binds reescritos");
     0
+}
+
+// F26 — o cruzamento ShowMenu × menu-id (a tecla morta do dump-forense:
+// stdout "SHOWMENUS=n" + CLEAN/réus · 0 limpo · 1 réu)
+fn cmd_menu_xcheck(args: &[String]) -> i32 {
+    if args.len() != 2 {
+        eprintln!("uso: menu-xcheck <menu.xml> <rc.xml>");
+        return 2;
+    }
+    let Ok(menu) = std::fs::read_to_string(&args[0]) else {
+        eprintln!("{}: ilegível/ausente", args[0]);
+        return 1;
+    };
+    let Ok(rc) = std::fs::read_to_string(&args[1]) else {
+        eprintln!("{}: ilegível/ausente", args[1]);
+        return 1;
+    };
+    let (total, reus) = craft_tools::audit::menus_cruzam(&menu, &rc);
+    println!("SHOWMENUS={total}");
+    if reus.is_empty() {
+        println!("CLEAN");
+        0
+    } else {
+        for r in &reus {
+            println!("{r}");
+        }
+        1
+    }
 }
 
 fn cmd_exec_resolve(args: &[String]) -> i32 {
