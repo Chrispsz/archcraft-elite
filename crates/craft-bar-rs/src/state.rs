@@ -1135,7 +1135,10 @@ mod tests {
         assert_eq!(pill.texto, "Need 2 — Pinegrove");
         assert_eq!(pill.icone, "media-playback-pause-symbolic");
         assert!(!pill.pausado);
-        assert_eq!(pill.tooltip, "Need 2 — Pinegrove\nFirefox · Tocando\nClique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela");
+        assert_eq!(
+            pill.tooltip,
+            "Need 2 — Pinegrove\nFirefox · Tocando\nClique: Play/Pause · Scroll: Faixa · Dir.: focar a janela do player"
+        );
         // o PAUSADO veste o ▶ e a meia-luz
         let pill2 = media_pill(&midia(MediaStatus::Paused, "Need 2", "Pinegrove")).unwrap();
         assert_eq!(pill2.icone, "media-playback-start-symbolic");

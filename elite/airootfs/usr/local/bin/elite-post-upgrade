@@ -3793,7 +3793,7 @@ if command -v flatpak >/dev/null 2>&1; then
         [ -d "$_f27_h3" ] || continue
         _f27_uid3="$(stat -c %u "$_f27_h3" 2>/dev/null || echo 0)"
         case "$_f27_uid3" in ''|0|*[!0-9]*) continue ;; esac
-        [ "_f27_uid3" -ge 1000 ] || continue
+        [ "$_f27_uid3" -ge 1000 ] || continue
         runuser -u "#$_f27_uid3" -- flatpak override --user --env=GTK_THEME=Adwaita-dark \
             >/dev/null 2>&1 \
             && tlog "F27: flatpak do uid $_f27_uid3 vestiu o GTK_THEME=Adwaita-dark (override --user idempotente)" || true

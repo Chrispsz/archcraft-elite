@@ -1140,7 +1140,7 @@ fn build(app: &gtk::Application) {
                     (s.wifi.as_ref().map(|w| w.powered), cli)
                 };
                 std::thread::spawn(move || {
-                    let on = crate::state::alvo_radio(radio);
+                    let on = alvo_radio(radio);
                     match cli.as_ref().map(|c| c.send_req(elite_core::BusReq::WifiRadio { on })) {
                         Some(Some(_)) => toast_rede(if on {
                             "Rádio Wi-Fi ligando…"
@@ -1257,7 +1257,7 @@ fn build(app: &gtk::Application) {
         // F27 — o tooltip nasce com o ESTADO VIVO (o belt de 30s veste a
         // cada rodada — o dono LÊ o estado no ponteiro antes do clique)
         if let Some((cap, car)) = le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0")) {
-            btn_bat.set_tooltip_text(Some(&state::tooltip_bateria(cap, car)));
+            btn_bat.set_tooltip_text(Some(&tooltip_bateria(cap, car)));
         } else {
             btn_bat.set_tooltip_text(Some("Bateria — clique: o resumo falado"));
         }
@@ -1441,7 +1441,7 @@ fn build(app: &gtk::Application) {
                 // F27 — o tooltip da bateria veste o estado da rodada (o
                 // percentual e o carregando no ponteiro — a MESMA foto
                 // do ícone, sem esperar o clique do resumo falado)
-                btn.set_tooltip_text(Some(&state::tooltip_bateria(cap, carregando)));
+                btn.set_tooltip_text(Some(&tooltip_bateria(cap, carregando)));
             }
             glib::ControlFlow::Continue
         });

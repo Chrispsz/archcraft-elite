@@ -1343,7 +1343,7 @@ file_hasnt "bar: o botão avulso ⏭ de era MORREU (o pill único reina — zero
 file_hasnt "css: a pele do assento avulso de era sai da folha mestra" "crates/elite-core/assets/theme.css" '#nextbtn {'
 file_has "bar: o scroll do pill com o DEBOUNCE (a diretriz: sem salto duplo — E195-b T2 veste os 300ms da simetria)" "crates/craft-bar-rs/src/ui.rs" 'from_millis(300)'
 file_has "bar: o nome AMIGÁVEL do app (org.mpris...brave.instance15578 → 'Brave')" "crates/craft-bar-rs/src/state.rs" 'fn nome_amigavel'
-file_has "bar: o tooltip com a LEGENDA DOS GESTOS (a diretriz §2.2.5)" "crates/craft-bar-rs/src/state.rs" 'Clique: Play/Pause · Scroll: Faixa · Dir.: Abrir janela'
+file_has "bar F27: o tooltip com a LEGENDA DOS GESTOS (§2.2.5 — o direito promete o foco da janela do player)" "crates/craft-bar-rs/src/state.rs" 'Clique: Play/Pause · Scroll: Faixa · Dir.: focar a janela do player'
 file_hasnt "bar: o tooltip NUNCA fala o nome técnico do bus (o org.mpris morre)" "crates/craft-bar-rs/src/state.rs" 'org.mpris.MediaPlayer2.brave.instance15578 (pausado)'
 # F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "daemon: o MERGE com o cache da faixa (a cura do ícone travado — o sinal parcial)" [crates/elite-daemon/src/mpris.rs: fn funde_track]
 # F25 (1.0-145) — O CONTRATO DE ERA MORREU COM A REESCRITA DO mpris.rs (o contrato vivo está no bloco F25 do fim do arquivo): "daemon: o FILTRO dos títulos genéricos da diretriz (WhatsApp/Audio/Voice message)" [crates/elite-daemon/src/mpris.rs: mensagem de voz]
@@ -2262,7 +2262,7 @@ file_has "bar F4→F5: o tooltip do jogo nasce do NÚCLEO PURO (tooltip_jogo com
 file_has "bar F4→F5: o fio GameMode veste a classe on e o tooltip com o perfil vivo" "crates/craft-bar-rs/src/ui.rs" 'veste_tooltip(&s.btn_game, &tooltip_jogo(ativa, perfil))'
 file_has "bar F4: a folha mestra acende o ASSENTO inteiro do gamebtn.on" "crates/elite-core/assets/theme.css" '#barbox #gamebtn.on {'
 file_has "bar F4→F5: o daemon PUBLICA o GameMode após o verbo (o cinto do estado — agora no game.rs)" "crates/elite-daemon/src/game.rs" 'pub_bus(&BusMsg::GameMode'
-file_has "bar F4→F24: o alvo do direito nasce do NÚCLEO PURO (alvo_radio — o Powered REAL lido do quadro)" "crates/craft-bar-rs/src/ui.rs" 'let on = crate::state::alvo_radio(radio);'
+file_has "bar F4→F27: o alvo do direito nasce do NÚCLEO PURO (alvo_radio — o Powered REAL lido do quadro, o nome IMPORTADO cala o aviso de import morto)" "crates/craft-bar-rs/src/ui.rs" 'let on = alvo_radio(radio);'
 file_has "bar F4→F24: o efeito do direito volta PELO FIO (o PropertiesChanged do ouvidor publica a foto nova — o censo do set_radio veste na hora)" "crates/elite-daemon/src/network.rs" 'pub fn set_radio'
 file_has "bar F4→F24: o direito do wifi veste o Powered pelo VERBO do bus (o daemon fala o D-Bus do iwd)" "crates/craft-bar-rs/src/ui.rs" 'BusReq::WifiRadio { on }'
 file_has "bar F24: o Msg::Rede carrega a FOTO DO RÁDIO no quadro (WifiEstado — Powered/conectado/SSID, o ícone do meio lê DELA)" "crates/craft-bar-rs/src/ui.rs" 'Option<elite_core::WifiEstado>'
@@ -3463,7 +3463,7 @@ file_has "posup F27: o flatpak veste o GTK_THEME do tema NATIVO (override --user
 #     bluetooth com scroll, player com o foco da janela)
 file_has "bar F27: o tooltip da bateria com o ESTADO (a pureza na state — a porta dos testes)" "crates/craft-bar-rs/src/state.rs" 'pub fn tooltip_bateria'
 file_has "bar F27: o tooltip do bluetooth ligado fala o SCROLL de sempre (o dinâmico herdou a dívida)" "crates/craft-bar-rs/src/ui.rs" 'desligar · scroll: conectar o último pareado'
-file_has "bar F27: o belt veste o tooltip da bateria a cada rodada" "crates/craft-bar-rs/src/ui.rs" 'state::tooltip_bateria(cap, carregando)'
+file_has "bar F27: o belt veste o tooltip da bateria a cada rodada (o nome IMPORTADO — o módulo é irmão no crate, state:: não resolve)" "crates/craft-bar-rs/src/ui.rs" 'btn.set_tooltip_text(Some(&tooltip_bateria(cap, carregando)))'
 file_has "bar F27: o tooltip do player promete o foco da janela (a escada do título)" "crates/craft-bar-rs/src/state.rs" 'Dir.: focar a janela do player'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
