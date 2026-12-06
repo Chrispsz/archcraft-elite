@@ -84,7 +84,11 @@ use std::path::PathBuf;
 
 /// E132 — a versão do corpo Rust (o corpo Python v2.10.x foi APOSENTADO
 /// pela E134: esta é a ÚNICA dock da casa).
-pub const VERSION: &str = "0.1.0";
+/// F28 (1.0-148) — O CARIMBO NASCE DO CARGO (env!: a compilação veste a
+/// versão REAL do pacote — o log de arranque jurava "0.1.0" enquanto o
+/// pacote vestia 1.0-147: o mesmo carimbo que o craft-dump usa desde a
+/// era; o bump mora no Cargo.toml da dose, JUNTO do pkgrel do build).
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Um pin do dock-pins: o desktop-id (coluna 1) e o hint de app_id
 /// opcional (coluna 2 — para apps que se apresentam com um id que nem
@@ -397,8 +401,12 @@ pub fn slot_mais_proximo(centros: &[(usize, f64)], x: f64, atual: usize) -> Opti
     (melhor != atual).then_some(melhor)
 }
 
-/// F5 — A ESCRITA ATÔMICA da ordem nova (tmp+rename no MESMO dir — a
-/// energia cortada nunca deixa meio papel). Devolve true se vestiu.
+/// F5 → F28 (1.0-148) — A ESCRITA ATÔMICA da ordem nova: o
+/// `elite_core::persist::write_atomic` da fundação (tmp+FSYNC+rename
+/// no MESMO dir + a GUARDA DE SEQUÊNCIA T5 — o rename de era sem fsync
+/// podia vestir o papel NO CACHE antes do disco: energia cortada no
+/// meio deixava o dock-pins MEIO VESTIDO no reboot). Devolve true se
+/// vestiu.
 #[cfg(any(test, feature = "gui"))]
 pub fn pins_reordena(ids: &[String]) -> bool {
     let path = pins_path();
@@ -408,8 +416,7 @@ pub fn pins_reordena(ids: &[String]) -> bool {
     let Some(out) = reordena_linhas(&txt, ids) else {
         return false;
     };
-    let tmp = path.with_extension("elite-tmp");
-    std::fs::write(&tmp, out.as_bytes()).is_ok() && std::fs::rename(&tmp, &path).is_ok()
+    elite_core::persist::write_atomic(&path, out.as_bytes()).is_ok()
 }
 
 #[cfg(test)]

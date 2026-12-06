@@ -58,8 +58,7 @@ static ULTIMA: Mutex<Option<HashMap<PathBuf, u64>>> = Mutex::new(None);
 fn reserva(path: &Path) -> u64 {
     let n = SEQUENCIA.fetch_add(1, Ordering::SeqCst);
     ULTIMA
-        .lock()
-        .unwrap()
+        .lock().unwrap_or_else(|e| e.into_inner())
         .get_or_insert_with(HashMap::new)
         .insert(path.to_path_buf(), n);
     n
@@ -90,7 +89,7 @@ fn write_atomic_seq(path: &Path, bytes: &[u8], minha: u64) -> std::io::Result<()
     // escrita daqui é ATRASADA (a mais nova vence) e é DESCARTADA com
     // o tmp fora do chão (o estado novo nunca é enterrado pelo velho)
     let superseded = {
-        let ultima = ULTIMA.lock().unwrap();
+        let ultima = ULTIMA.lock().unwrap_or_else(|e| e.into_inner());
         match ultima.as_ref().and_then(|m| m.get(path)) {
             Some(&n) => n != minha,
             None => false,

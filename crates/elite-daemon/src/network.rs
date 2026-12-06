@@ -52,7 +52,7 @@ static NET: std::sync::Mutex<Option<NetworkState>> = std::sync::Mutex::new(None)
 
 /// o estado para o snapshot de boas-vindas (None = rede ausente/calada).
 pub fn estado() -> Option<NetworkState> {
-    NET.lock().unwrap().clone()
+    NET.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// O TIPO do link pelo NOME da interface (a classificação de kernel:
@@ -187,7 +187,7 @@ fn non_empty(s: &str) -> Option<String> {
 
 /// publica o estado no bus (e guarda para o snapshot da boas-vindas).
 fn publica(st: NetworkState) {
-    *NET.lock().unwrap() = Some(st.clone());
+    *NET.lock().unwrap_or_else(|e| e.into_inner()) = Some(st.clone());
     crate::nucleo::pub_bus(&BusMsg::Network(st));
 }
 
@@ -377,7 +377,7 @@ fn ouve(remetente: &str) {
             // networkd é o DHCP vestindo — nenhum filtro de membro:
             // censo completo, o idempotente publica SÓ a mudança)
             if let Some(nova) = censo(&c) {
-                let mudou = *NET.lock().unwrap() != Some(nova.clone());
+                let mudou = *NET.lock().unwrap_or_else(|e| e.into_inner()) != Some(nova.clone());
                 if mudou {
                     publica(nova);
                 }

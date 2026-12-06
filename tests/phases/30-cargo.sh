@@ -12,6 +12,18 @@ echo "  ── FASE 3 · NÚCLEO RUST — os contratos do elite-core e da famíl
 # o PATH da casa pode carregar a toolchain fora do PATH padrão
 export PATH="$HOME/.cargo/bin:$PATH"
 
+# F28 (1.0-148) — O JUIZ DE ZEROS .unwrap(): a REGRA ZERO da missão —
+# caminhos falíveis de runtime (timers, D-Bus, IPC, I/O, mutexes) não
+# vestem .unwrap()/.expect(); o awk descasca o #[cfg(test)] e o carimbo
+# de invariante decide os .expect( que ficam. O juiz é STD puro — corre
+# MESMO sem cargo (o contrato é do FONTE, não da toolchain).
+if bash "$REPO/tests/lib/sem_unwrap.sh" >/tmp/elite-sem-unwrap.out 2>&1; then
+    t_ok "juiz F28: zero .unwrap()/.expect() em runtime (o SIGABRT de 20:15:33 não tem onde nascer)"
+else
+    t_fail "juiz F28: zero .unwrap()/.expect() em runtime" \
+        "$(head -4 /tmp/elite-sem-unwrap.out | tr '\n' ' ')"
+fi
+
 if ! command -v cargo >/dev/null 2>&1; then
     t_skip "cargo test --workspace (os 90+ contratos do núcleo)" \
         "toolchain rust ausente — o juízo de compilação é o Canal do CI (L6)"
@@ -42,6 +54,24 @@ if [ "$warnings" = "0" ]; then
     t_ok "cargo test build: zero avisos no núcleo"
 else
     t_fail "cargo test build: zero avisos no núcleo" "$warnings aviso(s)"
+fi
+
+# F28 (1.0-148) — O CLIPPY COMO GATE (a ordem da missão: cargo clippy
+# --workspace -- -D warnings): roda com as features de sempre da suíte
+# (no-default-features — a gui é o juízo do Canal, lei L6); clippy
+# ausente no ambiente é t_skip HONESTO (o container da suíte instala).
+if cargo clippy --version >/dev/null 2>&1; then
+    clippy_out="$(timeout 420 cargo clippy --workspace --no-default-features -- -D warnings 2>&1)"
+    clippy_rc=$?
+    if [ $clippy_rc -eq 0 ]; then
+        t_ok "cargo clippy --workspace -- -D warnings: limpo (o Canal assina embaixo)"
+    else
+        t_fail "cargo clippy --workspace -- -D warnings" \
+            "$(printf '%s\n' "$clippy_out" | grep -E '^error' | head -3 | tr '\n' ' ')"
+    fi
+else
+    t_skip "cargo clippy --workspace -- -D warnings" \
+        "clippy ausente no ambiente — o Canal do CI veste o juízo (L6)"
 fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase30.txt"

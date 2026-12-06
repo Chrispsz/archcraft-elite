@@ -140,6 +140,32 @@ while [ "$i" -lt 15 ] && ! alive; do
     i=$((i + 1))
 done
 if ! alive; then
+    # F28 (1.0-148) — A CORRIDA DO PARTO CONGELADO (a prova do
+    # idle.log 20:29:43: o spawn do lock às 20:29:43 disputou o parto
+    # com o suspend/DPMS — o rice e a auditoria de flags do craft-lock
+    # custam segundos, o sono congelou a vigília NO MEIO da espera e o
+    # hyprlock só mapeou DEPOIS; o braço de era desarmava calado e o
+    # ciclo de sono seguinte ficava ÓRFÃO de vigia). O JUÍZO é do
+    # relógio: o sleep conta em CLOCK_MONOTONIC (PARA no suspend), o
+    # relógio de parede segue andando — parede MUITO maior que os 15s
+    # esperados = fomos CONGELADOS: o parto competiu com o sono e a
+    # espera é PAPEL VELHO. A segunda janela de 15s (pós-resume, o
+    # sistema desperto e de pé) dá ao lock a chance HONESTA de mapear —
+    # o braço só desarma de verdade quando o lock não nasceu nem com o
+    # mundo girando.
+    _parede_agora="$(date +%s)"
+    _delta_parede=$(( _parede_agora - nascimento ))
+    if [ "$_delta_parede" -gt 25 ]; then
+        vlog "VIGÍLIA: a espera do parto atravessou um CONGELAMENTO (parede ${_delta_parede}s >> 15s monotônicos — o nascimento do lock competiu com suspend/DPMS; segunda janela de 15s pós-resume — F28)"
+        i=0
+        while [ "$i" -lt 15 ] && ! alive; do
+            sleep 1 9>&- 2>/dev/null || sleep 1
+            i=$((i + 1))
+        done
+    fi
+    unset _parede_agora _delta_parede
+fi
+if ! alive; then
     vlog "VIGÍLIA: lock não nasceu em 15s — braço desarmado (réu: o lock não mapeou)"
     # E77 — braço desarmado não segura o ciclo: um portão fechado aqui é
     # prisão perpétua do suspend (o lock morreu antes de nascer — evento

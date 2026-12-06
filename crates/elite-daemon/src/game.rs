@@ -51,6 +51,16 @@ static PENDENTE: Mutex<Option<String>> = Mutex::new(None);
 /// 400ms seguintes — a fila de cliques vira UM verbo raiz).
 static VIGIA: AtomicBool = AtomicBool::new(false);
 
+/// F28 (1.0-148) — A CONTAGEM DAS FUSÕES (a prova do log honesto: o
+/// "debounce de 400ms fundiu os cliques da janela" de era era UMA
+/// FRASE FIXA impressa DEPOIS de cada pkexec — ela "provava" fusão que
+/// NUNCA aconteceu (a janela de 400ms funde pedidos COLADOS, não a
+/// rajada espaçada de 2s do dossiê: 4 pedidos espaçados nasciam 4
+/// pkexec, CADA UM logando "fundiu" sem fundir NADA). Agora o contador
+/// nomeia a verdade: cada pedido SUPERSEDED na fila soma 1, o log diz
+/// QUANTOS fundiu de verdade — ou cala a palavra "fundiu").
+static FUNDIDOS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 /// F23 — O DEBOUNCE DA CASA (a porta dos testes): 400ms — a janela que
 /// funde os cliques rápidos do power/game da barra num ÚNICO pkexec
 /// (a evidência: 3 invocações em 3s de um gesto; o polkit e o journal
@@ -143,7 +153,7 @@ pub fn verbo(cmd: GameCmd) -> bool {
 /// jogo ATIVO o plano segue performance (o perfil fica GUARDADO e veste
 /// no desligar — o pedido nunca é perdido, só adiado pelo contrato).
 pub fn perfil(to: PowerProfile) -> bool {
-    *PERFIL.lock().unwrap() = to;
+    *PERFIL.lock().unwrap_or_else(|e| e.into_inner()) = to;
     aplica();
     publica();
     true
@@ -158,7 +168,7 @@ pub fn estado() -> GameModeState {
     let ativo = ATIVO.load(Ordering::SeqCst);
     GameModeState {
         active: ativo,
-        profile: *PERFIL.lock().unwrap(),
+        profile: *PERFIL.lock().unwrap_or_else(|e| e.into_inner()),
     }
 }
 
@@ -168,7 +178,31 @@ pub fn publica() {
     pub_bus(&BusMsg::GameMode(estado()));
 }
 
+/// F28 (1.0-148) — O JUÍZO PURO DA IDEMPOTÊNCIA (a porta dos testes):
+/// o verbo repetido — o alvo É o estado corrente — é ECO, nunca spawn.
+/// A rajada do dossiê (4× `pkexec elite-power modo jogo` em 2s às
+/// 20:27 do dump) nasceu de pedidos On que chegavam com o jogo JÁ
+/// ATIVO: o define de era vestia TODOS (4 enfileiramentos, 4 polkit);
+/// com o juízo, o PRIMEIRO veste e os ecos são silêncio com voz.
+pub fn verbo_veste_spawn(alvo: bool, corrente: bool) -> bool {
+    alvo != corrente
+}
+
 fn define(on: bool) -> bool {
+    // F28 — A IDEMPOTÊNCIA ANTES DE QUALQUER EFEITO (o debounce de era
+    // corria DEPOIS do spawn: a janela de 400ms fundia só os pedidos
+    // COLADOS; a rajada espaçada de 20:27 passava INTEIRA — cada On
+    // nascia um pkexec com o jogo já ativo). O alvo == corrente é eco:
+    // ZERO inhibitor, ZERO pkexec — o estado re-publica (a barra lê a
+    // verdade) e o log nomeia o eco
+    let corrente = ATIVO.load(Ordering::SeqCst);
+    if !verbo_veste_spawn(on, corrente) {
+        eprintln!(
+            "elite-daemon: verbo de jogo repetido (alvo já é o estado corrente) — ECO sem spawn (F28: o modo é manual e idempotente)"
+        );
+        publica();
+        return true;
+    }
     ATIVO.store(on, Ordering::SeqCst);
     inibe(on);
     aplica();
@@ -194,10 +228,19 @@ fn define(on: bool) -> bool {
 /// diferente — só pagou o polkit três vezes).
 fn aplica() {
     let ativo = ATIVO.load(Ordering::SeqCst);
-    let perfil = *PERFIL.lock().unwrap();
+    let perfil = *PERFIL.lock().unwrap_or_else(|e| e.into_inner());
     let (gov, dpm) = plano_de_forca(ativo, perfil);
     let modo = modo_do_plano(ativo, perfil);
-    *PENDENTE.lock().unwrap() = Some(modo.to_string());
+    // F28 — a contagem honesta: superseder um pedido NA FILA é a
+    // ÚNICA fusão de verdade (a janela de 400ms absorve o que chegou
+    // colado; a frase de era narrava fusão que nunca aconteceu)
+    {
+        let mut fila = PENDENTE.lock().unwrap_or_else(|e| e.into_inner());
+        if fila.is_some() {
+            FUNDIDOS.fetch_add(1, Ordering::SeqCst);
+        }
+        *fila = Some(modo.to_string());
+    }
     if VIGIA.swap(true, Ordering::SeqCst) {
         return; // a vigia de sempre já está de plantão: o ÚLTIMO pedido veste
     }
@@ -205,17 +248,27 @@ fn aplica() {
         .name("elite-jogo-aplica".into())
         .spawn(move || loop {
             std::thread::sleep(std::time::Duration::from_millis(DEBOUNCE_MS));
-            let pedido = PENDENTE.lock().unwrap().take();
+            let pedido = PENDENTE.lock().unwrap_or_else(|e| e.into_inner()).take();
             let Some(modo) = pedido else {
                 // a fila esvaziou: a bandeira desce com o re-check — um
                 // pedido pode ter chegado ENTRE o take e a baixada (a
                 // corrida de µs não existe para o dono, a honestidade sim)
                 VIGIA.store(false, Ordering::SeqCst);
-                if PENDENTE.lock().unwrap().is_some() && !VIGIA.swap(true, Ordering::SeqCst) {
+                if PENDENTE.lock().unwrap_or_else(|e| e.into_inner()).is_some() && !VIGIA.swap(true, Ordering::SeqCst) {
                     continue; // chegou no vão: a MESMA vigia segue
                 }
                 break;
             };
+            // F28 — a fusão com NÚMERO (a prova do dossiê: a frase de
+            // era narrava "fundiu" DEPOIS de cada pkexec sem fundir
+            // nada — o pedido espaçado de 2s passava inteiro; aqui só
+            // fala quem fundiu DE VERDADE, e diz quantos)
+            let fundiu = FUNDIDOS.swap(0, Ordering::SeqCst);
+            if fundiu > 0 {
+                eprintln!(
+                    "elite-daemon: debounce fundiu {fundiu} pedido(s) na janela de {DEBOUNCE_MS}ms (o ÚLTIMO modo veste — F28 conta a verdade)"
+                );
+            }
             roda_pkexec(&modo, gov, dpm);
             // a volta do giro: se um pedido NOVO entrou durante a
             // execução, a próxima janela o veste (a vigia segue de plantão)
@@ -253,7 +306,7 @@ fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
     match saida {
         Ok(o) if o.status.success() => {
             eprintln!(
-                "elite-daemon: jogo/perfil aplicado — modo {modo} (CPU {gov} · GPU {dpm} — o sysfs multi-hardware vestiu; debounce de {DEBOUNCE_MS}ms fundiu os cliques da janela)"
+                "elite-daemon: jogo/perfil aplicado — modo {modo} (CPU {gov} · GPU {dpm} — o sysfs multi-hardware vestiu)"
             );
         }
         Ok(o) => {
@@ -285,20 +338,20 @@ fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
 fn inibe(on: bool) {
     if !on {
         // o drop do OwnedFd fecha o fd — o inibidor cai no mesmo gesto
-        *INIBIDOR.lock().unwrap() = None;
+        *INIBIDOR.lock().unwrap_or_else(|e| e.into_inner()) = None;
         return;
     }
-    if INIBIDOR.lock().unwrap().is_some() {
+    if INIBIDOR.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
         return; // já segurado — o verbo repetido não empilha fds
     }
     // F8 — o cinto serializa as aquisições; o D-Bus corre FORA do
     // INIBIDOR (o solta do sono nunca espera o barramento)
-    let _cinto = AQUISICAO.lock().unwrap();
-    if INIBIDOR.lock().unwrap().is_some() {
+    let _cinto = AQUISICAO.lock().unwrap_or_else(|e| e.into_inner());
+    if INIBIDOR.lock().unwrap_or_else(|e| e.into_inner()).is_some() {
         return; // o primeiro da fila vestiu — o eco sai calado
     }
     if let Some(fd) = pede_inibidor() {
-        *INIBIDOR.lock().unwrap() = Some(fd);
+        *INIBIDOR.lock().unwrap_or_else(|e| e.into_inner()) = Some(fd);
         eprintln!("elite-daemon: inibidor logind (idle:sleep · block) segurado pelo jogo");
     }
 }
@@ -341,7 +394,7 @@ fn pede_inibidor() -> Option<zbus::zvariant::OwnedFd> {
 /// vigília pelo tempo do sono; SEM este solta o `Suspend` do login1
 /// RECUSA (inibidor block) e o sono de era não descia com o jogo vivo.
 pub fn solta_temporario() {
-    let mut guarda = INIBIDOR.lock().unwrap();
+    let mut guarda = INIBIDOR.lock().unwrap_or_else(|e| e.into_inner());
     // o drop do OwnedFd fecha o fd — o inibidor cai no mesmo gesto
     *guarda = None;
 }
@@ -401,6 +454,17 @@ mod tests {
         // da barra (3 pkexec de era → 1 de verdade); a janela nunca é
         // tão longa que o clique ISOLADO do dono espere pelo sysfs
         assert_eq!(DEBOUNCE_MS, 400);
+    }
+
+    #[test]
+    fn f28_o_verbo_repetido_e_eco_nunca_spawn() {
+        // a rajada do dossiê-unificado (20:27: 4× `pkexec elite-power
+        // modo jogo` em 2s com o jogo JÁ ativo): o alvo == corrente é
+        // eco — o juízo puro nega o spawn para TODOS os ecos
+        assert!(verbo_veste_spawn(true, false), "o PRIMEIRO On veste");
+        assert!(!verbo_veste_spawn(true, true), "o On repetido é eco (zero pkexec)");
+        assert!(verbo_veste_spawn(false, true), "o primeiro Off veste");
+        assert!(!verbo_veste_spawn(false, false), "o Off repetido é eco");
     }
 
     #[test]

@@ -410,6 +410,7 @@ pub fn brave_bg_patch(caminho: &Path) -> u8 {
     }
     let bm = doc
         .as_object_mut()
+        // invariante de compilação (juiz F28: julgado objeto acima)
         .expect("julgado objeto acima")
         .entry("background_mode")
         .or_insert_with(|| serde_json::json!({}));
@@ -417,6 +418,7 @@ pub fn brave_bg_patch(caminho: &Path) -> u8 {
         *bm = serde_json::json!({});
     }
     bm.as_object_mut()
+        // invariante de compilação (juiz F28: objeto recém-vestido)
         .expect("objeto recém-vestido")
         .insert("enabled".to_string(), serde_json::Value::Bool(false));
     let Ok(novo) = serde_json::to_vec(&doc) else {
@@ -564,7 +566,8 @@ pub fn resolve_exec(
     .map(|s| s.to_string())
     .collect();
     if let Ok(src) = std::fs::read_to_string(buildfile) {
-        let re = regex::Regex::new(r"for b in ([a-z0-9 \-]+) do").expect("regex literal da casa");
+        let re = regex::Regex::new(r"for b in ([a-z0-9 \-]+) do")
+        .expect("regex literal da casa"); // invariante de compilação (juiz F28: literal travado no fonte)
         for m in re.captures_iter(&src) {
             if let Some(grupo) = m.get(1) {
                 for b in grupo.as_str().split_whitespace() {
@@ -638,12 +641,14 @@ pub fn resolve_exec(
         } else if corpo.starts_with("sh -c") {
             corpo = corpo.replacen("sh -c", "", 1).trim_start_matches(char::is_whitespace).to_string();
         }
-        let re_term = regex::Regex::new(r"\$\{TERMINAL:-(\w[\w\-]*)\}").expect("regex literal");
+        let re_term = regex::Regex::new(r"\$\{TERMINAL:-(\w[\w\-]*)\}")
+        .expect("regex literal"); // invariante de compilação (juiz F28)
         if let Some(m) = re_term.captures(&corpo) {
             return Some(m[1].to_string());
         }
         let re_chain =
-            regex::Regex::new(r"for\s+\w+\s+in\s+([\w\.\-]+(?:\s+[\w\.\-]+)*)\s*;").expect("regex literal");
+            regex::Regex::new(r"for\s+\w+\s+in\s+([\w\.\-]+(?:\s+[\w\.\-]+)*)\s*;")
+                .expect("regex literal"); // invariante de compilação (juiz F28)
         if let Some(m) = re_chain.captures(&corpo) {
             if let Some(primeiro) = m[1].split_whitespace().next() {
                 return Some(primeiro.to_string());
@@ -705,7 +710,7 @@ pub fn resolve_exec(
             if texto.contains(&format!("command=\"{f}")) || texto.contains(&format!(" {f} ")) {
                 // o grep literal do juízo original: command="…fóssil…"
                 let re = regex::Regex::new(&format!(r#"command="([^"]*\b{}\b[^"]*)""#, regex::escape(f)))
-                    .expect("regex de fóssil");
+                    .expect("regex de fóssil"); // invariante de compilação (juiz F28: literal travado no fonte)
                 for m in re.captures_iter(&texto) {
                     reus.push(format!(
                         "{nome}: fóssil '{f}' em Execute (command='{}')",
@@ -829,11 +834,95 @@ pub fn menus_cruzam(menu_xml: &str, rc_xml: &str) -> (usize, Vec<String>) {
     (total, reus)
 }
 
+/// F28 (1.0-148) — AS AÇÕES QUE O labwc 0.20.3 NÃO FALA (blacklist
+/// estrita certificada por EVIDÊNCIA de runtime: o journal da 1.0-147
+/// registrou 'Invalid action: MoveToCenter' ×8 — a F27 trocou o fóssil
+/// "Center" de era por OUTRO fóssil; nenhum dos dois mora no léxico).
+/// A lista é a gêmea estendida da `ACOES_ERA_LABWC` do craft-dump-rs
+/// (a certificação de lá é por ausência no labwc-config(5) — nada de
+/// palpite: ação FORA da lista é intocada e válida de sempre; ESTA
+/// adiciona os dois fósseis de centralização que o journal provou).
+pub const ACOES_INVALIDAS_LABWC: &[&str] = &[
+    // a herança Openbox que o labwc nunca falou (a lista F23 de sempre)
+    "Desktop", "DesktopLeft", "DesktopRight", "DesktopUp", "DesktopDown",
+    "DesktopLast", "AddDesktop", "RemoveDesktop", "ToggleDock",
+    "DirectionalFocus", "DirectionalTargetWindow", "MoveRelative",
+    "ResizeRelative", "ShadeRelative", "UnshadeRelative", "SetDecor",
+    // os fósseis de centralização (prova: journal 1.0-147 ×8 + auditor
+    // de era marcando 'Acoes invalidas: Center' desde a F14)
+    "Center", "MoveToCenter",
+];
+
+/// F28 — O JUÍZO SEMÂNTICO dos `<action name="...">` do rc.xml contra o
+/// labwc real: devolve os réus nomeados (`action:Center`…) — vazio = o
+/// papel não veste nenhuma ação que o compositor recuse no arranque
+/// (a recusa é o 'Invalid action' do labwc.log/journal: regra INERTE,
+/// o utilitário nasce no 0,0 de sempre). A gramática canônica de
+/// centralização é o `MoveTo` com os alias (`x="center" y="center"`).
+pub fn acoes_invalidas_labwc(texto: &str) -> Vec<String> {
+    use quick_xml::events::Event;
+    let mut achados: Vec<String> = Vec::new();
+    let mut leitor = quick_xml::Reader::from_str(texto);
+    let mut buf = Vec::new();
+    loop {
+        match leitor.read_event_into(&mut buf) {
+            Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
+                if e.name().as_ref() == b"action" {
+                    for a in e.attributes().flatten() {
+                        if a.key.as_ref() == b"name" {
+                            let nome = String::from_utf8_lossy(&a.value).into_owned();
+                            if ACOES_INVALIDAS_LABWC.contains(&nome.as_str()) {
+                                let achado = format!("action:{nome}");
+                                if !achados.contains(&achado) {
+                                    achados.push(achado);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(Event::Eof) => break,
+            Err(_) => break, // XML quebrado: o juízo xml_ok acusa antes
+            _ => {}
+        }
+        buf.clear();
+    }
+    achados
+}
+
 // ── o molde dos testes do núcleo (a lei do degrau: std-only) ─────────────
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn acoes_invalidas_labwc_acusa_os_fosseis_e_aprova_o_canonico() {
+        // a regressão da 1.0-147: o journal registrou 'Invalid
+        // MoveToCenter' ×8 — a F27 trocou um fóssil por outro
+        let f27 = "<labwc_config><windowRules>\
+<windowRule identifier=\"gparted\"><action name=\"MoveToCenter\" /></windowRule>\
+<windowRule identifier=\"pwvucontrol\"><action name=\"Center\" /></windowRule>\
+</windowRules></labwc_config>";
+        let reus = acoes_invalidas_labwc(f27);
+        assert_eq!(reus.len(), 2, "os dois fósseis nomeados: {reus:?}");
+        assert!(reus.contains(&"action:Center".to_string()));
+        assert!(reus.contains(&"action:MoveToCenter".to_string()));
+        // a gramática canônica da F28 + as ações de sempre: limpas
+        let f28 = "<labwc_config><windowRules>\
+<windowRule identifier=\"gparted\"><action name=\"MoveTo\" x=\"center\" y=\"center\" /></windowRule>\
+</windowRules><keyboard><keybind key=\"W-l\">\
+<action name=\"Execute\" command=\"craft-lock\" />\
+<action name=\"MoveTo\" x=\"center\" y=\"center\" />\
+</keybind></keyboard></labwc_config>";
+        assert!(acoes_invalidas_labwc(f28).is_empty(), "o canônico veste");
+        // o fóssil Openbox de era continua réu (a herança F23)
+        assert_eq!(
+            acoes_invalidas_labwc("<labwc_config><keyboard><keybind key=\"A-Tab\">\
+<action name=\"DesktopLeft\" /></keybind></keyboard></labwc_config>"),
+            vec!["action:DesktopLeft".to_string()]
+        );
+    }
 
     #[test]
     fn menus_cruzam_acusa_a_tecla_morta_e_aprova_o_cruzado() {

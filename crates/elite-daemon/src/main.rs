@@ -1020,7 +1020,7 @@ fn despertar() {
     // de 3s colhe UM gesto só — o gêmeo que chegar no intervalo é eco.
     {
         static ULTIMO: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
-        let mut ultimo = ULTIMO.lock().unwrap();
+        let mut ultimo = ULTIMO.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(t) = *ultimo {
             if t.elapsed() < Duration::from_secs(3) {
                 eprintln!(

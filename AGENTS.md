@@ -345,11 +345,14 @@ registrada no mesmo commit.
 >    fecha em TODO `activated` de toplevel (a bandeira pode persistir
 >    no protocolo enquanto o layer-shell segura o teclado — julgar só a
 >    transição `focou` deixa o Alt+Tab com o overlay na frente).
-> 5. **A ação é a AÇÃO DOCUMENTADA**: `<action name="X">` do labwc veste
->    só nomes do labwc-actions(5) — `MoveToCenter` (nunca "Center");
->    migração cirúrgica por `sed` na AÇÃO com backup renova até o
->    rc.xml PERSONALIZADO (o marcador do rice cobre o fóssil; o sed
->    cobre o resto).
+> 5. **A ação é a GRAMÁTICA DOCUMENTADA**: `<action name="X">` do labwc
+>    veste só nomes do labwc-config(5)/labwc-actions(5) — centralizar é
+>    `<action name="MoveTo" x="center" y="center" />` (nem "Center" nem
+>    "MoveToCenter" — o journal da 1.0-147 provou o segundo fóssil com
+>    'Invalid action' ×8; o juiz `craft-audit labwc-actions` certifica o
+>    léxico na CI e no posup); migração atômica (temp + fsync + rename)
+>    com backup datado renova até o rc.xml PERSONALIZADO (o marcador do
+>    rice cobre o fóssil; a migração cobre o resto).
 > 6. **O escuro é NATIVO e de ponta a ponta**: Adwaita-dark +
 >    prefer-dark é o par de TODAS as camadas (dconf, settings.ini
 >    usuário E ROOT, flatpak override, portal) — SEM forçar tema CSS

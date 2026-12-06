@@ -90,6 +90,26 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
+# ── F28 (1.0-148) — A TRAVA DE EXECUÇÃO EM VOO do verbo `modo` ─────────────
+#      (a prova do dossiê-unificado às 20:27: QUATRO `pkexec elite-power
+#      modo jogo` simultâneos em 2s — o debounce da FILA no daemon fundia
+#      só os pedidos colados, a rajada espaçada passava INTEIRA e cada
+#      pedido nascia um processo raiz CONCORRENTE tocando o MESMO sysfs).
+#      O verbo `modo` veste o flock exclusivo: quem chega com o irmão em
+#      voo sai EM SILÊNCIO com rc 0 (o modo final é do ÚLTIMO que vencer
+#      a trava — o idempotente do daemon garante que os ecos nem chegam
+#      aqui; a trava é o CINTO que fecha a porta do lado de cá).
+#      O `set`/`restore` seguem SEM trava (verbos de queda manual, nunca
+#      em rajada — o restore é a saída de emergência: não pode esperar).
+if [ "${1:-}" = "modo" ] && command -v flock >/dev/null 2>&1; then
+    mkdir -p "$ESTADO" 2>/dev/null || true
+    exec 9>"$ESTADO/.modo-em-voo.lock" 2>/dev/null || true
+    if [ -e "$ESTADO/.modo-em-voo.lock" ] && ! flock -n 9; then
+        echo "elite-power: outro 'modo' em voo — este sai em silêncio (F28: uma execução por vez)" >&2
+        exit 0
+    fi
+fi
+
 # ── O PLANO FECHADO (a casa nunca repassa string solta pro sysfs) ──────────
 GOV=""
 DPM=""

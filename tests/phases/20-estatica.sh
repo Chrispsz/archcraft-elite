@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F27: pkgrel 147 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=147'
+file_has "build F28: pkgrel 148 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=148'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -612,7 +612,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 147 (elite-system 1.0-147 F27 — O DOSSIÊ V2 VIRA A DOSE DOS GESTOS E DO ESCURO UNIVERSAL: o arraste da dock por identidade pura + o pânico com evidência, o meio/scroll da dock, o foco do player pelo título, a gaveta em toda ativação, o MoveToCenter de verdade + a migração, o escuro nativo do root + flatpak + §10 append-only e os tooltips completos — lei E41 no MESMO commit; o 146 é da F26)" "$BS" 'pkgrel=147'
+file_has "build.sh: o pkgrel da dose é 148 (elite-system 1.0-148 F28 — A CONSOLIDAÇÃO DO DOSSIÊ UNIFICADO: a gramática MoveTo x=center de verdade + migração atômica F28 com dois juízes, o juiz labwc-actions na CI, o trio renascendo só no pós-transação, a dock consciente de mesa + o leave do arraste, o modo jogo idempotente com trava em voo, o MPRIS com recenso anti-zumbi, o GRUB de volta ao tema padrão do Archcraft, a vigília que re-arma no congelamento e o juiz de zeros .unwrap() — lei E41 no MESMO commit; o 147 é da F27)" "$BS" 'pkgrel=148'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -972,20 +972,23 @@ file_has "greeter: o kde_settings.conf do Bibata viaja no pacote" "$BS" '/usr/lo
 file_has "greeter: a dose entrega o cursor no /etc/sddm.conf.d (preservando o papel do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/sddm.conf.d/kde_settings.conf'
 # O TEMA GRUB DA CASA (F4/1.0-123 — o AMOLED PURO no boot: ISO, install e
 # dose; o git TEXT-ONLY: a barra viaja em base64, ZERO wallpaper):
-# F5 (1.0-124) — O GRUB VESTE O PADRÃO DE FÁBRICA (a diretriz da frente 5:
-# "sem GRUB_THEME customizado estranho" — o tema de era saiu da árvore, da
-# ISO e do pacote; a MIGRAÇÃO dos rigs ceifa o fóssil e regenera o menu)
+# F5 (1.0-124) → F28-c (1.0-148) — O GRUB VESTE O TEMA PADRÃO DO
+# ARCHCRAFT (a ordem da missão 1.0-148: fim do tema CUSTOMIZADO da
+# Elite — o theme.txt da casa sai da árvore, da ISO e do pacote; os
+# rigs RESTAURAM o GRUB_THEME para o archcraft quando presente no
+# disco, senão a linha é comentada limpa; a migração regenera o menu)
 file_absent "grub F5: o tema da casa MORREU no overlay (o menu é o upstream)" "elite/airootfs/usr/share/grub/themes/archcraft/theme.txt"
-file_absent "grub F5: a barra de seleção base64 morreu junto (o git text-only segue)" "elite/airootfs/usr/share/grub/themes/archcraft/select_bar.png.b64"
+file_absent "grub F28: o tema CUSTOMIZADO da Elite MORREU da árvore (a ordem da 1.0-148 — o padrão do Archcraft volta)" "elite/airootfs/usr/share/grub/themes/elite/theme.txt"
+file_hasnt "grub F28: o pacote NÃO carrega o theme.txt da Elite (o molde grub_install morreu)" "$BS" 'files/usr/share/grub/themes/elite'
 file_hasnt "grub F5: a ISO NÃO materializa tema nenhum (o menu de boot é o de fábrica)" "scripts/apply-overlay.sh" 'GRUBTHEME_SRC'
-file_hasnt "grub F5: o pacote NÃO carrega o mestre do tema (a cópia do theme.txt para o belt morreu)" "$BS" 'elite-system/files/usr/local/share/elite/grub/theme.txt'
 file_has "grub: o GRUB_DISTRIBUTOR da casa (os títulos batizados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_DISTRIBUTOR="Archcraft ELITE"'
-file_has "grub F8: o install-stage só comenta o GRUB_THEME ALHEIO à casa (o tema elite é intocável pelo expurgo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'elite/theme.txt"'
-file_has "grub F5→F7→F8: a dose CRAVA o GRUB_THEME da casa no CAMINHO DE BOOT nos rigs vivos (o tema elite 1920x1080 — a migração com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
-file_has "grub F5: a dose REMOVE o tema fóssil dos rigs (os DOIS endereços)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/boot/grub/themes/archcraft'
+file_has "grub F28-c: a dose CEIFA o castelo do tema Elite dos rigs (os DOIS endereços — o fóssil é da casa agora)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _grub_castelo in /boot/grub/themes/elite /usr/share/grub/themes/elite'
+file_has "grub F28-c: a dose RESTAURA o tema padrão do Archcraft quando presente no disco" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'themes/archcraft/theme.txt'
+file_has "grub F28-c: sem tema no disco a linha GRUB_THEME é COMENTADA limpa (nunca viva morta)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "sed -i 's|^GRUB_THEME=|#GRUB_THEME=|'"
+file_hasnt "grub F28-c: a dose NUNCA mais ceifa o tema padrão do Archcraft (a régua inverteu de vez)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'rm -rf "$_grub_fossil"'
 file_has "grub F5: a dose LIMPA o GRUB_BACKGROUND vivo (com backup — nenhum wallpaper declarado no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|'
-file_has "grub F5: a transação ceifa o tema fóssil dos DOIS endereços" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'rm -rf "$_grub_fossil"'
-file_hasnt "grub F8: a transação NUNCA mais comenta o GRUB_THEME (o fóssil F5 que matava o tema vivo morreu)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'GRUB_THEME comentado na transação'
+file_hasnt "grub F28-c: a transação NÃO ceifa mais o tema archcraft (o fóssil F5 morreu de vez)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'rm -rf "$GRUBDIR/themes/archcraft"'
+file_hasnt "grub F28-c: a transação NÃO ceifa mais o tema archcraft no /usr/share" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'rm -rf "${ROOT}/usr/share/grub/themes/archcraft"'
 file_has "grub: o REBUILD automático quando o GRUB vive (a lei E130 de sempre — o menu padrão vale no próximo boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub-mkconfig -o /boot/grub/grub.cfg'
 file_hasnt "grub F5: o tune NÃO toca no tema (os tokens de kernel seguem de sempre)" "$AIROOTFS/usr/local/bin/elite-tune" 'GRUB_THEME'
 # O DUMP SISTÊMICO (a ordem do dono: todos os subsistemas no papel curto):
@@ -2458,15 +2461,14 @@ file_has "wayland F7: o veredito falso do sono vira VOZ no papel (a vigília re-
 file_has "suspend F7: a queda local veste o systemctl suspend -i de verdade" "$AIROOTFS/usr/local/bin/craft-suspend" 'systemctl suspend -i'
 file_hasnt "suspend F7: o comentário de era Manager.Suspend(true) MORRE (o verbo é Suspend(false) — E190)" "$AIROOTFS/usr/local/bin/craft-suspend" 'Manager.Suspend(true)'
 
-# (m) O TEMA GRUB DA CASA (1920x1080 · AMOLED · sem desktop-image)
-file_exists "grub F7: o theme.txt da casa (o menu de boot com a identidade da Elite)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt"
-file_has "grub F7: a base sólida AMOLED #11111b no theme.txt" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'desktop-color: "#11111b"'
-file_has "grub F7: o texto #cdd6f4 e a seleção mauve #cba6f7 (a paleta Mocha no boot)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'selected_item_color = "#cba6f7"'
-file_hasnt "grub F7: NENHUMA imagem de fundo no theme (a propriedade vedada da F5 segue fora)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'desktop-image:'
-file_has "grub F7: o GFXMODE fixo da bancada (1920x1080x32,auto — o menu não negocia modo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_GFXMODE=1920x1080x32,auto'
-file_has "grub F7: o payload do console KEEP (sem flicker de re-negociação)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_GFXPAYLOAD_LINUX=keep'
-file_has "stage F7→F8: o install-stage CRAVA o tema no CAMINHO DE BOOT do alvo (antes do grubcfg do calamares)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
-file_has "build F7: o theme.txt VIAJA no pacote (o molde instala em /usr/share/grub/themes/elite)" "$BS" 'files/usr/share/grub/themes/elite/theme.txt'
+# (m) F28-c — O TEMA GRUB VOLTA AO PADRÃO DO ARCHCRAFT (a casa sai do
+#     negócio de tema de boot: quem veste é o archcraft do disco ou o
+#     menu de fábrica — os gráficos de boot seguem os de sempre)
+file_has "grub F28: o GFXMODE da bancada SEGUE de sempre (1920x1080x32,auto — o menu não negocia modo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_GFXMODE=1920x1080x32,auto'
+file_hasnt "grub F28: o install-stage NÃO crava mais o tema da Elite (a restauração F28-c veste)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
+file_has "stage F28: o castelo de era da Elite é ceifado do ALVO na instalação" "$AIROOTFS/usr/local/bin/elite-install-stage" 'for _f28_castelo in "${ROOT}/boot/grub/themes/elite"'
+file_has "stage F28: a restauração do archcraft quando presente (o tema de fábrica volta)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'themes/archcraft/theme.txt'
+file_hasnt "build F28: o theme.txt da Elite NÃO viaja mais no pacote (o molde grub_install morreu)" "$BS" 'MOLDE[grub_install]'
 
 # (n) O FIREFOX SSD + O DEBLOAT DO BTOP
 file_has "env F7: o MOZ_GTK_TITLEBAR_DECORATION no post-upgrade (o título é a decoração do labwc)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'MOZ_GTK_TITLEBAR_DECORATION=system'
@@ -2503,19 +2505,15 @@ file_exists "forma F6: o release 1.0-125.md registra a dose" "docs/releases/1.0-
 
 # ══ F8 (1.0-127) — O GRUB NA RAIZ BTRFS · A DOCK RENTE · A RAM · O MPRIS2 ══
 
-# (a) O CASTELO DO TEMA GRUB EM /BOOT (a causa-raiz da bancada 1.0-126: o
-#     tema comentado + o starfield sozinho — DOIS réus: o tema morava no
-#     /usr/share que o GRUB não lê na raiz Btrfs, e o fóssil F5 do
-#     post-transaction COMENTAVA o GRUB_THEME vivo em toda transação)
-file_has "grub F8: o theme.txt usa SÓ nomes de fonte VÁLIDOS do parser (o Unknown Regular 16 do unicode.pf2)" "elite/airootfs/usr/share/grub/themes/elite/theme.txt" 'terminal-font: "Unknown Regular 16"'
-file_hasnt "grub F8: o nome de fonte de era (que o anel do grub nunca conheceu) MORRE" "elite/airootfs/usr/share/grub/themes/elite/theme.txt" 'Gnu Unifont'
-file_has "grub F8: o post-upgrade COPIA o castelo para /boot/grub/themes/elite (o menu não depende do /usr/share)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/boot/grub/themes/elite'
-file_has "grub F8: o unicode.pf2 entra no castelo (o 00_header carrega os .pf2 do DIRETÓRIO do tema)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/share/grub/unicode.pf2'
-file_has "grub F8: o GRUB_THEME crava no CAMINHO DE BOOT" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
-file_has "grub F8: o post-upgrade APAGA qualquer linha GRUB_THEME comentada ou viva antes de cravar a da casa" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '^[[:space:]]*#[[:space:]]*GRUB_THEME=/d'
+# (a) F28-c — A RESTAURAÇÃO DO TEMA PADRÃO (o castelo de era da F8 virou
+#     o FOSSIL: quem morava em /boot sai; o GRUB_THEME apontando para o
+#     tema elite OU para caminho morto é restaurado ao archcraft ou
+#     comentado limpo — a linha viva morta nunca mais existe)
+file_has "grub F28-c: o comentário fóssil do tema elite MORRE do default/grub (expurgo textual)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite\/theme.txt"'
+file_hasnt "grub F8-morte: o post-upgrade NÃO crava mais o GRUB_THEME da casa (a restauração veste)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
+file_hasnt "grub F8-morte: o post-upgrade NÃO copia mais o unicode.pf2 para castelo nenhum" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/share/grub/unicode.pf2'
+file_has "grub F28-c: o posup julga a linha viva (elite OU caminho morto → restauração)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '[ ! -f "$_grub_alvo" ]'
 file_hasnt "grub F8: o fóssil F5 do post-transaction que COMENTAVA o tema vivo MORRE" "$AIROOTFS/usr/local/bin/elite-post-transaction" 's|^GRUB_THEME=|#GRUB_THEME=|'
-file_has "grub F8: o install-stage planta o castelo NO /BOOT DO ALVO (o primeiro boot nasce vestido)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
-file_has "grub F8: o install-stage não comenta o tema DA CASA (o expurgo de era só caça pele alheia)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'elite/theme.txt"'
 
 # (b) A DOCK RENTE (4px) + A SETA MAUVE VIBRANTE (o vão ~80px da bancada:
 #     a margem de era SOMAVA a altura da dockwin por cima do chão que o
@@ -2593,8 +2591,8 @@ file_exists "forma F8: o release 1.0-127.md registra a dose" "docs/releases/1.0-
 file_hasnt "grub F9: a propriedade inválida terminal-color NUNCA volta (o réu 25:25 da bancada 1.0-127)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'terminal-color:'
 file_hasnt "grub F9: a message-color de era não volta (fora do vocabulário do gfxmenu)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'message-color:'
 file_hasnt "grub F9: a message-bg-color de era não volta (fora do vocabulário do gfxmenu)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'message-bg-color:'
-file_has "grub F9: as chaves globais VÁLIDAS do parser (desktop-color · title-color · terminal-font)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'terminal-font: "Unknown Regular 16"'
-file_has "grub F9: o castelo em /boot sincroniza por cmp antes do cp (a dose entrega o theme.txt corrigido)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cmp -s "$_f8_fonte" "/boot/grub/themes/elite/$_f8_nome"'
+file_hasnt "grub F28-c: o theme.txt da Elite MORREU da árvore (o F9 de era aposentou com o tema)" "$AIROOTFS/usr/share/grub/themes/elite/theme.txt" 'terminal-font'
+file_hasnt "grub F28-c: a sincronização de castelo por cmp MORREU com o tema (a dose não copia castelo nenhum)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cmp -s "$_f8_fonte"'
 
 # (b) O PLAYER MPRIS2 COMPLETO — o delta, o LKG, o relógio híbrido e a
 #     carência de 4s (o dump-127-mpris inteiro vira lei)
@@ -2641,7 +2639,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F27: o pkgrel da dose acompanha a frente (146→147 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=147'
+file_has "build F22→F28: o pkgrel da dose acompanha a frente (147→148 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=148'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2733,7 +2731,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F27: o pkgrel da dose acompanha a frente (146→147 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=147'
+file_has "build F22→F28: o pkgrel da dose acompanha a frente (147→148 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=148'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -2755,7 +2753,8 @@ file_has "daemon F11: a janela morta leva a presença junto" "crates/elite-daemo
 file_has "dock F11: a presença é a da PRÓPRIA janela pelo protocolo (presenca_na_mesa — a porta dos testes)" "crates/craft-dock-rs/src/sock.rs" 'pub fn presenca_na_mesa'
 file_has "dock F11: o janela_da_mesa veste presenca_na_mesa (o desk aprendido só quando o protocolo não falou)" "crates/craft-dock-rs/src/ui.rs" 'sock::presenca_na_mesa(w.on_current_workspace, w.desk, s.mesa)'
 file_hasnt "dock F11: o janela_da_mesa de era (só o desk) não volta" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk)'
-file_has "dock F24: o clique em app de outra mesa ATIVA a janela (o labwc troca o viewport — a diretriz da missão 1.0-144)" "crates/craft-dock-rs/src/ui.rs" 'o labwc troca o viewport — F24'
+file_has "dock F28: o clique em app de outra mesa LANÇA nova instância na mesa atual (o foco do dono não é sequestrado — a diretriz da missão 1.0-148)" "crates/craft-dock-rs/src/ui.rs" 'nova instância NA mesa atual'
+file_has "dock F28: o menu do direito ganha a porta EXPLÍCITA do foco em outra mesa" "crates/craft-dock-rs/src/ui.rs" 'Focar janela em outra mesa'
 file_has "dock F11: o indicador segue pela régua única (windows_of_state → janela_da_mesa)" "crates/craft-dock-rs/src/ui.rs" 'let on = !windows_of_state(s, &row.act, false).is_empty();'
 file_has "dock F11: o WindowEntry espelha o campo do fio" "crates/craft-dock-rs/src/sock.rs" 'pub on_current_workspace: Option<bool>'
 
@@ -2924,12 +2923,14 @@ file_has "firefox F14: o post-upgrade PRESERVA as políticas existentes (merge, 
 file_hasnt "firefox F14: o /etc/firefox/policies NUNCA viaja direto no pacman (conflito de arquivo alheio aborta a dose)" ".ci/build.sh" 'files/etc/firefox'
 
 # (d) A ERGONOMIA NO RC.XML — a centralização dos utilitários e o mic mute
-file_has "rc.xml F14→F27: o pwvucontrol centraliza (o app_id da GApplication · o MoveToCenter de verdade)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="com.saivert.pwvucontrol"><action name="MoveToCenter"'
-file_has "rc.xml F14→F27: o blueman-manager centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="blueman-manager"><action name="MoveToCenter"'
-file_has "rc.xml F14→F27: o GParted centraliza (a res_class do XWayland)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="Gparted"><action name="MoveToCenter"'
-file_has "rc.xml F14→F27: o agente polkit da casa centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="lxqt-policykit-agent"><action name="MoveToCenter"'
-file_has "rc.xml F14→F27: o craft-pick centraliza (o app_id elite.craft.Pick)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="elite.craft.Pick"><action name="MoveToCenter"'
-file_hasnt "rc.xml F14→F27: NENHUMA regra genérica sem identifier (janelas normais e apps CSD intocados)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<windowRule><action name="MoveToCenter"'
+#     F28: o MoveToCenter da F27 era OUTRO fóssil (journal 1.0-147:
+#     'Invalid action: MoveToCenter' ×8) — a gramática canônica veste
+file_has "rc.xml F14→F28: o pwvucontrol centraliza (o app_id da GApplication · o MoveTo x=center de verdade)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="com.saivert.pwvucontrol"><action name="MoveTo" x="center" y="center"'
+file_has "rc.xml F14→F28: o blueman-manager centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="blueman-manager"><action name="MoveTo" x="center" y="center"'
+file_has "rc.xml F14→F28: o GParted centraliza (a res_class do XWayland)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="Gparted"><action name="MoveTo" x="center" y="center"'
+file_has "rc.xml F14→F28: o agente polkit da casa centraliza" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="lxqt-policykit-agent"><action name="MoveTo" x="center" y="center"'
+file_has "rc.xml F14→F28: o craft-pick centraliza (o app_id elite.craft.Pick)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'identifier="elite.craft.Pick"><action name="MoveTo" x="center" y="center"'
+file_hasnt "rc.xml F14→F28: NENHUMA regra genérica sem identifier (janelas normais e apps CSD intocados)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<windowRule><action name="MoveTo"'
 file_has "rc.xml F14: o XF86AudioMicMute vive no corpo (a tecla do AULA F75)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'XF86AudioMicMute'
 file_has "rc.xml F14: o mic alterna o OSD de ENTRADA (swayosd --input-volume mute-toggle)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'swayosd-client --input-volume mute-toggle'
 file_has "rc.xml F14: o mic alterna o DEFAULT_SOURCE de queda (pactl)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'pactl set-source-mute @DEFAULT_SOURCE@ toggle'
@@ -3438,13 +3439,22 @@ file_has "mpris F27: o título curto demais NÃO prova nada (o juízo pede prova
 #     Alt+Tab deixa a janela no fundo com o overlay na frente)
 file_has "daemon F27: a gaveta desce no evento de ativação (o E150 alarga da transição para o evento)" "crates/elite-daemon/src/wayland.rs" 'A GAVETA DESCE EM TODA ATIVAÇÃO'
 
-# (d) WP-3 · O VERBO DE CENTRALIZAÇÃO DE VERDADE (o Center NUNCA foi
-#     ação do labwc — 8 regras inertes desde a F14; o MoveToCenter
-#     veste no mestre E na migração cirúrgica dos rigs vivos)
-file_has "rc F27: o MoveToCenter veste no mestre (o verbo de verdade do labwc 0.20.3)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="MoveToCenter" />'
-file_hasnt "rc F27: o Center de era MORREU do mestre (nunca foi ação — a regra inerte)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="Center" />'
-file_has "rc F27: o cabeçalho v1.7 nomeia a frente (o perfil viaja datado)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'PERFIL ELITE (v1.7)'
-file_has "posup F27: a migração cirúrgica Center→MoveToCenter nos rigs vivos (backup + idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|<action name="Center" />|<action name="MoveToCenter" />|g'
+# (d) WP-3 → F28 · A GRAMÁTICA DE CENTRALIZAÇÃO DE VERDADE (nem o
+#     Center de era NEM o MoveToCenter da F27 moram no léxico do labwc
+#     0.20.3 — o journal da 1.0-147 provou o segundo fóssil com
+#     'Invalid action' ×8; a forma documentada é o MoveTo com os alias)
+file_has "rc F28: a gramática canônica MoveTo x=center veste no mestre (o verbo de verdade do labwc-config(5))" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="MoveTo" x="center" y="center" />'
+file_hasnt "rc F28: o MoveToCenter da F27 MORREU do mestre (o fóssil provado pelo journal ×8)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="MoveToCenter" />'
+file_hasnt "rc F28: o Center de era MORREU do mestre (nunca foi ação — a regra inerte)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="Center" />'
+file_has "rc F28: o cabeçalho v1.8 nomeia a frente (o perfil viaja datado)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'PERFIL ELITE (v1.8)'
+file_has "posup F28: a migração cobre as DUAS lendas (Center E MoveToCenter → MoveTo x=center)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|<action name="MoveToCenter" */ *>|<action name="MoveTo" x="center" y="center" />|g'
+file_has "posup F28: a migração escreve ATÔMICA (mktemp no MESMO dir + mv -f rename)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mktemp "${_f28_rc%/*}/.elite-f28.XXXXXX"'
+file_has "posup F28: o fsync antes do rename (a lei da escrita atômica)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'sync -f "$_f28_tmp"'
+file_has "posup F28: o backup é DATADO (um por carimbo — idempotência de papel)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-f28-$_f28_carimbo'
+file_has "posup F28: o papel renovado valida no JUIZ SEMÂNTICO (craft-audit labwc-actions)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-audit labwc-actions'
+file_has "posup F28: a porta juiz-f28 da CI (o rig de mentira da fase 45)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-f28'
+file_has "audit F28: o juiz nativo fala o léxico (ACOES_INVALIDAS com os dois fósseis)" "crates/craft-tools/src/audit.rs" '"Center", "MoveToCenter",'
+file_has "audit F28: o verbo CLI labwc-actions existe (a CI e o posup leem o MESMO juiz)" "crates/craft-tools/src/bin/craft-audit.rs" '"labwc-actions" =>'
 
 # (e) WP-5 · O ESCURO NATIVO DE PONTA A PONTA (o root, o flatpak, o §10
 #     do autostart fóssil e a unificação do dconf)
@@ -3467,7 +3477,7 @@ file_has "bar F27: o belt veste o tooltip da bateria a cada rodada (o nome IMPOR
 file_has "bar F27: o tooltip do player promete o foco da janela (a escada do título)" "crates/craft-bar-rs/src/state.rs" 'Dir.: focar a janela do player'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F27: o molde nomeia a frente 27 no histórico do pkgrel (146→147, lei E41)" ".ci/build.sh" 'F27 (1.0-147) —'
+file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
 file_has "bar F27: o VERSION da barra veste a dose" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = "1.0.147"'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

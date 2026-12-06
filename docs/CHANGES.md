@@ -6,6 +6,70 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-148 (F28 · A CONSOLIDAÇÃO do dossiê-unificado — a gramática de
+  centralização de verdade, o juiz `labwc-actions`, a fronteira da
+  transação, a dock consciente de mesa, o modo jogo estritamente manual,
+  o MPRIS anti-zumbi e o GRUB de volta ao tema padrão do Archcraft)**:
+  o journal da 1.0-147 registrou `Invalid action: MoveToCenter` ×8 — a
+  F27 trocou o fóssil `Center` de era por OUTRO fóssil; a gramática
+  canônica do labwc-config(5) veste de vez: `<action name="MoveTo"
+  x="center" y="center" />` no mestre (v1.8) e a **migração F28**
+  cobre as DUAS lendas nos rigs vivos com **escrita atômica**
+  (mktemp no mesmo dir + `sync -f` + `mv -f` rename), **backup
+  datado** por carimbo (idempotência de papel), **validação de dois
+  juízes** (bem-formado + o novo `craft-audit labwc-actions`) e
+  reconfigure na sessão viva — a porta `juiz-f28` da CI pericia o rig
+  de mentira na fase 45 (gramática vestida, backup único, segunda
+  passada no-op, nenhum tmp órfão). O **juiz `labwc-actions`** nasce
+  no craft-audit (a blacklist certificada `ACOES_INVALIDAS_LABWC`
+  gêmea da do craft-dump) e a fase 40 o aponta ao mestre; o smoke 57
+  sobe o labwc headless COM o rc.xml da casa no $HOME e o
+  `Invalid action` do arranque é réu executivo. A **transição de
+  upgrade vira atômica de verdade**: o recomeço do trio (barra/dock/
+  daemon) não morre mais DENTRO da transação do pacman — a dose
+  respeita a fronteira do `db.lck` (scriptlet = o hook
+  PostTransaction é o dono; o hook spawna o worker
+  `elite-sessao-recomeco` desacoplado que espera a fronteira e veste
+  com os bytes comprometidos; a dose manual recomeça na hora). A
+  **dock veste o contexto de mesa**: app aberto SÓ em outra mesa — o
+  clique esquerdo LANÇA nova instância na mesa atual (fim do
+  sequestro de foco que puxava o dono de volta para a mesa 1; a
+  meia-luz `.outra-mesa` segue marcando quem mora longe) e o foco em
+  outra mesa é gesto EXPLÍCITO do item novo "Focar janela em outra
+  mesa" do menu do direito. O **arraste da dock sobrevive ao ponteiro
+  que sai da superfície**: o `connect_leave` da pílula veste o fim
+  que o release perdido nunca entregou (a ordem salva na hora, o
+  pulso de 300ms deixa de piscar eterno), as escritas de pins unificam
+  no `write_atomic` (fsync + guarda de sequência) e o carimbo de
+  versão nasce do `CARGO_PKG_VERSION` (o log não jura mais "0.1.0").
+  O **modo jogo vira estritamente manual e idempotente**: o verbo
+  repetido é eco sem spawn (a rajada de 4× `pkexec elite-power modo
+  jogo` às 20:27 morre no juízo puro), o `elite-power` veste flock de
+  execução em voo no verbo `modo`, o log de fusão conta QUANTOS
+  pedidos fundiu de verdade (a frase de era narrava fusão pós-spawn
+  sem fundir nada) e o clique direito do assento da barra herda o
+  debounce de 300ms do esquerdo. O **MPRIS mata os zumbis**: o
+  recenso periódico (5s) lista os nomes vivos do barramento e ceifa
+  da mesa quem não mora mais lá (o player travado que ficava
+  "Tocando" para sempre e o fantasma da queda do bus morrem com voz
+  no log). O **GRUB volta ao tema padrão do Archcraft**: o theme.txt
+  customizado da Elite sai do pacote/repositório, os castelos de era
+  (`/boot` e `/usr/share`) são ceifados, o `GRUB_THEME` é RESTAURADO
+  para `archcraft/theme.txt` quando presente no disco (senão comentado
+  limpo — a linha viva morta nunca existe) e o `grub-mkconfig` segue
+  a lei E130 (só quando mudou); a ceifa do tema archcraft do
+  post-transaction morre. A **vigília do lock sobrevive ao
+  congelamento**: a espera do parto do hyprlock que atravessa um
+  suspend (parede ≫ 15s monotônicos) ganha segunda janela pós-resume
+  — o braço só desarma quando o lock não mapeou com o mundo girando.
+  O **craft-dump amplia o papel**: castelos de temas GRUB listados,
+  80 linhas do pacman.log (a dose legível pós-reboot) e a semântica
+  labwc ampliada com os dois fósseis. A **CI vira juiz de regressão**:
+  fase 45 (rig de mentira da home), `labwc-actions` na 40, o
+  `Invalid action` executivo na 57, o **juiz de zeros `.unwrap()`**
+  (58 locks envenenáveis viraram `unwrap_or_else(|e| e.into_inner())` —
+  o SIGABRT de mutex não tem onde nascer) e o `cargo clippy -D
+  warnings` como gate na fase 30.
 - **1.0-147 (F27 · O DOSSIÊ V2 vira a dose dos gestos e do escuro
   universal — o crash da dock, a janela isolada do player, a gaveta do
   Alt+Tab, o verbo de centralização QUE NUNCA FOI AÇÃO e o escuro

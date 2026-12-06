@@ -111,7 +111,7 @@ pub fn nome(n: u32) -> Option<String> {
 
 /// a mesa CORRENTE (a melhor hipótese da casa — ver cabeçalho).
 pub fn atual() -> u32 {
-    MESA.lock().unwrap().as_ref().map(|m| m.atual).unwrap_or(1)
+    MESA.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|m| m.atual).unwrap_or(1)
 }
 
 /// 1.0-100 — A MESA APRENDIDA DE UMA JANELA (o rastreamento que o bus
@@ -119,8 +119,7 @@ pub fn atual() -> u32 {
 /// o olhar da casa — o consumidor presume visível (o desconhecido não
 /// mentiu; a dock NUNCA apaga botão por falta de informação).
 pub fn mesa_da_janela(janela: u32) -> Option<u32> {
-    MESA.lock()
-        .unwrap()
+    MESA.lock().unwrap_or_else(|e| e.into_inner())
         .as_ref()
         .and_then(|m| m.por_janela.get(&janela).copied())
 }
@@ -133,7 +132,7 @@ pub fn mesa_da_janela(janela: u32) -> Option<u32> {
 /// da janela (1.0-110 T6 pagou o contrato que a tag faltando nunca
 /// entregou).
 pub fn nasce(janela: u32) {
-    let mut guard = MESA.lock().unwrap();
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     let mesa = guard.get_or_insert_with(Mesa::new);
     mesa.por_janela.insert(janela, mesa.atual);
 }
@@ -147,7 +146,7 @@ impl Mesa {
 /// E194 T3 — A JANELA MORREU: a tag sai do mapa (o papel não cresce por
 /// janela fantasma de sessão passada) — e a presença (F11) morre junto.
 pub fn morre(janela: u32) {
-    let mut guard = MESA.lock().unwrap();
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(mesa) = guard.as_mut() {
         mesa.por_janela.remove(&janela);
         mesa.entradas.remove(&janela);
@@ -181,14 +180,14 @@ pub fn presenca_de(entradas: Option<&HashSet<u32>>, falou: bool) -> Option<bool>
 
 /// F11 — `output_enter` da janela no output (só ESTE evento acende).
 pub fn entra(janela: u32, output: u32) {
-    let mut guard = MESA.lock().unwrap();
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     let mesa = guard.get_or_insert_with(Mesa::new);
     mesa.entradas.entry(janela).or_default().insert(output);
 }
 
 /// F11 — `output_leave` da janela no output (só ESTE evento apaga).
 pub fn sai(janela: u32, output: u32) {
-    let mut guard = MESA.lock().unwrap();
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(mesa) = guard.as_mut() {
         if let Some(e) = mesa.entradas.get_mut(&janela) {
             e.remove(&output);
@@ -199,13 +198,13 @@ pub fn sai(janela: u32, output: u32) {
 /// F11 — o `done` da janela chegou: o lote inicial (ou uma troca) foi
 /// visto — a partir daqui um conjunto vazio é "fora do viewport".
 pub fn falou(janela: u32) {
-    let mut guard = MESA.lock().unwrap();
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     guard.get_or_insert_with(Mesa::new).falou.insert(janela);
 }
 
 /// F11 — A PRESENÇA PUBLICADA por id (None = o protocolo ainda não falou).
 pub fn presenca(janela: u32) -> Option<bool> {
-    let guard = MESA.lock().unwrap();
+    let guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     guard.as_ref().and_then(|m| presenca_de(m.entradas.get(&janela), m.falou.contains(&janela)))
 }
 
@@ -228,7 +227,7 @@ fn sync_fresco() -> bool {
 /// regra de sempre: tag conhecida ≠ corrente arrasta a corrente (o
 /// cinto dos binds `<default/>` do labwc que a casa não vê).
 pub fn aprende(janela: u32) {
-    let mut guard = MESA.lock().unwrap();
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     let mesa = guard.get_or_insert_with(Mesa::new);
     if sync_fresco() {
         // o sync é a autoridade: a janela focada MORA na mesa corrente
@@ -259,7 +258,7 @@ pub fn define(n: u32) -> bool {
     }
     SYNC_EM.store(crate::agora_ms(), Ordering::Relaxed);
     {
-        let mut guard = MESA.lock().unwrap();
+        let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
         let mesa = guard.get_or_insert_with(Mesa::new);
         mesa.atual = n;
     }
@@ -270,7 +269,7 @@ pub fn define(n: u32) -> bool {
 /// 1.0-100 — AS MESAS OCUPADAS CONHECIDAS (as mesas onde janelas
 /// APRENDIDAS moram, excluindo a corrente — a base do passo `-occupied`).
 fn ocupadas_excluindo(atual: u32) -> Vec<u32> {
-    let guard = MESA.lock().unwrap();
+    let guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     let Some(mesa) = guard.as_ref() else { return Vec::new() };
     let mut ms: Vec<u32> = mesa
         .por_janela
@@ -345,7 +344,7 @@ pub fn pula(n: u32) -> bool {
     // a mesa cravada AGORA (o foco que chega confirma; se nenhum vem,
     // a hipótese segue — o teclado do dono é a fonte final)
     {
-        let mut guard = MESA.lock().unwrap();
+        let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
         let mesa = guard.get_or_insert_with(Mesa::new);
         mesa.atual = n;
     }

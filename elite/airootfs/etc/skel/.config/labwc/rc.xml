@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.7) · E123 (entregue por craft-rice)
-  v1.7 (F27 · 1.0-147): o verbo de centralização vira o MoveToCenter de
-  verdade (o "Center" de era NUNCA foi ação do labwc — 8 regras inertes).
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.8) · E123 (entregue por craft-rice)
+  v1.8 (F28 · 1.0-148): o verbo de centralização veste a GRAMÁTICA de
+  verdade do labwc — <action name="MoveTo" x="center" y="center" />
+  (labwc-config(5) §ACTIONS: o MoveTo aceita "center" como alias das
+  coordenadas). O "MoveToCenter" da F27 era LEGENDA: o journal da
+  1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — as 8 regras
+  seguiram INERTES na troca errada. A forma canônica agora veste.
 
   ══════════════════════════════════════════════════════════════════════════
   DERIVADO DO ARQUIVO OFICIAL DO CRIADOR DO ARCHCRAFT
@@ -791,20 +795,21 @@
              polkit-gnome-authentication-agent-1 (o id genérico do polkit
              de era — a cinta para rig de terceiro);
            · elite.craft.Pick — o app_id do seletor nativo da casa.
-         F27 (1.0-147) — O VERBO SAI DA LENDA: "Center" NUNCA foi ação do
-         labwc (o auditor da casa marcava 'Acoes invalidas: Center' nos
-         dumps e as 8 regras seguiam INERTES — os utilitários nasciam no
-         0,0 de sempre); o verbo de verdade do labwc 0.20.3 é
-         "MoveToCenter" (labwc-actions(5)): as regras vestem de vez e a
-         migração cirúrgica do elite-post-upgrade renova os rigs vivos. -->
-    <windowRule identifier="com.saivert.pwvucontrol"><action name="MoveToCenter" /></windowRule>
-    <windowRule identifier="blueman-manager"><action name="MoveToCenter" /></windowRule>
-    <windowRule identifier="Blueman-manager"><action name="MoveToCenter" /></windowRule>
-    <windowRule identifier="Gparted"><action name="MoveToCenter" /></windowRule>
-    <windowRule identifier="gparted"><action name="MoveToCenter" /></windowRule>
-    <windowRule identifier="lxqt-policykit-agent"><action name="MoveToCenter" /></windowRule>
-    <windowRule identifier="polkit-gnome-authentication-agent-1"><action name="MoveToCenter" /></windowRule>
-    <windowRule identifier="elite.craft.Pick"><action name="MoveToCenter" /></windowRule>
+         F27→F28 (1.0-148) — O VERBO DE VERDADE, DE VERDADE: nem "Center"
+         nem "MoveToCenter" existem no léxico do labwc 0.20.3 (o journal
+         da 1.0-147 acusou 'Invalid action: MoveToCenter' ×8 — a troca
+         da F27 trocou um fóssil por outro). A gramática documentada é
+         o MoveTo com os alias "center" (labwc-config(5) §ACTIONS):
+         as 8 regras vestem de vez e a migração do elite-post-upgrade
+         renova os rigs vivos (Center OU MoveToCenter → MoveTo). -->
+    <windowRule identifier="com.saivert.pwvucontrol"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="blueman-manager"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="Blueman-manager"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="Gparted"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="gparted"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="lxqt-policykit-agent"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="polkit-gnome-authentication-agent-1"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="elite.craft.Pick"><action name="MoveTo" x="center" y="center" /></windowRule>
     <!-- 1.0-104 — OS CLIENTES XWAYLAND/PROTON DA CASA (labwc 0.20.3,
          labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
          o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do

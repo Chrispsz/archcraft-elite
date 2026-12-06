@@ -371,26 +371,54 @@ else
     fi
 fi
 
-# F7 (1.0-126) → F8 (1.0-127) — O TEMA GRUB DA CASA NA INSTALAÇÃO (a
-# frente 7 veste o menu de boot com a identidade da casa; o theme.txt
-# viaja NO PACOTE elite-system — /usr/share/grub/themes/elite; A FRENTE
-# 8 planta O CASTELO INTEIRO NO /BOOT DO ALVO: o theme.txt com só nomes
-# de fonte VÁLIDOS ("Unknown Regular 16" — o nome interno do
-# unicode.pf2) + o unicode.pf2 + TODO .pf2 do diretório do tema são
-# copiados para ${ROOT}/boot/grub/themes/elite e o GRUB_THEME crava no
-# CAMINHO DE BOOT — o GRUB da raiz Btrfs não depende do /usr/share na
-# hora do menu; o stage roda ANTES do grubcfg do calamares, o tema
-# nasce VESTIDO no primeiro boot; idempotente de sempre: o grep antes
-# do printf, GPU-nenhum — é a cara da casa)
-for _f8_origem in /usr/share/grub/themes/elite/* /usr/share/grub/unicode.pf2; do
-    [ -f "$_f8_origem" ] || continue
-    _f8_alvo_dir="${ROOT}/boot/grub/themes/elite"
-    mkdir -p "$_f8_alvo_dir" 2>/dev/null || true
-    cp -f "$_f8_origem" "$_f8_alvo_dir/" 2>/dev/null || true
+# F28-c (1.0-148) — O TEMA GRUB VOLTA AO PADRÃO DO ARCHCRAFT (a ordem
+#      da missão 1.0-148: o tema CUSTOMIZADO da Elite morre — o
+#      theme.txt da casa NÃO viaja mais no pacote, NÃO se planta no
+#      alvo e o castelo de era é ceifado; quem veste é o TEMA PADRÃO
+#      do Archcraft quando presente no disco do alvo, senão a linha
+#      GRUB_THEME fica COMENTADA de forma limpa — o menu de FÁBRICA do
+#      GRUB segue bootando bonito). Idempotente de sempre: o grep
+#      antes de qualquer sed; o stage roda ANTES do grubcfg do
+#      calamares — o primeiro boot já veste o tema de fábrica.
+# (a) O CASTELO DE ERA DA ELITE SAI DO ALVO (fósseis de instalações
+#     anteriores à 1.0-148)
+for _f28_castelo in "${ROOT}/boot/grub/themes/elite" "${ROOT}/usr/share/grub/themes/elite"; do
+    if [ -d "$_f28_castelo" ]; then
+        rm -rf "$_f28_castelo" 2>/dev/null || true
+        echo "ELITE: F28 — castelo de tema Elite removido de $_f28_castelo (o GRUB volta ao tema padrão do Archcraft)"
+    fi
 done
-unset _f8_origem _f8_alvo_dir
-for _g7k in 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"' \
-            'GRUB_GFXMODE=1920x1080x32,auto' \
+unset _f28_castelo
+# (b) O GRUB_THEME DA CASA: restaurado para o archcraft quando existe,
+#     senão comentado LIMPO (a linha viva de era apontava para o tema
+#     elite que (a) acabou de ceifar — um GRUB_THEME morto é pior que
+#     nenhum: o menu cai no fallback sem voz)
+_g28_df="${ROOT}/etc/default/grub"
+_g28_tema_archcraft=""
+for _g28_cand in "${ROOT}/usr/share/grub/themes/archcraft/theme.txt" \
+                  "${ROOT}/boot/grub/themes/archcraft/theme.txt"; do
+    [ -f "$_g28_cand" ] && { _g28_tema_archcraft="${_g28_cand#${ROOT}}"; break; }
+done
+unset _g28_cand
+if grep -q '^GRUB_THEME=' "$_g28_df" 2>/dev/null; then
+    _g28_viva="$(grep '^GRUB_THEME=' "$_g28_df" | head -n 1)"
+    _g28_aponta_elite=0
+    case "$_g28_viva" in *themes/elite*) _g28_aponta_elite=1 ;; esac
+    _g28_alvo_tema="$(printf '%s\n' "$_g28_viva" | sed 's|^GRUB_THEME=||; s|"||g')"
+    if [ "$_g28_aponta_elite" = 1 ] || [ ! -f "${ROOT}${_g28_alvo_tema}" ]; then
+        if [ -n "$_g28_tema_archcraft" ]; then
+            sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"${_g28_tema_archcraft}\"|" "$_g28_df" 2>/dev/null || true
+            echo "ELITE: F28 — GRUB_THEME restaurado para o tema padrão do Archcraft (${_g28_tema_archcraft})"
+        else
+            sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' "$_g28_df" 2>/dev/null || true
+            echo "ELITE: F28 — GRUB_THEME comentado limpo (tema Elite de era sem substituto no disco — o menu de fábrica do GRUB segue)"
+        fi
+    fi
+fi
+unset _g28_df _g28_tema_archcraft _g28_viva _g28_aponta_elite _g28_alvo_tema
+# (c) os gráficos de boot seguem os de sempre (resolução fixa e payload
+#     keep — nada de tema, só o modo do menu)
+for _g7k in 'GRUB_GFXMODE=1920x1080x32,auto' \
             'GRUB_GFXPAYLOAD_LINUX=keep'; do
     _g7nome="${_g7k%%=*}"
     if grep -q "^${_g7nome}=" "${ROOT}/etc/default/grub" 2>/dev/null; then
@@ -602,31 +630,26 @@ if [ -f "${ROOT}/boot/vmlinuz-linux-cachyos-bore" ] &&
         printf 'GRUB_DISABLE_OS_PROBER=false\n' >> "${ROOT}/etc/default/grub"
         echo "ELITE: os-prober cravado no mestre (linha ativa própria — F16, à prova do comentário do pacote)"
     fi
-    # F5 (1.0-124) → F8 (1.0-127) — O MENU DE BOOT NASCE LIMPO SÓ PARA
-    # O TEMA ALHEIO (a diretriz da frente 5: "sem GRUB_THEME customizado
-    # estranho" — o tema de ERA saiu da ISO e do instalador; o
-    # GRUB_THEME fossilizado de um live de era SAI do default/grub do
-    # alvo com backup. F8: o TEMA DA CASA (o castelo
-    # /boot/grub/themes/elite cravado ACIMA) é INTOCÁVEL por este
-    # expurgo — o F5 de era comentava QUALQUER ^GRUB_THEME= vivo e
-    # matava o tema elite recém-vestido no MESMO stage; a régua agora
-    # só descomenta a linha que NÃO é a da casa).
+    # F28-c (1.0-148) — O MENU DE BOOT NASCE COM O TEMA PADRÃO (a
+    # frente 5 de era ceifava o tema ARCHCRAFT do alvo para vestir o
+    # tema customizado da casa — a 1.0-148 inverte a régua: o tema da
+    # ELITE é o fóssil agora; o archcraft é o padrão de fábrica que
+    # NINGUÉM toca. O GRUB_THEME que ainda aponta para o tema elite
+    # (instalação de era) sai restaurado/comentado — o bloco (b) acima
+    # já vestiu a restauração; aqui fica o cinto do DISTRIBUTOR).
     {
         _gdf="${ROOT}/etc/default/grub"
         [ -f "$_gdf" ] || printf 'GRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > "$_gdf"
-        if grep -q '^GRUB_THEME=' "$_gdf" 2>/dev/null \
-           && ! grep -q '^GRUB_THEME="[^"]*elite/theme.txt"' "$_gdf" 2>/dev/null; then
-            cp -p "$_gdf" "${_gdf}.bak-elite-f5" 2>/dev/null || true
-            sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' "$_gdf"
-            echo "ELITE: [M1.1] GRUB_THEME de era (alheio à casa) comentado no alvo — o tema elite segue VESTIDO (F8)"
+        if grep -q '^GRUB_THEME="[^"]*elite/theme.txt"' "$_gdf" 2>/dev/null; then
+            cp -p "$_gdf" "${_gdf}.bak-elite-f28" 2>/dev/null || true
+            sed -i 's|^GRUB_THEME="[^"]*elite/theme.txt"|d' "$_gdf" 2>/dev/null || true
+            echo "ELITE: F28 — GRUB_THEME do tema Elite de era expurgado do alvo (a restauração do (b) veste o padrão)"
         fi
         if grep -q '^GRUB_DISTRIBUTOR=' "$_gdf" 2>/dev/null; then
             sed -i 's|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR="Archcraft ELITE"|' "$_gdf"
         else
             printf 'GRUB_DISTRIBUTOR="Archcraft ELITE"\n' >> "$_gdf"
         fi
-        rm -rf "${GRUBDIR}/themes/archcraft" 2>/dev/null || true
-        rm -rf "${ROOT}/usr/share/grub/themes/archcraft" 2>/dev/null || true
     }
     echo "ELITE: [M1.1] grub-mkconfig no alvo (re-geração completa do menu)"
     if arch-chroot "$ROOT" grub-mkconfig -o /boot/grub/grub.cfg; then

@@ -576,6 +576,30 @@ fn build(app: &gtk::Application) {
             }
             arraste_move(&st_rastreio, x);
         });
+        // F28 (1.0-148) — O LEAVE É O FIM QUE O RELEASE PERDIDO NUNCA
+        // ENTREGOU (a evidência do dossiê-unificado: o ponteiro que sai
+        // uns pixels da altura da dock mata a entrega do release — o
+        // grab cai sem gesto, o pulso de 300ms piscava PARA SEMPRE, as
+        // classes .arrastando/.dragging ficavam vestidas e a ordem
+        // NUNCA salvava. A pílula é a SUPERFÍCIE inteira: o leave dela
+        // é o ponteiro ATRAVESSANDO a borda da dock — no meio de um
+        // arraste isso é o gesto ACABANDO fora de casa. O fim veste o
+        // MESMO solta_o_arraste do release (a ordem nova salva
+        // ATOMICAMENTE, o pulso morre, o modo desarma LIMPO — nunca
+        // mais o arraste fantasma de pulso eterno)
+        rastreio.connect_leave(move |_m| {
+            if !st_rastreio.borrow().arrasto_ativo.get() {
+                return; // sem arraste: o leave é o hover comum
+            }
+            let btn = st_rastreio.borrow().arrasto_botao.borrow().clone();
+            match btn {
+                Some(btn) => {
+                    log("arraste: o ponteiro deixou a dock no meio do gesto — o LEAVE veste o fim (a ordem salva na hora — F28)");
+                    solta_o_arraste(&st_rastreio, &btn);
+                }
+                None => cancela_arraste(&st_rastreio),
+            }
+        });
         let pill_rastreio = st.borrow().pill.clone();
         pill_rastreio.add_controller(rastreio);
     }
@@ -1133,8 +1157,9 @@ fn pins_aplica(op: &PodaOp) -> bool {
     if !achou {
         return false; // o unpin do dono chegou antes — nada a reescrever
     }
-    let tmp = path.with_extension("elite-tmp");
-    std::fs::write(&tmp, out.as_bytes()).is_ok() && std::fs::rename(&tmp, &path).is_ok()
+    // F28 — o MESMO write_atomic da fundação (fsync + guarda de
+    // sequência — o unpin e o reordena vestem a MESMA lei de escrita)
+    elite_core::persist::write_atomic(&path, out.as_bytes()).is_ok()
 }
 
 /// Os PINS: re-lê o dock-pins (1 desktop-id por linha, 2ª coluna =
@@ -2360,6 +2385,40 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
             on_right_antigo(&st, &act);
         }
     }));
+    // F28 (1.0-148) — FOCAR JANELA EM OUTRA MESA (a porta EXPLÍCITA do
+    // viewport switch: o clique esquerdo nunca mais sequestra o dono
+    // de volta — quem quer CHEGAR na janela que mora noutra mesa pede
+    // POR NOME; o item só NASCE quando o app tem janelas VIVAS e
+    // NENHUMA na mesa corrente — o menu não promete o que não lança,
+    // a honestidade de sempre). O alvo é a janela mais recente do
+    // grupo (a mesma eleição do ciclo — o Activate do daemon veste
+    // foco + unset_minimized + troca de viewport no compositor)
+    {
+        let s = st.borrow();
+        let em_outras: Vec<u64> = match act {
+            Act::App { cands, name, .. } => sock::windows_of_key(&s.snap, cands, name, false),
+            Act::Raw { key, .. } => sock::raw_windows(&s.snap, key, false),
+        }
+        .into_iter()
+        .filter(|id| s.snap.windows.get(id).map(|w| w.on_current_workspace == Some(false)).unwrap_or(false))
+        .collect();
+        if let Some(alvo) = em_outras.last().copied() {
+            card.append(&linha_de_menu("Focar janela em outra mesa", {
+                let st = st.clone();
+                let key = act_key(act);
+                move || {
+                    st.borrow().menu.fecha();
+                    dismiss_overlays();
+                    if pede_verbo(&st, elite_core::BusReq::Activate { id: alvo as u32 }) {
+                        st.borrow_mut().last_act.insert(key, alvo);
+                        log(&format!(
+                            "menu: foco EXPLÍCITO por id {alvo} (janela em outra mesa — o viewport viaja POR NOME do dono, F28)"
+                        ));
+                    }
+                }
+            }));
+        }
+    }
     // FECHAR (o verbo do meio antigo — CLOSE gracioso por id): F27
     // veste o plural HONESTO — o verbo encerra TODAS as janelas do app
     // (uma por uma, WM_DELETE gracioso), o rótulo diz exatamente isso
@@ -2654,12 +2713,17 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
         // quadro do compositor, não uma leitura de rodada passada; o
         // round-trip de LIST de era bloqueava a main thread até 1s).
         // O guard E71 do lançamento segue sendo a rede do vão de foco.
-        // F11 (1.0-130) — A POLÍTICA DETERMINÍSTICA: nenhuma janela do
-        // app na MESA ATUAL (o protocolo disse on_current_workspace=false
-        // para todas) = NUNCA activate em janela de outra mesa (o labwc
-        // trocaria o viewport e puxaria o dono de volta — a regressão
-        // da 1.0-129); o clique LANÇA uma nova janela na mesa atual e o
-        // papel nomeia a escolha
+        // F11 (1.0-130) → F24 (1.0-144) → F28 (1.0-148) — A POLÍTICA
+        // DETERMINÍSTICA FINAL: nenhuma janela do app na MESA ATUAL (o
+        // protocolo disse on_current_workspace=false para todas) = o
+        // clique LANÇA uma nova instância NA MESA ATUAL — NUNCA
+        // activate em janela de outra mesa (o dossiê-unificado provou
+        // o sequestro: o activate troca o viewport e PUXA o dono de
+        // volta para a mesa 1; a F24 vestiu esse caminho e a missão
+        // 1.0-148 o cassa). O foco direto fica RESERVADO às janelas da
+        // mesa corrente e às ações EXPLÍCITAS do dono: o item "Focar
+        // janela em outra mesa" do menu de contexto do direito é a
+        // porta declarada do viewport switch
         let em_outras: Vec<u64> = {
             let s = st.borrow();
             match act {
@@ -2670,23 +2734,12 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
             .filter(|id| s.snap.windows.get(id).map(|w| w.on_current_workspace == Some(false)).unwrap_or(false))
             .collect()
         };
-        // F24 (1.0-144) — O CLIQUE CRUZA A MESA (a diretriz da missão
-        // reverte a dieta F11 de vez: o app aberto SÓ em OUTRA mesa — o
-        // clique ATIVA a janela DELE e o labwc TROCA o viewport para a
-        // mesa onde ela mora; o dono CHEGA na janela sem lançar a
-        // segunda instância. O Activate é o verbo de sempre — o foco
-        // veste no compositor e o viewport viaja com ele; a janela
-        // minimizada restaura no MESMO gesto (o daemon ativa +
-        // unset_minimized)
-        if let Some(alvo) = em_outras.last().copied() {
-            if pede_verbo(st, elite_core::BusReq::Activate { id: alvo as u32 }) {
-                st.borrow_mut().last_act.insert(key, alvo);
-                log(&format!(
-                    "clique: {} janela(s) do app só em OUTRA mesa — activate por id {alvo} (o labwc troca o viewport — F24)",
-                    em_outras.len()
-                ));
-                return;
-            }
+        if !em_outras.is_empty() {
+            log(&format!(
+                "clique: {} janela(s) do app só em OUTRA mesa — nova instância NA mesa atual {} (F28: o foco do dono não é sequestrado; o foco da outra mesa é gesto EXPLÍCITO do menu do direito)",
+                em_outras.len(),
+                st.borrow().mesa
+            ));
         }
         launch(st, act, Some(&key));
         return;

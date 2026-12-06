@@ -29,7 +29,7 @@ static BT: Mutex<Option<BluetoothState>> = Mutex::new(None);
 
 /// o estado para o snapshot de boas-vindas (None = BlueZ ausente/calado).
 pub fn estado() -> Option<BluetoothState> {
-    BT.lock().unwrap().clone()
+    BT.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// O JUÍZO PURO (a porta dos testes): a árvore de objetos do BlueZ (o
@@ -78,7 +78,7 @@ pub fn vale_recenso(iface: &str, dict: &HashMap<String, OwnedValue>) -> bool {
 
 /// publica o estado no bus (e guarda para o snapshot da boas-vindas).
 fn publica(st: BluetoothState) {
-    *BT.lock().unwrap() = Some(st.clone());
+    *BT.lock().unwrap_or_else(|e| e.into_inner()) = Some(st.clone());
     crate::nucleo::pub_bus(&BusMsg::Bluetooth(st));
 }
 

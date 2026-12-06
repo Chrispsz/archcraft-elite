@@ -720,7 +720,7 @@ pub fn rodada(trigger: &str) {
         && e_bluetooth(&dflt)
         && !sinks.iter().any(|s| s.name == dflt);
     {
-        let mut bt = BT_SUMIU_EM.lock().unwrap();
+        let mut bt = BT_SUMIU_EM.lock().unwrap_or_else(|e| e.into_inner());
         if sumiu_bt {
             if bt.is_none() {
                 *bt = Some(agora);
@@ -869,7 +869,7 @@ pub fn publica_estado(sinks: &[SinkData], dflt: &str) {
         analog_preferred: atual.map(|s| classe_analogica(classifica(s))).unwrap_or(false),
         sink_bluetooth: atual.map(|s| classifica(s) == Classe::Bluetooth).unwrap_or(false),
     };
-    *AUDIO.lock().unwrap() = Some(estado.clone());
+    *AUDIO.lock().unwrap_or_else(|e| e.into_inner()) = Some(estado.clone());
     crate::nucleo::pub_bus(&elite_core::BusMsg::Audio(estado));
 }
 
@@ -909,7 +909,7 @@ static AUDIO: std::sync::Mutex<Option<elite_core::AudioState>> =
 
 /// o estado publicado (None = áudio ainda não censoado).
 pub fn estado() -> Option<elite_core::AudioState> {
-    AUDIO.lock().unwrap().clone()
+    AUDIO.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// E139 — a FOTO PRÉ-SONO (o PrepareForSleep(true) chama ANTES do
@@ -928,7 +928,7 @@ pub fn sleep_save() {
     {
         static ULTIMA_FOTO: std::sync::Mutex<Option<std::time::Instant>> =
             std::sync::Mutex::new(None);
-        let mut ultima = ULTIMA_FOTO.lock().unwrap();
+        let mut ultima = ULTIMA_FOTO.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(t) = *ultima {
             if t.elapsed() < std::time::Duration::from_secs(3) {
                 return; // o eco do MESMO sono (suspende + PrepareForSleep)

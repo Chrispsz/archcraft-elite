@@ -20,7 +20,7 @@
 #     com pkg-config gtk4 — o makedepends do PKGBUILD).
 [package]
 name = "craft-dock-rs"
-version = "0.1.0"
+version = "1.0.148"
 edition = "2021"
 description = "ELITE · a dock nativa da casa em GTK4 + layer-shell (o corpo Rust do craft-dock-gui, degrau E132)"
 license = "GPL-3.0"

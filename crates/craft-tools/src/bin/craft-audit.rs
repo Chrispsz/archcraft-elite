@@ -46,7 +46,9 @@ fn uso() -> String {
                            TODO Execute aponta para binário real
   menu-labels <menu.xml>   os rótulos na ordem (o teto E136 = 20 da F4)
   menu-xcheck <menu.xml> <rc.xml>
-                           TODO ShowMenu aponta para <menu id> definido"
+                           TODO ShowMenu aponta para <menu id> definido
+  labwc-actions <rc.xml>   TODO <action name> veste o léxico do labwc
+                           (Center/MoveToCenter = 'Invalid action' — F28)"
         .to_string()
 }
 
@@ -73,6 +75,7 @@ fn main() {
         "exec-resolve" => cmd_exec_resolve(&resto),
         "menu-labels" => cmd_menu_labels(&resto),
         "menu-xcheck" => cmd_menu_xcheck(&resto),
+        "labwc-actions" => cmd_labwc_actions(&resto),
         _ => {
             eprintln!("verbo desconhecido: {verbo}");
             eprintln!("{}", uso());
@@ -257,6 +260,34 @@ fn cmd_menu_xcheck(args: &[String]) -> i32 {
     };
     let (total, reus) = craft_tools::audit::menus_cruzam(&menu, &rc);
     println!("SHOWMENUS={total}");
+    if reus.is_empty() {
+        println!("CLEAN");
+        0
+    } else {
+        for r in &reus {
+            println!("{r}");
+        }
+        1
+    }
+}
+
+// F28 (1.0-148) — O JUÍZO SEMÂNTICO dos <action> contra o léxico do
+// labwc 0.20.3 (a prova do journal da 1.0-147: 'Invalid action:
+// MoveToCenter' ×8 — a F27 trocou um fóssil por outro): stdout
+// "ACTIONS=n" + CLEAN/réus · 0 limpo · 1 réu. A CI (fase 40) aponta
+// ESTE juiz para o rc.xml mestre; o elite-post-upgrade F28 valida o
+// papel renovado do rig com o MESMO juiz antes de entregar.
+fn cmd_labwc_actions(args: &[String]) -> i32 {
+    let Some(caminho) = args.first() else {
+        eprintln!("uso: labwc-actions <rc.xml>");
+        return 2;
+    };
+    let Ok(texto) = std::fs::read_to_string(caminho) else {
+        eprintln!("{caminho}: ilegível/ausente");
+        return 1;
+    };
+    let reus = craft_tools::audit::acoes_invalidas_labwc(&texto);
+    println!("ACTIONS={}", reus.len());
     if reus.is_empty() {
         println!("CLEAN");
         0

@@ -875,9 +875,13 @@ fn main() {
             }
         }
     }
+    // F28 (1.0-148) — 80 LINHAS (a ordem da missão: a dose
+    // pós-reboot tem que ser LEGÍVEL no papel — 15 linhas enterravam a
+    // execução do elite-post-upgrade no meio das outras transações; 80
+    // cobre a dose inteira com o arranque do boot de antes)
     if let Ok(log_pacman) = std::fs::read_to_string("/var/log/pacman.log") {
-        say("pacman (as linhas recentes):");
-        for linha in log_pacman.lines().rev().take(15).collect::<Vec<_>>() {
+        say("pacman (as 80 linhas recentes — a dose de antes e a de agora):");
+        for linha in log_pacman.lines().rev().take(80).collect::<Vec<_>>() {
             say(&format!("  {linha}"));
         }
     }
@@ -1437,7 +1441,6 @@ fn modo_full() {
     say(std::fs::read_to_string("/proc/cmdline").unwrap_or_default().trim());
     for (rotulo, caminho) in [
         ("/etc/default/grub", "/etc/default/grub"),
-        ("/boot/grub/themes/elite/theme.txt", "/boot/grub/themes/elite/theme.txt"),
         ("/etc/modules-load.d/elite-bbr.conf", "/etc/modules-load.d/elite-bbr.conf"),
         ("/etc/sysctl.d/99-elite-performance.conf", "/etc/sysctl.d/99-elite-performance.conf"),
         // F16 — o mestre do gaming no papel (max_map_count + userns_clone:
@@ -1459,6 +1462,42 @@ fn modo_full() {
             }
             Err(_) => say("  [AUSENTE ou ilegível]"),
         }
+    }
+    // F28 (1.0-148) — OS CASTELOS DE TEMAS LISTADOS (a ordem da missão:
+    // a restauração do tema PADRÃO do Archcraft precisa ser PERICIÁVEL —
+    // quem mora em /boot/grub/themes/ e /usr/share/grub/themes/ entra no
+    // papel: o tema elite de era é o fóssil que a F28-c ceifa, o
+    // archcraft é o padrão que veste; GRUB_THEME morto vira réu legível)
+    for base in ["/boot/grub/themes", "/usr/share/grub/themes"] {
+        say(&format!("── {base}/ (os castelos de tema no disco) ──"));
+        match std::fs::read_dir(base) {
+            Ok(entries) => {
+                let mut nomes: Vec<String> = entries
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .collect();
+                nomes.sort();
+                if nomes.is_empty() {
+                    say("  [vazio]");
+                }
+                for n in &nomes {
+                    let castelo = format!("{base}/{n}");
+                    let n_arquivos = std::fs::read_dir(&castelo)
+                        .map(|d| d.flatten().count())
+                        .unwrap_or(0);
+                    say(&format!("  {n}/ ({n_arquivos} arquivo(s))"));
+                }
+            }
+            Err(_) => say("  [AUSENTE ou ilegível]"),
+        }
+    }
+    say("── /var/log/pacman.log (as 80 linhas recentes — o elite-post-upgrade de antes e o de agora) ──");
+    if let Ok(t) = std::fs::read_to_string("/var/log/pacman.log") {
+        for linha in t.lines().rev().take(80).collect::<Vec<_>>() {
+            say(&format!("  {linha}"));
+        }
+    } else {
+        say("  [AUSENTE ou ilegível]");
     }
     say("── /boot/grub/grub.cfg (menuentries) ──");
     match std::fs::read_to_string("/boot/grub/grub.cfg") {

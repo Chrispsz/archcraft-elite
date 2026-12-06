@@ -23,8 +23,20 @@
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
 
-LOG=/var/log/elite-post-upgrade.log
-LOCK=/run/elite-post-upgrade.lock
+LOG="${ELITE_JUIZ_LOG:-/var/log/elite-post-upgrade.log}"
+# F28-J — a trava e o papel honram o override do juiz (a CI planta o
+# rig de mentira SEM tocar no /run e no /var/log do runner; produção
+# segue nos caminhos de sempre)
+LOCK="${ELITE_JUIZ_LOCK:-/run/elite-post-upgrade.lock}"
+
+caminho_livre() { # $1 = path absoluto → rc 0 = nenhum symlink no trajeto
+    _cl_p="$1"
+    while [ -n "$_cl_p" ] && [ "$_cl_p" != "/" ]; do
+        [ -L "$_cl_p" ] && return 1
+        _cl_p="${_cl_p%/*}"
+    done
+    return 0
+}
 
 tlog() {
     mkdir -p "${LOG%/*}" 2>/dev/null || true
@@ -50,6 +62,108 @@ if command -v flock >/dev/null 2>&1; then
 fi
 
 tlog "post-upgrade: iniciando (E129 — a migração autônoma da constituição §4)"
+
+# ── F28-b (1.0-148) — A FRONTEIRA DA TRANSAÇÃO (o dossiê-unificado
+#      denunciou: o recomeço de era vestia DENTRO da transação — o
+#      scriptlet post_upgrade corre com o db.lck PRESO e o pacman
+#      AINDA descompactando os próximos pacotes da fila: matar barra
+#      e dock ali deixa a sessão NUA no meio do upgrade (e se a
+#      transação aborta, o trio renasce com bytes de um sistema pela
+#      metade). O JUÍZO é honesto e determinístico: o db.lck SEGURADO
+#      (flock -n recusa) = transação VIVA; a resposta muda conforme
+#      a porta:
+#        · dose (scriptlet): transação viva → o recomeço É DO HOOK
+#          PostTransaction (elite-session-restart.hook — o cinto de
+#          sempre veste com os bytes JÁ comprometidos no disco);
+#        · sessao (hook): transação ainda presa (os hooks pós-
+#          transação de TODA a corrida moram no processo do pacman
+#          — a descoberta F26) → um WORKER systemd-run desacoplado
+#          espera a fronteira COMPLETA (db.lck livre E pacman-mãe
+#          morto, teto 120s — a escola do debloat) e SÓ então veste;
+#        · dose manual (sem pacman na jogada): recomeço na hora.
+transacao_pacman_viva() {
+    [ -e /var/lib/pacman/db.lck ] || return 1
+    # o lock LIVRE de novo (fossil pós-crash) não é transação: o
+    # flock -n veste na hora quando ninguém segura o banco
+    flock -n /var/lib/pacman/db.lck true 2>/dev/null && return 1
+    return 0
+}
+
+# F28-J — A PORTA DA CI: a migração mora numa FUNÇÃO reutilizável — a
+#      dose veste com /home e o portão de uid ≥1000; o modo `juiz-f28`
+#      veste com ELITE_JUIZ_HOME e o portão ABERTO (o rig de mentira da
+#      suíte nasce com o dono que o container der — o juízo é do PAPEL,
+#      não do passwd)
+f28_migra_rc() {
+    # $1 = raiz das homes (/home na dose; o rig de mentira no juiz)
+    # $2 = juiz? (vazio = dose: portão de uid veste)
+    _f28_raiz="${1:-/home}"
+    _f28_juiz="${2:-}"
+    _f28_uid1="juiz"
+_f28_carimbo="$(date +%Y%m%d 2>/dev/null || echo f28)"
+for _f28_h1 in "$_f28_raiz"/*; do
+    [ -d "$_f28_h1" ] || continue
+    _f28_rc="$_f28_h1/.config/labwc/rc.xml"
+    [ -f "$_f28_rc" ] || continue
+    if [ -z "$_f28_juiz" ]; then
+        _f28_uid1="$(stat -c %u "$_f28_h1" 2>/dev/null || echo 0)"
+        case "$_f28_uid1" in ''|0|*[!0-9]*) continue ;; esac
+        [ "$_f28_uid1" -ge 1000 ] || continue
+    fi
+    caminho_livre "$_f28_rc" || _f28_rc=""
+    [ -n "$_f28_rc" ] || continue
+    if grep -qE '<action name="(Center|MoveToCenter)" */?>' "$_f28_rc" 2>/dev/null; then
+        _f28_bak="${_f28_rc}.bak-elite-f28-$_f28_carimbo"
+        # backup datado, UMA vez por carimbo (a segunda passada do
+        # mesmo dia não multiplica fósseis — idempotência de papel)
+        [ -f "$_f28_bak" ] || cp -p "$_f28_rc" "$_f28_bak" 2>/dev/null || true
+        _f28_tmp="$(mktemp "${_f28_rc%/*}/.elite-f28.XXXXXX" 2>/dev/null || true)"
+        _f28_vestiu=0
+        if [ -n "$_f28_tmp" ]; then
+            if sed -e 's|<action name="Center" */ *>|<action name="MoveTo" x="center" y="center" />|g' \
+                   -e 's|<action name="MoveToCenter" */ *>|<action name="MoveTo" x="center" y="center" />|g' \
+                   "$_f28_rc" >"$_f28_tmp" 2>/dev/null \
+               && [ -s "$_f28_tmp" ] \
+               && ! grep -qE '<action name="(Center|MoveToCenter)" */?>' "$_f28_tmp" 2>/dev/null; then
+                chown --reference="$_f28_rc" "$_f28_tmp" 2>/dev/null || true
+                chmod --reference="$_f28_rc" "$_f28_tmp" 2>/dev/null || true
+                # fsync do papel ANTES do rename (a lei da escrita
+                # atômica: o rename só viaja com o disco ouvido)
+                sync -f "$_f28_tmp" 2>/dev/null || sync 2>/dev/null || true
+                mv -f "$_f28_tmp" "$_f28_rc" 2>/dev/null && _f28_vestiu=1
+            fi
+            [ -f "$_f28_tmp" ] && rm -f "$_f28_tmp" 2>/dev/null || true
+        fi
+        if [ "$_f28_vestiu" = 1 ]; then
+            # os DOIS juízes do papel renovado: bem-formado + semântico
+            _f28_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_f28_rc" >/dev/null 2>&1 || _f28_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_f28_rc" >/dev/null 2>&1 || _f28_ok=0
+            fi
+            if [ "$_f28_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
+                craft-audit labwc-actions "$_f28_rc" >/dev/null 2>&1 || _f28_ok=0
+            fi
+            if [ "$_f28_ok" = 1 ]; then
+                tlog "F28: rc.xml do uid $_f28_uid1 — Center/MoveToCenter virou MoveTo x=center y=center (backup .bak-elite-f28-$_f28_carimbo; escrita atômica; validado no papel)"
+                # a sessão VIVA veste na hora (sem sessão o
+                # reconfigure é silêncio honesto de sempre)
+                if pgrep -u "$_f28_uid1" -x labwc >/dev/null 2>&1; then
+                    runuser -u "#$_f28_uid1" -- env XDG_RUNTIME_DIR="/run/user/$_f28_uid1" labwc --reconfigure >/dev/null 2>&1 || true
+                fi
+            else
+                tlog "F28: rc.xml do uid $_f28_uid1 — o papel renovado FALHOU na validação (o backup restaura; o caso fica nomeado para a próxima dose)"
+                [ -f "$_f28_bak" ] && cp -p "$_f28_bak" "$_f28_rc" 2>/dev/null || true
+            fi
+        else
+            tlog "F28: rc.xml do uid ${_f28_uid1:-juiz} — a migração falhou (o backup permanece; o rice de sempre cobre o marcado)"
+        fi
+    fi
+done
+unset _f28_h1 _f28_rc _f28_uid1 _f28_bak _f28_tmp _f28_vestiu _f28_ok _f28_carimbo _f28_raiz _f28_juiz
+}
+
 
 # ── F22 (1.0-142) — O RECOMEÇO DO TRIO NA SESSÃO VIVA (a diretriz ──────
 #      literal do dono: atualizar o pacote recarrega barra e dock em
@@ -108,13 +222,49 @@ reinicia_trio_userd() {
 # elite-system convoca ESTE bin via elite-session-restart.hook (Target
 # estreito — o fim da corrida do pacman) — SÓ o recomeço do trio na
 # sessão viva, NADA das migrações (elas já correram no scriptlet
-# post_upgrade da MESMA transação; o modo é rápido por desenho). A
-# segunda porta do mesmo recomeço: o scriptlet chama a FUNÇÃO no fim
-# da migração completa — o hook é o cinto que veste MESMO quando o
-# post_upgrade do pacote não roda (dose só de pacotes, adotados etc.).
+# post_upgrade da MESMA transação; o modo é rápido por desenho).
+# F28-b (1.0-148): o hook corre DENTRO do processo do pacman (os hooks
+# pós-transação de TODA a corrida moram nele, com o db.lck seguro — a
+# escola F26); o recomeço vira WORKER DESACOPLADO que espera a
+# fronteira COMPLETA (db.lck livre) e só então veste — a sessão NUNCA
+# fica nua no meio da transação e o trio renasce com os bytes
+# COMPROMETIDOS no disco. O `--agora` é a porta do próprio worker
+# (a recursão honesta: ele já esperou a fronteira).
 if [ "${1:-}" = "sessao" ]; then
+    if [ "${2:-}" != "--agora" ] && transacao_pacman_viva; then
+        # o worker nasce na transação e CORRE fora dela (o systemd-run o
+        # desacopla do processo ALPM — o pai pacman solta o db.lck ao
+        # morrer; a MESMA escola do elite-debloat-worker de sempre)
+        if command -v systemd-run >/dev/null 2>&1 \
+           && systemd-run --unit=elite-sessao-recomeco --collect \
+                  /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade sessao --agora' \
+                  >/dev/null 2>&1; then
+            tlog "post-upgrade sessao: transação VIVA — o worker elite-sessao-recomeco espera a fronteira (db.lck) e veste o recomeço FORA do pacman (F28-b)"
+            exit 0
+        fi
+        # sem systemd-run: o nohup de sempre (o mesmo desacoplamento
+        # pela morte do pai — a casa nunca fica sem recomeço)
+        nohup /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade sessao --agora' \
+            >/dev/null 2>&1 &
+        tlog "post-upgrade sessao: transação VIVA — o worker nohup espera a fronteira (db.lck) e veste o recomeço FORA do pacman (F28-b)"
+        exit 0
+    fi
     reinicia_trio_userd
     tlog "post-upgrade sessao: concluído (o modo curto do hook F22 — o trio renasceu na sessão viva)"
+    exit 0
+fi
+
+# F28-J (1.0-148) — O MODO `juiz-f28` (a porta da CI: a suíte de testes
+#      planta um RIG DE MENTIRA (ELITE_JUIZ_HOME com um home falso e um
+#      rc.xml fossilizado) e convoca ESTE bin — SÓ a migração F28-a
+#      corre (a função de sempre com o portão de uid aberto: o rig de
+#      mentira nasce com o dono do container); o juiz da suíte pericia o
+#      papel DEPOIS (MoveTo vestido, backup datado presente, idempotência
+#      da segunda passada, nenhum tmp órfão no chão). A saída é o tlog de
+#      sempre — o contrato mora no arquivo, não no stdout.
+if [ "${1:-}" = "juiz-f28" ]; then
+    f28_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-f28: concluído (a migração F28-a correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -2021,15 +2171,6 @@ fi
 # caminho (o cp de era seguia o link do dono e a raiz escrevia o mestre
 # da casa — ou o papel do próprio dono — em ARQUIVO ALHEIO: plantar
 # ~/.config/labwc/autostart → /etc/alvo e a dose curava "/etc/alvo").
-caminho_livre() { # $1 = path absoluto → rc 0 = nenhum symlink no trajeto
-    _cl_p="$1"
-    while [ -n "$_cl_p" ] && [ "$_cl_p" != "/" ]; do
-        [ -L "$_cl_p" ] && return 1
-        _cl_p="${_cl_p%/*}"
-    done
-    return 0
-}
-
 sync_skel() {
     # sync_skel <home> <uid> — entrega do /etc/skel/.config o que o rig
     # NÃO tem (gtk-3.0, gtk-4.0, fuzzel, nwg-drawer, swayosd, swaync —
@@ -2607,105 +2748,106 @@ if [ "${_grub_mudou:-0}" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     fi
 fi
 
-# F5 (1.0-124) → F7 (1.0-126) → F8 (1.0-127) — O GRUB VESTE A
-# IDENTIDADE DA CASA NA RAIZ BTRFS (a bancada 1.0-126 fotografou a
-# prova: o /etc/default/grub SEGUIA com o GRUB_THEME COMENTADO e o
-# /boot/grub/themes possuía SÓ o starfield — dois réus: o tema morava
-# no /usr/share/grub/themes/elite, um endereço que o GRUB do menu de
-# boot não lê na raiz Btrfs sem o castelo NO /boot, e o fóssil F5 do
-# elite-post-transaction COMENTAVA o GRUB_THEME vivo em TODA
-# transação). A cura F8: (1) o CASTELO é COPIADO para
-# /boot/grub/themes/elite — o theme.txt com só NOMES DE FONTE VÁLIDOS
-# ("Unknown Regular 16" — o nome interno do unicode.pf2) e TODAS as
-# fontes .pf2 (o unicode.pf2 da casa + todo .pf2 do diretório do
-# tema): o 00_header do grub-mkconfig carrega os .pf2 do DIRETÓRIO do
-# tema e o GRUB não depende do /usr/share na raiz Btrfs; (2) o
-# GRUB_THEME é CRAVADO no CAMINHO DE BOOT — qualquer linha
-# comentada ou não sai e a viva nasce SEM #; (3) o fóssil do
-# post-transaction MORRE no mesmo commit. GRUB_GFXMODE +
-# GRUB_GFXPAYLOAD_LINUX=keep, os fósseis de era (tema archcraft nos
-# DOIS endereços, GRUB_BACKGROUND) e o mkconfig SÓ QUANDO MUDOU (a
-# lei E130) seguem de sempre. O GRUB_TIMEOUT=2, os tokens de kernel
-# e o GRUB_DISTRIBUTOR seguem de sempre.
-_grub_f7_mudou=0
-# (a.0) F8 — O CASTELO EM /BOOT (idempotente: cmp antes do cp; o tema
-#       existe porque VIAJA NO PACOTE — sem ele a casa segue com o que
-#       tem, a voz no papel; o /boot é o chão que o GRUB lê no menu)
-if [ -r /usr/share/grub/themes/elite/theme.txt ] \
-   && mkdir -p /boot/grub/themes/elite 2>/dev/null; then
-    for _f8_fonte in /usr/share/grub/themes/elite/* \
-                     /usr/share/grub/unicode.pf2; do
-        [ -f "$_f8_fonte" ] || continue
-        _f8_nome="${_f8_fonte##*/}"
-        if ! cmp -s "$_f8_fonte" "/boot/grub/themes/elite/$_f8_nome" 2>/dev/null; then
-            if cp -f "$_f8_fonte" "/boot/grub/themes/elite/$_f8_nome" 2>/dev/null; then
-                tlog "grub F8: $_f8_nome plantado em /boot/grub/themes/elite (o castelo da raiz Btrfs — o menu não depende do /usr/share)"
-                _grub_f7_mudou=1
-            fi
-        fi
-    done
-    unset _f8_fonte _f8_nome
-fi
-# (a) O TEMA DA CASA CRAVADO NO CAMINHO DE BOOT (F8: descomenta e
-#     substitui QUALQUER linha #\s*GRUB_THEME=.* ou GRUB_THEME=.* —
-#     a bancada fotografou o valor COMENTADO pelo fóssil F5 da
-#     transação; o grep antes do sed é o no-op de sempre)
-if [ -r /usr/share/grub/themes/elite/theme.txt ]; then
-    if ! grep -q '^GRUB_THEME="/boot/grub/themes/elite/theme.txt"' /etc/default/grub 2>/dev/null; then
-        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
-        sed -i -E '/^[[:space:]]*#[[:space:]]*GRUB_THEME=/d; /^GRUB_THEME=/d' /etc/default/grub 2>/dev/null || true
-        printf 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"\n' >> /etc/default/grub \
-            && { tlog "grub F8: GRUB_THEME cravado no CAMINHO DE BOOT /boot/grub/themes/elite/theme.txt (o tema lido pelo menu na raiz Btrfs · 1920x1080 · base sólida #11111b · seleção mauve — SEM desktop-image)"; _grub_f7_mudou=1; }
-    fi
-    if ! grep -q '^GRUB_GFXMODE=1920x1080x32,auto' /etc/default/grub 2>/dev/null; then
-        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
-        sed -i '\|^#*GRUB_GFXMODE=|d' /etc/default/grub 2>/dev/null || true
-        printf 'GRUB_GFXMODE=1920x1080x32,auto\n' >> /etc/default/grub \
-            && { tlog "grub F7: GRUB_GFXMODE=1920x1080x32,auto (a resolução fixa da bancada — o menu não negocia modo nenhum)"; _grub_f7_mudou=1; }
-    fi
-    if ! grep -q '^GRUB_GFXPAYLOAD_LINUX=keep' /etc/default/grub 2>/dev/null; then
-        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
-        sed -i '\|^#*GRUB_GFXPAYLOAD_LINUX=|d' /etc/default/grub 2>/dev/null || true
-        printf 'GRUB_GFXPAYLOAD_LINUX=keep\n' >> /etc/default/grub \
-            && { tlog "grub F7: GRUB_GFXPAYLOAD_LINUX=keep (o console herda o modo do menu — sem flicker de re-negociação)"; _grub_f7_mudou=1; }
-    fi
-fi
-# (b) OS FÓSSEIS DE ERA SEGUEM APOSENTANDO (o tema archcraft dos DOIS
-#     endereços e o GRUB_BACKGROUND de era — a F7 só veste o que é da
-#     casa; a pele alheia segue fora)
-if grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null; then
-    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
-    sed -i 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|' /etc/default/grub
-    tlog "grub F7: GRUB_BACKGROUND limpo (nenhum wallpaper esticado no boot — a base sólida é o fundo)"
-    _grub_f7_mudou=1
-fi
-for _grub_fossil in /usr/share/grub/themes/archcraft /boot/grub/themes/archcraft; do
-    if [ -d "$_grub_fossil" ]; then
-        rm -rf "$_grub_fossil" 2>/dev/null || true
-        tlog "grub F7: tema fóssil REMOVIDO de $_grub_fossil (a pele de era segue fora — o tema elite da casa veste)"
-        _grub_f7_mudou=1
+# F28-c (1.0-148) — O GRUB VOLTA AO TEMA PADRÃO DO ARCHCRAFT (a ordem
+#      da missão 1.0-148: o tema CUSTOMIZADO da Elite morre de vez —
+#      o theme.txt da casa NÃO viaja mais no pacote, o castelo de era
+#      (/boot/grub/themes/elite e /usr/share/grub/themes/elite) é
+#      ceifado dos rigs vivos e o GRUB_THEME é RESTAURADO: aponta para
+#      /usr/share/grub/themes/archcraft/theme.txt quando o tema padrão
+#      existe no disco, senão a linha é COMENTADA de forma limpa — o
+#      menu de FÁBRICA do GRUB segue bootando bonito, um GRUB_THEME
+#      morto é pior que nenhum). Idempotente: a segunda dose não acha
+#      fóssil nenhum e o mkconfig SÓ QUANDO MUDOU (a lei E130). Os
+#      tokens de kernel (1.0-93), o GRUB_GFXMODE/GFXPAYLOAD de quem já
+#      os tem, o GRUB_BACKGROUND limpo e o GRUB_DISTRIBUTOR seguem de
+#      sempre. A restauração da 1.0-147 para trás: o tema elite cravado
+#      pela F7/F8 nos rigs é o FOSSIL de agora.
+_grub_f28_mudou=0
+_grub_f28_bak=0
+# (a) OS CASTELOS DE ERA DA ELITE SAEM DO RIG (o pacote não carrega o
+#     theme.txt desde a 1.0-148 — o que existe no disco é fóssil de
+#     dose passada; ceifa com voz, só quando existe)
+for _grub_castelo in /boot/grub/themes/elite /usr/share/grub/themes/elite; do
+    if [ -d "$_grub_castelo" ]; then
+        rm -rf "$_grub_castelo" 2>/dev/null || true
+        tlog "grub F28: castelo do tema Elite REMOVIDO de $_grub_castelo (o tema customizado da casa morre — a ordem da 1.0-148)"
+        _grub_f28_mudou=1
     fi
 done
-unset _grub_fossil
-# (c) A ASSINATURA (o GRUB_DISTRIBUTOR de sempre — batiza os títulos)
+unset _grub_castelo
+# (b) O GRUB_THEME RESTAURADO (a régua: linha viva apontando para o
+#     tema elite OU para caminho que não existe no disco → o padrão do
+#     Archcraft quando presente, senão o comentário LIMPO — jamais uma
+#     linha viva morta; linha viva apontando para tema VÁLIDO é do
+#     dono, intocável)
+_grub_tema_padrao=""
+for _grub_cand in /usr/share/grub/themes/archcraft/theme.txt \
+                  /boot/grub/themes/archcraft/theme.txt; do
+    if [ -f "$_grub_cand" ]; then
+        _grub_tema_padrao="$_grub_cand"
+        break
+    fi
+done
+unset _grub_cand
+if grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
+    _grub_viva="$(grep '^GRUB_THEME=' /etc/default/grub | head -n 1)"
+    _grub_elite=0
+    case "$_grub_viva" in *themes/elite*) _grub_elite=1 ;; esac
+    _grub_alvo="$(printf '%s\n' "$_grub_viva" | sed 's|^GRUB_THEME=||; s|"||g')"
+    if [ "$_grub_elite" = 1 ] || [ ! -f "$_grub_alvo" ]; then
+        if [ "$_grub_f28_bak" = 0 ]; then
+            cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
+            _grub_f28_bak=1
+        fi
+        if [ -n "$_grub_tema_padrao" ]; then
+            sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$_grub_tema_padrao\"|" /etc/default/grub 2>/dev/null || true
+            tlog "grub F28: GRUB_THEME restaurado para o tema PADRÃO do Archcraft ($_grub_tema_padrao — o tema de fábrica volta ao menu)"
+            _grub_f28_mudou=1
+        else
+            sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' /etc/default/grub 2>/dev/null || true
+            tlog "grub F28: GRUB_THEME comentado LIMPO (apontava para o tema Elite de era SEM substituto no disco — o menu de fábrica do GRUB segue)"
+            _grub_f28_mudou=1
+        fi
+    fi
+fi
+unset _grub_tema_padrao _grub_viva _grub_elite _grub_alvo
+# (b.1) a linha COMENTADA de era que aponta para o tema elite morto
+#       também sai (fóssil textual: #GRUB_THEME="/boot/.../elite...")
+if grep -qE '^[[:space:]]*#[[:space:]]*GRUB_THEME="[^"]*elite/theme.txt"' /etc/default/grub 2>/dev/null; then
+    if [ "$_grub_f28_bak" = 0 ]; then
+        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
+        _grub_f28_bak=1
+    fi
+    sed -i -E '/#[[:space:]]*GRUB_THEME="[^"]*elite\/theme.txt"/d' /etc/default/grub 2>/dev/null || true
+    tlog "grub F28: comentário fóssil do tema Elite expurgado do /etc/default/grub"
+fi
+# (c) O GRUB_BACKGROUND LIMPO (de sempre — nenhum wallpaper esticado)
+if grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/dev/null; then
+    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
+    sed -i 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|' /etc/default/grub
+    tlog "grub F28: GRUB_BACKGROUND limpo (nenhum wallpaper esticado no boot)"
+    _grub_f28_mudou=1
+fi
+# (d) A ASSINATURA (o GRUB_DISTRIBUTOR de sempre — batiza os títulos)
 if ! grep -q '^GRUB_DISTRIBUTOR="Archcraft ELITE"' /etc/default/grub 2>/dev/null; then
-    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%s)" 2>/dev/null || true
+    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
     if grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub 2>/dev/null; then
         sed -i 's|^GRUB_DISTRIBUTOR=.*|GRUB_DISTRIBUTOR="Archcraft ELITE"|' /etc/default/grub
     else
         printf 'GRUB_DISTRIBUTOR="Archcraft ELITE"\n' >> /etc/default/grub
     fi
     tlog "grub: GRUB_DISTRIBUTOR=\"Archcraft ELITE\" (os títulos do menu nascem batizados)"
-    _grub_f7_mudou=1
+    _grub_f28_mudou=1
 fi
-if [ "$_grub_f7_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
+# (e) O MKCONFIG SÓ QUANDO MUDOU (a lei E130 — o rebuild fantasma morre)
+if [ "$_grub_f28_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
-        tlog "grub F8: grub-mkconfig rodou com o castelo em /boot/grub/themes/elite (a cara da casa vale no PRÓXIMO boot)"
+        tlog "grub F28: grub-mkconfig rodou (o tema padrão do Archcraft vale no PRÓXIMO boot)"
     else
-        tlog "grub F8: grub-mkconfig falhou (os tokens e o castelo ficaram — o próximo tune/primeiro boot re-tenta)"
+        tlog "grub F28: grub-mkconfig falhou (a restauração ficou no default/grub — o próximo tune/primeiro boot re-tenta)"
     fi
 fi
-unset _grub_f7_mudou
+unset _grub_f28_mudou _grub_f28_bak
 
 # ── 1.0-95 — A CURA DOS ARQUIVOS DE SESSÃO (E146 — o relato final do
 #      dono periciado): o autostart do home VIVO chegou CORROMPIDO (8
@@ -3643,37 +3785,32 @@ done
     || true
 unset _f16b _f16b_h _f16b_uid _f16b_n
 
-# ── F27-a (1.0-147) — O VERBO DE CENTRALIZAÇÃO MIGRA NOS RIGS VIVOS ──────
-#      (a evidência do dossiê-v2: o auditor da casa marcava 'Acoes
-#      invalidas: Center' — o "Center" NUNCA foi ação do labwc e as 8
-#      windowRules de utilitários (pwvucontrol, blueman, gparted,
-#      polkit, craft-pick) seguiam INERTES desde a F14: tudo nascia no
-#      0,0. O verbo de verdade do labwc 0.20.3 é MoveToCenter. A
-#      migração é CIRÚRGICA: o sed troca SÓ o nome da ação — o resto do
-#      rc.xml do dono (personalizado ou não) segue INTOCÁVEL, backup
-#      único quando veste; idempotente por natureza (sem "Center" no
-#      papel não há o que fazer; o craft-rice de sempre renova o
-#      fóssil marcado com o mestre NOVO — ESTE bloco veste quem o
-#      marcador não cobre: o rc.xml PERSONALIZADO com o verbo morto)
-for _f27_h1 in /home/*; do
-    [ -d "$_f27_h1" ] || continue
-    _f27_rc="$_f27_h1/.config/labwc/rc.xml"
-    [ -f "$_f27_rc" ] || continue
-    _f27_uid1="$(stat -c %u "$_f27_h1" 2>/dev/null || echo 0)"
-    case "$_f27_uid1" in ''|0|*[!0-9]*) continue ;; esac
-    [ "$_f27_uid1" -ge 1000 ] || continue
-    if grep -q '<action name="Center" />' "$_f27_rc" 2>/dev/null; then
-        cp -p "$_f27_rc" "$_f27_rc.bak-elite-f27" 2>/dev/null || true
-        if sed -i 's|<action name="Center" />|<action name="MoveToCenter" />|g' "$_f27_rc" 2>/dev/null \
-           && ! grep -q '<action name="Center" />' "$_f27_rc" 2>/dev/null; then
-            tlog "F27: rc.xml do uid $(stat -c %u "$_f27_h1") — o Center de era (inerte desde a F14) virou MoveToCenter (backup .bak-elite-f27 no lugar)"
-        else
-            tlog "F27: rc.xml do uid $(stat -c %u "$_f27_h1") — a migração falhou (o backup restaura; o rice de sempre cobre o marcado)"
-            [ -f "$_f27_rc.bak-elite-f27" ] && cp -p "$_f27_rc.bak-elite-f27" "$_f27_rc" || true
-        fi
-    fi
-done
-unset _f27_h1 _f27_rc _f27_uid1
+
+# a dose veste com o /home de sempre (portão de uid de sempre)
+f28_migra_rc /home
+# ── F28-a (1.0-148) — O VERBO DE CENTRALIZAÇÃO VESTE A GRAMÁTICA DE ───────
+#      VERDADE NOS RIGS VIVOS (a evidência do dossiê-unificado: o journal
+#      da 1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — a F27
+#      trocou UM fóssil por OUTRO: nem "Center" nem "MoveToCenter" moram
+#      no léxico do labwc 0.20.3; a forma documentada do labwc-config(5)
+#      §ACTIONS é o MoveTo com os alias de coordenada: <action
+#      name="MoveTo" x="center" y="center" />). A migração é CIRÚRGICA
+#      e cobre as DUAS lendas (Center de era E MoveToCenter da F27):
+#        · backup DATADO antes de tocar (um por carimbo — idempotência:
+#          segunda passada sem fósseis não gera backup novo);
+#        · escrita ATÔMICA de verdade (mktemp no MESMO diretório →
+#          chown/chmod --reference → sync -f no tmp → mv -f rename:
+#          o leitor vivo (labwc no reconfigure) nunca vê meio
+#          arquivo; o trajeto é julgado pelo caminho_livre de sempre);
+#        · validação final em DOIS juízes: o bem-formado (xmllint ou
+#          craft-audit xml, caindo no craft-audit) e o SEMÂNTICO
+#          (craft-audit labwc-actions — o mesmo juiz da CI; recusa =
+#          o backup restaura NA HORA e o caso fica nomeado no log);
+#        · a sessão viva veste com labwc --reconfigure via runuser
+#          do uid dono (sem sessão é silêncio honesto de sempre).
+#      O resto do rc.xml do dono (personalizado ou não) segue
+#      INTOCÁVEL; o craft-rice de sempre renova o fóssil marcado com
+#      o mestre NOVO — ESTE bloco veste quem o marcador não cobre.
 
 # ── F27-b (1.0-147) — O ESCURO NATIVO DO ROOT (o fim das ferramentas ──────
 #      administrativas BRANCAS: o btrfs-assistant Qt6 do menu Snapshots
@@ -3801,13 +3938,21 @@ if command -v flatpak >/dev/null 2>&1; then
     unset _f27_h3 _f27_uid3
 fi
 
-# ── F22-f (1.0-142) — O RECOMEÇO DO TRIO (a ÚLTIMA portas da dose: as
-#      migrações vestiram, as units já estão no disco — o trio da
-#      sessão viva renasce com os BYTES NOVOS; o labwc e as janelas do
-#      dono NUNCA caem. A segunda porta do mesmo recomeço é o hook
-#      elite-session-restart.hook no fim da transação — o cinto e o
-#      suspensório de sempre; a dose é idempotente por desenho)
-reinicia_trio_userd
+# ── F22-f (1.0-142) → F28-b (1.0-148) — O RECOMEÇO DO TRIO (a ÚLTIMA
+#      porta da dose: as migrações vestiram, as units já estão no disco
+#      — o trio da sessão viva renasce com os BYTES NOVOS; o labwc e as
+#      janelas do dono NUNCA caem). A FRONTEIRA da F28-b decide a dona
+#      do recomeço: transação pacman VIVA (db.lck seguro — a dose do
+#      scriptlet corre DENTRO dela) → o elite-session-restart.hook veste
+#      no PostTransaction pelo worker desacoplado de sempre (o trio
+#      renasce com os bytes COMPROMETIDOS, nunca no meio da fila do
+#      pacman); transação LIVRE (dose manual, sem pacman na jogada) → o
+#      recomeço veste NA HORA. A dose é idempotente por desenho.
+if transacao_pacman_viva; then
+    tlog "F28: transação pacman VIVA (db.lck seguro) — o recomeço do trio É DO HOOK PostTransaction (elite-session-restart.hook · worker desacoplado — a sessão nunca fica nua no meio da transação)"
+else
+    reinicia_trio_userd
+fi
 
 tlog "post-upgrade: concluído (a migração é idempotente — rodar de novo é no-op com papel)"
 exit 0

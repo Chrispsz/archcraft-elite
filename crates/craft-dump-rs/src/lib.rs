@@ -685,17 +685,27 @@ pub fn home_do_uid(uid: u32, passwd: &str) -> Option<String> {
 // da casa)' com o labwc acenando o BANNER VERMELHO de configuração na
 // sessão — o juiz de era só via a SINTAXE (xml_bem_formado), e as ações
 // de era do Openbox que o labwc NÃO fala passavam pelo portão. A
-// blacklist abaixo é a MESMA lista CERTIFICADA da rotina F22-b do
-// elite-post-upgrade (a certificação é por ausência no labwc-config(5) —
-// nada de palpite: ação FORA da lista é intocada e VÁLIDA de sempre).
+// blacklist abaixo é CERTIFICADA por evidência de runtime (a
+// certificação de sempre era por ausência no labwc-config(5) — nada de
+// palpite: ação FORA da lista é intocada e VÁLIDA de sempre; a F28
+// adiciona os dois fósseis de centralização que o journal da 1.0-147
+// PROVOU com 'Invalid action: MoveToCenter' ×8). A lista de PRUNE do
+// F22-b do elite-post-upgrade segue MENOR de propósito: o Center e o
+// MoveToCenter migram para o MoveTo canônico pela F28-a (apodecer na
+// poda seria perder a regra inteira — a migração CONSERVA o efeito).
 
 /// F23 — as AÇÕES do Openbox que o labwc NÃO fala (blacklist estrita
 /// certificada — a lista gêmea da poda F22-b do elite-post-upgrade).
+/// F28 (1.0-148) — OS DOIS FÓSSEIS DE CENTRALIZAÇÃO ENTRAM: o journal
+/// da 1.0-147 registrou 'Invalid action: MoveToCenter' ×8 (a F27 trocou
+/// o "Center" de era por OUTRO fóssil); a lista aqui vira a gêmea da
+/// ACOES_INVALIDAS_LABWC do craft-tools — o dump aponta o réu na hora.
 pub const ACOES_ERA_LABWC: &[&str] = &[
     "Desktop", "DesktopLeft", "DesktopRight", "DesktopUp", "DesktopDown",
     "DesktopLast", "AddDesktop", "RemoveDesktop", "ToggleDock",
     "DirectionalFocus", "DirectionalTargetWindow", "MoveRelative",
     "ResizeRelative", "ShadeRelative", "UnshadeRelative", "SetDecor",
+    "Center", "MoveToCenter",
 ];
 
 /// F23 — os CONTEXTOS de era (o labwc fala 'Root' onde o Openbox falava

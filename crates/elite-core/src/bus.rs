@@ -150,9 +150,9 @@ impl BusServer {
             Ok(j) => j,
             Err(_) => return,
         };
-        let guard = self.inner.clientes.lock().unwrap();
+        let guard = self.inner.clientes.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(ficha) = guard.get(&id) {
-            let mut w = ficha.stream.lock().unwrap();
+            let mut w = ficha.stream.lock().unwrap_or_else(|e| e.into_inner());
             if write_quadro_cru(&mut *w, &json).is_ok() {
                 self.inner.n_quadros_enviados.fetch_add(1, Ordering::Relaxed);
             }
@@ -163,8 +163,7 @@ impl BusServer {
     pub fn clientes(&self) -> Vec<String> {
         self.inner
             .clientes
-            .lock()
-            .unwrap()
+            .lock().unwrap_or_else(|e| e.into_inner())
             .values()
             .map(|f| f.who.clone())
             .collect()
@@ -242,8 +241,7 @@ fn atende(inner: Arc<Inner>, id: u32, mut conn: UnixStream) {
     // (a ponta de leitura segue sendo a `conn`; a ficha ficou com o clone)
     inner
         .clientes
-        .lock()
-        .unwrap()
+        .lock().unwrap_or_else(|e| e.into_inner())
         .insert(id, Arc::clone(&ficha));
     inner.n_ligacoes.fetch_add(1, Ordering::Relaxed);
     let _ = inner.tx_incoming.send(Incoming::Hello { id, who: hello });
@@ -304,7 +302,7 @@ fn atende(inner: Arc<Inner>, id: u32, mut conn: UnixStream) {
             }
         }
     }
-    inner.clientes.lock().unwrap().remove(&id);
+    inner.clientes.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
 }
 
 /// A TRANSMISSÃO de um quadro já serializado a TODOS os vivos (o corpo
@@ -315,19 +313,19 @@ fn atende(inner: Arc<Inner>, id: u32, mut conn: UnixStream) {
 fn transmite(inner: &Arc<Inner>, json: &[u8], exceto: Option<u32>) {
     let mut mortos: Vec<u32> = Vec::new();
     {
-        let guard = inner.clientes.lock().unwrap();
+        let guard = inner.clientes.lock().unwrap_or_else(|e| e.into_inner());
         for (id, ficha) in guard.iter() {
             if Some(*id) == exceto {
                 continue; // o remetente não bebe o próprio eco
             }
-            let mut w = ficha.stream.lock().unwrap();
+            let mut w = ficha.stream.lock().unwrap_or_else(|e| e.into_inner());
             if write_quadro_cru(&mut *w, json).is_err() {
                 mortos.push(*id);
             }
         }
     }
     if !mortos.is_empty() {
-        let mut guard = inner.clientes.lock().unwrap();
+        let mut guard = inner.clientes.lock().unwrap_or_else(|e| e.into_inner());
         for id in mortos {
             guard.remove(&id);
         }
@@ -419,7 +417,7 @@ impl BusClient {
                                         let _ = clone.set_write_timeout(
                                             Some(Duration::from_millis(crate::IPC_CONNECT_TETO_MS)),
                                         );
-                                        *cli.out.lock().unwrap() = clone;
+                                        *cli.out.lock().unwrap_or_else(|e| e.into_inner()) = clone;
                                     }
                                     s = nova;
                                     back = 5;
@@ -451,7 +449,7 @@ impl BusClient {
     pub fn send_req(&self, req: BusReq) -> Option<u32> {
         let id = self.next_req_id.fetch_add(1, Ordering::Relaxed);
         let msg = BusMsg::Req { id, req };
-        let mut w = self.out.lock().unwrap();
+        let mut w = self.out.lock().unwrap_or_else(|e| e.into_inner());
         if send_frame(&mut *w, &msg).is_err() {
             let _ = w.shutdown(std::net::Shutdown::Both);
             return None;
@@ -467,7 +465,7 @@ impl BusClient {
         // 1.0-108 — o MESMO veneno do send_req: escrita morta no meio
         // envenena o alinhamento; o shutdown entrega o EOF ao leitor e
         // a reconexão nasce limpa (ver send_req)
-        let mut w = self.out.lock().unwrap();
+        let mut w = self.out.lock().unwrap_or_else(|e| e.into_inner());
         if send_frame(&mut *w, msg).is_err() {
             let _ = w.shutdown(std::net::Shutdown::Both);
             return false;

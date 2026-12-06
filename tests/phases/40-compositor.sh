@@ -87,6 +87,31 @@ else
     t_skip "cruzamento ShowMenu × menu-id (o juiz de casa)" "craft-audit ausente no ambiente (cargo fora — juízo do CI)"
 fi
 
+# ── F28 (1.0-148) · O JUÍZO SEMÂNTICO das <action> contra o léxico do
+#    labwc 0.20.3 (a prova do journal da 1.0-147: 'Invalid action:
+#    MoveToCenter' ×8 — a F27 trocou um fóssil por outro; o juiz novo
+#    certifica o MESTRE antes do build: nem Center nem MoveToCenter,
+#    centralizar é MoveTo x="center" y="center") ───────────────────
+if [ -n "${ELITE_JUDGE:-}" ]; then
+    ACOES="$("$ELITE_JUDGE" labwc-actions "$RC" 2>/dev/null)"
+    if printf '%s' "$ACOES" | head -1 | grep -q '^ACTIONS='; then
+        if printf '%s\n' "$ACOES" | tail -n +2 | head -1 | grep -q '^CLEAN$'; then
+            t_ok "juiz labwc-actions: TODO <action name> veste o léxico do labwc (Center/MoveToCenter banidos — a regra 8× da 1.0-147 nunca regride)"
+        else
+            reus_a="$(printf '%s\n' "$ACOES" | tail -n +2 | head -6 | tr '\n' ' · ')"
+            t_fail "juiz labwc-actions: o rc.xml veste só ações do labwc" "$reus_a"
+        fi
+    else
+        t_fail "juiz labwc-actions (o juiz de casa correu)" "falha no juiz: $(printf '%s' "$ACOES" | head -2)"
+    fi
+else
+    t_skip "juiz labwc-actions (o juiz de casa)" "craft-audit ausente no ambiente (cargo fora — juízo do CI)"
+fi
+# o cinto de papel (mesmo sem juiz): os fósseis NUNCA voltam ao mestre
+file_hasnt "rc.xml F28: MoveToCenter BANIDO (o fóssil da F27 — 'Invalid action' ×8 no journal)" "$RC" '<action name="MoveToCenter"'
+file_hasnt "rc.xml F28: Center BANIDO (o fóssil de era — 8 regras inertes desde a F14)" "$RC" '<action name="Center"'
+file_has "rc.xml F28: a gramática canônica MoveTo x=center y=center veste os utilitários" "$RC" '<action name="MoveTo" x="center" y="center" />'
+
 # o contrato da sessão F26: o menu elite-sessao EXISTE no menu.xml (o
 # W-Escape tem alvo — a regressão F7 morta para sempre) e o rc aponta
 file_has "menu F26: o elite-sessao DEFINIDO (as ações de sessão: Ajuda/Bloquear/Suspender/Encerrar)" "$MENU" 'menu id="elite-sessao"'

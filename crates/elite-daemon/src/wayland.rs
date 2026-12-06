@@ -143,7 +143,7 @@ fn arma_idle_ms(timeout_ms: u32, tipo: u8) -> bool {
     let notif = ctl
         .notifier
         .get_idle_notification(timeout_ms, &ctl.seat, &ctl.qh, tipo);
-    IDLE_ARMAS.lock().unwrap().push(notif);
+    IDLE_ARMAS.lock().unwrap_or_else(|e| e.into_inner()).push(notif);
     if let Some(sh) = SHARED.get() {
         let _ = sh.conn.flush();
     }
@@ -160,7 +160,7 @@ pub fn reseta_idle() {
         return; // sem despachante não há relógio (honesto)
     }
     {
-        let mut armas = IDLE_ARMAS.lock().unwrap();
+        let mut armas = IDLE_ARMAS.lock().unwrap_or_else(|e| e.into_inner());
         for n in armas.drain(..) {
             n.destroy();
         }
@@ -175,7 +175,7 @@ pub fn reseta_idle() {
 /// nunca aponta para objeto morto).
 fn desarma_idle(notif: &idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1) {
     let id = notif.id();
-    IDLE_ARMAS.lock().unwrap().retain(|n| n.id() != id);
+    IDLE_ARMAS.lock().unwrap_or_else(|e| e.into_inner()).retain(|n| n.id() != id);
     notif.destroy();
 }
 
@@ -222,7 +222,7 @@ pub fn windows_mru() -> Vec<WindowInfo> {
     let Some(sh) = SHARED.get() else { return Vec::new() };
     // 1.0-110 T2 — UM lock só: a lista e o anel são a MESMA foto (a
     // corrida lista×MRU morre com o estado único)
-    let j = sh.janelas.lock().unwrap();
+    let j = sh.janelas.lock().unwrap_or_else(|e| e.into_inner());
     j.mru
         .iter()
         .filter_map(|id| {
@@ -273,7 +273,7 @@ fn aplica(
 ) -> bool {
     let Some(sh) = SHARED.get() else { return false };
     let handle = {
-        let j = sh.janelas.lock().unwrap();
+        let j = sh.janelas.lock().unwrap_or_else(|e| e.into_inner());
         j.windows.get(&id).map(|r| r.handle.clone())
     };
     let Some(handle) = handle else { return false };
@@ -299,7 +299,7 @@ pub fn foca_player_multi(candidatos: &[String]) -> bool {
     let id = {
         // 1.0-110 T2 — UM lock: o anel e a lista na MESMA foto (o match
         // de era atravessava DOIS mundos que podiam divergir)
-        let j = sh.janelas.lock().unwrap();
+        let j = sh.janelas.lock().unwrap_or_else(|e| e.into_inner());
         j.mru.iter()
             .filter_map(|id| j.windows.get(id).map(|r| (*id, r)))
             .find(|(_, r)| {
@@ -558,7 +558,7 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManag
                 return; // sem id não há contrato (nunca devia acontecer)
             }
             let Some(sh) = SHARED.get() else { return };
-            sh.janelas.lock().unwrap().windows.insert(id, Rec {
+            sh.janelas.lock().unwrap_or_else(|e| e.into_inner()).windows.insert(id, Rec {
                 handle: toplevel,
                 app_id: String::new(),
                 title: String::new(),
@@ -593,12 +593,12 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
         let Some(sh) = SHARED.get() else { return };
         match event {
             E::AppId { app_id } => {
-                if let Some(r) = sh.janelas.lock().unwrap().windows.get_mut(id) {
+                if let Some(r) = sh.janelas.lock().unwrap_or_else(|e| e.into_inner()).windows.get_mut(id) {
                     r.app_id = app_id;
                 }
             }
             E::Title { title } => {
-                if let Some(r) = sh.janelas.lock().unwrap().windows.get_mut(id) {
+                if let Some(r) = sh.janelas.lock().unwrap_or_else(|e| e.into_inner()).windows.get_mut(id) {
                     r.title = title;
                 }
             }
@@ -619,7 +619,7 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                 {
                     // 1.0-110 T2 — UM lock: a flag, o anel MRU e a lista
                     // mudam JUNTOS (o estado único)
-                    let mut j = sh.janelas.lock().unwrap();
+                    let mut j = sh.janelas.lock().unwrap_or_else(|e| e.into_inner());
                     let Some(r) = j.windows.get_mut(id) else { return };
                     let era_focado = r.focused;
                     r.minimized = min;
@@ -676,7 +676,7 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                 {
                     // 1.0-110 T2 — UM lock: a janela sai da lista E do
                     // anel no MESMO gesto (o fantasma do anel morto)
-                    let mut j = sh.janelas.lock().unwrap();
+                    let mut j = sh.janelas.lock().unwrap_or_else(|e| e.into_inner());
                     j.windows.remove(id);
                     j.mru.retain(|x| *x != *id);
                 }

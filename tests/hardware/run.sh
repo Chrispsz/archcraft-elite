@@ -299,7 +299,7 @@ EOF
     # as DUAS seções que mudaram (tokens sysctl+madvise[+deep] e
     # mitigations/nowatchdog) reconstruíram UMA vez cada na 1ª dose
     if [ "${gm1:-0}" = 3 ]; then
-        emit_ok "P$num GRUB: grub-mkconfig UMA vez por seção que mudou (2 seções de tokens + a F7 do distribuidor/tema = 3 na 1ª dose)"
+        emit_ok "P$num GRUB: grub-mkconfig UMA vez por seção que mudou (2 seções de tokens + a F28-c do distribuidor = 3 na 1ª dose)"
     else
         emit_fail "P$num GRUB: grub-mkconfig UMA vez por seção que mudou" "veio ${gm1:-0}× na 1ª dose (esperado 3)"
     fi

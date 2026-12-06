@@ -774,15 +774,23 @@ fn build(app: &gtk::Application) {
         // o assento sem indicativo claro: agora o estado fala NA CARA)
         btn_game.set_visible(true);
         btn_game.set_tooltip_text(Some(&tooltip_jogo(false, elite_core::PowerProfile::Balanced)));
+        // F28 (1.0-148) — O DEBOUNCE É DO BOTÃO, NÃO DO BOTÃO
+        // ESQUERDO (a prova do dossiê às 20:27: o clique DIREITO do
+        // assento tinha NENHUM guarda — o eco dele nascia um pedido
+        // cada, e a rajada espaçada atravessava o debounce da fila do
+        // daemon INTEIRA; o carimbo agora é COMPARTILHADO: esquerdo e
+        // direito juram pelo MESMO relógio — um pedido por janela de
+        // gesto, de QUALQUER dedo)
+        let ultimo_clique = Rc::new(Cell::new(
+            std::time::Instant::now() - Duration::from_secs(10),
+        ));
         {
             let bus = st.borrow().bus_cli.clone();
+            let ultimo_clique = ultimo_clique.clone();
             // E199 F2.1 — O DEBOUNCE DO CLIQUE (~300ms): a rajada
             // ON→OFF→ON do duplo clique nervoso NUNCA atravessa — um
             // pedido por janela de gesto, o estágio REAL volta pelo fio
             // e o toast do craft-game de sempre confirma a transição
-            let ultimo_clique = Rc::new(Cell::new(
-                std::time::Instant::now() - Duration::from_secs(10),
-            ));
             btn_game.connect_clicked(move |_| {
                 let agora = std::time::Instant::now();
                 if agora.duration_since(ultimo_clique.get()) < Duration::from_millis(300) {
@@ -809,9 +817,18 @@ fn build(app: &gtk::Application) {
             // da reescrita: clique esquerdo OU direito alternam
             // ATOMICAMENTE o estado no daemon — o Off de dedo de era
             // morre com o estado atômico: um verbo, uma verdade, o
-            // assento veste pelo fio no MESMO gesto)
+            // assento veste pelo fio no MESMO gesto). F28 — o carimbo
+            // COMPARTILHADO veste: o direito come o eco pela MESMA
+            // janela de 300ms do esquerdo (a prova de 20:27: o eco do
+            // direito atravessava SEM guarda nenhuma)
             let bus = st.borrow().bus_cli.clone();
+            let ultimo_clique = ultimo_clique.clone();
             clique_solto(&btn_game, move |botao| if botao == 3 {
+                let agora = std::time::Instant::now();
+                if agora.duration_since(ultimo_clique.get()) < Duration::from_millis(300) {
+                    return; // o eco do MESMO gesto — o MESMO debounce do esquerdo
+                }
+                ultimo_clique.set(agora);
                 if bus.borrow().is_some() {
                     pede_jogo(&bus, elite_core::GameCmd::Toggle);
                 } else {

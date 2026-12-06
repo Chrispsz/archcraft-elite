@@ -144,6 +144,15 @@ mata() { # mata <pid> — a árvore inteira (o labwc e os filhos)
     kill -TERM "$pid" 2>/dev/null || true
 }
 
+# F28 (1.0-148) — O MESTRE labwc NO $HOME DO SMOKE (a validação de
+# RUNTIME contra o BINÁRIO REAL: a suíte de sempre subia o labwc com o
+# rc.xml DEFAULT dele — os contratos XML eram de papel; agora o skel da
+# casa veste o $HOME e o 'Invalid action: X' que o labwc loga no arranque
+# (a prova da 1.0-147: 'MoveToCenter' ×8 passou por TODO juiz de papel)
+# É RÉU EXECUTIVO desta fase)
+mkdir -p "$HOMES/.config/labwc"
+cp -p "$REPO/elite/airootfs/etc/skel/.config/labwc/rc.xml" "$HOMES/.config/labwc/rc.xml" 2>/dev/null || true
+cp -p "$REPO/elite/airootfs/etc/skel/.config/labwc/menu.xml" "$HOMES/.config/labwc/menu.xml" 2>/dev/null || true
 labwc_log="$SMOKE/labwc.log"
 labwc >"$labwc_log" 2>&1 &
 LABWC_PID=$!
@@ -163,6 +172,19 @@ if [ "$_sock_ok" != 1 ]; then
     exit 0
 fi
 t_ok "labwc headless no ar (WLR_BACKENDS=headless, pixman/cairo)"
+
+# F28 — o JUÍZO EXECUTIVO do rc.xml da casa CONTRA o labwc de verdade:
+# qualquer 'Invalid action' no log do arranque é a regra INERTE na cara
+# da porteira (o binário instalado é o juiz final — nenhum juiz de
+# papel mente aqui)
+_invalidas="$(grep -i 'invalid action' "$labwc_log" 2>/dev/null | head -4 || true)"
+if [ -n "$_invalidas" ]; then
+    t_fail "smoke F28: o labwc REAL aceita o rc.xml da casa (zero 'Invalid action')" \
+        "$(printf '%s' "$_invalidas" | tr '\n' ' ')"
+else
+    t_ok "smoke F28: o labwc REAL aceita o rc.xml da casa (zero 'Invalid action' no arranque — o juiz executivo da F27 nunca mais é enganado)"
+fi
+unset _invalidas
 
 # 1.0-109 — OS MESTRES DO SKEL NO $HOME (a validação REAL da diretriz:
 # o config.json/style.css do swaync e o style.css do swayosd são julgados

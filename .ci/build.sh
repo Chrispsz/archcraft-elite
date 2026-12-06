@@ -378,14 +378,12 @@ shopt -u nullglob
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/fastfetch
 cp -p /work/elite/airootfs/usr/local/share/elite/fastfetch/config.jsonc \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/fastfetch/config.jsonc
-# F7 (1.0-126) — O TEMA GRUB DA CASA NO PACOTE (a frente 7 devolve o
-# menu de boot à identidade da casa: o theme.txt PURO — sem desktop-image
-# esticada — viaja em /usr/share/grub/themes/elite/ e os portões
-# (post-upgrade para os rigs vivos, install-stage para a instalação
-# nova) cravam o GRUB_THEME com o GFXMODE 1920x1080 fixo da bancada)
-mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/elite
-cp -p /work/elite/airootfs/usr/share/grub/themes/elite/theme.txt \
-      /tmp/elite-src/elite-system/files/usr/share/grub/themes/elite/theme.txt
+# F28-c (1.0-148) — O TEMA GRUB CUSTOMIZADO SAI DO PACOTE (a ordem da
+# missão 1.0-148: o menu de boot volta ao tema PADRÃO do Archcraft — o
+# theme.txt da casa não viaja mais; o elite-post-upgrade F28-c e o
+# install-stage restauram o GRUB_THEME dos rigs para o archcraft quando
+# presente no disco, senão comentam a linha limpa — o castelo de era é
+# ceifado dos dois endereços)
 # E91 — A LOCK SKIN NO PACOTE: o hyprlock.conf v3 (E88) morava só no skel
 # — home VIVO nunca o recebia (o dono: "o bloqueio de tela não mudou
 # nada"). A pele-mestra viaja AQUI e o craft-rice a entrega ao home com a
@@ -1093,14 +1091,12 @@ ${unames_user}
     MOLDE[flags_rm]='    [ -e "/usr/local/share/elite/chromium-flags/code-flags.conf" ] && rm -f "/usr/local/share/elite/chromium-flags/code-flags.conf"'$'\n'
     MOLDE[gm_install]='    install -Dm644 "${startdir}/files/etc/gamemode.ini" "${pkgdir}/etc/gamemode.ini"'$'\n'
     MOLDE[gm_rm]='    [ -e "/etc/gamemode.ini" ] && ! pacman -Qo "/etc/gamemode.ini" >/dev/null 2>&1 && rm -f "/etc/gamemode.ini"'$'\n'
-    # F5 (1.0-124) → F7 (1.0-126) — O TEMA GRUB DA CASA VOLTA LIMPO (a
-    # diretriz da frente 7: 1920x1080, base sólida #11111b, texto
-    # #cdd6f4, seleção mauve #cba6f7, SEM desktop-image esticada — o
-    # theme.txt PURO viaja no pacote em /usr/share/grub/themes/elite/ e
-    # o elite-post-upgrade + elite-install-stage cravam o GRUB_THEME)
-    MOLDE[grub_install]='    install -d "${pkgdir}/usr/share/grub/themes/elite"
-    install -m644 "${startdir}/files/usr/share/grub/themes/elite/theme.txt" "${pkgdir}/usr/share/grub/themes/elite/theme.txt"'$'\n'
-    MOLDE[grub_rm]='    [ -e "/usr/share/grub/themes/elite/theme.txt" ] && rm -f "/usr/share/grub/themes/elite/theme.txt"'$'\n'
+    # F28-c (1.0-148) — O TEMA GRUB CUSTOMIZADO SAI DO PACOTE (a ordem
+    # da missão 1.0-148: o menu de boot volta ao tema PADRÃO do Archcraft —
+    # o theme.txt da casa NÃO viaja mais no pacote; o elite-post-upgrade
+    # F28-c e o install-stage restauram o GRUB_THEME dos rigs para o
+    # archcraft quando presente no disco, senão comentam a linha limpa
+    # — o castelo de era é ceifado dos dois endereços)
     MOLDE[gtk_install]='    install -d "${pkgdir}/usr/local/share/elite/gtk-3.0"
     install -d "${pkgdir}/usr/local/share/elite/gtk-4.0"
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-3.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-3.0/settings.ini"
@@ -4150,8 +4146,29 @@ pkgver=1.0
 #      autostart fóssil e o flatpak veste o GTK_THEME do tema NATIVO) e
 #      os tooltips contam TODOS os gestos do ponteiro (bateria com
 #      estado, bluetooth com scroll, dock com meio/scroll/direito) —
-#      146→147 NO MESMO COMMIT (lei E41).
-pkgrel=147
+#      146→147 NO MESMO COMMIT (lei E41). F28 (1.0-148) — A CONSOLIDAÇÃO
+#      DO DOSSIÊ UNIFICADO: a ação de centralização veste a GRAMÁTICA de
+#      verdade (<action name="MoveTo" x="center" y="center" /> — o
+#      journal da 1.0-147 provou 'Invalid action: MoveToCenter' ×8: a F27
+#      trocou um fóssil por outro; a migração F28 cobre as DUAS lendas
+#      com escrita atômica, backup datado e validação de dois juízes), o
+#      juiz labwc-actions nasce no craft-audit (a CI e o posup leem o
+#      MESMO léxico), o trio da sessão só renasce NO PÓS-TRANSAÇÃO (o
+#      restart de era morria no meio do pacman), a dock veste o contexto
+#      de MESA (app sem janela na mesa corrente lança NOVA instância
+#      sem sequestrar o foco — o clique de era puxava o dono de volta
+#      para a mesa 1), o arraste da dock sobrevive ao ponteiro que sai
+#      da superfície (o connect_leave veste o fim que o release nunca
+#      entregou — fim do pulso eterno), o MODO JOGO vira estritamente
+#      manual (idempotência + trava em voo + flock no elite-power — o
+#      pkexec triplo de 20:27 morre), o MPRIS ganha recenso periódico
+#      (o player zumbi que ficava 'Tocando' para sempre), o GRUB volta
+#      ao tema PADRÃO do Archcraft (o tema custom da Elite sai do repo;
+#      sem tema no disco a linha GRUB_THEME é comentada limpa), a
+#      vigília do lock re-arma no timeout de suspend, o craft-dump
+#      ganha as seções de GRUB/pacman.log-80 e o juiz de zeros
+#      .unwrap() nasce na CI — 147→148 NO MESMO COMMIT (lei E41).
+pkgrel=148
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4326,7 +4343,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@grub_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4373,7 +4390,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@grub_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

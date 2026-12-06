@@ -68,6 +68,11 @@ const CAMINHO: &str = "/org/mpris/MediaPlayer2";
 /// scroll vira UMA releitura)
 const REFRESCO_MS: u64 = 200;
 
+/// F28 (1.0-148) — a cadência do RECENSO anti-zumbi (ListNames no bus
+/// local a cada 5s: o estado fantasma morre com idade máxima de 5s —
+/// barato de mais para a certeza, raro de mais para incomodar)
+pub const RECENSO_S: u64 = 5;
+
 /// A MESA: os players vivos com o estado canônico de cada um, o tradutor
 /// dono → bus_name e o player que a pílula veste.
 #[derive(Debug, Default)]
@@ -317,6 +322,28 @@ impl Mesa {
         if self.selecionado.as_deref() == Some(nome) {
             self.selecionado = None;
         }
+    }
+
+    /// F28 (1.0-148) — O RECENSO CEIFA OS ZUMBIS (a prova do
+    /// dossiê-unificado: o player que TRAVOU — processo vivo, bus vivo,
+    /// SINAL nenhum — ficava "Tocando" na pílula PARA SEMPRE; o censo
+    /// de arranque nunca mais rodava e o NameOwnerChanged só fala na
+    /// MORTE honesta do nome; queda do bus da sessão idem — a MESA
+    /// antiga sobrevivia até o sinal que nunca vinha). A ceifa é o
+    /// espelho do `remove` em SÉRIE: quem não mora na lista de nomes
+    /// VIVOS do barramento sai INTEIRO (estado, tradução, seleção).
+    /// Devolve os nomes ceifados (o recenso loga e publica quem saiu).
+    pub fn ceifa(&mut self, vivos: &[String]) -> Vec<String> {
+        let mortos: Vec<String> = self
+            .players
+            .keys()
+            .filter(|nome| !vivos.contains(nome))
+            .cloned()
+            .collect();
+        for nome in &mortos {
+            self.remove(nome);
+        }
+        mortos
     }
 
     /// o bus_name do remetente único do envelope (":1.42")
@@ -609,6 +636,35 @@ fn dono_do_nome(dbus: &zbus::blocking::fdo::DBusProxy<'_>, nome: &str) -> Option
 
 /// O CENSO: todo `org.mpris.MediaPlayer2.*` com dono entra na mesa com o
 /// estado canônico dele (ListNames + GetNameOwner + GetAll)
+/// F28 (1.0-148) — O RECENSO PERIÓDICO (o antídoto do estado fantasma):
+/// lista os nomes MPRIS VIVOS do barramento e ceifa da MESA quem não
+/// mora mais lá — o player travado que nunca anunciou a própria morte,
+/// o nome que caiu na QUDA do bus sem NameOwnerChanged. Devolve o
+/// número de zumbis ceifados (0 = a mesa casa com o barramento).
+pub fn recenso(c: &zbus::blocking::Connection) -> usize {
+    let Ok(dbus) = zbus::blocking::fdo::DBusProxy::new(c) else { return 0 };
+    let Ok(nomes) = dbus.list_names() else { return 0 };
+    let vivos: Vec<String> = nomes
+        .iter()
+        .map(|n| n.to_string())
+        .filter(|n| n.starts_with(PREFIXO_MPRIS) && !eh_fantasma(n))
+        .collect();
+    let mortos = {
+        let mut mesa = MESA.lock().unwrap_or_else(|e| e.into_inner());
+        mesa.ceifa(&vivos)
+    };
+    if !mortos.is_empty() {
+        eprintln!(
+            "elite-daemon: mpris recenso — {} zumbi(s) ceifado(s) da mesa ({}) — o estado fantasma morre aqui (F28)",
+            mortos.len(),
+            mortos.join(", ")
+        );
+        publica();
+    }
+    mortos.len()
+}
+
+/// o censo de arranque (quem já tocava ao daemon nascer)
 pub fn censo(c: &zbus::blocking::Connection) {
     let dbus = match zbus::blocking::fdo::DBusProxy::new(c) {
         Ok(d) => d,
@@ -806,6 +862,25 @@ pub fn thread() {
     if let Ok(c) = zbus::blocking::Connection::session() {
         censo(&c);
     }
+    // F28 (1.0-148) — O RECENSO PERIÓDICO: a cada RECENSO_S o daemon
+    // confere a MESA contra o barramento VIVO (ListNames é barato no bus
+    // local) e ceifa o zumbi que o sinal nunca nomeou — o estado
+    // fantasma ("Tocando" para sempre depois do player travar ou do bus
+    // cair) morre com a idade máxima de RECENSO_S segundos
+    std::thread::Builder::new()
+        .name("elite-mpris-recenso".into())
+        .spawn(move || {
+            while !crate::STOP.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_secs(RECENSO_S));
+                if crate::STOP.load(Ordering::SeqCst) {
+                    return;
+                }
+                if let Ok(c) = zbus::blocking::Connection::session() {
+                    recenso(&c);
+                }
+            }
+        })
+        .ok();
 }
 
 #[cfg(test)]
@@ -832,6 +907,27 @@ mod tests {
             pode_tocar: Some(true),
             pode_pausar: Some(true),
         }
+    }
+
+    #[test]
+    fn f28_o_recenso_ceifa_o_zumbi_e_preserva_o_vivo() {
+        // a prova do dossiê-unificado: o player TRAVADO (bus vivo,
+        // sinal nenhum) ficava "Tocando" para sempre — a ceifa confere
+        // a MESA contra a lista de nomes VIVOS e o zumbi sai INTEIRO
+        let mut mesa = mesa_com_dois();
+        // ALPHA travou (não anuncia nada desde a ficha) — só BETA mora
+        // na lista viva do barramento
+        let vivos = vec![BETA.to_string()];
+        let mortos = mesa.ceifa(&vivos);
+        assert_eq!(mortos, vec![ALPHA.to_string()], "o zumbi é nomeado");
+        assert!(!mesa.players.contains_key(ALPHA), "o estado fantasma saiu");
+        assert!(mesa.players.contains_key(BETA), "o vivo preserva");
+        assert!(
+            mesa.donos.values().all(|n| n != &ALPHA.to_string()),
+            "o tradutor do morto sai junto"
+        );
+        // a mesa casa com o barramento: a segunda ceifa é silêncio
+        assert!(mesa.ceifa(&vivos).is_empty(), "idempotente de always");
     }
 
     fn mesa_com_dois() -> Mesa {
