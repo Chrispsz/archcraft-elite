@@ -573,10 +573,11 @@ fn foca_o_player(player: &str) -> bool {
     // qualquer janela com as letras; o juízo pede prova MÍNIMA
     if let Some(titulo) = titulo_selecionado() {
         let t = titulo.trim();
-        if t.chars().count() > 3 {
-            if crate::wayland::foca_player_multi(&[t.to_string()]) {
-                return true; // a janela do player achada pelo título da faixa
-            }
+        // 1.0-148 CI — o collapsible_if do clippy: um juízo só, uma linha só
+        if t.chars().count() > 3
+            && crate::wayland::foca_player_multi(&[t.to_string()])
+        {
+            return true; // a janela do player achada pelo título da faixa
         }
     }
     let mut candidatos: Vec<String> = Vec::new();
@@ -835,8 +836,10 @@ pub fn thread() {
     };
     let (tx, rx) = mpsc::channel::<String>();
     *REFRESCO_TX.lock().unwrap_or_else(|e| e.into_inner()) = Some(tx);
-    ouve(regra_owner, "elite-mpris-owner", |c, msg| on_owner(c, msg));
-    ouve(regra_props, "elite-mpris-props", |c, msg| on_props(c, msg));
+    // 1.0-148 CI — o redundant_closure do clippy: o verbo de era
+    // embrulhado numa closure que nada acrescenta — o caminho direto veste
+    ouve(regra_owner, "elite-mpris-owner", on_owner);
+    ouve(regra_props, "elite-mpris-props", on_props);
     // A THREAD DO REFRESCO: a rajada de comandos vira UMA releitura por
     // player (drena a janela e lê o GetAll de cada nome que sobrou)
     std::thread::Builder::new()

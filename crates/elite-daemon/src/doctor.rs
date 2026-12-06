@@ -516,6 +516,11 @@ pub fn le_efivar_flag(bytes: &[u8]) -> Option<u8> {
 /// `eac_kernel` (o pacote linux-cachyos-eac no disco) e `eac_entry`
 /// (a entrada de boot materializada pelo eac-setup no ESP); a dose
 /// veste sozinha, o papel AUDITA (nunca julga a máquina do dono).
+// 1.0-148 CI — o too_many_arguments (8/7) do juiz novo: o papel é o
+// RETRATO dos fatos da máquina — cada parâmetro é um fato nomeado que
+// o dono lê; encaixotá-los num struct é pedido novo sem cura real. O
+// allow veste com voz (a função é pura, o teste alimenta os 8).
+#[allow(clippy::too_many_arguments)]
 pub fn render_boot_gaming(
     uefi: bool,
     tpm: bool,

@@ -590,7 +590,7 @@ fn build(app: &gtk::Application) {
         // 1.0-148 CI — a cura do E0382 do Canal: o leave É outro dono
         // do estado de rastreio (o motion de era levou o Rc embora —
         // dois closures, um Rc: o clone barato veste o segundo dono)
-        let st_leave = st_rastreio.clone();
+        let st_leave = st.clone();
         rastreio.connect_leave(move |_m| {
             if !st_leave.borrow().arrasto_ativo.get() {
                 return; // sem arraste: o leave é o hover comum
