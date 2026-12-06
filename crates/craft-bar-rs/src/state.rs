@@ -517,7 +517,7 @@ pub fn tooltip_jogo(ativa: bool, perfil: PowerProfile) -> String {
 /// dos tooltips: TODO módulo da barra descreve o que o ponteiro LÊ e o
 /// que cada gesto faz — o dono consulta o estado SEM clicar): o
 /// percentual e o carregando na MESMA respirada do ícone.
-pub fn tooltip_bateria(cap: u32, carregando: bool) -> String {
+pub fn tooltip_bateria(cap: u8, carregando: bool) -> String {
     format!(
         "Bateria · {cap}%{} — clique: o resumo falado",
         if carregando { " · carregando" } else { "" }
