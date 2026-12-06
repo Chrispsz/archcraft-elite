@@ -587,17 +587,21 @@ fn build(app: &gtk::Application) {
         // MESMO solta_o_arraste do release (a ordem nova salva
         // ATOMICAMENTE, o pulso morre, o modo desarma LIMPO — nunca
         // mais o arraste fantasma de pulso eterno)
+        // 1.0-148 CI — a cura do E0382 do Canal: o leave É outro dono
+        // do estado de rastreio (o motion de era levou o Rc embora —
+        // dois closures, um Rc: o clone barato veste o segundo dono)
+        let st_leave = st_rastreio.clone();
         rastreio.connect_leave(move |_m| {
-            if !st_rastreio.borrow().arrasto_ativo.get() {
+            if !st_leave.borrow().arrasto_ativo.get() {
                 return; // sem arraste: o leave é o hover comum
             }
-            let btn = st_rastreio.borrow().arrasto_botao.borrow().clone();
+            let btn = st_leave.borrow().arrasto_botao.borrow().clone();
             match btn {
                 Some(btn) => {
                     log("arraste: o ponteiro deixou a dock no meio do gesto — o LEAVE veste o fim (a ordem salva na hora — F28)");
-                    solta_o_arraste(&st_rastreio, &btn);
+                    solta_o_arraste(&st_leave, &btn);
                 }
-                None => cancela_arraste(&st_rastreio),
+                None => cancela_arraste(&st_leave),
             }
         });
         let pill_rastreio = st.borrow().pill.clone();
@@ -2410,7 +2414,10 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
                     st.borrow().menu.fecha();
                     dismiss_overlays();
                     if pede_verbo(&st, elite_core::BusReq::Activate { id: alvo as u32 }) {
-                        st.borrow_mut().last_act.insert(key, alvo);
+                        // 1.0-148 CI — a cura do E0507: o closure é Fn (o
+                        // menu abre quantas vezes o dono mandar) — o key
+                        // é CLONADO por chamada, o original nunca morre
+                        st.borrow_mut().last_act.insert(key.clone(), alvo);
                         log(&format!(
                             "menu: foco EXPLÍCITO por id {alvo} (janela em outra mesa — o viewport viaja POR NOME do dono, F28)"
                         ));

@@ -1683,19 +1683,20 @@ fn repo_detectado(home: &str) -> Option<String> {
             return Some(top);
         }
     }
-    for cand in [
+    // 1.0-148 CI — a cura do réu único da fase 30: o clippy -D warnings
+    // nomeou o manual_find de era (o for que só devolve o primeiro
+    // candidato vivo) — o Iterator::find do lab veste a mesma ordem,
+    // a mesma semântica, zero pedidos novos.
+    [
         format!("{home}/archcraft-elite"),
         format!("{home}/.local/src/archcraft-elite"),
         format!("{home}/src/archcraft-elite"),
         "/root/archcraft-elite".to_string(),
         "/srv/archcraft-elite".to_string(),
         "/work/archcraft-elite".to_string(),
-    ] {
-        if std::path::Path::new(&cand).join(".git").exists() {
-            return Some(cand);
-        }
-    }
-    None
+    ]
+    .into_iter()
+    .find(|cand| std::path::Path::new(cand).join(".git").exists())
 }
 
 /// despeja UM arquivo no papel forense: INTEIRO quando é texto (a lei
