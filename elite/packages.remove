@@ -47,12 +47,13 @@ nvidia-settings
 ## é o 7zip que já está na ISO). O receio v1.2 de "deps de tema Xfce" não
 ## se realizou: os dois são GTK3 sem tema de ícones (a API do Arch
 ## confirma os arquivos — xarchiver.tap + thunarx-3/*.so).
-## E200 F3 — A REVERSÃO DA FORMA FINAL §4: firefox, gufw e ufw SAÍRAM
-## desta lista (entram em packages.add — o navegador de repo oficial e
-## o firewall vestido DO JEITO CERTO pela casa: ufw.service habilitado
-## no customize com a política deny incoming/allow outgoing). O E14 de
-## era removia o ufw que o upstream ligava de fábrica; a casa agora é
-## a dona da política.
+## E200 F3 → F29 (1.0-149) — A VOLTA DA REMOÇÃO DO FIREWALL: firefox
+## segue FORA desta lista (cidadão da dose); o par ufw/gufw VOLTA a ela
+## (a curadoria F29: o firewall gerenciado deixa a dose — instalação
+## sob demanda `sudo pacman -S ufw gufw`; o netfilter segue no kernel,
+## a limpeza da F29 despeja o par dos rigs de era pelo debloat).
+ufw
+gufw
 thunar-volman
 ## E114→E136 — O EDITOR GRÁFICO DA CASA: o mousepad VOLTOU na E114 (a
 ## palavra do dono da época) e VOLTA A SAIR na E136 (a PARTE 2/2: o
@@ -424,16 +425,13 @@ xdotool            # upstream trazia! dep do fg-booster extinto (v2.2) — agora
 ## todo build e o plugin SSTP chegou ao rig INSTALADO (dump nl3z seção
 ## 13: network-manager-sstp 1.3.2-7.1). As duas grafias ficam vedadas.
 network-manager-sstp
-## thunar-archive-plugin — E46: o dono encontrou DOIS verbos de arquivo no
-## menu de contexto e perguntou "esse criar arquivo que é o botão novo?" —
-## o dele era o plugin (v2.8.0 o trouxe de volta ao packages.add junto do
-## xarchiver), o nosso era o craft-compress (E35 — morto com honra na E72,
-## ordem do dono: "remove esse botao de comprimir"; o verbo da CASA que
-## fica é o craft-extract). O duplo verbo confundiu NA CARNE quem manda e
-## a extração virou verbo da CASA: o craft-extract (E46) no uca.xml herda
-## o "Extrair aqui" — o xarchiver FICA (abrir/gerenciar; o .tap dele fica
-## órfão, o que o plugin não entregava mais).
-thunar-archive-plugin
+## F29 (1.0-149) — O thunar-archive-plugin VOLTA à dose (a remoção E46
+## morre: o extrator padrão completo da frente 29 devolve os verbos
+## "Criar pacote…"/"Extrair aqui" ao menu de contexto do Thunar — o
+## craft-extract da CASA segue no uca.xml, o plugin cobre o xarchiver).
+## O file-roller entra no lugar (a troca de coroa: o xarchiver é o
+## gerenciador, o GNOME sai — zero redundância).
+file-roller
 boost              # headers de dev no live; o boost-libs runtime viria por dep se algo pedisse
 man-db             # o E15 já poda /usr/share/man do disco — manter o pacote é peso duplo
 man-pages          # idem
@@ -564,7 +562,6 @@ nm-connection-editor
 connman
 cmst
 wpa_supplicant
-xarchiver
 
 ## ── F10 (1.0-129) — O ENXUGAMENTO DE REDUNDÂNCIAS (a escolha do dono no ──
 ## dump-128): o GParted é o ÚNICO gestor de discos gráfico (o gnome-disk-

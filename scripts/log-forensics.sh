@@ -191,7 +191,7 @@ if (( n_total > 0 )); then
   n_grub=0
   while read -r ln; do
     start=$(( ln - 3 )); (( start < 1 )) && start=1
-    if sed -n "${start},${ln}p" "$LOG" | grep -qE 'grub-editenv|grub-mkconfig'; then
+    if grep -qE 'grub-editenv|grub-mkconfig' <<<"$(sed -n "${start},${ln}p" "$LOG")"; then
       n_grub=$(( n_grub + 1 ))
     fi
   done < <(grep -nE 'command failed to execute correctly' "$LOG" | cut -d: -f1)

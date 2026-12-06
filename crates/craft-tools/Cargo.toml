@@ -59,3 +59,10 @@ path = "src/bin/craft-pick.rs"
 [[bin]]
 name = "craft-audit"
 path = "src/bin/craft-audit.rs"
+
+# F29 T5 (1.0-149) — O OSD NÃO-INTRUSIVO DA CASA: o aviso visual da
+# captura (KeyboardMode::None + região de entrada vazia — click-through
+# de verdade; o craft-shot chama com o caminho do arquivo)
+[[bin]]
+name = "craft-osd"
+path = "src/bin/craft-osd.rs"

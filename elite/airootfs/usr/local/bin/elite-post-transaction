@@ -575,9 +575,13 @@ unset _cc _cc_mudou
 #      1.0-120 F1 — A WHITELIST EXPLÍCITA (o dump-119 nomeou o
 #      python-pywal órfão da E201 e o connman no papel): um pacote SÓ
 #      sai se está NA LISTA. A trava L-1 em carne (belt de código): os
-#      cidadãos ADOTADOS da dose VIVA — firefox, iwgtk, gufw,
+#      cidadãos ADOTADOS da dose VIVA — firefox, iwgtk,
 #      gnome-disk-utility, resources (packages.add de sempre) — JAMAIS
-#      são alvo, nem por edição descuidada de lista futura.
+#      são alvo, nem por edição descuidada de lista futura. F29
+#      (1.0-149): o gufw/ufw SAÍRAM dos adotados (saíram da dose — a
+#      curadoria: sob demanda como a impressão); o xarchiver saiu da
+#      lista de legados (o EXTRATOR PADRÃO completo é depends= da
+#      dose agora — F29 veda a saída silenciosa do conjunto).
 #      F5 (1.0-124) — A LINHA DE IMPRESSÃO/SCANNER ENTRA NA LISTA: a
 #      diretriz da frente 5 tira a linha inteira da dose (o rig sem
 #      impressora carregava ~400 MB + o cups.socket reerguido a cada
@@ -602,8 +606,14 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     # varredora de legados que o removesse em cada transação mataria o
     # vigia de snapshots na MESMA dose que o instala — dois passos
     # brigando pelo mesmo pacote, a lição do gnome-keyring da E132)
+    # F29 (1.0-149) — os réus novos: gufw/ufw (saíram da dose — a
+    # limpeza da F29 despeja o par dos rigs de era e o debloat veda a
+    # volta) e o file-roller (o xarchiver é o gerenciador de agora —
+    # zero redundância de gerenciador); o xarchiver SAIU da lista de
+    # legados (extrator padrão completo: depends= da dose, o debloat
+    # nunca mais o ceifa)
     _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
-nm-connection-editor brave-origin connman connman-gtk xarchiver \
+nm-connection-editor brave-origin connman connman-gtk gufw ufw file-roller \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
 gnome-disk-utility octopi-cachecleaner \
@@ -619,14 +629,14 @@ downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools"
     # a trava L-1 (a lista já nasce limpa; o guard veste a lei no corpo
     # para quem um dia editar a whitelist de olho fechado) — F5: o
     # julgamento é POR ALVO (o esvaziar de lista de era matava a
-    # MIGRAÇÃO quando um adotado dividia o rig com um legado: o gufw
-    # vivo não pode segurar o cups de era na mesa): o cidadão adotado
+    # MIGRAÇÃO quando um adotado dividia o rig com um legado: o
+    # resources vivo não pode segurar o cups de era na mesa): o cidadão adotado
     # sai do alvo COM voz no papel, o legado segue para o worker
     # F11 (1.0-130) — A TRAVA L-1 CORRIGIDA: o gnome-disk-utility SAIU da
     # lista dos adotados (a F10 o pôs na whitelist sem tirá-lo daqui — a
     # trava dizia "cidadão adotado; fica" e o pacman -Qdtq do rig
     # 1.0-129 ainda o listava como órfão: a prova da auditoria de pacotes)
-    _deb_adotados="firefox iwgtk gufw ufw resources gparted"
+    _deb_adotados="firefox iwgtk resources gparted"
     _deb_filtrado=""
     for _deb in $_deb_alvos; do
         case " $_deb_adotados " in
@@ -691,6 +701,47 @@ done
 if [ -e /var/lib/pacman/db.lck ] || _mae_vivo; then
     tlog "debloat F26: a fronteira NÃO abriu em 120s (db.lck preso ou pacman-mãe PID ${ELITE_PACMAN_MAE:-?} vivo) — o worker sai sem tocar (a próxima transação re-tenta)"
     exit 0
+fi
+# F29 (1.0-149) — O LOCK DO WORKER + A RE-CHECAGEM (a evidência do
+#    pacman.log do dump de 3h50: às 12:02:36 E 12:02:58 DOIS workers
+#    correram (duas transações coladas — steam + kernel-eac) e cada um
+#    despachou a invocação COMBINADA + o fallback 1-a-1: SEIS
+#    `pacman -Rns` na cara do banco, com o irmão re-julgando o que o
+#    outro já ceifou — e xcur2png/vulkan-tools SEGUIM no chão (a
+#    corrida engolia as remoções). A F29 veste o cinto duplo: (1) o
+#    FLOCK do worker serializa os irmãos (quem espera 90s venceu o
+#    chão sujo — sai honesto, a próxima transação re-tenta); (2) a
+#    RE-CHECAGEM de alvos: só viaja pro pacman o que AINDA vive no
+#    chão — o irmão que correu antes já levou quem faltava (a
+#    deduplicação de verdade: o alvo removido é alvo morto).
+if command -v flock >/dev/null 2>&1; then
+    if command exec 8>/run/elite-debloat.lock; then
+        if ! flock -w 90 8; then
+            tlog "debloat F29: outro worker vestiu o chão (flock 90s vencido) — este sai honesto; a próxima transação re-tenta"
+            exit 0
+        fi
+        tlog "debloat F29: o flock do worker vestiu (os irmãos de transações coladas se SERIALIZAM — a rajada de -Rns duplicados morre)"
+    fi
+fi
+# a RE-CHECAGEM (a deduplicação: o pacman -Qq de agora é o juiz — só
+# o que AINDA vive no chão viaja; o alvo que o irmão levou é eco)
+if [ "$#" -gt 0 ] && command -v pacman >/dev/null 2>&1; then
+    _w_resta=""
+    for _w_a in "$@"; do
+        pacman -Qq "$_w_a" >/dev/null 2>&1 && _w_resta="$_w_resta $_w_a"
+    done
+    if [ "$#" -ne "$(printf '%s' "$_w_resta" | wc -w | tr -d ' ')" ]; then
+        tlog "debloat F29: a re-checagem deduplicou (o irmão de antes já ceifou parte):$(printf '%s' "$_w_resta" | sed 's/^ //')"
+    fi
+    # re-mounta os argumentos (sh puro: set -- com a palavra splittada
+    # — os alvos de pacote nunca têm espaço, a gramática do pacman)
+    if [ -n "$_w_resta" ]; then
+        # shellcheck disable=SC2086
+        set -- $_w_resta
+    else
+        set --
+    fi
+    unset _w_resta _w_a
 fi
 # F24 (1.0-144) — O PACMAN DE REMOÇÃO COM PAPEL DE VERDADE (a evidência
 #    do rig 1.0-143: o worker DESPACHAVA, rodava o pacman -Rns dos
@@ -835,7 +886,10 @@ fi
 #       upstream + NoDisplay=true), idempotente por presença. O gparted
 #       .desktop da casa (o wrapper do elite-gparted) segue VISÍVEL — a
 #       grade mostra o GParted.
-for _dsk in octopi-cachecleaner.desktop org.gnome.FileRoller.desktop blueman-adapters.desktop; do
+# F29 (1.0-149) — o org.gnome.FileRoller.desktop SAIU do loop (o pacote
+# saiu da dose e o debloat o despeja: sem pacote vivo não há lançador a
+# ocultar; o xarchiver é o gerenciador VISÍVEL da casa agora)
+for _dsk in octopi-cachecleaner.desktop blueman-adapters.desktop; do
     if [ ! -e "/usr/local/share/applications/$_dsk" ] && [ -f "/usr/share/applications/$_dsk" ]; then
         if mkdir -p /usr/local/share/applications 2>/dev/null \
            && sed '/^NoDisplay=/d' "/usr/share/applications/$_dsk" > "/usr/local/share/applications/$_dsk.elite.tmp" 2>/dev/null \
@@ -874,7 +928,7 @@ unset _dsk
 #           'routable'), com o networkctl reload na mão de SEMPRE que
 #           mexe na fusão — a pilha re-lê os .network SEM queda;
 #       (b) OS WANTS VESTEM A PILHA: systemd-networkd.service +
-#           systemd-resolved.service + iwd.service + ufw.service no
+#           systemd-resolved.service + iwd.service no
 #           multi-user (ln -sf — a lei do hook sem PID 1 no boot), o
 #           cups.socket no sockets.target (NUNCA cups.service), e os
 #           fósseis connman/NetworkManager/wpa_supplicant SAEM do
@@ -886,7 +940,8 @@ unset _dsk
 #           NM/connman vivos que recusem seguem até o reboot (a rede
 #           viva NUNCA cai pela dose);
 #       (d) O RESOLV.CONF do resolved (o stub 127.0.0.53 é o endereço
-#           canônico da casa — o link idempotente) e a POLÍTICA do ufw
+#           canônico da casa — o link idempotente; F29: o ufw.service
+#           saiu da pilha — o firewall gerenciado é sob demanda)
 #           (deny incoming / allow outgoing, --force idempotente);
 #       (e) OS FÓSSEIS DA GAVETA de era (craft-net.desktop,
 #           nm-connection-editor.desktop, cmst.desktop,
@@ -967,9 +1022,16 @@ if command -v systemctl >/dev/null 2>&1; then
                 && tlog "rede E200: 50-elite-network.rules vestida (o networkctl sem senha no wheel — o clique direito da barra nunca pede)"
         fi
     fi
+    # F29 (1.0-149) — O UFW SAI DOS WANTS PARA SEMPRE (a curadoria: o
+    # firewall gerenciado deixou a dose — o wants de era nunca acorda o
+    # ufw.service de novo; o pacote sai pelo debloat quando presente)
+    if [ -e /etc/systemd/system/multi-user.target.wants/ufw.service ]; then
+        rm -f "/etc/systemd/system/multi-user.target.wants/ufw.service" 2>/dev/null || true
+        tlog "F29: ufw.service SAIU do wants (o firewall é sob demanda — a curadoria da frente 29)"
+    fi
     # (b) OS WANTS DA PILHA
     for _e200_u in systemd-networkd.service systemd-resolved.service \
-                   iwd.service ufw.service; do
+                   iwd.service; do
         _e200_un="$(find /usr/lib/systemd/system /lib/systemd/system \
                     -maxdepth 1 -name "$_e200_u" -print -quit 2>/dev/null)"
         if [ -n "$_e200_un" ]; then
@@ -1015,11 +1077,10 @@ if command -v systemctl >/dev/null 2>&1; then
         systemctl start iwd.service >/dev/null 2>&1 || true
     fi
     if systemctl is-active systemd-networkd.service >/dev/null 2>&1; then
-        # (d) o resolv.conf do resolved + a política do ufw NA CARNE
+        # (d) o resolv.conf do resolved NA CARNE (F29: a política do ufw
+        # morreu com o pacote — o netfilter segue no kernel, o gerenciado
+        # é sob demanda)
         ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || true
-        if command -v ufw >/dev/null 2>&1; then
-            ufw --force enable >/dev/null 2>&1 || true
-        fi
         # 1.0-121 F2 (A-1) — A FUSÃO RE-LIDA NA HORA: o networkctl reload
         # veste os 10-*/drop-ins SEM queda (quem mexe nos .network
         # recarrega o networkd — a migração não espera o reboot)
@@ -1284,7 +1345,14 @@ fi
 #      Idempotente: override com o roteador = no-op; override do DONO sem
 #      o roteador = intocado (o dono é o dono); app ausente = nada.
 if command -v sed >/dev/null 2>&1; then
-    for _app in gparted ventoygui gsmartcontrol partitionmanager timeshift-launcher; do
+    # F29 T3 — O VENTOY VESTE O NOME REAL: o ventoy-bin do Arch entrega
+    # o .desktop com o id 'ventoy' (a linha Exec aponta o ventoygui — o
+    # dump 148 fotografou 'dinâmico entrou: ventoy.desktop' na dock); o
+    # loop de era só olhava 'ventoygui.desktop' e o override NUNCA nascia.
+    # A dupla entra: o OverrideType procura AMBOS os ids no /usr/share e
+    # roda QUALQUER um que exista (o id do pacote manda no nome do alvo;
+    # o BIN da linha Exec é sempre o ventoygui de sempre).
+    for _app in gparted ventoy ventoygui gsmartcontrol partitionmanager timeshift-launcher; do
         _orig="/usr/share/applications/$_app.desktop"
         _alvo="/usr/local/share/applications/$_app.desktop"
         [ -f "$_orig" ] || continue
@@ -1295,8 +1363,12 @@ if command -v sed >/dev/null 2>&1; then
         # chama o WRAPPER timeshift-launcher, que pkexeca o timeshift-gtk;
         # o roteador da casa abre o timeshift-gtk DIRETO — o pkexec do
         # craft-root-gui já é o elevador, o wrapper duplo morre)
+        # F29 T3 — O VENTOY VESTE O BIN REAL: o Exec do pacote aponta o
+        # ventoygui (o id do arquivo é 'ventoy', o bin é 'ventoygui' —
+        # o roteador chama o BIN, nunca o id)
         _bin="$_app"
         [ "$_app" = "timeshift-launcher" ] && _bin="timeshift-gtk"
+        [ "$_app" = "ventoy" ] && _bin="ventoygui"
         if sed "s|^Exec=.*|Exec=/usr/local/bin/craft-root-gui ${_bin} %f|" "$_orig" > "$_alvo" 2>/dev/null \
            && grep -q 'craft-root-gui' "$_alvo" 2>/dev/null; then
             tlog "root-gui E194: $_app.desktop roteado pelo craft-root-gui (a GUI root abre na sessão do dono — display dinâmico + xhost no clique)"

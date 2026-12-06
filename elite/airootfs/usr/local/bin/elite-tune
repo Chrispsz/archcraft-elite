@@ -190,8 +190,10 @@ askn()    { (( YES )) && return 0; local r=""; read -rp "$1 [s/N] " r || r=""; [
 # ── Detecção ────────────────────────────────────────────────────────
 detect_hw() {
   ISA="v1"
-  /lib64/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -q 'x86-64-v3' && ISA="v3"
-  /lib64/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -q 'x86-64-v4' && ISA="v4"
+  # o here-string é o juízo do SC2337 (o shellcheck novo do Canal nega o
+  # grep -q em pipe sob pipefail — a entrada NÃO-PIPE veste de uma vez)
+  grep -q 'x86-64-v3' <<<"$(/lib64/ld-linux-x86-64.so.2 --help 2>/dev/null)" && ISA="v3"
+  grep -q 'x86-64-v4' <<<"$(/lib64/ld-linux-x86-64.so.2 --help 2>/dev/null)" && ISA="v4"
   GPULINE=$(lspci 2>/dev/null | grep -Ei 'vga|3d' | head -1); GLOW=$(tr 'A-Z' 'a-z' <<< "${GPULINE:-}")
   VENDOR=unknown; GEN=unknown
   grep -q nvidia            <<< "$GLOW" && VENDOR=nvidia
@@ -234,7 +236,7 @@ dossie() {
 ensure_cmdline_token() {
   local file=$1 token=$2
   [[ $EUID -ne 0 || $DRY -eq 1 ]] && return 0
-  grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$file" 2>/dev/null | grep -qF -- "$token" && return 1   # E130: sem mudança = 1 (o mkconfig não desce)
+  grep -qF -- "$token" <<<"$(grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$file" 2>/dev/null)" && return 1   # E130: sem mudança = 1 (o mkconfig não desce)
   backup "$file"
   if grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=' "$file" 2>/dev/null; then
     sed -i -E "/^GRUB_CMDLINE_LINUX_DEFAULT=/ s|\"([^\"]*)\"|\"\1 ${token}\"|" "$file"
@@ -245,7 +247,7 @@ ensure_cmdline_token() {
   # dump-119: aspas simples do upstream = o sed casava NADA e o papel
   # jurava 'entrou'; a normalização do apply_grub_tokens garante as
   # aspas duplas — o grep fecha o contrato: sem prova, sem mudança)
-  if grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$file" 2>/dev/null | grep -qF -- "$token"; then
+  if grep -qF -- "$token" <<<"$(grep -E '^GRUB_CMDLINE_LINUX_DEFAULT=' "$file" 2>/dev/null)"; then
     return 0
   fi
   say "grub: FALHOU cravar ${token} no cmdline (o sed não casou — réu nomeado)"
@@ -841,7 +843,7 @@ ensure_btrfs_stack() { # snapshots/grub-btrfsd/lactd-tail ([3] firstboot / [6] i
   # D6/E33); timer cleanup só aplica limites (E32). Idempotente.
   if [[ "$(findmnt -n -o FSTYPE / 2>/dev/null)" == "btrfs" ]]; then
     if command -v snapper >/dev/null 2>&1; then
-      snapper --no-dbus list-configs 2>/dev/null | grep -qw root || \
+      grep -qw root <<<"$(snapper --no-dbus list-configs 2>/dev/null)" || \
         run snapper --no-dbus -c root create-config / || true
     elif [ ! -d /.snapshots ]; then
       # fallback sem-snapper (legado do firstboot; no interativo é a rede

@@ -189,6 +189,29 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // veste no D-Bus (o LED apaga de verdade — rfkill
                     // interno) e o estado volta pelo ouvido do censo
                     BusReq::WifiRadio { on } => crate::network::set_radio(on),
+                    // F29 (1.0-149) — O CABO PELO FIO (o DIREITO da barra
+                    // quando o meio ativo é o cabo): o networkctl down/up
+                    // na interface cabeada — a rota cai com o link, o
+                    // Wi-Fi assume na hora; o polkit da casa autoriza o
+                    // wheel sem senha (a action manage-links)
+                    BusReq::Ethernet { on } => crate::network::set_ethernet(on),
+                    // F29 T6 (1.0-149) — O PLAY MULTI PELO FIO (a pílula
+                    // de áudio da barra pede AQUI): o combine nasce/cai no
+                    // PipeWire, o default veste/volta e o AudioState novo
+                    // publica no MESMO gesto (o publicador do ouvidor de
+                    // evento veste o estado no próximo tick — o pactl
+                    // subscribe fala do sink novo na hora)
+                    BusReq::PlayMulti { on } => {
+                        let ok = if on {
+                            crate::audio::play_multi_on()
+                        } else {
+                            crate::audio::play_multi_off()
+                        };
+                        // o re-snapshot do estado (o fio veste a verdade
+                        // na hora — sem esperar o evento do PipeWire)
+                        crate::audio::republica_estado();
+                        ok
+                    }
                     BusReq::Workspace { to } => crate::workspace::pula(to),
                     // 1.0-100 — O SYNC DA MESA (audit 99 §4): o rc.xml
                     // fez a troca (GoToDesktop/SendToDesktop + Execute do

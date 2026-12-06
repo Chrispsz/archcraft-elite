@@ -258,3 +258,20 @@ if command -v gsettings >/dev/null 2>&1; then
     _gs org.gnome.desktop.interface cursor-theme Bibata
     unset -f _gs
 fi
+
+# ── 11. A EXPORT DE FLATPAK DO USUÁRIO (F29 T4 · 1.0-149 — o bloco novo) ─
+# o XDG_DATA_DIRS do environment(5) é LITERAL (não expande $HOME); a
+# export de flatpak de USUÁRIO (~/.local/share/flatpak/exports/share)
+# entra AQUI: o sh expande o home de quem logou e o dbus-update de
+# cima já rodou — a export veste na SESSÃO INTEIRA (Launchpad, fuzzel,
+# gatilhos de .desktop que caem no flatpak --user). Idempotente: a
+# export já presente no valor NÃO é re-prefixada (o case confere o
+# caminho dentro do valor corrente; flatpaks --system do /var/lib
+# seguem vindos do environment de sempre).
+if [ -d "$HOME/.local/share/flatpak/exports/share" ]; then
+    case ":${XDG_DATA_DIRS:-}:" in
+        *":$HOME/.local/share/flatpak/exports/share:"*) : ;;
+        *) export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}" ;;
+    esac
+fi
+# END F29-BLOCO-11

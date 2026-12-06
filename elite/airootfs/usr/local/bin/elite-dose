@@ -658,7 +658,7 @@ adota_ancoras() {
 # presente = UMA linha de convergência, zero download.
 adota_lojas() {
     command -v flatpak >/dev/null 2>&1 || { ulog "lojas: flatpak ausente — nada a fazer (honesto)"; return 0; }
-    if ! flatpak remotes --system 2>/dev/null | grep -q '^flathub'; then
+    if ! grep -q '^flathub' <<<"$(flatpak remotes --system 2>/dev/null)"; then
         if flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >>"$ULOG" 2>&1; then
             ulog "lojas: Flathub entrou como repositório (a loja da comunidade)"
         else
@@ -689,8 +689,21 @@ adota_lojas() {
     # desinstalado abaixo, idempotente como o okular)
     for nome in "Gear Lever:it.mijorus.gearlever" "Bazaar:io.github.kolunmi.Bazaar"; do
         id="${nome#*:}"; nome="${nome%%:*}"
+        # F29 T4 — O JUÍZO FALA OS DOIS ESCOPOS: o rig de prova fotografou
+        # o gearlever instalado NO ESCOPO DO USUÁRIO (~/.local/share/
+        # flatpak — a instalação --system de era nunca nasceu): o `flatpak
+        # info --system` de era dizia AUSENTE e a dose tentava instalar
+        # --system DE NOVO a cada rodada (idempotência falsa — o papel
+        # dizia 'já presente' só para o ESCOPO que a dose conhecia). O
+        # juízo agora confere --system E --user: presente em QUALQUER
+        # escopo = nada a fazer (o app está instalado — o papel diz a
+        # VERDADE com o escopo no nome).
         if flatpak info --system "$id" >/dev/null 2>&1; then
-            ulog "lojas: $nome já presente — nada a fazer"
+            ulog "lojas: $nome já presente (--system) — nada a fazer"
+            continue
+        fi
+        if flatpak info --user "$id" >/dev/null 2>&1; then
+            ulog "lojas: $nome já presente (--user) — nada a fazer (a dose não duplica o app no --system; o .desktop da casa roteia o flatpak run de sempre)"
             continue
         fi
         _flat_rc=0
@@ -1090,7 +1103,7 @@ refresh_session() {
                         HOME="$(getent passwd "$uid" | cut -d: -f6)" \
                         craft-rice 2>&1 || true)"
                 fi
-                if printf '%s' "$_rice_out" | grep -q 'reconfigure aplicado'; then
+                if grep -q 'reconfigure aplicado' <<<"$_rice_out"; then
                     ulog "sessão: peles da casa renovadas + reconfigure (uid $uid) — menu/rc/topbar novos valem na sessão viva, sem relogin"
                 elif [ -n "$_rice_out" ]; then
                     ulog "sessão: craft-rice correu (uid $uid) sem reconfigure confirmado — o veredito dele segue no bars.log (as peles valem no próximo reconfigure/arranque)"

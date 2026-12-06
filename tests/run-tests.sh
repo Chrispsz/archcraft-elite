@@ -80,7 +80,7 @@ BROKEN=0
 # acrescenta a fase 58 — a suíte executiva do IPC VIVO (o player mock
 # D-Bus de verdade, os verbos do bus com Ack, o reexec do USR1 preservando
 # o PID e os contratos vivos da dose no último degrau antes do veredito)
-for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 60-veredito; do
+for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 59-jogo-rig 60-veredito; do
     if (( BROKEN )); then
         printf '  ▓▓ FASE %s — BLOQUEADA (a peça anterior quebrou a cadeia)\n' "$name"
         continue

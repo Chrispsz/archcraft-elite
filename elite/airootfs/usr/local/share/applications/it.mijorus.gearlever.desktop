@@ -1,22 +1,38 @@
-# ── ELITE F22 — O OVERRIDE DO GEARLEVER (a cura do crash em Wayland) ────
-# A evidência do boot real (journalctl -b): o gearlever (o extrator de
-# AppImages) DUMPEAVA CORE no login —
-#   systemd-coredump[7878]: Process 7821 (gearlever) of user 1000
-#     dumped core (libwayland-client.so.0.24.0 + libglycin-2.so.0)
-# O réu é o render: o glycin (loader de imagem do gearlever) morre no
-# caminho GL/negative do GTK4 sob Wayland com drivers AMDROC — o
-# GSK_RENDERER=gl força o caminho GL clássico, estável no stack da
-# casa (a mesma escola do CoolerControl E140: o override mora em
-# /usr/local/share/applications — a frente do XDG_DATA_DIRS — e VENCE
-# o .desktop do pacote sem tocá-lo: o update do gearlever reescreve
-# o dele, o NOSSO segue dono da frente).
+# ── ELITE F22 → F29 (1.0-149) — O OVERRIDE DO GEARLEVER (a cura do crash ──
+# em Wayland + o TryExec que MENTIA para o gatilho do rig:
+#   (1) F22 — o core de login: o gearlever (extrator de AppImages)
+#       DUMPEAVA CORE no login —
+#         systemd-coredump[7878]: Process 7821 (gearlever) of user 1000
+#           dumped core (libwayland-client.so.0.24.0 + libglycin-2.so.0)
+#       O réu é o render: o glycin (loader de imagem do gearlever) morre
+#       no caminho GL/negative do GTK4 sob Wayland com drivers AMDROC — o
+#       GSK_RENDERER=gl força o caminho GL clássico, estável no stack da
+#       casa.
+#   (2) F29 T4 — O EXEC FALA FLATPAK: a casa INSTALA o gearlever como
+#       FLATPAK de sistema (it.mijorus.gearlever — a dose veste o
+#       --system de Flathub); o binário `gearlever` NATIVO NÃO EXISTE no
+#       rig — a linha Exec de era (`env GSK_RENDERER=gl gearlever %f`)
+#       fazia o fuzzel/gatilho DIRETO do .desktop nascer MORTO (rc=127:
+#       command not found) e o TryExec=gearlever ESCONDIA o lançador de
+#       TODO menu que respeita a chave (o gatilho achava que o app não
+#       estava instalado). O Exec de verdade é o flatpak run com o env
+#       GL de fora (a flag --env do flatpak veste o GSK dentro do
+#       sandbox — o override --user da dose veste o MESMO valor; a
+#       env=AQUI é o cinto para o shell de gatilho que não fala flatpak)
+#       e o TryExec MORRE (o app está instalado — o flatpak é o
+#       binário; a chave que mentia sobre ele sai do papel).
+# A override mora em /usr/local/share/applications — a frente do
+# XDG_DATA_DIRS — e VENCE o .desktop do pacote sem tocá-lo: o update do
+# gearlever reescreve o dele, o NOSSO segue dono da frente.
 [Desktop Entry]
 Type=Application
 Name=Gear Lever
-Comment=Extrator e gerenciador de AppImages (render GL — a cura do core F22)
-Comment[pt_BR]=Extrator e gerenciador de AppImages (render GL — a cura do core F22)
-Exec=env GSK_RENDERER=gl gearlever %f
-TryExec=gearlever
+Comment=Extrator e gerenciador de AppImages (render GL — a cura do core F22; flatpak de sistema — a cura do gatilho F29)
+Comment[pt_BR]=Extrator e gerenciador de AppImages (render GL — a cura do core F22; flatpak de sistema — a cura do gatilho F29)
+Exec=env GSK_RENDERER=gl flatpak run --system --branch=stable --command=gearlever it.mijorus.gearlever %f
 Icon=it.mijorus.gearlever
 Terminal=false
 Categories=Utility;FileManager;
+MimeType=application/vnd.appimage;
+StartupWMClass=gearlever
+X-Flatpak=it.mijorus.gearlever

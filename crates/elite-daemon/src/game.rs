@@ -40,6 +40,13 @@ use crate::nucleo::pub_bus;
 /// o interruptor da casa (um clique = um verbo = UMA verdade).
 static ATIVO: AtomicBool = AtomicBool::new(false);
 
+/// F29 (1.0-149) — A TRAVA MANUAL DO DONO (a mão que vence o gamemoded):
+/// true quando o dono LIGOU o jogo pela barra (On/Toggle); o ClientCount
+/// do gamemoded que cai a 0 NUNCA desliga o jogo da mão do dono — só o
+/// engate automático do jogo do D-Bus devolve o chão sozinho. O verbo
+/// Off limpa a trava (a próxima rodada de GameMode volta a ter voz).
+static MANUAL: AtomicBool = AtomicBool::new(false);
+
 /// F23 (1.0-143) — O PEDIDO EM ESPERA do debounce (o último modo que a
 /// janela de 400ms veste: os cliques rápidos do dono NÃO nascem um
 /// pkexec cada — a evidência do bars.log 15:21:03/05/06, TRÊS
@@ -125,9 +132,14 @@ pub fn modo_do_plano(ativo: bool, perfil: PowerProfile) -> &'static str {
 /// estado nasce inativo/balanceado por construção e AGORA o sysfs
 /// VESTE essa verdade na subida — o rig que renasce após um crash em
 /// jogo acorda com a GPU respirando auto de novo).
+/// F29 (1.0-149) — A SUBIDA É CRASH-SAFE PELO PAPEL: o `modo balanceado`
+/// do arranque, com o snapshot do jogo VIVO em /run/elite/game-state.json
+/// (daemon que caiu no meio do jogo), RESTAURA os valores exatos de antes
+/// pelo lado de cá (o elite-power vê o papel e devolve o chão) — o
+/// fantasma do crash nunca atravessa o reboot (tmpfs) nem o arranque.
 pub fn veste_arranque() {
     eprintln!(
-        "elite-daemon: arranque — o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash)"
+        "elite-daemon: arranque — o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)"
     );
     aplica();
     publica();
@@ -136,16 +148,70 @@ pub fn veste_arranque() {
 /// F5 — o verbo do jogo pelo fio (o botão da barra e o craft-game CLI
 /// pedem AQUI): On/Off/Toggle mudam o estado atomicamente, Status só
 /// re-publica a verdade. TODO desfecho publica no bus no MESMO gesto.
+/// F29 — o verbo do DONO marca a TRAVA MANUAL: o jogo da mão humana
+/// não cai quando o gamemoded do jogo sai (o ClientCount não manda na
+/// mão do dono — só nos jogos que ele mesmo vestiu).
 pub fn verbo(cmd: GameCmd) -> bool {
     match cmd {
-        GameCmd::On => define(true),
-        GameCmd::Off => define(false),
-        GameCmd::Toggle => define(!ATIVO.load(Ordering::SeqCst)),
+        GameCmd::On => {
+            MANUAL.store(true, Ordering::SeqCst);
+            define(true)
+        }
+        GameCmd::Off => {
+            MANUAL.store(false, Ordering::SeqCst);
+            define(false)
+        }
+        GameCmd::Toggle => {
+            let alvo = !ATIVO.load(Ordering::SeqCst);
+            MANUAL.store(alvo, Ordering::SeqCst);
+            define(alvo)
+        }
         GameCmd::Status => {
             publica();
             true
         }
     }
+}
+
+/// F29 — O JUÍZO PURO DO ENGATE AUTOMÁTICO (a porta dos testes): o
+/// ClientCount do gamemoded fala — >0 veste a pilha (se não vestida),
+/// 0 devolve o chão (se o jogo é DO GAMEMODED, sem trava manual do
+/// dono); todo o resto é None (o mundo não pede nada — silêncio).
+pub fn engate_do_clientcount(count: u32, corrente: bool, manual: bool) -> Option<bool> {
+    if count > 0 && !corrente {
+        Some(true)
+    } else if count == 0 && corrente && !manual {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+/// F29 — A TRAVA MANUAL LIDA (o ouvidor do gamemoded consulta: a mão
+/// do dono vence o ClientCount — o jogo manual não cai sozinho).
+pub fn trava_manual() -> bool {
+    MANUAL.load(Ordering::SeqCst)
+}
+
+/// F29 — O ENGATE AUTOMÁTICO DO GAMEMODED (a mão do D-Bus): o jogo que
+/// pede o GameMode pela biblioteca veste a pilha COMPLETA da casa — o
+/// mesmo define de sempre (inibidor + sysfs + bus, o debounce de 400ms
+/// e a idempotência F28 garantem ZERO rajada de pkexec) — SEM marcar a
+/// trava manual: quando o último cliente sai (ClientCount=0) e a mão
+/// do dono nunca chegou, o chão volta sozinho pelo snapshot EXATO.
+pub fn engate_auto(on: bool) {
+    let corrente = ATIVO.load(Ordering::SeqCst);
+    if corrente == on {
+        return; // o eco do mundo não veste duas vezes (o juízo de sempre)
+    }
+    eprintln!(
+        "elite-daemon: o gamemoded do jogo falou — a pilha do Modo de Jogo {} pelo ClientCount (F29: o mesmo verbo, sem rajada de pkexec)",
+        if on { "vestiu" } else { "devolveu o chão" }
+    );
+    ATIVO.store(on, Ordering::SeqCst);
+    inibe(on);
+    aplica();
+    publica();
 }
 
 /// F5 — o perfil de energia pelo fio (o SCROLL do botão de jogo): o
@@ -229,8 +295,13 @@ fn define(on: bool) -> bool {
 fn aplica() {
     let ativo = ATIVO.load(Ordering::SeqCst);
     let perfil = *PERFIL.lock().unwrap_or_else(|e| e.into_inner());
-    let (gov, dpm) = plano_de_forca(ativo, perfil);
     let modo = modo_do_plano(ativo, perfil);
+    // F29 T7 — o gov/dpm NÃO viajam mais na closure da vigia (eram o
+    // plano do PRIMEIRO pedido que abriu a janela — o dump 148 provou
+    // o papel mentindo 'modo balanceado (CPU performance · GPU high)';
+    // o sysfs sempre vestiu certo: o elite-power decide PELO MODO);
+    // a vigia RECALCULA o plano_do_forca do estado vivo quando o
+    // pedido VENCEDOR veste — a voz do papel é a verdade do pkexec.
     // F28 — a contagem honesta: superseder um pedido NA FILA é a
     // ÚNICA fusão de verdade (a janela de 400ms absorve o que chegou
     // colado; a frase de era narrava fusão que nunca aconteceu)
@@ -269,6 +340,15 @@ fn aplica() {
                     "elite-daemon: debounce fundiu {fundiu} pedido(s) na janela de {DEBOUNCE_MS}ms (o ÚLTIMO modo veste — F28 conta a verdade)"
                 );
             }
+            // F29 T7 — O PLANO DO MODO VENCEDOR: o gov/dpm de era era o
+            // do PRIMEIRO pedido (capturado quando a vigia NASCEU) — o
+            // dump 148 fotografou 'modo balanceado (CPU performance ·
+            // GPU high)': o sysfs vestia certo (o elite-power decide
+            // PELO MODO), mas o PAPEL mentia com o plano do pedido
+            // falecido. O gov/dpm agora nasce do modo que VENCEU a
+            // janela (o plano_de_forca é PURO — a mesma voz do papel).
+            let (atual_ativo, atual_perfil) = estado_da_fila();
+            let (gov, dpm) = plano_de_forca(atual_ativo, atual_perfil);
             roda_pkexec(&modo, gov, dpm);
             // a volta do giro: se um pedido NOVO entrou durante a
             // execução, a próxima janela o veste (a vigia segue de plantão)
@@ -321,6 +401,16 @@ fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
             );
         }
     }
+}
+
+/// F29 T7 — O ESTADO VIVO LIDO PELA VIGIA (o plano do pedido VENCEDOR:
+/// gov/dpm recalculados no instante do pkexec — nunca o retrato do
+/// pedido falecido que abriu a janela).
+fn estado_da_fila() -> (bool, PowerProfile) {
+    (
+        ATIVO.load(Ordering::SeqCst),
+        *PERFIL.lock().unwrap_or_else(|e| e.into_inner()),
+    )
 }
 
 /// F5 — O INIBIDOR DO LOGIND: Inhibit("idle:sleep", block) devolve UM
@@ -468,6 +558,24 @@ mod tests {
     }
 
     #[test]
+    fn f29_o_juizo_do_clientcount_veste_devolve_e_cala() {
+        // F29 — o gamemoded fala pela casa inteira: o jogo que PEDE o
+        // GameMode veste a pilha (count>0 com o jogo caído); o último
+        // cliente que sai devolve o chão (count=0, jogo VIVO, sem a
+        // trava manual); TODO o resto é silêncio — o eco não veste
+        // duas vezes e a mão do dono não cai sozinha
+        assert_eq!(engate_do_clientcount(1, false, false), Some(true), "o primeiro cliente veste");
+        assert_eq!(engate_do_clientcount(3, false, false), Some(true), "qualquer count>0 veste");
+        assert_eq!(engate_do_clientcount(0, true, false), Some(false), "o último cliente devolve o chão");
+        // os silêncios: o eco do mundo e a trava do dono
+        assert_eq!(engate_do_clientcount(0, true, true), None, "a trava manual vence o ClientCount");
+        assert_eq!(engate_do_clientcount(1, true, false), None, "o jogo já vivo não re-veste");
+        assert_eq!(engate_do_clientcount(1, true, true), None, "o jogo manual segue manual");
+        assert_eq!(engate_do_clientcount(0, false, false), None, "o chão já é o chão");
+        assert_eq!(engate_do_clientcount(0, false, true), None, "a trava com o jogo caído é só papel");
+    }
+
+    #[test]
     fn f5_o_estado_comeca_inativo_e_balanceado_e_o_verbo_status_nao_mexe() {
         // o estado vivo do daemon nasce inativo/balanceado (o boot da
         // casa nunca acorda com o jogo ligado); o Status só consulta —
@@ -477,5 +585,37 @@ mod tests {
         assert_eq!(antes.profile, PowerProfile::Balanced);
         assert!(verbo(GameCmd::Status));
         assert_eq!(estado(), antes, "o Status é consulta, nunca mutação");
+    }
+
+    #[test]
+    fn f29_o_plano_do_modo_vencedor_e_a_verdade_do_papel() {
+        // A PROVA DO DUMP 148: o bars.log fotografou 'jogo/perfil
+        // aplicado — modo balanceado (CPU performance · GPU high)' — o
+        // gov/dpm de era viajavam NA closure da vigia com o retrato do
+        // PRIMEIRO pedido (o jogo), enquanto o MODO vencedor era o do
+        // ÚLTIMO (balanceado). O plano recalculado do estado VIVO veste:
+        // o papel fala a MESMA verdade do elite-power.
+        // o modo balanceado com o jogo INATIVO veste schedutil/auto
+        let (ativo, perfil) = estado_da_fila();
+        assert!(!ativo);
+        assert_eq!(perfil, PowerProfile::Balanced);
+        assert_eq!(plano_de_forca(ativo, perfil), ("schedutil", "auto"));
+        // a dupla de dummies da prova: modo_do_plano e plano_de_forca
+        // concordam para TODO (ativo, perfil) — o modo vencedor e o
+        // plano são a MESMA verdade
+        for a in [true, false] {
+            for p in [PowerProfile::Performance, PowerProfile::Balanced, PowerProfile::Economy] {
+                let (gov, dpm) = plano_de_forca(a, p);
+                let modo = modo_do_plano(a, p);
+                let esperado = match modo {
+                    "jogo" => ("performance", "high"),
+                    "performance" => ("performance", "high"),
+                    "balanceado" => ("schedutil", "auto"),
+                    "economia" => ("powersave", "low"),
+                    _ => panic!("modo desconhecido: {modo}"),
+                };
+                assert_eq!((gov, dpm), esperado, "modo {modo} com jogo ativo={a} perfil {p:?}");
+            }
+        }
     }
 }

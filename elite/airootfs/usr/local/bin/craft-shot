@@ -25,7 +25,7 @@ for bin in grim wl-copy; do
   command -v "$bin" >/dev/null 2>&1 \
     || { echo "✖ $bin ausente: sudo pacman -S grim wl-clipboard" >&2; exit 1; }
 done
-dir="$HOME/Pictures"
+dir="${XDG_PICTURES_DIR:-$HOME/Pictures}"
 mkdir -p -- "$dir"
 file="$dir/shot-$(date +%Y%m%d-%H%M%S).png"
 notify() {
@@ -35,6 +35,19 @@ notify() {
   # empilha) e o app da casa no -a (a central agrupa sob o nome certo)
   if command -v notify-send >/dev/null 2>&1; then
     notify-send -a 'Elite · Captura' -r 7474 -t 2000 "Captura de tela" "$1" >/dev/null 2>&1 || true
+  fi
+}
+# F29 T5/T6 (1.0-149) — O OSD NÃO-INTRUSIVO DA CASA: o aviso VISÍVEL na
+# cara do dono (o relato do dump 148: o arquivo nascia em ~/Pictures e
+# NADA aparecia na tela — o notify de 2s morria no bolso das janelas).
+# O craft-osd é a janela Overlay com KeyboardMode::None E região de
+# entrada VAZIA (click-through de verdade: nunca rouba o foco de
+# teclado, nunca engole o clique — a captura SEGURO do dono segue
+# inteira); ele morre sozinho em <1s e SEM o bin (rig sem a dose nova)
+# o notify de sempre segue dono do aviso (best-effort calado).
+osd() {
+  if command -v craft-osd >/dev/null 2>&1; then
+    craft-osd "$1" camera-photo-symbolic --ms 900 >/dev/null 2>&1 || true &
   fi
 }
 case "$mode" in
@@ -58,9 +71,32 @@ case "$mode" in
       exit 0
     }
     grim -g "$geometria" "$file" && wl-copy < "$file"
-    notify "região → clipboard + $file" ;;
+    # F29 T6 — A PROVA DO ARQUIVO (a evidência do dump: 'Nenhuma imagem
+    # gerada em TMP_DIR' com exit 0 — o grim calado deixava o sucesso e
+    # a falha com a MESMA cara): a captura que NASCEU fala com o CAMINHO
+    # na cara do dono (o OSD + o notify); a que FALHOU tem VOZ de erro
+    # e rc 1 (o papel nunca mente o desfecho)
+    if [ -s "$file" ]; then
+      osd "região capturada → $file"
+      notify "região → clipboard + $file"
+    else
+      notify "a captura de região FALHOU (arquivo vazio) — o grim não pintou"
+      echo "✖ a captura falhou: $file nasceu vazio" >&2
+      rm -f -- "$file" 2>/dev/null || true
+      exit 1
+    fi ;;
   full)
     grim "$file"
-    notify "tela cheia → $file" ;;
+    # F29 T6 — a MESMA prova do arquivo na tela cheia (o exit 0 de era
+    # vestia a falha calada do grim)
+    if [ -s "$file" ]; then
+      osd "tela capturada → $file"
+      notify "tela cheia → $file"
+    else
+      notify "a captura de tela FALHOU (arquivo vazio) — o grim não pintou"
+      echo "✖ a captura falhou: $file nasceu vazio" >&2
+      rm -f -- "$file" 2>/dev/null || true
+      exit 1
+    fi ;;
   *) echo "uso: craft-shot area|full" >&2; exit 1 ;;
 esac

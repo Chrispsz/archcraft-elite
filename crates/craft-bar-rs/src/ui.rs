@@ -76,7 +76,8 @@
 //     popover pendurado) e a COVEIRA dos filhos curtos (E146/C — o
 //     spawn→wait, zero <defunct>).
 use crate::state::{
-    alvo_radio, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
+    AcaoMeio,
+    alvo_meio, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
     media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
     parse_volume_wpctl, parse_wpctl_status, primeiro_device, relogio_ptbr,
     tooltip_bateria, tooltip_jogo, tooltip_rede, perfil_passo, DispositivoAudio, EstadoRede,
@@ -267,6 +268,10 @@ struct State {
     /// perfil escolhido; o scroll do botão de jogo caminha no anel a
     /// PARTIR dele — o estado é do daemon, a barra só guarda o eco)
     perfil_energia: elite_core::PowerProfile,
+    /// F29 T6 (1.0-149) — O PLAY MULTI VIVO (o fio AudioState carrega o
+    /// estado do sink combinado do daemon; o MEIO do botão de áudio
+    /// lê AQUI o alvo do toggle — ligado desliga, calado liga)
+    play_multi: bool,
 }
 
 // ── 1.0-110 T1 — A PONTE VIVA DA CASA (o canal que a glib 0.22 não ───
@@ -524,11 +529,10 @@ fn build(app: &gtk::Application) {
                             // já se excluiu no fio: ninguém fecha o que
                             // ACABOU de abrir — o cross-dismiss de era
                             // engolia o próprio clique de abertura)
-                            elite_core::BusMsg::FechaOverlays { who } => {
-                                if who != "craft-bar-rs" {
+                            elite_core::BusMsg::FechaOverlays { who }
+                                if who != "craft-bar-rs" => {
                                     entrega(Msg::FechaOverlays);
                                 }
-                            }
                             _ => {} // os outros domínios não são da barra
                         }
                     }
@@ -588,6 +592,7 @@ fn build(app: &gtk::Application) {
         menu_cal: craft_tools::MenuCamada::novo("craft-calendario"),
         menu_power: craft_tools::MenuCamada::novo("craft-sessao"),
         perfil_energia: elite_core::PowerProfile::Balanced,
+        play_multi: false,
     }));
     // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
     registra_estado(&st);
@@ -1025,9 +1030,37 @@ fn build(app: &gtk::Application) {
             });
         }
         {
+            let st = st.clone();
             clique_solto(&btn_audio, move |botao| if botao == 3 {
                 solta(&["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
                 pede_audio_detalhe();
+            } else if botao == 2 {
+                // F29 T6 — O MEIO É DO PLAY MULTI (a diretriz do dono:
+                // tocar em DUAS saídas ao mesmo tempo): o verbo viaja
+                // pelo BUS (o daemon veste/cai o module-combine-sink do
+                // PipeWire, o default segue o combine e o AudioState
+                // novo publica na hora). O alvo nasce do estado REAL
+                // do fio (ligado desliga, calado liga — o mesmo juízo
+                // alvo_radio de sempre); o ícone/tooltip veste pelo
+                // AudioState.play_multi do próximo quadro
+                let (multi, cli) = {
+                    let s = st.borrow();
+                    let cli = s.bus_cli.borrow().clone();
+                    (s.play_multi, cli)
+                };
+                std::thread::spawn(move || {
+                    let on = !multi;
+                    match cli.as_ref().map(|c| c.send_req(elite_core::BusReq::PlayMulti { on })) {
+                        Some(Some(_)) => {
+                            if on {
+                                toast_audio("Play Multi ligando — o áudio sai em todas as saídas")
+                            } else {
+                                toast_audio("Play Multi desligando — a saída única de sempre")
+                            }
+                        }
+                        _ => toast_audio("O daemon calado — o Play Multi fica"),
+                    }
+                });
             });
         }
         {
@@ -1121,7 +1154,7 @@ fn build(app: &gtk::Application) {
         btn_rede.set_has_frame(false);
         btn_rede.set_child(Some(&rede_img));
         btn_rede.set_tooltip_text(Some(
-            "Rede — clique: gerenciar · direito: ligar/desligar o rádio Wi-Fi · scroll: trocar cabo/Wi-Fi",
+            "Rede — clique: gerenciar · direito: ligar/desligar o meio ativo (cabo ou Wi-Fi) · scroll: trocar cabo/Wi-Fi",
         ));
         {
             let st = st.clone();
@@ -1140,31 +1173,51 @@ fn build(app: &gtk::Application) {
                 fecha_overlays_da_barra(&st);
                 abre_rede();
             } else if botao == 3 {
-                // F4 (1.0-123) → F24 (1.0-144) — O DIREITO É DO RÁDIO
-                // (a diretriz da missão separa os gestos de vez: o
-                // SCROLL alterna APENAS a exibição do meio, o DIREITO
-                // alterna O RÁDIO de verdade — Powered do iwd no D-Bus
-                // pelo VERBO do bus, o LED da placa apaga, a
-                // associação paralela morre quando o dono opera só no
-                // cabo). O alvo nasce do `Powered` REAL do quadro (o
-                // juízo puro alvo_radio: ligado desliga, calado liga)
-                // e o efeito volta SOZINHO pelo PropertiesChanged do
-                // ouvidor do daemon (o censo publica a foto nova — o
-                // ícone veste no mesmo gesto, nunca mudo)
-                let (radio, cli) = {
+                // F4 (1.0-123) → F24 (1.0-144) → F29 (1.0-149) — O
+                // DIREITO É DO MEIO ATIVO (a evidência do dump de 3h50:
+                // a internet caía NO CABO e a interface segurava a rota
+                // padrão sem porta de saída — o direito de era só falava
+                // com o RÁDIO, o dono não tinha como soltar o fio). O
+                // juízo puro alvo_meio decide: cabo VIVO → o verbo novo
+                // Ethernet{false} solta o link (a rota cai, o Wi-Fi
+                // assume NA HORA); Wi-Fi vivo → o Powered do rádio de
+                // sempre; offline → o MEIO PREFERIDO (o net-mode do
+                // scroll) religando — o cabo pelo networkctl up do
+                // daemon, o rádio pelo D-Bus do iwd. O efeito volta
+                // SOZINHO pelos eventos do networkd/iwd (o ouvidor do
+                // censo publica a foto nova — o ícone veste no gesto)
+                let (meio, cli) = {
                     let s = st.borrow();
                     let cli = s.bus_cli.borrow().clone();
-                    (s.wifi.as_ref().map(|w| w.powered), cli)
+                    (
+                        alvo_meio(s.rede, s.net_mode, s.wifi.as_ref().map(|w| w.powered)),
+                        cli,
+                    )
                 };
                 std::thread::spawn(move || {
-                    let on = alvo_radio(radio);
-                    match cli.as_ref().map(|c| c.send_req(elite_core::BusReq::WifiRadio { on })) {
-                        Some(Some(_)) => toast_rede(if on {
-                            "Rádio Wi-Fi ligando…"
-                        } else {
-                            "Rádio Wi-Fi desligando…"
-                        }),
-                        _ => toast_rede("O daemon calado — o rádio fica"),
+                    let pedido = match meio {
+                        AcaoMeio::Ethernet(on) => {
+                            let req = elite_core::BusReq::Ethernet { on };
+                            let msg = if on {
+                                "Cabo religando… (o networkctl up devolve o fio ao ar)"
+                            } else {
+                                "Cabo saindo do ar… (a rota cai com o link — o Wi-Fi assume)"
+                            };
+                            (req, msg)
+                        }
+                        AcaoMeio::Radio(on) => {
+                            let req = elite_core::BusReq::WifiRadio { on };
+                            let msg = if on {
+                                "Rádio Wi-Fi ligando…"
+                            } else {
+                                "Rádio Wi-Fi desligando…"
+                            };
+                            (req, msg)
+                        }
+                    };
+                    match cli.as_ref().map(|c| c.send_req(pedido.0)) {
+                        Some(Some(_)) => toast_rede(pedido.1),
+                        _ => toast_rede("O daemon calado — a rede fica"),
                     }
                 });
             });
@@ -1580,6 +1633,23 @@ fn toast_rede(msg: &str) {
     ]);
 }
 
+/// F29 T6 — O TOAST DO PLAY MULTI (o mesmo molde do toast_rede: o
+/// `-r` fixo SUBSTITUI o cartão anterior — o clique repetido nunca
+/// empilha; o app da casa agrupa sob o nome certo no swaync).
+fn toast_audio(msg: &str) {
+    solta(&[
+        "notify-send",
+        "-a",
+        "Elite · Áudio",
+        "-r",
+        "9103",
+        "-t",
+        "4000",
+        "Áudio",
+        msg,
+    ]);
+}
+
 /// E195-b T1 — A PERSISTÊNCIA DO MEIO (a escrita atômica da fundação
 /// veste o `~/.config/elite/net-mode`: a escolha do dono sobrevive ao
 /// boot; roda em thread própria — nenhum fsync no fio da UI).
@@ -1986,7 +2056,16 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // 1.0-110 T1 — o PUSH do fio veste o ÍCONE e o percentual
             // (o AudioState do daemon: a foto do gesto é o mesmo juízo
             // do AudioDet acima — a idempotência do fio é de sempre)
-            let s = st.borrow_mut();
+            let mut s = st.borrow_mut();
+            // F29 T6 — O PLAY MULTI VESTE o estado e o glifo (o MEIO do
+            // botão lê o eco AQUI: ligado desliga, calado liga — o
+            // mesmo juízo alvo_radio de sempre)
+            s.play_multi = a.play_multi;
+            if a.play_multi {
+                s.btn_audio.add_css_class("playmulti");
+            } else {
+                s.btn_audio.remove_css_class("playmulti");
+            }
             s.audio_img.set_icon_name(Some(icone_volume(
                 f64::from(a.sink_volume) / 100.0,
                 a.sink_muted,
@@ -2008,9 +2087,10 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             veste_tooltip(
                 &s.btn_audio,
                 &format!(
-                    "Áudio · {saida} · {}%{} — clique: pwvucontrol · scroll: volume · direito: mudo",
+                    "Áudio · {saida} · {}%{}{} — clique: pwvucontrol · scroll: volume · direito: mudo · meio: Play Multi",
                     a.sink_volume,
                     if a.sink_muted { " · MUDO" } else { "" },
+                    if a.play_multi { " · PLAY MULTI" } else { "" },
                 ),
             );
             s.mic_img.set_icon_name(Some(crate::state::icone_mic(a.source_muted)));
@@ -2733,8 +2813,16 @@ fn ouve_monitores(window: &gtk::ApplicationWindow) {
     // and monitor changes" — o mesmo modelo que a casa já percorre acima).
     {
         let w = window.clone();
-        let l = lista.clone();
-        l.connect_items_changed(move |model, pos, removidos, adicionados| {
+        // F29 (1.0-149) — O DEBOUNCE DA RAJADA: o GDK entrega o churn
+        // do GListModel em RAJADAS de 4–6 items-changed no MESMO gesto
+        // (a evidência do bar.log do dump de 3h50: seis re-afirmações
+        // coladas por evento) — a re-afirmação é IDEMPOTENTE, mas o
+        // LOG viaja seis vezes. A bandeira pendente + o coalescedor de
+        // 250ms veste: a rajada inteira vira UM gesto, UM log (o
+        // ouvidor de invalidate de cada monitor segue imediato — o
+        // gesto de geometria é barato e por-monitor)
+        let pendente = Rc::new(std::cell::Cell::new(false));
+        lista.connect_items_changed(move |model, pos, removidos, adicionados| {
             // cada monitor NOVO ganha o próprio ouvidor de invalidate
             // (o gesto de GEOMETRIA/escala chega por ele, não por aqui)
             for i in pos..pos + adicionados {
@@ -2745,10 +2833,23 @@ fn ouve_monitores(window: &gtk::ApplicationWindow) {
                 mon.connect_invalidate(move |_| reafirma_geometria(&novo));
             }
             if removidos > 0 || adicionados > 0 {
-                // a saída de um monitor: a âncora sobrevive no output que
-                // fica; o churn reafirma de qualquer forma
-                reafirma_geometria(&w);
-                log("GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas");
+                if pendente.get() {
+                    return; // a rajada já tem gesto marcado — o eco cala
+                }
+                pendente.set(true);
+                let w = w.clone();
+                let pendente = pendente.clone();
+                glib::timeout_add_local_once(
+                    std::time::Duration::from_millis(250),
+                    move || {
+                        pendente.set(false);
+                        // a saída de um monitor: a âncora sobrevive no
+                        // output que fica; o churn reafirma de qualquer
+                        // forma
+                        reafirma_geometria(&w);
+                        log("GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)");
+                    },
+                );
             }
         });
     }

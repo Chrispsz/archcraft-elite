@@ -70,7 +70,7 @@ troca() { # $1 = perfil; guarda o dono, troca o link, confere
     # A GRAMÁTICA (E91): arquivo REAL sem o marcador da casa é obra do
     # dono — backup COM VOZ antes da primeira troca (nunca destrói).
     if [ -f "$CONF" ] && [ ! -L "$CONF" ]; then
-        if ! head -n 3 "$CONF" 2>/dev/null | grep -qF 'elite-mangohud'; then
+        if ! grep -qF 'elite-mangohud' <<<"$(head -n 3 "$CONF" 2>/dev/null)"; then
             local bak
             bak="$CONF.bak-$(date +%Y%m%d-%H%M%S)"
             cp -p "$CONF" "$bak"

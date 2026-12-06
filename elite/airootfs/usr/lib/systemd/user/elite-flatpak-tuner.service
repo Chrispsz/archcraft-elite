@@ -1,0 +1,14 @@
+[Unit]
+# Archcraft ELITE · F29 (1.0-149) — a passada única do afinador: os
+# overrides idempotentes de TODOS os Flatpaks (base global Mesa cache +
+# perfil gaming por app — o --show é o juiz, o que já veste não
+# re-veste). Acordado pelo elite-flatpak-tuner.path (inotify dos
+# galpões de exportação) e pela dose F29 do elite-post-upgrade.
+Description=elite-flatpak-tuner: a passada de overrides dos Flatpaks
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/elite-flatpak-tuner
+# a passada é best-effort de ponta a ponta: a falha de um app nunca
+# mata a dos outros (o rc 0 de sempre — o papel fala no journal)
+SuccessExitStatus=0

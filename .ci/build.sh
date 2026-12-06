@@ -92,8 +92,8 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
-        meson ninja btrfs-assistant iwd ufw gufw \
-        file-roller \
+        meson ninja btrfs-assistant iwd \
+        xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wireplumber libpulse playerctl swayosd brightnessctl \
         sbctl gnome-keyring inotify-tools rtkit
@@ -107,8 +107,8 @@ else
         git rsync curl archiso xorriso mtools dosfstools grub sbsigntools \
         e2fsprogs squashfs-tools openssl arch-install-scripts \
         base-devel sudo rust cargo gtk4 gtk4-layer-shell fastfetch \
-        meson ninja btrfs-assistant iwd ufw gufw \
-        file-roller \
+        meson ninja btrfs-assistant iwd \
+        xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
         wireplumber libpulse playerctl swayosd brightnessctl \
@@ -322,7 +322,7 @@ for f in /work/elite/airootfs/usr/local/bin/*; do
     # superfícies (craft-bar-rs/craft-dock-rs) idem — o molde instala
     # todos da esteira Rust lá embaixo.
     case "$b" in
-        craft-update|craft-clean|craft-help|craft-pick|craft-dump|craft-audit|elite-daemon|craft-bar-rs|craft-dock-rs) continue ;;
+        craft-update|craft-clean|craft-help|craft-pick|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs) continue ;;
     esac
     printf '%s\n' "$b"
 done > /tmp/elite-src/elite-system/files/MANIFEST
@@ -660,6 +660,13 @@ cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules \
 # regra morava SÓ na árvore da ISO e o rig instalado pelo pacman nunca
 # a recebia; a MESMA gramática das irmãs 49/50-power/50-network: no
 # /etc/polkit-1/rules.d do pacote E o mestre no cinto
+# F29 (1.0-149) — O TETO DE ARQUIVOS ABERTOS no belt (a evidência do
+# dump de 3h50: ulimit -Sn=2048 segfaultou Discord/steamwebhelper/Firefox
+# em sessão longa — o DefaultLimitNOFILE 65536:2097152 veste o gerenciador
+# de sistema E o de usuário; a migração F29 instala nos rigs absent-only)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/limits
+cp -p /work/elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/limits/50-elite-nofile.conf
 # /usr/local/share/elite/polkit para o elite-post-upgrade vestir o rig
 # vivo pela escola E150)
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-gamemode.rules \
@@ -799,10 +806,21 @@ cp -p /work/elite/airootfs/usr/local/share/applications/it.mijorus.gearlever.des
 # única é o overlay do airootfs; o pre_install colhe o fóssil de ISO e
 # o package() instala o dono — a mesma dança das units de sistema)
 mkdir -p /tmp/elite-src/elite-system/files/usr/lib/systemd/user
-for _uu in /work/elite/airootfs/usr/lib/systemd/user/*.service; do
+# F29 (1.0-149) — O PAR DO AFINADOR DE FLATPAKS entra no bando: o .path
+# (o inotify dos galpões de exportação) junto do .service; o WANTS na
+# própria /usr/lib veste o enable GLOBAL (todo userd acorda o .path
+# sozinho — o padrão F22 estendido; o skel de era NÃO viajava aos rigs
+# — o /usr/lib é a única casa que o pacote entrega)
+for _uu in /work/elite/airootfs/usr/lib/systemd/user/*.service \
+           /work/elite/airootfs/usr/lib/systemd/user/*.path; do
     [ -f "$_uu" ] || continue
     cp -p "$_uu" /tmp/elite-src/elite-system/files/usr/lib/systemd/user/
 done
+if [ -d /work/elite/airootfs/usr/lib/systemd/user/default.target.wants ]; then
+    mkdir -p /tmp/elite-src/elite-system/files/usr/lib/systemd/user/default.target.wants
+    cp -a /work/elite/airootfs/usr/lib/systemd/user/default.target.wants/. \
+          /tmp/elite-src/elite-system/files/usr/lib/systemd/user/default.target.wants/
+fi
 unset _uu
 # F22 (1.0-142) — O MESTRE DO LXQT NO PACOTE (icon_theme=Papirus-Dark:
 # o fim do 'Fallback Icon Theme (Oxygen) not found' do agente de senha;
@@ -983,8 +1001,11 @@ molde_pkbuild() { # molde_pkbuild <staging-dir> — o PKGBUILD nasce AQUI
     # elite-daemon/craft-bar-rs/craft-dock-rs — o alpm entrega em
     # /usr/lib/systemd/user e o autostart v5 as lança)
     if [ -d "$d/files/usr/lib/systemd/user" ]; then
+        # F29 — SÓ ARQUIVOS entram na lista de fósseis/backup (o
+        # default.target.wants do afinador é DIRETÓRIO — o cp -a do
+        # userunit_install o veste inteiro, o rm de unidade não o toca)
         while IFS= read -r u; do userunits+=("$u"); done \
-            < <(LC_ALL=C find "$d/files/usr/lib/systemd/user" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)
+            < <(LC_ALL=C find "$d/files/usr/lib/systemd/user" -mindepth 1 -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort)
     fi
     if [ -d "$d/files/usr/lib/systemd/system-sleep" ]; then
         while IFS= read -r h; do hooks+=("$h"); done \
@@ -1202,6 +1223,9 @@ ${unames_user}
     [ -e "/usr/local/share/elite/polkit/50-elite-power.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-power.rules"
     [ -e "/usr/local/share/elite/polkit/50-elite-network.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-network.rules"
     [ -e "/usr/local/share/elite/polkit/50-elite-gamemode.rules" ] && rm -f "/usr/local/share/elite/polkit/50-elite-gamemode.rules"'$'\n'
+    MOLDE[limits_install]='    install -d "${pkgdir}/usr/local/share/elite/limits"
+    install -m644 "${startdir}/files/usr/local/share/elite/limits/50-elite-nofile.conf" "${pkgdir}/usr/local/share/elite/limits/50-elite-nofile.conf"'$'\n'
+    MOLDE[limits_rm]='    [ -e "/usr/local/share/elite/limits/50-elite-nofile.conf" ] && rm -f "/usr/local/share/elite/limits/50-elite-nofile.conf"'$'\n'
     MOLDE[pt_install]='    install -Dm644 "${startdir}/elite-post-transaction.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-post-transaction.hook"'$'\n'
     MOLDE[q6_install]='    install -d "${pkgdir}/usr/local/share/elite/qt6ct"
     install -m644 "${startdir}/files/usr/local/share/elite/qt6ct/qt6ct.conf" "${pkgdir}/usr/local/share/elite/qt6ct/qt6ct.conf"
@@ -4168,7 +4192,35 @@ pkgver=1.0
 #      vigília do lock re-arma no timeout de suspend, o craft-dump
 #      ganha as seções de GRUB/pacman.log-80 e o juiz de zeros
 #      .unwrap() nasce na CI — 147→148 NO MESMO COMMIT (lei E41).
-pkgrel=148
+# F29 (1.0-149) — A CURA DO DUMP elite-audit-completa-148: o
+#      placement center volta a ser o DONO da centralização (as
+#      windowRules MoveTo x=center eram fósseis silenciosos — o
+#      labwc ACEITA e o atoi vira 0,0: a F29-a as ARRANCA dos rigs
+#      com backup datado e dois juízes), os navegadores vestem
+#      ignoreFocusRequest (o foco de fundo não puxa a mesa do dono),
+#      o ventoy ganha o override craft-root-gui (o usuário é
+#      capturado pelo id do .desktop de pacote — o logname falha em
+#      sessão Wayland sem utmp), o gearlever flatpak perde o
+#      TryExec nativo morto e o XDG_DATA_DIRS ganha a export de
+#      usuário do flatpak, o craft-shot fala pelo OSD não-intrusivo
+#      (click-through: KeyboardMode::None + região de entrada vazia),
+#      o bus.sock do juiz hello perde o timeout curto de prova e a
+#      suíte elite-simula-e-dump nasce no pacote (bus sem timeout,
+#      janelas fechadas no fim, estado do dono restaurado), o MODO DE
+#      JOGO vira universal multi-hardware com SNAPSHOT EXATO em
+#      /run/elite/game-state.json (o F23 de era nascia MORTO: as
+#      funções definidas no rodapé não existiam quando o corpo as
+#      chamava — o VRR/renice/pp de 1.0-148 nunca vestiu; o stderr do
+#      elite-power morria no 2>/dev/null persistente do exec), o
+#      gamemoded ganha o ouvidor D-Bus (ClientCount veste/devolve a
+#      pilha sem rajada de pkexec), o elite-flatpak-tuner nasce com as
+#      units user (.path nos dois galpões), o gufw/ufw SAEM da dose
+#      (curadoria F29 — sob demanda como a impressão), o extrator
+#      padrão completo volta (xarchiver + thunar-archive-plugin +
+#      unzip/unrar/tar/xz/zstd/gzip/bzip2 — o file-roller sai) e o
+#      craft-audit ganha o juiz de .desktop (Exec/TryExec/Icon) —
+#      148→149 NO MESMO COMMIT (lei E41).
+pkgrel=149
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4197,10 +4249,12 @@ license=(GPL3)
 # falaram): o iwd + systemd-networkd (pilha 100% oficial) assumem a
 # rede no lugar do connman/cmst (AUR-only, aposentados); o firefox
 # de [extra] (decisão E199) veste o
-# depends= junto da família de ferramentas da forma final — o ufw/
-# gufw da reversão E14, a linha de impressão completa (cups via
+# depends= junto da família de ferramentas da forma final — a
+# linha de impressão completa (cups via
 # cups.socket, NUNCA cups.service) e as ferramentas dedicadas do
-# menu (resources, gnome-disk-utility, file-roller). A via canônica
+# menu (resources). F29 (1.0-149): o par ufw/gufw e o file-roller
+# SAEM do depends= (a curadoria — sob demanda/extrator completo); o
+# xarchiver e o gamemode entram com a família do extrator. A via canônica
 # é a MESMA do fastfetch/btrfs-assistant: o depends= entrega tudo NA
 # MESMA transação da dose, zero comando manual. O iwgtk PINADO da
 # Política A (E201 F1) nasce no [elite-local] da casa e o rig o recebe
@@ -4229,7 +4283,7 @@ license=(GPL3)
 #      fastfetch/btrfs-assistant: o depends= entrega tudo NA MESMA
 #      transação (wireplumber é o dono do wpctl, libpulse o do pactl —
 #      todos de repo oficial).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd ufw gufw file-roller resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gnome-keyring inotify-tools rtkit)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit)
 # F16.2 — O INOTIFY-TOOLS É DEPENDÊNCIA DURA (a evidência do boot: o
 # grub-btrfsd vigia o /.snapshots com o inotifywait — sem o binário o
 # daemon morre na largada e o menu de snapshots do GRUB congela na
@@ -4343,7 +4397,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@limits_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4384,13 +4438,13 @@ package() {
     # 2.0 Fase 2 — AS FERRAMENTAS NATIVAS + A TELEMETRIA v2: o
     # craft-dump v2 É o craft-dump (o shell v1 aposentou — a telemetria
     # da casa fala a língua nova: bus vivo, família nativa, boot flags)
-    for b in craft-update craft-clean craft-help craft-pick craft-dump craft-audit; do
+    for b in craft-update craft-clean craft-help craft-pick craft-dump craft-audit craft-osd; do
         [ -f "${CARGO_TARGET_DIR:-rust/target}/release/$b" ] && install -m755 "${CARGO_TARGET_DIR:-rust/target}/release/$b" "${pkgdir}/usr/local/bin/$b"
     done
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
@@ -4640,7 +4694,7 @@ rm -f /var/cache/elite-local/elite-local.db && cp /var/cache/elite-local/elite-l
 ES_STAGED="$(ls /var/cache/elite-local/elite-system-*.pkg.tar.zst 2>/dev/null | head -1)"
 ES_STAGED="${ES_STAGED##*/}"
 ES_DB="$(bsdtar -xOf /var/cache/elite-local/elite-local.db.tar.gz \
-           "$(bsdtar -tf /var/cache/elite-local/elite-local.db.tar.gz | grep -m1 '^elite-system[^/]*/desc$')" \
+           "$(grep -m1 '^elite-system[^/]*/desc$' <<<"$(bsdtar -tf /var/cache/elite-local/elite-local.db.tar.gz)")" \
          | awk '/^%FILENAME%$/{getline; print; exit}')"
 if [ -z "$ES_STAGED" ] || [ "$ES_DB" != "$ES_STAGED" ]; then
     echo "ELITE-FAIL: selo E101 — o db do [elite-local] diz elite-system='${ES_DB:-?}' mas o build pariu '${ES_STAGED:-?}' (o fóssil do cache venceu o repo-add? — classe da run #153)" >&2

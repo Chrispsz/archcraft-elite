@@ -483,6 +483,192 @@ pub fn carrega_conhecidos(p: &Path) -> Vec<String> {
         .unwrap_or_default()
 }
 
+// ── F29 T6 (1.0-149) — O PLAY MULTI DA CASA (o sink combinado) ───────────
+//
+// A DIRETRIZ DO DONO: tocar em DUAS saídas ao MESMO tempo — fone +
+// caixa, HDMI + analógica — sem trocar de fio. O mecanismo é o
+// module-combine-sink do PipeWire (a porta pactl do pipewire-pulse):
+// UM sink virtual (elite-play-multi) que copia o áudio para TODAS as
+// saídas de HARDWARE presentes no gesto — veste como DEFAULT e TODO
+// stream novo segue o default de sempre (zero movimentação por
+// stream: o combine é um sink NORMAL no grafo do PipeWire).
+//
+// O CICLO:
+//   ON  — guarda o default CORRENTE (a volta do off), carrega o
+//         module-combine-sink com a lista de sinks de hardware VIVOS
+//         (a classe alvo de sempre: analógica/HDMI/USB; o auto_null
+//         e o próprio combine ficam FORA), veste o combine como
+//         default e publica; sem DUAS saídas de verdade, o verbo
+//         RECUSA com voz (uma saída só não é multi — o honesto é
+//         negar, nunca fingir);
+//   OFF — descarrega o módulo (o sink combinado morre com ele) e
+//         restaura o default guardado (o roteamento inteligente da
+//         casa segue dono da escolha de sempre).
+//
+// A CONFIANÇA: o id do módulo vive no AUDIO_LOG da casa (o papel de
+// sempre — a recuperação de um crash consulta o pactl list-modules e
+// ceifa o módulo órfão da sessão passada no arranque do daemon).
+
+/// o nome do sink combinado da casa (o rótulo no grafo do PipeWire).
+pub const NOME_COMBINE: &str = "elite-play-multi";
+
+/// os sinks de HARDWARE vivos (o alvo do combine: analógica/HDMI/USB/BT
+/// — o auto_null e o próprio combine ficam FORA da lista).
+fn sinks_hardware(sinks: &[SinkData]) -> Vec<&SinkData> {
+    sinks
+        .iter()
+        .filter(|s| s.name != NOME_COMBINE && s.name != "auto_null")
+        .collect()
+}
+
+/// F29 — o VERBO ON (o fio do bus pede): carrega o combine e veste o
+/// default. Devolve ok=se o multi vestiu (false = RECUSA nomeada: uma
+/// saída só, pactl morto — o papel fala o porquê).
+pub fn play_multi_on() -> bool {
+    // o default CORRENTE é a volta do off (guardado no chão do runtime)
+    let dflt = default_sink();
+    let sinks = lista_sinks();
+    let alvos = sinks_hardware(&sinks);
+    if alvos.len() < 2 {
+        log_audio(&format!(
+            "PLAY MULTI recusado: {n} saída(s) de hardware no grafo (multi pede DUAS)",
+            n = alvos.len()
+        ));
+        return false;
+    }
+    if dflt == NOME_COMBINE {
+        // já vestido (idempotência de sempre): o eco re-publica
+        return true;
+    }
+    // a lista de alvos no formato do module-combine-sink (sink=nome
+    // por saída; o adaptador de era slave.sink NÃO é preciso no
+    // PipeWire — a gramática nova é `sinks=` separado por vírgula)
+    let lista: String = alvos.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(",");
+    let Some(saida) = pactl(&[
+        "load-module",
+        "module-combine-sink",
+        &format!("sink_name={NOME_COMBINE} sinks={lista}"),
+    ]) else {
+        log_audio("PLAY MULTI: o pactl load-module recusou (sem PipeWire? — honesto no papel)");
+        return false;
+    };
+    let id_modulo = saida.trim().to_string();
+    // o default veste o COMBINE (todo stream segue o default de sempre)
+    let ok = Command::new("pactl")
+        .args(["set-default-sink", NOME_COMBINE])
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false);
+    if !ok {
+        // o módulo nasceu mas o default não vestiu: o módulo cai NA HORA
+        // (o combine sem default é um sink morto no grafo)
+        let _ = Command::new("pactl")
+            .args(["unload-module", &id_modulo])
+            .output();
+        log_audio("PLAY MULTI: o set-default-sink recusou — o módulo caiu (o grafo segue limpo)");
+        return false;
+    }
+    // o papel da volta: o default de antes + o id do módulo
+    if let Ok(dir) = std::env::var("XDG_RUNTIME_DIR")
+        .map(std::path::PathBuf::from)
+    {
+        let _ = elite_core::persist::write_atomic(
+            &dir.join("elite/play-multi"),
+            format!("{id_modulo}\n{dflt}\n").as_bytes(),
+        );
+    }
+    log_audio(&format!(
+        "PLAY MULTI vestiu → {NOME_COMBINE} ({lista}; o default de antes: {dflt})"
+    ));
+    nota("Play Multi ativo — o áudio sai em todas as saídas");
+    true
+}
+
+/// F29 — o VERBO OFF: o módulo cai e o default de antes VOLTA.
+pub fn play_multi_off() -> bool {
+    // o papel da volta (id do módulo + default de antes)
+    let papel = std::env::var("XDG_RUNTIME_DIR")
+        .ok()
+        .and_then(|dir| std::fs::read_to_string(std::path::Path::new(&dir).join("elite/play-multi")).ok());
+    let (id_modulo, volta): (String, String) = match papel {
+        Some(texto) => {
+            let mut linhas = texto.lines();
+            (
+                linhas.next().unwrap_or_default().to_string(),
+                linhas.next().unwrap_or_default().to_string(),
+            )
+        }
+        None => (String::new(), String::new()),
+    };
+    // o módulo cai pelo ID do papel (ou pela varredura: o id de era
+    // pode ter sido reciclado — o argumento do module-combine-sink
+    // nomeia o réu na list-modules)
+    let mut caiu = false;
+    if !id_modulo.is_empty() {
+        caiu = Command::new("pactl")
+            .args(["unload-module", &id_modulo])
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false);
+    }
+    if !caiu {
+        // a varredura honesta: ceifa o módulo do combine pelo nome
+        if let Some(list) = pactl(&["list-modules", "short"]) {
+            for linha in list.lines() {
+                if linha.contains("module-combine-sink") && linha.contains(NOME_COMBINE) {
+                    let Some(id) = linha.split_whitespace().next() else { continue };
+                    caiu = Command::new("pactl")
+                        .args(["unload-module", id])
+                        .output()
+                        .map(|o| o.status.success())
+                        .unwrap_or(false)
+                        || caiu;
+                }
+            }
+        }
+    }
+    // o default de antes VOLTA (se ainda vive no grafo — a saída pode
+    // ter morrido com o fone desligado; sem alvo, o roteamento
+    // inteligente da casa decide no próximo evento)
+    if !volta.is_empty() && volta != NOME_COMBINE {
+        let sinks = lista_sinks();
+        if sinks.iter().any(|s| s.name == volta) {
+            let _ = Command::new("pactl")
+                .args(["set-default-sink", &volta])
+                .output();
+        }
+    }
+    // o papel da volta sai do chão (o estado novo é a verdade)
+    if let Ok(dir) = std::env::var("XDG_RUNTIME_DIR")
+        .map(std::path::PathBuf::from)
+    {
+        let _ = std::fs::remove_file(dir.join("elite/play-multi"));
+    }
+    log_audio("PLAY MULTI desligou (o módulo caiu; o default de antes voltou)");
+    nota("Play Multi desligado — a saída única de sempre");
+    caiu || id_modulo.is_empty() // sem módulo vivo: o off é idempotente
+}
+
+/// F29 — O ARRANQUE CEIFA O ÓRFÃO (o crash de era deixava o combine
+/// no grafo com o papel perdido: o daemon novo acha o módulo pelo
+/// NOME na list-modules e ceifa — o grafo da sessão nasce limpo).
+pub fn play_multi_ceifa_orfao() {
+    if let Some(list) = pactl(&["list-modules", "short"]) {
+        for linha in list.lines() {
+            if linha.contains("module-combine-sink") && linha.contains(NOME_COMBINE) {
+                let Some(id) = linha.split_whitespace().next() else { continue };
+                let _ = Command::new("pactl").args(["unload-module", id]).output();
+                log_audio("PLAY MULTI: módulo órfão de sessão passada CEIFADO no arranque");
+            }
+        }
+    }
+    if let Ok(dir) = std::env::var("XDG_RUNTIME_DIR")
+        .map(std::path::PathBuf::from)
+    {
+        let _ = std::fs::remove_file(dir.join("elite/play-multi"));
+    }
+}
+
 pub fn grava_conhecidos(p: &Path, sinks: &[SinkData]) {
     let corpo: String = sinks.iter().map(|s| format!("{}\n", s.name)).collect();
     let _ = elite_core::persist::write_atomic(p, corpo.as_bytes());
@@ -868,6 +1054,8 @@ pub fn publica_estado(sinks: &[SinkData], dflt: &str) {
         // "analógica prioritária" ao fone BT do dump-121
         analog_preferred: atual.map(|s| classe_analogica(classifica(s))).unwrap_or(false),
         sink_bluetooth: atual.map(|s| classifica(s) == Classe::Bluetooth).unwrap_or(false),
+        // F29 T6 — o PLAY MULTI no fio: o sink combinado é o default?
+        play_multi: dflt == NOME_COMBINE,
     };
     *AUDIO.lock().unwrap_or_else(|e| e.into_inner()) = Some(estado.clone());
     crate::nucleo::pub_bus(&elite_core::BusMsg::Audio(estado));
@@ -910,6 +1098,15 @@ static AUDIO: std::sync::Mutex<Option<elite_core::AudioState>> =
 /// o estado publicado (None = áudio ainda não censoado).
 pub fn estado() -> Option<elite_core::AudioState> {
     AUDIO.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// F29 T6 — O RE-SNAPSHOT NA HORA (o verbo PlayMulti veste/cai e o
+/// fio publica a verdade NO MESMO gesto — sem esperar o evento do
+/// pactl subscribe; o censo lê os sinks VIVOS e o default NOVO).
+pub fn republica_estado() {
+    let sinks = lista_sinks();
+    let dflt = default_sink();
+    publica_estado(&sinks, &dflt);
 }
 
 /// E139 — a FOTO PRÉ-SONO (o PrepareForSleep(true) chama ANTES do

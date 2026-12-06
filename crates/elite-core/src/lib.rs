@@ -102,6 +102,13 @@ pub struct AudioState {
     /// sem o campo segue cruzando o fio
     #[serde(default)]
     pub sink_bluetooth: bool,
+    /// F29 T6 (1.0-149) — O PLAY MULTI ATIVO: o sink COMBINADO da casa
+    /// (module-combine-sink do PipeWire) é o default e copia o áudio
+    /// para TODAS as saídas de hardware da classe alvo; a top bar veste
+    /// o glifo/tooltip na hora (serde default false = o daemon velho
+    /// sem o campo segue cruzando o fio — o contrato tolera quem não fala)
+    #[serde(default)]
+    pub play_multi: bool,
 }
 
 /// F25 (1.0-145) — Mídia: o player MPRIS SELECIONADO pela arbitragem do
@@ -406,6 +413,27 @@ pub enum BusReq {
     /// morre na hora e o estado volta pelo PropertiesChanged do
     /// ouvidor (o ícone veste SOZINHO, sem snapshot pedido).
     WifiRadio { on: bool },
+    /// F29 (1.0-149) — O CABO PELO FIO (o DIREITO do botão de rede da
+    /// barra quando o meio ATIVO é o cabo — a evidência do dump de
+    /// 3h50: o cabo segurava a rota padrão com a internet caída e o
+    /// dono não tinha COMO soltá-lo pela barra). O daemon veste o
+    /// `networkctl down/up` na interface cabeada (a rota padrão cai
+    /// com o link — o Wi-Fi assume na hora; o polkit
+    /// 50-elite-network.rules autoriza o wheel sem senha: a action
+    /// manage-links). O estado volta SOZINHO pelos eventos do
+    /// networkd (o ouvidor do censo publica a foto nova — o ícone
+    /// veste no mesmo gesto, nunca mudo).
+    Ethernet { on: bool },
+    /// F29 T6 (1.0-149) — O PLAY MULTI PELO FIO (a diretriz do dono:
+    /// tocar em DUAS saídas ao mesmo tempo — fone + caixa, HDMI +
+    /// analógica — sem trocar de fio). O daemon cria/Remove o
+    /// module-combine-sink do PipeWire (UM sink virtual que copia o
+    /// áudio para TODAS as saídas de hardware da classe alvo), veste
+    /// o combine como DEFAULT (os streams seguem o default — zero
+    /// movimentação por stream) e publica o AudioState.play_multi
+    /// na hora; off = o módulo cai e o default de antes VOLTA (o
+    /// roteamento inteligente de sempre segue dono da escolha).
+    PlayMulti { on: bool },
 }
 
 /// Os verbos de mídia (MPRIS) no fio do bus.
@@ -470,6 +498,7 @@ mod tests {
             sink_name: Some("Starship/Matisse HD Audio Controller".into()),
             analog_preferred: true,
             sink_bluetooth: false,
+            play_multi: false,
         };
         let msg = BusMsg::Audio(audio.clone());
         let json = serde_json::to_string(&msg).unwrap();
@@ -487,6 +516,7 @@ mod tests {
             sink_name: Some("HB200".into()),
             analog_preferred: false,
             sink_bluetooth: true,
+            play_multi: false,
         };
         let msg_bt = BusMsg::Audio(bt);
         let json_bt = serde_json::to_string(&msg_bt).unwrap();

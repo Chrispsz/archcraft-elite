@@ -295,22 +295,36 @@ xdg-desktop-portal-wlr
 # host. O frontend (xdg-desktop-portal) chega por dependência do wlr;
 # o backend é o que faltava na ponta.
 xdg-desktop-portal-gtk
+## F29 (1.0-149) — O TUMBNAILER DE VÍDEO (a curadoria de pacotes: o
+## tumbler já gera as miniaturas de imagem/arquivo; o ffmpegthumbnailer
+## cobre os VÍDEOS no Thunar — o rig de era mostrava ícone mudo no mp4)
+ffmpegthumbnailer
 mpv
 imv
 thunar
 tumbler
-## v2.8.0 → E200 — ARQUIVOS: compactar/descompactar TUDO no explorador
-## (dono: "o sistema e explorador de arquivos tem 7zip implementado pra
-## conseguir descompactar e compactar tudo" — o 7zip CLI já está na
-## ISO, faltava a mão no Thunar). E200 F3 — A COROA TROCA: o
-## file-roller de repo oficial [extra] (GNOME, GTK4/libadwaita quando
-## os kits estão, o mesmo FILE da casa) assume ABRIR/GERENCIAR — o
-## xarchiver GTK3 de era saiu (packages.remove + elite-post-upgrade:
-## o gerenciador de 2007 não é o padrão de uma casa GTK4). A mão no
-## Thunar segue dos verbos da CASA (craft-extract no uca.xml do skel);
-## o backend continua o 7zip de sempre — 7z, zip, tar.*, gz, xz, zst,
-## bz2, cab.
-file-roller
+## v2.8.0 → E200 → F29 (1.0-149) — ARQUIVOS: compactar/descompactar
+## TUDO no explorador (dono: "o sistema e explorador de arquivos tem
+## 7zip implementado pra conseguir descompactar e compactar tudo").
+## F29 — O EXTRATOR PADRÃO COMPLETO: o xarchiver VOLTA a ser o
+## gerenciador gráfico da casa (leve, GTK, sem toolkit de peso — o
+## file-roller de GNOME SAI: zero redundância de gerenciador), com a
+## mão no Thunar pelo thunar-archive-plugin (os verbos "Criar
+## pacote…"/"Extrair aqui" do menu de direito) e o EXTRATOR CLI
+## COMPLETO por trás — 7zip (7z/zip/cab), unzip, unrar (rar), tar,
+## xz, zstd, gzip, bzip2: TODO formato que o dono baixa abre NUM
+## duplo-clique (o mimeapps.list da casa casa o xarchiver com cada
+## tipo); o debloat do post-transaction VEDA a saída silenciosa do
+## conjunto (F29: o bloqueio dos extratores é lei).
+xarchiver
+thunar-archive-plugin
+unzip
+unrar
+tar
+xz
+zstd
+gzip
+bzip2
 ## zenity — o diálogo GTK da casa (craft-extract E46 e demais peças —
 ## ~1 MB instalado, gtk3 e libnotify JÁ estão na ISO). Era o diálogo do
 ## craft-compress (E35→E72: a peça morreu — o zenity --forms REAL recusava
@@ -520,18 +534,15 @@ elite-system
 ## o recurso entra no tronco e a branch se aposenta.)
 fuse2
 
-## ── E200 F3 → F5 (1.0-124) — O FIREWALL SEGUE CIDADÃO, A IMPRESSÃO   ───
-## SAI DA DOSE (ufw + gufw de [extra]: netfilter no kernel, 0 MB RAM em
-## repouso; ufw.service habilitado com deny incoming / allow outgoing no
-## customize, a GUI gufw pela porta craft-root-gui). A LINHA DE
-## IMPRESSÃO/SCANNER SAI INTEIRA da dose — a diretriz F5: o rig SEM
-## impressora carregava ~400 MB de pacotes + o cups.socket acordando
-## socket a cada transação; a FORMA-FINAL §3 documenta o caminho de
-## INSTALAÇÃO SOB DEMANDA (`sudo pacman -S cups cups-filters
-## system-config-printer simple-scan sane-airscan sane` — o dono que
-## ganha impressora veste a linha NUM comando).
-ufw
-gufw
+## ── F29 (1.0-149) — O FIREWALL SAI DA DOSE (a curadoria de pacotes da
+## frente 29: ufw + gufw de [extra] SAEM do packages.add e do depends= —
+## a diretriz da casa: o netfilter segue NO KERNEL disponível a quem
+## pede, mas o par ufw/gufw era o único cidadão que acordava SERVIÇO e
+## GUI sem pedido — o caminho de INSTALAÇÃO SOB DEMANDA é a mesma lei
+## da linha de impressão: `sudo pacman -S ufw gufw` veste o par NUM
+## comando no rig que quer firewall gerenciado; a limpeza da F29
+## (elite-post-upgrade) despeja o par dos rigs de era e o debloat do
+## post-transaction veda a volta silenciosa).
 
 ## ── E200 F3 → F10 (1.0-129) — AS FERRAMENTAS DEDICADAS DO MENU ────────
 ## resources de [extra] (o monitor de sistema GTK4/libadwaita — o

@@ -518,14 +518,11 @@ if command -v pacman >/dev/null 2>&1; then
     fi
 fi
 
-## [E14 → E200 F3] A REVERSÃO CONSCIENTE DA FORMA FINAL §4: o ufw/gufw
-##       VOLTA LIMPO (a E14 de era removia o par porque o upstream o
-##       entregava com o serviço de fábrica; a dose devolve o par do
-##       jeito da casa: ufw.service habilitado — oneshot, veste as
-##       regras no boot e MORRE, netfilter no kernel, 0 MB RAM — com a
-##       política deny incoming / allow outgoing; a GUI gufw mora na
-##       porta craft-root-gui do menu). O bloco -Rns de era morreu: o
-##       pacote ESTÁ na ISO agora (packages.add da dose).
+## [E14 → E200 F3 → F29] O FIREWALL DEIXA A DOSE (a curadoria 1.0-149:
+## o par ufw/gufw sai do packages.add — o netfilter segue no kernel, a
+## instalação é SOB DEMANDA `sudo pacman -S ufw gufw`; o E14 de era
+## removia o par do upstream, a F3 o devolveu vestido, a F29 o
+## aposenta de vez — zero serviço no boot, zero GUI sem pedido).
 
 ## [E115] — O CHAVEIRO FORA DO LIVE E DA ISO (a palavra do dono: 'nem era
 ##       para ter esse chaveiro'). O gnome-keyring é o daemon da API
@@ -738,11 +735,10 @@ fi
 
 ## [E18] v2.3.2 — HIGIENE DO post_install UPSTREAM (log do Calamares do
 ##      dono, 25/out — três ruídos que se repetem EM TODA instalação):
-##   a) [E200 F3] A CURA DA ERA MORREU (o ufw VOLTOU à ISO pela forma
-##      final §4: o script upstream habilita ufw.service e o pacote
-##      EXISTE de novo — o sed vedado de era saiu junto com a E14; a
-##      habilitação do upstream agora é BEM-VINDA, o cinto E200 adiante
-##      reafirma o wants com a política da casa).
+##   a) [E200 F3 → F29] O ufw saiu da ISO de novo (a curadoria 1.0-149:
+##      o script upstream pode tentar habilitar o ufw.service — o rm do
+##      cinto F29 abaixo ceifa o wants na nascença; o pacote não está
+##      na dose, a tentativa do upstream cai no vazio).
 ##   b) "error: target not found: nvidia-open" — o caminho "sem NVIDIA"
 ##      tenta remover o pacote 'nvidia-open' (nome pré-compilado do
 ##      kernel stock, packages.remove v1.1); o real da Elite é
@@ -995,7 +991,7 @@ echo "E24: wpa_supplicant/lvm2-monitor FORA do boot da Live (o ConnMan ativa o w
 # direto é a lei do build sem PID 1). O connman.service NUNCA entra no
 # wants (a remoção idempotente garante que o fóssil de era não renasça
 # no boot da Live); o wpa_supplicant segue FORA (o iwd é o supplicant).
-for _e200_p in systemd-networkd.service systemd-resolved.service iwd.service ufw.service; do
+for _e200_p in systemd-networkd.service systemd-resolved.service iwd.service; do
     for _e200_base in /usr/lib/systemd/system /lib/systemd/system; do
         [ -e "${_e200_base}/${_e200_p}" ] || continue
         mkdir -p /etc/systemd/system/multi-user.target.wants
@@ -1019,13 +1015,10 @@ unset _e200_r
 # o stub 127.0.0.53 é o endereço canônico; o link idempotente cobre o
 # chão que o pacote veste por preset)
 ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || true
-# E200 F3 — A POLÍTICA DO FIREWALL NA CARNE (o ufw nasce ARMADO: deny
-# incoming / allow outgoing — o default do ufw é a política da casa; o
-# --force é idempotente e cala a pergunta interativa do chroot)
-if command -v ufw >/dev/null 2>&1; then
-    ufw --force enable >/dev/null 2>&1 || true
-    echo "E200: ufw ARMADO (deny incoming / allow outgoing — netfilter no kernel)"
-fi
+# F29 (1.0-149) — O FIREWALL SAI DA NASCENÇA (a curadoria de pacotes:
+# o par ufw/gufw deixou a dose — o netfilter segue no kernel para quem
+# pede; o wants de era nunca acorda o ufw.service num boot da casa)
+rm -f "/etc/systemd/system/multi-user.target.wants/ufw.service" 2>/dev/null || true
 # E201 Complemento — O POLKIT ALINHADO NA NASCENÇA (o pacman -Qkk polkit
 # LIMPO é o contrato da ISO instalada: as pastas de regras nos DOIS
 # endereços nascem root:polkitd 0750 — a conta polkitd é dynamic-user,

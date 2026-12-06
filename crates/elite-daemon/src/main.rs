@@ -62,6 +62,10 @@ mod nucleo;
 // F5 (1.0-124) — O MODO DE JOGO MORA NO NÚCLEO: o estado atômico, o
 // plano de força (sysfs CPU/GPU pelo elite-power) e o inibidor logind
 mod game;
+// F29 (1.0-149) — O OUVIDOR DO GAMEMODED: o ClientCount do D-Bus de
+// sessão veste/devolve a pilha do jogo (a sincronização bidirecional —
+// o jogo que pede sozinho, a mão do dono vence)
+mod gamemode;
 mod scan;
 mod supervise;
 mod wayland;
@@ -652,6 +656,18 @@ fn main() {
             std::thread::spawn(mpris::thread);
             std::thread::spawn(audio::thread_subscribe);
             std::thread::spawn(|| audio::rodada("start"));
+            // F29 (1.0-149) — O OUVIDOR DO GAMEMODED NASCE JUNTO (a
+            // sincronização bidirecional: o ClientCount do D-Bus de
+            // sessão veste/devolve a pilha do jogo — o jogo que pede
+            // sozinho pela libgamemode, sem rajada de pkexec, a mão do
+            // dono vencendo o último cliente)
+            std::thread::spawn(gamemode::thread);
+            // F29 T6 — A CEIFA DO COMBINE ÓRFÃO (o crash de sessão passada
+            // deixava o module-combine-sink do Play Multi no grafo com o
+            // papel da volta perdido: o daemon novo ceifa pelo NOME na
+            // list-modules — o grafo da sessão nasce limpo, o multi é
+            // gesto EXPLÍCITO do dono, nunca herança de crash)
+            std::thread::spawn(audio::play_multi_ceifa_orfao);
             std::thread::spawn(thread_netlink);
             std::thread::spawn(bluetooth::thread);
             // 1.0-110 T1 — A REDE NO FIO (o ícone da barra reage ao
@@ -688,6 +704,8 @@ fn main() {
                  iwd+networkd por evento + discos UDisks2 por evento + logind \
                  sono/unlock + wake-guard pré-sono \
                  + re-aplicação do monitor do boot \
+                 + o ouvidor do gamemoded (ClientCount — o jogo que pede \
+                 sozinho veste a pilha, F29) \
                  + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero \
                  Xwayland no boot)"
             );

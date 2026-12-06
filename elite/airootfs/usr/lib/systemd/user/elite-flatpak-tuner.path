@@ -1,0 +1,23 @@
+[Unit]
+# Archcraft ELITE · F29 (1.0-149) — o afinador de Flatpaks acorda sozinho:
+# PathChanged nos DOIS galpões de exportação (user + system) — a
+# instalação/atualização de QUALQUER Flatpak renasce o .desktop e o
+# tuner veste os overrides idempotentes no mesmo gesto.
+# Habilitado no skel: default.target.wants/elite-flatpak-tuner.path
+# (symlink) — o user manager sobe sozinho no primeiro login; a migração
+# F29 do elite-post-upgrade veste o MESMO par nos rigs existentes.
+Description=elite-flatpak-tuner: o despertador da passada de overrides
+
+[Path]
+# o galpão do usuário (--user: flatpaks de ~/.local/share/flatpak)
+PathChanged=%h/.local/share/flatpak/exports/share/applications
+# o galpão do sistema (--system: flatpaks de /var/lib/flatpak)
+PathChanged=/var/lib/flatpak/exports/share/applications
+Unit=elite-flatpak-tuner.service
+# a escrita do export não é atômica de ponta a ponta: um respiro curto
+# deixa o .desktop assentar antes da passada (a dose única de sempre)
+TriggerLimitIntervalSec=10
+TriggerLimitBurst=5
+
+[Install]
+WantedBy=default.target

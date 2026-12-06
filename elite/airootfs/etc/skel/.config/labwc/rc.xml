@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.8) · E123 (entregue por craft-rice)
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.9) · E123 (entregue por craft-rice)
+  v1.9 (F29 · 1.0-149): OS ÚLTIMOS FÓSSEIS DE CENTRALIZAÇÃO MORREM — o
+  dump da 1.0-148 fotografou os utilitários nascendo no (0,0) com as 8
+  regras VESTIDAS e o journal CALADO (nenhum 'Invalid action'): a prova
+  de sempre do labwc-actions(5) diz que o MoveTo só fala INTEIROS EM
+  PIXELS — o x="center" y="center" da F28 não era recusado, era
+  PARSEADO como 0,0 (o atoi da casa para a string não-numérica), e a
+  ação "válida" MUDAVA a janela para o canto que a placement policy
+  center já teria curado sozinha. A centralização de verdade SEMPRE
+  foi do COMPOSITOR: <placement><policy>center</policy></placement>
+  (labwc-config(5) §PLACEMENT — o v1.2 da casa já acertava e a F14
+  escreveu por cima). As 8 windowRules de centralização SAEM (o
+  placement veste TODO toplevel novo, SEM identifier, SEM primeiro
+  mapa, SEM exception); os navegadores ganham ignoreFocusRequest para
+  não puxar a mesa (T2). O MoveTo x=center vira RÉU no juiz da casa
+  (craft-audit/craft-dump: acento_move_invalido — o labwc aceita e
+  move para 0,0, a pior espécie de fóssil: o que cala e estraga).
   v1.8 (F28 · 1.0-148): o verbo de centralização veste a GRAMÁTICA de
   verdade do labwc — <action name="MoveTo" x="center" y="center" />
   (labwc-config(5) §ACTIONS: o MoveTo aceita "center" como alias das
@@ -131,6 +147,15 @@
     <allowTearing>fullscreen</allowTearing>
   </core>
 
+  <!-- F29 (1.0-149) — A CENTRALIZAÇÃO É DA CASA, DO COMPOSITOR: o
+       <policy>center</policy> (labwc-config(5) §PLACEMENT) veste TODO
+       toplevel novo no centro do output ÚTIL — o v1.2 da casa já
+       acertava e as windowRules de centralização de era (F14→F28:
+       Center → MoveToCenter → MoveTo x=center) escreviam POR CIMA o
+       (0,0) que o atoi do MoveTo fazia da string não-numérica. O
+       placement não tem identifier, não tem primeiro mapa, não tem
+       exceção — o utilitário de uma vaga E o app comum nascem
+       centralizados de FÁBRICA, SEM nenhuma regra por app. -->
   <placement>
     <policy>center</policy>
   </placement>
@@ -774,42 +799,37 @@
          é CRITÉRIO; quem maximiza é a ação, que roda no único evento da
          windowRule, ON_FIRST_MAP). Dois identifiers exatos: glob não tem
          alternância. E199 F1: o identifier da coroa é o firefox de sempre. -->
-    <windowRule identifier="firefox"><action name="Maximize" /></windowRule>
-    <windowRule identifier="Code"><action name="Maximize" /></windowRule>
-    <!-- F14 (1.0-133) — OS UTILITÁRIOS RÁPIDOS NASCEM NO CENTRO: as
-         ferramentas de uma vaga (o mixer pwvucontrol do botão de áudio, o
-         blueman-manager do W-S-b, o GParted do craft-root-gui, o agente
-         polkit e o craft-pick do card de menu) são janelas de UMA decisão —
-         nascer coladas no canto superior esquerdo (0,0) é barulho visual
-         que o dono caça na tela. SEM regra genérica: cada identifier é um
-         app NOMEADO (glob de app_id/WM_CLASS exato) — janelas normais e
-         apps CSD nunca são tocados. Os nomes são os REAIS da casa:
-           · com.saivert.pwvucontrol — o app_id da GApplication do pwvucontrol
-             (a casa usa a mesma convenção no exemplo do pavucontrol abaixo);
-           · blueman-manager (binário/desktop-id) e Blueman-manager (a
-             res_class que o GTK X11 capitaliza) — os dois nomes de um só
-             app;
-           · Gparted (a res_class do XWayland — o pkexec do craft-root-gui
-             nasce X11 sem GDK_BACKEND) e gparted (a res_name de queda);
-           · lxqt-policykit-agent (o agente polkit da casa, Qt6 — E151) e
-             polkit-gnome-authentication-agent-1 (o id genérico do polkit
-             de era — a cinta para rig de terceiro);
-           · elite.craft.Pick — o app_id do seletor nativo da casa.
-         F27→F28 (1.0-148) — O VERBO DE VERDADE, DE VERDADE: nem "Center"
-         nem "MoveToCenter" existem no léxico do labwc 0.20.3 (o journal
-         da 1.0-147 acusou 'Invalid action: MoveToCenter' ×8 — a troca
-         da F27 trocou um fóssil por outro). A gramática documentada é
-         o MoveTo com os alias "center" (labwc-config(5) §ACTIONS):
-         as 8 regras vestem de vez e a migração do elite-post-upgrade
-         renova os rigs vivos (Center OU MoveToCenter → MoveTo). -->
-    <windowRule identifier="com.saivert.pwvucontrol"><action name="MoveTo" x="center" y="center" /></windowRule>
-    <windowRule identifier="blueman-manager"><action name="MoveTo" x="center" y="center" /></windowRule>
-    <windowRule identifier="Blueman-manager"><action name="MoveTo" x="center" y="center" /></windowRule>
-    <windowRule identifier="Gparted"><action name="MoveTo" x="center" y="center" /></windowRule>
-    <windowRule identifier="gparted"><action name="MoveTo" x="center" y="center" /></windowRule>
-    <windowRule identifier="lxqt-policykit-agent"><action name="MoveTo" x="center" y="center" /></windowRule>
-    <windowRule identifier="polkit-gnome-authentication-agent-1"><action name="MoveTo" x="center" y="center" /></windowRule>
-    <windowRule identifier="elite.craft.Pick"><action name="MoveTo" x="center" y="center" /></windowRule>
+    <windowRule identifier="firefox" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <windowRule identifier="Code" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <!-- F14 (1.0-133) → F29 (1.0-149) — OS UTILITÁRIOS RÁPIDOS NASCEM NO
+         CENTRO: as ferramentas de uma vaga (o mixer pwvucontrol do botão
+         de áudio, o blueman-manager do W-S-b, o GParted do craft-root-gui,
+         o agente polkit e o craft-pick do card de menu) são janelas de UMA
+         decisão — nascer coladas no canto superior esquerdo (0,0) é
+         barulho visual que o dono caça na tela. A centralização agora é
+         do COMPOSITOR, de FÁBRICA: <placement><policy>center</policy>
+         (labwc-config(5) §PLACEMENT) veste TODO toplevel novo no centro
+         do output útil — SEM identifier por app, SEM ação de primeiro
+         mapa, SEM a exceção que a regra de era sempre foi. A saga das
+         8 regras (F14 "Center" → F27 "MoveToCenter" → F28 "MoveTo
+         x=center") morre AQUI: nenhuma das três formas centralizou
+         NADA (a primeira era ação inexistente, a segunda idem, a
+         terceira parseava "center" como 0,0 e MOVIA a janela para o
+         canto — o dump da 1.0-148 é a prova). Quem precisa de posição
+         própria escreve a regra DEPOIS destas (last-match-wins) com o
+         MoveTo de INTEIROS EM PIXELS (a única gramática do labwc-
+         actions(5)): <action name="MoveTo" x="520" y="320" />. -->
+    <!-- F29 (1.0-149) — T2 · O FOCO QUE NÃO PUXA A MESA: os navegadores
+         (Firefox o coroa, Code o par) nascem maximizados por AÇÃO no
+         primeiro mapa E com ignoreFocusRequest="yes" — a propriedade
+         documentada do labwc-config(5) §WINDOW RULES que faz a janela
+         em SEGUNDO PLANO (download terminando, aba restaurando, o
+         foco de inicialização do próprio Electron) NUNCA roubar o
+         foco da mesa onde o dono trabalha: o pedido de foco de fundo
+         é IGNORADO pelo compositor. O clique EXPLÍCITO na dock/barra
+         segue focando e trocando a mesa na hora (o caminho do dono);
+         o ignoreFocusRequest só cala o PUXÃO automático — a janela
+         que o dono não pediu não muda a mesa dele. -->
     <!-- 1.0-104 — OS CLIENTES XWAYLAND/PROTON DA CASA (labwc 0.20.3,
          labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
          o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do

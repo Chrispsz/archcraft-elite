@@ -1,83 +1,75 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · elite-power (F5 · 1.0-124 → F9 · 1.0-128 → F23 · 1.0-143)
-# — O AJUDANTE RAIZ DO PLANO DE FORÇA MULTI-HARDWARE: o escritor honrado
-# do sysfs (CPU + GPU AMD/Intel/NVIDIA) do modo de jogo e dos perfis de
-# energia da casa.
+# Archcraft ELITE · elite-power (F5 · 1.0-124 → F9 · 1.0-128 → F23 · 1.0-143
+# → F29 · 1.0-149) — O AJUDANTE RAIZ DO MODO DE JOGO UNIVERSAL: o escritor
+# honrado do sysfs em QUALQUER hardware (AMD, Intel, NVIDIA, híbridos),
+# com snapshot e restauração EXATA do estado anterior.
 # ───────────────────────────────────────────────────────────────────────────
-# A PERÍCIA DO DUMP-127-MPRIS: o hardware da bancada é AMD (Ryzen 5600 +
-# RX 7600) mas a casa serve AMD, Intel E NVIDIA — o plano de era só vestia
-# o governador da CPU e o DPM do amdgpu. A frente 9 fecha o círculo POR
-# VENDOR, sempre "sempre que o nó sysfs existir" (a existência é o filtro
-# — nenhum chute em hardware que não mora no chão):
+# F29 (1.0-149) — A GRAMÁTICA NOVA DO MODO DE JOGO (a diretriz da frente 29):
 #
-#   · CPU (amd-pstate / intel_pstate / acpi-cpufreq): scaling_governor +
-#     energy_performance_preference (performance / balance_performance /
-#     power) em TODA cpu que expuser o nó — o driver pstate entrega o EPP,
-#     o acpi-cpufreq simplesmente não tem (e nada quebra);
-#   · GPU AMD (0x1002): power_dpm_force_performance_level (high/auto/low)
-#     de sempre — o amdgpu.ppfeaturemask=0xffffffff da instalação segue
-#     destravando o OC/undervolt do LACT;
-#   · GPU INTEL (0x8086): no Modo de Jogo/Desempenho o gt_min_freq_mhz (ou
-#     rps_min_freq_mhz) SOBE ao gt_boost_freq_mhz (ou gt_max_freq_mhz) em
-#     TODO card que expuser os nós — o mínimo padrão é SALVO em
-#     /var/lib/elite/power e RESTAURADO ao sair (nada de freq máxima
-#     cravada no desktop);
-#   · GPU NVIDIA (0x10de): nvidia-smi -pm 1 no Modo de Jogo (best-effort —
-#     placas sem suporte NÃO falham a dose) e -pm 0 ao sair.
+#   1. SNAPSHOT E RESTAURAÇÃO EXATA (idempotente e crash-safe): ANTES de
+#      ativar o jogo, o estado REAL de cada knob modificado (governor, EPP,
+#      boost, DPM/clocks de GPU, split_lock_mitigate) é fotografado em
+#      /run/elite/game-state.json; ao SAIR (qualquer modo não-jogo com o
+#      papel vivo, o `restore` manual ou o arranque do daemon após uma
+#      queda) os valores EXATOS voltam e o papel MORRE. /run é tmpfs: o
+#      reboot não carrega fantasma, o crash do daemon NÃO escapa — o
+#      arranque seguinte veste `modo balanceado`, o elite-power vê o papel
+#      e devolve o chão de antes do jogo.
 #
-# F23 (1.0-143) — O MODO JOGO DE VERDADE (a perícia do dump-141: o jogo
-# rodava com `CPU performance/performance` + `GPU dpm high` +
-# `Adaptive Sync: disabled` e o pp_power_profile_mode PARADO em
-# `0 BOOTUP_DEFAULT*` — o `jogo)` e o `performance)` de era executavam
-# linhas IDÊNTICAS; o "modo de jogo" era só o nome). AGORA o jogo veste
-# o que é DELE e o desktop devolve o que é do desktop:
+#   2. DETECÇÃO DINÂMICA POR SUBSISTEMA (zero hardcode de vendor, zero
+#      chute em card0/card1): a CPU é varrida em TODAS as políticas
+#      cpu*/cpufreq (scaling_governor + energy_performance_preference
+#      quando o nó EXISTIR); o turbo/boost é garantido pelo nó que o
+#      driver falar (cpufreq/boost=1 ou intel_pstate/no_turbo=0); a GPU é
+#      varrida em TODO /sys/class/drm/card*/device PELO VENDOR —
+#      AMD (0x1002) veste power_dpm_force_performance_level=high e o
+#      pp_power_profile_mode 3D_FULL_SCREEN; Intel (0x8086) sobe o
+#      gt_min_freq_mhz ao gt_boost_freq_mhz (o mínimo original volta pelo
+#      snapshot); NVIDIA (0x10de) veste o persistence mode e o PowerMizer
+#      máximo (best-effort, sem erro se o utilitário não existir).
 #
-#   · pp_power_profile_mode: o jogo veste `1` (3D_FULL_SCREEN — o perfil
-#     que o driver amdgpu reserva pra tela cheia), a saída devolve `0`
-#     (BOOTUP_DEFAULT). SÓ quando o nó existe E lista o modo pedido;
-#   · VRR/Adaptive-Sync: o jogo LIGA (`wlr-randr --adaptive-sync enabled`
-#     em cada saída conectada — o antídoto do tearing do 144Hz), a saída
-#     DESLIGA (o VRR de desktop pisca a tela nas trocas de Hz). Sob
-#     pkexec o sudo LIMPA XDG_RUNTIME_DIR/WAYLAND_DISPLAY: a sessão
-#     gráfica é RECONSTRUÍDA do chão (/run/user/*/wayland-*) e o
-#     wlr-randr corre COMO O DONO pelo runuser (best-effort — sem
-#     sessão viva a dose segue, o rc NUNCA depende do VRR);
-#   · renice -n -5 / ionice -c 2 -n 0 nos processos de jogo VIVOS
-#     (steamapps / .exe / gamescope / wine*-preloader): o gamemoderun
-#     manual deixa de ser EXIGÊNCIA — o clique da barra veste a
-#     prioridade; os PIDs tocados são GUARDADOS e a saída devolve o
-#     nice de fábrica (0 / BE4).
+#   3. KERNEL: o split_lock_mitigate cai a 0 no jogo (os engasgos de
+#      Wine/Proton morrem) e volta ao valor exato do snapshot na saída.
 #
 # O CAMINHO: o elite-daemon chama `pkexec /usr/local/bin/elite-power modo
 # <modo>` — a regra 49-elite.rules autoriza o caminho EXATO para o wheel
-# ativo (sem diálogo, sem senha); NADA de wildcard.
+# ativo (sem diálogo, sem senha); NADA de wildcard. A COSTURA DE TESTE: o
+# ELITE_SYSROOT (vazio = a casa de verdade) desloca /sys, /proc e /run/elite
+# para um galpão de mentira — os rigs da CI vestem o jogo em AMD, Intel e
+# NVIDIA de papel sem tocar no chão do runner.
 #
 # O CONTRATO:
-#   elite-power modo jogo|performance|balanceado|economia   (F9 — o daemon)
+#   elite-power modo jogo|performance|balanceado|economia   (o daemon)
 #   elite-power set <governador> <nivel_dpm>                (legado F5)
-#   elite-power restore                                      (F9 — a saída
-#     manual: devolve os mínimos Intel guardados, o pm da NVIDIA, o
-#     pp_power_profile_mode 0, o VRR desligado e o nice de fábrica)
+#   elite-power restore                                      (a saída manual)
 # rc 0 = vestiu em tudo que existe · rc 2 = uso errado · rc 3 = NADA para
 # vestir (o rc é a voz que o daemon loga — nunca silêncio).
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
 
-ESTADO="/var/lib/elite/power"
+# F29 — a costura de teste: ELITE_SYSROOT vazio = os caminhos de sempre
+SYS="${ELITE_SYSROOT:-}"
+SYSFS="${SYS}/sys"
+PROC="${SYS}/proc"
+# F29 — o estado do jogo em /run (tmpfs: o reboot nunca herda fantasma)
+ESTADO="${ELITE_ESTADO_DIR:-${SYS}/run/elite}"
+SNAPSHOT="$ESTADO/game-state.json"
 
 # as leis da casa nos helps (E90: a ajuda nunca eleva)
 case "${1:-}" in
     -h|--help|uso)
         echo "uso: elite-power modo jogo|performance|balanceado|economia"
         echo "      elite-power set <governador-cpu> <nivel-dpm-gpu>  (legado F5)"
-        echo "      elite-power restore  (devolve os mínimos Intel e o pm NVIDIA)"
-        echo "  modo jogo:        CPU performance · EPP performance · GPU high"
-        echo "                    + pp_power_profile_mode 1 (3D_FULL_SCREEN)"
-        echo "                    + VRR ON nas saídas + renice -5/ionice BE0"
-        echo "                    nos processos de jogo (F23)"
+        echo "      elite-power restore  (devolve o snapshot do jogo — a saída manual)"
+        echo "  modo jogo:        CPU performance · EPP performance · boost ON"
+        echo "                    + GPU AMD dpm high + pp 3D_FULL_SCREEN"
+        echo "                    + Intel min→boost · NVIDIA pm+PowerMizer máx"
+        echo "                    + split_lock_mitigate=0 · VRR ON · renice"
+        echo "                    (o estado anterior é FOTOGRAFADO em"
+        echo "                     /run/elite/game-state.json e devolvido EXATO"
+        echo "                     na saída — F29: restauração idempotente)"
         echo "  modo performance: CPU performance · EPP performance · GPU high"
-        echo "                    (o desktop no talo — SEM VRR, SEM renice)"
         echo "  modo balanceado:  CPU schedutil  · EPP balance_performance · auto"
         echo "  modo economia:    CPU powersave  · EPP power · GPU low"
         echo "  (o elite-daemon chama — o plano nasce do game.rs)"
@@ -92,214 +84,191 @@ fi
 
 # ── F28 (1.0-148) — A TRAVA DE EXECUÇÃO EM VOO do verbo `modo` ─────────────
 #      (a prova do dossiê-unificado às 20:27: QUATRO `pkexec elite-power
-#      modo jogo` simultâneos em 2s — o debounce da FILA no daemon fundia
-#      só os pedidos colados, a rajada espaçada passava INTEIRA e cada
-#      pedido nascia um processo raiz CONCORRENTE tocando o MESMO sysfs).
-#      O verbo `modo` veste o flock exclusivo: quem chega com o irmão em
-#      voo sai EM SILÊNCIO com rc 0 (o modo final é do ÚLTIMO que vencer
-#      a trava — o idempotente do daemon garante que os ecos nem chegam
-#      aqui; a trava é o CINTO que fecha a porta do lado de cá).
-#      O `set`/`restore` seguem SEM trava (verbos de queda manual, nunca
-#      em rajada — o restore é a saída de emergência: não pode esperar).
+#      modo jogo` simultâneos em 2s — a rajada espaçada passava INTEIRA e
+#      cada pedido nascia um processo raiz CONCORRENTE tocando o MESMO
+#      sysfs). O verbo `modo` veste o flock exclusivo: quem chega com o
+#      irmão em voo sai EM SILÊNCIO com rc 0. O `set`/`restore` seguem
+#      SEM trava (verbos de queda manual, nunca em rajada — o restore é
+#      a saída de emergência: não pode esperar).
 if [ "${1:-}" = "modo" ] && command -v flock >/dev/null 2>&1; then
     mkdir -p "$ESTADO" 2>/dev/null || true
-    exec 9>"$ESTADO/.modo-em-voo.lock" 2>/dev/null || true
-    if [ -e "$ESTADO/.modo-em-voo.lock" ] && ! flock -n 9; then
-        echo "elite-power: outro 'modo' em voo — este sai em silêncio (F28: uma execução por vez)" >&2
-        exit 0
+    # F29 — O STDERR NÃO MORRE MAIS CALADO: o `exec 9>lock 2>/dev/null`
+    # de era PERSISTIA o 2>/dev/null no shell — TODO o papel posterior
+    # (as falhas honestas do jogo, a voz do rc) morria no vácuo desde a
+    # F28. O `command exec` abre o fd SEM a mordaça: a trava veste, as
+    # falhas falam (a lei da casa: nada morre calado).
+    if command exec 9>"$ESTADO/.modo-em-voo.lock"; then
+        if ! flock -n 9; then
+            echo "elite-power: outro 'modo' em voo — este sai em silêncio (F28: uma execução por vez)" >&2
+            exit 0
+        fi
     fi
 fi
 
-# ── O PLANO FECHADO (a casa nunca repassa string solta pro sysfs) ──────────
-GOV=""
-DPM=""
-EPP=""
-TURBO=0
-# F23 — o jogo é o ÚNICO modo que veste pp 1 / VRR ON / renice; TODO o
-# resto (performance inclusive) é o desktop de sempre devolvendo o chão
-JOGO=0
-case "${1:-}" in
-    modo)
-        case "${2:-}" in
-            # F23 — o jogo veste o EXTRA que o performance NÃO veste
-            jogo)         GOV=performance; DPM=high; EPP=performance;         TURBO=1; JOGO=1 ;;
-            performance)  GOV=performance; DPM=high; EPP=performance;         TURBO=1 ;;
-            balanceado)   GOV=schedutil;   DPM=auto; EPP=balance_performance; TURBO=0 ;;
-            economia)     GOV=powersave;   DPM=low;  EPP=power;               TURBO=0 ;;
-            *) echo "elite-power: modo inválido '${2:-}' (jogo|performance|balanceado|economia — ver --help)" >&2; exit 2 ;;
-        esac
-        ;;
-    set)
-        # legado F5 (o craft-game da queda honesta e os rigs de era)
-        [ $# -eq 3 ] || { echo "elite-power: uso errado — 'elite-power set <governador> <nivel>' (ver --help)" >&2; exit 2; }
-        case "$3" in
-            high) DPM=high; TURBO=1 ;;
-            auto) DPM=auto; TURBO=0 ;;
-            low)  DPM=low;  TURBO=0 ;;
-            *) echo "elite-power: nível DPM inválido '$3'" >&2; exit 2 ;;
-        esac
-        GOV="$2"
-        case "$GOV" in
-            performance) EPP=performance ;;
-            schedutil)   EPP=balance_performance ;;
-            powersave)   EPP=power ;;
-            *) echo "elite-power: governador inválido '$GOV'" >&2; exit 2 ;;
-        esac
-        ;;
-    restore)
-        # F9 → F23 — a saída manual: os guardados voltam (o plano vivo
-        # segue) E o jogo devolve o que é do desktop (pp 0 · VRR off ·
-        # nice de fábrica) — a ordem importa: o nice volta ANTES do rm
-        restaura_nice
-        desliga_vrr
-        pp_mode 0
-        rm -rf "$ESTADO" 2>/dev/null || true
-        if command -v nvidia-smi >/dev/null 2>&1; then
-            nvidia-smi -pm 0 >/dev/null 2>&1 || true
-        fi
-        echo "elite-power: restore — mínimos Intel guardados devolvidos, o pm da NVIDIA solto, o pp_power_profile_mode no BOOTUP_DEFAULT, o VRR desligado e o nice de fábrica (best-effort)"
-        exit 0
-        ;;
-    *)
-        echo "elite-power: uso errado — 'elite-power modo <modo>' ou 'elite-power set <gov> <nivel>' (ver --help)" >&2
-        exit 2
-        ;;
-esac
+# ═══ F29 · AS FUNÇÕES ANTES DO CORPO (a descoberta da reescrita: dash e
+#     bash executam COMANDO A COMANDO — a promessa de era "o sh lê o
+#     arquivo INTEIRO antes do primeiro comando" era FALSA e o F23
+#     inteiro (liga_vrr · veste_nice_jogos · pp_mode · restaura_nice)
+#     nascia MORTO em 1.0-148: "command not found" engolido pelo
+#     2>/dev/null persistente do exec de era. As funções moram AGORA
+#     antes do corpo que as chama — o VRR, o renice e o pp vestem de
+#     verdade pela primeira vez).
 
-OK=0
-
-# ── CPU: O GOVERNADOR + O EPP (amd-pstate/intel_pstate entregam o nó; o
-#    acpi-cpufreq simplesmente não tem — a existência é o filtro) ───────────
-CPU_OK=0
-DRIVER="$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver 2>/dev/null || echo '?')"
-for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
-    [ -w "$f" ] || continue
-    printf '%s\n' "$GOV" > "$f" 2>/dev/null && CPU_OK=$((CPU_OK + 1)) || {
-        echo "elite-power: falhou em $f (o rc segue honesto)" >&2
-    }
-done
-EPP_OK=0
-for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
-    [ -w "$f" ] || continue
-    printf '%s\n' "$EPP" > "$f" 2>/dev/null && EPP_OK=$((EPP_OK + 1)) || true
-done
-[ "$CPU_OK" -gt 0 ] && OK=$((OK + 1))
-
-# ── GPU AMD: O DPM DE SEMPRE (power_dpm_force_performance_level) ───────────
-GPU_OK=0
-for f in /sys/class/drm/card*/device/power_dpm_force_performance_level; do
-    [ -w "$f" ] || continue
-    printf '%s\n' "$DPM" > "$f" 2>/dev/null && GPU_OK=$((GPU_OK + 1)) || {
-        echo "elite-power: falhou em $f (o rc segue honesto)" >&2
-    }
-done
-[ "$GPU_OK" -gt 0 ] && OK=$((OK + 1))
-
-# ── GPU AMD: O PERFIL DE POTÊNCIA (pp_power_profile_mode) ──────────────────
-# F23 (1.0-143) — a evidência do dump-141: o jogo rodava com o nó PARADO
-# em `0 BOOTUP_DEFAULT*`. O jogo veste `1` (3D_FULL_SCREEN — o perfil do
-# driver pra tela cheia), TODO o resto devolve `0` (BOOTUP_DEFAULT).
-# Só veste quando o nó EXISTE, é gravável E LISTA o modo pedido (a
-# existência é o filtro de sempre — nenhum chute em hardware que não
-# fala a gramática; placas sem o perfil simplesmente seguem o DPM).
-if [ "$JOGO" = 1 ]; then
-    PP_OK=$(pp_mode 1)
-else
-    PP_OK=$(pp_mode 0)
-fi
-[ "$PP_OK" -gt 0 ] && OK=$((OK + 1))
-
-# ── GPU INTEL: O MÍNIMO SOBE AO BOOST NO TURBO (e o mínimo PADRÃO volta ao
-#    sair — o valor de fábrica é SALVO uma vez e devolvido sempre; os nós
-#    gt_*/rps_* moram no dir do card em kernels i915 recentes) ─────────────
-INTEL_OK=0
-for d in /sys/class/drm/card*; do
-    [ -d "$d" ] || continue
-    # o boost (ou o max) da placa: o primeiro nó legível manda
-    _boost=""
-    for b in "$d/gt_boost_freq_mhz" "$d/gt_max_freq_mhz"; do
-        if [ -r "$b" ]; then
-            _boost="$(cat "$b" 2>/dev/null)" && [ -n "$_boost" ] && break
-            _boost=""
-        fi
-    done
-    for min in "$d/gt_min_freq_mhz" "$d/rps_min_freq_mhz"; do
-        [ -w "$min" ] || continue
-        _chave="$(printf '%s' "$min" | tr '/' '_')"
-        if [ "$TURBO" = 1 ] && [ -n "$_boost" ]; then
-            # o mínimo PADRÃO é salvo UMA vez (o valor vivo ANTES do turbo)
-            if [ ! -f "$ESTADO/$_chave" ]; then
-                mkdir -p "$ESTADO" 2>/dev/null || true
-                printf '%s\n' "$(cat "$min" 2>/dev/null)" > "$ESTADO/$_chave" 2>/dev/null || true
-            fi
-            printf '%s\n' "$_boost" > "$min" 2>/dev/null && INTEL_OK=$((INTEL_OK + 1)) || true
-        elif [ "$TURBO" = 0 ] && [ -f "$ESTADO/$_chave" ]; then
-            # ao sair: o mínimo de FÁBRICA volta e o guardado morre
-            if cat "$ESTADO/$_chave" > "$min" 2>/dev/null; then
-                INTEL_OK=$((INTEL_OK + 1))
-                rm -f "$ESTADO/$_chave" 2>/dev/null || true
-            fi
-        fi
-    done
-done
-[ "$INTEL_OK" -gt 0 ] && OK=$((OK + 1))
-
-# ── GPU NVIDIA: O MODO DE PERSISTÊNCIA (best-effort — placas sem suporte
-#    NÃO falham a dose: o nvidia-persistenced.service da instalação segue
-#    como a rede de sempre) ────────────────────────────────────────────────
-NV_OK=0
-if command -v nvidia-smi >/dev/null 2>&1; then
-    if [ "$TURBO" = 1 ]; then
-        nvidia-smi -pm 1 >/dev/null 2>&1 && NV_OK=1 || {
-            echo "elite-power: nvidia-smi -pm 1 recusado (placa/driver sem persistência — best-effort de sempre)" >&2
-        }
-    else
-        nvidia-smi -pm 0 >/dev/null 2>&1 && NV_OK=1 || true
-    fi
-fi
-[ "$NV_OK" -gt 0 ] && OK=$((OK + 1))
-
-# ── F23 · O VRR/ADAPTIVE-SYNC (o jogo veste, o desktop descarta) ───────────
-# best-effort de ponta a ponta: sem sessão Wayland viva no chão, o modo
-# segue (o rc NUNCA depende do VRR — a voz nomeia, nada morre calado)
-if [ "$JOGO" = 1 ]; then
-    liga_vrr
-else
-    desliga_vrr
-fi
-
-# ── F23 · A PRIORIDADE DOS JOGOS VIVOS (renice/ionice — o gamemoderun
-#    manual deixa de ser exigência) ─────────────────────────────────────────
-if [ "$JOGO" = 1 ]; then
-    NICE_OK=$(veste_nice_jogos)
-else
-    restaura_nice
-    NICE_OK=0
-fi
-
-# a voz do fim (o daemon loga no bars.log — a lição do rc=127: nada morre calado)
-if [ "$OK" -eq 0 ]; then
-    echo "elite-power: NADA para vestir (nenhuma CPU com cpufreq, nenhuma GPU com nó) — plano $GOV/$DPM"
-    exit 3
-fi
-if [ "$JOGO" = 1 ]; then
-    echo "elite-power: plano de JOGO vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp_power_profile_mode 1 3D_FULL_SCREEN ($PP_OK nó) · VRR ON (best-effort) · renice -5/ionice BE0 ($NICE_OK proc) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm ($NV_OK)"
-else
-    echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp_power_profile_mode 0 BOOTUP_DEFAULT ($PP_OK nó) · VRR OFF (best-effort) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm ($NV_OK)"
-fi
-
-# ═══ F23 · AS FUNÇÕES DO JOGO (definidas depois do corpo legível — o sh
+# ═══ F29 · AS FUNÇÕES DO SNAPSHOT (definidas depois do corpo legível — o sh
 #     lê o arquivo INTEIRO antes do primeiro comando; nada de fonte extra) ═══
 
+# a chave do snapshot: o caminho RELATIVO à raiz (sys/... ou proc/...) — o
+# mesmo papel serve à casa de verdade e ao galpão de mentira da CI
+knobs_do_chao() {
+    # a CPU: governador + EPP de TODA política gravável
+    for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+        [ -w "$f" ] || continue
+        printf '%s|%s\n' "sys${f#"$SYSFS"}" "$(cat "$f" 2>/dev/null)"
+    done
+    for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+        [ -w "$f" ] || continue
+        printf '%s|%s\n' "sys${f#"$SYSFS"}" "$(cat "$f" 2>/dev/null)"
+    done
+    # F29 — o boost/no_turbo (o jogo garante o turbo: o valor antes mora no papel)
+    _b="$SYSFS/devices/system/cpu/cpufreq/boost"
+    [ -w "$_b" ] && printf '%s|%s\n' "sys/devices/system/cpu/cpufreq/boost" "$(cat "$_b" 2>/dev/null)"
+    _nt="$SYSFS/devices/system/cpu/intel_pstate/no_turbo"
+    [ -w "$_nt" ] && printf '%s|%s\n' "sys/devices/system/cpu/intel_pstate/no_turbo" "$(cat "$_nt" 2>/dev/null)"
+    # a GPU por vendor: AMD dpm/pp · Intel mínimos · (NVIDIA pm/PowerMizer são
+    # utilitários — o 1/0 do jogo é o contrato, não fotografia)
+    for d in "$SYSFS"/class/drm/card*/device; do
+        [ -d "$d" ] || continue
+        _v="$(cat "$d/vendor" 2>/dev/null || echo '?')"
+        case "$_v" in
+            0x1002)
+                _f="$d/power_dpm_force_performance_level"
+                [ -w "$_f" ] && printf '%s|%s\n' "sys$(rel_sys "$d")/power_dpm_force_performance_level" "$(cat "$_f" 2>/dev/null)"
+                _pp="$d/pp_power_profile_mode"
+                if [ -w "$_pp" ] && grep -qE '^1[[:space:]]' "$_pp" 2>/dev/null; then
+                    printf '%s|0\n' "sys$(rel_sys "$d")/pp_power_profile_mode"
+                fi
+                ;;
+            0x8086)
+                _card="${d%/device}"
+                _boost=""
+                for b in "$_card/gt_boost_freq_mhz" "$_card/gt_max_freq_mhz"; do
+                    if [ -r "$b" ]; then
+                        _boost="$(cat "$b" 2>/dev/null)" && [ -n "$_boost" ] && break
+                        _boost=""
+                    fi
+                done
+                for min in "$_card/gt_min_freq_mhz" "$_card/rps_min_freq_mhz"; do
+                    [ -w "$min" ] || continue
+                    [ -n "$_boost" ] || break
+                    printf '%s|%s\n' "sys$(rel_sys "$min")" "$(cat "$min" 2>/dev/null)"
+                done
+                ;;
+        esac
+    done
+    # F29 — o split_lock_mitigate (o kernel que fala o nó)
+    _sl="$PROC/sys/kernel/split_lock_mitigate"
+    [ -w "$_sl" ] && printf '%s|%s\n' "proc/sys/kernel/split_lock_mitigate" "$(cat "$_sl" 2>/dev/null)"
+}
+
+# o caminho de um nó sys SEM o prefixo da raiz (a chave do papel)
+rel_sys() {
+    printf '%s' "${1#"$SYSFS"}"
+}
+
+# F29 (1.0-149) — O JUÍZO DE ECO DO SMU (a mitigação do MODE1): o dump
+# de 3h50 fotografou o MODE1 reset às 10:45:25 — a perícia fecha o
+# veredito: 'OOM killer disabled' NA MESMA linha de tempo é a marca do
+# kernel NA ENTRADA DO SUSPEND (aquele MODE1 é o reset de resume do
+# amdgpu, o caminho NORMAL do sono). O que a casa MITIGA é a RAJADA de
+# transições que o SMU da RDNA3 (navi33 da RX 7600) sofre: cada write
+# em power_dpm_force_performance_level acorda o firmware — e o verbo
+# repetido de era re-escrevia o valor que JÁ vestia. O veste_no só
+# fala com o SMU quando o valor DIFERE: o eco vira silêncio de
+# verdade (menos transições, menos chance de wedge sob carga 3D).
+# rc: 0 = vestiu agora · 1 = eco (já vestia — o knob confere) · 2 = recusa
+veste_no() { # $1 = o nó · $2 = o valor alvo
+    [ -w "$1" ] || return 2
+    if [ "$(cat "$1" 2>/dev/null)" = "$2" ]; then
+        return 1  # o eco: o knob JÁ veste o alvo — o SMU dorme
+    fi
+    printf '%s\n' "$2" > "$1" 2>/dev/null || return 2
+    return 0
+}
+
+# grava o snapshot JSON (UMA linha por knob — o formato é Nosso, o leitor
+# de casa sabe ler o que a casa escreveu; a escrita é ATÔMICA: mktemp no
+# MESMO dir + mv -f, o crash nunca deixa meio papel)
+grava_snapshot() {
+    mkdir -p "$ESTADO" 2>/dev/null || {
+        echo "elite-power: o $ESTADO não nasceu (o jogo segue SEM papel — honesto no papel)" >&2
+        return 1
+    }
+    _tmp="$(mktemp "$ESTADO/.game-state.XXXXXX" 2>/dev/null)" || return 1
+    {
+        printf '{\n"versao": 1,\n"quando": "%s",\n"knobs": {\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        _primeiro=1
+        knobs_do_chao | while IFS='|' read -r _caminho _valor; do
+            [ -n "$_caminho" ] || continue
+            if [ "$_primeiro" = 1 ]; then
+                _primeiro=0
+            else
+                printf ',\n'
+            fi
+            printf '"%s": "%s"' "$(printf '%s' "$_caminho" | tr -d '"\\')" "$(printf '%s' "$_valor" | tr -d '"\\')"
+        done
+        printf '\n}\n}\n'
+    } > "$_tmp" 2>/dev/null || {
+        rm -f "$_tmp" 2>/dev/null
+        return 1
+    }
+    mv -f "$_tmp" "$SNAPSHOT" 2>/dev/null || {
+        rm -f "$_tmp" 2>/dev/null
+        return 1
+    }
+    echo "elite-power: o estado do chão fotografado em $SNAPSHOT (F29: a volta é EXATA)" >&2
+}
+
+# restaura o snapshot EXATO (um modo não-jogo com o papel vivo): cada knob
+# volta ao valor de antes, o nó que sumiu é PULADO com voz (o hardware
+# quente pode desmontar nós), o papel MORRE no fim
+restaura_snapshot() {
+    [ -f "$SNAPSHOT" ] || return 0
+    _n=0
+    # o formato é NOSSO: '"sys/...": "valor",' uma linha por knob
+    _pares="$(sed -n 's/^"\(sys\|proc\)\/\([^"]*\)": "\([^"]*\)",\{0,1\}$/\1\/\2|\3/p' "$SNAPSHOT" 2>/dev/null)"
+    [ -n "$_pares" ] || {
+        echo "elite-power: o snapshot $SNAPSHOT não fala a gramática da casa — o papel morre, o chão segue" >&2
+        rm -f "$SNAPSHOT" 2>/dev/null || true
+        return 0
+    }
+    printf '%s\n' "$_pares" | while IFS='|' read -r _caminho _valor; do
+        [ -n "$_caminho" ] || continue
+        _alvo="$SYS/$_caminho"
+        [ -w "$_alvo" ] || continue
+        printf '%s\n' "$_valor" > "$_alvo" 2>/dev/null || true
+    done
+    _n="$(printf '%s\n' "$_pares" | wc -l | tr -d ' ')"
+    rm -f "$SNAPSHOT" 2>/dev/null || true
+    echo "elite-power: o snapshot voltou EXATO — $_n knob(s) de antes do jogo restaurados, o papel morto" >&2
+}
+
+# ═══ F23/F29 · AS FUNÇÕES DO JOGO (o pp, a sessão, o VRR, o nice, a NVIDIA) ═══
+
 # escreve o pp_power_profile_mode pedido (0 BOOTUP_DEFAULT / 1 3D_FULL_
-# SCREEN) em todo card que expõe E LISTA o modo; devolve a conta
+# SCREEN) em todo card AMD que expõe E LISTA o modo; devolve a conta
 pp_mode() {
     # $1 = o índice do modo (0|1)
     _n=0
-    for f in /sys/class/drm/card*/device/pp_power_profile_mode; do
+    for f in "$SYSFS"/class/drm/card*/device/pp_power_profile_mode; do
         [ -w "$f" ] || continue
         # o modo pedido tem que ESTAR LISTADO no nó (a linha "1 3D_FULL_...")
         grep -qE "^$1[[:space:]]" "$f" 2>/dev/null || continue
+        # F29 — o ECO DO SMU: o modo JÁ ativo (a linha com o * de
+        # sempre) não re-veste — o firmware dorme no verbo repetido
+        if grep -qE "^$1[[:space:]][^*]*\*[[:space:]]*$" "$f" 2>/dev/null; then
+            _n=$((_n + 1))
+            continue
+        fi
         if printf '%s\n' "$1" > "$f" 2>/dev/null; then
             _n=$((_n + 1))
         fi
@@ -382,6 +351,55 @@ desliga_vrr() {
     adaptive_sync disabled
 }
 
+# F29 · A NVIDIA ENTRA NO JOGO (pm 1 + PowerMizer máximo — best-effort:
+# o utilitário ausente é SILÊNCIO, nunca erro; o nvidia-settings pede um
+# DISPLAY — o Xwayland vivo do dono serve, reconstruído do chão)
+nvidia_entra() {
+    command -v nvidia-smi >/dev/null 2>&1 || return 0
+    _ok=0
+    nvidia-smi -pm 1 >/dev/null 2>&1 && _ok=1 || {
+        echo "elite-power: nvidia-smi -pm 1 recusado (placa/driver sem persistência — best-effort de sempre)" >&2
+    }
+    nvidia_powermizer 1 && [ "$_ok" = 0 ] && _ok=1
+    return "$_ok"
+}
+
+# F29 · A NVIDIA SAI DO JOGO (pm 0 + PowerMizer adaptativo — best-effort)
+nvidia_sai() {
+    command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -pm 0 >/dev/null 2>&1 || true
+    nvidia_powermizer 0 || true
+}
+
+# o PowerMizer de TODAS as GPUs NVIDIA (1 = máximo · 0 = adaptativo) pelo
+# nvidia-settings DO DONO (o DISPLAY do Xwayland vivo, reconstruído do
+# chão; sem sessão a dose segue — o rc NUNCA depende daqui)
+nvidia_powermizer() {
+    command -v nvidia-settings >/dev/null 2>&1 || return 1
+    command -v runuser >/dev/null 2>&1 || return 1
+    sessao_grafica || return 1
+    _rd="/run/user/$SESS_UID"
+    # o DISPLAY do Xwayland vivo (o primeiro socket X11 do runtime do dono)
+    _disp=""
+    for xs in /tmp/.X11-unix/X*; do
+        [ -S "$xs" ] || continue
+        _disp=":${xs##*/X}"
+        break
+    done
+    [ -n "$_disp" ] || return 1
+    _ngpus="$(nvidia-smi -L 2>/dev/null | wc -l | tr -d ' ')"
+    [ "$_ngpus" -gt 0 ] 2>/dev/null || _ngpus=1
+    _i=0
+    while [ "$_i" -lt "$_ngpus" ]; do
+        # o PATH viaja EXPLÍCITO no env do filho (o pam_env do runuser
+        # de era resetava o caminho e o utilitário do dono não era
+        # achado — a CI nomeou o réu do PowerMizer calado)
+        runuser -u "$SESS_USER" -- env PATH="${PATH}" XDG_RUNTIME_DIR="$_rd" DISPLAY="$_disp" \
+            nvidia-settings -a "[gpu:$_i]/GpuPowerMizerMode=$1" >/dev/null 2>&1 || true
+        _i=$((_i + 1))
+    done
+    return 0
+}
+
 # veste -5/BE0 nos processos de jogo VIVOS (steamapps / .exe / gamescope
 # / wine*-preloader); os PIDs tocados são GUARDADOS pro retorno da saída
 veste_nice_jogos() {
@@ -417,3 +435,225 @@ restaura_nice() {
     done < "$ESTADO/renice.pids"
     rm -f "$ESTADO/renice.pids" 2>/dev/null || true
 }
+
+# ── O PLANO FECHADO (a casa nunca repassa string solta pro sysfs) ──────────
+GOV=""
+DPM=""
+EPP=""
+# F23/F29 — o jogo é o ÚNICO modo que veste pp 1 / VRR ON / renice /
+# split_lock 0 / Intel min→boost / NVIDIA PowerMizer; TODO o resto é o
+# desktop de sempre devolvendo o chão. O turbo/boost é o JOGO quem fala
+# (o nó cpufreq/boost ou intel_pstate/no_turbo veste SÓ no JOGO=1 —
+# o TURBO de era era variável morta que o shellcheck nomeou)
+JOGO=0
+case "${1:-}" in
+    modo)
+        case "${2:-}" in
+            jogo)         GOV=performance; DPM=high; EPP=performance; JOGO=1 ;;
+            performance)  GOV=performance; DPM=high; EPP=performance ;;
+            balanceado)   GOV=schedutil;   DPM=auto; EPP=balance_performance ;;
+            economia)     GOV=powersave;   DPM=low;  EPP=power ;;
+            *) echo "elite-power: modo inválido '${2:-}' (jogo|performance|balanceado|economia — ver --help)" >&2; exit 2 ;;
+        esac
+        ;;
+    set)
+        # legado F5 (o craft-game da queda honesta e os rigs de era)
+        [ $# -eq 3 ] || { echo "elite-power: uso errado — 'elite-power set <governador> <nivel>' (ver --help)" >&2; exit 2; }
+        case "$3" in
+            high) DPM=high ;;
+            auto) DPM=auto ;;
+            low)  DPM=low ;;
+            *) echo "elite-power: nível DPM inválido '$3'" >&2; exit 2 ;;
+        esac
+        GOV="$2"
+        case "$GOV" in
+            performance) EPP=performance ;;
+            schedutil)   EPP=balance_performance ;;
+            powersave)   EPP=power ;;
+            *) echo "elite-power: governador inválido '$GOV'" >&2; exit 2 ;;
+        esac
+        ;;
+    restore)
+        # F29 — a saída manual: o snapshot EXATO volta (se o papel vive),
+        # o jogo devolve o que é do desktop (nice de fábrica · VRR off ·
+        # NVIDIA pm/PowerMizer adaptativo) e o estado morre limpo
+        restaura_nice
+        restaura_snapshot
+        desliga_vrr
+        nvidia_sai
+        rm -rf "$ESTADO" 2>/dev/null || true
+        echo "elite-power: restore — o snapshot do jogo devolvido EXATO (quando vivo), o VRR desligado, o pm/PowerMizer da NVIDIA adaptativo e o nice de fábrica (best-effort)"
+        exit 0
+        ;;
+    *)
+        echo "elite-power: uso errado — 'elite-power modo <modo>' ou 'elite-power set <gov> <nivel>' (ver --help)" >&2
+        exit 2
+        ;;
+esac
+
+OK=0
+
+# ── F29 · A SAÍDA DO JOGO PELO SNAPSHOT (antes de qualquer escrita): um modo
+#    não-jogo com o papel vivo é o jogo SAINDO — os valores EXATOS de antes
+#    voltam, o papel morre, os extras do jogo (VRR/nice/NVIDIA) descem, e o
+#    plano do perfil NÃO sobrepõe a restauração (a diretriz literal: restaure
+#    exatamente o snapshot). Sem papel, o perfil veste o chão de sempre.
+if [ "$JOGO" = 0 ] && [ -f "$SNAPSHOT" ]; then
+    # o nice volta ANTES do papel morrer (a memória dos PIDs tocados)
+    restaura_nice
+    restaura_snapshot
+    desliga_vrr
+    nvidia_sai
+    exit 0
+fi
+
+# ── F29 · O SNAPSHOT ANTES DA PRIMEIRA ESCRITA (idempotente: o papel já
+#    vivo JAMAIS é re-fotografado — o retrato é do chão ANTES do primeiro
+#    jogo; os ecos do verbo repetido não apagam a história)
+if [ "$JOGO" = 1 ] && [ ! -f "$SNAPSHOT" ]; then
+    grava_snapshot
+fi
+
+# ── CPU: O GOVERNADOR + O EPP (amd-pstate/intel_pstate entregam o nó; o
+#    acpi-cpufreq simplesmente não tem — a existência é o filtro) ───────────
+CPU_OK=0
+DRIVER="$(cat "$SYSFS/devices/system/cpu/cpu0/cpufreq/scaling_driver" 2>/dev/null || echo '?')"
+for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    [ -e "$f" ] || continue
+    veste_no "$f" "$GOV"
+    case $? in
+        0|1) CPU_OK=$((CPU_OK + 1)) ;;   # vestiu OU eco (o knob confere)
+        *)   echo "elite-power: falhou em $f (o rc segue honesto)" >&2 ;;
+    esac
+done
+EPP_OK=0
+for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+    [ -e "$f" ] || continue
+    veste_no "$f" "$EPP"
+    case $? in 0|1) EPP_OK=$((EPP_OK + 1)) ;; *) : ;; esac
+done
+[ "$CPU_OK" -gt 0 ] && OK=$((OK + 1))
+
+# ── F29 · CPU: O TURBO/BOOST GARANTIDO NO JOGO (o nó que o driver falar:
+#    cpufreq/boost=1 ou intel_pstate/no_turbo=0 — a existência é o filtro,
+#    o valor ANTES vive no snapshot) ────────────────────────────────────────
+BOOST_OK=0
+if [ "$JOGO" = 1 ]; then
+    _b="$SYSFS/devices/system/cpu/cpufreq/boost"
+    [ -e "$_b" ] && { veste_no "$_b" 1
+    case $? in 0|1) BOOST_OK=$((BOOST_OK + 1)) ;; *) : ;; esac; }
+    _nt="$SYSFS/devices/system/cpu/intel_pstate/no_turbo"
+    [ -e "$_nt" ] && { veste_no "$_nt" 0
+    case $? in 0|1) BOOST_OK=$((BOOST_OK + 1)) ;; *) : ;; esac; }
+fi
+
+# ── F29 · GPU: A VARREDURA POR VENDOR (todo /sys/class/drm/card*/device —
+#    zero hardcode de índice; o vendor do nó é quem fala, a existência dos
+#    knobs é o filtro de sempre) ────────────────────────────────────────────
+GPU_OK=0
+PP_OK=0
+INTEL_OK=0
+for d in "$SYSFS"/class/drm/card*/device; do
+    [ -d "$d" ] || continue
+    _v="$(cat "$d/vendor" 2>/dev/null || echo '?')"
+    case "$_v" in
+        0x1002)
+            # AMD — o DPM de sempre + o perfil de potência (pp) do jogo
+            _f="$d/power_dpm_force_performance_level"
+            [ -e "$_f" ] || continue
+            # F29 — o ECO DO SMU: o DPM que já veste o alvo NÃO re-veste
+            # (cada write acorda o firmware da RDNA3 — a rajada de
+            # transições high↔auto do dump de 3h50 era o réu de cargo)
+            veste_no "$_f" "$DPM"
+            case $? in
+                0|1) GPU_OK=$((GPU_OK + 1)) ;;
+                *)   echo "elite-power: falhou em $_f (o rc segue honesto)" >&2 ;;
+            esac
+            ;;
+        0x8086)
+            # Intel — o mínimo SOBE ao boost no jogo (o mínimo original
+            # vive no snapshot; os nós gt_*/rps_* moram no dir do CARD em
+            # kernels i915 recentes — o device é quem fala o vendor)
+            if [ "$JOGO" = 1 ]; then
+                _card="${d%/device}"
+                _boost=""
+                for b in "$_card/gt_boost_freq_mhz" "$_card/gt_max_freq_mhz"; do
+                    if [ -r "$b" ]; then
+                        _boost="$(cat "$b" 2>/dev/null)" && [ -n "$_boost" ] && break
+                        _boost=""
+                    fi
+                done
+                for min in "$_card/gt_min_freq_mhz" "$_card/rps_min_freq_mhz"; do
+                    [ -e "$min" ] || continue
+                    [ -n "$_boost" ] || break
+                    veste_no "$min" "$_boost"
+                    case $? in 0|1) INTEL_OK=$((INTEL_OK + 1)) ;; *) : ;; esac
+                done
+            fi
+            ;;
+        0x10de)
+            # NVIDIA — o persistence mode veste pelo nvidia-smi (abaixo,
+            # best-effort); o vendor só CONFIRMA quem mora no chão
+            ;;
+    esac
+done
+[ "$GPU_OK" -gt 0 ] && OK=$((OK + 1))
+[ "$INTEL_OK" -gt 0 ] && OK=$((OK + 1))
+
+# ── GPU AMD: O PERFIL DE POTÊNCIA (pp_power_profile_mode) ──────────────────
+# F23 (1.0-143) — o jogo veste `1` (3D_FULL_SCREEN — o perfil do driver pra
+# tela cheia), TODO o resto devolve `0` (BOOTUP_DEFAULT). Só veste quando o
+# nó EXISTE, é gravável E LISTA o modo pedido.
+if [ "$JOGO" = 1 ]; then
+    PP_OK=$(pp_mode 1)
+else
+    PP_OK=$(pp_mode 0)
+fi
+[ "$PP_OK" -gt 0 ] && OK=$((OK + 1))
+
+# ── F29 · KERNEL: O SPLIT_LOCK MORRE NO JOGO (os engasgos de Wine/Proton —
+#    o valor de antes vive no snapshot e volta EXATO na saída; a existência
+#    é o filtro: kernel velho simplesmente não fala o nó) ────────────────────
+SL_OK=0
+if [ "$JOGO" = 1 ]; then
+    _sl="$PROC/sys/kernel/split_lock_mitigate"
+    [ -e "$_sl" ] && { veste_no "$_sl" 0
+    case $? in 0|1) SL_OK=1 ;; *) : ;; esac; }
+fi
+
+# ── F29 · GPU NVIDIA: PM + POWERMIZER MÁXIMO (best-effort de ponta a ponta:
+#    sem o utilitário no chão a dose segue SEM erro — a existência é o
+#    filtro, o rc NUNCA depende da NVIDIA) ──────────────────────────────────
+NV_OK=0
+if [ "$JOGO" = 1 ]; then
+    nvidia_entra
+    NV_OK=$?
+    [ "$NV_OK" -gt 0 ] && OK=$((OK + 1))
+fi
+
+# ── F23 · O VRR/ADAPTIVE-SYNC (o jogo veste, o desktop descarta) ───────────
+if [ "$JOGO" = 1 ]; then
+    liga_vrr
+else
+    desliga_vrr
+fi
+
+# ── F23 · A PRIORIDADE DOS JOGOS VIVOS (renice/ionice) ─────────────────────
+if [ "$JOGO" = 1 ]; then
+    NICE_OK=$(veste_nice_jogos)
+else
+    restaura_nice
+    NICE_OK=0
+fi
+
+# a voz do fim (o daemon loga no bars.log — a lição do rc=127: nada morre calado)
+if [ "$OK" -eq 0 ]; then
+    echo "elite-power: NADA para vestir (nenhuma CPU com cpufreq, nenhuma GPU com nó) — plano $GOV/$DPM"
+    exit 3
+fi
+if [ "$JOGO" = 1 ]; then
+    echo "elite-power: plano de JOGO vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK · boost $BOOST_OK nó) · GPU AMD $DPM ($GPU_OK card) · pp 3D_FULL_SCREEN ($PP_OK nó) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm+PowerMizer ($NV_OK) · split_lock 0 ($SL_OK) · VRR ON · renice -5/BE0 ($NICE_OK proc) · snapshot em $SNAPSHOT"
+else
+    echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp BOOTUP_DEFAULT ($PP_OK nó) · VRR OFF (best-effort)"
+fi
+

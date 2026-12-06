@@ -482,6 +482,82 @@ pub fn set_radio(on: bool) -> bool {
     }
 }
 
+/// F29 (1.0-149) — O CABO PELO FIO (o DIREITO da barra quando o meio
+/// ativo é o cabo — a evidência do dump de 3h50: a internet caía no
+/// fio e a interface SEGURAVA a rota padrão sem porta de saída). O
+/// verbo é o `networkctl down/up` do systemd-networkd na interface
+/// cabeada: a rota cai com o link (o Wi-Fi assume NA HORA — o juízo
+/// de sempre do censo re-veste o assento) e o `up` devolve o fio ao
+/// ar. O CAMINHO: o daemon corre como o DONO da sessão — o polkit
+/// 50-elite-network.rules autoriza a action manage-links para o
+/// wheel ativo SEM senha (o networkctl veste sem agente). A INTERFACE
+/// alvo nasce do chão: down = o link cabo VIVO do estado corrente (o
+/// que segura a rota); up = o PRIMEIRO link cabo do ListLinks (o que
+/// está no chão, mesmo caído — o nome não muda entre up/down). O
+/// estado volta SOZINHO pelos eventos do networkd (o ouvidor do
+/// censo); o censo explícito de cortesia veste a foto nova já.
+pub fn set_ethernet(on: bool) -> bool {
+    let Ok(c) = zbus::blocking::Connection::system() else {
+        return false;
+    };
+    // o alvo: o link CABO do chão (o vivo primeiro — é quem segura a
+    // rota; senão QUALQUER cabo do ListLinks — o up devolve o fio)
+    let links = links_do_networkd(&c).unwrap_or_default();
+    let alvo = {
+        // o estado corrente tem o cabo vivo? (o iface da rota)
+        let vivo = NET
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .filter(|st| st.kind == NetworkKind::Cabo)
+            .and_then(|st| st.iface.clone());
+        match vivo {
+            Some(iface) => Some(iface),
+            None => links
+                .iter()
+                .find(|l| l.tipo == TipoLink::Cabo)
+                .map(|l| l.nome.clone()),
+        }
+    };
+    let Some(iface) = alvo else {
+        eprintln!(
+            "elite-daemon: o cabo não vestiu — nenhum link cabeado no chão do networkd (rig sem fio?)"
+        );
+        return false;
+    };
+    // o verbo do networkctl (o polkit da casa autoriza o wheel sem
+    // senha — a action manage-links; sem o binário a falha ganha VOZ)
+    let verbo = if on { "up" } else { "down" };
+    let saida = std::process::Command::new("networkctl")
+        .args([verbo, &iface])
+        .output();
+    match saida {
+        Ok(o) if o.status.success() => {
+            eprintln!(
+                "elite-daemon: cabo {verbo} pelo networkctl na {iface} ({} — a rota segue o link: o Wi-Fi assume/na hora; os eventos do networkd re-vestem o ícone)",
+                if on { "o fio voltou ao ar" } else { "a rota caiu com o link" }
+            );
+            // o censo de cortesia (os eventos do networkd chegam pelo
+            // ouvidor — o idempotente publica SÓ a mudança)
+            if let Some(nova) = censo(&c) {
+                publica(nova);
+            }
+            true
+        }
+        Ok(o) => {
+            eprintln!(
+                "elite-daemon: networkctl {verbo} {iface} terminou rc={} (o polkit 50-elite-network recusou? — o cabo segue como está)",
+                o.status.code().unwrap_or(-1)
+            );
+            false
+        }
+        Err(e) => {
+            eprintln!("elite-daemon: networkctl indisponível ({e}) — o cabo segue como está");
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

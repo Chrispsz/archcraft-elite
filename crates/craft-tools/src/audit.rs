@@ -347,12 +347,34 @@ pub fn calamares_confere(raiz: &Path) -> Result<(usize, usize), String> {
 
 /// Conecta no bus.sock, se apresenta (Hello) e exige UM quadro de volta —
 /// o snapshot de boas-vindas que só o daemon vivo responde (teto de 2s).
+/// F29 T8 (1.0-149) — O TETO SOBE PARA 8s COM RE-TENTATIVA ÚNICA: a
+/// evidência do dump 148 fotografou `bus_error: timed out` na seção
+/// 3.1 do probe com o bus VIVO NA SEÇÃO 2 (a mesma corrida leu 2
+/// janelas + mesa + mídia + jogo + áudio): o hello de 2s de era perdia
+/// a corrida para o daemon OCUPADO (o snapshot de boas-vindas publica
+/// a fila INTEIRA de estados — a barra pedindo Snapshot + o dump
+/// coletando + o craft-game ecoando ENFILEIRAM o fio e o quadro do
+/// audit chegava DEPOIS do teto). O teto novo (8s) cobre a fila de
+/// pico com folga; a re-tentativa única cobre a reconexão do
+/// accept-loop (a segunda chamada nasce COM o daemon já liberto) —
+/// 20s NO TOTAL de paciência honesta, nunca o loop cego de era.
 pub fn hello_bus(sock: &Path) -> bool {
+    for _ in 0..2 {
+        if hello_bus_tentativa(sock, Duration::from_secs(8)) {
+            return true;
+        }
+    }
+    false
+}
+
+/// F29 — UMA tentativa pura do hello (a porta dos testes: teto
+/// explícito, zero estado).
+fn hello_bus_tentativa(sock: &Path, teto: Duration) -> bool {
     let Some(mut fio) = elite_core::ipc::connect_bus(sock) else {
         return false;
     };
-    let _ = fio.set_read_timeout(Some(Duration::from_secs(2)));
-    let _ = fio.set_write_timeout(Some(Duration::from_secs(2)));
+    let _ = fio.set_read_timeout(Some(teto));
+    let _ = fio.set_write_timeout(Some(teto));
     let hello = elite_core::BusMsg::Hello {
         who: "craft-audit".to_string(),
     };
@@ -853,12 +875,20 @@ pub const ACOES_INVALIDAS_LABWC: &[&str] = &[
     "Center", "MoveToCenter",
 ];
 
-/// F28 — O JUÍZO SEMÂNTICO dos `<action name="...">` do rc.xml contra o
-/// labwc real: devolve os réus nomeados (`action:Center`…) — vazio = o
-/// papel não veste nenhuma ação que o compositor recuse no arranque
-/// (a recusa é o 'Invalid action' do labwc.log/journal: regra INERTE,
-/// o utilitário nasce no 0,0 de sempre). A gramática canônica de
-/// centralização é o `MoveTo` com os alias (`x="center" y="center"`).
+/// F28 → F29 (1.0-149) — O JUÍZO SEMÂNTICO dos `<action name="...">` do
+/// rc.xml contra o labwc real: devolve os réus nomeados (`action:Center`…)
+/// — vazio = o papel não veste nenhuma ação que o compositor recuse no
+/// arranque (a recusa é o 'Invalid action' do labwc.log/journal: regra
+/// INERTE, o utilitário nasce no 0,0 de sempre).
+/// F29 — O ACENTO DE CENTRALIZAÇÃO VIRA RÉU: o dump da 1.0-148 provou
+/// que o `MoveTo x="center" y="center"` da F28 é a PIOR espécie de
+/// fóssil — o labwc ACEITA a ação (nenhum 'Invalid action' no journal)
+/// e o parse do acento não-numérico vira 0,0: a "regra válida" MOVE a
+/// janela para o canto que o `<placement><policy>center</policy>` do
+/// v1.2 já centralizava sozinho. O juiz agora acusa o
+/// `move-to:acentos` quando o MoveTo veste qualquer acento x/y que
+/// não é INTEIRO EM PIXELS (a única gramática do labwc-actions(5);
+/// "center" é LENDA de man que nunca existiu).
 pub fn acoes_invalidas_labwc(texto: &str) -> Vec<String> {
     use quick_xml::events::Event;
     let mut achados: Vec<String> = Vec::new();
@@ -868,15 +898,31 @@ pub fn acoes_invalidas_labwc(texto: &str) -> Vec<String> {
         match leitor.read_event_into(&mut buf) {
             Ok(Event::Start(e)) | Ok(Event::Empty(e)) => {
                 if e.name().as_ref() == b"action" {
+                    let mut nome = String::new();
+                    let mut acento_ruim = false;
                     for a in e.attributes().flatten() {
                         if a.key.as_ref() == b"name" {
-                            let nome = String::from_utf8_lossy(&a.value).into_owned();
-                            if ACOES_INVALIDAS_LABWC.contains(&nome.as_str()) {
-                                let achado = format!("action:{nome}");
-                                if !achados.contains(&achado) {
-                                    achados.push(achado);
-                                }
+                            nome = String::from_utf8_lossy(&a.value).into_owned();
+                        } else if (a.key.as_ref() == b"x" || a.key.as_ref() == b"y")
+                            && nome == "MoveTo"
+                        {
+                            let acento = String::from_utf8_lossy(&a.value).into_owned();
+                            if acento.parse::<i64>().is_err() {
+                                acento_ruim = true;
                             }
+                        }
+                    }
+                    if ACOES_INVALIDAS_LABWC.contains(&nome.as_str()) {
+                        let achado = format!("action:{nome}");
+                        if !achados.contains(&achado) {
+                            achados.push(achado);
+                        }
+                    }
+                    // F29 — o MoveTo de acento não-inteiro move para (0,0)
+                    if acento_ruim {
+                        let achado = "move-to:acentos".to_string();
+                        if !achados.contains(&achado) {
+                            achados.push(achado);
                         }
                     }
                 }
@@ -888,6 +934,250 @@ pub fn acoes_invalidas_labwc(texto: &str) -> Vec<String> {
         buf.clear();
     }
     achados
+}
+
+// ── F29 (1.0-149) — O JUIZ DOS LANÇADORES .desktop (Exec/TryExec/Icon) ─────
+
+/// A BASE UPSTREAM do archcraft (o que a ISO herda do perfil de montagem —
+/// o Calamares instalador e o GParted que "já viaja na ISO"): o mundo do
+/// juiz não é SÓ o packages.add da dose, é o chão inteiro do ISO vivo.
+const BASE_UPSTREAM: &[&str] = &["calamares", "gparted"];
+
+/// O MAPA ÍCONE→PACOTE da dose (o nome do ícone que o .desktop pede e o
+/// pacote da casa que o entrega em /usr/share/icons/hicolor): a calibração
+/// da árvore — foot, CoolerControl, blueman, nwg-look, octopi.
+const ICONES_DE_PACOTE: &[(&str, &str)] = &[
+    ("foot", "foot"),
+    ("foot-client", "foot"),
+    ("blueman", "blueman"),
+    ("nwg-look", "nwg-look"),
+    ("octopi", "octopi"),
+    ("org.coolercontrol.CoolerControl", "coolercontrol"),
+];
+
+/// OS ÍCONES DO CHÃO UPSTREAM (o tema archcraft-* e os lançadores do
+/// perfil de montagem — o Calamares do instalador e o GParted).
+const ICONES_UPSTREAM: &[&str] = &["calamares", "gparted"];
+
+/// OS ÍCONES PADRÃO DE TEMA (utilities-terminal e a família preferences-*:
+/// o papirus-icon-theme da dose entrega TODOS em qualquer tamanho).
+const ICONES_DE_TEMA: &[&str] = &[
+    "utilities-terminal",
+    "preferences-desktop-remote-desktop",
+    "network-workgroup",
+    "camera-video",
+];
+
+/// F29 — O PRIMEIRO BINÁRIO do campo Exec (a gramática desktop: o `env`
+/// abre a linha com VAR=valor coladas, o bin de verdade é o primeiro
+/// token LIMPO — `env GSK_RENDERER=gl flatpak run …` veste `flatpak`;
+/// os campos %f/%u do freedesktop caem com o token).
+fn primeiro_binario_desktop(exec: &str) -> Option<String> {
+    for tok in exec.split_whitespace() {
+        if tok == "env" || tok.contains('=') || tok.starts_with('%') {
+            continue; // as atribuições do env e os campos do freedesktop
+        }
+        if tok == "sudo" || tok == "sh" || tok == "-c" {
+            continue; // o enfaixamento de sempre (a mesma escola do resolve_exec)
+        }
+        return Some(tok.to_string());
+    }
+    None
+}
+
+/// F29 — O ÍCONE RESOLVE no chão? (absoluto → existe na árvore; nome →
+/// arquivo no tema da árvore, pacote da dose, chão upstream, tema padrão,
+/// prefixo archcraft- do perfil ou a export do Flatpak do próprio app)
+fn icone_resolve(
+    icone: &str,
+    raiz: &Path,
+    pacotes: &BTreeSet<String>,
+    eh_flatpak: bool,
+) -> bool {
+    if icone.starts_with('/') {
+        return raiz.join(icone.trim_start_matches('/')).exists();
+    }
+    if eh_flatpak {
+        return true; // a export do Flatpak entrega o ícone do próprio app
+    }
+    if icone.starts_with("archcraft-") {
+        return true; // o tema do perfil de montagem (o chão upstream)
+    }
+    if ICONES_UPSTREAM.contains(&icone) || ICONES_DE_TEMA.contains(&icone) {
+        return true;
+    }
+    if let Some((_, pacote)) = ICONES_DE_PACOTE.iter().find(|(nome, _)| *nome == icone) {
+        return pacotes.contains(*pacote);
+    }
+    // o nome resolve em ALGUM tema da árvore? (hicolor/*/apps/nome.png…)
+    icone_em_algum_tema(icone, &raiz.join("usr/share/icons"))
+        || icone_em_algum_tema(icone, &raiz.join("usr/share/pixmaps"))
+}
+
+/// varre o dir (recursivo, teto de profundidade 5) procurando o ícone por
+/// nome em qualquer tamanho/tema/categoria — o freedesktop resolve assim
+fn icone_em_algum_tema(icone: &str, dir: &Path) -> bool {
+    fn varre(icone: &str, dir: &Path, profundidade: u8) -> bool {
+        if profundidade == 0 {
+            return false;
+        }
+        let Ok(rd) = std::fs::read_dir(dir) else {
+            return false;
+        };
+        for e in rd.flatten() {
+            let Ok(tipo) = e.file_type() else { continue };
+            if tipo.is_dir() {
+                if varre(icone, &e.path(), profundidade - 1) {
+                    return true;
+                }
+            } else if let Some(nome) = e.file_name().to_str() {
+                let sem_ext = nome.split('.').next().unwrap_or("");
+                if sem_ext == icone
+                    && matches!(
+                        nome.rsplit('.').next(),
+                        Some("png") | Some("svg") | Some("svgz") | Some("xpm")
+                    )
+                {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+    varre(icone, dir, 5)
+}
+
+/// F29 (1.0-149) — O JUIZ DOS LANÇADORES: TODO `.desktop` VISÍVEL da
+/// árvore (sem `NoDisplay=true` — o que o dono CLICA) precisa de Exec=
+/// com binário real (airootfs · pacote da dose · compilado · upstream),
+/// TryExec= que resolva (a lição do gearlever: a chave mentia) e Icon=
+/// que resolva em arquivo do tema/pacote/upstream/flatpak. Os overrides
+/// OCULTOS (NoDisplay — a ocultação de era dos apps que saíram) são
+/// contados à parte: o juízo deles é o bem-formado (seção + Exec), nunca
+/// a existência do alvo (ocultar o que não está na dose é o OFÍCIO
+/// deles). Devolve (visíveis julgados, réus).
+pub fn desktop_resolve(raiz: &Path, bindir: &Path, pkgfile: &Path) -> (usize, Vec<String>) {
+    // o mundo: os bins da casa (airootfs/usr/local/bin), os pacotes da
+    // dose, os compilados do workspace e a base upstream do ISO
+    let mut mundo: BTreeSet<String> = BTreeSet::new();
+    if let Ok(rd) = std::fs::read_dir(bindir) {
+        for e in rd.flatten() {
+            if let Some(n) = e.file_name().to_str() {
+                mundo.insert(n.to_string());
+            }
+        }
+    }
+    let mut pacotes: BTreeSet<String> = BTreeSet::new();
+    if let Ok(txt) = std::fs::read_to_string(pkgfile) {
+        for ln in txt.lines() {
+            let l = ln.trim();
+            if !l.is_empty() && !l.starts_with('#') {
+                if let Some(primeiro) = l.split_whitespace().next() {
+                    pacotes.insert(primeiro.to_string());
+                }
+            }
+        }
+    }
+    for c in ["elite-daemon", "craft-bar-rs", "craft-dock-rs", "craft-dump", "craft-osd"] {
+        mundo.insert(c.to_string());
+    }
+    for b in BASE_UPSTREAM {
+        mundo.insert(b.to_string());
+    }
+    for p in &pacotes {
+        mundo.insert(p.clone());
+    }
+
+    let resolve_bin = |bin: &str| -> bool {
+        if let Some(caminho) = bin.strip_prefix('/') {
+            // absoluto: existe na árvore OU o basename vive no mundo (o
+            // /usr/bin/* do upstream chega pelo pacote, não pela árvore)
+            raiz.join(caminho.trim_start_matches('/')).exists() || mundo.contains(bin.rsplit('/').next().unwrap_or(bin))
+        } else {
+            mundo.contains(bin)
+        }
+    };
+
+    let mut visiveis = 0usize;
+    let mut reus: Vec<String> = Vec::new();
+    let mut ocultos = 0usize;
+    for base in ["usr/local/share/applications", "usr/share/applications"] {
+        let dir = raiz.join(base);
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            let path = e.path();
+            let Some(nome) = path.file_name().and_then(|n| n.to_str()) else { continue };
+            if !nome.ends_with(".desktop") {
+                continue;
+            }
+            let Ok(texto) = std::fs::read_to_string(&path) else {
+                reus.push(format!("{nome}: ilegível"));
+                continue;
+            };
+            if !texto.contains("[Desktop Entry]") {
+                reus.push(format!("{nome}: sem a seção [Desktop Entry]"));
+                continue;
+            }
+            let exec = campo(&texto, "Exec");
+            let tryexec = campo(&texto, "TryExec");
+            let icone = campo(&texto, "Icon");
+            let oculto = texto.lines().any(|l| l.trim() == "NoDisplay=true");
+            if oculto {
+                // o ofício do oculto: esconder o que saiu — o alvo nem
+                // precisa existir; o papel só precisa ser bem-formado
+                ocultos += 1;
+                if exec.is_none() {
+                    reus.push(format!("{nome}: oculto mas SEM Exec= (papel malformado)"));
+                }
+                continue;
+            }
+            visiveis += 1;
+            let eh_flatpak = texto.lines().any(|l| l.starts_with("X-Flatpak="))
+                || exec.as_deref().map(|e| e.contains("flatpak run")).unwrap_or(false);
+            match exec.as_deref().and_then(primeiro_binario_desktop) {
+                None => reus.push(format!("{nome}: Exec= sem binário principal")),
+                Some(bin) => {
+                    if !resolve_bin(&bin) {
+                        reus.push(format!(
+                            "{nome}: Exec= aponta '{bin}' que não existe (airootfs/pacote/upstream)"
+                        ));
+                    }
+                }
+            }
+            if let Some(te) = tryexec.as_deref() {
+                if !resolve_bin(te.trim()) {
+                    reus.push(format!(
+                        "{nome}: TryExec= '{te}' não resolve (a lição do gearlever — a chave mentia)"
+                    ));
+                }
+            }
+            match icone.as_deref() {
+                None => reus.push(format!("{nome}: sem Icon= (o lançador nasce sem cara)")),
+                Some(ic) => {
+                    if !icone_resolve(ic, raiz, &pacotes, eh_flatpak) {
+                        reus.push(format!(
+                            "{nome}: Icon= '{ic}' não resolve (tema/hicolor/pixmaps/pacote/flatpak)"
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    let _ = ocultos; // a voz do CLI (o total conta os VISÍVEIS julgados)
+    (visiveis, reus)
+}
+
+/// lê o VALOR de um campo `Campo=` do [Desktop Entry] (primeira ocorrência
+/// da chave em linha própria — a gramática dos .desktop do freedesktop)
+fn campo(texto: &str, chave: &str) -> Option<String> {
+    let prefixo = format!("{chave}=");
+    for ln in texto.lines() {
+        let l = ln.trim();
+        if l.starts_with(&prefixo) {
+            return Some(l[prefixo.len()..].trim().to_string());
+        }
+    }
+    None
 }
 
 // ── o molde dos testes do núcleo (a lei do degrau: std-only) ─────────────
@@ -908,14 +1198,23 @@ mod tests {
         assert_eq!(reus.len(), 2, "os dois fósseis nomeados: {reus:?}");
         assert!(reus.contains(&"action:Center".to_string()));
         assert!(reus.contains(&"action:MoveToCenter".to_string()));
-        // a gramática canônica da F28 + as ações de sempre: limpas
+        // F29 — a regressão da 1.0-148: o MoveTo x=center/y=center não
+        // era recusado, era PARSEADO como 0,0 — a "regra válida" movia
+        // a janela para o canto. O juiz agora nomeia o acento ruim
         let f28 = "<labwc_config><windowRules>\
 <windowRule identifier=\"gparted\"><action name=\"MoveTo\" x=\"center\" y=\"center\" /></windowRule>\
+</windowRules></labwc_config>";
+        let reus_f28 = acoes_invalidas_labwc(f28);
+        assert_eq!(reus_f28.len(), 1, "o acento não-inteiro nomeado: {reus_f28:?}");
+        assert!(reus_f28.contains(&"move-to:acentos".to_string()));
+        // a gramática CANÔNICA de verdade (F29): MoveTo de INTEIROS
+        // EM PIXELS (a única que o labwc-actions(5) fala) — limpa
+        let f29 = "<labwc_config><windowRules>\
+<windowRule identifier=\"gparted\"><action name=\"MoveTo\" x=\"520\" y=\"320\" /></windowRule>\
 </windowRules><keyboard><keybind key=\"W-l\">\
 <action name=\"Execute\" command=\"craft-lock\" />\
-<action name=\"MoveTo\" x=\"center\" y=\"center\" />\
 </keybind></keyboard></labwc_config>";
-        assert!(acoes_invalidas_labwc(f28).is_empty(), "o canônico veste");
+        assert!(acoes_invalidas_labwc(f29).is_empty(), "o canônico veste");
         // o fóssil Openbox de era continua réu (a herança F23)
         assert_eq!(
             acoes_invalidas_labwc("<labwc_config><keyboard><keybind key=\"A-Tab\">\
@@ -1153,5 +1452,95 @@ mod tests {
         let (_, reus) = resolve_exec(&menu, &rc, &bin, &pkgf, &buildf);
         assert!(reus.iter().any(|r| r.contains("fóssil 'craft-bars'")));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // ── F29 (1.0-149) — o juiz dos lançadores .desktop ──
+
+    #[test]
+    fn f29_desktop_resolve_o_lancador_sadio_e_os_reus() {
+        let dir = std::env::temp_dir().join(format!("elite-dsk-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let apps = dir.join("usr/local/share/applications");
+        let bindir = dir.join("usr/local/bin");
+        std::fs::create_dir_all(&apps).unwrap();
+        std::fs::create_dir_all(&bindir).unwrap();
+        let pkgf = dir.join("packages.add");
+        std::fs::write(&pkgf, "foot\ncoolercontrol\nflatpak\n").unwrap();
+
+        // o LANÇADOR SADIO: bin da dose + ícone do pacote
+        std::fs::write(
+            apps.join("bom.desktop"),
+            "[Desktop Entry]\nType=Application\nName=Bom\nExec=foot\nIcon=foot\n",
+        )
+        .unwrap();
+        // o FLATPAK: o env abre a linha, o ícone vem da export
+        std::fs::write(
+            apps.join("app-flat.desktop"),
+            "[Desktop Entry]\nType=Application\nName=F\nExec=env GSK=gl flatpak run app.f\nIcon=app.f\nX-Flatpak=app.f\n",
+        )
+        .unwrap();
+        // o OCULTO de era (NoDisplay): só o bem-formado importa
+        std::fs::write(
+            apps.join("oculto.desktop"),
+            "[Desktop Entry]\nType=Application\nName=O\nExec=bin-que-saiu\nIcon=saiu\nNoDisplay=true\n",
+        )
+        .unwrap();
+        let (visiveis, reus) = desktop_resolve(&dir, &bindir, &pkgf);
+        assert_eq!(visiveis, 2);
+        assert!(reus.is_empty(), "réus inesperados: {reus:?}");
+
+        // O TRIO DE RÉUS de verdade: Exec morto, TryExec mentiroso (a
+        // lição do gearlever), Icon fantasma
+        std::fs::write(
+            apps.join("mau.desktop"),
+            "[Desktop Entry]\nType=Application\nName=Mau\nExec=bin-fantasma\nTryExec=gearlever\nIcon=icone-fantasma\n",
+        )
+        .unwrap();
+        let (visiveis, reus) = desktop_resolve(&dir, &bindir, &pkgf);
+        assert_eq!(visiveis, 3);
+        assert!(reus.iter().any(|r| r.contains("bin-fantasma")), "réus: {reus:?}");
+        assert!(reus.iter().any(|r| r.contains("TryExec= 'gearlever'")), "réus: {reus:?}");
+        assert!(reus.iter().any(|r| r.contains("icone-fantasma")), "réus: {reus:?}");
+        // o oculto NÃO é réu (o ofício dele é esconder o que saiu)
+        assert!(!reus.iter().any(|r| r.contains("oculto")), "réus: {reus:?}");
+
+        // o ABSOLUTO da casa resolve (o craft-root-gui do bindir)
+        std::fs::write(bindir.join("craft-root-gui"), "#!/bin/sh\n").unwrap();
+        std::fs::write(
+            apps.join("mau.desktop"),
+            "[Desktop Entry]\nType=Application\nName=Gui\nExec=/usr/local/bin/craft-root-gui gparted %f\nIcon=gparted\n",
+        )
+        .unwrap();
+        let (_, reus) = desktop_resolve(&dir, &bindir, &pkgf);
+        assert!(reus.is_empty(), "o absoluto da casa + o ícone upstream: {reus:?}");
+
+        // o ícone por ARQUIVO no tema da árvore (hicolor/apps)
+        let tema = dir.join("usr/share/icons/hicolor/48x48/apps");
+        std::fs::create_dir_all(&tema).unwrap();
+        std::fs::write(tema.join("casa.png"), b"png").unwrap();
+        std::fs::write(
+            apps.join("tema.desktop"),
+            "[Desktop Entry]\nType=Application\nName=T\nExec=foot\nIcon=casa\n",
+        )
+        .unwrap();
+        let (_, reus) = desktop_resolve(&dir, &bindir, &pkgf);
+        assert!(reus.is_empty(), "o ícone do tema da árvore: {reus:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn f29_o_primeiro_binario_da_linha_exec() {
+        // a gramática: o env cola VAR=valor, o bin é o primeiro token limpo
+        assert_eq!(
+            primeiro_binario_desktop("env GSK_RENDERER=gl flatpak run --system app"),
+            Some("flatpak".into())
+        );
+        assert_eq!(primeiro_binario_desktop("foot --server"), Some("foot".into()));
+        assert_eq!(
+            primeiro_binario_desktop("env QTWEBENGINE_FLAGS=--disable-gpu coolercontrol"),
+            Some("coolercontrol".into())
+        );
+        assert_eq!(primeiro_binario_desktop("sudo /usr/local/bin/x"), Some("/usr/local/bin/x".into()));
+        assert_eq!(primeiro_binario_desktop("env A=1"), None, "só atribuições");
     }
 }

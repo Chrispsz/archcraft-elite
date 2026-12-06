@@ -95,11 +95,38 @@ fn main() {
     }
 
     // ── HARDWARE (1.0-93): CPU, memória, GPU e VRAM ─────────────────────
+    // F29 (1.0-149) — OS VENDORS DETECTADOS (a detecção multi-hardware do
+    // Modo de Jogo: o CPU pelo vendor_id do cpuinfo e CADA GPU pelo id
+    // PCI do /sys/class/drm/card*/device/vendor — o dump nomeia o chão
+    // que o elite-power veste)
     say("");
     say("hardware:");
     if let Ok(cpuinfo) = std::fs::read_to_string("/proc/cpuinfo") {
         if let Some(modelo) = craft_dump_rs::cpu_model(&cpuinfo) {
             say(&format!("  cpu: {modelo}"));
+        }
+        if let Some(vendor) = craft_dump_rs::vendor_cpu_amigavel(&cpuinfo) {
+            say(&format!("  cpu vendor: {vendor} (a varredura do Modo de Jogo fala por aqui)"));
+        }
+    }
+    {
+        let mut vendors: Vec<String> = Vec::new();
+        if let Ok(dir) = std::fs::read_dir("/sys/class/drm") {
+            for e in dir.flatten() {
+                let nome = e.file_name();
+                let Some(nome) = nome.to_str() else { continue };
+                if !nome.starts_with("card") || nome.contains('-') {
+                    continue;
+                }
+                if let Ok(v) = std::fs::read_to_string(e.path().join("device/vendor")) {
+                    if let Some(amigavel) = craft_dump_rs::vendor_gpu_amigavel(&v) {
+                        vendors.push(format!("{nome}: {amigavel}"));
+                    }
+                }
+            }
+        }
+        if !vendors.is_empty() {
+            say(&format!("  gpu vendor(es): {} (o plano veste por id PCI — zero hardcode)", vendors.join(" · ")));
         }
     }
     if let Ok(mem) = std::fs::read_to_string("/proc/meminfo") {
@@ -168,6 +195,41 @@ fn main() {
             .map(|s| s.trim().to_string())
             .unwrap_or_else(|_| "?".into());
         say(&format!("  {rotulo} = {valor}"));
+
+    }
+    // ── F29 (1.0-149) · O TETO DE ARQUIVOS ABERTOS + OS COREDUMPS ────────
+    // a evidência do dump de 3h50: ulimit -Sn=2048 segfaultou
+    // Discord/steamwebhelper/Firefox em sessão longa — o papel do dump
+    // PROVA o limite vivo da sessão (o drop-in 50-elite-nofile veste
+    // 65536:2097152 no próximo login) e conta os coredumps do boot
+    // (a telemetria do crash — quem caiu e quando, com nome)
+    {
+        let limites = std::fs::read_to_string("/proc/self/limits").unwrap_or_default();
+        let nofile = limites
+            .lines()
+            .find(|l| l.starts_with("Max open files"))
+            .map(|l| l.split_whitespace().nth(3).unwrap_or("?"))
+            .unwrap_or("?");
+        say(&format!(
+            "  ulimit nofile da sessão: {nofile} (a casa: 65536 · o drop-in 50-elite-nofile veste no próximo login — F29)"
+        ));
+        // (o coredumpctl de casa NÃO fala as flags do journalctl — o dump de
+        // 3h50 provou o '-b' rejeitado; a lista inteira sem pager é a via
+        // portátil: contam-se as entradas, a última é a telemetria)
+        let cd = colhe(&["coredumpctl", "list", "--no-pager"]);
+        match cd {
+            Some(txt) if !txt.trim().is_empty() => {
+                let linhas: Vec<&str> = txt.lines().filter(|l| !l.trim().is_empty()).collect();
+                say(&format!(
+                    "  coredumps (coredumpctl): {} entrada(s) — o último:",
+                    linhas.len().saturating_sub(1)
+                ));
+                if let Some(ultima) = linhas.last() {
+                    say(&format!("    · {}", ultima.trim()));
+                }
+            }
+            _ => say("  coredumps: nenhum (ou o coredumpctl calado — nomeado, não inventado)"),
+        }
     }
     if let Ok(zram) = std::fs::read_to_string("/sys/block/zram0/disksize") {
         if zram.trim() != "0" {
@@ -453,6 +515,101 @@ fn main() {
                     caminho.display()
                 ));
             }
+        }
+    }
+
+    // ── F29 (1.0-149) · O ESTADO DO MODO DE JOGO SEM CONTRADIÇÃO ────────
+    // o fio (bus.sock) diz ativo/inativo; o papel (/run/elite/game-state
+    // .json) diz se o chão está VESTIDO — o veredito casa os dois (a
+    // diretriz da frente 29: o dump PERICIA, não narra); os knobs do
+    // snapshot contam o EXATO que a saída devolve
+    {
+        let jogo_do_bus = match &colheita_bus {
+            craft_dump_rs::ColheitaBus::Vivo(c) => c.jogo.as_ref().map(|g| g.active),
+            _ => None,
+        };
+        let papel = std::fs::read_to_string("/run/elite/game-state.json").unwrap_or_default();
+        let knobs = craft_dump_rs::knobs_do_snapshot(&papel);
+        let snapshot_vivo = !papel.is_empty() && !knobs.is_empty();
+        say("");
+        say("modo de jogo (F29 — o fio × o sysfs):");
+        say(&format!("  {}", craft_dump_rs::veredito_fio_jogo(jogo_do_bus, snapshot_vivo)));
+        if snapshot_vivo {
+            say(&format!("  snapshot vivo: {} knob(s) em /run/elite/game-state.json (a saída devolve EXATO)", knobs.len()));
+            for (chave, valor) in knobs.iter().take(6) {
+                say(&format!("    · {chave} = {valor}"));
+            }
+            if knobs.len() > 6 {
+                say(&format!("    · … e mais {}", knobs.len() - 6));
+            }
+        }
+        // o gamemoded de pacote: o processo vivo e o ClientCount do D-Bus
+        // de sessão (o ouvidor F29 do daemon engata por aqui)
+        let gamemoded_vivo = std::fs::read_dir("/proc")
+            .map(|rd| {
+                rd.flatten().any(|e| {
+                    e.file_name().to_str().map(|n| n.parse::<u32>().is_ok()).unwrap_or(false)
+                        && std::fs::read_to_string(format!("/proc/{}/comm", e.file_name().to_str().unwrap_or("")))
+                            .map(|c| c.trim() == "gamemoded")
+                            .unwrap_or(false)
+                })
+            })
+            .unwrap_or(false);
+        let clientcount = colhe_da_sessao(&[
+            "busctl",
+            "--user",
+            "call",
+            "com.feralinteractive.GameMode",
+            "/com/feralinteractive/GameMode",
+            "com.feralinteractive.GameMode",
+            "ClientCount",
+        ])
+        .map(|s| s.trim().to_string());
+        match (gamemoded_vivo, &clientcount) {
+            (true, Some(n)) if !n.is_empty() => {
+                say(&format!("  gamemoded: VIVO · ClientCount = {n} (o ouvidor F29 veste/devolve por aqui)"));
+            }
+            (true, _) => say("  gamemoded: VIVO · ClientCount sem resposta (o D-Bus de sessão não falou — nomeado, não inventado)"),
+            (false, _) => say("  gamemoded: AUSENTE (nenhum jogo pediu o GameMode de pacote — o modo manual da barra segue sendo a porta)"),
+        }
+    }
+
+    // ── F29 (1.0-149) · OS OVERRIDES DO AFINADOR DE FLATPAKS ─────────────
+    // o elite-flatpak-tuner veste pelo --show (idempotente): o dump lê o
+    // papel DO DONO nos dois canais — o que vestiu fica nomeado
+    {
+        say("");
+        say("flatpak (os overrides do afinador F29):");
+        let user = colhe_da_sessao(&["flatpak", "override", "--user", "--show"]);
+        let system = colhe_da_sessao(&["flatpak", "override", "--system", "--show"]);
+        let mut falou = 0;
+        for (canal, out) in [("--user", &user), ("--system", &system)] {
+            let Some(txt) = out else { continue };
+            let linhas: Vec<&str> = txt
+                .lines()
+                .filter(|l| {
+                    l.contains("MESA_SHADER_CACHE_MAX_SIZE")
+                        || l.contains("GameMode")
+                        || l.contains("AMD_VULKAN_ICD")
+                        || l.contains("SDL_VIDEODRIVER")
+                        || l.contains("input")
+                })
+                .map(str::trim)
+                .collect();
+            if linhas.is_empty() {
+                say(&format!("  {canal}: nada do afinador (a passada ainda não vestiu — o .path acorda na instalação)"));
+            } else {
+                falou += 1;
+                say(&format!("  {canal}:"));
+                for l in linhas {
+                    say(&format!("    · {l}"));
+                }
+            }
+        }
+        if user.is_none() && system.is_none() {
+            say("  flatpak ausente na sessão do dono (nomeado — o tuner veste quando o flatpak existir)");
+        } else if falou == 0 {
+            // nada a dizer além do que já foi dito
         }
     }
 

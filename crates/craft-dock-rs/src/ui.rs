@@ -265,7 +265,15 @@ struct State {
     /// instância); a chave entra em LUTO com prazo: mapeou dentro dele
     /// = aposentado em silêncio (o falso positivo morre), venceu o
     /// prazo = o 'morreu sem mapear' de sempre, AGORA honesto.
-    luto: HashMap<String, Instant>,
+    /// F29 (1.0-149) — O EXIT STATUS VIAJA NO LUTO: o lançador de
+    /// instância única (o firefox.desktop que delega a abertura para a
+    /// janela JÁ MAPEADA e sai 0 limpo) não é falha NENHUMA — o bool
+    /// `saiu_limpo` veste o veredito: prazo vencido + saída limpa =
+    /// aposenta em SILÊNCIO (a gramática do guard não casa o app_id de
+    /// todo mundo, o exit 0 casa — a evidência do dump de 3h50:
+    /// 'guard liberado: firefox.desktop morreu sem mapear' com o
+    /// firefox vivo e focado na mesa).
+    luto: HashMap<String, (Instant, bool)>,
     children: Vec<(std::process::Child, Option<String>)>,
     home: PathBuf,
     uid: u32,
@@ -700,11 +708,10 @@ fn bg_reader(sock_path: PathBuf) {
                     // externa — o menu de contexto da dock desce no idle
                     // seguinte (o autor da mensagem já se excluiu no fio:
                     // ninguém fecha o que ACABOU de abrir)
-                    elite_core::BusMsg::FechaOverlays { who } => {
-                        if who != "craft-dock-rs" {
+                    elite_core::BusMsg::FechaOverlays { who }
+                        if who != "craft-dock-rs" => {
                             entrega(Msg::FechaOverlays);
                         }
-                    }
                     _ => {} // os estados dos outros domínios não são da dock
                 }
             }
@@ -1033,22 +1040,31 @@ fn poll_tick(st: &Rc<RefCell<State>>) {
             let prontos: Vec<String> = s
                 .luto
                 .iter()
-                .filter(|(k, prazo)| agora >= **prazo || sock::key_mapped(&s.snap, *k))
+                .filter(|(k, (prazo, _))| agora >= *prazo || sock::key_mapped(&s.snap, k))
                 .map(|(k, _)| (*k).clone())
                 .collect();
             for k in prontos {
-                s.luto.remove(&k);
+                let saiu_limpo = s.luto.remove(&k).map(|(_, l)| l).unwrap_or(false);
                 if sock::key_mapped(&s.snap, &k) {
                     s.launching.remove(&k);
                     s.launching_falou.remove(&k);
                     log(&format!(
                         "guard aposentado: {k} mapeou NO LUTO E101 (o lançador morreu e a janela nasceu depois — o falso 'morreu sem mapear' de era morre)"
                     ));
+                } else if saiu_limpo {
+                    // F29 — O LUTO LIMPO APOSENTA EM SILÊNCIO: o lançador
+                    // saiu 0 (o single-instance que delegou para a janela
+                    // viva — a gramática do app_id não casa todo mundo, o
+                    // rc=0 casa); sem log de falha (a evidência do dump
+                    // de 3h50: o falso 'morreu sem mapear' com o firefox
+                    // focado na mesa — o ruído morre aqui)
+                    s.launching.remove(&k);
+                    s.launching_falou.remove(&k);
                 } else {
                     s.launching.remove(&k);
                     s.launching_falou.remove(&k);
                     log(&format!(
-                        "guard liberado: {k} morreu sem mapear (E88 + luto E101 de 3s vencido — nenhuma janela nasceu, o log é honesto agora)"
+                        "guard liberado: {k} morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)"
                     ));
                 }
             }
@@ -1072,7 +1088,11 @@ fn reap_children(s: &mut State) {
     let mut vivos = Vec::new();
     for (mut child, key) in s.children.drain(..) {
         match child.try_wait() {
-            Ok(Some(_)) => {
+            Ok(Some(status)) => {
+                // F29 — O EXIT STATUS (a evidência do dump de 3h50: o
+                // lançador single-instance sai 0 LIMPO delegando para a
+                // janela viva — rc=0 nunca é 'morreu', é FEZ O TRABALHO)
+                let saiu_limpo = status.success();
                 if let Some(k) = &key {
                     // E101 (1) → 1.0-109 — A LIST FRESCA É O PUSH (o
                     // snapshot do Estado é sempre o ÚLTIMO quadro do
@@ -1100,11 +1120,18 @@ fn reap_children(s: &mut State) {
                     // janela nascer).
                     s.luto.insert(
                         k.clone(),
-                        Instant::now() + Duration::from_secs(3),
+                        (Instant::now() + Duration::from_secs(3), saiu_limpo),
                     );
-                    log(&format!(
-                        "guard em luto: {k} — o lançador morreu rápido; a graça E101 de 3s julga (o PUSH de agora e o tick de sempre: mapeou = aposenta em silêncio, venceu = libera honesto)"
-                    ));
+                    if saiu_limpo {
+                        // F29 — o luto limpo é SILENTE (o rc=0 do
+                        // single-instance não é notícia: a janela já está
+                        // na mesa ou nasce pelo caminho dele — o prazo
+                        // apenas confere; o ruído de era morre)
+                    } else {
+                        log(&format!(
+                            "guard em luto: {k} — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)"
+                        ));
+                    }
                 }
             }
             _ => vivos.push((child, key)),

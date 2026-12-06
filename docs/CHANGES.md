@@ -6,6 +6,71 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-149 (F29 · O MODO DE JOGO UNIVERSAL — o snapshot exato, o
+  gamemoded ouvido, o afinador de Flatpaks e a curadoria de pacotes)**:
+  a frente 29 refaz o Modo de Jogo para **qualquer hardware** (AMD,
+  Intel, NVIDIA, híbridos) com **snapshot e restauração exata** em
+  `/run/elite/game-state.json` — o estado REAL de cada knob modificado
+  (governor, EPP, boost/no_turbo, DPM/pp da AMD, mínimos da Intel,
+  `split_lock_mitigate`) é fotografado ANTES da primeira escrita e
+  devolvido **byte a byte** na saída (ou no arranque do daemon após um
+  crash — `/run` é tmpfs: o reboot nunca herda fantasma). A descoberta
+  da frente: **o F23 de 1.0-148 nascia MORTO** — dash/bash executam
+  comando a comando e as funções `liga_vrr`/`veste_nice_jogos`/
+  `pp_mode` definidas no rodapé **não existiam** quando o corpo as
+  chamava (o VRR/renice/pp nunca vestiu de verdade), e o
+  `exec 9>lock 2>/dev/null` de era **persistia o 2>/dev/null no shell**
+  engolindo TODO o stderr do elite-power desde a F28 — as funções agora
+  moram ANTES do corpo e o `command exec` abre o fd sem a mordaça (a
+  lei da casa: nada morre calado). O **gamemoded ganha o ouvidor**: o
+  `ClientCount` do `com.feralinteractive.GameMode` no D-Bus de sessão
+  veste/devolve a pilha COMPLETA (governor+EPP+boost+GPU+split_lock+VRR+
+  renice) sem rajada de pkexec — o jogo que linka a libgamemode pede
+  sozinho, a **trava manual do dono vence** o último cliente e o
+  `/etc/gamemode.ini` (renice=10 · ioprio=0 · inhibit_screensaver=1)
+  nasce preservando customização. O **elite-flatpak-tuner** nasce com
+  units `--user` `.path`/`.service` nos DOIS galpões de exportação: a
+  base global `MESA_SHADER_CACHE_MAX_SIZE=12G`, o perfil gaming
+  (`--talk-name` do GameMode + `--device=input` + `AMD_VULKAN_ICD=RADV`
+  na AMD + Wayland puro no Sober) — idempotente pelo `--show`. A
+  **curadoria de pacotes**: o par **ufw/gufw sai da dose** (sob demanda
+  como a impressão — a limpeza F29 ceifa os fósseis e o debloat veda a
+  volta), o **extrator padrão completo** volta (xarchiver +
+  thunar-archive-plugin + unzip/unrar/tar/xz/zstd/gzip/bzip2 — o
+  file-roller sai, zero redundância) e o mimeapps casa TODO formato
+  (.zip/.7z/.rar/.tar/.gz/.bz2/.xz/.zst) respeitando a escolha do dono.
+  O **craft-audit ganha o juiz `desktop-resolve`** (TODO lançador
+  VISÍVEL com Exec/TryExec bin real e Icon resolvendo — a lição do
+  gearlever vira gate bloqueante) e o **craft-dump pericia o jogo sem
+  contradição** (fio × snapshot, gamemoded + ClientCount, vendors
+  CPU/GPU por id PCI, overrides do tuner). A CI ganha a **fase 5.9**:
+  os rigs AMD/Intel/NVIDIA de mentira vestem o jogo pelo seam
+  `ELITE_SYSROOT` e provam ativação, restauração exata, idempotência e
+  a ausência de erro com nós opcionais ausentes. **A rodada do dump de
+  3h50** (a sessão real RX 7600 + Ryzen 5 5600): o botão de rede ganha
+  o **CABO de verdade** (o direito alterna o MEIO ATIVO — o verbo
+  `Ethernet{on}` novo no fio veste `networkctl down/up` pela regra
+  polkit manage-links de era que JÁ esperava por ele; o dump provou o
+  dono preso no cabo morto segurando a rota padrão), o
+  **DefaultLimitNOFILE=65536:2097152** veste nos gerenciadores de
+  sistema E de usuário (belt + migração — os segfaults de fd do
+  Discord 3×/steamwebhelper/Firefox do `ulimit -Sn=2048` morrem no
+  próximo login), o **SMU da RDNA3 ganha o juízo de eco** (o MODE1 do
+  dump às 10:45:25 é o reset de SUSPEND — 'OOM killer disabled' na
+  entrada do sono; a mitigação é o `veste_no`: o sysfs só ouve quando
+  o valor DIFERE, a rajada high↔auto para de acordar o firmware), o
+  **debloat ganha flock + re-checagem** (os 6 `pacman -Rns`
+  duplicados das 12:02:36/58 — dois workers de transações coladas; o
+  inotify-tools sai dos fósseis do dump: é depends= desde a F16.2, a
+  lista casa com o worker), o **guard da dock lê o exit status** (o
+  single-instance que sai 0 limpo aposenta em silêncio — o falso
+  'firefox.desktop morreu sem mapear' com o firefox focado), o
+  **items-changed da barra ganha coalescedor** (a rajada de 4–6
+  re-afirmações vira UM gesto) e a **higiene do juiz**: o craft-audit
+  sem verbo é pedido de ajuda (rc 0 — o 'indisponível' do
+  colecionador era o contrato torto) e o craft-dump prova o ulimit
+  vivo + o censo de coredumps — 148→149 NO MESMO COMMIT (lei E41).
+
 - **1.0-148 (F28 · A CONSOLIDAÇÃO do dossiê-unificado — a gramática de
   centralização de verdade, o juiz `labwc-actions`, a fronteira da
   transação, a dock consciente de mesa, o modo jogo estritamente manual,

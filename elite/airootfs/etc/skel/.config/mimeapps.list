@@ -25,8 +25,12 @@ video/mp4=mpv.desktop
 video/x-matroska=mpv.desktop
 audio/mpeg=mpv.desktop
 audio/flac=mpv.desktop
-# v2.8.0 — archives abrem no xarchiver (o 7zip é o backend; os verbos
-# "Criar pacote…"/"Extrair aqui" do Thunar vêm do thunar-archive-plugin)
+# v2.8.0 → F29 (1.0-149) — O EXTRATOR PADRÃO COMPLETO: TODO tipo de
+# arquivo abre no xarchiver (o CLI por trás: 7zip/unzip/unrar/tar/xz/
+# zstd/gzip/bzip2 — o depends= da dose entrega o conjunto inteiro; os
+# verbos "Criar pacote…"/"Extrair aqui" do Thunar vêm do
+# thunar-archive-plugin; a migração F29 veste o MESMO mapa nos rigs
+# vivos — o handler próprio do dono é sempre respeitado)
 application/zip=xarchiver.desktop
 application/x-7z-compressed=xarchiver.desktop
 application/x-compressed-tar=xarchiver.desktop
@@ -37,6 +41,10 @@ application/gzip=xarchiver.desktop
 application/x-tar=xarchiver.desktop
 application/vnd.rar=xarchiver.desktop
 application/x-rar-compressed=xarchiver.desktop
+# F29 — os formatos SOLTOS (.bz2/.xz/.zst): o duplo-clique abre direto
+application/x-bzip=xarchiver.desktop
+application/x-xz=xarchiver.desktop
+application/zstd=xarchiver.desktop
 # E40 — terminal programático (spec xdg-terminal-exec): qualquer app que
 # peça "um terminal" (handler x-scheme-handler/terminal) resolve para o
 # foot da Elite — mesmo mecanismo que o Thunar/xdg usariam; sem esta

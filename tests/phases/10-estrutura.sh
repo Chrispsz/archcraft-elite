@@ -42,6 +42,16 @@ file_has "elite-core: o quadro tem teto (FRAME_MAX)" "crates/elite-core/src/ipc.
 for bin in elite-dose elite-clean craft-wake-guard craft-lock craft-game craft-shot craft-idle craft-appimage craft-display craft-rollback elite-post-upgrade elite-install-stage elite-tune elite-update elite-secureboot; do
     file_exists "bin da casa: $bin presente" "elite/airootfs/usr/local/bin/$bin"
 done
+# F29 T9 — A SUÍTE DE SIMULAÇÃO DA CASA: o elite-simula-e-dump novo
+# (bus sem açoque, janelas fechadas, estado do dono restaurado)
+file_exists "bin F29: a suíte elite-simula-e-dump presente" "elite/airootfs/usr/local/bin/elite-simula-e-dump"
+# F29 R2 — O AFINADOR DE FLATPAKS: o bin e as units --user na
+# /usr/lib/systemd/user (o padrão F22: o PACOTE entrega — o skel de era
+# não viajava aos rigs; o gufw/elite-gufw MORRERAM na curadoria da F29)
+file_exists "bin F29: o afinador elite-flatpak-tuner presente" "elite/airootfs/usr/local/bin/elite-flatpak-tuner"
+file_exists "units F29: a unit .path do afinador na /usr/lib (o inotify dos galpões de exportação)" "elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.path"
+file_exists "units F29: a unit .service do afinador na /usr/lib (a passada idempotente)" "elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.service"
+file_exists "units F29: o enable GLOBAL pelo default.target.wants da /usr/lib (todo userd sobe sozinho)" "elite/airootfs/usr/lib/systemd/user/default.target.wants/elite-flatpak-tuner.path"
 # a família RUST OBRIGATÓRIA no molde (a fundação 2.0 no pacote):
 file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs; do'
 file_has "mold: a telemetria v2 compila (craft-dump-rs)" ".ci/build.sh" '-p craft-dump-rs'
@@ -50,7 +60,7 @@ file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-
 # binário do elite-daemon, o argv0 decide a porta — um symlink, zero
 # arquivo duplicado viajando)
 file_has "mold: o elo craft-doctor nasce symlink do elite-daemon" ".ci/build.sh" 'ln -sfn elite-daemon "${pkgdir}/usr/local/bin/craft-doctor"'
-file_has "mold E195: as ferramentas + o juiz + a telemetria v2 instalam com o nome da casa (o craft-net saiu na T2, o craft-snap na T3)" ".ci/build.sh" 'for b in craft-update craft-clean craft-help craft-pick craft-dump craft-audit; do'
+file_has "mold E195→F29: as ferramentas + o juiz + o OSD + a telemetria v2 instalam com o nome da casa (o craft-osd entra na T5)" ".ci/build.sh" 'for b in craft-update craft-clean craft-help craft-pick craft-dump craft-audit craft-osd; do'
 # 2.0 Fase 2 — O C DO TOPLEVEL MORREU: nenhuma fonte vendada, nenhum pacote
 file_hasnt "mold: o C do toplevel não volta (a fonte vendada morreu)" ".ci/build.sh" 'craft-toplevel.c'
 file_absent "vendor: o C de 3 gerações saiu do repo" "vendor/craft-toplevel.c"

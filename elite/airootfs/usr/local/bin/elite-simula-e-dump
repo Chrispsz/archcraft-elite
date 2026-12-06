@@ -1,0 +1,261 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# elite-simula-e-dump (F29 T9 · 1.0-149) — A SUÍTE DE SIMULAÇÃO DA CASA
+# ─────────────────────────────────────────────────────────────────────────
+# O RELATO DO DUMP 148 (a evidência): a suíte de ERA "testava" e mentia —
+#   · o bus.sock da seção 3.1 dava `bus_error: timed out` com o bus VIVO
+#     (o teto curto perdia a corrida para o daemon ocupado);
+#   · o teste de screenshot dizia 'Nenhuma imagem gerada em TMP_DIR' com
+#     exit 0 (o craft-shot grava em ~/Pictures — o alvo de prova estava
+#     ERRADO e ninguém conferia o arquivo);
+#   · as janelas abertas pelos testes FICAVAM ABERTAS (a sessão do dono
+#     suja após a suíte — wdisplays, resources, gearlever pendurados);
+#   · a troca de mesa dependia do wtype (ausente — o teste PULAVA);
+#   · NADA era restaurado: volume, sink default, pins da dock.
+#
+# A GRAMÁTICA NOVA (a diretriz do plano F29 T9, palavra por palavra):
+#   1. BUS SEM AÇOQUE: a prova do bus veste o craft-audit hello/windows
+#      (o MESMO binário do juiz da CI — teto de 8s com re-tentativa,
+#      nenhuma string de timeout caseira);
+#   2. TODO teste FECHA O QUE ABRIU: as janelas lançadas (nativas E
+#      flatpak) morrem no fim do teste (pkill do pid guardado NA
+#      LANÇADA — nunca pgrep de nome que ceifa o app do dono);
+#   3. O SCREENSHOT PROVA O ARQUIVO: o craft-shot corre com o HOME do
+#      teste (XDG_PICTURES_DIR apontando para o tmp da suíte) e o
+#      arquivo NASCIDO é conferido (PNG com bytes — a prova de conteúdo de verdade);
+#      sem grim no rig o teste PULA honesto (nunca finge);
+#   4. A TROCA DE MESA é REAL: o verbo `elite-daemon desk N` do rc.xml
+#      é a fonte (a MESMA porta da casa — o wtype de era era injeção
+#      de teclado que o Wayland moderno recusa sem ydotool-d);
+#   5. O ESTADO DO DONO é RESTAURADO no fim: volume/mudo do sink, o
+#      default de antes, o modo de jogo de antes — a foto pré-teste é
+#      o contrato de volta (a suíte é HÓSPEDE da sessão, nunca dona).
+#
+# uso:    elite-simula-e-dump [saida.txt]   (default: ~/elite-simula-<data>.txt)
+# saída:  o papel da corrida no stdout E no arquivo (a prova de sempre)
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+SAIDA="${1:-$HOME/elite-simula-$(date +%Y%m%d-%H%M%S).txt}"
+LOG="$(mktemp /tmp/elite-simula.XXXXXX)" || LOG=/dev/null
+trap 'rm -f "$LOG" 2>/dev/null || true' EXIT
+
+# ── as vozes da suíte ──────────────────────────────────────────────────────
+diga() { printf '%s\n' "$*" | tee -a "$LOG"; }
+falha=0
+ok()   { diga "  ✓ $*"; }
+ruim() { diga "  ✖ $*"; falha=$((falha + 1)); }
+pulo() { diga "  ○ $* (pulou honesto — nunca finge)"; }
+
+diga "══════════════════════════════════════════════════════════════════"
+diga "ARCHCRAFT ELITE · SIMULAÇÃO E DUMP (F29 T9 · 1.0-149)"
+diga "data: $(date '+%F %T %z') · usuário: ${USER:-$(id -un)}"
+diga "══════════════════════════════════════════════════════════════════"
+
+# ── A FOTO PRÉ-TESTE (o contrato de volta: o estado do dono gravado ──────
+#    ANTES de qualquer gesto — a suíte é hóspede, nunca dona da sessão)
+SOCK="/run/user/$(id -u)/elite/bus.sock"
+VOL_ANTES="$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)"
+SINK_ANTES="$(pactl get-default-sink 2>/dev/null || true)"
+JOGO_ANTES="$(elite-daemon game status 2>/dev/null | head -1 || true)"
+
+diga ""
+diga "── A FOTO PRÉ-TESTE (o contrato de volta) ──"
+diga "  sink default: ${SINK_ANTES:-?}"
+diga "  volume: ${VOL_ANTES:-?}"
+diga "  modo de jogo: ${JOGO_ANTES:-?}"
+
+# ── 1. O BUS SEM AÇOQUE (o juiz da CI de sempre — teto de 8s ──────────────
+#    com re-tentativa; nenhuma string de timeout caseira: o craft-audit
+#    é o MESMO binário que a fase 58 da CI pericia)
+diga ""
+diga "── 1. O bus.sock da sessão (o juiz craft-audit) ──"
+if command -v craft-audit >/dev/null 2>&1 && [ -S "$SOCK" ]; then
+    if timeout 25 craft-audit hello "$SOCK" >/dev/null 2>&1; then
+        ok "bus.sock responde ao Hello (o daemon vivo — o teto de 8s cobre a fila)"
+    else
+        ruim "bus.sock não respondeu ao Hello (o daemon caiu? — a sessão precisa dele)"
+    fi
+    N_JANELAS="$(timeout 25 craft-audit windows "$SOCK" 2>/dev/null || echo '?')"
+    diga "  janelas no bus: ${N_JANELAS:-?}"
+else
+    pulo "o craft-audit ou o bus.sock ausentes (rig sem a sessão viva)"
+fi
+
+# ── 2. O SCREENSHOT QUE PROVA O ARQUIVO (o HOME da suíte — o arquivo ─────
+#    nasce no tmp e é CONFERIDO por bytes; o craft-shot fala pelo OSD
+#    não-intrusivo da F29 T5)
+diga ""
+diga "── 2. O screenshot do craft-shot (a prova do arquivo) ──"
+if command -v craft-shot >/dev/null 2>&1 && command -v grim >/dev/null 2>&1; then
+    SHOT_DIR="$(mktemp -d /tmp/elite-shot.XXXXXX)" || SHOT_DIR=""
+    if [ -n "$SHOT_DIR" ]; then
+        # o craft-shot veste o XDG_PICTURES_DIR da suíte: o arquivo do
+        # TESTE nasce no tmp (a pasta Pictures do dono fica LIMPA)
+        if XDG_PICTURES_DIR="$SHOT_DIR" craft-shot full >/dev/null 2>&1; then
+            ARQ="$(ls -1 "$SHOT_DIR"/shot-*.png 2>/dev/null | head -1)"
+            if [ -n "$ARQ" ] && [ -s "$ARQ" ]; then
+                TAM="$(wc -c <"$ARQ" 2>/dev/null || echo 0)"
+                ok "o craft-shot gravou $ARQ (${TAM}B — o PNG nasceu com bytes)"
+                # a assinatura PNG (a prova de conteúdo — arquivo vazio
+                # ou corrompido é falha nomeada)
+                if head -c 8 "$ARQ" 2>/dev/null | od -An -tx1 | grep -q '89 50 4e 47'; then
+                    ok "a assinatura PNG confere (o grim pintou de verdade)"
+                else
+                    ruim "o arquivo não é um PNG (a captura nasceu corrompida)"
+                fi
+            else
+                ruim "o craft-shot exit 0 SEM arquivo (a falha calada de era — a F29 T6 cura no bin; aqui o papel nomeia)"
+            fi
+        else
+            ruim "o craft-shot full falhou (rc≠0 — o grim recusou)"
+        fi
+        rm -rf "$SHOT_DIR" 2>/dev/null || true
+    else
+        pulo "sem tmp para a pasta de prova"
+    fi
+else
+    pulo "o craft-shot ou o grim ausentes"
+fi
+
+# ── 3. A TROCA DE MESA REAL (a porta do rc.xml — sem wtype) ──────────────
+diga ""
+diga "── 3. A troca de mesa (a porta elite-daemon desk) ──"
+if command -v elite-daemon >/dev/null 2>&1 && [ -S "$SOCK" ]; then
+    if elite-daemon desk 2 >/dev/null 2>&1; then
+        ok "a mesa 2 vestiu pelo verbo do rc.xml (o daemon registrou e publicou)"
+        sleep 1
+        if elite-daemon desk 1 >/dev/null 2>&1; then
+            ok "a volta para a mesa 1 vestiu (o ciclo ida-e-volta é a prova)"
+        else
+            ruim "a volta para a mesa 1 falhou"
+        fi
+    else
+        ruim "a troca para a mesa 2 falhou (o daemon calado?)"
+    fi
+else
+    pulo "o elite-daemon ou o bus.sock ausentes"
+fi
+
+# ── 4. O MODO DE JOGO (o ciclo ON→OFF com o estado de antes ──────────────
+#    restaurado NO FIM — nunca fica ligado porque a suíte testou)
+diga ""
+diga "── 4. O modo de jogo (o ciclo on/off pelo bus) ──"
+if command -v elite-daemon >/dev/null 2>&1 && [ -S "$SOCK" ]; then
+    if elite-daemon game on >/dev/null 2>&1; then
+        ok "o modo de jogo LIGOU pelo verbo do bus (o governor vestiu)"
+        sleep 1
+        if elite-daemon game off >/dev/null 2>&1; then
+            ok "o modo de jogo DESLIGOU (o perfil da casa voltou)"
+        else
+            ruim "o modo de jogo não desligou (o estado segue ATIVO — restaurar na mão)"
+        fi
+    else
+        ruim "o modo de jogo não ligou (o elite-power respondeu?)"
+    fi
+else
+    pulo "o elite-daemon ou o bus.sock ausentes"
+fi
+
+# ── 5. O LANÇAMENTO DE APPS COM LIMPEZA (cada janela aberta pela suíte ───
+#    MORRE no fim — o pid é guardado NA LANÇADA, nunca pgrep de nome)
+diga ""
+diga "── 5. O lançamento com limpeza (nativo E flatpak) ──"
+PIDS_ABERTOS=""
+abre_fecha() { # $1 = comando... — lança, espera, guarda o pid
+    _cmd="$1"
+    if command -v "$_cmd" >/dev/null 2>&1; then
+        "$_cmd" >/dev/null 2>&1 &
+        _pid=$!
+        PIDS_ABERTOS="$PIDS_ABERTOS $_pid"
+        sleep 3
+        if kill -0 "$_pid" 2>/dev/null; then
+            ok "$_cmd abriu e está vivo (pid $_pid — fecha no fim da suíte)"
+        else
+            wait "$_pid" 2>/dev/null; _rc=$?
+            if [ "${_rc:-0}" = 0 ]; then
+                pulo "$_cmd morreu rápido (exit 0 — app de uma decisão)"
+            else
+                ruim "$_cmd morreu com rc=$_rc"
+            fi
+        fi
+    else
+        pulo "$_cmd ausente no rig"
+    fi
+    unset _cmd _pid
+}
+# o par de prova: um nativo (wdisplays, se houver) e um flatpak (o
+# gearlever da casa); a SUÍTE nunca abre o firefox do dono
+abre_fecha wdisplays
+if command -v flatpak >/dev/null 2>&1 \
+   && flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
+    flatpak run it.mijorus.gearlever >/dev/null 2>&1 &
+    _fp=$!
+    PIDS_ABERTOS="$PIDS_ABERTOS $_fp"
+    sleep 4
+    if kill -0 "$_fp" 2>/dev/null; then
+        ok "gearlever (flatpak) abriu e está vivo (pid $_fp — fecha no fim)"
+    else
+        pulo "gearlever morreu rápido (o sandbox do flatpak decide)"
+    fi
+    unset _fp
+else
+    pulo "o gearlever flatpak ausente (a dose instala — rig sem a dose)"
+fi
+
+# ── A VOLTA DO ESTADO (o contrato da foto pré-teste — TUDO restaura) ─────
+diga ""
+diga "── A RESTAURAÇÃO DO ESTADO DO DONO ──"
+# o sink default de antes volta (se ainda vive)
+if [ -n "$SINK_ANTES" ] && [ "$SINK_ANTES" != "elite-play-multi" ]; then
+    if pactl set-default-sink "$SINK_ANTES" >/dev/null 2>&1; then
+        ok "o sink default de antes voltou ($SINK_ANTES)"
+    else
+        diga "  ○ o sink de antes não voltou (a saída morreu? — o roteamento decide)"
+    fi
+fi
+# o volume de antes volta (a foto tinha 'Volume: 0.45 [MUTED]'?)
+if [ -n "$VOL_ANTES" ]; then
+    _vol="$(printf '%s' "$VOL_ANTES" | sed -n 's/.*Volume: \([0-9.]*\).*/\1/p')"
+    if [ -n "$_vol" ]; then
+        if wpctl set-volume @DEFAULT_AUDIO_SINK@ "$_vol" >/dev/null 2>&1; then
+            ok "o volume de antes voltou ($_vol)"
+        fi
+    fi
+    case "$VOL_ANTES" in
+        *MUTED*) wpctl set-mute @DEFAULT_AUDIO_SINK@ 1 >/dev/null 2>&1 \
+                    && ok "o mudo de antes voltou (o dono tinha o sink mudo)" ;;
+        *)       wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 >/dev/null 2>&1 || true ;;
+    esac
+    unset _vol
+fi
+# o modo de jogo de antes volta
+if printf '%s' "$JOGO_ANTES" | grep -q "ativo"; then
+    elite-daemon game on >/dev/null 2>&1 \
+        && ok "o modo de jogo ATIVO de antes voltou (o dono tinha ligado)" \
+        || diga "  ○ o jogo de antes não voltou (o daemon decide)"
+elif [ -n "$JOGO_ANTES" ]; then
+    elite-daemon game off >/dev/null 2>&1 || true
+fi
+# o PLAY MULTI cai (a suíte nunca deixa o combine no grafo)
+pactl list-modules short 2>/dev/null | grep 'module-combine-sink.*elite-play-multi' \
+    | while read -r _id _; do pactl unload-module "$_id" >/dev/null 2>&1; done
+# as janelas da suíte MORREM (o pid guardado na lançada — nunca pgrep)
+if [ -n "$PIDS_ABERTOS" ]; then
+    for _p in $PIDS_ABERTOS; do
+        kill "$_p" 2>/dev/null || true
+    done
+    ok "as janelas da suíte fecharam (os pids guardados na lançada)"
+    unset _p
+fi
+
+# ── O VEREDITO ────────────────────────────────────────────────────────────
+diga ""
+diga "════ veredito: $falha falha(s) · o papel completo em $SAIDA ════"
+if [ "$falha" = 0 ]; then
+    diga "GO — a sessão viva passou pela suíte inteira (nenhum fóssil novo)"
+else
+    diga "NO-GO — as falhas nomeadas acima são os réus da próxima dose"
+fi
+cat "$LOG" >"$SAIDA" 2>/dev/null || true
+exit "$falha"

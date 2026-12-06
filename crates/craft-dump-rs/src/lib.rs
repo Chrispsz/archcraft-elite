@@ -302,6 +302,7 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
             sink_name: Some("HB200".into()),
             analog_preferred: an,
             sink_bluetooth: bt,
+            play_multi: false,
         };
         // A FOTO DO DUMP-121: 'saída HB200 (61 · analógica prioritária)'
         // — o fone BT com o rótulo do fio; agora o rádio veste o NOME
@@ -358,7 +359,9 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
         );
         // A TRAVA L-1 em carne: os ADOTADOS da packages.add VIVA JAMAIS
         // são marcados — nem instalados eles entram na lista de réus
-        for adotado in ["firefox", "iwgtk", "gufw", "resources", "gparted"] {
+        // F29 — o xarchiver é ADOTADO de volta (extrador padrão);
+        // o gufw/ufw SAÍRAM dos adotados (saíram da dose)
+        for adotado in ["firefox", "iwgtk", "xarchiver", "resources", "gparted"] {
             assert!(
                 !RESIDUAIS_ESPERADOS.contains(&adotado),
                 "o adotado {adotado} não é residual (a trava L-1 no papel)"
@@ -367,6 +370,50 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
         // o chão limpo devolve vazio
         assert!(residuais_instalados("bash\nfirefox\nzsh\n").is_empty());
         assert!(residuais_instalados("").is_empty());
+    }
+
+    // ── F29 (1.0-149) — o jogo sem contradição e os vendors do chão ──
+
+    #[test]
+    fn f29_os_vendors_do_chao_pelo_id_pci_e_vendor_id() {
+        // a varredura multi-hardware: o id PCI fala, o nome do modelo cala
+        assert_eq!(vendor_gpu_amigavel("0x1002"), Some("AMD"));
+        assert_eq!(vendor_gpu_amigavel("0x8086"), Some("Intel"));
+        assert_eq!(vendor_gpu_amigavel("0x10de"), Some("NVIDIA"));
+        assert_eq!(vendor_gpu_amigavel("0x1234"), None, "vendor desconhecido é nomeado como tal — nunca chutado");
+        assert_eq!(vendor_cpu_amigavel("vendor_id\t: AuthenticAMD\n"), Some("AMD"));
+        assert_eq!(vendor_cpu_amigavel("vendor\t: GenuineIntel\n"), Some("Intel"));
+        assert_eq!(vendor_cpu_amigavel("vendor_id\t: ARM\n"), Some("outro"));
+        assert_eq!(vendor_cpu_amigavel(""), None);
+    }
+
+    #[test]
+    fn f29_os_knobs_do_snapshot_da_casa() {
+        // o papel da casa: UMA linha por knob — os pares de versão/quando
+        // NÃO são knobs; o formato de outra casa é nomeado (vazio), nunca
+        // engolido como réu
+        let papel = "{\n\"versao\": 1,\n\"quando\": \"2026-12-06\",\n\"knobs\": {\n\"sys/devices/system/cpu/cpu0/cpufreq/scaling_governor\": \"schedutil\",\n\"proc/sys/kernel/split_lock_mitigate\": \"1\",\n\"sys/class/drm/card0/device/power_dpm_force_performance_level\": \"auto\"\n}\n}\n";
+        let knobs = knobs_do_snapshot(papel);
+        assert_eq!(knobs.len(), 3, "os knobs: {knobs:?}");
+        assert_eq!(knobs[0].0, "sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
+        assert_eq!(knobs[0].1, "schedutil");
+        assert_eq!(knobs[2].1, "auto");
+        // papel de outra gramática: silêncio honesto
+        assert!(knobs_do_snapshot("{\"a\":1}").is_empty());
+        assert!(knobs_do_snapshot("").is_empty());
+    }
+
+    #[test]
+    fn f29_o_veredito_do_jogo_casa_o_fio_com_o_sysfs() {
+        // CONFERE nas duas verdades limpas
+        assert!(veredito_fio_jogo(Some(true), true).starts_with("CONFERE"));
+        assert!(veredito_fio_jogo(Some(false), false).starts_with("CONFERE"));
+        // DIVERGE nas duas mentiras (o fio e o chão brigam)
+        assert!(veredito_fio_jogo(Some(true), false).starts_with("DIVERGE"));
+        assert!(veredito_fio_jogo(Some(false), true).starts_with("DIVERGE"));
+        // o fio calado: o papel vivo é o fantasma do crash (nomeado)
+        assert!(veredito_fio_jogo(None, true).contains("fantasma") || veredito_fio_jogo(None, true).contains("snapshot VIVO"));
+        assert!(veredito_fio_jogo(None, false).starts_with("SEM ESTADO"));
     }
 
     #[test]
@@ -680,6 +727,90 @@ pub fn home_do_uid(uid: u32, passwd: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
+// ── F29 (1.0-149) · OS VENDORS DO CHÃO + O ESTADO DO JOGO SEM MENTIRA ─────
+
+/// F29 — O VENDOR DA GPU PELO id do PCI (o /sys/class/drm/card*/device/
+/// vendor): 0x1002 AMD · 0x8086 Intel · 0x10de NVIDIA — a varredura
+/// multi-hardware do Modo de Jogo da casa fala essa língua.
+pub fn vendor_gpu_amigavel(id_pci: &str) -> Option<&'static str> {
+    match id_pci.trim() {
+        "0x1002" => Some("AMD"),
+        "0x8086" => Some("Intel"),
+        "0x10de" => Some("NVIDIA"),
+        _ => None,
+    }
+}
+
+/// F29 — O VENDOR DA CPU pela linha vendor_id do /proc/cpuinfo (a casa
+/// deteca pelo subsistema, nunca pelo nome do modelo).
+pub fn vendor_cpu_amigavel(cpuinfo: &str) -> Option<&'static str> {
+    let linha = cpuinfo
+        .lines()
+        .find(|l| l.starts_with("vendor_id") || l.starts_with("vendor"))?;
+    let valor = linha.split(':').nth(1)?.trim();
+    match valor {
+        "AuthenticAMD" => Some("AMD"),
+        "GenuineIntel" => Some("Intel"),
+        _ => Some("outro"),
+    }
+}
+
+/// F29 — OS KNOBS DO SNAPSHOT DO JOGO (o /run/elite/game-state.json da
+/// casa: UMA linha por knob no formato '"sys/...": "valor",'): devolve
+/// os pares (chave, valor) que o papel fala — o dump conta e NOMEIA o
+/// estado exato que a saída do jogo devolve (zero pares = papel morto
+/// ou de outra casa — nomeado, nunca engolido).
+pub fn knobs_do_snapshot(papel: &str) -> Vec<(String, String)> {
+    let mut pares = Vec::new();
+    for ln in papel.lines() {
+        // a gramática da casa: "sys/caminho": "valor", — os pares de
+        // "versao"/"quando" NÃO são knobs (não começam com sys/ ou proc/)
+        if !ln.starts_with('"') {
+            continue;
+        }
+        let Some((chave, resto)) = ln.trim_end_matches(',').split_once("\": ") else {
+            continue;
+        };
+        let chave = chave.trim().trim_matches('"');
+        let valor = resto.trim().trim_matches('"');
+        if (chave.starts_with("sys/") || chave.starts_with("proc/")) && !chave.is_empty() {
+            pares.push((chave.to_string(), valor.to_string()));
+        }
+    }
+    pares
+}
+
+/// F29 — O VEREDITO DO JOGO (a semântica SEM contradição entre o fio e o
+/// sysfs): o bus.sock diz ativo/inativo e o snapshot em /run/elite/game-
+/// state.json diz se o chão está vestido — CONFERE quando os dois falam
+/// a MESMA língua, DIVERGE quando o papel mente (a diretriz da frente
+/// 29: o dump não narra, PERICIA).
+pub fn veredito_fio_jogo(bus_ativo: Option<bool>, snapshot_vivo: bool) -> String {
+    match bus_ativo {
+        None => {
+            if snapshot_vivo {
+                "SEM ESTADO NO BUS · snapshot VIVO — o daemon caiu com o jogo vestido (a próxima dose devolve o chão exato)".to_string()
+            } else {
+                "SEM ESTADO NO BUS · chão limpo (o daemon não fala do jogo)".to_string()
+            }
+        }
+        Some(true) => {
+            if snapshot_vivo {
+                "CONFERE — o jogo ATIVO com o chão vestido e o snapshot vivo (a volta é exata)".to_string()
+            } else {
+                "DIVERGE — o fio diz ATIVO e o chão está SEM snapshot (o modo manual do dono — ok — ou o papel morreu no crash)".to_string()
+            }
+        }
+        Some(false) => {
+            if snapshot_vivo {
+                "DIVERGE — o fio diz INATIVO e o snapshot VIVE no /run (fantasma de crash: a próxima dose RESTAURA e mata o papel)".to_string()
+            } else {
+                "CONFERE — o jogo inativo com o chão limpo".to_string()
+            }
+        }
+    }
+}
+
 // ── F23 (1.0-143) · O JUÍZO SEMÂNTICO DO rc.xml CONTRA O labwc ───────────
 // A EVIDÊNCIA DO DUMP-141: o papel dizia 'rc.xml: VÁLIDO (juiz embutido
 // da casa)' com o labwc acenando o BANNER VERMELHO de configuração na
@@ -727,11 +858,15 @@ fn attr_da_tag(tag: &str, attr: &str) -> Option<String> {
     None
 }
 
-/// F23 — O JUÍZO SEMÂNTICO do rc.xml contra o labwc: devolve os achados
-/// CERTIFICADOS (`action:MoveRelative`, `context:Desktop`…) — vazio = o
-/// arquivo é falável PELO LABWC (sintaxe à parte, julgada pelo
-/// xml_bem_formado de sempre; o veredito de papel veste os DOIS juízes
-/// e JAMAIS diz VÁLIDO pro arquivo que o labwc recusa).
+/// F23 → F29 (1.0-149) — O JUÍZO SEMÂNTICO do rc.xml contra o labwc:
+/// devolve os achados CERTIFICADOS (`action:MoveRelative`,
+/// `context:Desktop`, `move-to:acentos`…) — vazio = o arquivo é falável
+/// PELO LABWC (sintaxe à parte, julgada pelo xml_bem_formado de sempre;
+/// o veredito de papel veste os DOIS juízes e JAMAIS diz VÁLIDO pro
+/// arquivo que o labwc recusa — ou que o labwc ACEITA e veste ao
+/// contrário do que o papel promete: o F29 nomeia o MoveTo de acento
+/// não-inteiro, que o labwc parse como 0,0 e MOVE a janela para o
+/// canto — o fóssil silencioso que o journal NUNCA acusa).
 pub fn erros_semanticos_labwc(texto: &str) -> Vec<String> {
     let mut achados: Vec<String> = Vec::new();
     let mut resto = texto;
@@ -745,6 +880,24 @@ pub fn erros_semanticos_labwc(texto: &str) -> Vec<String> {
             let achado = format!("action:{nome}");
             if !achados.contains(&achado) {
                 achados.push(achado);
+            }
+        }
+        // F29 (1.0-149) — O MoveTo DE ACENTO NÃO-INTEIRO é réu CERTIFICADO:
+        // o labwc ACEITA a ação e o parse do "center" vira 0,0 (o atoi da
+        // string não-numérica) — a regra "válida" MOVE a janela para o
+        // canto; o juiz nomeia o fóssil silencioso que o journal nunca acusa
+        if tag.starts_with("<action") && nome == "MoveTo" {
+            let x_ruim = attr_da_tag(tag, "x")
+                .map(|v| v.parse::<i64>().is_err())
+                .unwrap_or(false);
+            let y_ruim = attr_da_tag(tag, "y")
+                .map(|v| v.parse::<i64>().is_err())
+                .unwrap_or(false);
+            if x_ruim || y_ruim {
+                let achado = "move-to:acentos".to_string();
+                if !achados.contains(&achado) {
+                    achados.push(achado);
+                }
             }
         }
         if tag.starts_with("<context") && CONTEXTOS_ERA_LABWC.contains(&nome.as_str()) {
@@ -1071,7 +1224,7 @@ pub fn veredito_fio_audio(
 /// RECUSADO inteiro "could not satisfy dependencies" e os 10 fósseis
 /// seguiam no chão em toda dose; o par NÃO é fóssil, é a REDE DE
 /// SEGURANÇA do greeter documentada no 10-elite-wayland.conf).
-pub const RESIDUAIS_ESPERADOS: [&str; 29] = [
+pub const RESIDUAIS_ESPERADOS: [&str; 30] = [
     "waybar",
     "udiskie",
     "networkmanager",
@@ -1080,7 +1233,14 @@ pub const RESIDUAIS_ESPERADOS: [&str; 29] = [
     "brave-origin",
     "connman",
     "connman-gtk",
-    "xarchiver",
+    // F29 (1.0-149) — O FIREWALL E O GERENCIADOR GNOME viram fósseis
+    // esperados (saíram da dose: o par de rede-que-filtra pela curadoria
+    // — sob demanda como a impressão; o gerenciador de arquivos de
+    // GNOME pela troca de coroa do extrador — o gerenciador LEVE da
+    // casa é depends= da dose agora e SAIU daqui)
+    "gufw",
+    "ufw",
+    "file-roller",
     "wpa_supplicant",
     "python-pywal",
     // F5 (1.0-124) — A LINHA DE IMPRESSÃO/SCANNER na migração: saiu da
@@ -1108,7 +1268,11 @@ pub const RESIDUAIS_ESPERADOS: [&str; 29] = [
     "jasper",
     "pv",
     "tcpdump",
-    "inotify-tools",
+    // F29 (1.0-149) — o vigia de snapshots SAIU daqui (a evidência do
+    // dump de 3h50: o papel marcava fóssil o que o worker NUNCA ceifa —
+    // o inotify-tools é depends= DURA da dose desde a F16.2 (o
+    // inotifywait do grub-btrfsd); a lista daqui é a MESMA do worker
+    // ou é mentira — a fonte única é a lei)
     "mesa-utils",
     "vulkan-tools",
 ];
@@ -1519,7 +1683,7 @@ mod tests_fase2 {
                         srv.send_to(id, &BusMsg::Audio(elite_core::AudioState {
                             sink_volume: 40, sink_muted: false, source_muted: false, source_volume: 55,
                             sink_name: Some("Starship/Matisse".into()), analog_preferred: true,
-                            sink_bluetooth: false,
+                            sink_bluetooth: false, play_multi: false,
                         }));
                     }
                     Incoming::Req { cliente, req_id, .. } => {
@@ -1968,5 +2132,37 @@ mod tests_f23 {
         // o rc de migtação pode trazer aspas simples — o juiz lê IGUAL
         let rc = "<a><action name='ToggleDock' /></a>";
         assert_eq!(erros_semanticos_labwc(rc), vec!["action:ToggleDock".to_string()]);
+    }
+
+    #[test]
+    fn f29_o_moveto_de_acento_nao_inteiro_e_reu_silencioso() {
+        // a regressão da 1.0-148: o labwc ACEITA o MoveTo x="center"
+        // (nenhum 'Invalid action' no journal) e o parse vira 0,0 — a
+        // regra "válida" MOVE a janela para o canto; o juiz nomeia
+        let f28 = r#"<labwc_config><windowRules>
+<windowRule identifier="gparted"><action name="MoveTo" x="center" y="center" /></windowRule>
+</windowRules></labwc_config>"#;
+        assert_eq!(
+            erros_semanticos_labwc(f28),
+            vec!["move-to:acentos".to_string()],
+            "o acento não-inteiro é o fóssil silencioso"
+        );
+        // a gramática de verdade (F29): INTEIROS EM PIXELS — limpa
+        let f29 = r#"<labwc_config><windowRules>
+<windowRule identifier="gparted"><action name="MoveTo" x="520" y="320" /></windowRule>
+</windowRules></labwc_config>"#;
+        assert!(erros_semanticos_labwc(f29).is_empty(), "pixels inteiros vestem");
+        // um acento só ruim já basta (o x="center" sozinho também vira 0)
+        let so_x = r#"<a><action name="MoveTo" x="center" /></a>"#;
+        assert_eq!(
+            erros_semanticos_labwc(so_x),
+            vec!["move-to:acentos".to_string()]
+        );
+        // aspas simples toleradas no acento ruim também
+        let simples = "<a><action name='MoveTo' x='center' y='center' /></a>";
+        assert_eq!(
+            erros_semanticos_labwc(simples),
+            vec!["move-to:acentos".to_string()]
+        );
     }
 }

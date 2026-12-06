@@ -89,11 +89,23 @@ transacao_pacman_viva() {
     return 0
 }
 
-# F28-J — A PORTA DA CI: a migração mora numa FUNÇÃO reutilizável — a
-#      dose veste com /home e o portão de uid ≥1000; o modo `juiz-f28`
-#      veste com ELITE_JUIZ_HOME e o portão ABERTO (o rig de mentira da
-#      suíte nasce com o dono que o container der — o juízo é do PAPEL,
-#      não do passwd)
+# F28-J → F29-J (1.0-149) — A PORTA DA CI: a migração mora numa FUNÇÃO
+#      reutilizável — a dose veste com /home e o portão de uid ≥1000; o
+#      modo `juiz-f28`/`juiz-f29` veste com ELITE_JUIZ_HOME e o portão
+#      ABERTO (o rig de mentira da suíte nasce com o dono que o
+#      container der — o juízo é do PAPEL, não do passwd)
+# F29-a (1.0-149) — A SEGUNDA VÁCUA DO FÓSSIL: a migração F28 trocou
+#      Center/MoveToCenter por MoveTo x="center" — o dump da 1.0-148
+#      provou que o MoveTo de acento NÃO-INTEIRO é pior que o fóssil
+#      de sempre: o labwc ACEITA (zero 'Invalid action') e o parse de
+#      "center" vira 0,0 — a regra "válida" MOVE a utilitária para o
+#      canto. A F29-a ARRANCA as linhas windowRule inteiras que só
+#      existiam para centralizar (a `<placement><policy>center</policy>`
+#      do rc.xml da casa v1.2+ veste TODO toplevel novo — a regra por
+#      app é a exceção morta); o MoveTo de PIXELS do DONO não é tocado
+#      (só morre a linha com acento não-inteiro). Backup datado,
+#      escrita atômica, DOIS juízes e reconfigure: a mesma gramática
+#      da F28-a de sempre.
 f28_migra_rc() {
     # $1 = raiz das homes (/home na dose; o rig de mentira no juiz)
     # $2 = juiz? (vazio = dose: portão de uid veste)
@@ -160,10 +172,300 @@ for _f28_h1 in "$_f28_raiz"/*; do
             tlog "F28: rc.xml do uid ${_f28_uid1:-juiz} — a migração falhou (o backup permanece; o rice de sempre cobre o marcado)"
         fi
     fi
+    # ── F29-a (1.0-149) — A ARRANCADA DO FÓSSIL SILENCIOSO ──────────────
+    # o MoveTo x="center" (da migração F28 ou do mestre F28): o labwc
+    # ACEITA a ação e o atoi da string vira 0,0 — a linha inteira da
+    # windowRule que só centralizava é a EXCEÇÃO MORTA (o placement
+    # center do rc.xml da casa veste TODO toplevel); a linha morre
+    # INTEIRA (a regra sem o MoveTo centralizador não tem ofício), o
+    # MoveTo de PIXELS do dono NUNCA é tocado (o juiz confere o acento
+    # não-inteiro antes de cada linha morrer). A mesma gramática de
+    # sempre: backup datado, tmp no MESMO dir, chown/chmod --reference,
+    # sync -f, mv -f rename, os DOIS juízes, restore na falha.
+    if grep -qE '<action name="MoveTo" x="center" y="center" */?>' "$_f28_rc" 2>/dev/null; then
+        _f29_bak="${_f28_rc}.bak-elite-f29-$_f28_carimbo"
+        [ -f "$_f29_bak" ] || cp -p "$_f28_rc" "$_f29_bak" 2>/dev/null || true
+        _f29_tmp="$(mktemp "${_f28_rc%/*}/.elite-f29.XXXXXX" 2>/dev/null || true)"
+        _f29_vestiu=0
+        if [ -n "$_f29_tmp" ]; then
+            # o awk casa a LINHA INTEIRA da windowRule cujo corpo veste
+            # o MoveTo centralizador (x="center" E/OU y="center"); a
+            # windowRule do dono com MoveTo de pixels nunca casa (o
+            # acento não-inteiro é a assinatura do fóssil, não a dele).
+            # F29-R — O `[ >]` É O JUÍZO: o `<windowRules>` PLURAL
+            # prefixa `<windowRule` — ogrep solto de era ATE a abertura
+            # do bloco junto com a primeira regra fóssil (o papel saía
+            # XML quebrado, o juiz rejeitava e o backup do fóssil
+            # voltava; a CI nomeou o réu), o acento do COLETIVO nunca
+            # mais morre com o singular
+            if awk '
+                {
+                    _linha = $0
+                    # descobre o corpo da windowRule: acumula até fechar
+                    if (_linha ~ /<windowRule[ >]/ && _linha !~ /<\/windowRule[ >]/) {
+                        _acum = _linha
+                        while ((getline _mais) > 0) {
+                            _acum = _acum "\n" _mais
+                            if (_mais ~ /<\/windowRule[ >]/) break
+                        }
+                        _linha = _acum
+                    }
+                    if (_linha ~ /<windowRule[ >]/ \
+                        && _linha ~ /<action name="MoveTo"[^>]*x="center"/) next
+                    if (_linha ~ /<windowRule[ >]/ \
+                        && _linha ~ /<action name="MoveTo"[^>]*y="center"/) next
+                    print _linha
+                }
+            ' "$_f28_rc" >"$_f29_tmp" 2>/dev/null \
+               && [ -s "$_f29_tmp" ] \
+               && ! grep -qE '<action name="MoveTo" x="center" y="center" */?>' "$_f29_tmp" 2>/dev/null; then
+                chown --reference="$_f28_rc" "$_f29_tmp" 2>/dev/null || true
+                chmod --reference="$_f28_rc" "$_f29_tmp" 2>/dev/null || true
+                sync -f "$_f29_tmp" 2>/dev/null || sync 2>/dev/null || true
+                mv -f "$_f29_tmp" "$_f28_rc" 2>/dev/null && _f29_vestiu=1
+            fi
+            [ -f "$_f29_tmp" ] && rm -f "$_f29_tmp" 2>/dev/null || true
+        fi
+        if [ "$_f29_vestiu" = 1 ]; then
+            _f29_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_f28_rc" >/dev/null 2>&1 || _f29_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_f28_rc" >/dev/null 2>&1 || _f29_ok=0
+            fi
+            if [ "$_f29_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
+                craft-audit labwc-actions "$_f28_rc" >/dev/null 2>&1 || _f29_ok=0
+            fi
+            if [ "$_f29_ok" = 1 ]; then
+                tlog "F29: rc.xml do uid $_f28_uid1 — a windowRule do MoveTo x=center arrancada (o placement center da casa veste todo toplevel; backup .bak-elite-f29-$_f28_carimbo; escrita atômica; validado no papel)"
+                if pgrep -u "$_f28_uid1" -x labwc >/dev/null 2>&1; then
+                    runuser -u "#$_f28_uid1" -- env XDG_RUNTIME_DIR="/run/user/$_f28_uid1" labwc --reconfigure >/dev/null 2>&1 || true
+                fi
+            else
+                tlog "F29: rc.xml do uid $_f28_uid1 — o papel renovado FALHOU na validação (o backup restaura; o caso fica nomeado para a próxima dose)"
+                [ -f "$_f29_bak" ] && cp -p "$_f29_bak" "$_f28_rc" 2>/dev/null || true
+            fi
+        else
+            tlog "F29: rc.xml do uid ${_f28_uid1:-juiz} — a arrancada falhou (o backup permanece; o juiz labwc-actions da dose nomeia o fóssil)"
+        fi
+    fi
 done
 unset _f28_h1 _f28_rc _f28_uid1 _f28_bak _f28_tmp _f28_vestiu _f28_ok _f28_carimbo _f28_raiz _f28_juiz
+unset _f29_bak _f29_tmp _f29_vestiu _f29_ok 2>/dev/null || true
 }
 
+
+# ── F29 (1.0-149) — A DOSE DA FRENTE 29 (o modus operandi multi-hardware):
+#      a migração do MODO DE JOGO UNIVERSAL, do AFINADOR DE FLATPAKS, da
+#      CURADORIA DE PACOTES e do EXTRATOR PADRÃO — tudo idempotente, tudo
+#      com VOZ no papel, nada sobrescreve a mão do dono. Chamada pelo
+#      corpo da dose E pela porta juiz-f29-dose da CI (o rig de mentira
+#      pericia o gamemode.ini, o mimeapps, as units do tuner e a ceifa
+#      do gufw em carne).
+f29_dose() {
+    # F29-R (1.0-149) — O SEAM DO RIG: o ELITE_SYSROOT do elite-power veste
+    # a dose também — a CI prova a dose num galpão de mentira SEM unshare
+    # (o container do Canal recusa o mount --bind sem CAP_SYS_ADMIN: a
+    # dose de era morria CALADA no rig e a suíte só viaja o pulo; o
+    # chão de verdade é quem o seam fala). Produção segue nos caminhos
+    # de sempre: o R vazio é o / de sempre.
+    _f29_r="${ELITE_SYSROOT:-}"
+    # ── F29-b · A CEIFA DO GUFW/ufW (a curadoria: o par saiu da dose) ──
+    _f29_rm=""
+    for _f29_f in "$_f29_r/usr/local/bin/elite-gufw" \
+                  "$_f29_r/usr/local/share/applications/gufw.desktop" \
+                  "$_f29_r/etc/ufw/ufw.conf"; do
+        [ -e "$_f29_f" ] || continue
+        rm -f "$_f29_f" 2>/dev/null && _f29_rm="$_f29_rm $_f29_f"
+    done
+    rmdir "$_f29_r/etc/ufw" 2>/dev/null || true
+    # o wants de era nunca acorda o ufw.service de novo (o PACOTE sai pelo
+    # debloat do elite-post-transaction — réu novo da whitelist F29)
+    if [ -e "$_f29_r/etc/systemd/system/multi-user.target.wants/ufw.service" ]; then
+        rm -f "$_f29_r/etc/systemd/system/multi-user.target.wants/ufw.service" 2>/dev/null || true
+        tlog "F29-b: ufw.service SAIU dos wants (o firewall gerenciado é sob demanda — a curadoria)"
+    fi
+    [ -n "$_f29_rm" ] && tlog "F29-b: os fósseis do gufw saíram do chão ($_f29_rm — o debloat despeja o pacote na transação)"
+    unset _f29_f _f29_rm
+
+    # ── F29-b2 · O TETO DE ARQUIVOS ABERTOS DA SESSÃO (a evidência do
+    #      dump de 3h50: ulimit -Sn=2048 — o kernel segfaultou Discord
+    #      3×, steamwebhelper 1× e Firefox Isolated 1× em sessão longa;
+    #      o DefaultLimitNOFILE=65536:2097152 veste o gerenciador de
+    #      SISTEMA e o de USUÁRIO, absent-only de sempre: o drop-in do
+    #      dono é dele — veste no próximo login) ────────────────────────
+    if [ -f "$_f29_r/usr/local/share/elite/limits/50-elite-nofile.conf" ]; then
+        _f29_nof_vestiu=0
+        for _f29_dest in "$_f29_r/etc/systemd/system.conf.d/50-elite-nofile.conf" \
+                         "$_f29_r/etc/systemd/user.conf.d/50-elite-nofile.conf"; do
+            [ -f "$_f29_dest" ] && continue # o dono vestiu o próprio — intocado
+            mkdir -p "${_f29_dest%/*}" 2>/dev/null || continue
+            if install -m644 "$_f29_r/usr/local/share/elite/limits/50-elite-nofile.conf" "$_f29_dest" 2>/dev/null; then
+                _f29_nof_vestiu=$((_f29_nof_vestiu + 1))
+            fi
+        done
+        [ "$_f29_nof_vestiu" -gt 0 ] && tlog "F29-b2: o DefaultLimitNOFILE=65536:2097152 vestiu nos gerenciadores de sistema E usuário ($_f29_nof_vestiu drop-in(s) — os segfaults de fd do Discord/steamwebhelper/Firefox morrem no PRÓXIMO login)"
+    fi
+    unset _f29_dest _f29_nof_vestiu
+
+    # ── F29-c · O GAMEMODE DE PACOTE VESTE (o grupo do dono + o ini) ──
+    # o usuário no grupo gamemode (o renice do gamemoded pede o grupo em
+    # distros com systemd ProtectProc — a via canônica da wiki Arch); no
+    # rig de mentira o grupo vive no /etc do galpão (o getent de era lia
+    # só o chão real — o seam fala onde o papel mora)
+    _f29_grp=0
+    if [ -n "$_f29_r" ]; then
+        grep -q '^gamemode:' "$_f29_r/etc/group" 2>/dev/null && _f29_grp=1
+    elif getent group gamemode >/dev/null 2>&1; then
+        _f29_grp=1
+    fi
+    if [ "$_f29_grp" = 1 ]; then
+        for _f29_h in "$_f29_r"/home/*; do
+            [ -d "$_f29_h" ] || continue
+            _f29_uid="$(stat -c %u "$_f29_h" 2>/dev/null || echo 0)"
+            case "$_f29_uid" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_f29_uid" -ge 1000 ] || continue
+            if [ -n "$_f29_r" ]; then
+                # o rig: o dono mora no /etc do galpão (o %U de era lia o
+                # chão real — uid sem nome real virava número nu e o
+                # usermod/sed nunca vestiam)
+                _f29_user="$(awk -F: -v u="$_f29_uid" '$3==u{print $1; exit}' "$_f29_r/etc/passwd" 2>/dev/null)"
+            else
+                _f29_user="$(stat -c %U "$_f29_h" 2>/dev/null || true)"
+            fi
+            [ -n "$_f29_user" ] || continue
+            if [ -n "$_f29_r" ]; then
+                # o rig: o grupo mora no PAPEL do galpão (o usermod de
+                # era só falava com o chão real — a dose de mentira
+                # nunca vestia; a prova da CI exige o papel)
+                if grep -q "^gamemode:[^:]*:[0-9]*:.*\b${_f29_user}\b" "$_f29_r/etc/group" 2>/dev/null; then
+                    continue # já veste — o eco é silêncio
+                fi
+                # o papel do galpão: a lista VAZIA veste o primeiro
+                # membro; a lista povoada recebe a vírgula (dois seds
+                # pelo juízo do formato — o `t` de era pulava a limpeza
+                # do marcador e o papel ficava com o lixo no nome)
+                _f29_grp_vestiu=0
+                if sed -i "s/^gamemode:\([^:]*\):\([0-9]*\):$/gamemode:\1:\2:${_f29_user}/" "$_f29_r/etc/group" 2>/dev/null; then
+                    grep -q "^gamemode:[^:]*:[0-9]*:.*\b${_f29_user}\b" "$_f29_r/etc/group" 2>/dev/null && _f29_grp_vestiu=1
+                fi
+                if [ "$_f29_grp_vestiu" = 0 ]; then
+                    sed -i "s/^gamemode:\([^:]*\):\([0-9]*\):\([^:].*\)$/gamemode:\1:\2:\3,${_f29_user}/" "$_f29_r/etc/group" 2>/dev/null \
+                        && grep -q "^gamemode:[^:]*:[0-9]*:.*\b${_f29_user}\b" "$_f29_r/etc/group" 2>/dev/null && _f29_grp_vestiu=1
+                fi
+                [ "$_f29_grp_vestiu" = 1 ] \
+                    && tlog "F29-c: $_f29_user entrou no grupo gamemode (o renice=10 do gamemoded veste no próximo login)" \
+                    || true
+            else
+                if id -nG "$_f29_user" 2>/dev/null | tr ' ' '\n' | grep -qx gamemode; then
+                    continue # já veste — o eco é silêncio
+                fi
+                if usermod -aG gamemode "$_f29_user" 2>/dev/null; then
+                    tlog "F29-c: $_f29_user entrou no grupo gamemode (o renice=10 do gamemoded veste no próximo login)"
+                fi
+            fi
+        done
+        unset _f29_h _f29_uid _f29_user
+    else
+        tlog "F29-c: o grupo gamemode ausente (o pacote veste na transação — a próxima dose completa o grupo)"
+    fi
+    # o /etc/gamemode.ini (renice=10 · ioprio=0 · inhibit_screensaver=1 —
+    # a diretriz F29): a chave que JÁ VIVE segue INTACTA (a mão do dono é
+    # dele — a dose só veste o que falta)
+    _f29_gi="$_f29_r/etc/gamemode.ini"
+    if [ ! -f "$_f29_gi" ]; then
+        printf '%s\n' \
+            '# gamemode.ini — provisionado pelo archcraft-elite (F29 · 1.0-149)' \
+            '# a dose NUNCA sobrescreve chave existente: edite à vontade' \
+            '[general]' \
+            'renice=10' \
+            'ioprio=0' \
+            'inhibit_screensaver=1' > "$_f29_gi" 2>/dev/null \
+            && tlog "F29-c: /etc/gamemode.ini provisionado (renice=10 · ioprio=0 · inhibit_screensaver=1 — o prioridade dos jogos de pacote)"
+    else
+        _f29_gi_n=0
+        for _f29_par in renice=10 ioprio=0 inhibit_screensaver=1; do
+            _f29_k="${_f29_par%%=*}"
+            if awk -v k="$_f29_k" 'BEGIN{sec=""} /^\[/{sec=$0} sec=="[general]" && index($0, k "=")==1{ok=1} END{exit ok?0:1}' "$_f29_gi" 2>/dev/null; then
+                continue # a chave vive — a mão do dono (ou a dose de era) é dona
+            fi
+            if grep -q '^\[general\]' "$_f29_gi" 2>/dev/null; then
+                sed -i "/^\[general\]/a $_f29_par" "$_f29_gi" 2>/dev/null && _f29_gi_n=$((_f29_gi_n + 1))
+            else
+                printf '\n[general]\n%s\n' "$_f29_par" >> "$_f29_gi" 2>/dev/null && _f29_gi_n=$((_f29_gi_n + 1))
+            fi
+        done
+        [ "$_f29_gi_n" -gt 0 ] && tlog "F29-c: o /etc/gamemode.ini ganhou as chaves que faltavam ($_f29_gi_n — as existentes seguem INTACTAS)"
+    fi
+    unset _f29_gi _f29_gi_n _f29_par _f29_k
+
+    # ── F29-d · O EXTRATOR PADRÃO NO MIMEAPPS DOS RIGS VIVOS (o
+    #      xarchiver casa com TODO tipo de arquivo — o skel já nasce
+    #      certo; o rig vivo ganha as chaves que faltam) ────────────────
+    for _f29_h in "$_f29_r"/home/*; do
+        [ -d "$_f29_h" ] || continue
+        _f29_uid="$(stat -c %u "$_f29_h" 2>/dev/null || echo 0)"
+        case "$_f29_uid" in ''|0|*[!0-9]*) continue ;; esac
+        [ "$_f29_uid" -ge 1000 ] || continue
+        _f29_m="$_f29_h/.config/mimeapps.list"
+        [ -d "${_f29_m%/*}" ] || continue
+        if [ ! -f "$_f29_m" ]; then
+            printf '[Default Applications]\n' > "$_f29_m" 2>/dev/null || continue
+        fi
+        _f29_mn=0
+        for _f29_t in application/zip application/x-7z-compressed \
+                application/x-compressed-tar application/x-xz-compressed-tar \
+                application/x-zstd-compressed-tar application/x-bzip-compressed-tar \
+                application/gzip application/x-tar application/vnd.rar \
+                application/x-rar-compressed application/x-bzip application/x-xz \
+                application/zstd; do
+            _f29_cur="$(grep "^$_f29_t=" "$_f29_m" 2>/dev/null | tail -n1 | cut -d= -f2-)"
+            case "$_f29_cur" in
+                # veste o que falta e RE-VESTE o handler de era que saiu
+                # da dose (o file-roller); o xarchiver.desktop já vestido
+                # é NO-OP (a idempotência de sempre) e a escolha PRÓPRIA
+                # do dono é respeitada (parou de ser handler da casa? o
+                # dono mandou — ninguém toca)
+                ""|org.gnome.FileRoller.desktop)
+                    sed -i "\%${_f29_t}=%d" "$_f29_m" 2>/dev/null || true
+                    printf '%s=xarchiver.desktop\n' "$_f29_t" >> "$_f29_m" 2>/dev/null \
+                        && _f29_mn=$((_f29_mn + 1)) || true
+                    ;;
+            esac
+        done
+        if [ "$_f29_mn" -gt 0 ]; then
+            chown "$_f29_uid" "$_f29_m" 2>/dev/null || true
+            tlog "F29-d: o mimeapps do uid $_f29_uid vestiu o xarchiver em $_f29_mn tipo(s) (o file-roller de era é a única vítima — a escolha própria do dono segue)"
+        fi
+    done
+    unset _f29_h _f29_uid _f29_m _f29_mn _f29_t _f29_cur
+
+    # ── F29-e · O AFINADOR DE FLATPAKS ACORDA (as units --user moram na
+    #      /usr/lib/systemd/user DO PACOTE com o wants do default.target:
+    #      o enable é GLOBAL — todo userd do sistema sobe o .path
+    #      sozinho, SEM cópia por usuário (o skel de era NÃO viajava aos
+    #      rigs — a lição E70.1: o /etc/skel do rig é da época da
+    #      instalação; a /usr/lib é a única casa que o pacote entrega);
+    #      aqui só a PASSADA única da dose por dono vivo) ────────────────
+    if [ -e "$_f29_r/usr/lib/systemd/user/elite-flatpak-tuner.path" ]; then
+        for _f29_h in "$_f29_r"/home/*; do
+            [ -d "$_f29_h" ] || continue
+            _f29_uid="$(stat -c %u "$_f29_h" 2>/dev/null || echo 0)"
+            case "$_f29_uid" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_f29_uid" -ge 1000 ] || continue
+            # a passada única da dose (o runuser do dono — o --show é o
+            # juiz, o que já veste não re-veste; o userd dele acorda o
+            # .path sozinho no próximo login pelo wants da /usr/lib)
+            if command -v flatpak >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1 \
+               && [ -x "$_f29_r/usr/local/bin/elite-flatpak-tuner" ]; then
+                runuser -u "#$_f29_uid" -- "$_f29_r/usr/local/bin/elite-flatpak-tuner" >/dev/null 2>&1 \
+                    && tlog "F29-e: a passada do elite-flatpak-tuner vestiu no uid $_f29_uid (base global + perfil gaming — idempotente pelo --show; o .path global acorda na próxima instalação)" || true
+            fi
+        done
+        unset _f29_h _f29_uid
+    fi
+    unset _f29_r _f29_grp _f29_grp_vestiu
+}
 
 # ── F22 (1.0-142) — O RECOMEÇO DO TRIO NA SESSÃO VIVA (a diretriz ──────
 #      literal do dono: atualizar o pacote recarrega barra e dock em
@@ -262,9 +564,17 @@ fi
 #      papel DEPOIS (MoveTo vestido, backup datado presente, idempotência
 #      da segunda passada, nenhum tmp órfão no chão). A saída é o tlog de
 #      sempre — o contrato mora no arquivo, não no stdout.
-if [ "${1:-}" = "juiz-f28" ]; then
+if [ "${1:-}" = "juiz-f28" ] || [ "${1:-}" = "juiz-f29" ]; then
     f28_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
-    tlog "post-upgrade juiz-f28: concluído (a migração F28-a correu no rig de mentira — a suíte pericia o papel)"
+    tlog "post-upgrade ${1}: concluído (as migrações F28-a + F29-a correram no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# F29 (1.0-149) — O MODO `juiz-f29-dose` (a porta da CI para a DOSE da
+# frente 29 em rig de mentira: o gamemode.ini, o mimeapps, as units do
+# afinador e a ceifa do gufw vestem no papel — a suíte pericia DEPOIS)
+if [ "${1:-}" = "juiz-f29-dose" ]; then
+    f29_dose
+    tlog "post-upgrade juiz-f29-dose: concluído (a dose F29 correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -3278,7 +3588,10 @@ unset _ofan _alvo
 #      DONO, nunca pelo pkexec nu que perde a tela; o override da casa com o
 #      roteador vence o .desktop do pacote na frente do XDG_DATA_DIRS) ─────
 if command -v sed >/dev/null 2>&1; then
-    for _app in gparted ventoygui gsmartcontrol partitionmanager timeshift-launcher; do
+    # F29 T3 — O VENTOY PELO id REAL do .desktop do pacote (ventoy.desktop,
+    # o Exec aponta o ventoygui — a dupla cobre os dois nomes; o id manda
+    # no alvo, o BIN da linha Exec é o ventoygui de sempre)
+    for _app in gparted ventoy ventoygui gsmartcontrol partitionmanager timeshift-launcher; do
         _orig="/usr/share/applications/$_app.desktop"
         _alvo="/usr/local/share/applications/$_app.desktop"
         [ -f "$_orig" ] || continue
@@ -3289,8 +3602,10 @@ if command -v sed >/dev/null 2>&1; then
         # chama o WRAPPER timeshift-launcher, que pkexeca o timeshift-gtk;
         # o roteador da casa abre o timeshift-gtk DIRETO — o pkexec do
         # craft-root-gui já é o elevador, o wrapper duplo morre)
+        # F29 T3 — o id 'ventoy' aponta o BIN ventoygui
         _bin="$_app"
         [ "$_app" = "timeshift-launcher" ] && _bin="timeshift-gtk"
+        [ "$_app" = "ventoy" ] && _bin="ventoygui"
         if sed "s|^Exec=.*|Exec=/usr/local/bin/craft-root-gui ${_bin} %f|" "$_orig" > "$_alvo" 2>/dev/null \
            && grep -q 'craft-root-gui' "$_alvo" 2>/dev/null; then
             tlog "root-gui E194: $_app.desktop roteado pelo craft-root-gui (a GUI root abre na sessão do dono)"
@@ -3937,6 +4252,10 @@ if command -v flatpak >/dev/null 2>&1; then
     done
     unset _f27_h3 _f27_uid3
 fi
+
+# ── F29 (1.0-149) — A DOSE DA FRENTE 29 (o jogo universal, o afinador
+#      de Flatpaks, a curadoria do gufw e o extrator padrão — idempotente)
+f29_dose
 
 # ── F22-f (1.0-142) → F28-b (1.0-148) — O RECOMEÇO DO TRIO (a ÚLTIMA
 #      porta da dose: as migrações vestiram, as units já estão no disco

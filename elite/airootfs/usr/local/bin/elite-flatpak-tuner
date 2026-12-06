@@ -1,0 +1,148 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-flatpak-tuner (F29 · 1.0-149) — O AFINADOR
+# AUTOMÁTICO DE FLATPAKS MULTI-HARDWARE: os overrides idempotentes que
+# todo Flatpak da casa veste no nascer, na instalação e na atualização.
+# ───────────────────────────────────────────────────────────────────────────
+# A DIRETRIZ DA FRENTE 29 (o tuner de Flatpaks da casa):
+#
+#   · A BASE GLOBAL para TODOS os Flatpaks (system E user):
+#     --env=MESA_SHADER_CACHE_MAX_SIZE=12G — o cache de shaders da Mesa
+#     cresce sem teto no prefixo de cada app; 12G é a folga que o jogo
+#     AAA pede sem comer o disco do dono;
+#
+#   · O PERFIL GAMING (Categories=~Game no .desktop exportado OU a lista
+#     curada da casa): --talk-name=com.feralinteractive.GameMode (o jogo
+#     DENTRO do sandbox pede o GameMode — o ouvidor F29 do daemon veste
+#     a pilha), --device=input (o controller/joystick fala com o jogo);
+#     com GPU AMD (0x1002) no chão: --env=AMD_VULKAN_ICD=RADV (o RADV
+#     nativo, não o Vulkan da PRO); para os validados Wayland puro
+#     (org.vinegarhq.Sober): --env=SDL_VIDEODRIVER=wayland — SEM forçar
+#     nos launchers mistos X11/Wine (Steam/Lutris/Heroic);
+#
+#   · A IDEMPOTÊNCIA é a lei: TODO override é conferido ANTES pelo
+#     `flatpak override <--user|--system> --show` — o que já veste NÃO
+#     re-veste (a atualização de um Flatpak nunca renasce a dose inteira,
+#     o --show é o juiz de sempre);
+#
+#   · AS DUAS PORTAS: o systemd --user (elite-flatpak-tuner.path acorda
+#     no .desktop novo dos DOIS galpões de exportação) e o
+#     elite-post-upgrade (a dose da F29 chama UMA passada no boot novo).
+#
+# O CONTRATO: roda como o DONO (as units user e o post-upgrade via
+# runuser); rc 0 sempre (best-effort honesto — o flatpak ausente é
+# silêncio, a falha de um app não mata a passada dos outros).
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+command -v flatpak >/dev/null 2>&1 || {
+    echo "elite-flatpak-tuner: flatpak ausente — nada a vestir (honesto no papel)" >&2
+    exit 0
+}
+
+# a base global de sempre
+CACHE_ENV="MESA_SHADER_CACHE_MAX_SIZE=12G"
+# o perfil gaming: a chave D-Bus do GameMode da Feral + o input do dono
+GAMEMODE_TALK="com.feralinteractive.GameMode"
+
+# a lista curada da casa (os launchers/players que o Categories do
+# .desktop às vezes não entrega — a curadoria nomeia os jogos de verdade)
+CURADOS="org.vinegarhq.Sober com.hypixel.HytaleLauncher com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris org.prismlauncher.PrismLauncher org.libretro.RetroArch"
+
+# os validados Wayland puro (SEM forçar nos launchers mistos X11/Wine)
+WAYLAND_PURO="org.vinegarhq.Sober"
+
+# ── a GPU AMD no chão (a varredura por vendor de sempre — sem chute) ───────
+amdgpu_presente() {
+    for v in /sys/class/drm/card*/device/vendor; do
+        [ -r "$v" ] || continue
+        [ "$(cat "$v" 2>/dev/null)" = "0x1002" ] && return 0
+    done
+    return 1
+}
+
+# ── o juiz da idempotência: o override JÁ veste no papel do --show? ────────
+# $1 = canal (--user|--system) · $2 = app (vazio = o global) · $3 = a prova
+ja_veste() {
+    _canal="$1"; _app="$2"; _prova="$3"
+    if [ -z "$_app" ]; then
+        flatpak override "$_canal" --show 2>/dev/null | grep -qF -- "$_prova"
+    else
+        flatpak override "$_canal" --show "$_app" 2>/dev/null | grep -qF -- "$_prova"
+    fi
+}
+
+# ── A BASE GLOBAL do canal (uma passada, idempotente) ──────────────────────
+veste_base() {
+    _canal="$1"
+    if ja_veste "$_canal" "" "MESA_SHADER_CACHE_MAX_SIZE"; then
+        return 0
+    fi
+    if flatpak override "$_canal" --env="$CACHE_ENV" >/dev/null 2>&1; then
+        echo "elite-flatpak-tuner: base global vestida ($CACHE_ENV no canal $_canal — o cache de shaders da Mesa tem teto)" >&2
+    else
+        echo "elite-flatpak-tuner: a base global do canal $_canal não vestiu (best-effort — o papel segue)" >&2
+    fi
+}
+
+# ── O PERFIL GAMING do app (só o que falta — o --show é o juiz) ────────────
+veste_gaming() {
+    _canal="$1"; _app="$2"
+    _vestiu=0
+    # a fala com o GameMode (o ouvidor F29 do daemon acorda no pedido)
+    if ! ja_veste "$_canal" "$_app" "$GAMEMODE_TALK"; then
+        flatpak override "$_canal" "$_app" --talk-name="$GAMEMODE_TALK" >/dev/null 2>&1 && _vestiu=$((_vestiu + 1))
+    fi
+    # o input do dono (controller/joystick)
+    if ! ja_veste "$_canal" "$_app" "devices=input"; then
+        flatpak override "$_canal" "$_app" --device=input >/dev/null 2>&1 && _vestiu=$((_vestiu + 1))
+    fi
+    # a AMD no chão veste o RADV nativo
+    if amdgpu_presente && ! ja_veste "$_canal" "$_app" "AMD_VULKAN_ICD=RADV"; then
+        flatpak override "$_canal" "$_app" --env=AMD_VULKAN_ICD=RADV >/dev/null 2>&1 && _vestiu=$((_vestiu + 1))
+    fi
+    # o Wayland puro dos validados (Sober) — SEM forçar os mistos
+    case " $WAYLAND_PURO " in
+        *" $_app "*)
+            if ! ja_veste "$_canal" "$_app" "SDL_VIDEODRIVER=wayland"; then
+                flatpak override "$_canal" "$_app" --env=SDL_VIDEODRIVER=wayland >/dev/null 2>&1 && _vestiu=$((_vestiu + 1))
+            fi
+            ;;
+    esac
+    [ "$_vestiu" -gt 0 ] && {
+        echo "elite-flatpak-tuner: o perfil gaming vestiu em $_app ($_vestiu override(s) no canal $_canal — GameMode/input$(amdgpu_presente && printf ' · RADV' )$(case " $WAYLAND_PURO " in *" $_app "*) printf ' · Wayland puro';; esac))" >&2
+    }
+    return 0
+}
+
+# ── O APP É GAMING? (o Categories do .desktop exportado OU a curadoria) ────
+eh_gaming() {
+    _id="$1"; _desktop="$2"
+    case " $CURADOS " in
+        *" $_id "*) return 0 ;;
+    esac
+    [ -r "$_desktop" ] || return 1
+    grep -q '^Categories=.*Game' "$_desktop" 2>/dev/null
+}
+
+# ── A VARREDURA DOS DOIS CANAIS ─────────────────────────────────────────────
+# o galpão de exportação de cada canal (o .desktop exportado é a voz do
+# app instalado — o tuner acorda no inotify dele pelo .path da casa)
+veste_canal() {
+    _canal="$1"; _galpao="$2"
+    veste_base "$_canal"
+    [ -d "$_galpao" ] || return 0
+    for _desktop in "$_galpao"/*.desktop; do
+        [ -r "$_desktop" ] || continue
+        _id="$(basename "$_desktop" .desktop)"
+        [ -n "$_id" ] || continue
+        if eh_gaming "$_id" "$_desktop"; then
+            veste_gaming "$_canal" "$_id"
+        fi
+    done
+}
+
+veste_canal --user "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share/applications"
+veste_canal --system "/var/lib/flatpak/exports/share/applications"
+
+exit 0

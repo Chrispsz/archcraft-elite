@@ -527,16 +527,43 @@ pub fn tooltip_bateria(cap: u8, carregando: bool) -> String {
 /// F24 (1.0-144) — O ALVO DO DIREITO É SEMPRE O RÁDIO Wi-Fi (função
 /// PURA, a porta dos testes): a diretriz da missão separa os gestos —
 /// o SCROLL alterna APENAS qual meio é EXIBIDO (nunca toca no
-/// adaptador), o DIREITO alterna O RÁDIO DE VERDADE (Powered do iwd
-/// pelo D-Bus: o LED da placa apaga, a associação paralela morre — o
-/// dono no cabo opera limpo). O alvo nasce do `Powered` REAL lido do
-/// quadro: `Some(true)` = ligado → o verbo DESLIGA; `Some(false)` ou
-/// `None` (desligado ou calado) → LIGA (o pedido do dono acorda o que
-/// dorme — o silêncio nunca bloqueia o gesto). O alvo de era (a
-/// interface ATIVA: derrubar o CABO com `networkctl down`) saiu com o
-/// gesto de era — o fio físico se desliga na tomada.
+/// adaptador), o DIREITO alterna O MEIO ATIVO DE VERDADE (o Powered
+/// do iwd pelo D-Bus: o LED da placa apaga, a associação paralela
+/// morre — o dono no cabo opera limpo). O alvo nasce do `Powered`
+/// REAL lido do quadro: `Some(true)` = ligado → o verbo DESLIGA;
+/// `Some(false)` ou `None` (desligado ou calado) → LIGA (o pedido do
+/// dono acorda o que dorme — o silêncio nunca bloqueia o gesto).
 pub fn alvo_radio(radio: Option<bool>) -> bool {
     !radio.unwrap_or(false)
+}
+
+/// F29 (1.0-149) — A AÇÃO DO DIREITO DO BOTÃO DE REDE (o toggle do
+/// MEIO ATIVO: o dump de 3h50 provou na carne — a internet caía NO
+/// CABO e a interface ethernet SEGURAVA a rota padrão; o direito de
+/// era só falava com o rádio e o dono ficava PRESO no fio morto).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AcaoMeio {
+    /// o CABO pelo verbo novo do daemon (networkctl down/up — o polkit
+    /// 50-elite-network autoriza o wheel sem senha)
+    Ethernet(bool),
+    /// o RÁDIO Wi-Fi de sempre (Powered do iwd pelo D-Bus)
+    Radio(bool),
+}
+
+/// F29 — O JUÍZO PURO DO MEIO ATIVO (a porta dos testes): o cabo VIVO
+/// → solta o link (a rota cai com ele — o Wi-Fi assume na hora); o
+/// Wi-Fi vivo → o toggle do rádio de sempre; OFFLINE → o meio
+/// PREFERIDO do net-mode religando (o cabo pelo networkctl up, o rádio
+/// pelo Powered=true — o pedido do dono acorda o que dorme).
+pub fn alvo_meio(rede: EstadoRede, preferido: NetMode, radio: Option<bool>) -> AcaoMeio {
+    match rede {
+        EstadoRede::Cabo => AcaoMeio::Ethernet(false),
+        EstadoRede::Wifi => AcaoMeio::Radio(alvo_radio(radio)),
+        EstadoRede::Desligado => match preferido {
+            NetMode::Cabo => AcaoMeio::Ethernet(true),
+            NetMode::Wifi => AcaoMeio::Radio(true),
+        },
+    }
 }
 
 // ── O JSON MÍNIMO da família (game) ──────────────────────
@@ -805,6 +832,44 @@ mod tests {
         assert!(!alvo_radio(Some(true)), "rádio ligado → o verbo DESLIGA");
         assert!(alvo_radio(Some(false)), "rádio desligado → o verbo LIGA");
         assert!(alvo_radio(None), "calado (sem foto) → o verbo LIGA");
+    }
+
+    #[test]
+    fn f29_o_direito_da_rede_alveja_o_meio_ativo() {
+        // F29 — o dump de 3h50 provou: o cabo VIVO segurando a rota
+        // com a internet caída — o DIREITO solta o LINK (o Wi-Fi
+        // assume na hora); o Wi-Fi vivo segue o toggle do rádio; o
+        // offline religa o MEIO PREFERIDO do net-mode
+        assert_eq!(
+            alvo_meio(EstadoRede::Cabo, NetMode::Cabo, Some(true)),
+            AcaoMeio::Ethernet(false),
+            "cabo vivo → solta o link (a rota cai com ele)"
+        );
+        assert_eq!(
+            alvo_meio(EstadoRede::Cabo, NetMode::Wifi, None),
+            AcaoMeio::Ethernet(false),
+            "cabo vivo → o meio preferido não muda o verbo (quem manda é o estado REAL)"
+        );
+        assert_eq!(
+            alvo_meio(EstadoRede::Wifi, NetMode::Cabo, Some(true)),
+            AcaoMeio::Radio(false),
+            "Wi-Fi vivo com rádio aceso → desliga o rádio de sempre"
+        );
+        assert_eq!(
+            alvo_meio(EstadoRede::Wifi, NetMode::Wifi, Some(false)),
+            AcaoMeio::Radio(true),
+            "Wi-Fi 'vivo' com rádio apagado (fotografia velha) → LIGA o rádio"
+        );
+        assert_eq!(
+            alvo_meio(EstadoRede::Desligado, NetMode::Cabo, Some(false)),
+            AcaoMeio::Ethernet(true),
+            "offline preferindo cabo → o networkctl up devolve o fio"
+        );
+        assert_eq!(
+            alvo_meio(EstadoRede::Desligado, NetMode::Wifi, None),
+            AcaoMeio::Radio(true),
+            "offline preferindo Wi-Fi → acorda o rádio (o silêncio nunca bloqueia o gesto)"
+        );
     }
 
     #[test]
@@ -1181,7 +1246,7 @@ mod tests {
         // os caracteres especiais do Pango cruzam crus e INTEIROS até o
         // limite (o escape é o gesto da UI — glib::markup_escape_text)
         let especial = "Tom & Jerry <3AC/DC> 🎮🔥 — çãéõ";
-        let t = trunca_pilula(&especial, LARGURA_PILULA);
+        let t = trunca_pilula(especial, LARGURA_PILULA);
         assert_eq!(t, especial, "o texto curto cruza inteiro");
         assert!(t.contains('&') && t.contains('<') && t.contains('>'));
         // um título longo com acentos: o corte nunca parte um char

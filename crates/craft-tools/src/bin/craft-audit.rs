@@ -48,7 +48,10 @@ fn uso() -> String {
   menu-xcheck <menu.xml> <rc.xml>
                            TODO ShowMenu aponta para <menu id> definido
   labwc-actions <rc.xml>   TODO <action name> veste o léxico do labwc
-                           (Center/MoveToCenter = 'Invalid action' — F28)"
+                           (Center/MoveToCenter = 'Invalid action' — F28)
+  desktop-resolve <airootfs> <bindir> <packages.add>
+                           TODO .desktop visível: Exec/TryExec bin real
+                           e Icon resolvendo (a lição do gearlever — F29)"
         .to_string()
 }
 
@@ -58,8 +61,13 @@ fn main() {
         return;
     }
     let Some(verbo) = args.first().map(String::as_str) else {
-        eprintln!("{}", uso());
-        std::process::exit(2);
+        // F29 (1.0-149) — ZERO argumentos é PEDIDO DE AJUDA (a lei E90
+        // veste o eco: a chamada nua do dump de 3h50 voltava 'usage'
+        // no stderr com rc 2 e o colecionador jurava 'indisponível' —
+        // o juiz estava LÁ, vivo, calado por um contrato torto; agora
+        // a mão estendida responde o mapa NO STDOUT com rc 0)
+        println!("{}", uso());
+        return;
     };
     let resto: Vec<String> = args[1..].to_vec();
     let codigo = match verbo {
@@ -76,6 +84,7 @@ fn main() {
         "menu-labels" => cmd_menu_labels(&resto),
         "menu-xcheck" => cmd_menu_xcheck(&resto),
         "labwc-actions" => cmd_labwc_actions(&resto),
+        "desktop-resolve" => cmd_desktop_resolve(&resto),
         _ => {
             eprintln!("verbo desconhecido: {verbo}");
             eprintln!("{}", uso());
@@ -277,6 +286,31 @@ fn cmd_menu_xcheck(args: &[String]) -> i32 {
 // "ACTIONS=n" + CLEAN/réus · 0 limpo · 1 réu. A CI (fase 40) aponta
 // ESTE juiz para o rc.xml mestre; o elite-post-upgrade F28 valida o
 // papel renovado do rig com o MESMO juiz antes de entregar.
+// F29 (1.0-149) — O JUIZ DOS LANÇADORES .desktop da árvore (a diretiva da
+// frente 29: TODO .desktop VISÍVEL com Exec/TryExec que resolve e Icon= em
+// arquivo real): stdout "DESKTOP=n" + CLEAN/réus · 0 limpo · 1 réu. A CI
+// (fase 20 estática) aponta ESTE juiz para o airootfs da casa — o
+// lançador morto (a lição do gearlever) nunca mais viaja no pacote.
+fn cmd_desktop_resolve(args: &[String]) -> i32 {
+    if args.len() != 3 {
+        eprintln!("uso: desktop-resolve <airootfs> <bindir> <packages.add>");
+        return 2;
+    }
+    let (raiz, bindir, pkgfile) =
+        (Path::new(&args[0]), Path::new(&args[1]), Path::new(&args[2]));
+    let (total, reus) = craft_tools::audit::desktop_resolve(raiz, bindir, pkgfile);
+    println!("DESKTOP={total}");
+    if reus.is_empty() {
+        println!("CLEAN");
+        0
+    } else {
+        for r in &reus {
+            println!("{r}");
+        }
+        1
+    }
+}
+
 fn cmd_labwc_actions(args: &[String]) -> i32 {
     let Some(caminho) = args.first() else {
         eprintln!("uso: labwc-actions <rc.xml>");

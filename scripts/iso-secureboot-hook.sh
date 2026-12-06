@@ -68,7 +68,9 @@ EFIBOOTIMG="${WORK}/efiboot.img"
 #        corrompido/sem assinatura mataria o boot em TODA placa com
 #        Secure Boot de fábrica. O --lista o issuer no papel.
 _shim_issuers="$(sbverify --list "$SHIM" 2>&1 || true)"
-echo "$_shim_issuers" | grep -q 'Microsoft' \
+# o here-string é o juízo do SC2337 (o shellcheck novo do Canal nomeou a
+# corrida do grep -q sob pipefail — a entrada NÃO-PIPE veste de uma vez)
+grep -q 'Microsoft' <<<"$_shim_issuers" \
     || die "o shim pinado NÃO tem assinatura Microsoft (issuer listado: $(echo "$_shim_issuers" | tr '\n' ' ' | head -c 200)) — a mídia não bootaria com Secure Boot de fábrica"
 say "shim com assinatura Microsoft verificada (sbverify --list)"
 
@@ -124,9 +126,9 @@ say "cadeia disposta no ESP (FAT) e na ISO9660: shim → grub assinado → mmx64
 #        o comportamento do shim em caminho removível)
 _fat_ls="$(mdir -i "$EFIBOOTIMG" ::/EFI/BOOT 2>/dev/null || true)"
 for _n in BOOTX64.EFI grubx64.efi mmx64.efi elite.cer; do
-    echo "$_fat_ls" | grep -qi "$_n" || die "a FAT não lista $_n em ::/EFI/BOOT (a cadeia ficou manca)"
+    grep -qi "$_n" <<<"$_fat_ls" || die "a FAT não lista $_n em ::/EFI/BOOT (a cadeia ficou manca)"
 done
-if echo "$_fat_ls" | grep -qi 'fbx64'; then die "fbx64.efi PRESENTE na FAT — a lei da mídia removível (use_fb=0) exige a ausência dele"; fi
+if grep -qi 'fbx64' <<<"$_fat_ls"; then die "fbx64.efi PRESENTE na FAT — a lei da mídia removível (use_fb=0) exige a ausência dele"; fi
 for _n in BOOTX64.EFI grubx64.efi mmx64.efi elite.cer; do
     [ -s "${ISOFS}/EFI/BOOT/$_n" ] || die "o isofs não tem EFI/BOOT/$_n"
 done
