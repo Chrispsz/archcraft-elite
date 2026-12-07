@@ -1,23 +1,32 @@
 #!/usr/bin/env bash
-# tests/phases/45-rig-home.sh — FASE 4.5 · O JUIZ DE RECONCILIAÇÃO DA HOME (F28-J → F29-J)
+# tests/phases/45-rig-home.sh — FASE 4.5 · O JUIZ DE RECONCILIAÇÃO DA HOME (F28-J → F29-J → F30)
 # ══════════════════════════════════════════════════════════════════════════
-# A REGRA ZERO da missão 1.0-149: a migração dos rigs vivos tem de ser
-# provada ANTES do build — idempotência, backup datado, escrita atômica
-# (nenhum tmp órfão no chão) e a GRAMÁTICA de verdade no papel final.
+# A REGRA ZERO da missão: a migração dos rigs vivos tem de ser provada
+# ANTES do build — idempotência, backup datado, escrita atômica (nenhum
+# tmp órfão no chão) e a GRAMÁTICA de verdade no papel final.
 #
 # F28 (1.0-148): Center E MoveToCenter → MoveTo x="center" y="center".
 # F29 (1.0-149): o MoveTo x="center" da F28 era o FÓSSIL SILENCIOSO (o
 #   labwc ACEITA e o atoi vira 0,0) — a windowRule centralizadora
 #   inteira ARRANCA (o <placement><policy>center</policy> da casa veste
 #   TODO toplevel); o MoveTo de PIXELS do dono NUNCA é tocado.
+# F30 (1.0-150) — O JUIZ NO PATH DO RIG (a lição do no-op de produção):
+#   o craft-audit VIAJA NO PACOTE — todo rig de verdade o tem no PATH —
+#   mas o juiz de era NUNCA esteve no PATH do teste, e a migração F28-a
+#   rolava de volta NA CARA do juiz semântico (o intermediário MoveTo
+#   x=center é o fóssil da F29-a POR DESENHO): a migração inteira era
+#   NO-OP em produção desde a 1.0-148. A fase agora veste o juiz de casa
+#   NO PATH do rig de mentira — os fósseis morrem COM o juiz olhando.
 #
 # O mecanismo: a suíte planta um RIG DE MENTIRA (home falso com o rc.xml
 # fossilizado das TRÊS gerações + a regra pessoal de pixels) e convoca o
 # MODO `juiz-f29` do elite-post-upgrade — a MESMA função `f28_migra_rc`
 # da dose de produção (F28-a + F29-a), com o portão de uid aberto e o
-# papel/trava sobre $WORK. Depois, perícia forense do papel: o fóssil
-# morreu? o backup datado existe? a segunda passada é no-op? sobrou tmp?
-# o dono do arquivo preservou?
+# papel/trava sobre $WORK. O SANDBOX é raiz de verdade OU a raiz falsa do
+# userns (o posup é o binário do pacote: exige raiz na linha 54 — o
+# unshare -rm veste o juízo em qualquer ambiente). Depois, perícia
+# forense do papel: o fóssil morreu? o backup datado existe? a segunda
+# passada é no-op? sobrou tmp? o papel final casa no parser DE VERDADE?
 # ══════════════════════════════════════════════════════════════════════════
 set -uo pipefail
 source "$(dirname "$0")/../lib/core.sh"
@@ -26,18 +35,58 @@ echo "  ── FASE 4.5 · RIG DE MENTIRA — as migrações F28+F29 provadas em
 
 POSUP="$REPO/elite/airootfs/usr/local/bin/elite-post-upgrade"
 
-# o juiz precisa de raiz (o posup é o binário do pacote — corre como
-# raiz na dose de verdade; sem raiz o ambiente de prova é HONESTO em
-# pular, nunca em fingir)
-if [ "$(id -u)" != 0 ]; then
-    t_skip "rig F29: a migração do rc.xml em carne" "sem raiz no ambiente — o container da CI veste o juízo"
-    printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
-    exit 0
+# o sandbox: raiz de verdade OU o userns (o posup exige raiz — o
+# unshare -rm veste a raiz falsa; sem nenhum dos dois o pulo é honesto)
+SANDBOX=""
+if [ "$(id -u)" = 0 ]; then
+    SANDBOX="root"
+else
+    if unshare -rm true 2>/dev/null; then
+        SANDBOX="userns"
+    else
+        t_skip "rig F29: a migração do rc.xml em carne" "sem raiz e sem userns no ambiente — o container da CI veste o juízo"
+        printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
+        exit 0
+    fi
 fi
 [ -f "$POSUP" ] || { t_skip "rig F29" "elite-post-upgrade ausente"; printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"; exit 0; }
 
+# F30 — O JUIZ NO PATH: o pacote entrega o craft-audit a TODO rig — o
+# teste de era rodava a migração SEM juiz nenhum no PATH e o no-op de
+# produção era invisível. O juiz de casa (pre-buildado pela porteira)
+# veste o PATH do rig de mentira; sem juiz a fase roda do mesmo jeito
+# (a gramática do xmllint/craft-audit do posup veste o que existe) — mas
+# o CONTRATO do papel final pelo parser de verdade pula honesto.
+JUIZDIR="$WORK/juiz-bin"
+rm -rf "$JUIZDIR"; mkdir -p "$JUIZDIR"
+if [ -n "${ELITE_JUDGE:-}" ] && [ -x "$ELITE_JUDGE" ]; then
+    cp "$ELITE_JUDGE" "$JUIZDIR/craft-audit" 2>/dev/null || true
+fi
+tem_juiz=0
+[ -x "$JUIZDIR/craft-audit" ] && tem_juiz=1
+
 RIG="$WORK/rig-f29"
-mkdir -p "$RIG/home/dono/.config/labwc"
+rm -rf "$RIG"; mkdir -p "$RIG/home/dono/.config/labwc"
+
+# a corrida da migração no rig (raiz OU userns — o MESMO binário, o
+# MESMO papel; o juiz no PATH como no rig de verdade)
+migra() { # migra <home-do-rig>
+    local mhome="$1"
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" \
+            ELITE_JUIZ_HOME="$mhome" \
+            ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+            ELITE_JUIZ_LOG="$RIG/posup.log" \
+            bash "$POSUP" juiz-f29 >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" \
+            ELITE_JUIZ_HOME="$mhome" \
+            ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+            ELITE_JUIZ_LOG="$RIG/posup.log" \
+            bash "$POSUP" juiz-f29 >/dev/null 2>&1
+    fi
+}
 
 # o papel fossilizado: as TRÊS gerações (Center de era + MoveToCenter
 # da F27 + o MoveTo x=center da F28) + as regras do DONO (a pessoal e
@@ -64,12 +113,19 @@ cp -p "$RIG/home/dono/.config/labwc/rc.xml" "$RIG/rc-original.txt"
 mkdir -p "$RIG/home/dono/.config/elite"
 printf '%s\n' '# pins' 'hydra_plus.desktop' 'foot.desktop' 'firefox.desktop' >"$RIG/home/dono/.config/elite/dock-pins"
 
-env ELITE_JUIZ_HOME="$RIG/home" \
-    ELITE_JUIZ_LOCK="$RIG/posup.lock" \
-    ELITE_JUIZ_LOG="$RIG/posup.log" \
-    bash "$POSUP" juiz-f29 >/dev/null 2>&1
+migra "$RIG/home"
 
 RC_RIG="$RIG/home/dono/.config/labwc/rc.xml"
+
+# (0) F30 — O JUIZ ESTAVA OLHANDO: os fósseis morrem COM o craft-audit
+#     no PATH (a regressão capital: a migração de era era NO-OP em
+#     produção porque o juiz semântico rejeitava o intermediário da
+#     F28-a — o próprio juiz da casa no PATH do rig)
+if [ "$tem_juiz" = 1 ]; then
+    t_ok "rig F30: o juiz de casa vestiu no PATH do rig (o pacman entrega o craft-audit a TODO rig — o teste de era corria cego)"
+else
+    t_skip "rig F30: o juiz de casa no PATH do rig" "ELITE_JUDGE ausente (sem cargo no ambiente) — a migração segue julgada pelo papel"
+fi
 
 # (1) A GRAMÁTICA DE VERDADE (F29): os fósseis das TRÊS gerações morrem
 #     (a F28-a migrou Center/MoveToCenter → MoveTo x=center; a F29-a
@@ -99,6 +155,20 @@ grep -q '<action name="MoveTo" x="520" y="320" />' "$RC_RIG" 2>/dev/null \
     && t_ok "rig F29: o MoveTo de PIXELS do dono segue intocado (só o acento não-inteiro é fóssil)" \
     || t_fail "rig F29: o MoveTo de pixels do dono" "a arrancada mordeu a regra certa"
 
+# (1b) F30 — O PAPEL FINAL CASA NO PARSER DE VERDADE: toda mutação de
+#      XML da casa é provada contra um parser REAL após a escrita (o
+#      grep de era jurava o papel sem lê-lo como XML)
+xml_ok "rig F30: o papel migrado casa no parser de verdade (bem-formado DE VERDADE)" "$RC_RIG"
+if [ "$tem_juiz" = 1 ]; then
+    if "$JUIZDIR/craft-audit" labwc-actions "$RC_RIG" >/dev/null 2>&1; then
+        t_ok "rig F30: o papel migrado casa no juiz SEMÂNTICO (labwc-actions CLEAN — nenhum 'Invalid action' de produção)"
+    else
+        t_fail "rig F30: o papel final casa no juiz semântico" "$("$JUIZDIR/craft-audit" labwc-actions "$RC_RIG" 2>&1 | head -3 | tr '\n' ' ')"
+    fi
+else
+    t_skip "rig F30: o juiz semântico do papel final" "ELITE_JUDGE ausente no ambiente"
+fi
+
 # (2) o BACKUP DATADO nasceu ao lado (o da F28-a preserva o ANTES da
 #     primeira migração; o da F29-a preserva o ANTES da arrancada)
 bak_f28="$(ls "$RIG/home/dono/.config/labwc"/rc.xml.bak-elite-f28-* 2>/dev/null | head -1)"
@@ -127,10 +197,7 @@ unset _orfaos
 # (4) IDEMPOTÊNCIA: a segunda passada é NO-OP (mesma carne, os
 #     backups únicos — nada novo nasce)
 cp -p "$RC_RIG" "$RIG/rc-pos-migracao.txt"
-env ELITE_JUIZ_HOME="$RIG/home" \
-    ELITE_JUIZ_LOCK="$RIG/posup.lock" \
-    ELITE_JUIZ_LOG="$RIG/posup.log" \
-    bash "$POSUP" juiz-f29 >/dev/null 2>&1
+migra "$RIG/home"
 if cmp -s "$RIG/rc-pos-migracao.txt" "$RC_RIG"; then
     t_ok "rig F29: idempotência — a segunda passada é no-op de papel"
 else
@@ -155,6 +222,43 @@ else
     t_fail "rig F29: dock-pins intocados pela migração de rc.xml" "o papel dos pins mudou de dono"
 fi
 unset _pins_intactos
+
+# ═══ F30 — O RIG CORROMPIDO: o rc.xml TRUNCADO (o editor que morreu no
+#      meio do arquivo) com o fóssil DENTRO — o mecanismo de
+#      backup/rollback devolve o papel ÍNTEGRO byte a byte (a migração
+#      NUNCA é desculpa para perder o arquivo do dono: os juízes da casa
+#      recusam o papel quebrado e o backup fala). SEM juiz nenhum no
+#      ambiente (nem craft-audit nem xmllint) o posup não tem como
+#      recusar o papel — o pulo é honesto, nunca o veredito falso ═══
+if [ "$tem_juiz" != 1 ] && ! command -v xmllint >/dev/null 2>&1; then
+    t_skip "rig F30: o rc.xml corrompido pelo rollback" "sem juiz no ambiente (nem craft-audit nem xmllint) a recusa não é provável aqui"
+else
+    RIGC="$WORK/rig-f29-corrompido"
+    rm -rf "$RIGC"; mkdir -p "$RIGC/home/dono/.config/labwc"
+    printf '%s\n' \
+        '<?xml version="1.0" encoding="UTF-8"?>' \
+        '<labwc_config>' \
+        '  <windowRules>' \
+        '    <windowRule identifier="foot"><action name="MoveTo" x="center" y="center" /></windowRule>' \
+        '    <windowRule identifier="dono-pixels"><action name="Maximize" /></windowRule>' \
+        >"$RIGC/home/dono/.config/labwc/rc.xml" # truncado DE PROPÓSITO: sem </windowRules></labwc_config>
+    cp -p "$RIGC/home/dono/.config/labwc/rc.xml" "$RIGC/rc-corrompido-original.txt"
+    migra "$RIGC/home"
+    RCC="$RIGC/home/dono/.config/labwc/rc.xml"
+    if cmp -s "$RCC" "$RIGC/rc-corrompido-original.txt"; then
+        t_ok "rig F30: o rc.xml CORROMPIDO volta ÍNTEGRO byte a byte (o juiz recusa o papel quebrado e o backup restaura — zero perda do dono)"
+    else
+        t_fail "rig F30: o rc.xml corrompido preservado íntegro" \
+            "o papel mudou num arquivo que os juízes devolvem: $(diff "$RIGC/rc-corrompido-original.txt" "$RCC" 2>/dev/null | head -3 | tr '\n' ' ')"
+    fi
+    _orfaos_c="$(find "$RIGC/home/dono/.config/labwc" -maxdepth 1 -name '.elite-f2*.XXXXXX*' 2>/dev/null | head -2 || true)"
+    if [ -z "$_orfaos_c" ]; then
+        t_ok "rig F30: o caso corrompido não deixa tmp órfão no chão"
+    else
+        t_fail "rig F30: tmp órfão no caso corrompido" "$_orfaos_c"
+    fi
+    unset _orfaos_c
+fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

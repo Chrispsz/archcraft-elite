@@ -138,7 +138,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F29: pkgrel 149 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=149'
+file_has "build F30: pkgrel 150 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=150'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -721,7 +721,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 149 (elite-system 1.0-149 F29 — A CURA DO DUMP 148: o placement center dono da centralização com as windowRules fósseis ARRANCADAS, o ignoreFocusRequest dos navegadores, o gufw/ventoy pelo craft-root-gui com o usuário pré-elevação, o gearlever flatpak sem TryExec morto, o OSD click-through do print, o bus.sock sem timeout de prova e a suíte simula-e-dump viva — lei E41 no MESMO commit; o 148 é da F28)" "$BS" 'pkgrel=149'
+file_has "build.sh: o pkgrel da dose é 150 (elite-system 1.0-150 F30 — A RODADA DE ELEVAÇÃO DE QUALIDADE: a migração F28-a deixa de rolar de volta na cara do juiz semântico — o no-op de produção desde a 1.0-148 —, a fase 61 nasce com os contratos COMPORTAMENTAIS (meta-juiz, bordas, rajada, eco e o caos do debloat worker), o juiz veste o PATH do rig de mentira da fase 45 e os bits do index viram contrato — lei E41 no MESMO commit; o 149 é da F29)" "$BS" 'pkgrel=150'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -2752,7 +2752,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F29: o pkgrel da dose acompanha a frente (148→149 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=149'
+file_has "build F22→F30: o pkgrel da dose acompanha a frente (149→150 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=150'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2845,7 +2845,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F29: o pkgrel da dose acompanha a frente (148→149 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=149'
+file_has "build F22→F30: o pkgrel da dose acompanha a frente (149→150 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=150'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -3589,7 +3589,7 @@ file_has "posup F28: a migração cobre as DUAS lendas (Center E MoveToCenter �
 file_has "posup F28: a migração escreve ATÔMICA (mktemp no MESMO dir + mv -f rename)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mktemp "${_f28_rc%/*}/.elite-f28.XXXXXX"'
 file_has "posup F28: o fsync antes do rename (a lei da escrita atômica)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'sync -f "$_f28_tmp"'
 file_has "posup F28: o backup é DATADO (um por carimbo — idempotência de papel)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-f28-$_f28_carimbo'
-file_has "posup F28: o papel renovado valida no JUIZ SEMÂNTICO (craft-audit labwc-actions)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-audit labwc-actions'
+file_has "posup F28→F30: o papel FINAL valida no JUIZ SEMÂNTICO (craft-audit labwc-actions — a lição do no-op: o juízo semântico veste o fim da F29-a, o intermediário só o bem-formado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-audit labwc-actions'
 file_has "posup F28: a porta juiz-f28 da CI (o rig de mentira da fase 45)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-f28'
 file_has "audit F28: o juiz nativo fala o léxico (ACOES_INVALIDAS com os dois fósseis)" "crates/craft-tools/src/audit.rs" '"Center", "MoveToCenter",'
 file_has "audit F28: o verbo CLI labwc-actions existe (a CI e o posup leem o MESMO juiz)" "crates/craft-tools/src/bin/craft-audit.rs" '"labwc-actions" =>'

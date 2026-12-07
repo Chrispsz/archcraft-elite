@@ -4220,7 +4220,18 @@ pkgver=1.0
 #      unzip/unrar/tar/xz/zstd/gzip/bzip2 — o file-roller sai) e o
 #      craft-audit ganha o juiz de .desktop (Exec/TryExec/Icon) —
 #      148→149 NO MESMO COMMIT (lei E41).
-pkgrel=149
+# F30 (1.0-150) — A RODADA DE ELEVAÇÃO DE QUALIDADE: a migração F28-a
+#      deixa de rolar de volta na cara do juiz semântico (o no-op de
+#      produção desde a 1.0-148 — o intermediário MoveTo x=center é o
+#      fóssil da F29-a POR DESENHO: o juízo semântico veste o papel
+#      FINAL), o craft-audit veste o PATH do rig de mentira da fase 45
+#      (o juiz de era nunca esteve lá), a fase 61 nasce (o meta-juiz, as
+#      bordas do elite-power, a rajada do modo, o eco do veste_no e o
+#      caos do debloat worker — contratos COMPORTAMENTAIS), as bordas do
+#      IPC do núcleo (quadro len=0 e payload lixo nomeados) e os bits do
+#      index vestem contrato (units 100644 · bins 100755) —
+#      149→150 NO MESMO COMMIT (lei E41).
+pkgrel=150
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

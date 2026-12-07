@@ -87,5 +87,49 @@ else
     t_fail "E41: pkgrel da era nativa" "pkgrel='$pkgrel' (< 88)"
 fi
 
+# ── F30 — OS BITS DO INDEX (a lição E54.1 de vestir contrato): as units,
+#    drop-ins e configs da casa nascem 100644 no git index (o
+#    systemd-analyze NOMEIA o unit executável; o cp -p do build e o
+#    pacman entregam o modo nativo); os bins de shell nascem 100755. O
+#    contrato é sobre o INDEX (o disco pode divergir sem culpa — o git é
+#    a fonte que viaja) ──
+_modo_index() { # _modo_index <caminho> — devolve 100644|100755|AUSENTE
+    git ls-files -s -- "$1" 2>/dev/null | awk '{print $1; exit}'
+}
+_unidades_x=""
+for _u in \
+    elite/airootfs/usr/lib/systemd/user/elite-daemon.service \
+    elite/airootfs/usr/lib/systemd/user/craft-bar-rs.service \
+    elite/airootfs/usr/lib/systemd/user/craft-dock-rs.service \
+    elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.path \
+    elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.service \
+    elite/airootfs/etc/systemd/system/elite-acpi-wakeup.service \
+    elite/airootfs/etc/systemd/system/elite-firstboot.service \
+    elite/airootfs/etc/systemd/system/elite-keyring-fix.service \
+    elite/airootfs/etc/systemd/system/elite-keyring-fix.timer \
+    elite/airootfs/etc/systemd/system/elite-session-probe.service \
+    elite/airootfs/etc/systemd/system/elite-sweep.service \
+    elite/airootfs/etc/systemd/system/elite-wake-guard.service \
+    elite/airootfs/etc/systemd/system.conf.d/50-elite-nofile.conf \
+    elite/airootfs/etc/systemd/user.conf.d/50-elite-nofile.conf \
+    elite/airootfs/etc/skel/.config/labwc/rc.xml \
+    elite/airootfs/etc/skel/.config/labwc/menu.xml \
+    elite/airootfs/etc/skel/.config/fuzzel/fuzzel.ini; do
+    [ "$(_modo_index "$_u")" = "100644" ] || _unidades_x="$_unidades_x $_u"
+done
+if [ -z "$_unidades_x" ]; then
+    t_ok "index F30: as units e configs da casa nascem 100644 no git (o systemd-analyze cala e o pacote entrega o modo nativo)"
+else
+    t_fail "index F30: as units e configs nascem 100644 no git" "bits tortos em:$_unidades_x"
+fi
+unset _unidades_x _u
+if [ "$(_modo_index elite/airootfs/usr/local/bin/elite-power)" = "100755" ] \
+    && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-post-upgrade)" = "100755" ]; then
+    t_ok "index F30: os bins de shell da casa nascem 100755 no git (o bit executável viaja — a lição E54.1)"
+else
+    t_fail "index F30: os bins de shell nascem 100755 no git" "elite-power/elite-post-upgrade perderam o bit no index"
+fi
+unset -f _modo_index
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase10.txt"
 exit 0

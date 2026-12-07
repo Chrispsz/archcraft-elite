@@ -147,18 +147,24 @@ for _f28_h1 in "$_f28_raiz"/*; do
             [ -f "$_f28_tmp" ] && rm -f "$_f28_tmp" 2>/dev/null || true
         fi
         if [ "$_f28_vestiu" = 1 ]; then
-            # os DOIS juízes do papel renovado: bem-formado + semântico
+            # F30 — O JUÍZO DO INTERMEDIÁRIO É SÓ O BEM-FORMADO (a lição do
+            # juiz no PATH do teste): o MoveTo x=center que ESTA passada
+            # veste é o FÓSSIL SILENCIOSO da F29-a POR DESENHO — o juiz
+            # labwc-actions o NOMEIA (move-to:acentos) e o rollback de era
+            # DEVOLVIA os fósseis Center/MoveToCenter NA CARA do rig real
+            # (o craft-audit viaja NO PACOTE: todo rig o tem no PATH — o
+            # teste de era nunca o pôs lá e a migração inteira era NO-OP
+            # em produção desde a 1.0-148). O juízo SEMÂNTICO veste o
+            # papel FINAL da F29-a aqui de baixo: o intermediário só
+            # prova que o papel não quebrou no caminho.
             _f28_ok=1
             if command -v xmllint >/dev/null 2>&1; then
                 xmllint --noout "$_f28_rc" >/dev/null 2>&1 || _f28_ok=0
             elif command -v craft-audit >/dev/null 2>&1; then
                 craft-audit xml "$_f28_rc" >/dev/null 2>&1 || _f28_ok=0
             fi
-            if [ "$_f28_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
-                craft-audit labwc-actions "$_f28_rc" >/dev/null 2>&1 || _f28_ok=0
-            fi
             if [ "$_f28_ok" = 1 ]; then
-                tlog "F28: rc.xml do uid $_f28_uid1 — Center/MoveToCenter virou MoveTo x=center y=center (backup .bak-elite-f28-$_f28_carimbo; escrita atômica; validado no papel)"
+                tlog "F28: rc.xml do uid $_f28_uid1 — Center/MoveToCenter virou MoveTo x=center y=center (backup .bak-elite-f28-$_f28_carimbo; escrita atômica; bem-formado — o juízo semântico veste o papel FINAL da F29-a)"
                 # a sessão VIVA veste na hora (sem sessão o
                 # reconfigure é silêncio honesto de sempre)
                 if pgrep -u "$_f28_uid1" -x labwc >/dev/null 2>&1; then

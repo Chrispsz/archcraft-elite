@@ -199,6 +199,31 @@ mod tests {
         unsafe { libc::umask(0o022) }
     }
 
+    // F30 — A borda do comprimento ZERO: um quadro com len=0 não é fim de
+    // fio limpo nem JSON de mentira — é o TRUNCADO nomeado (a era de um
+    // `vec![0u8; 0]` no read_exact devolveria Ok de um corpo vazio no
+    // parser; o contrato nomeia o réu na porta)
+    #[test]
+    fn quadro_de_comprimento_zero_e_o_truncado_nomeado() {
+        let mut cur = Cursor::new(0u32.to_le_bytes().to_vec());
+        let err = recv_frame(&mut cur).unwrap_err();
+        assert!(matches!(err, IpcError::Truncated));
+    }
+
+    // F30 — A borda do PAYLOAD LIXO: comprimento válido + bytes que não
+    // falam JSON nenhum — o leitor NUNCA entra em pânico, o erro é o Json
+    // nomeado (o fio de mentira da sessão viva pode mandar lixo: o daemon
+    // renasce o leitor, não o core dump)
+    #[test]
+    fn payload_lixo_e_o_erro_json_nomeado() {
+        let lixo = b"nao sou json nenhum".to_vec();
+        let mut wire = (lixo.len() as u32).to_le_bytes().to_vec();
+        wire.extend_from_slice(&lixo);
+        let mut cur = Cursor::new(wire);
+        let err = recv_frame(&mut cur).unwrap_err();
+        assert!(matches!(err, IpcError::Json(_)));
+    }
+
     #[test]
     fn par_morto_no_meio_do_quadro_e_nomeado() {
         let msg = BusMsg::Hello { who: "x".into() };

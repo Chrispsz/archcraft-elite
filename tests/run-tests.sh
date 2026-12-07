@@ -80,7 +80,11 @@ BROKEN=0
 # acrescenta a fase 58 — a suíte executiva do IPC VIVO (o player mock
 # D-Bus de verdade, os verbos do bus com Ack, o reexec do USR1 preservando
 # o PID e os contratos vivos da dose no último degrau antes do veredito)
-for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 59-jogo-rig 60-veredito; do
+# F30 (1.0-150) — a fase 61 (o caos e a borda) veste o ÚLTIMO degrau antes
+# do veredito: o meta-juiz que sabe recusar, as bordas do elite-power, a
+# rajada do modo, o eco do veste_no e o caos do debloat worker — os
+# contratos COMPORTAMENTAIS que o grep de era não via
+for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 59-jogo-rig 61-caos 60-veredito; do
     if (( BROKEN )); then
         printf '  ▓▓ FASE %s — BLOQUEADA (a peça anterior quebrou a cadeia)\n' "$name"
         continue

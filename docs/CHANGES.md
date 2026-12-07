@@ -6,6 +6,38 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-150 (F30 · A RODADA DE ELEVAÇÃO DE QUALIDADE — contratos
+  comportamentais)**: a dose executa a rodada dedicada do dono (sair do
+  grep estático para **contratos comportamentais reais, borda e
+  concorrência**, com a regra anti-testes-vazios: todo contrato novo é
+  capaz de falhar, nenhum existente foi enfraquecido). O ACHADO
+  CAPITAL: **a migração F28-a do elite-post-upgrade era um NO-OP em
+  produção desde a 1.0-148** — o intermediário `MoveTo x="center"` que
+  ela veste é o fóssil silencioso da F29-a POR DESENHO, e o juiz
+  semântico `labwc-actions` (que viaja NO PACOTE — todo rig o tem no
+  PATH) rejeitava o papel renovado e o backup restaurava os fósseis
+  originais; o teste de era nunca pôs o juiz no PATH e a no-op era
+  invisível. A cura: o juízo SEMÂNTICO veste o papel FINAL da F29-a (o
+  intermediário julga só o bem-formado) e a fase 45 veste o juiz no
+  PATH do rig de mentira + o rc.xml migrado casa no parser DE VERDADE
+  (`xml_ok` + `labwc-actions`) + o caso do rc.xml CORROMPIDO prova o
+  rollback byte a byte (zero perda do dono). A **FASE 6.1 nasce**
+  (tests/phases/61-caos.sh, 21 contratos comportamentais): o
+  META-JUIZ (o craft-audit rejeita papel lixo — um juiz que não sabe
+  recusar certifica qualquer coisa), as BORDAS do elite-power (modo
+  inválido rc 2 · máquina SEM hardware → voz rc 3 · restore rc 0), a
+  RAJADA do modo (4× `modo jogo` no mesmo instante — o flock da F28
+  provado em carne: um veste, o snapshot íntegro), o ECO do veste_no
+  (a segunda passada NÃO escreve no sysfs — o mtime dos knobs parado,
+  a lição do SMU do dump de 3h50 provada comportamentalmente) e o CAOS
+  do debloat worker (os bytes do heredoc do hook num rig de mentira
+  com pacman de estado: a rajada de 4 workers vira UMA remoção e UM
+  install de cada no banco — a era do dump eram SEIS `-Rns` — e a
+  segunda passada é no-op). As bordas do IPC do núcleo ganham 2
+  contratos unitários (quadro len=0 → `Truncated`; payload lixo →
+  `Json` — nunca pânico no leitor) e a fase 1 ganha o contrato dos
+  BITS do git index (units/drop-ins/configs do skel `100644` · bins
+  `100755` — o systemd-analyze cala e o pacote entrega o modo nativo).
 - **1.0-149 (F29 · O MODO DE JOGO UNIVERSAL — o snapshot exato, o
   gamemoded ouvido, o afinador de Flatpaks e a curadoria de pacotes)**:
   a frente 29 refaz o Modo de Jogo para **qualquer hardware** (AMD,
