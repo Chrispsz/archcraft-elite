@@ -103,9 +103,14 @@ file_has "dock F20: abrir o menu de contexto desce a gaveta E avisa a casa pelo 
 file_has "dock F20: o fecho cruzado pelo fio na dock (os menus dela descem quando outra superfície assume)" "crates/craft-dock-rs/src/ui.rs" 'if who != "craft-dock-rs"'
 file_has "dock F20: o lança-externa publica o fecho no fio (a janela nasce à vista de TODAS as superfícies)" "crates/craft-dock-rs/src/ui.rs" 'fn publica_fecha_overlays('
 file_has "dock F20: o limiar de ARRASTO 6px (o gesto de movimento — a tolerância do clique de sempre re-vestida)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTO_PX: f64 = 6.0;'
-file_has "dock F20: a prensa longa cai para 250ms (a espera de 1.6s de era cansava a mão — o movimento arma na hora)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTE_ARMA_MS: u64 = 250;'
-file_has "dock F20: o armar por MOVIMENTO com prensão viva (≥6px com o botão segurado arma o modo na hora)" "crates/craft-dock-rs/src/ui.rs" 'pressionado.get()'
-file_has "dock F20: a classe canônica .dragging no pin puxado (a borda mauve 2px — junto com a .arrastando de era)" "crates/craft-dock-rs/src/ui.rs" 'btn.add_css_class("dragging")'
+# F32 (1.0-152) — os dois caminhos de ARMAR de era (a prensa de 250ms e o
+# movimento de 6px com o botão segurado) MORRERAM com o grab caseiro: o
+# DragSource NATIVO veste o threshold DO TOOLKIT (o clique curto JAMAIS
+# vira arraste e o direito segue menu — o parâmetro 1 da diretriz F32)
+file_has "dock F32: o DragSource NATIVO no pin de origem (o gesto do toolkit — threshold de casa dele, o clique nunca vira arraste)" "crates/craft-dock-rs/src/ui.rs" 'gtk::DragSource::new()'
+file_has "dock F32: o DropTarget nos pins (o alvo veste o juízo antes/depois do ponteiro)" "crates/craft-dock-rs/src/ui.rs" 'gtk::DropTarget::new('
+file_has "dock F32: a ação MOVE do gesto (drag-and-drop de REORDENAÇÃO — nunca copy/link)" "crates/craft-dock-rs/src/ui.rs" 'gdk::DragAction::MOVE'
+file_has "dock F20→F32: a classe canônica .dragging no pin puxado (a borda mauve 2px — a linguagem visual de sempre no drag nativo)" "crates/craft-dock-rs/src/ui.rs" 'add_css_class("dragging")'
 file_has "css F20: a borda mauve SÓLIDA 2px no .dragging (o acento #cba6f7 da casa)" "crates/elite-core/assets/theme.css" 'border: 2px solid #cba6f7;'
 file_has "css F20: os vizinhos deslizam (transição transform+margin de 150ms — o reorder vira movimento suave)" "crates/elite-core/assets/theme.css" 'transition: transform 150ms ease, margin 150ms ease;'
 file_has "css F20: o botão do TÍTULO do player veste a pele chata (zero moldura — a porta existe sem gritar)" "crates/elite-core/assets/theme.css" '#barbox #playerbtn button {'
@@ -138,7 +143,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F31: pkgrel 151 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=151'
+file_has "build F32: pkgrel 152 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=152'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -721,7 +726,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 151 (elite-system 1.0-151 F31 — A RODADA DO DUMP-150: o fóssil MoveTo de acentos em qualquer eixo + a migração do environment com o ~ do flatpak --user, o SIGABRT do craft-osd (is_supported pré-gtk_init), a autolimpeza do dock-pins + a mesa persistida no runtime, o fecho universal de overlays (verbo no bus + porta CLI + menu.xml), o juiz do craft-dump fora dos comentários, o isolamento cabo×Wi-Fi + a escada de ícone, o tema GRUB do criador no depends= e o tema GTK4 real — lei E41 no MESMO commit; o 150 é da F30)" "$BS" 'pkgrel=151'
+file_has "build.sh: o pkgrel da dose é 152 (elite-system 1.0-152 F32 — O DRAG-AND-DROP NATIVO DA DOCK: o DragSource/DropTarget do GTK4 com o threshold do toolkit (o clique nunca vira arraste, o direito segue menu), o feedback .drop-before/.drop-after na folha mestra, o preview snapshot do próprio botão, a reordenação POR IDENTIDADE pura (o did viaja no ContentProvider — o juízo de slot de era morre com o motion caseiro) e a persistência atômica preservando o cabeçalho do dono e o hint da 2ª coluna — lei E41 no MESMO commit; o 151 é da F31)" "$BS" 'pkgrel=152'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -2421,11 +2426,15 @@ file_has "jogo F5: o anel de perfis caminhado pelo scroll (perfil_passo no uso)"
 
 # (c) A DOCK: o arraste (F20: o movimento de 6px arma NA HORA e a
 #     prensa caiu para 250ms — a espera de 1.6s de era cansava a mão) + a ordem no papel
-file_has "dock F5→F20: a prensa longa de 250ms arma o arraste (constante da casa — o caminho ALTERNATIVO ao movimento)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTE_ARMA_MS: u64 = 250'
-file_has "dock F5: o rastreador do arraste na pílula (motion em CAPTURA durante o grab)" "crates/craft-dock-rs/src/ui.rs" 'arraste_move(&st_rastreio, x)'
-file_has "dock F5: a troca de slot AO VIVO (reorder — o grab do gesto sobrevive)" "crates/craft-dock-rs/src/ui.rs" 'reorder_child_after(b, None::<&gtk::Button>)'
-file_has "dock F5: o modo de arraste veste as classes da folha mestra (arrastando/pulso)" "crates/elite-core/assets/theme.css" '#dockbox button.arrastando'
-file_has "dock F5: o pulso da pílula na folha mestra (a borda mauve acende no modo)" "crates/elite-core/assets/theme.css" '#dockbox.pulso'
+# F32 (1.0-152) — O CONTRATO DE ERA MORREU COM O ARRASTE CASEIRO (a
+#     F32 veste o DnD nativo: o rastreador motion em CAPTURA, a prensa de
+#     250ms e o pulso da pílula MORRERAM com o grab caseiro que os servia
+#     — o contrato vivo do gesto mora no bloco F32 do fim do arquivo):
+#     "dock F5→F20: a prensa longa de 250ms arma o arraste (constante da casa — o caminho ALTERNATIVO ao movimento)" [crates/craft-dock-rs/src/ui.rs: const ARRASTE_ARMA_MS: u64 = 250]
+#     "dock F5: o rastreador do arraste na pílula (motion em CAPTURA durante o grab)" [crates/craft-dock-rs/src/ui.rs: arraste_move(&st_rastreio, x)]
+#     "dock F5: o modo de arraste veste as classes da folha mestra (arrastando/pulso)" [crates/elite-core/assets/theme.css: #dockbox button.arrastando]
+#     "dock F5: o pulso da pílula na folha mestra (a borda mauve acende no modo)" [crates/elite-core/assets/theme.css: #dockbox.pulso]
+file_has "dock F5→F32: a troca AO VIVO no drop (reorder — o grab do gesto sobrevive)" "crates/craft-dock-rs/src/ui.rs" 'reorder_child_after(b, None::<&gtk::Button>)'
 file_has "dock F5: a ordem nova salva no papel (reordena_linhas — a porta dos testes)" "crates/craft-dock-rs/src/main.rs" 'pub fn reordena_linhas'
 file_has "dock F5: o teste da ordem do arraste (a linha inteira viaja — hint/cauda)" "crates/craft-dock-rs/src/main.rs" 'fn f5_a_ordem_do_arraste_veste_as_linhas_inteiras'
 
@@ -2752,7 +2761,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F31: o pkgrel da dose acompanha a frente (150→151 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=151'
+file_has "build F22→F32: o pkgrel da dose acompanha a frente (151→152 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=152'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2845,7 +2854,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F31: o pkgrel da dose acompanha a frente (150→151 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=151'
+file_has "build F22→F32: o pkgrel da dose acompanha a frente (151→152 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=152'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -3272,14 +3281,21 @@ file_exists "F16 doc: o relatório 1.0-135.md registra a frente" "docs/releases/
 #     craft-dock-rs abortado DENTRO de closure de sinal no arraste —
 #     panic="abort" de E151 veste o signal 6; o índice do arraste é um
 #     endereço VOLÁTIL e a remontagem dos pins trocava a Vec sob a mão)
-file_has "F17 dock: a guarda de limites do índice do arraste (a porta dos testes)" "crates/craft-dock-rs/src/main.rs" 'pub fn arraste_valido'
-file_has "F17 dock: o juízo PURO do slot (None cobre a pílula de um pin, o próprio slot E o endereço morto)" "crates/craft-dock-rs/src/main.rs" 'pub fn slot_mais_proximo'
-file_has "F17 dock: o regresso do endereço morto no cargo test (o cenário do core de 20:05)" "crates/craft-dock-rs/src/main.rs" 'fn f17_o_indice_velho_da_remontagem_nao_e_endereco_vivo'
-file_has "F17 dock: o regresso do julgamento do slot no cargo test" "crates/craft-dock-rs/src/main.rs" 'fn f17_o_slot_mais_proximo_calada_e_devolve_so_a_troca_real'
-file_has "F17 dock: o BOTÃO ARMADO no estado (a identidade que o índice velho nunca provou)" "crates/craft-dock-rs/src/ui.rs" 'arrasto_botao'
-file_has "F17 dock: o CANCELA do arraste (o antídoto do abort — o gesto nunca sobrevive aos widgets de era)" "crates/craft-dock-rs/src/ui.rs" 'fn cancela_arraste'
-file_has "F17 dock: a remontagem CANCELA o arraste aberto (o estado de gesto morre com os widgets)" "crates/craft-dock-rs/src/ui.rs" 'a remontagem cancelou o arraste aberto'
-file_has "F17 dock: o guarda de identidade no motion (limites + o botão armado é o pin do slot)" "crates/craft-dock-rs/src/ui.rs" 'A GUARDA DE IDENTIDADE ANTES DE TODO JUÍZO'
+# F32 (1.0-152) — AS GUARDAS DE ÍNDICE DE ERA MORRERAM COM O JUÍZO DE
+#     SLOT (o DnD nativo reordena POR IDENTIDADE: o did viaja no
+#     ContentProvider, nenhum endereço volátil mora no caminho do drop —
+#     os testes de era do índice/slot morreram com as funções; a LEI F17
+#     segue viva: o gesto NUNCA sobrevive aos widgets que a remontagem
+#     trocou, e o fim do drag é SEMPRE entregue pelo toolkit):
+#     "F17 dock: a guarda de limites do índice do arraste (a porta dos testes)" [crates/craft-dock-rs/src/main.rs: pub fn arraste_valido]
+#     "F17 dock: o juízo PURO do slot (None cobre a pílula de um pin, o próprio slot E o endereço morto)" [crates/craft-dock-rs/src/main.rs: pub fn slot_mais_proximo]
+#     "F17 dock: o regresso do endereço morto no cargo test (o cenário do core de 20:05)" [crates/craft-dock-rs/src/main.rs: fn f17_o_indice_velho_da_remontagem_nao_e_endereco_vivo]
+#     "F17 dock: o regresso do julgamento do slot no cargo test" [crates/craft-dock-rs/src/main.rs: fn f17_o_slot_mais_proximo_calada_e_devolve_so_a_troca_real]
+#     "F17 dock: o BOTÃO ARMADO no estado (a identidade que o índice velho nunca provou)" [crates/craft-dock-rs/src/ui.rs: arrasto_botao]
+#     "F17 dock: o guarda de identidade no motion (limites + o botão armado é o pin do slot)" [crates/craft-dock-rs/src/ui.rs: A GUARDA DE IDENTIDADE ANTES DE TODO JUÍZO]
+file_has "F17→F32 dock: o CANCELA do arraste (o antídoto do abort — o gesto nunca sobrevive aos widgets de era)" "crates/craft-dock-rs/src/ui.rs" 'fn cancela_arraste'
+file_has "F17→F32 dock: a remontagem CANCELA o arraste aberto (o estado de gesto morre com os widgets)" "crates/craft-dock-rs/src/ui.rs" 'a remontagem cancelou o arraste aberto'
+file_has "F32 dock: o fim do drag é SEMPRE entregue (drag-end e drag-cancel desarmam limpo)" "crates/craft-dock-rs/src/ui.rs" 'connect_drag_cancel'
 file_has "F17 dock: o DENYLIST fala UMA VEZ por sessão (as centenas de linhas do lxqt-policykit-agent do dump morrem)" "crates/craft-dock-rs/src/ui.rs" 'deny_falou'
 file_has "F17→F27 dock: o cabeçalho do escopo segue a CARNE (o direito é o menu E140; o meio abre NOVA janela — F27)" "crates/craft-dock-rs/src/main.rs" 'MEIO abre NOVA JANELA do app'
 # (b) O BONECO DO PIPEWIRE (a FALHA set-default-sink auto_null de TODA
@@ -3555,8 +3571,10 @@ file_has "juiz F26: o fóssil FALSO do craft-logout MORRE (ele é o encerrar ord
 #     o pânico de produção deixa EVIDÊNCIA antes do abort)
 file_has "dock F27: o pânico deixa EVIDÊNCIA no dock.log antes do abort (o core nunca mais morre calado)" "crates/craft-dock-rs/src/ui.rs" 'PÂNICO NA DOCK'
 file_has "bar F27: o pânico deixa EVIDÊNCIA no bars.log antes do abort (o mesmo cinto da dock)" "crates/craft-bar-rs/src/ui.rs" 'PÂNICO NA BARRA'
-file_has "dock F27: o endereço do arraste nasce DERIVADO da identidade (o índice volátil morre no estado)" "crates/craft-dock-rs/src/ui.rs" 'O ÍNDICE DE ÉRA MORRE DE VEZ'
-file_has "dock F27: o motion deriva o alvo pelo position() do botão armado" "crates/craft-dock-rs/src/ui.rs" 's.pins.iter().position(|row| row.button == btn)'
+file_has "dock F27→F32: a reordenação nasce DERIVADA da identidade (o did viaja no gesto — o índice volátil morre no estado)" "crates/craft-dock-rs/src/main.rs" 'O ÍNDICE DE ÉRA MORRE DE VEZ'
+# F32 — O CONTRATO DE ERA MORREU COM O MOTION (a derivação por position()
+#     do botão armado virou a IDENTIDADE pura do reordena_por_drop):
+#     "dock F27: o motion deriva o alvo pelo position() do botão armado" [crates/craft-dock-rs/src/ui.rs: s.pins.iter().position(|row| row.button == btn)]
 file_hasnt "dock F27: o campo arrasto_alvo MORREU do estado (nenhum índice guardado sobrevive à remontagem)" "crates/craft-dock-rs/src/ui.rs" 'arrasto_alvo'
 file_has "dock F27: o MEIO abre nova janela (o verbo do item do menu, sem abrir o menu)" "crates/craft-dock-rs/src/ui.rs" '2 => on_right_antigo(&st, &act),'
 file_has "dock F27: o scroll do ícone alterna as janelas do app (o anel do clique ao contrário)" "crates/craft-dock-rs/src/ui.rs" 'fn on_scroll_app'
@@ -3616,13 +3634,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build F31: o pkgrel 151 da dose (150→151 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=151'
+file_has "build F32: o pkgrel 152 da dose (151→152 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=152'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
 file_has "bar F31: o Cargo.toml veste o carimbo da dose (1.0.151)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.151"'
-file_has "dock F31: o carimbo da dose acompanha (1.0.151)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.151"'
+file_has "dock F32: o carimbo da dose acompanha (1.0.152 — a dose do DnD nativo)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.152"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -3692,6 +3710,37 @@ file_has "gtk F31: a guarda de legibilidade das abas no escuro (o texto segue o 
 file_has "bar F31: o juízo do direito é do MEIO SELECIONADO (isolamento estrito)" "crates/craft-bar-rs/src/state.rs" 'pub fn alvo_meio('
 file_has "bar F31: a escada de ícone da rede (o primeiro nome que o tema TEM veste — o □ morre)" "crates/craft-bar-rs/src/state.rs" 'pub fn candidatos_icone_rede('
 file_has "bar F31: o render da rede consulta o tema VIVO pela escada" "crates/craft-bar-rs/src/ui.rs" 'fn veste_icone_rede('
+
+# ══ F32 (1.0-152 · Frente 32) — O DRAG-AND-DROP NATIVO DA DOCK: o ══
+# ══ DragSource/DropTarget do GTK4, o feedback de inserção e a ordem ══
+# ══ que veste o papel preservando o cabeçalho e o hint ══
+
+# (a) O GESTO DO TOOLKIT (o threshold é o do GTK4 — o clique curto
+#     JAMAIS vira arraste, o direito segue menu, o meio segue nova
+#     janela: um gesto por botão, zero conflito de sequência)
+file_has "dock F32: a IDENTIDADE viaja pelo gesto (o did do pin no ContentProvider — o endereço volátil de era nunca mais)" "crates/craft-dock-rs/src/ui.rs" 'ContentProvider::for_value'
+file_has "dock F32: o guard local do drag no release (o gesto virado drag JAMAIS é verbo de clique)" "crates/craft-dock-rs/src/ui.rs" 'if arrastando.get() || st.borrow().arrasto_ativo.get()'
+
+# (b) O JUÍZO PURO (a porta dos testes — os contratos unitários da dose)
+file_has "dock F32: o juízo do ANTES/DEPOIS no ponteiro (a metade esquerda do alvo veste ANTES — a fronteira é ANTES, zero jitter)" "crates/craft-dock-rs/src/main.rs" 'pub fn drop_antes'
+file_has "dock F32: a reordenação POR IDENTIDADE pura (origem/alvo por did — None é o drop honesto de nada a escrever)" "crates/craft-dock-rs/src/main.rs" 'pub fn reordena_por_drop'
+file_has "dock F32: o teste do juízo do ponteiro (a costura exata veste ANTES)" "crates/craft-dock-rs/src/main.rs" 'fn f32_o_juizo_do_antes_ou_depois_no_ponteiro'
+file_has "dock F32: o teste do drop ANTES do alvo (o arrastado abre a fila)" "crates/craft-dock-rs/src/main.rs" 'fn f32_a_reordenacao_por_drop_move_o_pin_para_antes_do_alvo'
+file_has "dock F32: o teste do drop DEPOIS do alvo (o arrastado fecha a fila)" "crates/craft-dock-rs/src/main.rs" 'fn f32_a_reordenacao_por_drop_move_o_pin_para_depois_do_alvo'
+file_has "dock F32: o teste do drop no próprio lugar (None — zero escrita idempotente)" "crates/craft-dock-rs/src/main.rs" 'fn f32_o_drop_no_proprio_lugar_e_zero_escrita'
+file_has "dock F32: o teste do drop fora da pílula (None honesto — a remontagem sob a mão)" "crates/craft-dock-rs/src/main.rs" 'fn f32_a_origem_ou_alvo_fora_da_pilha_e_none_honesto'
+file_has "dock F32: o teste da PERSISTÊNCIA (comentário de cabeçalho e hint da 2ª coluna sobrevivem ao drop)" "crates/craft-dock-rs/src/main.rs" 'fn f32_a_persistencia_do_drop_preserva_comentarios_e_hint'
+
+# (c) O DROP VESTE A CASA (a memória NO MESMO frame + o papel atômico)
+file_has "dock F32: o drop veste a memória e o papel (aplica_drop: a Vec nova por identidade + a persistência atômica)" "crates/craft-dock-rs/src/ui.rs" 'fn aplica_drop'
+file_has "dock F32: o feedback de INSERÇÃO veste a costura (o helper do motion do DropTarget)" "crates/craft-dock-rs/src/ui.rs" 'fn veste_feedback_drop'
+file_has "dock F32: a pílula remontada sob o gesto NÃO escreve (a memória velha nunca veste)" "crates/craft-dock-rs/src/ui.rs" 'a pílula remontou sob o gesto'
+
+# (d) A LINGUAGEM VISUAL (a barra mauve na costura do alvo — SEM reflow)
+file_has "css F32: a classe de INSERÇÃO .drop-before na folha mestra (a barra mauve à esquerda do alvo)" "crates/elite-core/assets/theme.css" '#dockbox button.drop-before'
+file_has "css F32: a classe de INSERÇÃO .drop-after na folha mestra (a barra mauve à direita do alvo)" "crates/elite-core/assets/theme.css" '#dockbox button.drop-after'
+file_hasnt "css F32: a classe .arrastando de era NÃO volta (o grab caseiro morreu — a folha mestra segue viva)" "crates/elite-core/assets/theme.css" '#dockbox button.arrastando'
+file_hasnt "css F32: o pulso da pílula de era NÃO volta (o DnD do toolkit entrega o fim sempre)" "crates/elite-core/assets/theme.css" '#dockbox.pulso'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

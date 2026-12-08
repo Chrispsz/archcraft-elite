@@ -407,53 +407,52 @@ pub fn poda_fosseis_pins(txt: &str) -> Option<(String, Vec<String>)> {
     Some((out, reus))
 }
 
-// ── F17 (1.0-136) — O ARRASTE BLINDADO ─────────────────────────────────
-//      (a raiz do SIGABRT do rig 1.0-135: o coredump de 20:05:42 — o
-//      craft-dock-rs morto por abort DENTRO de um closure de sinal do
-//      GTK, no meio do arraste de um ícone; com panic="abort" (E151) o
-//      pânico em produção É o signal 6 do core. O réu: o modo de
-//      arraste guarda o ÍNDICE do pin puxado — e o índice é um
-//      endereço VOLÁTIL: o vigia inotify do papel, o SIGUSR2 do
-//      craft-pin e a remontagem diff-guard podem TROCAR a Vec dos
-//      pins SOB a mão do dono (conjunto menor ou diferente — o
-//      `pin morto podado` do dump-total-135 é a prova viva), e o
-//      `Vec::remove(alvo)` com o alvo velho é o pânico fora dos
-//      trilhos. A cura é DUPLA e PURA: todo juízo de índice do
-//      caminho do arraste passa pela guarda de limites + identidade
-//      (o botão armado tem que CONTINUAR sendo o pin do slot —
-//      remontou, o arraste desarma LIMPO com log, nunca aborta), e a
-//      remontagem CANCELA o arraste aberto ANTES de trocar os
-//      widgets — nenhum estado de gesto sobrevive aos widgets que
-//      já não existem).
+// ── F32 (1.0-152) — O DRAG-AND-DROP NATIVO (DragSource/DropTarget) ──
+//      (a frente da dose: o gesto de arraste dos pins vira o DnD do
+//      TOOLKIT — o gtk4::DragSource carrega o did no ContentProvider,
+//      o gtk4::DropTarget julga antes/depois pelo PONTEIRO e as
+//      classes .drop-before/.drop-after acendem a costura do alvo na
+//      folha mestra; o threshold é o do GTK4 — o clique curto JAMAIS
+//      vira arraste e o direito segue menu — e o FIM do gesto é
+//      SEMPRE entregue (drag-end/drag-cancel: o leave fantasma de era
+//      não tem onde nascer, o toolkit é dono do grab). O juízo de
+//      slot de era (F17: arraste_valido/slot_mais_proximo — o motion
+//      caseiro alimentava os dois) morre COM o mecanismo que os
+//      vestia: a reordenação é POR IDENTIDADE pura (o F27 estendido
+//      ao gesto — O ÍNDICE DE ÉRA MORRE DE VEZ: o did é a chave
+//      estável, nenhum endereço volátil mora no caminho do drop) e a
+//      remontagem que troca a pílula sob o gesto continua desarmando
+//      LIMPO (a lei F17 do gesto nunca sobreviver aos widgets segue
+//      viva na remontagem e no cancela_arraste).
 
-/// F17 — A GUARDA DE LIMITES do índice do arraste (o contrato puro:
-/// `alvo` só é um endereço vivo enquanto morar DENTRO da Vec atual
-/// dos pins; fora dela o arraste desarma — o pânico de `Vec::remove`
-/// fora dos limites, que com panic="abort" vestia o SIGABRT do core
-/// do rig, não tem mais onde nascer).
-pub fn arraste_valido(alvo: usize, n_pins: usize) -> bool {
-    alvo < n_pins
+/// F32 — O JUÍZO DO ANTES/DEPOIS no alvo do drop: o `x` é o ponteiro
+/// DENTRO do botão alvo (a coordenada local do DropTarget::motion); a
+/// metade esquerda veste ANTES (a barra de inserção acende à esquerda
+/// do alvo), a direita DEPOIS. Na fronteira exata (o centro) o ANTES
+/// vence — o drop na costura é a intenção de vir antes: zero jitter
+/// de 1px na divisa.
+pub fn drop_antes(x: f64, largura: f64) -> bool {
+    x <= largura / 2.0
 }
 
-/// F17 — O SLOT MAIS PRÓXIMO (o juízo puro do motion do arraste: o
-/// pin cujo CENTRO está mais perto do `x`; `None` quando a pílula tem
-/// menos de 2 pins, quando o vencedor é o PRÓPRIO slot atual (nada a
-/// trocar) ou quando o `atual` já não é endereço vivo — o motion
-/// cala, o abort de era não tem réu).
-pub fn slot_mais_proximo(centros: &[(usize, f64)], x: f64, atual: usize) -> Option<usize> {
-    if centros.len() < 2 || !arraste_valido(atual, centros.len()) {
-        return None;
-    }
-    let mut melhor = atual;
-    let mut melhor_d = f64::INFINITY;
-    for (i, c) in centros {
-        let d = (c - x).abs();
-        if d < melhor_d {
-            melhor_d = d;
-            melhor = *i;
-        }
-    }
-    (melhor != atual).then_some(melhor)
+/// F32 — A REORDENAÇÃO POR IDENTIDADE (o coração do DnD nativo): a
+/// ORIGEM viaja pelo gesto como did (o ContentProvider do DragSource)
+/// e o ALVO é o did do botão que recebeu o drop com o juízo `antes`
+/// do ponteiro. A origem SAI da fila primeiro (o índice do alvo é
+/// lido na lista dos VIVOS — o algoritmo nunca deriva endereço de
+/// lista que ainda vai mudar). Devolve a ordem NOVA quando há troca
+/// REAL; `None` quando a origem ou o alvo não moram na lista (o
+/// vigia/remontagem trocou a pílula sob a mão do gesto — nada a
+/// escrever, o papel segue a verdade) ou quando a ordem resultante é
+/// a MESMA (o drop no lugar: zero escrita, a idempotência de lei).
+pub fn reordena_por_drop(ids: &[String], origem: &str, alvo: &str, antes: bool) -> Option<Vec<String>> {
+    let pos_origem = ids.iter().position(|i| i == origem)?;
+    let mut vivos: Vec<String> = ids.to_vec();
+    vivos.remove(pos_origem);
+    let pos_alvo = vivos.iter().position(|i| i == alvo)?;
+    let destino = if antes { pos_alvo } else { pos_alvo + 1 };
+    vivos.insert(destino, origem.to_string());
+    (vivos != ids).then_some(vivos)
 }
 
 /// F5 → F28 (1.0-148) — A ESCRITA ATÔMICA da ordem nova: o
@@ -478,35 +477,117 @@ pub fn pins_reordena(ids: &[String]) -> bool {
 mod tests {
     use super::*;
 
-    // ── F17 (1.0-136) — o arraste blindado (a raiz do SIGABRT) ──
+    // ── F32 (1.0-152) — o drag-and-drop nativo (o DnD do toolkit) ──
 
     #[test]
-    fn f17_o_indice_velho_da_remontagem_nao_e_endereco_vivo() {
-        // o cenário do core de 20:05: o arraste armou no slot 3 de uma
-        // pílula de 4 pins e a remontagem (vigia/SIGUSR2) devolveu 2
-        // (o `pin morto podado` do dump-total-135 é a prova viva)
-        assert!(arraste_valido(3, 4), "o slot 3 na pílula de 4 é vivo");
-        assert!(!arraste_valido(3, 2), "o slot 3 na pílula de 2 é o endereço morto de era (o pânico do Vec::remove)");
-        assert!(!arraste_valido(0, 0), "pílula vazia: nenhum endereço");
-        assert!(arraste_valido(0, 1), "o único pin é endereço vivo");
+    fn f32_o_juizo_do_antes_ou_depois_no_ponteiro() {
+        // a metade ESQUERDA do alvo veste ANTES, a direita DEPOIS (a
+        // barra de inserção acende na costura que o ponteiro pede)
+        assert!(drop_antes(4.0, 44.0), "a esquerda do alvo é ANTES");
+        assert!(!drop_antes(40.0, 44.0), "a direita do alvo é DEPOIS");
+        // a fronteira exata (o centro) veste ANTES — o drop na
+        // costura é intenção de vir antes: zero jitter de 1px na divisa
+        assert!(drop_antes(22.0, 44.0), "a costura exata veste ANTES");
+        // largura ímpar: o 22.5 exato segue ANTES (o <= da metade)
+        assert!(drop_antes(22.5, 45.0));
+        assert!(!drop_antes(23.0, 45.0));
+        // as bordas: a esquerda é ANTES, a direita é DEPOIS
+        assert!(drop_antes(0.0, 44.0), "a borda esquerda é ANTES");
+        assert!(!drop_antes(44.0, 44.0), "a borda direita é DEPOIS");
     }
 
     #[test]
-    fn f17_o_slot_mais_proximo_calada_e_devolve_so_a_troca_real() {
-        let centros = [(0usize, 24.0), (1, 72.0), (2, 120.0)];
-        // o ponteiro no território do slot 2: nada a trocar
-        assert_eq!(slot_mais_proximo(&centros, 118.0, 2), None, "o vencedor é o próprio slot — None");
-        // o ponteiro puxado até o território do slot 0: a troca veste
-        assert_eq!(slot_mais_proximo(&centros, 20.0, 2), Some(0));
-        // a fronteira exata (24↔72, x=48) é EMPATE: o argmin estrito
-        // CONSERVA o slot atual — zero jitter na fronteira
-        assert_eq!(slot_mais_proximo(&centros, 48.0, 0), None, "empate na fronteira conserva o atual");
-        // pílula de UM pin: ninguém com quem trocar (o guarda de <2 de era)
-        assert_eq!(slot_mais_proximo(&[(0, 50.0)], 10.0, 0), None);
-        // o atual VELHO (fora dos limites da lista nova): o motion cala
-        // — o julgamento não nasce com endereço morto
-        assert_eq!(slot_mais_proximo(&centros, 20.0, 7), None, "o atual fora da lista é a remontagem sob a mão");
-        assert_eq!(slot_mais_proximo(&[], 20.0, 0), None, "lista vazia: silêncio");
+    fn f32_a_reordenacao_por_drop_move_o_pin_para_antes_do_alvo() {
+        // o dono arrastou o Firefox para ANTES do foot (a frente da fila)
+        let ids: Vec<String> = ["foot.desktop", "thunar.desktop", "firefox.desktop"]
+            .iter().map(|s| s.to_string()).collect();
+        let novo = reordena_por_drop(&ids, "firefox.desktop", "foot.desktop", true).unwrap();
+        assert_eq!(
+            novo.join(" "),
+            "firefox.desktop foot.desktop thunar.desktop",
+            "o arrastado ABRE a fila"
+        );
+    }
+
+    #[test]
+    fn f32_a_reordenacao_por_drop_move_o_pin_para_depois_do_alvo() {
+        // o foot arrastado para DEPOIS do firefox (o fim da fila)
+        let ids: Vec<String> = ["foot.desktop", "thunar.desktop", "firefox.desktop"]
+            .iter().map(|s| s.to_string()).collect();
+        let novo = reordena_por_drop(&ids, "foot.desktop", "firefox.desktop", false).unwrap();
+        assert_eq!(
+            novo.join(" "),
+            "thunar.desktop firefox.desktop foot.desktop",
+            "o arrastado FECHA a fila"
+        );
+    }
+
+    #[test]
+    fn f32_o_drop_no_proprio_lugar_e_zero_escrita() {
+        // o drop na posição EQUIVALENTE (antes do vizinho da frente,
+        // depois do vizinho de trás) é a MESMA ordem: None — o papel
+        // não escreve o que já veste (a idempotência de lei)
+        let ids: Vec<String> = ["a.desktop", "b.desktop", "c.desktop"]
+            .iter().map(|s| s.to_string()).collect();
+        assert!(reordena_por_drop(&ids, "a.desktop", "b.desktop", true).is_none(), "a antes de b já é a ordem");
+        assert!(reordena_por_drop(&ids, "c.desktop", "b.desktop", false).is_none(), "c depois de b já é a ordem");
+        // o drop EM SI MESMO também é no-op (nada a mover)
+        assert!(reordena_por_drop(&ids, "b.desktop", "b.desktop", true).is_none(), "drop em si mesmo não move nada");
+    }
+
+    #[test]
+    fn f32_a_origem_ou_alvo_fora_da_pilha_e_none_honesto() {
+        // a remontagem sob a mão do gesto: o did que o ContentProvider
+        // carrega JÁ não mora na pílula (pin podado pelo vigia) — o
+        // drop cala, o papel segue a verdade dos widgets vivos
+        let ids: Vec<String> = ["a.desktop", "b.desktop"]
+            .iter().map(|s| s.to_string()).collect();
+        assert!(reordena_por_drop(&ids, "morto.desktop", "a.desktop", true).is_none(), "origem fora da pílula");
+        assert!(reordena_por_drop(&ids, "a.desktop", "morto.desktop", true).is_none(), "alvo fora da pílula");
+        // pílula vazia: silêncio
+        assert!(reordena_por_drop(&[], "a.desktop", "b.desktop", true).is_none(), "pílula vazia");
+    }
+
+    #[test]
+    fn f32_a_persistencia_do_drop_preserva_comentarios_e_hint() {
+        // A CADEIA COMPLETA do drop: reordena_por_drop → reordena_linhas
+        // → write_atomic (tmp+fsync+rename da fundação F28) — o
+        // comentário de cabeçalho do dono e a 2ª coluna (app_id) de
+        // cada linha viajam INTEIROS para a ordem nova
+        let dir = std::env::temp_dir().join(format!("craft-dock-rs-dnd-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("dock-pins");
+        std::fs::write(
+            &f,
+            "# os fixados da casa\nfoot.desktop\nthunar.desktop org.xfce.Thunar\nfirefox.desktop\n",
+        )
+        .unwrap();
+        // a pílula em ordem de leitura (o read_pins é o juiz)
+        let pins = read_pins(&f);
+        let ids: Vec<String> = pins.iter().map(|pin| pin.desktop_id.clone()).collect();
+        // o dono arrastou o firefox para ANTES do foot
+        let novos = reordena_por_drop(&ids, "firefox.desktop", "foot.desktop", true).unwrap();
+        let txt = std::fs::read_to_string(&f).unwrap();
+        let out = reordena_linhas(&txt, &novos).unwrap();
+        assert!(elite_core::persist::write_atomic(&f, out.as_bytes()).is_ok());
+        // o papel vestiu: a ordem nova COM o hint e o cabeçalho intactos
+        let lido = std::fs::read_to_string(&f).unwrap();
+        let linhas: Vec<&str> = lido.lines().collect();
+        assert_eq!(linhas[0], "firefox.desktop", "o arrastado abre a fila");
+        assert_eq!(linhas[1], "foot.desktop");
+        assert_eq!(
+            linhas[2], "thunar.desktop org.xfce.Thunar",
+            "a 2ª coluna (app_id) viaja inteira"
+        );
+        assert_eq!(linhas[3], "# os fixados da casa", "o comentário do dono sobrevive");
+        // a releitura veste a MESMA pílula nova (hint no lugar certo)
+        let relidos = read_pins(&f);
+        assert_eq!(relidos[0].desktop_id, "firefox.desktop");
+        assert_eq!(relidos[1].desktop_id, "foot.desktop");
+        assert_eq!(relidos[2].desktop_id, "thunar.desktop");
+        assert_eq!(relidos[2].hint, "org.xfce.Thunar");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     // ── F5 (1.0-124) — o arraste dos pins vira papel ──

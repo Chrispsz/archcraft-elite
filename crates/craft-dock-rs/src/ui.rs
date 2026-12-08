@@ -115,20 +115,15 @@ const TICK_S: u64 = 5;
 /// é um idle POR QUADRO na ponte viva: zero cadência acordando a dock
 /// em idle — a mesma lei da barra).
 ///
-/// E140 → F20 — A TOLERÂNCIA DE ARRASTO: released a ≥6px do press é
-/// ARRASTO, não clique (a ordem do dono, Parte 2 do dossiê — a mesma
-/// lei da barra; F20 veste o limiar do GESTO DE ARRASTE: 6px de
-/// movimento com o botão segurado ARMA o modo na hora — a espera
-/// longa deixou de ser o único caminho). O clique curto que o
-/// press×click duplicava nunca mais.
+/// E140 → F32 — A TOLERÂNCIA DE ARRASTO no release: released a ≥6px do
+/// press é ARRASTO, não clique (a ordem do dono, Parte 2 do dossiê —
+/// a mesma lei da barra). F32 (1.0-152): o ARRASTE é o DragSource
+/// NATIVO (o threshold de COMEÇO é o do toolkit — o clique curto
+/// nunca arma o drag e o direito segue menu); esta tolerância veste o
+/// RELEASE que se moveu sem o drag nascer — o verbo de clique só
+/// veste o gesto PARADO (a prensão longa de 250ms de era morreu com o
+/// motion caseiro que a servia: o DnD do toolkit é o gesto de agora).
 const ARRASTO_PX: f64 = 6.0;
-/// F5 (1.0-124) → F20 — A PRENSÃO LONGA QUE ARMA O ARRASTE (250ms:
-/// o limiar de movimento de 6px veste o CAMINHO PRINCIPAL — mover já
-/// arma; a prensa parada de 1.6s de era cansava a mão e o dono
-/// soltava antes; 250ms é o long-press de quem segura PARADO, o
-/// movimento arma sem esperar). O botão já solto ou movido além da
-/// tolerância desarma o relógio antes de disparar.
-const ARRASTE_ARMA_MS: u64 = 250;
 /// E71 — o guard do lançamento em voo (o vão até a janela mapear).
 const GUARD_S: f64 = 8.0;
 
@@ -292,23 +287,15 @@ struct State {
     /// MESMO evento do arquivo — o tick de 5s segue só para ceifa e
     /// guard, a re-leitura periódica morreu com o vigia).
     pins_watch: Option<gtk4::gio::FileMonitor>,
-    /// F5 (1.0-124) — O ARRASTE POR PRENSÃO LONGA: o modo de edição da
-    /// ordem (true = o pin está puxado, o motion da pílula troca slots
-    /// ao VIVO); o índice é o slot CORRENTE do pin arrastado; o pulso é
-    /// o intervalo que alterna a classe .pulso da pílula (Some = vivo).
-    /// F17 (1.0-136) — O BOTÃO ARMADO entra no estado: o índice é um
-    /// endereço VOLÁTIL (a remontagem diff-guard do vigia/SIGUSR2 pode
-    /// trocar a Vec dos pins SOB a mão — o `pin morto podado` do
-    /// dump-total-135 é a prova); o arraste só continua VIVO quando o
-    /// botão armado CONTINUA sendo o pin do slot — remontou, o arraste
-    /// desarma LIMPO (o SIGABRT de 20:05:42 era o pânico do índice
-    /// velho no `Vec::remove`, e com panic="abort" o pânico é o abort
-    /// do core — nenhuma casa de arraste julga endereço sem dono).
+    /// F5→F32 — O MODO DE EDIÇÃO DA ORDEM (true = um drag nativo de pin
+    /// está aberto: o DragSource segurou o grab e o DropTarget dos
+    /// alvos veste o feedback de inserção; o release/click de sempre
+    /// chega CANCELADO pelo toolkit — o guard do clique usa o modo
+    /// como defesa em profundidade). F17 segue lei: a remontagem que
+    /// troca a Vec dos pins desarma o modo LIMPO (o gesto NUNCA
+    /// sobrevive aos widgets que já não existem — o SIGABRT de era não
+    /// tem réu de novo).
     arrasto_ativo: std::cell::Cell<bool>,
-    arrasto_pulso: std::cell::Cell<Option<glib::SourceId>>,
-    /// F17 — o BOTÃO do pin armado (a identidade que o índice velho
-    /// nunca provou sozinho; None = nenhum arraste aberto).
-    arrasto_botao: RefCell<Option<gtk::Button>>,
     /// F17 — O DENYLIST FALA UMA VEZ (a evidência do dump-total-135:
     /// centenas de linhas do MESMO `'lxqt-policykit-agent' é diálogo de
     /// daemon` — um por evento de janela; o papel não repete a mesma
@@ -558,9 +545,10 @@ fn build(app: &gtk::Application) {
         home,
         uid: procapp::current_uid(),
         pins_watch: None,
+        // F32 — O MODO DO DRAG NATIVO (true = um DragSource de pin
+        // segurou o gesto; o release/click de era chega cancelado e o
+        // guard do clique usa isto como defesa em profundidade)
         arrasto_ativo: std::cell::Cell::new(false),
-        arrasto_pulso: std::cell::Cell::new(None),
-        arrasto_botao: RefCell::new(None),
         deny_falou: HashSet::new(),
     }));
     // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
@@ -588,53 +576,14 @@ fn build(app: &gtk::Application) {
         janela.add_controller(gesto_fora);
     }
 
-    // F5 (1.0-124) — O RASTREADOR DO ARRASTE NA PÍLULA (o
-    // EventControllerMotion em fase de CAPTURA vê o ponteiro ANTES dos
-    // filhos — inclusive DURANTE o grab implícito do gesto que segurar
-    // o pin: cada movimento com o arraste ativo julga o slot mais
-    // PRÓXIMO e troca a posição ao VIVO; sem arraste o rastreador é
-    // silêncio absoluto — zero custo quando ninguém arrasta)
-    {
-        let st_rastreio = st.clone();
-        let rastreio = gtk::EventControllerMotion::new();
-        rastreio.set_propagation_phase(gtk::PropagationPhase::Capture);
-        rastreio.connect_motion(move |_m, x, _y| {
-            if !st_rastreio.borrow().arrasto_ativo.get() {
-                return; // sem arraste: o motion nem acorda o juízo
-            }
-            arraste_move(&st_rastreio, x);
-        });
-        // F28 (1.0-148) — O LEAVE É O FIM QUE O RELEASE PERDIDO NUNCA
-        // ENTREGOU (a evidência do dossiê-unificado: o ponteiro que sai
-        // uns pixels da altura da dock mata a entrega do release — o
-        // grab cai sem gesto, o pulso de 300ms piscava PARA SEMPRE, as
-        // classes .arrastando/.dragging ficavam vestidas e a ordem
-        // NUNCA salvava. A pílula é a SUPERFÍCIE inteira: o leave dela
-        // é o ponteiro ATRAVESSANDO a borda da dock — no meio de um
-        // arraste isso é o gesto ACABANDO fora de casa. O fim veste o
-        // MESMO solta_o_arraste do release (a ordem nova salva
-        // ATOMICAMENTE, o pulso morre, o modo desarma LIMPO — nunca
-        // mais o arraste fantasma de pulso eterno)
-        // 1.0-148 CI — a cura do E0382 do Canal: o leave É outro dono
-        // do estado de rastreio (o motion de era levou o Rc embora —
-        // dois closures, um Rc: o clone barato veste o segundo dono)
-        let st_leave = st.clone();
-        rastreio.connect_leave(move |_m| {
-            if !st_leave.borrow().arrasto_ativo.get() {
-                return; // sem arraste: o leave é o hover comum
-            }
-            let btn = st_leave.borrow().arrasto_botao.borrow().clone();
-            match btn {
-                Some(btn) => {
-                    log("arraste: o ponteiro deixou a dock no meio do gesto — o LEAVE veste o fim (a ordem salva na hora — F28)");
-                    solta_o_arraste(&st_leave, &btn);
-                }
-                None => cancela_arraste(&st_leave),
-            }
-        });
-        let pill_rastreio = st.borrow().pill.clone();
-        pill_rastreio.add_controller(rastreio);
-    }
+    // F32 (1.0-152) — O RASTREADOR MOTION DA PÍLULA MORREU COM O MODO
+    // DE ARRASTE CASEIRO que ele servia: o DnD NATIVO do toolkit
+    // (DragSource/DropTarget, vestido em wire_clicks) é dono do grab
+    // de ponta a ponta — o motion do DropTarget julga o antes/depois
+    // no ALVO e o drag-end/drag-cancel do DragSource entregam o FIM
+    // SEMPRE (o leave fantasma de pulso eterno que a F28 remendava não
+    // tem onde nascer: soltar FORA da pílula é o cancel nativo com o
+    // drag-end entregue na origem, zero estado preso).
 
     // os sinais da casa (W-S-d toggle · reload dos pins)
     unsafe {
@@ -1882,37 +1831,123 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     let btn_c = btn.clone();
     let press = std::rc::Rc::new(std::cell::Cell::new((0.0f64, 0.0f64)));
     let eco = std::rc::Rc::new(std::cell::Cell::new(false));
-    // F20 — O BOTÃO 1 ESTÁ SEGURADO? (a chave do GESTO DE ARRASTE por
-    // MOVIMENTO: o motion só ARMA o modo com o dedo na tecla — sem isso
-    // o hover de 6px dispararia arraste sem prensão nenhuma. O par
-    // Cell<bool> é setado no press/release do GestureClick de sempre —
-    // a arquitetura provada da casa veste o limiar de 6px do gesto de
-    // arraste SEM um segundo gesto brigando pelo claim da sequência:
-    // o GtkGestureDrag ao lado do GestureClick disputaria o sequência
-    // no mesmo widget e o released do clique — que FECHA o arraste —
-    // morreria cancelado; o motion de rastreio vê TUDO durante o grab
-    // implícito, o mesmo fio de sempre).
-    let pressionado = std::rc::Rc::new(std::cell::Cell::new(false));
-    // F5 (1.0-124) → F20 (1.0-140) — O ARRASTE POR PRENSÃO LONGA (só
-    // PINS: o botão mora na s.pins — os dinâmicos/raws não reordenam
-    // papel nenhum): o press do botão 1 arma UM relógio de 250ms (a
-    // prensa de 1.6s de era cansava a mão — F20); o soltar antes, o
-    // movimento além da tolerância ou o botão que não é pin desarma;
-    // o relógio que DISPARA veste o modo de arraste (a classe
-    // .arrastando no botão, o pulso na pílula, o motion troca slots).
+    // F32 (1.0-152) — O DRAG-AND-DROP NATIVO DOS PINS: o pin de
+    // origem carrega um gtk4::DragSource (o threshold é o DO TOOLKIT —
+    // o clique curto JAMAIS vira arraste e o direito segue menu: o
+    // drag nasce SÓ do botão esquerdo) e CADA pin veste um
+    // gtk4::DropTarget com o feedback de inserção (.drop-before/
+    // .drop-after — a barra mauve na costura do alvo). A IDENTIDADE
+    // viaja pelo gesto como did no ContentProvider — O ÍNDICE DE ÉRA
+    // MORRE DE VEZ no caminho do gesto — e o FIM é SEMPRE entregue
+    // (drag-end/drag-cancel: o leave fantasma de pulso eterno de era
+    // não tem onde nascer, o toolkit é dono do grab de ponta a ponta).
+    // O PREVIEW é o snapshot do próprio botão (o default do
+    // DragSource — o ícone com a roupa do gesto na mão do dono).
     let eh_pin = match &act {
         Act::App { did, .. } => st.borrow().pins.iter().any(|row| {
             matches!(&row.act, Act::App { did: d, .. } if d == did)
         }),
         _ => false,
     };
+    // o guard local do release: true enquanto O drag deste botão vive
+    // (o drag-begin veste; drag-end/drag-cancel desvestem — o released
+    // de um gesto virado drag JAMAIS é verbo de clique)
     let arrastando = std::rc::Rc::new(std::cell::Cell::new(false));
-    let relogio_arraste =
-        std::rc::Rc::new(std::cell::Cell::new(None::<glib::SourceId>));
+    if eh_pin {
+        if let Act::App { did, .. } = &act {
+            // A ORIGEM — o DragSource do pin puxado
+            {
+                let st_armado = st.clone();
+                let did_origem = did.clone();
+                let arrastando_armado = arrastando.clone();
+                let btn_armado = btn.clone();
+                let drag = gtk::DragSource::new();
+                // a ação é MOVE (reordenação — nunca copy/link)
+                drag.set_actions(gdk::DragAction::MOVE);
+                drag.connect_prepare(move |_d, _x, _y| {
+                    // a IDENTIDADE viaja pelo gesto: o did do pin (o
+                    // ContentProvider carrega a chave estável — nenhum
+                    // endereço volátil mora no caminho do drop)
+                    Some(gdk::ContentProvider::for_value(&did_origem.to_value()))
+                });
+                drag.connect_drag_begin(move |_d, _g| {
+                    arrastando_armado.set(true);
+                    st_armado.borrow().arrasto_ativo.set(true);
+                    // a linguagem visual de sempre no pin puxado (a
+                    // borda mauve 2px da folha mestra — o snapshot do
+                    // preview veste JÁ com a roupa do gesto)
+                    btn_armado.add_css_class("dragging");
+                    log("drag da dock ARMADO (DragSource nativo — threshold do toolkit, o clique nunca vira arraste)");
+                });
+                let st_fim = st.clone();
+                let arrastando_fim = arrastando.clone();
+                let btn_fim = btn.clone();
+                drag.connect_drag_end(move |_d, _g, _ok| {
+                    // o fim é SEMPRE entregue (o sucesso do drop ou o
+                    // cancel de soltar fora — o estado desarma limpo)
+                    arrastando_fim.set(false);
+                    btn_fim.remove_css_class("dragging");
+                    cancela_arraste(&st_fim);
+                });
+                let st_cancel = st.clone();
+                let arrastando_cancel = arrastando.clone();
+                let btn_cancel = btn.clone();
+                drag.connect_drag_cancel(move |_d, _g, _motivo| {
+                    arrastando_cancel.set(false);
+                    btn_cancel.remove_css_class("dragging");
+                    cancela_arraste(&st_cancel);
+                    // false: o cancel DEFAULT do toolkit segue (soltar
+                    // fora da pílula anima de volta — a ordem segue)
+                    false
+                });
+                btn.add_controller(drag);
+            }
+            // O ALVO — o DropTarget do pin (o juízo antes/depois do
+            // ponteiro veste a barra de inserção na costura)
+            {
+                let st_drop = st.clone();
+                let did_alvo = did.clone();
+                let drop = gtk::DropTarget::new(glib::Type::STRING, gdk::DragAction::MOVE);
+                // cada closure veste o SEU clone do botão (o motion, o
+                // leave e o drop são três donos — a lição E0382 da casa)
+                let btn_motion = btn.clone();
+                drop.connect_motion(move |_dt, x, _y| {
+                    // o FEEDBACK DE INSERÇÃO: a barra mauve acende na
+                    // costura que o ponteiro pede (o motion em tempo
+                    // real — o dono VÊ o lugar antes de soltar)
+                    let largura = btn_motion.allocation().width() as f64;
+                    veste_feedback_drop(&btn_motion, crate::drop_antes(x, largura));
+                    gdk::DragAction::MOVE
+                });
+                let btn_leave = btn.clone();
+                drop.connect_leave(move |_dt| {
+                    // o ponteiro saiu do alvo: a barra de inserção cai
+                    btn_leave.remove_css_class("drop-before");
+                    btn_leave.remove_css_class("drop-after");
+                });
+                let btn_alvo = btn.clone();
+                drop.connect_drop(move |_dt, valor, x, _y| {
+                    // as classes de feedback saem ANTES do juízo
+                    btn_alvo.remove_css_class("drop-before");
+                    btn_alvo.remove_css_class("drop-after");
+                    let Ok(origem) = valor.get::<String>() else {
+                        return false; // o conteúdo não é a nossa STRING
+                    };
+                    let largura = btn_alvo.allocation().width() as f64;
+                    let antes = crate::drop_antes(x, largura);
+                    aplica_drop(&st_drop, &origem, &did_alvo, antes);
+                    // true: o gesto é CONSUMIDO (o drag-end de sucesso
+                    // chega à origem no mesmo fôlego)
+                    true
+                });
+                btn.add_controller(drop);
+            }
+        }
+    }
     // E195 T4 — O DEBOUNCE DO GESTO (a evidência do dump: a
     // REENTRÂNCIA de clique/redraw ecoava o release — o dock.log
     // fotografou 12 verbos do MESMO toque em janelas de 150ms; o
-    // arrasto <5px matava o arrasto, mas o ECO do redraw passava:
+    // arrasto <6px matava o arrasto, mas o ECO do redraw passava:
     // um verbo POR gesto, a janela de 150ms engole o eco)
     let ultimo_verbo =
         std::rc::Rc::new(std::cell::Cell::new(std::time::Instant::now() - std::time::Duration::from_secs(10)));
@@ -1921,84 +1956,8 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
     {
         let press = press.clone();
-        let pressionado = pressionado.clone();
         gesture.connect_pressed(move |_g, _n, x, y| {
             press.set((x, y));
-            pressionado.set(true); // F20 — a prensão viva (a chave do armar por movimento)
-        });
-    }
-    // F5 — o relógio da prensa longa nasce NO press do botão 1
-    if eh_pin {
-        // F20 — O ARMAR POR MOVIMENTO (o limiar de 6px do gesto de
-        // arraste: com o botão 1 SEGURADO, mover ≥6px ARMA o modo NA
-        // HORA — a prensa longa de 250ms é o caminho ALTERNATIVO para
-        // quem segura parado; a espera de 1.6s de era cansava a mão e
-        // o dono soltava antes). O motion de rastreio vê tudo durante
-        // o grab implícito do clique — o MESMO fio que alimenta o
-        // juízo de slot ao vivo (arraste_move). O bloco mora ANTES do
-        // relógio da prensa: os clones de `st`/`arrastando` têm que
-        // nascer ANTES de os originais vestirem o closure da prensa
-        // (a lição E0382 da run do Canal — o valor movido não se
-        // clona depois do move).
-        {
-            let st = st.clone();
-            let btn_move = btn.clone();
-            let arrastando = arrastando.clone();
-            let press = press.clone();
-            let pressionado = pressionado.clone();
-            let relogio = relogio_arraste.clone();
-            let rastreio_btn = gtk::EventControllerMotion::new();
-            rastreio_btn.set_propagation_phase(gtk::PropagationPhase::Capture);
-            rastreio_btn.connect_motion(move |_m, x, y| {
-                let (px, py) = press.get();
-                if ((x - px) * (x - px) + (y - py) * (y - py)).sqrt() < ARRASTO_PX {
-                    return; // dentro da tolerância: nada a armar
-                }
-                if !pressionado.get() {
-                    // sem prensão é HOVER: o movimento só desarma o
-                    // relógio da prensa (mover antes de segurar é
-                    // intenção de outra coisa)
-                    if let Some(sid) = relogio.take() {
-                        sid.remove();
-                    }
-                    return;
-                }
-                // F20 — a prensão viva + o limiar vencido: o modo de
-                // arraste ARMA agora (o movimento venceu a espera)
-                if arrastando.get() || st.borrow().arrasto_ativo.get() {
-                    return; // o modo já veste — o slot juízo segue no motion
-                }
-                if let Some(sid) = relogio.take() {
-                    sid.remove(); // o movimento venceu a espera
-                }
-                arrastando.set(true);
-                entra_no_arraste(&st, &btn_move);
-                log("arraste da dock ARMADO pelo movimento (≥6px com o botão segurado — F20: sem esperar a prensa)");
-            });
-            btn.add_controller(rastreio_btn);
-        }
-        let st = st.clone();
-        let btn_prensa = btn.clone();
-        let arrastando = arrastando.clone();
-        let relogio = relogio_arraste.clone();
-        gesture.connect_pressed(move |g, _n, _x, _y| {
-            if g.current_button() != 1 {
-                return; // a prensa longa é do ESQUERDO (o direito é menu)
-            }
-            if st.borrow().arrasto_ativo.get() {
-                return; // já em modo de arraste — nada a armar
-            }
-            let st = st.clone();
-            let btn_prensa = btn_prensa.clone();
-            let arrastando = arrastando.clone();
-            let sid = glib::timeout_add_local_once(
-                Duration::from_millis(ARRASTE_ARMA_MS),
-                move || {
-                    arrastando.set(true);
-                    entra_no_arraste(&st, &btn_prensa);
-                },
-            );
-            relogio.set(Some(sid));
         });
     }
     {
@@ -2008,31 +1967,16 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
         let eco = eco.clone();
         let ultimo_verbo = ultimo_verbo.clone();
         let arrastando = arrastando.clone();
-        let relogio = relogio_arraste.clone();
-        let pressionado = pressionado.clone();
-        let btn_solto = btn_c.clone();
         gesture.connect_released(move |g, _n, x, y| {
-            // F20 — a prensão MORRE em TODO release (a chave do armar
-            // por movimento desarma junto — o hover nunca arma)
-            pressionado.set(false);
-            // F5 — o relógio da prensa desarma em TODO release (o
-            // clique curto nunca vira arraste)
-            if let Some(sid) = relogio.take() {
-                sid.remove();
-            }
-            // F5 — O ARRASTE TERMINA: a ordem nova SALVA no papel e o
-            // gesto MORRE AQUI (nenhum verbo de clique no soltar de um
-            // pin arrastado — o clique de foco seria a surpresa pior)
-            // F17 — o arraste CANCELADO pela remontagem não chega ao
-            // solta (ele já desarmou limpo; o `arrastando` local só
-            // cai — o eco segue morto: um release de preensão longa
-            // nunca é verbo de clique)
-            if arrastando.get() {
+            // F32 — o release NO MEIO de um drag nativo NUNCA é verbo
+            // (o grab do DragSource engole a sequência e o GestureClick
+            // chega CANCELADO — a defesa em profundidade: nem o verbo
+            // nem o eco do clicked sobrevivem a um gesto que virou
+            // arraste; o modo global cobre o drag de OUTRO botão que
+            // este release atravessaria)
+            if arrastando.get() || st.borrow().arrasto_ativo.get() {
                 arrastando.set(false);
                 eco.set(true); // o clicked que vier atrás também morre
-                if st.borrow().arrasto_ativo.get() {
-                    solta_o_arraste(&st, &btn_solto);
-                }
                 return;
             }
             let (px, py) = press.get();
@@ -2096,206 +2040,42 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     }
 }
 
-// ── F5 (1.0-124) → F20 (1.0-140) — O ARRASTE DOS PINS ──────────────────
-//      (a diretriz da frente 5, o gesto da frente 20: segurar ~250ms
-//      (ou mover ≥6px com o botão preso) num ícone fixado arma o
-//      modo de edição — a borda mauve acende no ícone puxado, a pílula
-//      pulsa, o movimento horizontal troca os slots AO VIVO e o soltar
-//      salva a ordem nova no dock-pins; o clique curto JAMAIS vira
-//      arraste — o relógio desarma no release/movimento antes dele)
+// ── F32 (1.0-152) — O DRAG-AND-DROP NATIVO DOS PINS ─────────────────────
+//      (a frente da dose: o gesto de arraste vira o DnD do TOOLKIT — o
+//      DragSource na origem carrega o did no ContentProvider, o DropTarget
+//      em cada pin julga antes/depois pelo PONTEIRO e o aplica_drop veste
+//      a memória E o papel na mesma respiração. O threshold é o do GTK4:
+//      o clique curto JAMAIS vira arraste, o direito segue menu e o fim
+//      do gesto é SEMPRE entregue — o motion/pulso/prensa de era (F5/F17/
+//      F20/F27/F28) morre com o grab caseiro que o servia; a LEI F17
+//      segue viva: o gesto NUNCA sobrevive aos widgets que a remontagem
+//      trocou, e a reordenação é por IDENTIDADE — nenhum índice volátil)
 
-/// F5 → F20 — O MODO DE ARRASTE NASCE (o relógio de 250ms disparou com
-/// o botão esquerdo ainda segurado, ou o movimento de 6px armou): a
-/// classe .arrastando veste o botão puxado, o PULSO (a classe .pulso
-/// alternada a cada 300ms) acende a borda da pílula e O BOTÃO ARMADO é
-/// a identidade do pin puxado.
-/// F27 (1.0-147) — O ÍNDICE DE ÉRA MORRE DE VEZ: o estado do arraste
-/// carrega SÓ o botão (a identidade); TODO endereço da Vec é DERIVADO
-/// na hora por `position()` — o índice guardado (volátil por
-/// definição: remontagem, SIGUSR2, vigia inotify) era o último réu
-/// possível da classe `Vec::remove` fora dos limites que vestia o
-/// SIGABRT do core mesmo DEPOIS das guardas F17.
-fn entra_no_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
-    let idx = {
-        let s = st.borrow();
-        s.pins.iter().position(|row| row.button == *btn)
-    };
-    let Some(_idx) = idx else { return };
-    {
-        let s = st.borrow_mut();
-        s.arrasto_ativo.set(true);
-        // F17/F27 — O BOTÃO ARMADO: a IDENTIDADE do pin puxado (o índice
-        // de era nunca mais mora no estado — cada juízo deriva o
-        // endereço VIVO da Vec na hora, sob a mão que o segura)
-        *s.arrasto_botao.borrow_mut() = Some(btn.clone());
-    }
-    // F20 — AS DUAS CLASSES: .arrastando de sempre (a pele de era que
-    // a folha mestra conhece) E .dragging (a classe canônica do gesto
-    // de arraste — a borda mauve 2px sólida e a transição dos vizinhos
-    // vestem na MESMA passada)
-    btn.add_css_class("arrastando");
-    btn.add_css_class("dragging");
-    log("arraste da dock ARMADO (movimento ≥6px ou prensa de 250ms — F20) — mova para trocar e solte para salvar");
-    // o PULSO da pílula: alterna .pulso num intervalo próprio (a folha
-    // mestra veste a borda mauve com transition — o dono LÊ o modo)
-    let st_pulso = st.clone();
-    let pill = st.borrow().pill.clone();
-    let sid = glib::timeout_add_local(Duration::from_millis(300), move || {
-        if !st_pulso.borrow().arrasto_ativo.get() {
-            pill.remove_css_class("pulso");
-            return glib::ControlFlow::Break;
-        }
-        if pill.has_css_class("pulso") {
-            pill.remove_css_class("pulso");
-        } else {
-            pill.add_css_class("pulso");
-        }
-        glib::ControlFlow::Continue
-    });
-    st.borrow().arrasto_pulso.set(Some(sid));
-}
-
-/// F5 — O MOVIMENTO NO MODO DE ARRASTE: o x (relativo à pílula) elege
-/// o pin cujo CENTRO está mais próximo; um slot DIFERENTE do alvo troca
-/// a posição AO VIVO (a Vec veste a ordem e os widgets são REORDENADOS,
-/// nunca recriados — o grab do gesto sobrevive: reorder não unparenta).
-/// F17 (1.0-136) — A GUARDA DE IDENTIDADE ANTES DE TODO JUÍZO: o índice
-/// do arraste é um endereço VOLÁTIL — o vigia inotify do papel, o
-/// SIGUSR2 do craft-pin e a remontagem diff-guard podem trocar a Vec
-/// dos pins SOB a mão (conjunto menor, `pin morto podado`); o juízo de
-/// era indexava a Vec NOVA com o endereço VELHO e o `Vec::remove(alvo)`
-/// fora dos limites era o PÂNICO — com panic="abort" (E151) o pânico
-/// em closure de sinal é o SIGABRT do coredump de 20:05:42. Agora:
-/// limites PROVADOS (crate::arraste_valido) E o botão armado CONTINUA
-/// sendo o pin do slot — remontou, o arraste desarma LIMPO com log
-/// (cancela_arraste), nunca aborta.
-fn arraste_move(st: &Rc<RefCell<State>>, x: f64) {
-    // F27 — o endereço VIVO derivado da IDENTIDADE armada (o índice de
-    // era, guardado no estado, era o último réu da classe SIGABRT: a
-    // Vec podia trocar sob a mão e o juízo indexava com o endereço
-    // velho; hoje o `position()` do botão armado devolve o endereço
-    // CORRENTE — fora da Vec é a remontagem, o arraste desarma LIMPO)
-    let botao_armado = st.borrow().arrasto_botao.borrow().clone();
-    let Some(btn) = botao_armado else { return };
-    let alvo = {
-        let s = st.borrow();
-        s.pins.iter().position(|row| row.button == btn)
-    };
-    let Some(alvo) = alvo else {
-        cancela_arraste(st);
-        log("arraste: a pílula remontou sob a mão — o arraste desarma LIMPO (a ordem do papel segue a verdade dos widgets vivos)");
-        return;
-    };
-    // os centros dos pins na coordenada da pílula (a alocação dos
-    // filhos é relativa à mãe — o MESMO eixo do motion)
-    let centros: Vec<(usize, f64)> = {
-        let s = st.borrow();
-        s.pins
-            .iter()
-            .enumerate()
-            .map(|(i, row)| {
-                let a = row.button.allocation();
-                (i, a.x() as f64 + a.width() as f64 / 2.0)
-            })
-            .collect()
-    };
-    // F17 — o juízo PURO do slot (a porta dos testes no main.rs): None
-    // cobre a pílula de um pin, o vencedor que é o próprio slot E o
-    // atual fora da lista (o julgamento não nasce com endereço morto)
-    let Some(melhor) = crate::slot_mais_proximo(&centros, x, alvo) else {
-        return; // nada a trocar (ou o endereço já não é vivo)
-    };
-    {
-        let mut s = st.borrow_mut();
-        // F27 — a troca AO VIVO por endereço RE-DERIVADO no instante do
-        // gesto (o alvo veio da Vec VIVA no topo da função; o cinto de
-        // limites de F17 segue vestido — defesa em profundidade, o
-        // pânico de índice não tem onde nascer nem por engano)
-        if !crate::arraste_valido(alvo, s.pins.len())
-            || !crate::arraste_valido(melhor, s.pins.len())
-        {
-            drop(s);
-            cancela_arraste(st);
-            return;
-        }
-        // a troca ao VIVO: remove do slot de partida, insere no novo
-        let row = s.pins.remove(alvo);
-        s.pins.insert(melhor, row);
-        // os widgets REORDENADOS (reorder_child_after NÃO unparenta —
-        // o grab do clique sobrevive e o ícone puxado segue na mão):
-        // cada pin caminha para a FRENTE na ordem da Vec nova
-        let botoes: Vec<gtk::Button> = s.pins.iter().map(|r| r.button.clone()).collect();
-        for b in botoes.iter().rev() {
-            s.pill.reorder_child_after(b, None::<&gtk::Button>);
-        }
+/// F32 — o FEEDBACK DE INSERÇÃO no alvo: a barra mauve acende na
+/// costura que o ponteiro pede (.drop-before à esquerda do alvo,
+/// .drop-after à direita — a folha mestra veste o box-shadow INSET:
+/// zero reflow da pílula enquanto o dono escolhe o lugar).
+fn veste_feedback_drop(btn: &gtk::Button, antes: bool) {
+    if antes {
+        btn.remove_css_class("drop-after");
+        btn.add_css_class("drop-before");
+    } else {
+        btn.remove_css_class("drop-before");
+        btn.add_css_class("drop-after");
     }
 }
 
-/// F17 (1.0-136) — O ARRASTE DESARMA LIMPO (o antídoto do abort): a
-/// remontagem dos pins (vigia inotify · SIGUSR2 · diff-guard) destrói
-/// os widgets de era — e o estado de gesto NUNCA sobrevive aos widgets
-/// que já não existem. A remontagem e o motion julgador chamam AQUI:
-/// o modo cai, o pulso morre, as classes caem da pílula E do botão
-/// armado (que pode já estar fora da árvore — o remove_css_class em
-/// widget desparentado é no-op seguro, nunca pânico). Sem isso o
-/// motion da pílula seguia vivo SEM grab, trocando slots às cegas com
-/// o índice velho — e o `Vec::remove` fora dos limites era o SIGABRT.
-fn cancela_arraste(st: &Rc<RefCell<State>>) {
-    // F17 — a colheita numa local PRIMEIRO (o RefMut interno da tupla
-    // no fim do bloco de era não atravessava a queda do `s` — o
-    // compilador do Canal é o juiz: E0597 morto no nascimento)
-    let (botao, pulso) = {
-        let s = st.borrow_mut();
-        s.arrasto_ativo.set(false);
-        let colhido = (s.arrasto_botao.borrow_mut().take(), s.arrasto_pulso.take());
-        colhido
-    };
-    if let Some(sid) = pulso {
-        sid.remove(); // o pulso de 300ms morre (o timeout também se
-        // autocolhe no próximo giro via arrasto_ativo — o cinto duplo)
-    }
-    let pill = st.borrow().pill.clone();
-    pill.remove_css_class("pulso");
-    if let Some(btn) = &botao {
-        btn.remove_css_class("arrastando");
-        btn.remove_css_class("dragging");
-    }
-}
-
-/// F5 — O ARRASTE TERMINA (o release): o modo desarma, o pulso cai e a
-/// ORDEM NOVA salva no dock-pins (cada linha viaja INTEIRA — o hint e
-/// o comentário de cauda dela sobrevivem à mudança de posição).
-/// F17 — o SOLTA também veste a guarda de identidade: o botão solto
-/// tem que continuar morando na Vec viva (remontou, o arraste JÁ foi
-/// cancelado pela remontagem — o solta cala em vez de salvar uma
-/// ordem que a pílula já não conhece).
-fn solta_o_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
-    if !st.borrow().arrasto_ativo.get() {
-        return; // nada a fechar (o clique comum ou o arraste já cancelado)
-    }
-    // F17 — o botão solto ainda mora na Vec viva? (a remontagem pode
-    // ter cancelado o arraste ANTES do release chegar)
-    let ainda_na_pilha = {
-        let s = st.borrow();
-        s.pins.iter().any(|row| row.button == *btn)
-    };
-    if !ainda_na_pilha {
-        cancela_arraste(st);
-        log("arraste: o solto não mora mais na pílula (remontagem) — nada a salvar, o papel segue a verdade");
-        return;
-    }
-    if let Some(sid) = st.borrow().arrasto_pulso.take() {
-        sid.remove();
-    }
-    let pill = st.borrow().pill.clone();
-    pill.remove_css_class("pulso");
-    btn.remove_css_class("arrastando");
-    btn.remove_css_class("dragging");
-    st.borrow().arrasto_ativo.set(false);
-    // F17 — o botão armado sai do estado junto com o modo (nenhum
-    // resíduo de identidade entre arrastes)
-    st.borrow_mut().arrasto_botao.replace(None);
-    // a ordem nova (os dids dos pins na ordem da pílula)
+/// F32 — O DROP VESTE A CASA: a reordenação POR IDENTIDADE pura (a
+/// função do main.rs devolve a ordem nova ou None — o juízo de
+/// origem/alvo/limite mora LÁ, testado local), a Vec em memória veste
+/// a ordem nova NO MESMO frame (os widgets REORDENADOS via
+/// reorder_child_after — nunca recriados: o reorder não unparenta, o
+/// ícone não pisca) e o papel persiste de forma ATÔMICA (o
+/// write_atomic da fundação F28: tmp+fsync+rename) com cada linha
+/// viajando INTEIRA — o comentário de cabeçalho do dono e o hint da
+/// 2ª coluna (app_id) sobrevivem à mudança de posição.
+fn aplica_drop(st: &Rc<RefCell<State>>, origem: &str, alvo: &str, antes: bool) {
+    // a pílula em ORDEM de memória (a verdade viva dos widgets)
     let ids: Vec<String> = st
         .borrow()
         .pins
@@ -2305,14 +2085,75 @@ fn solta_o_arraste(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
             _ => String::new(),
         })
         .collect();
-    if crate::pins_reordena(&ids) {
+    // o juízo PURO (a porta dos testes): None é o drop honesto de
+    // NADA a escrever — origem/alvo fora da pílula (o vigia trocou o
+    // conjunto sob a mão do gesto) ou a ordem que JÁ veste
+    let Some(novos) = crate::reordena_por_drop(&ids, origem, alvo, antes) else {
+        log("drop: a origem/alvo não mora(m) mais na pílula (ou a ordem já veste) — o papel segue a verdade");
+        return;
+    };
+    {
+        let mut s = st.borrow_mut();
+        // a Vec veste a ordem nova POR IDENTIDADE (nenhum índice de
+        // era: cada row é achada pelo did — o endereço volátil não
+        // mora no caminho do gesto)
+        let nova: Vec<PinRow> = novos
+            .iter()
+            .filter_map(|did| {
+                s.pins
+                    .iter()
+                    .find(|row| matches!(&row.act, Act::App { did: d, .. } if d == did))
+                    .map(|row| PinRow { button: row.button.clone(), act: row.act.clone() })
+            })
+            .collect();
+        if nova.len() != s.pins.len() {
+            // a pílula trocou entre o juízo e o vestir (o vigia não
+            // espera gesto nenhum): nada a escrever — o rebuild que
+            // segue veste a verdade do disco, nunca a memória velha
+            log("drop: a pílula remontou sob o gesto — o papel segue a verdade dos widgets vivos");
+            return;
+        }
+        s.pins = nova;
+        // os widgets REORDENADOS ao vivo (o reorder_child_after NÃO
+        // unparenta — o botão segue o MESMO objeto, o grab do drag
+        // sobrevive ao drop que veste a casa)
+        let botoes: Vec<gtk::Button> = s.pins.iter().map(|r| r.button.clone()).collect();
+        for b in botoes.iter().rev() {
+            s.pill.reorder_child_after(b, None::<&gtk::Button>);
+        }
+        let janela = s.window.clone();
+        let pill = s.pill.clone();
+        flush_superficie(&pill, &janela);
+    }
+    // a persistência ATÔMICA (tmp+fsync+rename — F28): a linha INTEIRA
+    // de cada pin viaja com o hint e o cabeçalho do dono intactos
+    if crate::pins_reordena(&novos) {
         st.borrow_mut().pins_txt = std::fs::read_to_string(pins_path()).unwrap_or_default();
         log(&format!(
-            "ordem da dock SALVA pelo arraste ({} pin(s) — o papel vestiu a pílula)",
-            ids.len()
+            "ordem da dock SALVA pelo drag-and-drop ({} pin(s) — o papel vestiu a pílula)",
+            novos.len()
         ));
     } else {
-        log("arraste: a ordem NÃO pôde ser salva no dock-pins (honesto no papel)");
+        log("drag: a ordem NÃO pôde ser salva no dock-pins (honesto no papel)");
+    }
+}
+
+/// F17→F32 — O GESTO DESARMA LIMPO (o antídoto do abort segue LEI): a
+/// remontagem dos pins (vigia inotify · SIGUSR2 · diff-guard) e o fim
+/// do drag nativo (drag-end/drag-cancel do DragSource) chamam AQUI: o
+/// modo cai e as classes de feedback saem de TODO filho da pílula (a
+/// varredura varre a casa INTEIRA — o leave de um único alvo pode ter
+/// se perdido no caminho, nenhuma barra mauve fantasma fica vestida;
+/// o remove_css_class em widget desparentado é no-op seguro, nunca
+/// pânico — a lei de sempre).
+fn cancela_arraste(st: &Rc<RefCell<State>>) {
+    st.borrow().arrasto_ativo.set(false);
+    let pill = st.borrow().pill.clone();
+    let filhos: Vec<gtk::Widget> =
+        std::iter::successors(pill.first_child(), |w| w.next_sibling()).collect();
+    for f in &filhos {
+        f.remove_css_class("drop-before");
+        f.remove_css_class("drop-after");
     }
 }
 

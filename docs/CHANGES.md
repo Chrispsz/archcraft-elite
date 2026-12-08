@@ -6,6 +6,49 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-152 (F32 · O DRAG-AND-DROP NATIVO DA DOCK)**: a reordenação dos
+  pins fixados vira o DnD do TOOLKIT — `gtk4::DragSource` no pin de
+  origem carregando o `did` no `ContentProvider` (a IDENTIDADE viaja
+  pelo gesto — o endereço volátil de era nunca mais) e `gtk4::DropTarget`
+  em cada pin julgando ANTES/DEPOIS pela metade do ponteiro no alvo
+  (`drop_antes`: a fronteira exata veste ANTES — zero jitter de 1px na
+  divisa). O FEEDBACK de inserção é a barra mauve na costura do alvo
+  (`.drop-before`/`.drop-after` — box-shadow INSET na folha mestra, sem
+  reflow da pílula enquanto o dono escolhe o lugar), o pin puxado veste
+  a borda mauve de sempre (`.dragging`) e o PREVIEW é o snapshot do
+  próprio botão (o default do DragSource). O CLIQUE NUNCA VIRA ARRASTE:
+  o threshold é o do GTK4 (o drag nasce só do botão esquerdo, o direito
+  segue o menu de camada e o meio a nova janela — o release que o grab
+  do drag engole chega CANCELADO, e o guard do released veste a defesa
+  em profundidade); o fim do gesto é SEMPRE entregue (drag-end/
+  drag-cancel — o leave fantasma de pulso eterno que a F28 remendava não
+  tem onde nascer: o toolkit é dono do grab de ponta a ponta). O DROP
+  VESTE A CASA na mesma respiração: a Vec em memória reordena POR
+  IDENTIDADE pura (`reordena_por_drop` — a origem sai da fila e entra na
+  costura do alvo; `None` honesto quando a pílula remontou sob a mão ou
+  a ordem já veste — zero escrita idempotente), os widgets REORDENADOS
+  ao vivo (reorder_child_after não unparenta — o ícone não pisca) e o
+  papel persiste ATÔMICO (tmp+fsync+rename da fundação) com a linha
+  INTEIRA de cada pin viajando — o comentário de cabeçalho do dono e o
+  hint da 2ª coluna (`app_id`) sobrevivem à mudança de posição (6
+  contratos unitários: antes/depois, o próprio lugar, o fora-da-pílula,
+  o juízo do ponteiro e a persistência completa em carne). O JUÍZO DE
+  SLOT DE ERA (F17: arraste_valido/slot_mais_proximo — o motion caseiro
+  de 6px/250ms que os alimentava) morre COM o mecanismo: a LEI F17
+  segue viva (o gesto nunca sobrevive aos widgets que a remontagem
+  trocou — o cancela_arraste varre a casa inteira e desarma limpo; o
+  SIGABRT de 20:05:42 não tem réu de novo) e o F27 fica completo —
+  O ÍNDICE DE ÉRA MORRE DE VEZ também no caminho do gesto. A folha
+  mestra perde as classes mortas de era (`.arrastando`/`.pulso` — a lei
+  do CSS morto) e ganha as duas classes de inserção. O carimbo da dose
+  nasce do Cargo (1.0-152 no Cargo.toml da dock junto do pkgrel 152 —
+  lei E41 no MESMO commit). A porteira: 2568 contratos · 0 falhas · 5
+  pulos honestos (2 × labwc do Canal + 3 × raiz/NVIDIA do userns) · GO
+  — cargo test 319/0 (6 novos F32 − 2 F17 mortos) · clippy
+  --all-targets -D warnings LIMPO na toolchain 1.100.0 (o núcleo E a
+  GUI — um sysroot local de GTK 4.18 + layer-shell 1.0.4 vestiu no
+  sandbox o juiz que era só do Canal) · shellcheck -S warning -x ZERO
+  avisos na casa inteira.
 - **1.0-151 (F31 · A RODADA DO DUMP-150 — as 7 frentes em ponta a ponta)**:
   a dose colhe o dump de sessão do rig 1.0-150 (RX 7600 + Ryzen 5 5600)
   e cura TODAS as falhas reais com prova no papel. **(1) rc.xml:** a
