@@ -366,7 +366,7 @@ pub(crate) fn espera_evento(teto_ms: i32) {
 }
 
 fn usage() -> &'static str {
-    "uso: elite-daemon [session | supervise | game … | desk … | suspend | doctor | --help | --version]\n\
+    "uso: elite-daemon [session | supervise | game … | desk … | overlays | suspend | doctor | --help | --version]\n\
      \x20 o orquestrador ÚNICO da sessão (1.0-124 F5 — o modo de jogo é o\n\
      \x20 ESTADO do próprio daemon: sysfs + inibidor logind + perfil de energia\n\
      \x20 pelo bus, zero processo auxiliar no caminho do gesto).\n\
@@ -380,6 +380,9 @@ fn usage() -> &'static str {
      \x20 — respawn com backoff exponencial e teto).\n\
      \x20 desk N|left|right|left-occupied|right-occupied = o SYNC da mesa\n\
      \x20 (1.0-100 — o rc.xml registra a troca; a dock veste .other-workspace).\n\
+     \x20 overlays = F31 — O FECHO UNIVERSAL dos overlays da sessão (a gaveta\n\
+     \x20 desce + o broadcast desce os menus de camada/popovers de barras e\n\
+     \x20 docks; o menu.xml veste ANTES de abrir a janela nova).\n\
      \x20 suspend = 1.0-110 — a PORTA CURTA DO SONO (o verbo SUSPEND no bus da\n\
      \x20 sessão: o daemon trava desacoplado, espera a superfície do lock e\n\
      \x20 chama login1.Manager.Suspend nativo — o caminho do craft-suspend).\n\
@@ -476,6 +479,37 @@ fn main() {
                 }
             }
             std::process::exit(if ok { 0 } else { 1 });
+        }
+        // F31 — A PORTA CURTA DO FECHO UNIVERSAL DOS OVERLAYS (`elite-daemon
+        // overlays`): o item do menu.xml que abre janela veste ESTA porta
+        // ANTES do lançamento — o daemon desce a GAVETA (o SIGTERM do
+        // gaveta_desce: o nwg-drawer não é cliente do bus, o Execute do
+        // labwc não passa pela barra) e o broadcast desce os menus de
+        // camada/popovers da barra e da dock NO MESMO instante. CORPO
+        // CURTO como o desk: um Req, Ack com teto de 500ms (o fecho é
+        // gesto, o chamador segue para a janela nova), MORRE. Sem bus =
+        // saída 0 honesta (o item abre de qualquer forma — o fecho é
+        // cortesia da casa, nunca um travão).
+        Some("overlays") => {
+            let uid = unsafe { libc::getuid() };
+            let sock = elite_core::bus_sock_path(uid);
+            let Some((cli, rx)) =
+                elite_core::bus::BusClient::connect(&sock, "elite-daemon-overlays")
+            else {
+                std::process::exit(0);
+            };
+            let _ = cli.send_req(elite_core::BusReq::FechaOverlays {
+                who: "elite-daemon-overlays".to_string(),
+            });
+            let teto = std::time::Instant::now() + std::time::Duration::from_millis(500);
+            while std::time::Instant::now() < teto {
+                match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                    Ok(elite_core::BusMsg::Ack { .. }) => break,
+                    Ok(_) => continue,
+                    Err(_) => break,
+                }
+            }
+            std::process::exit(0);
         }
         // 1.0-110 T3 — A PORTA CURTA DO SONO (o craft-suspend veste ESTA
         // porta: o verbo SUSPEND viaja pelo bus da sessão e o daemon

@@ -484,6 +484,17 @@ impl MenuCamada {
         // VERDADE: com OnDemand o menu SOLTARA o teclado no primeiro
         // clique fora (janela, dock, barra, papel de parede pelo Unfocus
         // do rc.xml) e o is-active desce NO MESMO instante
+        //
+        // F31 — A CARÊNCIA É O ÚNICO BLINDADO (a lição do dump-150: a
+        // exigência do TRUE primeiro deixava o menu que NASCEU sem
+        // palco ABERTO PARA SEMPRE — o clique fora dos primeiros
+        // instantes não gerava evento NENHUM depois e o dono ficava
+        // preso ao Esc; a era do `if !ja { return; }` eterno morre
+        // aqui): o frame 0 do labwc (FALSE antes do TRUE) vive DENTRO da
+        // carência de 300ms do present; DEPOIS dela, TODO FALSE é o
+        // palco indo PARA OUTRO — com o TRUE vivido ou não, o menu
+        // desce NO MESMO instante (o fechamento instantâneo no clique
+        // fora desde o primeiro frame do dono)
         {
             let ja = ja.clone();
             let nasc = nasc.clone();
@@ -493,11 +504,8 @@ impl MenuCamada {
                     ja.set(true);
                     return;
                 }
-                if !ja.get() {
-                    return; // nunca teve o palco: o frame 0 é cortesia
-                }
                 if nasc.borrow().elapsed() < std::time::Duration::from_millis(300) {
-                    return; // a carência do present()
+                    return; // a carência do present() (o frame 0 é cortesia)
                 }
                 w.hide(); // o palco é de outro: o menu desce NO MESMO instante
                 *fechou_em.borrow_mut() = std::time::Instant::now();

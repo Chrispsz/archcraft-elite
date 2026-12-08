@@ -348,25 +348,58 @@ pub fn modo_preferido(e: EstadoRede) -> NetMode {
 /// palavra: exibir SEMPRE o ícone correspondente ao meio selecionado —
 /// Cabo quando `ethernet`, Wi-Fi quando `wifi`; o aceso/opaco veste
 /// pela classe CSS, o glifo é do MEIO).
+/// F31 — O PRIMEIRO NOME DA ESCADA (a lição do dump-150: o □ quebrado
+/// no print do dono — um nome que o tema do rig não cobria virava o
+/// image-missing na cara da barra; o render de agora veste a ESCADA
+/// `candidatos_icone_rede` — o primeiro nome que o TEMA VIVO tem é o
+/// que veste, o último degrau SEMPRE existe em qualquer instalação).
 pub fn icone_rede_modo(
     m: NetMode,
     e: EstadoRede,
     wifi: Option<&WifiEstado>,
 ) -> &'static str {
+    candidatos_icone_rede(m, e, wifi)[0]
+}
+
+/// F31 — A ESCADA DE ÍCONES DA REDE (o cinto contra o □ quebrado: o
+/// primeiro nome que o IconTheme do rig TEM é o que veste — Papirus,
+/// Adwaita e o hicolor mínimo da base falam TODOS os últimos degraus;
+/// o juízo é do render, que consulta o tema VIVO pelo has_icon). O
+/// primeiro degrau é o nome CANÔNICO do estado; os seguintes são os
+/// sinônimos das famílias de tema; o ÚLTIMO existe em qualquer chão.
+pub fn candidatos_icone_rede(
+    m: NetMode,
+    e: EstadoRede,
+    wifi: Option<&WifiEstado>,
+) -> &'static [&'static str] {
     match m {
-        NetMode::Cabo => "network-wired-symbolic",
+        NetMode::Cabo => {
+            // o cabo é UM glifo universal (Adwaita, Papirus, hicolor)
+            &[
+                "network-wired-symbolic",
+                "network-wired",
+                "preferences-system-network",
+            ]
+        }
         NetMode::Wifi => {
-            // F24 (1.0-144) — A CONEXÃO DO RÁDIO, NÃO DO VENCEDOR: com o
-            // cabo E o Wi-Fi vivos, o juízo coroava o Cabo e o glifo do
-            // meio Wi-Fi mentia 'offline' para um rádio conectado (a
-            // evidência do dump-143). A FOTO do rádio (Powered +
-            // Station) manda; SEM foto (daemon de era) o estado do
-            // vencedor veste — a tolerância de sempre do fio
+            // F24 (1.0-144) — A CONEXÃO DO RÁDIO, NÃO DO VENCEDOR: a
+            // FOTO do rádio (Powered + Station) manda; SEM foto (daemon
+            // de era) o estado do vencedor veste — a tolerância de
+            // sempre do fio. A escada cobre o sinal-excellent do
+            // Papirus/Adwaita, o wireless puro universal e o conectado
             let conectado = wifi.map(|w| w.conectado).unwrap_or(e == EstadoRede::Wifi);
             if conectado {
-                "network-wireless-signal-excellent-symbolic"
+                &[
+                    "network-wireless-signal-excellent-symbolic",
+                    "network-wireless-symbolic",
+                    "network-wireless-connected-symbolic",
+                ]
             } else {
-                "network-wireless-offline-symbolic"
+                &[
+                    "network-wireless-offline-symbolic",
+                    "network-wireless-disconnected-symbolic",
+                    "network-offline-symbolic",
+                ]
             }
         }
     }
@@ -533,36 +566,57 @@ pub fn tooltip_bateria(cap: u8, carregando: bool) -> String {
 /// REAL lido do quadro: `Some(true)` = ligado → o verbo DESLIGA;
 /// `Some(false)` ou `None` (desligado ou calado) → LIGA (o pedido do
 /// dono acorda o que dorme — o silêncio nunca bloqueia o gesto).
+/// F31 — o juízo só vive nos TESTES agora (o direito da rede fala com
+/// a foto do MEIO SELECIONADO — o `alvo_radio_foto` de cima; o teste
+/// dele é a porta dos testes da gramática do rádio de sempre).
+#[cfg(test)]
 pub fn alvo_radio(radio: Option<bool>) -> bool {
     !radio.unwrap_or(false)
 }
 
-/// F29 (1.0-149) — A AÇÃO DO DIREITO DO BOTÃO DE REDE (o toggle do
-/// MEIO ATIVO: o dump de 3h50 provou na carne — a internet caía NO
-/// CABO e a interface ethernet SEGURAVA a rota padrão; o direito de
-/// era só falava com o rádio e o dono ficava PRESO no fio morto).
+/// F29 (1.0-149) → F31 — A AÇÃO DO DIREITO DO BOTÃO DE REDE (o
+/// ISOLAMENTO ESTRITO: o botão fala SÓ com o meio que ele VESTE — a
+/// lição do dump-150: o direito de era alternava o MEIO ATIVO e o
+/// dono no cabo via a rota MORRER com o Wi-Fi ainda dormindo; os logs
+/// fotografaram 'derrubando as conexões' — cabo down pelo networkctl
+/// E rádio Powered=false no MESMO giro). A gramática nova: o net_mode
+/// (o meio que o ícone veste) decide o ALVO e o ESTADO dele decide a
+/// DIREÇÃO — vivo → solta, morto → religa. O Wi-Fi é do iwd SEMPRE
+/// (Powered pelo D-Bus); o cabo é do networkctl SEMPRE (down/up do
+/// link cabeado); NENHUM gesto toca o meio que o botão não veste.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AcaoMeio {
-    /// o CABO pelo verbo novo do daemon (networkctl down/up — o polkit
+    /// o CABO pelo verbo do daemon (networkctl down/up — o polkit
     /// 50-elite-network autoriza o wheel sem senha)
     Ethernet(bool),
     /// o RÁDIO Wi-Fi de sempre (Powered do iwd pelo D-Bus)
     Radio(bool),
 }
 
-/// F29 — O JUÍZO PURO DO MEIO ATIVO (a porta dos testes): o cabo VIVO
-/// → solta o link (a rota cai com ele — o Wi-Fi assume na hora); o
-/// Wi-Fi vivo → o toggle do rádio de sempre; OFFLINE → o meio
-/// PREFERIDO do net-mode religando (o cabo pelo networkctl up, o rádio
-/// pelo Powered=true — o pedido do dono acorda o que dorme).
-pub fn alvo_meio(rede: EstadoRede, preferido: NetMode, radio: Option<bool>) -> AcaoMeio {
-    match rede {
-        EstadoRede::Cabo => AcaoMeio::Ethernet(false),
-        EstadoRede::Wifi => AcaoMeio::Radio(alvo_radio(radio)),
-        EstadoRede::Desligado => match preferido {
-            NetMode::Cabo => AcaoMeio::Ethernet(true),
-            NetMode::Wifi => AcaoMeio::Radio(true),
-        },
+/// F31 — O JUÍZO PURO DO ISOLAMENTO ESTRITO (a porta dos testes): o
+/// MEIO SELECIONADO (net_mode) é o alvo — cabo veste Ethernet (o estado
+/// do cabo decide a direção: vivo → solta o link, morto → religa o
+/// fio), Wi-Fi veste Radio (a FOTO do rádio decide: ligado → desliga,
+/// desligado/calado → liga). O MEIO SELECIONADO manda, não o ativo — o
+/// dono troca de alvo pelo scroll (o net-mode persiste), o direito age
+/// no que o ícone veste. O outro meio JAMAIS é tocado no gesto.
+pub fn alvo_meio(
+    modo: NetMode,
+    rede: EstadoRede,
+    radio: Option<bool>,
+) -> AcaoMeio {
+    match modo {
+        NetMode::Cabo => AcaoMeio::Ethernet(rede != EstadoRede::Cabo),
+        NetMode::Wifi => AcaoMeio::Radio(alvo_radio_foto(rede, radio)),
+    }
+}
+
+/// F31 — a FOTO do rádio para o juízo do toggle (a foto do daemon manda;
+/// sem foto, o estado do vencedor é a tolerância de sempre do fio).
+fn alvo_radio_foto(rede: EstadoRede, radio: Option<bool>) -> bool {
+    match radio {
+        Some(ligado) => !ligado,
+        None => rede != EstadoRede::Wifi,
     }
 }
 
@@ -835,40 +889,87 @@ mod tests {
     }
 
     #[test]
-    fn f29_o_direito_da_rede_alveja_o_meio_ativo() {
-        // F29 — o dump de 3h50 provou: o cabo VIVO segurando a rota
-        // com a internet caída — o DIREITO solta o LINK (o Wi-Fi
-        // assume na hora); o Wi-Fi vivo segue o toggle do rádio; o
-        // offline religa o MEIO PREFERIDO do net-mode
+    fn f31_o_direito_da_rede_e_do_meio_isolado() {
+        // F31 — O ISOLAMENTO ESTRITO (a lição do dump-150: o direito de
+        // era alternava o MEIO ATIVO — o dono no cabo via a rota MORRER
+        // com o Wi-Fi dormindo e o log fotografou os DOIS meios caindo
+        // no mesmo giro). A gramática nova: o net_mode decide o ALVO,
+        // o ESTADO dele decide a DIREÇÃO — o outro meio JAMAIS é tocado
+        // · CABO selecionado + cabo vivo → solta o link (rede cai com o
+        //   link, SEM tocar o rádio — quem quiser o rádio faz o scroll)
         assert_eq!(
-            alvo_meio(EstadoRede::Cabo, NetMode::Cabo, Some(true)),
+            alvo_meio(NetMode::Cabo, EstadoRede::Cabo, Some(true)),
             AcaoMeio::Ethernet(false),
-            "cabo vivo → solta o link (a rota cai com ele)"
+            "cabo selecionado vivo → solta o link (o gesto é SÓ do cabo)"
         );
+        // · CABO selecionado + cabo MORTO → religa o fio (o Wi-Fi segue
+        //   no ar — o gesto nunca derruba o meio que o botão não veste)
         assert_eq!(
-            alvo_meio(EstadoRede::Cabo, NetMode::Wifi, None),
-            AcaoMeio::Ethernet(false),
-            "cabo vivo → o meio preferido não muda o verbo (quem manda é o estado REAL)"
-        );
-        assert_eq!(
-            alvo_meio(EstadoRede::Wifi, NetMode::Cabo, Some(true)),
-            AcaoMeio::Radio(false),
-            "Wi-Fi vivo com rádio aceso → desliga o rádio de sempre"
-        );
-        assert_eq!(
-            alvo_meio(EstadoRede::Wifi, NetMode::Wifi, Some(false)),
-            AcaoMeio::Radio(true),
-            "Wi-Fi 'vivo' com rádio apagado (fotografia velha) → LIGA o rádio"
-        );
-        assert_eq!(
-            alvo_meio(EstadoRede::Desligado, NetMode::Cabo, Some(false)),
+            alvo_meio(NetMode::Cabo, EstadoRede::Wifi, Some(true)),
             AcaoMeio::Ethernet(true),
-            "offline preferindo cabo → o networkctl up devolve o fio"
+            "cabo selecionado morto (Wi-Fi no ar) → religa o fio SEM tocar o rádio"
         );
         assert_eq!(
-            alvo_meio(EstadoRede::Desligado, NetMode::Wifi, None),
+            alvo_meio(NetMode::Cabo, EstadoRede::Desligado, Some(false)),
+            AcaoMeio::Ethernet(true),
+            "cabo selecionado offline → o networkctl up devolve o fio"
+        );
+        // · Wi-Fi selecionado + rádio aceso → desliga o rádio (SÓ o
+        //   Powered do iwd — o cabo de baixo segue respirando)
+        assert_eq!(
+            alvo_meio(NetMode::Wifi, EstadoRede::Wifi, Some(true)),
+            AcaoMeio::Radio(false),
+            "Wi-Fi selecionado com rádio aceso → desliga o rádio (o cabo não é tocado)"
+        );
+        assert_eq!(
+            alvo_meio(NetMode::Wifi, EstadoRede::Wifi, Some(false)),
             AcaoMeio::Radio(true),
-            "offline preferindo Wi-Fi → acorda o rádio (o silêncio nunca bloqueia o gesto)"
+            "Wi-Fi selecionado com rádio apagado (foto velha) → LIGA o rádio"
+        );
+        // · Wi-Fi selecionado + SEM foto do daemon: o estado do vencedor
+        //   é a tolerância de sempre (rede Wifi = conectado = desliga)
+        assert_eq!(
+            alvo_meio(NetMode::Wifi, EstadoRede::Cabo, None),
+            AcaoMeio::Radio(true),
+            "Wi-Fi selecionado, sem foto, cabo no ar → LIGA o rádio (o silêncio nunca bloqueia o gesto)"
+        );
+        assert_eq!(
+            alvo_meio(NetMode::Wifi, EstadoRede::Wifi, None),
+            AcaoMeio::Radio(false),
+            "Wi-Fi selecionado, sem foto, rede Wi-Fi → desliga (o vencedor é a tolerância)"
+        );
+        assert_eq!(
+            alvo_meio(NetMode::Wifi, EstadoRede::Desligado, None),
+            AcaoMeio::Radio(true),
+            "Wi-Fi selecionado offline → acorda o rádio"
+        );
+    }
+
+    #[test]
+    fn f31_a_escada_de_icone_da_rede_tem_chao_universal() {
+        // F31 — o cinto contra o □ quebrado: TODO estado da rede veste
+        // uma ESCADA cujo ÚLTIMO degrau existe em QUALQUER chão (hicolor
+        // mínimo) e o PRIMEIRO degrau muda por estado (cabo/wifi ligado
+        // /wifi offline)
+        let wifi_off = WifiEstado { powered: true, conectado: false, ssid: None };
+        let wifi_on = WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()) };
+        // o CABO é uma escada curta de nomes universais
+        let escada = candidatos_icone_rede(NetMode::Cabo, EstadoRede::Cabo, Some(&wifi_on));
+        assert_eq!(escada[0], "network-wired-symbolic", "o primeiro degrau é o canônico");
+        assert!(escada.len() >= 2, "a escada tem chão (o image-missing nunca mais)");
+        // Wi-Fi CONECTADO: a escada acorda pelo excelente e cai no universal
+        let escada = candidatos_icone_rede(NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_on));
+        assert_eq!(escada[0], "network-wireless-signal-excellent-symbolic");
+        assert!(escada.contains(&"network-wireless-symbolic"), "o wireless puro é o degrau universal");
+        // Wi-Fi DESCONEECTADO: a escada acorda pelo offline e cai no network-offline
+        let escada = candidatos_icone_rede(NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_off));
+        assert_eq!(escada[0], "network-wireless-offline-symbolic");
+        assert!(escada.contains(&"network-offline-symbolic"), "o offline puro é o chão universal");
+        // a foto do rádio manda no conectado (a F24 de sempre)
+        assert_eq!(
+            candidatos_icone_rede(NetMode::Wifi, EstadoRede::Cabo, Some(&wifi_on))[0],
+            "network-wireless-signal-excellent-symbolic",
+            "rádio conectado com cabo no ar → o glifo do Wi-Fi é o conectado (a FOTO manda)"
         );
     }
 

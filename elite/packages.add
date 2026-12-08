@@ -110,6 +110,19 @@ os-prober
 # da frente 16). Também é depends do elite-system (E75.1: o guiado o
 # invoca) — os rigs adotados o recebem pela MESMA transação da dose.
 sbctl
+# F31 (1.0-151) — O TEMA LIMPO DO ARCHCRAFT NO GRUB (a evidência do
+# dump-elite-150: o /boot/grub/themes do rig só tinha o starfield de
+# fábrica do pacote grub e o GRUB_THEME NEM EXISTIA no /etc/default —
+# o menu de boot nascia no modo texto/estrela, longe da identidade
+# limpa da tela de sessão). O pacote OFICIAL do criador instala em
+# /usr/share/grub/themes/archcraft/ (ZERO customização da casa — a
+# lei F28-c segue: o tema é o de FÁBRICA do Archcraft, o castelo
+# 'elite' morreu e não volta). O scriptlet do próprio pacote só faz
+# SUBSTITUIR linha existente — a linha AUSENTE do rig é vestida pelo
+# post-upgrade F31-g (append + mkconfig, a lei E130). Também é
+# depends do elite-system: os rigs vivos recebem o tema pela MESMA
+# transação da dose.
+archcraft-grub-theme
 # F16 (1.0-135) — O SECRET SERVICE (org.freedesktop.secrets): o cofre
 # que launchers nativos e Flatpaks (Steam/Heroic/Epic) usam para tokens
 # OAuth. Nasce no frame 0 pelo autostart (--start --components=secrets,

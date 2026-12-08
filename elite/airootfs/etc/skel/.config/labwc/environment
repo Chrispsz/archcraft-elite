@@ -1,4 +1,4 @@
-# Archcraft ELITE · ambiente da sessão labwc (v2.4.0 → F29 v2.5.0)
+# Archcraft ELITE · ambiente da sessão labwc (v2.4.0 → F29 v2.5.0 → F31 v2.6.0)
 # ─────────────────────────────────────────────────────────────────────────
 # v2.3.5 — ÍCONES DE FLATPAK (relato do dono: "instalei o Sober e ficou
 # sem ícone"): os .desktop e ícones de flatpaks de sistema vivem em
@@ -6,22 +6,19 @@
 # da sessão labwc (nem o perfil.d do flatpak roda fora de login-shell).
 # Sem isso, o Launchpad e o fuzzel acham o app mas caem no ícone genérico.
 #
-# F29 T4 (1.0-149) — A EXPORT DE USUÁRIO ENTRA NA FRENTE: o dump 148
-# fotografou o gearlever FLATPAK --system na casa e a export de
-# USUÁRIO ($HOME/.local/share/flatpak/exports/share) na PATH do dono
-# (o profile do flatpak veste no shell; a SESSÃO não). O valor LITERAL
-# de era não podia expandir $HOME (a semântica do environment(5) não
-# depende de shell) — mas o labwc ACEITA caminho absoluto... e o home
-# do dono não é literal de fábrica. A GRAMÁTICA da casa: a export de
-# usuário entra pelo autostart (o $HOME do dono veste NO BOOT da
-# sessão — sh expande; o environment segue LITERAL para o /usr/local e
-# o /var/lib de sempre) — o bloco mora no autostart com a expansão
-# viva de quem logou.
-#
-# Valor LITERAL (sem expansão — a semântica do environment(5) não depende
-# de shell): /usr/local/share na frente (precedência dos overrides Elite)
-# + a export de flatpak do sistema.
-XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak/exports/share
+# F31 (1.0-151) — A LENDA DA NÃO-EXPANSÃO MORRE COM PROVA (a evidência
+# do dump-elite-150: o HytaleLauncher flatpak --user com ícone quebrado
+# no Launchpad). A F29-T4 jurava que o environment(5) "não expande
+# $HOME" — o parser do labwc EXPANDE: src/config/session.c chama
+# buf_expand_shell_variables() E buf_expand_tilde() — o `~` vira o
+# $HOME de quem logou NO PRÓPRIO ARRANQUE da sessão. O bloco do
+# autostart de era (export que NÃO vaza aos filhos do labwc — só ao
+# processo do script e aos filhos DELE) nunca cobriu o Launchpad nem
+# o fuzzel: TODO app GTK da sessão nascia sem os ícones de flatpak
+# --user. A linha agora veste o til LITERAL: a export de usuário na
+# FRENTE (precedência: o app --user vence o --system), tudo na
+# SESSÃO INTEIRA — sem depender de shell nenhum.
+XDG_DATA_DIRS=~/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share
 
 # E36 (audit de arquitetura, sessão Q7 — o FIM DOS TRÊS SOTAQUES DO PONTEIRO):
 # Bibata nos apps GTK (settings.ini), Qogirr no greeter e tema DEFAULT no

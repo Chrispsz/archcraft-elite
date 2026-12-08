@@ -352,6 +352,61 @@ pub fn reordena_linhas(txt: &str, ids: &[String]) -> Option<String> {
     Some(out)
 }
 
+// ── F31 — A AUTOLIMPEZA DO PAPEL DOS PINS (a lição do dump-elite-150:
+//      o dock-pins do dono carregava 'hydra_plus.desktop' atravessando
+//      TODOS os boots — o pin do LAUNCHER-HELPER é pulado pela leitura
+//      de sempre, mas o PULO não é PODA: a linha seguia no arquivo para
+//      sempre porque o caminho de poda de E139/F24 só julga quem ENTROU
+//      na lista de resolução. A dupla também nunca morria: duas linhas
+//      do MESMO id viravam DOIS botões na pílula. A cura é PURA: a
+//      poda de fósseis de PAPEL roda em TODA remontagem (arranque,
+//      reload do vigia, fixar/desafixar) — o helper é ceifado com voz,
+//      a duplicata vira UMA linha (a primeira com o hint dela), o
+//      comentário e a linha de cabeçalho do dono seguem vivos) ──────
+
+/// F31 — o veredito da poda de papel: `None` = o papel já está limpo
+/// (nada a escrever — a segunda passada é no-op idempotente); `Some`
+/// devolve o texto LIMPO e o papel dos réus (uma frase por linha
+/// ceifada, com o motivo — a voz da casa no dock.log).
+pub fn poda_fosseis_pins(txt: &str) -> Option<(String, Vec<String>)> {
+    let mut out = String::new();
+    let mut reus: Vec<String> = Vec::new();
+    let mut vistos: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for linha in txt.lines() {
+        let t = linha.trim();
+        let primeira = t.split_whitespace().next().unwrap_or("");
+        // comentário/linha vazia: viaja inteira (o cabeçalho do dono é
+        // documento, não pin)
+        if primeira.is_empty() || primeira.starts_with('#') {
+            out.push_str(linha);
+            out.push('\n');
+            continue;
+        }
+        // o LAUNCHER-HELPER é fóssil de papel (a ponte nunca é app: a
+        // leitura de sempre pula; agora a LINHA morre também)
+        if pin_eh_helper(primeira) {
+            reus.push(format!(
+                "{primeira} (launcher-helper: a ponte do jogo não é app de dock — 1.0-104)"
+            ));
+            continue;
+        }
+        // a DUPLICATA: o id que JÁ vestiu a pílula morre na 2ª ocorrência
+        // (a primeira linha com o hint DELA é a que fica)
+        if !vistos.insert(primeira.to_string()) {
+            reus.push(format!(
+                "{primeira} (duplicado: a primeira ocorrência fica — a pílula nunca veste dois botões do mesmo app)"
+            ));
+            continue;
+        }
+        out.push_str(linha);
+        out.push('\n');
+    }
+    if reus.is_empty() {
+        return None; // papel limpo: zero escrita (idempotente de lei)
+    }
+    Some((out, reus))
+}
+
 // ── F17 (1.0-136) — O ARRASTE BLINDADO ─────────────────────────────────
 //      (a raiz do SIGABRT do rig 1.0-135: o coredump de 20:05:42 — o
 //      craft-dock-rs morto por abort DENTRO de um closure de sinal do
@@ -478,6 +533,70 @@ mod tests {
             "a linha INTEIRA viaja (hint + cauda)"
         );
         assert_eq!(linhas[3], "# os fixados", "o comentário segue vivo no fim");
+    }
+
+    #[test]
+    fn f31_a_poda_ceifa_o_helper_e_a_duplicata_com_voz() {
+        // o papel do dump-elite-150: o helper atravessava TODOS os boots
+        // (a leitura pulava, a poda de E139 nunca o via) e a duplicata
+        // vestia DOIS botões do mesmo app
+        let papel = "# pins da dock — 1 ID de .desktop por linha\n\
+                     qalculate-gtk.desktop\n\
+                     foot.desktop\n\
+                     firefox.desktop\n\
+                     hydra_plus.desktop\n\
+                     foot.desktop org.xfce.Foot # a dupla\n\
+                     # comentário de cauda do dono\n";
+        let (limpo, reus) = poda_fosseis_pins(papel).unwrap();
+        // o helper morre com o motivo nomeado
+        assert!(reus.iter().any(|r| r.starts_with("hydra_plus.desktop") && r.contains("launcher-helper")));
+        // a duplicata morre com o motivo nomeado
+        assert!(reus.iter().any(|r| r.starts_with("foot.desktop") && r.contains("duplicado")));
+        assert_eq!(reus.len(), 2, "só o helper e a dupla são réus: {reus:?}");
+        // os vivos seguem na ordem de sempre
+        let linhas: Vec<&str> = limpo.lines().collect();
+        assert!(linhas.contains(&"qalculate-gtk.desktop"));
+        assert!(linhas.contains(&"foot.desktop"));
+        assert!(linhas.contains(&"firefox.desktop"));
+        assert!(!limpo.contains("hydra_plus"), "o fóssil do helper sai do papel");
+        assert_eq!(limpo.matches("foot.desktop").count(), 1, "UMA linha só do foot");
+        // os comentários do dono viajam inteiros
+        assert!(linhas.contains(&"# pins da dock — 1 ID de .desktop por linha"));
+        assert!(linhas.contains(&"# comentário de cauda do dono"));
+    }
+
+    #[test]
+    fn f31_a_poda_e_idempotente_no_papel_limpo() {
+        // segunda passada no papel limpo: None (zero escrita — a lei)
+        let papel = "# cabeçalho\nfoot.desktop\nthunar.desktop org.xfce.Thunar\n";
+        assert!(poda_fosseis_pins(papel).is_none());
+        // papel de só comentários também é limpo
+        assert!(poda_fosseis_pins("# nada\n").is_none());
+        // a segunda passada no resultado da primeira também é None
+        let sujo = "a.desktop\na.desktop\n";
+        let (limpo, _) = poda_fosseis_pins(sujo).unwrap();
+        assert!(poda_fosseis_pins(&limpo).is_none(), "a segunda passada é no-op");
+    }
+
+    #[test]
+    fn f31_a_primeira_ocorrencia_fica_com_o_hint_dela() {
+        // a duplicata MATA a segunda linha — a primeira (com hint)
+        // sobrevive: a pílula segue casando o foco pelo hint da primeira
+        let papel = "b.desktop b.app.B\nb.desktop outra.cosa\n";
+        let (limpo, reus) = poda_fosseis_pins(papel).unwrap();
+        assert_eq!(limpo, "b.desktop b.app.B\n");
+        assert_eq!(reus.len(), 1);
+        assert!(reus[0].starts_with("b.desktop"));
+    }
+
+    #[test]
+    fn f31_o_helper_de_traço_e_maiuscula_tambem_morre() {
+        // as gramáticas de era (hífen, caixa alta) são o MESMO fóssil
+        for fossil in ["Hydra-Plus.desktop", "hydra-plus.desktop", "HYDRA_PLUS.desktop"] {
+            let papel = format!("a.desktop\n{fossil}\n");
+            let (_, reus) = poda_fosseis_pins(&papel).unwrap();
+            assert_eq!(reus.len(), 1, "{fossil} é réu");
+        }
     }
 
     #[test]

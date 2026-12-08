@@ -66,4 +66,23 @@ rubberband {
  * DELES: os blocos windowcontrols desta folha saem, só a seleção
  * assina. */
 
+/* ═════════════════════════════════════════════════════════════════════
+ * F31 (1.0-151) — A GUARDA DE LEGIBILIDADE DAS ABAS NO ESCURO (a
+ * evidência do print do pwvucontrol no dump-elite-150: abas com texto
+ * ESCURO em fundo escuro — o app carrega CSS próprio que assume o
+ * par claro; a casa garante o par TEXTO×FUNDO da JANELA nas abas de
+ * TODO app GTK4: o texto da aba segue a cor de primeiro plano da
+ * janela @window_fg_color — no escuro é claro (lê-se), no claro é
+ * escuro (lê-se): o contraste nasce do PRÓPRIO tema, nunca de cor
+ * crua). A especificidade é de CLASSE DUPLA: vence o seletor simples
+ * de app sem declarar guerra a quem pinta o fundo — a aba inteira
+ * segue a mesma família visual do tema ativo.
+ * ═════════════════════════════════════════════════════════════════════ */
+tabbar tab label,
+tabbar tab button label,
+viewswitcher button label,
+viewswitcher label {
+  color: @window_fg_color;
+}
+
 /* entregue por craft-rice (o marcador da casa autoriza a renovação pela gramática E91/E130) */

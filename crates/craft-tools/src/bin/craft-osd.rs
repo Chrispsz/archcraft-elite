@@ -27,11 +27,52 @@
 // O COMPOSITOR é o juiz: sem layer-shell (ou sem Wayland) o processo
 // veste a queda honesta — o texto no stderr e exit 0 (o aviso NUNCA
 // bloqueia o chamador; o craft-shot segue com o notify de sempre).
+//
+// F31 — A LIÇÃO DO Coredump DUPLO (dump-elite-150: SIGABRT às
+// 17:05:07 e 17:06:12 — TODO print da sessão do dono nascia morto):
+// o is_supported() de era corria em main ANTES do GtkApplication
+// inicializar o GTK — o macro assert_initialized_main_thread do
+// gtk4-layer-shell veste PÂNICO, o panic="abort" (E151) veste SIGABRT
+// e o coredump caía no journal SEM janela nenhuma. Os irmãos que nunca
+// morreram (barra/dock) o chamam DENTRO do activate, DEPOIS do startup
+// do GtkApplication (que inicializa o GTK); a casa veste a MESMA ordem:
+// em main só o juízo BARATO do env (WAYLAND_DISPLAY), o juízo de
+// camada vive no primeiro instante em que ele é LEGAL — o activate.
 // ═════════════════════════════════════════════════════════════════════════
 
 /// a duração DEFAULT (a régua do swayosd da casa: menos de 1 segundo)
 #[cfg(feature = "gui")]
 const MS_PADRAO: u64 = 900;
+
+/// F31 — o papel da casa para o pânico de produção (~/.cache/elite/
+/// osd.log): com panic="abort" (E151) TODO pânico veste SIGABRT sem réu
+/// no papel — o hook escreve a localização ANTES do abort (a MESMA
+/// gramática da barra e da dock: set_hook não impede o abort, ele o
+/// DOCUMENTA — o próximo core nasce com o backtrace da casa escrito).
+#[cfg(feature = "gui")]
+fn log_linha(msg: &str) {
+    use std::io::Write;
+    let base = std::env::var("XDG_CACHE_HOME")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| {
+            std::path::PathBuf::from(
+                std::env::var("HOME").unwrap_or_else(|_| "/root".into()),
+            )
+            .join(".cache")
+        });
+    let _ = std::fs::create_dir_all(base.join("elite"));
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(base.join("elite/osd.log"))
+    {
+        let agora = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let _ = writeln!(f, "[{agora}] {msg}");
+    }
+}
 
 #[cfg(not(feature = "gui"))]
 fn main() {
@@ -41,6 +82,17 @@ fn main() {
 
 #[cfg(feature = "gui")]
 fn main() {
+    // F31 — a evidência antes de tudo: o pânico de produção deixa a
+    // localização no papel ANTES do abort (a lição dos DOIS coredumps
+    // mudos do dump-150: SIGABRT no journal, réu em lugar nenhum)
+    let anterior = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        log_linha(&format!(
+            "PÂNICO NO OSD (o abort segue — F31 veste a evidência): {info}"
+        ));
+        anterior(info);
+    }));
+
     let args: Vec<String> = std::env::args().skip(1).collect();
     if craft_tools::pede_ajuda(
         &args,
@@ -92,18 +144,57 @@ fn main() {
         std::process::exit(2);
     }
 
-    // sem Wayland/layer-shell a queda honesta (o aviso NUNCA bloqueia):
-    // o texto no stderr e exit 0 — o chamador segue com o notify de sempre
+    // o juízo BARATO que nunca toca GTK: o env de Wayland (sem display o
+    // Application levantaria GTK à toa para cair no stderr — a porta de
+    // era segue valendo em main)
     if std::env::var("WAYLAND_DISPLAY").is_err() {
         eprintln!("craft-osd: {texto}");
         return;
     }
-    if !gtk4_layer_shell::is_supported() {
+    // F31 — O SOQUETE QUE NÃO EXISTE também é queda honesta (o cinto da
+    // prova da porteira: WAYLAND_DISPLAY de valor QUEBRADO não passa o
+    // Application adiante — o startup do GTK abriria o display à toa,
+    // falharia no 'cannot open display' e o processo morreria em exit 1
+    // (o GTK termina o programa no gtk_init falho — sem NENHUM caminho
+    // de volta ao Rust). A sonda é de SOQUETE puro: o caminho absoluto
+    // é julgado direto, o nome relativo vive no XDG_RUNTIME_DIR de
+    // quem logou (a gramática do Wayland de sempre) — o connect de
+    // UnixStream SEM GTK nenhum: o display morto cai no stderr com
+    // exit 0 (o aviso NUNCA bloqueia o chamador)
+    if !socket_wayland_vivo() {
         eprintln!("craft-osd: {texto}");
         return;
     }
 
     uso_gui(texto, icone, ms);
+}
+
+/// F31 — a sonda do soquete do compositor SEM tocar GTK: `true` = o
+/// WAYLAND_DISPLAY responde na porta de sempre (o Application pode
+/// nascer); `false` = display morto (queda honesta em main, exit 0).
+/// Um connect de UnixStream fecha na hora (o Wayland fala "oi" ao
+/// conectar) — sem tempo de espera, sem dependência, sem pânico.
+#[cfg(feature = "gui")]
+fn socket_wayland_vivo() -> bool {
+    use std::os::unix::net::UnixStream;
+    let Ok(nome) = std::env::var("WAYLAND_DISPLAY") else {
+        return false;
+    };
+    if nome.is_empty() {
+        return false;
+    }
+    let caminho = if nome.starts_with('/') {
+        std::path::PathBuf::from(&nome)
+    } else {
+        let Ok(base) = std::env::var("XDG_RUNTIME_DIR") else {
+            return false;
+        };
+        if base.is_empty() {
+            return false;
+        }
+        std::path::PathBuf::from(base).join(&nome)
+    };
+    UnixStream::connect(&caminho).is_ok()
 }
 
 /// O CORPO COM GUI: a janela Overlay não-intrusiva que morre no timer.
@@ -120,6 +211,18 @@ fn uso_gui(texto: String, icone: String, ms: u64) {
         let texto = texto.clone();
         let icone = icone.clone();
         app.connect_activate(move |app| {
+            // F31 — O JUÍZO DE CAMADA VIVE NO ACTIVATE (a cura dos
+            // coredumps do dump-150): o is_supported() aqui corre
+            // DEPOIS do startup do GtkApplication — o GTK já está de pé
+            // e o macro assert do gtk4-layer-shell cala. A barra e a
+            // dock (os irmãos que nunca morreram) seguem ESTA ordem;
+            // sem layer-shell a queda honesta de sempre: o texto no
+            // stderr e o quit limpo (o aviso NUNCA bloqueia o chamador)
+            if !gtk4_layer_shell::is_supported() {
+                eprintln!("craft-osd: {texto}");
+                app.quit();
+                return;
+            }
             let win = gtk4::ApplicationWindow::new(app);
             win.set_widget_name("osdwin");
             // ── AS DUAS LEIS DO NÃO-INTRUSIVO (o ajuste 2 do plano F29) ──
@@ -144,14 +247,21 @@ fn uso_gui(texto: String, icone: String, ms: u64) {
             win.set_anchor(gtk4_layer_shell::Edge::Right, false);
             win.set_anchor(gtk4_layer_shell::Edge::Bottom, false);
             win.set_exclusive_zone(-1); // não empurra ninguém: flutua
-            // (2) a região de entrada VAZIA: o input_region da GdkSurface
-            // vira o conjunto vazio (o cairo_region_nil do GDK — a
-            // superfície pinta, o ponteiro ATRAVESSA)
-            gtk4::prelude::NativeExt::realize(&win); // o 0.11 ambigua Native×Widget — o nome qualificado veste
-            if let Some(gdk_win) = win.surface() {
-                let regiao = gtk4::cairo::Region::create();
-                gdk_win.set_input_region(Some(&regiao)); // click-through de verdade
-            }
+            // (2) a região de entrada VAZIA veste NO REALIZE DE VERDADE
+            // (F31 — a lição do mesmo dump: o realize MANUAL de era —
+            // gtk_native_realize direto — é um no-op ANTES do surface
+            // existir: o C cria a superfície no realize DO WIDGET, não
+            // no realize do Native; o de era avisava no stderr e a
+            // região nunca era aplicada — o click-through de papel).
+            // No sinal 'realize' o class-handler JÁ criou a superfície:
+            // o handler da casa veste o conjunto vazio no instante
+            // certo de cada nascimento (re-realize incluído)
+            win.connect_realize(move |w| {
+                if let Some(gdk_win) = w.surface() {
+                    let regiao = gtk4::cairo::Region::create();
+                    gdk_win.set_input_region(Some(&regiao)); // click-through de verdade
+                }
+            });
 
             // o CORPO: a pílula (ícone + texto) com a pele da casa
             craft_tools::load_css();

@@ -78,19 +78,24 @@
        mora ANTES do root-menu de propósito: o parser resolve as
        referências <menu id/> NA ORDEM DO DOCUMENTO. Os QUATRO itens são a
        FONTE ÚNICA das ações de sessão (o bloco 5 do root-menu referencia
-       o id — zero duplicação: uma ação, um lugar). -->
+       o id — zero duplicação: uma ação, um lugar).
+       F31 — TODO item que abre janela/superfície veste o FECHO UNIVERSAL
+       primeiro (`elite-daemon overlays; ` — o Execute do labwc já corre
+       por sh -c, o ponto-e-vírgula é nativo): a gaveta e os menus de
+       camada DESCem ANTES do novo palco nascer (a lição do dump-150: a
+       gaveta travada aberta em cima da janela nova). -->
   <menu id="elite-sessao" label="Sessão">
     <item label="Ajuda">
-      <action name="Execute" command="foot -W 115x28 -T 'Ajuda — comandos da Elite' -e craft-help" />
+      <action name="Execute" command="elite-daemon overlays; foot -W 115x28 -T 'Ajuda — comandos da Elite' -e craft-help" />
     </item>
     <item label="Bloquear tela">
-      <action name="Execute" command="craft-lock" />
+      <action name="Execute" command="elite-daemon overlays; craft-lock" />
     </item>
     <item label="Suspender">
-      <action name="Execute" command="craft-suspend" />
+      <action name="Execute" command="elite-daemon overlays; craft-suspend" />
     </item>
     <item label="Encerrar sessão">
-      <action name="Execute" command="craft-logout" />
+      <action name="Execute" command="elite-daemon overlays; craft-logout" />
     </item>
   </menu>
 
@@ -101,9 +106,10 @@
   <menu id="root-menu">
 
     <!-- ── BLOCO 1 · O ACESSO (a porta de todo dia: o terminal universal
-         do dono e a gaveta de aplicativos) ── -->
+         do dono e a gaveta de aplicativos; o F31 veste o terminal com o
+         fecho universal — a gaveta ABRE com o próprio toggle de sempre) ── -->
     <item label="Terminal">
-      <action name="Execute" command="sh -c 'exec &quot;${TERMINAL:-foot}&quot;'" />
+      <action name="Execute" command="elite-daemon overlays; exec &quot;${TERMINAL:-foot}&quot;" />
     </item>
     <item label="Aplicativos">
       <action name="Execute" command="craft-apps" />
@@ -121,33 +127,33 @@
       </item>
     </menu>
     <item label="Atualizar">
-      <action name="Execute" command="foot -T 'Atualizar o sistema' -e craft-update" />
+      <action name="Execute" command="elite-daemon overlays; foot -T 'Atualizar o sistema' -e craft-update" />
     </item>
     <item label="Limpeza">
-      <action name="Execute" command="foot -T 'Limpar o sistema' -e craft-clean" />
+      <action name="Execute" command="elite-daemon overlays; foot -T 'Limpar o sistema' -e craft-clean" />
     </item>
     <item label="Snapshots">
-      <action name="Execute" command="craft-root-gui btrfs-assistant" />
+      <action name="Execute" command="elite-daemon overlays; craft-root-gui btrfs-assistant" />
     </item>
 
     <separator />
     <!-- ── BLOCO 3 · O HARDWARE (as telas, o retrato de recursos — o
          `resources` de [extra], o MESMO do W-s — e os discos) ── -->
     <item label="Telas">
-      <action name="Execute" command="wdisplays" />
+      <action name="Execute" command="elite-daemon overlays; wdisplays" />
     </item>
     <item label="Monitor de Recursos">
-      <action name="Execute" command="resources" />
+      <action name="Execute" command="elite-daemon overlays; resources" />
     </item>
     <item label="Discos">
-      <action name="Execute" command="craft-root-gui gparted" />
+      <action name="Execute" command="elite-daemon overlays; craft-root-gui gparted" />
     </item>
 
     <separator />
     <!-- ── BLOCO 4 · A VIGÍLIA (a escolha do sono automático da casa,
          na hora e sem relogin) ── -->
     <item label="Auto-suspensão">
-      <action name="Execute" command="craft-idle menu" />
+      <action name="Execute" command="elite-daemon overlays; craft-idle menu" />
     </item>
 
     <separator />
@@ -161,10 +167,10 @@
     <!-- ── BLOCO 6 · A ENERGIA (a máquina inteira: reiniciar ou
          desligar — os verbos finais de sempre) ── -->
     <item label="Reiniciar">
-      <action name="Execute" command="systemctl reboot" />
+      <action name="Execute" command="elite-daemon overlays; systemctl reboot" />
     </item>
     <item label="Desligar">
-      <action name="Execute" command="systemctl poweroff" />
+      <action name="Execute" command="elite-daemon overlays; systemctl poweroff" />
     </item>
   </menu>
 

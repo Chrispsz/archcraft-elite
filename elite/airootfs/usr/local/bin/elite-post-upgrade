@@ -188,7 +188,12 @@ for _f28_h1 in "$_f28_raiz"/*; do
     # não-inteiro antes de cada linha morrer). A mesma gramática de
     # sempre: backup datado, tmp no MESMO dir, chown/chmod --reference,
     # sync -f, mv -f rename, os DOIS juízes, restore na falha.
-    if grep -qE '<action name="MoveTo" x="center" y="center" */?>' "$_f28_rc" 2>/dev/null; then
+    # F31 — A PORTA ALARGADA (o juízo da casa em qualquer eixo e ordem:
+    # o x="center" SOZINHO ou o y="center" com pixels no x é o MESMO
+    # fóssil — a porta de era exigia o par x E y juntos e o parcial
+    # seguia vivo; o padrão casa o ACENTO onde quer que ele more na
+    # tag, a MESMA gramática do juiz move-to:acentos do craft-audit)
+    if grep -qE '<action name="MoveTo"[^>]*[xy]="center"' "$_f28_rc" 2>/dev/null; then
         _f29_bak="${_f28_rc}.bak-elite-f29-$_f28_carimbo"
         [ -f "$_f29_bak" ] || cp -p "$_f28_rc" "$_f29_bak" 2>/dev/null || true
         _f29_tmp="$(mktemp "${_f28_rc%/*}/.elite-f29.XXXXXX" 2>/dev/null || true)"
@@ -217,14 +222,12 @@ for _f28_h1 in "$_f28_raiz"/*; do
                         _linha = _acum
                     }
                     if (_linha ~ /<windowRule[ >]/ \
-                        && _linha ~ /<action name="MoveTo"[^>]*x="center"/) next
-                    if (_linha ~ /<windowRule[ >]/ \
-                        && _linha ~ /<action name="MoveTo"[^>]*y="center"/) next
+                        && _linha ~ /<action name="MoveTo"[^>]*[xy]="center"/) next
                     print _linha
                 }
             ' "$_f28_rc" >"$_f29_tmp" 2>/dev/null \
                && [ -s "$_f29_tmp" ] \
-               && ! grep -qE '<action name="MoveTo" x="center" y="center" */?>' "$_f29_tmp" 2>/dev/null; then
+               && ! grep -qE '<action name="MoveTo"[^>]*[xy]="center"' "$_f29_tmp" 2>/dev/null; then
                 chown --reference="$_f28_rc" "$_f29_tmp" 2>/dev/null || true
                 chmod --reference="$_f28_rc" "$_f29_tmp" 2>/dev/null || true
                 sync -f "$_f29_tmp" 2>/dev/null || sync 2>/dev/null || true
@@ -258,6 +261,65 @@ for _f28_h1 in "$_f28_raiz"/*; do
 done
 unset _f28_h1 _f28_rc _f28_uid1 _f28_bak _f28_tmp _f28_vestiu _f28_ok _f28_carimbo _f28_raiz _f28_juiz
 unset _f29_bak _f29_tmp _f29_vestiu _f29_ok 2>/dev/null || true
+}
+
+
+# ── F31 (1.0-151) — O ENVIRONMENT DA SESSÃO VESTE O ~ DO LABWC ───────────
+#      (a cura do ícone quebrado do flatpak --user: o dump-elite-150
+#      fotografou o HytaleLauncher com image-missing no Launchpad —
+#      TODO app GTK da sessão nascia sem os galpões de ícone de flatpak
+#      de USUÁRIO porque o environment de era carregava o valor LITERAL,
+#      e o export do autostart NÃO vaza aos filhos do labwc). A prova:
+#      o parser do labwc EXPANDE til e $VAR no environment(5)
+#      (src/config/session.c — buf_expand_tilde); a F29-T4 jurava que
+#      não. A migração veste a linha nova (~/.local/share/flatpak/
+#      exports/share na FRENTE) nos environments DA CASA (marcador no
+#      cabeçalho); o arquivo do dono sem marcador segue INTOCÍVEL de
+#      lei. Idempotente: a linha com o ~ não casa de novo.
+f31_migra_environment() {
+    _f31_raiz="${1:-/home}"
+    _f31_juiz="${2:-}"
+    _f31_carimbo="$(date +%Y%m%d 2>/dev/null || echo f31)"
+    for _f31_h1 in "$_f31_raiz"/*; do
+        [ -d "$_f31_h1" ] || continue
+        _f31_env="$_f31_h1/.config/labwc/environment"
+        [ -f "$_f31_env" ] || continue
+        if [ -z "$_f31_juiz" ]; then
+            _f31_uid1="$(stat -c %u "$_f31_h1" 2>/dev/null || echo 0)"
+            case "$_f31_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_f31_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_f31_env" || continue
+        # o papel da casa (marcador do cabeçalho) E a linha XDG velha
+        # (a export de usuário AUSENTE): só assim o sed veste
+        grep -q 'ambiente da sessão labwc' "$_f31_env" 2>/dev/null || continue
+        grep -q '^XDG_DATA_DIRS=' "$_f31_env" 2>/dev/null || continue
+        grep -q '^XDG_DATA_DIRS=.*\.local/share/flatpak/exports/share' "$_f31_env" 2>/dev/null && continue
+        _f31_bak="${_f31_env}.bak-elite-f31-$_f31_carimbo"
+        [ -f "$_f31_bak" ] || cp -p "$_f31_env" "$_f31_bak" 2>/dev/null || true
+        _f31_tmp="$(mktemp "${_f31_env%/*}/.elite-f31.XXXXXX" 2>/dev/null || true)"
+        _f31_vestiu=0
+        if [ -n "$_f31_tmp" ]; then
+            # a linha nova: a export de USUÁRIO na frente (o app --user
+            # vence o --system), o til que o labwc expande no arranque
+            sed -e 's|^XDG_DATA_DIRS=.*|XDG_DATA_DIRS=~/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share|' \
+                "$_f31_env" >"$_f31_tmp" 2>/dev/null \
+               && [ -s "$_f31_tmp" ] \
+               && grep -q '^XDG_DATA_DIRS=~/.local/share/flatpak/exports/share' "$_f31_tmp" 2>/dev/null \
+               && chown --reference="$_f31_env" "$_f31_tmp" 2>/dev/null \
+               && chmod --reference="$_f31_env" "$_f31_tmp" 2>/dev/null \
+               && sync -f "$_f31_tmp" 2>/dev/null \
+               && mv -f "$_f31_tmp" "$_f31_env" 2>/dev/null \
+               && _f31_vestiu=1
+            [ -f "$_f31_tmp" ] && rm -f "$_f31_tmp" 2>/dev/null || true
+        fi
+        if [ "$_f31_vestiu" = 1 ]; then
+            tlog "F31: environment do uid ${_f31_uid1:-juiz} — o ~ da export de flatpak --user vestiu a linha XDG_DATA_DIRS (o labwc expande no arranque; TODO app GTK vê os ícones; backup .bak-elite-f31-$_f31_carimbo)"
+        else
+            tlog "F31: environment do uid ${_f31_uid1:-juiz} — a migração falhou (o arquivo segue de pé; o cinto do autostart cobre o caso)"
+        fi
+    done
+    unset _f31_h1 _f31_env _f31_uid1 _f31_bak _f31_tmp _f31_vestiu _f31_carimbo _f31_raiz _f31_juiz
 }
 
 
@@ -572,7 +634,16 @@ fi
 #      sempre — o contrato mora no arquivo, não no stdout.
 if [ "${1:-}" = "juiz-f28" ] || [ "${1:-}" = "juiz-f29" ]; then
     f28_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
-    tlog "post-upgrade ${1}: concluído (as migrações F28-a + F29-a correram no rig de mentira — a suíte pericia o papel)"
+    f31_migra_environment "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade ${1}: concluído (as migrações F28-a + F29-a + F31-environment correram no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# F31 (1.0-151) — O MODO `juiz-f31` (a porta da CI para a migração do
+# environment em rig de mentira: a linha XDG_DATA_DIRS com o ~ da
+# export de flatpak --user — a suíte pericia o papel DEPOIS)
+if [ "${1:-}" = "juiz-f31" ]; then
+    f31_migra_environment "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-f31: concluído (a migração F31-environment correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 # F29 (1.0-149) — O MODO `juiz-f29-dose` (a porta da CI para a DOSE da
@@ -3127,6 +3198,35 @@ if grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
     fi
 fi
 unset _grub_tema_padrao _grub_viva _grub_elite _grub_alvo
+# (b.0) F31 — A LINHA QUE NUNCA EXISTIU (a evidência do dump-elite-150:
+#       o /etc/default/grub do rig NÃO TEM GRUB_THEME nenhuma — vivo OU
+#       comentado — e o /boot/grub/themes só carrega o starfield de
+#       fábrica do pacote grub; o scriptlet do archcraft-grub-theme só
+#       SUBSTITUI linha existente: sem linha, o tema fica órfão no
+#       disco). O pacote agora viaja no depends= da dose (a mesma
+#       transação entrega o tema); AQUI a linha NASCE: o tema padrão no
+#       disco + nenhuma linha → o APPEND veste o GRUB_THEME vivo (uma
+#       linha morta JAMAIS — sem tema no disco, nada acontece)
+if ! grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
+    _grub_f31_tema=""
+    for _grub_f31_cand in /usr/share/grub/themes/archcraft/theme.txt \
+                          /boot/grub/themes/archcraft/theme.txt; do
+        if [ -f "$_grub_f31_cand" ]; then
+            _grub_f31_tema="$_grub_f31_cand"
+            break
+        fi
+    done
+    if [ -n "$_grub_f31_tema" ]; then
+        if [ "$_grub_f28_bak" = 0 ]; then
+            cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
+            _grub_f28_bak=1
+        fi
+        printf 'GRUB_THEME="%s"\n' "$_grub_f31_tema" >> /etc/default/grub 2>/dev/null \
+            && tlog "grub F31: GRUB_THEME NASCEU apontando o tema padrão do Archcraft ($_grub_f31_tema — a linha que o scriptlet do tema não escreve quando ela não existe)" \
+            && _grub_f28_mudou=1
+    fi
+    unset _grub_f31_tema _grub_f31_cand
+fi
 # (b.1) a linha COMENTADA de era que aponta para o tema elite morto
 #       também sai (fóssil textual: #GRUB_THEME="/boot/.../elite...")
 if grep -qE '^[[:space:]]*#[[:space:]]*GRUB_THEME="[^"]*elite/theme.txt"' /etc/default/grub 2>/dev/null; then
@@ -4109,6 +4209,7 @@ unset _f16b _f16b_h _f16b_uid _f16b_n
 
 # a dose veste com o /home de sempre (portão de uid de sempre)
 f28_migra_rc /home
+f31_migra_environment /home
 # ── F28-a (1.0-148) — O VERBO DE CENTRALIZAÇÃO VESTE A GRAMÁTICA DE ───────
 #      VERDADE NOS RIGS VIVOS (a evidência do dossiê-unificado: o journal
 #      da 1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — a F27

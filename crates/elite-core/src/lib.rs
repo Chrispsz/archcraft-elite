@@ -434,6 +434,16 @@ pub enum BusReq {
     /// na hora; off = o módulo cai e o default de antes VOLTA (o
     /// roteamento inteligente de sempre segue dono da escolha).
     PlayMulti { on: bool },
+    /// F31 — O FECHO UNIVERSAL DOS OVERLAYS (a lição do dump-150: o item
+    /// do menu.xml abria a janela nova com a GAVETA travada aberta em
+    /// cima — o Execute do labwc não passa pela barra, ninguém descia
+    /// os overlays). O pedido veste o caminho COMPLETO no daemon: a
+    /// gaveta (nwg-drawer) desce pelo SIGTERM do gaveta_desce e o
+    /// `BusMsg::FechaOverlays` é BROADCAST a todos (barras/docks
+    /// descem os menus de camada e popovers no mesmo instante). O `who`
+    /// livra o autor (a escola do cross-dismiss da barra: quem FECHA
+    /// não reabre a própria porta).
+    FechaOverlays { who: String },
 }
 
 /// Os verbos de mídia (MPRIS) no fio do bus.

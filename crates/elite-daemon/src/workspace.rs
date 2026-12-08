@@ -139,8 +139,61 @@ pub fn nasce(janela: u32) {
 
 impl Mesa {
     fn new() -> Self {
-        Mesa { atual: 1, por_janela: HashMap::new(), entradas: HashMap::new(), falou: HashSet::new() }
+        Mesa { atual: restaurada(), por_janela: HashMap::new(), entradas: HashMap::new(), falou: HashSet::new() }
     }
+}
+
+// ── F31 — A MESA SOBREVIVE AO PRÓPRIO DAEMON (a lição do dump-150: o ──
+//      trio renasce no meio da sessão a CADA dose do elite-system (o
+//      hook F22 do recomeço) e o daemon de era renascia AMNÉSICO: a
+//      mesa corrente voltava a 1 com o dono na 3 — o foco que chegava
+//      taggeava a janela na mesa ERRADA e a dock inteira mentia (o
+//      .other-workspace dos indicadores, o scroll da mesa, o
+//      left/right calculados da corrente — tudo). A mesa agora veste
+//      PAPEL no runtime tmpfs ($XDG_RUNTIME_DIR/elite/desk — o MESMO
+//      galpão do bus.sock: /run é tmpfs, o reboot não herda fantasma):
+//      TODO define/pulo/aprendizado que muda a corrente grava o
+//      número e o nascimento do daemon RESTAURA (o total do rc.xml
+//      vivo é o juiz de sanidade — mesa fora da lista cai no 1 honesto).
+
+/// o arquivo da mesa ($XDG_RUNTIME_DIR/elite/desk — tmpfs da sessão).
+fn desk_arquivo() -> Option<PathBuf> {
+    std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|v| !v.is_empty())
+        .map(|v| PathBuf::from(v).join("elite/desk"))
+}
+
+/// F31 — o parse PURO do papel da mesa (a porta dos testes): o número
+/// da linha, se for 1..=total; lixo/ausente = None (o 1 honesto).
+pub fn mesa_do_papel(txt: &str, total_mesas: u32) -> Option<u32> {
+    let t = txt.trim();
+    if total_mesas == 0 {
+        return None;
+    }
+    let n: u32 = t.lines().next()?.trim().parse().ok()?;
+    (n >= 1 && n <= total_mesas).then_some(n)
+}
+
+/// F31 — a mesa RESTAURADA do papel do arranque anterior (o total
+/// VIVO do rc.xml julga a sanidade — o papel de uma sessão de 6 mesas
+/// não engana a sessão nova de 4).
+fn restaurada() -> u32 {
+    let alvo = desk_arquivo().unwrap_or_else(|| PathBuf::from("/run/elite/desk-inexistente"));
+    std::fs::read_to_string(&alvo)
+        .ok()
+        .and_then(|t| mesa_do_papel(&t, total()))
+        .unwrap_or(1)
+}
+
+/// F31 — a mesa corrente no papel (TODO caminho que muda a corrente
+/// veste AQUI — define/pulo/aprendizado; a escrita é best-effort: sem
+/// XDG_RUNTIME_DIR a casa segue de memória, nunca quebra o fluxo).
+fn persiste(n: u32) {
+    let Some(alvo) = desk_arquivo() else { return };
+    if let Some(dir) = alvo.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(&alvo, n.to_string());
 }
 
 /// E194 T3 — A JANELA MORREU: a tag sai do mapa (o papel não cresce por
@@ -226,6 +279,9 @@ fn sync_fresco() -> bool {
 /// que a tag movida criaria morre com ela). Fora da janela do sync, a
 /// regra de sempre: tag conhecida ≠ corrente arrasta a corrente (o
 /// cinto dos binds `<default/>` do labwc que a casa não vê).
+/// F31 — O ARRASTO TAMBÉM VESTE PAPEL: a mesa corrente muda, o arquivo
+/// de arranque acompanha (o daemon que renasce no meio da sessão não
+/// mais amnésico).
 pub fn aprende(janela: u32) {
     let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     let mesa = guard.get_or_insert_with(Mesa::new);
@@ -237,7 +293,9 @@ pub fn aprende(janela: u32) {
     if let Some(&m) = mesa.por_janela.get(&janela) {
         if m != mesa.atual {
             mesa.atual = m;
+            let nova = m;
             drop(guard);
+            persiste(nova);
             publica();
         }
     } else {
@@ -262,6 +320,7 @@ pub fn define(n: u32) -> bool {
         let mesa = guard.get_or_insert_with(Mesa::new);
         mesa.atual = n;
     }
+    persiste(n);
     publica();
     true
 }
@@ -348,6 +407,7 @@ pub fn pula(n: u32) -> bool {
         let mesa = guard.get_or_insert_with(Mesa::new);
         mesa.atual = n;
     }
+    persiste(n);
     publica();
     // wlrctl keyboard type <n> modifiers SUPER (a gramática provada do
     // binário da casa: 'type' 'texto' 'modifiers' 'SUPER')
@@ -416,6 +476,35 @@ mod tests {
     #[test]
     fn os_quatro_nomes_do_rc_da_casa() {
         assert_eq!(nomes_do_rc(RC_CASA), vec!["1", "2", "3", "4"]);
+    }
+
+    // ── F31 — a mesa sobrevive ao próprio daemon ──
+
+    #[test]
+    fn f31_a_mesa_do_papel_e_julgada_pelo_total_vivo() {
+        // o papel são só as mesas que o rc.xml atual conhece: o daemon
+        // que renasce numa sessão de 4 mesas não herda o 6 de uma sessão
+        // antiga de 6
+        assert_eq!(mesa_do_papel("3", 4), Some(3), "a mesa viva no papel");
+        assert_eq!(mesa_do_papel("4\n", 4), Some(4), "a última mesa é válida");
+        assert_eq!(mesa_do_papel("6", 4), None, "fora da lista do rc.xml: None (o 1 honesto)");
+        assert_eq!(mesa_do_papel("0", 4), None, "mesa 0 não existe");
+        assert_eq!(mesa_do_papel("", 4), None, "papel vazio: None");
+        assert_eq!(mesa_do_papel("lixo", 4), None, "lixo no papel: None");
+        assert_eq!(mesa_do_papel("3", 0), None, "sem mesas: None (nunca índice morto)");
+        // o whitespace não engana o parse (a escrita da casa é crua, o
+        // dono que editar à mão também vale)
+        assert_eq!(mesa_do_papel("  2  \n", 4), Some(2));
+    }
+
+    #[test]
+    fn f31_a_restauracao_da_mesa_vive_fora_das_testemunhas() {
+        // o nascimento do Mesa::new RESTAURA do papel (o caminho é
+        // exercitado em produção a cada restart do trio; aqui a prova
+        // é o juízo puro do parse — o restaurada() é a costura)
+        // 1..=total casa; fora da lista NÃO casa
+        assert_eq!(mesa_do_papel("1", 1), Some(1), "sessão de UMA mesa: o papel dela é válido");
+        assert_eq!(mesa_do_papel("2", 1), None, "papel de outra era: cai no 1 honesto");
     }
 
     #[test]

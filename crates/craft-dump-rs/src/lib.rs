@@ -858,6 +858,32 @@ fn attr_da_tag(tag: &str, attr: &str) -> Option<String> {
     None
 }
 
+/// F31 — o papel SEM comentários (o juiz nunca lê o cabeçalho: a casa
+/// DOCUMENTA os fósseis mortos nos comentários do rc.xml mestre — o
+/// cabeçalho v1.9 narra o `<action name="MoveTo" x="center"...` de era
+/// para o dono entender a história; documentar NÃO é vestir. O juiz de
+/// quick-xml do craft-audit nunca viu comentário — o juiz do dump
+/// agora veste a MESMA lei: o veredito mora nas TAGS, o cabeçalho é
+/// história). O comentário sem fecho deixa o resto fora do juízo — o
+/// juiz SINTÁTICO de sempre é quem acusa o papel malformado.
+fn sem_comentarios(texto: &str) -> String {
+    let mut out = String::with_capacity(texto.len());
+    let mut resto = texto;
+    while let Some(i) = resto.find("<!--") {
+        out.push_str(&resto[..i]);
+        match resto[i..].find("-->") {
+            Some(j) => resto = &resto[i + j + 3..],
+            None => {
+                // comentário aberto: o que sobra é o cabeçalho doente —
+                // o xml_bem_formado de sempre é o juiz, aqui o silêncio
+                resto = "";
+            }
+        }
+    }
+    out.push_str(resto);
+    out
+}
+
 /// F23 → F29 (1.0-149) — O JUÍZO SEMÂNTICO do rc.xml contra o labwc:
 /// devolve os achados CERTIFICADOS (`action:MoveRelative`,
 /// `context:Desktop`, `move-to:acentos`…) — vazio = o arquivo é falável
@@ -867,7 +893,13 @@ fn attr_da_tag(tag: &str, attr: &str) -> Option<String> {
 /// contrário do que o papel promete: o F29 nomeia o MoveTo de acento
 /// não-inteiro, que o labwc parse como 0,0 e MOVE a janela para o
 /// canto — o fóssil silencioso que o journal NUNCA acusa).
+/// F31 — OS COMENTÁRIOS FORA DO JUÍZO (a cura do falso positivo do
+/// v1.9: o cabeçalho que DOCUMENTA o fóssil morto não pode vestir o
+/// réu — o juiz lê só as TAGS vivas, a MESMA gramática do quick-xml
+/// do craft-audit).
 pub fn erros_semanticos_labwc(texto: &str) -> Vec<String> {
+    let sem_coment = sem_comentarios(texto);
+    let texto: &str = &sem_coment;
     let mut achados: Vec<String> = Vec::new();
     let mut resto = texto;
     while let Some(abre) = resto.find('<') {
@@ -2163,6 +2195,57 @@ mod tests_f23 {
         assert_eq!(
             erros_semanticos_labwc(simples),
             vec!["move-to:acentos".to_string()]
+        );
+    }
+
+    #[test]
+    fn f31_o_cabecalho_que_documenta_o_fossil_nao_veste_o_reu() {
+        // A CURA DO FALSO POSITIVO (a promessa do dump-150: "craft-dump
+        // valida rc.xml com status VÁLIDO" — o cabeçalho v1.9 do mestre
+        // NARRA o MoveTo x=center de era dentro de COMENTÁRIO para o
+        // dono entender a história; o juiz de era lia o comentário
+        // como TAG e o papel LIMPO dizia 'SEMÂNTICA INVÁLIDA'):
+        // documentar NÃO é vestir — o veredito mora nas TAGS vivas
+        let mestre = concat!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n",
+            "<!--\n",
+            "  v1.9 (F29): o fóssil MoveTo x=\"center\" morreu.\n",
+            "  v1.8 (F28 · 1.0-148): <action name=\"MoveTo\" x=\"center\" y=\"center\" />\n",
+            "  (labwc-config(5): o MoveTo aceita \"center\" como alias).\n",
+            "-->\n",
+            "<labwc_config><windowRules>\n",
+            "<windowRule identifier=\"foot\"><action name=\"MoveTo\" x=\"520\" y=\"320\" /></windowRule>\n",
+            "</windowRules></labwc_config>\n",
+        );
+        assert!(
+            erros_semanticos_labwc(mestre).is_empty(),
+            "o cabeçalho que DOCUMENTA o fóssil é HISTÓRIA, não ação — o papel limpo é VÁLIDO"
+        );
+        // a MESMA ação FORA do comentário segue réu (a cura não cega o
+        // juiz: o fóssil vivo morre do mesmo jeito)
+        let com_fossil_vivo = concat!(
+            "<!--\n",
+            "  <action name=\"MoveTo\" x=\"center\" y=\"center\" />\n",
+            "-->\n",
+            "<labwc_config><windowRules>\n",
+            "<windowRule identifier=\"x\"><action name=\"MoveTo\" x=\"center\" y=\"center\" /></windowRule>\n",
+            "</windowRules></labwc_config>\n",
+        );
+        assert_eq!(
+            erros_semanticos_labwc(com_fossil_vivo),
+            vec!["move-to:acentos".to_string()],
+            "a ação VIVA morre — o comentário não era o esconderijo, era o documento"
+        );
+        // comentário aberto sem fecho: o juiz cala (o xml_bem_formado
+        // de sempre é o juiz do papel doente)
+        let aberto = "<!-- sem fecho\n<labwc_config></labwc_config>";
+        assert!(erros_semanticos_labwc(aberto).is_empty());
+        // vários comentários no meio do papel: só as vivas contam
+        let varios = "<!-- a --><a><!-- b --><action name='ToggleDock' /><!-- c --></a>";
+        assert_eq!(
+            erros_semanticos_labwc(varios),
+            vec!["action:ToggleDock".to_string()],
+            "o ToggleDock VIVO morre com os comentários em volta"
         );
     }
 }

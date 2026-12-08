@@ -27,6 +27,22 @@ df -h / /mnt || true
 
 say "Preparando container (archiso + deps do mkarchcraftiso)"
 sed -i 's/^#ParallelDownloads/ParallelDownloads/; s/^#Color/Color/' /etc/pacman.conf
+# F31 (1.0-151) — O REPO [archcraft] NO AMBIENTE DE BUILD (o belt E o
+# makepkg precisam resolver o archcraft-grub-theme do depends= — a lição
+# E75.1 de sempre: o makepkg confere o depends contra o AMBIENTE; sem o
+# repo no container a transação morre em 'target not found' no belt ou
+# 'Missing dependencies' no makepkg). O repo é UNSIGNED (packages.
+# archcraft.io não publica .sig): SigLevel = Never = zero sondas de
+# assinatura (o MESMO padrão do §5.1 do apply-overlay — o build já
+# confia no repo para os grupos de ícones/temas da ISO). Entra ANTES do
+# belt, ANTES do makepkg e ANTES de qualquer pacstrap — idempotente.
+if ! grep -q '^\[archcraft\]$' /etc/pacman.conf; then
+    # o repo é UNSIGNED: SigLevel = Never = zero sondas de assinatura (o
+    # MESMO endereço do mirrorlist do §5.1 do apply-overlay, aqui direto
+    # na seção — o Server resolve $arch no download)
+    printf '\n[archcraft]\nSigLevel = Never\nServer = https://packages.archcraft.io/$arch\n' >> /etc/pacman.conf
+    say "Repo [archcraft] no pacman.conf do build (o tema GRUB do criador resolve no belt e no makepkg)"
+fi
 # E43 — o canal diário (PACKAGES_ONLY) precisa só do toolchain de makepkg:
 # sem archiso/xorriso/pacstrap (nenhum mount acontece no modo pacotes).
 if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
@@ -96,7 +112,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools rtkit
+        sbctl gnome-keyring inotify-tools rtkit archcraft-grub-theme
 else
     # F16 (1.0-135) — o mesmo cinto do ramo ISO: sbctl + gnome-keyring no
     # belt (E75.1 — o makepkg da dose no container de build resolve o
@@ -112,7 +128,7 @@ else
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools rtkit
+        sbctl gnome-keyring inotify-tools rtkit archcraft-grub-theme
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -4229,9 +4245,19 @@ pkgver=1.0
 #      bordas do elite-power, a rajada do modo, o eco do veste_no e o
 #      caos do debloat worker — contratos COMPORTAMENTAIS), as bordas do
 #      IPC do núcleo (quadro len=0 e payload lixo nomeados) e os bits do
-#      index vestem contrato (units 100644 · bins 100755) —
-#      149→150 NO MESMO COMMIT (lei E41).
-pkgrel=150
+#      index vestem contrato (units 100644 · bins 100755).
+#      F31 (1.0-151): o rc.xml moveto:acentos + a migração alargada, o
+#      SIGABRT do craft-osd (is_supported antes do gtk_init), a poda de
+#      fósseis do dock-pins + a mesa persistida em $XDG_RUNTIME_DIR, o
+#      fecho universal de overlays (BusReq::FechaOverlays + a porta CLI
+#      `elite-daemon overlays` no menu.xml), o ~ do flatpak --user no
+#      environment (a cura do ícone do HytaleLauncher), o juiz do
+#      craft-dump fora dos comentários (o cabeçalho v1.9 não é réu), o
+#      isolamento cabo×Wi-Fi do direito da barra + a escada de ícone,
+#      o tema GRUB do criador (archcraft-grub-theme no depends= + a
+#      linha GRUB_THEME que nasce) e o tema GTK4 'Adwaita' real com a
+#      guarda de legibilidade das abas — 150→151 NO MESMO COMMIT (lei E41).
+pkgrel=151
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4294,7 +4320,7 @@ license=(GPL3)
 #      fastfetch/btrfs-assistant: o depends= entrega tudo NA MESMA
 #      transação (wireplumber é o dono do wpctl, libpulse o do pactl —
 #      todos de repo oficial).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit archcraft-grub-theme)
 # F16.2 — O INOTIFY-TOOLS É DEPENDÊNCIA DURA (a evidência do boot: o
 # grub-btrfsd vigia o /.snapshots com o inotifywait — sem o binário o
 # daemon morre na largada e o menu de snapshots do GRUB congela na

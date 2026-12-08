@@ -213,6 +213,21 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                         ok
                     }
                     BusReq::Workspace { to } => crate::workspace::pula(to),
+                    // F31 — O FECHO UNIVERSAL DOS OVERLAYS (a lição do
+                    // dump-150: o item do menu.xml abria a janela nova com
+                    // a GAVETA travada aberta em cima — o Execute do labwc
+                    // não passa pela barra E o nwg-drawer não é cliente do
+                    // bus: ninguém descia nada). O pedido veste o caminho
+                    // COMPLETO AQUI: a gaveta desce pelo SIGTERM do
+                    // gaveta_desce e o broadcast FechaOverlays desce os
+                    // menus de camada/popovers de TODAS as barras/docks no
+                    // mesmo instante (o who livra o autor do eco — a
+                    // escola do cross-dismiss da casa).
+                    BusReq::FechaOverlays { who } => {
+                        crate::gaveta_desce();
+                        bus.broadcast(&BusMsg::FechaOverlays { who });
+                        true
+                    }
                     // 1.0-100 — O SYNC DA MESA (audit 99 §4): o rc.xml
                     // fez a troca (GoToDesktop/SendToDesktop + Execute do
                     // sync) e a casa SÓ registra e publica — nunca

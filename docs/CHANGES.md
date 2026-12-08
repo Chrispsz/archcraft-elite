@@ -6,6 +6,71 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-151 (F31 · A RODADA DO DUMP-150 — as 7 frentes em ponta a ponta)**:
+  a dose colhe o dump de sessão do rig 1.0-150 (RX 7600 + Ryzen 5 5600)
+  e cura TODAS as falhas reais com prova no papel. **(1) rc.xml:** a
+  migração F29-a alarga a porta — o fóssil `MoveTo` com acento
+  (`"center"`) morre em QUALQUER eixo/ordem de atributo (o x-only e o
+  y-only de rig seguiam vivos; a placement `center` veste todo
+  toplevel) e o juiz do craft-dump passa a ler só as TAGS (o cabeçalho
+  v1.9 que DOCUMENTA o fóssil morto em comentário não é réu — o papel
+  limpo enfim sai VÁLIDO). **(2) craft-osd:** o SIGABRT duplo
+  (17:05:07/17:06:12 — TODO print da sessão nascia morto) era o
+  `is_supported()` correndo em `main` ANTES do `gtk_init` do
+  Application — o macro assert do gtk4-layer-shell vira pânico, o
+  `panic="abort"` vira signal 6; o juízo muda para DENTRO do activate
+  (a ordem da barra/dock), a região de entrada vazia veste no
+  `realize` de verdade (o realize manual era no-op sem superfície), a
+  SONDA DO SOQUETE em main devolve a queda honesta ao display QUEBRADO
+  (o GTK termina o programa no `gtk_init` falho sem volta ao Rust — um
+  `UnixStream::connect` SEM GTK nenhum julga o `WAYLAND_DISPLAY` morto
+  ANTES do Application nascer) e o pânico deixa EVIDÊNCIA no
+  `~/.cache/elite/osd.log`. **(3) dock:** o
+  arraste por ponteiro com salvamento atômico segue a lei de sempre
+  (F5/F17/F20), a AUTOLIMPEZA nasce — `poda_fosseis_pins` ceifa o
+  launcher-helper (`hydra_plus`) e a duplicata do PAPEL em toda
+  remontagem (a leitura pulava e a linha atravessava TODOS os boots) —
+  e a MESA CORRENTE sobrevive ao próprio daemon: `$XDG_RUNTIME_DIR/
+  elite/desk` persiste em todo define/pulo/aprendizado e o nascimento
+  RESTAURA (o trio que renascia no meio da sessão voltava amnésico à
+  mesa 1 — a dock inteira mentia). **(4) overlays:** o FECHO UNIVERSAL
+  nasce — `BusReq::FechaOverlays{who}` no bus (o daemon desce a
+  gaveta `nwg-drawer` — que não é cliente do bus — E o broadcast desce
+  os menus de camada de barra/dock), a porta CLI `elite-daemon
+  overlays` e TODO item do menu.xml que abre janela veste a porta
+  ANTES (a gaveta travada sobre a janela nova morre); a guarda de foco
+  das overlays fica CARÊNCIA PURA (o FALSE pós-300ms colhe mesmo sem o
+  TRUE primeiro — o menu que nascia sem palco ficava aberto até o
+  Esc). **(5) ícones flatpak --user:** a LENDA da não-expansão morre
+  com prova — o parser do labwc EXPANDE `~` e `$VAR` no
+  environment(5) (`buf_expand_tilde` do session.c); a linha
+  `XDG_DATA_DIRS` veste o `~/.local/share/flatpak/exports/share` na
+  frente (TODO app GTK da sessão vê os galpões — a export do autostart
+  NÃO vaza aos filhos do labwc), o cinto propaga no bus da sessão, a
+  migração F31 veste os rigs vivos (backup datado, idempotente, o
+  personalizado intocado) e a dock ganha o cinto do
+  `IconTheme::add_search_path` (a cura do HytaleLauncher quebrado). **(6)
+  Alt+Tab fullscreen:** a classe é bug de labwc curado upstream (#3344
+  — a corrida do `xwayland_view_set_activated`, fechado com
+  `xwayland_flush`); a casa veste o contrato de que nenhum cliente
+  layer-shell seu segura `KeyboardMode::Exclusive` (o input volta 100%
+  ao jogo) e o OSD deixa de engolir cliques (região de entrada vazia
+  aplicada de verdade). **(7) rede + GRUB:** o direito do botão vira
+  ISOLAMENTO ESTRITO (o `net_mode` decide o alvo: cabo → `networkctl`
+  só, Wi-Fi → `iwd` só — o outro meio JAMAIS é tocado; a era alternava
+  o meio ATIVO e a rota morria com o Wi-Fi dormindo), a escada de
+  ícone da rede mata o □ quebrado (o primeiro nome que o tema VIVO tem
+  veste — o último degrau existe em qualquer chão), o tema GRUB do
+  CRIADOR volta (`archcraft-grub-theme` no depends= — os rigs recebem
+  na MESMA transação; a linha `GRUB_THEME` NASCE quando o tema existe
+  no disco, o scriptlet do tema só substitui linha existente) e o tema
+  GTK4 vira o REAL (`Adwaita` + `prefer-dark` — o sufixo `-dark` é
+  GTK3-ism sem tema no disco que pintava a mistura escura-sobre-escura
+  do pwvucontrol) com a guarda de legibilidade das abas
+  (`@window_fg_color`). O VERSION da barra nasce do CARGO (`env!` — o
+  literal `1.0.147` jurava a frente errada no dump) e o pkgrel veste
+  150→151 NO MESMO COMMIT (lei E41).
+
 - **1.0-150 (F30 · A RODADA DE ELEVAÇÃO DE QUALIDADE — contratos
   comportamentais)**: a dose executa a rodada dedicada do dono (sair do
   grep estático para **contratos comportamentais reais, borda e

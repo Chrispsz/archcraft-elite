@@ -343,6 +343,171 @@ abre_e_fecha "pick: o seletor direto (-T Teste)" "$BINS/craft-pick" -T "Teste" "
 abre_e_fecha "game: o CLI do modo de jogo segue vivo (o menu morreu na E191 — o toggle vive na barra)" craft-game menu
 abre_e_fecha "idle: o menu da trava automática" craft-idle menu
 
+# ── F31 · O CONTRATO DO OSD (o réu dos DOIS coredumps SIGABRT do
+#    dump-elite-150: 17:05:07 e 17:06:12 — TODO print da sessão nascia
+#    morto; o is_supported de era corria em main ANTES do gtk_init e o
+#    panic=abort vestia o signal 6). O binário de verdade no labwc
+#    headless: exit 0 no timer, NUNCA 134/135 (abort/term do pânico)
+if [ -x "$BINS/craft-osd" ]; then
+    # a casa de "set -e" de linha 82 segue LIGADA: TODO comando de
+    # contrato que pode devolver rc≠0 LEGÍTIMO (a queda honesta, a
+    # recusa) veste o par set +e/set -e da casa (a gramática do bloco
+    # da flag inválida de cima)
+    _osd_t0="$(date +%s%N)"
+    set +e
+    timeout 8 "$BINS/craft-osd" "contrato da porteira" camera-photo-symbolic --ms 500 >/dev/null 2>&1
+    _osd_rc=$?
+    set -e
+    _osd_t1="$(date +%s%N)"
+    _osd_ms=$(( (_osd_t1 - _osd_t0) / 1000000 ))
+    if [ "$_osd_rc" = 0 ]; then
+        if [ "$_osd_ms" -lt 6000 ]; then
+            t_ok "osd F31: o print da casa NASCE e morre no timer (exit 0 em ${_osd_ms}ms — o SIGABRT do is_supported pré-gtk_init morreu)"
+        else
+            t_fail "osd F31: o OSD fecha no timer" "demorou ${_osd_ms}ms (travado? o timer é de 500ms)"
+        fi
+    else
+        t_fail "osd F31: o print NASCE sem SIGABRT" "rc=$_osd_rc (134=SIGABRT — o pânico do macro assert ainda vive)"
+    fi
+    # o caminho SEM layer-shell é a QUEDA HONESTA de sempre (texto no
+    # stderr, exit 0): o aviso NUNCA bloqueia o chamador
+    set +e
+    WAYLAND_DISPLAY=modo-quebrado-inexistente timeout 5 "$BINS/craft-osd" "queda honesta" >/dev/null 2>&1
+    _osd_q_rc=$?
+    set -e
+    if [ "$_osd_q_rc" = 0 ]; then
+        t_ok "osd F31: a queda SEM display é honesta (exit 0 — o aviso nunca bloqueia o craft-shot)"
+    else
+        t_fail "osd F31: a queda honesta sem display" "rc=$_osd_q_rc (o aviso morreu com erro)"
+    fi
+    unset _osd_t0 _osd_t1 _osd_ms _osd_rc _osd_q_rc
+else
+    t_skip "osd F31: o binário compilado (craft-osd)" "ausente no target/release"
+fi
+
+# ── F31 · A MESA SOBREVIVE NO PAPEL DO RUNTIME (a lição do dump: o
+#    trio renasce no meio da sessão e o daemon de era voltava AMNÉSICO
+#    à mesa 1 — a dock inteira mentia). O CLI `desk N` fala com o
+#    daemon VIVO desta fase; o papel $XDG/elite/desk veste o número
+if [ -x "$BINS/elite-daemon" ] && kill -0 "$DAEMON_PID" 2>/dev/null; then
+    # set +e/set -e: o `desk 99` é RECUSA LEGÍTIMA (rc≠0 da porta de
+    # sempre) — o "set -e" de linha 82 não pode engolir a fase
+    set +e
+    "$BINS/elite-daemon" desk 3 >/dev/null 2>&1
+    set -e
+    _desk_lida="$(cat "$XDG/elite/desk" 2>/dev/null || true)"
+    if [ "$_desk_lida" = "3" ]; then
+        t_ok "desk F31: a mesa 3 vestiu o PAPEL do runtime (o daemon que renasce RESTAURA — o trio nunca mais amnésico)"
+    else
+        t_fail "desk F31: a mesa veste papel no runtime" "li '$_desk_lida' no $XDG/elite/desk (esperava 3)"
+    fi
+    # o passo relativo também veste papel (o scroll do desktop da casa)
+    set +e
+    "$BINS/elite-daemon" desk left >/dev/null 2>&1
+    set -e
+    _desk_lida="$(cat "$XDG/elite/desk" 2>/dev/null || true)"
+    if [ "$_desk_lida" = "2" ]; then
+        t_ok "desk F31: o passo relativo atualiza o papel (3 → left → 2 — o wrap/cálculo da casa persistiu)"
+    else
+        t_fail "desk F31: o passo relativo veste papel" "li '$_desk_lida' (esperava 2)"
+    fi
+    # a mesa FORA da lista é recusada e o papel segue o último válido
+    set +e
+    "$BINS/elite-daemon" desk 99 >/dev/null 2>&1
+    set -e
+    _desk_lida="$(cat "$XDG/elite/desk" 2>/dev/null || true)"
+    if [ "$_desk_lida" = "2" ]; then
+        t_ok "desk F31: a mesa FORA da lista é recusada (rc≠0, o papel segue o válido — a tag da casa não mente)"
+    else
+        t_fail "desk F31: a recusa da mesa inválida" "li '$_desk_lida' (esperava 2 — a recusa não pode vestir papel)"
+    fi
+    unset _desk_lida
+else
+    t_skip "desk F31: a mesa no papel do runtime" "elite-daemon/daemon vivo ausentes"
+fi
+
+# ── F31 · O FECHO UNIVERSAL DOS OVERLAYS EM CARNE (o item do menu.xml
+#    abria a janela com a gaveta travada em cima — o Execute do labwc
+#    não passa pela barra E o nwg-drawer não é cliente do bus). A prova
+#    de ponta a ponta: um nwg-drawer DE MENTIRA (comm de verdade, o
+#    MESMO juízo do gaveta_desce) morre NO gesto da porta CLI
+if [ -x "$BINS/elite-daemon" ] && kill -0 "$DAEMON_PID" 2>/dev/null && [ -x "$SMOKE/shim/craft-pick" ]; then
+    cp "$(command -v sleep 2>/dev/null || echo /bin/sleep)" "$SMOKE/shim/nwg-drawer" 2>/dev/null || true
+    if [ -x "$SMOKE/shim/nwg-drawer" ]; then
+        "$SMOKE/shim/nwg-drawer" 25 >/dev/null 2>&1 &
+        _gav_pid=$!
+        sleep 0.4
+        _gav_vivo=0
+        kill -0 "$_gav_pid" 2>/dev/null && _gav_vivo=1
+        if [ "$_gav_vivo" = 1 ]; then
+            set +e
+            timeout 3 "$BINS/elite-daemon" overlays >/dev/null 2>&1
+            _ovl_rc=$?
+            set -e
+            sleep 0.4
+            if ! kill -0 "$_gav_pid" 2>/dev/null; then
+                t_ok "overlays F31: a gaveta morreu no gesto da porta CLI (o verbo cruzou o bus → gaveta_desce → SIGTERM no comm de verdade — rc=$_ovl_rc)"
+            else
+                kill -TERM "$_gav_pid" 2>/dev/null || true
+                t_fail "overlays F31: a porta CLI colhe a gaveta" "o nwg-drawer de mentira sobreviveu ao verbo (rc=$_ovl_rc — o handler não desceu a gaveta)"
+            fi
+            unset _ovl_rc
+        else
+            t_skip "overlays F31: a porta CLI colhe a gaveta" "o sleep de mentira nem nasceu (shim do runner?)"
+        fi
+        unset _gav_pid _gav_vivo
+    else
+        t_skip "overlays F31: a porta CLI colhe a gaveta" "sem /bin/sleep para o shim"
+    fi
+else
+    t_skip "overlays F31: a porta CLI colhe a gaveta" "elite-daemon/daemon vivo ausentes"
+fi
+
+# ── F31 · A AUTOLIMPEZA DO DOCK-PIN EM CARNE (o fóssil hydra_plus +
+#    a duplicata atravessavam TODOS os boots — a leitura pulava, a
+#    poda de E139 só julgava quem entrou na lista). A dock de verdade
+#    boota no headless com o papel sujo e o PAPEL sai LIMPO
+if [ -x "$BINS/craft-dock-rs" ]; then
+    mkdir -p "$HOMES/.config/elite"
+    printf '%s\n' \
+        '# pins da dock' \
+        'foot.desktop' \
+        'hydra_plus.desktop' \
+        'firefox.desktop' \
+        'foot.desktop org.xfce.Foot # a dupla' \
+        >"$HOMES/.config/elite/dock-pins"
+    "$BINS/craft-dock-rs" >"$SMOKE/dock-f31.log" 2>&1 &
+    _dock_pid=$!
+    _dock_limpo=0
+    # a voz da dock vive no dock.log DA CASA (~/.cache/elite/dock.log —
+    # o log() da dock escreve no PAPEL de sempre, NÃO no stdout; o
+    # grepe de era mirava o redirect vazio e a prova nascia cega)
+    for _ in $(seq 1 30); do
+        if grep -q 'fóssil de papel podado' "$HOMES/.cache/elite/dock.log" 2>/dev/null; then
+            _dock_limpo=1
+            break
+        fi
+        kill -0 "$_dock_pid" 2>/dev/null || break
+        sleep 0.3
+    done
+    kill -TERM "$_dock_pid" 2>/dev/null || true
+    wait "$_dock_pid" 2>/dev/null || true
+    _pins_d="$HOMES/.config/elite/dock-pins"
+    if [ "$_dock_limpo" = 1 ] && ! grep -q 'hydra_plus' "$_pins_d" 2>/dev/null; then
+        if [ "$(grep -c 'foot.desktop' "$_pins_d" 2>/dev/null)" = "1" ]; then
+            t_ok "dock F31: a autolimpeza ceifou o helper E a duplicata do papel (a pílula nunca mais veste dois botões do mesmo app)"
+        else
+            t_fail "dock F31: a duplicata morre no papel" "$(grep -n 'foot' "$_pins_d" 2>/dev/null | head -2)"
+        fi
+    else
+        t_fail "dock F31: a autolimpeza do dock-pins em carne" "helper/dupla seguem no papel: $(grep -cE 'hydra_plus|^foot' "$_pins_d" 2>/dev/null) linha(s) (dock.log: $(tail -2 "$HOMES/.cache/elite/dock.log" 2>/dev/null | tr '\n' ' '))"
+    fi
+    unset _dock_pid _dock_limpo _pins_d
+else
+    t_skip "dock F31: a autolimpeza do dock-pins" "craft-dock-rs ausente no target/release"
+fi
+
+
 # O CRAFT-DOCTOR na sessão viva (o elo argv0 vira o diagnóstico). Com o
 # BUS DE VERDADE de pé, os diagnósticos da dose são VERDES NA CARNE: o
 # ✓ ambiente (a canônica do systemctl/propriedade — o réu do dump) e o

@@ -486,6 +486,26 @@ fn build(app: &gtk::Application) {
     // NoDisplay entra no índice e a janela aberta veste o ÍCONE de
     // verdade) + O ÍNDICE POR NOME (a rede do título da janela)
     let home = crate::home_dir();
+    // F31 — OS GALPÕES DE ÍCONE DO FLATPAK NO IconTheme DO DISPLAY (a
+    // lição do dump-150: o has_icon de era não via os exports de
+    // flatpak --user — só a busca EM ARQUIVO de baixo os achava; com o
+    // environment(5) novo TODO app GTK da sessão vê os galpões, e a
+    // dock veste o CINTO: os caminhos entram no tema DO PRÓPRIO
+    // display da dock — o has_icon acerta no primeiro degrau, o SVG
+    // ganha o tamanho do tema e a máquina de busca da casa segue de
+    // rede para o que o tema não cobrir)
+    if let Some(disp) = gtk::gdk::Display::default() {
+        let tema = gtk::IconTheme::for_display(&disp);
+        for galpao in [
+            home.join(".local/share/flatpak/exports/share/icons"),
+            std::path::PathBuf::from("/var/lib/flatpak/exports/share/icons"),
+            home.join(".local/share/icons"),
+        ] {
+            if galpao.is_dir() {
+                tema.add_search_path(&galpao);
+            }
+        }
+    }
     let (entries, index, name_index) = varre_desktops(&home);
     log(&format!(
         "índice de .desktops: {} chave(s) resolvíveis + {} nome(s) de título",
@@ -1207,6 +1227,26 @@ fn pins_aplica(op: &PodaOp) -> bool {
 /// DIFF-GUARD: só quando o conjunto resolvido muda (zero recriação por
 /// tick — a lei v2.10.0).
 fn rebuild_pins(st: &Rc<RefCell<State>>) {
+    // F31 — A AUTOLIMPEZA DE PAPEL ANTES DA LEITURA (a lição do dump-150:
+    // o fóssil do launcher-helper atravessava TODOS os boots — a leitura
+    // pulava a linha mas a PODA de E139/F24 só julgava quem entrou na
+    // lista; a duplicata vestia DOIS botões). A poda roda em TODA
+    // remontagem (arranque · vigia · fixar/desafixar): escrita ATÔMICA
+    // de sempre, UM réu por linha de voz no dock.log, segunda passada
+    // no-op de lei (None no papel limpo)
+    if let Ok(txt) = std::fs::read_to_string(pins_path()) {
+        if let Some((limpo, reus)) = crate::poda_fosseis_pins(&txt) {
+            if elite_core::persist::write_atomic(&pins_path(), limpo.as_bytes()).is_ok() {
+                for reu in &reus {
+                    log(&format!("pins: fóssil de papel podado — {reu} (F31)"));
+                }
+                log(&format!(
+                    "pins: a autolimpeza ceifou {} linha(s) e vestiu o papel limpo (F31 — escrita atômica)",
+                    reus.len()
+                ));
+            }
+        }
+    }
     let mut resolved: Vec<(icons::DesktopEntry, String)> = Vec::new();
     let mut ops: Vec<PodaOp> = Vec::new();
     let mut falhas_hint: Vec<(String, String)> = Vec::new();
