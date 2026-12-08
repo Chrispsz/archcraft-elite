@@ -1072,7 +1072,7 @@ fn main() {
                     say(&format!("  {f}: VÁLIDO (sintaxe E semântica labwc — o juiz embutido da casa)"));
                 } else {
                     say(&format!(
-                        "  {f}: SEMÂNTICA INVÁLIDA pro labwc — {} (a poda F22-b do elite-post-upgrade recolhe na próxima dose)",
+                        "  {f}: SEMÂNTICA INVÁLIDA pro labwc — {} (a migração F29-a/F31 do elite-post-upgrade recolhe na próxima dose)",
                         erros.join(", ")
                     ));
                 }
@@ -1554,7 +1554,7 @@ fn modo_full() {
                     say("  VÁLIDO (sintaxe E semântica labwc — sem erros)");
                 } else {
                     say(&format!(
-                        "  SEMÂNTICA INVÁLIDA pro labwc — {} (a poda F22-b recolhe na próxima dose)",
+                        "  SEMÂNTICA INVÁLIDA pro labwc — {} (a migração F29-a/F31 recolhe na próxima dose)",
                         erros.join(", ")
                     ));
                 }

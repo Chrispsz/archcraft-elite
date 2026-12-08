@@ -368,11 +368,14 @@ fn build(
     // de ativar a janela — o seletor de era MORRIA no frame 0 e os
     // chamadores (craft-game/craft-idle/craft-display/craft-flatpak/
     // craft-rollback) nasciam sem menu nenhum). A lei nova: o FALSE só
-    // COLHE depois de DOIS fatos — a janela JÁ TEVE foco REAL
-    // (ja_teve_foco: o primeiro is-active=TRUE liga a guarda) E a
-    // carência inicial de 300ms após o present() venceu (o primeiro
-    // frame do labwc é cortesia, não veredito). O ESC segue IMEDIATO
-    // desde o primeiro frame (o contrato dos chamadores nunca muda).
+    // COLHE depois da carência inicial de 300ms após o present() venceu
+    // (o primeiro frame do labwc é cortesia, não veredito). F31 — A
+    // CARÊNCIA É O ÚNICO BLINDADO: o FALSE pós-carência colhe MESMO sem
+    // o TRUE primeiro (o seletor que nascia sem palco ficava ABERTO até
+    // o Esc — o "demora a registrar dismiss" do dump-150; o clique fora
+    // é a prova de que o palco é de outro, TRUE vivido ou não). O ESC
+    // segue IMEDIATO desde o primeiro frame (o contrato dos chamadores
+    // nunca muda).
     {
         // E151-cura — a cópia ganha NOME PRÓPRIO ANTES do closure (a
         // mesma cura do Canal 147 no ESC de cima: o tx movido pelo
@@ -389,22 +392,17 @@ fn build(
                 ja_teve_foco.set(true);
                 return;
             }
-            // FALSE sem foco REAL ainda: o primeiro frame do labwc é
-            // CORTESIA — a janela ainda nem foi ativa uma vez (não é
-            // alt-tab do dono, é o nascer do próprio GTK)
-            if !ja_teve_foco.get() {
-                return;
-            }
-            // FALSE com foco já vivido, mas dentro da carência de 300ms
-            // do present(): a janela acabou de nascer — o compositor
-            // ainda assenta o palco (a carência cobre o frame 0..1)
+            // FALSE dentro da carência de 300ms do present(): o frame 0 do
+            // labwc é CORTESIA — o compositor ainda assenta o palco (a
+            // carência cobre o frame 0..1)
             if nasceu.borrow().elapsed() < std::time::Duration::from_millis(300) {
                 return;
             }
-            // a partir daqui o FALSE é a VERDADE do compositor: o palco
-            // é de OUTRA janela — stdin calado, stdout calado, exit 1
-            // (a saída única colhe o pidfile: nenhum invisível captura
-            // ponteiro, a diretriz 1.0-109)
+            // F31 — o FALSE pós-carência é a VERDADE do compositor, com o
+            // TRUE vivido OU NÃO: o palco é de OUTRA janela — stdin
+            // calado, stdout calado, exit 1 (a saída única colhe o
+            // pidfile: nenhum invisível captura ponteiro, a diretriz
+            // 1.0-109)
             let _ = tx_leave.send(None);
             sai(1);
         });

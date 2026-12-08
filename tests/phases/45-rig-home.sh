@@ -260,5 +260,126 @@ else
     unset _orfaos_c
 fi
 
+# ═════════════════════════════════════════════════════════════════════
+# F31 — OS RIGS DA FRENTE 31 (o dump-elite-150 em carne de mentira)
+# ═════════════════════════════════════════════════════════════════════
+
+# (F31-a) A PORTA ALARGADA: o rig com os fósseis PARCIAIS (o x="center"
+#         SOZINHO e o y="center" com pixels no x — a porta de era exigia
+#         o par x E y e o parcial seguia vivo pelo resto dos dias)
+RIGP="$WORK/rig-f31-parcial"
+rm -rf "$RIGP"; mkdir -p "$RIGP/home/dono/.config/labwc"
+cat >"$RIGP/home/dono/.config/labwc/rc.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <windowRules>
+    <windowRule identifier="so-x"><action name="MoveTo" x="center" /></windowRule>
+    <windowRule identifier="so-y"><action name="MoveTo" y="center" /></windowRule>
+    <windowRule identifier="trocado"><action name="MoveTo" y="center" x="120" /></windowRule>
+    <windowRule identifier="dono-pixels"><action name="MoveTo" x="520" y="320" /></windowRule>
+  </windowRules>
+</labwc_config>
+EOF
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" \
+        ELITE_JUIZ_HOME="$RIGP/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" \
+        bash "$POSUP" juiz-f29 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" \
+        ELITE_JUIZ_HOME="$RIGP/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" \
+        bash "$POSUP" juiz-f29 >/dev/null 2>&1
+fi
+RCP="$RIGP/home/dono/.config/labwc/rc.xml"
+if grep -q '[xy]="center"' "$RCP" 2>/dev/null; then
+    t_fail "rig F31: o acento em QUALQUER eixo morre (a porta alargada — x sozinho, y sozinho, ordem trocada)" \
+        "$(grep -n '[xy]="center"' "$RCP" | head -2)"
+else
+    t_ok "rig F31: os fósseis PARCIAIS morreram (x-only · y-only · ordem trocada — a porta alargada da F31)"
+fi
+grep -q '<action name="MoveTo" x="520" y="320" />' "$RCP" 2>/dev/null \
+    && t_ok "rig F31: o MoveTo de PIXELS do dono sobrevive à porta alargada (o acento é a assinatura, não o gesto)" \
+    || t_fail "rig F31: o MoveTo de pixels sobrevive à alargada" "a porta mordeu a regra do dono"
+xml_ok "rig F31: o papel da porta alargada casa no parser" "$RCP"
+unset RIGP RCP
+
+# (F31-b) O ENVIRONMENT VESTE O ~ DO FLATPAK --USER (o juiz-f31: a
+#         linha LITERAL de era vira o ~ que o labwc expande; o arquivo
+#         do dono sem o marcador da casa segue INTOCÍVEL)
+RIGE="$WORK/rig-f31-env"
+rm -rf "$RIGE"; mkdir -p "$RIGE/home/dono/.config/labwc" "$RIGE/home/outro/.config/labwc"
+printf '%s\n' \
+    '# Archcraft ELITE · ambiente da sessão labwc (v2.5.0)' \
+    'XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak/exports/share' \
+    'GDK_BACKEND=wayland' \
+    >"$RIGE/home/dono/.config/labwc/environment"
+cp -p "$RIGE/home/dono/.config/labwc/environment" "$RIGE/env-original.txt"
+# o environment do OUTRO home: PERSONALIZADO (sem o marcador da casa)
+printf '%s\n' \
+    '# o meu ambiente' \
+    'XDG_DATA_DIRS=/eu/decido' \
+    >"$RIGE/home/outro/.config/labwc/environment"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" \
+        ELITE_JUIZ_HOME="$RIGE/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" \
+        bash "$POSUP" juiz-f31 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" \
+        ELITE_JUIZ_HOME="$RIGE/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" \
+        bash "$POSUP" juiz-f31 >/dev/null 2>&1
+fi
+ENVD="$RIGE/home/dono/.config/labwc/environment"
+if grep -q '^XDG_DATA_DIRS=~/.local/share/flatpak/exports/share:' "$ENVD" 2>/dev/null; then
+    t_ok "rig F31: o ~ da export de flatpak --user vestiu a linha XDG_DATA_DIRS (o labwc expande no arranque — TODO app GTK vê os ícones)"
+else
+    t_fail "rig F31: o environment veste o ~ do flatpak --user" "$(grep 'XDG_DATA_DIRS' "$ENVD" 2>/dev/null | head -1)"
+fi
+# o resto do arquivo do dono sobrevive (GDK_BACKEND intacto)
+grep -q '^GDK_BACKEND=wayland$' "$ENVD" 2>/dev/null \
+    && t_ok "rig F31: o resto do environment do dono segue intocado (a migração é UMA linha)" \
+    || t_fail "rig F31: o resto do environment" "a migração tocou o que não era dela"
+# o backup datado nasce ao lado
+[ -n "$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f31-* 2>/dev/null | head -1)" ] \
+    && t_ok "rig F31: o backup datado do environment nasceu ao lado (a gramática de sempre)" \
+    || t_fail "rig F31: o backup do environment" "nenhum .bak-elite-f31-* no chão"
+# o PERSONALIZADO é intocável (sem marcador da casa = mão do dono)
+if grep -q '^XDG_DATA_DIRS=/eu/decido$' "$RIGE/home/outro/.config/labwc/environment" 2>/dev/null; then
+    t_ok "rig F31: o environment PERSONALIZADO segue intocável (o marcador é a senha — a lei do domínio)"
+else
+    t_fail "rig F31: o environment personalizado intocado" "a migração vestiu o papel do dono sem a senha"
+fi
+# a segunda passada é NO-OP (idempotente: nenhum backup novo)
+_bak_n="$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f31-* 2>/dev/null | wc -l)"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" \
+        ELITE_JUIZ_HOME="$RIGE/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" \
+        bash "$POSUP" juiz-f31 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" \
+        ELITE_JUIZ_HOME="$RIGE/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" \
+        bash "$POSUP" juiz-f31 >/dev/null 2>&1
+fi
+_bak_n2="$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f31-* 2>/dev/null | wc -l)"
+if [ "$_bak_n" = "$_bak_n2" ]; then
+    t_ok "rig F31: a segunda passada do environment é NO-OP (zero backup novo — idempotência de lei)"
+else
+    t_fail "rig F31: a segunda passada é no-op" "nasceu backup novo na re-migração ($_bak_n → $_bak_n2)"
+fi
+unset RIGE ENVD _bak_n _bak_n2
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

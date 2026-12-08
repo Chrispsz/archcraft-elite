@@ -259,19 +259,24 @@ if command -v gsettings >/dev/null 2>&1; then
     unset -f _gs
 fi
 
-# ── 11. A EXPORT DE FLATPAK DO USUÁRIO (F29 T4 · 1.0-149 — o bloco novo) ─
-# o XDG_DATA_DIRS do environment(5) é LITERAL (não expande $HOME); a
-# export de flatpak de USUÁRIO (~/.local/share/flatpak/exports/share)
-# entra AQUI: o sh expande o home de quem logou e o dbus-update de
-# cima já rodou — a export veste na SESSÃO INTEIRA (Launchpad, fuzzel,
-# gatilhos de .desktop que caem no flatpak --user). Idempotente: a
-# export já presente no valor NÃO é re-prefixada (o case confere o
-# caminho dentro do valor corrente; flatpaks --system do /var/lib
-# seguem vindos do environment de sempre).
+# ── 11. A EXPORT DE FLATPAK DO USUÁRIO (F29 T4 → F31 · 1.0-151 — o cinto) ──
+# o environment(5) da casa agora veste o ~ LITERAL (o parser do labwc
+# EXPANDE tilde e $VAR — a prova do session.c; a F31 veste a linha
+# canônica na SESSÃO inteira). ESTE bloco segue como CINTO para o rig
+# com environment VELHO de era (literal, sem a export de usuário):
+# o sh expande o home de quem logou, a export sobrevive aos FILHOS
+# deste script E o dbus-update-activation-environment veste a chave
+# NO BUS da sessão (os apps dbus-ativados — portais, gatilhos de
+# .desktop — nascem com os galpões de ícone de flatpak --user na
+# mesa). Idempotente: a export já presente no valor NÃO é
+# re-prefixada (o case confere o caminho dentro do valor corrente).
 if [ -d "$HOME/.local/share/flatpak/exports/share" ]; then
     case ":${XDG_DATA_DIRS:-}:" in
         *":$HOME/.local/share/flatpak/exports/share:"*) : ;;
-        *) export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}" ;;
+        *) export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+           if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+               dbus-update-activation-environment --systemd XDG_DATA_DIRS >/dev/null 2>&1 || true
+           fi ;;
     esac
 fi
 # END F29-BLOCO-11

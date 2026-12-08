@@ -111,6 +111,32 @@ const VOLUME_TRAILING_MS: u64 = 70;
 /// gesto INTEIRO acumula numa janela e UM comando limpo sai DEPOIS do
 /// silêncio — o freio de 500ms do daemon segue na frente dele).
 const MIDIA_TRAILING_MS: u64 = 180;
+/// F31 — O RENDER DA REDE PELA ESCADA (o cinto contra o □ quebrado do
+/// dump-150: o nome que o tema do rig não cobria virava image-missing
+/// na cara da barra). O primeiro nome da escada que o IconTheme VIVO
+/// tem é o que veste — o último degrau existe em QUALQUER chão (o
+/// hicolor mínimo da base); sem display o primeiro degrau veste e o
+/// GTK segue a rede de fallback dele de sempre.
+fn veste_icone_rede(
+    img: &gtk::Image,
+    modo: crate::state::NetMode,
+    estado: crate::state::EstadoRede,
+    wifi: Option<&elite_core::WifiEstado>,
+) {
+    let escada = crate::state::candidatos_icone_rede(modo, estado, wifi);
+    if let Some(disp) = gtk::gdk::Display::default() {
+        let tema = gtk::IconTheme::for_display(&disp);
+        for nome in escada {
+            if tema.has_icon(nome) {
+                img.set_icon_name(Some(nome));
+                return;
+            }
+        }
+    }
+    // sem display (ou tema mudo): o primeiro degrau de sempre
+    img.set_icon_name(Some(escada[0]));
+}
+
 /// E195-b T1 — O DEBOUNCE DA TROCA DE MEIO no scroll do #netbtn (a
 /// diretriz: 350ms — a roda/trackpad dispara vários eventos no mesmo
 /// gesto, o freio veste a troca UMA vez).
@@ -1177,20 +1203,25 @@ fn build(app: &gtk::Application) {
                 // DIREITO É DO MEIO ATIVO (a evidência do dump de 3h50:
                 // a internet caía NO CABO e a interface segurava a rota
                 // padrão sem porta de saída — o direito de era só falava
-                // com o RÁDIO, o dono não tinha como soltar o fio). O
-                // juízo puro alvo_meio decide: cabo VIVO → o verbo novo
-                // Ethernet{false} solta o link (a rota cai, o Wi-Fi
-                // assume NA HORA); Wi-Fi vivo → o Powered do rádio de
-                // sempre; offline → o MEIO PREFERIDO (o net-mode do
-                // scroll) religando — o cabo pelo networkctl up do
-                // daemon, o rádio pelo D-Bus do iwd. O efeito volta
-                // SOZINHO pelos eventos do networkd/iwd (o ouvidor do
-                // censo publica a foto nova — o ícone veste no gesto)
+                // com o RÁDIO, o dono não tinha como soltar o fio).
+                // F31 — O ISOLAMENTO ESTRITO (a lição do dump-150: o
+                // direito de era alternava o MEIO ATIVO — o dono no
+                // cabo via a rota MORRER com o Wi-Fi ainda dormindo e o
+                // log fotografou 'cabo down' E 'Powered=false' no mesmo
+                // giro). O juízo puro alvo_meio agora é do MEIO
+                // SELECIONADO (o que o ícone veste — o net-mode do
+                // scroll): cabo veste Ethernet{vivo→solta/morto→religa}
+                // (networkctl da interface cabeada SÓ), Wi-Fi veste
+                // Radio{ligado→desliga/apagado→liga} (Powered do iwd
+                // SÓ) — o outro meio JAMAIS é tocado no gesto. O
+                // efeito volta SOZINHO pelos eventos do networkd/iwd
+                // (o ouvidor do censo publica a foto nova — o ícone
+                // veste no gesto)
                 let (meio, cli) = {
                     let s = st.borrow();
                     let cli = s.bus_cli.borrow().clone();
                     (
-                        alvo_meio(s.rede, s.net_mode, s.wifi.as_ref().map(|w| w.powered)),
+                        alvo_meio(s.net_mode, s.rede, s.wifi.as_ref().map(|w| w.powered)),
                         cli,
                     )
                 };
@@ -2145,8 +2176,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // F24 — o meio Wi-Fi lê a FOTO DO RÁDIO (a conexão de
             // verdade, nunca o vencedor do assento do juízo)
             let modo = s.net_mode;
-            s.rede_img
-                .set_icon_name(Some(icone_rede_modo(modo, estado, s.wifi.as_ref())));
+            veste_icone_rede(&s.rede_img, modo, estado, s.wifi.as_ref());
             if modo_vivo(modo, estado, s.wifi.as_ref()) {
                 s.btn_rede.remove_css_class("apagado");
                 s.btn_rede.add_css_class("vivo");
@@ -2174,8 +2204,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             s.net_mode = modo;
             s.net_mode_arquivo = true;
             let estado = s.rede;
-            s.rede_img
-                .set_icon_name(Some(icone_rede_modo(modo, estado, s.wifi.as_ref())));
+            veste_icone_rede(&s.rede_img, modo, estado, s.wifi.as_ref());
             if modo_vivo(modo, estado, s.wifi.as_ref()) {
                 s.btn_rede.remove_css_class("apagado");
                 s.btn_rede.add_css_class("vivo");

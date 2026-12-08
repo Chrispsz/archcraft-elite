@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "craft-bar-rs"
-version = "1.0.0"
+version = "1.0.151"
 dependencies = [
  "craft-tools",
  "elite-core",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "craft-dock-rs"
-version = "1.0.148"
+version = "1.0.151"
 dependencies = [
  "craft-tools",
  "elite-core",

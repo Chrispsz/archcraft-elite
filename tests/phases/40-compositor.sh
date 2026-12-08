@@ -110,7 +110,39 @@ fi
 # o cinto de papel (mesmo sem juiz): os fósseis NUNCA voltam ao mestre
 file_hasnt "rc.xml F28: MoveToCenter BANIDO (o fóssil da F27 — 'Invalid action' ×8 no journal)" "$RC" '<action name="MoveToCenter"'
 file_hasnt "rc.xml F28: Center BANIDO (o fóssil de era — 8 regras inertes desde a F14)" "$RC" '<action name="Center"'
-file_has "rc.xml F28: a gramática canônica MoveTo x=center y=center veste os utilitários" "$RC" '<action name="MoveTo" x="center" y="center" />'
+file_has "rc.xml F31: a placement center do COMPOSITOR veste TODO toplevel (o MoveTo de acentos morreu com a F29 — o pwvucontrol do dump-150 nunca mais cola no 0,0)" "$RC" '<policy>center</policy>'
+
+# ── F31 — O FECHO UNIVERSAL DOS OVERLAYS NO MENU (a lição do dump-150: o
+#    item do menu.xml abria a janela nova com a GAVETA travada aberta em
+#    cima — o Execute do labwc não passa pela barra; o `elite-daemon
+#    overlays` desce a gaveta E os menus de camada no mesmo instante).
+#    TODO Execute do root-menu/elite-sessao que abre JANELA carrega a
+#    porta ANTES do lance (o craft-apps/craft-shot são toggle/captura:
+#    porta NÃO leva — a gaveta ABRE, a captura segue o clique)
+_menu_execs="$(grep -oE 'command="[^"]*"' "$MENU" | sed 's/^command="//; s/"$//' | grep -vE 'craft-apps|craft-shot' || true)"
+_sem_porta=0
+while IFS= read -r _cmd; do
+    [ -n "$_cmd" ] || continue
+    case "$_cmd" in
+        "elite-daemon overlays"*) ;;
+        *) _sem_porta=$((_sem_porta + 1)); echo "  SEM A PORTA: $_cmd" >&2 ;;
+    esac
+done <<EOF2
+$_menu_execs
+EOF2
+if [ "$_sem_porta" -eq 0 ]; then
+    t_ok "menu.xml F31: TODO item que abre janela veste 'elite-daemon overlays' ANTES (a gaveta e os menus descem no mesmo gesto)"
+else
+    t_fail "menu.xml F31: o fecho universal nos Executes de janela" "$_sem_porta comando(s) sem a porta (o dono fica com a gaveta por cima da janela nova)"
+fi
+unset _menu_execs _sem_porta _cmd
+
+# ── F31 — O ENVIRONMENT DA SESSÃO VESTE O ~ DO FLATPAK --USER (a cura do
+#    ícone quebrado do HytaleLauncher: o parser do labwc EXPANDE til e
+#    $VAR — src/config/session.c chama buf_expand_tilde; a F29-T4 jurava
+#    que não e o bloco do autostart NÃO vaza aos filhos do labwc)
+file_has "environment F31: a export de flatpak --user na FRENTE pelo ~ que o labwc EXPANDE (TODO app GTK vê os ícones)" "elite/airootfs/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=~/.local/share/flatpak/exports/share'
+file_has "autostart F31: o cinto da export de usuário propaga no BUS da sessão (dbus-update-activation-environment)" "elite/airootfs/etc/skel/.config/labwc/autostart" 'dbus-update-activation-environment --systemd XDG_DATA_DIRS'
 
 # o contrato da sessão F26: o menu elite-sessao EXISTE no menu.xml (o
 # W-Escape tem alvo — a regressão F7 morta para sempre) e o rc aponta
