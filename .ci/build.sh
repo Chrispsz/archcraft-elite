@@ -4257,7 +4257,13 @@ pkgver=1.0
 #      o tema GRUB do criador (archcraft-grub-theme no depends= + a
 #      linha GRUB_THEME que nasce) e o tema GTK4 'Adwaita' real com a
 #      guarda de legibilidade das abas — 150→151 NO MESMO COMMIT (lei E41).
-pkgrel=151
+#      F32 (1.0-152): o drag-and-drop NATIVO da dock (DragSource/
+#      DropTarget do GTK4 com o feedback .drop-before/.drop-after e a
+#      reordenação por IDENTIDADE pura — o juízo de slot de era morre
+#      com o motion caseiro; a persistência atômica preserva o
+#      cabeçalho e o hint da 2ª coluna) — 151→152 NO MESMO COMMIT (lei
+#      E41).
+pkgrel=152
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

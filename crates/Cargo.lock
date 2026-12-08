@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "craft-dock-rs"
-version = "1.0.151"
+version = "1.0.152"
 dependencies = [
  "craft-tools",
  "elite-core",
