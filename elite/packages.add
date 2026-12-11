@@ -115,14 +115,13 @@ sbctl
 # fábrica do pacote grub e o GRUB_THEME NEM EXISTIA no /etc/default —
 # o menu de boot nascia no modo texto/estrela, longe da identidade
 # limpa da tela de sessão). O pacote OFICIAL do criador instala em
-# /usr/share/grub/themes/archcraft/ (ZERO customização da casa — a
-# lei F28-c segue: o tema é o de FÁBRICA do Archcraft, o castelo
-# 'elite' morreu e não volta). O scriptlet do próprio pacote só faz
-# SUBSTITUIR linha existente — a linha AUSENTE do rig é vestida pelo
-# post-upgrade F31-g (append + mkconfig, a lei E130). Também é
-# depends do elite-system: os rigs vivos recebem o tema pela MESMA
-# transação da dose.
-archcraft-grub-theme
+# v153 (F33 · 1.0-153) — O GRUB VESTE O TEMA DA CASA DE NOVO: o
+# archcraft-grub-theme de F31 APOSENTOU (era o tema de fábrica do
+# criador) — o pacote elite-system agora EMBARCA o tema próprio
+# archcraft-elite (grub-theme/ no repo → /usr/share/grub/themes/):
+# paleta Obsidiana, fonte .pf2 gerada no chão via grub-mkfont e a
+# cópia pro /boot pelo elite-grub-theme no hook da transação e na
+# dose (a linha GRUB_THEME veste o /boot de sempre).
 # F16 (1.0-135) — O SECRET SERVICE (org.freedesktop.secrets): o cofre
 # que launchers nativos e Flatpaks (Steam/Heroic/Epic) usam para tokens
 # OAuth. Nasce no frame 0 pelo autostart (--start --components=secrets,
@@ -217,8 +216,15 @@ which
 ##   o waybar do repo (e a cadeia gpsd do módulo GPS compilado) sai da
 ##   lista. A âncora iwgtk/blueman entra na ADOCAO do craft-update e
 ##   aqui: as ferramentas DE VERDADE que os botões da barra abrem).
+## F33 (1.0-153) — O FUZZEL SAI DA ISO (a morte do launcher de era,
+## a diretriz da frente 33): o seletor do portal de tela (o motivo
+## funcional que restava ao fuzzel) é agora o craft-portal-chooser
+## NATIVO — binário Rust GTK4+layer-shell COMPILADO NO build do
+## elite-system que fala o chooser_type=default do xdg-desktop-
+## portal-wlr com a pele da casa, filtro e o botão de gravação na
+## MESMA janela (o pacote inteiro fuzzel + a conf de skel saem no
+## mesmo gesto — o skel de xdg-desktop-portal-wlr veste o seletor).
 labwc
-fuzzel
 foot
 swaybg
 hyprlock
@@ -316,6 +322,15 @@ mpv
 imv
 thunar
 tumbler
+# F33 (1.0-153) — O GRAVADOR DE TELA NATIVO (a curadoria de era
+# deixava o "gravador de tela" prometido no cockpit pós-install — a
+# F33 cumpre a promessa): o gpu-screen-recorder é o motor do botão
+# GRAVAR do seletor do portal (craft-portal-chooser --record
+# screen|window|stop — a gravação nasce NA MESMA janela do pedido de
+# compartilhamento; captura por wlr-screencopy+DMA-BUF, áudio pelo
+# PipeWire, o SIGINT faz o flush limpo do mp4). Também é depends do
+# elite-system (a via canônica da dose entrega o binário do botão).
+gpu-screen-recorder
 ## v2.8.0 → E200 → F29 (1.0-149) — ARQUIVOS: compactar/descompactar
 ## TUDO no explorador (dono: "o sistema e explorador de arquivos tem
 ## 7zip implementado pra conseguir descompactar e compactar tudo").
@@ -371,7 +386,7 @@ gtk-layer-shell
 ## categorias e barra de sessão (craft-drawer). wlroots-agnóstico.
 ## catppuccin-gtk-theme-mocha: tema GTK oficial Catppuccin (repo [archcraft])
 ## — variantes Standard-<accent>-Dark; o skel usa a Mauve (= acento do rice:
-## fuzzel/dock/borda de janela). gtk-engine-murrine: engine exigida.
+## gaveta/dock/borda de janela — F33: o fuzzel de era saiu do rice). gtk-engine-murrine: engine exigida.
 ##   v2.2: este é o "tema do sistema em si" que o dono mantém — theming de
 ##   apps individuais não entra (não abrange tudo — diretriz do dono).
 ## archcraft-cursor-bibata: cursor Bibata — o cursor dos melhores rices.

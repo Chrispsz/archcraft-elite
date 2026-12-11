@@ -287,7 +287,7 @@ fi
 
 # ── O PAPEL — o veredito com a prova (E33: tudo que decide deixa linha)
 if [ -z "$rebinds" ]; then
-    logger -t elite-resume-usb "USB intacto pós-sono — a foto do pré-sono e o presente BATEMEM: zero rebind (o caminho sadio não paga o martelo) · política do despertar (E122): craft-wake-guard apply${resumo:+ — $resumo}"
+    logger -t elite-resume-usb "USB intacto pós-sono — a foto do pré-sono e o presente BATEM: zero rebind (o caminho sadio não paga o martelo) · política do despertar (E122): craft-wake-guard apply${resumo:+ — $resumo}"
 else
     logger -t elite-resume-usb "controladores USB re-inicializados pós-sono (rebind:$rebinds) · política do despertar (E122): craft-wake-guard apply${resumo:+ — $resumo}"
 fi

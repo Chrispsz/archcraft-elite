@@ -33,7 +33,8 @@
 
   Adotado do criador (archcraft-openbox rc.xml):
     · Fonte JetBrainsMono NF 9 (ActiveWindow Bold / InactiveWindow Normal)
-    · W-space → root-menu · C-A-space → launcher (no lugar do app-menu dele)
+    · W-space → root-menu · C-A-space → launcher (no lugar do app-menu dele
+      — o combo de criador MORREU na F33 junto com o fuzzel)
     · W-Return → terminal (foot no lugar de alacritty; o alias C-A-t de
       criador saiu na F16.2 — um destino, um atalho)
     · W-w → navegador (firefox em 1º, de repo oficial, E199 F1; o alias
@@ -340,11 +341,14 @@
          gaveta com MEMÓRIA; W-a de novo FECHA, o ESC segue valendo
          dentro dela e o botão Aplicativos da barra alterna igual. O
          relato do dono da 1.0-93: só abria pelo menu — o toggle é
-         porta de primeira classe. O fuzzel clássico fica no C-A-space
-         p/ quem quer digitar. F16.2: o W-a herda o posto do W-d/Super_L
+         porta de primeira classe. F16.2: o W-a herda o posto do W-d/Super_L
          de era — a CONVENÇÃO GNOME/Windows de 'Super = apps' veste no
          combo de UM modificador, sem o bind isolado Super_L que
-         engolia TODO toque solto na tecla Windows) -->
+         engolia TODO toque solto na tecla Windows. F33 (1.0-153) — o
+         combo C-A-space MORRE COM O FUZZEL: o launcher de digitação
+         de era saiu da casa inteira (o pacote, o skel, a CI e o
+         portal — o pedido de tela veste o craft-portal-chooser); a
+         gaveta do W-a é a porta ÚNICA de aplicativos de fábrica) -->
     <keybind key="W-a">
       <action name="Execute" command="craft-apps" />
     </keybind>
@@ -359,9 +363,11 @@
     <keybind key="W-S-d">
       <action name="Execute" command="craft-dock toggle" />
     </keybind>
-    <keybind key="C-A-space">
-      <action name="Execute" command="fuzzel" />
-    </keybind>
+    <!-- F33 (1.0-153) — O C-A-space MORRE COM O FUZZEL (o enterro
+         completo: o binário sai do packages.add, o skel perde o
+         fuzzel.ini e a porta de digitação de era não tem herdeiro de
+         fábrica — a gaveta do W-a é o caminho da casa; quem quiser um
+         launcher de digitação instala o seu no cockpit pós-install) -->
     <!-- Navegador: W-w → firefox de repo oficial em 1º (E199 F1: o
          brave-origin aposentou; F16.2: o alias W-b de era saiu — um
          destino, um atalho); os outros são fallback de máquina sem o
@@ -437,7 +443,7 @@
       <action name="Execute" command="foot -e sh -c 'craft-hello; export ELITE_NO_HELLO=1; exec zsh'" />
     </keybind>
 
-    <!-- ===== Clipboard: histórico no fuzzel (cliphist — receita labwc) ===== -->
+    <!-- ===== Clipboard: histórico no seletor da casa (cliphist + craft-pick — a receita labwc vestida no menu de camada da casa) ===== -->
     <keybind key="W-v">
       <action name="Execute" command="sh -c 'cliphist list | craft-pick -T Clipboard | cliphist decode | wl-copy'" />
     </keybind>
@@ -850,6 +856,21 @@
              A-Return de era saíram na F16.2). -->
     <windowRule identifier="steam_app_*" serverDecoration="yes" ignoreConfigureRequest="yes" />
     <windowRule identifier="*.exe" serverDecoration="yes" ignoreConfigureRequest="yes" />
+    <!-- F33 (1.0-153) — A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES DE IMAGEM:
+         o print do dono fotografou o imv (o visualizador padrão da
+         casa) nascendo SEM titlebar, SEM borda e SEM botões de janela —
+         o imv/swayimg desenham a janela NUA e NÃO pedem decoração ao
+         compositor (o cliente Wayland que não negocia xdg-decoration
+         fica sem moldura NENHUMA no labwc). A regra declara
+         serverDecoration="yes" para os app-ids da família (glob(7):
+         identifier = app_id do Wayland — o "imv" do visualizador de
+         sempre e o "swayimg" do irmão de [extra]): a moldura da casa
+         nasce JUNTO no primeiro mapa, com os botões e a barra de
+         título de TODO toplevel da mesa (o mesmo remédio de 1.0-104
+         para os clientes X11/Proton — aqui o cliente é Wayland nativo
+         e a windowRule é o único caminho). -->
+    <windowRule identifier="imv*" serverDecoration="yes" />
+    <windowRule identifier="swayimg*" serverDecoration="yes" />
     <!-- Exemplo para o dono (COMENTADO — descomente para ativar; a sintaxe
          é glob(7): identifier exato, sem '^', sem '|'): <windowRule
          identifier="org.pulseaudio.pavucontrol"><action

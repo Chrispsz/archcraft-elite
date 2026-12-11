@@ -19,10 +19,11 @@
 #     com pkg-config gtk4 — o makedepends do PKGBUILD).
 [package]
 name = "craft-bar-rs"
-# F31 (1.0-151) — o carimbo da DOSE (a lei do F28 da dock, enfim na
-# barra: o banner do bars.log nasce DAQUI via env!(CARGO_PKG_VERSION);
-# o literal 1.0.147 do dump-150 jurava a frente errada para sempre).
-version = "1.0.151"
+# F33 (1.0-153) — o carimbo da DOSE (a lei do F28/F31: o banner do
+# bars.log nasce DAQUI via env!(CARGO_PKG_VERSION), JUNTO do pkgrel —
+# o glifo CANÔNICO da rede com use-fallback e o censo do despertar
+# vestem o número da frente que mora AQUI).
+version = "1.0.153"
 edition = "2021"
 description = "ELITE · a top bar nativa da casa em GTK4 + layer-shell (a aposentadoria do waybar, degrau E140)"
 license = "GPL-3.0"

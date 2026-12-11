@@ -5,11 +5,11 @@
 # quer que ele queira baixar" — repo, AUR (octopi/yay), Flatpak
 # (flathub) e o AppImage: o arquivo único que se baixa da internet e
 # RODA. O gap: um AppImage em ~/Downloads é um binário sem rosto — não
-# aparece no fuzzel, não aparece na dock, não tem ícone. Este script é
+# aparece na gaveta, não aparece na dock, não tem ícone. Este script é
 # o REGISTRADOR da casa: extrai o .desktop e o ícone DE DENTRO do
 # próprio AppImage (o runtime --appimage-extract entrega o squashfs sem
 # executar o app), gera o .desktop do USUÁRIO apontando para o arquivo
-# ORIGINAL, e o sistema inteiro (fuzzel, dock, drawer) passa a enxergar
+# ORIGINAL, e o sistema inteiro (gaveta, dock, drawer) passa a enxergar
 # o app — o canal é o freedesktop padrão: ~/.local/share/applications.
 #
 # A DECISÃO DE ARQUITETURA (o dono perguntou por appimagelauncher): SEM
@@ -244,11 +244,11 @@ command -v update-desktop-database >/dev/null 2>&1 \
     && update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
 
 say "registrado: $NOME"
-say "  menu/fuzzel/dock: procure por '$NOME' (o índice da dock re-ler os .desktops sozinho)"
+say "  menu/gaveta/dock: procure por '$NOME' (o índice da dock re-ler os .desktops sozinho)"
 say "  arquivo original: $ALVO_ABS (mudou de lugar? re-registre)"
 # E107 — O DESFECHO NA TELA (no menu do botão direito o stdout morre no
 # ar — o dono pediu: 'adiciono o AppImage e ele já nasce com ícone e
 # atalho como programa nativo'; o aviso confirma que nasceu)
 if [ "$MENU" -eq 1 ] && command -v notify-send >/dev/null 2>&1; then
-    timeout 5 notify-send -a Elite -u normal -t 6000 'AppImage registrado' "$NOME — já está no Aplicativos/fuzzel/dock (procure por '$NOME')" >/dev/null 2>&1 || true
+    timeout 5 notify-send -a Elite -u normal -t 6000 'AppImage registrado' "$NOME — já está no Aplicativos/gaveta/dock (procure por '$NOME')" >/dev/null 2>&1 || true
 fi

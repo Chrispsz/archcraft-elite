@@ -27,11 +27,13 @@ df -h / /mnt || true
 
 say "Preparando container (archiso + deps do mkarchcraftiso)"
 sed -i 's/^#ParallelDownloads/ParallelDownloads/; s/^#Color/Color/' /etc/pacman.conf
-# F31 (1.0-151) — O REPO [archcraft] NO AMBIENTE DE BUILD (o belt E o
-# makepkg precisam resolver o archcraft-grub-theme do depends= — a lição
+# F31 (1.0-151) → v153 (F33) — O REPO [archcraft] NO AMBIENTE DE BUILD
+# (o belt resolve os pacotes do criador que a ISO ainda veste — a lição
 # E75.1 de sempre: o makepkg confere o depends contra o AMBIENTE; sem o
 # repo no container a transação morre em 'target not found' no belt ou
-# 'Missing dependencies' no makepkg). O repo é UNSIGNED (packages.
+# 'Missing dependencies' no makepkg; o archcraft-grub-theme de F31
+# APOSENTOU do depends na v153 — o tema do boot é o da casa EMBARCADO).
+# O repo é UNSIGNED (packages.
 # archcraft.io não publica .sig): SigLevel = Never = zero sondas de
 # assinatura (o MESMO padrão do §5.1 do apply-overlay — o build já
 # confia no repo para os grupos de ícones/temas da ISO). Entra ANTES do
@@ -112,7 +114,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools rtkit archcraft-grub-theme
+        sbctl gnome-keyring inotify-tools rtkit
 else
     # F16 (1.0-135) — o mesmo cinto do ramo ISO: sbctl + gnome-keyring no
     # belt (E75.1 — o makepkg da dose no container de build resolve o
@@ -128,7 +130,7 @@ else
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools rtkit archcraft-grub-theme
+        sbctl gnome-keyring inotify-tools rtkit
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -322,6 +324,10 @@ RUST_CRATES="elite-core elite-daemon"
 # (as janelas GTK4 da diretriz) e o craft-pick (o seletor dmenu nativo —
 # o motor craft-menu aposentou com o fuzzel)
 [ -d /work/crates/craft-tools ] && RUST_CRATES="$RUST_CRATES craft-tools"
+# F33 (1.0-153) — O SELETOR DO PORTAL DE TELA: o fuzzel morreu com a
+# frente 33 e o chooser_type=default do xdg-desktop-portal-wlr veste o
+# craft-portal-chooser NATIVO (o mesmo guard de presença dos irmãos)
+[ -d /work/crates/craft-portal-chooser ] && RUST_CRATES="$RUST_CRATES craft-portal-chooser"
 tar -C /work/crates \
     --exclude='target' --exclude='.gitignore' --exclude='.cargo' \
     -czf /tmp/elite-src/elite-system/rust-workspace.tar.gz \
@@ -338,7 +344,7 @@ for f in /work/elite/airootfs/usr/local/bin/*; do
     # superfícies (craft-bar-rs/craft-dock-rs) idem — o molde instala
     # todos da esteira Rust lá embaixo.
     case "$b" in
-        craft-update|craft-clean|craft-help|craft-pick|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs) continue ;;
+        craft-update|craft-clean|craft-help|craft-pick|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs|craft-portal-chooser) continue ;;
     esac
     printf '%s\n' "$b"
 done > /tmp/elite-src/elite-system/files/MANIFEST
@@ -502,6 +508,13 @@ cp -p /work/elite/airootfs/etc/skel/.config/labwc/themerc-override \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/labwc
 cp -p /work/elite/airootfs/etc/skel/.config/labwc/autostart \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/labwc/autostart
+# v153 (F33) — O ENVIRONMENT-MESTRE NO PACOTE (a regra da v153: NENHUM
+# arquivo environment(5) carrega `~` — o skel nasce com a linha BASE de
+# galpões de sistema e o login materializa o caminho ABSOLUTO de usuário;
+# o mestre viaja NO PACOTE para a paridade /etc/skel dos rigs VIVOS — o
+# post-upgrade renova o skel da casa quando o dele é da era da instalação
+cp -p /work/elite/airootfs/etc/skel/.config/labwc/environment \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/labwc/environment
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-3.0
 cp -p /work/elite/airootfs/etc/skel/.config/gtk-3.0/settings.ini \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/gtk-3.0/settings.ini
@@ -554,9 +567,35 @@ cp -p /work/elite/airootfs/etc/skel/.config/foot/foot.ini \
 # o entrega ao /etc com merge honesto — o /etc/firefox/policies NUNCA
 # viaja direto no pacote: o policies.json alheio do rig seria conflito de
 # arquivo e a dose inteira abortava).
+# F33 (1.0-153) — O MESTRE DO SELETOR DO PORTAL DE TELA EMBARCA: o
+# config do xdg-desktop-portal-wlr (chooser_type=default apontando pro
+# craft-portal-chooser) viaja em /usr/local/share/elite/ como MESTRE — o
+# skel da ISO nasce com ele (veículo da ISO) e o post-upgrade entrega
+# ao $HOME AUSENTE dos rigs vivos (o sync_skel da nova lista cobre o
+# /etc/skel fresco; o printf da migração cobre o skel VELHO de era).
 mkdir -p /tmp/elite-src/elite-system/files/usr/share/xdg-desktop-portal
 cp -p /work/elite/airootfs/usr/share/xdg-desktop-portal/labwc-portals.conf \
       /tmp/elite-src/elite-system/files/usr/share/xdg-desktop-portal/labwc-portals.conf
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal-wlr
+cp -p /work/elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal-wlr/config
+# F33 (1.0-153) — O TEMA DO BOOT DA CASA EMBARCA (a saga do GRUB termina:
+# o tema PRÓPRIO de paleta Obsidiana vive em grub-theme/archcraft-elite no
+# repo — os PNGs são auto-contidos (a receita viaja junto no generate-
+# assets.py), a FONTE .pf2 NÃO viaja binária: nasce no chão de cada
+# máquina via grub-mkfont (o elite-grub-theme gera e veste o nome real
+# no theme.txt); o pacote instala em /usr/share/grub/themes/ e o hook da
+# transação + o elite-post-upgrade copiam pro /boot que o GRUB lê).
+# v153 (F33) — O MESTRE DO IMV NO PACOTE (a moldura obrigatória da frente
+# 33: a windowRule serverDecoration veste o rc.xml, o CONFIG da casa
+# veste o utilitário — fundo escuro #11111b + a barra de status legível;
+# viaja em /usr/local/share/elite/ e a paridade /etc/skel o entrega)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/imv
+cp -p /work/elite/airootfs/etc/skel/.config/imv/config \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/imv/config
+mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite
+cp -a /work/grub-theme/archcraft-elite/. \
+      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/
 mkdir -p /tmp/elite-src/elite-system/files/usr/share/icons/default
 cp -p /work/elite/airootfs/usr/share/icons/default/index.theme \
       /tmp/elite-src/elite-system/files/usr/share/icons/default/index.theme
@@ -1223,6 +1262,21 @@ ${unames_user}
     [ -e "/usr/share/icons/default/index.theme" ] && rm -f "/usr/share/icons/default/index.theme"
     [ -e "/usr/local/share/elite/icons/default/index.theme" ] && rm -f "/usr/local/share/elite/icons/default/index.theme"
     [ -e "/usr/local/share/elite/firefox/policies.json" ] && rm -f "/usr/local/share/elite/firefox/policies.json"'$'\n'
+    # F33 (1.0-153) — O MESTRE DO SELETOR DO PORTAL NO CINTO (a lição E70.1:
+    # o /etc/skel do rig é da época da instalação — o mestre viaja NO
+    # PACOTE em /usr/local/share/elite/ e o post-upgrade entrega ao
+    # $HOME ausente; o labwc-portals.conf de cima segue dono do
+    # ROTEAMENTO, este conf é o CHOOSER da frente 33)
+    MOLDE[portalconf_install]='    install -d "${pkgdir}/usr/local/share/elite/xdg-desktop-portal-wlr"
+    install -m644 "${startdir}/files/usr/local/share/elite/xdg-desktop-portal-wlr/config" "${pkgdir}/usr/local/share/elite/xdg-desktop-portal-wlr/config"'$'\n'
+    # F33 (1.0-153) — O TEMA DO GRUB DA CASA NO PACOTE (o /usr/share é a
+    # morada do pacote; o /boot é vestido pelo elite-grub-theme no chão)
+    MOLDE[grubtheme_install]='    install -d "${pkgdir}/usr/share/grub/themes/archcraft-elite"
+    cp -a "${startdir}/files/usr/share/grub/themes/archcraft-elite/." "${pkgdir}/usr/share/grub/themes/archcraft-elite/"'$'\n'
+    # F33 (1.0-153) — O MESTRE DO IMV (o par moldura+config da frente 33)
+    MOLDE[imv_install]='    install -d "${pkgdir}/usr/local/share/elite/imv"
+    install -m644 "${startdir}/files/usr/local/share/elite/imv/config" "${pkgdir}/usr/local/share/elite/imv/config"'$'\n'
+    MOLDE[portalconf_rm]='    [ -e "/usr/local/share/elite/xdg-desktop-portal-wlr/config" ] && rm -f "/usr/local/share/elite/xdg-desktop-portal-wlr/config"'$'\n'
     # F14 (1.0-133) → F16.1 — O OVERRIDE DO PACCACHE NO CINTO (o -k2 da
     # casa viaja com o timer — a unidade é do pacman-contrib, o drop-in é
     # NOSSO; F16.1: SERVICE.d é a morada certa do ExecStart — a .timer.d
@@ -1249,7 +1303,8 @@ ${unames_user}
     MOLDE[q6_rm]='    [ -e "/usr/local/share/elite/qt6ct/qt6ct.conf" ] && rm -f "/usr/local/share/elite/qt6ct/qt6ct.conf"
     [ -e "/usr/local/share/elite/qt6ct/elite-dark.conf" ] && rm -f "/usr/local/share/elite/qt6ct/elite-dark.conf"'$'\n'
     MOLDE[rc_install]='    install -d "${pkgdir}/usr/local/share/elite/labwc"
-    install -m644 "${startdir}/files/usr/local/share/elite/labwc/rc.xml" "${pkgdir}/usr/local/share/elite/labwc/rc.xml"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/elite/labwc/rc.xml" "${pkgdir}/usr/local/share/elite/labwc/rc.xml"
+    install -m644 "${startdir}/files/usr/local/share/elite/labwc/environment" "${pkgdir}/usr/local/share/elite/labwc/environment"'$'\n'
     MOLDE[rc_rm]='    [ -e "/usr/local/share/elite/labwc/rc.xml" ] && rm -f "/usr/local/share/elite/labwc/rc.xml"'$'\n'
     MOLDE[sddm_install]='    install -d "${pkgdir}/usr/local/share/elite/sddm"
     install -m644 "${startdir}/files/usr/local/share/elite/sddm/theme.conf" "${pkgdir}/usr/local/share/elite/sddm/theme.conf"
@@ -4255,15 +4310,38 @@ pkgver=1.0
 #      craft-dump fora dos comentários (o cabeçalho v1.9 não é réu), o
 #      isolamento cabo×Wi-Fi do direito da barra + a escada de ícone,
 #      o tema GRUB do criador (archcraft-grub-theme no depends= + a
-#      linha GRUB_THEME que nasce) e o tema GTK4 'Adwaita' real com a
+#      linha GRUB_THEME que nasce — ambos APOSENTADOS pela v153/F33 que
+#      embarca o tema próprio) e o tema GTK4 'Adwaita' real com a
 #      guarda de legibilidade das abas — 150→151 NO MESMO COMMIT (lei E41).
 #      F32 (1.0-152): o drag-and-drop NATIVO da dock (DragSource/
 #      DropTarget do GTK4 com o feedback .drop-before/.drop-after e a
 #      reordenação por IDENTIDADE pura — o juízo de slot de era morre
 #      com o motion caseiro; a persistência atômica preserva o
-#      cabeçalho e o hint da 2ª coluna) — 151→152 NO MESMO COMMIT (lei
-#      E41).
-pkgrel=152
+#      cabeçalho e o hint da 2ª coluna).
+#      F33 (1.0-153): AS SEIS CURAS DA FORENSE pré-v153 + os ajustes
+#      finais da auditoria — o menu.xml veste o sh -c PROVADO do W-w
+#      (o Execute do labwc NÃO corre por shell: o g_shell_parse_argv
+#      COLAVA o ';' no verbo 'overlays;' e a janela nunca nascia), a
+#      dock arrasta IN-PROCESS pelo GestureDrag com limiar 8px (o DnD
+#      externo do Wayland era descartado pelo compositor sem foco de
+#      seat), a barra veste o ícone simbólico CANÔNICO com use-fallback
+#      + o daemon RE-SONDA a rede em +0/+1/+3/+6s pós-suspensão (o
+#      ícone cinza de sempre) e o BusReq::CensoRede acorda a barra pela
+#      marca de pós-sono, o imv/swayimg ganham a MOLDURA obrigatória
+#      (serverDecoration) + o config escuro da casa, o FUZZEL morre
+#      inteiro (pacote, skel, atalho C-A-space, CI) e nasce o
+#      craft-portal-chooser NATIVO (Rust+GTK4 com filtro, setas, ícones
+#      reais e o botão de gravação gpu-screen-recorder), o GRUB VESTE
+#      O TEMA PRÓPRIO archcraft-elite (paleta Obsidiana auto-contida,
+#      fonte .pf2 gerada via grub-mkfont no chão, hook+ dose + stage),
+#      o sysctl ganha UM DONO POR CHAVE (a dedup da dose e da vigia),
+#      o XDG_DATA_DIRS perde o ~ literal (o login materializa o
+#      absoluto), o skel ganha a PARIDADE da dose (marcador-gated), o
+#      GameControllerWakelock X11 do blueman é desarmado no boot
+#      Wayland, o typo BATEMEM morre e os .bak-elite-* residuais dos
+#      homes viram pó quando o principal está íntegro — 152→153 NO
+#      MESMO COMMIT (lei E41).
+pkgrel=153
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4326,7 +4404,12 @@ license=(GPL3)
 #      fastfetch/btrfs-assistant: o depends= entrega tudo NA MESMA
 #      transação (wireplumber é o dono do wpctl, libpulse o do pactl —
 #      todos de repo oficial).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit archcraft-grub-theme)
+# F33 (1.0-153) — O GRAVADOR DO BOTÃO DO SELETOR É DEPENDÊNCIA DURA (a lei
+#      E75.1 na frente 33: o craft-portal-chooser invoca o gpu-screen-
+#      recorder no clique de Gravar Tela/Gravar Janela — o bin AUSENTE é o
+#      botão morto em silêncio nos rigs; o pacote entra no packages.add da
+#      ISO e AQUI na dose — a MESMA transação de sempre entrega o motor).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder)
 # F16.2 — O INOTIFY-TOOLS É DEPENDÊNCIA DURA (a evidência do boot: o
 # grub-btrfsd vigia o /.snapshots com o inotifywait — sem o binário o
 # daemon morre na largada e o menu de snapshots do GRUB congela na
@@ -4426,6 +4509,12 @@ build() {
     # aposentam o craft-menu — dose sem ferramentas é dose SEM a face
     # nova; a build morre vermelha antes do install mentir verde)
     cargo build --release --locked --manifest-path rust/Cargo.toml -p craft-tools
+    # F33 (1.0-153) — O SELETOR DO PORTAL É OBRIGATÓRIO (a morte do fuzzel
+    # deixou o chooser_type=default do xdg-desktop-portal-wlr SEM seletor:
+    # a dose sem o craft-portal-chooser é a dose do pedido de tela no
+    # seletor CRU de fábrica — a build morre vermelha antes do install
+    # mentir verde, a MESMA lei da dock/barra de sempre)
+    cargo build --release --locked --manifest-path rust/Cargo.toml -p craft-portal-chooser
 }
 # ADOÇÃO (a herança do elite-craft): nos rigs, estes arquivos nasceram SEM
 # dono (overlay da ISO) — o pacman recusa sobrescrever não-dono ANTES de
@@ -4440,7 +4529,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@limits_rm@@net_rm@@foot_rm@@port_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@limits_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4471,7 +4560,12 @@ package() {
     # OBRIGATÓRIO (a build dele falhou = build vermelha antes de chegar
     # aqui; o fallback Python não existe mais — dose sem dock é build
     # vermelha, e o install abaixo prova o arquivo com a verdade)
-    for b in elite-daemon craft-dock-rs craft-bar-rs; do
+    # F33 (1.0-153) — o craft-portal-chooser entra na esteira (o seletor
+    # NATIVO do portal de tela: com a morte do fuzzel o pedido de
+    # compartilhamento veste a pele da casa — o mesmo degrau dos
+    # irmãos: o binário compilado é o que viaja, o install prova o
+    # arquivo no pacote com a verdade)
+    for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser; do
         [ -f "${CARGO_TARGET_DIR:-rust/target}/release/$b" ] && install -m755 "${CARGO_TARGET_DIR:-rust/target}/release/$b" "${pkgdir}/usr/local/bin/$b"
     done
     # 1.0-107.2 — O ELO CRAFT-DOCTOR (o diagnóstico em 1 comando é a
@@ -4487,7 +4581,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@net_install@@foot_install@@port_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

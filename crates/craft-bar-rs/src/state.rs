@@ -348,11 +348,17 @@ pub fn modo_preferido(e: EstadoRede) -> NetMode {
 /// palavra: exibir SEMPRE o ícone correspondente ao meio selecionado —
 /// Cabo quando `ethernet`, Wi-Fi quando `wifi`; o aceso/opaco veste
 /// pela classe CSS, o glifo é do MEIO).
-/// F31 — O PRIMEIRO NOME DA ESCADA (a lição do dump-150: o □ quebrado
-/// no print do dono — um nome que o tema do rig não cobria virava o
-/// image-missing na cara da barra; o render de agora veste a ESCADA
-/// `candidatos_icone_rede` — o primeiro nome que o TEMA VIVO tem é o
-/// que veste, o último degrau SEMPRE existe em qualquer instalação).
+/// F31 → F33 — O PRIMEIRO NOME DA ESCADA É O CANÔNICO (a lição em DUAS
+/// doses: o □ do dump-150 provou que o tema do rig não cobria o nome
+/// de era; a 1.0-152 provou que o has_icon do tema vivo MENTE sobre o
+/// render — o nome que ele DIZ ter virava image-missing na cara da
+/// barra). O render de agora veste a ESCADA `candidatos_icone_rede`
+/// cujo primeiro degrau é SEMPRE o nome CANÔNICO standard (as três
+/// famílias network-wired/wireless/offline, todas -symbolic, todas no
+/// adwaita-icon-theme — pacote BASE garantido da casa) e confia na
+/// CADEIA DE FALLBACK DO PRÓPRIO GTK no render (use-fallback: tema →
+/// hicolor → default/Adwaita — nenhum caminho de glifo Unicode volta,
+/// a era Nerd morreu na E147).
 pub fn icone_rede_modo(
     m: NetMode,
     e: EstadoRede,
@@ -361,17 +367,38 @@ pub fn icone_rede_modo(
     candidatos_icone_rede(m, e, wifi)[0]
 }
 
-/// F31 — A ESCADA DE ÍCONES DA REDE (o cinto contra o □ quebrado: o
-/// primeiro nome que o IconTheme do rig TEM é o que veste — Papirus,
-/// Adwaita e o hicolor mínimo da base falam TODOS os últimos degraus;
-/// o juízo é do render, que consulta o tema VIVO pelo has_icon). O
-/// primeiro degrau é o nome CANÔNICO do estado; os seguintes são os
-/// sinônimos das famílias de tema; o ÚLTIMO existe em qualquer chão.
+/// F31 → F33 — A ESCADA DE ÍCONES DA REDE (a segunda dose do cinto
+/// contra o □ quebrado: a escada F31 de `has_icon` ainda deixava o
+/// image-missing vivo no rig — o IconTheme resolve um nome pelo
+/// has_icon e o RENDER dele mesmo assim falha em alguns temas vivos,
+/// e nenhum degrau de sinônimo é garantia de chão). A gramática F33:
+/// TODO primeiro degrau é o nome CANÔNICO standard do estado — as
+/// famílias network-wired/network-wireless/network-offline, todas
+/// `-symbolic`, todas no adwaita-icon-theme (pacote BASE da casa,
+/// elite/packages.add linha 388 — o chão é o chão de FÁBRICA, não um
+/// sinônimo de terceiro); o render confia na CADEIA DE FALLBACK do
+/// GTK (tema → hicolor → default/Adwaita, ligada pelo use-fallback da
+/// Image — a rede de E147/E151 de sempre). O OFFLINE é um glifo
+/// PRÓPRIO: EstadoRede::Desligado veste o `network-offline-symbolic`
+/// em AMBOS os meios ANTES de qualquer juízo de meio (a barra de Cabo
+/// de era mostrava o fio apagado mentindo 'meio desconectado' para um
+/// mundo SEM rede nenhuma — o dono lê 'sem rede' no primeiro olhar).
 pub fn candidatos_icone_rede(
     m: NetMode,
     e: EstadoRede,
     wifi: Option<&WifiEstado>,
 ) -> &'static [&'static str] {
+    // F33 — O OFFLINE VESTE PRIMEIRO, EM QUALQUER MEIO (a lição da
+    // 1.0-153: o estado GERAL da casa fala ANTES do meio selecionado —
+    // sem cabo e sem Wi-Fi o glifo é o OFFLINE canônico, a luz apagada
+    // da classe .apagado conta o resto da história)
+    if e == EstadoRede::Desligado {
+        return &[
+            "network-offline-symbolic",
+            "network-wireless-disconnected-symbolic",
+            "network-wired-symbolic",
+        ];
+    }
     match m {
         NetMode::Cabo => {
             // o cabo é UM glifo universal (Adwaita, Papirus, hicolor)
@@ -385,8 +412,10 @@ pub fn candidatos_icone_rede(
             // F24 (1.0-144) — A CONEXÃO DO RÁDIO, NÃO DO VENCEDOR: a
             // FOTO do rádio (Powered + Station) manda; SEM foto (daemon
             // de era) o estado do vencedor veste — a tolerância de
-            // sempre do fio. A escada cobre o sinal-excellent do
-            // Papirus/Adwaita, o wireless puro universal e o conectado
+            // sempre do fio. F33 — a escada desconectada acorda pelo
+            // DISCONNECTED canônico (o standard do GTK; o offline puro
+            // desce para o chão da família — a ordem de era invertia
+            // os sinônimos e o tema vivo escolhia pior)
             let conectado = wifi.map(|w| w.conectado).unwrap_or(e == EstadoRede::Wifi);
             if conectado {
                 &[
@@ -396,8 +425,8 @@ pub fn candidatos_icone_rede(
                 ]
             } else {
                 &[
-                    "network-wireless-offline-symbolic",
                     "network-wireless-disconnected-symbolic",
+                    "network-wireless-offline-symbolic",
                     "network-offline-symbolic",
                 ]
             }
@@ -946,31 +975,95 @@ mod tests {
     }
 
     #[test]
-    fn f31_a_escada_de_icone_da_rede_tem_chao_universal() {
-        // F31 — o cinto contra o □ quebrado: TODO estado da rede veste
-        // uma ESCADA cujo ÚLTIMO degrau existe em QUALQUER chão (hicolor
-        // mínimo) e o PRIMEIRO degrau muda por estado (cabo/wifi ligado
-        // /wifi offline)
+    fn f33_a_escada_da_rede_acorda_pelo_nome_canonico() {
+        // F33 — o primeiro degrau é o nome CANÔNICO standard de SEMPRE
+        // (o adwaita-icon-theme BASE da casa tem as três famílias; o
+        // has_icon do tema vivo é preferência, o use-fallback do render
+        // é a garantia — o □ do rig 1.0-152 morre aqui)
         let wifi_off = WifiEstado { powered: true, conectado: false, ssid: None };
         let wifi_on = WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()) };
-        // o CABO é uma escada curta de nomes universais
+        // o CABO é a escada canônica curta de sempre
         let escada = candidatos_icone_rede(NetMode::Cabo, EstadoRede::Cabo, Some(&wifi_on));
-        assert_eq!(escada[0], "network-wired-symbolic", "o primeiro degrau é o canônico");
-        assert!(escada.len() >= 2, "a escada tem chão (o image-missing nunca mais)");
-        // Wi-Fi CONECTADO: a escada acorda pelo excelente e cai no universal
+        assert_eq!(escada[0], "network-wired-symbolic", "o primeiro degrau do cabo é o canônico");
+        assert_eq!(escada.len(), 3, "a escada tem chão de fábrica (adwaita)");
+        // Wi-Fi CONECTADO: acorda pelo excellent-signal e cai no wireless puro
         let escada = candidatos_icone_rede(NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_on));
         assert_eq!(escada[0], "network-wireless-signal-excellent-symbolic");
         assert!(escada.contains(&"network-wireless-symbolic"), "o wireless puro é o degrau universal");
-        // Wi-Fi DESCONEECTADO: a escada acorda pelo offline e cai no network-offline
+        // Wi-Fi DESCONECTADO: acorda pelo DISCONNECTED canônico (o
+        // standard do GTK — a escada de era abria pelo sinônimo errado)
         let escada = candidatos_icone_rede(NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_off));
-        assert_eq!(escada[0], "network-wireless-offline-symbolic");
-        assert!(escada.contains(&"network-offline-symbolic"), "o offline puro é o chão universal");
+        assert_eq!(escada[0], "network-wireless-disconnected-symbolic");
+        assert!(escada.contains(&"network-offline-symbolic"), "o offline puro é o chão da caída");
         // a foto do rádio manda no conectado (a F24 de sempre)
         assert_eq!(
             candidatos_icone_rede(NetMode::Wifi, EstadoRede::Cabo, Some(&wifi_on))[0],
             "network-wireless-signal-excellent-symbolic",
             "rádio conectado com cabo no ar → o glifo do Wi-Fi é o conectado (a FOTO manda)"
         );
+    }
+
+    #[test]
+    fn f33_o_offline_veste_o_glifo_proprio_em_qualquer_meio() {
+        // F33 — SEM cabo e SEM Wi-Fi o botão veste o OFFLINE canônico nos
+        // DOIS meios (a barra de Cabo de era vestia o network-wired
+        // APAGADO — mentia 'meio desconectado' para um mundo SEM rede)
+        let wifi_off = WifiEstado { powered: false, conectado: false, ssid: None };
+        for m in [NetMode::Cabo, NetMode::Wifi] {
+            let escada = candidatos_icone_rede(m, EstadoRede::Desligado, Some(&wifi_off));
+            assert_eq!(
+                escada[0],
+                "network-offline-symbolic",
+                "o meio {m:?} offline veste o glifo STANDARD de offline (o estado GERAL fala primeiro)"
+            );
+            // a caída cobre os dois mundos (o sem fio e o fio)
+            assert!(escada.contains(&"network-wireless-disconnected-symbolic"));
+            assert!(escada.contains(&"network-wired-symbolic"));
+        }
+        // mesmo com a FOTO do rádio acesa, o estado GERAL manda: offline
+        // é offline (o juízo do glifo vem ANTES do meio selecionado)
+        let foto_estranha = WifiEstado { powered: true, conectado: true, ssid: None };
+        assert_eq!(
+            candidatos_icone_rede(NetMode::Wifi, EstadoRede::Desligado, Some(&foto_estranha))[0],
+            "network-offline-symbolic",
+            "o estado GERAL veste antes da foto do meio"
+        );
+    }
+
+    #[test]
+    fn f33_todo_primeiro_degrau_e_um_canonico_standard_symbolic() {
+        // F33 — o primeiro degrau de TODA escada possível é um nome
+        // `-symbolic` STANDARD das TRÊS famílias canônicas do GTK
+        // (network-wired/wireless/offline): o has_icon pode MENTIR
+        // sobre o render em temas vivos — o nome canônico + a cadeia de
+        // fallback do GTK é a ÚNICA garantia contra o image-missing
+        let wifi_off = WifiEstado { powered: true, conectado: false, ssid: None };
+        let wifi_on = WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()) };
+        for (m, e, w) in [
+            (NetMode::Cabo, EstadoRede::Cabo, Some(&wifi_on)),
+            (NetMode::Cabo, EstadoRede::Wifi, Some(&wifi_on)),
+            (NetMode::Cabo, EstadoRede::Desligado, Some(&wifi_off)),
+            (NetMode::Wifi, EstadoRede::Cabo, Some(&wifi_on)),
+            (NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_on)),
+            (NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_off)),
+            (NetMode::Wifi, EstadoRede::Desligado, Some(&wifi_off)),
+            // sem foto do rádio: o estado do vencedor é a tolerância
+            (NetMode::Wifi, EstadoRede::Wifi, None),
+            (NetMode::Wifi, EstadoRede::Desligado, None),
+            (NetMode::Cabo, EstadoRede::Desligado, None),
+        ] {
+            let primeiro = icone_rede_modo(m, e, w);
+            assert!(
+                primeiro.ends_with("-symbolic"),
+                "o degrau {primeiro} não é -symbolic (o standard do GTK é a gramática)"
+            );
+            assert!(
+                ["network-wired", "network-wireless", "network-offline"]
+                    .iter()
+                    .any(|familia| primeiro.starts_with(familia)),
+                "o degrau {primeiro} não é das famílias canônicas do adwaita"
+            );
+        }
     }
 
     #[test]
@@ -1006,23 +1099,28 @@ mod tests {
     #[test]
     fn e195b_o_icone_e_do_meio_selecionado() {
         // a diretriz palavra por palavra: o glifo veste o MEIO, nunca o
-        // estado do OUTRO (cabo selecionado = glifo de fio, sempre)
+        // estado do OUTRO (cabo selecionado = glifo de fio, sempre).
+        // F33 — o OFFLINE é a exceção da diretriz NOVA: estado GERAL
+        // Desligado veste o glifo de SEM REDE em qualquer meio (o fio
+        // apagado mentia 'meio desconectado' para um mundo sem rede)
         assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Cabo, None), "network-wired-symbolic");
         assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Wifi, None), "network-wired-symbolic");
-        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Desligado, None), "network-wired-symbolic");
-        // wifi selecionado: sinal quando vivo, offline quando não (SEM
-        // foto do rádio: o estado do vencedor veste — a tolerância)
+        assert_eq!(icone_rede_modo(NetMode::Cabo, EstadoRede::Desligado, None), "network-offline-symbolic");
+        // wifi selecionado: sinal quando vivo, desconectado quando não
+        // (SEM foto do rádio: o estado do vencedor veste — a tolerância)
         assert_eq!(
             icone_rede_modo(NetMode::Wifi, EstadoRede::Wifi, None),
             "network-wireless-signal-excellent-symbolic"
         );
         assert_eq!(
             icone_rede_modo(NetMode::Wifi, EstadoRede::Desligado, None),
-            "network-wireless-offline-symbolic"
+            "network-offline-symbolic"
         );
+        // F33 — o standard do GTK é o DISCONNECTED canônico (o glifo
+        // do MEIO sem foto calada; o offline puro desce na escada)
         assert_eq!(
             icone_rede_modo(NetMode::Wifi, EstadoRede::Cabo, None),
-            "network-wireless-offline-symbolic"
+            "network-wireless-disconnected-symbolic"
         );
     }
 
@@ -1038,18 +1136,21 @@ mod tests {
             "network-wireless-signal-excellent-symbolic",
             "o rádio conectado acende — o vencedor Cabo não mente mais"
         );
-        // rádio LIGADO sem conexão: offline honesto (não é 'desligado')
+        // rádio LIGADO sem conexão: desconectado honesto (não é
+        // 'desligado' — F33: o CANÔNICO do GTK é o disconnected, o
+        // offline puro desce para o chão da família)
         let solto = wifi_estado(true, false);
         assert_eq!(
             icone_rede_modo(NetMode::Wifi, EstadoRede::Cabo, Some(&solto)),
-            "network-wireless-offline-symbolic"
+            "network-wireless-disconnected-symbolic"
         );
         // rádio DESLIGADO: offline do mesmo jeito (o tooltip fala a
-        // diferença — o glifo da casa tem DUAS luzes, o texto as TRÊS)
+        // diferença — o glifo da casa tem DUAS luzes, o texto as TRÊS;
+        // F33 — o estado GERAL Desligado veste o OFFLINE canônico)
         let apagado = wifi_estado(false, false);
         assert_eq!(
             icone_rede_modo(NetMode::Wifi, EstadoRede::Desligado, Some(&apagado)),
-            "network-wireless-offline-symbolic"
+            "network-offline-symbolic"
         );
     }
 

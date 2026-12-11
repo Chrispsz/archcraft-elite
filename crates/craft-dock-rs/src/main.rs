@@ -407,26 +407,21 @@ pub fn poda_fosseis_pins(txt: &str) -> Option<(String, Vec<String>)> {
     Some((out, reus))
 }
 
-// ── F32 (1.0-152) — O DRAG-AND-DROP NATIVO (DragSource/DropTarget) ──
-//      (a frente da dose: o gesto de arraste dos pins vira o DnD do
-//      TOOLKIT — o gtk4::DragSource carrega o did no ContentProvider,
-//      o gtk4::DropTarget julga antes/depois pelo PONTEIRO e as
-//      classes .drop-before/.drop-after acendem a costura do alvo na
-//      folha mestra; o threshold é o do GTK4 — o clique curto JAMAIS
-//      vira arraste e o direito segue menu — e o FIM do gesto é
-//      SEMPRE entregue (drag-end/drag-cancel: o leave fantasma de era
-//      não tem onde nascer, o toolkit é dono do grab). O juízo de
-//      slot de era (F17: arraste_valido/slot_mais_proximo — o motion
-//      caseiro alimentava os dois) morre COM o mecanismo que os
-//      vestia: a reordenação é POR IDENTIDADE pura (o F27 estendido
-//      ao gesto — O ÍNDICE DE ÉRA MORRE DE VEZ: o did é a chave
-//      estável, nenhum endereço volátil mora no caminho do drop) e a
-//      remontagem que troca a pílula sob o gesto continua desarmando
+// ── F32 (1.0-152) → F33 (1.0-153) — O JUÍZO E A REORDENAÇÃO DO DROP ──
+//      (nascidos no DnD externo de F32 e VIVOS no arraste in-process de
+//      F33: o drop_antes julga a metade do alvo e o reordena_por_drop
+//      move a origem pela IDENTIDADE — o did é a chave estável de
+//      sempre, nenhum endereço volátil mora no caminho do drop. O juízo
+//      de slot de era (F17: arraste_valido/slot_mais_proximo — o motion
+//      caseiro alimentava os dois) morreu COM o mecanismo que os vestia;
+//      a remontagem que troca a pílula sob o gesto continua desarmando
 //      LIMPO (a lei F17 do gesto nunca sobreviver aos widgets segue
-//      viva na remontagem e no cancela_arraste).
+//      viva na remontagem e no cancela_arraste)
 
-/// F32 — O JUÍZO DO ANTES/DEPOIS no alvo do drop: o `x` é o ponteiro
-/// DENTRO do botão alvo (a coordenada local do DropTarget::motion); a
+/// F32→F33 — O JUÍZO DO ANTES/DEPOIS no alvo do drop: o `x` é o
+/// ponteiro DENTRO do botão alvo (F33: o drag-update converte o
+/// ponteiro da pílula para a coordenada do alvo — a MESMA régua da
+/// coordenada local do DropTarget::motion de era); a
 /// metade esquerda veste ANTES (a barra de inserção acende à esquerda
 /// do alvo), a direita DEPOIS. Na fronteira exata (o centro) o ANTES
 /// vence — o drop na costura é a intenção de vir antes: zero jitter
@@ -435,14 +430,15 @@ pub fn drop_antes(x: f64, largura: f64) -> bool {
     x <= largura / 2.0
 }
 
-/// F32 — A REORDENAÇÃO POR IDENTIDADE (o coração do DnD nativo): a
-/// ORIGEM viaja pelo gesto como did (o ContentProvider do DragSource)
-/// e o ALVO é o did do botão que recebeu o drop com o juízo `antes`
-/// do ponteiro. A origem SAI da fila primeiro (o índice do alvo é
-/// lido na lista dos VIVOS — o algoritmo nunca deriva endereço de
-/// lista que ainda vai mudar). Devolve a ordem NOVA quando há troca
-/// REAL; `None` quando a origem ou o alvo não moram na lista (o
-/// vigia/remontagem trocou a pílula sob a mão do gesto — nada a
+/// F32→F33 — A REORDENAÇÃO POR IDENTIDADE (o coração do drop): a
+/// ORIGEM viaja pelo gesto como did (F33: o closure do GestureDrag
+/// carrega a chave estável — o ContentProvider de era morreu com o DnD
+/// externo) e o ALVO é o did do botão que o juízo PURO apontou com o
+/// veredito `antes` do ponteiro. A origem SAI da fila primeiro (o
+/// índice do alvo é lido na lista dos VIVOS — o algoritmo nunca deriva
+/// endereço de lista que ainda vai mudar). Devolve a ordem NOVA quando
+/// há troca REAL; `None` quando a origem ou o alvo não moram na lista
+/// (o vigia/remontagem trocou a pílula sob a mão do gesto — nada a
 /// escrever, o papel segue a verdade) ou quando a ordem resultante é
 /// a MESMA (o drop no lugar: zero escrita, a idempotência de lei).
 pub fn reordena_por_drop(ids: &[String], origem: &str, alvo: &str, antes: bool) -> Option<Vec<String>> {
@@ -453,6 +449,70 @@ pub fn reordena_por_drop(ids: &[String], origem: &str, alvo: &str, antes: bool) 
     let destino = if antes { pos_alvo } else { pos_alvo + 1 };
     vivos.insert(destino, origem.to_string());
     (vivos != ids).then_some(vivos)
+}
+
+// ── F33 (1.0-153) — O ARRASTE IN-PROCESS (GestureDrag) ──────────────────
+//      (a morte do DnD externo: o wl_data_device.start_drag do DragSource
+//      de F32 era DESCARTADO pelo labwc — a janela layer-shell da dock
+//      vive com KeyboardMode::None e SEM foco de seat ativo, o DnD do
+//      Wayland exige exatamente esse foco para nascer, e o GtkButton de
+//      origem ainda disputava a sequência com o grab do toolkit: arrastar
+//      um pin NÃO FAZIA NADA no rig do dono. A cura é o gtk4::GestureDrag
+//      — o arraste inteiro vive DENTRO do processo (begin/update/end na
+//      MESMA sequência do GTK, zero ida ao compositor) e o juízo mora em
+//      funções PURAS aqui: o limiar de armação e o alvo do ponteiro na
+//      coordenada da pílula entram por parâmetro — o teste da casa
+//      prova cada degrau SEM GTK nenhum) ─────────────────────────────
+
+/// F33 — O LIMIAR DE ARMAÇÃO do arraste da dock: 8px EUCLIDIANOS da
+/// prensa (dx²+dy² > 8²). O GestureDrag NÃO tem threshold embutido —
+/// ESTE número é o threshold da casa: 8px mata o jitter do ponteiro a
+/// 120Hz (a tremida de ±4px de um clique PARADO nunca arma o arraste)
+/// enquanto um clique DE VERDADE sem movimento não chega nem perto; os
+/// 6px da era E195/F32 e os 10px da barra são a faixa de referência da
+/// casa — a dock veste o meio dela.
+pub const ARRASTO_DOCK_PX: f64 = 8.0;
+
+/// F33 — o veredito de ARMAÇÃO (PURE, a porta dos testes): true quando
+/// o offset desde a prensa passou do limiar (distância EUCLIDIANA
+/// ESTRITAMENTE maior que 8px — o empate exato segue clique: o tremor
+/// de 120Hz parado NO limiar não é o dono puxando).
+pub fn arrasto_valido(dx: f64, dy: f64) -> bool {
+    dx * dx + dy * dy > ARRASTO_DOCK_PX * ARRASTO_DOCK_PX
+}
+
+/// F33 — O ALVO DO ARRASTE na coordenada da pílula (PURE, a porta dos
+/// testes): `xs` são os retângulos (x, largura) dos pins VIVOS NA
+/// ORDEM da pílula, `origem` é o índice do pin puxado DENTRO desse
+/// vetor (o alvo JAMAIS é a própria origem — o drop nela é o no-op de
+/// sempre) e `x` é o ponteiro na coordenada da pílula (a alocação do
+/// botão de origem, relativa à pílula, somada à prensa e ao offset do
+/// gesto). Devolve Some((índice do alvo, antes)): o PRIMEIRO pin cuja
+/// faixa [x, x+largura] está À FRENTE do ponteiro veste o juízo da
+/// metade (o drop_antes de F32 — o negativo à esquerda do alvo é
+/// ANTES de lei); o ponteiro à ESQUERDA do primeiro pin é o (primeiro,
+/// ANTES), o que passa do último é o (último, DEPOIS); None quando SÓ
+/// a origem mora na pílula (nada a reordenar) ou quando a origem não
+/// tem mais endereço no vetor (F17: a remontagem trocou a Vec sob o
+/// gesto — o silêncio honesto de sempre).
+pub fn alvo_do_arraste(xs: &[(f64, f64)], origem: usize, x: f64) -> Option<(usize, bool)> {
+    if xs.is_empty() || origem >= xs.len() {
+        return None; // pílula vazia ou a origem já não mora aqui (F17)
+    }
+    for (i, (px, largura)) in xs.iter().enumerate() {
+        if i == origem {
+            continue; // a origem nunca é alvo dela mesma
+        }
+        if x < px + largura {
+            // dentro da faixa deste pin (ou à frente dele): o juízo da
+            // própria metade veste ANTES/DEPOIS
+            return Some((i, drop_antes(x - px, *largura)));
+        }
+    }
+    // o ponteiro passou do último: o alvo é o ÚLTIMO pin vivo que não
+    // é a origem, DEPOIS dele
+    let ultimo = (0..xs.len()).rev().find(|i| *i != origem)?;
+    Some((ultimo, false))
 }
 
 /// F5 → F28 (1.0-148) — A ESCRITA ATÔMICA da ordem nova: o
@@ -587,6 +647,127 @@ mod tests {
         assert_eq!(relidos[1].desktop_id, "foot.desktop");
         assert_eq!(relidos[2].desktop_id, "thunar.desktop");
         assert_eq!(relidos[2].hint, "org.xfce.Thunar");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // ── F33 (1.0-153) — o arraste in-process (GestureDrag) ──
+
+    #[test]
+    fn f33_o_limiar_de_8px_arma_o_arraste_e_nao_o_clique() {
+        // a fronteira é EUCLIDIANA e ESTRITAMENTE maior que 8px: a
+        // tremida de 7.99px do ponteiro a 120Hz é clique, o puxão de
+        // 8.01px é o dono arrastando — e o empate EXATO de 8.0 segue
+        // clique (o > estrito: o tremor PARADO no limiar não arma)
+        assert!(!arrasto_valido(0.0, 0.0), "o clique parado nunca arma");
+        assert!(!arrasto_valido(7.99, 0.0), "a tremida de 7.99px é clique");
+        assert!(arrasto_valido(8.01, 0.0), "o puxão de 8.01px arma");
+        assert!(!arrasto_valido(8.0, 0.0), "o empate exato de 8.0 segue clique");
+        // a diagonal de √50 ≈ 7.07px não passa (o juízo é da SOMA dos
+        // quadrados, nunca do eixo sozinho)
+        assert!(!arrasto_valido(-5.0, -5.0), "a diagonal de ~7.07px não arma");
+        // o puxão VERTICAL grande arma mesmo com o X pequeno (a
+        // euclidiana soma os DOIS eixos — o dono sobe o pin para fora
+        // da pílula e solta: o gesto é o MESMO de sempre)
+        assert!(arrasto_valido(1.0, 9.0), "o Y grande manda na euclidiana");
+        assert!(arrasto_valido(0.0, 8.01));
+        assert!(!arrasto_valido(0.0, 7.99));
+    }
+
+    #[test]
+    fn f33_o_alvo_do_arraste_julga_as_metades_e_as_bordas() {
+        // TRÊS pins de 44px lado a lado (a pílula canônica da casa)
+        let xs = [(0.0, 44.0), (44.0, 44.0), (88.0, 44.0)];
+        // a origem é o PRIMEIRO: a metade esquerda do meio veste ANTES,
+        // a direita DEPOIS (a barra de inserção acende na costura)
+        assert_eq!(alvo_do_arraste(&xs, 0, 50.0), Some((1, true)), "a esquerda do alvo é ANTES");
+        assert_eq!(alvo_do_arraste(&xs, 0, 80.0), Some((1, false)), "a direita do alvo é DEPOIS");
+        // o ponteiro DENTRO da própria origem é o lugar de sempre: o
+        // alvo cai no vizinho da frente, ANTES dele (a ordem que JÁ
+        // veste — o reordena_por_drop devolve None, zero escrita)
+        assert_eq!(alvo_do_arraste(&xs, 0, 30.0), Some((1, true)), "dentro da origem é o lugar de sempre");
+        // à ESQUERDA do primeiro pin: o primeiro, ANTES
+        assert_eq!(alvo_do_arraste(&xs, 1, -10.0), Some((0, true)), "antes do primeiro");
+        // à DIREITA do último: o último, DEPOIS
+        assert_eq!(alvo_do_arraste(&xs, 0, 500.0), Some((2, false)), "depois do último");
+        // o último puxado para fora da pílula não tem pra onde ir: o
+        // alvo cai no penúltimo, DEPOIS — a mesma posição de sempre
+        assert_eq!(alvo_do_arraste(&xs, 2, 500.0), Some((1, false)), "a origem no fim fica no fim");
+        // a costura EXATA entre os pins 1 e 2 (x=88): o juízo é do pin
+        // 2, ANTES dele (a fronteira pertence à esquerda do próximo)
+        assert_eq!(alvo_do_arraste(&xs, 0, 88.0), Some((2, true)));
+        // o centro EXATO do alvo (x=66) veste ANTES (o <= da costura
+        // F32 de sempre: zero jitter de 1px na divisa)
+        assert_eq!(alvo_do_arraste(&xs, 0, 66.0), Some((1, true)));
+        assert_eq!(alvo_do_arraste(&xs, 0, 66.01), Some((1, false)));
+    }
+
+    #[test]
+    fn f33_o_alvo_do_arraste_sem_vizinho_e_none_honesto() {
+        // UM pin só na pílula: o drop é nele mesma — None (nada a
+        // reordenar, o gesto solta sem escrever uma linha)
+        assert_eq!(alvo_do_arraste(&[(0.0, 44.0)], 0, 10.0), None);
+        // pílula vazia: idem (o silêncio de sempre)
+        assert_eq!(alvo_do_arraste(&[], 0, 10.0), None);
+        // a origem FORA do vetor é o F17 de lei (a remontagem trocou a
+        // Vec dos pins sob o gesto): None honesto, o papel segue a
+        // verdade dos widgets vivos
+        assert_eq!(alvo_do_arraste(&[(0.0, 44.0)], 9, 10.0), None);
+    }
+
+    #[test]
+    fn f33_o_fim_do_arraste_alimenta_o_drop_e_o_papel_sobrevive() {
+        // A CADEIA do drag_end: o (alvo, antes) do ÚLTIMO drag-update é
+        // o par que alimenta o reordena_por_drop → reordena_linhas →
+        // write_atomic — o comentário de cabeçalho do dono e o hint da
+        // 2ª coluna (app_id) viajam INTEIROS na ordem nova (a mesma lei
+        // F5/F32, agora comida pelo GestureDrag in-process)
+        let dir = std::env::temp_dir().join(format!("craft-dock-rs-f33-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("dock-pins");
+        std::fs::write(
+            &f,
+            "# os fixados da casa\nfoot.desktop\nthunar.desktop org.xfce.Thunar\nfirefox.desktop\n",
+        )
+        .unwrap();
+        // a pílula em ordem de leitura + a GEOMETRIA viva de três pins
+        // de 44px lado a lado (a mesma régua do drag-update da dock)
+        let pins = read_pins(&f);
+        let ids: Vec<String> = pins.iter().map(|pin| pin.desktop_id.clone()).collect();
+        let xs: Vec<(f64, f64)> = ids
+            .iter()
+            .enumerate()
+            .map(|(i, _)| (i as f64 * 44.0, 44.0))
+            .collect();
+        // o dono puxou o foot (origem 0) e soltou DENTRO da metade
+        // DIREITA do firefox (x=120 é o pin 2): o drag_end veste DEPOIS
+        // dele — o puxado FECHA a fila
+        let (alvo, antes) = alvo_do_arraste(&xs, 0, 120.0).unwrap();
+        assert_eq!((alvo, antes), (2, false), "a metade direita do último é DEPOIS");
+        let novos = reordena_por_drop(&ids, &ids[0], &ids[alvo], antes).unwrap();
+        assert_eq!(
+            novos.join(" "),
+            "thunar.desktop firefox.desktop foot.desktop",
+            "o puxado fecha a fila"
+        );
+        // o papel veste a ordem nova COM o hint e o cabeçalho intactos
+        let txt = std::fs::read_to_string(&f).unwrap();
+        let out = reordena_linhas(&txt, &novos).unwrap();
+        assert!(elite_core::persist::write_atomic(&f, out.as_bytes()).is_ok());
+        let lido = std::fs::read_to_string(&f).unwrap();
+        let linhas: Vec<&str> = lido.lines().collect();
+        assert_eq!(
+            linhas[0], "thunar.desktop org.xfce.Thunar",
+            "a linha INTEIRA viaja (o hint na 1ª da fila)"
+        );
+        assert_eq!(linhas[1], "firefox.desktop");
+        assert_eq!(linhas[2], "foot.desktop", "o arrastado fecha a fila");
+        assert_eq!(linhas[3], "# os fixados da casa", "o comentário do dono sobrevive");
+        let relidos = read_pins(&f);
+        assert_eq!(relidos[0].desktop_id, "thunar.desktop");
+        assert_eq!(relidos[1].desktop_id, "firefox.desktop");
+        assert_eq!(relidos[2].desktop_id, "foot.desktop");
+        assert_eq!(relidos[0].hint, "org.xfce.Thunar", "o hint viaja com o dono do pin");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

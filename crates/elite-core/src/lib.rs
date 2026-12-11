@@ -434,6 +434,14 @@ pub enum BusReq {
     /// na hora; off = o módulo cai e o default de antes VOLTA (o
     /// roteamento inteligente de sempre segue dono da escolha).
     PlayMulti { on: bool },
+    /// F33 (1.0-153) — O CENSO DA REDE PELO FIO (a barra ACORDOU do
+    /// sono e PERGUNTA: o acordar não gera PropertiesChanged no iwd/
+    /// networkd quando a visão do link atravessou o sono inalterada —
+    /// o daemon é o ÚNICO ouvidor de rede da casa, E200 F2: o pedido
+    /// veste o censo + a publicação INCONDICIONAL no mesmo giro e o
+    /// quadro Network novo acende o ícone da barra na hora; a
+    /// adição é aditiva — nenhum papel dos outros verbos muda).
+    CensoRede,
     /// F31 — O FECHO UNIVERSAL DOS OVERLAYS (a lição do dump-150: o item
     /// do menu.xml abria a janela nova com a GAVETA travada aberta em
     /// cima — o Execute do labwc não passa pela barra, ninguém descia
@@ -704,6 +712,26 @@ mod tests {
         assert_eq!(back, msg);
         // a tag do verbo é "profile" (snake_case, tag externa do BusReq)
         assert!(json.contains("\"req\":{\"profile\":{\"to\":\"performance\"}}"), "o verbo no fio: {json}");
+    }
+
+    #[test]
+    fn f33_o_verbo_censo_rede_cruza_o_fio_e_volta_igual() {
+        // F33 — o verbo novo da barra que ACORDOU: a tag é a língua
+        // snake_case do fio ("censo_rede", tag unitária como o Snapshot)
+        // e o papel VELHO dos outros verbos segue idêntico (a adição é
+        // ADITIVA — o enum só GANHA braço, nenhuma serialização muda)
+        let msg = BusMsg::Req { id: 33, req: BusReq::CensoRede };
+        let json = serde_json::to_string(&msg).unwrap();
+        let back: BusMsg = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, msg, "o verbo não sobreviveu ao fio: {json}");
+        assert!(json.contains("\"censo_rede\""), "a tag do verbo no fio: {json}");
+        // os vizinhos de sempre seguem cruzando IGUAIS (a prova de que
+        // a adição não mexeu no papel dos outros)
+        let vizinho = BusMsg::Req { id: 34, req: BusReq::Ethernet { on: true } };
+        let json_v = serde_json::to_string(&vizinho).unwrap();
+        let back_v: BusMsg = serde_json::from_str(&json_v).unwrap();
+        assert_eq!(back_v, vizinho);
+        assert!(json_v.contains("\"ethernet\":{\"on\":true}"), "o vizinho no fio: {json_v}");
     }
 
     #[test]

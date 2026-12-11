@@ -307,9 +307,10 @@ grep -q '<action name="MoveTo" x="520" y="320" />' "$RCP" 2>/dev/null \
 xml_ok "rig F31: o papel da porta alargada casa no parser" "$RCP"
 unset RIGP RCP
 
-# (F31-b) O ENVIRONMENT VESTE O ~ DO FLATPAK --USER (o juiz-f31: a
-#         linha LITERAL de era vira o ~ que o labwc expande; o arquivo
-#         do dono sem o marcador da casa segue INTOCÍVEL)
+# (F31-b → v153/F33) O ENVIRONMENT VESTE O CAMINHO ABSOLUTO DO USUÁRIO
+#         (o juiz-f31: a linha LITERAL de era vira o $HOME DELE
+#         expandido — a regra da v153: NENHUM environment(5) carrega
+#         til; o arquivo do dono sem o marcador da casa segue INTOCÍVEL)
 RIGE="$WORK/rig-f31-env"
 rm -rf "$RIGE"; mkdir -p "$RIGE/home/dono/.config/labwc" "$RIGE/home/outro/.config/labwc"
 printf '%s\n' \
@@ -338,19 +339,22 @@ else
         bash "$POSUP" juiz-f31 >/dev/null 2>&1
 fi
 ENVD="$RIGE/home/dono/.config/labwc/environment"
-if grep -q '^XDG_DATA_DIRS=~/.local/share/flatpak/exports/share:' "$ENVD" 2>/dev/null; then
-    t_ok "rig F31: o ~ da export de flatpak --user vestiu a linha XDG_DATA_DIRS (o labwc expande no arranque — TODO app GTK vê os ícones)"
+if grep -q "^XDG_DATA_DIRS=$RIGE/home/dono/.local/share/flatpak/exports/share:" "$ENVD" 2>/dev/null; then
+    t_ok "rig v153: o CAMINHO ABSOLUTO de flatpak --user vestiu a linha XDG_DATA_DIRS (zero til — o labwc lê o caminho já expandido, TODO app GTK vê os ícones)"
 else
-    t_fail "rig F31: o environment veste o ~ do flatpak --user" "$(grep 'XDG_DATA_DIRS' "$ENVD" 2>/dev/null | head -1)"
+    t_fail "rig v153: o environment veste o caminho absoluto do flatpak --user" "$(grep 'XDG_DATA_DIRS' "$ENVD" 2>/dev/null | head -1)"
 fi
+grep -q '^XDG_DATA_DIRS=~' "$ENVD" 2>/dev/null \
+    && t_fail "rig v153: o til literal NÃO mora no environment migrado (a regra invulnerável)" "$(grep -n 'XDG_DATA_DIRS=~' "$ENVD")" \
+    || t_ok "rig v153: zero til literal no papel migrado (a regra invulnerável da v153)"
 # o resto do arquivo do dono sobrevive (GDK_BACKEND intacto)
 grep -q '^GDK_BACKEND=wayland$' "$ENVD" 2>/dev/null \
     && t_ok "rig F31: o resto do environment do dono segue intocado (a migração é UMA linha)" \
     || t_fail "rig F31: o resto do environment" "a migração tocou o que não era dela"
 # o backup datado nasce ao lado
-[ -n "$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f31-* 2>/dev/null | head -1)" ] \
-    && t_ok "rig F31: o backup datado do environment nasceu ao lado (a gramática de sempre)" \
-    || t_fail "rig F31: o backup do environment" "nenhum .bak-elite-f31-* no chão"
+[ -n "$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f33-* 2>/dev/null | head -1)" ] \
+    && t_ok "rig v153: o backup datado do environment nasceu ao lado (a gramática de sempre — o carimbo da frente 33)" \
+    || t_fail "rig v153: o backup do environment" "nenhum .bak-elite-f33-* no chão"
 # o PERSONALIZADO é intocável (sem marcador da casa = mão do dono)
 if grep -q '^XDG_DATA_DIRS=/eu/decido$' "$RIGE/home/outro/.config/labwc/environment" 2>/dev/null; then
     t_ok "rig F31: o environment PERSONALIZADO segue intocável (o marcador é a senha — a lei do domínio)"
@@ -358,7 +362,7 @@ else
     t_fail "rig F31: o environment personalizado intocado" "a migração vestiu o papel do dono sem a senha"
 fi
 # a segunda passada é NO-OP (idempotente: nenhum backup novo)
-_bak_n="$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f31-* 2>/dev/null | wc -l)"
+_bak_n="$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f33-* 2>/dev/null | wc -l)"
 if [ "$SANDBOX" = "root" ]; then
     env PATH="$JUIZDIR:/usr/bin:/bin" \
         ELITE_JUIZ_HOME="$RIGE/home" \
@@ -373,7 +377,7 @@ else
         ELITE_JUIZ_LOG="$RIG/posup.log" \
         bash "$POSUP" juiz-f31 >/dev/null 2>&1
 fi
-_bak_n2="$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f31-* 2>/dev/null | wc -l)"
+_bak_n2="$(ls "$RIGE/home/dono/.config/labwc"/environment.bak-elite-f33-* 2>/dev/null | wc -l)"
 if [ "$_bak_n" = "$_bak_n2" ]; then
     t_ok "rig F31: a segunda passada do environment é NO-OP (zero backup novo — idempotência de lei)"
 else

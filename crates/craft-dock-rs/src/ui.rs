@@ -115,14 +115,15 @@ const TICK_S: u64 = 5;
 /// é um idle POR QUADRO na ponte viva: zero cadência acordando a dock
 /// em idle — a mesma lei da barra).
 ///
-/// E140 → F32 — A TOLERÂNCIA DE ARRASTO no release: released a ≥6px do
+/// E140 → F33 — A TOLERÂNCIA DE ARRASTO no release: released a ≥6px do
 /// press é ARRASTO, não clique (a ordem do dono, Parte 2 do dossiê —
-/// a mesma lei da barra). F32 (1.0-152): o ARRASTE é o DragSource
-/// NATIVO (o threshold de COMEÇO é o do toolkit — o clique curto
-/// nunca arma o drag e o direito segue menu); esta tolerância veste o
-/// RELEASE que se moveu sem o drag nascer — o verbo de clique só
-/// veste o gesto PARADO (a prensão longa de 250ms de era morreu com o
-/// motion caseiro que a servia: o DnD do toolkit é o gesto de agora).
+/// a mesma lei da barra). F33 (1.0-153): o ARRASTE é o GestureDrag
+/// IN-PROCESS com o limiar de ARMAÇÃO de 8px (o ARRASTO_DOCK_PX/
+/// arrasto_valido do main.rs); ESTA tolerância veste o RELEASE que se
+/// moveu SEM o arraste armar — a faixa 6–8px é o silêncio honesto
+/// (nem clique nem arraste), o verbo de clique só veste o gesto
+/// PARADO (a prensão longa de 250ms de era morreu com o motion
+/// caseiro que a servia).
 const ARRASTO_PX: f64 = 6.0;
 /// E71 — o guard do lançamento em voo (o vão até a janela mapear).
 const GUARD_S: f64 = 8.0;
@@ -287,14 +288,14 @@ struct State {
     /// MESMO evento do arquivo — o tick de 5s segue só para ceifa e
     /// guard, a re-leitura periódica morreu com o vigia).
     pins_watch: Option<gtk4::gio::FileMonitor>,
-    /// F5→F32 — O MODO DE EDIÇÃO DA ORDEM (true = um drag nativo de pin
-    /// está aberto: o DragSource segurou o grab e o DropTarget dos
-    /// alvos veste o feedback de inserção; o release/click de sempre
-    /// chega CANCELADO pelo toolkit — o guard do clique usa o modo
-    /// como defesa em profundidade). F17 segue lei: a remontagem que
-    /// troca a Vec dos pins desarma o modo LIMPO (o gesto NUNCA
-    /// sobrevive aos widgets que já não existem — o SIGABRT de era não
-    /// tem réu de novo).
+    /// F5→F33 — O MODO DE EDIÇÃO DA ORDEM (true = um arraste in-process
+    /// de pin está aberto: o GestureDrag passou do limiar de 8px,
+    /// CLAIMou a sequência e o feedback de inserção veste o alvo
+    /// corrente; o release/click de sempre chega calado — o guard do
+    /// clique usa o modo como defesa em profundidade). F17 segue lei: a
+    /// remontagem que troca a Vec dos pins desarma o modo LIMPO (o
+    /// gesto NUNCA sobrevive aos widgets que já não existem — o
+    /// SIGABRT de era não tem réu de novo).
     arrasto_ativo: std::cell::Cell<bool>,
     /// F17 — O DENYLIST FALA UMA VEZ (a evidência do dump-total-135:
     /// centenas de linhas do MESMO `'lxqt-policykit-agent' é diálogo de
@@ -545,9 +546,10 @@ fn build(app: &gtk::Application) {
         home,
         uid: procapp::current_uid(),
         pins_watch: None,
-        // F32 — O MODO DO DRAG NATIVO (true = um DragSource de pin
-        // segurou o gesto; o release/click de era chega cancelado e o
-        // guard do clique usa isto como defesa em profundidade)
+        // F33 — O MODO DO ARRASTE IN-PROCESS (true = o GestureDrag de um
+        // pin passou do limiar de 8px e segurou a sequência; o release/
+        // click de era chega calado e o guard do clique usa isto como
+        // defesa em profundidade)
         arrasto_ativo: std::cell::Cell::new(false),
         deny_falou: HashSet::new(),
     }));
@@ -576,14 +578,16 @@ fn build(app: &gtk::Application) {
         janela.add_controller(gesto_fora);
     }
 
-    // F32 (1.0-152) — O RASTREADOR MOTION DA PÍLULA MORREU COM O MODO
-    // DE ARRASTE CASEIRO que ele servia: o DnD NATIVO do toolkit
-    // (DragSource/DropTarget, vestido em wire_clicks) é dono do grab
-    // de ponta a ponta — o motion do DropTarget julga o antes/depois
-    // no ALVO e o drag-end/drag-cancel do DragSource entregam o FIM
-    // SEMPRE (o leave fantasma de pulso eterno que a F28 remendava não
-    // tem onde nascer: soltar FORA da pílula é o cancel nativo com o
-    // drag-end entregue na origem, zero estado preso).
+    // F33 (1.0-153) — O RASTREADOR MOTION DA PÍLULA SEGUE MORTO (a lição
+    // F32/F17 de sempre): o arraste in-process é o GestureDrag de CADA
+    // pin — o drag-update chega à ORIGEM pelo grab implícito do GTK (a
+    // entrega da sequência prende-se ao widget da prensa: TODO o
+    // movimento entre a prensa e o soltar mora no gesto do botão
+    // puxado, mesmo com o ponteiro sobre os irmãos), o juízo do alvo é
+    // o alvo_do_arraste PURO do main.rs e o drag-end/cancel entregam o
+    // FIM SEMPRE (o leave fantasma de pulso eterno que a F28 remendava
+    // não tem onde nascer: soltar fora da pílula é o fim com o estado
+    // desarmado, zero estado preso).
 
     // os sinais da casa (W-S-d toggle · reload dos pins)
     unsafe {
@@ -1285,11 +1289,12 @@ fn rebuild_pins(st: &Rc<RefCell<State>>) {
     if st.borrow().pins_chave != chave {
         // F17 (1.0-136) — O ARRASTE ABERTO MORRE COM OS WIDGETS DE ERA:
         // a remontagem troca a Vec inteira (o botão armado vai junto) —
-        // o estado de gesto NUNCA sobrevive à remontagem (o motion da
-        // pílula seguia vivo com o índice velho e o `Vec::remove` fora
-        // dos limites era o SIGABRT do core de 20:05:42; o dono re-
-        // arrasta na pílula nova se ainda quiser — a ordem do papel é a
-        // verdade de sempre)
+        // o estado de gesto NUNCA sobrevive à remontagem (o drag-end do
+        // GestureDrag de era chega ao botão MORTO e o guard do modo
+        // (arrasto_ativo, que o cancela_arraste abaixo desarmou) o cala:
+        // o `Vec::remove` fora dos limites era o SIGABRT do core de
+        // 20:05:42, sem réu de novo; o dono re-arrasta na pílula nova
+        // se ainda quiser — a ordem do papel é a verdade de sempre)
         if st.borrow().arrasto_ativo.get() {
             cancela_arraste(st);
             log("pins: a remontagem cancelou o arraste aberto (o gesto morre com os widgets de era — F17)");
@@ -1297,7 +1302,7 @@ fn rebuild_pins(st: &Rc<RefCell<State>>) {
         let mut rows: Vec<PinRow> = Vec::new();
         let mut pin_ids = HashSet::new();
         for (entry, hint) in &resolved {
-            let btn = make_app_button(st, entry, hint);
+            let btn = make_app_button(st, entry, hint, true);
             pin_ids.insert(entry.id.clone());
             rows.push(PinRow {
                 button: btn,
@@ -1508,7 +1513,19 @@ fn sorted_keys<V>(m: &HashMap<String, V>) -> Vec<String> {
 
 /// O botão de um app COM .desktop (pin ou dinâmico — a gramática é UMA
 /// desde a v2.10.10): ícone, tooltip que ENSINA os verbos, gestos.
-fn make_app_button(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry, hint: &str) -> gtk::Button {
+/// F33 — o `eh_pin` é o juízo do CHAMADOR (rebuild_pins veste true,
+/// sync_dynamic false): a lista viva de pins em `st.pins` só veste
+/// DEPOIS dos botões nascerem (a remontagem cria os filhos ANTES do
+/// `s.pins = rows`) e o gate de F32 (ler st.pins DENTRO do
+/// wire_clicks) via a lista VELHA — no arranque ela está VAZIA e
+/// NENHUM pin ganharia o gesto de arraste; o dinâmico e o raw
+/// NUNCA arrastam (só a fila dos fixados reordena).
+fn make_app_button(
+    st: &Rc<RefCell<State>>,
+    entry: &icons::DesktopEntry,
+    hint: &str,
+    eh_pin: bool,
+) -> gtk::Button {
     let btn = gtk::Button::new();
     btn.set_has_frame(false);
     btn.set_widget_name("dockbtn");
@@ -1527,7 +1544,7 @@ fn make_app_button(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry, hint: &
         cands: icons::focus_candidates(entry, hint),
         name,
     };
-    wire_clicks(st, &btn, act);
+    wire_clicks(st, &btn, act, eh_pin);
     btn
 }
 
@@ -1790,6 +1807,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
         st,
         &btn,
         Act::Raw { key: key.to_string(), name: name.to_string() },
+        false, // o SEM-NOME nunca arrasta (só a fila dos fixados reordena)
     );
     btn
 }
@@ -1806,7 +1824,12 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
 /// TECLADO (Espaço/Enter): o eco do mouse morre na bandeira `eco`
 /// (o release do gesto marca; o clicked que vem logo atrás do mouse
 /// encontra a bandeira e sai — o do teclado encontra limpa e age).
-fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
+/// F33 (1.0-153) — O ARRASTE IN-PROCESS mora AQUI também: o GestureDrag
+/// do pin puxado (o `eh_pin` do chamador — o dinâmico e o raw NUNCA
+/// arrastam: só a fila dos fixados reordena) arma no limiar de 8px e
+/// o clique PARADO segue o caminho de sempre (o drag-begin só gruda a
+/// prensa; NADA arma sem movimento).
+fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act, eh_pin: bool) {
     // E194 T2 — A CURA DO 1º CLIQUE MORTO (a evidência do dump 1.0-111:
     // o primeiro clique na dock morria depois do despertar de vídeo ou
     // de um items-changed de monitor — o GTK consumia o gesto na
@@ -1831,117 +1854,187 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     let btn_c = btn.clone();
     let press = std::rc::Rc::new(std::cell::Cell::new((0.0f64, 0.0f64)));
     let eco = std::rc::Rc::new(std::cell::Cell::new(false));
-    // F32 (1.0-152) — O DRAG-AND-DROP NATIVO DOS PINS: o pin de
-    // origem carrega um gtk4::DragSource (o threshold é o DO TOOLKIT —
-    // o clique curto JAMAIS vira arraste e o direito segue menu: o
-    // drag nasce SÓ do botão esquerdo) e CADA pin veste um
-    // gtk4::DropTarget com o feedback de inserção (.drop-before/
-    // .drop-after — a barra mauve na costura do alvo). A IDENTIDADE
-    // viaja pelo gesto como did no ContentProvider — O ÍNDICE DE ÉRA
-    // MORRE DE VEZ no caminho do gesto — e o FIM é SEMPRE entregue
-    // (drag-end/drag-cancel: o leave fantasma de pulso eterno de era
-    // não tem onde nascer, o toolkit é dono do grab de ponta a ponta).
-    // O PREVIEW é o snapshot do próprio botão (o default do
-    // DragSource — o ícone com a roupa do gesto na mão do dono).
-    let eh_pin = match &act {
-        Act::App { did, .. } => st.borrow().pins.iter().any(|row| {
-            matches!(&row.act, Act::App { did: d, .. } if d == did)
-        }),
-        _ => false,
-    };
-    // o guard local do release: true enquanto O drag deste botão vive
-    // (o drag-begin veste; drag-end/drag-cancel desvestem — o released
-    // de um gesto virado drag JAMAIS é verbo de clique)
+    // F33 (1.0-153) — O ARRASTE IN-PROCESS DOS PINS (a morte do DnD
+    // externo de F32): o DragSource pedia ao compositor o
+    // wl_data_device.start_drag e o labwc DESCARTAVA o pedido — a
+    // janela layer-shell da dock vive com KeyboardMode::None e SEM
+    // foco de seat ativo, o protocolo DnD do Wayland exige exatamente
+    // esse foco para nascer, e o GtkButton de origem ainda disputava
+    // a sequência com o grab do toolkit: arrastar um pin NÃO FAZIA
+    // NADA no rig do dono. A cura é o gtk4::GestureDrag — o arraste
+    // INTEIRO mora no processo (begin/update/end na MESMA sequência
+    // do GTK, zero ida ao compositor): o limiar de 8px ARMA o gesto
+    // (o arrasto_valido do main.rs — o clique curto nunca arma e o
+    // direito segue menu: o gesto ouve SÓ o botão 1), o CLAIM toma a
+    // sequência (os OUTROS gestos do botão morrem calados: nenhum
+    // verbo de clique nem eco de clicked nasce de um arraste) e o
+    // drag-update chega à ORIGEM pelo grab implícito do GTK (a
+    // entrega da sequência prende-se ao widget da prensa: TODO o
+    // movimento mora no gesto do botão puxado, mesmo com o ponteiro
+    // sobre os irmãos). O juízo do alvo é o alvo_do_arraste PURO do
+    // main.rs (a GEOMETRIA viva dos pins entra por parâmetro — o did
+    // é a chave estável de sempre, nenhum índice volátil no caminho)
+    // e o drag-end/cancel vestem a casa pelo caminho de IDENTIDADE
+    // de F32 (aplica_drop: memória + widgets + papel ATÔMICO, o hint
+    // da 2ª coluna e o comentário do dono viajando inteiros).
+    // o guard local do release: true enquanto O arraste deste botão
+    // vive (o armar do drag-update veste; drag-end/cancel desvestem —
+    // o released de um gesto virado arraste JAMAIS é verbo de clique)
     let arrastando = std::rc::Rc::new(std::cell::Cell::new(false));
     if eh_pin {
         if let Act::App { did, .. } = &act {
-            // A ORIGEM — o DragSource do pin puxado
+            // o estado partilhado pelos closures do gesto: a PRENSA em
+            // coordenada do botão (o drag-begin gruda), o ÚLTIMO
+            // (alvo, antes) julgado (o drag-update veste, o drag-end
+            // lê) e o `arrastando` de sempre (o guard do release)
+            let did_origem = did.clone();
+            let inicio = std::rc::Rc::new(std::cell::Cell::new((0.0f64, 0.0f64)));
+            let alvo = std::rc::Rc::new(RefCell::new(None::<(String, bool)>));
+            let gesto = gtk::GestureDrag::new();
+            // o arraste nasce SÓ do botão esquerdo (o GestureSingle de
+            // fábrica já ouve o 1; o 0 dos cliques NÃO é daqui — o
+            // direito segue menu, o meio segue a nova janela)
+            gesto.set_button(1);
+            gesto.set_propagation_phase(gtk::PropagationPhase::Capture);
             {
-                let st_armado = st.clone();
-                let did_origem = did.clone();
-                let arrastando_armado = arrastando.clone();
-                let btn_armado = btn.clone();
-                let drag = gtk::DragSource::new();
-                // a ação é MOVE (reordenação — nunca copy/link)
-                drag.set_actions(gdk::DragAction::MOVE);
-                drag.connect_prepare(move |_d, _x, _y| {
-                    // a IDENTIDADE viaja pelo gesto: o did do pin (o
-                    // ContentProvider carrega a chave estável — nenhum
-                    // endereço volátil mora no caminho do drop)
-                    Some(gdk::ContentProvider::for_value(&did_origem.to_value()))
+                let inicio = inicio.clone();
+                gesto.connect_drag_begin(move |_g, x, y| {
+                    // a PRENSA em coordenada do botão (o par que soma
+                    // com a alocação dele para vestir a coordenada da
+                    // pílula no update) — NADA arma aqui: o clique
+                    // curto é clique, o juízo é do limiar no update
+                    inicio.set((x, y));
                 });
-                drag.connect_drag_begin(move |_d, _g| {
-                    arrastando_armado.set(true);
-                    st_armado.borrow().arrasto_ativo.set(true);
-                    // a linguagem visual de sempre no pin puxado (a
-                    // borda mauve 2px da folha mestra — o snapshot do
-                    // preview veste JÁ com a roupa do gesto)
-                    btn_armado.add_css_class("dragging");
-                    log("drag da dock ARMADO (DragSource nativo — threshold do toolkit, o clique nunca vira arraste)");
-                });
-                let st_fim = st.clone();
-                let arrastando_fim = arrastando.clone();
-                let btn_fim = btn.clone();
-                drag.connect_drag_end(move |_d, _g, _ok| {
-                    // o fim é SEMPRE entregue (o sucesso do drop ou o
-                    // cancel de soltar fora — o estado desarma limpo)
-                    arrastando_fim.set(false);
-                    btn_fim.remove_css_class("dragging");
-                    cancela_arraste(&st_fim);
-                });
-                let st_cancel = st.clone();
-                let arrastando_cancel = arrastando.clone();
-                let btn_cancel = btn.clone();
-                drag.connect_drag_cancel(move |_d, _g, _motivo| {
-                    arrastando_cancel.set(false);
-                    btn_cancel.remove_css_class("dragging");
-                    cancela_arraste(&st_cancel);
-                    // false: o cancel DEFAULT do toolkit segue (soltar
-                    // fora da pílula anima de volta — a ordem segue)
-                    false
-                });
-                btn.add_controller(drag);
             }
-            // O ALVO — o DropTarget do pin (o juízo antes/depois do
-            // ponteiro veste a barra de inserção na costura)
             {
-                let st_drop = st.clone();
-                let did_alvo = did.clone();
-                let drop = gtk::DropTarget::new(glib::Type::STRING, gdk::DragAction::MOVE);
-                // cada closure veste o SEU clone do botão (o motion, o
-                // leave e o drop são três donos — a lição E0382 da casa)
-                let btn_motion = btn.clone();
-                drop.connect_motion(move |_dt, x, _y| {
-                    // o FEEDBACK DE INSERÇÃO: a barra mauve acende na
-                    // costura que o ponteiro pede (o motion em tempo
-                    // real — o dono VÊ o lugar antes de soltar)
-                    let largura = btn_motion.allocation().width() as f64;
-                    veste_feedback_drop(&btn_motion, crate::drop_antes(x, largura));
-                    gdk::DragAction::MOVE
-                });
-                let btn_leave = btn.clone();
-                drop.connect_leave(move |_dt| {
-                    // o ponteiro saiu do alvo: a barra de inserção cai
-                    btn_leave.remove_css_class("drop-before");
-                    btn_leave.remove_css_class("drop-after");
-                });
-                let btn_alvo = btn.clone();
-                drop.connect_drop(move |_dt, valor, x, _y| {
-                    // as classes de feedback saem ANTES do juízo
-                    btn_alvo.remove_css_class("drop-before");
-                    btn_alvo.remove_css_class("drop-after");
-                    let Ok(origem) = valor.get::<String>() else {
-                        return false; // o conteúdo não é a nossa STRING
+                let st = st.clone();
+                let did_origem = did_origem.clone();
+                let inicio = inicio.clone();
+                let alvo = alvo.clone();
+                let arrastando = arrastando.clone();
+                let btn = btn.clone();
+                gesto.connect_drag_update(move |g, dx, dy| {
+                    // o LIMIAR da casa: enquanto o offset não passa dos
+                    // 8px EUCLIDIANOS nada arma (o jitter do ponteiro
+                    // a 120Hz morre aqui — o clique de verdade nunca
+                    // se mexe nem perto disso)
+                    if !arrastando.get() && !crate::arrasto_valido(dx, dy) {
+                        return;
+                    }
+                    if !arrastando.get() {
+                        // ARMA: o modo de sempre veste (o guard do
+                        // release + o F17 da remontagem) e o CLAIM
+                        // toma a sequência — os OUTROS gestos do
+                        // botão (o GestureClick de casa e o interno do
+                        // GtkButton) morrem calados: nenhum verbo de
+                        // clique nasce de um gesto que virou arraste
+                        arrastando.set(true);
+                        st.borrow().arrasto_ativo.set(true);
+                        btn.add_css_class("dragging");
+                        g.set_state(gtk::EventSequenceState::Claimed);
+                        log("drag da dock ARMADO (GestureDrag in-process — o limiar de 8px, o clique nunca vira arraste)");
+                    }
+                    // o ponteiro na coordenada da PÍLULA: a alocação do
+                    // botão de origem (relativa à pílula, o pai direto
+                    // de todos os pins — a lei do repack) soma com a
+                    // prensa e o offset do gesto
+                    let (prensa_x, _prensa_y) = inicio.get();
+                    let pill_x = btn.allocation().x() as f64 + prensa_x + dx;
+                    // o juízo PURO (a porta dos testes): os retângulos
+                    // vivos NA ORDEM da pílula + o índice da origem —
+                    // None é o silêncio honesto (só a origem mora na
+                    // pílula, ou ela já saiu dela: F17, a remontagem
+                    // trocou a Vec sob o gesto)
+                    let julgado = {
+                        let s = st.borrow();
+                        s.pins
+                            .iter()
+                            .position(|r| matches!(&r.act, Act::App { did: d, .. } if d == &did_origem))
+                            .and_then(|origem| {
+                                let xs: Vec<(f64, f64)> = s
+                                    .pins
+                                    .iter()
+                                    .map(|r| {
+                                        (
+                                            r.button.allocation().x() as f64,
+                                            r.button.allocation().width() as f64,
+                                        )
+                                    })
+                                    .collect();
+                                crate::alvo_do_arraste(&xs, origem, pill_x).map(|(i, antes)| {
+                                    let row = &s.pins[i];
+                                    let did_alvo = match &row.act {
+                                        Act::App { did, .. } => did.clone(),
+                                        _ => String::new(),
+                                    };
+                                    (row.button.clone(), did_alvo, antes)
+                                })
+                            })
                     };
-                    let largura = btn_alvo.allocation().width() as f64;
-                    let antes = crate::drop_antes(x, largura);
-                    aplica_drop(&st_drop, &origem, &did_alvo, antes);
-                    // true: o gesto é CONSUMIDO (o drag-end de sucesso
-                    // chega à origem no mesmo fôlego)
-                    true
+                    // a varredura barata de sempre: TODOS os filhos da
+                    // pílula perdem a barra de inserção (o feedback é
+                    // de UM alvo por vez — o alvo do update de era não
+                    // tem onde ficar vestido) ...
+                    let pill = st.borrow().pill.clone();
+                    let filhos: Vec<gtk::Widget> =
+                        std::iter::successors(pill.first_child(), |w| w.next_sibling()).collect();
+                    for f in &filhos {
+                        f.remove_css_class("drop-before");
+                        f.remove_css_class("drop-after");
+                    }
+                    match julgado {
+                        Some((alvo_btn, did_alvo, antes)) => {
+                            // ... e o alvo CORRENTE veste a costura que
+                            // o ponteiro pede (o box-shadow INSET da
+                            // folha mestra: zero reflow da pílula
+                            // enquanto o dono escolhe o lugar)
+                            veste_feedback_drop(&alvo_btn, antes);
+                            *alvo.borrow_mut() = Some((did_alvo, antes));
+                        }
+                        None => {
+                            *alvo.borrow_mut() = None;
+                        }
+                    }
                 });
-                btn.add_controller(drop);
             }
+            // o FECHO ÚNICO (drag-end E o cancel do gesto base): quem
+            // não armou NÃO faz nada (o GestureClick é dono do clique
+            // de sempre); quem armou lê o ÚLTIMO (alvo, antes) e veste
+            // a casa pelo caminho de IDENTIDADE — e o F17 de lei cala
+            // o fecho se a remontagem já desarmou o modo (o gesto
+            // morre com os widgets de era, o dono re-arrasta)
+            let termina = {
+                let st = st.clone();
+                let did_origem = did_origem.clone();
+                let alvo = alvo.clone();
+                let arrastando = arrastando.clone();
+                let btn = btn.clone();
+                move || {
+                    if !arrastando.get() {
+                        return; // clique curto: o GestureClick fala
+                    }
+                    arrastando.set(false);
+                    btn.remove_css_class("dragging");
+                    if !st.borrow().arrasto_ativo.get() {
+                        // F17: a remontagem já desarmou o modo — o gesto
+                        // morre com os widgets de era, sem aplicar nada
+                        return;
+                    }
+                    if let Some((did_alvo, antes)) = alvo.borrow().clone() {
+                        aplica_drop(&st, &did_origem, &did_alvo, antes);
+                    }
+                    cancela_arraste(&st);
+                }
+            };
+            {
+                let termina = termina.clone();
+                gesto.connect_drag_end(move |_g, _ox, _oy| termina());
+            }
+            {
+                let termina = termina;
+                gesto.connect_cancel(move |_g, _seq| termina());
+            }
+            btn.add_controller(gesto);
         }
     }
     // E195 T4 — O DEBOUNCE DO GESTO (a evidência do dump: a
@@ -1968,12 +2061,13 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
         let ultimo_verbo = ultimo_verbo.clone();
         let arrastando = arrastando.clone();
         gesture.connect_released(move |g, _n, x, y| {
-            // F32 — o release NO MEIO de um drag nativo NUNCA é verbo
-            // (o grab do DragSource engole a sequência e o GestureClick
-            // chega CANCELADO — a defesa em profundidade: nem o verbo
-            // nem o eco do clicked sobrevivem a um gesto que virou
-            // arraste; o modo global cobre o drag de OUTRO botão que
-            // este release atravessaria)
+            // F33 — o release NO MEIO de um arraste in-process NUNCA é
+            // verbo (o CLAIM do GestureDrag armado NEGA a sequência
+            // aos outros gestos do botão e o GestureClick chega
+            // calado — a defesa em profundidade segue viva: nem o
+            // verbo nem o eco do clicked sobrevivem a um gesto que
+            // virou arraste; o modo global cobre o arraste de OUTRO
+            // botão que este release atravessaria)
             if arrastando.get() || st.borrow().arrasto_ativo.get() {
                 arrastando.set(false);
                 eco.set(true); // o clicked que vier atrás também morre
@@ -2040,21 +2134,29 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act) {
     }
 }
 
-// ── F32 (1.0-152) — O DRAG-AND-DROP NATIVO DOS PINS ─────────────────────
-//      (a frente da dose: o gesto de arraste vira o DnD do TOOLKIT — o
-//      DragSource na origem carrega o did no ContentProvider, o DropTarget
-//      em cada pin julga antes/depois pelo PONTEIRO e o aplica_drop veste
-//      a memória E o papel na mesma respiração. O threshold é o do GTK4:
-//      o clique curto JAMAIS vira arraste, o direito segue menu e o fim
-//      do gesto é SEMPRE entregue — o motion/pulso/prensa de era (F5/F17/
-//      F20/F27/F28) morre com o grab caseiro que o servia; a LEI F17
-//      segue viva: o gesto NUNCA sobrevive aos widgets que a remontagem
-//      trocou, e a reordenação é por IDENTIDADE — nenhum índice volátil)
+// ── F33 (1.0-153) — O ARRASTE IN-PROCESS DOS PINS ──────────────────────
+//      (a frente da dose: o gesto de arraste vive TODO dentro do
+//      processo — o GestureDrag de cada pin ARMA no limiar de 8px
+//      EUCLIDIANOS (o arrasto_valido do main.rs), CLAIMa a sequência (o
+//      grab é do gesto: os updates seguem chegando à origem com o
+//      ponteiro sobre os irmãos e os outros gestos do botão morrem
+//      calados — nenhum verbo de clique nasce de um arraste), julga o
+//      alvo pela GEOMETRIA VIVA na função PURA alvo_do_arraste e veste
+//      a memória E o papel no drag-end pelo caminho de IDENTIDADE
+//      (aplica_drop: reordena_por_drop + reorder_child_after +
+//      write_atomic — o hint da 2ª coluna e o comentário do dono
+//      viajam inteiros). O DnD externo de F32 morreu no labwc (o
+//      wl_data_device.start_drag DESCARTADO sem foco de seat); a LEI
+//      F17 segue viva: o gesto NUNCA sobrevive à remontagem que trocou
+//      a Vec dos pins, e a reordenação é por IDENTIDADE — nenhum índice
+//      volátil)
 
-/// F32 — o FEEDBACK DE INSERÇÃO no alvo: a barra mauve acende na
+/// F32→F33 — o FEEDBACK DE INSERÇÃO no alvo: a barra mauve acende na
 /// costura que o ponteiro pede (.drop-before à esquerda do alvo,
 /// .drop-after à direita — a folha mestra veste o box-shadow INSET:
-/// zero reflow da pílula enquanto o dono escolhe o lugar).
+/// zero reflow da pílula enquanto o dono escolhe o lugar). F33: quem
+/// veste é o drag-update do GestureDrag (o alvo corrente do juízo
+/// PURO — o DropTarget de era morreu com o DnD externo do labwc).
 fn veste_feedback_drop(btn: &gtk::Button, antes: bool) {
     if antes {
         btn.remove_css_class("drop-after");
@@ -2065,7 +2167,7 @@ fn veste_feedback_drop(btn: &gtk::Button, antes: bool) {
     }
 }
 
-/// F32 — O DROP VESTE A CASA: a reordenação POR IDENTIDADE pura (a
+/// F32→F33 — O DROP VESTE A CASA: a reordenação POR IDENTIDADE pura (a
 /// função do main.rs devolve a ordem nova ou None — o juízo de
 /// origem/alvo/limite mora LÁ, testado local), a Vec em memória veste
 /// a ordem nova NO MESMO frame (os widgets REORDENADOS via
@@ -2073,7 +2175,10 @@ fn veste_feedback_drop(btn: &gtk::Button, antes: bool) {
 /// ícone não pisca) e o papel persiste de forma ATÔMICA (o
 /// write_atomic da fundação F28: tmp+fsync+rename) com cada linha
 /// viajando INTEIRA — o comentário de cabeçalho do dono e o hint da
-/// 2ª coluna (app_id) sobrevivem à mudança de posição.
+/// 2ª coluna (app_id) sobrevivem à mudança de posição. F33: quem
+/// chama é o drag-end do GestureDrag (o ÚLTIMO (alvo, antes) que o
+/// drag-update julgou — o DropTarget::drop de era morreu com o DnD
+/// externo do labwc).
 fn aplica_drop(st: &Rc<RefCell<State>>, origem: &str, alvo: &str, antes: bool) {
     // a pílula em ORDEM de memória (a verdade viva dos widgets)
     let ids: Vec<String> = st
@@ -2130,7 +2235,7 @@ fn aplica_drop(st: &Rc<RefCell<State>>, origem: &str, alvo: &str, antes: bool) {
     if crate::pins_reordena(&novos) {
         st.borrow_mut().pins_txt = std::fs::read_to_string(pins_path()).unwrap_or_default();
         log(&format!(
-            "ordem da dock SALVA pelo drag-and-drop ({} pin(s) — o papel vestiu a pílula)",
+            "ordem da dock SALVA pelo arraste in-process ({} pin(s) — o papel vestiu a pílula)",
             novos.len()
         ));
     } else {
@@ -2138,11 +2243,11 @@ fn aplica_drop(st: &Rc<RefCell<State>>, origem: &str, alvo: &str, antes: bool) {
     }
 }
 
-/// F17→F32 — O GESTO DESARMA LIMPO (o antídoto do abort segue LEI): a
+/// F17→F33 — O GESTO DESARMA LIMPO (o antídoto do abort segue LEI): a
 /// remontagem dos pins (vigia inotify · SIGUSR2 · diff-guard) e o fim
-/// do drag nativo (drag-end/drag-cancel do DragSource) chamam AQUI: o
-/// modo cai e as classes de feedback saem de TODO filho da pílula (a
-/// varredura varre a casa INTEIRA — o leave de um único alvo pode ter
+/// do arraste in-process (drag-end/cancel do GestureDrag) chamam AQUI:
+/// o modo cai e as classes de feedback saem de TODO filho da pílula (a
+/// varredura varre a casa INTEIRA — o alvo do último update pode ter
 /// se perdido no caminho, nenhuma barra mauve fantasma fica vestida;
 /// o remove_css_class em widget desparentado é no-op seguro, nunca
 /// pânico — a lei de sempre).
@@ -3096,7 +3201,7 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     // (5) remonta o que mudou (os botões nascem FORA do borrow_mut)
     let mut new_dyns: HashMap<String, PinRow> = HashMap::new();
     for (did, entry) in current {
-        let btn = make_app_button(st, &entry, "");
+        let btn = make_app_button(st, &entry, "", false);
         new_dyns.insert(
             did.clone(),
             PinRow {

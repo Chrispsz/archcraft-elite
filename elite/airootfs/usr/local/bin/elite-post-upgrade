@@ -264,22 +264,25 @@ unset _f29_bak _f29_tmp _f29_vestiu _f29_ok 2>/dev/null || true
 }
 
 
-# ── F31 (1.0-151) — O ENVIRONMENT DA SESSÃO VESTE O ~ DO LABWC ───────────
-#      (a cura do ícone quebrado do flatpak --user: o dump-elite-150
-#      fotografou o HytaleLauncher com image-missing no Launchpad —
-#      TODO app GTK da sessão nascia sem os galpões de ícone de flatpak
-#      de USUÁRIO porque o environment de era carregava o valor LITERAL,
-#      e o export do autostart NÃO vaza aos filhos do labwc). A prova:
-#      o parser do labwc EXPANDE til e $VAR no environment(5)
-#      (src/config/session.c — buf_expand_tilde); a F29-T4 jurava que
-#      não. A migração veste a linha nova (~/.local/share/flatpak/
-#      exports/share na FRENTE) nos environments DA CASA (marcador no
-#      cabeçalho); o arquivo do dono sem marcador segue INTOCÍVEL de
-#      lei. Idempotente: a linha com o ~ não casa de novo.
+# ── F31 (1.0-151) → v153 (F33) — O ENVIRONMENT DA SESSÃO VESTE O CAMINHO ──
+#      ABSOLUTO DO FLATPAK --user (a cura do ícone quebrado: o dump-elite-150
+#      fotografou o HytaleLauncher com image-missing no Launchpad — TODO
+#      app GTK da sessão nascia sem os galpões de ícone de flatpak de
+#      USUÁRIO porque o export do autostart NÃO vaza aos filhos do labwc).
+#      A F31 vestiu o TIL LITERAL (~/.local/…) acreditando na expansão do
+#      parser do labwc (session.c — buf_expand_tilde); a v153 MATA O TIL
+#      com a regra invulnerável: NENHUM arquivo environment(5) carrega `~`
+#      — variáveis lidas diretamente pelo labwc recebem caminhos ABSOLUTOS
+#      já expandidos. A migração escreve O $HOME DE CADA USUÁRIO (o
+#      caminho expandido de verdade, na FRENTE: o app --user vence o
+#      --system) nos environments DA CASA (marcador no cabeçalho); o
+#      arquivo do dono sem marcador segue INTOCÍVEL de lei. Idempotente:
+#      a linha já expandida não casa de novo (a da F31 com o ~ casa e é
+#      reescrita no MESMO gesto).
 f31_migra_environment() {
     _f31_raiz="${1:-/home}"
     _f31_juiz="${2:-}"
-    _f31_carimbo="$(date +%Y%m%d 2>/dev/null || echo f31)"
+    _f31_carimbo="$(date +%Y%m%d 2>/dev/null || echo f33)"
     for _f31_h1 in "$_f31_raiz"/*; do
         [ -d "$_f31_h1" ] || continue
         _f31_env="$_f31_h1/.config/labwc/environment"
@@ -291,21 +294,26 @@ f31_migra_environment() {
         fi
         caminho_livre "$_f31_env" || continue
         # o papel da casa (marcador do cabeçalho) E a linha XDG velha
-        # (a export de usuário AUSENTE): só assim o sed veste
+        # (a export de usuário AUSENTE ou O TIL DE ERA): só assim o sed veste
         grep -q 'ambiente da sessão labwc' "$_f31_env" 2>/dev/null || continue
         grep -q '^XDG_DATA_DIRS=' "$_f31_env" 2>/dev/null || continue
-        grep -q '^XDG_DATA_DIRS=.*\.local/share/flatpak/exports/share' "$_f31_env" 2>/dev/null && continue
-        _f31_bak="${_f31_env}.bak-elite-f31-$_f31_carimbo"
+        # v153 — o galpão de usuário materializado com o $HOME DELE:
+        # expandido absoluto na frente; o rig que já o tem segue no-op
+        if grep -qF "XDG_DATA_DIRS=$_f31_h1/.local/share/flatpak/exports/share:" "$_f31_env" 2>/dev/null; then
+            continue
+        fi
+        _f31_bak="${_f31_env}.bak-elite-f33-$_f31_carimbo"
         [ -f "$_f31_bak" ] || cp -p "$_f31_env" "$_f31_bak" 2>/dev/null || true
-        _f31_tmp="$(mktemp "${_f31_env%/*}/.elite-f31.XXXXXX" 2>/dev/null || true)"
+        _f31_tmp="$(mktemp "${_f31_env%/*}/.elite-f33.XXXXXX" 2>/dev/null || true)"
         _f31_vestiu=0
         if [ -n "$_f31_tmp" ]; then
             # a linha nova: a export de USUÁRIO na frente (o app --user
-            # vence o --system), o til que o labwc expande no arranque
-            sed -e 's|^XDG_DATA_DIRS=.*|XDG_DATA_DIRS=~/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share|' \
+            # vence o --system), o caminho ABSOLUTO do home DELE (sem
+            # til — a regra invulnerável da v153 nos environment(5))
+            sed -e "s|^XDG_DATA_DIRS=.*|XDG_DATA_DIRS=$_f31_h1/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share|" \
                 "$_f31_env" >"$_f31_tmp" 2>/dev/null \
                && [ -s "$_f31_tmp" ] \
-               && grep -q '^XDG_DATA_DIRS=~/.local/share/flatpak/exports/share' "$_f31_tmp" 2>/dev/null \
+               && grep -qF "XDG_DATA_DIRS=$_f31_h1/.local/share/flatpak/exports/share:" "$_f31_tmp" 2>/dev/null \
                && chown --reference="$_f31_env" "$_f31_tmp" 2>/dev/null \
                && chmod --reference="$_f31_env" "$_f31_tmp" 2>/dev/null \
                && sync -f "$_f31_tmp" 2>/dev/null \
@@ -314,9 +322,9 @@ f31_migra_environment() {
             [ -f "$_f31_tmp" ] && rm -f "$_f31_tmp" 2>/dev/null || true
         fi
         if [ "$_f31_vestiu" = 1 ]; then
-            tlog "F31: environment do uid ${_f31_uid1:-juiz} — o ~ da export de flatpak --user vestiu a linha XDG_DATA_DIRS (o labwc expande no arranque; TODO app GTK vê os ícones; backup .bak-elite-f31-$_f31_carimbo)"
+            tlog "v153/F33: environment do uid ${_f31_uid1:-juiz} — o caminho ABSOLUTO de flatpak --user vestiu a linha XDG_DATA_DIRS (a F31 do til literal morre: NENHUM environment(5) carrega ~ — o labwc lê o caminho já expandido; TODO app GTK vê os ícones; backup .bak-elite-f33-$_f31_carimbo)"
         else
-            tlog "F31: environment do uid ${_f31_uid1:-juiz} — a migração falhou (o arquivo segue de pé; o cinto do autostart cobre o caso)"
+            tlog "v153/F33: environment do uid ${_f31_uid1:-juiz} — a migração falhou (o arquivo segue de pé; o cinto do autostart materializa no login)"
         fi
     done
     unset _f31_h1 _f31_env _f31_uid1 _f31_bak _f31_tmp _f31_vestiu _f31_carimbo _f31_raiz _f31_juiz
@@ -816,6 +824,38 @@ for _fossil in 99-elite.conf 99-elite-net.conf; do
     fi
 done
 unset _fossil
+# ── v153 (F33) — UM DONO POR CHAVE, A DEDUP DA DOSE ────────────────────────
+#      (a forense da auditoria pré-v153 fotografou o 99-elite-performance.conf
+#      VIVO com as chaves do runtime de jogo APENDIDAS no fim do arquivo:
+#      vm.max_map_count=1048576 e kernel.unprivileged_userns_clone=1 — o
+#      mesmo par que o 99-elite-gaming.conf (o MESTRE dedicado da F16) já
+#      entrega; o regen de era só corria quando faltavam as chaves NOVAS
+#      (_tem_chave=velhas) e o arquivo APENDADO passava no grep — o duplo
+#      dono sobrevivia a TODA dose com os valores idênticos, sem drift e
+#      sem voz). A lei da casa ganha o juiz que faltava: TODA chave que o
+#      gaming reivindica SAI do performance com backup e voz — o dono é
+#      UM, e é o mestre do jogo. A chave de FORA da casa que porventura
+#      more no fim do arquivo é domínio do dono: intocada.
+_f33_sd_n=0
+if [ -f /etc/sysctl.d/99-elite-gaming.conf ] && [ -f /etc/sysctl.d/99-elite-performance.conf ]; then
+    # BB-F15-06 — o julgamento do trajeto (o sed -i nunca atravessa symlink)
+    caminho_livre /etc/sysctl.d/99-elite-performance.conf || true
+    for _f33_sd_k in $(sed -n 's/^\([a-z][a-z0-9_.]*\)[[:space:]]*=.*/\1/p' /etc/sysctl.d/99-elite-gaming.conf 2>/dev/null); do
+        if grep -q "^${_f33_sd_k}[[:space:]]*=" /etc/sysctl.d/99-elite-performance.conf 2>/dev/null; then
+            if [ "$_f33_sd_n" = 0 ]; then
+                cp -p /etc/sysctl.d/99-elite-performance.conf \
+                    "/etc/sysctl.d/99-elite-performance.conf.bak-elite-f33-$(date +%Y%m%d 2>/dev/null || echo dia)" 2>/dev/null || true
+            fi
+            sed -i "/^${_f33_sd_k}[[:space:]]*=/d" /etc/sysctl.d/99-elite-performance.conf 2>/dev/null \
+                && _f33_sd_n=$((_f33_sd_n + 1))
+        fi
+    done
+    unset _f33_sd_k
+    if [ "$_f33_sd_n" -gt 0 ]; then
+        tlog "sysctl v153: ${_f33_sd_n} chave(s) do gaming SAÍRAM do 99-elite-performance.conf (um dono por chave — o mestre do runtime de jogo é o 99-elite-gaming.conf da F16; backup .bak-elite-f33-*)"
+    fi
+fi
+unset _f33_sd_n
 sysctl --system >/dev/null 2>&1 \
     && tlog "sysctl: --system re-aplicou (o tuning da casa vale NA HORA, não no próximo boot)" \
     || tlog "sysctl: --system não aplicou (no-op honesto)"
@@ -2542,7 +2582,7 @@ unset _fossil20
 #      em segundo plano que deve ser completamente removido — já havia
 #      sido solicitado para sair, mas permaneceu na interface e no
 #      código"; e "Falta de sincronização de configs visuais do
-#      /etc/skel/.config/ (swaync, gtk-3.0, gtk-4.0, fuzzel) para
+#      /etc/skel/.config/ (swaync, gtk-3.0, gtk-4.0) para
 #      usuários já instalados no post_upgrade"). O bin morre COM VOZ
 #      (não tem mais consumidor: a barra E147 removeu o módulo e o
 #      daemon removeu o ouvidor do +9); as peles AUSENTES chegam pela
@@ -2560,10 +2600,15 @@ fi
 # ~/.config/labwc/autostart → /etc/alvo e a dose curava "/etc/alvo").
 sync_skel() {
     # sync_skel <home> <uid> — entrega do /etc/skel/.config o que o rig
-    # NÃO tem (gtk-3.0, gtk-4.0, fuzzel, nwg-drawer, swayosd, swaync —
+    # NÃO tem (gtk-3.0, gtk-4.0, nwg-drawer, swayosd, swaync —
     # as peles da diretriz UI/UX e a central de notificações com dono
     # único 1.0-107 — a paleta oficial os veste no rig sem pele);
     # arquivo presente = domínio do dono, NUNCA tocado.
+    # F33 (1.0-153) — O FUZZEL SAIU DA LISTA (o launcher morreu com a
+    # frente 33) e o xdg-desktop-portal-wlr ENTRA: o config do seletor
+    # NATIVO do portal viaja de /etc/skel ao $HOME AUSENTE (é o que
+    # faz o chooser_type=default apontar pro craft-portal-chooser —
+    # sem ele o portal cai no seletor CRU de fábrica).
     _sh="$1"
     _suid="$2"
     _entregues=0
@@ -2571,7 +2616,7 @@ sync_skel() {
     # do terminal no home SE AUSENTE; o cura_fetch do heal cobre o rig
     # de skel VELHO com o MESTRE do pacote — aqui é a via do /etc/skel
     # das instalações novas, a mesma escola das outras peles).
-    for _cfg in gtk-3.0 gtk-4.0 fuzzel nwg-drawer swayosd swaync fastfetch; do
+    for _cfg in gtk-3.0 gtk-4.0 nwg-drawer swayosd swaync fastfetch xdg-desktop-portal-wlr; do
         [ -d "/etc/skel/.config/$_cfg" ] || continue
         for _sf in "/etc/skel/.config/$_cfg"/*; do
             [ -f "$_sf" ] || continue
@@ -2634,7 +2679,7 @@ sync_skel() {
         rm -f "$_sh/.config/elite/game.conf" 2>/dev/null             && tlog "skel $_suid: game.conf FOSSIL COLHIDO (o modo de jogo é MANUAL na 1.0-107 — o AUTO de era nunca mais é lido)"
     fi
     if [ "$_entregues" -gt 0 ]; then
-        tlog "skel $_suid: $_entregues arquivo(s) de peles ENTREGUE(S) (gtk-3.0/gtk-4.0/fuzzel/swaync ausentes no rig — a pele da casa chega pela dose; o personalizado é intocável)"
+        tlog "skel $_suid: $_entregues arquivo(s) de peles ENTREGUE(S) (gtk-3.0/gtk-4.0/swaync ausentes no rig — a pele da casa chega pela dose; o personalizado é intocável)"
     fi
 }
 
@@ -3135,20 +3180,22 @@ if [ "${_grub_mudou:-0}" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     fi
 fi
 
-# F28-c (1.0-148) — O GRUB VOLTA AO TEMA PADRÃO DO ARCHCRAFT (a ordem
-#      da missão 1.0-148: o tema CUSTOMIZADO da Elite morre de vez —
-#      o theme.txt da casa NÃO viaja mais no pacote, o castelo de era
-#      (/boot/grub/themes/elite e /usr/share/grub/themes/elite) é
-#      ceifado dos rigs vivos e o GRUB_THEME é RESTAURADO: aponta para
-#      /usr/share/grub/themes/archcraft/theme.txt quando o tema padrão
-#      existe no disco, senão a linha é COMENTADA de forma limpa — o
-#      menu de FÁBRICA do GRUB segue bootando bonito, um GRUB_THEME
-#      morto é pior que nenhum). Idempotente: a segunda dose não acha
-#      fóssil nenhum e o mkconfig SÓ QUANDO MUDOU (a lei E130). Os
-#      tokens de kernel (1.0-93), o GRUB_GFXMODE/GFXPAYLOAD de quem já
-#      os tem, o GRUB_BACKGROUND limpo e o GRUB_DISTRIBUTOR seguem de
-#      sempre. A restauração da 1.0-147 para trás: o tema elite cravado
-#      pela F7/F8 nos rigs é o FOSSIL de agora.
+# F28-c (1.0-148) → v153 (F33) — O TEMA DO BOOT É DA CASA DE NOVO: a
+#      paleta Obsidiana veste o GRUB. A saga do tema de boot termina:
+#      F4 plantou o AMOLED cravado, F5 (1.0-124) matou, F28-c
+#      (1.0-148) restaurou o padrão do Archcraft, F31 apoiou a linha no
+#      pacote archcraft-grub-theme — v153 EMBARCA O TEMA PRÓPRIO no
+#      pacote da casa (grub-theme/archcraft-elite no repo →
+#      /usr/share/grub/themes/archcraft-elite): o elite-grub-theme
+#      copia para o /boot que o GRUB lê, gera a FONTE .pf2 legível no
+#      chão (grub-mkfont da família da casa, a escada DejaVu/Noto e o
+#      unicode.pf2 de queda — o pf2 NUNCA viaja binário no repo), veste
+#      os tokens GRUB_THEME/GRUB_GFXMODE no /etc/default/grub e o
+#      mkconfig SÓ QUANDO MUDOU (a lei E130). Os castelos de ERA da F4
+#      (/boot/grub/themes/elite e /usr/share/grub/themes/elite) seguem
+#      CEIFADOS de sempre (fósseis de pacote morto); o archcraft-grub-
+#      theme de F31 é o fóssil NOVO — a linha que aponta pra ele veste
+#      o tema da casa.
 _grub_f28_mudou=0
 _grub_f28_bak=0
 # (a) OS CASTELOS DE ERA DA ELITE SAEM DO RIG (o pacote não carrega o
@@ -3162,70 +3209,58 @@ for _grub_castelo in /boot/grub/themes/elite /usr/share/grub/themes/elite; do
     fi
 done
 unset _grub_castelo
-# (b) O GRUB_THEME RESTAURADO (a régua: linha viva apontando para o
-#     tema elite OU para caminho que não existe no disco → o padrão do
-#     Archcraft quando presente, senão o comentário LIMPO — jamais uma
-#     linha viva morta; linha viva apontando para tema VÁLIDO é do
-#     dono, intocável)
-_grub_tema_padrao=""
-for _grub_cand in /usr/share/grub/themes/archcraft/theme.txt \
-                  /boot/grub/themes/archcraft/theme.txt; do
-    if [ -f "$_grub_cand" ]; then
-        _grub_tema_padrao="$_grub_cand"
-        break
-    fi
-done
-unset _grub_cand
+# (b) O TEMA DA CASA VESTE (v153/F33): o elite-grub-theme faz o trajeto
+#     inteiro (cópia pro /boot pela stamp, fonte .pf2 gerada no chão,
+#     tokens GRUB_THEME + GRUB_GFXMODE no /etc/default/grub, mkconfig
+#     quando mudou) — a dose o convoca DEPOIS dos tokens de kernel, na
+#     ordem certa (o mkconfig dele já colhe os cmdline da seção 5).
+#     Aqui fica SÓ a migração da LINHA de era: quem aponta o tema do
+#     archcraft-grub-theme de F31 veste o archcraft-elite da casa (o
+#     pacote sai do depends — a linha viva apontando tema órfão é o
+#     fóssil da vez); linha viva apontando tema VÁLIDO de outro dono é
+#     domínio dele, intocável.
 if grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
     _grub_viva="$(grep '^GRUB_THEME=' /etc/default/grub | head -n 1)"
-    _grub_elite=0
-    case "$_grub_viva" in *themes/elite*) _grub_elite=1 ;; esac
-    _grub_alvo="$(printf '%s\n' "$_grub_viva" | sed 's|^GRUB_THEME=||; s|"||g')"
-    if [ "$_grub_elite" = 1 ] || [ ! -f "$_grub_alvo" ]; then
-        if [ "$_grub_f28_bak" = 0 ]; then
-            cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
-            _grub_f28_bak=1
-        fi
-        if [ -n "$_grub_tema_padrao" ]; then
-            sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$_grub_tema_padrao\"|" /etc/default/grub 2>/dev/null || true
-            tlog "grub F28: GRUB_THEME restaurado para o tema PADRÃO do Archcraft ($_grub_tema_padrao — o tema de fábrica volta ao menu)"
-            _grub_f28_mudou=1
-        else
-            sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' /etc/default/grub 2>/dev/null || true
-            tlog "grub F28: GRUB_THEME comentado LIMPO (apontava para o tema Elite de era SEM substituto no disco — o menu de fábrica do GRUB segue)"
-            _grub_f28_mudou=1
-        fi
-    fi
+    case "$_grub_viva" in
+        *themes/archcraft/*|*themes/elite/*)
+            # o tema da casa no chão (o elite-grub-theme o copia abaixo
+            # — o /usr/share do pacote já vive na MESMA transação)
+            if [ -f /usr/share/grub/themes/archcraft-elite/theme.txt ]; then
+                if [ "$_grub_f28_bak" = 0 ]; then
+                    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
+                    _grub_f28_bak=1
+                fi
+                sed -i 's|^GRUB_THEME=.*|GRUB_THEME="/boot/grub/themes/archcraft-elite/theme.txt"|' /etc/default/grub 2>/dev/null \
+                    && tlog "grub v153: GRUB_THEME veste o TEMA DA CASA (o archcraft-grub-theme de F31 é o fóssil novo — a paleta Obsidiana veste o boot)" \
+                    && _grub_f28_mudou=1
+            fi
+            ;;
+    esac
 fi
-unset _grub_tema_padrao _grub_viva _grub_elite _grub_alvo
-# (b.0) F31 — A LINHA QUE NUNCA EXISTIU (a evidência do dump-elite-150:
-#       o /etc/default/grub do rig NÃO TEM GRUB_THEME nenhuma — vivo OU
-#       comentado — e o /boot/grub/themes só carrega o starfield de
-#       fábrica do pacote grub; o scriptlet do archcraft-grub-theme só
-#       SUBSTITUI linha existente: sem linha, o tema fica órfão no
-#       disco). O pacote agora viaja no depends= da dose (a mesma
-#       transação entrega o tema); AQUI a linha NASCE: o tema padrão no
-#       disco + nenhuma linha → o APPEND veste o GRUB_THEME vivo (uma
-#       linha morta JAMAIS — sem tema no disco, nada acontece)
-if ! grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
-    _grub_f31_tema=""
-    for _grub_f31_cand in /usr/share/grub/themes/archcraft/theme.txt \
-                          /boot/grub/themes/archcraft/theme.txt; do
-        if [ -f "$_grub_f31_cand" ]; then
-            _grub_f31_tema="$_grub_f31_cand"
-            break
-        fi
-    done
-    if [ -n "$_grub_f31_tema" ]; then
-        if [ "$_grub_f28_bak" = 0 ]; then
-            cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
-            _grub_f28_bak=1
-        fi
-        printf 'GRUB_THEME="%s"\n' "$_grub_f31_tema" >> /etc/default/grub 2>/dev/null \
-            && tlog "grub F31: GRUB_THEME NASCEU apontando o tema padrão do Archcraft ($_grub_f31_tema — a linha que o scriptlet do tema não escreve quando ela não existe)" \
-            && _grub_f28_mudou=1
+unset _grub_viva
+# (b.0) v153 — A LINHA NASCE QUANDO O TEMA DA CASA VIVE NO CHÃO (o
+#       elite-grub-theme abaixo escreve a linha + o GFXMODE + o mkconfig
+#       — aqui só o gatilho de papel para o rig SEM nenhuma linha)
+if ! grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null \
+   && [ -f /usr/share/grub/themes/archcraft-elite/theme.txt ]; then
+    if [ "$_grub_f28_bak" = 0 ]; then
+        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
+        _grub_f28_bak=1
     fi
-    unset _grub_f31_tema _grub_f31_cand
+    printf '\n# F33 (1.0-153) — o tema do boot da casa (a paleta Obsidiana no GRUB)\nGRUB_THEME="/boot/grub/themes/archcraft-elite/theme.txt"\n' >> /etc/default/grub 2>/dev/null \
+        && tlog "grub v153: GRUB_THEME NASCEU (o tema próprio da casa — o elite-grub-theme veste a cópia do /boot e o mkconfig)" \
+        && _grub_f28_mudou=1
+fi
+# (b.2) v153 — O CONVOQUE DO INSTALADOR DO TEMA (o trajeto inteiro:
+#       cópia com stamp, fontes .pf2 do chão, tokens GFXMODE, mkconfig
+#       quando mudou — o coração da frente 33 em UM binário de casa)
+if [ -x /usr/local/bin/elite-grub-theme ]; then
+    while IFS= read -r _grub_f33_linha; do
+        tlog "$_grub_f33_linha"
+    done <<EOTEMA
+$(/usr/local/bin/elite-grub-theme 2>&1 || true)
+EOTEMA
+    unset _grub_f33_linha
 fi
 # (b.1) a linha COMENTADA de era que aponta para o tema elite morto
 #       também sai (fóssil textual: #GRUB_THEME="/boot/.../elite...")
@@ -3264,6 +3299,84 @@ if [ "$_grub_f28_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     fi
 fi
 unset _grub_f28_mudou _grub_f28_bak
+
+# ── v153 (F33) — A PARIDADE /etc/skel ↔ A CASA (o invariant da v153: ────────
+#      TODO usuário NOVO herda a MESMA arquitetura da sessão ativa — o
+#      /etc/skel do rig é da ÉPOCA DA INSTALAÇÃO (a lição E70.1 de
+#      sempre: veículo da ISO que o pacote nunca renovava) e o useradd
+#      copia ELE, não a casa corrente: o usuário criado HOJE num rig
+#      1.0-110 herdava o menu.xml de era, o environment com `~` morto,
+#      o autostart sem o bloco 11 da v153. A paridade agora tem juiz:
+#      CADA mestre do pacote (/usr/local/share/elite/labwc/) renova o
+#      /etc/skel QUANDO o arquivo lá é DA CASA (o marcador de sempre —
+#      skel personalizado pelo dono é intocado) e DIFERE do mestre;
+#      XML de sessão é validado no parser antes do papel (o juiz da
+#      casa), backup único ao lado. O config do imv e do seletor do
+#      portal nascem AUSENTES-APENAS (o par de novos da frente 33) e o
+#      fuzzel de era do skel é ENTERRADO (a casa não planta o que não
+#      tem mais binário).
+_v153sk_r=0
+for _v153sk_par in \
+    'rc.xml:rc.xml:PERFIL ELITE' \
+    'menu.xml:menu.xml:entregue por craft-rice' \
+    'autostart:autostart:ELITE' \
+    'environment:environment:ambiente da sessão labwc' \
+    'themerc-override:themerc-override:Archcraft'; do
+    _v153sk_mestre="/usr/local/share/elite/labwc/${_v153sk_par%%:*}"
+    _v153sk_resto="${_v153sk_par#*:}"
+    _v153sk_nome="${_v153sk_resto%%:*}"
+    _v153sk_marcador="${_v153sk_resto#*:}"
+    [ -f "$_v153sk_mestre" ] || continue
+    _v153sk_alvo="/etc/skel/.config/labwc/$_v153sk_nome"
+    [ -d /etc/skel/.config/labwc ] || mkdir -p /etc/skel/.config/labwc 2>/dev/null || continue
+    # BB-F15-06 — o julgamento do trajeto (a raiz nunca escreve o
+    # skel ATRAVÉS de symlink do dono)
+    caminho_livre "$_v153sk_alvo" || continue
+    if [ ! -f "$_v153sk_alvo" ]; then
+        cp -p "$_v153sk_mestre" "$_v153sk_alvo" 2>/dev/null \
+            && tlog "skel v153: /etc/skel/.config/labwc/$_v153sk_nome NASCEU do mestre do pacote (a paridade herda a arquitetura viva)" \
+            && _v153sk_r=$((_v153sk_r + 1))
+    elif grep -qF "$_v153sk_marcador" "$_v153sk_alvo" 2>/dev/null \
+         && ! cmp -s "$_v153sk_mestre" "$_v153sk_alvo"; then
+        # o juiz antes do papel: XML de sessão é parseado (autostart/
+        # environment seguem direto — sh do heal os cobre depois)
+        _v153sk_ok=1
+        case "$_v153sk_nome" in
+            rc.xml|menu.xml)
+                if command -v xmllint >/dev/null 2>&1; then
+                    xmllint --noout "$_v153sk_mestre" >/dev/null 2>&1 || _v153sk_ok=0
+                elif command -v craft-audit >/dev/null 2>&1; then
+                    craft-audit xml "$_v153sk_mestre" >/dev/null 2>&1 || _v153sk_ok=0
+                fi
+                ;;
+        esac
+        if [ "$_v153sk_ok" = 1 ]; then
+            cp -p "$_v153sk_alvo" "${_v153sk_alvo}.bak-elite-v153-$(date +%Y%m%d 2>/dev/null || echo dia)" 2>/dev/null || true
+            cp -p "$_v153sk_mestre" "$_v153sk_alvo" 2>/dev/null \
+                && tlog "skel v153: /etc/skel/.config/labwc/$_v153sk_nome RENOVADO do mestre do pacote (o skel de era cede a paridade — backup .bak-elite-v153-*)" \
+                && _v153sk_r=$((_v153sk_r + 1))
+        fi
+    fi
+done
+unset _v153sk_par _v153sk_mestre _v153sk_resto _v153sk_nome _v153sk_marcador _v153sk_alvo _v153sk_ok _v153sk_r
+# o imv e o seletor do portal nascem no skel AUSENTES-APENAS (o par da
+# frente 33 — o useradd entrega a TODO usuário novo)
+if [ -f /usr/local/share/elite/imv/config ] && [ ! -e /etc/skel/.config/imv/config ]; then
+    mkdir -p /etc/skel/.config/imv 2>/dev/null \
+        && cp -p /usr/local/share/elite/imv/config /etc/skel/.config/imv/config 2>/dev/null \
+        && tlog "skel v153: /etc/skel/.config/imv/config NASCEU (o visualizador de imagens da casa — fundo escuro + barra de status)"
+fi
+if [ -f /usr/local/share/elite/xdg-desktop-portal-wlr/config ] && [ ! -e /etc/skel/.config/xdg-desktop-portal-wlr/config ]; then
+    mkdir -p /etc/skel/.config/xdg-desktop-portal-wlr 2>/dev/null \
+        && cp -p /usr/local/share/elite/xdg-desktop-portal-wlr/config /etc/skel/.config/xdg-desktop-portal-wlr/config 2>/dev/null \
+        && tlog "skel v153: /etc/skel/.config/xdg-desktop-portal-wlr/config NASCEU (o seletor nativo do portal para TODO usuário novo)"
+fi
+# o fuzzel de era do skel é ENTERRADO (o binário saiu da casa — o skel
+# não planta config de fantasma)
+if [ -d /etc/skel/.config/fuzzel ]; then
+    rm -rf /etc/skel/.config/fuzzel 2>/dev/null \
+        && tlog "skel v153: /etc/skel/.config/fuzzel ENTERRADO (o launcher morreu com a F33 — o seletor do portal é o nativo da casa)"
+fi
 
 # ── 1.0-95 — A CURA DOS ARQUIVOS DE SESSÃO (E146 — o relato final do
 #      dono periciado): o autostart do home VIVO chegou CORROMPIDO (8
@@ -3331,7 +3444,7 @@ EOF
     # a paleta oficial do guia 02 chega ao rig VIVO): o skin que ainda É
     # O DE FÁBRICA da era anterior (o marcador AMOLED no byte — nenhum
     # toque do dono) SAI com voz; logo abaixo o sync_skel re-veste o
-    # oficial (fuzzel/drawer/osd) e a FOLHA MESTRA NO BINÁRIO
+    # oficial (drawer/osd) e a FOLHA MESTRA NO BINÁRIO
     # regra bar/dock (o override deles morre com a pele velha). O dono
     # que editou a pele PRÓPRIA fica intocado (presente ≠ fábrica =
     # domínio dele — a lei das peles).
@@ -3340,7 +3453,6 @@ EOF
                  "elite/dock.css:alpha(#050508" \
                  "elite/dock.css:alpha(#11111b, 0.92" \
                  "nwg-drawer/drawer.css:#16161f" \
-                 "fuzzel/fuzzel.ini:background=000000f2" \
                  "swayosd/style.css:rgba(0, 0, 0, 0.88"; do
         _pele_path="${_pele%%:*}"
         _pele_marcador="${_pele#*:}"
@@ -3507,6 +3619,96 @@ EOF
         fi
     fi
     unset _mnx
+
+    # ── F33 (1.0-153) — O MENU DO BOTÃO DIREITO VOLTA A ABRIR AS JANELAS ──
+    #      (a forense do print do dono: Atualizar, Limpeza, Snapshots,
+    #      Telas, Monitor de Recursos, Discos e Auto-suspensão fechavam
+    #      a gaveta e NÃO abriam NADA — o Execute do labwc NÃO corre por
+    #      sh -c: o spawn_async_no_shell do src/common/spawn.c entrega o
+    #      command ao g_shell_parse_argv + execvp e o ponto-e-vírgula da
+    #      F31 chegava COLADO no verbo: argv ['elite-daemon',
+    #      'overlays;', 'foot', …] — a porta desconhecida 'overlays;'
+    #      morria rc=2 e janela nenhuma nascia). A migração veste a
+    #      forma PROVADA do W-w do rc.xml (o sh -c com o fecho E o
+    #      lançamento entre aspas simples — o parser GLib entrega a
+    #      string INTEIRA como UM argv pro sh; o exec substitui o shell
+    #      pelo utilitário). Única vez, grep-gated (o menu sem o padrão
+    #      de era é domínio do dono, intocado — o menu novo da casa NASCE
+    #      na forma certa), COM BACKUP e com o JUIZ de sempre: o papel
+    #      renovado tem de parsear como XML (xmllint/craft-audit) OU o
+    #      backup restaura o original — a migração nunca é desculpa para
+    #      perder o arquivo do dono.
+    _f33m="$_hdir/.config/labwc/menu.xml"
+    # BB-F15-06 — o julgamento do trajeto (o .bak-elite-menu nunca
+    # atravessa symlink do dono)
+    caminho_livre "$_f33m" || _f33m=""
+    if [ -n "$_f33m" ] && [ -f "$_f33m" ] \
+       && grep -q 'command="elite-daemon overlays; ' "$_f33m" 2>/dev/null; then
+        _f33m_bak="${_f33m}.bak-elite-menu-$(date +%Y%m%d 2>/dev/null || echo f33)"
+        [ -f "$_f33m_bak" ] || cp -p "$_f33m" "$_f33m_bak" 2>/dev/null || true
+        _f33m_tmp="$(mktemp "${_f33m%/*}/.elite-f33menu.XXXXXX" 2>/dev/null || true)"
+        _f33m_ok=0
+        if [ -n "$_f33m_tmp" ]; then
+            # o awk de UM passo: TODO command="elite-daemon overlays; X"
+            # vira command="sh -c 'elite-daemon overlays >/dev/null
+            # 2>&1; exec X'" — os grupos entre aspas simples de X
+            # (títulos de janela de era) viram &quot; (a aspa simples é
+            # o delimitador do sh -c), o exec nasce quando X não o traz
+            # (o Terminal de era já trazia), e o resto da linha segue
+            # INTACTO (indentação, /> e comentários de dono incluídos)
+            awk -v sq="'" '
+                {
+                    if (index($0, "command=\"elite-daemon overlays; ") == 0) { print; next }
+                    line = $0
+                    marca = "command=\"elite-daemon overlays; "
+                    i = index(line, marca)
+                    pre = substr(line, 1, i - 1)
+                    resto = substr(line, i + length(marca))
+                    q = index(resto, "\"")
+                    attr = substr(resto, 1, q - 1)
+                    suf = substr(resto, q)
+                    while (match(attr, sq "[^" sq "]*" sq)) {
+                        grupo = substr(attr, RSTART, RLENGTH)
+                        attr = substr(attr, 1, RSTART - 1) "&quot;" substr(grupo, 2, length(grupo) - 2) "&quot;" substr(attr, RSTART + RLENGTH)
+                    }
+                    if (attr !~ /^exec /) attr = "exec " attr
+                    print pre "command=\"sh -c " sq "elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; " attr sq suf
+                }
+            ' "$_f33m" >"$_f33m_tmp" 2>/dev/null
+            if [ -s "$_f33m_tmp" ] \
+               && ! grep -q 'command="elite-daemon overlays; ' "$_f33m_tmp" 2>/dev/null; then
+                # o juiz da casa no papel renovado (o mesmo casal da F29)
+                if command -v xmllint >/dev/null 2>&1; then
+                    xmllint --noout "$_f33m_tmp" >/dev/null 2>&1 && _f33m_ok=1
+                elif command -v craft-audit >/dev/null 2>&1; then
+                    craft-audit xml "$_f33m_tmp" >/dev/null 2>&1 && _f33m_ok=1
+                else
+                    _f33m_ok=1
+                fi
+            fi
+        fi
+        if [ "$_f33m_ok" = 1 ]; then
+            if chown --reference="$_f33m" "$_f33m_tmp" 2>/dev/null \
+               && chmod --reference="$_f33m" "$_f33m_tmp" 2>/dev/null \
+               && mv -f "$_f33m_tmp" "$_f33m" 2>/dev/null; then
+                tlog "F33: menu.xml do uid $_auid MIGRADO (o sh -c com o fecho e o lançamento veste TODO Execute — o parser do labwc (g_shell_parse_argv, NÃO sh -c) engolia o ponto-e-vírgula colado no verbo 'overlays;' e a janela nunca nascia; backup .bak-elite-menu-*)"
+            else
+                rm -f "$_f33m_tmp" 2>/dev/null || true
+                _f33m_ok=0
+            fi
+        else
+            [ -f "$_f33m_tmp" ] && rm -f "$_f33m_tmp" 2>/dev/null || true
+            [ -f "$_f33m_bak" ] && cp -p "$_f33m_bak" "$_f33m" 2>/dev/null || true
+            tlog "F33: menu.xml do uid $_auid — o papel renovado FALHOU no juiz (o backup restaura; o caso fica nomeado para a próxima dose)"
+        fi
+        unset _f33m_tmp _f33m_ok _f33m_bak
+        # a sessão VIVA veste na hora (o reconfigure do labwc relê o
+        # menu.xml sem relogin — o mesmo gesto da F29 no rc.xml)
+        if pgrep -u "$_auid" -x labwc >/dev/null 2>&1; then
+            runuser -u "#$_auid" -- env XDG_RUNTIME_DIR="/run/user/$_auid" labwc --reconfigure >/dev/null 2>&1 || true
+        fi
+    fi
+    unset _f33m
     # ── E194 T8 — O FÓSSIL DO CRAFT-PREFS NOS $HOMES VIVOS (a diretriz ──
     #      da bancada: a crate, o bin e a porta morrem — o .desktop de era
     #      instalado no home pelo skel de doses passadas não pode ficar
@@ -3574,6 +3776,125 @@ EOPREFS
         fi
     fi
     unset _mime199
+    # ── v153 (F33) — O PLUGIN X11 DO BLUEMAN DESARMA NO HOME VIVO (o ───────
+    #      journal do boot Wayland de sempre: 'GameControllerWakelock:
+    #      Only X11 platform is supported' — o plugin é exclusivo do X11 e
+    #      a lista DEFAULT do blueman o carrega no labwc; o manager do
+    #      W-S-b e o applet de era pagavam o aviso em TODO arranque). O
+    #      MESMO gesto do bloco 10b do autostart, AGORA na mão da dose:
+    #      o plugin-list do org.blueman.general perde o GameController
+    #      Wakelock QUANDO o bus do dono está VIVO (o gate -S de sempre
+    #      do F3) — o gsettings desce NO CONTEXTO dele e o próximo
+    #      arranque cala o aviso; sem blueman/schema o no-op é honesto.
+    if [ -S "/run/user/$_auid/bus" ]; then
+        _bl_at="$(runuser -u "#$_auid" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid/bus" \
+            gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+        case "$_bl_at" in
+            *GameControllerWakelock*)
+                _bl_novo="$(printf '%s' "$_bl_at" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+                                                          -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+                                                          -e "s/'GameControllerWakelock'//")"
+                if runuser -u "#$_auid" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid/bus" \
+                    gsettings set org.blueman.general plugin-list "$_bl_novo" 2>/dev/null; then
+                    tlog "v153/F33: plugin-list do blueman do uid $_auid PERDEU o GameControllerWakelock (o plugin é X11-only — o aviso 'Only X11 platform is supported' morre no boot Wayland)"
+                fi
+                ;;
+            *) : ;;
+        esac
+        unset _bl_at _bl_novo
+    fi
+    # ── F33 (1.0-153) — O ENTERRO DO FUZZEL NO $HOME VIVO + O SELETOR ─────
+    #      DO PORTAL DE TELA (a morte do launcher de era chega ao rig
+    #      INSTALADO: o skel de doses passadas plantou o ~/.config/fuzzel
+    #      de um bin que a frente 33 aposentou — o fóssil confunde a
+    #      auditoria e remete a um launcher morto; o pedido de
+    #      compartilhamento de tela veste o craft-portal-chooser NATIVO
+    #      agora). O fóssil sai COM VOZ e COM BACKUP único do fuzzel.ini
+    #      de era AO LADO (o .bak-elite-f33-*); o config do seletor
+    #      nasce ABSENT-ONLY — o que já tem chooser_cmd é domínio do
+    #      dono, intocado (a lei das peles de sempre).
+    _f33_fzdir="$_hdir/.config/fuzzel"
+    if [ -d "$_f33_fzdir" ]; then
+        # BB-F15-06 — o julgamento do trajeto (o rm -rf de raiz NUNCA
+        # atravessa symlink do dono — a raiz não apaga arquivo alheio)
+        if caminho_livre "$_f33_fzdir"; then
+            if [ -f "$_f33_fzdir/fuzzel.ini" ]; then
+                cp -p "$_f33_fzdir/fuzzel.ini" \
+                    "$_hdir/.config/fuzzel.ini.bak-elite-f33-$(date +%Y%m%d-%H%M%S)" \
+                    2>/dev/null || true
+            fi
+            rm -rf "$_f33_fzdir" 2>/dev/null \
+                && tlog "F33: ~/.config/fuzzel do uid $_auid ENTERRADO (o launcher morreu com a frente 33 — o seletor do portal é o craft-portal-chooser nativo; o fuzzel.ini de era salvou em .bak-elite-f33-*)"
+        fi
+    fi
+    unset _f33_fzdir
+    # o CONFIG DO SELETOR nasce no home que NÃO o tem (o portal-wlr lê
+    # o ~/.config/xdg-desktop-portal-wlr/config: sem ele, o pedido de
+    # tela cai no seletor CRU "Select a source to share:" de fábrica —
+    # a ferida que a F33 cura; o conteúdo é o MESMO mestre do skel,
+    # printf direto porque o /etc/skel do rig é da ÉPOCA da instalação)
+    _f33_pc="$_hdir/.config/xdg-desktop-portal-wlr/config"
+    # BB-F15-06 — o mesmo julgamento do trajeto (a raiz nunca escreve
+    # o mestre da casa ATRAVÉS de symlink do dono)
+    caminho_livre "$_f33_pc" || _f33_pc=""
+    if [ -n "$_f33_pc" ] && [ ! -e "$_f33_pc" ]; then
+        mkdir -p "${_f33_pc%/*}" 2>/dev/null || true
+        if printf '%s\n' \
+            '# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33)' \
+            '# chooser_type=default: o portal alimenta o escolhedor pela stdin' \
+            '# (Monitor:/Window:) e lê a linha escolhida na stdout — o fuzzel de era' \
+            '# sai da casa inteira; o seletor veste o tema Elite com filtro, setas' \
+            '# e o botão de gravação (gpu-screen-recorder) na MESMA janela.' \
+            '[screencast]' \
+            'chooser_type=default' \
+            'chooser_cmd=craft-portal-chooser' \
+            > "$_f33_pc" 2>/dev/null; then
+            chown "$_auid:$(stat -c %g "$_hdir" 2>/dev/null || echo "$_auid")" "$_f33_pc" 2>/dev/null || true
+            tlog "F33: xdg-desktop-portal-wlr/config do uid $_auid NASCEU (o chooser_type=default aponta pro craft-portal-chooser — o pedido de tela veste a pele da casa)"
+        fi
+    fi
+    unset _f33_pc
+
+    # ── v153 (F33) — A LIMPEZA DOS BACKUPS RESIDUAIS DA CASA (a forense ─────
+    #      pré-v153 fotografou o ~/.config/labwc/ e o ~/.config/gtk-4.0/
+    #      carregando .bak-elite-f28-*, .bak-elite-f29-*, .bak-elite-f31-*…
+    #      de DOSES passadas: os migradores de sempre criam o backup
+    #      ANTES do risco e o papel SÓ quando o juiz valida o renovado —
+    #      mas NINGUÉM colhia os fósseis dos rounds ANTERIORES. A regra
+    #      agora tem rede: o arquivo PRINCIPAL de cada par prova que está
+    #      ÍNTEGRO (o XML parseia no juiz da casa, o environment e o
+    #      settings.ini são não-vazios) e SÓ ENTÃO os .bak-elite-* da
+    #      pasta saem com voz — o backup vive enquanto o principal
+    #      precisa dele, vira pó quando a integridade está provada.
+    _v153_limpos=0
+    for _v153_d in "$_hdir/.config/labwc" "$_hdir/.config/gtk-4.0"; do
+        [ -d "$_v153_d" ] || continue
+        # BB-F15-06 — o julgamento do trajeto (o rm da raiz nunca
+        # atravessa symlink do dono)
+        caminho_livre "$_v153_d" || continue
+        _v153_integro=1
+        for _v153_f in "$_v153_d"/*.xml; do
+            [ -f "$_v153_f" ] || continue
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v153_f" >/dev/null 2>&1 || _v153_integro=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v153_f" >/dev/null 2>&1 || _v153_integro=0
+            fi
+        done
+        [ -s "$_v153_d/environment" ] 2>/dev/null || [ ! -f "$_v153_d/environment" ] || _v153_integro=0
+        [ -s "$_v153_d/settings.ini" ] 2>/dev/null || [ ! -f "$_v153_d/settings.ini" ] || _v153_integro=0
+        if [ "$_v153_integro" = 1 ]; then
+            for _v153_b in "$_v153_d"/.bak-elite-* "$_v153_d"/*.bak-elite-*; do
+                [ -f "$_v153_b" ] || continue
+                rm -f "$_v153_b" 2>/dev/null && _v153_limpos=$((_v153_limpos + 1))
+            done
+        fi
+        unset _v153_f _v153_integro
+    done
+    unset _v153_b _v153_d
+    [ "$_v153_limpos" -gt 0 ] \
+        && tlog "v153/F33: $_v153_limpos backup(s) residual(is) .bak-elite-* COLHIDO(S) no uid $_auid (os principais íntegros no juiz — o backup vira pó quando a integridade está provada)"
+    unset _v153_limpos
 done
 unset _hdir _auid _heal_out _hl
 

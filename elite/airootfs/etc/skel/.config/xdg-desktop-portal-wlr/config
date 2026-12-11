@@ -1,0 +1,8 @@
+# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33)
+# chooser_type=default: o portal alimenta o escolhedor pela stdin
+# (Monitor:/Window:) e lê a linha escolhida na stdout — o fuzzel de era
+# sai da casa inteira; o seletor veste o tema Elite com filtro, setas
+# e o botão de gravação (gpu-screen-recorder) na MESMA janela.
+[screencast]
+chooser_type=default
+chooser_cmd=craft-portal-chooser

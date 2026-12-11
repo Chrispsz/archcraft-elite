@@ -1,0 +1,218 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-grub-theme — O TEMA DO BOOT DA CASA (F33 · 1.0-153)
+# ═══════════════════════════════════════════════════════════════════════════
+# O boot veste a paleta Obsidiana da casa: o tema archcraft-elite (morada
+# do pacote: /usr/share/grub/themes/archcraft-elite/) é COPIADO para o
+# /boot/grub/themes/ que o GRUB lê, a FONTE legível .pf2 nasce NO chão
+# via grub-mkfont (a família da casa de primeira, a escada DejaVu/Noto
+# atrás, o unicode.pf2 do próprio grub de queda), o /etc/default/grub
+# ganha os tokens GRUB_THEME + GRUB_GFXMODE e o grub-mkconfig SÓ corre
+# quando algo mudou (a lei E130: nunca o rebuild fantasma).
+#
+# QUEM CONVOCA: o hook elite-post-transaction.hook (a dose que instala
+# ou atualiza o pacote) e o elite-post-upgrade (a migração de sempre);
+# o elite-install-stage veste o MESMO desenho no alvo da instalação.
+#
+# A LEI DO JUIZ: sem /boot/grub/grub.cfg no chão (o rig sem GRUB, o
+# contêiner, o live de fábrica) o script é SAÍDA 0 HONESTA — o tema é
+# promessa de BOOT, nunca de sessão.
+set -u
+
+PACOTE_TEMA=/usr/share/grub/themes/archcraft-elite
+BOOT_TEMA=/boot/grub/themes/archcraft-elite
+GRUB_DEFAULT=/etc/default/grub
+
+say() { printf 'elite-grub-theme: %s\n' "$1"; }
+
+# ── A FONTE LEGÍVEL: o .pf2 NASCE NO CHÃO (F33) ────────────────────────────
+#      O grub-mkfont gera o pf2 a partir do TTF da escada da casa; o NOME
+#      de família REAL (a seção NAME do formato PFF2: "Família Estilo
+#      Tamanho") REESCREVE as linhas "font" do theme.txt VIVO — o papel
+#      nunca carrega um nome que o seu pf2 não tem. Sem grub-mkfont: o
+#      unicode.pf2 do próprio pacote do grub veste (a escada nunca fica
+#      sem degrau). Sem python3: o theme.txt segue com o nome de fábrica
+#      e o GRUB veste a fonte default dele (a queda honesta).
+gera_fonte() { # gera_fonte <dir-do-tema> <tamanho>
+    _gf_dir="$1"
+    _gf_tam="$2"
+    [ -d "$_gf_dir" ] || return 1
+    mkdir -p "$_gf_dir/fonts" 2>/dev/null || return 1
+    _gf_alvo="$_gf_dir/fonts/Elite-$_gf_tam.pf2"
+    # o pf2 JÁ VIVE e ÍNTEGRO (a re-geração por dose seria o rebuild
+    # fantasma): só gera quando falta
+    if [ -s "$_gf_alvo" ]; then
+        return 0
+    fi
+    if command -v grub-mkfont >/dev/null 2>&1; then
+        _gf_ttf=""
+        for _gf_cand in \
+            /usr/share/fonts/*/JetBrainsMonoNF-Regular.ttf \
+            /usr/share/fonts/*/*/JetBrainsMonoNF-Regular.ttf \
+            /usr/share/fonts/*/JetBrainsMonoNerdFont-Regular.ttf \
+            /usr/share/fonts/*/*/JetBrainsMonoNerdFont-Regular.ttf \
+            /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+            /usr/share/fonts/*/DejaVuSans.ttf \
+            /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf \
+            /usr/share/fonts/*/NotoSans-Regular.ttf; do
+            [ -r "$_gf_cand" ] && _gf_ttf="$_gf_cand" && break
+        done
+        unset _gf_cand
+        # o primeiro *.ttf do chão quando a escada inteira falhou
+        if [ -z "$_gf_ttf" ]; then
+            _gf_ttf="$(find /usr/share/fonts -type f -name '*.ttf' 2>/dev/null | head -1)"
+        fi
+        if [ -n "$_gf_ttf" ] \
+            && grub-mkfont -o "$_gf_alvo" --size="$_gf_tam" --width=normal \
+                --height="$_gf_tam" "$_gf_ttf" >/dev/null 2>&1 \
+            && [ -s "$_gf_alvo" ]; then
+            unset _gf_dir _gf_tam _gf_ttf
+            return 0
+        fi
+    fi
+    # A QUEDA: o unicode.pf2 do próprio grub (o pacote sempre o traz)
+    if [ -s /usr/share/grub/unicode.pf2 ]; then
+        cp -p /usr/share/grub/unicode.pf2 "$_gf_alvo" 2>/dev/null \
+            && [ -s "$_gf_alvo" ] \
+            && unset _gf_dir _gf_tam && return 0
+    fi
+    unset _gf_dir _gf_tam _gf_ttf
+    return 1
+}
+
+# O NOME DE FAMÍLIA REAL do pf2 (a seção NAME do formato PFF2: tag(4) +
+# comprimento(4, big endian) + valor — o caminhar de seções em dd/od
+# PURO, a lei da casa é ZERO python embutido: o gate do Calamares morreu
+# e o heredoc dele não volta) — o stdout veste o nome ou o silêncio
+nome_da_fonte() { # nome_da_fonte <pf2> -> stdout
+    _nd_f="$1"
+    [ -r "$_nd_f" ] || return 1
+    # o PFF2: magic(4) + as seções TLV em sequência
+    [ "$(dd if="$_nd_f" bs=4 count=1 2>/dev/null)" = "PFF2" ] || return 1
+    _nd_off=4
+    _nd_guard=0
+    while [ "$_nd_guard" -lt 64 ]; do
+        _nd_guard=$((_nd_guard + 1))
+        _nd_tag="$(dd if="$_nd_f" bs=1 skip="$_nd_off" count=4 2>/dev/null)"
+        [ -n "$_nd_tag" ] || return 1
+        _nd_len="$(dd if="$_nd_f" bs=1 skip=$((_nd_off + 4)) count=4 2>/dev/null \
+            | od -A n -t u1 | awk '{print $1*16777216 + $2*65536 + $3*256 + $4}')"
+        case "$_nd_len" in ''|*[!0-9]*) return 1 ;; esac
+        if [ "$_nd_tag" = "NAME" ] && [ "$_nd_len" -gt 0 ] && [ "$_nd_len" -lt 200 ]; then
+            dd if="$_nd_f" bs=1 skip=$((_nd_off + 8)) count="$_nd_len" 2>/dev/null \
+                | tr -d '\000'
+            return 0
+        fi
+        _nd_off=$((_nd_off + 8 + _nd_len))
+        # o teto honesto (um pf2 da casa é < 1 MiB — o caminhar não vira loop)
+        [ "$_nd_off" -lt 1048576 ] || return 1
+    done
+    return 1
+    unset _nd_f _nd_off _nd_guard _nd_tag _nd_len
+}
+
+# as linhas "font" do theme.txt vestem o NOME REAL (o mesmo casal de
+# sempre: o papel nunca carrega um nome que o pf2 não tem)
+veste_nome_no_papel() { # veste_nome_no_papel <dir-do-tema>
+    _vp_dir="$1"
+    _vp_p12="$(nome_da_fonte "$_vp_dir/fonts/Elite-12.pf2" 2>/dev/null || true)"
+    _vp_p16="$(nome_da_fonte "$_vp_dir/fonts/Elite-16.pf2" 2>/dev/null || true)"
+    _vp_p20="$(nome_da_fonte "$_vp_dir/fonts/Elite-20.pf2" 2>/dev/null || true)"
+    if [ -f "$_vp_dir/theme.txt" ]; then
+        [ -n "$_vp_p12" ] && sed -i "s|font = \"Elite 12\"|font = \"$_vp_p12\"|g; s|terminal-font: \"Elite 12\"|terminal-font: \"$_vp_p12\"|" "$_vp_dir/theme.txt" 2>/dev/null || true
+        [ -n "$_vp_p16" ] && sed -i "s|item_font = \"Elite 16\"|item_font = \"$_vp_p16\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
+        [ -n "$_vp_p20" ] && sed -i "s|title-font: \"Elite 20\"|title-font: \"$_vp_p20\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
+    fi
+    unset _vp_dir _vp_p12 _vp_p16 _vp_p20
+}
+
+# ── O APPLY (a única porta: copia, gera a fonte, veste os tokens, o  ───────
+#      mkconfig SÓ quando mudou — a lei E130)
+_grub_mudou=0
+
+# 1. o tema do pacote tem de morar no chão
+[ -d "$PACOTE_TEMA" ] || { say "tema ausente no pacote ($PACOTE_TEMA) — nada a vestir"; exit 0; }
+
+# 2. sem GRUB vivo no chão, o tema é promessa (a saída 0 honesta)
+if [ ! -e /boot/grub ] && [ ! -f "$GRUB_DEFAULT" ]; then
+    say "sem /boot/grub e sem /etc/default/grub — o rig não tem GRUB (a saída 0 honesta)"
+    exit 0
+fi
+
+# 3. A CÓPIA para o /boot que o GRUB lê (a stamp é o juiz: a soma do
+#    pacote colada no chão do boot — a cópia SÓ corre quando difere)
+if [ -d /boot/grub ]; then
+    _eg_selo="$( (cd "$PACOTE_TEMA" && find . -type f ! -name '.elite-stamp' | sort | xargs sha256sum 2>/dev/null) | sha256sum | cut -c1-32)"
+    _eg_tem="$(cat "$BOOT_TEMA/.elite-stamp" 2>/dev/null || echo ausente)"
+    if [ "$_eg_selo" != "$_eg_tem" ] || [ ! -d "$BOOT_TEMA" ]; then
+        mkdir -p /boot/grub/themes 2>/dev/null || true
+        if cp -a "$PACOTE_TEMA" /boot/grub/themes/ 2>/dev/null \
+            && printf '%s' "$_eg_selo" >"$BOOT_TEMA/.elite-stamp" 2>/dev/null; then
+            say "tema copiado para $BOOT_TEMA (selo $_eg_selo)"
+            _grub_mudou=1
+        else
+            say "a cópia para o /boot falhou (a próxima dose repete o gesto)"
+        fi
+    fi
+    unset _eg_selo _eg_tem
+fi
+
+# 4. AS FONTES no /boot (o endereço que o GRUB LÊ — o /usr/share é o
+#    território do pacman e segue PRISTINO: os .pf2 são filhos do chão
+#    de cada máquina, nascem no /boot e morrem com ele)
+if [ -d "$BOOT_TEMA" ]; then
+    _eg_faltou=0
+    for _eg_tam in 12 16 20; do
+        gera_fonte "$BOOT_TEMA" "$_eg_tam" || _eg_faltou=1
+    done
+    veste_nome_no_papel "$BOOT_TEMA"
+    [ "$_eg_faltou" = 0 ] && say "fontes .pf2 legíveis em $BOOT_TEMA (a família do chão desta máquina)"
+    unset _eg_faltou _eg_tam
+fi
+
+# 5. OS TOKENS do /etc/default/grub (GRUB_THEME aponta pro /boot de sempre;
+#    o GFXMODE da casa: 1080p32 com o auto de queda)
+if [ -f "$GRUB_DEFAULT" ]; then
+    if grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
+        _eg_atual="$(sed -n 's/^GRUB_THEME=//p' "$GRUB_DEFAULT" | tail -1)"
+        if [ "$_eg_atual" != "\"$BOOT_TEMA/theme.txt\"" ]; then
+            sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$BOOT_TEMA/theme.txt\"|" "$GRUB_DEFAULT" 2>/dev/null \
+                && say "GRUB_THEME veste o tema da casa ($BOOT_TEMA/theme.txt)" \
+                && _grub_mudou=1
+        fi
+    else
+        printf '\n# F33 (1.0-153) — o tema do boot da casa (a paleta Obsidiana no GRUB)\nGRUB_THEME="%s"\n' \
+            "$BOOT_TEMA/theme.txt" >>"$GRUB_DEFAULT" 2>/dev/null \
+            && say "GRUB_THEME NASCE no /etc/default/grub ($BOOT_TEMA/theme.txt)" \
+            && _grub_mudou=1
+    fi
+    if grep -q '^GRUB_GFXMODE=' "$GRUB_DEFAULT" 2>/dev/null; then
+        _eg_gfx="$(sed -n 's/^GRUB_GFXMODE=//p' "$GRUB_DEFAULT" | tail -1)"
+        if [ "$_eg_gfx" != '"1920x1080x32,auto"' ]; then
+            sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="1920x1080x32,auto"|' "$GRUB_DEFAULT" 2>/dev/null \
+                && say "GRUB_GFXMODE veste 1920x1080x32,auto (o painel da casa)" \
+                && _grub_mudou=1
+        fi
+    else
+        printf 'GRUB_GFXMODE="1920x1080x32,auto"\n' >>"$GRUB_DEFAULT" 2>/dev/null \
+            && say "GRUB_GFXMODE NASCE (1920x1080x32,auto)" \
+            && _grub_mudou=1
+    fi
+    unset _eg_atual _eg_gfx
+fi
+
+# 6. O MKCONFIG SÓ QUANDO MUDOU (a lei E130 de sempre) e o menu JÁ VIVE
+if [ "$_grub_mudou" = 1 ] && [ -f /boot/grub/grub.cfg ]; then
+    if command -v grub-mkconfig >/dev/null 2>&1; then
+        if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
+            say "grub-mkconfig regenerou o menu (o tema veste o PRÓXIMO boot)"
+        else
+            say "grub-mkconfig FALHOU (a próxima dose repete o gesto)"
+        fi
+    else
+        say "grub-mkconfig ausente no chão (a próxima dose repete o gesto)"
+    fi
+elif [ "$_grub_mudou" = 1 ]; then
+    say "tokens mudaram sem /boot/grub/grub.cfg no chão — o mkconfig é promessa do alvo de boot (a saída honesta)"
+fi
+exit 0

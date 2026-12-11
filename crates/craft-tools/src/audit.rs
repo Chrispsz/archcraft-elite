@@ -18,7 +18,8 @@
 //   · `menu_sem_orfao`      — a gramática E146: nenhum texto fora de tag
 //                             (o membro órfão do E103 nunca atravessa);
 //   · `ini_confere`         — a lição E137 (INI sem seção) + o estrito
-//                             do fuzzel.ini (seções main/colors/border);
+//                             do INI da casa (a seção exigida é contrato
+//                             de QUEM chama — o juiz é genérico);
 //   · `yaml_valido`         — o gate da v1.1 (Calamares confs);
 //   · `calamares_confere`   — o porte integral do validate-calamares.py
 //                             (parse de TODOS os .conf + a resolução das
@@ -192,14 +193,17 @@ pub fn rotulos_menu(texto: &str) -> Vec<String> {
     }
 }
 
-// ── INI: a lição E137 + o estrito do fuzzel.ini ──────────────────────────
+// ── INI: a lição E137 + o estrito do INI da casa ──────────────────────────
 
 /// Julga um INI no espírito do configparser: seções `[nome]`, `chave =
 /// valor` (ou `:`), comentários `#`/`;` de linha inteira, continuação por
-/// indentação — e a regra da casa: pelo menos UMA seção (o fuzzel.ini
-/// quebrado da E137 morreu de seção ausente). `estrito` rejeita seções e
+/// indentação — e a regra da casa: pelo menos UMA seção (o INI quebrado
+/// da E137 morreu de seção ausente). `estrito` rejeita seções e
 /// chaves duplicadas (o strict=True do juízo original); `exigidas` é o
-/// subconjunto obrigatório (main/colors/border do fuzzel).
+/// subconjunto obrigatório de SEÇÕES que o chamador contrata (o juiz é
+/// GENÉRICO: quem pede é quem diz quais seções são lei — o fuzzel de
+/// era que nasceu nesta lição morreu na F33; o contrato vive no INI
+/// do portal de tela agora).
 pub fn ini_confere(texto: &str, estrito: bool, exigidas: &[String]) -> bool {
     let mut secoes: BTreeSet<String> = BTreeSet::new();
     let mut chaves: BTreeSet<(String, String)> = BTreeSet::new();
@@ -718,7 +722,9 @@ pub fn resolve_exec(
     // F26 — O CRAFT-LOGOUT SAI DA LISTA: ele é o ENCERRAR ORDEIRO VIVO da
     // casa (1.0-108 etapa 2-d — o orquestrador cai primeiro, as
     // superfícies, os agentes e SÓ ENTÃO o labwc --exit); o fóssil de
-    // E143 era o MENU fuzzel craft-power (o binário morreu junto) — o
+    // E143 era o MENU DE SESSÃO craft-power (o binário morreu junto — o
+    // texto de era o chamava de "menu fuzzel"; o fuzzel aposentou na
+    // F33 e a história do fóssil segue contada SEM o nome de era) — o
     // wrapper ordeiro segue dono do "Encerrar sessão" do menu.xml
     const FOSSEIS: [&str; 10] = [
         "craft-drawer", "craft-bars", "craft-connect", "craft-menu",
@@ -1300,7 +1306,7 @@ mod tests {
     }
 
     #[test]
-    fn ini_confere_a_licao_e137_e_o_estrito_do_fuzzel() {
+    fn ini_confere_a_licao_e137_e_o_estrito_do_ini_da_casa() {
         let bom = "[main]\nfont=monospace\n[colors]\nbackground=000000\n";
         assert!(ini_confere(bom, false, &[]));
         assert!(ini_confere(bom, true, &[]));

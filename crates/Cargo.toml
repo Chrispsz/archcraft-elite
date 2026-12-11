@@ -29,11 +29,20 @@
 #     bluetooth dedicado no blueman, pill do jogo pelo bus e a
 #     sessão em janela de camada sem fuzzel; a mesma lei do degrau:
 #     o núcleo state.rs é std-only e testa sem GTK).
+#   craft-portal-chooser (F33 · 1.0-153) — O SELETOR NATIVO DO PORTAL
+#     DE TELA: o fuzzel de era sai da casa INTEIRA e o chooser_type=
+#     default do xdg-desktop-portal-wlr veste a pele Elite (linhas
+#     Monitor:/Window: na stdin, a linha ESCOLHIDA na stdout, exit 1
+#     no cancelar) com filtro instantâneo, setas de teclado e o botão
+#     de GRAVAÇÃO (gpu-screen-recorder) na MESMA janela do pedido;
+#     a mesma lei do degrau: o parser/argv/pidfile são std-only e
+#     testam sem GTK (a feature "gui" é a janela layer-shell).
 [workspace]
 resolver = "2"
 # 2.0 — a FUNDAÇÃO entra na família: elite-core (os contratos tipados,
 # o bus.sock e a folha mestra) e craft-dump-rs (a telemetria v2).
-members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools"]
+# F33 — o seletor do portal entra na família (a morte do fuzzel).
+members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools", "craft-portal-chooser"]
 
 [profile.release]
 lto = "fat"

@@ -177,7 +177,7 @@ do_instalar() {
     flog "instalar: '$ref' (busca por '$termo')"
     if flatpak install -y flathub "$ref" >/dev/null 2>&1; then
         flog "instalar: '$ref' OK"
-        avisa 'Flatpak instalado' "'$ref' — procure por ele no Aplicativos/fuzzel"
+        avisa 'Flatpak instalado' "'$ref' — procure por ele no Aplicativos/gaveta"
     else
         flog "instalar: '$ref' FALHOU (rc=$?)"
         avisa 'Flatpaks' "'$ref' não instalou — detalhe em ~/.cache/elite/flatpak.log"

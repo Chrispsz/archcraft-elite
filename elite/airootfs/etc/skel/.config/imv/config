@@ -1,0 +1,21 @@
+# Archcraft ELITE · imv — o visualizador de imagens da casa (F33 · 1.0-153)
+# ──────────────────────────────────────────────────────────────────────────────
+# Chaves conforme imv(1)/imv.config(5). O F33 veste o utilitário na
+# paleta Obsidiana da casa: o print do dono fotografou a janela NUA
+# (sem título, sem borda — a windowRule serverDecoration="yes" do
+# rc.xml veste a moldura) sobre um fundo de terminal que gritava; o
+# #11111b da paleta veste o chão da foto e a barra de status do rodapé
+# lê nome · dimensão · posição · zoom na fonte da casa.
+[options]
+# o chão escuro da paleta (o xadrez default da transparância gritava
+# sobre a mesa escura — a casa veste o #11111b do theme.css)
+background = 11111b
+# a BARRA DE STATUS no rodapé (o overlay do imv): a fonte da casa com
+# o texto claro legível, o formato lê o que a foto é e onde ela está
+overlay = true
+overlay_font = JetBrainsMono NF:14
+overlay_text = {basename} · {width}×{height} · {index}/{length} · {zoom}%
+# a foto inteira NA janela (o recorte de 'cropped' cortava a primeira
+# impressão de quem só quer VER a imagem — o 'full' veste a janela com
+# a foto inteira, o zoom manual continua na mão do dono)
+scaling_mode = full

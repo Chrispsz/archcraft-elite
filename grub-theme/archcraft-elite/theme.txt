@@ -1,0 +1,78 @@
+# Archcraft ELITE · GRUB2 theme (F33 · 1.0-153)
+# ──────────────────────────────────────────────────────────────────────────────
+# O BOOT VESTE A PALETA OBISDIANA DA CASA: base #11111b, seleção #1e1e2e,
+# acento #a855f7, acento forte #cba6f7, texto #cdd6f4, mudo #6c7086 — os
+# MESMOS tokens do theme.css das barras (o boot é a primeira tela da casa
+# e fala a mesma língua visual que o desktop).
+#
+# A FONTE: as linhas "font" abaixo nascem como "Elite N" — o instalador
+# da casa (elite-post-upgrade / elite-install-stage / o hook da
+# transação) gera o .pf2 LEGÍVEL via grub-mkfont a partir do TTF da casa
+# (JetBrainsMono NF de primeira, a escada DejaVu/Noto atrás) e REESCREVE
+# estas linhas com o NOME de família que o pf2 carrega dentro (a seção
+# NAME do formato PFF2) — o theme.txt VIVO nunca carrega um nome que o
+# seu pf2 não tem. Sem grub-mkfont no chão: o unicode.pf2 do próprio
+# pacote do grub veste o lugar (a escada nunca fica sem degrau).
+#
+# Os ASSETS: background.png (a mesa com a aurora do acento), os 9-slices
+# menu_box/selection/item (as caixas esticáveis do gfxmenu),
+# progress_bar/progress_highlight (a contagem regressiva) e os ícones de
+# classe em icons/ — tudo gerado pelo generate-assets.py (a receita
+# versionada junto com os binários).
+
+title-text: "ARCHCRAFT ELITE"
+title-font: "Elite 20"
+title-color: "#cba6f7"
+
+desktop-image: "background.png"
+
+terminal-font: "Elite 12"
+terminal-box: "menu_box_*.png"
+
++ boot_menu {
+    left = 25%
+    width = 50%
+    top = 26%
+    height = 42%
+
+    item_font = "Elite 16"
+    item_color = "#cdd6f4"
+    selected_item_color = "#11111b"
+
+    item_height = 42
+    item_padding = 6
+    item_spacing = 6
+    item_icon_space = 12
+    icon_width = 30
+    icon_height = 30
+
+    item_pixmap_style = "item_*.png"
+    selected_item_pixmap_style = "selection_*.png"
+    menu_pixmap_style = "menu_box_*.png"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 25%
+    width = 50%
+    top = 78%
+    height = 16
+
+    bar_style = "progress_bar_*.png"
+    highlight_style = "progress_highlight_*.png"
+
+    text = "@TIMEOUT@"
+    font = "Elite 12"
+    text_color = "#9399b2"
+}
+
++ label {
+    left = 25%
+    width = 50%
+    top = 82%
+    height = 20
+    text = "F1 ajuda - E editar - C linha de comando"
+    font = "Elite 12"
+    color = "#6c7086"
+    align = center
+}

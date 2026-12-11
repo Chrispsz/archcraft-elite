@@ -257,19 +257,53 @@ if command -v gsettings >/dev/null 2>&1; then
     _gs org.gnome.desktop.interface icon-theme Papirus-Dark
     _gs org.gnome.desktop.interface cursor-theme Bibata
     unset -f _gs
+    unset _gv
 fi
 
-# ── 11. A EXPORT DE FLATPAK DO USUÁRIO (F29 T4 → F31 · 1.0-151 — o cinto) ──
-# o environment(5) da casa agora veste o ~ LITERAL (o parser do labwc
-# EXPANDE tilde e $VAR — a prova do session.c; a F31 veste a linha
-# canônica na SESSÃO inteira). ESTE bloco segue como CINTO para o rig
-# com environment VELHO de era (literal, sem a export de usuário):
-# o sh expande o home de quem logou, a export sobrevive aos FILHOS
-# deste script E o dbus-update-activation-environment veste a chave
-# NO BUS da sessão (os apps dbus-ativados — portais, gatilhos de
-# .desktop — nascem com os galpões de ícone de flatpak --user na
-# mesa). Idempotente: a export já presente no valor NÃO é
-# re-prefixada (o case confere o caminho dentro do valor corrente).
+# ── 10b. v153 (F33) — O PLUGIN X11 DO BLUEMAN NÃO ACORDA MAIS ─────────────
+#      (o journal do boot Wayland fotografou o aviso de era em toda
+#      sessão: 'GameControllerWakelock: Only X11 platform is supported' —
+#      o plugin do blueman é exclusivo do X11 e a lista de plugins DEFAULT
+#      carrega ele no labwc; o rig com o blueman-applet de era (ou o
+#      manager sob demanda do W-S-b) paga o aviso em TODO arranque). A
+#      casa desarma o plugin na FONTE: o plugin-list do
+#      org.blueman.general perde o GameControllerWakelock QUANDO ele
+#      mora na lista — idempotente por natureza (a lista sem o plugin é
+#      a lei; o gsettings do dono sem o schema/bluez segue no-op honesto).
+#      A dose (elite-post-upgrade) veste o MESMO gesto nos homes vivos.
+if command -v gsettings >/dev/null 2>&1 \
+   && gsettings list-schemas 2>/dev/null | grep -q '^org\.blueman\.general$'; then
+    _bl="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+    case "$_bl" in
+        *GameControllerWakelock*)
+            _bl_novo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+                                                  -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+                                                  -e "s/'GameControllerWakelock'//")"
+            gsettings set org.blueman.general plugin-list "$_bl_novo" >/dev/null 2>&1 || true
+            ;;
+        *) : ;;
+    esac
+    unset _bl _bl_novo
+fi
+# END F33-BLOCO-10b
+
+# ── 11. A EXPORT DE FLATPAK DO USUÁRIO (F29 T4 → F31 → v153/F33 — O TIL ──
+#      LITERAL MORRE NO PRÓPRIO ARANQUE) a regra da v153: NENHUM arquivo
+#      environment(5) carrega `~` — o caminho de usuário é MATERIALIZADO
+#      ABSOLUTO no primeiro login que encontrar o galpão de flatpak --user.
+#      O skel nasce com a linha BASE (galpões de sistema, absolutos); ESTE
+#      bloco veste o retrato VIVO: o sh expande o $HOME de quem logou e
+#      REESCREVE a linha XDG_DATA_DIRS do environment DA CASA (marcador
+#      no cabeçalho) com o caminho absoluto na FRENTE (o app --user vence
+#      o --system) — o próximo arranque (e TODO filho do labwc: Launchpad,
+#      menus, keybinds) já lê o caminho EXPANDIDO sem depender do parser
+#      do labwc. A export NA SESSÃO segue como CINTO para o arranque
+#      corrente: o dbus-update-activation-environment veste a chave NO
+#      BUS da sessão (os apps dbus-ativados — portais, gatilhos de
+#      .desktop — nascem com os galpões de ícone na mesa). Idempotente
+#      por três portas: a linha já EXPANDIDA não casa de novo, a linha
+#      com `~` de era é reescrita no MESMO gesto e o arquivo do dono
+#      sem marcador da casa é INTOCÍVEL de lei.
 if [ -d "$HOME/.local/share/flatpak/exports/share" ]; then
     case ":${XDG_DATA_DIRS:-}:" in
         *":$HOME/.local/share/flatpak/exports/share:"*) : ;;
@@ -278,5 +312,27 @@ if [ -d "$HOME/.local/share/flatpak/exports/share" ]; then
                dbus-update-activation-environment --systemd XDG_DATA_DIRS >/dev/null 2>&1 || true
            fi ;;
     esac
+    # o environment(5) da casa veste o caminho ABSOLUTO (a materialização
+    # da v153: o skel não conhece o $HOME de quem nasce — o login escreve;
+    # o `~` de era da F31 e a linha BASE do skel novo materializam NO
+    # MESMO gesto — quem já veste o caminho não é tocado)
+    _envd="$HOME/.config/labwc/environment"
+    if [ -f "$_envd" ] && grep -q 'ambiente da sessão labwc' "$_envd" 2>/dev/null; then
+        case "$(sed -n 's/^XDG_DATA_DIRS=//p' "$_envd" 2>/dev/null | tail -1)" in
+            "$HOME/.local/share/flatpak/exports/share":*) : ;;   # já materializado
+            *)
+                _envtmp="$(mktemp "${_envd%/*}/.elite-env.XXXXXX" 2>/dev/null || true)"
+                if [ -n "$_envtmp" ]; then
+                    sed "s|^XDG_DATA_DIRS=.*|XDG_DATA_DIRS=$HOME/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share|" \
+                        "$_envd" >"$_envtmp" 2>/dev/null \
+                        && grep -q "^XDG_DATA_DIRS=$HOME/.local/share/flatpak/exports/share:" "$_envtmp" 2>/dev/null \
+                        && mv -f "$_envtmp" "$_envd" 2>/dev/null \
+                        || rm -f "$_envtmp" 2>/dev/null || true
+                fi
+                unset _envtmp
+                ;;
+        esac
+    fi
+    unset _envd
 fi
 # END F29-BLOCO-11

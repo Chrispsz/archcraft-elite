@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "craft-bar-rs"
-version = "1.0.151"
+version = "1.0.153"
 dependencies = [
  "craft-tools",
  "elite-core",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "craft-dock-rs"
-version = "1.0.152"
+version = "1.0.153"
 dependencies = [
  "craft-tools",
  "elite-core",
@@ -307,6 +307,17 @@ version = "2.0.0"
 dependencies = [
  "craft-tools",
  "elite-core",
+]
+
+[[package]]
+name = "craft-portal-chooser"
+version = "1.0.153"
+dependencies = [
+ "craft-tools",
+ "elite-core",
+ "gtk4",
+ "gtk4-layer-shell",
+ "libc",
 ]
 
 [[package]]

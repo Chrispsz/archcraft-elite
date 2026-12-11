@@ -173,6 +173,33 @@ for _fossil in 99-elite.conf 99-elite-net.conf 99-elite-ram.conf; do
     fi
 done
 unset _fossil
+# ── v153 (F33) — UM DONO POR CHAVE, A VIGÍLIA ENTRE OS DOIS CONFES ─────────
+#      (a forense pré-v153: o performance.conf VIVO carregava APENDIDAS as
+#      chaves do gaming — vm.max_map_count + kernel.unprivileged_userns_clone
+#      — idênticas às do 99-elite-gaming.conf; sem drift de VALOR, o juiz
+#      conf↔kernel de baixo nunca gritava e o duplo dono sobrevivia. A
+#      vigia cruza OS ARQUIVOS entre si: toda chave que o gaming
+#      reivindica SAI do performance NA PRIMEIRA transação que os veja
+#      — a dose cura, a transação confirma, o boot seguinte herda UM
+#      dono por chave).
+_v153_dedup=0
+if [ -r "$ELITE_SYSCTL_GAMING" ] && [ -r "$ELITE_SYSCTL" ]; then
+    for _v153_k in $(sed -n 's/^\([a-z][a-z0-9_.]*\)[[:space:]]*=.*/\1/p' "$ELITE_SYSCTL_GAMING" 2>/dev/null); do
+        if grep -q "^${_v153_k}[[:space:]]*=" "$ELITE_SYSCTL" 2>/dev/null; then
+            if [ "$_v153_dedup" = 0 ]; then
+                cp -p "$ELITE_SYSCTL" \
+                    "/etc/sysctl.d/99-elite-performance.conf.bak-elite-v153-$(date +%Y%m%d 2>/dev/null || echo dia)" 2>/dev/null || true
+            fi
+            sed -i "/^${_v153_k}[[:space:]]*=/d" "$ELITE_SYSCTL" 2>/dev/null \
+                && _v153_dedup=$((_v153_dedup + 1))
+        fi
+    done
+    unset _v153_k
+    if [ "$_v153_dedup" -gt 0 ]; then
+        tlog "sysctl v153: ${_v153_dedup} chave(s) duplicada(s) SAÍRAM do 99-elite-performance.conf (o dono é o 99-elite-gaming.conf — um dono por chave, a vigia entre os confes)"
+    fi
+fi
+unset _v153_dedup
 if [ -r "$ELITE_SYSCTL" ]; then
     drift=""
     while IFS= read -r line; do
@@ -1635,6 +1662,24 @@ if [ -f /etc/default/grub ] && grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/
     cp -p /etc/default/grub "/etc/default/grub.bak-f4-$(date +%s)" 2>/dev/null || true
     sed -i 's|^GRUB_BACKGROUND=|#GRUB_BACKGROUND=|' /etc/default/grub
     tlog "grub F4: GRUB_BACKGROUND comentado na transação (nenhum wallpaper declarado no boot — o elite-post-upgrade re-roda o mkconfig)"
+fi
+
+# ── 18e. v153/F33 — O TEMA DO BOOT NA TRANSAÇÃO (o hook é o gatilho da ────
+#       dose: quando a transação entrega o pacote com o tema da casa
+#       novo/renovado, o elite-grub-theme veste o trajeto inteiro — a
+#       cópia pro /boot pela stamp, as fontes .pf2 geradas no chão via
+#       grub-mkfont, os tokens GRUB_THEME/GRUB_GFXMODE no /etc/default/
+#       grub e o grub-mkconfig SÓ quando mudou (a lei E130 — a stamp do
+#       tema é o juiz: transação sem mudança de tema é no-op). O script
+#       é a SAÍDA 0 honesta em TODO chão sem GRUB (contêiner, live de
+#       fábrica) — a promessa é de boot, nunca de sessão.
+if [ -x /usr/local/bin/elite-grub-theme ] && [ -d /usr/share/grub/themes/archcraft-elite ]; then
+    _v153_gt_out="$(/usr/local/bin/elite-grub-theme 2>&1 || true)"
+    [ -n "$_v153_gt_out" ] \
+        && while IFS= read -r _v153_gt_l; do tlog "$_v153_gt_l"; done <<EOTGT
+$_v153_gt_out
+EOTGT
+    unset _v153_gt_out _v153_gt_l
 fi
 
 # ── 19. E194-b T2 — A LIMPEZA PÓS-ATUALIZAÇÃO EM SEGUNDO PLANO (a       ────

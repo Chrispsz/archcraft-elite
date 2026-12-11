@@ -6,6 +6,63 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-153 (F33 · A FORENSE DO PRE-v153 EM SEIS CURAS)**: o diagnóstico
+  da auditoria final entra no código com as seis falhas REAIS comprovadas
+  — **(1) O MENU QUE ABRE JANELAS**: a forense do print do dono provou
+  que o `Execute` do labwc NÃO corre por shell (`spawn_async_no_shell` →
+  `g_shell_parse_argv` + `execvp`): o `;` da F31 chegava COLADO no verbo
+  (`argv ['elite-daemon','overlays;','foot',…]`), o daemon recusava a
+  porta desconhecida e Atualizar/Limpeza/Snapshots/Telas/Monitor/Discos/
+  Auto-suspensão fechavam a gaveta sem abrir NADA — TODO `command` do
+  `menu.xml` veste o `sh -c 'fecho; exec utilitário'` provado do W-w (o
+  parser GLib entrega a string inteira como UM argv), a dose migra os
+  menus de era com backup + juiz xmllint + rollback e `reconfigure` na
+  sessão viva; **(2) O ARRASTE DA DOCK IN-PROCESS**: o `wl_data_device.
+  start_drag` do DragSource era DESCARTADO pelo labwc (Layer::Top sem
+  foco de seat, KeyboardMode::None, conflito com o GtkButton) — o gesto
+  vira `gtk4::GestureDrag` com LIMIAR DE 8px (o clique curto segue
+  clique, o direito segue menu), o alvo é julgado pela geometria PURA
+  (`alvo_do_arraste`), o feedback `.dragging`/`.drop-before`/
+  `.drop-after` veste na hora e o `drag_end` reordena por IDENTIDADE
+  com a persistência atômica de sempre (comentários + hint preservados);
+  **(3) O ÍCONE DA REDE + O PÓS-SONO**: o □ morre pela CANÔNICA — o
+  offline veste `network-offline-symbolic` na FRENTE em qualquer meio, o
+  render confia na CADEIA DE QUEDA do GTK (`use_fallback`: tema →
+  hicolor → Adwaita — o `has_icon` de era mentia sobre o render) e o
+  daemon RE-SONDA a rede no retorno da suspensão em +0/+1s/+3s/+6s
+  (`revalida_pos_sono` forçando a publicação) com a MARCA de pós-sono
+  (`ultimo-despertar`) que a barra vigia pelo `BusReq::CensoRede` — o
+  ícone cinza de sempre morre; **(4) A MOLDURA DO imv**: o visualizador
+  padrão nascia NULO (sem titlebar/borda/botões — o cliente Wayland que
+  não negocia xdg-decoration fica NU) — `serverDecoration="yes"` para
+  `imv*`/`swayimg*` no rc.xml + o config escuro da casa (`#11111b` e a
+  barra de status na fonte da casa); **(5) O ENTERRO DO FUZZEL + O
+  SELETOR NATIVO**: o launcher de digitação sai inteiro (packages.add,
+  skel, atalho `C-A-space`, CI, dump) e nasce o `craft-portal-chooser`
+  Rust+GTK4 — a pele Elite com filtro instantâneo, setas/Enter/Esc,
+  ícones reais e o botão de GRAVAR TELA/JANELA (`gpu-screen-recorder`
+  entra no depends) na mesma janela do `chooser_type=default` do
+  portal; **(6) O TEMA GRUB PRÓPRIO**: a saga termina com a paleta
+  Obsidiana EMBARCADA no pacote (`grub-theme/archcraft-elite` →
+  `/usr/share/grub/themes/`): caixa de menu centralizada com destaque
+  roxo `#a855f7`/`#1e1e2e`, ícones de sistema, barra de contagem
+  regressiva e a FONTE `.pf2` LEGÍVEL gerada via `grub-mkfont` no chão
+  de cada máquina (o nome real da família lido da seção NAME do pf2
+  veste o theme.txt) — o hook da transação, a dose e o stage do
+  instalador copiam pro `/boot`, vestem `GRUB_THEME` + `GRUB_GFXMODE=
+  1920x1080x32,auto` e o `grub-mkconfig` SÓ quando mudou (a lei E130).
+  **Os ajustes finais da auditoria v153**: UM DONO POR CHAVE sysctl
+  (a dedup da dose + a vigia entre os DOIS confes — o
+  `vm.max_map_count`/`unprivileged_userns_clone` moram SÓ no gaming da
+  F16), o TIL LITERAL morre nos `environment(5)` (o skel nasce com a
+  linha BASE absoluta e o LOGIN materializa o caminho de usuário; a
+  migração escreve o `$HOME` de cada usuário), a PARIDADE `/etc/skel`
+  (o skel de era cede o lugar aos mestres do pacote — marcador-gated,
+  com juiz e backup), o `GameControllerWakelock` X11 do blueman é
+  desarmado no boot Wayland (bloco 10b + dose), o typo `BATEMEM` morre
+  no `elite-resume-usb` e os `.bak-elite-*` residuais viram PÓ quando o
+  principal está íntegro no juiz. A suíte: contratos da frente 33 nas
+  duas porteiras + `cargo test`/`clippy -D warnings` limpos.
 - **1.0-152 (F32 · O DRAG-AND-DROP NATIVO DA DOCK)**: a reordenação dos
   pins fixados vira o DnD do TOOLKIT — `gtk4::DragSource` no pin de
   origem carregando o `did` no `ContentProvider` (a IDENTIDADE viaja

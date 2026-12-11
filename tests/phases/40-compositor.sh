@@ -118,31 +118,36 @@ file_has "rc.xml F31: a placement center do COMPOSITOR veste TODO toplevel (o Mo
 #    overlays` desce a gaveta E os menus de camada no mesmo instante).
 #    TODO Execute do root-menu/elite-sessao que abre JANELA carrega a
 #    porta ANTES do lance (o craft-apps/craft-shot são toggle/captura:
-#    porta NÃO leva — a gaveta ABRE, a captura segue o clique)
+#    porta NÃO leva — a gaveta ABRE, a captura segue o clique).
+#    v153/F33: a porta veste DENTRO do sh -c ('elite-daemon overlays
+#    >/dev/null 2>&1; exec …' — o parser do labwc NÃO é shell, o
+#    ponto-e-vírgula cru de era COLAVA no verbo)
 _menu_execs="$(grep -oE 'command="[^"]*"' "$MENU" | sed 's/^command="//; s/"$//' | grep -vE 'craft-apps|craft-shot' || true)"
 _sem_porta=0
 while IFS= read -r _cmd; do
     [ -n "$_cmd" ] || continue
     case "$_cmd" in
-        "elite-daemon overlays"*) ;;
+        "sh -c 'elite-daemon overlays"*) ;;
         *) _sem_porta=$((_sem_porta + 1)); echo "  SEM A PORTA: $_cmd" >&2 ;;
     esac
 done <<EOF2
 $_menu_execs
 EOF2
 if [ "$_sem_porta" -eq 0 ]; then
-    t_ok "menu.xml F31: TODO item que abre janela veste 'elite-daemon overlays' ANTES (a gaveta e os menus descem no mesmo gesto)"
+    t_ok "menu.xml v153: TODO item que abre janela veste o fecho universal DENTRO do sh -c (a gaveta e os menus descem no mesmo gesto — o parser do labwc recebe UM argv)"
 else
-    t_fail "menu.xml F31: o fecho universal nos Executes de janela" "$_sem_porta comando(s) sem a porta (o dono fica com a gaveta por cima da janela nova)"
+    t_fail "menu.xml v153: o fecho universal nos Executes de janela" "$_sem_porta comando(s) sem a porta (o dono fica com a gaveta por cima da janela nova)"
 fi
 unset _menu_execs _sem_porta _cmd
 
-# ── F31 — O ENVIRONMENT DA SESSÃO VESTE O ~ DO FLATPAK --USER (a cura do
-#    ícone quebrado do HytaleLauncher: o parser do labwc EXPANDE til e
-#    $VAR — src/config/session.c chama buf_expand_tilde; a F29-T4 jurava
-#    que não e o bloco do autostart NÃO vaza aos filhos do labwc)
-file_has "environment F31: a export de flatpak --user na FRENTE pelo ~ que o labwc EXPANDE (TODO app GTK vê os ícones)" "elite/airootfs/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=~/.local/share/flatpak/exports/share'
-file_has "autostart F31: o cinto da export de usuário propaga no BUS da sessão (dbus-update-activation-environment)" "elite/airootfs/etc/skel/.config/labwc/autostart" 'dbus-update-activation-environment --systemd XDG_DATA_DIRS'
+# ── F31 → v153/F33 — O TIL LITERAL MORRE NO environment(5) (a regra
+#    invulnerável: variáveis lidas diretamente pelo labwc recebem
+#    caminhos ABSOLUTOS já expandidos — a F31 apostou no buf_expand_tilde
+#    do parser; a v153 NÃO DEPENDE de parser nenhum: o skel nasce com a
+#    linha BASE absoluta e o LOGIN materializa o caminho de usuário)
+file_has "environment v153: a linha BASE absoluta no skel (galpões de sistema — ZERO til literal)" "elite/airootfs/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak/exports/share'
+file_hasnt "environment v153: o til literal NÃO mora no skel (a regra invulnerável da v153)" "elite/airootfs/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=~'
+file_has "autostart F31→v153: o cinto da export de usuário propaga no BUS da sessão (dbus-update-activation-environment)" "elite/airootfs/etc/skel/.config/labwc/autostart" 'dbus-update-activation-environment --systemd XDG_DATA_DIRS'
 
 # o contrato da sessão F26: o menu elite-sessao EXISTE no menu.xml (o
 # W-Escape tem alvo — a regressão F7 morta para sempre) e o rc aponta

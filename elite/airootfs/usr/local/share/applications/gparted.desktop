@@ -8,7 +8,7 @@
 # colocar a senha" — relato do dono 08/11, provado no dump 225119). O
 # upstream (em /usr/share/applications) segue lá, INTOCADO — este arquivo
 # é a MESMA desktop-id na frente do XDG_DATA_DIRS (/usr/local/share vem
-# PRIMEIRO no environment da sessão labwc), então dock, gaveta e fuzzel
+# PRIMEIRO no environment da sessão labwc), então dock e gaveta
 # resolvem gparted.desktop para AQUI, e o Exec roteia pelo LANÇADOR ÚNICO
 # da casa — E192 T1: craft-root-gui (o default de sessão autoriza o root
 # no XWayland pelo daemon; o elite-gparted de era era o remendo por app

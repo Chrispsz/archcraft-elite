@@ -644,19 +644,28 @@ jobs:
             chk $? "o bus.sock da sessão FALANDO (probe: BUS_SOCKET=${BS:-AUSENTE})" "elite-daemon vivo mas o bus.sock SEM resposta ao Hello (${BS:-AUSENTE}) — a dock e a barra ficam sem o fio (ver BARS| acima)"
             [ -n "$BE" ] && [ "$BE" -eq 0 ] 2>/dev/null
             chk $? "barras sem NENHUMA morte na sessão (BARS_EXITS=${BE:-?})" "barra(s) morreram ${BE:-?}× na sessão — crash/race/pin quebrado (exit code no BARS| acima)"
-            # v2.3.1 — MENUS: os 5 dropdowns da família craft-* (Sessão,
-            # Rede, Fixar, Idle, Logout) vivem no fuzzel e morriam calados
-            # (rig do dono: "os menus morreram"). O probe agora colhe
-            # binário + parse real do fuzzel.ini do usuário — config
-            # corrompida ou binário ausente = TODOS os menus mortos.
-            FB="$(sed 's/\x1b\[[0-9;]*m//g' serial-verify.log | grep -oE 'FUZZEL_BIN=[^ ]+' | head -1 | cut -d= -f2)"
-            FI="$(sed 's/\x1b\[[0-9;]*m//g' serial-verify.log | grep -oE 'FUZZEL_INI=[A-Za-z()]+' | head -1 | cut -d= -f2)"
-            [ -n "$FB" ] && [ "$FB" != "AUSENTE" ]
-            chk $? "menus VIVOS: fuzzel presente na sessão (FUZZEL_BIN=${FB:-?})" "PROBLEMA REAL: fuzzel AUSENTE — os 5 menus da família craft-* morrem calados"
-            # vazio = probe não reportou (regressão do probe); BAD* = INI inválido — ambos falham
-            if [ -z "$FI" ] || [ "${FI#BAD}" != "$FI" ]; then FI_BAD=1; else FI_BAD=0; fi
-            [ "$FI_BAD" -eq 0 ]
-            chk $? "menus VIVOS: fuzzel.ini parseia como INI válido (FUZZEL_INI=${FI:-?})" "PROBLEMA REAL: fuzzel.ini INVÁLIDO/ausente no probe (${FI:-?}) — todos os menus morrem antes de desenhar (classe 'os menus morreram')"
+            # F33 (1.0-153) — OS MENUS DA CASA são a GAVETA + O SELETOR
+            # DO PORTAL (o fuzzel morreu com a frente 33 — o gate troca o
+            # binário de era pela família VIVA): o nwg-drawer é a gaveta
+            # do W-f, o craft-portal-chooser é o seletor nativo do portal
+            # de tela e a CONF do portal é o contrato que aponta o
+            # chooser_cmd pro binário da casa — sem o TRIO completo o
+            # pedido de compartilhamento cai no seletor CRU "Select a
+            # source to share:" de fábrica e a classe 'os menus morreram'
+            # renasce calada.
+            DB="$(sed 's/\x1b\[[0-9;]*m//g' serial-verify.log | grep -oE 'DRAWER_BIN=[^ ]+' | head -1 | cut -d= -f2)"
+            PC="$(sed 's/\x1b\[[0-9;]*m//g' serial-verify.log | grep -oE 'PORTAL_CHOOSER_BIN=[^ ]+' | head -1 | cut -d= -f2)"
+            PF="$(sed 's/\x1b\[[0-9;]*m//g' serial-verify.log | grep -oE 'PORTAL_CHOOSER_CONF=[A-Za-z]+' | head -1 | cut -d= -f2)"
+            [ -n "$DB" ] && [ "$DB" != "AUSENTE" ]
+            chk $? "menus VIVOS: a gaveta nwg-drawer presente na sessão (DRAWER_BIN=${DB:-?})" "PROBLEMA REAL: nwg-drawer AUSENTE — a gaveta do W-f morre na cara do dono (classe 'os menus morreram')"
+            [ -n "$PC" ] && [ "$PC" != "AUSENTE" ]
+            chk $? "seletor do portal VIVO: craft-portal-chooser presente na sessão (PORTAL_CHOOSER_BIN=${PC:-?})" "PROBLEMA REAL: craft-portal-chooser AUSENTE — o pedido de tela cai no seletor CRU de fábrica (PORTAL_CHOOSER_BIN=${PC:-?})"
+            # vazio = probe não reportou (regressão do probe); BAD* =
+            # conf sem o chooser_cmd; AUSENTE = sem conf no skel — os
+            # TRÊS falham o gate (a conf é o CONTRATO da frente)
+            if [ -z "$PF" ] || [ "${PF#BAD}" != "$PF" ] || [ "$PF" = "AUSENTE" ]; then PF_BAD=1; else PF_BAD=0; fi
+            [ "$PF_BAD" -eq 0 ]
+            chk $? "portal apontado pro seletor da casa (PORTAL_CHOOSER_CONF=${PF:-?})" "PROBLEMA REAL: conf do portal sem o chooser_cmd=craft-portal-chooser (${PF:-?}) — o pedido de tela ignora o seletor nativo (classe 'seletor cru de fábrica')"
           else
             # v2.1 — FIM DO VERDE-FAKE: com KVM disponível (o runner tem,
             # confirmado nos logs), a sessão gráfica TEM que subir e o

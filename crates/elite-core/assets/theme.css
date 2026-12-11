@@ -654,3 +654,80 @@
  * #pickwin: a scrolledwindow opaca SEM raio cobria o canto vivo do
  * 14px do pai — o 13px é o 14px MENOS a borda de 1px) */
 #prefswin scrolledwindow { background: @elite-bg; border-radius: 13px; }
+
+/* ── F33 (1.0-153) · craft-portal-chooser — O CARD DO SELETOR DO PORTAL ──
+ * O seletor NATIVO do xdg-desktop-portal-wlr (o fuzzel de era saiu da
+ * casa inteira): a janela layer-shell Overlay CENTRALIZADA que veste
+ * o pedido de compartilhamento — a MESMA gramática de card dos
+ * seletores da casa (#pickwin: base sólida #11111b, aresta FORTE
+ * @elite-border-strong e o raio da frente), a busca com o fundo do
+ * grafite, as linhas da lista com o hover de UM degrau (R3 — o hover
+ * sobe UM degrau, NUNCA claro) e o destaque .selecionado das setas
+ * com o acento INVERTIDO da escola libadwaita (o acento suave com o
+ * texto escuro da base — R4 de sempre). Os botões de AÇÃO do rodapé
+ * (Gravar Tela / Gravar Janela / Parar gravação) são o gesto do
+ * dono: transparentes no repouso, UM degrau no hover, o acento na
+ * ativação — e o rótulo de estado é o texto DIM da casa.
+ * R1 segue VIVO: nenhum hex/rgba literal aqui — só @elite-* consome. */
+#portalwin {
+  background: @elite-base;
+  border: 1px solid @elite-border-strong;
+  border-radius: 12px;
+}
+#portalwin box { color: @elite-text; }
+/* a busca no grafite da casa (o MESMO fundo do #pickwin entry — o
+ * campo é a superfície ELEVADA do card, nunca um buraco branco) */
+#portalwin entry {
+  background: @elite-surface;
+  color: @elite-text;
+  border-radius: 8px;
+}
+/* a lista das fontes: a obsidiana viva com o canto ACOMPANHANDO o
+ * card (F23 — o 11px é o 12px do pai MENOS a borda de 1px; o bloco
+ * quadrado interno morre dentro do card) */
+#portalwin scrolledwindow { background: @elite-bg; border-radius: 11px; }
+#portalwin list { background: @elite-bg; border-radius: 11px; }
+/* a LINHA da fonte (a gramática do pick 1.0-110 T5: o ROW é o único
+ * que pinta — o botão de dentro fica TRANSPARENTE em todo estado) */
+#portalwin list row { border-radius: 8px; color: @elite-text; }
+#portalwin list row button {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+}
+/* o hover de UM degrau com o texto CLARO (R3 — fundo ÚNICO uniforme
+ * com o texto #f8fafc de alto contraste, o texto NUNCA muda de cor) */
+#portalwin list row:hover { background: @elite-surface; }
+#portalwin list row:hover button,
+#portalwin list row:hover label { color: @elite-text-bright; }
+/* o SELECIONADO das setas (o acento INVERTIDO da escola libadwaita
+ * — o acento suave com o texto escuro da base, R4 de sempre; o
+ * .selecionado da casa é o destaque do teclado, nunca do acaso) */
+#portalwin list row.selecionado { background: @elite-accent-strong; }
+#portalwin list row.selecionado button,
+#portalwin list row.selecionado label {
+  color: @elite-base;
+  font-weight: 700;
+}
+/* o rodapé de ação: o separador na aresta sutil, os botões do gesto
+ * (transparentes no repouso, UM degrau no hover, a superfície forte
+ * no ativo — a MESMA escada E106 dos botões da casa) e o rótulo de
+ * estado no DIM (a gravação em curso é INFORMAÇÃO, não grito) */
+#portalwin separator { background: @elite-border; }
+#portalwin button.acoes {
+  background: transparent;
+  color: @elite-text;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-weight: 600;
+}
+#portalwin button.acoes:hover { background: @elite-surface; }
+#portalwin button.acoes:active { background: @elite-surface-strong; }
+#portalwin label.estado { color: @elite-text-dim; }
+/* R5 — o foco VISÍVEL em toda superfície interativa da janela (o
+ * anel do acento suave no campo de busca e nos botões de ação) */
+#portalwin entry:focus,
+#portalwin button.acoes:focus {
+  outline: 2px solid @elite-accent-strong;
+  outline-offset: -2px;
+}

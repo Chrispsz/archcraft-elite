@@ -1320,7 +1320,7 @@ const FAMILIA_FULL: &[&str] = &[
     "craft-display",
     "craft-shot",
     "brave",
-    "fuzzel",
+    "craft-portal-chooser",
 ];
 
 /// As configs ativas que viajam no papel (whitelist — nada além entra).
@@ -1357,7 +1357,11 @@ fn modo_full() {
     say("═ 1. IDENTIDADE & VERSÃO ═");
     say(&format!("kernel: {}", std::fs::read_to_string("/proc/version").unwrap_or_default().trim()));
     // E200 F2 — o censo veste a pilha nativa (o connman aposentou: iwd + networkd + resolved)
-    for pkg in ["elite-system", "labwc", "fuzzel", "swaync", "pipewire", "wireplumber", "bluez", "iwd"] {
+    // F33 — o fuzzel SAIU do censo com a morte do launcher (o seletor do
+    // portal que o substitui é BINÁRIO DA CASA: o craft-portal-chooser
+    // entra na família de processos de cima; o pacote fuzzel não existe
+    // mais para o censo dos REPOS perguntar)
+    for pkg in ["elite-system", "labwc", "swaync", "pipewire", "wireplumber", "bluez", "iwd"] {
         if let Some(v) = colhe(&["pacman", "-Q", pkg]) {
             say(&format!("pacote: {}", v.trim()));
         }

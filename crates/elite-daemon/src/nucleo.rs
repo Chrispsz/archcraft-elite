@@ -212,6 +212,27 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                         crate::audio::republica_estado();
                         ok
                     }
+                    // F33 (1.0-153) — O CENSO DA REDE PEDIDO PELO FIO (a
+                    // barra viu a marca de pós-despertar do daemon e
+                    // PERGUNTA: o acordar do sono não gera
+                    // PropertiesChanged no iwd/networkd quando a visão do
+                    // link atravessou o sono inalterada — o ícone da
+                    // barra ficava CINZENTO com o fio de pé). O daemon é
+                    // o ÚNICO ouvidor de rede da casa (E200 F2: a barra
+                    // pede, o daemon sonda e publica); a conexão de
+                    // system bus é FRESCA do giro (a convenção dos
+                    // verbos de rede da casa) e o revalida_pos_sono veste
+                    // o censo + a publicação INCONDICIONAL — o quadro
+                    // Network novo acende o ícone no mesmo instante
+                    BusReq::CensoRede => {
+                        match zbus::blocking::Connection::system() {
+                            Ok(c) => {
+                                crate::network::revalida_pos_sono(&c);
+                                true
+                            }
+                            Err(_) => false,
+                        }
+                    }
                     BusReq::Workspace { to } => crate::workspace::pula(to),
                     // F31 — O FECHO UNIVERSAL DOS OVERLAYS (a lição do
                     // dump-150: o item do menu.xml abria a janela nova com

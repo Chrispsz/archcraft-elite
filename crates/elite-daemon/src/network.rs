@@ -200,6 +200,31 @@ fn censo(c: &zbus::blocking::Connection) -> Option<NetworkState> {
     Some(julga_links(&links, wifi.as_ref()))
 }
 
+/// F33 (1.0-153) — A REVALIDAÇÃO PÓS-SONO (a cura do ícone CINZENTO do
+/// despertar: depois do suspend/resume o PropertiesChanged do iwd/
+/// networkd pode NÃO disparar — o networkd atravessou o sono com a
+/// visão do link INALTERADA, o fio cabeado está de pé mas NINGUÉM
+/// republica, e a barra segue com o Offline pré-sono no assento). A
+/// revalidação força o CENSO + a PUBLICAÇÃO INCONDICIONAL (a
+/// idempotência calada é da ESCUTA de `ouve` — aqui QUEM manda é o
+/// despertar: o quadro viaja MESMO igual, a barra ressincroniza o
+/// assento na hora). Cada chamador abre a PRÓPRIA conexão de system
+/// bus (a convenção dos fios de rede da casa — nada de conexão
+/// atravessando o sono de ninguém).
+pub fn revalida_pos_sono(c: &zbus::blocking::Connection) {
+    if let Some(st) = censo(c) {
+        eprintln!(
+            "elite-daemon: rede revalidada pós-sono ({} — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)",
+            match st.kind {
+                NetworkKind::Cabo => "cabo vivo",
+                NetworkKind::Wifi => "Wi-Fi vivo",
+                NetworkKind::Offline => "offline",
+            }
+        );
+        publica(st);
+    }
+}
+
 /// OS LINKS do systemd-networkd: ListLinks (a(iso) — ifindex · ifname ·
 /// path) + DescribeLink(ifindex) → JSON (Name · OperationalState ·
 /// Addresses[Family==2] = o IPv4 do tooltip). Err = networkd ausente no

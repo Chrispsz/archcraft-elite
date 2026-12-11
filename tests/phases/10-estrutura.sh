@@ -9,7 +9,7 @@ echo "  ── FASE 1 · ESTRUTURA — o workspace crates/ e a casa ──"
 for crate in elite-core elite-daemon craft-dock-rs craft-bar-rs craft-dump-rs craft-tools; do
     file_exists "workspace: crates/$crate mora na casa" "crates/$crate/Cargo.toml"
 done
-file_has "workspace E194: os 6 membros no Cargo.toml (2.0: as ferramentas nativas — o craft-prefs SAIU na E194 T8, a dose sem janela duplicada)" "crates/Cargo.toml" 'members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools"]'
+file_has "workspace E194→v153: os 7 membros no Cargo.toml (2.0: as ferramentas nativas — o craft-prefs SAIU na E194 T8; F33: o craft-portal-chooser entra)" "crates/Cargo.toml" 'members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools", "craft-portal-chooser"]'
 file_exists "elite-core: os contratos tipados + IPC + persistência" "crates/elite-core/src/lib.rs"
 file_exists "elite-core: o protocolo do bus.sock" "crates/elite-core/src/ipc.rs"
 file_exists "elite-core: a persistência atômica" "crates/elite-core/src/persist.rs"
@@ -53,7 +53,7 @@ file_exists "units F29: a unit .path do afinador na /usr/lib (o inotify dos galp
 file_exists "units F29: a unit .service do afinador na /usr/lib (a passada idempotente)" "elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.service"
 file_exists "units F29: o enable GLOBAL pelo default.target.wants da /usr/lib (todo userd sobe sozinho)" "elite/airootfs/usr/lib/systemd/user/default.target.wants/elite-flatpak-tuner.path"
 # a família RUST OBRIGATÓRIA no molde (a fundação 2.0 no pacote):
-file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs; do'
+file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar + o seletor do portal da F33)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser; do'
 file_has "mold: a telemetria v2 compila (craft-dump-rs)" ".ci/build.sh" '-p craft-dump-rs'
 file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-p craft-tools'
 # 1.0-107.2 — O ELO CRAFT-DOCTOR (o diagnóstico em 1 comando: o MESMO
@@ -114,7 +114,9 @@ for _u in \
     elite/airootfs/etc/systemd/user.conf.d/50-elite-nofile.conf \
     elite/airootfs/etc/skel/.config/labwc/rc.xml \
     elite/airootfs/etc/skel/.config/labwc/menu.xml \
-    elite/airootfs/etc/skel/.config/fuzzel/fuzzel.ini; do
+    elite/airootfs/etc/skel/.config/labwc/environment \
+    elite/airootfs/etc/skel/.config/imv/config \
+    elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config; do
     [ "$(_modo_index "$_u")" = "100644" ] || _unidades_x="$_unidades_x $_u"
 done
 if [ -z "$_unidades_x" ]; then
@@ -124,10 +126,11 @@ else
 fi
 unset _unidades_x _u
 if [ "$(_modo_index elite/airootfs/usr/local/bin/elite-power)" = "100755" ] \
-    && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-post-upgrade)" = "100755" ]; then
-    t_ok "index F30: os bins de shell da casa nascem 100755 no git (o bit executável viaja — a lição E54.1)"
+    && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-post-upgrade)" = "100755" ] \
+    && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-grub-theme)" = "100755" ]; then
+    t_ok "index F30→v153: os bins de shell da casa nascem 100755 no git (o bit executável viaja — a lição E54.1; F33: o elite-grub-theme entra na fila)"
 else
-    t_fail "index F30: os bins de shell nascem 100755 no git" "elite-power/elite-post-upgrade perderam o bit no index"
+    t_fail "index F30: os bins de shell nascem 100755 no git" "elite-power/elite-post-upgrade/elite-grub-theme perderam o bit no index"
 fi
 unset -f _modo_index
 

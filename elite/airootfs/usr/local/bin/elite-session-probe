@@ -191,42 +191,38 @@ say "TOPBAR_COUNT=$tb_count"
 say "TOPBAR_LIST=$tb_list"
 say "LABWC_VER=$(labwc --version 2>/dev/null | head -1)"
 
-# ── v2.3.1 — MENUS: a família craft-* (Sessão/Rede/Fixar/Idle/Logout) ────
-# vive no fuzzel e morria CALADA (a denúncia do rig na v2.1.1: "os menus
-# morreram e não funcionam" — o stderr ia pro /dev/null). Evidência que o
-# probe consegue colher sem abrir janela nenhuma:
-#   FUZZEL_BIN/FUZZEL_VER — binário presente e executável;
-#   FUZZEL_INI           — o fuzzel.ini DO USUÁRIO parseado de verdade
-#                          (juiz estrito; seção principal+cores é
-#                          contrato — config corrompida = todos os 5 menus
-#                          mortos antes de desenhar);
-#   MENUS|/DOCK|         — caudas dos logs de runtime (vazio = nada
-#                          falhou; falha de menu agora É logada).
-say "FUZZEL_BIN=$(command -v fuzzel 2>/dev/null || echo AUSENTE)"
-say "FUZZEL_VER=$(fuzzel --version 2>/dev/null | head -1)"
-ini_ok="skip"
-# 1.0-103 — o configparser python morre; o JUIZ DE CASA veste o estrito
-# (seções main/colors/border — o contrato dos 5 menus do fuzzel)
-if command -v craft-audit >/dev/null 2>&1; then
-    for f in /root/.config/fuzzel/fuzzel.ini /home/*/.config/fuzzel/fuzzel.ini; do
-        [ -f "$f" ] || continue
-        if craft-audit ini --estrito --secoes main,colors,border "$f" >/dev/null 2>&1; then
-            ini_ok="OK"
-        else
-            ini_ok="BAD($f)"
-        fi
-        break
-    done
+# ── F33 (1.0-153) — O SELETOR DO PORTAL DE TELA: o fuzzel morreu com a ────
+# frente 33 e o chooser_type=default do xdg-desktop-portal-wlr veste o
+# craft-portal-chooser NATIVO — o app que pede compartilhamento (OBS,
+# navegador, Flatpak) abre O SELETOR DA CASA com pele, filtro e o botão
+# de gravação. Evidência que o probe colhe sem abrir janela nenhuma:
+#   PORTAL_CHOOSER_BIN  — o binário presente e executável (ausente =
+#                          o portal cai no seletor CRU "Select a source
+#                          to share:" de fábrica — a ferida que a F33
+#                          curou, agora visível no papel se voltar);
+#   PORTAL_CHOOSER_CONF  — o config DO SKEL parseado de verdade: o
+#                          /etc/skel/.config/xdg-desktop-portal-wlr/
+#                          config com chooser_cmd=craft-portal-chooser
+#                          (sem isso o portal não sabe do seletor e a
+#                          conf é o CONTRATO da frente);
+#   DRAWER_OPEN          — a gaveta aberta AGORA com pid E argv (a
+#                          lente de era segue viva — E98).
+say "PORTAL_CHOOSER_BIN=$(command -v craft-portal-chooser 2>/dev/null || echo AUSENTE)"
+portal_conf="AUSENTE"
+if [ -f /etc/skel/.config/xdg-desktop-portal-wlr/config ]; then
+    if grep -q 'chooser_cmd=craft-portal-chooser' /etc/skel/.config/xdg-desktop-portal-wlr/config 2>/dev/null; then
+        portal_conf="OK"
+    else
+        portal_conf="BAD(/etc/skel/.config/xdg-desktop-portal-wlr/config sem o chooser_cmd)"
+    fi
 fi
-say "FUZZEL_INI=$ini_ok"
-# v2.2 (E98 — A LENTE DA GAVETA): o relato do dono ('menu de aplicativos
-# em primeiro plano que não fecha') chegou SEM réu no papel — a gaveta é
-# layer-shell com keyboard-exclusivo (nunca vira toplevel da dock; o ps da
-# seção 3 do dump não a filtrava). A lente: quem está aberto AGORA, com
-# pid E argv — a gaveta presa aparece aqui lavada no próximo dump, e o
-# fuzzel órfão idem (o torch do veredito acende no papel, não no palpite).
+say "PORTAL_CHOOSER_CONF=$portal_conf"
+# F33 — A GAVETA é a família REAL dos menus da casa (o fuzzel de era
+# morreu; o W-f/craft-apps vivem no nwg-drawer): o BIN no papel é o
+# que o gate consome (ausente = a gaveta da sessão morreria na cara
+# do dono — a mesma gramática do PORTAL_CHOOSER_BIN)
+say "DRAWER_BIN=$(command -v nwg-drawer 2>/dev/null || echo AUSENTE)"
 say "DRAWER_OPEN=$(pgrep -ax nwg-drawer 2>/dev/null || true)"
-say "FUZZEL_OPEN=$(pgrep -ax fuzzel 2>/dev/null || true)"
 for f in /root/.cache/elite/menus.log /home/*/.cache/elite/menus.log; do
     [ -f "$f" ] || continue
     tail -8 "$f" 2>/dev/null | while IFS= read -r line; do

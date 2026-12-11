@@ -371,51 +371,69 @@ else
     fi
 fi
 
-# F28-c (1.0-148) — O TEMA GRUB VOLTA AO PADRÃO DO ARCHCRAFT (a ordem
-#      da missão 1.0-148: o tema CUSTOMIZADO da Elite morre — o
-#      theme.txt da casa NÃO viaja mais no pacote, NÃO se planta no
-#      alvo e o castelo de era é ceifado; quem veste é o TEMA PADRÃO
-#      do Archcraft quando presente no disco do alvo, senão a linha
-#      GRUB_THEME fica COMENTADA de forma limpa — o menu de FÁBRICA do
-#      GRUB segue bootando bonito). Idempotente de sempre: o grep
-#      antes de qualquer sed; o stage roda ANTES do grubcfg do
-#      calamares — o primeiro boot já veste o tema de fábrica.
+# F28-c (1.0-148) → v153 (F33) — O TEMA DO BOOT É DA CASA: a paleta
+#      Obsidiana veste o GRUB do ALVO (a saga termina aqui: o pacote
+#      carrega /usr/share/grub/themes/archcraft-elite — o stage copia
+#      para o /boot do alvo, veste a linha GRUB_THEME e gera a FONTE
+#      .pf2 legível no chão do alvo via arch-chroot + grub-mkfont; sem
+#      grub-mkfont alcançável a fonte nasce na primeira dose — o tema
+#      segue legível pela fonte de queda do próprio GRUB).
 # (a) O CASTELO DE ERA DA ELITE SAI DO ALVO (fósseis de instalações
 #     anteriores à 1.0-148)
 for _f28_castelo in "${ROOT}/boot/grub/themes/elite" "${ROOT}/usr/share/grub/themes/elite"; do
     if [ -d "$_f28_castelo" ]; then
         rm -rf "$_f28_castelo" 2>/dev/null || true
-        echo "ELITE: F28 — castelo de tema Elite removido de $_f28_castelo (o GRUB volta ao tema padrão do Archcraft)"
+        echo "ELITE: F28 — castelo de tema Elite removido de $_f28_castelo (o tema da casa veste)"
     fi
 done
 unset _f28_castelo
-# (b) O GRUB_THEME DA CASA: restaurado para o archcraft quando existe,
-#     senão comentado LIMPO (a linha viva de era apontava para o tema
-#     elite que (a) acabou de ceifar — um GRUB_THEME morto é pior que
-#     nenhum: o menu cai no fallback sem voz)
-_g28_df="${ROOT}/etc/default/grub"
-_g28_tema_archcraft=""
-for _g28_cand in "${ROOT}/usr/share/grub/themes/archcraft/theme.txt" \
-                  "${ROOT}/boot/grub/themes/archcraft/theme.txt"; do
-    [ -f "$_g28_cand" ] && { _g28_tema_archcraft="${_g28_cand#${ROOT}}"; break; }
-done
-unset _g28_cand
-if grep -q '^GRUB_THEME=' "$_g28_df" 2>/dev/null; then
-    _g28_viva="$(grep '^GRUB_THEME=' "$_g28_df" | head -n 1)"
-    _g28_aponta_elite=0
-    case "$_g28_viva" in *themes/elite*) _g28_aponta_elite=1 ;; esac
-    _g28_alvo_tema="$(printf '%s\n' "$_g28_viva" | sed 's|^GRUB_THEME=||; s|"||g')"
-    if [ "$_g28_aponta_elite" = 1 ] || [ ! -f "${ROOT}${_g28_alvo_tema}" ]; then
-        if [ -n "$_g28_tema_archcraft" ]; then
-            sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"${_g28_tema_archcraft}\"|" "$_g28_df" 2>/dev/null || true
-            echo "ELITE: F28 — GRUB_THEME restaurado para o tema padrão do Archcraft (${_g28_tema_archcraft})"
-        else
-            sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' "$_g28_df" 2>/dev/null || true
-            echo "ELITE: F28 — GRUB_THEME comentado limpo (tema Elite de era sem substituto no disco — o menu de fábrica do GRUB segue)"
+# (b) v153/F33 — O TEMA DA CASA NO ALVO (cópia + linha + fontes)
+_g33_df="${ROOT}/etc/default/grub"
+if [ -d "${ROOT}/usr/share/grub/themes/archcraft-elite" ]; then
+    if mkdir -p "${ROOT}/boot/grub/themes" 2>/dev/null \
+        && cp -a "${ROOT}/usr/share/grub/themes/archcraft-elite" \
+                 "${ROOT}/boot/grub/themes/" 2>/dev/null; then
+        echo "ELITE: v153 — o tema archcraft-elite copiado para o /boot do alvo (a paleta Obsidiana veste o boot)"
+    fi
+    # a FONTE .pf2 no chão do alvo (a escada de sempre: a família da
+    # casa de primeira, DejaVu/Noto atrás, o unicode.pf2 de queda)
+    for _g33_tam in 12 16 20; do
+        [ -s "${ROOT}/boot/grub/themes/archcraft-elite/fonts/Elite-${_g33_tam}.pf2" ] && continue
+        _g33_ttf=""
+        for _g33_cand in "${ROOT}/usr/share/fonts/"*/JetBrainsMonoNF-Regular.ttf \
+                          "${ROOT}/usr/share/fonts/"*/*/JetBrainsMonoNF-Regular.ttf \
+                          "${ROOT}/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" \
+                          "${ROOT}/usr/share/fonts/"*/DejaVuSans.ttf; do
+            [ -r "$_g33_cand" ] && _g33_ttf="$_g33_cand" && break
+        done
+        if [ -n "$_g33_ttf" ]; then
+            arch-chroot "$ROOT" grub-mkfont -o "/boot/grub/themes/archcraft-elite/fonts/Elite-${_g33_tam}.pf2" \
+                --size="$_g33_tam" "${_g33_ttf#${ROOT}}" >/dev/null 2>&1 || true
         fi
+        # a QUEDA: o unicode.pf2 do próprio grub do alvo (só no /boot —
+        # o /usr/share é território do pacman e segue pristino)
+        if [ ! -s "${ROOT}/boot/grub/themes/archcraft-elite/fonts/Elite-${_g33_tam}.pf2" ] \
+            && [ -s "${ROOT}/usr/share/grub/unicode.pf2" ]; then
+            cp -p "${ROOT}/usr/share/grub/unicode.pf2" \
+                "${ROOT}/boot/grub/themes/archcraft-elite/fonts/Elite-${_g33_tam}.pf2" 2>/dev/null || true
+        fi
+    done
+    unset _g33_tam _g33_ttf _g33_cand
+    # a LINHA GRUB_THEME veste o tema da casa (a régua de sempre: linha
+    # viva apontando tema VÁLIDO de outro dono é domínio dele — aqui só
+    # a linha AUSENTE nasce e a linha de era do archcraft-grub-theme
+    # de F31/elite de F4 veste a casa)
+    _g33_mestre="/boot/grub/themes/archcraft-elite/theme.txt"
+    if ! grep -q '^GRUB_THEME=' "$_g33_df" 2>/dev/null; then
+        printf '\n# F33 (1.0-153) — o tema do boot da casa (a paleta Obsidiana no GRUB)\nGRUB_THEME="%s"\n' \
+            "$_g33_mestre" >>"$_g33_df" 2>/dev/null \
+            && echo "ELITE: v153 — GRUB_THEME nasceu no alvo (${_g33_mestre})"
+    elif grep -qE '^GRUB_THEME="[^"]*themes/(archcraft|elite)/' "$_g33_df" 2>/dev/null; then
+        sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"${_g33_mestre}\"|" "$_g33_df" 2>/dev/null \
+            && echo "ELITE: v153 — GRUB_THEME do alvo veste o tema da casa (${_g33_mestre})"
     fi
 fi
-unset _g28_df _g28_tema_archcraft _g28_viva _g28_aponta_elite _g28_alvo_tema
+unset _g33_df
 # (c) os gráficos de boot seguem os de sempre (resolução fixa e payload
 #     keep — nada de tema, só o modo do menu)
 for _g7k in 'GRUB_GFXMODE=1920x1080x32,auto' \

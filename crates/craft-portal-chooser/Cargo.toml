@@ -1,0 +1,57 @@
+# ELITE · craft-portal-chooser (F33) — O SELETOR NATIVO DO PORTAL DE TELA.
+# O xdg-desktop-portal-wlr cai no SELETOR CRU de fábrica quando não há
+# chooser configurado (a janela "Select a source to share:" — o fuzzel
+# de era cobria o buraco com a gramática dmenu dele). F33 aposenta o
+# fuzzel da casa INTEIRA e o substituto nasce AQUI: um binário Rust
+# GTK4 + layer-shell que fala o protocolo chooser_type=default do
+# portal (linhas Monitor:/Window: na stdin, a linha ESCOLHIDA na
+# stdout, exit 1 no cancelar) com a pele mestra da casa, filtro
+# instantâneo, setas de teclado e o botão de GRAVAÇÃO (gpu-screen-
+# recorder) na MESMA janela do seletor.
+#
+# A ARQUITETURA DO SANDBOX (a lei do degrau da casa): a lógica PURA
+# (parser da stdin do portal, o filtro, o argv do gravador, o
+# pidfile, a pasta de gravação) é std-only e compila/testa em
+# QUALQUER lugar; a camada de UI (ui.rs) depende de gtk4 +
+# gtk4-layer-shell e só compila onde há GTK dev — por isso vive
+# atrás da feature "gui" (o MESMO desenho do craft-dock-rs):
+#   · `cargo test  --no-default-features` → os testes da casa;
+#   · `cargo build --release` (com gui)  → o binário de verdade (CI
+#     com pkg-config gtk4 — o makedepends do PKGBUILD).
+[package]
+name = "craft-portal-chooser"
+# F33 (1.0-153) — o carimbo da frente: o seletor nativo do portal.
+version = "1.0.153"
+edition = "2021"
+description = "ELITE · o seletor nativo do portal de tela (chooser_type=default do xdg-desktop-portal-wlr) com gravação integrada (gpu-screen-recorder)"
+license = "GPL-3.0"
+
+[features]
+# default = gui: o binário completo. Sem a feature, o main compila com
+# uma mensagem HONESTA e exit 1 (nunca um seletor fantasma silencioso —
+# a MESMA lei do craft-dock-rs).
+default = ["gui"]
+# a GUI carrega o layer-shell da janela centralizada, o libc do
+# SIGINT que colhe o gpu-screen-recorder e o craft-tools da pele
+# compartilhada (o load_css da fundação das ferramentas).
+gui = ["gtk4", "gtk4-layer-shell", "libc", "craft-tools"]
+
+[dependencies]
+# 2.0 — A FUNDAÇÃO da casa: a folha mestra embutida (THEME_CSS via
+# include_str do elite-core, zero drift de pele) e a escrita atômica
+# do pidfile (write_atomic — tmp+fsync+rename, a lição do persist).
+elite-core = { path = "../elite-core" }
+# 1.0-109 §2.1 — A PELE COMPARTILHADA: o load_css da fundação das
+# ferramentas veste a mestra + o override do dono (~/.config/elite/
+# portal-chooser.css) na MESMA gramática do pick/dock.
+craft-tools = { path = "../craft-tools", optional = true }
+# libc (só na gui): o kill(2) do SIGINT que PARA a gravação — o
+# gsr faz flush limpo do container mp4 no SIGINT (o SIGKILL
+# deixaria o arquivo sem o moov atom — a lição de quem já perdeu
+# a gravação inteira por um kill -9 apressado).
+libc = { version = "0.2", optional = true }
+# A camada de UI (opcional — ver [features] acima). Versões travadas
+# pelo par do craft-dock-rs (gtk4 0.11 + gtk4-layer-shell 0.8; o
+# links="gtk-4" proíbe cópias duplicadas do sys-crate).
+gtk4 = { version = "0.11", optional = true }
+gtk4-layer-shell = { version = "0.8", optional = true }

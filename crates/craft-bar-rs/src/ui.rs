@@ -111,12 +111,21 @@ const VOLUME_TRAILING_MS: u64 = 70;
 /// gesto INTEIRO acumula numa janela e UM comando limpo sai DEPOIS do
 /// silêncio — o freio de 500ms do daemon segue na frente dele).
 const MIDIA_TRAILING_MS: u64 = 180;
-/// F31 — O RENDER DA REDE PELA ESCADA (o cinto contra o □ quebrado do
-/// dump-150: o nome que o tema do rig não cobria virava image-missing
-/// na cara da barra). O primeiro nome da escada que o IconTheme VIVO
-/// tem é o que veste — o último degrau existe em QUALQUER chão (o
-/// hicolor mínimo da base); sem display o primeiro degrau veste e o
-/// GTK segue a rede de fallback dele de sempre.
+/// F31 → F33 — O RENDER DA REDE PELA ESCADA CANÔNICA (a segunda lição
+/// do □ quebrado: a escada de `has_icon` da F31 ainda deixava o
+/// image-missing vivo no rig — o IconTheme diz TER o nome e o RENDER
+/// dele mesmo assim falha em alguns temas vivos; nenhum sinônimo é
+/// garantia de chão). A gramática F33 tem DOIS cintos:
+///   · o PREFERENCE pass de `has_icon` segue (o sinônimo que o tema
+///     VIVO tem veste primeiro — o Papirus ganha o excellent dele);
+///   · o use-fallback da Image acorda a CADEIA DE RENDER do PRÓPRIO
+///     GTK (tema → hicolor → default/Adwaita) — o primeiro degrau é
+///     SEMPRE o nome CANÔNICO standard (as famílias network-wired/
+///     wireless/offline, todas no adwaita-icon-theme — pacote BASE da
+///     casa, elite/packages.add 388): quando NENHUM candidato passa no
+///     has_icon o canônico veste INCONDICIONAL e o render segue a rede
+///     de fallback dele — o □ morre pela raiz. NENHUM caminho de
+///     glifo Unicode existe (a era Nerd morreu na E147 e não volta).
 fn veste_icone_rede(
     img: &gtk::Image,
     modo: crate::state::NetMode,
@@ -124,6 +133,11 @@ fn veste_icone_rede(
     wifi: Option<&elite_core::WifiEstado>,
 ) {
     let escada = crate::state::candidatos_icone_rede(modo, estado, wifi);
+    // F33 — o CINTO DE RENDER (a prova do rig 1.0-152: o has_icon é
+    // preferência, o use-fallback é a GARANTIA — a cadeia tema →
+    // hicolor → default/Adwaita veste quando o degrau escolhido não
+    // renderiza no tema vivo; sem isto o image-missing nascia de novo)
+    img.set_use_fallback(true);
     if let Some(disp) = gtk::gdk::Display::default() {
         let tema = gtk::IconTheme::for_display(&disp);
         for nome in escada {
@@ -133,7 +147,8 @@ fn veste_icone_rede(
             }
         }
     }
-    // sem display (ou tema mudo): o primeiro degrau de sempre
+    // sem display (ou tema mudo): o PRIMEIRO degrau CANÔNICO de sempre
+    // (o render do GTK segue a rede de fallback dele — a garantia F33)
     img.set_icon_name(Some(escada[0]));
 }
 
@@ -298,6 +313,12 @@ struct State {
     /// estado do sink combinado do daemon; o MEIO do botão de áudio
     /// lê AQUI o alvo do toggle — ligado desliga, calado liga)
     play_multi: bool,
+    /// F33 — O VIGIA DA MARCA DE PÓS-DESPERTAR (o gio::FileMonitor do
+    /// diretório do tmpfs da sessão filtrando `ultimo-despertar`: o
+    /// daemon carimba o acordar do sono e a barra PEDE o censo da
+    /// rede pelo fio — guardado no estado para o monitor viver a
+    /// sessão inteira, a mesma escola do pins_watch da dock)
+    despertar_watch: Option<gtk4::gio::FileMonitor>,
 }
 
 // ── 1.0-110 T1 — A PONTE VIVA DA CASA (o canal que a glib 0.22 não ───
@@ -619,6 +640,7 @@ fn build(app: &gtk::Application) {
         menu_power: craft_tools::MenuCamada::novo("craft-sessao"),
         perfil_energia: elite_core::PowerProfile::Balanced,
         play_multi: false,
+        despertar_watch: None,
     }));
     // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
     registra_estado(&st);
@@ -628,6 +650,12 @@ fn build(app: &gtk::Application) {
     st.borrow().mic_img.set_pixel_size(16);
     st.borrow().rede_img.set_pixel_size(16);
     st.borrow().bt_img.set_pixel_size(16);
+    // F33 — O CINTO DE RENDER DA REDE DESDE O NASCIMENTO (o mesmo
+    // use-fallback do `veste_icone_rede`: a cadeia tema → hicolor →
+    // default/Adwaita do GTK fica LIGADA no frame 0 — o glifo
+    // canônico veste em QUALQUER chão, o image-missing □ nunca mais
+    // nasce no assento da rede)
+    st.borrow().rede_img.set_use_fallback(true);
 
     // E151 — ZERO VAZAMENTO DE TEMA GTK4 (a diretriz do dono: o seletor
     // roxo travado e o quadrado branco morrem pela RAIZ): nenhum botão
@@ -1511,6 +1539,11 @@ fn build(app: &gtk::Application) {
     // zero dreno de 100ms acordando a faixa em idle (o drena morreu
     // com o canal mpsc; o cano é a via crua do Unix de sempre)
     arma_cano_sinais();
+    // F33 — A BARRA ACORDA JUNTO COM A SESSÃO (o vigia da marca de
+    // pós-despertar do daemon: o carimbo muda, a barra PEDE o censo
+    // da rede pelo fio — o ícone cinzento do resume morre no MESMO
+    // instante, sem esperar a janela escadada do próprio daemon)
+    arma_vigia_despertar(&st);
     // o RELÓGIO NA VIRADA: agenda a próxima virada do MINUTO (um
     // timeout por minuto, não um por segundo — o label só muda na
     // virada; a faixa dorme o minuto inteiro)
@@ -2034,6 +2067,76 @@ fn arma_cano_sinais() {
 /// o CANO DE ESCRITA dos sinais (o handler escreve 1 byte por sinal —
 /// acordar a leitora dedicada; o valor mora no SIG de sempre).
 static CANO_W: AtomicI32 = AtomicI32::new(-1);
+
+/// F33 (1.0-153) — O VIGIA DA MARCA DE PÓS-DESPERTAR (o espelho do
+/// `arma_vigia_pins` da dock: um gio::FileMonitor no DIRETÓRIO do
+/// tmpfs da sessão — a escrita do daemon é um File::create NO MESMO
+/// papel, o vigia filtra o NOME do arquivo e o burst do inotify vira
+/// UM pedido com a geração trailing de sempre). A gramática do
+/// acordar: o PrepareForSleep(false) do logind NÃO gera
+/// PropertiesChanged no iwd/networkd quando a visão do link
+/// atravessou o sono inalterada — o ícone da barra ficava CINZENTO
+/// com o fio cabeado de pé. O daemon carimba o
+/// `$XDG_RUNTIME_DIR/elite/ultimo-despertar` ao acordar (a MESMA via
+/// do sono.stamp da E190 T3) e a barra, ao ver o carimbo mudar,
+/// manda `BusReq::CensoRede` pelo fio do bus (o handle que os cliques
+/// já usam — o pedido é o +0 do lado de cá, além da janela escadada
+/// 0/1/3/6s que o próprio daemon corre). A LEI DA CASA segue de pé:
+/// o daemon é o ÚNICO ouvidor de rede (E200 F2 — a barra PERGUNTA, o
+/// daemon sonda e publica; nenhum fork de rede vive na barra).
+fn arma_vigia_despertar(st: &Rc<RefCell<State>>) {
+    let caminho = elite_core::bus_dir(crate::current_uid()).join("ultimo-despertar");
+    let Some(dir) = caminho.parent() else { return };
+    let Some(pasta) = gtk4::gio::File::for_path(dir)
+        .monitor_directory(gtk4::gio::FileMonitorFlags::NONE, gtk4::gio::Cancellable::NONE)
+        .ok()
+    else {
+        log("despertar: o vigia da marca não nasceu — o snapshot do bus cobre o acordar (honesto)");
+        return;
+    };
+    let nome = caminho
+        .file_name()
+        .and_then(|n| n.to_str().map(str::to_string))
+        .unwrap_or_else(|| "ultimo-despertar".to_string());
+    let st_cb = st.clone();
+    // a geração trailing (a escola da dock): o carimbo nasce como UM
+    // create+change — a rajada inteira do inotify é UM pedido de censo
+    let geracao = Rc::new(Cell::new(0u64));
+    let geracao_cb = geracao.clone();
+    pasta.connect_changed(move |_m, arquivo, _outro, evento| {
+        let da_vez = matches!(
+            evento,
+            gtk4::gio::FileMonitorEvent::Created
+                | gtk4::gio::FileMonitorEvent::Moved
+                | gtk4::gio::FileMonitorEvent::Changed
+                | gtk4::gio::FileMonitorEvent::ChangesDoneHint
+                | gtk4::gio::FileMonitorEvent::Deleted
+        ) && arquivo
+            .basename()
+            .is_some_and(|b| b.to_string_lossy() == nome);
+        if !da_vez {
+            return; // evento do vizinho: o vigia é da marca do acordar só
+        }
+        geracao_cb.set(geracao_cb.get().wrapping_add(1));
+        let minha = geracao_cb.get();
+        // o clone do Rc atravessa o move do timer (o outer é Fn: os
+        // clones nascem DENTRO do giro, nunca movidos do capturado)
+        let geracao = geracao_cb.clone();
+        let st = st_cb.clone();
+        glib::timeout_add_local_once(Duration::from_millis(150), move || {
+            if geracao.get() != minha {
+                return; // a janela velha: o último evento veste (trailing)
+            }
+            // o fio do bus já nasceu? (sem handle o pedido é silêncio
+            // honesto — a janela escadada do próprio daemon cobre o gap)
+            if let Some(cli) = st.borrow().bus_cli.clone().borrow().clone() {
+                let _ = cli.send_req(elite_core::BusReq::CensoRede);
+                log("despertar: a marca do acordar mudou — o censo da rede pedido pelo fio (F33)");
+            }
+        });
+    });
+    st.borrow_mut().despertar_watch = Some(pasta);
+}
 
 /// Uma mensagem vira widget (emprestimos CURTOS — o gesto mora no
 /// clone, nunca no borrow aninhado; a lição da dock E-auditoria).

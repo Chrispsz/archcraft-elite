@@ -2050,7 +2050,7 @@ mod tests_f11_papel {
         for nome in ["avatar.png", "wall-blur.png", "shot.jpg", "capa.jpeg", "x.webp", "i.ico", "d.bin", "clean.lock", "dock.log.bak-1", "Dock.PNG"] {
             assert!(!arquivo_de_papel(nome), "{nome} NÃO viaja no papel");
         }
-        for nome in ["dock.log", "bar.log", "bars.log", "audio.log", "idle.conf", "fuzzel-flags", "display-applied"] {
+        for nome in ["dock.log", "bar.log", "bars.log", "audio.log", "idle.conf", "portal-chooser.log", "display-applied"] {
             assert!(arquivo_de_papel(nome), "{nome} é papel");
         }
         assert!(!arquivo_de_papel(""), "vazio nunca");

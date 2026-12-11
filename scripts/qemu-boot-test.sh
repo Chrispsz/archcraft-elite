@@ -10,7 +10,9 @@
 #    · só ajusta observabilidade (sem quiet/splash, loglevel=7, serial)
 #    · veredito: mesmas classes do gate do CI (boot/emergência/203/timeout
 #      + sessão gráfica viva: waybar, dock, toplevel, socket, BARS_EXITS,
-#      fuzzel binário+INI — v2.10.6 alinhou o que o header prometia)
+#      gaveta + seletor do portal — F33 trocou o gate do fuzzel morto
+#      pela família VIVA: nwg-drawer + craft-portal-chooser + a conf
+#      do portal apontando pro seletor da casa)
 #
 #  Uso:  scripts/qemu-boot-test.sh <caminho/para/archcraft-elite.iso>
 #  Requer: qemu-system-x86_64, 7z (p7zip-full), root NÃO necessário.
@@ -121,8 +123,9 @@ if grep -q 'ELITE_PROBE_END' "$SERIAL" 2>/dev/null; then
   ED="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'ELITE_DAEMON_COUNT=[0-9]+' | head -1 | cut -d= -f2)"
   BS="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'BUS_SOCKET=[A-Z]+' | head -1 | cut -d= -f2)"
   BE="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'BARS_EXITS=[0-9]+' | head -1 | cut -d= -f2)"
-  FB="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'FUZZEL_BIN=(.+)$' | head -1 | cut -d= -f2)"
-  FI="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'FUZZEL_INI=[A-Za-z()./ ]+' | head -1 | cut -d= -f2)"
+  DB="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'DRAWER_BIN=(.+)$' | head -1 | cut -d= -f2)"
+  PC="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'PORTAL_CHOOSER_BIN=(.+)$' | head -1 | cut -d= -f2)"
+  PF="$(sed 's/\x1b\[[0-9;]*m//g' "$SERIAL" | grep -oE 'PORTAL_CHOOSER_CONF=[A-Za-z]+|PORTAL_CHOOSER_CONF=BAD\([^)]*\)' | head -1 | cut -d= -f2)"
   [ -n "$TB" ] && [ "$TB" -ge 1 ] 2>/dev/null
   chk $? "sessão gráfica VIVA: top bar nativa viva (probe: TOPBAR_COUNT=${TB:-0})" "PROBLEMA REAL DE SESSÃO: craft-bar-rs NÃO está vivo (${TB:-0}) — classe 'subiu só o wallpaper' (ver BARS| acima)"
   [ -n "$DK" ] && [ "$DK" -ge 1 ] 2>/dev/null
@@ -133,12 +136,23 @@ if grep -q 'ELITE_PROBE_END' "$SERIAL" 2>/dev/null; then
   chk $? "o bus.sock da sessão FALANDO (probe: BUS_SOCKET=${BS:-AUSENTE})" "elite-daemon vivo mas o bus.sock SEM resposta ao Hello (${BS:-AUSENTE}) — a dock e a barra ficam sem o fio (ver BARS| acima)"
   [ -n "$BE" ] && [ "$BE" -eq 0 ] 2>/dev/null
   chk $? "barras sem NENHUMA morte na sessão (BARS_EXITS=${BE:-?})" "barra(s) morreram ${BE:-?}× na sessão — crash/race/pin quebrado (exit code no BARS| acima)"
-  # v2.10.6 — os MENUS entram no gate local (o CI cobra desde a v2.3.1 —
-  # o header prometia 'veredito idêntico' e mentia por omissão)
-  [ -n "$FB" ] && [ "$FB" != "AUSENTE" ] 2>/dev/null
-  chk $? "menus da família craft vivos: fuzzel binário (probe: FUZZEL_BIN=${FB:-AUSENTE})" "fuzzel ausente no live — os 5 menus da sessão morreriam antes de desenhar"
-  [ "$FI" = "OK" ] 2>/dev/null
-  chk $? "fuzzel.ini parseável (probe: FUZZEL_INI=${FI:-AUSENTE})" "config corrompida: TODOS os menus morrem antes de desenhar (FUZZEL_INI=${FI:-?})"
+  # F33 (1.0-153) — OS MENUS DA CASA são a GAVETA + O SELETOR DO PORTAL
+  # (o fuzzel morreu com a frente 33 — o gate troca o binário de era
+  # pela família VIVA: o nwg-drawer é a gaveta do W-f, o craft-portal-
+  # chooser é o seletor nativo do portal de tela e a CONF do portal é o
+  # contrato que aponta o chooser_cmd pro binário da casa — sem o PAR
+  # completo o pedido de compartilhamento cai no seletor CRU de fábrica
+  # e os menus morrem calados, a classe 'os menus morreram' de novo)
+  [ -n "$DB" ] && [ "$DB" != "AUSENTE" ] 2>/dev/null
+  chk $? "menus VIVOS: a gaveta nwg-drawer presente na sessão (probe: DRAWER_BIN=${DB:-AUSENTE})" "nwg-drawer ausente no live — a gaveta do W-f morreria na cara do dono (DRAWER_BIN=${DB:-AUSENTE})"
+  [ -n "$PC" ] && [ "$PC" != "AUSENTE" ] 2>/dev/null
+  chk $? "seletor do portal VIVO: craft-portal-chooser presente na sessão (probe: PORTAL_CHOOSER_BIN=${PC:-AUSENTE})" "craft-portal-chooser ausente no live — o pedido de tela cai no seletor CRU de fábrica (PORTAL_CHOOSER_BIN=${PC:-AUSENTE})"
+  # vazio = probe não reportou (regressão do probe); BAD* = conf sem o
+  # chooser_cmd; AUSENTE = sem conf no skel — os TRÊS falham o gate (a
+  # conf é o CONTRATO da frente: sem ela o portal não conhece o seletor)
+  if [ -z "$PF" ] || [ "${PF#BAD}" != "$PF" ] || [ "$PF" = "AUSENTE" ]; then PF_BAD=1; else PF_BAD=0; fi
+  [ "$PF_BAD" -eq 0 ]
+  chk $? "portal apontado pro seletor da casa (probe: PORTAL_CHOOSER_CONF=${PF:-?})" "conf do portal sem o chooser_cmd=craft-portal-chooser (PORTAL_CHOOSER_CONF=${PF:-?}) — o pedido de tela ignora o seletor nativo (classe 'seletor cru de fábrica')"
 else
   echo "· informativo: probe da sessão NÃO chegou (QEMU sem sessão gráfica?) — gate não cobra o que não vê"
 fi
