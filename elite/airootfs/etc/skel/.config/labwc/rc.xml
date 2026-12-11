@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v1.9) · E123 (entregue por craft-rice)
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v2.0) · E123 (entregue por craft-rice)
+  v2.0 (F34 · 1.0-154): O SELETOR UNIVERSAL EM DUAS TECLAS — o W-v veste
+  o elite-select clipboard (a lista do cliphist no seletor universal
+  do craft-portal-chooser: busca fuzzy sem acento, setas e hover — a
+  janela de sempre do portal de tela) e a TECLA DE ENERGIA dos notebooks, XF86PowerOff,
+  veste o elite-select power (Bloquear · Suspender · Reiniciar · Desligar ·
+  Encerrar Sessão). As duas portas descem os overlays do elite-daemon
+  ANTES de abrir o seletor (o sh -c provado do menu.xml: o Execute do
+  labwc NÃO corre por shell). O W-a/Alt+F1 segue na gaveta nativa de apps.
   v1.9 (F29 · 1.0-149): OS ÚLTIMOS FÓSSEIS DE CENTRALIZAÇÃO MORREM — o
   dump da 1.0-148 fotografou os utilitários nascendo no (0,0) com as 8
   regras VESTIDAS e o journal CALADO (nenhum 'Invalid action'): a prova
@@ -352,6 +360,14 @@
     <keybind key="W-a">
       <action name="Execute" command="craft-apps" />
     </keybind>
+    <!-- F34 (1.0-154) — O ALT+F1 é a SEGUNDA tecla da MESMA gaveta (a
+         convenção freedesktop do atalho de aplicativos — teclado sem a
+         tecla Windows: o notebook emprestado, o teclado externo de
+         escritório; um destino, um toggle: a gaveta de apps é a porta
+         nativa e o seletor universal só entra onde ela não alcana) -->
+    <keybind key="A-F1">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
     <!-- v2.0/v2.3.4 → F26 — dock NATIVA (craft-dock-rs, o binário Rust
          supervisionado pelo elite-daemon): SEMPRE VISÍVEL (layer
          BOTTOM + zona exclusiva — o hotspot/tira de 4px da v2.0 morreu no
@@ -443,9 +459,22 @@
       <action name="Execute" command="foot -e sh -c 'craft-hello; export ELITE_NO_HELLO=1; exec zsh'" />
     </keybind>
 
-    <!-- ===== Clipboard: histórico no seletor da casa (cliphist + craft-pick — a receita labwc vestida no menu de camada da casa) ===== -->
+    <!-- ===== Clipboard (F34 · 1.0-154): o histórico do cliphist no SELETOR
+         UNIVERSAL — elite-select clipboard = cliphist list → o modo dmenu
+         do craft-portal-chooser → o decode do cliphist → o wl-copy (a
+         busca fuzzy sem acento e o hover da casa; os overlays descem
+         antes da janela) ===== -->
     <keybind key="W-v">
-      <action name="Execute" command="sh -c 'cliphist list | craft-pick -T Clipboard | cliphist decode | wl-copy'" />
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'" />
+    </keybind>
+
+    <!-- ===== Energia (F34 · 1.0-154): a TECLA DE ENERGIA dos notebooks —
+         XF86PowerOff abre o elite-select power (Bloquear · Suspender ·
+         Reiniciar · Desligar · Encerrar Sessão no mesmo seletor universal;
+         sem logind-power-key disputando a tecla: a regra 99-elite do
+         logind veste ignore) ===== -->
+    <keybind key="XF86PowerOff">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'" />
     </keybind>
 
     <!-- ===== Screenshot (F16.2 — a TECLA Print de sempre + os combos em

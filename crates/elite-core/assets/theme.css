@@ -724,6 +724,21 @@
 #portalwin button.acoes:hover { background: @elite-surface; }
 #portalwin button.acoes:active { background: @elite-surface-strong; }
 #portalwin label.estado { color: @elite-text-dim; }
+/* ── F34 (1.0-154) · O SELETOR UNIVERSAL — o modo --dmenu no MESMO card: o
+ * PROMPT do chamador é o título da janela (o peso da hierarquia — o
+ * dono lê primeiro de onde veio a lista), o SUBTÍTULO do item é a segunda
+ * linha em DIM (a informação de apoio nunca grita mais alto que o rótulo)
+ * e o CONTADOR visíveis/total é o estado da busca no canto do rodapé
+ * (a mesma voz DIM do estado da gravação). */
+#portalwin label.prompto {
+  color: @elite-text-bright;
+  font-weight: 700;
+}
+#portalwin label.subtitulo {
+  color: @elite-text-dim;
+  font-size: 0.86em;
+}
+#portalwin label.contador { color: @elite-text-dim; }
 /* R5 — o foco VISÍVEL em toda superfície interativa da janela (o
  * anel do acento suave no campo de busca e nos botões de ação) */
 #portalwin entry:focus,

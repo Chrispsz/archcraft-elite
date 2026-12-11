@@ -2334,7 +2334,7 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
                         }
                     } else if pins_adiciona(&did) {
                         log(&format!(
-                            "pin: {name} FIXADO pelo menu de camada (E140 — a gaveta fuzzel dos pins morreu)"
+                            "pin: {name} FIXADO pelo menu de camada (E140 — a gaveta de era dos pins morreu)"
                         ));
                         rebuild_pins(&st);
                     }

@@ -22,7 +22,7 @@
 name = "craft-dock-rs"
 # F33 (1.0-153) — o carimbo da DOSE (a lei do F28: o banner do
 # dock.log nasce DAQUI via env!(CARGO_PKG_VERSION), JUNTO do pkgrel).
-version = "1.0.153"
+version = "1.0.154"
 edition = "2021"
 description = "ELITE · a dock nativa da casa em GTK4 + layer-shell (o corpo Rust do craft-dock-gui, degrau E132)"
 license = "GPL-3.0"

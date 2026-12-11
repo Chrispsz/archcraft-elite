@@ -36,7 +36,7 @@ BS=".ci/build.sh"
 # (a FONTE de cada grupo é o arquivo que entrega o binário — nunca lista
 # dupla que envelhece)
 BINARIOS_VIVOS="$(ls "$BIN" 2>/dev/null || true)"
-COMPILADOS="elite-daemon craft-bar-rs craft-dock-rs craft-dump craft-update craft-clean craft-help craft-pick"
+COMPILADOS="elite-daemon craft-bar-rs craft-dock-rs craft-dump craft-update craft-clean craft-help craft-pick craft-portal-chooser"
 PACOTES="$(grep -vE '^[[:space:]]*(#|$)' "$PKGS" 2>/dev/null | awk '{print $1}' || true)"
 
 tem_bin() { # tem_bin <nome> — resolve no universo da casa
@@ -85,7 +85,7 @@ atalho_no_rc() { # atalho_no_rc <tecla>
 while IFS= read -r item; do
     [ -n "$item" ] || continue
     case "$item" in
-        W-*|C-*)
+        W-*|C-*|XF86*)
             # "W-1..4" → W-1 e W-4; "W-Escape / W-x / C-A-Delete" → os três
             alvos=""
             case "$item" in
@@ -116,7 +116,7 @@ done <<< "$MAPA"
 # ── os COMANDOS (existência + 0755 + sintaxe + verbo seguro) ─────────────
 while IFS= read -r cmd; do
     [ -n "$cmd" ] || continue
-    case "$cmd" in W-*|C-*) continue ;; esac
+    case "$cmd" in W-*|C-*|XF86*) continue ;; esac
     N_CMD=$((N_CMD + 1))
 
     if ! tem_bin "$cmd"; then

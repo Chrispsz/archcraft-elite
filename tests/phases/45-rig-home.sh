@@ -385,5 +385,171 @@ else
 fi
 unset RIGE ENVD _bak_n _bak_n2
 
+# ═══ F34 (1.0-154) · O RIG DO SELETOR UNIVERSAL (o juiz-f34: o W-v de era
+#         vira o elite-select clipboard, a tecla XF86PowerOff nasce com o
+#         elite-select power — ambas DENTRO do sh -c do fecho universal;
+#         o rc.xml do dono SEM os marcadores de era é INTOCÁVEL, o papel
+#         que não parseia no juiz NÃO veste, e o cinto do logind veste o
+#         HandlePowerKey=ignore absent-only no galpão de mentira) ══════
+RIGF="$WORK/rig-f34"
+rm -rf "$RIGF"
+mkdir -p "$RIGF/home/dono/.config/labwc" "$RIGF/home/outro/.config/labwc" \
+         "$RIGF/home/quebrado/.config/labwc" \
+         "$RIGF/sys/usr/local/share/elite/logind" "$RIGF/sys/etc/systemd/logind.conf.d"
+# o rc.xml de era: o pipe do clipboard no W-v e NENHUMA tecla de energia
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config>' \
+    '  <keyboard>' \
+    '    <keybind key="W-l">' \
+    '      <action name="Execute" command="craft-lock" />' \
+    '    </keybind>' \
+    '    <keybind key="W-v">' \
+    "      <action name=\"Execute\" command=\"sh -c 'cliphist list | craft-pick -T Clipboard | cliphist decode | wl-copy'\" />" \
+    '    </keybind>' \
+    '    <keybind key="W-a">' \
+    '      <action name="Execute" command="craft-apps" />' \
+    '    </keybind>' \
+    '  </keyboard>' \
+    '</labwc_config>' \
+    >"$RIGF/home/dono/.config/labwc/rc.xml"
+cp -p "$RIGF/home/dono/.config/labwc/rc.xml" "$RIGF/rc-de-era.txt"
+# o rc.xml que já fala as DUAS portas: domínio do dono, INTOCÁVEL
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config><keyboard>' \
+    "    <keybind key=\"W-v\"><action name=\"Execute\" command=\"exec elite-select clipboard\" /></keybind>" \
+    "    <keybind key=\"XF86PowerOff\"><action name=\"Execute\" command=\"exec elite-select power\" /></keybind>" \
+    '  </keyboard></labwc_config>' \
+    >"$RIGF/home/outro/.config/labwc/rc.xml"
+cp -p "$RIGF/home/outro/.config/labwc/rc.xml" "$RIGF/rc-outro.txt"
+# o rc.xml QUEBRADO de era (o editor que morreu): o juiz NÃO pode vestir
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config><keyboard>' \
+    "    <keybind key=\"W-v\"><action name=\"Execute\" command=\"sh -c 'cliphist list | craft-pick -T Clipboard'\" />" \
+    '  </keyboard>' \
+    >"$RIGF/home/quebrado/.config/labwc/rc.xml"
+cp -p "$RIGF/home/quebrado/.config/labwc/rc.xml" "$RIGF/rc-quebrado.txt"
+# o mestre do cinto do logind no galpão + o drop-in que o dono já veste
+cp -p "$REPO/elite/airootfs/usr/local/share/elite/logind/99-elite-power-key.conf" \
+    "$RIGF/sys/usr/local/share/elite/logind/99-elite-power-key.conf"
+printf '%s\n' '[Login]' 'HandlePowerKey=ignore' 'LidSwitchIgnoreMask=1' \
+    >"$RIGF/sys/etc/systemd/logind.conf.d/99-elite-power-key.conf"
+cp -p "$RIGF/sys/etc/systemd/logind.conf.d/99-elite-power-key.conf" "$RIGF/logind-dono.txt"
+
+f34_migra() { # a corrida do juiz-f34 (raiz OU userns — o MESMO binário)
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" \
+            ELITE_JUIZ_HOME="$RIGF/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+            ELITE_JUIZ_LOG="$RIG/posup.log" \
+            ELITE_SYSROOT="$RIGF/sys" \
+            bash "$POSUP" juiz-f34 >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" \
+            ELITE_JUIZ_HOME="$RIGF/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+            ELITE_JUIZ_LOG="$RIG/posup.log" \
+            ELITE_SYSROOT="$RIGF/sys" \
+            bash "$POSUP" juiz-f34 >/dev/null 2>&1
+    fi
+}
+f34_migra
+RCF="$RIGF/home/dono/.config/labwc/rc.xml"
+
+# (1) o W-v veste o elite-select clipboard DENTRO do sh -c do fecho
+if grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'\"" "$RCF" 2>/dev/null; then
+    t_ok "rig F34: o W-v migrou para o elite-select clipboard com o fecho universal no sh -c (as ENTIDADES do XML vestidas — o &1 cru do shell nunca entra no atributo)"
+else
+    t_fail "rig F34: o W-v veste o elite-select clipboard" "$(grep -n 'W-v' -A1 "$RCF" | head -3)"
+fi
+grep -q -- 'craft-pick -T Clipboard' "$RCF" 2>/dev/null \
+    && t_fail "rig F34: o pipe de era do clipboard MORREU no rc.xml migrado" "$(grep -n 'craft-pick' "$RCF")" \
+    || t_ok "rig F34: o pipe de era do clipboard MORREU no rc.xml migrado"
+# (2) a tecla de energia nasce DEPOIS do fecho do W-l (dentro de <keyboard>)
+_nk_antes="$(grep -c '<keybind ' "$RIGF/rc-de-era.txt")"
+_nk_depois="$(grep -c '<keybind ' "$RCF")"
+_nf_depois="$(grep -c '</keybind>' "$RCF")"
+_linha_wl="$(grep -n 'command="craft-lock"' "$RCF" | cut -d: -f1)"
+_linha_pow="$(grep -n 'key="XF86PowerOff"' "$RCF" | cut -d: -f1)"
+_linha_fecho="$(sed -n "$((_linha_wl + 1))p" "$RCF")"
+if [ "$_nk_depois" = "$((_nk_antes + 1))" ] && [ "$_nf_depois" = "$_nk_depois" ] \
+   && [ -n "$_linha_pow" ] && [ "$_linha_pow" -gt "$_linha_wl" ] \
+   && [ "$(printf '%s' "$_linha_fecho" | tr -d ' \t')" = "</keybind>" ] \
+   && grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'\"" "$RCF"; then
+    t_ok "rig F34: a tecla XF86PowerOff NASCE com o elite-select power (um keybind a mais, fechado, DEPOIS do </keybind> do W-l — dentro do <keyboard>)"
+else
+    t_fail "rig F34: a tecla de energia no rc.xml migrado" "keybinds $_nk_antes→$_nk_depois · fechos $_nf_depois · W-l:$_linha_wl power:$_linha_pow"
+fi
+unset _nk_antes _nk_depois _nf_depois _linha_wl _linha_pow _linha_fecho
+# (3) o resto do dono sobrevive e o papel parseia no juiz
+grep -q 'command="craft-apps"' "$RCF" 2>/dev/null \
+    && t_ok "rig F34: o resto do rc.xml do dono segue intocado (o W-a do gaveta)" \
+    || t_fail "rig F34: o resto do rc.xml" "a migração tocou o que não era dela"
+xml_ok "rig F34: o papel migrado casa no parser" "$RCF"
+# (4) o backup ao lado e nenhum tmp órfão
+[ -f "$RIGF/home/dono/.config/labwc/rc.xml.bak-elite-f34" ] \
+    && cmp -s "$RIGF/home/dono/.config/labwc/rc.xml.bak-elite-f34" "$RIGF/rc-de-era.txt" \
+    && t_ok "rig F34: o backup .bak-elite-f34 nasceu ao lado com o papel de era (a gramática de sempre)" \
+    || t_fail "rig F34: o backup do rc.xml" "rc.xml.bak-elite-f34 ausente ou diferente do original"
+[ -z "$(ls -a "$RIGF/home/dono/.config/labwc"/.elite-f34.* 2>/dev/null | head -1)" ] \
+    && t_ok "rig F34: nenhum tmp .elite-f34.* órfão no chão (escrita atômica)" \
+    || t_fail "rig F34: tmp órfão" "$(ls -a "$RIGF/home/dono/.config/labwc"/.elite-f34.* 2>/dev/null)"
+# (5) o rc.xml do dono que JÁ fala as duas portas é INTOCÁVEL (sem backup)
+cmp -s "$RIGF/home/outro/.config/labwc/rc.xml" "$RIGF/rc-outro.txt" \
+    && [ ! -e "$RIGF/home/outro/.config/labwc/rc.xml.bak-elite-f34" ] \
+    && t_ok "rig F34: o rc.xml que já veste o W-v e o XF86PowerOff é INTOCÁVEL (o grep-gate — sem backup novo)" \
+    || t_fail "rig F34: o rc.xml já migrado intocado" "a migração vestiu o papel do dono sem precisa"
+# (6) o papel QUEBRADO não veste (o juiz do XML antes do papel — sem
+#     juiz nenhum no chão o contrato pula honesto)
+if command -v xmllint >/dev/null 2>&1 || [ "$tem_juiz" = 1 ]; then
+    cmp -s "$RIGF/home/quebrado/.config/labwc/rc.xml" "$RIGF/rc-quebrado.txt" \
+        && t_ok "rig F34: o rc.xml que NÃO parseia segue de pé (o juiz recusa — nada veste por cima)" \
+        || t_fail "rig F34: o papel quebrado intocado" "o juiz deixou o papel ruim vestir"
+else
+    t_skip "rig F34: o rc.xml quebrado intocado" "sem xmllint e sem craft-audit no ambiente — o juiz do papel não existe aqui"
+fi
+# (7) a segunda passada é NO-OP (idempotência: byte a byte)
+cp -p "$RCF" "$RIGF/rc-migrado.txt"
+f34_migra
+cmp -s "$RCF" "$RIGF/rc-migrado.txt" \
+    && t_ok "rig F34: a segunda passada é NO-OP (byte a byte — idempotência de lei)" \
+    || t_fail "rig F34: a segunda passada é no-op" "o rc.xml mudou na re-migração"
+# (8) o cinto do logind: o drop-in nasce do MESTRE absent-only
+if [ -f "$RIGF/sys/etc/systemd/logind.conf.d/99-elite-power-key.conf" ] \
+   && cmp -s "$RIGF/sys/etc/systemd/logind.conf.d/99-elite-power-key.conf" "$RIGF/logind-dono.txt"; then
+    t_ok "rig F34: o drop-in do logind que o dono já veste é INTOCÁVEL (absent-only — a mão dele vence)"
+else
+    t_fail "rig F34: o drop-in do logind do dono intocado" "o cinto sobrescreveu o drop-in presente"
+fi
+# um home SEM o cinto: o galpão de mentira veste o HandlePowerKey=ignore
+mkdir -p "$RIGF/sys2/usr/local/share/elite/logind"
+cp -p "$REPO/elite/airootfs/usr/local/share/elite/logind/99-elite-power-key.conf" \
+    "$RIGF/sys2/usr/local/share/elite/logind/"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIGF/sys2/none" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" ELITE_JUIZ_LOCK="$RIG/posup.lock" ELITE_SYSROOT="$RIGF/sys2" \
+        bash "$POSUP" juiz-f34 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIGF/sys2/none" \
+        ELITE_JUIZ_LOG="$RIG/posup.log" ELITE_JUIZ_LOCK="$RIG/posup.lock" ELITE_SYSROOT="$RIGF/sys2" \
+        bash "$POSUP" juiz-f34 >/dev/null 2>&1
+fi
+if [ -f "$RIGF/sys2/etc/systemd/logind.conf.d/99-elite-power-key.conf" ] \
+   && grep -q '^HandlePowerKey=ignore$' "$RIGF/sys2/etc/systemd/logind.conf.d/99-elite-power-key.conf" \
+   && [ "$(stat -c %a "$RIGF/sys2/etc/systemd/logind.conf.d/99-elite-power-key.conf")" = 644 ]; then
+    t_ok "rig F34: o drop-in HandlePowerKey=ignore NASCE do mestre no rig sem ele (modo 644 — a tecla de energia volta ao compositor)"
+else
+    t_fail "rig F34: o cinto do logind veste o rig sem o drop-in" "$RIGF/sys2/etc/systemd/logind.conf.d"
+fi
+# o tlog da migração tem VOZ
+grep -q 'F34: rc.xml do uid juiz MIGRADO' "$RIG/posup.log" 2>/dev/null \
+    && t_ok "rig F34: a migração do rc.xml tem voz no papel do post-upgrade" \
+    || t_fail "rig F34: a voz da migração" "nenhum 'F34: rc.xml ... MIGRADO' no log"
+unset RIGF RCF
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

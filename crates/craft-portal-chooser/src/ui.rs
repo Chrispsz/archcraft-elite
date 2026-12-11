@@ -1,5 +1,5 @@
 // ═════════════════════════════════════════════════════════════════════════
-// craft-portal-chooser · ui.rs (F33) — A JANELA DO SELETOR DO PORTAL
+// craft-portal-chooser · ui.rs (F33 · F34) — A JANELA DO SELETOR UNIVERSAL
 // ═════════════════════════════════════════════════════════════════════════
 // A pele da escolha: uma janela de camada Overlay CENTRALIZADA (a mesma
 // escola do craft-pick — Layer::Overlay, SEM âncoras: o layer-shell
@@ -20,6 +20,16 @@
 // botões viram "Parar gravação" e o rótulo mostra o arquivo em curso
 // (a gravação e o compartilhamento moram na MESMA janela: o pedido de
 // compartilhar e o gesto de gravar são UM movimento só do dono).
+//
+// F34 — O SELETOR UNIVERSAL: a MESMA janela (#portalwin) serve o
+// modo --dmenu (ui::Modo::Dmenu): o prompt acima da busca (classe
+// .prompto), a dica e a largura escolhidas pelo chamador, as linhas
+// com rótulo + subtítulo (classe .subtitulo) e o ícone do item, o
+// filtro FUZZY sem acento (item_casa), o contador visíveis/total
+// (classe .contador) no lugar do rodapé de gravação — que só existe
+// no modo do portal. As setas andam, PageUp/PageDown saltam, Tab/Shift-
+// Tab viram Down/Up, o hover do mouse move o .selecionado. As DUAS
+// vias moram no MESMO build (um só desenho, um só card).
 // ═════════════════════════════════════════════════════════════════════════
 
 use std::rc::Rc;
@@ -28,14 +38,27 @@ use std::sync::mpsc::Sender;
 use gtk4::prelude::*;
 
 use crate::{
-    casa_filtro, gravacao_ativa, home_dir, icone_para_titulo, inicia_gravacao, para_gravacao,
-    pidfile_gravacao, varre_desktops_icones, EntradaPortal,
+    altura_dmenu, casa_filtro, escolha_dmenu, gravacao_ativa, home_dir, icone_para_titulo,
+    inicia_gravacao, item_casa, para_gravacao, pidfile_gravacao, varre_desktops_icones,
+    EntradaPortal, ItemDmenu, OptsDmenu,
 };
 
 /// A largura do card (a régua do pick de lista longa — 560px).
 const LARGURA: i32 = 560;
 /// O tamanho do ícone de cada linha (36px — o pedido da frente).
 const ICONE: i32 = 36;
+
+/// O MODO da janela (F34): o pedido do PORTAL de sempre (as linhas
+/// Monitor:/Window: e a stdout verbatim) ou o SELETOR UNIVERSAL (a
+/// lista do dmenu + as flags do chamador). Os dois modos vestem o MESMO
+/// card #portalwin.
+#[derive(Clone, Debug)]
+pub enum Modo {
+    /// o contrato do xdg-desktop-portal-wlr (F33 — intocado).
+    Portal(Vec<EntradaPortal>),
+    /// o seletor universal (F34): os itens da stdin e as opções da argv.
+    Dmenu(Vec<ItemDmenu>, OptsDmenu),
+}
 
 /// O veredito da janela para o main (o canal é a ÚNICA ponte — o
 /// processo decide o exit code DELE, nunca o GTK): a linha ESCOLHIDA
@@ -56,7 +79,7 @@ pub(super) enum Acao {
 /// A PORTA DO MAIN: monta o app, corre o loop e MORRE com o código
 /// do veredito (nenhum caminho espera o GTK — a lição E150 do pick:
 /// o processo nunca fica zumbi pendurado na janela esquecida).
-pub fn abre(entradas: &[EntradaPortal]) -> ! {
+pub fn abre(modo: Modo) -> ! {
     let app = gtk4::Application::new(
         Some("elite.craft.PortalChooser"),
         gtk4::gio::ApplicationFlags::NON_UNIQUE,
@@ -64,8 +87,8 @@ pub fn abre(entradas: &[EntradaPortal]) -> ! {
     let (tx, rx) = std::sync::mpsc::channel::<Acao>();
     {
         let tx = tx.clone();
-        let entradas = entradas.to_vec();
-        app.connect_activate(move |app| build(app, &entradas, &tx));
+        let modo = Rc::new(modo);
+        app.connect_activate(move |app| build(app, &modo, &tx));
     }
     // os argumentos são do SELETOR, não do GLib (a lição 1.0-108 do
     // pick: o parser do GLib recusaria o que a casa já consumiu)
@@ -137,46 +160,83 @@ fn veste_escada(img: &gtk4::Image, tema: Option<&gtk4::IconTheme>, escada: &[&st
     img.set_icon_name(Some(escada[0]));
 }
 
-/// O ícone da LINHA: monitores vestem a família do display; janelas
-/// vestem o ícone REAL do app (o título → .desktop → Icon=; a escada
-/// do glifo executável cobre quem não resolve).
+/// A ESCADA HONESTA de quem não veste nada (o glifo do executável —
+/// a última morada do ícone de item sem rosto).
+const ESCADA_EXECUTAVEL: &[&str] = &["application-x-executable"];
+
+/// O MODELO DE ÍCONE da linha (F34 — as duas vias no mesmo molde): a
+/// escada de nomes do tema (o monitor, o glifo honesto) OU o nome/
+/// caminho RESOLVIDO (o ícone REAL do app da janela, o ícone do item
+/// do dmenu) — a vestimenta é UMA só para os dois modos.
+#[derive(Clone, Debug)]
+enum IconeLinha {
+    /// o PRIMEIRO nome que o tema conhece veste (a escada do monitor).
+    Escada(&'static [&'static str]),
+    /// um nome do tema ou um caminho de arquivo já resolvido.
+    Bruto(String),
+}
+
+impl IconeLinha {
+    /// VESTE a linha: o nome do tema quando o tema o conhece; senão o
+    /// arquivo do caminho (o ícone extraído do AppImage viaja ABSOLUTO);
+    /// senão a escada honesta do executável (o use_fallback do Image
+    /// cobre o que o tema não tem).
+    fn veste(&self, tema: Option<&gtk4::IconTheme>) -> gtk4::Image {
+        let img = gtk4::Image::new();
+        img.set_pixel_size(ICONE);
+        match self {
+            IconeLinha::Escada(escada) => veste_escada(&img, tema, escada),
+            IconeLinha::Bruto(nome) => {
+                if tema.is_some_and(|t| t.has_icon(nome)) {
+                    img.set_icon_name(Some(nome));
+                    return img;
+                }
+                let p = std::path::Path::new(nome);
+                if p.is_file() {
+                    img.set_from_file(Some(p));
+                    return img;
+                }
+                veste_escada(&img, tema, ESCADA_EXECUTAVEL);
+            }
+        }
+        img
+    }
+}
+
+/// O ícone da LINHA do PORTAL: monitores vestem a família do display;
+/// janelas vestem o ícone REAL do app (o título → .desktop → Icon=; a
+/// escada do glifo executável cobre quem não resolve).
 fn icone_da_linha(
     entrada: &EntradaPortal,
-    tema: Option<&gtk4::IconTheme>,
     mapa_desktops: &[(String, String)],
-) -> gtk4::Image {
-    let img = gtk4::Image::new();
-    img.set_pixel_size(ICONE);
+) -> IconeLinha {
     if entrada.eh_monitor {
-        veste_escada(
-            &img,
-            tema,
-            &[
-                "video-display-symbolic",
-                "video-display",
-                "preferences-desktop-display",
-                "computer",
-            ],
-        );
-        return img;
+        return IconeLinha::Escada(&[
+            "video-display-symbolic",
+            "video-display",
+            "preferences-desktop-display",
+            "computer",
+        ]);
     }
     // a janela: o título resolve o app de verdade…
-    if let Some(icone) = icone_para_titulo(&entrada.titulo, mapa_desktops) {
-        if tema.is_some_and(|t| t.has_icon(&icone)) {
-            img.set_icon_name(Some(&icone));
-            return img;
-        }
-        // o nome não está no tema mas pode ser CAMINHO (o ícone extraído
-        // do AppImage do craft-appimage viaja ABSOLUTO no Icon=)
-        let p = std::path::Path::new(&icone);
-        if p.is_file() {
-            img.set_from_file(Some(p));
-            return img;
-        }
+    match icone_para_titulo(&entrada.titulo, mapa_desktops) {
+        // o nome pode não estar no tema e ser CAMINHO (o ícone extraído
+        // do AppImage do craft-appimage viaja ABSOLUTO no Icon=) — o
+        // Bruto julga os dois
+        Some(icone) => IconeLinha::Bruto(icone),
+        // …e a escada do glifo honesto cobre quem não veste nada
+        None => IconeLinha::Escada(ESCADA_EXECUTAVEL),
     }
-    // …e a escada do glifo honesto cobre quem não veste nada
-    veste_escada(&img, tema, &["application-x-executable"]);
-    img
+}
+
+/// O ícone da LINHA do DMENU (F34): o `icone` do item quando existe —
+/// nome do tema, caminho de arquivo ou a escada honesta (o Bruto
+/// julga os três); sem ícone é o executável de sempre.
+fn icone_do_item(item: &ItemDmenu) -> IconeLinha {
+    match &item.icone {
+        Some(icone) => IconeLinha::Bruto(icone.clone()),
+        None => IconeLinha::Escada(ESCADA_EXECUTAVEL),
+    }
 }
 
 /// O BOTÃO DO RODAPÉ DE AÇÃO (a cara compartilhada dos dois): o
@@ -198,21 +258,75 @@ fn botao_de_acao(tema: Option<&gtk4::IconTheme>, escada: &[&str], rotulo: &str) 
     botao
 }
 
-/// O ESTADO VIVO da lista (as linhas na ordem do portal, o índice da
-/// linha .selecionado das setas — o filtro esconde linhas, o índice
-/// anda SÓ pelas visíveis).
-struct Estado {
-    linhas: Vec<gtk4::ListBoxRow>,
-    entradas: Vec<EntradaPortal>,
-    escolhido: usize,
+/// O MODELO DA LINHA (F34 — um só molde para os dois modos): o que o
+/// dono LÊ (título + subtítulo), o que a stdout DEVOLVE (a original
+/// do portal verbatim; o valor do item) e o ícone vestido.
+#[derive(Clone, Debug)]
+struct Linha {
+    /// o rótulo principal (o título da fonte / o rótulo do item).
+    titulo: String,
+    /// a segunda linha (só o dmenu tem — None = o layout de sempre).
+    subtitulo: Option<String>,
+    /// a resposta do CLIQUE na linha (a original do portal; item.saida()).
+    original: String,
+    /// o ícone já resolvido (escada ou nome/caminho).
+    icone: IconeLinha,
 }
 
-/// A CONSTRUÇÃO da janela (o build do pick, vestida para o portal).
-fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>) {
+/// O ESTADO VIVO da lista (as linhas na ordem da stdin, o índice da
+/// linha .selecionado das setas — o filtro esconde linhas, o índice
+/// anda SÓ pelas visíveis). Em modo dmenu os itens viajam inteiros (o
+/// Enter confirma pela escolha_dmenu — o --index é dela) e o
+/// `contador` é o rótulo visíveis/total (None = o portal, sem contador).
+struct Estado {
+    linhas: Vec<gtk4::ListBoxRow>,
+    dados: Vec<Linha>,
+    /// Some = modo dmenu com os itens; None = o portal de sempre.
+    dmenu: Option<(Vec<ItemDmenu>, bool)>,
+    escolhido: usize,
+    /// o rótulo visíveis/total do dmenu (None = o portal, sem contador).
+    contador: Option<gtk4::Label>,
+}
+
+impl Estado {
+    /// As linhas VISÍVEIS no instante (o filtro manda — a linha
+    /// escondida nunca recebe o destaque nem a confirmação).
+    fn visiveis(&self) -> Vec<usize> {
+        self.linhas
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| r.is_visible())
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    /// O que o ENTER confirma: a .selecionada quando visível, senão a
+    /// primeira viva; None = nada vivo (o cancelar honesto). No
+    /// dmenu a escolha_dmenu decide (valor ou índice, fora de lista
+    /// = None).
+    fn confirma(&self) -> Option<String> {
+        let alvo = if self
+            .linhas
+            .get(self.escolhido)
+            .is_some_and(gtk4::ListBoxRow::is_visible)
+        {
+            self.escolhido
+        } else {
+            self.linhas.iter().position(gtk4::ListBoxRow::is_visible)?
+        };
+        match &self.dmenu {
+            Some((itens, index)) => escolha_dmenu(itens, alvo, *index),
+            None => self.dados.get(alvo).map(|d| d.original.clone()),
+        }
+    }
+}
+
+/// A CONSTRUÇÃO da janela (o build do pick, vestida para o portal E
+/// para o dmenu — um só card, um só caminho).
+fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     carrega_css();
     let win = gtk4::ApplicationWindow::new(app);
     win.set_widget_name("portalwin");
-    win.set_title(Some("Compartilhar tela — Archcraft Elite"));
     if gtk4_layer_shell::is_supported() {
         use gtk4_layer_shell::LayerShell;
         win.init_layer_shell();
@@ -223,18 +337,53 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
         win.set_namespace(Some("craft-portal-chooser"));
     }
 
+    // ── o modo decide o título, o prompt, a dica e a largura ────────
+    // (o portal de sempre: título fixo, sem prompt, dica da casa, 560;
+    // o dmenu: tudo do chamador ou os padrões da casa)
+    let (portal, itens, opts): (Option<&[EntradaPortal]>, Option<&[ItemDmenu]>, Option<&OptsDmenu>) = match modo {
+        Modo::Portal(entradas) => (Some(entradas.as_slice()), None, None),
+        Modo::Dmenu(itens, opts) => (None, Some(itens.as_slice()), Some(opts)),
+    };
+    let (titulo, prompt, dica, largura, linhas) = match opts {
+        // o dmenu: o prompt do chamador é o TÍTULO e o rótulo acima da
+        // busca; a dica e a largura são dele também (ou os padrões)
+        Some(o) => (
+            // o prompt VAZIO (`--prompt=`) é o prompt nenhum — o título da casa
+            o.prompt.clone().filter(|p| !p.is_empty()).unwrap_or_else(|| "Seletor — Archcraft Elite".to_string()),
+            o.prompt.clone().filter(|p| !p.is_empty()),
+            o.placeholder.clone(),
+            o.width,
+            Some(o.lines),
+        ),
+        None => (
+            "Compartilhar tela — Archcraft Elite".to_string(),
+            None,
+            None,
+            LARGURA,
+            None,
+        ),
+    };
+
     // a altura teto: 60% do monitor (o pedido da frente — a lista
-    // longa ROLA dentro do card, a janela jamais engole a tela)
-    let mut altura = 480;
+    // longa ROLA dentro do card, a janela jamais engole a tela). O
+    // dmenu parte da altura_dmenu (o campo + as linhas pedidas)
+    let mut altura = match linhas {
+        Some(n) => altura_dmenu(n),
+        None => 480,
+    };
     if let Some(disp) = gtk4::gdk::Display::default() {
         let lista = disp.monitors();
         if let Some(mon) = lista.item(0).and_downcast::<gtk4::gdk::Monitor>() {
             let geo = mon.geometry();
             let teto = (geo.height() * 60 / 100).max(240);
-            altura = teto.min(560);
+            altura = match linhas {
+                Some(_) => altura.min(teto).max(240),
+                None => teto.min(560),
+            };
         }
     }
-    win.set_default_size(LARGURA, altura);
+    win.set_title(Some(&titulo));
+    win.set_default_size(largura, altura);
 
     // o corpo do card
     let corpo = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
@@ -245,10 +394,28 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
 
     // o FILTRO: o foco nasce AQUI (o dedo do dono já digita)
     let busca = gtk4::Entry::new();
-    busca.set_placeholder_text(Some("Digite para filtrar — Enter compartilha, Esc cancela"));
+    busca.set_placeholder_text(Some(dica.as_deref().unwrap_or(
+        if opts.is_some() {
+            "Digite para filtrar — Enter escolhe, Esc cancela"
+        } else {
+            "Digite para filtrar — Enter compartilha, Esc cancela"
+        },
+    )));
 
-    // a LISTA das fontes (a ordem que o portal escreveu — o dono vê
-    // primeiro o que o portal listou primeiro, nada é reordenado)
+    // o PROMPT do dmenu (classe .prompto — a voz do chamador acima da
+    // busca; None = nada extra, o portal não tem)
+    if let Some(p) = &prompt {
+        let rotulo = gtk4::Label::new(Some(p));
+        rotulo.add_css_class("prompto");
+        rotulo.set_halign(gtk4::Align::Start);
+        rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+        corpo.append(&rotulo);
+    }
+    // a BUSCA logo abaixo (o filtro de sempre — o foco nasce nela)
+    corpo.append(&busca);
+
+    // a LISTA das fontes (a ordem que a stdin escreveu — o dono vê
+    // primeiro o que chegou primeiro, nada é reordenado)
     let lista = gtk4::ListBox::new();
     lista.set_selection_mode(gtk4::SelectionMode::None);
     let scroll = gtk4::ScrolledWindow::new();
@@ -256,6 +423,9 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
     scroll.set_hscrollbar_policy(gtk4::PolicyType::Never);
     scroll.set_propagate_natural_width(true);
     scroll.set_vexpand(true);
+    // o scroll SUAVE do touchpad (o cinético do GTK — a lista escorrega
+    // como o dono espera)
+    scroll.set_kinetic_scrolling(true);
 
     // o índice nome→ícone dos .desktops da casa (o ícone REAL das
     // janelas — varre o disco UMA vez, na mão do build)
@@ -264,11 +434,58 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
         .as_ref()
         .map(gtk4::IconTheme::for_display);
 
+    // ── as LINHAS em UMA lista só: o portal nela próprio, o dmenu nos
+    //    itens — o mesmo molde (título, subtítulo, resposta, ícone)
+    let dados: Vec<Linha> = match (portal, itens) {
+        (Some(ent), _) => ent
+            .iter()
+            .map(|e| Linha {
+                titulo: e.titulo.clone(),
+                subtitulo: None,
+                original: e.original.clone(),
+                icone: icone_da_linha(e, &mapa_desktops),
+            })
+            .collect(),
+        (_, Some(itens)) => itens
+            .iter()
+            .map(|i| Linha {
+                titulo: i.rotulo.clone(),
+                subtitulo: i.subtitulo.clone(),
+                original: i.saida().to_string(),
+                icone: icone_do_item(i),
+            })
+            .collect(),
+        (None, None) => Vec::new(), // irreal: um dos dois é Some
+    };
+    // o dmenu em estado: Some = os itens + o --index (o Enter confirma
+    // pela escolha_dmenu); None = o portal de sempre
+    let dmenu = match (itens, opts) {
+        (Some(i), Some(o)) => Some((i.to_vec(), o.index)),
+        _ => None,
+    };
     let estado = Rc::new(std::cell::RefCell::new(Estado {
         linhas: Vec::new(),
-        entradas: entradas.to_vec(),
+        dados,
         escolhido: 0,
+        dmenu,
+        contador: None,
     }));
+    // o CONTADOR do dmenu (visíveis/total — a consciência do dono sobre
+    // o tamanho da lista; o portal não tem)
+    let contador = opts.map(|_| {
+        let l = gtk4::Label::new(None);
+        l.add_css_class("contador");
+        l.set_halign(gtk4::Align::End);
+        l
+    });
+    estado.borrow_mut().contador = contador.clone();
+    if let Some(c) = &contador {
+        let (visiveis, total) = {
+            let st = estado.borrow();
+            (st.visiveis().len(), st.dados.len())
+        };
+        c.set_text(&format!("{visiveis}/{total}"));
+    }
 
     // ── OS GESTOS DA JANELA (Esc, foco perdido, fecho) ───────────────
     let ja_respondeu = Rc::new(std::cell::Cell::new(false));
@@ -289,38 +506,6 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
             win.close();
         })
     };
-
-    // ── as LINHAS: uma por fonte, com o ícone, o rótulo e o CLIQUE
-    //    (a gramática do pick: o botão DE DENTRO da linha é o gesto —
-    //    o clique escolhe DIRETO, o mouse é a primeira classe da casa)
-    for entrada in entradas {
-        let botao = gtk4::Button::new();
-        botao.set_has_frame(false);
-        botao.set_hexpand(true);
-        let caixa = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
-        caixa.set_margin_start(4);
-        caixa.set_margin_end(4);
-        caixa.append(&icone_da_linha(entrada, tema.as_ref(), &mapa_desktops));
-        let rotulo = gtk4::Label::new(Some(&entrada.titulo));
-        rotulo.set_halign(gtk4::Align::Start);
-        rotulo.set_hexpand(true);
-        rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-        caixa.append(&rotulo);
-        botao.set_child(Some(&caixa));
-        // o CLIQUE escolhe: a linha ORIGINAL no stdout (o contrato
-        // verbatim do portal — nem o descasque do id vaza na ponta)
-        {
-            let responde = responde.clone();
-            let original = entrada.original.clone();
-            botao.connect_clicked(move |_| {
-                responde(Acao::Escolheu(original.clone()));
-            });
-        }
-        let row = gtk4::ListBoxRow::new();
-        row.set_child(Some(&botao));
-        lista.append(&row);
-        estado.borrow_mut().linhas.push(row);
-    }
 
     // A SELEÇÃO VISUAL (a classe da casa — só UMA linha por vez; o
     // None repinta o índice corrente SEM mover — o filtro usa isso
@@ -358,49 +543,170 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
             }
         })
     };
+
+    // ── as LINHAS: uma por item, com o ícone, o rótulo (+ subtítulo) e
+    //    o CLIQUE (a gramática do pick: o botão DE DENTRO da linha é o
+    //    gesto — o clique escolhe DIRETO, o mouse é a primeira classe
+    //    da casa) — e o HOVER (F34): o mouse em cima da linha move o
+    //    .selecionado para ela
+    let dados_linhas = estado.borrow().dados.clone();
+    for (i, linha) in dados_linhas.iter().enumerate() {
+        let botao = gtk4::Button::new();
+        botao.set_has_frame(false);
+        botao.set_hexpand(true);
+        let caixa = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
+        caixa.set_margin_start(4);
+        caixa.set_margin_end(4);
+        caixa.append(&linha.icone.veste(tema.as_ref()));
+        let rotulo = gtk4::Label::new(Some(&linha.titulo));
+        rotulo.set_halign(gtk4::Align::Start);
+        rotulo.set_hexpand(true);
+        rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+        match &linha.subtitulo {
+            // o subtítulo (F34): o rótulo em cima, a segunda linha por
+            // baixo (classe .subtitulo) — a lista de duas linhas
+            Some(sub) => {
+                let texto = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+                texto.append(&rotulo);
+                let abaixo = gtk4::Label::new(Some(sub));
+                abaixo.add_css_class("subtitulo");
+                abaixo.set_halign(gtk4::Align::Start);
+                abaixo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+                texto.append(&abaixo);
+                texto.set_hexpand(true);
+                texto.set_valign(gtk4::Align::Center);
+                caixa.append(&texto);
+            }
+            // sem subtítulo: o layout de sempre (o rótulo sozinho)
+            None => caixa.append(&rotulo),
+        }
+        botao.set_child(Some(&caixa));
+        // o CLIQUE escolhe: a linha ORIGINAL no stdout (o contrato
+        // verbatim do portal; no dmenu é o item.saida() — o valor)
+        {
+            let responde = responde.clone();
+            let original = linha.original.clone();
+            botao.connect_clicked(move |_| {
+                responde(Acao::Escolheu(original.clone()));
+            });
+        }
+        let row = gtk4::ListBoxRow::new();
+        row.set_child(Some(&botao));
+        // o HOVER: a linha sob o mouse vira a .selecionada (a seta do
+        // teclado segue de onde o mouse parou — um só destaque)
+        {
+            let pinta = pinta_selecionado.clone();
+            let row_hover = row.clone();
+            let motion = gtk4::EventControllerMotion::new();
+            motion.connect_enter(move |_, _, _| {
+                if row_hover.is_visible() {
+                    pinta(Some(i));
+                }
+            });
+            row.add_controller(motion);
+        }
+        lista.append(&row);
+        estado.borrow_mut().linhas.push(row);
+    }
     pinta_selecionado(Some(0));
 
-    // ── o rodapé de AÇÃO: gravar TELA / gravar JANELA / estado ─────
-    let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
-    let rodape = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    let gravando = gravacao_ativa(&pidfile_gravacao());
-    // os DOIS botões vestem a MESMA cara quando um gsr já roda (o
-    // verbo dos dois é PARAR — o dono não caça qual botão é o certo:
-    // QUALQUER um colhe o recorde)
-    let (botao_tela, botao_janela) = if gravando.is_some() {
-        (
-            botao_de_acao(tema.as_ref(), &["media-playback-stop-symbolic", "media-playback-stop"], "Parar gravação"),
-            botao_de_acao(tema.as_ref(), &["media-playback-stop-symbolic", "media-playback-stop"], "Parar gravação"),
-        )
-    } else {
-        (
-            botao_de_acao(
-                tema.as_ref(),
-                &["media-record-symbolic", "media-record", "media-playback-record"],
-                "Gravar Tela",
-            ),
-            botao_de_acao(
-                tema.as_ref(),
-                &["media-record-symbolic", "media-record", "media-playback-record"],
-                "Gravar Janela",
-            ),
-        )
-    };
-    let estado_rotulo = gtk4::Label::new(None);
-    // a classe da casa (o DIM da informação — o estado da gravação é
-    // notícia, não grito: ver #portalwin label.estado na mestra)
-    estado_rotulo.add_css_class("estado");
-    match &gravando {
-        Some(arquivo) => estado_rotulo.set_text(&format!("gravando… {arquivo}")),
-        None => estado_rotulo.set_text("gravar não responde ao app — só ao dono"),
-    }
-    estado_rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-    estado_rotulo.set_hexpand(true);
+    // ── o rodapé de AÇÃO do PORTAL: gravar TELA / gravar JANELA /
+    //    estado — NO dmenu NÃO EXISTE (o contador é o único rodapé)
+    if opts.is_none() {
+        let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
+        let rodape = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+        let gravando = gravacao_ativa(&pidfile_gravacao());
+        // os DOIS botões vestem a MESMA cara quando um gsr já roda (o
+        // verbo dos dois é PARAR — o dono não caça qual botão é o certo:
+        // QUALQUER um colhe o recorde)
+        let (botao_tela, botao_janela) = if gravando.is_some() {
+            (
+                botao_de_acao(tema.as_ref(), &["media-playback-stop-symbolic", "media-playback-stop"], "Parar gravação"),
+                botao_de_acao(tema.as_ref(), &["media-playback-stop-symbolic", "media-playback-stop"], "Parar gravação"),
+            )
+        } else {
+            (
+                botao_de_acao(
+                    tema.as_ref(),
+                    &["media-record-symbolic", "media-record", "media-playback-record"],
+                    "Gravar Tela",
+                ),
+                botao_de_acao(
+                    tema.as_ref(),
+                    &["media-record-symbolic", "media-record", "media-playback-record"],
+                    "Gravar Janela",
+                ),
+            )
+        };
+        let estado_rotulo = gtk4::Label::new(None);
+        // a classe da casa (o DIM da informação — o estado da gravação é
+        // notícia, não grito: ver #portalwin label.estado na mestra)
+        estado_rotulo.add_css_class("estado");
+        match &gravando {
+            Some(arquivo) => estado_rotulo.set_text(&format!("gravando… {arquivo}")),
+            None => estado_rotulo.set_text("gravar não responde ao app — só ao dono"),
+        }
+        estado_rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+        estado_rotulo.set_hexpand(true);
 
-    // o ESC, as SETAS e o ENTER no FILTRO (o foco mora na busca — o
-    // teclado do dono é dela por desenho): as setas andam o
-    // .selecionado PELA LISTA VISÍVEL (o filtro manda; a linha
-    // escondida nunca recebe o destaque), o Enter confirma a
+        // OS BOTÕES DE GRAVAÇÃO: não imprimem NADA na stdout (o pedido do
+        // app falha limpo — a escolha explícita do dono); a ação nasce no
+        // clique e o processo sai com o veredito DELA (0 nasceu, 1 falhou
+        // com voz no stderr — o papel nunca mente o desfecho). O estado
+        // do gsr é lido UMA vez (o booleano Copy — os DOIS botões vestem)
+        let gravando_agora = gravando.is_some();
+        {
+            let responde = responde.clone();
+            botao_tela.connect_clicked(move |_| {
+                let ok = if gravando_agora {
+                    para_gravacao().is_ok()
+                } else {
+                    inicia_gravacao(true).is_ok()
+                };
+                if !ok {
+                    eprintln!("craft-portal-chooser: ✖ a ação de gravação da TELA falhou");
+                }
+                responde(Acao::Gravou(ok));
+            });
+        }
+        {
+            let responde = responde.clone();
+            botao_janela.connect_clicked(move |_| {
+                let ok = if gravando_agora {
+                    para_gravacao().is_ok()
+                } else {
+                    // o -w focused é o gsr julgando SOZINHO quem tinha o
+                    // foco — o botão é HONESTO sobre isso no --help
+                    inicia_gravacao(false).is_ok()
+                };
+                if !ok {
+                    eprintln!("craft-portal-chooser: ✖ a ação de gravação da JANELA falhou");
+                }
+                responde(Acao::Gravou(ok));
+            });
+        }
+
+        // A MONTAGEM do rodapé de ação
+        rodape.append(&botao_tela);
+        rodape.append(&botao_janela);
+        rodape.append(&estado_rotulo);
+        corpo.append(&scroll);
+        corpo.append(&sep);
+        corpo.append(&rodape);
+    } else {
+        // o dmenu: a lista + o contador (sem separador, sem gravação)
+        corpo.append(&scroll);
+        if let Some(c) = &contador {
+            corpo.append(c);
+        }
+    }
+
+    // o ESC, as SETAS, o PageUp/PageDown, o Tab e o ENTER no FILTRO (o
+    // foco mora na busca — o teclado do dono é dela por desenho): as
+    // setas andam o .selecionado PELA LISTA VISÍVEL (o filtro manda; a
+    // linha escondida nunca recebe o destaque), o Tab é o Down (e o
+    // Shift+Tab o Up — o foco NÃO foge da busca), o PageUp/PageDown
+    // saltam pelo tanto de linhas visíveis, o Enter confirma a
     // selecionada (ou a primeira viva — o dmenu de sempre da casa)
     {
         let estado = estado.clone();
@@ -408,28 +714,31 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
         let responde = responde.clone();
         let ec = gtk4::EventControllerKey::new();
         ec.connect_key_pressed(move |_, key, _, _| {
+            use gtk4::gdk::Key;
             match key {
-                gtk4::gdk::Key::Escape => {
+                Key::Escape => {
                     responde(Acao::Cancelou);
                     gtk4::glib::Propagation::Stop
                 }
-                gtk4::gdk::Key::Up | gtk4::gdk::Key::Down => {
-                    let visiveis: Vec<usize> = {
+                Key::Up
+                | Key::Down
+                | Key::Page_Up
+                | Key::Page_Down
+                | Key::Tab
+                | Key::ISO_Left_Tab => {
+                    let (visiveis, escolhido) = {
                         let st = estado.borrow();
-                        st.linhas
-                            .iter()
-                            .enumerate()
-                            .filter(|(_, r)| r.is_visible())
-                            .map(|(i, _)| i)
-                            .collect()
+                        (st.visiveis(), st.escolhido)
                     };
-                    if let Some(pos) = visiveis
-                        .iter()
-                        .position(|i| *i == estado.borrow().escolhido)
-                    {
+                    // o salto da página: o tanto de linhas visíveis (no
+                    // mínimo UMA — a lista curta nunca fica parada)
+                    let salto = visiveis.len().max(1);
+                    if let Some(pos) = visiveis.iter().position(|i| *i == escolhido) {
                         let alvo = match key {
-                            gtk4::gdk::Key::Up => pos.saturating_sub(1),
-                            _ => (pos + 1).min(visiveis.len() - 1),
+                            Key::Up | Key::ISO_Left_Tab => pos.saturating_sub(1),
+                            Key::Down | Key::Tab => (pos + 1).min(visiveis.len() - 1),
+                            Key::Page_Up => pos.saturating_sub(salto),
+                            _ => (pos + salto).min(visiveis.len() - 1),
                         };
                         pinta(Some(visiveis[alvo]));
                     } else if let Some(primeiro) = visiveis.first() {
@@ -437,33 +746,12 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
                     }
                     gtk4::glib::Propagation::Stop
                 }
-                gtk4::gdk::Key::Return | gtk4::gdk::Key::KP_Enter => {
-                    let st = estado.borrow();
-                    let alvo = if st
-                        .linhas
-                        .get(st.escolhido)
-                        .is_some_and(gtk4::ListBoxRow::is_visible)
-                    {
-                        st.escolhido
-                    } else {
-                        match st.linhas.iter().position(gtk4::ListBoxRow::is_visible) {
-                            Some(i) => i,
-                            None => {
-                                drop(st);
-                                responde(Acao::Cancelou); // nada vivo: o cancelar honesto
-                                return gtk4::glib::Propagation::Stop;
-                            }
-                        }
-                    };
-                    match st.entradas.get(alvo).map(|e| e.original.clone()) {
-                        Some(linha) => {
-                            drop(st);
-                            responde(Acao::Escolheu(linha));
-                        }
-                        None => {
-                            drop(st);
-                            responde(Acao::Cancelou);
-                        }
+                Key::Return | Key::KP_Enter => {
+                    let linha = estado.borrow().confirma();
+                    match linha {
+                        Some(l) => responde(Acao::Escolheu(l)),
+                        // nada vivo: o cancelar honesto
+                        None => responde(Acao::Cancelou),
                     }
                     gtk4::glib::Propagation::Stop
                 }
@@ -517,71 +805,44 @@ fn build(app: &gtk4::Application, entradas: &[EntradaPortal], tx: &Sender<Acao>)
         });
     }
 
-    // O FILTRO INSTANTÂNEO (a lista afina na hora, case-insensitive
-    // pela casa): a linha que não casa SOME; a seleção volta para a
-    // primeira viva (o Enter nunca confirma uma linha escondida)
+    // O FILTRO INSTANTÂNEO (a lista afina na hora — o portal pela
+    // substring da casa, o dmenu pelo FUZZY sem acento nos textos
+    // todos do item): a linha que não casa SOME; a seleção volta para
+    // a primeira viva (o Enter nunca confirma uma linha escondida)
+    // e o contador do dmenu conta as visíveis
     {
         let estado = estado.clone();
         let pinta = pinta_selecionado.clone();
         busca.connect_changed(move |e| {
             let filtro = e.text().to_string();
-            let mut st = estado.borrow_mut();
-            for (entrada, row) in st.entradas.iter().zip(st.linhas.iter()) {
-                row.set_visible(casa_filtro(&entrada.titulo, &filtro));
+            // a visibilidade nasce do empréstimo imutável (as linhas são
+            // objetos do GTK — set_visible não pede o estado mutável)
+            {
+                let st = estado.borrow();
+                for (i, row) in st.linhas.iter().enumerate() {
+                    let casa = match &st.dmenu {
+                        Some((itens, _)) => itens.get(i).is_some_and(|item| item_casa(item, &filtro)),
+                        None => st.dados.get(i).is_some_and(|d| casa_filtro(&d.titulo, &filtro)),
+                    };
+                    row.set_visible(casa);
+                }
             }
+            let mut st = estado.borrow_mut();
             if let Some(primeira) = st.linhas.iter().position(gtk4::ListBoxRow::is_visible) {
                 st.escolhido = primeira;
+            }
+            if let Some(c) = &st.contador {
+                c.set_text(&format!(
+                    "{}/{}",
+                    st.linhas.iter().filter(|r| r.is_visible()).count(),
+                    st.dados.len()
+                ));
             }
             drop(st);
             pinta(None); // repinta o índice corrente (a primeira viva)
         });
     }
 
-    // OS BOTÕES DE GRAVAÇÃO: não imprimem NADA na stdout (o pedido do
-    // app falha limpo — a escolha explícita do dono); a ação nasce no
-    // clique e o processo sai com o veredito DELA (0 nasceu, 1 falhou
-    // com voz no stderr — o papel nunca mente o desfecho). O estado
-    // do gsr é lido UMA vez (o booleano Copy — os DOIS botões vestem)
-    let gravando_agora = gravando.is_some();
-    {
-        let responde = responde.clone();
-        botao_tela.connect_clicked(move |_| {
-            let ok = if gravando_agora {
-                para_gravacao().is_ok()
-            } else {
-                inicia_gravacao(true).is_ok()
-            };
-            if !ok {
-                eprintln!("craft-portal-chooser: ✖ a ação de gravação da TELA falhou");
-            }
-            responde(Acao::Gravou(ok));
-        });
-    }
-    {
-        let responde = responde.clone();
-        botao_janela.connect_clicked(move |_| {
-            let ok = if gravando_agora {
-                para_gravacao().is_ok()
-            } else {
-                // o -w focused é o gsr julgando SOZINHO quem tinha o
-                // foco — o botão é HONESTO sobre isso no --help
-                inicia_gravacao(false).is_ok()
-            };
-            if !ok {
-                eprintln!("craft-portal-chooser: ✖ a ação de gravação da JANELA falhou");
-            }
-            responde(Acao::Gravou(ok));
-        });
-    }
-
-    // A MONTAGEM do card
-    corpo.append(&busca);
-    corpo.append(&scroll);
-    corpo.append(&sep);
-    rodape.append(&botao_tela);
-    rodape.append(&botao_janela);
-    rodape.append(&estado_rotulo);
-    corpo.append(&rodape);
     win.set_child(Some(&corpo));
 
     // o foco nasce na BUSCA (o dedo do dono já digita) e o present

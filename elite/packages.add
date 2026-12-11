@@ -581,3 +581,11 @@ fuse2
 ## abre limpo pelo craft-root-gui/polkit no Wayland; os rigs de era
 ## despejam o pacote pela whitelist do elite-post-transaction.
 resources
+## ── F34 (1.0-154) · OS GERENCIADORES OFICIAIS DA CASA ──
+##   · WIREPLUMBER de repo oficial: o wpctl é o dono do áudio da
+##     sessão (a barra o lê e o elite-select audio-out troca a saída
+##     padrão pelo set-default); o depends= da dose já o entregava aos
+##     rigs — a lista da ISO agora o veste EXPLÍCITO (o mixers completo
+##     é o pwvucontrol, o Bluetooth é o blueman: zero gerenciador
+##     caseiro em Rust/GTK4 — o núcleo fica no essencial).
+wireplumber

@@ -1,4 +1,4 @@
-# ELITE · craft-portal-chooser (F33) — O SELETOR NATIVO DO PORTAL DE TELA.
+# ELITE · craft-portal-chooser (F33 · F34 / 1.0-154) — O SELETOR UNIVERSAL.
 # O xdg-desktop-portal-wlr cai no SELETOR CRU de fábrica quando não há
 # chooser configurado (a janela "Select a source to share:" — o fuzzel
 # de era cobria o buraco com a gramática dmenu dele). F33 aposenta o
@@ -8,6 +8,14 @@
 # stdout, exit 1 no cancelar) com a pele mestra da casa, filtro
 # instantâneo, setas de teclado e o botão de GRAVAÇÃO (gpu-screen-
 # recorder) na MESMA janela do seletor.
+#
+# F34 (1.0-154) — O SELETOR UNIVERSAL: o modo `--dmenu` na MESMA janela
+# (#portalwin) — a stdin vira a lista (linhas simples ou TSV
+# rótulo<TAB>valor<TAB>ícone<TAB>subtítulo), o filtro é FUZZY sem
+# acento, Enter imprime o VALOR (ou o índice com --index), Esc é o
+# exit code 1; as flags --prompt/--placeholder/--lines/--width/--index
+# são julgadas ANTES de qualquer GTK (flag errada = exit 2). O
+# protocolo do portal fica INTACTO (sem argumentos = o pedido de sempre).
 #
 # A ARQUITETURA DO SANDBOX (a lei do degrau da casa): a lógica PURA
 # (parser da stdin do portal, o filtro, o argv do gravador, o
@@ -20,8 +28,9 @@
 #     com pkg-config gtk4 — o makedepends do PKGBUILD).
 [package]
 name = "craft-portal-chooser"
-# F33 (1.0-153) — o carimbo da frente: o seletor nativo do portal.
-version = "1.0.153"
+# F34 (1.0-154) — o carimbo da frente: o seletor universal (--dmenu).
+# (F33 · 1.0-153: o seletor nativo do portal.)
+version = "1.0.154"
 edition = "2021"
 description = "ELITE · o seletor nativo do portal de tela (chooser_type=default do xdg-desktop-portal-wlr) com gravação integrada (gpu-screen-recorder)"
 license = "GPL-3.0"

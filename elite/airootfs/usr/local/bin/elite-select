@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-select (F34 · 1.0-154) — O SELETOR UNIVERSAL EM AÇÃO
+# ═══════════════════════════════════════════════════════════════════════════
+# O wrapper FINO do seletor universal: o craft-portal-chooser --dmenu é
+# a janela (F34 — a MESMA #portalwin do portal de tela: busca fuzzy sem
+# acento, setas, PageUp/PageDown, hover e clique); ESTE bin é a lista e
+# o verbo — três portas que o rc.xml da casa veste:
+#
+#   elite-select power      Bloquear · Suspender · Reiniciar · Desligar ·
+#                           Encerrar Sessão (XF86PowerOff — a tecla de
+#                           energia dos notebooks veste o menu da casa)
+#   elite-select clipboard  o histórico do cliphist: a linha escolhida é
+#                           decodificada e volta para a área de
+#                           transferência (W-v)
+#   elite-select audio-out  a troca RÁPIDA da saída padrão do PipeWire:
+#                           os sinks do `wpctl status` viram a lista e o
+#                           escolhido vira o padrão pelo `wpctl set-default`
+#
+# O CONTRATO DOS CÓDIGOS: 0 = a escolha veste (ou o cancelar SILENCIOSO
+# do Esc — quem cancela não errou); 1 = a ferramenta falta ou a lista
+# nasceu vazia (voz no stderr); 2 = uso errado. O CANCELAR nunca suja a
+# stdout — o pipe do cliphist decodifica NADA.
+#
+# As costuras de teste (as mesmas dos irmãos): ELITE_SELECT_LIST=1 devolve
+# a LISTA (TSV rótulo<TAB>valor<TAB>ícone<TAB>subtítulo) que o seletor
+# receberia — SEM janela nenhuma; WPCTL e CLIPHIST são variáveis para o
+# rig de papel da porteira (o wpctl de mentira imprime o status de casa).
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+CHOOSER="${ELITE_SELECT_CHOOSER:-craft-portal-chooser}"
+WPCTL="${WPCTL:-wpctl}"
+CLIPHIST="${CLIPHIST:-cliphist}"
+LARGURA="${ELITE_SELECT_WIDTH:-520}"
+# a porta de inspeção da porteira: a lista em vez da janela
+[ "${ELITE_SELECT_LIST:-0}" = "1" ] && MODO_LISTA=1 || MODO_LISTA=0
+
+uso() {
+    printf '%s\n' \
+        'uso: elite-select power | clipboard | audio-out — o seletor universal em ação' \
+        '' \
+        '  power      Bloquear · Suspender · Reiniciar · Desligar · Encerrar Sessão' \
+        '             (XF86PowerOff — a lista da energia no seletor da casa)' \
+        '  clipboard  o histórico do cliphist: a linha escolhida volta para a área' \
+        '             de transferência (W-v — cliphist list → seletor → cliphist decode)' \
+        '  audio-out  a troca rápida da saída padrão do PipeWire (os sinks do' \
+        '             wpctl status viram a lista; o escolhido vira o padrão)' \
+        '' \
+        '  -h | --help | uso  este papel' \
+        '' \
+        '  rc 0 = a escolha veste (ou o Esc cancela em silêncio) · rc 1 = ferramenta' \
+        '  ausente ou lista vazia (voz no stderr) · rc 2 = uso errado.'
+    exit "${1:-0}"
+}
+
+err() {
+    printf 'elite-select: %s\n' "$1" >&2
+    exit 1
+}
+
+# a escolha: a stdin é a lista TSV, a stdout é o VALOR — o cancelar é o
+# exit 1 LIMPO do seletor (stderr calado, stdout vazia) e vira o rc 0 do
+# wrapper (cancelar nunca é erro do dono)
+escolhe() { # escolhe <prompt> <linhas>
+    "$CHOOSER" --dmenu --prompt "$1" --lines "$2" --width "$LARGURA"
+}
+
+# o aviso da casa (a gramática do craft-shot: notify-send com o app da
+# casa no -a e o id fixo no -r — a próxima SUBSTITUI, nunca empilha)
+avisa() { # avisa <resumo> <corpo>
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a 'Elite · Seletor' -r 7476 -t 2000 "$1" "$2" \
+            >/dev/null 2>&1 || true
+    fi
+}
+
+# o filho DESTACADO do verbo (o craft-lock/craft-logout seguem vivos
+# depois que este wrapper morre — stdin fechado, saídas mudas)
+solta() { # solta <argv...>
+    ( exec "$@" >/dev/null 2>&1 </dev/null & ) 2>/dev/null || true
+}
+
+# ── power: a lista da energia (a ordem da casa: a sessão antes da máquina) ──
+lista_power() {
+    printf '%s\n' \
+        'Bloquear tela\tlock\tsystem-lock-screen\tTrava a sessão agora' \
+        'Suspender\tsuspend\tsystem-suspend\tO sono seguro: trava antes de dormir' \
+        'Reiniciar\treboot\tsystem-reboot\tA máquina inteira volta ao boot' \
+        'Desligar\tpoweroff\tsystem-shutdown\tA máquina inteira dorme' \
+        'Encerrar Sessão\tlogout\tsystem-log-out\tVolta para a tela de login'
+}
+
+veste_power() { # veste_power <verbo>
+    case "$1" in
+        lock)    solta craft-lock ;;
+        suspend)
+            # o verbo NATIVO do daemon (lock desacoplado, superfície
+            # mapeada e login1 — E188); sem bus vivo é a queda honesta
+            # do craft-suspend (o MESMO caminho vestido de CLI)
+            if ! elite-daemon suspend >/dev/null 2>&1; then
+                solta craft-suspend
+            fi
+            ;;
+        reboot)   solta systemctl reboot ;;
+        poweroff)  solta systemctl poweroff ;;
+        logout)    solta craft-logout ;;
+        *)         exit 0 ;;  # um valor que a lista não conhece: nada veste
+    esac
+    exit 0
+}
+
+# ── audio-out: os sinks do wpctl status viram a lista ───────────────────────
+lista_audio_out() {
+    "$WPCTL" status 2>/dev/null | awk '
+        # a árvore do wpctl: os cabeçalhos na coluna 0, os nós INDENTADOS
+        /^[^[:space:]]/ { in_sinks = ($0 ~ /^Sinks:/); next }
+        !in_sinks { next }
+        # o nó de dado: indentado e com o <id>. na frente
+        !/^[[:space:]]*[^0-9]*[0-9]+[.]/ { next }
+        {
+            padrao = ($0 ~ /[*]/)
+            linha = $0
+            sub(/\[[vV][oO][lL]:[^]]*\]/, "", linha)   # o [vol: …] sai
+            match(linha, /[0-9]+[.]/)
+            id = substr(linha, RSTART, RLENGTH - 1)
+            rest = substr(linha, RSTART + RLENGTH)
+            sub(/^[[:space:]]+/, "", rest)
+            sub(/[[:space:]]+$/, "", rest)
+            nome = rest
+            sub(/^[^:]*:[[:space:]]*/, "", nome)        # o "node.nick: " sai do rótulo
+            if (nome == "") nome = rest
+            sub(/[[:space:]]+$/, "", nome)
+            if (padrao)
+                printf "%s (padrão)\t%s\taudio-volume-high\tA saída padrão atual\n", nome, id
+            else
+                printf "%s\t%s\taudio-card\tTrocar a saída padrão para esta\n", nome, id
+        }'
+}
+
+veste_audio_out() { # veste_audio_out <id> <nome>
+    if ! "$WPCTL" set-default "$1" >/dev/null 2>&1; then
+        err "wpctl recusou a troca da saída (id $1)"
+    fi
+    avisa 'Saída de áudio' "$2"
+    exit 0
+}
+
+# ── a porta da CLI ───────────────────────────────────────────────────────────
+case "${1:-}" in
+    -h|--help|uso) uso 0 ;;
+    power|clipboard|audio-out) ;;
+    '') uso 2 ;;
+    *)
+        printf 'elite-select: verbo desconhecido: %s\n' "$1" >&2
+        uso 2
+        ;;
+esac
+[ "$#" -eq 1 ] || {
+    printf 'elite-select: um verbo só (power, clipboard ou audio-out)\n' >&2
+    uso 2
+}
+
+verbo="$1"
+
+# o seletor tem de existir (a lista sola não precisa dele — a porta de
+# inspeção corre sem janela nenhuma)
+[ "$MODO_LISTA" = "1" ] || command -v "$CHOOSER" >/dev/null 2>&1 \
+    || err "$CHOOSER ausente — o seletor viaja no pacote elite-system"
+
+case "$verbo" in
+    power)
+        [ "$MODO_LISTA" = "1" ] && { lista_power; exit 0; }
+        escolha="$(lista_power | escolhe 'Energia' 5)" || exit 0
+        veste_power "$escolha"
+        ;;
+    clipboard)
+        command -v "$CLIPHIST" >/dev/null 2>&1 || err "$CLIPHIST ausente (pacote cliphist)"
+        command -v wl-copy >/dev/null 2>&1 || err 'wl-copy ausente (pacote wl-clipboard)'
+        [ "$MODO_LISTA" = "1" ] && { "$CLIPHIST" list 2>/dev/null; exit 0; }
+        escolha="$("$CLIPHIST" list 2>/dev/null | escolhe 'Área de Transferência' 14)" || exit 0
+        # a linha escolhida é a CHAVE do decode (o cliphist casa pelo
+        # documento inteiro — a stdout vazia do cancelar nunca chega aqui)
+        printf '%s\n' "$escolha" | "$CLIPHIST" decode 2>/dev/null | wl-copy 2>/dev/null
+        ;;
+    audio-out)
+        command -v "$WPCTL" >/dev/null 2>&1 || err "$WPCTL ausente (pacote wireplumber)"
+        sinks="$(lista_audio_out)" || sinks=""
+        [ -n "$sinks" ] || err 'nenhuma saída de áudio no wpctl status'
+        [ "$MODO_LISTA" = "1" ] && { printf '%s\n' "$sinks"; exit 0; }
+        escolha="$(printf '%s\n' "$sinks" | escolhe 'Saída de áudio' 8)" || exit 0
+        nome="$(printf '%s\n' "$sinks" | awk -F'\t' -v v="$escolha" '$2 == v { print $1; exit }')"
+        veste_audio_out "$escolha" "${nome:-id $escolha}"
+        ;;
+        *)
+        printf 'elite-select: verbo desconhecido: %s\n' "$verbo" >&2
+        uso 2
+        ;;
+esac
+exit 0

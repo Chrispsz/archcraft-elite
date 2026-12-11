@@ -165,7 +165,8 @@ fi
 # ── o rc.xml fala os verbos da casa (amostra do contrato da interface) ───
 for par in 'craft-apps|a gaveta com toggle' 'pwvucontrol|o mixer' \
            'elite-abre-rede|a porta única da rede (E195 T2)' 'blueman-manager|o bluetooth' \
-           'craft-lock|o lock' 'craft-shot|a captura'; do
+           'craft-lock|o lock' 'craft-shot|a captura' \
+           'elite-select|o seletor universal em ação (power · clipboard · audio-out — F34)'; do
     bin="${par%%|*}"; papel="${par##*|}"
     if grep -q "$bin" "$RC"; then
         t_ok "rc.xml: $papel ($bin) é verbo de primeira classe"
@@ -173,6 +174,29 @@ for par in 'craft-apps|a gaveta com toggle' 'pwvucontrol|o mixer' \
         t_fail "rc.xml: $papel ($bin)" "o bind morreu — tecla fantasma"
     fi
 done
+
+# ── F34 (1.0-154) · O SELETOR UNIVERSAL NAS DUAS TECLAS DO rc.xml (o
+#    W-v e a tecla de energia dos notebooks descem os overlays do
+#    elite-daemon ANTES da janela — a forma PROVADA do W-w: o Execute
+#    do labwc NÃO corre por shell, o sh -c entrega UM argv; as ENTIDADES
+#    do XML viajam no atributo — o &1 cru do shell é referência inválida)
+for par in 'W-v|o histórico do clipboard' \
+           'XF86PowerOff|a energia dos notebooks'; do
+    tecla="${par%%|*}"; papel="${par##*|}"
+    _linha="$(grep -A1 "<keybind key=\"$tecla\">" "$RC" | grep 'action name="Execute"' | head -1)"
+    case "$_linha" in
+        *"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select "*)
+            t_ok "rc.xml F34: $papel ($tecla) veste o elite-select com o fecho universal DENTRO do sh -c"
+            ;;
+        *) t_fail "rc.xml F34: $papel ($tecla)" "a linha veste: $_linha" ;;
+    esac
+done
+unset par tecla papel _linha
+# o atalho de era (o pipe do cliphist por outro seletor) NÃO volta
+file_hasnt "rc.xml F34: o pipe de era do clipboard MORREU no skel (o elite-select é a porta única do W-v)" "$RC" 'cliphist decode'
+# e o Super/Alt+F1 seguem na gaveta nativa (a regra #3: o núcleo GTK4 é o essencial)
+file_has "rc.xml F34: a tecla W-a segue na gaveta nativa de apps (nada mudou no Super)" "$RC" 'command="craft-apps"'
+file_has "rc.xml F34: o Alt+F1 é a segunda tecla da gaveta nativa (a convenção freedesktop do atalho de apps)" "$RC" '<keybind key="A-F1">'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase40.txt"
 exit 0

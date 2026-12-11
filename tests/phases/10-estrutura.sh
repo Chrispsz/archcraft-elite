@@ -53,6 +53,12 @@ file_exists "units F29: a unit .path do afinador na /usr/lib (o inotify dos galp
 file_exists "units F29: a unit .service do afinador na /usr/lib (a passada idempotente)" "elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.service"
 file_exists "units F29: o enable GLOBAL pelo default.target.wants da /usr/lib (todo userd sobe sozinho)" "elite/airootfs/usr/lib/systemd/user/default.target.wants/elite-flatpak-tuner.path"
 # a família RUST OBRIGATÓRIA no molde (a fundação 2.0 no pacote):
+# ── F34 (1.0-154) · O SELETOR UNIVERSAL — os moradores novos da frente ────
+file_exists "estrutura F34: o wrapper elite-select mora no overlay do pacote" "elite/airootfs/usr/local/bin/elite-select"
+file_exists "estrutura F34: o juiz da regra #2 mora na lib da porteira" "tests/lib/launcher-morto.sh"
+file_has "estrutura F34: o carimbo da dose veste o seletor universal (1.0.154)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.154"'
+file_has "estrutura F34: a release note da frente existe e nomeia a Frente 34" "docs/releases/1.0-154.md" 'Frente 34'
+file_has "estrutura F34: o CHANGES fala a dose 1.0-154" "docs/CHANGES.md" '1.0-154 (F34'
 file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar + o seletor do portal da F33)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser; do'
 file_has "mold: a telemetria v2 compila (craft-dump-rs)" ".ci/build.sh" '-p craft-dump-rs'
 file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-p craft-tools'
@@ -116,7 +122,9 @@ for _u in \
     elite/airootfs/etc/skel/.config/labwc/menu.xml \
     elite/airootfs/etc/skel/.config/labwc/environment \
     elite/airootfs/etc/skel/.config/imv/config \
-    elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config; do
+    elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config \
+    elite/airootfs/etc/systemd/logind.conf.d/99-elite-power-key.conf \
+    elite/airootfs/usr/local/share/elite/logind/99-elite-power-key.conf; do
     [ "$(_modo_index "$_u")" = "100644" ] || _unidades_x="$_unidades_x $_u"
 done
 if [ -z "$_unidades_x" ]; then
@@ -127,10 +135,12 @@ fi
 unset _unidades_x _u
 if [ "$(_modo_index elite/airootfs/usr/local/bin/elite-power)" = "100755" ] \
     && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-post-upgrade)" = "100755" ] \
-    && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-grub-theme)" = "100755" ]; then
-    t_ok "index F30→v153: os bins de shell da casa nascem 100755 no git (o bit executável viaja — a lição E54.1; F33: o elite-grub-theme entra na fila)"
+    && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-grub-theme)" = "100755" ] \
+    && [ "$(_modo_index elite/airootfs/usr/local/bin/elite-select)" = "100755" ] \
+    && [ "$(_modo_index tests/lib/launcher-morto.sh)" = "100755" ]; then
+    t_ok "index F30→v153→v154: os bins de shell da casa nascem 100755 no git (o bit executável viaja — a lição E54.1; F33: o elite-grub-theme; F34: o elite-select e o juiz launcher-morto entram na fila)"
 else
-    t_fail "index F30: os bins de shell nascem 100755 no git" "elite-power/elite-post-upgrade/elite-grub-theme perderam o bit no index"
+    t_fail "index F30: os bins de shell nascem 100755 no git" "elite-power/elite-post-upgrade/elite-grub-theme/elite-select/launcher-morto perderam o bit no index"
 fi
 unset -f _modo_index
 

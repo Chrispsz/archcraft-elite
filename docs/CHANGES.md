@@ -6,6 +6,39 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-154 (F34 · O SELETOR UNIVERSAL)**: o `craft-portal-chooser`
+  deixa de ser só o seletor do portal de tela e vira o **seletor
+  universal da casa** no modo `--dmenu` — a MESMA janela `#portalwin`
+  (Rust + GTK4 + layer-shell, pele Obsidiana): a stdin é a lista (linha
+  simples ou TSV `rótulo<TAB>valor<TAB>ícone<TAB>subtítulo`), o filtro é
+  **fuzzy sem acento/caixa** por rótulo, valor e subtítulo, o teclado
+  anda por `Up/Down/PageUp/PageDown/Tab`, o mouse seleciona no hover e
+  confirma no clique (rolagem suave), com as flags `--prompt`,
+  `--placeholder`, `--lines`, `--width` e `--index`; Enter imprime o
+  VALOR (ou o rótulo) com exit 0, Esc/perda de foco é o exit 1 limpo;
+  o protocolo do portal (`chooser_type=default`) e os botões de
+  gravação (`gpu-screen-recorder`) seguem intactos. O wrapper fino
+  **`elite-select`** veste três portas: `power` (Bloquear · Suspender ·
+  Reiniciar · Desligar · Encerrar Sessão — a tecla `XF86PowerOff`),
+  `clipboard` (`cliphist list` → seletor → `cliphist decode` →
+  `wl-copy` — o `W-v`) e `audio-out` (os sinks do `wpctl status` viram
+  a lista e o escolhido vira o padrão pelo `wpctl set-default`). O
+  `rc.xml` v2.0 troca o `W-v` pelo `elite-select clipboard` e veste o
+  `XF86PowerOff` (o `W-a`/`Alt+F1` segue na gaveta nativa de apps); o
+  **logind devolve a tecla de energia ao compositor** (drop-in
+  `99-elite-power-key.conf` com `HandlePowerKey=ignore` no belt do
+  pacote, instalado nos rigs absent-only com `SIGHUP` no logind); os
+  **gerenciadores completos ficam nos pacotes oficiais** (`pwvucontrol`,
+  `wireplumber`, `blueman`, `iwgtk` + `iwd`, `cliphist`, `wl-clipboard`,
+  `gpu-screen-recorder` — o `cliphist` e o `wl-clipboard` entram no
+  `depends=` da dose, o `wireplumber` veste o `packages.add` explícito);
+  a **faxina** remove a referência de CÓDIGO ao launcher aposentado
+  (só o caminho de limpeza `~/.config/fuzzel` fica — a pasta e o
+  backup de era viram pó), o `--help` da barra perde a promessa morta
+  do botão de apps e as 7 crates seguem sem código morto (clippy
+  `-D warnings`). O `pkgrel` **153 → 154 NO MESMO commit** (lei E41).
+  A adaptação de hardware portátil/notebook fica para o commit
+  dedicado seguinte.
 - **1.0-153 (F33 · A FORENSE DO PRE-v153 EM SEIS CURAS)**: o diagnóstico
   da auditoria final entra no código com as seis falhas REAIS comprovadas
   — **(1) O MENU QUE ABRE JANELAS**: a forense do print do dono provou

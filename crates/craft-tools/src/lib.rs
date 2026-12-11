@@ -14,7 +14,8 @@
 // segue o contrato E90). As janelas GUI intermediárias morreram — o
 // motor é o mesmo já provado em campo (elite-update/elite-clean pelo
 // pkexec da regra 49-elite). O craft-pick fica: o seletor dmenu
-// é a face GTK4 da casa (W-v, craft-game menu, craft-idle menu).
+// é a face GTK4 da casa (craft-game menu, craft-idle menu — o W-v do
+// clipboard vestiu o elite-select + craft-portal-chooser --dmenu na F34).
 // ═════════════════════════════════════════════════════════════════════════
 
 // 1.0-103 — O JUIZ NATIVO DA CASA: todo julgamento/parsing de config
@@ -235,6 +236,8 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("craft-idle", "a auto-suspensão (os minutos no ~/.config/elite/idle.conf — 'craft-idle menu' é a janela com TODAS as opções do sono visíveis sem rolagem: 15, 20, 30, 45 min, 1 hora, Nunca, mais Bloquear tela agora e Suspender agora; o bloqueio de tela é fixo em 5 min (F10); 'craft-idle 20' crava o sono em 20 min na hora)"),
                 ("craft-game", "o modo de jogo MANUAL (status/on/off/toggle/menu — o ESTADO vive no elite-daemon: governor + GPU + inibidor de sono aplicados por ele no MESMO clique, o botão da barra acende pelo fio; sem daemon a queda honesta veste o sysfs direto)"),
                 ("craft-apps", "a gaveta de aplicativos com toggle (W-d abre · W-d de novo fecha — o nwg-drawer da casa com memória)"),
+                ("craft-portal-chooser", "o seletor universal da casa (o pedido do portal de tela com o botão de gravação e o modo --dmenu: stdin simples ou TSV, filtro fuzzy sem acento, setas, PageUp/PageDown, hover e clique)"),
+                ("elite-select", "o seletor em ação — power (a energia no XF86PowerOff) · clipboard (o histórico no W-v) · audio-out (a troca da saída padrão do PipeWire)"),
             ],
         ),
         (
@@ -257,14 +260,15 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
         (
             "Os atalhos do teclado (o rc.xml da casa — F16.2: uma voz só)",
             vec![
-                ("W-a", "a gaveta de aplicativos (craft-apps — abre · W-a de novo fecha)"),
+                ("W-a / A-F1", "a gaveta de aplicativos (craft-apps — abre · W-a de novo fecha; Alt+F1 é a segunda tecla da mesma gaveta)"),
                 ("W-1..4", "as mesas de trabalho"),
                 ("W-l", "travar a tela"),
                 ("W-Escape", "o menu da sessão (bloquear, suspender, sair)"),
                 ("C-A-m", "o mixer de verdade (pwvucontrol)"),
                 ("W-n", "as redes (elite-abre-rede: iwgtk/iwctl)"),
                 ("W-S-b", "o bluetooth (blueman-manager)"),
-                ("W-v", "o histórico do clipboard (cliphist)"),
+                ("W-v", "o histórico do clipboard (elite-select clipboard — o cliphist no seletor universal)"),
+                ("XF86PowerOff", "a energia no seletor universal (elite-select power: bloquear · suspender · reiniciar · desligar · encerrar sessão)"),
                 ("W-f / F11", "tela cheia — o ToggleFullscreen DO COMPOSITOR (os jogos Proton/XWayland incluídos; 1.0-105)"),
                 ("W-e", "o gerenciador de arquivos (thunar) · C-A-e o editor (gnome-text-editor)"),
                 ("W-p / W-S-p", "captura de região / tela inteira (e Print/S-Print para quem tem a tecla — F16.2)"),

@@ -188,14 +188,18 @@ if [ -f "$GRUB_DEFAULT" ]; then
     fi
     if grep -q '^GRUB_GFXMODE=' "$GRUB_DEFAULT" 2>/dev/null; then
         _eg_gfx="$(sed -n 's/^GRUB_GFXMODE=//p' "$GRUB_DEFAULT" | tail -1)"
-        if [ "$_eg_gfx" != '"1920x1080x32,auto"' ]; then
-            sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="1920x1080x32,auto"|' "$GRUB_DEFAULT" 2>/dev/null \
-                && say "GRUB_GFXMODE veste 1920x1080x32,auto (o painel da casa)" \
+        # v154 (F34) — o 1920x1200x32 entra na FRENTE: o painel 16:10
+        # (1920x1200 dos monitores e notebooks da casa) recebe o modo
+        # NATIVO dele; o 1080p32 segue como o segundo degrau e o auto é
+        # a queda de sempre (o GRUB casa o primeiro modo que o GOP aceita)
+        if [ "$_eg_gfx" != '"1920x1200x32,1920x1080x32,auto"' ]; then
+            sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="1920x1200x32,1920x1080x32,auto"|' "$GRUB_DEFAULT" 2>/dev/null \
+                && say "GRUB_GFXMODE veste 1920x1200x32,1920x1080x32,auto (o painel 16:10 na frente, o 1080p e o auto atrás)" \
                 && _grub_mudou=1
         fi
     else
-        printf 'GRUB_GFXMODE="1920x1080x32,auto"\n' >>"$GRUB_DEFAULT" 2>/dev/null \
-            && say "GRUB_GFXMODE NASCE (1920x1080x32,auto)" \
+        printf 'GRUB_GFXMODE="1920x1200x32,1920x1080x32,auto"\n' >>"$GRUB_DEFAULT" 2>/dev/null \
+            && say "GRUB_GFXMODE NASCE (1920x1200x32,1920x1080x32,auto)" \
             && _grub_mudou=1
     fi
     unset _eg_atual _eg_gfx

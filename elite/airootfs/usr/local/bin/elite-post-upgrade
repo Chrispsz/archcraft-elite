@@ -331,6 +331,120 @@ f31_migra_environment() {
 }
 
 
+# ── F34 (1.0-154) — O SELETOR UNIVERSAL NO rc.xml VIVO (o sync_skel é
+#      ABSENT-ONLY e o rig instalado antes da dose nunca o recebe): a tecla
+#      W-v troca o pipe de era pelo elite-select clipboard e a TECLA DE
+#      ENERGIA dos notebooks, XF86PowerOff, ganha o elite-select power —
+#      as DUAS portas descem os overlays do elite-daemon antes da janela
+#      (o sh -c provado do menu.xml: o Execute do labwc NÃO corre por
+#      shell). Grep-gated (o rc.xml que já fala as DUAS é domínio do
+#      dono, intocado), backup único ao lado, o juiz do XML ANTES do
+#      papel (o que não parseia não veste), escrita ATÔMICA (tmp no
+#      diretório + mv — nenhum meio papel) e reconfigure na sessão viva.
+#      Chamada pelo corpo da dose E pela porta juiz-f34 da CI (o rig de
+#      mentira pericia o papel DEPOIS).
+f34_migra_rc() {
+    _f34_raiz="${1:-/home}"
+    _f34_juiz="${2:-}"
+    # o XML do labwc: o > e o & são ENTIDADES no atributo (o &1 cru do
+    # shell é referência de entidade inválida — o juiz do papel recusa)
+    _f34_cli="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'"
+    _f34_pow="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'"
+    for _f34_h1 in "$_f34_raiz"/*; do
+        [ -d "$_f34_h1" ] || continue
+        _f34_rc="$_f34_h1/.config/labwc/rc.xml"
+        [ -f "$_f34_rc" ] || continue
+        if [ -z "$_f34_juiz" ]; then
+            _f34_uid1="$(stat -c %u "$_f34_h1" 2>/dev/null || echo 0)"
+            case "$_f34_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_f34_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_f34_rc" || continue
+        # o portão grep-gated: o W-v de era OU a tecla de energia ausente
+        _f34_tem_pow=0
+        grep -q 'XF86PowerOff' "$_f34_rc" 2>/dev/null && _f34_tem_pow=1
+        _f34_velho=0
+        grep -q -- 'craft-pick -T Clipboard' "$_f34_rc" 2>/dev/null && _f34_velho=1
+        [ "$_f34_tem_pow" = 0 ] || [ "$_f34_velho" = 1 ] || continue
+        _f34_tmp="$(mktemp "${_f34_rc%/*}/.elite-f34.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_f34_tmp" ]; then
+            tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # a linha do pipe de era vira a porta nova (a indentação da casa
+        # preservada) e a tecla de energia nasce DEPOIS do fecho do
+        # keybind do craft-lock (o getline lê a linha seguinte — o bloco
+        # só entra quando ela É o </keybind>)
+        if awk -v cli="$_f34_cli" -v tem_pow="$_f34_tem_pow" -v pow="$_f34_pow" '
+            $0 ~ /<action name="Execute" command="craft-lock" \/>/ && !tem_pow {
+                print
+                if ((getline prox) > 0) {
+                    print prox
+                    if (prox ~ /^[ \t]*<\/keybind>/) {
+                        print "        <keybind key=\"XF86PowerOff\">"
+                        print "          <action name=\"Execute\" command=\"" pow "\" />"
+                        print "        </keybind>"
+                    }
+                }
+                next
+            }
+            $0 ~ /craft-pick -T Clipboard/ && $0 ~ /<action name="Execute"/ { match($0, /^[ \t]*/); printf "%s<action name=\"Execute\" command=\"%s\" />\n", substr($0, 1, RLENGTH), cli; next }
+            { print }
+        ' "$_f34_rc" >"$_f34_tmp" 2>/dev/null && [ -s "$_f34_tmp" ]; then
+            _f34_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_f34_tmp" >/dev/null 2>&1 || _f34_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_f34_tmp" >/dev/null 2>&1 || _f34_ok=0
+            fi
+            if [ "$_f34_ok" = 1 ]; then
+                _f34_bak="${_f34_rc}.bak-elite-f34"
+                [ -f "$_f34_bak" ] || cp -p "$_f34_rc" "$_f34_bak" 2>/dev/null || true
+                _f34_vestiu=0
+                chown --reference="$_f34_rc" "$_f34_tmp" 2>/dev/null \
+                    && chmod --reference="$_f34_rc" "$_f34_tmp" 2>/dev/null \
+                    && sync -f "$_f34_tmp" 2>/dev/null \
+                    && mv -f "$_f34_tmp" "$_f34_rc" 2>/dev/null \
+                    && _f34_vestiu=1
+                if [ "$_f34_vestiu" = 1 ]; then
+                    tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} MIGRADO (o W-v veste o elite-select clipboard e o XF86PowerOff nasce com o elite-select power — o seletor universal nas duas teclas; backup em rc.xml.bak-elite-f34)"
+                    [ -n "$_f34_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            else
+                tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_f34_tmp" ] && rm -f "$_f34_tmp" 2>/dev/null || true
+        unset _f34_tem_pow _f34_velho _f34_ok _f34_vestiu _f34_bak _f34_tmp
+    done
+    unset _f34_raiz _f34_juiz _f34_cli _f34_pow _f34_h1 _f34_rc _f34_uid1
+}
+
+# ── F34 (1.0-154) — A TECLA DE ENERGIA É DO COMPOSITOR: o drop-in
+#      HandlePowerKey=ignore do logind veste o rig vivo ABSENT-ONLY (o
+#      default poweroff desligava a máquina no primeiro toque e o
+#      XF86PowerOff do rc.xml nunca recebia a tecla); o logind relê a
+#      configuração com o SIGHUP — zero restart, a sessão segue viva.
+#      O SEAM do rig: o ELITE_SYSROOT desloca o chão (o galpão de
+#      mentira da CI veste sem tocar no / do runner).
+f34_cinto_logind() {
+    _f34_r="${ELITE_SYSROOT:-}"
+    _f34_pk_m="$_f34_r/usr/local/share/elite/logind/99-elite-power-key.conf"
+    _f34_pk="$_f34_r/etc/systemd/logind.conf.d/99-elite-power-key.conf"
+    if [ -f "$_f34_pk_m" ] && [ ! -e "$_f34_pk" ]; then
+        mkdir -p "${_f34_pk%/*}" 2>/dev/null || true
+        if install -m644 "$_f34_pk_m" "$_f34_pk" 2>/dev/null; then
+            tlog "F34: logind.conf.d/99-elite-power-key.conf NASCEU (HandlePowerKey=ignore — a tecla de energia é do elite-select power; o desligar do logind no primeiro toque morre)"
+            if [ -z "$_f34_r" ]; then
+                systemctl kill -s HUP systemd-logind >/dev/null 2>&1 || true
+            fi
+        fi
+    fi
+    unset _f34_r _f34_pk _f34_pk_m
+}
+
 # ── F29 (1.0-149) — A DOSE DA FRENTE 29 (o modus operandi multi-hardware):
 #      a migração do MODO DE JOGO UNIVERSAL, do AFINADOR DE FLATPAKS, da
 #      CURADORIA DE PACOTES e do EXTRATOR PADRÃO — tudo idempotente, tudo
@@ -660,6 +774,15 @@ fi
 if [ "${1:-}" = "juiz-f29-dose" ]; then
     f29_dose
     tlog "post-upgrade juiz-f29-dose: concluído (a dose F29 correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# F34 (1.0-154) — O MODO `juiz-f34` (a porta da CI para a migração do
+# seletor universal + o cinto do logind em rig de mentira: a suíte
+# pericia o rc.xml DEPOIS — as duas teclas, o backup e a atomicidade)
+if [ "${1:-}" = "juiz-f34" ]; then
+    f34_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
+    f34_cinto_logind
+    tlog "post-upgrade juiz-f34: concluído (a migração F34 correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -3313,8 +3436,8 @@ unset _grub_f28_mudou _grub_f28_bak
 #      XML de sessão é validado no parser antes do papel (o juiz da
 #      casa), backup único ao lado. O config do imv e do seletor do
 #      portal nascem AUSENTES-APENAS (o par de novos da frente 33) e o
-#      fuzzel de era do skel é ENTERRADO (a casa não planta o que não
-#      tem mais binário).
+#      config do launcher de era no skel é ENTERRADO (a casa não
+#      planta o que não tem mais binário).
 _v153sk_r=0
 for _v153sk_par in \
     'rc.xml:rc.xml:PERFIL ELITE' \
@@ -3371,11 +3494,11 @@ if [ -f /usr/local/share/elite/xdg-desktop-portal-wlr/config ] && [ ! -e /etc/sk
         && cp -p /usr/local/share/elite/xdg-desktop-portal-wlr/config /etc/skel/.config/xdg-desktop-portal-wlr/config 2>/dev/null \
         && tlog "skel v153: /etc/skel/.config/xdg-desktop-portal-wlr/config NASCEU (o seletor nativo do portal para TODO usuário novo)"
 fi
-# o fuzzel de era do skel é ENTERRADO (o binário saiu da casa — o skel
-# não planta config de fantasma)
+# o config do launcher de era no skel é ENTERRADO (o binário saiu da
+# casa — o skel não planta config de fantasma)
 if [ -d /etc/skel/.config/fuzzel ]; then
     rm -rf /etc/skel/.config/fuzzel 2>/dev/null \
-        && tlog "skel v153: /etc/skel/.config/fuzzel ENTERRADO (o launcher morreu com a F33 — o seletor do portal é o nativo da casa)"
+        && tlog "skel v153: o config do launcher de era no skel ENTERRADO (o binário morreu com a F33 — o seletor do portal é o nativo da casa)"
 fi
 
 # ── 1.0-95 — A CURA DOS ARQUIVOS DE SESSÃO (E146 — o relato final do
@@ -3809,25 +3932,26 @@ EOPREFS
     #      de um bin que a frente 33 aposentou — o fóssil confunde a
     #      auditoria e remete a um launcher morto; o pedido de
     #      compartilhamento de tela veste o craft-portal-chooser NATIVO
-    #      agora). O fóssil sai COM VOZ e COM BACKUP único do fuzzel.ini
-    #      de era AO LADO (o .bak-elite-f33-*); o config do seletor
-    #      nasce ABSENT-ONLY — o que já tem chooser_cmd é domínio do
+    #      agora). v154 (F34): a faxina é INTEIRA — a pasta sai SEM
+    #      backup (config de binário morto não é dado do dono, é fóssil)
+    #      e o backup de era (.bak-elite-f33-*) que a migração anterior
+    #      deixou ao lado vira pó junto; o config do seletor nasce
+    #      ABSENT-ONLY — o que já tem chooser_cmd é domínio do
     #      dono, intocado (a lei das peles de sempre).
-    _f33_fzdir="$_hdir/.config/fuzzel"
-    if [ -d "$_f33_fzdir" ]; then
-        # BB-F15-06 — o julgamento do trajeto (o rm -rf de raiz NUNCA
-        # atravessa symlink do dono — a raiz não apaga arquivo alheio)
-        if caminho_livre "$_f33_fzdir"; then
-            if [ -f "$_f33_fzdir/fuzzel.ini" ]; then
-                cp -p "$_f33_fzdir/fuzzel.ini" \
-                    "$_hdir/.config/fuzzel.ini.bak-elite-f33-$(date +%Y%m%d-%H%M%S)" \
-                    2>/dev/null || true
-            fi
-            rm -rf "$_f33_fzdir" 2>/dev/null \
-                && tlog "F33: ~/.config/fuzzel do uid $_auid ENTERRADO (o launcher morreu com a frente 33 — o seletor do portal é o craft-portal-chooser nativo; o fuzzel.ini de era salvou em .bak-elite-f33-*)"
-        fi
+    _f34_fzdir="$_hdir/.config/fuzzel"
+    # BB-F15-06 — o julgamento do trajeto (o rm -rf de raiz NUNCA
+    # atravessa symlink do dono — a raiz não apaga arquivo alheio)
+    if [ -d "$_f34_fzdir" ] && caminho_livre "$_f34_fzdir"; then
+        rm -rf "$_f34_fzdir" 2>/dev/null \
+            && tlog "F34: o config do launcher de era do uid $_auid ENTERRADO (o binário morreu com a frente 33 — o seletor do portal é o craft-portal-chooser nativo)"
     fi
-    unset _f33_fzdir
+    for _f34_bak in "$_hdir"/.config/fuzzel.ini.bak-elite-f33-*; do
+        [ -e "$_f34_bak" ] || continue
+        caminho_livre "$_f34_bak" || continue
+        rm -f "$_f34_bak" 2>/dev/null \
+            && tlog "F34: o backup de era do launcher morto colhido do uid $_auid (${_f34_bak##*/} — o fóssil vira pó)"
+    done
+    unset _f34_fzdir _f34_bak
     # o CONFIG DO SELETOR nasce no home que NÃO o tem (o portal-wlr lê
     # o ~/.config/xdg-desktop-portal-wlr/config: sem ele, o pedido de
     # tela cai no seletor CRU "Select a source to share:" de fábrica —
@@ -3842,8 +3966,8 @@ EOPREFS
         if printf '%s\n' \
             '# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33)' \
             '# chooser_type=default: o portal alimenta o escolhedor pela stdin' \
-            '# (Monitor:/Window:) e lê a linha escolhida na stdout — o fuzzel de era' \
-            '# sai da casa inteira; o seletor veste o tema Elite com filtro, setas' \
+            '# (Monitor:/Window:) e lê a linha escolhida na stdout — o launcher' \
+            '# de era saiu da casa inteira; o seletor veste o tema Elite com filtro, setas' \
             '# e o botão de gravação (gpu-screen-recorder) na MESMA janela.' \
             '[screencast]' \
             'chooser_type=default' \
@@ -3866,8 +3990,12 @@ EOPREFS
     #      settings.ini são não-vazios) e SÓ ENTÃO os .bak-elite-* da
     #      pasta saem com voz — o backup vive enquanto o principal
     #      precisa dele, vira pó quando a integridade está provada.
+    #      v154 (F34): a pasta ~/.config/elite entra (os backups do dock-pins
+    #      da F-ff) e o mimeapps.list da raiz do ~/.config ganha o mesmo
+    #      juiz (o INI parseia no craft-audit quando ele existe) — a
+    #      faxina alcança TODO .bak-elite-* do $HOME do dono.
     _v153_limpos=0
-    for _v153_d in "$_hdir/.config/labwc" "$_hdir/.config/gtk-4.0"; do
+    for _v153_d in "$_hdir/.config/labwc" "$_hdir/.config/gtk-4.0" "$_hdir/.config/elite"; do
         [ -d "$_v153_d" ] || continue
         # BB-F15-06 — o julgamento do trajeto (o rm da raiz nunca
         # atravessa symlink do dono)
@@ -3883,17 +4011,34 @@ EOPREFS
         done
         [ -s "$_v153_d/environment" ] 2>/dev/null || [ ! -f "$_v153_d/environment" ] || _v153_integro=0
         [ -s "$_v153_d/settings.ini" ] 2>/dev/null || [ ! -f "$_v153_d/settings.ini" ] || _v153_integro=0
+        [ -s "$_v153_d/dock-pins" ] 2>/dev/null || [ ! -f "$_v153_d/dock-pins" ] || _v153_integro=0
         if [ "$_v153_integro" = 1 ]; then
             for _v153_b in "$_v153_d"/.bak-elite-* "$_v153_d"/*.bak-elite-*; do
                 [ -f "$_v153_b" ] || continue
+                caminho_livre "$_v153_b" || continue
                 rm -f "$_v153_b" 2>/dev/null && _v153_limpos=$((_v153_limpos + 1))
             done
         fi
         unset _v153_f _v153_integro
     done
+    # o mimeapps.list da raiz do ~/.config (o backup .bak-elite-ff da faxina
+    # das associações): o principal ÍNTEGRO é o juiz — não-vazio e, com o
+    # craft-audit no chão, INI que parseia
+    if [ -s "$_hdir/.config/mimeapps.list" ] \
+       && [ -f "$_hdir/.config/mimeapps.list.bak-elite-ff" ] \
+       && caminho_livre "$_hdir/.config/mimeapps.list.bak-elite-ff"; then
+        _v153_mi=1
+        command -v craft-audit >/dev/null 2>&1 \
+            && { craft-audit ini "$_hdir/.config/mimeapps.list" >/dev/null 2>&1 || _v153_mi=0; }
+        if [ "$_v153_mi" = 1 ]; then
+            rm -f "$_hdir/.config/mimeapps.list.bak-elite-ff" 2>/dev/null \
+                && _v153_limpos=$((_v153_limpos + 1))
+        fi
+        unset _v153_mi
+    fi
     unset _v153_b _v153_d
     [ "$_v153_limpos" -gt 0 ] \
-        && tlog "v153/F33: $_v153_limpos backup(s) residual(is) .bak-elite-* COLHIDO(S) no uid $_auid (os principais íntegros no juiz — o backup vira pó quando a integridade está provada)"
+        && tlog "v153/F33→v154: $_v153_limpos backup(s) residual(is) .bak-elite-* COLHIDO(S) no uid $_auid (os principais íntegros no juiz — o backup vira pó quando a integridade está provada)"
     unset _v153_limpos
 done
 unset _hdir _auid _heal_out _hl
@@ -4531,6 +4676,8 @@ unset _f16b _f16b_h _f16b_uid _f16b_n
 # a dose veste com o /home de sempre (portão de uid de sempre)
 f28_migra_rc /home
 f31_migra_environment /home
+f34_migra_rc /home
+f34_cinto_logind
 # ── F28-a (1.0-148) — O VERBO DE CENTRALIZAÇÃO VESTE A GRAMÁTICA DE ───────
 #      VERDADE NOS RIGS VIVOS (a evidência do dossiê-unificado: o journal
 #      da 1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — a F27

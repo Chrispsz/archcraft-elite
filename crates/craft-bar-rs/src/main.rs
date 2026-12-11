@@ -185,7 +185,7 @@ fn main() {
              \x20  · clique DIREITO = a ferramenta avançada de verdade;\n\
              \x20  · scroll = ajuste fino (volume).\n\
              \n\
-             \x20  · Aplicativos (esq): o FUZZEL direto (o lançador da casa)\n\
+             \x20  · Aplicativos (esq): a gaveta de aplicativos (craft-apps — o clique de\n\x20    novo fecha; W-a alterna do teclado)\n\
              \x20  · relógio (LOCAL): o clique abre o CALENDÁRIO — o texto NUNCA\n\
              \x20    muda ao clicar (a central de notificações morreu sem substituto)\n\
              \x20  · ÁUDIO (esq): o pwvucontrol · scroll: volume · (dir): mudo\n\

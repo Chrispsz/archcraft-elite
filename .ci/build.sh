@@ -722,6 +722,14 @@ cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/limits
 cp -p /work/elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/limits/50-elite-nofile.conf
+# F34 (1.0-154) — A TECLA DE ENERGIA É DO COMPOSITOR: o drop-in
+# HandlePowerKey=ignore do logind veste o mestre no belt (o default
+# poweroff desligava a máquina no primeiro toque e o keybind XF86PowerOff
+# do rc.xml nunca recebia a tecla; a migração F34 instala nos rigs
+# absent-only e o logind relê com o SIGHUP)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/logind
+cp -p /work/elite/airootfs/usr/local/share/elite/logind/99-elite-power-key.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/logind/99-elite-power-key.conf
 # /usr/local/share/elite/polkit para o elite-post-upgrade vestir o rig
 # vivo pela escola E150)
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-gamemode.rules \
@@ -1296,6 +1304,9 @@ ${unames_user}
     MOLDE[limits_install]='    install -d "${pkgdir}/usr/local/share/elite/limits"
     install -m644 "${startdir}/files/usr/local/share/elite/limits/50-elite-nofile.conf" "${pkgdir}/usr/local/share/elite/limits/50-elite-nofile.conf"'$'\n'
     MOLDE[limits_rm]='    [ -e "/usr/local/share/elite/limits/50-elite-nofile.conf" ] && rm -f "/usr/local/share/elite/limits/50-elite-nofile.conf"'$'\n'
+    MOLDE[logind_install]='    install -d "${pkgdir}/usr/local/share/elite/logind"
+    install -m644 "${startdir}/files/usr/local/share/elite/logind/99-elite-power-key.conf" "${pkgdir}/usr/local/share/elite/logind/99-elite-power-key.conf"'$'\n'
+    MOLDE[logind_rm]='    [ -e "/usr/local/share/elite/logind/99-elite-power-key.conf" ] && rm -f "/usr/local/share/elite/logind/99-elite-power-key.conf"'$'\n'
     MOLDE[pt_install]='    install -Dm644 "${startdir}/elite-post-transaction.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-post-transaction.hook"'$'\n'
     MOLDE[q6_install]='    install -d "${pkgdir}/usr/local/share/elite/qt6ct"
     install -m644 "${startdir}/files/usr/local/share/elite/qt6ct/qt6ct.conf" "${pkgdir}/usr/local/share/elite/qt6ct/qt6ct.conf"
@@ -4341,7 +4352,26 @@ pkgver=1.0
 #      Wayland, o typo BATEMEM morre e os .bak-elite-* residuais dos
 #      homes viram pó quando o principal está íntegro — 152→153 NO
 #      MESMO COMMIT (lei E41).
-pkgrel=153
+#      F34 (1.0-154): O SELETOR UNIVERSAL — o craft-portal-chooser ganha
+#      o modo --dmenu na MESMA janela #portalwin (stdin simples ou TSV,
+#      filtro FUZZY sem acento/caixa por rótulo/valor/subtítulo, Up/Down/
+#      PageUp/PageDown/Tab, hover e clique, --prompt/--placeholder/
+#      --lines/--width/--index; Enter imprime o valor + exit 0, Esc é o
+#      exit 1 limpo) e o wrapper fino elite-select veste três portas:
+#      power (Bloquear · Suspender · Reiniciar · Desligar · Encerrar
+#      Sessão), clipboard (cliphist → seletor → cliphist decode →
+#      wl-copy) e audio-out (os sinks do wpctl status → set-default).
+#      O rc.xml troca o W-v pelo elite-select clipboard, veste o
+#      XF86PowerOff no elite-select power (o drop-in HandlePowerKey=
+#      ignore do logind viaja como MESTRE no belt e instala nos rigs
+#      absent-only) e os gerenciadores completos ficam nos pacotes
+#      oficiais (pwvucontrol, wireplumber, blueman, iwgtk, cliphist,
+#      wl-clipboard, gpu-screen-recorder — o cliphist e o wl-clipboard
+#      entram no depends= da dose: o elite-select clipboard os invoca).
+#      Zero código morto nas 7 crates (clippy -D warnings como juiz) e
+#      zero referência de CÓDIGO ao launcher aposentado — 153→154 NO
+#      MESMO COMMIT (lei E41).
+pkgrel=154
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4409,7 +4439,12 @@ license=(GPL3)
 #      recorder no clique de Gravar Tela/Gravar Janela — o bin AUSENTE é o
 #      botão morto em silêncio nos rigs; o pacote entra no packages.add da
 #      ISO e AQUI na dose — a MESMA transação de sempre entrega o motor).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder)
+# F34 (1.0-154) — O CLIPHIST E O WL-CLIPBOARD SÃO DEPENDÊNCIAS DURAS (a lei
+# E75.1 na frente 34: o elite-select clipboard corre `cliphist list |
+# craft-portal-chooser --dmenu | cliphist decode | wl-copy` no W-v —
+# sem o par o atalho nascia MORTO em silêncio nos rigs; o depends= os
+# entrega NA MESMA transação da dose, a via canônica de sempre).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)
 # F16.2 — O INOTIFY-TOOLS É DEPENDÊNCIA DURA (a evidência do boot: o
 # grub-btrfsd vigia o /.snapshots com o inotifywait — sem o binário o
 # daemon morre na largada e o menu de snapshots do GRUB congela na
@@ -4529,7 +4564,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@limits_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4581,7 +4616,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
