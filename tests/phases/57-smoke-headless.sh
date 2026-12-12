@@ -326,10 +326,12 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
     local _pid=$!
     local _vivo=0 _i=0
     # F35: o wrapper é o bash do shebang — quem vive é o argv que carrega
-    # o nome (o comm 'bash' nunca casa; o seletor é o FILHO do wrapper)
-    # o verbo do chamador + o 1º argumento é a sonda (o craft-pick direto
-    # ou o craft-game menu/craft-idle menu cujo FILHO é o pick)
-    local _sonda="$2 $3"
+    # o nome (o comm 'bash' nunca casa; o seletor é o FILHO do wrapper).
+    # DEPOIS do shift: $1 é o comando e $2 o 1º argumento — a sonda é o
+    # PAR ("craft-pick -T" no direto, "craft-game menu"/"craft-idle menu"
+    # nos painéis cujo FILHO é o pick; um 3º argumento nunca é presumido:
+    # o set -u da fase mata a presumida — a sonda é SEMPRE o par certo)
+    local _sonda="$1 ${2:-}"
     while [ "$_i" -lt 40 ]; do
         if pgrep -f "$_sonda" >/dev/null 2>&1; then _vivo=1; break; fi
         kill -0 "$_pid" 2>/dev/null || break
