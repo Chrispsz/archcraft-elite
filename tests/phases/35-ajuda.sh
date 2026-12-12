@@ -36,7 +36,7 @@ BS=".ci/build.sh"
 # (a FONTE de cada grupo é o arquivo que entrega o binário — nunca lista
 # dupla que envelhece)
 BINARIOS_VIVOS="$(ls "$BIN" 2>/dev/null || true)"
-COMPILADOS="elite-daemon craft-bar-rs craft-dock-rs craft-dump craft-update craft-clean craft-help craft-pick craft-portal-chooser"
+COMPILADOS="elite-daemon craft-bar-rs craft-dock-rs craft-dump craft-update craft-clean craft-help craft-portal-chooser"
 PACOTES="$(grep -vE '^[[:space:]]*(#|$)' "$PKGS" 2>/dev/null | awk '{print $1}' || true)"
 
 tem_bin() { # tem_bin <nome> — resolve no universo da casa
@@ -190,7 +190,7 @@ while IFS= read -r cmd; do
                     && t_ok "arm de ajuda no fonte: $cmd" \
                     || { t_fail "arm de ajuda no fonte: $cmd" "main.rs sem o verbo seguro"; N_FALHA=$((N_FALHA+1)); }
                 ;;
-            craft-update|craft-clean|craft-help|craft-pick)
+            craft-update|craft-clean|craft-help)
                 f="crates/craft-tools/src/bin/$cmd.rs"
                 grep -q 'pede_ajuda' "$f" \
                     && t_ok "arm de ajuda no fonte: $cmd (pede_ajuda da casa)" \

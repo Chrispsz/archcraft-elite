@@ -586,7 +586,8 @@ pub fn resolve_exec(
     }
     let mut compilados: BTreeSet<String> = [
         "elite-daemon", "craft-bar-rs", "craft-dock-rs", "craft-dump",
-        "craft-update", "craft-clean", "craft-help", "craft-pick", "craft-audit",
+        // F35: o craft-pick voltou a ser script de casa (o overlay o entrega)
+        "craft-update", "craft-clean", "craft-help", "craft-audit",
     ]
     .iter()
     .map(|s| s.to_string())

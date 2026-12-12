@@ -51,33 +51,40 @@ if ! (cd "$CRATES" && cargo build --release -q --workspace 2>/dev/null); then
     printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase57.txt"
     exit 0
 fi
-if [ ! -x "$BINS/craft-pick" ] || [ ! -x "$BINS/elite-daemon" ]; then
-    t_skip "smoke: os bins compilados" "craft-pick/elite-daemon ausentes em target/release"
+# F35 (1.0-155) — o craft-pick é o WRAPPER de casa (elite/airootfs) sobre
+# o craft-portal-chooser --dmenu: o bin de era não existe mais — a prova
+# executiva veste o script do repo e o seletor COMPILADO do workspace
+PICK="$REPO/elite/airootfs/usr/local/bin/craft-pick"
+if [ ! -x "$PICK" ] || [ ! -x "$BINS/elite-daemon" ] || [ ! -x "$BINS/craft-portal-chooser" ]; then
+    t_skip "smoke: os bins compilados" "craft-portal-chooser/elite-daemon ausentes em target/release ou o wrapper craft-pick ausente no repo"
     printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase57.txt"
     exit 0
 fi
 t_ok "o workspace inteiro compilado em release ($BINS)"
 
 # ── 1. O CLI DO PICK (a ajuda e o exit 2 não precisam de display: o
-#      juiz de 1.0-108 fecha a porta ANTES de qualquer GTK) ──────────────
+#      juiz de 1.0-108 fecha a porta ANTES de qualquer janela — na F35
+#      o juiz é o parser do wrapper; o seletor só nasce depois dele) ────
+# o pidfile do CLI é o do WORK (a sessão headless abaixo veste o XDG dela)
+export CRAFT_PICK_PIDFILE="$WORK/pick-smoke.pid"
 _t0="$(date +%s%N)"
-if "$BINS/craft-pick" -T "Teste" --help >/dev/null 2>&1; then
-    t_ok "pick: '-T Teste --help' sai 0 (a ajuda ANTES do GTK — a lei E90)"
+if "$PICK" -T "Teste" --help >/dev/null 2>&1; then
+    t_ok "pick: '-T Teste --help' sai 0 (a ajuda ANTES do seletor — a lei E90)"
 else
-    t_fail "pick: '-T Teste --help' sai 0" "exit != 0 no binário compilado"
+    t_fail "pick: '-T Teste --help' sai 0" "exit != 0 no wrapper de casa"
 fi
 _t1="$(date +%s%N)"
 _ms=$(( (_t1 - _t0) / 1000000 ))
 if [ "$_ms" -lt 1000 ]; then
     t_ok "pick: o --help é instantâneo (${_ms}ms)"
 else
-    t_fail "pick: o --help é instantâneo" "demorou ${_ms}ms (a ajuda nunca espera GTK)"
+    t_fail "pick: o --help é instantâneo" "demorou ${_ms}ms (a ajuda nunca espera janela)"
 fi
 
 # a flag inválida: exit 2 em <1s SEM processo vivo (o réu dos 22 zumbis)
 _t0="$(date +%s%N)"
 set +e
-_flag_err="$("$BINS/craft-pick" --floripa-inválida "um" 2>&1 >/dev/null)"
+_flag_err="$("$PICK" --floripa-inválida "um" 2>&1 >/dev/null)"
 _rc=$?
 set -e
 _t1="$(date +%s%N)"
@@ -98,12 +105,14 @@ case "$_flag_err" in
 esac
 # o corpo morto não fica vivo: nenhum craft-pick pendurado no pid da fase
 sleep 0.2
-if pgrep -x craft-pick >/dev/null 2>&1; then
+if pgrep -f "craft-pick --floripa" >/dev/null 2>&1; then
     t_fail "pick: a flag inválida não deixa processo vivo" "craft-pick ainda mora no /proc (o zumbi de ~530 MB)"
-    pkill -TERM -x craft-pick 2>/dev/null || true
+    pkill -TERM -f "craft-pick --floripa" 2>/dev/null || true
 else
     t_ok "pick: a flag inválida não deixa processo vivo (zero zumbi)"
 fi
+
+unset CRAFT_PICK_PIDFILE
 
 # ── 2. a SESSÃO HEADLESS (o labwc é o juiz de ambiente de sempre) ────────
 if ! command -v labwc >/dev/null 2>&1; then
@@ -119,7 +128,11 @@ chmod 700 "$XDG"
 # o shim: os bins da casa resolvem para os BINÁRIOS COMPILADOS (a prova da
 # run 46056062240: o daemon chamado por PATH morria 'command not found' —
 # o shim precisa cobrir TODOS os executáveis que a sessão invoca por nome)
-ln -sf "$BINS/craft-pick" "$SMOKE/shim/craft-pick"
+ln -sf "$PICK" "$SMOKE/shim/craft-pick"
+# F35 — o seletor universal COMPILADO é a janela do pick (o wrapper o
+# acha pelo PATH do shim; o daemon das teclas Fn idem — o elite-daemon
+# radio do XF86WLAN e o elite-touchpad do XF86TouchpadToggle)
+ln -sf "$BINS/craft-portal-chooser" "$SMOKE/shim/craft-portal-chooser"
 ln -sf "$BINS/elite-daemon" "$SMOKE/shim/elite-daemon"
 ln -sf "$BINS/elite-daemon" "$SMOKE/shim/craft-doctor"
 ln -sf "$BINS/craft-bar-rs" "$SMOKE/shim/craft-bar-rs"
@@ -312,21 +325,29 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
     "$@" >/dev/null 2>&1 &
     local _pid=$!
     local _vivo=0 _i=0
+    # F35: o wrapper é o bash do shebang — quem vive é o argv que carrega
+    # o nome (o comm 'bash' nunca casa; o seletor é o FILHO do wrapper)
+    # o verbo do chamador + o 1º argumento é a sonda (o craft-pick direto
+    # ou o craft-game menu/craft-idle menu cujo FILHO é o pick)
+    local _sonda="$2 $3"
     while [ "$_i" -lt 40 ]; do
-        if pgrep -x craft-pick >/dev/null 2>&1; then _vivo=1; break; fi
+        if pgrep -f "$_sonda" >/dev/null 2>&1; then _vivo=1; break; fi
         kill -0 "$_pid" 2>/dev/null || break
         sleep 0.25
         _i=$((_i + 1))
     done
     if [ "$_vivo" = 1 ]; then
-        # o fechamento: o TERM colhe o menu INTEIRO (sem corpo pendurado)
-        pkill -TERM -x craft-pick 2>/dev/null || true
+        # o fechamento: o TERM colhe o menu INTEIRO (o wrapper repassa ao
+        # seletor — sem corpo pendurado; o filho pick do craft-game/idle
+        # cai junto)
+        pkill -TERM -f "$_sonda" 2>/dev/null || true
+        pkill -TERM -f "craft-pick -T" 2>/dev/null || true
         _i=0
-        while [ "$_i" -lt 20 ] && pgrep -x craft-pick >/dev/null 2>&1; do
+        while [ "$_i" -lt 20 ] && { pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; }; do
             sleep 0.1
             _i=$((_i + 1))
         done
-        if pgrep -x craft-pick >/dev/null 2>&1; then
+        if pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; then
             t_fail "$desc: o fechamento colhe o menu" "craft-pick sobreviveu ao TERM (o zumbi de era)"
         else
             t_ok "$desc: abriu e fechou no headless (sem zumbi no /proc)"
@@ -339,7 +360,7 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
         t_fail "$desc: a janela do pick nasce no headless" "nenhum craft-pick no /proc em 10s"
     fi
 }
-abre_e_fecha "pick: o seletor direto (-T Teste)" "$BINS/craft-pick" -T "Teste" "Primeiro" "Segundo"
+abre_e_fecha "pick: o seletor direto (-T Teste)" "$PICK" -T "Teste" "Primeiro" "Segundo"
 abre_e_fecha "game: o CLI do modo de jogo segue vivo (o menu morreu na E191 — o toggle vive na barra)" craft-game menu
 abre_e_fecha "idle: o menu da trava automática" craft-idle menu
 
@@ -627,29 +648,32 @@ fi
 # ── 5. O TOGGLE DA INSTÂNCIA ÚNICA DO PICK (a diretriz 1.0-109: outro
 #      pick VIVO cai com SIGTERM — MESMO título = toggle que sai LIMPO,
 #      OUTRO menu = substituição na hora) ─────────────────────────────────
-"$BINS/craft-pick" -T "Teste" a b >/dev/null 2>&1 &
-for _ in $(seq 1 40); do pgrep -x craft-pick >/dev/null 2>&1 && break; sleep 0.25; done
-if pgrep -x craft-pick >/dev/null 2>&1; then
+# F35: a sonda do pick é o ARGV do wrapper (craft-pick -T … — o comm é o
+# bash do shebang; o seletor universal é o filho que recebe o TERM)
+_pick_vivo() { pgrep -f "craft-pick -T" >/dev/null 2>&1; }
+"$PICK" -T "Teste" a b >/dev/null 2>&1 &
+for _ in $(seq 1 40); do _pick_vivo && break; sleep 0.25; done
+if _pick_vivo; then
     _tog_rc=0
-    "$BINS/craft-pick" -T "Teste" a b >/dev/null 2>&1 || _tog_rc=$?
-    sleep 0.4
-    if [ "$_tog_rc" = 0 ] && ! pgrep -x craft-pick >/dev/null 2>&1; then
+    "$PICK" -T "Teste" a b >/dev/null 2>&1 || _tog_rc=$?
+    sleep 0.6
+    if [ "$_tog_rc" = 0 ] && ! _pick_vivo; then
         t_ok "pick: o MESMO título é TOGGLE (o 2º fecha o 1º e sai limpo exit 0 — zero pick no /proc)"
     else
-        t_fail "pick: o MESMO título é toggle" "rc=$_tog_rc e $(pgrep -x craft-pick | wc -l | tr -d ' ') pick(s) vivo(s) — o toggle da diretriz não vestiu"
-        pkill -TERM -x craft-pick 2>/dev/null || true
+        t_fail "pick: o MESMO título é toggle" "rc=$_tog_rc e $(pgrep -f 'craft-pick -T' | wc -l | tr -d ' ') pick(s) vivo(s) — o toggle da diretriz não vestiu"
+        pkill -TERM -f "craft-pick -T" 2>/dev/null || true
     fi
 else
     t_fail "pick: o TOGGLE parte do 1º vivo" "o pick de mesmo título não nasceu (o contrato de abertura acima nomeia o réu)"
 fi
 # OUTRO título: SUBSTITUI — o velho cai, o novo fica VIVO na tela
-"$BINS/craft-pick" -T "Teste" a b >/dev/null 2>&1 &
-for _ in $(seq 1 40); do pgrep -x craft-pick >/dev/null 2>&1 && break; sleep 0.25; done
-"$BINS/craft-pick" -T "OutroMenu" c d >/dev/null 2>&1 &
-sleep 0.8
-if pgrep -x craft-pick >/dev/null 2>&1; then
+"$PICK" -T "Teste" a b >/dev/null 2>&1 &
+for _ in $(seq 1 40); do _pick_vivo && break; sleep 0.25; done
+"$PICK" -T "OutroMenu" c d >/dev/null 2>&1 &
+sleep 1.2
+if pgrep -f "craft-pick -T OutroMenu" >/dev/null 2>&1; then
     t_ok "pick: OUTRO menu é SUBSTITUIÇÃO (o velho cai, o novo veste na hora)"
-    pkill -TERM -x craft-pick 2>/dev/null || true
+    pkill -TERM -f "craft-pick -T" 2>/dev/null || true
 else
     t_fail "pick: OUTRO menu é substituição" "nenhum pick vivo após o 2º pedido de outro título"
 fi
@@ -776,7 +800,8 @@ fi
 mata "$DAEMON_PID" 2>/dev/null || true
 pkill -TERM -x craft-bar-rs 2>/dev/null || true
 pkill -TERM -x craft-dock-rs 2>/dev/null || true
-pkill -TERM -x craft-pick 2>/dev/null || true
+pkill -TERM -f "craft-pick -T" 2>/dev/null || true
+pkill -TERM -x craft-portal-chooser 2>/dev/null || true
 pkill -TERM -x swaync 2>/dev/null || true
 pkill -TERM -x swayosd-server 2>/dev/null || true
 pkill -TERM -x hyprlock 2>/dev/null || true

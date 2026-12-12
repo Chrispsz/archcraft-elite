@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-chassi (F35 · 1.0-155) — O JUIZ DO CHASSI
+# ═══════════════════════════════════════════════════════════════════════════
+# A base híbrida desktop + notebook (o VAIO FE16 do laboratório e o
+# desktop de jogo da casa vestem a MESMA dose): quem decide o perfil é o
+# HARDWARE, nunca um hardcode de máquina. Este bin é a FUNÇÃO ÚNICA do
+# chassi (a lei E37 de sempre: um dono por juízo — o install-stage, o tune,
+# o post-transaction e o post-upgrade consultam AQUI, revisar o juízo é
+# revisar os quatro):
+#
+#   elite-chassi            imprime notebook|desktop (rc 0 = portátil, 1 = mesa)
+#   elite-chassi --tipo     imprime o tipo DMI cru (vazio quando o DMI falta)
+#   -h | --help | uso       este papel
+#
+# O RÉU de cada lado (SMBIOS 2.7+, System Chassis Types): 8 = Portable,
+# 9 = Laptop, 10 = Notebook, 11 = Hand Held, 14 = Sub Notebook,
+# 31 = Convertible, 32 = Detachable. A BATERIA é a segunda testemunha (o
+# /sys/class/power_supply/BAT* do kernel — o DMI pode mentir na VM e nos
+# kits de placa-mãe). Nenhuma das duas: é a mesa.
+# As costuras de teste: ELITE_SYSROOT desloca o chão (/sys de mentira).
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+R="${ELITE_SYSROOT:-}"
+tipo="$(cat "$R/sys/class/dmi/id/chassis_type" 2>/dev/null | tr -d '[:space:]')"
+case "${1:-}" in
+    -h|--help|uso)
+        printf '%s\n' \
+            'uso: elite-chassi [--tipo] — o juiz do chassi (notebook|desktop)' \
+            '  sem verbo  imprime notebook (rc 0) ou desktop (rc 1)' \
+            '  --tipo     imprime o tipo DMI cru do chassi' \
+            '  -h | --help | uso  este papel'
+        exit 0
+        ;;
+    --tipo)
+        printf '%s\n' "$tipo"
+        exit 0
+        ;;
+esac
+case "$tipo" in
+    # o portátil pelo DMI (SMBIOS: Portable · Laptop · Notebook · Hand
+    # Held · Sub Notebook · Convertible · Detachable)
+    8|9|10|11|14|31|32) printf 'notebook\n'; exit 0 ;;
+esac
+# a bateria é a segunda testemunha (o DMI mente; o kernel não)
+if compgen -G "$R/sys/class/power_supply/BAT*" >/dev/null; then
+    printf 'notebook\n'
+    exit 0
+fi
+printf 'desktop\n'
+exit 1

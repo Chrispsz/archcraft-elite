@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-touchpad (F35 · 1.0-155) — A TECLA DO TOUCHPAD
+# ═══════════════════════════════════════════════════════════════════════════
+# O laboratório com notebook pediu a tecla Fn de sempre: o XF86TouchpadToggle
+# liga/desliga o touchpad SEM hardcode de máquina e SEM código novo no
+# compositor (o labwc 0.20 não oferece o toggle nativo — a gaveta de apps é a
+# gaveta, o touchpad é o touchpad). O mecanismo é o do toolkit: quem SEGURA o
+# dispositivo com o grab do evdev (evtest --grab, o EVIOCGRAB) leva os eventos
+# — o touchpad cai em silêncio para o compositor enquanto o processo vive, e
+# morre o processo = os eventos voltam. O estado é o /proc: o pidfile só
+# nomeia quem segura (nenhum arquivo é verdade, o processo é).
+#
+#   elite-touchpad toggle     alterna (a porta da tecla — rc 0 sempre: a
+#                             tecla nunca trava a sessão; a voz vai no stderr)
+#   elite-touchpad on|off     o verbo explícito
+#   elite-touchpad status     imprime ligado|desligado|sem-touchpad
+#
+# O DISPOSITIVO é descoberto no udev (ID_INPUT_TOUCHPAD=1 — o kernel + o
+# systemd-input-hover dizem quem é touchpad; o nome da marca NUNCA é
+# hardcode). A porta de Hardware: o rig sem touchpad (o desktop de casa) sai
+# 0 com a voz "sem touchpad" — a tecla que não existe não mata ninguém.
+# A udev 99-elite-touchpad.rules dá o uaccess (o logind abre a ACL rw ao
+# dono do assento — sem grupo input à mão).
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+EVTEST="${ELITE_TOUCHPAD_EVTEST:-evtest}"
+UDEVADM="${ELITE_TOUCHPAD_UDEVADM:-udevadm}"
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
+PIDFILE="${ELITE_TOUCHPAD_PIDFILE:-$RUNTIME/elite/touchpad-off.pid}"
+
+uso() {
+    printf '%s\n' \
+        'uso: elite-touchpad toggle | on | off | status — a tecla do touchpad' \
+        '  toggle  alterna o touchpad (o XF86TouchpadToggle — rc 0 sempre)' \
+        '  on|off  o verbo explícito (rc 1 quando o toolkit falta)' \
+        '  status  imprime ligado|desligado|sem-touchpad' \
+        '  -h | --help | uso  este papel'
+    exit "${1:-0}"
+}
+
+# o touchpad do chão: o udev diz quem é (zero palpite de marca)
+acha_touchpad() {
+    local d
+    for d in /dev/input/event*; do
+        [ -e "$d" ] || continue
+        if "$UDEVADM" info -q property -n "$d" 2>/dev/null | grep -qx 'ID_INPUT_TOUCHPAD=1'; then
+            printf '%s\n' "$d"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# quem segura o grab está VIVO? (o /proc decide; pid reciclado não mente)
+segurador_vivo() {
+    local pid
+    pid="$(head -n 1 -- "$PIDFILE" 2>/dev/null || true)"
+    case "$pid" in ''|*[!0-9]*) return 1 ;; esac
+    [ -d "${ELITE_TOUCHPAD_RUNTIME:-/proc}/$pid" ] || return 1
+    grep -qa "evtest" "${ELITE_TOUCHPAD_RUNTIME:-/proc}/$pid/comm" 2>/dev/null
+}
+
+# o grab do evdev: o processo segura o dispositivo até morrer
+segura() { # segura <dispositivo>
+    mkdir -p "${PIDFILE%/*}" 2>/dev/null || true
+    ( exec "$EVTEST" --grab "$1" >/dev/null 2>&1 </dev/null & echo $! >"$PIDFILE" ) 2>/dev/null
+    sleep 0.15 2>/dev/null || true
+    segurador_vivo
+}
+
+# o grab cai: os eventos voltam ao compositor no instante
+solta() {
+    local pid
+    pid="$(head -n 1 -- "$PIDFILE" 2>/dev/null || true)"
+    case "$pid" in ''|*[!0-9]*) rm -f -- "$PIDFILE" 2>/dev/null || true; return 0 ;; esac
+    kill -TERM "$pid" 2>/dev/null || true
+    rm -f -- "$PIDFILE" 2>/dev/null || true
+}
+
+case "${1:-}" in
+    -h|--help|uso) uso 0 ;;
+    toggle|on|off|status) ;;
+    '') uso 2 ;;
+    *) printf 'elite-touchpad: verbo desconhecido: %s\n' "$1" >&2; uso 2 ;;
+esac
+
+dev="$(acha_touchpad || true)"
+if [ -z "$dev" ]; then
+    if [ "$1" = "status" ]; then printf 'sem-touchpad\n'; exit 0; fi
+    if [ "$1" = "toggle" ]; then exit 0; fi
+    printf 'elite-touchpad: nenhum touchpad no chão deste rig (o udev não vê ID_INPUT_TOUCHPAD)\n' >&2
+    exit 1
+fi
+
+# o estado de HOJE (o /proc manda; o pidfile só nomeia)
+if segurador_vivo; then estado=desligado; else estado=ligado; rm -f -- "$PIDFILE" 2>/dev/null || true; fi
+case "$1" in
+    status) printf '%s\n' "$estado"; exit 0 ;;
+    on)
+        [ "$estado" = "ligado" ] && exit 0
+        solta; exit 0 ;;
+    off)
+        [ "$estado" = "desligado" ] && exit 0 ;;
+    toggle)
+        [ "$estado" = "desligado" ] && { solta; exit 0; } ;;
+esac
+
+# desligar: o toolkit do grab tem de existir
+if ! command -v "$EVTEST" >/dev/null 2>&1; then
+    printf 'elite-touchpad: %s ausente — o pacote evtest viaja no packages.add da casa\n' "$EVTEST" >&2
+    exit 1
+fi
+if ! segura "$dev"; then
+    printf 'elite-touchpad: o grab do evdev não subiu em %s (a ACL do assento: uaccess da 99-elite-touchpad.rules — relogue)\n' "$dev" >&2
+    exit 1
+fi
+exit 0

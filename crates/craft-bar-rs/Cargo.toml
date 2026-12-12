@@ -23,7 +23,7 @@ name = "craft-bar-rs"
 # bars.log nasce DAQUI via env!(CARGO_PKG_VERSION), JUNTO do pkgrel —
 # o glifo CANÔNICO da rede com use-fallback e o censo do despertar
 # vestem o número da frente que mora AQUI).
-version = "1.0.154"
+version = "1.0.155"
 edition = "2021"
 description = "ELITE · a top bar nativa da casa em GTK4 + layer-shell (a aposentadoria do waybar, degrau E140)"
 license = "GPL-3.0"

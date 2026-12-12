@@ -263,9 +263,16 @@ if [ "$ELITE_GPU" = "amd" ]; then
         # s2idle-fantasma). SÓ quando o HARDWARE oferece o deep (o
         # /sys/power/mem_sleep da MÁQUINA — o alvo é ela mesma em
         # instalação bare-metal); idempotente como os vizinhos sagrados.
-        if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/null; then
+        # F35 (1.0-155) — O DEEP SÓ ONDE É NATIVO: o default do firmware é o
+        # modo ENTRE colchetes do /sys/power/mem_sleep (o notebook moderno
+        # lista [s2idle] deep — o deep migado de outro rig era o sono
+        # fantasma; o notebook preserva o s2idle e a revalidação pós-wake
+        # é do daemon). O deep colado numa máquina [s2idle] SAI.
+        if [ -r /sys/power/mem_sleep ] && grep -q '\[deep\]' /sys/power/mem_sleep 2>/dev/null; then
             grep -q 'mem_sleep_default=deep' "${ROOT}/etc/default/grub" ||
                 sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mem_sleep_default=deep"/' "${ROOT}/etc/default/grub"
+        elif [ -r /sys/power/mem_sleep ] && grep -q '\[s2idle\]' /sys/power/mem_sleep 2>/dev/null; then
+            sed -i -E 's/ ?mem_sleep_default=deep//g; s/  +/ /g' "${ROOT}/etc/default/grub" 2>/dev/null || true
         fi
     fi
 elif [ "$ELITE_GPU" = "nvidia" ]; then
@@ -313,9 +320,16 @@ elif [ "$ELITE_GPU" = "nvidia" ]; then
         # E106/5a — O S3 DEEP É O ÚNICO SONO DO RIG SEM LPS0 (o MESMO
         # juízo do ramo AMD: hardware-aware no /sys/power/mem_sleep da
         # máquina, idempotente no grep antes do sed).
-        if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/null; then
+        # F35 (1.0-155) — O DEEP SÓ ONDE É NATIVO: o default do firmware é o
+        # modo ENTRE colchetes do /sys/power/mem_sleep (o notebook moderno
+        # lista [s2idle] deep — o deep migado de outro rig era o sono
+        # fantasma; o notebook preserva o s2idle e a revalidação pós-wake
+        # é do daemon). O deep colado numa máquina [s2idle] SAI.
+        if [ -r /sys/power/mem_sleep ] && grep -q '\[deep\]' /sys/power/mem_sleep 2>/dev/null; then
             grep -q 'mem_sleep_default=deep' "${ROOT}/etc/default/grub" ||
                 sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mem_sleep_default=deep"/' "${ROOT}/etc/default/grub"
+        elif [ -r /sys/power/mem_sleep ] && grep -q '\[s2idle\]' /sys/power/mem_sleep 2>/dev/null; then
+            sed -i -E 's/ ?mem_sleep_default=deep//g; s/  +/ /g' "${ROOT}/etc/default/grub" 2>/dev/null || true
         fi
     fi
 elif [ "$ELITE_GPU" = "intel" ]; then
@@ -345,9 +359,16 @@ elif [ "$ELITE_GPU" = "intel" ]; then
             || sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mitigations=off"/' "${ROOT}/etc/default/grub"
         grep -q 'nowatchdog' "${ROOT}/etc/default/grub" \
             || sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ nowatchdog"/' "${ROOT}/etc/default/grub"
-        if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/null; then
+        # F35 (1.0-155) — O DEEP SÓ ONDE É NATIVO: o default do firmware é o
+        # modo ENTRE colchetes do /sys/power/mem_sleep (o notebook moderno
+        # lista [s2idle] deep — o deep migado de outro rig era o sono
+        # fantasma; o notebook preserva o s2idle e a revalidação pós-wake
+        # é do daemon). O deep colado numa máquina [s2idle] SAI.
+        if [ -r /sys/power/mem_sleep ] && grep -q '\[deep\]' /sys/power/mem_sleep 2>/dev/null; then
             grep -q 'mem_sleep_default=deep' "${ROOT}/etc/default/grub" \
                 || sed -i '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/"$/ mem_sleep_default=deep"/' "${ROOT}/etc/default/grub"
+        elif [ -r /sys/power/mem_sleep ] && grep -q '\[s2idle\]' /sys/power/mem_sleep 2>/dev/null; then
+            sed -i -E 's/ ?mem_sleep_default=deep//g; s/  +/ /g' "${ROOT}/etc/default/grub" 2>/dev/null || true
         fi
     fi
 else
@@ -436,7 +457,11 @@ fi
 unset _g33_df
 # (c) os gráficos de boot seguem os de sempre (resolução fixa e payload
 #     keep — nada de tema, só o modo do menu)
-for _g7k in 'GRUB_GFXMODE=1920x1080x32,auto' \
+# F35 (1.0-155) — O PAINEL 16:10 NA FRENTE (a escada do elite-grub-theme
+#     de v154: o 1920x1200x32 do notebook 16:10 da base híbrida veste desde
+#     a INSTALAÇÃO — o 1080p32 e o auto de queda seguem; o desktop 16:9
+#     cai no segundo degrau sem notar)
+for _g7k in 'GRUB_GFXMODE=1920x1200x32,1920x1080x32,auto' \
             'GRUB_GFXPAYLOAD_LINUX=keep'; do
     _g7nome="${_g7k%%=*}"
     if grep -q "^${_g7nome}=" "${ROOT}/etc/default/grub" 2>/dev/null; then
@@ -459,6 +484,24 @@ if ln -sf /dev/null "${ROOT}/etc/systemd/user/playerctld.service" 2>/dev/null; t
     echo "ELITE: playerctld.service → /dev/null no /etc/systemd/user do alvo (o player fantasma do MPRIS2 nem nasce)"
 fi
 arch-chroot "$ROOT" systemctl --global mask playerctld.service >/dev/null 2>&1 || true
+
+# F35 (1.0-155) — A BASE HÍBRIDA DESDE A INSTALAÇÃO (o chassi é do
+#     HARDWARE: o elite-chassi lê o DMI/BAT* da MÁQUINA — o alvo é ela
+#     mesma em bare-metal; o /sys é o do alvo): no NOTEBOOK o
+#     power-profiles-daemon nasce habilitado (power-saver na bateria ·
+#     balanced na tomada pela udev 99-elite-power.rules da dose) e o
+#     amd_pstate=active é do apply_grub_tokens/elite-tune de sempre; no
+#     desktop o daemon NÃO acorda (o EPP da casa e o modo de jogo do
+#     daemon mandam). O lactd: notebook com iGPU e SEM dGPU não veste
+#     (o elite-tune refaz o veredito com o lspci vivo — a dupla é
+#     idempotente).
+if command -v elite-chassi >/dev/null 2>&1 && elite-chassi >/dev/null 2>&1; then
+    echo "ELITE: F35 — notebook detectado (chassi $(cat /sys/class/dmi/id/chassis_type 2>/dev/null | tr -d '[:space:]') · o /sys decidiu): power-profiles-daemon habilitado no alvo"
+    arch-chroot "$ROOT" systemctl enable power-profiles-daemon.service >/dev/null 2>&1 || true
+else
+    arch-chroot "$ROOT" systemctl disable power-profiles-daemon.service >/dev/null 2>&1 || true
+    echo "ELITE: F35 — desktop (sem chassi portátil/bateria): o power-profiles-daemon segue desligado no alvo"
+fi
 
 # F10 (1.0-129) → F16.2 — A ATIVAÇÃO D-BUS DO PLAYERCTLD NO ALVO (a
 # prova do dump-128: o nome org.mpris.MediaPlayer2.playerctld ainda

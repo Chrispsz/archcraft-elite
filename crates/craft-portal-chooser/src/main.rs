@@ -26,7 +26,7 @@
 // (o parser da stdin, o filtro, o argv do gravador, o pidfile, a
 // pasta de destino) é std-only e testa em QUALQUER lugar; a janela
 // GTK mora no ui.rs atrás da feature "gui" (o MESMO desenho do
-// craft-dock-rs/craft-pick — o CI do pacote liga a gui com o
+// craft-dock-rs — o CI do pacote liga a gui com o
 // pkg-config gtk4; o CI local prova os contratos sem biblioteca
 // gráfica nenhuma).
 //
@@ -36,6 +36,14 @@
 // OU subsequência), Enter devolve o VALOR (ou o índice com --index) e
 // Esc é o exit code 1. O protocolo do portal fica INTACTO: sem argumentos
 // é o pedido do xdg-desktop-portal-wlr de sempre, byte a byte.
+//
+// F35 (1.0-155) — O GRAVADOR É OPTDEPENDS: o gpu-screen-recorder saiu do
+// depends= do elite-system (ele é CLI-only, sem .desktop — o rig que não
+// grava não carrega o motor) e os botões Gravar Tela/Gravar Janela do
+// portal nascem SÓ quando o binário está no PATH (a sonda pura é a mesma
+// lei do degrau: std-only, testada sem GTK); uma gravação em curso segue
+// com o seu Parar. O craft-pick de era virou wrapper de casa sobre o
+// --dmenu (a janela de seletor da casa é UMA).
 // ═════════════════════════════════════════════════════════════════════════
 
 #[cfg(feature = "gui")]
@@ -490,6 +498,35 @@ pub fn pid_vivo(pid: u32) -> bool {
     Path::new(&format!("/proc/{pid}")).exists()
 }
 
+/// F35 — O BINÁRIO ESTÁ NO PATH? (a sonda PURA — a porta dos testes
+/// recebe os diretórios prontos): cada diretório é visitado com o nome
+/// colado; só um ARQUIVO EXECUTÁVEL (o bit x de alguém) conta — o
+/// diretório com o nome do gravador não é ferramenta.
+pub fn executavel_em(dirs: impl IntoIterator<Item = PathBuf>, binario: &str) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    dirs.into_iter().any(|d| {
+        std::fs::metadata(d.join(binario))
+            .map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+            .unwrap_or(false)
+    })
+}
+
+/// F35 — O BINÁRIO está no PATH do dono? (o shell spawn do gravador
+/// consulta o MESMO PATH — a sonda e o spawn nunca divergem).
+pub fn binario_no_path(binario: &str) -> bool {
+    std::env::var_os("PATH")
+        .map(|p| executavel_em(std::env::split_paths(&p), binario))
+        .unwrap_or(false)
+}
+
+/// F35 — O RODAPÉ DE GRAVAÇÃO NASCE? (o juízo PURO do portal): os botões
+/// vestem quando o gravador está no PATH OU quando uma gravação EM CURSO
+/// precisa da porta de Parar — o bin ausente nunca deixa o dono sem o
+/// jeito de encerrar o que já roda.
+pub fn botao_de_gravacao_visivel(gravador_no_path: bool, gravando: bool) -> bool {
+    gravador_no_path || gravando
+}
+
 /// A gravação ATIVA (o estado dos botões da janela): lê o pidfile,
 /// confere o pid no /proc e devolve o CAMINHO em curso — Some(path)
 /// é o "gravando… <arquivo>" no rodapé; None é o repouso (sem
@@ -857,6 +894,47 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn f35_o_gravador_so_e_ferramenta_quando_e_arquivo_executavel() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = workdir("path");
+        // o bin EXECUTÁVEL no diretório: é ferramenta
+        let gsr = dir.join("gpu-screen-recorder");
+        std::fs::write(&gsr, b"#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(&gsr, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(executavel_em([dir.clone()], "gpu-screen-recorder"), "o bin com o bit x no diretório é o gravador");
+        // o mesmo nome SEM o bit de execução: não é ferramenta (o spawn recusaria)
+        std::fs::set_permissions(&gsr, std::fs::Permissions::from_mode(0o644)).unwrap();
+        assert!(!executavel_em([dir.clone()], "gpu-screen-recorder"), "o arquivo sem +x não sobe ao clique");
+        // um DIRETÓRIO com o nome do gravador não é ferramenta
+        std::fs::remove_file(&gsr).unwrap();
+        std::fs::create_dir_all(&gsr).unwrap();
+        assert!(!executavel_em([dir.clone()], "gpu-screen-recorder"), "diretório não é binário");
+        // o nome ausente em TODO o PATH: ausente (o PATH vazio idem)
+        let vazio = workdir("vazio");
+        assert!(!executavel_em([dir.clone(), vazio.clone()], "gpu-screen-recorder"));
+        assert!(!executavel_em(Vec::<PathBuf>::new(), "gpu-screen-recorder"));
+        // a ordem do PATH não muda o veredito (o segundo diretório também veste)
+        std::fs::remove_dir_all(&gsr).unwrap();
+        let gsr2 = vazio.join("gpu-screen-recorder");
+        std::fs::write(&gsr2, b"#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(&gsr2, std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(executavel_em([dir.clone(), vazio.clone()], "gpu-screen-recorder"), "o PATH inteiro é vasculhado");
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&vazio);
+    }
+
+    #[test]
+    fn f35_o_rodape_de_gravacao_segue_o_optdepends() {
+        // o gravador no PATH: os botões vestem (o portal de sempre)
+        assert!(botao_de_gravacao_visivel(true, false), "com o gsr no PATH o rodapé de gravação nasce");
+        assert!(botao_de_gravacao_visivel(true, true));
+        // o gravador AUSENTE e nada gravando: o botão morto em silêncio não nasce
+        assert!(!botao_de_gravacao_visivel(false, false), "sem o gsr e sem gravação o rodapé fica só no estado");
+        // o gravador AUSENTE mas uma gravação EM CURSO: o Parar segue (o dono nunca fica preso)
+        assert!(botao_de_gravacao_visivel(false, true), "a gravação em curso precisa da porta de parar");
+    }
 
     fn workdir(nome: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(

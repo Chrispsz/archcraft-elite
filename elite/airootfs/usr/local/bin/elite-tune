@@ -223,6 +223,126 @@ detect_hw() {
   STICKS=$(dmidecode -t memory 2>/dev/null | awk -F: '/Size:/{if($2 ~ /GB/) n++} END{print n+0}')
   MEMSPEED=$(dmidecode -t memory 2>/dev/null | awk -F: '/Configured Clock Speed/{gsub(/[^0-9]/,"",$2); if($2+0>0){print $2; exit}}')
   CPU_AMD=0; grep -q AuthenticAMD /proc/cpuinfo && CPU_AMD=1
+  # F35 (1.0-155) — A BASE HÍBRIDA: o chassi é do HARDWARE (o elite-chassi —
+  # a FUNÇÃO ÚNICA do juízo: DMI 8/9/10/11/14/31/32 OU a bateria BAT* do
+  # /sys; zero hardcode de máquina — o VAIO FE16 do laboratório e o desktop
+  # de jogo vestem a MESMA decisão) e a dGPU é o Optimus OU a NVIDIA
+  # discreta (quem decide se o LACT tem ventoinha/energia para vestir)
+  CHASSI_DES=desktop; NOTEBOOK=0
+  if command -v elite-chassi >/dev/null 2>&1; then
+    CHASSI_DES="$(elite-chassi 2>/dev/null | tr -d '[:space:]')" && NOTEBOOK=1 || CHASSI_DES="${CHASSI_DES:-desktop}"
+  fi
+  DGPU=0; (( HYBRID )) && DGPU=1; [ "$VENDOR" = nvidia ] && DGPU=1
+}
+
+# ── F35 (1.0-155): O VEREDITO DO LACT (a lei E37: a FUNÇÃO ÚNICA — os
+#    DOIS caminhos chamam AQUI; revisar um É revisar o outro). O LACT é o
+#    painel da família AMD de sempre; no NOTEBOOK com iGPU e SEM dGPU os
+#    perfis de ventoinha/energia de dGPU NÃO têm o que vestir (a energia
+#    é do amd_pstate EPP pelo power-profiles-daemon) — o daemon não acorda.
+#    E a COORDENAÇÃO COM O COOLERCONTROL: um dono por ventoinha — quando
+#    o coolercontrold está ativo E o LACT tem curva de ventoinha
+#    aplicada, os dois disputariam a MESMA amdgpu; o papel NOMEIA (a
+#    mão do dono em nenhum dos dois é sobrescrita — a escolha é dele).
+lact_veredito() {
+  if [ "${VENDOR:-}" != "amd" ]; then
+    run systemctl disable lactd.service 2>/dev/null || true
+    say "GPU ${VENDOR:-desconhecida}: lactd desligado (o LACT é o painel da família AMD — o item do dono)"
+    return 0
+  fi
+  if (( NOTEBOOK )) && (( ! DGPU )); then
+    run systemctl disable lactd.service 2>/dev/null || true
+    say "notebook (chassi $(elite-chassi --tipo 2>/dev/null | tr -d '[:space:]')) com iGPU AMD e SEM dGPU: lactd desligado (sem ventoinha/energia de dGPU para o LACT — a energia é do amd_pstate EPP + power-profiles-daemon, F35)"
+    return 0
+  fi
+  coordena_ventoinhas
+  run systemctl enable --now lactd.service 2>/dev/null || true
+}
+
+# a disputa pela ventoinha (0 = um dono só; 1 = dois donos — a voz nomeia)
+coordena_ventoinhas() {
+  _cv_lact="/etc/lact/config.yaml"
+  if systemctl is-active --quiet coolercontrold.service 2>/dev/null      && [ -r "$_cv_lact" ]; then
+    # o bloco fan_control do LACT: o default_profile aplicado OU um perfil por GPU
+    _cv_fan="$(awk '/^fan_control:/{f=1;next} /^[^[:space:]]/{f=0} f' "$_cv_lact" 2>/dev/null)"
+    if grep -qE 'default_profile: *[^[:space:]{}}]' <<<"$_cv_fan" 2>/dev/null        || grep -qE '^    [^[:space:]].*:$' <<<"$_cv_fan" 2>/dev/null; then
+      warn "coolercontrol: o coolercontrold está ATIVO e o LACT tem curva de ventoinha aplicada — DOIS donos da mesma ventoinha amdgpu (a curva de um pisa a do outro); a mão do dono fica: escolha UM (remova o fan control no LACT ou systemctl disable coolercontrold)"
+      unset _cv_lact _cv_fan
+      return 1
+    fi
+  fi
+  unset _cv_lact _cv_fan
+  return 0
+}
+
+# ── F35 (1.0-155): O AUTO-MUTE DA ALSA (o fone P2 corta a saída traseira)
+#    — TODA placa de /proc/asound/card* que tem o controle 'Auto-Mute
+#    Mode' no mixer veste Enabled; o driver sem o switch é pulado em
+#    silêncio (a placa USB/HDMI não tem jack). O alsactl store persiste
+#    (o alsa-restore.devolve no boot) — e a função é idempotente nos
+#    DOIS caminhos (firstboot + interativo). $1 = iso | graft (a voz).
+alsa_automute() {
+  if ! command -v amixer >/dev/null 2>&1; then
+    say "alsa: amixer ausente (pacote alsa-utils — o auto-mute fica para a próxima dose)"
+    return 0
+  fi
+  local _c _n _id _vestiu=0
+  for _c in /proc/asound/card[0-9]*; do
+    [ -r "$_c/id" ] || continue
+    _n="${_c##*/card}"; _id="$(cat "$_c/id" 2>/dev/null)"
+    amixer -c "$_n" scontrols 2>/dev/null | grep -q "'Auto-Mute Mode'" || continue
+    if amixer -c "$_n" sset 'Auto-Mute Mode' Enabled >/dev/null 2>&1; then
+      _vestiu=$((_vestiu + 1))
+    else
+      warn "alsa: a placa $_id recusou o Auto-Mute Mode (o driver não entrega o switch)"
+    fi
+  done
+  if (( _vestiu )); then
+    say "alsa: Auto-Mute Mode = Enabled em $_vestiu placa(s) (o fone P2 corta a caixa de sempre — F35)"
+    if command -v alsactl >/dev/null 2>&1; then
+      run alsactl store 2>/dev/null || true
+      run systemctl enable alsa-restore.service 2>/dev/null || true
+    fi
+  else
+    say "alsa: nenhuma placa com Auto-Mute Mode (USB/HDMI só — nada a vestir)"
+  fi
+}
+
+# o estado do auto-mute no papel de certificação (uma palavra por placa)
+alsa_automute_estado() {
+  command -v amixer >/dev/null 2>&1 || { echo '— (sem alsa-utils)'; return 0; }
+  local _c _n _id _r="" _v
+  for _c in /proc/asound/card[0-9]*; do
+    [ -r "$_c/id" ] || continue
+    _n="${_c##*/card}"; _id="$(cat "$_c/id" 2>/dev/null)"
+    # o valor VIVO é o 'Playback '\''Valor'\'' do enum (o Item0/Item1 são as OPÇÕES)
+    _v="$(amixer -c "$_n" sget 'Auto-Mute Mode' 2>/dev/null | sed -n "s/.*Playback '\\([^']*\\)'.*/\\1/p")"
+    _r="$_r${_r:+ · }${_id}=${_v:-sem-controle}"
+  done
+  echo "${_r:-— (nenhuma placa ALSA)}"
+}
+
+# ── F35 (1.0-155): A ENERGIA HÍBRIDA (o notebook veste o power-profiles-
+#    daemon; o desktop NÃO — o desktop de jogo segue com o EPP da casa e
+#    o modo de jogo do daemon). A regra udev 99-elite-power.rules troca o
+#    perfil sozinha no cabo/bateria (o elite-perfil-energia). Idempotente.
+energia_hibrida() {
+  if (( NOTEBOOK )); then
+    if ! pacman -Qq power-profiles-daemon >/dev/null 2>&1; then
+      # a ISO já traz (packages.add); o rig de era o ganha na dose
+      pacman_s power-profiles-daemon || warn "power-profiles-daemon não vestiu (sem rede/repos?) — o perfil pelo cabo fica para a próxima dose"
+    fi
+    if ! pacman -Qq power-profiles-daemon >/dev/null 2>&1; then return 0; fi
+    run systemctl enable --now power-profiles-daemon.service 2>/dev/null || true
+    say "energia: notebook (chassi $(elite-chassi --tipo 2>/dev/null | tr -d '[:space:]')) — power-profiles-daemon vivo (power-saver na bateria · balanced na tomada, pela udev 99-elite-power.rules)"
+  else
+    run systemctl disable --now power-profiles-daemon.service 2>/dev/null || true
+    say "energia: desktop (sem bateria) — o power-profiles-daemon fica desligado (o EPP da casa e o modo de jogo do daemon mandam)"
+  fi
+  if command -v udevadm >/dev/null 2>&1 && [ -r /etc/udev/rules.d/99-elite-power.rules ]; then
+    run udevadm control --reload 2>/dev/null || true
+    run udevadm trigger --subsystem-match=power_supply 2>/dev/null || true
+  fi
 }
 
 dossie() {
@@ -230,6 +350,7 @@ dossie() {
   echo "CPU ISA ..: $ISA $([[ $CPU_AMD == 1 ]] && echo '(AMD → amd_pstate=active)')"
   echo "GPU ......: ${GPULINE##*:} [gen=$GEN vendor=$VENDOR]"
   echo "RAM ......: ${MEM_GIB}GB | ${STICKS} pente(s) | ${MEMSPEED:-?}MHz"
+  echo "chassi ...: ${CHASSI_DES:-desktop}$( (( NOTEBOOK )) && printf ' (notebook — o /sys decidiu)')$( (( DGPU )) && printf ' · dGPU presente')"
 }
 
 # ── ensure_cmdline_token (inserção à prova de aspas — padrão validado) ──
@@ -419,8 +540,21 @@ apply_grub_tokens() { # tokens de kernel + grub-mkconfig ([4] firstboot / [3] in
   # a única diferença é o OUVIR o hardware antes: /sys/power/mem_sleep
   # lista os modos suportados; 'deep' ausente (notebook s2idle de série)
   # = o token NÃO entra.
-  if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/null; then
+  # F35 (1.0-155) — O DEEP SÓ ONDE ELE É NATIVO: o modo ENTRE colchetes do
+  # /sys/power/mem_sleep é o default do firmware; 'deep' listado ao lado
+  # do [s2idle] (o notebook moderno) NÃO é licença para o token — o deep
+  # de era migado de outro rig no notebook s2idle era o sono fantasma
+  # (acorda em 7s, a tela não volta). O notebook preserva o s2idle e a
+  # revalidação pós-wake é do daemon (CensoRede + HID); um deep colado
+  # no cmdline de uma máquina [s2idle] SAI com voz.
+  if [ -r /sys/power/mem_sleep ] && grep -q '\[deep\]' /sys/power/mem_sleep 2>/dev/null; then
     ensure_cmdline_token /etc/default/grub mem_sleep_default=deep && _mudou=1
+  elif [ -r /sys/power/mem_sleep ] && grep -q '\[s2idle\]' /sys/power/mem_sleep 2>/dev/null \
+       && grep -q 'mem_sleep_default=deep' /etc/default/grub 2>/dev/null; then
+    backup /etc/default/grub
+    run sed -i -E 's/ ?mem_sleep_default=deep//g; s/  +/ /g' /etc/default/grub
+    _mudou=1
+    say "grub: mem_sleep_default=deep SAIU (o firmware desta máquina pede [s2idle] — o deep de era migado de outro rig era o sono fantasma; F35)"
   fi
   if (( _mudou )); then
     run grub-mkconfig -o /boot/grub/grub.cfg
@@ -952,6 +1086,14 @@ if (( STATUS )); then
   printf '%-22s %s\n' "zram:" "$(zramctl 2>/dev/null | tail -n +2 | awk '{print $1,$3}' | tr '\n' ' ')"
   printf '%-22s %s\n' "THP:" "$(cat /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null)"
   printf '%-22s %s\n' "repos cachyos:" "$(grep -oE '^\[cachyos[^]]*\]' $PACMAN_CONF 2>/dev/null | tr '\n' ' ')"
+  # F35 (1.0-155) — O CHASSI E O AUTO-MUTE na certificação (a base
+  # híbrida: o mesmo papel no notebook e no desktop)
+  printf '%-22s %s\n' "chassi:" "$(elite-chassi 2>/dev/null | tr -d '[:space:]') (tipo $(elite-chassi --tipo 2>/dev/null))"
+  printf '%-22s %s\n' "alsa auto-mute:" "$(alsa_automute_estado)"
+  _pe='— (sem power-profiles-daemon)'
+  command -v powerprofilesctl >/dev/null 2>&1 && _pe="$(powerprofilesctl get 2>/dev/null || true)"
+  printf '%-22s %s\n' "perfil de energia:" "${_pe:-— (sem power-profiles-daemon)}"
+  unset _pe
   echo ""
   # E140 — coolercontrold entra na mesa de status (a âncora da dose
   # adota o pacote e o garante_ancoras_vivas sobe o daemon — o papel
@@ -960,7 +1102,7 @@ if (( STATUS )); then
   # imprimia a linha do systemctl E o eco (o dump-130 fotografou
   # `service elite-firstboot inactive` seguido de um `inactive` órfão — o
   # is-active JÁ devolve 'inactive' com rc 3); a saída é capturada UMA vez
-  for s in ananicy-cpp grub-btrfsd lactd elite-firstboot scx-lavd bluetooth coolercontrold; do
+  for s in ananicy-cpp grub-btrfsd lactd elite-firstboot scx-lavd bluetooth coolercontrold power-profiles-daemon; do
     _st="$(systemctl is-active "$s.service" 2>/dev/null || true)"
     printf 'service %-15s %s\n' "$s" "${_st:-inactive}"
   done
@@ -1411,12 +1553,11 @@ EOF
   # amdgpu/undervolt da casa; em NVIDIA/Intel ele não tem o que fazer e
   # nem daemon tem por que acordar). AMD: habilitado de fábrica; outro
   # vendor: o daemon DESLIGA e o pacote já saiu na auto-limpeza de cima.
-  if [ "${VENDOR:-}" = "amd" ]; then
-    run systemctl enable --now lactd.service 2>/dev/null || true
-  else
-    run systemctl disable lactd.service 2>/dev/null || true
-    say "GPU ${VENDOR:-desconhecida}: lactd desligado (o LACT é o painel da família AMD — o item do dono)"
-  fi
+  # F35 — a FUNÇÃO ÚNICA (notebook sem dGPU não veste; o CoolerControl
+  # coordena a ventoinha): os dois caminhos chamam lact_veredito.
+  lact_veredito
+  alsa_automute iso
+  energia_hibrida
 
   # 4. tokens de kernel (GRUB) — E37: apply_grub_tokens (o espelho morreu)
   apply_grub_tokens
@@ -1685,12 +1826,9 @@ ensure_btrfs_stack
 # painel da família AMD — em NVIDIA/Intel o daemon não tem o que fazer e
 # não acorda (o lado do PACOTE fica no papel: o interativo não tem a
 # auto-limpeza do firstboot que já remove o lact do rig alheio).
-if [ "${VENDOR:-}" = "amd" ]; then
-  run systemctl enable --now lactd.service 2>/dev/null || true
-else
-  run systemctl disable lactd.service 2>/dev/null || true
-  say "GPU ${VENDOR:-desconhecida}: lactd desligado (o LACT é o painel da família AMD — o item do dono)"
-fi
+lact_veredito
+alsa_automute graft
+energia_hibrida
 
 # ── [7] Shader cache NVIDIA ─────────────────────────────────────────
 if [[ "$VENDOR" == "nvidia" ]]; then

@@ -640,8 +640,9 @@ fi
 #  (o skel→home do mkarchcraftiso preserva o modo → liveuser herda 0755).
 #  2.0 Fase 2 — A LISTA SÓ FALA OS BINS DO OVERLAY (zero fóssil): os
 #  binários COMPILADOS da família Rust (craft-update/craft-clean/craft-
-#  help/craft-pick/craft-dump/elite-daemon/craft-bar-rs/craft-dock-rs)
-#  nascem do cargo NO build do pacote (makepkg instala 755) e os
+#  help/craft-dump/elite-daemon/craft-bar-rs/craft-dock-rs)
+#  nascem do cargo NO build do pacote (F35: o craft-pick voltou a ser
+#  script de casa — o wrapper sobre o craft-portal-chooser --dmenu) (makepkg instala 755) e os
 #  aposentados (craft-menu/craft-player/craft-drawer/craft-logout/
 #  craft-power/craft-audio-route/craft-toplevel…) não existem mais.
 say "Registrando 0755 dos binários Elite no file_permissions do profiledef"

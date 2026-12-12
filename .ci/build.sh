@@ -107,6 +107,13 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # F22 (1.0-142) — o rtkit idem (os 3 erros RealtimeKit do portal:
     # o depends= novo exige o belt — a run 47408345030 fotografou a
     # 'Missing dependencies: -> rtkit' na primeira subida)
+    # F35 (1.0-155) — O CINTO FECHA A FERIDA DA RUN #361: o F34 vestiu o
+    # cliphist e o wl-clipboard no depends= e o BELT não os vestiu — a lei
+    # E75.1 é UM contrato com DOIS lados (o depends= pede, o belt VESTE
+    # o ambiente de build ANTES do makepkg olhar); o lado que faltou
+    # derrubou o Canal em 1m31s. Daqui em diante a suíte crava o par:
+    # cada nome do depends= que é de repo oficial mora aqui também.
+    # O power-profiles-daemon é depends= da F35 (o notebook hígido).
     pacman -Syu --noconfirm --needed git rsync curl base-devel sudo python \
         wayland wayland-protocols libxkbcommon wlopm polkit rust cargo \
         gtk4 gtk4-layer-shell xorg-xhost xorg-xauth blueman fastfetch \
@@ -114,7 +121,8 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode \
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools rtkit
+        sbctl gnome-keyring inotify-tools rtkit \
+        cliphist wl-clipboard power-profiles-daemon
 else
     # F16 (1.0-135) — o mesmo cinto do ramo ISO: sbctl + gnome-keyring no
     # belt (E75.1 — o makepkg da dose no container de build resolve o
@@ -130,7 +138,7 @@ else
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools rtkit
+        sbctl gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -321,8 +329,11 @@ RUST_CRATES="elite-core elite-daemon"
 [ -d /work/crates/craft-bar-rs ] && RUST_CRATES="$RUST_CRATES craft-bar-rs"
 [ -d /work/crates/craft-dump-rs ] && RUST_CRATES="$RUST_CRATES craft-dump-rs"
 # 2.0 Fase 2 — AS FERRAMENTAS NATIVAS: craft-update/craft-clean/craft-help
-# (as janelas GTK4 da diretriz) e o craft-pick (o seletor dmenu nativo —
-# o motor craft-menu aposentou com o fuzzel)
+# (as janelas GTK4 da diretriz) e o craft-dump. O craft-pick de ERA era
+# o quarto bin da família; a F35 (1.0-155) o converte em wrapper fino sobre
+# o craft-portal-chooser --dmenu (o minimalismo Rust/GTK4: o núcleo
+# essencial fica, a janela de seletor é UMA) — o script da casa viaja
+# pelo overlay de sempre (o MANIFEST de baixo) e NESTA lista não entra.
 [ -d /work/crates/craft-tools ] && RUST_CRATES="$RUST_CRATES craft-tools"
 # F33 (1.0-153) — O SELETOR DO PORTAL DE TELA: o fuzzel morreu com a
 # frente 33 e o chooser_type=default do xdg-desktop-portal-wlr veste o
@@ -342,9 +353,11 @@ for f in /work/elite/airootfs/usr/local/bin/*; do
     # build()): as ferramentas GTK4 (craft-update/craft-clean/craft-help/
     # craft-pick) e a telemetria v2 (craft-dump). O elite-daemon e as
     # superfícies (craft-bar-rs/craft-dock-rs) idem — o molde instala
-    # todos da esteira Rust lá embaixo.
+    # todos da esteira Rust lá embaixo. O craft-pick saiu da lista na
+    # F35 (1.0-155): é wrapper de casa em elite/airootfs e viaja pelo
+    # MANIFEST — um bin a menos no toolchain, a janela é do chooser.
     case "$b" in
-        craft-update|craft-clean|craft-help|craft-pick|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs|craft-portal-chooser) continue ;;
+        craft-update|craft-clean|craft-help|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs|craft-portal-chooser) continue ;;
     esac
     printf '%s\n' "$b"
 done > /tmp/elite-src/elite-system/files/MANIFEST
@@ -540,6 +553,13 @@ cp -p /work/elite/airootfs/etc/skel/.config/swayosd/config.toml \
 # como UMA pele; o swayosd lê style.css do dir de config automaticamente)
 cp -p /work/elite/airootfs/etc/skel/.config/swayosd/style.css \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/swayosd/style.css
+# F35 (1.0-155) — O ROTEAMENTO DE ÁUDIO DA CASA: o mestre do
+# 51-elite-audio-routing.conf viaja NO PACOTE (o skel é o veículo da
+# ISO; o post-upgrade o entrega aos homes AUSENTES — o fone A2DP não
+# cai ao HFP na chamada, o microfone USB fica no trono da captação)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/wireplumber
+cp -p /work/elite/airootfs/etc/skel/.config/wireplumber/wireplumber.conf.d/51-elite-audio-routing.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/wireplumber/51-elite-audio-routing.conf
 # 1.0-107 — AS PELES DO SWAYNC NO PACOTE (a volta da central com dono
 # único): os mestres moram em /usr/local/share/elite/swaync/ e o
 # craft-rice os entrega ao $HOME SÓ na AUSÊNCIA (o arquivo presente é
@@ -792,6 +812,15 @@ cp -p /work/elite/airootfs/etc/modules-load.d/elite-sensors.conf \
       /tmp/elite-src/elite-system/files/etc/modules-load.d/elite-sensors.conf
 cp -p /work/elite/airootfs/etc/udev/rules.d/60-ntsync.rules \
       /tmp/elite-src/elite-system/files/etc/udev/rules.d/60-ntsync.rules
+# F35 (1.0-155) — AS DUAS REGRAS DA BASE HÍBRIDA viajam COM DONO em
+# /etc/udev/rules.d (a ordem lexical da casa: 99 é a última palavra do
+# evento): o perfil de energia pelo cabo (99-elite-power.rules — o
+# elite-perfil-energia na mudança da tomada/bateria) e o uaccess do
+# touchpad (99-elite-touchpad.rules — a ACL rw do grab do XF86TouchpadToggle).
+cp -p /work/elite/airootfs/etc/udev/rules.d/99-elite-power.rules \
+      /tmp/elite-src/elite-system/files/etc/udev/rules.d/99-elite-power.rules
+cp -p /work/elite/airootfs/etc/udev/rules.d/99-elite-touchpad.rules \
+      /tmp/elite-src/elite-system/files/etc/udev/rules.d/99-elite-touchpad.rules
 cp -p /work/elite/airootfs/etc/tmpfiles.d/elite-mglru.conf \
       /tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-mglru.conf
 cp -p /work/elite/airootfs/etc/systemd/system/scx_loader.service.d/elite.conf \
@@ -1158,6 +1187,7 @@ ${unames_user}
     # F22 — O MESTRE LXQT (icon_theme=Papirus-Dark — o fim do 'Fallback
     # Icon Theme (Oxygen) not found'; entregue ao lar absent-only pela dose)
     MOLDE[lxqt_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/lxqt/lxqt.conf" "${pkgdir}/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
+    MOLDE[wireplumber_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/wireplumber/51-elite-audio-routing.conf" "${pkgdir}/usr/local/share/elite/wireplumber/51-elite-audio-routing.conf"'$'\n'
     MOLDE[lxqt_rm]='    [ -e "/usr/local/share/elite/lxqt/lxqt.conf" ] && rm -f "/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
     # F24 — OS APONTADORES DAS PELES OPCIONAIS no belt (bar.css/dock.css:
     # a porta de edição do dono sobre a folha mestra que mora NO binário;
@@ -1193,12 +1223,14 @@ ${unames_user}
     install -d "${pkgdir}/etc/udev/rules.d"
     install -m644 "${startdir}/files/etc/udev/rules.d/99-elite-zram.rules" "${pkgdir}/etc/udev/rules.d/99-elite-zram.rules"
     install -m644 "${startdir}/files/etc/udev/rules.d/60-ntsync.rules" "${pkgdir}/etc/udev/rules.d/60-ntsync.rules"
+    install -m644 "${startdir}/files/etc/udev/rules.d/99-elite-power.rules" "${pkgdir}/etc/udev/rules.d/99-elite-power.rules"
+    install -m644 "${startdir}/files/etc/udev/rules.d/99-elite-touchpad.rules" "${pkgdir}/etc/udev/rules.d/99-elite-touchpad.rules"
     install -d "${pkgdir}/etc/modules-load.d"
     install -m644 "${startdir}/files/etc/modules-load.d/elite-ntsync.conf" "${pkgdir}/etc/modules-load.d/elite-ntsync.conf"
     install -m644 "${startdir}/files/etc/modules-load.d/elite-sensors.conf" "${pkgdir}/etc/modules-load.d/elite-sensors.conf"
     install -d "${pkgdir}/etc/tmpfiles.d"
     install -m644 "${startdir}/files/etc/tmpfiles.d/elite-mglru.conf" "${pkgdir}/etc/tmpfiles.d/elite-mglru.conf"'$'\n'
-    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf; do
+    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-power.rules /etc/udev/rules.d/99-elite-touchpad.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[lock_install]='    install -d "${pkgdir}/usr/local/share/elite/hyprlock"
@@ -4371,7 +4403,29 @@ pkgver=1.0
 #      Zero código morto nas 7 crates (clippy -D warnings como juiz) e
 #      zero referência de CÓDIGO ao launcher aposentado — 153→154 NO
 #      MESMO COMMIT (lei E41).
-pkgrel=154
+#      F35 (1.0-155): A BASE HÍBRIDA DESKTOP + NOTEBOOK E A CURA DO
+#      CANAL — o belt veste cliphist/wl-clipboard/power-profiles-daemon
+#      (a lei E75.1 FECHA o par: a run #361 morreu em Missing
+#      dependencies com o depends= novo de F34 e o belt de F33), o
+#      gpu-screen-recorder vira optdepends (os botões Gravar do
+#      craft-portal-chooser nascem só com o bin no PATH — a sonda pura
+#      testada), o craft-pick de era vira wrapper de casa sobre o
+#      --dmenu (um bin a menos no toolchain; a interface CLI e os exit
+#      codes 0/1/2 100% preservados), o SEGUIDOR DE STREAMS do
+#      elite-daemon migra as ligações em andamento para o novo
+#      @DEFAULT_SINK@ (o @DEFAULT_SOURCE@ nunca é tocado), o
+#      51-elite-audio-routing.conf do WirePlumber (o fone A2DP não cai
+#      ao HFP, o microfone USB no trono, o HDMI/loopback a 500), o
+#      Auto-Mute Mode da ALSA no elite-tune, as windowRules dos jogos
+#      sem serverDecoration + ToggleFullscreen no primeiro mapa, o
+#      touchpad libinput + as teclas Fn (XF86TouchpadToggle/XF86WLAN/
+#      brilho 5%/wpctl), o chassi pelo /sys (elite-chassi: o lactd
+#      desliga no notebook sem dGPU, o power-profiles-daemon alterna
+#      power-saver/balanced pelo cabo, o deep só onde é nativo, o
+#      zram zstd min(ram, 8192) MiB de sempre), o xwininfo no
+#      craft-dump e o GRUB_GFXMODE 16:10 na instalação — 154→155 NO
+#      MESMO COMMIT (lei E41).
+pkgrel=155
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4444,7 +4498,25 @@ license=(GPL3)
 # craft-portal-chooser --dmenu | cliphist decode | wl-copy` no W-v —
 # sem o par o atalho nascia MORTO em silêncio nos rigs; o depends= os
 # entrega NA MESMA transação da dose, a via canônica de sempre).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)
+# F35 (1.0-155) — O GRAVADOR VIRA OPTDEPENDS e o CINTO FECHA O PAR (a lei
+#      E75.1 tem DOIS lados: o depends= pede, o belt veste o ambiente — o
+#      F34 vestiu cliphist/wl-clipboard no depends= SEM o belt e a run
+#      #361 do Canal morreu em 'Missing dependencies' com o pacote
+#      INTEIRO na árvore: a raiz da quebra é o lado que faltou, agora
+#      os dois cravados na suíte). O gpu-screen-recorder é CLI-only, sem
+#      .desktop: quem não grava não carrega o motor pela dose — a ISO o
+#      mantém de fábrica e o craft-portal-chooser só veste os botões
+#      Gravar quando o bin está no PATH. O power-profiles-daemon entra
+#      como depends= (o notebook hígido da base híbrida — a unit só
+#      acorda no chassi portátil; no desktop o EPP da casa manda).
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)
+# F35 (1.0-155) — OS OPCIONAIS DA CASA: o gravador é o motor do botão
+# Gravar do portal de tela (sem ele o seletor segue vivo — só os botões
+# nascem) e o evtest é o grab do XF86TouchpadToggle (o elite-touchpad
+# cai na queda honesta: a tecla nunca trava). Os DOIS entram na ISO
+# pelo packages.add; o rig escolhe.
+optdepends=('gpu-screen-recorder: os botões Gravar Tela/Gravar Janela do seletor do portal de tela'
+            'evtest: o grab do touchpad da tecla XF86TouchpadToggle (o elite-touchpad)')
 # F16.2 — O INOTIFY-TOOLS É DEPENDÊNCIA DURA (a evidência do boot: o
 # grub-btrfsd vigia o /.snapshots com o inotifywait — sem o binário o
 # daemon morre na largada e o menu de snapshots do GRUB congela na
@@ -4540,7 +4612,7 @@ build() {
     # honesto já nomeia era/serviços/boot)
     cargo build --release --locked --manifest-path rust/Cargo.toml -p craft-dump-rs
     # 2.0 Fase 2 — AS FERRAMENTAS NATIVAS são OBRIGATÓRIAS (a diretriz:
-    # as janelas craft-update/craft-clean/craft-help e o craft-pick
+    # as janelas craft-update/craft-clean/craft-help e o craft-dump
     # aposentam o craft-menu — dose sem ferramentas é dose SEM a face
     # nova; a build morre vermelha antes do install mentir verde)
     cargo build --release --locked --manifest-path rust/Cargo.toml -p craft-tools
@@ -4610,13 +4682,13 @@ package() {
     # 2.0 Fase 2 — AS FERRAMENTAS NATIVAS + A TELEMETRIA v2: o
     # craft-dump v2 É o craft-dump (o shell v1 aposentou — a telemetria
     # da casa fala a língua nova: bus vivo, família nativa, boot flags)
-    for b in craft-update craft-clean craft-help craft-pick craft-dump craft-audit craft-osd; do
+    for b in craft-update craft-clean craft-help craft-dump craft-audit craft-osd; do
         [ -f "${CARGO_TARGET_DIR:-rust/target}/release/$b" ] && install -m755 "${CARGO_TARGET_DIR:-rust/target}/release/$b" "${pkgdir}/usr/local/bin/$b"
     done
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

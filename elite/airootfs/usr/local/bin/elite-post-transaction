@@ -153,6 +153,38 @@ if [ -f /etc/udev/rules.d/99-elite-zram.rules ]; then
     tlog "zram-swappiness E138: regra 99-elite-zram no ar (o udevd relê — o 180 vence o 150 do vendor no próximo evento do zram0)"
 fi
 
+# ── F35 (1.0-155) — O CHASSI VESTE A DOSE (a base híbrida desktop +
+#     notebook: o HARDWARE decide — o elite-chassi lê o DMI 8/9/10/11/14/
+#     31/32 OU a bateria BAT*; zero hardcode de máquina). No notebook o
+#     power-profiles-daemon nasce habilitado NA HORA (o perfil pelo cabo:
+#     power-saver na bateria · balanced na tomada — a regra udev
+#     99-elite-power.rules recém-entrega); no desktop o daemon NÃO
+#     acorda (o EPP da casa e o modo de jogo do daemon mandam — a unit
+#     de era que tenha ficado habilitada desce). As DUAS regras novas da
+#     dose (a do cabo e a do touchpad — o uaccess do grab) fazem o udevd
+#     relê SEM reboot; o trigger do power_supply veste o perfil agora.
+if command -v systemctl >/dev/null 2>&1 && command -v elite-chassi >/dev/null 2>&1; then
+    if elite-chassi >/dev/null 2>&1; then
+        if systemctl cat power-profiles-daemon.service >/dev/null 2>&1; then
+            systemctl enable --now power-profiles-daemon.service >/dev/null 2>&1 \
+                && tlog "energia F35: notebook (o /sys decidiu) — power-profiles-daemon habilitado na dose (power-saver na bateria · balanced na tomada)" \
+                || true
+        fi
+    else
+        if systemctl is-enabled power-profiles-daemon.service >/dev/null 2>&1; then
+            systemctl disable --now power-profiles-daemon.service >/dev/null 2>&1 \
+                && tlog "energia F35: desktop (sem chassi portátil/bateria) — o power-profiles-daemon de era desce (o EPP da casa e o modo de jogo mandam)" \
+                || true
+        fi
+    fi
+fi
+if [ -f /etc/udev/rules.d/99-elite-power.rules ] || [ -f /etc/udev/rules.d/99-elite-touchpad.rules ]; then
+    udevadm control --reload 2>/dev/null || true
+    [ -f /etc/udev/rules.d/99-elite-power.rules ] \
+        && udevadm trigger --subsystem-match=power_supply 2>/dev/null || true
+    tlog "udev F35: regras 99-elite-power + 99-elite-touchpad relidas pelo udevd (o perfil pelo cabo e o uaccess do touchpad valem sem reboot)"
+fi
+
 # ── 3. A VIGÍLIA DO SYSCTL DA CASA (E101→E138) — o drift que outro ──────
 #     pacote impõe por cima. O RÉU TEM NOME desde o dump 201219: o
 #     30-zram.rules do cachyos-settings escreve vm.swappiness=150 NO

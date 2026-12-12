@@ -662,6 +662,43 @@ fn main() {
         None => say("áudio: default de entrada indisponível (o pactl acima fala o resto)"),
     }
 
+    // ── F35 (1.0-155) · A GEOMETRIA REAL DAS JANELAS XWAYLAND (o jogo
+    //    "torto" do laboratório tem o réu no papel: o xwininfo -root
+    //    -tree corre NA SESSÃO do dono e cada janela X11 aparece com o
+    //    tamanho e a âncora ABSOLUTA — a tela inteira que nasce fora de
+    //    (0,0) é nomeada). Sem XWayland no ar: a ausência é nomeada.
+    say("");
+    match craft_dump_rs::display_no_dir(std::path::Path::new("/tmp/.X11-unix")) {
+        None => say("janelas X11: nenhum XWayland vivo (sem socket em /tmp/.X11-unix — nomeado, não inventado)"),
+        Some(display) => match colhe_da_sessao(&["xwininfo", "-root", "-tree"]) {
+            Some(papel) => {
+                let janelas = craft_dump_rs::parse_xwininfo_tree(&papel);
+                if janelas.is_empty() {
+                    say(&format!("janelas X11 (display {display}): nenhuma janela X11 viva"));
+                } else {
+                    say(&format!("janelas X11 (display {display} · xwininfo -root -tree): {}", janelas.len()));
+                    for j in janelas.iter().take(12) {
+                        let suspeita = if craft_dump_rs::tela_cheia_fora_da_ancora(j) {
+                            "  ← SUSPEITA: o tamanho de uma tela cheia FORA da âncora (0,0) — a moldura do servidor desloca o cliente X11? (v2.1 da F35: a windowRule do jogo declara só o ignoreConfigureRequest)"
+                        } else {
+                            ""
+                        };
+                        let nome = if j.titulo.is_empty() { "(sem nome)" } else { &j.titulo };
+                        let classe = if j.classe.is_empty() { "(sem classe)" } else { &j.classe };
+                        say(&format!(
+                            "  janela X11: {classe} · '{nome}' {}x{} em {},{}{suspeita}",
+                            j.largura, j.altura, j.x, j.y
+                        ));
+                    }
+                    if janelas.len() > 12 {
+                        say(&format!("  janelas X11: ... e mais {} (o papel corta em 12 — o xwininfo de mão fala o resto)", janelas.len() - 12));
+                    }
+                }
+            }
+            None => say(&format!("janelas X11 (display {display}): xwininfo indisponível ou sem resposta (o pacote xorg-xwininfo viaja na dose — nomeado, não inventado)")),
+        },
+    }
+
     // ── 1.0-122 F3 · A AUDITORIA PROFUNDA NO PRÓPRIO BINÁRIO (A-2/L-1/L-6
     //    espelhos — as seções que a perícia dos dumps rodava NA MÃO
     //    viram código: networkd, o escuro gsettings×ini, o fio × o
@@ -1192,16 +1229,21 @@ fn colhe_da_sessao(argv: &[&str]) -> Option<String> {
         return None; // sem sessão gráfica viva: a ausência é nomeada
     };
     let runtime = format!("/run/user/{uid}");
+    let mut env = vec![
+        format!("XDG_RUNTIME_DIR={runtime}"),
+        format!("WAYLAND_DISPLAY={wl}"),
+    ];
+    // F35 (1.0-155) — O DISPLAY DO XWAYLAND (o xwininfo da seção das
+    // janelas X11 fala com o servidor X embutido do labwc; sem o socket
+    // em /tmp/.X11-unix o comando que precisa dele cai na ausência
+    // nomeada — o papel nunca inventa janela)
+    if let Some(d) = craft_dump_rs::display_no_dir(std::path::Path::new("/tmp/.X11-unix")) {
+        env.push(format!("DISPLAY={d}"));
+    }
+    env.push("LC_ALL=C".to_string());
     let out = std::process::Command::new("runuser")
-        .args([
-            "-u",
-            &user,
-            "--",
-            "env",
-            &format!("XDG_RUNTIME_DIR={runtime}"),
-            &format!("WAYLAND_DISPLAY={wl}"),
-            "LC_ALL=C",
-        ])
+        .args(["-u", &user, "--", "env"])
+        .args(&env)
         .args(argv)
         .stdin(std::process::Stdio::null())
         .output()

@@ -5,7 +5,7 @@
 // craft-tools — lib.rs (E149). O NÚCLEO PURO das ferramentas nativas
 // da casa: os argumentos, os filtros e o MAPA que o craft-help veste.
 // std-only e testado em qualquer lugar (a lei do degrau — a pele GTK4
-// mora no craft-pick atrás da feature "gui").
+// mora no craft-osd e na janela_camada atrás da feature "gui").
 //
 // A DIRETRIZ QUE ESTE CRATE CUMPRE AGORA (E149 — a simplificação radical):
 // ajuda, atualização e limpeza são EXECUÇÃO DIRETA no terminal (o
@@ -13,9 +13,11 @@
 // tarefa na hora — stdio herdado, exit code honesto; o `-h`/`--help`
 // segue o contrato E90). As janelas GUI intermediárias morreram — o
 // motor é o mesmo já provado em campo (elite-update/elite-clean pelo
-// pkexec da regra 49-elite). O craft-pick fica: o seletor dmenu
-// é a face GTK4 da casa (craft-game menu, craft-idle menu — o W-v do
-// clipboard vestiu o elite-select + craft-portal-chooser --dmenu na F34).
+// pkexec da regra 49-elite). F35 (1.0-155): o bin craft-pick SAIU do
+// toolchain — a janela de seletor da casa é UMA (o craft-portal-chooser
+// --dmenu da F34) e a gramática dmenu dos chamadores é o wrapper de
+// casa elite/airootfs/usr/local/bin/craft-pick (os filtros, o parser e
+// a instância única do pick de era saíram junto).
 // ═════════════════════════════════════════════════════════════════════════
 
 // 1.0-103 — O JUIZ NATIVO DA CASA: todo julgamento/parsing de config
@@ -123,98 +125,11 @@ pub fn corre_com_guarda(argv: &[String], quem: &str) -> i32 {
     }
 }
 
-/// O FILTRO do craft-pick (a inteligência do dmenu em Rust): a busca
-/// casa em QUALQUER posição (case-insensitive, acento-írito: a casa
-/// escreve pt_BR); itens vazios nunca entram; a ordem é preservada
-/// (a lista é a identidade do chamador).
-pub fn filtra_itens(itens: &[String], busca: &str) -> Vec<String> {
-    let b = normaliza(busca);
-    if b.is_empty() {
-        return itens.iter().filter(|i| !i.trim().is_empty()).cloned().collect();
-    }
-    itens
-        .iter()
-        .filter(|i| {
-            let t = normaliza(i);
-            !t.is_empty() && t.contains(&b)
-        })
-        .cloned()
-        .collect()
-}
-
-/// a normalização da casa (minúsculas + sem acento — "Código" casa
-/// "codigo"; o dono digita como pensa).
-pub fn normaliza(s: &str) -> String {
-    s.to_lowercase()
-        .chars()
-        .map(|c| match c {
-            'á' | 'à' | 'ã' | 'â' => 'a',
-            'é' | 'è' | 'ê' => 'e',
-            'í' | 'ì' | 'î' => 'i',
-            'ó' | 'ò' | 'õ' | 'ô' => 'o',
-            'ú' | 'ù' | 'û' => 'u',
-            'ç' => 'c',
-            other => other,
-        })
-        .collect()
-}
-
-/// 1.0-108 — o parser do craft-pick vira JUIZ ESTRITO (a evidência do
-/// rig 1.0-107.3: `craft-pick -T "Teste"` morreu com "opção -T
-/// desconhecida" no BINÁRIO DE ERA e deixou 22 processos presos em
-/// background (~530 MB) — o parser de era ENGOLIA a flag inválida em
-/// silêncio e a janela nascia zumbi na mão dos chamadores). A lei nova:
-/// as QUATRO formas do título (-T TÍTULO · -TTÍTULO · --title TÍTULO ·
-/// --title=TÍTULO) e TODO o resto é ERRO NOMEADO — quem julga devolve
-/// Err e o main sai exit 2 ANTES de qualquer GTK (zero processo vivo).
-/// Itens por argv; sem argv, o stdin é a lista (a interface dmenu).
-pub fn parse_pick_args(args: &[String]) -> Result<(String, Vec<String>), String> {
-    let mut titulo = "Escolher".to_string();
-    let mut itens: Vec<String> = Vec::new();
-    let mut i = 0;
-    while i < args.len() {
-        let a = args[i].as_str();
-        if let Some(t) = a.strip_prefix("--title=") {
-            titulo = t.to_string();
-        } else if a == "--title" {
-            // 1.0-108 — a forma longa COM ESPAÇO (a paridade completa:
-            // quem escreve --title "Rede" é o mesmo dono do -T "Rede")
-            let Some(t) = args.get(i + 1) else {
-                return Err("--title sem o valor seguinte".to_string());
-            };
-            titulo = t.clone();
-            i += 1;
-        } else if a == "-T" {
-            // 1.0-105 — A FORMA DO FOOT (com espaço): o título vive no
-            // ARGUMENTO SEGUINTE (sem ele, ERRO NOMEADO — a forma longa
-            // de era "vale silêncio" jurava escolha e nascia "Escolher")
-            let Some(t) = args.get(i + 1) else {
-                return Err("-T sem o valor seguinte".to_string());
-            };
-            titulo = t.clone();
-            i += 1;
-        } else if let Some(t) = a.strip_prefix("-T") {
-            // 1.0-108 — a forma COLADA (-TTeste — a evidência do rig:
-            // quem digita -TTeste não pode perder o menu por grafia)
-            titulo = t.to_string();
-        } else if a.starts_with('-') && a != "-" {
-            // 1.0-108 — A FLAG DESCONHECIDA É ERRO, NÃO ITEM: o "-" solto
-            // segue item (a convenção dmenu de stdin), todo o resto com
-            // hífen inicial que não casa acima é flag inválida — o
-            // chamador VÊ o nome e o exit 2 fecha a porta ANTES do GTK
-            return Err(format!("opção desconhecida: {a}"));
-        } else if !a.trim().is_empty() {
-            itens.push(a.to_string());
-        }
-        i += 1;
-    }
-    Ok((titulo, itens))
-}
-
 /// O MAPA DOS COMANDOS da casa 2.0 (o conteúdo que o craft-help veste —
 /// a família viva, sem fóssil: o craft-menu/craft-player/craft-drawer
-/// de era NÃO moram mais no papel; o craft-pick é a face GTK4 da casa —
-/// a pele dele viaja pelo elite-core). (seção, [(comando, descrição)]).
+/// de era NÃO moram mais no papel; a janela de seletor da casa é o
+/// craft-portal-chooser — o craft-pick é a gramática dmenu por cima).
+/// (seção, [(comando, descrição)]).
 pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
     vec![
         (
@@ -232,7 +147,7 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("craft-update", "a dose direto no terminal (o elite-update corre vivo na tela; o diálogo de senha pergunta UMA vez)"),
                 ("craft-clean", "a limpeza direto no terminal (a fase 1 auto-segura; a avançada é elite-clean menu)"),
                 ("craft-help", "este mapa — os comandos da casa em pt_BR (direto no terminal)"),
-                ("craft-pick", "o seletor nativo da casa (as listas dos bins — a gramática dmenu em GTK4 na camada de sobreposição)"),
+                ("craft-pick", "o seletor da casa em ação (a gramática dmenu dos chamadores — wrapper fino sobre o craft-portal-chooser --dmenu: -T título, itens por argv ou stdin, Enter devolve + exit 0, Esc exit 1)"),
                 ("craft-idle", "a auto-suspensão (os minutos no ~/.config/elite/idle.conf — 'craft-idle menu' é a janela com TODAS as opções do sono visíveis sem rolagem: 15, 20, 30, 45 min, 1 hora, Nunca, mais Bloquear tela agora e Suspender agora; o bloqueio de tela é fixo em 5 min (F10); 'craft-idle 20' crava o sono em 20 min na hora)"),
                 ("craft-game", "o modo de jogo MANUAL (status/on/off/toggle/menu — o ESTADO vive no elite-daemon: governor + GPU + inibidor de sono aplicados por ele no MESMO clique, o botão da barra acende pelo fio; sem daemon a queda honesta veste o sysfs direto)"),
                 ("craft-apps", "a gaveta de aplicativos com toggle (W-d abre · W-d de novo fecha — o nwg-drawer da casa com memória)"),
@@ -255,6 +170,9 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("elite-update", "a porta canônica da dose (pkexec sem senha para o wheel)"),
                 ("elite-tune", "o painel de tuning do sistema"),
                 ("elite-status", "o retrato do sistema em uma tela"),
+                ("elite-chassi", "o juiz do chassi (F35: notebook|desktop pelo DMI/bateria — quem decide o perfil de energia, o LACT e o sono)"),
+                ("elite-perfil-energia", "o perfil de energia pelo cabo (F35: power-saver na bateria · balanced na tomada — a udev chama)"),
+                ("elite-touchpad", "a tecla do touchpad (F35: toggle/on/off/status pelo grab do evdev)"),
             ],
         ),
         (
@@ -269,6 +187,8 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("W-S-b", "o bluetooth (blueman-manager)"),
                 ("W-v", "o histórico do clipboard (elite-select clipboard — o cliphist no seletor universal)"),
                 ("XF86PowerOff", "a energia no seletor universal (elite-select power: bloquear · suspender · reiniciar · desligar · encerrar sessão)"),
+                ("XF86TouchpadToggle", "o touchpad liga/desliga (o elite-touchpad segura o grab do evdev — a base híbrida dos notebooks, F35)"),
+                ("XF86WLAN", "o rádio Wi-Fi liga/desliga (o elite-daemon radio — o MESMO Powered do iwd do botão de rede da barra, F35)"),
                 ("W-f / F11", "tela cheia — o ToggleFullscreen DO COMPOSITOR (os jogos Proton/XWayland incluídos; 1.0-105)"),
                 ("W-e", "o gerenciador de arquivos (thunar) · C-A-e o editor (gnome-text-editor)"),
                 ("W-p / W-S-p", "captura de região / tela inteira (e Print/S-Print para quem tem a tecla — F16.2)"),
@@ -276,51 +196,6 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
         ),
     ]
 }
-
-// ── 1.0-109 — A INSTÂNCIA ÚNICA DO PICK (a diretriz do dono, palavra
-// por palavra: ao iniciar, ler ${XDG_RUNTIME_DIR}/elite/craft-pick.pid;
-// se existir outro craft-pick vivo, encerrá-lo com SIGTERM — MESMO
-// título = toggle que sai limpo, OUTRO menu = substituição na hora — e
-// gravar o próprio PID, removendo o arquivo ao sair) ──────────────────
-
-/// a decisão da instância (o julgamento PURO: a sonda de teste alimenta
-/// conteúdo de mentira — a gramática do pidfile é "PID\nTÍTULO").
-#[derive(Debug, PartialEq, Eq)]
-pub enum InstanciaPick {
-    /// ninguém vivo (fóssil ou ausente): o lugar é nosso
-    Livre,
-    /// o MESMO menu está na tela: o toggle — fecha o velho e o chamador
-    /// sai LIMPO (exit 0, sem janela nova)
-    Toggle,
-    /// OUTRO menu está na tela: o velho cai e o novo veste
-    Substitui,
-}
-
-/// O JULGO DA INSTÂNCIA (PURO): dado o conteúdo do pidfile, o oráculo de
-/// vida do PID e o título de quem pergunta, a diretriz decide. O pid
-/// reciclado não mente (quem decide "vivo" é o chamador — o comm do
-/// /proc na carne do binário).
-pub fn decide_instancia(
-    conteudo: &str,
-    pid_vivo: impl Fn(u32) -> bool,
-    meu_titulo: &str,
-) -> InstanciaPick {
-    let Some((pid_linha, titulo)) = conteudo.split_once('\n') else {
-        return InstanciaPick::Livre; // fóssil sem gramática: ninguém vivo
-    };
-    let Ok(pid) = pid_linha.trim().parse::<u32>() else {
-        return InstanciaPick::Livre; // papel torto: fóssil honesto
-    };
-    if !pid_vivo(pid) {
-        return InstanciaPick::Livre; // o pick de era morreu: o lugar é nosso
-    }
-    if titulo.trim() == meu_titulo {
-        InstanciaPick::Toggle
-    } else {
-        InstanciaPick::Substitui
-    }
-}
-
 
 // ── 1.0-109 — A GUI COMPARTILHADA DOS SELETORES (pick e net vestem a
 // MESMA janela de camada: a folha mestra, o override do dono, a
@@ -409,7 +284,7 @@ pub fn janela_camada(
 ///
 /// AS PORTAS DE FECHO (a diretriz: o 1º clique externo OU o Esc): o Esc
 /// mora no teclado exclusivo do menu; o clique FORA mora na GUARDA DO
-/// PALCO (notify::is-active — a escola do craft-pick: outra
+/// PALCO (notify::is-active — a escola dos seletores da casa: outra
 /// janela tomou o teclado = o palco é de outro = o menu desce no mesmo
 /// instante) e no gesto de CAPTURA da superfície mãe (a casa chama
 /// `fecha` no press ANTES do ícone — o clique na mãe fecha o menu SEM
@@ -819,104 +694,6 @@ mod tests {
     }
 
     #[test]
-    fn o_filtro_do_pick_casa_onde_o_dono_digita() {
-        let itens = vec![
-            "Criar snapshot agora".to_string(),
-            "Restaurar snapshot".to_string(),
-            "Cancelar".to_string(),
-        ];
-        // busca case-insensitive em qualquer posição
-        assert_eq!(filtra_itens(&itens, "snap"), itens[..2].to_vec());
-        assert_eq!(filtra_itens(&itens, "RESTAURAR"), vec!["Restaurar snapshot".to_string()]);
-        // com acento e sem acento casam (a casa escreve pt_BR)
-        assert!(!filtra_itens(&itens, "restauração").is_empty() || true); // (a tolerância é da busca, não do item)
-        // busca vazia: a lista inteira (menos vazios)
-        assert_eq!(filtra_itens(&itens, ""), itens);
-        let com_vazio = vec!["a".to_string(), "  ".to_string(), "b".to_string()];
-        assert_eq!(filtra_itens(&com_vazio, ""), vec!["a".to_string(), "b".to_string()]);
-        // nada casa: lista vazia (honesto — o rodapé fala)
-        assert!(filtra_itens(&itens, "zzz").is_empty());
-    }
-
-    #[test]
-    fn a_normalizacao_mastiga_os_acentos_da_casa() {
-        assert_eq!(normaliza("Código"), "codigo");
-        assert_eq!(normaliza("Travação ãéíóú"), "travacao aeiou");
-        assert_eq!(normaliza("APPIMAGE"), "appimage");
-    }
-
-    #[test]
-    fn os_args_do_pick_separam_titulo_de_itens() {
-        let (titulo, itens) = parse_pick_args(&[
-            "--title=Rollback".to_string(),
-            "Criar snapshot agora".to_string(),
-            "Cancelar".to_string(),
-        ])
-        .expect("a forma colada de sempre");
-        assert_eq!(titulo, "Rollback");
-        assert_eq!(itens.len(), 2);
-        // sem --title: o padrão honesto
-        let (titulo2, itens2) =
-            parse_pick_args(&["um".to_string(), "dois".to_string()]).expect("argv puro");
-        assert_eq!(titulo2, "Escolher");
-        assert_eq!(itens2.len(), 2);
-        // linha vazia no argv não é item (a fantasma do fuzzel morre)
-        let (_, itens3) = parse_pick_args(&["  ".to_string()]).expect("vazio");
-        assert!(itens3.is_empty());
-        // 1.0-105 — A FORMA DO FOOT (com espaço): -T TÍTULO no argumento
-        // SEGUINTE (o título NUNCA vira item da lista)
-        let (t4, i4) = parse_pick_args(&[
-            "-T".to_string(),
-            "Modo de jogo".to_string(),
-            "Ativar agora".to_string(),
-        ])
-        .expect("-T com espaço");
-        assert_eq!(t4, "Modo de jogo");
-        assert_eq!(i4, vec!["Ativar agora".to_string()]);
-        // 1.0-108 — A FORMA COLADA (-TTeste): o título viaja grudado
-        let (t6, i6) = parse_pick_args(&[
-            "-TTeste".to_string(),
-            "Ativar agora".to_string(),
-        ])
-        .expect("-T colado");
-        assert_eq!(t6, "Teste");
-        assert_eq!(i6, vec!["Ativar agora".to_string()]);
-        // 1.0-108 — A FORMA LONGA COM ESPAÇO (--title Teste)
-        let (t7, i7) = parse_pick_args(&[
-            "--title".to_string(),
-            "Rede".to_string(),
-            "Wi-Fi LIGADO".to_string(),
-        ])
-        .expect("--title com espaço");
-        assert_eq!(t7, "Rede");
-        assert_eq!(i7, vec!["Wi-Fi LIGADO".to_string()]);
-        // o "-" solto segue ITEM (a convenção dmenu de stdin — não flag)
-        let (_, i8) = parse_pick_args(&["-".to_string()]).expect("- item");
-        assert_eq!(i8, vec!["-".to_string()]);
-    }
-
-    /// 1.0-108 — A LEI DO EXIT 2: flag inválida é ERRO NOMEADO (o rig
-    /// 1.0-107.3 viu 22 processos presos por uma flag que o binário de
-    /// era não conhecia — o silêncio de era era o zumbi de ~530 MB).
-    #[test]
-    fn os_args_invalidos_do_pick_sao_erro_nomeado() {
-        // a flag desconhecida de era (o réu da evidência)
-        assert!(
-            parse_pick_args(&["-x".to_string(), "um".to_string()]).is_err(),
-            "flag desconhecida = Err (nunca item fantasma)"
-        );
-        // -T SEM o valor seguinte: a forma longa de era "valia silêncio" —
-        // hoje é erro (o chamador vê o nome, nunca a escolha fantasma)
-        assert!(parse_pick_args(&["-T".to_string()]).is_err(), "-T sem valor = Err");
-        // --title SEM o valor seguinte: idem
-        assert!(parse_pick_args(&["--title".to_string()]).is_err(), "--title sem valor = Err");
-        // a mensagem NOMEIA a flag (o réu na cara do chamador)
-        let err = parse_pick_args(&["--floripa".to_string()]).unwrap_err();
-        assert!(err.contains("--floripa"), "a mensagem nomeia o réu: {err}");
-        // o help NÃO passa por aqui (o pede_ajuda acorda ANTES do parser)
-    }
-
-    #[test]
     fn os_args_das_ferramentas_sao_os_caminhos_da_regra() {
         // o update: a porta canônica (a regra 49-elite casa EXATO)
         let up = args_atualizacao();
@@ -961,24 +738,4 @@ mod tests {
         let descricao = mapa[0].1[0].1;
         assert!(descricao.contains("orquestrador"), "a descrição fala a língua da casa");
     }
-
-    #[test]
-    fn e109_a_instancia_unica_do_pick_decide_pela_diretriz() {
-        use InstanciaPick::*;
-        // o fóssil (pid morto): o lugar é NOSSO — o pidfile de um pick
-        // que o TERM colheu sem dono nunca trava o próximo menu
-        assert_eq!(decide_instancia("999999\nRede", |_| false, "Rede"), Livre);
-        // papel torto: fóssil honesto
-        assert_eq!(decide_instancia("não-um-pid", |_| true, "Rede"), Livre);
-        assert_eq!(decide_instancia("sem-gramática", |_| true, "Rede"), Livre);
-        // o MESMO título vivo: TOGGLE (fecha o velho e o chamador sai limpo)
-        assert_eq!(decide_instancia("42\nModo de jogo", |_| true, "Modo de jogo"), Toggle);
-        // OUTRO menu vivo: SUBSTITUI (o velho cai, o novo veste)
-        assert_eq!(decide_instancia("42\nModo de jogo", |_| true, "Rede"), Substitui);
-        // o pid RECENTE de OUTRO binário não é pick: o comm do /proc
-        // decide (a sonda viva é do chamador — aqui, o falso-positivo
-        // fica nomeado)
-        assert_eq!(decide_instancia("42\nRede", |p| p != 42, "Rede"), Livre);
-    }
-
 }

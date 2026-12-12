@@ -6,6 +6,67 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-155 (F35 · A BASE HÍBRIDA DESKTOP + NOTEBOOK E A CURA DO CANAL)**:
+  o commit dedicado que a 1.0-154 prometeu — o **VAIO FE16 (Ryzen 3
+  7330U)** do laboratório e o desktop de jogo da casa vestem a MESMA
+  dose, e a decisão é do **hardware, nunca de uma lista de máquina**:
+  o **`elite-chassi`** (a função ÚNICA do juízo: DMI `8/9/10/11/14/31/32`
+  OU a bateria `BAT*` do `/sys`) decide o perfil de energia (o
+  **`power-profiles-daemon`** alterna `power-saver` na bateria e
+  `balanced` na tomada pela **udev `99-elite-power.rules` + o
+  `elite-perfil-energia`** — zero polling), o **LACT não acorda no
+  notebook com iGPU e sem dGPU** (a energia é do `amd_pstate` EPP), o
+  **deep do sono só onde é nativo** (o modo ENTRE colchetes do
+  `/sys/power/mem_sleep`; o `deep` migado de outro rig numa máquina
+  `[s2idle]` SAI com voz — no instalador, no tune e na dose), o zram
+  segue `zstd` em `min(ram, 8192) MiB` com `vm.swappiness = 180` e
+  `vm.page-cluster = 0` no único dono (`99-elite-performance.conf`) e o
+  **`GRUB_GFXMODE` ganha o 1920x1200x32 na frente desde a instalação**.
+  O **`rc.xml` v2.1** veste o notebook: o **touchpad** com a categoria
+  própria do libinput (`tap`, `naturalScroll`, `disableWhileTyping`,
+  `middleEmulation`) e a **tecla `XF86TouchpadToggle`** (o
+  **`elite-touchpad`** segura o grab do evdev — `evtest --grab`, a ACL
+  do `uaccess` na **udev `99-elite-touchpad.rules`**; o labwc 0.20 não
+  oferece o toggle nativo), o **`XF86WLAN`** (o **`elite-daemon radio`**
+  — o MESMO `Powered` do iwd do direito do botão de rede da barra), o
+  **brilho a passos de 5%** e o **`wpctl` como queda honesta do volume**
+  (a MESMA fonte do daemon e da barra; o `pactl` sai do teclado). Os
+  **jogos XWayland/Proton perdem o `serverDecoration="yes"`** das duas
+  windowRules (a moldura deslocava a janela 1920x1080 ancorada em
+  (0,0)) e **nascem em tela cheia pelo `ToggleFullscreen` do compositor
+  no primeiro mapa**; o **`xorg-xwininfo`** viaja na dose e o
+  `craft-dump` ganha a **seção das janelas X11** (a geometria REAL e a
+  âncora absoluta — o parser std-only é testado). A forense de 1h30 do
+  áudio: o **`51-elite-audio-routing.conf` do WirePlumber** (o fone A2DP
+  **não cai ao HFP** na chamada — `bluetooth.autoswitch-to-headset-profile
+  = false`; o `restore-target` calado; o **microfone USB dedicado no
+  trono da captação** a 3000; o loopback de monitoramento e o HDMI/DP a
+  500) viaja no pacote e chega aos homes absent-only, e o
+  **`elite-daemon` ganha o SEGUIDOR DE STREAMS** (quando o
+  `@DEFAULT_SINK@` troca de dono — fone Bluetooth, USB, cabo P2 — todos
+  os sink-inputs ativos migram para o novo trono: a ligação em andamento
+  nunca fica presa na caixinha; o `@DEFAULT_SOURCE@` NUNCA é tocado); o
+  **`elite-tune` veste o `Auto-Mute Mode` da ALSA** (o fone P2 corta a
+  saída traseira; o `alsactl store` persiste e a certificação mostra o
+  estado por placa). A **cura do Canal**: a run #361 do
+  `publish-packages.yml` morreu em 1m31s — o F34 vestiu `cliphist` e
+  `wl-clipboard` no `depends=` e o **belt de F33 nunca os viu** (a lei
+  E75.1 tem DOIS lados: o depends pede, o belt veste o ambiente de
+  build); o belt fecha o par (+ o `power-profiles-daemon`) nos dois
+  ramos e a suíte crava o contrato. O **`gpu-screen-recorder` vira
+  `optdepends`** (ele é CLI-only, sem `.desktop`: quem não grava não
+  carrega o motor pela dose) e o **`craft-portal-chooser` só veste os
+  botões Gravar quando o binário está no PATH** (a sonda pura; uma
+  gravação em curso segue com o Parar). O **`craft-pick` vira wrapper
+  fino sobre o `--dmenu`** (o bin GTK4 de era sai do toolchain — o
+  minimalismo Rust/GTK4; a interface CLI, o pidfile/toggle e os exit
+  codes 0/1/2 100% preservados para os chamadores). A **higiene da
+  sessão**: o `lxqt.conf` PRESENTE sem `icon_theme` ganha o
+  `Papirus-Dark` com backup (o Oxygen do `lxqt-policykit-agent` morre
+  também no arquivo que o liblxqt escreveu vazio) e a **disputa
+  `coolercontrold` × LACT** pela mesma ventoinha é NOMEADA (a mão do
+  dono em nenhum dos dois é pisada). O `pkgrel` **154 → 155 NO MESMO
+  commit** (lei E41).
 - **1.0-154 (F34 · O SELETOR UNIVERSAL)**: o `craft-portal-chooser`
   deixa de ser só o seletor do portal de tela e vira o **seletor
   universal da casa** no modo `--dmenu` — a MESMA janela `#portalwin`

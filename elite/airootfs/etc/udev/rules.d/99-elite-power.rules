@@ -1,0 +1,13 @@
+# ── ELITE F35 (1.0-155): O PERFIL DE ENERGIA PELO CABO (o notebook hígido) ──
+# O desktop de jogo e o notebook (o VAIO FE16 Ryzen 3 7330U do laboratório)
+# vestem a MESMA dose; quem decide o perfil é o HARDWARE: a cada mudança da
+# tomada o kernel emite o change no power_supply e ESTA regra chama o
+# elite-perfil-energia — na bateria é power-saver, na tomada é balanced
+# (o power-profiles-daemon veste o amd_pstate EPP do CachyOS BORE). ZERO
+# polling, ZERO timer: o evento do fio é o relógio.
+# O rig de mesa é no-op honesto (rc 0 sem bateria — o bin confere o /sys
+# de verdade, o hardcode de máquina não existe).
+ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="/usr/local/bin/elite-perfil-energia"
+# a chegada da bateria no boot (o udev "add" da BAT*) também veste: o
+# notebook que acorda já no colo ganha o power-saver no primeiro instante
+ACTION=="add", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Battery", RUN+="/usr/local/bin/elite-perfil-energia"

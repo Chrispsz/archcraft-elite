@@ -74,7 +74,7 @@ file_has "rc.xml F19: a rede de fósseis do rice ganha o pré-F19 (1e692f2a — 
 #     dose: o grub-btrfsd vivo, o gamemode autorizado no rig, o chaveiro
 #     sem contradição, o escudo D-Bus único, os fósseis .bak coletados e
 #     o teclado de uma voz só) ══
-file_has "build F16.2→v153: o inotify-tools é depends= duro (o inotifywait do grub-btrfsd — o daemon não morre no boot; F33: o gpu-screen-recorder do botão de gravação herda o posto de cauda)" ".ci/build.sh" 'inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "build F16.2→v153: o inotify-tools é depends= duro (o inotifywait do grub-btrfsd — o daemon não morre no boot; F33: o gpu-screen-recorder do botão de gravação herda o posto de cauda)" ".ci/build.sh" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 file_hasnt "packages F16.2: o inotify-tools NÃO volta ao debloat (a dose o entrega na transação)" "elite/packages.remove" '^inotify-tools$'
 file_has "build F16.2: a regra polkit do gamemode no pacote (/etc/polkit-1/rules.d)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-gamemode.rules'
 file_has "build F16.2: a regra polkit do gamemode no cinto (mestre para o post-upgrade)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-gamemode.rules'
@@ -152,7 +152,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F34: pkgrel 154 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=154'
+file_has "build F34→F35: pkgrel 155 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=155'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -185,10 +185,13 @@ file_has "tune POL: a dedup do splash desce pelo run" "elite/airootfs/usr/local/
 file_has "tune POL: a remoção do thp=always desce pelo run" "elite/airootfs/usr/local/bin/elite-tune" "run sed -i -E 's/transparent_hugepage=always"
 file_hasnt "tune POL: o sed NU do timeout não volta (o run é a porta do seco)" "elite/airootfs/usr/local/bin/elite-tune" "      sed -i -E 's/^GRUB_TIMEOUT="
 file_hasnt "tune POL: a mask NUA do interativo não volta (o espelho firstboot veste run)" "elite/airootfs/usr/local/bin/elite-tune" 'systemctl mask NetworkManager-wait-online.service >/dev/null'
-N_GATE="$(grep -cF 'if [ "${VENDOR:-}" = "amd" ]; then' "$AIROOTFS/usr/local/bin/elite-tune" 2>/dev/null || true)"
+# F35: a FUNÇÃO ÚNICA lact_veredito é chamada pelos DOIS caminhos (o gate
+# de era virou função — a lei E37 de sempre: revisar um É revisar o outro)
+N_GATE="$(grep -cE '^[[:space:]]*lact_veredito[[:space:]]*$' "$AIROOTFS/usr/local/bin/elite-tune" 2>/dev/null || true)"
 if [ "$N_GATE" -ge 2 ]; then t_ok "tune POL: o gate E126 do lactd veste os DOIS caminhos (firstboot + enxerto interativo — $N_GATE ocorrências)"
 else t_fail "tune POL: o gate E126 do lactd veste os DOIS caminhos" "achado $N_GATE (< 2)"; fi
-file_has "tune POL: o gate interativo é o MESMO gate do firstboot (a MESMA lei nos DOIS caminhos)" "elite/airootfs/usr/local/bin/elite-tune" 'E126 INTERATIVO'
+file_has "tune POL→F35: o gate de AMD mora na FUNÇÃO ÚNICA (o notebook sem dGPU desliga — a MESMA lei nos DOIS caminhos)" "elite/airootfs/usr/local/bin/elite-tune" 'if [ "${VENDOR:-}" != "amd" ]; then'
+file_has "tune F35: a certificação lista o power-profiles-daemon na mesa de serviços" "elite/airootfs/usr/local/bin/elite-tune" 'coolercontrold power-profiles-daemon; do'
 file_has "autostart: o orquestrador ÚNICO é o elite-daemon session" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'elite-daemon session'
 file_hasnt "autostart: o craft-bars não volta (a cola sh morreu)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'craft-bars &'
 file_hasnt "autostart: nenhuma spawn direta de waybar" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'waybar &'
@@ -339,7 +342,7 @@ fi
 # o heredoc do molde PKGBUILD agora é COTADO com @marcas@ (o f-string morreu):
 file_has "build.sh: o molde PKGBUILD é sh puro com marcas" "$BS" "<<'MOLDE_PKGBUILD'"
 file_has "build.sh: a substituição do molde é expansão de parâmetro" "$BS" 'linha="${linha//@$marca@/$esc}"'
-file_has "build.sh E195→F29: o juiz craft-audit e o OSD craft-osd embarcam com a família de bins (o craft-osd entra na T5 — a família de sempre)" "$BS" 'craft-update craft-clean craft-help craft-pick craft-dump craft-audit craft-osd; do'
+file_has "build.sh E195→F29→F35: o juiz craft-audit e o OSD craft-osd embarcam com a família de bins (F35: o craft-pick SAIU da fila — é wrapper de casa pelo MANIFEST)" "$BS" 'craft-update craft-clean craft-help craft-dump craft-audit craft-osd; do'
 # o juiz de casa existe e fala todos os verbos:
 file_has "craft-audit: o núcleo do juiz vive no craft-tools" "crates/craft-tools/src/audit.rs" 'pub fn xml_bem_formado'
 file_has "craft-audit: a gramática E146 do menu" "crates/craft-tools/src/audit.rs" 'pub fn menu_sem_orfao'
@@ -353,7 +356,7 @@ BS=".ci/build.sh"
 file_has "build.sh: o estágio Rust fala /work/crates" "$BS" 'tar -C /work/crates'
 file_has "build.sh: elite-core entra na família" "$BS" 'RUST_CRATES="elite-core elite-daemon"'
 file_has "build.sh: craft-dump-rs entra se presente" "$BS" 'craft-dump-rs'
-file_has "build.sh E195→F29→v153: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — o craft-osd entra na T5; F33: o craft-portal-chooser entra na fila)" "$BS" 'craft-update|craft-clean|craft-help|craft-pick|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs|craft-portal-chooser) continue'
+file_has "build.sh E195→F29→v153→F35: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — F33: o craft-portal-chooser entra na fila; F35: o craft-pick sai da fila e viaja como script da casa)" "$BS" 'craft-update|craft-clean|craft-help|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs|craft-portal-chooser) continue'
 file_has "build.sh: o CoolerControl viaja com o override --disable-gpu" "$BS" 'org.coolercontrol.CoolerControl.desktop'
 file_has "guard-pkgrel: o Rust é conteúdo do elite-system (crates/** no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "crates/**"
 
@@ -577,7 +580,7 @@ file_has "build E195: a regra do sono VIAJA no pacote (pk_install veste o arquiv
 file_has "build E195: o MESTRE do sono viaja idem (o cinto E150 do rig vivo)" "$BS" 'files/usr/local/share/elite/polkit/50-elite-power.rules'
 file_has "belt E195: o post-upgrade ENTREGA a regra do sono (ausente nasce · divergente renova · igual no-op)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_PK50_SRC'
 # E195 T6 — o acabamento da janela Auto-suspensão + o toast do print
-file_has "pick E195→E198: a janela COMPACTA da lista curta (largura do CONTEÚDO MEDIDO · altura natural — o vazio de era morre, o chute 9px/char idem)" "crates/craft-tools/src/bin/craft-pick.rs" 'win.set_default_size(nat.clamp(360, 720), -1)'
+file_has "pick E195→E198→F35: a janela da lista CURTA segue a altura do conteúdo (o --lines segue a contagem — o vazio de era nunca volta)" "$AIROOTFS/usr/local/bin/craft-pick" '[ "$_ck_linhas" -le 12 ] || _ck_linhas=12'
 file_has "shot E195: o toast discreto do print (ID fixo -r + o app da casa no -a)" "$AIROOTFS/usr/local/bin/craft-shot" "-r 7474"
 # F29 T5/T6 — O OSD NÃO-INTRUSIVO + A PROVA DO ARQUIVO
 file_has "osd F29: o craft-osd NASCE com KeyboardMode::None (nunca rouba o foco de teclado)" "crates/craft-tools/src/bin/craft-osd.rs" 'set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None)'
@@ -735,7 +738,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 154 (elite-system 1.0-154 F34 — O SELETOR UNIVERSAL: o craft-portal-chooser veste o modo --dmenu na MESMA janela #portalwin (stdin simples ou TSV, filtro fuzzy sem acento, PageUp/PageDown/Tab, hover e clique), o wrapper elite-select veste power/clipboard/audio-out, o rc.xml troca o W-v e veste o XF86PowerOff, o logind devolve a tecla de energia ao compositor, o cliphist/wl-clipboard entram no depends e a faxina zeroa a referência de CÓDIGO ao launcher morto; o 153 é da F33)" "$BS" 'pkgrel=154'
+file_has "build.sh: o pkgrel da dose é 155 (elite-system 1.0-155 F35 — A BASE HÍBRIDA DESKTOP + NOTEBOOK E A CURA DO CANAL: o belt fecha o par E75.1 do cliphist/wl-clipboard (a run #361), o gpu-screen-recorder vira optdepends, o craft-pick vira wrapper do --dmenu, o seguidor de streams do daemon, o roteamento WirePlumber, o Auto-Mute ALSA, as windowRules dos jogos, o touchpad e as teclas Fn, o chassi pelo /sys; o 154 é da F34)" "$BS" 'pkgrel=155'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -885,8 +888,8 @@ file_has "probe: o contador de era craft-toplevel NÃO volta (o fio vivo é o bu
 #    FULLSCREEN DO COMPOSITOR EM PRIMEIRA CLASSE ══
 # o seletor da casa fala a forma do foot (-T "título" COM ESPAÇO — o
 # --title=VALOR colado morre nos wrappers da casa):
-file_has "pick: o parser do seletor veste a forma do foot (-T título)" "crates/craft-tools/src/lib.rs" 'a == "-T"'
-file_has "pick: o parser da forma longa de sempre segue viva (--title=)" "crates/craft-tools/src/lib.rs" 'strip_prefix("--title=")'
+file_has "pick: o parser do seletor veste a forma do foot (-T título)" "$AIROOTFS/usr/local/bin/craft-pick" '--title|-T)'
+file_has "pick: o parser da forma longa de sempre segue viva (--title=)" "$AIROOTFS/usr/local/bin/craft-pick" '--title=*) TITULO="${_ck_a#--title=}"'
 # E106/2 — o título do foot fica nas janelas de TERMINAL do menu (update/
 # clean seguem no foot — os painéis nativos vestem o -T do craft-pick)
 file_has "menu: as janelas de terminal do menu nascem com TÍTULO (foot -T — agora com aspas duplas dentro do sh -c)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'foot -T &quot;Atualizar o sistema&quot; -e craft-update'
@@ -1022,19 +1025,19 @@ file_has "dock: os dinâmicos resolvem pelos app_ids das JANELAS (a régua unifi
 file_has "gaveta: o daemon desce o nwg-drawer quando outra janela ganha foco" "crates/elite-daemon/src/wayland.rs" 'gaveta_desce'
 file_has "gaveta: o sinal do daemon colhe o drawer do uid" "crates/elite-daemon/src/main.rs" 'pub(crate) fn gaveta_desce'
 # o seletor nunca vira zumbi (~24 MB): perdeu o foco = exit imediato
-file_has "pick: o notify::is-active desce o seletor quando o palco é de outro (1.0-107 — zero zumbi)" "crates/craft-tools/src/bin/craft-pick.rs" 'is-active'
-file_has "pick: o NON_UNIQUE destrava o 2º menu (a instância única matava o pedido novo)" "crates/craft-tools/src/bin/craft-pick.rs" 'NON_UNIQUE'
+file_has "pick: o TERM do assassino desce ao filho do seletor (zero zumbi pendurado — a escola do is-active do pick de era)" "$AIROOTFS/usr/local/bin/craft-pick" '_ck_repasse'
+file_has "pick F35: cada pedido é UM processo sobre a MESMA janela do seletor universal (o --dmenu no --prompt do título)" "$AIROOTFS/usr/local/bin/craft-pick" '"$CHOOSER" --dmenu --prompt "$TITULO"'
 # 1.0-108 — A EVIDÊNCIA DO RIG 1.0-107.3: `craft-pick -T "Teste"` morreu
 # com "opção -T desconhecida" no binário de ERA e deixou 22 processos
 # presos (~530 MB) — o parser agora aceita as QUATRO formas e a flag
 # inválida é exit 2 ANTES do GTK (zero processo vivo), e o FALSE do
 # primeiro frame do labwc (o GTK4 dispara is-active=false antes de
 # ativar a janela) não mata mais o menu dos chamadores:
-file_has "pick: as QUATRO formas do título (-T T · -TT · --title T · --title=T)" "crates/craft-tools/src/lib.rs" '-TTÍTULO'
-file_has "pick: a flag inválida é ERRO NOMEADO (nunca item fantasma do zumbi)" "crates/craft-tools/src/lib.rs" 'opção desconhecida'
-file_has "pick: o exit 2 fecha a porta ANTES de qualquer GTK (o juiz antes do init — a saída única colhe o pidfile)" "crates/craft-tools/src/bin/craft-pick.rs" 'sai(2)'
-file_has "pick: a guarda de foco do labwc (ja_teve_foco — o primeiro frame é cortesia)" "crates/craft-tools/src/bin/craft-pick.rs" 'ja_teve_foco'
-file_has "pick: a carência inicial de 300ms após o present() (o frame 0..1 do compositor)" "crates/craft-tools/src/bin/craft-pick.rs" 'from_millis(300)'
+file_has "pick: as QUATRO formas do título (-T T · -TT · --title T · --title=T — o parser da casa, a interface CLI inteira)" "$AIROOTFS/usr/local/bin/craft-pick" '--title=*) TITULO="${_ck_a#--title=}"'
+file_has "pick: a flag inválida é ERRO NOMEADO (nunca item fantasma do zumbi)" "$AIROOTFS/usr/local/bin/craft-pick" 'craft-pick: opção desconhecida: %s'
+file_has "pick: o exit 2 fecha a porta ANTES de qualquer janela (o juiz antes do seletor — o uso errado nunca veste)" "$AIROOTFS/usr/local/bin/craft-pick" 'uso 2'
+file_has "pick F35: a lista VAZIA é o silêncio honesto (exit 0 sem janela — nada a escolher nunca foi erro)" "$AIROOTFS/usr/local/bin/craft-pick" '[ "${#ITENS[@]}" -gt 0 ] || exit 0'
+file_has "pick F35: o verbo de ajuda vale em QUALQUER posição (o pede_ajuda da família — o -h é seguro até colado no título)" "$AIROOTFS/usr/local/bin/craft-pick" 'case "$_ck_a" in -h|--help|uso) uso 0 ;; esac'
 # 1.0-109 — A EVIDÊNCIA DO DUMP 1.0-108: 24 craft-pick presos em
 # background e NENHUM menu na tela do labwc (o GtkApplicationWindow
 # comum não recebe sobreposição nem foco) — o pick veste A CAMADA (a
@@ -1043,19 +1046,19 @@ file_has "pick: a janela veste o gtk4-layer-shell (a cura dos 24 pick invisívei
 file_has "pick: a camada é a de SOBREPOSIÇÃO (acima de qualquer janela — a gramática do calendário)" "crates/craft-tools/src/lib.rs" 'Layer::Overlay'
 file_hasnt "pick E194-b: o Exclusive dos seletores MORREU (o clique fora é invisível para o Exclusive — o OnDemand devolve o teclado no primeiro clique)" "crates/craft-tools/src/lib.rs" 'KeyboardMode::Exclusive'
 file_has "pick: o namespace da camada é o da casa" "crates/craft-tools/src/lib.rs" 'set_namespace(Some(namespace))'
-file_has "pick: a janela-base pede a camada com o namespace próprio" "crates/craft-tools/src/bin/craft-pick.rs" 'janela_camada(app, "pickwin", titulo, "craft-pick")'
+file_has "pick F35: a camada de sobreposição é a do craft-portal-chooser (a MESMA #portalwin — um dono pela janela)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_namespace(Some("craft-portal-chooser"))'
 file_has "pick: o gtk4-layer-shell é dependência da gui (o par provado da bar/dock)" "crates/craft-tools/Cargo.toml" 'gtk4-layer-shell'
-file_has "pick: o pidfile da instância única mora no XDG_RUNTIME_DIR/elite (a diretriz)" "crates/craft-tools/src/bin/craft-pick.rs" 'craft-pick.pid'
-file_has "pick: o MESMO título vivo é toggle (fecha o velho e sai limpo)" "crates/craft-tools/src/lib.rs" 'InstanciaPick::Toggle'
-file_has "pick: OUTRO menu vivo é substituição na hora" "crates/craft-tools/src/lib.rs" 'InstanciaPick::Substitui'
-file_has "pick: a saída única colhe o pidfile do dono (nenhum invisível captura ponteiro)" "crates/craft-tools/src/bin/craft-pick.rs" 'fn sai(codigo: i32)'
+file_has "pick: o pidfile da instância única mora no XDG_RUNTIME_DIR/elite (a diretriz)" "$AIROOTFS/usr/local/bin/craft-pick" 'elite/craft-pick.pid'
+file_has "pick: o MESMO título vivo é toggle (fecha o velho e sai limpo)" "$AIROOTFS/usr/local/bin/craft-pick" 'if [ "$_ck_titulo_velho" = "$TITULO" ]; then'
+file_has "pick: OUTRO menu vivo é substituição na hora (o velho cai e o novo veste)" "$AIROOTFS/usr/local/bin/craft-pick" 'mata_o_pick_velho "$_ck_pidfile"'
+file_has "pick: a saída única colhe o pidfile do dono (nenhum invisível captura ponteiro)" "$AIROOTFS/usr/local/bin/craft-pick" 'sai() { # sai <código>'
 # 1.0-109 — OS ARGUMENTOS SÃO DA CASA, NÃO DO GLIB (a descoberta da
 # prova executiva local: o app.run() de era passava o argv inteiro ao
 # g_application_run e o parser do GLib RECUSAVA o '-T' ("Unknown
 # option -T" — o menu morria na porta do GTK); o parser da casa já
 # consumiu tudo — ao GLib sobra SOMENTE a palavra do processo):
-file_has "pick: o argv NUNCA vai ao parser do GLIB (o -T é da casa)" "crates/craft-tools/src/bin/craft-pick.rs" 'run_with_args::<&str>(&[])'
-file_has "pick: o argv NUNCA vai ao parser do GLIB (palavra torta não mata o seletor — a lei de sempre no pick vivo)" "crates/craft-tools/src/bin/craft-pick.rs" 'run_with_args::<&str>(&[])'
+file_has "pick F35: o argv é da CASA (o parser consome tudo — ao seletor chegam só a stdin e o --prompt)" "$AIROOTFS/usr/local/bin/craft-pick" '"${ITENS[@]}" | "$CHOOSER" --dmenu'
+file_has "pick F35: a largura da janela é do wrapper (a costura CRAFT_PICK_WIDTH do rig de papel)" "$AIROOTFS/usr/local/bin/craft-pick" 'LARGURA="${CRAFT_PICK_WIDTH:-560}"'
 # o ESC sai LIMPO (exit 0 — a diretriz da instância única): os
 # chamadores julgam pelo CONTEÚDO (vazio = cancelado benigno)
 file_has "rollback: a descrição vazia é cancelamento benigno (o juízo é o conteúdo)" "$AIROOTFS/usr/local/bin/craft-rollback" 'descrição vazia/cancelada'
@@ -1106,7 +1109,7 @@ file_exists "grub v153: os ícones de classe do menu viajam (o ladrão gnu-linux
 file_exists "grub v153: a RECEITA dos assets versionada (o README do tema — a paleta e a geometria documentadas; os PNGs são a fonte, a casa é ZERO .py)" "grub-theme/archcraft-elite/README.txt"
 file_has "grub v153: o pacote EMBARCA o tema (o molde grubtheme_install veste o /usr/share)" "$BS" 'MOLDE[grubtheme_install]'
 file_has "grub v153: o staging copia o tema do repo pro pacote (o /work/grub-theme é a fonte)" "$BS" '/work/grub-theme/archcraft-elite'
-file_has "grub v153: o depends veste o gravador da casa SEM o tema de fábrica (o archcraft-grub-theme aposentou — o tema viaja EMBARCADO)" "$BS" 'inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "grub v153: o depends veste o gravador da casa SEM o tema de fábrica (o archcraft-grub-theme aposentou — o tema viaja EMBARCADO)" "$BS" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 file_absent "grub F28: o tema CUSTOMIZADO de ERA da Elite MORREU da árvore (o castelo themes/elite é fóssil — o tema da v153 é o archcraft-elite)" "elite/airootfs/usr/share/grub/themes/elite/theme.txt"
 file_hasnt "grub F28: o pacote NÃO carrega o theme.txt de era da Elite (o molde grub_install morreu)" "$BS" 'files/usr/share/grub/themes/elite'
 file_has "grub: o GRUB_DISTRIBUTOR da casa (os títulos batizados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_DISTRIBUTOR="Archcraft ELITE"'
@@ -1382,8 +1385,8 @@ file_line_exact "packages.add: swaync volta com dono único (a central da casa)"
 file_has "sddm: InputMethod vazio (o stub qtvirtualkeyboard morre — o dono é o 99-elite.conf)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'InputMethod='
 file_has "sddm: ReuseSession=false (o logout/login nasce sessão limpa)" "$AIROOTFS/etc/sddm.conf.d/elite.conf" 'ReuseSession=false'
 # §4 — O SELETOR NÃO-BLOQUEANTE
-file_has "pick: o NON_UNIQUE destrava o 2º menu (a instância única matava o pedido novo)" "crates/craft-tools/src/bin/craft-pick.rs" 'NON_UNIQUE'
-file_has "pick: o notify::is-active desce o seletor quando o palco é de outro (1.0-107 — zero zumbi)" "crates/craft-tools/src/bin/craft-pick.rs" 'is-active'
+file_has "pick F35: cada pedido é UM processo sobre a MESMA janela do seletor universal (o --dmenu no --prompt do título)" "$AIROOTFS/usr/local/bin/craft-pick" '"$CHOOSER" --dmenu --prompt "$TITULO"'
+file_has "pick: o TERM do assassino desce ao filho do seletor (zero zumbi pendurado — a escola do is-active do pick de era)" "$AIROOTFS/usr/local/bin/craft-pick" '_ck_repasse'
 # §5 — OS WAKEUPS ESPÚRIOS POR PADRÃO (a família inteira, a mão do dono no allowlist)
 file_hasnt "acpi: a família FIXA de era não volta (a LEI PURA 1.0-108: TODO *enabled fora da allowlist dorme)" "$AIROOTFS/usr/local/bin/elite-acpi-wakeup" 'XHC*|PTXH|GPP*|GP[0-9]*|X1[0-9]*|X1_[0-9]*'
 file_hasnt "wake: o gate do teclado de era MORREU (o dongle fingidor o vencia)" "$AIROOTFS/usr/local/bin/craft-wake-guard" 'ctrl_tem_teclado'
@@ -1425,7 +1428,7 @@ file_has "rede E195→E200 F2: o despertar da rede é POR EVENTO da PILHA NATIVA
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F13→F16→F29→v153: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação; F29: o gamemode do ouvidor D-Bus; F33: o gpu-screen-recorder do seletor do portal — o archcraft-grub-theme aposentou com o tema EMBARCADO)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "pkg E200→F13→F16→F29→v153: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação; F29: o gamemode do ouvidor D-Bus; F33: o gpu-screen-recorder do seletor do portal — o archcraft-grub-theme aposentou com o tema EMBARCADO)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1921,7 +1924,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F13→F16→F29→v153: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service; F29: o gamemode entra para o renice do ouvidor e o file-roller saiu para o xarchiver; F33: o gpu-screen-recorder do botão de gravação entra, o archcraft-grub-theme aposenta com o tema EMBARCADO)" ".ci/build.sh" 'ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "build E197→E200→F13→F16→F29→v153: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service; F29: o gamemode entra para o renice do ouvidor e o file-roller saiu para o xarchiver; F33: o gpu-screen-recorder do botão de gravação entra, o archcraft-grub-theme aposenta com o tema EMBARCADO)" ".ci/build.sh" 'ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5→F29: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão e SEM o par ufw/gufw (o belt só carrega o que a dose pede; o extrator e o gamemode F29 entram)" ".ci/build.sh" 'meson ninja btrfs-assistant iwd'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -2008,8 +2011,8 @@ file_has "dock E198 T5: o CANÔNICO casa o app_id brave-origin no pin de sempre 
 file_has "dock E198 T5: o RESSYNC da volta da mesa (o verbo Snapshot pede o quadro fresco ao daemon)" "crates/craft-dock-rs/src/ui.rs" 'pede_verbo(st, elite_core::BusReq::Snapshot)'
 file_has "dock E198 T5.3: o RESSYNC SÓ NA MUDANÇA REAL (a run 8cf3bb1 flagrou o LOOP perfeito: Snapshot → boas_vindas → Workspace → Snapshot... cada volta UMA conexão nova — 79% de CPU em idle; o guard da mudança corta o ciclo)" "crates/craft-dock-rs/src/ui.rs" 'O RESSYNC SÓ NA MUDANÇA REAL DA MESA'
 file_has "dock E198 T5: o índice de .desktop veste o canônico (a rota raw acha o brave-browser de sempre)" "crates/craft-dock-rs/src/icons.rs" 'let c = crate::sock::canon(key);'
-file_has "pick E198 T5: a largura MEDIDA do conteúdo (os rótulos da Auto-suspensão CABEM INTEIROS — sem scrollbar horizontal estreita)" "crates/craft-tools/src/bin/craft-pick.rs" 'corpo.measure(gtk4::Orientation::Horizontal, -1)'
-file_has "pick E198 T5: o frame 0 veste ANTES do present (a janela nasce do conteúdo, não do chute 9px/char)" "crates/craft-tools/src/bin/craft-pick.rs" 'O FRAME 0 VESTE ANTES DO PRESENT'
+file_has "pick E198 T5→F35: a largura é a régua do seletor universal (o card medido do #portalwin — os rótulos CABEM INTEIROS)" "crates/craft-portal-chooser/src/ui.rs" 'scroll.set_propagate_natural_width(true)'
+file_has "pick E198 T5→F35: a altura da janela nasce do CONTEÚDO (o --lines da contagem — nunca o chute de era)" "$AIROOTFS/usr/local/bin/craft-pick" '--lines "$_ck_linhas" --width "$LARGURA"'
 file_has "bar E198 T5: o divisor de sessão DESCE sem contador (o ponto azul residual entre Bluetooth e Energia morre no desktop)" "crates/craft-bar-rs/src/ui.rs" 'sep_sessao.set_visible(false)'
 file_has "css E198 T5: o divisor TEM corpo (12px — LINHA, nunca o pixel solto de 1px)" "crates/elite-core/assets/theme.css" 'min-height: 12px'
 file_has "bar E198 T5: o tooltip do áudio viva o NOME do sink no gesto também (o mixer de era era só número)" "crates/craft-bar-rs/src/ui.rs" 'Áudio · {} · {}%'
@@ -2343,7 +2346,7 @@ file_has "polkit F4: o julgamento puro do órfão (sessão × chão — a porta 
 #     programas — inclusive GTK4/libadwaita como o pwvucontrol)
 file_hasnt "rc.xml F10: a chave decoration=server do core NÃO volta (a moldura é negociada — sem SSD forçado nos apps CSD)" "$SKEL_LABWC/rc.xml" '<decoration>server</decoration>'
 file_hasnt "rc.xml F10: a windowRule UNIVERSAL serverDecoration=yes NÃO volta (só os clientes X11/Proton declaram a moldura)" "$SKEL_LABWC/rc.xml" '<windowRule serverDecoration="yes" />'
-file_has "rc.xml F10: os clientes X11/Proton seguem com a moldura declarada (eles não negociam xdg-decoration)" "$SKEL_LABWC/rc.xml" '<windowRule identifier="steam_app_*" serverDecoration="yes" ignoreConfigureRequest="yes" />'
+file_has "rc.xml F10→F35: os clientes X11/Proton nascem em TELA CHEIA pelo compositor (a moldura declarada deslocava a janela — saiu na F35)" "$SKEL_LABWC/rc.xml" '<windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>'
 file_has "ssd F4→F10: a migração idempotente no heal APOSENTA o par de era (a cirurgia com prova)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_decoracao_negociada()'
 file_hasnt "heal F10: a cura_ssd de era (que INSERIA o par) não volta" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_ssd()'
 file_has "ssd F4: a dose chama o heal por home (a migração alcança rigs vivos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite-heal-sessao'
@@ -2460,7 +2463,7 @@ file_has "dock F5: o teste da ordem do arraste (a linha inteira viaja — hint/c
 # (d) A SESSÃO ANCORADA + o pick vertical
 file_has "sessão F5: o separador lógico entre sessão e energia (o cardápio ⏻)" "crates/craft-bar-rs/src/ui.rs" 'O SEPARADOR LÓGICO (sessão'
 file_has "sessão F5: a ordem Bloquear · Encerrar · Suspender | Reiniciar · Desligar" "crates/craft-bar-rs/src/ui.rs" 'Bloquear tela · Encerrar sessão · Suspender'
-file_has "pick F5: a rolagem horizontal PROIBIDA (a lista é vertical de verdade)" "crates/craft-tools/src/bin/craft-pick.rs" 'set_hscrollbar_policy(gtk4::PolicyType::Never)'
+file_has "pick F5→F35: a rolagem horizontal PROIBIDA (a lista é vertical de verdade — a régua veste o seletor universal)" "crates/craft-portal-chooser/src/ui.rs" 'scroll.set_hscrollbar_policy(gtk4::PolicyType::Never)'
 
 # (e) O POLKIT DE CARA LIMPA + o iwgtk + o logout
 file_exists "polkit F5: o QSS Catppuccin Mocha da casa existe" "$AIROOTFS/usr/local/share/elite/polkit/elite-mocha.qss"
@@ -2523,9 +2526,9 @@ file_hasnt "sessão F7: a regra do #menu-cabecalho MORRE na folha (zero widget v
 
 # (e) A IDENTIDADE UNIFICADA DO PICK
 file_has "pick F6: o #pickwin veste a BASE sólida (#11111b — a MESMA dos menus de camada)" "crates/elite-core/assets/theme.css" '#pickwin { background: @elite-base; }'
-file_has "pick F6: as margens compactas do pick (8px curta / 10px longa)" "crates/craft-tools/src/bin/craft-pick.rs" 'set_margin_top(if lista_curta { 8 } else { 10 })'
-file_has "pick F6: o espaçamento vertical dos itens cai para 6px" "crates/craft-tools/src/bin/craft-pick.rs" 'gtk4::Orientation::Vertical, 6)'
-file_has "pick F6: a rolagem horizontal segue PROIBIDA (a lista vertical de verdade — o contrato F5 re-vestido)" "crates/craft-tools/src/bin/craft-pick.rs" 'set_hscrollbar_policy(gtk4::PolicyType::Never)'
+file_has "pick F6→F35: as margens do card são as do seletor universal (a mesma pele do portal de tela)" "crates/craft-portal-chooser/src/ui.rs" 'corpo.set_margin_top(12)'
+file_has "pick F6→F35: o espaçamento vertical do card é o do seletor universal (8px — a régua da F34)" "crates/craft-portal-chooser/src/ui.rs" 'gtk4::Orientation::Vertical, 8)'
+file_has "pick F6→F35: a rolagem horizontal segue PROIBIDA no seletor universal (a lista vertical de verdade)" "crates/craft-portal-chooser/src/ui.rs" 'scroll.set_hscrollbar_policy(gtk4::PolicyType::Never)'
 
 # (f) A ALTURA FIXA DA TOP BAR NO MODO DE JOGO
 file_has "barra F6: a base dos botões veste 1px TRANSPARENTE (o .on troca COR, nunca GEOMETRIA — a raiz do crescimento vertical do dump-124)" "crates/elite-core/assets/theme.css" 'border: 1px solid transparent;'
@@ -2603,7 +2606,7 @@ file_hasnt "suspend F7: o comentário de era Manager.Suspend(true) MORRE (o verb
 # (m) F28-c — O TEMA GRUB VOLTA AO PADRÃO DO ARCHCRAFT (a casa sai do
 #     negócio de tema de boot: quem veste é o archcraft do disco ou o
 #     menu de fábrica — os gráficos de boot seguem os de sempre)
-file_has "grub F28: o GFXMODE da bancada SEGUE de sempre (1920x1080x32,auto — o menu não negocia modo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_GFXMODE=1920x1080x32,auto'
+file_has "grub F28→F35: o GFXMODE da bancada veste o painel 16:10 NA FRENTE desde a instalação (1920x1200x32, o 1080p32 e o auto de queda — o menu não negocia modo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_GFXMODE=1920x1200x32,1920x1080x32,auto'
 file_hasnt "grub F28: o install-stage NÃO crava mais o tema da Elite (a restauração F28-c veste)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
 file_has "stage F28: o castelo de era da Elite é ceifado do ALVO na instalação" "$AIROOTFS/usr/local/bin/elite-install-stage" 'for _f28_castelo in "${ROOT}/boot/grub/themes/elite"'
 file_has "stage v153: O TEMA DA CASA no alvo (o calamares copia o archcraft-elite pro /boot do disco novo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'themes/archcraft-elite'
@@ -2780,7 +2783,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F34: o pkgrel da dose acompanha a frente (153→154 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=154'
+file_has "build F22→F35: o pkgrel da dose acompanha a frente (154→155 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=155'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2856,7 +2859,7 @@ file_has "idle F10: a opção 1 hora visível" "$AIROOTFS/usr/local/bin/craft-id
 file_has "idle F10: a opção Nunca visível (literal — com o bloqueio fixo no rótulo)" "$AIROOTFS/usr/local/bin/craft-idle" 'Nunca suspender · Bloqueia em 5 min'
 file_has "idle F10: o preset escreve LOCK_MIN e OFF_MIN com o bloqueio fixo" "$AIROOTFS/usr/local/bin/craft-idle" '"$LOCK_FIXO" "$LOCK_FIXO" "$_susp"'
 file_has "idle F10: o ciclo dos presets do sono (15 → 20 → 30 → 45 → 1h → Nunca)" "$AIROOTFS/usr/local/bin/craft-idle" '45) _novo=60 ;;'
-file_has "pick F10: a lista curta propaga a altura NATURAL (zero scrollbar no card do sono)" "crates/craft-tools/src/bin/craft-pick.rs" 'scroll.set_propagate_natural_height(true)'
+file_has "pick F10→F35: a lista curta do wrapper segue a contagem (zero vazio no card do sono — o --lines do seletor)" "$AIROOTFS/usr/local/bin/craft-pick" '_ck_linhas="${#ITENS[@]}"'
 file_has "trava F10: a fábrica trava em 5 e apaga em 5 (o gesto único E43)" "elite/airootfs/etc/skel/.config/elite/idle.conf" 'OFF_MIN=5'
 
 # (h) O ENXUGAMENTO DE PACOTES (GParted único · Bazaar loja única)
@@ -2873,7 +2876,7 @@ file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packag
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F34: o pkgrel da dose acompanha a frente (153→154 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=154'
+file_has "build F22→F35: o pkgrel da dose acompanha a frente (154→155 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=155'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -3013,7 +3016,7 @@ unset _f13_p
 file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
 file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
-file_has "build F13→F16→F29→v153: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring + o gamemode F29 do ouvidor seguem na mesma linha; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "build F13→F16→F29→v153: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring + o gamemode F29 do ouvidor seguem na mesma linha; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 
 # (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
@@ -3099,7 +3102,7 @@ file_has "dose F29: o post-upgrade arranca o fóssil silencioso dos rigs vivos (
 file_has "dose F29: o juiz labwc-actions valida a arrancada (os DOIS juízes de sempre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "craft-audit labwc-actions \"\$_f28_rc\""
 file_has "rc.xml F14: o XF86AudioMicMute vive no corpo (a tecla do AULA F75)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'XF86AudioMicMute'
 file_has "rc.xml F14: o mic alterna o OSD de ENTRADA (swayosd --input-volume mute-toggle)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'swayosd-client --input-volume mute-toggle'
-file_has "rc.xml F14: o mic alterna o DEFAULT_SOURCE de queda (pactl)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'pactl set-source-mute @DEFAULT_SOURCE@ toggle'
+file_has "rc.xml F14→F35: o mic alterna o DEFAULT_SOURCE de queda (o wpctl — a fonte do daemon e da barra)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'
 file_has "rice F14: a rede de fósseis do rc.xml ganha a 1.0-131/132 pré-F14 (quem segura a velha renova)" "$AIROOTFS/usr/local/bin/craft-rice" '6ec48ffa1154ec9e59a8b236d2c6ee854b3b3f93317f0078878a8d7eaf84f983'
 
 # (e) A MANUTENÇÃO SILENCIOSA — os timers essenciais e a lei E75.1
@@ -3245,7 +3248,7 @@ file_has "F16 guiado: o live é recusado (chaves pertencem ao disco instalado)" 
 file_has "F16 guiado: o GRUB veste a receita CachyOS (tpm + sem shim lock no disco)" "elite/airootfs/usr/local/bin/elite-secureboot" '--modules="tpm" --disable-shim-lock'
 file_has "F16 guiado: o verify fecha o guiado (o veredito é a assinatura, não a fé)" "elite/airootfs/usr/local/bin/elite-secureboot" 'sbctl verify'
 file_has "F16 guiado: o atalho no painel de tuning (elite-tune --secureboot)" "elite/airootfs/usr/local/bin/elite-tune" 'exec elite-secureboot'
-file_has "F16→F29→v153 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca; o gamemode do ouvidor D-Bus viaja junto; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "F16→F29→v153 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca; o gamemode do ouvidor D-Bus viaja junto; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 file_has "F16 guiado: o elite-tune --status mostra o bloco boot & gaming" "elite/airootfs/usr/local/bin/elite-tune" 'boot & gaming (F16)'
 # A LEI DA NVRAM no código VIVO (o comentário da lei NOMEIA o inimigo —
 # o julgamento é sobre LINHA ATIVA: nenhum enroll/create de chaves fora
@@ -3439,7 +3442,7 @@ file_has "t-act F22: o carcereiro no papel (o Required By nomeia quem prende o f
 file_has "autostart F22: o §0 exporta o CONJUNTO COMPLETO pro userd (DISPLAY/XCURSOR_THEME/XCURSOR_SIZE/XDG_SESSION_ID)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID'
 file_has "autostart F22: o trio nasce do userd em DUAS chamadas (bar+dock primeiro, o daemon depois — a adoção E138)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'systemctl --user start craft-bar-rs.service craft-dock-rs.service'
 file_has "heal F22: a gramática nova conta o lançador userd (a régua julga as DUAS eras)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'conta_lancadores_userd() {'
-file_has "depends F22→v153: o rtkit entra no depends do elite-system (o portal consulta o realtime — os 3 erros ServiceUnknown morrem; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "depends F22→v153: o rtkit entra no depends do elite-system (o portal consulta o realtime — os 3 erros ServiceUnknown morrem; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 
 # ══ F25 (1.0-145) — O PLAYER MPRIS REESCRITO DO ZERO (daemon + IPC + top bar) ══
 # A evidência da bancada pós-1.0-143/1.0-144 (metadados congelados ao fechar
@@ -3621,7 +3624,7 @@ file_has "daemon F27: a gaveta desce no evento de ativação (o E150 alarga da t
 file_has "rc F28: a gramática canônica MoveTo x=center veste no mestre (o verbo de verdade do labwc-config(5))" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="MoveTo" x="center" y="center" />'
 file_hasnt "rc F28: o MoveToCenter da F27 MORREU do mestre (o fóssil provado pelo journal ×8)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="MoveToCenter" />'
 file_hasnt "rc F28: o Center de era MORREU do mestre (nunca foi ação — a regra inerte)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="Center" />'
-file_has "rc F28→F34: o cabeçalho nomeia a frente (o perfil viaja datado — a v2.0 é a dose do seletor universal)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'PERFIL ELITE (v2.0)'
+file_has "rc F28→F35: o cabeçalho nomeia a frente (o perfil viaja datado — a v2.1 é a dose da base híbrida)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'PERFIL ELITE (v2.1)'
 file_has "posup F28: a migração cobre as DUAS lendas (Center E MoveToCenter → MoveTo x=center)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's|<action name="MoveToCenter" */ *>|<action name="MoveTo" x="center" y="center" />|g'
 file_has "posup F28: a migração escreve ATÔMICA (mktemp no MESMO dir + mv -f rename)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mktemp "${_f28_rc%/*}/.elite-f28.XXXXXX"'
 file_has "posup F28: o fsync antes do rename (a lei da escrita atômica)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'sync -f "$_f28_tmp"'
@@ -3653,13 +3656,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build F34: o pkgrel 154 da dose (153→154 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=154'
+file_has "build F35: o pkgrel 155 da dose (154→155 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=155'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
-file_has "bar F34: o Cargo.toml veste o carimbo da dose (1.0.154)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.154"'
-file_has "dock F34: o carimbo da dose acompanha (1.0.154 — a dose do seletor universal)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.154"'
+file_has "bar F34: o Cargo.toml veste o carimbo da dose (1.0.154)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.155"'
+file_has "dock F34: o carimbo da dose acompanha (1.0.154 — a dose do seletor universal)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.155"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -3723,7 +3726,7 @@ if grep -q '^archcraft-grub-theme$' elite/packages.add 2>/dev/null; then
 else
     t_ok "packages v153: o tema de fábrica do criador APOSENTOU da ISO (o elite-system embarca o tema da casa)"
 fi
-file_has "build F31→v153: o tema GRUB viaja EMBARCADO no elite-system (o pacote da casa o substituiu no depends= — os rigs vivos recebem na MESMA transação)" ".ci/build.sh" 'inotify-tools rtkit gpu-screen-recorder cliphist wl-clipboard)'
+file_has "build F31→v153: o tema GRUB viaja EMBARCADO no elite-system (o pacote da casa o substituiu no depends= — os rigs vivos recebem na MESMA transação)" ".ci/build.sh" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
 file_has "build F31: o repo [archcraft] no AMBIENTE DE BUILD (o belt/makepkg resolvem o tema)" ".ci/build.sh" '[archcraft]'
 file_has "posup v153: a linha GRUB_THEME NASCE quando o tema da casa vive no disco (a F31 apoiava no scriptlet de pacote morto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub v153: GRUB_THEME NASCEU'
 file_has "gtk F31: o tema GTK4 REAL é o Adwaita (o sufixo -dark é GTK3-ism sem tema no disco)" "elite/airootfs/etc/skel/.config/gtk-4.0/settings.ini" 'gtk-theme-name=Adwaita'
@@ -3868,7 +3871,7 @@ file_has "chooser F34: a rolagem é cinética (o touchpad suave)" "crates/craft-
 file_has "chooser F34: a janela segue a MESMA #portalwin do portal (a pele da casa em UM card)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_widget_name("portalwin")'
 file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/craft-portal-chooser/src/ui.rs" '"Seletor — Archcraft Elite"'
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
-file_has "chooser F34: o carimbo da dose (1.0.154)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.154"'
+file_has "chooser F34→F35: o carimbo da dose (1.0-155 — o gravador optdepends e o pick wrapper)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.155"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
 file_has "chooser F34: o botão de gravação do portal segue vivo" "crates/craft-portal-chooser/src/main.rs" 'pub fn inicia_gravacao'
 
@@ -3888,7 +3891,7 @@ file_hasnt "elite-select: o wrapper NÃO reimplementa gerenciador (o mixers comp
 
 # (c) AS DUAS TECLAS DO rc.xml (v2.0)
 RC="$AIROOTFS/etc/skel/.config/labwc/rc.xml"
-file_has "rc F34: o cabeçalho v2.0 nomeia a frente (o perfil viaja datado)" "$RC" 'PERFIL ELITE (v2.0)'
+file_has "rc F34→F35: o cabeçalho nomeia a frente (o perfil viaja datado — a v2.0 da F34 segue narrada no papel)" "$RC" 'v2.0 (F34 · 1.0-154): O SELETOR UNIVERSAL EM DUAS TECLAS'
 file_has "rc F34: o W-v veste o elite-select clipboard DENTRO do sh -c do fecho universal" "$RC" 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'
 file_has "rc F34: a tecla XF86PowerOff veste o elite-select power (a energia dos notebooks)" "$RC" '<keybind key="XF86PowerOff">'
 file_has "rc F34: o power também desce os overlays antes da janela" "$RC" 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'
@@ -3912,7 +3915,7 @@ file_has "logind F34: as ENTIDADES do XML viajam no papel (o &1 cru do shell nun
 for p in pwvucontrol wireplumber blueman iwd iwgtk cliphist wl-clipboard gpu-screen-recorder; do
     file_line_exact "packages.add F34: o oficial $p veste a ISO" "$PKG" "$p"
 done
-file_has "depends F34: o cliphist e o wl-clipboard entram no depends (o elite-select clipboard os invoca — a lei E75.1)" "$BS" 'gpu-screen-recorder cliphist wl-clipboard)'
+file_has "depends F34→F35: o cliphist e o wl-clipboard entram no depends (o elite-select clipboard os invoca — a lei E75.1; F35: o gpu-screen-recorder vira optdepends e o power-profiles-daemon entra)" "$BS" 'rtkit cliphist wl-clipboard power-profiles-daemon)'
 file_has "depends F34: o pwvucontrol e o wireplumber são depends de sempre (o mixer e o wpctl)" "$BS" 'wireplumber libpulse'
 file_has "depends F34: o blueman é depends de sempre (o Bluetooth é do pacote oficial)" "$BS" 'xorg-xauth blueman fastfetch'
 
@@ -3934,6 +3937,112 @@ file_has "blueman v154: o GameControllerWakelock X11 segue desarmado no arranque
 file_has "grub v154: o GFXMODE veste o painel 16:10 na frente" "$AIROOTFS/usr/local/bin/elite-grub-theme" '1920x1200x32,1920x1080x32,auto'
 file_has "help F34: o mapa fala o seletor universal e o elite-select" "crates/craft-tools/src/lib.rs" '("elite-select",'
 file_has "help F34: o mapa fala a tecla de energia do seletor" "crates/craft-tools/src/lib.rs" '("XF86PowerOff",'
+
+# ══════════════════════════════════════════════════════════════════════════
+# F35 (1.0-155) — A BASE HÍBRIDA DESKTOP + NOTEBOOK E A CURA DO CANAL
+# ══════════════════════════════════════════════════════════════════════════
+# (a) A CURA DA RUN #361: o belt do Canal veste o que o depends= pede (a
+#     lei E75.1 tem DOIS lados — o F34 vestiu cliphist/wl-clipboard no
+#     depends= e o belt de F33 nunca os viu: 'Missing dependencies' com o
+#     pacote INTEIRO na árvore). O PAIR é cravado: todo nome do depends=
+#     de repo oficial mora no belt do PACKAGES_ONLY.
+file_has "belt F35: o cinto do Canal veste o cliphist (a run #361 morreu em Missing dependencies — o lado que faltava da E75.1)" "$BS" 'sbctl gnome-keyring inotify-tools rtkit \
+        cliphist wl-clipboard power-profiles-daemon'
+file_has "belt F35: o ramo ISO veste o mesmo trio (a lei E75.1 vale nos DOIS ramos)" "$BS" 'sbctl gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon'
+file_hasnt "depends F35: o gpu-screen-recorder SAIU do depends (ele é CLI-only, sem .desktop — o optdepends é o posto dele)" "$BS" 'rtkit gpu-screen-recorder cliphist'
+file_has "optdepends F35: o gravador é opcional com a voz do porquê" "$BS" "optdepends=('gpu-screen-recorder: os botões Gravar Tela/Gravar Janela do seletor do portal de tela'"
+file_has "chooser F35: os botões de gravação nascem só com o gravador NO PATH (a sonda pura)" "crates/craft-portal-chooser/src/main.rs" 'pub fn binario_no_path(binario: &str) -> bool'
+file_has "chooser F35: a sonda só conta ARQUIVO EXECUTÁVEL (diretório com o nome não é ferramenta)" "crates/craft-portal-chooser/src/main.rs" 'm.is_file() && m.permissions().mode() & 0o111 != 0'
+file_has "chooser F35: o rodapé de gravação segue o optdepends (uma gravação em curso segue com o Parar)" "crates/craft-portal-chooser/src/ui.rs" 'botao_de_gravacao_visivel(gsr_no_path, gravando.is_some())'
+file_has "chooser F35: sem o gravador e sem gravação os botões não nascem (o botão morto em silêncio morre)" "crates/craft-portal-chooser/src/ui.rs" 'botao_tela.set_visible(false)'
+file_absent "pick F35: o binário craft-pick de ERA morre (o wrapper de casa o substitui — o minimalismo Rust/GTK4)" "crates/craft-tools/src/bin/craft-pick.rs"
+file_hasnt "pick F35: o [[bin]] craft-pick sai do manifest do craft-tools" "crates/craft-tools/Cargo.toml" 'name = "craft-pick"'
+file_hasnt "pick F35: o parser/filtro/instância do pick de era saem do lib.rs (a gramática é do wrapper)" "crates/craft-tools/src/lib.rs" 'parse_pick_args'
+file_exists "pick F35: o wrapper de casa nasce em usr/local/bin" "$AIROOTFS/usr/local/bin/craft-pick"
+file_hasnt "pick F35: o craft-pick não é mais binário COMPILADO do molde (viaja pelo MANIFEST)" "$BS" 'craft-help|craft-pick|craft-dump'
+# (b) O SEGUIDOR DE STREAMS DO DAEMON (a ligação em andamento nunca fica
+#     presa na caixinha; o microfone de mesa nunca é tocado)
+file_has "daemon F35: o seguidor só age na TROCA de dono do trono (puro — a porta dos testes)" "crates/elite-daemon/src/audio.rs" 'pub fn seguidor_decide(dflt: &str, antes: &str, sinks: &[SinkData]) -> Option<(u32, String)>'
+file_has "daemon F35: quem já está no destino não é movido (idempotência)" "crates/elite-daemon/src/audio.rs" 'pub fn inputs_a_mover(inputs: &[SinkInputData], destino: u32) -> Vec<u32>'
+file_has "daemon F35: o move-sink-input é o efeito raro por evento (o @DEFAULT_SOURCE@ NUNCA entra)" "crates/elite-daemon/src/audio.rs" '.arg("move-sink-input")'
+file_has "daemon F35: a rodada veste o seguidor DEPOIS do juízo e ANTES do snapshot (o antes é o default da rodada anterior)" "crates/elite-daemon/src/audio.rs" 'if let Some((idx, nome)) = seguidor_decide(&dflt, &antes, &sinks)'
+file_has "daemon F35: a tecla do rádio é o MESMO Powered do iwd do direito da barra" "crates/elite-daemon/src/main.rs" 'Some("radio") =>'
+file_has "daemon F35: o radio lê o quadro de boas-vindas (a foto do rádio viaja no quadro inteiro, F24)" "crates/elite-daemon/src/main.rs" 'Ok(elite_core::BusMsg::Network(rede)) => {'
+# (c) O ROTEAMENTO DO WIREPLUMBER (o fone A2DP não cai ao HFP na chamada)
+file_exists "wireplumber F35: o conf do skel nasce (o veículo da ISO)" "$AIROOTFS/etc/skel/.config/wireplumber/wireplumber.conf.d/51-elite-audio-routing.conf"
+WPC="$AIROOTFS/etc/skel/.config/wireplumber/wireplumber.conf.d/51-elite-audio-routing.conf"
+file_has "wireplumber F35: o fone NÃO desce ao HFP por causa da chamada (o microfone de mesa capta)" "$WPC" 'bluetooth.autoswitch-to-headset-profile = false'
+file_has "wireplumber F35: o restore-target do stream é calado (quem migra é o seguidor do daemon)" "$WPC" 'node.stream.restore-target = false'
+file_has "wireplumber F35: o microfone USB dedicado fica no trono da captação" "$WPC" 'priority.session = 3000'
+file_has "wireplumber F35: o loopback do microfone USB nunca é o trono (o regex com o \\. do JSON)" "$WPC" 'alsa_output\\.usb-.*'
+file_has "wireplumber F35: o HDMI/DP do monitor desce a 500 (a caixa de sempre vence)" "$WPC" 'alsa_output\\.pci-.*\\.hdmi-.*'
+file_has "wireplumber F35: o MESTRE viaja no pacote" "$BS" 'files/usr/local/share/elite/wireplumber/51-elite-audio-routing.conf'
+file_has "wireplumber F35: o PKGBUILD o instala" "$BS" 'MOLDE[wireplumber_install]'
+file_has "wireplumber F35: a paridade /etc/skel nasce do mestre" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/skel/.config/wireplumber/wireplumber.conf.d/51-elite-audio-routing.conf'
+file_has "wireplumber F35: o lar do dono recebe ABSENT-ONLY" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'if [ ! -e "$_f35_wp" ] && [ -f /usr/local/share/elite/wireplumber/51-elite-audio-routing.conf ]'
+# (d) O AUTO-MUTE DA ALSA (o fone P2 corta a saída traseira)
+file_has "alsa F35: toda placa com o controle veste Enabled (o driver sem o switch pula em silêncio)" "$AIROOTFS/usr/local/bin/elite-tune" 'sset '"'"'Auto-Mute Mode'"'"' Enabled'
+file_has "alsa F35: o alsactl store persiste para o alsa-restore do boot" "$AIROOTFS/usr/local/bin/elite-tune" 'run alsactl store'
+file_has "alsa F35: a certificação mostra o estado do auto-mute por placa" "$AIROOTFS/usr/local/bin/elite-tune" 'alsa_automute_estado'
+file_has "alsa F35: o firstboot veste o auto-mute" "$AIROOTFS/usr/local/bin/elite-tune" 'alsa_automute iso'
+file_has "alsa F35: o interativo veste o auto-mute" "$AIROOTFS/usr/local/bin/elite-tune" 'alsa_automute graft'
+# (e) OS JOGOS XWayland (a moldura deslocava a janela 1920x1080)
+RC="$AIROOTFS/etc/skel/.config/labwc/rc.xml"
+file_has "rc F35: o steam_app_* nasce em TELA CHEIA sem o serverDecoration (o ToggleFullscreen do compositor no primeiro mapa)" "$RC" '<windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>'
+file_has "rc F35: o *.exe idem" "$RC" '<windowRule identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>'
+file_hasnt "rc F35: o serverDecoration NÃO volta às regras dos jogos" "$RC" 'steam_app_*" serverDecoration="yes"'
+file_has "migra F35: a dose veste o rc.xml vivo (o juiz-f35 é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'f35_migra_rc /home'
+file_has "migra F35: o backup único da migração" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-f35'
+file_has "migra F35: a porta da CI para o rig de mentira" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-f35'
+file_has "dump F35: o xwininfo do craft-dump (a geometria REAL da janela X11)" "crates/craft-dump-rs/src/main.rs" '&["xwininfo", "-root", "-tree"]'
+file_has "dump F35: o parser do xwininfo é std-only e testado" "crates/craft-dump-rs/src/lib.rs" 'pub fn parse_xwininfo_tree(papel: &str) -> Vec<JanelaX11>'
+file_has "dump F35: a tela cheia fora da âncora é o réu nomeado" "crates/craft-dump-rs/src/lib.rs" 'pub fn tela_cheia_fora_da_ancora(j: &JanelaX11) -> bool'
+file_has "dump F35: o DISPLAY do XWayland resolve do chão" "crates/craft-dump-rs/src/lib.rs" 'pub fn display_no_dir(dir: &std::path::Path) -> Option<String>'
+file_line_exact "packages F35: o xorg-xwininfo veste a ISO (a perícia das janelas XWayland)" "$PKG" 'xorg-xwininfo'
+# (f) A BASE HÍBRIDA: o chassi é do HARDWARE (zero hardcode de máquina)
+file_exists "chassi F35: o juiz do chassi nasce" "$AIROOTFS/usr/local/bin/elite-chassi"
+file_has "chassi F35: os tipos DMI portáteis (8/9/10/11/14/31/32 — SMBIOS)" "$AIROOTFS/usr/local/bin/elite-chassi" '8|9|10|11|14|31|32) printf '"'"'notebook\n'"'"'; exit 0 ;;'
+file_has "chassi F35: a bateria é a segunda testemunha (o DMI mente; o kernel não)" "$AIROOTFS/usr/local/bin/elite-chassi" 'compgen -G "$R/sys/class/power_supply/BAT*"'
+file_has "tune F35: o LACT veste pela FUNÇÃO ÚNICA nos dois caminhos (notebook sem dGPU não veste)" "$AIROOTFS/usr/local/bin/elite-tune" 'if (( NOTEBOOK )) && (( ! DGPU )); then'
+file_has "tune F35: a coordenação com o CoolerControl nomeia os dois donos da ventoinha" "$AIROOTFS/usr/local/bin/elite-tune" 'coordena_ventoinhas'
+file_has "tune F35: o DEEP só onde é NATIVO (o default do firmware entre colchetes)" "$AIROOTFS/usr/local/bin/elite-tune" "grep -q '\[deep\]' /sys/power/mem_sleep"
+file_has "tune F35: o deep migado numa máquina [s2idle] SAI com voz" "$AIROOTFS/usr/local/bin/elite-tune" 'mem_sleep_default=deep SAIU'
+file_has "tune F35: o zram da casa é min(ram, 8192) MiB zstd" "$AIROOTFS/usr/local/bin/elite-tune" '(( ZMB > 8192 )) && ZMB=8192'
+file_has "tune F35: o swappiness 180 e o page-cluster 0 são do ÚNICO dono (99-elite-performance.conf)" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'vm.page-cluster = 0'
+file_hasnt "sysctl F35: um dono por chave — o swappiness NÃO mora no gaming" "$AIROOTFS/etc/sysctl.d/99-elite-gaming.conf" 'vm.swappiness'
+file_has "dose F35: o power-profiles-daemon alterna pelo chassi na transação" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'systemctl enable --now power-profiles-daemon.service'
+file_exists "udev F35: a regra do perfil pelo cabo (o evento do power_supply é o relógio — zero polling)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules"
+file_has "udev F35: a mudança da tomada chama o elite-perfil-energia" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="/usr/local/bin/elite-perfil-energia"'
+file_has "energia F35: na bateria é power-saver, na tomada balanced" "$AIROOTFS/usr/local/bin/elite-perfil-energia" 'if [ "$_no_cabo" = "1" ]; then perfil=power-saver; else perfil=balanced; fi'
+file_has "stage F35: o notebook veste o power-profiles-daemon desde a instalação" "$AIROOTFS/usr/local/bin/elite-install-stage" 'systemctl enable power-profiles-daemon.service'
+file_has "stage F35: o DEEP nativo no instalador (o notebook [s2idle] preserva o sono)" "$AIROOTFS/usr/local/bin/elite-install-stage" "grep -q '\[s2idle\]' /sys/power/mem_sleep"
+file_has "dose F35: o DEEP nativo na dose (o deep colado numa máquina [s2idle] sai)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "grep -q '\[s2idle\]' /sys/power/mem_sleep"
+file_has "build F35: as DUAS regras da base híbrida viajam no pacote" "$BS" 'files/etc/udev/rules.d/99-elite-touchpad.rules'
+# (g) O TOUCHPAD E AS TECLAS Fn
+file_has "rc F35: o touchpad ganha a regra própria (a categoria do libinput — zero hardcode de máquina)" "$RC" '<device category="touchpad">'
+file_has "rc F35: tap, rolagem natural, o clique na digitação e o meio" "$RC" '<disableWhileTyping>yes</disableWhileTyping>'
+file_has "rc F35: a tecla do touchpad veste o elite-touchpad" "$RC" '<keybind key="XF86TouchpadToggle">'
+file_has "rc F35: a tecla do rádio veste o elite-daemon radio" "$RC" 'exec elite-daemon radio'
+file_has "rc F35: o brilho desce a passos de 5%" "$RC" 'brightnessctl set +5%'
+file_has "rc F35: o wpctl é a queda honesta do volume (a MESMA fonte do daemon e da barra)" "$RC" 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'
+file_hasnt "rc F35: o pactl de era sai do teclado" "$RC" 'pactl set-sink-volume'
+file_has "rc F35: o environment segue SEM til (a regra invulnerável v153)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak/exports/share'
+file_hasnt "rc F35: nenhum til literal" "$AIROOTFS/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=~'
+file_has "touchpad F35: o grab do evdev é o mecanismo (o labwc 0.20 não oferece o toggle)" "$AIROOTFS/usr/local/bin/elite-touchpad" '--grab'
+file_has "touchpad F35: o dispositivo é do udev (ID_INPUT_TOUCHPAD — o nome da marca nunca é hardcode)" "$AIROOTFS/usr/local/bin/elite-touchpad" 'ID_INPUT_TOUCHPAD=1'
+file_has "touchpad F35: o uaccess abre a ACL do assento" "$AIROOTFS/etc/udev/rules.d/99-elite-touchpad.rules" 'TAG+="uaccess"'
+file_line_exact "packages F35: o evtest veste a ISO (o grab do touchpad)" "$PKG" 'evtest'
+file_line_exact "packages F35: o power-profiles-daemon veste a ISO (o notebook hígido)" "$PKG" 'power-profiles-daemon'
+file_line_exact "packages F35: o brightnessctl segue na ISO (as teclas Fn do brilho)" "$PKG" 'brightnessctl'
+# (h) A HIGIENE DA SESSÃO: o ícone do LXQt no arquivo presente sem tema
+file_has "lxqt F35: o lxqt.conf presente SEM icon_theme ganha o Papirus-Dark (o Oxygen do fallback morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'icon_theme=Papirus-Dark NASCEU no lxqt.conf'
+file_has "coolercontrol F35: a dose NOMEIA a disputa coolercontrold × LACT" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'DOIS donos da mesma ventoinha'
+# (i) A REGRA INVULNERÁVEL #2 SEGUE (zero launcher morto no sistema)
+if bash "$REPO/tests/lib/launcher-morto.sh" "$REPO" >"$WORK/launcher-morto-f35.txt" 2>&1; then
+    t_ok "F35 regra #2: zero referência de CÓDIGO ao launcher aposentado depois da frente"
+else
+    t_fail "F35 regra #2: zero launcher aposentado" "$(head -8 "$WORK/launcher-morto-f35.txt")"
+fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

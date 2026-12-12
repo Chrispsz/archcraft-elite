@@ -2,7 +2,7 @@
 name = "craft-tools"
 version = "2.0.0"
 edition = "2021"
-description = "ELITE · as ferramentas nativas da casa 2.0: craft-update, craft-clean, craft-help, craft-pick, craft-audit (o juiz embutido da dose 1.0-103) e o picker dmenu em GTK4 no Design System"
+description = "ELITE · as ferramentas nativas da casa 2.0: craft-update, craft-clean, craft-help, craft-audit (o juiz embutido da dose 1.0-103) e o OSD — a janela de seletor da casa é do craft-portal-chooser"
 license = "GPL-3.0"
 
 [features]
@@ -14,11 +14,13 @@ license = "GPL-3.0"
 # 1.0-108 — o libc é da FUNDAÇÃO: a guarda do pkexec órfão (lib.rs)
 # mora no caminho SEM gui também.
 default = ["gui"]
-# 1.0-109 — O PICK VESTE A CAMADA (a evidência do dump 1.0-108: 24
-# craft-pick presos em background porque o GtkApplicationWindow comum
-# não recebe sobreposição nem foco no labwc — o mesmo par provado da
-# bar/dock: gtk4 0.11 + gtk4-layer-shell 0.8, links="gtk-4" proíbe cópia
-# duplicada do sys-crate).
+# 1.0-109 — O SELETOR DA CASA VESTE A CAMADA (a evidência do dump
+# 1.0-108: 24 seletores presos em background porque o GtkApplicationWindow
+# comum não recebe sobreposição nem foco no labwc — o mesmo par provado
+# da bar/dock: gtk4 0.11 + gtk4-layer-shell 0.8, links="gtk-4" proíbe
+# cópia duplicada do sys-crate). F35: o bin craft-pick virou wrapper
+# de casa sobre o craft-portal-chooser --dmenu — a camada segue para o
+# craft-osd e a janela_camada das ferramentas.
 gui = ["gtk4", "gtk4-layer-shell"]
 
 [dependencies]
@@ -51,10 +53,6 @@ path = "src/bin/craft-clean.rs"
 [[bin]]
 name = "craft-help"
 path = "src/bin/craft-help.rs"
-
-[[bin]]
-name = "craft-pick"
-path = "src/bin/craft-pick.rs"
 
 [[bin]]
 name = "craft-audit"

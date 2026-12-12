@@ -38,9 +38,9 @@ use std::sync::mpsc::Sender;
 use gtk4::prelude::*;
 
 use crate::{
-    altura_dmenu, casa_filtro, escolha_dmenu, gravacao_ativa, home_dir, icone_para_titulo,
-    inicia_gravacao, item_casa, para_gravacao, pidfile_gravacao, varre_desktops_icones,
-    EntradaPortal, ItemDmenu, OptsDmenu,
+    altura_dmenu, botao_de_gravacao_visivel, casa_filtro, escolha_dmenu, gravacao_ativa,
+    home_dir, icone_para_titulo, inicia_gravacao, item_casa, para_gravacao, pidfile_gravacao,
+    varre_desktops_icones, EntradaPortal, ItemDmenu, OptsDmenu,
 };
 
 /// A largura do card (a régua do pick de lista longa — 560px).
@@ -616,6 +616,14 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
         let rodape = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
         let gravando = gravacao_ativa(&pidfile_gravacao());
+        // F35 (1.0-155) — O GRAVADOR É OPTDEPENDS: os botões de gravação só
+        // nascem quando o gpu-screen-recorder está NO PATH (o pacote saiu do
+        // depends= — ele é CLI-only sem .desktop, o rig que não o quer não
+        // carrega o motor; o botão morto em silêncio de antes morre). Uma
+        // gravação EM CURSO segue com o seu Parar — mesmo o bin ausente,
+        // quem gravando está não fica sem a porta de parar.
+        let gsr_no_path = crate::binario_no_path("gpu-screen-recorder");
+        let mostra_gravacao = botao_de_gravacao_visivel(gsr_no_path, gravando.is_some());
         // os DOIS botões vestem a MESMA cara quando um gsr já roda (o
         // verbo dos dois é PARAR — o dono não caça qual botão é o certo:
         // QUALQUER um colhe o recorde)
@@ -644,10 +652,15 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         estado_rotulo.add_css_class("estado");
         match &gravando {
             Some(arquivo) => estado_rotulo.set_text(&format!("gravando… {arquivo}")),
-            None => estado_rotulo.set_text("gravar não responde ao app — só ao dono"),
+            None if mostra_gravacao => estado_rotulo.set_text("gravar não responde ao app — só ao dono"),
+            None => estado_rotulo.set_text("gravador ausente — o pacote gpu-screen-recorder é opcional (optdepends)"),
         }
         estado_rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
         estado_rotulo.set_hexpand(true);
+        if !mostra_gravacao {
+            botao_tela.set_visible(false);
+            botao_janela.set_visible(false);
+        }
 
         // OS BOTÕES DE GRAVAÇÃO: não imprimem NADA na stdout (o pedido do
         // app falha limpo — a escolha explícita do dono); a ação nasce no

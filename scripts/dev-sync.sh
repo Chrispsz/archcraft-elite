@@ -84,7 +84,7 @@ BINS_DE() { # BINS_DE <crate> — os binários que o crate pariu
         craft-bar-rs)  echo "craft-bar-rs" ;;
         craft-dock-rs) echo "craft-dock-rs" ;;
         craft-dump-rs) echo "craft-dump" ;;
-        craft-tools)   echo "craft-update craft-clean craft-help craft-pick" ;;
+        craft-tools)   echo "craft-update craft-clean craft-help" ;;
     esac
 }
 

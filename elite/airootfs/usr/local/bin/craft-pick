@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · craft-pick (F35 · 1.0-155) — O SELETOR DA CASA, UMA JANELA
+# ═══════════════════════════════════════════════════════════════════════════
+# O wrapper FINO sobre o seletor universal: a partir da F35 o craft-pick
+# NÃO é mais um binário GTK4 próprio — a janela de seletor da casa é UMA
+# (o craft-portal-chooser --dmenu da F34, a MESMA #portalwin do portal de
+# tela) e este bin é a gramática dmenu que os chamadores conhecem. O
+# minimalismo Rust/GTK4 da casa (o núcleo essencial fica em Rust; a lista
+# e o verbo são shell): o bin craft-pick de era (575 linhas de GTK) sai do
+# toolchain e a pele, o filtro fuzzy, o teclado e a camada de sobreposição
+# passam a ter UM só dono.
+#
+# A INTERFACE CLI (100% a de sempre — cada chamador segue intacto):
+#   craft-pick [-T TÍTULO | -TTÍTULO | --title TÍTULO | --title=TÍTULO] [itens...]
+#     · itens por argv OU stdin (1 linha = 1 item — a interface dmenu dos
+#       chamadores: os processos vivos, os snapshots do rollback);
+#     · Enter devolve o ESCOLHIDO na stdout + exit 0;
+#     · Esc (ou a perda de foco) fecha com exit 1 — o stdout fica calado;
+#     · a flag inválida é ERRO NOMEADO no stderr + exit 2 ANTES de qualquer
+#       janela (zero processo zumbi pendurado no chamador);
+#     · lista VAZIA é o silêncio honesto: exit 0 sem janela (nada a
+#       escolher nunca foi erro);
+#     · -h | --help | uso  imprime este papel e sai 0 (antes do seletor).
+#
+# A INSTÂNCIA (a diretriz 1.0-109, palavra por palavra): ao iniciar, lê
+# $XDG_RUNTIME_DIR/elite/craft-pick.pid; se existe outro craft-pick VIVO
+# (o argv do /proc decide — pid reciclado não mente), encerra-o com
+# SIGTERM — MESMO título = toggle que sai limpo (exit 0), OUTRO menu =
+# substituição na hora — e grava o próprio PID, removendo o arquivo ao sair.
+#
+# As costuras de teste (as mesmas dos irmãos): CRAFT_PICK_CHOOSER aponta o
+# seletor (o rig de papel da porteira troca por um echo), CRAFT_PICK_PIDFILE
+# desloca o pidfile e CRAFT_PICK_RUNTIME desloca a morada do /proc.
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+CHOOSER="${CRAFT_PICK_CHOOSER:-craft-portal-chooser}"
+LARGURA="${CRAFT_PICK_WIDTH:-560}"
+
+uso() {
+    printf '%s\n' \
+        'uso: craft-pick [-T TÍTULO | -TTÍTULO | --title TÍTULO | --title=TÍTULO] [itens...]' \
+        '     — o seletor da casa (a janela do craft-portal-chooser --dmenu)' \
+        '  itens por argv OU stdin (1 linha = 1 item); Enter devolve o' \
+        '  ESCOLHIDO no stdout + exit 0; Esc fecha com exit 1; flag' \
+        '  inválida fecha com exit 2 ANTES de qualquer janela (o nome' \
+        '  do réu vai no stderr — zero processo zumbi).' \
+        '  -h | --help | uso  este papel'
+    exit "${1:-0}"
+}
+
+# o verbo seguro em QUALQUER posição (o pede_ajuda da família: a
+# descoberta nunca depende de janela — o -h vale até colado num título)
+for _ck_a in "$@"; do
+    case "$_ck_a" in -h|--help|uso) uso 0 ;; esac
+done
+unset _ck_a
+
+# o pidfile da instância (a morada do gsr.pid e do session.lock: o tmpfs
+# PRIVADO do dono; o /tmp é a queda legítima do root/headless da CI)
+pidfile_casa() {
+    if [ -n "${CRAFT_PICK_PIDFILE:-}" ]; then
+        printf '%s\n' "$CRAFT_PICK_PIDFILE"
+    else
+        printf '%s/elite/craft-pick.pid\n' "${XDG_RUNTIME_DIR:-/tmp}"
+    fi
+}
+
+# o pick VIVO do /proc: o bin de era falava pelo comm; ESTE script é o bash
+# do shebang — o argv decide (o segundo argumento é o caminho do script).
+# Um pid reciclado não mente: quem vive é quem carrega o nome.
+pick_do_pid_vivo() { # pick_do_pid_vivo <pid>
+    case "$1" in ''|*[!0-9]*) return 1 ;; esac
+    _pv_r="${CRAFT_PICK_RUNTIME:-/proc}/$1"
+    [ -d "$_pv_r" ] || return 1
+    if [ -r "$_pv_r/comm" ] && [ "$(tr -d '[:space:]' 2>/dev/null < "$_pv_r/comm")" = "craft-pick" ]; then
+        return 0
+    fi
+    [ -r "$_pv_r/cmdline" ] || return 1
+    # o argv[1] é o caminho do script (o shebang veste o intérprete): o
+    # basename casa — o rig de papel da CI e o /usr/local/bin do rig
+    # são o MESMO dono daquela casa. O stderr calado ANTES do < (o pid
+    # pode morrer entre a checagem e a leitura — a sonda é melhor
+    # esforço, nunca voz na tela do chamador)
+    _pv_argv1="$(tr '\0' '\n' 2>/dev/null < "$_pv_r/cmdline" | sed -n 2p)"
+    [ "${_pv_argv1##*/}" = "craft-pick" ]
+}
+
+# O VELHO CAI (a diretriz: SIGTERM, a morte esperada com teto honesto de
+# 500ms e o pidfile do velho colhido pelo assassino — o coveiro do papel)
+mata_o_pick_velho() { # mata_o_pick_velho <pidfile>
+    _mp_papel="$(cat -- "$1" 2>/dev/null || true)"
+    _mp_pid="${_mp_papel%%$'\n'*}"
+    case "$_mp_pid" in ''|*[!0-9]*) return 0 ;; esac
+    kill -TERM "$_mp_pid" 2>/dev/null || true
+    _mp_i=0
+    while [ "$_mp_i" -lt 25 ] && pick_do_pid_vivo "$_mp_pid"; do
+        sleep 0.02 2>/dev/null || sleep 1
+        _mp_i=$((_mp_i + 1))
+    done
+    rm -f -- "$1" 2>/dev/null || true
+    unset _mp_papel _mp_pid _mp_i
+}
+
+# A SAÍDA ÚNICA (o pidfile sai com o dono — SEM processo invisível
+# capturando ponteiro): todo caminho de fuga do pick atravessa AQUI.
+sai() { # sai <código>
+    if [ -n "${_ck_pidfile:-}" ] && [ -f "$_ck_pidfile" ]; then
+        # só o DONO colhe (o substituto já nasceu com o próprio papel)
+        [ "$(head -n 1 -- "$_ck_pidfile" 2>/dev/null)" = "$$" ] \
+            && rm -f -- "$_ck_pidfile" 2>/dev/null || true
+    fi
+    exit "$1"
+}
+
+# ── o parser (o juiz ANTES do seletor: as QUATRO formas do título e o
+#    resto é item ou ERRO NOMEADO — a lição 1.0-108: a flag desconhecida
+#    de era virava item fantasma e a janela nascia zumbi no chamador) ──
+TITULO='Escolher'
+ITENS=()
+_ck_i=1
+while [ "$_ck_i" -le "$#" ]; do
+    _ck_a="${!_ck_i}"
+    case "$_ck_a" in
+        -h|--help|uso) uso 0 ;;
+        --title=*) TITULO="${_ck_a#--title=}" ;;
+        --title|-T)
+            _ck_prox=$((_ck_i + 1))
+            [ "$_ck_prox" -le "$#" ] || {
+                printf 'craft-pick: %s sem o valor seguinte\n' "$_ck_a" >&2
+                uso 2
+            }
+            _ck_i=$_ck_prox
+            TITULO="${!_ck_i}"
+            ;;
+        -T*) TITULO="${_ck_a#-T}" ;;
+        -) ITENS+=("$_ck_a") ;;
+        -*)
+            printf 'craft-pick: opção desconhecida: %s\n' "$_ck_a" >&2
+            uso 2
+            ;;
+        *)
+            [ -n "$(printf '%s' "$_ck_a" | tr -d '[:space:]')" ] && ITENS+=("$_ck_a")
+            ;;
+    esac
+    _ck_i=$((_ck_i + 1))
+done
+unset _ck_i _ck_a _ck_prox
+
+# a stdin é a interface dmenu (listas dinâmicas dos chamadores)
+if [ "${#ITENS[@]}" -eq 0 ] && [ ! -t 0 ]; then
+    _ck_papel="$(cat 2>/dev/null || true)"
+    while IFS= read -r _ck_l; do
+        [ -n "$(printf '%s' "$_ck_l" | tr -d '[:space:]')" ] && ITENS+=("$_ck_l")
+    done <<< "$_ck_papel"
+    unset _ck_papel _ck_l
+fi
+# nada a mostrar: lista vazia não é erro, é NADA a escolher
+[ "${#ITENS[@]}" -gt 0 ] || exit 0
+
+# ── a instância única (o pidfile da diretriz) ──
+_ck_pidfile="$(pidfile_casa)"
+mkdir -p "${_ck_pidfile%/*}" 2>/dev/null || true
+_ck_papel="$(head -n 2 -- "$_ck_pidfile" 2>/dev/null || true)"
+if [ -n "$_ck_papel" ]; then
+    _ck_pid_velho="${_ck_papel%%$'\n'*}"
+    if pick_do_pid_vivo "$_ck_pid_velho"; then
+        _ck_titulo_velho="${_ck_papel#*$'\n'}"
+        if [ "$_ck_titulo_velho" = "$TITULO" ]; then
+            # o MESMO menu na tela: o toggle — fecha o velho e sai LIMPO
+            mata_o_pick_velho "$_ck_pidfile"
+            sai 0
+        fi
+        # OUTRO menu: o velho cai e o novo veste NA HORA
+        mata_o_pick_velho "$_ck_pidfile"
+    fi
+fi
+unset _ck_papel _ck_pid_velho _ck_titulo_velho
+printf '%s\n%s\n' "$$" "$TITULO" > "$_ck_pidfile" 2>/dev/null || true
+
+# o seletor da casa tem de existir (a janela é dele — nunca um fantasma)
+command -v "$CHOOSER" >/dev/null 2>&1 || {
+    printf 'craft-pick: %s ausente — o seletor viaja no pacote elite-system\n' "$CHOOSER" >&2
+    sai 1
+}
+
+# ── a janela: a lista pela stdin do --dmenu, o título no --prompt ──
+# A lista CURTA veste a altura do conteúdo (o card do sono, os presets do
+# jogo: nunca o vazio de sempre) e a longa segue no teto de 12 linhas.
+_ck_linhas="${#ITENS[@]}"
+[ "$_ck_linhas" -le 12 ] || _ck_linhas=12
+# O filho é o seletor e ESTE processo é quem o chamador vê no /proc (o
+# argv do toggle é o destaqui — o craft-portal-chooser é o filho); o TERM
+# do assassino desce ao filho e a morte é colhida aqui.
+_ck_rc=1
+_ck_filho=''
+_ck_repasse() { [ -n "$_ck_filho" ] && kill -TERM "$_ck_filho" 2>/dev/null || true; }
+trap '_ck_repasse' TERM INT HUP
+printf '%s\n' "${ITENS[@]}" | "$CHOOSER" --dmenu --prompt "$TITULO" --lines "$_ck_linhas" --width "$LARGURA" &
+_ck_filho=$!
+wait "$_ck_filho" && _ck_rc=0 || _ck_rc=$?
+# o contrato de sempre: 0 escolheu, 1 cancelou, 2 uso errado; qualquer outro
+# desfecho do seletor (sinal, falha de spawn) é o cancelar honesto
+[ "$_ck_rc" -le 2 ] || _ck_rc=1
+sai "$_ck_rc"

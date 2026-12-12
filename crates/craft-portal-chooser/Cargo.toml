@@ -1,4 +1,4 @@
-# ELITE · craft-portal-chooser (F33 · F34 / 1.0-154) — O SELETOR UNIVERSAL.
+# ELITE · craft-portal-chooser (F33 · F34 · F35 / 1.0-155) — O SELETOR UNIVERSAL.
 # O xdg-desktop-portal-wlr cai no SELETOR CRU de fábrica quando não há
 # chooser configurado (a janela "Select a source to share:" — o fuzzel
 # de era cobria o buraco com a gramática dmenu dele). F33 aposenta o
@@ -28,9 +28,11 @@
 #     com pkg-config gtk4 — o makedepends do PKGBUILD).
 [package]
 name = "craft-portal-chooser"
-# F34 (1.0-154) — o carimbo da frente: o seletor universal (--dmenu).
+# F34 (1.0-154) — O SELETOR UNIVERSAL (--dmenu) · F35 (1.0-155) — o
+# carimbo da frente: o gravador é optdepends (os botões nascem só com o
+# bin no PATH) e o craft-pick vira wrapper sobre o --dmenu.
 # (F33 · 1.0-153: o seletor nativo do portal.)
-version = "1.0.154"
+version = "1.0.155"
 edition = "2021"
 description = "ELITE · o seletor nativo do portal de tela (chooser_type=default do xdg-desktop-portal-wlr) com gravação integrada (gpu-screen-recorder)"
 license = "GPL-3.0"

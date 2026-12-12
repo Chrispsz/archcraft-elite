@@ -551,5 +551,150 @@ grep -q 'F34: rc.xml do uid juiz MIGRADO' "$RIG/posup.log" 2>/dev/null \
     || t_fail "rig F34: a voz da migração" "nenhum 'F34: rc.xml ... MIGRADO' no log"
 unset RIGF RCF
 
+# ══════════════════════════════════════════════════════════════════════════
+# F35 (1.0-155) — A BASE HÍBRIDA NO rc.xml VIVO: o papel de ERA (as DUAS
+# windowRules dos jogos com serverDecoration, o brilho a 10%, o pactl nas
+# teclas, o touchpad sem regra, sem as teclas Fn) migra pela porta
+# `juiz-f35` da dose de produção; o dono (o W-a, o XF86PowerOff e uma
+# windowRule pessoal) sobrevive; o papel final parseia; o backup
+# .bak-elite-f35 nasce ao lado; a segunda passada é no-op BYTE a BYTE.
+# ══════════════════════════════════════════════════════════════════════════
+RIG35="$WORK/rig-f35"
+rm -rf "$RIG35"; mkdir -p "$RIG35/home/dono/.config/labwc"
+cat >"$RIG35/home/dono/.config/labwc/rc.xml" <<'RC35ERA'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <libinput>
+    <device category="default">
+      <tap>yes</tap>
+    </device>
+  </libinput>
+  <keyboard>
+    <keybind key="W-a">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
+    <keybind key="XF86PowerOff">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'" />
+    </keybind>
+    <keybind key="XF86AudioRaiseVolume">
+      <action name="Execute" command="sh -c 'swayosd-client --output-volume raise || pactl set-sink-volume @DEFAULT_SINK@ +5%'" />
+    </keybind>
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute" command="sh -c 'swayosd-client --brightness +10% || brightnessctl set +10%'" />
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="sh -c 'swayosd-client --brightness -10% || brightnessctl set 10%-'" />
+    </keybind>
+  </keyboard>
+  <windowRules>
+    <windowRule identifier="dono-pessoal"><action name="Maximize" /></windowRule>
+    <windowRule identifier="steam_app_*" serverDecoration="yes" ignoreConfigureRequest="yes" />
+    <windowRule identifier="*.exe" serverDecoration="yes" ignoreConfigureRequest="yes" />
+    <windowRule identifier="imv*" serverDecoration="yes" />
+  </windowRules>
+</labwc_config>
+RC35ERA
+cp -p "$RIG35/home/dono/.config/labwc/rc.xml" "$RIG35/rc-de-era.txt"
+RC35="$RIG35/home/dono/.config/labwc/rc.xml"
+f35_migra() { # f35_migra <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG35/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup35.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-f35 >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG35/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup35.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-f35 >/dev/null 2>&1
+    fi
+}
+f35_migra "$RIG/posup35.log"
+# (1) as regras dos jogos: sem a moldura, com o ToggleFullscreen
+if ! grep -q 'serverDecoration="yes" ignoreConfigureRequest' "$RC35" 2>/dev/null \
+   && grep -qF '<windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>' "$RC35" \
+   && grep -qF '<windowRule identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>' "$RC35"; then
+    t_ok "rig F35: as windowRules dos jogos perdem o serverDecoration e ganham o ToggleFullscreen (o jogo nasce em tela cheia)"
+else
+    t_fail "rig F35: as windowRules dos jogos no rc.xml migrado" "$(grep -n 'steam_app\|\*\.exe' "$RC35" | head -3)"
+fi
+# a moldura do imv é da casa e segue (a regra dos VISUALIZADORES não é dos jogos)
+grep -qF '<windowRule identifier="imv*" serverDecoration="yes" />' "$RC35" 2>/dev/null \
+    && t_ok "rig F35: a moldura do imv segue de pé (só as regras dos JOGOS mudam)" \
+    || t_fail "rig F35: a regra do imv" "a migração tocou a moldura dos visualizadores"
+# (2) as teclas: o wpctl, o brilho 5% e as duas teclas Fn novas
+if grep -qF 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+' "$RC35" 2>/dev/null \
+   && ! grep -q 'pactl set-' "$RC35" 2>/dev/null; then
+    t_ok "rig F35: o pactl de era cede ao wpctl na tecla do volume"
+else
+    t_fail "rig F35: o wpctl na tecla do volume" "$(grep -n 'XF86AudioRaiseVolume' -A1 "$RC35" | tail -1)"
+fi
+if grep -qF 'brightnessctl set +5%' "$RC35" && grep -qF 'brightnessctl set 5%-' "$RC35" \
+   && grep -q '<keybind key="XF86TouchpadToggle">' "$RC35" \
+   && grep -qF "exec elite-touchpad toggle" "$RC35" \
+   && grep -q '<keybind key="XF86WLAN">' "$RC35" \
+   && grep -qF "exec elite-daemon radio" "$RC35"; then
+    t_ok "rig F35: o brilho 5% e as teclas XF86TouchpadToggle/XF86WLAN nascem no rc.xml do rig"
+else
+    t_fail "rig F35: as teclas Fn do notebook" "$(grep -n 'XF86MonBrightness\|XF86Touchpad\|XF86WLAN' "$RC35" | head -4)"
+fi
+# as teclas nascem DEPOIS do fecho do brilho desce (dentro do <keyboard>)
+_nk="$(grep -c '</keybind>' "$RC35")"; _nkab="$(grep -c '<keybind ' "$RC35")"
+_lbd="$(grep -n 'key="XF86MonBrightnessDown"' "$RC35" | cut -d: -f1)"
+_ltp="$(grep -n 'key="XF86TouchpadToggle"' "$RC35" | cut -d: -f1)"
+_lkb="$(grep -n '</keyboard>' "$RC35" | cut -d: -f1)"
+if [ "$_nk" = "$_nkab" ] && [ "$_nk" = 7 ] && [ -n "$_ltp" ] && [ "$_ltp" -gt "${_lbd:-0}" ] && [ "$_ltp" -lt "${_lkb:-0}" ]; then
+    t_ok "rig F35: as teclas novas fecham DENTRO do <keyboard> (7 keybinds, 7 fechos)"
+else
+    t_fail "rig F35: o lugar das teclas novas" "keybinds $_nkab/fechos $_nk · brilho:$_lbd touchpad:$_ltp keyboard:$_lkb"
+fi
+# (3) o touchpad ganha a regra própria; o ponteiro default do dono segue
+if grep -qF '<device category="touchpad">' "$RC35" && grep -qF '<naturalScroll>yes</naturalScroll>' "$RC35" \
+   && grep -qF '<device category="default">' "$RC35" && grep -qF '<tap>yes</tap>' "$RC35" \
+   && [ "$(grep -c '<device category="touchpad">' "$RC35")" = 1 ]; then
+    t_ok "rig F35: o touchpad veste a categoria própria (UMA vez) e o ponteiro default do dono segue"
+else
+    t_fail "rig F35: o libinput migrado" "$(grep -n 'device category' "$RC35")"
+fi
+# (4) o resto do dono sobrevive e o papel parseia
+if grep -qF 'command="craft-apps"' "$RC35" \
+   && grep -qF '<windowRule identifier="dono-pessoal"><action name="Maximize" /></windowRule>' "$RC35" \
+   && grep -qF 'exec elite-select power' "$RC35"; then
+    t_ok "rig F35: o resto do rc.xml do dono segue intocado (o W-a, a regra pessoal e o XF86PowerOff)"
+else
+    t_fail "rig F35: o resto do rc.xml" "a migração tocou o que não era dela"
+fi
+xml_ok "rig F35: o papel migrado casa no parser" "$RC35"
+# (5) o backup, nenhum tmp órfão, a segunda passada NO-OP e a voz
+if [ -f "$RIG35/home/dono/.config/labwc/rc.xml.bak-elite-f35" ] \
+   && cmp -s "$RIG35/home/dono/.config/labwc/rc.xml.bak-elite-f35" "$RIG35/rc-de-era.txt"; then
+    t_ok "rig F35: o backup .bak-elite-f35 nasceu ao lado com o papel de era"
+else
+    t_fail "rig F35: o backup do rc.xml" "rc.xml.bak-elite-f35 ausente ou diferente do original"
+fi
+if [ -z "$(ls -a "$RIG35/home/dono/.config/labwc"/.elite-f35.* 2>/dev/null | head -1)" ]; then
+    t_ok "rig F35: nenhum tmp .elite-f35.* órfão no chão (escrita atômica)"
+else
+    t_fail "rig F35: tmp órfão" "$(ls -a "$RIG35/home/dono/.config/labwc"/.elite-f35.* 2>/dev/null)"
+fi
+cp -p "$RC35" "$RIG35/rc-migrado.txt"
+f35_migra "$RIG/posup35b.log"
+if cmp -s "$RC35" "$RIG35/rc-migrado.txt"; then
+    t_ok "rig F35: a segunda passada é NO-OP (byte a byte — idempotência de lei)"
+else
+    t_fail "rig F35: a segunda passada é no-op" "o rc.xml mudou na re-migração"
+fi
+if grep -q 'F35: rc.xml do uid juiz MIGRADO' "$RIG/posup35.log" 2>/dev/null; then
+    t_ok "rig F35: a migração tem voz no papel do post-upgrade"
+else
+    t_fail "rig F35: a voz da migração" "nenhum 'F35: rc.xml ... MIGRADO' no log"
+fi
+if grep -q 'juiz-f35: concluído' "$RIG/posup35b.log" 2>/dev/null \
+   && ! grep -q 'F35: rc.xml do uid juiz MIGRADO' "$RIG/posup35b.log" 2>/dev/null; then
+    t_ok "rig F35: a porta juiz-f35 existe na dose de produção e o já migrado é INTOCÁVEL (sem voz de migração)"
+else
+    t_fail "rig F35: a porta juiz-f35" "o modo não concluiu ou vestiu de novo no log da segunda passada"
+fi
+unset RIG35 RC35 _nk _nkab _lbd _ltp _lkb
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

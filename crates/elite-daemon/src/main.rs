@@ -366,7 +366,7 @@ pub(crate) fn espera_evento(teto_ms: i32) {
 }
 
 fn usage() -> &'static str {
-    "uso: elite-daemon [session | supervise | game … | desk … | overlays | suspend | doctor | --help | --version]\n\
+    "uso: elite-daemon [session | supervise | game … | desk … | overlays | radio | suspend | doctor | --help | --version]\n\
      \x20 o orquestrador ÚNICO da sessão (1.0-124 F5 — o modo de jogo é o\n\
      \x20 ESTADO do próprio daemon: sysfs + inibidor logind + perfil de energia\n\
      \x20 pelo bus, zero processo auxiliar no caminho do gesto).\n\
@@ -383,7 +383,9 @@ fn usage() -> &'static str {
      \x20 overlays = F31 — O FECHO UNIVERSAL dos overlays da sessão (a gaveta\n\
      \x20 desce + o broadcast desce os menus de camada/popovers de barras e\n\
      \x20 docks; o menu.xml veste ANTES de abrir a janela nova).\n\
-     \x20 suspend = 1.0-110 — a PORTA CURTA DO SONO (o verbo SUSPEND no bus da\n\
+     \x20 radio = F35 — a TECLA DO RÁDIO (a XF86WLAN alterna o Powered do\n\
+    \x20 Wi-Fi pelo bus — o mesmo caminho do direito do botão de rede).\n\
+    \x20 suspend = 1.0-110 — a PORTA CURTA DO SONO (o verbo SUSPEND no bus da\n\
      \x20 sessão: o daemon trava desacoplado, espera a superfície do lock e\n\
      \x20 chama login1.Manager.Suspend nativo — o caminho do craft-suspend).\n\
      \x20 doctor = 1.0-107.2 — O DIAGNÓSTICO EM 1 COMANDO (o elo craft-doctor é\n\
@@ -476,6 +478,58 @@ fn main() {
                     }
                     Ok(_) => continue, // boas-vindas do frame 0: segue
                     Err(_) => break,   // o fio caiu: o estado publicado decide
+                }
+            }
+            std::process::exit(if ok { 0 } else { 1 });
+        }
+        // F35 (1.0-155) — A TECLA DO RÁDIO (`elite-daemon radio`): a
+        // XF86WLAN do rc.xml alterna o Powered do Wi-Fi pelo MESMO
+        // caminho do direito do botão de rede da barra — o snapshot de
+        // boas-vindas do bus diz o estado de HOJE (a foto do rádio
+        // viaja no quadro inteiro, F24) e o inverso segue como o pedido
+        // WifiRadio de sempre (o iwd veste o Powered, o LED de
+        // verdade). CORPO CURTO: lê o quadro (teto de 1s), manda UM
+        // pedido, espera o Ack e MORRE. Sem bus = a queda honesta do
+        // rfkill NÃO existe (o estado mora no daemon): saída 1 com voz.
+        Some("radio") => {
+            let uid = unsafe { libc::getuid() };
+            let sock = elite_core::bus_sock_path(uid);
+            let Some((cli, rx)) =
+                elite_core::bus::BusClient::connect(&sock, "elite-daemon-radio")
+            else {
+                eprintln!("elite-daemon radio: sem bus da sessão — o rádio mora no daemon vivo");
+                std::process::exit(1);
+            };
+            let teto = std::time::Instant::now() + std::time::Duration::from_millis(1000);
+            let mut powered: Option<bool> = None;
+            while powered.is_none() && std::time::Instant::now() < teto {
+                match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                    Ok(elite_core::BusMsg::Network(rede)) => {
+                        powered = rede.wifi.as_ref().map(|w| w.powered);
+                        if powered.is_none() {
+                            eprintln!("elite-daemon radio: nenhum rádio Wi-Fi no quadro da sessão (rig sem fio?)");
+                            std::process::exit(1);
+                        }
+                    }
+                    Ok(_) => continue, // os outros quadros de boas-vindas: segue
+                    Err(_) => break,   // o fio caiu: a tecla não trava nunca
+                }
+            }
+            let Some(hoje) = powered else {
+                eprintln!("elite-daemon radio: o quadro da rede não chegou no prazo (daemon ocupado?) — o rádio segue como está");
+                std::process::exit(1);
+            };
+            let id = cli.send_req(elite_core::BusReq::WifiRadio { on: !hoje });
+            let teto = std::time::Instant::now() + std::time::Duration::from_millis(2000);
+            let mut ok = false;
+            while std::time::Instant::now() < teto {
+                match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                    Ok(elite_core::BusMsg::Ack { id: rid, ok: veredito }) if Some(rid) == id => {
+                        ok = veredito;
+                        break;
+                    }
+                    Ok(_) => continue,
+                    Err(_) => break,
                 }
             }
             std::process::exit(if ok { 0 } else { 1 });

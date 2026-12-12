@@ -164,7 +164,7 @@ file_has "css: o pick veste a borda lilás FORTE e os cantos 11px (a paridade F6
 file_has "css: o TEXTO ESCURO em todo estado destacado do pick (o contraste legível)" "crates/elite-core/assets/theme.css" 'row:selected button'
 file_has "css E198: o glifo do jogo é ÚNICO e limpo (o quadrado de fundo de era morre — o .on veste o acento no ícone pela regra genérica)" "crates/elite-core/assets/theme.css" 'E198 T3 — O GLIFO ÚNICO LIMPO'
 file_has "css: a micro-animação da pílula (140ms SÓ opacity — GPU-friendly)" "crates/elite-core/assets/theme.css" '.faixa-nova'
-file_has "pick: a busca some SEM reservar espaço quando a lista é curta (≤8)" "crates/craft-tools/src/bin/craft-pick.rs" 'itens.len() <= 8'
+file_has "pick F35: a lista CURTA do wrapper segue a contagem (até 12 linhas — a altura é do conteúdo)" "$AIROOTFS/usr/local/bin/craft-pick" '_ck_linhas="${#ITENS[@]}"'
 file_has "menu-camada: o teclado SOB DEMANDA (o Exclusive de era bloqueava Backspace/Ctrl+V)" "crates/craft-tools/src/lib.rs" 'KeyboardMode::OnDemand'
 file_has "menu-camada: o carimbo do fechou_em mata a corrida do 2º clique (sem piscar)" "crates/craft-tools/src/lib.rs" 'fechou_em'
 file_has "rc.xml: o clique no papel de parede LIMPA o foco (o Unfocus desce os menus)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" '<action name="Unfocus" />'

@@ -26,7 +26,10 @@
 //   6. O SNAPSHOT DE CONHECIDOS (E139): só QUEM CHEGOU vira default
 //      (a escolha MANUAL do dono nunca é pisada);
 //   7. O PÓS-SONO (E139): o default pré-sono volta se o HDMI/DP do
-//      monitor sequestrou o som no wake; o que se foi cai na LEI.
+//      monitor sequestrou o som no wake; o que se foi cai na LEI;
+//   8. O SEGUIDOR DE STREAMS (F35): quando o trono TROCA de dono, todo
+//      sink-input ativo migra para o novo default (a ligação em curso
+//      nunca fica presa na caixinha); o @DEFAULT_SOURCE@ não é tocado.
 //
 // O MOTOR é EVENTO: pactl subscribe (a fila do PipeWire) + netlink de
 // som + o sono do logind — ZERO polling. Toda a lógica de decisão é
@@ -72,6 +75,10 @@ pub struct VolumeMap {
 
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct SinkData {
+    /// o índice do pactl (a chave do move-sink-input — F35: o seguidor de
+    /// streams casa o trono pelo NOME e move pelo índice)
+    #[serde(default)]
+    pub index: u32,
     #[serde(default)]
     pub name: String,
     #[serde(default)]
@@ -875,6 +882,89 @@ pub fn aplica(v: &Veredito) -> bool {
     }
 }
 
+// ═════════════════════════════════════════════════════════════════════════
+// F35 (1.0-155) — O SEGUIDOR DE STREAMS ATIVOS (a forense de 1h30 do
+// áudio: a ligação (WhatsApp Web, Discord, WebRTC) ficava PRESA na
+// caixinha anterior quando o fone Bluetooth chegava — o PipeWire
+// troca o default mas NÃO migra quem já toca; e a inversão: a chamada
+// derrubava o fone para o perfil HFP). O daemon é o cérebro de áudio da
+// casa e já roda a cada EVENTO: quando o @DEFAULT_SINK@ TROCA de dono,
+// TODO sink-input ativo é movido para o novo trono (pactl move-sink-input
+// — a ligação em andamento migra SEM interromper). O @DEFAULT_SOURCE@ NUNCA
+// é tocado: o microfone de mesa é do dono (a chave da forense — o
+// autoswitch-to-headset-profile morre no wireplumber.conf da casa).
+// ═════════════════════════════════════════════════════════════════════════
+
+/// UM sink-input do pactl json (o que o seguidor precisa: o índice é a
+/// chave do move, o sink é o trono de hoje).
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct SinkInputData {
+    #[serde(default)]
+    pub index: u32,
+    #[serde(default)]
+    pub sink: u32,
+}
+
+/// F35 — O SEGUIDOR DECIDE? (puro — a porta dos testes): só na TROCA de
+/// dono do trono (o `antes` é o default da rodada anterior; vazio é o
+/// arranque do daemon — ninguém migra no boot: a mesa do dono segue
+/// como ela acordou); o novo default tem de ser um sink REAL da lista
+/// (o auto_null e o boneco nunca recebem streams — o trono falso é o
+/// caso que o julga_autonull já trata) e devolve o par (índice, nome)
+/// do destino.
+pub fn seguidor_decide(dflt: &str, antes: &str, sinks: &[SinkData]) -> Option<(u32, String)> {
+    if antes.is_empty() || dflt.is_empty() || dflt == antes || e_boneco(dflt) {
+        return None;
+    }
+    sinks
+        .iter()
+        .find(|s| s.name == dflt)
+        .map(|s| (s.index, s.name.clone()))
+}
+
+/// F35 — QUAIS inputs mudam de trono? (puro): todo sink-input que NÃO
+/// está no destino — quem já toca nele fica (o move à toa é um clique
+/// audível de silêncio; a idempotência é a lei).
+pub fn inputs_a_mover(inputs: &[SinkInputData], destino: u32) -> Vec<u32> {
+    inputs
+        .iter()
+        .filter(|i| i.sink != destino)
+        .map(|i| i.index)
+        .collect()
+}
+
+/// F35 — O EFEITO: move cada input ao destino pelo NOME do sink (o
+/// destino é conferido na hora do move — nunca um índice reciclado).
+/// Devolve quantos migraram (0 é o silêncio honesto: nada rodava ou o
+/// pactl recusou — o log nomeia).
+pub fn segue_streams(para: &str, indices: &[u32]) -> usize {
+    let mut movidos = 0usize;
+    for idx in indices {
+        let ok = Command::new("pactl")
+            .arg("move-sink-input")
+            .arg(idx.to_string())
+            .arg(para)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map(|st| st.success())
+            .unwrap_or(false);
+        if ok {
+            movidos += 1;
+        }
+    }
+    movidos
+}
+
+/// F35 — A LISTA dos sink-inputs (o json do pactl; vazio quando o
+/// PipeWire ainda não entrega — a queda honesta de sempre).
+pub fn lista_sink_inputs() -> Vec<SinkInputData> {
+    let Some(json) = pactl(&["-f", "json", "list", "sink-inputs"]) else {
+        return Vec::new();
+    };
+    serde_json::from_str(&json).unwrap_or_default()
+}
+
 /// A RODADA COMPLETA: avalia, aplica, grava conhecidos e PUBLICA o
 /// AudioState no bus (o estado vivo da casa 2.0).
 pub fn rodada(trigger: &str) {
@@ -952,6 +1042,27 @@ pub fn rodada(trigger: &str) {
         if matches!(veredito, Veredito::Nada) {
             let antes = DFLT_ANTES.lock().map(|g| g.clone()).unwrap_or_default();
             aplica(&julga_piso_fallback(&sinks, &dflt, Some(antes.as_str())));
+        }
+    }
+    // F35 — O SEGUIDOR DE STREAMS: o trono TROCOU de dono nesta rodada
+    // (pela mão do daemon, do elite-select audio-out, do fone Bluetooth
+    // que chegou ou do cabo P2 que entrou) — quem já toca segue para o
+    // novo default SEM interromper; a fonte (o microfone de mesa) NUNCA
+    // é tocada (o @DEFAULT_SOURCE@ não entra nesta história).
+    {
+        let antes = DFLT_ANTES.lock().map(|g| g.clone()).unwrap_or_default();
+        if let Some((idx, nome)) = seguidor_decide(&dflt, &antes, &sinks) {
+            let a_mover = inputs_a_mover(&lista_sink_inputs(), idx);
+            if !a_mover.is_empty() {
+                let n = segue_streams(&nome, &a_mover);
+                if n > 0 {
+                    log_audio(&format!(
+                        "SEGUIDOR F35: {n} stream(s) ativa(s) migraram para {nome} (o trono trocou de dono — a ligação em andamento segue)"
+                    ));
+                } else {
+                    log_audio(&format!("SEGUIDOR F35: nenhum dos {} input(s) moveu para {nome} (o pactl recusou — réu nomeado)", a_mover.len()));
+                }
+            }
         }
     }
     if let Ok(mut g) = DFLT_ANTES.lock() {
@@ -1294,6 +1405,7 @@ mod tests {
         props.insert("device.bus".to_string(), bus.to_string());
         props.insert("device.profile.name".to_string(), prof.to_string());
         SinkData {
+            index: 0,
             name: nome.to_string(),
             description: desc.to_string(),
             active_port: String::new(),
@@ -1651,5 +1763,66 @@ mod tests {
         assert_eq!(s.active_port, "analog-output-speaker");
         assert!((s.volume() - 0.395312).abs() < 1e-9);
         assert_eq!(classifica(s), Classe::Ok);
+    }
+
+    // ── F35 (1.0-155) — O SEGUIDOR DE STREAMS ATIVOS ──────────────────────
+    fn sink_idx(nome: &str, index: u32) -> SinkData {
+        SinkData {
+            index,
+            name: nome.to_string(),
+            ..Default::default()
+        }
+    }
+
+    fn um_input(index: u32, sink: u32) -> SinkInputData {
+        SinkInputData { index, sink }
+    }
+
+    #[test]
+    fn f35_o_seguidor_so_age_na_troca_de_dono() {
+        let sinks = vec![
+            sink_idx("alsa_output.pci-0000_00_1f.3.analog-stereo", 40),
+            sink_idx("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", 55),
+        ];
+        // o fone Bluetooth CHEGOU e virou o trono: as streams seguem para ele
+        let (idx, nome) = seguidor_decide("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", "alsa_output.pci-0000_00_1f.3.analog-stereo", &sinks)
+            .expect("a troca de dono migra");
+        assert_eq!(idx, 55, "o índice do destino é o do sink REAL da lista");
+        assert!(nome.starts_with("bluez_output"));
+        // o default NÃO mudou: ninguém se move (o move à toa é silêncio audível)
+        assert_eq!(seguidor_decide("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", "bluez_output.11_22_33_AA_BB_CC.a2dp-sink", &sinks), None);
+        // o ARRANQUE do daemon (antes vazio): ninguém migra no boot
+        assert_eq!(seguidor_decide("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", "", &sinks), None);
+        // o default sumiu (o rádio caiu, a lista ainda não o tem): ninguém
+        // migra para um trono FANTASMA — o julga_autonull cuida do trono
+        assert_eq!(seguidor_decide("bluez_output.morto", "alsa_output.pci-0000_00_1f.3.analog-stereo", &sinks), None);
+        // o auto_null/boneco NUNCA recebe streams
+        assert_eq!(seguidor_decide("auto_null", "alsa_output.pci-0000_00_1f.3.analog-stereo", &sinks), None);
+        assert_eq!(seguidor_decide("", "alsa_output.pci-0000_00_1f.3.analog-stereo", &sinks), None);
+    }
+
+    #[test]
+    fn f35_so_quem_nao_esta_no_destino_muda() {
+        let inputs = vec![um_input(1205, 40), um_input(1206, 55), um_input(1207, 40)];
+        // destino = o 55: só os dois que estão no 40 mudam (o 1206 fica)
+        let mut mover = inputs_a_mover(&inputs, 55);
+        mover.sort();
+        assert_eq!(mover, vec![1205, 1207], "quem já toca no destino não é movido à toa");
+        // todos já no destino: lista vazia (idempotência — zero pactl)
+        assert!(inputs_a_mover(&[um_input(1, 55), um_input(2, 55)], 55).is_empty());
+        // nenhuma stream ativa: nada a mover
+        assert!(inputs_a_mover(&[], 55).is_empty());
+        // o json do pactl mastiga os sink-inputs de verdade (o contrato do
+        // seguidor: o índice é a chave do move)
+        let papel = r#"[{"index":1205,"sink":40,"sink_name":"alsa_output.pci-0000_00_1f.3.analog-stereo"},{"index":1206,"sink":55,"sink_name":"bluez_output.11_22_33_AA_BB_CC.a2dp-sink"}]"#;
+        let lidos: Vec<SinkInputData> = serde_json::from_str(papel).expect("o json do pactl é a tipagem");
+        assert_eq!(lidos.len(), 2);
+        assert_eq!(lidos[0].index, 1205);
+        assert_eq!(lidos[1].sink, 55);
+        assert_eq!(inputs_a_mover(&lidos, 55), vec![1205]);
+        // o json do sinks traz o índice (o destino é casa pelo nome)
+        let sinks_json = r#"[{"index":55,"name":"bluez_output.11_22_33_AA_BB_CC.a2dp-sink","description":"fone"}]"#;
+        let sinks: Vec<SinkData> = serde_json::from_str(sinks_json).expect("o json do sinks");
+        assert_eq!(seguidor_decide("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", "caixa", &sinks).map(|(i, _)| i), Some(55));
     }
 }

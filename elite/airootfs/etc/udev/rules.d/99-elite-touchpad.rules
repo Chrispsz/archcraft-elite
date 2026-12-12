@@ -1,0 +1,12 @@
+# ── ELITE F35 (1.0-155): A TECLA DO TOUCHPAD (o XF86TouchpadToggle) ─────────
+# O labwc 0.20 não oferece o toggle nativo; o mecanismo é o do toolkit:
+# o elite-touchpad segura o touchpad com o grab do evdev (evtest
+# --grab, o EVIOCGRAB) e o compositor deixa de receber os eventos
+# enquanto o processo vive. O /dev/input/event* é root:input 0640 de
+# fábrica — o uaccess manda o logind ABRIR a ACL de escrita ao dono do
+# ASSENTO (a mesma via dos dispositivos de som e dos USB do dono: sem
+# grupo input à mão, sem re-login, sem sudo). O udev diz quem é
+# touchpad (ID_INPUT_TOUCHPAD=1 — o kernel + o systemd-input-hover; o
+# nome da marca NUNCA é hardcode). O mouse USB e o teclado seguem sem a
+# ACL (a regra só casa o touchpad).
+ACTION!="remove", SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"

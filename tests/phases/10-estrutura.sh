@@ -56,9 +56,11 @@ file_exists "units F29: o enable GLOBAL pelo default.target.wants da /usr/lib (t
 # ── F34 (1.0-154) · O SELETOR UNIVERSAL — os moradores novos da frente ────
 file_exists "estrutura F34: o wrapper elite-select mora no overlay do pacote" "elite/airootfs/usr/local/bin/elite-select"
 file_exists "estrutura F34: o juiz da regra #2 mora na lib da porteira" "tests/lib/launcher-morto.sh"
-file_has "estrutura F34: o carimbo da dose veste o seletor universal (1.0.154)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.154"'
+file_has "estrutura F35: o carimbo da dose veste o seletor universal (1.0-155 — o gravador optdepends, o pick wrapper)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.155"'
 file_has "estrutura F34: a release note da frente existe e nomeia a Frente 34" "docs/releases/1.0-154.md" 'Frente 34'
 file_has "estrutura F34: o CHANGES fala a dose 1.0-154" "docs/CHANGES.md" '1.0-154 (F34'
+file_has "estrutura F35: a release note da frente existe e nomeia a Frente 35" "docs/releases/1.0-155.md" 'Frente 35'
+file_has "estrutura F35: o CHANGES fala a dose 1.0-155" "docs/CHANGES.md" '1.0-155 (F35'
 file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar + o seletor do portal da F33)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser; do'
 file_has "mold: a telemetria v2 compila (craft-dump-rs)" ".ci/build.sh" '-p craft-dump-rs'
 file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-p craft-tools'
@@ -66,7 +68,7 @@ file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-
 # binário do elite-daemon, o argv0 decide a porta — um symlink, zero
 # arquivo duplicado viajando)
 file_has "mold: o elo craft-doctor nasce symlink do elite-daemon" ".ci/build.sh" 'ln -sfn elite-daemon "${pkgdir}/usr/local/bin/craft-doctor"'
-file_has "mold E195→F29: as ferramentas + o juiz + o OSD + a telemetria v2 instalam com o nome da casa (o craft-osd entra na T5)" ".ci/build.sh" 'for b in craft-update craft-clean craft-help craft-pick craft-dump craft-audit craft-osd; do'
+file_has "mold E195→F29→F35: as ferramentas + o juiz + o OSD + a telemetria v2 instalam com o nome da casa (F35: o craft-pick sai do molde — é wrapper de casa)" ".ci/build.sh" 'for b in craft-update craft-clean craft-help craft-dump craft-audit craft-osd; do'
 # 2.0 Fase 2 — O C DO TOPLEVEL MORREU: nenhuma fonte vendada, nenhum pacote
 file_hasnt "mold: o C do toplevel não volta (a fonte vendada morreu)" ".ci/build.sh" 'craft-toplevel.c'
 file_absent "vendor: o C de 3 gerações saiu do repo" "vendor/craft-toplevel.c"

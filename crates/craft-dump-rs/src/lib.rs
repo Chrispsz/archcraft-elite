@@ -188,9 +188,234 @@ pub fn ultimas_linhas(texto: &str, n: usize) -> Vec<&str> {
 /// F11 — O TETO DA JANELA (as últimas 120 linhas de cada .log)
 pub const JANELA_LOG: usize = 120;
 
+// ═════════════════════════════════════════════════════════════════════════
+// F35 (1.0-155) — A GEOMETRIA REAL DAS JANELAS XWAYLAND (a perícia dos
+// jogos "tortos": o relato do laboratório — a janela 1920x1080 do jogo
+// nascia DESLOCADA no XWayland; a windowRule de 1.0-104 declarava
+// serverDecoration ao cliente que pedia a tela inteira e a moldura do
+// servidor comia a faixa de cima). O xorg-xwininfo viaja na dose e o
+// dump colhe `xwininfo -root -tree` NA SESSÃO do dono: o papel passa a
+// dizer a âncora ABSOLUTA e o tamanho de cada janela X11 — quem nasce
+// fora da âncora pedida é o réu nomeado (o parser é std-only e testado).
+// ═════════════════════════════════════════════════════════════════════════
+
+/// UMA janela X11 do `xwininfo -root -tree` (a linha de dado: o id, o
+/// título, a classe, o tamanho, a âncora RELATIVA à mãe e a ABSOLUTA).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct JanelaX11 {
+    pub id: String,
+    pub titulo: String,
+    pub classe: String,
+    pub largura: u32,
+    pub altura: u32,
+    pub x: i32,
+    pub y: i32,
+}
+
+/// O parser do `xwininfo -root -tree` (puro): cada linha com um id e as
+/// DUAS geometrias (`LARGxALT+X+Y` relativa e `+X+Y` ABSOLUTA) vira uma
+/// janela — as linhas de cabeçalho (a raiz, a contagem de filhos, o
+/// Parent) ficam de fora. O título é o texto entre as primeiras aspas e
+/// o `": (` do par (res_name, res_class); sem nome (has no name) o
+/// título é vazio e a classe é vazia — o id e a geometria seguem.
+pub fn parse_xwininfo_tree(papel: &str) -> Vec<JanelaX11> {
+    let mut janelas = Vec::new();
+    for linha in papel.lines() {
+        let l = linha.trim_start();
+        // o id é o primeiro token e hex com 0x
+        let Some((id, resto)) = l.split_once(char::is_whitespace) else {
+            continue;
+        };
+        if !id.starts_with("0x") || id.len() <= 2 || !id[2..].chars().all(|c| c.is_ascii_hexdigit()) {
+            continue;
+        }
+        let Some((cabeca, cauda)) = resto.rsplit_once(char::is_whitespace) else {
+            continue;
+        };
+        // a cauda é a âncora ABSOLUTA (+X+Y ou -X+Y); a cabeça guarda a
+        // geometria RELATIVA como último token
+        let Some((abs, geom)) = parse_ancora_absoluta(cabeca, cauda) else {
+            continue;
+        };
+        let (titulo, classe) = titulo_e_classe(resto);
+        janelas.push(JanelaX11 {
+            id: id.to_string(),
+            titulo,
+            classe,
+            largura: geom.0,
+            altura: geom.1,
+            x: abs.0,
+            y: abs.1,
+        });
+    }
+    janelas
+}
+
+/// as DUAS geometrias no fim da linha: `LxH+X+Y` (relativa, o penúltimo
+/// token) e `+X+Y` (ABSOLUTA — o xwininfo repete a âncora no último).
+fn parse_ancora_absoluta(cabeca: &str, cauda: &str) -> Option<((i32, i32), (u32, u32))> {
+    let abs = parse_mais_menos(cauda)?;
+    let geom = cabeca
+        .trim_end()
+        .rsplit_once(char::is_whitespace)
+        .map(|(_, g)| g)
+        .unwrap_or(cabeca.trim_end());
+    let (tamanho, _) = geom.split_once(['+', '-'])?;
+    let (l, a) = tamanho.split_once('x')?;
+    Some((abs, (l.parse().ok()?, a.parse().ok()?)))
+}
+
+/// `+X+Y` / `-X+Y` / `+X-Y` (os sinais viajam grudados nos números).
+fn parse_mais_menos(t: &str) -> Option<(i32, i32)> {
+    let b = t.as_bytes();
+    if b.is_empty() || (b[0] != b'+' && b[0] != b'-') {
+        return None;
+    }
+    let segundo = b
+        .iter()
+        .enumerate()
+        .skip(1)
+        .find(|(_, &c)| c == b'+' || c == b'-')
+        .map(|(i, _)| i)?;
+    let x: i32 = t[1..segundo].parse().ok()?;
+    let y: i32 = t[segundo + 1..].parse().ok()?;
+    Some((if b[0] == b'-' { -x } else { x }, y))
+}
+
+/// o título e a classe da linha (`0x400001 "Título": ("res_name" "res_class")`):
+/// o título é o texto entre a PRIMEIRA aspa e o `": (` do par; a classe é
+/// a ÚLTIMA palavra entre aspas (sem nome: os dois vazios).
+fn titulo_e_classe(resto: &str) -> (String, String) {
+    let ate = resto.trim_end();
+    let classe = ate
+        .rmatch_indices('"')
+        .next()
+        .and_then(|(fecho, _)| {
+            ate[..fecho]
+                .rmatch_indices('"')
+                .next()
+                .map(|(abre, _)| ate[abre + 1..fecho].to_string())
+        })
+        .unwrap_or_default();
+    let titulo = match (ate.find('"'), ate.rfind("\": (")) {
+        (Some(abre), Some(fecho)) if fecho > abre => ate[abre + 1..fecho].to_string(),
+        _ => String::new(),
+    };
+    (titulo, classe)
+}
+
+/// F35 — A JANELA NASCEU NA ÂNCORA PEDIDA? (puro): o cliente X11 pede
+/// a tela inteira em (0,0); a âncora ABSOLUTA do servidor que diverge
+/// é o réu da moldura (o serverDecoration de era) — some +0+0 é a
+/// janela na âncora.
+pub fn janela_fora_da_ancora(j: &JanelaX11, x: i32, y: i32) -> bool {
+    j.x != x || j.y != y
+}
+
+/// F35 — O DISPLAY do chão (o XWayland do labwc deixa o socket em
+/// /tmp/.X11-unix/X<n>; o menor n é o display da sessão — ":0" de
+/// fábrica). Puro (o diretório entra por parâmetro — a porta dos
+/// testes); sem socket: None honesto (o rig sem app X11 não tem o que
+/// colher).
+pub fn display_no_dir(dir: &std::path::Path) -> Option<String> {
+    let mut menor: Option<u32> = None;
+    for e in std::fs::read_dir(dir).ok()?.flatten() {
+        let nome = e.file_name();
+        let Some(nome) = nome.to_str() else { continue };
+        let Some(n) = nome.strip_prefix('X').and_then(|d| d.parse::<u32>().ok()) else {
+            continue;
+        };
+        menor = Some(match menor {
+            Some(m) if m <= n => m,
+            _ => n,
+        });
+    }
+    menor.map(|n| format!(":{n}"))
+}
+
+/// F35 — A JANELA DO TAMANHO DA TELA FORA DA ÂNCORA? (puro — a suspeita
+/// do jogo "torto"): quem tem o tamanho de uma tela cheia (≥1900×1000 —
+/// o 1080p, o 1200p, o 1440p e o 4K cabem) e NÃO nasceu em (0,0) é o
+/// réu em potencial (a moldura do servidor deslocando o cliente X11).
+pub fn tela_cheia_fora_da_ancora(j: &JanelaX11) -> bool {
+    j.largura >= 1900 && j.altura >= 1000 && (j.x != 0 || j.y != 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn f35_o_display_do_chao_e_o_menor_socket_x() {
+        let dir = std::env::temp_dir().join(format!("elite-dump-f35-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(display_no_dir(&dir), None, "sem socket X: sem display (nomeado, não inventado)");
+        std::fs::write(dir.join("X1"), b"").unwrap();
+        std::fs::write(dir.join("X0"), b"").unwrap();
+        std::fs::write(dir.join("Xorg.lock"), b"").unwrap();
+        assert_eq!(display_no_dir(&dir), Some(":0".into()), "o MENOR socket é o display da sessão");
+        std::fs::remove_file(dir.join("X0")).unwrap();
+        assert_eq!(display_no_dir(&dir), Some(":1".into()));
+        assert_eq!(display_no_dir(&dir.join("ausente")).as_deref(), None::<&str>, "o diretório ausente é o None honesto");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn f35_a_tela_cheia_fora_da_ancora_e_o_reu_da_moldura() {
+        let janela = |l: u32, a: u32, x: i32, y: i32| JanelaX11 {
+            largura: l,
+            altura: a,
+            x,
+            y,
+            ..Default::default()
+        };
+        assert!(!tela_cheia_fora_da_ancora(&janela(1920, 1080, 0, 0)), "o jogo na âncora é o quadro de sempre");
+        assert!(tela_cheia_fora_da_ancora(&janela(1920, 1080, 0, 40)), "a tela inteira em +0+40 é o réu (a barra de título comeu a faixa)");
+        assert!(tela_cheia_fora_da_ancora(&janela(2560, 1440, -2560, 0)), "a segunda mesa conta como fora da âncora (o relato nomeia)");
+        assert!(!tela_cheia_fora_da_ancora(&janela(800, 600, 10, 10)), "a janela comum fora da âncora não é réu (o dono a pôs lá)");
+        // a tela cheia MENOS a barra (1920x1040) em +0+40 também é réu: o
+        // cliente que já descontou a moldura é o mesmo sintoma nomeado
+        assert!(tela_cheia_fora_da_ancora(&janela(1920, 1040, 0, 40)), "1920x1040 fora da âncora segue o mesmo sintoma");
+        // e na âncora (0,0) a janela menor não acusa ninguém
+        assert!(!tela_cheia_fora_da_ancora(&janela(1920, 1040, 0, 0)));
+    }
+
+    #[test]
+    fn f35_o_xwininfo_vira_janelas_com_a_ancora_absoluta() {
+        let papel = concat!(
+            "xwininfo: Window id: 0x4e2 (the root window) (has no name)", "\n",
+            "", "\n",
+            "Root window id: 0x4e2 (the root window) (has no name)", "\n",
+            "Parent window id: 0x0 (none)", "\n",
+            "     3 children:", "\n",
+            "     0x400001 \"steam_app_1172410\": (\"steam_app_1172410\" \"steam_app_1172410\")  1920x1080+0+0  +0+0", "\n",
+            "     0x600002 \"Jogo Torto\": (\"jogo\" \"jogo.exe\")  1920x1040+0+40  +0+40", "\n",
+            "     0x600003 (has no name): ()  10x10+5+5  +1920+0", "\n",
+            "     0x400009 \"Com Acento Café\": (\"foot\" \"foot\")  800x600-1920+10  -1920+10", "\n",
+            "", "\n"
+        );
+        let j = parse_xwininfo_tree(papel);
+        assert_eq!(j.len(), 4, "as linhas de cabeçalho não são janelas");
+        assert_eq!(j[0].classe, "steam_app_1172410");
+        assert_eq!(j[0].titulo, "steam_app_1172410");
+        assert_eq!((j[0].largura, j[0].altura, j[0].x, j[0].y), (1920, 1080, 0, 0));
+        // o JOGO TORTO: a moldura do servidor comeu 40px e desceu a âncora
+        assert_eq!(j[1].titulo, "Jogo Torto");
+        assert_eq!(j[1].classe, "jogo.exe", "a classe é a ÚLTIMA aspas do par");
+        assert_eq!((j[1].altura, j[1].x, j[1].y), (1040, 0, 40));
+        assert!(janela_fora_da_ancora(&j[1], 0, 0), "a janela que pediu (0,0) e nasceu em +0+40 é o réu");
+        assert!(!janela_fora_da_ancora(&j[0], 0, 0));
+        // sem nome: título e classe vazios, a geometria segue
+        assert_eq!((j[2].titulo.as_str(), j[2].classe.as_str()), ("", ""));
+        assert_eq!((j[2].x, j[2].y), (1920, 0));
+        // o título com ACENTO e a âncora NEGATIVA (a mesa à esquerda da principal)
+        assert_eq!(j[3].titulo, "Com Acento Café");
+        assert_eq!((j[3].largura, j[3].altura, j[3].x, j[3].y), (800, 600, -1920, 10));
+        // o papel vazio e a árvore sem filhos: lista vazia (o silêncio honesto)
+        assert!(parse_xwininfo_tree("").is_empty());
+        assert!(parse_xwininfo_tree("xwininfo: Window id: 0x4e2 (the root window) (has no name)\n     0 children:\n").is_empty());
+    }
 
     #[test]
     fn o_legado_e_nomeado_e_nada_mais() {

@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-perfil-energia (F35 · 1.0-155) — O PERFIL PELO FIO
+# ═══════════════════════════════════════════════════════════════════════════
+# O notebook hígido (a base híbrida da F35): a regra udev
+# 99-elite-power.rules chama AQUI a cada mudança da tomada — o
+# power-profiles-daemon recebe o perfil do CABO: na bateria é
+# power-saver (a duração do VAIO FE16), na tomada é balanced (o
+# desktop de sempre). ZERO polling (o kernel diz quando o fio entra ou
+# sai), ZERO hardcode de máquina (o /sys/class/power_supply decide; o
+# rig sem bateria é no-op honesto — rc 0, nunca voz).
+#
+# A escada de queda: sem powerprofilesctl no PATH, sem daemon vivo ou
+# sem o perfil pedido na lista do daemon = silêncio + rc 0 (a tecla e o
+# boot nunca esperam por ele — a energia é cortesia, não travão). O
+# perfil chosen (pelo dono no indicator/CLI) é respeitado por 1 boot: se
+# o perfil atual já é o do CABO, nada se move (o udev dispara N vezes por
+# transição).
+# As costuras de teste: ELITE_SYSROOT desloca o /sys de mentira;
+# POWERPROFILESCTL aponta o powerprofilesctl de papel.
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+R="${ELITE_SYSROOT:-}"
+PPC="${POWERPROFILESCTL:-powerprofilesctl}"
+
+uso() {
+    printf '%s\n' \
+        'uso: elite-perfil-energia — o perfil de energia pelo cabo (o udev chama)' \
+        '  imprime power-saver|balanced|ac (a decisão de hoje) e veste quando' \
+        '  o power-profiles-daemon está vivo · -h | --help | uso  este papel'
+    exit "${1:-0}"
+}
+case "${1:-}" in -h|--help|uso) uso 0 ;; esac
+
+# a tomada: o kernel diz — alguma bateria descarregando = no colo
+_no_cabo=0
+_bat=0
+for _ps in "$R"/sys/class/power_supply/*; do
+    [ -r "$_ps/type" ] || continue
+    case "$(cat "$_ps/type" 2>/dev/null || true)" in
+        Battery)
+            _bat=$((_bat + 1))
+            [ "$(cat "$_ps/status" 2>/dev/null || true)" = "Discharging" ] && _no_cabo=1
+            ;;
+    esac
+done
+unset _ps
+[ "$_bat" -gt 0 ] || { printf 'ac\n'; exit 0; }   # a mesa de sempre: no-op
+if [ "$_no_cabo" = "1" ]; then perfil=power-saver; else perfil=balanced; fi
+printf '%s\n' "$perfil"
+[ "${1:-}" = "--decide" ] && exit 0   # só a decisão (sem vestir)
+
+# veste: o daemon tem de estar vivo e o perfil na lista dele
+command -v "$PPC" >/dev/null 2>&1 || { printf 'elite-perfil-energia: %s ausente — o perfil segue como está\n' "$PPC" >&2; exit 0; }
+_lista="$("$PPC" list 2>/dev/null || true)"
+case "$_lista" in
+    *"$perfil"*) ;;
+    *) printf 'elite-perfil-energia: o perfil %s não está na lista do daemon — segue como está\n' "$perfil" >&2; exit 0 ;;
+esac
+_atual="$("$PPC" get 2>/dev/null || true)"
+[ "$_atual" = "$perfil" ] && exit 0   # já é o do cabo: o udev dispara N vezes
+"$PPC" set "$perfil" >/dev/null 2>&1 \
+    && printf 'elite-perfil-energia: %s vestido (%s)\n' "$perfil" "$([ "$_no_cabo" = 1 ] && echo 'na bateria' || echo 'na tomada')" >&2 \
+    || printf 'elite-perfil-energia: o %s recusou o %s — segue como está\n' "$PPC" "$perfil" >&2
+exit 0

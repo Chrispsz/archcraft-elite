@@ -445,6 +445,120 @@ f34_cinto_logind() {
     unset _f34_r _f34_pk _f34_pk_m
 }
 
+# ── F35 (1.0-155) — A BASE HÍBRIDA NO rc.xml VIVO (o sync_skel é
+#      ABSENT-ONLY e o rig instalado antes da dose nunca o recebe): OS
+#      JOGOS XWayland/Proton perdem o serverDecoration="yes" das DUAS
+#      windowRules (a moldura deslocava a janela 1920x1080 ancorada em
+#      (0,0)) e ganham o ToggleFullscreen do compositor no primeiro mapa;
+#      as teclas Fn do notebook nascem (o XF86TouchpadToggle e o XF86WLAN
+#      DEPOIS do brilho), o brilho desce a passos de 5% e o pactl de era
+#      cede ao wpctl (a MESMA fonte do daemon e da barra); o touchpad
+#      ganha a regra própria no <libinput>. Cada peça é grep-gated (o
+#      rc.xml que já a veste é domínio do dono, intocado), backup único
+#      ao lado (.bak-elite-f35), o juiz do XML ANTES do papel, escrita
+#      ATÔMICA e reconfigure na sessão viva. Chamada pelo corpo da dose
+#      E pela porta juiz-f35 da CI (o rig de mentira pericia DEPOIS).
+f35_migra_rc() {
+    _f35_raiz="${1:-/home}"
+    _f35_juiz="${2:-}"
+    for _f35_h1 in "$_f35_raiz"/*; do
+        [ -d "$_f35_h1" ] || continue
+        _f35_rc="$_f35_h1/.config/labwc/rc.xml"
+        [ -f "$_f35_rc" ] || continue
+        if [ -z "$_f35_juiz" ]; then
+            _f35_uid1="$(stat -c %u "$_f35_h1" 2>/dev/null || echo 0)"
+            case "$_f35_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_f35_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_f35_rc" || continue
+        # os portões grep-gated: cada peça que já veste não é tocada
+        _f35_n=0
+        grep -q 'serverDecoration="yes" ignoreConfigureRequest="yes"' "$_f35_rc" 2>/dev/null && _f35_n=$((_f35_n + 1))
+        grep -q -- '--brightness +10%' "$_f35_rc" 2>/dev/null && _f35_n=$((_f35_n + 1))
+        grep -q -- 'pactl set-sink-volume @DEFAULT_SINK@' "$_f35_rc" 2>/dev/null && _f35_n=$((_f35_n + 1))
+        grep -q '<keybind key="XF86MonBrightness' "$_f35_rc" 2>/dev/null \
+            && ! grep -q '<keybind key="XF86TouchpadToggle">' "$_f35_rc" 2>/dev/null && _f35_n=$((_f35_n + 1))
+        grep -q '<libinput>' "$_f35_rc" 2>/dev/null \
+            && ! grep -q '<device category="touchpad">' "$_f35_rc" 2>/dev/null && _f35_n=$((_f35_n + 1))
+        [ "$_f35_n" -gt 0 ] || continue
+        _f35_tmp="$(mktemp "${_f35_rc%/*}/.elite-f35.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_f35_tmp" ]; then
+            tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        if awk '
+            # (1) os jogos: o serverDecoration sai e o ToggleFullscreen entra
+            /serverDecoration="yes" ignoreConfigureRequest="yes"/ {
+                sub(/ serverDecoration="yes"/, "")
+                sub(/ \/>/, "><action name=\"ToggleFullscreen\" /></windowRule>")
+                print; next
+            }
+            # (2) o brilho: 5% por passo
+            /--brightness \+10% \|\| brightnessctl set \+10%/ { sub(/\+10%/, "+5%"); sub(/set \+10%/, "set +5%"); print; next }
+            /--brightness -10% \|\| brightnessctl set 10%-/ { sub(/-10%/, "-5%"); sub(/set 10%-/, "set 5%-"); print; next }
+            # (3) o áudio: o wpctl é a queda honesta (a fonte do daemon e da barra)
+            /pactl set-sink-volume @DEFAULT_SINK@ \+5%/ { sub(/pactl set-sink-volume @DEFAULT_SINK@ \+5%/, "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"); print; next }
+            /pactl set-sink-volume @DEFAULT_SINK@ -5%/ { sub(/pactl set-sink-volume @DEFAULT_SINK@ -5%/, "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-"); print; next }
+            /pactl set-sink-mute @DEFAULT_SINK@ toggle/ { sub(/pactl set-sink-mute @DEFAULT_SINK@/, "wpctl set-mute @DEFAULT_AUDIO_SINK@"); print; next }
+            /pactl set-source-mute @DEFAULT_SOURCE@ toggle/ { sub(/pactl set-source-mute @DEFAULT_SOURCE@/, "wpctl set-mute @DEFAULT_AUDIO_SOURCE@"); print; next }
+            # (4) as teclas do notebook: depois do </keybind> do brilho desce
+            /<keybind key="XF86MonBrightnessDown"/ { bd = 1 }
+            bd && /<\/keybind>/ && !tp {
+                print
+                print "    <!-- v2.1 (F35 · 1.0-155) — as teclas Fn do notebook: o touchpad e o rádio têm a porta própria (a base híbrida) -->"
+                print "    <keybind key=\"XF86TouchpadToggle\">"
+                print "      <action name=\"Execute\" command=\"sh -c '"'"'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-touchpad toggle'"'"'\" />"
+                print "    </keybind>"
+                print "    <keybind key=\"XF86WLAN\">"
+                print "      <action name=\"Execute\" command=\"sh -c '"'"'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-daemon radio'"'"'\" />"
+                print "    </keybind>"
+                tp = 1; bd = 0; next
+            }
+            # (5) o touchpad: a regra própria antes do fecho do <libinput>
+            /<\/libinput>/ && !lib {
+                match($0, /^[ \t]*/); ind = substr($0, 1, RLENGTH)
+                print ind "  <!-- v2.1 (F35 · 1.0-155) — O TOUCHPAD DO NOTEBOOK: tap, rolagem natural, o clique na digitação e o meio -->"
+                print ind "  <device category=\"touchpad\">"
+                print ind "    <tap>yes</tap>"
+                print ind "    <naturalScroll>yes</naturalScroll>"
+                print ind "    <disableWhileTyping>yes</disableWhileTyping>"
+                print ind "    <middleEmulation>yes</middleEmulation>"
+                print ind "  </device>"
+                lib = 1
+            }
+            { print }
+        ' "$_f35_rc" >"$_f35_tmp" 2>/dev/null && [ -s "$_f35_tmp" ]; then
+            _f35_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_f35_tmp" >/dev/null 2>&1 || _f35_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_f35_tmp" >/dev/null 2>&1 || _f35_ok=0
+            fi
+            if [ "$_f35_ok" = 1 ] && [ "$_f35_n" -gt 0 ]; then
+                _f35_bak="${_f35_rc}.bak-elite-f35"
+                [ -f "$_f35_bak" ] || cp -p "$_f35_rc" "$_f35_bak" 2>/dev/null || true
+                _f35_vestiu=0
+                chown --reference="$_f35_rc" "$_f35_tmp" 2>/dev/null \
+                    && chmod --reference="$_f35_rc" "$_f35_tmp" 2>/dev/null \
+                    && sync -f "$_f35_tmp" 2>/dev/null \
+                    && mv -f "$_f35_tmp" "$_f35_rc" 2>/dev/null \
+                    && _f35_vestiu=1
+                if [ "$_f35_vestiu" = 1 ]; then
+                    tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} MIGRADO ($_f35_n peça(s): os jogos sem serverDecoration + ToggleFullscreen, as teclas Fn do notebook, o brilho 5%, o wpctl, o touchpad — backup em rc.xml.bak-elite-f35)"
+                    [ -n "$_f35_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            else
+                tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_f35_tmp" ] && rm -f "$_f35_tmp" 2>/dev/null || true
+        unset _f35_n _f35_ok _f35_vestiu _f35_bak _f35_tmp
+    done
+    unset _f35_raiz _f35_juiz _f35_h1 _f35_rc _f35_uid1
+}
+
 # ── F29 (1.0-149) — A DOSE DA FRENTE 29 (o modus operandi multi-hardware):
 #      a migração do MODO DE JOGO UNIVERSAL, do AFINADOR DE FLATPAKS, da
 #      CURADORIA DE PACOTES e do EXTRATOR PADRÃO — tudo idempotente, tudo
@@ -785,6 +899,15 @@ if [ "${1:-}" = "juiz-f34" ]; then
     tlog "post-upgrade juiz-f34: concluído (a migração F34 correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
+# F35 (1.0-155) — O MODO `juiz-f35` (a porta da CI para a base híbrida no
+# rc.xml em rig de mentira: os jogos sem serverDecoration + o
+# ToggleFullscreen, as teclas Fn, o brilho 5%, o wpctl e o touchpad —
+# a suíte pericia DEPOIS)
+if [ "${1:-}" = "juiz-f35" ]; then
+    f35_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-f35: concluído (a migração F35 correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
 
 # ── 1. O systemd RELE o mundo (units novas/mascaradas da transação) ──
 systemctl daemon-reload >/dev/null 2>&1 && tlog "systemd: daemon-reload ok" || tlog "systemd: daemon-reload falhou (sem systemd rodando? — ambiente de prova, no-op honesto)"
@@ -1118,9 +1241,24 @@ _ensure_token /etc/default/grub transparent_hugepage=madvise && { tlog "grub: tr
 # Hardware-aware como o tune/install-stage: SÓ entra quando o
 # /sys/power/mem_sleep DA MÁQUINA lista o deep (notebook s2idle fica fora);
 # idempotente pelo _ensure_token (o grep antes do sed, SEMPRE).
-if [ -r /sys/power/mem_sleep ] && grep -q 'deep' /sys/power/mem_sleep 2>/dev/null; then
+# F35 (1.0-155) — O DEEP SÓ ONDE ELE É NATIVO (a base híbrida): o modo
+# ENTRE colchetes do /sys/power/mem_sleep é o default do firmware — o
+# notebook moderno lista [s2idle] deep e o 'deep' solto NÃO é licença
+# para o token (o deep migado de outro rig era o sono fantasma do
+# notebook: acorda em 7s e a tela não volta). O notebook preserva o
+# s2idle (a revalidação pós-wake é do daemon: CensoRede + HID); um deep
+# colado numa máquina [s2idle] SAI com voz e o rebuild do gesture.
+if [ -r /sys/power/mem_sleep ] && grep -q '\[deep\]' /sys/power/mem_sleep 2>/dev/null; then
     _ensure_token /etc/default/grub mem_sleep_default=deep \
-        && { tlog "grub: mem_sleep_default=deep entrou (o hardware entrega o deep e o kernel não tem s2idle — o único sono vira o default)"; _grub_mudou=1; }
+        && { tlog "grub: mem_sleep_default=deep entrou (o firmware pede [deep] e o kernel não tem s2idle — o único sono vira o default)"; _grub_mudou=1; }
+elif [ -r /sys/power/mem_sleep ] && grep -q '\[s2idle\]' /sys/power/mem_sleep 2>/dev/null \
+     && grep -q 'mem_sleep_default=deep' /etc/default/grub 2>/dev/null; then
+    cp -p /etc/default/grub "/etc/default/grub.bak-elite-f35-$(date +%Y%m%d 2>/dev/null || echo dia)" 2>/dev/null || true
+    if sed -i -E 's/ ?mem_sleep_default=deep//g; s/  +/ /g' /etc/default/grub 2>/dev/null \
+       && ! grep -q 'mem_sleep_default=deep' /etc/default/grub 2>/dev/null; then
+        tlog "grub: mem_sleep_default=deep SAIU (o firmware desta máquina pede [s2idle] — o deep de era migado de outro rig era o sono fantasma; backup .bak-elite-f35-*)"
+        _grub_mudou=1
+    fi
 fi
 # E201 F4b — O PAR DO KERNEL BORE DA DOSE (a reconciliação do dump-116:
 # o elite-install-stage crava mitigations=off + nowatchdog na instalação
@@ -2338,6 +2476,20 @@ if [ -x /usr/bin/scx_lavd ] \
     systemctl disable --now scx_loader.service >/dev/null 2>&1 || true
     systemctl enable --now scx-lavd.service >/dev/null 2>&1 \
         && tlog "scx-lavd: a unit DIRETA da casa habilitada na dose (1.0-120 F1 — a Condition é o fallback: kernel sem sched_ext pula no boot, o próximo kernel com sched_ext veste sozinho)"
+fi
+# F35 (1.0-155) — A COORDENAÇÃO DA VENTOINHA NA DOSE (o mesmo juízo do
+#      elite-tune::coordena_ventoinhas): o coolercontrold ativo E o LACT
+#      com curva de ventoinha aplicada = dois donos da MESMA amdgpu — a
+#      dose NOMEIA no papel (a mão do dono em nenhum dos dois é pisada).
+if systemctl is-active --quiet coolercontrold.service 2>/dev/null \
+   && [ -r /etc/lact/config.yaml ]; then
+    _f35_fan="$(awk '/^fan_control:/{f=1;next} /^[^[:space:]]/{f=0} f' /etc/lact/config.yaml 2>/dev/null)"
+    # (o post-upgrade é /bin/sh: sem here-string — o printf pelo pipe)
+    if printf '%s\n' "$_f35_fan" | grep -qE 'default_profile: *[^[:space:]{}}]' 2>/dev/null \
+       || printf '%s\n' "$_f35_fan" | grep -qE '^    [^[:space:]].*:$' 2>/dev/null; then
+        tlog "coolercontrol F35: coolercontrold ATIVO e o LACT tem curva de ventoinha aplicada — DOIS donos da mesma ventoinha (escolha UM: remova o fan control no LACT ou desligue o coolercontrold)"
+    fi
+    unset _f35_fan
 fi
 if systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
    && systemctl cat coolercontrold.service >/dev/null 2>&1; then
@@ -4405,6 +4557,45 @@ for _f22_h3 in /home/*; do
 done
 unset _f22_h3 _f22_uid3
 
+# ── F35 (1.0-155) — O ROTEAMENTO DE ÁUDIO NO LAR (a forense de 1h30: o
+#      fone A2DP caía ao HFP na chamada e a ligação ficava presa na
+#      caixinha). O mestre /usr/local/share/elite/wireplumber/51-elite-
+#      audio-routing.conf viaja no pacote: autoswitch-to-headset-profile
+#      false, o restore-target calado e as prioridades de sessão (o
+#      microfone USB dedicado no trono; o loopback de monitoramento e o
+#      HDMI a 500). Entregue ABSENT-ONLY no ~/.config/wireplumber/
+#      wireplumber.conf.d de cada home (o presente é do dono — a
+#      gramática v3 de sempre; o skel veste a ISO nova). Quem migra os
+#      streams é o SEGUIDOR do elite-daemon — aqui é só a régua do fono.
+#      O WirePlumber relê o conf no próximo login (a dose não derruba o
+#      áudio do dono: nenhuma chamada é interrompida por uma atualização).
+_f35_sk="/etc/skel/.config/wireplumber/wireplumber.conf.d/51-elite-audio-routing.conf"
+if [ ! -e "$_f35_sk" ] && [ -f /usr/local/share/elite/wireplumber/51-elite-audio-routing.conf ] \
+   && caminho_livre "$_f35_sk"; then
+    mkdir -p "${_f35_sk%/*}" 2>/dev/null \
+        && cp -p /usr/local/share/elite/wireplumber/51-elite-audio-routing.conf "$_f35_sk" 2>/dev/null \
+        && tlog "wireplumber F35: a paridade /etc/skel NASCEU do mestre do pacote (o usuário novo herda o roteamento de áudio da casa)"
+fi
+unset _f35_sk
+for _f35_h1 in /home/*; do
+    [ -d "$_f35_h1" ] || continue
+    _f35_uid1="$(stat -c %u "$_f35_h1" 2>/dev/null || echo 0)"
+    case "$_f35_uid1" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_f35_uid1" -ge 1000 ] || continue
+    _f35_wp_d="$_f35_h1/.config/wireplumber/wireplumber.conf.d"
+    _f35_wp="$_f35_wp_d/51-elite-audio-routing.conf"
+    if [ ! -e "$_f35_wp" ] && [ -f /usr/local/share/elite/wireplumber/51-elite-audio-routing.conf ]; then
+        if mkdir -p "$_f35_wp_d" 2>/dev/null \
+           && cp -p /usr/local/share/elite/wireplumber/51-elite-audio-routing.conf "$_f35_wp" 2>/dev/null; then
+            chown "$_f35_uid1:$(stat -c %g "$_f35_h1" 2>/dev/null || echo "$_f35_uid1")" "$_f35_wp" 2>/dev/null || true
+            chown "$_f35_uid1:$(stat -c %g "$_f35_h1" 2>/dev/null || echo "$_f35_uid1")" "$_f35_wp_d" 2>/dev/null || true
+            tlog "wireplumber F35: 51-elite-audio-routing.conf entregue ao lar do uid $_f35_uid1 (o microfone de mesa no trono, o fone no A2DP, o HDMI a 500 — vale no próximo login)"
+        fi
+    fi
+    unset _f35_wp_d _f35_wp
+done
+unset _f35_h1 _f35_uid1
+
 # ── F22-d (1.0-142) — O lxqt.conf NO LAR (o fim do 'Fallback Icon Theme ──
 #      (Oxygen) not found' do agente de senha). Mestre do pacote em
 #      /usr/local/share/elite/lxqt/lxqt.conf; entregue ABSENT-ONLY (o
@@ -4422,6 +4613,25 @@ for _f22_h4 in /home/*; do
            && cp -p /usr/local/share/elite/lxqt/lxqt.conf "$_f22_lx" 2>/dev/null; then
             chown "$_f22_uid4:$(stat -c %g "$_f22_h4" 2>/dev/null || echo "$_f22_uid4")" "$_f22_lx" 2>/dev/null || true
             tlog "lxqt F22: lxqt.conf entregue ao lar do uid $_f22_uid4 (icon_theme=Papirus-Dark — o Oxygen do fallback morre absent-only)"
+        fi
+    elif [ -f "$_f22_lx" ] && ! grep -qE '^icon_theme=Papirus-Dark$' "$_f22_lx" 2>/dev/null; then
+        # F35 (1.0-155) — A HIGIENE DA SESSÃO: o arquivo PRESENTE sem o
+        # icon_theme da casa (o liblxqt escreve o vazio no primeiro grito do
+        # lxqt-policykit-agent — 'Icon Theme not set. Fallbacking to
+        # Oxygen') ganha a linha com backup; o dono que escolheu OUTRO
+        # tema intocado (a gramática v3: só o VAZIO/ausente veste)
+        if [ -z "$(sed -n 's/^icon_theme=//p' "$_f22_lx" 2>/dev/null | tr -d '[:space:]')" ] \
+           || ! grep -qE '^icon_theme=' "$_f22_lx" 2>/dev/null; then
+            cp -p "$_f22_lx" "$_f22_lx.bak-elite-f35" 2>/dev/null || true
+            if grep -qE '^\[General\]' "$_f22_lx" 2>/dev/null; then
+                sed -i -E '/^\[General\]/a icon_theme=Papirus-Dark' "$_f22_lx" 2>/dev/null
+            else
+                printf '\n[General]\nicon_theme=Papirus-Dark\n' >> "$_f22_lx" 2>/dev/null
+            fi
+            if grep -qE '^icon_theme=Papirus-Dark$' "$_f22_lx" 2>/dev/null; then
+                chown "$_f22_uid4:$(stat -c %g "$_f22_h4" 2>/dev/null || echo "$_f22_uid4")" "$_f22_lx" 2>/dev/null || true
+                tlog "lxqt F35: icon_theme=Papirus-Dark NASCEU no lxqt.conf do uid $_f22_uid4 (o Oxygen do fallback morre no arquivo presente sem tema — backup .bak-elite-f35)"
+            fi
         fi
     fi
     unset _f22_lx
@@ -4678,6 +4888,7 @@ f28_migra_rc /home
 f31_migra_environment /home
 f34_migra_rc /home
 f34_cinto_logind
+f35_migra_rc /home
 # ── F28-a (1.0-148) — O VERBO DE CENTRALIZAÇÃO VESTE A GRAMÁTICA DE ───────
 #      VERDADE NOS RIGS VIVOS (a evidência do dossiê-unificado: o journal
 #      da 1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — a F27

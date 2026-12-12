@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v2.0) · E123 (entregue por craft-rice)
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v2.1) · E123 (entregue por craft-rice)
+  v2.1 (F35 · 1.0-155): A BASE HÍBRIDA DESKTOP + NOTEBOOK — o rc.xml da casa
+  veste o VAIO FE16 do laboratório E o desktop de jogo da casa com as
+  MESMAS teclas (a detecção é do hardware, nunca de uma lista de máquina):
+  · OS JOGOS XWayland/Proton nascem em TELA CHEIA pelo ToggleFullscreen do
+    COMPOSITOR no primeiro mapa — o serverDecoration="yes" de 1.0-104 SAIU
+    das regras (a moldura declarada DESLOCAVA a janela 1920x1080 ancorada
+    em (0,0) — o jogo pedia a tela inteira e a barra de título comia a
+    faixa de cima); o ignoreConfigureRequest="yes" segue (o loop de
+    piscada dos jogos MonoGame/SDL morre na raiz).
+  · O TOUCHPAD ganha regra própria (category="touchpad": tap, rolagem
+    natural, o clique durante a digitação e a emulação do botão do meio)
+    e a TECLA XF86TouchpadToggle (o elite-touchpad segura o grab do
+    evdev — o labwc 0.20 não oferece o toggle nativo); o ponteiro de
+    mesa segue na categoria default (a calibração competitiva F75).
+  · As teclas Fn do notebook: XF86MonBrightness (5% a passo pelo
+    brightnessctl, o swayosd cobre o OSD), XF86Audio (o wpctl é a queda
+    honesta — a MESMA fonte do elite-daemon e da barra) e XF86WLAN (o
+    rádio pelo elite-daemon radio — o mesmo Powered do iwd do direito
+    do botão de rede da barra). Quem não tem a tecla não perde nada.
   v2.0 (F34 · 1.0-154): O SELETOR UNIVERSAL EM DUAS TECLAS — o W-v veste
   o elite-select clipboard (a lista do cliphist no seletor universal
   do craft-portal-chooser: busca fuzzy sem acento, setas e hover — a
@@ -64,7 +83,8 @@
       de queda — E195 T2) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
     · W-Escape → menu de sessão (2.0: o menu elite-sessao NATIVO do
       labwc; os aliases W-x/C-A-Delete de criador saíram na F16.2)
-    · Teclas XF86 de volume/brilho/mídia (o criador também as usa)
+    · Teclas XF86 de volume/brilho/mídia (o criador também as usa) · as do
+      notebook (touchpad, rádio) — v2.1 da F35: a base híbrida
 
   Desvios conscientes (documentados):
     · W-a → gaveta de aplicativos (craft-apps/nwg-drawer — F16.2: herda o
@@ -505,7 +525,9 @@
          A PARTE 2/2 do dono: nenhum gesto pode depender de tecla que o
          teclado compacto NÃO tem (Print/Fn-row ausentes). O que
          importa ganha um COMBO de modificador — redundante com as
-         teclas nativas de sempre, nunca no lugar delas:
+         teclas nativas de sempre, nunca no lugar delas (v2.1 da F35: a
+         queda honesta do volume é o wpctl — a MESMA fonte das teclas
+         XF86, do daemon e da barra; o pactl sai do teclado):
            · W-bracketleft/right → workspace anterior/próximo;
            · W-S-space → play/pause; W-S-m → mudo.
          BLOCO 3 — A MIGRAÇÃO DAS SETAS: o Super+Shift+Setas é AGORA o
@@ -522,10 +544,10 @@
       <action name="Execute" command="elite-daemon desk right" />
     </keybind>
     <keybind key="C-A-Up">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume raise || pactl set-sink-volume @DEFAULT_SINK@ +5%'" />
+      <action name="Execute" command="sh -c 'swayosd-client --output-volume raise || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'" />
     </keybind>
     <keybind key="C-A-Down">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume lower || pactl set-sink-volume @DEFAULT_SINK@ -5%'" />
+      <action name="Execute" command="sh -c 'swayosd-client --output-volume lower || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-'" />
     </keybind>
     <keybind key="C-A-Right">
       <action name="Execute" command="playerctl next" />
@@ -534,7 +556,7 @@
       <action name="Execute" command="playerctl previous" />
     </keybind>
     <keybind key="W-S-m">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume mute-toggle || pactl set-sink-mute @DEFAULT_SINK@ toggle'" />
+      <action name="Execute" command="sh -c 'swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'" />
     </keybind>
     <keybind key="W-S-space">
       <action name="Execute" command="playerctl play-pause" />
@@ -716,24 +738,26 @@
     <!-- ===== Mídia (knob do F75 Max + teclas Fn de notebook/fone) =====
          E74 — Fase 3: volume/brilho ganham OSD (swayosd — a barra per-
          centual flutuante). O client pede E O daemon aplica; sem daemon
-         vivo, o || degrada ao pactl/brightnessctl puro: a barra some,
-         a função NUNCA morre. Mic segue pactl (sem OSD — consciente). -->
+         vivo, o || degrada ao brightnessctl puro no brilho e, no som,
+         ao wpctl (v2.1 da F35: a MESMA fonte do elite-daemon e da barra
+         — o pactl de era sai das teclas): a barra some, a função NUNCA
+         morre. O mic tem OSD próprio (a tecla Fn de mute do VAIO). -->
     <!-- E103: A GRAMÁTICA CERTA DO CLIENT (README do swayosd, main):
          flags output-volume raise/lower/mute-toggle e input-volume
          mute-toggle. O "volume" da era antiga o swayosd atual RECUSA
          ("not a valid option") em CADA tecla. O MIC ganha OSD: o estado
          do mute é feedback, não segredo (a diretriz do dono). -->
     <keybind key="XF86AudioRaiseVolume">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume raise || pactl set-sink-volume @DEFAULT_SINK@ +5%'" />
+      <action name="Execute" command="sh -c 'swayosd-client --output-volume raise || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'" />
     </keybind>
     <keybind key="XF86AudioLowerVolume">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume lower || pactl set-sink-volume @DEFAULT_SINK@ -5%'" />
+      <action name="Execute" command="sh -c 'swayosd-client --output-volume lower || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-'" />
     </keybind>
     <keybind key="XF86AudioMute">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume mute-toggle || pactl set-sink-mute @DEFAULT_SINK@ toggle'" />
+      <action name="Execute" command="sh -c 'swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'" />
     </keybind>
     <keybind key="XF86AudioMicMute">
-      <action name="Execute" command="sh -c 'swayosd-client --input-volume mute-toggle || pactl set-source-mute @DEFAULT_SOURCE@ toggle'" />
+      <action name="Execute" command="sh -c 'swayosd-client --input-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'" />
     </keybind>
     <keybind key="XF86AudioPlay">
       <action name="Execute" command="playerctl play-pause" />
@@ -747,11 +771,22 @@
     <keybind key="XF86AudioPrev">
       <action name="Execute" command="playerctl previous" />
     </keybind>
+    <!-- v2.1 (F35 · 1.0-155) — AS TECLAS Fn DO NOTEBOOK: o brilho desce
+         a passos de 5% (a tela do VAIO FE16 tem 20 degraus úteis — os
+         10% de era saltavam dois), o touchpad e o rádio têm a porta
+         própria. Quem não tem a tecla não perde nada: o labwc só
+         dispara o keysym que o hardware envia. -->
     <keybind key="XF86MonBrightnessUp">
-      <action name="Execute" command="sh -c 'swayosd-client --brightness +10% || brightnessctl set +10%'" />
+      <action name="Execute" command="sh -c 'swayosd-client --brightness +5% || brightnessctl set +5%'" />
     </keybind>
     <keybind key="XF86MonBrightnessDown">
-      <action name="Execute" command="sh -c 'swayosd-client --brightness -10% || brightnessctl set 10%-'" />
+      <action name="Execute" command="sh -c 'swayosd-client --brightness -5% || brightnessctl set 5%-'" />
+    </keybind>
+    <keybind key="XF86TouchpadToggle">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-touchpad toggle'" />
+    </keybind>
+    <keybind key="XF86WLAN">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-daemon radio'" />
     </keybind>
   </keyboard>
 
@@ -811,13 +846,29 @@
        graça. O adaptive de fábrica (a curva) fica a UM clique de distância
        no craft-prefs (a preferência é do dono, aplicada na hora pelo
        reconfigure do próprio labwc). Sem hardcode de máquina: a regra é
-       do CATEGORY default — TODO ponteiro da casa veste a mesma curva. -->
+       do CATEGORY default — TODO ponteiro da casa veste a mesma curva.
+       v2.1 (F35 · 1.0-155) — O TOUCHPAD DO NOTEBOOK (a base híbrida: o
+       VAIO FE16 e qualquer portátil do dono): a category="touchpad"
+       (labwc-config(5) §LIBINPUT — o libinput do compositor classifica
+       o dispositivo, o nome da máquina NUNCA é hardcode) veste o gesto
+       de notebook de sempre — o tap para clicar, a rolagem natural, o
+       clique suspenso enquanto o dono digita (o palm rejection do
+       dia a dia) e a emulação do botão do meio (o clique com três
+       dedos). O mouse USB e o ponteiro de mesa NÃO casam: a regra
+       default acima segue com a curva competitiva F75. A tecla
+       XF86TouchpadToggle liga/desliga (o elite-touchpad). -->
   <libinput>
     <device category="default">
       <tap>yes</tap>
       <accelProfile>flat</accelProfile>
       <pointerSpeed>0.0</pointerSpeed>
       <!-- <disableWhileTyping>yes</disableWhileTyping> -->
+    </device>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <naturalScroll>yes</naturalScroll>
+      <disableWhileTyping>yes</disableWhileTyping>
+      <middleEmulation>yes</middleEmulation>
     </device>
   </libinput>
 
@@ -869,10 +920,17 @@
          labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
          o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do
          Wine/Hydra). O contrato do jogo:
-           · serverDecoration="yes" — o cliente X11 NÃO negocia
-             xdg-decoration: a moldura CONSISTENTE no primeiro mapa é
-             declarada SÓ para ele (o E126 cura o hint nua ao SAIR do
-             fullscreen; ESTA regra cura o NASCIMENTO decorado);
+           · <action name="ToggleFullscreen" /> — v2.1 (F35 · 1.0-155):
+             O JOGO NASCE EM TELA CHEIA pelo ToggleFullscreen DO
+             COMPOSITOR no primeiro mapa (a ação da windowRule roda
+             ON_FIRST_MAP — a mesma porta do W-f/F11 de sempre). O
+             serverDecoration="yes" de 1.0-104 SAIU: a moldura declarada
+             ao cliente X11 que pede a tela inteira (1920x1080 ancorada
+             em (0,0)) DESLOCAVA a janela — a barra de título comia a
+             faixa de cima do jogo e a âncora (0,0) do cliente já não
+             batia com a do servidor (o relato do laboratório: o jogo
+             "nascia torto" no XWayland). Em tela cheia a moldura é
+             nula — nada a declarar;
            · ignoreConfigureRequest="yes" — o jogo X11 NÃO se posiciona e
              não se dimensiona sozinho (o man: "prevents a X11 window to
              position and size itself"): o LOOP DE PISCADA dos jogos
@@ -882,9 +940,11 @@
              círculo); o ToggleFullscreen REAL é do COMPOSITOR (W-f e
              F11 — as duas portas canônicas de sempre, a ação labwc —
              nunca a auto-maximização do cliente; os aliases A-F11 e
-             A-Return de era saíram na F16.2). -->
-    <windowRule identifier="steam_app_*" serverDecoration="yes" ignoreConfigureRequest="yes" />
-    <windowRule identifier="*.exe" serverDecoration="yes" ignoreConfigureRequest="yes" />
+             A-Return de era saíram na F16.2). O xorg-xwininfo viaja na
+             dose — o craft-dump diagnostica a geometria REAL da janela
+             XWayland (a âncora, o tamanho e o estado) na perícia. -->
+    <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <windowRule identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
     <!-- F33 (1.0-153) — A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES DE IMAGEM:
          o print do dono fotografou o imv (o visualizador padrão da
          casa) nascendo SEM titlebar, SEM borda e SEM botões de janela —
