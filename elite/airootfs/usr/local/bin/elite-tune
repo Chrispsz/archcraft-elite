@@ -290,7 +290,10 @@ alsa_automute() {
   for _c in /proc/asound/card[0-9]*; do
     [ -r "$_c/id" ] || continue
     _n="${_c##*/card}"; _id="$(cat "$_c/id" 2>/dev/null)"
-    amixer -c "$_n" scontrols 2>/dev/null | grep -q "'Auto-Mute Mode'" || continue
+    # o here-string é o juízo do SC2337 (o grep -q em PIPE sob pipefail é
+    # corrida de exit code — a entrada NÃO-PIPE veste de uma vez; a MESMA
+    # régua do grep -q 'x86-64-v3' do ISA logo acima)
+    grep -q "'Auto-Mute Mode'" < <(amixer -c "$_n" scontrols 2>/dev/null) || continue
     if amixer -c "$_n" sset 'Auto-Mute Mode' Enabled >/dev/null 2>&1; then
       _vestiu=$((_vestiu + 1))
     else
