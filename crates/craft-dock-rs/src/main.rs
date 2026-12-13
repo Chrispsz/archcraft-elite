@@ -72,6 +72,11 @@
 // verdade (feature "gui") — a lei do degrau sem um allow na casa)
 #[cfg(any(test, feature = "gui"))]
 mod icons;
+// v156 (Commit 4) — A NORMALIZAÇÃO ÓPTICA: o funil std-only dos ícones
+// (alpha-trim, escala 80%, densidade < 0.45 → squircle) — testa em
+// qualquer lugar, veste a GUI pela ui.rs (a lei do degrau).
+#[cfg(any(test, feature = "gui"))]
+mod optics;
 #[cfg(any(test, feature = "gui"))]
 mod procapp;
 #[cfg(any(test, feature = "gui"))]

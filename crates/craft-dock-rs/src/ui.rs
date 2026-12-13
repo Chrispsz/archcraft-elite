@@ -76,7 +76,7 @@
 //   press×click duplicava o verbo) e a assinatura do fio não falece por
 //   silêncio (o BusClient de hoje reconecta sozinho — zero espaço
 //   preto no fecho; o "EVT ON" de era morreu com o toplevel.sock).
-use crate::{appicon_cache_dir, css_path, icons, log, pins_path, procapp, read_pins, sock,
+use crate::{appicon_cache_dir, css_path, icons, log, optics, pins_path, procapp, read_pins, sock,
             bus_sock, VERSION};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -103,6 +103,86 @@ use gtk4_layer_shell::LayerShell;
 
 /// Escala fixa de fábrica (spec M3.2 — o mesmo 36 do Python).
 const ICON_SIZE: i32 = 36;
+
+/// v156 (Commit 4) — O FATOR DE ESCALA DO MONITOR para a rasterização
+/// dos ícones em arquivo: o primeiro monitor vivo do display dita o
+/// `scale_factor` (o dock ancora num output só — a lei da âncora base);
+/// sem display (o stub sem-gui) o fallback honesto é 1.
+fn fator_escala() -> i32 {
+    if let Some(disp) = gdk::Display::default() {
+        let lista = disp.monitors();
+        for i in 0..lista.n_items() {
+            if let Some(mon) = lista.item(i).and_downcast::<gdk::Monitor>() {
+                return mon.scale_factor().max(1);
+            }
+        }
+    }
+    1
+}
+
+/// v156 (Commit 4) — A CARGA ESCALADA: o arquivo do ícone (PNG ou SVG)
+/// rasterizado pelo IconPaintable do GTK no tamanho nativo
+/// `ICON_SIZE × scale_factor` (o loader do GTK multiplica o scale por
+/// dentro — o SVG nasce nítido no monitor 2x, nunca esticado) e
+/// devolvido como buffer RGBA reto + dimensões. None quando o arquivo
+/// não decodifica ou o snapshot não é textura simples (o chamador cai
+/// no set_from_file de era — nunca um botão sem cara).
+fn carregar_rgba_escalado(path: &Path, px: u32) -> Option<(Vec<u8>, u32, u32)> {
+    let file = gtk::gio::File::for_path(path);
+    let paintable = gtk::IconPaintable::new_for_file(&file, px as i32, 1);
+    let mut snap = gtk::Snapshot::new();
+    paintable.snapshot(&mut snap, px as f64, px as f64);
+    let node = snap.to_node()?;
+    let tex_node = node.downcast::<gtk::gsk::TextureNode>().ok()?;
+    let tex = tex_node.texture();
+    let w = tex.width() as u32;
+    let h = tex.height() as u32;
+    if w == 0 || h == 0 {
+        return None;
+    }
+    let mut data = vec![0u8; (w * h * 4) as usize];
+    tex.download(&mut data);
+    match tex.format() {
+        gdk::MemoryFormat::R8g8b8a8 => Some((data, w, h)),
+        gdk::MemoryFormat::B8g8r8a8 => {
+            // o GSK costuma entregar BGRA — a casa fala RGBA reto
+            for pixel in data.chunks_exact_mut(4) {
+                pixel.swap(0, 2);
+            }
+            Some((data, w, h))
+        }
+        _ => None,
+    }
+}
+
+/// v156 (Commit 4) — A NORMALIZAÇÃO ÓPTICA NO BOTÃO: todo `set_from_file`
+/// da dock passa por aqui. O buffer escalado entra no funil `optics` (o
+/// alpha-trim descarta a margem vazia, o glifo casa com 80% do slot
+/// centrado em (w/2, h/2) e a silhueta com densidade < 0.45 ganha o
+/// squircle de fundo) e sai como MemoryTexture no tamanho nativo — o
+/// `set_pixel_size` mantém o slot em CSS px e o scale do monitor faz a
+/// nitidez. Sem carga (arquivo estranho) o set_from_file de era cobre.
+fn set_icon_file(img: &gtk::Image, path: &Path) {
+    let scale = fator_escala();
+    let px = (ICON_SIZE as u32) * (scale as u32);
+    if let Some((buf, w, h)) = carregar_rgba_escalado(path, px) {
+        let norm = optics::normalize(&buf, w, h, px, &optics::SquircleStyle::tema_da_casa());
+        let bytes = glib::Bytes::from_owned(norm);
+        let stride = (px * 4) as usize;
+        let tex = gdk::MemoryTexture::new(
+            px as i32,
+            px as i32,
+            gdk::MemoryFormat::R8g8b8a8,
+            &bytes,
+            stride,
+        );
+        img.set_from_paintable(Some(&tex));
+        img.set_pixel_size(ICON_SIZE);
+        return;
+    }
+    img.set_from_file(Some(path));
+}
+
 /// O float da pílula DENTRO da superfície (margem GTK — a zona
 /// exclusiva cobre pílula + vão).
 const PILL_FLOAT: i32 = 6;
@@ -823,8 +903,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             // o botão vivo ganha a cara nova (idle = main thread)
             let s = st.borrow();
             if let Some(row) = s.raws.get(&key) {
-                row.image.set_from_file(Some(&path));
-                row.image.set_pixel_size(ICON_SIZE);
+                set_icon_file(&row.image, &path);
                 log(&format!(
                     "raw ícone: '{key}' EXTRAÍDO em thread para o cache ({})",
                     path.display()
@@ -1562,7 +1641,7 @@ fn app_icon_image(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry) -> gtk::
     if !entry.icon.is_empty() {
         let p = Path::new(&entry.icon);
         if p.is_absolute() && p.is_file() {
-            img.set_from_file(Some(p));
+            set_icon_file(&img, p);
             return img;
         }
     }
@@ -1591,7 +1670,7 @@ fn app_icon_image(st: &Rc<RefCell<State>>, entry: &icons::DesktopEntry) -> gtk::
     let roots = icons::icon_roots(&home);
     for n in &names {
         if let Some(hit) = icons::find_icon_file(n, &roots) {
-            img.set_from_file(Some(&hit));
+            set_icon_file(&img, &hit);
             return img;
         }
     }
@@ -1663,7 +1742,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
     // (3) o GEAR LEVER + a BUSCA nas raízes E132 (flatpak exports incl.)
     if !done {
         if let Some(hit) = icons::gearlever_icon(key, &home) {
-            img.set_from_file(Some(&hit));
+            set_icon_file(&img, &hit);
             done = true;
             log(&format!("raw ícone: '{key}' veio do Gear Lever ({})", hit.display()));
         }
@@ -1671,7 +1750,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
     if !done {
         let roots = icons::icon_roots(&home);
         if let Some(hit) = icons::find_icon_file(key, &roots) {
-            img.set_from_file(Some(&hit));
+            set_icon_file(&img, &hit);
             done = true;
         }
     }
@@ -1683,7 +1762,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
         if let Some((ai, m)) = procapp::proc_appimage(Path::new("/proc"), key, uid) {
             let cached = icons::appicon_cache_path(&appicon_cache_dir(), &ai.to_string_lossy());
             if cached.is_file() {
-                img.set_from_file(Some(&cached));
+                set_icon_file(&img, &cached);
                 done = true;
                 log(&format!(
                     "raw ícone: '{key}' veio do cache da casa ({})",
@@ -1698,7 +1777,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
     if !done {
         if let Some(m) = &mount {
             if let Some(diricon) = procapp::diricon_of_mount(m) {
-                img.set_from_file(Some(&diricon));
+                set_icon_file(&img, &diricon);
                 done = true;
                 log(&format!(
                     "raw ícone: '{key}' ganhou o .DirIcon do AppImage montado ({})",
@@ -1733,7 +1812,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
             // re-extrai) e o MISS veste o caminho novo da dose
             let cached = crate::exeicon_cache_lookup(&exe.to_string_lossy());
             if cached.is_file() {
-                img.set_from_file(Some(&cached));
+                set_icon_file(&img, &cached);
                 done = true;
                 log(&format!(
                     "raw ícone: '{key}' veio do cache de exe ({})",
@@ -1747,7 +1826,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
                     .unwrap_or_default();
                 let roots = icons::game_cache_roots(&home);
                 if let Some(hit) = icons::find_image_file(&stem, &roots) {
-                    img.set_from_file(Some(&hit));
+                    set_icon_file(&img, &hit);
                     done = true;
                     log(&format!(
                         "raw ícone: '{key}' veio do cache de jogo ({})",
@@ -1757,7 +1836,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
             }
             if !done {
                 if let Some(hit) = procapp::adjacent_icon(&exe) {
-                    img.set_from_file(Some(&hit));
+                    set_icon_file(&img, &hit);
                     done = true;
                     log(&format!(
                         "raw ícone: '{key}' ganhou o ícone adjacente ao .exe ({})",
@@ -1785,7 +1864,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
     if !done {
         if let Some(exe) = procapp::proc_argv0_executable(Path::new("/proc"), key, uid) {
             if let Some(hit) = procapp::adjacent_icon(&exe) {
-                img.set_from_file(Some(&hit));
+                set_icon_file(&img, &hit);
                 done = true;
                 log(&format!(
                     "raw ícone: '{key}' ganhou o ícone adjacente ao binário ({})",
