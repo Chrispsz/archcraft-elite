@@ -344,8 +344,16 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
         # cai junto)
         pkill -TERM -f "$_sonda" 2>/dev/null || true
         pkill -TERM -f "craft-pick -T" 2>/dev/null || true
+        # E-auditoria 2026-12-14 (cura do vigia #49137211150): a janela de
+        # colheita era 20×0.1s = 2s e o vigia NO-GO no MESMO tree que a
+        # Suíte verde 16:01Z (#49131375844) e a bancada GO — o réu é o
+        # RELÓGIO sob a carga do docker privilegiado aninhado, não o
+        # processo (mesma árvore, mesmo regime, um verde e um vermelho =
+        # corrida provada). A janela veste 5s (50×0.1s) e o contrato
+        # CONTINUA reproando o zumbi verdadeiro: quem ignora o TERM por
+        # 5s inteiros ainda sobe como réu nomeado.
         _i=0
-        while [ "$_i" -lt 20 ] && { pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; }; do
+        while [ "$_i" -lt 50 ] && { pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; }; do
             sleep 0.1
             _i=$((_i + 1))
         done
