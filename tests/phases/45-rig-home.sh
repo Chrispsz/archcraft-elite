@@ -631,6 +631,250 @@ grep -q 'v156: rc.xml do uid juiz MIGRADO' "$RIG/posup.log" 2>/dev/null \
     || t_fail "rig v156: a voz da migração" "nenhum 'v156: rc.xml ... MIGRADO' no log"
 unset RIGF RCF
 
+# ═══ v156 (1.0-156) · O RIG DO VOL (o juiz-v156vol: as teclas de volume
+#         de ERA — o sh -c do swayosd-client com a queda honesta wpctl, a
+#         assinatura da casa da F35 — renovam para o elite-select vol
+#         DIRETO; o CONVERGIDO é intocado, o papel QUEBRADO não veste,
+#         o backup nasce ao lado e a segunda passada é NO-OP) ═════════
+RIGV="$WORK/rig-v156vol"
+rm -rf "$RIGV"
+mkdir -p "$RIGV/home/dono/.config/labwc" "$RIGV/home/convergido/.config/labwc" \
+         "$RIGV/home/quebrado/.config/labwc"
+# o rc.xml de era: as SEIS teclas de volume com o wrapper swayosd-client
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config><keyboard>' \
+    '    <keybind key="C-A-Up">' \
+    "      <action name=\"Execute\" command=\"sh -c 'swayosd-client --output-volume raise || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'\" />" \
+    '    </keybind>' \
+    '    <keybind key="C-A-Down">' \
+    "      <action name=\"Execute\" command=\"sh -c 'swayosd-client --output-volume lower || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-'\" />" \
+    '    </keybind>' \
+    '    <keybind key="W-S-m">' \
+    "      <action name=\"Execute\" command=\"sh -c 'swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'\" />" \
+    '    </keybind>' \
+    '    <keybind key="XF86AudioRaiseVolume">' \
+    "      <action name=\"Execute\" command=\"sh -c 'swayosd-client --output-volume raise || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'\" />" \
+    '    </keybind>' \
+    '    <keybind key="XF86AudioLowerVolume">' \
+    "      <action name=\"Execute\" command=\"sh -c 'swayosd-client --output-volume lower || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-'\" />" \
+    '    </keybind>' \
+    '    <keybind key="XF86AudioMute">' \
+    "      <action name=\"Execute\" command=\"sh -c 'swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'\" />" \
+    '    </keybind>' \
+    '  </keyboard></labwc_config>' \
+    >"$RIGV/home/dono/.config/labwc/rc.xml"
+cp -p "$RIGV/home/dono/.config/labwc/rc.xml" "$RIGV/rc-de-era.txt"
+# o CONVERGIDO (já veste elite-select vol): INTOCÁVEL
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config><keyboard>' \
+    '    <keybind key="XF86AudioRaiseVolume">' \
+    '      <action name="Execute" command="elite-select vol raise" />' \
+    '    </keybind>' \
+    '  </keyboard></labwc_config>' \
+    >"$RIGV/home/convergido/.config/labwc/rc.xml"
+cp -p "$RIGV/home/convergido/.config/labwc/rc.xml" "$RIGV/rc-convergido.txt"
+# o QUEBRADO (o juiz recusa)
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config><keyboard>' \
+    "    <keybind key=\"XF86AudioRaiseVolume\"><action name=\"Execute\" command=\"sh -c 'swayosd-client --output-volume raise || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'\" />" \
+    '  </keyboard>' \
+    >"$RIGV/home/quebrado/.config/labwc/rc.xml"
+cp -p "$RIGV/home/quebrado/.config/labwc/rc.xml" "$RIGV/rc-quebrado.txt"
+
+v156vol_migra() { # a corrida do juiz-v156vol (raiz OU userns — o MESMO binário)
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" \
+            ELITE_JUIZ_HOME="$RIGV/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+            ELITE_JUIZ_LOG="$RIG/posup.log" \
+            bash "$POSUP" juiz-v156vol >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" \
+            ELITE_JUIZ_HOME="$RIGV/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup.lock" \
+            ELITE_JUIZ_LOG="$RIG/posup.log" \
+            bash "$POSUP" juiz-v156vol >/dev/null 2>&1
+    fi
+}
+v156vol_migra
+RCVO="$RIGV/home/dono/.config/labwc/rc.xml"
+if ! grep -q 'swayosd-client --output-volume' "$RCVO" 2>/dev/null \
+   && grep -qF '<action name="Execute" command="elite-select vol raise" />' "$RCVO" \
+   && grep -qF '<action name="Execute" command="elite-select vol lower" />' "$RCVO" \
+   && grep -qF '<action name="Execute" command="elite-select vol mute" />' "$RCVO"; then
+    t_ok "rig v156vol: as SEIS teclas de volume renovam para o elite-select vol DIRETO (o wpctl mora DENTRO do verbo e o craft-osd narra o nome da saída — a tecla do dono com OUTRO comando segue)"
+else
+    t_fail "rig v156vol: o renovo das teclas de volume" "$(grep -n 'output-volume\|elite-select vol' "$RCVO" | head -4)"
+fi
+xml_ok "rig v156vol: o papel renovado casa no parser" "$RCVO"
+cmp -s "$RIGV/home/convergido/.config/labwc/rc.xml" "$RIGV/rc-convergido.txt" \
+    && [ ! -e "$RIGV/home/convergido/.config/labwc/rc.xml.bak-elite-v156vol" ] \
+    && t_ok "rig v156vol: o rc.xml CONVERGIDO é INTOCÁVEL (o grep-gate — sem backup novo)" \
+    || t_fail "rig v156vol: o convergido intocado" "a migração vestiu sem precisar"
+if command -v xmllint >/dev/null 2>&1 || [ "${tem_juiz:-0}" = 1 ]; then
+    cmp -s "$RIGV/home/quebrado/.config/labwc/rc.xml" "$RIGV/rc-quebrado.txt" \
+        && t_ok "rig v156vol: o papel QUEBRADO segue de pé (o juiz recusa — nada veste por cima)" \
+        || t_fail "rig v156vol: o papel quebrado intocado" "o juiz deixou vestir"
+else
+    t_skip "rig v156vol: o papel quebrado intocado" "sem juiz de XML no ambiente"
+fi
+[ -f "$RIGV/home/dono/.config/labwc/rc.xml.bak-elite-v156vol" ] \
+    && cmp -s "$RIGV/home/dono/.config/labwc/rc.xml.bak-elite-v156vol" "$RIGV/rc-de-era.txt" \
+    && t_ok "rig v156vol: o backup .bak-elite-v156vol nasce ao lado com o papel de era" \
+    || t_fail "rig v156vol: o backup" "ausente ou diferente do original"
+cp -p "$RCVO" "$RIGV/rc-migrado.txt"
+v156vol_migra
+cmp -s "$RCVO" "$RIGV/rc-migrado.txt" \
+    && t_ok "rig v156vol: a segunda passada é NO-OP (byte a byte — idempotência de lei)" \
+    || t_fail "rig v156vol: a segunda passada é no-op" "o rc.xml mudou na re-migração"
+unset RIGV RCVO
+
+# ═══ v156 (1.0-156) · O RIG DE PAPEL DO SELETOR (o audio-out no pactl
+#         JSON, o polling do A2DP e o OSD do vol — os bins de mentira no
+#         PATH; o header do elite-select promete o rig desde a F34 e a
+#         porteira cobra) ═════════════════════════════════════════════
+if command -v python3 >/dev/null 2>&1; then
+    RIGP="$WORK/rig-select"
+    rm -rf "$RIGP"
+    mkdir -p "$RIGP/bin"
+    SELBIN="$REPO/elite/airootfs/usr/local/bin/elite-select"
+    # o pactl de mentira: o fone HB200 negocia o A2DP na TERCEIRA leitura
+    cat >"$RIGP/bin/pactl" <<'EOF'
+#!/bin/sh
+case "$*" in
+    "-f json list sinks")
+        CNT="$(dirname "$0")/../conta"
+        n=0; [ -f "$CNT" ] && n=$(cat "$CNT" 2>/dev/null)
+        n=$((n + 1)); printf '%s' "$n" >"$CNT"
+        if [ "$n" -ge 3 ]; then
+            printf '[{"index":0,"name":"alsa_output.PCH.analog","description":"Starship/Matisse HD Audio Controller"},{"index":1,"name":"bluez_output.HB200.5C","description":"HB200"}]'
+        else
+            printf '[{"index":0,"name":"alsa_output.PCH.analog","description":"Starship/Matisse HD Audio Controller"}]'
+        fi
+        ;;
+    "get-default-sink") printf 'alsa_output.PCH.analog\n' ;;
+    "set-default-sink"*) printf 'set-default-sink %s\n' "$2" >>"$(dirname "$0")/../pactl.log" ;;
+    "-f json list sink-inputs") printf '[{"index":42},{"index":7}]' ;;
+    "move-sink-input"*) printf 'move-sink-input %s -> %s\n' "$2" "$3" >>"$(dirname "$0")/../pactl.log" ;;
+    *) : ;;
+esac
+exit 0
+EOF
+    # o bluetoothctl de mentira: o fone CONECTADO negociando
+    cat >"$RIGP/bin/bluetoothctl" <<'EOF'
+#!/bin/sh
+case "$*" in
+    "devices Connected") printf 'Device AA:BB:CC:DD:EE:FF HB200\n' ;;
+    *) : ;;
+esac
+exit 0
+EOF
+    # o bluetoothctl VAZIO (sem fone conectado — zero espera)
+    cat >"$RIGP/bin/bt-vazio" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+    # o wpctl de mentira: a verdade do volume (0.45; [MUTED] sob a flag)
+    cat >"$RIGP/bin/wpctl" <<'EOF'
+#!/bin/sh
+case "$*" in
+    "get-volume @DEFAULT_AUDIO_SINK@")
+        if [ -f "$(dirname "$0")/../mudo" ]; then
+            printf 'Volume: 0.45 [MUTED]\n'
+        else
+            printf 'Volume: 0.45\n'
+        fi
+        ;;
+    "set-volume"*|"set-mute"*) printf 'wpctl %s\n' "$*" >>"$(dirname "$0")/../wpctl.log" ;;
+    *) : ;;
+esac
+exit 0
+EOF
+    # o craft-osd de mentira: LOGA o texto (a prova do narrado)
+    cat >"$RIGP/bin/craft-osd" <<'EOF'
+#!/bin/sh
+printf 'osd %s\n' "$*" >>"$(dirname "$0")/../osd.log"
+exit 0
+EOF
+    # o seletor de mentira: devolve a escolha do arquivo
+    cat >"$RIGP/bin/escolhe" <<'EOF'
+#!/bin/sh
+cat "$(dirname "$0")/../escolha" 2>/dev/null
+exit 0
+EOF
+    chmod 755 "$RIGP"/bin/pactl "$RIGP"/bin/bluetoothctl "$RIGP"/bin/bt-vazio \
+        "$RIGP"/bin/wpctl "$RIGP"/bin/craft-osd "$RIGP"/bin/escolhe
+
+    # (1) a LISTA com o polling do A2DP (o fone negocia na 3ª leitura)
+    rm -f "$RIGP/conta" "$RIGP/pactl.log" "$RIGP/wpctl.log" "$RIGP/osd.log" "$RIGP/escolha" "$RIGP/mudo"
+    LISTA="$(ELITE_SELECT_LIST=1 PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bluetoothctl" \
+        WPCTL="$RIGP/bin/wpctl" CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" audio-out)"
+    if printf '%s\n' "$LISTA" | grep -q 'HB200' \
+       && printf '%s\n' "$LISTA" | grep -q 'Starship/Matisse HD Audio Controller (padrão)' \
+       && [ "$(printf '%s\n' "$LISTA" | wc -l)" -ge 2 ]; then
+        t_ok "rig papel: a LISTA do audio-out traz a DESCRIÇÃO amigável do pactl JSON (o parse textual do wpctl morre — o padrão leva o sufixo e o ícone)"
+    else
+        t_fail "rig papel: a lista do audio-out" "$LISTA"
+    fi
+    if [ "$(cat "$RIGP/conta" 2>/dev/null)" -ge 3 ]; then
+        t_ok "rig papel: o polling do A2DP esperou o fone negociar (>= 3 leituras — o teto de 6 × 500ms)"
+    else
+        t_fail "rig papel: o polling do A2DP" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
+    fi
+    # (2) a escolha veste o set-default-sink E os fluxos migram
+    rm -f "$RIGP/conta" "$RIGP/pactl.log" "$RIGP/osd.log"
+    printf 'bluez_output.HB200.5C\n' >"$RIGP/escolha"
+    ELITE_SELECT_CHOOSER="$RIGP/bin/escolhe" PACTL="$RIGP/bin/pactl" \
+        BTCTL="$RIGP/bin/bluetoothctl" WPCTL="$RIGP/bin/wpctl" \
+        CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" audio-out >/dev/null 2>&1
+    if grep -q '^set-default-sink bluez_output.HB200.5C$' "$RIGP/pactl.log" 2>/dev/null \
+       && grep -q '^move-sink-input 42 -> bluez_output.HB200.5C$' "$RIGP/pactl.log" \
+       && grep -q '^move-sink-input 7 -> bluez_output.HB200.5C$' "$RIGP/pactl.log"; then
+        t_ok "rig papel: a escolha veste o set-default-sink E os fluxos ativos migram (move-sink-input no mesmo gesto)"
+    else
+        t_fail "rig papel: a troca da saída" "$(cat "$RIGP/pactl.log" 2>/dev/null)"
+    fi
+    # (3) o vol raise: o wpctl veste E o OSD narra o nome junto ao percentual
+    rm -f "$RIGP/conta" "$RIGP/wpctl.log" "$RIGP/osd.log" "$RIGP/escolha" "$RIGP/mudo"
+    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bluetoothctl" \
+        CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" vol raise >/dev/null 2>&1
+    if grep -q 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+' "$RIGP/wpctl.log" 2>/dev/null \
+       && grep -q 'Starship/Matisse HD Audio Controller · 45%' "$RIGP/osd.log" 2>/dev/null; then
+        t_ok "rig papel: o vol raise veste o wpctl E o craft-osd narra o nome curto junto ao percentual (o volume tem nome)"
+    else
+        t_fail "rig papel: o OSD do vol" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
+    fi
+    # (4) o vol mute: o OSD narra o mudo com o ícone calado
+    rm -f "$RIGP/wpctl.log" "$RIGP/osd.log"
+    : >"$RIGP/mudo"
+    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bluetoothctl" \
+        CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" vol mute >/dev/null 2>&1
+    if grep -q 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle' "$RIGP/wpctl.log" 2>/dev/null \
+       && grep -q '· mudo' "$RIGP/osd.log" 2>/dev/null \
+       && grep -q 'audio-volume-muted-symbolic' "$RIGP/osd.log" 2>/dev/null; then
+        t_ok "rig papel: o vol mute veste o toggle E o OSD narra o mudo com o ícone calado"
+    else
+        t_fail "rig papel: o OSD do mudo" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
+    fi
+    # (5) sem fone conectado: UMA leitura, zero espera
+    rm -f "$RIGP/conta" "$RIGP/escolha" "$RIGP/mudo"
+    ELITE_SELECT_LIST=1 PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bt-vazio" \
+        WPCTL="$RIGP/bin/wpctl" CRAFTOSD="$RIGP/bin/craft-osd" \
+        bash "$SELBIN" audio-out >/dev/null 2>&1
+    if [ "$(cat "$RIGP/conta" 2>/dev/null)" = 1 ]; then
+        t_ok "rig papel: sem fone conectado a lista é a da hora (UMA leitura — zero espera de A2DP)"
+    else
+        t_fail "rig papel: o no-BT sem polling" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
+    fi
+    unset RIGP SELBIN LISTA
+else
+    t_skip "rig papel: o seletor no pactl JSON" "sem python3 no ambiente — o parse da casa não corre aqui"
+fi
+
 # ══════════════════════════════════════════════════════════════════════════
 # F35 (1.0-155) → v156 — A BASE HÍBRIDA NO rc.xml VIVO: o papel de ERA (as
 # DUAS windowRules dos jogos com serverDecoration, o brilho a 10%, o pactl

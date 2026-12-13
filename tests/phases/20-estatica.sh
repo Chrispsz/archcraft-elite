@@ -3911,11 +3911,14 @@ file_has "elite-select: o wrapper é FINO — o seletor é o craft-portal-choose
 file_has "elite-select: a porta power lista os cinco verbos da casa" "$SEL" 'Bloquear tela\tlock'
 file_has "elite-select: o power executa o verbo NATIVO do daemon para o sono (a queda é o craft-suspend)" "$SEL" 'elite-daemon suspend'
 file_hasnt "elite-select v156: a porta clipboard MORREU com o cliphist (o W-v do rc.xml, o watcher do autostart e o verbo aposentaram JUNTO — fechamento da v156)" "$SEL" 'cliphist decode'
-file_has "elite-select: a porta audio-out troca o padrão pelo wpctl" "$SEL" 'wpctl'
+file_has "elite-select v156: a porta audio-out troca o padrão pelo pactl JSON (a descrição amigável é o rótulo — o parse textual do wpctl morre)" "$SEL" 'pactl -f json list sinks'
+file_has "elite-select v156: a escolha veste o set-default-sink E os fluxos ativos migram (move-sink-input no mesmo gesto)" "$SEL" 'move-sink-input'
+file_has "elite-select v156: o polling do A2DP espera o fone Bluetooth negociar (6 tentativas × 500ms)" "$SEL" 'devices Connected'
+file_has "elite-select v156: o verbo vol veste o gesto E o craft-osd narra o nome curto junto ao percentual (a cura do dump v156)" "$SEL" 'craft-osd'
 file_has "elite-select: o cancelar é rc 0 SILENCIOSO (o dono que cancela não errou)" "$SEL" '--lines "$2"'
 file_has "elite-select: a porta de inspeção da porteira (a lista sem janela)" "$SEL" 'ELITE_SELECT_LIST'
 file_has "elite-select: o help é o verbo seguro (E90 — a descoberta não abre janela)" "$SEL" '-h|--help|uso'
-file_hasnt "elite-select: o wrapper NÃO reimplementa gerenciador (o mixers completo é o pwvucontrol oficial)" "$SEL" 'pactl set-'
+file_hasnt "elite-select: o wrapper NÃO reimplementa gerenciador (o mixers completo é o pwvucontrol oficial; o VOLUME segue pelo wpctl — nunca pelo pactl)" "$SEL" 'set-sink-volume'
 
 # (c) AS DUAS TECLAS DO rc.xml (v2.0)
 RC="$AIROOTFS/etc/skel/.config/labwc/rc.xml"
@@ -4060,7 +4063,10 @@ file_has "rc F35: a tecla do rádio veste o elite-daemon radio" "$RC" '<keybind 
 file_has "rc F35→v156: o touchpad é DIRETO (o argv puro — zero wrapper sh -c)" "$RC" '<action name="Execute" command="elite-touchpad toggle" />'
 file_has "rc F35→v156: o rádio é DIRETO (o argv puro — zero wrapper sh -c)" "$RC" '<action name="Execute" command="elite-daemon radio" />'
 file_has "rc F35: o brilho desce a passos de 5%" "$RC" 'brightnessctl set +5%'
-file_has "rc F35: o wpctl é a queda honesta do volume (a MESMA fonte do daemon e da barra)" "$RC" 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'
+file_has "rc v156: as teclas de volume vestem o elite-select vol DIRETO (o OSD narra o nome da saída junto ao percentual)" "$RC" '<action name="Execute" command="elite-select vol raise" />'
+file_hasnt "rc v156: o swayosd-client de era sai das teclas de volume (o OSD da casa narra QUAL saída está falando)" "$RC" 'swayosd-client --output-volume'
+file_has "elite-select v156: o wpctl é a queda honesta do volume (a MESMA fonte do daemon e da barra — mora DENTRO do verbo vol)" "$SEL" 'set-volume -l 1.5'
+file_has "barra v156: o OSD do volume no gesto (o nome curto da saída junto ao percentual — o craft-osd narra o scroll e o mudo)" "crates/craft-bar-rs/src/ui.rs" 'fn osd_volume'
 file_hasnt "rc F35: o pactl de era sai do teclado" "$RC" 'pactl set-sink-volume'
 file_has "rc F35: o environment segue SEM til (a regra invulnerável v153)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak/exports/share'
 file_hasnt "rc F35: nenhum til literal" "$AIROOTFS/etc/skel/.config/labwc/environment" 'XDG_DATA_DIRS=~'

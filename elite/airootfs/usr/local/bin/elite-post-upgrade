@@ -930,6 +930,93 @@ v156_migra_menu() {
     unset _v156m_raiz _v156m_juiz _v156m_h1 _v156m_uid1 _v156m_m
 }
 
+# ── v156 (1.0-156) · O RENOVO DAS TECLAS DE VOLUME (a cura do dump
+#    v156: o dono via a barra percentual do swayosd SEM SABER qual
+#    saída estava falando — as teclas de volume de ERA (o sh -c do
+#    swayosd-client com a queda honesta wpctl, a assinatura da casa da
+#    F35) renovam para o elite-select vol DIRETO: o wpctl mora DENTRO
+#    do verbo e o craft-osd narra o NOME CURTO da saída ativa junto ao
+#    percentual) ──────────────────────────────────────────────────────
+v156_migra_volume() {
+    _v156v_raiz="${1:-/home}"
+    _v156v_juiz="${2:-}"
+    for _v156v_h1 in "$_v156v_raiz"/*; do
+        [ -d "$_v156v_h1" ] || continue
+        _v156v_uid1="juiz"
+        if [ -z "$_v156v_juiz" ]; then
+            _v156v_uid1="$(stat -c %u "$_v156v_h1" 2>/dev/null || echo 0)"
+            case "$_v156v_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v156v_uid1" -ge 1000 ] || continue
+        fi
+        _v156v_rc="$_v156v_h1/.config/labwc/rc.xml"
+        caminho_livre "$_v156v_rc" || continue
+        # o portão grep: a tecla de volume de ERA (o swayosd-client com a
+        # queda honesta wpctl — a assinatura da casa da F35) — o rc.xml
+        # sem ela é domínio do dono, intocado
+        grep -q 'swayosd-client --output-volume' "$_v156v_rc" 2>/dev/null || continue
+        _v156v_bak="${_v156v_rc}.bak-elite-v156vol"
+        [ -f "$_v156v_bak" ] || cp -p "$_v156v_rc" "$_v156v_bak" 2>/dev/null || true
+        _v156v_tmp="$(mktemp "${_v156v_rc%/*}/.elite-v156vol.XXXXXX" 2>/dev/null || true)"
+        _v156v_ok=0
+        if [ -n "$_v156v_tmp" ]; then
+            # o awk de UM passo: a action de ERA (o sh -c com o
+            # swayosd-client E a queda honesta wpctl — a assinatura da
+            # casa) vira o command DIRETO do elite-select vol; a
+            # indentação da linha de era é preservada; a tecla que o
+            # dono vestiu com OUTRO comando é dele e segue (o renovo só
+            # casa a assinatura da casa)
+            awk '
+                index($0, "swayosd-client --output-volume") > 0 && index($0, "wpctl") > 0 {
+                    match($0, /^[ \t]*/)
+                    _ind = substr($0, 1, RLENGTH)
+                    if (index($0, "mute-toggle") > 0) {
+                        print _ind "<action name=\"Execute\" command=\"elite-select vol mute\" />"
+                    } else if (index($0, "--output-volume lower") > 0) {
+                        print _ind "<action name=\"Execute\" command=\"elite-select vol lower\" />"
+                    } else {
+                        print _ind "<action name=\"Execute\" command=\"elite-select vol raise\" />"
+                    }
+                    next
+                }
+                { print }
+            ' "$_v156v_rc" >"$_v156v_tmp" 2>/dev/null
+            if [ -s "$_v156v_tmp" ] \
+               && ! grep -q 'swayosd-client --output-volume' "$_v156v_tmp" 2>/dev/null; then
+                if command -v xmllint >/dev/null 2>&1; then
+                    xmllint --noout "$_v156v_tmp" >/dev/null 2>&1 && _v156v_ok=1
+                elif command -v craft-audit >/dev/null 2>&1; then
+                    craft-audit xml "$_v156v_tmp" >/dev/null 2>&1 && _v156v_ok=1
+                else
+                    _v156v_ok=1
+                fi
+            fi
+        fi
+        if [ "$_v156v_ok" = 1 ]; then
+            if chown --reference="$_v156v_rc" "$_v156v_tmp" 2>/dev/null \
+               && chmod --reference="$_v156v_rc" "$_v156v_tmp" 2>/dev/null \
+               && sync -f "$_v156v_tmp" 2>/dev/null \
+               && mv -f "$_v156v_tmp" "$_v156v_rc" 2>/dev/null; then
+                tlog "v156vol: rc.xml do uid ${_v156v_uid1:-juiz} MIGRADO (as teclas de volume vestem o elite-select vol DIRETO — o OSD narra o nome da saída junto ao percentual; backup .bak-elite-v156vol)"
+            else
+                rm -f "$_v156v_tmp" 2>/dev/null || true
+                _v156v_ok=0
+            fi
+        else
+            [ -f "$_v156v_tmp" ] && rm -f "$_v156v_tmp" 2>/dev/null || true
+            [ -f "$_v156v_bak" ] && cp -p "$_v156v_bak" "$_v156v_rc" 2>/dev/null || true
+            tlog "v156vol: rc.xml do uid ${_v156v_uid1:-juiz} — o papel renovado FALHOU no juiz (o backup restaura; o caso fica nomeado para a próxima dose)"
+        fi
+        unset _v156v_tmp _v156v_ok _v156v_bak
+        # a sessão VIVA veste na hora (o reconfigure do labwc relê o
+        # rc.xml sem relogin — o mesmo gesto da casa de sempre)
+        if [ -z "$_v156v_juiz" ] \
+           && pgrep -u "$_v156v_uid1" -x labwc >/dev/null 2>&1; then
+            runuser -u "#$_v156v_uid1" -- env XDG_RUNTIME_DIR="/run/user/$_v156v_uid1" labwc --reconfigure >/dev/null 2>&1 || true
+        fi
+    done
+    unset _v156v_raiz _v156v_juiz _v156v_h1 _v156v_uid1 _v156v_rc
+}
+
 # ── F29 (1.0-149) — A DOSE DA FRENTE 29 (o modus operandi multi-hardware):
 #      a migração do MODO DE JOGO UNIVERSAL, do AFINADOR DE FLATPAKS, da
 #      CURADORIA DE PACOTES e do EXTRATOR PADRÃO — tudo idempotente, tudo
@@ -1287,7 +1374,13 @@ if [ "${1:-}" = "juiz-v156" ]; then
     f34_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
     v156_migra_menu "${ELITE_JUIZ_HOME:-/home}" juiz
     v156_ceifa_cliphist "${ELITE_JUIZ_HOME:-/home}" juiz
-    tlog "post-upgrade juiz-v156: concluído (a ceifa + o menu da v156 correram no rig de mentira — a suíte pericia o papel)"
+    v156_migra_volume "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v156: concluído (a ceifa + o menu + as teclas de volume da v156 correram no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+if [ "${1:-}" = "juiz-v156vol" ]; then
+    v156_migra_volume "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v156vol: concluído (o renovo das teclas de volume correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -5182,6 +5275,7 @@ f34_cinto_logind
 f35_migra_rc /home
 v156_ceifa_cliphist /home
 v156_migra_menu /home
+v156_migra_volume /home
 # ── F28-a (1.0-148) — O VERBO DE CENTRALIZAÇÃO VESTE A GRAMÁTICA DE ───────
 #      VERDADE NOS RIGS VIVOS (a evidência do dossiê-unificado: o journal
 #      da 1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — a F27

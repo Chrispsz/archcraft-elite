@@ -524,9 +524,10 @@
          A PARTE 2/2 do dono: nenhum gesto pode depender de tecla que o
          teclado compacto NÃO tem (Print/Fn-row ausentes). O que
          importa ganha um COMBO de modificador — redundante com as
-         teclas nativas de sempre, nunca no lugar delas (v2.1 da F35: a
-         queda honesta do volume é o wpctl — a MESMA fonte das teclas
-         XF86, do daemon e da barra; o pactl sai do teclado):
+         teclas nativas de sempre, nunca no lugar delas (v156: as teclas
+         de volume vestem o elite-select vol — o wpctl mora DENTRO do
+         verbo e o craft-osd narra o nome da saída junto ao percentual;
+         o pactl sai do teclado):
            · W-bracketleft/right → workspace anterior/próximo;
            · W-S-space → play/pause; W-S-m → mudo.
          BLOCO 3 — A MIGRAÇÃO DAS SETAS: o Super+Shift+Setas é AGORA o
@@ -543,10 +544,10 @@
       <action name="Execute" command="elite-daemon desk right" />
     </keybind>
     <keybind key="C-A-Up">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume raise || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'" />
+      <action name="Execute" command="elite-select vol raise" />
     </keybind>
     <keybind key="C-A-Down">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume lower || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-'" />
+      <action name="Execute" command="elite-select vol lower" />
     </keybind>
     <keybind key="C-A-Right">
       <action name="Execute" command="playerctl next" />
@@ -555,7 +556,7 @@
       <action name="Execute" command="playerctl previous" />
     </keybind>
     <keybind key="W-S-m">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'" />
+      <action name="Execute" command="elite-select vol mute" />
     </keybind>
     <keybind key="W-S-space">
       <action name="Execute" command="playerctl play-pause" />
@@ -735,25 +736,26 @@
     </keybind>
 
     <!-- ===== Mídia (knob do F75 Max + teclas Fn de notebook/fone) =====
-         E74 — Fase 3: volume/brilho ganham OSD (swayosd — a barra per-
-         centual flutuante). O client pede E O daemon aplica; sem daemon
-         vivo, o || degrada ao brightnessctl puro no brilho e, no som,
-         ao wpctl (v2.1 da F35: a MESMA fonte do elite-daemon e da barra
-         — o pactl de era sai das teclas): a barra some, a função NUNCA
-         morre. O mic tem OSD próprio (a tecla Fn de mute do VAIO). -->
+         v156 — O VOLUME TEM NOME: as teclas de volume vestem o
+         elite-select vol (raise · lower · mute — o wpctl mora DENTRO do
+         verbo e o craft-osd narra o NOME CURTO da saída ativa junto ao
+         percentual: HB200 · 50% contra Starship/Matisse · 45%; a barra
+         percentual do swayosd não dizia QUAL saída estava falando). O
+         brilho segue no swayosd (a queda honesta é o brightnessctl) e o
+         mic tem OSD próprio (a tecla Fn de mute do VAIO). -->
     <!-- E103: A GRAMÁTICA CERTA DO CLIENT (README do swayosd, main):
          flags output-volume raise/lower/mute-toggle e input-volume
          mute-toggle. O "volume" da era antiga o swayosd atual RECUSA
          ("not a valid option") em CADA tecla. O MIC ganha OSD: o estado
          do mute é feedback, não segredo (a diretriz do dono). -->
     <keybind key="XF86AudioRaiseVolume">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume raise || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'" />
+      <action name="Execute" command="elite-select vol raise" />
     </keybind>
     <keybind key="XF86AudioLowerVolume">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume lower || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-'" />
+      <action name="Execute" command="elite-select vol lower" />
     </keybind>
     <keybind key="XF86AudioMute">
-      <action name="Execute" command="sh -c 'swayosd-client --output-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'" />
+      <action name="Execute" command="elite-select vol mute" />
     </keybind>
     <keybind key="XF86AudioMicMute">
       <action name="Execute" command="sh -c 'swayosd-client --input-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'" />

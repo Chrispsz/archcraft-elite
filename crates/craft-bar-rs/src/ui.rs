@@ -1088,6 +1088,7 @@ fn build(app: &gtk::Application) {
             clique_solto(&btn_audio, move |botao| if botao == 3 {
                 solta(&["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]);
                 pede_audio_detalhe();
+                osd_volume();
             } else if botao == 2 {
                 // F29 T6 — O MEIO É DO PLAY MULTI (a diretriz do dono:
                 // tocar em DUAS saídas ao mesmo tempo): o verbo viaja
@@ -1667,6 +1668,31 @@ fn foto_audio() -> Option<AudioDetalhe> {
 fn pede_audio_detalhe() {
     std::thread::spawn(move || {
         entrega(Msg::AudioDet(foto_audio()));
+    });
+}
+
+/// v156 (Commit 5) — O OSD DO VOLUME NO GESTO (a diretriz: ao alterar o
+/// volume — o scroll na barra ou a tecla no teclado — o dono VÊ qual
+/// saída está falando: o NOME CURTO da saída ativa junto ao percentual,
+/// o `HB200 · 50%` contra o `Starship/Matisse · 45%` — a barra
+/// percentual do swayosd não dizia QUAL saída estava falando). A FOTO é
+/// a MESMA do pede_audio_detalhe (wpctl status + get-volume em thread
+/// curta); o craft-osd é best-effort (sem bin no PATH o ícone da barra
+/// segue — o aviso nunca bloqueia o gesto).
+fn osd_volume() {
+    std::thread::spawn(move || {
+        let Some(foto) = foto_audio() else { return };
+        let Some(sink) = foto.sink else { return };
+        let nome = sink.nome.clone();
+        let (texto, icone) = if sink.mudo {
+            (format!("{nome} · mudo"), "audio-volume-muted-symbolic")
+        } else {
+            (
+                format!("{nome} · {}%", (sink.vol * 100.0).round() as i32),
+                "audio-volume-high-symbolic",
+            )
+        };
+        solta(&["craft-osd", &texto, icone, "--ms", "900"]);
     });
 }
 
@@ -2785,6 +2811,11 @@ fn acumula_volume(
             // pergunta ao wpctl e o push do daemon veste no fio logo
             // depois — idempotente no ícone)
             pede_audio_detalhe();
+            // v156 (Commit 5) — o OSD do volume no gesto (só o assento da
+            // SAÍDA narra: o scroll do mic não fala da saída)
+            if alvo == "@DEFAULT_AUDIO_SINK@" {
+                osd_volume();
+            }
         }
     });
 }

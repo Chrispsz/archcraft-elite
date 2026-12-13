@@ -165,7 +165,7 @@ fi
 for par in 'craft-apps|a gaveta com toggle' 'pwvucontrol|o mixer' \
            'elite-abre-rede|a porta única da rede (E195 T2)' 'blueman-manager|o bluetooth' \
            'craft-lock|o lock' 'craft-shot|a captura' \
-           'elite-select|o seletor universal em ação (power · audio-out — F34→v156)'; do
+           'elite-select|o seletor universal em ação (power · vol · audio-out — v156)'; do
     bin="${par%%|*}"; papel="${par##*|}"
     if grep -q "$bin" "$RC"; then
         t_ok "rc.xml: $papel ($bin) é verbo de primeira classe"
