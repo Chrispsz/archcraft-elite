@@ -589,20 +589,21 @@ octopi
 ## ── F11 (1.0-130) — A AUDITORIA CRUZADA DE PACOTES (o pacman -Qqe da
 ## bancada 1.0-129 cruzado com cada craft-*/elite-*, unit, hook e config
 ## do labwc: nada na casa chama estes binários e cada função tem dono —
-## o downgrade é o craft-rollback, o xcur2png/jasper são ferramentas de
-## build de tema, o pv/tcpdump/mesa-utils/vulkan-tools são
+## o downgrade é o craft-rollback, o jasper é ferramenta de
+## build de tema, o pv/tcpdump/mesa-utils são
 ## diagnósticos sem atalho ou script da casa (F16.2: o inotify-tools
 ## SAIU do debloat — é depends= da dose, o grub-btrfsd morre no boot
-## sem o inotifywait); xorg-server e
+## sem o inotifywait); v156 — o xcur2png e o vulkan-tools SAÍRAM do
+## debloat inteiro (os rc=1 repetidos das transações do pacman morrem:
+## a remoção combinada era recusada inteira e os fósseis seguiam no
+## chão em toda dose); xorg-server e
 ## xf86-input-libinput JÁ saíram na E151 — os RIGS os despejam agora
 ## pela whitelist do elite-post-transaction). Mantidos por referência
 ## real no código: xorg-xhost (craft-root-gui), qt6-webengine
 ## (CoolerControl), qt-sudo (octopi), plymouth (initramfs), jq (hooks
 ## upstream), xorg-xwayland (apps X11).
 downgrade
-xcur2png
 jasper
 pv
 tcpdump
 mesa-utils
-vulkan-tools

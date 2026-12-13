@@ -2886,7 +2886,7 @@ file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (a loja é o gestor ún
 file_hasnt "dose F10: o Warehouse não volta à lista de lojas adotadas" "$AIROOTFS/usr/local/bin/elite-dose" '"Warehouse:io.github.flattool.Warehouse"'
 file_hasnt "dose v156: o Bazaar e o Gear Lever NÃO voltam à lista de lojas INSTALADAS (o gestor único cobre os dois mundos)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak install --system --noninteractive --or-update'
 file_hasnt "iso F10: o Warehouse não volta ao ecossistema Flatpak de fábrica" "elite/fragments/elite-customize.sh" 'io.github.flattool.Warehouse'
-file_has "dump F10→F11→F16.1→F29: os residuais esperados são 30 (o par xorg saiu — depends= do sddm; F29: o xarchiver E o inotify-tools saíram, o trio gufw/ufw/file-roller entrou — a fonte única do worker)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 30]'
+file_has "dump F10→F11→F16.1→F29→v156: os residuais esperados são 28 (o par xorg saiu — depends= do sddm; F29: o xarchiver E o inotify-tools saíram, o trio gufw/ufw/file-roller entrou — a fonte única do worker; v156: o xcur2png e o vulkan-tools saíram no mesmo gesto das TRÊS casas)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 28]'
 file_has "remove F10: o gnome-disk-utility comentado no packages.x86_64 upstream" "elite/packages.remove" 'gnome-disk-utility'
 file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packages.remove" 'octopi-cachecleaner'
 file_has "remove v156: o octopi comentado no upstream (a unificação da loja — a política veda a volta)" "elite/packages.remove" 'octopi'
@@ -2926,12 +2926,17 @@ file_has "dock F11: o WindowEntry espelha o campo do fio" "crates/craft-dock-rs/
 # (b) A AUDITORIA DE PACOTES + A VARREDURA DE ÓRFÃOS
 file_has "hook F11: o worker varre os órfãos (pacman -Qdtq → -Rns)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qdtq'
 file_has "hook F11: o portão dos órfãos acorda o worker" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_orf_falta=1'
-file_has "hook F11→F16.1→F16.2: os diagnósticos sem chamador seguem na whitelist (o par xorg/xf86 SAIU — depends= dura do sddm 0.21, o -Rns combinado era recusado inteiro: a prova do dump-135; o inotify-tools SAIU na F16.2 — depends= da dose, o grub-btrfsd o invoca)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools'
+file_has "hook F11→F16.1→F16.2→v156: os diagnósticos sem chamador seguem na whitelist (o par xorg/xf86 SAIU — depends= dura do sddm 0.21; v156: o xcur2png e o vulkan-tools SAÍRAM — os rc=1 repetidos das transações morrem com a remoção combinada recusada inteira)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'downgrade jasper pv tcpdump mesa-utils'
 file_has "hook F16.1: o FALLBACK 1-a-1 do worker (a recusa combinada não congela mais os DEZ alvos no chão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'REMOVIDO no fallback 1-a-1'
 file_has "stage F11: o install-stage varre os órfãos do ALVO (zero resíduo no primeiro boot)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'pacman -Qdtq'
-for _f11_pk in downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools; do
+for _f11_pk in downgrade jasper pv tcpdump mesa-utils; do
     file_line_exact "remove F11: $_f11_pk comentado no packages.x86_64 upstream" "elite/packages.remove" "$_f11_pk"
 done
+file_hasnt "hook v156: o xcur2png SAIU da whitelist do worker (a assinatura de era não volta)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'xcur2png jasper pv'
+file_hasnt "residuais v156: o espelho do craft-dump perde o xcur2png (a fonte única é a lei — a lista daqui é a MESMA do worker)" "crates/craft-dump-rs/src/lib.rs" '"xcur2png"'
+file_hasnt "residuais v156: o espelho do craft-dump perde o vulkan-tools (o mesmo gesto do worker)" "crates/craft-dump-rs/src/lib.rs" '"vulkan-tools"'
+file_line_absent "remove v156: o xcur2png NÃO volta ao packages.remove (saiu do debloat inteiro)" "elite/packages.remove" 'xcur2png'
+file_line_absent "remove v156: o vulkan-tools NÃO volta ao packages.remove (saiu do debloat inteiro)" "elite/packages.remove" 'vulkan-tools'
 unset _f11_pk
 file_has "dump F11→F16.1: os residuais espelham a whitelist VIVA (sem o par xorg — o dump-135 provou o sddm segurando os dois)" "crates/craft-dump-rs/src/lib.rs" '"downgrade",'
 file_hasnt "dump F16.1: o xorg-server NÃO é fóssil esperado (depends= dura do sddm — a rede de segurança do greeter)" "crates/craft-dump-rs/src/lib.rs" '"xorg-server",'

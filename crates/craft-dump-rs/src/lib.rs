@@ -1481,7 +1481,7 @@ pub fn veredito_fio_audio(
 /// RECUSADO inteiro "could not satisfy dependencies" e os 10 fósseis
 /// seguiam no chão em toda dose; o par NÃO é fóssil, é a REDE DE
 /// SEGURANÇA do greeter documentada no 10-elite-wayland.conf).
-pub const RESIDUAIS_ESPERADOS: [&str; 30] = [
+pub const RESIDUAIS_ESPERADOS: [&str; 28] = [
     "waybar",
     "udiskie",
     "networkmanager",
@@ -1520,8 +1520,12 @@ pub const RESIDUAIS_ESPERADOS: [&str; 30] = [
     // chamador seguem fósseis; o par xorg-server/xf86-input-libinput
     // SAIU (depends= dura do sddm — rede de segurança do greeter, ver
     // o comentário da constante)
+    // v156 (Commit 6) — O XCUR2PNG E O VULKAN-TOOLS SAÍRAM (os rc=1
+    // repetidos das transações do pacman: a remoção combinada era
+    // recusada inteira e os fósseis seguiam no chão em toda dose; o
+    // espelho perde o par no mesmo gesto que a whitelist do worker —
+    // a lista daqui é a MESMA do worker ou é mentira)
     "downgrade",
-    "xcur2png",
     "jasper",
     "pv",
     "tcpdump",
@@ -1531,7 +1535,6 @@ pub const RESIDUAIS_ESPERADOS: [&str; 30] = [
     // inotifywait do grub-btrfsd); a lista daqui é a MESMA do worker
     // ou é mentira — a fonte única é a lei)
     "mesa-utils",
-    "vulkan-tools",
 ];
 
 /// 1.0-122 F3 (L-6) — os residuais INSTALADOS (a saída do `pacman -Qq`

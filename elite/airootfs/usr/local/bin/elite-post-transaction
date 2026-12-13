@@ -675,12 +675,16 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     # cachyos-packageinstaller é o gerenciador gráfico oficial — o
     # polvo monolítico de era sai da fábrica E dos rigs vivos; os
     # overrides .desktop dele morrem com o pacote que os instalava)
+    # v156 (Commit 6) — O XCUR2PNG E O VULKAN-TOOLS SAEM DA WHITELIST (os
+    # rc=1 repetidos das transações do pacman: a remoção combinada era
+    # recusada inteira e os fósseis seguiam no chão em toda dose; o
+    # espelho do craft-dump perde o par no mesmo gesto — a fonte única)
     _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
 nm-connection-editor brave-origin connman connman-gtk gufw ufw file-roller \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
 gnome-disk-utility octopi-cachecleaner octopi \
-downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools"
+downgrade jasper pv tcpdump mesa-utils"
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
@@ -770,8 +774,9 @@ fi
 #    correram (duas transações coladas — steam + kernel-eac) e cada um
 #    despachou a invocação COMBINADA + o fallback 1-a-1: SEIS
 #    `pacman -Rns` na cara do banco, com o irmão re-julgando o que o
-#    outro já ceifou — e xcur2png/vulkan-tools SEGUIM no chão (a
-#    corrida engolia as remoções). A F29 veste o cinto duplo: (1) o
+#    outro já ceifou — v156: o xcur2png e o vulkan-tools SAÍRAM da
+#    whitelist — os rc=1 repetidos morrem com eles (a remoção combinada
+#    recusada inteira deixava os fósseis no chão). A F29 veste o cinto duplo: (1) o
 #    FLOCK do worker serializa os irmãos (quem espera 90s venceu o
 #    chão sujo — sai honesto, a próxima transação re-tenta); (2) a
 #    RE-CHECAGEM de alvos: só viaja pro pacman o que AINDA vive no
@@ -861,8 +866,12 @@ if [ "$#" -gt 0 ]; then
             else
                 _w_ficaram="$_w_ficaram $_w_a"
                 # F22 (1.0-142) — O CARCEREIRO NO PAPEL (a evidência do
-                # craft-dump: xcur2png/vulkan-tools seguem no chão em toda
-                # dose e o papel só dizia 'presos por dependente vivo'
+                # craft-dump: v156 — o espelho do craft-dump perdeu o par
+                # xcur2png/vulkan-tools no mesmo gesto que a whitelist
+                # (os rc=1 repetidos das transações do pacman: a remoção
+                # combinada era recusada inteira e os fósseis seguiam no
+                # chão em toda dose) — o papel só dizia 'presos por
+                # dependente vivo'
                 # SEM NOMEAR QUEM PRENDE — o Required By do pacman -Qi
                 # nomeia o carcereiro: a próxima auditoria sabe exatamente
                 # qual pacote decidir)
