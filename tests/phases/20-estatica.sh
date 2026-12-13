@@ -561,6 +561,20 @@ file_has "trava F10: a fábrica do idle apaga em 5 (junto do lock — o gesto ú
 file_line_exact "apps: o craft-apps é bin da casa (a gaveta com toggle)" "$AIROOTFS/usr/local/bin/craft-apps" '#!/bin/sh'
 file_has "apps: o toggle mata a gaveta DO DONO pelo comm" "$AIROOTFS/usr/local/bin/craft-apps" 'nwg-drawer'
 file_has "rc: o W-d vira o craft-apps (o toggle de primeira classe)" "elite/airootfs/etc/skel/.config/labwc/rc.xml" 'command="craft-apps"'
+# v156 (1.0-156) — A CURADORIA DA GAVETA (zero configuração exposta): a
+# denylist NATIVA no craft-apps (o filtro vive no código da casa e
+# re-planta os overrides a cada W-d — permanente contra os updates do
+# pacman) + os overrides XDG estáticos no skel (o usuário novo já nasce
+# curado; o rig vivo converge no primeiro W-d depois da dose)
+file_has "apps v156: a DENYLIST nativa da gaveta (auxiliares/administrativas nunca listadas)" "$AIROOTFS/usr/local/bin/craft-apps" 'APPS_DENY="thunar-settings thunar-bulk-rename btrfs-assistant gparted'
+file_has "apps v156: o filtro planta override NoDisplay na frente XDG do usuário" "$AIROOTFS/usr/local/bin/craft-apps" "NoDisplay=true"
+file_has "apps v156: o filtro copia a FONTE íntegra (nome/ícone/Exec preservados — o menu.xml segue chamando as MESMAS ferramentas)" "$AIROOTFS/usr/local/bin/craft-apps" "sed '/^NoDisplay=/d'"
+file_hasnt "apps v156: o filtro NUNCA apaga arquivo de terceiro (a gramática E134 — só o override do usuário nasce)" "$AIROOTFS/usr/local/bin/craft-apps" 'rm -f /usr/share/applications'
+for _v156_dsk in thunar-settings thunar-bulk-rename btrfs-assistant gparted wdisplays blueman-manager pwvucontrol lwgtk; do
+    file_has "skel v156: o override NoDisplay de $_v156_dsk.desktop nasce com o usuário novo" "$AIROOTFS/etc/skel/.local/share/applications/$_v156_dsk.desktop" 'NoDisplay=true'
+done
+unset _v156_dsk
+file_has "skel v156: o override do gparted PRESERVA a rota da casa (o craft-root-gui do menu Discos — a substituição XDG é inteira, o Exec viaja junto)" "$AIROOTFS/etc/skel/.local/share/applications/gparted.desktop" 'Exec=/usr/local/bin/craft-root-gui gparted %f'
 # o dump v2.1: os 3 estados do bus + a perícia dos benignos + as caudas
 file_has "dump: o bus de 3 estados (MORTO ≠ CALADO — dois réus distintos)" "crates/craft-dump-rs/src/lib.rs" 'pub enum ColheitaBus'
 file_has "dump: a perícia dos erros conhecidos do boot" "crates/craft-dump-rs/src/lib.rs" 'pub fn anota_conhecido'

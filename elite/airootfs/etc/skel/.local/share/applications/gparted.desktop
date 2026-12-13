@@ -1,0 +1,27 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · gparted.desktop (v156 — O OVERRIDE DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
+# configuração exposta. Os discos são AÇÃO DE SISTEMA do menu raiz
+# ("Discos" → craft-root-gui gparted, o item do menu.xml da casa que
+# abre o diálogo de senha do Polkit) — a gaveta lista APPS, ferramenta
+# administrativa mora no menu. O Exec roteia pelo LANÇADOR ÚNICO da
+# casa (E192 — o root vestido para o Wayland; a MESMA rota do override
+# da casa em /usr/local/share/applications, preservada aqui porque o
+# arquivo do usuário SUBSTITUI inteiro o do sistema na precedência
+# XDG). Restaurar: apague o arquivo (ou comente a linha NoDisplay).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Name=GParted
+GenericName=Partition Editor
+Comment=Create, reorganize, and delete partitions (opens with the live session — the house dresses root for Wayland)
+Comment[pt_BR]=Cria, reorganiza e exclui partições (abre na sessão viva — o root vestido para o Wayland)
+Exec=/usr/local/bin/craft-root-gui gparted %f
+Icon=gparted
+Terminal=false
+Type=Application
+Categories=GNOME;System;Filesystem;
+Keywords=Partition;Disk;Drive;Volume;Sizes;
+StartupNotify=true
+StartupWMClass=gparted
+NoDisplay=true

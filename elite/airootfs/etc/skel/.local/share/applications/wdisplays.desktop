@@ -1,0 +1,22 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · wdisplays.desktop (v156 — O OVERRIDE DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
+# configuração exposta. As telas são AÇÃO DE SISTEMA do menu raiz
+# ("Telas" → wdisplays, o item do menu.xml da casa) — a gaveta lista
+# APPS, ferramenta administrativa mora no menu. Override em
+# ~/.local/share/applications (a frente da precedência XDG, imune ao
+# pacman). Restaurar: apague o arquivo (ou comente a linha NoDisplay).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Version=1.0
+Name=wdisplays
+GenericName=wdisplays
+Comment=Displays configuration
+Exec=wdisplays
+Icon=wdisplays
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=true
+NoDisplay=true

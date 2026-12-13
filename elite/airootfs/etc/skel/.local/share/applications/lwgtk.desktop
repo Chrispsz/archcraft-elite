@@ -1,0 +1,23 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · lwgtk.desktop (v156 — O OVERRIDE DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
+# configuração exposta. O lwgtk (as configurações GTK/tema do labwc)
+# é FERRAMENTA DE CONFIGURAÇÃO de compositor — a pele da casa é a
+# folha mestra embutida nos binários (theme.css do elite-core) e o
+# dono não precisa do app solto poluindo a gaveta. Override em
+# ~/.local/share/applications (a frente da precedência XDG, imune ao
+# pacman). Restaurar: apague o arquivo (ou comente a linha NoDisplay).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Version=1.0
+Name=lwgtk
+GenericName=Labwc GTK Settings
+Comment=Labwc settings (theme, wallpaper and GTK appearance)
+Exec=lwgtk
+Icon=lwgtk
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+StartupNotify=true
+NoDisplay=true

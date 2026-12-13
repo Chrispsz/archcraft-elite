@@ -1,0 +1,23 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · btrfs-assistant.desktop (v156 — O OVERRIDE DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
+# configuração exposta. Os snapshots são AÇÃO DE SISTEMA do menu raiz
+# ("Snapshots" → craft-root-gui btrfs-assistant, o item do menu.xml da
+# casa que abre o diálogo de senha do Polkit) — a gaveta lista APPS,
+# ferramenta administrativa mora no menu. Override em
+# ~/.local/share/applications (a frente da precedência XDG, imune ao
+# pacman). Restaurar: apague o arquivo (ou comente a linha NoDisplay).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Version=1.0
+Name=Btrfs Assistant
+GenericName=Btrfs Assistant
+Comment=GUI for snapper, btrfs maintenance and btrfs scrub
+Exec=/usr/local/bin/craft-root-gui btrfs-assistant
+Icon=btrfs-assistant
+Terminal=false
+Type=Application
+Categories=System;Filesystem;
+StartupNotify=true
+NoDisplay=true

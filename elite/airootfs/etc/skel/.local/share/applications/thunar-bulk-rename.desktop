@@ -1,0 +1,23 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · thunar-bulk-rename.desktop (v156 — O OVERRIDE DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
+# configuração exposta. O renomear em massa é FERRAMENTA AUXILIAR do
+# gerenciador de arquivos (Thunar -B), não app de gaveta — a E106/3 da
+# dock já provou a família: o auxiliar carrega o MESMO StartupWMClass do
+# app de verdade e rouba a chave do dono. Override em
+# ~/.local/share/applications (a frente da precedência XDG, imune ao
+# pacman). Restaurar: apague o arquivo (ou comente a linha NoDisplay).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Version=1.0
+Name=Bulk Rename
+GenericName=Bulk Rename
+Comment=Rename Multiple Files
+Exec=thunar --bulk-rename
+Icon=org.xfce.thunar
+Terminal=false
+Type=Application
+Categories=Utility;FileManager;System;FileTools;
+StartupNotify=true
+NoDisplay=true

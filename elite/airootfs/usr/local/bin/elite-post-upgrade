@@ -2916,6 +2916,29 @@ sync_skel() {
         fi
     done
     unset _sk _sk_src _skm _sk_alvo
+    # v156 (1.0-156) — A CURADORIA DA GAVETA ALCANÇA O RIG VIVO (os
+    # oito overrides NoDisplay do /etc/skel/.local/share/applications
+    # chegam ABSENT-ONLY ao home: arquivo presente = domínio do dono,
+    # NUNCA tocado; a denylist NATIVA do craft-apps re-planta a cada
+    # W-d o que faltar — a dupla implementação permanente contra os
+    # updates do pacman; o trajeto é julgado ANTES da entrega, a
+    # raiz nunca escreve através do symlink do dono — BB-F15-06)
+    for _v156a in thunar-settings thunar-bulk-rename btrfs-assistant \
+                  gparted wdisplays blueman-manager pwvucontrol lwgtk; do
+        _v156a_src="/etc/skel/.local/share/applications/$_v156a.desktop"
+        [ -r "$_v156a_src" ] || continue
+        _v156a_alvo="$_sh/.local/share/applications/$_v156a.desktop"
+        caminho_livre "$_v156a_alvo" || continue
+        if [ ! -e "$_v156a_alvo" ]; then
+            mkdir -p "$_sh/.local/share/applications" 2>/dev/null || true
+            if cp -p "$_v156a_src" "$_v156a_alvo" 2>/dev/null; then
+                chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_v156a_alvo" 2>/dev/null || true
+                _entregues=$((_entregues + 1))
+                tlog "skel $_suid: .local/$_v156a.desktop ENTREGUE (a curadoria v156 da gaveta — auxiliares/administrativas fora do Aplicativos; absent-only, o personalizado é intocável)"
+            fi
+        fi
+    done
+    unset _v156a _v156a_src _v156a_alvo
     # 1.0-107 — O game.conf MORREU COM O MODO AUTOMÁTICO (a diretriz
     # §6: o AUTO=1 era a chave da vaga do motor do jogo de era — o
     # motor e o conf saem INTEIROS com o watcher; o fóssil do rig é

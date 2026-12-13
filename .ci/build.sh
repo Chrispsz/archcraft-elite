@@ -613,6 +613,19 @@ cp -p /work/elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/imv
 cp -p /work/elite/airootfs/etc/skel/.config/imv/config \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/imv/config
+# v156 (1.0-156) — OS OVERRIDES DA CURADORIA DA GAVETA NO PACOTE (a
+# frente v156: os oito .desktop NoDisplay de /etc/skel/.local/share/
+# applications viajam DENTRO do elite-system — o usuário novo herda pelo
+# useradd -m e o post-upgrade os entrega AUSENT-ONLY aos homes vivos;
+# o craft-apps re-planta a cada W-d pela denylist NATIVA — a dupla
+# implementação permanente contra os updates do pacman)
+mkdir -p /tmp/elite-src/elite-system/files/etc/skel/.local/share/applications
+for _v156_dsk in thunar-settings thunar-bulk-rename btrfs-assistant gparted \
+                 wdisplays blueman-manager pwvucontrol lwgtk; do
+    cp -p "/work/elite/airootfs/etc/skel/.local/share/applications/$_v156_dsk.desktop" \
+          "/tmp/elite-src/elite-system/files/etc/skel/.local/share/applications/$_v156_dsk.desktop"
+done
+unset _v156_dsk
 mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite
 cp -a /work/grub-theme/archcraft-elite/. \
       /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/
@@ -1319,6 +1332,16 @@ ${unames_user}
     # F33 (1.0-153) — O MESTRE DO IMV (o par moldura+config da frente 33)
     MOLDE[imv_install]='    install -d "${pkgdir}/usr/local/share/elite/imv"
     install -m644 "${startdir}/files/usr/local/share/elite/imv/config" "${pkgdir}/usr/local/share/elite/imv/config"'$'\n'
+    # v156 — OS OVERRIDES DA CURADORIA DA GAVETA NO /etc/skel do pacote
+    # (o usuário novo herda pelo useradd -m; o post-upgrade entrega
+    # absent-only aos homes vivos e o craft-apps re-planta a cada W-d)
+    MOLDE[skelapps_install]='    install -d "${pkgdir}/etc/skel/.local/share/applications"
+    for _v156d in thunar-settings thunar-bulk-rename btrfs-assistant gparted wdisplays blueman-manager pwvucontrol lwgtk; do
+        install -m644 "${startdir}/files/etc/skel/.local/share/applications/${_v156d}.desktop" "${pkgdir}/etc/skel/.local/share/applications/${_v156d}.desktop"
+    done'$'\n'
+    MOLDE[skelapps_rm]='    for _v156r in thunar-settings thunar-bulk-rename btrfs-assistant gparted wdisplays blueman-manager pwvucontrol lwgtk; do
+        [ -e "/etc/skel/.local/share/applications/${_v156r}.desktop" ] && rm -f "/etc/skel/.local/share/applications/${_v156r}.desktop"
+    done'$'\n'
     MOLDE[portalconf_rm]='    [ -e "/usr/local/share/elite/xdg-desktop-portal-wlr/config" ] && rm -f "/usr/local/share/elite/xdg-desktop-portal-wlr/config"'$'\n'
     # F14 (1.0-133) → F16.1 — O OVERRIDE DO PACCACHE NO CINTO (o -k2 da
     # casa viaja com o timer — a unidade é do pacman-contrib, o drop-in é
@@ -4639,7 +4662,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4691,7 +4714,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

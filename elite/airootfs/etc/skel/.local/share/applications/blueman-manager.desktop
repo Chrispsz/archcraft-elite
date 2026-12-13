@@ -1,0 +1,23 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · blueman-manager.desktop (v156 — O OVERRIDE DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
+# configuração exposta. O Bluetooth é MÓDULO NATIVO da craft-bar-rs
+# (o ícone da barra abre o blueman-manager — a porta de 1 clique da
+# casa); o gestor completo duplicado na gaveta é poluição. Override em
+# ~/.local/share/applications (a frente da precedência XDG, imune ao
+# pacman). Restaurar: apague o arquivo (ou comente a linha NoDisplay).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Name=Bluetooth Devices
+Name[pt_BR]=Dispositivos Bluetooth
+GenericName=Bluetooth Devices
+Comment=Configure Bluetooth settings and pair with devices
+Comment[pt_BR]=Configura o Bluetooth e pareia dispositivos
+Exec=blueman-manager
+Icon=blueman
+Terminal=false
+Type=Application
+Categories=GTK;GNOME;Settings;HardwareSettings;
+StartupNotify=true
+NoDisplay=true

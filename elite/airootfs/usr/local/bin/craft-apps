@@ -1,6 +1,6 @@
 #!/bin/sh
 # ═════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · craft-apps (1.0-94) — A GAVETA COM MEMÓRIA
+# Archcraft ELITE · craft-apps (1.0-94 → v156) — A GAVETA COM MEMÓRIA
 # ═════════════════════════════════════════════════════════════════════════
 # O RELATO DO DONO (rig da 1.0-93): a gaveta de aplicativos (nwg-drawer)
 # só abria pelo menu/botão direito — apertar W-d de novo não fechava,
@@ -27,7 +27,31 @@
 # era o menu da dock ATRÁS da gaveta porque os menus de era nasciam no
 # MESMO degrau; agora os menus vestem a camada Overlay da casa (o
 # MenuCamada) e a gaveta segue top: o menu SEMPRE veste por cima, a
-# gaveta nunca esconde os menus da casa).
+# gaveta nunca esconde os menus da casa.
+#
+# v156 (1.0-156) — A CURADORIA DA GAVETA: ZERO CONFIGURAÇÃO EXPOSTA.
+# O relato do dump-v155: a gaveta nascia POLUÍDA com entradas
+# auxiliares e administrativas (Preferências do Thunar, Renomear em
+# massa, Displays, Btrfs Assistant, GParted, Gestor de Bluetooth,
+# pwvucontrol, lwgtk…) — o dono quer APPS na gaveta, ferramenta de
+# sistema mora no MENU RAIZ (a Lei E107 do menu.xml de sempre). O
+# filtro é DUPLO e PERMANENTE contra os updates do pacman:
+#   (1) A DENYLIST NATIVA (AQUI): para cada id da lista, um override
+#       NoDisplay=true nasce em ~/.local/share/applications/ — a
+#       FRENTE da precedência XDG (o arquivo do dono vence o do
+#       pacote E O PACMAN NUNCA TOCA em $HOME: o update pode
+#       reescrever /usr/share/applications quantas vezes quiser, o
+#       override do usuário segue dono da frente). O override é a
+#       CÓPIA do .desktop de origem + NoDisplay=true (o nome, o ícone
+#       e o Exec seguem ÍNTEGROS — o menu.xml da casa continua
+#       chamando as MESMAS ferramentas pelos wrappers de sempre);
+#   (2) O SKEL DA CASA (/etc/skel/.local/share/applications/): os
+#       overrides estáticos das oito ferramentas nascem COM o usuário
+#       novo (o useradd -m copia o skel; o rig vivo converge pelo
+#       filtro (1) no primeiro W-d depois da dose).
+# A PRECEDÊNCIA XDG é a lei do freedesktop: ~/.local/share/applications
+# vem ANTES de /usr/local/share e /usr/share — o denylist nunca precisa
+# apagar arquivo de terceiro (a gramática E134 do avahi-discover).
 # ═════════════════════════════════════════════════════════════════════════
 set -u
 
@@ -42,7 +66,12 @@ case "${1:-}" in
             '  -h | --help | uso  este papel' \
             '' \
             '  As portas de fecho da gaveta: W-d de novo (aqui), o botão' \
-            '  "Aplicativos" da barra e o ESC dentro dela.'
+            '  "Aplicativos" da barra e o ESC dentro dela.' \
+            '' \
+            '  v156 — A CURADORIA: entradas auxiliares/administrativas' \
+            '  NUNCA aparecem (denylist por desktop_id com override' \
+            '  NoDisplay em ~/.local/share/applications — permanente' \
+            '  contra os updates do pacman, a precedência XDG é a lei).'
         exit 0
         ;;
 esac
@@ -68,6 +97,64 @@ if [ "$_viva" = 1 ]; then
     # havia gaveta: o toggle FECHA (a memória da porta)
     exit 0
 fi
+
+# ═══ v156 — O FILTRO NATIVO DA GAVETA (a denylist da casa) ═════════════
+# A lista de exclusão por desktop_id (o stem do .desktop — em TODOS os
+# casos da lista o id É o executável: thunar-settings.desktop →
+# thunar-settings): entradas auxiliares (as preferências/ferramentas de
+# dentro dos apps), administrativas (os root-gui do menu raiz) e os
+# membros de pacote monolítico que a casa não traz mais. O override
+# nasce ANTES da gaveta abrir (o dono nunca vê a poluição nem uma vez).
+APPS_DENY="thunar-settings thunar-bulk-rename btrfs-assistant gparted \
+wdisplays blueman-manager blueman-adapters pwvucontrol lwgtk lxappearance \
+octopi-notifier octopi-cachecleaner octopi-repoeditor avahi-discover \
+bssh bvnc qv4l2 qvidcap cmake-gui"
+
+# o DESTINO é a frente da precedência XDG (o dir do usuário); o dono
+# que JÁ tem arquivo próprio no lugar é intocado (o arquivo dele vence
+# o nosso — a gramática de domínio de sempre). As FONTES na ordem de
+# busca da casa (a MESMA rede da dock E132: os exports do Flatpak
+# ANTES do sistema; cada dir de dados do XDG_DATA_DIRS veste o sufixo
+# /applications da espec freedesktop — o labwc environment da casa
+# põe /usr/local/share na frente de /usr/share).
+_apps_dest="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+_apps_fontes="/var/lib/flatpak/exports/share/applications $HOME/.local/share/flatpak/exports/share/applications"
+_apps_resto="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+while [ -n "$_apps_resto" ]; do
+    _apps_dir="${_apps_resto%%:*}"
+    case "$_apps_dir" in
+        '') ;;  # entrada vazia (:: na-era) — pulo honesto
+        */applications) _apps_fontes="$_apps_fontes $_apps_dir" ;;
+        */) _apps_fontes="$_apps_fontes ${_apps_dir%/}/applications" ;;
+        *) _apps_fontes="$_apps_fontes $_apps_dir/applications" ;;
+    esac
+    [ "$_apps_dir" = "$_apps_resto" ] && break
+    _apps_resto="${_apps_resto#*:}"
+done
+unset _apps_resto _apps_dir
+if mkdir -p "$_apps_dest" 2>/dev/null; then
+    for _apps_id in $APPS_DENY; do
+        [ -e "$_apps_dest/$_apps_id.desktop" ] && continue
+        _apps_achou=""
+        for _apps_fd in $_apps_fontes; do
+            [ -n "$_apps_fd" ] || continue
+            [ -f "$_apps_fd/$_apps_id.desktop" ] || continue
+            _apps_achou="$_apps_fd/$_apps_id.desktop"
+            break
+        done
+        [ -n "$_apps_achou" ] || continue
+        # a cópia ÍNTEGRA + o NoDisplay: nome/ícone/Exec preservados (o
+        # menu.xml da casa segue chamando as MESMAS ferramentas pelos
+        # wrappers de sempre — só a GAVETA deixa de listar)
+        sed '/^NoDisplay=/d' "$_apps_achou" \
+            > "$_apps_dest/$_apps_id.desktop.elite.tmp" 2>/dev/null \
+        && printf 'NoDisplay=true\n' >> "$_apps_dest/$_apps_id.desktop.elite.tmp" \
+        && mv -f "$_apps_dest/$_apps_id.desktop.elite.tmp" \
+                "$_apps_dest/$_apps_id.desktop" 2>/dev/null \
+        || rm -f "$_apps_dest/$_apps_id.desktop.elite.tmp" 2>/dev/null || true
+    done
+fi
+unset _apps_dest _apps_fontes _apps_id _apps_fd _apps_achou
 
 # nenhuma viva: abre (os argumentos da casa — a MESMA receita do menu,
 # da barra e do rc.xml: um só lugar de verdade seria melhor, mas o

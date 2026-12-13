@@ -1,0 +1,27 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · thunar-settings.desktop (v156 — O OVERRIDE DA GAVETA)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
+# configuração exposta. As preferências do gerenciador de arquivos são
+# FERRAMENTA AUXILIAR, não app: o dono as alcança pelo menu do próprio
+# Thunar. Este override mora em ~/.local/share/applications — a FRENTE
+# da precedência XDG — e o pacman NUNCA toca em $HOME (o update pode
+# reescrever o /usr/share/applications quantas vezes quiser, o do
+# usuário segue dono da frente). O nome/ícone/Exec seguem ÍNTEGROS (a
+# casca do freedesktop é a mesma; só a GAVETA deixa de listar). O rig
+# vivo que não tem este arquivo recebe a cópia viva pelo filtro do
+# craft-apps no primeiro W-d depois da dose. Restaurar: apague o
+# arquivo (ou comente a linha NoDisplay).
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Version=1.0
+Name=Thunar Settings
+GenericName=File Manager Settings
+Comment=Configure the Thunar file manager
+Exec=thunar-settings
+Icon=org.xfce.thunar
+Terminal=false
+Type=Application
+Categories=X-XFCE;Settings;DesktopSettings;X-XFCE-SettingsDialog;
+StartupNotify=true
+NoDisplay=true
