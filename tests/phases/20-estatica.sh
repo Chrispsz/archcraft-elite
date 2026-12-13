@@ -152,7 +152,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build F34→F35: pkgrel 155 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=155'
+file_has "build v156: pkgrel 156 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=156'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -753,7 +753,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 155 (elite-system 1.0-155 F35 — A BASE HÍBRIDA DESKTOP + NOTEBOOK E A CURA DO CANAL: o belt fecha o par E75.1 do cliphist/wl-clipboard (a run #361), o gpu-screen-recorder vira optdepends, o craft-pick vira wrapper do --dmenu, o seguidor de streams do daemon, o roteamento WirePlumber, o Auto-Mute ALSA, as windowRules dos jogos, o touchpad e as teclas Fn, o chassi pelo /sys; o 154 é da F34)" "$BS" 'pkgrel=155'
+file_has "build.sh: o pkgrel da dose é 156 (elite-system 1.0-156 v156 — O FECHAMENTO DA v156)" "$BS" 'pkgrel=156'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -2798,7 +2798,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F35: o pkgrel da dose acompanha a frente (154→155 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=155'
+file_has "build F22→v156: o pkgrel da dose acompanha a frente (155→156 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=156'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -2896,7 +2896,7 @@ file_has "dose v156: a adoção âncora a Loja de Aplicativos nos rigs vivos" "$
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→F35: o pkgrel da dose acompanha a frente (154→155 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=155'
+file_has "build F22→v156: o pkgrel da dose acompanha a frente (155→156 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=156'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -3688,13 +3688,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build F35: o pkgrel 155 da dose (154→155 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=155'
+file_has "build v156: o pkgrel 156 da dose (155→156 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=156'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
-file_has "bar F34: o Cargo.toml veste o carimbo da dose (1.0.154)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.155"'
-file_has "dock F34: o carimbo da dose acompanha (1.0.154 — a dose do seletor universal)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.155"'
+file_has "bar v156: o Cargo.toml veste o carimbo da dose (1.0.156)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.156"'
+file_has "dock v156: o carimbo da dose acompanha (1.0.156 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.156"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -3904,7 +3904,7 @@ file_has "chooser F34: a rolagem é cinética (o touchpad suave)" "crates/craft-
 file_has "chooser F34: a janela segue a MESMA #portalwin do portal (a pele da casa em UM card)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_widget_name("portalwin")'
 file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/craft-portal-chooser/src/ui.rs" '"Seletor — Archcraft Elite"'
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
-file_has "chooser F34→F35: o carimbo da dose (1.0-155 — o gravador optdepends e o pick wrapper)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.155"'
+file_has "chooser v156: o carimbo da dose (1.0.156)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.156"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
 file_has "chooser F34: o botão de gravação do portal segue vivo" "crates/craft-portal-chooser/src/main.rs" 'pub fn inicia_gravacao'
 

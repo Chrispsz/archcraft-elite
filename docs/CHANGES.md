@@ -6,6 +6,7 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
 
 ## 🗺️ Visão por versão
 
+- **1.0-156 (v156)**: O FECHAMENTO DA v156 — a unificação da loja (cachyos-packageinstaller oficial; octopi/Bazaar/Gear Lever aposentados), a curadoria da gaveta, a execução direta no labwc com Polkit na sessão Wayland e o cliphist aposentado inteiro, a normalização óptica da dock (alpha-trim + squircle adaptativo), o áudio JSON com polling A2DP e o nome da saída no OSD, o debloat sem falsos residuais (xcur2png/vulkan-tools saem das três listas) e o carimbo 155→156 (lei E41)
 - **1.0-155 (F35 · A BASE HÍBRIDA DESKTOP + NOTEBOOK E A CURA DO CANAL)**:
   o commit dedicado que a 1.0-154 prometeu — o **VAIO FE16 (Ryzen 3
   7330U)** do laboratório e o desktop de jogo da casa vestem a MESMA

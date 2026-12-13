@@ -4451,7 +4451,12 @@ pkgver=1.0
 #      zram zstd min(ram, 8192) MiB de sempre), o xwininfo no
 #      craft-dump e o GRUB_GFXMODE 16:10 na instalação — 154→155 NO
 #      MESMO COMMIT (lei E41).
-pkgrel=155
+#      v156 (1.0-156): O FECHAMENTO DA v156 — a unificação da loja, a
+#      curadoria da gaveta, a execução direta no labwc (Polkit na sessão
+#      Wayland, o cliphist aposenta), a normalização óptica da dock, o
+#      áudio JSON/A2DP com nome no OSD e o debloat sem falsos residuais
+#      — 155→156 NO MESMO COMMIT (lei E41).
+pkgrel=156
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
