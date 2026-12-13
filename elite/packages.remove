@@ -563,16 +563,28 @@ connman
 cmst
 wpa_supplicant
 
-## ── F10 (1.0-129) — O ENXUGAMENTO DE REDUNDÂNCIAS (a escolha do dono no ──
-## dump-128): o GParted é o ÚNICO gestor de discos gráfico (o gnome-disk-
-## utility "Discos" sai da dose — packages.remove idem) e o Bazaar é a
-## loja Flatpak padrão (o warehouse, se o upstream o listar, sai; o
-## octopi-cachecleaner é o módulo nicho do octopi — o pacman -Sc do
-## craft-clean cobre a limpeza de cache). Nomes fora da lista upstream
-## são só avisados (o apply-overlay ignora).
+## ── F10 (1.0-129) → v156 — O ENXUGAMENTO DE REDUNDÂNCIAS (a escolha do ──
+## dono no dump-128): o GParted é o ÚNICO gestor de discos gráfico (o
+## gnome-disk-utility "Discos" sai da dose — packages.remove idem); a
+## loja de pacotes é o cachyos-packageinstaller desde a v156 (o
+## warehouse, se o upstream o listar, sai; o octopi-cachecleaner é o
+## módulo nicho do octopi — o pacman -Sc do craft-clean cobre a limpeza
+## de cache). Nomes fora da lista upstream são só avisados (o
+## apply-overlay ignora).
 octopi-cachecleaner
 warehouse
 gnome-disk-utility
+
+## ── v156 (1.0-156) — A UNIFICAÇÃO DA LOJA (a ordem do dono no ──────────
+## fechamento da v156): o cachyos-packageinstaller unifica repo
+## CachyOS/Arch + AUR + Flatpak + AppImage numa interface só — o octopi
+## de era (monólito com notificador/tray que a casa nunca teve) sai da
+## fábrica E dos rigs vivos (a whitelist do elite-post-transaction o
+## ceifa na próxima transação; os overrides .desktop do polvo morrem
+## com o pacote que os instalava). Nomes fora da lista upstream são só
+## avisados (o apply-overlay ignora) — a linha documenta a política e
+## veda a volta (restaurar: sudo pacman -S octopi).
+octopi
 
 ## ── F11 (1.0-130) — A AUDITORIA CRUZADA DE PACOTES (o pacman -Qqe da
 ## bancada 1.0-129 cruzado com cada craft-*/elite-*, unit, hook e config

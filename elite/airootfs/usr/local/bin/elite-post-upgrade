@@ -1512,76 +1512,46 @@ fi
 unset _PKGM_SRC _PKGM_DST
 
 # ── 7. O OKULAR SAI DO SISTEMA (E128 — idempotente; a ordem do dono:
-#      apenas Papers + Bazaar moram na casa) + os runtimes órfãos
+#      apenas Papers mora na casa) + os runtimes órfãos
+#      v156 (1.0-156) — A UNIFICAÇÃO DA LOJA: o Bazaar (io.github.kolunmi.
+#      Bazaar) e o Gear Lever (it.mijorus.gearlever) FLATPAK saem dos
+#      rigs vivos — o cachyos-packageinstaller é o gerenciador gráfico
+#      OFICIAL (repo CachyOS/Arch + AUR + Flatpak + AppImage numa
+#      interface só) e a dupla de era era redundância pura. O juízo fala
+#      os DOIS escopos (a lição F29 T4: o gearlever morava no --user);
+#      best-effort de sempre (a dose NUNCA morre pela loja); o --unused
+#      depois colhe os runtimes órfãos que só eles puxavam.
 if command -v flatpak >/dev/null 2>&1; then
     if flatpak info --system org.kde.okular >/dev/null 2>&1; then
         flatpak uninstall --system --noninteractive org.kde.okular >/dev/null 2>&1 \
             && tlog "flatpak: org.kde.okular REMOVIDO (Papers é o leitor da casa — E128)" \
             || tlog "flatpak: okular não saiu agora (a próxima transação re-tenta — best-effort)"
     fi
+    for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever; do
+        if flatpak info --system "$_loja_id" >/dev/null 2>&1; then
+            flatpak uninstall --system --noninteractive "$_loja_id" >/dev/null 2>&1 \
+                && tlog "flatpak v156: $_loja_id REMOVIDO do --system (a loja é o cachyos-packageinstaller — a unificação da v156)" \
+                || tlog "flatpak v156: $_loja_id não saiu do --system agora (a próxima transação re-tenta — best-effort)"
+        fi
+        if flatpak info --user "$_loja_id" >/dev/null 2>&1; then
+            flatpak uninstall --user --noninteractive "$_loja_id" >/dev/null 2>&1 \
+                && tlog "flatpak v156: $_loja_id REMOVIDO do --user (o escopo do dono converge junto)" \
+                || tlog "flatpak v156: $_loja_id não saiu do --user agora (a próxima transação re-tenta — best-effort)"
+        fi
+    done
+    unset _loja_id
     flatpak uninstall --system --noninteractive --unused >/dev/null 2>&1 || true
 fi
 
-# ── 7b. F24 (1.0-144) — O GEAR LEVER FLATPAK VESTE O RENDER GL DENTRO ─────
-#      DO SANDBOX (a cura do SIGSEGV duplo do rig 1.0-143: o gearlever
-#      4.6.2 FLATPAK morria no login — coredump no caminho do frame-clock
-#      do GTK4 sob Wayland com a libglycin carregada, lançado pelo
-#      `flatpak run app/it.mijorus.gearlever/x86_64/stable`). A perícia
-#      tem DUAS partes e as DUAS matam o remendo de era:
-#        (a) A CORRIDA DO DESKTOP-ID: o export de USUÁRIO do flatpak
-#            (~/.local/share/flatpak/exports/share/applications) GANHA a
-#            disputa do ID it.mijorus.gearlever.desktop sobre o
-#            /usr/local/share da casa (a ordem de busca do XDG põe o dir
-#            do $HOME na frente) — o override com `env GSK_RENDERER=gl`
-#            muitas vezes NÃO era o arquivo que o lançador lia;
-#        (b) A FRONTEIRA DO SANDBOX: MESMO quando o .desktop da casa
-#            vencia a corrida, o `env GSK_RENDERER=gl` vestia o processo
-#            do LANÇADOR FORA da sandbox — o flatpak NÃO propaga o
-#            ambiente do host para dentro do sandbox (é a fronteira do
-#            desenho dele); a variável morria na soleira.
-#      A cura é a CHAVE NATIVA do flatpak: `flatpak override --user
-#      --env=GSK_RENDERER=gl it.mijorus.gearlever` grava a variável NA
-#      CONFIGURAÇÃO da instalação do usuário — o sandbox NASCE com o
-#      render GL clássico, o caminho estável do stack da casa (a mesma
-#      escola do CoolerControl E140). O OVERRIDE da casa em
-#      /usr/local/share/applications SEGUE DE PÉ: ele cobre o binário
-#      DE PACOTE (distro) do gearlever, a via que não é flatpak — as
-#      duas curas têm donos diferentes e não brigam. Idempotente por
-#      natureza (o flatpak override regravando a mesma chave é no-op);
-#      silencioso de verdade (|| true — a dose NUNCA morre por causa da
-#      loja); flatpak ou app AUSENTES = pulo honesto, nada nasce.
-if command -v flatpak >/dev/null 2>&1; then
-    # F26 (1.0-146) — A CINTA --SYSTEM PRIMEIRO (a ordem da missão: o app
-    # NUNCA abre sem a variável depois da instalação/atualização do
-    # elite-system). O override system-wide (/var/lib/flatpak/overrides)
-    # vale para o app em QUALQUER escopo de instalação, não depende de
-    # sessão logada e sobrevive ao usuário; a porta --user por uid abaixo
-    # segue como o par de sempre (fallback quando o rig só conhece o app
-    # no escopo do usuário). Idempotente por natureza: regravar a mesma
-    # chave é no-op; recusa = best-effort nomeado (a dose nunca morre pela
-    # loja).
-    if flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever >/dev/null 2>&1; then
-        tlog "flatpak F26: GSK_RENDERER=gl vestido no override --SYSTEM do gearlever (a cinta da casa, vale para todo escopo de instalação — o SIGSEGV do frame-clock GTK4/Wayland morre na fronteira certa)"
-    else
-        tlog "flatpak F26: o override --system do gearlever recusou (app só no escopo do usuário?) — a porta --user por uid veste o resto"
-    fi
-    loginctl list-users --no-legend 2>/dev/null | while read -r _gl_uid _; do
-        [ -n "$_gl_uid" ] || continue
-        [ "$_gl_uid" -ge 1000 ] 2>/dev/null || continue
-        _gl_home="$(getent passwd "$_gl_uid" 2>/dev/null | cut -d: -f6)"
-        [ -n "$_gl_home" ] && [ -d "$_gl_home" ] || continue
-        if runuser -u "#$_gl_uid" -- env HOME="$_gl_home" \
-                flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
-            if runuser -u "#$_gl_uid" -- env HOME="$_gl_home" flatpak override --user \
-                    --env=GSK_RENDERER=gl it.mijorus.gearlever >/dev/null 2>&1; then
-                tlog "flatpak F24: GSK_RENDERER=gl vestido DENTRO do sandbox do gearlever do uid $_gl_uid (flatpak override --user — o SIGSEGV do frame-clock GTK4/Wayland morre na fronteira certa; o .desktop da casa segue dono do binário de pacote)"
-            else
-                tlog "flatpak F24: o override do gearlever do uid $_gl_uid recusou (instalação --system sem porta --user? — best-effort, a próxima dose re-tenta)"
-            fi
-        fi
-    done
-    unset _gl_uid
-fi
+# ── 7b. F24 → v156 (1.0-156) — O BLOCO DO GEAR LEVER MORREU COM ELE (a ────
+#      unificação da loja aposentou o app flatpak INTEIRO na v156 — o
+#      override GSK_RENDERER=gl da F24/F26 era a cura do SIGSEGV de um
+#      app que não mora mais na casa; sem o app no chão o bloco inteiro
+#      era código morto por cima de um flatpak ausente. A história viva
+#      na árvore: o F24 curou o frame-clock do rig 1.0-143 (override
+#      --user na fronteira do sandbox), o F26 vestiu a cinta --system;
+#      a v156 remove o app E a cura no mesmo fôlego — nada de remendo
+#      de fantasma).
 
 # ── 8. O RICE E O QT DO USUÁRIO ATIVO (a peça que o firstboot-done ──
 #      NUNCA levava ao rig já instalado): as seis peles viajam pelo

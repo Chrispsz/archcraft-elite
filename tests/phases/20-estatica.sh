@@ -235,7 +235,7 @@ PKG="elite/packages.add"
 # ferramentas dedicadas do menu; F29: o par ufw/gufw e o file-roller
 # SAÍRAM (curadoria — sob demanda/zero redundância) e o EXTRATOR
 # PADRÃO completo + o gamemode + o ffmpegthumbnailer ENTRAM)
-for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode resources yay; do
+for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode resources yay cachyos-packageinstaller; do
     file_line_exact "packages.add: a ferramenta dedicada $p" "$PKG" "$p"
 done
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
@@ -600,13 +600,15 @@ file_has "gufw F29: a LIMPEZA da dose ceifa os fósseis dos rigs de era (o seam 
 file_has "gufw F29: o DEBLOAT veda a volta (o par entra na whitelist dos legados)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'connman-gtk gufw ufw file-roller'
 file_has "ventoy F29: o loop do post-transaction cobre o id REAL do .desktop (ventoy.desktop — o Exec aponta ventoygui)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _app in gparted ventoy ventoygui gsmartcontrol partitionmanager timeshift-launcher; do'
 file_has "ventoy F29: o loop do post-upgrade idem (a dose e o hook falam a MESMA lista)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _app in gparted ventoy ventoygui gsmartcontrol partitionmanager timeshift-launcher; do'
-# F29 T4 — O GEARLEVER FLATPAK
-file_has "gearlever F29: o Exec fala FLATPAK (o TryExec nativo de era escondia o lançador do menu)" "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" 'Exec=env GSK_RENDERER=gl flatpak run --system'
-if grep -q '^TryExec=' "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" 2>/dev/null; then
-    t_fail "gearlever F29: o TryExec nativo MORREU (o bin não existe no rig — a chave mentia)" "a CHAVE TryExec= ainda vive no lançador"
-else
-    t_ok "gearlever F29: o TryExec nativo MORREU (a chave sumiu — os comentários que NARRAM a morte são legítimos)"
-fi
+# F29 T4 → v156 (1.0-156) — O GEARLEVER FLATPAK MORREU COM A UNIFICAÇÃO DA
+# LOJA (o cachyos-packageinstaller gerencia Flatpak E AppImage numa
+# interface só — o app, o override .desktop e a cura GSK de era saem
+# JUNTO no mesmo fôlego; nada de lançador de app que saiu da casa)
+[ ! -e "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && t_ok "gearlever v156: o override .desktop MORREU no pacote (a unificação da loja aposentou o app flatpak inteiro)" || t_fail "gearlever v156: o override .desktop morreu no pacote" "o lançador fóssil ainda viaja no airootfs"
+file_has "lojas v156: a dose DESINSTALA o Bazaar e o Gear Lever dos DOIS escopos (o gestor único cobre Flatpak E AppImage)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive "$id"'
+file_has "lojas v156: a DOSE idem no post-upgrade (a convergência dos rigs vivos na transação)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever'
+file_hasnt "lojas v156: o override GSK do gearlever MORREU com o app (nada de remendo de fantasma)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever'
+file_has "loja v156: o override da Loja de Aplicativos veste o nome da casa (o cachyos-packageinstaller lê-se como Loja na gaveta/dock)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Name=Loja de Aplicativos'
 file_has "environment F29: a export de usuário do flatpak veste NO AUTOSTART (o $HOME expande no boot da sessão)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'F29-BLOCO-11'
 file_has "dose F29: o juízo da dose fala os DOIS escopos do flatpak (--system E --user — a idempotência de verdade)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak info --user "$id"'
 # F29 R4 — O JUIZ DOS LANÇADORES (a validação BLOQUEANTE de .desktop: TODO
@@ -2862,17 +2864,22 @@ file_has "idle F10: o ciclo dos presets do sono (15 → 20 → 30 → 45 → 1h 
 file_has "pick F10→F35: a lista curta do wrapper segue a contagem (zero vazio no card do sono — o --lines do seletor)" "$AIROOTFS/usr/local/bin/craft-pick" '_ck_linhas="${#ITENS[@]}"'
 file_has "trava F10: a fábrica trava em 5 e apaga em 5 (o gesto único E43)" "elite/airootfs/etc/skel/.config/elite/idle.conf" 'OFF_MIN=5'
 
-# (h) O ENXUGAMENTO DE PACOTES (GParted único · Bazaar loja única)
+# (h) O ENXUGAMENTO DE PACOTES (GParted único · a loja é o gestor único v156)
 file_line_absent "pkg F10: o gnome-disk-utility SAI da packages.add" "$PKG" 'gnome-disk-utility'
-file_has "hook F10: o gnome-disk-utility entra na whitelist do debloat (os rigs de era despejam)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'gnome-disk-utility octopi-cachecleaner'
+file_has "hook F10→v156: a whitelist do debloat veste o octopi inteiro (os rigs de era despejam — a unificação da loja)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'octopi-cachecleaner octopi'
 file_has "hook F29: os ADOTADOS de agora (o gufw/ufw SAÍRAM da trava — saíram da dose)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_deb_adotados="firefox iwgtk resources gparted"'
 file_hasnt "hook F29: o gufw NÃO volta à trava dos adotados (saiu da dose — o debloat é quem veda a volta)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_deb_adotados="firefox iwgtk gufw ufw gnome-disk-utility resources"' 
-file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (o Bazaar é a loja única)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.flattool.Warehouse'
+file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (a loja é o gestor único da v156)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.flattool.Warehouse'
 file_hasnt "dose F10: o Warehouse não volta à lista de lojas adotadas" "$AIROOTFS/usr/local/bin/elite-dose" '"Warehouse:io.github.flattool.Warehouse"'
+file_hasnt "dose v156: o Bazaar e o Gear Lever NÃO voltam à lista de lojas INSTALADAS (o gestor único cobre os dois mundos)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak install --system --noninteractive --or-update'
 file_hasnt "iso F10: o Warehouse não volta ao ecossistema Flatpak de fábrica" "elite/fragments/elite-customize.sh" 'io.github.flattool.Warehouse'
 file_has "dump F10→F11→F16.1→F29: os residuais esperados são 30 (o par xorg saiu — depends= do sddm; F29: o xarchiver E o inotify-tools saíram, o trio gufw/ufw/file-roller entrou — a fonte única do worker)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 30]'
 file_has "remove F10: o gnome-disk-utility comentado no packages.x86_64 upstream" "elite/packages.remove" 'gnome-disk-utility'
 file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packages.remove" 'octopi-cachecleaner'
+file_has "remove v156: o octopi comentado no upstream (a unificação da loja — a política veda a volta)" "elite/packages.remove" 'octopi'
+file_has "add v156: a Loja de Aplicativos é o gerenciador oficial (repo + AUR + Flatpak + AppImage numa interface só)" "elite/packages.add" 'cachyos-packageinstaller'
+file_line_absent "packages.add v156: o octopi NÃO volta (o gestor único o aposentou)" "$PKG" '^octopi$'
+file_has "dose v156: a adoção âncora a Loja de Aplicativos nos rigs vivos" "$AIROOTFS/usr/local/bin/elite-dose" 'cachyos-packageinstaller yay flatpak swayosd'
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
@@ -2921,11 +2928,16 @@ file_hasnt "dump F16.1: o xf86-input-libinput idem (dependência do xorg-server 
 # F29 — o org.gnome.FileRoller.desktop SAIU do bando (o pacote saiu da
 # dose — o debloat despeja o resto nos rigs de era; sem pacote vivo não
 # há lançador para ocultar)
-for _f11_dsk in octopi-cachecleaner.desktop blueman-adapters.desktop; do
+# v156 — o octopi-cachecleaner.desktop SAIU JUNTO (o octopi INTEIRO sai
+# pela whitelist do debloat; sem pacote vivo não há lançador a ocultar)
+for _f11_dsk in blueman-adapters.desktop; do
     file_has "lançador F11: o override NoDisplay de $_f11_dsk viaja no pacote" "$AIROOTFS/usr/local/share/applications/$_f11_dsk" 'NoDisplay=true'
     file_has "hook F11: o hook re-veste o override de $_f11_dsk nos rigs" "$AIROOTFS/usr/local/bin/elite-post-transaction" "$_f11_dsk"
 done
 unset _f11_dsk
+[ ! -e "$AIROOTFS/usr/local/share/applications/octopi-cachecleaner.desktop" ] && t_ok "lançador v156: o octopi-cachecleaner.desktop MORREU no pacote (o octopi inteiro saiu da casa)" || t_fail "lançador v156: o octopi-cachecleaner.desktop morreu no pacote" "o lançador do polvo fóssil ainda viaja"
+[ ! -e "$AIROOTFS/usr/local/share/applications/octopi-notifier.desktop" ] && t_ok "lançador v156: o octopi-notifier.desktop MORREU no pacote" || t_fail "lançador v156: o octopi-notifier.desktop morreu no pacote" "o lançador fóssil ainda viaja"
+[ ! -e "$AIROOTFS/usr/local/share/applications/octopi-repoeditor.desktop" ] && t_ok "lançador v156: o octopi-repoeditor.desktop MORREU no pacote" || t_fail "lançador v156: o octopi-repoeditor.desktop morreu no pacote" "o lançador fóssil ainda viaja"
 file_hasnt "lançador F11: o gparted.desktop da casa segue VISÍVEL (sem NoDisplay)" "$AIROOTFS/usr/local/share/applications/gparted.desktop" 'NoDisplay=true'
 file_has "lançador F11: o gparted.desktop roteia pelo craft-root-gui (o wrapper do elite-gparted)" "$AIROOTFS/usr/local/share/applications/gparted.desktop" 'Exec=/usr/local/bin/craft-root-gui gparted %f'
 
@@ -3435,8 +3447,10 @@ file_has "dose F22: o lxqt.conf entregue ao lar absent-only (o Oxygen do fallbac
 file_has "skel F22: o lxqt.conf do skel veste Papirus-Dark (a coesão do agente de senha)" "$AIROOTFS/etc/skel/.config/lxqt/lxqt.conf" 'icon_theme=Papirus-Dark'
 file_has "build F22: o mestre lxqt viaja no pacote (a lição E70.1 — o skel é veículo da ISO)" ".ci/build.sh" 'files/usr/local/share/elite/lxqt/lxqt.conf'
 file_has "dose F22: o rtkit habilitado no post-upgrade (os 3 erros RealtimeKit do portal morrem)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable rtkit-daemon.service'
-file_has "apps F22→F29: o override do gearlever veste GSK_RENDERER=gl + o flatpak --system (o coredump morre e o TryExec mentiroso idem)" "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" 'Exec=env GSK_RENDERER=gl flatpak run --system'
-file_has "build F22: o override do gearlever entra no pacote (a frente do XDG_DATA_DIRS)" ".ci/build.sh" 'MOLDE[gl_install]'
+# v156 — o override do gearlever MORREU COM O APP (a unificação da loja;
+# o contrato vivo vira a AUSÊNCIA — a linha de era é lápide)
+[ ! -e "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && t_ok "apps v156: o override do gearlever MORREU com o app (o gestor único aposentou o extrator flatpak)" || t_fail "apps v156: o override do gearlever morreu com o app" "o lançador fóssil ainda viaja no pacote"
+file_has "build v156: o override da Loja de Aplicativos entra no pacote (a frente do XDG_DATA_DIRS — a unificação aposentou o gearlever)" ".ci/build.sh" 'MOLDE[loja_install]'
 file_has "t-act F22: o config do coolercontrol NASCE quando ausente (o porteiro existe antes do primeiro grito do liqctld)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'config.toml NASCEU com liquidctl_integration=false'
 file_has "t-act F22: o carcereiro no papel (o Required By nomeia quem prende o fóssil)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Required By: ${_w_req}'
 file_has "autostart F22: o §0 exporta o CONJUNTO COMPLETO pro userd (DISPLAY/XCURSOR_THEME/XCURSOR_SIZE/XDG_SESSION_ID)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID'
@@ -3539,7 +3553,7 @@ file_has "rc F26: o alias de era A-F11/A-Return MORREU do comentário do XWaylan
 file_has "hook F26: o pacman-mãe NOMEADO (a caminhada de ancestrais pelo /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'PACMAN_MAE'
 file_has "hook F26: o worker herda o pai (o setenv do systemd-run)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '--setenv=ELITE_PACMAN_MAE="$PACMAN_MAE"'
 file_has "worker F26: a fronteira COMPLETA (db.lck E o mae_vivo — o comm confere no /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'while { [ -e /var/lib/pacman/db.lck ] || _mae_vivo; }'
-file_has "posup F26: o override --SYSTEM do gearlever ANTES da porta --user (o app nunca abre sem a variável)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever'
+file_has "posup v156: o Bazaar e o Gear Lever SAEM dos rigs vivos pela transação (o gestor único da loja — os DOIS escopos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever'
 file_has "posup F26: o quarteto do §10 por chave INDEPENDENTE (a cadeia && de era matava as quatro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "for _f3_par in 'color-scheme|prefer-dark' 'gtk-theme|Adwaita-dark'"
 
 # (c) WP-3 · O ELITE-CLEAN SEM MORTE NO MEIO (as guardas set -e + a

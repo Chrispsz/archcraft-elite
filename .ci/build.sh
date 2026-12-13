@@ -888,12 +888,14 @@ cp -p /work/elite/airootfs/etc/skel/.config/code-flags.conf \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/applications
 cp -p /work/elite/airootfs/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop \
       /tmp/elite-src/elite-system/files/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop
-# F22 (1.0-142) — O OVERRIDE DO GEARLEVER NO PACOTE (a evidência do
-# coredump: o glycin-2 do gearlever morre no render Wayland — o
-# GSK_RENDERER=gl é a via estável; override na frente do XDG_DATA_DIRS,
-# a mesma escola do CoolerControl E140)
-cp -p /work/elite/airootfs/usr/local/share/applications/it.mijorus.gearlever.desktop \
-      /tmp/elite-src/elite-system/files/usr/local/share/applications/it.mijorus.gearlever.desktop
+# v156 (1.0-156) — O OVERRIDE DA LOJA NO PACOTE (a unificação da loja: o
+# cachyos-packageinstaller é o gerenciador gráfico OFICIAL — repos
+# CachyOS/Arch + AUR + Flatpak + AppImage numa interface só; o override
+# veste "Loja de Aplicativos" na frente do XDG_DATA_DIRS, a mesma escola
+# do CoolerControl E140 — o octopi/Bazaar/Gear Lever de era aposentaram
+# com a mesma ordem)
+cp -p /work/elite/airootfs/usr/local/share/applications/cachyos-packageinstaller.desktop \
+      /tmp/elite-src/elite-system/files/usr/local/share/applications/cachyos-packageinstaller.desktop
 # F22 (1.0-142) — AS UNITS --user DO TRIO DA SESSÃO no pacote (a fonte
 # única é o overlay do airootfs; o pre_install colhe o fóssil de ISO e
 # o package() instala o dono — a mesma dança das units de sistema)
@@ -1180,10 +1182,11 @@ ${unames_user}
     # relança na sessão viva; a evidência do dump 1.0-137→141)
     MOLDE[sr_install]='    install -Dm644 "${startdir}/elite-session-restart.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-session-restart.hook"'$'\n'
     MOLDE[sr_rm]='    [ -e "/usr/share/libalpm/hooks/elite-session-restart.hook" ] && rm -f "/usr/share/libalpm/hooks/elite-session-restart.hook"'$'\n'
-    # F22 — O OVERRIDE DO GEARLEVER (a cura do coredump glycin/wayland:
-    # env GSK_RENDERER=gl na frente do XDG_DATA_DIRS)
-    MOLDE[gl_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/it.mijorus.gearlever.desktop" "${pkgdir}/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
-    MOLDE[gl_rm]='    [ -e "/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && rm -f "/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
+    # v156 — O OVERRIDE DA LOJA (o cachyos-packageinstaller vestido de
+    # "Loja de Aplicativos" na frente do XDG_DATA_DIRS — a unificação da
+    # loja aposentou o gearlever/corestes de era)
+    MOLDE[loja_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/cachyos-packageinstaller.desktop" "${pkgdir}/usr/local/share/applications/cachyos-packageinstaller.desktop"'$'\n'
+    MOLDE[loja_rm]='    [ -e "/usr/local/share/applications/cachyos-packageinstaller.desktop" ] && rm -f "/usr/local/share/applications/cachyos-packageinstaller.desktop"'$'\n'
     # F22 — O MESTRE LXQT (icon_theme=Papirus-Dark — o fim do 'Fallback
     # Icon Theme (Oxygen) not found'; entregue ao lar absent-only pela dose)
     MOLDE[lxqt_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/lxqt/lxqt.conf" "${pkgdir}/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
@@ -4636,7 +4639,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@gl_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4688,7 +4691,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@gl_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

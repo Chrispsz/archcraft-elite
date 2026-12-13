@@ -958,7 +958,9 @@ const ICONES_DE_PACOTE: &[(&str, &str)] = &[
     ("foot-client", "foot"),
     ("blueman", "blueman"),
     ("nwg-look", "nwg-look"),
-    ("octopi", "octopi"),
+    // v156 — o octopi saiu da casa (a unificação da loja); a linha de
+    // era é LÁPIDE: o ícone mora no pacote do polvo que não volta
+    ("cachyos-packageinstaller", "cachyos-packageinstaller"),
     ("org.coolercontrol.CoolerControl", "coolercontrol"),
 ];
 

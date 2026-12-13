@@ -671,11 +671,15 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     # zero redundância de gerenciador); o xarchiver SAIU da lista de
     # legados (extrator padrão completo: depends= da dose, o debloat
     # nunca mais o ceifa)
+    # v156 (1.0-156) — O OCTOPI ENTRA (a unificação da loja: o
+    # cachyos-packageinstaller é o gerenciador gráfico oficial — o
+    # polvo monolítico de era sai da fábrica E dos rigs vivos; os
+    # overrides .desktop dele morrem com o pacote que os instalava)
     _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
 nm-connection-editor brave-origin connman connman-gtk gufw ufw file-roller \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
-gnome-disk-utility octopi-cachecleaner \
+gnome-disk-utility octopi-cachecleaner octopi \
 downgrade xcur2png jasper pv tcpdump mesa-utils vulkan-tools"
     _deb_alvos=""
     for _deb in $_deb_legado; do
@@ -948,16 +952,20 @@ fi
 # F29 (1.0-149) — o org.gnome.FileRoller.desktop SAIU do loop (o pacote
 # saiu da dose e o debloat o despeja: sem pacote vivo não há lançador a
 # ocultar; o xarchiver é o gerenciador VISÍVEL da casa agora)
-for _dsk in octopi-cachecleaner.desktop blueman-adapters.desktop; do
-    if [ ! -e "/usr/local/share/applications/$_dsk" ] && [ -f "/usr/share/applications/$_dsk" ]; then
-        if mkdir -p /usr/local/share/applications 2>/dev/null \
-           && sed '/^NoDisplay=/d' "/usr/share/applications/$_dsk" > "/usr/local/share/applications/$_dsk.elite.tmp" 2>/dev/null \
-           && printf 'NoDisplay=true\n' >> "/usr/local/share/applications/$_dsk.elite.tmp" \
-           && mv -f "/usr/local/share/applications/$_dsk.elite.tmp" "/usr/local/share/applications/$_dsk" 2>/dev/null; then
-            tlog "gaveta F11: $_dsk OCULTO (override NoDisplay em /usr/local/share/applications — a frente do XDG_DATA_DIRS)"
-        fi
+# v156 (1.0-156) — o octopi-cachecleaner.desktop SAIU JUNTO (a
+# unificação da loja: o octopi INTEIRO sai dos rigs pela whitelist do
+# debloat — sem pacote vivo não há lançador a ocultar, o mesmo juízo do
+# FileRoller); o blueman-adapters segue oculto de sempre (o único
+# auxiliar upstream ainda vivo na ISO)
+_dsk="blueman-adapters.desktop"
+if [ ! -e "/usr/local/share/applications/$_dsk" ] && [ -f "/usr/share/applications/$_dsk" ]; then
+    if mkdir -p /usr/local/share/applications 2>/dev/null \
+       && sed '/^NoDisplay=/d' "/usr/share/applications/$_dsk" > "/usr/local/share/applications/$_dsk.elite.tmp" 2>/dev/null \
+       && printf 'NoDisplay=true\n' >> "/usr/local/share/applications/$_dsk.elite.tmp" \
+       && mv -f "/usr/local/share/applications/$_dsk.elite.tmp" "/usr/local/share/applications/$_dsk" 2>/dev/null; then
+        tlog "gaveta F11: $_dsk OCULTO (override NoDisplay em /usr/local/share/applications — a frente do XDG_DATA_DIRS)"
     fi
-done
+fi
 unset _dsk
 
 # ── 13b. E200 F2 → 1.0-121 F2 (A-1) — A TRANSIÇÃO DE REDE NATIVA: ──

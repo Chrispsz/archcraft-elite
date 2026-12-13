@@ -245,8 +245,10 @@ registrada no mesmo commit.
   desconexo.
 - **Não reinventar o que o mundo já fez bem:** Rede = `iwgtk` +
   `nm-connection-editor`; Bluetooth = `blueman`; Áudio (mixer) =
-  `pwvucontrol`; Notificações = `swaync`; Lojas/Flatpaks = `Bazaar` +
-  `Warehouse` + `Gear Lever`; Ventoinhas = `coolercontrol`. Nossa UI dá o
+  `pwvucontrol`; Notificações = `swaync`; Loja de pacotes (repo + AUR +
+  Flatpak + AppImage) = `cachyos-packageinstaller` (a unificação da v156
+  aposentou o `octopi`, o `Bazaar` e o `Gear Lever`); Ventoinhas =
+  `coolercontrol`. Nossa UI dá o
   estado em tempo real, a ação de 1 clique e a porta para a tela certa.
 - **Enraizamento no compositor e no kernel:** `wlr-layer-shell`,
   `zwlr-foreign-toplevel-management-v1`, D-Bus (`logind`, NetworkManager,

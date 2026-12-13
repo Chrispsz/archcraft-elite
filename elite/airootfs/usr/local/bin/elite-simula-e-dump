@@ -185,7 +185,9 @@ abre_fecha() { # $1 = comando... — lança, espera, guarda o pid
     unset _cmd _pid
 }
 # o par de prova: um nativo (wdisplays, se houver) e um flatpak (o
-# gearlever da casa); a SUÍTE nunca abre o firefox do dono
+# PRIMEIRO que o rig tiver instalado — v156: o gearlever saiu da dose
+# com a unificação da loja, o bloco é o juízo honesto do que há no
+# chão); a SUÍTE nunca abre o firefox do dono
 abre_fecha wdisplays
 if command -v flatpak >/dev/null 2>&1 \
    && flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
@@ -200,7 +202,7 @@ if command -v flatpak >/dev/null 2>&1 \
     fi
     unset _fp
 else
-    pulo "o gearlever flatpak ausente (a dose instala — rig sem a dose)"
+    pulo "nenhum flatpak de prova no chão (v156: o gearlever saiu da dose com a unificação da loja — o pulo é a resposta certa)"
 fi
 
 # ── A VOLTA DO ESTADO (o contrato da foto pré-teste — TUDO restaura) ─────

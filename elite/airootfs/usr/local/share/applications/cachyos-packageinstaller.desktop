@@ -1,0 +1,30 @@
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · cachyos-packageinstaller.desktop (v156 — O OVERRIDE DA
+# CASA — a unificação da loja)
+# ────────────────────────────────────────────────────────────────────────
+# POR QUE ELE EXISTE: o cachyos-packageinstaller é o gerenciador gráfico
+# OFICIAL da casa desde a v156 (a ordem do dono no fechamento: UMA
+# interface que unifica os repositórios CachyOS + Arch, o AUR, o Flatpak
+# E o AppImage — o octopi de era aposentou inteiro junto com o Bazaar e
+# o Gear Lever). O .desktop do pacote nasce com o nome CRU do binário
+# ("CachyOS PackageInstaller") — este override mora na FRENTE do
+# XDG_DATA_DIRS (/usr/local/share vem primeiro no environment da sessão
+# labwc) e veste a cara da casa: "Loja de Aplicativos" (o rótulo que o
+# dono lê na gaveta e na dock, pt-BR de sempre — L10 da casa; o
+# StartupWMClass casa a janela aberta de volta no botão da dock).
+# Restaurar o nome upstream: apague este arquivo.
+# ═════════════════════════════════════════════════════════════════════════
+[Desktop Entry]
+Type=Application
+Name=Loja de Aplicativos
+Name[pt_BR]=Loja de Aplicativos
+GenericName=Instalador de Pacotes
+Comment=Instalar e gerenciar apps dos repos CachyOS/Arch, AUR, Flatpak e AppImage
+Comment[pt_BR]=Instalar e gerenciar apps dos repos CachyOS/Arch, AUR, Flatpak e AppImage
+Exec=cachyos-packageinstaller
+Icon=cachyos-packageinstaller
+Terminal=false
+Categories=System;PackageManager;
+Keywords=Package;Store;Flatpak;AUR;AppImage;Pacman;Loja;Pacotes;
+StartupNotify=true
+StartupWMClass=cachyos-packageinstaller

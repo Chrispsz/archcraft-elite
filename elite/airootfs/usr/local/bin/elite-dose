@@ -317,7 +317,7 @@ HOUSE_OVERWRITE=(
 #     CachyOS/AUR e depends= deles MATA o canal do pacote no container
 #     Arch puro — a garantia deles é ESTA adoção no rig com os repos
 #     CachyOS + a lista da ISO).
-ADOCAO=(lxqt-policykit qt6-wayland pacman-contrib octopi yay flatpak swayosd gamemode gnome-text-editor papirus-icon-theme xorg-xprop xorg-xauth xorg-xhost coolercontrol scx-scheds iwgtk blueman pwvucontrol)
+ADOCAO=(lxqt-policykit qt6-wayland pacman-contrib cachyos-packageinstaller yay flatpak swayosd gamemode gnome-text-editor papirus-icon-theme xorg-xprop xorg-xauth xorg-xhost coolercontrol scx-scheds iwgtk blueman pwvucontrol)
 # E139 — O PAVUCONTROL SAI DA ADOÇÃO (a auditoria do 1.0-86: pacote
 #     OPCIONAL não é âncora — a adoção silenciosa instalava pacote que
 #     o dono não pediu em toda dose). A ISO já o traz (packages.add — a
@@ -644,23 +644,22 @@ adota_ancoras() {
     return 0
 }
 
-# E110 — AS LOJAS DA CASA CHEGAM AOS RIGS (a ratificação do dono no dump
-# 114852, palavra por palavra: 'o certo seria ter um pacote no próprio
-# sistema que vai gerenciar isso, no caso uma ferramenta que já existe no
-# mundo Linux… para AppImages que você baixou… e para Flatpaks via FlatHub
-#… uma loja que consegue navegar tranquila') — os gerenciadores DE VERDADE
-# do Flathub: WAREHOUSE (a loja de Flatpaks com navegação real) e GEAR
-# LEVER (o gerenciador de AppImages — launcher e atalho sem instalação
-# manual pelo terminal). Mesma escola da adoção E94: Flathub entra como
-# remote do SISTEMA (if-not-exists — leve, idempotente), os apps sobem
-# best-effort com veredito NOMEADO no papel (presente/adotado/recusado),
+# E110 → v156 (1.0-156) — AS LOJAS DA CASA SÃO O GESTOR ÚNICO (a ordem do
+# dono no fechamento da v156: o cachyos-packageinstaller — adotado na
+# fila ADOCAO acima — unifica os repos CachyOS/Arch, o AUR, o Flatpak e
+# o AppImage numa interface só; o FLATPAK de sistema continua cidadão
+# de fábrica e o Flathub entra como remote do SISTEMA (if-not-exists —
+# leve, idempotente, a MESMA escola da adoção E94). O BAZAAR e o GEAR
+# LEVER de era SAEM do provisioning E do chão (a loja gráfica Flatpak e
+# o extrator de AppImage eram redundância da era E110 — o gestor único
+# cobre os dois mundos); best-effort com veredito NOMEADO no papel,
 # NUNCA bloqueiam a dose (a rede de apps é a rede do dono). Idempotente:
-# presente = UMA linha de convergência, zero download.
+# ausente = UMA linha de convergência, zero download.
 adota_lojas() {
     command -v flatpak >/dev/null 2>&1 || { ulog "lojas: flatpak ausente — nada a fazer (honesto)"; return 0; }
     if ! grep -q '^flathub' <<<"$(flatpak remotes --system 2>/dev/null)"; then
         if flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo >>"$ULOG" 2>&1; then
-            ulog "lojas: Flathub entrou como repositório (a loja da comunidade)"
+            ulog "lojas: Flathub entrou como repositório (o mundo Flatpak da Loja de Aplicativos)"
         else
             ulog "lojas: Flathub não entrou agora (sem rede? — a próxima dose tenta de novo, best-effort)"
             return 0
@@ -668,96 +667,49 @@ adota_lojas() {
     else
         ulog "lojas: Flathub já presente — nada a fazer"
     fi
-    # E112 — O ID REAL DO GEAR LEVER (o dump 195015 fotografou o réu: o E110
-    # usou 'io.github.mijorus.smile' — ID que NÃO existe no Flathub; a API
-    # do próprio Flathub nomeia o app: it.mijorus.gearlever. E a falha
-    # NÃO MENTE mais: o rc+stderr da instalação entra no papel — o réu
-    # tem nome, o 'sem rede?' calado morre).
+    # v156 — O BAZAAR E O GEAR LEVER SAEM DO SISTEMA (a unificação da
+    # loja: o cachyos-packageinstaller gerencia Flatpak E AppImage numa
+    # interface só — a dupla de era era redundância pura). O juízo fala
+    # os DOIS ESCOPOS (a lição F29 T4: o gearlever morava NO ESCOPO DO
+    # USUÁRIO e a dose de instalação --system nunca o via); a remoção é
+    # best-effort de sempre (recusa = linha no papel, a dose segue) e
+    # idempotente por natureza (ausente = pulo honesto).
     local id nome
-    # E126 — a família das lojas/leitor (a ordem do dono na era E126)
-    # E128 — O OKULAR SAI E O BAZAAR ENTRA (a ordem do dono em 2026-11-20:
-    # "mantendo apenas GNOME Papers + Bazaar" — o leitor da casa é o
-    # Papers (papers, GTK4 — packages.add); o Okular era Qt inteiro no
-    # Flathub (runtime ~1 GB de Qt quando é o único flatpak Qt) e a loja
-    # GRÁFICA da casa é o Bazaar (nascido adotado aqui: a porta 'Loja de
-    # apps' do botão direito FOI APOSENTADA pela E132 — o Bazaar segue
-    # vivo na gaveta/dock pelo .desktop dele e o pacote flatpak segue no
-    # sistema porque o Bazaar É um flatpak; o binário agora NASCE adotado). A remoção do okular (e dos runtimes
-    # órfãos --unused) roda no bloco logo abaixo — idempotente.)
-    # F10 (1.0-129) — O WAREHOUSE SAI (a escolha do dono no dump-128: o
-    # Bazaar é a loja Flatpak padrão da casa — o Warehouse de era é
-    # desinstalado abaixo, idempotente como o okular)
     for nome in "Gear Lever:it.mijorus.gearlever" "Bazaar:io.github.kolunmi.Bazaar"; do
         id="${nome#*:}"; nome="${nome%%:*}"
-        # F29 T4 — O JUÍZO FALA OS DOIS ESCOPOS: o rig de prova fotografou
-        # o gearlever instalado NO ESCOPO DO USUÁRIO (~/.local/share/
-        # flatpak — a instalação --system de era nunca nasceu): o `flatpak
-        # info --system` de era dizia AUSENTE e a dose tentava instalar
-        # --system DE NOVO a cada rodada (idempotência falsa — o papel
-        # dizia 'já presente' só para o ESCOPO que a dose conhecia). O
-        # juízo agora confere --system E --user: presente em QUALQUER
-        # escopo = nada a fazer (o app está instalado — o papel diz a
-        # VERDADE com o escopo no nome).
         if flatpak info --system "$id" >/dev/null 2>&1; then
-            ulog "lojas: $nome já presente (--system) — nada a fazer"
-            continue
-        fi
-        if flatpak info --user "$id" >/dev/null 2>&1; then
-            ulog "lojas: $nome já presente (--user) — nada a fazer (a dose não duplica o app no --system; o .desktop da casa roteia o flatpak run de sempre)"
-            continue
-        fi
-        _flat_rc=0
-        _flat_out="$(flatpak install --system --noninteractive --or-update flathub "$id" 2>&1)" || _flat_rc=$?
-        if [ "$_flat_rc" = 0 ]; then
-            ulog "lojas: $nome presente (a loja da casa — apps entram no Aplicativos)"
-        else
-            # E112 — a prova fica no papel (a escola do sysctl E110): o
-            # stderr do flatpak nomeia o réu real (ID ausente, sem rede,
-            # runtime recusado) — o papel NUNCA renomeia o réu por ele.
-            ulog "lojas: $nome não instalou agora (rc=$_flat_rc, stderr: $(printf '%s' "$_flat_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort, nunca bloqueia"
-        fi
-    done
-    # F24 (1.0-144) — O RENDER GL DENTRO DO SANDBOX DO GEAR LEVER (a
-    # evidência do rig 1.0-143: o gearlever FLATPAK 4.6.2 segfaultou 2×
-    # no caminho do frame-clock do GTK4 sob Wayland com a libglycin
-    # carregada; o .desktop de env GSK_RENDERER=gl da casa PERDIA a
-    # corrida do desktop-id para o export de usuário do flatpak — E
-    # mesmo vencendo o env do host NÃO atravessa a fronteira do
-    # sandbox). A chave nativa `flatpak override --user` grava a
-    # variável NA instalação do usuário: o sandbox nasce com o render
-    # GL clássico. O app AUSENTE = pulo honesto (o guard do flatpak
-    # info decide); a recusa = best-effort de sempre (a loja NUNCA
-    # bloqueia a dose); idempotente por natureza (o override
-    # regravando a mesma chave é no-op). O .desktop da casa segue
-    # dono do binário DE PACOTE — as duas curas não brigam.
-    local gl_uid gl_home
-    while read -r gl_uid _; do
-        [ -n "$gl_uid" ] || continue
-        [ "$gl_uid" -ge 1000 ] 2>/dev/null || continue
-        gl_home="$(getent passwd "$gl_uid" 2>/dev/null | cut -d: -f6)"
-        [ -n "$gl_home" ] && [ -d "$gl_home" ] || continue
-        if runuser -u "#$gl_uid" -- env HOME="$gl_home" \
-                flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
-            if runuser -u "#$gl_uid" -- env HOME="$gl_home" \
-                    flatpak override --user --env=GSK_RENDERER=gl \
-                    it.mijorus.gearlever >/dev/null 2>&1; then
-                ulog "lojas: gearlever com GSK_RENDERER=gl DENTRO do sandbox do uid $gl_uid (o SIGSEGV do dump morre na fronteira certa — o .desktop da casa segue dono do binário de pacote)"
+            _flz_rc=0
+            _flz_out="$(flatpak uninstall --system --noninteractive "$id" 2>&1)" || _flz_rc=$?
+            if [ "$_flz_rc" = 0 ]; then
+                ulog "lojas: $nome REMOVIDO (--system — a unificação v156: a Loja de Aplicativos gerencia o mundo Flatpak)"
             else
-                ulog "lojas: o override do gearlever do uid $gl_uid recusou — best-effort, a próxima dose re-tenta"
+                ulog "lojas: $nome não saiu do --system agora (rc=$_flz_rc, stderr: $(printf '%s' "$_flz_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
             fi
         fi
-    done < <(loginctl list-users --no-legend 2>/dev/null || true)
+        if flatpak info --user "$id" >/dev/null 2>&1; then
+            _flu_rc=0
+            _flu_out="$(flatpak uninstall --user --noninteractive "$id" 2>&1)" || _flu_rc=$?
+            if [ "$_flu_rc" = 0 ]; then
+                ulog "lojas: $nome REMOVIDO (--user — a unificação v156 alcança o escopo do dono também)"
+            else
+                ulog "lojas: $nome não saiu do --user agora (rc=$_flu_rc, stderr: $(printf '%s' "$_flu_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
+            fi
+        fi
+    done
+    unset _flz_rc _flz_out _flu_rc _flu_out
     # E128 — O OKULAR SAI DO SISTEMA (idempotente; a ordem do dono de
-    # 2026-11-20: apenas Papers + Bazaar moram na casa). O --unused depois
-    # leva os runtimes que SÓ o okular puxava (o Qt do Flathub inteiro,
-    # quando é o único app Qt) — higiene de disco/RAM de graça. Best-effort:
+    # 2026-11-20: apenas Papers mora na casa — o leitor é do papers de
+    # repo). O --unused depois leva os runtimes que SÓ o okular puxava
+    # (o Qt do Flathub inteiro, quando é o único app Qt) — higiene de
+    # disco/RAM de graça. Best-effort:
     # sem flatpak, sem rede ou recusado = linha no papel, dose segue.
-    # F10 (1.0-129) — O WAREHOUSE SAI DO SISTEMA (o Bazaar é a loja ÚNICA)
+    # F10 (1.0-129) → v156 — O WAREHOUSE SAI DO SISTEMA (a loja é o
+    # gestor único — os de era saem, idempotente)
     if flatpak info --system io.github.flattool.Warehouse >/dev/null 2>&1; then
         _wh_rc=0
         _wh_out="$(flatpak uninstall --system --noninteractive io.github.flattool.Warehouse 2>&1)" || _wh_rc=$?
         if [ "$_wh_rc" = 0 ]; then
-            ulog "lojas: io.github.flattool.Warehouse REMOVIDO (a escolha do dono F10 — o Bazaar é a loja da casa)"
+            ulog "lojas: io.github.flattool.Warehouse REMOVIDO (a escolha do dono F10 — a loja de pacotes é o gestor único da v156)"
         else
             ulog "lojas: Warehouse não saiu agora (rc=$_wh_rc, stderr: $(printf '%s' "$_wh_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
         fi
