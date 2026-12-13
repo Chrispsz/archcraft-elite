@@ -74,7 +74,7 @@ file_has "rc.xml F19: a rede de fósseis do rice ganha o pré-F19 (1e692f2a — 
 #     dose: o grub-btrfsd vivo, o gamemode autorizado no rig, o chaveiro
 #     sem contradição, o escudo D-Bus único, os fósseis .bak coletados e
 #     o teclado de uma voz só) ══
-file_has "build F16.2→v153: o inotify-tools é depends= duro (o inotifywait do grub-btrfsd — o daemon não morre no boot; F33: o gpu-screen-recorder do botão de gravação herda o posto de cauda)" ".ci/build.sh" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "build F16.2→v156: o inotify-tools é depends= duro (o inotifywait do grub-btrfsd — o daemon não morre no boot; F33: o gpu-screen-recorder do botão de gravação herda o posto de cauda; v156: o cliphist aposentou com o W-v — o wl-clipboard segue de carriage do craft-shot)" ".ci/build.sh" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 file_hasnt "packages F16.2: o inotify-tools NÃO volta ao debloat (a dose o entrega na transação)" "elite/packages.remove" '^inotify-tools$'
 file_has "build F16.2: a regra polkit do gamemode no pacote (/etc/polkit-1/rules.d)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-gamemode.rules'
 file_has "build F16.2: a regra polkit do gamemode no cinto (mestre para o post-upgrade)" ".ci/build.sh" '50-elite-gamemode.rules" "${pkgdir}/usr/local/share/elite/polkit/50-elite-gamemode.rules'
@@ -195,19 +195,18 @@ file_has "tune F35: a certificação lista o power-profiles-daemon na mesa de se
 file_has "autostart: o orquestrador ÚNICO é o elite-daemon session" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'elite-daemon session'
 file_hasnt "autostart: o craft-bars não volta (a cola sh morreu)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'craft-bars &'
 file_hasnt "autostart: nenhuma spawn direta de waybar" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'waybar &'
-# 1.0-108 — O ARRANQUE LIMPO (a diretriz do dono palavra por palavra):
 # o autostart é o berço do FRAME 0 — o AMBIENTE no D-Bus (labwc:wlroots),
 # os ALICERCES que não dependem do supervisor (swaybg, agente polkit com
-# guard pgrep, udiskie --automount --notify --no-tray, fix-keys,
-# cliphist) e UM SÓ orquestrador (elite-daemon session no bloco
-# BEGIN/END). O daemon doente de 1.0-107.3 levava o berço junto — agora
-# o frame 0 nasce de pé por conta própria.
+# guard pgrep, fix-keys) e UM SÓ orquestrador (elite-daemon session no
+# bloco BEGIN/END). O daemon doente de 1.0-107.3 levava o berço junto —
+# agora o frame 0 nasce de pé por conta própria. v156: o cliphist deixou
+# de ser alicerce (o historiador de clipboard aposentou com o W-v).
 file_has "autostart: o AMBIENTE no D-Bus antes de tudo (labwc:wlroots da diretriz)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'XDG_CURRENT_DESKTOP=labwc:wlroots'
 file_has "autostart: o swaybg é alicerce de frame 0 (não depende do motor)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'swaybg -m fill'
 file_has "autostart F4: o agente polkit nasce com guard pgrep do COMM TRUNCADO (UM só na sessão — o kernel corta em 15 chars)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'pgrep -x lxqt-policykit-'
 file_has "autostart: o automount é EVENTO do daemon (E190 T4 — o udiskie APOSENTOU)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'ouvidor UDisks2'
 file_has "autostart: o keyring de sempre (craft-fix-keys)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'craft-fix-keys'
-file_has "autostart: o clipboard de sempre (cliphist)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'cliphist store'
+file_hasnt "autostart v156: o watcher do cliphist MORREU do skel (o historiador de clipboard aposentou com o W-v — o fechamento da v156)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'cliphist store'
 file_has "autostart: o bloco gerenciado do orquestrador (E146)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'BEGIN ELITE-DAEMON-SESSION'
 # PROIBIDO no autostart (linha VIVA): o swaync é do SUPERVISOR (a lei
 # 1.0-107 — o elite-daemon session é o ÚNICO dono da central), o
@@ -235,7 +234,7 @@ PKG="elite/packages.add"
 # ferramentas dedicadas do menu; F29: o par ufw/gufw e o file-roller
 # SAÍRAM (curadoria — sob demanda/zero redundância) e o EXTRATOR
 # PADRÃO completo + o gamemode + o ffmpegthumbnailer ENTRAM)
-for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox cliphist swayosd lxqt-policykit xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode resources yay cachyos-packageinstaller; do
+for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox swayosd lxqt-policykit xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode resources yay cachyos-packageinstaller; do
     file_line_exact "packages.add: a ferramenta dedicada $p" "$PKG" "$p"
 done
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
@@ -291,8 +290,8 @@ for _e200_v in connman cmst wpa_supplicant ufw gufw; do
 done
 unset _e200_v
 # O MENU VESTE AS FERRAMENTAS DEDICADAS (entradas curtas ≤ 16 — a lei E136)
-file_has "menu E200→v153: Monitor abre o resources com o fecho universal dentro do sh -c (a gaveta desce no mesmo gesto)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'exec resources'
-file_has "menu E200→v153: Discos abre o GParted pelo craft-root-gui (o fecho universal dentro do sh -c)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'exec craft-root-gui gparted'
+file_has "menu E200→v156: Monitor abre o resources DIRETO (a execução direta é a lei — o parser do labwc veste argv puro)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="resources"'
+file_has "menu E200→v156: Discos abre o GParted pelo craft-root-gui DIRETO (a execução direta é a lei)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui gparted"'
 file_hasnt "menu F10: o gnome-disks não volta ao cardápio (o gnome-disk-utility saiu da dose)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'gnome-disks'
 # F4 (1.0-123) — OS ATALHOS ESPORÁDICOS SAEM do cardápio rápido (os
 # PACOTES seguem no sistema: gufw pela porta craft-root-gui do terminal,
@@ -543,10 +542,10 @@ file_hasnt "menu: o item Modo de jogo SAI (o toggle de 1 clique vive na barra)" 
 # o timeshift de [extra] decide NA
 # HORA: o assistente instalado abre pelo craft-root-gui, o padrão lista o
 # snapper real, a raiz não-Btrfs ganha aviso claro)
-file_has "menu E195→v153: Snapshots abre o BTRFS-ASSISTANT pelo craft-root-gui (o fecho universal dentro do sh -c)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'exec craft-root-gui btrfs-assistant'
+file_has "menu E195→v156: Snapshots abre o BTRFS-ASSISTANT pelo craft-root-gui DIRETO (a execução direta é a lei)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui btrfs-assistant"'
 file_hasnt "menu E198: o timeshift de era NÃO VOLTA ao cardápio (a coroa trocou de mão)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'timeshift'
-file_has "menu E191→v153: Telas pela FERRAMENTA dedicada (wdisplays — o fecho universal dentro do sh -c)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'exec wdisplays'
-file_has "menu F31→v153: a Auto-suspensão roda NATIVA (craft-idle menu — o fecho universal dentro do sh -c)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'exec craft-idle menu'
+file_has "menu E191→v156: Telas pela FERRAMENTA dedicada (wdisplays DIRETO — a execução direta é a lei)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="wdisplays"'
+file_has "menu F31→v156: a Auto-suspensão roda NATIVA (craft-idle menu DIRETO — a execução direta é a lei)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-idle menu"'
 # 1.0-105 — a forma do foot (com espaço) é a bandeira do seletor: o -T
 # com ESPAÇO no craft-pick e nos wrappers da casa (o --title= colado morre)
 file_has "idle: o verbo menu existe (o painel do dono — forma do foot -T)" "$AIROOTFS/usr/local/bin/craft-idle" 'craft-pick -T "$1"'
@@ -1125,7 +1124,7 @@ file_exists "grub v153: os ícones de classe do menu viajam (o ladrão gnu-linux
 file_exists "grub v153: a RECEITA dos assets versionada (o README do tema — a paleta e a geometria documentadas; os PNGs são a fonte, a casa é ZERO .py)" "grub-theme/archcraft-elite/README.txt"
 file_has "grub v153: o pacote EMBARCA o tema (o molde grubtheme_install veste o /usr/share)" "$BS" 'MOLDE[grubtheme_install]'
 file_has "grub v153: o staging copia o tema do repo pro pacote (o /work/grub-theme é a fonte)" "$BS" '/work/grub-theme/archcraft-elite'
-file_has "grub v153: o depends veste o gravador da casa SEM o tema de fábrica (o archcraft-grub-theme aposentou — o tema viaja EMBARCADO)" "$BS" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "grub v156: o depends veste o gravador da casa SEM o tema de fábrica e SEM o cliphist (o archcraft-grub-theme aposentou — o tema viaja EMBARCADO; o historiador de clipboard aposentou com o W-v)" "$BS" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 file_absent "grub F28: o tema CUSTOMIZADO de ERA da Elite MORREU da árvore (o castelo themes/elite é fóssil — o tema da v153 é o archcraft-elite)" "elite/airootfs/usr/share/grub/themes/elite/theme.txt"
 file_hasnt "grub F28: o pacote NÃO carrega o theme.txt de era da Elite (o molde grub_install morreu)" "$BS" 'files/usr/share/grub/themes/elite'
 file_has "grub: o GRUB_DISTRIBUTOR da casa (os títulos batizados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_DISTRIBUTOR="Archcraft ELITE"'
@@ -1318,7 +1317,7 @@ file_has "suspend: o craft-idle veste o craft-suspend no Suspender agora" "$AIRO
 file_exists "logout: o craft-logout mora na casa" "$AIROOTFS/usr/local/bin/craft-logout"
 file_has "logout: o ORQUESTRADOR cai primeiro (quem respawnava a família)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra elite-daemon'
 file_has "logout: as SUPERFÍCIES caem na ordem (barra e dock)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra craft-bar-rs craft-dock-rs'
-file_has "logout: os AGENTES auxiliares caem no fim (central, OSD, polkit, automount, clipboard, wallpaper — F4: o comm TRUNCADO do agente casa de verdade)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit- udiskie cliphist wl-paste swaybg'
+file_has "logout v156: os AGENTES auxiliares caem no fim (central, OSD, polkit, automount, wallpaper — F4: o comm TRUNCADO do agente casa; v156: o par cliphist/wl-paste deixou de ser residente da casa)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit- udiskie swaybg'
 file_has "logout: o fóssil de /run é varrido ANTES do labwc --exit" "$AIROOTFS/usr/local/bin/craft-logout" 'exec labwc --exit'
 file_hasnt "logout: o labwc --exit NU não volta ao menu da casa" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="labwc --exit"'
 # 1.0-108 — OS 120 Hz NO ARRANQUE (o craft-display apply NÃO-BLOQUEANTE na
@@ -1444,7 +1443,7 @@ file_has "rede E195→E200 F2: o despertar da rede é POR EVENTO da PILHA NATIVA
 # ── 1.0-109 Etapa 2 — O TERMINAL INTELIGENTE (a diretriz §2.4: o card
 #    fastfetch enxuto na abertura + os verbos rápidos em português)
 # o fastfetch é DEPENDÊNCIA DURA do pacote (a instalação da dose é o depends)
-file_has "pkg E200→F13→F16→F29→v153: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação; F29: o gamemode do ouvidor D-Bus; F33: o gpu-screen-recorder do seletor do portal — o archcraft-grub-theme aposentou com o tema EMBARCADO)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "pkg E200→F13→F16→F29→v153: o depends da dose (a suíte da forma final — o firefox de [extra], o papirus-icon-theme da coesão, o pacman-contrib do paccache, o cinto E75.1 do bounty: wireplumber/libpulse/playerctl/swayosd/brightnessctl e o par F16: sbctl do guiado + gnome-keyring do Secret Service, na MESMA transação; F29: o gamemode do ouvidor D-Bus; F33: o gpu-screen-recorder do seletor do portal — o archcraft-grub-theme aposentou com o tema EMBARCADO; v156: o cliphist aposentou com o W-v)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 # 1.0-109 — A CURA DA RUN 46097816510 (a lição E75.1 de novo: o makepkg
 # do container confere o depends contra o AMBIENTE DE BUILD — sem o
 # pacote no cinto do preflight, o canal morre em 'Missing dependencies')
@@ -1877,7 +1876,7 @@ file_has "reconf E194-b: o SIGUSR2 na craft-bar-rs viva (a barra relê a folha m
 # T4 → E195 T3 — O SNAPSHOTS É O TIMESHIFT OFICIAL (a diretriz do
 #      princípio 2: o craft-snap caseiro morre com o binário — o item do
 #      menu abre o gerenciador GTK COMPLETO da comunidade pelo root-gui):
-file_has "menu E195→v153: Snapshots abre o BTRFS-ASSISTANT (o par do snapper — o fecho universal dentro do sh -c)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'exec craft-root-gui btrfs-assistant'
+file_has "menu E195→v156: Snapshots abre o BTRFS-ASSISTANT DIRETO (o par do snapper — a execução direta é a lei da v156)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-root-gui btrfs-assistant"'
 file_hasnt "menu E195: o craft-snap NÃO VOLTA no item (o lançador caseiro morreu)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-snap"'
 file_hasnt "tree E195: o craft-snap.rs NÃO VOLTA (o bin morreu com o wrapper)" "crates/craft-tools/src/bin" 'craft-snap.rs'
 file_hasnt "toml E195: o [[bin]] craft-snap NÃO VOLTA na esteira" "crates/craft-tools/Cargo.toml" 'name = "craft-snap"'
@@ -1940,7 +1939,7 @@ file_has "doc E196: o argv[0] do procapp em code span (o rustdoc -D warnings nun
 # ══ DUMP-114-COMPLETO NA RAIZ (timeshift, chaveiro 32B, swaync, autostart) ══
 # T1 — O TIMESHIFT É PACOTE DO RIG (o menu Snapshots aponta pra um binário
 #      que o canal nunca entregou):
-file_has "build E197→E200→F13→F16→F29→v153: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service; F29: o gamemode entra para o renice do ouvidor e o file-roller saiu para o xarchiver; F33: o gpu-screen-recorder do botão de gravação entra, o archcraft-grub-theme aposenta com o tema EMBARCADO)" ".ci/build.sh" 'ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "build E197→E200→F13→F16→F29→v153: a suíte da forma final em depends do elite-system (o rig instala na MESMA transação da dose — zero comando manual; o cinto E75.1 do bounty veste os binários que o daemon e o rc.xml INVOCAM e o par F16 veste o guiado elite-secureboot e o autostart do Secret Service; F29: o gamemode entra para o renice do ouvidor e o file-roller saiu para o xarchiver; F33: o gpu-screen-recorder do botão de gravação entra, o archcraft-grub-theme aposenta com o tema EMBARCADO; v156: o cliphist aposentou com o W-v)" ".ci/build.sh" 'ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 file_has "ci E197: o timeshift NO CINTO do container (a lição E75.1 pela terceira vez — a run 46345786735 morreu em 'Missing dependencies: timeshift'; o makepkg confere o depends contra o AMBIENTE DE BUILD)" ".ci/build.sh" 'blueman fastfetch \'
 file_has "ci F5→F29: a suíte no CINTO dos DOIS ramos do preflight SEM a linha de impressão e SEM o par ufw/gufw (o belt só carrega o que a dose pede; o extrator e o gamemode F29 entram)" ".ci/build.sh" 'meson ninja btrfs-assistant iwd'
 # T2 — O CHAVEIRO JULGADO PELA SAÚDE, NÃO PELO SELO (o stub de 32 bytes
@@ -3042,7 +3041,7 @@ unset _f13_p
 file_has "coesão F13: o §10 do autostart veste o Papirus-Dark na libadwaita" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'icon-theme Papirus-Dark'
 file_has "coesão F13: o greeter veste o Bibata do desktop (99-elite.conf — o cursor divergente morre)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_line_exact "packages.add: o papirus-icon-theme é a família de ícones da casa" "elite/packages.add" 'papirus-icon-theme'
-file_has "build F13→F16→F29→v153: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring + o gamemode F29 do ouvidor seguem na mesma linha; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "build F13→F16→F29→v153: o papirus-icon-theme entra no depends do PKGBUILD (o tema nunca falta em NENHUM rig — e o cinto E75.1 do bounty + o par F16 do sbctl/gnome-keyring + o gamemode F29 do ouvidor seguem na mesma linha; F33: o gpu-screen-recorder veste a cauda; v156: o cliphist aposentou com o W-v)" ".ci/build.sh" 'papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 file_has "rice F13: os fósseis Adwaita/Papirus na rede do craft-rice (GTK3/GTK4/qt6ct renovam do mestre novo)" "$AIROOTFS/usr/local/bin/craft-rice" 'F13 devolve o Papirus-Dark'
 
 # (b) A MIGRAÇÃO AUTOMÁTICA NOS RIGS (post-upgrade)
@@ -3274,7 +3273,7 @@ file_has "F16 guiado: o live é recusado (chaves pertencem ao disco instalado)" 
 file_has "F16 guiado: o GRUB veste a receita CachyOS (tpm + sem shim lock no disco)" "elite/airootfs/usr/local/bin/elite-secureboot" '--modules="tpm" --disable-shim-lock'
 file_has "F16 guiado: o verify fecha o guiado (o veredito é a assinatura, não a fé)" "elite/airootfs/usr/local/bin/elite-secureboot" 'sbctl verify'
 file_has "F16 guiado: o atalho no painel de tuning (elite-tune --secureboot)" "elite/airootfs/usr/local/bin/elite-tune" 'exec elite-secureboot'
-file_has "F16→F29→v153 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca; o gamemode do ouvidor D-Bus viaja junto; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "F16→F29→v153 guiado: o sbctl é depends do elite-system (E75.1 — o guiado o invoca; o gamemode do ouvidor D-Bus viaja junto; F33: o gpu-screen-recorder veste a cauda; v156: o cliphist aposentou com o W-v)" ".ci/build.sh" 'brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 file_has "F16 guiado: o elite-tune --status mostra o bloco boot & gaming" "elite/airootfs/usr/local/bin/elite-tune" 'boot & gaming (F16)'
 # A LEI DA NVRAM no código VIVO (o comentário da lei NOMEIA o inimigo —
 # o julgamento é sobre LINHA ATIVA: nenhum enroll/create de chaves fora
@@ -3470,7 +3469,7 @@ file_has "t-act F22: o carcereiro no papel (o Required By nomeia quem prende o f
 file_has "autostart F22: o §0 exporta o CONJUNTO COMPLETO pro userd (DISPLAY/XCURSOR_THEME/XCURSOR_SIZE/XDG_SESSION_ID)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID'
 file_has "autostart F22: o trio nasce do userd em DUAS chamadas (bar+dock primeiro, o daemon depois — a adoção E138)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'systemctl --user start craft-bar-rs.service craft-dock-rs.service'
 file_has "heal F22: a gramática nova conta o lançador userd (a régua julga as DUAS eras)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'conta_lancadores_userd() {'
-file_has "depends F22→v153: o rtkit entra no depends do elite-system (o portal consulta o realtime — os 3 erros ServiceUnknown morrem; F33: o gpu-screen-recorder veste a cauda)" ".ci/build.sh" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "depends F22→v153: o rtkit entra no depends do elite-system (o portal consulta o realtime — os 3 erros ServiceUnknown morrem; F33: o gpu-screen-recorder veste a cauda; v156: o cliphist aposentou com o W-v)" ".ci/build.sh" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 
 # ══ F25 (1.0-145) — O PLAYER MPRIS REESCRITO DO ZERO (daemon + IPC + top bar) ══
 # A evidência da bancada pós-1.0-143/1.0-144 (metadados congelados ao fechar
@@ -3754,7 +3753,7 @@ if grep -q '^archcraft-grub-theme$' elite/packages.add 2>/dev/null; then
 else
     t_ok "packages v153: o tema de fábrica do criador APOSENTOU da ISO (o elite-system embarca o tema da casa)"
 fi
-file_has "build F31→v153: o tema GRUB viaja EMBARCADO no elite-system (o pacote da casa o substituiu no depends= — os rigs vivos recebem na MESMA transação)" ".ci/build.sh" 'inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_has "build F31→v153: o tema GRUB viaja EMBARCADO no elite-system (o pacote da casa o substituiu no depends= — os rigs vivos recebem na MESMA transação; v156: o cliphist aposentou com o W-v)" ".ci/build.sh" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 file_has "build F31: o repo [archcraft] no AMBIENTE DE BUILD (o belt/makepkg resolvem o tema)" ".ci/build.sh" '[archcraft]'
 file_has "posup v153: a linha GRUB_THEME NASCE quando o tema da casa vive no disco (a F31 apoiava no scriptlet de pacote morto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub v153: GRUB_THEME NASCEU'
 file_has "gtk F31: o tema GTK4 REAL é o Adwaita (o sufixo -dark é GTK3-ism sem tema no disco)" "elite/airootfs/etc/skel/.config/gtk-4.0/settings.ini" 'gtk-theme-name=Adwaita'
@@ -3814,12 +3813,13 @@ file_hasnt "css F32: o pulso da pílula de era NÃO volta (o DnD do toolkit entr
 #     por sh — o g_shell_parse_argv do spawn_async_no_shell COLAVA o ';'
 #     no verbo 'overlays;' e o elite-daemon morria rc=2 em porta
 #     desconhecida: janela NENHUMA nascia. A forma provada do W-w veste)
-file_hasnt "menu F33: o ponto-e-vírgula CRU fora de aspas MORREU (o parser do labwc NÃO é shell — a ferida da forense)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="elite-daemon overlays; '
-file_has "menu F33: o fecho universal veste o sh -c PROVADO do W-w (a string entre aspas simples é UM argv pro sh — o parser GLib entrega inteira)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" "command=\"sh -c 'elite-daemon overlays"
-file_has "menu F33: o Terminal expande o TERMINAL do sh (o ${TERMINAL:-foot} casa com o env da sessão — o sh que o labwc NÃO é)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" "exec \${TERMINAL:-foot}"
-file_has "menu F33: o lançamento é EXEC (zero shell residente atrás do utilitário)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" "; exec wdisplays"
-file_has "menu F33: a dose MIGRA o menu de era (o awk de UM passo converte TODO command de ponto-e-vírgula cru — backup + juiz xmllint + rollback)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'command=\"elite-daemon overlays; '
-file_has "menu F33: a migração valida o papel NO JUIZ antes do mv (o xmllint/craft-audit — a migração nunca é desculpa para perder o arquivo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'xmllint --noout "$_f33m_tmp"'
+file_hasnt "menu v156: o ponto-e-vírgola CRU fora de aspas MORREU (o parser do labwc NÃO é shell — a ferida da forense F31)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="elite-daemon overlays; '
+file_hasnt "menu v156: o wrapper sh -c da F33 MORREU do mestre (a forense do dump-v155: os 13 itens que o carregavam FALHAVAM em silêncio — só os DIRETOS abriam)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" "command=\"sh -c 'elite-daemon overlays"
+file_hasnt "menu v156: o Terminal NÃO expande variável (o argv puro entrega a palavra LITERAL — o foot da casa é o terminal)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" "TERMINAL:-foot"
+file_has "menu v156: o Terminal veste o foot DIRETO (UM comando + SEUS argumentos — a execução direta é a lei)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" '<action name="Execute" command="foot" />'
+file_has "menu v156: a dose MIGRA o menu de era (as DUAS formas — o ';' cru da F31 E o wrapper sh -c da F33 — viram o command DIRETO)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v156_migra_menu() {'
+file_has "menu v156: a migração valida o papel NO JUIZ antes do mv (o xmllint/craft-audit — a migração nunca é desculpa para perder o arquivo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'xmllint --noout "$_v156m_tmp"'
+file_has "menu v156: a migração casa o ${TERMINAL:-foot} de era COM as entidades &quot; (a forma REAL da F31/F33 — exec &quot;${TERMINAL:-foot}&quot;)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v == "exec &quot;${TERMINAL:-foot}&quot;"'
 
 # (b) A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES (o print do dono: o imv
 #     padrão nascia SEM titlebar, SEM borda, SEM botões — o cliente
@@ -3910,7 +3910,7 @@ file_has "elite-select: o bin é bash da casa" "$SEL" '#!/usr/bin/env bash'
 file_has "elite-select: o wrapper é FINO — o seletor é o craft-portal-chooser --dmenu" "$SEL" '--dmenu --prompt'
 file_has "elite-select: a porta power lista os cinco verbos da casa" "$SEL" 'Bloquear tela\tlock'
 file_has "elite-select: o power executa o verbo NATIVO do daemon para o sono (a queda é o craft-suspend)" "$SEL" 'elite-daemon suspend'
-file_has "elite-select: a porta clipboard é o cliphist → seletor → decode → wl-copy" "$SEL" 'cliphist decode'
+file_hasnt "elite-select v156: a porta clipboard MORREU com o cliphist (o W-v do rc.xml, o watcher do autostart e o verbo aposentaram JUNTO — fechamento da v156)" "$SEL" 'cliphist decode'
 file_has "elite-select: a porta audio-out troca o padrão pelo wpctl" "$SEL" 'wpctl'
 file_has "elite-select: o cancelar é rc 0 SILENCIOSO (o dono que cancela não errou)" "$SEL" '--lines "$2"'
 file_has "elite-select: a porta de inspeção da porteira (a lista sem janela)" "$SEL" 'ELITE_SELECT_LIST'
@@ -3919,10 +3919,11 @@ file_hasnt "elite-select: o wrapper NÃO reimplementa gerenciador (o mixers comp
 
 # (c) AS DUAS TECLAS DO rc.xml (v2.0)
 RC="$AIROOTFS/etc/skel/.config/labwc/rc.xml"
-file_has "rc F34→F35: o cabeçalho nomeia a frente (o perfil viaja datado — a v2.0 da F34 segue narrada no papel)" "$RC" 'v2.0 (F34 · 1.0-154): O SELETOR UNIVERSAL EM DUAS TECLAS'
-file_has "rc F34: o W-v veste o elite-select clipboard DENTRO do sh -c do fecho universal" "$RC" 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'
+file_has "rc F34→v156: o cabeçalho nomeia a frente (o perfil viaja datado — a v2.1 da v156 narra a morte do W-v)" "$RC" 'v2.1 (v156 · 1.0-156): O W-v MORRE COM O CLIPHIST'
+file_hasnt "rc v156: o keybind W-v MORREU do skel (a tecla volta livre — o historiador de clipboard aposentou inteiro)" "$RC" 'key="W-v"'
 file_has "rc F34: a tecla XF86PowerOff veste o elite-select power (a energia dos notebooks)" "$RC" '<keybind key="XF86PowerOff">'
-file_has "rc F34: o power também desce os overlays antes da janela" "$RC" 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'
+file_has "rc F34→v156: o power é DIRETO (a forense do dump-v155 matou o wrapper sh -c — o argv puro, a gaveta desce sozinha no primeiro foco)" "$RC" '<action name="Execute" command="elite-select power" />'
+file_hasnt "rc v156: o wrapper de era NÃO volta à tecla de energia (a forense do dump-v155)" "$RC" 'overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'
 file_hasnt "rc F34: o pipe de era do clipboard MORREU (o craft-pick do W-v é história)" "$RC" 'craft-pick -T Clipboard'
 file_has "rc F34: o Super SEGUE na gaveta nativa de apps (W-a é a porta — nada mudou)" "$RC" '<keybind key="W-a">'
 file_has "rc F34: o Alt+F1 é a SEGUNDA tecla da mesma gaveta (a convenção freedesktop — teclado sem a tecla Windows)" "$RC" '<keybind key="A-F1">'
@@ -3937,13 +3938,17 @@ file_has "logind F34: o PKGBUILD instala o mestre no pacote" "$BS" 'MOLDE[logind
 file_has "logind F34: a migração veste o rig vivo ABSENT-ONLY e o logind relê (SIGHUP)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl kill -s HUP systemd-logind'
 file_has "logind F34: a migração do rc.xml de era veste as duas teclas (o juiz-f34 é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'f34_migra_rc /home'
 file_has "logind F34: o rc.xml migrado só veste DEPOIS do juiz do XML (o que não parseia não veste)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'xmllint --noout "$_f34_tmp"'
-file_has "logind F34: as ENTIDADES do XML viajam no papel (o &1 cru do shell nunca entra no atributo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '2&gt;&amp;1; exec elite-select clipboard'
+file_has "posup v156: o arranque do W-v de era no rig vivo (o awk engole o keybind inteiro — o bloco de injeção morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/^[ \t]*<keybind key="W-v">/'
+file_has "posup v156: a ceifa do cliphist no rig vivo tem porta própria na CI (o juiz-v156)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v156_ceifa_cliphist /home'
+file_has "posup v156: o watcher do autostart vivo cai pelo awk do bloco inteiro (o if que fala wl-paste E cliphist)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/wl-paste/ && /cliphist/ { _b = 1; next }'
+file_has "posup v156: os fósseis do user manager (cliphist-prune) saem do home herdado" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"$_v156_u/cliphist-prune.service"'
 
 # (e) OS PACOTES OFICIAIS (os gerenciadores completos — zero caseiro em Rust/GTK4)
-for p in pwvucontrol wireplumber blueman iwd iwgtk cliphist wl-clipboard gpu-screen-recorder; do
+for p in pwvucontrol wireplumber blueman iwd iwgtk wl-clipboard gpu-screen-recorder; do
     file_line_exact "packages.add F34: o oficial $p veste a ISO" "$PKG" "$p"
 done
-file_has "depends F34→F35: o cliphist e o wl-clipboard entram no depends (o elite-select clipboard os invoca — a lei E75.1; F35: o gpu-screen-recorder vira optdepends e o power-profiles-daemon entra)" "$BS" 'rtkit cliphist wl-clipboard power-profiles-daemon)'
+file_hasnt "packages v156: o cliphist NÃO volta à ISO (o historiador de clipboard aposentou com o W-v — fechamento)" "$PKG" '^cliphist$'
+file_has "depends F34→v156: o wl-clipboard segue no depends (o wl-copy é o carriage do craft-shot e do relógio da barra; o cliphist aposentou — a lei E75.1 encolhe o par ao membro que a casa invoca)" "$BS" 'rtkit wl-clipboard power-profiles-daemon)'
 file_has "depends F34: o pwvucontrol e o wireplumber são depends de sempre (o mixer e o wpctl)" "$BS" 'wireplumber libpulse'
 file_has "depends F34: o blueman é depends de sempre (o Bluetooth é do pacote oficial)" "$BS" 'xorg-xauth blueman fastfetch'
 
@@ -3974,10 +3979,11 @@ file_has "help F34: o mapa fala a tecla de energia do seletor" "crates/craft-too
 #     depends= e o belt de F33 nunca os viu: 'Missing dependencies' com o
 #     pacote INTEIRO na árvore). O PAIR é cravado: todo nome do depends=
 #     de repo oficial mora no belt do PACKAGES_ONLY.
-file_has "belt F35: o cinto do Canal veste o cliphist (a run #361 morreu em Missing dependencies — o lado que faltava da E75.1)" "$BS" 'sbctl gnome-keyring inotify-tools rtkit \
-        cliphist wl-clipboard power-profiles-daemon'
-file_has "belt F35: o ramo ISO veste o mesmo trio (a lei E75.1 vale nos DOIS ramos)" "$BS" 'sbctl gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon'
+file_has "belt F35→v156: o cinto do Canal veste o wl-clipboard SEM o cliphist (a run #361 morreu em Missing dependencies — o lado que faltava da E75.1; v156: o historiador aposentou)" "$BS" 'sbctl gnome-keyring inotify-tools rtkit \
+        wl-clipboard power-profiles-daemon'
+file_has "belt F35→v156: o ramo ISO veste o mesmo par (a lei E75.1 vale nos DOIS ramos)" "$BS" 'sbctl gnome-keyring inotify-tools rtkit wl-clipboard power-profiles-daemon'
 file_hasnt "depends F35: o gpu-screen-recorder SAIU do depends (ele é CLI-only, sem .desktop — o optdepends é o posto dele)" "$BS" 'rtkit gpu-screen-recorder cliphist'
+file_hasnt "belt v156: o cliphist NÃO veste o cinto do Canal (o depends= perdeu o par de era)" "$BS" 'cliphist wl-clipboard'
 file_has "optdepends F35: o gravador é opcional com a voz do porquê" "$BS" "optdepends=('gpu-screen-recorder: os botões Gravar Tela/Gravar Janela do seletor do portal de tela'"
 file_has "chooser F35: os botões de gravação nascem só com o gravador NO PATH (a sonda pura)" "crates/craft-portal-chooser/src/main.rs" 'pub fn binario_no_path(binario: &str) -> bool'
 file_has "chooser F35: a sonda só conta ARQUIVO EXECUTÁVEL (diretório com o nome não é ferramenta)" "crates/craft-portal-chooser/src/main.rs" 'm.is_file() && m.permissions().mode() & 0o111 != 0'
@@ -4050,7 +4056,9 @@ file_has "build F35: as DUAS regras da base híbrida viajam no pacote" "$BS" 'fi
 file_has "rc F35: o touchpad ganha a regra própria (a categoria do libinput — zero hardcode de máquina)" "$RC" '<device category="touchpad">'
 file_has "rc F35: tap, rolagem natural, o clique na digitação e o meio" "$RC" '<disableWhileTyping>yes</disableWhileTyping>'
 file_has "rc F35: a tecla do touchpad veste o elite-touchpad" "$RC" '<keybind key="XF86TouchpadToggle">'
-file_has "rc F35: a tecla do rádio veste o elite-daemon radio" "$RC" 'exec elite-daemon radio'
+file_has "rc F35: a tecla do rádio veste o elite-daemon radio" "$RC" '<keybind key="XF86WLAN">'
+file_has "rc F35→v156: o touchpad é DIRETO (o argv puro — zero wrapper sh -c)" "$RC" '<action name="Execute" command="elite-touchpad toggle" />'
+file_has "rc F35→v156: o rádio é DIRETO (o argv puro — zero wrapper sh -c)" "$RC" '<action name="Execute" command="elite-daemon radio" />'
 file_has "rc F35: o brilho desce a passos de 5%" "$RC" 'brightnessctl set +5%'
 file_has "rc F35: o wpctl é a queda honesta do volume (a MESMA fonte do daemon e da barra)" "$RC" 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'
 file_hasnt "rc F35: o pactl de era sai do teclado" "$RC" 'pactl set-sink-volume'

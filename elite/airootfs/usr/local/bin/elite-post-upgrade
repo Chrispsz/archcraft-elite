@@ -331,25 +331,35 @@ f31_migra_environment() {
 }
 
 
-# ── F34 (1.0-154) — O SELETOR UNIVERSAL NO rc.xml VIVO (o sync_skel é
-#      ABSENT-ONLY e o rig instalado antes da dose nunca o recebe): a tecla
-#      W-v troca o pipe de era pelo elite-select clipboard e a TECLA DE
-#      ENERGIA dos notebooks, XF86PowerOff, ganha o elite-select power —
-#      as DUAS portas descem os overlays do elite-daemon antes da janela
-#      (o sh -c provado do menu.xml: o Execute do labwc NÃO corre por
-#      shell). Grep-gated (o rc.xml que já fala as DUAS é domínio do
-#      dono, intocado), backup único ao lado, o juiz do XML ANTES do
-#      papel (o que não parseia não veste), escrita ATÔMICA (tmp no
-#      diretório + mv — nenhum meio papel) e reconfigure na sessão viva.
-#      Chamada pelo corpo da dose E pela porta juiz-f34 da CI (o rig de
-#      mentira pericia o papel DEPOIS).
+# ── F34 (1.0-154) → v156 (1.0-156) — O SELETOR UNIVERSAL NO rc.xml VIVO ──
+#      (o sync_skel é ABSENT-ONLY e o rig instalado antes da dose nunca o
+#      recebe): a TECLA DE ENERGIA dos notebooks, XF86PowerOff, ganha o
+#      elite-select power. Grep-gated (o rc.xml que já fala a tecla é
+#      domínio do dono, intocado), backup único ao lado, o juiz do XML
+#      ANTES do papel (o que não parseia não veste), escrita ATÔMICA
+#      (tmp no diretório + mv — nenhum meio papel) e reconfigure na
+#      sessão viva. Chamada pelo corpo da dose E pela porta juiz-f34 da
+#      CI (o rig de mentira pericia o papel DEPOIS).
+#      v156 — O W-v MORRE COM O CLIPHIST: a migração de era INJETAVA o
+#      W-v (elite-select clipboard) nos rigs que não o tinham — o bloco
+#      de injeção morre e nasce o ARRANQUE: o keybind W-v que a F34
+#      plantou (ou que o dono herdou de dose de era) é REMOVIDO inteiro
+#      (a tecla volta livre — o cliphist aposentou com o fechamento da
+#      v156: rc.xml, autostart, skel e verbo no mesmo fôlego).
+#      v156 — A EXECUÇÃO DIRETA É A LEI (a forense do dump-v155 matou o
+#      wrapper sh -c 'elite-daemon overlays …' INTEIRO: os 13 itens do
+#      menu vestidos com ele FALHAVAM em silêncio — só os DIRETOS
+#      abriam). A tecla NASCE direta E a tecla de ERA RENOVA: o
+#      XF86PowerOff que a F34 plantou com o wrapper vira o command
+#      DIRETO da casa (a gaveta desce sozinha no primeiro foco — o
+#      ouvidor E150 do elite-daemon de sempre).
 f34_migra_rc() {
     _f34_raiz="${1:-/home}"
     _f34_juiz="${2:-}"
-    # o XML do labwc: o > e o & são ENTIDADES no atributo (o &1 cru do
-    # shell é referência de entidade inválida — o juiz do papel recusa)
-    _f34_cli="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'"
-    _f34_pow="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'"
+    # v156 — o command DIRETO (UM argv: o parser do labwc entrega o
+    # verbo e os argumentos PUROS ao execvp — a forense do dump-v155
+    # matou o wrapper sh -c inteiro)
+    _f34_pow="elite-select power"
     for _f34_h1 in "$_f34_raiz"/*; do
         [ -d "$_f34_h1" ] || continue
         _f34_rc="$_f34_h1/.config/labwc/rc.xml"
@@ -360,22 +370,82 @@ f34_migra_rc() {
             [ "$_f34_uid1" -ge 1000 ] || continue
         fi
         caminho_livre "$_f34_rc" || continue
-        # o portão grep-gated: o W-v de era OU a tecla de energia ausente
+        # v156 — O ARRANQUE DO W-v PRIMEIRO (a F34 plantou o keybind em
+        # TODOS os rigs de era — o pipe de era, o craft-pick e o elite-select
+        # clipboard são TODOS da casa; o W-v que o dono rebatizou com
+        # OUTRO comando é dele e fica — o miolo do bloco é o juiz, a
+        # régua grep de sempre)
         _f34_tem_pow=0
         grep -q 'XF86PowerOff' "$_f34_rc" 2>/dev/null && _f34_tem_pow=1
-        _f34_velho=0
-        grep -q -- 'craft-pick -T Clipboard' "$_f34_rc" 2>/dev/null && _f34_velho=1
-        [ "$_f34_tem_pow" = 0 ] || [ "$_f34_velho" = 1 ] || continue
+        _f34_tem_wv=0
+        grep -q 'key="W-v"' "$_f34_rc" 2>/dev/null && _f34_tem_wv=1
+        # v156 — A TECLA DE ERA PEDE RENOVO: o XF86PowerOff que a F34
+        # plantou carrega o wrapper sh -c que a forense do dump-v155
+        # MATOU (a tecla abria NADA em silêncio) — a action nos DOIS
+        # fechos imediatos do keybind falando o wrapper é o sinal
+        _f34_wrap_pow=0
+        if [ "$_f34_tem_pow" = 1 ] \
+           && grep -A2 'key="XF86PowerOff"' "$_f34_rc" 2>/dev/null | grep -q 'elite-daemon overlays'; then
+            _f34_wrap_pow=1
+        fi
+        [ "$_f34_tem_wv" = 1 ] || [ "$_f34_tem_pow" = 0 ] || [ "$_f34_wrap_pow" = 1 ] || continue
         _f34_tmp="$(mktemp "${_f34_rc%/*}/.elite-f34.XXXXXX" 2>/dev/null || true)"
         if [ -z "$_f34_tmp" ]; then
             tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
             continue
         fi
-        # a linha do pipe de era vira a porta nova (a indentação da casa
-        # preservada) e a tecla de energia nasce DEPOIS do fecho do
-        # keybind do craft-lock (o getline lê a linha seguinte — o bloco
-        # só entra quando ela É o </keybind>)
-        if awk -v cli="$_f34_cli" -v tem_pow="$_f34_tem_pow" -v pow="$_f34_pow" '
+        # a tecla de energia nasce DEPOIS do fecho do keybind do
+        # craft-lock (o getline lê a linha seguinte — o bloco só entra
+        # quando ela É o </keybind>); o W-v DA CASA sai inteiro (o bloco
+        # <keybind …W-v…> … </keybind> E o comentário de cabeçalho dele —
+        # o awk casa a abertura, BUFFERIZA o miolo e só descarta quando
+        # o conteúdo fala os verbos do clipboard da casa); a tecla de
+        # ERA com o wrapper RENOVA para o command DIRETO da casa
+        if awk -v pow="$_f34_pow" -v tem_pow="$_f34_tem_pow" -v sq="'" '
+            # v156 — A TECLA DE ENERGIA DE ERA RENOVA: a action com o
+            # wrapper sh -c da F34 (a forense do dump-v155 matou o
+            # wrapper inteiro — a tecla abria NADA em silêncio) vira o
+            # command DIRETO da casa; a indentação da linha de era é
+            # preservada (a régua de sempre)
+            index($0, "command=\"sh -c " sq "elite-daemon overlays") > 0 \
+                && index($0, "elite-select power") > 0 {
+                match($0, /^[ \t]*/)
+                print substr($0, 1, RLENGTH) "<action name=\"Execute\" command=\"" pow "\" />"
+                next
+            }
+            # v156 — o keybind W-v morre SE É DA CASA: a abertura casa a
+            # tecla, o miolo viaja no buffer e o DESTINO é o conteúdo —
+            # fala clipboard da casa (elite-select clipboard/cliphist/
+            # craft-pick/wl-copy)? o bloco desce inteiro; é o W-v que o
+            # dono vestiu com OUTRO comando? o buffer volta ao papel
+            /^[ \t]*<keybind key="W-v">/ {
+                _wv = 1; _wv_buf = $0 "\n"; _wv_casa = 0
+                next
+            }
+            _wv == 1 {
+                _wv_buf = _wv_buf $0 "\n"
+                if ($0 ~ /elite-select clipboard|cliphist|craft-pick|wl-copy/) { _wv_casa = 1 }
+                if ($0 ~ /^[ \t]*<\/keybind>/) {
+                    _wv = 0
+                    if (_wv_casa == 0) { printf "%s", _wv_buf }
+                    _wv_buf = ""
+                }
+                next
+            }
+            # v156 — o comentário de cabeçalho do W-v (o bloco Clipboard
+            # da F34) desce junto: a abertura <!-- ===== Clipboard casa,
+            # o miolo engole até o --> que fecha; o comentário de UMA
+            # linha (abre E fecha na mesma linha) morre ali mesmo — a
+            # era de um só travava o engolidor no --> que nunca vinha
+            # e decapitava o resto do papel do dono
+            /^[ \t]*<!--[ \t]*=====+ Clipboard/ {
+                if ($0 !~ /-->/) { _cmt = 1 }
+                next
+            }
+            _cmt == 1 {
+                if ($0 ~ /-->/) { _cmt = 0 }
+                next
+            }
             $0 ~ /<action name="Execute" command="craft-lock" \/>/ && !tem_pow {
                 print
                 if ((getline prox) > 0) {
@@ -388,7 +458,6 @@ f34_migra_rc() {
                 }
                 next
             }
-            $0 ~ /craft-pick -T Clipboard/ && $0 ~ /<action name="Execute"/ { match($0, /^[ \t]*/); printf "%s<action name=\"Execute\" command=\"%s\" />\n", substr($0, 1, RLENGTH), cli; next }
             { print }
         ' "$_f34_rc" >"$_f34_tmp" 2>/dev/null && [ -s "$_f34_tmp" ]; then
             _f34_ok=1
@@ -397,7 +466,7 @@ f34_migra_rc() {
             elif command -v craft-audit >/dev/null 2>&1; then
                 craft-audit xml "$_f34_tmp" >/dev/null 2>&1 || _f34_ok=0
             fi
-            if [ "$_f34_ok" = 1 ]; then
+            if [ "$_f34_ok" = 1 ] && ! cmp -s "$_f34_tmp" "$_f34_rc"; then
                 _f34_bak="${_f34_rc}.bak-elite-f34"
                 [ -f "$_f34_bak" ] || cp -p "$_f34_rc" "$_f34_bak" 2>/dev/null || true
                 _f34_vestiu=0
@@ -407,19 +476,24 @@ f34_migra_rc() {
                     && mv -f "$_f34_tmp" "$_f34_rc" 2>/dev/null \
                     && _f34_vestiu=1
                 if [ "$_f34_vestiu" = 1 ]; then
-                    tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} MIGRADO (o W-v veste o elite-select clipboard e o XF86PowerOff nasce com o elite-select power — o seletor universal nas duas teclas; backup em rc.xml.bak-elite-f34)"
+                    tlog "v156: rc.xml do uid ${_f34_uid1:-juiz} MIGRADO (o W-v morreu com o cliphist, o XF86PowerOff nasce/renova com o elite-select power DIRETO — a forense do dump-v155 matou o wrapper sh -c; backup em rc.xml.bak-elite-f34)"
                     [ -n "$_f34_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
                 else
                     tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
                 fi
+            elif [ "$_f34_ok" = 1 ]; then
+                # o papel é igual (W-v ausente E tecla presente): a
+                # convergência de sempre — nada a vestir
+                rm -f "$_f34_tmp" 2>/dev/null || true
             else
                 tlog "F34: rc.xml do uid ${_f34_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                rm -f "$_f34_tmp" 2>/dev/null || true
             fi
         fi
         [ -f "$_f34_tmp" ] && rm -f "$_f34_tmp" 2>/dev/null || true
-        unset _f34_tem_pow _f34_velho _f34_ok _f34_vestiu _f34_bak _f34_tmp
+        unset _f34_tem_wv _f34_wrap_pow _f34_ok _f34_vestiu _f34_bak _f34_tmp
     done
-    unset _f34_raiz _f34_juiz _f34_cli _f34_pow _f34_h1 _f34_rc _f34_uid1
+    unset _f34_raiz _f34_juiz _f34_pow _f34_h1 _f34_rc _f34_uid1
 }
 
 # ── F34 (1.0-154) — A TECLA DE ENERGIA É DO COMPOSITOR: o drop-in
@@ -445,19 +519,25 @@ f34_cinto_logind() {
     unset _f34_r _f34_pk _f34_pk_m
 }
 
-# ── F35 (1.0-155) — A BASE HÍBRIDA NO rc.xml VIVO (o sync_skel é
-#      ABSENT-ONLY e o rig instalado antes da dose nunca o recebe): OS
-#      JOGOS XWayland/Proton perdem o serverDecoration="yes" das DUAS
-#      windowRules (a moldura deslocava a janela 1920x1080 ancorada em
-#      (0,0)) e ganham o ToggleFullscreen do compositor no primeiro mapa;
-#      as teclas Fn do notebook nascem (o XF86TouchpadToggle e o XF86WLAN
-#      DEPOIS do brilho), o brilho desce a passos de 5% e o pactl de era
-#      cede ao wpctl (a MESMA fonte do daemon e da barra); o touchpad
-#      ganha a regra própria no <libinput>. Cada peça é grep-gated (o
-#      rc.xml que já a veste é domínio do dono, intocado), backup único
-#      ao lado (.bak-elite-f35), o juiz do XML ANTES do papel, escrita
-#      ATÔMICA e reconfigure na sessão viva. Chamada pelo corpo da dose
-#      E pela porta juiz-f35 da CI (o rig de mentira pericia DEPOIS).
+# ── F35 (1.0-155) → v156 (1.0-156) — A BASE HÍBRIDA NO rc.xml VIVO (o
+#      sync_skel é ABSENT-ONLY e o rig instalado antes da dose nunca o
+#      recebe): OS JOGOS XWayland/Proton perdem o serverDecoration="yes"
+#      das DUAS windowRules (a moldura deslocava a janela 1920x1080
+#      ancorada em (0,0)) e ganham o ToggleFullscreen do compositor no
+#      primeiro mapa; as teclas Fn do notebook nascem (o XF86TouchpadToggle
+#      e o XF86WLAN DEPOIS do brilho), o brilho desce a passos de 5% e o
+#      pactl de era cede ao wpctl (a MESMA fonte do daemon e da barra);
+#      o touchpad ganha a regra própria no <libinput>. Cada peça é
+#      grep-gated (o rc.xml que já a veste é domínio do dono, intocado),
+#      backup único ao lado (.bak-elite-f35), o juiz do XML ANTES do
+#      papel, escrita ATÔMICA e reconfigure na sessão viva. Chamada pelo
+#      corpo da dose E pela porta juiz-f35 da CI (o rig de mentira
+#      pericia DEPOIS).
+#      v156 — AS TECLAS Fn NASCEM DIRETAS E AS DE ERA RENOVAM: a
+#      forense do dump-v155 matou o wrapper sh -c 'elite-daemon
+#      overlays …' INTEIRO (a tecla abria NADA em silêncio) — o
+#      touchpad e o rádio chamam os verbos PUROS e a gaveta desce
+#      sozinha no primeiro foco (o ouvidor E150 do elite-daemon).
 f35_migra_rc() {
     _f35_raiz="${1:-/home}"
     _f35_juiz="${2:-}"
@@ -480,13 +560,41 @@ f35_migra_rc() {
             && ! grep -q '<keybind key="XF86TouchpadToggle">' "$_f35_rc" 2>/dev/null && _f35_n=$((_f35_n + 1))
         grep -q '<libinput>' "$_f35_rc" 2>/dev/null \
             && ! grep -q '<device category="touchpad">' "$_f35_rc" 2>/dev/null && _f35_n=$((_f35_n + 1))
+        # v156 — AS TECLAS Fn DE ERA PEDEM RENOVO: as actions com o
+        # wrapper sh -c que a F35 plantou (a forense do dump-v155 matou
+        # o wrapper inteiro — as teclas abriam NADA em silêncio) são o
+        # sinal do renovo para o command DIRETO da casa
+        grep -A2 '<keybind key="XF86TouchpadToggle">' "$_f35_rc" 2>/dev/null \
+            | grep -q 'elite-daemon overlays' && _f35_n=$((_f35_n + 1))
+        grep -A2 '<keybind key="XF86WLAN">' "$_f35_rc" 2>/dev/null \
+            | grep -q 'elite-daemon overlays' && _f35_n=$((_f35_n + 1))
         [ "$_f35_n" -gt 0 ] || continue
         _f35_tmp="$(mktemp "${_f35_rc%/*}/.elite-f35.XXXXXX" 2>/dev/null || true)"
         if [ -z "$_f35_tmp" ]; then
             tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
             continue
         fi
-        if awk '
+        _f35_tem_tp=0
+        grep -q '<keybind key="XF86TouchpadToggle">' "$_f35_rc" 2>/dev/null && _f35_tem_tp=1
+        if awk -v tem_tp="$_f35_tem_tp" -v sq="'" '
+            # (0) v156 — AS TECLAS Fn DE ERA RENOVAM: a action com o
+            # wrapper sh -c da F35 (a forense do dump-v155 matou o
+            # wrapper inteiro — a tecla abria NADA em silêncio) vira o
+            # command DIRETO da casa; a indentação da linha de era é
+            # preservada (a régua de sempre); a tecla que o dono vestiu
+            # com OUTRO comando é dele e segue (o renovo só casa o
+            # wrapper DA CASA)
+            index($0, "command=\"sh -c " sq "elite-daemon overlays") > 0 \
+                && (index($0, "elite-touchpad toggle") > 0 || index($0, "elite-daemon radio") > 0) {
+                match($0, /^[ \t]*/)
+                _ind = substr($0, 1, RLENGTH)
+                if (index($0, "elite-touchpad toggle") > 0) {
+                    print _ind "<action name=\"Execute\" command=\"elite-touchpad toggle\" />"
+                } else {
+                    print _ind "<action name=\"Execute\" command=\"elite-daemon radio\" />"
+                }
+                next
+            }
             # (1) os jogos: o serverDecoration sai e o ToggleFullscreen entra
             /serverDecoration="yes" ignoreConfigureRequest="yes"/ {
                 sub(/ serverDecoration="yes"/, "")
@@ -501,16 +609,19 @@ f35_migra_rc() {
             /pactl set-sink-volume @DEFAULT_SINK@ -5%/ { sub(/pactl set-sink-volume @DEFAULT_SINK@ -5%/, "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-"); print; next }
             /pactl set-sink-mute @DEFAULT_SINK@ toggle/ { sub(/pactl set-sink-mute @DEFAULT_SINK@/, "wpctl set-mute @DEFAULT_AUDIO_SINK@"); print; next }
             /pactl set-source-mute @DEFAULT_SOURCE@ toggle/ { sub(/pactl set-source-mute @DEFAULT_SOURCE@/, "wpctl set-mute @DEFAULT_AUDIO_SOURCE@"); print; next }
-            # (4) as teclas do notebook: depois do </keybind> do brilho desce
+            # (4) as teclas do notebook: depois do </keybind> do brilho
+            #     desce (v156 — a execução DIRETA: o argv puro, zero
+            #     wrapper; o rig que JÁ veste a tecla (renovada acima)
+            #     NÃO ganha a segunda no mesmo gesto — tem_tp é o juiz)
             /<keybind key="XF86MonBrightnessDown"/ { bd = 1 }
-            bd && /<\/keybind>/ && !tp {
+            bd && /<\/keybind>/ && !tp && !tem_tp {
                 print
-                print "    <!-- v2.1 (F35 · 1.0-155) — as teclas Fn do notebook: o touchpad e o rádio têm a porta própria (a base híbrida) -->"
+                print "    <!-- v2.1 (F35 · 1.0-155 → v156) — as teclas Fn do notebook: o touchpad e o rádio têm a porta própria (a base híbrida; v156 — a execução direta é a lei) -->"
                 print "    <keybind key=\"XF86TouchpadToggle\">"
-                print "      <action name=\"Execute\" command=\"sh -c '"'"'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-touchpad toggle'"'"'\" />"
+                print "      <action name=\"Execute\" command=\"elite-touchpad toggle\" />"
                 print "    </keybind>"
                 print "    <keybind key=\"XF86WLAN\">"
-                print "      <action name=\"Execute\" command=\"sh -c '"'"'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-daemon radio'"'"'\" />"
+                print "      <action name=\"Execute\" command=\"elite-daemon radio\" />"
                 print "    </keybind>"
                 tp = 1; bd = 0; next
             }
@@ -544,7 +655,7 @@ f35_migra_rc() {
                     && mv -f "$_f35_tmp" "$_f35_rc" 2>/dev/null \
                     && _f35_vestiu=1
                 if [ "$_f35_vestiu" = 1 ]; then
-                    tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} MIGRADO ($_f35_n peça(s): os jogos sem serverDecoration + ToggleFullscreen, as teclas Fn do notebook, o brilho 5%, o wpctl, o touchpad — backup em rc.xml.bak-elite-f35)"
+                    tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} MIGRADO ($_f35_n peça(s): os jogos sem serverDecoration + ToggleFullscreen, as teclas Fn do notebook (v156 — DIRETAS, o wrapper de era renova), o brilho 5%, o wpctl, o touchpad — backup em rc.xml.bak-elite-f35)"
                     [ -n "$_f35_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
                 else
                     tlog "F35: rc.xml do uid ${_f35_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
@@ -554,9 +665,269 @@ f35_migra_rc() {
             fi
         fi
         [ -f "$_f35_tmp" ] && rm -f "$_f35_tmp" 2>/dev/null || true
-        unset _f35_n _f35_ok _f35_vestiu _f35_bak _f35_tmp
+        unset _f35_n _f35_ok _f35_vestiu _f35_bak _f35_tmp _f35_tem_tp
     done
     unset _f35_raiz _f35_juiz _f35_h1 _f35_rc _f35_uid1
+}
+
+# ── v156 (1.0-156) — A CEIFA DO CLIPHIST NOS RIGS VIVOS (o fechamento da
+#      v156 aposenta o historiador de clipboard INTEIRO: o W-v do rc.xml
+#      caiu no f34_migra_rc acima, o verbo do elite-select morreu, o
+#      skel já nasce limpo — RESTA o chão dos rigs instalados ANTES da
+#      dose, que o sync_skel absent-only NUNCA toca). Três frentes, cada
+#      uma grep-gated, idempotente e com VOZ:
+#        · o AUTOSTART VIVO: o bloco do watcher (`wl-paste --watch
+#          cliphist store`, a poda `cliphist wipe` e o if que os veste)
+#          sai INTEIRO com backup .bak-elite-v156 — o juiz `sh -n` ANTES
+#          do papel (o que não parseia não veste), escrita atômica e o
+#          comentário do dono fica (a gramática de sempre);
+#        · as UNITS DO USER MANAGER: o cliphist-prune.{service,timer} e
+#          o symlink do timers.target.wants morrem do home (o fóssil de
+#          /etc/skel saiu do pacote — o rig herdado não carrega o
+#          fantasma); o userd VIVO relê o chão via --machine (sem
+#          sessão, o próximo login já nasce limpo);
+#        · os RESIDENTES DE AGORA: o cliphist e o watcher wl-paste de
+#          sessão aberta caem no mesmo gesto (o histórico morreu — o
+#          processo não segue vivo por cortesia).
+#      Chamada pelo corpo da dose E pela porta juiz-v156 da CI (o rig de
+#      mentira pericia o autostart e as units DEPOIS).
+v156_ceifa_cliphist() {
+    _v156_raiz="${1:-/home}"
+    _v156_juiz="${2:-}"
+    for _v156_h1 in "$_v156_raiz"/*; do
+        [ -d "$_v156_h1" ] || continue
+        _v156_uid1="juiz"
+        if [ -z "$_v156_juiz" ]; then
+            _v156_uid1="$(stat -c %u "$_v156_h1" 2>/dev/null || echo 0)"
+            case "$_v156_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v156_uid1" -ge 1000 ] || continue
+        fi
+        # (1) o AUTOSTART VIVO: o portão grep (linha ATIVA que fale
+        # cliphist — comentário do dono nunca é motivo de cirurgia)
+        _v156_as="$_v156_h1/.config/labwc/autostart"
+        if [ -f "$_v156_as" ] \
+           && grep -vE '^[[:space:]]*(#|$)' "$_v156_as" 2>/dev/null | grep -q 'cliphist'; then
+            _v156_tmp="$(mktemp "${_v156_as%/*}/.elite-v156.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v156_tmp" ]; then
+                # o if do watcher (wl-paste E cliphist na MESMA linha) desce
+                # com o miolo até o fi que fecha; qualquer OUTRA linha ativa
+                # com cliphist (spawn solto de era) idem — o comentário fica
+                if awk '
+                    /^[[:space:]]*if/ && /wl-paste/ && /cliphist/ { _b = 1; next }
+                    _b == 1 {
+                        if ($0 ~ /^[[:space:]]*fi([[:space:]]|$)/) { _b = 0 }
+                        next
+                    }
+                    /^[[:space:]]*#/ { print; next }
+                    /cliphist/ { next }
+                    { print }
+                ' "$_v156_as" >"$_v156_tmp" 2>/dev/null && [ -s "$_v156_tmp" ]; then
+                    if sh -n "$_v156_tmp" 2>/dev/null && ! cmp -s "$_v156_tmp" "$_v156_as"; then
+                        _v156_bak="${_v156_as}.bak-elite-v156"
+                        [ -f "$_v156_bak" ] || cp -p "$_v156_as" "$_v156_bak" 2>/dev/null || true
+                        _v156_vestiu=0
+                        chown --reference="$_v156_as" "$_v156_tmp" 2>/dev/null \
+                            && chmod --reference="$_v156_as" "$_v156_tmp" 2>/dev/null \
+                            && sync -f "$_v156_tmp" 2>/dev/null \
+                            && mv -f "$_v156_tmp" "$_v156_as" 2>/dev/null \
+                            && _v156_vestiu=1
+                        if [ "$_v156_vestiu" = 1 ]; then
+                            tlog "v156: autostart do uid ${_v156_uid1:-juiz} CEIFADO (o watcher do cliphist saiu inteiro com backup .bak-elite-v156 — o historiador de clipboard aposentou)"
+                        else
+                            tlog "v156: autostart do uid ${_v156_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                        fi
+                        unset _v156_vestiu _v156_bak
+                    else
+                        rm -f "$_v156_tmp" 2>/dev/null || true
+                    fi
+                else
+                    [ -f "$_v156_tmp" ] && rm -f "$_v156_tmp" 2>/dev/null || true
+                    tlog "v156: autostart do uid ${_v156_uid1:-juiz} — a passada do awk falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            fi
+        fi
+        # (2) as UNITS DO USER MANAGER do rig herdado (o skel de era
+        # plantava o trio com symlink — o pacote não carrega mais nenhum)
+        _v156_u="$_v156_h1/.config/systemd/user"
+        _v156_fosseis=0
+        for _v156_f in "$_v156_u/cliphist-prune.service" \
+                       "$_v156_u/cliphist-prune.timer" \
+                       "$_v156_u/timers.target.wants/cliphist-prune.timer"; do
+            [ -e "$_v156_f" ] || continue
+            rm -f "$_v156_f" 2>/dev/null && _v156_fosseis=$((_v156_fosseis + 1))
+        done
+        unset _v156_f
+        [ "$_v156_fosseis" -gt 0 ] \
+            && tlog "v156: $_v156_fosseis fóssil(is) cliphist-prune do user manager do uid ${_v156_uid1:-juiz} REMOVIDO(S) (a poda diária morreu com o historiador)"
+        unset _v156_fosseis
+        if [ -z "$_v156_juiz" ]; then
+            # o userd VIVO relê o chão (o timer para de existir NA SESSÃO
+            # aberta; sem sessão o próximo login já nasce limpo)
+            _v156_user="$(stat -c %U "$_v156_h1" 2>/dev/null || true)"
+            if [ -n "$_v156_user" ] \
+               && pgrep -u "$_v156_uid1" -x labwc >/dev/null 2>&1; then
+                systemctl --user --machine="${_v156_user}@.host" daemon-reload >/dev/null 2>&1 || true
+            fi
+            unset _v156_user
+            # (3) os RESIDENTES DE AGORA (o cliphist de pé e o watcher
+            # wl-paste que o alimenta — o histórico morreu, o processo
+            # não segue por cortesia; o wl-paste sozinho NÃO é alvo: o
+            # craft-shot e o relógio da barra o invocam pontualmente)
+            if pgrep -u "$_v156_uid1" -x cliphist >/dev/null 2>&1; then
+                pkill -u "$_v156_uid1" -x cliphist 2>/dev/null || true
+                tlog "v156: cliphist do uid $_v156_uid1 CEIFADO (o historiador não sobrevive à própria aposentadoria)"
+            fi
+            if pgrep -u "$_v156_uid1" -f 'wl-paste --watch cliphist' >/dev/null 2>&1; then
+                pkill -u "$_v156_uid1" -f 'wl-paste --watch cliphist' 2>/dev/null || true
+                tlog "v156: o watcher wl-paste→cliphist do uid $_v156_uid1 CEIFADO (o wl-copy pontual do craft-shot segue — só o histórico morreu)"
+            fi
+        fi
+        unset _v156_as _v156_u _v156_tmp
+    done
+    unset _v156_raiz _v156_juiz _v156_h1 _v156_uid1
+}
+
+# ── v156 (1.0-156) — A EXECUÇÃO DIRETA VESTE O menu.xml VIVO (a forense
+#      do dump-v155 matou o wrapper INTEIRO: os 13 itens vestidos com o
+#      sh -c 'elite-daemon overlays >/dev/null 2>&1; exec …' da F33
+#      FALHAVAM em silêncio — só os DIRETOS (craft-apps, craft-shot)
+#      abriam). O parser do labwc (spawn_async_no_shell →
+#      g_shell_parse_argv + execvp) veste o argv PURO: cada Execute é UM
+#      comando com os SEUS argumentos. As DUAS formas de era — o
+#      ponto-e-vírgula cru da F31 (`command="elite-daemon overlays; X"`,
+#      o ';' COLADO no verbo morria rc=2) E o wrapper sh -c da F33 —
+#      viram UM command com o argv PURO do utilitário: os grupos entre
+#      aspas simples da forma crua (títulos de janela de era) viram
+#      &quot; (a aspa simples é o delimitador do sh -c), o exec de prefixo
+#      morre (argv puro não carrega shell nenhum), o ${TERMINAL:-foot}
+#      de era — com ou sem as entidades &quot; de era — vira o foot da
+#      casa (o argv puro NÃO expande variável: o parser GLib entrega a
+#      palavra literal). O fecho universal aposentou junto: a gaveta
+#      desce SOZINHA no primeiro foco de janela nova (o ouvidor E150 do
+#      elite-daemon de sempre). Única vez, grep-gated (o menu sem os
+#      padrões de era é domínio do dono, intocado — o menu novo da casa
+#      NASCE na forma certa), COM BACKUP e com o JUIZ de sempre: o papel
+#      renovado tem de parsear como XML (xmllint/craft-audit) OU o
+#      backup restaura o original — a migração nunca é desculpa para
+#      perder o arquivo do dono. Chamada pelo corpo da dose E pela
+#      porta juiz-v156 da CI (o rig de mentira pericia o papel DEPOIS).
+v156_migra_menu() {
+    _v156m_raiz="${1:-/home}"
+    _v156m_juiz="${2:-}"
+    for _v156m_h1 in "$_v156m_raiz"/*; do
+        [ -d "$_v156m_h1" ] || continue
+        _v156m_uid1="juiz"
+        if [ -z "$_v156m_juiz" ]; then
+            _v156m_uid1="$(stat -c %u "$_v156m_h1" 2>/dev/null || echo 0)"
+            case "$_v156m_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v156m_uid1" -ge 1000 ] || continue
+        fi
+        _v156m_m="$_v156m_h1/.config/labwc/menu.xml"
+        # BB-F15-06 — o julgamento do trajeto (o .bak-elite-menu nunca
+        # atravessa symlink do dono)
+        caminho_livre "$_v156m_m" || _v156m_m=""
+        [ -n "$_v156m_m" ] && [ -f "$_v156m_m" ] || continue
+        # o portão grep: as DUAS formas de era (o ';' cru da F31 E o
+        # wrapper sh -c da F33) — o menu sem elas é domínio do dono
+        grep -q 'command="elite-daemon overlays; ' "$_v156m_m" 2>/dev/null \
+            || grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; " "$_v156m_m" 2>/dev/null \
+            || continue
+        _v156m_bak="${_v156m_m}.bak-elite-menu-$(date +%Y%m%d 2>/dev/null || echo v156)"
+        [ -f "$_v156m_bak" ] || cp -p "$_v156m_m" "$_v156m_bak" 2>/dev/null || true
+        _v156m_tmp="$(mktemp "${_v156m_m%/*}/.elite-v156menu.XXXXXX" 2>/dev/null || true)"
+        _v156m_ok=0
+        if [ -n "$_v156m_tmp" ]; then
+            # o awk de UM passo: as DUAS formas de era (o ';' cru da F31
+            # e o wrapper sh -c da F33) viram o command DIRETO do
+            # utilitário — os grupos entre aspas simples da forma crua
+            # (títulos de janela de era) viram &quot; (a aspa simples é o
+            # delimitador do sh -c), o exec de prefixo morre (argv puro
+            # não carrega shell nenhum), o ${TERMINAL:-foot} de era vira
+            # o foot da casa (o argv puro NÃO expande variável) e o
+            # resto da linha segue INTACTO (indentação, /> e comentários
+            # de dono incluídos)
+            awk -v sq="'" '
+                function despe(v) {
+                    # o ${TERMINAL:-foot} de era vira o foot da casa —
+                    # com ou sem as entidades &quot; de era, com ou sem o
+                    # exec de prefixo (a forma real da F31/F33: exec
+                    # &quot;${TERMINAL:-foot}&quot;)
+                    if (v == "exec &quot;${TERMINAL:-foot}&quot;" || v == "&quot;${TERMINAL:-foot}&quot;" \
+                        || v == "exec ${TERMINAL:-foot}" || v == "${TERMINAL:-foot}") return "foot"
+                    # o exec de prefixo morre (a execução direta é a lei)
+                    if (v ~ /^exec /) return substr(v, 6)
+                    return v
+                }
+                {
+                    # (1) o wrapper sh -c da F33: o miolo entre o fecho e
+                    # a aspa simples final é o utilitário DIRETO
+                    wpre = "command=\"sh -c " sq "elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; "
+                    if (index($0, wpre) > 0) {
+                        line = $0
+                        i = index(line, wpre)
+                        pre = substr(line, 1, i - 1)
+                        resto = substr(line, i + length(wpre))
+                        q = index(resto, sq)
+                        attr = substr(resto, 1, q - 1)
+                        suf = substr(resto, q + 1)
+                        print pre "command=\"" despe(attr) suf
+                        next
+                    }
+                    # (2) o ponto-e-vírgula CRU da F31: os grupos entre
+                    # aspas simples viram &quot; (o título da janela)
+                    if (index($0, "command=\"elite-daemon overlays; ") == 0) { print; next }
+                    line = $0
+                    marca = "command=\"elite-daemon overlays; "
+                    i = index(line, marca)
+                    pre = substr(line, 1, i - 1)
+                    resto = substr(line, i + length(marca))
+                    q = index(resto, "\"")
+                    attr = substr(resto, 1, q - 1)
+                    suf = substr(resto, q)
+                    while (match(attr, sq "[^" sq "]*" sq)) {
+                        grupo = substr(attr, RSTART, RLENGTH)
+                        attr = substr(attr, 1, RSTART - 1) "&quot;" substr(grupo, 2, length(grupo) - 2) "&quot;" substr(attr, RSTART + RLENGTH)
+                    }
+                    print pre "command=\"" despe(attr) suf
+                }
+            ' "$_v156m_m" >"$_v156m_tmp" 2>/dev/null
+            if [ -s "$_v156m_tmp" ] \
+               && ! grep -q 'command="elite-daemon overlays; ' "$_v156m_tmp" 2>/dev/null \
+               && ! grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; " "$_v156m_tmp" 2>/dev/null; then
+                # o juiz da casa no papel renovado (o mesmo casal da F29)
+                if command -v xmllint >/dev/null 2>&1; then
+                    xmllint --noout "$_v156m_tmp" >/dev/null 2>&1 && _v156m_ok=1
+                elif command -v craft-audit >/dev/null 2>&1; then
+                    craft-audit xml "$_v156m_tmp" >/dev/null 2>&1 && _v156m_ok=1
+                else
+                    _v156m_ok=1
+                fi
+            fi
+        fi
+        if [ "$_v156m_ok" = 1 ]; then
+            if chown --reference="$_v156m_m" "$_v156m_tmp" 2>/dev/null \
+               && chmod --reference="$_v156m_m" "$_v156m_tmp" 2>/dev/null \
+               && sync -f "$_v156m_tmp" 2>/dev/null \
+               && mv -f "$_v156m_tmp" "$_v156m_m" 2>/dev/null; then
+                tlog "v156: menu.xml do uid ${_v156m_uid1:-juiz} MIGRADO (a execução direta veste TODO Execute — a forense do dump-v155 matou o wrapper sh -c da F33 nos 13 itens que abriam NADA; backup .bak-elite-menu-*)"
+            else
+                rm -f "$_v156m_tmp" 2>/dev/null || true
+                _v156m_ok=0
+            fi
+        else
+            [ -f "$_v156m_tmp" ] && rm -f "$_v156m_tmp" 2>/dev/null || true
+            [ -f "$_v156m_bak" ] && cp -p "$_v156m_bak" "$_v156m_m" 2>/dev/null || true
+            tlog "v156: menu.xml do uid ${_v156m_uid1:-juiz} — o papel renovado FALHOU no juiz (o backup restaura; o caso fica nomeado para a próxima dose)"
+        fi
+        unset _v156m_tmp _v156m_ok _v156m_bak
+        # a sessão VIVA veste na hora (o reconfigure do labwc relê o
+        # menu.xml sem relogin — o mesmo gesto da F29 no rc.xml)
+        if [ -z "$_v156m_juiz" ] \
+           && pgrep -u "$_v156m_uid1" -x labwc >/dev/null 2>&1; then
+            runuser -u "#$_v156m_uid1" -- env XDG_RUNTIME_DIR="/run/user/$_v156m_uid1" labwc --reconfigure >/dev/null 2>&1 || true
+        fi
+    done
+    unset _v156m_raiz _v156m_juiz _v156m_h1 _v156m_uid1 _v156m_m
 }
 
 # ── F29 (1.0-149) — A DOSE DA FRENTE 29 (o modus operandi multi-hardware):
@@ -906,6 +1277,17 @@ fi
 if [ "${1:-}" = "juiz-f35" ]; then
     f35_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-f35: concluído (a migração F35 correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v156 (1.0-156) — O MODO `juiz-v156` (a porta da CI para a ceifa do
+# cliphist E a execução direta do menu.xml em rig de mentira: o watcher
+# do autostart, as units do user manager, o arranque do W-v e os 13
+# itens de era do menu — a suíte pericia o papel DEPOIS)
+if [ "${1:-}" = "juiz-v156" ]; then
+    f34_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
+    v156_migra_menu "${ELITE_JUIZ_HOME:-/home}" juiz
+    v156_ceifa_cliphist "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v156: concluído (a ceifa + o menu da v156 correram no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -3888,95 +4270,11 @@ EOF
     fi
     unset _mnx
 
-    # ── F33 (1.0-153) — O MENU DO BOTÃO DIREITO VOLTA A ABRIR AS JANELAS ──
-    #      (a forense do print do dono: Atualizar, Limpeza, Snapshots,
-    #      Telas, Monitor de Recursos, Discos e Auto-suspensão fechavam
-    #      a gaveta e NÃO abriam NADA — o Execute do labwc NÃO corre por
-    #      sh -c: o spawn_async_no_shell do src/common/spawn.c entrega o
-    #      command ao g_shell_parse_argv + execvp e o ponto-e-vírgula da
-    #      F31 chegava COLADO no verbo: argv ['elite-daemon',
-    #      'overlays;', 'foot', …] — a porta desconhecida 'overlays;'
-    #      morria rc=2 e janela nenhuma nascia). A migração veste a
-    #      forma PROVADA do W-w do rc.xml (o sh -c com o fecho E o
-    #      lançamento entre aspas simples — o parser GLib entrega a
-    #      string INTEIRA como UM argv pro sh; o exec substitui o shell
-    #      pelo utilitário). Única vez, grep-gated (o menu sem o padrão
-    #      de era é domínio do dono, intocado — o menu novo da casa NASCE
-    #      na forma certa), COM BACKUP e com o JUIZ de sempre: o papel
-    #      renovado tem de parsear como XML (xmllint/craft-audit) OU o
-    #      backup restaura o original — a migração nunca é desculpa para
-    #      perder o arquivo do dono.
-    _f33m="$_hdir/.config/labwc/menu.xml"
-    # BB-F15-06 — o julgamento do trajeto (o .bak-elite-menu nunca
-    # atravessa symlink do dono)
-    caminho_livre "$_f33m" || _f33m=""
-    if [ -n "$_f33m" ] && [ -f "$_f33m" ] \
-       && grep -q 'command="elite-daemon overlays; ' "$_f33m" 2>/dev/null; then
-        _f33m_bak="${_f33m}.bak-elite-menu-$(date +%Y%m%d 2>/dev/null || echo f33)"
-        [ -f "$_f33m_bak" ] || cp -p "$_f33m" "$_f33m_bak" 2>/dev/null || true
-        _f33m_tmp="$(mktemp "${_f33m%/*}/.elite-f33menu.XXXXXX" 2>/dev/null || true)"
-        _f33m_ok=0
-        if [ -n "$_f33m_tmp" ]; then
-            # o awk de UM passo: TODO command="elite-daemon overlays; X"
-            # vira command="sh -c 'elite-daemon overlays >/dev/null
-            # 2>&1; exec X'" — os grupos entre aspas simples de X
-            # (títulos de janela de era) viram &quot; (a aspa simples é
-            # o delimitador do sh -c), o exec nasce quando X não o traz
-            # (o Terminal de era já trazia), e o resto da linha segue
-            # INTACTO (indentação, /> e comentários de dono incluídos)
-            awk -v sq="'" '
-                {
-                    if (index($0, "command=\"elite-daemon overlays; ") == 0) { print; next }
-                    line = $0
-                    marca = "command=\"elite-daemon overlays; "
-                    i = index(line, marca)
-                    pre = substr(line, 1, i - 1)
-                    resto = substr(line, i + length(marca))
-                    q = index(resto, "\"")
-                    attr = substr(resto, 1, q - 1)
-                    suf = substr(resto, q)
-                    while (match(attr, sq "[^" sq "]*" sq)) {
-                        grupo = substr(attr, RSTART, RLENGTH)
-                        attr = substr(attr, 1, RSTART - 1) "&quot;" substr(grupo, 2, length(grupo) - 2) "&quot;" substr(attr, RSTART + RLENGTH)
-                    }
-                    if (attr !~ /^exec /) attr = "exec " attr
-                    print pre "command=\"sh -c " sq "elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; " attr sq suf
-                }
-            ' "$_f33m" >"$_f33m_tmp" 2>/dev/null
-            if [ -s "$_f33m_tmp" ] \
-               && ! grep -q 'command="elite-daemon overlays; ' "$_f33m_tmp" 2>/dev/null; then
-                # o juiz da casa no papel renovado (o mesmo casal da F29)
-                if command -v xmllint >/dev/null 2>&1; then
-                    xmllint --noout "$_f33m_tmp" >/dev/null 2>&1 && _f33m_ok=1
-                elif command -v craft-audit >/dev/null 2>&1; then
-                    craft-audit xml "$_f33m_tmp" >/dev/null 2>&1 && _f33m_ok=1
-                else
-                    _f33m_ok=1
-                fi
-            fi
-        fi
-        if [ "$_f33m_ok" = 1 ]; then
-            if chown --reference="$_f33m" "$_f33m_tmp" 2>/dev/null \
-               && chmod --reference="$_f33m" "$_f33m_tmp" 2>/dev/null \
-               && mv -f "$_f33m_tmp" "$_f33m" 2>/dev/null; then
-                tlog "F33: menu.xml do uid $_auid MIGRADO (o sh -c com o fecho e o lançamento veste TODO Execute — o parser do labwc (g_shell_parse_argv, NÃO sh -c) engolia o ponto-e-vírgula colado no verbo 'overlays;' e a janela nunca nascia; backup .bak-elite-menu-*)"
-            else
-                rm -f "$_f33m_tmp" 2>/dev/null || true
-                _f33m_ok=0
-            fi
-        else
-            [ -f "$_f33m_tmp" ] && rm -f "$_f33m_tmp" 2>/dev/null || true
-            [ -f "$_f33m_bak" ] && cp -p "$_f33m_bak" "$_f33m" 2>/dev/null || true
-            tlog "F33: menu.xml do uid $_auid — o papel renovado FALHOU no juiz (o backup restaura; o caso fica nomeado para a próxima dose)"
-        fi
-        unset _f33m_tmp _f33m_ok _f33m_bak
-        # a sessão VIVA veste na hora (o reconfigure do labwc relê o
-        # menu.xml sem relogin — o mesmo gesto da F29 no rc.xml)
-        if pgrep -u "$_auid" -x labwc >/dev/null 2>&1; then
-            runuser -u "#$_auid" -- env XDG_RUNTIME_DIR="/run/user/$_auid" labwc --reconfigure >/dev/null 2>&1 || true
-        fi
-    fi
-    unset _f33m
+    # ── v156 (1.0-156) — A EXECUÇÃO DIRETA NO menu.xml VIVO mora na ────
+    #      função v156_migra_menu (a migração da dose, grep-gated, com
+    #      backup + juiz + reconfigure — chamada pelo corpo da dose E
+    #      pela porta juiz-v156 da CI no mesmo fôlego das irmãs F34/F35)
+
     # ── E194 T8 — O FÓSSIL DO CRAFT-PREFS NOS $HOMES VIVOS (a diretriz ──
     #      da bancada: a crate, o bin e a porta morrem — o .desktop de era
     #      instalado no home pelo skel de doses passadas não pode ficar
@@ -4882,6 +5180,8 @@ f31_migra_environment /home
 f34_migra_rc /home
 f34_cinto_logind
 f35_migra_rc /home
+v156_ceifa_cliphist /home
+v156_migra_menu /home
 # ── F28-a (1.0-148) — O VERBO DE CENTRALIZAÇÃO VESTE A GRAMÁTICA DE ───────
 #      VERDADE NOS RIGS VIVOS (a evidência do dossiê-unificado: o journal
 #      da 1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — a F27

@@ -385,16 +385,17 @@ else
 fi
 unset RIGE ENVD _bak_n _bak_n2
 
-# ═══ F34 (1.0-154) · O RIG DO SELETOR UNIVERSAL (o juiz-f34: o W-v de era
-#         vira o elite-select clipboard, a tecla XF86PowerOff nasce com o
-#         elite-select power — ambas DENTRO do sh -c do fecho universal;
-#         o rc.xml do dono SEM os marcadores de era é INTOCÁVEL, o papel
-#         que não parseia no juiz NÃO veste, e o cinto do logind veste o
-#         HandlePowerKey=ignore absent-only no galpão de mentira) ══════
+# ═══ F34 → v156 (1.0-156) · O RIG DO SELETOR UNIVERSAL (o juiz-f34: o
+#         W-v DE CASA morre com o cliphist, a tecla XF86PowerOff nasce
+#         com o elite-select power DENTRO do sh -c do fecho universal;
+#         o W-v REBATIZADO pelo dono sobrevive, o rc.xml sem nenhum dos
+#         dois é INTOCÁVEL, o papel que não parseia no juiz NÃO veste,
+#         e o cinto do logind veste o HandlePowerKey=ignore absent-only
+#         no galpão de mentira) ═══════════════════════════════════
 RIGF="$WORK/rig-f34"
 rm -rf "$RIGF"
 mkdir -p "$RIGF/home/dono/.config/labwc" "$RIGF/home/outro/.config/labwc" \
-         "$RIGF/home/quebrado/.config/labwc" \
+         "$RIGF/home/quebrado/.config/labwc" "$RIGF/home/rebatizado/.config/labwc" \
          "$RIGF/sys/usr/local/share/elite/logind" "$RIGF/sys/etc/systemd/logind.conf.d"
 # o rc.xml de era: o pipe do clipboard no W-v e NENHUMA tecla de energia
 printf '%s\n' \
@@ -404,6 +405,7 @@ printf '%s\n' \
     '    <keybind key="W-l">' \
     '      <action name="Execute" command="craft-lock" />' \
     '    </keybind>' \
+    '    <!-- ===== Clipboard (F34): o historiador de era ===== -->' \
     '    <keybind key="W-v">' \
     "      <action name=\"Execute\" command=\"sh -c 'cliphist list | craft-pick -T Clipboard | cliphist decode | wl-copy'\" />" \
     '    </keybind>' \
@@ -414,11 +416,11 @@ printf '%s\n' \
     '</labwc_config>' \
     >"$RIGF/home/dono/.config/labwc/rc.xml"
 cp -p "$RIGF/home/dono/.config/labwc/rc.xml" "$RIGF/rc-de-era.txt"
-# o rc.xml que já fala as DUAS portas: domínio do dono, INTOCÁVEL
+# o rc.xml que já fala a tecla de energia e NÃO carrega W-v: CONVERGIDO,
+# domínio do dono, INTOCÁVEL
 printf '%s\n' \
     '<?xml version="1.0" encoding="UTF-8"?>' \
     '<labwc_config><keyboard>' \
-    "    <keybind key=\"W-v\"><action name=\"Execute\" command=\"exec elite-select clipboard\" /></keybind>" \
     "    <keybind key=\"XF86PowerOff\"><action name=\"Execute\" command=\"exec elite-select power\" /></keybind>" \
     '  </keyboard></labwc_config>' \
     >"$RIGF/home/outro/.config/labwc/rc.xml"
@@ -431,6 +433,42 @@ printf '%s\n' \
     '  </keyboard>' \
     >"$RIGF/home/quebrado/.config/labwc/rc.xml"
 cp -p "$RIGF/home/quebrado/.config/labwc/rc.xml" "$RIGF/rc-quebrado.txt"
+# o rc.xml com o W-v REBATIZADO pelo dono (a tecla virou OUTRO comando —
+# sem nenhum verbo de clipboard da casa): o bloco é DELE e FICA
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config><keyboard>' \
+    '    <keybind key="W-l">' \
+    '      <action name="Execute" command="craft-lock" />' \
+    '    </keybind>' \
+    '    <keybind key="W-v">' \
+    '      <action name="Execute" command="foot -e htop" />' \
+    '    </keybind>' \
+    '  </keyboard></labwc_config>' \
+    >"$RIGF/home/rebatizado/.config/labwc/rc.xml"
+cp -p "$RIGF/home/rebatizado/.config/labwc/rc.xml" "$RIGF/rc-rebatizado.txt"
+# o rc.xml da ERA F34 (o rig que JÁ vestiu a dose de era): o W-v da casa
+# E o XF86PowerOff com o WRAPPER sh -c que a forense do dump-v155 MATOU —
+# a tecla renova para o command DIRETO no mesmo gesto que ceifa o W-v
+mkdir -p "$RIGF/home/wrapper/.config/labwc"
+printf '%s\n' \
+    '<?xml version="1.0" encoding="UTF-8"?>' \
+    '<labwc_config>' \
+    '  <keyboard>' \
+    '    <keybind key="W-l">' \
+    '      <action name="Execute" command="craft-lock" />' \
+    '    </keybind>' \
+    '    <!-- ===== Clipboard (F34): o historiador de era ===== -->' \
+    '    <keybind key="W-v">' \
+    "      <action name=\"Execute\" command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'\" />" \
+    '    </keybind>' \
+    '    <keybind key="XF86PowerOff">' \
+    "      <action name=\"Execute\" command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'\" />" \
+    '    </keybind>' \
+    '  </keyboard>' \
+    '</labwc_config>' \
+    >"$RIGF/home/wrapper/.config/labwc/rc.xml"
+cp -p "$RIGF/home/wrapper/.config/labwc/rc.xml" "$RIGF/rc-wrapper-de-era.txt"
 # o mestre do cinto do logind no galpão + o drop-in que o dono já veste
 cp -p "$REPO/elite/airootfs/usr/local/share/elite/logind/99-elite-power-key.conf" \
     "$RIGF/sys/usr/local/share/elite/logind/99-elite-power-key.conf"
@@ -459,15 +497,18 @@ f34_migra() { # a corrida do juiz-f34 (raiz OU userns — o MESMO binário)
 f34_migra
 RCF="$RIGF/home/dono/.config/labwc/rc.xml"
 
-# (1) o W-v veste o elite-select clipboard DENTRO do sh -c do fecho
-if grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'\"" "$RCF" 2>/dev/null; then
-    t_ok "rig F34: o W-v migrou para o elite-select clipboard com o fecho universal no sh -c (as ENTIDADES do XML vestidas — o &1 cru do shell nunca entra no atributo)"
+# (1) o W-v DE CASA morre inteiro (o historiador de clipboard aposentou)
+if grep -q 'key="W-v"' "$RCF" 2>/dev/null; then
+    t_fail "rig v156: o keybind W-v MORREU no rc.xml migrado (o cliphist aposentou com o fechamento)" "$(grep -n 'W-v' -A1 "$RCF" | head -3)"
 else
-    t_fail "rig F34: o W-v veste o elite-select clipboard" "$(grep -n 'W-v' -A1 "$RCF" | head -3)"
+    t_ok "rig v156: o keybind W-v MORREU no rc.xml migrado (a tecla volta livre — o pipe de era, o craft-pick e o elite-select clipboard são TODOS da casa)"
 fi
 grep -q -- 'craft-pick -T Clipboard' "$RCF" 2>/dev/null \
-    && t_fail "rig F34: o pipe de era do clipboard MORREU no rc.xml migrado" "$(grep -n 'craft-pick' "$RCF")" \
-    || t_ok "rig F34: o pipe de era do clipboard MORREU no rc.xml migrado"
+    && t_fail "rig v156: o pipe de era do clipboard MORREU no rc.xml migrado" "$(grep -n 'craft-pick' "$RCF")" \
+    || t_ok "rig v156: o pipe de era do clipboard MORREU no rc.xml migrado"
+grep -q '=====+ Clipboard' "$RCF" 2>/dev/null \
+    && t_fail "rig v156: o comentário de cabeçalho do W-v desceu junto (o comentário de um bloco morto mente ao leitor)" "$(grep -n 'Clipboard' "$RCF" | head -2)" \
+    || t_ok "rig v156: o comentário de cabeçalho do W-v desceu junto (a lápide F12 de sempre)"
 # (2) a tecla de energia nasce DEPOIS do fecho do W-l (dentro de <keyboard>)
 _nk_antes="$(grep -c '<keybind ' "$RIGF/rc-de-era.txt")"
 _nk_depois="$(grep -c '<keybind ' "$RCF")"
@@ -475,48 +516,87 @@ _nf_depois="$(grep -c '</keybind>' "$RCF")"
 _linha_wl="$(grep -n 'command="craft-lock"' "$RCF" | cut -d: -f1)"
 _linha_pow="$(grep -n 'key="XF86PowerOff"' "$RCF" | cut -d: -f1)"
 _linha_fecho="$(sed -n "$((_linha_wl + 1))p" "$RCF")"
-if [ "$_nk_depois" = "$((_nk_antes + 1))" ] && [ "$_nf_depois" = "$_nk_depois" ] \
+if [ "$_nk_depois" = "$_nk_antes" ] && [ "$_nf_depois" = "$_nk_depois" ] \
    && [ -n "$_linha_pow" ] && [ "$_linha_pow" -gt "$_linha_wl" ] \
    && [ "$(printf '%s' "$_linha_fecho" | tr -d ' \t')" = "</keybind>" ] \
-   && grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'\"" "$RCF"; then
-    t_ok "rig F34: a tecla XF86PowerOff NASCE com o elite-select power (um keybind a mais, fechado, DEPOIS do </keybind> do W-l — dentro do <keyboard>)"
+   && grep -qF '<action name="Execute" command="elite-select power" />' "$RCF"; then
+    t_ok "rig v156: a tecla XF86PowerOff NASCE com o elite-select power DIRETO (v156 — a execução direta é a lei: o parser do labwc recebe o argv puro; o W-v morreu, fechado DEPOIS do </keybind> do W-l)"
 else
-    t_fail "rig F34: a tecla de energia no rc.xml migrado" "keybinds $_nk_antes→$_nk_depois · fechos $_nf_depois · W-l:$_linha_wl power:$_linha_pow"
+    t_fail "rig v156: a tecla de energia no rc.xml migrado" "keybinds $_nk_antes→$_nk_depois · fechos $_nf_depois · W-l:$_linha_wl power:$_linha_pow"
 fi
 unset _nk_antes _nk_depois _nf_depois _linha_wl _linha_pow _linha_fecho
+# (2b) v156 — O RENOVO DA TECLA DE ERA: o rig da F34 (W-v + power COM
+#      wrapper) ceifa o W-v E renova a action para o command DIRETO —
+#      o wrapper sh -c que a forense do dump-v155 matou não sobrevive
+RCW="$RIGF/home/wrapper/.config/labwc/rc.xml"
+if ! grep -q 'key="W-v"' "$RCW" 2>/dev/null \
+   && grep -qF '<action name="Execute" command="elite-select power" />' "$RCW" 2>/dev/null \
+   && ! grep -q 'elite-daemon overlays' "$RCW" 2>/dev/null \
+   && grep -q 'key="XF86PowerOff"' "$RCW" 2>/dev/null; then
+    t_ok "rig v156: a tecla XF86PowerOff DE ERA RENOVA para o elite-select power DIRETO (o wrapper sh -c morre com o W-v no mesmo gesto — a forense do dump-v155)"
+else
+    t_fail "rig v156: o renovo da tecla de energia de era" "$(grep -n 'XF86PowerOff\|W-v\|overlays' "$RCW" | head -4)"
+fi
+xml_ok "rig v156: o papel renovado do rig de era casa no parser" "$RCW"
+# o comentário de UMA linha do W-v desceu inteiro e o papel NÃO foi
+# decapitado (a era do engolidor: o --> na MESMA linha travava o
+# consumidor e o resto do rc.xml do dono morria junto)
+if ! grep -q '===== Clipboard' "$RCW" 2>/dev/null \
+   && grep -q '</labwc_config>' "$RCW" 2>/dev/null \
+   && grep -q '</keyboard>' "$RCW" 2>/dev/null \
+   && grep -q 'command="craft-lock"' "$RCW" 2>/dev/null; then
+    t_ok "rig v156: o comentário de UMA linha do W-v desceu E o papel segue ÍNTEGRO até o </labwc_config> (o engoidor de era decapitava o arquivo)"
+else
+    t_fail "rig v156: a integridade do papel após a ceifa do comentário" "$(tail -3 "$RCW")"
+fi
+[ -f "$RIGF/home/wrapper/.config/labwc/rc.xml.bak-elite-f34" ] \
+    && cmp -s "$RIGF/home/wrapper/.config/labwc/rc.xml.bak-elite-f34" "$RIGF/rc-wrapper-de-era.txt" \
+    && t_ok "rig v156: o backup do renovo nasce ao lado com o papel de era" \
+    || t_fail "rig v156: o backup do renovo" "rc.xml.bak-elite-f34 ausente ou diferente"
+unset RCW
 # (3) o resto do dono sobrevive e o papel parseia no juiz
 grep -q 'command="craft-apps"' "$RCF" 2>/dev/null \
-    && t_ok "rig F34: o resto do rc.xml do dono segue intocado (o W-a do gaveta)" \
-    || t_fail "rig F34: o resto do rc.xml" "a migração tocou o que não era dela"
-xml_ok "rig F34: o papel migrado casa no parser" "$RCF"
+    && t_ok "rig v156: o resto do rc.xml do dono segue intocado (o W-a do gaveta)" \
+    || t_fail "rig v156: o resto do rc.xml" "a migração tocou o que não era dela"
+xml_ok "rig v156: o papel migrado casa no parser" "$RCF"
 # (4) o backup ao lado e nenhum tmp órfão
 [ -f "$RIGF/home/dono/.config/labwc/rc.xml.bak-elite-f34" ] \
     && cmp -s "$RIGF/home/dono/.config/labwc/rc.xml.bak-elite-f34" "$RIGF/rc-de-era.txt" \
-    && t_ok "rig F34: o backup .bak-elite-f34 nasceu ao lado com o papel de era (a gramática de sempre)" \
-    || t_fail "rig F34: o backup do rc.xml" "rc.xml.bak-elite-f34 ausente ou diferente do original"
+    && t_ok "rig v156: o backup .bak-elite-f34 nasceu ao lado com o papel de era (a gramática de sempre)" \
+    || t_fail "rig v156: o backup do rc.xml" "rc.xml.bak-elite-f34 ausente ou diferente do original"
 [ -z "$(ls -a "$RIGF/home/dono/.config/labwc"/.elite-f34.* 2>/dev/null | head -1)" ] \
-    && t_ok "rig F34: nenhum tmp .elite-f34.* órfão no chão (escrita atômica)" \
-    || t_fail "rig F34: tmp órfão" "$(ls -a "$RIGF/home/dono/.config/labwc"/.elite-f34.* 2>/dev/null)"
-# (5) o rc.xml do dono que JÁ fala as duas portas é INTOCÁVEL (sem backup)
+    && t_ok "rig v156: nenhum tmp .elite-f34.* órfão no chão (escrita atômica)" \
+    || t_fail "rig v156: tmp órfão" "$(ls -a "$RIGF/home/dono/.config/labwc"/.elite-f34.* 2>/dev/null)"
+# (5) o rc.xml CONVERGIDO (tecla presente, W-v ausente) é INTOCÁVEL (sem backup)
 cmp -s "$RIGF/home/outro/.config/labwc/rc.xml" "$RIGF/rc-outro.txt" \
     && [ ! -e "$RIGF/home/outro/.config/labwc/rc.xml.bak-elite-f34" ] \
-    && t_ok "rig F34: o rc.xml que já veste o W-v e o XF86PowerOff é INTOCÁVEL (o grep-gate — sem backup novo)" \
-    || t_fail "rig F34: o rc.xml já migrado intocado" "a migração vestiu o papel do dono sem precisa"
+    && t_ok "rig v156: o rc.xml CONVERGIDO (XF86PowerOff sem W-v) é INTOCÁVEL (o grep-gate — sem backup novo)" \
+    || t_fail "rig v156: o rc.xml convergido intocado" "a migração vestiu o papel do dono sem precisar"
+# (5b) o W-v REBATIZADO pelo dono (outro comando) SOBREVIVE — e a tecla
+#     de energia que falta nasce do mesmo gesto (o poder da casa veste,
+#     a tecla pessoal fica)
+if grep -qF '<action name="Execute" command="foot -e htop" />' "$RIGF/home/rebatizado/.config/labwc/rc.xml" 2>/dev/null \
+   && grep -q 'key="W-v"' "$RIGF/home/rebatizado/.config/labwc/rc.xml" \
+   && grep -q 'key="XF86PowerOff"' "$RIGF/home/rebatizado/.config/labwc/rc.xml"; then
+    t_ok "rig v156: o W-v REBATIZADO pelo dono sobrevive (o miolo sem verbo de clipboard é DELE — a régua grep de sempre) E o XF86PowerOff ausente nasce no mesmo gesto"
+else
+    t_fail "rig v156: o W-v do dono intocado" "a migração ceifou a tecla que o dono vestiu com OUTRO comando (ou não vestiu a energia que faltava)"
+fi
 # (6) o papel QUEBRADO não veste (o juiz do XML antes do papel — sem
 #     juiz nenhum no chão o contrato pula honesto)
 if command -v xmllint >/dev/null 2>&1 || [ "$tem_juiz" = 1 ]; then
     cmp -s "$RIGF/home/quebrado/.config/labwc/rc.xml" "$RIGF/rc-quebrado.txt" \
-        && t_ok "rig F34: o rc.xml que NÃO parseia segue de pé (o juiz recusa — nada veste por cima)" \
-        || t_fail "rig F34: o papel quebrado intocado" "o juiz deixou o papel ruim vestir"
+        && t_ok "rig v156: o rc.xml que NÃO parseia segue de pé (o juiz recusa — nada veste por cima)" \
+        || t_fail "rig v156: o papel quebrado intocado" "o juiz deixou o papel ruim vestir"
 else
-    t_skip "rig F34: o rc.xml quebrado intocado" "sem xmllint e sem craft-audit no ambiente — o juiz do papel não existe aqui"
+    t_skip "rig v156: o rc.xml quebrado intocado" "sem xmllint e sem craft-audit no ambiente — o juiz do papel não existe aqui"
 fi
 # (7) a segunda passada é NO-OP (idempotência: byte a byte)
 cp -p "$RCF" "$RIGF/rc-migrado.txt"
 f34_migra
 cmp -s "$RCF" "$RIGF/rc-migrado.txt" \
-    && t_ok "rig F34: a segunda passada é NO-OP (byte a byte — idempotência de lei)" \
-    || t_fail "rig F34: a segunda passada é no-op" "o rc.xml mudou na re-migração"
+    && t_ok "rig v156: a segunda passada é NO-OP (byte a byte — idempotência de lei)" \
+    || t_fail "rig v156: a segunda passada é no-op" "o rc.xml mudou na re-migração"
 # (8) o cinto do logind: o drop-in nasce do MESTRE absent-only
 if [ -f "$RIGF/sys/etc/systemd/logind.conf.d/99-elite-power-key.conf" ] \
    && cmp -s "$RIGF/sys/etc/systemd/logind.conf.d/99-elite-power-key.conf" "$RIGF/logind-dono.txt"; then
@@ -546,18 +626,21 @@ else
     t_fail "rig F34: o cinto do logind veste o rig sem o drop-in" "$RIGF/sys2/etc/systemd/logind.conf.d"
 fi
 # o tlog da migração tem VOZ
-grep -q 'F34: rc.xml do uid juiz MIGRADO' "$RIG/posup.log" 2>/dev/null \
-    && t_ok "rig F34: a migração do rc.xml tem voz no papel do post-upgrade" \
-    || t_fail "rig F34: a voz da migração" "nenhum 'F34: rc.xml ... MIGRADO' no log"
+grep -q 'v156: rc.xml do uid juiz MIGRADO' "$RIG/posup.log" 2>/dev/null \
+    && t_ok "rig v156: a migração do rc.xml tem voz no papel do post-upgrade" \
+    || t_fail "rig v156: a voz da migração" "nenhum 'v156: rc.xml ... MIGRADO' no log"
 unset RIGF RCF
 
 # ══════════════════════════════════════════════════════════════════════════
-# F35 (1.0-155) — A BASE HÍBRIDA NO rc.xml VIVO: o papel de ERA (as DUAS
-# windowRules dos jogos com serverDecoration, o brilho a 10%, o pactl nas
-# teclas, o touchpad sem regra, sem as teclas Fn) migra pela porta
+# F35 (1.0-155) → v156 — A BASE HÍBRIDA NO rc.xml VIVO: o papel de ERA (as
+# DUAS windowRules dos jogos com serverDecoration, o brilho a 10%, o pactl
+# nas teclas, o touchpad sem regra, sem as teclas Fn) migra pela porta
 # `juiz-f35` da dose de produção; o dono (o W-a, o XF86PowerOff e uma
 # windowRule pessoal) sobrevive; o papel final parseia; o backup
 # .bak-elite-f35 nasce ao lado; a segunda passada é no-op BYTE a BYTE.
+# v156: as teclas Fn NASCEM DIRETAS (zero wrapper sh -c — a forense do
+# dump-v155 matou o intermediário inteiro) E o rig da F35 VESTIDA renova
+# as teclas de era no mesmo gesto.
 # ══════════════════════════════════════════════════════════════════════════
 RIG35="$WORK/rig-f35"
 rm -rf "$RIG35"; mkdir -p "$RIG35/home/dono/.config/labwc"
@@ -596,6 +679,30 @@ cat >"$RIG35/home/dono/.config/labwc/rc.xml" <<'RC35ERA'
 RC35ERA
 cp -p "$RIG35/home/dono/.config/labwc/rc.xml" "$RIG35/rc-de-era.txt"
 RC35="$RIG35/home/dono/.config/labwc/rc.xml"
+# o rc.xml da ERA F35 VESTIDA (o rig que JÁ recebeu a dose de era): as
+# teclas Fn nascem COM O WRAPPER sh -c que a forense do dump-v155 MATOU
+# — o renovo v156 veste o command DIRETO sem tocar o resto do dono
+mkdir -p "$RIG35/home/fn-era/.config/labwc"
+cat >"$RIG35/home/fn-era/.config/labwc/rc.xml" <<'RC35FN'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <keyboard>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="sh -c 'swayosd-client --brightness -5% || brightnessctl set 5%-'" />
+    </keybind>
+    <keybind key="XF86TouchpadToggle">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-touchpad toggle'" />
+    </keybind>
+    <keybind key="XF86WLAN">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-daemon radio'" />
+    </keybind>
+    <keybind key="W-d">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
+  </keyboard>
+</labwc_config>
+RC35FN
+cp -p "$RIG35/home/fn-era/.config/labwc/rc.xml" "$RIG35/rc-fn-de-era.txt"
 f35_migra() { # f35_migra <log>
     if [ "$SANDBOX" = "root" ]; then
         env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG35/home" \
@@ -630,13 +737,35 @@ else
 fi
 if grep -qF 'brightnessctl set +5%' "$RC35" && grep -qF 'brightnessctl set 5%-' "$RC35" \
    && grep -q '<keybind key="XF86TouchpadToggle">' "$RC35" \
-   && grep -qF "exec elite-touchpad toggle" "$RC35" \
+   && grep -qF '<action name="Execute" command="elite-touchpad toggle" />' "$RC35" \
    && grep -q '<keybind key="XF86WLAN">' "$RC35" \
-   && grep -qF "exec elite-daemon radio" "$RC35"; then
-    t_ok "rig F35: o brilho 5% e as teclas XF86TouchpadToggle/XF86WLAN nascem no rc.xml do rig"
+   && grep -qF '<action name="Execute" command="elite-daemon radio" />' "$RC35"; then
+    t_ok "rig F35→v156: o brilho 5% e as teclas XF86TouchpadToggle/XF86WLAN nascem DIRETAS no rc.xml do rig (a execução direta é a lei — zero wrapper)"
 else
-    t_fail "rig F35: as teclas Fn do notebook" "$(grep -n 'XF86MonBrightness\|XF86Touchpad\|XF86WLAN' "$RC35" | head -4)"
+    t_fail "rig F35→v156: as teclas Fn do notebook" "$(grep -n 'XF86MonBrightness\|XF86Touchpad\|XF86WLAN' "$RC35" | head -4)"
 fi
+# (2b) v156 — O RENOVO DAS TECLAS Fn DE ERA: o rig da F35 vestida troca
+#      o wrapper sh -c pelo command DIRETO (a tecla do dono com OUTRO
+#      comando é dele e segue — o renovo só casa o wrapper DA CASA)
+RC35F="$RIG35/home/fn-era/.config/labwc/rc.xml"
+if grep -qF '<action name="Execute" command="elite-touchpad toggle" />' "$RC35F" \
+   && grep -qF '<action name="Execute" command="elite-daemon radio" />' "$RC35F" \
+   && ! grep -q 'elite-daemon overlays' "$RC35F" \
+   && grep -qF 'command="craft-apps"' "$RC35F" \
+   && grep -qF 'swayosd-client --brightness -5%' "$RC35F" \
+   && [ "$(grep -c '<keybind ' "$RC35F")" = 4 ]; then
+    t_ok "rig F35→v156: as teclas Fn DE ERA RENOVAM para o command DIRETO (o wrapper morre, o W-d e o brilho do dono seguem, NENHUMA tecla duplicada)"
+else
+    t_fail "rig F35→v156: o renovo das teclas Fn de era" "$(grep -n 'Execute\|keybind' "$RC35F" | head -8)"
+fi
+xml_ok "rig F35→v156: o papel renovado das teclas Fn casa no parser" "$RC35F"
+if [ -f "$RIG35/home/fn-era/.config/labwc/rc.xml.bak-elite-f35" ] \
+   && cmp -s "$RIG35/home/fn-era/.config/labwc/rc.xml.bak-elite-f35" "$RIG35/rc-fn-de-era.txt"; then
+    t_ok "rig F35→v156: o backup do renovo das teclas Fn nasce ao lado com o papel de era"
+else
+    t_fail "rig F35→v156: o backup do renovo das teclas Fn" "rc.xml.bak-elite-f35 ausente ou diferente"
+fi
+unset RC35F
 # as teclas nascem DEPOIS do fecho do brilho desce (dentro do <keyboard>)
 _nk="$(grep -c '</keybind>' "$RC35")"; _nkab="$(grep -c '<keybind ' "$RC35")"
 _lbd="$(grep -n 'key="XF86MonBrightnessDown"' "$RC35" | cut -d: -f1)"
@@ -695,6 +824,382 @@ else
     t_fail "rig F35: a porta juiz-f35" "o modo não concluiu ou vestiu de novo no log da segunda passada"
 fi
 unset RIG35 RC35 _nk _nkab _lbd _ltp _lkb
+
+# ══════════════════════════════════════════════════════════════════════════
+# v156 (1.0-156) — A CEIFA DO CLIPHIST NO RIG VIVO: o home de ERA (o
+# watcher `wl-paste --watch cliphist store` no autostart, a poda do DB e
+# o trio cliphist-prune do user manager com o symlink do
+# timers.target.wants) migra pela porta `juiz-v156` da dose de produção;
+# o resto do autostart do dono sobrevive; o papel final parseia no
+# sh -n; o backup .bak-elite-v156 nasce ao lado; a segunda passada é
+# no-op BYTE a BYTE; e o home LIMPO é intocado.
+# ══════════════════════════════════════════════════════════════════════════
+RIGV="$WORK/rig-v156"
+rm -rf "$RIGV"; mkdir -p "$RIGV/home/dono/.config/labwc" \
+    "$RIGV/home/dono/.config/systemd/user/timers.target.wants" \
+    "$RIGV/home/limpo/.config/labwc"
+cat >"$RIGV/home/dono/.config/labwc/autostart" <<'ASV156'
+#!/bin/sh
+# o arranque de era (v1.6.2): o historiador de clipboard no frame 0
+if command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1; then
+    cliphist wipe -older-than 720h 2>/dev/null
+    wl-paste --watch cliphist store &
+fi
+# o alicerce de sempre do dono (a migração não toca)
+if command -v swaybg >/dev/null 2>&1; then
+    swaybg -m fill -c '#000000' >/dev/null 2>&1 &
+fi
+# ── 9. O TRIO DA SESSÃO NASCE DO USERD (F22) ──────────────────────────────
+if [ -x /usr/local/bin/elite-session ]; then
+    systemd-run --user --unit=elite-trio /usr/local/bin/elite-session >/dev/null 2>&1 &
+fi
+ASV156
+cp -p "$RIGV/home/dono/.config/labwc/autostart" "$RIGV/as-de-era.txt"
+printf '%s\n' \
+    '[Unit]' \
+    'Description=cliphist: expira histórico do clipboard com mais de 30 dias' \
+    '[Service]' \
+    'Type=oneshot' \
+    'ExecStart=/usr/bin/cliphist wipe -older-than 720h' \
+    >"$RIGV/home/dono/.config/systemd/user/cliphist-prune.service"
+printf '%s\n' \
+    '[Unit]' \
+    'Description=cliphist: poda diária' \
+    '[Timer]' \
+    'OnCalendar=daily' \
+    'Persistent=true' \
+    >"$RIGV/home/dono/.config/systemd/user/cliphist-prune.timer"
+ln -s ../cliphist-prune.timer \
+    "$RIGV/home/dono/.config/systemd/user/timers.target.wants/cliphist-prune.timer"
+# o home LIMPO (nenhum cliphist em linha ativa): INTOCÁVEL
+cat >"$RIGV/home/limpo/.config/labwc/autostart" <<'ASL156'
+#!/bin/sh
+# o comentário que MENCIONA o cliphist é do dono e fica (linha inativa)
+# v156 — o cliphist morreu com o W-v (história da casa)
+if command -v swaybg >/dev/null 2>&1; then
+    swaybg -m fill -c '#000000' >/dev/null 2>&1 &
+fi
+ASL156
+cp -p "$RIGV/home/limpo/.config/labwc/autostart" "$RIGV/as-limpo.txt"
+
+v156_ceifa() { # v156_ceifa <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIGV/home" \
+            ELITE_JUIZ_LOCK="$RIG/posupv156.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v156 >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIGV/home" \
+            ELITE_JUIZ_LOCK="$RIG/posupv156.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v156 >/dev/null 2>&1
+    fi
+}
+v156_ceifa "$RIG/posupv156.log"
+ASV="$RIGV/home/dono/.config/labwc/autostart"
+
+# (1) o watcher do cliphist saiu INTEIRO (o if, a poda, o wl-paste e o fi)
+if grep -vE '^[[:space:]]*(#|$)' "$ASV" 2>/dev/null | grep -q 'cliphist'; then
+    t_fail "rig v156: o watcher do cliphist MORREU do autostart vivo (o bloco if→fi inteiro)" "$(grep -n 'cliphist' "$ASV" | head -3)"
+else
+    t_ok "rig v156: o watcher do cliphist MORREU do autostart vivo (o bloco if→fi inteiro — nenhum fi órfão, o sh -n é o juiz)"
+fi
+# (2) o resto do dono sobrevive e o papel parseia
+if grep -q 'swaybg -m fill' "$ASV" && grep -q 'elite-session' "$ASV" \
+   && sh -n "$ASV" 2>/dev/null; then
+    t_ok "rig v156: o resto do autostart do dono segue intocado E parseia no sh -n (swaybg + o trio do userd)"
+else
+    t_fail "rig v156: o resto do autostart" "a ceifa decapitou o que não era dela ou o papel quebrou"
+fi
+# (3) os fósseis do user manager morreram (service, timer E o symlink)
+if [ ! -e "$RIGV/home/dono/.config/systemd/user/cliphist-prune.service" ] \
+   && [ ! -e "$RIGV/home/dono/.config/systemd/user/cliphist-prune.timer" ] \
+   && [ ! -e "$RIGV/home/dono/.config/systemd/user/timers.target.wants/cliphist-prune.timer" ]; then
+    t_ok "rig v156: os fósseis cliphist-prune do user manager morreram (service, timer E o symlink do timers.target.wants)"
+else
+    t_fail "rig v156: os fósseis do user manager" "sobra cliphist-prune no chão do rig"
+fi
+# (4) o backup ao lado e nenhum tmp órfão
+if [ -f "$ASV.bak-elite-v156" ] && cmp -s "$ASV.bak-elite-v156" "$RIGV/as-de-era.txt"; then
+    t_ok "rig v156: o backup .bak-elite-v156 nasceu ao lado com o papel de era"
+else
+    t_fail "rig v156: o backup do autostart" ".bak-elite-v156 ausente ou diferente do original"
+fi
+if [ -z "$(ls -a "$RIGV/home/dono/.config/labwc"/.elite-v156.* 2>/dev/null | head -1)" ]; then
+    t_ok "rig v156: nenhum tmp .elite-v156.* órfão no chão (escrita atômica)"
+else
+    t_fail "rig v156: tmp órfão" "$(ls -a "$RIGV/home/dono/.config/labwc"/.elite-v156.* 2>/dev/null)"
+fi
+# (5) o home LIMPO é INTOCÁVEL (o comentário do dono nunca é cirurgia)
+if cmp -s "$RIGV/home/limpo/.config/labwc/autostart" "$RIGV/as-limpo.txt" \
+   && [ ! -e "$RIGV/home/limpo/.config/labwc/autostart.bak-elite-v156" ]; then
+    t_ok "rig v156: o home LIMPO é INTOCÁVEL (o grep-gate das linhas ATIVAS — o comentário do dono fica)"
+else
+    t_fail "rig v156: o home limpo intocado" "a ceifa vestiu o autostart que não falava cliphist ativo"
+fi
+# (6) a segunda passada é NO-OP (idempotência: byte a byte) e a voz existe
+cp -p "$ASV" "$RIGV/as-migrado.txt"
+v156_ceifa "$RIG/posupv156b.log"
+if cmp -s "$ASV" "$RIGV/as-migrado.txt"; then
+    t_ok "rig v156: a segunda passada é NO-OP (byte a byte — idempotência de lei)"
+else
+    t_fail "rig v156: a segunda passada é no-op" "o autostart mudou na re-ceifa"
+fi
+if grep -q 'v156: autostart do uid juiz CEIFADO' "$RIG/posupv156.log" 2>/dev/null; then
+    t_ok "rig v156: a ceifa do autostart tem voz no papel do post-upgrade"
+else
+    t_fail "rig v156: a voz da ceifa" "nenhum 'v156: autostart ... CEIFADO' no log"
+fi
+if grep -q 'juiz-v156: concluído' "$RIG/posupv156b.log" 2>/dev/null \
+   && ! grep -q 'v156: autostart do uid juiz CEIFADO' "$RIG/posupv156b.log" 2>/dev/null; then
+    t_ok "rig v156: a porta juiz-v156 existe na dose de produção e o já ceifado é INTOCÁVEL (sem voz nova)"
+else
+    t_fail "rig v156: a porta juiz-v156" "o modo não concluiu ou ceifou de novo no log da segunda passada"
+fi
+unset RIGV ASV
+
+# ══════════════════════════════════════════════════════════════════════════
+# v156 (1.0-156) — A EXECUÇÃO DIRETA VESTE O menu.xml VIVO: as DUAS formas
+# de era migram pela porta `juiz-v156` da dose de produção — o wrapper
+# sh -c 'elite-daemon overlays >/dev/null 2>&1; exec …' da F33 (a forma
+# REAL do dump-v155 forense, os 13 itens que abriam NADA em silêncio) E o
+# ponto-e-vírgola CRU da F31 (o argv 'overlays;' colado no verbo). O papel
+# final: TODO Execute DIRETO (UM comando + SEUS argumentos), o
+# ${TERMINAL:-foot} de era vira o foot da casa, os títulos de aspas
+# simples da F31 viram &quot;, o menu LIMPO é intocado, o papel que não
+# parseia no juiz NÃO veste e a CONVERGÊNCIA com o skel é o juiz final
+# (os command= do rig migrado == os command= do mestre, diff exit 0).
+# ══════════════════════════════════════════════════════════════════════════
+RIGM="$WORK/rig-menu-v156"
+rm -rf "$RIGM"; mkdir -p "$RIGM/home/f33era/.config/labwc" \
+    "$RIGM/home/f31era/.config/labwc" "$RIGM/home/limpo/.config/labwc" \
+    "$RIGM/home/quebrado/.config/labwc"
+# o papel da F33 (o retrato do dump-v155: o menu VIVO do rig do dono com
+# os 13 itens de wrapper — só craft-apps/craft-shot eram diretos)
+cat >"$RIGM/home/f33era/.config/labwc/menu.xml" <<'M33'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="elite-sessao" label="Sessão">
+    <item label="Ajuda">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help'" />
+    </item>
+    <item label="Bloquear tela">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-lock'" />
+    </item>
+    <item label="Suspender">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-suspend'" />
+    </item>
+    <item label="Encerrar sessão">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-logout'" />
+    </item>
+  </menu>
+  <menu id="root-menu">
+    <item label="Terminal">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec &quot;${TERMINAL:-foot}&quot;'" />
+    </item>
+    <item label="Aplicativos">
+      <action name="Execute" command="craft-apps" />
+    </item>
+    <separator />
+    <menu id="captura-menu" label="Captura de tela">
+      <item label="Arrastar região">
+        <action name="Execute" command="craft-shot" />
+      </item>
+      <item label="Tela inteira">
+        <action name="Execute" command="craft-shot full" />
+      </item>
+    </menu>
+    <item label="Atualizar">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -T &quot;Atualizar o sistema&quot; -e craft-update'" />
+    </item>
+    <item label="Limpeza">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -T &quot;Limpar o sistema&quot; -e craft-clean'" />
+    </item>
+    <item label="Snapshots">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-root-gui btrfs-assistant'" />
+    </item>
+    <separator />
+    <item label="Telas">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec wdisplays'" />
+    </item>
+    <item label="Monitor de Recursos">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec resources'" />
+    </item>
+    <item label="Discos">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-root-gui gparted'" />
+    </item>
+    <separator />
+    <item label="Auto-suspensão">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-idle menu'" />
+    </item>
+    <separator />
+    <menu id="elite-sessao" />
+    <separator />
+    <item label="Reiniciar">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec systemctl reboot'" />
+    </item>
+    <item label="Desligar">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec systemctl poweroff'" />
+    </item>
+  </menu>
+</openbox_menu>
+M33
+cp -p "$RIGM/home/f33era/.config/labwc/menu.xml" "$RIGM/menu-f33-de-era.txt"
+# o papel da F31 (o ponto-e-vírgola CRU: o ';' COLADO no verbo — argv
+# ['elite-daemon', 'overlays;', …] morria rc=2; os títulos de era em
+# aspas simples e o ${TERMINAL:-foot} com as entidades &quot;)
+cat >"$RIGM/home/f31era/.config/labwc/menu.xml" <<'M31'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu">
+    <item label="Terminal">
+      <action name="Execute" command="elite-daemon overlays; exec &quot;${TERMINAL:-foot}&quot;" />
+    </item>
+    <item label="Aplicativos">
+      <action name="Execute" command="craft-apps" />
+    </item>
+    <item label="Ajuda">
+      <action name="Execute" command="elite-daemon overlays; foot -W 115x28 -T 'Ajuda — comandos da Elite' -e craft-help" />
+    </item>
+    <item label="Snapshots">
+      <action name="Execute" command="elite-daemon overlays; craft-root-gui btrfs-assistant" />
+    </item>
+    <item label="Desligar">
+      <action name="Execute" command="elite-daemon overlays; systemctl poweroff" />
+    </item>
+  </menu>
+</openbox_menu>
+M31
+cp -p "$RIGM/home/f31era/.config/labwc/menu.xml" "$RIGM/menu-f31-de-era.txt"
+# o menu LIMPO (zero formas de era): INTOCÁVEL (grep-gate de sempre)
+cat >"$RIGM/home/limpo/.config/labwc/menu.xml" <<'MLI'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu">
+    <item label="Terminal">
+      <action name="Execute" command="foot" />
+    </item>
+    <item label="Aplicativos">
+      <action name="Execute" command="craft-apps" />
+    </item>
+  </menu>
+</openbox_menu>
+MLI
+cp -p "$RIGM/home/limpo/.config/labwc/menu.xml" "$RIGM/menu-limpo.txt"
+# o papel QUEBRADO de era (o editor que morreu no meio do wrapper): o
+# juiz NÃO deixa vestir — o backup restaura e o original segue de pé
+cat >"$RIGM/home/quebrado/.config/labwc/menu.xml" <<'MQR'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu">
+    <item label="Terminal">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot" />
+MQR
+cp -p "$RIGM/home/quebrado/.config/labwc/menu.xml" "$RIGM/menu-quebrado.txt"
+
+v156_menu_migra() { # v156_menu_migra <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIGM/home"             ELITE_JUIZ_LOCK="$RIG/posupmenu.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v156 >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIGM/home" \
+            ELITE_JUIZ_LOCK="$RIG/posupmenu.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v156 >/dev/null 2>&1
+    fi
+}
+v156_menu_migra "$RIG/posupmenu.log"
+M33F="$RIGM/home/f33era/.config/labwc/menu.xml"
+M31F="$RIGM/home/f31era/.config/labwc/menu.xml"
+
+# (1) o papel da F33: TODO Execute é DIRETO (zero wrapper, zero
+#     ponto-e-vírgola, zero ${TERMINAL:-foot} — o argv puro)
+if ! grep -q "sh -c 'elite-daemon overlays" "$M33F" 2>/dev/null \
+   && ! grep -q 'command="elite-daemon overlays; ' "$M33F" 2>/dev/null \
+   && ! grep -q 'TERMINAL:-foot' "$M33F" 2>/dev/null \
+   && grep -qF '<action name="Execute" command="foot" />' "$M33F" \
+   && grep -qF 'command="foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help"' "$M33F" \
+   && grep -qF 'command="craft-root-gui btrfs-assistant"' "$M33F" \
+   && grep -qF 'command="systemctl poweroff"' "$M33F"; then
+    t_ok "rig v156-menu: TODO Execute do menu da F33 vira DIRETO (o wrapper sh -c morre, o \${TERMINAL:-foot} vira o foot da casa, os títulos seguem em &quot;)"
+else
+    t_fail "rig v156-menu: a execução direta no menu da F33" "$(grep -n 'overlays\|TERMINAL' "$M33F" | head -4)"
+fi
+# (2) a CONVERGÊNCIA COM O SKEL: os command= do rig migrado são os
+#     MESMOS do mestre da casa (diff exit 0 — a prova de que o menu
+#     vivo do dono veste EXATAMENTE o cardápio que o skel novo nasce)
+if diff <(grep -oE 'command="[^"]*"' "$M33F" | sort) \
+        <(grep -oE 'command="[^"]*"' "$REPO/elite/airootfs/etc/skel/.config/labwc/menu.xml" | sort) >/dev/null 2>&1; then
+    t_ok "rig v156-menu: o menu migrado CONVERGE com o skel byte a byte nos command= (diff exit 0 — os 17 itens do rig == os 17 do mestre)"
+else
+    t_fail "rig v156-menu: a convergência com o skel" "$(diff <(grep -oE 'command="[^"]*"' "$M33F" | sort) <(grep -oE 'command="[^"]*"' "$REPO/elite/airootfs/etc/skel/.config/labwc/menu.xml" | sort) | head -4)"
+fi
+# (3) o papel da F31: o ';' CRU morre E os títulos de aspas simples
+#     viram &quot; (a aspa simples era o delimitador do sh -c de era)
+if ! grep -q 'command="elite-daemon overlays; ' "$M31F" 2>/dev/null \
+   && grep -qF '<action name="Execute" command="foot" />' "$M31F" \
+   && grep -qF 'command="foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help"' "$M31F" \
+   && grep -qF 'command="craft-root-gui btrfs-assistant"' "$M31F"; then
+    t_ok "rig v156-menu: o ponto-e-vírgola CRU da F31 morre (os títulos de aspas simples viram &quot; — o argv puro não carrega shell nenhum)"
+else
+    t_fail "rig v156-menu: a forma crua da F31" "$(grep -n 'overlays\|Ajuda' "$M31F" | head -4)"
+fi
+# (4) os papéis finais parseiam no juiz de verdade
+xml_ok "rig v156-menu: o papel da F33 migrado casa no parser" "$M33F"
+xml_ok "rig v156-menu: o papel da F31 migrado casa no parser" "$M31F"
+# (5) o menu LIMPO é INTOCÁVEL (sem backup novo — o grep-gate)
+if cmp -s "$RIGM/home/limpo/.config/labwc/menu.xml" "$RIGM/menu-limpo.txt" \
+   && [ ! -e "$RIGM/home/limpo/.config/labwc/menu.xml.bak-elite-menu-20261213" ] \
+   && [ -z "$(ls -a "$RIGM/home/limpo/.config/labwc"/menu.xml.bak-elite-menu-* 2>/dev/null | head -1)" ]; then
+    t_ok "rig v156-menu: o menu LIMPO (sem formas de era) é INTOCÁVEL (o grep-gate — o menu novo da casa NASCE na forma certa)"
+else
+    t_fail "rig v156-menu: o menu limpo intocado" "a migração vestiu o menu que não falava as formas de era"
+fi
+# (6) o papel QUEBRADO não veste (o juiz do XML antes do papel — o
+#     backup restaura; sem juiz nenhum no chão o contrato pula honesto)
+if command -v xmllint >/dev/null 2>&1 || [ "$tem_juiz" = 1 ]; then
+    if cmp -s "$RIGM/home/quebrado/.config/labwc/menu.xml" "$RIGM/menu-quebrado.txt" \
+       && grep -q "sh -c 'elite-daemon overlays" "$RIGM/home/quebrado/.config/labwc/menu.xml" 2>/dev/null; then
+        t_ok "rig v156-menu: o papel QUEBRADO de era segue de pé (o juiz recusa o papel que não parseia — a migração nunca é desculpa para perder o arquivo do dono)"
+    else
+        t_fail "rig v156-menu: o papel quebrado intocado" "o juiz deixou o papel ruim vestir"
+    fi
+else
+    t_skip "rig v156-menu: o papel quebrado intocado" "sem xmllint e sem craft-audit no ambiente — o juiz do papel não existe aqui"
+fi
+# (7) o backup ao lado com o papel de era E nenhum tmp órfão
+if [ -n "$(ls "$RIGM/home/f33era/.config/labwc"/menu.xml.bak-elite-menu-* 2>/dev/null | head -1)" ] \
+   && cmp -s "$(ls "$RIGM/home/f33era/.config/labwc"/menu.xml.bak-elite-menu-* 2>/dev/null | head -1)" "$RIGM/menu-f33-de-era.txt" \
+   && [ -n "$(ls "$RIGM/home/f31era/.config/labwc"/menu.xml.bak-elite-menu-* 2>/dev/null | head -1)" ]; then
+    t_ok "rig v156-menu: o backup .bak-elite-menu-* nasce ao lado com o papel de era (a gramática de sempre)"
+else
+    t_fail "rig v156-menu: o backup do menu" "bak-elite-menu ausente ou diferente do original"
+fi
+if [ -z "$(ls -a "$RIGM/home/f33era/.config/labwc"/.elite-v156menu.* 2>/dev/null | head -1)" ] \
+   && [ -z "$(ls -a "$RIGM/home/f31era/.config/labwc"/.elite-v156menu.* 2>/dev/null | head -1)" ]; then
+    t_ok "rig v156-menu: nenhum tmp .elite-v156menu.* órfão no chão (escrita atômica)"
+else
+    t_fail "rig v156-menu: tmp órfão" "$(ls -a "$RIGM/home/f33era/.config/labwc"/.elite-v156menu.* "$RIGM/home/f31era/.config/labwc"/.elite-v156menu.* 2>/dev/null)"
+fi
+# (8) a segunda passada é NO-OP (idempotência: byte a byte) e a voz existe
+cp -p "$M33F" "$RIGM/menu-migrado.txt"
+cp -p "$M31F" "$RIGM/menu31-migrado.txt"
+v156_menu_migra "$RIG/posupmenub.log"
+if cmp -s "$M33F" "$RIGM/menu-migrado.txt" && cmp -s "$M31F" "$RIGM/menu31-migrado.txt"; then
+    t_ok "rig v156-menu: a segunda passada é NO-OP (byte a byte — idempotência de lei)"
+else
+    t_fail "rig v156-menu: a segunda passada é no-op" "o menu mudou na re-migração"
+fi
+if grep -q 'v156: menu.xml do uid juiz MIGRADO' "$RIG/posupmenu.log" 2>/dev/null; then
+    t_ok "rig v156-menu: a migração do menu tem voz no papel do post-upgrade"
+else
+    t_fail "rig v156-menu: a voz da migração" "nenhum 'v156: menu.xml ... MIGRADO' no log"
+fi
+if grep -q 'juiz-v156: concluído' "$RIG/posupmenub.log" 2>/dev/null; then
+    t_ok "rig v156-menu: a porta juiz-v156 concluiu a segunda passada sem voz nova de migração"
+else
+    t_fail "rig v156-menu: a porta juiz-v156 na segunda passada" "o modo não concluiu"
+fi
+unset RIGM M33F M31F
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

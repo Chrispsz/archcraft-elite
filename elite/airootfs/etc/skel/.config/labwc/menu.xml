@@ -32,22 +32,17 @@
   itens seguem a LEI DOS 20 (rótulos ≤ 20 caracteres, texto puro, sem
   ícones — as regras E124/E136 de sempre com o teto F4).
   ══════════════════════════════════════════════════════════════════════════
-  F33 (1.0-153) — O FECHO UNIVERSAL VESTE O sh -c DE VERDADE (a prova da
-  forense 1.0-152: o print do dono fotografou o clique em Atualizar/
-  Limpeza/Snapshots/Telas/Monitor/Discos/Auto-suspensão fechando a
-  gaveta e NÃO abrindo NADA). O Execute do labwc NÃO corre por sh -c:
-  o src/common/spawn.c chama spawn_async_no_shell → g_shell_parse_argv
-  + execvp — o ponto-e-vírgula de era ('elite-daemon overlays; foot
-  …') chegava ao argv COLADO no verbo ('overlays;') e o elite-daemon
-  recusava a porta desconhecida: nada rodava, janela nenhuma nascia. A
-  forma que o rc.xml do navegador JÁ usava (W-w, provada em produção) é
-  a lei agora: UM sh -c com o fecho E o lançamento na MESMA string
-  entre aspas simples (o g_shell_parse_argv entrega a string inteira
-  como UM argv pro sh; o `exec` substitui o shell pelo utilitário —
-  zero processo extra residente; o >/dev/null 2>&1 cala o eco do fecho).
-  O parser do labwc é o JUIZ da porteira: TODO command deste arquivo
-  ou é UM comando simples de UM argv, ou é o par sh -c 'fecho; exec
-  utilitário' — nunca ponto-e-vírgula cru fora de aspas.
+  v156 (1.0-156) — A EXECUÇÃO DIRETA É A LEI (a forense do dump-v155:
+  os 13 itens vestidos com o wrapper sh -c 'elite-daemon overlays
+  >/dev/null 2>&1; exec …' FALHAVAM em silêncio — só Aplicativos
+  (craft-apps) e Captura (craft-shot), os itens DIRETOS, funcionavam).
+  O parser do labwc (spawn_async_no_shell → g_shell_parse_argv +
+  execvp) veste melhor o argv PURO: cada Execute é UM comando com os
+  SEUS argumentos, as entidades XML (&quot; nas aspas dos títulos)
+  viajam no atributo e NENHUM item carrega shell intermediário. O
+  fecho universal da F31/F33 aposenta junto (a gaveta desce SOZINHA no
+  primeiro foco de janela nova — o ouvidor do elite-daemon de sempre,
+  E150; o menu não precisa mais derrubar overlay nenhum na mão).
   ══════════════════════════════════════════════════════════════════════════
   ESTRUTURA herdada do menu do criador do Archcraft (obmenu-generator;
   o labwc lê menu.xml ESTÁTICO). Sintaxe: labwc docs/menu.xml +
@@ -62,6 +57,8 @@
     3. (E107) NENHUM comentário deste arquivo contém dois hífens
        seguidos — a espec XML proíbe e o labwc rejeita o arquivo
        inteiro (a suíte parseia: o juiz é o parser, não o olho).
+    4. (v156) TODO Execute é UM comando direto com os SEUS argumentos
+       — nunca sh -c, nunca ponto-e-vírgula, nunca wrapper.
 -->
 <openbox_menu>
 
@@ -96,24 +93,21 @@
        referências <menu id/> NA ORDEM DO DOCUMENTO. Os QUATRO itens são a
        FONTE ÚNICA das ações de sessão (o bloco 5 do root-menu referencia
        o id — zero duplicação: uma ação, um lugar).
-       F33 — TODO item que abre janela/superfície veste o FECHO UNIVERSAL
-       primeiro dentro do sh -c (`elite-daemon overlays >/dev/null 2>&1`
-       — o parser do labwc NÃO interpreta `;` cru: a string entre aspas
-       simples é UM argv pro sh): a gaveta e os menus de camada DESCem
-       ANTES do novo palco nascer (a lição do dump-150: a gaveta travada
-       aberta em cima da janela nova). -->
+       v156 — A EXECUÇÃO DIRETA: os verbos da casa (craft-help no foot da
+       ajuda, craft-lock, craft-suspend, craft-logout) são UM argv cada —
+       a gaveta desce sozinha no primeiro foco (o ouvidor E150 do daemon). -->
   <menu id="elite-sessao" label="Sessão">
     <item label="Ajuda">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help'" />
+      <action name="Execute" command="foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help" />
     </item>
     <item label="Bloquear tela">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-lock'" />
+      <action name="Execute" command="craft-lock" />
     </item>
     <item label="Suspender">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-suspend'" />
+      <action name="Execute" command="craft-suspend" />
     </item>
     <item label="Encerrar sessão">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-logout'" />
+      <action name="Execute" command="craft-logout" />
     </item>
   </menu>
 
@@ -124,11 +118,9 @@
   <menu id="root-menu">
 
     <!-- ── BLOCO 1 · O ACESSO (a porta de todo dia: o terminal universal
-         do dono e a gaveta de aplicativos; o F33 veste o terminal com o
-         fecho universal no sh -c — a gaveta ABRE com o próprio toggle
-         de sempre) ── -->
+         do dono e a gaveta de aplicativos) ── -->
     <item label="Terminal">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec ${TERMINAL:-foot}'" />
+      <action name="Execute" command="foot" />
     </item>
     <item label="Aplicativos">
       <action name="Execute" command="craft-apps" />
@@ -146,33 +138,33 @@
       </item>
     </menu>
     <item label="Atualizar">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -T &quot;Atualizar o sistema&quot; -e craft-update'" />
+      <action name="Execute" command="foot -T &quot;Atualizar o sistema&quot; -e craft-update" />
     </item>
     <item label="Limpeza">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -T &quot;Limpar o sistema&quot; -e craft-clean'" />
+      <action name="Execute" command="foot -T &quot;Limpar o sistema&quot; -e craft-clean" />
     </item>
     <item label="Snapshots">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-root-gui btrfs-assistant'" />
+      <action name="Execute" command="craft-root-gui btrfs-assistant" />
     </item>
 
     <separator />
     <!-- ── BLOCO 3 · O HARDWARE (as telas, o retrato de recursos — o
          `resources` de [extra], o MESMO do W-s — e os discos) ── -->
     <item label="Telas">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec wdisplays'" />
+      <action name="Execute" command="wdisplays" />
     </item>
     <item label="Monitor de Recursos">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec resources'" />
+      <action name="Execute" command="resources" />
     </item>
     <item label="Discos">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-root-gui gparted'" />
+      <action name="Execute" command="craft-root-gui gparted" />
     </item>
 
     <separator />
     <!-- ── BLOCO 4 · A VIGÍLIA (a escolha do sono automático da casa,
          na hora e sem relogin) ── -->
     <item label="Auto-suspensão">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-idle menu'" />
+      <action name="Execute" command="craft-idle menu" />
     </item>
 
     <separator />
@@ -186,10 +178,10 @@
     <!-- ── BLOCO 6 · A ENERGIA (a máquina inteira: reiniciar ou
          desligar — os verbos finais de sempre) ── -->
     <item label="Reiniciar">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec systemctl reboot'" />
+      <action name="Execute" command="systemctl reboot" />
     </item>
     <item label="Desligar">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec systemctl poweroff'" />
+      <action name="Execute" command="systemctl poweroff" />
     </item>
   </menu>
 

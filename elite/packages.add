@@ -529,9 +529,13 @@ btrfs-assistant
 ##   · UDISKIE VOLTOU (1.0-108 — o arranque limpo do dono: o automount
 ##     --notify --no-tray é do frame 0; a E151 o tirou e a dose o
 ##     recoloca — o par udev oneshot de era aposentou junto).
-##   · CLIPHIST/swayosd FICAM (a casa usa). A linha histórica dos
-##     satélites de então segue no remove.
-cliphist
+##   · SWAYOSD FICA (a casa usa — o OSD do brilho). A linha histórica
+##     dos satélites de então segue no remove.
+## v156 (1.0-156) — O CLIPHIST SAI DA CASA (a ordem do dono no
+## fechamento: o W-v do rc.xml, o watcher do autostart e o verbo do
+## elite-select aposentam JUNTO — historiador de clipboard não é mais
+## da casa; o wl-clipboard FICA: o wl-copy é o carriage do craft-shot
+## e do relógio da barra).
 # E74 — Fase 3 do protocolo: OSD de volume/brilho (a spec: "indicador
 # visual flutuante com barra percentual precisa"). O daemon é único
 # (swayosd-server) e os binds falam via swayosd-client; sem daemon, os

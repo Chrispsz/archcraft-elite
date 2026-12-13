@@ -20,14 +20,17 @@
     honesta — a MESMA fonte do elite-daemon e da barra) e XF86WLAN (o
     rádio pelo elite-daemon radio — o mesmo Powered do iwd do direito
     do botão de rede da barra). Quem não tem a tecla não perde nada.
-  v2.0 (F34 · 1.0-154): O SELETOR UNIVERSAL EM DUAS TECLAS — o W-v veste
-  o elite-select clipboard (a lista do cliphist no seletor universal
-  do craft-portal-chooser: busca fuzzy sem acento, setas e hover — a
-  janela de sempre do portal de tela) e a TECLA DE ENERGIA dos notebooks, XF86PowerOff,
+  v2.1 (v156 · 1.0-156): O W-v MORRE COM O CLIPHIST (a ordem do dono no
+  fechamento da v156: qualquer resquício do clipboard-historiador sai
+  do rc.xml e do autostart — o W-v de era (elite-select clipboard da
+  F34) aposenta inteiro e a tecla volta livre; o XF86PowerOff segue
+  com o elite-select power de sempre). A EXECUÇÃO DIRETA é a lei dos
+  menus e teclas: o parser do labwc veste argv PURO (a forense do
+  dump-v155 matou o wrapper sh -c de 13 itens do menu.xml).
+  v2.0 (F34 · 1.0-154): O SELETOR UNIVERSAL NA TECLA DE ENERGIA — a
+  TECLA DE ENERGIA dos notebooks, XF86PowerOff,
   veste o elite-select power (Bloquear · Suspender · Reiniciar · Desligar ·
-  Encerrar Sessão). As duas portas descem os overlays do elite-daemon
-  ANTES de abrir o seletor (o sh -c provado do menu.xml: o Execute do
-  labwc NÃO corre por shell). O W-a/Alt+F1 segue na gaveta nativa de apps.
+  Encerrar Sessão). O W-a/Alt+F1 segue na gaveta nativa de apps.
   v1.9 (F29 · 1.0-149): OS ÚLTIMOS FÓSSEIS DE CENTRALIZAÇÃO MORREM — o
   dump da 1.0-148 fotografou os utilitários nascendo no (0,0) com as 8
   regras VESTIDAS e o journal CALADO (nenhum 'Invalid action'): a prova
@@ -479,22 +482,18 @@
       <action name="Execute" command="foot -e sh -c 'craft-hello; export ELITE_NO_HELLO=1; exec zsh'" />
     </keybind>
 
-    <!-- ===== Clipboard (F34 · 1.0-154): o histórico do cliphist no SELETOR
-         UNIVERSAL — elite-select clipboard = cliphist list → o modo dmenu
-         do craft-portal-chooser → o decode do cliphist → o wl-copy (a
-         busca fuzzy sem acento e o hover da casa; os overlays descem
-         antes da janela) ===== -->
-    <keybind key="W-v">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select clipboard'" />
-    </keybind>
-
     <!-- ===== Energia (F34 · 1.0-154): a TECLA DE ENERGIA dos notebooks —
          XF86PowerOff abre o elite-select power (Bloquear · Suspender ·
-         Reiniciar · Desligar · Encerrar Sessão no mesmo seletor universal;
+         Reiniciar · Desligar · Encerrar Sessão no seletor universal;
          sem logind-power-key disputando a tecla: a regra 99-elite do
-         logind veste ignore) ===== -->
+         logind veste ignore). v156: o W-v do clipboard MORREU com o
+         cliphist (a tecla volta livre — o historiórico de área de
+         transferência aposentou inteiro: rc.xml, autostart e o verbo
+         do elite-select no mesmo fôlego) e A EXECUÇÃO DIRETA é a lei
+         (a forense do dump-v155 matou o wrapper sh -c — o argv puro, a
+         gaveta desce sozinha no primeiro foco de janela nova). ===== -->
     <keybind key="XF86PowerOff">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select power'" />
+      <action name="Execute" command="elite-select power" />
     </keybind>
 
     <!-- ===== Screenshot (F16.2 — a TECLA Print de sempre + os combos em
@@ -783,10 +782,10 @@
       <action name="Execute" command="sh -c 'swayosd-client --brightness -5% || brightnessctl set 5%-'" />
     </keybind>
     <keybind key="XF86TouchpadToggle">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-touchpad toggle'" />
+      <action name="Execute" command="elite-touchpad toggle" />
     </keybind>
     <keybind key="XF86WLAN">
-      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-daemon radio'" />
+      <action name="Execute" command="elite-daemon radio" />
     </keybind>
   </keyboard>
 

@@ -112,33 +112,32 @@ file_hasnt "rc.xml F28: MoveToCenter BANIDO (o fóssil da F27 — 'Invalid actio
 file_hasnt "rc.xml F28: Center BANIDO (o fóssil de era — 8 regras inertes desde a F14)" "$RC" '<action name="Center"'
 file_has "rc.xml F31: a placement center do COMPOSITOR veste TODO toplevel (o MoveTo de acentos morreu com a F29 — o pwvucontrol do dump-150 nunca mais cola no 0,0)" "$RC" '<policy>center</policy>'
 
-# ── F31 — O FECHO UNIVERSAL DOS OVERLAYS NO MENU (a lição do dump-150: o
-#    item do menu.xml abria a janela nova com a GAVETA travada aberta em
-#    cima — o Execute do labwc não passa pela barra; o `elite-daemon
-#    overlays` desce a gaveta E os menus de camada no mesmo instante).
-#    TODO Execute do root-menu/elite-sessao que abre JANELA carrega a
-#    porta ANTES do lance (o craft-apps/craft-shot são toggle/captura:
-#    porta NÃO leva — a gaveta ABRE, a captura segue o clique).
-#    v153/F33: a porta veste DENTRO do sh -c ('elite-daemon overlays
-#    >/dev/null 2>&1; exec …' — o parser do labwc NÃO é shell, o
-#    ponto-e-vírgula cru de era COLAVA no verbo)
-_menu_execs="$(grep -oE 'command="[^"]*"' "$MENU" | sed 's/^command="//; s/"$//' | grep -vE 'craft-apps|craft-shot' || true)"
-_sem_porta=0
+# ── v156 (1.0-156) · A EXECUÇÃO DIRETA É A LEI DO MENU (a forense do
+#    dump-v155: os 13 itens vestidos com o wrapper sh -c 'elite-daemon
+#    overlays >/dev/null 2>&1; exec …' FALHAVAM em silêncio — só os
+#    DIRETOS (craft-apps, craft-shot) funcionavam). O Execute do labwc
+#    veste MELHOR o argv PURO (spawn_async_no_shell →
+#    g_shell_parse_argv + execvp): cada item é UM comando com os SEUS
+#    argumentos, as entidades XML (&quot; nos títulos) viajam no atributo e
+#    NENHUM item carrega shell intermediário. O fecho universal da
+#    F31/F33 aposentou junto (a gaveta desce SOZINHA no primeiro foco
+#    de janela nova — o ouvidor do elite-daemon de sempre, E150).
+_menu_execs="$(grep -oE 'command="[^"]*"' "$MENU" | sed 's/^command="//; s/"$//' || true)"
+_com_shell=0
 while IFS= read -r _cmd; do
     [ -n "$_cmd" ] || continue
     case "$_cmd" in
-        "sh -c 'elite-daemon overlays"*) ;;
-        *) _sem_porta=$((_sem_porta + 1)); echo "  SEM A PORTA: $_cmd" >&2 ;;
+        "sh -c"*|*' ; '*) _com_shell=$((_com_shell + 1)); echo "  COM SHELL INTERMEDIÁRIO: $_cmd" >&2 ;;
     esac
 done <<EOF2
 $_menu_execs
 EOF2
-if [ "$_sem_porta" -eq 0 ]; then
-    t_ok "menu.xml v153: TODO item que abre janela veste o fecho universal DENTRO do sh -c (a gaveta e os menus descem no mesmo gesto — o parser do labwc recebe UM argv)"
+if [ "$_com_shell" -eq 0 ]; then
+    t_ok "menu.xml v156: TODO Execute é DIRETO (UM comando + SEUS argumentos — zero sh -c, zero ponto-e-vírgula; o parser do labwc recebe o argv puro)"
 else
-    t_fail "menu.xml v153: o fecho universal nos Executes de janela" "$_sem_porta comando(s) sem a porta (o dono fica com a gaveta por cima da janela nova)"
+    t_fail "menu.xml v156: a execução direta nos Executes" "$_com_shell comando(s) com shell intermediário (a forense do dump-v155 matou o wrapper)"
 fi
-unset _menu_execs _sem_porta _cmd
+unset _menu_execs _com_shell _cmd
 
 # ── F31 → v153/F33 — O TIL LITERAL MORRE NO environment(5) (a regra
 #    invulnerável: variáveis lidas diretamente pelo labwc recebem
@@ -166,7 +165,7 @@ fi
 for par in 'craft-apps|a gaveta com toggle' 'pwvucontrol|o mixer' \
            'elite-abre-rede|a porta única da rede (E195 T2)' 'blueman-manager|o bluetooth' \
            'craft-lock|o lock' 'craft-shot|a captura' \
-           'elite-select|o seletor universal em ação (power · clipboard · audio-out — F34)'; do
+           'elite-select|o seletor universal em ação (power · audio-out — F34→v156)'; do
     bin="${par%%|*}"; papel="${par##*|}"
     if grep -q "$bin" "$RC"; then
         t_ok "rc.xml: $papel ($bin) é verbo de primeira classe"
@@ -175,23 +174,51 @@ for par in 'craft-apps|a gaveta com toggle' 'pwvucontrol|o mixer' \
     fi
 done
 
-# ── F34 (1.0-154) · O SELETOR UNIVERSAL NAS DUAS TECLAS DO rc.xml (o
-#    W-v e a tecla de energia dos notebooks descem os overlays do
-#    elite-daemon ANTES da janela — a forma PROVADA do W-w: o Execute
-#    do labwc NÃO corre por shell, o sh -c entrega UM argv; as ENTIDADES
-#    do XML viajam no atributo — o &1 cru do shell é referência inválida)
-for par in 'W-v|o histórico do clipboard' \
-           'XF86PowerOff|a energia dos notebooks'; do
-    tecla="${par%%|*}"; papel="${par##*|}"
-    _linha="$(grep -A1 "<keybind key=\"$tecla\">" "$RC" | grep 'action name="Execute"' | head -1)"
-    case "$_linha" in
-        *"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec elite-select "*)
-            t_ok "rc.xml F34: $papel ($tecla) veste o elite-select com o fecho universal DENTRO do sh -c"
+# ── F34 → v156 (1.0-156) · O SELETOR UNIVERSAL NA TECLA DE ENERGIA (a
+#    execução DIRETA é a lei: a forense do dump-v155 matou o wrapper
+#    sh -c 'elite-daemon overlays …' INTEIRO — os 13 itens do menu que o
+#    carregavam FALHAVAM em silêncio e a tecla de energia herdava o
+#    mesmo defeito; o parser do labwc veste o argv PURO e a gaveta desce
+#    sozinha no primeiro foco — o ouvidor E150 do elite-daemon de
+#    sempre). v156: O W-v MORREU COM O CLIPHIST (a tecla volta livre)
+_linha_pow="$(grep -A1 '<keybind key="XF86PowerOff">' "$RC" | grep 'action name="Execute"' | head -1)"
+case "$_linha_pow" in
+    *'<action name="Execute" command="elite-select power" />'*)
+        t_ok "rc.xml F34→v156: a energia dos notebooks (XF86PowerOff) veste o elite-select power DIRETO (UM argv — zero wrapper, zero shell intermediário)"
+        ;;
+    *) t_fail "rc.xml F34→v156: a energia dos notebooks (XF86PowerOff)" "a linha veste: $_linha_pow" ;;
+esac
+unset _linha_pow
+# ── v156 (1.0-156) · AS TECLAS Fn DO NOTEBOOK NASCEM DIRETAS (a MESMA
+#    forense do dump-v155: o wrapper sh -c da F35 abria NADA em
+#    silêncio — o touchpad e o rádio chamam os verbos PUROS da casa)
+for _fn in 'XF86TouchpadToggle|elite-touchpad toggle' 'XF86WLAN|elite-daemon radio'; do
+    _fn_tecla="${_fn%%|*}"; _fn_verbo="${_fn##*|}"
+    _linha_fn="$(grep -A1 "<keybind key=\"$_fn_tecla\">" "$RC" | grep 'action name="Execute"' | head -1)"
+    case "$_linha_fn" in
+        *"<action name=\"Execute\" command=\"$_fn_verbo\" />"*)
+            t_ok "rc.xml F35→v156: a tecla $_fn_tecla veste o '$_fn_verbo' DIRETO (UM argv — zero wrapper)"
             ;;
-        *) t_fail "rc.xml F34: $papel ($tecla)" "a linha veste: $_linha" ;;
+        *) t_fail "rc.xml F35→v156: a tecla $_fn_tecla" "a linha veste: $_linha_fn" ;;
     esac
 done
-unset par tecla papel _linha
+unset _fn _fn_tecla _fn_verbo _linha_fn
+# o wrapper morto NÃO volta a NENHUM Execute do skel (a lei v156 no
+# papel do mestre — o alvo é o ATRIBUTO command=, nunca o comentário
+# de história que narra a morte; só as cadeias de || legítimas sobrevivem)
+_needle_wrap='command="sh -c '"'"'elite-daemon overlays'
+if grep -qF "$_needle_wrap" "$RC" 2>/dev/null \
+   || grep -qF 'command="sh -c ' "$MENU" 2>/dev/null; then
+    t_fail "rc/menu v156: o wrapper elite-daemon overlays MORREU dos Execute do mestre (a forense do dump-v155)" "$(grep -nF "$_needle_wrap" "$RC" "$MENU" | head -3)"
+else
+    t_ok "menu/rc v156: o wrapper sh -c elite-daemon overlays MORREU dos Execute do mestre inteiro (as cadeias legítimas seguem; o comentário de história narra a morte)"
+fi
+unset _needle_wrap
+if grep -q 'key="W-v"' "$RC"; then
+    t_fail "rc.xml v156: o keybind W-v MORREU com o cliphist (a tecla volta livre)" "$(grep -n 'W-v' -A1 "$RC" | head -2)"
+else
+    t_ok "rc.xml v156: o keybind W-v MORREU com o cliphist (a tecla volta livre — rc.xml, autostart, skel e verbo no mesmo fôlego)"
+fi
 # o atalho de era (o pipe do cliphist por outro seletor) NÃO volta
 file_hasnt "rc.xml F34: o pipe de era do clipboard MORREU no skel (o elite-select é a porta única do W-v)" "$RC" 'cliphist decode'
 # e o Super/Alt+F1 seguem na gaveta nativa (a regra #3: o núcleo GTK4 é o essencial)

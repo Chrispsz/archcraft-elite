@@ -152,7 +152,7 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("craft-game", "o modo de jogo MANUAL (status/on/off/toggle/menu — o ESTADO vive no elite-daemon: governor + GPU + inibidor de sono aplicados por ele no MESMO clique, o botão da barra acende pelo fio; sem daemon a queda honesta veste o sysfs direto)"),
                 ("craft-apps", "a gaveta de aplicativos com toggle (W-d abre · W-d de novo fecha — o nwg-drawer da casa com memória)"),
                 ("craft-portal-chooser", "o seletor universal da casa (o pedido do portal de tela com o botão de gravação e o modo --dmenu: stdin simples ou TSV, filtro fuzzy sem acento, setas, PageUp/PageDown, hover e clique)"),
-                ("elite-select", "o seletor em ação — power (a energia no XF86PowerOff) · clipboard (o histórico no W-v) · audio-out (a troca da saída padrão do PipeWire)"),
+                ("elite-select", "o seletor em ação — power (a energia no XF86PowerOff) · audio-out (a troca da saída padrão do PipeWire)"),
             ],
         ),
         (
@@ -160,8 +160,8 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
             vec![
                 ("craft-display", "o arranjo do monitor (apply/watch/save — a persistência dos Hz entre boots)"),
                 ("craft-rollback", "os snapshots do sistema (criar/restaurar)"),
-                ("craft-flatpak", "o CLI do Flatpak (a loja de verdade: Bazaar — o Warehouse saiu na F10; Gear Lever para os AppImages)"),
-                ("craft-appimage", "o CLI do AppImage (o gerenciador de verdade: Gear Lever)"),
+                ("craft-flatpak", "o CLI do Flatpak (instalar/remover/limpar sem terminal — a GUI mora na Loja de Aplicativos: o cachyos-packageinstaller da v156)"),
+                ("craft-appimage", "o CLI do AppImage (o registrador da casa: extrai .desktop e ícone de DENTRO do arquivo — o gerenciador GUI mora na Loja)"),
                 ("craft-lock", "travar a tela agora (W-l — o mapeamento é instantâneo, sem piscada preta)"),
                 ("craft-suspend", "o sono SEGURO: trava a tela e SÓ suspende com o lock PINTADO (a superfície mapeada antes do freeze)"),
                 ("craft-logout", "o encerrar ORDEIRO: elite-daemon, barra, dock e agentes caem em ordem ANTES do labwc --exit"),
@@ -185,7 +185,6 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("C-A-m", "o mixer de verdade (pwvucontrol)"),
                 ("W-n", "as redes (elite-abre-rede: iwgtk/iwctl)"),
                 ("W-S-b", "o bluetooth (blueman-manager)"),
-                ("W-v", "o histórico do clipboard (elite-select clipboard — o cliphist no seletor universal)"),
                 ("XF86PowerOff", "a energia no seletor universal (elite-select power: bloquear · suspender · reiniciar · desligar · encerrar sessão)"),
                 ("XF86TouchpadToggle", "o touchpad liga/desliga (o elite-touchpad segura o grab do evdev — a base híbrida dos notebooks, F35)"),
                 ("XF86WLAN", "o rádio Wi-Fi liga/desliga (o elite-daemon radio — o MESMO Powered do iwd do botão de rede da barra, F35)"),

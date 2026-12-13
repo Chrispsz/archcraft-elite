@@ -175,16 +175,15 @@ if command -v gnome-keyring-daemon >/dev/null 2>&1; then
     eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
 fi
 
-# ── 8. CLIPBOARD COM HISTÓRICO PERSISTENTE ────────────────────────────────
-#     cliphist — a receita oficial do labwc (W-v abre o histórico no
-#     seletor). A PODA síncrona antes do watcher: o DB cresceria sem
-#     limite (screenshots inteiros em base64) — milissegundos com o DB
-#     podado, estritamente antes do watcher nascer. A camada 2 (timer
-#     diário do user manager) mora no systemd de usuário.
-if command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1; then
-    cliphist wipe -older-than 720h 2>/dev/null
-    wl-paste --watch cliphist store &
-fi
+# ── 8. v156 (1.0-156) — O CLIPHIST MORREU COM O W-v (a ordem do dono no ───
+#     fechamento: qualquer resquício do clipboard-historiador sai do
+#     autostart — o watcher de área de transferência de era (o par
+#     wl-paste/cliphist da receita labwc), a poda
+#     do DB e o timer diário do user manager (cliphist-prune.*, lá no
+#     skel do systemd) no mesmo fôlego. O wl-clipboard SEGUE na casa:
+#     o wl-copy é o carriage do craft-shot e do relógio da barra (a
+#     cópia de tela e a hora no clipboard NUNCA dependeram do
+#     historiador).
 
 # ── 9. O TRIO DA SESSÃO NASCE DO USERD (F22 — o lançador único) ──────────
 #     A evidência do dump 1.0-137→141: o trio solto (elite-daemon 1051,

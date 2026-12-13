@@ -122,7 +122,7 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wireplumber libpulse playerctl swayosd brightnessctl \
         sbctl gnome-keyring inotify-tools rtkit \
-        cliphist wl-clipboard power-profiles-daemon
+        wl-clipboard power-profiles-daemon
 else
     # F16 (1.0-135) — o mesmo cinto do ramo ISO: sbctl + gnome-keyring no
     # belt (E75.1 — o makepkg da dose no container de build resolve o
@@ -138,7 +138,7 @@ else
         resources firefox papirus-icon-theme pacman-contrib qrencode scdoc \
         wayland wayland-protocols libxkbcommon wlopm polkit blueman \
         wireplumber libpulse playerctl swayosd brightnessctl \
-        sbctl gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon
+        sbctl gnome-keyring inotify-tools rtkit wl-clipboard power-profiles-daemon
 fi
 
 say "Importando chave CachyOS (ambiente de build)"
@@ -4519,11 +4519,13 @@ license=(GPL3)
 #      recorder no clique de Gravar Tela/Gravar Janela — o bin AUSENTE é o
 #      botão morto em silêncio nos rigs; o pacote entra no packages.add da
 #      ISO e AQUI na dose — a MESMA transação de sempre entrega o motor).
-# F34 (1.0-154) — O CLIPHIST E O WL-CLIPBOARD SÃO DEPENDÊNCIAS DURAS (a lei
-# E75.1 na frente 34: o elite-select clipboard corre `cliphist list |
-# craft-portal-chooser --dmenu | cliphist decode | wl-copy` no W-v —
-# sem o par o atalho nascia MORTO em silêncio nos rigs; o depends= os
-# entrega NA MESMA transação da dose, a via canônica de sempre).
+# F34 (1.0-154) → v156 — O CLIPHIST MORRE, O WL-CLIPBOARD FICA (a ordem do
+#      dono no fechamento da v156: o historiador do clipboard aposenta
+#      inteiro — o W-v, o verbo elite-select clipboard e o watcher do
+#      autostart no mesmo fôlego; o wl-clipboard SEGUE depends= duro
+#      (o wl-copy é o carriage do craft-shot e do relógio da barra).
+#      A história viva: o F34 vestiu o par, o F35 fechou o cinto — a
+#      v156 encolhe o par ao membro que a casa ainda invoca.
 # F35 (1.0-155) — O GRAVADOR VIRA OPTDEPENDS e o CINTO FECHA O PAR (a lei
 #      E75.1 tem DOIS lados: o depends= pede, o belt veste o ambiente — o
 #      F34 vestiu cliphist/wl-clipboard no depends= SEM o belt e a run
@@ -4535,7 +4537,7 @@ license=(GPL3)
 #      Gravar quando o bin está no PATH. O power-profiles-daemon entra
 #      como depends= (o notebook hígido da base híbrida — a unit só
 #      acorda no chassi portátil; no desktop o EPP da casa manda).
-depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit cliphist wl-clipboard power-profiles-daemon)
+depends=(bash wayland wlopm xorg-xhost xorg-xauth blueman fastfetch   btrfs-assistant iwd xarchiver thunar-archive-plugin unzip unrar tar xz zstd gzip bzip2 ffmpegthumbnailer resources firefox papirus-icon-theme pacman-contrib wireplumber libpulse playerctl swayosd brightnessctl sbctl gamemode gnome-keyring inotify-tools rtkit wl-clipboard power-profiles-daemon)
 # F35 (1.0-155) — OS OPCIONAIS DA CASA: o gravador é o motor do botão
 # Gravar do portal de tela (sem ele o seletor segue vivo — só os botões
 # nascem) e o evtest é o grab do XF86TouchpadToggle (o elite-touchpad
