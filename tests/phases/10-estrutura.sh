@@ -150,5 +150,57 @@ else
 fi
 unset -f _modo_index
 
+# ── v159 (Fase 0) — A AUDITORIA VIVA: o mapa de referências vira juiz ──
+#     (a varredura estática da Fase 0 da v159 provou a árvore LIMPA: 58
+#     bins no airootfs, TODOS com chamador ativo; 45 PNGs do tema GRUB,
+#     TODOS consumidos pelos wildcards do theme.txt — as auditorias das
+#     releases anteriores fizeram o ofício. O juiz agora é CONTRATO: um
+#     bin órfão ou um asset morto nunca mais pousa na árvore em silêncio)
+_orfaos_bins=""
+while IFS= read -r _ab; do
+    _abn="$(basename "$_ab")"
+    # o chamador: o nome referenciado em QUALQUER arquivo do repo fora o
+    # próprio bin (rc.xml, autostart, units, crates, porteira, docs — o
+    # corpus inteiro; git grep é o índice de sempre)
+    if ! git grep -I -l -F -- "$_abn" -- . >"$WORK/.aud-grep" 2>/dev/null \
+       || ! grep -qF -vx "$_ab" "$WORK/.aud-grep" 2>/dev/null; then
+        _orfaos_bins="$_orfaos_bins $_abn"
+    fi
+done < <(git ls-files 'elite/airootfs/usr/local/bin/*')
+if [ -z "$_orfaos_bins" ]; then
+    t_ok "auditoria viva v159: ZERO bins órfãos no airootfs (todo bin da casa tem chamador no repo — o mapa de referências é contrato)"
+else
+    t_fail "auditoria viva v159: zero bins órfãos" "sem chamador:$_orfaos_bins"
+fi
+unset _ab _abn _orfaos_bins
+
+# os ASSETS do tema GRUB: TODO png da raiz do tema é consumido — pelo
+# nome (background.png no desktop-image) OU por UM dos wildcards do
+# theme.txt (menu_box_*, selection_*, item_*, progress_bar_*,
+# progress_highlight_* — os 9-slices de prefixo multi-nível); os PNGs de
+# icons/ são os ÍCONES DE CLASSE do gfxmenu (consumidos por CONVENÇÃO do
+# diretório: arch/linux/windows/uefi/… mapeiam as classes do GRUB) —
+# asset morto nunca entra na raiz do tema em silêncio
+_tema_dir="grub-theme/archcraft-elite"
+_orfaos_png=""
+while IFS= read -r _ap; do
+    _apn="$(basename "$_ap")"
+    [ "$_apn" = "background.png" ] && continue
+    _ap_casa=0
+    while IFS= read -r _aw; do
+        _awp="${_aw%%\**}"   # "menu_box_*.png" → "menu_box_"
+        case "$_apn" in
+            "$_awp"*) _ap_casa=1; break ;;
+        esac
+    done < <(grep -oE '"[a-z_]+_\*\.png"' "$_tema_dir/theme.txt" | tr -d '"' | sort -u)
+    [ "$_ap_casa" = 1 ] || _orfaos_png="$_orfaos_png $_apn"
+done < <(git ls-files "$_tema_dir/*.png" | grep -v '/icons/')
+if [ -z "$_orfaos_png" ]; then
+    t_ok "auditoria viva v159: ZERO PNGs órfãos no tema GRUB (todo 9-slice é consumido pelo theme.txt; os de icons/ são as classes do gfxmenu)"
+else
+    t_fail "auditoria viva v159: zero PNGs órfãos no tema GRUB" "sem estilo:$_orfaos_png"
+fi
+unset _ap _apn _ap_casa _aw _awp _orfaos_png _tema_dir
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase10.txt"
 exit 0
