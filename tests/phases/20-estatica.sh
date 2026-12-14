@@ -775,11 +775,19 @@ file_hasnt "bar F29-R1: o tooltip de era 'só o rádio' MORREU (o direito é do 
 
 # (R2) O TETO DE ARQUIVOS ABERTOS: o drop-in no system E no user (a cura
 # dos segfaults Discord/steamwebhelper/Firefox do ulimit 2048)
-file_has "nofile F29-R2: o DefaultLimitNOFILE=65536:2097152 no gerenciador de SISTEMA" "elite/airootfs/etc/systemd/system.conf.d/50-elite-nofile.conf" 'DefaultLimitNOFILE=65536:2097152'
-file_has "nofile F29-R2: o drop-in no gerenciador de USUÁRIO (a sessão do dono)" "elite/airootfs/etc/systemd/user.conf.d/50-elite-nofile.conf" 'DefaultLimitNOFILE=65536:2097152'
-file_has "nofile F29-R2: o belt no pacote (a migração entrega aos rigs absent-only)" "elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf" 'DefaultLimitNOFILE=65536:2097152'
+# v160 (Commit 3) — O TETO SOBE PARA A ERA EAC: soft 65536 → 1048576 (o
+# piso do esync é 524288; o alvo da casa é 1048576 — o MESMO número do
+# max_map_count, um número só para a era do jogo)
+file_has "nofile v160: o DefaultLimitNOFILE=1048576:2097152 no gerenciador de SISTEMA" "elite/airootfs/etc/systemd/system.conf.d/50-elite-nofile.conf" 'DefaultLimitNOFILE=1048576:2097152'
+file_has "nofile v160: o drop-in no gerenciador de USUÁRIO (a sessão do dono)" "elite/airootfs/etc/systemd/user.conf.d/50-elite-nofile.conf" 'DefaultLimitNOFILE=1048576:2097152'
+file_has "nofile v160: o belt no pacote (a migração entrega aos rigs — e o posup reconcilia o VALOR no carimbo velho)" "elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf" 'DefaultLimitNOFILE=1048576:2097152'
+file_hasnt "nofile v160: o valor de era 65536:2097152 MORREU no drop-in de sistema" "elite/airootfs/etc/systemd/system.conf.d/50-elite-nofile.conf" '65536:2097152'
+file_hasnt "nofile v160: o valor de era 65536:2097152 MORREU no drop-in de usuário" "elite/airootfs/etc/systemd/user.conf.d/50-elite-nofile.conf" '65536:2097152'
+file_hasnt "nofile v160: o valor de era 65536:2097152 MORREU no belt do pacote" "elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf" '65536:2097152'
 file_has "build F29-R2: o belt do nofile viaja no depends do pacote (install limits)" ".ci/build.sh" 'MOLDE[limits_install]'
 file_has "dose F29-R2: a migração veste o nofile nos DOIS gerenciadores absent-only" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/etc/systemd/user.conf.d/50-elite-nofile.conf'
+file_has "dose v160: o posup reconcilia o VALOR — o carimbo VELHO da casa (65536:2097152 + cabeçalho F29) sobe para a era EAC" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'DefaultLimitNOFILE=65536:2097152'
+file_has "dose v160: o arquivo do dono que diverge fica INTOCADO com voz no papel" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'diverge do carimbo da casa'
 
 # (R3) O SMU DA RDNA3: o MODE1 do dump era o reset de SUSPEND (o kernel
 # acena 'OOM killer disabled'); a mitigação é o ECO — o write idempotente
@@ -4509,6 +4517,60 @@ file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado,
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
 file_line_exact "build v159: o carimbo do elite-system é 159 (lei E41 — o pkgrel da dose)" ".ci/build.sh" 'pkgrel=159'
 unset DUMP157
+
+# ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
+#     da ISO e o domínio gaming/EAC do juiz (as camadas de config com a
+#     dose reconciliando — os pacotes fluem pelo canal)
+
+# (1) A CAMADA DE SESSÃO — o environment.d que TODO processo do usuário
+# herda (os launchers nativos nascem vestidos; o mapa de camadas narra
+# cada peça na casa dela — um dono por chave)
+file_exists "envd v160: a camada de sessão do gaming nasce no airootfs" "$AIROOTFS/etc/environment.d/10-elite-gaming.conf"
+file_has "envd v160: o WINEDEBUG=-all (o padrão da comunidade — o spam de debug do wine nativo calado)" "$AIROOTFS/etc/environment.d/10-elite-gaming.conf" 'WINEDEBUG=-all'
+file_has "envd v160: o mapa de camadas narra o flatpak com honestidade (o runtime dele é dele — o kernel/device/limites é a parte flatpak-proof)" "$AIROOTFS/etc/environment.d/10-elite-gaming.conf" 'O FLATPAK empacota o runtime DELE'
+file_has "envd v160: as chaves Proton/SDL seguem na casa delas (o environment do labwc — um dono por chave)" "$AIROOTFS/etc/environment.d/10-elite-gaming.conf" 'NÃO duplicadas aqui'
+
+# (2) O FLIP LIB32 DA ISO — os MESMOS nomes do graft por vendor da casa
+# (elite-tune --firstboot/interativo: AMD e Intel instalam exatamente
+# estes; zero nome inventado — a lista errada quebra a build de CI)
+file_line_exact "packages v160: o lib32-mesa embarca (o flip da era EAC — o MESMO nome do graft elite-tune)" "elite/packages.add" 'lib32-mesa'
+file_line_exact "packages v160: o ICD 32-bit da Radeon embarca (radeon_icd.i686.json na ISO)" "elite/packages.add" 'lib32-vulkan-radeon'
+file_line_exact "packages v160: o ICD 32-bit da Intel embarca (intel_icd.i686.json na ISO)" "elite/packages.add" 'lib32-vulkan-intel'
+file_has "packages v160: o comentário narra o TLS/NSS com honestidade (não mora em lista NENHUMA da casa — Steam/Flatpak empacotam o runtime deles)" "elite/packages.add" 'não nasce aqui por invenção'
+file_has "tune v160: o changelog narra o flip (a ISO deixa de ser 64-bit-pura SÓ na camada de jogo)" "elite/airootfs/usr/local/bin/elite-tune" 'SÓ na camada de jogo'
+
+# (3) O MOLDE E A DOSE — o par install/rm do environment.d no pacote e o
+# cinto F29-b3 re-afirmando as camadas de config no rig
+file_has "build v160: o MOLDE envd_install entrega o /etc/environment.d no pacote" ".ci/build.sh" 'MOLDE[envd_install]'
+file_has "build v160: o envd_rm da ADOÇÃO ceifa o environment.d de era sem dono" ".ci/build.sh" 'MOLDE[envd_rm]'
+file_has "build v160: o staging do environment.d no belt (files/etc/environment.d)" ".ci/build.sh" '/tmp/elite-src/elite-system/files/etc/environment.d/10-elite-gaming.conf'
+file_has "build v160: a marca @envd_install@ na lista do package() do molde" ".ci/build.sh" '@limits_install@@envd_install@@logind_install@'
+file_has "build v160: a marca @envd_rm@ na ADOÇÃO pre_install do molde" ".ci/build.sh" '@limits_rm@@envd_rm@@logind_rm@'
+file_has "dose v160: o bloco F29-b3 re-afirma as camadas de config do gaming (o cinto da dose)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'F29-b3'
+file_has "dose v160: o environment.d ausente veste pela dose (o MESTRE é o pacote)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/etc/environment.d/10-elite-gaming.conf'
+file_has "dose v160: o cinto do sysctl carrega as DUAS chaves quando o mestre falta (max_map_count + userns_clone)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'kernel.unprivileged_userns_clone = 1'
+file_has "dose v160: o cinto do ntsync carrega o par módulo + regra 0666 (o device da era EAC)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'KERNEL=="ntsync", MODE="0666"'
+
+# (4) O DOMÍNIO GAMING/EAC DO JUIZ — os campos do retrato e os réus da
+# camada quebrada (Secure Boot × Lockdown em campos SEPARADOS: o
+# conflation do coolercontrold morre na porta)
+file_has "audit v160: o domínio gaming/EAC nasce no juiz (a sonda das camadas da era)" "crates/craft-tools/src/audit.rs" 'pub fn gaming_eac'
+file_has "audit v160: o byte da efivar SecureBoot (4 de atributos + o valor — o MESMO juízo do doctor)" "crates/craft-tools/src/audit.rs" 'pub fn byte_efivar_secureboot'
+file_has "audit v160: o modo ativo do lockdown lê o token ENTRE COLCHETES do /sys/kernel/security/lockdown" "crates/craft-tools/src/audit.rs" 'pub fn modo_lockdown'
+file_has "audit v160: o par soft/hard do /proc/self/limits no parser puro do juiz" "crates/craft-tools/src/audit.rs" 'pub fn parse_nofile_limits'
+file_has "audit v160: o max_map_count contra o alvo da casa (1_048_576 — UE5/Proton/EAC sem ENOMEM)" "crates/craft-tools/src/audit.rs" 'n >= 1_048_576'
+file_has "audit v160: o ntsync julga o MODO 0666 (a regra 60-ntsync.rules da casa)" "crates/craft-tools/src/audit.rs" 'modo == 0o666'
+file_has "audit v160: o piso do esync 524288 no juízo do nofile (o réu do soft baixo)" "crates/craft-tools/src/audit.rs" 'soft < 524_288'
+file_has "audit v160: o conflation do coolercontrold citado no domínio (a sonda Super-I/O morta pelo [integrity], NÃO pelo Secure Boot)" "crates/craft-tools/src/audit.rs" 'o conflation do coolercontrol morre na'
+file_has "audit v160: o legacy BIOS é DESCONHECIDO, nunca 'desligado' (o falso positivo que não existe)" "crates/craft-tools/src/audit.rs" 'legacy BIOS (desconhecido'
+file_has "audit v160: o verbo gaming-eac no CLI do juiz (o rig pericia com '/')" "crates/craft-tools/src/bin/craft-audit.rs" '"gaming-eac" => cmd_gaming_eac(&resto),'
+file_has "audit v160: o teste do rig de mentira no domínio (o juiz é std-only testável)" "crates/craft-tools/src/audit.rs" 'fn v160_o_dominio_gaming_eac_retrata_as_camadas_e_acusa_os_reus'
+
+# (5) A DOC — a subseção Secure Boot × Kernel Lockdown do §5 (dois bichos
+# diferentes; o caso coolercontrol como estudo)
+file_has "doc v160: a subseção Secure Boot × Kernel Lockdown nasce no §5 (dois bichos diferentes)" "docs/SECUREBOOT-GAMING.md" '### Secure Boot × Kernel Lockdown'
+file_has "doc v160: o caso coolercontrol citado como estudo (a sonda Super-I/O bloqueada pelo [integrity])" "docs/SECUREBOOT-GAMING.md" 'bloqueada pelo LSM `[integrity]`'
+file_has "doc v160: o juiz gaming-eac apontado na doc (a porta do retrato)" "docs/SECUREBOOT-GAMING.md" 'craft-audit gaming-eac /'
 
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

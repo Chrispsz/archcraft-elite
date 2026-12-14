@@ -48,7 +48,11 @@
 #          (on-demand, o que o mecanismo de cgroup tentava fazer pior).
 #        · lib32 da ISO virou ON-DEMAND: este modo (--firstboot/graft)
 #          segue recolocando o stack do vendor (mesmos comandos de
-#          sempre) — a ISO nasce 64-bit puro.
+#          sempre) — a ISO nasce 64-bit puro. v160: o flip da era EAC
+#          devolve à fábrica o stack 32-bit de GRÁFICOS (lib32-mesa +
+#          ICDs i686 no packages.add); o graft segue IDEMPOTENTE
+#          (--needed) e continua dono do NVIDIA 32-bit e dos rigs de
+#          era — a ISO deixa de ser 64-bit-pura SÓ na camada de jogo.
 #
 #  v4.6: · v1.1 MEGA PROMPT — a ISO embarca o nvidia-open-dkms PRÉ-COMPILADO
 #          contra o kernel BORE (E11): no rig NVIDIA o firstboot DETECTA os

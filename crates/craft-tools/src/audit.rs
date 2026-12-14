@@ -1241,6 +1241,273 @@ fn campo(texto: &str, chave: &str) -> Option<String> {
     None
 }
 
+// ── v160 (Commit 3) — O DOMÍNIO GAMING/EAC (a era out-of-the-box) ─────────
+// A sonda de TODAS as camadas da era EAC Linux v2: kernel, device, sysctl,
+// limites, escalonador, runtimes 32/64, Secure Boot e Kernel Lockdown. A
+// LEI DO INFORMATIVO é a do doctor de sempre: Secure Boot desligado NÃO é
+// doença (é escolha do boot), o kernel BORE no lugar do EAC não é doença
+// (bootar pela entrada EAC é a escolha do momento de jogar), o scx-lavd
+// ausente não é doença (o BORE do kernel é o travesseiro da casa) — RÉU é
+// só a camada QUEBRADA: ntsync ausente/fechado, max_map_count baixo, o
+// soft do nofile abaixo do piso do esync, o loader 64-bit do Vulkan morto.
+//
+// O FALSO POSITIVO QUE ESTE DOMÍNIO MATA: o rig dump fotografou o
+// coolercontrold chamando o lockdown LSM de "SecureBoot" — a sonda
+// Super-I/O dele é bloqueada pelo LSM [integrity], NÃO pelo Secure Boot
+// do firmware; os DOIS fatos moram em campos SEPARADOS aqui (a efivar
+// SecureBoot-* é FIRMWARE; /sys/kernel/security/lockdown é o LSM do
+// KERNEL — bichos diferentes, o conflation do coolercontrol morre na
+// porta). E o legado BIOS sem efivarfs é "desconhecido", NUNCA
+// "desligado" (o falso positivo que a casa não comete).
+
+/// O BYTE DE VALOR da efivar SecureBoot-* (o payload = 4 bytes de
+/// atributos + o valor — o MESMO juízo do doctor da casa): Some(1)
+/// ligado, Some(0) desligado, None = payload curto demais para julgar.
+pub fn byte_efivar_secureboot(bytes: &[u8]) -> Option<u8> {
+    match bytes {
+        [_, _, _, _, v, ..] => Some(*v),
+        _ => None,
+    }
+}
+
+/// O MODO ATIVO do lockdown LSM: o /sys/kernel/security/lockdown lista os
+/// modos com o ATIVO entre colchetes ("none [integrity] confidentiality");
+/// sem colchete (ou "none" ativo) = sem lockdown.
+pub fn modo_lockdown(texto: &str) -> &str {
+    let Some(abertura) = texto.find('[') else {
+        return "none";
+    };
+    let resto = &texto[abertura + 1..];
+    match resto.find(']') {
+        Some(fim) => resto[..fim].trim(),
+        None => "none",
+    }
+}
+
+/// O PAR soft/hard do "Max open files" do /proc/self/limits (o processo do
+/// audit lê os limites DELE MESMO — o reflexo do DefaultLimitNOFILE da
+/// casa no filho do userd; "unlimited" não é número: None, sem chute).
+pub fn parse_nofile_limits(texto: &str) -> Option<(u64, u64)> {
+    for ln in texto.lines() {
+        if ln.starts_with("Max open files") {
+            let campos: Vec<&str> = ln.split_whitespace().collect();
+            if campos.len() >= 3 {
+                let soft = campos[1].parse::<u64>().ok()?;
+                let hard = campos[2].parse::<u64>().ok()?;
+                return Some((soft, hard));
+            }
+        }
+    }
+    None
+}
+
+/// v160 — A SONDA DO DOMÍNIO GAMING/EAC: lê as camadas sob `raiz` (o rig
+/// vivo pericia com "/"; o teste de unidade alimenta a árvore de mentira)
+/// e devolve (campos, réus) — os CAMPOS são o retrato (cada linha
+/// "fato: valor"), os RÉUS são as camadas quebradas. Zero fork: só
+/// leitura de /proc, /sys, /dev e /usr (a gramática do doctor).
+pub fn gaming_eac(raiz: &Path) -> (Vec<String>, Vec<String>) {
+    let mut campos: Vec<String> = Vec::new();
+    let mut reus: Vec<String> = Vec::new();
+
+    // KERNEL: o release de /proc/version (o 3º campo da linha — "7.3.8-1-
+    // cachyos-eac"); o EAC vivo é NOTÍCIA boa, o BORE é a escolha de sempre
+    // (bootar pela entrada EAC é o momento de jogar — nunca réu)
+    let versao = std::fs::read_to_string(raiz.join("proc/version")).unwrap_or_default();
+    let release = versao.split_whitespace().nth(2).unwrap_or("n/d").to_string();
+    if release.contains("cachyos-eac") {
+        campos.push(format!(
+            "kernel: {release} (o kernel EAC da casa vivo — Fortnite/EAC pronto)"
+        ));
+    } else if release.contains("cachyos") {
+        campos.push(format!(
+            "kernel: {release} (o kernel EAC não é o vivo — boot pela entrada EAC é a escolha do momento de jogar)"
+        ));
+    } else {
+        campos.push(format!("kernel: {release}"));
+    }
+
+    // DEVICE: /dev/ntsync existe E é 0666 (a regra 60-ntsync.rules da casa;
+    // o Proton fala com o device DIRETO — fechado é privilégio de root)
+    match std::fs::metadata(raiz.join("dev/ntsync")) {
+        Ok(md) => {
+            use std::os::unix::fs::MetadataExt;
+            let modo = md.mode() & 0o777;
+            if modo == 0o666 {
+                campos.push(
+                    "ntsync: /dev/ntsync vivo, modo 0666 (a regra da casa — o Proton lê o device direto)"
+                        .to_string(),
+                );
+            } else {
+                reus.push(format!(
+                    "ntsync: /dev/ntsync presente com modo 0{modo:o} (a regra 60-ntsync.rules pede 0666 — udevadm control --reload && udevadm trigger)"
+                ));
+            }
+        }
+        Err(_) => {
+            reus.push(
+                "ntsync: /dev/ntsync ausente (o módulo sobe pelo elite-ntsync.conf; o Proton da casa espera o device — PROTON_USE_NTSYNC)"
+                    .to_string(),
+            );
+        }
+    }
+
+    // SYSCTL: vm.max_map_count >= 1048576 (o alvo das referências EAC —
+    // UE5/Proton reservam milhares de mapeamentos por processo)
+    match std::fs::read_to_string(raiz.join("proc/sys/vm/max_map_count"))
+        .ok()
+        .and_then(|t| t.trim().parse::<u64>().ok())
+    {
+        Some(n) if n >= 1_048_576 => {
+            campos.push(format!(
+                "max_map_count: {n} (o alvo 1048576 da casa — UE5/Proton/EAC sem ENOMEM)"
+            ));
+        }
+        Some(n) => {
+            reus.push(format!(
+                "max_map_count: {n} < 1048576 (o 99-elite-gaming.conf veste 1048576 — o jogo cai com ENOMEM no meio da partida)"
+            ));
+        }
+        None => campos.push("max_map_count: n/d (/proc/sys/vm/max_map_count ilegível)".to_string()),
+    }
+
+    // LIMITES: o soft/hard do nofile DO PRÓPRIO PROCESSO (o reflexo do
+    // 50-elite-nofile.conf da casa; réu só abaixo do PISO do esync 524288)
+    match std::fs::read_to_string(raiz.join("proc/self/limits"))
+        .ok()
+        .and_then(|t| parse_nofile_limits(&t))
+    {
+        Some((soft, hard)) => {
+            campos.push(format!(
+                "ulimit -n: soft {soft} · hard {hard} (o teto da casa 1048576:2097152 veste no login — a sessão corrente segue com o que nasceu)"
+            ));
+            if soft < 524_288 {
+                reus.push(format!(
+                    "ulimit -n: soft {soft} < 524288 (o piso do esync — o drop-in 50-elite-nofile.conf veste nos gerenciadores; o próximo login nasce com o teto)"
+                ));
+            }
+        }
+        None => campos.push("ulimit -n: n/d (o /proc/self/limits não abriu)".to_string()),
+    }
+
+    // ESCALONADOR: o scx-lavd da casa — a prova viva é o processo no /proc;
+    // /sys/kernel/sched_ext é a ConditionPathExists da unit (kernel sem
+    // sched_ext = unit PULADA, o BORE segue — o travesseiro, nunca réu)
+    let sched_ext = raiz.join("sys/kernel/sched_ext").exists();
+    let scx_vivo = std::fs::read_dir(raiz.join("proc"))
+        .map(|d| {
+            d.flatten().any(|e| {
+                let nome = e.file_name().to_string_lossy().into_owned();
+                if !nome.chars().all(|c| c.is_ascii_digit()) {
+                    return false;
+                }
+                std::fs::read_to_string(e.path().join("comm"))
+                    .map(|c| c.trim() == "scx_lavd")
+                    .unwrap_or(false)
+            })
+        })
+        .unwrap_or(false);
+    if scx_vivo {
+        campos.push(
+            "scx-lavd: o processo vivo no /proc (o escalonador latência-first da casa)".to_string(),
+        );
+    } else if sched_ext {
+        campos.push(
+            "scx-lavd: o kernel tem sched_ext mas o processo não vive (a unit ConditionPathExists pula sem o diretório — o BORE do kernel segue)"
+                .to_string(),
+        );
+    } else {
+        campos.push(
+            "scx-lavd: /sys/kernel/sched_ext ausente (o kernel não fala sched_ext — o BORE do kernel é o chão da casa)"
+                .to_string(),
+        );
+    }
+
+    // RUNTIMES 32/64: os loaders do Vulkan e os ICDs do vendor (a ISO v160
+    // carrega o par 64+32; rigs de era vestem on-demand pelo elite-tune)
+    let loader64 = raiz.join("usr/lib/libvulkan.so.1").exists();
+    let loader32 = raiz.join("usr/lib32/libvulkan.so.1").exists();
+    let mut icds: Vec<String> = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(raiz.join("usr/share/vulkan/icd.d")) {
+        for e in rd.flatten() {
+            let nome = e.file_name().to_string_lossy().into_owned();
+            if let Some(base) = nome.strip_suffix(".json") {
+                icds.push(base.to_string());
+            }
+        }
+    }
+    icds.sort();
+    if loader64 {
+        let l32 = if loader32 {
+            "✓".to_string()
+        } else {
+            "ausente (o lib32-vulkan-icd-loader da ISO — rigs de era vestem pelo elite-tune)"
+                .to_string()
+        };
+        let lista = if icds.is_empty() {
+            "NENHUM em /usr/share/vulkan/icd.d/ (instale o driver do vendor: sudo elite-drivers --apply)".to_string()
+        } else {
+            icds.join(", ")
+        };
+        campos.push(format!("vulkan: loader 64-bit ✓ · loader 32-bit {l32} · ICDs: {lista}"));
+    } else {
+        reus.push(
+            "vulkan: o loader 64-bit ausente em /usr/lib/libvulkan.so.1 (o pacote vulkan-icd-loader da dose veste — TODO Vulkan morre sem o loader)"
+                .to_string(),
+        );
+    }
+
+    // SECURE BOOT: a efivar do FIRMWARE (byte 4 do payload — os 4 primeiros
+    // são os atributos); o diretório ausente inteiro é LEGACY BIOS:
+    // "desconhecido", NUNCA "desligado" (o falso positivo que não existe)
+    let mut sb = "Secure Boot: desconhecido (UEFI sem a efivar SecureBoot-* acessível)".to_string();
+    if raiz.join("sys/firmware/efi/efivars").exists() {
+        if let Ok(rd) = std::fs::read_dir(raiz.join("sys/firmware/efi/efivars")) {
+            for e in rd.flatten() {
+                if !e.file_name().to_string_lossy().starts_with("SecureBoot-") {
+                    continue;
+                }
+                if let Ok(b) = std::fs::read(e.path()) {
+                    sb = match byte_efivar_secureboot(&b) {
+                        Some(1) => {
+                            "Secure Boot: ligado (a cadeia do firmware verifica kernel/bootloader)"
+                                .to_string()
+                        }
+                        Some(0) => {
+                            "Secure Boot: desligado (escolha do boot — o guiado veste: elite-tune --secureboot)"
+                                .to_string()
+                        }
+                        _ => "Secure Boot: desconhecido (a efivar abriu sem payload legível)".to_string(),
+                    };
+                    break;
+                }
+            }
+        }
+    } else {
+        sb = "Secure Boot: legacy BIOS (desconhecido — o efivarfs não existe neste boot)".to_string();
+    }
+    campos.push(sb);
+
+    // KERNEL LOCKDOWN: o LSM do KERNEL — o campo SEPARADO que mata o
+    // conflation do coolercontrol (a sonda Super-I/O dele morre no
+    // [integrity], não na cadeia do firmware — bichos diferentes)
+    let lock = std::fs::read_to_string(raiz.join("sys/kernel/security/lockdown"))
+        .map(|t| match modo_lockdown(&t) {
+            "none" => {
+                "Kernel Lockdown: none (o LSM sem modo ativo — o kmem do root segue aberto)".to_string()
+            }
+            modo => format!(
+                "Kernel Lockdown: {modo} (o LSM ativo — módulo não assinado e kmem do root vedados; a sonda Super-I/O do coolercontrold morre no [integrity]: NÃO é Secure Boot)"
+            ),
+        })
+        .unwrap_or_else(|_| {
+            "Kernel Lockdown: sem o arquivo (o kernel não expõe o LSM — sem lockdown)".to_string()
+        });
+    campos.push(lock);
+
+    (campos, reus)
+}
+
 // ── o molde dos testes do núcleo (a lei do degrau: std-only) ─────────────
 
 #[cfg(test)]
@@ -1614,5 +1881,79 @@ mod tests {
         );
         assert_eq!(primeiro_binario_desktop("sudo /usr/local/bin/x"), Some("/usr/local/bin/x".into()));
         assert_eq!(primeiro_binario_desktop("env A=1"), None, "só atribuições");
+    }
+
+    // ── v160 (Commit 3) — o domínio gaming/EAC (o rig de mentira) ──
+
+    #[test]
+    fn v160_o_dominio_gaming_eac_retrata_as_camadas_e_acusa_os_reus() {
+        let dir = std::env::temp_dir().join(format!("elite-gaming-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        // o rig SADIO de mentira: kernel EAC vivo, ntsync 0666, max_map no
+        // alvo, teto de fds da casa, scx_lavd no /proc, loaders 64+32, ICDs
+        // dos dois vendors, Secure Boot ligado e lockdown em [integrity]
+        for d in [
+            "proc/sys/vm", "proc/self", "proc/42", "dev", "sys/kernel/security",
+            "sys/firmware/efi/efivars", "usr/lib", "usr/lib32", "usr/share/vulkan/icd.d",
+        ] {
+            std::fs::create_dir_all(dir.join(d)).unwrap();
+        }
+        std::fs::write(dir.join("proc/version"), "Linux version 7.3.8-1-cachyos-eac (root@archcraft) #1 SMP PREEMPT_DYNAMIC\n").unwrap();
+        std::fs::write(dir.join("proc/42/comm"), "scx_lavd\n").unwrap();
+        std::fs::write(dir.join("proc/sys/vm/max_map_count"), "1048576\n").unwrap();
+        std::fs::write(dir.join("proc/self/limits"), "Limit                     Soft Limit           Hard Limit           Units\nMax open files            1048576              2097152              files\n").unwrap();
+        std::fs::write(dir.join("dev/ntsync"), b"nt").unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(dir.join("dev/ntsync"), std::fs::Permissions::from_mode(0o666)).unwrap();
+        std::fs::write(dir.join("sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"), [0x07u8, 0, 0, 0, 1]).unwrap();
+        std::fs::write(dir.join("sys/kernel/security/lockdown"), "none [integrity] confidentiality\n").unwrap();
+        std::fs::write(dir.join("usr/lib/libvulkan.so.1"), b"").unwrap();
+        std::fs::write(dir.join("usr/lib32/libvulkan.so.1"), b"").unwrap();
+        std::fs::write(dir.join("usr/share/vulkan/icd.d/radeon_icd.x86_64.json"), "{}").unwrap();
+        std::fs::write(dir.join("usr/share/vulkan/icd.d/radeon_icd.i686.json"), "{}").unwrap();
+        let (campos, reus) = gaming_eac(&dir);
+        assert!(reus.is_empty(), "o rig sadio não tem réu: {reus:?}");
+        assert!(campos.iter().any(|c| c.contains("7.3.8-1-cachyos-eac")), "o release no papel: {campos:?}");
+        assert!(campos.iter().any(|c| c.contains("modo 0666")), "o modo do ntsync: {campos:?}");
+        assert!(campos.iter().any(|c| c.contains("max_map_count: 1048576")), "o alvo: {campos:?}");
+        assert!(campos.iter().any(|c| c.contains("soft 1048576 · hard 2097152")), "o teto de fds: {campos:?}");
+        assert!(campos.iter().any(|c| c.contains("scx-lavd: o processo vivo")), "o escalonador: {campos:?}");
+        assert!(campos.iter().any(|c| c.contains("loader 32-bit ✓ · ICDs: radeon_icd.i686")), "os runtimes: {campos:?}");
+        assert!(campos.iter().any(|c| c.contains("Secure Boot: ligado")), "a efivar lida: {campos:?}");
+        assert!(campos.iter().any(|c| c.contains("Kernel Lockdown: integrity")), "o lockdown É CAMPO SEPARADO: {campos:?}");
+        // os RÉUS de verdade: ntsync fechado, max_map baixo, soft abaixo do
+        // piso do esync (as camadas QUEBRADAS da era EAC)
+        std::fs::set_permissions(dir.join("dev/ntsync"), std::fs::Permissions::from_mode(0o600)).unwrap();
+        std::fs::write(dir.join("proc/sys/vm/max_map_count"), "65530\n").unwrap();
+        std::fs::write(dir.join("proc/self/limits"), "Max open files            1024                 524288              files\n").unwrap();
+        let (_, reus) = gaming_eac(&dir);
+        assert!(reus.iter().any(|r| r.contains("modo 0600")), "o ntsync fechado: {reus:?}");
+        assert!(reus.iter().any(|r| r.contains("65530 < 1048576")), "o max_map baixo: {reus:?}");
+        assert!(reus.iter().any(|r| r.contains("soft 1024 < 524288")), "o piso do esync: {reus:?}");
+        // o LEGACY BIOS: sem efivars é DESCONHECIDO — nunca "desligado"
+        let _ = std::fs::remove_dir_all(dir.join("sys/firmware/efi"));
+        let (campos, _) = gaming_eac(&dir);
+        assert!(campos.iter().any(|c| c.contains("legacy BIOS (desconhecido")), "sem efivarfs o veredito admite: {campos:?}");
+        assert!(!campos.iter().any(|c| c.contains("Secure Boot: desligado")), "o falso positivo não existe: {campos:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn v160_os_parseres_do_dominio_gaming_eac() {
+        // o byte da efivar SecureBoot (4 de atributos + o valor — o MESMO
+        // juízo do doctor)
+        assert_eq!(byte_efivar_secureboot(&[0x07, 0, 0, 0, 1]), Some(1));
+        assert_eq!(byte_efivar_secureboot(&[0x07, 0, 0, 0, 0]), Some(0));
+        assert_eq!(byte_efivar_secureboot(&[0x07, 0, 0, 0, 1, 0xAA]), Some(1));
+        assert_eq!(byte_efivar_secureboot(&[0x07, 0, 0]), None);
+        // o modo ativo do lockdown (o token ENTRE COLCHETES)
+        assert_eq!(modo_lockdown("none [integrity] confidentiality"), "integrity");
+        assert_eq!(modo_lockdown("none [confidentiality]"), "confidentiality");
+        assert_eq!(modo_lockdown("[none] integrity confidentiality"), "none");
+        assert_eq!(modo_lockdown("sem colchetes nenhum"), "none");
+        // o par soft/hard do nofile (o "unlimited" não é número: sem chute)
+        assert_eq!(parse_nofile_limits("Max open files            1048576              2097152              files"), Some((1048576, 2097152)));
+        assert_eq!(parse_nofile_limits("Max open files            unlimited            unlimited            files"), None);
+        assert_eq!(parse_nofile_limits("Max cpu time              unlimited            unlimited            seconds"), None);
     }
 }

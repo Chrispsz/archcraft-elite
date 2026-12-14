@@ -128,6 +128,7 @@ for _u in \
     elite/airootfs/etc/systemd/system/elite-wake-guard.service \
     elite/airootfs/etc/systemd/system.conf.d/50-elite-nofile.conf \
     elite/airootfs/etc/systemd/user.conf.d/50-elite-nofile.conf \
+    elite/airootfs/etc/environment.d/10-elite-gaming.conf \
     elite/airootfs/etc/skel/.config/labwc/rc.xml \
     elite/airootfs/etc/skel/.config/labwc/menu.xml \
     elite/airootfs/etc/skel/.config/labwc/environment \

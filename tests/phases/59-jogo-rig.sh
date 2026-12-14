@@ -290,6 +290,19 @@ else
     mkdir -p "$DOSE/usr/local/share/elite/limits"
     cp elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf \
        "$DOSE/usr/local/share/elite/limits/" 2>/dev/null
+    # v160 — O RIG DO RECONCILE: o system.conf.d nasce com o CARIMBO
+    # VELHO da casa (o valor de era 65536:2097152 + o cabeçalho F29 — o
+    # rig 1.0-149 de verdade) e o environment.d/sysctl/udev do gaming
+    # AUSENTES: a dose SOBE o valor no primeiro, VESTE o segundo e o
+    # cinto F29-b3 planta as camadas de config que faltam
+    mkdir -p "$DOSE/etc/systemd/system.conf.d"
+    sed -e 's/1048576:2097152/65536:2097152/' \
+        elite/airootfs/etc/systemd/system.conf.d/50-elite-nofile.conf \
+        > "$DOSE/etc/systemd/system.conf.d/50-elite-nofile.conf" 2>/dev/null || true
+    rm -f "$DOSE/etc/environment.d/10-elite-gaming.conf" \
+          "$DOSE/etc/sysctl.d/99-elite-gaming.conf" \
+          "$DOSE/etc/udev/rules.d/60-ntsync.rules" \
+          "$DOSE/etc/modules-load.d/elite-ntsync.conf" 2>/dev/null || true
     cp elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.path \
        elite/airootfs/usr/lib/systemd/user/elite-flatpak-tuner.service \
        "$DOSE/usr/lib/systemd/user/" 2>/dev/null
@@ -329,12 +342,26 @@ else
     grep -q '^application/zip=org.custom.App.desktop$' "$DOSE/home/dono/.config/mimeapps.list" 2>/dev/null \
         && t_ok "dose F29: a escolha PRÓPRIA do dono é respeitada (zip segue no app dele)" \
         || t_fail "dose F29: a escolha do dono" "o handler próprio foi pisado"
-    # (4) o teto de arquivos abertos (F29-b2: o belt absent-only nos
-    # DOIS gerenciadores — a cura dos segfaults de fd do dump de 3h50)
-    grep -q "DefaultLimitNOFILE=65536:2097152" "$DOSE/etc/systemd/system.conf.d/50-elite-nofile.conf" 2>/dev/null \
-        && grep -q "DefaultLimitNOFILE=65536:2097152" "$DOSE/etc/systemd/user.conf.d/50-elite-nofile.conf" 2>/dev/null \
-        && t_ok "dose F29-b2: o DefaultLimitNOFILE=65536:2097152 vestiu no system E no user (os segfaults de fd morrem no próximo login)" \
-        || t_fail "dose F29-b2: o nofile" "o drop-in não vestiu nos dois gerenciadores"
+    # (4) o teto de arquivos abertos (F29-b2: o belt absent-only no
+    # gerenciador de USUÁRIO + v160: o RECONCILE DO VALOR — o carimbo
+    # velho da casa no de SISTEMA sobe para a era EAC 1048576:2097152)
+    grep -q "DefaultLimitNOFILE=1048576:2097152" "$DOSE/etc/systemd/system.conf.d/50-elite-nofile.conf" 2>/dev/null \
+        && grep -q "DefaultLimitNOFILE=1048576:2097152" "$DOSE/etc/systemd/user.conf.d/50-elite-nofile.conf" 2>/dev/null \
+        && t_ok "dose F29-b2 v160: o DefaultLimitNOFILE=1048576:2097152 vestiu no system (o carimbo VELHO subiu) E no user (absent-only — os segfaults de fd morrem no próximo login)" \
+        || t_fail "dose F29-b2 v160: o nofile" "o drop-in não vestiu/subiu nos gerenciadores"
+    # (4a) v160 — O CINTO F29-b3: as camadas de config do gaming plantam
+    # quando faltam (environment.d + sysctl + udev do ntsync)
+    grep -q '^WINEDEBUG=-all$' "$DOSE/etc/environment.d/10-elite-gaming.conf" 2>/dev/null \
+        && t_ok "dose F29-b3 v160: o environment.d da sessão plantado (WINEDEBUG=-all — o spam do wine nativo calado)" \
+        || t_fail "dose F29-b3 v160: o environment.d" "$(cat "$DOSE/etc/environment.d/10-elite-gaming.conf" 2>/dev/null | tr '\n' ' ')"
+    grep -q '^vm.max_map_count = 1048576$' "$DOSE/etc/sysctl.d/99-elite-gaming.conf" 2>/dev/null \
+        && grep -q '^kernel.unprivileged_userns_clone = 1$' "$DOSE/etc/sysctl.d/99-elite-gaming.conf" 2>/dev/null \
+        && t_ok "dose F29-b3 v160: o cinto do sysctl com as DUAS chaves (max_map_count 1048576 + userns_clone 1)" \
+        || t_fail "dose F29-b3 v160: o cinto do sysctl" "$(cat "$DOSE/etc/sysctl.d/99-elite-gaming.conf" 2>/dev/null | tr '\n' ' ')"
+    grep -q 'MODE="0666"' "$DOSE/etc/udev/rules.d/60-ntsync.rules" 2>/dev/null \
+        && [ -f "$DOSE/etc/modules-load.d/elite-ntsync.conf" ] \
+        && t_ok "dose F29-b3 v160: o par do ntsync plantado (o módulo no boot + o device 0666)" \
+        || t_fail "dose F29-b3 v160: o par do ntsync" "a regra udev ou o modules-load faltam"
     # (4b) as units do tuner MORAM na /usr/lib do pacote (o enable é
     # global — a casa F22; o skel de era não viajava aos rigs)
     [ -f "$DOSE/usr/lib/systemd/user/elite-flatpak-tuner.path" ] \
@@ -345,12 +372,23 @@ else
         && t_ok "dose F29: a ceifa do gufw vestiu (os fósseis morreram no rig)" \
         || t_fail "dose F29: a ceifa do gufw" "um fóssil sobreviveu"
     # (6) A IDEMPOTÊNCIA: a segunda dose não muda NADA (sha antes/depois)
-    _sha_antes="$(sha256sum "$DOSE/etc/gamemode.ini" "$DOSE/home/dono/.config/mimeapps.list" 2>/dev/null | awk '{print $1}')"
+    _sha_antes="$(sha256sum "$DOSE/etc/gamemode.ini" "$DOSE/home/dono/.config/mimeapps.list" \
+        "$DOSE/etc/systemd/system.conf.d/50-elite-nofile.conf" "$DOSE/etc/environment.d/10-elite-gaming.conf" 2>/dev/null | awk '{print $1}')"
     _dose
-    _sha_depois="$(sha256sum "$DOSE/etc/gamemode.ini" "$DOSE/home/dono/.config/mimeapps.list" 2>/dev/null | awk '{print $1}')"
+    _sha_depois="$(sha256sum "$DOSE/etc/gamemode.ini" "$DOSE/home/dono/.config/mimeapps.list" \
+        "$DOSE/etc/systemd/system.conf.d/50-elite-nofile.conf" "$DOSE/etc/environment.d/10-elite-gaming.conf" 2>/dev/null | awk '{print $1}')"
     [ "$_sha_antes" = "$_sha_depois" ] \
-        && t_ok "dose F29: a segunda passada é NO-OP (idempotente — o sha casa)" \
+        && t_ok "dose F29: a segunda passada é NO-OP (idempotente — o sha casa, inclusive o reconcile do nofile e o cinto do environment.d)" \
         || t_fail "dose F29: a idempotência" "os papeis mudaram na segunda dose"
+    # (7) v160 — A MÃO DO DONO É TABU: um nofile PERSONALIZADO no
+    # gerenciador de usuário (valor que a casa nunca escreveu) não é
+    # tocado pela dose — o reconcile só veste o carimbo da casa
+    printf '[Manager]\nDefaultLimitNOFILE=4096:8192\n' \
+        > "$DOSE/etc/systemd/user.conf.d/50-elite-nofile.conf"
+    _dose
+    grep -q 'DefaultLimitNOFILE=4096:8192' "$DOSE/etc/systemd/user.conf.d/50-elite-nofile.conf" 2>/dev/null \
+        && t_ok "dose F29-b2 v160: o nofile do dono divergente fica INTOCADO (o reconcile veste SÓ o carimbo da casa)" \
+        || t_fail "dose F29-b2 v160: a mão do dono" "a dose pisou o arquivo personalizado"
 fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase59.txt"

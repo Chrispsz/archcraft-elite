@@ -1286,22 +1286,110 @@ f29_dose() {
     # ── F29-b2 · O TETO DE ARQUIVOS ABERTOS DA SESSÃO (a evidência do
     #      dump de 3h50: ulimit -Sn=2048 — o kernel segfaultou Discord
     #      3×, steamwebhelper 1× e Firefox Isolated 1× em sessão longa;
-    #      o DefaultLimitNOFILE=65536:2097152 veste o gerenciador de
-    #      SISTEMA e o de USUÁRIO, absent-only de sempre: o drop-in do
-    #      dono é dele — veste no próximo login) ────────────────────────
+    #      o DefaultLimitNOFILE veste o gerenciador de SISTEMA e o de
+    #      USUÁRIO) ── v160 (Commit 3) — O RECONCILE DO VALOR: a dose
+    #      de era era absent-only (o arquivo presente era TABU mesmo
+    #      carregando o carimbo VELHO da casa — o rig F29 ficaria para
+    #      sempre no 65536:2097152 de era); agora o arquivo que carrega
+    #      o CARIMBO da casa (o valor velho 65536:2097152 E o cabeçalho
+    #      F29) SOBE para o teto da era EAC 1048576:2097152 (o piso do
+    #      esync é 524288; o alvo da casa é 1048576 — o MESMO número do
+    #      max_map_count); o arquivo AUSENTE veste (absent-only de
+    #      sempre) e o que DIVERGE de tudo que a casa já escreveu é mão
+    #      do dono: INTOCADO, com voz no papel ────────────────────────
     if [ -f "$_f29_r/usr/local/share/elite/limits/50-elite-nofile.conf" ]; then
         _f29_nof_vestiu=0
+        _f29_nof_subiu=0
         for _f29_dest in "$_f29_r/etc/systemd/system.conf.d/50-elite-nofile.conf" \
                          "$_f29_r/etc/systemd/user.conf.d/50-elite-nofile.conf"; do
-            [ -f "$_f29_dest" ] && continue # o dono vestiu o próprio — intocado
-            mkdir -p "${_f29_dest%/*}" 2>/dev/null || continue
-            if install -m644 "$_f29_r/usr/local/share/elite/limits/50-elite-nofile.conf" "$_f29_dest" 2>/dev/null; then
-                _f29_nof_vestiu=$((_f29_nof_vestiu + 1))
+            if [ ! -f "$_f29_dest" ]; then
+                # AUSENTE: o belt absent-only de sempre
+                mkdir -p "${_f29_dest%/*}" 2>/dev/null || continue
+                if install -m644 "$_f29_r/usr/local/share/elite/limits/50-elite-nofile.conf" "$_f29_dest" 2>/dev/null; then
+                    _f29_nof_vestiu=$((_f29_nof_vestiu + 1))
+                fi
+            elif grep -q 'DefaultLimitNOFILE=65536:2097152' "$_f29_dest" 2>/dev/null \
+                 && grep -q '50-elite-nofile.conf (F29' "$_f29_dest" 2>/dev/null; then
+                # O CARIMBO VELHO da casa (o valor de era + o cabeçalho
+                # da casa): o mestre do belt re-veste INTEIRO — o valor
+                # E o papel do cabeçalho, uma fonte só
+                if install -m644 "$_f29_r/usr/local/share/elite/limits/50-elite-nofile.conf" "$_f29_dest" 2>/dev/null; then
+                    _f29_nof_subiu=$((_f29_nof_subiu + 1))
+                fi
+            elif ! grep -q 'DefaultLimitNOFILE=1048576:2097152' "$_f29_dest" 2>/dev/null; then
+                # diverge de tudo que a casa já escreveu: a mão do dono
+                tlog "F29-b2: $_f29_dest diverge do carimbo da casa — INTOCADO (o teto é do dono; esta é a voz)"
             fi
         done
-        [ "$_f29_nof_vestiu" -gt 0 ] && tlog "F29-b2: o DefaultLimitNOFILE=65536:2097152 vestiu nos gerenciadores de sistema E usuário ($_f29_nof_vestiu drop-in(s) — os segfaults de fd do Discord/steamwebhelper/Firefox morrem no PRÓXIMO login)"
+        [ "$_f29_nof_vestiu" -gt 0 ] && tlog "F29-b2: o DefaultLimitNOFILE=1048576:2097152 vestiu nos gerenciadores de sistema E usuário ($_f29_nof_vestiu drop-in(s) — os segfaults de fd do Discord/steamwebhelper/Firefox morrem no PRÓXIMO login)"
+        [ "$_f29_nof_subiu" -gt 0 ] && tlog "F29-b2 v160: o teto de era 65536:2097152 SUBIU para 1048576:2097152 em $_f29_nof_subiu gerenciador(es) (o piso do esync é 524288 — o alvo da era EAC veste no PRÓXIMO login)"
     fi
-    unset _f29_dest _f29_nof_vestiu
+    unset _f29_dest _f29_nof_vestiu _f29_nof_subiu
+
+    # ── F29-b3 · v160 (Commit 3) — AS CAMADAS DE CONFIG DO GAMING
+    #      RE-AFIRMADAS (a era EAC Linux v2 out-of-the-box: kernel
+    #      cachyos-eac + ntsync 0666 + sysctl 1048576 + teto de fds +
+    #      a sessão). Os PACOTES fluem pelo CANAL (a transação entrega
+    #      os .conf com dono no /etc — o posup NUNCA instala pacote);
+    #      aqui é o reconcile das CAMADAS DE CONFIG: o que a transação
+    #      já entregou é SILÊNCIO (idempotente por construção — a
+    #      segunda passada não toca em nada), o que faltar por ventura
+    #      veste AQUI, absent-only de sempre (a ausência só sobrevive à
+    #      mão do dono apagando — e a próxima transação do pacote
+    #      devolve o mestre; o cinto é a voz da dose no rig):
+    #        · /etc/environment.d/10-elite-gaming.conf — a camada de
+    #          SESSÃO (o WINEDEBUG=-all para os launchers nativos;
+    #          o MESTRE é o pacote, com o mapa de camadas narrado);
+    #        · /etc/sysctl.d/99-elite-gaming.conf — o max_map_count
+    #          1048576 + o userns_clone 1 (o cinto carrega as DUAS
+    #          chaves quando o arquivo falta — o mestre narrado é do
+    #          pacote);
+    #        · /etc/modules-load.d/elite-ntsync.conf + /etc/udev/
+    #          rules.d/60-ntsync.rules — o módulo no boot E o device
+    #          0666 (o par do /dev/ntsync da era EAC) ──────────────
+    if [ ! -f "$_f29_r/etc/environment.d/10-elite-gaming.conf" ]; then
+        mkdir -p "$_f29_r/etc/environment.d" 2>/dev/null || true
+        # o cinto da dose: o MESTRE é o pacote (o mapa de camadas
+        # completo no cabeçalho dele); este papel carrega a chave
+        printf '%s\n' \
+            '# ── ELITE: a sessão de jogo (F29-b3 · v160 — cinto da dose;' \
+            '# o MESTRE é o pacote com o mapa de camadas narrado) ──────' \
+            '# WINEDEBUG=-all: cala o canal de debug do wine nativo' \
+            'WINEDEBUG=-all' > "$_f29_r/etc/environment.d/10-elite-gaming.conf" 2>/dev/null \
+            && tlog "F29-b3: /etc/environment.d/10-elite-gaming.conf provisionado (WINEDEBUG=-all — o spam do wine nativo calado na sessão; veste no próximo login)"
+    fi
+    if [ ! -f "$_f29_r/etc/sysctl.d/99-elite-gaming.conf" ]; then
+        mkdir -p "$_f29_r/etc/sysctl.d" 2>/dev/null || true
+        printf '%s\n' \
+            '# ── ELITE: o runtime de jogo (F29-b3 · v160 — cinto da dose;' \
+            '# o MESTRE é o pacote, com as referências narradas) ───────' \
+            'vm.max_map_count = 1048576' \
+            'kernel.unprivileged_userns_clone = 1' > "$_f29_r/etc/sysctl.d/99-elite-gaming.conf" 2>/dev/null \
+            && tlog "F29-b3: /etc/sysctl.d/99-elite-gaming.conf provisionado (max_map_count 1048576 + userns_clone 1 — o cinto da era EAC no rig sem o mestre)"
+        # o kernel vivo relê NA HORA (a lei do bloco 4 de sempre) — só
+        # no rig de verdade: o galpão de mentira da CI não é host de
+        # sysctl
+        [ -z "$_f29_r" ] && sysctl --system >/dev/null 2>&1 || true
+    fi
+    if [ ! -f "$_f29_r/etc/modules-load.d/elite-ntsync.conf" ]; then
+        mkdir -p "$_f29_r/etc/modules-load.d" 2>/dev/null || true
+        printf '%s\n' \
+            '# ── ELITE (F29-b3 · v160): ntsync no boot — cinto da dose' \
+            '# (o MESTRE é o pacote, com a narrativa do subsistema)' \
+            'ntsync' > "$_f29_r/etc/modules-load.d/elite-ntsync.conf" 2>/dev/null \
+            && tlog "F29-b3: /etc/modules-load.d/elite-ntsync.conf provisionado (o módulo do /dev/ntsync no boot)"
+    fi
+    if [ ! -f "$_f29_r/etc/udev/rules.d/60-ntsync.rules" ]; then
+        mkdir -p "$_f29_r/etc/udev/rules.d" 2>/dev/null || true
+        printf '%s\n' \
+            '# ── ELITE (F29-b3 · v160): /dev/ntsync 0666 — cinto da dose' \
+            '# (o MESTRE é o pacote; o Proton fala com o device direto)' \
+            'KERNEL=="ntsync", MODE="0666"' > "$_f29_r/etc/udev/rules.d/60-ntsync.rules" 2>/dev/null \
+            && tlog "F29-b3: /etc/udev/rules.d/60-ntsync.rules provisionado (o /dev/ntsync aberto ao jogador)"
+        # o udevd relê a regra NA HORA — só no rig de verdade (o galpão
+        # de mentira da CI não tem udevd do próprio)
+        [ -z "$_f29_r" ] && udevadm control --reload 2>/dev/null || true
+    fi
 
     # ── F29-c · O GAMEMODE DE PACOTE VESTE (o grupo do dono + o ini) ──
     # o usuário no grupo gamemode (o renice do gamemoded pede o grupo em

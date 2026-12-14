@@ -1,6 +1,6 @@
 # Secure Boot & Gaming — o guia direto da casa (F16)
 
-> **Versão**: 1.0-141 (Frente 16 + F21) · **Doc**: `/usr/local/share/elite/docs/SECUREBOOT-GAMING.md`
+> **Versão**: 1.0-141 (Frente 16 + F21) → v160 · **Doc**: `/usr/local/share/elite/docs/SECUREBOOT-GAMING.md`
 > **Fonte**: wiki CachyOS (Secure Boot Setup + Easy Anti-Cheat Linux v2), Bazzite,
 > Fedora/Ubuntu (shim-signed), Arch Wiki (sbctl/gnome-keyring) — sintetizadas
 > para a experiência mais direta possível, **sem pacote, atalho ou regra
@@ -16,7 +16,7 @@
 | **Dual-boot com Windows** | `os-prober` na ISO + `GRUB_DISABLE_OS_PROBER=false` cravado no `/etc/default/grub` (instalação e dose) | GRUB |
 | **Runtime de jogo (sysctl)** | `vm.max_map_count = 1048576` + `kernel.unprivileged_userns_clone = 1` | `/etc/sysctl.d/99-elite-gaming.conf` |
 | **Secret Service** (tokens OAuth de Steam/Heroic/Epic, nativos e Flatpaks) | `gnome-keyring` na ISO/depends + daemon no frame 0 (sem prompt) + `pam_gnome_keyring` no login do SDDM | autostart + PAM |
-| **Vulkan 64/32-bit** | `vulkan-icd-loader` + `lib32-vulkan-icd-loader` + ICDs do seu vendor (Radeon/Intel) + `gamescope` + `gamemode` | packages.add |
+| **Vulkan 64/32-bit** | `vulkan-icd-loader` + `lib32-vulkan-icd-loader` + ICDs do seu vendor em 64 **e** 32 bits (Radeon/Intel — v160: o stack lib32 do gaming embarca na ISO) + `gamescope` + `gamemode` | packages.add |
 | **Diagnóstico** | `craft-doctor` e `elite-tune --status` mostram UEFI/TPM/Secure Boot/sysctl/ICDs (bloco informativo) | qualquer terminal |
 | **Motor do Secure Boot no instalado** | `sbctl` (depends do elite-system; hook do pacman **dormente** sem chaves — reassina sozinho quando elas existem) | `elite-secureboot` |
 
@@ -89,8 +89,44 @@ chave uma vez).
 - **Secret Service** — `org.freedesktop.secrets` no ar desde o frame 0; os
   launchers guardam tokens OAuth sem prompt (o keyring de login destrava com
   a senha do login via PAM);
-- **Vulkan** — loaders 64/32-bit + ICDs do vendor; confira:
-  `ls /usr/share/vulkan/icd.d/` (ou o bloco do `craft-doctor`).
+- **Vulkan** — loaders 64/32-bit + ICDs do vendor em 64 **e** 32 bits (v160:
+  `lib32-mesa` + ICDs i686 embarcam — Proton 32-bit/BattlEye/EAC v2
+  out-of-the-box); confira: `ls /usr/share/vulkan/icd.d/` (ou o bloco do
+  `craft-doctor`);
+- **Sessão** — `WINEDEBUG=-all` no `/etc/environment.d/10-elite-gaming.conf`
+  (o spam de debug do wine calado para os launchers nativos — v160).
+
+### Secure Boot × Kernel Lockdown — dois bichos diferentes (v160)
+
+O **Secure Boot** é do **firmware**: a cadeia UEFI verifica cada peça do
+boot (a efivar `SecureBoot-*` diz `1`/`0`). O **Kernel Lockdown** é um
+**LSM do kernel**: quando ativo (`[integrity]` ou `[confidentiality]` em
+`/sys/kernel/security/lockdown`), ele veda `kmem`/`/dev/mem` do root e
+**módulos de kernel não assinados** *mesmo depois* de um boot sem Secure
+Boot. Um pode existir sem o outro — são camadas independentes.
+
+**O caso que ensina** (o rig dump da casa): o `coolercontrold` reportava
+"bloqueado por SecureBoot" — mentira dupla. A sonda Super-I/O dele é
+bloqueada pelo LSM `[integrity]` (leitura crua de hardware é exatamente o
+que o lockdown veda), e o Secure Boot daquela máquina nem estava na
+jogada. Quem lê "SecureBoot" no papel de um daemon de hardware deve
+checar **os dois** fatos, cada um na sua casa:
+
+```sh
+cat /sys/kernel/security/lockdown          # o LSM do kernel: [integrity] = lockdown ativo
+od -An -tu1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-*   # o firmware: 1 = ligado
+```
+
+O juiz da casa lê os DOIS como campos **separados**:
+`craft-audit gaming-eac /` (o retrato da era EAC — kernel, `/dev/ntsync`
+0666, `max_map_count`, `ulimit -n`, scx-lavd, runtimes 32/64 e os dois
+bichos destas linhas). Sem efivarfs (legacy BIOS) o Secure Boot é
+**desconhecido** — nunca reportado como "desligado".
+
+Com lockdown em `[integrity]`, módulo de terceiro (o driver NVIDIA dkms)
+precisa de assinatura própria — o fluxo MOK do §7. Com Secure Boot
+desligado e sem lockdown, nada disso é exigido. **Não é doença** nenhum
+dos dois estados — são escolhas com consequências nomeadas.
 
 ### gamescope no labwc (a moldura de jogo)
 

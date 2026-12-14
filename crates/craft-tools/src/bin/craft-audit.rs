@@ -18,6 +18,9 @@
 //   craft-audit exec-resolve <menu> <rc> <bindir> <packages> <build.sh>
 //   craft-audit menu-labels <menu.xml>               — os rótulos na ordem (o teto E136 = 20 da F4)
 //   craft-audit menu-xcheck <menu.xml> <rc.xml>      — TODO ShowMenu tem <menu id> (F26)
+//   craft-audit gaming-eac <raiz>                    — as camadas da era EAC v2 (v160:
+//                                                     kernel/ntsync/sysctl/limites/scx/
+//                                                     runtimes/SecureBoot × Lockdown)
 //
 // Contratos de saída (a suíte e os scripts da casa leem ESTES códigos):
 //   xml/menu/ini/yaml/hello  → 0 válido · 1 inválido
@@ -51,7 +54,12 @@ fn uso() -> String {
                            (Center/MoveToCenter = 'Invalid action' — F28)
   desktop-resolve <airootfs> <bindir> <packages.add>
                            TODO .desktop visível: Exec/TryExec bin real
-                           e Icon resolvendo (a lição do gearlever — F29)"
+                           e Icon resolvendo (a lição do gearlever — F29)
+  gaming-eac <raiz>        as camadas da era EAC v2 out-of-the-box (v160):
+                           kernel, /dev/ntsync 0666, max_map_count, ulimit,
+                           scx-lavd, runtimes 32/64, Secure Boot × Lockdown
+                           (o rig vivo pericia com '/' — dois bichos
+                           diferentes, o conflation do coolercontrol morre)"
         .to_string()
 }
 
@@ -85,6 +93,7 @@ fn main() {
         "menu-xcheck" => cmd_menu_xcheck(&resto),
         "labwc-actions" => cmd_labwc_actions(&resto),
         "desktop-resolve" => cmd_desktop_resolve(&resto),
+        "gaming-eac" => cmd_gaming_eac(&resto),
         _ => {
             eprintln!("verbo desconhecido: {verbo}");
             eprintln!("{}", uso());
@@ -347,6 +356,34 @@ fn cmd_exec_resolve(args: &[String]) -> i32 {
     );
     let (total, reus) = craft_tools::audit::resolve_exec(menu, rc, bindir, pkgfile, buildfile);
     println!("EXECUTED={total}");
+    if reus.is_empty() {
+        println!("CLEAN");
+        0
+    } else {
+        for r in &reus {
+            println!("{r}");
+        }
+        1
+    }
+}
+
+// v160 (Commit 3) — O DOMÍNIO GAMING/EAC na linha de comando (a era EAC
+// Linux v2 out-of-the-box): stdout "GAMING=n" + os campos do retrato
+// (kernel/ntsync/max_map_count/ulimit/scx-lavd/runtimes/Secure Boot ×
+// Kernel Lockdown — os DOIS últimos são campos SEPARADOS: o conflation
+// do coolercontrol morre na porta) + CLEAN/réus · 0 limpo · 1 réu. O
+// rig vivo pericia com `craft-audit gaming-eac /` — a árvore da CI não
+// é um kernel: os campos n/d são honestos, o domínio é do rig.
+fn cmd_gaming_eac(args: &[String]) -> i32 {
+    let Some(raiz) = args.first() else {
+        eprintln!("uso: gaming-eac <raiz-do-sistema>");
+        return 2;
+    };
+    let (campos, reus) = craft_tools::audit::gaming_eac(Path::new(raiz));
+    println!("GAMING={}", campos.len());
+    for c in &campos {
+        println!("{c}");
+    }
     if reus.is_empty() {
         println!("CLEAN");
         0

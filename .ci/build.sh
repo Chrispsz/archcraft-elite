@@ -711,11 +711,24 @@ cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules \
 # /etc/polkit-1/rules.d do pacote E o mestre no cinto
 # F29 (1.0-149) — O TETO DE ARQUIVOS ABERTOS no belt (a evidência do
 # dump de 3h50: ulimit -Sn=2048 segfaultou Discord/steamwebhelper/Firefox
-# em sessão longa — o DefaultLimitNOFILE 65536:2097152 veste o gerenciador
-# de sistema E o de usuário; a migração F29 instala nos rigs absent-only)
+# em sessão longa — o DefaultLimitNOFILE veste o gerenciador de
+# sistema E o de usuário; a migração F29 instala nos rigs absent-only)
+# v160 (Commit 3) — O TETO SOBE PARA A ERA EAC: soft 1048576 (o piso do
+# esync é 524288 — o alvo da casa é 1048576, o MESMO número do
+# max_map_count); o posup F29-b2 reconcilia o VALOR no carimbo velho da
+# casa (arquivo divergente do dono segue intocado)
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/limits
 cp -p /work/elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/limits/50-elite-nofile.conf
+# v160 (Commit 3) — A CAMADA DE SESSÃO DO GAMING no pacote (a era EAC
+# Linux v2 out-of-the-box): o environment.d/10-elite-gaming.conf viaja
+# COM DONO em /etc/environment.d (o WINEDEBUG=-all para os launchers
+# nativos; o cabeçalho narra o mapa de camadas — kernel/device/sysctl/
+# limites nas casas deles, o flatpak com o runtime dele); o posup F29-b3
+# re-afirma a presença absent-only no rig (a transação entrega o mestre)
+mkdir -p /tmp/elite-src/elite-system/files/etc/environment.d
+cp -p /work/elite/airootfs/etc/environment.d/10-elite-gaming.conf \
+      /tmp/elite-src/elite-system/files/etc/environment.d/10-elite-gaming.conf
 # F34 (1.0-154) — A TECLA DE ENERGIA É DO COMPOSITOR: o drop-in
 # HandlePowerKey=ignore do logind veste o mestre no belt (o default
 # poweroff desligava a máquina no primeiro toque e o keybind XF86PowerOff
@@ -1353,6 +1366,12 @@ ${unames_user}
     MOLDE[limits_install]='    install -d "${pkgdir}/usr/local/share/elite/limits"
     install -m644 "${startdir}/files/usr/local/share/elite/limits/50-elite-nofile.conf" "${pkgdir}/usr/local/share/elite/limits/50-elite-nofile.conf"'$'\n'
     MOLDE[limits_rm]='    [ -e "/usr/local/share/elite/limits/50-elite-nofile.conf" ] && rm -f "/usr/local/share/elite/limits/50-elite-nofile.conf"'$'\n'
+    # v160 (Commit 3) — A CAMADA DE SESSÃO DO GAMING no molde (o par
+    # install/rm da gramática de sempre: o /etc/environment.d é do pacote;
+    # o rm da ADOÇÃO pre_install ceifa o de era sem dono)
+    MOLDE[envd_install]='    install -d "${pkgdir}/etc/environment.d"
+    install -m644 "${startdir}/files/etc/environment.d/10-elite-gaming.conf" "${pkgdir}/etc/environment.d/10-elite-gaming.conf"'$'\n'
+    MOLDE[envd_rm]='    [ -e "/etc/environment.d/10-elite-gaming.conf" ] && rm -f "/etc/environment.d/10-elite-gaming.conf"'$'\n'
     MOLDE[logind_install]='    install -d "${pkgdir}/usr/local/share/elite/logind"
     install -m644 "${startdir}/files/usr/local/share/elite/logind/99-elite-power-key.conf" "${pkgdir}/usr/local/share/elite/logind/99-elite-power-key.conf"'$'\n'
     MOLDE[logind_rm]='    [ -e "/usr/local/share/elite/logind/99-elite-power-key.conf" ] && rm -f "/usr/local/share/elite/logind/99-elite-power-key.conf"'$'\n'
@@ -4665,7 +4684,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4717,7 +4736,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

@@ -51,6 +51,16 @@ ananicy-cpp
 ## sistema INSTALADO o elite-firstboot/elite-tune recoloca o lib32 do SEU
 ## vendor on-demand (mesma cadeia de sempre — agora a única fonte) e o
 ## [multilib] segue no pacman.conf que a ISO entrega (E3).
+## v160 — O FLIP DA ERA EAC: a ISO DEIXA de ser 64-bit-puro para a
+## CAMADA DE GAMING (EAC Linux v2/BattlEye/Proton): o stack 32-bit de
+## gráficos volta à fábrica (lib32-mesa + os ICDs i686 dos vendors que
+## já viajavam em 64-bit — os MESMOS nomes do graft elite-tune/firstboot
+## de sempre, provados contra os repos reais); o resto do lib32 de era
+## (gamemode/mangohud 32-bit, TLS/NSS 32-bit) SEGUE on-demand: o Steam
+## e o Flatpak EMPACOTAM o runtime deles (o par lib32-openssl/lib32-nss
+## não mora em NENHUMA lista da casa — não nasce aqui por invenção); o
+## que o flatpak NUNCA traz é a camada de kernel/device/limites — essa
+## é da ISO de fábrica (kernel EAC + ntsync 0666 + sysctl + nofile).
 gamemode
 gamescope
 mangohud
@@ -60,8 +70,7 @@ mangohud
 # transitividade); e o loader 32-bit (lib32-vulkan-icd-loader, ~1 MB —
 # NÃO é o stack lib32 inteiro de era) acompanha para os jogos 32-bit
 # que o EAC Linux v2/Steam levantam (o [multilib] já vem no pacman.conf
-# do build e do sistema — E3). O stack lib32 COMPLETO (mesa/drivers)
-# segue on-demand como a v2.2 desenhou (elite-tune/firstboot).
+# do build e do sistema — E3).
 vulkan-icd-loader
 lib32-vulkan-icd-loader
 # E106/5b — A GUI DO MANGOHUD (o journal do dono não pediu, a diretriz
@@ -70,6 +79,21 @@ lib32-vulkan-icd-loader
 goverlay
 vulkan-radeon
 vulkan-intel
+# v160 (Commit 3) — O STACK 32-BIT DO GAMING EMBARCA (o flip da era
+# EAC: a ISO deixa de ser 64-bit-pura para a camada de jogo — Proton
+# 32-bit/BattlEye/EAC v2 out-of-the-box). Cada nome é o MESMO do
+# graft por vendor da casa (elite-tune --firstboot/interativo:
+# AMD instala mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon;
+# Intel instala mesa lib32-mesa vulkan-intel) — provado contra o repo
+# [multilib] real, zero nome inventado; o NVIDIA 32-bit
+# (lib32-nvidia-utils das listas da casa) segue no graft do vendor
+# (elite-tune/elite-install-stage no rig NVIDIA — o dkms de era não
+# muda de casa), e o TLS/NSS 32-bit não existe em lista NENHUMA da
+# casa: Steam/Flatpak empacotam o runtime deles (a camada
+# kernel/device/limites é a parte flatpak-proof — essa é da ISO).
+lib32-mesa
+lib32-vulkan-radeon
+lib32-vulkan-intel
 # E138 — A CAMADA DE HARDWARE DESTRAVADA (a diretriz arquitetural do dono,
 # dump v2.13: 'entregue toda a infraestrutura de kernel, módulos e
 # permissões já destravada no boot, com as ferramentas especializadas da
