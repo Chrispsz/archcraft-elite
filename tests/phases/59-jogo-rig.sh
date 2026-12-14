@@ -130,6 +130,16 @@ file_absent "saída AMD: o papel do snapshot MORRE na saída"              "$AMD
 run_power "$AMD" modo balanceado >/dev/null 2>&1
 knob "perfil AMD: sem papel o balanceado veste schedutil"                "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/scaling_governor" schedutil
 
+# v157 (E43) — O CABO NA BATERIA: o modo `bateria` (a porta do PerfilCabo do
+# daemon) veste o EPP balance_power + o DPM low — o meio termo do
+# amd-pstate-epp E do intel_pstate pelo MESMO nó energy_performance_preference,
+# zero platform_profile; a crítica (< 25%) é o `economia` de sempre (power).
+run_power "$AMD" modo bateria >/dev/null 2>&1
+knob "cabo AMD: o modo bateria veste o EPP balance_power"                "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference" balance_power
+knob "cabo AMD: o modo bateria veste o DPM low"                          "$AMD" "sys/class/drm/card0/device/power_dpm_force_performance_level" low
+run_power "$AMD" modo economia >/dev/null 2>&1
+knob "cabo AMD: a crítica (< 25%) é o economia de sempre (EPP power)"    "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference" power
+
 # ═══ O RIG INTEL (CPU intel_pstate + GPU Intel gt_*) ═══
 INTEL="$RIGS/intel"
 mkdir -p "$INTEL/sys/devices/system/cpu/cpu0/cpufreq" "$INTEL/sys/devices/system/cpu/intel_pstate" \
@@ -159,6 +169,10 @@ knob "saída Intel: o governador volta EXATO (powersave)"                 "$INTE
 knob "saída Intel: o mínimo da GPU volta EXATO (400)"                    "$INTEL" "sys/class/drm/card0/gt_min_freq_mhz" 400
 knob "saída Intel: o no_turbo volta EXATO (1)"                           "$INTEL" "sys/devices/system/cpu/intel_pstate/no_turbo" 1
 file_absent "saída Intel: o papel morre"                                  "$INTEL/run/elite/game-state.json"
+# v157 (E43) — o cabo no Intel: sem papel vivo, o modo `bateria` veste o
+# EPP balance_power pelo MESMO nó do intel_pstate (zero platform_profile)
+run_power "$INTEL" modo bateria >/dev/null 2>&1
+knob "cabo Intel: o modo bateria veste o EPP balance_power (intel_pstate)" "$INTEL" "sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference" balance_power
 
 # ═══ O RIG NVIDIA (CPU acpi-cpufreq SEM EPP/boost + GPU de utilitário) ═══
 # a AUSÊNCIA: o nó opcional que não existe NUNCA é erro — o acpi-cpufreq

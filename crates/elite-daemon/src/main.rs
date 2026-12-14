@@ -366,7 +366,7 @@ pub(crate) fn espera_evento(teto_ms: i32) {
 }
 
 fn usage() -> &'static str {
-    "uso: elite-daemon [session | supervise | game … | desk … | overlays | radio | suspend | doctor | --help | --version]\n\
+    "uso: elite-daemon [session | supervise | game … | desk … | overlays | radio | cabo | suspend | doctor | --help | --version]\n\
      \x20 o orquestrador ÚNICO da sessão (1.0-124 F5 — o modo de jogo é o\n\
      \x20 ESTADO do próprio daemon: sysfs + inibidor logind + perfil de energia\n\
      \x20 pelo bus, zero processo auxiliar no caminho do gesto).\n\
@@ -383,7 +383,11 @@ fn usage() -> &'static str {
      \x20 overlays = F31 — O FECHO UNIVERSAL dos overlays da sessão (a gaveta\n\
      \x20 desce + o broadcast desce os menus de camada/popovers de barras e\n\
      \x20 docks; o menu.xml veste ANTES de abrir a janela nova).\n\
-     \x20 radio = F35 — a TECLA DO RÁDIO (a XF86WLAN alterna o Powered do\n\
+     \x20 cabo = v157 — A PORTA DO CABO (o udev chama como raiz no plug/unplug\n\
+    \x20 do carregador: a porta acha o bus da sessão viva e pede o PerfilCabo —\n\
+    \x20 o daemon lê o /sys e veste o EPP amd-pstate-epp/intel_pstate + o DPM\n\
+    \x20 do amdgpu pela bateria/tomada; sem sessão é o no-op do ppd da regra).\n\
+    \x20 radio = F35 — a TECLA DO RÁDIO (a XF86WLAN alterna o Powered do\n\
     \x20 Wi-Fi pelo bus — o mesmo caminho do direito do botão de rede).\n\
     \x20 suspend = 1.0-110 — a PORTA CURTA DO SONO (o verbo SUSPEND no bus da\n\
      \x20 sessão: o daemon trava desacoplado, espera a superfície do lock e\n\
@@ -491,6 +495,64 @@ fn main() {
         // verdade). CORPO CURTO: lê o quadro (teto de 1s), manda UM
         // pedido, espera o Ack e MORRE. Sem bus = a queda honesta do
         // rfkill NÃO existe (o estado mora no daemon): saída 1 com voz.
+        // v157 — A PORTA DO CABO (o udev `99-elite-power.rules` chama como
+        // RAIZ no plug/unplug do carregador e no add da BAT*): o processo
+        // do udev NÃO tem sessão (XDG_RUNTIME_DIR vazio) — a porta varre
+        // /run/user/<uid>/elite/bus.sock (ELITE_BUS_DIR é o seam do rig),
+        // entrega o PerfilCabo ao PRIMEIRO daemon vivo e morre (Ack com
+        // teto de 1s). Sem sessão = saída 0 honesta: o fallback do cabo é
+        // o elite-perfil-energia/ppd da MESMA regra (a mesa segue como
+        // está — o desktop nunca veste nada por este caminho).
+        Some("cabo") => {
+            let mut candidatos: Vec<std::path::PathBuf> = Vec::new();
+            if let Ok(d) = std::env::var("ELITE_BUS_DIR") {
+                candidatos.push(std::path::PathBuf::from(d).join("bus.sock"));
+            } else if let Ok(ents) = std::fs::read_dir("/run/user") {
+                for e in ents.flatten() {
+                    let nome = e.file_name();
+                    let nome = nome.to_string_lossy().to_string();
+                    if !nome.is_empty() && nome.chars().all(|c| c.is_ascii_digit()) {
+                        candidatos.push(e.path().join("elite").join("bus.sock"));
+                    }
+                }
+                candidatos.sort();
+            }
+            let mut achou = false;
+            for sock in candidatos {
+                if !sock.exists() {
+                    continue;
+                }
+                let Some((cli, rx)) =
+                    elite_core::bus::BusClient::connect(&sock, "elite-daemon-cabo")
+                else {
+                    continue;
+                };
+                achou = true;
+                let id = cli.send_req(elite_core::BusReq::PerfilCabo);
+                let teto = std::time::Instant::now() + std::time::Duration::from_millis(1000);
+                let mut ok = false;
+                while std::time::Instant::now() < teto {
+                    match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                        Ok(elite_core::BusMsg::Ack { id: rid, ok: veredito }) if Some(rid) == id => {
+                            ok = veredito;
+                            break;
+                        }
+                        Ok(_) => continue,
+                        Err(_) => break,
+                    }
+                }
+                eprintln!(
+                    "elite-daemon cabo: {} ({})",
+                    if ok { "o daemon da sessão vestiu o perfil do cabo" } else { "o daemon não respondeu no prazo (o perfil segue como está)" },
+                    sock.display()
+                );
+                break; // o primeiro daemon vivo fala — as outras sessões vestem pelo próprio arranque
+            }
+            if !achou {
+                eprintln!("elite-daemon cabo: nenhuma sessão viva no bus — o elite-perfil-energia/ppd da regra é o fallback (honesto)");
+            }
+            std::process::exit(0);
+        }
         Some("radio") => {
             let uid = unsafe { libc::getuid() };
             let sock = elite_core::bus_sock_path(uid);

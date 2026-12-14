@@ -763,6 +763,15 @@ cp -p /work/elite/airootfs/usr/local/share/elite/limits/50-elite-nofile.conf \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/logind
 cp -p /work/elite/airootfs/usr/local/share/elite/logind/99-elite-power-key.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/logind/99-elite-power-key.conf
+# v157 (E43) — O CINTO DO NOTEBOOK: os mestres da tampa (logind S3) e da
+# bateria crítica (UPower 20/5/2 → PowerOff) viajam no belt e vestem o
+# /etc SÓ no chassi portátil (install-stage + migração v157_laptop — o
+# desktop de mesa nunca recebe os arquivos)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/laptop
+cp -p /work/elite/airootfs/usr/local/share/elite/laptop/50-elite-laptop.logind.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/laptop/50-elite-laptop.logind.conf
+cp -p /work/elite/airootfs/usr/local/share/elite/laptop/50-elite-laptop.upower.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/laptop/50-elite-laptop.upower.conf
 # /usr/local/share/elite/polkit para o elite-post-upgrade vestir o rig
 # vivo pela escola E150)
 cp -p /work/elite/airootfs/etc/polkit-1/rules.d/50-elite-gamemode.rules \
@@ -1365,6 +1374,11 @@ ${unames_user}
     MOLDE[logind_install]='    install -d "${pkgdir}/usr/local/share/elite/logind"
     install -m644 "${startdir}/files/usr/local/share/elite/logind/99-elite-power-key.conf" "${pkgdir}/usr/local/share/elite/logind/99-elite-power-key.conf"'$'\n'
     MOLDE[logind_rm]='    [ -e "/usr/local/share/elite/logind/99-elite-power-key.conf" ] && rm -f "/usr/local/share/elite/logind/99-elite-power-key.conf"'$'\n'
+    MOLDE[laptop_install]='    install -d "${pkgdir}/usr/local/share/elite/laptop"
+    install -m644 "${startdir}/files/usr/local/share/elite/laptop/50-elite-laptop.logind.conf" "${pkgdir}/usr/local/share/elite/laptop/50-elite-laptop.logind.conf"
+    install -m644 "${startdir}/files/usr/local/share/elite/laptop/50-elite-laptop.upower.conf" "${pkgdir}/usr/local/share/elite/laptop/50-elite-laptop.upower.conf"'$'\n'
+    MOLDE[laptop_rm]='    [ -e "/usr/local/share/elite/laptop/50-elite-laptop.logind.conf" ] && rm -f "/usr/local/share/elite/laptop/50-elite-laptop.logind.conf"
+    [ -e "/usr/local/share/elite/laptop/50-elite-laptop.upower.conf" ] && rm -f "/usr/local/share/elite/laptop/50-elite-laptop.upower.conf"'$'\n'
     MOLDE[pt_install]='    install -Dm644 "${startdir}/elite-post-transaction.hook" "${pkgdir}/usr/share/libalpm/hooks/elite-post-transaction.hook"'$'\n'
     MOLDE[q6_install]='    install -d "${pkgdir}/usr/local/share/elite/qt6ct"
     install -m644 "${startdir}/files/usr/local/share/elite/qt6ct/qt6ct.conf" "${pkgdir}/usr/local/share/elite/qt6ct/qt6ct.conf"
@@ -4669,7 +4683,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4721,7 +4735,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

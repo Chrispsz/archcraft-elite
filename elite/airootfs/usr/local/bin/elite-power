@@ -40,7 +40,7 @@
 # NVIDIA de papel sem tocar no chão do runner.
 #
 # O CONTRATO:
-#   elite-power modo jogo|performance|balanceado|economia   (o daemon)
+#   elite-power modo jogo|performance|balanceado|economia|bateria  (o daemon; bateria = v157)
 #   elite-power set <governador> <nivel_dpm>                (legado F5)
 #   elite-power restore                                      (a saída manual)
 # rc 0 = vestiu em tudo que existe · rc 2 = uso errado · rc 3 = NADA para
@@ -59,7 +59,7 @@ SNAPSHOT="$ESTADO/game-state.json"
 # as leis da casa nos helps (E90: a ajuda nunca eleva)
 case "${1:-}" in
     -h|--help|uso)
-        echo "uso: elite-power modo jogo|performance|balanceado|economia"
+        echo "uso: elite-power modo jogo|performance|balanceado|economia|bateria"
         echo "      elite-power set <governador-cpu> <nivel-dpm-gpu>  (legado F5)"
         echo "      elite-power restore  (devolve o snapshot do jogo — a saída manual)"
         echo "  modo jogo:        CPU performance · EPP performance · boost ON"
@@ -72,6 +72,9 @@ case "${1:-}" in
         echo "  modo performance: CPU performance · EPP performance · GPU high"
         echo "  modo balanceado:  CPU schedutil  · EPP balance_performance · auto"
         echo "  modo economia:    CPU powersave  · EPP power · GPU low"
+        echo "  modo bateria:     CPU schedutil  · EPP balance_power · GPU low (v157: o cabo"
+        echo "                    na bateria ≥ 25% — amd-pstate-epp E intel_pstate, sem"
+        echo "                    platform_profile; a economia de sempre é a crítica < 25%)"
         echo "  (o elite-daemon chama — o plano nasce do game.rs)"
         exit 0
         ;;
@@ -453,6 +456,11 @@ case "${1:-}" in
             performance)  GOV=performance; DPM=high; EPP=performance ;;
             balanceado)   GOV=schedutil;   DPM=auto; EPP=balance_performance ;;
             economia)     GOV=powersave;   DPM=low;  EPP=power ;;
+            # v157 — O CABO NA BATERIA (≥ 25%): o EPP balance_power é o meio
+            # termo do amd-pstate-epp E do intel_pstate (o nó é o MESMO
+            # energy_performance_preference — zero platform_profile no
+            # caminho); o DPM low do amdgpu respira no perfil de bateria.
+            bateria)      GOV=schedutil;   DPM=low;  EPP=balance_power ;;
             *) echo "elite-power: modo inválido '${2:-}' (jogo|performance|balanceado|economia — ver --help)" >&2; exit 2 ;;
         esac
         ;;

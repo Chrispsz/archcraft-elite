@@ -51,6 +51,16 @@ if [ "$_no_cabo" = "1" ]; then perfil=power-saver; else perfil=balanced; fi
 printf '%s\n' "$perfil"
 [ "${1:-}" = "--decide" ] && exit 0   # só a decisão (sem vestir)
 
+# v157 — A SESSÃO VIVA É O DONO DO CABO: com um bus.sock de sessão no ar
+# (o udev já chamou `elite-daemon cabo` ANTES desta regra — os RUN rodam em
+# ordem), o perfil é vestido pelo daemon com o EPP do amd-pstate-epp/
+# intel_pstate + o DPM da GPU pelo elite-power; o ppd aqui seria o SEGUNDO
+# dono do mesmo nó (quem escreve por último vence). No-op honesto com voz.
+if compgen -G "/run/user/[0-9]*/elite/bus.sock" >/dev/null 2>&1; then
+    printf 'elite-perfil-energia: sessão viva no bus — o elite-daemon cabo veste o perfil (v157); o ppd fica em silêncio\n' >&2
+    exit 0
+fi
+
 # veste: o daemon tem de estar vivo e o perfil na lista dele
 command -v "$PPC" >/dev/null 2>&1 || { printf 'elite-perfil-energia: %s ausente — o perfil segue como está\n' "$PPC" >&2; exit 0; }
 _lista="$("$PPC" list 2>/dev/null || true)"

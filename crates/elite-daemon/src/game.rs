@@ -77,6 +77,13 @@ pub const DEBOUNCE_MS: u64 = 400;
 /// o perfil de energia ESCOLHIDO (sobrevive ao jogo: veste no desligar).
 static PERFIL: Mutex<PowerProfile> = Mutex::new(PowerProfile::Balanced);
 
+/// v157 — A BATERIA CRÍTICA (abaixo de 25%): com o perfil Economia vestido
+/// pelo CABO, a crítica troca o modo `bateria` (EPP balance_power) pelo
+/// `economia` de sempre (EPP power) — o notebook termina o dia antes do
+/// prazo. A mão do dono (verbo Profile) ZERA a crítica: a economia manual
+/// é a de sempre; o próximo evento do cabo devolve a verdade do /sys.
+static CRITICO: AtomicBool = AtomicBool::new(false);
+
 /// F5 — O FD DO INIBIDOR logind ("idle:sleep", block): segurado AQUI.
 /// Fechar = soltar; o processo morrendo fecha sozinho (a vigília da casa
 /// lê o ListInhibitors — o jogo ativo cala o lock E o sono da hora).
@@ -125,6 +132,126 @@ pub fn modo_do_plano(ativo: bool, perfil: PowerProfile) -> &'static str {
     }
 }
 
+/// v157 — O JUÍZO PURO DO CABO (a porta dos testes): quem decide é o /sys
+/// — notebook (BAT*/chassi portátil) na tomada → Balanceado (EPP
+/// balance_performance · DPM auto); na bateria → Economia com a crítica
+/// ligada SÓ abaixo de 25% (EPP power; acima dela o modo `bateria` veste
+/// balance_power · DPM low). O desktop é None: no-op honesto, nada veste.
+pub fn perfil_do_cabo(notebook: bool, na_tomada: bool, pct: u8) -> Option<(PowerProfile, bool)> {
+    if !notebook {
+        return None;
+    }
+    if na_tomada {
+        return Some((PowerProfile::Balanced, false));
+    }
+    Some((PowerProfile::Economy, pct < 25))
+}
+
+/// v157 — O MODO DO CABO (função PURA, a porta dos testes): o jogo ativo
+/// é SEMPRE jogo (a sobreposição de sempre); a economia crítica (bateria
+/// < 25%) é o `economia` de sempre (powersave · low · power); a economia
+/// de cabo é o `bateria` novo do elite-power (schedutil · low ·
+/// balance_power — o nó é o energy_performance_preference do amd-pstate-epp
+/// E do intel_pstate, sem platform_profile no caminho); o resto é o plano
+/// de sempre.
+pub fn modo_do_cabo(ativo: bool, perfil: PowerProfile, critico: bool) -> &'static str {
+    if ativo {
+        return "jogo";
+    }
+    match (perfil, critico) {
+        (PowerProfile::Economy, true) => "economia",
+        (PowerProfile::Economy, false) => "bateria",
+        _ => modo_do_plano(ativo, perfil),
+    }
+}
+
+/// v157 — A LEITURA DO /sys (ELITE_SYSROOT é o seam dos rigs de papel):
+/// devolve (notebook, na_tomada, pct). O notebook é o elite-chassi de
+/// sempre (BAT* em /sys/class/power_supply OU chassi DMI
+/// {8,9,10,14,31}); a tomada é o `online` de qualquer Mains; o pct é a
+/// média da `capacity` das baterias (0 quando o hardware não fala).
+pub fn le_cabo() -> Option<(bool, bool, u8)> {
+    let r = std::env::var("ELITE_SYSROOT").unwrap_or_default();
+    let raiz = std::path::PathBuf::from(&r);
+    let ps = raiz.join("sys/class/power_supply");
+    let mut bateria = false;
+    let mut na_tomada = false;
+    let mut soma = 0u32;
+    let mut n = 0u32;
+    let ents = std::fs::read_dir(&ps).ok()?;
+    for e in ents.flatten() {
+        let tipo = std::fs::read_to_string(e.path().join("type"))
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
+        match tipo.as_str() {
+            "Battery" => {
+                bateria = true;
+                if let Ok(v) = std::fs::read_to_string(e.path().join("capacity")) {
+                    if let Ok(p) = v.trim().parse::<u32>() {
+                        soma += p;
+                        n += 1;
+                    }
+                }
+            }
+            "Mains" => {
+                if let Ok(v) = std::fs::read_to_string(e.path().join("online")) {
+                    if v.trim() == "1" {
+                        na_tomada = true;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if !bateria {
+        // sem BAT*: o chassi DMI decide (notebook sem bateria visível)
+        let tipo = std::fs::read_to_string(raiz.join("sys/class/dmi/id/chassis_type"))
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
+        if matches!(tipo.as_str(), "8" | "9" | "10" | "14" | "31") {
+            bateria = true;
+        }
+    }
+    if !bateria {
+        return Some((false, na_tomada, 0));
+    }
+    let pct = if n > 0 { (soma / n).min(100) as u8 } else { 100 };
+    Some((true, na_tomada, pct))
+}
+
+/// v157 — O VERBO DO CABO pelo fio (o udev chama `elite-daemon cabo`): o
+/// /sys decide o perfil, o jogo ativo segue mandando (o perfil fica
+/// GUARDADO — o contrato do verbo Profile) e a barra lê a verdade no
+/// MESMO gesto. O desktop é no-op com voz: nada veste, nada muda.
+pub fn cabo() -> bool {
+    let lido = le_cabo();
+    let Some((notebook, na_tomada, pct)) = lido else {
+        eprintln!("elite-daemon cabo: o /sys/class/power_supply não abriu — o perfil segue como está (nada veste)");
+        publica();
+        return true;
+    };
+    match perfil_do_cabo(notebook, na_tomada, pct) {
+        None => {
+            eprintln!("elite-daemon cabo: desktop (sem bateria/chassi portátil) — o cabo não veste nada (no-op honesto, v157)");
+        }
+        Some((p, c)) => {
+            *PERFIL.lock().unwrap_or_else(|e| e.into_inner()) = p;
+            CRITICO.store(c, Ordering::SeqCst);
+            eprintln!(
+                "elite-daemon cabo: notebook {} — o perfil veste {:?}{} (pct {}%) e o plano {} veste pelo elite-power",
+                if na_tomada { "na tomada" } else { "na bateria" },
+                p,
+                if c { " CRÍTICA" } else { "" },
+                pct,
+                modo_do_cabo(ATIVO.load(Ordering::SeqCst), p, c)
+            );
+        }
+    }
+    aplica();
+    publica();
+    true
+}
+
 /// F23 (1.0-143) — O ARRANQUE DA SESSÃO VESTE O DEFAULT (a diretriz
 /// literal: o daemon nasce `balanceado` — schedutil +
 /// balance_performance + GPU auto — NUNCA o desktop idle com a RX 7600
@@ -138,9 +265,21 @@ pub fn modo_do_plano(ativo: bool, perfil: PowerProfile) -> &'static str {
 /// pelo lado de cá (o elite-power vê o papel e devolve o chão) — o
 /// fantasma do crash nunca atravessa o reboot (tmpfs) nem o arranque.
 pub fn veste_arranque() {
-    eprintln!(
-        "elite-daemon: arranque — o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)"
-    );
+    // v157 — O NOTEBOOK NASCE NO CABO: o arranque lê o /sys (bateria,
+    // tomada, pct) e o perfil nasce do hardware — na bateria o EPP
+    // balance_power (power < 25%) com o DPM low, na tomada o balanceado de
+    // sempre; o desktop segue nascendo balanceado por construção.
+    let mut voz = "o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)".to_string();
+    if let Some((p, c)) = le_cabo().and_then(|(nb, t, pct)| perfil_do_cabo(nb, t, pct)) {
+        *PERFIL.lock().unwrap_or_else(|e| e.into_inner()) = p;
+        CRITICO.store(c, Ordering::SeqCst);
+        voz = format!(
+            "notebook no cabo (v157): o perfil nasce {:?}{} — o elite-power veste o EPP do amd-pstate-epp/intel_pstate e o DPM da GPU pelo /sys, zero platform_profile",
+            p,
+            if c { " CRÍTICO" } else { "" }
+        );
+    }
+    eprintln!("elite-daemon: arranque — {voz}");
     aplica();
     publica();
 }
@@ -220,6 +359,9 @@ pub fn engate_auto(on: bool) {
 /// no desligar — o pedido nunca é perdido, só adiado pelo contrato).
 pub fn perfil(to: PowerProfile) -> bool {
     *PERFIL.lock().unwrap_or_else(|e| e.into_inner()) = to;
+    // v157 — a mão do dono zera a crítica do cabo: a economia MANUAL é a
+    // de sempre (power · low); o próximo evento do cabo devolve o /sys.
+    CRITICO.store(false, Ordering::SeqCst);
     aplica();
     publica();
     true
@@ -295,7 +437,10 @@ fn define(on: bool) -> bool {
 fn aplica() {
     let ativo = ATIVO.load(Ordering::SeqCst);
     let perfil = *PERFIL.lock().unwrap_or_else(|e| e.into_inner());
-    let modo = modo_do_plano(ativo, perfil);
+    // v157 — o modo do CABO: a economia vinda da bateria veste `bateria`
+    // (balance_power · low) ou `economia` na crítica (< 25%); o resto é o
+    // plano de sempre — a vigia RECALCULA pelo estado vivo quando veste.
+    let modo = modo_do_cabo(ativo, perfil, CRITICO.load(Ordering::SeqCst));
     // F29 T7 — o gov/dpm NÃO viajam mais na closure da vigia (eram o
     // plano do PRIMEIRO pedido que abriu a janela — o dump 148 provou
     // o papel mentindo 'modo balanceado (CPU performance · GPU high)';
@@ -617,5 +762,77 @@ mod tests {
                 assert_eq!((gov, dpm), esperado, "modo {modo} com jogo ativo={a} perfil {p:?}");
             }
         }
+    }
+
+    // ══ v157 — O CABO (as funções PURAS: o /sys decide, a mão do dono segue) ══
+    #[test]
+    fn v157_desktop_e_no_op_honesto() {
+        assert_eq!(perfil_do_cabo(false, true, 80), None);
+        assert_eq!(perfil_do_cabo(false, false, 10), None);
+    }
+
+    #[test]
+    fn v157_na_tomada_o_notebook_veste_balanceado() {
+        assert_eq!(perfil_do_cabo(true, true, 10), Some((PowerProfile::Balanced, false)));
+        assert_eq!(modo_do_cabo(false, PowerProfile::Balanced, false), "balanceado");
+    }
+
+    #[test]
+    fn v157_na_bateria_o_epp_e_balance_power_acima_de_25() {
+        assert_eq!(perfil_do_cabo(true, false, 25), Some((PowerProfile::Economy, false)));
+        assert_eq!(perfil_do_cabo(true, false, 80), Some((PowerProfile::Economy, false)));
+        assert_eq!(modo_do_cabo(false, PowerProfile::Economy, false), "bateria");
+    }
+
+    #[test]
+    fn v157_bateria_critica_abaixo_de_25_veste_o_power() {
+        assert_eq!(perfil_do_cabo(true, false, 24), Some((PowerProfile::Economy, true)));
+        assert_eq!(perfil_do_cabo(true, false, 0), Some((PowerProfile::Economy, true)));
+        assert_eq!(modo_do_cabo(false, PowerProfile::Economy, true), "economia");
+    }
+
+    #[test]
+    fn v157_o_jogo_ativo_sempre_manda_no_cabo() {
+        for p in [PowerProfile::Performance, PowerProfile::Balanced, PowerProfile::Economy] {
+            for c in [true, false] {
+                assert_eq!(modo_do_cabo(true, p, c), "jogo");
+            }
+        }
+    }
+
+    #[test]
+    fn v157_a_critica_nao_vaza_para_os_outros_perfis() {
+        assert_eq!(modo_do_cabo(false, PowerProfile::Performance, true), "performance");
+        assert_eq!(modo_do_cabo(false, PowerProfile::Balanced, true), "balanceado");
+    }
+
+    #[test]
+    fn v157_le_cabo_le_o_sys_de_papel() {
+        let rig = std::env::temp_dir().join(format!("elite-v157-{}", std::process::id()));
+        let ps = rig.join("sys/class/power_supply");
+        std::fs::create_dir_all(ps.join("BAT0")).unwrap();
+        std::fs::create_dir_all(ps.join("AC")).unwrap();
+        std::fs::write(ps.join("BAT0/type"), "Battery\n").unwrap();
+        std::fs::write(ps.join("BAT0/capacity"), "40\n").unwrap();
+        std::fs::write(ps.join("AC/type"), "Mains\n").unwrap();
+        std::fs::write(ps.join("AC/online"), "0\n").unwrap();
+        // o seam do rig: a leitura respeita o ELITE_SYSROOT (a leitura do
+        // env é por chamada — cada caso escreve o seu papel antes de ler)
+        std::env::set_var("ELITE_SYSROOT", &rig);
+        assert_eq!(le_cabo(), Some((true, false, 40)));
+        std::fs::write(ps.join("AC/online"), "1\n").unwrap();
+        assert_eq!(le_cabo(), Some((true, true, 40)));
+        std::fs::write(ps.join("BAT0/capacity"), "12\n").unwrap();
+        assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(Some((PowerProfile::Economy, true))));
+        // o desktop: sem BAT* e sem chassi portátil → no-op
+        std::fs::remove_dir_all(ps.join("BAT0")).unwrap();
+        std::fs::create_dir_all(rig.join("sys/class/dmi/id")).unwrap();
+        std::fs::write(rig.join("sys/class/dmi/id/chassis_type"), "3\n").unwrap();
+        assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(None));
+        // o notebook sem BAT* visível: o chassi DMI {8,9,10,14,31} decide
+        std::fs::write(rig.join("sys/class/dmi/id/chassis_type"), "10\n").unwrap();
+        assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(Some((PowerProfile::Balanced, false))));
+        std::env::remove_var("ELITE_SYSROOT");
+        let _ = std::fs::remove_dir_all(&rig);
     }
 }

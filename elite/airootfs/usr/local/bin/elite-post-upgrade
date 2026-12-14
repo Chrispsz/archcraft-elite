@@ -519,6 +519,47 @@ f34_cinto_logind() {
     unset _f34_r _f34_pk _f34_pk_m
 }
 
+v157_laptop() { # o cinto do NOTEBOOK (tampa S3 + bateria crítica) — SÓ no chassi portátil
+    _v157l_r="${ELITE_SYSROOT:-}"
+    if command -v elite-chassi >/dev/null 2>&1 && elite-chassi >/dev/null 2>&1; then
+        _v157l_nb=1
+    else
+        _v157l_nb=0
+    fi
+    if [ "$_v157l_nb" = 0 ]; then
+        # o desktop de mesa NÃO veste o cinto do notebook (e o de era, se
+        # algum rig o plantou, sai — sem tampa e sem bateria as chaves são ruído)
+        rm -f "$_v157l_r/etc/systemd/logind.conf.d/50-elite-laptop.conf" \
+              "$_v157l_r/etc/UPower/UPower.conf.d/50-elite-laptop.conf" 2>/dev/null || true
+        tlog "v157: desktop (sem chassi portátil/bateria) — o cinto do notebook não veste (nada no /etc)"
+        unset _v157l_r _v157l_nb
+        return 0
+    fi
+    for _v157l_d in 'systemd/logind.conf.d:50-elite-laptop.logind.conf' \
+                    'UPower/UPower.conf.d:50-elite-laptop.upower.conf'; do
+        _v157l_de="${_v157l_d%%:*}"
+        _v157l_ms="$_v157l_r/usr/local/share/elite/laptop/${_v157l_d##*:}"
+        _v157l_al="$_v157l_r/etc/$_v157l_de/50-elite-laptop.conf"
+        [ -f "$_v157l_ms" ] || continue
+        if [ -e "$_v157l_al" ]; then
+            continue   # absent-only: o arquivo do dono é dele
+        fi
+        mkdir -p "${_v157l_al%/*}" 2>/dev/null || true
+        if install -m644 "$_v157l_ms" "$_v157l_al" 2>/dev/null; then
+            tlog "v157: notebook — $_v157l_de/50-elite-laptop.conf NASCEU ($(basename "$_v157l_ms"))"
+            if [ -z "$_v157l_r" ]; then
+                case "$_v157l_de" in
+                    systemd/logind.conf.d) systemctl kill -s HUP systemd-logind >/dev/null 2>&1 || true ;;
+                    UPower/UPower.conf.d)   systemctl try-restart upower.service >/dev/null 2>&1 || true ;;
+                esac
+            fi
+        else
+            tlog "v157: AVISO — $_v157l_de/50-elite-laptop.conf não vestiu (o install falhou; o caso fica nomeado)"
+        fi
+    done
+    unset _v157l_r _v157l_nb _v157l_d _v157l_de _v157l_ms _v157l_al
+}
+
 # ── F35 (1.0-155) → v156 (1.0-156) — A BASE HÍBRIDA NO rc.xml VIVO (o
 #      sync_skel é ABSENT-ONLY e o rig instalado antes da dose nunca o
 #      recebe): OS JOGOS XWayland/Proton perdem o serverDecoration="yes"
@@ -668,6 +709,109 @@ f35_migra_rc() {
         unset _f35_n _f35_ok _f35_vestiu _f35_bak _f35_tmp _f35_tem_tp
     done
     unset _f35_raiz _f35_juiz _f35_h1 _f35_rc _f35_uid1
+}
+
+# ── v157 (1.0-157 · E43) — O RENOVO DO rc.xml VIVO DO NOTEBOOK (o sync_skel
+#      é ABSENT-ONLY e o rig instalado antes da dose nunca o recebe): o
+#      brilho sai do wrapper sh -c de era para a porta DIRETA
+#      elite-brightness (o backlight VIVO amdgpu_bl1/intel_backlight, o
+#      piso de 1% e o OSD "Brilho · N%"), o touchpad ganha o
+#      clickMethod clickfinger (o clickpad PROP=5 sem botões físicos) e
+#      as teclas XF86RFKill/XF86Display nascem. Cada peça é grep-gated
+#      (o rc.xml que já a veste é domínio do dono, intocado), backup
+#      único ao lado (.bak-elite-v157), o juiz do XML ANTES do papel,
+#      escrita ATÔMICA e reconfigure na sessão viva. O NumLock nunca é
+#      tocado (a lei v157: o estado da tecla é do hardware/dono).
+v157_migra_rc() {
+    _v157_raiz="${1:-/home}"
+    _v157_juiz="${2:-}"
+    for _v157_h1 in "$_v157_raiz"/*; do
+        [ -d "$_v157_h1" ] || continue
+        _v157_rc="$_v157_h1/.config/labwc/rc.xml"
+        [ -f "$_v157_rc" ] || continue
+        if [ -z "$_v157_juiz" ]; then
+            _v157_uid1="$(stat -c %u "$_v157_h1" 2>/dev/null || echo 0)"
+            case "$_v157_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v157_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v157_rc" || continue
+        # os portões grep-gated: cada peça que já veste não é tocada
+        _v157_n=0
+        grep -q -- '--brightness +5%' "$_v157_rc" 2>/dev/null && _v157_n=$((_v157_n + 1))
+        grep -q -- '--brightness -5%' "$_v157_rc" 2>/dev/null && _v157_n=$((_v157_n + 1))
+        grep -q '<device category="touchpad">' "$_v157_rc" 2>/dev/null \
+            && ! grep -q '<clickMethod>' "$_v157_rc" 2>/dev/null && _v157_n=$((_v157_n + 1))
+        grep -q '<keybind key="XF86WLAN">' "$_v157_rc" 2>/dev/null \
+            && ! grep -q '<keybind key="XF86RFKill">' "$_v157_rc" 2>/dev/null && _v157_n=$((_v157_n + 1))
+        grep -q '<keybind key="XF86WLAN">' "$_v157_rc" 2>/dev/null \
+            && ! grep -q '<keybind key="XF86Display">' "$_v157_rc" 2>/dev/null && _v157_n=$((_v157_n + 1))
+        [ "$_v157_n" -gt 0 ] || continue
+        _v157_tmp="$(mktemp "${_v157_rc%/*}/.elite-v157.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v157_tmp" ]; then
+            tlog "v157: rc.xml do uid ${_v157_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        if awk '
+            # (1) o brilho: o wrapper de era vira a porta DIRETA da casa
+            index($0, "swayosd-client --brightness +5%") > 0 {
+                match($0, /^[ \t]*/); ind = substr($0, 1, RLENGTH)
+                print ind "<action name=\"Execute\" command=\"elite-brightness up\" />"; next
+            }
+            index($0, "swayosd-client --brightness -5%") > 0 {
+                match($0, /^[ \t]*/); ind = substr($0, 1, RLENGTH)
+                print ind "<action name=\"Execute\" command=\"elite-brightness down\" />"; next
+            }
+            # (2) o touchpad: o clickfinger antes do fecho do device
+            /<device category="touchpad">/ { tp = 1 }
+            tp && /<\/device>/ && !cm {
+                match($0, /^[ \t]*/); ind = substr($0, 1, RLENGTH)
+                print ind "  <!-- v157 (E43) — o clickfinger: o clickpad PROP=5 sem botões físicos (1 dedo = esquerdo, 2 = direito, 3 = meio) -->"
+                print ind "  <clickMethod>clickfinger</clickMethod>"
+                tp = 0; cm = 1
+            }
+            # (3) as teclas Fn: depois do </keybind> do WLAN nascem o RFKill e o Display
+            /<keybind key="XF86WLAN">/ { wl = 1 }
+            wl && /<\/keybind>/ && !fn {
+                print
+                print "    <keybind key=\"XF86RFKill\">"
+                print "      <action name=\"Execute\" command=\"elite-daemon radio\" />"
+                print "    </keybind>"
+                print "    <keybind key=\"XF86Display\">"
+                print "      <action name=\"Execute\" command=\"wdisplays\" />"
+                print "    </keybind>"
+                fn = 1; wl = 0; next
+            }
+            { print }
+        ' "$_v157_rc" >"$_v157_tmp" 2>/dev/null && [ -s "$_v157_tmp" ]; then
+            _v157_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v157_tmp" >/dev/null 2>&1 || _v157_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v157_tmp" >/dev/null 2>&1 || _v157_ok=0
+            fi
+            if [ "$_v157_ok" = 1 ]; then
+                _v157_bak="${_v157_rc}.bak-elite-v157"
+                [ -f "$_v157_bak" ] || cp -p "$_v157_rc" "$_v157_bak" 2>/dev/null || true
+                _v157_vestiu=0
+                chown --reference="$_v157_rc" "$_v157_tmp" 2>/dev/null \
+                    && chmod --reference="$_v157_rc" "$_v157_tmp" 2>/dev/null \
+                    && sync -f "$_v157_tmp" 2>/dev/null \
+                    && mv -f "$_v157_tmp" "$_v157_rc" 2>/dev/null \
+                    && _v157_vestiu=1
+                if [ "$_v157_vestiu" = 1 ]; then
+                    tlog "v157: rc.xml do uid ${_v157_uid1:-juiz} MIGRADO ($_v157_n peça(s): o brilho pela porta elite-brightness (backlight vivo + piso 1% + OSD), o clickfinger do touchpad, as teclas XF86RFKill/XF86Display — backup em rc.xml.bak-elite-v157; o NumLock intocado)"
+                    [ -n "$_v157_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "v157: rc.xml do uid ${_v157_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            else
+                tlog "v157: rc.xml do uid ${_v157_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_v157_tmp" ] && rm -f "$_v157_tmp" 2>/dev/null || true
+        unset _v157_n _v157_ok _v157_vestiu _v157_bak _v157_tmp
+    done
+    unset _v157_raiz _v157_juiz _v157_h1 _v157_rc _v157_uid1
 }
 
 # ── v156 (1.0-156) — A CEIFA DO CLIPHIST NOS RIGS VIVOS (o fechamento da
@@ -1376,6 +1520,20 @@ if [ "${1:-}" = "juiz-v156" ]; then
     v156_ceifa_cliphist "${ELITE_JUIZ_HOME:-/home}" juiz
     v156_migra_volume "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v156: concluído (a ceifa + o menu + as teclas de volume da v156 correram no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v157 (1.0-157) — O MODO `juiz-v157` (a porta da CI para o renovo do
+# rc.xml do notebook em rig de mentira: o brilho pela porta
+# elite-brightness, o clickfinger, as teclas XF86RFKill/XF86Display — a
+# suíte pericia o papel DEPOIS)
+if [ "${1:-}" = "juiz-v157" ]; then
+    v157_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v157: concluído (o renovo do rc.xml do notebook correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+if [ "${1:-}" = "juiz-v157l" ]; then
+    v157_laptop
+    tlog "post-upgrade juiz-v157l: concluído (o cinto do notebook correu no rig de mentira pelo ELITE_SYSROOT — a suíte pericia o /etc de papel)"
     exit 0
 fi
 if [ "${1:-}" = "juiz-v156vol" ]; then
@@ -5273,6 +5431,8 @@ f31_migra_environment /home
 f34_migra_rc /home
 f34_cinto_logind
 f35_migra_rc /home
+v157_migra_rc /home
+v157_laptop
 v156_ceifa_cliphist /home
 v156_migra_menu /home
 v156_migra_volume /home

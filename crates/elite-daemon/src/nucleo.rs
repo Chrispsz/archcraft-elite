@@ -184,6 +184,13 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // do botão de jogo da barra pede AQUI: o daemon guarda,
                     // aplica pelo sysfs e publica — zero powerprofilesctl)
                     BusReq::Profile { to } => crate::game::perfil(to),
+                    // v157 — O CABO PELO FIO (o udev 99-elite-power.rules
+                    // chama `elite-daemon cabo` no plug/unplug): o daemon
+                    // lê o /sys (bateria/tomada/pct), guarda o perfil do
+                    // notebook e veste pelo elite-power — o EPP do
+                    // amd-pstate-epp/intel_pstate + o DPM do amdgpu, zero
+                    // platform_profile; o desktop é no-op honesto.
+                    BusReq::PerfilCabo => crate::game::cabo(),
                     // F24 (1.0-144) — O RÁDIO Wi-Fi PELO FIO (o DIREITO do
                     // botão de rede da barra): o Powered do Device do iwd
                     // veste no D-Bus (o LED apaga de verdade — rfkill

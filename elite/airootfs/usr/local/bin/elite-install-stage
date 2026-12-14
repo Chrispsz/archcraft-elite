@@ -564,12 +564,31 @@ if command -v elite-chassi >/dev/null 2>&1 && elite-chassi >/dev/null 2>&1; then
     arch-chroot "$ROOT" pacman -S --needed --noconfirm brightnessctl upower alsa-ucm-conf >/dev/null 2>&1 \
         && echo "ELITE: v157 — notebook: brightnessctl + upower + alsa-ucm-conf no alvo (o chassi decidiu)" \
         || echo "ELITE: AVISO — o par do notebook não vestiu (o pacman do alvo fala; o próximo -Syu cobre)"
+    # (b2) O CINTO DO NOTEBOOK veste o /etc do alvo: a tampa S3 (logind) e
+    #      a bateria crítica 20/5/2 → PowerOff (UPower) — os mestres viajam
+    #      em /usr/local/share/elite/laptop; o notebook na ISO antiga sem os
+    #      mestres segue sem o cinto aqui (a dose v157_laptop veste depois).
+    for _v157_d in 'systemd/logind.conf.d:50-elite-laptop.logind.conf' \
+                   'UPower/UPower.conf.d:50-elite-laptop.upower.conf'; do
+        _v157_de="${_v157_d%%:*}"
+        _v157_df="${_v157_d##*:}"
+        _v157_ms="${ROOT}/usr/local/share/elite/laptop/$_v157_df"
+        [ -r "$_v157_ms" ] || continue
+        mkdir -p "${ROOT}/etc/$_v157_de" 2>/dev/null || true
+        cp -p "$_v157_ms" "${ROOT}/etc/$_v157_de/50-elite-laptop.conf" 2>/dev/null \
+            && echo "ELITE: v157 — notebook: /etc/$_v157_de/50-elite-laptop.conf vestido no alvo (o cinto da tampa e da bateria)"
+    done
+    unset _v157_d _v157_de _v157_df _v157_ms
 else
     if arch-chroot "$ROOT" pacman -Rns --noconfirm upower alsa-ucm-conf >/dev/null 2>&1; then
         echo "ELITE: v157 — desktop: upower + alsa-ucm-conf REMOVIDOS do alvo (o par é do notebook)"
     else
         echo "ELITE: v157 — desktop: upower/alsa-ucm-conf seguem (ausentes ou dependentes vivos do pacman)"
     fi
+    # o desktop de mesa NÃO veste o cinto do notebook (sem tampa, sem
+    # bateria: as chaves seriam ruído — a ISO de era que as plantou perde)
+    rm -f "${ROOT}/etc/systemd/logind.conf.d/50-elite-laptop.conf" \
+          "${ROOT}/etc/UPower/UPower.conf.d/50-elite-laptop.conf" 2>/dev/null || true
 fi
 
 # (c) O REALTEK rtw89 GANHA O ASPM CALADO: o RTL8852BE/BS (10ec:b852 e a

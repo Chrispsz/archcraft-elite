@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-brightness — O BRILHO DO NOTEBOOK PELO BACKLIGHT
+# VIVO (v157 · E43): as teclas XF86MonBrightnessUp/Down do rc.xml chamam
+# ESTA porta (a execução direta é a lei da v156 — zero wrapper sh -c).
+# ═══════════════════════════════════════════════════════════════════════════
+# POR QUÊ EXISTE (o VAIO FE16 do laboratório — Ryzen 3 7330U Barcelo):
+# o swayosd de era e o brightnessctl SEM device pegavam o PRIMEIRO nó de
+# /sys/class/backlight — em notebooks AMD/Intel modernos existe o
+# amdgpu_bl1 / intel_backlight (o painel de verdade, centenas de degraus)
+# AO LADO de um acpi_video0 fantasma (100 degraus que não mudam a tela):
+# o brilho "descia" no OSD e a tela seguia igual. AQUI o nó VIVO é
+# resolvido a cada gesto — o de MAIOR max_brightness é o painel real — e
+# o brightnessctl veste por NOME (-d) na classe backlight (-c).
+#
+# O PISO DE 1%: `set 5%-` com o painel em 3% dava 0 → tela PRETA com o
+# dono no escuro (o bug clássico do brightnessctl sem guarda). Abaixo do
+# passo o piso de 1% veste — nunca o zero.
+#
+# O OSD: o craft-osd da casa narra "Brilho · 45%" (a gramática do v156 —
+# o nome junto ao percentual, display-brightness-symbolic); enquanto um
+# OSD já está na tela (a tecla presa no repeat) o gesto só veste o nível
+# — nenhum enxame de janelas layer-shell nasce do autorepeat.
+#
+# USO: elite-brightness up|down|get   ·   rc 0 sempre (a tecla nunca trava)
+# SEAMS: ELITE_SYSROOT (o galpão de papel da CI) · BRIGHTNESSCTL · CRAFTOSD
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+R="${ELITE_SYSROOT:-}"
+BC="${BRIGHTNESSCTL:-brightnessctl}"
+OSDBIN="${CRAFTOSD:-craft-osd}"
+PASSO=5      # o passo de sempre (F35: 5% — a tela do VAIO tem 20 degraus úteis)
+PISO=1       # nunca 0: o piso de 1%
+
+uso() {
+    printf '%s\n' \
+        'uso: elite-brightness up|down|get — o brilho do notebook pelo backlight VIVO' \
+        '  up | down  sobe/desce 5% pelo brightnessctl (-c backlight -d <nó vivo>) com' \
+        '             piso de 1% e o OSD "Brilho · N%" do craft-osd' \
+        '  get        imprime o percentual atual (o rig da CI lê)' \
+        '  -h | --help | uso  este papel'
+    exit "${1:-0}"
+}
+case "${1:-}" in -h|--help|uso) uso 0 ;; up|down|get) ;; *) uso 2 ;; esac
+
+# ── 1. O BACKLIGHT VIVO: o de MAIOR max_brightness é o painel de verdade ──
+dev=""
+max=0
+for b in "$R"/sys/class/backlight/*; do
+    [ -r "$b/brightness" ] || continue
+    m="$(cat "$b/max_brightness" 2>/dev/null || echo 0)"
+    case "$m" in ''|*[!0-9]*) m=0 ;; esac
+    if [ "$m" -gt "$max" ]; then
+        max="$m"
+        dev="${b##*/}"
+    fi
+done
+if [ -z "$dev" ]; then
+    echo "elite-brightness: nenhum backlight em /sys/class/backlight (desktop sem painel — a tecla é no-op honesto)" >&2
+    exit 0
+fi
+bl="$R/sys/class/backlight/$dev"
+cur="$(cat "$bl/brightness" 2>/dev/null || echo 0)"
+case "$cur" in ''|*[!0-9]*) cur=0 ;; esac
+[ "$max" -gt 0 ] || max=255
+
+pct_de() { # $1 = nível absoluto → percentual inteiro (arredondado para cima: 1/255 é 1%, não 0%)
+    printf '%s\n' "$(( ($1 * 100 + $max - 1) / $max ))"
+}
+pct="$(pct_de "$cur")"
+
+if [ "${1:-}" = "get" ]; then
+    printf '%s\n' "$pct"
+    exit 0
+fi
+
+# ── 2. O GESTO: o piso de 1% veste quando o passo daria zero ───────────────
+vestiu=0
+if [ "${1:-}" = "up" ]; then
+    "$BC" -q -c backlight -d "$dev" set "${PASSO}%+" >/dev/null 2>&1 && vestiu=1
+else
+    if [ $(( cur * 100 / max )) -le "$PASSO" ]; then
+        "$BC" -q -c backlight -d "$dev" set "${PISO}%" >/dev/null 2>&1 && vestiu=1
+    else
+        "$BC" -q -c backlight -d "$dev" set "${PASSO}%-" >/dev/null 2>&1 && vestiu=1
+    fi
+fi
+[ "$vestiu" = 1 ] || echo "elite-brightness: o brightnessctl não vestiu $dev (sem permissão no logind? o udev 99-elite do backlight é o cinto)" >&2
+
+# ── 3. A VERDADE RE-LIDA e o OSD (sem enxame: um OSD por vez) ─────────────
+cur="$(cat "$bl/brightness" 2>/dev/null || echo "$cur")"
+case "$cur" in ''|*[!0-9]*) cur=0 ;; esac
+pct="$(pct_de "$cur")"
+if command -v "$OSDBIN" >/dev/null 2>&1 && ! pgrep -x "${OSDBIN##*/}" >/dev/null 2>&1; then
+    "$OSDBIN" "Brilho · ${pct}%" display-brightness-symbolic --ms 700 >/dev/null 2>&1 &
+fi
+printf 'elite-brightness: %s %s · %s%%\n' "$dev" "${1:-}" "$pct" >&2
+exit 0

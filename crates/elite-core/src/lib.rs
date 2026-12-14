@@ -452,6 +452,18 @@ pub enum BusReq {
     /// livra o autor (a escola do cross-dismiss da barra: quem FECHA
     /// não reabre a própria porta).
     FechaOverlays { who: String },
+    /// v157 — O PERFIL PELO CABO (o udev `99-elite-power.rules` chama
+    /// `elite-daemon cabo` como raiz no plug/unplug do carregador e no
+    /// add da BAT*): o daemon LÊ o /sys — bateria, tomada e porcentagem
+    /// — e veste o plano do notebook: na bateria o EPP `balance_power`
+    /// do amd-pstate-epp OU do intel_pstate (o `power` abaixo de 25%) com
+    /// o DPM `low` do amdgpu; na tomada `balance_performance` + `auto`;
+    /// o jogo ativo segue mandando (performance/high) e o perfil fica
+    /// GUARDADO para o desligar — o mesmo contrato do verbo Profile.
+    /// Zero `platform_profile` no caminho: o nó é o energy_performance_preference
+    /// de cada CPU e o power_dpm_force_performance_level da GPU. O
+    /// desktop (sem BAT*/chassi portátil) é no-op honesto.
+    PerfilCabo,
 }
 
 /// Os verbos de mídia (MPRIS) no fio do bus.

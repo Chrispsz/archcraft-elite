@@ -4054,7 +4054,7 @@ file_has "tune F35: o swappiness 180 e o page-cluster 0 são do ÚNICO dono (99-
 file_hasnt "sysctl F35: um dono por chave — o swappiness NÃO mora no gaming" "$AIROOTFS/etc/sysctl.d/99-elite-gaming.conf" 'vm.swappiness'
 file_has "dose F35: o power-profiles-daemon alterna pelo chassi na transação" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'systemctl enable --now power-profiles-daemon.service'
 file_exists "udev F35: a regra do perfil pelo cabo (o evento do power_supply é o relógio — zero polling)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules"
-file_has "udev F35: a mudança da tomada chama o elite-perfil-energia" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="/usr/local/bin/elite-perfil-energia"'
+file_has "udev F35→v157: a mudança da tomada chama o elite-daemon cabo PRIMEIRO e o elite-perfil-energia (fallback sem sessão) DEPOIS" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="/usr/local/bin/elite-daemon cabo", RUN+="/usr/local/bin/elite-perfil-energia"'
 file_has "energia F35: na bateria é power-saver, na tomada balanced" "$AIROOTFS/usr/local/bin/elite-perfil-energia" 'if [ "$_no_cabo" = "1" ]; then perfil=power-saver; else perfil=balanced; fi'
 file_has "stage F35: o notebook veste o power-profiles-daemon desde a instalação" "$AIROOTFS/usr/local/bin/elite-install-stage" 'systemctl enable power-profiles-daemon.service'
 file_has "stage F35: o DEEP nativo no instalador (o notebook [s2idle] preserva o sono)" "$AIROOTFS/usr/local/bin/elite-install-stage" "grep -q '\[s2idle\]' /sys/power/mem_sleep"
@@ -4067,7 +4067,7 @@ file_has "rc F35: a tecla do touchpad veste o elite-touchpad" "$RC" '<keybind ke
 file_has "rc F35: a tecla do rádio veste o elite-daemon radio" "$RC" '<keybind key="XF86WLAN">'
 file_has "rc F35→v156: o touchpad é DIRETO (o argv puro — zero wrapper sh -c)" "$RC" '<action name="Execute" command="elite-touchpad toggle" />'
 file_has "rc F35→v156: o rádio é DIRETO (o argv puro — zero wrapper sh -c)" "$RC" '<action name="Execute" command="elite-daemon radio" />'
-file_has "rc F35: o brilho desce a passos de 5%" "$RC" 'brightnessctl set +5%'
+file_has "rc F35→v157: o brilho desce a passos de 5% pela porta elite-brightness (o passo é do script — PASSO=5)" "$RC" 'command="elite-brightness up"'
 file_has "rc v156: as teclas de volume vestem o elite-select vol DIRETO (o OSD narra o nome da saída junto ao percentual)" "$RC" '<action name="Execute" command="elite-select vol raise" />'
 file_hasnt "rc v156: o swayosd-client de era sai das teclas de volume (o OSD da casa narra QUAL saída está falando)" "$RC" 'swayosd-client --output-volume'
 file_has "elite-select v156: o wpctl é a queda honesta do volume (a MESMA fonte do daemon e da barra — mora DENTRO do verbo vol)" "$SEL" 'set-volume -l 1.5'
@@ -4094,6 +4094,7 @@ fi
 # ══ v157 (E42) — O CALAMARES INTELIGENTE: btrfs @ layout, ABNT2, chassi ════
 CUSTV157="elite/fragments/elite-customize.sh"
 STAGE157="$AIROOTFS/usr/local/bin/elite-install-stage"
+STAGE157X="$AIROOTFS/usr/local/bin/elite-install-stage"
 file_has "v157 customize: o layout btrfs nomeado da casa nasce no partition.conf (E42)" "$CUSTV157" 'btrfsSubvolumes:'
 for _v157_sv in '@' '@home' '@log' '@pkg' '@snapshots'; do
     file_has "v157 Calamares: o subvolume $_v157_sv no partition.conf do customize (E42)" "$CUSTV157" "subvolume: \"$_v157_sv\""
@@ -4134,6 +4135,156 @@ else
     t_fail "v157 E42: o awk do partition.conf" "$(cat "$_v157_pc.out" | tr '\n' '|')"
 fi
 unset _v157_pc _v157_sv CUSTV157 STAGE157
+
+# ══ v157 (E43) — O PERFIL UNIVERSAL DE NOTEBOOK: EPP AMD/Intel pelo cabo ══
+GAME157="crates/elite-daemon/src/game.rs"
+POWER157="$AIROOTFS/usr/local/bin/elite-power"
+RC157S="$AIROOTFS/etc/skel/.config/labwc/rc.xml"
+file_has "v157 core: o verbo PerfilCabo viaja no fio do bus (o udev chama a porta cabo)" "crates/elite-core/src/lib.rs" 'PerfilCabo,'
+file_has "v157 daemon: o despacho do PerfilCabo no núcleo" "crates/elite-daemon/src/nucleo.rs" 'BusReq::PerfilCabo => crate::game::cabo()'
+file_has "v157 daemon: o juízo PURO do cabo (notebook/tomada/pct → perfil; desktop = None)" "$GAME157" 'pub fn perfil_do_cabo(notebook: bool, na_tomada: bool, pct: u8) -> Option<(PowerProfile, bool)>'
+file_has "v157 daemon: a crítica é SÓ abaixo de 25%" "$GAME157" 'Some((PowerProfile::Economy, pct < 25))'
+file_has "v157 daemon: o modo do cabo (bateria = balance_power · low; economia = power)" "$GAME157" 'pub fn modo_do_cabo(ativo: bool, perfil: PowerProfile, critico: bool)'
+file_has "v157 daemon: a leitura do /sys é universal (BAT* OU chassi DMI {8,9,10,14,31} — o elite-chassi em Rust)" "$GAME157" '"8" | "9" | "10" | "14" | "31"'
+file_has "v157 daemon: a tomada é o online do Mains (o evento do cabo pelo sysfs)" "$GAME157" '"Mains" =>'
+file_has "v157 daemon: o arranque nasce NO CABO no notebook (nada de balanceado cego na bateria)" "$GAME157" 'le_cabo().and_then(|(nb, t, pct)| perfil_do_cabo(nb, t, pct))'
+file_has "v157 daemon: a aplicação usa o modo do cabo (CRITICO no estado vivo)" "$GAME157" 'let modo = modo_do_cabo(ativo, perfil, CRITICO.load(Ordering::SeqCst));'
+file_has "v157 daemon: a mão do dono zera a crítica (a economia manual é a de sempre)" "$GAME157" 'CRITICO.store(false, Ordering::SeqCst);'
+file_has "v157 daemon: o jogo ativo SEMPRE manda no cabo" "$GAME157" 'assert_eq!(modo_do_cabo(true, p, c), "jogo");'
+file_has "v157 daemon: o desktop é no-op honesto com voz" "$GAME157" 'o cabo não veste nada (no-op honesto, v157)'
+file_hasnt "v157 daemon: ZERO platform_profile no caminho do EPP" "$GAME157" '/sys/firmware/acpi/platform_profile'
+file_has "v157 CLI: a porta cabo varre /run/user/<uid>/elite/bus.sock (o udev não tem sessão)" "crates/elite-daemon/src/main.rs" '.join("elite").join("bus.sock")'
+file_has "v157 CLI: a porta cabo manda o PerfilCabo e espera o Ack" "crates/elite-daemon/src/main.rs" 'cli.send_req(elite_core::BusReq::PerfilCabo)'
+file_has "v157 CLI: a porta cabo está no usage" "crates/elite-daemon/src/main.rs" 'cabo = v157 — A PORTA DO CABO'
+file_has "v157 power: o modo bateria veste balance_power + DPM low (o meio termo do amd-pstate-epp E do intel_pstate)" "$POWER157" 'bateria)      GOV=schedutil;   DPM=low;  EPP=balance_power ;;'
+file_has "v157 power: o help lista o modo bateria" "$POWER157" 'modo bateria:'
+file_has "v157 udev: a tomada chama o elite-daemon cabo (o dono do EPP é o daemon da sessão)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'RUN+="/usr/local/bin/elite-daemon cabo"'
+file_has "v157 udev: o add da BAT* também pede o cabo ao daemon" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ENV{POWER_SUPPLY_TYPE}=="Battery", RUN+="/usr/local/bin/elite-daemon cabo"'
+file_has "v157 ppd: com sessão viva o elite-perfil-energia é o no-op (dois donos do mesmo EPP = corrida)" "$AIROOTFS/usr/local/bin/elite-perfil-energia" 'sessão viva no bus — o elite-daemon cabo veste o perfil (v157)'
+# ── o wake-guard: a tampa/teclado/botão ACORDAM, o USB externo NÃO ──
+ACPI157="$AIROOTFS/usr/local/bin/elite-acpi-wakeup"
+file_has "v157 wake-guard: a allowlist mantém LID PS2K PWRB SLPB (a tampa e o teclado do notebook acordam a máquina)" "$ACPI157" 'MANTEM="PWRB SLPB PBTN PS2K LID"'
+file_has "v157 wake-guard: o XHC/USB externo segue DESARMADO (o mouse esquecido não acorda o notebook na mochila)" "$ACPI157" 'XHC'
+LD157="$AIROOTFS/usr/local/share/elite/laptop/50-elite-laptop.logind.conf"
+UP157="$AIROOTFS/usr/local/share/elite/laptop/50-elite-laptop.upower.conf"
+file_line_exact "v157 logind: fechar a tampa suspende" "$LD157" 'HandleLidSwitch=suspend'
+file_line_exact "v157 logind: na tomada a tampa também suspende" "$LD157" 'HandleLidSwitchExternalPower=suspend'
+file_line_exact "v157 logind: com monitor externo (dock) a mesa segue viva" "$LD157" 'HandleLidSwitchDocked=ignore'
+file_line_exact "v157 upower: a política em porcentagem" "$UP157" 'UsePercentageForPolicy=true'
+file_line_exact "v157 upower: 20% é o aviso" "$UP157" 'PercentageLow=20.0'
+file_line_exact "v157 upower: 5% é a crítica" "$UP157" 'PercentageCritical=5.0'
+file_line_exact "v157 upower: 2% dispara a ação" "$UP157" 'PercentageAction=2.0'
+file_line_exact "v157 upower: a ação é o desligamento limpo (PowerOff)" "$UP157" 'CriticalPowerAction=PowerOff'
+file_has "v157 build: os mestres do laptop viajam no pacote (install -m644 no belt)" "$BS" 'MOLDE[laptop_install]'
+file_has "v157 build: os mestres do laptop saem com o pacote" "$BS" 'MOLDE[laptop_rm]'
+file_has "v157 stage: o notebook veste o cinto no /etc do alvo" "$STAGE157X" '50-elite-laptop.logind.conf'
+file_has "v157 stage: o desktop NÃO veste o cinto do notebook (o de era sai)" "$STAGE157X" 'rm -f "${ROOT}/etc/systemd/logind.conf.d/50-elite-laptop.conf"'
+file_has "v157 dose: o cinto é chassi-gated (elite-chassi decide) E absent-only" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v157_laptop() {'
+file_has "v157 dose: o desktop perde o cinto de era" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o cinto do notebook não veste (nada no /etc)'
+file_has "v157 dose: a porta juiz-v157l da CI" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v157l'
+file_has "v157 dose: o logind relê com SIGHUP quando o cinto veste no rig vivo" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl kill -s HUP systemd-logind'
+file_has "v157 sono: o lock ANTES do sono é a lei de sempre (o PrepareForSleep trava pelo craft-lock)" "crates/elite-daemon/src/idle.rs" 'PrepareForSleep'
+# ── o rc.xml do notebook: brilho vivo, clickfinger, Fn ──
+file_has "v157 rc.xml: o brilho sobe pela porta elite-brightness (execução DIRETA)" "$RC157S" 'command="elite-brightness up"'
+file_has "v157 rc.xml: o brilho desce pela porta elite-brightness" "$RC157S" 'command="elite-brightness down"'
+file_hasnt "v157 rc.xml: o wrapper sh -c do brilho de era MORREU" "$RC157S" 'swayosd-client --brightness'
+file_has "v157 rc.xml: o touchpad é clickfinger (o clickpad PROP=5 sem botões físicos)" "$RC157S" '<clickMethod>clickfinger</clickMethod>'
+file_has "v157 rc.xml: o touchpad segue com tap + rolagem natural + clique na digitação" "$RC157S" '<disableWhileTyping>yes</disableWhileTyping>'
+file_has "v157 rc.xml: a tecla XF86Display abre o wdisplays" "$RC157S" 'command="wdisplays"'
+file_has "v157 rc.xml: a tecla XF86RFKill é o rádio (o verbo do XF86WLAN)" "$RC157S" '<keybind key="XF86RFKill">'
+file_has "v157 rc.xml: o XF86TouchpadToggle segue (elite-touchpad toggle)" "$RC157S" 'command="elite-touchpad toggle"'
+file_has "v157 rc.xml: o XF86AudioMicMute segue com o OSD de entrada" "$RC157S" 'swayosd-client --input-volume mute-toggle'
+file_hasnt "v157 rc.xml: NENHUM NumLock forçado (nenhum numlock de era)" "$RC157S" 'numlock'
+file_has "v157 rc.xml: a lei do NumLock está escrita (o estado é do hardware/dono)" "$RC157S" 'O NUMLOCK NÃO É FORÇADO'
+# ── o elite-brightness: o backlight VIVO + o piso de 1% + o OSD ──
+BR157="$AIROOTFS/usr/local/bin/elite-brightness"
+file_line_exact "v157 brightness: a porta nasce executável no airootfs" "$BR157" 'PISO=1       # nunca 0: o piso de 1%'
+file_has "v157 brightness: o nó VIVO é o de MAIOR max_brightness (o acpi_video0 fantasma perde)" "$BR157" 'if [ "$m" -gt "$max" ]; then'
+file_has "v157 brightness: o brightnessctl veste por NOME na classe backlight" "$BR157" '-c backlight -d "$dev"'
+file_has "v157 brightness: o piso de 1% veste quando o passo daria zero" "$BR157" 'set "${PISO}%"'
+file_has "v157 brightness: o OSD narra Brilho · N% (a gramática do v156)" "$BR157" '"Brilho · ${pct}%" display-brightness-symbolic'
+file_has "v157 brightness: sem enxame de OSD (um por vez no autorepeat)" "$BR157" 'pgrep -x'
+file_has "v157 brightness: o seam ELITE_SYSROOT dos rigs" "$BR157" 'R="${ELITE_SYSROOT:-}"'
+# ── a migração v157 do rc.xml vivo ──
+POS157="$AIROOTFS/usr/local/bin/elite-post-upgrade"
+file_has "v157 migra: o wrapper do brilho vira a porta direta" "$POS157" 'command=\"elite-brightness up\"'
+file_has "v157 migra: o clickfinger antes do fecho do device touchpad" "$POS157" '<clickMethod>clickfinger</clickMethod>'
+file_has "v157 migra: as teclas RFKill/Display nascem depois do WLAN" "$POS157" '<keybind key=\"XF86RFKill\">'
+file_has "v157 migra: o backup .bak-elite-v157" "$POS157" '.bak-elite-v157'
+file_has "v157 migra: a porta juiz-v157 da CI" "$POS157" 'juiz-v157'
+file_has "v157 migra: a dose chama v157_migra_rc no /home de sempre" "$POS157" 'v157_migra_rc /home'
+file_has "v157 migra: o reconfigure da sessão viva" "$POS157" 'o clickfinger do touchpad, as teclas XF86RFKill/XF86Display'
+unset GAME157 POWER157 RC157S LD157 UP157 BR157 POS157 STAGE157X
+
+# a PROVA FUNCIONAL do elite-brightness em rig de papel: dois backlights
+# (o acpi_video0 fantasma de 100 + o amdgpu_bl1 de 255) → o nó VIVO é o de
+# MAIOR max_brightness; o stub do brightnessctl grava no sysfs de papel e
+# LOGA o argv; o piso de 1% veste quando o passo daria zero; o OSD narra.
+BR157W="$WORK/rig-br157"
+rm -rf "$BR157W"
+mkdir -p "$BR157W/stub" "$BR157W/sys/class/backlight/amdgpu_bl1" "$BR157W/sys/class/backlight/acpi_video0"
+printf '%s\n' 255 > "$BR157W/sys/class/backlight/amdgpu_bl1/max_brightness"
+printf '%s\n' 100 > "$BR157W/sys/class/backlight/acpi_video0/max_brightness"
+printf '%s\n' 128 > "$BR157W/sys/class/backlight/amdgpu_bl1/brightness"
+printf '%s\n' 50  > "$BR157W/sys/class/backlight/acpi_video0/brightness"
+cat > "$BR157W/stub/brightnessctl" <<'BRS'
+#!/bin/sh
+echo "brightnessctl $*" >> "$BR157W/log"
+dev=""; val=""
+while [ $# -gt 0 ]; do
+    case "$1" in -d) dev="$2"; shift ;; set) val="$2"; shift ;; esac
+    shift
+done
+max="$(cat "$BR157W/sys/class/backlight/$dev/max_brightness")"
+cur="$(cat "$BR157W/sys/class/backlight/$dev/brightness")"
+case "$val" in
+    *%+) novo=$(( cur + max * 5 / 100 )) ;;
+    *%-) novo=$(( cur - max * 5 / 100 )) ;;
+    *%)  novo=$(( max * ${val%%%} / 100 )) ;;
+esac
+[ "$novo" -lt 0 ] && novo=0
+[ "$novo" -gt "$max" ] && novo="$max"
+echo "$novo" > "$BR157W/sys/class/backlight/$dev/brightness"
+BRS
+cat > "$BR157W/stub/craft-osd" <<'OBS'
+#!/bin/sh
+echo "craft-osd $*" >> "$BR157W/log"
+OBS
+chmod +x "$BR157W/stub/brightnessctl" "$BR157W/stub/craft-osd"
+export BR157W
+br157_run() { env ELITE_SYSROOT="$BR157W" BRIGHTNESSCTL="$BRW/stub/brightnessctl" CRAFTOSD="$BRW/stub/craft-osd" bash "$AIROOTFS/usr/local/bin/elite-brightness" "$@" 2>/dev/null; }
+BRW="$BR157W"
+_v157_g="$(br157_run get)"
+[ "$_v157_g" = 51 ] \
+    && t_ok "rig brightness v157: o nó VIVO é o amdgpu_bl1 (255 degraus — o acpi_video0 fantasma perde) e o get lê DELE (128/255 → 51%)" \
+    || t_fail "rig brightness v157: o get do backlight vivo" "veio '$_v157_g' (esperado 51)"
+br157_run up >/dev/null
+sleep 0.3
+if grep -q -- '-c backlight -d amdgpu_bl1 set 5%+' "$BR157W/log" 2>/dev/null \
+   && [ "$(cat "$BR157W/sys/class/backlight/amdgpu_bl1/brightness")" = 140 ] \
+   && [ "$(cat "$BR157W/sys/class/backlight/acpi_video0/brightness")" = 50 ] \
+   && grep -q 'Brilho · 55%' "$BR157W/log" 2>/dev/null; then
+    t_ok "rig brightness v157: o up veste +5% NO amdgpu_bl1 pelo brightnessctl -c backlight -d (140/255) e o OSD narra 'Brilho · 55%' (o fantasma intocado)"
+else
+    t_fail "rig brightness v157: o up pelo nó vivo" "$(cat "$BR157W/log" 2>/dev/null | head -3; cat "$BR157W/sys/class/backlight/amdgpu_bl1/brightness")"
+fi
+printf '%s\n' 5 > "$BR157W/sys/class/backlight/amdgpu_bl1/brightness"
+: > "$BR157W/log"
+br157_run down >/dev/null
+sleep 0.3
+if grep -q -- '-d amdgpu_bl1 set 1%' "$BR157W/log" 2>/dev/null \
+   && ! grep -q -- 'set 5%-' "$BR157W/log" 2>/dev/null \
+   && [ "$(cat "$BR157W/sys/class/backlight/amdgpu_bl1/brightness")" = 2 ]; then
+    t_ok "rig brightness v157: no 2% o down veste o PISO DE 1% (nunca o zero — a tela preta de era morre)"
+else
+    t_fail "rig brightness v157: o piso de 1%" "$(cat "$BR157W/log" 2>/dev/null | head -3; cat "$BR157W/sys/class/backlight/amdgpu_bl1/brightness")"
+fi
+# sem backlight (o desktop): a tecla é no-op honesto com voz (rc 0)
+mkdir -p "$BR157W/vazio/sys/class"
+env ELITE_SYSROOT="$BR157W/vazio" bash "$AIROOTFS/usr/local/bin/elite-brightness" up >/dev/null 2>&1 \
+    && t_ok "rig brightness v157: sem backlight o gesto é no-op honesto rc 0 (desktop sem painel — a tecla nunca trava)" \
+    || t_fail "rig brightness v157: o no-op do desktop" "rc ≠ 0"
+unset BR157W BRW _v157_g
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

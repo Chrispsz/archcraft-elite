@@ -1445,5 +1445,150 @@ else
 fi
 unset RIGM M33F M31F
 
+# ══════════════════════════════════════════════════════════════════════════
+# v157 (E43) — O RENOVO DO rc.xml DO NOTEBOOK EM CARNE: o rc.xml da era
+# (o brilho no wrapper sh -c da F35, o touchpad sem clickMethod, o WLAN
+# sem os irmãos RFKill/Display) migra pela porta `juiz-v157`; o dono (o
+# W-a e o XF86PowerOff) sobrevive; o papel final parseia; o backup
+# .bak-elite-v157 nasce; a segunda passada é no-op BYTE a BYTE.
+# ══════════════════════════════════════════════════════════════════════════
+RIG157="$WORK/rig-v157"
+rm -rf "$RIG157"; mkdir -p "$RIG157/home/dono/.config/labwc"
+cat >"$RIG157/home/dono/.config/labwc/rc.xml" <<'RC157ERA'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <libinput>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <naturalScroll>yes</naturalScroll>
+      <disableWhileTyping>yes</disableWhileTyping>
+      <middleEmulation>yes</middleEmulation>
+    </device>
+  </libinput>
+  <keyboard>
+    <keybind key="W-a">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
+    <keybind key="XF86PowerOff">
+      <action name="Execute" command="elite-select power" />
+    </keybind>
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute" command="sh -c 'swayosd-client --brightness +5% || brightnessctl set +5%'" />
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="sh -c 'swayosd-client --brightness -5% || brightnessctl set 5%-'" />
+    </keybind>
+    <keybind key="XF86WLAN">
+      <action name="Execute" command="elite-daemon radio" />
+    </keybind>
+  </keyboard>
+</labwc_config>
+RC157ERA
+RC157="$RIG157/home/dono/.config/labwc/rc.xml"
+v157_migra_rig() { # v157_migra_rig <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG157/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup157.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v157 >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG157/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup157.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v157 >/dev/null 2>&1
+    fi
+}
+v157_migra_rig "$RIG/posup157.log"
+if grep -qF '<action name="Execute" command="elite-brightness up" />' "$RC157" 2>/dev/null \
+   && grep -qF '<action name="Execute" command="elite-brightness down" />' "$RC157" \
+   && ! grep -q -- '--brightness' "$RC157" 2>/dev/null; then
+    t_ok "rig v157: o brilho sai do wrapper sh -c de era e veste a porta DIRETA elite-brightness (o backlight vivo + o piso de 1% + o OSD)"
+else
+    t_fail "rig v157: a porta elite-brightness no rc.xml" "$(grep -n 'XF86MonBrightness' -A1 "$RC157" | head -4)"
+fi
+if grep -qF '<clickMethod>clickfinger</clickMethod>' "$RC157" 2>/dev/null \
+   && grep -qF '<device category="touchpad">' "$RC157" \
+   && [ "$(grep -c '<clickMethod>' "$RC157")" = 1 ]; then
+    t_ok "rig v157: o touchpad ganha o clickMethod clickfinger (o clickpad PROP=5 sem botões físicos) — UM só"
+else
+    t_fail "rig v157: o clickfinger do touchpad" "$(grep -n 'clickMethod\|touchpad' "$RC157" | head -4)"
+fi
+if grep -q '<keybind key="XF86RFKill">' "$RC157" 2>/dev/null \
+   && grep -qF 'command="elite-daemon radio"' "$RC157" \
+   && grep -q '<keybind key="XF86Display">' "$RC157" 2>/dev/null \
+   && grep -qF 'command="wdisplays"' "$RC157" \
+   && [ "$(grep -c '<keybind ' "$RC157")" = 7 ]; then
+    t_ok "rig v157: as teclas XF86RFKill e XF86Display nascem depois do WLAN (o dono W-a/XF86PowerOff intacto — 7 keybinds)"
+else
+    t_fail "rig v157: as teclas Fn novas" "$(grep -c '<keybind ' "$RC157"; grep -n 'XF86RFKill\|XF86Display' "$RC157")"
+fi
+file_exists "rig v157: o backup .bak-elite-v157 nasce ao lado do rc.xml" "$RC157.bak-elite-v157"
+if [ "$tem_juiz" = 1 ] && "$JUIZDIR/craft-audit" xml "$RC157" >/dev/null 2>&1; then
+    t_ok "rig v157: o rc.xml migrado parseia pelo juiz de casa"
+elif [ "$tem_juiz" = 1 ]; then
+    t_fail "rig v157: o rc.xml migrado NÃO parseia" "$("$JUIZDIR/craft-audit" xml "$RC157" 2>&1 | head -3)"
+else
+    t_skip "rig v157: o parser de verdade no rc.xml migrado" "craft-audit ausente (cargo fora — juízo do CI)"
+fi
+cp -p "$RC157" "$RIG157/rc-antes.txt"
+v157_migra_rig "$RIG/posup157b.log"
+cmp -s "$RIG157/rc-antes.txt" "$RC157" \
+    && t_ok "rig v157: a segunda passada é NO-OP byte a byte (idempotente)" \
+    || t_fail "rig v157: a idempotência da migração" "o rc.xml mudou na segunda passada"
+# o NUNCA: nenhum NumLock é forçado pelo renovo
+! grep -qi 'numlock' "$RC157" 2>/dev/null \
+    && t_ok "rig v157: NENHUM NumLock é forçado no rc.xml (o estado da tecla é do hardware/dono)" \
+    || t_fail "rig v157: o NumLock proibido" "$(grep -ni numlock "$RC157" | head -2)"
+unset RIG157 RC157
+
+# ══════════════════════════════════════════════════════════════════════════
+# v157 (E43) — O CINTO DO NOTEBOOK EM CARNE (a porta `juiz-v157l` com o
+# ELITE_SYSROOT de papel): no chassi portátil (DMI 10) os mestres da
+# tampa S3 (logind) e da bateria crítica (UPower) vestem o /etc; no
+# desktop (DMI 3) NADA veste e o de era SAI; a segunda passada é no-op.
+# ══════════════════════════════════════════════════════════════════════════
+RIGL="$WORK/rig-v157l"
+rm -rf "$RIGL"
+for _v157l_c in 10 3; do
+    mkdir -p "$RIGL/$_v157l_c/sys/class/dmi/id" "$RIGL/$_v157l_c/usr/local/share/elite/laptop" "$RIGL/$_v157l_c/etc"
+    printf '%s\n' "$_v157l_c" > "$RIGL/$_v157l_c/sys/class/dmi/id/chassis_type"
+    cp -p "$REPO/elite/airootfs/usr/local/share/elite/laptop/50-elite-laptop.logind.conf" "$RIGL/$_v157l_c/usr/local/share/elite/laptop/"
+    cp -p "$REPO/elite/airootfs/usr/local/share/elite/laptop/50-elite-laptop.upower.conf" "$RIGL/$_v157l_c/usr/local/share/elite/laptop/"
+done
+mkdir -p "$RIGL/3/etc/systemd/logind.conf.d"
+printf '%s\n' '[Login]' 'HandleLidSwitch=suspend' > "$RIGL/3/etc/systemd/logind.conf.d/50-elite-laptop.conf"
+v157_laptop_rig() { # v157_laptop_rig <chassi> <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:$REPO/elite/airootfs/usr/local/bin:/usr/bin:/bin" ELITE_SYSROOT="$RIGL/$1" \
+            ELITE_JUIZ_LOCK="$RIG/posup157l.lock" ELITE_JUIZ_LOG="$2" \
+            bash "$POSUP" juiz-v157l >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:$REPO/elite/airootfs/usr/local/bin:/usr/bin:/bin" ELITE_SYSROOT="$RIGL/$1" \
+            ELITE_JUIZ_LOCK="$RIG/posup157l.lock" ELITE_JUIZ_LOG="$2" \
+            bash "$POSUP" juiz-v157l >/dev/null 2>&1
+    fi
+}
+v157_laptop_rig 10 "$RIG/posup157l.log"
+if [ -f "$RIGL/10/etc/systemd/logind.conf.d/50-elite-laptop.conf" ] \
+   && cmp -s "$RIGL/10/usr/local/share/elite/laptop/50-elite-laptop.logind.conf" "$RIGL/10/etc/systemd/logind.conf.d/50-elite-laptop.conf" \
+   && cmp -s "$RIGL/10/usr/local/share/elite/laptop/50-elite-laptop.upower.conf" "$RIGL/10/etc/UPower/UPower.conf.d/50-elite-laptop.conf"; then
+    t_ok "rig v157l: no chassi portátil (DMI 10) a tampa S3 (logind) e a bateria crítica (UPower) vestem o /etc byte a byte"
+else
+    t_fail "rig v157l: o cinto do notebook" "$(find "$RIGL/10/etc" -type f 2>/dev/null | head -4)"
+fi
+v157_laptop_rig 3 "$RIG/posup157l3.log"
+if [ ! -e "$RIGL/3/etc/systemd/logind.conf.d/50-elite-laptop.conf" ] && [ ! -e "$RIGL/3/etc/UPower/UPower.conf.d/50-elite-laptop.conf" ]; then
+    t_ok "rig v157l: no desktop (DMI 3) NADA veste e o cinto de era SAI do /etc (zero ruído no desktop)"
+else
+    t_fail "rig v157l: o desktop sem o cinto" "$(find "$RIGL/3/etc" -type f 2>/dev/null | head -4)"
+fi
+# a idempotência no notebook: a segunda passada não re-veste nem muda
+cp -p "$RIGL/10/etc/systemd/logind.conf.d/50-elite-laptop.conf" "$RIGL/antes.txt"
+v157_laptop_rig 10 "$RIG/posup157lb.log"
+cmp -s "$RIGL/antes.txt" "$RIGL/10/etc/systemd/logind.conf.d/50-elite-laptop.conf" \
+    && t_ok "rig v157l: a segunda passada no notebook é no-op (absent-only — o arquivo do dono é dele)" \
+    || t_fail "rig v157l: a idempotência do cinto" "o drop-in mudou na segunda passada"
+unset RIGL _v157l_c
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

@@ -776,18 +776,36 @@
          a passos de 5% (a tela do VAIO FE16 tem 20 degraus úteis — os
          10% de era saltavam dois), o touchpad e o rádio têm a porta
          própria. Quem não tem a tecla não perde nada: o labwc só
-         dispara o keysym que o hardware envia. -->
+         dispara o keysym que o hardware envia.
+         v157 (E43) — O BRILHO PELO BACKLIGHT VIVO: o elite-brightness
+         resolve o nó REAL de /sys/class/backlight a cada gesto (o
+         amdgpu_bl1 do Barcelo ou o intel_backlight — nunca o
+         acpi_video0 fantasma que o primeiro-nó de era escolhia), veste
+         pelo brightnessctl -c backlight -d <nó> com o PISO DE 1% (o
+         `5%-` de era dava 0 no 3% → tela preta) e narra "Brilho · N%"
+         no craft-osd (a gramática do v156: o nome junto ao percentual).
+         A execução é DIRETA (a lei da v156 — zero wrapper sh -c).
+         O NUMLOCK NÃO É FORÇADO em lugar nenhum desta casa: o estado
+         da tecla é do hardware e do dono (nenhum xkb de era).
+         XF86Display abre o wdisplays (a mesa de monitores) e o
+         XF86RFKill é a tecla do rádio (o mesmo verbo do XF86WLAN). -->
     <keybind key="XF86MonBrightnessUp">
-      <action name="Execute" command="sh -c 'swayosd-client --brightness +5% || brightnessctl set +5%'" />
+      <action name="Execute" command="elite-brightness up" />
     </keybind>
     <keybind key="XF86MonBrightnessDown">
-      <action name="Execute" command="sh -c 'swayosd-client --brightness -5% || brightnessctl set 5%-'" />
+      <action name="Execute" command="elite-brightness down" />
     </keybind>
     <keybind key="XF86TouchpadToggle">
       <action name="Execute" command="elite-touchpad toggle" />
     </keybind>
     <keybind key="XF86WLAN">
       <action name="Execute" command="elite-daemon radio" />
+    </keybind>
+    <keybind key="XF86RFKill">
+      <action name="Execute" command="elite-daemon radio" />
+    </keybind>
+    <keybind key="XF86Display">
+      <action name="Execute" command="wdisplays" />
     </keybind>
   </keyboard>
 
@@ -870,6 +888,14 @@
       <naturalScroll>yes</naturalScroll>
       <disableWhileTyping>yes</disableWhileTyping>
       <middleEmulation>yes</middleEmulation>
+      <!-- v157 (E43) — O CLICKFINGER: o clickpad do VAIO FE16 (SYNA3602
+           0911:5289, PROP=5 — SEM botões físicos) só clica direito/ meio
+           com o gesture de DOIS/TRÊS dedos; o clickMethod de era
+           (buttonareas) desenhava zonas num vidro sem divisão — o dedo
+           do dono caía na "zona" errada. Clickfinger é o método que o
+           hardware pede (libinput: o clique com 1 dedo = esquerdo,
+           2 = direito, 3 = meio). -->
+      <clickMethod>clickfinger</clickMethod>
     </device>
   </libinput>
 
