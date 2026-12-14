@@ -717,6 +717,7 @@ file_absent "loja v159: o cachyos-packageinstaller.desktop MORREU do airootfs (u
 file_has "build v159: o molde loja_install entrega o cachyos-pi.desktop (o nome novo no pacote)" ".ci/build.sh" 'cachyos-pi.desktop'
 file_has "build v159: o loja_rm ceifa os DOIS nomes (o novo e o resquício de era dos rigs)" ".ci/build.sh" 'for _loja_d in /usr/local/share/applications/cachyos-pi.desktop /usr/local/share/applications/cachyos-packageinstaller.desktop; do'
 file_has "posup v159: o resquício do desktop de era sai do rig e o BANCO renova (update-desktop-database)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'update-desktop-database /usr/local/share/applications'
+file_has "audit v159: o mapa BINS_DE_PACOTE casa o bin de nome próprio ao pacote (o cachyos-pi resolve pelo cachyos-packageinstaller)" "crates/craft-tools/src/audit.rs" '("cachyos-pi", "cachyos-packageinstaller")'
 file_has "posup v159: o Gear Lever reconcilia quando falta (flatpak install --system — a v158 restaurou, o posup converge)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak install -y --system --noninteractive flathub it.mijorus.gearlever'
 # v159 — O TOUCHPAD ÚNICO (a contagem do skel pelo awk: UM device
 # touchpad, UM clickMethod clickfinger DENTRO dele — o xml_ok de linha 43

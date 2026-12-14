@@ -1082,6 +1082,14 @@ fn icone_em_algum_tema(icone: &str, dir: &Path) -> bool {
 /// contados à parte: o juízo deles é o bem-formado (seção + Exec), nunca
 /// a existência do alvo (ocultar o que não está na dose é o OFÍCIO
 /// deles). Devolve (visíveis julgados, réus).
+/// v159 — O MAPA BINÁRIO→PACOTE (o Exec fala o nome do BINÁRIO e o juiz
+/// resolve pelo PACOTE que o entrega: o cachyos-pi é o bin do
+/// cachyos-packageinstaller — o project() upstream nomeia o bin diferente
+/// do pacote; o desktop_resolve casa pelo mapa antes de acusar)
+const BINS_DE_PACOTE: &[(&str, &str)] = &[
+    ("cachyos-pi", "cachyos-packageinstaller"),
+];
+
 /// v159 (Fase 0) — OS PACOTES BANIDOS DA CASA (a auditoria estática
 /// nomeou os fósseis: o qt5-virtualkeyboard REAL é proibido no chão — a
 /// ISO carrega o STUB de solver do build.sh, zero runtime; o
@@ -1136,6 +1144,13 @@ pub fn desktop_resolve(raiz: &Path, bindir: &Path, pkgfile: &Path) -> (usize, Ve
         .collect();
 
     let resolve_bin = |bin: &str| -> bool {
+        // v159 — o mapa binário→pacote fala PRIMEIRO (o bin de nome próprio
+        // resolve pelo pacote que o entrega na lista da dose)
+        if let Some((_, pacote)) = BINS_DE_PACOTE.iter().find(|(b, _)| *b == bin) {
+            if pacotes.contains(*pacote) {
+                return true;
+            }
+        }
         if let Some(caminho) = bin.strip_prefix('/') {
             // absoluto: existe na árvore OU o basename vive no mundo (o
             // /usr/bin/* do upstream chega pelo pacote, não pela árvore)
