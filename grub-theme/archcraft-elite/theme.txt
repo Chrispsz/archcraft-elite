@@ -1,27 +1,38 @@
-# Archcraft ELITE · GRUB2 theme (F33 · 1.0-153)
+# Archcraft ELITE · GRUB2 theme (F33 · 1.0-153 → v159 O REDESIGN DAS
+# PROPORÇÕES)
 # ──────────────────────────────────────────────────────────────────────────────
 # O BOOT VESTE A PALETA OBISDIANA DA CASA: base #11111b, seleção #1e1e2e,
 # acento #a855f7, acento forte #cba6f7, texto #cdd6f4, mudo #6c7086 — os
 # MESMOS tokens do theme.css das barras (o boot é a primeira tela da casa
 # e fala a mesma língua visual que o desktop).
 #
+# v159 — O REDESIGN: a seleção do item era ESCURO-SOBRE-ESCURO (o
+# #11111b do selected_item_color afundava o escolhido); o menu central
+# 46% da tela com itens de 36 px e espaçamento generoso (a régua de 42/6
+# de era apertava o cardápio); a barra de progresso veste os 9-slices
+# novos de 8 px (a de era esticava 8×8 até 16 px de altura e perdia a
+# borda); o contador "@TIMEOUT@" saía do papel (a régua de atalhos
+# assume o rodapé inteiro).
+#
 # A FONTE: as linhas "font" abaixo nascem como "Elite N" — o instalador
-# da casa (elite-post-upgrade / elite-install-stage / o hook da
-# transação) gera o .pf2 LEGÍVEL via grub-mkfont a partir do TTF da casa
-# (JetBrainsMono NF de primeira, a escada DejaVu/Noto atrás) e REESCREVE
-# estas linhas com o NOME de família que o pf2 carrega dentro (a seção
-# NAME do formato PFF2) — o theme.txt VIVO nunca carrega um nome que o
-# seu pf2 não tem. Sem grub-mkfont no chão: o unicode.pf2 do próprio
-# pacote do grub veste o lugar (a escada nunca fica sem degrau).
+# da casa (elite-grub-theme) gera o .pf2 LEGÍVEL via grub-mkfont a
+# partir do TTF da casa (JetBrainsMono NF de primeira, a escada
+# DejaVu/Noto atrás) nos tamanhos 12/16/24 e REESCREVE estas linhas com
+# o NOME de família que o pf2 carrega dentro (a seção NAME do formato
+# PFF2) — o theme.txt VIVO nunca carrega um nome que o seu pf2 não tem.
+# Sem grub-mkfont no chão: o unicode.pf2 do próprio pacote do grub veste
+# o lugar (a escada nunca fica sem degrau).
 #
 # Os ASSETS: background.png (a mesa com a aurora do acento), os 9-slices
-# menu_box/selection/item (as caixas esticáveis do gfxmenu),
+# menu_box/item/selection (as caixas esticáveis do gfxmenu),
 # progress_bar/progress_highlight (a contagem regressiva) e os ícones de
-# classe em icons/ — tudo gerado pelo generate-assets.py (a receita
-# versionada junto com os binários).
+# classe em icons/ — os selection/progress nascem do
+# generate-assets.py (a receita versionada: cantos SDF arredondados de
+# 6 px com anel de 1 px #a855f7, vidro #242436 translúcido e a barra
+# limpa de 8 px — stdlib pura, determinística).
 
 title-text: "ARCHCRAFT ELITE"
-title-font: "Elite 20"
+title-font: "Elite 24"
 title-color: "#cba6f7"
 
 desktop-image: "background.png"
@@ -30,21 +41,21 @@ terminal-font: "Elite 12"
 terminal-box: "menu_box_*.png"
 
 + boot_menu {
-    left = 25%
-    width = 50%
+    left = 27%
+    width = 46%
     top = 26%
     height = 42%
 
     item_font = "Elite 16"
     item_color = "#cdd6f4"
-    selected_item_color = "#11111b"
+    selected_item_color = "#ffffff"
 
-    item_height = 42
-    item_padding = 6
-    item_spacing = 6
+    item_height = 36
+    item_padding = 4
+    item_spacing = 10
     item_icon_space = 12
-    icon_width = 30
-    icon_height = 30
+    icon_width = 24
+    icon_height = 24
 
     item_pixmap_style = "item_*.png"
     selected_item_pixmap_style = "selection_*.png"
@@ -53,26 +64,26 @@ terminal-box: "menu_box_*.png"
 
 + progress_bar {
     id = "__timeout__"
-    left = 25%
-    width = 50%
-    top = 78%
-    height = 16
+    left = 27%
+    width = 46%
+    top = 74%
+    height = 8
 
     bar_style = "progress_bar_*.png"
     highlight_style = "progress_highlight_*.png"
 
-    text = "@TIMEOUT@"
+    text = ""
     font = "Elite 12"
     text_color = "#9399b2"
 }
 
 + label {
-    left = 25%
-    width = 50%
-    top = 82%
-    height = 20
+    left = 27%
+    width = 46%
+    top = 79%
+    height = 22
     text = "F1 ajuda - E editar - C linha de comando"
     font = "Elite 12"
-    color = "#6c7086"
+    color = "#9399b2"
     align = center
 }

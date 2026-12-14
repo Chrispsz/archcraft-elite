@@ -1219,7 +1219,9 @@ file_has "grub v153: a queda honesta da fonte (o unicode.pf2 do próprio grub ve
 file_has "grub v153: o NOME REAL da família veste o theme.txt (a seção NAME do pf2 — o papel nunca carrega nome que o pf2 não tem)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'nome_da_fonte'
 file_has "grub v153: a cópia pro /boot pela STAMP (a soma do pacote é o juiz — sem mudança não há cópia, a lei E130)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '.elite-stamp'
 file_has "grub v153: o token GRUB_THEME aponta o /boot de sempre (o caminho que o GRUB lê)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'GRUB_THEME'
-file_has "grub v153→v154: o GFXMODE da casa no instalador (o painel 16:10 1920x1200x32 na FRENTE, o 1080p32 e o auto de queda)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '1920x1200x32,1920x1080x32,auto'
+file_has "grub v159: o GFXMODE é o AUTO DO GOP (a moda nativa do painel — os degraus rígidos de profundidade que derrubavam o menu para 1024x768 morrem)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'GRUB_GFXMODE="auto"'
+file_hasnt "grub v159: NENHUM modo x32 na escada do GFXMODE (o sufixo de profundidade falha no UEFI GOP de firmware moderno)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'x32,'
+file_hasnt "grub v159: o install-stage também NÃO carrega modo x32 (o auto veste desde a instalação)" "elite/airootfs/usr/local/bin/elite-install-stage" 'x32'
 file_has "grub v153: a dose CONVOCA o instalador do tema (o trajeto inteiro na mão dele)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/local/bin/elite-grub-theme'
 file_has "grub v153: a TRANSAÇÃO veste o tema no hook (o gatilho da dose — o post-transaction o convoca)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '/usr/local/bin/elite-grub-theme'
 file_has "grub v153: o STAGE veste o tema no ALVO da instalação (o calamares copia pro /boot do disco novo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'themes/archcraft-elite'
@@ -2495,6 +2497,25 @@ if grep -q 'desktop-image:' "grub-theme/archcraft-elite/theme.txt" 2>/dev/null; 
     t_ok "grub v153: o theme.txt da casa veste o background.png (a mesa obsidiana — a paleta fala a língua do desktop)"
 else
     t_fail "grub v153: o theme.txt da casa perdeu o desktop-image (a aurora do acento não é opcional)" "desktop-image: ausente no theme.txt"
+
+# v159 — O REDESIGN DAS PROPORÇÕES (a bancada: a seleção escuro-sobre-
+# escuro, o cardápio apertado e a barra esticada — tudo vira régua nova)
+file_has "grub v159: o título veste Elite 24 centralizado (o arco do menu respira — top 19% da tela)" "grub-theme/archcraft-elite/theme.txt" 'title-font: "Elite 24"'
+file_has "grub v159: o boot_menu veste a régua nova (left 27%, width 46%, top 26%, height 42%)" "grub-theme/archcraft-elite/theme.txt" 'left = 27%'
+file_has "grub v159: o item escolhido veste BRANCO #ffffff (o escolhido SOBE — o escuro-sobre-escuro de era morre)" "grub-theme/archcraft-elite/theme.txt" 'selected_item_color = "#ffffff"'
+file_has "grub v159: os itens de 36 px com espaçamento 10 (o cardápio respira)" "grub-theme/archcraft-elite/theme.txt" 'item_height = 36'
+file_has "grub v159: a barra de progresso de 8 px SEM contador no papel (a régua de atalhos assume o rodapé)" "grub-theme/archcraft-elite/theme.txt" 'height = 8'
+file_has "grub v159: a régua de atalhos no tom mudo #9399b2 centralizada (o rodapé limpo)" "grub-theme/archcraft-elite/theme.txt" 'color = "#9399b2"'
+file_hasnt "grub v159: o selected_item_color escuro-sobre-escuro é PROIBIDO (o #11111b de era afundava o escolhido)" "grub-theme/archcraft-elite/theme.txt" 'selected_item_color = "#11111b"'
+file_hasnt "grub v159: o contador @TIMEOUT@ é PROIBIDO no papel (o texto vazio é a lei — a barra fala sozinha)" "grub-theme/archcraft-elite/theme.txt" '"@TIMEOUT@"'
+# v159 — A RECEITA VERSIONADA (a promessa da F33 cumperta: o generate-
+# assets.py citado no theme.txt AGORA existe — stdlib pura, determinística)
+file_exists "grub v159: a receita generate-assets.py NASCE no repo (a promessa versionada da F33 — a Fase 0 nomeou a falta)" "grub-theme/archcraft-elite/generate-assets.py"
+file_has "grub v159: a receita veste o canto arredondado de 6 px com o anel de 1 px (o SDF é o juiz — uniforme nas diagonais)" "grub-theme/archcraft-elite/generate-assets.py" 'sdf_caixa'
+file_has "grub v159: a receita gera as bordas n/s FINAS de 4 px (a seleção leve)" "grub-theme/archcraft-elite/generate-assets.py" '("n", 48, 4), ("s", 48, 4)'
+file_has "grub v159: a paleta da receita é a da casa (#242436 translúcido + o roxo #a855f7)" "grub-theme/archcraft-elite/generate-assets.py" 'SELECAO = (0x24, 0x24, 0x36)'
+file_has "grub v159: as fontes do menu são 12/16/24 (o título 24 é o novo degrau)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'for _eg_tam in 12 16 24; do'
+file_has "grub v159: o vestir do papel conhece o Elite 24 (o nome real do pf2 novo)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'Elite-24.pf2'
 fi
 if grep -q 'elite/grub/wallpaper.png' "$BS" 2>/dev/null; then
     t_fail "grub F4: o PACOTE não embarca wallpaper no tema (zero binário de boot)" \
@@ -2711,7 +2732,7 @@ file_hasnt "suspend F7: o comentário de era Manager.Suspend(true) MORRE (o verb
 # (m) F28-c — O TEMA GRUB VOLTA AO PADRÃO DO ARCHCRAFT (a casa sai do
 #     negócio de tema de boot: quem veste é o archcraft do disco ou o
 #     menu de fábrica — os gráficos de boot seguem os de sempre)
-file_has "grub F28→F35: o GFXMODE da bancada veste o painel 16:10 NA FRENTE desde a instalação (1920x1200x32, o 1080p32 e o auto de queda — o menu não negocia modo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_GFXMODE=1920x1200x32,1920x1080x32,auto'
+file_has "grub v159: o install-stage veste o AUTO do GOP desde a instalação (a moda nativa do painel — zero negociação de modo)" "elite/airootfs/usr/local/bin/elite-install-stage" "'GRUB_GFXMODE=auto'"
 file_hasnt "grub F28: o install-stage NÃO crava mais o tema da Elite (a restauração F28-c veste)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
 file_has "stage F28: o castelo de era da Elite é ceifado do ALVO na instalação" "$AIROOTFS/usr/local/bin/elite-install-stage" 'for _f28_castelo in "${ROOT}/boot/grub/themes/elite"'
 file_has "stage v153: O TEMA DA CASA no alvo (o calamares copia o archcraft-elite pro /boot do disco novo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'themes/archcraft-elite'
@@ -4069,7 +4090,7 @@ file_has "faxina F34: o backup de era .bak-elite-f33-* do launcher morto vira p�
 file_has "faxina F34: a limpeza dos .bak-elite-* alcança a pasta ~/.config/elite (o dock-pins íntegro é o juiz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"$_hdir/.config/elite"'
 file_has "faxina F34: o mimeapps.list da raiz do ~/.config ganha o juiz do INI" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-audit ini "$_hdir/.config/mimeapps.list"'
 file_has "blueman v154: o GameControllerWakelock X11 segue desarmado no arranque" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'GameControllerWakelock'
-file_has "grub v154: o GFXMODE veste o painel 16:10 na frente" "$AIROOTFS/usr/local/bin/elite-grub-theme" '1920x1200x32,1920x1080x32,auto'
+file_has "grub v154→v159: o GFXMODE veste o AUTO do GOP (o painel 16:10 de era cedeu à moda nativa — o firmware decide)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'GRUB_GFXMODE="auto"'
 file_has "help F34: o mapa fala o seletor universal e o elite-select" "crates/craft-tools/src/lib.rs" '("elite-select",'
 file_has "help F34: o mapa fala a tecla de energia do seletor" "crates/craft-tools/src/lib.rs" '("XF86PowerOff",'
 
@@ -4218,7 +4239,7 @@ file_has "v157 rtw89: o modprobe.d nasce em /etc/modprobe.d/99-elite-rtw89.conf 
 file_hasnt "v157 PROIBIDO: intel_idle.max_cstate=0 nunca entra no stage (knob de pânico)" "$STAGE157" 'intel_idle.max_cstate'
 file_hasnt "v157 PROIBIDO: processor.max_cstate=0 nunca entra no stage (knob de pânico)" "$STAGE157" 'processor.max_cstate'
 file_hasnt "v157 PROIBIDO: firmware-sof-signed desnecessário nunca entra no stage" "$STAGE157" 'firmware-sof-signed'
-file_has "v157 grub 16:10: o GFXMODE 1920x1200x32 na frente do 1080p e do auto (F35 — o painel do VAIO FE16)" "$STAGE157" 'GRUB_GFXMODE=1920x1200x32,1920x1080x32,auto'
+file_has "v157→v159 grub: o GFXMODE do stage veste o AUTO (a moda nativa do GOP — zero degrau rígido x32)" "$STAGE157" "'GRUB_GFXMODE=auto'"
 # a prova funcional do awk do E42: o bloco de era sai INTEIRO e as outras chaves ficam
 _v157_pc="$WORK/partition-e42.conf"
 printf '%s\n' 'mountPoint: /' 'defaultFileSystemType:  "btrfs"' 'btrfsSubvolumes:' '    - mountPoint: /' '      subvolume: "@"' '    - mountPoint: /home' '      subvolume: "@home"' 'btrfsSubvolumesOptions: {}' 'defaultPartitionTableType: [ "gpt", "msdos" ]' > "$_v157_pc"

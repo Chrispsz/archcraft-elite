@@ -466,13 +466,13 @@ if [ -d "${ROOT}/usr/share/grub/themes/archcraft-elite" ]; then
     fi
 fi
 unset _g33_df
-# (c) os gráficos de boot seguem os de sempre (resolução fixa e payload
-#     keep — nada de tema, só o modo do menu)
-# F35 (1.0-155) — O PAINEL 16:10 NA FRENTE (a escada do elite-grub-theme
-#     de v154: o 1920x1200x32 do notebook 16:10 da base híbrida veste desde
-#     a INSTALAÇÃO — o 1080p32 e o auto de queda seguem; o desktop 16:9
-#     cai no segundo degrau sem notar)
-for _g7k in 'GRUB_GFXMODE=1920x1200x32,1920x1080x32,auto' \
+# (c) os gráficos de boot seguem os de sempre (payload keep — nada de
+#     tema, só o modo do menu)
+# v159 — O AUTO DO GOP (a escada de era com sufixo de profundidade
+#     morre: os modos RÍGIDOS falhavam no UEFI GOP de firmwares modernos
+#     e o menu caía para 1024x768; o auto pede a MODA NATIVA do painel e
+#     o keep do payload faz o console do kernel herdar a resolução)
+for _g7k in 'GRUB_GFXMODE=auto' \
             'GRUB_GFXPAYLOAD_LINUX=keep'; do
     _g7nome="${_g7k%%=*}"
     if grep -q "^${_g7nome}=" "${ROOT}/etc/default/grub" 2>/dev/null; then
@@ -621,9 +621,10 @@ else
     echo "ELITE: v157 — sem rtw89 (10ec:b852/família): nenhum modprobe.d de rádio nasce no alvo"
 fi
 unset _v157_rtw
-# (d) O GRUB 16:10 é o de sempre (F35 — GRUB_GFXMODE=1920x1200x32 na frente,
-#     no bloco (c) dos gráficos de boot ACIMA): o painel 1920x1200 do VAIO
-#     FE16 não estica; o desktop 16:9 cai no segundo degrau sem notar.
+# (d) O modo do menu mora no bloco (c) dos gráficos de boot ACIMA (v159:
+#     o AUTO do GOP — a moda nativa do painel de qualquer formato, 16:10 do
+#     VAIO FE16 ou 16:9 do desktop, sem degrau rígido negociando com o
+#     firmware).
 
 # v159 (Fase 0) — O HARDWARE UNIVERSAL DO ARMAZENAMENTO (a bancada da
 #     v159): o disco da RAIZ decide a manutenção e o fstab veste as

@@ -118,10 +118,12 @@ veste_nome_no_papel() { # veste_nome_no_papel <dir-do-tema>
     _vp_p12="$(nome_da_fonte "$_vp_dir/fonts/Elite-12.pf2" 2>/dev/null || true)"
     _vp_p16="$(nome_da_fonte "$_vp_dir/fonts/Elite-16.pf2" 2>/dev/null || true)"
     _vp_p20="$(nome_da_fonte "$_vp_dir/fonts/Elite-20.pf2" 2>/dev/null || true)"
+    _vp_p24="$(nome_da_fonte "$_vp_dir/fonts/Elite-24.pf2" 2>/dev/null || true)"
     if [ -f "$_vp_dir/theme.txt" ]; then
         [ -n "$_vp_p12" ] && sed -i "s|font = \"Elite 12\"|font = \"$_vp_p12\"|g; s|terminal-font: \"Elite 12\"|terminal-font: \"$_vp_p12\"|" "$_vp_dir/theme.txt" 2>/dev/null || true
         [ -n "$_vp_p16" ] && sed -i "s|item_font = \"Elite 16\"|item_font = \"$_vp_p16\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
         [ -n "$_vp_p20" ] && sed -i "s|title-font: \"Elite 20\"|title-font: \"$_vp_p20\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
+        [ -n "$_vp_p24" ] && sed -i "s|title-font: \"Elite 24\"|title-font: \"$_vp_p24\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
     fi
     unset _vp_dir _vp_p12 _vp_p16 _vp_p20
 }
@@ -162,7 +164,7 @@ fi
 #    de cada máquina, nascem no /boot e morrem com ele)
 if [ -d "$BOOT_TEMA" ]; then
     _eg_faltou=0
-    for _eg_tam in 12 16 20; do
+    for _eg_tam in 12 16 24; do
         gera_fonte "$BOOT_TEMA" "$_eg_tam" || _eg_faltou=1
     done
     veste_nome_no_papel "$BOOT_TEMA"
@@ -188,18 +190,19 @@ if [ -f "$GRUB_DEFAULT" ]; then
     fi
     if grep -q '^GRUB_GFXMODE=' "$GRUB_DEFAULT" 2>/dev/null; then
         _eg_gfx="$(sed -n 's/^GRUB_GFXMODE=//p' "$GRUB_DEFAULT" | tail -1)"
-        # v154 (F34) — o 1920x1200x32 entra na FRENTE: o painel 16:10
-        # (1920x1200 dos monitores e notebooks da casa) recebe o modo
-        # NATIVO dele; o 1080p32 segue como o segundo degrau e o auto é
-        # a queda de sempre (o GRUB casa o primeiro modo que o GOP aceita)
-        if [ "$_eg_gfx" != '"1920x1200x32,1920x1080x32,auto"' ]; then
-            sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="1920x1200x32,1920x1080x32,auto"|' "$GRUB_DEFAULT" 2>/dev/null \
-                && say "GRUB_GFXMODE veste 1920x1200x32,1920x1080x32,auto (o painel 16:10 na frente, o 1080p e o auto atrás)" \
+        # v159 — O AUTO DO GOP: os modos RÍGIDOS com sufixo de profundidade
+        # (x32) falhavam no UEFI GOP de firmwares modernos (o GRUB não casa
+        # NENHUM degrau e derruba o menu para 1024x768 — a bancada provou);
+        # o auto pede a MODA NATIVA do painel ao firmware (o keep do payload
+        # segue: o console do kernel herda a resolução do menu)
+        if [ "$_eg_gfx" != '"auto"' ]; then
+            sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="auto"|' "$GRUB_DEFAULT" 2>/dev/null \
+                && say "GRUB_GFXMODE veste auto (a moda nativa do GOP do painel — os degraus rígidos x32 que derrubavam o menu para 1024x768 morrem)" \
                 && _grub_mudou=1
         fi
     else
-        printf 'GRUB_GFXMODE="1920x1200x32,1920x1080x32,auto"\n' >>"$GRUB_DEFAULT" 2>/dev/null \
-            && say "GRUB_GFXMODE NASCE (1920x1200x32,1920x1080x32,auto)" \
+        printf 'GRUB_GFXMODE="auto"\n' >>"$GRUB_DEFAULT" 2>/dev/null \
+            && say "GRUB_GFXMODE NASCE (auto — a moda nativa do GOP)" \
             && _grub_mudou=1
     fi
     unset _eg_atual _eg_gfx
