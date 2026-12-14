@@ -3683,7 +3683,7 @@ file_has "posup F27: o flatpak veste o GTK_THEME do tema NATIVO (override --user
 #     bluetooth com scroll, player com o foco da janela)
 file_has "bar F27: o tooltip da bateria com o ESTADO (a pureza na state — a porta dos testes)" "crates/craft-bar-rs/src/state.rs" 'pub fn tooltip_bateria'
 file_has "bar F27: o tooltip do bluetooth ligado fala o SCROLL de sempre (o dinâmico herdou a dívida)" "crates/craft-bar-rs/src/ui.rs" 'desligar · scroll: conectar o último pareado'
-file_has "bar F27: o belt veste o tooltip da bateria a cada rodada (o nome IMPORTADO — o módulo é irmão no crate, state:: não resolve)" "crates/craft-bar-rs/src/ui.rs" 'btn.set_tooltip_text(Some(&tooltip_bateria(cap, carregando)))'
+file_has "bar F27→v157: o belt veste o tooltip da bateria VIVA a cada rodada (o nome IMPORTADO — o módulo é irmão no crate; cap · cabo · WATT · EPP na mesma respirada)" "crates/craft-bar-rs/src/ui.rs" 'btn.set_tooltip_text(Some(&tooltip_bateria('
 file_has "bar F27: o tooltip do player promete o foco da janela (a escada do título)" "crates/craft-bar-rs/src/state.rs" 'Dir.: focar a janela do player'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
@@ -4300,6 +4300,35 @@ env ELITE_SYSROOT="$BR157W/vazio" bash "$AIROOTFS/usr/local/bin/elite-brightness
     && t_ok "rig brightness v157: sem backlight o gesto é no-op honesto rc 0 (desktop sem painel — a tecla nunca trava)" \
     || t_fail "rig brightness v157: o no-op do desktop" "rc ≠ 0"
 unset BR157W BRW _v157_g
+
+# ══ v157 (E44) — OS PILLS CONDICIONAIS DA BARRA: bateria viva + brilho ══
+ST157="crates/craft-bar-rs/src/state.rs"
+BU157="crates/craft-bar-rs/src/ui.rs"
+file_has "v157 bar: o retrato VIVO da bateria (cap · cabo · WATT — o struct BateriaViva)" "$ST157" 'pub struct BateriaViva'
+file_has "v157 bar: o WATT vem do power_now em µW (a palavra direta do hardware)" "$ST157" 'power_now'
+file_has "v157 bar: a queda honesta current_now × voltage_now (µA·µV = pW) quando o firmware não fala power" "$ST157" 'voltage_now'
+file_has "v157 bar: o retrato completo lê a bateria pela porta path dos testes" "$ST157" 'pub fn le_bateria_viva(base: &Path) -> Option<BateriaViva>'
+file_has "v157 bar: a bateria da vez é achada pelo TIPO (BAT0/BAT1/BATC — nunca o índice cravado)" "$ST157" 'pub fn acha_bateria(power_supply: &Path) -> Option<std::path::PathBuf>'
+file_has "v157 bar: o EPP VIVO do cpu0 (a etiqueta da verdade — o que o sysfs veste de FATO)" "$ST157" 'pub fn le_epp(sys: &Path) -> Option<String>'
+file_has "v157 bar: a etiqueta curta do EPP no assento de 28px (BAT/ECO/BAL/PERF)" "$ST157" 'pub fn epp_curto(epp: &str)'
+file_has "v157 bar: o texto do pill (percentual sozinho ou com o WATT)" "$ST157" 'pub fn texto_bateria(bv: &BateriaViva) -> String'
+file_has "v157 bar: o brilho pelo nó de MAIOR max_brightness (o painel de verdade — a lei do elite-brightness em Rust puro)" "$ST157" 'pub fn le_backlight_pct(backlight: &Path) -> Option<u8>'
+file_has "v157 bar: o clique do pill troca o PERFIL pelo fio (o anel da casa no passo seguinte)" "$BU157" 'let alvo = perfil_passo(perfil, true);'
+file_has "v157 bar: o direito do pill segue o resumo falado (craft-bat na porta de sempre)" "$BU157" 'solta(&["craft-bat"]);'
+file_has "v157 bar: o scroll do pill troca o perfil (o mesmo anel do botão de jogo)" "$BU157" 'let alvo = perfil_passo(perfil, dy < 0.0);'
+file_has "v157 bar: o pill do brilho nasce com nome próprio (o gate de hardware do /sys/class/backlight)" "$BU157" '"brilhobtn"'
+file_has "v157 bar: o clique do brilho NARRA (o OSD do elite-brightness show — zero escrita no sysfs)" "$BU157" 'solta(&["elite-brightness", "show"]);'
+file_has "v157 bar: o scroll do brilho ajusta pela porta elite-brightness (o piso de 1% é DELA)" "$BU157" 'solta(&["elite-brightness", verbo]);'
+file_has "v157 bar: o belt de 30s veste os punhos DIRETO (a navegação por índice de era morre com o WATT)" "$BU157" 's.bat_img.clone()'
+file_has "v157 bar: o belt renova o brilho E o tooltip do botão (o percentual do ponteiro nunca mente)" "$BU157" 's.brilho_btn.clone()'
+file_has "v157 bar: o divisor desce quando o grupo da máquina está VAZIO (sem bateria E sem brilho)" "$BU157" 'if !tem_contador_bateria && !tem_backlight {'
+file_has "v157 bar: a etiqueta EPP vive opaca (0.7 — o assento fala baixo)" "$BU157" 'rot_epp.set_opacity(0.7);'
+file_has "v157 bar: o teste do retrato vivo (power_now · fallback µA·µV · texto do pill)" "$ST157" 'fn v157_a_bateria_viva_le_o_sys_de_papel()'
+file_has "v157 bar: o teste da bateria pelo TIPO (BAT1 — o nome do fabricante varia)" "$ST157" 'fn v157_acha_bateria_le_o_tipo_nunca_o_indice()'
+file_has "v157 bar: o teste do EPP curto e do brilho vivo (255 vence, 1/255 é 1%)" "$ST157" 'fn v157_o_epp_curto_e_o_backlight_vivo()'
+file_has "v157 brilho: o verbo show no elite-brightness (o clique do pill — só narra)" "$AIROOTFS/usr/local/bin/elite-brightness" 'up|down|get|show)'
+unset ST157 BU157
+
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

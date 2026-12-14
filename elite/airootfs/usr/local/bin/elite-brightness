@@ -22,7 +22,9 @@
 # OSD já está na tela (a tecla presa no repeat) o gesto só veste o nível
 # — nenhum enxame de janelas layer-shell nasce do autorepeat.
 #
-# USO: elite-brightness up|down|get   ·   rc 0 sempre (a tecla nunca trava)
+# USO: elite-brightness up|down|get|show  ·  rc 0 sempre (a tecla nunca
+#      trava; `show` é o clique do pill da barra — só narra o OSD, zero
+#      escrita no sysfs)
 # SEAMS: ELITE_SYSROOT (o galpão de papel da CI) · BRIGHTNESSCTL · CRAFTOSD
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
@@ -39,10 +41,11 @@ uso() {
         '  up | down  sobe/desce 5% pelo brightnessctl (-c backlight -d <nó vivo>) com' \
         '             piso de 1% e o OSD "Brilho · N%" do craft-osd' \
         '  get        imprime o percentual atual (o rig da CI lê)' \
+        '  show       narra o percentual no OSD SEM mexer (o clique do pill)' \
         '  -h | --help | uso  este papel'
     exit "${1:-0}"
 }
-case "${1:-}" in -h|--help|uso) uso 0 ;; up|down|get) ;; *) uso 2 ;; esac
+case "${1:-}" in -h|--help|uso) uso 0 ;; up|down|get|show) ;; *) uso 2 ;; esac
 
 # ── 1. O BACKLIGHT VIVO: o de MAIOR max_brightness é o painel de verdade ──
 dev=""
@@ -72,6 +75,15 @@ pct="$(pct_de "$cur")"
 
 if [ "${1:-}" = "get" ]; then
     printf '%s\n' "$pct"
+    exit 0
+fi
+# v157 — O SHOW (o clique do pill da barra): só narra, zero escrita no
+# sysfs (o mesmo OSD do gesto, o mesmo guarda-contra-enxame)
+if [ "${1:-}" = "show" ]; then
+    if command -v "$OSDBIN" >/dev/null 2>&1 && ! pgrep -x "${OSDBIN##*/}" >/dev/null 2>&1; then
+        "$OSDBIN" "Brilho · ${pct}%" display-brightness-symbolic --ms 700 >/dev/null 2>&1 &
+    fi
+    printf 'elite-brightness: %s · %s%%\n' "$dev" "$pct" >&2
     exit 0
 fi
 

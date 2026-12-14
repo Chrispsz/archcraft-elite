@@ -575,15 +575,162 @@ pub fn tooltip_jogo(ativa: bool, perfil: PowerProfile) -> String {
     }
 }
 
-/// F27 (1.0-147) — O TOOLTIP DA BATERIA COM O ESTADO VIVO (a diretriz
-/// dos tooltips: TODO módulo da barra descreve o que o ponteiro LÊ e o
-/// que cada gesto faz — o dono consulta o estado SEM clicar): o
-/// percentual e o carregando na MESMA respirada do ícone.
-pub fn tooltip_bateria(cap: u8, carregando: bool) -> String {
-    format!(
-        "Bateria · {cap}%{} — clique: o resumo falado",
-        if carregando { " · carregando" } else { "" }
+/// F27 (1.0-147) → v157 (E44) — O TOOLTIP DA BATERIA COM O ESTADO VIVO
+/// (a diretriz dos tooltips: TODO módulo da barra descreve o que o
+/// ponteiro LÊ e o que cada gesto faz — o dono consulta o estado SEM
+/// clicar): o percentual, o carregando, o CONSUMO em Watts e a ETIQUETA
+/// do EPP que o sysfs veste de verdade — os gestos do pill novo no fim.
+pub fn tooltip_bateria(cap: u8, carregando: bool, watts: f32, epp: Option<&str>) -> String {
+    let mut s = format!("Bateria · {cap}%");
+    if carregando {
+        s.push_str(" · carregando");
+    }
+    if watts > 0.0 {
+        s.push_str(&format!(" · {}", fmt_watts(watts)));
+    }
+    if let Some(e) = epp {
+        s.push_str(&format!(" · EPP {e}"));
+    }
+    s.push_str(" — clique/deslize: trocar o perfil · direito: o resumo falado");
+    s
+}
+
+/// v157 (E44) — O RETRATO VIVO da bateria: capacidade, cabo e o CONSUMO
+/// instantâneo em Watts (o pill da barra narra o que a máquina gasta).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BateriaViva {
+    pub cap: u8,
+    pub carregando: bool,
+    pub watts: f32,
+}
+
+/// v157 — O WATT DO /sys: `power_now` (µW) é a palavra direta do
+/// hardware; sem ela, a queda honesta `current_now` (µA) ×
+/// `voltage_now` (µV) — µA·µV = pW, o divisor é 1e12. O sinal varia por
+/// firmware (há quem negue a descarga): o ABS fala, o estado é do
+/// `status`. Sem nenhum nó: 0.0 (o pill mostra só o percentual).
+fn watts_da_bateria(base: &Path) -> f32 {
+    let inteiro = |nome: &str| -> Option<i64> {
+        std::fs::read_to_string(base.join(nome))
+            .ok()?
+            .trim()
+            .parse::<i64>()
+            .ok()
+    };
+    if let Some(pw) = inteiro("power_now") {
+        return pw.unsigned_abs() as f32 / 1_000_000.0;
+    }
+    match (inteiro("current_now"), inteiro("voltage_now")) {
+        (Some(i), Some(v)) => i.unsigned_abs() as f32 * v.unsigned_abs() as f32 / 1_000_000_000_000.0,
+        _ => 0.0,
+    }
+}
+
+/// v157 — O RETRATO COMPLETO em `base` (o diretório BAT* da vez —
+/// `acha_bateria` varre o power_supply): None sem bateria legível.
+pub fn le_bateria_viva(base: &Path) -> Option<BateriaViva> {
+    let (cap, carregando) = le_bateria(base)?;
+    Some(BateriaViva {
+        cap,
+        carregando,
+        watts: watts_da_bateria(base),
+    })
+}
+
+/// v157 — O TEXTO DO PILL: "76%" sozinho ou "76% · 7.4 W" quando o
+/// hardware fala o consumo (o traço fino da casa entre os dois).
+pub fn texto_bateria(bv: &BateriaViva) -> String {
+    if bv.watts > 0.0 {
+        format!("{}% · {}", bv.cap, fmt_watts(bv.watts))
+    } else {
+        format!("{}%", bv.cap)
+    }
+}
+
+/// v157 — O WATT FORMATADO (uma casa decimal — a régua do pill).
+pub fn fmt_watts(w: f32) -> String {
+    format!("{w:.1} W")
+}
+
+/// v157 — A BATERIA DA VEZ: varre o power_supply pelo `type` (BAT0,
+/// BAT1, BATC — o NOME é do fabricante, a casa lê o TIPO, nunca o
+/// índice; o pill de era cravava BAT0 e sumia no rig com BAT1).
+pub fn acha_bateria(power_supply: &Path) -> Option<std::path::PathBuf> {
+    let rd = std::fs::read_dir(power_supply).ok()?;
+    for e in rd.flatten() {
+        let tipo = std::fs::read_to_string(e.path().join("type"))
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        if tipo == "Battery" {
+            return Some(e.path());
+        }
+    }
+    None
+}
+
+/// v157 — O EPP VIVO do cpu0 (a ETIQUETA da verdade: o que o sysfs veste
+/// de FATO — balance_power na bateria do cabo, power na crítica,
+/// performance no jogo; o perfil LÓGICO mora no bus, o EPP mora no /sys
+/// e os dois conversam pelo elite-power — o pill mostra o que VESTIU).
+pub fn le_epp(sys: &Path) -> Option<String> {
+    let v = std::fs::read_to_string(
+        sys.join("devices/system/cpu/cpu0/cpufreq/energy_performance_preference"),
     )
+    .ok()?
+    .trim()
+    .to_string();
+    if v.is_empty() {
+        None
+    } else {
+        Some(v)
+    }
+}
+
+/// v157 — A ETIQUETA CURTA do EPP no pill (3-4 glifos no assento de
+/// 28px; o nome COMPLETO vive no tooltip).
+pub fn epp_curto(epp: &str) -> &'static str {
+    match epp {
+        "performance" => "PERF",
+        "balance_performance" => "BAL",
+        "balance_power" => "BAT",
+        "power" => "ECO",
+        _ => "CPU",
+    }
+}
+
+/// v157 — O BRILHO VIVO: o nó de MAIOR `max_brightness` é o painel de
+/// verdade (o amdgpu_bl1/intel_backlight de centenas de degraus contra
+/// o acpi_video0 fantasma — a MESMA lei do elite-brightness, aqui em
+/// Rust puro para o belt da barra); o percentual arredonda pra CIMA
+/// (1/255 é 1%, não 0 — o piso de leitura da casa).
+pub fn le_backlight_pct(backlight: &Path) -> Option<u8> {
+    let rd = std::fs::read_dir(backlight).ok()?;
+    let mut melhor: Option<(u64, u64)> = None;
+    for e in rd.flatten() {
+        let le = |n: &str| -> Option<u64> {
+            std::fs::read_to_string(e.path().join(n))
+                .ok()?
+                .trim()
+                .parse::<u64>()
+                .ok()
+        };
+        if let (Some(max), Some(cur)) = (le("max_brightness"), le("brightness")) {
+            if max == 0 {
+                continue;
+            }
+            // (o juiz de clippy da casa: o match explícito, zero lint)
+            let substitui = match melhor {
+                Some((m, _)) => max > m,
+                None => true,
+            };
+            if substitui {
+                melhor = Some((max, cur));
+            }
+        }
+    }
+    let (max, cur) = melhor?;
+    Some((((cur * 100 + max - 1) / max).min(100)) as u8)
 }
 
 /// F24 (1.0-144) — O ALVO DO DIREITO É SEMPRE O RÁDIO Wi-Fi (função
@@ -1372,14 +1519,100 @@ mod tests {
 
     #[test]
     fn f27_o_tooltip_da_bateria_conta_o_estado() {
+        // v157 — o tooltip ganha o WATT, o EPP e os gestos do pill novo
         assert_eq!(
-            tooltip_bateria(84, false),
-            "Bateria · 84% — clique: o resumo falado"
+            tooltip_bateria(84, false, 0.0, None),
+            "Bateria · 84% — clique/deslize: trocar o perfil · direito: o resumo falado"
         );
         assert_eq!(
-            tooltip_bateria(21, true),
-            "Bateria · 21% · carregando — clique: o resumo falado"
+            tooltip_bateria(21, true, 4.2, Some("balance_power")),
+            "Bateria · 21% · carregando · 4.2 W · EPP balance_power — clique/deslize: trocar o perfil · direito: o resumo falado"
         );
+    }
+
+    // ── v157 (E44) — o pill da bateria viva e o do brilho ────────────
+
+    #[test]
+    fn v157_a_bateria_viva_le_o_sys_de_papel() {
+        let dir = std::env::temp_dir().join(format!("craft-bar-batviva-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("capacity"), "40\n").unwrap();
+        std::fs::write(dir.join("status"), "Discharging\n").unwrap();
+        // a palavra direta: power_now em µW (7.4 W)
+        std::fs::write(dir.join("power_now"), "7400000\n").unwrap();
+        let bv = le_bateria_viva(&dir).expect("bateria legível");
+        assert_eq!(bv.cap, 40);
+        assert!(!bv.carregando);
+        assert!((bv.watts - 7.4).abs() < 0.01, "watts {}", bv.watts);
+        // a queda honesta: current_now (µA) × voltage_now (µV) = pW
+        std::fs::remove_file(dir.join("power_now")).unwrap();
+        std::fs::write(dir.join("current_now"), "-2000000\n").unwrap();
+        std::fs::write(dir.join("voltage_now"), "7700000\n").unwrap();
+        let bv = le_bateria_viva(&dir).expect("bateria legível");
+        assert!((bv.watts - 15.4).abs() < 0.01, "watts fallback {}", bv.watts);
+        // o texto do pill: percentual sozinho quando o hardware não fala
+        std::fs::remove_file(dir.join("current_now")).unwrap();
+        std::fs::remove_file(dir.join("voltage_now")).unwrap();
+        let bv = le_bateria_viva(&dir).expect("bateria legível");
+        assert_eq!(bv.watts, 0.0);
+        assert_eq!(texto_bateria(&bv), "40%");
+        std::fs::write(dir.join("power_now"), "7420000\n").unwrap();
+        assert_eq!(texto_bateria(&le_bateria_viva(&dir).unwrap()), "40% · 7.4 W");
+        // sem bateria legível: None (o pill nem nasce)
+        assert_eq!(le_bateria_viva(&dir.join("nao-existe")), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn v157_acha_bateria_le_o_tipo_nunca_o_indice() {
+        let dir = std::env::temp_dir().join(format!("craft-bar-achabat-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        // o rig com BAT1 (o nome do fabricante varia — o TIPO é a lei)
+        std::fs::create_dir_all(dir.join("BAT1")).unwrap();
+        std::fs::create_dir_all(dir.join("AC")).unwrap();
+        std::fs::write(dir.join("BAT1/type"), "Battery\n").unwrap();
+        std::fs::write(dir.join("BAT1/capacity"), "55\n").unwrap();
+        std::fs::write(dir.join("AC/type"), "Mains\n").unwrap();
+        let achada = acha_bateria(&dir).expect("a BAT1 pelo type");
+        assert!(achada.ends_with("BAT1"), "achou {:?}", achada);
+        // só tomada: nenhuma bateria
+        std::fs::remove_dir_all(dir.join("BAT1")).unwrap();
+        assert_eq!(acha_bateria(&dir), None);
+        // o galpão vazio/ausente: None honesto
+        assert_eq!(acha_bateria(&dir.join("nao-existe")), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn v157_o_epp_curto_e_o_backlight_vivo() {
+        // a etiqueta curta do EPP (os 3-4 glifos do assento de 28px)
+        assert_eq!(epp_curto("performance"), "PERF");
+        assert_eq!(epp_curto("balance_performance"), "BAL");
+        assert_eq!(epp_curto("balance_power"), "BAT");
+        assert_eq!(epp_curto("power"), "ECO");
+        assert_eq!(epp_curto("desconhecido"), "CPU");
+        // o EPP vivo do cpu0 (o rig de papel)
+        let dir = std::env::temp_dir().join(format!("craft-bar-epp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let no = dir.join("devices/system/cpu/cpu0/cpufreq");
+        std::fs::create_dir_all(&no).unwrap();
+        assert_eq!(le_epp(&dir), None); // sem o nó: None honesto
+        std::fs::write(no.join("energy_performance_preference"), "balance_power\n").unwrap();
+        assert_eq!(le_epp(&dir).as_deref(), Some("balance_power"));
+        // o brilho: o nó de MAIOR max_brightness é o painel de verdade
+        let bl = dir.join("class/backlight");
+        std::fs::create_dir_all(bl.join("amdgpu_bl1")).unwrap();
+        std::fs::create_dir_all(bl.join("acpi_video0")).unwrap();
+        std::fs::write(bl.join("amdgpu_bl1/max_brightness"), "255\n").unwrap();
+        std::fs::write(bl.join("amdgpu_bl1/brightness"), "128\n").unwrap();
+        std::fs::write(bl.join("acpi_video0/max_brightness"), "100\n").unwrap();
+        std::fs::write(bl.join("acpi_video0/brightness"), "50\n").unwrap();
+        assert_eq!(le_backlight_pct(&bl), Some(51), "128/255 → 51% (o nó de 255 vence)");
+        std::fs::write(bl.join("amdgpu_bl1/brightness"), "1\n").unwrap();
+        assert_eq!(le_backlight_pct(&bl), Some(1), "1/255 → 1% (nunca 0 — o piso de leitura)");
+        assert_eq!(le_backlight_pct(&dir.join("vazio")), None);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     fn midia(status: MediaStatus, titulo: &str, artista: &str) -> MediaState {

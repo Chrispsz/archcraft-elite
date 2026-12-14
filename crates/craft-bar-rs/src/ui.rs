@@ -77,10 +77,12 @@
 //     spawn→wait, zero <defunct>).
 use crate::state::{
     AcaoMeio,
-    alvo_meio, bt_ligado, dy_de_gesto, icone_rede_modo, icone_volume, le_bateria,
+    acha_bateria, alvo_meio, bt_ligado, dy_de_gesto, epp_curto, icone_rede_modo,
+    icone_volume, le_backlight_pct, le_bateria_viva, le_epp,
     media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
     parse_volume_wpctl, parse_wpctl_status, primeiro_device, relogio_ptbr,
-    tooltip_bateria, tooltip_jogo, tooltip_rede, perfil_passo, DispositivoAudio, EstadoRede,
+    texto_bateria, tooltip_bateria, tooltip_jogo, tooltip_rede, perfil_passo,
+    DispositivoAudio, EstadoRede,
     NetMode,
 };
 use crate::{bus_sock, css_path, log, VERSION};
@@ -273,6 +275,18 @@ struct State {
     /// vencedor do juízo).
     wifi: Option<elite_core::WifiEstado>,
     btn_bat: Option<gtk::Button>,
+    /// v157 (E44) — OS PUNHOS DO PILL VIVO (o belt de 30s veste os
+    /// widgets DIRETO, sem navegar os filhos por índice — a lição da
+    /// casa: o assento ganhou o WATT e a etiqueta EPP, a navegação de
+    /// era só sabia de Image+Label).
+    bat_img: Option<gtk::Image>,
+    bat_rot: Option<gtk::Label>,
+    bat_epp: Option<gtk::Label>,
+    /// v157 — o label e o botão do BRILHO (o pill do /sys/class/backlight:
+    /// o belt renova o texto E o tooltip — o percentual do ponteiro nunca
+    /// mente o que o painel veste).
+    brilho_rot: Option<gtk::Label>,
+    brilho_btn: Option<gtk::Button>,
     /// O último minuto desenhado no relógio (o label só toca na
     /// virada — nenhum gesto por segundo).
     minuto_desenhado: u32,
@@ -627,6 +641,11 @@ fn build(app: &gtk::Application) {
         player_label: gtk::Label::new(None),
         wifi: None,
         btn_bat: None,
+        bat_img: None,
+        bat_rot: None,
+        bat_epp: None,
+        brilho_rot: None,
+        brilho_btn: None,
         minuto_desenhado: u32::MAX,
         rede: EstadoRede::Desligado,
         net_mode: net_mode_inicial,
@@ -1374,42 +1393,163 @@ fn build(app: &gtk::Application) {
         dir.append(&btn_bt);
     }
 
-    // A BATERIA (só quando EXISTE — desktop não paga o assento): o
-    // frame 0 já nasce cheio, o belt de 30s renova pelo /sys (sem
-    // fork nenhum — o /sys é barato). E147: ícone GTK + percentual
-    // (o glifo Nerd f0e7 morre com a fonte que não o tinha).
-    let tem_contador_bateria =
-        le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0")).is_some();
-    if tem_contador_bateria {
+    // A BATERIA VIVA (só quando EXISTE — desktop não paga o assento): o
+    // frame 0 já nasce cheio, o belt de 30s renova pelo /sys (sem fork
+    // nenhum — o /sys é barato). E147: ícone GTK + percentual (o glifo
+    // Nerd f0e7 morre com a fonte que não o tinha). v157 (E44) — O PILL
+    // GANHA O WATT E A ETIQUETA EPP: o texto vira "40% · 7.4 W" com a
+    // etiqueta curta do EPP que o sysfs veste de verdade (BAT na
+    // bateria do cabo · ECO na crítica · BAL na tomada · PERF no jogo —
+    // o perfil lógico mora no bus, o EPP mora no /sys) e o CLIQUE/SCROLL
+    // trocam o perfil pelo fio do daemon (economia → balanceado →
+    // desempenho; o "bateria" balance_power é o CABO, não um quarto
+    // perfil — o EPP narra o que vestiu). O DIREITO segue o resumo
+    // falado de sempre (craft-bat). A bateria da vez é achada pelo
+    // TIPO (BAT0/BAT1/BATC — o índice é do fabricante, nunca da casa).
+    let caminho_bat = acha_bateria(std::path::Path::new("/sys/class/power_supply"));
+    let tem_contador_bateria = caminho_bat.is_some();
+    if let Some(ps_bat) = &caminho_bat {
         let btn_bat = gtk::Button::new();
         btn_bat.set_widget_name("batbtn");
         btn_bat.set_has_frame(false);
+        let viva0 = le_bateria_viva(ps_bat);
+        let epp0 = le_epp(std::path::Path::new("/sys"));
         // F27 — o tooltip nasce com o ESTADO VIVO (o belt de 30s veste a
         // cada rodada — o dono LÊ o estado no ponteiro antes do clique)
-        if let Some((cap, car)) = le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0")) {
-            btn_bat.set_tooltip_text(Some(&tooltip_bateria(cap, car)));
-        } else {
-            btn_bat.set_tooltip_text(Some("Bateria — clique: o resumo falado"));
-        }
-        // 1.0-105 — o ESQUERDO pelo `clicked` (o resumo falado da bateria)
-        btn_bat.connect_clicked(move |_| {
-            solta(&["craft-bat"]);
-        });
+        btn_bat.set_tooltip_text(Some(&match &viva0 {
+            Some(bv) => tooltip_bateria(bv.cap, bv.carregando, bv.watts, epp0.as_deref()),
+            None => "Bateria — clique/deslize: trocar o perfil · direito: o resumo falado".to_string(),
+        }));
+        // v157 — O ESQUERDO TROCA O PERFIL pelo fio (o anel da casa no
+        // passo seguinte; o debounce de 300ms come o eco do duplo clique)
         {
-            let linha = gtk::Box::new(gtk::Orientation::Horizontal, 5);
-            let img = gtk::Image::from_icon_name("battery-good-symbolic");
-            img.set_pixel_size(16);
-            let rot = gtk::Label::new(None);
-            if let Some((cap, _car)) = le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0")) {
-                rot.set_text(&format!("{cap}%"));
-                img.set_icon_name(Some(bat_icone(cap)));
-            }
-            linha.append(&img);
-            linha.append(&rot);
-            btn_bat.set_child(Some(&linha));
+            let st = st.clone();
+            let ultimo = Rc::new(Cell::new(
+                std::time::Instant::now() - Duration::from_secs(10),
+            ));
+            btn_bat.connect_clicked(move || {
+                let agora = std::time::Instant::now();
+                if agora.duration_since(ultimo.get()) < Duration::from_millis(300) {
+                    return;
+                }
+                ultimo.set(agora);
+                let (perfil, bus) = {
+                    let s = st.borrow();
+                    let cli = s.bus_cli.borrow().clone();
+                    (s.perfil_energia, cli)
+                };
+                let alvo = perfil_passo(perfil, true);
+                std::thread::spawn(move || pede_perfil_energia(bus.as_ref(), alvo));
+            });
         }
+        // 1.0-105 — O DIREITO segue o resumo falado (craft-bat na porta
+        // de sempre — a mão que quer OUVIR a bateria não perde a porta)
+        clique_solto(&btn_bat, |botao| {
+            if botao == 3 {
+                solta(&["craft-bat"]);
+            }
+        });
+        // v157 — O SCROLL TROCA O PERFIL (o mesmo anel do botão de jogo:
+        // cima = próximo, baixo = anterior; o limiar come o eco do
+        // trackpad e o debounce de 350ms come o eco da roda)
+        {
+            let st = st.clone();
+            let ultimo = Rc::new(Cell::new(
+                std::time::Instant::now() - Duration::from_secs(10),
+            ));
+            scroll(&btn_bat, move |dy| {
+                if !dy_de_gesto(dy) {
+                    return;
+                }
+                let agora = std::time::Instant::now();
+                if agora.duration_since(ultimo.get()) < Duration::from_millis(350) {
+                    return;
+                }
+                ultimo.set(agora);
+                let (perfil, bus) = {
+                    let s = st.borrow();
+                    let cli = s.bus_cli.borrow().clone();
+                    (s.perfil_energia, cli)
+                };
+                let alvo = perfil_passo(perfil, dy < 0.0);
+                std::thread::spawn(move || pede_perfil_energia(bus.as_ref(), alvo));
+            });
+        }
+        let img = gtk::Image::from_icon_name("battery-good-symbolic");
+        img.set_pixel_size(16);
+        let rot = gtk::Label::new(None);
+        let rot_epp = gtk::Label::new(None);
+        rot_epp.set_opacity(0.7);
+        if let Some(bv) = &viva0 {
+            img.set_icon_name(Some(bat_icone(bv.cap)));
+            rot.set_text(&texto_bateria(bv));
+            if let Some(e) = &epp0 {
+                rot_epp.set_text(epp_curto(e));
+            }
+        }
+        let linha = gtk::Box::new(gtk::Orientation::Horizontal, 5);
+        linha.append(&img);
+        linha.append(&rot);
+        linha.append(&rot_epp);
+        btn_bat.set_child(Some(&linha));
         dir.append(&btn_bat);
-        st.borrow_mut().btn_bat = Some(btn_bat);
+        {
+            let mut s = st.borrow_mut();
+            s.btn_bat = Some(btn_bat);
+            s.bat_img = Some(img);
+            s.bat_rot = Some(rot);
+            s.bat_epp = Some(rot_epp);
+        }
+    }
+
+    // v157 (E44) — O BRILHO NO GRUPO DA MÁQUINA (só quando o painel
+    // EXISTE: um nó vivo em /sys/class/backlight — o notebook; o desktop
+    // sem backlight não paga o assento, a lei do gate de hardware). O
+    // pill mostra o percentual do nó VIVO (o de MAIOR max_brightness —
+    // amdgpu_bl1/intel_backlight, nunca o acpi_video0 fantasma), o SCROLL
+    // ajusta 5% pela porta elite-brightness (o piso de 1% e o OSD são
+    // DELA — a barra nunca escreve no sysfs) e o CLIQUE narra o OSD.
+    let tem_backlight =
+        le_backlight_pct(std::path::Path::new("/sys/class/backlight")).is_some();
+    if tem_backlight {
+        let btn_br = gtk::Button::new();
+        btn_br.set_widget_name("brilhobtn");
+        btn_br.set_has_frame(false);
+        if let Some(pct) = le_backlight_pct(std::path::Path::new("/sys/class/backlight")) {
+            btn_br.set_tooltip_text(Some(&format!(
+                "Brilho · {pct}% — deslize: ajusta 5% (o piso é 1%) · clique: o OSD narra"
+            )));
+        }
+        // o CLIQUE narra (o OSD do elite-brightness — zero escrita no gesto)
+        btn_br.connect_clicked(move || {
+            solta(&["elite-brightness", "show"]);
+        });
+        // o SCROLL ajusta (cada entalhe da roda é UM passo de 5% — o
+        // limiar come o eco do trackpad; o merge PERDERIA passos, cada
+        // entalhe veste o seu)
+        scroll(&btn_br, move |dy| {
+            if !dy_de_gesto(dy) {
+                return;
+            }
+            let verbo = if dy < 0.0 { "up" } else { "down" };
+            solta(&["elite-brightness", verbo]);
+        });
+        let img_br = gtk::Image::from_icon_name("display-brightness-symbolic");
+        img_br.set_pixel_size(16);
+        let rot_br = gtk::Label::new(None);
+        if let Some(pct) = le_backlight_pct(std::path::Path::new("/sys/class/backlight")) {
+            rot_br.set_text(&format!("{pct}%"));
+        }
+        let linha_br = gtk::Box::new(gtk::Orientation::Horizontal, 5);
+        linha_br.append(&img_br);
+        linha_br.append(&rot_br);
+        btn_br.set_child(Some(&linha_br));
+        dir.append(&btn_br);
+        {
+            let mut s = st.borrow_mut();
+            s.brilho_rot = Some(rot_br);
+            s.brilho_btn = Some(btn_br);
+        }
     }
 
     // 1.0-109 §2.3 → E198 T5 — O DIVISOR ENTRE HARDWARE E SESSÃO (o
@@ -1422,7 +1562,10 @@ fn build(app: &gtk::Application) {
     //    CONTADOR) presente — sem contador o assento DESCE
     //    (set_visible(false)) e o vão fica LIMPO)
     let sep_sessao = separa_grupo();
-    if !tem_contador_bateria {
+    // E198 T5 → v157 — o divisor desce quando o grupo da máquina está
+    // VAZIO (sem bateria E sem brilho — o pill novo também sustenta o
+    // grupo sozinho no notebook com bateria morta)
+    if !tem_contador_bateria && !tem_backlight {
         sep_sessao.set_visible(false);
     }
     dir.append(&sep_sessao);
@@ -1549,34 +1692,69 @@ fn build(app: &gtk::Application) {
     // timeout por minuto, não um por segundo — o label só muda na
     // virada; a faixa dorme o minuto inteiro)
     agenda_relogio(&st);
-    // o BELT de 30s da bateria (o /sys é barato — sem fork na casa)
-    if st.borrow().btn_bat.is_some() {
+    // o BELT de 30s da bateria VIVA e do brilho (o /sys é barato — sem
+    // fork na casa; os punhos diretos vestem os widgets SEM navegar os
+    // filhos por índice — a navegação de era só sabia de Image+Label e
+    // o pill novo carrega o WATT e a etiqueta EPP)
+    if st.borrow().btn_bat.is_some() || st.borrow().brilho_rot.is_some() {
+        // (o belt nasce se QUALQUER dos dois pills existe — cada rodada
+        // julga o seu lado sozinho, o /sys ausente é silêncio honesto)
         let st = st.clone();
         glib::timeout_add_seconds_local(30, move || {
-            // a TUPLA explícita casa o par (o botão pode ter nascido e a
-            // bateria ido — cada lado é julgado sozinho); o ícone e o
-            // percentual vestem juntos (Image + Label do filho)
-            let bat = le_bateria(std::path::Path::new("/sys/class/power_supply/BAT0"));
-            if let (Some(btn), Some((cap, carregando))) = (st.borrow().btn_bat.clone(), bat) {
-                let linha = btn.child();
-                if let Some(boxx) = linha.and_downcast::<gtk::Box>() {
-                    let filhos: Vec<gtk::Widget> =
-                        std::iter::successors(boxx.first_child(), |w| w.next_sibling()).collect();
-                    if let Some(img) = filhos.first().and_then(|w| w.clone().downcast::<gtk::Image>().ok()) {
-                        img.set_icon_name(Some(if carregando {
-                            "battery-full-charging-symbolic"
-                        } else {
-                            bat_icone(cap)
-                        }));
-                    }
-                    if let Some(rot) = filhos.get(1).and_then(|w| w.clone().downcast::<gtk::Label>().ok()) {
-                        rot.set_text(&format!("{cap}%"));
+            let (btn, img, rot, rot_epp, rot_br, btn_br_belt) = {
+                let s = st.borrow();
+                (
+                    s.btn_bat.clone(),
+                    s.bat_img.clone(),
+                    s.bat_rot.clone(),
+                    s.bat_epp.clone(),
+                    s.brilho_rot.clone(),
+                    s.brilho_btn.clone(),
+                )
+            };
+            // A BATERIA VIVA da vez (pelo TIPO — o BAT* pode ir e voltar:
+            // a bateria removível é uma realidade de notebook)
+            if let Some(bv) = acha_bateria(std::path::Path::new("/sys/class/power_supply"))
+                .and_then(|ps| le_bateria_viva(&ps))
+            {
+                let epp = le_epp(std::path::Path::new("/sys"));
+                if let Some(img) = &img {
+                    img.set_icon_name(Some(if bv.carregando {
+                        "battery-full-charging-symbolic"
+                    } else {
+                        bat_icone(bv.cap)
+                    }));
+                }
+                if let Some(rot) = &rot {
+                    rot.set_text(&texto_bateria(&bv));
+                }
+                if let Some(rot_epp) = &rot_epp {
+                    match &epp {
+                        Some(e) => rot_epp.set_text(epp_curto(e)),
+                        None => rot_epp.set_text(""),
                     }
                 }
                 // F27 — o tooltip da bateria veste o estado da rodada (o
-                // percentual e o carregando no ponteiro — a MESMA foto
-                // do ícone, sem esperar o clique do resumo falado)
-                btn.set_tooltip_text(Some(&tooltip_bateria(cap, carregando)));
+                // percentual, o carregando, o WATT e o EPP no ponteiro)
+                if let Some(btn) = &btn {
+                    btn.set_tooltip_text(Some(&tooltip_bateria(
+                        bv.cap,
+                        bv.carregando,
+                        bv.watts,
+                        epp.as_deref(),
+                    )));
+                }
+            }
+            // O BRILHO da rodada (o /sys/class/backlight é barato também)
+            if let Some(pct) = le_backlight_pct(std::path::Path::new("/sys/class/backlight")) {
+                if let Some(rot_br) = &rot_br {
+                    rot_br.set_text(&format!("{pct}%"));
+                }
+                if let Some(btn_br) = &btn_br_belt {
+                    btn_br.set_tooltip_text(Some(&format!(
+                        "Brilho · {pct}% — deslize: ajusta 5% (o piso é 1%) · clique: o OSD narra"
+                    )));
+                }
             }
             glib::ControlFlow::Continue
         });
