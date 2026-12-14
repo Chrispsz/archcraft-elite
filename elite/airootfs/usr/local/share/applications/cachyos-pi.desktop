@@ -12,6 +12,12 @@
 # labwc) e veste a cara da casa: "Loja de Aplicativos" (o rótulo que o
 # dono lê na gaveta e na dock, pt-BR de sempre — L10 da casa; o
 # StartupWMClass casa a janela aberta de volta no botão da dock).
+# v159 (1.0-159) — O NOME DO BINÁRIO DE VERDADE: o pacote é o
+# cachyos-packageinstaller mas o BINÁRIO upstream chama-se cachyos-pi
+# (project(cachyos-pi) no CMakeLists do CachyOS) — o arquivo veste o
+# nome do desktop ID dele (cachyos-pi.desktop, o upstream traz um na
+# raiz do projeto) e o Exec fala o bin REAL; o ícone
+# system-software-install da v158 segue (o glifo freedesktop do Papirus).
 # v158 (1.0-158) — O ÍCONE DE VERDADE (a captura real da sessão 1.0-157
 # fotografou o réu: a gaveta craft-apps mostrava a Loja com o ícone
 # genérico EM BRANCO — o pacote upstream NÃO entrega nenhum ícone com o
@@ -30,10 +36,10 @@ Name[pt_BR]=Loja de Aplicativos
 GenericName=Instalador de Pacotes
 Comment=Instalar e gerenciar apps dos repos CachyOS/Arch, AUR, Flatpak e AppImage
 Comment[pt_BR]=Instalar e gerenciar apps dos repos CachyOS/Arch, AUR, Flatpak e AppImage
-Exec=cachyos-packageinstaller
+Exec=cachyos-pi
 Icon=system-software-install
 Terminal=false
-Categories=System;PackageManager;
+Categories=System;Settings;PackageManager;
 Keywords=Package;Store;Flatpak;AUR;AppImage;Pacman;Loja;Pacotes;
 StartupNotify=true
-StartupWMClass=cachyos-packageinstaller
+StartupWMClass=cachyos-pi

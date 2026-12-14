@@ -890,11 +890,11 @@
       <middleEmulation>yes</middleEmulation>
       <!-- v157 (E43) — O CLICKFINGER: o clickpad do VAIO FE16 (SYNA3602
            0911:5289, PROP=5 — SEM botões físicos) só clica direito/ meio
-           com o gesture de DOIS/TRÊS dedos; o clickMethod de era
-           (buttonareas) desenhava zonas num vidro sem divisão — o dedo
-           do dono caía na "zona" errada. Clickfinger é o método que o
-           hardware pede (libinput: o clique com 1 dedo = esquerdo,
-           2 = direito, 3 = meio). -->
+           com o gesture de DOIS/TRÊS dedos; o método de era das ZONAS
+           desenhava divisão num vidro SEM divisão — o dedo do dono caía
+           na zona errada. Clickfinger é o método que o hardware pede
+           (libinput: o clique com 1 dedo = esquerdo, 2 = direito,
+           3 = meio). -->
       <clickMethod>clickfinger</clickMethod>
     </device>
   </libinput>

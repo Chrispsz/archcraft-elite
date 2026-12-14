@@ -2282,6 +2282,36 @@ if command -v flatpak >/dev/null 2>&1; then
     flatpak uninstall --system --noninteractive --unused >/dev/null 2>&1 || true
 fi
 
+# ── 7b2. v159 — O DESKTOP DA LOJA VESTE O BIN DE VERDADE (o pacote é o
+#      cachyos-packageinstaller mas o BINÁRIO upstream chama-se cachyos-pi
+#      — o override da casa renasce como cachyos-pi.desktop com
+#      Exec=cachyos-pi; o resquício do nome de era sai do chão e o BANCO
+#      dos desktops renova (a gaveta/dock re-leem na hora). O Gear Lever
+#      reconcilia no mesmo fôlego: a v158 o restaurou na ISO e a dose o
+#      mantém — o posup converge o rig que perdeu o app (best-effort,
+#      a rede decide; a adota_lojas re-tenta na próxima dose).
+if [ -e /usr/local/share/applications/cachyos-pi.desktop ]; then
+    if [ -e /usr/local/share/applications/cachyos-packageinstaller.desktop ]; then
+        rm -f /usr/local/share/applications/cachyos-packageinstaller.desktop 2>/dev/null \
+            && tlog "loja v159: o cachyos-packageinstaller.desktop de era REMOVIDO (o bin real é o cachyos-pi — o override novo veste)"
+    fi
+else
+    rm -f /usr/local/share/applications/cachyos-packageinstaller.desktop 2>/dev/null || true
+    tlog "loja v159: o cachyos-pi.desktop não está no chão (o pacote da dose o entrega — a transação do elite-system instala)"
+fi
+command -v update-desktop-database >/dev/null 2>&1 \
+    && update-desktop-database /usr/local/share/applications >/dev/null 2>&1 \
+    && tlog "loja v159: o banco dos .desktop renovado (a gaveta e a dock re-leem o cachyos-pi na hora)"
+if command -v flatpak >/dev/null 2>&1 \
+   && ! flatpak info --system it.mijorus.gearlever >/dev/null 2>&1 \
+   && ! flatpak info --user it.mijorus.gearlever >/dev/null 2>&1; then
+    if flatpak install -y --system --noninteractive flathub it.mijorus.gearlever >/dev/null 2>&1; then
+        tlog "loja v159: Gear Lever reconciliado --system (o extrator de AppImages da casa — a v158 o restaurou, o rig convergiu)"
+    else
+        tlog "loja v159: o Gear Lever não reconciliou agora (sem rede/flathub? — a adota_lojas da próxima dose re-tenta, best-effort)"
+    fi
+fi
+
 # ── 7c. v158 (1.0-158) — O MODO DO /etc/bluetooth (a bancada real na
 #      1.0-157 fotografou o aviso do systemd a cada boot: o
 #      bluetooth.service veste ConfigurationDirectoryMode=755 e o

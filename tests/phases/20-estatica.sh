@@ -701,9 +701,40 @@ file_has "build v158: o tmpfiles do bluetooth viaja no pacote (o molde kmod_inst
 file_has "build v158: o cp do staging do tmpfiles do bluetooth" ".ci/build.sh" '/tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-bluetooth.conf'
 file_has "posup v158: o chmod 0755 do /etc/bluetooth na dose (o rig vivo converge NA HORA — idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chmod 0755 /etc/bluetooth'
 file_has "posup v158: o Bazaar sozinho na rotina flatpak do post-upgrade (o Gear Lever nunca mais sai — a restauração da v158)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak info --user io.github.kolunmi.Bazaar'
-file_has "loja v156: o override da Loja de Aplicativos veste o nome da casa (o cachyos-packageinstaller lê-se como Loja na gaveta/dock)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Name=Loja de Aplicativos'
-file_has "loja v158: o ícone da Loja resolve de VERDADE (a captura real fotografou o fantasma em branco — o nome do pacote não existe no chão; o glifo freedesktop do Papirus entra)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=system-software-install'
-file_hasnt "loja v158: o pedido do ícone fantasma MORREU (o pacote upstream não entrega ícone com o próprio nome)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=cachyos-packageinstaller'
+# v159 — A LOJA VESTE O BIN DE VERDADE (o binário upstream é o cachyos-pi)
+file_exists "loja v159: o override vira cachyos-pi.desktop (o nome do desktop ID upstream — o bin real)" "$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop"
+file_has "loja v159: o Exec fala o binário REAL (cachyos-pi — o project() do CMakeLists upstream)" "$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop" 'Exec=cachyos-pi'
+file_has "loja v159: o StartupWMClass casa a janela do bin real (o botão da dock acerta)" "$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop" 'StartupWMClass=cachyos-pi'
+file_has "loja v159: as categorias ganham o Settings (o seletor de sistema da gaveta)" "$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop" 'Categories=System;Settings;PackageManager;'
+file_has "loja v159: o ícone system-software-install segue (o glifo freedesktop do Papirus — a v158 resolveu o fantasma)" "$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop" 'Icon=system-software-install'
+file_absent "loja v159: o cachyos-packageinstaller.desktop MORREU do airootfs (um desktop ID só — o nome de era não volta)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop"
+file_has "build v159: o molde loja_install entrega o cachyos-pi.desktop (o nome novo no pacote)" ".ci/build.sh" 'cachyos-pi.desktop'
+file_has "build v159: o loja_rm ceifa os DOIS nomes (o novo e o resquício de era dos rigs)" ".ci/build.sh" 'for _loja_d in /usr/local/share/applications/cachyos-pi.desktop /usr/local/share/applications/cachyos-packageinstaller.desktop; do'
+file_has "posup v159: o resquício do desktop de era sai do rig e o BANCO renova (update-desktop-database)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'update-desktop-database /usr/local/share/applications'
+file_has "posup v159: o Gear Lever reconcilia quando falta (flatpak install --system — a v158 restaurou, o posup converge)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak install -y --system --noninteractive flathub it.mijorus.gearlever'
+# v159 — O TOUCHPAD ÚNICO (a contagem do skel pelo awk: UM device
+# touchpad, UM clickMethod clickfinger DENTRO dele — o xml_ok de linha 43
+# já prova o parse; aqui é a Gramática do bloco, na linguagem da casa)
+_TP159="$(awk '
+    /<device category="touchpad">/ { tp++; dentro = 1 }
+    dentro && /<clickMethod>/ { cm++ }
+    dentro && /<\/device>/ { dentro = 0 }
+    END { printf "%d/%d", tp + 0, cm + 0 }
+' "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null || true)"
+if [ "${_TP159:-}" = "1/1" ]; then
+    t_ok "labwc v159: o skel rc.xml tem EXATAMENTE 1 device touchpad com UM clickfinger (o awk é o juiz — zero bloco obsoleto)"
+else
+    t_fail "labwc v159: o touchpad único do skel" "devices/clickMethod = ${_TP159:-?} (esperado 1/1)"
+fi
+if grep -q '<clickMethod>clickfinger</clickMethod>' "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null; then
+    t_ok "labwc v159: o clickMethod do skel é clickfinger (o clickpad PROP=5 sem botões físicos)"
+else
+    t_fail "labwc v159: o clickfinger do skel" "o <clickMethod>clickfinger</clickMethod> não está no papel"
+fi
+unset _TP159
+file_has "loja v159: o override veste o nome da casa (o cachyos-pi lê-se como Loja na gaveta/dock)" "$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop" 'Name=Loja de Aplicativos'
+file_has "loja v159: o ícone da Loja resolve de VERDADE (o glifo freedesktop do Papirus — a v158 matou o fantasma em branco)" "$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop" 'Icon=system-software-install'
+file_hasnt "loja v159: o pedido do ícone fantasma MORREU (o pacote upstream não entrega ícone com o próprio nome)" "\$AIROOTFS/usr/local/share/applications/cachyos-pi.desktop" 'Icon=cachyos-packageinstaller'
 file_has "audit v158: o system-software-install é da família do TEMA no juiz desktop-resolve (o Papirus entrega em todos os tamanhos)" "crates/craft-tools/src/audit.rs" '"system-software-install",'
 file_hasnt "audit v158: a lápide do pacote da Loja no mapa ícone→pacote MORREU (o nome não é mais pedido por nenhum .desktop)" "crates/craft-tools/src/audit.rs" '("cachyos-packageinstaller", "cachyos-packageinstaller")'
 file_has "environment F29: a export de usuário do flatpak veste NO AUTOSTART (o $HOME expande no boot da sessão)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'F29-BLOCO-11'
@@ -2508,12 +2539,16 @@ file_has "grub v159: a barra de progresso de 8 px SEM contador no papel (a régu
 file_has "grub v159: a régua de atalhos no tom mudo #9399b2 centralizada (o rodapé limpo)" "grub-theme/archcraft-elite/theme.txt" 'color = "#9399b2"'
 file_hasnt "grub v159: o selected_item_color escuro-sobre-escuro é PROIBIDO (o #11111b de era afundava o escolhido)" "grub-theme/archcraft-elite/theme.txt" 'selected_item_color = "#11111b"'
 file_hasnt "grub v159: o contador @TIMEOUT@ é PROIBIDO no papel (o texto vazio é a lei — a barra fala sozinha)" "grub-theme/archcraft-elite/theme.txt" '"@TIMEOUT@"'
-# v159 — A RECEITA VERSIONADA (a promessa da F33 cumperta: o generate-
-# assets.py citado no theme.txt AGORA existe — stdlib pura, determinística)
-file_exists "grub v159: a receita generate-assets.py NASCE no repo (a promessa versionada da F33 — a Fase 0 nomeou a falta)" "grub-theme/archcraft-elite/generate-assets.py"
-file_has "grub v159: a receita veste o canto arredondado de 6 px com o anel de 1 px (o SDF é o juiz — uniforme nas diagonais)" "grub-theme/archcraft-elite/generate-assets.py" 'sdf_caixa'
-file_has "grub v159: a receita gera as bordas n/s FINAS de 4 px (a seleção leve)" "grub-theme/archcraft-elite/generate-assets.py" '("n", 48, 4), ("s", 48, 4)'
-file_has "grub v159: a paleta da receita é a da casa (#242436 translúcido + o roxo #a855f7)" "grub-theme/archcraft-elite/generate-assets.py" 'SELECAO = (0x24, 0x24, 0x36)'
+# v159 — A RECEITA VERSIONADA NA LINGUAGEM DA CASA (a promessa da F33
+# cumperta em BASH+GAWK — a primeira tentativa em python foi flagrada
+# pela própria lei da erradicação 1.0-103 e renasceu portátil)
+file_exists "grub v159: a receita generate-assets.sh NASCE no repo (a promessa versionada da F33 — a Fase 0 nomeou a falta)" "grub-theme/archcraft-elite/generate-assets.sh"
+file_has "grub v159: a receita veste o canto arredondado por SDF (o anel uniforme de 1 px nas diagonais)" "grub-theme/archcraft-elite/generate-assets.sh" 'function sdf('
+file_has "grub v159: a receita gera as bordas n/s FINAS de 4 px (a seleção leve)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera "$AQUI/selection_${1}.png" b "$2" "$3" "$1" 0'
+file_has "grub v159: a paleta da receita é a da casa (#242436 translúcido + o roxo #a855f7)" "grub-theme/archcraft-elite/generate-assets.sh" 'ROXO_R=168;   ROXO_G=85;   ROXO_B=247'
+file_has "grub v159: o PNG nasce de blocos deflate ARMAZENADOS (compressão zero — determinismo total, o mawk do chão não carrega zlib)" "grub-theme/archcraft-elite/generate-assets.sh" 'blocos ARMAZENADOS'
+file_has "grub v159: o adler-32 da receita casa o par B||A big-endian (o selo do zlib)" "grub-theme/archcraft-elite/generate-assets.sh" 'wzb(int(B / 256) % 256); wzb(B % 256); wzb(int(A / 256) % 256); wzb(A % 256)'
+file_hasnt "grub v159: NENHUM .py na receita (a lei da erradicação — o juiz da fase 20 cobra)" "grub-theme/archcraft-elite/generate-assets.sh" 'import'
 file_has "grub v159: as fontes do menu são 12/16/24 (o título 24 é o novo degrau)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'for _eg_tam in 12 16 24; do'
 file_has "grub v159: o vestir do papel conhece o Elite 24 (o nome real do pf2 novo)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'Elite-24.pf2'
 fi

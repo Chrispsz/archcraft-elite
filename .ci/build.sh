@@ -921,8 +921,8 @@ cp -p /work/elite/airootfs/usr/local/share/applications/org.coolercontrol.Cooler
 # veste "Loja de Aplicativos" na frente do XDG_DATA_DIRS, a mesma escola
 # do CoolerControl E140 — o octopi/Bazaar/Gear Lever de era aposentaram
 # com a mesma ordem)
-cp -p /work/elite/airootfs/usr/local/share/applications/cachyos-packageinstaller.desktop \
-      /tmp/elite-src/elite-system/files/usr/local/share/applications/cachyos-packageinstaller.desktop
+cp -p /work/elite/airootfs/usr/local/share/applications/cachyos-pi.desktop \
+      /tmp/elite-src/elite-system/files/usr/local/share/applications/cachyos-pi.desktop
 # v158 (1.0-158) — O OVERRIDE DO GEARLEVER VOLTA AO PACOTE (a bancada
 # real na 1.0-157 provou que a casa precisa do extrator dedicado de
 # AppImages: a v156 aposentou o app com a unificação da loja, a v158
@@ -1220,8 +1220,10 @@ ${unames_user}
     # v156 — O OVERRIDE DA LOJA (o cachyos-packageinstaller vestido de
     # "Loja de Aplicativos" na frente do XDG_DATA_DIRS — a unificação da
     # loja aposentou o gearlever/corestes de era)
-    MOLDE[loja_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/cachyos-packageinstaller.desktop" "${pkgdir}/usr/local/share/applications/cachyos-packageinstaller.desktop"'$'\n'
-    MOLDE[loja_rm]='    [ -e "/usr/local/share/applications/cachyos-packageinstaller.desktop" ] && rm -f "/usr/local/share/applications/cachyos-packageinstaller.desktop"'$'\n'
+    MOLDE[loja_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/cachyos-pi.desktop" "${pkgdir}/usr/local/share/applications/cachyos-pi.desktop"'$'\n'
+    MOLDE[loja_rm]='    for _loja_d in /usr/local/share/applications/cachyos-pi.desktop /usr/local/share/applications/cachyos-packageinstaller.desktop; do
+        [ -e "$_loja_d" ] && rm -f "$_loja_d"
+    done'$'\n'
     # v158 — O OVERRIDE DO GEARLEVER VOLTA (a restauração do app flatpak
     # de era: as curas F22/F29 — env GSK_RENDERER=gl na frente do
     # XDG_DATA_DIRS — seguem donas da frente do export do flatpak)
