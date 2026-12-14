@@ -918,6 +918,14 @@ cp -p /work/elite/airootfs/usr/local/share/applications/org.coolercontrol.Cooler
 # com a mesma ordem)
 cp -p /work/elite/airootfs/usr/local/share/applications/cachyos-packageinstaller.desktop \
       /tmp/elite-src/elite-system/files/usr/local/share/applications/cachyos-packageinstaller.desktop
+# v158 (1.0-158) — O OVERRIDE DO GEARLEVER VOLTA AO PACOTE (a bancada
+# real na 1.0-157 provou que a casa precisa do extrator dedicado de
+# AppImages: a v156 aposentou o app com a unificação da loja, a v158
+# restaura — o app no E23 da ISO E na adota_lojas da dose, e as curas
+# F22/F29 de era com ele: o GSK_RENDERER=gl do coredump glycin/wayland
+# do stack AMDROC e o Exec flatpak que o gatilho do rig entende)
+cp -p /work/elite/airootfs/usr/local/share/applications/it.mijorus.gearlever.desktop \
+      /tmp/elite-src/elite-system/files/usr/local/share/applications/it.mijorus.gearlever.desktop
 # F22 (1.0-142) — AS UNITS --user DO TRIO DA SESSÃO no pacote (a fonte
 # única é o overlay do airootfs; o pre_install colhe o fóssil de ISO e
 # o package() instala o dono — a mesma dança das units de sistema)
@@ -1209,6 +1217,11 @@ ${unames_user}
     # loja aposentou o gearlever/corestes de era)
     MOLDE[loja_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/cachyos-packageinstaller.desktop" "${pkgdir}/usr/local/share/applications/cachyos-packageinstaller.desktop"'$'\n'
     MOLDE[loja_rm]='    [ -e "/usr/local/share/applications/cachyos-packageinstaller.desktop" ] && rm -f "/usr/local/share/applications/cachyos-packageinstaller.desktop"'$'\n'
+    # v158 — O OVERRIDE DO GEARLEVER VOLTA (a restauração do app flatpak
+    # de era: as curas F22/F29 — env GSK_RENDERER=gl na frente do
+    # XDG_DATA_DIRS — seguem donas da frente do export do flatpak)
+    MOLDE[gl_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/it.mijorus.gearlever.desktop" "${pkgdir}/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
+    MOLDE[gl_rm]='    [ -e "/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && rm -f "/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
     # F22 — O MESTRE LXQT (icon_theme=Papirus-Dark — o fim do 'Fallback
     # Icon Theme (Oxygen) not found'; entregue ao lar absent-only pela dose)
     MOLDE[lxqt_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/lxqt/lxqt.conf" "${pkgdir}/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
@@ -4683,7 +4696,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4735,7 +4748,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

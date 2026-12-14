@@ -613,15 +613,29 @@ file_has "gufw F29: a LIMPEZA da dose ceifa os fósseis dos rigs de era (o seam 
 file_has "gufw F29: o DEBLOAT veda a volta (o par entra na whitelist dos legados)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'connman-gtk gufw ufw file-roller'
 file_has "ventoy F29: o loop do post-transaction cobre o id REAL do .desktop (ventoy.desktop — o Exec aponta ventoygui)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _app in gparted ventoy ventoygui gsmartcontrol partitionmanager timeshift-launcher; do'
 file_has "ventoy F29: o loop do post-upgrade idem (a dose e o hook falam a MESMA lista)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _app in gparted ventoy ventoygui gsmartcontrol partitionmanager timeshift-launcher; do'
-# F29 T4 → v156 (1.0-156) — O GEARLEVER FLATPAK MORREU COM A UNIFICAÇÃO DA
-# LOJA (o cachyos-packageinstaller gerencia Flatpak E AppImage numa
-# interface só — o app, o override .desktop e a cura GSK de era saem
-# JUNTO no mesmo fôlego; nada de lançador de app que saiu da casa)
-[ ! -e "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && t_ok "gearlever v156: o override .desktop MORREU no pacote (a unificação da loja aposentou o app flatpak inteiro)" || t_fail "gearlever v156: o override .desktop morreu no pacote" "o lançador fóssil ainda viaja no airootfs"
-file_has "lojas v156: a dose DESINSTALA o Bazaar e o Gear Lever dos DOIS escopos (o gestor único cobre Flatpak E AppImage)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive "$id"'
-file_has "lojas v156: a DOSE idem no post-upgrade (a convergência dos rigs vivos na transação)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever'
-file_hasnt "lojas v156: o override GSK do gearlever MORREU com o app (nada de remendo de fantasma)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever'
+# F29 T4 → v158 (1.0-158) — O GEARLEVER VOLTA À CASA (a bancada real na
+# 1.0-157 provou que o extrator dedicado de AppImages é da casa: o app
+# flatpak, o override .desktop com as curas F22/F29 e o molde do pacote
+# renascem; o Bazaar segue aposentado desde a v156)
+[ -e "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && t_ok "gearlever v158: o override .desktop VOLTOU ao airootfs (a restauração do app flatpak — as curas F22/F29 de era com ele)" || t_fail "gearlever v158: o override .desktop voltou ao airootfs" "o lançador do extrator de AppImages não viaja no airootfs"
+file_has "gearlever v158: o Exec fala flatpak com o render GL (a cura do core F22 e do gatilho F29 seguem de pé)" "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" 'Exec=env GSK_RENDERER=gl flatpak run --system --branch=stable --command=gearlever it.mijorus.gearlever %f'
+file_has "lojas v158: a dose INSTALA o Gear Lever --system (idempotente — presente em qualquer escopo = nada a fazer)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak install --system --noninteractive --or-update flathub "$id"'
+file_has "lojas v158: a dose SÓ ceifa o Bazaar (o Gear Lever NUNCA está na lista de remoção)" "$AIROOTFS/usr/local/bin/elite-dose" 'for nome in "Bazaar:io.github.kolunmi.Bazaar"; do'
+file_hasnt "lojas v158: o Gear Lever NUNCA na lista de DESINSTALAÇÃO da dose (a porteira cobra o nunca)" "$AIROOTFS/usr/local/bin/elite-dose" '"Gear Lever:it.mijorus.gearlever" "Bazaar'
+file_has "lojas v158: a DOSE idem no post-upgrade (só o Bazaar sai dos rigs vivos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar; do'
+file_hasnt "lojas v158: o Gear Lever NUNCA é desinstalado pelo post-upgrade (o loop de era morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever'
+file_hasnt "lojas v158: o Gear Lever NUNCA entra no packages.remove (a lei do nunca — lista de remoção)" "elite/packages.remove" 'gearlever'
+file_has "ISO v158: o E23 do customize pré-instala o Gear Lever de fábrica (o live E o instalado abrem o app pronto)" "elite/fragments/elite-customize.sh" '_e23_apps="it.mijorus.gearlever"'
+file_hasnt "ISO v158: o E23 do customize NÃO pré-instala o Bazaar (aposentado na v156 — a Loja cobre o mundo Flatpak)" "elite/fragments/elite-customize.sh" '_e23_apps="io.github.kolunmi.Bazaar'
+file_has "build v158: o override do gearlever volta ao PACOTE (o molde gl_install renasce)" ".ci/build.sh" 'MOLDE[gl_install]'
+file_has "build v158: o cp do gearlever desktop volta ao staging do pacote" ".ci/build.sh" 'files/usr/local/share/applications/it.mijorus.gearlever.desktop'
+file_has "lojas v156: o override GSK do gearlever no post-upgrade SEGUE morto (a cura do render mora no .desktop da casa — nada de dois donos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar'
+file_hasnt "lojas v156: o override GSK de era não renasce no post-upgrade (a cura mora no Exec do .desktop)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever'
 file_has "loja v156: o override da Loja de Aplicativos veste o nome da casa (o cachyos-packageinstaller lê-se como Loja na gaveta/dock)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Name=Loja de Aplicativos'
+file_has "loja v158: o ícone da Loja resolve de VERDADE (a captura real fotografou o fantasma em branco — o nome do pacote não existe no chão; o glifo freedesktop do Papirus entra)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=system-software-install'
+file_hasnt "loja v158: o pedido do ícone fantasma MORREU (o pacote upstream não entrega ícone com o próprio nome)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=cachyos-packageinstaller'
+file_has "audit v158: o system-software-install é da família do TEMA no juiz desktop-resolve (o Papirus entrega em todos os tamanhos)" "crates/craft-tools/src/audit.rs" '"system-software-install",'
+file_hasnt "audit v158: a lápide do pacote da Loja no mapa ícone→pacote MORREU (o nome não é mais pedido por nenhum .desktop)" "crates/craft-tools/src/audit.rs" '("cachyos-packageinstaller", "cachyos-packageinstaller")'
 file_has "environment F29: a export de usuário do flatpak veste NO AUTOSTART (o $HOME expande no boot da sessão)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'F29-BLOCO-11'
 file_has "dose F29: o juízo da dose fala os DOIS escopos do flatpak (--system E --user — a idempotência de verdade)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak info --user "$id"'
 # F29 R4 — O JUIZ DOS LANÇADORES (a validação BLOQUEANTE de .desktop: TODO
@@ -2884,7 +2898,7 @@ file_has "hook F29: os ADOTADOS de agora (o gufw/ufw SAÍRAM da trava — saíra
 file_hasnt "hook F29: o gufw NÃO volta à trava dos adotados (saiu da dose — o debloat é quem veda a volta)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_deb_adotados="firefox iwgtk gufw ufw gnome-disk-utility resources"' 
 file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (a loja é o gestor único da v156)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.flattool.Warehouse'
 file_hasnt "dose F10: o Warehouse não volta à lista de lojas adotadas" "$AIROOTFS/usr/local/bin/elite-dose" '"Warehouse:io.github.flattool.Warehouse"'
-file_hasnt "dose v156: o Bazaar e o Gear Lever NÃO voltam à lista de lojas INSTALADAS (o gestor único cobre os dois mundos)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak install --system --noninteractive --or-update'
+file_hasnt "dose v158: o Bazaar NÃO volta à lista de lojas INSTALADAS (aposentado na v156 — a Loja cobre o mundo Flatpak)" "$AIROOTFS/usr/local/bin/elite-dose" 'install --system --noninteractive --or-update flathub io.github.kolunmi.Bazaar'
 file_hasnt "iso F10: o Warehouse não volta ao ecossistema Flatpak de fábrica" "elite/fragments/elite-customize.sh" 'io.github.flattool.Warehouse'
 file_has "dump F10→F11→F16.1→F29→v156: os residuais esperados são 28 (o par xorg saiu — depends= do sddm; F29: o xarchiver E o inotify-tools saíram, o trio gufw/ufw/file-roller entrou — a fonte única do worker; v156: o xcur2png e o vulkan-tools saíram no mesmo gesto das TRÊS casas)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 28]'
 file_has "remove F10: o gnome-disk-utility comentado no packages.x86_64 upstream" "elite/packages.remove" 'gnome-disk-utility'
@@ -3465,9 +3479,10 @@ file_has "dose F22: o lxqt.conf entregue ao lar absent-only (o Oxygen do fallbac
 file_has "skel F22: o lxqt.conf do skel veste Papirus-Dark (a coesão do agente de senha)" "$AIROOTFS/etc/skel/.config/lxqt/lxqt.conf" 'icon_theme=Papirus-Dark'
 file_has "build F22: o mestre lxqt viaja no pacote (a lição E70.1 — o skel é veículo da ISO)" ".ci/build.sh" 'files/usr/local/share/elite/lxqt/lxqt.conf'
 file_has "dose F22: o rtkit habilitado no post-upgrade (os 3 erros RealtimeKit do portal morrem)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable rtkit-daemon.service'
-# v156 — o override do gearlever MORREU COM O APP (a unificação da loja;
-# o contrato vivo vira a AUSÊNCIA — a linha de era é lápide)
-[ ! -e "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && t_ok "apps v156: o override do gearlever MORREU com o app (o gestor único aposentou o extrator flatpak)" || t_fail "apps v156: o override do gearlever morreu com o app" "o lançador fóssil ainda viaja no pacote"
+# v156 → v158 — o override do gearlever VOLTOU COM O APP (a restauração:
+# a bancada real provou que o extrator de AppImages é da casa; o molde
+# loja_install da v156 segue — a Loja é o gestor único dos repos)
+[ -e "$AIROOTFS/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && t_ok "apps v158: o override do gearlever voltou ao airootfs (a restauração do app flatpak)" || t_fail "apps v158: o override do gearlever voltou ao airootfs" "o lançador do extrator não viaja no airootfs"
 file_has "build v156: o override da Loja de Aplicativos entra no pacote (a frente do XDG_DATA_DIRS — a unificação aposentou o gearlever)" ".ci/build.sh" 'MOLDE[loja_install]'
 file_has "t-act F22: o config do coolercontrol NASCE quando ausente (o porteiro existe antes do primeiro grito do liqctld)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'config.toml NASCEU com liquidctl_integration=false'
 file_has "t-act F22: o carcereiro no papel (o Required By nomeia quem prende o fóssil)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'Required By: ${_w_req}'
@@ -3571,7 +3586,7 @@ file_has "rc F26: o alias de era A-F11/A-Return MORREU do comentário do XWaylan
 file_has "hook F26: o pacman-mãe NOMEADO (a caminhada de ancestrais pelo /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'PACMAN_MAE'
 file_has "hook F26: o worker herda o pai (o setenv do systemd-run)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '--setenv=ELITE_PACMAN_MAE="$PACMAN_MAE"'
 file_has "worker F26: a fronteira COMPLETA (db.lck E o mae_vivo — o comm confere no /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'while { [ -e /var/lib/pacman/db.lck ] || _mae_vivo; }'
-file_has "posup v156: o Bazaar e o Gear Lever SAEM dos rigs vivos pela transação (o gestor único da loja — os DOIS escopos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever'
+file_has "posup v158: só o Bazaar SAI dos rigs vivos pela transação (o gestor único da loja — os DOIS escopos; o Gear Lever é da casa desde a v158)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar; do'
 file_has "posup F26: o quarteto do §10 por chave INDEPENDENTE (a cadeia && de era matava as quatro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "for _f3_par in 'color-scheme|prefer-dark' 'gtk-theme|Adwaita-dark'"
 
 # (c) WP-3 · O ELITE-CLEAN SEM MORTE NO MEIO (as guardas set -e + a

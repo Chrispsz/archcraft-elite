@@ -12,6 +12,15 @@
 # labwc) e veste a cara da casa: "Loja de Aplicativos" (o rótulo que o
 # dono lê na gaveta e na dock, pt-BR de sempre — L10 da casa; o
 # StartupWMClass casa a janela aberta de volta no botão da dock).
+# v158 (1.0-158) — O ÍCONE DE VERDADE (a captura real da sessão 1.0-157
+# fotografou o réu: a gaveta craft-apps mostrava a Loja com o ícone
+# genérico EM BRANCO — o pacote upstream NÃO entrega nenhum ícone com o
+# nome `cachyos-packageinstaller` em /usr/share/icons nem em pixmaps;
+# o pedido nomeava um fantasma). O nome vira system-software-install —
+# o glifo padrão freedesktop que o papirus-icon-theme da casa entrega
+# em TODOS os tamanhos (a mesma família utilities-terminal/preferences-*
+# do ICONES_DE_TEMA do craft-audit): a gaveta E a dock resolvem de
+# verdade, sem depender de ícone que o pacote não traz.
 # Restaurar o nome upstream: apague este arquivo.
 # ═════════════════════════════════════════════════════════════════════════
 [Desktop Entry]
@@ -22,7 +31,7 @@ GenericName=Instalador de Pacotes
 Comment=Instalar e gerenciar apps dos repos CachyOS/Arch, AUR, Flatpak e AppImage
 Comment[pt_BR]=Instalar e gerenciar apps dos repos CachyOS/Arch, AUR, Flatpak e AppImage
 Exec=cachyos-packageinstaller
-Icon=cachyos-packageinstaller
+Icon=system-software-install
 Terminal=false
 Categories=System;PackageManager;
 Keywords=Package;Store;Flatpak;AUR;AppImage;Pacman;Loja;Pacotes;

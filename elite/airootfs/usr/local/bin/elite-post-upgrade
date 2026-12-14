@@ -2147,11 +2147,15 @@ unset _PKGM_SRC _PKGM_DST
 # ── 7. O OKULAR SAI DO SISTEMA (E128 — idempotente; a ordem do dono:
 #      apenas Papers mora na casa) + os runtimes órfãos
 #      v156 (1.0-156) — A UNIFICAÇÃO DA LOJA: o Bazaar (io.github.kolunmi.
-#      Bazaar) e o Gear Lever (it.mijorus.gearlever) FLATPAK saem dos
-#      rigs vivos — o cachyos-packageinstaller é o gerenciador gráfico
-#      OFICIAL (repo CachyOS/Arch + AUR + Flatpak + AppImage numa
-#      interface só) e a dupla de era era redundância pura. O juízo fala
-#      os DOIS escopos (a lição F29 T4: o gearlever morava no --user);
+#      Bazaar) FLATPAK sai dos rigs vivos — o cachyos-packageinstaller é
+#      o gerenciador gráfico OFICIAL (repo CachyOS/Arch + AUR + Flatpak +
+#      AppImage numa interface só) e a loja gráfica de era era
+#      redundância pura. v158 (1.0-158) — A RESTAURAÇÃO DO GEAR LEVER: a
+#      bancada real na 1.0-157 provou que o extrator dedicado de AppImages
+#      é da casa — o it.mijorus.gearlever SAIU desta lista e NUNCA mais
+#      volta (a dose o reinstala idempotente; a porteira cobra o nunca).
+#      O juízo fala os DOIS escopos (a lição F29 T4: o app pode morar no
+#      --user);
 #      best-effort de sempre (a dose NUNCA morre pela loja); o --unused
 #      depois colhe os runtimes órfãos que só eles puxavam.
 if command -v flatpak >/dev/null 2>&1; then
@@ -2160,7 +2164,7 @@ if command -v flatpak >/dev/null 2>&1; then
             && tlog "flatpak: org.kde.okular REMOVIDO (Papers é o leitor da casa — E128)" \
             || tlog "flatpak: okular não saiu agora (a próxima transação re-tenta — best-effort)"
     fi
-    for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever; do
+    for _loja_id in io.github.kolunmi.Bazaar; do
         if flatpak info --system "$_loja_id" >/dev/null 2>&1; then
             flatpak uninstall --system --noninteractive "$_loja_id" >/dev/null 2>&1 \
                 && tlog "flatpak v156: $_loja_id REMOVIDO do --system (a loja é o cachyos-packageinstaller — a unificação da v156)" \
@@ -2176,15 +2180,14 @@ if command -v flatpak >/dev/null 2>&1; then
     flatpak uninstall --system --noninteractive --unused >/dev/null 2>&1 || true
 fi
 
-# ── 7b. F24 → v156 (1.0-156) — O BLOCO DO GEAR LEVER MORREU COM ELE (a ────
-#      unificação da loja aposentou o app flatpak INTEIRO na v156 — o
-#      override GSK_RENDERER=gl da F24/F26 era a cura do SIGSEGV de um
-#      app que não mora mais na casa; sem o app no chão o bloco inteiro
-#      era código morto por cima de um flatpak ausente. A história viva
-#      na árvore: o F24 curou o frame-clock do rig 1.0-143 (override
-#      --user na fronteira do sandbox), o F26 vestiu a cinta --system;
-#      a v156 remove o app E a cura no mesmo fôlego — nada de remendo
-#      de fantasma).
+# ── 7b. F24 → v158 (1.0-158) — O BLOCO DO GEAR LEVER SEGUE MORTO, O APP ──
+#      NÃO (a v156 aposentou o app flatpak INTEIRO e o override
+#      GSK_RENDERER=gl da F24/F26 morreu como código sobre flatpak
+#      ausente; a v158 RESTAUROU o app — mas a cura do render agora mora
+#      NO .desktop da casa (o env GSK_RENDERER=gl do Exec, na frente do
+#      XDG_DATA_DIRS) e o bloco de override de era segue aposentado: a
+#      dose não regrava chave de sandbox — nada de remendo de fantasma,
+#      nada de dois donos do mesmo render).
 
 # ── 8. O RICE E O QT DO USUÁRIO ATIVO (a peça que o firstboot-done ──
 #      NUNCA levava ao rig já instalado): as seis peles viajam pelo

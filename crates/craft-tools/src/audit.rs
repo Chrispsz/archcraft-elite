@@ -970,7 +970,10 @@ const ICONES_DE_PACOTE: &[(&str, &str)] = &[
     ("nwg-look", "nwg-look"),
     // v156 — o octopi saiu da casa (a unificação da loja); a linha de
     // era é LÁPIDE: o ícone mora no pacote do polvo que não volta
-    ("cachyos-packageinstaller", "cachyos-packageinstaller"),
+    // v158 — a lápide do pacote da Loja: o cachyos-packageinstaller
+    // NÃO entrega ícone nenhum com o próprio nome (a captura real da
+    // 1.0-157 fotografou o fantasma em branco na gaveta); o override
+    // da casa pede system-software-install — que é do TEMA (embaixo)
     ("org.coolercontrol.CoolerControl", "coolercontrol"),
 ];
 
@@ -985,6 +988,10 @@ const ICONES_DE_TEMA: &[&str] = &[
     "preferences-desktop-remote-desktop",
     "network-workgroup",
     "camera-video",
+    // v158 — o glifo freedesktop da Loja de Aplicativos (a captura real
+    // da 1.0-157 provou que o pacote não traz ícone com o nome dele;
+    // o Papirus da casa entrega este em todos os tamanhos)
+    "system-software-install",
 ];
 
 /// F29 — O PRIMEIRO BINÁRIO do campo Exec (a gramática desktop: o `env`
