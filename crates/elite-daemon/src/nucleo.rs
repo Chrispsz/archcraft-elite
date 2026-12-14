@@ -240,7 +240,6 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                             Err(_) => false,
                         }
                     }
-                    BusReq::Workspace { to } => crate::workspace::pula(to),
                     // F31 — O FECHO UNIVERSAL DOS OVERLAYS (a lição do
                     // dump-150: o item do menu.xml abria a janela nova com
                     // a GAVETA travada aberta em cima — o Execute do labwc
@@ -259,8 +258,9 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // 1.0-100 — O SYNC DA MESA (audit 99 §4): o rc.xml
                     // fez a troca (GoToDesktop/SendToDesktop + Execute do
                     // sync) e a casa SÓ registra e publica — nunca
-                    // sintetiza tecla (o Workspace de cima é A síntese;
-                    // sintetizar aqui fechava o loop W-<n> → sync → W-<n>)
+                    // sintetiza tecla (o pulo wlrctl de era morreu na
+                    // v160: quem troca de mesa é o TECLADO do dono e o
+                    // seu bind do rc.xml)
                     BusReq::DeskSet { to } => crate::workspace::define(to),
                     BusReq::DeskStep { dir } => crate::workspace::passo(&dir),
                     // 1.0-110 T3 → F7 — O VERBO DA SUSPENSÃO NATIVA (o

@@ -151,25 +151,28 @@ if ! pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com 2>
 fi
 pacman-key --lsign-key F3B607488DB35A47
 
-say "Construindo repo local [elite-local] (shims vendados + iwgtk pinado — Política A E201)"
+say "Construindo repo local [elite-local] (shim vendado + iwgtk pinado — Política A E201)"
 # E201 F1b — A AUDITORIA REAL DA FILA makepkg (a documentação bate 100%
 # com a fila real — a lei do papel): o python-pywal é ÓRFÃO (seus únicos
 # dependentes, archcraft-openbox/bspwm, saíram da ISO no debloat de
 # sempre — nada na pilha atual labwc+Wayland+elite-daemon o invoca) e
 # SAIU da fila; o stub qt5-virtualkeyboard SEGUE (dependente vivo: o
 # archcraft-sddm-theme da greeter declara a dep Qt5 vestigial — o
-# sddm-git é Qt6; o stub satisfaz o solver SEM runtime) e o wlrctl
-# SEGUE (dependente vivo: o elite-daemon o invoca no pulo de mesa
-# wlrctl keyboard type — crates/elite-daemon/src/workspace.rs).
+# sddm-git é Qt6; o stub satisfaz o solver SEM runtime).
+# v160 — O BINÁRIO DE TECLADO SINTÉTICO SAIU INTEIRO (o pulo de mesa
+# de era morreu com o usuário do binário: o elite-daemon só REGISTRA a
+# troca que o bind do rc.xml JÁ fez e o foco é nativo do protocolo —
+# fonte vendada, PKGBUILD, pacote e guard do repo-local enterrados no
+# MESMO gesto; a fila fica o pin + o stub + o pacote único).
 # E201 F1 — A POLÍTICA A RATIFICADA (o ÚNICO build externo pinado):
 # o iwgtk (GUI GTK4 do iwd) nasce AQUI de tag upstream + sha256 do
 # tarball — publicado JUNTO do elite-system no [elite-local] da casa
 # (o canal soma os DOIS assets; o rig o recebe pela dose). Fora dele,
-# ZERO build PKGBUILD externo no CI: shims internos vendados
-# estritamente necessários (qt5-virtualkeyboard, wlrctl) + o pacote
+# ZERO build PKGBUILD externo no CI: shim interno vendado
+# estritamente necessário (qt5-virtualkeyboard) + o pacote
 # único — a fila documentada em docs/FORMA-FINAL.md §3a é ESTA.
 mkdir -p /var/cache/elite-local
-rm -rf /tmp/elite-src && mkdir -p /tmp/elite-src/qt5-virtualkeyboard /tmp/elite-src/wlrctl /tmp/elite-src/iwgtk
+rm -rf /tmp/elite-src && mkdir -p /tmp/elite-src/qt5-virtualkeyboard /tmp/elite-src/iwgtk
 
 cd /tmp/elite-src/qt5-virtualkeyboard
 cat > PKGBUILD <<'EOPKGBUILD'
@@ -192,54 +195,12 @@ package() {
 }
 EOPKGBUILD
 
-# ── v2.7.0: WLRCTL (o pulo de mesa do daemon) — FONTE VENDADA, sha256 PINADO ────
-#  O wlrctl (wlr-foreign-toplevel/zwp-virtual-keyboard — o pulo W-<n>
-#  de mesa do elite-daemon) NUNCA esteve nos repos oficiais do
-#  Arch (a build #110 provou: 'target not found: wlrctl' — a suposição
-#  errada foi pega pelo gate, como manda a casa). O upstream mora no
-#  sourcehut (git.sr.ht/~brocellous/wlrctl), que está fora do ar em
-#  502 no dia da cura — então a FONTE INTEIRA vem vendada no repo
-#  (vendor/wlrctl-0.2.2.tar.gz): snapshot do mirror público
-#  ralphptorres/wlrctl @ commit 5872fa6a42b90f08b89cb61f81a12d3886cf382d
-#  (v0.2.2 + 3 commits de texto de --help; version no meson.build =
-#  0.2.2, código revisado: foco = alias de activate, app_id casa EXATO
-#  por strcmp, e exit 1 quando nenhuma janela casa — o contrato que a
-#  dock usa para tentar o próximo candidato). Zero rede no build: o
-#  tarball vem do próprio checkout (/work/vendor) e o sha256 abaixo
-#  é dos bytes EXATOS do arquivo vendado — mudou o tarball, o makepkg
-#  PARA (determinismo — filosofia Elite). Deps de runtime: wayland
-#  (já vai na ISO pelo labwc) + libxkbcommon.
-cp /work/vendor/wlrctl-0.2.2.tar.gz /tmp/elite-src/wlrctl/
-cat > /tmp/elite-src/wlrctl/PKGBUILD <<'EOPKGBUILD'
-pkgname=wlrctl
-pkgver=0.2.2
-pkgrel=1
-pkgdesc='Controle de extensões wlroots — foco de janelas via wlr-foreign-toplevel (a dock da Elite foca o programa que já roda)'
-arch=(x86_64)
-url=https://git.sr.ht/~brocellous/wlrctl
-license=(MIT)
-depends=(wayland libxkbcommon)
-makedepends=(meson wayland-protocols)
-source=("wlrctl-0.2.2.tar.gz")
-sha256sums=('4022de02f987a659eac3f910c355c8efca60d0b759e3100456e7fb80c530b9ce')
-build() {
-    cd wlrctl-*/
-    meson setup build -Dwerror=false -Dman-pages=disabled
-    meson compile -C build
-}
-package() {
-    cd wlrctl-*/
-    DESTDIR="$pkgdir" meson install --no-rebuild -C build
-    install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
-}
-EOPKGBUILD
-
 # ── E201 F1 — O IWGTK PINADO (Política A ratificada: o ÚNICO build ──────
 #  externo da casa, junto dos shims vendados no [elite-local]): a GUI
 #  GTK4 do iwd mora no github J-Lentz/iwgtk e é AUR-ONLY — a porta GUI
 #  da pilha nativa iwd + systemd-networkd + systemd-resolved nasce AQUI
 #  de TAG upstream imutável + sha256sums dos bytes exatos (o mesmo
-#  determinismo do pywal/wlrctl de sempre): mudou o tarball ou a tag,
+#  determinismo dos pins vendados de sempre): mudou o tarball ou a tag,
 #  o GUARDA abaixo MATA a build com o réu nomeado (o eco da guarda
 #  alta do configurator de era — rever o IWGTK_PIN é decisão do dono,
 #  nunca silêncio do CI). Publicado JUNTO do elite-system no canal
@@ -3962,8 +3923,8 @@ pkgver=1.0
 # E201 (1.0-119 · A POLÍTICA A RATIFICADA + O CI AUTOMATIZADO) — A DOSE
 #      DO FECHAMENTO PRÉ-ISO: F1 o iwgtk PINADO é o ÚNICO build externo
 #      (tag v0.9 + sha256 no CI junto do elite-system, Política A — a
-#      fila makepkg auditada: pywal órfão SAIU, qt5vk/wlrctl vendados
-#      SEGUEM); F2 o Canal veste grupos de log + resumo com causa-raiz
+#      fila makepkg auditada: pywal órfão SAIU e o qt5vk stub vendado
+#      SEGUE); F2 o Canal veste grupos de log + resumo com causa-raiz
 #      e o maintenance-cron vigia pin/mirrors/porteira a cada 3 dias;
 #      F3 a faxina de fósseis (brave/connman/cmst/NM/waybar/xarchiver)
 #      e o papel alinhado à arquitetura definitiva; F4 os débitos do
@@ -4858,15 +4819,15 @@ mkdir -p "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
 chown -R builder "$ELITE_CARGO_TARGET_DIR" 2>/dev/null || true
 # E43 — PACKAGES_ONLY=1 (canal diário, publish-packages.yml): o código
 # de casa + o PIN da Política A — o iwgtk nasce no canal JUNTO do
-# elite-system (a dose do rig recebe os DOIS numa transação; os shims
-# qt5vk/wlrctl não mudam no dia a dia — o repo completo do release
+# elite-system (a dose do rig recebe os DOIS numa transação; o shim
+# qt5vk não muda no dia a dia — o repo completo do release
 # vivo entra no job por download+repo-add).
 # 2.0 Fase 2 — O craft-toplevel SAIU DA FILA (o pacote morreu com o C:
 # o replaces do elite-system segue limpando o legado dos rigs velhos).
 # E201 F1b — O PYTHON-PYWAL SAIU DA FILA (órfão de verdade: os únicos
 # dependentes, archcraft-openbox/bspwm, saíram da ISO no debloat — a
 # fila real é EXATAMENTE a documentada na FORMA-FINAL §3a).
-PKG_LIST=(qt5-virtualkeyboard wlrctl iwgtk elite-system)
+PKG_LIST=(qt5-virtualkeyboard iwgtk elite-system)
 if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     PKG_LIST=(iwgtk elite-system)
 fi
@@ -5472,16 +5433,11 @@ preflight() {
 #  pwvucontrol aqui (~60 linhas copiadas do estágio principal, +4 min
 #  quando disparava) foi REMOVIDO (E138: o estágio AUR inteiro morreu —
 #  o mixer da casa é o pavucontrol do [cachyos-extra-v3], em repo).
-#  E199 F1 — o pkg.tar.zst do wlrctl JÁ está em /var/cache/elite-local
-#  (estágio principal; persistido entre runs pelo cache do Actions) — o
+#  E199 F1 — os pkg.tar.zst da casa JÁ estão em /var/cache/elite-local
+#  (estágio principal; persistidos entre runs pelo cache do Actions) — o
 #  repo-add abaixo re-registra tudo junto com os baselines injetados (o
 #  brave-origin APOSENTOU: sem guard de presença, o fóssil do cache sai
 #  pelo find da dieta na próxima pubição).
-# v2.7.0 — o foco da dock: a fonte vendada do wlrctl tem que ter virado
-# pacote no estágio principal (a build #110 morreu com 'target not found:
-# wlrctl' — o pacote não existia em repo nenhum; agora nasce AQUI)
-ls /var/cache/elite-local/wlrctl-*.pkg.tar.zst >/dev/null 2>&1 \
-    || { echo "ELITE-FAIL: wlrctl ausente do [elite-local] (estágio principal — fonte vendada não compilou?)" >&2; exit 1; }
 
 repo-add --quiet /var/cache/elite-local/elite-local.db.tar.gz /var/cache/elite-local/*.pkg.tar.zst
             cp /var/cache/elite-local/* /work/elite-build/profile/airootfs/var/cache/elite-local/

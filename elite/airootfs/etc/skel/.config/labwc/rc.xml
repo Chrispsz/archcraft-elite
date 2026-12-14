@@ -667,7 +667,7 @@
          1.0-100 · O SYNC DA MESA: cada bind de troca carrega um Execute
          elite-daemon desk ao lado do gesto do compositor. O labwc nao
          fala protocolo de mesas; o daemon da sessao aprende por ESTE
-         fio e publica no bus.sock, e a dock veste .other-workspace nas
+         fio e publica no bus.sock, e a dock veste .outra-mesa nas
          janelas das outras mesas na hora. O Execute NUNCA substitui o
          GoToDesktop/SendToDesktop: registra, nao sintetiza tecla. -->
     <keybind key="W-1">

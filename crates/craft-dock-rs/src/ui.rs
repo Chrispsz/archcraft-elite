@@ -54,10 +54,12 @@
 //     sem sinal — a rede a mais que o Python não tinha).
 //
 // ESCOPO HONESTO DESTA v1 (o que FALTA, nomeado — ver main.rs também):
-//   ✗ o FALLBACK wlrctl (daemon morto = /proc + wlrctl): sem
-//     craft-toplevel os verbos de foco/fecho ficam sem rede NESTA v1
-//     (E134: o craft-dock-gui PYTHON saiu do pacote — sem fallback
-//     por desenho; o respawn do craft-bars cobre o daemon em ≤5s);
+//   ✗ o fallback de foco com o daemon MORTO: NUNCA EXISTIU — o foco é
+//     NATIVO do protocolo wlr-foreign-toplevel no elite-daemon (a era
+//     do binário externo de teclado sintético morreu com o wlrctl na
+//     v160); sem daemon os verbos de foco/fecho ficam sem rede e o
+//     lançar segue honesto no log (o respawn do craft-bars cobre o
+//     daemon em ≤5s);
 //   ✗ a E101 completa (a graça de 3s da classe daemonizada): o guard
 //     aposenta no MAP, no expiry de 8s ou na morte do lançador — sem
 //     o meio-tempo recursivo do Python;
@@ -249,9 +251,11 @@ enum Msg {
     /// A extração em thread terminou: o ícone do raw está no cache.
     IconReady { key: String, path: PathBuf },
     /// 1.0-100 — A MESA CORRENTE mudou (o sync do rc.xml → o daemon
-    /// publica `Workspace`): as bolinhas running re-julgadas
-    /// NO MESMO idle, sem remontagem nenhuma (estado é classe, não
-    /// árvore — a lei E139 do diff-guard).
+    /// publica `Workspace`): as bolinhas running re-julgadas NO MESMO
+    /// idle e o conjunto visível RE-MONTADO pelo diff-guard (v160 ·
+    /// paridade com o Alt+Tab: o botão do app vivo mora na MESA dele —
+    /// a troca de mesa muda o conjunto visível e o diff-guard é a dieta:
+    /// remonta SÓ o que entrou/saiu de vista).
     Mesa(u32),
     /// 1.0-110 T1 — OS SINAIS PELO CANO (self-pipe: o handler cru
     /// async-signal-safe escreve 1 byte; a leitora dedicada entrega o
@@ -916,9 +920,11 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             }
         }
         Msg::Mesa(n) => {
-            // 1.0-100 — A MESA NOVA (sync do rc.xml): só CLASSES —
-            // zero remontagem (o diff-guard E139 manda: o conjunto
-            // de botões não mudou, a árvore é a mesma)
+            // 1.0-100 — A MESA NOVA (sync do rc.xml): as CLASSES re-vestem
+            // na hora e o conjunto visível re-monta pelo diff-guard (v160 ·
+            // paridade com o Alt+Tab do labwc: o botão do app vivo mora na
+            // mesa DELE — a troca muda quem está na vista e o guard só
+            // remonta o que mudou)
             let mudou = {
                 let mut s = st.borrow_mut();
                 let novo = n.max(1);
@@ -1448,6 +1454,10 @@ fn repack(s: &State) {
     for w in kids {
         pill.remove(&w);
     }
+    // v160 · paridade com o Alt+Tab do labwc — OS PINS SÃO LANÇADORES E
+    // FICAM VISÍVEIS EM TODA MESA (o botão que mora na mesa da janela é
+    // o dinâmico/raw; o pin é a porta de lançamento da casa — a bolinha
+    // .running/.outra-mesa é quem conta a história da mesa corrente)
     for row in &s.pins {
         pill.append(&row.button);
     }
@@ -2805,8 +2815,9 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
     let key = act_key(act);
     let wids = windows_of_state(&st.borrow(), act, false);
     if !st.borrow().tl_alive {
-        // daemon morto: o fallback wlrctl é ESCOPO NÃO PORTADO (ver
-        // cabeçalho) — o lançar segue, o focar degrada honesto com log
+        // daemon morto: o fallback de foco NUNCA EXISTIU (o foco é nativo
+        // do protocolo no daemon — ver cabeçalho) — o lançar segue, o
+        // focar degrada honesto com log
         launch(st, act, Some(&key));
         return;
     }
@@ -2874,8 +2885,9 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
             log(&format!("foco por id {id} (fire-and-forget no fio persistente)"));
             return;
         }
-        // v2.10.6 — a morte no meio do clique degrada ao fallback da
-        // v1 (o wlrctl do Python é degrau seguinte, nomeado)
+        // v2.10.6 — a morte no meio do clique degrada ao lançamento
+        // honesto (o foco é nativo do protocolo no daemon — sem binário
+        // externo de era no caminho)
         launch(st, act, Some(&key));
         return;
     }
@@ -2980,7 +2992,7 @@ fn on_middle(st: &Rc<RefCell<State>>, act: &Act) {
     // fire-and-forget: o clique nunca espera o Ack — o daemon publica o
     // snapshot novo e os botões somem no MESMO frame do evento)
     if !st.borrow().tl_alive {
-        log("encerrar: sem fio do daemon (o wlrctl é degrau seguinte)");
+        log("encerrar: sem fio do daemon (o foco/fecho é nativo do protocolo nele)");
         return;
     }
     for id in &wids {
@@ -2996,9 +3008,9 @@ fn launch(st: &Rc<RefCell<State>>, act: &Act, key: Option<&str>) {
     let cmd = match act {
         Act::App { cmd, .. } => cmd.clone(),
         // o raw não tem .desktop: o esquerdo sem janela NÃO lança às
-        // cegas (o Python tenta o wlrctl; a v1 ensina no log)
+        // cegas (o foco é nativo do protocolo no daemon; o log ensina)
         Act::Raw { key, .. } => {
-            log(&format!("raw '{key}' sem janelas e sem wlrctl nesta v1 — nada lançado"));
+            log(&format!("raw '{key}' sem janelas e sem .desktop — nada lançado"));
             return;
         }
     };
@@ -3111,6 +3123,14 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
             if app_id_negado(&w.app_id) {
                 continue;
             }
+            // v160 · paridade com o Alt+Tab do labwc — O BOTÃO É O ESPELHO
+            // DA MESA: dinâmico/raw só nasce para janela NA mesa corrente
+            // (a mesma régua do janela_da_mesa do clique/da bolinha — o
+            // conjunto visível da dock passa a ser o do Alt+Tab; a
+            // cobertura F10 e a denylist seguem sobre o conjunto TODO)
+            if !janela_da_mesa(&s, w.id) {
+                continue;
+            }
             if !w.app_id.is_empty() && !chaves.contains(&w.app_id) {
                 chaves.push(w.app_id.clone());
             }
@@ -3119,11 +3139,11 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     // (2) current: did → (entry, comm) — resolve PELO ÍNDICE (o
     // comm "bazaar" acha o io.github.kolunmi.Bazaar.desktop: nome
     // "Bazaar", ícone oficial, NUNCA raw — a ordem do dono E132)
-    // E194 T3 — o FILTRO DE MESA MORREU AQUI (a dieta de RSS da diretriz:
-    // a troca de mesa REMONTAVA os dinâmicos inteiros a cada pulo — o
-    // botão fica MONTADO enquanto o app vive em qualquer mesa; a
-    // BOLINHA de update_indicators é quem fala da mesa corrente, o
-    // clique sem janela na mesa lança a nova instância NA mesa atual)
+    // v160 · paridade com o Alt+Tab do labwc — O FILTRO DE MESA VOLTOU
+    // AQUI (a diretriz da v160 inverte a E194 T3): o botão do app vivo
+    // MORA na mesa da janela dele — monta só na corrente e o diff-guard
+    // é a dieta (remonta SÓ quando o conjunto visível muda de verdade;
+    // a bolinha e o clique seguem pela régua janela_da_mesa de sempre)
     let mut current: Vec<(String, icons::DesktopEntry)> = Vec::new();
     {
         let s = st.borrow();
@@ -3155,6 +3175,11 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 if w.title.trim().is_empty() || app_id_negado(&w.app_id) {
                     continue;
                 }
+                // v160 · paridade com o Alt+Tab — o mesmo filtro da régua
+                // ÚNICA: dinâmico de título só para janela NA mesa corrente
+                if !janela_da_mesa(&s, w.id) {
+                    continue;
+                }
                 let Some(entry) =
                     icons::resolve_por_titulo(&s.name_index, &s.entries, &w.title)
                 else {
@@ -3168,8 +3193,6 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 {
                     continue;
                 }
-                // E194 T3 — sem filtro de mesa (o botão fica montado; a
-                // bolinha e o clique é que falam da mesa corrente)
                 current.push((did, entry.clone()));
             }
         }
@@ -3190,9 +3213,10 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
             // fixado ao trocar de área de trabalho — o windows_of_state de
             // era filtrava pela mesa CORRENTE, a janela do firefox em
             // OUTRA mesa não contava como coberta pelo pin e o passo (3)
-            // nascia um SEGUNDO botão idêntico; o botão do pin fica
-            // MONTADO em qualquer mesa — E194 T3 — e a bolinha é quem
-            // fala da mesa corrente; a cobertura segue a MESMA régua)
+            // nascia um SEGUNDO botão idêntico; v160: o PIN é LANÇADOR e
+            // fica MONTADO em qualquer mesa — a bolinha é quem fala da
+            // mesa corrente; a cobertura segue a MESMA régua de TODAS as
+            // mesas, senão o raw duplicado renasce a cada troca)
             for row in s.pins.iter().chain(s.dyns.values()) {
                 match &row.act {
                     Act::App { cands, name, .. } => {
@@ -3226,13 +3250,16 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 if sock::raw_duplica_pin(&w.app_id, &pin_ids) {
                     continue;
                 }
-                // E194 T3 — sem filtro de mesa no botão (a diretriz: o
-                // botão do app vivo fica MONTADO em qualquer mesa — a
-                // bolinha de update_indicators é a voz da mesa corrente;
-                // o remonte por troca de mesa era a dieta de RSS perdida)
                 // E195 T4 — A DENYLIST INTERNA (portal + craft-* + elite-*:
                 // os diálogos e motores da casa nunca vestem ícone)
                 if app_id_negado(&w.app_id) {
+                    continue;
+                }
+                // v160 · paridade com o Alt+Tab do labwc — o raw também é
+                // o espelho da mesa: janela de OUTRA mesa não nasce botão
+                // NA CORRENTE (a cobertura F10 e a denylist de cima já
+                // julgaram o conjunto TODO — o guard aqui é o do BOTÃO)
+                if !janela_da_mesa(&s, w.id) {
                     continue;
                 }
                 if let Some((key, name)) = icons::raw_key(&w.app_id, &w.title) {
@@ -3267,7 +3294,11 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
             ));
         }
     }
-    // (4) o diff: nada remonta quando nada mudou
+    // (4) o diff: nada remonta quando nada mudou — v160 · paridade com o
+    // Alt+Tab do labwc: o conjunto visível é o da MESA CORRENTE e a
+    // troca de mesa muda quem está na vista; o guard é a DIETA (remonta
+    // SÓ o que entrou/saiu — a remontagem integral por pulo de era não
+    // volta, o conjunto igual segue árvore igual)
     let (dyn_set, raw_set): (HashSet<String>, HashSet<String>) = (
         current.iter().map(|(d, _)| d.clone()).collect(),
         raws.iter().map(|(k, _)| k.clone()).collect(),
@@ -3333,10 +3364,11 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
 /// é degrau seguinte, nomeado no cabeçalho).
 /// E194 T3 — O ISOLAMENTO ESTRITO (a diretriz palavra por palavra: "apps
 /// sem janelas na mesa atual NÃO EXIBEM running-dot"): o windows_of_state
-/// já filtra pela MESA ATIVA — sem janela na mesa, SEM bolinha CHEIA. O
-/// remonte de botões POR MESA morreu junto (a dieta de RSS: a troca de
-/// mesa REMONTAVA os dinâmicos inteiros — o botão fica montado enquanto
-/// o app vive, só a bolinha muda).
+/// já filtra pela MESA ATIVA — sem janela na mesa, SEM bolinha CHEIA.
+/// v160 · paridade com o Alt+Tab do labwc — o BOTÃO também mora na mesa
+/// da janela agora (o filtro do sync_dynamic segue a MESMA régua da
+/// bolinha: o conjunto visível e o indicador falam a MESMA língua; o
+/// diff-guard é a dieta — remonta só quando a vista muda de verdade).
 /// F24 (1.0-144) — A BOLINHA DE OUTRA MESA: o app aberto SÓ em OUTRA
 /// mesa acende a MEIA-LUZ (a classe .outra-mesa — o mauve a 45%): o
 /// dono LÊ que o app está vivo NOUTRA mesa e o clique LEVA até ele (o

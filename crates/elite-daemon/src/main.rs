@@ -29,7 +29,7 @@
 //   · `supervise` — o supervisor dos residentes da sessão (swayosd,
 //     swaync com dono único 1.0-107) com try_wait nativo e backoff de 2s;
 //   · `desk N|left|right|…` — o SYNC da mesa (o rc.xml registra a
-//     troca; a dock veste .other-workspace na hora);
+//     troca; a dock veste .outra-mesa na hora);
 //   · instância ÚNICA por flock de arquivo (a lei E30 — o 2º sai 0);
 //   · SIGTERM/SIGINT/SIGHUP: filhos colhidos, locks soltos, saída limpa.
 // NÃO É DEGRAU DESTA v2: as barras waybar/dock SEGUIEM corpos próprios
@@ -379,7 +379,7 @@ fn usage() -> &'static str {
      \x20 supervise = o supervisor dos residentes da sessão (swayosd, swaync\n\
      \x20 — respawn com backoff exponencial e teto).\n\
      \x20 desk N|left|right|left-occupied|right-occupied = o SYNC da mesa\n\
-     \x20 (1.0-100 — o rc.xml registra a troca; a dock veste .other-workspace).\n\
+     \x20 (1.0-100 — o rc.xml registra a troca; a dock veste .outra-mesa).\n\
      \x20 overlays = F31 — O FECHO UNIVERSAL dos overlays da sessão (a gaveta\n\
      \x20 desce + o broadcast desce os menus de camada/popovers de barras e\n\
      \x20 docks; o menu.xml veste ANTES de abrir a janela nova).\n\
@@ -396,7 +396,9 @@ fn usage() -> &'static str {
      \x20 este mesmo binário): julga os invariantes vitais da máquina real —\n\
      \x20 o ambiente Wayland no D-Bus, o bus.sock, o agente Polkit, o dono\n\
      \x20 único das notificações, a tabela /proc/acpi/wakeup, o default do\n\
-     \x20 PipeWire e o gamemoded — em <50ms, zero overhead em idle.\n"
+     \x20 PipeWire, o gamemoded e a MESA da sessão (v160 — a sonda do\n\
+     \x20 protocolo de mesas + a cobertura do aprendizado) — em <50ms, zero\n\
+     \x20 overhead em idle.\n"
 }
 
 fn main() {
@@ -439,7 +441,7 @@ fn main() {
         // desk N|left|right|left-occupied|right-occupied` — o rc.xml
         // chama nos binds de mesa (o Execute ao lado do GoToDesktop/
         // SendToDesktop) e o daemon da sessão REGISTRA a mesa corrente
-        // e publica no bus (a dock veste .other-workspace na hora).
+        // e publica no bus (a dock veste .outra-mesa na hora).
         // CORPO CURTO: conecta no bus.sock, manda UM Req, espera o Ack
         // (teto de 1s) e sai — zero residente, zero lock (a lei E30 não
         // tem dono aqui: o sync é mensagem, não vaga).

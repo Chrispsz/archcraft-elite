@@ -15,8 +15,11 @@
 #      é do daemon sob o labwc headless — o Canal paga o ambiente);
 #   4. Upgrade sem corrida: NENHUM pacman -Rns no scriptlet
 #      post_upgrade (só no hook elite-post-transaction, db.lck solto);
-#   5. Dock por mesa: a janela de OUTRA mesa não acende bolinha e o
-#      clique lança NOVA instância na mesa corrente; o portal NÃO pisca;
+#   5. Dock por mesa (v160 · paridade com o Alt+Tab do labwc): o botão do
+#      app vivo MORA na mesa da janela (dinâmicos/raws montam SÓ na
+#      corrente; os pins são lançadores e ficam em TODA mesa); a janela
+#      de OUTRA mesa não acende bolinha e o clique lança NOVA instância
+#      na mesa corrente; o portal NÃO pisca;
 #   6. Menu ⏻ limpo: EXATAMENTE as 5 ações de sessão;
 #   7. SwayNC heal: o style.css entregue atomicamente antes da vaga;
 #   8. craft-dump: LC_ALL=C lê Mem: sob pt_BR + a cabeça indentada do
@@ -94,6 +97,16 @@ file_has "dock: o PORTAL nunca nasce botão (o xdg-desktop-portal-gtk não pisca
 file_has "dock: 0 janelas na mesa atual lança NOVA instância (sem pular para outra mesa)" "crates/craft-dock-rs/src/ui.rs" 'A PROVA NO CLIQUE É O PUSH'
 file_has "dock: o vigia do papel dos pins (inotify — o tick de 5s é só ceifa/guard)" "crates/craft-dock-rs/src/ui.rs" 'fn arma_vigia_pins'
 file_hasnt "dock: o reload PERIÓDICO dos pins no tick NÃO volta (o vigia veste por evento)" "crates/craft-dock-rs/src/ui.rs" '# o RELOAD PERIÓDICO DOS PINS MORREU COM O VIGIA'
+# v160 · paridade com o Alt+Tab do labwc — O BOTÃO É O ESPELHO DA MESA: os
+# três berços do botão vivo (chaves do app_id, dinâmico de título e o raw)
+# vestem a régua ÚNICA janela_da_mesa — o conjunto visível da dock passa a
+# ser o do Alt+Tab, com o diff-guard como dieta (remonta só na mudança)
+file_has "dock v160: o dinâmico da CHAVE nasce SÓ de janela na mesa corrente (o botão é o espelho da mesa — paridade com o Alt+Tab)" "crates/craft-dock-rs/src/ui.rs" 'O BOTÃO É O ESPELHO'
+file_has "dock v160: o dinâmico de TÍTULO segue a MESMA régua (janela NA mesa corrente)" "crates/craft-dock-rs/src/ui.rs" 'dinâmico de título só para janela NA mesa corrente'
+file_has "dock v160: o RAW também é o espelho da mesa (janela de outra mesa NÃO nasce botão na corrente — a cobertura F10 segue sobre o conjunto TODO)" "crates/craft-dock-rs/src/ui.rs" 'o espelho da mesa: janela de OUTRA mesa não nasce botão'
+file_has "dock v160: os PINS são LANÇADORES e ficam visíveis em TODA mesa (a bolinha .running/.outra-mesa conta a história da mesa corrente)" "crates/craft-dock-rs/src/ui.rs" 'OS PINS SÃO LANÇADORES E'
+file_hasnt "dock v160: a diretriz E194 T3 de era (o botão do app vivo montado em qualquer mesa) NÃO volta — o botão mora na mesa da janela" "crates/craft-dock-rs/src/ui.rs" 'a diretriz: o botão do app vivo fica MONTADO em qualquer mesa'
+file_hasnt "dock v160: o 'sem filtro de mesa' de era NÃO volta ao botão (a régua é a MESMA do clique e da bolinha)" "crates/craft-dock-rs/src/ui.rs" 'sem filtro de mesa no botão'
 # e o sock.rs continua julgando o casamento puro (cargo cobre):
 if command -v cargo >/dev/null 2>&1 && pkg-config --exists gtk4 2>/dev/null; then
     if (cd "$CRATES" && cargo test -q -p craft-dock-rs --no-default-features >/dev/null 2>&1); then

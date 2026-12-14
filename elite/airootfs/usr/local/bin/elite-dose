@@ -5,7 +5,8 @@
 #   existe — o bloco fica pronto, mas calado enquanto paru não entra).
 # v2 (E32 — diretriz do dono: "deixe tudo atualizável, a distro não pode
 #   ficar velha"): o pacman.conf da Elite (E32) agora entrega o [elite-local]
-#   (brave-origin, wlrctl — e o pwvucontrol da era AUR, se o rig ainda o
+#   (o elite-system e o iwgtk pinado — o pacote de teclado sintético de
+#   era saiu na v160; e o pwvucontrol da era AUR, se o rig ainda o
 #   tem instalado; a casa parou de publicá-lo na E138, o pacman segue
 #   sabendo o que o rig tem) com Server =
 #   releases/latest/download — o MESMO -Syu abaixo atualiza o navegador,
@@ -1319,7 +1320,7 @@ if [[ "${1:-}" == "--canal" ]]; then
             continue
         fi
         # E101 — o -debug fica FORA da dose SEMPRE (a prova do papel, 10/nov:
-        # 'wlrctl-debug' (ou qualquer -debug de casa) nomeado na transação e 404 no
+        # um -debug de casa (ou qualquer um) nomeado na transação e 404 no
         # download — o db ADVERTISE peças que NUNCA embarcaram na release;
         # o rig de produção NUNCA pede um -debug — são artefato de
         # desenvolvimento). Defense in depth: o canal da casa também para

@@ -511,10 +511,11 @@ registrada no mesmo commit.
 > `foot` só é o fallback quando o binário ausenta); o FORMA-FINAL é
 > emendado NO MESMO commit. **F1b A AUDITORIA REAL DA FILA makepkg**: o
 > `python-pywal` é **ÓRFÃO** (seus dependentes, archcraft-openbox/bspwm,
-> saíram da ISO) e **SAIU** da fila; o `qt5-virtualkeyboard` (stub) e o
-> `wlrctl` (fonte vendada) **SEGUEM** como shims vendados estritamente
-> necessários — dependente vivo: o sddm-theme (Qt5 vestigial) e o pulo
-> W-<n> do `elite-daemon` (`workspace.rs`). **F2 O CI OTIMIZADO**: os
+> saíram da ISO) e **SAIU** da fila; o `qt5-virtualkeyboard` (stub)
+> **SEGUE** como shim vendado estritamente necessário — dependente vivo: o
+> sddm-theme (Qt5 vestigial; o binário de teclado sintético de era saiu
+> inteiro na v160 — o daemon só registra a troca que o bind do rc.xml já
+> fez). **F2 O CI OTIMIZADO**: os
 > logs em `::group::`/`::endgroup::`, o resumo no `$GITHUB_STEP_SUMMARY`
 > com **causa-raiz nas falhas** (os últimos gritos dos logs), o cache de
 > Cargo persistente (target + registry/git) e o `maintenance-cron.yml`
@@ -660,7 +661,7 @@ registrada no mesmo commit.
 > do `DISPLAY` — o PyQt abre nativo ou na ponte XWayland, nunca
 > silencioso; a GDK segue vestida no `x11` de sempre). **T2 — O
 > CONNMAN-GTK DE FONTE PINADA**: o pacote é AUR-ONLY e o build o PARIU
-> (`jgke/connman-gtk @ b72c6ab…` — o padrão pywal/wlrctl; meson+GTK3,
+> (`jgke/connman-gtk @ b72c6ab…` — o padrão de fonte pinada de sempre; meson+GTK3,
 > `use_status_icon=false`); entra na FILA do makepkg ANTES do
 > elite-system e o `pacman -U` o veste NO CONTAINER (a lei E75.1
 > satisfeita à mão: o `depends=` fala dele e o ambiente JÁ O TEM),

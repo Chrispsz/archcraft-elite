@@ -44,7 +44,7 @@ pub struct WindowEntry {
     pub app_id: String,
     pub title: String,
     /// 1.0-100 — a mesa APRENDIDA da janela (None = desconhecida — o
-    /// dock presume visível; o .other-workspace só veste com mesa
+    /// dock presume visível; o .outra-mesa só veste com mesa
     /// CONHECIDA ≠ a corrente: o botão nunca se esconde por falta de
     /// informação). O consumidor mora na ui.rs (feature gui — o núcleo
     /// sem gui carrega o atributo de cortesia da casa).
@@ -100,8 +100,10 @@ pub fn de_bus_windows(windows: &[elite_core::WindowInfo]) -> Snapshot {
 // ── a gramática de casamento da casa (v2.10.0→v2.10.6) ────────────────
 
 /// v2.10 — as 3 formas canônicas de um candidato (original, minúscula,
-/// título): o match do wlrctl era exato e case-sensitive ("Brave-
-/// browser" nunca casava com "brave-browser"). Dedup na ordem.
+/// título): o casamento de era era exato e case-sensitive ("Brave-
+/// browser" nunca casava com "brave-browser" — o foco hoje é NATIVO do
+/// protocolo no elite-daemon, mas a gramática de candidatos segue a
+/// lei de sempre). Dedup na ordem.
 /// (2.0 E143-corrige: a gramática só veste os TESTES de casamento —
 /// a casa em produção casa pelo norm/resolve; cfg(test) com voz)
 #[cfg(test)]

@@ -291,7 +291,7 @@ pub struct WindowInfo {
     /// 1.0-100 — A MESA APRENDIDA da janela (a melhor hipótese da casa:
     /// o labwc não fala protocolo de mesas — o daemon marca a mesa onde
     /// a janela foi focada; None = nunca vista em mesa conhecida). O
-    /// dock veste `.other-workspace` quando TODAS as janelas do botão
+    /// dock veste `.outra-mesa` quando TODAS as janelas do botão
     /// têm mesa CONHECIDA ≠ a corrente; None é presumida visível (o
     /// desconhecido não mentiu). O `default` mantém o fio tolerante
     /// (daemon velho sem a mesa não quebra o dock novo e vice-versa).
@@ -335,7 +335,6 @@ pub enum BusMsg {
     Network(NetworkState),
     Bluetooth(BluetoothState),
     GameMode(GameModeState),
-    Window(WindowInfo),
     /// o snapshot INTEIRO da dock (a lista cruza de uma vez — a ORDEM é
     /// o anel MRU: índice 0 = janela mais recentemente focada; a dock v2
     /// deriva o rank daqui, sem campo extra no fio)
@@ -364,8 +363,9 @@ pub enum BusMsg {
 
 /// Os verbos que o cliente pode pedir ao daemon (2.0). Janela é por id
 /// do protocolo (o mesmo id que viaja no `Windows`); mídia fala com o
-/// player MPRIS ativo; jogo é o modo manual; workspace é o pulo de
-/// mesa (a síntese do bind W-"n" — ver elite-daemon::workspace).
+/// player MPRIS ativo; jogo é o modo manual; a mesa é o SYNC do rc.xml
+/// (DeskSet/DeskStep — o registro da troca que o bind JÁ fez; a era do
+/// pulo sintetizado morreu com o wlrctl na v160).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BusReq {
@@ -381,12 +381,10 @@ pub enum BusReq {
     Media(MediaCmd),
     /// o modo de jogo manual (o pill da barra clica AQUI)
     Game(GameCmd),
-    /// pular para a mesa N (1-based; a síntese é da casa)
-    Workspace { to: u32 },
     /// 1.0-100 — O SYNC DA MESA (o audit 99 §4): o labwc fez a troca
     /// (bind do rc.xml com o Execute do sync) — o daemon REGISTRA e
-    /// publica, NUNCA sintetiza tecla (o Workspace de cima É a síntese;
-    /// sintetizar aqui fechava o loop W-n → sync → W-n para sempre).
+    /// publica, NUNCA sintetiza tecla (a síntese de era morreu com o
+    /// wlrctl na v160 — quem pede a mesa é o teclado do dono).
     DeskSet { to: u32 },
     /// 1.0-100 — O passo RELATIVO da mesa ("left" | "right" |
     /// "left-occupied" | "right-occupied"): quem sabe a mesa corrente
@@ -652,7 +650,6 @@ mod tests {
             BusReq::Game(GameCmd::Off),
             BusReq::Game(GameCmd::Toggle),
             BusReq::Game(GameCmd::Status),
-            BusReq::Workspace { to: 3 },
         ];
         for r in pedidos {
             let msg = BusMsg::Req { id: 77, req: r.clone() };

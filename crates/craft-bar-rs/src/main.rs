@@ -113,7 +113,7 @@ pub fn cache_dir() -> PathBuf {
 /// SIGUSR2 relê sem renascer).
 /// 2.0 — o BUS VIVO do elite-daemon (o mesmo contrato do elite-core):
 /// os estados (mesa, mídia, janelas, jogo) chegam pelo fio; os pedidos
-/// (PlayPause, workspace, jogo) voltam por Req.
+/// (PlayPause, jogo, perfil, rede) voltam por Req.
 pub fn bus_sock() -> PathBuf {
     std::env::var_os("XDG_RUNTIME_DIR")
         .filter(|v| !v.is_empty())

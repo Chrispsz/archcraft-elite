@@ -1899,7 +1899,7 @@ file_has "dock E194: TODO foco aprende a mesa (o gate do pulo de era morreu — 
 file_has "dock E194: a tag morre com a janela (o mapa não guarda fantasma)" "crates/elite-daemon/src/wayland.rs" 'workspace::morre(*id);'
 file_has "dock E194: o nascimento da tag no mapa da mesa (workspace::nasce — o contrato puro)" "crates/elite-daemon/src/workspace.rs" 'pub fn nasce(janela: u32) {'
 file_has "dock E194: o ISOLAMENTO ESTRITO no indicador (sem janela na mesa corrente = SEM bolinha — o botão segue para o clique lançar)" "crates/craft-dock-rs/src/ui.rs" 'let on = !windows_of_state(s, &row.act, false).is_empty();'
-file_has "dock E194: o FILTRO DE MESA no remonte morreu (a dieta de RSS — a troca de mesa não remonta os dinâmicos; a bolinha é a voz da mesa)" "crates/craft-dock-rs/src/ui.rs" 'o remonte por troca de mesa era a dieta de RSS perdida'
+file_has "dock E194→v160: o FILTRO DE MESA no remonte VOLTOU (paridade com o Alt+Tab do labwc — o botão do app vivo mora na mesa dele; o diff-guard é a dieta, remonta SÓ o que mudou)" "crates/craft-dock-rs/src/ui.rs" 'O FILTRO DE MESA VOLTOU'
 file_has "dock E194: a SETA do menu aponta o ícone (triângulo cairo puro, sem glifo de fonte — a lei E147)" "crates/craft-dock-rs/src/ui.rs" 'fn seta_do_menu()'
 file_has "dock E194: a abertura com a seta pela MESMA geometria do posicionamento (colado, centrado no ícone)" "crates/craft-tools/src/lib.rs" 'pub fn abre_com_seta('
 file_has "dock E194: o posicionamento devolve a geometria (uma verdade só — o menu e a seta no MESMO centro)" "crates/craft-tools/src/lib.rs" ') -> Option<(f64, i32, i32)> {'
@@ -2124,7 +2124,14 @@ file_has "rootgui E198 T1: o fio SÓ veste com o socket no chão (o env de sess�
 # círculo da E201 F1b: a fila do makepkg é o pin único + os shims
 # vendados estritamente necessários + o pacote da casa — o pywal órfão
 # saiu, o pacman -Qm da instalação limpa segue só com o pin da casa)
-file_has "build E201 F1b: a fila do makepkg veste a auditoria REAL (pywal órfão FORA; shims vendados + o pin + o pacote único)" ".ci/build.sh" 'PKG_LIST=(qt5-virtualkeyboard wlrctl iwgtk elite-system)'
+file_has "build E201 F1b→v160: a fila do makepkg veste a auditoria REAL (pywal órfão FORA; o binário de teclado sintético de era FORA; o shim + o pin + o pacote único)" ".ci/build.sh" 'PKG_LIST=(qt5-virtualkeyboard iwgtk elite-system)'
+# v160 — O BINÁRIO DE TECLADO SINTÉTICO MORREU COM O PULO DE MESA: o daemon
+# só REGISTRA a troca que o bind do rc.xml já fez (DeskSet/DeskStep) e o
+# foco é nativo do protocolo — a fonte vendada, o PKGBUILD, o pacote e o
+# guard do repo-local saem NO MESMO gesto (a fila encolhe, o papel também)
+file_absent "build v160: a FONTE VENDADA do binário de era saiu do repo (o tarball não volta — o pulo morreu com o usuário)" "vendor/wlrctl-0.2.2.tar.gz"
+file_hasnt "build v160: o build.sh NUNCA mais fala do binário de era (fonte, PKGBUILD, pacote e guard enterrados)" ".ci/build.sh" 'wlrctl'
+file_hasnt "pkg v160: o pacote de teclado sintético SAIU da ISO (o foco é nativo do protocolo no elite-daemon)" "elite/packages.add" 'wlrctl'
 file_has "build E201 F1b: o ramo do canal veste o PIN da Política A junto do pacote único (o PACKAGES_ONLY soma os DOIS)" ".ci/build.sh" 'PKG_LIST=(iwgtk elite-system)'
 file_hasnt "build E201 F1b: o pywal órfão NÃO volta à fila (o estágio dele colhido — a fila bate com o FORMA-FINAL §3a)" ".ci/build.sh" 'mkdir -p /tmp/elite-src/python-pywal'
 file_has "canal E201 F1: o db adversa o par da casa (elite-system + o iwgtk pinado da Política A — o repo-add soma os DOIS)" ".github/workflows/publish-packages.yml" 'PKGARGS="elite-system-*.pkg.tar.zst iwgtk-*.pkg.tar.zst"'

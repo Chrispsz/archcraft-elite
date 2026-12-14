@@ -1,23 +1,28 @@
-//! AS MESAS: os nomes do rc.xml, o pulo sintetizado pelo wlrctl e o
-//! estado da mesa corrente publicado no fio.
+//! AS MESAS: os nomes do rc.xml, o aprendizado por foco e o estado da
+//! mesa corrente publicado no fio.
 
 // ═════════════════════════════════════════════════════════════════════════
 // elite-daemon — workspace.rs (2.0 Fase 2) — A MESA DO LABWC
 // ═════════════════════════════════════════════════════════════════════════
-// A HONESTIDADE PRIMEIRO: o labwc NÃO expõe protocolo de mesas (o
-// ext-workspace não existe nele; o cosmic-workspace foi aposentado
-// upstream). O que a casa TEM de verdade:
+// A HONESTIDADE PRIMEIRO: o labwc 0.20.3 NÃO expõe protocolo de mesas
+// (o cosmic-workspace foi aposentado upstream; o ext-workspace segue
+// fora dele). O que a casa TEM de verdade:
 //   · os NOMES das mesas no rc.xml (<desktops><names>) — o total e os
 //     rótulos vêm daí (parse puro, testado);
-//   · os BINDS W-<n> do rc.xml — a porta de ENTRADA por teclado;
-//   · o zwp-virtual-keyboard do labwc (via wlrctl — a casa já vende o
-//     binário): o daemon SINTETIZA o bind W-<n> quando a barra pede o
-//     pulo (um fork por clique — raro por desenho);
-//   · o APRENDIZADO: o pulo sintetizado muda o foco; a janela focada
-//     DEPOIS do pulo fica TAGGEADA com a mesa — o foco futuro dela
-//     re-crava a mesa corrente (a heurística cobre o teclado do dono
-//     SEM protocolo: W-3 foca uma janela que já morou na mesa 3).
-// O current publicado no bus é sempre a MELHOR HIPÓTESE da casa — e o
+//   · os BINDS W-<n> do rc.xml — a porta de ENTRADA por teclado (o
+//     Execute `elite-daemon desk N` ao lado do GoToDesktop registra a
+//     troca; a casa NUNCA mais sintetiza pulo nenhum — a era do
+//     wlrctl keyboard type morreu com o binário);
+//   · o APRENDIZADO: TODO foco crava a mesa da janela focada (E194)
+//     — o cinto dos binds `<default/>` do labwc que a casa não vê;
+//   · a PRESENÇA por toplevel_id (F11): output_enter/output_leave do
+//     wlr-foreign-toplevel — a única voz do protocolo sobre quem está
+//     no viewport da mesa ativa.
+// v160 — A SONDA: o registry da despachante REGISTRA o dia em que o
+// compositor anunciar ext/zext_workspace_manager_v1 (PROTOCOLOS_MESA
+// — o rig que falar primeiro nomeia a migração). Enquanto o global
+// não aparecer, a mesa APRENDIDA + F11 é a verdade publicada no bus.
+// O current publicado no fio é sempre a MELHOR HIPÓTESE da casa — e o
 // papel do código e do inventário dizem exatamente isto.
 // ═════════════════════════════════════════════════════════════════════════
 
@@ -148,11 +153,11 @@ impl Mesa {
 //      hook F22 do recomeço) e o daemon de era renascia AMNÉSICO: a
 //      mesa corrente voltava a 1 com o dono na 3 — o foco que chegava
 //      taggeava a janela na mesa ERRADA e a dock inteira mentia (o
-//      .other-workspace dos indicadores, o scroll da mesa, o
+//      .outra-mesa dos indicadores, o scroll da mesa, o
 //      left/right calculados da corrente — tudo). A mesa agora veste
 //      PAPEL no runtime tmpfs ($XDG_RUNTIME_DIR/elite/desk — o MESMO
 //      galpão do bus.sock: /run é tmpfs, o reboot não herda fantasma):
-//      TODO define/pulo/aprendizado que muda a corrente grava o
+//      TODO define/aprendizado que muda a corrente grava o
 //      número e o nascimento do daemon RESTAURA (o total do rc.xml
 //      vivo é o juiz de sanidade — mesa fora da lista cai no 1 honesto).
 
@@ -186,7 +191,7 @@ fn restaurada() -> u32 {
 }
 
 /// F31 — a mesa corrente no papel (TODO caminho que muda a corrente
-/// veste AQUI — define/pulo/aprendizado; a escrita é best-effort: sem
+/// veste AQUI — define/aprendizado; a escrita é best-effort: sem
 /// XDG_RUNTIME_DIR a casa segue de memória, nunca quebra o fluxo).
 fn persiste(n: u32) {
     let Some(alvo) = desk_arquivo() else { return };
@@ -307,7 +312,8 @@ pub fn aprende(janela: u32) {
 /// 1.0-100 — O SYNC ABSOLUTO (o BusReq::DeskSet; o CLI `elite-daemon
 /// desk N` do rc.xml): o labwc JÁ fez a troca (o Execute do bind corre
 /// junto do GoToDesktop) — a casa registra a mesa, marca o instante do
-/// sync e publica. NUNCA sintetiza tecla (o loop `W-<n>` fechava aqui).
+/// sync e publica. NUNCA sintetiza tecla (a era do pulo wlrctl morreu
+/// na v160 — quem pede a mesa é o TECLADO do dono e o seu bind).
 /// Fora da faixa = recusa honesta (a tag da casa não mente).
 pub fn define(n: u32) -> bool {
     let total_mesas = total();
@@ -382,44 +388,29 @@ pub fn passo(dir: &str) -> bool {
     define(alvo)
 }
 
-/// O PULO (a barra pede, a casa sintetiza o bind `W-<n>`): o wlrctl
-/// aperta Super+N no teclado VIRTUAL do labwc — o compositor faz o
-/// resto (a mesma porta que o teclado do dono usa). Um fork por
-/// clique (raro por desenho — a lei dos eventos).
-/// 1.0-100 — O PULO TAMBÉM MARCA O SYNC (o foco que chega é prova da
-/// mesa nova — a mesma janela de obediência do set/step do rc.xml).
-pub fn pula(n: u32) -> bool {
-    let total_mesas = total();
-    if n < 1 || n > total_mesas {
-        return false;
+// ── v160 — A SONDA DO PROTOCOLO DE MESAS (paridade com o Alt+Tab) ──────
+//      O registry da despachante wayland.rs REGISTRA aqui o dia em que
+//      o compositor anunciar os globals de mesa (ext_workspace_manager_v1
+//      e o zext da era wlroots): a casa NÃO binda nada (a mesa aprendida
+//      segue sendo a verdade publicada) — a sonda é o compromisso de que
+//      a migração para o protocolo nasce NOMEADA quando o rig confirmar.
+
+/// v160 — as versões que o compositor ANUNCIA no registry (ext
+/// primeiro, zext segundo; None = o global não apareceu — o labwc
+/// 0.20.3 de sempre). Um Mutex (não OnceLock): os dois globals chegam
+/// em eventos SEPARADOS do registry e cada um veste o seu lado do par.
+pub static PROTOCOLOS_MESA: Mutex<(Option<u32>, Option<u32>)> = Mutex::new((None, None));
+
+/// v160 — a sonda registra o anúncio (chamada pelo braço do registry na
+/// despachante e pela sonda do doctor; None de um lado é silêncio).
+pub fn sonda_mesa(ext: Option<u32>, zext: Option<u32>) {
+    let mut g = PROTOCOLOS_MESA.lock().unwrap_or_else(|e| e.into_inner());
+    if ext.is_some() {
+        g.0 = ext;
     }
-    // E194 T3 — o gate do PULO morreu com o aprendizado_mesa de era (o
-    // foco que chega aprende por SI); o pulo marca o SYNC — a janela de
-    // obediência do aprendizado da tag que segue o dono
-    // 1.0-100 — o pulo também marca o SYNC (a janela de obediência do
-    // aprendizado: o foco que chega é prova da mesa nova, não arrasto
-    // da tag velha)
-    SYNC_EM.store(crate::agora_ms(), Ordering::Relaxed);
-    // a mesa cravada AGORA (o foco que chega confirma; se nenhum vem,
-    // a hipótese segue — o teclado do dono é a fonte final)
-    {
-        let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
-        let mesa = guard.get_or_insert_with(Mesa::new);
-        mesa.atual = n;
+    if zext.is_some() {
+        g.1 = zext;
     }
-    persiste(n);
-    publica();
-    // wlrctl keyboard type <n> modifiers SUPER (a gramática provada do
-    // binário da casa: 'type' 'texto' 'modifiers' 'SUPER')
-    let n_str = n.to_string();
-    let ok = std::process::Command::new("wlrctl")
-        .args(["keyboard", "type", &n_str, "modifiers", "SUPER"])
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
-    ok
 }
 
 fn publica() {

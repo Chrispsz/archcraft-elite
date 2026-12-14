@@ -22,8 +22,9 @@
 //   · OS VERBOS por id de OUTRAS threads: activate / minimize / close
 //     saem por request DIRETO no handle (o WM_DELETE gracioso — o app
 //     confirma se tiver o que salvar) + flush. Os proxies são Send —
-//     o pedido viaja SEM fila de comandos e SEM fork (o wlrctl das
-//     JANELAS aposenta — ele segue vivo só na síntese da mesa).
+//     o pedido viaja SEM fila de comandos e SEM fork (o foco é NATIVO
+//     do protocolo desde a 2.0 — a era do binário externo de foco
+//     morreu com o wlrctl na v160: nada de subprocesso no caminho).
 //   · A VIGÍLIA (ext-idle-notify): notificação única em LOCK_MIN →
 //     hyprlock + tela apagada (wlopm) NO MESMO GESTO (a lei E43 do
 //     idle.conf); SUSPEND_MIN de TRAVADO → systemctl suspend (a
@@ -31,9 +32,11 @@
 //     inhibitor "idle" no logind e a mídia tocando (MPRIS) também
 //     segura a mão (o pedido do dono: "respeitando inibidores de
 //     jogos/mídia").
-//   · O ÍDOLO da mesa: o foco que chega APÓS um pulo sintetizado crava
-//     a mesa corrente (a heurística honesta do labwc sem protocolo de
-//     mesa — ver workspace.rs).
+//   · A MESA APRENDIDA: TODO foco crava a mesa da janela focada (E194
+//     — a heurística honesta do labwc sem protocolo de mesa; o
+//     aprendizado de era atrás do pulo sintetizado morreu com o
+//     wlrctl) e o registry SONDA os globals de mesa (v160 — ver
+//     workspace::PROTOCOLOS_MESA).
 //
 // O FIO: UMA thread despachante (blocking_dispatch — o event queue
 // dela), os pedidos de verbo chegam por request thread-safe e o flush
@@ -216,7 +219,7 @@ static SHARED: OnceLock<Arc<Wl>> = OnceLock::new();
 
 /// O ponto de vista do bus: os windows em ORDEM MRU (índice 0 = topo).
 /// 1.0-100 — cada janela leva a MESA APRENDIDA (workspace::mesa_da_janela
-/// — None quando a casa nunca a viu focar; o dock veste .other-workspace
+/// — None quando a casa nunca a viu focar; o dock veste .outra-mesa
 /// só com mesa CONHECIDA ≠ a corrente: o desconhecido é presumido vivo).
 pub fn windows_mru() -> Vec<WindowInfo> {
     let Some(sh) = SHARED.get() else { return Vec::new() };
@@ -480,6 +483,25 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Estado {
                     >(name, version.min(1), qh, ());
                     estado.seat = Some(s);
                 }
+                // v160 — A SONDA DE MESA (paridade com o Alt+Tab): o
+                // global que o labwc 0.20.3 NÃO anuncia — o dia que o
+                // compositor falar, a casa SABE (a sonda registra e a
+                // migração da mesa aprendida para o protocolo nasce
+                // quando o rig confirmar). NENHUM bind: a mesa aprendida
+                // + F11 segue sendo a verdade publicada; se o global
+                // nunca aparecer, nada loga e nada muda.
+                "ext_workspace_manager_v1" => {
+                    workspace::sonda_mesa(Some(version), None);
+                    eprintln!(
+                        "mesa: o compositor anuncia ext_workspace_manager_v1 v{version} — a sonda registra; a migração da mesa aprendida para o protocolo nasce quando o rig confirmar"
+                    );
+                }
+                "zext_workspace_manager_v1" => {
+                    workspace::sonda_mesa(None, Some(version));
+                    eprintln!(
+                        "mesa: o compositor anuncia zext_workspace_manager_v1 v{version} — a sonda registra; a migração da mesa aprendida para o protocolo nasce quando o rig confirmar"
+                    );
+                }
                 // E190 T4 — O WL_OUTPUT NO FIO (a persistência dos 200 Hz
                 // por evento: cada Mode/Scale do protocolo acorda o
                 // debounce de 400ms — o polling de shell morreu)
@@ -494,6 +516,53 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Estado {
                 _ => {}
             }
         }
+    }
+}
+
+// ── v160 — A SONDA DO DOUTOR (o processo de 1 tiro faz a MESMA ────────
+//      pergunta que a despachante de sempre: o compositor anuncia os
+//      globals de mesa? Uma conexão CURTA, um roundtrip do registry,
+//      zero bind — o doctor relata o que o rig fala, nunca um chute).
+
+/// v160 — o estado mínimo da sonda do doctor (as versões anunciadas).
+struct SondaMesa {
+    ext: Option<u32>,
+    zext: Option<u32>,
+}
+
+impl Dispatch<wl_registry::WlRegistry, ()> for SondaMesa {
+    fn event(
+        estado: &mut SondaMesa,
+        _registry: &wl_registry::WlRegistry,
+        event: wl_registry::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        if let wl_registry::Event::Global { name: _, interface, version } = event {
+            match interface.as_str() {
+                "ext_workspace_manager_v1" => estado.ext = Some(version),
+                "zext_workspace_manager_v1" => estado.zext = Some(version),
+                _ => {}
+            }
+        }
+    }
+}
+
+/// v160 — A SONDA DE MESA DO DOUTOR: conecta no display da sessão,
+/// enumera o registry UMA vez e registra as versões anunciadas em
+/// `workspace::PROTOCOLOS_MESA` (None/None = o compositor não fala o
+/// protocolo — o labwc 0.20.3 de sempre; sem sessão Wayland idem, o
+/// honesto do processo de 1 tiro). Zero bind, zero fork, ~1ms.
+pub fn sonda_mesa_doctor() {
+    let Ok(conn) = Connection::connect_to_env() else { return };
+    let display = conn.display();
+    let mut queue = conn.new_event_queue::<SondaMesa>();
+    let qh = queue.handle();
+    let _registry = display.get_registry(&qh, ());
+    let mut sonda = SondaMesa { ext: None, zext: None };
+    if queue.roundtrip(&mut sonda).is_ok() {
+        workspace::sonda_mesa(sonda.ext, sonda.zext);
     }
 }
 

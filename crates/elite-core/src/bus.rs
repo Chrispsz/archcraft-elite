@@ -639,17 +639,22 @@ mod tests {
         }
         // deixa a morte assentar no leitor do servidor
         std::thread::sleep(Duration::from_millis(100));
-        // o broadcast para os VIVOS segue limpo (a barra sobreviveu)
-        srv.broadcast(&BusMsg::Window(WindowInfo {
-            id: 1,
-            app_id: "foot".into(),
-            title: None,
-            focused: false,
-            minimized: false,
-            fullscreen: false,
-            desk: None,
-            on_current_workspace: None,
-        }));
+        // v160 — O VARIANTE MORTO `BusMsg::Window(WindowInfo)` SAIU DO FIO
+        // (nunca foi produzido pelo daemon: o snapshot viaja INTEIRO no
+        // `Windows`; o broadcast de prova veste o variante VIVO — a
+        // WindowInfo de sempre mora na LISTA, nunca sozinha)
+        srv.broadcast(&BusMsg::Windows {
+            windows: vec![WindowInfo {
+                id: 1,
+                app_id: "foot".into(),
+                title: None,
+                focused: false,
+                minimized: false,
+                fullscreen: false,
+                desk: None,
+                on_current_workspace: None,
+            }],
+        });
         assert!(rx_bar.recv_timeout(Duration::from_secs(2)).is_ok());
         let _ = bar; // a barra segue viva até aqui
         let _ = std::fs::remove_dir_all(&dir);

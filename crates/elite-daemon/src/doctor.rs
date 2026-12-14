@@ -37,7 +37,14 @@
 //   6. a SAÍDA PADRÃO do PipeWire (o socket no chão + o default NUNCA
 //      auto_null — o sequestro do monitor é doença nomeada);
 //   7. o GAMEMODE (informativo: o gamemoded é sob demanda — o estado é
-//      a notícia, não o veredito).
+//      a notícia, não o veredito);
+//   8. a MESA da sessão (v160 · informativo, paridade com o Alt+Tab):
+//      a mesa corrente do snapshot do bus, o total e os NOMES do rc.xml,
+//      a COBERTURA do aprendizado (janelas com mesa conhecida), a
+//      presença ativa (F11 — on_current_workspace por toplevel_id) e a
+//      SONDA do protocolo de mesas (ext/zext_workspace_manager_v1 no
+//      registry: o global que o labwc 0.20.3 NÃO anuncia — o dia que
+//      anunciar, a migração da mesa aprendida nasce nomeada).
 use std::io::Write;
 use std::path::PathBuf;
 
@@ -468,7 +475,7 @@ fn diag_gamemode(conn_sys: &Option<zbus::blocking::Connection>) -> Diag {
     }
 }
 
-/// A CORRIDA: monta os 7 vereditos, imprime o relatório e devolve o
+/// A CORRIDA: monta os 8 vereditos, imprime o relatório e devolve o
 /// código de saída (0 = saúde inteira).
 pub fn run() -> i32 {
     let conn = zbus::blocking::Connection::session().ok();
@@ -481,6 +488,7 @@ pub fn run() -> i32 {
         diag_wakeup(),
         diag_pipewire(),
         diag_gamemode(&conn_sys),
+        diag_mesa(),
     ];
     let (texto, rc) = relatorio(&diags);
     let mut stdout = std::io::stdout();
@@ -492,6 +500,84 @@ pub fn run() -> i32 {
     let _ = stdout.write_all(bloco_boot_gaming().as_bytes());
     let _ = stdout.flush();
     rc
+}
+
+/// (8) a MESA da sessão (v160 · informativo — a mesa aprendida+F11 é a
+/// verdade de sempre; o estado é a notícia): o snapshot de boas-vindas
+/// do bus dá a mesa CORRENTE e as janelas com as tags (a cobertura do
+/// aprendizado e a presença ativa do protocolo F11), o rc.xml vivo dá o
+/// total e os nomes, e a sonda do registry diz se o compositor anuncia
+/// o protocolo de mesas (o labwc 0.20.3 não anuncia — o silêncio é a
+/// resposta honesta, o global que aparecer nomeia a migração).
+fn diag_mesa() -> Diag {
+    // A SONDA PRIMEIRO (a MESMA pergunta da despachante, resposta própria:
+    // o doctor é processo de 1 tiro — um roundtrip do registry, zero bind)
+    crate::wayland::sonda_mesa_doctor();
+    let (ext, zext) = *crate::workspace::PROTOCOLOS_MESA
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let protocolo = match (ext, zext) {
+        (Some(v), _) => format!("ext_workspace_manager_v1 v{v} anunciado (a migração nasce nomeada)"),
+        (None, Some(v)) => format!("zext_workspace_manager_v1 v{v} anunciado (a migração nasce nomeada)"),
+        (None, None) => "ext/zext ausentes (o labwc não fala — a mesa aprendida+F11 é a verdade)".into(),
+    };
+    // o total e os NOMES do rc.xml VIVO (o parse puro da casa)
+    let total = crate::workspace::total();
+    let nomes: Vec<String> = (1..=total)
+        .filter_map(crate::workspace::nome)
+        .collect();
+    let nomes = if nomes.is_empty() {
+        format!("{total} mesas (rc.xml sem <names>)")
+    } else {
+        format!("{} mesas: {}", nomes.len(), nomes.join("/"))
+    };
+    // o SNAPSHOT de boas-vindas (a mesa corrente e as janelas taggeadas
+    // da casa VIVA — o mesmo handshake do bus.sock de cima, coletando)
+    let uid = unsafe { libc::getuid() };
+    let mut janelas: Option<Vec<elite_core::WindowInfo>> = None;
+    let mut corrente: Option<u32> = None;
+    if let Some(mut s) = connect_bus(&bus_sock_path(uid)) {
+        let _ = s.set_read_timeout(Some(std::time::Duration::from_millis(
+            elite_core::IPC_CONNECT_TETO_MS,
+        )));
+        if send_frame(&mut s, &BusMsg::Hello { who: "craft-doctor".into() }).is_ok() {
+            for _ in 0..10 {
+                match recv_frame(&mut s) {
+                    Ok(Some(BusMsg::Windows { windows })) => janelas = Some(windows),
+                    Ok(Some(BusMsg::Workspace(w))) => corrente = Some(w.current),
+                    Ok(_) => {}
+                    _ => break, // o fio calou: o que veio é a foto
+                }
+                if janelas.is_some() && corrente.is_some() {
+                    break;
+                }
+            }
+        }
+    }
+    match (corrente, &janelas) {
+        (Some(atual), Some(ws)) => {
+            let com_mesa = ws.iter().filter(|w| w.desk.is_some()).count();
+            let ativas = ws
+                .iter()
+                .filter(|w| w.on_current_workspace == Some(true))
+                .count();
+            Diag {
+                nome: "mesa",
+                ok: true,
+                nota: format!(
+                    "atual {atual}/{total} · {nomes} · aprendidas {com_mesa}/{} janela(s) · {ativas} na presença ativa (F11) · protocolo: {protocolo}",
+                    ws.len()
+                ),
+            }
+        }
+        _ => Diag {
+            nome: "mesa",
+            ok: false,
+            nota: format!(
+                "sem o snapshot do bus (o daemon não respondeu — o réu mora no bus.sock acima) · {nomes} · protocolo: {protocolo}"
+            ),
+        },
+    }
 }
 
 // ── F16 · O BLOCO BOOT & GAMING (informativo) ──────────────────────────

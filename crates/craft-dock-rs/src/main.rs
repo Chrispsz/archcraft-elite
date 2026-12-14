@@ -51,9 +51,11 @@
 // O QUE NÃO FOI PORTADO (nomeado, nunca escondido):
 //   ✗ o MENU do direito E74 (craft-menu/fuzzel): o direito é o verbo
 //     DIRETO "nova sessão" da gramática v2.10.10 — sem menu nesta v1;
-//   ✗ o FALLBACK wlrctl (daemon morto = /proc + wlrctl com as 3
-//     formas canônicas): a dock Rust fala o bus.sock do elite-daemon —
-//     sem daemon os verbos de foco/fecho ficam sem rede NESTA v1;
+//   ✗ o fallback de foco com o daemon morto: NUNCA EXISTIU — o foco é
+//     NATIVO do protocolo wlr-foreign-toplevel no elite-daemon pela
+//     dock (a era do binário externo de teclado sintético morreu com
+//     o wlrctl na v160); sem daemon os verbos de foco/fecho ficam sem
+//     rede NESTA v1 e o lançar segue honesto no log;
 //   ✗ a E101 completa (a graça de 3s da classe daemonizada): o guard
 //     aposenta no MAP, no expiry de 8s ou na morte do lançador — sem
 //     o meio-tempo recursivo do Python;

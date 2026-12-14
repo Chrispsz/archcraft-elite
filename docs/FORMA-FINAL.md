@@ -66,14 +66,16 @@ mundo já mantém bem.
 **Um build externo único pinado** (`iwgtk`, por tag upstream +
 `sha256sums` dos bytes exatos — `.ci/build.sh`), publicado **junto do
 `elite-system`** no repositório local da casa (`[elite-local]`), além
-dos **shims internos vendados estritamente necessários**. A fila REAL
+dos **shims internos vendados estritamente necessários** (v160: o
+binário de teclado sintético de era saiu inteiro — fonte vendada,
+pacote e guard; o pulo de mesa morreu com ele porque o daemon
+só REGISTRA a troca que o bind do rc.xml já fez). A fila REAL
 do `makepkg` do CI é EXATAMENTE:
 
 | Pacote | Natureza | Por que segue |
 |---|---|---|
 | `iwgtk` | **Build externo pinado (Política A)** | A GUI GTK4 do iwd é AUR-only nos mirrors; tag `v0.9` + sha256 pinados, guard alta mata a build em divergência, o canal publica com o elite-system e o `elite-post-transaction` veste no rig. |
 | `qt5-virtualkeyboard` | Shim interno (stub vazio) | Dependente vivo: o `archcraft-sddm-theme` da greeter declara a dep Qt5 vestigial (o sddm-git é Qt6); o stub satisfaz o solver SEM runtime. |
-| `wlrctl` | Shim interno (fonte vendada + sha256) | Dependente vivo: o `elite-daemon` o invoca no pulo de mesa `W-<n>` (`workspace.rs` — `wlrctl keyboard type`); fora dos repos oficiais, a fonte vive em `vendor/`. |
 | `elite-system` | O pacote único da casa | Todo o código da casa — o número que o dono olha. |
 
 Fora desta fila, **ZERO build PKGBUILD externo no CI** (a lei do

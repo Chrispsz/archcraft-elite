@@ -263,11 +263,9 @@ wdisplays
 # WOL). O craft-dump v2.7 lê o Wake-on quando a ferramenta existe; a
 # caça ao despertar passa a ver a face PME da placa de rede.
 ethtool
-## v2.7.0 — foco de janela pela dock (o dono: "clicar num programa já
-## aberto deve ir para a tarefa aberta invés de abrir outra"): o wlrctl
-## fala wlr-foreign-toplevel (labwc fala) — wlrctl window focus app_id:…
-## é TODO o mecanismo de foco (ferramenta mínima, zero daemon)
-wlrctl
+## v160 — o foco de janela pela dock é NATIVO do protocolo
+## wlr-foreign-toplevel no elite-daemon (o binário externo de teclado
+## sintético de era saiu do pacote e da fila do makepkg no mesmo gesto)
 wl-clipboard
 grim
 slurp
@@ -566,8 +564,8 @@ zsh-autosuggestions
 zsh-syntax-highlighting
 
 ## v2.10.1 — o daemon wlr-foreign-toplevel (a dock COMUTADORA): o dono
-## pediu a dock com alt-tab perfeito e atalho clicável; o wlrctl não lista
-## janelas — este daemon fala o protocolo DIRETO (fonte vendada no repo,
+## pediu a dock com alt-tab perfeito e atalho clicável; nenhuma
+## ferramenta de CLI lista janelas — este daemon fala o protocolo DIRETO (fonte vendada no repo,
 ## sha256 pinado, compilado no [elite-local])
 ## E50 — O BINÁRIO AGORA VIAJA DENTRO DO elite-system (o pacote único); a
 ## entrada viva daqui para baixo é SÓ o elite-system (a era dos dois

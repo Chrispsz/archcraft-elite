@@ -191,14 +191,14 @@ Include = /etc/pacman.d/archcraft-mirrorlist
 
 # >>> ELITE (E32 → E201 F1): os pacotes da casa atualizam pelo terminal
 # TAMBÉM — o elite-system (o pacote único) e o iwgtk pinado da Política A,
-# com os shims vendados de sempre (qt5-virtualkeyboard/wlrctl). A CI
+# com o shim vendado de sempre (qt5-virtualkeyboard). A CI
 # publica o repo como ASSETS da release única viva;
 # 'releases/latest/download' SEMPRE aponta para a release que está no ar
 # (lei: só uma vive — a URL nunca apodrece).
 # O file:// abaixo é o db nascido COM a ISO (o E8 preserva só o db):
 # sync nunca fica vermelho sem rede e no próprio build (o db de fábrica
 # resolve antes de a release existir). Antes de ambos: casa vence em caso
-# de empate (o wlrctl da ISO é o empacotamento da casa — consistência).
+# de empate (o pacote da ISO é o empacotamento da casa — consistência).
 [elite-local]
 SigLevel = Never
 Server = https://github.com/Chrispsz/archcraft-elite/releases/latest/download
