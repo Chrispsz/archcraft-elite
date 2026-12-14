@@ -1427,7 +1427,7 @@ fn build(app: &gtk::Application) {
             let ultimo = Rc::new(Cell::new(
                 std::time::Instant::now() - Duration::from_secs(10),
             ));
-            btn_bat.connect_clicked(move || {
+            btn_bat.connect_clicked(move |_| {
                 let agora = std::time::Instant::now();
                 if agora.duration_since(ultimo.get()) < Duration::from_millis(300) {
                     return;
@@ -1521,7 +1521,7 @@ fn build(app: &gtk::Application) {
             )));
         }
         // o CLIQUE narra (o OSD do elite-brightness — zero escrita no gesto)
-        btn_br.connect_clicked(move || {
+        btn_br.connect_clicked(move |_| {
             solta(&["elite-brightness", "show"]);
         });
         // o SCROLL ajusta (cada entalhe da roda é UM passo de 5% — o

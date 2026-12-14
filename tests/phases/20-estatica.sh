@@ -4229,6 +4229,7 @@ file_has "v157 cura: o teste de regressão do título com aspas e travessão no 
 file_has "v157 cura: o checked_div da casa (o clippy -D warnings da CI negou a divisão manual guardada)" "crates/elite-daemon/src/game.rs" 'soma.checked_div(n).unwrap_or(100)'
 file_has "v157 cura2: a feature v4_10 destrava o gdk::TextureDownloader no gtk4 do dock (o gate do módulo — features não mexem no lock)" "crates/craft-dock-rs/Cargo.toml" 'features = ["v4_10"]'
 file_has "v157 cura2: o teste do le_cabo veste o cabo de CADA caso (o AC ligado da prova da tomada não vaza na bateria crítica)" "crates/elite-daemon/src/game.rs" 'cada caso veste o SEU cabo'
+file_hasnt "v157 cura3: a closure do connect_clicked SEMPRE recebe o argumento (o gtk-rs exige |_| — o Canal é o único juiz da camada de UI)" "crates/craft-bar-rs/src/ui.rs" 'connect_clicked(move || {'
 unset UI157
 
 # a PROVA FUNCIONAL do elite-brightness em rig de papel: dois backlights
