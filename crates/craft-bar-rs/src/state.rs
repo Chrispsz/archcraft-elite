@@ -730,7 +730,9 @@ pub fn le_backlight_pct(backlight: &Path) -> Option<u8> {
         }
     }
     let (max, cur) = melhor?;
-    Some((((cur * 100 + max - 1) / max).min(100)) as u8)
+    // v157 — o div_ceil da stdlib (a mesma cura do clippy do dump: a
+    // divisão arredondada manual é o réu nomeado — 1/255 é 1%, nunca 0)
+    Some(((cur * 100).div_ceil(max).min(100)) as u8)
 }
 
 /// F24 (1.0-144) — O ALVO DO DIREITO É SEMPRE O RÁDIO Wi-Fi (função

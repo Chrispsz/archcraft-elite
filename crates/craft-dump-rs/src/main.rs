@@ -2427,7 +2427,9 @@ fn modo_forense() {
         }
         match melhor {
             Some((max, cur, nome)) => {
-                say(&format!("  {nome}: {cur}/{max} ({}%)", (cur * 100 + max - 1) / max))
+                // v157 — o div_ceil da stdlib (o clippy -D warnings da CI é
+                // o juiz: a divisão arredondada manual era o réu nomeado)
+                say(&format!("  {nome}: {cur}/{max} ({}%)", (cur * 100).div_ceil(max)))
             }
             None => say("  [nenhum backlight — painel externo?]"),
         }
