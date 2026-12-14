@@ -2,6 +2,13 @@ name: Build Elite ISO
 
 on:
   workflow_dispatch:
+  # v159 — O MENSAL DA ISO: todo dia 1º às 04:00 UTC a máquina gera a ISO
+  # do main de sempre (a release ESTÁVEL segue sendo lei da tag; o mensal
+  # é o canal de MÍDIA FRESCA — o dono que precisa da ISO do mês não
+  # espera tag). O job `monthly` (lá embaixo) publica a prerelease
+  # iso-mensal-AAAA-MM com retenção de 2 versões.
+  schedule:
+    - cron: '0 4 1 * *'
   push:
     # v2.1 — REORG: ISO só nasce de TAG (evento de release) ou de dispatch
     # manual. Push de branch roda a suíte de contratos (tests.yml, ~2 min)
@@ -474,6 +481,60 @@ jobs:
             echo "O selo \`sha256sums.txt\` (asset) é a prova byte a byte da ISO."
             echo "O canal testing segue vivo na prerelease \`testing\` (exempção da lei da única)."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # ── v159 — O MENSAL DA ISO (só em schedule: a prerelease iso-mensal ──
+  #     com retenção de 2): o build consome o elite-system mais recente do
+  #     main (a fonte É o produto — o pacote publicado nas releases vem
+  #     DESTA mesma cadeia; o mensal sempre leva o código do dia 1º). O
+  #     step de retenção apaga as releases mensais além das DUAS últimas
+  #     (a Lei da Release Única Viva das tags segue INTACTA — o mensal é
+  #     canal de mídia, não canal estável; a prerelease `testing` também
+  #     segue exempção).
+  monthly:
+    needs: [build, verify, verify-install, suite]
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Baixar artefato da ISO (desta build)
+        uses: actions/download-artifact@v4
+        with:
+          name: archcraft-elite-iso
+          path: out
+
+      - name: GATE — integridade da ISO do mês (o selo do build)
+        run: |
+          cd out
+          ls -lh --si
+          sha256sum -c sha256sums.txt
+
+      - name: Publicar a prerelease iso-mensal-AAAA-MM (+ retenção de 2)
+        run: |
+          TAG="iso-mensal-$(date -u +%Y-%m)"
+          cd out
+          ISO=$(ls *.iso)
+          # a release do mês nasce (ou renasce se o mês re-correr)
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --prerelease --title "ISO mensal ${TAG#iso-mensal-}" \
+            --notes "Build mensal automática do main (dia 1º, 04:00 UTC). O canal ESTÁVEL é o das tags v* (releases/latest); esta mídia é o mês corrente — a retenção mantém as 2 últimas." \
+            "$ISO" sha256sums.txt \
+            || gh release upload "$TAG" "$ISO" sha256sums.txt --repo "$GITHUB_REPOSITORY" --clobber
+          echo "── retenção: as DUAS últimas iso-mensal-* ficam, as velhas saem"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' \
+            | grep -E '^iso-mensal-[0-9]{4}-[0-9]{2}$' \
+            | sort -r \
+            | tail -n +3 \
+            | while read -r VELHA; do
+                [ -n "$VELHA" ] || continue
+                echo "── retenção: apagando a release '$VELHA' (a tag sai junto — o mensal é mídia, não história)"
+                gh release delete "$VELHA" --repo "$GITHUB_REPOSITORY" --cleanup-tag=true --yes || true
+              done
+          echo "── releases mensais vivas:"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' | grep iso-mensal || true
 
   # ── Verificação pós-build: a ISO recém-nascida BOOTA? (gate QEMU) ─
   # Diretriz do dono do projeto: "você testando, você dando o boot" —

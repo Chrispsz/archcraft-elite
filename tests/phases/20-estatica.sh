@@ -677,6 +677,12 @@ file_has "tune v159: o firstboot converge o storage dos rigs de era (o MESMO ju�
 file_has "lact v159: o daemon é do DONO (o app fica na gaveta; o belt de era que ligava em todo AMD morre)" "elite/fragments/elite-customize.sh" 'lactd DESLIGADO de fábrica'
 file_has "lact v159: o veredito do elite-tune vira default-off com voz (o gesto do dono acorda)" "elite/airootfs/usr/local/bin/elite-tune" 'sudo systemctl enable --now lactd'
 file_has "lact v159: o posup desliga UMA vez com o marcador .lact-dono (a mão do dono nunca é re-tocada)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/var/lib/elite/.lact-dono'
+# v159 — O MENSAL DA ISO (a mídia fresca do dia 1º com retenção de 2)
+file_has "ci v159: o gatilho mensal da ISO (cron 0 4 1 * * — todo dia 1º às 04:00 UTC)" ".github/workflows/build.yml" "cron: '0 4 1 * *'"
+file_has "ci v159: o dispatch manual segue (o dono dispara quando quer)" ".github/workflows/build.yml" 'workflow_dispatch:'
+file_has "ci v159: o job monthly publica a prerelease iso-mensal só no schedule (a tag v* segue sendo o canal estável)" ".github/workflows/build.yml" "if: github.event_name == 'schedule'"
+file_has "ci v159: a retenção mantém as DUAS últimas mensais (tail -n +3 apaga as velhas)" ".github/workflows/build.yml" 'tail -n +3'
+file_has "ci v159: o gate de integridade veste a ISO do mês (o selo sha256 do build)" ".github/workflows/build.yml" 'sha256sum -c sha256sums.txt'
 file_hasnt "lact v159: o posup NUNCA mais liga o lactd (o belt enable de era morreu)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'systemctl enable --now lactd.service'
 file_hasnt "debloat v159: o gtk-engine-murrine SAIU da fábrica (engine de GTK2 sem um app GTK2 na casa — a Fase 0 nomeou)" "elite/packages.add" 'gtk-engine-murrine'
 file_has "debloat v159: os codecs de era do upstream saem (libdv/libmpeg2/schroedinger/xvidcore — sem consumidor desde a era GTK2)" "elite/packages.remove" 'libdv'
