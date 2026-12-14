@@ -679,7 +679,7 @@ adota_lojas() {
     # best-effort de sempre (recusa = linha no papel, a dose segue) e
     # idempotente por natureza. O NUNCA é lei: o it.mijorus.gearlever
     # NÃO mora em nenhuma lista de remoção da casa (a porteira cobra).
-    local id nome
+    local id
     id="it.mijorus.gearlever"
     if flatpak info --system "$id" >/dev/null 2>&1; then
         ulog "lojas: Gear Lever já presente (--system) — nada a fazer"
