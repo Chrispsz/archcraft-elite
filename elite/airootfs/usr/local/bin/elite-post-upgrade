@@ -2258,19 +2258,19 @@ if command -v flatpak >/dev/null 2>&1; then
             && tlog "flatpak: org.kde.okular REMOVIDO (Papers é o leitor da casa — E128)" \
             || tlog "flatpak: okular não saiu agora (a próxima transação re-tenta — best-effort)"
     fi
-    for _loja_id in io.github.kolunmi.Bazaar; do
-        if flatpak info --system "$_loja_id" >/dev/null 2>&1; then
-            flatpak uninstall --system --noninteractive "$_loja_id" >/dev/null 2>&1 \
-                && tlog "flatpak v156: $_loja_id REMOVIDO do --system (a loja é o cachyos-packageinstaller — a unificação da v156)" \
-                || tlog "flatpak v156: $_loja_id não saiu do --system agora (a próxima transação re-tenta — best-effort)"
-        fi
-        if flatpak info --user "$_loja_id" >/dev/null 2>&1; then
-            flatpak uninstall --user --noninteractive "$_loja_id" >/dev/null 2>&1 \
-                && tlog "flatpak v156: $_loja_id REMOVIDO do --user (o escopo do dono converge junto)" \
-                || tlog "flatpak v156: $_loja_id não saiu do --user agora (a próxima transação re-tenta — best-effort)"
-        fi
-    done
-    unset _loja_id
+    # v158 — o alvo é UM só, o Bazaar (o Gear Lever é da casa desde a
+    # v158 e nunca mais sai deste juízo); o id fala DIRETO nos dois
+    # escopos — sem laço de item único (o SC2043 do shellcheck caça)
+    if flatpak info --system io.github.kolunmi.Bazaar >/dev/null 2>&1; then
+        flatpak uninstall --system --noninteractive io.github.kolunmi.Bazaar >/dev/null 2>&1 \
+            && tlog "flatpak v156: io.github.kolunmi.Bazaar REMOVIDO do --system (a loja é o cachyos-packageinstaller — a unificação da v156)" \
+            || tlog "flatpak v156: io.github.kolunmi.Bazaar não saiu do --system agora (a próxima transação re-tenta — best-effort)"
+    fi
+    if flatpak info --user io.github.kolunmi.Bazaar >/dev/null 2>&1; then
+        flatpak uninstall --user --noninteractive io.github.kolunmi.Bazaar >/dev/null 2>&1 \
+            && tlog "flatpak v156: io.github.kolunmi.Bazaar REMOVIDO do --user (o escopo do dono converge junto)" \
+            || tlog "flatpak v156: io.github.kolunmi.Bazaar não saiu do --user agora (a próxima transação re-tenta — best-effort)"
+    fi
     flatpak uninstall --system --noninteractive --unused >/dev/null 2>&1 || true
 fi
 

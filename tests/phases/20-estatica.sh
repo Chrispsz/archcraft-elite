@@ -623,14 +623,16 @@ file_has "lojas v158: a dose INSTALA o Gear Lever --system (idempotente — pres
 file_has "lojas v158: a dose SÓ ceifa o Bazaar (o Gear Lever NUNCA é alvo de remoção — o id direto nos dois escopos)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.kolunmi.Bazaar'
 file_hasnt "lojas v158: o laço de item único do Bazaar MORREU (o SC2043 do shellcheck — a ceifa fala o id direto)" "$AIROOTFS/usr/local/bin/elite-dose" 'for nome in "Bazaar:io.github.kolunmi.Bazaar"; do'
 file_hasnt "lojas v158: o Gear Lever NUNCA na lista de DESINSTALAÇÃO da dose (a porteira cobra o nunca)" "$AIROOTFS/usr/local/bin/elite-dose" '"Gear Lever:it.mijorus.gearlever" "Bazaar'
-file_has "lojas v158: a DOSE idem no post-upgrade (só o Bazaar sai dos rigs vivos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar; do'
-file_hasnt "lojas v158: o Gear Lever NUNCA é desinstalado pelo post-upgrade (o loop de era morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar it.mijorus.gearlever'
+file_has "lojas v158: a DOSE idem no post-upgrade (só o Bazaar sai dos rigs vivos — o id DIRETO nos dois escopos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak uninstall --system --noninteractive io.github.kolunmi.Bazaar'
+file_hasnt "lojas v158: o laço de item único do Bazaar MORREU do post-upgrade (o SC2043 — o id fala direto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar; do'
+file_hasnt "lojas v158: o Gear Lever NUNCA é desinstalado pelo post-upgrade (o juízo de era morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'uninstall --system --noninteractive it.mijorus.gearlever'
+file_hasnt "lojas v158: o Gear Lever NUNCA no --user também (o nunca é lei nos dois escopos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'uninstall --user --noninteractive it.mijorus.gearlever'
 file_hasnt "lojas v158: o Gear Lever NUNCA entra no packages.remove (a lei do nunca — lista de remoção)" "elite/packages.remove" 'gearlever'
 file_has "ISO v158: o E23 do customize pré-instala o Gear Lever de fábrica (o live E o instalado abrem o app pronto)" "elite/fragments/elite-customize.sh" '_e23_apps="it.mijorus.gearlever"'
 file_hasnt "ISO v158: o E23 do customize NÃO pré-instala o Bazaar (aposentado na v156 — a Loja cobre o mundo Flatpak)" "elite/fragments/elite-customize.sh" '_e23_apps="io.github.kolunmi.Bazaar'
 file_has "build v158: o override do gearlever volta ao PACOTE (o molde gl_install renasce)" ".ci/build.sh" 'MOLDE[gl_install]'
 file_has "build v158: o cp do gearlever desktop volta ao staging do pacote" ".ci/build.sh" 'files/usr/local/share/applications/it.mijorus.gearlever.desktop'
-file_has "lojas v156: o override GSK do gearlever no post-upgrade SEGUE morto (a cura do render mora no .desktop da casa — nada de dois donos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar'
+file_has "lojas v156: o override GSK do gearlever no post-upgrade SEGUE morto (a cura do render mora no .desktop da casa — nada de dois donos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak uninstall --system --noninteractive io.github.kolunmi.Bazaar'
 file_hasnt "lojas v156: o override GSK de era não renasce no post-upgrade (a cura mora no Exec do .desktop)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever'
 # v158 (E44) — A DEDUPLICAÇÃO DO TOUCHPAD NO rc.xml VIVO (a bancada real
 # fotografou o duplo <device category="touchpad">: o da v157 com
@@ -665,7 +667,7 @@ file_has "tmpfiles v158: o elite-bluetooth.conf veste o z 0755 root root (o ajus
 file_has "build v158: o tmpfiles do bluetooth viaja no pacote (o molde kmod_install)" ".ci/build.sh" 'files/etc/tmpfiles.d/elite-bluetooth.conf'
 file_has "build v158: o cp do staging do tmpfiles do bluetooth" ".ci/build.sh" '/tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-bluetooth.conf'
 file_has "posup v158: o chmod 0755 do /etc/bluetooth na dose (o rig vivo converge NA HORA — idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chmod 0755 /etc/bluetooth'
-file_has "posup v158: o Bazaar sozinho na rotina flatpak do post-upgrade (o Gear Lever nunca mais sai — a restauração da v158)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar; do'
+file_has "posup v158: o Bazaar sozinho na rotina flatpak do post-upgrade (o Gear Lever nunca mais sai — a restauração da v158)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak info --user io.github.kolunmi.Bazaar'
 file_has "loja v156: o override da Loja de Aplicativos veste o nome da casa (o cachyos-packageinstaller lê-se como Loja na gaveta/dock)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Name=Loja de Aplicativos'
 file_has "loja v158: o ícone da Loja resolve de VERDADE (a captura real fotografou o fantasma em branco — o nome do pacote não existe no chão; o glifo freedesktop do Papirus entra)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=system-software-install'
 file_hasnt "loja v158: o pedido do ícone fantasma MORREU (o pacote upstream não entrega ícone com o próprio nome)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=cachyos-packageinstaller'
@@ -3622,7 +3624,7 @@ file_has "rc F26: o alias de era A-F11/A-Return MORREU do comentário do XWaylan
 file_has "hook F26: o pacman-mãe NOMEADO (a caminhada de ancestrais pelo /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'PACMAN_MAE'
 file_has "hook F26: o worker herda o pai (o setenv do systemd-run)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '--setenv=ELITE_PACMAN_MAE="$PACMAN_MAE"'
 file_has "worker F26: a fronteira COMPLETA (db.lck E o mae_vivo — o comm confere no /proc)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'while { [ -e /var/lib/pacman/db.lck ] || _mae_vivo; }'
-file_has "posup v158: só o Bazaar SAI dos rigs vivos pela transação (o gestor único da loja — os DOIS escopos; o Gear Lever é da casa desde a v158)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar; do'
+file_has "posup v158: só o Bazaar SAI dos rigs vivos pela transação (o gestor único da loja — os DOIS escopos; o Gear Lever é da casa desde a v158)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak uninstall --system --noninteractive io.github.kolunmi.Bazaar'
 file_has "posup F26: o quarteto do §10 por chave INDEPENDENTE (a cadeia && de era matava as quatro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "for _f3_par in 'color-scheme|prefer-dark' 'gtk-theme|Adwaita-dark'"
 
 # (c) WP-3 · O ELITE-CLEAN SEM MORTE NO MEIO (as guardas set -e + a
