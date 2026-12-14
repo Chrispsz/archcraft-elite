@@ -657,6 +657,20 @@ file_has "build v158: o pacote copia o menu do SKEL (a fonte única — skel e p
 # dos rigs vivos; a v158 veda a volta: a política + a whitelist)
 file_has "debloat v158: o cliphist entra na whitelist _deb_legado (o pacote sai do chão na próxima transação)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'downgrade jasper pv tcpdump mesa-utils cliphist'
 file_has "debloat v158: o cliphist entra na política do packages.remove (a volta é vedada na fábrica)" "elite/packages.remove" 'cliphist'
+# v159 (Fase 0) — O DEBLOAT DA AUDITORIA: murrine/codecs fora, fósseis
+# banidos, libs puras VEDADAS de virar explícitas
+file_hasnt "debloat v159: o gtk-engine-murrine SAIU da fábrica (engine de GTK2 sem um app GTK2 na casa — a Fase 0 nomeou)" "elite/packages.add" 'gtk-engine-murrine'
+file_has "debloat v159: os codecs de era do upstream saem (libdv/libmpeg2/schroedinger/xvidcore — sem consumidor desde a era GTK2)" "elite/packages.remove" 'libdv'
+file_has "debloat v159: o schroedinger idem (a família inteira dos reprodutores de era)" "elite/packages.remove" 'schroedinger'
+file_has "t-act v159: a ceifa dos fósseis da Fase 0 mora NO WORKER da fronteira db.lck (o scriptlet NUNCA roda pacman — a lei F26; qt5vk REAL, qogirr, murrine)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cliphist qt5-virtualkeyboard archcraft-cursor-qogirr gtk-engine-murrine"'
+file_has "audit v159: o PACOTES_BANIDOS nasce no juiz desktop-resolve (a lista que nomeia um banido é réu)" "crates/craft-tools/src/audit.rs" 'const PACOTES_BANIDOS'
+# AS LIBS PURAS VEDADAS: nunca explícitas (nem casa, nem upstream) — a
+# transitividade do pacman é a única porta
+for _lib159 in cairomm-1.16 glibmm-2.68 pangomm-2.48 libsigc++-3.0 libmpeg2 libdv schroedinger xvidcore re2 capstone protobuf minizip editorconfig-core-c; do
+    file_hasnt "libs puras v159: $_lib159 NUNCA é pacote explícito da casa (a transitividade do pacman decide)" "elite/packages.add" "$_lib159"
+done
+unset _lib159
+file_hasnt "fósseis v159: o qt5-virtualkeyboard REAL nunca é explícito (a ISO carrega o STUB de solver — zero runtime Qt5)" "elite/packages.add" 'qt5-virtualkeyboard'
 file_hasnt "debloat v158: o cliphist NUNCA é cidadão da fábrica (o clipboard da casa é o elite-select)" "elite/packages.add" 'cliphist'
 # v158 — O XORG-XWININFO RECONCILIADO (a perícia das janelas XWayland do
 # craft-dump: o rig que perdeu o pacote reconverge pela ADOCAO da dose)

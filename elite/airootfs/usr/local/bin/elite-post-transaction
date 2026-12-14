@@ -679,6 +679,14 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     # historiador INTEIRO dos rigs vivos — autostart, units e teclas; a
     # whitelist despeja o PACOTE no chão na próxima transação, fechando
     # o cerco; o clipboard da casa é o elite-select)
+    # v159 (Fase 0) — OS FÓSSEIS DE PACOTE DA AUDITORIA: o
+    # qt5-virtualkeyboard REAL (a ISO carrega o STUB de solver — o
+    # pacote só chega a um rig por via manual; a Suíte proíbe o scriptlet
+    # de rodar pacman — ESTE worker da fronteira db.lck é o juiz de
+    # sempre), o archcraft-cursor-qogirr (lápide da v156) e o
+    # gtk-engine-murrine (engine de GTK2 sem um app GTK2 na casa — saiu
+    # da fábrica na v159). A trava L-1 abaixo veda o contra-senso: a
+    # lista nova nunca nomeia cidadão adotado
     # v156 (Commit 6) — O XCUR2PNG E O VULKAN-TOOLS SAEM DA WHITELIST (os
     # rc=1 repetidos das transações do pacman: a remoção combinada era
     # recusada inteira e os fósseis seguiam no chão em toda dose; o
@@ -688,7 +696,7 @@ nm-connection-editor brave-origin connman connman-gtk gufw ufw file-roller \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
 gnome-disk-utility octopi-cachecleaner octopi \
-downgrade jasper pv tcpdump mesa-utils cliphist"
+downgrade jasper pv tcpdump mesa-utils cliphist qt5-virtualkeyboard archcraft-cursor-qogirr gtk-engine-murrine"
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then

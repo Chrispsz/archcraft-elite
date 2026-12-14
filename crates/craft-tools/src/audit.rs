@@ -1082,6 +1082,19 @@ fn icone_em_algum_tema(icone: &str, dir: &Path) -> bool {
 /// contados à parte: o juízo deles é o bem-formado (seção + Exec), nunca
 /// a existência do alvo (ocultar o que não está na dose é o OFÍCIO
 /// deles). Devolve (visíveis julgados, réus).
+/// v159 (Fase 0) — OS PACOTES BANIDOS DA CASA (a auditoria estática
+/// nomeou os fósseis: o qt5-virtualkeyboard REAL é proibido no chão — a
+/// ISO carrega o STUB de solver do build.sh, zero runtime; o
+/// archcraft-cursor-qogirr é lápide desde a v156; o gtk-engine-murrine é
+/// engine de GTK2 sem um app GTK2 na casa). O juiz: um banido na lista
+/// de pacotes EXPLÍCITOS é réu imediato — a porteira e a ceifa da dose
+/// convergem para o mesmo estado.
+const PACOTES_BANIDOS: &[&str] = &[
+    "qt5-virtualkeyboard",
+    "archcraft-cursor-qogirr",
+    "gtk-engine-murrine",
+];
+
 pub fn desktop_resolve(raiz: &Path, bindir: &Path, pkgfile: &Path) -> (usize, Vec<String>) {
     // o mundo: os bins da casa (airootfs/usr/local/bin), os pacotes da
     // dose, os compilados do workspace e a base upstream do ISO
@@ -1113,6 +1126,14 @@ pub fn desktop_resolve(raiz: &Path, bindir: &Path, pkgfile: &Path) -> (usize, Ve
     for p in &pacotes {
         mundo.insert(p.clone());
     }
+    // v159 — O BANIMENTO FALA PRIMEIRO (a Fase 0): pacote banido na
+    // lista explícita é réu com nome e sobrenome — nada de resolver
+    // ícone de um fóssil que a dose ceifa do chão
+    let mut reus: Vec<String> = pacotes
+        .iter()
+        .filter(|p| PACOTES_BANIDOS.contains(&p.as_str()))
+        .map(|p| format!("packages: '{p}' é BANIDO da casa (Fase 0 v159 — a ceifa da dose remove; a lista não pode nomeá-lo)"))
+        .collect();
 
     let resolve_bin = |bin: &str| -> bool {
         if let Some(caminho) = bin.strip_prefix('/') {
@@ -1125,7 +1146,6 @@ pub fn desktop_resolve(raiz: &Path, bindir: &Path, pkgfile: &Path) -> (usize, Ve
     };
 
     let mut visiveis = 0usize;
-    let mut reus: Vec<String> = Vec::new();
     let mut ocultos = 0usize;
     for base in ["usr/local/share/applications", "usr/share/applications"] {
         let dir = raiz.join(base);

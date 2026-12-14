@@ -410,14 +410,17 @@ gtk-layer-shell
 ## categorias e barra de sessão (craft-drawer). wlroots-agnóstico.
 ## catppuccin-gtk-theme-mocha: tema GTK oficial Catppuccin (repo [archcraft])
 ## — variantes Standard-<accent>-Dark; o skel usa a Mauve (= acento do rice:
-## gaveta/dock/borda de janela — F33: o fuzzel de era saiu do rice). gtk-engine-murrine: engine exigida.
+## gaveta/dock/borda de janela — F33: o fuzzel de era saiu do rice).
 ##   v2.2: este é o "tema do sistema em si" que o dono mantém — theming de
 ##   apps individuais não entra (não abrange tudo — diretriz do dono).
+##   v159 (Fase 0): a ENGINE DE GTK2 de era SAIU da fábrica — sem UM
+##   app GTK2 no chão da casa (a era openbox dela morreu com a F29; o
+##   Catppuccin da casa é GTK3/4 nativo, o Qt é o qt6ct; a ceifa dos
+##   rigs e o ban do juiz vivem no elite-post-transaction/audit).
 ## archcraft-cursor-bibata: cursor Bibata — o cursor dos melhores rices.
 nwg-drawer
 catppuccin-gtk-theme-mocha
 papirus-icon-theme
-gtk-engine-murrine
 archcraft-cursor-bibata
 # 1.0-108 — O CURSOR QUE O GREETER GARANTE (a diretriz do chão técnico:
 # o 99-elite.conf veste CursorTheme=Adwaita — o tema que SEMPRE existe

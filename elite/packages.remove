@@ -617,3 +617,18 @@ mesa-utils
 ## lista upstream são só avisados — a linha documenta a política e veda
 ## a volta (restaurar: sudo pacman -S cliphist).
 cliphist
+
+## ── v159 (Fase 0) — OS CODECS DE ERA DO UPSTREAM SEM CONSUMIDOR ─────────
+## A auditoria da Fase 0 cruzou o packages.x86_64 upstream com TODO
+## chamador da casa: libdv/libmpeg2/schroedinger/xvidcore são codecs da
+## era de reprodutores de vídeo GTK2 (totem/gstreamer-0.10) — a casa é
+## mpv+pipewire (FFmpeg moderno) e NENHUM bin, hook ou config os invoca;
+## saem da fábrica (chegam por transitividade SE algum app de repo um
+## dia os pedir — a lei do pacman decide). A mesma varredura PROVA que
+## as libs puras modernas (cairomm-1.16, glibmm-2.68, pangomm-2.48,
+## libsigc++-3.0, re2, capstone, protobuf, minizip, editorconfig-core-c)
+## NUNCA foram explícitas (nem casa nem upstream) — a porteira as veda.
+libdv
+libmpeg2
+schroedinger
+xvidcore
