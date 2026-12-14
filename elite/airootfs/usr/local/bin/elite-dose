@@ -701,28 +701,28 @@ adota_lojas() {
     # os DOIS ESCOPOS (a lição F29 T4: o app pode morar NO ESCOPO DO
     # USUÁRIO); a remoção é best-effort de sempre (recusa = linha no
     # papel, a dose segue) e idempotente por natureza (ausente = pulo
-    # honesto). O GEAR LEVER NÃO ESTÁ NESTA LISTA (e nunca mais estará).
-    for nome in "Bazaar:io.github.kolunmi.Bazaar"; do
-        id="${nome#*:}"; nome="${nome%%:*}"
-        if flatpak info --system "$id" >/dev/null 2>&1; then
-            _flz_rc=0
-            _flz_out="$(flatpak uninstall --system --noninteractive "$id" 2>&1)" || _flz_rc=$?
-            if [ "$_flz_rc" = 0 ]; then
-                ulog "lojas: $nome REMOVIDO (--system — a unificação v156: a Loja de Aplicativos gerencia o mundo Flatpak)"
-            else
-                ulog "lojas: $nome não saiu do --system agora (rc=$_flz_rc, stderr: $(printf '%s' "$_flz_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
-            fi
+    # honesto). O GEAR LEVER NÃO É DESTE JUÍZO (e nunca mais será — a
+    # v158 o restaurou; a porteira cobra o nunca). O alvo é UM só, o
+    # Bazaar — sem loop de era (o SC2043 do shellcheck caça laço de
+    # item único; a ceifa fala o id DIRETO nos dois escopos).
+    if flatpak info --system io.github.kolunmi.Bazaar >/dev/null 2>&1; then
+        _flz_rc=0
+        _flz_out="$(flatpak uninstall --system --noninteractive io.github.kolunmi.Bazaar 2>&1)" || _flz_rc=$?
+        if [ "$_flz_rc" = 0 ]; then
+            ulog "lojas: Bazaar REMOVIDO (--system — a unificação v156: a Loja de Aplicativos gerencia o mundo Flatpak)"
+        else
+            ulog "lojas: Bazaar não saiu do --system agora (rc=$_flz_rc, stderr: $(printf '%s' "$_flz_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
         fi
-        if flatpak info --user "$id" >/dev/null 2>&1; then
-            _flu_rc=0
-            _flu_out="$(flatpak uninstall --user --noninteractive "$id" 2>&1)" || _flu_rc=$?
-            if [ "$_flu_rc" = 0 ]; then
-                ulog "lojas: $nome REMOVIDO (--user — a unificação v156 alcança o escopo do dono também)"
-            else
-                ulog "lojas: $nome não saiu do --user agora (rc=$_flu_rc, stderr: $(printf '%s' "$_flu_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
-            fi
+    fi
+    if flatpak info --user io.github.kolunmi.Bazaar >/dev/null 2>&1; then
+        _flu_rc=0
+        _flu_out="$(flatpak uninstall --user --noninteractive io.github.kolunmi.Bazaar 2>&1)" || _flu_rc=$?
+        if [ "$_flu_rc" = 0 ]; then
+            ulog "lojas: Bazaar REMOVIDO (--user — a unificação v156 alcança o escopo do dono também)"
+        else
+            ulog "lojas: Bazaar não saiu do --user agora (rc=$_flu_rc, stderr: $(printf '%s' "$_flu_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
         fi
-    done
+    fi
     unset _flz_rc _flz_out _flu_rc _flu_out
     # E128 — O OKULAR SAI DO SISTEMA (idempotente; a ordem do dono de
     # 2026-11-20: apenas Papers mora na casa — o leitor é do papers de
