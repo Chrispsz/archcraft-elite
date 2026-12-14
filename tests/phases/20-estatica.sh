@@ -659,6 +659,25 @@ file_has "debloat v158: o cliphist entra na whitelist _deb_legado (o pacote sai 
 file_has "debloat v158: o cliphist entra na política do packages.remove (a volta é vedada na fábrica)" "elite/packages.remove" 'cliphist'
 # v159 (Fase 0) — O DEBLOAT DA AUDITORIA: murrine/codecs fora, fósseis
 # banidos, libs puras VEDADAS de virar explícitas
+# v159 (Fase 0) — O HARDWARE UNIVERSAL: storage, Calamares interativo,
+# psk do iwd, units de live e o lactd do dono
+file_has "calamares v159: o locale SUGERE pt_BR/Sao_Paulo (a tela segue editável — a escolha é do dono)" "elite/fragments/elite-customize.sh" 's|^lang:.*|lang: pt_BR.UTF-8|'
+file_has "calamares v159: a checagem de internet é INFORMATIVA (a instalação é offline-first — o dkms vem pré-compilado)" "elite/fragments/elite-customize.sh" 'required: false'
+file_has "calamares v159: o seletor de filesystem veste btrfs + ext4 (a escolha limpa do ext4 segue)" "elite/fragments/elite-customize.sh" 'availableFileSystems: [ "btrfs", "ext4" ]'
+file_has "calamares v159: SEM partição de swap no automático (o zram é o swap da casa — E151)" "elite/fragments/elite-customize.sh" 'userSwapChoice: none'
+file_has "stage v159: o install-stage liga o paccache SEMPRE e o fstrim pelo ROTA (o juiz é o /sys/block)" "elite/airootfs/usr/local/bin/elite-install-stage" 'systemctl enable paccache.timer'
+file_has "stage v159: o fstrim do alvo desliga no HD mecânico (TRIM não é de disco girante)" "elite/airootfs/usr/local/bin/elite-install-stage" 'systemctl disable fstrim.timer'
+file_has "stage v159: o fstab veste as opções da CLASSE (HD: zstd:3+autodefrag SEM discard; SSD: zstd:1+discard=async)" "elite/airootfs/usr/local/bin/elite-install-stage" 'noatime,compress=zstd:3,space_cache=v2,autodefrag,commit=60'
+file_has "stage v159: o fstab do flash veste o TRIM contínuo do kernel (discard=async + zstd:1 leve)" "elite/airootfs/usr/local/bin/elite-install-stage" 'noatime,compress=zstd:1,space_cache=v2,discard=async,commit=60'
+file_has "stage v159: a retenção do snapper no HD mecânico limita a timeline (o girante não infla)" "elite/airootfs/usr/local/bin/elite-install-stage" 'TIMELINE_LIMIT_HOURLY="2"'
+file_has "stage v159: as units exclusivas do LiveCD SAEM do alvo (choose-mirror/pacman-init — a mídia não é sistema)" "elite/airootfs/usr/local/bin/elite-install-stage" 'for _v159_u in choose-mirror.service pacman-init.service; do'
+file_has "stage v159: o .desktop do instalador não sobrevive no alvo (o firstboot ceifa o pacote inteiro)" "elite/airootfs/usr/local/bin/elite-install-stage" 'calamares.desktop'
+file_has "stage v159: o Wi-Fi do live ACOMPANHA o dono (os .psk do iwd migram para o alvo)" "elite/airootfs/usr/local/bin/elite-install-stage" '/var/lib/iwd/*.psk'
+file_has "tune v159: o firstboot converge o storage dos rigs de era (o MESMO juízo do stage)" "elite/airootfs/usr/local/bin/elite-tune" 'run systemctl enable paccache.timer'
+file_has "lact v159: o daemon é do DONO (o app fica na gaveta; o belt de era que ligava em todo AMD morre)" "elite/fragments/elite-customize.sh" 'lactd DESLIGADO de fábrica'
+file_has "lact v159: o veredito do elite-tune vira default-off com voz (o gesto do dono acorda)" "elite/airootfs/usr/local/bin/elite-tune" 'sudo systemctl enable --now lactd'
+file_has "lact v159: o posup desliga UMA vez com o marcador .lact-dono (a mão do dono nunca é re-tocada)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/var/lib/elite/.lact-dono'
+file_hasnt "lact v159: o posup NUNCA mais liga o lactd (o belt enable de era morreu)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'systemctl enable --now lactd.service'
 file_hasnt "debloat v159: o gtk-engine-murrine SAIU da fábrica (engine de GTK2 sem um app GTK2 na casa — a Fase 0 nomeou)" "elite/packages.add" 'gtk-engine-murrine'
 file_has "debloat v159: os codecs de era do upstream saem (libdv/libmpeg2/schroedinger/xvidcore — sem consumidor desde a era GTK2)" "elite/packages.remove" 'libdv'
 file_has "debloat v159: o schroedinger idem (a família inteira dos reprodutores de era)" "elite/packages.remove" 'schroedinger'
@@ -1315,8 +1334,13 @@ file_has "heal: o fóssil de spawn veste a lei (swaync NUNCA; o udiskie aposento
 file_has "post-upgrade: o _sh/_suid nascem na PORTA do loop (o aborto de era morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_sh="$_hdir"'
 file_has "post-upgrade: o ZERO-TOUCH devolve o cache/config ao dono (chown -R uid:gid)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chown -R "$_auid:$_agid"'
 file_has "clean: o papel podado herda o dono do original (chown --reference)" "$AIROOTFS/usr/local/bin/elite-clean" 'herda_dono'
-file_has "io: o escalonador do NVMe é none (a revisão de hardware E151)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules" 'ATTR{queue/scheduler}="none"'
-file_has "io: o SSD SATA veste mq-deadline (o HDD não é tocado)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules" 'mq-deadline'
+# v159 — O ESCALONADOR POR CLASSE (a regra 60-elite-iosched substitui a
+# 99-elite-io de era: o HD mecânico ganha BFQ — a fluidez do desktop)
+file_has "io v159: o NVMe veste none (a fila do hardware já é paralela — pedágio zero)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"'
+file_has "io v159: o SSD SATA veste mq-deadline (o default sadio, sem starvation)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"'
+file_has "io v159: o HD MECÂNICO veste BFQ (a latência justa do desktop sob carga de I/O — o juízo da bancada)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"'
+file_absent "io v159: a regra 99-elite-io de era MORREU (um dono por lei — o 60-* veste antes dos defaults)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules"
+file_has "build v159: a regra nova viaja no pacote (o molde kmod_install)" ".ci/build.sh" 'files/etc/udev/rules.d/60-elite-iosched.rules' 
 file_has "gtk: os botões de janela nascem À DIREITA (a lei da casa no GTK3)" "$AIROOTFS/etc/skel/.config/gtk-3.0/settings.ini" 'gtk-decoration-layout=:minimize,maximize,close'
 file_has "gtk: os botões de janela nascem À DIREITA (idem GTK4)" "$AIROOTFS/etc/skel/.config/gtk-4.0/settings.ini" 'gtk-decoration-layout=:minimize,maximize,close'
 file_has "dose: o pacman_agil sobe para 10 downloads paralelos (o -Syu ágil E151)" "$AIROOTFS/usr/local/bin/elite-dose" 'ParallelDownloads = 10'
@@ -3210,9 +3234,12 @@ file_has "timers F14→F16.1: o override do paccache mantém as ÚLTIMAS 2 vers�
 file_has "timers F16.1: o drop-in é SERVICE.d de verdade (a seção [Service] na .timer de era era ignorada)" "$AIROOTFS/etc/systemd/system/paccache.service.d/override.conf" '[Service]'
 file_has "timers F14→F16.1: o drop-in viaja NO PACOTE (o timer é do pacman-contrib, o -k2 é nosso)" ".ci/build.sh" 'paccache.service.d/override.conf'
 file_has "timers F16.1: a .timer.d de era é REMOVIDA dos rigs pelo install do pacote" ".ci/build.sh" 'paccache.timer.d/override.conf" ] && rm -f'
-file_has "timers F14: a ISO habilita os TRÊS no build (a escola do E17 — ln direto)" "elite/fragments/elite-customize.sh" 'paccache.timer'
+file_has "timers v159: o LIVE nasce LIMPO de manutenção de disco (só o timesyncd — o NTP é da rede; os timers são do install-stage)" "elite/fragments/elite-customize.sh" 'paccache/fstrim ficam para o install-stage'
+file_has "timers v159: o contracinto tira os wants de era do live (a moldura limpa)" "elite/fragments/elite-customize.sh" 'rm -f /etc/systemd/system/timers.target.wants/paccache.timer'
 file_has "timers F14: o timesyncd é habilitado na ISO (o TLS não quebra após boot/suspensão)" "elite/fragments/elite-customize.sh" 'systemd-timesyncd.service'
-file_has "timers F14: o post-upgrade habilita os TRÊS idempotente no rig" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable paccache.timer fstrim.timer systemd-timesyncd.service'
+file_has "timers v159: o post-upgrade habilita paccache + timesyncd (o fstrim é do JUÍZO de storage — o ROTA decide)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable paccache.timer systemd-timesyncd.service'
+file_has "timers v159: o fstrim LIGA só em ROTA=0 (o /sys/block do disco da raiz é o juiz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable fstrim.timer'
+file_has "timers v159: o fstrim DESLIGA no HD mecânico (TRIM não é de disco girante)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl disable fstrim.timer'
 N_CONTRIB="$(grep -c 'pacman-contrib' "$BS" 2>/dev/null || true)"
 if [ "$N_CONTRIB" -ge 3 ]; then t_ok "E75.1: o pacman-contrib veste os TRÊS canais ($N_CONTRIB: depends= + os 2 ramos do pacman -Syu do CI + o belt)"
 else t_fail "E75.1: o pacman-contrib nos TRÊS canais" "achado $N_CONTRIB (< 3)"; fi
@@ -3662,7 +3689,7 @@ file_has "rede F26: o fio é EXIGÊNCIA de online (routable — o par do --any)"
 file_has "rede F26: o drop-in neutralizador do fio veste routable (duas camadas, um veredito)" "$AIROOTFS/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf" 'RequiredForOnline=routable'
 file_has "rede F26: o wait-online veste --any (network-online dispara com QUALQUER link vivo)" "$AIROOTFS/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf" 'ExecStart=systemd-networkd-wait-online --any'
 file_has "build F26: o override do wait-online VIAJA no pacote (o staging do files/)" ".ci/build.sh" 'systemd-networkd-wait-online.service.d/10-elite-any.conf'
-file_has "udev F26: a SATA veste o juiz DEVTYPE=disk (o espelho da regra NVMe de cima)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules" 'ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]"'
+file_has "udev F26→v159: a SATA veste o juiz DEVTYPE=disk (o espelho da regra NVMe de cima)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]|mmcblk[0-9]*"'
 
 # (f) WP-7 · O CRAFT-DUMP v3 FORENSE (o repo, o inteiro, a seção nova)
 file_has "dump F26: o repo detectado em TRÊS camadas (ELITE_REPO, rev-parse do cwd, caminhos padrão)" "crates/craft-dump-rs/src/main.rs" '"git", "rev-parse", "--show-toplevel"'

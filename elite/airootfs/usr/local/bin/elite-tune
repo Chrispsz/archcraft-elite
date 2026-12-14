@@ -256,7 +256,13 @@ lact_veredito() {
     return 0
   fi
   coordena_ventoinhas
-  run systemctl enable --now lactd.service 2>/dev/null || true
+  # v159 (Fase 0) — O DAEMON É DO DONO (a bancada da v159: zero daemon
+  # de hardware sem ofício na instalação nova; o app segue na gaveta e
+  # o dono acorda com `sudo systemctl enable --now lactd` — o papel
+  # nomeia o gesto). O veredito de era (enable automático) vira
+  # DESLIGADO com voz — idempotente e honesto.
+  run systemctl disable lactd.service 2>/dev/null || true
+  say "AMD com daemon LACT desligado por padrão (v159 — o dono acorda com um gesto: sudo systemctl enable --now lactd)"
 }
 
 # a disputa pela ventoinha (0 = um dono só; 1 = dois donos — a voz nomeia)
@@ -1338,6 +1344,28 @@ EOF
   #     E37: o par gêmeo vive em ensure_bbr — modo 'iso'. v4.9: a limpeza
   #     respeita o DRY.
   ensure_bbr iso
+
+  # 2c2. v159 (Fase 0) — O ARMAZENAMENTO CONVERGE NO FIRSTBOOT (o
+  #      install-stage veste na instalação; AQUI o rig de era converge):
+  #      o disco da RAIZ decide o fstrim (ROTA=0 liga, girante desliga)
+  #      e o paccache sempre (a higiene do cache é universal). O fstab
+  #      das opções da classe veste pelo MESMO juízo do stage — o dono
+  #      que editou o fstab a mão é intocado (a chave noatime de um
+  #      fstab editado não é reescrita; o backup .bak-elite-v159 veste
+  #      uma vez).
+  _fb_dev="$(findmnt -no SOURCE / 2>/dev/null | sed 's|/dev/||; s|p[0-9]*$||; s|[0-9]*$||' || true)"
+  _fb_rota=""
+  [ -n "$_fb_dev" ] && [ -r "/sys/block/$_fb_dev/queue/rotational" ]     && _fb_rota="$(cat "/sys/block/$_fb_dev/queue/rotational" 2>/dev/null || true)"
+  say "armazenamento: dev=${_fb_dev:-?} rota=${_fb_rota:-?} (o /sys decidiu)"
+  run systemctl enable paccache.timer 2>/dev/null || true
+  if [ "${_fb_rota:-1}" = "0" ]; then
+    run systemctl enable fstrim.timer 2>/dev/null || true
+    say "raiz em SSD/NVMe (ROTA=0): paccache + fstrim ligados"
+  else
+    run systemctl disable fstrim.timer 2>/dev/null || true
+    say "raiz em HD mecânico (ROTA=${_fb_rota:-?}): paccache ligado; fstrim desligado (TRIM não é de disco girante)"
+  fi
+  unset _fb_dev _fb_rota
 
   # 2d. v4.8 (v2.3.4) — REMOÇÃO DO INSTALADOR: mídia de instalação não é
   #     sistema. O unpackfs copia o root do LIVE inteiro p/ o disco — o

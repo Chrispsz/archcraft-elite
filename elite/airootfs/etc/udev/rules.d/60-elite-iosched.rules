@@ -1,0 +1,29 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · 60-elite-iosched.rules (v159 — O ESCALONADOR POR CLASSE
+# DE DISCO, a regra da Fase 0 do hardware universal)
+# ────────────────────────────────────────────────────────────────────────────
+# A bancada da v159 veste o juízo por CLASSE (E151 vestia NVMe/SSD e deixava
+# o HD no default do kernel — o mq-deadline de fábrica engolia o desktop em
+# disco girante sob carga de I/O):
+#   · HD MECÂNICO (rotational=1) → BFQ: o escalonador de LATÊNCIA JUSTA — o
+#     desktop continua fluido com o disco debaixo de carga (o famine do
+#     mq-deadline em interativo era o réu das travadas em HD);
+#   · NVMe → none: a fila do hardware já é paralela (a recomendação do
+#     próprio kernel; escalonador em software é pedágio);
+#   · SSD SATA (rotational=0) → mq-deadline: o default sadio, sem starvation.
+# O juiz é o DEVTYPE (a partição nasce partition e não tem queue/ do pai —
+# a lição 1.0-101: escrever no filho era o grito do udev a cada evento);
+# o KERNEL aperta o formato (nvme<n>n<…>, sd*[a-z]) para nunca vestir
+# dm-*/loop. Idempotente por natureza: roda no coldplug e em todo plug.
+# v159: a casa das regras é o 60-* (antes do 99-elite-io.rules de era —
+# a regra ANTIGA SAIU no mesmo commit: um dono por lei, o 60-* veste
+# ANTES dos defaults de distribuição).
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+
+# SSD SATA (não-nvme e rotational=0): mq-deadline (o default sadio).
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]|mmcblk[0-9]*", \
+  ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+
+# HD MECÂNICO (rotational=1): BFQ — a fluidez do desktop em disco girante.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]|mmcblk[0-9]*", \
+  ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"

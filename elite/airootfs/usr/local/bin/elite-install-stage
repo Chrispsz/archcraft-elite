@@ -245,6 +245,10 @@ if [ "$ELITE_GPU" = "amd" ]; then
     rm -f "${ROOT}"/usr/lib/modules/*/updates/dkms/nvidia*.ko* 2>/dev/null || true
     sed -i 's|^MODULES=.*|MODULES=(amdgpu)|' "${ROOT}/etc/mkinitcpio.conf" 2>/dev/null || true
     printf '%s\n' '# ELITE: AMD - destrava undervolt/OC p/ LACT' 'options amdgpu ppfeaturemask=0xffffffff' > "${ROOT}/etc/modprobe.d/00-elite-amdgpu.conf"
+    # v159 — O LACTD É DO DONO (o app FICA na gaveta com o destravamento
+    # do ppfeaturemask; o daemon só acorda por mão do dono — a bancada
+    # pediu silêncio de hardware na instalação nova)
+    arch-chroot "$ROOT" systemctl disable lactd.service 2>/dev/null || true
     # F9 (1.0-128) — O STACK VULKAN/VA-API DO HARDWARE PRESENTE (a
     # diretriz da frente 9: só o que a placa da casa usa — vulkan-radeon
     # + libva-mesa-driver no AMD; --needed é o idempotente de sempre)
@@ -620,6 +624,106 @@ unset _v157_rtw
 # (d) O GRUB 16:10 é o de sempre (F35 — GRUB_GFXMODE=1920x1200x32 na frente,
 #     no bloco (c) dos gráficos de boot ACIMA): o painel 1920x1200 do VAIO
 #     FE16 não estica; o desktop 16:9 cai no segundo degrau sem notar.
+
+# v159 (Fase 0) — O HARDWARE UNIVERSAL DO ARMAZENAMENTO (a bancada da
+#     v159): o disco da RAIZ decide a manutenção e o fstab veste as
+#     opções da CLASSE (o /sys/block do dispositivo é o juiz — ROTA=1 é
+#     HD mecânico, ROTA=0 é SSD/NVMe; o FSTYPE é o findmnt de sempre).
+_v159_dev="$(findmnt -no SOURCE "$ROOT" 2>/dev/null | sed 's|/dev/||; s|p[0-9]*$||; s|[0-9]*$||' || true)"
+_v159_rota=""
+if [ -n "$_v159_dev" ] && [ -r "/sys/block/$_v159_dev/queue/rotational" ]; then
+    _v159_rota="$(cat "/sys/block/$_v159_dev/queue/rotational" 2>/dev/null || true)"
+fi
+_v159_fs="$(findmnt -no FSTYPE "$ROOT" 2>/dev/null || true)"
+echo "ELITE: v159 — armazenamento: dev=${_v159_dev:-?} rota=${_v159_rota:-?} fs=${_v159_fs:-?}"
+# (d1) OS TIMERS DA MANUTENÇÃO SÃO DO INSTALADO: paccache SEMPRE (a
+#      higiene do cache é universal — o drop-in -k2 do pacote segue) e o
+#      fstrim SÓ em ROTA=0 (TRIM em HD mecânico é ruído sem ganho — o
+#      fstrim.timer de fábrica do upstream vestia tudo; o live ficou
+#      limpo no E25 do customize e o juízo mora AQUI, no alvo).
+arch-chroot "$ROOT" systemctl enable paccache.timer >/dev/null 2>&1 || true
+if [ "${_v159_rota:-1}" = "0" ]; then
+    arch-chroot "$ROOT" systemctl enable fstrim.timer >/dev/null 2>&1 || true
+    echo "ELITE: v159 — raiz em SSD/NVMe (ROTA=0): paccache.timer + fstrim.timer ligados no alvo"
+else
+    arch-chroot "$ROOT" systemctl disable fstrim.timer >/dev/null 2>&1 || true
+    echo "ELITE: v159 — raiz em HD mecânico (ROTA=${_v159_rota:-?}): paccache.timer ligado; fstrim.timer DESLIGADO (TRIM não é de disco girante)"
+fi
+# (d2) O FSTAB VESTE AS OPÇÕES DA CLASSE (o Calamares escreveu o básico;
+#      a casa veste o afinar: HD = zstd:3 + autodefrag SEM discard (o
+#      girante ganha compressão mais forte e a desfragmentação de
+#      fundo; o TRIM assíncrono não é dele); SSD/NVMe = zstd:1 leve +
+#      discard=async (o TRIM contínuo do kernel; commit=60 amortece o
+#      journal em AMBOS). Backup único .bak-elite-v159 ANTES da mão.
+if [ -f "${ROOT}/etc/fstab" ] && [ -n "$_v159_fs" ]; then
+    case "${_v159_fs}:${_v159_rota:-?}" in
+        btrfs:1) _v159_opts="noatime,compress=zstd:3,space_cache=v2,autodefrag,commit=60" ;;
+        btrfs:0) _v159_opts="noatime,compress=zstd:1,space_cache=v2,discard=async,commit=60" ;;
+        ext4:1)  _v159_opts="noatime,commit=60,data=ordered" ;;
+        ext4:0)  _v159_opts="noatime,commit=60" ;;
+        *)       _v159_opts="" ;;
+    esac
+    if [ -n "$_v159_opts" ]; then
+        [ -f "${ROOT}/etc/fstab.bak-elite-v159" ] || cp -p "${ROOT}/etc/fstab" "${ROOT}/etc/fstab.bak-elite-v159" 2>/dev/null || true
+        awk -v fs="$_v159_fs" -v op="$_v159_opts" '
+            $3 == fs && NF >= 4 {
+                # a raiz da dose (e o btrfs irmão de /home/@ — todo
+                # subvolume do MESMO fstype veste o cinto da classe)
+                if ($4 == "" || $4 == "-") { $4 = op }
+                else if ($4 !~ /(^|,)noatime(,|$)/) { $4 = op "," $4 }
+                else { # renova as chaves da casa preservando as do dono
+                    sub(/(^|,)[^,]*(compress|discard|autodefrag|space_cache|commit|data)[^,]*/, "", $4)
+                    gsub(/(^,|,$|,,)/, "", $4)
+                    $4 = ($4 == "" ? op : op "," $4)
+                }
+            }
+            { print }
+        ' "${ROOT}/etc/fstab" > "${ROOT}/etc/fstab.e159" 2>/dev/null             && [ -s "${ROOT}/etc/fstab.e159" ]             && mv -f "${ROOT}/etc/fstab.e159" "${ROOT}/etc/fstab" 2>/dev/null             && echo "ELITE: v159 — fstab do alvo veste as opções da classe (${_v159_fs}/ROTA=${_v159_rota:-?}: ${_v159_opts}; backup em fstab.bak-elite-v159)"
+        rm -f "${ROOT}/etc/fstab.e159" 2>/dev/null || true
+    fi
+fi
+# (d3) A RETENÇÃO DO SNAPPER É DO DISCO (btrfs em HD mecânico não pode
+#      inflar a timeline de era — o girante paga cada snapshot em seek;
+#      a política da casa limita a linha do tempo: 2h/3d/0w/0m/0y)
+if [ "${_v159_fs:-}" = "btrfs" ] && [ "${_v159_rota:-0}" = "1" ]; then
+    if [ -f "${ROOT}/etc/snapper/configs/root" ]; then
+        sed -i -E 's|^TIMELINE_LIMIT_HOURLY=.*|TIMELINE_LIMIT_HOURLY="2"|; s|^TIMELINE_LIMIT_DAILY=.*|TIMELINE_LIMIT_DAILY="3"|; s|^TIMELINE_LIMIT_WEEKLY=.*|TIMELINE_LIMIT_WEEKLY="0"|; s|^TIMELINE_LIMIT_MONTHLY=.*|TIMELINE_LIMIT_MONTHLY="0"|; s|^TIMELINE_LIMIT_YEARLY=.*|TIMELINE_LIMIT_YEARLY="0"|'             "${ROOT}/etc/snapper/configs/root" 2>/dev/null             && echo "ELITE: v159 — snapper em HD mecânico: a timeline veste 2h/3d (o disco girante não infla)"
+    fi
+fi
+unset _v159_dev _v159_rota _v159_fs _v159_opts
+
+# v159 (Fase 0) — A HIGIENE DO ALVO: as units EXCLUSIVAS do LiveCD saem
+#     do disco (a mídia não é sistema — o unpackfs copia o /etc inteiro
+#     e o choose-mirror/pacman-init do archiso não têm ofício no alvo;
+#     a máscara da F10 virou REMOÇÃO: a unit morta é ruído de papel).
+#     O .desktop do instalador também sai (o firstboot ceifa o pacote
+#     calamares inteiro — o atalho não pode sobreviver à seção dele).
+for _v159_u in choose-mirror.service pacman-init.service; do
+    if [ -e "${ROOT}/etc/systemd/system/$_v159_u" ] || [ -L "${ROOT}/etc/systemd/system/$_v159_u" ]; then
+        rm -f "${ROOT}/etc/systemd/system/$_v159_u" 2>/dev/null             && echo "ELITE: v159 — $_v159_u REMOVIDA do alvo (unit exclusiva do LiveCD)"
+    fi
+done
+rm -rf "${ROOT}/etc/systemd/system/pacman-init.service.d" 2>/dev/null || true
+rm -f "${ROOT}/usr/local/share/applications/calamares.desktop"       "${ROOT}/usr/local/share/applications/abif.desktop" 2>/dev/null || true
+unset _v159_u
+
+# v159 (Fase 0) — O Wi-Fi DO LIVE ACOMPANHA O DONO: as redes CONHECIDAS
+#     do iwd (/var/lib/iwd/*.psk — a senha das redes que o dono conectou
+#     na sessão live) migram para o alvo; o primeiro boot do instalado
+#     acha a rede SEM pedir senha de novo (o iwd re-veste os .psk no
+#     primeiro scan; os arquivos são 0600 do root por desenho do iwd).
+if [ -d /var/lib/iwd ]; then
+    _v159_n=0
+    for _v159_p in /var/lib/iwd/*.psk; do
+        [ -f "$_v159_p" ] || continue
+        mkdir -p "${ROOT}/var/lib/iwd" 2>/dev/null || true
+        if cp -p "$_v159_p" "${ROOT}/var/lib/iwd/" 2>/dev/null; then
+            _v159_n=$((_v159_n + 1))
+        fi
+    done
+    [ "$_v159_n" -gt 0 ] && echo "ELITE: v159 — $_v159_n rede(s) Wi-Fi do live migraram para o alvo (iwd .psk — o primeiro boot acha a rede)"
+    unset _v159_p _v159_n
+fi
 
 # F10 (1.0-129) → F16.2 — A ATIVAÇÃO D-BUS DO PLAYERCTLD NO ALVO (a
 # prova do dump-128: o nome org.mpris.MediaPlayer2.playerctld ainda

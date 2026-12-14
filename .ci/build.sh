@@ -672,8 +672,8 @@ cp -p /work/elite/airootfs/usr/lib/udev/rules.d/91-elite-wake-guard.rules \
 # E151 — A REVISÃO DE I/O EMBARCA (o escalonador por classe de disco:
 # NVMe none · SSD SATA mq-deadline · HDD intocado)
 mkdir -p /tmp/elite-src/elite-system/files/etc/udev/rules.d
-cp -p /work/elite/airootfs/etc/udev/rules.d/99-elite-io.rules \
-      /tmp/elite-src/elite-system/files/etc/udev/rules.d/99-elite-io.rules
+cp -p /work/elite/airootfs/etc/udev/rules.d/60-elite-iosched.rules \
+      /tmp/elite-src/elite-system/files/etc/udev/rules.d/60-elite-iosched.rules
 # E128 → 1.0-108 — A AUTORIZAÇÃO DA CASA NO PACOTE: a regra
 # 49-elite.rules (o pkexec DOS MOTORES da casa — elite-dose/elite-update/
 # elite-clean/elite-acpi-wakeup/craft-rollback — SEM senha para o grupo
@@ -1274,7 +1274,7 @@ ${unames_user}
     install -d "${pkgdir}/etc/tmpfiles.d"
     install -m644 "${startdir}/files/etc/tmpfiles.d/elite-mglru.conf" "${pkgdir}/etc/tmpfiles.d/elite-mglru.conf"
     install -m644 "${startdir}/files/etc/tmpfiles.d/elite-bluetooth.conf" "${pkgdir}/etc/tmpfiles.d/elite-bluetooth.conf"'$'\n'
-    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-power.rules /etc/udev/rules.d/99-elite-touchpad.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf /etc/tmpfiles.d/elite-bluetooth.conf; do
+    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-power.rules /etc/udev/rules.d/99-elite-touchpad.rules /etc/udev/rules.d/60-elite-iosched.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf /etc/tmpfiles.d/elite-bluetooth.conf; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[lock_install]='    install -d "${pkgdir}/usr/local/share/elite/hyprlock"
@@ -1448,7 +1448,7 @@ ${unames_user}
     MOLDE[tum_rm]='    [ -e "/etc/xdg/tumbler/tumbler.rc" ] && ! pacman -Qo "/etc/xdg/tumbler/tumbler.rc" >/dev/null 2>&1 && rm -f "/etc/xdg/tumbler/tumbler.rc"'$'\n'
     MOLDE[udev_install]='    install -d "${pkgdir}/usr/lib/udev/rules.d"
     install -m644 "${startdir}/files/usr/lib/udev/rules.d/91-elite-wake-guard.rules" "${pkgdir}/usr/lib/udev/rules.d/91-elite-wake-guard.rules"
-    install -m644 "${startdir}/files/etc/udev/rules.d/99-elite-io.rules" "${pkgdir}/etc/udev/rules.d/99-elite-io.rules"'$'\n'
+    install -m644 "${startdir}/files/etc/udev/rules.d/60-elite-iosched.rules" "${pkgdir}/etc/udev/rules.d/60-elite-iosched.rules"'$'\n'
     # E95/E98 — os overrides de .desktop: cada um com a sua linha de
     # install E a sua linha de adoção (zero cirurgia no template)
     local gp_install='    install -d "${pkgdir}/usr/local/share/applications"'$'\n'

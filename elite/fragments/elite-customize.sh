@@ -672,65 +672,59 @@ done
 echo "E16: tema de ícones da casa — Papirus-Dark (default) + base (Adwaita/hicolor) + cursor default (Bibata)"
 
 
-## [E17] v1.8.2 — LACT: o daemon habilitado DE FÁBRICA.
-##      Burn test da v1.8.1 (fotos do dono IMG_20261024_115839 + áudio):
-##      abrir o LACT mostrava "Service Setup · Service Status: inactive" —
-##      o app instava o usuário a configurar serviço à mão. O ppfeaturemask
-##      do amdgpu (E10/elite-install-stage) já destrava undervolt/OC; o que
-##      faltava era o lactd subindo. Habilitar no BUILD = o symlink nasce
-##      no /etc do airootfs → o LIVE e o INSTALADO (unpackfs) herdam — um
-##      comando cobre os dois. Guard: sem o unit (pacote mudou), avisa e
-##      segue — o LACT continua abrindo em modo leitura, como hoje.
+## [E17] v1.8.2 → v159 — LACT: o PACOTE é de fábrica, o DAEMON é do
+##      dono. O burn test da v1.8.1 (Service Setup inactive) fez de era
+##      habilitar o lactd no build — a filosofia da v159 é outra: ZERO
+##      daemon de hardware acordando sem ofício (a bancada provou o
+##      notebook novo com o lactd comendo wakeups de mesa); o app segue
+##      na gaveta com status honesto (o ícone do LACT nomeia o estado)
+##      e o dono liga com um gesto — `sudo systemctl enable --now
+##      lactd` — quando quiser o controle de fábrica do amdgpu. O
+##      contra-cinto tira o wants de era (a ISO nova e o unpackfs do
+##      alvo nascem limpos; o elite-tune re-avalia no firstboot).
 if [[ -f /usr/lib/systemd/system/lactd.service ]]; then
-    # ln -sf DIRETO (o que o systemctl enable faz): o build roda em
-    # container SEM PID 1 — o systemctl pode recusar verbs, o ln nunca.
-    mkdir -p /etc/systemd/system/multi-user.target.wants
-    ln -sf /usr/lib/systemd/system/lactd.service \
-        /etc/systemd/system/multi-user.target.wants/lactd.service
-    if [[ -e /etc/systemd/system/multi-user.target.wants/lactd.service ]]; then
-        echo "E17: lactd habilitado (LACT abre com controle total, sem Service Setup)"
+    rm -f /etc/systemd/system/multi-user.target.wants/lactd.service 2>/dev/null || true
+    if [[ ! -e /etc/systemd/system/multi-user.target.wants/lactd.service ]]; then
+        echo "E17 v159: lactd DESLIGADO de fábrica (o LACT abre em leitura; o dono liga com um gesto — a bancada da v159 pediu silêncio de hardware)"
     else
-        echo "ELITE-FAIL: symlink do wants do lactd não criado (fs somente-leitura?)" >&2
+        echo "ELITE-FAIL: o wants do lactd não saiu (fs somente-leitura?)" >&2
         exit 1
     fi
 else
-    echo "E17 AVISO: lactd.service ausente — LACT segue em modo leitura (pacote mudou?)"
+    echo "E17 AVISO: lactd.service ausente — o pacote do LACT segue na gaveta (pacote mudou?)"
 fi
 
 
-## [E25] F14 (1.0-133) — OS TIMERS ESSENCIAIS DE FÁBRICA: paccache.timer
-##      (limpeza semanal do cache do pacman — pacman-contrib E75.1, o
-##      drop-in paccache.timer.d/override.conf mantém as ÚLTIMAS 2
-##      versões), fstrim.timer (trim semanal de SSD/NVMe) e
-##      systemd-timesyncd.service (o NTP da base — sem relógio sincronizado
-##      o TLS quebra certificado APÓS boot/suspensão e a rede da casa
-##      vira miragem). HABILITAR NO BUILD = os symlinks nascem no /etc do
-##      airootfs → o LIVE e o INSTALADO (unpackfs) herdam — a mesma
-##      escola do E17 (o build roda em container SEM PID 1: ln -sf DIRETO,
-##      o que o systemctl enable faz). Guard por unidade: pacote mudou =
-##      aviso honesto e segue (a suíte ancora o resto).
-if [[ -f /usr/lib/systemd/system/paccache.timer ]] \
-   && [[ -f /usr/lib/systemd/system/fstrim.timer ]] \
-   && [[ -f /usr/lib/systemd/system/systemd-timesyncd.service ]]; then
-    mkdir -p /etc/systemd/system/timers.target.wants \
-             /etc/systemd/system/multi-user.target.wants
-    ln -sf /usr/lib/systemd/system/paccache.timer \
-        /etc/systemd/system/timers.target.wants/paccache.timer
-    ln -sf /usr/lib/systemd/system/fstrim.timer \
-        /etc/systemd/system/timers.target.wants/fstrim.timer
+## [E25] F14 → v159 — O LIVE LIMPO: a manutenção de disco NÃO é da
+##      MÍDIA (a v159 fecha a conta da bancada: o LiveCD subia com os
+##      timers de manutenção no ar — paccache varrendo o cache da SESSÃO
+##      e o fstrim dando TRIM na MÍDIA USB/CD de quem só quer instalar);
+##      os timers agora são do INSTALADO — o elite-install-stage liga o
+##      paccache.timer sempre (a higiene do cache é universal) e o
+##      fstrim.timer SÓ em raiz de SSD/NVMe (ROTA=0: TRIM em HD mecânico
+##      é ruído no journal e desgaste zero de ganho — o juiz é o
+##      /sys/block do disco da raiz). O timesyncd SEGUE no build (o NTP
+##      é da REDE, não do disco — sem relógio o TLS quebra APÓS boot e a
+##      rede da casa vira miragem; o live precisa dele também).
+##      Guard por unidade: pacote mudou = aviso honesto e segue.
+if [[ -f /usr/lib/systemd/system/systemd-timesyncd.service ]]; then
+    mkdir -p /etc/systemd/system/multi-user.target.wants
     ln -sf /usr/lib/systemd/system/systemd-timesyncd.service \
         /etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service
-    if [[ -e /etc/systemd/system/timers.target.wants/paccache.timer ]] \
-       && [[ -e /etc/systemd/system/timers.target.wants/fstrim.timer ]] \
-       && [[ -e /etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service ]]; then
-        echo "E25: paccache.timer (-k2) + fstrim.timer + systemd-timesyncd habilitados (manutenção silenciosa de fábrica)"
+    if [[ -e /etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service ]]; then
+        echo "E25 v159: systemd-timesyncd habilitado no build (o NTP é da rede — o live e o instalado herdam); paccache/fstrim ficam para o install-stage (o live NÃO faz manutenção de disco)"
     else
-        echo "ELITE-FAIL: symlink dos timers essenciais não criado (fs somente-leitura?)" >&2
+        echo "ELITE-FAIL: symlink do timesyncd não criado (fs somente-leitura?)" >&2
         exit 1
     fi
 else
-    echo "E25 AVISO: unidade de timer essencial ausente (pacman-contrib/util-linux mudaram?) — a habilitação segue no elite-post-upgrade do rig"
+    echo "E25 AVISO: systemd-timesyncd.service ausente (systemd mudou?) — a habilitação segue no elite-post-upgrade do rig"
 fi
+# v159 — O CONTRA-CINTO: os wants de era SAEM da moldura do live (o rig
+# que recebeu a ISO de uma build antiga pelo unpackfs podia herdar os
+# symlinks; a nascença é limpa e o contracinto garante)
+rm -f /etc/systemd/system/timers.target.wants/paccache.timer \
+      /etc/systemd/system/timers.target.wants/fstrim.timer 2>/dev/null || true
 
 
 ## [E18] v2.3.2 — HIGIENE DO post_install UPSTREAM (log do Calamares do
@@ -1166,3 +1160,61 @@ elif grep -q 'XkbLayout" "us"' /etc/X11/xorg.conf.d/00-keyboard.conf; then
     sed -i 's|XkbLayout" "us"|XkbLayout" "br"|' /etc/X11/xorg.conf.d/00-keyboard.conf
     echo "E42: 00-keyboard.conf do live veste br (era us)"
 fi
+
+## [E45] v159 — O CALAMARES INTERATIVO E CONECTADO (a bancada da v159:
+##      TODAS as escolhas são do dono — idioma, localização, TECLADO
+##      (US/ANSI, ABNT2, qualquer outro), particionamento (auto ou
+##      manual) e filesystem (btrfs OU ext4) — a casa só SUGERE o
+##      primeiro passo e garante que NADA bloqueia o offline. Os patches
+##      são guardados (arquivo/chave ausente = aviso e segue — o
+##      archcraft-installer de upstream muda, o customize não morre).
+##   a) locale.conf: a SUGESTÃO inicial é pt_BR/America/Sao_Paulo (a
+##      tela continua 100% editável — o dono de teclado US escolle us e
+##      a escolha DELE propaga para o vconsole.conf e o labwc do alvo
+##      pelo módulo keyboard/elite-tune 2f de sempre);
+##   b) welcome.conf: a checagem de internet é INFORMATIVA (não
+##      bloqueante — a instalação é 100% offline: o driver dkms vem
+##      pré-compilado na ISO e o cache do pacman é o [elite-local]);
+##   c) partition.conf: btrfs (default, com os subvolumes nomeados do
+##      E42) E ext4 no seletor; SEM partição de swap no automático (o
+##      zram da casa é o swap — a E151 de sempre; quem quer swap na mão
+##      tem o particionamento manual).
+if [[ -f "$CC/modules/locale.conf" ]]; then
+    _e45_loc=0
+    grep -q '^lang: pt_BR.UTF-8' "$CC/modules/locale.conf" || { sed -i 's|^lang:.*|lang: pt_BR.UTF-8|' "$CC/modules/locale.conf" && _e45_loc=$((_e45_loc+1)); }
+    grep -q '^timezone: America/Sao_Paulo' "$CC/modules/locale.conf" || { sed -i 's|^timezone:.*|timezone: America/Sao_Paulo|' "$CC/modules/locale.conf" && _e45_loc=$((_e45_loc+1)); }
+    (( _e45_loc > 0 )) && echo "E45: locale.conf sugere pt_BR/America_Sao_Paulo (a tela segue editável — a escolha é do dono)"
+else
+    echo "E45 AVISO: locale.conf do Calamares ausente (upstream mudou?) — a sugestão fica para o locale do live" >&2
+fi
+if [[ -f "$CC/modules/welcome.conf" ]]; then
+    # a checagem de internet NÃO bloqueia (required: false no bloco
+    # internet/internetChecks do upstream — o guard é o grep da chave)
+    if grep -qE '^\s*(required|internetrequired):' "$CC/modules/welcome.conf"; then
+        sed -i -E 's|^(\s*)(required|internetrequired):.*|\1required: false|' "$CC/modules/welcome.conf"
+        echo "E45: welcome.conf — checagem de internet INFORMATIVA (a instalação é offline-first)"
+    fi
+else
+    echo "E45 AVISO: welcome.conf do Calamares ausente (upstream mudou?) — segue o default" >&2
+fi
+if [[ -f "$CC/modules/partition.conf" ]]; then
+    # os filesystems do seletor: btrfs (default) + ext4 (a escolha limpa)
+    if grep -q '^availableFileSystems:' "$CC/modules/partition.conf"; then
+        sed -i 's|^availableFileSystems:.*|availableFileSystems: [ "btrfs", "ext4" ]|' "$CC/modules/partition.conf"
+    else
+        printf '%s\n' 'availableFileSystems: [ "btrfs", "ext4" ]' >> "$CC/modules/partition.conf"
+    fi
+    # o default é o btrfs de sempre (o layout nomeado do E42 mora nele)
+    if grep -q '^defaultFileSystemType:' "$CC/modules/partition.conf"; then
+        sed -i 's|^defaultFileSystemType:.*|defaultFileSystemType:  btrfs|' "$CC/modules/partition.conf"
+    fi
+    # SEM partição de swap no automático (o zram é o swap da casa)
+    if grep -q '^userSwapChoice:' "$CC/modules/partition.conf"; then
+        sed -i 's|^userSwapChoice:.*|userSwapChoice: none|' "$CC/modules/partition.conf"
+    fi
+    grep -q '^availableFileSystems: \[ "btrfs", "ext4" \]' "$CC/modules/partition.conf" \
+        && echo "E45: partition.conf — btrfs (default, subvolumes do E42) + ext4 no seletor; swap é do zram (o automático não gasta partição)"
+else
+    echo "E45 AVISO: partition.conf do Calamares ausente (upstream mudou?) — o E42 de era segue vestindo" >&2
+fi
+unset _e45_loc

@@ -1667,21 +1667,29 @@ if systemctl mask $_cad >/dev/null 2>&1; then
     tlog "cadência: elite-channel/bootupdate/sysupdate aposentados e MASCARADOS (E128 — a constituição §5; os timers de update não renascem)"
 fi
 
-# ── 2b. F14 (1.0-133) — OS TIMERS ESSENCIAIS DA MANUTENÇÃO SILENCIOSA ──
-#      paccache.timer (o pacman-contrib E75.1 é depends da dose — o
-#      drop-in paccache.timer.d/override.conf da casa mantém as ÚLTIMAS 2
-#      versões), fstrim.timer (trim semanal de SSD/NVMe) e
-#      systemd-timesyncd.service (o NTP da base — o relógio fora de sync
-#      após boot/suspensão quebra certificado TLS e a rede vira miragem).
-#      O MASCARADO de cima é o systemd-time-wait-sync (a ESPERA de boot),
-#      NÃO o timesyncd — sincronizar NÃO espera ninguém no arranque.
-#      `systemctl enable` é idempotente por desenho (a lei §4): rodar de
-#      novo é no-op. Unidade ausente (pacote mudou) = no-op honesto.
-if systemctl enable paccache.timer fstrim.timer systemd-timesyncd.service >/dev/null 2>&1; then
-    tlog "timers F14: paccache (-k2)/fstrim/timesyncd habilitados (manutenção silenciosa de fábrica)"
+# ── 2b. F14 (1.0-133) → v159 — OS TIMERS ESSENCIAIS COM JUÍZO DE ──
+#      ARMAZENAMENTO: paccache.timer (o pacman-contrib E75.1 é depends
+#      da dose — o drop-in mantém as ÚLTIMAS 2 versões) e
+#      systemd-timesyncd.service (o NTP da base) SEMPRE; o fstrim.timer
+#      SÓ em raiz de SSD/NVMe (o /sys/block do disco da raiz decide —
+#      TRIM em HD mecânico é ruído sem ganho; a v159 fecha a conta da
+#      bancada: o girante desliga e o flash liga, o juiz é o ROTA).
+#      `systemctl enable` é idempotente por desenho (a lei §4); unidade
+#      ausente (pacote mudou) = no-op honesto.
+_pu_dev="$(findmnt -no SOURCE / 2>/dev/null | sed 's|/dev/||; s|p[0-9]*$||; s|[0-9]*$||' || true)"
+_pu_rota=""
+[ -n "$_pu_dev" ] && [ -r "/sys/block/$_pu_dev/queue/rotational" ]     && _pu_rota="$(cat "/sys/block/$_pu_dev/queue/rotational" 2>/dev/null || true)"
+if systemctl enable paccache.timer systemd-timesyncd.service >/dev/null 2>&1; then
+    tlog "timers F14→v159: paccache (-k2) + timesyncd habilitados (manutenção silenciosa de fábrica)"
 else
-    tlog "timers F14: enable recusado (unidade ausente? no-op honesto — a transação re-tenta)"
+    tlog "timers F14→v159: enable recusado (unidade ausente? no-op honesto — a transação re-tenta)"
 fi
+if [ "${_pu_rota:-1}" = "0" ]; then
+    systemctl enable fstrim.timer >/dev/null 2>&1         && tlog "timers v159: fstrim LIGADO (raiz em SSD/NVMe — ROTA=0 do /sys/block)"
+elif [ -n "$_pu_rota" ]; then
+    systemctl disable fstrim.timer >/dev/null 2>&1         && tlog "timers v159: fstrim DESLIGADO (raiz em HD mecânico — ROTA=1; TRIM não é de disco girante)"
+fi
+unset _pu_dev _pu_rota
 
 # ── 2c. F14 (1.0-133) — A POLÍTICA XDG DO FIREFOX (o seletor de arquivos ──
 #      NATIVO no lugar do diálogo legado): o mestre da casa viaja no
@@ -3280,11 +3288,20 @@ if systemctl list-unit-files rtkit-daemon.service >/dev/null 2>&1 \
     systemctl enable --now rtkit-daemon.service >/dev/null 2>&1 \
         && tlog "rtkit: rtkit-daemon habilitado na dose (o 'Failed to load RealtimeKit property' do portal morre — a prioridade realtime do áudio volta)"
 fi
+# v159 (Fase 0) — O LACTD É DO DONO (o belt de era que ligava o daemon
+# em todo AMD morre com a bancada da v159: zero daemon de hardware sem
+# ofício; o app segue na gaveta e o dono acorda com um gesto — o
+# veredito do elite-tune lact_veredito é o MESMO)
 if systemctl list-unit-files lactd.service >/dev/null 2>&1 \
    && systemctl cat lactd.service >/dev/null 2>&1 \
-   && lspci 2>/dev/null | grep -q ' VGA compatible controller: .*AMD\|ATI'; then
-    systemctl enable --now lactd.service >/dev/null 2>&1 \
-        && tlog "lact: lactd habilitado na dose (o painel da GPU AMD — belt do firstboot)"
+   && [ ! -f /var/lib/elite/.lact-dono ]; then
+    # a dose desliga UMA vez (o rig de era com o belt ligando em todo AMD
+    # converge ao default novo); o marcador nasce SEMPRE — a mão do dono
+    # que ligar DEPOIS nunca mais é tocada (o marcador é a memória)
+    systemctl disable lactd.service >/dev/null 2>&1 \
+        && tlog "lact v159: lactd DESLIGADO da dose (o daemon é do dono — sudo systemctl enable --now lactd acorda; o marcador .lact-dono preserva a mão dele)"
+    mkdir -p /var/lib/elite 2>/dev/null || true
+    touch /var/lib/elite/.lact-dono 2>/dev/null || true
 fi
 # E106/5a — A VARREDURA DOS GATILHOS ESPÚRIOS (o rig do dono, journal
 # -b -p 0..4: GPP0/GPP8/XHC0/XHCI/PTXH acordando a máquina do S3 sem
