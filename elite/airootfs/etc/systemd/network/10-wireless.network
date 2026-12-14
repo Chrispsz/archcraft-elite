@@ -3,8 +3,15 @@
 # e o 802.11 — a station conecta nas redes CONHECIDAS dele — e o
 # systemd-networkd veste o DHCP/IPv6 do link wl* logo depois; um dono
 # por papel, zero corrida de IP: o main.conf do iwd desliga o DHCP DELE).
-# O MATCH de nome veste TODA interface de rádio (wl* do predictable-
-# names) e o Type=wlan fecha o casamento (rádio de verdade).
+# O MATCH de nome vestia TODA interface de rádio (o curinga wl* do
+# predictable-names) com o Type=wlan fechando o casamento — v158
+# (1.0-158): O CURINGA SAI E O TYPE=WLAN FICA SOZINHO (a bancada real
+# no VAIO FE16 nomeou o réu: o systemd-networkd avisava 'potentially
+# unpredictable interface name' a cada boot porque casar por PADRÃO DE
+# NOME é aposta — e o nome do rádio é do firmware/kernel: wlo1 no FE16,
+# wlan0 nos rigs de era. O Type=wlan é a identidade de VERDADE do link
+# (o udev classifica pelo subsistema IEEE802.11) — casa TODO rádio,
+# nunca um fio, e o aviso morre; o DHCP/DNS automático segue nos dois).
 #
 # A-1 (1.0-121 F2) — O PREFIXO 10-* É A PRECEDÊNCIA LEXICAL DA FUSÃO:
 # o systemd-networkd funde TODO .network que casa e quem vem primeiro
@@ -13,7 +20,6 @@
 # coloca a casa primeiro para sempre (o belt planta ainda os drop-ins
 # neutralizadores nos 20-* — a segunda camada persistente).
 [Match]
-Name=wl*
 Type=wlan
 
 [Network]

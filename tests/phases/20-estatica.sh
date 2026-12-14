@@ -1915,7 +1915,8 @@ file_has "dock E194-b: o 2º direito NO MESMO ícone fecha NA HORA (o toggle con
 # meios com DHCP+RA; a gramática de entrega é o cinto E150)
 file_has "conf E200: o main.conf do iwd com EnableNetworkConfiguration false (um dono por papel: o DHCP é do networkd)" "elite/airootfs/etc/iwd/main.conf" 'EnableNetworkConfiguration=false'
 file_has "conf E200 F2: o 10-wired.network veste TODO fio (en* + eth* + Type=ether — o match de nome da casa com a prova do TIPO)" "elite/airootfs/etc/systemd/network/10-wired.network" 'Name=en* eth*'
-file_has "conf E200 F2: o 10-wireless.network veste TODO rádio (wl* — o iwd conecta, o networkd veste o lease)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'Name=wl*'
+file_has "net v158: o 10-wireless.network casa o rádio pelo TYPE (a identidade de verdade do link — wlo1 do VAIO FE16 E wlan0 de era, o mesmo lease)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'Type=wlan'
+file_hasnt "net v158: o curinga de NOME morreu do 10-wireless (o 'potentially unpredictable interface name' do networkd morre com ele — o nome do rádio é do firmware)" "elite/airootfs/etc/systemd/network/10-wireless.network" 'Name=wl*'
 file_has "build E200 F2: os mestres 10-* da rede nativa NO CINTO do pacote (iwd + networkd — o cinto E150 entrega, nunca o install por cima)" ".ci/build.sh" 'usr/local/share/elite/networkd/10-wired.network'
 file_has "build E200: a marca @net_install@ no molde do PKGBUILD (o belt instala os mestres no pacote)" ".ci/build.sh" '@net_install@'
 file_has "build E196: a marca @cm_rm@ no pre_install do molde (o cinto sai limpo na desinstalação)" ".ci/build.sh" '@cm_rm@'
