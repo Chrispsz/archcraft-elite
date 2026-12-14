@@ -61,7 +61,13 @@ libc = { version = "0.2", optional = true }
 # A camada de UI (opcional — ver [features] acima). Versões travadas
 # pelo par do gtk4-layer-shell 0.8 (gtk4 0.11; o links="gtk-4" proíbe
 # cópias duplicadas do sys-crate — a resolução foi PROVADA no lock).
-gtk4 = { version = "0.11", optional = true }
+# v157 — A FEATURE v4_10 destrava o gdk::TextureDownloader (a cura da
+# run 0f5bde9: o download da textura com formato EXPLÍCITO mora atrás
+# do gate v4_10 do gdk4; o Texture::download de sempre entrega cairo
+# ARGB32 — BGRA PREmultiplicado — e o funil optics fala RGBA reto).
+# Feature NÃO mexe no Cargo.lock (a versão segue 0.11.5 do lock); o
+# GTK do alvo é o rolling do Arch (≥4.16 de fábrica — o gate é virada).
+gtk4 = { version = "0.11", optional = true, features = ["v4_10"] }
 gtk4-layer-shell = { version = "0.8", optional = true }
 
 [dev-dependencies]

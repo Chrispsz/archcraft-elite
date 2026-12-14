@@ -810,7 +810,11 @@ mod tests {
 
     #[test]
     fn v157_le_cabo_le_o_sys_de_papel() {
+        // o fluxo MOLDADO no espelho (a lição da run 0f5bde9: o AC ligado
+        // na prova (b) seguia ligado na (c) — o perfil era Balanceado com
+        // a bateria a 12% e o assert mentia; cada caso veste o SEU cabo)
         let rig = std::env::temp_dir().join(format!("elite-v157-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&rig);
         let ps = rig.join("sys/class/power_supply");
         std::fs::create_dir_all(ps.join("BAT0")).unwrap();
         std::fs::create_dir_all(ps.join("AC")).unwrap();
@@ -821,18 +825,25 @@ mod tests {
         // o seam do rig: a leitura respeita o ELITE_SYSROOT (a leitura do
         // env é por chamada — cada caso escreve o seu papel antes de ler)
         std::env::set_var("ELITE_SYSROOT", &rig);
+        // (a) na bateria: (notebook, na_tomada, 40)
         assert_eq!(le_cabo(), Some((true, false, 40)));
+        // (b) na tomada: o perfil veste Balanceado (balance_performance)
         std::fs::write(ps.join("AC/online"), "1\n").unwrap();
-        assert_eq!(le_cabo(), Some((true, true, 40)));
+        assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(Some((PowerProfile::Balanced, false))));
+        // (c) a bateria crítica: o cabo VOLTA a 0 antes da leitura (12% < 25
+        // → Economy + a crítica do EPP power)
+        std::fs::write(ps.join("AC/online"), "0\n").unwrap();
         std::fs::write(ps.join("BAT0/capacity"), "12\n").unwrap();
         assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(Some((PowerProfile::Economy, true))));
-        // o desktop: sem BAT* e sem chassi portátil → no-op
+        // (d) o desktop: sem BAT* e sem chassi portátil → no-op
         std::fs::remove_dir_all(ps.join("BAT0")).unwrap();
         std::fs::create_dir_all(rig.join("sys/class/dmi/id")).unwrap();
         std::fs::write(rig.join("sys/class/dmi/id/chassis_type"), "3\n").unwrap();
         assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(None));
-        // o notebook sem BAT* visível: o chassi DMI {8,9,10,14,31} decide
+        // (e) o notebook sem BAT* visível: o chassi DMI {8,9,10,14,31}
+        // decide — na TOMADA (online=1) o perfil é o Balanceado
         std::fs::write(rig.join("sys/class/dmi/id/chassis_type"), "10\n").unwrap();
+        std::fs::write(ps.join("AC/online"), "1\n").unwrap();
         assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(Some((PowerProfile::Balanced, false))));
         std::env::remove_var("ELITE_SYSROOT");
         let _ = std::fs::remove_dir_all(&rig);
