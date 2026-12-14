@@ -2199,80 +2199,251 @@ fn modo_forense() {
 
     // ── [9] FILESYSTEM & SNAPSHOTS (a seção NOVA da diretriz F26) ─────
     say("### [9] FILESYSTEM & SNAPSHOTS ###");
-    for (rotulo, argv) in [
-        ("findmnt -no FSTYPE,OPTIONS /", vec!["findmnt", "-no", "FSTYPE,OPTIONS", "/"]),
-        ("findmnt -l -t btrfs (as montagens btrfs vivas)", vec!["findmnt", "-l", "-t", "btrfs"]),
-        ("btrfs subvolume list / (pede root — sem ele, nomeado)", vec!["btrfs", "subvolume", "list", "/"]),
-        ("snapper list (o motor dos snapshots)", vec!["snapper", "list"]),
-        ("systemctl list-timers 'snapper*'", vec!["systemctl", "list-timers", "snapper*", "--no-pager"]),
-    ] {
-        say(&format!("── {rotulo} ──"));
-        match colhe(&argv) {
+    // v157 (E45) — A SEÇÃO É LEI DO BTRFS: em ext4/xfs a pilha de snapshot
+    // NÃO veste (o install-stage ceifa grub-btrfs/snap-pac, as units nascem
+    // desligadas e a entrada do menu morre — o Calamares inteligente) — a
+    // seção dorme com UMA linha honesta, zero comando morto no papel
+    let raiz_fs = colhe(&["findmnt", "-no", "FSTYPE", "/"])
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    if raiz_fs != "btrfs" {
+        say(&format!(
+            "  [raiz em {} — os snapshots são lei do btrfs: a pilha não veste aqui e a seção dorme]",
+            if raiz_fs.is_empty() { "?" } else { &raiz_fs }
+        ));
+        say("");
+    } else {
+        for (rotulo, argv) in [
+            ("findmnt -no FSTYPE,OPTIONS /", vec!["findmnt", "-no", "FSTYPE,OPTIONS", "/"]),
+            ("findmnt -l -t btrfs (as montagens btrfs vivas)", vec!["findmnt", "-l", "-t", "btrfs"]),
+            ("btrfs subvolume list / (pede root — sem ele, nomeado)", vec!["btrfs", "subvolume", "list", "/"]),
+            ("snapper list (o motor dos snapshots)", vec!["snapper", "list"]),
+            ("systemctl list-timers 'snapper*'", vec!["systemctl", "list-timers", "snapper*", "--no-pager"]),
+        ] {
+            say(&format!("── {rotulo} ──"));
+            match colhe(&argv) {
+                Some(out) => {
+                    for l in out.lines() {
+                        say(l);
+                    }
+                }
+                None => say("  [indisponível no contexto (root? snapper?) — nomeado, nunca inventado]"),
+            }
+            say("");
+        }
+        // os últimos snapshots no chão (/.snapshots — o subvolume do snapper)
+        say("── /.snapshots (os 12 mais recentes) ──");
+        if let Ok(rd) = std::fs::read_dir("/.snapshots") {
+            let mut ids: Vec<String> = rd
+                .flatten()
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .filter(|n| n.parse::<u32>().is_ok())
+                .collect();
+            ids.sort_by_key(|n| std::cmp::Reverse(n.parse::<u32>().unwrap_or(0)));
+            if ids.is_empty() {
+                say("  (vazio — nenhum snapshot no chão)");
+            }
+            for i in ids.iter().take(12) {
+                // a descrição do snapshot é prova: o XML info.xml carrega o
+                // carimbo e a descrição (pre/post pacman dos hooks snap-pac)
+                let desc = std::fs::read_to_string(format!("/.snapshots/{i}/info.xml"))
+                    .ok()
+                    .and_then(|x| {
+                        x.lines()
+                            .find(|l| l.contains("<description>"))
+                            .map(|l| l.trim().to_string())
+                    })
+                    .unwrap_or_else(|| "(sem info.xml)".into());
+                say(&format!("  /{i}: {desc}"));
+            }
+        } else {
+            say("  [/.snapshots ausente — raiz sem o par do snapper]");
+        }
+        say("");
+        // os hooks snap-pac no chão (o par pré/pós-pacman) + as unidades
+        say("── os hooks snap-pac no chão (/usr/share/libalpm/hooks) ──");
+        if let Ok(rd) = std::fs::read_dir("/usr/share/libalpm/hooks") {
+            let mut hooks: Vec<String> = rd
+                .flatten()
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .filter(|n| n.contains("snap-pac"))
+                .collect();
+            hooks.sort();
+            if hooks.is_empty() {
+                say("  (nenhum hook snap-pac — o pacote não vestiu)");
+            }
+            for h in &hooks {
+                say(&format!("  {h}"));
+            }
+        } else {
+            say("  [/usr/share/libalpm/hooks ausente]");
+        }
+        say("");
+        say("── as unidades de snapshot (is-enabled) ──");
+        for u in ["grub-btrfsd.service", "snapper-timeline.timer", "snapper-cleanup.timer"] {
+            let estado = colhe(&["systemctl", "is-enabled", u])
+                .map(|s| s.trim().to_string())
+                .unwrap_or_else(|| "indisponível/unit ausente".into());
+            say(&format!("  {u}: {estado}"));
+        }
+        say("");
+
+    }
+
+    // ── [10] NOTEBOOK (v157 · E45): a seção SÓ veste no chassi portátil ──
+    //     (BAT* OU chassis_type do conjunto do elite-chassi — {8,9,10,11,
+    //     14,31,32}: Portable/Laptop/Notebook/Handheld/Sub Notebook/
+    //     Convertible/Detachable; o desktop de mesa não lê uma linha de
+    //     notebook morto no papel forense — o gate é o MESMO juiz da casa)
+    let chassi = std::fs::read_to_string("/sys/class/dmi/id/chassis_type")
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    let nome_chassi = match chassi.as_str() {
+        "8" => "Portable",
+        "9" => "Laptop",
+        "10" => "Notebook",
+        "11" => "Handheld",
+        "14" => "Sub Notebook",
+        "31" => "Convertible",
+        "32" => "Detachable",
+        _ => "Desktop",
+    };
+    let mut tem_bateria = false;
+    if let Ok(rd) = std::fs::read_dir("/sys/class/power_supply") {
+        for e in rd.flatten() {
+            if let Ok(t) = std::fs::read_to_string(e.path().join("type")) {
+                if t.trim() == "Battery" {
+                    tem_bateria = true;
+                }
+            }
+        }
+    }
+    if tem_bateria || matches!(chassi.as_str(), "8" | "9" | "10" | "11" | "14" | "31" | "32") {
+        say("### [10] NOTEBOOK (o chassi portátil — v157) ###");
+        say(&format!("── chassis_type: {chassi} ({nome_chassi}) ──"));
+        // as fontes de energia (BAT*/ADP* — carga, estado e o CONSUMO em W:
+        // power_now em µW com a queda honesta current_now × voltage_now)
+        say("── /sys/class/power_supply (carga · estado · consumo) ──");
+        if let Ok(rd) = std::fs::read_dir("/sys/class/power_supply") {
+            let mut fontes: Vec<String> = rd
+                .flatten()
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .collect();
+            fontes.sort();
+            if fontes.is_empty() {
+                say("  (vazio)");
+            }
+            for f in fontes {
+                let base = std::path::Path::new("/sys/class/power_supply").join(&f);
+                let le = |n: &str| -> Option<String> {
+                    std::fs::read_to_string(base.join(n))
+                        .ok()
+                        .map(|s| s.trim().to_string())
+                };
+                let tipo = le("type").unwrap_or_default();
+                match tipo.as_str() {
+                    "Battery" => {
+                        let cap = le("capacity").unwrap_or_else(|| "?".into());
+                        let st = le("status").unwrap_or_else(|| "?".into());
+                        let watts = match le("power_now").and_then(|v| v.parse::<i64>().ok()) {
+                            Some(v) => {
+                                format!("{:.1} W", v.unsigned_abs() as f32 / 1_000_000.0)
+                            }
+                            None => {
+                                match (
+                                    le("current_now").and_then(|v| v.parse::<i64>().ok()),
+                                    le("voltage_now").and_then(|v| v.parse::<i64>().ok()),
+                                ) {
+                                    (Some(i), Some(v)) => format!(
+                                        "{:.1} W",
+                                        i.unsigned_abs() as f32 * v.unsigned_abs() as f32
+                                            / 1_000_000_000_000.0
+                                    ),
+                                    _ => "? W".into(),
+                                }
+                            }
+                        };
+                        say(&format!("  {f} (Battery): {cap}% · {st} · {watts}"));
+                    }
+                    "Mains" => {
+                        let on = le("online").unwrap_or_else(|| "?".into());
+                        say(&format!("  {f} (Mains/ADP): online={on}"));
+                    }
+                    _ => say(&format!("  {f} ({tipo})")),
+                }
+            }
+        }
+        say("");
+        // o modo do sono (deep/s2idle — o default do firmware é o [colchete])
+        say("── /sys/power/mem_sleep (o modo do sono — o default é o [colchete]) ──");
+        match std::fs::read_to_string("/sys/power/mem_sleep") {
+            Ok(v) => say(&format!("  {}", v.trim())),
+            Err(_) => say("  [ausente]"),
+        }
+        say("");
+        // a CPU: o driver + o EPP ativo (amd-pstate-epp E intel_pstate — o
+        // nó é o MESMO energy_performance_preference do perfil pelo cabo)
+        say("── a CPU: driver + energy_performance_preference ativo ──");
+        let drv = std::fs::read_to_string(
+            "/sys/devices/system/cpu/cpu0/cpufreq/scaling_driver",
+        )
+        .map(|s| s.trim().to_string())
+        .unwrap_or_else(|_| "[ausente]".into());
+        let epp = std::fs::read_to_string(
+            "/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference",
+        )
+        .map(|s| s.trim().to_string())
+        .unwrap_or_else(|_| "[ausente]".into());
+        say(&format!("  scaling_driver: {drv} · EPP: {epp}"));
+        say("");
+        // o backlight ATIVO (o nó de maior max_brightness — a mesma lei do
+        // elite-brightness: amdgpu_bl1/intel_backlight, nunca o fantasma)
+        say("── o backlight ativo (o nó de maior max_brightness) ──");
+        let mut melhor: Option<(u64, u64, String)> = None;
+        if let Ok(rd) = std::fs::read_dir("/sys/class/backlight") {
+            for e in rd.flatten() {
+                let base = e.path();
+                let le = |n: &str| -> Option<u64> {
+                    std::fs::read_to_string(base.join(n))
+                        .ok()?
+                        .trim()
+                        .parse()
+                        .ok()
+                };
+                if let (Some(max), Some(cur)) = (le("max_brightness"), le("brightness")) {
+                    if max == 0 {
+                        continue;
+                    }
+                    let troca = match &melhor {
+                        Some((m, _, _)) => max > *m,
+                        None => true,
+                    };
+                    if troca {
+                        melhor =
+                            Some((max, cur, e.file_name().to_string_lossy().to_string()));
+                    }
+                }
+            }
+        }
+        match melhor {
+            Some((max, cur, nome)) => {
+                say(&format!("  {nome}: {cur}/{max} ({}%)", (cur * 100 + max - 1) / max))
+            }
+            None => say("  [nenhum backlight — painel externo?]"),
+        }
+        say("");
+        // o rfkill (Wi-Fi/Bluetooth — o estado do rádio do notebook)
+        say("── rfkill (Wi-Fi/Bluetooth) ──");
+        match colhe(&["rfkill", "list"]) {
             Some(out) => {
                 for l in out.lines() {
                     say(l);
                 }
             }
-            None => say("  [indisponível no contexto (root? snapper?) — nomeado, nunca inventado]"),
+            None => say("  [rfkill indisponível — nomeado, nunca inventado]"),
         }
         say("");
     }
-    // os últimos snapshots no chão (/.snapshots — o subvolume do snapper)
-    say("── /.snapshots (os 12 mais recentes) ──");
-    if let Ok(rd) = std::fs::read_dir("/.snapshots") {
-        let mut ids: Vec<String> = rd
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().to_string())
-            .filter(|n| n.parse::<u32>().is_ok())
-            .collect();
-        ids.sort_by_key(|n| std::cmp::Reverse(n.parse::<u32>().unwrap_or(0)));
-        if ids.is_empty() {
-            say("  (vazio — nenhum snapshot no chão)");
-        }
-        for i in ids.iter().take(12) {
-            // a descrição do snapshot é prova: o XML info.xml carrega o
-            // carimbo e a descrição (pre/post pacman dos hooks snap-pac)
-            let desc = std::fs::read_to_string(format!("/.snapshots/{i}/info.xml"))
-                .ok()
-                .and_then(|x| {
-                    x.lines()
-                        .find(|l| l.contains("<description>"))
-                        .map(|l| l.trim().to_string())
-                })
-                .unwrap_or_else(|| "(sem info.xml)".into());
-            say(&format!("  /{i}: {desc}"));
-        }
-    } else {
-        say("  [/.snapshots ausente — raiz sem o par do snapper]");
-    }
-    say("");
-    // os hooks snap-pac no chão (o par pré/pós-pacman) + as unidades
-    say("── os hooks snap-pac no chão (/usr/share/libalpm/hooks) ──");
-    if let Ok(rd) = std::fs::read_dir("/usr/share/libalpm/hooks") {
-        let mut hooks: Vec<String> = rd
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().to_string())
-            .filter(|n| n.contains("snap-pac"))
-            .collect();
-        hooks.sort();
-        if hooks.is_empty() {
-            say("  (nenhum hook snap-pac — o pacote não vestiu)");
-        }
-        for h in &hooks {
-            say(&format!("  {h}"));
-        }
-    } else {
-        say("  [/usr/share/libalpm/hooks ausente]");
-    }
-    say("");
-    say("── as unidades de snapshot (is-enabled) ──");
-    for u in ["grub-btrfsd.service", "snapper-timeline.timer", "snapper-cleanup.timer"] {
-        let estado = colhe(&["systemctl", "is-enabled", u])
-            .map(|s| s.trim().to_string())
-            .unwrap_or_else(|| "indisponível/unit ausente".into());
-        say(&format!("  {u}: {estado}"));
-    }
-    say("");
 
     say("═ fim do papel forense — a sessão é o juiz, o papel é a testemunha ═");
 

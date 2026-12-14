@@ -4470,7 +4470,7 @@ pkgver=1.0
 #      Wayland, o cliphist aposenta), a normalização óptica da dock, o
 #      áudio JSON/A2DP com nome no OSD e o debloat sem falsos residuais
 #      — 155→156 NO MESMO COMMIT (lei E41).
-pkgrel=156
+pkgrel=157
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
