@@ -4214,7 +4214,20 @@ file_has "v157 migra: o backup .bak-elite-v157" "$POS157" '.bak-elite-v157'
 file_has "v157 migra: a porta juiz-v157 da CI" "$POS157" 'juiz-v157'
 file_has "v157 migra: a dose chama v157_migra_rc no /home de sempre" "$POS157" 'v157_migra_rc /home'
 file_has "v157 migra: o reconfigure da sessão viva" "$POS157" 'o clickfinger do touchpad, as teclas XF86RFKill/XF86Display'
-unset GAME157 POWER157 RC157S LD157 UP157 BR157 POS157 STAGE157X
+# ══ v157 — A CURA DA CI (o Rust sem espelho morre na luz: a run do 4f79101
+#    nomeou 4 réus — o dock gui não compilava, o optics pintava BRANCO, o
+#    juiz engolia &quot; e o clippy negava a divisão guardada) ═══════════
+UI157="crates/craft-dock-rs/src/ui.rs"
+file_has "v157 cura: a binding certa é IconPaintable::for_file (o new_for_file não existe no gtk4 0.11 — o compilador é o juiz)" "$UI157" 'IconPaintable::for_file(&file, px as i32, 1)'
+file_has "v157 cura: o download pelo TextureDownloader com formato EXPLÍCITO (o R8g8b8a8 é pedido por nome, o stride vem junto)" "$UI157" 'dl.set_format(gdk::MemoryFormat::R8g8b8a8)'
+file_has "v157 cura: a Image veste set_paintable (o nome da binding 0.11 — o set_from_paintable não existe)" "$UI157" 'img.set_paintable(Some(&tex))'
+file_hasnt "v157 cura: o Texture::download sem stride e o format() inexistente MORRERAM" "$UI157" 'tex.download(&mut data)'
+file_has "v157 cura: o un-premultiply honesto do optics (px/a já é 0..255 — o *255 de era fazia o pixel opaco nascer BRANCO)" "crates/craft-dock-rs/src/optics.rs" '(px[0] / a).round()'
+file_has "v157 cura: o teste do glifo aponta o pixel DE DENTRO da caixa 80% (a coluna 6 era o squircle)" "crates/craft-dock-rs/src/optics.rs" 'let px = ((20 * 40 + 8) * 4) as usize;'
+file_has "v157 cura: o command do Execute é DESCAPADO no juiz (unescape_value — o &quot; do título vira aspas, o — nunca é binário)" "crates/craft-tools/src/audit.rs" '.unescape_value()'
+file_has "v157 cura: o teste de regressão do título com aspas e travessão no rig do resolve_exec" "crates/craft-tools/src/audit.rs" 'Ajuda — comandos da Elite&quot; -e craft-help'
+file_has "v157 cura: o checked_div da casa (o clippy -D warnings da CI negou a divisão manual guardada)" "crates/elite-daemon/src/game.rs" 'soma.checked_div(n).unwrap_or(100)'
+unset UI157
 
 # a PROVA FUNCIONAL do elite-brightness em rig de papel: dois backlights
 # (o acpi_video0 fantasma de 100 + o amdgpu_bl1 de 255) → o nó VIVO é o de

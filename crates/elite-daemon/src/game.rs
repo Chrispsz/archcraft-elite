@@ -215,7 +215,9 @@ pub fn le_cabo() -> Option<(bool, bool, u8)> {
     if !bateria {
         return Some((false, na_tomada, 0));
     }
-    let pct = if n > 0 { (soma / n).min(100) as u8 } else { 100 };
+    // v157 — o checked_div da casa (o clippy -D warnings da CI é juiz:
+    // a divisão manual guardada por `if n > 0` era o `manual_checked_div`)
+    let pct = soma.checked_div(n).unwrap_or(100).min(100) as u8;
     Some((true, na_tomada, pct))
 }
 

@@ -286,10 +286,14 @@ fn blit_bilinear(
             // pode já estar por baixo)
             let a = px[3].clamp(0.0, 1.0);
             if a > 0.0 {
+                // v157 — O UN-PREMULTIPLY HONESTO: `pm` carrega 0..255
+                // pré-multiplicado (a prova da CI v156 flagrou o `* 255`
+                // de era — todo pixel opaco nascia BRANCO [255,255,255]:
+                // px[c]/a já devolve 0..255, a segunda escala era o crime)
                 let cor = [
-                    (px[0] / a * 255.0).round().clamp(0.0, 255.0) as u8,
-                    (px[1] / a * 255.0).round().clamp(0.0, 255.0) as u8,
-                    (px[2] / a * 255.0).round().clamp(0.0, 255.0) as u8,
+                    (px[0] / a).round().clamp(0.0, 255.0) as u8,
+                    (px[1] / a).round().clamp(0.0, 255.0) as u8,
+                    (px[2] / a).round().clamp(0.0, 255.0) as u8,
                     (a * 255.0).round().clamp(0.0, 255.0) as u8,
                 ];
                 let cx = dx + i;
@@ -434,8 +438,10 @@ mod tests {
         // COR do glifo (o blend "over" respeita os 255 de alfa)
         let h = buffer(40, 40, &[(4, 0, 4, 40, 255), (32, 0, 4, 40, 255), (8, 18, 24, 4, 255)]);
         let out = normalize(&h, 40, 40, 40, &SquircleStyle::tema_da_casa());
-        // a perna esquerda do H (coluna 6, linha central)
-        let px = ((20 * 40 + 6) * 4) as usize;
+        // a perna esquerda do H no CANVAS de destino (o glifo 80% pousa em
+        // dx=7 — a coluna 6 de era era o SQUIRCLE, não o glifo: a prova da
+        // CI flagrou o pixel fora da caixa; 8-9 é o miolo da perna)
+        let px = ((20 * 40 + 8) * 4) as usize;
         assert_eq!(out[px + 3], 255);
         assert_eq!(out[px], 200);
         assert_eq!(out[px + 1], 100);

@@ -769,7 +769,17 @@ fn comandos_execute(texto: &str) -> Vec<String> {
                         if a.key.as_ref() == b"name" {
                             nome = String::from_utf8_lossy(&a.value).into_owned();
                         } else if a.key.as_ref() == b"command" {
-                            comando = String::from_utf8_lossy(&a.value).into_owned();
+                            // v157 — O COMANDO DESCAPADO (a lição da CI: o
+                            // `&quot;` do título "Ajuda — comandos da Elite"
+                            // ficava LITERAL no tokenizador — o shlex via
+                            // `&quot;Ajuda` como UM token e o pedaço `—` do
+                            // título virava RÉU como se fosse binário; o
+                            // valor do atributo é ENTIDADE XML e o juiz
+                            // julga o COMANDO de verdade, aspas restauradas)
+                            comando = a
+                                .unescape_value()
+                                .map(|v| v.into_owned())
+                                .unwrap_or_else(|_| String::from_utf8_lossy(&a.value).into_owned());
                         }
                     }
                     if nome == "Execute" {
@@ -1443,6 +1453,17 @@ mod tests {
         let (total, reus) = resolve_exec(&menu, &rc, &bin, &pkgf, &buildf);
         assert_eq!(total, 6);
         assert!(reus.is_empty(), "réus inesperados: {reus:?}");
+        // v157 — O TÍTULO COM ASPAS E TRAVESSÃO (a regressão da CI: o
+        // `&quot;` descapado vira UM token do shlex — o `—` do título
+        // NUNCA é binário e o alvo do -e resolve)
+        std::fs::write(
+            &menu,
+            "<menu><item label=\"Ajuda\"><action name=\"Execute\" command=\"foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help\" /></item>             <item label=\"Atualizar\"><action name=\"Execute\" command=\"foot -T &quot;Atualizar o sistema&quot; -e craft-update\" /></item></menu>",
+        )
+        .unwrap();
+        let (total, reus) = resolve_exec(&menu, &rc, &bin, &pkgf, &buildf);
+        assert_eq!(total, 4, "os DOIS itens com título aspas contam (+ os 2 do rc)");
+        assert!(reus.is_empty(), "o título com &quot; e — não gera réu: {reus:?}");
         // binário inexistente é réu:
         std::fs::write(
             &menu,

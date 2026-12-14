@@ -129,7 +129,7 @@ fn fator_escala() -> i32 {
 /// no set_from_file de era — nunca um botão sem cara).
 fn carregar_rgba_escalado(path: &Path, px: u32) -> Option<(Vec<u8>, u32, u32)> {
     let file = gtk::gio::File::for_path(path);
-    let paintable = gtk::IconPaintable::new_for_file(&file, px as i32, 1);
+    let paintable = gtk::IconPaintable::for_file(&file, px as i32, 1);
     let mut snap = gtk::Snapshot::new();
     paintable.snapshot(&mut snap, px as f64, px as f64);
     let node = snap.to_node()?;
@@ -140,19 +140,24 @@ fn carregar_rgba_escalado(path: &Path, px: u32) -> Option<(Vec<u8>, u32, u32)> {
     if w == 0 || h == 0 {
         return None;
     }
-    let mut data = vec![0u8; (w * h * 4) as usize];
-    tex.download(&mut data);
-    match tex.format() {
-        gdk::MemoryFormat::R8g8b8a8 => Some((data, w, h)),
-        gdk::MemoryFormat::B8g8r8a8 => {
-            // o GSK costuma entregar BGRA — a casa fala RGBA reto
-            for pixel in data.chunks_exact_mut(4) {
-                pixel.swap(0, 2);
-            }
-            Some((data, w, h))
-        }
-        _ => None,
+    // v157 — O DOWNLOAD PELO TextureDownloader COM FORMATO EXPLÍCITO (a
+    // lição da CI: o `Texture::download` de era não dizia EM QUAL formato
+    // os bytes vinham — o R8g8b8a8 AQUI é pedido por nome e o stride vem
+    // junto; o funil optics fala RGBA reto de verdade)
+    let mut dl = gdk::TextureDownloader::new(&tex);
+    dl.set_format(gdk::MemoryFormat::R8g8b8a8);
+    let (bytes, stride) = dl.download_bytes();
+    if stride < (w as usize) * 4 || bytes.len() < (h as usize) * stride {
+        return None;
     }
+    let mut data = vec![0u8; (w * h * 4) as usize];
+    let linha = (w as usize) * 4;
+    for y in 0..h as usize {
+        let so = y * stride;
+        let de = y * linha;
+        data[de..de + linha].copy_from_slice(&bytes[so..so + linha]);
+    }
+    Some((data, w, h))
 }
 
 /// v156 (Commit 4) — A NORMALIZAÇÃO ÓPTICA NO BOTÃO: todo `set_from_file`
@@ -176,7 +181,7 @@ fn set_icon_file(img: &gtk::Image, path: &Path) {
             &bytes,
             stride,
         );
-        img.set_from_paintable(Some(&tex));
+        img.set_paintable(Some(&tex));
         img.set_pixel_size(ICON_SIZE);
         return;
     }
