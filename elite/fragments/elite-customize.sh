@@ -1092,3 +1092,73 @@ if [ -f /etc/default/grub ] \
         echo "E27: GRUB_DISABLE_OS_PROBER=false cravado no /etc/default/grub do live (o dual-boot nasce visível — F16)"
     fi
 fi
+
+## [E42] v157 (1.0-157) — O CALAMARES INTELIGENTE DA CASA (a ISO é universal,
+##       o ALVO veste só o que a máquina É — o elite-install-stage decide):
+##       a) btrfs segue o default (E5f) COM O LAYOUT NOMEADO da casa: @ (raiz),
+##          @home, @log, @pkg e @snapshots — o snapper + grub-btrfsd do
+##          primeiro boot (E136) moram no @snapshots; o ext4 segue como
+##          opção limpa no seletor (quem escolhe ext4 NÃO recebe pilha de
+##          snapshot nem entrada morta — o stage faz a ceifa pelo findmnt).
+##          O bloco btrfsSubvolumes de era do pacote (se existir) é
+##          SUBSTITUÍDO, nunca duplicado (YAML: duas chaves de topo = a
+##          última cala a primeira).
+##       b) idioma pt_BR.UTF-8 é o de fábrica (E31 — o locale.conf do live
+##          PRÉ-SELECIONA o módulo locale) e o TECLADO ABNT2 é o default:
+##          o módulo keyboard do Calamares pré-seleciona pelo layout que o
+##          localed/X11 do LIVE reporta (Config::detectCurrentKeyboardLayout
+##          → X11Layout do 00-keyboard.conf) — o live nasce br; o KEYMAP do
+##          vconsole do live (overlay: airootfs/etc/vconsole.conf) veste o
+##          tty. O SELETOR INTERATIVO segue intacto: quem tem outro teclado
+##          escolhe na tela e o módulo reescreve os dois arquivos no alvo.
+CC="${CC:-/etc/calamares}"
+if [[ -f "$CC/modules/partition.conf" ]]; then
+    if grep -q '^btrfsSubvolumes:' "$CC/modules/partition.conf"; then
+        # o bloco de era (da chave até a próxima chave de topo) sai inteiro
+        awk '/^btrfsSubvolumes:/{skip=1; next} skip && /^[A-Za-z]/{skip=0} !skip' \
+            "$CC/modules/partition.conf" > "$CC/modules/partition.conf.e42" \
+            && cat "$CC/modules/partition.conf.e42" > "$CC/modules/partition.conf" \
+            && rm -f "$CC/modules/partition.conf.e42"
+        echo "E42: bloco btrfsSubvolumes de era substituído pelo layout nomeado da casa"
+    fi
+    if ! grep -q '^btrfsSubvolumes:' "$CC/modules/partition.conf"; then
+        cat >> "$CC/modules/partition.conf" <<'EOSV'
+
+# ELITE E42 (v157): o layout btrfs nomeado da casa — @ (raiz), @home, @log,
+# @pkg e @snapshots (o snapper + grub-btrfsd do primeiro boot moram no
+# @snapshots; o snap-pac fecha o par pré/pós-pacman).
+btrfsSubvolumes:
+    - mountPoint: /
+      subvolume: "@"
+    - mountPoint: /home
+      subvolume: "@home"
+    - mountPoint: /var/log
+      subvolume: "@log"
+    - mountPoint: /var/cache/pacman/pkg
+      subvolume: "@pkg"
+    - mountPoint: /.snapshots
+      subvolume: "@snapshots"
+EOSV
+        echo "E42: layout btrfs @ @home @log @pkg @snapshots no partition.conf (o Calamares cria os subvolumes)"
+    fi
+fi
+# o teclado ABNT2 do LIVE (a pré-seleção do módulo keyboard passa pelo
+# localed → X11Layout deste arquivo; o módulo reescreve no alvo pela escolha)
+if [[ ! -f /etc/X11/xorg.conf.d/00-keyboard.conf ]]; then
+    mkdir -p /etc/X11/xorg.conf.d
+    cat > /etc/X11/xorg.conf.d/00-keyboard.conf <<'EOKB'
+# ELITE E42 (v157) — o teclado ABNT2 é o default do LIVE e a PRÉ-SELEÇÃO do
+# Calamares (o módulo keyboard reescreve este arquivo no alvo pela escolha
+# interativa — o seletor segue intacto).
+Section "InputClass"
+    Identifier "system-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "br"
+    Option "XkbModel" "abnt2"
+EndSection
+EOKB
+    echo "E42: 00-keyboard.conf do live nasce br/abnt2 (a pré-seleção do Calamares)"
+elif grep -q 'XkbLayout" "us"' /etc/X11/xorg.conf.d/00-keyboard.conf; then
+    sed -i 's|XkbLayout" "us"|XkbLayout" "br"|' /etc/X11/xorg.conf.d/00-keyboard.conf
+    echo "E42: 00-keyboard.conf do live veste br (era us)"
+fi

@@ -4091,5 +4091,49 @@ else
     t_fail "F35 regra #2: zero launcher aposentado" "$(head -8 "$WORK/launcher-morto-f35.txt")"
 fi
 
+# ══ v157 (E42) — O CALAMARES INTELIGENTE: btrfs @ layout, ABNT2, chassi ════
+CUSTV157="elite/fragments/elite-customize.sh"
+STAGE157="$AIROOTFS/usr/local/bin/elite-install-stage"
+file_has "v157 customize: o layout btrfs nomeado da casa nasce no partition.conf (E42)" "$CUSTV157" 'btrfsSubvolumes:'
+for _v157_sv in '@' '@home' '@log' '@pkg' '@snapshots'; do
+    file_has "v157 Calamares: o subvolume $_v157_sv no partition.conf do customize (E42)" "$CUSTV157" "subvolume: \"$_v157_sv\""
+done
+file_has "v157 Calamares: o @snapshots é montado em /.snapshots (o endereço do snapper/grub-btrfsd)" "$CUSTV157" 'mountPoint: /.snapshots'
+file_has "v157 Calamares: o bloco btrfsSubvolumes de era é SUBSTITUÍDO, nunca duplicado (duas chaves de topo = a última cala a primeira)" "$CUSTV157" '/^btrfsSubvolumes:/{skip=1; next}'
+file_has "v157 Calamares: o ext4 segue como opção (o default muda no E5f, o seletor nunca é removido)" "$CUSTV157" 'defaultFileSystemType:  "btrfs"'
+file_line_exact "v157 teclado: o vconsole do live é ABNT2 (KEYMAP=br-abnt2 — o tty do live e a base do keyboard)" "$AIROOTFS/etc/vconsole.conf" 'KEYMAP=br-abnt2'
+file_hasnt "v157 teclado: o vconsole NUNCA força NumLock (o estado da tecla é do hardware/dono)" "$AIROOTFS/etc/vconsole.conf" 'numlock'
+file_has "v157 teclado: o 00-keyboard.conf do live nasce br/abnt2 (a pré-seleção do módulo keyboard do Calamares passa pelo localed)" "$CUSTV157" 'Option "XkbLayout" "br"'
+file_has "v157 teclado: o seletor interativo segue intacto (o módulo reescreve o arquivo no alvo pela escolha)" "$CUSTV157" 'o módulo keyboard reescreve este arquivo no alvo'
+file_line_exact "v157 idioma: o live de fábrica é pt_BR.UTF-8 (E31 — a pré-seleção do módulo locale)" "$AIROOTFS/etc/locale.conf" 'LANG=pt_BR.UTF-8'
+file_has "v157 stage: o FILESYSTEM do alvo decide a pilha de snapshot (findmnt na raiz)" "$STAGE157" 'findmnt -no FSTYPE "$ROOT"'
+file_has "v157 stage: btrfs mantém snapper + snap-pac + grub-btrfs + btrfs-assistant (--needed, idempotente)" "$STAGE157" 'pacman -S --needed --noconfirm snapper snap-pac grub-btrfs btrfs-assistant'
+file_has "v157 stage: ext4/xfs REMOVE grub-btrfs + snap-pac do alvo (rollback é lei do btrfs)" "$STAGE157" 'pacman -Rns --noconfirm grub-btrfs snap-pac'
+file_has "v157 stage: as units de snapshot nascem desligadas no alvo sem btrfs" "$STAGE157" 'grub-btrfsd.service snapper-timeline.timer snapper-cleanup.timer'
+file_has "v157 stage: a entrada morta 'Snapshots' SAI do menu do labwc no alvo sem btrfs" "$STAGE157" '/<item label="Snapshots">'
+file_has "v157 stage: a remoção do pacman recusada FICA com voz (o juiz dos dependentes é o pacman)" "$STAGE157" 'dependentes vivos do pacman'
+file_has "v157 stage: o elite-chassi decide o par do notebook (brightnessctl + upower + alsa-ucm-conf)" "$STAGE157" 'pacman -S --needed --noconfirm brightnessctl upower alsa-ucm-conf'
+file_has "v157 stage: o desktop perde o par do notebook (upower + alsa-ucm-conf saem do alvo)" "$STAGE157" 'pacman -Rns --noconfirm upower alsa-ucm-conf'
+file_has "v157 stage: o chassi é o juiz de sempre (BAT*/DMI — nunca hardcode de máquina)" "$STAGE157" 'elite-chassi >/dev/null 2>&1'
+file_line_exact "v157 packages: o upower viaja na ISO (a política de bateria do notebook)" "$PKG" 'upower'
+file_line_exact "v157 packages: o alsa-ucm-conf viaja na ISO (o UCM dos codecs de notebook)" "$PKG" 'alsa-ucm-conf'
+file_has "v157 rtw89: o knob ASPM L1/L1ss do módulo (RTL8852BE/BS em Ryzen)" "$STAGE157" 'options rtw89_pci disable_aspm_l1=y disable_aspm_l1ss=y'
+file_has "v157 rtw89: a detecção é pelo PCI vendor/device (10ec:b852 e família) + lsmod de queda" "$STAGE157" 'lspci -nn'
+file_has "v157 rtw89: o modprobe.d nasce em /etc/modprobe.d/99-elite-rtw89.conf do alvo" "$STAGE157" '99-elite-rtw89.conf'
+file_hasnt "v157 PROIBIDO: intel_idle.max_cstate=0 nunca entra no stage (knob de pânico)" "$STAGE157" 'intel_idle.max_cstate'
+file_hasnt "v157 PROIBIDO: processor.max_cstate=0 nunca entra no stage (knob de pânico)" "$STAGE157" 'processor.max_cstate'
+file_hasnt "v157 PROIBIDO: firmware-sof-signed desnecessário nunca entra no stage" "$STAGE157" 'firmware-sof-signed'
+file_has "v157 grub 16:10: o GFXMODE 1920x1200x32 na frente do 1080p e do auto (F35 — o painel do VAIO FE16)" "$STAGE157" 'GRUB_GFXMODE=1920x1200x32,1920x1080x32,auto'
+# a prova funcional do awk do E42: o bloco de era sai INTEIRO e as outras chaves ficam
+_v157_pc="$WORK/partition-e42.conf"
+printf '%s\n' 'mountPoint: /' 'defaultFileSystemType:  "btrfs"' 'btrfsSubvolumes:' '    - mountPoint: /' '      subvolume: "@"' '    - mountPoint: /home' '      subvolume: "@home"' 'btrfsSubvolumesOptions: {}' 'defaultPartitionTableType: [ "gpt", "msdos" ]' > "$_v157_pc"
+awk '/^btrfsSubvolumes:/{skip=1; next} skip && /^[A-Za-z]/{skip=0} !skip' "$_v157_pc" > "$_v157_pc.out"
+if ! grep -q 'subvolume:' "$_v157_pc.out" && grep -q '^btrfsSubvolumesOptions: {}' "$_v157_pc.out" && grep -q '^defaultPartitionTableType:' "$_v157_pc.out" && grep -q '^defaultFileSystemType:' "$_v157_pc.out"; then
+    t_ok "v157 E42: o awk substitui o bloco btrfsSubvolumes de era INTEIRO e preserva as outras chaves do partition.conf"
+else
+    t_fail "v157 E42: o awk do partition.conf" "$(cat "$_v157_pc.out" | tr '\n' '|')"
+fi
+unset _v157_pc _v157_sv CUSTV157 STAGE157
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

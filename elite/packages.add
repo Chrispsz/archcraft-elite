@@ -273,6 +273,17 @@ grim
 slurp
 playerctl
 brightnessctl
+## v157 (E42) — O PAR DO NOTEBOOK VIAJA NA ISO, VESTE SÓ NO CHASSI PORTÁTIL:
+## o install-stage instala brightnessctl + upower + alsa-ucm-conf NO ALVO
+## apenas onde o elite-chassi diz notebook (BAT* ou DMI {8,9,10,11,14,31,32});
+## no desktop o par upower/alsa-ucmconf SAI do alvo (o brightnessctl é
+## depends= do elite-system e segue universal — a tecla de brilho no
+## desktop é no-op sem backlight). A ISO é universal; o alvo é do hardware.
+## O upower é a política de bateria (Low/Critical/Action → drop-in
+## 50-elite-laptop da casa); o alsa-ucm-conf é o UCM dos codecs de
+## notebook (o Conexant SN6180 do VAIO FE16 ganha os perfis de áudio).
+upower
+alsa-ucm-conf
 # E137 — O PAR X DO GPARTED: o root vestido pelo pkexec precisa do COOKIE
 # do usuário para falar com o XWayland (xorg-xauth extrai o cookie de
 # emergência; o xorg-xhost abre o cinto +SI:localuser:root — sem eles o
