@@ -814,6 +814,95 @@ v157_migra_rc() {
     unset _v157_raiz _v157_juiz _v157_h1 _v157_rc _v157_uid1
 }
 
+# ── v158 (1.0-158 · E44) — A DEDUPLICAÇÃO DO TOUCHPAD NO rc.xml VIVO (a
+#      bancada real na 1.0-157 fotografou o réu: um rc.xml de rig pode
+#      carregar DOIS blocos <device category="touchpad"> — o NOVO da
+#      v157 com <clickMethod>clickfinger</clickMethod> e o LEGADO da F35
+#      sem clickMethod; o labwc funde os libinput na ordem e o bloco
+#      legado de baixo pode vencer chaves conflitantes, além de ser
+#      ruído de papel). O juízo: o bloco com clickMethod é o DONO (o
+#      primeiro que o veste); TODO outro bloco touchpad SAI — preservando
+#      UM único <device category="touchpad"> com clickfinger. A guarda
+#      é grep-gated (um bloco só = nada a fazer), o juiz do XML ANTES do
+#      papel, backup único ao lado (.bak-elite-v158), escrita ATÔMICA e
+#      reconfigure na sessão viva — a gramática de sempre.
+v158_dedup_touchpad() {
+    _v158_raiz="${1:-/home}"
+    _v158_juiz="${2:-}"
+    for _v158_h1 in "$_v158_raiz"/*; do
+        [ -d "$_v158_h1" ] || continue
+        _v158_rc="$_v158_h1/.config/labwc/rc.xml"
+        [ -f "$_v158_rc" ] || continue
+        if [ -z "$_v158_juiz" ]; then
+            _v158_uid1="$(stat -c %u "$_v158_h1" 2>/dev/null || echo 0)"
+            case "$_v158_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v158_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v158_rc" || continue
+        # o portão: DOIS ou mais blocos touchpad E ao menos UM com clickMethod
+        _v158_n="$(grep -c '<device category="touchpad">' "$_v158_rc" 2>/dev/null || echo 0)"
+        [ "$_v158_n" -ge 2 ] || continue
+        grep -q '<clickMethod>' "$_v158_rc" 2>/dev/null || continue
+        _v158_tmp="$(mktemp "${_v158_rc%/*}/.elite-v158.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v158_tmp" ]; then
+            tlog "v158: rc.xml do uid ${_v158_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # o awk guarda os blocos em memória, escolhe o DONO (o primeiro
+        # com clickMethod) e imprime tudo MENOS os blocos legados
+        if awk '
+            {
+                linha[NR] = $0
+                if ($0 ~ /<device category="touchpad">/) { ini = NR; dentro = 1; temcm = 0 }
+                if (dentro && $0 ~ /<clickMethod>/) temcm = 1
+                if (dentro && $0 ~ /<\/device>/) {
+                    dentro = 0; nb++; bini[nb] = ini; bfim[nb] = NR; bcm[nb] = temcm
+                }
+            }
+            END {
+                dono = 0
+                for (i = 1; i <= nb; i++) if (bcm[i]) { dono = i; break }
+                if (!dono) exit 0
+                for (i = 1; i <= nb; i++) {
+                    if (i == dono) continue
+                    for (j = bini[i]; j <= bfim[i]; j++) apaga[j] = 1
+                    # o comentário de era colado acima do bloco legado morre junto
+                    if (linha[bini[i]-1] ~ /^[ \t]*<!--/ && linha[bini[i]-1] ~ /[Tt]ouchpad/) apaga[bini[i]-1] = 1
+                }
+                for (k = 1; k <= NR; k++) if (!apaga[k]) print linha[k]
+            }
+        ' "$_v158_rc" >"$_v158_tmp" 2>/dev/null && [ -s "$_v158_tmp" ]; then
+            _v158_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v158_tmp" >/dev/null 2>&1 || _v158_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v158_tmp" >/dev/null 2>&1 || _v158_ok=0
+            fi
+            if [ "$_v158_ok" = 1 ]; then
+                _v158_bak="${_v158_rc}.bak-elite-v158"
+                [ -f "$_v158_bak" ] || cp -p "$_v158_rc" "$_v158_bak" 2>/dev/null || true
+                _v158_vestiu=0
+                chown --reference="$_v158_rc" "$_v158_tmp" 2>/dev/null \
+                    && chmod --reference="$_v158_rc" "$_v158_tmp" 2>/dev/null \
+                    && sync -f "$_v158_tmp" 2>/dev/null \
+                    && mv -f "$_v158_tmp" "$_v158_rc" 2>/dev/null \
+                    && _v158_vestiu=1
+                if [ "$_v158_vestiu" = 1 ]; then
+                    tlog "v158: rc.xml do uid ${_v158_uid1:-juiz} DEDUPLICADO ($((_v158_n - 1)) bloco(s) touchpad legado(s) removido(s) — UM único device com clickfinger; backup em rc.xml.bak-elite-v158)"
+                    [ -n "$_v158_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "v158: rc.xml do uid ${_v158_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            else
+                tlog "v158: rc.xml do uid ${_v158_uid1:-juiz} — o papel deduplicado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_v158_tmp" ] && rm -f "$_v158_tmp" 2>/dev/null || true
+        unset _v158_n _v158_ok _v158_vestiu _v158_bak _v158_tmp
+    done
+    unset _v158_raiz _v158_juiz _v158_h1 _v158_rc _v158_uid1
+}
+
 # ── v156 (1.0-156) — A CEIFA DO CLIPHIST NOS RIGS VIVOS (o fechamento da
 #      v156 aposenta o historiador de clipboard INTEIRO: o W-v do rc.xml
 #      caiu no f34_migra_rc acima, o verbo do elite-select morreu, o
@@ -1529,6 +1618,11 @@ fi
 if [ "${1:-}" = "juiz-v157" ]; then
     v157_migra_rc "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v157: concluído (o renovo do rc.xml do notebook correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+if [ "${1:-}" = "juiz-v158" ]; then
+    v158_dedup_touchpad "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v158: concluído (a deduplicação do touchpad correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 if [ "${1:-}" = "juiz-v157l" ]; then
@@ -5435,6 +5529,7 @@ f34_migra_rc /home
 f34_cinto_logind
 f35_migra_rc /home
 v157_migra_rc /home
+v158_dedup_touchpad /home
 v157_laptop
 v156_ceifa_cliphist /home
 v156_migra_menu /home

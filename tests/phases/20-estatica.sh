@@ -631,6 +631,25 @@ file_has "build v158: o override do gearlever volta ao PACOTE (o molde gl_instal
 file_has "build v158: o cp do gearlever desktop volta ao staging do pacote" ".ci/build.sh" 'files/usr/local/share/applications/it.mijorus.gearlever.desktop'
 file_has "lojas v156: o override GSK do gearlever no post-upgrade SEGUE morto (a cura do render mora no .desktop da casa — nada de dois donos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar'
 file_hasnt "lojas v156: o override GSK de era não renasce no post-upgrade (a cura mora no Exec do .desktop)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'flatpak override --system --env=GSK_RENDERER=gl it.mijorus.gearlever'
+# v158 (E44) — A DEDUPLICAÇÃO DO TOUCHPAD NO rc.xml VIVO (a bancada real
+# fotografou o duplo <device category="touchpad">: o da v157 com
+# clickfinger + o legado da F35 sem — o legado sai, UM fica)
+file_has "posup v158: a deduplicação do touchpad mora no post-upgrade (o bloco legado duplicado morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v158_dedup_touchpad()'
+file_has "posup v158: o portão da dedup exige DOIS blocos (um bloco só = intocado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_v158_n="$(grep -c '<device category="touchpad">' '"$_v158_rc"'" 2>/dev/null || echo 0)"'
+file_has "posup v158: o DONO é o bloco com clickMethod (o primeiro que veste fica)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for (i = 1; i <= nb; i++) if (bcm[i]) { dono = i; break }'
+file_has "posup v158: o backup da dedup é o .bak-elite-v158 (o único ao lado do rc.xml)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-v158'
+file_has "posup v158: a dedup corre na dose de produção (depois do renovo v157 — a ordem importa)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v158_dedup_touchpad /home'
+file_has "posup v158: a porta juiz-v158 existe (a CI pericia o papel em rig de mentira)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v158'
+file_has "rig v158: o rig da dedup mora na fase 45 (dois blocos em carne + idempotência)" "tests/phases/45-rig-home.sh" 'juiz-v158'
+# v158 — O SKEL menu.xml É O V3 DO CRAFT-RICE (as contas novas do Calamares
+# herdam /etc/skel: a fonte casa com a pele-mestra do pacote POR CONSTRUÇÃO
+# — o cp do build é a lei; as referências v1.7 de era são PROIBIDAS)
+file_has "skel v158: o menu.xml do skel é o v3 do craft-rice (a pele-mestra das contas novas)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'PERFIL ELITE (v3)'
+file_hasnt "skel v158: a gaveta v1.7 craft-drawer NÃO mora no menu do skel (a gaveta da casa é o craft-apps)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'craft-drawer'
+file_hasnt "skel v158: o seletor v1.7 craft-pin-pick NÃO mora no menu do skel" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'craft-pin-pick'
+file_hasnt "skel v158: o craft-power v1.7 NÃO mora no menu do skel (a energia é o elite-select)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'craft-power'
+file_hasnt "skel v158: o thunar de era NÃO mora no menu do skel (os programas vivem na gaveta — E107)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'thunar'
+file_has "build v158: o pacote copia o menu do SKEL (a fonte única — skel e pelle-mestra casam por construção)" ".ci/build.sh" 'cp -p /work/elite/airootfs/etc/skel/.config/labwc/menu.xml'
 file_has "loja v156: o override da Loja de Aplicativos veste o nome da casa (o cachyos-packageinstaller lê-se como Loja na gaveta/dock)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Name=Loja de Aplicativos'
 file_has "loja v158: o ícone da Loja resolve de VERDADE (a captura real fotografou o fantasma em branco — o nome do pacote não existe no chão; o glifo freedesktop do Papirus entra)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=system-software-install'
 file_hasnt "loja v158: o pedido do ícone fantasma MORREU (o pacote upstream não entrega ícone com o próprio nome)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=cachyos-packageinstaller'

@@ -1541,6 +1541,101 @@ cmp -s "$RIG157/rc-antes.txt" "$RC157" \
 unset RIG157 RC157
 
 # ══════════════════════════════════════════════════════════════════════════
+# v158 (E44) — A DEDUPLICAÇÃO DO TOUCHPAD EM CARNE (a porta `juiz-v158`):
+# um rc.xml com DOIS blocos <device category="touchpad"> (o da v157 com
+# clickfinger + o legado da F35 sem clickMethod, com o comentário de era
+# colado acima) perde o legado — UM único device com clickfinger fica;
+# o backup .bak-elite-v158 nasce; o papel final parseia; a segunda
+# passada é no-op BYTE a BYTE.
+# ══════════════════════════════════════════════════════════════════════════
+RIG158="$WORK/rig-v158"
+rm -rf "$RIG158"; mkdir -p "$RIG158/home/dono/.config/labwc"
+cat >"$RIG158/home/dono/.config/labwc/rc.xml" <<'RC158DUP'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <libinput>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <naturalScroll>yes</naturalScroll>
+      <clickMethod>clickfinger</clickMethod>
+      <disableWhileTyping>yes</disableWhileTyping>
+    </device>
+    <!-- F35 de era — o touchpad do rig antigo -->
+    <device category="touchpad">
+      <tap>yes</tap>
+      <naturalScroll>yes</naturalScroll>
+      <disableWhileTyping>yes</disableWhileTyping>
+    </device>
+    <device category="mouse">
+      <naturalScroll>no</naturalScroll>
+    </device>
+  </libinput>
+  <keyboard>
+    <keybind key="W-a">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
+  </keyboard>
+</labwc_config>
+RC158DUP
+RC158="$RIG158/home/dono/.config/labwc/rc.xml"
+v158_dedup_rig() { # v158_dedup_rig <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG158/home"             ELITE_JUIZ_LOCK="$RIG/posup158.lock" ELITE_JUIZ_LOG="$1"             bash "$POSUP" juiz-v158 >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG158/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup158.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v158 >/dev/null 2>&1
+    fi
+}
+v158_dedup_rig "$RIG/posup158.log"
+if [ "$(grep -c '<device category="touchpad">' "$RC158" 2>/dev/null)" = 1 ] \
+   && grep -qF '<clickMethod>clickfinger</clickMethod>' "$RC158" 2>/dev/null \
+   && grep -qF '<device category="mouse">' "$RC158" 2>/dev/null; then
+    t_ok "rig v158: o bloco touchpad LEGADO sai e o do clickfinger fica — UM só, e o mouse do dono intocado"
+else
+    t_fail "rig v158: a deduplicação do touchpad" "$(grep -n 'device category' "$RC158")"
+fi
+if ! grep -q 'F35 de era' "$RC158" 2>/dev/null; then
+    t_ok "rig v158: o comentário de era colado ao bloco legado morre junto (zero ruído de papel)"
+else
+    t_fail "rig v158: o comentário do bloco legado" "$(grep -n 'F35 de era' "$RC158")"
+fi
+file_exists "rig v158: o backup .bak-elite-v158 nasce ao lado do rc.xml" "$RC158.bak-elite-v158"
+if [ "$tem_juiz" = 1 ] && "$JUIZDIR/craft-audit" xml "$RC158" >/dev/null 2>&1; then
+    t_ok "rig v158: o rc.xml deduplicado parseia pelo juiz de casa"
+elif [ "$tem_juiz" = 1 ]; then
+    t_fail "rig v158: o rc.xml deduplicado NÃO parseia" "$("$JUIZDIR/craft-audit" xml "$RC158" 2>&1 | head -3)"
+else
+    t_skip "rig v158: o parser de verdade no rc.xml deduplicado" "craft-audit ausente (cargo fora — juízo do CI)"
+fi
+cp -p "$RC158" "$RIG158/rc-antes.txt"
+v158_dedup_rig "$RIG/posup158b.log"
+cmp -s "$RIG158/rc-antes.txt" "$RC158" \
+    && t_ok "rig v158: a segunda passada é NO-OP byte a byte (um bloco = nada a fazer)" \
+    || t_fail "rig v158: a idempotência da dedup" "o rc.xml mudou na segunda passada"
+# o NUNCA: um rc.xml de UM bloco só (o caso comum) nunca é tocado
+RIG158U="$WORK/rig-v158-unico"
+rm -rf "$RIG158U"; mkdir -p "$RIG158U/home/dono/.config/labwc"
+printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<labwc_config>' '  <libinput>' '    <device category="touchpad">' '      <clickMethod>clickfinger</clickMethod>' '    </device>' '  </libinput>' '</labwc_config>' >"$RIG158U/home/dono/.config/labwc/rc.xml"
+RC158U="$RIG158U/home/dono/.config/labwc/rc.xml"
+cp -p "$RC158U" "$RIG158U/rc-antes.txt"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG158U/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup158u.lock" ELITE_JUIZ_LOG="$RIG/posup158u.log" \
+        bash "$POSUP" juiz-v158 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG158U/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup158u.lock" ELITE_JUIZ_LOG="$RIG/posup158u.log" \
+        bash "$POSUP" juiz-v158 >/dev/null 2>&1
+fi
+cmp -s "$RIG158U/rc-antes.txt" "$RC158U" \
+    && t_ok "rig v158: um rc.xml de UM bloco touchpad é intocado (a guarda grep-gated de verdade)" \
+    || t_fail "rig v158: o rc.xml de um bloco foi tocado" "a dedup mexeu onde não devia"
+unset RIG158 RC158 RIG158U RC158U
+
+# ══════════════════════════════════════════════════════════════════════════
 # v157 (E43) — O CINTO DO NOTEBOOK EM CARNE (a porta `juiz-v157l` com o
 # ELITE_SYSROOT de papel): no chassi portátil (DMI 10) os mestres da
 # tampa S3 (logind) e da bateria crítica (UPower) vestem o /etc; no
