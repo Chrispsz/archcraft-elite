@@ -2274,6 +2274,25 @@ if command -v flatpak >/dev/null 2>&1; then
     flatpak uninstall --system --noninteractive --unused >/dev/null 2>&1 || true
 fi
 
+# ── 7c. v158 (1.0-158) — O MODO DO /etc/bluetooth (a bancada real na
+#      1.0-157 fotografou o aviso do systemd a cada boot: o
+#      bluetooth.service veste ConfigurationDirectoryMode=755 e o
+#      diretório vivo do rig podia vestir outro modo — o journal
+#      reclama do desacordo. A lei: 0755 root:root SEMPRE. O tmpfiles
+#      elite-bluetooth.conf (no pacote) veste no boot; AQUI o rig vivo
+#      converge NA HORA — idempotente de sempre (modo certo = silêncio).
+if [ -d /etc/bluetooth ]; then
+    _bt158_mode="$(stat -c %a /etc/bluetooth 2>/dev/null || true)"
+    if [ "$_bt158_mode" != "755" ]; then
+        if chmod 0755 /etc/bluetooth 2>/dev/null; then
+            tlog "v158: /etc/bluetooth vestiu o modo 0755 (o aviso ConfigurationDirectoryMode do systemd morre no próximo boot)"
+        else
+            tlog "v158: o chmod do /etc/bluetooth falhou (a próxima dose re-tenta — best-effort)"
+        fi
+    fi
+    unset _bt158_mode
+fi
+
 # ── 7b. F24 → v158 (1.0-158) — O BLOCO DO GEAR LEVER SEGUE MORTO, O APP ──
 #      NÃO (a v156 aposentou o app flatpak INTEIRO e o override
 #      GSK_RENDERER=gl da F24/F26 morreu como código sobre flatpak

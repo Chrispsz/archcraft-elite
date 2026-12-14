@@ -845,6 +845,11 @@ cp -p /work/elite/airootfs/etc/udev/rules.d/99-elite-touchpad.rules \
       /tmp/elite-src/elite-system/files/etc/udev/rules.d/99-elite-touchpad.rules
 cp -p /work/elite/airootfs/etc/tmpfiles.d/elite-mglru.conf \
       /tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-mglru.conf
+# v158 (1.0-158) — O TMPFILES DO /etc/bluetooth no pacote (o aviso
+# 'ConfigurationDirectoryMode: 755' do systemd morre: o z ajusta o modo
+# do diretório no boot, ANTES do bluetooth.service)
+cp -p /work/elite/airootfs/etc/tmpfiles.d/elite-bluetooth.conf \
+      /tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-bluetooth.conf
 cp -p /work/elite/airootfs/etc/systemd/system/scx_loader.service.d/elite.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/scx_loader.service.d/elite.conf
 # F26 (WP-6) — O OVERRIDE DO WAIT-ONLINE no pacote (o par --any dos
@@ -1267,8 +1272,9 @@ ${unames_user}
     install -m644 "${startdir}/files/etc/modules-load.d/elite-ntsync.conf" "${pkgdir}/etc/modules-load.d/elite-ntsync.conf"
     install -m644 "${startdir}/files/etc/modules-load.d/elite-sensors.conf" "${pkgdir}/etc/modules-load.d/elite-sensors.conf"
     install -d "${pkgdir}/etc/tmpfiles.d"
-    install -m644 "${startdir}/files/etc/tmpfiles.d/elite-mglru.conf" "${pkgdir}/etc/tmpfiles.d/elite-mglru.conf"'$'\n'
-    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-power.rules /etc/udev/rules.d/99-elite-touchpad.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf; do
+    install -m644 "${startdir}/files/etc/tmpfiles.d/elite-mglru.conf" "${pkgdir}/etc/tmpfiles.d/elite-mglru.conf"
+    install -m644 "${startdir}/files/etc/tmpfiles.d/elite-bluetooth.conf" "${pkgdir}/etc/tmpfiles.d/elite-bluetooth.conf"'$'\n'
+    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-power.rules /etc/udev/rules.d/99-elite-touchpad.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf /etc/tmpfiles.d/elite-bluetooth.conf; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[lock_install]='    install -d "${pkgdir}/usr/local/share/elite/hyprlock"

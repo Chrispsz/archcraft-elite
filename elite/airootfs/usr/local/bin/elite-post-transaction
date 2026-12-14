@@ -675,6 +675,10 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     # cachyos-packageinstaller é o gerenciador gráfico oficial — o
     # polvo monolítico de era sai da fábrica E dos rigs vivos; os
     # overrides .desktop dele morrem com o pacote que os instalava)
+    # v158 (1.0-158) — O CLIPHIST ENTRA NA WHITELIST (a v156 ceifou o
+    # historiador INTEIRO dos rigs vivos — autostart, units e teclas; a
+    # whitelist despeja o PACOTE no chão na próxima transação, fechando
+    # o cerco; o clipboard da casa é o elite-select)
     # v156 (Commit 6) — O XCUR2PNG E O VULKAN-TOOLS SAEM DA WHITELIST (os
     # rc=1 repetidos das transações do pacman: a remoção combinada era
     # recusada inteira e os fósseis seguiam no chão em toda dose; o
@@ -684,7 +688,7 @@ nm-connection-editor brave-origin connman connman-gtk gufw ufw file-roller \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
 gnome-disk-utility octopi-cachecleaner octopi \
-downgrade jasper pv tcpdump mesa-utils"
+downgrade jasper pv tcpdump mesa-utils cliphist"
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then

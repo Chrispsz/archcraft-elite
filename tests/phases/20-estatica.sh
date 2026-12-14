@@ -650,6 +650,21 @@ file_hasnt "skel v158: o seletor v1.7 craft-pin-pick NÃO mora no menu do skel" 
 file_hasnt "skel v158: o craft-power v1.7 NÃO mora no menu do skel (a energia é o elite-select)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'craft-power'
 file_hasnt "skel v158: o thunar de era NÃO mora no menu do skel (os programas vivem na gaveta — E107)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'thunar'
 file_has "build v158: o pacote copia o menu do SKEL (a fonte única — skel e pelle-mestra casam por construção)" ".ci/build.sh" 'cp -p /work/elite/airootfs/etc/skel/.config/labwc/menu.xml'
+# v158 — O CERCO DO CLIPHIST FECHA NO CHÃO (a v156 ceifou o historiador
+# dos rigs vivos; a v158 veda a volta: a política + a whitelist)
+file_has "debloat v158: o cliphist entra na whitelist _deb_legado (o pacote sai do chão na próxima transação)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'downgrade jasper pv tcpdump mesa-utils cliphist'
+file_has "debloat v158: o cliphist entra na política do packages.remove (a volta é vedada na fábrica)" "elite/packages.remove" 'cliphist'
+file_hasnt "debloat v158: o cliphist NUNCA é cidadão da fábrica (o clipboard da casa é o elite-select)" "elite/packages.add" 'cliphist'
+# v158 — O XORG-XWININFO RECONCILIADO (a perícia das janelas XWayland do
+# craft-dump: o rig que perdeu o pacote reconverge pela ADOCAO da dose)
+file_has "dose v158: o xorg-xwininfo entra na fila ADOCAO (o rig vivo reconcilia — pacman -S --needed --asexplicit)" "$AIROOTFS/usr/local/bin/elite-dose" 'xorg-xwininfo coolercontrol'
+# v158 — O MODO DO /etc/bluetooth (o aviso ConfigurationDirectoryMode do
+# systemd morre: tmpfiles no boot + chmod na dose)
+file_has "tmpfiles v158: o elite-bluetooth.conf veste o z 0755 root root (o ajuste roda ANTES do bluetooth.service)" "elite/airootfs/etc/tmpfiles.d/elite-bluetooth.conf" 'z /etc/bluetooth 0755 root root -'
+file_has "build v158: o tmpfiles do bluetooth viaja no pacote (o molde kmod_install)" ".ci/build.sh" 'files/etc/tmpfiles.d/elite-bluetooth.conf'
+file_has "build v158: o cp do staging do tmpfiles do bluetooth" ".ci/build.sh" '/tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-bluetooth.conf'
+file_has "posup v158: o chmod 0755 do /etc/bluetooth na dose (o rig vivo converge NA HORA — idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'chmod 0755 /etc/bluetooth'
+file_has "posup v158: o Bazaar sozinho na rotina flatpak do post-upgrade (o Gear Lever nunca mais sai — a restauração da v158)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _loja_id in io.github.kolunmi.Bazaar; do'
 file_has "loja v156: o override da Loja de Aplicativos veste o nome da casa (o cachyos-packageinstaller lê-se como Loja na gaveta/dock)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Name=Loja de Aplicativos'
 file_has "loja v158: o ícone da Loja resolve de VERDADE (a captura real fotografou o fantasma em branco — o nome do pacote não existe no chão; o glifo freedesktop do Papirus entra)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=system-software-install'
 file_hasnt "loja v158: o pedido do ícone fantasma MORREU (o pacote upstream não entrega ícone com o próprio nome)" "$AIROOTFS/usr/local/share/applications/cachyos-packageinstaller.desktop" 'Icon=cachyos-packageinstaller'
