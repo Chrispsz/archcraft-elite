@@ -84,7 +84,13 @@ BROKEN=0
 # do veredito: o meta-juiz que sabe recusar, as bordas do elite-power, a
 # rajada do modo, o eco do veste_no e o caos do debloat worker — os
 # contratos COMPORTAMENTAIS que o grep de era não via
-for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 59-jogo-rig 61-caos 60-veredito; do
+# v160 — a fase 62 (a tela que casa) prova AS TRÊS LEIS do casamento de
+# Hz em SIMULACRO: o mock do wlr-randr reproduz a lista do dump
+# pós-boot v159 BYTE A BYTE (o 144.003006 vivo contra o '@144.000000'
+# morto do conf) e loga cada invocação com carimbo de tempo — o
+# casamento ±0.5 Hz, a ordem --on→300ms→--mode do recover e o fallback
+# blindado ao preferido, em carne
+for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 59-jogo-rig 61-caos 62-display-sim 60-veredito; do
     if (( BROKEN )); then
         printf '  ▓▓ FASE %s — BLOQUEADA (a peça anterior quebrou a cadeia)\n' "$name"
         continue

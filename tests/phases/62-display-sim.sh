@@ -1,0 +1,281 @@
+#!/usr/bin/env bash
+# tests/phases/62-display-sim.sh — FASE 6.2 · A TELA QUE CASA (v160)
+# ══════════════════════════════════════════════════════════════════════════
+# A SIMULAÇÃO DO DUMP pós-boot v159 (seção 4 — AOC 24G42HE no DP-1): a
+# lista viva do wlr-randr entrega 144.003006 (as 6 casas do float do
+# EDID) e o conf do dono salvou '@144.000000' — a string MORTA que fazia
+# o --mode exato recusar em TODO boot (a tela nascia no preferido de
+# 60 Hz) e, pior, no recover a chamada ATÔMICA de '--on' COM '--mode'
+# na MESMA linha levava o recuso do modo junto: o output acordava
+# DPMS-ligado SEM SINAL depois do unlock/wake. O wlr-randr DE MENTIRA
+# reproduz a lista do dump BYTE A BYTE e LOGA cada invocação com
+# carimbo de tempo — as TRÊS LEIS da v160 provadas em carne:
+#
+#   A · O CASAMENTO — o conf '@144.000000' aplicado pelo craft-display
+#       veste o primo VIVO '144.003006' (Δ=0.003006 ≤ 0.5); e o
+#       NEGATIVO: '@130.000000' (sem primo em ±0.5 — os vizinhos reais
+#       120.002998/144.003006 estão a >9 Hz) CAI PARA O PREFERIDO,
+#       nunca para o 'mais próximo' por chute;
+#   B · A ORDEM — no recover, o '--on' veste ANTES de qualquer
+#       '--mode' do output, com o ASSENTO de 300ms do link DP entre
+#       eles (provado pelo CARIMBO DE TEMPO do mock: Δ(on→mode) ≥
+#       0.25s; e a constante E75 Δ(off→on) ≥ 0.9s);
+#   C · O FALLBACK BLINDADO — o mock RECUSA o '--mode' depois de um
+#       '--on' bem-sucedido: o código veste o PREFERIDO na sequência, o
+#       output TERMINA LIGADO (nunca um '--off' final sem o '--on'
+#       atrás) e o papel fala;
+#   D · O SAVE EXATO — o Hz que entra no displays.conf é a string
+#       EXATA da lista viva (a marca '(preferred, current)' do boot —
+#       que o parse de era não via — agora vira conf legítimo).
+#
+# Os contratos ESTÁTICOS da lei moram aqui junto (a âncora do grep em
+# cima do que a simulação executa): a janela ±0.5, o --on antes do
+# modo, os 300ms, o save casado e o VEDAMENTO da chamada atômica de era.
+# ══════════════════════════════════════════════════════════════════════════
+set -uo pipefail
+source "$(dirname "$0")/../lib/core.sh"
+
+echo "  ── FASE 6.2 · A TELA QUE CASA — o dump v159 em simulacros ──"
+
+DISP="elite/airootfs/usr/local/bin/craft-display"
+
+# ── os contratos ESTÁTICOS da lei v160 (a âncora do grep) ──────────────────
+file_has "display v160: o casador de Hz mora no script (apply E recover vestem o MESMO juiz)" "$DISP" 'casar_modo()'
+file_has "display v160: a janela de ±0.5 Hz do casamento (144.003006 casa com o 144.000000 salvo; 130 NÃO vira 120 por chute)" "$DISP" 'if (melhor != "" && dm <= 0.5)'
+file_has "display v160: o save casa o Hz com a lista viva (a string EXATA do modo atual — o arredondado/digitado morre antes do disco)" "$DISP" 'casar_save()'
+file_has "display v160: a marca current PELA PALAVRA no parse (o '(preferred, current)' do dump deixa de cegar o estado)" "$DISP" 'index($0, "current") > 0'
+file_has "display v160: o ASSENTO de 300ms do link DP entre o --on e o --mode no recover" "$DISP" 'sleep 0.3'
+file_has "display v160: o ON explícito ANTES do modo (a tela nunca acorda sem sinal)" "$DISP" 'O ON EXPLÍCITO, SOZINHO NA LINHA'
+file_has "display v160: o fallback blindado do recover (o preferido veste quando o modo falta/falha)" "$DISP" 'veste_preferido()'
+file_has "display v160: a queda nomeada para o preferido no apply (logada — nunca o modo morto em silêncio)" "$DISP" 'NÃO tem primo vivo em ±0.5 Hz'
+file_hasnt "display v160: a chamada ATÔMICA de --on com --mode NUNCA VOLTA (o modo recusado não pode mais voidar o --on do wake)" "$DISP" '--on --mode'
+
+# ── o wlr-randr DE MENTIRA: a lista do dump v159 seção 4, BYTE A BYTE ─────
+# (o conjunto 1920x1080 é o EXATO do rig — 60 preferido+atual, 200,
+# 144.003006, 120, 119.879997, 120.002998, o segundo 60, 59.939999, 50;
+# as resoluções menores entraram DE RECORTE, três suficientes para provar
+# que o casador respeita a WxH). Cada invocação LOGADA com carimbo de
+# tempo — a prova da ORDEM e dos assentos.
+build_rig() { # build_rig <dir> <modo-atual> — o rig do dono (AOC no DP-1)
+    local d="$1" atual="$2"
+    mkdir -p "$d/home/.config/elite" "$d/home/.cache" "$d/run" "$d/stubs"
+    printf '%s\n' "$atual" > "$d/current"
+    : > "$d/log"
+    cat > "$d/stubs/wlr-randr" <<'MSTUB'
+#!/bin/sh
+# o wlr-randr DE MENTIRA — a lista do dump v159 seção 4 (AOC 24G42HE)
+LOG="$ELITE_MOCK_LOG"
+ST="$ELITE_MOCK_DIR"
+[ -n "${LOG:-}" ] && printf '%s %s\n' "$(date +%s.%N)" "$*" >>"$LOG" 2>/dev/null || true
+case "${1:-}" in
+    --help)
+        printf '%s\n' "usage: wlr-randr [--output X --mode WxH@R --pos X,Y --scale-exact S --on --off --preferred --adaptive-sync on|off]"
+        exit 0 ;;
+esac
+if [ -z "$*" ]; then
+    cur="$(cat "$ST/current" 2>/dev/null || echo 1920x1080@60.000000)"
+    printf '%s\n' "$cur" | awk '
+        BEGIN {
+            n = 0
+            m[n++] = "1920x1080 60.000000 1"
+            m[n++] = "1920x1080 200.000000 0"
+            m[n++] = "1920x1080 144.003006 0"
+            m[n++] = "1920x1080 120.000000 0"
+            m[n++] = "1920x1080 119.879997 0"
+            m[n++] = "1920x1080 120.002998 0"
+            m[n++] = "1920x1080 60.000000 0"
+            m[n++] = "1920x1080 59.939999 0"
+            m[n++] = "1920x1080 50.000000 0"
+            m[n++] = "1280x1024 75.025002 0"
+            m[n++] = "1280x720 60.000000 0"
+            m[n++] = "1024x768 60.004002 0"
+        }
+        {
+            cur = $1; visto = 0
+            print "DP-1 \"AOC 24G42HE 204Q3XA005892 (DP-1)\""
+            print "  Make: AOC"
+            print "  Model: 24G42HE"
+            print "  Serial: 204Q3XA005892"
+            print "  Physical size: 530x300 mm"
+            print "  Enabled: yes"
+            print "  Modes:"
+            for (i = 0; i < n; i++) {
+                split(m[i], f, " ")
+                s = f[1] "@" f[2]
+                ecur = (s == cur && visto == 0); if (ecur) visto = 1
+                epref = (f[3] == 1)
+                mark = ""
+                if (epref && ecur) mark = " (preferred, current)"
+                else if (ecur) mark = " (current)"
+                else if (epref) mark = " (preferred)"
+                printf "    %s px, %s Hz%s\n", f[1], f[2], mark
+            }
+            print "  Position: 0,0"
+            print "  Transform: normal"
+            print "  Scale: 1.000000"
+            print "  Adaptive Sync: disabled"
+        }
+    '
+    exit 0
+fi
+out=""; modo=""; prev=""
+for a in "$@"; do
+    case "$prev" in
+        --output) out="$a" ;;
+        --mode)   modo="$a" ;;
+    esac
+    prev="$a"
+done
+if [ -n "$modo" ]; then
+    [ "${ELITE_MOCK_FAIL_MODE:-0}" = 1 ] && { echo "wlr-randr: mode refused" >&2; exit 1; }
+    case "$modo" in
+        1920x1080@60.000000|1920x1080@200.000000|1920x1080@144.003006|1920x1080@120.000000|1920x1080@119.879997|1920x1080@120.002998|1920x1080@59.939999|1920x1080@50.000000|1280x1024@75.025002|1280x720@60.000000|1024x768@60.004002)
+            printf '%s\n' "$modo" > "$ST/current"; exit 0 ;;
+        *) echo "wlr-randr: unknown mode $modo" >&2; exit 1 ;;
+    esac
+fi
+case "$*" in
+    *--preferred*) printf '1920x1080@60.000000\n' > "$ST/current"; exit 0 ;;
+esac
+exit 0
+MSTUB
+    chmod 755 "$d/stubs/wlr-randr"
+}
+
+# a corrida: o craft-display de verdade contra o rig de mentira (a seam
+# ELITE_RANDR da casa — nenhum caminho de produção muda de mão). O
+# FAIL_MODE do chamador (Teste C) atravessa o env -i para o mock
+run_disp() { # run_disp <rig> <verbo craft-display>
+    local rig="$1"; shift
+    env -i PATH="$rig/stubs:/usr/bin:/bin" HOME="$rig/home" \
+        XDG_CONFIG_HOME="$rig/home/.config" XDG_CACHE_HOME="$rig/home/.cache" \
+        XDG_RUNTIME_DIR="$rig/run" ELITE_RANDR="$rig/stubs/wlr-randr" \
+        ELITE_MOCK_LOG="$rig/log" ELITE_MOCK_DIR="$rig" \
+        ELITE_MOCK_FAIL_MODE="${ELITE_MOCK_FAIL_MODE:-}" \
+        sh "$DISP" "$@" >"$rig/out" 2>&1
+}
+
+SIM="$WORK/display-sim"
+rm -rf "$SIM"; mkdir -p "$SIM"
+
+_conf_144() { # o conf DO DUMP (a string morta '@144.000000' literal)
+    printf 'DP-1|mode:1920x1080@144.000000|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled\n'
+}
+
+# ═══ A · O CASAMENTO (o primo vivo veste; o morto nunca chega ao randr) ═══
+A1="$SIM/a1-casamento"; build_rig "$A1" '1920x1080@60.000000'
+_conf_144 > "$A1/home/.config/elite/displays.conf"
+run_disp "$A1" apply
+if grep -q -- '--mode 1920x1080@144.003006' "$A1/log"; then
+    t_ok "casamento A: o conf '@144.000000' (morto na lista) veste o primo VIVO '144.003006' (Δ=0.003006 ≤ 0.5 — o apply de todo boot nasce certo)"
+else
+    t_fail "casamento A: o primo vivo 144.003006 veste o apply" "log: $(tr '\n' '|' < "$A1/log")"
+fi
+if ! grep -q -- '--mode 1920x1080@144.000000' "$A1/log"; then
+    t_ok "casamento A: a string MORTA '@144.000000' NUNCA chega ao wlr-randr (o recuso de era morreu)"
+else
+    t_fail "casamento A: a string morta no wlr-randr" "log: $(tr '\n' '|' < "$A1/log")"
+fi
+grep -q 'casa com o vivo' "$A1/home/.cache/elite/display.log" 2>/dev/null \
+    && t_ok "casamento A: o papel FALA o casamento (o display.log nomeia o vivo vestido)" \
+    || t_fail "casamento A: o papel do casamento" "display.log sem a linha do casamento"
+
+# o NEGATIVO: 130.000000 não tem primo em ±0.5 (vizinhos reais a >9 Hz)
+A2="$SIM/a2-negativo"; build_rig "$A2" '1920x1080@60.000000'
+printf 'DP-1|mode:1920x1080@130.000000|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled\n' \
+    > "$A2/home/.config/elite/displays.conf"
+run_disp "$A2" apply
+if grep -q -- '--preferred' "$A2/log"; then
+    t_ok "casamento A-: o '@130.000000' SEM primo em ±0.5 Hz CAI PARA O PREFERIDO do EDID (logado — a tela nunca fica num modo morto)"
+else
+    t_fail "casamento A-: o fallback para o preferido" "log: $(tr '\n' '|' < "$A2/log")"
+fi
+if ! grep -q -- '--mode 1920x1080@120.002998' "$A2/log" \
+   && ! grep -q -- '--mode 1920x1080@130.000000' "$A2/log"; then
+    t_ok "casamento A-: NUNCA o chute do 'mais próximo' (o 120.002998 vizinho NÃO veste por proximidade fora da janela)"
+else
+    t_fail "casamento A-: o chute do mais próximo" "log: $(tr '\n' '|' < "$A2/log")"
+fi
+grep -q 'NÃO tem primo vivo em ±0.5 Hz' "$A2/home/.cache/elite/display.log" 2>/dev/null \
+    && t_ok "casamento A-: a queda para o preferido é NOMEADA no papel (nunca silenciosa)" \
+    || t_fail "casamento A-: o papel da queda" "display.log sem a linha nomeada"
+
+# ═══ B · A ORDEM (o --on antes do --mode, com o assento de 300ms) ═══
+B="$SIM/b-ordem"; build_rig "$B" '1920x1080@60.000000'
+_conf_144 > "$B/home/.config/elite/displays.conf"
+run_disp "$B" recover
+_b_on="$(grep -n -- '--output DP-1 --on' "$B/log" | head -1 | cut -d: -f1)"
+_b_mode="$(grep -n -- '--output DP-1 --mode' "$B/log" | head -1 | cut -d: -f1)"
+_b_off="$(grep -n -- '--output DP-1 --off' "$B/log" | head -1 | cut -d: -f1)"
+if [ -n "$_b_on" ] && [ -n "$_b_mode" ] && [ "$_b_on" -lt "$_b_mode" ]; then
+    t_ok "ordem B: o --on veste ANTES de qualquer --mode do output (a chamada atômica de era não existe mais no papel do mock)"
+else
+    t_fail "ordem B: o --on antes do --mode" "on=$_b_on mode=$_b_mode · log: $(tr '\n' '|' < "$B/log")"
+fi
+if [ -n "$_b_off" ] && [ -n "$_b_on" ] && [ "$_b_off" -lt "$_b_on" ]; then
+    t_ok "ordem B: o ciclo começa no --off (a constante E75 do link: off → pausa → on)"
+else
+    t_fail "ordem B: o --off antes do --on" "off=$_b_off on=$_b_on · log: $(tr '\n' '|' < "$B/log")"
+fi
+# o CARIMBO DE TEMPO do mock prova os assentos (não só a ordem):
+# Δ(on→mode) ≥ 0.25s (o assento de 300ms do link DP) e Δ(off→on) ≥ 0.9s
+# (a pausa de 1s da casa) — os limites abaixo da realidade, para o
+# runner lento nunca mentir veredito (o delta nasce DENTRO do awk, com
+# o carimbo completo do papel: zero viagem de formato no meio)
+_b_deltas="$(awk '
+    /--output DP-1 --off/  { if (toff  == 0) toff  = $1 }
+    /--output DP-1 --on/   { if (ton   == 0) ton   = $1 }
+    /--output DP-1 --mode/ { if (tmode == 0) tmode = $1 }
+    END { printf "%.3f %.3f", tmode - ton, ton - toff }
+' "$B/log")"
+_b_assento="$(printf '%s' "$_b_deltas" | awk '{print $1}')"
+_b_pausa="$(printf '%s' "$_b_deltas" | awk '{print $2}')"
+awk -v d="$_b_assento" 'BEGIN { exit (d >= 0.25) ? 0 : 1 }' \
+    && t_ok "ordem B: o ASSENTO de 300ms entre o --on e o --mode provado no CARIMBO (Δ=$_b_assento s ≥ 0.25s — o link DP respira)" \
+    || t_fail "ordem B: o assento de 300ms" "Δ(on→mode)=${_b_assento}s < 0.25s"
+awk -v d="$_b_pausa" 'BEGIN { exit (d >= 0.9) ? 0 : 1 }' \
+    && t_ok "ordem B: a pausa E75 de 1s entre o --off e o --on no carimbo (Δ=$_b_pausa s ≥ 0.9s)" \
+    || t_fail "ordem B: a pausa E75 de 1s" "Δ(off→on)=${_b_pausa}s < 0.9s"
+grep -q -- '--mode 1920x1080@144.003006' "$B/log" \
+    && t_ok "ordem B: o recover veste o MODO CASADO (o 144.003006 vivo — não a string morta do conf)" \
+    || t_fail "ordem B: o modo casado no recover" "log: $(tr '\n' '|' < "$B/log")"
+
+# ═══ C · O FALLBACK BLINDADO (o modo que falha NUNCA derruba a tela) ═══
+C="$SIM/c-fallback"; build_rig "$C" '1920x1080@60.000000'
+_conf_144 > "$C/home/.config/elite/displays.conf"
+ELITE_MOCK_FAIL_MODE=1 run_disp "$C" recover; unset ELITE_MOCK_FAIL_MODE
+_c_mode="$(grep -n -- '--output DP-1 --mode' "$C/log" | head -1 | cut -d: -f1)"
+_c_pref="$(grep -n -- '--output DP-1 --preferred' "$C/log" | head -1 | cut -d: -f1)"
+if [ -n "$_c_mode" ] && [ -n "$_c_pref" ] && [ "$_c_pref" -gt "$_c_mode" ]; then
+    t_ok "fallback C: o --mode RECUSADO (rc≠0 depois do --on de pé) CAI PARA O PREFERIDO na sequência — a tela não fica no limbo"
+else
+    t_fail "fallback C: a queda para o preferido depois do modo morto" "mode=$_c_mode pref=$_c_pref · log: $(tr '\n' '|' < "$C/log")"
+fi
+_c_ultimo_off="$(grep -n -- '--output DP-1 --off' "$C/log" | tail -1 | cut -d: -f1)"
+_c_ultimo_on="$(grep -n -- '--output DP-1 --on' "$C/log" | tail -1 | cut -d: -f1)"
+if [ -n "$_c_ultimo_off" ] && [ -n "$_c_ultimo_on" ] && [ "$_c_ultimo_off" -lt "$_c_ultimo_on" ]; then
+    t_ok "fallback C: o mock NUNCA recebe um --off final sem o --on atrás (a lei: a tela NUNCA acorda sem sinal)"
+else
+    t_fail "fallback C: o --off órfão" "último off=$_c_ultimo_off último on=$_c_ultimo_on · log: $(tr '\n' '|' < "$C/log")"
+fi
+[ "$(cat "$C/current" 2>/dev/null)" = "1920x1080@60.000000" ] \
+    && t_ok "fallback C: o output TERMINA LIGADO no preferido do EDID (o estado final do mock é tela DE PÉ)" \
+    || t_fail "fallback C: o estado final da tela" "current=$(cat "$C/current" 2>/dev/null)"
+grep -q 'CAINDO PARA O PREFERIDO' "$C/home/.cache/elite/display.log" 2>/dev/null \
+    && t_ok "fallback C: a queda é NOMEADA no papel (o display.log conta o modo recusado E o preferido vestido)" \
+    || t_fail "fallback C: o papel da queda" "display.log sem a linha do fallback"
+
+# ═══ D · O SAVE EXATO (o Hz do conf é a string EXATA da lista viva) ═══
+D1="$SIM/d1-save"; build_rig "$D1" '1920x1080@144.003006'
+run_disp "$D1" save
+grep -q 'mode:1920x1080@144.003006' "$D1/home/.config/elite/displays.conf" 2>/dev/null \
+    && t_ok "save D: o conf grava a string EXATA da lista viva ('144.003006' — as 6 casas do EDID, nunca o arredondado '144.000000' de era)" \
+    || t_fail "save D: o Hz exato no conf" "conf: $(tr '\n' '|' < "$D1/home/.config/elite/displays.conf" 2>/dev/null)"
+D2="$SIM/d2-save-boot"; build_rig "$D2" '1920x1080@60.000000'
+run_disp "$D2" save
+grep -q 'mode:1920x1080@60.000000' "$D2/home/.config/elite/displays.conf" 2>/dev/null \
+    && t_ok "save D: a marca '(preferred, current)' do boot é VISTA pelo parse (o conf nasce em vez da recusa cega de era)" \
+    || t_fail "save D: o modo preferido+atual no conf" "conf: $(tr '\n' '|' < "$D2/home/.config/elite/displays.conf" 2>/dev/null)"
+
+printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase62-display.txt"
+[ "$FAIL_COUNT" = 0 ]

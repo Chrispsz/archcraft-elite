@@ -1126,7 +1126,7 @@ file_has "display: o recover é verbo da casa (a rede do DP sem sinal)" "$AIROOT
 file_has "display: a varredura DAS saídas é DINÂMICA (nada hardcoded — DP-*/HDMI-*/eDP-*)" "$AIROOTFS/usr/local/bin/craft-display" 'todas_saidas()'
 file_has "display: o modo do recover vem do displays.conf persistido" "$AIROOTFS/usr/local/bin/craft-display" 'modo_do_conf()'
 file_has "display: o guard de 10s do recover (um dono por veredito entre as redes)" "$AIROOTFS/usr/local/bin/craft-display" 'display-recover-guard'
-file_has "display: a pausa de estabilização do ciclo (a constante da casa)" "$AIROOTFS/usr/local/bin/craft-display" 'off→1s→on --mode'
+file_has "display: o ciclo do recover veste o MODO DEPOIS do --on (v160 — a chamada atômica de era morreu)" "$AIROOTFS/usr/local/bin/craft-display" 'off→1s→on→0.3s→mode'
 file_has "lock: o pós-unlock dispara o recover (a rede da imagem na porta da senha)" "$AIROOTFS/usr/local/bin/craft-lock" 'craft-display recover'
 file_has "vigil: a volta do sono dispara o recover (a rede de imagem)" "$AIROOTFS/usr/local/bin/craft-vigil" 'craft-display recover'
 file_has "hook: o resume-display dispara o recover por usuário (com o modo salvo)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-display" 'craft-display recover'

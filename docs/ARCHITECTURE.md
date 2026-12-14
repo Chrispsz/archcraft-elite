@@ -139,11 +139,17 @@ O greeter é o tema `/usr/share/sddm/themes/elite` (QML puro, fundo
    cinto de 5 nomes rearmado no boot e re-julgado no limiar de cada
    sono; a exceção de teclado de era morreu com o dongle fingidor).
 3. **`craft-display recover`** — o DisplayPort que volta sem sinal é
-   curado com o ciclo `--off → 1s → --on --mode <persistido>` POR SAÍDA
-   VIVA (varredura dinâmica do wlr-randr; o modo vem do
-   `~/.config/elite/displays.conf`, multi-saída). QUATRO gatilhos
-   disparam (daemon em `PrepareForSleep(false)` e `Unlock`, pós-unlock
-   do `craft-lock`, hook `elite-resume-display`, pós-sono do
+   curado com o ciclo `--off → 1s → --on → 300ms → --mode <casado>` POR
+   SAÍDA VIVA (varredura dinâmica do wlr-randr; o modo vem do
+   `~/.config/elite/displays.conf`, multi-saída). v160 — O MODO CASADO
+   E O ON SOZINHO: o `--mode` veste DEPOIS do `--on` em CHAMADA PRÓPRIA
+   (a chamada atômica de era levava o recuso do modo junto e o output
+   acordava sem sinal), o Hz casa com o primo VIVO da lista em ±0.5 Hz
+   (o `@144.000000` salvo veste o `144.003006` do EDID; sem primo na
+   janela, o PREFERIDO cai LOGADO — nunca o chute do mais próximo) e o
+   modo que falha CAI PARA O PREFERIDO com o papel falando. QUATRO
+   gatilhos disparam (daemon em `PrepareForSleep(false)` e `Unlock`,
+   pós-unlock do `craft-lock`, hook `elite-resume-display`, pós-sono do
    `craft-vigil`) com guard de 10s = **um dono por veredito**.
    1.0-107 — A SEQUÊNCIA É LEI: no `PrepareForSleep(true)` o hyprlock
    nasce e o daemon espera a SUPERFÍCIE mapeada antes do `wlopm --off`;
