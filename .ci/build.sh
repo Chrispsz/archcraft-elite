@@ -562,11 +562,26 @@ cp -p /work/elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal-wlr/config
 # F33 (1.0-153) — O TEMA DO BOOT DA CASA EMBARCA (a saga do GRUB termina:
 # o tema PRÓPRIO de paleta Obsidiana vive em grub-theme/archcraft-elite no
-# repo — os PNGs são auto-contidos (a receita viaja junto no generate-
-# assets.py), a FONTE .pf2 NÃO viaja binária: nasce no chão de cada
+# repo — os PNGs são auto-contidos (a receita generate-assets.sh e os
+# papéis README são do REPO: documentação versionada, NUNCA do pacote),
+# a FONTE .pf2 NÃO viaja binária: nasce no chão de cada
 # máquina via grub-mkfont (o elite-grub-theme gera e veste o nome real
 # no theme.txt); o pacote instala em /usr/share/grub/themes/ e o hook da
 # transação + o elite-post-upgrade copiam pro /boot que o GRUB lê).
+# v160 — O STAGING FILTRADO (a higiene de entrega: o cp -a de dir
+# INTEIRO de era VAZAVA a receita e os papéis junto — o rig dump
+# fotografou generate-assets.sh + README.txt instalados até no /boot
+# que o GRUB lê; o staging entrega SÓ o que o boot veste: os PNGs da
+# raiz, o theme.txt, os icons/ de classe e o fonts/ VAZIO — os .pf2
+# nascem no chão pelo grub-mkfont do elite-grub-theme)
+mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/fonts
+cp -p /work/grub-theme/archcraft-elite/*.png \
+      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/
+cp -p /work/grub-theme/archcraft-elite/theme.txt \
+      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/theme.txt
+mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/icons
+cp -p /work/grub-theme/archcraft-elite/icons/*.png \
+      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/icons/
 # v153 (F33) — O MESTRE DO IMV NO PACOTE (a moldura obrigatória da frente
 # 33: a windowRule serverDecoration veste o rc.xml, o CONFIG da casa
 # veste o utilitário — fundo escuro #11111b + a barra de status legível;
@@ -587,9 +602,6 @@ for _v156_dsk in thunar-settings thunar-bulk-rename btrfs-assistant gparted \
           "/tmp/elite-src/elite-system/files/etc/skel/.local/share/applications/$_v156_dsk.desktop"
 done
 unset _v156_dsk
-mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite
-cp -a /work/grub-theme/archcraft-elite/. \
-      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/
 mkdir -p /tmp/elite-src/elite-system/files/usr/share/icons/default
 cp -p /work/elite/airootfs/usr/share/icons/default/index.theme \
       /tmp/elite-src/elite-system/files/usr/share/icons/default/index.theme

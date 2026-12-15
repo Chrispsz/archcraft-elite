@@ -20,5 +20,8 @@
 #      (/usr/share/grub/unicode.pf2) veste os três lugares (a escada
 #      nunca fica sem degrau — o tema nunca morre por falta de fonte).
 #
-# O generate-assets.py (ao lado) é a RECEITA versionada dos PNGs; ESTE
-# arquivo é a RECEITA das fontes. Os binários de fonte NÃO viajam no git.
+# O generate-assets.sh (no diretório raiz do tema) é a RECEITA versionada
+# dos PNGs; ESTE arquivo é a RECEITA das fontes. Os binários de fonte NÃO
+# viajam no git. v160: ESTE papel é DOCUMENTAÇÃO do repo — NUNCA embarca
+# no pacote (o fonts/ do pacote nasce VAZIO no staging; os .pf2 são
+# filhos do chão de cada máquina).

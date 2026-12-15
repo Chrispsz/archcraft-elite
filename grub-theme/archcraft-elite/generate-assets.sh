@@ -1,33 +1,48 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · generate-assets.sh (v159 — A RECEITA VERSIONADA, na
+# Archcraft ELITE · generate-assets.sh (v160 — A RECEITA VERSIONADA, na
 # linguagem da casa)
 # ─────────────────────────────────══────────────────────────────────────────
 # O theme.txt cita ESTA receita ("tudo gerado pelo generate-assets — a
-# receita versionada junto com os binários") desde a F33: ela nasce na
-# v159 com o redesign das proporções — e em BASH+GAWK, porque A LEI DA
-# CASA É ZERO PYTHON no index (a erradicação 1.0-103: o juiz é o
-# craft-audit de casa; a primeira tentativa desta receita em python foi
-# flagrada pela própria porteira e renasceu na linguagem da casa).
+# receita versionada junto com os binários") desde a F33: ela nasceu na
+# v159 com o redesign das proporções e veste a SIMETRIA MATEMÁTICA na
+# v160 — e em BASH+GAWK, porque A LEI DA CASA É ZERO PYTHON no index
+# (a erradicação 1.0-103: o juiz é o craft-audit de casa; a primeira
+# tentativa desta receita em python foi flagrada pela própria porteira
+# e renasceu na linguagem da casa).
 #
-#   · selection_*.png — o 9-slice da seleção: canto arredondado discreto
-#     (6 px de raio, fatias de 7×7), bordas superior/inferior FINAS (os
-#     n/s de 4 px de altura — o gfxmenu estica a borda até a espessura do
-#     canto), preenchimento escuro translúcido #242436 e borda roxa fina
-#     de 1 px #a855f7 (o anel é SDF — uniforme nas retas E nas diagonais);
-#   · progress_bar_*.png / progress_highlight_*.png — a barra limpa de
-#     8 px de ALTURA TOTAL (cantos 4×4, raio 2) com borda de 1 px: o
-#     trilho #242436 com borda #585b70; o preenchimento #a855f7 com
-#     borda #cba6f7;
-#   · item_*.png / menu_box_*.png — os de era seguem intocados (24×24,
-#     a receita NÃO os regenera; a auditoria viva da fase 10 os cobra
-#     consumidos, não refeitos).
+# A LEI DA SIMETRIA (v160 — a cura da borrada de v159): ESPESSURA DA
+# BORDA == TAMANHO DO CANTO == raio+1, anel de 1 px em TUDO. O gui_box.c
+# desenha o c a partir de x+largura(w) e y+altura(n) — quando o CANTO é
+# MAIOR que a borda que divide a fileira com ele (v159: canto 7×7 contra
+# n/s de 4 px na seleção, canto 4×4 contra n/s de 1 px na barra), o c
+# ESTICA por cima do arco do canto e o anel derrete na emenda; com a
+# lei, o c assenta EXATAMENTE depois do canto e o anel fecha REDONDO
+# nas diagonais E contínuo nas retas — zero esticão na espessura.
+#
+#   · FAMÍLIA A — AS CAIXAS (selection_* e menu_box_*): cantos 6×6
+#     (raio 5), n/s 48×6, e/w 6×32, c 32×32. A seleção veste o vidro
+#     #242436 translúcido (alpha 232) com o anel #a855f7 — a voz do
+#     acento; o menu_box (o container do cardápio e o terminal-box,
+#     antes fósseis 24×24 de era FORA da receita) entra na família com
+#     o MESMO vidro e o anel #585b70 do trilho — a hierarquia fala: o
+#     container sussurra (a família do CHROME), a seleção é a única
+#     voz alta do cardápio;
+#   · FAMÍLIA B — AS BARRAS de 8 px de ALTURA TOTAL (progress_bar_* e
+#     progress_highlight_*): cantos 3×3 (raio 2), n/s 48×3, e/w 3×8,
+#     c 32×2 — a PILHA NATIVA 3+2+3 = 8 casa o height=8 do theme.txt
+#     SEM esticão vertical nenhum; o trilho #242436 com borda #585b70;
+#     o preenchimento #a855f7 com borda #cba6f7;
+#   · item_*.png — os de era seguem intocados (24×24, a receita NÃO os
+#     regenera; a auditoria viva da fase 10 os cobra consumidos, não
+#     refeitos).
 #
 # A GRAMÁTICA DO 9-SLICE DO GRUB (gui_box.c): os CANTOS são desenhados no
 # tamanho deles (a espessura da moldura do box é a dimensão do canto); as
 # bordas n/s esticam NA HORIZONTAL e casam a altura do canto; e/w esticam
 # na vertical. O arredondado mora nos cantos, as linhas retas nas bordas,
-# o vidro translúcido no centro.
+# o vidro translúcido no centro — e a LEI acima garante que os três se
+# encontram SEM costura.
 #
 # O PNG nasce de ferramentas de sempre: o GAWK faz a matemática (o SDF dos
 # cantos, Adler-32 e CRC-32 com os builtins and()/xor(), os blocos deflate
@@ -175,7 +190,7 @@ MOTORAWK
 ROXO_R=168;   ROXO_G=85;   ROXO_B=247     # #a855f7 — o acento
 MAUVE_R=203;  MAUVE_G=166; MAUVE_B=247    # #cba6f7 — o acento suave
 VIDRO_R=36;   VIDRO_G=36;  VIDRO_B=54     # #242436 — o escuro translúcido
-TRILHO_R=88;  TRILHO_G=91; TRILHO_B=112   # #585b70 — a borda do trilho
+TRILHO_R=88;  TRILHO_G=91; TRILHO_B=112   # #585b70 — a borda do trilho E do container (o chrome)
 ALPHA_VIDRO=232
 
 gera() { # gera <arquivo> <kind> <larg> <alt> <lado-ou-canto> <raio> <fr> <fg> <fb> <br> <bg> <bb> <alfa>
@@ -188,36 +203,46 @@ gera() { # gera <arquivo> <kind> <larg> <alt> <lado-ou-canto> <raio> <fr> <fg> <
         -v bb="${12}" -v alfa="${13}" "$MOTOR" >"$arq"
 }
 
-echo "generate-assets v159 (bash+gawk — a receita na linguagem da casa)"
+echo "generate-assets v160 (bash+gawk — a receita na linguagem da casa)"
 
-# A SELEÇÃO: cantos 7×7 (raio 6 + o anel de 1), n/s de 4 px (FINAS), e/w
-# de 7 (a espessura do canto), o centro 32×32 de vidro translúcido
-gera "$AQUI/selection_c.png"  c 32 32 ""  0 "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$ROXO_R" "$ROXO_G" "$ROXO_B" "$ALPHA_VIDRO"
-printf '  %-28s 32×32\n' "selection_c.png"
-for par in "n 48 4" "s 48 4" "e 7 32" "w 7 32"; do
-    set -- $par
-    gera "$AQUI/selection_${1}.png" b "$2" "$3" "$1" 0 "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$ROXO_R" "$ROXO_G" "$ROXO_B" "$ALPHA_VIDRO"
-    printf '  %-28s %s×%s\n' "selection_${1}.png" "$2" "$3"
-done
-for par in "ne 7 7" "nw 7 7" "se 7 7" "sw 7 7"; do
-    set -- $par
-    gera "$AQUI/selection_${1}.png" k "$2" "$3" "$1" 6 "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$ROXO_R" "$ROXO_G" "$ROXO_B" "$ALPHA_VIDRO"
-    printf '  %-28s %s×%s\n' "selection_${1}.png" "$2" "$3"
-done
-
-# A BARRA: 8 px de altura total (cantos 4×4 raio 2), bordas de 1 px — o
-# trilho escuro e o preenchimento roxo
-gera_barra() { # gera_barra <prefixo> <fr> <fg> <fb> <br> <bg> <bb>
-    local pfx="$1" t l a
+# A FAMÍLIA A — AS CAIXAS (a LEI DA SIMETRIA: cantos 6×6 de raio 5,
+# bordas da ESPESSURA DO CANTO — n/s 48×6, e/w 6×32 —, o c 32×32; o
+# anel de 1 px fecha contínuo das retas aos arcos, SEM esticão)
+gera_caixa() { # gera_caixa <prefixo> <fr> <fg> <fb> <br> <bg> <bb> <alfa>
+    local pfx="$1" t l a kind r
     for t in c n s e w ne nw se sw; do
         case "$t" in
-            c) l=32; a=6 ;;
-            n|s) l=48; a=1 ;;
-            e|w) l=1; a=6 ;;
-            *) l=4; a=4 ;;
+            c)   l=32; a=32; kind=c; r=0 ;;
+            n|s) l=48; a=6;  kind=b; r=0 ;;
+            e|w) l=6;  a=32; kind=b; r=0 ;;
+            *)   l=6;  a=6;  kind=k; r=5 ;;
         esac
-        local kind
-        case "$t" in c) kind=c ;; n|s|e|w) kind=b ;; *) kind=k ;; esac
+        gera "$AQUI/${pfx}_${t}.png" "$kind" "$l" "$a" "$t" "$r" \
+            "$2" "$3" "$4" "$5" "$6" "$7" "$8"
+        printf '  %-28s %s×%s\n' "${pfx}_${t}.png" "$l" "$a"
+    done
+}
+# a SELEÇÃO — o vidro da casa com o anel do acento (a voz que escolhe)
+gera_caixa selection "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$ROXO_R" "$ROXO_G" "$ROXO_B" "$ALPHA_VIDRO"
+# o MENU_BOX — o container do cardápio e o terminal-box entra na
+# receita (o fóssil 24×24 de era morre): o MESMO vidro com o anel do
+# trilho #585b70 — o CHROME: o container sussurra para a seleção do
+# acento ser a única voz alta do cardápio
+gera_caixa menu_box "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$TRILHO_R" "$TRILHO_G" "$TRILHO_B" "$ALPHA_VIDRO"
+
+# A FAMÍLIA B — AS BARRAS de 8 px de altura total (cantos 3×3 raio 2,
+# n/s 48×3, e/w 3×8, o c 32×2 — a PILHA NATIVA 3+2+3 = 8 casa o
+# height=8 do papel sem esticão vertical; bordas de 1 px — o trilho
+# escuro e o preenchimento do acento)
+gera_barra() { # gera_barra <prefixo> <fr> <fg> <fb> <br> <bg> <bb>
+    local pfx="$1" t l a kind
+    for t in c n s e w ne nw se sw; do
+        case "$t" in
+            c)   l=32; a=2; kind=c ;;
+            n|s) l=48; a=3; kind=b ;;
+            e|w) l=3;  a=8; kind=b ;;
+            *)   l=3;  a=3; kind=k ;;
+        esac
         gera "$AQUI/${pfx}_${t}.png" "$kind" "$l" "$a" "$t" 2 "$2" "$3" "$4" "$5" "$6" "$7" 255
         printf '  %-28s %s×%s\n' "${pfx}_${t}.png" "$l" "$a"
     done
@@ -225,4 +250,4 @@ gera_barra() { # gera_barra <prefixo> <fr> <fg> <fb> <br> <bg> <bb>
 gera_barra progress_bar        "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$TRILHO_R" "$TRILHO_G" "$TRILHO_B"
 gera_barra progress_highlight  "$ROXO_R" "$ROXO_G" "$ROXO_B" "$MAUVE_R" "$MAUVE_G" "$MAUVE_B"
 
-echo "27 fatias regeneradas (a receita é a fonte)"
+echo "36 fatias regeneradas (a receita é a fonte)"

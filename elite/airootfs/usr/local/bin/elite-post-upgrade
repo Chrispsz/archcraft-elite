@@ -4403,6 +4403,23 @@ if ! grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null \
         && tlog "grub v153: GRUB_THEME NASCEU (o tema próprio da casa — o elite-grub-theme veste a cópia do /boot e o mkconfig)" \
         && _grub_f28_mudou=1
 fi
+# (b.1.7) v160 — A CEIFA DO VAZAMENTO DE ERA (o cp -a de dir inteiro da
+#         v159 carregava a RECEITA e os papéis do tema até o /boot que o
+#         GRUB lê — o rig dump fotografou generate-assets.sh e README.txt
+#         instalados como tema; a receita é do REPO, nunca do boot): os
+#         TRÊS fósseis saem com voz, SÓ quando existem (idempotente — a
+#         segunda passada é silêncio); o resto do tema é território do
+#         elite-grub-theme (intocável aqui — o filtro v160 dele já veda a
+#         porta na cópia)
+for _grub_vaza in /boot/grub/themes/archcraft-elite/generate-assets.sh \
+                  /boot/grub/themes/archcraft-elite/README.txt \
+                  /boot/grub/themes/archcraft-elite/fonts/README.txt; do
+    if [ -f "$_grub_vaza" ]; then
+        rm -f "$_grub_vaza" 2>/dev/null || true
+        tlog "grub v160: o vazamento de era SAIU do tema do boot ($_grub_vaza — a receita e os papéis são do repo, nunca do /boot)"
+    fi
+done
+unset _grub_vaza
 # (b.2) v153 — O CONVOQUE DO INSTALADOR DO TEMA (o trajeto inteiro:
 #       cópia com stamp, fontes .pf2 do chão, tokens GFXMODE, mkconfig
 #       quando mudou — o coração da frente 33 em UM binário de casa)

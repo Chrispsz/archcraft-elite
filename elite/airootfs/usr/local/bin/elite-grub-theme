@@ -1,6 +1,7 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · elite-grub-theme — O TEMA DO BOOT DA CASA (F33 · 1.0-153)
+# Archcraft ELITE · elite-grub-theme — O TEMA DO BOOT DA CASA (F33 · 1.0-153
+# → v160 A GESTÃO DE TEMAS)
 # ═══════════════════════════════════════════════════════════════════════════
 # O boot veste a paleta Obsidiana da casa: o tema archcraft-elite (morada
 # do pacote: /usr/share/grub/themes/archcraft-elite/) é COPIADO para o
@@ -9,6 +10,18 @@
 # atrás, o unicode.pf2 do próprio grub de queda), o /etc/default/grub
 # ganha os tokens GRUB_THEME + GRUB_GFXMODE e o grub-mkconfig SÓ corre
 # quando algo mudou (a lei E130: nunca o rebuild fantasma).
+#
+# v160 — OS VERBOS DE GESTÃO: --list enumera o guarda-roupa
+# (/boot/grub/themes/*/theme.txt — o vestido marcado), --set <tema>
+# veste o GRUB_THEME no /etc/default/grub (a gramática de sempre do
+# token; o mkconfig SÓ quando mudou — a lei E130) e --check pericia a
+# saúde (o alvo vive? o stamp da casa casa com o pacote? as fontes do
+# chão?) — o exit code é o veredito. SEM argumentos, o trajeto de
+# sempre: a instalação/sincronização que a dose e o hook convocam.
+# A cópia veste o FILTRO DEFENSIVO v160: os *.sh (a receita) e os
+# README da raiz do tema NUNCA sobem pro /boot — o cp -a de dir
+# inteiro de era os carregava junto (o vazamento fotografado no rig
+# dump: a receita e os papéis instalados como tema de boot).
 #
 # QUEM CONVOCA: o hook elite-post-transaction.hook (a dose que instala
 # ou atualiza o pacote) e o elite-post-upgrade (a migração de sempre);
@@ -128,6 +141,153 @@ veste_nome_no_papel() { # veste_nome_no_papel <dir-do-tema>
     unset _vp_dir _vp_p12 _vp_p16 _vp_p20
 }
 
+# ── v160 — A GESTÃO DE TEMAS (os verbos): --list enumera o guarda-roupa,
+#      --set <tema> veste, --check pericia — SEM argumentos o trajeto de
+#      sempre (a instalação/sincronização que a dose e o hook convocam)
+
+# o tema VIVO do papel (o valor do GRUB_THEME sem aspas — vazio quando
+# o papel não carrega a linha)
+tema_atual() { # tema_atual -> stdout
+    [ -f "$GRUB_DEFAULT" ] || return 0
+    sed -n 's/^GRUB_THEME=//p' "$GRUB_DEFAULT" 2>/dev/null | tail -1 | tr -d '"'
+}
+
+# o SELO do pacote (a soma que julga a cópia — SEM a stamp E SEM os
+# papelões: a receita *.sh e os README nunca contam no vestuário)
+selo_do_pacote() { # selo_do_pacote -> stdout
+    (cd "$PACOTE_TEMA" && find . -type f ! -name '.elite-stamp' \
+        ! -name '*.sh' ! -name 'README.txt' | sort \
+        | xargs sha256sum 2>/dev/null) | sha256sum | cut -c1-32
+}
+
+verbo_list() {
+    if [ ! -d /boot/grub/themes ]; then
+        say "não há /boot/grub/themes no chão (o rig sem GRUB — o guarda-roupa é promessa de boot)"
+        exit 0
+    fi
+    _vl_atual="$(tema_atual)"
+    _vl_achou=0
+    for _vl_dir in /boot/grub/themes/*; do
+        [ -f "$_vl_dir/theme.txt" ] || continue
+        _vl_achou=1
+        if [ "$_vl_dir/theme.txt" = "$_vl_atual" ]; then
+            say "$(basename "$_vl_dir") — O VESTIDO ($_vl_dir/theme.txt)"
+        else
+            say "$(basename "$_vl_dir") — solto ($_vl_dir/theme.txt)"
+        fi
+    done
+    [ "$_vl_achou" = 1 ] || say "nenhum tema com theme.txt em /boot/grub/themes (o guarda-roupa vazio)"
+    unset _vl_atual _vl_achou _vl_dir
+    exit 0
+}
+
+verbo_set() { # verbo_set <tema>
+    _vs_tema="$1"
+    if [ "$(id -u)" != 0 ]; then
+        say "o --set corre como raiz (quem veste o $GRUB_DEFAULT)"
+        exit 1
+    fi
+    _vs_alvo="/boot/grub/themes/$_vs_tema/theme.txt"
+    if [ ! -f "$_vs_alvo" ]; then
+        say "o tema '$_vs_tema' não vive no chão ($_vs_alvo ausente — o --list enumera o guarda-roupa)"
+        exit 1
+    fi
+    if [ ! -f "$GRUB_DEFAULT" ]; then
+        say "sem $GRUB_DEFAULT no chão — nada a vestir"
+        exit 1
+    fi
+    _vs_mudou=0
+    if grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
+        _vs_atual="$(sed -n 's/^GRUB_THEME=//p' "$GRUB_DEFAULT" | tail -1)"
+        if [ "$_vs_atual" != "\"$_vs_alvo\"" ]; then
+            if sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$_vs_alvo\"|" "$GRUB_DEFAULT" 2>/dev/null; then
+                say "GRUB_THEME veste $_vs_alvo"
+                _vs_mudou=1
+            fi
+        else
+            say "GRUB_THEME já veste $_vs_alvo (o no-op honesto)"
+        fi
+    else
+        if printf '\nGRUB_THEME="%s"\n' "$_vs_alvo" >>"$GRUB_DEFAULT" 2>/dev/null; then
+            say "GRUB_THEME NASCE no $GRUB_DEFAULT ($_vs_alvo)"
+            _vs_mudou=1
+        fi
+    fi
+    # o mkconfig SÓ quando mudou (a lei E130) e o menu já vive
+    if [ "$_vs_mudou" = 1 ] && [ -f /boot/grub/grub.cfg ] \
+        && command -v grub-mkconfig >/dev/null 2>&1; then
+        if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
+            say "grub-mkconfig regenerou o menu (o tema veste o PRÓXIMO boot)"
+        else
+            say "grub-mkconfig FALHOU (a próxima dose repete o gesto)"
+        fi
+    fi
+    unset _vs_tema _vs_alvo _vs_atual _vs_mudou
+    exit 0
+}
+
+verbo_check() {
+    _vc_doente=0
+    _vc_atual="$(tema_atual)"
+    if [ -z "$_vc_atual" ]; then
+        say "check: SEM GRUB_THEME no $GRUB_DEFAULT (nenhum tema vestido)"
+        _vc_doente=1
+    elif [ ! -f "$_vc_atual" ]; then
+        say "check: o GRUB_THEME aponta tema AUSENTE ($_vc_atual — o fóssil de um tema que saiu)"
+        _vc_doente=1
+    else
+        say "check: GRUB_THEME → $_vc_atual (o alvo vive)"
+    fi
+    # o stamp e as fontes são a saúde DO TEMA DA CASA (o tema de outro
+    # dono é território dele — intocável, apenas vestido)
+    if [ "$_vc_atual" = "$BOOT_TEMA/theme.txt" ]; then
+        if [ -d "$PACOTE_TEMA" ]; then
+            _vc_selo="$(selo_do_pacote)"
+            _vc_tem="$(cat "$BOOT_TEMA/.elite-stamp" 2>/dev/null || echo ausente)"
+            if [ "$_vc_selo" != "$_vc_tem" ]; then
+                say "check: o tema do boot está VELHO (stamp $_vc_tem ≠ pacote $_vc_selo — a próxima dose sincroniza)"
+                _vc_doente=1
+            else
+                say "check: o stamp casa com o pacote (o /boot veste a última dose)"
+            fi
+        else
+            say "check: o pacote do tema está ausente ($PACOTE_TEMA — o stamp é promessa)"
+            _vc_doente=1
+        fi
+        _vc_faltam=""
+        for _vc_tam in 12 16 24; do
+            [ -s "$BOOT_TEMA/fonts/Elite-$_vc_tam.pf2" ] || _vc_faltam="$_vc_faltam $_vc_tam"
+        done
+        if [ -n "$_vc_faltam" ]; then
+            say "check: as fontes .pf2 do chão faltam (tamanhos:$_vc_faltam — a próxima dose gera)"
+            _vc_doente=1
+        else
+            say "check: as fontes .pf2 12/16/24 vivem no chão do boot"
+        fi
+    fi
+    if [ "$_vc_doente" = 0 ]; then
+        say "check: SAÚDE (o tema do boot está inteiro)"
+        exit 0
+    fi
+    say "check: o tema pede a próxima dose (a saúde está no exit code)"
+    exit 1
+}
+
+# a PORTARIA DOS VERBOS (sem argumento, o APPLY de sempre segue)
+case "${1:-}" in
+    --list)  verbo_list ;;
+    --set)
+        if [ -n "${2:-}" ]; then verbo_set "$2"; fi
+        say "o --set pede um tema (o --list enumera o guarda-roupa)"
+        exit 1
+        ;;
+    --check) verbo_check ;;
+    --*)
+        say "verbo desconhecido: $1 (os verbos da casa: --list · --set <tema> · --check)"
+        exit 1
+        ;;
+esac
+
 # ── O APPLY (a única porta: copia, gera a fonte, veste os tokens, o  ───────
 #      mkconfig SÓ quando mudou — a lei E130)
 _grub_mudou=0
@@ -142,15 +302,22 @@ if [ ! -e /boot/grub ] && [ ! -f "$GRUB_DEFAULT" ]; then
 fi
 
 # 3. A CÓPIA para o /boot que o GRUB lê (a stamp é o juiz: a soma do
-#    pacote colada no chão do boot — a cópia SÓ corre quando difere)
+#    pacote colada no chão do boot — a cópia SÓ corre quando difere).
+#    v160 — O FILTRO DEFENSIVO: a cópia NUNCA confia no pacote — a
+#    receita (*.sh) e os README morrem NA PORTA (o cp -a de dir
+#    inteiro de era os carregava até o /boot que o GRUB lê — o
+#    vazamento do rig dump); o fonts/ e os icons/ sobem de sempre (os
+#    .pf2 são filhos do chão de cada máquina)
 if [ -d /boot/grub ]; then
-    _eg_selo="$( (cd "$PACOTE_TEMA" && find . -type f ! -name '.elite-stamp' | sort | xargs sha256sum 2>/dev/null) | sha256sum | cut -c1-32)"
+    _eg_selo="$(selo_do_pacote)"
     _eg_tem="$(cat "$BOOT_TEMA/.elite-stamp" 2>/dev/null || echo ausente)"
     if [ "$_eg_selo" != "$_eg_tem" ] || [ ! -d "$BOOT_TEMA" ]; then
         mkdir -p /boot/grub/themes 2>/dev/null || true
         if cp -a "$PACOTE_TEMA" /boot/grub/themes/ 2>/dev/null \
+            && rm -f "$BOOT_TEMA/generate-assets.sh" "$BOOT_TEMA/README.txt" \
+                   "$BOOT_TEMA/fonts/README.txt" 2>/dev/null \
             && printf '%s' "$_eg_selo" >"$BOOT_TEMA/.elite-stamp" 2>/dev/null; then
-            say "tema copiado para $BOOT_TEMA (selo $_eg_selo)"
+            say "tema copiado para $BOOT_TEMA (selo $_eg_selo — sem receita e sem papel: o filtro v160)"
             _grub_mudou=1
         else
             say "a cópia para o /boot falhou (a próxima dose repete o gesto)"

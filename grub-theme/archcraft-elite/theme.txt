@@ -1,5 +1,5 @@
-# Archcraft ELITE · GRUB2 theme (F33 · 1.0-153 → v159 O REDESIGN DAS
-# PROPORÇÕES)
+# Archcraft ELITE · GRUB2 theme (F33 · 1.0-153 → v159 o redesign das
+# proporções → v160 A GEOMETRIA SIMÉTRICA)
 # ──────────────────────────────────────────────────────────────────────────────
 # O BOOT VESTE A PALETA OBISDIANA DA CASA: base #11111b, seleção #1e1e2e,
 # acento #a855f7, acento forte #cba6f7, texto #cdd6f4, mudo #6c7086 — os
@@ -11,8 +11,16 @@
 # 46% da tela com itens de 36 px e espaçamento generoso (a régua de 42/6
 # de era apertava o cardápio); a barra de progresso veste os 9-slices
 # novos de 8 px (a de era esticava 8×8 até 16 px de altura e perdia a
-# borda); o contador "@TIMEOUT@" saía do papel (a régua de atalhos
-# assume o rodapé inteiro).
+# borda); o contador de era saía do papel (a régua de atalhos assume o
+# rodapé inteiro — o texto vazio é a lei, a barra fala sozinha).
+#
+# v160 — A GEOMETRIA SIMÉTRICA: a espessura da borda == o tamanho do
+# canto == raio+1, o anel de 1 px em TUDO — a emenda que borrava o arco
+# (canto 7×7 contra borda n/s de 4 px) morre; o menu_box entra na
+# receita (o fóssil 24×24 de era morre) vestindo o MESMO vidro #242436
+# com o anel #585b70 do chrome — o container sussurra, a seleção é a
+# única voz alta; a barra de 8 px casa a PILHA NATIVA 3+2+3 com o
+# height=8 dela abaixo (zero esticão vertical).
 #
 # A FONTE: as linhas "font" abaixo nascem como "Elite N" — o instalador
 # da casa (elite-grub-theme) gera o .pf2 LEGÍVEL via grub-mkfont a
@@ -26,10 +34,15 @@
 # Os ASSETS: background.png (a mesa com a aurora do acento), os 9-slices
 # menu_box/item/selection (as caixas esticáveis do gfxmenu),
 # progress_bar/progress_highlight (a contagem regressiva) e os ícones de
-# classe em icons/ — os selection/progress nascem do
-# generate-assets.py (a receita versionada: cantos SDF arredondados de
-# 6 px com anel de 1 px #a855f7, vidro #242436 translúcido e a barra
-# limpa de 8 px — stdlib pura, determinística).
+# classe em icons/ — selection/menu_box/progress nascem do
+# generate-assets.sh (a receita versionada em BASH+GAWK: a LEI DA
+# SIMETRIA v160 — espessura da borda == tamanho do canto == raio+1, o
+# anel de 1 px fecha contínuo das retas aos arcos; o vidro #242436
+# translúcido, o anel #a855f7 da seleção, o anel #585b70 do chrome no
+# menu_box e a barra de 8 px na pilha nativa 3+2+3 — determinística:
+# rodar de novo devolve os mesmos bytes); os item_* seguem os tiles
+# 24×24 de era (a receita não é deles — a auditoria da fase 10 os cobra
+# consumidos, não refeitos).
 
 title-text: "ARCHCRAFT ELITE"
 title-font: "Elite 24"

@@ -2550,6 +2550,11 @@ if grep -q 'desktop-image:' "grub-theme/archcraft-elite/theme.txt" 2>/dev/null; 
     t_ok "grub v153: o theme.txt da casa veste o background.png (a mesa obsidiana — a paleta fala a língua do desktop)"
 else
     t_fail "grub v153: o theme.txt da casa perdeu o desktop-image (a aurora do acento não é opcional)" "desktop-image: ausente no theme.txt"
+fi
+# v160 — A PORTA MORTA CURADA: o `fi` de cima faltava desde a v159 — a
+# zona inteira dos contratos do tema morava no RAMO MORTO do else (os
+# contratos só corriam se o theme.txt PERDESSE o desktop-image: nunca
+# viram a árvore); a porta acorda e a zona v159→v160 corre de verdade
 
 # v159 — O REDESIGN DAS PROPORÇÕES (a bancada: a seleção escuro-sobre-
 # escuro, o cardápio apertado e a barra esticada — tudo vira régua nova)
@@ -2566,14 +2571,69 @@ file_hasnt "grub v159: o contador @TIMEOUT@ é PROIBIDO no papel (o texto vazio 
 # pela própria lei da erradicação 1.0-103 e renasceu portátil)
 file_exists "grub v159: a receita generate-assets.sh NASCE no repo (a promessa versionada da F33 — a Fase 0 nomeou a falta)" "grub-theme/archcraft-elite/generate-assets.sh"
 file_has "grub v159: a receita veste o canto arredondado por SDF (o anel uniforme de 1 px nas diagonais)" "grub-theme/archcraft-elite/generate-assets.sh" 'function sdf('
-file_has "grub v159: a receita gera as bordas n/s FINAS de 4 px (a seleção leve)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera "$AQUI/selection_${1}.png" b "$2" "$3" "$1" 0'
+file_has "grub v160: a receita gera as bordas da seleção pela LEI DA SIMETRIA (a espessura == o canto 6×6 — a emenda de 4 px de era que deixava o c esticar por cima do arco morre)" "grub-theme/archcraft-elite/generate-assets.sh" 'n|s) l=48; a=6;  kind=b; r=0 ;;'
 file_has "grub v159: a paleta da receita é a da casa (#242436 translúcido + o roxo #a855f7)" "grub-theme/archcraft-elite/generate-assets.sh" 'ROXO_R=168;   ROXO_G=85;   ROXO_B=247'
 file_has "grub v159: o PNG nasce de blocos deflate ARMAZENADOS (compressão zero — determinismo total, o mawk do chão não carrega zlib)" "grub-theme/archcraft-elite/generate-assets.sh" 'blocos ARMAZENADOS'
 file_has "grub v159: o adler-32 da receita casa o par B||A big-endian (o selo do zlib)" "grub-theme/archcraft-elite/generate-assets.sh" 'wzb(int(B / 256) % 256); wzb(B % 256); wzb(int(A / 256) % 256); wzb(A % 256)'
 file_hasnt "grub v159: NENHUM .py na receita (a lei da erradicação — o juiz da fase 20 cobra)" "grub-theme/archcraft-elite/generate-assets.sh" 'import'
 file_has "grub v159: as fontes do menu são 12/16/24 (o título 24 é o novo degrau)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'for _eg_tam in 12 16 24; do'
 file_has "grub v159: o vestir do papel conhece o Elite 24 (o nome real do pf2 novo)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'Elite-24.pf2'
+# v160 — A GEOMETRIA SIMÉTRICA MATEMATICAMENTE PROVADA: a porta jura os
+# 9-slices PELA DIMENSÃO REAL DO IHDR (largura no offset 16, altura no
+# 20 — 4 bytes big-endian cada, lidos em OD puro e montados em
+# aritmética de awk; ZERO python na porteira); a LEI é uma só —
+# espessura da borda == tamanho do canto == raio+1, anel de 1 px em tudo
+png_dim() { # png_dim <png> -> "largura altura" (o IHDR em bytes crus)
+    od -An -tu1 -j16 -N8 "$1" 2>/dev/null \
+        | awk '{print $1*16777216 + $2*65536 + $3*256 + $4, $5*16777216 + $6*65536 + $7*256 + $8}'
+}
+_t160="grub-theme/archcraft-elite"
+read -r _v160_snw_l _v160_snw_a <<<"$(png_dim "$_t160/selection_nw.png")"
+read -r _v160_sn_l  _v160_sn_a  <<<"$(png_dim "$_t160/selection_n.png")"
+read -r _v160_sw_l  _v160_sw_a  <<<"$(png_dim "$_t160/selection_w.png")"
+if [ "${_v160_snw_a:-x}" = 6 ]; then t_ok "grub v160: altura(selection_nw) == 6 (o canto da seleção — a lei raio 5 + anel 1)"; else t_fail "grub v160: altura(selection_nw) == 6" "o IHDR lê ${_v160_snw_a:-ausente}"; fi
+if [ "${_v160_sn_a:-x}" = 6 ]; then t_ok "grub v160: altura(selection_n) == 6 (a borda casa a altura do canto — a emenda sem esticão)"; else t_fail "grub v160: altura(selection_n) == 6" "o IHDR lê ${_v160_sn_a:-ausente}"; fi
+if [ "${_v160_snw_l:-x}" = 6 ]; then t_ok "grub v160: largura(selection_nw) == 6 (o canto QUADRADO da família A)"; else t_fail "grub v160: largura(selection_nw) == 6" "o IHDR lê ${_v160_snw_l:-ausente}"; fi
+if [ "${_v160_sw_l:-x}" = 6 ]; then t_ok "grub v160: largura(selection_w) == 6 (a espessura da borda == o tamanho do canto — a LEI)"; else t_fail "grub v160: largura(selection_w) == 6" "o IHDR lê ${_v160_sw_l:-ausente}"; fi
+read -r _v160_pn_l _v160_pn_a <<<"$(png_dim "$_t160/progress_bar_n.png")"
+read -r _v160_pc_l _v160_pc_a <<<"$(png_dim "$_t160/progress_bar_c.png")"
+read -r _v160_ps_l _v160_ps_a <<<"$(png_dim "$_t160/progress_bar_s.png")"
+if [ "${_v160_pn_a:-x}" = 3 ]; then t_ok "grub v160: altura(progress_bar_n) == 3 (o canto da barra — raio 2 + anel 1)"; else t_fail "grub v160: altura(progress_bar_n) == 3" "o IHDR lê ${_v160_pn_a:-ausente}"; fi
+if [ "${_v160_pc_a:-x}" = 2 ]; then t_ok "grub v160: altura(progress_bar_c) == 2 (o miolo da barra)"; else t_fail "grub v160: altura(progress_bar_c) == 2" "o IHDR lê ${_v160_pc_a:-ausente}"; fi
+_v160_pilha=$(( ${_v160_pn_a:-0} + ${_v160_pc_a:-0} + ${_v160_ps_a:-0} ))
+if [ "$_v160_pilha" = 8 ]; then t_ok "grub v160: a PILHA NATIVA da barra == 8 (${_v160_pn_a}+${_v160_pc_a}+${_v160_ps_a} lidos do IHDR — casa o height=8 do theme.txt sem esticão vertical)"; else t_fail "grub v160: a pilha nativa da barra == 8 (3+2+3)" "a soma do IHDR deu $_v160_pilha"; fi
+read -r _v160_mnw_l _v160_mnw_a <<<"$(png_dim "$_t160/menu_box_nw.png")"
+read -r _v160_mn_l  _v160_mn_a  <<<"$(png_dim "$_t160/menu_box_n.png")"
+read -r _v160_mw_l  _v160_mw_a  <<<"$(png_dim "$_t160/menu_box_w.png")"
+if [ "${_v160_mnw_a:-x}" = 6 ] && [ "${_v160_mn_a:-x}" = 6 ] && [ "${_v160_mw_l:-x}" = 6 ]; then
+    t_ok "grub v160: o menu_box veste a MESMA lei (altura(nw)==altura(n)==largura(w)==6 — o fóssil 24×24 de era morreu)"
+else
+    t_fail "grub v160: o menu_box veste a MESMA lei (6==6==6)" "o IHDR lê nw_alt=${_v160_mnw_a:-?} n_alt=${_v160_mn_a:-?} w_larg=${_v160_mw_l:-?}"
 fi
+file_has "grub v160: a receita declara a FAMÍLIA A inteira (gera_caixa — a lei numa função só)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera_caixa selection'
+file_has "grub v160: o menu_box NASCE da receita (o container de era 24×24 fora da lei entra na família A)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera_caixa menu_box'
+file_has "grub v160: o menu_box veste o anel do TRILHO #585b70 (o CHROME — o container sussurra, a seleção é a única voz alta)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera_caixa menu_box "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$TRILHO_R" "$TRILHO_G" "$TRILHO_B" "$ALPHA_VIDRO"'
+file_has "grub v160: a FAMÍLIA B declara a pilha nativa no papel da receita (o c de 32×2 — a soma 3+2+3)" "grub-theme/archcraft-elite/generate-assets.sh" 'c)   l=32; a=2; kind=c ;;'
+file_has "grub v160: a receita gera as 36 fatias (as 27 de era + o menu_box na família)" "grub-theme/archcraft-elite/generate-assets.sh" '36 fatias regeneradas'
+# v160 — A HIGIENE DE ENTREGA (o vazamento de era morre nas TRÊS portas:
+# o staging do pacote filtra, a cópia pro /boot filtra, a dose ceifa os
+# fósseis dos rigs — a receita e os papéis são do REPO, nunca do boot)
+file_hasnt "grub v160: o staging NUNCA copia o dir inteiro do tema pro pacote (o cp -a de era vazava a receita e os papéis)" "$BS" 'cp -a /work/grub-theme/archcraft-elite/.'
+file_has "grub v160: o staging filtra — SÓ os PNGs da raiz sobem (nada implícito de dir inteiro)" "$BS" 'cp -p /work/grub-theme/archcraft-elite/*.png'
+file_has "grub v160: o theme.txt viaja NOMEADO (o papel do tema, único texto que embarca)" "$BS" 'cp -p /work/grub-theme/archcraft-elite/theme.txt'
+file_has "grub v160: o fonts/ do pacote nasce VAZIO no staging (os .pf2 são filhos do chão via grub-mkfont)" "$BS" 'mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/fonts'
+file_has "grub v160: os ícones de classe sobem NOMEADOS (o filtro não é cego — o que o boot veste, viaja)" "$BS" 'cp -p /work/grub-theme/archcraft-elite/icons/*.png'
+file_exists "grub v160: a receita FICA no repo (documentação versionada — nunca instala)" "grub-theme/archcraft-elite/generate-assets.sh"
+file_exists "grub v160: o README do tema FICA no repo (a papelada versionada — nunca instala)" "grub-theme/archcraft-elite/README.txt"
+file_has "grub v160: o selo do pacote FILTRA os papelões (a receita *.sh e os README nunca contam no vestuário)" "$AIROOTFS/usr/local/bin/elite-grub-theme" "! -name '*.sh' ! -name 'README.txt'"
+file_has "grub v160: a cópia pro /boot CEIFA o vazamento NA PORTA (o trio de era morre no caminho — a cópia nunca confia no pacote)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'rm -f "$BOOT_TEMA/generate-assets.sh" "$BOOT_TEMA/README.txt"'
+file_has "grub v160: a dose CEIFA o vazamento dos rigs de era (os três fósseis, com voz e idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _grub_vaza in /boot/grub/themes/archcraft-elite/generate-assets.sh'
+# v160 — A GESTÃO DE TEMAS (os verbos do instalador: --list enumera o
+# guarda-roupa, --set veste, --check pericia — o exit é o veredito)
+file_has "grub v160: o verbo --list enumera o guarda-roupa (o vestido marcado)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '--list)  verbo_list ;;'
+file_has "grub v160: o verbo --set veste o GRUB_THEME (tema validado no /boot antes do papel)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'if [ -n "${2:-}" ]; then verbo_set "$2"; fi'
+file_has "grub v160: o verbo --check pericia a saúde (o exit code é o veredito)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '--check) verbo_check ;;'
+file_has "grub v160: o --set honra a lei E130 (o mkconfig SÓ quando o token mudou de verdade)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'o mkconfig SÓ quando mudou (a lei E130) e o menu já vive'
 if grep -q 'elite/grub/wallpaper.png' "$BS" 2>/dev/null; then
     t_fail "grub F4: o PACOTE não embarca wallpaper no tema (zero binário de boot)" \
         "$(grep -n 'elite/grub/wallpaper.png' "$BS" | head -2)"
