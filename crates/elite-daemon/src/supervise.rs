@@ -2046,6 +2046,13 @@ mod tests {
 
     #[test]
     fn e201_f4a_zero_sigterm_espurio_em_multiplos_ciclos() {
+        // v160-fix — o par que LÊ o run_dir() trava junto com quem VESTE
+        // o XDG_RUNTIME_DIR (e150/e1072 no main.rs): o create_dir_all e o
+        // open do lock liam a var DUAS vezes e a corrida com o set_var do
+        // e1072 trocava o chão no meio (ENOENT na carne da porteira)
+        let _guard = crate::TRAVA_AMBIENTE
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         // E201 F4a — O CONTRATO DETERMINÍSTICO DO DÉBITO DA 1.0-116: o
         // supervisor NUNCA dispara SIGTERM em intervalo fixo; a ceifa de
         // órfãos só age quando o lock-file da vaga NÃO pertence a uma

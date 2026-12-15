@@ -71,26 +71,46 @@ _rc=$?
 # (cada um destravado ANTES da descida — o -exec por entrada corre em
 # pré-ordem) e os ARQUIVOS depois (a árvore inteira já travessável).
 # Sem find no chão, o chmod -R u+rwX veste de rede (o ambiente são).
-# O papel só fala quando o HOSTIL foi nomeado: destino que o dono não
-# conseguia LER ou ATRAVESSAR, arquivo que ele não conseguia abrir.
+# O papel só fala quando o HOSTIL foi nomeado — e o hostil é O MODO,
+# NÃO O ACESSO (a lição da CI da v160): o [ ! -r ] de nascimento media
+# o hostil pelos OLHOS de quem corre — e o container da suíte corre
+# como ROOT, que LÊ e ATRAVESSA o 0600/0000 sem sentir o cadeado (o
+# DAC override do root passa por toda permissão): a cura vestia, o
+# papel ficava MUDO, o contrato da fase 63 caía. A perícia honesta lê
+# os BITS do dono — os MESMOS bits que a cura soma: diretório sem
+# u+rx (find ! -perm -500), arquivo sem u+rw (find ! -perm -600) — o
+# modo é o FATO, os olhos do root nunca mais são o juiz.
 _fix=0
 for _a in "$@"; do
     if [ -d "$_a" ]; then
-        if [ ! -r "$_a" ] || [ ! -x "$_a" ]; then
-            _fix=$((_fix + 1))
-        fi
         if command -v find >/dev/null 2>&1; then
+            _n="$(find "$_a" \( -type d ! -perm -500 \) -o \( -type f ! -perm -600 \) 2>/dev/null | wc -l)"
+            [ "${_n:-0}" -gt 0 ] && _fix=$((_fix + 1))
             find "$_a" -type d -exec chmod u+rwx {} \; 2>/dev/null || true
             find "$_a" -type f -exec chmod u+rw {} \; 2>/dev/null || true
         else
+            # sem find no chão o acesso é o único juiz possível (o
+            # ambiente são — o root destes chãos é exceção nomeada)
+            if [ ! -r "$_a" ] || [ ! -x "$_a" ]; then
+                _fix=$((_fix + 1))
+            fi
             chmod -R u+rwX "$_a" 2>/dev/null || true
         fi
-    elif [ -f "$_a" ] && { [ ! -r "$_a" ] || [ ! -w "$_a" ]; }; then
-        _fix=$((_fix + 1))
-        chmod u+rw "$_a" 2>/dev/null || true
+    elif [ -f "$_a" ]; then
+        # o extraído único: o MODO julga (o bit é o fato — o acesso mente
+        # sob root); são intocado, hostil vestido E nomeado no papel
+        if command -v find >/dev/null 2>&1; then
+            if [ -n "$(find "$_a" -type f ! -perm -600 2>/dev/null)" ]; then
+                _fix=$((_fix + 1))
+                chmod u+rw "$_a" 2>/dev/null || true
+            fi
+        elif [ ! -r "$_a" ] || [ ! -w "$_a" ]; then
+            _fix=$((_fix + 1))
+            chmod u+rw "$_a" 2>/dev/null || true
+        fi
     fi
 done
-unset _a
+unset _a _n
 
 # o papel nomeia a cura quando o hostil foi vestido (o silêncio da
 # extração sã é saúde — o rc do tap real segue intocado abaixo)

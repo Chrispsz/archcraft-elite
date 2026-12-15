@@ -1290,10 +1290,16 @@ pub fn modo_lockdown(texto: &str) -> &str {
 pub fn parse_nofile_limits(texto: &str) -> Option<(u64, u64)> {
     for ln in texto.lines() {
         if ln.starts_with("Max open files") {
-            let campos: Vec<&str> = ln.split_whitespace().collect();
-            if campos.len() >= 3 {
-                let soft = campos[1].parse::<u64>().ok()?;
-                let hard = campos[2].parse::<u64>().ok()?;
+            // o rótulo são TRÊS palavras ("Max open files") — os números
+            // vestem nos campos 3 e 4 da linha, a MESMA gramática do
+            // nth(3) do craft-dump desde a 1.0-149 (o campos[1] de
+            // nascimento lia "open": parse None, o campo nascia n/d —
+            // a suíte do CI é quem pericia o núcleo, o sandbox não tem
+            // toolchain e o pulo honesto escondeu o réu até a run verde)
+            let numeros: Vec<&str> = ln.split_whitespace().skip(3).collect();
+            if numeros.len() >= 2 {
+                let soft = numeros[0].parse::<u64>().ok()?;
+                let hard = numeros[1].parse::<u64>().ok()?;
                 return Some((soft, hard));
             }
         }

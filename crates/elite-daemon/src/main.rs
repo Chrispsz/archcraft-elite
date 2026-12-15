@@ -1504,12 +1504,27 @@ fn thread_wakeguard() {
 //    de jogo (CPU governor performance + GPU amd_performance_level
 //    high) é o gamemoded NATIVO na mão do craft-game `on`) ──────────
 
+/// v160-fix — A TRAVA DOS TESTES QUE VESTEM O AMBIENTE: XDG_RUNTIME_DIR e
+/// WAYLAND_DISPLAY são estado do PROCESSO inteiro e a suíte corre os
+/// testes em PARALELO — o e201_f4a (supervise) lê o run_dir() DUAS vezes
+/// (create_dir_all e o open do lock da vaga) enquanto o e1072 SETA e
+/// REMOVE a MESMA var: a janela entre as duas leituras viu o chão trocar
+/// debaixo do juízo (create_dir_all num run_dir, open no OUTRO — ENOENT,
+/// a run local da porteira na v160 flagrou o par em carne, 1 falha em
+/// ~10). QUEM veste essas variáveis trava o par — os leitores de olhos
+/// próprios (áudio e cia., com fallback) seguem livres.
+#[cfg(test)]
+pub(crate) static TRAVA_AMBIENTE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn e150_o_socket_wayland_e_julgado_pelo_tipo() {
+        // v160-fix — o par que veste WAYLAND_DISPLAY/XDG_RUNTIME_DIR
+        // trava (a corrida com o e1072/e201 é a mesma variável do processo)
+        let _guard = TRAVA_AMBIENTE.lock().unwrap_or_else(|e| e.into_inner());
         // sem WAYLAND_DISPLAY (prova/CLI): sempre pronto (nada a esperar)
         // — e o NOME vazio (a identidade do relogin julga por ele)
         std::env::remove_var("WAYLAND_DISPLAY");
@@ -1547,6 +1562,9 @@ mod tests {
 
     #[test]
     fn e1072_a_vigia_do_socket_nasce_e_calada() {
+        // v160-fix — o par que veste WAYLAND_DISPLAY/XDG_RUNTIME_DIR
+        // trava (o e201_f4a lê o run_dir() no mesmo processo em paralelo)
+        let _guard = TRAVA_AMBIENTE.lock().unwrap_or_else(|e| e.into_inner());
         // sem WAYLAND_DISPLAY: a vigia nem nasce (o fd segue -1)
         std::env::remove_var("WAYLAND_DISPLAY");
         liga_vigia_socket();
