@@ -738,12 +738,13 @@ impl Dispatch<ws_mod::ext_workspace_group_handle_v1::ExtWorkspaceGroupHandleV1, 
                 g.entry(ordem)
                     .or_insert_with(|| workspace::MesaProto { nome: None });
             }
-            E::Removed => {
-                // o grupo morreu: o estado esquece a referência (o mapa
-                // segue coerente pelo `removed` de cada handle)
-                if estado.mesas_grupo.as_ref().map(|g| g.id()) == Some(grupo.id()) {
-                    estado.mesas_grupo = None;
-                }
+            // o grupo morreu: o estado esquece a referência (o mapa
+            // segue coerente pelo `removed` de cada handle) — a guarda
+            // da arma veste o if (a cura collapsible_match da CI v161)
+            E::Removed
+                if estado.mesas_grupo.as_ref().map(|g| g.id()) == Some(grupo.id()) =>
+            {
+                estado.mesas_grupo = None;
             }
             _ => {}
         }
@@ -844,10 +845,11 @@ impl Dispatch<zext::zext_workspace_group_handle_v1::ZextWorkspaceGroupHandleV1, 
                 g.entry(ordem)
                     .or_insert_with(|| workspace::MesaProto { nome: None });
             }
-            E::Removed => {
-                if estado.zext_grupo.as_ref().map(|g| g.id()) == Some(grupo.id()) {
-                    estado.zext_grupo = None;
-                }
+            // o gêmeo idem: a guarda da arma (a cura collapsible_match)
+            E::Removed
+                if estado.zext_grupo.as_ref().map(|g| g.id()) == Some(grupo.id()) =>
+            {
+                estado.zext_grupo = None;
             }
             _ => {}
         }
