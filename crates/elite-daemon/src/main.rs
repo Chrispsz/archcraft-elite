@@ -1361,11 +1361,17 @@ fn thread_netlink() {
             // ícones do modo novo (a dock preta/sem ícones do rig da
             // 1.0-93 nas trocas de resolução/refresh era a pílula pintada
             // no tamanho da era anterior) e a barra relê a pele CSS.
+            // v161 — O SELETOR DE PROJEÇÃO NO HOTPLUG: o craft-display-
+            // switch hotplug pergunta os QUATRO modos SÓ para a segunda
+            // tela recém-chegada desligada (o debounce de 1s mora DENTRO
+            // dele — o EDID assenta primeiro; o censo de nascida cala o
+            // boot configurado e o religar de quem já escolheu).
             if (data.contains("/drm") || data.contains("SUBSYSTEM=drm"))
                 && agora.saturating_sub(last_drm) > 800
             {
                 last_drm = agora;
                 dispara("/usr/local/bin/craft-display", &["apply"]);
+                dispara("/usr/local/bin/craft-display-switch", &["hotplug"]);
                 std::thread::spawn(|| {
                     std::thread::sleep(Duration::from_millis(400));
                     sinal_para_comms(&["craft-dock-rs"], libc::SIGUSR2);

@@ -1,0 +1,239 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · craft-display-switch (v161) — O SELETOR RÁPIDO DE PROJEÇÃO
+# ═══════════════════════════════════════════════════════════════════════════
+# A ORDEM v161: um seletor LEVE acionado pelo W-P (a memória muscular do
+# Windows — Super+P é projeção no planeta inteiro) E automaticamente pelo
+# elite-daemon no HOTPLUG de um segundo monitor/TV (HDMI/DP/USB-C — o
+# evento DRM do netlink com o debounce de 1s AQUI dentro), oferecendo os
+# QUATRO modos canônicos:
+#     1. Estender telas (lado a lado)
+#     2. Duplicar / Espelhar
+#     3. Somente segunda tela
+#     4. Somente tela principal
+#
+# O ARRAJO SALVO: a aplicação veste o wlr-randr de sempre e a PERSISTÊNCIA
+# é do craft-display (o verbo `save` com TODA a blindagem de casa — E107
+# contra lixo no conf, E194 T2 do Hz completo, v160 do casamento ±0.5 Hz:
+# NADA de gravar por conta própria) — o ~/.config/elite/displays.conf é a
+# FONTE ÚNICA do arranjo (o apply de todo boot restaura o que aqui foi
+# escolhido). A barra e a dock seguem ANCORADAS no monitor principal
+# (layer-shell do labwc: a superfície renasce na saída primária em toda
+# troca de arranjo — o daemon ainda SIGUSR2 os dois no evento DRM).
+#
+# O HOTPLUG HONESTO (a lei de quem não pergunta duas vezes):
+#   · o CENSO DE NASCIDA bootstrapa no primeiro evento da sessão (o
+#     rig que liga com DOIS monitores já configurados NUNCA é
+#     interrogado — o arranjo salvo veste calado);
+#   · a tecla que ACORDA desligada E não estava vista na sessão é a
+#     RECIÉM-CHEGADA (o único caso que pergunta);
+#   · a escolha do dono é a lei: quem escolheu 'Somente tela principal'
+#     e religou o MESMO monitor na MESMA sessão não ouve a pergunta de
+#     novo (o censo lembra).
+#
+# LEIS DA CASA: log em ~/.cache/elite/display.log (família E36); notify
+# em falha (nada morre calado); o wlr-randr NUNCA sem timeout (E126); a
+# recusa honesta sem segunda tela conectada é rc=0 com voz.
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+RANDR="${ELITE_RANDR:-wlr-randr}"
+RANDR_T=6
+DLOG="${XDG_CACHE_HOME:-$HOME/.cache}/elite/display.log"
+RUN_E="${XDG_RUNTIME_DIR:-/run/user/$(id -u 2>/dev/null || echo 0)}/elite"
+VISTAS="$RUN_E/display-switch-vistas"
+
+dlog() {
+    mkdir -p "${DLOG%/*}" 2>/dev/null || true
+    if [ -f "$DLOG" ] && [ "$(wc -c <"$DLOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
+        tail -c 131072 "$DLOG" > "$DLOG.tmp" 2>/dev/null && mv -f "$DLOG.tmp" "$DLOG"
+    fi
+    printf '[%s] %s\n' "$(date '+%F %T')" "$*" >>"$DLOG" 2>/dev/null || true
+    return 0
+}
+dnotify() {
+    command -v notify-send >/dev/null 2>&1 && \
+        timeout 5 notify-send -a 'Elite' -u normal -t 6000 'Projeção' "$1" || true
+    return 0
+}
+
+# ── O CENSO: NOME|ligada|preferido|atual|pos POR saída conectada ───────────
+# (a MESMA gramática do parser do craft-display — a prova da bancada: o
+# cabeçalho 'NOME "descrição"' de sempre, a marca '(preferred)' PELA
+# PALAVRA (a lição v160) e o 'Enabled:' decidindo quem está de pé; a
+# conectada-desligada é o header com (connected) E Enabled: no — o
+# alvo do hotplug; a desconectada nem entra)
+censo() {
+    timeout "$RANDR_T" "$RANDR" 2>/dev/null | awk '
+        function flush() {
+            if (name != "" && connected == "yes") {
+                if (pref == "") pref="-"
+                if (cur == "") cur="-"
+                if (pos == "") pos="-"
+                printf "%s|%s|%s|%s|%s\n", name, enabled, pref, cur, pos
+            }
+        }
+        /^[A-Za-z0-9-]+[ \t]+.*\(?connected|^[A-Za-z0-9-]+[ \t]+"/ {
+            flush()
+            name=$1
+            connected="no"
+            if ($0 ~ /connected\)/ && $0 !~ /disconnected\)/) connected="yes"
+            enabled=""; pref=""; cur=""; pos=""
+        }
+        /^Enabled:/  { enabled=$2; if (enabled == "yes") connected="yes" }
+        /Position:/  { pos=$2 }
+        /^[ \t]+[0-9]+x[0-9]+ px,/ {
+            if (index($0, "current") > 0) {
+                m=$1; r=""
+                for (i=2;i<=NF;i++) if ($i ~ /^[0-9.]+$/) r=$i
+                cur=m"@"r
+            }
+            if (index($0, "preferred") > 0 && pref == "") {
+                m=$1; r=""
+                for (i=2;i<=NF;i++) if ($i ~ /^[0-9.]+$/) r=$i
+                pref=m"@"r
+            }
+        }
+        END { flush() }
+    '
+}
+
+# a PRIMÁRIA: a primeira LIGADA na ordem do compositor (a âncora da casa —
+# barra/dock/lock vivem nela); a SECUNDÁRIA: a primeira CONECTADA qualquer
+# outra (ligada ou não — o modo escolhido decide o resto dela)
+primaria() { censo | awk -F'|' '$2 == "yes" { print $1; exit }'; }
+secundaria() {
+    _p="$(primaria)"
+    censo | awk -F'|' -v p="$_p" '$1 != p { print $1; exit }'
+}
+campo() { # campo <nome> <índice 2..5> — a coluna do censo
+    censo | awk -F'|' -v n="$1" '$1 == n { print $'"$2"'; exit }'
+}
+
+# ── os QUATRO MODOS (o wlr-randr de sempre; sec: a secundária, pri: a
+#      primária; o modo da sec é o PREFERIDO do EDID dela — a tela nunca
+#      fica num modo morto, a lei v160) ─────────────────────────────────────
+aplica_estender() { # lado a lado: a sec nasce à direita da primária
+    _w="$(campo "$3" 4)"; _w="${_w%%@*}"; _w="${_w%%x*}"
+    [ -n "$_w" ] || _w=1920
+    timeout "$RANDR_T" "$RANDR" --output "$1" --on --mode "$2" --pos "$_w,0" \
+        && dlog "switch: estender — $1 à direita de $3 ($_w,0)" \
+        && dnotify "Telas estendidas — $1 à direita"
+}
+aplica_espelhar() { # a MESMA região do layout: a sec na posição da primária
+    _pp="$(campo "$3" 5)"
+    [ -n "$_pp" ] && [ "$_pp" != "-" ] || _pp="0,0"
+    timeout "$RANDR_T" "$RANDR" --output "$1" --on --mode "$2" --pos "$_pp" \
+        && dlog "switch: espelhar — $1 sobre $3 ($_pp — a mesma região do layout)" \
+        && dnotify "Telas duplicadas — $1 espelhando $3"
+}
+aplica_somente_sec() { # a sec sobe sozinha no canto da casa
+    timeout "$RANDR_T" "$RANDR" --output "$1" --on --mode "$2" --pos "0,0" \
+        && timeout "$RANDR_T" "$RANDR" --output "$3" --off \
+        && dlog "switch: somente $1 — a primária $3 desce" \
+        && dnotify "Somente $1"
+}
+aplica_somente_pri() { # a casa de sempre: a sec desce
+    timeout "$RANDR_T" "$RANDR" --output "$1" --off \
+        && dlog "switch: somente $3 — a secundária $1 desce" \
+        && dnotify "Somente $3 (tela principal)"
+}
+
+# o SELETOR: os QUATRO modos canônicos no craft-pick da casa
+menu_pick() {
+    _escolha="$(printf '%s\n' \
+        'Estender telas (lado a lado)' \
+        'Duplicar / Espelhar' \
+        'Somente segunda tela' \
+        'Somente tela principal' \
+        | craft-pick -T 'Projeção — segunda tela' 2>/dev/null)" || return 1
+    printf '%s' "$_escolha"
+}
+
+# a VESTIMENTA: aplica o modo escolhido e persiste PELO CRAFT-DISPLAY (a
+# blindagem de casa inteira — o conf é a fonte única, nunca gravado aqui)
+veste_escolha() { # $1 = escolha, $2 = sec, $3 = modo-pref da sec, $4 = pri
+    case "$1" in
+        'Estender telas (lado a lado)')  aplica_estender "$2" "$3" "$4" ;;
+        'Duplicar / Espelhar')           aplica_espelhar "$2" "$3" "$4" ;;
+        'Somente segunda tela')          aplica_somente_sec "$2" "$3" "$4" ;;
+        'Somente tela principal')        aplica_somente_pri "$2" "$3" "$4" ;;
+        *) return 1 ;;
+    esac
+    # a persistência é do craft-display (o save guarda o AGORA com a
+    # guarda E107/E194/v160 — o arranjo volta nos próximos boots)
+    sleep 1
+    if command -v craft-display >/dev/null 2>&1 && craft-display save >/dev/null 2>&1; then
+        dnotify "Arranjo salvo — volta assim nos próximos boots"
+        dlog "switch: arranjo persistido no displays.conf (craft-display save)"
+    else
+        dlog "switch: o save assenta sozinho quando a tela parar (o watch do craft-display grava)"
+    fi
+}
+
+# ── O MODO MENU (o W-p — a mão do dono pergunta SEMPRE) ───────────────────
+do_menu() {
+    _pri="$(primaria)"
+    if [ -z "$_pri" ]; then
+        dnotify "Nenhuma tela ligada para projetar"
+        exit 0
+    fi
+    _sec="$(secundaria)"
+    if [ -z "$_sec" ]; then
+        dnotify "Nenhuma segunda tela conectada — conecte o cabo (HDMI/DP/USB-C) e chame de novo"
+        exit 0
+    fi
+    _pref="$(campo "$_sec" 3)"
+    [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo "$_sec" 4)"
+    _escolha="$(menu_pick)" || exit 0
+    veste_escolha "$_escolha" "$_sec" "$_pref" "$_pri"
+    exit 0
+}
+
+# ── O MODO HOTPLUG (o elite-daemon no evento DRM — debounce de 1s AQUI, ───
+#      o tempo do EDID assentar; a pergunta só nasce para a RECIÉM-CHEGADA
+#      desligada: o censo de nascida cala o boot configurado e o religar
+#      de quem já escolheu) ─────────────────────────────────────────────────
+do_hotplug() {
+    sleep 1
+    _pri="$(primaria)"
+    [ -n "$_pri" ] || exit 0
+    _sec="$(secundaria)"
+    [ -n "$_sec" ] || exit 0
+    # o censo de nascida: o primeiro evento da sessão REGISTRA sem perguntar
+    mkdir -p "$RUN_E" 2>/dev/null || true
+    if [ ! -f "$VISTAS" ]; then
+        censo | awk -F'|' '{ print $1 }' >"$VISTAS" 2>/dev/null || true
+        dlog "switch hotplug: censo de nascida registrado ($(tr '\n' ' ' <"$VISTAS" 2>/dev/null)) — o boot configurado nunca é interrogado"
+        exit 0
+    fi
+    # já vista nesta sessão? (a escolha do dono é a lei — sem segunda pergunta)
+    if grep -qx "$_sec" "$VISTAS" 2>/dev/null; then
+        exit 0
+    fi
+    printf '%s\n' "$_sec" >>"$VISTAS" 2>/dev/null || true
+    # a recém-chegada LIGADA é arranjo restaurado (o apply do daemon veste
+    # o salvo — a TV do dono que já tem lugar marcado não pergunta)
+    _lig="$(campo "$_sec" 2)"
+    [ "$_lig" = "yes" ] && exit 0
+    dlog "switch hotplug: $_sec recém-chegada desligada — o seletor pergunta (W-p também abre)"
+    _pref="$(campo "$_sec" 3)"
+    [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo "$_sec" 4)"
+    _escolha="$(menu_pick)" || exit 0
+    veste_escolha "$_escolha" "$_sec" "$_pref" "$_pri"
+    exit 0
+}
+
+case "${1:-menu}" in
+    menu)    do_menu ;;
+    hotplug) do_hotplug ;;
+    -h|--help|uso)
+        printf '%s\n' \
+            'uso: craft-display-switch [menu|hotplug] — o seletor de projeção' \
+            '' \
+            '  menu     os QUATRO modos no craft-pick (W-p — a mão do dono)' \
+            '  hotplug  o elite-daemon no evento DRM: pergunta SÓ para a' \
+            '           segunda tela recém-chegada desligada (debounce 1s)'
+        exit 0 ;;
+    *)       do_menu ;;
+esac

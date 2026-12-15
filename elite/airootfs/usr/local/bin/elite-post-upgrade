@@ -1091,6 +1091,129 @@ V161OCT
     unset _v161l_raiz _v161l_juiz _v161l_h1 _v161l_uid1 _v161l_loja _v161l_oct
 }
 
+# ── v161 (1.0-161) — A PROJEÇÃO NO SUPER+P E O W-DOWN UNIVERSAL NO rc.xml
+#      VIVO (a ordem da dose: o Super+P é a memória muscular do planeta —
+#      o W-p de era (print de região do teclado 75%) migra o COMBO para o
+#      W-S-p e veste o SELETOR DE PROJEÇÃO (craft-display-switch — os
+#      QUATRO modos canônicos); o W-Down de era (ToggleSnapToEdge down)
+#      cede ao gesto Windows de sempre — maximizada? RESTAURA; comum?
+#      MINIMIZA — o If com o query <maximized> é a MESMA gramática do
+#      ciclo de quadrantes W-Left/W-Right, validada pelo labwc-actions).
+#      O bind DO DONO é domínio: o W-p customizado nunca é tocado (a
+#      migração só veste o par de ERA exato); grep-gated por peça (a
+#      segunda dose é no-op byte a byte), juiz de XML + SEMÂNTICO antes
+#      do papel, backup único .bak-elite-v161ux, escrita ATÔMICA e
+#      reconfigure na sessão viva — a gramática de sempre.
+v161_tiling_projecao() {
+    _v161t_raiz="${1:-/home}"
+    _v161t_juiz="${2:-}"
+    for _v161t_h1 in "$_v161t_raiz"/*; do
+        [ -d "$_v161t_h1" ] || continue
+        _v161t_rc="$_v161t_h1/.config/labwc/rc.xml"
+        [ -f "$_v161t_rc" ] || continue
+        if [ -z "$_v161t_juiz" ]; then
+            _v161t_uid1="$(stat -c %u "$_v161t_h1" 2>/dev/null || echo 0)"
+            case "$_v161t_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v161t_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v161t_rc" || continue
+        # os portões: as TRÊS peças de era (o W-p do print, o W-S-p da
+        # tela inteira, o W-Down do snap de fundo)
+        _v161t_peca=0
+        grep -q 'key="W-p"' "$_v161t_rc" 2>/dev/null \
+            && grep -q 'command="craft-shot area"' "$_v161t_rc" 2>/dev/null \
+            && _v161t_peca=$((_v161t_peca + 1))
+        grep -q 'key="W-S-p"' "$_v161t_rc" 2>/dev/null \
+            && grep -q 'command="craft-shot full"' "$_v161t_rc" 2>/dev/null \
+            && _v161t_peca=$((_v161t_peca + 1))
+        grep -q 'ToggleSnapToEdge" direction="down' "$_v161t_rc" 2>/dev/null \
+            && _v161t_peca=$((_v161t_peca + 1))
+        [ "$_v161t_peca" -gt 0 ] || continue
+        _v161t_tmp="$(mktemp "${_v161t_rc%/*}/.elite-v161t.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v161t_tmp" ]; then
+            tlog "v161ux: rc.xml do uid ${_v161t_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # o awk veste as TRÊS peças: o W-p de ERA vira projeção (o combo
+        # de print desce para o W-S-p) e o W-Down ToggleSnapToEdge vira o
+        # If restaurar/minimizar — o bind PRÓPRIO do dono nunca é tocado
+        if awk '
+            BEGIN { dentro = 0; nb = 0 }
+            {
+                if (dentro == 0 && $0 ~ /<keybind key="W-(Down|p|S-p)">/) {
+                    dentro = 1; buf = $0 "\n"; next
+                }
+                if (dentro) {
+                    buf = buf $0 "\n"
+                    if ($0 ~ /<\/keybind>/) {
+                        dentro = 0
+                        if (buf ~ /key="W-p"/ && buf ~ /craft-shot area/) {
+                            print "    <keybind key=\"W-p\">"
+                            print "      <action name=\"Execute\" command=\"craft-display-switch menu\" />"
+                            print "    </keybind>"
+                        } else if (buf ~ /key="W-S-p"/ && buf ~ /craft-shot full/) {
+                            print "    <keybind key=\"W-S-p\">"
+                            print "      <action name=\"Execute\" command=\"craft-shot area\" />"
+                            print "    </keybind>"
+                        } else if (buf ~ /key="W-Down"/ && buf ~ /ToggleSnapToEdge" direction="down/) {
+                            print "    <keybind key=\"W-Down\">"
+                            print "      <action name=\"If\">"
+                            print "        <query>"
+                            print "          <maximized>yes</maximized>"
+                            print "        </query>"
+                            print "        <then>"
+                            print "          <action name=\"Unmaximize\" />"
+                            print "        </then>"
+                            print "        <else>"
+                            print "          <action name=\"Iconify\" />"
+                            print "        </else>"
+                            print "      </action>"
+                            print "    </keybind>"
+                        } else {
+                            printf "%s", buf
+                        }
+                        buf = ""
+                        next
+                    }
+                    next
+                }
+                print
+            }
+        ' "$_v161t_rc" >"$_v161t_tmp" 2>/dev/null && [ -s "$_v161t_tmp" ]; then
+            _v161t_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v161t_tmp" >/dev/null 2>&1 || _v161t_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v161t_tmp" >/dev/null 2>&1 || _v161t_ok=0
+            fi
+            if [ "$_v161t_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
+                craft-audit labwc-actions "$_v161t_tmp" >/dev/null 2>&1 || _v161t_ok=0
+            fi
+            if [ "$_v161t_ok" = 1 ]; then
+                _v161t_bak="${_v161t_rc}.bak-elite-v161ux"
+                [ -f "$_v161t_bak" ] || cp -p "$_v161t_rc" "$_v161t_bak" 2>/dev/null || true
+                _v161t_vestiu=0
+                chown --reference="$_v161t_rc" "$_v161t_tmp" 2>/dev/null \
+                    && chmod --reference="$_v161t_rc" "$_v161t_tmp" 2>/dev/null \
+                    && sync -f "$_v161t_tmp" 2>/dev/null \
+                    && mv -f "$_v161t_tmp" "$_v161t_rc" 2>/dev/null \
+                    && _v161t_vestiu=1
+                if [ "$_v161t_vestiu" = 1 ]; then
+                    tlog "v161ux: rc.xml do uid ${_v161t_uid1:-juiz} MIGRADO (o W-p veste a projeção com o print no W-S-p e o W-Down veste o restaurar/minimizar universal; backup em rc.xml.bak-elite-v161ux)"
+                    [ -n "$_v161t_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "v161ux: rc.xml do uid ${_v161t_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            else
+                tlog "v161ux: rc.xml do uid ${_v161t_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_v161t_tmp" ] && rm -f "$_v161t_tmp" 2>/dev/null || true
+        unset _v161t_peca _v161t_ok _v161t_vestiu _v161t_bak _v161t_tmp
+    done
+    unset _v161t_raiz _v161t_juiz _v161t_h1 _v161t_rc _v161t_uid1
+}
+
 # ── v161 — A PILHA DA LOJA FORA DA TRANSAÇÃO (a dose corre DENTRO do
 #      scriptlet post_upgrade com o db.lck seguro — NENHUM pacman -S
 #      nasce ali; o modo `pacotes` veste o WORKER DA FRONTEIRA da casa
@@ -2180,6 +2303,15 @@ fi
 if [ "${1:-}" = "juiz-v161loja" ]; then
     v161_loja_conf "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v161loja: concluído (o pre-seed da Loja + o octopi correram no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v161 — O MODO `juiz-v161ux` (a porta da CI para a projeção no W-p + o
+#      W-Down universal em rig de mentira: o W-p de era vira o seletor de
+#      projeção com o print no W-S-p e o W-Down ToggleSnapToEdge vira o
+#      restaurar/minimizar — a suíte pericia o papel DEPOIS)
+if [ "${1:-}" = "juiz-v161ux" ]; then
+    v161_tiling_projecao "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v161ux: concluído (a projeção W-p + o W-Down universal correram no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -6222,6 +6354,7 @@ v157_migra_rc /home
 v158_dedup_touchpad /home
 v161_destrava_exe /home
 v161_loja_conf /home
+v161_tiling_projecao /home
 v157_laptop
 v156_ceifa_cliphist /home
 v156_migra_menu /home

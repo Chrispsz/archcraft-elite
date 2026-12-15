@@ -1856,6 +1856,32 @@ file_has "migra v161: o plantio é ABSENT-ONLY (o arquivo do dono nunca é tocad
 file_has "migra v161: o modo pacotes instala a pilha FORA da transação (o worker da fronteira db.lck — a escola F28-b)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -S --needed --noconfirm $_v161p_falta'
 file_has "migra v161: a colheita do yay de era (o paru é o único — a duplicidade morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm yay'
 file_has "hook v161: o post-transaction despacha o modo pacotes pelo filtro -Qq (zero lock — a régua do debloat)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-post-upgrade pacotes'
+# v161 — O SELETOR RÁPIDO DE PROJEÇÃO + O TILING NATIVO (a ordem da dose: o
+# Super+P é a memória muscular do planeta e as W-setas a convenção universal)
+file_exists "switch v161: o seletor de projeção nasce" "$AIROOTFS/usr/local/bin/craft-display-switch"
+file_has "switch v161: os QUATRO modos canônicos no craft-pick (Estender/Duplicar/Somente segunda/Somente principal)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'Somente tela principal'
+file_has "switch v161: a persistência é do craft-display save (o displays.conf é a fonte única — nunca gravado por conta própria)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'craft-display save'
+file_has "switch v161: o hotplug com debounce de 1s (o EDID assenta antes da pergunta)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'sleep 1'
+file_has "switch v161: o censo de nascida cala o boot configurado (o rig de DOIS monitores nunca é interrogado)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'censo de nascida'
+file_has "switch v161: a recém-chegada JÁ LIGADA é arranjo restaurado (o apply do daemon vestiu o salvo — a TV com lugar marcado não pergunta)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'arranjo restaurado'
+file_has "switch v161: o wlr-randr NUNCA sem timeout (a lei E126 do craft-display na ponta nova)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'RANDR_T=6'
+file_has "daemon v161: o hotplug da DRM dispara o seletor (o evento netlink de sempre ganha a pergunta)" "crates/elite-daemon/src/main.rs" 'dispara("/usr/local/bin/craft-display-switch", &["hotplug"])'
+file_has "rc v161: o W-p é a PROJEÇÃO (a memória muscular do Super+P — o seletor de 4 modos)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'command="craft-display-switch menu"'
+file_has "rc v161: o combo de print do 75% desce para o W-S-p (a região — o gesto mais usado da E136)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-S-p">'
+if awk '/key="W-p"/{p=1} p && /command=/{print; exit}' "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null | grep -q 'craft-display-switch'; then
+    t_ok "rc v161: o W-p é a PROJEÇÃO e o print desceu para o W-S-p (o bloco inteiro do W-p fala com o seletor)"
+else
+    t_fail "rc v161: o W-p de era ainda é print" "$(awk '/key="W-p"/{p=1} p&&/command=/{print; exit}' "$AIROOTFS/etc/skel/.config/labwc/rc.xml")"
+fi
+file_has "rc v161: o W-Left veste o SnapToEdge left (o tiling nativo com o ciclo de quadrantes de era)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="SnapToEdge" direction="left" />'
+file_has "rc v161: o W-Right idem (a metade direita)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="SnapToEdge" direction="right" />'
+file_has "rc v161: o W-Up é ToggleMaximize (a convenção universal — o par com W-m de F16.2)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-Up">'
+file_has "rc v161: o W-Down é o gesto Windows (maximizada? RESTAURA — o Unmaximize do query <maximized>)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<maximized>yes</maximized>'
+file_has "rc v161: o W-Down comum MINIMIZA (o Iconify do else — a convenção inteira num If)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="Unmaximize" />'
+file_hasnt "rc v161: o ToggleSnapToEdge down de era NÃO volta (o snap de fundo segue no arraste magnético)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'ToggleSnapToEdge" direction="down'
+file_has "migra v161ux: a dose veste a projeção + o W-Down nos rigs vivos (juiz-v161ux é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v161_tiling_projecao /home'
+file_has "migra v161ux: o backup único da migração" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-v161ux'
+file_has "migra v161ux: o bind DO DONO no W-p é domínio (a migração só veste o par de ERA exato)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'migração só veste o par de ERA exato'
 file_has "labwc E192: a migração do ponteiro linear no rc.xml VIVO (grep-gated, com backup — o rig instalado veste a dose)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-flat'
 file_has "display E192: o VRR PERSISTIDO lido do conf (adaptive_do_conf — o campo que o apply já veste)" "$AIROOTFS/usr/local/bin/craft-display" 'adaptive_do_conf() {'
 file_has "display E192: o recover veste o VRR do dono no ciclo do link (pós-sono/OFF_MIN devolve a saída COM o VRR)" "$AIROOTFS/usr/local/bin/craft-display" 'o link re-treina com o modo E o VRR do dono'
@@ -3309,7 +3335,7 @@ file_hasnt "docs F12: a linha do craft-bars (supervisor aposentado) não volta a
 file_hasnt "docs F12: o craft-connect nmcli não volta" "docs/SCRIPTS.md" 'CONTROLA O NetworkManager'
 file_hasnt "docs F12: a dependência PyGObject da dock de era não volta" "docs/SCRIPTS.md" 'Depende de:** python3 + PyGObject'
 file_has "docs F12→F16.2: o craft-audio está APOSENTADO e o C-A-m é o pwvucontrol" "docs/SCRIPTS.md" 'pwvucontrol` (atalho `C-A-m`'
-file_has "docs F12: os atalhos do craft-shot em minúsculas (W-p / W-S-p)" "docs/SCRIPTS.md" '`W-p` (região)'
+file_has "docs F12→v161: o combo de print do 75% em minúsculas (W-S-p região — o W-p virou a projeção)" "docs/SCRIPTS.md" '`W-S-p` (região)'
 file_hasnt "docs F12: o item inexistente 'Verificar atualizações' no menu não volta" "docs/SCRIPTS.md" "'Verificar atualizações' no menu"
 
 # (i) A DOCUMENTAÇÃO DA FRENTE

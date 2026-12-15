@@ -520,11 +520,20 @@
     <keybind key="S-Print">
       <action name="Execute" command="craft-shot full" />
     </keybind>
+    <!-- v161 — SUPER+P É PROJEÇÃO (a memória muscular do planeta: o
+         W-p de era era o print de região do teclado 75% — a E136
+         migra o COMBO de print para o W-S-p (a região, o gesto mais
+         usado) e o Super+P veste o SELETOR DE PROJEÇÃO da casa: os
+         QUATRO modos canônicos (estender/duplicar/somente
+         segunda/somente principal) no craft-pick, com o hotplug do
+         daemon perguntando o MESMO menu quando a segunda tela
+         acorda; a tela inteira segue na tecla NATIVA S-Print de
+         sempre). -->
     <keybind key="W-p">
-      <action name="Execute" command="craft-shot area" />
+      <action name="Execute" command="craft-display-switch menu" />
     </keybind>
     <keybind key="W-S-p">
-      <action name="Execute" command="craft-shot full" />
+      <action name="Execute" command="craft-shot area" />
     </keybind>
 
     <!-- ===== E136 — OS ATALHOS UNIVERSAIS 60%/75% (Aula F75 Max) =====
@@ -615,8 +624,14 @@
          SnapToRegion é validado no arranque (região inexistente =
          'Invalid SnapToRegion id' no log do labwc). F16.2: o W-Up
          subiu para ToggleMaximize acima — o SNAP DE TOPO segue no
-         arraste magnético (a janela encosta no teto e encaixa) e o
-         W-Down segue ToggleSnapToEdge 'down' com o seu ciclo. -->
+         arraste magnético (a janela encosta no teto e encaixa).
+         v161 — O W-DOWN É A CONVENÇÃO UNIVERSAL (a ordem da dose: o
+         ToggleSnapToEdge 'down' de era cede o lugar ao gesto Windows
+         de sempre — maximizada? RESTAURA (Unmaximize); janela comum?
+         MINIMIZA (Iconify); o snap de fundo segue no arraste magnético
+         como o de topo — o If de UM nível com o query <maximized> é a
+         MESMA gramática do ciclo de quadrantes ao lado, validada pelo
+         craft-audit labwc-actions da porta F28). -->
     <keybind key="W-Left">
       <action name="If">
         <query>
@@ -644,7 +659,17 @@
       </action>
     </keybind>
     <keybind key="W-Down">
-      <action name="ToggleSnapToEdge" direction="down" />
+      <action name="If">
+        <query>
+          <maximized>yes</maximized>
+        </query>
+        <then>
+          <action name="Unmaximize" />
+        </then>
+        <else>
+          <action name="Iconify" />
+        </else>
+      </action>
     </keybind>
 
     <!-- BLOCO 3 — SUPER + SHIFT + SETAS MOVEM A JANELA ENTRE WORKSPACES

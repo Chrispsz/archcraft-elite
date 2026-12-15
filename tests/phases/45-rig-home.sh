@@ -1797,6 +1797,93 @@ cmp -s "$RIG161L/loja-antes.txt" "$LOJA161" && cmp -s "$RIG161L/oct-antes.txt" "
 unset RIG161L LOJA161 OCT161
 
 # ══════════════════════════════════════════════════════════════════════════
+# v161 — A PROJEÇÃO NO W-p + O W-DOWN UNIVERSAL EM CARNE (a porta
+# `juiz-v161ux`): um rc.xml de era (W-p no print de região, W-S-p na tela
+# inteira, W-Down no ToggleSnapToEdge down) veste o seletor de projeção com
+# o print descido para o W-S-p e o restaurar/minimizar no W-Down; o W-p
+# CUSTOMIZADO do dono é intocado; o papel parseia E passa no juiz
+# semântico; a segunda passada é no-op byte a byte.
+# ══════════════════════════════════════════════════════════════════════════
+RIG161X="$WORK/rig-v161ux"
+rm -rf "$RIG161X"
+mkdir -p "$RIG161X/home/dono/.config/labwc" "$RIG161X/home/amigo/.config/labwc"
+cat >"$RIG161X/home/dono/.config/labwc/rc.xml" <<'RC161UX'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <keyboard>
+    <keybind key="Print">
+      <action name="Execute" command="craft-shot area" />
+    </keybind>
+    <keybind key="W-p">
+      <action name="Execute" command="craft-shot area" />
+    </keybind>
+    <keybind key="W-S-p">
+      <action name="Execute" command="craft-shot full" />
+    </keybind>
+    <keybind key="W-Down">
+      <action name="ToggleSnapToEdge" direction="down" />
+    </keybind>
+  </keyboard>
+</labwc_config>
+RC161UX
+cat >"$RIG161X/home/amigo/.config/labwc/rc.xml" <<'RC161AM'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <keyboard>
+    <keybind key="W-p">
+      <action name="Execute" command="foot -e btop" />
+    </keybind>
+  </keyboard>
+</labwc_config>
+RC161AM
+RC161X="$RIG161X/home/dono/.config/labwc/rc.xml"
+RC161A="$RIG161X/home/amigo/.config/labwc/rc.xml"
+v161ux_rig() { # v161ux_rig <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161X/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup161x.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v161ux >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161X/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup161x.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v161ux >/dev/null 2>&1
+    fi
+}
+v161ux_rig "$RIG/posup161x.log"
+if awk '/key="W-p"/{p=1} p&&/command=/{print; exit}' "$RC161X" 2>/dev/null | grep -q 'craft-display-switch' \
+   && awk '/key="W-S-p"/{p=1} p&&/command=/{print; exit}' "$RC161X" 2>/dev/null | grep -q 'craft-shot area' \
+   && ! grep -q 'ToggleSnapToEdge" direction="down' "$RC161X" 2>/dev/null \
+   && grep -qF '<maximized>yes</maximized>' "$RC161X" 2>/dev/null \
+   && grep -qF '<action name="Unmaximize" />' "$RC161X" 2>/dev/null \
+   && grep -qF '<action name="Iconify" />' "$RC161X" 2>/dev/null; then
+    t_ok "rig v161ux: o W-p vira a projeção, o print desce para o W-S-p e o W-Down veste o restaurar/minimizar"
+else
+    t_fail "rig v161ux: a migração da projeção/tiling" "$(grep -n 'W-p\|W-Down\|W-S-p\|maximized' "$RC161X" | head -6)"
+fi
+if grep -qF 'command="foot -e btop"' "$RC161A" 2>/dev/null \
+   && ! grep -q 'craft-display-switch' "$RC161A" 2>/dev/null; then
+    t_ok "rig v161ux: o W-p CUSTOMIZADO do dono é intocado (a migração só veste o par de ERA exato)"
+else
+    t_fail "rig v161ux: o domínio do dono no W-p" "$(cat "$RC161A" 2>/dev/null)"
+fi
+file_exists "rig v161ux: o backup .bak-elite-v161ux nasce ao lado do rc.xml" "$RC161X.bak-elite-v161ux"
+if [ "$tem_juiz" = 1 ] && "$JUIZDIR/craft-audit" xml "$RC161X" >/dev/null 2>&1 \
+   && "$JUIZDIR/craft-audit" labwc-actions "$RC161X" >/dev/null 2>&1; then
+    t_ok "rig v161ux: o rc.xml migrado parseia E passa no juiz semântico (o If/maximized é a gramática do labwc-config(5))"
+elif [ "$tem_juiz" = 1 ]; then
+    t_fail "rig v161ux: o rc.xml migrado no juiz" "$("$JUIZDIR/craft-audit" labwc-actions "$RC161X" 2>&1 | head -3)"
+else
+    t_skip "rig v161ux: o parser de verdade no rc.xml migrado" "craft-audit ausente (cargo fora — juízo do CI)"
+fi
+cp -p "$RC161X" "$RIG161X/rc-antes.txt"
+v161ux_rig "$RIG/posup161xb.log"
+cmp -s "$RIG161X/rc-antes.txt" "$RC161X" \
+    && t_ok "rig v161ux: a segunda passada é NO-OP byte a byte (as peças de era vestiram — nada a fazer)" \
+    || t_fail "rig v161ux: a idempotência da projeção/tiling" "o rc.xml mudou na segunda passada"
+unset RIG161X RC161X RC161A
+
+# ══════════════════════════════════════════════════════════════════════════
 # v157 (E43) — O CINTO DO NOTEBOOK EM CARNE (a porta `juiz-v157l` com o
 # ELITE_SYSROOT de papel): no chassi portátil (DMI 10) os mestres da
 # tampa S3 (logind) e da bateria crítica (UPower) vestem o /etc; no
