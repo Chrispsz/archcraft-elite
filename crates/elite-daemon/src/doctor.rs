@@ -38,13 +38,13 @@
 //      auto_null — o sequestro do monitor é doença nomeada);
 //   7. o GAMEMODE (informativo: o gamemoded é sob demanda — o estado é
 //      a notícia, não o veredito);
-//   8. a MESA da sessão (v160 · informativo, paridade com o Alt+Tab):
+//   8. a MESA da sessão (v161 · informativo, paridade com o Alt+Tab):
 //      a mesa corrente do snapshot do bus, o total e os NOMES do rc.xml,
 //      a COBERTURA do aprendizado (janelas com mesa conhecida), a
 //      presença ativa (F11 — on_current_workspace por toplevel_id) e a
-//      SONDA do protocolo de mesas (ext/zext_workspace_manager_v1 no
-//      registry: o global que o labwc 0.20.3 NÃO anuncia — o dia que
-//      anunciar, a migração da mesa aprendida nasce nomeada).
+//      PERGUNTA do protocolo de mesas ao registry (ext/zext_
+//      workspace_manager_v1 — o rig 1.0-160 PROVOU o labwc anunciando
+//      ext v1: o daemon da sessão binda e o state.active é a verdade).
 use std::io::Write;
 use std::path::PathBuf;
 
@@ -502,13 +502,14 @@ pub fn run() -> i32 {
     rc
 }
 
-/// (8) a MESA da sessão (v160 · informativo — a mesa aprendida+F11 é a
-/// verdade de sempre; o estado é a notícia): o snapshot de boas-vindas
-/// do bus dá a mesa CORRENTE e as janelas com as tags (a cobertura do
-/// aprendizado e a presença ativa do protocolo F11), o rc.xml vivo dá o
-/// total e os nomes, e a sonda do registry diz se o compositor anuncia
-/// o protocolo de mesas (o labwc 0.20.3 não anuncia — o silêncio é a
-/// resposta honesta, o global que aparecer nomeia a migração).
+/// (8) a MESA da sessão (v160 informativo → v161 O PROTOCOLO BINDADO): o
+/// snapshot de boas-vindas do bus dá a mesa CORRENTE e as janelas com as
+/// tags (a cobertura do aprendizado e a presença ativa do protocolo
+/// F11), o rc.xml vivo dá o total e os nomes, e a sonda do registry diz
+/// se o compositor anuncia o protocolo de mesas (o rig 1.0-160 provou
+/// que o labwc 0.20.3-2.1 ANUNCIA ext_workspace_manager_v1 v1 — o
+/// daemon da sessão binda e o state.active é a verdade; o doctor de 1
+/// tiro pergunta ao registry a MESMA pergunta da despachante).
 fn diag_mesa() -> Diag {
     // A SONDA PRIMEIRO (a MESMA pergunta da despachante, resposta própria:
     // o doctor é processo de 1 tiro — um roundtrip do registry, zero bind)
@@ -517,8 +518,8 @@ fn diag_mesa() -> Diag {
         .lock()
         .unwrap_or_else(|e| e.into_inner());
     let protocolo = match (ext, zext) {
-        (Some(v), _) => format!("ext_workspace_manager_v1 v{v} anunciado (a migração nasce nomeada)"),
-        (None, Some(v)) => format!("zext_workspace_manager_v1 v{v} anunciado (a migração nasce nomeada)"),
+        (Some(v), _) => format!("ext_workspace_manager_v1 v{v} anunciado (o daemon da sessão BINDA — o state.active veste a mesa REAL em toda troca; v161)"),
+        (None, Some(v)) => format!("zext_workspace_manager_v1 v{v} anunciado (o daemon da sessão BINDA pelo gêmeo de queda; v161)"),
         (None, None) => "ext/zext ausentes (o labwc não fala — a mesa aprendida+F11 é a verdade)".into(),
     };
     // o total e os NOMES do rc.xml VIVO (o parse puro da casa)

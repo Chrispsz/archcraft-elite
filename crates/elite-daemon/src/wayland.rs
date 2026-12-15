@@ -32,11 +32,14 @@
 //     inhibitor "idle" no logind e a mídia tocando (MPRIS) também
 //     segura a mão (o pedido do dono: "respeitando inibidores de
 //     jogos/mídia").
-//   · A MESA APRENDIDA: TODO foco crava a mesa da janela focada (E194
-//     — a heurística honesta do labwc sem protocolo de mesa; o
-//     aprendizado de era atrás do pulo sintetizado morreu com o
-//     wlrctl) e o registry SONDA os globals de mesa (v160 — ver
-//     workspace::PROTOCOLOS_MESA).
+//   · A MESA REAL DO PROTOCOLO (v161): o binding de
+//     ext_workspace_manager_v1 (zext de queda) — o `state.active` de
+//     cada workspace_handle crava a mesa corrente em TODA troca
+//     (GoToDesktop, SendToDesktop, scroll, OSD, client-menu); o
+//     aprendizado por foco segue como queda honesta para o compositor
+//     que não fala o protocolo (E194 — o cinto dos binds `<default/>`
+//     que a casa não vê) e o registry SONDA os globals
+//     (workspace::PROTOCOLOS_MESA — a sonda da v160 virou o bind).
 //
 // O FIO: UMA thread despachante (blocking_dispatch — o event queue
 // dela), os pedidos de verbo chegam por request thread-safe e o flush
@@ -50,7 +53,30 @@ use std::sync::{Arc, Mutex, OnceLock};
 use wayland_client::protocol::{wl_output, wl_registry};
 use wayland_client::{Connection, Dispatch, Proxy, QueueHandle};
 use wayland_protocols::ext::idle_notify::v1::client as idle_mod;
+use wayland_protocols::ext::workspace::v1::client as ws_mod;
 use wayland_protocols_wlr::foreign_toplevel::v1::client as tl_mod;
+
+// ── v161 — O ZEXT DE QUEDA (o gêmeo de era wlroots do ext-workspace): ──
+//      o protocolo vive no repo (protocols/zext-workspace-v1.xml — o
+//      MESMO conteúdo do staging com os três nomes `zext_`) e o código
+//      nasce AQUI pelo wayland-scanner (o caminho resolve pelo
+//      CARGO_MANIFEST_DIR do crate — a MESMA via que o wayland-protocols
+//      usa internamente). A estrutura espelha a do macro upstream
+//      (o módulo __interfaces + o código cliente em cima).
+pub mod zext {
+    #![allow(dead_code, non_camel_case_types, unused_unsafe, unused_variables)]
+    #![allow(non_upper_case_globals, non_snake_case, unused_imports, missing_docs, clippy::all)]
+    use wayland_client;
+    use wayland_client::protocol::*;
+
+    pub mod __interfaces {
+        use wayland_client::protocol::__interfaces::*;
+        wayland_scanner::generate_interfaces!("protocols/zext-workspace-v1.xml");
+    }
+    use self::__interfaces::*;
+
+    wayland_scanner::generate_client_code!("protocols/zext-workspace-v1.xml");
+}
 
 use elite_core::{BusMsg, WindowInfo, WorkspaceInfo};
 
@@ -406,7 +432,7 @@ pub fn start() -> Option<()> {
             }
         })
         .ok()?;
-    eprintln!("elite-daemon: cliente Wayland NATIVO no ar (foreign-toplevel + idle-notify)");
+    eprintln!("elite-daemon: cliente Wayland NATIVO no ar (foreign-toplevel + idle-notify + mesas ext-workspace)");
     Some(())
 }
 
@@ -416,6 +442,15 @@ struct Estado {
     manager: Option<tl_mod::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManagerV1>,
     seat: Option<wayland_client::protocol::wl_seat::WlSeat>,
     notifier: Option<idle_mod::ext_idle_notifier_v1::ExtIdleNotifierV1>,
+    /// v161 — O MANAGER DE MESAS ext (o bind real: quem chega primeiro
+    /// veste — o zext de queda NUNCA binda junto com o ext)
+    mesas_ext: Option<ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1>,
+    /// v161 — o grupo de mesas ext (o labwc planta UM para tudo)
+    mesas_grupo: Option<ws_mod::ext_workspace_group_handle_v1::ExtWorkspaceGroupHandleV1>,
+    /// v161 — O MANAGER DE MESAS zext (a queda de era wlroots)
+    zext_mesas: Option<zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1>,
+    /// v161 — o grupo zext (o par do de cima)
+    zext_grupo: Option<zext::zext_workspace_group_handle_v1::ZextWorkspaceGroupHandleV1>,
     /// a trava da vigília está acesa (a 2ª notificação conta DE travado)
     trava_armada: bool,
     // E194-b T6 — A BANDEIRA tela_apagada MORREU COM O CORTE: o lock é
@@ -483,24 +518,50 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Estado {
                     >(name, version.min(1), qh, ());
                     estado.seat = Some(s);
                 }
-                // v160 — A SONDA DE MESA (paridade com o Alt+Tab): o
-                // global que o labwc 0.20.3 NÃO anuncia — o dia que o
-                // compositor falar, a casa SABE (a sonda registra e a
-                // migração da mesa aprendida para o protocolo nasce
-                // quando o rig confirmar). NENHUM bind: a mesa aprendida
-                // + F11 segue sendo a verdade publicada; se o global
-                // nunca aparecer, nada loga e nada muda.
+                // v161 — O BINDING REAL DO PROTOCOLO DE MESAS (a sonda
+                // de era REGISTRAVA e a mesa aprendida seguia de verdade
+                // — o dump-profundo-v160 fotografou o rig anunciando
+                // ext_workspace_manager_v1 v1 com o desk N/A e a dock
+                // mostrando dots de outras mesas). O labwc 0.20.3 planta
+                // UM grupo com um workspace_handle por desktop do rc.xml
+                // (name = o <name> do <desktops>) e troca o bit
+                // `state.active` em CADA GoToDesktop/SendToDesktop (a
+                // fonte workspaces.c dele veste set_active na troca —
+                // SEM exceção): o bind é a MESA REAL de qualquer porta
+                // (teclado, scroll da barra, OSD, client-menu). O zext é
+                // a queda de era wlroots (o MESMO conteúdo, nomes
+                // próprios) — quem aparecer primeiro veste; NUNCA os dois.
                 "ext_workspace_manager_v1" => {
                     workspace::sonda_mesa(Some(version), None);
-                    eprintln!(
-                        "mesa: o compositor anuncia ext_workspace_manager_v1 v{version} — a sonda registra; a migração da mesa aprendida para o protocolo nasce quando o rig confirmar"
-                    );
+                    if estado.mesas_ext.is_none() && estado.zext_mesas.is_none() {
+                        let m = registry.bind::<
+                            ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1,
+                            _, _,
+                        >(name, version.min(1), qh, ());
+                        *workspace::PROTOCOLO_BINDADO
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner()) = "ext".into();
+                        estado.mesas_ext = Some(m);
+                        eprintln!(
+                            "mesa: ext_workspace_manager_v1 v{version} BINDADO — o state.active de cada handle veste a mesa REAL (o papel $XDG_RUNTIME_DIR/elite/desk e o bus no MESMO evento; a dock isola por mesa em toda troca; v161)"
+                        );
+                    }
                 }
                 "zext_workspace_manager_v1" => {
                     workspace::sonda_mesa(None, Some(version));
-                    eprintln!(
-                        "mesa: o compositor anuncia zext_workspace_manager_v1 v{version} — a sonda registra; a migração da mesa aprendida para o protocolo nasce quando o rig confirmar"
-                    );
+                    if estado.mesas_ext.is_none() && estado.zext_mesas.is_none() {
+                        let m = registry.bind::<
+                            zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1,
+                            _, _,
+                        >(name, version.min(1), qh, ());
+                        *workspace::PROTOCOLO_BINDADO
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner()) = "zext".into();
+                        estado.zext_mesas = Some(m);
+                        eprintln!(
+                            "mesa: zext_workspace_manager_v1 v{version} BINDADO (o gêmeo de era wlroots — a MESMA verdade pelo caminho de queda; v161)"
+                        );
+                    }
                 }
                 // E190 T4 — O WL_OUTPUT NO FIO (a persistência dos 200 Hz
                 // por evento: cada Mode/Scale do protocolo acorda o
@@ -600,6 +661,229 @@ impl Dispatch<wl_output::WlOutput, ()> for Estado {
                 if !arranque_recente() =>
             {
                 agenda_save_display();
+            }
+            _ => {}
+        }
+    }
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// v161 — O PROTOCOLO DE MESAS (o binding real: ext em pé, zext de queda)
+// ═════════════════════════════════════════════════════════════════════════
+// A GRAMÁTICA DO PROTOCOLO (ext-workspace-v1 — o zext fala o mesmo):
+//   manager → `workspace_group` (o grupo nasce por evento) e cada
+//   workspace_handle nasce por `workspace_enter` NO GRUPO (o `workspace`
+//   do manager anuncia o handle antes do grupo); cada handle fala
+//   `name` (o <name> do rc.xml no labwc), `state` (o bitfield com
+//   `active`) e `removed`. A CASA escuta: o `name` planta o mapa, o
+//   `active` veste a mesa REAL (workspace::protocolo_ativa — o papel, o
+//   sync e a publicação no MESMO evento) e o `removed` esquece a mesa.
+// A ordem de chegada (o u32 do udata de cada handle) é o cinto do
+// index para o nome que o rc.xml vivo não conhece — a MESMA lei do
+// juízo puro testado no workspace.rs.
+
+/// v161 — a próxima ordem de chegada (o udata dos workspace_handles).
+fn proxima_ordem_mesa() -> u32 {
+    workspace::PROTO_ORDEM.fetch_add(1, Ordering::Relaxed) as u32 + 1
+}
+
+impl Dispatch<ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1, ()> for Estado {
+    // o grupo e os handles nascem de EVENTO do servidor (o udata do
+    // handle é a ordem de chegada — o cinto do index)
+    wayland_client::event_created_child!(Estado, ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1, [
+        ws_mod::ext_workspace_manager_v1::EVT_WORKSPACE_GROUP_OPCODE => (ws_mod::ext_workspace_group_handle_v1::ExtWorkspaceGroupHandleV1, ()),
+        ws_mod::ext_workspace_manager_v1::EVT_WORKSPACE_OPCODE => (ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1, proxima_ordem_mesa()),
+    ]);
+
+    fn event(
+        _estado: &mut Estado,
+        _manager: &ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1,
+        _event: ws_mod::ext_workspace_manager_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        // o `workspace` de cada handle chega com o objeto JÁ criado pelo
+        // event_created_child (o udata é a ordem); o grupo planta o
+        // mapa na chegada DELE (o braço do grupo abaixo)
+    }
+}
+
+impl Dispatch<ws_mod::ext_workspace_group_handle_v1::ExtWorkspaceGroupHandleV1, ()> for Estado {
+    wayland_client::event_created_child!(Estado, ws_mod::ext_workspace_group_handle_v1::ExtWorkspaceGroupHandleV1, [
+        ws_mod::ext_workspace_group_handle_v1::EVT_WORKSPACE_ENTER_OPCODE => (ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1, proxima_ordem_mesa()),
+    ]);
+
+    fn event(
+        estado: &mut Estado,
+        grupo: &ws_mod::ext_workspace_group_handle_v1::ExtWorkspaceGroupHandleV1,
+        event: ws_mod::ext_workspace_group_handle_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        use ws_mod::ext_workspace_group_handle_v1::Event as E;
+        match event {
+            E::WorkspaceEnter { workspace } => {
+                if estado.mesas_grupo.is_none() {
+                    estado.mesas_grupo = Some(grupo.clone());
+                }
+                let ordem = workspace.data::<u32>().copied().unwrap_or(0);
+                if ordem == 0 {
+                    return; // sem ordem não há contrato (nunca devia)
+                }
+                let mut g = workspace::MESAS_PROTO
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                g.entry(ordem)
+                    .or_insert_with(|| workspace::MesaProto { nome: None, ordem });
+            }
+            E::Removed => {
+                // o grupo morreu: o estado esquece a referência (o mapa
+                // segue coerente pelo `removed` de cada handle)
+                if estado.mesas_grupo.as_ref().map(|g| g.id()) == Some(grupo.id()) {
+                    estado.mesas_grupo = None;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1, u32> for Estado {
+    fn event(
+        _estado: &mut Estado,
+        _handle: &ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1,
+        event: ws_mod::ext_workspace_handle_v1::Event,
+        ordem: &u32,
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        use ws_mod::ext_workspace_handle_v1::Event as E;
+        match event {
+            E::Name { name } => {
+                let mut g = workspace::MESAS_PROTO
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                let e = g.entry(*ordem).or_insert_with(|| workspace::MesaProto {
+                    nome: None,
+                    ordem: *ordem,
+                });
+                e.nome = Some(name);
+            }
+            E::State { state } => {
+                // O BIT `active` É A MESA REAL (o labwc troca em CADA
+                // GoToDesktop/SendToDesktop — o dump v160 provou a falta
+                // que a sonda passiva deixava)
+                if state.contains(ws_mod::ext_workspace_handle_v1::State::Active) {
+                    let nome = workspace::MESAS_PROTO
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .get(ordem)
+                        .and_then(|m| m.nome.clone());
+                    workspace::protocolo_ativa(nome.as_deref(), *ordem);
+                }
+            }
+            E::Removed => {
+                workspace::protocolo_morre(*ordem);
+            }
+            _ => {} // capabilities/coordinates/id: a casa não pede nada
+        }
+    }
+}
+
+// ── v161 — O ZEXT DE QUEDA (os MESMOS braços com os tipos do gêmeo) ─────
+
+impl Dispatch<zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1, ()> for Estado {
+    wayland_client::event_created_child!(Estado, zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1, [
+        zext::zext_workspace_manager_v1::EVT_WORKSPACE_GROUP_OPCODE => (zext::zext_workspace_group_handle_v1::ZextWorkspaceGroupHandleV1, ()),
+        zext::zext_workspace_manager_v1::EVT_WORKSPACE_OPCODE => (zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1, proxima_ordem_mesa()),
+    ]);
+
+    fn event(
+        _estado: &mut Estado,
+        _manager: &zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1,
+        _event: zext::zext_workspace_manager_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        // idem o ext (o objeto nasce no event_created_child)
+    }
+}
+
+impl Dispatch<zext::zext_workspace_group_handle_v1::ZextWorkspaceGroupHandleV1, ()> for Estado {
+    wayland_client::event_created_child!(Estado, zext::zext_workspace_group_handle_v1::ZextWorkspaceGroupHandleV1, [
+        zext::zext_workspace_group_handle_v1::EVT_WORKSPACE_ENTER_OPCODE => (zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1, proxima_ordem_mesa()),
+    ]);
+
+    fn event(
+        estado: &mut Estado,
+        grupo: &zext::zext_workspace_group_handle_v1::ZextWorkspaceGroupHandleV1,
+        event: zext::zext_workspace_group_handle_v1::Event,
+        _data: &(),
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        use zext::zext_workspace_group_handle_v1::Event as E;
+        match event {
+            E::WorkspaceEnter { workspace } => {
+                if estado.zext_grupo.is_none() {
+                    estado.zext_grupo = Some(grupo.clone());
+                }
+                let ordem = workspace.data::<u32>().copied().unwrap_or(0);
+                if ordem == 0 {
+                    return;
+                }
+                let mut g = workspace::MESAS_PROTO
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                g.entry(ordem)
+                    .or_insert_with(|| workspace::MesaProto { nome: None, ordem });
+            }
+            E::Removed => {
+                if estado.zext_grupo.as_ref().map(|g| g.id()) == Some(grupo.id()) {
+                    estado.zext_grupo = None;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1, u32> for Estado {
+    fn event(
+        _estado: &mut Estado,
+        _handle: &zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1,
+        event: zext::zext_workspace_handle_v1::Event,
+        ordem: &u32,
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+    ) {
+        use zext::zext_workspace_handle_v1::Event as E;
+        match event {
+            E::Name { name } => {
+                let mut g = workspace::MESAS_PROTO
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                let e = g.entry(*ordem).or_insert_with(|| workspace::MesaProto {
+                    nome: None,
+                    ordem: *ordem,
+                });
+                e.nome = Some(name);
+            }
+            E::State { state } => {
+                if state.contains(zext::zext_workspace_handle_v1::State::Active) {
+                    let nome = workspace::MESAS_PROTO
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .get(ordem)
+                        .and_then(|m| m.nome.clone());
+                    workspace::protocolo_ativa(nome.as_deref(), *ordem);
+                }
+            }
+            E::Removed => {
+                workspace::protocolo_morre(*ordem);
             }
             _ => {}
         }

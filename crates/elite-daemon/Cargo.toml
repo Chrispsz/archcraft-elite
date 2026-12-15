@@ -24,3 +24,8 @@ wayland-backend = { version = "0.3", features = ["dlopen"] }
 # os protocolos: wlr (foreign-toplevel) + ext (idle-notify, staging)
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
+# v161 — O ZEXT DE QUEDA: o geração do zext_workspace_manager_v1 mora no
+# repo (protocols/zext-workspace-v1.xml — o gêmeo de era wlroots do
+# ext-workspace-v1); o scanner é o MESMO que o wayland-protocols usa
+# internamente (a dependência transita vira DIRETA — o macro é público)
+wayland-scanner = "0.31"

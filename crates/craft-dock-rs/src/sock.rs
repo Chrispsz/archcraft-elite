@@ -630,6 +630,48 @@ mod tests {
     }
 
     #[test]
+    fn v161_a_mesa_vazia_nem_acende_indicador_nem_da_janela() {
+        // v161 — O CENÁRIO DA TAREFA em carne de contrato: o Firefox e o
+        // foot abertos APENAS na mesa 1 (desk=1, o protocolo disse
+        // on_current_workspace=false para ambos — a troca de mesa vestiu
+        // o output_leave neles) e o dono NA MESA 2 VAZIA. A régua única
+        // da dock (janela_da_mesa → presenca_na_mesa) devolve FALSE para
+        // TODAS as janelas da mesa 1: nenhum pin acende a bolinha de
+        // aberto, nenhum botão dinâmico nasce e o clique no pin SEM
+        // janela LANÇA nova instância na mesa atual (o caminho
+        // wids.is_empty() do on_left — F28: o foco nunca é sequestrado).
+        let snap = de_bus_windows(&[
+            WindowInfo { id: 10, app_id: "firefox".into(), title: Some("Mesa 1".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
+            WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
+        ]);
+        let mesa_vazia = 2u32;
+        for w in snap.windows.values() {
+            assert!(
+                !presenca_na_mesa(w.on_current_workspace, w.desk, mesa_vazia),
+                "janela {} da mesa 1 é INVISÍVEL na mesa 2 vazia (nem bolinha, nem botão, nem clique)",
+                w.id
+            );
+        }
+        // a volta pra mesa 1 (o output_enter de novo): TUDO volta a contar
+        for w in snap.windows.values() {
+            let de_volta = presenca_na_mesa(Some(true), w.desk, 1);
+            assert!(de_volta, "a janela de volta ao viewport da mesa 1 acende de novo");
+        }
+        // o clique no pin da mesa vazia: o conjunto de janelas DO ALVO na
+        // mesa corrente é VAZIO — windows_of_key acha a janela no snapshot
+        // TODO (a cobertura F10 é de todas as mesas), a régua da MESA é
+        // quem veta o foco (o filtro na janela_da_mesa da ui): o contrato
+        // aqui é o JUÍZO PURO da presença por janela que alimenta a régua
+        let alvo = windows_of_key(&snap, &["firefox".to_string()], "", false);
+        assert_eq!(alvo, vec![10], "a cobertura F10 vê a janela do firefox (o pin segue montado)");
+        assert!(!presenca_na_mesa(
+            snap.windows[&10].on_current_workspace,
+            snap.windows[&10].desk,
+            mesa_vazia
+        ), "mas a régua da mesa 2 NEGA o foco — o clique lança nova instância, nunca ativa a da mesa 1");
+    }
+
+    #[test]
     fn f10_o_raw_que_duplicaria_o_pin_nunca_nasce() {
         // A PROVA DO DUMP-128: `raw entrou: firefox` ao lado do
         // firefox.desktop fixado — o app_id vivo casa o pin pelas TRÊS

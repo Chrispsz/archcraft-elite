@@ -2,22 +2,28 @@
 //! mesa corrente publicado no fio.
 
 // ═════════════════════════════════════════════════════════════════════════
-// elite-daemon — workspace.rs (2.0 Fase 2) — A MESA DO LABWC
+// elite-daemon — workspace.rs (2.0 Fase 2 → v161) — A MESA DO LABWC
 // ═════════════════════════════════════════════════════════════════════════
-// A HONESTIDADE PRIMEIRO: o labwc 0.20.3 NÃO expõe protocolo de mesas
-// (o cosmic-workspace foi aposentado upstream; o ext-workspace segue
-// fora dele). O que a casa TEM de verdade:
-//   · os NOMES das mesas no rc.xml (<desktops><names>) — o total e os
-//     rótulos vêm daí (parse puro, testado);
-//   · os BINDS W-<n> do rc.xml — a porta de ENTRADA por teclado (o
-//     Execute `elite-daemon desk N` ao lado do GoToDesktop registra a
-//     troca; a casa NUNCA mais sintetiza pulo nenhum — a era do
-//     wlrctl keyboard type morreu com o binário);
-//   · o APRENDIZADO: TODO foco crava a mesa da janela focada (E194)
-//     — o cinto dos binds `<default/>` do labwc que a casa não vê;
+// v161 — O PROTOCOLO É A VERDADE (a sonda cumpriu a promessa): o rig
+// do dump-profundo-v160 provou que o labwc 0.20.3-2.1 ANUNCIA
+// ext_workspace_manager_v1 v1 — o binding real nasce (wayland.rs):
+// o `state.active` de cada workspace_handle crava a mesa REAL em
+// TODA troca (a fonte do labwc veste set_active em cada
+// workspaces_switch_to). O que a casa TEM de verdade, em ORDEM:
+//   · O PROTOCOLO (v161): ext_workspace_manager_v1 bindado (zext de
+//     queda) — o `name` de cada handle casa com o rc.xml e o bit
+//     `active` é a mesa corrente DE VERDADE (o papel veste, o bus
+//     publica, a dock veste na hora);
+//   · os BINDS W-<n> do rc.xml — o Execute `elite-daemon desk N` ao
+//     lado do GoToDesktop segue como CINTO idempotente (a máquina é
+//     a MESMA do protocolo — quem chega por último com o mesmo número
+//     não move nada);
+//   · o APRENDIZADO por foco (E194) — a queda honesta quando o
+//     compositor NÃO fala o protocolo (o cinto dos binds `<default/>`
+//     que a casa não vê);
 //   · a PRESENÇA por toplevel_id (F11): output_enter/output_leave do
-//     wlr-foreign-toplevel — a única voz do protocolo sobre quem está
-//     no viewport da mesa ativa.
+//     wlr-foreign-toplevel — a voz do protocolo sobre quem está no
+//     viewport da mesa ativa (a régua da dock por JANELA).
 // v160 — A SONDA: o registry da despachante REGISTRA o dia em que o
 // compositor anunciar ext/zext_workspace_manager_v1 (PROTOCOLOS_MESA
 // — o rig que falar primeiro nomeia a migração). Enquanto o global
@@ -388,12 +394,28 @@ pub fn passo(dir: &str) -> bool {
     define(alvo)
 }
 
-// ── v160 — A SONDA DO PROTOCOLO DE MESAS (paridade com o Alt+Tab) ──────
-//      O registry da despachante wayland.rs REGISTRA aqui o dia em que
-//      o compositor anunciar os globals de mesa (ext_workspace_manager_v1
-//      e o zext da era wlroots): a casa NÃO binda nada (a mesa aprendida
-//      segue sendo a verdade publicada) — a sonda é o compromisso de que
-//      a migração para o protocolo nasce NOMEADA quando o rig confirmar.
+// ── v160 → v161 — O BINDING REAL DO PROTOCOLO DE MESAS (a promessa da ──
+//      sonda cumprida: o dump-profundo-v160 fotografou o rig
+//      1.0-160 anunciando ext_workspace_manager_v1 v1 e o desk N/A —
+//      a sonda de era REGISTRAVA e a mesa aprendida seguia sendo a
+//      verdade). O labwc 0.20.3 fala o protocolo DE VERDADE: UM grupo
+//      para todas as saídas, um workspace_handle por desktop do rc.xml
+//      com `name` = o nome do rc.xml e `state.active` trocando em CADA
+//      GoToDesktop/SendToDesktop (a fonte workspaces.c:446 do labwc —
+//      o set_active corre em toda troca, SEM exceção). A casa agora
+//      BINDA: o evento `state` com o bit `active` manda a mesa REAL,
+//      crava o atual, veste o papel ($XDG_RUNTIME_DIR/elite/desk) e
+//      publica no bus no MESMO instante — o Execute `elite-daemon desk
+//      N` do rc.xml segue vivo como cinto idempotente (mesmo número,
+//      mesmo destino), mas a VERDADE é do compositor: o scroll da
+//      barra, o clique da OSD, o client-menu e QUALQUER porta que
+//      troque de mesa agora conta (o protocolo fala de todas).
+// v160 — A SONDA: o registry da despachante REGISTRA o dia em que o
+//      compositor anunciar ext/zext_workspace_manager_v1 (PROTOCOLOS_MESA
+//      — o rig que falar primeiro nomeia a migração). Enquanto o global
+//      não aparecer, a mesa APRENDIDA + F11 é a verdade publicada no bus.
+// O current publicado no fio é sempre a MELHOR HIPÓTESE da casa — e o
+// papel do código e do inventário dizem exatamente isto.
 
 /// v160 — as versões que o compositor ANUNCIA no registry (ext
 /// primeiro, zext segundo; None = o global não apareceu — o labwc
@@ -412,6 +434,90 @@ pub fn sonda_mesa(ext: Option<u32>, zext: Option<u32>) {
         g.1 = zext;
     }
 }
+
+// ── v161 — O LADO VIVO DO BINDING (o estado que a despachante mantém ──
+//      sobre os workspace_handles do protocolo: o NOME de cada handle e
+//      a ordem de chegada no grupo — o juízo da MESA REAL quando o bit
+//      `active` acende). O index vem do NOME contra o rc.xml VIVO (o
+//      labwc planta `name` = o <name> do <desktops>; a ordem de chegada
+//      é o cinto para o nome que o rc.xml não conhece).
+
+/// v161 — o retrato de UM workspace_handle do protocolo (o nome que o
+/// `name` entregou e a ordem de chegada no grupo — o juízo do index).
+#[derive(Default)]
+pub struct MesaProto {
+    /// o `name` do handle (None até o evento chegar — o silêncio inicial)
+    pub nome: Option<String>,
+    /// a ordem de CHEGADA no grupo (1-based; o cinto do index)
+    pub ordem: u32,
+}
+
+/// v161 — o mapa vivo dos handles (a despachante planta/atualiza; o
+/// `state.active` consulta). A chave é o ObjectId do proxy — cada
+/// handle é um objeto do protocolo com identidade própria.
+pub static MESAS_PROTO: Mutex<std::collections::HashMap<u32, MesaProto>> =
+    Mutex::new(std::collections::HashMap::new());
+
+/// v161 — o protocolo que a casa CONSEGUIU bindar (a sonda viu o global;
+/// o bind pode ainda ter falhado — o doctor narra os DOIS estados).
+/// "ext" | "zext" | "" (nenhum).
+pub static PROTOCOLO_BINDADO: Mutex<String> = Mutex::new(String::new());
+
+/// v161 — o JUÍZO PURO do index de uma mesa do protocolo (a porta dos
+/// testes): o NOME casa contra a lista do rc.xml (1-based); o nome
+/// desconhecido cai na ORDEM de chegada com o teto do total (a mesa
+/// dinâmica que o rc.xml não lista nunca estoura a faixa viva).
+pub fn index_do_protocolo(nome: Option<&str>, ordem: u32, nomes_rc: &[String]) -> Option<u32> {
+    if nomes_rc.is_empty() {
+        // sem lista viva: a ordem É a mesa (o juízo mínimo honesto)
+        return (ordem >= 1).then_some(ordem);
+    }
+    if let Some(n) = nome {
+        if let Some(i) = nomes_rc.iter().position(|x| x == n) {
+            return Some(i as u32 + 1);
+        }
+        // o nome humano "3" também é o número da casa (o rc.xml default)
+        if let Ok(k) = n.trim().parse::<u32>() {
+            if (1..=nomes_rc.len() as u32).contains(&k) {
+                return Some(k);
+            }
+        }
+    }
+    // o nome que o rc.xml não conhece: a ordem de chegada com o teto
+    let total = nomes_rc.len() as u32;
+    Some(ordem.min(total).max(1))
+}
+
+/// v161 — O SET DO PROTOCOLO (o `state.active` ACENDEU neste handle): o
+/// index vem do nome contra o rc.xml vivo, a máquina de sempre veste
+/// (SYNC_EM + atual + papel + publicação) e o labwc JÁ fez a troca — a
+/// casa SÓ registra a verdade que o compositor contou. Idempotente por
+/// natureza: o protocolo que repete o mesmo active não move nada.
+pub fn protocolo_ativa(nome: Option<&str>, ordem: u32) -> bool {
+    let nomes_rc = std::fs::read_to_string(rc_xml_path())
+        .map(|t| nomes_do_rc(&t))
+        .unwrap_or_else(|_| nomes_do_rc(""));
+    let Some(n) = index_do_protocolo(nome, ordem, &nomes_rc) else { return false };
+    if n == atual() {
+        // a mesma mesa: o eco do protocolo não re-marca o sync (o foco
+        // que chega depois segue a tag de sempre — nada arrasta)
+        return true;
+    }
+    define(n)
+}
+
+/// v161 — O APOSOENTO DO PROTOCOLO (o `removed` do handle ou a saída do
+/// grupo): o mapa esquece a mesa morta (o papel não guarda fantasma).
+pub fn protocolo_morre(id: u32) {
+    MESAS_PROTO
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .remove(&id);
+}
+
+/// v161 — a contagem de chegada do grupo (a despachante incrementa a
+/// cada `workspace_enter` — a ordem é o cinto do index).
+pub static PROTO_ORDEM: AtomicU64 = AtomicU64::new(0);
 
 fn publica() {
     crate::nucleo::pub_bus(&BusMsg::Workspace(elite_core::WorkspaceInfo {
@@ -658,5 +764,75 @@ mod tests {
                 "a janela movida ganha a tag da mesa nova"
             );
         }
+    }
+
+    // ── v161 — O INDEX DO PROTOCOLO (o nome do handle contra o rc.xml) ──
+
+    #[test]
+    fn v161_o_index_do_protocolo_casa_o_nome_no_rc_xml() {
+        // o labwc planta `name` = o <name> do <desktops>: a posição na
+        // lista do rc.xml é a mesa (1-based) — a prova do dump v160 é a
+        // gramática que o compositor fala
+        let nomes: Vec<String> = ["1", "2", "3", "4"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(index_do_protocolo(Some("1"), 1, &nomes), Some(1));
+        assert_eq!(index_do_protocolo(Some("4"), 4, &nomes), Some(4));
+        // o nome HUMANO também casa pela posição (Código/Web de sempre)
+        let humanas: Vec<String> =
+            ["Código", "Web", "Jogo", "Estudo"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(index_do_protocolo(Some("Jogo"), 3, &humanas), Some(3));
+        assert_eq!(index_do_protocolo(Some("Código"), 1, &humanas), Some(1));
+    }
+
+    #[test]
+    fn v161_o_index_do_protocolo_desconhecido_cai_na_ordem_com_teto() {
+        // a mesa dinâmica que o rc.xml NÃO lista (nome estranho, ordem
+        // alta demais): a ORDEM de chegada veste com o teto do total —
+        // a faixa viva nunca estoura (a casa publica mesa que EXISTE)
+        let nomes: Vec<String> = ["1", "2", "3", "4"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(index_do_protocolo(Some("nova-mesa"), 2, &nomes), Some(2));
+        assert_eq!(index_do_protocolo(Some("nova-mesa"), 9, &nomes), Some(4), "o teto do total veste");
+        // sem nome ainda (o `name` não chegou): a ordem é o juízo mínimo
+        assert_eq!(index_do_protocolo(None, 3, &nomes), Some(3));
+        // sem lista viva do rc.xml: a ordem É a mesa
+        assert_eq!(index_do_protocolo(None, 2, &[]), Some(2));
+        assert_eq!(index_do_protocolo(Some("qualquer"), 1, &[]), Some(1));
+        // a ordem 0 nunca nasce (a primeira chegada é a mesa 1)
+        assert_eq!(index_do_protocolo(None, 0, &nomes), Some(1), "o piso de 1 veste");
+    }
+
+    #[test]
+    fn v161_o_set_do_protocolo_veste_a_mesa_e_o_eco_e_idempotente() {
+        let _t = TRAVA_TESTE.lock().unwrap();
+        // o bit `active` acendeu na mesa de nome "3": a máquina de sempre
+        // veste (a MESMA do define — o papel, o sync e a publicação)
+        planta(1, &[]);
+        let nomes: Vec<String> = ["1", "2", "3", "4"].iter().map(|s| s.to_string()).collect();
+        let alvo = index_do_protocolo(Some("3"), 3, &nomes).unwrap();
+        assert!(define(alvo));
+        {
+            let guard = MESA.lock().unwrap();
+            assert_eq!(guard.as_ref().unwrap().atual, 3, "o protocolo veste a mesa do nome");
+        }
+        // o ECO do protocolo (o mesmo active repetido) não move nada e
+        // não re-marca o sync: protocolo_ativa na mesa CORRENTE é no-op
+        assert!(protocolo_ativa(Some("3"), 3));
+        {
+            let guard = MESA.lock().unwrap();
+            assert_eq!(guard.as_ref().unwrap().atual, 3);
+        }
+        // a troca REAL pelo protocolo (a mesa 1 acende) veste na hora
+        assert!(protocolo_ativa(Some("1"), 1));
+        {
+            let guard = MESA.lock().unwrap();
+            assert_eq!(guard.as_ref().unwrap().atual, 1, "a mesa REAL do compositor manda");
+        }
+    }
+
+    #[test]
+    fn v161_o_nome_numerico_do_protocolo_casa_mesmo_fora_da_posicao() {
+        // o rc.xml default 1..4 com o handle nomeado "2" chegando em
+        // ordem 4 (reordenação de grupo): o NOME numérico vence a ordem
+        let nomes: Vec<String> = ["1", "2", "3", "4"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(index_do_protocolo(Some("2"), 4, &nomes), Some(2), "o nome numérico dentro da faixa vence");
     }
 }

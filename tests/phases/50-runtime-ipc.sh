@@ -81,18 +81,31 @@ file_has "bus: a dock fala o MESMO fio" "crates/craft-dock-rs/src/main.rs" 'elit
 # E106/2 — A REGRESSÃO DA SEGUNDA INSTÂNCIA: com a janela do app no
 # snapshot o clique é VERBO (Activate/Minimize por id), nunca launch:
 file_has "dock: a regressão do verbo nunca-lançamento (janela no snapshot = foco)" "crates/craft-dock-rs/src/sock.rs" 'fn o_clique_na_janela_do_snapshot_e_verbo_nunca_lancamento'
-# v160 · paridade com o Alt+Tab do labwc — O ESQUEMA DO FIO E A SONDA: o
-# quadro da mesa (WorkspaceInfo) e os campos por janela (desk aprendido +
-# on_current_workspace do protocolo F11) são o contrato que a dock lê; o
-# registry do daemon SONDA os globals de mesa (ext/zext — o labwc 0.20.3
-# não anuncia; o dia que anunciar a migração nasce nomeada) e o doctor
-# fala da mesa no 8º invariante (informativo — o estado é a notícia)
-file_has "bus v160: o quadro da MESA no fio (current/count/label — o WorkspaceInfo do contrato)" "crates/elite-core/src/lib.rs" 'pub struct WorkspaceInfo'
-file_has "bus v160: a mesa APRENDIDA viaja por janela (o desk do WindowInfo — None é o desconhecido presumido)" "crates/elite-core/src/lib.rs" 'pub desk: Option<u32>'
-file_has "bus v160: a presença F11 viaja por janela (on_current_workspace — a voz do protocolo por toplevel_id)" "crates/elite-core/src/lib.rs" 'pub on_current_workspace: Option<bool>'
-file_has "bus v160: o daemon SONDA o global ext de mesa no registry (o anúncio registra — zero bind, zero risco de crate)" "crates/elite-daemon/src/wayland.rs" '"ext_workspace_manager_v1"'
-file_has "bus v160: a sonda cobre o global ZEXT da era wlroots (o MESMO registro, o MESMO silêncio honesto)" "crates/elite-daemon/src/wayland.rs" '"zext_workspace_manager_v1"'
-file_has "bus v160: o doctor fala da MESA (atual/nomes do rc.xml/cobertura do aprendizado/presença F11/protocolo)" "crates/elite-daemon/src/doctor.rs" 'fn diag_mesa'
+# v160 → v161 · paridade com o Alt+Tab do labwc — O ESQUEMA DO FIO E O
+# BINDING REAL: o quadro da mesa (WorkspaceInfo) e os campos por janela
+# (desk aprendido + on_current_workspace do protocolo F11) são o contrato
+# que a dock lê; o registry do daemon BINDA o ext_workspace_manager_v1
+# de verdade (o dump-profundo-v160 provou o labwc 0.20.3-2.1 anunciando
+# v1 com o desk N/A — a sonda passiva de era virou o bind: o
+# state.active veste a mesa REAL em toda troca) e o doctor fala da mesa
+# no 8º invariante (informativo — o estado é a notícia)
+file_has "bus v160→v161: o quadro da MESA no fio (current/count/label — o WorkspaceInfo do contrato)" "crates/elite-core/src/lib.rs" 'pub struct WorkspaceInfo'
+file_has "bus v160→v161: a mesa APRENDIDA viaja por janela (o desk do WindowInfo — None é o desconhecido presumido)" "crates/elite-core/src/lib.rs" 'pub desk: Option<u32>'
+file_has "bus v160→v161: a presença F11 viaja por janela (on_current_workspace — a voz do protocolo por toplevel_id)" "crates/elite-core/src/lib.rs" 'pub on_current_workspace: Option<bool>'
+file_has "bus v161: o daemon BINDA o ext_workspace_manager_v1 no registry (o dump v160 provou o anúncio — a sonda passiva morreu)" "crates/elite-daemon/src/wayland.rs" 'ext_workspace_manager_v1::ExtWorkspaceManagerV1,'
+file_has "bus v161: o BIND escreve o nome de quem vestiu (PROTOCOLO_BINDADO — o doctor e o papel narram)" "crates/elite-daemon/src/wayland.rs" 'PROTOCOLO_BINDADO'
+file_has "bus v161: o dispatch do HANDLE escuta o state.active (a mesa REAL de cada troca — o coração da dose)" "crates/elite-daemon/src/wayland.rs" 'E::State { state }'
+file_has "bus v161: o set do protocolo veste a máquina de sempre (papel + sync + publicação — o protocolo_ativa)" "crates/elite-daemon/src/workspace.rs" 'pub fn protocolo_ativa'
+file_has "bus v161: o juízo puro do index (nome contra o rc.xml, ordem com teto — a porta dos testes)" "crates/elite-daemon/src/workspace.rs" 'pub fn index_do_protocolo'
+file_has "bus v161: o ZEXT de queda mora no repo (o gêmeo de era wlroots — o MESMO conteúdo, nomes próprios)" "crates/elite-daemon/protocols/zext-workspace-v1.xml" 'interface name="zext_workspace_manager_v1"'
+file_has "bus v161: o zext é GERADO pelo wayland-scanner (a MESMA via do wayland-protocols — o caminho pelo CARGO_MANIFEST_DIR)" "crates/elite-daemon/src/wayland.rs" 'wayland_scanner::generate_client_code!("protocols/zext-workspace-v1.xml")'
+file_has "bus v161: o manager zext tem dispatch próprio (a queda de era wlroots nunca é porta morta)" "crates/elite-daemon/src/wayland.rs" 'zext_workspace_manager_v1::ZextWorkspaceManagerV1,'
+file_has "bus v161: a dependência do scanner é DIRETA (a transita de era vira contrato do crate)" "crates/elite-daemon/Cargo.toml" 'wayland-scanner = "0.31"'
+file_has "bus v161: a dock prova a mesa VAZIA em contrato (nem bolinha, nem botão, nem foco — o cenário da tarefa)" "crates/craft-dock-rs/src/sock.rs" 'fn v161_a_mesa_vazia_nem_acende_indicador_nem_da_janela'
+file_has "bus v161: o daemon fala das MESAS no ar (a linha do cliente nativo narra o bind)" "crates/elite-daemon/src/wayland.rs" 'foreign-toplevel + idle-notify + mesas ext-workspace'
+file_has "bus v160→v161: o doctor fala da MESA (atual/nomes do rc.xml/cobertura do aprendizado/presença F11/protocolo)" "crates/elite-daemon/src/doctor.rs" 'fn diag_mesa'
+file_has "bus v161: o doctor narra o BIND da sessão (a sonda de 1 tiro conta quem veste a verdade)" "crates/elite-daemon/src/doctor.rs" 'o daemon da sessão BINDA'
+file_hasnt "bus v161: a sonda passiva de era NÃO volta (o registro sem bind morreu com o dump v160)" "crates/elite-daemon/src/wayland.rs" 'a sonda registra; a migração da mesa aprendida para o protocolo nasce quando o rig confirmar'
 file_hasnt "bus v160: o verbo morto do pulo sintetizado NÃO volta ao fio (quem troca de mesa é o teclado do dono)" "crates/elite-core/src/lib.rs" 'Workspace { to: u32 }'
 file_hasnt "bus v160: o variante morto de janela SOZINHA no fio NÃO volta (o snapshot viaja INTEIRO no Windows)" "crates/elite-core/src/lib.rs" 'Window(WindowInfo),'
 file_hasnt "daemon v160: a função morta do pulo sintetizado NÃO volta (a mesa é aprendida e publicada — nunca sintetizada)" "crates/elite-daemon/src/workspace.rs" 'fn pula'
