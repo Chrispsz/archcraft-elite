@@ -770,23 +770,22 @@ impl Dispatch<ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1, u32> for Es
                 });
                 e.nome = Some(name);
             }
-            E::State { state } => match state {
+            E::State {
                 // O BIT `active` É A MESA REAL (o labwc troca em CADA
                 // GoToDesktop/SendToDesktop — o dump v160 provou a falta
-                // que a sonda passiva deixava). O arg nasce WEnum: só o
-                // valor CONHECIDO veste (o unknown do servidor é silêncio
-                // honesto — a cura E0599/collapsible da CI v161)
-                wayland_client::WEnum::Value(bits)
-                    if bits.contains(ws_mod::ext_workspace_handle_v1::State::Active) =>
-                {
-                    let nome = workspace::MESAS_PROTO
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .get(ordem)
-                        .and_then(|m| m.nome.clone());
-                    workspace::protocolo_ativa(nome.as_deref(), *ordem);
-                }
-                _ => {}
+                // que a sonda passiva deixava). O arg nasce WEnum e o
+                // pattern COLAPSADO com a guarda veste os DOIS juízos de
+                // uma vez: só o valor CONHECIDO com o bit Active conta
+                // (o unknown do servidor cai no _ — silêncio honesto,
+                // a cura E0599/collapsible da CI v161)
+                state: wayland_client::WEnum::Value(bits),
+            } if bits.contains(ws_mod::ext_workspace_handle_v1::State::Active) => {
+                let nome = workspace::MESAS_PROTO
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .get(ordem)
+                    .and_then(|m| m.nome.clone());
+                workspace::protocolo_ativa(nome.as_deref(), *ordem);
             }
             E::Removed => {
                 workspace::protocolo_morre(*ordem);
@@ -875,21 +874,19 @@ impl Dispatch<zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1, u32> for Es
                 });
                 e.nome = Some(name);
             }
-            E::State { state } => match state {
-                // o MESMO WEnum do gêmeo ext: só o valor CONHECIDO veste
-                // (a cura E0599/collapsible da CI v161 — o unknown do
-                // servidor é silêncio honesto de sempre)
-                wayland_client::WEnum::Value(bits)
-                    if bits.contains(zext::zext_workspace_handle_v1::State::Active) =>
-                {
-                    let nome = workspace::MESAS_PROTO
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .get(ordem)
-                        .and_then(|m| m.nome.clone());
-                    workspace::protocolo_ativa(nome.as_deref(), *ordem);
-                }
-                _ => {}
+            E::State {
+                // o MESMO pattern colapsado do gêmeo ext: o WEnum::Value
+                // conhecido com o bit Active na GUARDA — o unknown do
+                // servidor cai no _ de sempre (a cura E0599/collapsible
+                // da CI v161)
+                state: wayland_client::WEnum::Value(bits),
+            } if bits.contains(zext::zext_workspace_handle_v1::State::Active) => {
+                let nome = workspace::MESAS_PROTO
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .get(ordem)
+                    .and_then(|m| m.nome.clone());
+                workspace::protocolo_ativa(nome.as_deref(), *ordem);
             }
             E::Removed => {
                 workspace::protocolo_morre(*ordem);
