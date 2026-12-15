@@ -1862,6 +1862,8 @@ file_has "hook v161: o post-transaction despacha o modo pacotes pelo filtro -Qq 
 file_has "daemon v161-cura: o bitflags DIRETO do crate (o scanner gera os tipos bitfield com chamadas ao crate na expansão — a MESMA dep do wayland-protocols)" "crates/elite-daemon/Cargo.toml" 'bitflags = "2"'
 file_has "daemon v161-cura: o WEnum desembrulhado NO braço State (só o valor CONHECIDO veste — o unknown é silêncio honesto, a cura E0599)" "crates/elite-daemon/src/wayland.rs" 'wayland_client::WEnum::Value(bits)'
 file_has "daemon v161-cura: o mapa de mesas no LazyLock (o HashMap::new NÃO é const — a cura E0015 com o deref mantendo os .lock() de sempre)" "crates/elite-daemon/src/workspace.rs" 'LazyLock<Mutex<std::collections::HashMap<u32, MesaProto>>>'
+file_has "daemon v161-cura2: o campo espelho `ordem` ceifado do MesaProto (a CHAVE do mapa é a ordem — o dead_code da CI não tem onde nascer)" "crates/elite-daemon/src/workspace.rs" 'a chave É a ordem'
+file_has "daemon v161-cura2: o primo FNV com os grupos IGUAIS de 4 (o unusual_byte_groupings da CI veste a grafia canônica)" "crates/elite-daemon/src/clipboard.rs" '0x0000_0100_0000_01b3'
 # v161 — O SELETOR RÁPIDO DE PROJEÇÃO + O TILING NATIVO (a ordem da dose: o
 # Super+P é a memória muscular do planeta e as W-setas a convenção universal)
 file_exists "switch v161: o seletor de projeção nasce" "$AIROOTFS/usr/local/bin/craft-display-switch"

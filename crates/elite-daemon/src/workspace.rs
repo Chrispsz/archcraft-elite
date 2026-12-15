@@ -443,13 +443,13 @@ pub fn sonda_mesa(ext: Option<u32>, zext: Option<u32>) {
 //      é o cinto para o nome que o rc.xml não conhece).
 
 /// v161 — o retrato de UM workspace_handle do protocolo (o nome que o
-/// `name` entregou e a ordem de chegada no grupo — o juízo do index).
+/// `name` entregou — a ordem de chegada é a CHAVE do mapa MESAS_PROTO,
+/// o juízo do index; a cura da CI v161 ceifou o campo espelho `ordem`
+/// que ninguém lia: a chave É a ordem).
 #[derive(Default)]
 pub struct MesaProto {
     /// o `name` do handle (None até o evento chegar — o silêncio inicial)
     pub nome: Option<String>,
-    /// a ordem de CHEGADA no grupo (1-based; o cinto do index)
-    pub ordem: u32,
 }
 
 /// v161 — o mapa vivo dos handles (a despachante planta/atualiza; o

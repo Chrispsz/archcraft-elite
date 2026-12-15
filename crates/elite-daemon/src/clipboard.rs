@@ -56,7 +56,7 @@ fn hash_de(texto: &str) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for b in texto.as_bytes() {
         h ^= u64::from(*b);
-        h = h.wrapping_mul(0x1_0000_0001_b3);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
     }
     h
 }
