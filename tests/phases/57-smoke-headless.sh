@@ -349,11 +349,35 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
         # Suíte verde 16:01Z (#49131375844) e a bancada GO — o réu é o
         # RELÓGIO sob a carga do docker privilegiado aninhado, não o
         # processo (mesma árvore, mesmo regime, um verde e um vermelho =
-        # corrida provada). A janela veste 5s (50×0.1s) e o contrato
-        # CONTINUA reproando o zumbi verdadeiro: quem ignora o TERM por
-        # 5s inteiros ainda sobe como réu nomeado.
-        _i=0
-        while [ "$_i" -lt 50 ] && { pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; }; do
+        # corrida provada). A janela veste 5s (50×0.1s).
+        # E-auditoria 2026-12-16 (a run #49613092143 do diário docs-only
+        # caiu no contrato do craft-game num tree que fechou verde DUAS
+        # vezes na CI e GO na bancada): o LOG DA PRÓPRIA RUN fecha a
+        # perícia — o ✔ do idle seguinte correu limpo aos 18:23:40.673,
+        # 75ms após o ✘ aos 18:23:40.597: o réu RECEBEU o TERM e a morte
+        # graciosa do GTK rastejou ~5.2s sob a carga e PERDEU a janela de
+        # 5s por milésimos. E o juiz tinha o furo SIMÉTRICO: o guarda do
+        # laço sai na PRIMEIRA ausência de matcher — um órfão nascido
+        # depois da ceifa (o fork do subshell $() do gm_menu pousando
+        # após o scan do pkill) nunca é visto nem sinalado e a sentença
+        # roda vacuamente. A cura veste AS DUAS CARAS SEM mascarar zumbi:
+        # o laço corre até 15s (150×0.1s) RE-APONTANDO o TERM a quem
+        # aparecer na janela (o tardio morre no primeiro aparecer — o
+        # /proc fecha limpo) e fecha 3s após a ÚLTIMA vista — com o mínimo
+        # de 3s de vigia DESDE A ITERAÇÃO 0 (_visto=0: um matcher nascido
+        # nos primeiros 3s ainda é visto e sinalado — o furo do -30 provado
+        # no harness com o zumbi escapando); quem ignora TERM por 15s
+        # inteiros sobe réu nomeado como sempre — o contrato NUNCA perdeu
+        # o dente.
+        _i=0; _visto=0
+        while [ "$_i" -lt 150 ]; do
+            if pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; then
+                _visto=$_i
+                pkill -TERM -f "$_sonda" 2>/dev/null || true
+                pkill -TERM -f "craft-pick -T" 2>/dev/null || true
+            elif [ $((_i - _visto)) -ge 30 ]; then
+                break
+            fi
             sleep 0.1
             _i=$((_i + 1))
         done
