@@ -1804,6 +1804,20 @@ file_has "keyring E192: o LocalFileSigLevel no rig vivo pela transação (valida
 file_has "labwc E192: o ponteiro LINEAR por padrão (accelProfile flat — precisão 1:1)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<accelProfile>flat</accelProfile>'
 file_has "labwc E192: o pointerSpeed fino no skel (0.0 — a base da curva morta)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<pointerSpeed>0.0</pointerSpeed>'
 file_has "labwc E192: o foco NÃO segue o mouse (o clique manda — o overlay não pisca)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<followMouse>no</followMouse>'
+# v161 — O PAR FOCO/STACKING UNIFICADO + O CERCO DO TTY (o dump-profundo-v160
+# fotografou o foot ganhando foco de teclado ATRÁS do jogo Proton/Xwayland e
+# NENHUM C-A-F* bloqueado — o C-A-F7 de distração jogava o dono no TTY preto)
+file_has "rc v161: o raiseOnFocus SOBE JUNTO (quem ganha o foco ganha a frente — o teclado nunca fala com quem está escondido)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<raiseOnFocus>yes</raiseOnFocus>'
+file_hasnt "rc v161: o raiseOnFocus='no' de era NÃO volta (o foco fantasma morreu com o dump v160)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<raiseOnFocus>no</raiseOnFocus>'
+file_has "rc v161: o cerco do TTY veste o None no C-A-F7 (a tecla de VT que o Xorg consagrou — o atalho acidental morre)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="C-A-F7"><action name="None" /></keybind>'
+file_has "rc v161: o cerco cobre a fila INTEIRA F3..F12 (nenhum VT do kernel fica à mão sem querer)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="C-A-F12"><action name="None" /></keybind>'
+file_hasnt "rc v161: o C-A-F2 segue LIVRE (a escada de socorro do console nunca morre)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="C-A-F2">'
+file_hasnt "rc v161: o C-A-F1 segue LIVRE (a própria sessão)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="C-A-F1">'
+file_has "migra v161: a dose veste o destravamento no rc.xml vivo (o juiz-v161exe é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v161_destrava_exe /home'
+file_has "migra v161: o backup único da migração" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-v161'
+file_has "migra v161: a porta da CI para o rig de mentira" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v161exe'
+file_has "migra v161: o cerco respeita o bind DO DONO (a dose só veste a tecla SEM dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a dose só veste a tecla SEM'
+file_has "migra v161: o juízo SEMÂNTICO veste o papel (o labwc-actions da F28/F29 — o None passa pelo mesmo juiz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-audit labwc-actions "$_v161_tmp"'
 file_has "labwc E192: a migração do ponteiro linear no rc.xml VIVO (grep-gated, com backup — o rig instalado veste a dose)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-flat'
 file_has "display E192: o VRR PERSISTIDO lido do conf (adaptive_do_conf — o campo que o apply já veste)" "$AIROOTFS/usr/local/bin/craft-display" 'adaptive_do_conf() {'
 file_has "display E192: o recover veste o VRR do dono no ciclo do link (pós-sono/OFF_MIN devolve a saída COM o VRR)" "$AIROOTFS/usr/local/bin/craft-display" 'o link re-treina com o modo E o VRR do dono'
@@ -4263,7 +4277,12 @@ file_has "alsa F35: o interativo veste o auto-mute" "$AIROOTFS/usr/local/bin/eli
 # (e) OS JOGOS XWayland (a moldura deslocava a janela 1920x1080)
 RC="$AIROOTFS/etc/skel/.config/labwc/rc.xml"
 file_has "rc F35: o steam_app_* nasce em TELA CHEIA sem o serverDecoration (o ToggleFullscreen do compositor no primeiro mapa)" "$RC" '<windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>'
-file_has "rc F35: o *.exe idem" "$RC" '<windowRule identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>'
+# v161 — O *.exe DEIXA DE SER JOGO DEDICADO (o dump-profundo-v160 provou a
+# splash 400x150 do RobloxStudioBeta.exe PRESA em tela cheia: a regra
+# genérica de era morre, a tela cheia automática fica SÓ do steam_app_*)
+file_has "rc v161: o *.exe veste a DECORAÇÃO NORMAL da casa (serverDecoration — título, X e redimensionamento livres)" "$RC" '<windowRule identifier="*.exe" serverDecoration="yes" />'
+file_hasnt "rc v161: o *.exe NÃO nasce mais em tela cheia automática (a splash 400x150 deixa de ser armadilha)" "$RC" 'identifier="*.exe" ignoreConfigureRequest'
+file_hasnt "rc v161: o ToggleFullscreen NÃO volta à regra genérica *.exe (só o Steam/Proton dedica)" "$RC" 'identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen"'
 file_hasnt "rc F35: o serverDecoration NÃO volta às regras dos jogos" "$RC" 'steam_app_*" serverDecoration="yes"'
 file_has "migra F35: a dose veste o rc.xml vivo (o juiz-f35 é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'f35_migra_rc /home'
 file_has "migra F35: o backup único da migração" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-f35'

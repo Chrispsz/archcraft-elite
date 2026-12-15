@@ -903,6 +903,112 @@ v158_dedup_touchpad() {
     unset _v158_raiz _v158_juiz _v158_h1 _v158_rc _v158_uid1
 }
 
+# ── v161 (1.0-161) — O DESTRAVAMENTO DAS JANELAS .exe/XWAYLAND + O PAR
+#      FOCO/STACKING + O CERCO DO TTY NO rc.xml VIVO (a evidência do
+#      dump-profundo-v160 fotografou os TRÊS réus no rig 1.0-160:
+#      (a) a regra genérica identifier="*.exe" com ToggleFullscreen +
+#      ignoreConfigureRequest capturava o RobloxStudioBeta.exe E a
+#      splash 400x150 dele — utilitários Windows nasciam PRESOS em
+#      tela cheia sem título/X/redimensionamento; a tela cheia
+#      automática passa a ser SÓ do steam_app_* (o contrato Steam/
+#      Proton) e o *.exe veste a DECORAÇÃO NORMAL DA CASA
+#      (serverDecoration="yes" — o W-f/F11 do dono seguem canônicos);
+#      (b) o raiseOnFocus="no" de era deixava o foot GANHAR o foco de
+#      teclado ATRÁS de um jogo Proton/Xwayland — o par unificado
+#      vira raiseOnFocus="yes" (quem ganha o foco ganha a frente);
+#      (c) NENHUM C-A-F* era bloqueado — um C-A-F7 de distração
+#      jogava o dono no console TTY preto; F3..F12 morrem com
+#      <action name="None"/> (a gramática labwc-config(5)), o C-A-F2
+#      segue LIVRE (a escada de socorro) e o bind DO DONO em qualquer
+#      uma das teclas é DOMÍNIO dele — a dose só veste a tecla SEM
+#      dono). As três peças são grep-gated (a segunda dose é no-op
+#      byte a byte), o juiz de XML + o SEMÂNTICO labwc-actions ANTES
+#      do papel, backup único ao lado (.bak-elite-v161), escrita
+#      ATÔMICA e reconfigure na sessão viva — a gramática de sempre.
+v161_destrava_exe() {
+    _v161_raiz="${1:-/home}"
+    _v161_juiz="${2:-}"
+    for _v161_h1 in "$_v161_raiz"/*; do
+        [ -d "$_v161_h1" ] || continue
+        _v161_rc="$_v161_h1/.config/labwc/rc.xml"
+        [ -f "$_v161_rc" ] || continue
+        if [ -z "$_v161_juiz" ]; then
+            _v161_uid1="$(stat -c %u "$_v161_h1" 2>/dev/null || echo 0)"
+            case "$_v161_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v161_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v161_rc" || continue
+        # os portões: cada peça de era conta (zero peças = no-op de sempre)
+        _v161_peca_r=0; _v161_peca_e=0
+        grep -q '<raiseOnFocus>no</raiseOnFocus>' "$_v161_rc" 2>/dev/null && _v161_peca_r=1
+        grep -q 'identifier="\*\.exe"' "$_v161_rc" 2>/dev/null \
+            && grep -Eq 'identifier="\*\.exe".*(ToggleFullscreen|ignoreConfigureRequest)' "$_v161_rc" 2>/dev/null \
+            && _v161_peca_e=1
+        # o cerco: as teclas F3..F12 SEM dono (bind do dono = domínio dele)
+        _v161_faltam=""
+        for _v161_f in 3 4 5 6 7 8 9 10 11 12; do
+            grep -q "keybind key=\"C-A-F$_v161_f\"" "$_v161_rc" 2>/dev/null || _v161_faltam="$_v161_faltam $_v161_f"
+        done
+        [ "$_v161_peca_r$_v161_peca_e" = "00" ] && [ -z "$_v161_faltam" ] && continue
+        _v161_tmp="$(mktemp "${_v161_rc%/*}/.elite-v161.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v161_tmp" ]; then
+            tlog "v161: rc.xml do uid ${_v161_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # o awk veste as TRÊS peças no MESMO papel: o raiseOnFocus sobe
+        # JUNTO, a regra *.exe perde a tela cheia e ganha a moldura, e
+        # as teclas TTY sem dono morrem ANTES do </keyboard>
+        if awk -v faltam="$_v161_faltam" '
+            {
+                if ($0 ~ /<raiseOnFocus>no<\/raiseOnFocus>/)
+                    sub(/<raiseOnFocus>no<\/raiseOnFocus>/, "<raiseOnFocus>yes</raiseOnFocus>")
+                if ($0 ~ /identifier="\*\.exe"/ && ($0 ~ /ToggleFullscreen/ || $0 ~ /ignoreConfigureRequest/)) {
+                    ind = $0; sub(/[^ \t].*$/, "", ind)
+                    print ind "<windowRule identifier=\"*.exe\" serverDecoration=\"yes\" />"
+                    next
+                }
+                if ($0 ~ /<\/keyboard>/) {
+                    n = split(faltam, f, / +/)
+                    for (i = 1; i <= n; i++)
+                        if (f[i] != "") print "    <keybind key=\"C-A-F" f[i] "\"><action name=\"None\" /></keybind>"
+                }
+                print
+            }
+        ' "$_v161_rc" >"$_v161_tmp" 2>/dev/null && [ -s "$_v161_tmp" ]; then
+            _v161_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v161_tmp" >/dev/null 2>&1 || _v161_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v161_tmp" >/dev/null 2>&1 || _v161_ok=0
+            fi
+            if [ "$_v161_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
+                craft-audit labwc-actions "$_v161_tmp" >/dev/null 2>&1 || _v161_ok=0
+            fi
+            if [ "$_v161_ok" = 1 ]; then
+                _v161_bak="${_v161_rc}.bak-elite-v161"
+                [ -f "$_v161_bak" ] || cp -p "$_v161_rc" "$_v161_bak" 2>/dev/null || true
+                _v161_vestiu=0
+                chown --reference="$_v161_rc" "$_v161_tmp" 2>/dev/null \
+                    && chmod --reference="$_v161_rc" "$_v161_tmp" 2>/dev/null \
+                    && sync -f "$_v161_tmp" 2>/dev/null \
+                    && mv -f "$_v161_tmp" "$_v161_rc" 2>/dev/null \
+                    && _v161_vestiu=1
+                if [ "$_v161_vestiu" = 1 ]; then
+                    tlog "v161: rc.xml do uid ${_v161_uid1:-juiz} DESTRAVADO (o *.exe veste serverDecoration sem ToggleFullscreen, o raiseOnFocus sobe junto, o cerco C-A-F3..F12 veste as teclas sem dono; backup em rc.xml.bak-elite-v161)"
+                    [ -n "$_v161_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "v161: rc.xml do uid ${_v161_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            else
+                tlog "v161: rc.xml do uid ${_v161_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_v161_tmp" ] && rm -f "$_v161_tmp" 2>/dev/null || true
+        unset _v161_peca_r _v161_peca_e _v161_faltam _v161_ok _v161_vestiu _v161_bak _v161_tmp _v161_f
+    done
+    unset _v161_raiz _v161_juiz _v161_h1 _v161_rc _v161_uid1
+}
+
 # ── v160 — O THUNAR DA CASA NO uca.xml VIVO (o reconcile dos QUATRO verbos:
 #      a lei E40 — o Thunar NÃO faz merge usuário×fábrica, quem define o
 #      uca.xml define TODAS as ações — e o skel do rig é DA ÉPOCA DA
@@ -1923,6 +2029,15 @@ if [ "${1:-}" = "juiz-v160" ]; then
     v160_thunar_uca "${ELITE_JUIZ_HOME:-/home}" juiz
     v160_desktop_sombra "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v160: concluído (o reconcile do uca.xml + a higiene das sombras .desktop correram no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v161 — O MODO `juiz-v161exe` (a porta da CI para o destravamento das
+#      janelas .exe/Xwayland em rig de mentira: o *.exe perde a tela cheia
+#      e veste a moldura, o raiseOnFocus sobe junto, o cerco C-A-F3..F12
+#      veste as teclas SEM dono — a suíte pericia o papel DEPOIS)
+if [ "${1:-}" = "juiz-v161exe" ]; then
+    v161_destrava_exe "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v161exe: concluído (o destravamento .exe + o par foco/stacking + o cerco do TTY correram no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -5963,6 +6078,7 @@ f34_cinto_logind
 f35_migra_rc /home
 v157_migra_rc /home
 v158_dedup_touchpad /home
+v161_destrava_exe /home
 v157_laptop
 v156_ceifa_cliphist /home
 v156_migra_menu /home

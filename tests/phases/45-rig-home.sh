@@ -1636,6 +1636,111 @@ cmp -s "$RIG158U/rc-antes.txt" "$RC158U" \
 unset RIG158 RC158 RIG158U RC158U
 
 # ══════════════════════════════════════════════════════════════════════════
+# v161 — O DESTRAVAMENTO .exe/XWAYLAND EM CARNE (a porta `juiz-v161exe`):
+# um rc.xml de era com o raiseOnFocus no, a regra *.exe em ToggleFullscreen
+# e NENHUM cerco de TTY (mas um bind PRÓPRIO no C-A-F5 — o domínio do
+# dono) veste: o foco sobe junto, o *.exe ganha a moldura, F3..F12 morrem
+# MENOS a tecla do dono, o C-A-F2 segue livre; o backup .bak-elite-v161
+# nasce; o papel final parseia E passa no juiz semântico; a segunda
+# passada é no-op byte a byte.
+# ══════════════════════════════════════════════════════════════════════════
+RIG161="$WORK/rig-v161"
+rm -rf "$RIG161"; mkdir -p "$RIG161/home/dono/.config/labwc"
+cat >"$RIG161/home/dono/.config/labwc/rc.xml" <<'RC161ERA'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+  <keyboard>
+    <keybind key="W-a">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
+    <keybind key="C-A-F5">
+      <action name="Execute" command="foot -e htop" />
+    </keybind>
+  </keyboard>
+  <windowRules>
+    <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <windowRule identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+  </windowRules>
+</labwc_config>
+RC161ERA
+RC161="$RIG161/home/dono/.config/labwc/rc.xml"
+v161_rig() { # v161_rig <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup161.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v161exe >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup161.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v161exe >/dev/null 2>&1
+    fi
+}
+v161_rig "$RIG/posup161.log"
+if grep -qF '<raiseOnFocus>yes</raiseOnFocus>' "$RC161" 2>/dev/null \
+   && grep -qF '<windowRule identifier="*.exe" serverDecoration="yes" />' "$RC161" 2>/dev/null \
+   && ! grep -q 'identifier="*.exe" ignoreConfigureRequest' "$RC161" 2>/dev/null \
+   && grep -qF '<windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>' "$RC161" 2>/dev/null; then
+    t_ok "rig v161: o *.exe perde a tela cheia e ganha a moldura, o foco sobe junto, o steam_app_* fica"
+else
+    t_fail "rig v161: o destravamento .exe/foco" "$(grep -n 'raiseOnFocus\|\.exe' "$RC161" | head -4)"
+fi
+if grep -qF '<keybind key="C-A-F3"><action name="None" /></keybind>' "$RC161" 2>/dev/null \
+   && grep -qF '<keybind key="C-A-F12"><action name="None" /></keybind>' "$RC161" 2>/dev/null \
+   && ! grep -qF '<keybind key="C-A-F2">' "$RC161" 2>/dev/null \
+   && [ "$(grep -c '<keybind key="C-A-F[0-9]*"><action name="None" /></keybind>' "$RC161" 2>/dev/null)" = 9 ]; then
+    t_ok "rig v161: o cerco veste as NOVE teclas sem dono (F5 do dono intocado, C-A-F2 livre)"
+else
+    t_fail "rig v161: o cerco do TTY" "$(grep -n 'C-A-F' "$RC161" | head -12)"
+fi
+if grep -qF '<keybind key="C-A-F5">' "$RC161" 2>/dev/null \
+   && grep -qF 'command="foot -e htop"' "$RC161" 2>/dev/null \
+   && ! grep -q 'key="C-A-F5".*None' "$RC161" 2>/dev/null; then
+    t_ok "rig v161: o bind PRÓPRIO do dono no C-A-F5 segue vivo (o cerco veste só a tecla SEM dono)"
+else
+    t_fail "rig v161: o domínio do dono no C-A-F5" "$(grep -n 'C-A-F5' "$RC161")"
+fi
+file_exists "rig v161: o backup .bak-elite-v161 nasce ao lado do rc.xml" "$RC161.bak-elite-v161"
+if [ "$tem_juiz" = 1 ] && "$JUIZDIR/craft-audit" xml "$RC161" >/dev/null 2>&1 \
+   && "$JUIZDIR/craft-audit" labwc-actions "$RC161" >/dev/null 2>&1; then
+    t_ok "rig v161: o rc.xml destravado parseia E passa no juiz semântico (o None é a gramática do labwc-config(5))"
+elif [ "$tem_juiz" = 1 ]; then
+    t_fail "rig v161: o rc.xml destravado no juiz" "$("$JUIZDIR/craft-audit" labwc-actions "$RC161" 2>&1 | head -3)"
+else
+    t_skip "rig v161: o parser de verdade no rc.xml destravado" "craft-audit ausente (cargo fora — juízo do CI)"
+fi
+cp -p "$RC161" "$RIG161/rc-antes.txt"
+v161_rig "$RIG/posup161b.log"
+cmp -s "$RIG161/rc-antes.txt" "$RC161" \
+    && t_ok "rig v161: a segunda passada é NO-OP byte a byte (todas as peças vestidas = nada a fazer)" \
+    || t_fail "rig v161: a idempotência do destravamento" "o rc.xml mudou na segunda passada"
+# o NUNCA: um rc.xml já são e sem cerco faltante nunca é tocado (o caso do
+# rig pós-dose — a guarda grep-gated de verdade)
+RIG161S="$WORK/rig-v161-sao"
+rm -rf "$RIG161S"; mkdir -p "$RIG161S/home/dono/.config/labwc"
+printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<labwc_config>' '  <focus>' '    <followMouse>no</followMouse>' '    <raiseOnFocus>yes</raiseOnFocus>' '  </focus>' '  <keyboard>' '    <keybind key="W-a"><action name="Execute" command="craft-apps" /></keybind>' '    <keybind key="C-A-F3"><action name="None" /></keybind>' '    <keybind key="C-A-F4"><action name="None" /></keybind>' '    <keybind key="C-A-F5"><action name="None" /></keybind>' '    <keybind key="C-A-F6"><action name="None" /></keybind>' '    <keybind key="C-A-F7"><action name="None" /></keybind>' '    <keybind key="C-A-F8"><action name="None" /></keybind>' '    <keybind key="C-A-F9"><action name="None" /></keybind>' '    <keybind key="C-A-F10"><action name="None" /></keybind>' '    <keybind key="C-A-F11"><action name="None" /></keybind>' '    <keybind key="C-A-F12"><action name="None" /></keybind>' '  </keyboard>' '  <windowRules>' '    <windowRule identifier="*.exe" serverDecoration="yes" />' '  </windowRules>' '</labwc_config>' >"$RIG161S/home/dono/.config/labwc/rc.xml"
+RC161S="$RIG161S/home/dono/.config/labwc/rc.xml"
+cp -p "$RC161S" "$RIG161S/rc-antes.txt"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161S/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup161s.lock" ELITE_JUIZ_LOG="$RIG/posup161s.log" \
+        bash "$POSUP" juiz-v161exe >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161S/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup161s.lock" ELITE_JUIZ_LOG="$RIG/posup161s.log" \
+        bash "$POSUP" juiz-v161exe >/dev/null 2>&1
+fi
+cmp -s "$RIG161S/rc-antes.txt" "$RC161S" \
+    && t_ok "rig v161: o rc.xml são e cercado é intocado (a guarda grep-gated de verdade)" \
+    || t_fail "rig v161: o rc.xml são foi tocado" "a dose mexeu onde não devia"
+unset RIG161 RC161 RIG161S RC161S
+
+# ══════════════════════════════════════════════════════════════════════════
 # v157 (E43) — O CINTO DO NOTEBOOK EM CARNE (a porta `juiz-v157l` com o
 # ELITE_SYSROOT de papel): no chassi portátil (DMI 10) os mestres da
 # tampa S3 (logind) e da bateria crítica (UPower) vestem o /etc; no

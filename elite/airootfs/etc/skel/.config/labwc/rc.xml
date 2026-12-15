@@ -333,7 +333,14 @@
 
   <focus>
     <followMouse>no</followMouse>
-    <raiseOnFocus>no</raiseOnFocus>
+    <!-- v161 — O FOCO SOBE JUNTO (o dump-profundo-v160 fotografou o
+         raiseOnFocus="no" de era: a janela do foot atrás de um jogo
+         Proton/Xwayland ganhava o FOCO DE TECLADO sem subir — as
+         teclas iam para uma janela INVISÍVEL e o dono perdia o
+         comando da mesa; o mesmo buraco vestia a saída do F11 do
+         jogo). O raise+focus é o par UNIFICADO: quem ganha o foco
+         ganha a frente — o teclado nunca fala com quem está escondido. -->
+    <raiseOnFocus>yes</raiseOnFocus>
   </focus>
 
   <desktops>
@@ -735,6 +742,29 @@
       <action name="Exit" />
     </keybind>
 
+    <!-- ===== v161 — O CERCO DO TTY (C-A-F3..F12 MORTOS) ==================
+         A evidência do dump-profundo-v160: NENHUM C-A-F* vestia action
+         None — um Ctrl+Alt+F7 de distração (o atalho de VT que o
+         Xorg de sempre consagrou) jogava o dono para o CONSOLE TTY
+         PRETO no meio do jogo/trabalho, sem greeter e sem volta óbvia
+         para quem não decora o C-A-F2. O CERCO: o labwc consome
+         C-A-F1 (a própria sessão) e o C-A-F2 segue LIVRE (a escada de
+         socorro de sempre — o dono que PRECISA do console tem UMA
+         porta de intenção); F3..F12 (os VTs 3..12 do kernel) morrem
+         com <action name="None"/> — o atalho ACIDENTAL deixa de
+         existir. A gramática é a do labwc-config(5): keybind com
+         action None nega o bind padrão sem inventar comando. -->
+    <keybind key="C-A-F3"><action name="None" /></keybind>
+    <keybind key="C-A-F4"><action name="None" /></keybind>
+    <keybind key="C-A-F5"><action name="None" /></keybind>
+    <keybind key="C-A-F6"><action name="None" /></keybind>
+    <keybind key="C-A-F7"><action name="None" /></keybind>
+    <keybind key="C-A-F8"><action name="None" /></keybind>
+    <keybind key="C-A-F9"><action name="None" /></keybind>
+    <keybind key="C-A-F10"><action name="None" /></keybind>
+    <keybind key="C-A-F11"><action name="None" /></keybind>
+    <keybind key="C-A-F12"><action name="None" /></keybind>
+
     <!-- ===== Mídia (knob do F75 Max + teclas Fn de notebook/fone) =====
          v156 — O VOLUME TEM NOME: as teclas de volume vestem o
          elite-select vol (raise · lower · mute — o wpctl mora DENTRO do
@@ -971,7 +1001,24 @@
              dose — o craft-dump diagnostica a geometria REAL da janela
              XWayland (a âncora, o tamanho e o estado) na perícia. -->
     <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
-    <windowRule identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <!-- v161 — O *.exe VOLTA A SER JANELA DE VERDADE (a evidência do
+         dump-profundo-v160: a regra genérica identifier="*.exe" com
+         ToggleFullscreen + ignoreConfigureRequest capturava o
+         RobloxStudioBeta.exe E a janela splash de carregamento dele
+         (400x150) — utilitários Windows, instaladores e editores
+         nasciam PRESOS em tela cheia, sem barra de título, sem botão
+         X, sem redimensionamento: a splash de 400x150 virava um
+         RETÂNGULO fullscreen que o dono não conseguia FECHAR. A lei
+         nova: a tela cheia automática é SÓ do jogo dedicado
+         (steam_app_* de cima — o contrato do Steam/Proton); o *.exe
+         ganha a DECORAÇÃO NORMAL DA CASA (serverDecoration="yes" —
+         a moldura completa com minimizar/maximizar/FECHAR e o
+         redimensionamento livre de qualquer janela da mesa; o
+         ToggleFullscreen segue NA MÃO do dono: W-f e F11, as duas
+         portas canônicas de sempre). O TuxBlox/Roblox Studio vira
+         janela encaixável como QUALQUER app — o dono move, redimensiona
+         e fecha com o X. -->
+    <windowRule identifier="*.exe" serverDecoration="yes" />
     <!-- F33 (1.0-153) — A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES DE IMAGEM:
          o print do dono fotografou o imv (o visualizador padrão da
          casa) nascendo SEM titlebar, SEM borda e SEM botões de janela —
