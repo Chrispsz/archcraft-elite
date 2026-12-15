@@ -1856,6 +1856,12 @@ file_has "migra v161: o plantio é ABSENT-ONLY (o arquivo do dono nunca é tocad
 file_has "migra v161: o modo pacotes instala a pilha FORA da transação (o worker da fronteira db.lck — a escola F28-b)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -S --needed --noconfirm $_v161p_falta'
 file_has "migra v161: a colheita do yay de era (o paru é o único — a duplicidade morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm yay'
 file_has "hook v161: o post-transaction despacha o modo pacotes pelo filtro -Qq (zero lock — a régua do debloat)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-post-upgrade pacotes'
+# v161-cura — A CI NOMEOU OS OITO RÉUS do build da onda (a run do 960600f:
+# o E0433 do bitflags, os E0425 dos tipos do scanner, o E0599 do WEnum e
+# o E0015 do HashMap) — a cura veste os quatro e os contrata
+file_has "daemon v161-cura: o bitflags DIRETO do crate (o scanner gera os tipos bitfield com chamadas ao crate na expansão — a MESMA dep do wayland-protocols)" "crates/elite-daemon/Cargo.toml" 'bitflags = "2"'
+file_has "daemon v161-cura: o WEnum desembrulhado NO braço State (só o valor CONHECIDO veste — o unknown é silêncio honesto, a cura E0599)" "crates/elite-daemon/src/wayland.rs" 'wayland_client::WEnum::Value(bits)'
+file_has "daemon v161-cura: o mapa de mesas no LazyLock (o HashMap::new NÃO é const — a cura E0015 com o deref mantendo os .lock() de sempre)" "crates/elite-daemon/src/workspace.rs" 'LazyLock<Mutex<std::collections::HashMap<u32, MesaProto>>>'
 # v161 — O SELETOR RÁPIDO DE PROJEÇÃO + O TILING NATIVO (a ordem da dose: o
 # Super+P é a memória muscular do planeta e as W-setas a convenção universal)
 file_exists "switch v161: o seletor de projeção nasce" "$AIROOTFS/usr/local/bin/craft-display-switch"

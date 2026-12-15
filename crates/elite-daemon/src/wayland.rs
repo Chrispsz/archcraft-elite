@@ -774,14 +774,18 @@ impl Dispatch<ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1, u32> for Es
             E::State { state } => {
                 // O BIT `active` É A MESA REAL (o labwc troca em CADA
                 // GoToDesktop/SendToDesktop — o dump v160 provou a falta
-                // que a sonda passiva deixava)
-                if state.contains(ws_mod::ext_workspace_handle_v1::State::Active) {
-                    let nome = workspace::MESAS_PROTO
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .get(ordem)
-                        .and_then(|m| m.nome.clone());
-                    workspace::protocolo_ativa(nome.as_deref(), *ordem);
+                // que a sonda passiva deixava). O arg nasce WEnum: a casa
+                // só veste o valor que o protocolo CONHECE (o unknown do
+                // servidor é silêncio honesto — a cura E0599 da CI v161)
+                if let wayland_client::WEnum::Value(bits) = state {
+                    if bits.contains(ws_mod::ext_workspace_handle_v1::State::Active) {
+                        let nome = workspace::MESAS_PROTO
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .get(ordem)
+                            .and_then(|m| m.nome.clone());
+                        workspace::protocolo_ativa(nome.as_deref(), *ordem);
+                    }
                 }
             }
             E::Removed => {
@@ -873,13 +877,18 @@ impl Dispatch<zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1, u32> for Es
                 e.nome = Some(name);
             }
             E::State { state } => {
-                if state.contains(zext::zext_workspace_handle_v1::State::Active) {
-                    let nome = workspace::MESAS_PROTO
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .get(ordem)
-                        .and_then(|m| m.nome.clone());
-                    workspace::protocolo_ativa(nome.as_deref(), *ordem);
+                // o MESMO WEnum do gêmeo ext: só o valor CONHECIDO veste
+                // (a cura E0599/E0433 da CI v161 — o bitflags direto do
+                // crate casa o tipo que o scanner gera)
+                if let wayland_client::WEnum::Value(bits) = state {
+                    if bits.contains(zext::zext_workspace_handle_v1::State::Active) {
+                        let nome = workspace::MESAS_PROTO
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .get(ordem)
+                            .and_then(|m| m.nome.clone());
+                        workspace::protocolo_ativa(nome.as_deref(), *ordem);
+                    }
                 }
             }
             E::Removed => {

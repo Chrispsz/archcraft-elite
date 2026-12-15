@@ -454,9 +454,12 @@ pub struct MesaProto {
 
 /// v161 — o mapa vivo dos handles (a despachante planta/atualiza; o
 /// `state.active` consulta). A chave é o ObjectId do proxy — cada
-/// handle é um objeto do protocolo com identidade própria.
-pub static MESAS_PROTO: Mutex<std::collections::HashMap<u32, MesaProto>> =
-    Mutex::new(std::collections::HashMap::new());
+/// handle é um objeto do protocolo com identidade própria. O LazyLock
+/// veste o HashMap NÃO-const (a cura E0015 da CI v161: `HashMap::new`
+/// não é const-fn — o deref do LazyLock mantém TODOS os `.lock()` de
+/// chamador no MESMO caminho de sempre).
+pub static MESAS_PROTO: std::sync::LazyLock<Mutex<std::collections::HashMap<u32, MesaProto>>> =
+    std::sync::LazyLock::new(|| Mutex::new(std::collections::HashMap::new()));
 
 /// v161 — o protocolo que a casa CONSEGUIU bindar (a sonda viu o global;
 /// o bind pode ainda ter falhado — o doctor narra os DOIS estados).
