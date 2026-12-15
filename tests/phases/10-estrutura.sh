@@ -56,7 +56,7 @@ file_exists "units F29: o enable GLOBAL pelo default.target.wants da /usr/lib (t
 # ── F34 (1.0-154) · O SELETOR UNIVERSAL — os moradores novos da frente ────
 file_exists "estrutura F34: o wrapper elite-select mora no overlay do pacote" "elite/airootfs/usr/local/bin/elite-select"
 file_exists "estrutura F34: o juiz da regra #2 mora na lib da porteira" "tests/lib/launcher-morto.sh"
-file_has "estrutura v159: o carimbo da dose veste o seletor universal (1.0.159)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.159"'
+file_has "estrutura v160: o carimbo da dose veste o seletor universal (1.0.160)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.160"'
 file_has "estrutura F34: a release note da frente existe e nomeia a Frente 34" "docs/releases/1.0-154.md" 'Frente 34'
 file_has "estrutura F34: o CHANGES fala a dose 1.0-154" "docs/CHANGES.md" '1.0-154 (F34'
 file_has "estrutura F35: a release note da frente existe e nomeia a Frente 35" "docs/releases/1.0-155.md" 'Frente 35'
@@ -69,6 +69,8 @@ file_has "estrutura v158: a release note da frente existe e nomeia a v158" "docs
 file_has "estrutura v158: o CHANGES fala a dose 1.0-158" "docs/CHANGES.md" '1.0-158 (v158'
 file_has "estrutura v159: a release note da frente existe e nomeia a v159" "docs/releases/1.0-159.md" 'v159'
 file_has "estrutura v159: o CHANGES fala a dose 1.0-159" "docs/CHANGES.md" '1.0-159 (v159'
+file_has "estrutura v160: a release note da frente existe e nomeia a v160" "docs/releases/1.0-160.md" 'v160'
+file_has "estrutura v160: o CHANGES fala a dose 1.0-160" "docs/CHANGES.md" '1.0-160 (v160'
 file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar + o seletor do portal da F33)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser; do'
 file_has "mold: a telemetria v2 compila (craft-dump-rs)" ".ci/build.sh" '-p craft-dump-rs'
 file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-p craft-tools'
