@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# craft-compress — O VERBO "COMPRIMIR…" VOLTA SEM DIÁLOGO (v160 · a
+#                 ressurreição honrada da E72)
+# ───────────────────────────────────────────────────────────────────────────
+# A HONRA DA E72 (a lição de sempre, 07/nov): o craft-compress de era
+# morreu porque o formulário REAL do --entry-text recusava a flag com
+# rc=255 (a terceira onda da mesma peça — E35 nasceu cega, E42 curou o
+# motor, E72 enterrou o botão: 'se for pra ser quebrado é melhor nem
+# ter'). O verbo volta DETERMINÍSTICO, SEM FORMULÁRIO NENHUM (a lei
+# v160 DESTE bin: ZERO diálogo de GTK — o nome do archive nasce da
+# SELEÇÃO, não de pergunta; nem o erro veste diálogo: notify-send):
+#   · o nome: basename da PRIMEIRA seleção + .zip, no MESMO diretório
+#     (arquivo "relatorio.pdf" → "relatorio.zip"; pasta "Fotos" →
+#     "Fotos.zip" — o dono renomeia DEPOIS se quiser, no Thunar);
+#   · a colisão: já existe? -2, -3, -4… (nunca sobrescreve nada — a
+#     mesma cabeça baixa do craft-extract);
+#   · o motor: `xarchiver --add` com os arquivos — o xarchiver abre a
+#     PRÓPRIA janela de progresso dele (o progresso é do motor, a casa
+#     só entrega a seleção);
+#   · o papel: ~/.cache/elite/compress.log (o nome da família desde a
+#     E35 — o craft-extract:34 e o tap da elite escrevem no mesmo).
+# uso:      craft-compress ARQUIVO… (%F do uca.xml — cada item da
+#           seleção entra no MESMO archive)
+# frontend: uca.xml do Thunar (skel + o reconcile da dose) — o verbo
+#           "Comprimir…" com o unique-id NOVO elite-craft-compress-2
+#           (o [9] do elite-tune segue ceifando só o fóssil -1 da E72)
+# ═══════════════════════════════════════════════════════════════════════════
+set -euo pipefail
+
+LOG_DIR="$HOME/.cache/elite"
+LOG="$LOG_DIR/compress.log"   # o papel da família de arquivos (nome herdado da era E35, craft-extract:34)
+
+# evidência append-only com teto — a MESMA lei da família (E36)
+log() {
+    mkdir -p "$LOG_DIR"
+    if [ -f "$LOG" ] && [ "$(wc -c <"$LOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
+        tail -c 131072 "$LOG" > "$LOG.tmp" 2>/dev/null && mv -f "$LOG.tmp" "$LOG"
+    fi
+    printf '%s %b\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG"
+}
+
+# o erro NUNCA é calado (lei da casa) — SEM diálogo (a lei v160 deste
+# bin): o notify-send veste a voz, o log veste a prova
+die() {
+    log "FALHA: $1 — $2"
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -u critical "$1" "$2" >/dev/null 2>&1 || true
+    fi
+    exit 1
+}
+
+# ── os guards (xarchiver presente, seleção presente, pasta gravável) ───────
+command -v xarchiver >/dev/null 2>&1 \
+    || die "craft-compress" "O xarchiver não está instalado.\nNo terminal: sudo pacman -S xarchiver"
+[[ $# -ge 1 ]] \
+    || die "craft-compress" "Nenhum arquivo selecionado.\nSelecione arquivos e use Comprimir… de novo."
+[[ -e "$1" ]] \
+    || die "craft-compress" "O primeiro item da seleção não existe:\n$1"
+
+_dir="$(dirname -- "$1")"
+[[ -w "$_dir" ]] \
+    || die "Sem permissão de escrita" "A pasta '$_dir' não aceita novos arquivos.\nComprima de uma pasta sua (ex.: Downloads)."
+
+# ── o nome DETERMINÍSTICO: a primeira seleção batiza o archive ─────────────
+_base="$(basename -- "$1")"
+if [[ -d "$1" ]]; then
+    _stem="$_base"                       # pasta veste o nome INTEIRO
+else
+    _stem="${_base%.*}"                  # arquivo perde a ÚLTIMA extensão
+    [[ -n "$_stem" ]] || _stem="$_base"  # o oculto '.bashrc' conserva o nome
+fi
+_alvo="$_dir/$_stem.zip"
+_n=2
+while [[ -e "$_alvo" ]]; do
+    _alvo="$_dir/$_stem-$_n.zip"         # a colisão NUNCA sobrescreve
+    _n=$((_n + 1))
+done
+unset _base _stem _n
+
+# ── a compressão: o motor é do xarchiver (a janela de progresso DELE) ──────
+log "comprimir: $# item(ns) → $(basename -- "$_alvo") (motor: xarchiver --add)"
+if xarchiver --add "$_alvo" "$@"; then
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -t 3000 "Comprimido" \
+            "$# item(ns) → $(basename -- "$_alvo")" \
+            -i package-x-generic >/dev/null 2>&1 || true
+    fi
+    log "OK: compressão concluída ($(basename -- "$_alvo") — $# item(ns) de $#)"
+else
+    _rc=$?
+    log "FALHA: o xarchiver devolveu rc=$_rc — o archive '$_alvo' pode ter nascido pela metade (fica na pasta para o dono julgar; a próxima tentativa veste o sufixo -2 — nada é sobrescrito)"
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -u critical "Falhou ao comprimir" \
+            "O xarchiver devolveu rc=$_rc.\nA prova completa fica no log: $LOG" \
+            >/dev/null 2>&1 || true
+    fi
+    exit "$_rc"
+fi

@@ -1,0 +1,102 @@
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# xarchiver.tap — O WRAPPER DA ELITE (v160 · a porta de TODA extração)
+# ───────────────────────────────────────────────────────────────────────────
+# A LEI DO 0600/0000 (a evidência do rig): o .zip criado FORA da casa
+# (Windows/outra distro/servidor) carrega os bits de permissão DE QUEM
+# empacotou — e o xarchiver, ao extrair, PRESERVA os bits do archive.
+# Um diretório extraído com 0600 e arquivos internos com 0000 nascem
+# CEGOS: o Thunar desenha o ícone X vermelho, o duplo-clique nega, o
+# dono acha que o arquivo VEIO CORROMPIDO — era permissão, nunca
+# conteúdo.
+#
+# A CURA É NA PORTA (o único lugar por onde TODA extração do
+# thunar-archive-plugin passa): o plugin procura o tap aqui em
+# /usr/local/lib ANTES do /usr/lib do pacote (a precedência de sempre
+# da casa — o mesmo endereço que o .desktop override usa). ESTE
+# wrapper delega ao tap REAL do xarchiver com os mesmos argumentos,
+# colhe o rc DELE, e só então NORMALIZA a vista do dono:
+#   · argumento que é DIRETÓRIO depois da chamada (o destino da
+#     extração): os DIRETÓRIOS da árvore vestem u+rwx (cada um
+#     destravado ANTES da descida — o find em pré-ordem; o chmod -R
+#     puro esbarrava no pai 0600 sem x e negava os filhos) e os
+#     ARQUIVOS vestem u+rw — o dono lê e atravessa TUDO que ele
+#     mesmo extraiu (nunca vira executável o que veio de fora);
+#   · argumento que é ARQUIVO ilegível/sem escrita (o extraído único):
+#     chmod u+rw.
+# O rc devolvido é SEMPRE o do tap REAL — o wrapper nunca inventa
+# veredito; e a normalização NUNCA tira bit nenhum (u+rwx/u+rw só
+# SOMAM os bits do dono — group/other intocados: o 0777 do dono segue
+# 0777, o 0600 hostil vira legível).
+#
+# O SEAM DO RIG (o mesmo idiom do elite-post-upgrade): o ELITE_SYSROOT
+# desloca o chão do tap REAL — a porteira planta um tap de mentira no
+# galpão e pericia ESTE wrapper sem tocar no / do runner; no desktop do
+# dono a variável nem existe e o caminho é o do pacote.
+#
+# O papel da família: ~/.cache/elite/compress.log (o nome herdado da
+# era craft-compress, E35→E72 — o craft-extract e o craft-compress
+# novo escrevem no mesmo).
+# ═══════════════════════════════════════════════════════════════════════════
+
+TAP_REAL="${ELITE_SYSROOT:-}/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+
+# o tap REAL ausente é porta honesta: nada de extração fantasma
+if [ ! -x "$TAP_REAL" ]; then
+    printf '%s\n' "xarchiver.tap [elite]: o tap real '$TAP_REAL' não existe (pacote xarchiver/thunar-archive-plugin ausente?)" >&2
+    exit 1
+fi
+
+# ── o papel da família (append-only com teto — a lei E36) ──────────────────
+LOG_DIR="${HOME:-/root}/.cache/elite"
+LOG="$LOG_DIR/compress.log"
+tap_log() {
+    mkdir -p "$LOG_DIR" 2>/dev/null || true
+    if [ -f "$LOG" ] && [ "$(wc -c <"$LOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
+        tail -c 131072 "$LOG" > "$LOG.tmp" 2>/dev/null && mv -f "$LOG.tmp" "$LOG" || true
+    fi
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG" 2>/dev/null || true
+}
+
+# ── a delegação: o tap REAL com os MESMOS argumentos, o rc DELE ────────────
+"$TAP_REAL" "$@"
+_rc=$?
+
+# ── a normalização (a cura do ícone X): SÓ SOMA os bits do dono ────────────
+# A LIÇÃO DA PORTEIRA (provado em carne na fase 63): o chmod -R de era
+# esbarrava no diretório 0600 — o GNU chmod aplica o modo do pai DEPOIS
+# de tentar ler os filhos, e sem o bit x a descida é negada (os
+# arquivos de dentro seguem 0000 e o ícone X sobrevive à "cura"). A
+# receita honesta é o find em DUAS passadas: os DIRETÓRIOS primeiro
+# (cada um destravado ANTES da descida — o -exec por entrada corre em
+# pré-ordem) e os ARQUIVOS depois (a árvore inteira já travessável).
+# Sem find no chão, o chmod -R u+rwX veste de rede (o ambiente são).
+# O papel só fala quando o HOSTIL foi nomeado: destino que o dono não
+# conseguia LER ou ATRAVESSAR, arquivo que ele não conseguia abrir.
+_fix=0
+for _a in "$@"; do
+    if [ -d "$_a" ]; then
+        if [ ! -r "$_a" ] || [ ! -x "$_a" ]; then
+            _fix=$((_fix + 1))
+        fi
+        if command -v find >/dev/null 2>&1; then
+            find "$_a" -type d -exec chmod u+rwx {} \; 2>/dev/null || true
+            find "$_a" -type f -exec chmod u+rw {} \; 2>/dev/null || true
+        else
+            chmod -R u+rwX "$_a" 2>/dev/null || true
+        fi
+    elif [ -f "$_a" ] && { [ ! -r "$_a" ] || [ ! -w "$_a" ]; }; then
+        _fix=$((_fix + 1))
+        chmod u+rw "$_a" 2>/dev/null || true
+    fi
+done
+unset _a
+
+# o papel nomeia a cura quando o hostil foi vestido (o silêncio da
+# extração sã é saúde — o rc do tap real segue intocado abaixo)
+if [ "$_fix" -gt 0 ]; then
+    tap_log "tap elite: extração CEGA normalizada ($_fix destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do tap real: $_rc)"
+fi
+unset _fix LOG_DIR LOG
+
+exit "$_rc"

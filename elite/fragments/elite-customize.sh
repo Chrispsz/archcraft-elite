@@ -957,10 +957,9 @@ fi
 ##   c) lvm2-monitor.service: DISABLE (a Live não tem volumes LVM —
 ##      o polling não paga pedágio; o INSTALADO re-avalia pelo
 ##      elite-post-transaction com o vgs na mão);
-##   d) coolercontrold.service: DESACOPLADO do caminho crítico (fora
-##      do multi-user.target.wants, vaga em graphical.target.wants com
-##      o drop-in After=graphical.target do pacote — as curvas nascem
-##      em TODO boot, só nunca mais NA FRENTE do desktop; os -2,37s).
+##   d) coolercontrold.service: NASCE DESLIGADO (v160 — E202: o default-
+##      off da casa; ver o bloco E202 abaixo — o autostart é OPT-IN do
+##      dono pelo marcador, nunca desenho de fábrica).
 _e24_masked=0
 for _e24_u in choose-mirror.service NetworkManager-wait-online.service; do
     # a máscara veste quando a unit existe em QUALQUER endereço (o
@@ -1032,18 +1031,51 @@ if getent group polkitd >/dev/null 2>&1; then
     done
     unset _e201_pk
 fi
+# E202 (v160) — O COOLERCONTROL NASCE DESLIGADO (a auditoria do rig: o
+# coolercontrold.service comia 2,286s dos 3,774s do userspace — 61% do
+# boot — com o journal ainda nomeando o liqctld Python morto e a sonda
+# Super-I/O bloqueada pelo lockdown LSM; a era E190 só TROCAVA a vaga
+# de wants, o daemon continuava ACORDANDO em todo boot sem ninguém ter
+# pedido). A lei nova: o serviço NUNCA autostarta por desenho — a vaga
+# em graphical.target.wants SÓ nasce quando o MARCADOR de opt-in vive
+# no chão do build (na Live/ISO ele não existe: nasce OFF; o dono veste
+# DEPOIS com um toque —
+#     touch /etc/elite/coolercontrol-autostart      (a máquina inteira)
+#     touch ~/.config/elite/coolercontrol-autostart (o usuário dele)
+# e o elite-post-transaction/elite-tune erguem a vaga no mesmo gesto).
+# Sem marcador: as DUAS vagas de wants saem (multi-user da era E138 +
+# graphical da era E190) — o pacote, o .desktop e o drop-in
+# After=graphical.target FICAM (o GUI abre o serviço SOZINHO na demanda
+# — usar É opt-in; o drop-in só ordena o acordar DEPOIS do desktop).
 if [ -e /usr/lib/systemd/system/coolercontrold.service ] || [ -e /lib/systemd/system/coolercontrold.service ]; then
-    rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true
-    mkdir -p /etc/systemd/system/graphical.target.wants
-    _e24_cc=""
-    for _e24_p in /usr/lib/systemd/system/coolercontrold.service /lib/systemd/system/coolercontrold.service; do
-        [ -e "$_e24_p" ] && _e24_cc="$_e24_p" && break
-    done
-    if [ -n "$_e24_cc" ]; then
-        ln -sfn "$_e24_cc" /etc/systemd/system/graphical.target.wants/coolercontrold.service
-        echo "E24: coolercontrold DESACOPLADO (graphical.target.wants + After=graphical.target — as curvas nascem depois do desktop)"
+    _e202_optin=0
+    if [ -e /etc/elite/coolercontrol-autostart ]; then
+        _e202_optin=1
     fi
-    unset _e24_cc
+    for _e202_h in /home/*/.config/elite/coolercontrol-autostart; do
+        if [ -e "$_e202_h" ]; then
+            _e202_optin=1
+            break
+        fi
+    done
+    unset _e202_h
+    rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true
+    if [ "$_e202_optin" = 1 ]; then
+        mkdir -p /etc/systemd/system/graphical.target.wants
+        _e202_cc=""
+        for _e202_p in /usr/lib/systemd/system/coolercontrold.service /lib/systemd/system/coolercontrold.service; do
+            [ -e "$_e202_p" ] && _e202_cc="$_e202_p" && break
+        done
+        if [ -n "$_e202_cc" ]; then
+            ln -sfn "$_e202_cc" /etc/systemd/system/graphical.target.wants/coolercontrold.service
+            echo "E202: coolercontrold com MARCADOR de opt-in no chão — vaga em graphical.target.wants criada (o desejo explícito de quem constrói)"
+        fi
+        unset _e202_cc
+    else
+        rm -f /etc/systemd/system/graphical.target.wants/coolercontrold.service 2>/dev/null || true
+        echo "E202: coolercontrold NASCE DESLIGADO (default-off v160 — os 2,286s do boot voltam pro dono; opt-in: touch /etc/elite/coolercontrol-autostart)"
+    fi
+    unset _e202_optin
 fi
 unset _e24_u _e24_masked
 

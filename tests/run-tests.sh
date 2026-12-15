@@ -90,7 +90,14 @@ BROKEN=0
 # morto do conf) e loga cada invocação com carimbo de tempo — o
 # casamento ±0.5 Hz, a ordem --on→300ms→--mode do recover e o fallback
 # blindado ao preferido, em carne
-for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 59-jogo-rig 61-caos 62-display-sim 60-veredito; do
+# v160 (Commit 5) — a fase 63 (a extração segura) prova o tap da elite
+# no SIMULACRO do .zip hostil: o tap real de MENTIRA planta o destino
+# 0600 com arquivos 0000 (o cenário do rig dump, pelo seam ELITE_SYSROOT
+# — o mesmo idiom do posup) e o WRAPPER de verdade normaliza a vista do
+# dono — o rc do tap passa inteiro, a porta ausente é honesta, o são é
+# silêncio; o craft-compress determinístico e o juiz-v160 do posup
+# (reconcile do uca.xml + ceifa das sombras) fecham a dose em carne
+for name in 10-estrutura 20-estatica 30-cargo 35-ajuda 40-compositor 45-rig-home 50-runtime-ipc 55-hardware 57-smoke-headless 58-ipc-vivo 59-jogo-rig 61-caos 62-display-sim 63-thunar-sim 60-veredito; do
     if (( BROKEN )); then
         printf '  ▓▓ FASE %s — BLOQUEADA (a peça anterior quebrou a cadeia)\n' "$name"
         continue

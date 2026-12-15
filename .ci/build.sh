@@ -977,6 +977,14 @@ cp -p /work/elite/airootfs/etc/gamemode.ini \
 mkdir -p /tmp/elite-src/elite-system/files/etc/xdg/tumbler
 cp -p /work/elite/airootfs/etc/xdg/tumbler/tumbler.rc \
       /tmp/elite-src/elite-system/files/etc/xdg/tumbler/tumbler.rc
+# v160 — O TAP DA ELITE no pacote (a cura do ícone X: o wrapper
+# /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap delega ao
+# tap real do xarchiver e normaliza as permissões 0600/0000 do .zip de
+# fora — TODO rig vivo recebe pela transação; adote: o caminho sem
+# dono de overlay cai no pre_install, o mesmo gesto da família)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/lib/xfce4/thunar-archive-plugin
+install -m755 /work/elite/airootfs/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap \
+      /tmp/elite-src/elite-system/files/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap
 # E90 — O MAPA VIAJA NO PACOTE: a doc completa (SCRIPTS.md — a linha de
 # cada peça) morava só no repo; o craft-help aponta para ela e o dono
 # ganha o mapa DENTRO do sistema (a fonte única continua sendo o repo —
@@ -1440,6 +1448,11 @@ ${unames_user}
     install -m644 "${startdir}/files/usr/local/share/elite/labwc/themerc-override" "${pkgdir}/usr/local/share/elite/labwc/themerc-override"'$'\n'
     MOLDE[tum_install]='    install -Dm644 "${startdir}/files/etc/xdg/tumbler/tumbler.rc" "${pkgdir}/etc/xdg/tumbler/tumbler.rc"'$'\n'
     MOLDE[tum_rm]='    [ -e "/etc/xdg/tumbler/tumbler.rc" ] && ! pacman -Qo "/etc/xdg/tumbler/tumbler.rc" >/dev/null 2>&1 && rm -f "/etc/xdg/tumbler/tumbler.rc"'$'\n'
+    # v160 — O TAP DA ELITE (o wrapper da extração segura: /usr/local/lib
+    # vence o /usr/lib do pacote na busca do thunar-archive-plugin — a
+    # normalização u+rwX/u+rw veste em TODA extração da porta do plugin)
+    MOLDE[tap_install]='    install -Dm755 "${startdir}/files/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" "${pkgdir}/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap"'$'\n'
+    MOLDE[tap_rm]='    [ -e "/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" ] && rm -f "/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap"'$'\n'
     MOLDE[udev_install]='    install -d "${pkgdir}/usr/lib/udev/rules.d"
     install -m644 "${startdir}/files/usr/lib/udev/rules.d/91-elite-wake-guard.rules" "${pkgdir}/usr/lib/udev/rules.d/91-elite-wake-guard.rules"
     install -m644 "${startdir}/files/etc/udev/rules.d/60-elite-iosched.rules" "${pkgdir}/etc/udev/rules.d/60-elite-iosched.rules"'$'\n'
@@ -4696,7 +4709,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4748,7 +4761,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

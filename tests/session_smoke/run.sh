@@ -81,14 +81,33 @@ else
 fi
 
 # ── 3. serviços críticos ATIVOS (is-active — o estado de verdade)
+# v160 — O COOLERCONTROLD É OPT-IN (a lei do marcador: default-off —
+# um coolercontrold inativo é POLÍTICA da casa, não doença; ele só é
+# exigido ATIVO quando o dono vestiu o toque do opt-in)
 if command -v systemctl >/dev/null 2>&1; then
     SERVICO_MORTO=""
-    for svc in NetworkManager bluetooth coolercontrold scx-lavd; do
+    for svc in NetworkManager bluetooth scx-lavd; do
         estado="$(systemctl is-active "$svc" 2>/dev/null || echo dead)"
         [ "$estado" = "active" ] || SERVICO_MORTO="$SERVICO_MORTO $svc($estado)"
     done
+    CC_OPTIN=0
+    if [ -e /etc/elite/coolercontrol-autostart ]; then
+        CC_OPTIN=1
+    fi
+    for _cc_h in /home/*/.config/elite/coolercontrol-autostart; do
+        if [ -e "$_cc_h" ]; then
+            CC_OPTIN=1
+            break
+        fi
+    done
+    unset _cc_h
+    if [ "$CC_OPTIN" = 1 ]; then
+        estado="$(systemctl is-active coolercontrold 2>/dev/null || echo dead)"
+        [ "$estado" = "active" ] || SERVICO_MORTO="$SERVICO_MORTO coolercontrold($estado — o marcador de opt-in está vestido)"
+    fi
+    unset CC_OPTIN estado
     [ -z "$SERVICO_MORTO" ] \
-        && t_ok "serviços críticos ativos (NM · BT · cooler · scx)" \
+        && t_ok "serviços críticos ativos (NM · BT · scx · cooler QUANDO marcador)" \
         || t_fail "serviços críticos ativos" "réus:$SERVICO_MORTO"
 else
     printf '  ⚠ systemctl ausente (sessão de prova sem systemd) — pulado HONESTO\n'

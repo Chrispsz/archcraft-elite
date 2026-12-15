@@ -41,12 +41,18 @@ pub const FAMILIA_SESSAO: &[&str] = &[
 /// E195 T2 → E200 F2 — o ConnMan SAIU da lista com o pacote inteiro
 /// (a rede da casa é a pilha 100% userspace do systemd: iwd rádio,
 /// networkd link, resolved DNS — o papel nomeia os donos novos).
+/// v160 — O COOLERCONTROLD SAIU DA LISTA CRÍTICA (a lei do marcador:
+/// default-off por desenho — um coolercontrold ausente é POLÍTICA da
+/// casa, não doença; quem o quer no boot veste o opt-in
+/// /etc/elite/coolercontrol-autostart com um toque e o GUI acorda o
+/// serviço na demanda. O papel não pode chamar de réu o desenho da
+/// própria casa — a seção de boot do dump segue mostrando o estado
+/// real dele, só não mais como membro da família crítica).
 pub const SERVICOS_CRITICOS: &[&str] = &[
     "systemd-networkd",
     "systemd-resolved",
     "iwd",
     "bluetooth",
-    "coolercontrold",
     // 1.0-93: a unit DIRETA da casa é a dona do sched_ext — o loader
     // genérico scx_loader é Conflicts= (desligado, nunca crítico).
     "scx-lavd",
@@ -445,7 +451,16 @@ bluetooth.service                            enabled         enabled
             assert!(servico_presente(saida, u), "{u} presente na saída");
         }
         assert!(!servico_presente(saida, "paccache"));
-        // a linha do serviço ausente vira réu nomeado
+        // v160 — a LEI DO MARCADOR na carne da lista: o coolercontrold é
+        // default-off por desenho (ausente = política, opt-in pelo
+        // marcador) — NUNCA mais membro da família crítica
+        assert!(
+            !SERVICOS_CRITICOS.contains(&"coolercontrold"),
+            "v160: o coolercontrold saiu da lista crítica (default-off é política, não doença)"
+        );
+        // a linha do serviço ausente vira réu nomeado (a FUNÇÃO segue
+        // julgando qualquer unit pelo nome — o coolercontrold da saída
+        // de mentira prova o parse sem ser membro da lista)
         assert!(linha_servico(saida, "coolercontrold").contains("PRESENTE"));
         assert!(linha_servico(saida, "fatorial").contains("AUSENTE"));
     }

@@ -903,6 +903,199 @@ v158_dedup_touchpad() {
     unset _v158_raiz _v158_juiz _v158_h1 _v158_rc _v158_uid1
 }
 
+# ── v160 — O THUNAR DA CASA NO uca.xml VIVO (o reconcile dos QUATRO verbos:
+#      a lei E40 — o Thunar NÃO faz merge usuário×fábrica, quem define o
+#      uca.xml define TODAS as ações — e o skel do rig é DA ÉPOCA DA
+#      INSTALAÇÃO: o rig de antes da v160 nunca viu o "Comprimir…"
+#      ressuscitado nem o "Corrigir permissões"). A casa só SOMA, pelo
+#      unique-id de cada verbo: o que JÁ veste não é tocado, as ações do
+#      DONO (as dele, criadas no próprio Thunar) NUNCA são tocadas — o
+#      awk insere ANTES do </actions>, o juiz XML ANTES do papel, backup
+#      único ao lado, escrita atômica. Os bins NÃO nascem aqui (o tap
+#      wrapper e o craft-compress fluem PELO PACOTE — o canal de sempre;
+#      o posup reconcilia CONFIG, o pacote entrega FERRAMENTA).
+#      Chamada pelo corpo da dose E pela porta juiz-v160 da CI.
+v160_uca_bloco() { # $1 = unique-id → o <action> da casa no stdout
+    case "$1" in
+        elite-open-terminal-1)
+            cat <<'V160EOF'
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Abrir terminal aqui</name>
+    <submenu></submenu>
+    <unique-id>elite-open-terminal-1</unique-id>
+    <command>foot --working-directory %f</command>
+    <description>Abre o terminal (foot) na pasta atual ou na pasta clicada</description>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+V160EOF
+            ;;
+        elite-craft-extract-1)
+            cat <<'V160EOF'
+  <action>
+    <icon>package-x-generic</icon>
+    <name>Extrair aqui</name>
+    <submenu></submenu>
+    <unique-id>elite-craft-extract-1</unique-id>
+    <command>/usr/local/bin/craft-extract %F</command>
+    <description>Extrair o arquivo compactado nesta pasta (zip, 7z, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2)</description>
+    <patterns>*.7z;*.zip;*.tar;*.tar.gz;*.tgz;*.tar.xz;*.txz;*.tar.bz2;*.tbz2;*.gz;*.xz;*.bz2</patterns>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+V160EOF
+            ;;
+        elite-craft-compress-2)
+            cat <<'V160EOF'
+  <action>
+    <icon>package-x-generic</icon>
+    <name>Comprimir…</name>
+    <submenu></submenu>
+    <unique-id>elite-craft-compress-2</unique-id>
+    <command>/usr/local/bin/craft-compress %F</command>
+    <description>Comprimir a seleção em um .zip ao lado (nome da primeira seleção; sem diálogo — o xarchiver mostra o progresso)</description>
+    <patterns>*</patterns>
+    <directories/>
+    <other-files/>
+  </action>
+V160EOF
+            ;;
+        elite-corrigir-permissoes-1)
+            cat <<'V160EOF'
+  <action>
+    <icon>emblem-readonly</icon>
+    <name>Corrigir permissões</name>
+    <submenu></submenu>
+    <unique-id>elite-corrigir-permissoes-1</unique-id>
+    <command>chmod -R u+rwX %F &amp;&amp; notify-send "Permissões" "Permissões de leitura e acesso corrigidas"</command>
+    <description>Corrigir permissões de leitura e acesso da seleção (o dono lê e atravessa — a cura do ícone X)</description>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+V160EOF
+            ;;
+    esac
+}
+
+v160_thunar_uca() { # $1 = raiz (default /home) · $2 = juiz
+    _v160_raiz="${1:-/home}"
+    _v160_juiz="${2:-}"
+    for _v160_h in "$_v160_raiz"/*; do
+        [ -d "$_v160_h" ] || continue
+        _v160_uca="$_v160_h/.config/Thunar/uca.xml"
+        [ -f "$_v160_uca" ] || continue
+        if [ -z "$_v160_juiz" ]; then
+            _v160_uid1="$(stat -c %u "$_v160_h" 2>/dev/null || echo 0)"
+            case "$_v160_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v160_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v160_uca" || continue
+        # o inventário: quais dos QUATRO verbos da casa faltam NESTE papel
+        _v160_falta=""
+        for _v160_id in elite-open-terminal-1 elite-craft-extract-1 \
+                        elite-craft-compress-2 elite-corrigir-permissoes-1; do
+            grep -q "$_v160_id" "$_v160_uca" 2>/dev/null || _v160_falta="$_v160_falta $_v160_id"
+        done
+        [ -n "$_v160_falta" ] || continue   # idempotente: o papel que já veste os quatro é intocado
+        # os blocos que faltam, concatenados (um por linha nova)
+        _v160_blocos=""
+        for _v160_id in $_v160_falta; do
+            _v160_blocos="$_v160_blocos$(v160_uca_bloco "$_v160_id")
+"
+        done
+        _v160_tmp="$(mktemp "${_v160_uca%/*}/.elite-v160.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v160_tmp" ]; then
+            tlog "v160: uca.xml do uid ${_v160_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        if awk -v blocos="$_v160_blocos" '
+            # a inserção: os blocos da casa ANTES do </actions> (o fecho
+            # da lista é a única âncora — o dono pode ter ações DELE
+            # acima, elas seguem intocadas)
+            /<\/actions>/ && !fez {
+                printf "%s", blocos
+                fez = 1
+            }
+            { print }
+            END { if (!fez) exit 3 }   # sem o fecho: papel sem gramática, NADA veste
+        ' "$_v160_uca" >"$_v160_tmp" 2>/dev/null && [ -s "$_v160_tmp" ]; then
+            _v160_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v160_tmp" >/dev/null 2>&1 || _v160_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v160_tmp" >/dev/null 2>&1 || _v160_ok=0
+            fi
+            if [ "$_v160_ok" = 1 ]; then
+                _v160_bak="${_v160_uca}.bak-elite-v160"
+                [ -f "$_v160_bak" ] || cp -p "$_v160_uca" "$_v160_bak" 2>/dev/null || true
+                _v160_vestiu=0
+                chown --reference="$_v160_uca" "$_v160_tmp" 2>/dev/null \
+                    && chmod --reference="$_v160_uca" "$_v160_tmp" 2>/dev/null \
+                    && mv -f "$_v160_tmp" "$_v160_uca" 2>/dev/null \
+                    && _v160_vestiu=1
+                if [ "$_v160_vestiu" = 1 ]; then
+                    tlog "v160: uca.xml do uid ${_v160_uid1:-juiz} RECONCILIADO (nasceram:$_v160_falta — as ações do dono intocadas; backup em uca.xml.bak-elite-v160)"
+                else
+                    tlog "v160: uca.xml do uid ${_v160_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+                unset _v160_bak _v160_vestiu
+            else
+                tlog "v160: uca.xml do uid ${_v160_uid1:-juiz} — o papel reconciliado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        else
+            tlog "v160: uca.xml do uid ${_v160_uid1:-juiz} — sem o fecho </actions> (papel sem gramática: NADA veste por cima do dono)"
+        fi
+        [ -f "$_v160_tmp" ] && rm -f "$_v160_tmp" 2>/dev/null || true
+        unset _v160_falta _v160_id _v160_blocos _v160_tmp _v160_ok _v160_uid1
+    done
+    unset _v160_raiz _v160_juiz _v160_h _v160_uca
+}
+
+# ── v160 — A HIGIENE DOS .DESKTOP SOMBRA (a perícia do rig: 24 arquivos no
+#      ~/.local/share/applications e SETE eram cópias velhas dos
+#      overrides da casa em /usr/local/share/applications — avahi-discover,
+#      blueman-adapters, bssh, bvnc, gparted, qv4l2, qvidcap: o XDG
+#      prefere o do USUÁRIO, a sombra VENCIA o override atualizado da
+#      casa e o menu do dono abria o papel de era). A lista das SETE é
+#      O GUARDA (a cerca de sempre): atalhos PESSOAIS do dono
+#      (xiaomi-webcam, vscodium, os tuxblox-*, scrcpy, wdisplays…) são
+#      intocáveis POR CONSTRUÇÃO — só o nome da lista é candidato, e
+#      só quando a versão /usr/local existe (a sombra perde para o
+#      override da casa, não para o gosto do posup). O rm é idempotente
+#      (o arquivo ausente na 2ª dose é silêncio). O SEAM do rig: o
+#      ELITE_SYSROOT desloca o chão do /usr/local (a porteira planta o
+#      override de mentira e pericia a ceifa sem tocar no / do runner).
+#      Chamada pelo corpo da dose E pela porta juiz-v160 da CI.
+v160_desktop_sombra() { # $1 = raiz (default /home) · $2 = juiz
+    _v160s_raiz="${1:-/home}"
+    _v160s_juiz="${2:-}"
+    _v160s_r="${ELITE_SYSROOT:-}"
+    for _v160s_h in "$_v160s_raiz"/*; do
+        [ -d "$_v160s_h" ] || continue
+        if [ -z "$_v160s_juiz" ]; then
+            _v160s_uid="$(stat -c %u "$_v160s_h" 2>/dev/null || echo 0)"
+            case "$_v160s_uid" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v160s_uid" -ge 1000 ] || continue
+        fi
+        for _v160s_n in avahi-discover blueman-adapters bssh bvnc gparted qv4l2 qvidcap; do
+            _v160s_pessoal="$_v160s_h/.local/share/applications/$_v160s_n.desktop"
+            # a sombra só cai quando o override VIVO da casa existe no
+            # /usr/local (quem vence a precedência XDG recebe o trono)
+            if [ -e "$_v160s_pessoal" ] && [ -e "$_v160s_r/usr/local/share/applications/$_v160s_n.desktop" ]; then
+                if rm -f "$_v160s_pessoal" 2>/dev/null; then
+                    tlog "v160: a sombra $_v160s_n.desktop do uid ${_v160s_uid:-juiz} SAIU (a cópia de era do ~/.local vencia o override atualizado da casa no /usr/local — o XDG agora serve o papel vivo)"
+                fi
+            fi
+        done
+        unset _v160s_n _v160s_pessoal _v160s_uid
+    done
+    unset _v160s_raiz _v160s_juiz _v160s_h _v160s_r
+}
+
 # ── v156 (1.0-156) — A CEIFA DO CLIPHIST NOS RIGS VIVOS (o fechamento da
 #      v156 aposenta o historiador de clipboard INTEIRO: o W-v do rc.xml
 #      caiu no f34_migra_rc acima, o verbo do elite-select morreu, o
@@ -1721,6 +1914,15 @@ fi
 if [ "${1:-}" = "juiz-v156vol" ]; then
     v156_migra_volume "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v156vol: concluído (o renovo das teclas de volume correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v160 — O MODO `juiz-v160` (a porta da CI para o Thunar da casa em rig de
+#      mentira: o reconcile dos QUATRO verbos no uca.xml do usuário + a
+#      ceifa das sombras .desktop de era — a suíte pericia o papel DEPOIS)
+if [ "${1:-}" = "juiz-v160" ]; then
+    v160_thunar_uca "${ELITE_JUIZ_HOME:-/home}" juiz
+    v160_desktop_sombra "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v160: concluído (o reconcile do uca.xml + a higiene das sombras .desktop correram no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -2554,6 +2756,19 @@ for _hdir in /home/*; do
     fi
 done
 
+# ── 9. v160 — O THUNAR DA CASA NOS RIGS VIVOS (a lei E40 na carne: o
+#      Thunar NÃO faz merge usuário×fábrica — o skel do rig é da ÉPOCA
+#      DA INSTALAÇÃO e o usuário de antes da v160 nunca viu os verbos
+#      novos; o reconcile soma os QUATRO verbos da casa pelo unique-id
+#      nas homes vivas) + A HIGIENE DOS .DESKTOP SOMBRA (as sete cópias
+#      de era do ~/.local que venciam os overrides vivos da casa no
+#      /usr/local pela precedência XDG). Os BINS fluem pelo pacote
+#      (o canal de sempre): o tap wrapper e o craft-compress NÃO
+#      nascem aqui — o posup reconcilia CONFIG, o pacote entrega
+#      FERRAMENTA. Idempotente por desenho: a 2ª dose é silêncio.
+v160_thunar_uca /home
+v160_desktop_sombra /home
+
 # ── 11c. F7 (1.0-126) — O FASTFETCH DA DOSE NOS RIGS VIVOS (a migração ──
 #      do config.jsonc: a perícia do shot 124208 fotografou o logo do
 #      Arch CORTADO AO MEIO no terminal — o logo builtin de 18 linhas
@@ -3336,26 +3551,73 @@ if systemctl is-active --quiet coolercontrold.service 2>/dev/null \
     fi
     unset _f35_fan
 fi
+# v160 — A LEI DO MARCADOR NO COOLERCONTROLD (o default-off da casa): o
+#      audit do rig mediu 2,286s dos 3,774s do userspace presos no
+#      coolercontrold.service — 61% do boot — para curvas que ninguém
+#      pediu (o journal ainda nomeava o liqctld Python morto). O
+#      autostart é OPT-IN com UM toque do dono:
+#        sudo touch /etc/elite/coolercontrol-autostart      (a máquina)
+#        touch ~/.config/elite/coolercontrol-autostart      (o usuário)
+#      · COM marcador: enable + restart com a prova is-active (a lei
+#        F16.2 de sempre — o daemon de pé NA MESMA dose);
+#      · SEM marcador (o default, e AQUI a cura dos rigs v159-e-older
+#        que acordaram o daemon por desenho de era): disable + as DUAS
+#        vagas de wants saem (multi-user E138 + graphical E190) — o
+#        daemon RODANDO não é derrubado (a sessão é do dono).
+#      O pacote, o .desktop e o drop-in FICAM: o GUI abre o serviço
+#      SOZINHO na demanda — usar É opt-in.
 if systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
    && systemctl cat coolercontrold.service >/dev/null 2>&1; then
-    systemctl enable --now coolercontrold.service >/dev/null 2>&1 \
-        && tlog "coolercontrol: coolercontrold habilitado na dose (os sensores PWM da placa-mãe destravados — as curvas são do dono, no GUI)"
-    # F16.2 — O RESTART NA DOSE COM PROVA NO JOURNAL (a evidência: a
-    #     dose veste o config.toml (liquidctl_integration = false) mas o
-    #     daemon LÊ o papel só no arranque — o rig seguia acordando o
-    #     liqctld morto até o PRÓXIMO boot; a dose agora REINICIA o
-    #     daemon DEPOIS do papel vestir e o systemctl is-active fecha o
-    #     contrato no journal — o grep da promessa, o is-active da
-    #     prova, a lei 1.0-120 F1 de sempre)
-    if systemctl restart coolercontrold.service >/dev/null 2>&1; then
-        if [ "$(systemctl is-active coolercontrold.service 2>/dev/null)" = "active" ]; then
-            tlog "coolercontrol F16.2: coolercontrold REINICIADO e ATIVO na dose (o config.toml vestido na hora — o liqctld morto não volta a acordar só no próximo boot; a verificação is-active fecha o contrato)"
+    _cc_optin=0
+    if [ -e /etc/elite/coolercontrol-autostart ]; then
+        _cc_optin=1
+    fi
+    for _cc_h in /home/*/.config/elite/coolercontrol-autostart; do
+        if [ -e "$_cc_h" ]; then
+            _cc_optin=1
+            break
+        fi
+    done
+    unset _cc_h
+    if [ "$_cc_optin" = 1 ]; then
+        systemctl enable coolercontrold.service >/dev/null 2>&1 \
+            && tlog "coolercontrol: MARCADOR de opt-in — coolercontrold habilitado na dose (o desejo do dono com UM toque; as curvas são dele, no GUI)"
+        # F16.2 — O RESTART NA DOSE COM PROVA NO JOURNAL (a evidência: a
+        #     dose veste o config.toml (liquidctl_integration = false) mas o
+        #     daemon LÊ o papel só no arranque — o rig seguia acordando o
+        #     liqctld morto até o PRÓXIMO boot; a dose agora REINICIA o
+        #     daemon DEPOIS do papel vestir e o systemctl is-active fecha o
+        #     contrato no journal — o grep da promessa, o is-active da
+        #     prova, a lei 1.0-120 F1 de sempre)
+        if systemctl restart coolercontrold.service >/dev/null 2>&1; then
+            if [ "$(systemctl is-active coolercontrold.service 2>/dev/null)" = "active" ]; then
+                tlog "coolercontrol F16.2: coolercontrold REINICIADO e ATIVO na dose (o config.toml vestido na hora — o liqctld morto não volta a acordar só no próximo boot; a verificação is-active fecha o contrato)"
+            else
+                tlog "coolercontrol F16.2: o restart desceu mas o is-active não confirmou (unit em start pendente? o journal do rig conta — a próxima dose re-tenta)"
+            fi
         else
-            tlog "coolercontrol F16.2: o restart desceu mas o is-active não confirmou (unit em start pendente? o journal do rig conta — a próxima dose re-tenta)"
+            tlog "coolercontrol F16.2: o restart do coolercontrold FALHOU (daemon de pé com config velho — a próxima dose re-tenta; o boot veste)"
         fi
     else
-        tlog "coolercontrol F16.2: o restart do coolercontrold FALHOU (daemon de pé com config velho — a próxima dose re-tenta; o boot veste)"
+        # SEM marcador: a cura dos rigs de era (o enable de fábrica
+        # v159-e-older morre AQUI — disable + wants ceifados, com voz)
+        systemctl disable coolercontrold.service >/dev/null 2>&1 || true
+        _cc_cura=0
+        for _cc_w in /etc/systemd/system/multi-user.target.wants/coolercontrold.service \
+                     /etc/systemd/system/graphical.target.wants/coolercontrold.service; do
+            if [ -e "$_cc_w" ] || [ -L "$_cc_w" ]; then
+                rm -f "$_cc_w" 2>/dev/null || true
+                _cc_cura=1
+            fi
+        done
+        unset _cc_w
+        if [ "$_cc_cura" = 1 ]; then
+            systemctl daemon-reload >/dev/null 2>&1 || true
+            tlog "coolercontrol v160: SEM marcador — a vaga de era do coolercontrold CEIFADA (default-off: os 2,286s do userspace voltam pro dono; opt-in: touch /etc/elite/coolercontrol-autostart ou ~/.config/elite/coolercontrol-autostart)"
+        fi
+        unset _cc_cura
     fi
+    unset _cc_optin
     # E106/5b — O LÍQUIDO QUE NÃO EXISTE SAI DO BOOT: o journal do rig
     # fotografou o coolercontrold acordando o liqctld (Python do
     # liquidctl) e estampando "Python liquidctl system package not

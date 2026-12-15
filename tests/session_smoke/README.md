@@ -11,8 +11,12 @@ testes) e julga o sistema ACORDADO, não mocks.
    `craft-bar-rs`, `craft-dock-rs` vivos; o `bus.sock`
    (`/run/user/$UID/elite/bus.sock`) existe e responde ao `Hello`
    (nível 2 exige o fio, não só o arquivo).
-3. **Serviços críticos:** `NetworkManager`, `bluetooth`, `coolercontrold`,
-   `scx-lavd` — `systemctl is-active` (a unit DIRETA da casa, 1.0-93).
+3. **Serviços críticos:** `NetworkManager`, `bluetooth`, `scx-lavd` —
+   `systemctl is-active` (a unit DIRETA da casa, 1.0-93). O
+   `coolercontrold` é default-off desde a v160 (a lei do marcador:
+   só é exigido quando o dono vestiu o opt-in
+   `/etc/elite/coolercontrol-autostart` ou
+   `~/.config/elite/coolercontrol-autostart`).
 4. **Áudio:** o sink padrão é a analógica (`Starship/Matisse` família) ou
    uma escolha EXPLÍCITA do dono; volume > 0 (o piso 40% do roteador).
 5. **Boot:** `mitigations=off`, `nowatchdog`, `amdgpu.ppfeaturemask=0xffffffff`,

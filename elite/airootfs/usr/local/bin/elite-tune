@@ -876,42 +876,85 @@ EOF
   fi
   # ── E138 — O COOLERCONTROL (a ordem do dono, dump v2.13: 'Inclua e
   # habilite CoolerControl (coolercontrold.service + interface gráfica)')
-  # com os SENSORES PWM já destravados (a sondagem acima + o daemon no
-  # boot): as CURVAS são do dono, montadas no GUI — a casa NÃO entrega
-  # preset genérico de ventoinha (a diretriz arquitetural: infraestrutura
-  # destravada, calibração do especialista em quem usa).
-  # E190 T1 — DESACOPLADO DO CAMINHO CRÍTICO (a auditoria do rig: o
-  # enable --now de era criava o wants no multi-user.target e o
-  # coolercontrold prendia o graphical.target por 2,369s — o firstboot
-  # agora veste o MESMO gesto do elite-post-transaction: o drop-in
-  # After=graphical.target do pacote + a vaga em graphical.target.wants
-  # — as curvas nascem em TODO boot, só nunca mais NA FRENTE do desktop)
+  # com os SENSORES PWM já destravados (a sondagem acima): as CURVAS são
+  # do dono, montadas no GUI — a casa NÃO entrega preset genérico de
+  # ventoinha (a diretriz arquitetural: infraestrutura destravada,
+  # calibração do especialista em quem usa).
+  # v160 — A LEI DO MARCADOR (default-off): o audit do rig mediu 2,286s
+  # dos 3,774s do userspace presos no coolercontrold.service (61% do
+  # boot) com o liqctld Python morto no journal — a era E190 só trocava
+  # a vaga de wants, o daemon seguia acordando sozinho. AGORA o
+  # autostart é OPT-IN com UM toque do dono:
+  #     sudo touch /etc/elite/coolercontrol-autostart      (a máquina)
+  #     touch ~/.config/elite/coolercontrol-autostart      (o usuário)
+  # · COM marcador: a vaga veste em graphical.target.wants (o drop-in
+  #   After=graphical.target do pacote) + o daemon sobe — as curvas
+  #   nascem em TODO boot, nunca NA FRENTE do desktop;
+  # · SEM marcador (o default): disable + as DUAS vagas de wants saem
+  #   (multi-user E138 + graphical E190); o daemon RODANDO não cai (a
+  #   sessão é do dono — quem o acordou pelo GUI segue até o reboot).
+  # O pacote, o .desktop e o drop-in FICAM: o GUI abre o serviço
+  # SOZINHO na demanda — usar É opt-in.
+  _cc_optin=0
+  if [ -e /etc/elite/coolercontrol-autostart ]; then
+    _cc_optin=1
+  fi
+  for _cc_h in /home/*/.config/elite/coolercontrol-autostart; do
+    if [ -e "$_cc_h" ]; then
+      _cc_optin=1
+      break
+    fi
+  done
+  unset _cc_h
   if (( DRY )); then
-    say "[dry] coolercontrold no ar DESACOPLADO (graphical.target.wants + After=graphical.target — E190)"
+    if [ "$_cc_optin" = 1 ]; then
+      say "[dry] coolercontrold no ar DESACOPLADO (marcador de opt-in presente — graphical.target.wants + After=graphical.target, v160)"
+    else
+      say "[dry] coolercontrold NASCE DESLIGADO (default-off v160 — sem marcador as vagas de wants saem; opt-in: touch /etc/elite/coolercontrol-autostart)"
+    fi
   else
     if systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
        && systemctl cat coolercontrold.service >/dev/null 2>&1; then
-      systemctl disable coolercontrold.service >/dev/null 2>&1 || true
-      rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true
-      _cc_unit="$(systemctl show -p FragmentPath coolercontrold.service 2>/dev/null | cut -d= -f2)"
-      _cc_ok=0
-      case "$_cc_unit" in
-        /usr/lib/systemd/system/*|/lib/systemd/system/*)
-          mkdir -p /etc/systemd/system/graphical.target.wants
-          ln -sfn "$_cc_unit" /etc/systemd/system/graphical.target.wants/coolercontrold.service && _cc_ok=1 ;;
-      esac
-      systemctl daemon-reload >/dev/null 2>&1 || true
-      systemctl start coolercontrold.service >/dev/null 2>&1 || true
-      if [ "$_cc_ok" = 1 ]; then
-        say "coolercontrol: coolercontrold no ar DESACOPLADO (os PWM da placa-mãe nascem destravados DEPOIS do desktop — os 2,369s do boot voltam pro dono, E190)"
+      if [ "$_cc_optin" = 1 ]; then
+        systemctl disable coolercontrold.service >/dev/null 2>&1 || true
+        rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true
+        _cc_unit="$(systemctl show -p FragmentPath coolercontrold.service 2>/dev/null | cut -d= -f2)"
+        _cc_ok=0
+        case "$_cc_unit" in
+          /usr/lib/systemd/system/*|/lib/systemd/system/*)
+            mkdir -p /etc/systemd/system/graphical.target.wants
+            ln -sfn "$_cc_unit" /etc/systemd/system/graphical.target.wants/coolercontrold.service && _cc_ok=1 ;;
+        esac
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        systemctl start coolercontrold.service >/dev/null 2>&1 || true
+        if [ "$_cc_ok" = 1 ]; then
+          say "coolercontrol: MARCADOR de opt-in — coolercontrold no ar DESACOPLADO (os PWM da placa-mãe nascem destravados DEPOIS do desktop — os 2,369s do boot voltam pro dono, v160)"
+        else
+          say "coolercontrol: vaga nova não criada (unit de caminho estranho '$_cc_unit') — o daemon segue no ar do enable de era"
+        fi
+        unset _cc_unit _cc_ok
       else
-        say "coolercontrol: vaga nova não criada (unit de caminho estranho '$_cc_unit') — o daemon segue no ar do enable de era"
+        systemctl disable coolercontrold.service >/dev/null 2>&1 || true
+        _cc_ceifou=0
+        for _cc_w in /etc/systemd/system/multi-user.target.wants/coolercontrold.service \
+                     /etc/systemd/system/graphical.target.wants/coolercontrold.service; do
+          if [ -e "$_cc_w" ] || [ -L "$_cc_w" ]; then
+            rm -f "$_cc_w" 2>/dev/null || true
+            _cc_ceifou=1
+          fi
+        done
+        unset _cc_w
+        if [ "$_cc_ceifou" = 1 ]; then
+          systemctl daemon-reload >/dev/null 2>&1 || true
+          say "coolercontrol: SEM marcador — as vagas de wants SAÍRAM (default-off v160: os 2,286s do userspace voltam pro dono; opt-in: touch /etc/elite/coolercontrol-autostart)"
+        fi
+        unset _cc_ceifou
       fi
-      unset _cc_unit _cc_ok
     else
       say "coolercontrol: unit ausente (pacote não instalado — a ISO nova traz de fábrica)"
     fi
   fi
+  unset _cc_optin
   # 1.0-105 — O SCX SEM O CAMINHO DO ALHEIO (o /etc/default/scx é do
   # pacote OFICIAL scx-scheds: o pacote da casa NUNCA o disputa — dois
   # pacotes no mesmo arquivo é --overwrite em todo pacman -Syu, a mesma
@@ -1109,8 +1152,7 @@ if (( STATUS )); then
   unset _pe
   echo ""
   # E140 — coolercontrold entra na mesa de status (a âncora da dose
-  # adota o pacote e o garante_ancoras_vivas sobe o daemon — o papel
-  # de certificação mostra o estado real dele junto da família)
+  # adota o pacote — o estado real dele junto da família)
   # F12 (1.0-131) — UMA LINHA POR SERVIÇO: o `|| echo inactive` de era
   # imprimia a linha do systemctl E o eco (o dump-130 fotografou
   # `service elite-firstboot inactive` seguido de um `inactive` órfão — o
@@ -1120,6 +1162,26 @@ if (( STATUS )); then
     printf 'service %-15s %s\n' "$s" "${_st:-inactive}"
   done
   unset _st
+  # v160 — A POLÍTICA NA MESA (o coolercontrold é default-off: o estado
+  # sozinho mentiria 'inactive = doença' — a linha mostra a LEI junto:
+  # quem quer o daemon no boot veste o marcador com um toque)
+  _cc_mk=0
+  if [ -e /etc/elite/coolercontrol-autostart ]; then
+    _cc_mk=1
+  fi
+  for _cc_h in /home/*/.config/elite/coolercontrol-autostart; do
+    if [ -e "$_cc_h" ]; then
+      _cc_mk=1
+      break
+    fi
+  done
+  unset _cc_h
+  if [ "$_cc_mk" = 1 ]; then
+    printf '%-22s %s\n' "coolercontrol:" "default-off (v160) · marcador de opt-in: SIM — o daemon nasce no boot"
+  else
+    printf '%-22s %s\n' "coolercontrol:" "default-off (v160) · marcador de opt-in: não — o GUI acorda o serviço na demanda"
+  fi
+  unset _cc_mk
   echo ""
   if command -v nvidia-smi >/dev/null 2>&1; then
     nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
@@ -2046,7 +2108,7 @@ else
   say "Sessão: skel labwc ausente (alvo não-Elite?) — seção [8] pulada"
 fi
 
-# ── [9] ARQUIVOS: O COMPRIMIR MORRE COM HONRA (E72 — o rig vivo recebe) ──
+# ── [9] ARQUIVOS: O COMPRIMIR MORTO COM HONRA (E72 — o rig vivo recebe) ──
 # O dono (07/nov) apertou o "Comprimir…" e colheu o erro HONESTO da E42
 # ('O diálogo de compressão não abriu (zenity rc=255) — --entry-text não
 # tem suporte para este diálogo'): o zenity --forms REAL recusa a flag que
@@ -2062,6 +2124,13 @@ fi
 # morto das homes vivas (idempotente; backup escola 2g; os vizinhos —
 # elite-open-terminal-1 (terminal E40) e elite-craft-extract-1 (Extrair
 # aqui E46) — intactos, o awk só apaga o bloco que carrega o marcador).
+# v160 — A RESSURREIÇÃO HONRADA (a peça volta SEM o diálogo: o craft-
+# compress novo é determinístico — nome da seleção + .zip, colisão -2,
+# o xarchiver --add com a janela DELE — o formulário de era NÃO volta).
+# O verbo novo nasce no skel com o unique-id NOVO elite-craft-compress-2
+# e o posup (zona 9, v160_thunar_uca) reconcilia os QUATRO verbos nas
+# homes vivas; ESTA faxina segue ceifando APENAS o fóssil -1 da E72 — o
+# marcador embaixo casa o -1 de era, o -2 da casa NUNCA é comido.
 for h in /home/*/; do
   UCAF="$h/.config/Thunar/uca.xml"
   [[ -f "$UCAF" ]] || continue

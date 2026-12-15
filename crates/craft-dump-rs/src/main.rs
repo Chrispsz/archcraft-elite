@@ -290,6 +290,14 @@ fn main() {
         for unit in craft_dump_rs::SERVICOS_CRITICOS {
             say(&format!("  {}", craft_dump_rs::linha_servico(&saida, unit)));
         }
+        // v160 — o coolercontrold SAIU da família crítica (default-off
+        // por lei do marcador: ausente é política da casa, não doença);
+        // o estado REAL dele segue no papel — narrado, nunca réu
+        if craft_dump_rs::servico_presente(&saida, "coolercontrold") {
+            say("  serviço: coolercontrold PRESENTE (v160: default-off — o marcador do dono ou o GUI na demanda)");
+        } else {
+            say("  serviço: coolercontrold ausente (v160: default-off é a POLÍTICA da casa — opt-in: touch /etc/elite/coolercontrol-autostart)");
+        }
         // o ESTADO vivo do escalonador (a unit ligada ≠ o daemon ativo)
         // F16.1 — UMA chamada só: o scx-lavd é MEMBRO da SERVICOS_CRITICOS
         // desde a 1.0-93 e a chamada explícita de era DUPLICAVA a linha

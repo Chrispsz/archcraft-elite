@@ -6,8 +6,10 @@
 # Este arquivo vive em /usr/local/share/applications (XDG de maior
 # prioridade que /usr/share — o mesmo nome VENCE o do pacote sem tocar
 # no arquivo do dono do pacote, que qualquer update reescreveria).
-# O nwg-drawer e o menu indexam ESTE; o `coolercontrold` da dose cuida
-# do daemon (garante_ancoras_vivas — o E140 do craft-update).
+# O nwg-drawer e o menu indexam ESTE; v160: o `coolercontrold` é
+# default-off pela lei do marcador (touch /etc/elite/coolercontrol-
+# autostart) — o GUI acorda o serviço SOZINHO na demanda (usar É
+# opt-in; o pacote e o drop-in After=graphical.target seguem).
 [Desktop Entry]
 Type=Application
 Name=CoolerControl

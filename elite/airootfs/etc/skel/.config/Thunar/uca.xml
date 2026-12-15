@@ -9,37 +9,46 @@
   arquivo no skel define TODAS as ações do usuário: o de fábrica deixa de
   existir. Foi exatamente assim que a Elite PERDEU o "Abrir terminal
   aqui" (que só existia no de fábrica) quando a era do Comprimir
-  entregou o seu verbo — e o de fábrica seria morto na Elite de qualquer
-  jeito, porque o comando dele é `exo-open …` e o exo NÃO está na ISO
-  (thunar 4.18+ não depende dele). Toda ação que a Elite quer no menu
-  nasce AQUI. Prova: thunar-uca-model.c:278-285 (4.20.10) + print do dono.
+  entregou o seu verbo. Toda ação que a Elite quer no menu nasce AQUI.
+  Prova: thunar-uca-model.c:278-285 (4.20.10) + print do dono.
 
   AÇÕES DA CASA (na ordem do menu):
     1. "Abrir terminal aqui" (E40) — foot com working-directory %f, na
        pasta de fundo ou na pasta clicada. O %f chega shell-quoted pelo
        Thunar (xfce_g_string_append_quoted) — caminho com espaço não quebra.
-    2. "Extrair aqui" (E46, ordem do dono: "esse criar arquivo que é o
-       botão novo?") — o thunar-archive-plugin (v2.8.0) SAIU da ISO e a
-       extração virou verbo da casa: craft-extract (%F; o motor resolve
-       7z/7zz — o 7zip do Arch entrega 7zz; palco temporário + pergunta
-       de colisão + notificação). Um verbo por família, e o nosso.
+    2. "Extrair aqui" (E46) — o verbo da casa: craft-extract (%F; o
+       motor resolve 7z/7zz — palco temporário + pergunta de colisão +
+       notificação). Um verbo por família, e o nosso.
+    3. "Comprimir…" (v160 — elite-craft-compress-2) — a RESSURREIÇÃO
+       honrada da E72 SEM zenity de formulário: o craft-compress novo é
+       determinístico (nome da primeira seleção + .zip, colisão -2/-3,
+       motor xarchiver --add com a janela de progresso DELE). O
+       unique-id é NOVO (-2, não o -1 de era): a seção [9] do elite-tune
+       segue ceifando APENAS o fóssil -1 da E72 — o verbo novo nunca é
+       comido pela faxina do verbo velho.
+    4. "Corrigir permissões" (v160 — elite-corrigir-permissoes-1) — o
+       par da cura do tap: chmod -R u+rwX %F + a notificação que fala.
+       O ícone X do Thunar em pasta extraída era PERMISSÃO (o .zip de
+       fora carrega 0600/0000), nunca conteúdo — a cura mora no tap da
+       elite (usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap,
+       que normaliza TODA extração da porta do plugin) e este verbo é a
+       mão do dono para QUALQUER pasta doente, de qualquer origem.
 
-  O "Comprimir…" (E35) MORREU COM HONRA NA E72 (ordem do dono, 07/nov:
-  "remove esse botao de comprimir" — o zenity REAL de formulário recusava
-  a flag entry-text com rc=255, terceira onda da mesma peça). A história
-  completa mora no diário (docs/gestao/POLIMENTO.md, E72); rigs vivos
-  recebem a remoção do verbo pela seção [9] do elite-tune.
+  v160 — O PLUGIN VOLTOU E A PORTA É DA CASA: o thunar-archive-plugin
+  voltou à dose na F29 (1.0-149 — o parágrafo de era "NÃO está na ISO"
+  da E46 cedeu; os verbos "Criar pacote…"/"Extrair aqui" do plugin
+  seguem existindo ao lado dos NOSSOS) e o tap do xarchiver ganhou o
+  WRAPPER da elite em /usr/local/lib (a precedência de busca do plugin:
+  o /usr/local/lib vence o /usr/lib do pacote) — toda extração que
+  passa pela porta do plugin sai com as permissões do DONO legíveis.
 
   O motor do Extrair é o craft-extract (usr/local/bin) — o 7zip que JÁ
   está na ISO fala TODAS as extensões da lista abaixo. O xarchiver FICA
-  para ABRIR e gerenciar arquivos compactados (CRIAR pelo xarchiver segue
-  existindo como app — o botão que morreu é o nosso). O
-  thunar-archive-plugin NÃO está na ISO (E46): seus verbos de plugin
-  morreram com ele — estes são os caminhos que qualquer usuário espera,
-  e nenhum deles mente sobre quem os entrega.
-
-  Este arquivo mora no skel: todo usuário novo da Elite nasce com os
-  verbos. Edits do usuário pelo próprio Thunar caem em
+  para ABRIR e gerenciar arquivos compactados. Este arquivo mora no
+  skel: todo usuário novo da Elite nasce com os verbos; os rigs VIVOS
+  recebem o reconcile da dose (elite-post-upgrade zona 9 — as ações da
+  casa entram por unique-id, as ações do dono NUNCA são tocadas).
+  Edits do usuário pelo próprio Thunar caem em
   ~/.config/Thunar/uca.xml — este aqui continua sendo a base de fábrica.
 -->
 <actions>
@@ -66,5 +75,26 @@
     <other-files/>
     <text-files/>
     <video-files/>
+  </action>
+  <action>
+    <icon>package-x-generic</icon>
+    <name>Comprimir…</name>
+    <submenu></submenu>
+    <unique-id>elite-craft-compress-2</unique-id>
+    <command>/usr/local/bin/craft-compress %F</command>
+    <description>Comprimir a seleção em um .zip ao lado (nome da primeira seleção; sem diálogo — o xarchiver mostra o progresso)</description>
+    <patterns>*</patterns>
+    <directories/>
+    <other-files/>
+  </action>
+  <action>
+    <icon>emblem-readonly</icon>
+    <name>Corrigir permissões</name>
+    <submenu></submenu>
+    <unique-id>elite-corrigir-permissoes-1</unique-id>
+    <command>chmod -R u+rwX %F &amp;&amp; notify-send "Permissões" "Permissões de leitura e acesso corrigidas"</command>
+    <description>Corrigir permissões de leitura e acesso da seleção (o dono lê e atravessa — a cura do ícone X)</description>
+    <patterns>*</patterns>
+    <directories/>
   </action>
 </actions>

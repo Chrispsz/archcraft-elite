@@ -1279,31 +1279,74 @@ elif command -v systemctl >/dev/null 2>&1; then
         systemctl daemon-reload >/dev/null 2>&1 || true
         tlog "boot E190: elite-session-probe DESABILITADO+MASCARADO no instalado (o daemon supervisiona a sessão em tempo real; a prova é da Live — 1min 00.231s do gráfico crítico volta pro dono)"
     fi
-    # 15b. O COOLERCONTROLD DESACOPLADO (o drop-in 10-elite-boot.conf do
-    #      pacote ordena After=graphical.target; AQUI a vaga muda de
-    #      multi-user.target.wants para graphical.target.wants: as curvas
-    #      nascem em TODO boot, só nunca MAIS na frente do desktop)
+    # 15b. O COOLERCONTROLD PELA LEI DO MARCADOR (v160 — default-off: o
+    #      audit do rig mediu 2,286s dos 3,774s do userspace presos no
+    #      coolercontrold.service — 61% do boot — para curvas que NINGUÉM
+    #      pediu; a era E190 só trocava a vaga de wants, o daemon seguia
+    #      acordando sozinho em TODO boot). A lei nova tem DOIS ramos:
+    #      · MARCADOR PRESENTE (/etc/elite/coolercontrol-autostart OU
+    #        /home/*/.config/elite/coolercontrol-autostart — o opt-in do
+    #        dono com UM toque): o desenho E190 veste — a vaga muda de
+    #        multi-user.target.wants para graphical.target.wants com o
+    #        drop-in After=graphical.target do pacote, e o daemon sobe
+    #        (as curvas nascem em TODO boot, nunca NA FRENTE do desktop);
+    #      · MARCADOR AUSENTE (o default da casa): disable + as DUAS
+    #        vagas de wants saem (multi-user de era E138 + graphical de
+    #        era E190) — o daemon RODANDO não é derrubado (a sessão é
+    #        do dono: quem o acordou pelo GUI segue com ele até o reboot).
+    #      O pacote, o .desktop e o drop-in FICAM nos dois ramos: o GUI
+    #      abre o serviço SOZINHO na demanda — usar É opt-in.
     if systemctl cat coolercontrold.service >/dev/null 2>&1; then
-        _cc_decoupled=0
-        systemctl disable coolercontrold.service >/dev/null 2>&1 || true
-        rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true
-        if [ ! -e /etc/systemd/system/graphical.target.wants/coolercontrold.service ]; then
-            mkdir -p /etc/systemd/system/graphical.target.wants
-            _cc_sys_unit="$(systemctl show -p FragmentPath coolercontrold.service 2>/dev/null | cut -d= -f2)"
-            case "$_cc_sys_unit" in
-                /usr/lib/systemd/system/*|/lib/systemd/system/*)
-                    ln -sfn "$_cc_sys_unit" /etc/systemd/system/graphical.target.wants/coolercontrold.service \
-                        && _cc_decoupled=1 ;;
-            esac
+        _cc_optin=0
+        if [ -e /etc/elite/coolercontrol-autostart ]; then
+            _cc_optin=1
+        fi
+        for _cc_h in /home/*/.config/elite/coolercontrol-autostart; do
+            if [ -e "$_cc_h" ]; then
+                _cc_optin=1
+                break
+            fi
+        done
+        unset _cc_h
+        if [ "$_cc_optin" = 1 ]; then
+            _cc_decoupled=0
+            systemctl disable coolercontrold.service >/dev/null 2>&1 || true
+            rm -f /etc/systemd/system/multi-user.target.wants/coolercontrold.service 2>/dev/null || true
+            if [ ! -e /etc/systemd/system/graphical.target.wants/coolercontrold.service ]; then
+                mkdir -p /etc/systemd/system/graphical.target.wants
+                _cc_sys_unit="$(systemctl show -p FragmentPath coolercontrold.service 2>/dev/null | cut -d= -f2)"
+                case "$_cc_sys_unit" in
+                    /usr/lib/systemd/system/*|/lib/systemd/system/*)
+                        ln -sfn "$_cc_sys_unit" /etc/systemd/system/graphical.target.wants/coolercontrold.service \
+                            && _cc_decoupled=1 ;;
+                esac
+            else
+                _cc_decoupled=1
+            fi
+            if [ "$_cc_decoupled" = 1 ]; then
+                systemctl daemon-reload >/dev/null 2>&1 || true
+                systemctl start coolercontrold.service >/dev/null 2>&1 || true
+                tlog "boot v160: MARCADOR de opt-in presente — coolercontrold DESACOPLADO do caminho crítico (graphical.target.wants + After=graphical.target — as curvas nascem no boot de TODO jeito, os 2,369s do desktop voltam pro dono)"
+            fi
+            unset _cc_decoupled _cc_sys_unit
         else
-            _cc_decoupled=1
+            systemctl disable coolercontrold.service >/dev/null 2>&1 || true
+            _cc_ceifou=0
+            for _cc_w in /etc/systemd/system/multi-user.target.wants/coolercontrold.service \
+                         /etc/systemd/system/graphical.target.wants/coolercontrold.service; do
+                if [ -e "$_cc_w" ] || [ -L "$_cc_w" ]; then
+                    rm -f "$_cc_w" 2>/dev/null || true
+                    _cc_ceifou=1
+                fi
+            done
+            unset _cc_w
+            if [ "$_cc_ceifou" = 1 ]; then
+                systemctl daemon-reload >/dev/null 2>&1 || true
+                tlog "boot v160: coolercontrold SEM marcador — as vagas de wants SAÍRAM (default-off: os 2,286s do userspace voltam pro dono; opt-in: touch /etc/elite/coolercontrol-autostart ou ~/.config/elite/coolercontrol-autostart)"
+            fi
+            unset _cc_ceifou
         fi
-        if [ "$_cc_decoupled" = 1 ]; then
-            systemctl daemon-reload >/dev/null 2>&1 || true
-            systemctl start coolercontrold.service >/dev/null 2>&1 || true
-            tlog "boot E190: coolercontrold DESACOPLADO do caminho crítico (graphical.target.wants + After=graphical.target — as curvas nascem no boot de TODO jeito, os 2,369s do desktop voltam pro dono)"
-        fi
-        unset _cc_decoupled _cc_sys_unit
+        unset _cc_optin
     fi
     # 15c. OS SERVIÇOS SEM OFÍCIO (presente = desce; ausente = silêncio):
     #      · choose-mirror — a ferramenta da LIVE (o mirrorlist do

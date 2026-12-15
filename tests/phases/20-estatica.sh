@@ -1704,7 +1704,7 @@ file_has "suspend: o craft-suspend veste o CAMINHO NATIVO primeiro (o verbo no b
 file_has "boot E190: o probe da sessão é DA LIVE (ConditionPathExists=/run/archiso — o rig não paga o oneshot de 60s)" "$AIROOTFS/etc/systemd/system/elite-session-probe.service" 'ConditionPathExists=/run/archiso'
 file_has "boot E190: o post-transaction desce o probe no instalado (o cinto da dose)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-session-probe DESABILITADO+MASCARADO no instalado'
 file_has "boot E190: o drop-in do coolercontrold desacoplado do caminho crítico (After=graphical.target)" "$AIROOTFS/etc/systemd/system/coolercontrold.service.d/10-elite-boot.conf" 'After=graphical.target'
-file_has "boot E190: o post-transaction muda a vaga do coolercontrold (graphical.target.wants — os 2,37s voltam pro dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'graphical.target.wants/coolercontrold.service'
+file_has "boot E190→v160: o post-transaction muda a vaga do coolercontrold SÓ com marcador (graphical.target.wants — os 2,37s voltam pro dono)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'graphical.target.wants/coolercontrold.service'
 file_has "boot E190: o choose-mirror MASCARADO no instalado (a ferramenta é da Live)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'choose-mirror DESABILITADO+MASCARADO no instalado'
 file_has "boot E190: o NM-wait-online MASCARADO pela transação idem (E132 renova o manto)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'NetworkManager-wait-online DESABILITADO+MASCARADO'
 file_has "boot E190: o wpa_supplicant DESABILITADO sem máscara (o ConnMan o ativa por demanda — o Wi-Fi segue)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'wpa_supplicant DESABILITADO do boot'
@@ -4631,6 +4631,84 @@ file_has "audit v160: o teste do rig de mentira no domínio (o juiz é std-only 
 file_has "doc v160: a subseção Secure Boot × Kernel Lockdown nasce no §5 (dois bichos diferentes)" "docs/SECUREBOOT-GAMING.md" '### Secure Boot × Kernel Lockdown'
 file_has "doc v160: o caso coolercontrol citado como estudo (a sonda Super-I/O bloqueada pelo [integrity])" "docs/SECUREBOOT-GAMING.md" 'bloqueada pelo LSM `[integrity]`'
 file_has "doc v160: o juiz gaming-eac apontado na doc (a porta do retrato)" "docs/SECUREBOOT-GAMING.md" 'craft-audit gaming-eac /'
+
+
+# ══ v160 (Commit 5) — O BOOT DE VOLTA PRO DONO: o coolercontrold ══
+# ══ default-off pela LEI DO MARCADOR + a extração segura do Thunar  ══
+# ══ + o banner limpo do /etc/issue e a higiene dos .desktop sombra  ══
+
+# (1) A LEI DO MARCADOR — o autostart do coolercontrold é OPT-IN com
+#     UM toque (touch /etc/elite/coolercontrol-autostart OU
+#     ~/.config/elite/coolercontrol-autostart); SEM marcador o serviço
+#     NUNCA acorda sozinho (os 2,286s dos 3,774s do userspace — 61% do
+#     boot medidos no rig — voltam pro dono; o pacote, o .desktop e o
+#     drop-in FICAM: o GUI acorda o serviço na demanda — usar É opt-in)
+file_has "boot v160: o customize NASCE DESLIGADO (E202 — sem marcador na Live as DUAS vagas de wants saem)" "elite/fragments/elite-customize.sh" 'E202: coolercontrold NASCE DESLIGADO'
+file_has "boot v160: o customize narra o opt-in no chão do build (o HOW-TO do marcador)" "elite/fragments/elite-customize.sh" 'touch /etc/elite/coolercontrol-autostart'
+file_has "boot v160: o post-transaction obedece ao marcador (presente = o desenho E190 veste com a vaga nova)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'MARCADOR de opt-in presente — coolercontrold DESACOPLADO'
+file_has "boot v160: o post-transaction SEM marcador ceifa as DUAS vagas (multi-user de era E138 + graphical de era E190 — o daemon rodando não cai)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'as vagas de wants SAÍRAM (default-off'
+file_has "boot v160: o tune veste a MESMA lei no dry (os dois ramos narrados)" "$AIROOTFS/usr/local/bin/elite-tune" '[dry] coolercontrold NASCE DESLIGADO'
+file_has "boot v160: o tune ceifa sem marcador (o firstboot do rig novo nasce off)" "$AIROOTFS/usr/local/bin/elite-tune" 'as vagas de wants SAÍRAM (default-off v160'
+file_has "boot v160: a mesa de status mostra a POLÍTICA (default-off · marcador y/n — o estado sozinho mentiria doença)" "$AIROOTFS/usr/local/bin/elite-tune" 'default-off (v160) · marcador de opt-in'
+file_has "dose v160: o posup CURA os rigs v159-e-older (sem marcador = disable + wants ceifados, com voz no papel)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a vaga de era do coolercontrold CEIFADA'
+file_has "dose v160: o posup habilita SÓ com marcador (enable + o restart com a prova is-active de sempre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'MARCADOR de opt-in — coolercontrold habilitado na dose'
+file_has "dose v160: as âncoras vivas vestem o marcador (o PACOTE é âncora de sempre, o daemon é opt-in)" "$AIROOTFS/usr/local/bin/elite-dose" 'marcador de opt-in — coolercontrold de pé NA MESMA dose'
+# os literais de era BANIDOS: o enable --now nunca mais volta ungated
+file_hasnt "boot v160: o enable --now do coolercontrold MORREU no posup (o marcador veste enable + start separados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'enable --now coolercontrold.service'
+file_hasnt "boot v160: o enable --now do coolercontrold MORREU na dose (idem — a âncora segue a lei)" "$AIROOTFS/usr/local/bin/elite-dose" 'enable --now coolercontrold.service'
+file_hasnt "boot v160: o install-stage NUNCA fala do coolercontrold (o fato da Fase 0 virou lei)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'coolercontrol'
+# o dump: a política não é réu — o coolercontrold sai da família crítica
+file_has "dump v160: o coolercontrold SAIU da lista crítica (ausente é POLÍTICA da casa, não doença — o opt-in é com um toque)" "crates/craft-dump-rs/src/lib.rs" 'SAIU DA LISTA CRÍTICA'
+file_has "dump v160: o teste da lista crava a lei (o contains negativo — nunca mais membro)" "crates/craft-dump-rs/src/lib.rs" '!SERVICOS_CRITICOS.contains(&"coolercontrold")'
+file_has "dump v160: o papel narra a política na linha do coolercontrold (nomeado, nunca réu)" "crates/craft-dump-rs/src/main.rs" 'default-off é a POLÍTICA da casa'
+
+# (2) A EXTRAÇÃO SEGURA — o tap da elite na porta de TODA extração do
+#     plugin + o Comprimir ressuscitado sem diálogo + os QUATRO verbos
+file_exists "tap v160: o wrapper nasce em /usr/local/lib (a precedência de busca do plugin — vence o /usr/lib do pacote)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+file_has "tap v160: a delegação ao tap REAL pelo seam do rig (ELITE_SYSROOT — o mesmo idiom do posup, a porteira simula honesto)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'TAP_REAL="${ELITE_SYSROOT:-}/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"'
+file_has "tap v160: os DIRETÓRIOS destravados ANTES da descida (o find em pré-ordem — o chmod -R puro esbarrava no pai 0600 sem x)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'find "$_a" -type d -exec chmod u+rwx'
+file_has "tap v160: os ARQUIVOS da árvore vestem u+rw (o dono lê TUDO que ele extraiu — nunca vira executável o que veio de fora)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'find "$_a" -type f -exec chmod u+rw'
+file_has "tap v160: o rc devolvido é SEMPRE o do tap REAL (o wrapper nunca inventa veredito)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'exit "$_rc"'
+file_has "tap v160: a porta ausente é honesta (rc=1 com voz — nada de extração fantasma)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'não existe (pacote xarchiver/thunar-archive-plugin ausente?'
+file_exists "compress v160: o craft-compress ressuscita (a honra da E72 SEM diálogo de formulário)" "$AIROOTFS/usr/local/bin/craft-compress"
+file_has "compress v160: o nome DETERMINÍSTICO da primeira seleção (basename + .zip — o nome nasce da seleção, não de pergunta)" "$AIROOTFS/usr/local/bin/craft-compress" '_alvo="$_dir/$_stem.zip"'
+file_has "compress v160: a colisão veste o sufixo -2/-3… (nunca sobrescreve — a cabeça baixa do craft-extract)" "$AIROOTFS/usr/local/bin/craft-compress" '_alvo="$_dir/$_stem-$_n.zip"'
+file_has "compress v160: o motor é o xarchiver --add (a janela de progresso é DELE — a casa só entrega a seleção)" "$AIROOTFS/usr/local/bin/craft-compress" 'xarchiver --add "$_alvo" "$@"'
+file_hasnt "compress v160: ZERO diálogo de GTK no bin (a lei E72 — o formulário de era morreu com o botão de era; nem comentário carrega o literal)" "$AIROOTFS/usr/local/bin/craft-compress" 'zenity'
+UCAV="$AIROOTFS/etc/skel/.config/Thunar/uca.xml"
+file_has "uca v160: o terminal fica (E40 — o verbo de sempre, intocado)" "$UCAV" '<unique-id>elite-open-terminal-1</unique-id>'
+file_has "uca v160: o Extrair fica (E46 — o verbo da casa, intocado)" "$UCAV" '<unique-id>elite-craft-extract-1</unique-id>'
+file_has "uca v160: o Comprimir… NASCE com id NOVO (elite-craft-compress-2 — a faxina [9] do tune segue ceifando SÓ o -1 de era)" "$UCAV" '<unique-id>elite-craft-compress-2</unique-id>'
+file_has "uca v160: o Corrigir permissões nasce (o par da cura do tap — a mão do dono para qualquer pasta doente)" "$UCAV" '<unique-id>elite-corrigir-permissoes-1</unique-id>'
+file_has "uca v160: o comando do Comprimir é o bin novo (o %F da seleção inteira)" "$UCAV" '/usr/local/bin/craft-compress %F'
+file_has "uca v160: o comando do Corrigir veste o chmod + a notificação (o XML fala &amp;&amp;)" "$UCAV" 'chmod -R u+rwX %F &amp;&amp; notify-send'
+file_has "uca v160: a lei E40 segue no cabeçalho (o Thunar NÃO faz merge usuário×fábrica — toda ação da casa nasce AQUI)" "$UCAV" 'Toda ação que a Elite quer no menu nasce AQUI'
+file_has "uca v160: o cabeçalho narra a ressurreição com o id NOVO (a seção [9] do tune segue ceifando APENAS o fóssil -1)" "$UCAV" 'segue ceifando APENAS o fóssil -1'
+file_has "tune v160: a faxina [9] mira SÓ o fóssil -1 de era (o verbo novo -2 da casa nunca é comido)" "$AIROOTFS/usr/local/bin/elite-tune" 'elite-craft-compress-1'
+file_has "posup v160: o reconcile dos QUATRO verbos nasce (v160_thunar_uca — soma pelo unique-id, as ações do dono intocadas)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v160_thunar_uca()'
+file_has "posup v160: a porta juiz-v160 existe (a CI pericia o reconcile + a ceifa no rig de mentira)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"juiz-v160"'
+file_has "posup v160: os bins NÃO nascem no posup (o pacote entrega FERRAMENTA pelo canal; o posup reconcilia CONFIG)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o posup reconcilia CONFIG, o pacote entrega'
+file_has "posup v160: a zona 9 do posup veste o reconcile no corpo da dose" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v160_thunar_uca /home'
+# tumbler — A CHAVE CERTA (a prova do rig: o 'Disabled=true' de era era
+# no-op — o journal SEGUÍA gritando pelos três plugins em falta)
+file_has "tumbler v160: a chave REAL do schema (Enabled=false — a dupla-negação da gramática upstream)" "$AIROOTFS/etc/xdg/tumbler/tumbler.rc" 'Enabled=false'
+file_hasnt "tumbler v160: o 'Disabled=true' de era MORREU (a no-op disfarçada de cura — o rig dump provou que ninguém lia)" "$AIROOTFS/etc/xdg/tumbler/tumbler.rc" 'Disabled=true'
+# build — o tap viaja no PACOTE (a cura alcança os rigs vivos pelo canal)
+file_has "build v160: o MOLDE tap_install entrega o wrapper no pacote (0755 — executável na porta do plugin)" ".ci/build.sh" 'MOLDE[tap_install]'
+file_has "build v160: o tap_rm da ADOÇÃO ceifa o tap de ISO sem dono" ".ci/build.sh" 'MOLDE[tap_rm]'
+file_has "build v160: o staging do tap no belt (files/usr/local/lib — o mesmo gesto da família)" ".ci/build.sh" '/tmp/elite-src/elite-system/files/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap'
+file_has "build v160: a marca @tap_install@ na lista do package() do molde (colada no tum_install)" ".ci/build.sh" '@tum_install@@tap_install@'
+file_has "build v160: a marca @tap_rm@ na ADOÇÃO pre_install do molde (colada no tum_rm)" ".ci/build.sh" '@tum_rm@@tap_rm@'
+
+# (3) O BANNER LIMPO + A HIGIENE DOS .DESKTOP SOMBRA
+file_exists "issue v160: o /etc/issue da casa nasce (o banner limpo do tty — sem a ASCII gigante de era)" "$AIROOTFS/etc/issue"
+file_has "issue v160: a identidade da família (Archcraft ELITE — o mesmo rosto do fastfetch e do greeter)" "$AIROOTFS/etc/issue" 'Archcraft ELITE'
+file_has "issue v160: os escapes de sempre (\\r kernel · \\m arquitetura — o agetty veste na hora)" "$AIROOTFS/etc/issue" 'kernel \r · \m'
+file_has "issue v160: a saudação pt-BR da casa (o mesmo Bem-vindo! do greeter)" "$AIROOTFS/etc/issue" 'Bem-vindo!'
+file_has "posup v160: a ceifa das sombras .desktop nasce (v160_desktop_sombra — as SETE de era que venciam os overrides vivos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v160_desktop_sombra()'
+file_has "posup v160: a lista das SETE é O GUARDA (avahi-discover … qvidcap — os atalhos pessoais são intocáveis por construção)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'avahi-discover blueman-adapters bssh bvnc gparted qv4l2 qvidcap'
+file_has "posup v160: a sombra só cai com o override VIVO no /usr/local (a precedência XDG decide — o seam do rig no mesmo gesto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/local/share/applications/$_v160s_n.desktop'
+unset UCAV
 
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

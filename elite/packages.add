@@ -101,9 +101,10 @@ lib32-vulkan-intel
 # hardware com precisão. NÃO crie presets genéricos impostos pelo
 # sistema'): LACT (painel AMD — lactd no boot desde a E136 +
 # amdgpu.ppfeaturemask=0xffffffff no cmdline) e COOLERCONTROL (curvas de
-# ventoinha da placa-mãe: coolercontrold no boot, os sensores PWM
-# destravados pela sondagem do firstboot — as CURVAS são do dono, no GUI,
-# zero preset da casa).
+# ventoinha da placa-mãe: v160 default-off pela lei do marcador — o
+# PACOTE e o GUI de fábrica, o daemon SÓ acorda com o opt-in
+# /etc/elite/coolercontrol-autostart ou na demanda do próprio GUI; as
+# CURVAS são do dono, no GUI, zero preset da casa).
 coolercontrol
 # E74 — Fase 6 do protocolo: VAAPI Intel moderno (o vulkan-intel cobre o
 # Vulkan; o decodificador de vídeo em hardware era a lacuna do perfil Intel)
@@ -401,8 +402,10 @@ gzip
 bzip2
 ## zenity — o diálogo GTK da casa (craft-extract E46 e demais peças —
 ## ~1 MB instalado, gtk3 e libnotify JÁ estão na ISO). Era o diálogo do
-## craft-compress (E35→E72: a peça morreu — o zenity --forms REAL recusava
-## a flag entry-text com rc=255; ordem do dono na E72).
+## craft-compress de era (E35→E72: a peça morreu — o formulário REAL
+## recusava a flag --entry-text com rc=255; ordem do dono na E72; v160:
+## o verbo RESSUSCITOU determinístico e SEM diálogo — o craft-compress
+## novo não veste o zenity, o xarchiver mostra o progresso dele).
 zenity
 
 ## ── ELITE v1.0.3: fastfetch (o craft-hello usa quando existe) ─────────

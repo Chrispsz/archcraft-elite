@@ -307,8 +307,9 @@ HOUSE_OVERWRITE=(
 # E138 — O PAVUCONTROL E O COOLERCONTROL ENTRARAM (a ordem do dono, dump
 #     v2.13): o mixer completo da central de áudio (pavucontrol — sem
 #     ele o botão 'Mixer completo' seria clique mudo no rig) e a
-#     ferramenta de curva de ventoinha (coolercontrol — o daemon liga
-#     pelo post_upgrade; o GUI é do dono). Ambos em repo oficial.
+#     ferramenta de curva de ventoinha (coolercontrol — v160: o PACOTE é
+#     âncora de sempre, o daemon é OPT-IN pelo marcador
+#     coolercontrol-autostart; o GUI é do dono). Ambos em repo oficial.
 # E139 — O PAVUCONTROL SAI DA LISTA (a auditoria do 1.0-86: pacote
 #     OPCIONAL não é âncora — a ISO já o traz pelo packages.add e o
 #     rig que o tem conserva; ver a nota abaixo da fila).
@@ -588,13 +589,14 @@ lista_404() {
 # E109 — O PAPEL TEM O VEREDITO DE CADA ÂNCORA (presente/adotado/recusado
 # — a cura do ponto-cego que escondeu o pacman-contrib do rig por dias).
 # E140 — AS ÂNCORAS VIVAS NA MESMA DOSE (a cura da ORDEM do rig 192038:
-# o post_upgrade habilita scx_loader/coolercontrold QUANDO a unit existe
-# — mas a ADOÇÃO que instala o pacote corre DEPOIS do post_upgrade: a
-# unit não existia na hora do enable, o pacote chegava e o serviço
-# seguia 'inactive' para sempre (o scx_loader do dump: /etc/default/scx
-# assinado, sched_ext no kernel, zero pacote). Este passo roda LOGO
-# APÓS a adoção: a unit que ACABOU de nascer ganha o enable --now NA
-# MESMA corrida — idempotente, best-effort, com voz no papel.
+# o post_upgrade habilita scx-lavd QUANDO a unit existe — mas a ADOÇÃO
+# que instala o pacote corre DEPOIS do post_upgrade: a unit não existia
+# na hora do enable, o pacote chegava e o serviço seguia 'inactive'
+# para sempre (o scx_loader do dump: /etc/default/scx assinado,
+# sched_ext no kernel, zero pacote). Este passo roda LOGO APÓS a
+# adoção: a unit que ACABOU de nascer ganha o enable NA MESMA corrida
+# — idempotente, best-effort, com voz no papel. v160: o coolercontrold
+# segue a LEI DO MARCADOR (default-off — só sobe com o opt-in do dono).
 garante_ancoras_vivas() {
     # 1.0-105 — scx-lavd: a UNIT DIRETA da casa (o /etc/default/scx é do
     # pacote OFICIAL scx-scheds — a casa NUNCA o disputa: dois pacotes no
@@ -608,14 +610,32 @@ garante_ancoras_vivas() {
             ulog "âncoras vivas: scx-lavd DIRETO de pé NA MESMA dose (o ExecStart=/usr/bin/scx_lavd é a assinatura — o pacote chegou pela adoção, o serviço não esperou a próxima)"
         fi
     fi
-    # coolercontrold: os PWM da placa-mãe destravados (as curvas são do
-    # dono, no GUI — a tela branca morre no override do .desktop)
-    if systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
+    # coolercontrold: OPT-IN PELO MARCADOR (v160 — default-off: o audit
+    # do rig mediu 2,286s dos 3,774s do userspace presos nele; a âncora
+    # instala o PACOTE de sempre, mas o daemon SÓ sobe na dose quando o
+    # dono vestiu o toque — /etc/elite/coolercontrol-autostart ou
+    # ~/.config/elite/coolercontrol-autostart; sem marcador a adoção
+    # segue e o GUI acorda o serviço na demanda: usar É opt-in)
+    _cc_optin=0
+    if [ -e /etc/elite/coolercontrol-autostart ]; then
+        _cc_optin=1
+    fi
+    for _cc_h in /home/*/.config/elite/coolercontrol-autostart; do
+        if [ -e "$_cc_h" ]; then
+            _cc_optin=1
+            break
+        fi
+    done
+    unset _cc_h
+    if [ "$_cc_optin" = 1 ] \
+       && systemctl list-unit-files coolercontrold.service >/dev/null 2>&1 \
        && systemctl cat coolercontrold.service >/dev/null 2>&1; then
-        if run_root systemctl enable --now coolercontrold.service >>"$ULOG" 2>&1; then
-            ulog "âncoras vivas: coolercontrold de pé NA MESMA dose (a adoção trouxe o pacote, o daemon não esperou o reboot)"
+        if run_root systemctl enable coolercontrold.service >>"$ULOG" 2>&1 \
+           && run_root systemctl start coolercontrold.service >>"$ULOG" 2>&1; then
+            ulog "âncoras vivas: marcador de opt-in — coolercontrold de pé NA MESMA dose (a adoção trouxe o pacote, o daemon não esperou o reboot)"
         fi
     fi
+    unset _cc_optin
     return 0
 }
 
