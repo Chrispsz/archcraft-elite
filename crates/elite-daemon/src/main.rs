@@ -47,6 +47,11 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 mod audio;
 mod bluetooth;
+// v161 (1.0-161) — A PONTE UNIVERSAL DE CLIPBOARD EM RAM (a cura da
+// ilha de seleções do dump-profundo-v160: o ouvidor Wayland no EVENTO
+// do wl-paste --watch, a sonda X de 1s, a guarda anti-loop por hash e
+// a retenção por posse — zero disco, o cliphist segue banido)
+mod clipboard;
 // E190 T4 — O AUTOMOUNT NATIVO UDISKS2 (o ouvidor do ObjectManager no
 // system bus: cada bloco novo com Filesystem em drive removível monta
 // pelo VERBO do D-Bus — o udiskie Python residente sai da sessão)
@@ -830,6 +835,10 @@ fn main() {
             // pen drive monta no EVENTO do UDisks2 — o mesmo gesto do
             // áudio e da rede: a thread dorme no iterator do bus)
             std::thread::spawn(discos::thread);
+            // v161 — A PONTE DE CLIPBOARD NASCE COM A SESSÃO (o Ctrl+C
+            // de UM mundo vira o Ctrl+V do OUTRO: Wayland ↔ Xwayland
+            // ↔ Flatpaks com retenção em RAM — o xclip da dose veste)
+            std::thread::spawn(clipboard::thread);
             std::thread::spawn(|| thread_logind("PrepareForSleep", true));
             std::thread::spawn(|| thread_logind("Unlock", false));
             std::thread::spawn(thread_wakeguard);
@@ -858,6 +867,9 @@ fn main() {
                  + re-aplicação do monitor do boot \
                  + o ouvidor do gamemoded (ClientCount — o jogo que pede \
                  sozinho veste a pilha, F29) \
+                 + a ponte universal de clipboard em RAM (Wayland ↔ Xwayland \
+                 por evento + sonda 1s, hash anti-loop e retenção por posse — \
+                 v161: o Ctrl+C de um mundo vira o Ctrl+V do outro) \
                  + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero \
                  Xwayland no boot)"
             );

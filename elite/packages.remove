@@ -209,7 +209,6 @@ nitrogen
 hsetroot
 maim
 slop
-xclip
 betterlockscreen
 i3lock-color
 dunst
@@ -563,28 +562,29 @@ connman
 cmst
 wpa_supplicant
 
-## ── F10 (1.0-129) → v156 — O ENXUGAMENTO DE REDUNDÂNCIAS (a escolha do ──
-## dono no dump-128): o GParted é o ÚNICO gestor de discos gráfico (o
-## gnome-disk-utility "Discos" sai da dose — packages.remove idem); a
-## loja de pacotes é o cachyos-packageinstaller desde a v156 (o
+## ── F10 (1.0-129) → v156 → v161 — O ENXUGAMENTO DE REDUNDÂNCIAS (a ─────
+## escolha do dono no dump-128): o GParted é o ÚNICO gestor de discos
+## gráfico (o gnome-disk-utility "Discos" sai da dose — packages.remove
+## idem); a loja de pacotes é o cachyos-packageinstaller desde a v156 (o
 ## warehouse, se o upstream o listar, sai; o octopi-cachecleaner é o
 ## módulo nicho do octopi — o pacman -Sc do craft-clean cobre a limpeza
-## de cache). Nomes fora da lista upstream são só avisados (o
-## apply-overlay ignora).
+## de cache; v161: o octopi BASE VOLTOU à fábrica pelo packages.add —
+## a curadoria de transações da casa com o paru — só os MÓDULOS de era
+## seguem fora: notifier/repoeditor abaixo e o cachecleaner acima).
+## Nomes fora da lista upstream são só avisados (o apply-overlay ignora).
 octopi-cachecleaner
+octopi-notifier
+octopi-repoeditor
 warehouse
 gnome-disk-utility
 
-## ── v156 (1.0-156) — A UNIFICAÇÃO DA LOJA (a ordem do dono no ──────────
-## fechamento da v156): o cachyos-packageinstaller unifica repo
-## CachyOS/Arch + AUR + Flatpak + AppImage numa interface só — o octopi
-## de era (monólito com notificador/tray que a casa nunca teve) sai da
-## fábrica E dos rigs vivos (a whitelist do elite-post-transaction o
-## ceifa na próxima transação; os overrides .desktop do polvo morrem
-## com o pacote que os instalava). Nomes fora da lista upstream são só
-## avisados (o apply-overlay ignora) — a linha documenta a política e
-## veda a volta (restaurar: sudo pacman -S octopi).
-octopi
+## ── v156 → v161 — A UNIFICAÇÃO DA LOJA REVISITADA (a ordem do dono no ──
+## fechamento da v156 aposentava o octopi MONOLÍTICO de era — notifi-
+## cador/tray que a casa nunca teve; a v161 o TRAZ DE VOLTA ENXUTO pelo
+## packages.add: a GUI de curadoria de transações com o paru, os módulos
+## de era seguem aposentados ACIMA e o polvo base é cidadão da casa —
+## o APOSENTAMENTO da linha de era morre com ela, a política viva é a
+## do bloco F10/v161 acima).
 
 ## ── F11 (1.0-130) — A AUDITORIA CRUZADA DE PACOTES (o pacman -Qqe da
 ## bancada 1.0-129 cruzado com cada craft-*/elite-*, unit, hook e config

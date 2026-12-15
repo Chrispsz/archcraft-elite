@@ -691,11 +691,15 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1; then
     # rc=1 repetidos das transações do pacman: a remoção combinada era
     # recusada inteira e os fósseis seguiam no chão em toda dose; o
     # espelho do craft-dump perde o par no mesmo gesto — a fonte única)
+    # v161 — O OCTOPI BASE É CIDADÃO DA CASA DE NOVO (a ordem da dose:
+    # o polvo volta ENXUTO pelo packages.add — a whitelist ceifa SÓ os
+    # MÓDULOS de era dele: o cachecleaner coberto pelo pacman -Sc do
+    # craft-clean, o notifier/repoeditor da era monolítica aposentada)
     _deb_legado="waybar udiskie networkmanager networkmanager-openvpn \
 nm-connection-editor brave-origin connman connman-gtk gufw ufw file-roller \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
-gnome-disk-utility octopi-cachecleaner octopi \
+gnome-disk-utility octopi-cachecleaner octopi-notifier octopi-repoeditor \
 downgrade jasper pv tcpdump mesa-utils cliphist qt5-virtualkeyboard archcraft-cursor-qogirr gtk-engine-murrine"
     _deb_alvos=""
     for _deb in $_deb_legado; do
@@ -715,7 +719,10 @@ downgrade jasper pv tcpdump mesa-utils cliphist qt5-virtualkeyboard archcraft-cu
     # lista dos adotados (a F10 o pôs na whitelist sem tirá-lo daqui — a
     # trava dizia "cidadão adotado; fica" e o pacman -Qdtq do rig
     # 1.0-129 ainda o listava como órfão: a prova da auditoria de pacotes)
-    _deb_adotados="firefox iwgtk resources gparted"
+    # v161 — A PILHA DA LOJA ENTRA NA TRAVA (o octopi base voltou a ser
+    # cidadão do packages.add junto com o paru/xclip/flatpak/Loja — um
+    # nome deles na whitelist de era é contra-senso vedado na porta)
+    _deb_adotados="firefox iwgtk resources gparted octopi paru xclip flatpak cachyos-packageinstaller"
     _deb_filtrado=""
     for _deb in $_deb_alvos; do
         case " $_deb_adotados " in
@@ -959,6 +966,33 @@ EODEB
         fi
     fi
     unset _deb_legado _deb_alvos _ff_falta _iw_falta _orf_falta _deb_spawn
+fi
+
+# ── 13a-bis. v161 (1.0-161) — A PILHA DA LOJA NO WORKER DA FRONTEIRA (a ───
+#       evidência do dump-profundo-v160: o xclip AUSENTE matava a ponte
+#       de clipboard no rig, o paru ausente deixava a porta AUR da Loja
+#       v2.0.2 MORTA e o yay duplicava o posto de ajudante). O hook só
+#       FILTRA quem falta (leitura -Qq, zero lock — a mesma régua do
+#       debloat de cima) e convoCA o modo `pacotes` do elite-post-
+#       upgrade: ELE veste o worker desacoplado da escola F28-b (a
+#       espera do db.lck) e instala --needed + colhe o yay FORA do
+#       processo ALPM. A recursão converge sozinha: o pacman do worker
+#       re-convoca ESTE hook e o filtro acha a pilha vestida (nada a
+#       despachar); o flock do posup serializa os irmãos de transações
+#       coladas (a lição F29); o colar ELITE_DEBLOAT_CHILD acima cala
+#       o worker de ERA — este bloco veste a MESMA porta do colar.
+if [ -z "${ELITE_DEBLOAD_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \
+   && [ -x /usr/local/bin/elite-post-upgrade ]; then
+    _v161_falta=0
+    for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors flatpak octopi; do
+        pacman -Qq "$_v161_pac" >/dev/null 2>&1 || _v161_falta=1
+    done
+    if [ "$_v161_falta" = 1 ] || pacman -Qq yay >/dev/null 2>&1; then
+        /usr/local/bin/elite-post-upgrade pacotes >/dev/null 2>&1 \
+            && tlog "v161: o modo pacotes do post-upgrade DESPACHADO (a pilha da Loja — xclip/paru/mirrors/flatpak/octopi --needed + a colheita do yay — veste no worker da fronteira db.lck)" \
+            || tlog "v161: o modo pacotes recusado (o post-upgrade vivo segurou a vez? — a próxima transação re-tenta)"
+    fi
+    unset _v161_falta _v161_pac
 fi
 
 # ── 13a. F11 (1.0-130) — A GAVETA LIMPA NOS RIGS VIVOS (a auditoria do

@@ -234,9 +234,16 @@ PKG="elite/packages.add"
 # ferramentas dedicadas do menu; F29: o par ufw/gufw e o file-roller
 # SAÍRAM (curadoria — sob demanda/zero redundância) e o EXTRATOR
 # PADRÃO completo + o gamemode + o ffmpegthumbnailer ENTRAM)
-for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox swayosd lxqt-policykit xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode resources yay cachyos-packageinstaller; do
+for p in iwd blueman pwvucontrol coolercontrol nwg-drawer gnome-text-editor papers firefox swayosd lxqt-policykit xarchiver thunar-archive-plugin unzip unrar zstd ffmpegthumbnailer gamemode resources paru cachyos-packageinstaller; do
     file_line_exact "packages.add: a ferramenta dedicada $p" "$PKG" "$p"
 done
+# v161 — A PILHA DA LOJA E A PONTE DE CLIPBOARD (a dose fecha a conta do
+# dump-profundo-v160: xclip ausente matava a ponte, paru ausente matava a
+# porta AUR da Loja v2.0.2, o espelho sem grade e o yay duplicando o posto)
+for p in xclip paru cachyos-rate-mirrors flatpak octopi; do
+    file_line_exact "packages.add v161: a pilha da Loja/ponte $p" "$PKG" "$p"
+done
+file_line_absent "packages.add v161: o yay NÃO volta (o paru é o ÚNICO ajudante AUR da casa)" "$PKG" '^yay$'
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
 # o udiskie Python APOSENTOU de novo e AGORA de verdade (o ouvidor
 # UDisks2 do elite-daemon monta no evento) — a linha sai do packages.add
@@ -512,7 +519,8 @@ file_has "rice: o xmllint é o juiz principal do XML" "$AIROOTFS/usr/local/bin/c
 file_has "dump: o modo --full (o consolidado limpo E146)" "crates/craft-dump-rs/src/main.rs" 'modo_full'
 file_has "post-transaction: o debloat DESACOPLADO do processo ALPM (1.0-120 F1: o hook corre DENTRO do pacman com o db.lck PRESO — a prova do dump-119: as 8 remoções de era morriam no mesmo segundo 18:10:11; o worker systemd-run espera o lock sumir e veste a invocação única FORA dele)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'systemd-run --unit=elite-debloat --collect'
 file_has "post-transaction: o pacman-init mascarado no sistema instalado (−4,35s de boot; a Live preservada pelo /run/archiso)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman-init.service'
-file_hasnt "post-upgrade: o pacman -Rns NÃO volta ao scriptlet (corrida de pacman dentro do pacman)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns'
+file_hasnt "post-upgrade: o pacman -Rns DO DEBLOAT NÃO volta ao scriptlet (v161: o modo pacotes é o ÚNICO portador — UM alvo fixo, o yay de era, e SÓ no worker da fronteira db.lck FORA do processo ALPM)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm $_deb'
+file_has "post-upgrade v161: o modo pacotes corre FORA da transação (o guard despacha o worker da fronteira — a MESMA escola F28-b do recomeço do trio)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'exec /usr/local/bin/elite-post-upgrade pacotes --agora'
 file_has "post-upgrade: mitigations=off no GRUB da dose" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mitigations=off'
 file_has "tune: o scx-lavd direto também no painel" "$AIROOTFS/usr/local/bin/elite-tune" 'scx-lavd.service'
 file_has "probe: o lock privado também no probe da sessão" "$AIROOTFS/usr/local/bin/elite-session-probe" 'session.lock'
@@ -1818,6 +1826,36 @@ file_has "migra v161: o backup único da migração" "$AIROOTFS/usr/local/bin/el
 file_has "migra v161: a porta da CI para o rig de mentira" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v161exe'
 file_has "migra v161: o cerco respeita o bind DO DONO (a dose só veste a tecla SEM dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a dose só veste a tecla SEM'
 file_has "migra v161: o juízo SEMÂNTICO veste o papel (o labwc-actions da F28/F29 — o None passa pelo mesmo juiz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-audit labwc-actions "$_v161_tmp"'
+# v161 — A PONTE UNIVERSAL DE CLIPBOARD EM RAM (a cura da ilha de seleções
+# do dump-profundo-v160: o xclip NEM existia no rig — 'erro: o pacote
+# "xclip" não foi encontrado' — e o Ctrl+C de um mundo nunca chegava ao
+# outro; o cliphist segue BANIDO — zero histórico em disco)
+file_has "daemon v161: o módulo da ponte nasce (o clipboard.rs do daemon)" "crates/elite-daemon/src/clipboard.rs" 'A PONTE UNIVERSAL DE CLIPBOARD EM RAM'
+file_has "daemon v161: o ouvidor Wayland no EVENTO do compositor (wl-paste --watch — o leitor BLOQUEIA no read, zero CPU em repouso)" "crates/elite-daemon/src/clipboard.rs" '"--watch"'
+file_has "daemon v161: o lado X pela seleção CLIPBOARD do Xwayland (o xclip da dose)" "crates/elite-daemon/src/clipboard.rs" '"-selection", "clipboard"'
+file_has "daemon v161: a guarda anti-loop por hash em RAM (o eco do próprio espelho morre na porta — a dança nunca nasce)" "crates/elite-daemon/src/clipboard.rs" 'fn hash_de'
+file_has "daemon v161: a RETENÇÃO em RAM por posse (o wl-copy e o xclip -i forkam residentes — a fonte pode morrer que o texto segue colável)" "crates/elite-daemon/src/clipboard.rs" 'fn espelha_para_x'
+file_has "daemon v161: a retomada quando a fonte X morre (a sonda re-toma a posse SE o Wayland ainda veste o MESMO texto)" "crates/elite-daemon/src/clipboard.rs" 'le_wayland() == ultimo'
+file_has "daemon v161: a ponte NUNCA acorda o Xwayland sozinha (todo caminho X espera o socket do display — a lei F9 do boot puro)" "crates/elite-daemon/src/clipboard.rs" 'fn x11_vivo'
+file_has "daemon v161: a ponte nasce com a SESSÃO (o clipboard::thread do arranque)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(clipboard::thread)'
+file_hasnt "daemon v161: ZERO disco na ponte (o cliphist segue banido — nada é gravado)" "crates/elite-daemon/src/clipboard.rs" 'fs::write'
+file_hasnt "daemon v161: o historiador banido NÃO volta (a lei E75.1 — o clipboard é o elite-select de sempre)" "crates/elite-daemon/src/clipboard.rs" 'cliphist'
+# v161 — O AMBIENTE D-BUS COMPLETO ANTES DOS PORTAIS (o dump v160: os
+# Flatpaks nasciam sem a identidade da sessão)
+file_has "autostart v161: o XDG_SESSION_TYPE=wayland no activation environment ANTES dos portais (a identidade que o runtime do Flatpak pergunta)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'XDG_SESSION_TYPE=wayland'
+file_has "autostart v161: o par WAYLAND_DISPLAY + XDG_CURRENT_DESKTOP segue no MESMO gesto (a receita de sempre inteira)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots'
+# v161 — A PRÉ-CONFIGURAÇÃO DA LOJA UNIFICADA (cachyos-packageinstaller
+# v2.0.2 com TODAS as portas abertas + o octopi com o paru)
+file_has "loja v161: o pre-seed do skel nasce (AUR + Flatpak + AppImage habilitados de fábrica)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'enabled = true'
+file_has "loja v161: o helper do AUR no pre-seed é o paru (o único ajudante da casa)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'helper = "paru"'
+file_has "loja v161: o remote flathub no pre-seed (o hook elite-flathub registra o de verdade)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'remote = "flathub"'
+file_has "loja v161: o tema escuro alinhado à casa (catppuccin-mocha)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'name = "catppuccin-mocha"'
+file_has "octopi v161: o pre-seed do polvo com o paru (AURTool — o MESMO helper da casa)" "$AIROOTFS/etc/skel/.config/octopi/octopi.conf" 'AURTool=paru'
+file_has "migra v161: a dose planta a Loja nos rigs vivos (juiz-v161loja é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v161_loja_conf /home'
+file_has "migra v161: o plantio é ABSENT-ONLY (o arquivo do dono nunca é tocado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o arquivo do dono nunca é tocado'
+file_has "migra v161: o modo pacotes instala a pilha FORA da transação (o worker da fronteira db.lck — a escola F28-b)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -S --needed --noconfirm $_v161p_falta'
+file_has "migra v161: a colheita do yay de era (o paru é o único — a duplicidade morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm yay'
+file_has "hook v161: o post-transaction despacha o modo pacotes pelo filtro -Qq (zero lock — a régua do debloat)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-post-upgrade pacotes'
 file_has "labwc E192: a migração do ponteiro linear no rc.xml VIVO (grep-gated, com backup — o rig instalado veste a dose)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-flat'
 file_has "display E192: o VRR PERSISTIDO lido do conf (adaptive_do_conf — o campo que o apply já veste)" "$AIROOTFS/usr/local/bin/craft-display" 'adaptive_do_conf() {'
 file_has "display E192: o recover veste o VRR do dono no ciclo do link (pós-sono/OFF_MIN devolve a saída COM o VRR)" "$AIROOTFS/usr/local/bin/craft-display" 'o link re-treina com o modo E o VRR do dono'
@@ -3121,8 +3159,8 @@ file_has "trava F10: a fábrica trava em 5 e apaga em 5 (o gesto único E43)" "e
 
 # (h) O ENXUGAMENTO DE PACOTES (GParted único · a loja é o gestor único v156)
 file_line_absent "pkg F10: o gnome-disk-utility SAI da packages.add" "$PKG" 'gnome-disk-utility'
-file_has "hook F10→v156: a whitelist do debloat veste o octopi inteiro (os rigs de era despejam — a unificação da loja)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'octopi-cachecleaner octopi'
-file_has "hook F29: os ADOTADOS de agora (o gufw/ufw SAÍRAM da trava — saíram da dose)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_deb_adotados="firefox iwgtk resources gparted"'
+file_has "hook F10→v161: a whitelist ceifa os MÓDULOS de era do octopi (o BASE voltou a ser cidadão — o cachecleaner coberto pelo craft-clean, notifier/repoeditor da era monolítica)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'octopi-cachecleaner octopi-notifier octopi-repoeditor'
+file_has "hook F29→v161: os ADOTADOS de agora (o gufw/ufw SAÍRAM da trava — saíram da dose; v161: o polvo base e a pilha da Loja entram — cidadãos de packages.add JAMAIS são alvo)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_deb_adotados="firefox iwgtk resources gparted octopi paru xclip flatpak cachyos-packageinstaller"'
 file_hasnt "hook F29: o gufw NÃO volta à trava dos adotados (saiu da dose — o debloat é quem veda a volta)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '_deb_adotados="firefox iwgtk gufw ufw gnome-disk-utility resources"' 
 file_has "dose F10: o Warehouse é DESINSTALADO dos rigs (a loja é o gestor único da v156)" "$AIROOTFS/usr/local/bin/elite-dose" 'flatpak uninstall --system --noninteractive io.github.flattool.Warehouse'
 file_hasnt "dose F10: o Warehouse não volta à lista de lojas adotadas" "$AIROOTFS/usr/local/bin/elite-dose" '"Warehouse:io.github.flattool.Warehouse"'
@@ -3130,11 +3168,12 @@ file_hasnt "dose v158: o Bazaar NÃO volta à lista de lojas INSTALADAS (aposent
 file_hasnt "iso F10: o Warehouse não volta ao ecossistema Flatpak de fábrica" "elite/fragments/elite-customize.sh" 'io.github.flattool.Warehouse'
 file_has "dump F10→F11→F16.1→F29→v156: os residuais esperados são 28 (o par xorg saiu — depends= do sddm; F29: o xarchiver E o inotify-tools saíram, o trio gufw/ufw/file-roller entrou — a fonte única do worker; v156: o xcur2png e o vulkan-tools saíram no mesmo gesto das TRÊS casas)" "crates/craft-dump-rs/src/lib.rs" 'pub const RESIDUAIS_ESPERADOS: [&str; 28]'
 file_has "remove F10: o gnome-disk-utility comentado no packages.x86_64 upstream" "elite/packages.remove" 'gnome-disk-utility'
-file_has "remove F10: o octopi-cachecleaner comentado no upstream" "elite/packages.remove" 'octopi-cachecleaner'
-file_has "remove v156: o octopi comentado no upstream (a unificação da loja — a política veda a volta)" "elite/packages.remove" 'octopi'
-file_has "add v156: a Loja de Aplicativos é o gerenciador oficial (repo + AUR + Flatpak + AppImage numa interface só)" "elite/packages.add" 'cachyos-packageinstaller'
-file_line_absent "packages.add v156: o octopi NÃO volta (o gestor único o aposentou)" "$PKG" '^octopi$'
-file_has "dose v156: a adoção âncora a Loja de Aplicativos nos rigs vivos" "$AIROOTFS/usr/local/bin/elite-dose" 'cachyos-packageinstaller yay flatpak swayosd'
+file_has "remove v161: o octopi-cachecleaner segue aposentado (o pacman -Sc do craft-clean cobre a limpeza)" "elite/packages.remove" 'octopi-cachecleaner'
+file_line_absent "remove v161: o octopi BASE não é mais removido (a ordem da dose: o polvo volta ENXUTO — só os módulos de era seguem fora)" "elite/packages.remove" '^octopi$'
+file_line_absent "remove v161: o xclip NÃO é mais ceifado (a ponte de clipboard da v161 precisa dele)" "elite/packages.remove" '^xclip$'
+file_has "add v156→v161: a Loja de Aplicativos é o gerenciador oficial (repo + AUR + Flatpak + AppImage numa interface só)" "elite/packages.add" 'cachyos-packageinstaller'
+file_line_exact "add v161: o octopi VOLTA ENXUTO (a GUI de curadoria ao lado da Loja — instalador é a Loja, transação é o polvo)" "$PKG" 'octopi'
+file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru substitui o yay — UM único ajudante AUR)" "$AIROOTFS/usr/local/bin/elite-dose" 'cachyos-packageinstaller paru cachyos-rate-mirrors flatpak octopi xclip swayosd'
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)

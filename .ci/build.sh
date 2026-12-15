@@ -81,17 +81,19 @@ if [[ "${PACKAGES_ONLY:-0}" == "1" ]]; then
     # E75.1: o makepkg confere contra o AMBIENTE de build — cada nome do
     # depends= veste o belt ANTES; o [extra] resolve o resto e o ÚNICO
     # build externo é o iwgtk pinado da Política A, parido ANTES na
-    # própria fila; o yay do RIG é cidadão do packages.add pelo
-    # [cachyos] do mirrorlist — o belt do container Arch NUNCA o veste).
+    # própria fila; o paru do RIG (v161: o ÚNICO ajudante AUR — o yay de
+    # era saiu) é cidadão do packages.add pelo [cachyos] do mirrorlist —
+    # o belt do container Arch NUNCA o veste).
     # F13 (1.0-132) — O PAPIRUS-ICON-THEME NO CINTO DOS DOIS RAMOS (a
     # coesão visual total: o tema entrou no depends= do pacote único e a
     # lei E75.1 veste — o makepkg do container confere contra o AMBIENTE
     # de build, cada nome do depends= veste o belt ANTES)
     # E201-b — A CURA DO CANAL (a run 299 provou na carne a lição E75.1
     # de novo: o container archlinux:base-devel só resolve [core]/[extra]/
-    # [multilib] — o yay é AUR/[cachyos]-ONLY e o NOME da lib do QR no
+    # [multilib] — o paru (v161: o substituto do yay na casa) é
+    # AUR/[cachyos]-ONLY e o NOME da lib do QR no
     # [extra] de hoje é 'qrencode' (o pacote fornece a libqrencode.so e o
-    # libqrencode.pc que o meson do iwgtk consulta); o yay do RIG nasce
+    # libqrencode.pc que o meson do iwgtk consulta); o paru do RIG nasce
     # pelo packages.add do [cachyos] da ISO — NUNCA pelo belt do Arch
     # puro, e o depends= do pacote único não pode exigir o que o
     # container não resolve)

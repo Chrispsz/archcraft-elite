@@ -197,26 +197,47 @@ dmidecode
 ## entra, o passo executa de verdade.
 pacman-contrib
 
-## ── E97 → v156: A LOJA DE PACOTES DE FÁBRICA (a diretriz do dono: "o ────
-## usuário abre o sistema e não fica perdido — como faço para instalar
-## um Flatpak ou gerenciar meus pacotes?"). A UNIFICAÇÃO v156 (a ordem do
-## dono no fechamento 1.0-156): o cachyos-packageinstaller é o gerenciador
-## gráfico OFICIAL da casa — UMA interface que unifica os repositórios
-## CachyOS + Arch, o AUR, o Flatpak E o AppImage (o usuário leigo instala
-## de TODAS as fontes sem terminal; o octopi de era viajou MONOLÍTICO
-## com notificador/tray que a casa não tem e amordaçava por override —
-## ver o bloco F10/v156 do packages.remove; o Bazaar e o Gear Lever
-## FLATPAK saem do provisioning da dose pelo mesmo gestor único).
+## ── E97 → v156 → v161: A LOJA DE PACOTES DE FÁBRICA (a diretriz do ──────
+## dono: "o usuário abre o sistema e não fica perdido — como faço para
+## instalar um Flatpak ou gerenciar meus pacotes?"). A UNIFICAÇÃO v156
+## pôs o cachyos-packageinstaller como gerenciador gráfico OFICIAL da
+## casa — UMA interface que unifica os repositórios CachyOS + Arch, o
+## AUR, o Flatpak E o AppImage. A v161 FECHA A PILHA da Loja (a
+## evidência do dump-profundo-v160: o cachyos-packageinstaller v2.0.2
+## instalado SEM o paru — a porta AUR da Loja nascia MORTA — e o
+## espelho de repos sem o grade do cachyos-rate-mirrors; o dono usa o
+## terminal AUR de vez em quando e o yay duplicava o helper):
 ##   cachyos-packageinstaller → a Loja de Aplicativos da casa (repo +
 ##            AUR + Flatpak + AppImage numa interface só, de [cachyos]);
-##   yay    → o ajudante do AUR (o dono já o usa no rig; a ISO passa a
-##            nascer com ele — a loja ganha a porta AUR de graça);
+##   paru   → O ÚNICO ajudante do AUR da casa (o que o
+##            cachyos-packageinstaller v2.0.2 invoca por trás, o do
+##            octopi e o do terminal — UM só helper, de [cachyos];
+##            o yay de era sai: zero duplicidade);
+##   cachyos-rate-mirrors → o grade de espelhos do CachyOS (a Loja e
+##            o sistema nascem com o mirror mais rápido do dia);
 ##   flatpak→ o mundo Flathub (o remote vem pelo hook elite-flathub em
 ##            TODO install/upgrade do flatpak — ISO e rigs no mesmo
-##            gesto; a loja e o 'flatpak install flathub <app>' de cara).
+##            gesto; a loja e o 'flatpak install flathub <app>' de cara);
+##   octopi → o gerenciador clássico de RETORNO (a ordem v161: o polvo
+##            volta como a GUI de manutenção de pacotes ao lado da
+##            Loja — instalador de apps é a Loja, curadoria de
+##            transações é o octopi com o paru; os MÓDULOS de era
+##            (notifier/repoeditor/cachecleaner) seguem APOSENTADOS no
+##            packages.remove — o polvo volta ENXUTO, sem tray).
 cachyos-packageinstaller
-yay
+paru
+cachyos-rate-mirrors
 flatpak
+octopi
+
+## ── v161 — O XCLIP VOLTA PELO CAMINHO DA PONTE (o packages.remove de ────
+## era o ceifava com o maim/slop do X11 legado; a ponte universal de
+## clipboard do elite-daemon session precisa dele: a seleção CLIPBOARD
+## do Xwayland só existe para o lado da casa com o xclip no chão — o
+## Ctrl+C do app X11 vira o Ctrl+V do navegador e vice-versa, com
+## retenção em RAM; o wl-clipboard segue ao lado como o carriage
+## Wayland e o historiador de clipboard segue BANIDO — zero histórico em disco).
+xclip
 
 ## ── ELITE v2.3.2: 'which' — o binário que o post_install upstream USA ──
 ## O chrooted_post_install.sh e o grubcfg do Calamares chamam `which` — e a

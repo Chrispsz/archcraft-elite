@@ -40,9 +40,17 @@
 #     herdam o gerenciador do userd: sem a exportação, a barra nasceria
 #     com o ponteiro errado e o XWayland morto) e o XDG_SESSION_ID vai
 #     junto (o julgamento de órfãos do daemon lê a identidade da sessão).
+#     v161 (1.0-161) — O XDG_SESSION_TYPE=wayland entra NO MESMO gesto
+#     (a evidência do dump-profundo-v160: os Flatpaks nasciam sem a
+#     identidade da sessão no activation environment — o portal herda
+#     o ambiente do userd e o tipo de sessão é a primeira pergunta que
+#     o runtime faz; ANTES DOS PORTAIS de sempre: esta exportação corre
+#     no frame 0, antes de qualquer cliente — os portais XDG só sobem
+#     DEPOIS, ativados pelo D-Bus, já com o mundo vestido).
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd \
         WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots \
+        XDG_SESSION_TYPE=wayland \
         DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID \
         >/dev/null 2>&1 || true
 fi

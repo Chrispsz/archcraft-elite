@@ -279,11 +279,17 @@ HOUSE_OVERWRITE=(
 # E97 — A LOJA CHEGA AOS RIGS: pacman-contrib (a Limpeza do menu promete o
 # paccache — o E96 o pôs na ISO mas ERROU o canal: sem adoção, o rig do
 # dono seguia sem o bin e o botão seguia morto; o furo fecha aqui) e a
-# tríade da loja (octopi GUI + yay AUR + flatpak/Flathub — a diretriz do
-# dono: o usuário abre o sistema e JÁ sabe como instalar pacotes).
+# PILHA da loja (o cachyos-packageinstaller GUI + o paru AUR + o
+# cachyos-rate-mirrors + o flatpak/Flathub + o octopi de curadoria + o
+# xclip da ponte de clipboard — a diretriz do dono: o usuário abre o
+# sistema e JÁ sabe como instalar pacotes; v161: o paru é o ÚNICO
+# ajudante AUR — o yay de era sai, a Loja v2.0.2 e o octopi falam com
+# o mesmo helper).
 # Procedência: octopi 0.19.0-2 confirmado no repo [cachyos] (índice do
-# clone do upstream aarnt/octopi); yay: o dump 163423 do rig o lista instalado de
-# REPO (Qm limpo); flatpak: [extra] canônico.
+# clone do upstream aarnt/octopi); paru e cachyos-rate-mirrors:
+# [cachyos] idem (o dump 163423 do rig lista o yay instalado de REPO —
+# Qm limpo; o paru chega pelo MESMO canal na troca v161); flatpak:
+# [extra] canônico.
 # E101 — O OSD CHEGA AO RIG: o swayosd está no packages.add desde a E74,
 # mas o rig do dono nasceu ANTES (o dump 211627 não o tem — os binds
 # degradavam ao pactl sem barra NUNCA). A adoção fecha o furo: sudo
@@ -319,7 +325,7 @@ HOUSE_OVERWRITE=(
 #     CachyOS/AUR e depends= deles MATA o canal do pacote no container
 #     Arch puro — a garantia deles é ESTA adoção no rig com os repos
 #     CachyOS + a lista da ISO).
-ADOCAO=(lxqt-policykit qt6-wayland pacman-contrib cachyos-packageinstaller yay flatpak swayosd gamemode gnome-text-editor papirus-icon-theme xorg-xprop xorg-xauth xorg-xhost xorg-xwininfo coolercontrol scx-scheds iwgtk blueman pwvucontrol)
+ADOCAO=(lxqt-policykit qt6-wayland pacman-contrib cachyos-packageinstaller paru cachyos-rate-mirrors flatpak octopi xclip swayosd gamemode gnome-text-editor papirus-icon-theme xorg-xprop xorg-xauth xorg-xhost xorg-xwininfo coolercontrol scx-scheds iwgtk blueman pwvucontrol)
 # E139 — O PAVUCONTROL SAI DA ADOÇÃO (a auditoria do 1.0-86: pacote
 #     OPCIONAL não é âncora — a adoção silenciosa instalava pacote que
 #     o dono não pediu em toda dose). A ISO já o traz (packages.add — a

@@ -83,7 +83,8 @@ file_has "reexec: o ELITE_LOCK_FD herdado/adotado (o fd da trava sobrevive ao ex
 file_has "reexec: o CLOEXEC do fd da trava LIMPO antes do exec (o fcntl herda o lock)" "crates/elite-daemon/src/main.rs" 'FD_CLOEXEC'
 
 # ── 4. Upgrade sem corrida: nenhum pacman dentro do pacman ──────────────
-file_hasnt "upgrade: o scriptlet post_upgrade NÃO roda pacman (a corrida do db.lck morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns'
+file_hasnt "upgrade: o scriptlet post_upgrade NÃO roda pacman de MÚLTIPLOS ALVOS (a corrida do db.lck morreu — v161: o modo pacotes é o worker da fronteira com UM alvo fixo, o yay de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm $_deb'
+file_has "upgrade v161: o modo pacotes veste o WORKER DA FRONTEIRA (o pacman da pilha da Loja corre FORA do processo ALPM — nunca dentro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'exec /usr/local/bin/elite-post-upgrade pacotes --agora'
 file_has "upgrade: o debloat mora no hook PostTransaction FORA do processo ALPM (1.0-120 F1: o worker systemd-run espera o db.lck sumir e veste a invocação única — o dump-119 provou o lock preso na mão do pai)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Rns'
 # 1.0-110 T6 — o rc.xml VIVO é MIGRADO (o sync ausente-only nunca entrega
 # o Execute do elite-daemon desk aos rigs de antes da 1.0-100):

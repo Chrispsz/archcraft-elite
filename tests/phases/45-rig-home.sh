@@ -1741,6 +1741,62 @@ cmp -s "$RIG161S/rc-antes.txt" "$RC161S" \
 unset RIG161 RC161 RIG161S RC161S
 
 # ══════════════════════════════════════════════════════════════════════════
+# v161 — O PRE-SEED DA LOJA EM CARNE (a porta `juiz-v161loja`): o home de
+# mentira SEM config ganha o settings.conf (AUR/Flatpak/AppImage abertos,
+# helper paru, tema catppuccin-mocha) e o octopi.conf (AURTool=paru); o
+# home que JÁ tem arquivo do dono é INTOCADO; a segunda passada é no-op.
+# ══════════════════════════════════════════════════════════════════════════
+RIG161L="$WORK/rig-v161-loja"
+rm -rf "$RIG161L"; mkdir -p "$RIG161L/home/dono/.config" "$RIG161L/home/amigo/.config/cachyos-packageinstaller"
+printf '%s\n' '[aur]' 'enabled = false' '# o meu jeito' >"$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf"
+v161_loja_rig() { # v161_loja_rig <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161L/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup161l.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v161loja >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161L/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup161l.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v161loja >/dev/null 2>&1
+    fi
+}
+v161_loja_rig "$RIG/posup161l.log"
+LOJA161="$RIG161L/home/dono/.config/cachyos-packageinstaller/settings.conf"
+OCT161="$RIG161L/home/dono/.config/octopi/octopi.conf"
+if [ -s "$LOJA161" ] \
+   && grep -qF 'enabled = true' "$LOJA161" 2>/dev/null \
+   && grep -qF 'helper = "paru"' "$LOJA161" 2>/dev/null \
+   && grep -qF 'name = "catppuccin-mocha"' "$LOJA161" 2>/dev/null; then
+    t_ok "rig v161 loja: o settings.conf NASCE aberto (AUR/Flatpak/AppImage enabled, paru, tema escuro da casa)"
+else
+    t_fail "rig v161 loja: o pre-seed da Loja" "$(head -5 "$LOJA161" 2>/dev/null)"
+fi
+if [ -s "$OCT161" ] && grep -qF 'AURTool=paru' "$OCT161" 2>/dev/null; then
+    t_ok "rig v161 loja: o octopi.conf nasce com o paru (o MESMO helper único da casa)"
+else
+    t_fail "rig v161 loja: o pre-seed do octopi" "$(cat "$OCT161" 2>/dev/null)"
+fi
+if grep -qF 'enabled = false' "$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf" 2>/dev/null \
+   && grep -qF '# o meu jeito' "$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf" 2>/dev/null; then
+    t_ok "rig v161 loja: o arquivo DO DONO é intocado byte a byte (presente é domínio — o AUR fechado dele é a vontade dele)"
+else
+    t_fail "rig v161 loja: o domínio do dono" "$(cat "$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf" 2>/dev/null)"
+fi
+if [ -s "$RIG161L/home/amigo/.config/octopi/octopi.conf" ] \
+   && grep -qF 'AURTool=paru' "$RIG161L/home/amigo/.config/octopi/octopi.conf" 2>/dev/null; then
+    t_ok "rig v161 loja: o absent-only é POR ARQUIVO (o polvo do dono ausente nasce — o settings.conf dele presente segue)"
+else
+    t_fail "rig v161 loja: o absent-only por arquivo" "o octopi.conf do home sem polvo não nasceu"
+fi
+cp -p "$LOJA161" "$RIG161L/loja-antes.txt"; cp -p "$OCT161" "$RIG161L/oct-antes.txt"
+v161_loja_rig "$RIG/posup161lb.log"
+cmp -s "$RIG161L/loja-antes.txt" "$LOJA161" && cmp -s "$RIG161L/oct-antes.txt" "$OCT161" \
+    && t_ok "rig v161 loja: a segunda passada é NO-OP byte a byte (presente é domínio do dono)" \
+    || t_fail "rig v161 loja: a idempotência do pre-seed" "o plantio mexeu no que já vestia"
+unset RIG161L LOJA161 OCT161
+
+# ══════════════════════════════════════════════════════════════════════════
 # v157 (E43) — O CINTO DO NOTEBOOK EM CARNE (a porta `juiz-v157l` com o
 # ELITE_SYSROOT de papel): no chassi portátil (DMI 10) os mestres da
 # tampa S3 (logind) e da bateria crítica (UPower) vestem o /etc; no
