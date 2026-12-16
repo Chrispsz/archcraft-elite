@@ -1,0 +1,366 @@
+name: ISO Mensal
+
+# v163 — A CASA PRÓPRIA DO MENSAL (a evidência do dump-profundo-v162
+# §Commit4: a cadência do dia 1 morava DENTRO do build.yml como um job
+# condicionado — a porta da porteira era a `suite` de sempre e o mensal
+# herda a fila inteira sem dono nomeado; hoje o mensal tem a PRÓPRIA
+# casa: a PORTEIRA corre ANTES do build como job de porta nomeado, o selo
+# sha256 verifica a mídia ANTES de publicar e a prerelease
+# iso-mensal-AAAA-MM com retenção de 2 segue a lei v159 — a tag v*
+# continua sendo a única dona do canal ESTÁVEL no build.yml).
+on:
+  workflow_dispatch:
+  # todo dia 1º às 04:00 UTC a mídia fresca do main
+  schedule:
+    - cron: '0 4 1 * *'
+
+# v2.1 — menor privilégio (a lei da casa): o workflow inteiro só lê;
+# ÚNICO job com escrita é o mensal (publica a prerelease + assets).
+permissions:
+  contents: read
+
+# v163 — o mensal NUNCA se cancela: a run do dia 1 é a única mídia do
+# mês (um cancelamento no meio do upload deixaria a prerelease
+# órfã de selo — a fila da mídia fresca espera, não mata).
+concurrency:
+  group: iso-mensal
+  cancel-in-progress: false
+
+jobs:
+  # ── v163 — A PORTEIRA DO MENSAL (a porta nomeada) ─────────────────
+  # A suíte de contratos é a lei do mensal TAMBÉM: o job `puzzle` do
+  # tests.yml copiado INTEIRO (o mesmo container privilegiado do regime
+  # do compositor, o mesmo -Syu integral, o mesmo cache do cargo, a
+  # MESMA blindagem RUSTFLAGS da v162). A ISO só nasce com o GO daqui —
+  # o build pesado (~40min + 2 QEMU) nunca corre sobre contrato
+  # vermelho (a lição fail-fast da 1.0-107.1 vestida na casa nova).
+  porteira:
+    name: "Porteira (gate do mensal)"
+    runs-on: ubuntu-24.04
+    # 1.0-108 — O REGIME DO COMPOSITOR (a lição da run 45586913853):
+    # sem privilégio o exec do labwc headless morre 'Operation not
+    # permitted' — o juízo precisa do MESMO regime do build da ISO.
+    container:
+      image: archlinux:base-devel
+      options: --privileged
+    timeout-minutes: 25
+    steps:
+      - name: Preparar container (mesa, ferramentas)
+        run: |
+          pacman-key --init
+          # E101.1 — O -Sy SEM -u MATOU A #266/#267: o rsync 3.5.2-3 do db
+          # linka libcrypto.so.4; a imagem (snapshot diário) ainda tinha a
+          # libcrypto.so.3 — o binário novo nasceu sobre a lib velha e o
+          # overlay morreu com 'error while loading shared libraries'
+          # (900 peças em cascata, o réu invisível até o stderr viajar
+          # inteiro). Arch é rolling INTEIRO: -Syu ou nada.
+          # 1.0-103 — o python-yaml/python-pillow saem (a suíte julga pelo
+          # craft-audit de casa); o rust entra: a porteira PRÉ-BUILDA o juiz
+          # no arranque.
+          # 1.0-108 — O TOOLCHAIN DO SMOKE REAL (a fase 57 da porteira
+          # compila o workspace RELEASE e sobe a sessão no labwc headless:
+          # gtk4 + gtk4-layer-shell = as libs dos bins da casa, labwc = o
+          # compositor juiz, os temas = os ícones que a barra pede).
+          # 1.0-109 — O JUÍZO DA NOTIFICAÇÃO E DO LOCK: dbus = a session
+          # bus de verdade do dbus-run-session, swaync + swayosd = os
+          # residentes da casa com as PELES do skel julgadas em carne,
+          # hyprlock = o lock vivo no ext-session-lock-v1 do labwc.
+          pacman -Syu --noconfirm --needed git rsync shellcheck rust shfmt bun \
+              gtk4 gtk4-layer-shell labwc adwaita-icon-theme hicolor-icon-theme \
+              dbus swaync swayosd hyprlock
+      - uses: actions/checkout@v5
+        # F16.2 — persist-credentials: false (a higiene do 67880ea: o
+        # checkout NÃO grava o token do GITHUB_TOKEN no .git/config do
+        # workspace — o container --privileged não herda credencial de
+        # escrita por acidente; credentials é INPUT do checkout (with:),
+        # solto no step é 'unexpected key' e o GitHub reprova o workflow
+        # inteiro).
+        with:
+          persist-credentials: false
+      # v2.10.26/E39 — GIT VIVO NO PASSO DA SUÍTE: o set-safe-directory do
+      # checkout é config GLOBAL TEMPORÁRIA (env GIT_CONFIG_GLOBAL do passo
+      # dele — morre junto). No passo seguinte o git do container volta a
+      # RECUSAR o repo (dubious ownership) e `git ls-files -s` sai VAZIO —
+      # os guards index-driven (E35.1 e E39) liam o index de mentira. Aqui
+      # o safe.directory é escrito no config PERMANENTE do container — o
+      # passo da suíte lê o index de verdade.
+      - name: git confia no workspace (o safe.directory do checkout é temporário)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # 1.0-93/1.0-107.2 — O CACHE CARGO (o cache máximo no host): o
+      # runner é o dono do ~/.cargo — o registry e o git do cargo entram
+      # no MESMO cache; a chave é o Cargo.lock, mudou a dependência =
+      # cache novo, o restore-key dá o incremental no meio.
+      - name: Cache do Cargo (target + registry/git — o cache máximo)
+        uses: actions/cache@v4
+        with:
+          path: |
+            crates/target
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-v2-${{ hashFiles('crates/Cargo.lock') }}
+          restore-keys: |
+            cargo-v2-
+            cargo-target-
+      - name: Montar o quebra-cabeça (5 fases + veredito)
+        # v162 (Commit 5) — O CÓDIGO MORTO É ERRO DE BUILD (a MESMA
+        # blindagem do tests.yml: um item morto que voltar à árvore
+        # quebra a run AQUI, não na bancada do dono; o allow EXPLÍCITO
+        # do fonte vence o -D da linha de comando — só o morto SEM VOZ
+        # é que morre).
+        env:
+          RUSTFLAGS: "-D dead_code -D unused_imports"
+        run: |
+          # E201 F2 — OS GRUPOS DE LOG (a porteira em cadeia veste os
+          # ::group:: do runner: cada fase dobrável no papel da run — o
+          # olho do dono abre SÓ a fase que quebrou)
+          bash tests/run-tests.sh 2>&1 | tee porteira.log; rc=${PIPESTATUS[0]}
+          # 1.0-107.1 — o RESUMO TÉCNICO da suíte (canal · contratos · veredito)
+          veredito="$(grep -oE 'VEREDICTO: [A-Z]+' porteira.log | tail -1 | cut -d' ' -f2 || true)"
+          contratos="$(grep -oE 'CONTRATOS: [0-9]+' porteira.log | tail -1 | grep -oE '[0-9]+' || true)"
+          falhas="$(grep -oE 'falhas: [0-9]+' porteira.log | tail -1 | grep -oE '[0-9]+' || true)"
+          {
+            echo "## Porteira do mensal — contratos da árvore"
+            echo
+            echo "| campo | valor |"
+            echo "|---|---|"
+            echo "| canal | iso-mensal (suíte de contratos do dia 1) |"
+            echo "| contratos | ${contratos:-?} |"
+            echo "| falhas | ${falhas:-?} |"
+            echo "| veredito | ${veredito:-?} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # E201 F2 — A CAUSA RAIZ NA CARA (o vermelho viaja com os
+          # últimos gritos da cadeia: a fase que quebrou e o contrato
+          # que falhou entram no resumo).
+          if [ "$rc" != "0" ]; then
+            {
+              echo
+              echo "### Causa raiz (a cadeia que quebrou)"
+              echo
+              echo '```'
+              grep -E 'FALHOU|✗|NO-GO|BLOQUEADA' porteira.log | tail -n 12 || true
+              echo
+              echo "── porteira.log (últimas 12 linhas):"
+              tail -n 12 porteira.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+      - name: shfmt (informativo — não bloqueia)
+        run: shfmt -d scripts/*.sh .ci/*.sh elite/fragments/*.sh || true
+
+  # ── Build da ISO mensal (o espelho do build.yml, só a versão muda) ──
+  # v163 — a porteira é lei — o build pesado só acorda com o GO (a
+  # lição fail-fast da 1.0-107.1: a era pagava o build inteiro em
+  # paralelo para morrer na porta da release).
+  build:
+    needs: porteira
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        # v2.10.6 — o token NÃO dorme no .git/config: o checkout entra num
+        # container --privileged (pacstrap monta /proc) — credencial
+        # persistida lá era vetor (achado D2 da Rodada 2).
+        with:
+          persist-credentials: false
+
+      - name: Restaurar cache de pacotes (pacman + [elite-local])
+        # v2.1 — os ~2 GB de pacotes baixados a cada run agora persistem.
+        # Chave = hash da lista de pacotes: mudou a lista, cache novo (com
+        # restore-keys para aproveitar o que servir). Os .db NUNCA são
+        # cacheados (lição #17: db velho = mirror skew) — o preflight
+        # re-sincroniza os dbs a cada run como sempre fez.
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache
+          key: elite-pkgs-v1-${{ hashFiles('elite/packages.add', 'elite/packages.remove', 'elite/pacman-repos.build.add', '.ci/build.sh') }}
+          # E32: '.ci/build.sh' na chave — o bump do Brave (pin novo no
+          # PKGBUILD heredoc) TEM de invalidar o cache, senão o cache-hit
+          # devolve o pkg da versão VELHA para sempre.
+          restore-keys: |
+            elite-pkgs-v1-
+
+      # FASE 2 — O CACHE CARGO DA ISO (a chave UNIFICADA da casa): a ISO
+      # recompilava o workspace INTEIRO a cada run — as deps da ISO agora
+      # pagam o compile 1x; a mesma chave da suíte/Canal (cargo-target-*)
+      # herda de quem rodou antes no MESMO Cargo.lock. Os .db do pacman
+      # NUNCA são cacheados (mirror skew, lição #17).
+      - name: Cache do Cargo (target + registry/git — 1.0-107.2 o cache máximo)
+        # 1.0-107.2 — O REGISTRY JUNTO DO TARGET: o CARGO_HOME do container
+        # (.ci/build.sh) faz o registry/git do cargo morarem em
+        # crates/.cargo-home (o repo montado em /work) — a MESMA chave
+        # persiste target E downloads.
+        uses: actions/cache@v4
+        with:
+          path: |
+            crates/target
+            crates/.cargo-home
+          key: cargo-v2-${{ hashFiles('crates/Cargo.lock') }}
+          restore-keys: |
+            cargo-v2-
+            cargo-target-
+
+      - name: Construir ISO (container Arch privilegiado)
+        # v1.5.2: o log da build é EVIDÊNCIA — capturado (tee) e auditado
+        # (log-forensics.sh) no passo seguinte. pipefail: quem quebra a
+        # pipe é o docker, não o tee. Forense validada contra a história:
+        # o log da v1.4 (verde, releaseada) tem 5 classes fatais literais
+        # — este gate as teria barrado ANTES do burn test do dono.
+        # v2.1: .ci-cache/{pacman,elite-local} montados no container —
+        # cache quente = −6 a −12 min por build.
+        # v163 — O MARCADOR DO MÊS: a tag ESTÁVEL do build.yml nasce do
+        # github.ref; o mensal carrega o NOME DO MÊS (iso-mensal-AAAA-MM —
+        # a mesma var ELITE_VERSION que o craft-update compara com a
+        # release viva, computada NO SHELL do runner: nunca expressão
+        # ${{ }} dormindo no argumento do docker).
+        # LIÇÃO DA RUN 41254337648: comentário NUNCA dentro das
+        # continuações '\' do comando — a linha '#' quebra a cadeia e o
+        # docker perde o argumento da imagem.
+        run: |
+          set -o pipefail
+          mkdir -p .ci-cache/pacman .ci-cache/elite-local
+          chmod 777 .ci-cache/pacman .ci-cache/elite-local
+          docker run --rm --privileged \
+            -v "$PWD":/work \
+            -v "$PWD/.ci-cache/pacman":/var/cache/pacman/pkg \
+            -v "$PWD/.ci-cache/elite-local":/var/cache/elite-local \
+            -v /mnt:/mnt \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            -e ELITE_VERSION="iso-mensal-$(date -u +%Y-%m)" \
+            -w /work \
+            archlinux:base-devel \
+            bash .ci/build.sh 2>&1 | tee build-output.log
+
+      - name: Forense do log de build (v1.5.2 — erro silencioso = run vermelha)
+        # Diretriz do dono pós-v1.5: "esses erros não podem passar ou ser
+        # tratados como algo normal". A v1.4 saiu sem cachyos-keyring com
+        # os erros ESCRITOS no log e ninguém varreu. Este gate transforma
+        # padrão fatal conhecido em falha alta — ANTES da prerelease.
+        run: bash scripts/log-forensics.sh build-output.log
+
+      - name: Upload artefato (ISO inteira, sempre)
+        uses: actions/upload-artifact@v4
+        with:
+          name: archcraft-elite-iso
+          path: out/*
+          retention-days: 30
+          compression-level: 0
+
+  # ── v163 — A PRERELEASE DO MÊS (a mídia fresca com o selo ANTES do ar)
+  #     O job roda NO AGENDAMENTO e NO DISPATCH (o dono dispara o mensal
+  #     quando quer — a mídia fresca a pedido, sem esperar o dia 1): o
+  #     build consome o elite-system mais recente do main (a fonte É o
+  #     produto; o mensal sempre leva o código do dia). O selo sha256
+  #     verifica a mídia ANTES de publicar (GATE 1) e o re-download
+  #     confere o blob DEPOIS (GATE 2 — a classe "release truncada" da
+  #     v1.8.0 morreu por contrato). A retenção apaga as mensais além das
+  #     DUAS últimas (a Lei da Release Única Viva das tags segue INTACTA
+  #     no build.yml — o mensal é canal de mídia, não canal estável).
+  mensal:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Baixar artefato da ISO (desta build)
+        uses: actions/download-artifact@v4
+        with:
+          name: archcraft-elite-iso
+          path: out
+
+      - name: GATE 1 — integridade da ISO do mês (o selo do build)
+        run: |
+          cd out
+          ls -lh --si
+          echo "── GATE 1: artifact vs sha256sums.txt (iso + sumas na MESMA caixa)"
+          sha256sum -c sha256sums.txt
+
+      # ── Release: asset único ≤ 2 GiB; senão, partes de 1.9 GB ─────
+      - name: Preparar assets da prerelease (split se > 2 GiB)
+        run: |
+          cd out
+          ISO=$(ls *.iso)
+          SZ=$(stat -c%s "$ISO")
+          LIMIT=2147483648
+          if [ "$SZ" -le "$LIMIT" ]; then
+            echo "ISO única ($SZ bytes ≤ 2GiB) — asset único."
+          else
+            echo "ISO $SZ bytes > 2GiB — dividindo em partes de 1.9GB."
+            split -b 1900M -d "$ISO" "${ISO}.part-"
+            rm -f "$ISO"
+            printf '%s\n' \
+              "# ISO dividida (limite de 2 GiB por arquivo do GitHub)" \
+              "" \
+              "Baixe **todas** as partes \`${ISO}.part-*\` na mesma pasta e junte:" \
+              "" \
+              "    cat ${ISO}.part-* > ${ISO}" \
+              "" \
+              "Confira a integridade: \`sha256sum -c <(grep -E 'part|${ISO}$' sha256sums.txt)\`" \
+              "(sha256sums.txt traz a ISO inteira E as partes)." \
+              > JUNTAR-ISO.md
+            sha256sum -- "${ISO}.part-"* >> sha256sums.txt
+            ls -lh --si
+          fi
+
+      - name: Publicar a prerelease iso-mensal-AAAA-MM (+ retenção de 2)
+        run: |
+          TAG="iso-mensal-$(date -u +%Y-%m)"
+          cd out
+          # a release do mês nasce (ou renasce se o mês re-correr)
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --prerelease --title "ISO mensal ${TAG#iso-mensal-}" \
+            --notes "Build mensal do main (dia 1º, 04:00 UTC — ou a pedido do dono, no dispatch). O canal ESTÁVEL é o das tags v* (releases/latest no build.yml); esta mídia é o mês corrente — a retenção mantém as 2 últimas." \
+            * \
+            || gh release upload "$TAG" * --repo "$GITHUB_REPOSITORY" --clobber
+          echo "── retenção: as DUAS últimas iso-mensal-* ficam, as velhas saem"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' \
+            | grep -E '^iso-mensal-[0-9]{4}-[0-9]{2}$' \
+            | sort -r \
+            | tail -n +3 \
+            | while read -r VELHA; do
+                [ -n "$VELHA" ] || continue
+                echo "── retenção: apagando a release '$VELHA' (a tag sai junto — o mensal é mídia, não história)"
+                gh release delete "$VELHA" --repo "$GITHUB_REPOSITORY" --cleanup-tag=true --yes || true
+              done
+          echo "── releases mensais vivas:"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' | grep iso-mensal || true
+
+      - name: GATE 2 — verificação PÓS-upload (re-download do que o GitHub guardou)
+        run: |
+          cd out
+          TAG="iso-mensal-$(date -u +%Y-%m)"
+          echo "── GATE 2: re-baixando os assets de '$TAG' — o blob do GitHub tem de ser a ISO selada"
+          rm -f JUNTAR-ISO.md
+          mkdir downloaded
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir downloaded --clobber
+          cd downloaded
+          ls -lh --si
+          # a ISO inteira (nome original) só existe como asset no modo
+          # single; no split ela é reconstruída das partes --ignore-missing
+          # verifica O QUE EXISTE: qualquer byte divergente = run vermelha
+          sha256sum -c ../sha256sums.txt --ignore-missing
+
+      # ── 1.0-107.1 — O RESUMO TÉCNICO DO MENSAL ($GITHUB_STEP_SUMMARY) ──
+      - name: Resumo técnico do mensal ($GITHUB_STEP_SUMMARY)
+        run: |
+          TAG="iso-mensal-$(date -u +%Y-%m)"
+          cd out
+          iso_mb=$(( $(stat -c%s archcraft-elite-*.iso 2>/dev/null | head -1 || echo 0) / 1048576 ))
+          selo="$(head -1 sha256sums.txt 2>/dev/null | awk '{print $1}' || true)"
+          {
+            echo "## ISO mensal — $TAG"
+            echo
+            echo "| campo | valor |"
+            echo "|---|---|"
+            echo "| canal | **iso-mensal** (prerelease do mês — mídia fresca) |"
+            echo "| tag | $TAG |"
+            echo "| ISO | ${iso_mb} MiB |"
+            echo "| sha256 (ISO) | \`${selo:0:16}…\` |"
+            echo "| retenção | 2 últimas mensais (as velhas saem) |"
+            echo
+            echo "O selo \`sha256sums.txt\` (asset) é a prova byte a byte da ISO do mês."
+            echo "O canal ESTÁVEL segue sendo o das tags v* no build.yml (releases/latest)."
+          } >> "$GITHUB_STEP_SUMMARY"
