@@ -562,28 +562,6 @@ cp -p /work/elite/airootfs/usr/share/xdg-desktop-portal/labwc-portals.conf \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal-wlr
 cp -p /work/elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal-wlr/config
-# F33 (1.0-153) — O TEMA DO BOOT DA CASA EMBARCA (a saga do GRUB termina:
-# o tema PRÓPRIO de paleta Obsidiana vive em grub-theme/archcraft-elite no
-# repo — os PNGs são auto-contidos (a receita generate-assets.sh e os
-# papéis README são do REPO: documentação versionada, NUNCA do pacote),
-# a FONTE .pf2 NÃO viaja binária: nasce no chão de cada
-# máquina via grub-mkfont (o elite-grub-theme gera e veste o nome real
-# no theme.txt); o pacote instala em /usr/share/grub/themes/ e o hook da
-# transação + o elite-post-upgrade copiam pro /boot que o GRUB lê).
-# v160 — O STAGING FILTRADO (a higiene de entrega: o cp -a de dir
-# INTEIRO de era VAZAVA a receita e os papéis junto — o rig dump
-# fotografou generate-assets.sh + README.txt instalados até no /boot
-# que o GRUB lê; o staging entrega SÓ o que o boot veste: os PNGs da
-# raiz, o theme.txt, os icons/ de classe e o fonts/ VAZIO — os .pf2
-# nascem no chão pelo grub-mkfont do elite-grub-theme)
-mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/fonts
-cp -p /work/grub-theme/archcraft-elite/*.png \
-      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/
-cp -p /work/grub-theme/archcraft-elite/theme.txt \
-      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/theme.txt
-mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/icons
-cp -p /work/grub-theme/archcraft-elite/icons/*.png \
-      /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/icons/
 # v153 (F33) — O MESTRE DO IMV NO PACOTE (a moldura obrigatória da frente
 # 33: a windowRule serverDecoration veste o rc.xml, o CONFIG da casa
 # veste o utilitário — fundo escuro #11111b + a barra de status legível;
@@ -1351,10 +1329,6 @@ ${unames_user}
     # ROTEAMENTO, este conf é o CHOOSER da frente 33)
     MOLDE[portalconf_install]='    install -d "${pkgdir}/usr/local/share/elite/xdg-desktop-portal-wlr"
     install -m644 "${startdir}/files/usr/local/share/elite/xdg-desktop-portal-wlr/config" "${pkgdir}/usr/local/share/elite/xdg-desktop-portal-wlr/config"'$'\n'
-    # F33 (1.0-153) — O TEMA DO GRUB DA CASA NO PACOTE (o /usr/share é a
-    # morada do pacote; o /boot é vestido pelo elite-grub-theme no chão)
-    MOLDE[grubtheme_install]='    install -d "${pkgdir}/usr/share/grub/themes/archcraft-elite"
-    cp -a "${startdir}/files/usr/share/grub/themes/archcraft-elite/." "${pkgdir}/usr/share/grub/themes/archcraft-elite/"'$'\n'
     # F33 (1.0-153) — O MESTRE DO IMV (o par moldura+config da frente 33)
     MOLDE[imv_install]='    install -d "${pkgdir}/usr/local/share/elite/imv"
     install -m644 "${startdir}/files/usr/local/share/elite/imv/config" "${pkgdir}/usr/local/share/elite/imv/config"'$'\n'
@@ -4763,7 +4737,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@grubtheme_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

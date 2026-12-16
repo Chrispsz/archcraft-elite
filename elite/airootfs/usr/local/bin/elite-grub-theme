@@ -1,392 +1,257 @@
-#!/bin/sh
+#!/bin/bash
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · elite-grub-theme — O TEMA DO BOOT DA CASA (F33 · 1.0-153
-# → v160 A GESTÃO DE TEMAS)
+# Archcraft ELITE · elite-grub-theme (v153 → v162) — O RESTAURADOR DO BOOT
 # ═══════════════════════════════════════════════════════════════════════════
-# O boot veste a paleta Obsidiana da casa: o tema archcraft-elite (morada
-# do pacote: /usr/share/grub/themes/archcraft-elite/) é COPIADO para o
-# /boot/grub/themes/ que o GRUB lê, a FONTE legível .pf2 nasce NO chão
-# via grub-mkfont (a família da casa de primeira, a escada DejaVu/Noto
-# atrás, o unicode.pf2 do próprio grub de queda), o /etc/default/grub
-# ganha os tokens GRUB_THEME + GRUB_GFXMODE e o grub-mkconfig SÓ corre
-# quando algo mudou (a lei E130: nunca o rebuild fantasma).
+# v162 — O TEMA 9-SLICE DA CASA SAI DO BOOT (a ordem do dono sobre a
+# evidência do dump-profundo-v161: o /usr/share/grub/themes/ só tinha o
+# archcraft-elite customizado e o starfield do grub — o dono pediu a
+# REMOÇÃO do tema 9-slice e a restauração do TEMA ORIGINAL do pacote
+# archcraft-grub-theme QUANDO ele estiver presente nos arquivos do
+# pacote, ou o GRUB PADRÃO LIMPO E LEGÍVEL (GRUB_THEME desativado) no
+# resto). Este bin de era instalava o tema da casa (cópia pro /boot,
+# geração de fonte e imposição da linha de era) — hoje ele RESTAURA:
 #
-# v160 — OS VERBOS DE GESTÃO: --list enumera o guarda-roupa
-# (/boot/grub/themes/*/theme.txt — o vestido marcado), --set <tema>
-# veste o GRUB_THEME no /etc/default/grub (a gramática de sempre do
-# token; o mkconfig SÓ quando mudou — a lei E130) e --check pericia a
-# saúde (o alvo vive? o stamp da casa casa com o pacote? as fontes do
-# chão?) — o exit code é o veredito. SEM argumentos, o trajeto de
-# sempre: a instalação/sincronização que a dose e o hook convocam.
-# A cópia veste o FILTRO DEFENSIVO v160: os *.sh (a receita) e os
-# README da raiz do tema NUNCA sobem pro /boot — o cp -a de dir
-# inteiro de era os carregava junto (o vazamento fotografado no rig
-# dump: a receita e os papéis instalados como tema de boot).
+#   1. O CASTELO 9-SLICE SAI: /boot/grub/themes/archcraft-elite e
+#      /usr/share/grub/themes/archcraft-elite saem do chão (o tema
+#      customizado de era não viaja mais no pacote);
+#   2. O TEMA ORIGINAL DO CRIADOR VOLTA: se o pacote
+#      archcraft-grub-theme está instalado e entrega o theme.txt dele
+#      (o pacman -Ql nomeia o caminho), a linha GRUB_THEME aponta pra
+#      ELE — reinstalando/sincronizando o pacote quando o diretório
+#      tiver sido removido do chão (o cenário da bancada);
+#   3. O PADRÃO LIMPO NO RESTO: sem o pacote e sem o theme.txt
+#      original, a linha GRUB_THEME é COMENTADA — o GRUB padrão,
+#      limpo e legível, sem moldura nenhuma;
+#   4. O GFXMODE AUTO DO GOP segue (v159 — a saída nativa do firmware);
+#   5. O grub.cfg SÓ é regerado quando algo MUDOU (a lei E130 de
+#      sempre) — o verbo é idempotente de ponta a ponta.
 #
-# QUEM CONVOCA: o hook elite-post-transaction.hook (a dose que instala
-# ou atualiza o pacote) e o elite-post-upgrade (a migração de sempre);
-# o elite-install-stage veste o MESMO desenho no alvo da instalação.
-#
-# A LEI DO JUIZ: sem /boot/grub/grub.cfg no chão (o rig sem GRUB, o
-# contêiner, o live de fábrica) o script é SAÍDA 0 HONESTA — o tema é
-# promessa de BOOT, nunca de sessão.
+# Verbos: (default) restaura · --list lista os temas e o alvo ·
+# --check narra o estado · --set <theme.txt> aponta manualmente.
+# ═══════════════════════════════════════════════════════════════════════════
 set -u
 
-PACOTE_TEMA=/usr/share/grub/themes/archcraft-elite
-BOOT_TEMA=/boot/grub/themes/archcraft-elite
 GRUB_DEFAULT=/etc/default/grub
+BOOT_THEMES=/boot/grub/themes
+SHARE_THEMES=/usr/share/grub/themes
+PACOTE_TEMA=archcraft-grub-theme
 
-say() { printf 'elite-grub-theme: %s\n' "$1"; }
+# ── o papel da casa (append-only com teto — a lei E36) ────────────────────
+GLOG="${XDG_CACHE_HOME:-/root/.cache}/elite/grub.log"
+glog() {
+    mkdir -p "${GLOG%/*}" 2>/dev/null || true
+    if [ -f "$GLOG" ] && [ "$(wc -c <"$GLOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
+        tail -c 131072 "$GLOG" > "$GLOG.tmp" 2>/dev/null && mv -f "$GLOG.tmp" "$GLOG" || true
+    fi
+    printf '[%s] %s\n' "$(date '+%F %T')" "$*" >>"$GLOG" 2>/dev/null || true
+    return 0
+}
 
-# ── A FONTE LEGÍVEL: o .pf2 NASCE NO CHÃO (F33) ────────────────────────────
-#      O grub-mkfont gera o pf2 a partir do TTF da escada da casa; o NOME
-#      de família REAL (a seção NAME do formato PFF2: "Família Estilo
-#      Tamanho") REESCREVE as linhas "font" do theme.txt VIVO — o papel
-#      nunca carrega um nome que o seu pf2 não tem. Sem grub-mkfont: o
-#      unicode.pf2 do próprio pacote do grub veste (a escada nunca fica
-#      sem degrau). Sem python3: o theme.txt segue com o nome de fábrica
-#      e o GRUB veste a fonte default dele (a queda honesta).
-gera_fonte() { # gera_fonte <dir-do-tema> <tamanho>
-    _gf_dir="$1"
-    _gf_tam="$2"
-    [ -d "$_gf_dir" ] || return 1
-    mkdir -p "$_gf_dir/fonts" 2>/dev/null || return 1
-    _gf_alvo="$_gf_dir/fonts/Elite-$_gf_tam.pf2"
-    # o pf2 JÁ VIVE e ÍNTEGRO (a re-geração por dose seria o rebuild
-    # fantasma): só gera quando falta
-    if [ -s "$_gf_alvo" ]; then
+# o chão do grub existe? (o rig sem /boot/grub ou sem /etc/default/grub é
+# porta honesta: saída 0 calada, nada de inventar boot alheio)
+chao_vivo() {
+    [ -d "$BOOT_THEMES" ] || return 1
+    [ -f "$GRUB_DEFAULT" ] || return 1
+    return 0
+}
+
+# ── O TEMA ORIGINAL DO PACOTE DO CRIADOR ───────────────────────────────────
+# o pacman -Ql nomeia o theme.txt que o pacote ENTREGA; os fallbacks de
+# disco cobrem o pacote de era com o chão já vestido (sem chamar o
+# pacman na frente de nada).
+tema_original() {
+    _to_caminho=""
+    if command -v pacman >/dev/null 2>&1; then
+        _to_caminho="$(pacman -Ql "$PACOTE_TEMA" 2>/dev/null \
+            | awk '$2 ~ /\/theme\.txt$/ { print $2; exit }')"
+    fi
+    if [ -z "$_to_caminho" ]; then
+        for _to_cand in "$BOOT_THEMES/archcraft/theme.txt" "$SHARE_THEMES/archcraft/theme.txt"; do
+            if [ -f "$_to_cand" ]; then
+                _to_caminho="$_to_cand"
+                break
+            fi
+        done
+    fi
+    printf '%s' "$_to_caminho"
+    unset _to_caminho _to_cand
+}
+
+# A RESSINCRONIZAÇÃO (o cenário da bancada v161: o pacote INSTALADO com
+# o diretório do tema REMOVIDO do chão — o pacman -Ql nomeia o caminho,
+# o arquivo não existe, a dose devolve o original do pacote)
+ressincroniza() {
+    command -v pacman >/dev/null 2>&1 || return 1
+    pacman -Qq "$PACOTE_TEMA" >/dev/null 2>&1 || return 1
+    if pacman -S --needed --noconfirm "$PACOTE_TEMA" >/dev/null 2>&1; then
+        glog "restaurador: o pacote $PACOTE_TEMA ressincronizado (o diretório do tema tinha sido removido do chão)"
         return 0
     fi
-    if command -v grub-mkfont >/dev/null 2>&1; then
-        _gf_ttf=""
-        for _gf_cand in \
-            /usr/share/fonts/*/JetBrainsMonoNF-Regular.ttf \
-            /usr/share/fonts/*/*/JetBrainsMonoNF-Regular.ttf \
-            /usr/share/fonts/*/JetBrainsMonoNerdFont-Regular.ttf \
-            /usr/share/fonts/*/*/JetBrainsMonoNerdFont-Regular.ttf \
-            /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
-            /usr/share/fonts/*/DejaVuSans.ttf \
-            /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf \
-            /usr/share/fonts/*/NotoSans-Regular.ttf; do
-            [ -r "$_gf_cand" ] && _gf_ttf="$_gf_cand" && break
-        done
-        unset _gf_cand
-        # o primeiro *.ttf do chão quando a escada inteira falhou
-        if [ -z "$_gf_ttf" ]; then
-            _gf_ttf="$(find /usr/share/fonts -type f -name '*.ttf' 2>/dev/null | head -1)"
-        fi
-        if [ -n "$_gf_ttf" ] \
-            && grub-mkfont -o "$_gf_alvo" --size="$_gf_tam" --width=normal \
-                --height="$_gf_tam" "$_gf_ttf" >/dev/null 2>&1 \
-            && [ -s "$_gf_alvo" ]; then
-            unset _gf_dir _gf_tam _gf_ttf
-            return 0
-        fi
-    fi
-    # A QUEDA: o unicode.pf2 do próprio grub (o pacote sempre o traz)
-    if [ -s /usr/share/grub/unicode.pf2 ]; then
-        cp -p /usr/share/grub/unicode.pf2 "$_gf_alvo" 2>/dev/null \
-            && [ -s "$_gf_alvo" ] \
-            && unset _gf_dir _gf_tam && return 0
-    fi
-    unset _gf_dir _gf_tam _gf_ttf
+    glog "restaurador: a ressincronização do $PACOTE_TEMA recusada (sem rede/repo? — o GRUB padrão limpo veste)"
     return 1
 }
 
-# O NOME DE FAMÍLIA REAL do pf2 (a seção NAME do formato PFF2: tag(4) +
-# comprimento(4, big endian) + valor — o caminhar de seções em dd/od
-# PURO, a lei da casa é ZERO python embutido: o gate do Calamares morreu
-# e o heredoc dele não volta) — o stdout veste o nome ou o silêncio
-nome_da_fonte() { # nome_da_fonte <pf2> -> stdout
-    _nd_f="$1"
-    [ -r "$_nd_f" ] || return 1
-    # o PFF2: magic(4) + as seções TLV em sequência
-    [ "$(dd if="$_nd_f" bs=4 count=1 2>/dev/null)" = "PFF2" ] || return 1
-    _nd_off=4
-    _nd_guard=0
-    while [ "$_nd_guard" -lt 64 ]; do
-        _nd_guard=$((_nd_guard + 1))
-        _nd_tag="$(dd if="$_nd_f" bs=1 skip="$_nd_off" count=4 2>/dev/null)"
-        [ -n "$_nd_tag" ] || return 1
-        _nd_len="$(dd if="$_nd_f" bs=1 skip=$((_nd_off + 4)) count=4 2>/dev/null \
-            | od -A n -t u1 | awk '{print $1*16777216 + $2*65536 + $3*256 + $4}')"
-        case "$_nd_len" in ''|*[!0-9]*) return 1 ;; esac
-        if [ "$_nd_tag" = "NAME" ] && [ "$_nd_len" -gt 0 ] && [ "$_nd_len" -lt 200 ]; then
-            dd if="$_nd_f" bs=1 skip=$((_nd_off + 8)) count="$_nd_len" 2>/dev/null \
-                | tr -d '\000'
-            return 0
+# ── A LINHA GRUB_THEME ─────────────────────────────────────────────────────
+# vestir: a linha viva aponta pro alvo (sed na linha existente ou nasce)
+veste_linha() { # veste_linha <alvo>
+    if grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
+        sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$1\"|" "$GRUB_DEFAULT"
+    else
+        printf '\nGRUB_THEME="%s"\n' "$1" >>"$GRUB_DEFAULT"
+    fi
+}
+
+# comentar: a linha viva morre COMENTADA (o padrão limpo veste); a
+# comentada segue comentada (idempotente)
+comenta_linha() {
+    sed -i 's|^GRUB_THEME=|#GRUB_THEME=|' "$GRUB_DEFAULT" 2>/dev/null || true
+}
+
+# ── O VERBO PRINCIPAL: A RESTAURAÇÃO ───────────────────────────────────────
+verbo_restaura() {
+    chao_vivo || return 0
+    _r_mudou=0
+
+    # (1) O CASTELO 9-SLICE SAI DO CHÃO (o /boot e o /usr/share de era)
+    for _r_castelo in "$BOOT_THEMES/archcraft-elite" "$SHARE_THEMES/archcraft-elite"; do
+        if [ -e "$_r_castelo" ]; then
+            rm -rf "$_r_castelo" 2>/dev/null || true
+            _r_mudou=1
+            glog "restaurador: o tema 9-slice archcraft-elite SAIU de $_r_castelo (a ordem do dono — o tema customizado de era morre)"
+            echo "restaurador: o tema 9-slice archcraft-elite saiu de $_r_castelo"
         fi
-        _nd_off=$((_nd_off + 8 + _nd_len))
-        # o teto honesto (um pf2 da casa é < 1 MiB — o caminhar não vira loop)
-        [ "$_nd_off" -lt 1048576 ] || return 1
     done
-    return 1
-    unset _nd_f _nd_off _nd_guard _nd_tag _nd_len
-}
 
-# as linhas "font" do theme.txt vestem o NOME REAL (o mesmo casal de
-# sempre: o papel nunca carrega um nome que o pf2 não tem)
-veste_nome_no_papel() { # veste_nome_no_papel <dir-do-tema>
-    _vp_dir="$1"
-    _vp_p12="$(nome_da_fonte "$_vp_dir/fonts/Elite-12.pf2" 2>/dev/null || true)"
-    _vp_p16="$(nome_da_fonte "$_vp_dir/fonts/Elite-16.pf2" 2>/dev/null || true)"
-    _vp_p20="$(nome_da_fonte "$_vp_dir/fonts/Elite-20.pf2" 2>/dev/null || true)"
-    _vp_p24="$(nome_da_fonte "$_vp_dir/fonts/Elite-24.pf2" 2>/dev/null || true)"
-    if [ -f "$_vp_dir/theme.txt" ]; then
-        [ -n "$_vp_p12" ] && sed -i "s|font = \"Elite 12\"|font = \"$_vp_p12\"|g; s|terminal-font: \"Elite 12\"|terminal-font: \"$_vp_p12\"|" "$_vp_dir/theme.txt" 2>/dev/null || true
-        [ -n "$_vp_p16" ] && sed -i "s|item_font = \"Elite 16\"|item_font = \"$_vp_p16\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
-        [ -n "$_vp_p20" ] && sed -i "s|title-font: \"Elite 20\"|title-font: \"$_vp_p20\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
-        [ -n "$_vp_p24" ] && sed -i "s|title-font: \"Elite 24\"|title-font: \"$_vp_p24\"|g" "$_vp_dir/theme.txt" 2>/dev/null || true
+    # (2) O TEMA ORIGINAL DO CRIADOR — presente nos arquivos do pacote?
+    _r_tema="$(tema_original)"
+    if [ -z "$_r_tema" ] || [ ! -f "$_r_tema" ]; then
+        # o diretório foi removido do chão? o pacote devolve o original
+        if ressincroniza; then
+            _r_tema="$(tema_original)"
+        fi
     fi
-    unset _vp_dir _vp_p12 _vp_p16 _vp_p20
+    if [ -n "$_r_tema" ] && [ -f "$_r_tema" ]; then
+        # o tema do criador em /usr/share veste CÓPIA no /boot (o grub
+        # lê o tema do prefix dele — o caminho de sempre do pacote)
+        case "$_r_tema" in
+            "$BOOT_THEMES"/*) : ;; # já mora no /boot — o alvo é ele
+            *)
+                mkdir -p "$BOOT_THEMES" 2>/dev/null || true
+                if cp -a "${_r_tema%/*}" "$BOOT_THEMES/" 2>/dev/null; then
+                    _r_tema="$BOOT_THEMES/$(basename "${_r_tema%/*}")/theme.txt"
+                fi
+                ;;
+        esac
+        if [ -f "$_r_tema" ] \
+           && ! grep -q "^GRUB_THEME=\"$_r_tema\"$" "$GRUB_DEFAULT" 2>/dev/null; then
+            veste_linha "$_r_tema"
+            _r_mudou=1
+            glog "restaurador: GRUB_THEME aponta o TEMA ORIGINAL do $PACOTE_TEMA ($_r_tema — o boot do criador de volta)"
+            echo "restaurador: GRUB_THEME aponta o tema original do pacote ($_r_tema)"
+        fi
+    else
+        # (3) O PADRÃO LIMPO: sem pacote e sem original, a linha morre
+        # COMENTADA — o GRUB padrão, limpo e legível
+        if grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
+            comenta_linha
+            _r_mudou=1
+            glog "restaurador: GRUB_THEME COMENTADO (sem o pacote do criador — o GRUB padrão limpo e legível veste)"
+            echo "restaurador: GRUB_THEME comentado — o GRUB padrão limpo veste"
+        fi
+    fi
+
+    # (4) O GFXMODE AUTO DO GOP (v159 — a saída nativa do firmware; a
+    # escada x32 de era proibida de voltar)
+    if ! grep -q '^GRUB_GFXMODE="auto"$' "$GRUB_DEFAULT" 2>/dev/null; then
+        if grep -q '^GRUB_GFXMODE=' "$GRUB_DEFAULT" 2>/dev/null; then
+            sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="auto"|' "$GRUB_DEFAULT"
+        else
+            printf '\nGRUB_GFXMODE="auto"\n' >>"$GRUB_DEFAULT"
+        fi
+        _r_mudou=1
+    fi
+
+    # (5) O grub.cfg SÓ quando mudou (a lei E130) e o menu já vive
+    if [ "$_r_mudou" = 1 ] && [ -f /boot/grub/grub.cfg ] \
+       && command -v grub-mkconfig >/dev/null 2>&1; then
+        if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
+            glog "restaurador: /boot/grub/grub.cfg regerado (grub-mkconfig — a lei E130: só quando mudou)"
+            echo "restaurador: grub.cfg regerado"
+        fi
+    fi
+    unset _r_mudou _r_tema _r_castelo
+    return 0
 }
 
-# ── v160 — A GESTÃO DE TEMAS (os verbos): --list enumera o guarda-roupa,
-#      --set <tema> veste, --check pericia — SEM argumentos o trajeto de
-#      sempre (a instalação/sincronização que a dose e o hook convocam)
-
-# o tema VIVO do papel (o valor do GRUB_THEME sem aspas — vazio quando
-# o papel não carrega a linha)
-tema_atual() { # tema_atual -> stdout
-    [ -f "$GRUB_DEFAULT" ] || return 0
-    sed -n 's/^GRUB_THEME=//p' "$GRUB_DEFAULT" 2>/dev/null | tail -1 | tr -d '"'
-}
-
-# o SELO do pacote (a soma que julga a cópia — SEM a stamp E SEM os
-# papelões: a receita *.sh e os README nunca contam no vestuário)
-selo_do_pacote() { # selo_do_pacote -> stdout
-    (cd "$PACOTE_TEMA" && find . -type f ! -name '.elite-stamp' \
-        ! -name '*.sh' ! -name 'README.txt' | sort \
-        | xargs sha256sum 2>/dev/null) | sha256sum | cut -c1-32
-}
-
+# ── O VERBO --list (os temas do chão + o alvo da linha) ────────────────────
 verbo_list() {
-    if [ ! -d /boot/grub/themes ]; then
-        say "não há /boot/grub/themes no chão (o rig sem GRUB — o guarda-roupa é promessa de boot)"
-        exit 0
-    fi
-    _vl_atual="$(tema_atual)"
-    _vl_achou=0
-    for _vl_dir in /boot/grub/themes/*; do
-        [ -f "$_vl_dir/theme.txt" ] || continue
-        _vl_achou=1
-        if [ "$_vl_dir/theme.txt" = "$_vl_atual" ]; then
-            say "$(basename "$_vl_dir") — O VESTIDO ($_vl_dir/theme.txt)"
-        else
-            say "$(basename "$_vl_dir") — solto ($_vl_dir/theme.txt)"
-        fi
+    chao_vivo || { echo "o chão do grub não vive aqui (sem /boot/grub/themes ou /etc/default/grub)"; exit 0; }
+    for _l_t in "$BOOT_THEMES"/*; do
+        [ -f "$_l_t/theme.txt" ] || continue
+        _l_alvo="solto"
+        grep -q "^GRUB_THEME=\"$_l_t/theme.txt\"$" "$GRUB_DEFAULT" 2>/dev/null && _l_alvo="O ALVO"
+        echo "$(basename "$_l_t") — $_l_alvo ($_l_t/theme.txt)"
     done
-    [ "$_vl_achou" = 1 ] || say "nenhum tema com theme.txt em /boot/grub/themes (o guarda-roupa vazio)"
-    unset _vl_atual _vl_achou _vl_dir
-    exit 0
+    _l_linha="$(grep -E '^#?GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null | tail -1)"
+    echo "restaurador: ${_l_linha:-GRUB_THEME ausente — o padrão limpo veste}"
+    unset _l_t _l_alvo _l_linha _l_nome
 }
 
-verbo_set() { # verbo_set <tema>
-    _vs_tema="$1"
-    if [ "$(id -u)" != 0 ]; then
-        say "o --set corre como raiz (quem veste o $GRUB_DEFAULT)"
-        exit 1
-    fi
-    _vs_alvo="/boot/grub/themes/$_vs_tema/theme.txt"
-    if [ ! -f "$_vs_alvo" ]; then
-        say "o tema '$_vs_tema' não vive no chão ($_vs_alvo ausente — o --list enumera o guarda-roupa)"
-        exit 1
-    fi
-    if [ ! -f "$GRUB_DEFAULT" ]; then
-        say "sem $GRUB_DEFAULT no chão — nada a vestir"
-        exit 1
-    fi
-    _vs_mudou=0
-    if grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
-        _vs_atual="$(sed -n 's/^GRUB_THEME=//p' "$GRUB_DEFAULT" | tail -1)"
-        if [ "$_vs_atual" != "\"$_vs_alvo\"" ]; then
-            if sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$_vs_alvo\"|" "$GRUB_DEFAULT" 2>/dev/null; then
-                say "GRUB_THEME veste $_vs_alvo"
-                _vs_mudou=1
-            fi
-        else
-            say "GRUB_THEME já veste $_vs_alvo (o no-op honesto)"
-        fi
-    else
-        if printf '\nGRUB_THEME="%s"\n' "$_vs_alvo" >>"$GRUB_DEFAULT" 2>/dev/null; then
-            say "GRUB_THEME NASCE no $GRUB_DEFAULT ($_vs_alvo)"
-            _vs_mudou=1
-        fi
-    fi
-    # o mkconfig SÓ quando mudou (a lei E130) e o menu já vive
-    if [ "$_vs_mudou" = 1 ] && [ -f /boot/grub/grub.cfg ] \
-        && command -v grub-mkconfig >/dev/null 2>&1; then
-        if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
-            say "grub-mkconfig regenerou o menu (o tema veste o PRÓXIMO boot)"
-        else
-            say "grub-mkconfig FALHOU (a próxima dose repete o gesto)"
-        fi
-    fi
-    unset _vs_tema _vs_alvo _vs_atual _vs_mudou
-    exit 0
-}
-
+# ── O VERBO --check (o estado nomeado) ─────────────────────────────────────
 verbo_check() {
-    _vc_doente=0
-    _vc_atual="$(tema_atual)"
-    if [ -z "$_vc_atual" ]; then
-        say "check: SEM GRUB_THEME no $GRUB_DEFAULT (nenhum tema vestido)"
-        _vc_doente=1
-    elif [ ! -f "$_vc_atual" ]; then
-        say "check: o GRUB_THEME aponta tema AUSENTE ($_vc_atual — o fóssil de um tema que saiu)"
-        _vc_doente=1
+    chao_vivo || { echo "o chão do grub não vive aqui"; exit 0; }
+    _c_tema="$(tema_original)"
+    if [ -n "$_c_tema" ] && [ -f "$_c_tema" ]; then
+        echo "check: o tema ORIGINAL do $PACOTE_TEMA vive em $_c_tema"
+    elif pacman -Qq "$PACOTE_TEMA" >/dev/null 2>&1; then
+        echo "check: o $PACOTE_TEMA instalado SEM o theme.txt no chão (a restauração ressincroniza)"
     else
-        say "check: GRUB_THEME → $_vc_atual (o alvo vive)"
+        echo "check: SEM o $PACOTE_TEMA — o GRUB padrão limpo é o boot da casa"
     fi
-    # o stamp e as fontes são a saúde DO TEMA DA CASA (o tema de outro
-    # dono é território dele — intocável, apenas vestido)
-    if [ "$_vc_atual" = "$BOOT_TEMA/theme.txt" ]; then
-        if [ -d "$PACOTE_TEMA" ]; then
-            _vc_selo="$(selo_do_pacote)"
-            _vc_tem="$(cat "$BOOT_TEMA/.elite-stamp" 2>/dev/null || echo ausente)"
-            if [ "$_vc_selo" != "$_vc_tem" ]; then
-                say "check: o tema do boot está VELHO (stamp $_vc_tem ≠ pacote $_vc_selo — a próxima dose sincroniza)"
-                _vc_doente=1
-            else
-                say "check: o stamp casa com o pacote (o /boot veste a última dose)"
-            fi
-        else
-            say "check: o pacote do tema está ausente ($PACOTE_TEMA — o stamp é promessa)"
-            _vc_doente=1
-        fi
-        _vc_faltam=""
-        for _vc_tam in 12 16 24; do
-            [ -s "$BOOT_TEMA/fonts/Elite-$_vc_tam.pf2" ] || _vc_faltam="$_vc_faltam $_vc_tam"
-        done
-        if [ -n "$_vc_faltam" ]; then
-            say "check: as fontes .pf2 do chão faltam (tamanhos:$_vc_faltam — a próxima dose gera)"
-            _vc_doente=1
-        else
-            say "check: as fontes .pf2 12/16/24 vivem no chão do boot"
-        fi
-    fi
-    if [ "$_vc_doente" = 0 ]; then
-        say "check: SAÚDE (o tema do boot está inteiro)"
-        exit 0
-    fi
-    say "check: o tema pede a próxima dose (a saúde está no exit code)"
-    exit 1
+    [ -d "$BOOT_THEMES/archcraft-elite" ] || [ -d "$SHARE_THEMES/archcraft-elite" ] \
+        && echo "check: o 9-slice archcraft-elite AINDA vive no chão (a restauração ceifa)" \
+        || echo "check: o 9-slice archcraft-elite saiu do chão (v162)"
+    grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null \
+        && echo "check: GRUB_THEME vivo — $(grep '^GRUB_THEME=' "$GRUB_DEFAULT" | tail -1)" \
+        || echo "check: GRUB_THEME comentado/ausente — o padrão limpo veste"
+    unset _c_tema
 }
 
-# a PORTARIA DOS VERBOS (sem argumento, o APPLY de sempre segue)
-case "${1:-}" in
-    --list)  verbo_list ;;
+# ── O VERBO --set <theme.txt> (a mão do dono aponta o tema que ele quer) ───
+verbo_set() {
+    chao_vivo || return 0
+    _s_alvo="${1:-}"
+    if [ -z "$_s_alvo" ] || [ ! -f "$_s_alvo" ]; then
+        echo "uso: elite-grub-theme --set <caminho/theme.txt>" >&2
+        return 1
+    fi
+    veste_linha "$_s_alvo"
+    glog "restaurador: GRUB_THEME apontado À MÃO pra $_s_alvo (o verbo --set do dono)"
+    if [ -f /boot/grub/grub.cfg ] && command -v grub-mkconfig >/dev/null 2>&1; then
+        grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || true
+    fi
+    unset _s_alvo
+    return 0
+}
+
+case "${1:-restaura}" in
+    restaura|"") verbo_restaura ;;
+    --list)      verbo_list ;;
+    --check)     verbo_check ;;
     --set)
-        if [ -n "${2:-}" ]; then verbo_set "$2"; fi
-        say "o --set pede um tema (o --list enumera o guarda-roupa)"
-        exit 1
-        ;;
-    --check) verbo_check ;;
-    --*)
-        say "verbo desconhecido: $1 (os verbos da casa: --list · --set <tema> · --check)"
-        exit 1
-        ;;
+        if [ -n "${2:-}" ]; then verbo_set "$2"; fi ;;
+    -h|--help|uso)
+        printf '%s\n' \
+            'uso: elite-grub-theme [restaura|--list|--check|--set <theme.txt>]' \
+            '' \
+            '  restaura  O PADRÃO LIMPO: o 9-slice archcraft-elite sai do' \
+            '            chão, o tema ORIGINAL do archcraft-grub-theme' \
+            '            volta quando o pacote o entrega (ressincronizando' \
+            '            quando o diretório foi removido) e o GRUB padrão' \
+            '            limpo veste no resto (v162)' \
+            '  --list    os temas do /boot + o alvo da linha' \
+            '  --check   o estado nomeado (original, 9-slice, linha)' \
+            '  --set     a mão do dono aponta o theme.txt que ele quer'
+        exit 0 ;;
+    *) verbo_restaura ;;
 esac
-
-# ── O APPLY (a única porta: copia, gera a fonte, veste os tokens, o  ───────
-#      mkconfig SÓ quando mudou — a lei E130)
-_grub_mudou=0
-
-# 1. o tema do pacote tem de morar no chão
-[ -d "$PACOTE_TEMA" ] || { say "tema ausente no pacote ($PACOTE_TEMA) — nada a vestir"; exit 0; }
-
-# 2. sem GRUB vivo no chão, o tema é promessa (a saída 0 honesta)
-if [ ! -e /boot/grub ] && [ ! -f "$GRUB_DEFAULT" ]; then
-    say "sem /boot/grub e sem /etc/default/grub — o rig não tem GRUB (a saída 0 honesta)"
-    exit 0
-fi
-
-# 3. A CÓPIA para o /boot que o GRUB lê (a stamp é o juiz: a soma do
-#    pacote colada no chão do boot — a cópia SÓ corre quando difere).
-#    v160 — O FILTRO DEFENSIVO: a cópia NUNCA confia no pacote — a
-#    receita (*.sh) e os README morrem NA PORTA (o cp -a de dir
-#    inteiro de era os carregava até o /boot que o GRUB lê — o
-#    vazamento do rig dump); o fonts/ e os icons/ sobem de sempre (os
-#    .pf2 são filhos do chão de cada máquina)
-if [ -d /boot/grub ]; then
-    _eg_selo="$(selo_do_pacote)"
-    _eg_tem="$(cat "$BOOT_TEMA/.elite-stamp" 2>/dev/null || echo ausente)"
-    if [ "$_eg_selo" != "$_eg_tem" ] || [ ! -d "$BOOT_TEMA" ]; then
-        mkdir -p /boot/grub/themes 2>/dev/null || true
-        if cp -a "$PACOTE_TEMA" /boot/grub/themes/ 2>/dev/null \
-            && rm -f "$BOOT_TEMA/generate-assets.sh" "$BOOT_TEMA/README.txt" \
-                   "$BOOT_TEMA/fonts/README.txt" 2>/dev/null \
-            && printf '%s' "$_eg_selo" >"$BOOT_TEMA/.elite-stamp" 2>/dev/null; then
-            say "tema copiado para $BOOT_TEMA (selo $_eg_selo — sem receita e sem papel: o filtro v160)"
-            _grub_mudou=1
-        else
-            say "a cópia para o /boot falhou (a próxima dose repete o gesto)"
-        fi
-    fi
-    unset _eg_selo _eg_tem
-fi
-
-# 4. AS FONTES no /boot (o endereço que o GRUB LÊ — o /usr/share é o
-#    território do pacman e segue PRISTINO: os .pf2 são filhos do chão
-#    de cada máquina, nascem no /boot e morrem com ele)
-if [ -d "$BOOT_TEMA" ]; then
-    _eg_faltou=0
-    for _eg_tam in 12 16 24; do
-        gera_fonte "$BOOT_TEMA" "$_eg_tam" || _eg_faltou=1
-    done
-    veste_nome_no_papel "$BOOT_TEMA"
-    [ "$_eg_faltou" = 0 ] && say "fontes .pf2 legíveis em $BOOT_TEMA (a família do chão desta máquina)"
-    unset _eg_faltou _eg_tam
-fi
-
-# 5. OS TOKENS do /etc/default/grub (GRUB_THEME aponta pro /boot de sempre;
-#    o GFXMODE da casa: 1080p32 com o auto de queda)
-if [ -f "$GRUB_DEFAULT" ]; then
-    if grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
-        _eg_atual="$(sed -n 's/^GRUB_THEME=//p' "$GRUB_DEFAULT" | tail -1)"
-        if [ "$_eg_atual" != "\"$BOOT_TEMA/theme.txt\"" ]; then
-            sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$BOOT_TEMA/theme.txt\"|" "$GRUB_DEFAULT" 2>/dev/null \
-                && say "GRUB_THEME veste o tema da casa ($BOOT_TEMA/theme.txt)" \
-                && _grub_mudou=1
-        fi
-    else
-        printf '\n# F33 (1.0-153) — o tema do boot da casa (a paleta Obsidiana no GRUB)\nGRUB_THEME="%s"\n' \
-            "$BOOT_TEMA/theme.txt" >>"$GRUB_DEFAULT" 2>/dev/null \
-            && say "GRUB_THEME NASCE no /etc/default/grub ($BOOT_TEMA/theme.txt)" \
-            && _grub_mudou=1
-    fi
-    if grep -q '^GRUB_GFXMODE=' "$GRUB_DEFAULT" 2>/dev/null; then
-        _eg_gfx="$(sed -n 's/^GRUB_GFXMODE=//p' "$GRUB_DEFAULT" | tail -1)"
-        # v159 — O AUTO DO GOP: os modos RÍGIDOS com sufixo de profundidade
-        # (x32) falhavam no UEFI GOP de firmwares modernos (o GRUB não casa
-        # NENHUM degrau e derruba o menu para 1024x768 — a bancada provou);
-        # o auto pede a MODA NATIVA do painel ao firmware (o keep do payload
-        # segue: o console do kernel herda a resolução do menu)
-        if [ "$_eg_gfx" != '"auto"' ]; then
-            sed -i 's|^GRUB_GFXMODE=.*|GRUB_GFXMODE="auto"|' "$GRUB_DEFAULT" 2>/dev/null \
-                && say "GRUB_GFXMODE veste auto (a moda nativa do GOP do painel — os degraus rígidos x32 que derrubavam o menu para 1024x768 morrem)" \
-                && _grub_mudou=1
-        fi
-    else
-        printf 'GRUB_GFXMODE="auto"\n' >>"$GRUB_DEFAULT" 2>/dev/null \
-            && say "GRUB_GFXMODE NASCE (auto — a moda nativa do GOP)" \
-            && _grub_mudou=1
-    fi
-    unset _eg_atual _eg_gfx
-fi
-
-# 6. O MKCONFIG SÓ QUANDO MUDOU (a lei E130 de sempre) e o menu JÁ VIVE
-if [ "$_grub_mudou" = 1 ] && [ -f /boot/grub/grub.cfg ]; then
-    if command -v grub-mkconfig >/dev/null 2>&1; then
-        if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
-            say "grub-mkconfig regenerou o menu (o tema veste o PRÓXIMO boot)"
-        else
-            say "grub-mkconfig FALHOU (a próxima dose repete o gesto)"
-        fi
-    else
-        say "grub-mkconfig ausente no chão (a próxima dose repete o gesto)"
-    fi
-elif [ "$_grub_mudou" = 1 ]; then
-    say "tokens mudaram sem /boot/grub/grub.cfg no chão — o mkconfig é promessa do alvo de boot (a saída honesta)"
-fi
-exit 0

@@ -1807,16 +1807,19 @@ if [ -f /etc/default/grub ] && grep -q '^GRUB_BACKGROUND=' /etc/default/grub 2>/
     tlog "grub F4: GRUB_BACKGROUND comentado na transação (nenhum wallpaper declarado no boot — o elite-post-upgrade re-roda o mkconfig)"
 fi
 
-# ── 18e. v153/F33 — O TEMA DO BOOT NA TRANSAÇÃO (o hook é o gatilho da ────
-#       dose: quando a transação entrega o pacote com o tema da casa
-#       novo/renovado, o elite-grub-theme veste o trajeto inteiro — a
-#       cópia pro /boot pela stamp, as fontes .pf2 geradas no chão via
-#       grub-mkfont, os tokens GRUB_THEME/GRUB_GFXMODE no /etc/default/
-#       grub e o grub-mkconfig SÓ quando mudou (a lei E130 — a stamp do
-#       tema é o juiz: transação sem mudança de tema é no-op). O script
-#       é a SAÍDA 0 honesta em TODO chão sem GRUB (contêiner, live de
-#       fábrica) — a promessa é de boot, nunca de sessão.
-if [ -x /usr/local/bin/elite-grub-theme ] && [ -d /usr/share/grub/themes/archcraft-elite ]; then
+# ── 18e. v153/F33 → v162 — O BOOT RESTAURADO NA TRANSAÇÃO (o hook é o ────
+#       gatilho da dose: o elite-grub-theme de hoje é o RESTAURADOR —
+#       ceifa o 9-slice archcraft-elite do chão, devolve o TEMA
+#       ORIGINAL do pacote archcraft-grub-theme quando ele o entrega
+#       (ressincronizando quando o diretório foi removido) e COMENTA a
+#       linha GRUB_THEME no resto (o padrão limpo e legível); o
+#       grub-mkconfig SÓ quando mudou (a lei E130). A transação que
+#       RETIRA o tema do pacote v162 precisa do gatilho tanto quanto a
+#       que o renovava de era — por isso ele corre SEMPRE (idempotente:
+#       o chão já restaurado é no-op). O script é a SAÍDA 0 honesta em
+#       TODO chão sem GRUB (contêiner, live de fábrica) — a promessa é
+#       de boot, nunca de sessão.
+if [ -x /usr/local/bin/elite-grub-theme ]; then
     _v153_gt_out="$(/usr/local/bin/elite-grub-theme 2>&1 || true)"
     [ -n "$_v153_gt_out" ] \
         && while IFS= read -r _v153_gt_l; do tlog "$_v153_gt_l"; done <<EOTGT

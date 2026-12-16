@@ -1249,38 +1249,46 @@ file_has "pkexec: o elite-gparted é a PONTE FINA do lançador único (E192 — 
 file_has "greeter: o juízo é POR CONTEÚDO (cmp — o SHA único morreu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cmp -s "$_GREET_SRC" "$_GREET_DST"'
 file_has "greeter: o kde_settings.conf do Bibata viaja no pacote" "$BS" '/usr/local/share/elite/sddm/kde_settings.conf'
 file_has "greeter: a dose entrega o cursor no /etc/sddm.conf.d (preservando o papel do dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/sddm.conf.d/kde_settings.conf'
-# O TEMA GRUB DA CASA (v153/F33 · 1.0-153 — A SAGA TERMINA: o boot veste
-# a PALETA OBISDIANA PRÓPRIA; F4 plantou o AMOLED, F5 matou, F28-c
-# restaurou o de fábrica, F31 apoiou no pacote archcraft-grub-theme —
-# v153 EMBARCA O TEMA NO PRÓPRIO elite-system: grub-theme/archcraft-elite
-# no repo → /usr/share/grub/themes/ pelo pacote; a FONTE .pf2 NÃO viaja
-# binária (nasce via grub-mkfont no chão de cada máquina); o elite-grub-
-# theme copia pro /boot, veste os tokens e o mkconfig SÓ QUANDO MUDOU):
-file_exists "grub v153: o tema da casa NASCE no repo (o theme.txt da paleta Obsidiana — auto-contido)" "grub-theme/archcraft-elite/theme.txt"
-file_exists "grub v153: o papel de parede do tema viaja (a mesa obsidiana com a aurora do acento)" "grub-theme/archcraft-elite/background.png"
-file_exists "grub v153: os ícones de classe do menu viajam (o ladrão gnu-linux do boot)" "grub-theme/archcraft-elite/icons/gnu-linux.png"
-file_exists "grub v153: a RECEITA dos assets versionada (o README do tema — a paleta e a geometria documentadas; os PNGs são a fonte, a casa é ZERO .py)" "grub-theme/archcraft-elite/README.txt"
-file_has "grub v153: o pacote EMBARCA o tema (o molde grubtheme_install veste o /usr/share)" "$BS" 'MOLDE[grubtheme_install]'
-file_has "grub v153: o staging copia o tema do repo pro pacote (o /work/grub-theme é a fonte)" "$BS" '/work/grub-theme/archcraft-elite'
-file_has "grub v156: o depends veste o gravador da casa SEM o tema de fábrica e SEM o cliphist (o archcraft-grub-theme aposentou — o tema viaja EMBARCADO; o historiador de clipboard aposentou com o W-v)" "$BS" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
-file_absent "grub F28: o tema CUSTOMIZADO de ERA da Elite MORREU da árvore (o castelo themes/elite é fóssil — o tema da v153 é o archcraft-elite)" "elite/airootfs/usr/share/grub/themes/elite/theme.txt"
+# O TEMA GRUB → v162: O BOOT LIMPO (a ordem do dono sobre a evidência do
+# dump-profundo-v161: o tema 9-slice archcraft-elite SAI do repo, do
+# pacote e do chão; o TEMA ORIGINAL do pacote archcraft-grub-theme volta
+# quando o pacote o entrega — ressincronizado quando o diretório foi
+# removido — e o GRUB PADRÃO LIMPO E LEGÍVEL veste no resto; a saga F4
+# → F5 → F28-c → F31 → v153 TERMINA no boot sem imposição):
+if [ -d "grub-theme" ]; then
+    t_fail "grub v162: o diretório do tema 9-slice MORREU do repo (a ordem do dono — o archcraft-elite não viaja mais)" "grub-theme/ ainda vive na árvore"
+else
+    t_ok "grub v162: o diretório do tema 9-slice MORREU do repo (o archcraft-elite sai do repo, do pacote e do chão)"
+fi
+file_hasnt "grub v162: o pacote NÃO embarca mais o tema (o molde grubtheme_install morreu)" "$BS" 'MOLDE[grubtheme_install]'
+file_hasnt "grub v162: o staging NÃO copia mais o tema do repo (o /work/grub-theme é história)" "$BS" '/work/grub-theme/archcraft-elite'
+file_has "grub v156: o depends veste o gravador da casa SEM o tema de fábrica e SEM o cliphist (o archcraft-grub-theme aposentou; o historiador de clipboard aposentou com o W-v)" "$BS" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
+file_absent "grub F28: o tema CUSTOMIZADO de ERA da Elite MORREU da árvore (o castelo themes/elite é fóssil)" "elite/airootfs/usr/share/grub/themes/elite/theme.txt"
 file_hasnt "grub F28: o pacote NÃO carrega o theme.txt de era da Elite (o molde grub_install morreu)" "$BS" 'files/usr/share/grub/themes/elite'
 file_has "grub: o GRUB_DISTRIBUTOR da casa (os títulos batizados)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_DISTRIBUTOR="Archcraft ELITE"'
 file_has "grub F28-c: a dose CEIFA o castelo do tema Elite DE ERA dos rigs (os DOIS endereços — o fóssil é da casa agora)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _grub_castelo in /boot/grub/themes/elite /usr/share/grub/themes/elite'
-file_has "grub v153: O INSTALADOR DO TEMA nasce na casa (a cópia pro /boot, a fonte .pf2 do chão, os tokens e o mkconfig — UM binário, o trajeto inteiro)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'grub-mkfont'
-file_has "grub v153: o instalador gera a FONTE LEGÍVEL no chão (a família da casa de primeira, a escada DejaVu/Noto atrás)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'JetBrainsMonoNF-Regular.ttf'
-file_has "grub v153: a queda honesta da fonte (o unicode.pf2 do próprio grub veste quando o mkfont falta)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '/usr/share/grub/unicode.pf2'
-file_has "grub v153: o NOME REAL da família veste o theme.txt (a seção NAME do pf2 — o papel nunca carrega nome que o pf2 não tem)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'nome_da_fonte'
-file_has "grub v153: a cópia pro /boot pela STAMP (a soma do pacote é o juiz — sem mudança não há cópia, a lei E130)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '.elite-stamp'
-file_has "grub v153: o token GRUB_THEME aponta o /boot de sempre (o caminho que o GRUB lê)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'GRUB_THEME'
+file_has "grub v162: O RESTAURADOR nasce na casa (a ceifa do 9-slice, o ORIGINAL do pacote, a linha comentada — UM binário, o trajeto inteiro)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'verbo_restaura()'
+file_has "grub v162: o verbo --list enumera o guarda-roupa do /boot (o vestido marcado)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'verbo_list()'
+file_has "grub v162: o verbo --check pericia o estado (original, 9-slice, linha)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'verbo_check()'
+file_has "grub v162: o verbo --set veste a mão do dono (tema validado antes do papel)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'if [ -n "${2:-}" ]; then verbo_set "$2"; fi'
+file_has "grub v162: o restaurador honra a lei E130 (o grub.cfg SÓ quando mudou)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'grub-mkconfig -o /boot/grub/grub.cfg'
+file_has "grub v162: o restaurador CEIFA o 9-slice dos DOIS endereços (o /boot e o /usr/share de era)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'for _r_castelo in "$BOOT_THEMES/archcraft-elite" "$SHARE_THEMES/archcraft-elite"'
+file_has "grub v162: o restaurador LÊ os arquivos do PACOTE (o pacman -Ql nomeia o theme.txt original do criador)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'pacman -Ql "$PACOTE_TEMA"'
+file_has "grub v162: o restaurador RESSINCRONIZA quando o diretório foi removido do chão (o cenário da bancada v161)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'pacman -S --needed --noconfirm "$PACOTE_TEMA"'
+file_has "grub v162: o restaurador APONTA o tema ORIGINAL do pacote (a linha GRUB_THEME veste o theme.txt do criador)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'veste_linha "$_r_tema"'
+file_has "grub v162: o restaurador COMENTA a linha quando não há original (o GRUB padrão limpo e legível veste)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'comenta_linha()'
+file_has "grub v162: o token GRUB_THEME segue na mão do restaurador (o caminho que o GRUB lê)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'GRUB_THEME'
 file_has "grub v159: o GFXMODE é o AUTO DO GOP (a moda nativa do painel — os degraus rígidos de profundidade que derrubavam o menu para 1024x768 morrem)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'GRUB_GFXMODE="auto"'
 file_hasnt "grub v159: NENHUM modo x32 na escada do GFXMODE (o sufixo de profundidade falha no UEFI GOP de firmware moderno)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'x32,'
 file_hasnt "grub v159: o install-stage também NÃO carrega modo x32 (o auto veste desde a instalação)" "elite/airootfs/usr/local/bin/elite-install-stage" 'x32'
-file_has "grub v153: a dose CONVOCA o instalador do tema (o trajeto inteiro na mão dele)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/local/bin/elite-grub-theme'
-file_has "grub v153: a TRANSAÇÃO veste o tema no hook (o gatilho da dose — o post-transaction o convoca)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '/usr/local/bin/elite-grub-theme'
-file_has "grub v153: o STAGE veste o tema no ALVO da instalação (o calamares copia pro /boot do disco novo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'themes/archcraft-elite'
-file_has "grub v153: o STAGE gera a fonte no CHÃO do alvo (o arch-chroot veste o grub-mkfont)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'arch-chroot "$ROOT" grub-mkfont'
-file_has "grub: o REBUILD automático quando o GRUB vive (a lei E130 de sempre — o menu padrão vale no próximo boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub-mkconfig -o /boot/grub/grub.cfg'
+file_has "grub v162: a dose CONVOCA o restaurador (o trajeto inteiro na mão dele)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/local/bin/elite-grub-theme'
+file_has "grub v162: a dose NARRA a linha de era nas mãos do restaurador (o archcraft-elite/archcraft/elite de era é fóssil)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'themes/(archcraft-elite|archcraft|elite)/'
+file_has "grub v162: a TRANSAÇÃO veste o restaurador no hook (o gatilho da dose — SEMPRE, idempotente)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'if [ -x /usr/local/bin/elite-grub-theme ]; then'
+file_has "grub v162: o STAGE ceifa o castelo 9-slice do ALVO (o boot do disco novo nasce limpo)" "$AIROOTFS/usr/local/bin/elite-install-stage" '"${ROOT}/boot/grub/themes/archcraft-elite" "${ROOT}/usr/share/grub/themes/archcraft-elite"'
+file_has "grub v162: o STAGE comenta a linha de era e veste o ORIGINAL quando o pacote vive no alvo" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME do alvo aponta o TEMA ORIGINAL'
+file_hasnt "grub v162: o STAGE NÃO copia mais o 9-slice pro /boot do alvo (a imposição morreu)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'cp -a "${ROOT}/usr/share/grub/themes/archcraft-elite"'
+file_hasnt "grub v162: o STAGE NÃO gera mais fonte no chão do alvo (o grub-mkfont de era saiu com o tema)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'grub-mkfont'
+file_has "grub: o REBUILD automático quando o GRUB vive (a lei E130 de sempre — o menu restaurado vale no próximo boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub-mkconfig -o /boot/grub/grub.cfg'
 file_hasnt "grub F5: o tune NÃO toca no tema (os tokens de kernel seguem de sempre)" "$AIROOTFS/usr/local/bin/elite-tune" 'GRUB_THEME'
 # O DUMP SISTÊMICO (a ordem do dono: todos os subsistemas no papel curto):
 file_has "dump: o consumo GLOBAL (free -m parseado nos 6 campos)" "crates/craft-dump-rs/src/lib.rs" 'pub fn parse_free_m'
@@ -2660,97 +2668,25 @@ file_has "menu F4: a rede de fósseis do craft-rice ganha a 1.0-122 pré-F4" "$A
 file_has "ssd F4: a rede de fósseis do rc.xml ganha a 1.0-122 pré-F4" "$AIROOTFS/usr/local/bin/craft-rice" '6c8c5c80f53552287c36a80eade2a58bc235e123cfcf162c4e394e4ecf09b1eb'
 file_has "rc.xml F10: a rede de fósseis ganha a 1.0-128 pré-F10 (o SSD forçado de era renova pelo mestre negociado)" "$AIROOTFS/usr/local/bin/craft-rice" 'daf1a8117dd10e2f2a59c2857bfeed28723f3d8d96352aec9aff982b28a6efa3'
 
-# (d) O GRUB VESTE O PAPEL DA CASA (v153/F33 — a lei F4 do AMOLED PURO
-#     MORREU: o tema da casa TEM background.png DE PROPÓSITO — a mesa
-#     obsidiana com a aurora do acento, o MESMO desenho das barras)
-if grep -q 'desktop-image:' "grub-theme/archcraft-elite/theme.txt" 2>/dev/null; then
-    t_ok "grub v153: o theme.txt da casa veste o background.png (a mesa obsidiana — a paleta fala a língua do desktop)"
+# (d) v162 — O GRUB LIMPO (o tema 9-slice MORREU: a ordem do dono sobre
+#     o dump-profundo-v161 — o boot sem imposição: o ORIGINAL do pacote
+#     archcraft-grub-theme quando ele vive no rig, o padrão limpo no
+#     resto; os contratos de era do theme.txt/receita/IHDR saem COM o
+#     tema — a árvore não carrega mais o guarda-roupa)
+if [ -e "grub-theme/archcraft-elite/theme.txt" ]; then
+    t_fail "grub v162: o theme.txt do 9-slice MORREU da árvore (o tema não viaja mais)" "grub-theme/archcraft-elite/theme.txt ainda vive"
 else
-    t_fail "grub v153: o theme.txt da casa perdeu o desktop-image (a aurora do acento não é opcional)" "desktop-image: ausente no theme.txt"
+    t_ok "grub v162: o theme.txt do 9-slice MORREU da árvore (com a receita, os PNGs e os ícones — o guarda-roupa inteiro)"
 fi
-# v160 — A PORTA MORTA CURADA: o `fi` de cima faltava desde a v159 — a
-# zona inteira dos contratos do tema morava no RAMO MORTO do else (os
-# contratos só corriam se o theme.txt PERDESSE o desktop-image: nunca
-# viram a árvore); a porta acorda e a zona v159→v160 corre de verdade
-
-# v159 — O REDESIGN DAS PROPORÇÕES (a bancada: a seleção escuro-sobre-
-# escuro, o cardápio apertado e a barra esticada — tudo vira régua nova)
-file_has "grub v159: o título veste Elite 24 centralizado (o arco do menu respira — top 19% da tela)" "grub-theme/archcraft-elite/theme.txt" 'title-font: "Elite 24"'
-file_has "grub v159: o boot_menu veste a régua nova (left 27%, width 46%, top 26%, height 42%)" "grub-theme/archcraft-elite/theme.txt" 'left = 27%'
-file_has "grub v159: o item escolhido veste BRANCO #ffffff (o escolhido SOBE — o escuro-sobre-escuro de era morre)" "grub-theme/archcraft-elite/theme.txt" 'selected_item_color = "#ffffff"'
-file_has "grub v159: os itens de 36 px com espaçamento 10 (o cardápio respira)" "grub-theme/archcraft-elite/theme.txt" 'item_height = 36'
-file_has "grub v159: a barra de progresso de 8 px SEM contador no papel (a régua de atalhos assume o rodapé)" "grub-theme/archcraft-elite/theme.txt" 'height = 8'
-file_has "grub v159: a régua de atalhos no tom mudo #9399b2 centralizada (o rodapé limpo)" "grub-theme/archcraft-elite/theme.txt" 'color = "#9399b2"'
-file_hasnt "grub v159: o selected_item_color escuro-sobre-escuro é PROIBIDO (o #11111b de era afundava o escolhido)" "grub-theme/archcraft-elite/theme.txt" 'selected_item_color = "#11111b"'
-file_hasnt "grub v159: o contador @TIMEOUT@ é PROIBIDO no papel (o texto vazio é a lei — a barra fala sozinha)" "grub-theme/archcraft-elite/theme.txt" '"@TIMEOUT@"'
-# v159 — A RECEITA VERSIONADA NA LINGUAGEM DA CASA (a promessa da F33
-# cumperta em BASH+GAWK — a primeira tentativa em python foi flagrada
-# pela própria lei da erradicação 1.0-103 e renasceu portátil)
-file_exists "grub v159: a receita generate-assets.sh NASCE no repo (a promessa versionada da F33 — a Fase 0 nomeou a falta)" "grub-theme/archcraft-elite/generate-assets.sh"
-file_has "grub v159: a receita veste o canto arredondado por SDF (o anel uniforme de 1 px nas diagonais)" "grub-theme/archcraft-elite/generate-assets.sh" 'function sdf('
-file_has "grub v160: a receita gera as bordas da seleção pela LEI DA SIMETRIA (a espessura == o canto 6×6 — a emenda de 4 px de era que deixava o c esticar por cima do arco morre)" "grub-theme/archcraft-elite/generate-assets.sh" 'n|s) l=48; a=6;  kind=b; r=0 ;;'
-file_has "grub v159: a paleta da receita é a da casa (#242436 translúcido + o roxo #a855f7)" "grub-theme/archcraft-elite/generate-assets.sh" 'ROXO_R=168;   ROXO_G=85;   ROXO_B=247'
-file_has "grub v159: o PNG nasce de blocos deflate ARMAZENADOS (compressão zero — determinismo total, o mawk do chão não carrega zlib)" "grub-theme/archcraft-elite/generate-assets.sh" 'blocos ARMAZENADOS'
-file_has "grub v159: o adler-32 da receita casa o par B||A big-endian (o selo do zlib)" "grub-theme/archcraft-elite/generate-assets.sh" 'wzb(int(B / 256) % 256); wzb(B % 256); wzb(int(A / 256) % 256); wzb(A % 256)'
-file_hasnt "grub v159: NENHUM .py na receita (a lei da erradicação — o juiz da fase 20 cobra)" "grub-theme/archcraft-elite/generate-assets.sh" 'import'
-file_has "grub v159: as fontes do menu são 12/16/24 (o título 24 é o novo degrau)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'for _eg_tam in 12 16 24; do'
-file_has "grub v159: o vestir do papel conhece o Elite 24 (o nome real do pf2 novo)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'Elite-24.pf2'
-# v160 — A GEOMETRIA SIMÉTRICA MATEMATICAMENTE PROVADA: a porta jura os
-# 9-slices PELA DIMENSÃO REAL DO IHDR (largura no offset 16, altura no
-# 20 — 4 bytes big-endian cada, lidos em OD puro e montados em
-# aritmética de awk; ZERO python na porteira); a LEI é uma só —
-# espessura da borda == tamanho do canto == raio+1, anel de 1 px em tudo
-png_dim() { # png_dim <png> -> "largura altura" (o IHDR em bytes crus)
-    od -An -tu1 -j16 -N8 "$1" 2>/dev/null \
-        | awk '{print $1*16777216 + $2*65536 + $3*256 + $4, $5*16777216 + $6*65536 + $7*256 + $8}'
-}
-_t160="grub-theme/archcraft-elite"
-read -r _v160_snw_l _v160_snw_a <<<"$(png_dim "$_t160/selection_nw.png")"
-read -r _v160_sn_l  _v160_sn_a  <<<"$(png_dim "$_t160/selection_n.png")"
-read -r _v160_sw_l  _v160_sw_a  <<<"$(png_dim "$_t160/selection_w.png")"
-if [ "${_v160_snw_a:-x}" = 6 ]; then t_ok "grub v160: altura(selection_nw) == 6 (o canto da seleção — a lei raio 5 + anel 1)"; else t_fail "grub v160: altura(selection_nw) == 6" "o IHDR lê ${_v160_snw_a:-ausente}"; fi
-if [ "${_v160_sn_a:-x}" = 6 ]; then t_ok "grub v160: altura(selection_n) == 6 (a borda casa a altura do canto — a emenda sem esticão)"; else t_fail "grub v160: altura(selection_n) == 6" "o IHDR lê ${_v160_sn_a:-ausente}"; fi
-if [ "${_v160_snw_l:-x}" = 6 ]; then t_ok "grub v160: largura(selection_nw) == 6 (o canto QUADRADO da família A)"; else t_fail "grub v160: largura(selection_nw) == 6" "o IHDR lê ${_v160_snw_l:-ausente}"; fi
-if [ "${_v160_sw_l:-x}" = 6 ]; then t_ok "grub v160: largura(selection_w) == 6 (a espessura da borda == o tamanho do canto — a LEI)"; else t_fail "grub v160: largura(selection_w) == 6" "o IHDR lê ${_v160_sw_l:-ausente}"; fi
-read -r _v160_pn_l _v160_pn_a <<<"$(png_dim "$_t160/progress_bar_n.png")"
-read -r _v160_pc_l _v160_pc_a <<<"$(png_dim "$_t160/progress_bar_c.png")"
-read -r _v160_ps_l _v160_ps_a <<<"$(png_dim "$_t160/progress_bar_s.png")"
-if [ "${_v160_pn_a:-x}" = 3 ]; then t_ok "grub v160: altura(progress_bar_n) == 3 (o canto da barra — raio 2 + anel 1)"; else t_fail "grub v160: altura(progress_bar_n) == 3" "o IHDR lê ${_v160_pn_a:-ausente}"; fi
-if [ "${_v160_pc_a:-x}" = 2 ]; then t_ok "grub v160: altura(progress_bar_c) == 2 (o miolo da barra)"; else t_fail "grub v160: altura(progress_bar_c) == 2" "o IHDR lê ${_v160_pc_a:-ausente}"; fi
-_v160_pilha=$(( ${_v160_pn_a:-0} + ${_v160_pc_a:-0} + ${_v160_ps_a:-0} ))
-if [ "$_v160_pilha" = 8 ]; then t_ok "grub v160: a PILHA NATIVA da barra == 8 (${_v160_pn_a}+${_v160_pc_a}+${_v160_ps_a} lidos do IHDR — casa o height=8 do theme.txt sem esticão vertical)"; else t_fail "grub v160: a pilha nativa da barra == 8 (3+2+3)" "a soma do IHDR deu $_v160_pilha"; fi
-read -r _v160_mnw_l _v160_mnw_a <<<"$(png_dim "$_t160/menu_box_nw.png")"
-read -r _v160_mn_l  _v160_mn_a  <<<"$(png_dim "$_t160/menu_box_n.png")"
-read -r _v160_mw_l  _v160_mw_a  <<<"$(png_dim "$_t160/menu_box_w.png")"
-if [ "${_v160_mnw_a:-x}" = 6 ] && [ "${_v160_mn_a:-x}" = 6 ] && [ "${_v160_mw_l:-x}" = 6 ]; then
-    t_ok "grub v160: o menu_box veste a MESMA lei (altura(nw)==altura(n)==largura(w)==6 — o fóssil 24×24 de era morreu)"
+if git ls-files --error-unmatch grub-theme/ >/dev/null 2>&1 || [ -d grub-theme ]; then
+    t_fail "grub v162: NENHUM arquivo do tema no índice do git (a árvore limpa de verdade)" "grub-theme/ no índice"
 else
-    t_fail "grub v160: o menu_box veste a MESMA lei (6==6==6)" "o IHDR lê nw_alt=${_v160_mnw_a:-?} n_alt=${_v160_mn_a:-?} w_larg=${_v160_mw_l:-?}"
+    t_ok "grub v162: NENHUM arquivo do tema no índice do git (a remoção é completa — repo, pacote e chão)"
 fi
-file_has "grub v160: a receita declara a FAMÍLIA A inteira (gera_caixa — a lei numa função só)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera_caixa selection'
-file_has "grub v160: o menu_box NASCE da receita (o container de era 24×24 fora da lei entra na família A)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera_caixa menu_box'
-file_has "grub v160: o menu_box veste o anel do TRILHO #585b70 (o CHROME — o container sussurra, a seleção é a única voz alta)" "grub-theme/archcraft-elite/generate-assets.sh" 'gera_caixa menu_box "$VIDRO_R" "$VIDRO_G" "$VIDRO_B" "$TRILHO_R" "$TRILHO_G" "$TRILHO_B" "$ALPHA_VIDRO"'
-file_has "grub v160: a FAMÍLIA B declara a pilha nativa no papel da receita (o c de 32×2 — a soma 3+2+3)" "grub-theme/archcraft-elite/generate-assets.sh" 'c)   l=32; a=2; kind=c ;;'
-file_has "grub v160: a receita gera as 36 fatias (as 27 de era + o menu_box na família)" "grub-theme/archcraft-elite/generate-assets.sh" '36 fatias regeneradas'
-# v160 — A HIGIENE DE ENTREGA (o vazamento de era morre nas TRÊS portas:
-# o staging do pacote filtra, a cópia pro /boot filtra, a dose ceifa os
-# fósseis dos rigs — a receita e os papéis são do REPO, nunca do boot)
-file_hasnt "grub v160: o staging NUNCA copia o dir inteiro do tema pro pacote (o cp -a de era vazava a receita e os papéis)" "$BS" 'cp -a /work/grub-theme/archcraft-elite/.'
-file_has "grub v160: o staging filtra — SÓ os PNGs da raiz sobem (nada implícito de dir inteiro)" "$BS" 'cp -p /work/grub-theme/archcraft-elite/*.png'
-file_has "grub v160: o theme.txt viaja NOMEADO (o papel do tema, único texto que embarca)" "$BS" 'cp -p /work/grub-theme/archcraft-elite/theme.txt'
-file_has "grub v160: o fonts/ do pacote nasce VAZIO no staging (os .pf2 são filhos do chão via grub-mkfont)" "$BS" 'mkdir -p /tmp/elite-src/elite-system/files/usr/share/grub/themes/archcraft-elite/fonts'
-file_has "grub v160: os ícones de classe sobem NOMEADOS (o filtro não é cego — o que o boot veste, viaja)" "$BS" 'cp -p /work/grub-theme/archcraft-elite/icons/*.png'
-file_exists "grub v160: a receita FICA no repo (documentação versionada — nunca instala)" "grub-theme/archcraft-elite/generate-assets.sh"
-file_exists "grub v160: o README do tema FICA no repo (a papelada versionada — nunca instala)" "grub-theme/archcraft-elite/README.txt"
-file_has "grub v160: o selo do pacote FILTRA os papelões (a receita *.sh e os README nunca contam no vestuário)" "$AIROOTFS/usr/local/bin/elite-grub-theme" "! -name '*.sh' ! -name 'README.txt'"
-file_has "grub v160: a cópia pro /boot CEIFA o vazamento NA PORTA (o trio de era morre no caminho — a cópia nunca confia no pacote)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'rm -f "$BOOT_TEMA/generate-assets.sh" "$BOOT_TEMA/README.txt"'
-file_has "grub v160: a dose CEIFA o vazamento dos rigs de era (os três fósseis, com voz e idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _grub_vaza in /boot/grub/themes/archcraft-elite/generate-assets.sh'
-# v160 — A GESTÃO DE TEMAS (os verbos do instalador: --list enumera o
-# guarda-roupa, --set veste, --check pericia — o exit é o veredito)
-file_has "grub v160: o verbo --list enumera o guarda-roupa (o vestido marcado)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '--list)  verbo_list ;;'
-file_has "grub v160: o verbo --set veste o GRUB_THEME (tema validado no /boot antes do papel)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'if [ -n "${2:-}" ]; then verbo_set "$2"; fi'
-file_has "grub v160: o verbo --check pericia a saúde (o exit code é o veredito)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '--check) verbo_check ;;'
-file_has "grub v160: o --set honra a lei E130 (o mkconfig SÓ quando o token mudou de verdade)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'o mkconfig SÓ quando mudou (a lei E130) e o menu já vive'
+file_hasnt "grub v162: o restaurador NÃO gera mais fonte (o grub-mkfont morreu com o tema — o original do pacote traz a fonte dele)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'grub-mkfont'
+file_hasnt "grub v162: o restaurador NÃO carrega mais a stamp de era (a cópia pro /boot do 9-slice morreu)" "$AIROOTFS/usr/local/bin/elite-grub-theme" '.elite-stamp'
+file_hasnt "grub v162: a dose NÃO planta mais a linha GRUB_THEME (o nascimento de era morreu — o restaurador decide)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub v153: GRUB_THEME NASCEU'
+file_has "grub v162: o restaurador respeita o chão sem GRUB (a saída 0 honesta de sempre)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'chao_vivo()'
 if grep -q 'elite/grub/wallpaper.png' "$BS" 2>/dev/null; then
     t_fail "grub F4: o PACOTE não embarca wallpaper no tema (zero binário de boot)" \
         "$(grep -n 'elite/grub/wallpaper.png' "$BS" | head -2)"
@@ -2968,8 +2904,8 @@ file_hasnt "suspend F7: o comentário de era Manager.Suspend(true) MORRE (o verb
 #     menu de fábrica — os gráficos de boot seguem os de sempre)
 file_has "grub v159: o install-stage veste o AUTO do GOP desde a instalação (a moda nativa do painel — zero negociação de modo)" "elite/airootfs/usr/local/bin/elite-install-stage" "'GRUB_GFXMODE=auto'"
 file_hasnt "grub F28: o install-stage NÃO crava mais o tema da Elite (a restauração F28-c veste)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
-file_has "stage F28: o castelo de era da Elite é ceifado do ALVO na instalação" "$AIROOTFS/usr/local/bin/elite-install-stage" 'for _f28_castelo in "${ROOT}/boot/grub/themes/elite"'
-file_has "stage v153: O TEMA DA CASA no alvo (o calamares copia o archcraft-elite pro /boot do disco novo)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'themes/archcraft-elite'
+file_has "stage F28→v162: o castelo de era da Elite E o 9-slice são ceifados do ALVO na instalação" "$AIROOTFS/usr/local/bin/elite-install-stage" 'for _f28_castelo in "${ROOT}/boot/grub/themes/elite"'
+file_has "stage v162: o boot do ALVO nasce LIMPO (a linha de era morre comentada; o original do pacote veste quando existe)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'GRUB_THEME do alvo aponta o TEMA ORIGINAL'
 file_hasnt "build F28: o theme.txt da Elite NÃO viaja mais no pacote (o molde grub_install morreu)" "$BS" 'MOLDE[grub_install]'
 
 # (n) O FIREFOX SSD + O DEBLOAT DO BTOP
@@ -3014,7 +2950,7 @@ file_exists "forma F6: o release 1.0-125.md registra a dose" "docs/releases/1.0-
 file_has "grub F28-c: o comentário fóssil do tema elite MORRE do default/grub (expurgo textual)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite\/theme.txt"'
 file_hasnt "grub F8-morte: o post-upgrade NÃO crava mais o GRUB_THEME da casa (a restauração veste)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'GRUB_THEME="/boot/grub/themes/elite/theme.txt"'
 file_hasnt "grub F8-morte: o post-upgrade NÃO copia mais o unicode.pf2 para castelo nenhum" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/share/grub/unicode.pf2'
-file_has "grub v153: o posup julga a linha de era (archcraft-grub-theme de F31 OU elite de F4 → o tema da casa veste)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '*themes/archcraft/*|*themes/elite/*)'
+file_has "grub v162: o posup NARRA a linha de era (archcraft-elite da v153, archcraft de F31 OU elite de F4 — o restaurador decide o destino)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'themes/(archcraft-elite|archcraft|elite)/'
 file_hasnt "grub F8: o fóssil F5 do post-transaction que COMENTAVA o tema vivo MORRE" "$AIROOTFS/usr/local/bin/elite-post-transaction" 's|^GRUB_THEME=|#GRUB_THEME=|'
 
 # (b) A DOCK RENTE (4px) + A SETA MAUVE VIBRANTE (o vão ~80px da bancada:
@@ -4102,15 +4038,15 @@ file_has "daemon F31: TODO caminho que muda a mesa persiste (define·pulo·apren
 file_has "dock F31: os galpões de ícone de flatpak --user no IconTheme do display" "crates/craft-dock-rs/src/ui.rs" 'add_search_path'
 
 # (h6) F7 — O TEMA GRUB DO CRIADOR + O TEMA GTK4 REAL
-file_has "packages F31→v153: O TEMA DO BOOT É DA CASA (o archcraft-grub-theme aposentou — o elite-system embarca o archcraft-elite; o gpu-screen-recorder do seletor do portal entra)" "elite/packages.add" 'gpu-screen-recorder'
+file_has "packages F31→v162: o boot LIMPO (o archcraft-grub-theme aposentou — nenhum tema de boot viaja; o gpu-screen-recorder do seletor do portal entra)" "elite/packages.add" 'gpu-screen-recorder'
 if grep -q '^archcraft-grub-theme$' elite/packages.add 2>/dev/null; then
     t_fail "packages v153: o tema de fábrica do criador NÃO mora mais na ISO (a casa veste o próprio)" "linha archcraft-grub-theme ainda viva no packages.add"
 else
     t_ok "packages v153: o tema de fábrica do criador APOSENTOU da ISO (o elite-system embarca o tema da casa)"
 fi
-file_has "build F31→v153: o tema GRUB viaja EMBARCADO no elite-system (o pacote da casa o substituiu no depends= — os rigs vivos recebem na MESMA transação; v156: o cliphist aposentou com o W-v)" ".ci/build.sh" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
+file_has "build F31→v162: NENHUM tema GRUB viaja (o depends sem o tema de fábrica do criador; v156: o cliphist aposentou com o W-v; v162: o 9-slice também saiu)" ".ci/build.sh" 'inotify-tools rtkit wl-clipboard power-profiles-daemon)'
 file_has "build F31: o repo [archcraft] no AMBIENTE DE BUILD (o belt/makepkg resolvem o tema)" ".ci/build.sh" '[archcraft]'
-file_has "posup v153: a linha GRUB_THEME NASCE quando o tema da casa vive no disco (a F31 apoiava no scriptlet de pacote morto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub v153: GRUB_THEME NASCEU'
+file_has "posup v162: a dose regera o menu restaurado (o mkconfig da lei E130 — o original do criador ou o padrão limpo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'grub v162: grub-mkconfig rodou'
 file_has "gtk F31: o tema GTK4 REAL é o Adwaita (o sufixo -dark é GTK3-ism sem tema no disco)" "elite/airootfs/etc/skel/.config/gtk-4.0/settings.ini" 'gtk-theme-name=Adwaita'
 file_has "gtk F31: a guarda de legibilidade das abas no escuro (o texto segue o fg da janela)" "elite/airootfs/etc/skel/.config/gtk-4.0/gtk.css" 'color: @window_fg_color;'
 

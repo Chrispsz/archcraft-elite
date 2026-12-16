@@ -180,34 +180,19 @@ else
     t_fail "auditoria viva v159: zero bins órfãos" "sem chamador:$_orfaos_bins"
 fi
 unset _ab _abn _orfaos_bins
-
-# os ASSETS do tema GRUB: TODO png da raiz do tema é consumido — pelo
-# nome (background.png no desktop-image) OU por UM dos wildcards do
-# theme.txt (menu_box_*, selection_*, item_*, progress_bar_*,
-# progress_highlight_* — os 9-slices de prefixo multi-nível); os PNGs de
-# icons/ são os ÍCONES DE CLASSE do gfxmenu (consumidos por CONVENÇÃO do
-# diretório: arch/linux/windows/uefi/… mapeiam as classes do GRUB) —
-# asset morto nunca entra na raiz do tema em silêncio
-_tema_dir="grub-theme/archcraft-elite"
-_orfaos_png=""
-while IFS= read -r _ap; do
-    _apn="$(basename "$_ap")"
-    [ "$_apn" = "background.png" ] && continue
-    _ap_casa=0
-    while IFS= read -r _aw; do
-        _awp="${_aw%%\**}"   # "menu_box_*.png" → "menu_box_"
-        case "$_apn" in
-            "$_awp"*) _ap_casa=1; break ;;
-        esac
-    done < <(grep -oE '"[a-z_]+_\*\.png"' "$_tema_dir/theme.txt" | tr -d '"' | sort -u)
-    [ "$_ap_casa" = 1 ] || _orfaos_png="$_orfaos_png $_apn"
-done < <(git ls-files "$_tema_dir/*.png" | grep -v '/icons/')
-if [ -z "$_orfaos_png" ]; then
-    t_ok "auditoria viva v159: ZERO PNGs órfãos no tema GRUB (todo 9-slice é consumido pelo theme.txt; os de icons/ são as classes do gfxmenu)"
+# v162 — O TEMA GRUB MORREU DA ÁRVORE (a ordem do dono: o 9-slice
+# archcraft-elite saiu do repo; a auditoria de PNGs órfãos sai COM ele —
+# não há tema para auditar; o contrato novo é a AUSÊNCIA)
+if [ -d "grub-theme" ]; then
+    t_fail "auditoria viva v162: o diretório grub-theme/ MORREU (o tema 9-slice não viaja mais — repo, pacote e chão limpos)" "grub-theme/ ainda vive na árvore"
 else
-    t_fail "auditoria viva v159: zero PNGs órfãos no tema GRUB" "sem estilo:$_orfaos_png"
+    t_ok "auditoria viva v162: o diretório grub-theme/ MORREU (zero PNGs, zero receita, zero papéis — nada de órfão pode nascer)"
 fi
-unset _ap _apn _ap_casa _aw _awp _orfaos_png _tema_dir
+if git ls-files 'grub-theme/*' | grep -q .; then
+    t_fail "auditoria viva v162: NENHUM arquivo do tema no índice (a remoção é completa)" "$(git ls-files 'grub-theme/*' | head -2)"
+else
+    t_ok "auditoria viva v162: NENHUM arquivo do tema no índice do git (a árvore não carrega o guarda-roupa de era)"
+fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase10.txt"
 exit 0

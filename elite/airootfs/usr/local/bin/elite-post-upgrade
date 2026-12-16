@@ -5078,22 +5078,22 @@ if [ "${_grub_mudou:-0}" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     fi
 fi
 
-# F28-c (1.0-148) → v153 (F33) — O TEMA DO BOOT É DA CASA DE NOVO: a
-#      paleta Obsidiana veste o GRUB. A saga do tema de boot termina:
-#      F4 plantou o AMOLED cravado, F5 (1.0-124) matou, F28-c
-#      (1.0-148) restaurou o padrão do Archcraft, F31 apoiou a linha no
-#      pacote archcraft-grub-theme — v153 EMBARCA O TEMA PRÓPRIO no
-#      pacote da casa (grub-theme/archcraft-elite no repo →
-#      /usr/share/grub/themes/archcraft-elite): o elite-grub-theme
-#      copia para o /boot que o GRUB lê, gera a FONTE .pf2 legível no
-#      chão (grub-mkfont da família da casa, a escada DejaVu/Noto e o
-#      unicode.pf2 de queda — o pf2 NUNCA viaja binário no repo), veste
-#      os tokens GRUB_THEME/GRUB_GFXMODE no /etc/default/grub e o
-#      mkconfig SÓ QUANDO MUDOU (a lei E130). Os castelos de ERA da F4
+# F28-c (1.0-148) → v153 (F33) → v162 — A SAGA DO TEMA DO BOOT TERMINA NO
+#      PADRÃO LIMPO: F4 plantou o AMOLED cravado, F5 (1.0-124) matou,
+#      F28-c (1.0-148) restaurou o padrão do Archcraft, F31 apoiou a
+#      linha no pacote archcraft-grub-theme, v153 embarcou o TEMA
+#      PRÓPRIO 9-slice — v162 CUMPRE A ORDEM DO DONO sobre a evidência
+#      do dump-profundo-v161: o tema customizado archcraft-elite SAI DO
+#      CHÃO (o /boot e o /usr/share), o TEMA ORIGINAL do pacote
+#      archcraft-grub-theme VOLTA quando o pacote o entrega
+#      (ressincronizando quando o diretório foi removido) e o GRUB
+#      PADRÃO LIMPO E LEGÍVEL veste no resto (GRUB_THEME comentado —
+#      nenhum tema é imposto de fábrica). O elite-grub-theme de hoje é
+#      o RESTAURADOR (ceifa o 9-slice, acha o original do pacote,
+#      comenta a linha quando não há) — a dose o convoca DEPOIS dos
+#      tokens de kernel, na ordem certa. Os castelos de ERA da F4
 #      (/boot/grub/themes/elite e /usr/share/grub/themes/elite) seguem
-#      CEIFADOS de sempre (fósseis de pacote morto); o archcraft-grub-
-#      theme de F31 é o fóssil NOVO — a linha que aponta pra ele veste
-#      o tema da casa.
+#      CEIFADOS de sempre (fósseis de pacote morto).
 _grub_f28_mudou=0
 _grub_f28_bak=0
 # (a) OS CASTELOS DE ERA DA ELITE SAEM DO RIG (o pacote não carrega o
@@ -5107,68 +5107,21 @@ for _grub_castelo in /boot/grub/themes/elite /usr/share/grub/themes/elite; do
     fi
 done
 unset _grub_castelo
-# (b) O TEMA DA CASA VESTE (v153/F33): o elite-grub-theme faz o trajeto
-#     inteiro (cópia pro /boot pela stamp, fonte .pf2 gerada no chão,
-#     tokens GRUB_THEME + GRUB_GFXMODE no /etc/default/grub, mkconfig
-#     quando mudou) — a dose o convoca DEPOIS dos tokens de kernel, na
-#     ordem certa (o mkconfig dele já colhe os cmdline da seção 5).
-#     Aqui fica SÓ a migração da LINHA de era: quem aponta o tema do
-#     archcraft-grub-theme de F31 veste o archcraft-elite da casa (o
-#     pacote sai do depends — a linha viva apontando tema órfão é o
-#     fóssil da vez); linha viva apontando tema VÁLIDO de outro dono é
-#     domínio dele, intocável.
-if grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null; then
-    _grub_viva="$(grep '^GRUB_THEME=' /etc/default/grub | head -n 1)"
-    case "$_grub_viva" in
-        *themes/archcraft/*|*themes/elite/*)
-            # o tema da casa no chão (o elite-grub-theme o copia abaixo
-            # — o /usr/share do pacote já vive na MESMA transação)
-            if [ -f /usr/share/grub/themes/archcraft-elite/theme.txt ]; then
-                if [ "$_grub_f28_bak" = 0 ]; then
-                    cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
-                    _grub_f28_bak=1
-                fi
-                sed -i 's|^GRUB_THEME=.*|GRUB_THEME="/boot/grub/themes/archcraft-elite/theme.txt"|' /etc/default/grub 2>/dev/null \
-                    && tlog "grub v153: GRUB_THEME veste o TEMA DA CASA (o archcraft-grub-theme de F31 é o fóssil novo — a paleta Obsidiana veste o boot)" \
-                    && _grub_f28_mudou=1
-            fi
-            ;;
-    esac
+# (b) v162 — A LINHA DE ERA QUE APONTA O 9-SLICE MORRE NA MÃO DO
+#     RESTAURADOR (quem aponta themes/archcraft-elite, themes/archcraft
+#     ou themes/elite está apontando tema de FÓSSIL: o restaurador
+#     ceifa o castelo, devolve o ORIGINAL do pacote quando ele existe e
+#     COMENTA a linha no resto — o trajeto inteiro mora nele); linha
+#     viva apontando tema VÁLIDO de outro dono é domínio dele,
+#     intocável
+if grep -qE '^GRUB_THEME="[^"]*themes/(archcraft-elite|archcraft|elite)/' /etc/default/grub 2>/dev/null; then
+    _grub_f28_mudou=1
+    tlog "grub v162: a linha GRUB_THEME aponta tema de era (archcraft-elite/archcraft/elite) — o restaurador decide o destino (o ORIGINAL do pacote ou o padrão limpo)"
 fi
-unset _grub_viva
-# (b.0) v153 — A LINHA NASCE QUANDO O TEMA DA CASA VIVE NO CHÃO (o
-#       elite-grub-theme abaixo escreve a linha + o GFXMODE + o mkconfig
-#       — aqui só o gatilho de papel para o rig SEM nenhuma linha)
-if ! grep -q '^GRUB_THEME=' /etc/default/grub 2>/dev/null \
-   && [ -f /usr/share/grub/themes/archcraft-elite/theme.txt ]; then
-    if [ "$_grub_f28_bak" = 0 ]; then
-        cp -p /etc/default/grub "/etc/default/grub.bak-post-upgrade-$(date +%Y%m%d)" 2>/dev/null || true
-        _grub_f28_bak=1
-    fi
-    printf '\n# F33 (1.0-153) — o tema do boot da casa (a paleta Obsidiana no GRUB)\nGRUB_THEME="/boot/grub/themes/archcraft-elite/theme.txt"\n' >> /etc/default/grub 2>/dev/null \
-        && tlog "grub v153: GRUB_THEME NASCEU (o tema próprio da casa — o elite-grub-theme veste a cópia do /boot e o mkconfig)" \
-        && _grub_f28_mudou=1
-fi
-# (b.1.7) v160 — A CEIFA DO VAZAMENTO DE ERA (o cp -a de dir inteiro da
-#         v159 carregava a RECEITA e os papéis do tema até o /boot que o
-#         GRUB lê — o rig dump fotografou generate-assets.sh e README.txt
-#         instalados como tema; a receita é do REPO, nunca do boot): os
-#         TRÊS fósseis saem com voz, SÓ quando existem (idempotente — a
-#         segunda passada é silêncio); o resto do tema é território do
-#         elite-grub-theme (intocável aqui — o filtro v160 dele já veda a
-#         porta na cópia)
-for _grub_vaza in /boot/grub/themes/archcraft-elite/generate-assets.sh \
-                  /boot/grub/themes/archcraft-elite/README.txt \
-                  /boot/grub/themes/archcraft-elite/fonts/README.txt; do
-    if [ -f "$_grub_vaza" ]; then
-        rm -f "$_grub_vaza" 2>/dev/null || true
-        tlog "grub v160: o vazamento de era SAIU do tema do boot ($_grub_vaza — a receita e os papéis são do repo, nunca do /boot)"
-    fi
-done
-unset _grub_vaza
-# (b.2) v153 — O CONVOQUE DO INSTALADOR DO TEMA (o trajeto inteiro:
-#       cópia com stamp, fontes .pf2 do chão, tokens GFXMODE, mkconfig
-#       quando mudou — o coração da frente 33 em UM binário de casa)
+# (b.2) v162 — O CONVOQUE DO RESTAURADOR (o trajeto inteiro: ceifa do
+#       9-slice, o tema ORIGINAL do pacote do criador quando ele o
+#       entrega, a linha GRUB_THEME comentada no resto, o GFXMODE auto
+#       do GOP e o mkconfig SÓ quando mudou — a lei E130)
 if [ -x /usr/local/bin/elite-grub-theme ]; then
     while IFS= read -r _grub_f33_linha; do
         tlog "$_grub_f33_linha"
@@ -5208,9 +5161,9 @@ fi
 # (e) O MKCONFIG SÓ QUANDO MUDOU (a lei E130 — o rebuild fantasma morre)
 if [ "$_grub_f28_mudou" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
     if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
-        tlog "grub F28: grub-mkconfig rodou (o tema padrão do Archcraft vale no PRÓXIMO boot)"
+        tlog "grub v162: grub-mkconfig rodou (o boot restaurado vale no PRÓXIMO boot — o original do criador ou o padrão limpo)"
     else
-        tlog "grub F28: grub-mkconfig falhou (a restauração ficou no default/grub — o próximo tune/primeiro boot re-tenta)"
+        tlog "grub v162: grub-mkconfig falhou (a restauração ficou no default/grub — o próximo tune/primeiro boot re-tenta)"
     fi
 fi
 unset _grub_f28_mudou _grub_f28_bak
