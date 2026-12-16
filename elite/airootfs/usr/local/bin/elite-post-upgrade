@@ -3087,12 +3087,11 @@ unset _PKGM_SRC _PKGM_DST
 #      Bazaar) FLATPAK sai dos rigs vivos — o cachyos-packageinstaller é
 #      o gerenciador gráfico OFICIAL (repo CachyOS/Arch + AUR + Flatpak +
 #      AppImage numa interface só) e a loja gráfica de era era
-#      redundância pura. v158 (1.0-158) — A RESTAURAÇÃO DO GEAR LEVER: a
-#      bancada real na 1.0-157 provou que o extrator dedicado de AppImages
-#      é da casa — o it.mijorus.gearlever SAIU desta lista e NUNCA mais
-#      volta (a dose o reinstala idempotente; a porteira cobra o nunca).
-#      O juízo fala os DOIS escopos (a lição F29 T4: o app pode morar no
-#      --user);
+#      redundância pura. v158 (1.0-158) → v162 (Commit 5) — A VOLTA E O
+#      FECHAMENTO DO GEAR LEVER: a v158 o restaurou com a bancada de era;
+#      a v162 o COLHE de vez (o paru é o único ajudante AUR e o AppImage
+#      abre pela própria mão da Loja — o juízo agora fala os DOIS escopos
+#      COBRANDO a saída, a lição F29 T4 ao contrário);
 #      best-effort de sempre (a dose NUNCA morre pela loja); o --unused
 #      depois colhe os runtimes órfãos que só eles puxavam.
 if command -v flatpak >/dev/null 2>&1; then
@@ -3137,13 +3136,25 @@ fi
 command -v update-desktop-database >/dev/null 2>&1 \
     && update-desktop-database /usr/local/share/applications >/dev/null 2>&1 \
     && tlog "loja v159: o banco dos .desktop renovado (a gaveta e a dock re-leem o cachyos-pi na hora)"
-if command -v flatpak >/dev/null 2>&1 \
-   && ! flatpak info --system it.mijorus.gearlever >/dev/null 2>&1 \
-   && ! flatpak info --user it.mijorus.gearlever >/dev/null 2>&1; then
-    if flatpak install -y --system --noninteractive flathub it.mijorus.gearlever >/dev/null 2>&1; then
-        tlog "loja v159: Gear Lever reconciliado --system (o extrator de AppImages da casa — a v158 o restaurou, o rig convergiu)"
-    else
-        tlog "loja v159: o Gear Lever não reconciliou agora (sem rede/flathub? — a adota_lojas da próxima dose re-tenta, best-effort)"
+# v162 (Commit 5) — O GEARLEVER FECHA A CONTA (a colheita v162 ceifou o
+# yay E o gearlever: o paru é o único ajudante AUR e o AppImage abre
+# pela própria mão da Loja — o botão do cachyos-packageinstaller integra
+# o AppImage ao menu/dock SEM app dedicado). A era v158 reconciliava o
+# app flatpak; a v162 COLHE o que restou nos rigs nos DOIS escopos (a
+# lição F29 T4 ao contrário: presente em QUALQUER escopo = sai, com voz,
+# best-effort de sempre — a rede nunca mata a dose). O lançador .desktop
+# de v158 sai pelo PACOTE (dono antigo do caminho: o pacman colhe na
+# transação do upgrade; o gl_rm do molde é o cinto).
+if command -v flatpak >/dev/null 2>&1; then
+    if flatpak info --system it.mijorus.gearlever >/dev/null 2>&1; then
+        flatpak uninstall --system --noninteractive it.mijorus.gearlever >/dev/null 2>&1 \
+            && tlog "loja v162: o gearlever de era SAIU do --system (o AppImage abre pela mão da Loja — a colheita v162)" \
+            || tlog "loja v162: o gearlever não saiu do --system agora (a próxima dose re-tenta — best-effort)"
+    fi
+    if flatpak info --user it.mijorus.gearlever >/dev/null 2>&1; then
+        flatpak uninstall --user --noninteractive it.mijorus.gearlever >/dev/null 2>&1 \
+            && tlog "loja v162: o gearlever de era SAIU do --user (o escopo do dono converge junto)" \
+            || tlog "loja v162: o gearlever não saiu do --user agora (a próxima dose re-tenta — best-effort)"
     fi
 fi
 
@@ -4615,7 +4626,7 @@ sync_skel() {
     # updates do pacman; o trajeto é julgado ANTES da entrega, a
     # raiz nunca escreve através do symlink do dono — BB-F15-06)
     for _v156a in thunar-settings thunar-bulk-rename btrfs-assistant \
-                  gparted wdisplays blueman-manager pwvucontrol lwgtk; do
+                  gparted wdisplays blueman-manager pwvucontrol; do
         _v156a_src="/etc/skel/.local/share/applications/$_v156a.desktop"
         [ -r "$_v156a_src" ] || continue
         _v156a_alvo="$_sh/.local/share/applications/$_v156a.desktop"
@@ -5867,7 +5878,11 @@ unset _fossil_automount
 # db.lck solto — a remoção consulta o dependente com o banco LIVRE; o
 # veredito Required By de sempre segue o mesmo juízo).
 install -d /usr/local/share/applications 2>/dev/null || true
-for _ofan in xterm uxterm qv4l2 qvidcap xgps xgpsspeed; do
+# v162 (Commit 5) — o electron ENTRA na cerca (a mesma classe do xterm:
+# app de DEPENDÊNCIA que pode aportar em qualquer rig via AUR/Flatpak —
+# quando o pacote upstream vive, o lançador GENÉRICO dele polui a
+# gaveta; o sombreador de casa esconde SEM tocar no pacote de terceiro)
+for _ofan in xterm uxterm qv4l2 qvidcap xgps xgpsspeed electron; do
     _alvo="/usr/local/share/applications/$_ofan.desktop"
     if [ -f "/usr/share/applications/$_ofan.desktop" ] && [ ! -f "$_alvo" ]; then
         printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\nNoDisplay=true\n' "$_ofan" "$_ofan" > "$_alvo" 2>/dev/null \

@@ -185,24 +185,29 @@ abre_fecha() { # $1 = comando... — lança, espera, guarda o pid
     unset _cmd _pid
 }
 # o par de prova: um nativo (wdisplays, se houver) e um flatpak (o
-# PRIMEIRO que o rig tiver instalado — v156: o gearlever saiu da dose
-# com a unificação da loja, o bloco é o juízo honesto do que há no
+# PRIMEIRO que o rig tiver instalado — v162: o gearlever de era saiu
+# com a colheita da loja, o bloco é o juízo honesto do que há no
 # chão); a SUÍTE nunca abre o firefox do dono
 abre_fecha wdisplays
-if command -v flatpak >/dev/null 2>&1 \
-   && flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
-    flatpak run it.mijorus.gearlever >/dev/null 2>&1 &
-    _fp=$!
-    PIDS_ABERTOS="$PIDS_ABERTOS $_fp"
-    sleep 4
-    if kill -0 "$_fp" 2>/dev/null; then
-        ok "gearlever (flatpak) abriu e está vivo (pid $_fp — fecha no fim)"
+if command -v flatpak >/dev/null 2>&1; then
+    _fp_app="$(flatpak list --app --columns=application 2>/dev/null | head -n 1)"
+    if [ -n "$_fp_app" ]; then
+        flatpak run "$_fp_app" >/dev/null 2>&1 &
+        _fp=$!
+        PIDS_ABERTOS="$PIDS_ABERTOS $_fp"
+        sleep 4
+        if kill -0 "$_fp" 2>/dev/null; then
+            ok "$_fp_app (flatpak) abriu e está vivo (pid $_fp — fecha no fim)"
+        else
+            pulo "$_fp_app morreu rápido (o sandbox do flatpak decide)"
+        fi
+        unset _fp
     else
-        pulo "gearlever morreu rápido (o sandbox do flatpak decide)"
+        pulo "nenhum flatpak no chão (v162: o gearlever de era saiu com a colheita da loja — o pulo é a resposta certa)"
     fi
-    unset _fp
+    unset _fp_app
 else
-    pulo "nenhum flatpak de prova no chão (v156: o gearlever saiu da dose com a unificação da loja — o pulo é a resposta certa)"
+    pulo "flatpak ausente no rig (o juízo de app de loja fica para a bancada com rede)"
 fi
 
 # ── A VOLTA DO ESTADO (o contrato da foto pré-teste — TUDO restaura) ─────

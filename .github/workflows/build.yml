@@ -127,6 +127,12 @@ jobs:
       - name: git confia no workspace (a cura E39 chega à segunda porta)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Montar o quebra-cabeça (5 fases + veredito)
+        # v162 (Commit 5) — O CÓDIGO MORTO É ERRO DE BUILD (a MESMA
+        # blindagem do tests.yml: o RUSTFLAGS veste a fase 30 da
+        # porteira — cargo test/clippy sob -D dead_code -D unused_imports;
+        # o allow explícito do fonte segue vencendo o -D da linha)
+        env:
+          RUSTFLAGS: "-D dead_code -D unused_imports"
         run: bash tests/run-tests.sh
 
   # ── Build da ISO (container Arch PRIVILEGIADO via docker run) ────

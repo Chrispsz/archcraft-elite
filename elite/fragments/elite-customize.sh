@@ -411,6 +411,45 @@ if [[ -d "$CC" ]]; then
     if [[ -f "$CC/modules/partition.conf" ]]; then
         sed -i 's|defaultFileSystemType: *"ext4"|defaultFileSystemType:  "btrfs"|' "$CC/modules/partition.conf"
     fi
+    # g) v162 (Commit 5) — A LIMPEZA DO LIVE NO ÚLTIMO PASSO DO INSTALADOR
+    #    (a ordem do dono: o sistema instalado NASCE sem resíduos de
+    #    instalação — pacotes, usuários e arquivos EXCLUSIVOS do Live CD
+    #    saem NO Calamares, não no primeiro boot). O módulo novo
+    #    shellprocess@elite_limpeza entra no FIM da lista exec (antes do
+    #    umount, o último passo upstream de sempre; sem o âncora, o
+    #    fallback é o bootloader — e sem NENHUM dos dois o AVISO nomeia
+    #    a ausência: a cirurgia NUNCA quebra o YAML por suposição) e
+    #    chama o elite-limpeza-live ${ROOT} — o bin de casa com a
+    #    lógica de verdade (a lição v1.7 do install-stage: variável de
+    #    shell NÃO vive em YAML de Calamares). Idempotente por desenho
+    #    (a reexecução é silêncio); o firstboot segue como 2ª camada
+    #    (belt-and-suspenders — rigs de era convergem pela dose).
+    if [[ -f "$CC/settings.conf" ]] && ! grep -q 'shellprocess_limpeza' "$CC/settings.conf"; then
+        printf '%s\n' \
+            '# v162 (Commit 5) — A LIMPEZA DO LIVE NO ALVO: o módulo final' \
+            '# entrega o sistema instalado SEM resíduos (pacotes/usuários/' \
+            '# arquivos exclusivos do Live CD). A lógica mora no bin de casa' \
+            '# (elite-limpeza-live — shellcheck + bash -n na suíte; a lição' \
+            '# v1.7: $ de shell NÃO vive em YAML de Calamares).' \
+            '---' \
+            'dontChroot: true' \
+            'timeout: 600' \
+            'verbose: false' \
+            'script:' \
+            '    - command: "/usr/local/bin/elite-limpeza-live ${ROOT}"' \
+            'i18n:' \
+            '     name: "Elite: limpeza do Live CD (o instalado nasce limpo)..."' \
+            > "$CC/modules/shellprocess_limpeza.conf"
+        if grep -qE '^  - umount$' "$CC/settings.conf"; then
+            sed -i 's|^  - umount$|  - id: elite_limpeza\n    module: shellprocess\n    config: shellprocess_limpeza.conf\n  - umount|' "$CC/settings.conf"
+            echo "==> E5g: shellprocess@elite_limpeza no FIM do exec (antes do umount — o instalado nasce sem resíduo do Live CD)"
+        elif grep -qE '^  - bootloader$' "$CC/settings.conf"; then
+            sed -i 's|^  - bootloader$|  - bootloader\n  - id: elite_limpeza\n    module: shellprocess\n    config: shellprocess_limpeza.conf|' "$CC/settings.conf"
+            echo "==> E5g: shellprocess@elite_limpeza após o bootloader (âncora umount ausente — a limpeza fecha a instalação do mesmo jeito)"
+        else
+            echo "==> E5g AVISO: settings.conf sem os âncoras '- umount'/'- bootloader' — o módulo conf criou mas NÃO entrou na lista (conferir o upstream)" >&2
+        fi
+    fi
 fi
 
 ## [E6] Preset do BORE p/ o sistema INSTALADO (default/fallback). No live ele
@@ -887,53 +926,26 @@ else
 fi
 
 
-## [E23] E138 → v158 — O ECOSSISTEMA GRÁFICO DE PACOTES PRÉ-INSTALADO (a
+## [E23] v158 → v162 — O ECOSSISTEMA GRÁFICO DE PACOTES PRÉ-INSTALADO (a
 ##      ordem do dono, dump v2.13: 'Garanta Flathub habilitado por padrão
 ##      e pré-instale o Gear Lever (integração automática de AppImages ao
-##      menu e à dock)'). v158 (1.0-158) — A RESTAURAÇÃO: a v156
-##      aposentou o Gear Lever com a unificação da loja e a bancada real
-##      na 1.0-157 provou que o extrator dedicado de AppImages é da casa
-##      (o cachyos-packageinstaller cobre os repos — não a integração de
-##      AppImage); o app volta ao build da ISO e a dose o mantém
-##      (adota_lojas idempotente). O Bazaar segue APOSENTADO desde a v156
-##      (a Loja é o mundo Flatpak da casa). O remote do Flathub já nasce
-##      na ISO pelo hook elite-flathub (o pacstrap instala o flatpak → o
-##      hook dispara AQUI no chroot); o que FALTAVA eram os APPS de
-##      fábrica. Instalação --system: o live E o INSTALADO (o unpackfs
-##      copia /var/lib/flatpak inteiro) abrem o app pronto; qualquer
-##      usuário vê (a dock indexa /var/lib/flatpak/exports/share — o
-##      XDG_DATA_DIRS da sessão desde a v2.3.5). BEST-EFFORT por desenho:
-##      rede no build é conveniência, não contrato — falha de Flathub
-##      NUNCA mata a build (a adota_lojas do craft-update cobre os rigs
-##      na primeira dose; o papel da ISO registra a ausência).
+##      menu e à dock)'). v158 (1.0-158) — A RESTAURAÇÃO; v162 (Commit 5) —
+##      O FECHAMENTO HONESTO: a colheita v162 ceifou o yay E o gearlever
+##      (o paru é o único ajudante AUR e o AppImage abre pela própria mão
+##      da Loja — o botão do cachyos-packageinstaller integra AppImage ao
+##      menu/dock SEM app dedicado); o E23 para de pré-instalar o app de
+##      era e fica com o ofício de SEMPRE: o remote do Flathub NASCE na
+##      ISO pelo hook elite-flathub (o pacstrap instala o flatpak → o
+##      hook dispara AQUI no chroot) — o mundo Flatpak fica à mão SEM
+##      app de fábrica (a Loja instala o que o dono pedir, quando pedir).
+##      BEST-EFFORT por desenho: rede no build é conveniência, não
+##      contrato — falha de Flathub NUNCA mata a build (o papel da ISO
+##      registra a ausência).
 if command -v flatpak >/dev/null 2>&1; then
     if flatpak remotes 2>/dev/null | grep -q '^flathub'; then
-        echo "E23: remote Flathub presente (hook elite-flathub do pacstrap)"
-        _e23_apps="it.mijorus.gearlever"
-        _e23_falhas=0
-        for _e23_app in $_e23_apps; do
-            if flatpak list --system --app --columns=application 2>/dev/null | grep -qx "$_e23_app"; then
-                echo "E23: $_e23_app já presente (idempotente)"
-                continue
-            fi
-            # --noninteractive: o chroot não tem TTY para perguntas; a
-            # instalação puxa o runtime GNOME compartilhado na 1ª vez
-            # (~1 GiB descomprimido — o custo da loja de fábrica)
-            if flatpak install --system --noninteractive -y flathub "$_e23_app" >/tmp/e23-flatpak.log 2>&1; then
-                echo "E23: $_e23_app instalado (--system — o live E o instalado abrem a loja pronta)"
-            else
-                _e23_falhas=$((_e23_falhas + 1))
-                echo "E23 AVISO: $_e23_app não instalou (rede do Flathub?) — log em /tmp/e23-flatpak.log; a adota_lojas cobre os rigs na 1ª dose"
-            fi
-        done
-        if (( _e23_falhas == 0 )); then
-            echo "E23: ecossistema Flatpak de fábrica COMPLETO (Gear Lever --system — v158: o extrator de AppImages de volta à casa; o Bazaar segue aposentado desde a v156)"
-        else
-            echo "E23: $_e23_falhas app(s) ficaram para a 1ª dose do rig (best-effort — a ISO segue)"
-        fi
-        unset _e23_app _e23_apps _e23_falhas
+        echo "E23: remote Flathub presente (hook elite-flathub do pacstrap — v162: o mundo Flatpak à mão, ZERO app de fábrica; o gearlever de era saiu com a colheita e a Loja abre o AppImage pela própria mão)"
     else
-        echo "E23 AVISO: remote Flathub ausente no chroot (o hook do pacstrap não rodou?) — apps de fábrica PULADOS; a adota_lojas cobre os rigs" >&2
+        echo "E23 AVISO: remote Flathub ausente no chroot (o hook do pacstrap não rodou?) — a Loja cobre os rigs" >&2
     fi
 else
     echo "E23 AVISO: flatpak ausente no chroot — ecossistema de fábrica PULADO" >&2

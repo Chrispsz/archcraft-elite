@@ -121,6 +121,15 @@ jobs:
             cargo-v2-
             cargo-target-
       - name: Montar o quebra-cabeça (5 fases + veredito)
+        # v162 (Commit 5) — O CÓDIGO MORTO É ERRO DE BUILD (a blindagem
+        # da limpeza: a porteira já julga o núcleo com clippy -D warnings
+        # e zero avisos; agora TODO compile da CI veste -D dead_code
+        # -D unused_imports — um item morto que voltar à árvore quebra
+        # a run AQUI, não na bancada do dono. Os cfg_attr(feature) da
+        # casa seguem legais: o allow EXPLÍCITO do fonte vence o -D da
+        # linha de comando — só o morto SEM VOZ é que morre).
+        env:
+          RUSTFLAGS: "-D dead_code -D unused_imports"
         run: |
           # E201 F2 — OS GRUPOS DE LOG (a porteira em cadeia veste os
           # ::group:: do runner: cada fase dobrável no papel da run — o

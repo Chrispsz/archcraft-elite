@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-limpeza-live — A LIMPEZA DO LIVE NO ÚLTIMO PASSO
+# (v162, Commit 5 — chamado pelo Calamares: modules/shellprocess_limpeza.conf
+# → 1 comando só; a lição v1.7 do elite-install-stage: a lógica de shell
+# vive em ARQUIVO, nunca em YAML — o Calamares expande $var antes de rodar)
+# ═══════════════════════════════════════════════════════════════════════════
+# A ORDEM DO DONO: o sistema instalado NASCE limpo — "garanta na etapa
+# final do Calamares a remoção completa de pacotes, usuários e arquivos
+# exclusivos do Live CD, entregando o sistema instalado sem resíduos de
+# instalação". Antes da v162 a limpeza vivia ESPALHADA no primeiro boot
+# (elite-sweep pré-login + elite-tune --firstboot): o alvo ficava horas
+# (ou boots INTEIROS) carregando o instalador morto, o atalho fantasma e
+# o usuário do live. Hoje o ÚLTIMO módulo do exec (antes do umount)
+# entrega o disco LIMPO — o firstboot segue como 2ª camada (belt-and-
+# suspenders: rigs de era e reinstalls convergem pela dose de sempre).
+#
+# AS QUATRO FRENTES (cada uma idempotente, cada uma com VOZ no papel):
+#   1. PACOTES exclusivos do Live: o calamares inteiro sai do alvo
+#      (mídia ≠ sistema; o unpackfs copia TUDO e o instalador não é
+#      cidadão do instalado) — pacman -Rns no arch-chroot do alvo,
+#      veredito NOMEADO, falha NUNCA aborta a instalação.
+#   2. USUÁRIO do Live: o liveuser (o dono da sessão live — useradd do
+#      archiso, sudo sem senha) NÃO atravessa a instalação: userdel -r
+#      no chroot com o fallback manual (passwd/shadow/group) — o alvo
+#      só conhece o usuário que o dono criou no Calamares.
+#   3. ARQUIVOS exclusivos do Live: /etc/calamares, /abif-master, os
+#      atalhos calamares/abif (.desktop), o wrapper calamares-elite-log,
+#      o próprio elite-install-stage (já correu — o alvo não precisa do
+#      backstage) e o cache do drawer (a primeira gaveta do instalado
+#      nunca indexa o instalador).
+#   4. CONFIG do Live: o [Autologin] do liveuser sai do SDDM do alvo —
+#      SÓ quando User=liveuser (o autologin que o DONO escolheu no
+#      Calamares é sagrado e segue de pé) + as units do archiso
+#      (choose-mirror/pacman-init — a re-checagem idempotente da v159).
+#
+# USO: elite-limpeza-live ${ROOT}   (o Calamares expande ${ROOT}; $1 = alvo)
+# Sai 0 SEMPRE que a limpeza possível foi feita (best-effort por desenho:
+# a instalação JÁ acabou — falha aqui é AVISO no log, nunca Installation
+# Failed; cada frente nomeia o que ficou para a 2ª camada).
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+ROOT="${1:-}"
+if [ -z "$ROOT" ] || [ ! -d "$ROOT" ]; then
+    echo "ELITE limpeza: ROOT do alvo ausente (uso: elite-limpeza-live <mountpoint>) — nada a limpar" >&2
+    exit 0
+fi
+# o alvo de mentira da porteira (ELITE_SYSROOT) e o alvo real de sempre:
+# ambos são diretórios; o guard só recusa o IMPOSSÍVEL (raiz vazia)
+if [ "$ROOT" = "/" ]; then
+    echo "ELITE limpeza: recusando limpar a RAIZ (o alvo do Calamares é um mountpoint, nunca o live em pé)" >&2
+    exit 0
+fi
+
+# ── 1. O PACOTE DO INSTALADOR SAI DO ALVO ──────────────────────────────────
+# (o elite-tune --firstboot fazia isto HORAS depois, no primeiro boot; o
+# dono pediu na etapa FINAL do Calamares — o pacman do chroot decide, o
+# veredito nomeado vai ao papel, a instalação segue em qualquer caso)
+if [ -x "$ROOT/usr/bin/pacman" ] || [ -x "$ROOT/usr/bin/pacmans" ]; then
+    if arch-chroot "$ROOT" pacman -Qq calamares >/dev/null 2>&1; then
+        if arch-chroot "$ROOT" pacman -Rns --noconfirm calamares >/dev/null 2>&1 \
+           || arch-chroot "$ROOT" pacman -Rn --noconfirm calamares >/dev/null 2>&1; then
+            echo "ELITE limpeza: calamares REMOVIDO do alvo (mídia ≠ sistema — o instalador não é cidadão do instalado)"
+        else
+            echo "ELITE limpeza AVISO: calamares não saiu agora (dependente? — o firstboot re-tenta, best-effort)" >&2
+        fi
+    else
+        echo "ELITE limpeza: calamares ausente no alvo (nada a remover — idempotente)"
+    fi
+else
+    echo "ELITE limpeza AVISO: pacman ausente no alvo (chroot incompleto? — o firstboot cobre, best-effort)" >&2
+fi
+
+# ── 2. O USUÁRIO DO LIVE NÃO ATRAVESSA A INSTALAÇÃO ────────────────────────
+# (o liveuser é o useradd do archiso — sudo sem senha, home de sessão
+# volátil; o unpackfs o COPIA para o alvo inteiro: sem userdel, o sistema
+# instalado nasce com uma conta fantasma de root-adjacente)
+if grep -q '^liveuser:' "$ROOT/etc/passwd" 2>/dev/null; then
+    _lu_saiu=0
+    if arch-chroot "$ROOT" userdel -r liveuser >/dev/null 2>&1; then
+        _lu_saiu=1
+    else
+        # fallback manual (o userdel recusa home montado/ocupado em chroot
+        # de installer): as três bases por extenso — passwd/shadow/group
+        for _lu_base in passwd shadow group gshadow; do
+            [ -f "$ROOT/etc/$_lu_base" ] || continue
+            sed -i '/^liveuser:/d' "$ROOT/etc/$_lu_base" 2>/dev/null || true
+        done
+        grep -q '^liveuser:' "$ROOT/etc/passwd" 2>/dev/null || _lu_saiu=1
+        rm -rf "$ROOT/home/liveuser" 2>/dev/null || true
+    fi
+    if [ "$_lu_saiu" = 1 ]; then
+        echo "ELITE limpeza: liveuser REMOVIDO do alvo (o dono da sessão live não é cidadão do instalado)"
+    else
+        echo "ELITE limpeza AVISO: liveuser restou no passwd (manual depois? — o firstboot/sweep cobre, best-effort)" >&2
+    fi
+else
+    echo "ELITE limpeza: liveuser ausente no alvo (nada a remover — idempotente)"
+fi
+unset _lu_saiu _lu_base
+
+# ── 3. OS ARQUIVOS EXCLUSIVOS DO LIVE SAEM DO DISCO ────────────────────────
+# (cada remoção nomeada; o rm idempotente é silêncio na 2ª passada —
+# a reexecução do módulo nunca grita)
+for _lf in \
+    "$ROOT/etc/calamares" \
+    "$ROOT/abif-master" \
+    "$ROOT/usr/local/share/applications/calamares.desktop" \
+    "$ROOT/usr/local/share/applications/abif.desktop" \
+    "$ROOT/usr/share/applications/calamares.desktop" \
+    "$ROOT/usr/share/applications/abif.desktop" \
+    "$ROOT/usr/local/bin/calamares-elite-log" \
+    "$ROOT/usr/local/bin/elite-install-stage"
+do
+    if [ -e "$_lf" ] || [ -L "$_lf" ]; then
+        rm -rf -- "$_lf" 2>/dev/null \
+            && echo "ELITE limpeza: $_lf REMOVIDO (arquivo exclusivo do Live CD — a mídia não é sistema)"
+    fi
+done
+unset _lf
+# o cache do drawer: a PRIMEIRA gaveta do instalado nunca indexa o
+# instalador (a lição E106 do rig — o cache.db podre desenhava o
+# 'Install Archcraft' fantasma DEPOIS da remoção do .desktop)
+for _lc in "$ROOT"/home/*/.cache/nwg-drawer/cache.db*; do
+    [ -e "$_lc" ] || continue
+    rm -f -- "$_lc" 2>/dev/null \
+        && echo "ELITE limpeza: $_lc REMOVIDO (o cache da gaveta nasce limpo — a lição E106)"
+done
+unset _lc
+
+# ── 4. A CONFIG DO LIVE: AUTOLOGIN SÓ DO LIVEUSER + UNITS DO ARCHISO ──────
+# o [Autologin] do kde_settings.conf aponta o liveuser; o usuário REAL
+# escolhido no Calamares pode TER pedido autologin (o módulo users
+# escreveu o dele DEPOIS do unpackfs) — o bloco só cai quando é do
+# liveuser (o autologin do dono é sagrado)
+_lk="$ROOT/etc/sddm.conf.d/kde_settings.conf"
+if [ -f "$_lk" ] && grep -q '^User=liveuser' "$_lk" 2>/dev/null; then
+    # o awk BUFFER a seção [Autologin] inteira e só a REEMITE quando ela
+    # NÃO contém User=liveuser (o autologin do dono atravessa intacto)
+    awk 'BEGIN{sec=0; alvo=0; buf=""}
+        /^\[Autologin\]/{sec=1; buf=$0 ORS; next}
+        /^\[/{ if (sec) { if (!alvo) printf "%s", buf } ; sec=0; alvo=0; print; next }
+        { if (sec) { buf = buf $0 ORS; if ($0 ~ /^User=liveuser/) alvo=1 } else print }
+        END{ if (sec && !alvo) printf "%s", buf }
+    ' "$_lk" > "${_lk}.elite-limpeza" 2>/dev/null \
+        && [ -s "${_lk}.elite-limpeza" ] \
+        && mv -f "${_lk}.elite-limpeza" "$_lk" 2>/dev/null \
+        && echo "ELITE limpeza: [Autologin] do liveuser REMOVIDO do SDDM do alvo (o login do instalado é do dono)"
+    rm -f -- "${_lk}.elite-limpeza" 2>/dev/null || true
+fi
+unset _lk
+# a re-checagem idempotente da v159 (o install-stage já ceifou as units
+# do archiso no alvo; a 2ª mão aqui é o cinto — a unit morta é ruído)
+for _lu_u in choose-mirror.service pacman-init.service; do
+    if [ -e "$ROOT/etc/systemd/system/$_lu_u" ] || [ -L "$ROOT/etc/systemd/system/$_lu_u" ]; then
+        rm -f -- "$ROOT/etc/systemd/system/$_lu_u" 2>/dev/null \
+            && echo "ELITE limpeza: $_lu_u REMOVIDA (unit exclusiva do LiveCD)"
+    fi
+done
+rm -rf -- "$ROOT/etc/systemd/system/pacman-init.service.d" 2>/dev/null || true
+unset _lu_u
+
+echo "ELITE limpeza: concluída (o instalado nasce sem resíduos do Live CD — o firstboot segue como 2ª camada)"
+exit 0

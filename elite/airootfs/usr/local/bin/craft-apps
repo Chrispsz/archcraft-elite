@@ -33,7 +33,7 @@
 # O relato do dump-v155: a gaveta nascia POLUÍDA com entradas
 # auxiliares e administrativas (Preferências do Thunar, Renomear em
 # massa, Displays, Btrfs Assistant, GParted, Gestor de Bluetooth,
-# pwvucontrol, lwgtk…) — o dono quer APPS na gaveta, ferramenta de
+# pwvucontrol…) — o dono quer APPS na gaveta, ferramenta de
 # sistema mora no MENU RAIZ (a Lei E107 do menu.xml de sempre). O
 # filtro é DUPLO e PERMANENTE contra os updates do pacman:
 #   (1) A DENYLIST NATIVA (AQUI): para cada id da lista, um override
@@ -105,8 +105,12 @@ fi
 # dentro dos apps), administrativas (os root-gui do menu raiz) e os
 # membros de pacote monolítico que a casa não traz mais. O override
 # nasce ANTES da gaveta abrir (o dono nunca vê a poluição nem uma vez).
+# v162 (Commit 5) — o app de era que NUNCA morou na packages.add SAI da
+# denylist (o órfão do inventário do dump v161: o nome de v155 sombreava
+# um app que a distro não entrega; o juiz de órfãos da fase 10 cobra a
+# coerência lista×pacote)
 APPS_DENY="thunar-settings thunar-bulk-rename btrfs-assistant gparted \
-wdisplays blueman-manager blueman-adapters pwvucontrol lwgtk lxappearance \
+wdisplays blueman-manager blueman-adapters pwvucontrol lxappearance \
 octopi-notifier octopi-cachecleaner octopi-repoeditor avahi-discover \
 bssh bvnc qv4l2 qvidcap cmake-gui"
 

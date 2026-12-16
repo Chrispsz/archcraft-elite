@@ -39,7 +39,7 @@ file_has "elite-core: o quadro tem teto (FRAME_MAX)" "crates/elite-core/src/ipc.
 # NO build do pacote: craft-update/craft-clean/craft-help/craft-pick — as
 # janelas nativas da diretriz — e o craft-dump v2, a telemetria que usa o
 # NOME da casa de sempre); os MOTORES shell renomeados ficam na árvore
-for bin in elite-dose elite-clean craft-wake-guard craft-lock craft-game craft-shot craft-idle craft-appimage craft-display craft-rollback elite-post-upgrade elite-install-stage elite-tune elite-update elite-secureboot; do
+for bin in elite-dose elite-clean craft-wake-guard craft-lock craft-game craft-shot craft-idle craft-appimage craft-display craft-rollback elite-post-upgrade elite-install-stage elite-tune elite-update elite-secureboot elite-limpeza-live; do
     file_exists "bin da casa: $bin presente" "elite/airootfs/usr/local/bin/$bin"
 done
 # F29 T9 — A SUÍTE DE SIMULAÇÃO DA CASA: o elite-simula-e-dump novo
@@ -193,6 +193,91 @@ if git ls-files 'grub-theme/*' | grep -q .; then
 else
     t_ok "auditoria viva v162: NENHUM arquivo do tema no índice do git (a árvore não carrega o guarda-roupa de era)"
 fi
+
+# ── v162 (Commit 5) — O JUIZ DE ÓRFÃOS DA FRENTE GRÁFICA ──────────────────
+#     (o inventário do dump-profundo-v161 nomeou a CLASSE: o lançador
+#     it.mijorus.gearlever.desktop viajava NO PACOTE enquanto a ceifa da
+#     v162 colhia o app; o lwgtk.desktop sombreava um app que NUNCA
+#     morou na packages.add. O juiz dos bins de v159 ganha o par gráfico
+#     — TRÊS REGRAS sobre os .desktop dos dois dir de applications)
+_APPS_DIR="elite/airootfs/usr/local/share/applications"
+_SKEL_APPS_DIR="elite/airootfs/etc/skel/.local/share/applications"
+
+# REGRA 1 — A CEIFA É A LEI: a lista de ceifa do post-upgrade é a fonte
+# da verdade dos apps APOSENTADOS; NENHUM .desktop pode citar um nome
+# dela (o gearlever morre de vez — e o próximo aposentado também, no
+# MESMO commit em que a ceifa o nomear)
+_ceifa_nomes="$(sed -n 's/^.*for _v161p_ceifa in \(.*\); do.*$/\1/p' \
+    "$REPO/elite/airootfs/usr/local/bin/elite-post-upgrade" | head -1)"
+_orfaos_ceifa=""
+if [ -n "$_ceifa_nomes" ]; then
+    while IFS= read -r _dsk; do
+        for _cn in $_ceifa_nomes; do
+            if grep -qF "$_cn" "$_dsk" 2>/dev/null; then
+                _orfaos_ceifa="$_orfaos_ceifa $(basename "$_dsk")→$_cn"
+            fi
+        done
+    done < <(git ls-files "$_APPS_DIR/*.desktop" "$_SKEL_APPS_DIR/*.desktop")
+fi
+if [ -z "$_orfaos_ceifa" ] && [ -n "$_ceifa_nomes" ]; then
+    t_ok "juiz v162 regra 1: ZERO .desktop cita app ceifado (a lista '$_ceifa_nomes' é a lei — o lançador morre com o dono)"
+else
+    t_fail "juiz v162 regra 1: nenhum .desktop cita app ceifado (${_ceifa_nomes:-lista ausente})" "órfãos:$_orfaos_ceifa"
+fi
+unset _cn _dsk _orfaos_ceifa
+
+# REGRA 2 — O SOMBRADOR SOMBREIA ALGO REAL: todo .desktop NoDisplay=true
+# precisa de alvo VIVO — o nome (ou o PACOTE-PAI dele: foot-server→foot,
+# footclient→foot, thunar-settings→thunar) na packages.add, nas cercas
+# de guarda do post-upgrade (o _ofan dos utilitários de dependência E a
+# lista das SETE da higiene v160) OU no mapa do build (as ferramentas da
+# SESSÃO LIVE: calamares/abif — nomeadas no case de exclusão do pacote,
+# colhidas do alvo pelo elite-limpeza-live); override sem alvo é fóssil
+# (o lwgtk e o lstopo de era morrem aqui para sempre)
+_pkgs_reais="$(awk '!/^[[:space:]]*#/ && NF {print $1}' "$REPO/elite/packages.add")"
+_orfaos_sombra=""
+while IFS= read -r _dsk; do
+    grep -q '^NoDisplay=true' "$_dsk" 2>/dev/null || continue
+    _nome="$(basename "$_dsk" .desktop)"
+    _alvo_ok=0
+    if grep -qF "$_nome" "$REPO/elite/airootfs/usr/local/bin/elite-post-upgrade" 2>/dev/null \
+       || grep -qF "$_nome.desktop" "$REPO/.ci/build.sh" 2>/dev/null; then
+        _alvo_ok=1
+    else
+        while IFS= read -r _pkg; do
+            case "$_nome" in "$_pkg"*) _alvo_ok=1; break ;; esac
+        done <<<"$_pkgs_reais"
+    fi
+    [ "$_alvo_ok" = 1 ] || _orfaos_sombra="$_orfaos_sombra $_nome"
+done < <(git ls-files "$_APPS_DIR/*.desktop" "$_SKEL_APPS_DIR/*.desktop")
+if [ -z "$_orfaos_sombra" ]; then
+    t_ok "juiz v162 regra 2: ZERO sombreadores órfãos (todo NoDisplay tem alvo no packages.add ou nas cercas da casa)"
+else
+    t_fail "juiz v162 regra 2: todo NoDisplay sombreia app real" "sem alvo:$_orfaos_sombra"
+fi
+unset _nome _dsk _orfaos_sombra _alvo_ok _pkg _pkgs_reais
+
+# REGRA 3 — O LANÇADOR TEM CHAMADOR NO CORPUS: todo .desktop SEM
+# NoDisplay (app de menu de verdade) precisa do nome referenciado em
+# QUALQUER arquivo do repo fora o próprio — a MESMA gramática do juiz
+# dos bins de v159 (git grep é o índice de sempre; o Calamares/abif
+# vivem nomeados no build.sh, a Loja no molde, o CoolerControl no cp)
+_orfaos_lanca=""
+while IFS= read -r _dsk; do
+    grep -q '^NoDisplay=true' "$_dsk" 2>/dev/null && continue
+    _bn="$(basename "$_dsk")"
+    if ! git grep -I -l -F -- "$_bn" -- . >"$WORK/.aud-dsk" 2>/dev/null \
+       || ! grep -qF -vx "$_dsk" "$WORK/.aud-dsk" 2>/dev/null; then
+        _orfaos_lanca="$_orfaos_lanca $_bn"
+    fi
+done < <(git ls-files "$_APPS_DIR/*.desktop" "$_SKEL_APPS_DIR/*.desktop")
+# shellcheck disable=SC2157  # o dataflow do shellcheck dobra o laço acima como sempre-executado (o -z é DINÂMICO: o ls-files pode não casar nada — o mesmo juiz do v159, agora em 3ª instância)
+if [ -z "$_orfaos_lanca" ]; then
+    t_ok "juiz v162 regra 3: ZERO lançadores órfãos (todo .desktop de menu tem chamador no corpus — o espelho do juiz dos bins)"
+else
+    t_fail "juiz v162 regra 3: todo lançador tem chamador no corpus" "sem chamador:$_orfaos_lanca"
+fi
+unset _bn _dsk _orfaos_lanca _ceifa_nomes _APPS_DIR _SKEL_APPS_DIR
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase10.txt"
 exit 0

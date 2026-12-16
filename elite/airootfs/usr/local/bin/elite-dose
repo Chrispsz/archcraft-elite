@@ -676,16 +676,16 @@ adota_ancoras() {
 # fila ADOCAO acima — unifica os repos CachyOS/Arch, o AUR, o Flatpak e
 # o AppImage numa interface só; o FLATPAK de sistema continua cidadão
 # de fábrica e o Flathub entra como remote do SISTEMA (if-not-exists —
-# leve, idempotente, a MESMA escola da adoção E94). v158 — A BANCADA
-# REAL NA 1.0-157 REINVERTEU A ORDEM DO GEAR LEVER: o extrator dedicado
-# de AppImages VOLTA ao provisioning (a Loja cobre os repos, não a
-# integração de AppImage ao menu/dock — o it.mijorus.gearlever instala
-# --system idempotente aqui e no E23 da ISO; a lição F29 T4 dos DOIS
-# escopos segue: presente em QUALQUER escopo = nada a fazer); o BAZAAR
-# de era SEGUE aposentado (a loja gráfica Flatpak era a redundância —
-# sai dos DOIS escopos, best-effort); best-effort com veredito NOMEADO
-# no papel, NUNCA bloqueiam a dose (a rede de apps é a rede do dono).
-# Idempotente: ausente = UMA linha de convergência, zero download.
+# leve, idempotente, a MESMA escola da adoção E94). v162 (Commit 5) —
+# A COLHEITA DO GEAR LEVER: o app de v158 sai dos rigs (o paru é o
+# único ajudante AUR e o AppImage abre pela própria mão da Loja — o
+# botão do cachyos-packageinstaller integra AppImage ao menu/dock SEM
+# app dedicado; presente em QUALQUER escopo = sai, best-effort); o
+# BAZAAR de era SEGUE aposentado (a loja gráfica Flatpak era a
+# redundância — sai dos DOIS escopos, best-effort); best-effort com
+# veredito NOMEADO no papel, NUNCA bloqueiam a dose (a rede de apps é
+# a rede do dono). Idempotente: ausente = UMA linha de convergência,
+# zero download.
 adota_lojas() {
     command -v flatpak >/dev/null 2>&1 || { ulog "lojas: flatpak ausente — nada a fazer (honesto)"; return 0; }
     if ! grep -q '^flathub' <<<"$(flatpak remotes --system 2>/dev/null)"; then
@@ -698,40 +698,43 @@ adota_lojas() {
     else
         ulog "lojas: Flathub já presente — nada a fazer"
     fi
-    # v158 — O GEAR LEVER VOLTA AO SISTEMA (a bancada real na 1.0-157:
-    # a casa precisa do extrator dedicado de AppImages — o app integra
-    # ao menu/dock e gera o .desktop; a Loja cobre os repos, não a
-    # integração). O juízo fala os DOIS ESCOPOS (a lição F29 T4): presente
-    # em QUALQUER escopo = nada a fazer; a instalação --system é
-    # best-effort de sempre (recusa = linha no papel, a dose segue) e
-    # idempotente por natureza. O NUNCA é lei: o it.mijorus.gearlever
-    # NÃO mora em nenhuma lista de remoção da casa (a porteira cobra).
-    local id
-    id="it.mijorus.gearlever"
-    if flatpak info --system "$id" >/dev/null 2>&1; then
-        ulog "lojas: Gear Lever já presente (--system) — nada a fazer"
-    elif flatpak info --user "$id" >/dev/null 2>&1; then
-        ulog "lojas: Gear Lever já presente (--user) — nada a fazer (a dose não duplica o app no --system)"
-    else
+    # v162 (Commit 5) — O GEARLEVER FECHA A CONTA (a colheita v162 ceifou
+    # o yay E o gearlever: o paru é o único ajudante AUR e o AppImage abre
+    # pela própria mão da Loja — o botão do cachyos-packageinstaller
+    # integra o AppImage ao menu/dock SEM app dedicado). A era v158
+    # reinstalava o app flatpak idempotente; a v162 COLHE o que restou
+    # nos rigs nos DOIS ESCOPOS (a lição F29 T4 ao contrário: presente em
+    # QUALQUER escopo = sai, best-effort, com voz no papel — o posup
+    # re-tenta na próxima dose e o lançador .desktop sai pelo PACOTE).
+    if flatpak info --system it.mijorus.gearlever >/dev/null 2>&1; then
         _flg_rc=0
-        _flg_out="$(flatpak install --system --noninteractive --or-update flathub "$id" 2>&1)" || _flg_rc=$?
+        _flg_out="$(flatpak uninstall --system --noninteractive it.mijorus.gearlever 2>&1)" || _flg_rc=$?
         if [ "$_flg_rc" = 0 ]; then
-            ulog "lojas: Gear Lever presente (--system — o extrator de AppImages da casa, restaurado na v158)"
+            ulog "lojas: o gearlever de era SAIU (--system — o AppImage abre pela mão da Loja, a colheita v162)"
         else
-            ulog "lojas: Gear Lever não instalou agora (rc=$_flg_rc, stderr: $(printf '%s' "$_flg_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort, nunca bloqueia"
+            ulog "lojas: o gearlever não saiu do --system agora (rc=$_flg_rc, stderr: $(printf '%s' "$_flg_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
         fi
+        unset _flg_rc _flg_out
     fi
-    unset _flg_rc _flg_out
+    if flatpak info --user it.mijorus.gearlever >/dev/null 2>&1; then
+        _flg_rc=0
+        _flg_out="$(flatpak uninstall --user --noninteractive it.mijorus.gearlever 2>&1)" || _flg_rc=$?
+        if [ "$_flg_rc" = 0 ]; then
+            ulog "lojas: o gearlever de era SAIU (--user — o escopo do dono converge junto)"
+        else
+            ulog "lojas: o gearlever não saiu do --user agora (rc=$_flg_rc, stderr: $(printf '%s' "$_flg_out" | tail -c 200 | tr '\n' ';')) — a próxima dose tenta de novo, best-effort"
+        fi
+        unset _flg_rc _flg_out
+    fi
     # v156 — O BAZAAR SAI DO SISTEMA (a unificação da loja: o
     # cachyos-packageinstaller gerencia o mundo Flatpak numa interface
     # só — a loja gráfica de era era redundância pura). O juízo fala
     # os DOIS ESCOPOS (a lição F29 T4: o app pode morar NO ESCOPO DO
     # USUÁRIO); a remoção é best-effort de sempre (recusa = linha no
     # papel, a dose segue) e idempotente por natureza (ausente = pulo
-    # honesto). O GEAR LEVER NÃO É DESTE JUÍZO (e nunca mais será — a
-    # v158 o restaurou; a porteira cobra o nunca). O alvo é UM só, o
-    # Bazaar — sem loop de era (o SC2043 do shellcheck caça laço de
-    # item único; a ceifa fala o id DIRETO nos dois escopos).
+    # honesto). O alvo é UM só, o Bazaar — sem loop de era (o SC2043
+    # do shellcheck caça laço de item único; a ceifa fala o id DIRETO
+    # nos dois escopos).
     if flatpak info --system io.github.kolunmi.Bazaar >/dev/null 2>&1; then
         _flz_rc=0
         _flz_out="$(flatpak uninstall --system --noninteractive io.github.kolunmi.Bazaar 2>&1)" || _flz_rc=$?

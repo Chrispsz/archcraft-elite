@@ -577,7 +577,7 @@ cp -p /work/elite/airootfs/etc/skel/.config/imv/config \
 # implementação permanente contra os updates do pacman)
 mkdir -p /tmp/elite-src/elite-system/files/etc/skel/.local/share/applications
 for _v156_dsk in thunar-settings thunar-bulk-rename btrfs-assistant gparted \
-                 wdisplays blueman-manager pwvucontrol lwgtk; do
+                 wdisplays blueman-manager pwvucontrol; do
     cp -p "/work/elite/airootfs/etc/skel/.local/share/applications/$_v156_dsk.desktop" \
           "/tmp/elite-src/elite-system/files/etc/skel/.local/share/applications/$_v156_dsk.desktop"
 done
@@ -907,14 +907,13 @@ cp -p /work/elite/airootfs/usr/local/share/applications/org.coolercontrol.Cooler
 # com a mesma ordem)
 cp -p /work/elite/airootfs/usr/local/share/applications/cachyos-pi.desktop \
       /tmp/elite-src/elite-system/files/usr/local/share/applications/cachyos-pi.desktop
-# v158 (1.0-158) — O OVERRIDE DO GEARLEVER VOLTA AO PACOTE (a bancada
-# real na 1.0-157 provou que a casa precisa do extrator dedicado de
-# AppImages: a v156 aposentou o app com a unificação da loja, a v158
-# restaura — o app no E23 da ISO E na adota_lojas da dose, e as curas
-# F22/F29 de era com ele: o GSK_RENDERER=gl do coredump glycin/wayland
-# do stack AMDROC e o Exec flatpak que o gatilho do rig entende)
-cp -p /work/elite/airootfs/usr/local/share/applications/it.mijorus.gearlever.desktop \
-      /tmp/elite-src/elite-system/files/usr/local/share/applications/it.mijorus.gearlever.desktop
+# v162 (Commit 5) — O OVERRIDE DO GEARLEVER MORREU COM O APP (a colheita
+# v162 ceifou o yay E o gearlever — o paru é o único ajudante e o
+# AppImage abre pela mão da própria Loja; o lançador .desktop de v158
+# apontava para um app que a casa DESINSTALA: órfão apontado no
+# inventário do dump-profundo-v161 — o arquivo sai do airootfs, do
+# staging E do molde; a varredura E98 de baixo segue embarcando TODO
+# override vivo que restar no dir)
 # F22 (1.0-142) — AS UNITS --user DO TRIO DA SESSÃO no pacote (a fonte
 # única é o overlay do airootfs; o pre_install colhe o fóssil de ISO e
 # o package() instala o dono — a mesma dança das units de sistema)
@@ -1216,11 +1215,15 @@ ${unames_user}
     MOLDE[loja_rm]='    for _loja_d in /usr/local/share/applications/cachyos-pi.desktop /usr/local/share/applications/cachyos-packageinstaller.desktop; do
         [ -e "$_loja_d" ] && rm -f "$_loja_d"
     done'$'\n'
-    # v158 — O OVERRIDE DO GEARLEVER VOLTA (a restauração do app flatpak
-    # de era: as curas F22/F29 — env GSK_RENDERER=gl na frente do
-    # XDG_DATA_DIRS — seguem donas da frente do export do flatpak)
-    MOLDE[gl_install]='    install -Dm644 "${startdir}/files/usr/local/share/applications/it.mijorus.gearlever.desktop" "${pkgdir}/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
-    MOLDE[gl_rm]='    [ -e "/usr/local/share/applications/it.mijorus.gearlever.desktop" ] && rm -f "/usr/local/share/applications/it.mijorus.gearlever.desktop"'$'\n'
+    # v162 (Commit 5) — O MOLDE DO GEARLEVER MORREU COM O APP (a ceifa
+    # v162 colhe o yay E o gearlever dos rigs: o lançador de v158 virou
+    # órfão no inventário do dump v161 — o pacote para de EMBALAR o
+    # morto; o pacman colhe o arquivo dos rigs na transação do upgrade
+    # — dono antigo do caminho, fora da lista nova, remoção automática)
+    MOLDE[gl_rm]='    # v162: o fóssil do gearlever de era SAI do chão do rig (o app foi ceifado — o lançador não pode sobreviver ao dono)
+    for _v162gl in /usr/local/share/applications/it.mijorus.gearlever.desktop; do
+        [ -e "$_v162gl" ] && rm -f "$_v162gl"
+    done'$'\n'
     # F22 — O MESTRE LXQT (icon_theme=Papirus-Dark — o fim do 'Fallback
     # Icon Theme (Oxygen) not found'; entregue ao lar absent-only pela dose)
     MOLDE[lxqt_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/lxqt/lxqt.conf" "${pkgdir}/usr/local/share/elite/lxqt/lxqt.conf"'$'\n'
@@ -1353,11 +1356,15 @@ ${unames_user}
     # v156 — OS OVERRIDES DA CURADORIA DA GAVETA NO /etc/skel do pacote
     # (o usuário novo herda pelo useradd -m; o post-upgrade entrega
     # absent-only aos homes vivos e o craft-apps re-planta a cada W-d)
+    # v162 (Commit 5) — o lwgtk SAI da lista (o órfão do inventário: o
+    # app NUNCA morou na packages.add — o override NoDisplay de v156
+    # sombreava um app que a distro não entrega; o fóssil sai do skel,
+    # do pacote e das listas da casa)
     MOLDE[skelapps_install]='    install -d "${pkgdir}/etc/skel/.local/share/applications"
-    for _v156d in thunar-settings thunar-bulk-rename btrfs-assistant gparted wdisplays blueman-manager pwvucontrol lwgtk; do
+    for _v156d in thunar-settings thunar-bulk-rename btrfs-assistant gparted wdisplays blueman-manager pwvucontrol; do
         install -m644 "${startdir}/files/etc/skel/.local/share/applications/${_v156d}.desktop" "${pkgdir}/etc/skel/.local/share/applications/${_v156d}.desktop"
     done'$'\n'
-    MOLDE[skelapps_rm]='    for _v156r in thunar-settings thunar-bulk-rename btrfs-assistant gparted wdisplays blueman-manager pwvucontrol lwgtk; do
+    MOLDE[skelapps_rm]='    for _v156r in thunar-settings thunar-bulk-rename btrfs-assistant gparted wdisplays blueman-manager pwvucontrol; do
         [ -e "/etc/skel/.local/share/applications/${_v156r}.desktop" ] && rm -f "/etc/skel/.local/share/applications/${_v156r}.desktop"
     done'$'\n'
     MOLDE[portalconf_rm]='    [ -e "/usr/local/share/elite/xdg-desktop-portal-wlr/config" ] && rm -f "/usr/local/share/elite/xdg-desktop-portal-wlr/config"'$'\n'
@@ -4755,7 +4762,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@gl_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
