@@ -235,7 +235,9 @@ unset _cn _dsk _orfaos_ceifa
 # lista das SETE da higiene v160) OU no mapa do build (as ferramentas da
 # SESSÃO LIVE: calamares/abif — nomeadas no case de exclusão do pacote,
 # colhidas do alvo pelo elite-limpeza-live); override sem alvo é fóssil
-# (o lwgtk e o lstopo de era morrem aqui para sempre)
+# (o lwgtk de era morre aqui para sempre; v163: o par lstopo/
+# lstopo-no-graphics é CIDADÃO — a cerca _ofan do posup nomeia o
+# hwloc como PACOTE-PAI dos dois lançadores do Hardware Locality)
 _pkgs_reais="$(awk '!/^[[:space:]]*#/ && NF {print $1}' "$REPO/elite/packages.add")"
 _orfaos_sombra=""
 while IFS= read -r _dsk; do

@@ -988,14 +988,20 @@ fi
 if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \
    && [ -x /usr/local/bin/elite-post-upgrade ]; then
     _v161_falta=0
-    for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors flatpak octopi; do
+    # v163 — o cachyos-mirrorlist entra no filtro (a evidência do
+    # dump-profundo-v162 §5: a Loja morria no erro 255 ao classificar
+    # espelhos — o grade cachyos-rate-mirrors lê o mirrorlist que SÓ
+    # este pacote entrega)
+    for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi; do
         pacman -Qq "$_v161_pac" >/dev/null 2>&1 || _v161_falta=1
     done
     if [ "$_v161_falta" = 1 ] || pacman -Qq yay >/dev/null 2>&1 \
+       || pacman -Qq reflector >/dev/null 2>&1 \
+       || pacman -Qq rate-mirrors >/dev/null 2>&1 \
        || pacman -Qq gearlever >/dev/null 2>&1; then
         /usr/local/bin/elite-post-upgrade pacotes >/dev/null 2>&1 \
-            && tlog "v162: o modo pacotes do post-upgrade DESPACHADO (a pilha da Loja — xclip/paru/mirrors/flatpak/octopi --needed UM-POR-UM + a colheita do yay E do gearlever — veste no worker da fronteira db.lck)" \
-            || tlog "v162: o modo pacotes recusado (o post-upgrade vivo segurou a vez? — a próxima transação re-tenta)"
+            && tlog "v163: o modo pacotes do post-upgrade DESPACHADO (a pilha da Loja — xclip/paru/mirrors/cachyos-mirrorlist/flatpak/octopi --needed UM-POR-UM + a colheita do yay/reflector/rate-mirrors/gearlever — veste no worker da fronteira db.lck)" \
+            || tlog "v163: o modo pacotes recusado (o post-upgrade vivo segurou a vez? — a próxima transação re-tenta)"
     fi
     unset _v161_falta _v161_pac
 fi

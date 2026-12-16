@@ -211,6 +211,11 @@ pacman-contrib
 ##            o yay de era sai: zero duplicidade);
 ##   cachyos-rate-mirrors → o grade de espelhos do CachyOS (a Loja e
 ##            o sistema nascem com o mirror mais rápido do dia);
+##   cachyos-mirrorlist → v163 — O MIRRORLIST QUE O GRADE LÊ (a
+##            evidência do dump-profundo-v162 §5: a Loja morria no
+##            erro 255 ao classificar espelhos — o cachyos-rate-mirrors
+##            lê o /etc/pacman.d/cachyos-mirrorlist que SÓ este pacote
+##            entrega; sem ele o grade nasce MORTO);
 ##   flatpak→ o mundo Flathub (o remote vem pelo hook elite-flathub em
 ##            TODO install/upgrade do flatpak — ISO e rigs no mesmo
 ##            gesto; a loja e o 'flatpak install flathub <app>' de cara);
@@ -223,6 +228,7 @@ pacman-contrib
 cachyos-packageinstaller
 paru
 cachyos-rate-mirrors
+cachyos-mirrorlist
 flatpak
 octopi
 

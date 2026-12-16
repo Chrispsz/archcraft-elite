@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tests/phases/63-thunar-sim.sh — FASE 6.3 · A EXTRAÇÃO SEGURA (v160)
+# tests/phases/63-thunar-sim.sh — FASE 6.3 · A EXTRAÇÃO SEGURA (v160 → v163)
 # ══════════════════════════════════════════════════════════════════════════
 # A SIMULAÇÃO DO .ZIP HOSTIL (a evidência do rig: o archive criado FORA
 # da casa carrega os bits DE QUEM empacotou — o xarchiver preserva os
@@ -25,7 +25,14 @@
 #   F · O JUIZ-v160 — o reconcile dos QUATRO verbos no uca.xml vivo +
 #       a ceifa das sombras .desktop de era, pela porta juiz-v160 do
 #       posup no rig de mentira (backup único, idempotência na 2ª
-#       passada, a ação do DONO intocada).
+#       passada, a ação do DONO intocada);
+#   G · v163 — O 2-ARGS DIRETO NO $PWD (a mão da bancada: o motor
+#       direto que RECUSA veste a QUEDA da gramática do Thunar com o
+#       destino = o DIRETÓRIO CORRENTE — o no-op mentiroso de era
+#       morre provado; a cura alcança SÓ o que a extração NASCEU);
+#   G2 · v163 — O 3-ARGS DO MOTOR DIRETO (o xarchiver SÍNCRONO veste
+#       de primeira no destino declarado — o background (&) do tap
+#       REAL de era morre provado; o papel fica calado na via direta).
 # ══════════════════════════════════════════════════════════════════════════
 set -uo pipefail
 source "$(dirname "$0")/../lib/core.sh"
@@ -174,14 +181,27 @@ rc=$?
     && t_ok "tap D: a 2ª extração no mesmo alvo é idempotente (600 segue 600 — a soma não tira bit nenhum)" \
     || t_fail "tap D: a idempotência" "rc=$rc modo=$(stat -c %a "$A/destino/LEIA-ME.txt" 2>/dev/null)"
 
-# ═══ G · v162 — O 2-ARGS DIRETO (a mão da bancada: `extract-here <arquivo>`) ═══
-# o dump-profundo-v161 provou o teste morto: o tap REAL só entende a
-# GRAMÁTICA DO THUNAR (3 args) e a forma curta morria calada. O wrapper
-# hoje delega verbatim, colhe o rc RUIM e veste a QUEDA com a forma de 3
-# argumentos — a extração NASCE ao lado do archive e a cura alcança o
-# destino derivado (o LADO do archive).
+# ═══ G · v163 — O 2-ARGS DIRETO NO $PWD (a mão da bancada: `extract-here <arquivo>`) ═══
+# o dump-profundo-v162 §6 provou o réu: o tap REAL de 2 args é um
+# NO-OP silencioso com rc=0 (a gramática dele é <destino> <arquivo> —
+# com o arquivo sozinho NADA nascia no chão da bancada) e o rc 0
+# calado GAVA a queda de sempre. HOJE o wrapper é o DONO da forma
+# curta: o xarchiver DIRETO e SÍNCRONO no $PWD primeiro (o "aqui" é o
+# DIRETÓRIO CORRENTE — o cd da bancada vem antes) e, quando o motor
+# não veste, a GRAMÁTICA DO THUNAR no tap REAL veste de queda com o
+# destino = o $PWD; a cura alcança SÓ as entradas NOVAS (a foto do
+# antes é a régua — o chão do dono NUNCA é varrido por inteiro).
 G="$SIM/g-here-2args"
-mkdir -p "$G/usr/lib/xfce4/thunar-archive-plugin" "$G/home"
+mkdir -p "$G/usr/lib/xfce4/thunar-archive-plugin" "$G/home" "$G/bin" "$G/chao-da-bancada"
+# o motor de mentira que RECUSA (rc=5): o xarchiver direto não veste e
+# a queda da gramática do Thunar salva a extração — o no-op mentiroso
+# de era (rc=0 calado com o chão limpo) morre provado NESTE palco
+cat >"$G/bin/xarchiver" <<'XG'
+#!/bin/sh
+# o xarchiver de mentira — recusa de bancada (o motor direto não veste)
+exit 5
+XG
+chmod 755 "$G/bin/xarchiver"
 cat >"$G/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'GSTUB'
 #!/bin/sh
 # o tap REAL de mentira — SÓ a gramática do Thunar (3 args): o 2-args
@@ -197,41 +217,124 @@ echo "tap real: forma curta recusada" >&2
 exit 9
 GSTUB
 chmod 755 "$G/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
-printf 'PK-fake\n' >"$G/teste0600.zip"
-chmod 644 "$G/teste0600.zip"
-ELITE_SYSROOT="$G" HOME="$G/home" sh "$REPO/$TAP" extract-here "$G/teste0600.zip"
+printf 'PK-fake\n' >"$G/chao-da-bancada/teste0600.zip"
+chmod 644 "$G/chao-da-bancada/teste0600.zip"
+# o vizinho HOSTIL de era no MESMO chão (a régua da foto: a cura
+# alcança SÓ o que a extração NASCEU — o 000 de era segue 000)
+printf 'vizinho hostil de era\n' >"$G/chao-da-bancada/vizinho-hostil.txt"
+chmod 000 "$G/chao-da-bancada/vizinho-hostil.txt"
+# a mão da bancada: o cd vem ANTES (o "aqui" da forma curta é o
+# DIRETÓRIO CORRENTE — a régua v163)
+( cd "$G/chao-da-bancada" \
+    && env PATH="$G/bin:$PATH" ELITE_SYSROOT="$G" HOME="$G/home" \
+        sh "$REPO/$TAP" extract-here "teste0600.zip" )
 rc=$?
 if [ "$rc" = 0 ]; then
-    t_ok "tap G: o 2-args direto EXTRAIU de verdade (a queda da gramática do Thunar vestiu — o rc morto de era virou 0)"
+    t_ok "tap G: o 2-args direto EXTRAIU de verdade (o motor recusou e a queda da gramática do Thunar vestiu no $PWD — o no-op mentiroso de era virou extração)"
 else
     t_fail "tap G: o 2-args direto" "esperado 0 (a queda veste), veio $rc"
 fi
-_mode_pasta="$(stat -c %a "$G/pasta_travada" 2>/dev/null || echo '?')"
-_mode_arq="$(stat -c %a "$G/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
+_mode_pasta="$(stat -c %a "$G/chao-da-bancada/pasta_travada" 2>/dev/null || echo '?')"
+_mode_arq="$(stat -c %a "$G/chao-da-bancada/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
 if [ "$_mode_pasta" = 700 ] && [ "$_mode_arq" = 600 ]; then
-    t_ok "tap G: o destino NASCIDO ao lado do archive foi curado (600/000 → 700/600 — o ícone X morre na porta)"
+    t_ok "tap G: o NASCIDO no DIRETÓRIO CORRENTE foi curado (600/000 → 700/600 — a régua da foto alcança SÓ o que a extração vestiu)"
 else
-    t_fail "tap G: a cura do destino derivado" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
+    t_fail "tap G: a cura do que nasceu no \$PWD" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
 fi
 if grep -q 'GRAMÁTICA DO THUNAR' "$G/home/.cache/elite/compress.log" 2>/dev/null; then
-    t_ok "tap G: o papel narra a queda da forma curta (a gramática de 3 args extraiu de verdade)"
+    t_ok "tap G: o papel narra a queda da forma curta (o motor direto não vestiu — a gramática de 3 args extraiu de verdade)"
 else
     t_fail "tap G: o papel da queda" "sem a linha 'GRAMÁTICA DO THUNAR' no compress.log"
 fi
-_mode_zip="$(stat -c %a "$G/teste0600.zip" 2>/dev/null || echo '?')"
-[ "$_mode_zip" = 644 ] \
-    && t_ok "tap G: o archive da seleção intocado (644 — a cura soma nos destinos, nunca no que está são)" \
-    || t_fail "tap G: o archive são" "esperado 644, veio $_mode_zip"
-unset G _mode_pasta _mode_arq _mode_zip
+_mode_zip="$(stat -c %a "$G/chao-da-bancada/teste0600.zip" 2>/dev/null || echo '?')"
+_mode_viz="$(stat -c %a "$G/chao-da-bancada/vizinho-hostil.txt" 2>/dev/null || echo '?')"
+# o stat -c %a do 000 é "0" (sem o padding de era) — as DUAS caras casam
+_mode_viz_ok=0
+case "$_mode_viz" in 0|000) _mode_viz_ok=1 ;; esac
+if [ "$_mode_zip" = 644 ] && [ "$_mode_viz_ok" = 1 ]; then
+    t_ok "tap G: o archive são e o VIZINHO hostil de era INTOCADOS (644/000 — a cura soma SÓ no que nasceu, nunca varre o chão do dono)"
+else
+    t_fail "tap G: o chão do dono" "zip=$_mode_zip vizinho=$_mode_viz (esperado 644/000)"
+fi
+unset G _mode_pasta _mode_arq _mode_zip _mode_viz _mode_viz_ok
 
-# ═══ H · v162 — O 3-ARGS DO THUNAR (`extract-here <destino> <arquivo>`) ═══
-# a forma do plugin passa INTEIRA: a delegação verbatim veste de PRIMEIRA
-# (rc=0, sem queda) e o destino declarado é curado como qualquer argumento.
-H="$SIM/h-here-3args"
-mkdir -p "$H/usr/lib/xfce4/thunar-archive-plugin" "$H/home" "$H/destino-thunar"
-cat >"$H/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'HSTUB'
+# ═══ G2 · v163 — O 3-ARGS DO MOTOR DIRETO (`extract-here <destino> <arquivo>`) ═══
+# o outro réu do dump-profundo-v162 §6: o tap REAL de 3 args lança o
+# xarchiver em BACKGROUND (&) — o stat da bancada corria ANTES da
+# extração terminar e o arquivo interno "não existia" (a corrida
+# colhia a árvore pela metade). HOJE o wrapper é o DONO da forma do
+# plugin: o xarchiver DIRETO e SÍNCRONO no destino declarado (subshell
+# cd'ado — ZERO background, zero corrida) e o tap REAL veste SÓ de
+# queda; o destino declarado segue a régua de argumento de sempre (a
+# árvore inteira dele).
+G2="$SIM/g2-here-3args"
+mkdir -p "$G2/usr/lib/xfce4/thunar-archive-plugin" "$G2/home" "$G2/bin" "$G2/destino-thunar"
+# o motor de mentira que VESTE de primeira: SÍNCRONO no cwd (o tap
+# veste o subshell cd'ado no destino declarado — o background de era
+# morre provado pelo chão completo no primeiro stat)
+cat >"$G2/bin/xarchiver" <<'XG2'
 #!/bin/sh
-# o tap REAL de mentira — a forma do Thunar de sempre (3 args) de primeira
+# o xarchiver de mentira — o motor direto e SÍNCRONO da casa (extrai
+# no cwd na hora: o arquivo de DENTRO existe no primeiro stat)
+if [ "$1" = "--extract-here" ] && [ -f "$2" ]; then
+    mkdir -p pasta_travada 2>/dev/null || true
+    printf 'teste\n' >pasta_travada/arquivo.txt
+    chmod 000 pasta_travada/arquivo.txt
+    chmod 600 pasta_travada
+    exit 0
+fi
+exit 9
+XG2
+chmod 755 "$G2/bin/xarchiver"
+# o tap REAL de mentira que NUNCA pode rodar (a gramática nativa é a
+# QUEDA — se ela vestisse com o motor vivo, o grito nomeia o réu)
+cat >"$G2/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'G2STUB'
+#!/bin/sh
+echo "tap real: NÃO ERA PRA MIM (o motor direto veste primeiro)" >&2
+exit 9
+G2STUB
+chmod 755 "$G2/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+printf 'PK-fake\n' >"$G2/pacote.zip"
+chmod 644 "$G2/pacote.zip"
+env PATH="$G2/bin:$PATH" ELITE_SYSROOT="$G2" HOME="$G2/home" \
+    sh "$REPO/$TAP" extract-here "$G2/destino-thunar" "$G2/pacote.zip"
+rc=$?
+[ "$rc" = 0 ] \
+    && t_ok "tap G2: o 3-args veste pelo MOTOR DIRETO e SÍNCRONO (o background (&) do tap REAL de era morre — o chão existe no primeiro stat)" \
+    || t_fail "tap G2: o 3-args do motor direto" "esperado 0, veio $rc"
+_mode_pasta="$(stat -c %a "$G2/destino-thunar/pasta_travada" 2>/dev/null || echo '?')"
+_mode_arq="$(stat -c %a "$G2/destino-thunar/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
+if [ "$_mode_pasta" = 700 ] && [ "$_mode_arq" = 600 ]; then
+    t_ok "tap G2: o destino declarado curado pela régua de argumento (600/000 → 700/600 — o ícone X morre na porta)"
+else
+    t_fail "tap G2: a cura do destino declarado" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
+fi
+if grep -q 'TAP REAL' "$G2/home/.cache/elite/compress.log" 2>/dev/null; then
+    t_fail "tap G2: o papel calado na via direta (a queda só narra quando VESTE — o motor direto é silêncio)" "achada a linha do TAP REAL no compress.log"
+else
+    t_ok "tap G2: a via direta é silêncio no papel (o motor vestiu de primeira — a linha da queda é só de quem precisou dela)"
+fi
+_mode_zip="$(stat -c %a "$G2/pacote.zip" 2>/dev/null || echo '?')"
+[ "$_mode_zip" = 644 ] \
+    && t_ok "tap G2: o archive da seleção intocado (644 — a cura soma nos destinos, nunca no que está são)" \
+    || t_fail "tap G2: o archive são" "esperado 644, veio $_mode_zip"
+# a SEGUNDA CARA do G2 — A QUEDA da forma do plugin: o motor RECUSA
+# (rc=5) e a gramática NATIVA do tap REAL veste de queda — o rc do
+# CAMINHO QUE VESTIU é 0 (o rc morto do motor NUNCA herda a vitória
+# alheia — a lição do `|| _rc=$?` de era que devolvia 127 com o chão
+# cheio)
+G2B="$SIM/g2b-here-3args-queda"
+mkdir -p "$G2B/usr/lib/xfce4/thunar-archive-plugin" "$G2B/home" "$G2B/bin" "$G2B/destino-thunar"
+cat >"$G2B/bin/xarchiver" <<'XG2B'
+#!/bin/sh
+# o xarchiver de mentira — recusa de bancada (o motor direto não veste)
+exit 5
+XG2B
+chmod 755 "$G2B/bin/xarchiver"
+cat >"$G2B/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'G2BSTUB'
+#!/bin/sh
+# o tap REAL de mentira — a gramática NATIVA do plugin (3 args) que
+# veste a queda com o destino declarado
 if [ "$#" -eq 3 ] && [ "$1" = extract-here ] && [ -d "$2" ]; then
     mkdir -p "$2/pasta_travada" 2>/dev/null || true
     printf 'teste\n' >"$2/pasta_travada/arquivo.txt"
@@ -240,25 +343,29 @@ if [ "$#" -eq 3 ] && [ "$1" = extract-here ] && [ -d "$2" ]; then
     exit 0
 fi
 exit 9
-HSTUB
-chmod 755 "$H/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
-printf 'PK-fake\n' >"$H/pacote.zip"
-ELITE_SYSROOT="$H" HOME="$H/home" sh "$REPO/$TAP" extract-here "$H/destino-thunar" "$H/pacote.zip"
+G2BSTUB
+chmod 755 "$G2B/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+printf 'PK-fake\n' >"$G2B/pacote.zip"
+chmod 644 "$G2B/pacote.zip"
+env PATH="$G2B/bin:$PATH" ELITE_SYSROOT="$G2B" HOME="$G2B/home" \
+    sh "$REPO/$TAP" extract-here "$G2B/destino-thunar" "$G2B/pacote.zip"
 rc=$?
 [ "$rc" = 0 ] \
-    && t_ok "tap H: o 3-args do Thunar passa INTEIRO de primeira (a delegação verbatim — sem queda nenhuma)" \
-    || t_fail "tap H: o 3-args do Thunar" "esperado 0, veio $rc"
-_mode_pasta="$(stat -c %a "$H/destino-thunar/pasta_travada" 2>/dev/null || echo '?')"
-_mode_arq="$(stat -c %a "$H/destino-thunar/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
-if [ "$_mode_pasta" = 700 ] && [ "$_mode_arq" = 600 ]; then
-    t_ok "tap H: o destino declarado curado (o juízo de argumento de sempre — 700/600)"
+    && t_ok "tap G2: a queda da gramática NATIVA veste quando o motor recusa (o rc do caminho que VESTIU é 0 — o 5 do motor não herda a vitória alheia)" \
+    || t_fail "tap G2: a queda do 3-args" "esperado 0, veio $rc"
+_mode_pasta2="$(stat -c %a "$G2B/destino-thunar/pasta_travada" 2>/dev/null || echo '?')"
+_mode_arq2="$(stat -c %a "$G2B/destino-thunar/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
+if [ "$_mode_pasta2" = 700 ] && [ "$_mode_arq2" = 600 ]; then
+    t_ok "tap G2: o destino da queda curado idem (600/000 → 700/600 — a régua de argumento não conhece a via que vestiu)"
 else
-    t_fail "tap H: a cura do destino declarado" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
+    t_fail "tap G2: a cura do destino da queda" "pasta=$_mode_pasta2 arquivo=$_mode_arq2 (esperado 700/600)"
 fi
-grep -q 'GRAMÁTICA DO THUNAR' "$H/home/.cache/elite/compress.log" 2>/dev/null \
-    && t_fail "tap H: o papel calado na via direta (a queda só narra quando VESTE — o 3-args é a via de sempre)" \
-    || t_ok "tap H: a via direta é silêncio no papel (a linha da queda é só da forma curta que precisou dela)"
-unset H _mode_pasta _mode_arq
+if grep -q 'vestiu pelo TAP REAL' "$G2B/home/.cache/elite/compress.log" 2>/dev/null; then
+    t_ok "tap G2: o papel narra a queda da forma do plugin (a gramática nativa extraiu de verdade)"
+else
+    t_fail "tap G2: o papel da queda nativa" "sem a linha 'vestiu pelo TAP REAL' no compress.log"
+fi
+unset G2 G2B _mode_pasta _mode_arq _mode_zip _mode_pasta2 _mode_arq2
 
 # ═══ E · O COMPRIMIR DETERMINÍSTICO (a ressurreição sem zenity) ═══
 E="$SIM/e-compress"; mkdir -p "$E/bin" "$E/home" "$E/pasta"

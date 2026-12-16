@@ -1,6 +1,6 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
-# xarchiver.tap — O WRAPPER DA ELITE (v160 → v162 · a porta de TODA extração)
+# xarchiver.tap — O WRAPPER DA ELITE (v160 → v162 → v163 · a porta de TODA extração)
 # ───────────────────────────────────────────────────────────────────────────
 # A LEI DO 0600/0000 (a evidência do rig): o .zip criado FORA da casa
 # (Windows/outra distro/servidor) carrega os bits de permissão DE QUEM
@@ -10,25 +10,37 @@
 # dono acha que o arquivo VEIO CORROMPIDO — era permissão, nunca
 # conteúdo.
 #
-# v162 — AS DUAS GRAMÁTICAS DO EXTRACT-HERE (a evidência do
-# dump-profundo-v161: o teste direto `xarchiver.tap extract-here
-# teste0600.zip` NÃO extraiu — o tap REAL do thunar-archive-plugin
-# espera a forma de 3 argumentos dele e o 2-args direto morria
-# calado). O wrapper hoje ACEITA AS DUAS:
+# v163 — A EXTRAÇÃO GARANTIDA NAS DUAS GRAMÁTICAS (a evidência do
+# dump-profundo-v162 §5: o teste 2-args NÃO EXTRAIU NADA e o 3-args
+# deixou o arquivo de DENTRO no chão — dois réus nomeados):
+#   · o tap REAL de 2 args trata o $2 como PASTA (a gramática dele é
+#     <destino> <arquivo>) — com o arquivo sozinho ele é um NO-OP
+#     silencioso com rc=0: o wrapper de era delegava, colhia o 0 e a
+#     queda (gated no rc != 0) NUNCA corria — NADA nascia no chão;
+#   · o tap REAL de 3 args lança o xarchiver em BACKGROUND (&) — o
+#     stat da bancada corria ANTES da extração terminar e o arquivo
+#     interno "não existia" (o diretório aparecia primeiro, a corrida
+#     colhia a árvore pela metade).
+# O wrapper AGORA É O DONO DAS DUAS GRAMÁTICAS DO extract-here:
 #   · `extract-here <arquivo>` (2 args, a mão direta do dono/bancada)
-#     → a delegação verbatim primeiro; se o tap REAL recusar, a
-#     GRAMÁTICA DO THUNAR veste de queda (`extract-here <destino>
-#     <arquivo>` com o destino = o lado do archive);
+#     → o xarchiver DIRETO e SÍNCRONO no $PWD (o "aqui" da forma curta
+#     é o diretório CORRENTE — a bancada sempre cd's antes); se o
+#     xarchiver não vestiu, a GRAMÁTICA DO THUNAR no tap REAL veste
+#     de queda com o destino = o $PWD;
 #   · `extract-here <destino> <arquivo>` (3 args, o Thunar de sempre)
-#     → passa inteiro.
-# E A CURA ALCANÇA O DESTINO NASCIDO: o lado onde a extração mora é
-# NORMALIZADO nas duas formas (o destino declarado, ou o lado do
-# archive no 2-args — a árvore recém-nascida veste u+rwX/u+rw na
-# porta, o chmod -R u+rwX de rede quando o find falta).
+#     → o xarchiver DIRETO e SÍNCRONO no destino declarado (zero
+#     background, zero corrida); se o xarchiver não vestiu, a
+#     delegação verbatim ao tap REAL (a gramática nativa dele).
+# A CURA ALCANÇA O QUE A EXTRAÇÃO NASCEU: a foto do destino ANTES da
+# extração é a régua — SÓ as entradas NOVAS (a árvore recém-nascida do
+# archive) vestem u+rwX/u+rw na 2-args (o $PWD do dono NUNCA é varrido
+# por inteiro); na 3-args o destino declarado é argumento e segue a
+# régua de sempre (a árvore inteira dele).
 #
-# O rc devolvido é SEMPRE o do tap REAL — o wrapper nunca inventa
-# veredito; e a normalização NUNCA tira bit nenhum (u+rwx/u+rw só
-# SOMAM os bits do dono — group/other intocados).
+# O rc devolvido é o do CAMINHO QUE VESTIU (o wrapper só inventa 0
+# quando a extração NASCEU de verdade — o no-op mentiroso de era morre);
+# e a normalização NUNCA tira bit nenhum (u+rwx/u+rw só SOMAM os bits
+# do dono — group/other intocados).
 #
 # O SEAM DO RIG (o mesmo idiom do elite-post-upgrade): o ELITE_SYSROOT
 # desloca o chão do tap REAL — a porteira planta um tap de mentira no
@@ -59,49 +71,101 @@ tap_log() {
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG" 2>/dev/null || true
 }
 
-# ── v162 — A LEITURA DOS DOIS MUNDOS (o verbo decide quem é quem) ─────────
-# _dst: o destino ONDE a extração mora (o alvo da cura); _arq: o archive.
-# Os verbos de fora (o -x da bancada, o extract-to do plugin) seguem o
-# juízo de ARGUMENTO de sempre (todo diretório/arquivo argumento é
-# candidato à cura) — o _dst só SOMA o destino que o verbo nomeia.
+# ── v163 — O SCRATCH DA FOTO (o antes/depois do destino: a régua do ──
+#      que a extração NASCEU — morto no fim pelo trap, nunca no chão)
+_scratch="$(mktemp -d "${TMPDIR:-/tmp}/elite-tap.XXXXXX" 2>/dev/null || true)"
+_scratch_limpa() {
+    [ -n "$_scratch" ] && rm -rf "$_scratch" 2>/dev/null
+    return 0
+}
+trap '_scratch_limpa' EXIT
+trap '_scratch_limpa; exit 130' INT
+trap '_scratch_limpa; exit 143' TERM
+
+# ── v163 — A FOTO DO DESTINO (a lista ordenada das entradas — a régua
+#      do ANTES; o LC_ALL=C é a ordem determinística do comm)
+foto_destino() { # foto_destino <dir> <arquivo-saída>
+    if [ -d "$1" ] && [ -n "$_scratch" ]; then
+        ls -A "$1" 2>/dev/null | LC_ALL=C sort >"$2"
+    elif [ -n "$_scratch" ]; then
+        : >"$2"
+    fi
+}
+
+# ── v163 — NASCEU ALGO? (a comparação da foto: o destino mudou de
+#      verdade — a extração vestiu pelo caminho que correu)
+_dest_mudou() { # _dest_mudou <dir> <foto-antes>
+    [ -n "$_scratch" ] || return 0 # sem scratch a queda segue o rc só
+    foto_destino "$1" "$_scratch/depois"
+    ! cmp -s "$2" "$_scratch/depois"
+}
+
+# ── v163 — AS DUAS GRAMÁTICAS DO extract-here (o wrapper é o DONO: o ──
+#      xarchiver DIRETO e SÍNCRONO primeiro — o no-op mentiroso do tap
+#      REAL de 2 args e o background (&) do de 3 morrem aqui; o tap
+#      REAL veste de QUEDA quando o xarchiver direto não dá conta)
 _verbo="${1:-}"
 _dst=""
 _arq=""
+_extraiu_queda=0
+_rc=0
 case "$_verbo" in
     extract-here)
-        if [ "$#" -ge 3 ] && [ -f "$3" ]; then
-            # a forma do Thunar (3 args): <destino> <arquivo>
+        if [ "$#" -eq 2 ] && [ -f "$2" ]; then
+            # A MÃO DIRETA (2 args): o destino é o DIRETÓRIO CORRENTE
+            # (o "aqui" da bancada e do dono — o cd vem antes da mão)
+            _arq="$2"
+            _dst="$PWD"
+            foto_destino "$_dst" "$_scratch/antes"
+            if command -v xarchiver >/dev/null 2>&1; then
+                xarchiver --extract-here "$_arq" || _rc=$?
+            else
+                _rc=127 # sem motor direto no chão
+            fi
+            # o direto não vestiu E nada nasceu: a GRAMÁTICA DO THUNAR
+            # no tap REAL com o destino = o $PWD (a queda de sempre)
+            if [ "$_rc" -ne 0 ] && ! _dest_mudou "$_dst" "$_scratch/antes"; then
+                if "$TAP_REAL" extract-here "$_dst" "$_arq"; then
+                    _rc=0
+                    _extraiu_queda=1
+                    tap_log "tap elite: o 2-args vestiu pela GRAMÁTICA DO THUNAR (o xarchiver direto não vestiu — o tap real extraiu no diretório corrente; v163)"
+                fi
+            fi
+        elif [ "$#" -ge 3 ] && [ -f "$3" ]; then
+            # A FORMA DO THUNAR (3 args): o destino declarado manda
             _dst="$2"
             _arq="$3"
-        elif [ "$#" -eq 2 ] && [ -f "$2" ]; then
-            # a mão direta (2 args): o destino é o LADO do archive
-            _arq="$2"
-            _dst="$(dirname "$2")"
+            foto_destino "$_dst" "$_scratch/antes"
+            if command -v xarchiver >/dev/null 2>&1; then
+                ( cd "$_dst" 2>/dev/null && xarchiver --extract-here "$_arq" ) || _rc=$?
+            else
+                _rc=127 # sem motor direto no chão
+            fi
+            # o direto não vestiu E nada nasceu: a delegação verbatim
+            # ao tap REAL (a gramática NATIVA dele — a forma de 3 args)
+            # — o rc é do CAMINHO QUE VESTIU: a vitória do tap REAL
+            # vira _rc=0 NA HORA (o rc morto do motor não herda a
+            # vitória alheia), a queda dele vira o rc DELE
+            if [ "$_rc" -ne 0 ] && ! _dest_mudou "$_dst" "$_scratch/antes"; then
+                if "$TAP_REAL" "$@"; then
+                    _rc=0
+                    _extraiu_queda=1
+                    tap_log "tap elite: o 3-args vestiu pelo TAP REAL (o xarchiver direto não vestiu — a gramática nativa do plugin extraiu; v163)"
+                else
+                    _rc=$?
+                fi
+            fi
+        else
+            # a forma desconhecida é da casa DELE: a delegação verbatim
+            "$TAP_REAL" "$@" || _rc=$?
         fi
         ;;
-    extract-to)
-        if [ "$#" -ge 3 ] && [ -n "$3" ]; then
-            _dst="$2"
-            _arq="$3"
-        fi
+    *)
+        # os outros verbos (-x, extract-to, os da frente): a delegação
+        # verbatim de sempre — o rc é DELE, o wrapper nunca inventa
+        "$TAP_REAL" "$@" || _rc=$?
         ;;
 esac
-
-# ── a delegação: o tap REAL com os MESMOS argumentos, o rc DELE ────────────
-_rc=0
-"$TAP_REAL" "$@" || _rc=$?
-
-# v162 — A QUEDA DA GRAMÁTICA DO THUNAR (o 2-args que o tap REAL não
-# vestiu: a forma de 3 argumentos dele — <destino> <arquivo> — veste
-# com o destino do lado do archive; o rc da queda SÓ veste se ela deu
-# boa — o veredito é SEMPRE do tap REAL, o wrapper nunca inventa)
-if [ "$_rc" -ne 0 ] && [ "$_verbo" = extract-here ] && [ "$#" -eq 2 ] \
-   && [ -n "$_arq" ] && [ -d "$_dst" ]; then
-    if "$TAP_REAL" extract-here "$_dst" "$_arq"; then
-        _rc=0
-        tap_log "tap elite: o 2-args direto vestiu pela GRAMÁTICA DO THUNAR (o tap real recusou a forma curta — a queda de 3 args extraiu de verdade; v162)"
-    fi
-fi
 
 # ── a normalização (a cura do ícone X): SÓ SOMA os bits do dono ──────────
 # A LIÇÃO DA PORTEIRA (provado em carne na fase 63): o chmod -R de era
@@ -154,17 +218,40 @@ for _a in "$@"; do
         fi
     fi
 done
-# v162 — O DESTINO NASCIDO DO VERBO (o lado onde a extração mora SEM
-# ser argumento da forma curta: o 2-args direto cura o LADO do
-# archive — a árvore recém-nascida ganha os bits na porta)
-[ -n "$_dst" ] && cura_dir "$_dst"
-unset _a _n _verbo _dst _arq
+# v163 — O QUE A EXTRAÇÃO NASCEU É A CURA DA FORMA CURTA (a foto do
+# $PWD: SÓ as entradas NOVAS vestem u+rwX/u+rw — o diretório corrente
+# do dono NUNCA é varrido por inteiro; a forma de 3 args cura o
+# destino declarado pela régua de argumento de sempre)
+if [ "$_verbo" = extract-here ] && [ "$#" -eq 2 ] && [ -n "$_dst" ] \
+   && [ -n "$_scratch" ] && [ -d "$_dst" ]; then
+    foto_destino "$_dst" "$_scratch/depois"
+    # as entradas NOVAS da foto (comm -13: só no depois) — a árvore do
+    # archive que acabou de nascer no chão do dono
+    comm -13 "$_scratch/antes" "$_scratch/depois" 2>/dev/null >"$_scratch/novos" || : >"$_scratch/novos"
+    while IFS= read -r _novo; do
+        [ -n "$_novo" ] || continue
+        if [ -d "$_dst/$_novo" ]; then
+            cura_dir "$_dst/$_novo"
+        elif [ -f "$_dst/$_novo" ]; then
+            if command -v find >/dev/null 2>&1; then
+                if [ -n "$(find "$_dst/$_novo" -type f ! -perm -600 2>/dev/null)" ]; then
+                    _fix=$((_fix + 1))
+                    chmod u+rw "$_dst/$_novo" 2>/dev/null || true
+                fi
+            else
+                chmod u+rw "$_dst/$_novo" 2>/dev/null || true
+                _fix=$((_fix + 1))
+            fi
+        fi
+    done <"$_scratch/novos"
+fi
+unset _a _n _verbo _dst _arq _novo _extraiu_queda
 
 # o papel nomeia a cura quando o hostil foi vestido (o silêncio da
-# extração sã é saúde — o rc do tap real segue intocado abaixo)
+# extração sã é saúde — o rc do caminho que vestiu segue abaixo)
 if [ "$_fix" -gt 0 ]; then
-    tap_log "tap elite: extração CEGA normalizada ($_fix destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do tap real: $_rc)"
+    tap_log "tap elite: extração CEGA normalizada ($_fix destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do caminho: $_rc)"
 fi
-unset _fix LOG_DIR LOG
+unset _fix _scratch LOG_DIR LOG
 
 exit "$_rc"

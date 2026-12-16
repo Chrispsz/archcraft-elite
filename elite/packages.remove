@@ -632,3 +632,18 @@ libdv
 libmpeg2
 schroedinger
 xvidcore
+
+## ── v163 — O TRIO REDUNDANTE DE ESPELHOS/HELPERS SAI DA FÁBRICA (a ──────
+## evidência do dump-profundo-v162 §5: o yay duplicava o paru (o ÚNICO
+## ajudante AUR da casa, de [cachyos]), o reflector é o grade de
+## espelhos do ARCH puro e o rate-mirrors genérico duplica o
+## cachyos-rate-mirrors da casa — a triagem da Loja morria no erro 255
+## com o grade lendo um mirrorlist que não era o DELE e a gaveta da
+## bancada listava os três sem ofício nenhum). O pacman do ISO nunca os
+## instala (não moram no packages.add), o debloat da pós-transação
+## COLHE dos rigs vivos e ESTA lista veda a volta pela fábrica; o
+## cachyos-mirrorlist entra no packages.add como o dono do
+## /etc/pacman.d/cachyos-mirrorlist que o grade LÊ.
+yay
+reflector
+rate-mirrors

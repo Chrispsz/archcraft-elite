@@ -1481,7 +1481,12 @@ if [ "${1:-}" = "pacotes" ]; then
     # o lote INTEIRO e nenhum dos seis vestia; hoje cada pacote tem a
     # própria transação e o próprio veredito no papel — quem falta no
     # repo é nomeado SEM matar os irmãos)
-    for _v161p_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors flatpak octopi; do
+    # v163 — O cachyos-mirrorlist ENTRA NA FILA (a evidência do
+    # dump-profundo-v162 §5: a Loja morria no erro 255 ao classificar
+    # espelhos — o cachyos-rate-mirrors lê o /etc/pacman.d/cachyos-
+    # mirrorlist que SÓ o pacote cachyos-mirrorlist entrega; sem o
+    # pacote o grade nasce MORTO)
+    for _v161p_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi; do
         pacman -Qq "$_v161p_pac" >/dev/null 2>&1 && continue
         if pacman -S --needed --noconfirm "$_v161p_pac" >/dev/null 2>&1; then
             tlog "v162 pacotes: $_v161p_pac VESTIU (instalação própria, um-por-um — o lote de era morria todo por um repo frio)"
@@ -1491,12 +1496,17 @@ if [ "${1:-}" = "pacotes" ]; then
     done
     # v162 — A COLHEITA DOS DOIS DE ERA (o yay E o gearlever: o paru é
     # o único ajudante AUR e o AppImage da Loja abre pela própria mão)
-    for _v161p_ceifa in yay gearlever; do
+    # v163 — O TRIO REDUNDANTE FECHA A CONTA (a evidência do
+    # dump-profundo-v162 §5: o yay duplicava o paru, o reflector é o
+    # grade do ARCH (a casa é CachyOS — o cachyos-rate-mirrors manda) e
+    # o rate-mirrors genérico duplica o grade da casa; os TRÊS saem dos
+    # rigs pela mesma ceifa, cada um com o próprio veredito)
+    for _v161p_ceifa in yay reflector rate-mirrors gearlever; do
         if pacman -Qq "$_v161p_ceifa" >/dev/null 2>&1; then
             if pacman -Rns --noconfirm "$_v161p_ceifa" >/dev/null 2>&1 || pacman -Rn --noconfirm "$_v161p_ceifa" >/dev/null 2>&1; then
-                tlog "v162 pacotes: o $_v161p_ceifa de era SAIU (o paru é o único ajudante AUR e o AppImage abre pela mão da Loja)"
+                tlog "v163 pacotes: o $_v161p_ceifa de era SAIU (o paru é o único ajudante AUR, o cachyos-rate-mirrors é o único grade — a redundância morre)"
             else
-                tlog "v162 pacotes: o $_v161p_ceifa segue no chão (dependente vivo? — nomeado, a próxima dose tenta)"
+                tlog "v163 pacotes: o $_v161p_ceifa segue no chão (dependente vivo? — nomeado, a próxima dose tenta)"
             fi
         fi
     done
@@ -3275,6 +3285,31 @@ if command -v flatpak >/dev/null 2>&1; then
             || tlog "loja v162: o gearlever não saiu do --user agora (a próxima dose re-tenta — best-effort)"
     fi
 fi
+# v163 — O RESÍDUO DO LANÇADOR SAI DOS GALPÕES (a evidência do
+# dump-profundo-v162 §5: o flatpak uninstall de v162 colheu o APP mas o
+# it.mijorus.gearlever.desktop SEGUIU no ~/.local/share/applications E
+# nos galpões de export do flatpak — o menu do dono abria a entrada
+# MORTA ao clique; os TRÊS endereços são varridos, idempotente de
+# sempre, com voz no papel — a entrada morta sai do menu na MESMA dose)
+_v163_gl_rm=0
+for _v163_gl_h in /home/*; do
+    [ -d "$_v163_gl_h" ] || continue
+    _v163_gl_uid="$(stat -c %u "$_v163_gl_h" 2>/dev/null || echo 0)"
+    case "$_v163_gl_uid" in ''|0|*[!0-9]*) continue ;; esac
+    [ "$_v163_gl_uid" -ge 1000 ] || continue
+    for _v163_gl_p in "$_v163_gl_h/.local/share/applications/it.mijorus.gearlever.desktop" \
+                     "$_v163_gl_h/.local/share/flatpak/exports/share/applications/it.mijorus.gearlever.desktop"; do
+        [ -e "$_v163_gl_p" ] || continue
+        rm -f "$_v163_gl_p" 2>/dev/null && _v163_gl_rm=$((_v163_gl_rm + 1))
+    done
+done
+if [ -e /var/lib/flatpak/exports/share/applications/it.mijorus.gearlever.desktop ]; then
+    rm -f /var/lib/flatpak/exports/share/applications/it.mijorus.gearlever.desktop 2>/dev/null \
+        && _v163_gl_rm=$((_v163_gl_rm + 1))
+fi
+[ "$_v163_gl_rm" -gt 0 ] \
+    && tlog "loja v163: $_v163_gl_rm resíduo(s) it.mijorus.gearlever.desktop COLHIDO(S) (o ~/.local/share/applications e os galpões de export do flatpak dos DOIS escopos — a entrada morta sai do menu)"
+unset _v163_gl_rm _v163_gl_h _v163_gl_uid _v163_gl_p
 
 # ── 7c. v158 (1.0-158) — O MODO DO /etc/bluetooth (a bancada real na
 #      1.0-157 fotografou o aviso do systemd a cada boot: o
@@ -5275,10 +5310,14 @@ fi
 #      PRÓPRIO 9-slice — v162 CUMPRE A ORDEM DO DONO sobre a evidência
 #      do dump-profundo-v161: o tema customizado archcraft-elite SAI DO
 #      CHÃO (o /boot e o /usr/share), o TEMA ORIGINAL do pacote
-#      archcraft-grub-theme VOLTA quando o pacote o entrega
-#      (ressincronizando quando o diretório foi removido) e o GRUB
+#      archcraft-grub-theme VOLTA quando o pacote o entrega e o GRUB
 #      PADRÃO LIMPO E LEGÍVEL veste no resto (GRUB_THEME comentado —
-#      nenhum tema é imposto de fábrica). O elite-grub-theme de hoje é
+#      nenhum tema é imposto de fábrica). v163 — A REINSTALAÇÃO
+#      GARANTIDA (a evidência do dump-profundo-v162 §4): o theme.txt
+#      do criador AUSENTE do /usr/share é a ordem de `pacman -S
+#      --noconfirm archcraft-grub-theme` (instala OU reinstala), a
+#      cópia sincroniza para /boot/grub/themes/archcraft e a linha
+#      GRUB_THEME aponta o theme.txt do /boot. O elite-grub-theme de hoje é
 #      o RESTAURADOR (ceifa o 9-slice, acha o original do pacote,
 #      comenta a linha quando não há) — a dose o convoca DEPOIS dos
 #      tokens de kernel, na ordem certa. Os castelos de ERA da F4
@@ -6000,7 +6039,13 @@ install -d /usr/local/share/applications 2>/dev/null || true
 # app de DEPENDÊNCIA que pode aportar em qualquer rig via AUR/Flatpak —
 # quando o pacote upstream vive, o lançador GENÉRICO dele polui a
 # gaveta; o sombreador de casa esconde SEM tocar no pacote de terceiro)
-for _ofan in xterm uxterm qv4l2 qvidcap xgps xgpsspeed electron; do
+# v163 — O PAR lstopo/lstopo-no-graphics ENTRA NA CERCA (a evidência do
+# dump-profundo-v162 §5: o hwloc aportou no rig pela árvore de
+# dependência e o 'Hardware Locality' nasceu na gaveta — utilitário de
+# diagnóstico de topologia NUMA não é app de menu; a cerca de
+# sombreamento da fase 10 nomeia o hwloc como o PACOTE-PAI dos dois
+# lançadores e o sombreador de casa esconde SEM tocar no pacote)
+for _ofan in xterm uxterm qv4l2 qvidcap xgps xgpsspeed electron lstopo lstopo-no-graphics; do
     _alvo="/usr/local/share/applications/$_ofan.desktop"
     if [ -f "/usr/share/applications/$_ofan.desktop" ] && [ ! -f "$_alvo" ]; then
         printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\nNoDisplay=true\n' "$_ofan" "$_ofan" > "$_alvo" 2>/dev/null \

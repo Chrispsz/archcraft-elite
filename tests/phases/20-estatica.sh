@@ -243,6 +243,16 @@ done
 for p in xclip paru cachyos-rate-mirrors flatpak octopi; do
     file_line_exact "packages.add v161: a pilha da Loja/ponte $p" "$PKG" "$p"
 done
+# v163 — O MIRRORLIST QUE O GRADE LÊ (a evidência do dump-profundo-v162 §5:
+# a Loja morria no erro 255 ao classificar espelhos — o cachyos-rate-mirrors
+# lê o /etc/pacman.d/cachyos-mirrorlist que SÓ o pacote cachyos-mirrorlist
+# entrega) E O TRIO REDUNDANTE SAI DA FÁBRICA (o yay duplicava o paru, o
+# reflector é o grade do ARCH puro e o rate-mirrors genérico duplicava o
+# grade da casa — o debloat colhe dos rigs e a lista veda a volta)
+file_line_exact "packages.add v163: o cachyos-mirrorlist alimenta o grade (o erro 255 da Loja morre)" "$PKG" 'cachyos-mirrorlist'
+file_line_exact "packages.remove v163: o yay de fora (o paru é o ÚNICO ajudante AUR)" "elite/packages.remove" 'yay'
+file_line_exact "packages.remove v163: o reflector de fora (o grade é o cachyos-rate-mirrors)" "elite/packages.remove" 'reflector'
+file_line_exact "packages.remove v163: o rate-mirrors genérico de fora (a duplicidade do grade morre)" "elite/packages.remove" 'rate-mirrors'
 file_line_absent "packages.add v161: o yay NÃO volta (o paru é o ÚNICO ajudante AUR da casa)" "$PKG" '^yay$'
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
 # o udiskie Python APOSENTOU de novo e AGORA de verdade (o ouvidor
@@ -1368,7 +1378,9 @@ file_has "grub v162: o verbo --set veste a mão do dono (tema validado antes do 
 file_has "grub v162: o restaurador honra a lei E130 (o grub.cfg SÓ quando mudou)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'grub-mkconfig -o /boot/grub/grub.cfg'
 file_has "grub v162: o restaurador CEIFA o 9-slice dos DOIS endereços (o /boot e o /usr/share de era)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'for _r_castelo in "$BOOT_THEMES/archcraft-elite" "$SHARE_THEMES/archcraft-elite"'
 file_has "grub v162: o restaurador LÊ os arquivos do PACOTE (o pacman -Ql nomeia o theme.txt original do criador)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'pacman -Ql "$PACOTE_TEMA"'
-file_has "grub v162: o restaurador RESSINCRONIZA quando o diretório foi removido do chão (o cenário da bancada v161)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'pacman -S --needed --noconfirm "$PACOTE_TEMA"'
+file_has "grub v163: o restaurador (RE)INSTALA quando o theme.txt do criador está ausente (o pacman -S --noconfirm veste o pacote fora do chão E o instalado com diretório perdido)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'pacman -S --noconfirm "$PACOTE_TEMA"'
+file_has "grub v163: o AUSENTE do /usr/share é a ORDEM de reinstalação (a evidência do dump-profundo-v162 §4 — sem portão pacman -Qq)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'if [ ! -f "$SHARE_THEMES/archcraft/theme.txt" ]; then'
+file_has "grub v163: o /usr/share SINCRONIZA para /boot/grub/themes/archcraft (o prefixo que o GRUB lê de verdade)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'restaurador v163: /usr/share/grub/themes/archcraft SINCRONIZADO'
 file_has "grub v162: o restaurador APONTA o tema ORIGINAL do pacote (a linha GRUB_THEME veste o theme.txt do criador)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'veste_linha "$_r_tema"'
 file_has "grub v162: o restaurador COMENTA a linha quando não há original (o GRUB padrão limpo e legível veste)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'comenta_linha()'
 file_has "grub v162: o token GRUB_THEME segue na mão do restaurador (o caminho que o GRUB lê)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'GRUB_THEME'
@@ -1960,7 +1972,19 @@ file_has "migra v162: a migração do polvo na CHAVE REAL (Aur_Tool_Name=yay→p
 file_has "migra v162: o ARQUIVO MORTO sai dos rigs vivos (o lixo de plantio de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o ARQUIVO MORTO ~/.config/cachyos-packageinstaller'
 file_has "migra v162: o modo pacotes instala UM-POR-UM fora da transação (um repo frio nunca mais mata o lote inteiro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -S --needed --noconfirm "$_v161p_pac"'
 file_has "migra v162: o reset-failed antes do systemd-run (a lição F24 — o FAILED de sessão passada recusava o worker em silêncio)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl reset-failed elite-ponte-pacotes.service'
-file_has "migra v162: a colheita dos DOIS de era (o yay E o gearlever — o paru é o único ajudante)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _v161p_ceifa in yay gearlever'
+file_has "migra v163: a colheita do quarteto redundante (o yay E o reflector E o rate-mirrors E o gearlever — o paru é o único ajudante, o cachyos-rate-mirrors é o único grade)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _v161p_ceifa in yay reflector rate-mirrors gearlever'
+file_has "migra v163: o cachyos-mirrorlist na fila do modo pacotes (o grade lê o mirrorlist que SÓ ele entrega — o erro 255 morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi'
+file_has "hook v163: o reflector entra no filtro do despacho (o trio redundante colhe na MESMA fila)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq reflector'
+file_has "hook v163: o rate-mirrors entra no filtro do despacho (a duplicidade do grade morre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq rate-mirrors'
+file_has "hook v163: o cachyos-mirrorlist entra no filtro (o erro 255 da Loja fecha na fronteira)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi'
+file_has "loja v163: o resíduo do gearlever sai do ~/.local/share/applications do dono (a entrada morta sai do menu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.local/share/applications/it.mijorus.gearlever.desktop'
+file_has "loja v163: o resíduo do gearlever sai do export --user do flatpak (o galpão do dono converge)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.local/share/flatpak/exports/share/applications/it.mijorus.gearlever.desktop'
+file_has "loja v163: o resíduo do gearlever sai do export --system do flatpak (o galpão da máquina converge)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/var/lib/flatpak/exports/share/applications/it.mijorus.gearlever.desktop'
+file_has "debloat v163: o par lstopo/lstopo-no-graphics na cerca _ofan (o Hardware Locality do hwloc não é app de menu)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'xgps xgpsspeed electron lstopo lstopo-no-graphics'
+file_exists "gaveta v163: o sombreador lstopo.desktop viaja no /usr/local (a frente do XDG_DATA_DIRS)" "$AIROOTFS/usr/local/share/applications/lstopo.desktop"
+file_exists "gaveta v163: o sombreador lstopo-no-graphics.desktop viaja no /usr/local (a versão textual idem)" "$AIROOTFS/usr/local/share/applications/lstopo-no-graphics.desktop"
+file_has "gaveta v163: o lstopo sombreado com NoDisplay (o E134 de sempre — o pacote hwloc segue intacto)" "$AIROOTFS/usr/local/share/applications/lstopo.desktop" 'NoDisplay=true'
+file_has "gaveta v163: o lstopo-no-graphics sombreado com NoDisplay (a UI é que não lista)" "$AIROOTFS/usr/local/share/applications/lstopo-no-graphics.desktop" 'NoDisplay=true'
 file_has "hook v162: o post-transaction despacha o modo pacotes pelo filtro -Qq (zero lock — a régua do debloat)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-post-upgrade pacotes'
 file_has "hook v162: o typo do colar de era MORREU (ELITE_DEBLOAD→ELITE_DEBLOAT — o furo de recursão fechado)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \'
 file_has "hook v162: o gearlever entra no filtro da fila (a Loja abre o AppImage pela própria mão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq gearlever'

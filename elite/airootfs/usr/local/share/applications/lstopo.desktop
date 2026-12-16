@@ -1,0 +1,18 @@
+[Desktop Entry]
+# v163 — OVERRIDE NoDisplay (a evidência do dump-profundo-v162 §5: o
+# hwloc aportou no rig pela árvore de dependência e o 'Hardware
+# Locality' nasceu na gaveta — utilitário de diagnóstico de topologia
+# NUMA não é app de menu). Este arquivo sombreia o lstopo.desktop do
+# pacote hwloc em /usr/share/applications (o /usr/local vem ANTES no
+# XDG_DATA_DIRS) e o esconde do Launchpad/dock/gaveta SEM tocar em
+# arquivo de terceiro. O pacote e o binário seguem intactos — a UI é
+# que não lista (E134/E21). A cerca de sombreamento da fase 10 da
+# porteira nomeia o hwloc como o PACOTE-PAI deste lançador e a cerca
+# _ofan do elite-post-upgrade re-veste o sombreador nos rigs cuja dose
+# de era perdeu o arquivo (o mesmo idiom do xterm/qv4l2 de sempre).
+Type=Application
+Name=Hardware Locality (lstopo)
+GenericName=Hardware Locality Topology Viewer
+Exec=lstopo
+Icon=application-x-executable
+NoDisplay=true

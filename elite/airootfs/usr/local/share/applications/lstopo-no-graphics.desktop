@@ -1,0 +1,18 @@
+[Desktop Entry]
+# v163 — OVERRIDE NoDisplay (a evidência do dump-profundo-v162 §5: o
+# hwloc aporta em QUALQUER rig pela árvore de dependência e entrega o
+# lançador textual lstopo-no-graphics na gaveta — a versão sem gráfico
+# do diagnóstico de topologia NUMA é ferramenta de terminal, não app
+# de menu). Este arquivo sombreia o lstopo-no-graphics.desktop do
+# pacote hwloc em /usr/share/applications (o /usr/local vem ANTES no
+# XDG_DATA_DIRS) e o esconde SEM tocar em arquivo de terceiro. O
+# pacote e o binário seguem intactos — a UI é que não lista
+# (E134/E21). A cerca de sombreamento da fase 10 da porteira nomeia o
+# hwloc como o PACOTE-PAI deste lançador e a cerca _ofan do
+# elite-post-upgrade re-veste o sombreador nos rigs de era.
+Type=Application
+Name=Hardware Locality (lstopo-no-graphics)
+GenericName=Hardware Locality Topology (text)
+Exec=lstopo-no-graphics
+Icon=application-x-executable
+NoDisplay=true

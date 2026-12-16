@@ -1,7 +1,19 @@
 #!/bin/bash
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · elite-grub-theme (v153 → v162) — O RESTAURADOR DO BOOT
+# Archcraft ELITE · elite-grub-theme (v153 → v162 → v163) — O RESTAURADOR DO BOOT
 # ═══════════════════════════════════════════════════════════════════════════
+# v163 — A REINSTALAÇÃO GARANTIDA (a evidência do dump-profundo-v162 §4:
+# a bancada quer o TEMA ORIGINAL do Archcraft no boot — o restaurador de
+# v162 só devolvia o theme.txt quando o PACOTE já vivia no rig: o rig
+# sem o pacote ficava no padrão limpo mesmo com o repo ao alcance, e o
+# pacote instalado com o diretório PERDIDO só voltava pelo --needed que
+# o pacman recusa quando o pacote consta instalado). HOJE o
+# /usr/share/grub/themes/archcraft/theme.txt AUSENTE é a ORDEM de
+# reinstalação: `pacman -S --noconfirm archcraft-grub-theme` (instala
+# OU reinstala — os DOIS cenários vestem), a cópia de /usr/share/grub/
+# themes/archcraft sincroniza para /boot/grub/themes/archcraft e a
+# linha GRUB_THEME aponta o theme.txt do /boot (o prefixo que o GRUB
+# lê de verdade).
 # v162 — O TEMA 9-SLICE DA CASA SAI DO BOOT (a ordem do dono sobre a
 # evidência do dump-profundo-v161: o /usr/share/grub/themes/ só tinha o
 # archcraft-elite customizado e o starfield do grub — o dono pediu a
@@ -77,17 +89,19 @@ tema_original() {
     unset _to_caminho _to_cand
 }
 
-# A RESSINCRONIZAÇÃO (o cenário da bancada v161: o pacote INSTALADO com
-# o diretório do tema REMOVIDO do chão — o pacman -Ql nomeia o caminho,
-# o arquivo não existe, a dose devolve o original do pacote)
+# A REINSTALAÇÃO GARANTIDA (a ordem v163: o theme.txt do criador
+# AUSENTE do /usr/share é a ordem de reinstalação — o pacman -S
+# --noconfirm veste os DOIS cenários: o pacote FORA do chão entra, o
+# instalado-com-diretório-perdido é REINSTALADO e devolve os arquivos;
+# a era v162 portava o portão pacman -Qq e o rig sem pacote seguia no
+# padrão limpo)
 ressincroniza() {
     command -v pacman >/dev/null 2>&1 || return 1
-    pacman -Qq "$PACOTE_TEMA" >/dev/null 2>&1 || return 1
-    if pacman -S --needed --noconfirm "$PACOTE_TEMA" >/dev/null 2>&1; then
-        glog "restaurador: o pacote $PACOTE_TEMA ressincronizado (o diretório do tema tinha sido removido do chão)"
+    if pacman -S --noconfirm "$PACOTE_TEMA" >/dev/null 2>&1; then
+        glog "restaurador v163: o pacote $PACOTE_TEMA (RE)INSTALADO (o theme.txt do criador estava ausente do /usr/share — o pacman -S --noconfirm veste o pacote fora do chão E o instalado com diretório perdido)"
         return 0
     fi
-    glog "restaurador: a ressincronização do $PACOTE_TEMA recusada (sem rede/repo? — o GRUB padrão limpo veste)"
+    glog "restaurador v163: a reinstalação do $PACOTE_TEMA recusada (sem rede/repo? — o GRUB padrão limpo veste)"
     return 1
 }
 
@@ -122,7 +136,14 @@ verbo_restaura() {
         fi
     done
 
-    # (2) O TEMA ORIGINAL DO CRIADOR — presente nos arquivos do pacote?
+    # (2) O TEMA ORIGINAL DO CRIADOR — v163: o theme.txt AUSENTE do
+    # /usr/share é a ORDEM de reinstalação (instala OU reinstala —
+    # best-effort: sem rede/repo a queda é nomeada e o padrão limpo
+    # veste; a cópia de era no /boot NÃO trava a reinstalação — o
+    # pacote devolve os arquivos DELE no endereço DELE)
+    if [ ! -f "$SHARE_THEMES/archcraft/theme.txt" ]; then
+        ressincroniza
+    fi
     _r_tema="$(tema_original)"
     if [ -z "$_r_tema" ] || [ ! -f "$_r_tema" ]; then
         # o diretório foi removido do chão? o pacote devolve o original
@@ -132,13 +153,18 @@ verbo_restaura() {
     fi
     if [ -n "$_r_tema" ] && [ -f "$_r_tema" ]; then
         # o tema do criador em /usr/share veste CÓPIA no /boot (o grub
-        # lê o tema do prefix dele — o caminho de sempre do pacote)
+        # lê o tema do prefix dele — o caminho de sempre do pacote); a
+        # sincronização é a RÉGUA v163: /usr/share/grub/themes/archcraft
+        # → /boot/grub/themes/archcraft (a cópia viva substitui a de
+        # era — o cp -a por CIMA do diretório existente)
         case "$_r_tema" in
             "$BOOT_THEMES"/*) : ;; # já mora no /boot — o alvo é ele
             *)
                 mkdir -p "$BOOT_THEMES" 2>/dev/null || true
+                rm -rf "$BOOT_THEMES/archcraft" 2>/dev/null || true
                 if cp -a "${_r_tema%/*}" "$BOOT_THEMES/" 2>/dev/null; then
                     _r_tema="$BOOT_THEMES/$(basename "${_r_tema%/*}")/theme.txt"
+                    glog "restaurador v163: /usr/share/grub/themes/archcraft SINCRONIZADO para /boot/grub/themes/archcraft (o prefixo que o GRUB lê — a régua v163)"
                 fi
                 ;;
         esac
@@ -204,7 +230,7 @@ verbo_check() {
     if [ -n "$_c_tema" ] && [ -f "$_c_tema" ]; then
         echo "check: o tema ORIGINAL do $PACOTE_TEMA vive em $_c_tema"
     elif pacman -Qq "$PACOTE_TEMA" >/dev/null 2>&1; then
-        echo "check: o $PACOTE_TEMA instalado SEM o theme.txt no chão (a restauração ressincroniza)"
+        echo "check: o $PACOTE_TEMA instalado SEM o theme.txt no chão (a reinstalação v163 devolve)"
     else
         echo "check: SEM o $PACOTE_TEMA — o GRUB padrão limpo é o boot da casa"
     fi
@@ -244,11 +270,13 @@ case "${1:-restaura}" in
         printf '%s\n' \
             'uso: elite-grub-theme [restaura|--list|--check|--set <theme.txt>]' \
             '' \
-            '  restaura  O PADRÃO LIMPO: o 9-slice archcraft-elite sai do' \
-            '            chão, o tema ORIGINAL do archcraft-grub-theme' \
-            '            volta quando o pacote o entrega (ressincronizando' \
-            '            quando o diretório foi removido) e o GRUB padrão' \
-            '            limpo veste no resto (v162)' \
+            '  restaura  O TEMA ORIGINAL DO ARCHCRAFT: o 9-slice' \
+            '            archcraft-elite sai do chão, o pacote' \
+            '            archcraft-grub-theme é (RE)INSTALADO quando o' \
+            '            theme.txt do criador está ausente do /usr/share' \
+            '            (v163), a cópia sincroniza para /boot/grub/' \
+            '            themes/archcraft e o GRUB padrão limpo veste no' \
+            '            resto (v162)' \
             '  --list    os temas do /boot + o alvo da linha' \
             '  --check   o estado nomeado (original, 9-slice, linha)' \
             '  --set     a mão do dono aponta o theme.txt que ele quer'
