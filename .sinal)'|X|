@@ -1,0 +1,1 @@
+file_has "bar v162: o ícone do wifi lê o sinal do contrato (a escada acorda pelo WifiEstado.sinal)" "crates/craft-bar-rs/src/ui.rs" w|w| w.sinal)'

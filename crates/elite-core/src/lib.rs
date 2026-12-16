@@ -221,6 +221,12 @@ pub struct WifiEstado {
     pub conectado: bool,
     /// o SSID da rede conectada (None = sem rede conectada)
     pub ssid: Option<String>,
+    /// v162 — O SINAL REAL em porcentagem 0-100 (o /proc/net/wireless
+    /// do rig veste a régua: link/70; None = sem leitura — o ícone cai
+    /// na escada estática de era). A lei do fio: campo NOVO é Option com
+    /// serde default (a barra velha lê o quadro novo SEM quebrar).
+    #[serde(default)]
+    pub sinal: Option<u8>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -236,6 +242,12 @@ pub enum NetworkKind {
 pub struct BluetoothState {
     pub radio_on: bool,
     pub connected: u8,
+    /// v162 — A BATERIA do dispositivo conectado em porcentagem 0-100
+    /// (org.bluez.Battery1.Percentage do primeiro conectado; None = sem
+    /// bateria exposta — o tooltip da barra narra sem poluir a faixa).
+    /// A lei do fio: campo NOVO é Option com serde default.
+    #[serde(default)]
+    pub bateria_bt: Option<u8>,
 }
 
 /// GameMode: o pill da barra acende por ESTE contrato (SIGRTMIN+8 hoje;

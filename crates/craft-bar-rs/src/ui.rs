@@ -213,7 +213,7 @@ enum Msg {
     NetModo(NetMode),
     /// Powered do adaptador (None = bluetoothctl ausente/sem adaptador;
     /// o fio do daemon é a fonte de sempre: o BlueZ PropertiesChanged).
-    Bt(Option<bool>),
+    Bt(Option<bool>, Option<u8>),
     /// 2.0 → F25 (1.0-145) — o quadro MPRIS eleito pelo daemon (o pill
     /// desce com o quadro inativo — a visibilidade é o juízo do state)
     Media(MediaState),
@@ -549,7 +549,7 @@ fn build(app: &gtk::Application) {
                             // consultado no arranque + cada mudança): o
                             // ícone veste o fio ANTES do primeiro frame
                             elite_core::BusMsg::Bluetooth(bt) => {
-                                entrega(Msg::Bt(Some(bt.radio_on)));
+                                entrega(Msg::Bt(Some(bt.radio_on), bt.bateria_bt));
                             }
                             // 1.0-110 T1 — O ÁUDIO PELO FIO (o daemon
                             // publica o AudioState a cada evento do
@@ -1361,7 +1361,7 @@ fn build(app: &gtk::Application) {
                         // 1.0-110 T1 — o refresh do GESTO veste pela
                         // PONTE (o fio do daemon confirma logo depois:
                         // o PropertiesChanged do BlueZ publica no bus)
-                        entrega(Msg::Bt(Some(!on)));
+                        entrega(Msg::Bt(Some(!on), None));
                     }
                 });
             });
@@ -2493,12 +2493,13 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             }
             veste_tooltip(
                 &s.btn_rede,
-                &tooltip_rede(
+                &tooltip_rede_sinal(
                     estado,
                     essid.as_deref(),
                     wifi.as_ref().map(|w| w.powered),
                     iface.as_deref(),
                     ip.as_deref(),
+                    wifi.as_ref().and_then(|w| w.sinal),
                 ),
             );
         }
@@ -2521,25 +2522,34 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             }
             veste_tooltip(
                 &s.btn_rede,
-                &tooltip_rede(
+                &tooltip_rede_sinal(
                     estado,
                     s.essid.as_deref(),
                     s.wifi.as_ref().map(|w| w.powered),
                     s.rede_iface.as_deref(),
                     s.rede_ip.as_deref(),
+                    s.wifi.as_ref().and_then(|w| w.sinal),
                 ),
             );
             std::thread::spawn(move || persiste_net_mode(modo));
         }
-        Msg::Bt(estado) => {
+        Msg::Bt(estado, bateria_bt) => {
             let s = st.borrow_mut();
             match estado {
                 Some(true) => {
                     s.bt_img.set_icon_name(Some("bluetooth-active-symbolic"));
                     s.btn_bt.remove_css_class("off");
-                    s.btn_bt.set_tooltip_text(Some(
-                        "Bluetooth ligado — clique: gerenciar dispositivos (blueman) · direito: desligar · scroll: conectar o último pareado",
-                    ));
+                    // v162 — A BATERIA DO DISPOSITIVO NO TOOLTIP (o
+                    // org.bluez.Battery1 do fone/mouse conectado viaja
+                    // no contrato do daemon: o dono lê o percentil SEM
+                    // abrir nada — a faixa segue limpa de sempre)
+                    let texto = match bateria_bt {
+                        Some(b) => format!(
+                            "Bluetooth ligado · bateria do dispositivo {b}% — clique: gerenciar (blueman) · direito: desligar · scroll: conectar o último pareado"
+                        ),
+                        None => "Bluetooth ligado — clique: gerenciar dispositivos (blueman) · direito: desligar · scroll: conectar o último pareado".to_string(),
+                    };
+                    s.btn_bt.set_tooltip_text(Some(&texto));
                 }
                 Some(false) => {
                     s.bt_img.set_icon_name(Some("bluetooth-disabled-symbolic"));

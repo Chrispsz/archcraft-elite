@@ -158,6 +158,8 @@ menu_pick() { # menu_pick <sufixo> <título>
         "Duplicar / Espelhar${_sufixo}" \
         "Somente segunda tela${_sufixo}" \
         "Somente tela principal" \
+        "Ativar VRR (Adaptive Sync) na tela principal" \
+        "Desativar VRR (Adaptive Sync) na tela principal" \
         'Configurar Telas (wdisplays)' \
         | craft-pick -T "$_titulo" 2>/dev/null)" || return 1
     printf '%s' "$_escolha"
@@ -218,6 +220,30 @@ do_menu() {
                 wdisplays >/dev/null 2>&1 &
             else
                 dnotify "O wdisplays não está instalado (a Loja veste — pacote wdisplays)"
+            fi
+            exit 0
+            ;;
+        # v162 — O TOGGLE DE VRR NO MENU RÁPIDO (a diretriz de design:
+        # adaptive-sync desligado por padrão, 100% escolha do dono — o
+        # item veste na tela PRINCIPAL com UM gesto e persiste pelo save
+        # do craft-display de sempre; funciona com OU sem segunda tela)
+        'Ativar VRR (Adaptive Sync)'*|'Desativar VRR (Adaptive Sync)'*)
+            _vrr_flag="off"
+            _vrr_voz="DESLIGADO — tear-free de sempre"
+            case "$_escolha" in
+                'Ativar'*) _vrr_flag="on"; _vrr_voz="LIGADO" ;;
+            esac
+            if timeout "$RANDR_T" "$RANDR" --output "$_pri" --adaptive-sync "$_vrr_flag" >/dev/null 2>&1; then
+                sleep 1
+                if command -v craft-display >/dev/null 2>&1 && craft-display save >/dev/null 2>&1; then
+                    dnotify "VRR (Adaptive Sync) $_vrr_voz em $_pri — salvo para os próximos boots"
+                else
+                    dnotify "VRR $_vrr_voz em $_pri — o registro assenta quando a tela parar"
+                fi
+                dlog "switch menu: VRR $_vrr_flag em $_pri (o toggle explícito do menu rápido — v162)"
+            else
+                dnotify "Falhou vestir o VRR em $_pri (o monitor/cabo recusa? — log: ~/.cache/elite/display.log)"
+                dlog "switch menu: FALHA VRR $_vrr_flag em $_pri"
             fi
             exit 0
             ;;

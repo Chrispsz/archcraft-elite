@@ -96,6 +96,9 @@ pub struct WifiFoto {
     /// F24 — o Powered do Device (None = o objeto Device não falou:
     /// rig sem rádio ou iwd de era — a barra não palpite)
     pub powered: Option<bool>,
+    /// v162 — O SINAL REAL 0-100 da interface conectada (o /proc/net/
+    /// wireless lido pelo NOME do Device; None sem leitura)
+    pub sinal: Option<u8>,
 }
 
 /// E200 F2 — o link do networkd está VIVO? ("routable" = rota vestida;
@@ -168,12 +171,54 @@ pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState 
 
 /// F24 — A FOTO DO RÁDIO no contrato (None sem rádio/sem iwd: a barra
 /// nunca palpite o que o mundo não falou).
+/// v162 — O SINAL REAL no bolso: quando a station está conectada, o
+/// /proc/net/wireless do kernel veste a régua 0-100 (link/70 do
+/// cfg80211 — a leitura mais barata e mais universal da casa; o
+/// StationDiagnostic do iwd é a via chatty de sempre).
 fn wifi_estado(wifi: Option<&WifiFoto>) -> Option<WifiEstado> {
-    wifi.map(|w| WifiEstado {
-        powered: w.powered.unwrap_or(false),
-        conectado: w.estado == "connected",
-        ssid: w.ssid.clone(),
+    wifi.map(|w| {
+        let conectado = w.estado == "connected";
+        WifiEstado {
+            powered: w.powered.unwrap_or(false),
+            conectado,
+            ssid: w.ssid.clone(),
+            sinal: if conectado { w.sinal } else { None },
+        }
     })
+}
+
+/// v162 — O SINAL REAL da interface conectada (0-100): o /proc/net/
+/// wireless do kernel em texto puro (a coluna de link quality "n/70"
+/// do cfg80211 — o parse é o juízo PURO testado; None sem linha/sem
+/// leitura — o ícone da barra cai na escada de era, nunca mente).
+pub fn sinal_do_proc(texto: &str, iface: &str) -> Option<u8> {
+    for linha in texto.lines().skip(2) {
+        // "wlp3s0: 0000   48.  -62.  -96." — o nome cola o ':' e a
+        // qualidade vive na 2ª coluna como "n." (o /70 implícito do
+        // cfg80211 — a régua wext de sempre)
+        let mut campos = linha.split_whitespace();
+        let nome = campos.next()?;
+        if nome.trim_end_matches(':') != iface {
+            continue;
+        }
+        let _status = campos.next();
+        let qualidade = campos.next()?;
+        let n: f64 = qualidade.trim_end_matches('.').parse().ok()?;
+        // a régua da casa: link/70 clampado em 0-100 (a escada do
+        // cfg80211 de sempre — 70 é o teto mágico do wext)
+        let pct = (n / 70.0 * 100.0).round();
+        if !pct.is_finite() || pct < 0.0 || pct > 100.0 {
+            return None;
+        }
+        return Some(pct as u8);
+    }
+    None
+}
+
+/// v162 — A LEITURA viva do sinal da interface (None quando o kernel
+/// não fala — o /proc/net/wireless sem linha da iface é silêncio).
+fn le_sinal(iface: &str) -> Option<u8> {
+    sinal_do_proc(&std::fs::read_to_string("/proc/net/wireless").ok()?, iface)
 }
 
 /// string vazia vira None (o contrato não mente com "")
@@ -313,12 +358,19 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
         estado: String::new(),
         ssid: None,
         powered: None,
+        sinal: None,
     };
     let mut conectada: Option<OwnedObjectPath> = None;
+    // v162 — o NOME do Device (a interface do kernel: a chave do
+    // /proc/net/wireless — o sinal real da foto)
+    let mut nome_iface: Option<String> = None;
     for (path, ifaces) in &objs {
         if let Some(device) = ifaces.get("net.connman.iwd.Device") {
             if let Some(p) = device.get("Powered").and_then(|v| v.downcast_ref::<bool>().ok()) {
                 foto.powered = Some(p);
+            }
+            if let Some(n) = device.get("Name").and_then(|v| v.downcast_ref::<String>().ok()) {
+                nome_iface = Some(n.clone());
             }
         }
         let Some(station) = ifaces.get("net.connman.iwd.Station") else {
@@ -351,6 +403,13 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
                     foto.ssid = Some(nome.clone()).filter(|n| !n.is_empty());
                 }
             }
+        }
+    }
+    // v162 — O SINAL REAL da interface conectada (o kernel fala no
+    // /proc/net/wireless pelo nome do Device — a régua 0-100 da casa)
+    if foto.estado == "connected" {
+        if let Some(nome) = nome_iface.as_deref() {
+            foto.sinal = le_sinal(nome);
         }
     }
     Some(foto)
@@ -587,6 +646,38 @@ pub fn set_ethernet(on: bool) -> bool {
 mod tests {
     use super::*;
 
+    // ── v162 — O SINAL REAL (o juízo puro do /proc/net/wireless) ──────
+
+    #[test]
+    fn v162_o_sinal_do_proc_veste_a_regua_0_100() {
+        // o papel clássico do kernel: 2 linhas de cabeçalho + a iface
+        // com a qualidade "48." (o /70 implícito do cfg80211)
+        let papel = "Inter-| sta-|   Quality        |   Discarded packets               | Missed | WE\n\
+                     face | tus | link level noise |  nwid  crypt   frag  retry   misc | beacon | 22\n\
+                     wlp3s0: 0000   48.  -62.  -96.       0      0      0      0      0        0\n";
+        assert_eq!(sinal_do_proc(papel, "wlp3s0"), Some(69), "48/70 ≈ 69%");
+        // a régua clampa no teto (70/70 == 100%)
+        let cheio = "a b c d\n0 0 0 0\nwlan0: 0000   70.  -40.  -95.  0 0 0 0 0 0\n";
+        assert_eq!(sinal_do_proc(cheio, "wlan0"), Some(100));
+        // a interface ERRADA é silêncio (a linha do outro nome não veste)
+        assert_eq!(sinal_do_proc(papel, "wlan0"), None, "sem linha da iface = None honesto");
+        // o lixo numérico é silêncio (nunca palpite)
+        let lixo = "a b\n0 0\nwlp3s0: 0000   abc.  -62.  -96.\n";
+        assert_eq!(sinal_do_proc(lixo, "wlp3s0"), None);
+        // o vazio é silêncio
+        assert_eq!(sinal_do_proc("", "wlp3s0"), None);
+        // o sinal SÓ viaja CONECTADO (a foto desconectada não carrega
+        // leitura nenhuma — o wifi_estado veste o None)
+        let foto = WifiFoto {
+            estado: "disconnected".into(),
+            ssid: Some("Casa".into()),
+            powered: Some(true),
+            sinal: Some(80),
+        };
+        let st = julga_links(&[], Some(&foto));
+        assert_eq!(st.wifi.unwrap().sinal, None, "desconectado = sem sinal no contrato");
+    }
+
     fn link(nome: &str, tipo: TipoLink, operacional: &str) -> LinkFoto {
         LinkFoto {
             nome: nome.to_string(),
@@ -610,6 +701,7 @@ mod tests {
             estado: estado.to_string(),
             ssid: ssid.map(str::to_string),
             powered: Some(true),
+            sinal: None,
         }
     }
 
@@ -620,6 +712,7 @@ mod tests {
             estado: estado.to_string(),
             ssid: ssid.map(str::to_string),
             powered: Some(powered),
+            sinal: None,
         }
     }
 
@@ -810,7 +903,7 @@ mod tests {
         assert!(!radio.conectado);
         // sem Powered falado (Device calado): powered=false honesto —
         // a barra nunca palpite `true` que o mundo não disse
-        let calado = WifiFoto { estado: "disconnected".into(), ssid: None, powered: None };
+        let calado = WifiFoto { estado: "disconnected".into(), ssid: None, powered: None, sinal: None };
         let st = julga_links(&[], Some(&calado));
         let radio = st.wifi.unwrap();
         assert!(!radio.powered, "Device calado = false honesto (nunca palpite)");

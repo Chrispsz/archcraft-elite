@@ -37,27 +37,41 @@ pub fn estado() -> Option<BluetoothState> {
 /// contrato tipado. O ADAPTADOR é o objeto com org.bluez.Adapter1 (o
 /// Powered decide o ícone); o CONECTADO é o org.bluez.Device1 com
 /// Connected=true (o número do tooltip).
+/// v162 — A BATERIA DO DISPOSITIVO: o objeto CONECTADO pode carregar a
+/// interface org.bluez.Battery1 (o Percentage 0-100 que o BlueZ expõe
+/// para fones/mouses/teclados) — a leitura viaja no contrato e o
+/// TOOLTIP da barra narra SEM poluir a faixa (o primeiro conectado com
+/// bateria veste; None = ninguém expõe).
 pub fn julga_arvore(
     arvore: &HashMap<OwnedObjectPath, HashMap<String, HashMap<String, OwnedValue>>>,
 ) -> BluetoothState {
     let mut radio_on = false;
     let mut connected = 0u8;
+    let mut bateria_bt: Option<u8> = None;
     for ifaces in arvore.values() {
+        // v162 — o Percentage do Battery1 SÓ conta no objeto CONECTADO
+        // (o fone na gaveta não veste bateria nenhuma no contrato)
+        let conectado_este = ifaces
+            .get("org.bluez.Device1")
+            .and_then(|d| d.get("Connected"))
+            .and_then(|v| v.downcast_ref::<bool>().ok()).unwrap_or(false);
         for (iface, props) in ifaces {
             if iface == "org.bluez.Adapter1" {
                 if let Some(on) = props.get("Powered").and_then(|v| v.downcast_ref::<bool>().ok()) {
                     radio_on |= on;
                 }
             }
-            if iface == "org.bluez.Device1" {
-                if let Some(true) = props.get("Connected").and_then(|v| v.downcast_ref::<bool>().ok())
-                {
-                    connected = connected.saturating_add(1);
+            if iface == "org.bluez.Device1" && conectado_este {
+                connected = connected.saturating_add(1);
+            }
+            if iface == "org.bluez.Battery1" && conectado_este && bateria_bt.is_none() {
+                if let Some(p) = props.get("Percentage").and_then(|v| v.downcast_ref::<u8>().ok()) {
+                    bateria_bt = Some(p);
                 }
             }
         }
     }
-    BluetoothState { radio_on, connected }
+    BluetoothState { radio_on, connected, bateria_bt }
 }
 
 /// E156 (1.0-107.3) — O JUÍZO DO RECENSO PURO (a porta dos testes): qual
@@ -68,10 +82,14 @@ pub fn julga_arvore(
 /// ao trono do áudio pelo pactl, mas o CONTAGEM do estado morria velha).
 /// A regra: `Powered` do Adapter1 OU `Connected` do Device1 — o resto é
 /// ruído de pareamento (o censo é um giro de D-Bus por evento, nunca laço).
+/// v162 — O `Percentage` do Battery1 também vale (a bateria do fone
+/// cai e o tooltip da barra veste a nova na hora — o PropertiesChanged
+/// do BlueZ fala por ele).
 pub fn vale_recenso(iface: &str, dict: &HashMap<String, OwnedValue>) -> bool {
     match iface {
         "org.bluez.Adapter1" => dict.contains_key("Powered"),
         "org.bluez.Device1" => dict.contains_key("Connected"),
+        "org.bluez.Battery1" => dict.contains_key("Percentage"),
         _ => false,
     }
 }
@@ -233,6 +251,55 @@ mod tests {
         assert!(!vale_recenso("org.bluez.Device1", &pd), "Powered de Device não vale recenso (o ícone é do ADAPTADOR)");
     }
 
+
+    // ── v162 — A BATERIA DO DISPOSITIVO (org.bluez.Battery1) ────────────
+
+    #[test]
+    fn v162_a_bateria_do_fone_conectado_veste_no_contrato() {
+        // o fone CONECTADO com Battery1.Percentage=75 — a bateria viaja
+        // no contrato (o tooltip da barra narra SEM poluir a faixa)
+        let mut arvore = arvore_de(Some(true), 1);
+        let chave = OwnedObjectPath::try_from("/org/bluez/hci0/dev_0").unwrap();
+        // a interface Battery1 é VIZINHA da Device1 no MESMO objeto (a
+        // cerca é a interface — nunca substitui o que já vive)
+        let mut bprops = HashMap::new();
+        bprops.insert("Percentage".to_string(), OwnedValue::from(75u8));
+        if let Some(ifaces) = arvore.get_mut(&chave) {
+            ifaces.insert("org.bluez.Battery1".to_string(), bprops);
+        }
+        let st = julga_arvore(&arvore);
+        assert_eq!(st.connected, 1);
+        assert_eq!(st.bateria_bt, Some(75), "o Percentage do CONECTADO veste");
+        // o Percentage mudou = recenso (o tooltip veste a nova na hora)
+        let mut bp = HashMap::new();
+        bp.insert("Percentage".to_string(), OwnedValue::from(74u8));
+        assert!(vale_recenso("org.bluez.Battery1", &bp), "a bateria caindo vale censo");
+    }
+
+    #[test]
+    fn v162_a_bateria_do_fone_na_gaveta_nao_veste() {
+        // o objeto com Battery1 mas SEM Device1.Connected (o fone
+        // pareado, guardado na gaveta): a bateria NÃO viaja — só o
+        // conectado alimenta o contrato
+        let mut arvore = arvore_de(Some(true), 0);
+        let mut ifaces = HashMap::new();
+        let mut dprops = HashMap::new();
+        dprops.insert("Connected".to_string(), OwnedValue::from(false));
+        ifaces.insert("org.bluez.Device1".to_string(), dprops);
+        let mut bprops = HashMap::new();
+        bprops.insert("Percentage".to_string(), OwnedValue::from(90u8));
+        ifaces.insert("org.bluez.Battery1".to_string(), bprops);
+        arvore.insert(
+            OwnedObjectPath::try_from("/org/bluez/hci0/dev_gaveta").unwrap(),
+            ifaces,
+        );
+        let st = julga_arvore(&arvore);
+        assert_eq!(st.connected, 0);
+        assert_eq!(st.bateria_bt, None, "o fone na gaveta não veste bateria (só o CONECTADO)");
+        // sem ninguém com Battery1: None honesto de sempre
+        let limpa = julga_arvore(&arvore_de(Some(true), 2));
+        assert_eq!(limpa.bateria_bt, None, "sem Battery1 no mundo = None");
+    }
     #[test]
     fn o_adaptador_ligado_e_o_radio_on_da_verdade() {
         // o cenário do rig: o adaptador Powered=true — o radio_on ACENDE

@@ -440,6 +440,25 @@ fi
 file_has "unit: o scx-lavd.service DIRETO (ExecStart=/usr/bin/scx_lavd)" "$AIROOTFS/etc/systemd/system/scx-lavd.service" 'ExecStart=/usr/bin/scx_lavd'
 file_has "unit: o scx-lavd só com sched_ext (PULADA, nunca FAILED)" "$AIROOTFS/etc/systemd/system/scx-lavd.service" 'ConditionPathExists=/sys/kernel/sched_ext'
 file_has "sudoers: os insults do sudo saem da casa" "$AIROOTFS/etc/sudoers.d/99-elite-clean" 'Defaults !insults'
+# ══ v162 — O NOTEBOOK COMPLETO + TELA: VRR opt-in com toggle, bateria
+#    com % real, brilho, touchpad e sinal real Wi-Fi/BT (a diretriz de
+#    design: NUNCA forçar troca de perfil no plug do carregador —
+#    balanceado por padrão — e VRR desligado por padrão com toggle) ══
+file_has "display v162: o toggle de VRR no menu do craft-display (Ativar — o opt-in explícito)" "$AIROOTFS/usr/local/bin/craft-display" "'Ativar VRR (Adaptive Sync)'*)"
+file_has "display v162: o toggle de VRR no menu do craft-display (Desativar — o tear-free de sempre)" "$AIROOTFS/usr/local/bin/craft-display" "'Desativar VRR (Adaptive Sync)'*)"
+file_has "display v162: o estado VIVO do VRR no título do menu (o dono lê o estado SEM vestir nada)" "$AIROOTFS/usr/local/bin/craft-display" 'VRR $_vrr_agora'
+file_has "switch v162: o toggle de VRR no menu rápido (W-p — com OU sem segunda tela)" "$AIROOTFS/usr/local/bin/craft-display-switch" "'Ativar VRR (Adaptive Sync)'*|'Desativar VRR (Adaptive Sync)'*)"
+file_has "switch v162: o toggle do menu rápido persiste pelo save (o displays.conf é a fonte única de sempre)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'craft-display save'
+file_has "core v162: o SINAL REAL no contrato do rádio (Option + serde default — a barra velha lê o quadro novo sem quebrar)" "crates/elite-core/src/lib.rs" 'pub sinal: Option<u8>'
+file_has "core v162: a BATERIA BT no contrato do bluetooth (org.bluez.Battery1 — Option de sempre)" "crates/elite-core/src/lib.rs" 'pub bateria_bt: Option<u8>'
+file_has "daemon v162: o sinal do /proc/net/wireless (o parse puro da régua link/70 — a leitura mais universal)" "crates/elite-daemon/src/network.rs" 'pub fn sinal_do_proc'
+file_has "daemon v162: o sinal lido pelo NOME do Device do iwd (a interface do kernel é a chave)" "crates/elite-daemon/src/network.rs" 'foto.sinal = le_sinal(nome);'
+file_has "daemon v162: a bateria BT lida no censo (o Percentage do Battery1 do CONECTADO)" "crates/elite-daemon/src/bluetooth.rs" '"org.bluez.Battery1" && conectado_este'
+file_has "daemon v162: o Percentage mudou = recenso (o tooltip veste a nova na hora)" "crates/elite-daemon/src/bluetooth.rs" '"org.bluez.Battery1" => dict.contains_key("Percentage")'
+file_has "bar v162: a escada do glifo Wi-Fi veste o GRAU do sinal (weak/ok/good/excellent — o excellent estático de era morre)" "crates/craft-bar-rs/src/state.rs" '"network-wireless-signal-weak-symbolic"'
+file_has "bar v162: o tooltip com o sinal na primeira linha (Casa · sinal 69% — o dono lê sem abrir nada)" "crates/craft-bar-rs/src/state.rs" 'pub fn tooltip_rede_sinal'
+file_has "bar v162: a bateria BT no tooltip do bluetooth (o % do dispositivo SEM poluir a faixa)" "crates/craft-bar-rs/src/ui.rs" 'bateria do dispositivo {b}%'
+file_has "bar v162: o ícone do wifi lê o sinal do contrato (a escada acorda pelo WifiEstado.sinal)" "crates/craft-bar-rs/src/ui.rs" 'wifi.as_ref().and_then(|w| w.sinal)'
 # ══ v162 — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência do
 #    dump-profundo-v161: ldconfig +144ms, plymouth-quit +121ms, iwd
 #    travando o network.target do user-sessions +52ms, upower +88ms no
@@ -2124,7 +2143,7 @@ file_has "menu E194→F7: A ORGANIZAÇÃO EM BLOCOS LÓGICOS (seis grupos com a 
 # T8 — O CRAFT-PREFS FORA, O VRR AUTOMÁTICO, O FASTFETCH NO $HOME VIVO E O
 # TUMBLER '#' (a diretriz da bancada: a janela duplicada morre, o VRR
 # compatível nasce ligado sem mão nenhuma, a saudação chega a TODO rig):
-file_has "display E194: O VRR AUTOMÁTICO por padrão (a linha sem o campo adaptive liga o compatível — FreeSync/G-Sync Compatible sem configuração manual)" "$AIROOTFS/usr/local/bin/craft-display" '--adaptive-sync on
+file_has "display v162: O VRR OPT-IN por padrão (a linha sem o campo adaptive nasce DESLIGADO — a ordem do dono: adaptive-sync 100% escolha do usuário, o toggle explícito vive no menu)" "$AIROOTFS/usr/local/bin/craft-display" '--adaptive-sync off
         fi'
 file_has "display E194: a CERCA LARGA da recusa (qualquer erro 'adaptive' derruba o flag — o modo/link nunca fica preso ao VRR)" "$AIROOTFS/usr/local/bin/craft-display" "grep -qi 'adaptive'"
 file_has "zsh E194: a SAUDAÇÃO migra ao ~/.zshrc VIVO (a MESMA guarda tripla do skel — grep-gated, idempotente)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a SAUDAÇÃO do terminal MIGRADA para o ~/.zshrc'

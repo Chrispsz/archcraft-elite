@@ -329,16 +329,16 @@ aplica_arranjo() {
             esac
             [ "$campo" = "${linha##*|}" ] && break
         done
-        # E194 T8 — O VRR AUTOMÁTICO POR PADRÃO (a diretriz: ativar o
-        # --adaptive-sync enabled automaticamente em monitores
-        # compatíveis — AMD FreeSync e NVIDIA G-Sync Compatible — sem
-        # configuração manual): a linha SEM o campo adaptive é a escolha
-        # que NÃO fala de VRR — o compatível nasce LIGADO (a recusa
-        # nomeada da cerca de baixo cobre o monitor INCOMPATÍVEL: a
-        # falha de adaptive re-roda o comando SEM o flag, o modo/link
-        # nunca fica preso ao VRR)
+        # v162 — O VRR OPT-IN (a ordem do dono sobre a diretriz de
+        # design: adaptive-sync DESLIGADO POR PADRÃO, 100% sob escolha
+        # do usuário — o toggle explícito vive no menu deste bin e no
+        # seletor rápido de projeção): a linha SEM o campo adaptive é a
+        # escolha que NÃO falou de VRR — o compatível nasce DESLIGADO
+        # (a recusa nomeada da cerca de baixo cobre o monitor que
+        # recusa o flag: a falha de adaptive re-roda o comando SEM ele,
+        # o modo/link nunca fica preso)
         if [ "$viu_adaptive" = 0 ]; then
-            args="$args --adaptive-sync on"
+            args="$args --adaptive-sync off"
         fi
         if [ -z "$args" ]; then
             continue
@@ -1096,11 +1096,21 @@ do_menu() {
     if [ -n "$nitidez" ]; then
         itens="$(printf '%s\n' "$itens" "$nitidez")"
     fi
+    # v162 — O TOGGLE DE VRR com o ESTADO VIVO no rótulo (a diretriz de
+    # design: adaptive-sync DESLIGADO por padrão, 100% escolha do dono —
+    # o item nomeia o estado ATUAL e a escolha INVERTE)
+    _vrr_agora="desligado"
+    _vrr_lido="$(adaptive_do_conf "$alvo")"
+    case "$_vrr_lido" in
+        enabled) _vrr_agora="ligado" ;;
+    esac
     itens="$(printf '%s\n' "$itens" \
         "Melhor qualidade do monitor" \
         "Duas telas: posição/escala (avançado)" \
+        "Ativar VRR (Adaptive Sync) — testar tearing" \
+        "Desativar VRR (Adaptive Sync) — tear-free de sempre" \
         "Guardar como está agora (para os próximos boots)")"
-    escolha="$(printf '%s\n' "$itens" | menu_pick "Displays — $alvo")" || exit 0
+    escolha="$(printf '%s\n' "$itens" | menu_pick "Displays — $alvo · VRR $_vrr_agora")" || exit 0
     case "$escolha" in
         'Nitidez máxima (1080p · escala 1.0)')
             # BLOCO 3 — a escala INTEIRA 1.0 vai na MESMA linha do modo
@@ -1136,6 +1146,37 @@ do_menu() {
                 exec wdisplays   # o watch grava o que o dono fechar configurado
             else
                 dnotify "wdisplays não está instalado"
+            fi
+            exit 0 ;;
+        'Ativar VRR (Adaptive Sync)'*)
+            # v162 — O OPT-IN EXPLÍCITO (o toggle veste o flag + persiste
+            # pelo save: o displays.conf carrega o adaptive:enabled e os
+            # próximos boots herdam a escolha)
+            if timeout "$RANDR_T" "$RANDR" --output "$alvo" --adaptive-sync on >/dev/null 2>&1; then
+                sleep 1
+                if do_save; then
+                    dnotify "VRR (Adaptive Sync) LIGADO em $alvo — salvo para os próximos boots"
+                else
+                    dnotify "VRR ligado em $alvo — o registro assenta quando a tela parar"
+                fi
+                dlog "menu: VRR LIGADO em $alvo (o opt-in explícito — v162)"
+            else
+                dnotify "Falhou ligar o VRR (o monitor/cabo recusa? — log: ~/.cache/elite/display.log)"
+                dlog "FALHA: menu VRR on em $alvo"
+            fi
+            exit 0 ;;
+        'Desativar VRR (Adaptive Sync)'*)
+            if timeout "$RANDR_T" "$RANDR" --output "$alvo" --adaptive-sync off >/dev/null 2>&1; then
+                sleep 1
+                if do_save; then
+                    dnotify "VRR (Adaptive Sync) DESLIGADO em $alvo — tear-free de sempre, salvo"
+                else
+                    dnotify "VRR desligado em $alvo — o registro assenta quando a tela parar"
+                fi
+                dlog "menu: VRR DESLIGADO em $alvo (o padrão da casa — v162)"
+            else
+                dnotify "Falhou desligar o VRR (log: ~/.cache/elite/display.log)"
+                dlog "FALHA: menu VRR off em $alvo"
             fi
             exit 0 ;;
         'Guardar como está agora (para os próximos boots)')

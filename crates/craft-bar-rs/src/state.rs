@@ -415,14 +415,41 @@ pub fn candidatos_icone_rede(
             // sempre do fio. F33 — a escada desconectada acorda pelo
             // DISCONNECTED canônico (o standard do GTK; o offline puro
             // desce para o chão da família — a ordem de era invertia
-            // os sinônimos e o tema vivo escolhia pior)
+            // os sinônimos e o tema vivo escolhia pior).
+            // v162 — O SINAL REAL VESTE O GRAU DO GLIFO (a evidência do
+            // dump-profundo-v161: o ícone conectado era o EXCELLENT
+            // estático com o sinal caindo — hoje o /70 do kernel veste
+            // a escada weak/ok/good/excellent; sem leitura o
+            // excellent de era segue — a tolerância do fio)
             let conectado = wifi.map(|w| w.conectado).unwrap_or(e == EstadoRede::Wifi);
             if conectado {
-                &[
-                    "network-wireless-signal-excellent-symbolic",
-                    "network-wireless-symbolic",
-                    "network-wireless-connected-symbolic",
-                ]
+                match wifi.and_then(|w| w.sinal) {
+                    Some(s) if s >= 75 => &[
+                        "network-wireless-signal-excellent-symbolic",
+                        "network-wireless-symbolic",
+                        "network-wireless-connected-symbolic",
+                    ],
+                    Some(s) if s >= 50 => &[
+                        "network-wireless-signal-good-symbolic",
+                        "network-wireless-signal-excellent-symbolic",
+                        "network-wireless-symbolic",
+                    ],
+                    Some(s) if s >= 25 => &[
+                        "network-wireless-signal-ok-symbolic",
+                        "network-wireless-signal-good-symbolic",
+                        "network-wireless-symbolic",
+                    ],
+                    Some(_) => &[
+                        "network-wireless-signal-weak-symbolic",
+                        "network-wireless-signal-ok-symbolic",
+                        "network-wireless-symbolic",
+                    ],
+                    None => &[
+                        "network-wireless-signal-excellent-symbolic",
+                        "network-wireless-symbolic",
+                        "network-wireless-connected-symbolic",
+                    ],
+                }
             } else {
                 &[
                     "network-wireless-disconnected-symbolic",
@@ -475,6 +502,20 @@ pub fn tooltip_rede(
     iface: Option<&str>,
     ip: Option<&str>,
 ) -> String {
+    tooltip_rede_sinal(e, essid, wifi_on, iface, ip, None)
+}
+
+/// v162 — O TOOLTIP COM O SINAL REAL (a sobrecarga da porta de sempre:
+/// o percentual 0-100 do kernel viaja na primeira linha — "Casa · 69%";
+/// None = o tooltip de era, a tolerância do fio)
+pub fn tooltip_rede_sinal(
+    e: EstadoRede,
+    essid: Option<&str>,
+    wifi_on: Option<bool>,
+    iface: Option<&str>,
+    ip: Option<&str>,
+    sinal: Option<u8>,
+) -> String {
     let radio = match wifi_on {
         Some(true) => " · Wi-Fi ligado",
         Some(false) => " · Wi-Fi DESLIGADO",
@@ -489,12 +530,16 @@ pub fn tooltip_rede(
     };
     // E199 F2.3 — A PRIMEIRA LINHA É DIRETA (a bancada pediu o tooltip
     // de uma linha: "Rede cabeada · <IP>" — o estado na cara, o mapa de
-    // gestos vira a SEGUNDA linha discreta)
+    // gestos vira a SEGUNDA linha discreta). v162 — o SINAL vestido na
+    // cara (o dono lê a qualidade SEM abrir nada)
     match e {
         EstadoRede::Cabo => format!("Rede cabeada · {foto_limpa}{radio}\n{mapa}"),
         EstadoRede::Wifi => {
             let rede = essid.unwrap_or("Wi-Fi");
-            format!("{rede} · {foto_limpa}{radio}\n{mapa}")
+            match sinal {
+                Some(s) => format!("{rede} · sinal {s}% · {foto_limpa}{radio}\n{mapa}"),
+                None => format!("{rede} · {foto_limpa}{radio}\n{mapa}"),
+            }
         }
         EstadoRede::Desligado => match wifi_on {
             Some(false) => format!("Wi-Fi desligado\n{mapa}"),
@@ -1129,8 +1174,8 @@ mod tests {
         // (o adwaita-icon-theme BASE da casa tem as três famílias; o
         // has_icon do tema vivo é preferência, o use-fallback do render
         // é a garantia — o □ do rig 1.0-152 morre aqui)
-        let wifi_off = WifiEstado { powered: true, conectado: false, ssid: None };
-        let wifi_on = WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()) };
+        let wifi_off = WifiEstado { powered: true, conectado: false, ssid: None, sinal: None };
+        let wifi_on = WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()), sinal: None };
         // o CABO é a escada canônica curta de sempre
         let escada = candidatos_icone_rede(NetMode::Cabo, EstadoRede::Cabo, Some(&wifi_on));
         assert_eq!(escada[0], "network-wired-symbolic", "o primeiro degrau do cabo é o canônico");
@@ -1157,7 +1202,7 @@ mod tests {
         // F33 — SEM cabo e SEM Wi-Fi o botão veste o OFFLINE canônico nos
         // DOIS meios (a barra de Cabo de era vestia o network-wired
         // APAGADO — mentia 'meio desconectado' para um mundo SEM rede)
-        let wifi_off = WifiEstado { powered: false, conectado: false, ssid: None };
+        let wifi_off = WifiEstado { powered: false, conectado: false, ssid: None, sinal: None };
         for m in [NetMode::Cabo, NetMode::Wifi] {
             let escada = candidatos_icone_rede(m, EstadoRede::Desligado, Some(&wifi_off));
             assert_eq!(
@@ -1171,7 +1216,7 @@ mod tests {
         }
         // mesmo com a FOTO do rádio acesa, o estado GERAL manda: offline
         // é offline (o juízo do glifo vem ANTES do meio selecionado)
-        let foto_estranha = WifiEstado { powered: true, conectado: true, ssid: None };
+        let foto_estranha = WifiEstado { powered: true, conectado: true, ssid: None, sinal: None };
         assert_eq!(
             candidatos_icone_rede(NetMode::Wifi, EstadoRede::Desligado, Some(&foto_estranha))[0],
             "network-offline-symbolic",
@@ -1186,8 +1231,8 @@ mod tests {
         // (network-wired/wireless/offline): o has_icon pode MENTIR
         // sobre o render em temas vivos — o nome canônico + a cadeia de
         // fallback do GTK é a ÚNICA garantia contra o image-missing
-        let wifi_off = WifiEstado { powered: true, conectado: false, ssid: None };
-        let wifi_on = WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()) };
+        let wifi_off = WifiEstado { powered: true, conectado: false, ssid: None, sinal: None };
+        let wifi_on = WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()), sinal: None };
         for (m, e, w) in [
             (NetMode::Cabo, EstadoRede::Cabo, Some(&wifi_on)),
             (NetMode::Cabo, EstadoRede::Wifi, Some(&wifi_on)),
@@ -1242,7 +1287,51 @@ mod tests {
     }
 
     fn wifi_estado(powered: bool, conectado: bool) -> WifiEstado {
-        WifiEstado { powered, conectado, ssid: None }
+        WifiEstado { powered, conectado, ssid: None, sinal: None }
+    }
+
+    // ── v162 — O SINAL REAL: a escada do glifo + o tooltip com o % ─────
+
+    fn wifi_com_sinal(sinal: Option<u8>) -> WifiEstado {
+        WifiEstado { powered: true, conectado: true, ssid: Some("Casa".into()), sinal }
+    }
+
+    #[test]
+    fn v162_a_escada_do_glifo_veste_o_grau_do_sinal() {
+        // a evidência do dump-profundo-v161: o ícone conectado era o
+        // EXCELLENT estático — hoje o sinal do kernel veste o degrau
+        let ok = |s: u8| candidatos_icone_rede(NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_com_sinal(Some(s))))[0];
+        assert_eq!(ok(100), "network-wireless-signal-excellent-symbolic", "≥75 = excellent");
+        assert_eq!(ok(75), "network-wireless-signal-excellent-symbolic");
+        assert_eq!(ok(74), "network-wireless-signal-good-symbolic", "50-74 = good");
+        assert_eq!(ok(50), "network-wireless-signal-good-symbolic");
+        assert_eq!(ok(49), "network-wireless-signal-ok-symbolic", "25-49 = ok");
+        assert_eq!(ok(25), "network-wireless-signal-ok-symbolic");
+        assert_eq!(ok(24), "network-wireless-signal-weak-symbolic", "<25 = weak");
+        assert_eq!(ok(0), "network-wireless-signal-weak-symbolic");
+        // sem leitura: o EXCELLENT de era (a tolerância do fio)
+        let sem = candidatos_icone_rede(NetMode::Wifi, EstadoRede::Wifi, Some(&wifi_com_sinal(None)))[0];
+        assert_eq!(sem, "network-wireless-signal-excellent-symbolic");
+    }
+
+    #[test]
+    fn v162_o_tooltip_veste_o_sinal_na_primeira_linha() {
+        // "Casa · sinal 69% · wlp3s0 · IP" — o dono lê a qualidade SEM abrir nada
+        let t = tooltip_rede_sinal(
+            EstadoRede::Wifi,
+            Some("Casa"),
+            Some(true),
+            Some("wlp3s0"),
+            Some("192.168.1.10"),
+            Some(69),
+        );
+        assert!(t.starts_with("Casa · sinal 69% · wlp3s0 · 192.168.1.10"), "o % na cara: {t}");
+        // sem leitura: a primeira linha de era (a tolerância do fio)
+        let sem = tooltip_rede_sinal(EstadoRede::Wifi, Some("Casa"), Some(true), None, None, None);
+        assert!(sem.starts_with("Casa · ") && !sem.contains("sinal"), "sem sinal = o texto de era: {sem}");
+        // o cabo não fala de sinal (a régua é do rádio)
+        let cabo = tooltip_rede_sinal(EstadoRede::Cabo, None, Some(true), Some("enp7s0"), None, Some(50));
+        assert!(cabo.starts_with("Rede cabeada · enp7s0"), "o cabo segue o texto de era: {cabo}");
     }
 
     #[test]
@@ -1316,9 +1405,9 @@ mod tests {
         assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Desligado, None));
         // F24 — a luz do meio Wi-Fi vem da FOTO do rádio: conectado de
         // verdade acende MESMO com o cabo vencendo o assento
-        let vivo = WifiEstado { powered: true, conectado: true, ssid: None };
+        let vivo = WifiEstado { powered: true, conectado: true, ssid: None, sinal: None };
         assert!(modo_vivo(NetMode::Wifi, EstadoRede::Cabo, Some(&vivo)));
-        let solto = WifiEstado { powered: true, conectado: false, ssid: None };
+        let solto = WifiEstado { powered: true, conectado: false, ssid: None, sinal: None };
         assert!(!modo_vivo(NetMode::Wifi, EstadoRede::Cabo, Some(&solto)));
     }
 
