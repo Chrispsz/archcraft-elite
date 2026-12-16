@@ -440,6 +440,25 @@ fi
 file_has "unit: o scx-lavd.service DIRETO (ExecStart=/usr/bin/scx_lavd)" "$AIROOTFS/etc/systemd/system/scx-lavd.service" 'ExecStart=/usr/bin/scx_lavd'
 file_has "unit: o scx-lavd só com sched_ext (PULADA, nunca FAILED)" "$AIROOTFS/etc/systemd/system/scx-lavd.service" 'ConditionPathExists=/sys/kernel/sched_ext'
 file_has "sudoers: os insults do sudo saem da casa" "$AIROOTFS/etc/sudoers.d/99-elite-clean" 'Defaults !insults'
+# ══ v162 — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência do
+#    dump-profundo-v161: ldconfig +144ms, plymouth-quit +121ms, iwd
+#    travando o network.target do user-sessions +52ms, upower +88ms no
+#    desktop sem bateria e o warning do wireplumber) ══
+file_has "boot v162: o systemd-user-sessions DA CASA sem o After=network.target (o login gráfico sobe em paralelo com o rádio — a aresta de pacote só sai com o arquivo inteiro em /etc)" "$AIROOTFS/etc/systemd/system/systemd-user-sessions.service" 'After=remote-fs.target nss-user-lookup.target home.mount'
+file_hasnt "boot v162: a linha After= de FÁBRICA (com network.target) MORREU da cópia da casa" "$AIROOTFS/etc/systemd/system/systemd-user-sessions.service" 'After=remote-fs.target nss-user-lookup.target network.target home.mount'
+file_has "boot v162: o drop-in do plymouth-quit veste Type=exec (a morte do splash deixa de ser trava SÍNCRONA de 121ms no caminho do sddm)" "$AIROOTFS/etc/systemd/system/plymouth-quit.service.d/20-elite-boot.conf" 'Type=exec'
+file_has "boot v162: o drop-in do plymouth-quit-WAIT veste Type=exec (o --wait de era bloqueava na frente do display manager)" "$AIROOTFS/etc/systemd/system/plymouth-quit-wait.service.d/20-elite-boot.conf" 'Type=exec'
+file_has "boot v162: o cinto do sddm (o greeter renasce no meio segundo — a mesma lei do daemon)" "$AIROOTFS/etc/systemd/system/sddm.service.d/20-elite-boot.conf" 'Restart=on-failure'
+file_has "boot v162: os selos da sysinit no fim da DOSE (o ConditionNeedsUpdate=/etc não dispara mais no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemd-update-done 2>/dev/null || true'
+file_has "boot v162: o ldconfig corre no fim da DOSE (o cache fresco + o selo = o serviço PULA inteiro no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ldconfig 2>/dev/null || true'
+file_has "boot v162: os selos da sysinit no fim da TRANSAÇÃO (o /etc renovado pela transação é quem disparava o ldconfig de boot)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'systemd-update-done 2>/dev/null || true'
+file_has "boot v162: o ldconfig corre no fim da TRANSAÇÃO (a transação renova o /etc — o selo acompanha)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'ldconfig 2>/dev/null || true'
+file_has "boot v162: o UPOWER sob demanda na dose (sem BAT* o serviço desliga do boot — os 88ms e o gatilho do warning do wireplumber morrem juntos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl disable upower.service'
+file_has "boot v162: o UPOWER ativo no notebook (bateria presente — a telemetria dele é de always)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable upower.service'
+file_has "boot v162: o daemon-reload no fim da dose (o PID 1 vivo veste as units novas do pacote)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl daemon-reload >/dev/null 2>&1 || true'
+file_has "boot v162: o staging das units de boot no pacote (a cópia /etc + os três drop-ins viajam)" ".ci/build.sh" '/work/elite/airootfs/etc/systemd/system/systemd-user-sessions.service'
+file_has "boot v162: o staging dos drop-ins do plymouth (a trava síncrona morre na instalação)" ".ci/build.sh" 'plymouth-quit.service.d/20-elite-boot.conf'
+file_has "boot v162: a dose convoca o boot rápido (v162_boot_rapido na sequência)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v162_boot_rapido'
 # BLOCO 3 (1.0-98) — A PALETA OFICIAL DO GUIA 02 substitui os 4 hexes da
 # era 1.0-93 (os antigos #13111c/#9d7cd8/#bb9af7/#e6e4f0 MORREM — os
 # novos são os 7 tokens medidos WCAG da Diretriz Mestre; a substituição

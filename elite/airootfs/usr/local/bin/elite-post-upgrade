@@ -1152,6 +1152,67 @@ V162OCT
     unset _v162l_raiz _v162l_juiz _v162l_h1 _v162l_uid1 _v162l_pi _v162l_morto _v162l_oct
 }
 
+# ── v162 (1.0-162) — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência ──
+#      do dump-profundo-v161: userspace 1.731s com o ldconfig.service
+#      +144ms e o systemd-update-done +10ms na SYSINIT, o
+#      plymouth-quit +121ms segurando o sddm pela morte SÍNCRONA do
+#      splash, o iwd +52ms travando o network.target que o
+#      systemd-user-sessions de fábrica esperava ANTES de liberar o
+#      login, e o upower.service +88ms num desktop chassis_type=3 SEM
+#      bateria nenhuma — com o wireplumber ainda avisando 'Failed to
+#      get percentage from UPower' porque o upowerd de desktop nasce,
+#      morre sem bateria e o backend HFP do PipeWire pergunta por um
+#      nome que já não é de ninguém). As frentes:
+#        · OS SELOS /etc/.updated + /var/.updated: o ldconfig e o
+#          systemd-update-done correm NO FIM da dose e da transação —
+#          o ConditionNeedsUpdate=/etc do boot NÃO dispara mais (os
+#          dois serviços pulam INTEIROS: -154ms de sysinit);
+#        · OS ARQUIVOS DE UNIDADE da casa (viajam no pacote):
+#          o systemd-user-sessions da cópia /etc sem o
+#          After=network.target (o login sobe em paralelo com o rádio:
+#          -52ms), o plymouth-quit/quit-wait com Type=exec (a morte do
+#          splash deixa de ser trava síncrona: -121ms) e o cinto
+#          Restart do sddm;
+#        · O UPOWER SOB DEMANDA: sem /sys/class/power_supply/BAT* o
+#          serviço DESLIGA no boot (continua dbus-ativável para quem
+#          perguntar de verdade — e o gatilho do warning do wireplumber
+#          morre na raiz: era o upowerd de desktop NASCENDO e MORRENDO
+#          sem bateria; com bateria o serviço segue ATIVO de sempre);
+#        · daemon-reload no fim (o PID 1 vivo veste as units novas).
+v162_boot_rapido() {
+    # (1) OS SELOS DA SYSINIT (o ldconfig + o systemd-update-done no fim
+    #     da dose: o /etc/.updated e o /var/.updated nascem FRESQUINHOS
+    #     e o ConditionNeedsUpdate=/etc do boot seguinte NÃO dispara —
+    #     os dois serviços pulam inteiros)
+    if command -v ldconfig >/dev/null 2>&1; then
+        ldconfig 2>/dev/null || true
+    fi
+    if command -v systemd-update-done >/dev/null 2>&1; then
+        systemd-update-done 2>/dev/null || true
+        touch /etc/.updated /var/.updated 2>/dev/null || true
+        tlog "v162 boot: os selos /etc/.updated + /var/.updated vestiram com o systemd-update-done (o ldconfig.service e o systemd-update-done.service PULAM no próximo boot — o ConditionNeedsUpdate não dispara mais: -154ms de sysinit)"
+    fi
+    # (2) O UPOWER SOB DEMANDA (o desktop SEM bateria não paga os 88ms
+    #     de boot nem o warning do wireplumber — o gatilho era o upowerd
+    #     nascendo e morrendo sem bateria nenhuma; o notebook com BAT*
+    #     segue com o serviço ATIVO de sempre)
+    if [ -d /sys/class/power_supply ] \
+       && ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then
+        if ! systemctl is-enabled upower.service >/dev/null 2>&1; then
+            systemctl enable upower.service >/dev/null 2>&1 || true
+            tlog "v162 boot: o upower.service ATIVO no notebook (bateria presente — o ícone e a telemetria dele são de always)"
+        fi
+    else
+        if systemctl is-enabled upower.service >/dev/null 2>&1; then
+            systemctl disable upower.service >/dev/null 2>&1 || true
+            tlog "v162 boot: o upower.service DESLIGADO no desktop sem bateria (sob demanda pelo D-Bus para quem perguntar — os 88ms de boot e o aviso do wireplumber morrem juntos: o gatilho era o upowerd de desktop nascendo e morrendo vazio)"
+        fi
+    fi
+    # (3) O PID 1 VIVO VESTE AS UNITS NOVAS (as cópias/drop-ins da casa
+    #     chegam pelo pacote — o reload é o cinto de sempre)
+    systemctl daemon-reload >/dev/null 2>&1 || true
+}
+
 # ── v161 (1.0-161) — A PROJEÇÃO NO SUPER+P E O W-DOWN UNIVERSAL NO rc.xml
 #      VIVO (a ordem da dose: o Super+P é a memória muscular do planeta —
 #      o W-p de era (print de região do teclado 75%) migra o COMBO para o
@@ -6403,6 +6464,7 @@ v158_dedup_touchpad /home
 v161_destrava_exe /home
 v162_loja_cachyos_pi /home
 v161_tiling_projecao /home
+v162_boot_rapido
 v157_laptop
 v156_ceifa_cliphist /home
 v156_migra_menu /home

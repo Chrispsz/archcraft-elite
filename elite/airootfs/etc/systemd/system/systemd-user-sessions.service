@@ -1,0 +1,31 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · systemd-user-sessions.service (v162) — A CÓPIA DA CASA
+# ═══════════════════════════════════════════════════════════════════════════
+# v162 — O BOOT SUB-1.4s (a evidência do dump-profundo-v161: a cadeia
+# crítica do sddm passava POR INTEIRO pela rede —
+# sddm → plymouth-quit → systemd-user-sessions → network.target → iwd
+# (+52ms); o After=network.target de fábrica do upstream segurava o
+# LOGIN GRÁFICO atrás do rádio Wi-Fi num DESKTOP a cabo). A lei
+# systemd: aresta de ordenação de pacote NÃO sai por drop-in (After= de
+# lista só soma) — a cópia inteira em /etc é a via canônica da casa: o
+# upstream estável de sempre MINUS o network.target (o remote-fs, o
+# nss-user-lookup e o home.mount seguem — o login continua depois do
+# chão que importa; a REDE sobe em paralelo, quem precisa dela espera
+# por conta própria — o networkd-wait-online de sempre cobre quem
+# pede).
+#
+# A SINCRONIZAÇÃO COM O UPSTREAM: a unidade é um oneshot de 5 linhas
+# estável há eras (o ExecStart é o binário do próprio systemd); a dose
+# planta-a absent-only nos rigs (presente é domínio do admin).
+[Unit]
+Description=Permit User Sessions
+Documentation=man:systemd-user-sessions.service(8)
+# v162 — network.target FORA do After= (o login gráfico sobe em
+# paralelo com a rede — o iwd deixa de morar no caminho crítico)
+After=remote-fs.target nss-user-lookup.target home.mount
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-user-sessions start
+ExecStop=/usr/lib/systemd/systemd-user-sessions stop

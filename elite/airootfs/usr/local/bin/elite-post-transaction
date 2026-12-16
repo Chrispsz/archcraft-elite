@@ -1842,4 +1842,20 @@ if [ -x /usr/local/bin/elite-clean ]; then
     tlog "clean E194-b: limpeza pós-atualização despachada em segundo plano (nohup — o pacman segue dono do momento)"
 fi
 
+# ── 20. v162 — OS SELOS DA SYSINIT NO FIM DA TRANSAÇÃO (a evidência do ────
+#       dump-profundo-v161: o ldconfig.service +144ms e o
+#       systemd-update-done.service +10ms disparavam em TODO boot porque
+#       o ConditionNeedsUpdate=/etc via o /etc MAIS NOVO que o selo — a
+#       transação de pacote é EXATAMENTE quem renova o /etc; o selo
+#       acompanhando, os dois serviços PULAM inteiros no boot seguinte
+#       e o caminho crítico da sysinit encolhe ~154ms).
+if command -v ldconfig >/dev/null 2>&1; then
+    ldconfig 2>/dev/null || true
+fi
+if command -v systemd-update-done >/dev/null 2>&1; then
+    systemd-update-done 2>/dev/null || true
+    touch /etc/.updated /var/.updated 2>/dev/null || true
+    tlog "v162 boot: os selos /etc/.updated + /var/.updated vestiram no fim da transação (o ldconfig.service e o systemd-update-done.service PULAM no próximo boot: -154ms de sysinit)"
+fi
+
 exit 0

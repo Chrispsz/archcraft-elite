@@ -825,6 +825,24 @@ cp -p /work/elite/airootfs/etc/systemd/system/scx_loader.service.d/elite.conf \
 mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/systemd-networkd-wait-online.service.d
 cp -p /work/elite/airootfs/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf
+# v162 — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência do
+# dump-profundo-v161: a cópia /etc do systemd-user-sessions SEM o
+# After=network.target libera o login do rádio (-52ms), os drop-ins
+# Type=exec do plymouth-quit/quit-wait matam a trava SÍNCRONA do
+# splash (-121ms) e o cinto Restart do sddm renasce o greeter — os
+# selos /etc/.updated + /var/.updated e o upower sob demanda vestem
+# pelo post-transaction/post-upgrade na dose)
+mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/sddm.service.d \
+         /tmp/elite-src/elite-system/files/etc/systemd/system/plymouth-quit.service.d \
+         /tmp/elite-src/elite-system/files/etc/systemd/system/plymouth-quit-wait.service.d
+cp -p /work/elite/airootfs/etc/systemd/system/systemd-user-sessions.service \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/systemd-user-sessions.service
+cp -p /work/elite/airootfs/etc/systemd/system/sddm.service.d/20-elite-boot.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/sddm.service.d/20-elite-boot.conf
+cp -p /work/elite/airootfs/etc/systemd/system/plymouth-quit.service.d/20-elite-boot.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/plymouth-quit.service.d/20-elite-boot.conf
+cp -p /work/elite/airootfs/etc/systemd/system/plymouth-quit-wait.service.d/20-elite-boot.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/plymouth-quit-wait.service.d/20-elite-boot.conf
 # E136 — OS MESTRES DO MANGOHUD NO PACOTE (os 3 perfis zero-config da
 # PARTE 2/2): /usr/local/share/elite/mangohud/*.conf — o elite-mangohud
 # troca o symlink do home para cá (o toggle sem editor; o skel nasce com
