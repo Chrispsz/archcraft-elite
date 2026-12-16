@@ -1009,86 +1009,147 @@ v161_destrava_exe() {
     unset _v161_raiz _v161_juiz _v161_h1 _v161_rc _v161_uid1
 }
 
-# ── v161 (1.0-161) — A PRÉ-CONFIGURAÇÃO DA LOJA UNIFICADA NAS HOMES ──────
-#      (a evidência do dump-profundo-v160: o cachyos-packageinstaller
-#      v2.0.2 na bancada com AUR/Flatpak/AppImage TODOS fechados de
-#      fábrica e o octopi de era longe do paru). O pre-seed do skel
-#      veste a ISO nova; ESTA passada planta o MESMO papel nos rigs
-#      vivos ABSENT-ONLY (a gramática da casa: o dono que abriu a Loja
-#      ou o octopi e mudou UMA chave é dono do arquivo PARA SEMPRE —
-#      presente é domínio do dono, NUNCA tocado). O flathub remote
-#      segue pelo hook elite-flathub de sempre (TODO install/upgrade
-#      do flatpak — a Loja herda o remote pronto).
-v161_loja_conf() {
-    _v161l_raiz="${1:-/home}"
-    _v161l_juiz="${2:-}"
-    for _v161l_h1 in "$_v161l_raiz"/*; do
-        [ -d "$_v161l_h1" ] || continue
-        if [ -z "$_v161l_juiz" ]; then
-            _v161l_uid1="$(stat -c %u "$_v161l_h1" 2>/dev/null || echo 0)"
-            case "$_v161l_uid1" in ''|0|*[!0-9]*) continue ;; esac
-            [ "$_v161l_uid1" -ge 1000 ] || continue
+# ── v162 (1.0-162) — A LOJA NO CAMINHO REAL DO APLICATIVO ─────────────────
+#      (a evidência do dump-profundo-v161: o cachyos-packageinstaller
+#      v2.0.2 lê e grava ~/.config/CachyOS/cachyos-pi.conf — o
+#      ~/.config/cachyos-packageinstaller/settings.conf que a v161
+#      plantava era um ARQUIVO MORTO que o app JAMAIS leu; a bancada
+#      provou: o app criou o PRÓPRIO conf de fábrica (mode=system,
+#      theme=classic) ao lado do morto, e o octopi.conf do dono
+#      seguiu com Aur_Tool_Name=yay — a CHAVE REAL do polvo, não a
+#      AURTool de era). A reconciliação nova:
+#        · o pre-seed do skel planta CachyOS/cachyos-pi.conf (o
+#          caminho REAL) e ESTA passada planta o MESMO papel nos rigs
+#          vivos ABSENT-ONLY (presente é domínio do dono);
+#        · o conf PRESENTE de fábrica (mode=system, theme=classic —
+#          o que o app escreve sozinho no primeiro abrir) veste a
+#          CARA da casa: mode=dark, theme=catppuccin-mocha (a
+#          escolha EXPRESSA do dono — mode=light, outro tema — é
+#          respeitada para sempre);
+#        · as portas enabled=true de AUR/Flatpak/AppImage estão
+#          garantidas: chave AUSENTE nasce true (a gramática awk
+#          idempotente); a chave do dono (o false dele) é a lei dele;
+#        · o ARQUIVO MORTO ~/.config/cachyos-packageinstaller sai do
+#          chão (o app nunca leu — lixo de plantio de era);
+#        · o octopi nasce com a CHAVE REAL (Aur_Tool_Name=paru) e o
+#          yay de era migra para o paru NA CHAVE REAL (o polvo fecha
+#          com o MESMO único ajudante AUR da casa).
+v162_loja_cachyos_pi() {
+    _v162l_raiz="${1:-/home}"
+    _v162l_juiz="${2:-}"
+    # v162 — A GARANTIA idempotente da porta enabled (a seção nasce com
+    # enabled=true quando a chave falta; a chave PRESENTE é do dono —
+    # nunca reescrita; a segunda passada é byte a byte idêntica)
+    _v162l_garante() { # garante <arquivo> <seção>
+        awk -v sec="[$2]" '
+            BEGIN { dentro = 0; tem = 0; vi = 0 }
+            /^\[/ {
+                if (dentro && !tem) { print "enabled=true" }
+                dentro = ($0 == sec)
+                if (dentro) { vi = 1 }
+                print
+                next
+            }
+            dentro && /^enabled[ \t]*=/ { tem = 1 }
+            { print }
+            END {
+                if (dentro && !tem) { print "enabled=true" }
+                if (!vi) { print ""; print sec; print "enabled=true" }
+            }
+        ' "$1" >"$1.elite-tmp" 2>/dev/null && cat "$1.elite-tmp" >"$1" && rm -f "$1.elite-tmp" 2>/dev/null
+    }
+    for _v162l_h1 in "$_v162l_raiz"/*; do
+        [ -d "$_v162l_h1" ] || continue
+        if [ -z "$_v162l_juiz" ]; then
+            _v162l_uid1="$(stat -c %u "$_v162l_h1" 2>/dev/null || echo 0)"
+            case "$_v162l_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v162l_uid1" -ge 1000 ] || continue
         fi
-        # A LOJA: ~/.config/cachyos-packageinstaller/settings.conf
-        _v161l_loja="$_v161l_h1/.config/cachyos-packageinstaller/settings.conf"
-        if [ ! -e "$_v161l_loja" ]; then
-            mkdir -p "${_v161l_loja%/*}" 2>/dev/null \
-            && cat >"$_v161l_loja" <<'V161LOJA'
+        # A LOJA NO CAMINHO REAL: ~/.config/CachyOS/cachyos-pi.conf
+        _v162l_pi="$_v162l_h1/.config/CachyOS/cachyos-pi.conf"
+        if [ ! -e "$_v162l_pi" ]; then
+            mkdir -p "${_v162l_pi%/*}" 2>/dev/null \
+            && cat >"$_v162l_pi" <<'V162PI'
 # ═══════════════════════════════════════════════════════════════════════════
 # Archcraft ELITE · cachyos-packageinstaller v2.0.2 — A PRÉ-CONFIGURAÇÃO
-# DA LOJA DE APLICATIVOS DA CASA (v161)
+# DA LOJA DE APLICATIVOS DA CASA NO CAMINHO REAL DO APP (v162)
 # ═══════════════════════════════════════════════════════════════════════════
-# TODAS as portas abertas de fábrica (a evidência do dump-profundo-v160:
-# a Loja vivia com AUR/Flatpak/AppImage fechados e SEM o paru — a porta
-# AUR era um interruptor morto). O helper AUR é o PARU (o único da casa);
-# o remote flathub vem pelo hook elite-flathub em TODO install/upgrade
-# do flatpak; o tema escuro alinha a Loja ao rice (catppuccin/mocha — o
-# Qt6 inteiro segue vestido pelo qt6ct com a paleta elite-dark).
-[aur]
-enabled = true
-helper = "paru"
-
-[flatpak]
-enabled = true
-remote = "flathub"
+# O dump-profundo-v161 provou que a Loja lê/escreve AQUI (o
+# ~/.config/cachyos-packageinstaller de era era um arquivo MORTO que o
+# app nunca leu). TODAS as portas abertas de fábrica, o helper AUR é o
+# PARU (o único da casa) e a cara é a da casa (dark/catppuccin-mocha —
+# o mesmo tom do rice; o Qt6 inteiro segue vestido pelo qt6ct).
+[appearance]
+mode=dark
+theme=catppuccin-mocha
 
 [appimage]
-enabled = true
+enabled=true
 
-[theme]
-dark = true
-name = "catppuccin-mocha"
-V161LOJA
-            if [ -s "$_v161l_loja" ]; then
-                chown -R --reference="$_v161l_h1" "${_v161l_loja%/*}" 2>/dev/null || true
-                tlog "v161: Loja do uid ${_v161l_uid1:-juiz} PRÉ-CONFIGURADA (AUR+Flatpak+AppImage abertos com o paru e tema escuro — absent-only, o arquivo do dono nunca é tocado)"
+[aur]
+enabled=true
+
+[flatpak]
+enabled=true
+V162PI
+            if [ -s "$_v162l_pi" ]; then
+                chown -R --reference="$_v162l_h1" "${_v162l_pi%/*}" 2>/dev/null || true
+                tlog "v162: Loja do uid ${_v162l_uid1:-juiz} PRÉ-CONFIGURADA no caminho REAL do app (CachyOS/cachyos-pi.conf — dark/mocha, AUR+Flatpak+AppImage abertos, absent-only de sempre)"
             else
-                tlog "v161: Loja do uid ${_v161l_uid1:-juiz} — o plantio do settings.conf falhou (a próxima dose tenta de novo)"
+                tlog "v162: Loja do uid ${_v162l_uid1:-juiz} — o plantio do cachyos-pi.conf falhou (a próxima dose tenta de novo)"
             fi
+        else
+            # o conf PRESENTE: a cara de FÁBRICA do app (mode=system,
+            # theme=classic — o que ele escreve sozinho no 1º abrir)
+            # veste a cara da casa; a escolha EXPRESSA do dono segue
+            sed -i \
+                -e 's/^mode=system[ \t]*$/mode=dark/' \
+                -e 's/^theme=classic[ \t]*$/theme=catppuccin-mocha/' \
+                "$_v162l_pi" 2>/dev/null || true
+            # as portas garantidas (a chave ausente nasce true; a do
+            # dono é a lei dele)
+            _v162l_garante "$_v162l_pi" appimage
+            _v162l_garante "$_v162l_pi" aur
+            _v162l_garante "$_v162l_pi" flatpak
+            chown -R --reference="$_v162l_h1" "${_v162l_pi%/*}" 2>/dev/null || true
+            tlog "v162: Loja do uid ${_v162l_uid1:-juiz} RECONCILIADA no caminho REAL (a cara de fábrica virou a da casa; as portas ausentes nasceram abertas — a escolha do dono é a lei)"
         fi
-        # O POLVO: ~/.config/octopi/octopi.conf (o paru é o helper dele)
-        _v161l_oct="$_v161l_h1/.config/octopi/octopi.conf"
-        if [ ! -e "$_v161l_oct" ]; then
-            mkdir -p "${_v161l_oct%/*}" 2>/dev/null \
-            && cat >"$_v161l_oct" <<'V161OCT'
+        # O ARQUIVO MORTO de era sai do chão (o app nunca o leu)
+        _v162l_morto="$_v162l_h1/.config/cachyos-packageinstaller"
+        if [ -e "$_v162l_morto" ]; then
+            rm -f "$_v162l_morto/settings.conf" 2>/dev/null || true
+            rmdir "$_v162l_morto" 2>/dev/null || true
+            tlog "v162: o ARQUIVO MORTO ~/.config/cachyos-packageinstaller do uid ${_v162l_uid1:-juiz} saiu do chão (o app lê o CachyOS/cachyos-pi.conf — lixo de plantio de era)"
+        fi
+        # O POLVO COM A CHAVE REAL: ~/.config/octopi/octopi.conf
+        _v162l_oct="$_v162l_h1/.config/octopi/octopi.conf"
+        if [ ! -e "$_v162l_oct" ]; then
+            mkdir -p "${_v162l_oct%/*}" 2>/dev/null \
+            && cat >"$_v162l_oct" <<'V162OCT'
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · octopi — O POLVO ENXUTO DA CASA (v161)
+# Archcraft ELITE · octopi — O POLVO ENXUTO DA CASA (v162)
 # ═══════════════════════════════════════════════════════════════════════════
-# A GUI de curadoria de transações de volta — falando com o MESMO único
-# ajudante AUR da casa: o PARU (os MÓDULOS de era do polvo — notifier/
-# repoeditor/cachecleaner — seguem aposentados pela whitelist).
+# A GUI de curadoria de transações falando com o MESMO único ajudante AUR
+# da casa: o PARU — pela CHAVE REAL do polvo (Aur_Tool_Name — a AURTool
+# de era era uma chave morta que o octopi nunca leu, a prova da bancada).
 [General]
-AURTool=paru
-V161OCT
-            if [ -s "$_v161l_oct" ]; then
-                chown -R --reference="$_v161l_h1" "${_v161l_oct%/*}" 2>/dev/null || true
-                tlog "v161: octopi do uid ${_v161l_uid1:-juiz} PRÉ-CONFIGURADO (o paru é o AURTool — absent-only de sempre)"
+Aur_Tool_Name=paru
+V162OCT
+            if [ -s "$_v162l_oct" ]; then
+                chown -R --reference="$_v162l_h1" "${_v162l_oct%/*}" 2>/dev/null || true
+                tlog "v162: octopi do uid ${_v162l_uid1:-juiz} PRÉ-CONFIGURADO (Aur_Tool_Name=paru — a chave REAL do polvo, absent-only de sempre)"
             else
-                tlog "v161: octopi do uid ${_v161l_uid1:-juiz} — o plantio do octopi.conf falhou (a próxima dose tenta de novo)"
+                tlog "v162: octopi do uid ${_v162l_uid1:-juiz} — o plantio do octopi.conf falhou (a próxima dose tenta de novo)"
             fi
+        elif grep -q '^Aur_Tool_Name=yay[ \t]*$' "$_v162l_oct" 2>/dev/null; then
+            # A MIGRAÇÃO DO AJUDANTE DE ERA (a bancada v161: o polvo do
+            # dono seguia com o yay na chave REAL — a duplicidade vivia)
+            sed -i 's/^Aur_Tool_Name=yay[ \t]*$/Aur_Tool_Name=paru/' "$_v162l_oct" 2>/dev/null || true
+            tlog "v162: octopi do uid ${_v162l_uid1:-juiz} MIGROU o Aur_Tool_Name yay→paru (a chave REAL na mão do MESMO helper único da casa)"
         fi
     done
-    unset _v161l_raiz _v161l_juiz _v161l_h1 _v161l_uid1 _v161l_loja _v161l_oct
+    unset -f _v162l_garante
+    unset _v162l_raiz _v162l_juiz _v162l_h1 _v162l_uid1 _v162l_pi _v162l_morto _v162l_oct
 }
 
 # ── v161 (1.0-161) — A PROJEÇÃO NO SUPER+P E O W-DOWN UNIVERSAL NO rc.xml
@@ -1226,41 +1287,50 @@ v161_tiling_projecao() {
 #      próxima dose tenta de novo (a adoção da elite-dose cobre o
 #      canal normal; ESTE é o cinto da transação).
 if [ "${1:-}" = "pacotes" ]; then
+    # v162 — O RESET-FAILED ANTES DO SYSTEMD-RUN (a lição F24 do
+    # elite-debloat aplicada AQUI: um FAILED de sessão passada com o
+    # MESMO nome recusa o systemd-run novo em silêncio — a fila da
+    # v161 morria exatamente assim na bancada, o worker nunca subia e
+    # o papel ficava mudo)
+    systemctl reset-failed elite-ponte-pacotes.service >/dev/null 2>&1 || true
     if [ "${2:-}" != "--agora" ] && transacao_pacman_viva; then
         if command -v systemd-run >/dev/null 2>&1 \
            && systemd-run --unit=elite-ponte-pacotes --collect \
                   /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade pacotes --agora' \
                   >/dev/null 2>&1; then
-            tlog "v161 pacotes: transação VIVA — o worker elite-ponte-pacotes espera a fronteira (db.lck) e veste a pilha FORA do pacman (a escola F28-b)"
+            tlog "v162 pacotes: transação VIVA — o worker elite-ponte-pacotes espera a fronteira (db.lck) e veste a pilha FORA do pacman (a escola F28-b, agora com reset-failed)"
             exit 0
         fi
         nohup /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade pacotes --agora' \
             >/dev/null 2>&1 &
-        tlog "v161 pacotes: transação VIVA — o worker nohup espera a fronteira (db.lck) e veste a pilha FORA do pacman (a escola F28-b)"
+        tlog "v162 pacotes: transação VIVA — o worker nohup espera a fronteira (db.lck) e veste a pilha FORA do pacman (a escola F28-b)"
         exit 0
     fi
-    _v161p_falta=""
+    # v162 — UM-POR-UM (a lição da bancada v161: o pacman -S de LOTE é
+    # tudo-ou-nada — um pacote fora do repo (ou um repo frio) recusava
+    # o lote INTEIRO e nenhum dos seis vestia; hoje cada pacote tem a
+    # própria transação e o próprio veredito no papel — quem falta no
+    # repo é nomeado SEM matar os irmãos)
     for _v161p_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors flatpak octopi; do
-        pacman -Qq "$_v161p_pac" >/dev/null 2>&1 || _v161p_falta="$_v161p_falta $_v161p_pac"
+        pacman -Qq "$_v161p_pac" >/dev/null 2>&1 && continue
+        if pacman -S --needed --noconfirm "$_v161p_pac" >/dev/null 2>&1; then
+            tlog "v162 pacotes: $_v161p_pac VESTIU (instalação própria, um-por-um — o lote de era morria todo por um repo frio)"
+        else
+            tlog "v162 pacotes: $_v161p_pac recusado (sem rede/repo? — nomeado, a próxima dose e a adoção da elite-dose tentam de novo)"
+        fi
     done
-    if [ -n "$_v161p_falta" ]; then
-        # shellcheck disable=SC2086
-        if pacman -S --needed --noconfirm $_v161p_falta >/dev/null 2>&1; then
-            tlog "v161 pacotes: a pilha da Loja vestiu ($_v161p_falta — xclip da ponte + paru único AUR + grade de mirrors + flatpak + octopi enxuto)"
-        else
-            tlog "v161 pacotes: a instalação recusada ($_v161p_falta — sem rede/repo? a próxima dose e a adoção da elite-dose tentam de novo)"
+    # v162 — A COLHEITA DOS DOIS DE ERA (o yay E o gearlever: o paru é
+    # o único ajudante AUR e o AppImage da Loja abre pela própria mão)
+    for _v161p_ceifa in yay gearlever; do
+        if pacman -Qq "$_v161p_ceifa" >/dev/null 2>&1; then
+            if pacman -Rns --noconfirm "$_v161p_ceifa" >/dev/null 2>&1 || pacman -Rn --noconfirm "$_v161p_ceifa" >/dev/null 2>&1; then
+                tlog "v162 pacotes: o $_v161p_ceifa de era SAIU (o paru é o único ajudante AUR e o AppImage abre pela mão da Loja)"
+            else
+                tlog "v162 pacotes: o $_v161p_ceifa segue no chão (dependente vivo? — nomeado, a próxima dose tenta)"
+            fi
         fi
-    else
-        tlog "v161 pacotes: a pilha da Loja já veste inteira (nada a fazer — idempotente)"
-    fi
-    if pacman -Qq yay >/dev/null 2>&1; then
-        if pacman -Rns --noconfirm yay >/dev/null 2>&1 || pacman -Rn --noconfirm yay >/dev/null 2>&1; then
-            tlog "v161 pacotes: o yay de era SAIU (o paru é o único ajudante AUR — a Loja, o octopi e o terminal falam com UM helper)"
-        else
-            tlog "v161 pacotes: o yay segue no chão (dependente vivo? — nomeado, a próxima dose tenta)"
-        fi
-    fi
-    unset _v161p_falta _v161p_pac
+    done
+    unset _v161p_pac _v161p_ceifa
     tlog "post-upgrade pacotes: concluído (a pilha da Loja reconciliada fora da transação)"
     exit 0
 fi
@@ -1615,10 +1685,21 @@ v156_migra_menu() {
         # atravessa symlink do dono)
         caminho_livre "$_v156m_m" || _v156m_m=""
         [ -n "$_v156m_m" ] && [ -f "$_v156m_m" ] || continue
+        # v162 — A PROJEÇÃO NO MENU DA MESA (a mesma mão do W-p: o item
+        # "Projeção" nasce DEPOIS do "Telas" nos menus que ainda não o
+        # têm — o menu de era do rig veste o cardápio do skel novo; o
+        # menu SEM Telas é domínio do dono, nada nasce nele)
+        _v156m_insere=0
+        if ! grep -q 'craft-display-switch' "$_v156m_m" 2>/dev/null \
+           && grep -q 'wdisplays' "$_v156m_m" 2>/dev/null; then
+            _v156m_insere=1
+        fi
         # o portão grep: as DUAS formas de era (o ';' cru da F31 E o
-        # wrapper sh -c da F33) — o menu sem elas é domínio do dono
+        # wrapper sh -c da F33) — o menu sem elas E sem a projeção
+        # pendente é domínio do dono
         grep -q 'command="elite-daemon overlays; ' "$_v156m_m" 2>/dev/null \
             || grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; " "$_v156m_m" 2>/dev/null \
+            || [ "$_v156m_insere" = 1 ] \
             || continue
         _v156m_bak="${_v156m_m}.bak-elite-menu-$(date +%Y%m%d 2>/dev/null || echo v156)"
         [ -f "$_v156m_bak" ] || cp -p "$_v156m_m" "$_v156m_bak" 2>/dev/null || true
@@ -1634,7 +1715,7 @@ v156_migra_menu() {
             # o foot da casa (o argv puro NÃO expande variável) e o
             # resto da linha segue INTACTO (indentação, /> e comentários
             # de dono incluídos)
-            awk -v sq="'" '
+            awk -v sq="'" -v insere="$_v156m_insere" '
                 function despe(v) {
                     # o ${TERMINAL:-foot} de era vira o foot da casa —
                     # com ou sem as entidades &quot; de era, com ou sem o
@@ -1647,6 +1728,19 @@ v156_migra_menu() {
                     return v
                 }
                 {
+                    # (0) v162 — A BANDEIRA DO TELAS (o item de telas de
+                    # qualquer era anuncia a casa onde a PROJEÇÃO nasce)
+                    if (insere && index($0, "wdisplays") > 0) wdis = 1
+                    # (0.5) v162 — O ITEM PROJEÇÃO NASCE DEPOIS do Telas
+                    # fechado (a mesma mão do W-p no cardápio da mesa)
+                    if (insere && wdis && index($0, "</item>") > 0) {
+                        print
+                        print "    <item label=\"Projeção\">"
+                        print "      <action name=\"Execute\" command=\"craft-display-switch menu\" />"
+                        print "    </item>"
+                        wdis = 0
+                        next
+                    }
                     # (1) o wrapper sh -c da F33: o miolo entre o fecho e
                     # a aspa simples final é o utilitário DIRETO
                     wpre = "command=\"sh -c " sq "elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; "
@@ -2296,13 +2390,14 @@ if [ "${1:-}" = "juiz-v161exe" ]; then
     tlog "post-upgrade juiz-v161exe: concluído (o destravamento .exe + o par foco/stacking + o cerco do TTY correram no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
-# v161 — O MODO `juiz-v161loja` (a porta da CI para a pré-configuração da
-#      Loja em rig de mentira: o settings.conf do cachyos-packageinstaller
-#      (AUR/Flatpak/AppImage abertos, helper paru, tema escuro) e o octopi
-#      com o AURTool=paru — ABSENT-ONLY, o arquivo do dono nunca é tocado)
-if [ "${1:-}" = "juiz-v161loja" ]; then
-    v161_loja_conf "${ELITE_JUIZ_HOME:-/home}" juiz
-    tlog "post-upgrade juiz-v161loja: concluído (o pre-seed da Loja + o octopi correram no rig de mentira — a suíte pericia o papel)"
+# v162 — O MODO `juiz-v162loja` (a porta da CI para a Loja no caminho
+#      REAL em rig de mentira: o CachyOS/cachyos-pi.conf (dark/mocha,
+#      AUR/Flatpak/AppImage abertos) e o octopi com a CHAVE REAL
+#      Aur_Tool_Name=paru — ABSENT-ONLY para quem não tem; a cara de
+#      FÁBRICA do app veste a da casa; o arquivo MORTO de era sai)
+if [ "${1:-}" = "juiz-v162loja" ]; then
+    v162_loja_cachyos_pi "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v162loja: concluído (a Loja no caminho REAL + o octopi na chave REAL correram no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 # v161 — O MODO `juiz-v161ux` (a porta da CI para a projeção no W-p + o
@@ -6353,7 +6448,7 @@ f35_migra_rc /home
 v157_migra_rc /home
 v158_dedup_touchpad /home
 v161_destrava_exe /home
-v161_loja_conf /home
+v162_loja_cachyos_pi /home
 v161_tiling_projecao /home
 v157_laptop
 v156_ceifa_cliphist /home

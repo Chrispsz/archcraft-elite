@@ -800,6 +800,13 @@ fn main() {
             // prova o par bus.sock+verbo ANTES de anunciar a dose)
             nucleo::liga_bus();
             wayland::start();
+            // v162 — O PAPEL DA MESA NASCE NO ARRANQUE (a evidência do
+            // dump-profundo-v161: `desk atual: N/A` com a sessão viva — o
+            // papel só era gravado NA TROCA). O arranque veste o estado
+            // restaurado NO PAPEL na hora e publica o frame 0 da mesa no
+            // bus (a dock, o doctor e a bancada lêem o arquivo do
+            // primeiro segundo da sessão).
+            workspace::arranque();
             // F23 (1.0-143) — O PLANO DE FORÇA NASCE VESTIDO (a diretriz:
             // o daemon nasce balanceado — schedutil + balance_performance
             // + GPU auto + VRR desligado — NUNCA o desktop idle com a RX

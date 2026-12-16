@@ -153,6 +153,14 @@
     <item label="Telas">
       <action name="Execute" command="wdisplays" />
     </item>
+    <!-- v162 — A PROJEÇÃO NO MENU DA MESA (a mesma mão do W-p: os
+         QUATRO modos canônicos + o wdisplays no seletor — o menu ABRE
+         SEMPRE, com ou sem segunda tela conectada, e a falta é
+         nomeada no rótulo e no aviso; o dump-profundo-v161
+         fotografou o Super+P mudo com um monitor só) -->
+    <item label="Projeção">
+      <action name="Execute" command="craft-display-switch menu" />
+    </item>
     <item label="Monitor de Recursos">
       <action name="Execute" command="resources" />
     </item>

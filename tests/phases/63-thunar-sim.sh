@@ -174,6 +174,92 @@ rc=$?
     && t_ok "tap D: a 2ª extração no mesmo alvo é idempotente (600 segue 600 — a soma não tira bit nenhum)" \
     || t_fail "tap D: a idempotência" "rc=$rc modo=$(stat -c %a "$A/destino/LEIA-ME.txt" 2>/dev/null)"
 
+# ═══ G · v162 — O 2-ARGS DIRETO (a mão da bancada: `extract-here <arquivo>`) ═══
+# o dump-profundo-v161 provou o teste morto: o tap REAL só entende a
+# GRAMÁTICA DO THUNAR (3 args) e a forma curta morria calada. O wrapper
+# hoje delega verbatim, colhe o rc RUIM e veste a QUEDA com a forma de 3
+# argumentos — a extração NASCE ao lado do archive e a cura alcança o
+# destino derivado (o LADO do archive).
+G="$SIM/g-here-2args"
+mkdir -p "$G/usr/lib/xfce4/thunar-archive-plugin" "$G/home"
+cat >"$G/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'GSTUB'
+#!/bin/sh
+# o tap REAL de mentira — SÓ a gramática do Thunar (3 args): o 2-args
+# de era recusava com rc=9 (a prova da bancada v161)
+if [ "$#" -eq 3 ] && [ "$1" = extract-here ] && [ -d "$2" ]; then
+    mkdir -p "$2/pasta_travada" 2>/dev/null || true
+    printf 'teste\n' >"$2/pasta_travada/arquivo.txt"
+    chmod 000 "$2/pasta_travada/arquivo.txt"
+    chmod 600 "$2/pasta_travada"
+    exit 0
+fi
+echo "tap real: forma curta recusada" >&2
+exit 9
+GSTUB
+chmod 755 "$G/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+printf 'PK-fake\n' >"$G/teste0600.zip"
+chmod 644 "$G/teste0600.zip"
+ELITE_SYSROOT="$G" HOME="$G/home" sh "$REPO/$TAP" extract-here "$G/teste0600.zip"
+rc=$?
+if [ "$rc" = 0 ]; then
+    t_ok "tap G: o 2-args direto EXTRAIU de verdade (a queda da gramática do Thunar vestiu — o rc morto de era virou 0)"
+else
+    t_fail "tap G: o 2-args direto" "esperado 0 (a queda veste), veio $rc"
+fi
+_mode_pasta="$(stat -c %a "$G/pasta_travada" 2>/dev/null || echo '?')"
+_mode_arq="$(stat -c %a "$G/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
+if [ "$_mode_pasta" = 700 ] && [ "$_mode_arq" = 600 ]; then
+    t_ok "tap G: o destino NASCIDO ao lado do archive foi curado (600/000 → 700/600 — o ícone X morre na porta)"
+else
+    t_fail "tap G: a cura do destino derivado" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
+fi
+if grep -q 'GRAMÁTICA DO THUNAR' "$G/home/.cache/elite/compress.log" 2>/dev/null; then
+    t_ok "tap G: o papel narra a queda da forma curta (a gramática de 3 args extraiu de verdade)"
+else
+    t_fail "tap G: o papel da queda" "sem a linha 'GRAMÁTICA DO THUNAR' no compress.log"
+fi
+_mode_zip="$(stat -c %a "$G/teste0600.zip" 2>/dev/null || echo '?')"
+[ "$_mode_zip" = 644 ] \
+    && t_ok "tap G: o archive da seleção intocado (644 — a cura soma nos destinos, nunca no que está são)" \
+    || t_fail "tap G: o archive são" "esperado 644, veio $_mode_zip"
+unset G _mode_pasta _mode_arq _mode_zip
+
+# ═══ H · v162 — O 3-ARGS DO THUNAR (`extract-here <destino> <arquivo>`) ═══
+# a forma do plugin passa INTEIRA: a delegação verbatim veste de PRIMEIRA
+# (rc=0, sem queda) e o destino declarado é curado como qualquer argumento.
+H="$SIM/h-here-3args"
+mkdir -p "$H/usr/lib/xfce4/thunar-archive-plugin" "$H/home" "$H/destino-thunar"
+cat >"$H/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'HSTUB'
+#!/bin/sh
+# o tap REAL de mentira — a forma do Thunar de sempre (3 args) de primeira
+if [ "$#" -eq 3 ] && [ "$1" = extract-here ] && [ -d "$2" ]; then
+    mkdir -p "$2/pasta_travada" 2>/dev/null || true
+    printf 'teste\n' >"$2/pasta_travada/arquivo.txt"
+    chmod 000 "$2/pasta_travada/arquivo.txt"
+    chmod 600 "$2/pasta_travada"
+    exit 0
+fi
+exit 9
+HSTUB
+chmod 755 "$H/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+printf 'PK-fake\n' >"$H/pacote.zip"
+ELITE_SYSROOT="$H" HOME="$H/home" sh "$REPO/$TAP" extract-here "$H/destino-thunar" "$H/pacote.zip"
+rc=$?
+[ "$rc" = 0 ] \
+    && t_ok "tap H: o 3-args do Thunar passa INTEIRO de primeira (a delegação verbatim — sem queda nenhuma)" \
+    || t_fail "tap H: o 3-args do Thunar" "esperado 0, veio $rc"
+_mode_pasta="$(stat -c %a "$H/destino-thunar/pasta_travada" 2>/dev/null || echo '?')"
+_mode_arq="$(stat -c %a "$H/destino-thunar/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
+if [ "$_mode_pasta" = 700 ] && [ "$_mode_arq" = 600 ]; then
+    t_ok "tap H: o destino declarado curado (o juízo de argumento de sempre — 700/600)"
+else
+    t_fail "tap H: a cura do destino declarado" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
+fi
+grep -q 'GRAMÁTICA DO THUNAR' "$H/home/.cache/elite/compress.log" 2>/dev/null \
+    && t_fail "tap H: o papel calado na via direta (a queda só narra quando VESTE — o 3-args é a via de sempre)" \
+    || t_ok "tap H: a via direta é silêncio no papel (a linha da queda é só da forma curta que precisou dela)"
+unset H _mode_pasta _mode_arq
+
 # ═══ E · O COMPRIMIR DETERMINÍSTICO (a ressurreição sem zenity) ═══
 E="$SIM/e-compress"; mkdir -p "$E/bin" "$E/home" "$E/pasta"
 for _xe in xarchiver notify-send; do

@@ -32,8 +32,12 @@
 #     novo (o censo lembra).
 #
 # LEIS DA CASA: log em ~/.cache/elite/display.log (família E36); notify
-# em falha (nada morre calado); o wlr-randr NUNCA sem timeout (E126); a
-# recusa honesta sem segunda tela conectada é rc=0 com voz.
+# em falha (nada morre calado); o wlr-randr NUNCA sem timeout (E126); o
+# menu do W-p ABRE SEMPRE — com ou sem segunda tela (v162: os modos
+# nomeiam a falta, o wdisplays vive no seletor e o aviso veste na cara
+# de quem pede projeção sem cabo); o hotplug segue a lei de quem não
+# pergunta duas vezes (a recém-chegada desligada é a única que ouve a
+# pergunta — o resto é silêncio honesto).
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
 
@@ -139,25 +143,37 @@ aplica_somente_pri() { # a casa de sempre: a sec desce
         && dnotify "Somente $3 (tela principal)"
 }
 
-# o SELETOR: os QUATRO modos canônicos no craft-pick da casa
-menu_pick() {
+# o SELETOR: os QUATRO modos canônicos + a PORTA DE ARRANJO da casa no
+# craft-pick da casa. v162 — O MENU NUNCA MAIS SAI MUDO (a evidência do
+# dump-profundo-v161: o Super+P com UM monitor morria no notify sem
+# NADA na tela): o seletor ABRE SEMPRE — os modos de projeção com o
+# sufixo que NOMEIA a falta da segunda tela (" — sem segunda tela
+# conectada") e a entrada "Configurar Telas (wdisplays)" de pé em
+# qualquer cenário (a tela principal ativa viaja no TÍTULO).
+menu_pick() { # menu_pick <sufixo> <título>
+    _sufixo="$1"
+    _titulo="$2"
     _escolha="$(printf '%s\n' \
-        'Estender telas (lado a lado)' \
-        'Duplicar / Espelhar' \
-        'Somente segunda tela' \
-        'Somente tela principal' \
-        | craft-pick -T 'Projeção — segunda tela' 2>/dev/null)" || return 1
+        "Estender telas (lado a lado)${_sufixo}" \
+        "Duplicar / Espelhar${_sufixo}" \
+        "Somente segunda tela${_sufixo}" \
+        "Somente tela principal" \
+        'Configurar Telas (wdisplays)' \
+        | craft-pick -T "$_titulo" 2>/dev/null)" || return 1
     printf '%s' "$_escolha"
 }
 
 # a VESTIMENTA: aplica o modo escolhido e persiste PELO CRAFT-DISPLAY (a
 # blindagem de casa inteira — o conf é a fonte única, nunca gravado aqui)
+# v162 — os rótulos vivem com sufixo quando a segunda tela falta: o case
+# casa pelo PREFIXO do rótulo (o asterisco de sempre — o sufixo é a voz,
+# não a identidade)
 veste_escolha() { # $1 = escolha, $2 = sec, $3 = modo-pref da sec, $4 = pri
     case "$1" in
-        'Estender telas (lado a lado)')  aplica_estender "$2" "$3" "$4" ;;
-        'Duplicar / Espelhar')           aplica_espelhar "$2" "$3" "$4" ;;
-        'Somente segunda tela')          aplica_somente_sec "$2" "$3" "$4" ;;
-        'Somente tela principal')        aplica_somente_pri "$2" "$3" "$4" ;;
+        'Estender telas'*)       aplica_estender "$2" "$3" "$4" ;;
+        'Duplicar'*)             aplica_espelhar "$2" "$3" "$4" ;;
+        'Somente segunda tela'*) aplica_somente_sec "$2" "$3" "$4" ;;
+        'Somente tela principal') aplica_somente_pri "$2" "$3" "$4" ;;
         *) return 1 ;;
     esac
     # a persistência é do craft-display (o save guarda o AGORA com a
@@ -176,16 +192,43 @@ do_menu() {
     _pri="$(primaria)"
     if [ -z "$_pri" ]; then
         dnotify "Nenhuma tela ligada para projetar"
+        dlog "switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)"
         exit 0
     fi
     _sec="$(secundaria)"
+    # v162 — SEMPRE RESPONSIVO (a ordem do dono: o Super+P com UM monitor
+    # não pode mais sair mudo — o dump-profundo-v161 fotografou o nada na
+    # tela e o silêncio no papel): o seletor ABRE com a tela principal
+    # ativa no TÍTULO, os QUATRO modos indicando CLARAMENTE quando não há
+    # segunda tela conectada (o sufixo nomeia a falta) e a entrada
+    # "Configurar Telas (wdisplays)" sempre de pé; escolher um modo de
+    # projeção sem segunda tela veste o AVISO na cara (notify + papel)
+    # sem tocar em NADA — o dono que plugou o cabo chama de novo e veste.
+    _sufixo=""
+    _titulo="Projeção — segunda tela"
     if [ -z "$_sec" ]; then
-        dnotify "Nenhuma segunda tela conectada — conecte o cabo (HDMI/DP/USB-C) e chame de novo"
+        _sufixo=" — sem segunda tela conectada"
+        _titulo="Projeção — ${_pri} ativa (sem segunda tela conectada)"
+    fi
+    _escolha="$(menu_pick "$_sufixo" "$_titulo")" || exit 0
+    case "$_escolha" in
+        'Configurar Telas (wdisplays)')
+            dlog "switch menu: o dono pediu o arranjo fino (wdisplays — a porta de sempre da casa)"
+            if command -v wdisplays >/dev/null 2>&1; then
+                wdisplays >/dev/null 2>&1 &
+            else
+                dnotify "O wdisplays não está instalado (a Loja veste — pacote wdisplays)"
+            fi
+            exit 0
+            ;;
+    esac
+    if [ -z "$_sec" ]; then
+        dnotify "Sem segunda tela conectada — plugue o cabo (HDMI/DP/USB-C) e chame de novo (W-p)"
+        dlog "switch menu: modo '$_escolha' sem segunda tela — o aviso veste e NADA muda (o dono é quem pluga)"
         exit 0
     fi
     _pref="$(campo "$_sec" 3)"
     [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo "$_sec" 4)"
-    _escolha="$(menu_pick)" || exit 0
     veste_escolha "$_escolha" "$_sec" "$_pref" "$_pri"
     exit 0
 }
@@ -231,7 +274,9 @@ case "${1:-menu}" in
         printf '%s\n' \
             'uso: craft-display-switch [menu|hotplug] — o seletor de projeção' \
             '' \
-            '  menu     os QUATRO modos no craft-pick (W-p — a mão do dono)' \
+            '  menu     os QUATRO modos + o wdisplays no craft-pick (W-p — a' \
+            '           mão do dono; ABRE SEMPRE, com ou sem segunda tela: a' \
+            '           falta é nomeada no rótulo e no aviso — v162)' \
             '  hotplug  o elite-daemon no evento DRM: pergunta SÓ para a' \
             '           segunda tela recém-chegada desligada (debounce 1s)'
         exit 0 ;;

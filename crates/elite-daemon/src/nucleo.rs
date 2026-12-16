@@ -255,14 +255,37 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                         bus.broadcast(&BusMsg::FechaOverlays { who });
                         true
                     }
-                    // 1.0-100 — O SYNC DA MESA (audit 99 §4): o rc.xml
-                    // fez a troca (GoToDesktop/SendToDesktop + Execute do
-                    // sync) e a casa SÓ registra e publica — nunca
-                    // sintetiza tecla (o pulo wlrctl de era morreu na
-                    // v160: quem troca de mesa é o TECLADO do dono e o
-                    // seu bind do rc.xml)
-                    BusReq::DeskSet { to } => crate::workspace::define(to),
-                    BusReq::DeskStep { dir } => crate::workspace::passo(&dir),
+                    // 1.0-100 → v162 — O SYNC + O PEDIDO ATIVO DA MESA (o
+                    // audit 99 §4 vestiu o registro; o dump-profundo-v161
+                    // provou que SÓ o registro deixava a casa MUDA — o
+                    // labwc seguia na mesa dele). Hoje o pedido veste O
+                    // CAMINHO DUPLO: o define registra/persiste/publica
+                    // E o pede_mesa veste o activate+commit no compositor
+                    // (a gramática atômica do ext-workspace-v1); o eco
+                    // state.active que volta confirma e o define
+                    // idempotente engole o próprio eco. O GoToDesktop do
+                    // rc.xml segue como o caminho primário do teclado — o
+                    // pedido da casa é o CINTO (dock/CLI/qualquer porta do
+                    // bus) que agora veste DE VERDADE.
+                    BusReq::DeskSet { to } => {
+                        let ok = crate::workspace::define(to);
+                        if ok {
+                            crate::wayland::pede_mesa(to);
+                        }
+                        ok
+                    }
+                    BusReq::DeskStep { dir } => {
+                        match crate::workspace::passo_alvo(&dir) {
+                            Some(alvo) => {
+                                let ok = crate::workspace::define(alvo);
+                                if ok {
+                                    crate::wayland::pede_mesa(alvo);
+                                }
+                                ok
+                            }
+                            None => false,
+                        }
+                    }
                     // 1.0-110 T3 → F7 — O VERBO DA SUSPENSÃO NATIVA (o
                     // item "Suspender" da barra E o craft-suspend mandam
                     // AQUI): veste a thread própria com o Ack REAL (o

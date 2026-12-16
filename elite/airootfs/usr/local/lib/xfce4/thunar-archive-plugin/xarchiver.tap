@@ -1,6 +1,6 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
-# xarchiver.tap — O WRAPPER DA ELITE (v160 · a porta de TODA extração)
+# xarchiver.tap — O WRAPPER DA ELITE (v160 → v162 · a porta de TODA extração)
 # ───────────────────────────────────────────────────────────────────────────
 # A LEI DO 0600/0000 (a evidência do rig): o .zip criado FORA da casa
 # (Windows/outra distro/servidor) carrega os bits de permissão DE QUEM
@@ -10,24 +10,25 @@
 # dono acha que o arquivo VEIO CORROMPIDO — era permissão, nunca
 # conteúdo.
 #
-# A CURA É NA PORTA (o único lugar por onde TODA extração do
-# thunar-archive-plugin passa): o plugin procura o tap aqui em
-# /usr/local/lib ANTES do /usr/lib do pacote (a precedência de sempre
-# da casa — o mesmo endereço que o .desktop override usa). ESTE
-# wrapper delega ao tap REAL do xarchiver com os mesmos argumentos,
-# colhe o rc DELE, e só então NORMALIZA a vista do dono:
-#   · argumento que é DIRETÓRIO depois da chamada (o destino da
-#     extração): os DIRETÓRIOS da árvore vestem u+rwx (cada um
-#     destravado ANTES da descida — o find em pré-ordem; o chmod -R
-#     puro esbarrava no pai 0600 sem x e negava os filhos) e os
-#     ARQUIVOS vestem u+rw — o dono lê e atravessa TUDO que ele
-#     mesmo extraiu (nunca vira executável o que veio de fora);
-#   · argumento que é ARQUIVO ilegível/sem escrita (o extraído único):
-#     chmod u+rw.
+# v162 — AS DUAS GRAMÁTICAS DO EXTRACT-HERE (a evidência do
+# dump-profundo-v161: o teste direto `xarchiver.tap extract-here
+# teste0600.zip` NÃO extraiu — o tap REAL do thunar-archive-plugin
+# espera a forma de 3 argumentos dele e o 2-args direto morria
+# calado). O wrapper hoje ACEITA AS DUAS:
+#   · `extract-here <arquivo>` (2 args, a mão direta do dono/bancada)
+#     → a delegação verbatim primeiro; se o tap REAL recusar, a
+#     GRAMÁTICA DO THUNAR veste de queda (`extract-here <destino>
+#     <arquivo>` com o destino = o lado do archive);
+#   · `extract-here <destino> <arquivo>` (3 args, o Thunar de sempre)
+#     → passa inteiro.
+# E A CURA ALCANÇA O DESTINO NASCIDO: o lado onde a extração mora é
+# NORMALIZADO nas duas formas (o destino declarado, ou o lado do
+# archive no 2-args — a árvore recém-nascida veste u+rwX/u+rw na
+# porta, o chmod -R u+rwX de rede quando o find falta).
+#
 # O rc devolvido é SEMPRE o do tap REAL — o wrapper nunca inventa
 # veredito; e a normalização NUNCA tira bit nenhum (u+rwx/u+rw só
-# SOMAM os bits do dono — group/other intocados: o 0777 do dono segue
-# 0777, o 0600 hostil vira legível).
+# SOMAM os bits do dono — group/other intocados).
 #
 # O SEAM DO RIG (o mesmo idiom do elite-post-upgrade): o ELITE_SYSROOT
 # desloca o chão do tap REAL — a porteira planta um tap de mentira no
@@ -47,7 +48,7 @@ if [ ! -x "$TAP_REAL" ]; then
     exit 1
 fi
 
-# ── o papel da família (append-only com teto — a lei E36) ──────────────────
+# ── o papel da família (append-only com teto — a lei E36) ──────────
 LOG_DIR="${HOME:-/root}/.cache/elite"
 LOG="$LOG_DIR/compress.log"
 tap_log() {
@@ -58,11 +59,51 @@ tap_log() {
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG" 2>/dev/null || true
 }
 
-# ── a delegação: o tap REAL com os MESMOS argumentos, o rc DELE ────────────
-"$TAP_REAL" "$@"
-_rc=$?
+# ── v162 — A LEITURA DOS DOIS MUNDOS (o verbo decide quem é quem) ─────────
+# _dst: o destino ONDE a extração mora (o alvo da cura); _arq: o archive.
+# Os verbos de fora (o -x da bancada, o extract-to do plugin) seguem o
+# juízo de ARGUMENTO de sempre (todo diretório/arquivo argumento é
+# candidato à cura) — o _dst só SOMA o destino que o verbo nomeia.
+_verbo="${1:-}"
+_dst=""
+_arq=""
+case "$_verbo" in
+    extract-here)
+        if [ "$#" -ge 3 ] && [ -f "$3" ]; then
+            # a forma do Thunar (3 args): <destino> <arquivo>
+            _dst="$2"
+            _arq="$3"
+        elif [ "$#" -eq 2 ] && [ -f "$2" ]; then
+            # a mão direta (2 args): o destino é o LADO do archive
+            _arq="$2"
+            _dst="$(dirname "$2")"
+        fi
+        ;;
+    extract-to)
+        if [ "$#" -ge 3 ] && [ -n "$3" ]; then
+            _dst="$2"
+            _arq="$3"
+        fi
+        ;;
+esac
 
-# ── a normalização (a cura do ícone X): SÓ SOMA os bits do dono ────────────
+# ── a delegação: o tap REAL com os MESMOS argumentos, o rc DELE ────────────
+_rc=0
+"$TAP_REAL" "$@" || _rc=$?
+
+# v162 — A QUEDA DA GRAMÁTICA DO THUNAR (o 2-args que o tap REAL não
+# vestiu: a forma de 3 argumentos dele — <destino> <arquivo> — veste
+# com o destino do lado do archive; o rc da queda SÓ veste se ela deu
+# boa — o veredito é SEMPRE do tap REAL, o wrapper nunca inventa)
+if [ "$_rc" -ne 0 ] && [ "$_verbo" = extract-here ] && [ "$#" -eq 2 ] \
+   && [ -n "$_arq" ] && [ -d "$_dst" ]; then
+    if "$TAP_REAL" extract-here "$_dst" "$_arq"; then
+        _rc=0
+        tap_log "tap elite: o 2-args direto vestiu pela GRAMÁTICA DO THUNAR (o tap real recusou a forma curta — a queda de 3 args extraiu de verdade; v162)"
+    fi
+fi
+
+# ── a normalização (a cura do ícone X): SÓ SOMA os bits do dono ──────────
 # A LIÇÃO DA PORTEIRA (provado em carne na fase 63): o chmod -R de era
 # esbarrava no diretório 0600 — o GNU chmod aplica o modo do pai DEPOIS
 # de tentar ler os filhos, e sem o bit x a descida é negada (os
@@ -71,31 +112,34 @@ _rc=$?
 # (cada um destravado ANTES da descida — o -exec por entrada corre em
 # pré-ordem) e os ARQUIVOS depois (a árvore inteira já travessável).
 # Sem find no chão, o chmod -R u+rwX veste de rede (o ambiente são).
-# O papel só fala quando o HOSTIL foi nomeado — e o hostil é O MODO,
-# NÃO O ACESSO (a lição da CI da v160): o [ ! -r ] de nascimento media
-# o hostil pelos OLHOS de quem corre — e o container da suíte corre
-# como ROOT, que LÊ e ATRAVESSA o 0600/0000 sem sentir o cadeado (o
-# DAC override do root passa por toda permissão): a cura vestia, o
-# papel ficava MUDO, o contrato da fase 63 caía. A perícia honesta lê
-# os BITS do dono — os MESMOS bits que a cura soma: diretório sem
-# u+rx (find ! -perm -500), arquivo sem u+rw (find ! -perm -600) — o
-# modo é o FATO, os olhos do root nunca mais são o juiz.
+# O hostil é O MODO, NÃO O ACESSO (a lição da CI da v160): o [ ! -r ]
+# de era media o hostil pelos OLHOS de quem corre — e o container da
+# suíte corre como ROOT, que LÊ e ATRAVESSA o 0600/0000 sem sentir o
+# cadeado (o DAC override do root passa por toda permissão). A perícia
+# honesta lê os BITS do dono — os MESMOS bits que a cura soma:
+# diretório sem u+rx (find ! -perm -500), arquivo sem u+rw (find !
+# -perm -600) — o modo é o FATO, os olhos do root nunca mais são o juiz.
 _fix=0
+cura_dir() { # cura_dir <caminho> — a árvore inteira SÓ SOMA os bits do dono
+    [ -d "$1" ] || return 0
+    if command -v find >/dev/null 2>&1; then
+        _n="$(find "$1" \( -type d ! -perm -500 \) -o \( -type f ! -perm -600 \) 2>/dev/null | wc -l)"
+        [ "${_n:-0}" -gt 0 ] && _fix=$((_fix + 1))
+        find "$1" -type d -exec chmod u+rwx {} \; 2>/dev/null || true
+        find "$1" -type f -exec chmod u+rw {} \; 2>/dev/null || true
+    else
+        # sem find no chão o acesso é o único juízo possível (o
+        # ambiente são — o root destes chãos é exceção nomeada)
+        if [ ! -r "$1" ] || [ ! -x "$1" ]; then
+            _fix=$((_fix + 1))
+        fi
+        chmod -R u+rwX "$1" 2>/dev/null || true
+    fi
+    return 0
+}
 for _a in "$@"; do
     if [ -d "$_a" ]; then
-        if command -v find >/dev/null 2>&1; then
-            _n="$(find "$_a" \( -type d ! -perm -500 \) -o \( -type f ! -perm -600 \) 2>/dev/null | wc -l)"
-            [ "${_n:-0}" -gt 0 ] && _fix=$((_fix + 1))
-            find "$_a" -type d -exec chmod u+rwx {} \; 2>/dev/null || true
-            find "$_a" -type f -exec chmod u+rw {} \; 2>/dev/null || true
-        else
-            # sem find no chão o acesso é o único juiz possível (o
-            # ambiente são — o root destes chãos é exceção nomeada)
-            if [ ! -r "$_a" ] || [ ! -x "$_a" ]; then
-                _fix=$((_fix + 1))
-            fi
-            chmod -R u+rwX "$_a" 2>/dev/null || true
-        fi
+        cura_dir "$_a"
     elif [ -f "$_a" ]; then
         # o extraído único: o MODO julga (o bit é o fato — o acesso mente
         # sob root); são intocado, hostil vestido E nomeado no papel
@@ -110,7 +154,11 @@ for _a in "$@"; do
         fi
     fi
 done
-unset _a _n
+# v162 — O DESTINO NASCIDO DO VERBO (o lado onde a extração mora SEM
+# ser argumento da forma curta: o 2-args direto cura o LADO do
+# archive — a árvore recém-nascida ganha os bits na porta)
+[ -n "$_dst" ] && cura_dir "$_dst"
+unset _a _n _verbo _dst _arq
 
 # o papel nomeia a cura quando o hostil foi vestido (o silêncio da
 # extração sã é saúde — o rc do tap real segue intocado abaixo)

@@ -541,9 +541,20 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Estado {
                         *workspace::PROTOCOLO_BINDADO
                             .lock()
                             .unwrap_or_else(|e| e.into_inner()) = "ext".into();
-                        estado.mesas_ext = Some(m);
+                        estado.mesas_ext = Some(m.clone());
+                        // v162 — O MANAGER NA PONTE + O COMMIT DO HANDSHAKE
+                        // (a gramática do ext-workspace-v1: o cliente que
+                        // termina de mandar pedidos fecha o lote com
+                        // commit — o lote VAZIO do arranque é o handshake
+                        // honesto que deixa o pipe pronto para o
+                        // activate+commit da casa)
+                        *PONTE_MANAGER
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner()) =
+                            Some(PonteManager::Ext(m.clone()));
+                        m.commit();
                         eprintln!(
-                            "mesa: ext_workspace_manager_v1 v{version} BINDADO — o state.active de cada handle veste a mesa REAL (o papel $XDG_RUNTIME_DIR/elite/desk e o bus no MESMO evento; a dock isola por mesa em toda troca; v161)"
+                            "mesa: ext_workspace_manager_v1 v{version} BINDADO — o state.active de cada handle veste a mesa REAL e o activate+commit da casa veste o pedido NO compositor (o papel $XDG_RUNTIME_DIR/elite/desk nasce no arranque; a dock isola por mesa em toda troca; v162)"
                         );
                     }
                 }
@@ -557,9 +568,15 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Estado {
                         *workspace::PROTOCOLO_BINDADO
                             .lock()
                             .unwrap_or_else(|e| e.into_inner()) = "zext".into();
-                        estado.zext_mesas = Some(m);
+                        estado.zext_mesas = Some(m.clone());
+                        // v162 — o gêmeo idem: a ponte + o commit do handshake
+                        *PONTE_MANAGER
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner()) =
+                            Some(PonteManager::Zext(m.clone()));
+                        m.commit();
                         eprintln!(
-                            "mesa: zext_workspace_manager_v1 v{version} BINDADO (o gêmeo de era wlroots — a MESMA verdade pelo caminho de queda; v161)"
+                            "mesa: zext_workspace_manager_v1 v{version} BINDADO (o gêmeo de era wlroots — a MESMA verdade pelo caminho de queda; v162)"
                         );
                     }
                 }
@@ -687,6 +704,102 @@ fn proxima_ordem_mesa() -> u32 {
     workspace::PROTO_ORDEM.fetch_add(1, Ordering::Relaxed) as u32 + 1
 }
 
+// ── v162 — AS PONTES DE MESA (os proxies VIVOS do lado ATIVO do ────────
+//      protocolo — a evidência do dump-profundo-v161: o handler de era
+//      só ESCUTAVA (o state.active vestia o papel) e nenhum pedido da
+//      casa efetivava a ativação NO COMPOSITOR — o DeskSet do bus
+//      registrava a mesa no papel enquanto o labwc seguia na mesa dele.
+//      A gramática ATIVA do ext-workspace-v1: `activate()` no handle da
+//      mesa alvo + `commit()` no manager fecha o lote ATÔMICO — o
+//      pedido da casa (dock, CLI, qualquer porta do bus) agora veste a
+//      troca DE VERDADE; o eco `state.active` que volta confirma e o
+//      protocolo_ativa idempotente engole o próprio eco (a mesma mesa
+//      não move nada — a dança nunca nasce).
+
+/// v162 — o manager de mesas que a casa tem NA MÃO (ext ou zext — o
+/// dono do `commit()` que fecha todo lote de ativação).
+#[derive(Clone)]
+enum PonteManager {
+    Ext(ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1),
+    Zext(zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1),
+}
+
+/// v162 — um workspace_handle VIVO (o dono do `activate()` da mesa dele).
+#[derive(Clone)]
+enum PonteMesa {
+    Ext(ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1),
+    Zext(zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1),
+}
+
+/// v162 — o manager bindado (None até o registry entregar o global).
+static PONTE_MANAGER: std::sync::LazyLock<
+    std::sync::Mutex<Option<PonteManager>>,
+> = std::sync::LazyLock::new(|| std::sync::Mutex::new(None));
+
+/// v162 — os handles vivos por ordem de chegada (a MESMA chave do mapa
+/// MESAS_PROTO — o juízo de index casa o handle da mesa ALVO).
+static PONTES_MESA: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashMap<u32, PonteMesa>>,
+> = std::sync::LazyLock::new(|| {
+    std::sync::Mutex::new(std::collections::HashMap::new())
+});
+
+/// v162 — O PEDIDO DE MESA PELO PROTOCOLO (o activate + commit da casa):
+/// o DeskSet/DeskStep do bus veste O CAMINHO ATIVO — o handle da mesa
+/// alvo (o MESMO juízo de index do protocolo_ativa: o nome contra o
+/// rc.xml vivo, a ordem de chegada como cinto) veste `activate()` e o
+/// manager fecha o lote com `commit()` (a gramática atômica do
+/// ext-workspace-v1). O rc honesto: false quando o protocolo não está
+/// bindado ou a mesa alvo não tem handle — a queda é o GoToDesktop do
+/// próprio rc.xml (o pedido da casa é o CINTO, nunca o único caminho).
+pub fn pede_mesa(n: u32) -> bool {
+    let nomes = workspace::nomes_vivos();
+    let alvo: Option<PonteMesa> = {
+        let protos = workspace::MESAS_PROTO
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let pontes = PONTES_MESA
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        pontes
+            .iter()
+            .find(|(ordem, _)| {
+                let nome = protos.get(ordem).and_then(|m| m.nome.clone());
+                workspace::index_do_protocolo(nome.as_deref(), **ordem, &nomes) == Some(n)
+            })
+            .map(|(_, ponte)| ponte.clone())
+    };
+    let Some(ponte) = alvo else {
+        eprintln!(
+            "mesa: o pedido da mesa {n} SEM handle no protocolo (a queda é o bind do rc.xml — honesto no papel)"
+        );
+        return false;
+    };
+    let manager = PONTE_MANAGER
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone();
+    let Some(manager) = manager else {
+        return false; // o protocolo caiu no caminho (o removed levou o dono)
+    };
+    match (&ponte, &manager) {
+        (PonteMesa::Ext(h), PonteManager::Ext(m)) => {
+            h.activate();
+            m.commit();
+        }
+        (PonteMesa::Zext(h), PonteManager::Zext(m)) => {
+            h.activate();
+            m.commit();
+        }
+        // ext com zext NUNCA coexistem (o bind de um nega o outro)
+        _ => return false,
+    }
+    eprintln!(
+        "mesa: activate+commit vestiu no compositor (a mesa {n} pedida PELO PROTOCOLO — o lote atômico da casa; v162)"
+    );
+    true
+}
+
 impl Dispatch<ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1, ()> for Estado {
     // o grupo e os handles nascem de EVENTO do servidor (o udata do
     // handle é a ordem de chegada — o cinto do index)
@@ -698,14 +811,32 @@ impl Dispatch<ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1, ()> for E
     fn event(
         _estado: &mut Estado,
         _manager: &ws_mod::ext_workspace_manager_v1::ExtWorkspaceManagerV1,
-        _event: ws_mod::ext_workspace_manager_v1::Event,
+        event: ws_mod::ext_workspace_manager_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
-        // o `workspace` de cada handle chega com o objeto JÁ criado pelo
-        // event_created_child (o udata é a ordem); o grupo planta o
-        // mapa na chegada DELE (o braço do grupo abaixo)
+        // v162 — O LADO ATIVO DO MANAGER: cada `workspace` que nasce é
+        // uma PONTE guardada (o proxy do handle vive para o activate()
+        // da casa) e o `done` fecha um lote atômico do compositor — o
+        // quadro da mesa republica NO BUS na mesma fronteira.
+        use ws_mod::ext_workspace_manager_v1::Event as E;
+        match event {
+            E::Workspace { workspace } => {
+                if let Some(ordem) = workspace.data::<u32>().copied() {
+                    if ordem > 0 {
+                        PONTES_MESA
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .insert(ordem, PonteMesa::Ext(workspace.clone()));
+                    }
+                }
+            }
+            E::Done => {
+                workspace::republica();
+            }
+            _ => {}
+        }
     }
 }
 
@@ -790,6 +921,10 @@ impl Dispatch<ws_mod::ext_workspace_handle_v1::ExtWorkspaceHandleV1, u32> for Es
             }
             E::Removed => {
                 workspace::protocolo_morre(*ordem);
+                PONTES_MESA
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .remove(ordem);
             }
             _ => {} // capabilities/coordinates/id: a casa não pede nada
         }
@@ -807,12 +942,29 @@ impl Dispatch<zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1, ()> for E
     fn event(
         _estado: &mut Estado,
         _manager: &zext::zext_workspace_manager_v1::ZextWorkspaceManagerV1,
-        _event: zext::zext_workspace_manager_v1::Event,
+        event: zext::zext_workspace_manager_v1::Event,
         _data: &(),
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
-        // idem o ext (o objeto nasce no event_created_child)
+        // v162 — o gêmeo idem: a ponte do handle + o done do lote
+        use zext::zext_workspace_manager_v1::Event as E;
+        match event {
+            E::Workspace { workspace } => {
+                if let Some(ordem) = workspace.data::<u32>().copied() {
+                    if ordem > 0 {
+                        PONTES_MESA
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .insert(ordem, PonteMesa::Zext(workspace.clone()));
+                    }
+                }
+            }
+            E::Done => {
+                workspace::republica();
+            }
+            _ => {}
+        }
     }
 }
 
@@ -892,6 +1044,10 @@ impl Dispatch<zext::zext_workspace_handle_v1::ZextWorkspaceHandleV1, u32> for Es
             }
             E::Removed => {
                 workspace::protocolo_morre(*ordem);
+                PONTES_MESA
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .remove(ordem);
             }
             _ => {}
         }

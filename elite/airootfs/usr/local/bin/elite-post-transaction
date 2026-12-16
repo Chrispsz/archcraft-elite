@@ -968,29 +968,34 @@ EODEB
     unset _deb_legado _deb_alvos _ff_falta _iw_falta _orf_falta _deb_spawn
 fi
 
-# ── 13a-bis. v161 (1.0-161) — A PILHA DA LOJA NO WORKER DA FRONTEIRA (a ───
-#       evidência do dump-profundo-v160: o xclip AUSENTE matava a ponte
-#       de clipboard no rig, o paru ausente deixava a porta AUR da Loja
-#       v2.0.2 MORTA e o yay duplicava o posto de ajudante). O hook só
-#       FILTRA quem falta (leitura -Qq, zero lock — a mesma régua do
-#       debloat de cima) e convoCA o modo `pacotes` do elite-post-
-#       upgrade: ELE veste o worker desacoplado da escola F28-b (a
-#       espera do db.lck) e instala --needed + colhe o yay FORA do
-#       processo ALPM. A recursão converge sozinha: o pacman do worker
-#       re-convoca ESTE hook e o filtro acha a pilha vestida (nada a
-#       despachar); o flock do posup serializa os irmãos de transações
-#       coladas (a lição F29); o colar ELITE_DEBLOAT_CHILD acima cala
-#       o worker de ERA — este bloco veste a MESMA porta do colar.
-if [ -z "${ELITE_DEBLOAD_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \
+# ── 13a-bis. v161 → v162 (1.0-162) — A PILHA DA LOJA NO WORKER DA ───
+#       FRONTEIRA (a evidência do dump-profundo-v161: a fila da v161
+#       NUNCA executou na bancada — xclip/paru/cachyos-rate-mirrors/
+#       octopi ausentes e o yay 13.1.0-1 ainda no chão com o
+#       elite-system 1.0-161 instalado; a ponte de clipboard seguia
+#       adiada e a porta AUR da Loja MORTA). O hook só FILTRA quem
+#       falta (leitura -Qq, zero lock) e convoCA o modo `pacotes` do
+#       elite-post-upgrade: ELE veste o worker desacoplado da escola
+#       F28-b (a espera do db.lck, agora com reset-failed e instalação
+#       UM-POR-UM — um pacote fora do repo NUNCA mais mata o lote
+#       inteiro) e instala --needed + colhe o yay E o gearlever FORA
+#       do processo ALPM. A recursão converge sozinha: o pacman do
+#       worker re-convoca ESTE hook e o filtro acha a pilha vestida
+#       (nada a despachar); o flock do posup serializa os irmãos de
+#       transações coladas (a lição F29); o colar ELITE_DEBLOAT_CHILD
+#       acima cala o worker de ERA — este bloco veste a MESMA porta do
+#       colar (o typo ELITE_DEBLOAD de era deixava o furo aberto).
+if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \
    && [ -x /usr/local/bin/elite-post-upgrade ]; then
     _v161_falta=0
     for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors flatpak octopi; do
         pacman -Qq "$_v161_pac" >/dev/null 2>&1 || _v161_falta=1
     done
-    if [ "$_v161_falta" = 1 ] || pacman -Qq yay >/dev/null 2>&1; then
+    if [ "$_v161_falta" = 1 ] || pacman -Qq yay >/dev/null 2>&1 \
+       || pacman -Qq gearlever >/dev/null 2>&1; then
         /usr/local/bin/elite-post-upgrade pacotes >/dev/null 2>&1 \
-            && tlog "v161: o modo pacotes do post-upgrade DESPACHADO (a pilha da Loja — xclip/paru/mirrors/flatpak/octopi --needed + a colheita do yay — veste no worker da fronteira db.lck)" \
-            || tlog "v161: o modo pacotes recusado (o post-upgrade vivo segurou a vez? — a próxima transação re-tenta)"
+            && tlog "v162: o modo pacotes do post-upgrade DESPACHADO (a pilha da Loja — xclip/paru/mirrors/flatpak/octopi --needed UM-POR-UM + a colheita do yay E do gearlever — veste no worker da fronteira db.lck)" \
+            || tlog "v162: o modo pacotes recusado (o post-upgrade vivo segurou a vez? — a próxima transação re-tenta)"
     fi
     unset _v161_falta _v161_pac
 fi

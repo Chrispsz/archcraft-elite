@@ -1844,18 +1844,29 @@ file_hasnt "daemon v161: o historiador banido NÃO volta (a lei E75.1 — o clip
 # Flatpaks nasciam sem a identidade da sessão)
 file_has "autostart v161: o XDG_SESSION_TYPE=wayland no activation environment ANTES dos portais (a identidade que o runtime do Flatpak pergunta)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'XDG_SESSION_TYPE=wayland'
 file_has "autostart v161: o par WAYLAND_DISPLAY + XDG_CURRENT_DESKTOP segue no MESMO gesto (a receita de sempre inteira)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots'
-# v161 — A PRÉ-CONFIGURAÇÃO DA LOJA UNIFICADA (cachyos-packageinstaller
-# v2.0.2 com TODAS as portas abertas + o octopi com o paru)
-file_has "loja v161: o pre-seed do skel nasce (AUR + Flatpak + AppImage habilitados de fábrica)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'enabled = true'
-file_has "loja v161: o helper do AUR no pre-seed é o paru (o único ajudante da casa)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'helper = "paru"'
-file_has "loja v161: o remote flathub no pre-seed (o hook elite-flathub registra o de verdade)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'remote = "flathub"'
-file_has "loja v161: o tema escuro alinhado à casa (catppuccin-mocha)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf" 'name = "catppuccin-mocha"'
-file_has "octopi v161: o pre-seed do polvo com o paru (AURTool — o MESMO helper da casa)" "$AIROOTFS/etc/skel/.config/octopi/octopi.conf" 'AURTool=paru'
-file_has "migra v161: a dose planta a Loja nos rigs vivos (juiz-v161loja é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v161_loja_conf /home'
-file_has "migra v161: o plantio é ABSENT-ONLY (o arquivo do dono nunca é tocado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o arquivo do dono nunca é tocado'
-file_has "migra v161: o modo pacotes instala a pilha FORA da transação (o worker da fronteira db.lck — a escola F28-b)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -S --needed --noconfirm $_v161p_falta'
-file_has "migra v161: a colheita do yay de era (o paru é o único — a duplicidade morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm yay'
-file_has "hook v161: o post-transaction despacha o modo pacotes pelo filtro -Qq (zero lock — a régua do debloat)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-post-upgrade pacotes'
+# v161 → v162 — A PRÉ-CONFIGURAÇÃO DA LOJA NO CAMINHO REAL DO APP (a
+# prova da bancada v161: o app lê CachyOS/cachyos-pi.conf e a CHAVE do
+# polvo é Aur_Tool_Name — o caminho de era era um ARQUIVO MORTO)
+file_has "loja v162: o pre-seed do skel nasce NO CAMINHO REAL do app (CachyOS/cachyos-pi.conf)" "$AIROOTFS/etc/skel/.config/CachyOS/cachyos-pi.conf" 'mode=dark'
+file_has "loja v162: a cara da casa no pre-seed (catppuccin-mocha — o mesmo tom do rice)" "$AIROOTFS/etc/skel/.config/CachyOS/cachyos-pi.conf" 'theme=catppuccin-mocha'
+file_has "loja v162: as TRÊS portas abertas no pre-seed (AUR + Flatpak + AppImage)" "$AIROOTFS/etc/skel/.config/CachyOS/cachyos-pi.conf" 'enabled=true'
+file_absent "loja v162: o ARQUIVO MORTO de era sai do skel (o app nunca leu settings.conf)" "$AIROOTFS/etc/skel/.config/cachyos-packageinstaller/settings.conf"
+file_has "octopi v162: o pre-seed do polvo com a CHAVE REAL (Aur_Tool_Name — a AURTool de era era morta)" "$AIROOTFS/etc/skel/.config/octopi/octopi.conf" 'Aur_Tool_Name=paru'
+file_has "migra v162: a dose planta a Loja REAL nos rigs vivos (juiz-v162loja é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v162_loja_cachyos_pi /home'
+file_has "migra v162: a cara de FÁBRICA do app veste a da casa (mode=system→dark — a escolha EXPRESSA do dono é a lei)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's/^mode=system[ \t]*$/mode=dark/'
+file_has "migra v162: a migração do polvo na CHAVE REAL (Aur_Tool_Name=yay→paru — a duplicidade de era morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 's/^Aur_Tool_Name=yay[ \t]*$/Aur_Tool_Name=paru/'
+file_has "migra v162: o ARQUIVO MORTO sai dos rigs vivos (o lixo de plantio de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o ARQUIVO MORTO ~/.config/cachyos-packageinstaller'
+file_has "migra v162: o modo pacotes instala UM-POR-UM fora da transação (um repo frio nunca mais mata o lote inteiro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -S --needed --noconfirm "$_v161p_pac"'
+file_has "migra v162: o reset-failed antes do systemd-run (a lição F24 — o FAILED de sessão passada recusava o worker em silêncio)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl reset-failed elite-ponte-pacotes.service'
+file_has "migra v162: a colheita dos DOIS de era (o yay E o gearlever — o paru é o único ajudante)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _v161p_ceifa in yay gearlever'
+file_has "hook v162: o post-transaction despacha o modo pacotes pelo filtro -Qq (zero lock — a régua do debloat)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-post-upgrade pacotes'
+file_has "hook v162: o typo do colar de era MORREU (ELITE_DEBLOAD→ELITE_DEBLOAT — o furo de recursão fechado)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \'
+file_has "hook v162: o gearlever entra no filtro da fila (a Loja abre o AppImage pela própria mão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq gearlever'
+# v162 — A PONTE DE CLIPBOARD NA MESMA SESSÃO (a fila veste o par e a
+# sonda de 15s sobe a ponte SEM relogin)
+file_has "daemon v162: a sonda de 15s re-confere o par (a MESMA sessão ganha a ponte quando a dose vestir o xclip)" "crates/elite-daemon/src/clipboard.rs" 'a sonda de 15s re-confere e a MESMA sessão ganha a ponte'
+file_has "daemon v162: o nascimento ÚNICO da ponte (a sonda e o arranque jamais duplicam)" "crates/elite-daemon/src/clipboard.rs" 'fn veste_ponte()'
+file_hasnt "daemon v162: a promessa morta da sessão segunda NÃO volta (o texto de era saiu)" "crates/elite-daemon/src/clipboard.rs" 'SESSÃO SEGUNINTE ganha a ponte)'
 # v161-cura — A CI NOMEOU OS OITO RÉUS do build da onda (a run do 960600f:
 # o E0433 do bitflags, os E0425 dos tipos do scanner, o E0599 do WEnum e
 # o E0015 do HashMap) — a cura veste os quatro e os contrata
@@ -1881,6 +1892,26 @@ if awk '/key="W-p"/{p=1} p && /command=/{print; exit}' "$AIROOTFS/etc/skel/.conf
 else
     t_fail "rc v161: o W-p de era ainda é print" "$(awk '/key="W-p"/{p=1} p&&/command=/{print; exit}' "$AIROOTFS/etc/skel/.config/labwc/rc.xml")"
 fi
+# v162 — O SUPER+P SEMPRE RESPONSIVO + A PROJEÇÃO NO MENU DA MESA (a
+# ordem do dono: o seletor NUNCA mais sai mudo com um monitor só)
+file_has "switch v162: o menu ABRE SEMPRE (o sufixo nomeia a falta da segunda tela no rótulo do modo)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'sem segunda tela conectada"'
+file_has "switch v162: a tela principal ativa viaja no TÍTULO do seletor (o dono vê QUEM está de pé)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'ativa (sem segunda tela conectada)"'
+file_has "switch v162: a entrada de arranjo no seletor (o wdisplays de sempre na MESMA mão)" "$AIROOTFS/usr/local/bin/craft-display-switch" "'Configurar Telas (wdisplays)'"
+file_has "switch v162: o aviso na cara de quem pede projeção sem cabo (notify + papel, NADA muda)" "$AIROOTFS/usr/local/bin/craft-display-switch" "dnotify \"Sem segunda tela conectada"
+file_has "switch v162: o case casa pelo PREFIXO do rótulo (o sufixo é a voz, não a identidade)" "$AIROOTFS/usr/local/bin/craft-display-switch" "'Estender telas'*)"
+file_has "menu v162: a PROJEÇÃO no menu da área de trabalho (a mesma mão do W-p)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="craft-display-switch menu"'
+# v162 — A TROCA DE MESA REAL (o activate+commit do protocolo + o papel
+# no arranque — o dump v161 provou o handler mudo e o desk N/A)
+file_has "daemon v162: o pedido de mesa pelo protocolo (activate no handle + commit no manager — o lote atômico)" "crates/elite-daemon/src/wayland.rs" 'pub fn pede_mesa(n: u32) -> bool'
+file_has "daemon v162: o nucleo veste o CAMINHO DUPLO (define + pede_mesa — o cinto que agora veste DE VERDADE)" "crates/elite-daemon/src/nucleo.rs" 'crate::wayland::pede_mesa(to)'
+file_has "daemon v162: o passo com o ALVO nomeado (o número da mesa para o activate)" "crates/elite-daemon/src/workspace.rs" 'pub fn passo_alvo(dir: &str) -> Option<u32>'
+file_has "daemon v162: o papel da mesa NASCE no arranque (o N/A do dump v161 morre)" "crates/elite-daemon/src/workspace.rs" 'pub fn arranque()'
+file_has "daemon v162: a sessão veste o arranque da mesa (logo após o wayland)" "crates/elite-daemon/src/main.rs" 'workspace::arranque();'
+file_has "daemon v162: o manager na ponte + o commit do handshake (a gramática do ext-workspace-v1)" "crates/elite-daemon/src/wayland.rs" 'm.commit();'
+file_has "daemon v162: o protocolo vivo CALA o arrasto do aprendizado (a corrente é do state.active)" "crates/elite-daemon/src/workspace.rs" 'if protocolo_vivo() {'
+file_has "daemon v162: o done do manager republica o quadro da mesa no bus (a fronteira atômica)" "crates/elite-daemon/src/wayland.rs" 'E::Done => {'
+file_has "daemon v162: o handle vive na ponte para o activate (o manager entrega, o mapa guarda)" "crates/elite-daemon/src/wayland.rs" 'insert(ordem, PonteMesa::Ext(workspace.clone()));'
+file_has "daemon v162: o gêmeo zext com a MESMA ponte (a queda de era wlroots fala igual)" "crates/elite-daemon/src/wayland.rs" 'insert(ordem, PonteMesa::Zext(workspace.clone()));'
 file_has "rc v161: o W-Left veste o SnapToEdge left (o tiling nativo com o ciclo de quadrantes de era)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="SnapToEdge" direction="left" />'
 file_has "rc v161: o W-Right idem (a metade direita)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="SnapToEdge" direction="right" />'
 file_has "rc v161: o W-Up é ToggleMaximize (a convenção universal — o par com W-m de F16.2)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-Up">'
@@ -4758,8 +4789,8 @@ file_has "dump v160: o papel narra a política na linha do coolercontrold (nomea
 #     plugin + o Comprimir ressuscitado sem diálogo + os QUATRO verbos
 file_exists "tap v160: o wrapper nasce em /usr/local/lib (a precedência de busca do plugin — vence o /usr/lib do pacote)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
 file_has "tap v160: a delegação ao tap REAL pelo seam do rig (ELITE_SYSROOT — o mesmo idiom do posup, a porteira simula honesto)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'TAP_REAL="${ELITE_SYSROOT:-}/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"'
-file_has "tap v160: os DIRETÓRIOS destravados ANTES da descida (o find em pré-ordem — o chmod -R puro esbarrava no pai 0600 sem x)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'find "$_a" -type d -exec chmod u+rwx'
-file_has "tap v160: os ARQUIVOS da árvore vestem u+rw (o dono lê TUDO que ele extraiu — nunca vira executável o que veio de fora)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'find "$_a" -type f -exec chmod u+rw'
+file_has "tap v160: os DIRETÓRIOS destravados ANTES da descida (o find em pré-ordem — o chmod -R puro esbarrava no pai 0600 sem x)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'find "$1" -type d -exec chmod u+rwx'
+file_has "tap v160: os ARQUIVOS da árvore vestem u+rw (o dono lê TUDO que ele extraiu — nunca vira executável o que veio de fora)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'find "$1" -type f -exec chmod u+rw'
 file_has "tap v160: o rc devolvido é SEMPRE o do tap REAL (o wrapper nunca inventa veredito)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'exit "$_rc"'
 file_has "tap v160: a porta ausente é honesta (rc=1 com voz — nada de extração fantasma)" "$AIROOTFS/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'não existe (pacote xarchiver/thunar-archive-plugin ausente?'
 file_exists "compress v160: o craft-compress ressuscita (a honra da E72 SEM diálogo de formulário)" "$AIROOTFS/usr/local/bin/craft-compress"

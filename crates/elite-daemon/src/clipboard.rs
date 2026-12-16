@@ -276,18 +276,54 @@ fn sonda_x() {
 
 /// A PORTA DA SESSÃO: a ponte nasce com o arranque (ouvidor Wayland no
 /// evento + sonda X de 1s) e só quando os DOIS mundos têm os bins —
-/// sem Xwayland na sessão ou sem wl-clipboard/xclip a ponte não nasce
-/// (silêncio honesto no papel, a dose veste o que falta).
+/// sem Xwayland na sessão a ponte não nasce. v162 — A SONDA DE 15s
+/// VESTE O PAR NA MESMA SESSÃO (a evidência do dump-profundo-v161: a
+/// ponte "adiada" só vestiria na SESSÃO SEGUNTE — a fila de pacotes
+/// instalava o xclip no meio da sessão e a ponte seguia morta até o
+/// relogin). Hoje a espera é VIVA: a sonda re-conferiu o par a cada
+/// 15s e, no instante em que a dose vestiu os bins, a ponte SOBE na
+/// MESMA sessão — o Ctrl+C do navegador vira o Ctrl+V do Roblox
+/// Studio sem relogin nenhum.
 pub fn thread() {
     if std::env::var_os("DISPLAY").is_none() {
         return;
     }
-    if !tem_bin("wl-paste") || !tem_bin("wl-copy") || !tem_bin("xclip") {
-        eprintln!(
-            "elite-daemon clipboard: ponte adiada (wl-clipboard/xclip ausentes — \
-             a dose veste o par e a SESSÃO SEGUNINTE ganha a ponte)"
-        );
+    if tem_bin("wl-paste") && tem_bin("wl-copy") && tem_bin("xclip") {
+        veste_ponte();
         return;
+    }
+    std::thread::Builder::new()
+        .name("elite-clipboard-espera".into())
+        .spawn(|| {
+            let mut avisou = false;
+            loop {
+                if crate::STOP.load(std::sync::atomic::Ordering::Relaxed) {
+                    return; // a sessão desceu — a espera morre junto
+                }
+                if tem_bin("wl-paste") && tem_bin("wl-copy") && tem_bin("xclip") {
+                    break; // a dose vestiu o par — a ponte sobe AGORA
+                }
+                if !avisou {
+                    avisou = true;
+                    eprintln!(
+                        "elite-daemon clipboard: ponte adiada (wl-clipboard/xclip ausentes — \
+                         a sonda de 15s re-confere e a MESMA sessão ganha a ponte \
+                         no instante em que a dose vestir o par; v162)"
+                    );
+                }
+                std::thread::sleep(Duration::from_millis(15000));
+            }
+            veste_ponte();
+        })
+        .ok();
+}
+
+/// v162 — O NASCIMENTO ÚNICO DA PONTE (a sonda de espera e o arranque
+/// direto chamam A MESMA porta: os guards em RAM vestem UMA vez só e o
+/// papel narra o nascimento — nunca duas pontes no mesmo processo).
+fn veste_ponte() {
+    if ULTIMO_HASH.get().is_some() {
+        return; // a ponte já veste (a sonda e o arranque jamais duplicam)
     }
     let _ = ULTIMO_HASH.set(Mutex::new(None));
     let _ = ULTIMO_TEXTO.set(Mutex::new(String::new()));

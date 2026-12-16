@@ -303,6 +303,17 @@ pub fn aprende(janela: u32) {
     }
     if let Some(&m) = mesa.por_janela.get(&janela) {
         if m != mesa.atual {
+            // v162 — O PROTOCOLO É A AUTORIDADE DA CORRENTE (a evidência
+            // do dump-profundo-v161: o Super+2/Super+3 "voltava para a
+            // mesa 1" com o protocolo bindado — o arrasto de era puxava
+            // a corrente para trás pela tag VELHA de uma janela focada,
+            // lutando contra o state.active do compositor). Com o
+            // protocolo no ar a corrente é DELE: o aprendizado segue
+            // TAGGEANDO (o cinto do -occupied), mas NUNCA mais arrasta
+            // a mesa corrente — sem protocolo o cinto de era segue vivo.
+            if protocolo_vivo() {
+                return;
+            }
             mesa.atual = m;
             let nova = m;
             drop(guard);
@@ -313,6 +324,48 @@ pub fn aprende(janela: u32) {
         // primeira vez vista: mora na mesa corrente (a tag nasce)
         mesa.por_janela.insert(janela, mesa.atual);
     }
+}
+
+/// v162 — o protocolo de mesas está BINDADO? (ext ou zext — o
+/// state.active do compositor é a autoridade da mesa corrente; o
+/// aprendizado de era nunca mais arrasta a corrente com ele no ar).
+fn protocolo_vivo() -> bool {
+    !PROTOCOLO_BINDADO
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .is_empty()
+}
+
+/// v162 — O PAPEL DA MESA NASCE NO ARRANQUE (a evidência do
+/// dump-profundo-v161: `desk atual: N/A` com a sessão VIVA — o papel
+/// só era gravado NA TROCA e o arranque renascia mudo para o mundo de
+/// fora: a dock, o doctor e a bancada liam o N/A de um daemon são).
+/// O arranque veste o estado restaurado NO PAPEL na hora e publica o
+/// frame 0 da mesa no bus — o arquivo existe do primeiro segundo da
+/// sessão até o último, em toda troca e em todo renascimento.
+pub fn arranque() {
+    let corrente = {
+        let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
+        guard.get_or_insert_with(Mesa::new).atual
+    };
+    persiste(corrente);
+    publica();
+}
+
+/// v162 — A REPUBLICAÇÃO DO LOTE (o `done` do manager fecha um lote
+/// atômico do compositor — o quadro da mesa veste NO BUS na mesma
+/// fronteira que o compositor declarou coerente).
+pub fn republica() {
+    publica();
+}
+
+/// v162 — OS NOMES VIVOS do rc.xml da sessão (a régua compartilhada do
+/// juízo de index do protocolo — o pede_mesa do wayland.rs casa o
+/// handle da mesa ALVO pelo MESMO juízo do protocolo_ativa).
+pub fn nomes_vivos() -> Vec<String> {
+    std::fs::read_to_string(rc_xml_path())
+        .map(|t| nomes_do_rc(&t))
+        .unwrap_or_else(|_| nomes_do_rc(""))
 }
 
 /// 1.0-100 — O SYNC ABSOLUTO (o BusReq::DeskSet; o CLI `elite-daemon
@@ -369,12 +422,16 @@ fn passo_wrap(atual: u32, total: u32, esquerda: bool) -> u32 {
 /// cálculo com wrap mora aqui e a ocupação aprendida decide o
 /// `-occupied` (a mesa anterior/seguinte que tem janela marcada; sem
 /// nenhuma marcada, o passo simples honesto).
-pub fn passo(dir: &str) -> bool {
+/// v162 — O ALVO PURO DO PASSO (a porta dos pedidos ATIVOS: o nucleo
+/// precisa do NÚMERO da mesa de destino para vestir o activate() do
+/// protocolo — o passo de era devolvia só o bool e o alvo morria
+/// dentro; o juízo do wrap e do `-occupied` é O MESMO de sempre).
+pub fn passo_alvo(dir: &str) -> Option<u32> {
     let total_mesas = total();
     let cur = atual();
-    let alvo = match dir {
-        "left" => passo_wrap(cur, total_mesas, true),
-        "right" => passo_wrap(cur, total_mesas, false),
+    match dir {
+        "left" => Some(passo_wrap(cur, total_mesas, true)),
+        "right" => Some(passo_wrap(cur, total_mesas, false)),
         "left-occupied" | "right-occupied" => {
             let esquerda = dir == "left-occupied";
             let ocupadas = ocupadas_excluindo(cur);
@@ -387,11 +444,10 @@ pub fn passo(dir: &str) -> bool {
                 // menor de todas quando não há nenhuma depois)
                 ocupadas.iter().find(|&&m| m > cur).copied()
             };
-            caída.unwrap_or_else(|| passo_wrap(cur, total_mesas, esquerda))
+            Some(caída.unwrap_or_else(|| passo_wrap(cur, total_mesas, esquerda)))
         }
-        _ => return false, // direção desconhecida = recusa honesta
-    };
-    define(alvo)
+        _ => None, // direção desconhecida = recusa honesta
+    }
 }
 
 // ── v160 → v161 — O BINDING REAL DO PROTOCOLO DE MESAS (a promessa da ──
@@ -662,6 +718,67 @@ mod tests {
         assert_eq!(passo_wrap(4, 4, false), 1);
     }
 
+    // ── v162 — O PAPEL NO ARRANQUE + O PROTOCOLO CALA O ARRASTO ──────
+
+    #[test]
+    fn v162_o_arranque_veste_o_papel_da_mesa_corrente() {
+        // a evidência do dump-profundo-v161 (`desk atual: N/A` com a
+        // sessão viva): o arranque AGORA grava o estado restaurado NO
+        // PAPEL — o arquivo existe do primeiro segundo da sessão
+        let _t = TRAVA_TESTE.lock().unwrap();
+        let dir = std::env::temp_dir().join(format!("elite-desk-arranque-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        // o quadro vazio (sem nome de janela) com a mesa 2 restaurada
+        std::env::set_var("XDG_RUNTIME_DIR", &dir);
+        planta(2, &[]);
+        arranque();
+        let papel = std::fs::read_to_string(dir.join("elite/desk")).unwrap_or_default();
+        assert_eq!(papel.trim(), "2", "o arranque grava a mesa corrente no papel (o N/A morre)");
+        std::env::remove_var("XDG_RUNTIME_DIR");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn v162_o_protocolo_vivo_cala_o_arrasto_do_aprendizado() {
+        // o "voltar para a mesa 1" da bancada: com o protocolo bindado o
+        // arrasto de era (a tag VELHA de uma janela focada puxando a
+        // corrente para trás) MORRE — a corrente é do state.active do
+        // compositor; o aprendizado segue TAGGEANDO para o -occupied
+        let _t = TRAVA_TESTE.lock().unwrap();
+        *PROTOCOLO_BINDADO.lock().unwrap() = "ext".into();
+        SYNC_EM.store(0, Ordering::Relaxed); // fora da janela do sync: o juízo é o arrasto
+        planta(2, &[(7, 1)]);
+        aprende(7); // a janela da mesa 1 foca com o protocolo no ar
+        {
+            let guard = MESA.lock().unwrap();
+            assert_eq!(guard.as_ref().unwrap().atual, 2, "com protocolo a corrente NÃO arrasta");
+        }
+        // sem protocolo o cinto de era segue vivo (a tag conhecida ≠
+        // corrente arrasta a corrente — o bind <default/> que a casa não vê)
+        *PROTOCOLO_BINDADO.lock().unwrap() = String::new();
+        SYNC_EM.store(0, Ordering::Relaxed);
+        planta(2, &[(7, 1)]);
+        aprende(7);
+        {
+            let guard = MESA.lock().unwrap();
+            assert_eq!(guard.as_ref().unwrap().atual, 1, "sem protocolo o cinto de era arrasta");
+        }
+    }
+
+    #[test]
+    fn v162_o_passo_alvo_nomeia_o_destino_para_o_activate() {
+        // o nucleo precisa do NÚMERO para o pede_mesa (activate+commit):
+        // o passo_alvo devolve o destino, None na direção desconhecida
+        let _t = TRAVA_TESTE.lock().unwrap();
+        planta(2, &[]);
+        assert_eq!(passo_alvo("left"), Some(1));
+        assert_eq!(passo_alvo("right"), Some(3));
+        planta(1, &[]);
+        assert_eq!(passo_alvo("left"), Some(4), "o wrap da casa no alvo puro");
+        assert_eq!(passo_alvo("cima-baixo-louco"), None, "desconhecida = recusa honesta");
+    }
+
     #[test]
     fn a_mesa_da_janela_e_a_tag_aprendida_ou_none() {
         let _t = TRAVA_TESTE.lock().unwrap();
@@ -677,6 +794,12 @@ mod tests {
         planta(1, &[]);
         assert!(!define(0), "mesa 0 não existe");
         assert!(!define(9), "mesa 9 não existe na fábrica de 4");
+    }
+
+    /// v162 — o passo que o BUS veste: o alvo PURO + o define (o
+    /// par que o nucleo chama com o pede_mesa do protocolo no meio).
+    fn passo(dir: &str) -> bool {
+        passo_alvo(dir).map(define).unwrap_or(false)
     }
 
     #[test]

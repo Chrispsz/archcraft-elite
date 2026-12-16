@@ -1741,60 +1741,92 @@ cmp -s "$RIG161S/rc-antes.txt" "$RC161S" \
 unset RIG161 RC161 RIG161S RC161S
 
 # ══════════════════════════════════════════════════════════════════════════
-# v161 — O PRE-SEED DA LOJA EM CARNE (a porta `juiz-v161loja`): o home de
-# mentira SEM config ganha o settings.conf (AUR/Flatpak/AppImage abertos,
-# helper paru, tema catppuccin-mocha) e o octopi.conf (AURTool=paru); o
-# home que JÁ tem arquivo do dono é INTOCADO; a segunda passada é no-op.
+# v162 — A LOJA NO CAMINHO REAL EM CARNE (a porta `juiz-v162loja`): o home
+# de mentira SEM config ganha o CachyOS/cachyos-pi.conf (dark/mocha,
+# AUR/Flatpak/AppImage abertos) e o octopi.conf com a CHAVE REAL
+# (Aur_Tool_Name=paru); o home com o conf de FÁBRICA do app
+# (mode=system/theme=classic — a prova da bancada v161) veste a cara da
+# casa e o octopi com o yay MIGRA para o paru; o ARQUIVO MORTO
+# ~/.config/cachyos-packageinstaller sai do chão; o dono que escolheu
+# (mode=light) é RESPEITADO; a segunda passada é no-op.
 # ══════════════════════════════════════════════════════════════════════════
-RIG161L="$WORK/rig-v161-loja"
-rm -rf "$RIG161L"; mkdir -p "$RIG161L/home/dono/.config" "$RIG161L/home/amigo/.config/cachyos-packageinstaller"
-printf '%s\n' '[aur]' 'enabled = false' '# o meu jeito' >"$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf"
-v161_loja_rig() { # v161_loja_rig <log>
+RIG162L="$WORK/rig-v162-loja"
+rm -rf "$RIG162L"
+mkdir -p "$RIG162L/home/dono/.config" \
+         "$RIG162L/home/amigo/.config/CachyOS" \
+         "$RIG162L/home/amigo/.config/octopi" \
+         "$RIG162L/home/amigo/.config/cachyos-packageinstaller" \
+         "$RIG162L/home/terceiro/.config/CachyOS"
+# o amigo é a BANCADA v161: o conf de FÁBRICA do app + o octopi com o yay
+# na chave REAL + o ARQUIVO MORTO da v161 plantado ao lado
+printf '%s\n' '[appearance]' 'mode=system' 'theme=classic' '' '[appimage]' 'enabled=true' '' '[aur]' 'enabled=true' '' '[flatpak]' 'enabled=true' \
+    >"$RIG162L/home/amigo/.config/CachyOS/cachyos-pi.conf"
+printf '%s\n' '[General]' 'Aur_Tool_Name=yay' 'Instant_Search=true' >"$RIG162L/home/amigo/.config/octopi/octopi.conf"
+printf '%s\n' '[aur]' 'enabled = true' >"$RIG162L/home/amigo/.config/cachyos-packageinstaller/settings.conf"
+# o terceiro ESCOLHEU a própria cara (mode=light — a escolha EXPRESSA é a lei dele)
+printf '%s\n' '[appearance]' 'mode=light' 'theme=classic' '' '[aur]' 'enabled=true' \
+    >"$RIG162L/home/terceiro/.config/CachyOS/cachyos-pi.conf"
+v162_loja_rig() { # v162_loja_rig <log>
     if [ "$SANDBOX" = "root" ]; then
-        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161L/home" \
-            ELITE_JUIZ_LOCK="$RIG/posup161l.lock" ELITE_JUIZ_LOG="$1" \
-            bash "$POSUP" juiz-v161loja >/dev/null 2>&1
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG162L/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup162l.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v162loja >/dev/null 2>&1
     else
         unshare -rm --propagation private \
-            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG161L/home" \
-            ELITE_JUIZ_LOCK="$RIG/posup161l.lock" ELITE_JUIZ_LOG="$1" \
-            bash "$POSUP" juiz-v161loja >/dev/null 2>&1
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG162L/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup162l.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v162loja >/dev/null 2>&1
     fi
 }
-v161_loja_rig "$RIG/posup161l.log"
-LOJA161="$RIG161L/home/dono/.config/cachyos-packageinstaller/settings.conf"
-OCT161="$RIG161L/home/dono/.config/octopi/octopi.conf"
-if [ -s "$LOJA161" ] \
-   && grep -qF 'enabled = true' "$LOJA161" 2>/dev/null \
-   && grep -qF 'helper = "paru"' "$LOJA161" 2>/dev/null \
-   && grep -qF 'name = "catppuccin-mocha"' "$LOJA161" 2>/dev/null; then
-    t_ok "rig v161 loja: o settings.conf NASCE aberto (AUR/Flatpak/AppImage enabled, paru, tema escuro da casa)"
+v162_loja_rig "$RIG/posup162l.log"
+PI162="$RIG162L/home/dono/.config/CachyOS/cachyos-pi.conf"
+OCT162="$RIG162L/home/dono/.config/octopi/octopi.conf"
+if [ -s "$PI162" ] \
+   && grep -qF 'mode=dark' "$PI162" 2>/dev/null \
+   && grep -qF 'theme=catppuccin-mocha' "$PI162" 2>/dev/null \
+   && [ "$(grep -cF 'enabled=true' "$PI162" 2>/dev/null)" = 3 ]; then
+    t_ok "rig v162 loja: o cachyos-pi.conf NASCE no caminho REAL (dark/mocha, AUR+Flatpak+AppImage abertos)"
 else
-    t_fail "rig v161 loja: o pre-seed da Loja" "$(head -5 "$LOJA161" 2>/dev/null)"
+    t_fail "rig v162 loja: o pre-seed da Loja no caminho REAL" "$(head -5 "$PI162" 2>/dev/null)"
 fi
-if [ -s "$OCT161" ] && grep -qF 'AURTool=paru' "$OCT161" 2>/dev/null; then
-    t_ok "rig v161 loja: o octopi.conf nasce com o paru (o MESMO helper único da casa)"
+if [ -s "$OCT162" ] && grep -qF 'Aur_Tool_Name=paru' "$OCT162" 2>/dev/null; then
+    t_ok "rig v162 loja: o octopi.conf nasce com a CHAVE REAL do polvo (Aur_Tool_Name=paru)"
 else
-    t_fail "rig v161 loja: o pre-seed do octopi" "$(cat "$OCT161" 2>/dev/null)"
+    t_fail "rig v162 loja: o pre-seed do octopi na chave REAL" "$(cat "$OCT162" 2>/dev/null)"
 fi
-if grep -qF 'enabled = false' "$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf" 2>/dev/null \
-   && grep -qF '# o meu jeito' "$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf" 2>/dev/null; then
-    t_ok "rig v161 loja: o arquivo DO DONO é intocado byte a byte (presente é domínio — o AUR fechado dele é a vontade dele)"
+# a cara de FÁBRICA do app vira a da casa; a escolha de app (Instant_Search) segue
+PIA162="$RIG162L/home/amigo/.config/CachyOS/cachyos-pi.conf"
+if grep -qF 'mode=dark' "$PIA162" 2>/dev/null \
+   && grep -qF 'theme=catppuccin-mocha' "$PIA162" 2>/dev/null; then
+    t_ok "rig v162 loja: o conf de FÁBRICA do app vestiu a cara da casa (mode=system→dark, theme=classic→catppuccin-mocha)"
 else
-    t_fail "rig v161 loja: o domínio do dono" "$(cat "$RIG161L/home/amigo/.config/cachyos-packageinstaller/settings.conf" 2>/dev/null)"
+    t_fail "rig v162 loja: a reconciliação do conf de fábrica" "$(grep -E '^(mode|theme)=' "$PIA162" 2>/dev/null | tr '\n' ' ')"
 fi
-if [ -s "$RIG161L/home/amigo/.config/octopi/octopi.conf" ] \
-   && grep -qF 'AURTool=paru' "$RIG161L/home/amigo/.config/octopi/octopi.conf" 2>/dev/null; then
-    t_ok "rig v161 loja: o absent-only é POR ARQUIVO (o polvo do dono ausente nasce — o settings.conf dele presente segue)"
+if grep -qF 'Aur_Tool_Name=paru' "$RIG162L/home/amigo/.config/octopi/octopi.conf" 2>/dev/null \
+   && grep -qF 'Instant_Search=true' "$RIG162L/home/amigo/.config/octopi/octopi.conf" 2>/dev/null; then
+    t_ok "rig v162 loja: o octopi do dono MIGROU yay→paru na chave REAL (a escolha de app do polvo segue viva)"
 else
-    t_fail "rig v161 loja: o absent-only por arquivo" "o octopi.conf do home sem polvo não nasceu"
+    t_fail "rig v162 loja: a migração do octopi" "$(cat "$RIG162L/home/amigo/.config/octopi/octopi.conf" 2>/dev/null)"
 fi
-cp -p "$LOJA161" "$RIG161L/loja-antes.txt"; cp -p "$OCT161" "$RIG161L/oct-antes.txt"
-v161_loja_rig "$RIG/posup161lb.log"
-cmp -s "$RIG161L/loja-antes.txt" "$LOJA161" && cmp -s "$RIG161L/oct-antes.txt" "$OCT161" \
-    && t_ok "rig v161 loja: a segunda passada é NO-OP byte a byte (presente é domínio do dono)" \
-    || t_fail "rig v161 loja: a idempotência do pre-seed" "o plantio mexeu no que já vestia"
-unset RIG161L LOJA161 OCT161
+if [ ! -e "$RIG162L/home/amigo/.config/cachyos-packageinstaller/settings.conf" ]; then
+    t_ok "rig v162 loja: o ARQUIVO MORTO ~/.config/cachyos-packageinstaller saiu do chão (o app lê o CachyOS/cachyos-pi.conf)"
+else
+    t_fail "rig v162 loja: a ceifa do arquivo morto" "o settings.conf de era segue no chão"
+fi
+if grep -qF 'mode=light' "$RIG162L/home/terceiro/.config/CachyOS/cachyos-pi.conf" 2>/dev/null \
+   && ! grep -qF 'mode=dark' "$RIG162L/home/terceiro/.config/CachyOS/cachyos-pi.conf" 2>/dev/null; then
+    t_ok "rig v162 loja: a escolha EXPRESSA do dono é a lei (mode=light intocado — só a fábrica vira a da casa)"
+else
+    t_fail "rig v162 loja: o domínio do dono" "$(grep -E '^mode=' "$RIG162L/home/terceiro/.config/CachyOS/cachyos-pi.conf" 2>/dev/null)"
+fi
+cp -p "$PI162" "$RIG162L/pi-antes.txt"; cp -p "$OCT162" "$RIG162L/oct-antes.txt"
+cp -p "$PIA162" "$RIG162L/pia-antes.txt"
+v162_loja_rig "$RIG/posup162lb.log"
+cmp -s "$RIG162L/pi-antes.txt" "$PI162" && cmp -s "$RIG162L/oct-antes.txt" "$OCT162" \
+    && cmp -s "$RIG162L/pia-antes.txt" "$PIA162" \
+    && t_ok "rig v162 loja: a segunda passada é NO-OP byte a byte (idempotente — a reconciliação não mexe no que já veste)" \
+    || t_fail "rig v162 loja: a idempotência da reconciliação" "a segunda passada mexeu no que já vestia"
+unset RIG162L PI162 OCT162 PIA162
 
 # ══════════════════════════════════════════════════════════════════════════
 # v161 — A PROJEÇÃO NO W-p + O W-DOWN UNIVERSAL EM CARNE (a porta
