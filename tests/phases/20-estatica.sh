@@ -451,14 +451,32 @@ file_has "switch v162: o toggle de VRR no menu rápido (W-p — com OU sem segun
 file_has "switch v162: o toggle do menu rápido persiste pelo save (o displays.conf é a fonte única de sempre)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'craft-display save'
 file_has "core v162: o SINAL REAL no contrato do rádio (Option + serde default — a barra velha lê o quadro novo sem quebrar)" "crates/elite-core/src/lib.rs" 'pub sinal: Option<u8>'
 file_has "core v162: a BATERIA BT no contrato do bluetooth (org.bluez.Battery1 — Option de sempre)" "crates/elite-core/src/lib.rs" 'pub bateria_bt: Option<u8>'
-file_has "daemon v162: o sinal do /proc/net/wireless (o parse puro da régua link/70 — a leitura mais universal)" "crates/elite-daemon/src/network.rs" 'pub fn sinal_do_proc'
-file_has "daemon v162: o sinal lido pelo NOME do Device do iwd (a interface do kernel é a chave)" "crates/elite-daemon/src/network.rs" 'foto.sinal = le_sinal(nome);'
-file_has "daemon v162: a bateria BT lida no censo (o Percentage do Battery1 do CONECTADO)" "crates/elite-daemon/src/bluetooth.rs" '"org.bluez.Battery1" && conectado_este'
+file_has "daemon v163: o sinal real pelo D-Bus do iwd (o StationDiagnostic.GetDiagnostics — o WEXT do /proc/net/wireless morre com o warning do kernel Wi-Fi 7)" "crates/elite-daemon/src/network.rs" 'net.connman.iwd.StationDiagnostic'
+file_has "daemon v163: a escala dBm do iwgtk (>= -55 = 4/4 · -65 = 3/4 · -75 = 2/4 · < -75 = 1/4 — os degraus casam a escada do glifo)" "crates/elite-daemon/src/network.rs" 'pub fn sinal_do_dbm'
+file_has "daemon v163: o cache do sinal morre na troca da ConnectedNetwork (o sinal cheio da rede anterior nunca sobrevive à troca)" "crates/elite-daemon/src/network.rs" 'pub fn sinal_do_cache'
+file_hasnt "daemon v163: o /proc/net/wireless MORREU do daemon (a leitura era A PRÓPRIA interface WEXT que o kernel aposenta no Wi-Fi 7)" "crates/elite-daemon/src/network.rs" '/proc/net/wireless'
+file_has "daemon v163: a bateria BT lida no censo (o Percentage do Battery1 do CONECTADO)" "crates/elite-daemon/src/bluetooth.rs" '"org.bluez.Battery1" && conectado_este'
 file_has "daemon v162: o Percentage mudou = recenso (o tooltip veste a nova na hora)" "crates/elite-daemon/src/bluetooth.rs" '"org.bluez.Battery1" => dict.contains_key("Percentage")'
 file_has "bar v162: a escada do glifo Wi-Fi veste o GRAU do sinal (weak/ok/good/excellent — o excellent estático de era morre)" "crates/craft-bar-rs/src/state.rs" '"network-wireless-signal-weak-symbolic"'
 file_has "bar v162: o tooltip com o sinal na primeira linha (Casa · sinal 69% — o dono lê sem abrir nada)" "crates/craft-bar-rs/src/state.rs" 'pub fn tooltip_rede_sinal'
 file_has "bar v162: a bateria BT no tooltip do bluetooth (o % do dispositivo SEM poluir a faixa)" "crates/craft-bar-rs/src/ui.rs" 'bateria do dispositivo {b}%'
 file_has "bar v162: o ícone do wifi lê o sinal do contrato (a escada acorda pelo WifiEstado.sinal)" "crates/craft-bar-rs/src/ui.rs" 'wifi.as_ref().and_then(|w| w.sinal)'
+# ══ v163 — A PONTE DE CLIPBOARD COM O MUNDO X11 RESOLVIDO (a evidência ══
+#    do dump-profundo-v162: os Testes A/B falharam — o xclip do daemon
+#    nascia SEM o DISPLAY vivo e SEM o XAUTHORITY do Xwayland: o unit
+#    --user herda o activation environment, que não carrega o cookie do
+#    compositor; e a sonda de 1s perdia a janela de 0.5s da bancada) ══
+file_has "daemon v163: o DISPLAY dinâmico do lado X (o env quando o socket vive OU o primeiro /tmp/.X11-unix/X* — o Xwayland que acordou depois do daemon nunca escapa)" "crates/elite-daemon/src/clipboard.rs" 'fn display_x11'
+file_has "daemon v163: o XAUTHORITY dinâmico (o env do dono > o cookie wlroots /tmp/xauth-* do uid > o ~/.Xauthority — resolvido NO INSTANTE de cada spawn)" "crates/elite-daemon/src/clipboard.rs" 'fn xauthority_x11'
+file_has "daemon v163: TODO spawn do xclip veste o ambiente resolvido (DISPLAY + XAUTHORITY no fork — o unit --user não carrega o mundo do compositor)" "crates/elite-daemon/src/clipboard.rs" 'fn veste_env_x11'
+file_has "daemon v163: a sonda X de 200ms (a janela de 0.5s da bancada — o Ctrl+C no navegador vira Ctrl+V no app Xwayland DENTRO do prazo)" "crates/elite-daemon/src/clipboard.rs" 'const SONDA_X_MS: u64 = 200'
+# ══ v163 — A MESA REAL NOS RIGS DE ERA (a evidência da bancada 1.0-162: ══
+#    o Super+2/Super+3 e o clique na dock voltavam o foco para a mesa 1
+#    — o rc.xml de rig antigo carregava o Execute SEM o GoToDesktop
+#    nativo ao lado; a migração veste o gesto do COMPOSITOR) ══
+file_has "skel v163: o W-1..W-4 com o GoToDesktop NATIVO (a troca de mesa é o gesto do compositor — o Execute é o cinto idempotente)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<action name="GoToDesktop" to="2" />'
+file_has "upgrade v163: a migração das mesas reais (o GoToDesktop nativo veste os binds W-<n> de era — backup, juiz de XML e labwc-actions, escrita atômica)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v163_mesas_reais'
+file_has "upgrade v163: a porta do juiz da mesa real (a CI pericia o papel do rig de mentira)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v163mesa'
 # ══ v162 — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência do
 #    dump-profundo-v161: ldconfig +144ms, plymouth-quit +121ms, iwd
 #    travando o network.target do user-sessions +52ms, upower +88ms no

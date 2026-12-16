@@ -961,4 +961,51 @@ mod tests {
         let nomes: Vec<String> = ["1", "2", "3", "4"].iter().map(|s| s.to_string()).collect();
         assert_eq!(index_do_protocolo(Some("2"), 4, &nomes), Some(2), "o nome numérico dentro da faixa vence");
     }
+
+    #[test]
+    fn v163_a_cadeia_da_mesa_real_do_gotodesktop_ao_papel_da_dock() {
+        let _t = TRAVA_TESTE.lock().unwrap();
+        // A EVIDÊNCIA da bancada 1.0-162: o Super+2/Super+3 trocava o
+        // Execute mas o foco VOLTAVA para a mesa 1 — a cadeia da v163 é
+        // o contrato DE PONTA A PONTA: (1) o rc.xml W-<n> dispara o
+        // GoToDesktop NATIVO (o gesto do compositor — migrado na dose);
+        // (2) o state.active do ext_workspace_manager_v1 acende no
+        // handle da mesa nova; (3) o index casa o nome contra o rc.xml;
+        // (4) o define veste o papel ($XDG_RUNTIME_DIR/elite/desk) e
+        // publica no bus — a dock isola por mesa NO MESMO frame
+        planta(1, &[]);
+        let nomes: Vec<String> = ["1", "2", "3", "4"].iter().map(|s| s.to_string()).collect();
+        // (2)+(3): o handle nomeado "2" acende o bit active — o index
+        // casa o nome do compositor contra a lista do rc.xml VIVO
+        let n = index_do_protocolo(Some("2"), 2, &nomes).unwrap();
+        assert_eq!(n, 2);
+        // (4): o protocolo_ativa veste a máquina do define (papel +
+        // publicação) e o papel lê a MESA REAL de volta (o julgamento
+        // do dump §3: `desk atual: N` correspondendo à mesa em uso)
+        assert!(protocolo_ativa(Some("2"), 2));
+        let papel = format!("{}", {
+            let guard = MESA.lock().unwrap();
+            guard.as_ref().unwrap().atual
+        });
+        assert_eq!(mesa_do_papel(&papel, 4), Some(2), "o papel da mesa casa o que o compositor falou");
+        // a ida para a 4 e a VOLTA para a 1 (o caminho da bancada: o
+        // foco NUNCA mais fica preso na mesa 1 — cada active veste)
+        assert!(protocolo_ativa(Some("4"), 4));
+        assert!(protocolo_ativa(Some("1"), 1));
+        let papel2 = format!("{}", {
+            let guard = MESA.lock().unwrap();
+            guard.as_ref().unwrap().atual
+        });
+        assert_eq!(mesa_do_papel(&papel2, 4), Some(1), "a volta para a mesa 1 é um active como qualquer outro");
+        // o nome HUMANO do dono idem (o rc.xml de sempre da casa)
+        let humanas: Vec<String> =
+            ["Código", "Web", "Jogo", "Estudo"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(index_do_protocolo(Some("Jogo"), 3, &humanas), Some(3));
+        assert!(protocolo_ativa(Some("Jogo"), 3));
+        let papel3 = format!("{}", {
+            let guard = MESA.lock().unwrap();
+            guard.as_ref().unwrap().atual
+        });
+        assert_eq!(mesa_do_papel(&papel3, 4), Some(3), "a mesa nomeada do dono veste do mesmo jeito");
+    }
 }

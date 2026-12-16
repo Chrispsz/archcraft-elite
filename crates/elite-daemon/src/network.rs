@@ -96,8 +96,8 @@ pub struct WifiFoto {
     /// F24 — o Powered do Device (None = o objeto Device não falou:
     /// rig sem rádio ou iwd de era — a barra não palpite)
     pub powered: Option<bool>,
-    /// v162 — O SINAL REAL 0-100 da interface conectada (o /proc/net/
-    /// wireless lido pelo NOME do Device; None sem leitura)
+    /// v162 — O SINAL REAL 0-100 da interface conectada (o RSSI do iwd
+    /// vestido na escala dBm do iwgtk; None sem leitura)
     pub sinal: Option<u8>,
 }
 
@@ -172,9 +172,15 @@ pub fn julga_links(links: &[LinkFoto], wifi: Option<&WifiFoto>) -> NetworkState 
 /// F24 — A FOTO DO RÁDIO no contrato (None sem rádio/sem iwd: a barra
 /// nunca palpite o que o mundo não falou).
 /// v162 — O SINAL REAL no bolso: quando a station está conectada, o
-/// /proc/net/wireless do kernel veste a régua 0-100 (link/70 do
-/// cfg80211 — a leitura mais barata e mais universal da casa; o
-/// StationDiagnostic do iwd é a via chatty de sempre).
+/// RSSI do iwd veste a régua 0-100 da escala dBm do iwgtk.
+/// v163 — A FONTE É O D-BUS DO iwd (a evidência do dump-profundo-v162:
+/// o kernel logou 'warning: elite-daemon uses wireless extensions
+/// which will stop working for Wi-Fi 7 hardware; use nl80211' — a
+/// leitura do papel wext do kernel de era era A PRÓPRIA interface WEXT
+/// que o kernel aposenta; e ao trocar para uma rede fraca o ícone
+/// seguia com o sinal cheio da rede anterior). Hoje o RSSI vem do
+/// StationDiagnostic.GetDiagnostics do iwd (nl80211 por baixo), com
+/// cache INVALIDADO na troca da ConnectedNetwork).
 fn wifi_estado(wifi: Option<&WifiFoto>) -> Option<WifiEstado> {
     wifi.map(|w| {
         let conectado = w.estado == "connected";
@@ -187,38 +193,129 @@ fn wifi_estado(wifi: Option<&WifiFoto>) -> Option<WifiEstado> {
     })
 }
 
-/// v162 — O SINAL REAL da interface conectada (0-100): o /proc/net/
-/// wireless do kernel em texto puro (a coluna de link quality "n/70"
-/// do cfg80211 — o parse é o juízo PURO testado; None sem linha/sem
-/// leitura — o ícone da barra cai na escada de era, nunca mente).
-pub fn sinal_do_proc(texto: &str, iface: &str) -> Option<u8> {
-    for linha in texto.lines().skip(2) {
-        // "wlp3s0: 0000   48.  -62.  -96." — o nome cola o ':' e a
-        // qualidade vive na 2ª coluna como "n." (o /70 implícito do
-        // cfg80211 — a régua wext de sempre)
-        let mut campos = linha.split_whitespace();
-        let nome = campos.next()?;
-        if nome.trim_end_matches(':') != iface {
-            continue;
-        }
-        let _status = campos.next();
-        let qualidade = campos.next()?;
-        let n: f64 = qualidade.trim_end_matches('.').parse().ok()?;
-        // a régua da casa: link/70 clampado em 0-100 (a escada do
-        // cfg80211 de sempre — 70 é o teto mágico do wext)
-        let pct = (n / 70.0 * 100.0).round();
-        if !pct.is_finite() || pct < 0.0 || pct > 100.0 {
-            return None;
-        }
-        return Some(pct as u8);
-    }
-    None
+// ── v163 — O SINAL REAL PELO D-BUS DO iwd (a morte do WEXT) ──────────────
+//      A evidência do dump-profundo-v162: (a) o kernel loga o warning
+//      'elite-daemon uses wireless extensions which will stop working
+//      for Wi-Fi 7 hardware; use nl80211' — o papel wext do kernel de
+//      era É a interface WEXT que o kernel aposenta (a leitura em si é o
+//      réu); (b) ao trocar para uma rede fraca, o ícone seguia com o
+//      sinal cheio da rede anterior (a qualidade WEXT do kernel não
+//      acompanha a troca). A fonte nova é o nl80211 PELO iwd:
+//      StationDiagnostic.GetDiagnostics na Station conectada devolve o
+//      dict com "RSSI" em dBm — a régua da casa veste a escala do iwgtk
+//      (>= -55 = 4/4 · -65 = 3/4 · -75 = 2/4 · < -75 = 1/4) e o cache
+//      morre NO EVENTO da troca de rede (ConnectedNetwork mudou = o
+//      sinal de era é mentira, leitura viva AGORA).
+
+/// v163 — O TTL DO CACHE DO SINAL (5s): o censo corre a CADA sinal do
+/// iwd e o GetDiagnostics é uma medição de RÁDIO de verdade — o cache
+/// curto evita martelar o wiphy no chatty; a troca de rede e a
+/// expiração abrem a leitura nova NA HORA.
+const TTL_SINAL_MS: u64 = 5000;
+
+/// v163 — A ESCALA dBm DO IWGTK (o juízo puro testado): os degraus da
+/// casa (-55 → 75 · -65 → 50 · -75 → 25) casam a régua do iwgtk com a
+/// escada do glifo da barra (>= 75 excellent · >= 50 good · >= 25 ok ·
+/// < 25 weak) — linear por banda com o teto em -45 e o chão em -95.
+pub fn sinal_do_dbm(rssi_dbm: i16) -> u8 {
+    let r = f64::from(rssi_dbm);
+    let pct = if rssi_dbm >= -45 {
+        100.0
+    } else if rssi_dbm >= -55 {
+        75.0 + (r + 55.0) * 2.5
+    } else if rssi_dbm >= -65 {
+        50.0 + (r + 65.0) * 2.5
+    } else if rssi_dbm >= -75 {
+        25.0 + (r + 75.0) * 2.5
+    } else if rssi_dbm >= -95 {
+        (r + 95.0) * 1.25
+    } else {
+        0.0
+    };
+    pct.round().clamp(0.0, 100.0) as u8
 }
 
-/// v162 — A LEITURA viva do sinal da interface (None quando o kernel
-/// não fala — o /proc/net/wireless sem linha da iface é silêncio).
-fn le_sinal(iface: &str) -> Option<u8> {
-    sinal_do_proc(&std::fs::read_to_string("/proc/net/wireless").ok()?, iface)
+/// v163 — O JUÍZO PURO DO CACHE (a porta dos testes): o sinal da rede
+/// de era NUNCA sobrevive à troca — ConnectedNetwork mudou = cache
+/// morto (None pede a leitura viva); a mesma rede dentro do TTL serve
+/// o valor do cache; expirado = leitura nova.
+pub fn sinal_do_cache(
+    rede_cache: Option<&str>,
+    rssi_cache: Option<i16>,
+    em_ms: u64,
+    rede_agora: Option<&str>,
+    agora_ms: u64,
+    ttl_ms: u64,
+) -> Option<i16> {
+    if rede_cache != rede_agora {
+        return None; // a rede TROCOU — o sinal de era é mentira
+    }
+    if agora_ms.saturating_sub(em_ms) < ttl_ms {
+        return rssi_cache; // a mesma rede, medição fresca
+    }
+    None // expirado — medição nova
+}
+
+/// v163 — o retrato do cache do sinal (a rede do último medidor, o
+/// RSSI lido e o instante da leitura — em RAM, a escola do bus).
+struct CacheSinal {
+    rede: Option<String>,
+    rssi: Option<i16>,
+    em_ms: u64,
+}
+
+/// v163 — O ESTADO DO CACHE DO SINAL (em RAM, a mesma escola do bus).
+static CACHE_SINAL: std::sync::OnceLock<std::sync::Mutex<Option<CacheSinal>>> =
+    std::sync::OnceLock::new();
+
+/// v163 — O RSSI VIVO COM CACHE HONESTO: o cache serve a MESMA rede
+/// dentro do TTL; a troca da ConnectedNetwork e a expiração abrem a
+/// leitura viva (o GetDiagnostics é medição de rádio — nunca em
+/// rajada, nunca de era).
+fn rssi_vivo(c: &zbus::blocking::Connection, station: &str, rede: Option<&str>) -> Option<i16> {
+    let agora = crate::agora_ms();
+    let guarda = CACHE_SINAL.get_or_init(|| std::sync::Mutex::new(None));
+    if let Ok(algum) = guarda.lock() {
+        if let Some(cache) = algum.as_ref() {
+            if let Some(fresco) = sinal_do_cache(
+                cache.rede.as_deref(),
+                cache.rssi,
+                cache.em_ms,
+                rede,
+                agora,
+                TTL_SINAL_MS,
+            ) {
+                return Some(fresco);
+            }
+        }
+    }
+    // cache morto/expirado/trocado: a medição VIVA pelo D-Bus do iwd
+    let lido = le_rssi_iwd(c, station);
+    if let Ok(mut alvo) = guarda.lock() {
+        *alvo = Some(CacheSinal {
+            rede: rede.map(str::to_string),
+            rssi: lido,
+            em_ms: agora,
+        });
+    }
+    lido
+}
+
+/// v163 — A MEDIÇÃO PELO StationDiagnostic (nl80211 por baixo — ZERO
+/// WEXT): GetDiagnostics na Station conectada devolve o dict com o
+/// "RSSI" em dBm (i16). None = iwd de era sem a interface (a barra cai
+/// na escada tolerante de sempre, nunca mente).
+fn le_rssi_iwd(c: &zbus::blocking::Connection, station: &str) -> Option<i16> {
+    let diagnostico = zbus::blocking::Proxy::new(
+        c,
+        "net.connman.iwd",
+        station,
+        "net.connman.iwd.StationDiagnostic",
+    )
+    .ok()?;
+    let dict: HashMap<String, zbus::zvariant::OwnedValue> =
+        diagnostico.call("GetDiagnostics", &()).ok()?;
+    dict.get("RSSI")?.downcast_ref::<i16>().ok()
 }
 
 /// string vazia vira None (o contrato não mente com "")
@@ -361,21 +458,22 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
         sinal: None,
     };
     let mut conectada: Option<OwnedObjectPath> = None;
-    // v162 — o NOME do Device (a interface do kernel: a chave do
-    // /proc/net/wireless — o sinal real da foto)
-    let mut nome_iface: Option<String> = None;
+    // v163 — O PATH DA STATION (a porta do GetDiagnostics: o RSSI vive
+    // no net.connman.iwd.StationDiagnostic do objeto DA Station)
+    let mut station_path: Option<OwnedObjectPath> = None;
     for (path, ifaces) in &objs {
         if let Some(device) = ifaces.get("net.connman.iwd.Device") {
             if let Some(p) = device.get("Powered").and_then(|v| v.downcast_ref::<bool>().ok()) {
                 foto.powered = Some(p);
             }
-            if let Some(n) = device.get("Name").and_then(|v| v.downcast_ref::<String>().ok()) {
-                nome_iface = Some(n.clone());
-            }
+            // v163 — o Name do Device não é mais chave de sinal (o papel
+            // wext do kernel morreu com o WEXT — o RSSI vem do
+            // StationDiagnostic da Station PELO D-Bus)
         }
         let Some(station) = ifaces.get("net.connman.iwd.Station") else {
             continue;
         };
+        station_path = Some(path.clone());
         if let Some(estado) = station.get("State").and_then(|v| v.downcast_ref::<String>().ok()) {
             foto.estado = estado.clone();
         }
@@ -395,8 +493,8 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
         return None; // sem station (rig sem rádio) — não é rede, é silêncio
     }
     // o SSID da rede conectada (a Network apontada pela station)
-    if let Some(rede) = conectada {
-        if let Some(ifaces) = objs.get(&rede) {
+    if let Some(rede) = conectada.as_ref() {
+        if let Some(ifaces) = objs.get(rede) {
             if let Some(network) = ifaces.get("net.connman.iwd.Network") {
                 if let Some(nome) = network.get("Name").and_then(|v| v.downcast_ref::<String>().ok())
                 {
@@ -405,11 +503,15 @@ fn foto_wifi_iwd(c: &zbus::blocking::Connection) -> Option<WifiFoto> {
             }
         }
     }
-    // v162 — O SINAL REAL da interface conectada (o kernel fala no
-    // /proc/net/wireless pelo nome do Device — a régua 0-100 da casa)
+    // v163 — O SINAL REAL da rede conectada (o RSSI do iwd pelo D-Bus —
+    // ZERO WEXT: o StationDiagnostic.GetDiagnostics mede o rádio de
+    // verdade e o cache morre na troca da ConnectedNetwork; a escala
+    // dBm do iwgtk veste a régua 0-100 da casa)
     if foto.estado == "connected" {
-        if let Some(nome) = nome_iface.as_deref() {
-            foto.sinal = le_sinal(nome);
+        if let Some(sp) = station_path.as_deref().map(|p| p.as_str()) {
+            if let Some(rssi) = rssi_vivo(c, sp, conectada.as_deref().map(|p| p.as_str())) {
+                foto.sinal = Some(sinal_do_dbm(rssi));
+            }
         }
     }
     Some(foto)
@@ -646,26 +748,67 @@ pub fn set_ethernet(on: bool) -> bool {
 mod tests {
     use super::*;
 
-    // ── v162 — O SINAL REAL (o juízo puro do /proc/net/wireless) ──────
+    // ── v163 — O SINAL REAL PELO D-BUS DO iwd (a morte do WEXT) ─────────
 
     #[test]
-    fn v162_o_sinal_do_proc_veste_a_regua_0_100() {
-        // o papel clássico do kernel: 2 linhas de cabeçalho + a iface
-        // com a qualidade "48." (o /70 implícito do cfg80211)
-        let papel = "Inter-| sta-|   Quality        |   Discarded packets               | Missed | WE\n\
-                     face | tus | link level noise |  nwid  crypt   frag  retry   misc | beacon | 22\n\
-                     wlp3s0: 0000   48.  -62.  -96.       0      0      0      0      0        0\n";
-        assert_eq!(sinal_do_proc(papel, "wlp3s0"), Some(69), "48/70 ≈ 69%");
-        // a régua clampa no teto (70/70 == 100%)
-        let cheio = "a b c d\n0 0 0 0\nwlan0: 0000   70.  -40.  -95.  0 0 0 0 0 0\n";
-        assert_eq!(sinal_do_proc(cheio, "wlan0"), Some(100));
-        // a interface ERRADA é silêncio (a linha do outro nome não veste)
-        assert_eq!(sinal_do_proc(papel, "wlan0"), None, "sem linha da iface = None honesto");
-        // o lixo numérico é silêncio (nunca palpite)
-        let lixo = "a b\n0 0\nwlp3s0: 0000   abc.  -62.  -96.\n";
-        assert_eq!(sinal_do_proc(lixo, "wlp3s0"), None);
-        // o vazio é silêncio
-        assert_eq!(sinal_do_proc("", "wlp3s0"), None);
+    fn v163_a_escala_dbm_do_iwgtk_veste_os_degraus_da_casa() {
+        // A RÉGUA DA BANCADA (iwgtk): >= -55 dBm = 4/4 · -65 = 3/4 ·
+        // -75 = 2/4 · < -75 = 1/4 — os degraus casam a escada do glifo
+        // da barra (>= 75 excellent · >= 50 good · >= 25 ok · < 25 weak)
+        assert_eq!(sinal_do_dbm(-55), 75, "-55 é o piso do excellent (4/4)");
+        assert_eq!(sinal_do_dbm(-50), 88, "dentro do excellent, linear");
+        assert_eq!(sinal_do_dbm(-45), 100, "o teto da régua");
+        assert_eq!(sinal_do_dbm(-30), 100, "acima do teto clampa em 100");
+        assert_eq!(sinal_do_dbm(-56), 73, "-56 desce para o good (3/4)");
+        assert_eq!(sinal_do_dbm(-65), 50, "-65 é o piso do good (3/4)");
+        assert_eq!(sinal_do_dbm(-66), 48, "-66 desce para o ok (2/4)");
+        assert_eq!(sinal_do_dbm(-75), 25, "-75 é o piso do ok (2/4)");
+        assert_eq!(sinal_do_dbm(-76), 24, "-76 desce para o weak (1/4)");
+        assert_eq!(sinal_do_dbm(-95), 0, "o chão da régua");
+        assert_eq!(sinal_do_dbm(-110), 0, "abaixo do chão clampa em 0");
+        // a vizinhança do degrau NUNCA pula dois andares (a mudança é
+        // contínua por banda — o ícone desce UM degrau de cada vez)
+        for r in -95..=-45 {
+            let s = i16::from(sinal_do_dbm(r));
+            assert!(s <= 100);
+            if r >= -55 {
+                assert!(s >= 75, "{r} dBm é excellent na régua do iwgtk");
+            } else if r >= -65 {
+                assert!(s >= 50 && s < 75, "{r} dBm é good na régua do iwgtk");
+            } else if r >= -75 {
+                assert!(s >= 25 && s < 50, "{r} dBm é ok na régua do iwgtk");
+            } else {
+                assert!(s < 25, "{r} dBm é weak na régua do iwgtk");
+            }
+        }
+    }
+
+    #[test]
+    fn v163_o_cache_do_sinal_morre_na_troca_da_rede() {
+        // A EVIDÊNCIA do dump-profundo-v162: ao trocar para uma rede
+        // fraca o ícone seguia com o sinal CHEIO da rede anterior — o
+        // cache de era não conhecia a troca. Hoje: ConnectedNetwork
+        // mudou = o cache é MENTIRA e morre na hora (None pede a
+        // leitura viva do GetDiagnostics)
+        let forte = "/net/connman/iwd/0/3_psk.9f2a";
+        let fraca = "/net/connman/iwd/0/7_psk.1c4b";
+        // a MESMA rede dentro do TTL: o valor do cache serve
+        assert_eq!(sinal_do_cache(Some(forte), Some(-50), 1_000, Some(forte), 2_000, TTL_SINAL_MS), Some(-50));
+        // a rede TROCOU: mesmo DENTRO do TTL o cache é None (leitura viva)
+        assert_eq!(sinal_do_cache(Some(forte), Some(-50), 1_000, Some(fraca), 2_000, TTL_SINAL_MS), None, "a rede nova nunca herda o sinal da anterior");
+        // a desconexão também invalida (Some → None é TROCA)
+        assert_eq!(sinal_do_cache(Some(forte), Some(-50), 1_000, None, 2_000, TTL_SINAL_MS), None);
+        // a conexão nova depois do vazio idem (None → Some é TROCA)
+        assert_eq!(sinal_do_cache(None, None, 1_000, Some(fraca), 2_000, TTL_SINAL_MS), None);
+        // expirado: leitura nova
+        assert_eq!(sinal_do_cache(Some(forte), Some(-50), 1_000, Some(forte), 1_000 + TTL_SINAL_MS, TTL_SINAL_MS), None);
+        // a leitura FALHADA também é cacheada (None de era não martela
+        // o rádio a cada sinal do iwd — o TTL reabre a porta)
+        assert_eq!(sinal_do_cache(Some(forte), None, 1_000, Some(forte), 2_000, TTL_SINAL_MS), None);
+    }
+
+    #[test]
+    fn v163_o_sinal_so_viaja_conectado_no_contrato() {
         // o sinal SÓ viaja CONECTADO (a foto desconectada não carrega
         // leitura nenhuma — o wifi_estado veste o None)
         let foto = WifiFoto {

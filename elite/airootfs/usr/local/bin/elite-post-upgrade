@@ -1152,6 +1152,115 @@ V162OCT
     unset _v162l_raiz _v162l_juiz _v162l_h1 _v162l_uid1 _v162l_pi _v162l_morto _v162l_oct
 }
 
+# ── v163 (1.0-163) — A MESA REAL NOS RIGS DE ERA: O GoToDesktop NATIVO NOS
+#      W-1..W-4 (a evidência da bancada 1.0-162: ao trocar de mesa pelo
+#      Super+2/Super+3 ou clicar em ícone fixado da dock, o foco VOLTAVA
+#      para a mesa 1 — o rc.xml de rig instalado antes da dose carregava
+#      o Execute `elite-daemon desk N` SEM a ação nativa
+#      <action name="GoToDesktop" to="N"/> ao lado, e o viewport só se
+#      movia pelo activate+commit do protocolo — quando o bind do
+#      compositor falta, o cinto vira o único caminho e a sessão perde
+#      o gesto NATIVO do labwc). A migração veste o GoToDesktop ANTES
+#      do Execute de CADA bind W-<n> que tem o cinto sem a ação nativa
+#      (o W-S-<n> NÃO é tocado: o SendToDesktop follow é o gesto dele),
+#      grep-gated POR MESA (a segunda dose é no-op byte a byte), juiz
+#      de XML + SEMÂNTICO labwc-actions antes do papel (F28: nenhum
+#      Center/MoveToCenter nasce — o GoToDesktop é o gesto puro do
+#      compositor), backup único ao lado (.bak-elite-v163mesa), escrita
+#      ATÔMICA e reconfigure na sessão viva.
+v163_mesas_reais() {
+    _v163_raiz="${1:-/home}"
+    _v163_juiz="${2:-}"
+    for _v163_h1 in "$_v163_raiz"/*; do
+        [ -d "$_v163_h1" ] || continue
+        _v163_rc="$_v163_h1/.config/labwc/rc.xml"
+        [ -f "$_v163_rc" ] || continue
+        if [ -z "$_v163_juiz" ]; then
+            _v163_uid1="$(stat -c %u "$_v163_h1" 2>/dev/null || echo 0)"
+            case "$_v163_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v163_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v163_rc" || continue
+        # o portão POR MESA: o Execute `elite-daemon desk N` existe e o
+        # GoToDesktop to="N" NÃO (zero mesas carentes = no-op de sempre)
+        _v163_carentes=""
+        for _v163_n in 1 2 3 4 5 6 7 8 9; do
+            grep -q "elite-daemon desk $_v163_n\"" "$_v163_rc" 2>/dev/null \
+                || continue
+            grep -q "<action name=\"GoToDesktop\" to=\"$_v163_n\"" "$_v163_rc" 2>/dev/null \
+                && continue
+            _v163_carentes="$_v163_carentes $_v163_n"
+        done
+        [ -n "$_v163_carentes" ] || continue
+        _v163_tmp="$(mktemp "${_v163_rc%/*}/.elite-v163mesa.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v163_tmp" ]; then
+            tlog "v163: rc.xml do uid ${_v163_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # o awk veste o GoToDesktop ANTES do Execute do bind W-<n> da
+        # MESMA mesa (o keybind corrente casa o número do cinto — o
+        # W-S-<n> do SendToDesktop NÃO recebe o gesto do viewport puro)
+        if awk '
+            {
+                if (match($0, /<keybind key="[^"]*">/)) {
+                    kbind = $0
+                    sub(/.*key="/, "", kbind); sub(/".*/, "", kbind)
+                }
+                if (match($0, /<action name="Execute" command="elite-daemon desk [0-9]+" \/>/)) {
+                    cmd = substr($0, RSTART, RLENGTH)
+                    sub(/.*desk /, "", cmd); sub(/".*/, "", cmd)
+                    if (kbind == ("W-" cmd) && prev !~ ("GoToDesktop\" to=\"" cmd "\"")) {
+                        ind = $0; sub(/[^ \t].*$/, "", ind)
+                        print ind "<action name=\"GoToDesktop\" to=\"" cmd "\" />"
+                    }
+                }
+                print
+                prev = $0
+            }
+        ' "$_v163_rc" >"$_v163_tmp" 2>/dev/null && [ -s "$_v163_tmp" ]; then
+            _v163_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v163_tmp" >/dev/null 2>&1 || _v163_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v163_tmp" >/dev/null 2>&1 || _v163_ok=0
+            fi
+            if [ "$_v163_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
+                craft-audit labwc-actions "$_v163_tmp" >/dev/null 2>&1 || _v163_ok=0
+            fi
+            if [ "$_v163_ok" = 1 ]; then
+                # a MESA careceu mesmo? o juiz final é o PAPEL (o awk
+                # pode não achar o bind do dono — sem mudança, sem toque)
+                if cmp -s "$_v163_rc" "$_v163_tmp"; then
+                    _v163_ok=2 # no-op honesto: nenhum bind W-<n> casou
+                fi
+            fi
+            if [ "$_v163_ok" = 1 ]; then
+                _v163_bak="${_v163_rc}.bak-elite-v163mesa"
+                [ -f "$_v163_bak" ] || cp -p "$_v163_rc" "$_v163_bak" 2>/dev/null || true
+                _v163_vestiu=0
+                chown --reference="$_v163_rc" "$_v163_tmp" 2>/dev/null \
+                    && chmod --reference="$_v163_rc" "$_v163_tmp" 2>/dev/null \
+                    && sync -f "$_v163_tmp" 2>/dev/null \
+                    && mv -f "$_v163_tmp" "$_v163_rc" 2>/dev/null \
+                    && _v163_vestiu=1
+                if [ "$_v163_vestiu" = 1 ]; then
+                    tlog "v163: rc.xml do uid ${_v163_uid1:-juiz} VESTIU O GoToDesktop NATIVO (as mesas$_v163_carentes trocam no COMPOSITOR de verdade — o Execute segue como cinto idempotente; backup em rc.xml.bak-elite-v163mesa)"
+                    [ -n "$_v163_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "v163: rc.xml do uid ${_v163_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            elif [ "$_v163_ok" = 2 ]; then
+                tlog "v163: rc.xml do uid ${_v163_uid1:-juiz} — nenhuma mesa vestiu (o Execute de era vive fora dos binds W-<n> — o papel do dono é intocado; o caso fica nomeado para a próxima dose)"
+            else
+                tlog "v163: rc.xml do uid ${_v163_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_v163_tmp" ] && rm -f "$_v163_tmp" 2>/dev/null || true
+        unset _v163_carentes _v163_ok _v163_vestiu _v163_bak _v163_tmp _v163_n
+    done
+    unset _v163_raiz _v163_juiz _v163_h1 _v163_rc _v163_uid1
+}
+
 # ── v162 (1.0-162) — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência ──
 #      do dump-profundo-v161: userspace 1.731s com o ldconfig.service
 #      +144ms e o systemd-update-done +10ms na SYSINIT, o
@@ -2459,6 +2568,15 @@ fi
 if [ "${1:-}" = "juiz-v162loja" ]; then
     v162_loja_cachyos_pi "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v162loja: concluído (a Loja no caminho REAL + o octopi na chave REAL correram no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v163 — O MODO `juiz-v163mesa` (a porta da CI para a mesa real nos rigs
+#      de era: o W-1..W-4 com o Execute de era ganha o GoToDesktop NATIVO
+#      ao lado — o compositor troca de mesa DE VERDADE; a suíte pericia o
+#      papel DEPOIS)
+if [ "${1:-}" = "juiz-v163mesa" ]; then
+    v163_mesas_reais "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v163mesa: concluído (o GoToDesktop nativo vestiu os binds W-<n> de era no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 # v161 — O MODO `juiz-v161ux` (a porta da CI para a projeção no W-p + o
@@ -6478,6 +6596,7 @@ v157_migra_rc /home
 v158_dedup_touchpad /home
 v161_destrava_exe /home
 v162_loja_cachyos_pi /home
+v163_mesas_reais /home
 v161_tiling_projecao /home
 v162_boot_rapido
 v157_laptop
