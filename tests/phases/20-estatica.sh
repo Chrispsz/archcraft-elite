@@ -496,10 +496,34 @@ file_hasnt "boot v162: a linha After= de FÁBRICA (com network.target) MORREU da
 file_has "boot v162: o drop-in do plymouth-quit veste Type=exec (a morte do splash deixa de ser trava SÍNCRONA de 121ms no caminho do sddm)" "$AIROOTFS/etc/systemd/system/plymouth-quit.service.d/20-elite-boot.conf" 'Type=exec'
 file_has "boot v162: o drop-in do plymouth-quit-WAIT veste Type=exec (o --wait de era bloqueava na frente do display manager)" "$AIROOTFS/etc/systemd/system/plymouth-quit-wait.service.d/20-elite-boot.conf" 'Type=exec'
 file_has "boot v162: o cinto do sddm (o greeter renasce no meio segundo — a mesma lei do daemon)" "$AIROOTFS/etc/systemd/system/sddm.service.d/20-elite-boot.conf" 'Restart=on-failure'
-file_has "boot v162: os selos da sysinit no fim da DOSE (o ConditionNeedsUpdate=/etc não dispara mais no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemd-update-done 2>/dev/null || true'
-file_has "boot v162: o ldconfig corre no fim da DOSE (o cache fresco + o selo = o serviço PULA inteiro no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ldconfig 2>/dev/null || true'
-file_has "boot v162: os selos da sysinit no fim da TRANSAÇÃO (o /etc renovado pela transação é quem disparava o ldconfig de boot)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'systemd-update-done 2>/dev/null || true'
-file_has "boot v162: o ldconfig corre no fim da TRANSAÇÃO (a transação renova o /etc — o selo acompanha)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'ldconfig 2>/dev/null || true'
+# v163 — OS SELOS DA SYSINIT FORA DO PACMAN (a evidência do
+# dump-profundo-v162 §7: os selos de v162 NUNCA vestiram na bancada —
+# o guard `command -v systemd-update-done` morria calado com o binário
+# FORA do PATH e o touch cedo perdia a corrida para os hooks irmãos
+# que renovam o /usr DEPOIS; o worker da fronteira espera o db.lck
+# sumir e veste o par ldconfig + carimbos DEPOIS de todo mundo —
+# -156ms de sysinit, o boot desce para sub-1.4s)
+file_has "boot v163: os selos da DOSE pelo BINÁRIO DE CAMINHO CHEIO (o guard `command -v` de v162 morria calado — o systemd-update-done mora em /usr/lib/systemd/, FORA do PATH)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/lib/systemd/systemd-update-done'
+file_has "boot v163: o ldconfig corre no fim da DOSE (o cache fresco + o selo = o serviço PULA inteiro no boot)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ldconfig 2>/dev/null || true'
+file_has "boot v163: o WORKER DA FRONTEIRA dos selos na DOSE (o scriptlet corre DENTRO da transação — o db.lck é a fronteira)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite-selos-sysinit'
+file_has "boot v163: os selos da TRANSAÇÃO pelo caminho cheio (a transação renova o /etc — o selo acompanha DEPOIS dos hooks irmãos)" "$AIROOTFS/usr/local/bin/elite-post-transaction" '/usr/lib/systemd/systemd-update-done'
+file_has "boot v163: o ldconfig corre no fim da TRANSAÇÃO (a transação renova o /etc — o selo acompanha)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'ldconfig 2>/dev/null || true'
+file_has "boot v163: o WORKER DA FRONTEIRA dos selos na TRANSAÇÃO (o db.lck solto é a fronteira — os hooks irmãos renovam o /usr DEPOIS do hook, o touch cedo de v162 perdia a corrida)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-selos-sysinit'
+file_has "boot v163: os carimbos /etc/.updated + /var/.updated no worker (o ConditionNeedsUpdate=/etc não dispara no boot seguinte)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'touch /etc/.updated /var/.updated'
+# v163 — O RÁDIO E O REGDOMAIN FORA DA FILA (+103ms do caminho crítico:
+# os drop-ins limpam as ordens After=/Before= — os serviços seguem
+# puxados pelo wants, só perdem o lugar na FILA)
+file_has "boot v163: o drop-in do iwd LIMPA a ordem Before= de fábrica (o rádio acorda PARALELO ao boot — a rede é EVENTO, E132)" "$AIROOTFS/etc/systemd/system/iwd.service.d/50-elite-boot.conf" 'Before='
+file_has "boot v163: o drop-in do iwd limpa o After= também (o serviço só perde o lugar na FILA, nunca o chão)" "$AIROOTFS/etc/systemd/system/iwd.service.d/50-elite-boot.conf" 'After='
+file_has "boot v163: o drop-in do regdomain idem (o par do cachyos-settings sai da frente do rádio)" "$AIROOTFS/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf" 'Before='
+# v163 — O AVISO DO UPower CALA NO DESKTOP ('Failed to get percentage
+# from UPower' a cada sessão da bancada sem bateria — o monitor bluez
+# pergunta o percentual ao upowerd e o desktop não tem bateria NENHUMA)
+file_exists "boot v163: o conf do WirePlumber do desktop existe (o silêncio da máquina sem bateria)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf"
+file_has "boot v163: o bluez5.enable-upower=false no conf do WirePlumber (o aviso morre no desktop sem bateria)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf" 'bluez5.enable-upower = false'
+file_has "boot v163: o reconcile de chassi do WirePlumber na dose (BAT* = o conf SAI — o percentual do fone é lei no portátil)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '51-elite-desktop.conf'
+file_has "boot v163: o staging do par de drop-ins + o conf do WirePlumber no pacote" ".ci/build.sh" 'iwd.service.d/50-elite-boot.conf'
+file_has "boot v163: o MOLDE dos arquivos de boot v163 (install -Dm644 no pkgdir)" ".ci/build.sh" 'MOLDE[boot163_install]'
 file_has "boot v162: o UPOWER sob demanda na dose (sem BAT* o serviço desliga do boot — os 88ms e o gatilho do warning do wireplumber morrem juntos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl disable upower.service'
 file_has "boot v162: o UPOWER ativo no notebook (bateria presente — a telemetria dele é de always)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl enable upower.service'
 file_has "boot v162: o daemon-reload no fim da dose (o PID 1 vivo veste as units novas do pacote)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl daemon-reload >/dev/null 2>&1 || true'

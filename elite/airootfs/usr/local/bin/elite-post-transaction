@@ -1848,20 +1848,40 @@ if [ -x /usr/local/bin/elite-clean ]; then
     tlog "clean E194-b: limpeza pós-atualização despachada em segundo plano (nohup — o pacman segue dono do momento)"
 fi
 
-# ── 20. v162 — OS SELOS DA SYSINIT NO FIM DA TRANSAÇÃO (a evidência do ────
-#       dump-profundo-v161: o ldconfig.service +144ms e o
-#       systemd-update-done.service +10ms disparavam em TODO boot porque
-#       o ConditionNeedsUpdate=/etc via o /etc MAIS NOVO que o selo — a
-#       transação de pacote é EXATAMENTE quem renova o /etc; o selo
-#       acompanhando, os dois serviços PULAM inteiros no boot seguinte
-#       e o caminho crítico da sysinit encolhe ~154ms).
+# ── 20. v162 → v163 — OS SELOS DA SYSINIT FORA DO PACMAN (a evidência do ──
+#       dump-profundo-v162 §7: os selos de v162 NUNCA vestiram na bancada
+#       — o guard `command -v systemd-update-done` morria CALADO porque o
+#       binário mora em /usr/lib/systemd/ FORA do PATH (o touch inteiro
+#       ficava preso no if morto), e o touch de DENTRO do hook corria
+#       ANTES dos hooks IRMÃOS (desktop-database, mime-info, mkinitcpio)
+#       que renovam o /usr/share DEPOIS — o /usr voltava a ser mais novo
+#       que o selo e o ConditionNeedsUpdate=/etc disparava no boot
+#       seguinte do mesmo jeito: ldconfig.service +145ms e
+#       systemd-update-done.service +11ms no caminho crítico de 1.711s).
+#       O WORKER DA FRONTEIRA veste agora (a escola F28-b do modo
+#       pacotes): espera o db.lck SUMIR — o pacman e TODOS os hooks
+#       terminados — e só então roda o ldconfig e veste os carimbos
+#       /etc/.updated + /var/.updated: o /usr inteiro fica mais VELHO
+#       que o selo, os DOIS serviços PULAM no boot seguinte e a sysinit
+#       encolhe ~156ms de vez (sub-1.4s).
 if command -v ldconfig >/dev/null 2>&1; then
-    ldconfig 2>/dev/null || true
-fi
-if command -v systemd-update-done >/dev/null 2>&1; then
-    systemd-update-done 2>/dev/null || true
-    touch /etc/.updated /var/.updated 2>/dev/null || true
-    tlog "v162 boot: os selos /etc/.updated + /var/.updated vestiram no fim da transação (o ldconfig.service e o systemd-update-done.service PULAM no próximo boot: -154ms de sysinit)"
+    if command -v systemd-run >/dev/null 2>&1; then
+        systemctl reset-failed elite-selos-sysinit.service >/dev/null 2>&1 || true
+        if systemd-run --unit=elite-selos-sysinit --collect /bin/sh -c \
+            '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; /usr/sbin/ldconfig >/dev/null 2>&1 || ldconfig >/dev/null 2>&1 || true; /usr/lib/systemd/systemd-update-done >/dev/null 2>&1 || true; touch /etc/.updated /var/.updated 2>/dev/null || true' \
+            >/dev/null 2>&1; then
+            tlog "v163 boot: os selos da sysinit no worker da fronteira (o ldconfig + os carimbos .updated vestem DEPOIS do pacman e dos hooks irmãos — o ConditionNeedsUpdate não dispara no boot seguinte: -156ms de sysinit)"
+        else
+            tlog "v163 boot: o worker dos selos já vive (transação colada — a primeira unidade cobre, idempotente de sempre)"
+        fi
+    else
+        # sem systemd-run no chão o par veste NA HORA (o ldconfig nunca
+        # precisou do db.lck; o carimbo é o cinto)
+        ldconfig 2>/dev/null || true
+        /usr/lib/systemd/systemd-update-done 2>/dev/null || true
+        touch /etc/.updated /var/.updated 2>/dev/null || true
+        tlog "v163 boot: os selos da sysinit vestiram na hora (sem systemd-run no chão — o par dorme no boot seguinte)"
+    fi
 fi
 
 exit 0

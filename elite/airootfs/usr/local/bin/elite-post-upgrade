@@ -1275,7 +1275,11 @@ v163_mesas_reais() {
 #        · OS SELOS /etc/.updated + /var/.updated: o ldconfig e o
 #          systemd-update-done correm NO FIM da dose e da transação —
 #          o ConditionNeedsUpdate=/etc do boot NÃO dispara mais (os
-#          dois serviços pulam INTEIROS: -154ms de sysinit);
+#          dois serviços pulam INTEIROS: -154ms de sysinit) — v163
+#          CORRIGE o par: o guard de v162 morria calado (o binário
+#          mora FORA do PATH) e o touch cedo perdia para os hooks
+#          irmãos; o WORKER DA FRONTEIRA espera o db.lck soltar e
+#          veste o ldconfig + os carimbos DEPOIS de todo mundo;
 #        · OS ARQUIVOS DE UNIDADE da casa (viajam no pacote):
 #          o systemd-user-sessions da cópia /etc sem o
 #          After=network.target (o login sobe em paralelo com o rádio:
@@ -1289,17 +1293,32 @@ v163_mesas_reais() {
 #          sem bateria; com bateria o serviço segue ATIVO de sempre);
 #        · daemon-reload no fim (o PID 1 vivo veste as units novas).
 v162_boot_rapido() {
-    # (1) OS SELOS DA SYSINIT (o ldconfig + o systemd-update-done no fim
-    #     da dose: o /etc/.updated e o /var/.updated nascem FRESQUINHOS
-    #     e o ConditionNeedsUpdate=/etc do boot seguinte NÃO dispara —
+    # (1) OS SELOS DA SYSINIT NO WORKER DA FRONTEIRA (v163 — o guard
+    #     `command -v systemd-update-done` de v162 morria calado (o
+    #     binário mora em /usr/lib/systemd/, FORA do PATH) e o touch
+    #     cedo perdia para os hooks irmãos — o worker da fronteira
+    #     espera o db.lck e veste o ldconfig + os carimbos DEPOIS de
+    #     todo mundo: o /usr inteiro fica mais VELHO que o selo e o
+    #     ConditionNeedsUpdate=/etc do boot seguinte NÃO dispara —
     #     os dois serviços pulam inteiros)
     if command -v ldconfig >/dev/null 2>&1; then
-        ldconfig 2>/dev/null || true
-    fi
-    if command -v systemd-update-done >/dev/null 2>&1; then
-        systemd-update-done 2>/dev/null || true
-        touch /etc/.updated /var/.updated 2>/dev/null || true
-        tlog "v162 boot: os selos /etc/.updated + /var/.updated vestiram com o systemd-update-done (o ldconfig.service e o systemd-update-done.service PULAM no próximo boot — o ConditionNeedsUpdate não dispara mais: -154ms de sysinit)"
+        if command -v systemd-run >/dev/null 2>&1; then
+            systemctl reset-failed elite-selos-sysinit.service >/dev/null 2>&1 || true
+            if systemd-run --unit=elite-selos-sysinit --collect /bin/sh -c \
+                '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; /usr/sbin/ldconfig >/dev/null 2>&1 || ldconfig >/dev/null 2>&1 || true; /usr/lib/systemd/systemd-update-done >/dev/null 2>&1 || true; touch /etc/.updated /var/.updated 2>/dev/null || true' \
+                >/dev/null 2>&1; then
+                tlog "v163 boot: os selos da sysinit no worker da fronteira (o ldconfig + os carimbos .updated vestem DEPOIS do pacman e dos hooks irmãos — o ConditionNeedsUpdate não dispara no boot seguinte: -156ms de sysinit)"
+            else
+                tlog "v163 boot: o worker dos selos já vive (transação colada — a primeira unidade cobre, idempotente de sempre)"
+            fi
+        else
+            # sem systemd-run no chão o par veste NA HORA (o ldconfig
+            # nunca precisou do db.lck; o carimbo é o cinto)
+            ldconfig 2>/dev/null || true
+            /usr/lib/systemd/systemd-update-done 2>/dev/null || true
+            touch /etc/.updated /var/.updated 2>/dev/null || true
+            tlog "v163 boot: os selos da sysinit vestiram na hora (sem systemd-run no chão — o par dorme no boot seguinte)"
+        fi
     fi
     # (2) O UPOWER SOB DEMANDA (o desktop SEM bateria não paga os 88ms
     #     de boot nem o warning do wireplumber — o gatilho era o upowerd
@@ -1317,6 +1336,30 @@ v162_boot_rapido() {
             tlog "v162 boot: o upower.service DESLIGADO no desktop sem bateria (sob demanda pelo D-Bus para quem perguntar — os 88ms de boot e o aviso do wireplumber morrem juntos: o gatilho era o upowerd de desktop nascendo e morrendo vazio)"
         fi
     fi
+    # v163 — O AVISO DO UPower NO WIREPLUMBER CALA NO DESKTOP (a
+    # evidência do dump-profundo-v162 §7: o journal da bancada sem
+    # bateria carregava 'Failed to get percentage from UPower' a cada
+    # sessão — o monitor bluez pergunta o percentual do fone ao upowerd
+    # e o desktop não tem bateria NENHUMA). O mestre do pacote veste
+    # bluez5.enable-upower=false no /etc/wireplumber da MÁQUINA sem
+    # bateria (o conf de SISTEMA — vale para todo dono do rig); o
+    # notebook COM bateria o COLHE (o percentual do fone é lei no
+    # portátil — o mesmo juízo de chassi do upower.service acima).
+    _v163_wp="/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf"
+    if ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then
+        if [ -e "$_v163_wp" ]; then
+            rm -f "$_v163_wp" 2>/dev/null \
+                && tlog "v163 wireplumber: o 51-elite-desktop.conf SAIU (o notebook LÊ o percentual do fone — o upower do portátil é lei)"
+        fi
+    elif [ -f /usr/local/share/elite/wireplumber/51-elite-desktop.conf ]; then
+        if [ ! -e "$_v163_wp" ] \
+           || ! cmp -s /usr/local/share/elite/wireplumber/51-elite-desktop.conf "$_v163_wp"; then
+            mkdir -p "${_v163_wp%/*}" 2>/dev/null || true
+            install -m644 /usr/local/share/elite/wireplumber/51-elite-desktop.conf "$_v163_wp" 2>/dev/null \
+                && tlog "v163 wireplumber: o 51-elite-desktop.conf VESTIU no /etc (o desktop sem bateria cala o 'Failed to get percentage from UPower' — bluez5.enable-upower=false)"
+        fi
+    fi
+    unset _v163_wp
     # (3) O PID 1 VIVO VESTE AS UNITS NOVAS (as cópias/drop-ins da casa
     #     chegam pelo pacote — o reload é o cinto de sempre)
     systemctl daemon-reload >/dev/null 2>&1 || true

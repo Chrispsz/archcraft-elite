@@ -843,6 +843,23 @@ cp -p /work/elite/airootfs/etc/systemd/system/plymouth-quit.service.d/20-elite-b
       /tmp/elite-src/elite-system/files/etc/systemd/system/plymouth-quit.service.d/20-elite-boot.conf
 cp -p /work/elite/airootfs/etc/systemd/system/plymouth-quit-wait.service.d/20-elite-boot.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/plymouth-quit-wait.service.d/20-elite-boot.conf
+# v163 — O PAR LDCONFIG/UPDATE-DONE SAI DO CAMINHO CRÍTICO (dump §7:
+# os selos no worker da fronteira pós-db.lck — post-transaction/post-
+# upgrade) E O RÁDIO SAI DA FILA (drop-ins After=/Before= limpos no
+# iwd + regdomain; o conf do WirePlumber cala o UPower no desktop sem
+# bateria — o mestre viaja para o reconcile de chassi da dose)
+mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/iwd.service.d \
+         /tmp/elite-src/elite-system/files/etc/systemd/system/cachyos-iw-set-regdomain.service.d \
+         /tmp/elite-src/elite-system/files/etc/wireplumber/wireplumber.conf.d \
+         /tmp/elite-src/elite-system/files/usr/local/share/elite/wireplumber
+cp -p /work/elite/airootfs/etc/systemd/system/iwd.service.d/50-elite-boot.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/iwd.service.d/50-elite-boot.conf
+cp -p /work/elite/airootfs/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf
+cp -p /work/elite/airootfs/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf \
+      /tmp/elite-src/elite-system/files/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf
+cp -p /work/elite/airootfs/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/wireplumber/51-elite-desktop.conf
 # E136 — OS MESTRES DO MANGOHUD NO PACOTE (os 3 perfis zero-config da
 # PARTE 2/2): /usr/local/share/elite/mangohud/*.conf — o elite-mangohud
 # troca o symlink do home para cá (o toggle sem editor; o skel nasce com
@@ -1457,6 +1474,18 @@ ${unames_user}
     MOLDE[udev_install]='    install -d "${pkgdir}/usr/lib/udev/rules.d"
     install -m644 "${startdir}/files/usr/lib/udev/rules.d/91-elite-wake-guard.rules" "${pkgdir}/usr/lib/udev/rules.d/91-elite-wake-guard.rules"
     install -m644 "${startdir}/files/etc/udev/rules.d/60-elite-iosched.rules" "${pkgdir}/etc/udev/rules.d/60-elite-iosched.rules"'$'\n'
+    # v163 — os drop-ins do rádio fora da fila (iwd + regdomain), o conf
+    # do WirePlumber no /etc (a fábrica do desktop sem bateria) E o
+    # mestre do reconcile em /usr/local/share/elite/wireplumber (o
+    # elite-post-upgrade COLHE o mestre e veste no chassi sem bateria)
+    MOLDE[boot163_install]='    install -Dm644 "${startdir}/files/etc/systemd/system/iwd.service.d/50-elite-boot.conf" "${pkgdir}/etc/systemd/system/iwd.service.d/50-elite-boot.conf"
+    install -Dm644 "${startdir}/files/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf" "${pkgdir}/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf"
+    install -Dm644 "${startdir}/files/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf" "${pkgdir}/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf"
+    install -Dm644 "${startdir}/files/usr/local/share/elite/wireplumber/51-elite-desktop.conf" "${pkgdir}/usr/local/share/elite/wireplumber/51-elite-desktop.conf"'$'\n'
+    MOLDE[boot163_rm]='    for f in /etc/systemd/system/iwd.service.d/50-elite-boot.conf /etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf /etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf /usr/local/share/elite/wireplumber/51-elite-desktop.conf; do
+        [ -e "$f" ] && rm -f "$f"
+    done
+'$'\n'
     # E95/E98 — os overrides de .desktop: cada um com a sua linha de
     # install E a sua linha de adoção (zero cirurgia no template)
     local gp_install='    install -d "${pkgdir}/usr/local/share/applications"'$'\n'
@@ -4710,7 +4739,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4762,7 +4791,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
