@@ -81,7 +81,7 @@ use crate::state::{
     icone_volume, le_backlight_pct, le_bateria_viva, le_epp,
     media_pill, modo_preferido, modo_vivo, net_mode_texto, parse_net_mode,
     parse_volume_wpctl, parse_wpctl_status, primeiro_device, relogio_ptbr,
-    texto_bateria, tooltip_bateria, tooltip_jogo, tooltip_rede, perfil_passo,
+    texto_bateria, tooltip_bateria, tooltip_jogo, tooltip_rede_sinal, perfil_passo,
     DispositivoAudio, EstadoRede,
     NetMode,
 };
