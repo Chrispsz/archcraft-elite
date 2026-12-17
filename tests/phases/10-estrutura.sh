@@ -56,7 +56,7 @@ file_exists "units F29: o enable GLOBAL pelo default.target.wants da /usr/lib (t
 # ── F34 (1.0-154) · O SELETOR UNIVERSAL — os moradores novos da frente ────
 file_exists "estrutura F34: o wrapper elite-select mora no overlay do pacote" "elite/airootfs/usr/local/bin/elite-select"
 file_exists "estrutura F34: o juiz da regra #2 mora na lib da porteira" "tests/lib/launcher-morto.sh"
-file_has "estrutura v164: o carimbo da dose veste o seletor universal (1.0.164)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.164"'
+file_has "estrutura v165: o carimbo da dose veste o seletor universal (1.0.165)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.165"'
 file_has "estrutura v164: a release note da frente existe e nomeia a v164" "docs/releases/1.0-164.md" 'v164'
 file_has "estrutura v164: o CHANGES fala a dose 1.0-164" "docs/CHANGES.md" '1.0-164 (v164'
 file_has "estrutura F34: a release note da frente existe e nomeia a Frente 34" "docs/releases/1.0-154.md" 'Frente 34'
