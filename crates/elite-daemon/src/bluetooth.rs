@@ -24,6 +24,138 @@ use std::sync::Mutex;
 use elite_core::{BluetoothState, BusMsg};
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
 
+// ── v164 — O AGENTE org.bluez.Agent1 DA CASA (NoInputNoOutput) ─────────
+//      A EVIDÊNCIA do dump-profundo-v163 §6: o controle 8BitDo conectava
+//      no rádio e MORRIA na porta — o journal do bluetoothd carregava
+//      'Authentication attempt without agent': o pareamento/confiança
+//      HID precisa de UM agente registrado no AgentManager1 do BlueZ e a
+//      casa não tinha NENHUM (o blueman-manager só registra o dele com a
+//      janela aberta). O agente da casa é o fallback SEM diálogo:
+//      NoInputNoOutput (o pareamento Just Works dos controles), autoriza
+//      o serviço HID na hora e nunca pede confirmação na cara do dono.
+
+/// v164 — o caminho D-Bus do agente da casa no object server.
+pub const CAMINHO_AGENTE: &str = "/org/bluez/elite/agent";
+
+/// v164 — a CAPACIDADE do agente (NoInputNoOutput: o pareamento Just
+/// Works — o BlueZ só pergunta o que esta capacidade sabe responder).
+pub const CAPACIDADE_AGENTE: &str = "NoInputNoOutput";
+
+/// v164 — O JUÍZO PURO DA AUTORIZAÇÃO (a porta dos testes): o agente da
+/// casa aceita TODO serviço que o dono conectou (o HID do controle
+/// 00001124-0000-1000-8000-00805f9b34fb, o áudio A2DP, o SPP do
+/// debug) — o controle de jogo NÃO tem tela para confirmar nada e o
+/// dono de UMA conta não precisa de diálogo para o que ele mesmo
+/// pareou. A palavra é SIM para tudo (o NoInputNoOutput da casa).
+pub fn autoriza_servico(_uuid: &str) -> bool {
+    true
+}
+
+/// v164 — o objeto do agente (as caras do org.bluez.Agent1: Release,
+/// os pedidos de PIN/passkey com a recusa honesta da capacidade
+/// NoInputNoOutput — o BlueZ nunca os pergunta a quem não os oferece —
+/// as confirmações/exibições que CALAM e as autorizações que VESTEM).
+struct AgenteElite;
+
+#[zbus::interface(name = "org.bluez.Agent1")]
+impl AgenteElite {
+    /// Release — o BlueZ despede o agente (o registro cai com a conexão)
+    fn release(&self) {}
+
+    /// RequestPinCode — a recusa honesta da capacidade: o agente sem
+    /// teclado NUNCA inventa PIN (o BlueZ não pergunta a NoInputNoOutput)
+    fn request_pin_code(
+        &self,
+        _dispositivo: OwnedObjectPath,
+    ) -> zbus::fdo::Result<String> {
+        Err(zbus::fdo::Error::NotSupported(
+            "o agente da casa é NoInputNoOutput — o PIN é do pareamento Just Works".into(),
+        ))
+    }
+
+    /// RequestPasskey — idem (a recusa honesta: nunca inventa número)
+    fn request_passkey(&self, _dispositivo: OwnedObjectPath) -> zbus::fdo::Result<u32> {
+        Err(zbus::fdo::Error::NotSupported(
+            "o agente da casa é NoInputNoOutput — a passkey é do pareamento Just Works".into(),
+        ))
+    }
+
+    /// DisplayPinCode — a exibição cala (não há tela para mostrar)
+    fn display_pin_code(&self, _dispositivo: OwnedObjectPath, _pin: &str) {}
+
+    /// DisplayPasskey — idem (a exibição cala; o entered acompanha)
+    fn display_passkey(
+        &self,
+        _dispositivo: OwnedObjectPath,
+        _passkey: u32,
+        _entrado: u16,
+    ) {
+    }
+
+    /// RequestConfirmation — o pareamento Just Works aceita na hora
+    fn request_confirmation(
+        &self,
+        _dispositivo: OwnedObjectPath,
+        _passkey: u32,
+    ) -> zbus::fdo::Result<()> {
+        Ok(())
+    }
+
+    /// RequestAuthorization — o pareamento do controle é a hora: aceita
+    fn request_authorization(&self, _dispositivo: OwnedObjectPath) -> zbus::fdo::Result<()> {
+        Ok(())
+    }
+
+    /// AuthorizeService — o serviço que o dono conectou VESTE (o HID do
+    /// controle conecta SEM diálogo — a evidência do 8BitDo morto na
+    /// porta com 'Authentication attempt without agent')
+    fn authorize_service(
+        &self,
+        _dispositivo: OwnedObjectPath,
+        uuid: &str,
+    ) -> zbus::fdo::Result<()> {
+        if autoriza_servico(uuid) {
+            Ok(())
+        } else {
+            Err(zbus::fdo::Error::AccessDenied(
+                "o serviço fora da casa da sessão".into(),
+            ))
+        }
+    }
+}
+
+/// v164 — O REGISTRO DO AGENTE NO AgentManager1 (o objeto nasce no
+/// object server da conexão do sistema e o BlueZ é APRESENTADO a ele;
+/// RequestDefaultAgent veste o agente da casa como o DEFAULT da
+/// sessão — o pareamento sem blueman aberto). Idempotente: o `at` de
+/// um objeto que já vive é no-op e o registro repetido engole o eco.
+pub fn registra_agente(c: &zbus::blocking::Connection) -> bool {
+    let Ok(caminho) = zbus::zvariant::ObjectPath::try_from(CAMINHO_AGENTE) else {
+        return false;
+    };
+    // o objeto no server da PRÓPRIA conexão (o método responde por ela)
+    if c.object_server().at(CAMINHO_AGENTE, AgenteElite).is_err() {
+        return false;
+    }
+    let Ok(proxy) = zbus::blocking::Proxy::new(
+        c,
+        "org.bluez",
+        "/org/bluez",
+        "org.bluez.AgentManager1",
+    ) else {
+        return false;
+    };
+    if proxy
+        .call::<_, _, ()>("RegisterAgent", &(caminho.clone(), CAPACIDADE_AGENTE))
+        .is_err()
+    {
+        return false;
+    }
+    // o DEFAULT da sessão (o pareamento sem agente de GUI nenhum)
+    let _ = proxy.call::<_, _, ()>("RequestDefaultAgent", &(caminho,));
+    true
+}
+
 /// o estado vivo (None = o BlueZ nunca falou — sem snapshot, sem mentira).
 static BT: Mutex<Option<BluetoothState>> = Mutex::new(None);
 
@@ -130,6 +262,14 @@ pub fn thread() {
     if let Some(st) = censo(&c) {
         publica(st);
     }
+    // v164 — O AGENTE DA CASA NO AR (o 8BitDo de era morria na porta
+    // com 'Authentication attempt without agent': o pareamento/confiança
+    // HID precisa de UM agente no AgentManager1 e a casa não tinha)
+    if registra_agente(&c) {
+        eprintln!(
+            "elite-daemon bluetooth: o agente org.bluez.Agent1 ({CAPACIDADE_AGENTE}) REGISTRADO no AgentManager1 (o pareamento/confiança HID aceita sem diálogo — o controle conecta na porta de verdade; v164)"
+        );
+    }
     let regra = match zbus::MatchRule::builder()
         .msg_type(zbus::message::Type::Signal)
         .sender("org.bluez")
@@ -153,6 +293,9 @@ pub fn thread() {
             std::thread::sleep(std::time::Duration::from_secs(2));
             continue;
         };
+        // v164 — o agente RENASCE com o bus (o BlueZ que voltou não
+        // conhece o agente da conexão morta — a apresentação é de casa)
+        let _ = registra_agente(&c);
         let Ok(mut iter) =
             zbus::blocking::MessageIterator::for_match_rule(regra.clone(), &c, Some(8))
         else {
@@ -300,6 +443,23 @@ mod tests {
         let limpa = julga_arvore(&arvore_de(Some(true), 2));
         assert_eq!(limpa.bateria_bt, None, "sem Battery1 no mundo = None");
     }
+    // ── v164 — O AGENTE org.bluez.Agent1 DA CASA ────────────────────────
+
+    #[test]
+    fn v164_o_agente_autoriza_o_hid_do_controle_sem_dialogo() {
+        // A EVIDÊNCIA do dump-profundo-v163 §6: o 8BitDo conectava e o
+        // bluetoothd negava o canal HID com 'Authentication attempt
+        // without agent' — o agente da casa autoriza o serviço que o
+        // dono conectou (o HID clássico 00001124, o A2DP do fone, o SPP
+        // do debug): a palavra é SIM (o NoInputNoOutput da casa)
+        assert!(autoriza_servico("00001124-0000-1000-8000-00805f9b34fb"), "o HID do controle conecta SEM diálogo");
+        assert!(autoriza_servico("0000110b-0000-1000-8000-00805f9b34fb"), "o A2DP do fone idem");
+        assert!(autoriza_servico("00001101-0000-1000-8000-00805f9b34fb"), "o SPP do debug idem");
+        // a capacidade do agente é a palavra do BlueZ (Just Works)
+        assert_eq!(CAPACIDADE_AGENTE, "NoInputNoOutput");
+        assert_eq!(CAMINHO_AGENTE, "/org/bluez/elite/agent");
+    }
+
     #[test]
     fn o_adaptador_ligado_e_o_radio_on_da_verdade() {
         // o cenário do rig: o adaptador Powered=true — o radio_on ACENDE

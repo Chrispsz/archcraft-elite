@@ -1366,6 +1366,75 @@ v164_janela_mesa() {
     unset _v164_raiz _v164_juiz _v164_h1 _v164_rc _v164_uid1
 }
 
+# ── v164 (1.0-164) — O HARDWARE DA SESSÃO: A REGRA UDEV UACCESS NATIVA,
+#      O BlueZ UserspaceHID/ClassicBondedOnly=false E O FLATPAK --device=all
+#      (a evidência do dump-profundo-v163 §6: o controle 8BitDo conectava
+#      no BlueZ e MORRIA na porta — /dev/input/js0 e /dev/input/event* sem
+#      ACL uaccess para o usuário, os /dev/hidraw* cegos (crw------- root
+#      root), o input.conf de fábrica SEM UserspaceHID e SEM
+#      ClassicBondedOnly=false (o bluetoothd rejeitava o HID com
+#      'Rejected connection from !bonded device' / 'Authentication attempt
+#      without agent') e o game-devices-udev AUSENTE da fila). A dose
+#      reconcilia os TRÊS endereços nos rigs vivos: a regra
+#      60-elite-hardware-uaccess.rules (gamepads/joysticks, uinput/uhid,
+#      TODOS os hidraw e Android USB) com o reload+trigger do udev, o
+#      /etc/bluetooth/input.conf com o restart do bluetooth.service quando
+#      muda e o override --device=all do Flatpak para os jogos (Nightcap,
+#      Sober, Heroic — o sandbox lê o /dev/uinput e o /dev/hidraw* do jogo).
+v164_hardware() {
+    # (1) A REGRA UDEV UACCESS (o mestre do pacote veste no /etc vivo — o
+    # rig de dose passada ganha a regra SEM reinstalar; idempotente pelo
+    # cmp de sempre)
+    _v164h_regra="/etc/udev/rules.d/60-elite-hardware-uaccess.rules"
+    if [ -f /usr/local/share/elite/udev/60-elite-hardware-uaccess.rules ]; then
+        if [ ! -e "$_v164h_regra" ] \
+           || ! cmp -s /usr/local/share/elite/udev/60-elite-hardware-uaccess.rules "$_v164h_regra"; then
+            mkdir -p "${_v164h_regra%/*}" 2>/dev/null || true
+            if install -m644 /usr/local/share/elite/udev/60-elite-hardware-uaccess.rules "$_v164h_regra" 2>/dev/null; then
+                tlog "v164 hardware: a regra 60-elite-hardware-uaccess.rules VESTIU no /etc (gamepads/js/event · uinput/uhid · TODOS os hidraw · Android USB — a TAG uaccess dá a ACL do dono do seat sem sudo e sem relogin)"
+            fi
+        fi
+    fi
+    # o udev vivo veste a regra AGORA (reload das regras + re-trigger dos
+    # nós existentes: o controle CONECTADO ganha a ACL na mesma dose — o
+    # relogin de era não é mais requisito)
+    if [ -e "$_v164h_regra" ] && command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload-rules >/dev/null 2>&1 || true
+        udevadm trigger --action=add >/dev/null 2>&1 || true
+        tlog "v164 hardware: o udev vivo releu e re-triggerou (o /dev/input/js* e o /dev/hidraw* conectados vestem a ACL do dono NA MESMA dose)"
+    fi
+    unset _v164h_regra
+    # (2) O BlueZ UserspaceHID + ClassicBondedOnly=false (o input.conf do
+    # mestre veste no /etc; o bluetooth.service SÓ renasce quando o conf
+    # MUDE — a sessão não paga o restart por nada)
+    _v164h_bt="/etc/bluetooth/input.conf"
+    if [ -f /usr/local/share/elite/bluetooth/input.conf ]; then
+        if [ ! -e "$_v164h_bt" ] \
+           || ! cmp -s /usr/local/share/elite/bluetooth/input.conf "$_v164h_bt"; then
+            mkdir -p "${_v164h_bt%/*}" 2>/dev/null || true
+            if install -m644 /usr/local/share/elite/bluetooth/input.conf "$_v164h_bt" 2>/dev/null; then
+                tlog "v164 hardware: o /etc/bluetooth/input.conf VESTIU (UserspaceHID=true + ClassicBondedOnly=false — o HID clássico do controle reconecta sem a volta completa do bonding)"
+                if command -v systemctl >/dev/null 2>&1 \
+                   && systemctl is-active bluetooth.service >/dev/null 2>&1; then
+                    systemctl restart bluetooth.service >/dev/null 2>&1 \
+                        && tlog "v164 hardware: o bluetooth.service RENASCEU com o conf novo (o controle pareado conecta NA MESMA sessão)"
+                fi
+            fi
+        fi
+    fi
+    unset _v164h_bt
+    # (3) O FLATPAK --device=all DE SISTEMA (os jogos Flatpak — Nightcap,
+    # Sober, Heroic — leem o /dev/uinput da injeção e o /dev/hidraw* do
+    # controle: o sandbox de fábrica esconde os nós e o jogo morre na
+    # primeira leitura; o override de sistema vale para TODO flatpak do
+    # rig, idempotente de sempre)
+    if command -v flatpak >/dev/null 2>&1; then
+        if flatpak override --system --device=all >/dev/null 2>&1; then
+            tlog "v164 hardware: o flatpak override --system --device=all VESTIU (Nightcap/Sober/Heroic leem o uinput e o hidraw do controle — o sandbox de era escondia os nós)"
+        fi
+    fi
+}
+
 # ── v162 (1.0-162) — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência ──
 #      do dump-profundo-v161: userspace 1.731s com o ldconfig.service
 #      +144ms e o systemd-update-done +10ms na SYSINIT, o
@@ -1634,7 +1703,11 @@ if [ "${1:-}" = "pacotes" ]; then
     # espelhos — o cachyos-rate-mirrors lê o /etc/pacman.d/cachyos-
     # mirrorlist que SÓ o pacote cachyos-mirrorlist entrega; sem o
     # pacote o grade nasce MORTO)
-    for _v161p_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi; do
+    # v164 — o game-devices-udev entra na fila INDIVIDUAL (a evidência do
+    # dump-profundo-v163 §6: os controles dependem das regras de HID da
+    # comunidade quando o pacote existe no repo; o um-por-um de sempre
+    # NOMEIA a recusa sem matar os irmãos quando ele não existe)
+    for _v161p_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi game-devices-udev; do
         pacman -Qq "$_v161p_pac" >/dev/null 2>&1 && continue
         if pacman -S --needed --noconfirm "$_v161p_pac" >/dev/null 2>&1; then
             tlog "v162 pacotes: $_v161p_pac VESTIU (instalação própria, um-por-um — o lote de era morria todo por um repo frio)"
@@ -6805,6 +6878,8 @@ v163_mesas_reais /home
 # v164 — o cinto do SendToDesktop nos rigs vivos (a TABELA AUTORITATIVA
 # ganha a voz do gesto: a dock isola por mesa sem sequestrar o viewport)
 v164_janela_mesa /home
+# v164 — o hardware da sessão nos rigs vivos (uaccess + BlueZ + Flatpak)
+v164_hardware
 v161_tiling_projecao /home
 v162_boot_rapido
 v157_laptop

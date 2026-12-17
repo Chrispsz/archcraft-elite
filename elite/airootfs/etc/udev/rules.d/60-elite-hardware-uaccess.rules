@@ -1,0 +1,47 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · /etc/udev/rules.d/60-elite-hardware-uaccess.rules (v164)
+# ═══════════════════════════════════════════════════════════════════════════
+# v164 — O ACESSO AO HARDWARE DA SESSÃO (a evidência do dump-profundo-v163
+# §6: os controles 8BitDo conectavam no BlueZ mas MORRIAM na porta —
+# /dev/input/js0 e /dev/input/event* sem ACL uaccess para o usuário
+# (crw-rw---- root:input, nenhum user:chris na getfacl), os nós
+# /dev/hidraw* dos controles cegos (crw------- root root) e o
+# game-devices-udev AUSENTE da fila). A TAG uaccess é o mecanismo
+# NATIVO do systemd-logind: o dispositivo ganha uma ACL
+# usuario:rw- para o dono do SEAT da sessão ativa (o mesmo que já
+# vestia o /dev/video0 e o /dev/uinput) — o usuário controla o
+# controle SEM sudo, SEM grupo, SEM relogin.
+#
+# A COBERTURA (cada réu do dump nomeado):
+#   · GAMEPADS/JOYSTICKS: quem carrega ID_INPUT_JOYSTICK=1 (a palavra
+#     do input_id do systemd para controles USB/Bluetooth) E os nós
+#     clássicos js[0-9]* + event[0-9]* (a cerca dupla: o joystick
+#     HID antigo e o evdev novo — o SDL2/Proton lê os DOIS);
+#   · /dev/uinput e /dev/uhid: os nós de INJEÇÃO (o uinput do
+#     sunshine/input-remapper e o uhid dos controles Bluetooth que o
+#     kernel planta no pareamento HID — sem ACL o jogo que injeta
+#     morre na primeira tecla): MODE 0660, GROUP input E uaccess;
+#   · TODOS os /dev/hidraw*: o controle 8BitDo no hidraw0, o teclado
+#     QMK/VIA e o configurador WebHID do navegador (Chrome/Firefox
+#     leem o hidraw do teclado pelo WebHID — sem uaccess a página
+#     pede e o kernel nega);
+#   · ANDROID USB (adb/fastboot/scrcpy): os vendors do AOSP e os
+#     aparelhos da casa — o scrcpy fala ADB direto no bulk do USB.
+ACTION=="add|change", SUBSYSTEM=="input", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="js[0-9]*", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event[0-9]*", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"
+ACTION=="add|change", KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", TAG+="uaccess"
+# Android USB — adb/fastboot/scrcpy (os vendors do AOSP + a casa: o
+# 18d1 é o Google/Android genérico que a MAIORIA dos aparelhos fala)
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2717", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="22b8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="0bb4", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="12d1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="0fce", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="19d2", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2a70", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="05c6", TAG+="uaccess"

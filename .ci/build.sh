@@ -860,6 +860,23 @@ cp -p /work/elite/airootfs/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.c
       /tmp/elite-src/elite-system/files/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf
 cp -p /work/elite/airootfs/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/wireplumber/51-elite-desktop.conf
+# v164 — O HARDWARE DA SESSÃO NO PACOTE (dump-profundo-v163 §6: os
+# controles Bluetooth morriam na porta — a regra udev uaccess nativa
+# (gamepads/js/event, uinput/uhid, hidraw e Android USB), o input.conf
+# do BlueZ com UserspaceHID=true + ClassicBondedOnly=false e os
+# MESTRES para o reconcile da dose nos rigs vivos)
+mkdir -p /tmp/elite-src/elite-system/files/etc/udev/rules.d \
+         /tmp/elite-src/elite-system/files/etc/bluetooth \
+         /tmp/elite-src/elite-system/files/usr/local/share/elite/udev \
+         /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth
+cp -p /work/elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules \
+      /tmp/elite-src/elite-system/files/etc/udev/rules.d/60-elite-hardware-uaccess.rules
+cp -p /work/elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/udev/60-elite-hardware-uaccess.rules
+cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
+      /tmp/elite-src/elite-system/files/etc/bluetooth/input.conf
+cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth/input.conf
 # E136 — OS MESTRES DO MANGOHUD NO PACOTE (os 3 perfis zero-config da
 # PARTE 2/2): /usr/local/share/elite/mangohud/*.conf — o elite-mangohud
 # troca o symlink do home para cá (o toggle sem editor; o skel nasce com

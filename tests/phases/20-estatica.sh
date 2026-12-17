@@ -1543,6 +1543,23 @@ file_has "clean: o papel podado herda o dono do original (chown --reference)" "$
 # 99-elite-io de era: o HD mecânico ganha BFQ — a fluidez do desktop)
 file_has "io v159: o NVMe veste none (a fila do hardware já é paralela — pedágio zero)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"'
 file_has "io v159: o SSD SATA veste mq-deadline (o default sadio, sem starvation)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"'
+# ── v164 — O HARDWARE DA SESSÃO (uaccess + BlueZ + agente + Flatpak) ───
+file_has "udev v164: a regra uaccess nativa existe (o 8BitDo de era morria com o /dev/input/js0 sem ACL do dono)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"'
+file_has "udev v164: o uinput/uhid da injeção ganha MODE 0660 + GROUP input + uaccess (a injeção do jogo não morre na primeira tecla)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"'
+file_has "udev v164: TODOS os hidraw ganham uaccess (o controle 8BitDo e o teclado QMK/VIA/WebHID do navegador)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'SUBSYSTEM=="hidraw", TAG+="uaccess"'
+file_has "udev v164: o Android USB do adb/fastboot/scrcpy (o vendor 18d1 do AOSP)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'ATTR{idVendor}=="18d1", TAG+="uaccess"'
+file_has "bluez v164: o input.conf desbloqueia o HID clássico (UserspaceHID=true — a evidência do dump-v163 §6)" "$AIROOTFS/etc/bluetooth/input.conf" 'UserspaceHID=true'
+file_has "bluez v164: o ClassicBondedOnly=false (o '!bonded device' de era que negava o 8BitDo pareado)" "$AIROOTFS/etc/bluetooth/input.conf" 'ClassicBondedOnly=false'
+file_has "daemon v164: o agente org.bluez.Agent1 da casa (NoInputNoOutput — o 'Authentication attempt without agent' morre)" "crates/elite-daemon/src/bluetooth.rs" 'struct AgenteElite'
+file_has "daemon v164: o registro do agente no AgentManager1 (o pareamento sem blueman aberto)" "crates/elite-daemon/src/bluetooth.rs" 'pub fn registra_agente'
+file_has "daemon v164: a autorização do serviço HID sem diálogo (a porta dos testes)" "crates/elite-daemon/src/bluetooth.rs" 'pub fn autoriza_servico'
+file_has "upgrade v164: o reconcile do hardware (a regra udev + o reload/trigger do udevadm na MESMA dose)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v164_hardware() {'
+file_has "upgrade v164: o bluetooth.service SÓ renasce quando o input.conf muda" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'install -m644 /usr/local/share/elite/bluetooth/input.conf'
+file_has "upgrade v164: o flatpak override --system --device=all (Nightcap/Sober/Heroic leem o uinput e o hidraw)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak override --system --device=all'
+file_has "fila v164: o game-devices-udev entra na fila individual do modo pacotes (a recusa honesta é nomeada quando o repo não o tem)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak octopi game-devices-udev; do'
+file_has "fila v164: o filtro do post-transaction ganha o game-devices-udev idem" "elite/airootfs/usr/local/bin/elite-post-transaction" 'flatpak octopi game-devices-udev; do'
+file_has "build v164: a regra uaccess viaja no pacote com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/udev/60-elite-hardware-uaccess.rules'
+file_has "build v164: o input.conf viaja no pacote com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/bluetooth/input.conf'
 file_has "io v159: o HD MECÂNICO veste BFQ (a latência justa do desktop sob carga de I/O — o juízo da bancada)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"'
 file_absent "io v159: a regra 99-elite-io de era MORREU (um dono por lei — o 60-* veste antes dos defaults)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules"
 file_has "build v159: a regra nova viaja no pacote (o molde kmod_install)" ".ci/build.sh" 'files/etc/udev/rules.d/60-elite-iosched.rules' 

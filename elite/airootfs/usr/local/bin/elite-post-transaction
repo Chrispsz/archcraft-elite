@@ -992,7 +992,11 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \
     # dump-profundo-v162 §5: a Loja morria no erro 255 ao classificar
     # espelhos — o grade cachyos-rate-mirrors lê o mirrorlist que SÓ
     # este pacote entrega)
-    for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi; do
+    # v164 — o game-devices-udev entra na fila individual (a evidência do
+    # dump-profundo-v163 §6: os controles Bluetooth dependem das regras de
+    # HID da comunidade quando o pacote vive no repo — a recusa honesta é
+    # nomeada no papel sem matar os irmãos quando ele não vive)
+    for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi game-devices-udev; do
         pacman -Qq "$_v161_pac" >/dev/null 2>&1 || _v161_falta=1
     done
     if [ "$_v161_falta" = 1 ] || pacman -Qq yay >/dev/null 2>&1 \
