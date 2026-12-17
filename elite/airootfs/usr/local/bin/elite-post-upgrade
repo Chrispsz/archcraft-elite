@@ -1435,6 +1435,50 @@ v164_hardware() {
     fi
 }
 
+# ── v164 (1.0-164) — O RÁDIO FORA DA FILA DO BOOT (a evidência do
+#      dump-profundo-v163 §8: graphical.target em 1.520s com o iwd.service
+#      @1.412s +88ms como o ÚLTIMO da fila do multi-user — o drop-in de
+#      v163 limpou as listas After=/Before= mas o wants do target
+#      SEGURAVA o rádio na fila do mesmo jeito; a meta sub-1.4s exige o
+#      iwd FORA do caminho crítico). A regra 61-elite-radio.rules do
+#      pacote puxa o iwd pelo DISPOSITIVO (SYSTEMD_WANTS na interface
+#      wlan — a unidade de device NÃO trava o alvo de boot: o rádio
+#      acorda PARALELO ao userspace e a rede é EVENTO, E132); a dose
+#      ceifa o fóssil do wants de era, reconcilia a regra no /etc vivo
+#      e re-trigger o udev (a interface que JÁ vive no chão puxa o iwd
+#      NA MESMA dose — o rig de Wi-Fi não fica mudo).
+v164_boot_radio() {
+    # (1) O FÓSSIL DO WANTS DE ERA SAI (o link simbólico que segurava o
+    # rádio na fila do multi-user — ceifa idempotente de sempre)
+    if [ -L /etc/systemd/system/multi-user.target.wants/iwd.service ] \
+       || [ -e /etc/systemd/system/multi-user.target.wants/iwd.service ]; then
+        rm -f /etc/systemd/system/multi-user.target.wants/iwd.service 2>/dev/null \
+            && tlog "v164 boot: o fóssil do iwd.service SAIU do wants do multi-user (o rádio vira evento do udev — a regra 61-elite-radio puxa pelo dispositivo; o boot segue sub-1.4s)"
+    fi
+    # (2) A REGRA DO RADIO NO /ETC VIVO (o mestre do pacote — idempotente
+    # pelo cmp de sempre)
+    _v164r_regra="/etc/udev/rules.d/61-elite-radio.rules"
+    if [ -f /usr/local/share/elite/udev/61-elite-radio.rules ]; then
+        if [ ! -e "$_v164r_regra" ] \
+           || ! cmp -s /usr/local/share/elite/udev/61-elite-radio.rules "$_v164r_regra"; then
+            mkdir -p "${_v164r_regra%/*}" 2>/dev/null || true
+            if install -m644 /usr/local/share/elite/udev/61-elite-radio.rules "$_v164r_regra" 2>/dev/null; then
+                tlog "v164 boot: a regra 61-elite-radio.rules VESTIU no /etc (o SYSTEMD_WANTS da interface wlan puxa o iwd — a unidade de device NÃO trava o alvo de boot)"
+            fi
+        fi
+    fi
+    unset _v164r_regra
+    # (3) O UDEV VIVO RELÊ E O PID 1 VESTE (o daemon-reload esquece o
+    # wants morto; o re-trigger puxa o iwd pela interface que JÁ vive —
+    # o rig de Wi-Fi não fica mudo na dose)
+    if command -v udevadm >/dev/null 2>&1; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        udevadm control --reload-rules >/dev/null 2>&1 || true
+        udevadm trigger --action=add >/dev/null 2>&1 || true
+        tlog "v164 boot: o udev relê e o PID 1 esquece o fóssil (a interface wlan viva puxa o iwd NA MESMA dose — sub-1.4s no boot seguinte)"
+    fi
+}
+
 # ── v162 (1.0-162) — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência ──
 #      do dump-profundo-v161: userspace 1.731s com o ldconfig.service
 #      +144ms e o systemd-update-done +10ms na SYSINIT, o
@@ -1732,6 +1776,21 @@ if [ "${1:-}" = "pacotes" ]; then
         fi
     done
     unset _v161p_pac _v161p_ceifa
+    # v164 — O RESTAURADOR DO GRUB NA FRONTEIRA (a evidência do
+    # dump-profundo-v163 §2: o theme.txt do criador seguiu AUSENTE em
+    # toda dose porque o pacman -S do ressincroniza de v163 corria DENTRO
+    # do hook com o db.lck SEGURO pela transação mãe — o pacman recusava
+    # na hora e o restaurador morria calado; AQUI o banco está LIVRE: o
+    # bsdtar do CACHE vestiu no hook, e a QUEDA pacman devolve o tema ao
+    # rig SEM cache — as DUAS portas idempotentes de sempre, E130)
+    if [ -x /usr/local/bin/elite-grub-theme ]; then
+        _v164_gt_out="$(/usr/local/bin/elite-grub-theme 2>&1 || true)"
+        [ -n "$_v164_gt_out" ] \
+            && while IFS= read -r _v164_gt_l; do tlog "$_v164_gt_l"; done <<EOTGT2
+$_v164_gt_out
+EOTGT2
+        unset _v164_gt_out _v164_gt_l
+    fi
     tlog "post-upgrade pacotes: concluído (a pilha da Loja reconciliada fora da transação)"
     exit 0
 fi
@@ -6880,6 +6939,9 @@ v163_mesas_reais /home
 v164_janela_mesa /home
 # v164 — o hardware da sessão nos rigs vivos (uaccess + BlueZ + Flatpak)
 v164_hardware
+# v164 — o rádio fora da fila do boot nos rigs vivos (o evento do udev
+# puxa o iwd — o multi-user não espera mais a rede)
+v164_boot_radio
 v161_tiling_projecao /home
 v162_boot_rapido
 v157_laptop

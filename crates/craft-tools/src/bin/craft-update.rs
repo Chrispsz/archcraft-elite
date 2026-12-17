@@ -21,6 +21,14 @@
 //   4. o REINÍCIO INTELIGENTE: elite-system ou kernel (linux-*) na
 //      lista = "Reiniciar agora para aplicar todas as mudanças?
 //      [S/n]" — Enter/S reboot na hora, 'n' mantém a sessão intacta.
+//      v164 — A ESPERA DA FRONTEIRA antes da contagem (a evidência do
+//      dump-profundo-v163 §2: o craft-update iniciava a contagem de 5s
+//      para reiniciar ANTES de o worker pós-db.lck terminar — o reboot
+//      matava a fila no meio e o yay/reflector/rate-mirrors seguiam
+//      instalados com o cachyos-mirrorlist ausente): a contagem agora
+//      ESPERA o db.lck soltar E os workers da fronteira
+//      (elite-ponte-pacotes · elite-debloat · elite-selos-sysinit)
+//      terminarem, quietos por 2s seguidos, com o teto honesto de 180s.
 // ═════════════════════════════════════════════════════════════════════════
 
 const USO: &str = "uso: craft-update — a atualização do sistema, direto no terminal\n\
@@ -96,6 +104,12 @@ fn main() {
         // sessão viva intacta)
         if reinicio_pendentes(&pendentes) && std::io::stdin().is_terminal() {
             if confirma("Reiniciar agora para aplicar todas as mudanças?") {
+                // v164 — A FRONTEIRA PRIMEIRO (a fila pós-transação tem
+                // que CONCLUIR antes do reboot: o worker que instala a
+                // pilha da Loja e ceifa os de era morria no meio quando a
+                // contagem de 5s vencia primeiro — a evidência do dump-
+                // profundo-v163 §2, o yay 13.1.0-1 ainda no chão)
+                espera_fronteira(180);
                 println!("ELITE · reiniciando em 5s (Ctrl+C cancela)…");
                 let _ = std::process::Command::new("sleep").arg("5").status();
                 let _ = std::process::Command::new("systemctl").arg("reboot").status();
@@ -220,6 +234,70 @@ fn lista_pendentes() {
     }
 }
 
+/// v164 — O JUÍZO PURO DA FRONTEIRA (a porta dos testes): o db.lck no
+/// chão E o veredito do `systemctl is-active` nos workers da casa
+/// decidem se a fila pós-transação AINDA vive. O lock é o fato bruto (o
+/// pacman de QUALQUER um — o motor, o worker, o octopi do dono); o
+/// is-active nomeia os workers desacoplados da casa (transient units
+/// da escola F28-b: elite-ponte-pacotes instala/ceifa a pilha,
+/// elite-debloat ceifa fósseis, elite-selos-sysinit veste os carimbos
+/// do boot) — "active" em QUALQUER linha = a fila segue viva; vazio
+/// (systemctl ausente/recusado) = o lock sozinho decide (honesto).
+pub fn fronteira_livre_juizo(db_lck_existe: bool, systemctl_stdout: &str) -> bool {
+    if db_lck_existe {
+        return false; // um pacman vivo segura a fronteira
+    }
+    !systemctl_stdout
+        .lines()
+        .any(|l| l.trim() == "active")
+}
+
+/// v164 — A FRONTEIRA ESTÁ LIVRE? (o fato do chão: o db.lck existe E o
+/// is-active dos workers da casa — sem systemctl o lock sozinho veste).
+fn fronteira_livre() -> bool {
+    let db_lck = std::path::Path::new("/var/lib/pacman/db.lck").exists();
+    let systemctl = std::process::Command::new("systemctl")
+        .args([
+            "is-active",
+            "elite-ponte-pacotes.service",
+            "elite-debloat.service",
+            "elite-selos-sysinit.service",
+        ])
+        .output();
+    let voz = match systemctl {
+        Ok(o) => String::from_utf8_lossy(&o.stdout).into_owned(),
+        Err(_) => String::new(),
+    };
+    fronteira_livre_juizo(db_lck, &voz)
+}
+
+/// v164 — A ESPERA DA FRONTEIRA: a fila pós-transação precisa CONCLUIR
+/// antes do reboot (a contagem de 5s de era matava o worker no meio — o
+/// dump-profundo-v163 §2 provou o yay/reflector/rate-mirrors sobrevivendo
+/// a TODA dose). A régua: fronteira QUIETA por 2s SEGUIDOS (o worker
+/// entre dois pacmans solta o lock por um instante — o quieto duplo
+/// fecha a janela), com o teto honesto: vencido, a VOZ nomeia e a
+/// contagem segue (o reboot do dono nunca fica refém de um worker
+/// doente — a próxima dose re-tenta a fila de sempre).
+fn espera_fronteira(teto_s: u64) {
+    let inicio = std::time::Instant::now();
+    let mut quietos = 0u8;
+    println!("ELITE · aguardando a fila pós-transação concluir (instalações e limpezas fora do pacman)…");
+    while quietos < 2 {
+        if fronteira_livre() {
+            quietos = quietos.saturating_add(1);
+        } else {
+            quietos = 0;
+        }
+        if inicio.elapsed() >= std::time::Duration::from_secs(teto_s) {
+            println!("ELITE · a fila pós-transação ainda vive (teto de {teto_s}s) — o reboot segue e a próxima dose re-tenta");
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+    println!("ELITE · a fila pós-transação concluída (o lock da fronteira está livre)");
+}
+
 /// E150 — a pausa do terminal do menu (TTY = `foot -e`; pipe = segue).
 fn pausa_enter() {
     use std::io::IsTerminal;
@@ -229,4 +307,34 @@ fn pausa_enter() {
     println!("Pressione Enter para fechar…");
     let mut s = String::new();
     let _ = std::io::stdin().read_line(&mut s);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn v164_a_fronteira_pelo_lock_e_pelos_workers() {
+        // A EVIDÊNCIA do dump-profundo-v163 §2: o reboot da contagem de
+        // 5s matava o worker da fronteira no meio (o yay 13.1.0-1
+        // seguia instalado) — o juízo puro da espera:
+        // (a) o db.lck no chão = um pacman VIVO segura a fronteira
+        assert!(!fronteira_livre_juizo(true, "inactive\ninactive\ninactive"));
+        // (b) o lock livre e os workers calados = a fronteira está LIVRE
+        assert!(fronteira_livre_juizo(false, "inactive\ninactive\ninactive"));
+        // (c) UM worker vivo (o elite-ponte-pacotes instalando a pilha)
+        // segura a fronteira mesmo com o lock solto no instante
+        assert!(!fronteira_livre_juizo(false, "active\ninactive\ninactive"));
+        assert!(!fronteira_livre_juizo(false, "inactive\nactive\ninactive"));
+        assert!(!fronteira_livre_juizo(false, "inactive\ninactive\nactive"));
+        // (d) o systemctl ausente/recusado (vazio): o lock sozinho veste
+        // (a queda honesta — a espera nunca inventa worker)
+        assert!(fronteira_livre_juizo(false, ""));
+        assert!(!fronteira_livre_juizo(true, ""));
+        // (e) o lixo do is-active (failed/not-found do unit de era)
+        // NÃO é vida: só o "active" segura
+        assert!(fronteira_livre_juizo(false, "failed\nnot-found\ninactive"));
+        // (f) o whitespace da linha não engana (o trim de sempre)
+        assert!(!fronteira_livre_juizo(false, "  active  \ninactive"));
+    }
 }

@@ -2,6 +2,13 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # Archcraft ELITE · elite-grub-theme (v153 → v162 → v163) — O RESTAURADOR DO BOOT
 # ═══════════════════════════════════════════════════════════════════════════
+# v164 — A RESTAURAÇÃO QUE NÃO PRECISA DE REDE (a evidência do
+#      dump-profundo-v163 §2: o archcraft-grub-theme 1.0-7 INSTALADO com o
+#      /usr/share/grub/themes/ARCHCRAFT sumido e o /boot só com o starfield —
+#      a "reinstalação garantida" de v163 chamava pacman -S DENTRO do hook
+#      da transação, com o db.lck SEGURO pela mãe: recusava na hora e o
+#      tema seguia ausente em TODA dose; o bsdtar extrai do CACHE sem rede
+#      e sem lock, o pacman de queda vive no worker pós-db.lck).
 # v163 — A REINSTALAÇÃO GARANTIDA (a evidência do dump-profundo-v162 §4:
 # a bancada quer o TEMA ORIGINAL do Archcraft no boot — o restaurador de
 # v162 só devolvia o theme.txt quando o PACOTE já vivia no rig: o rig
@@ -89,19 +96,51 @@ tema_original() {
     unset _to_caminho _to_cand
 }
 
-# A REINSTALAÇÃO GARANTIDA (a ordem v163: o theme.txt do criador
-# AUSENTE do /usr/share é a ordem de reinstalação — o pacman -S
-# --noconfirm veste os DOIS cenários: o pacote FORA do chão entra, o
-# instalado-com-diretório-perdido é REINSTALADO e devolve os arquivos;
-# a era v162 portava o portão pacman -Qq e o rig sem pacote seguia no
-# padrão limpo)
+# A RESTAURAÇÃO DO CACHE PRIMEIRO (a ordem v164: o theme.txt do criador
+# AUSENTE do /usr/share é a ordem de EXTRAÇÃO — o pacote que o próprio
+# pacman guardou no /var/cache/pkg mora no rig de TODO -Syu: o bsdtar
+# extrai os arquivos DELE no endereço DELE sem rede nenhuma e SEM o
+# db.lck (o hook da transação de v163 chamava pacman com o banco SEGURO
+# pela mãe — o restaurador seguia morto em toda dose, a prova do
+# dump-profundo-v163 §2); o pacman -S --noconfirm de queda veste o rig
+# SEM cache — chamado pelo worker da fronteira onde o banco está LIVRE)
 ressincroniza() {
-    command -v pacman >/dev/null 2>&1 || return 1
-    if pacman -S --noconfirm "$PACOTE_TEMA" >/dev/null 2>&1; then
-        glog "restaurador v163: o pacote $PACOTE_TEMA (RE)INSTALADO (o theme.txt do criador estava ausente do /usr/share — o pacman -S --noconfirm veste o pacote fora do chão E o instalado com diretório perdido)"
+    command -v bsdtar >/dev/null 2>&1 || command -v pacman >/dev/null 2>&1 || return 1
+    # (1) O CACHE DA CASA: o pacote mais recente do archcraft-grub-theme
+    # no /var/cache/pacman/pkg (o .sig do lado NÃO é pacote — a cerca de
+    # sempre; o -t do ls pega o MAIS NOVO primeiro)
+    _rs_pkg=""
+    for _rs_cand in $(ls -1t /var/cache/pacman/pkg/"$PACOTE_TEMA"-*.pkg.tar.* 2>/dev/null || true); do
+        case "$_rs_cand" in *.sig) continue ;; esac
+        _rs_pkg="$_rs_cand"
+        break
+    done
+    if [ -n "$_rs_pkg" ] && command -v bsdtar >/dev/null 2>&1; then
+        _rs_tmp="$(mktemp -d "${TMPDIR:-/tmp}/elite-grubtheme.XXXXXX" 2>/dev/null || true)"
+        if [ -n "$_rs_tmp" ] \
+           && bsdtar -xpf "$_rs_pkg" -C "$_rs_tmp" usr/share/grub/themes >/dev/null 2>&1 \
+           && [ -f "$_rs_tmp/usr/share/grub/themes/archcraft/theme.txt" ]; then
+            # o pacote devolve os arquivos DELE no endereço DELE (o
+            # diretório de era SAI inteiro — a cópia viva substitui)
+            rm -rf "$SHARE_THEMES/archcraft" 2>/dev/null || true
+            if cp -a "$_rs_tmp/usr/share/grub/themes/archcraft" "$SHARE_THEMES/" 2>/dev/null; then
+                rm -rf "$_rs_tmp" 2>/dev/null || true
+                glog "restaurador v164: o theme.txt do criador VESTIU DO CACHE ($_rs_pkg — o bsdtar extraiu SEM rede e SEM db.lck: o hook da transação e o worker da fronteira vestem igual)"
+                return 0
+            fi
+        fi
+        [ -n "$_rs_tmp" ] && rm -rf "$_rs_tmp" 2>/dev/null || true
+    fi
+    # (2) A QUEDA: o pacman (RE)INSTALA (rede/repo — os DOIS cenários:
+    # o pacote fora do chão entra, o instalado-sem-cache volta); com o
+    # db.lck seguro o pacman recusa honesto e a PRÓXIMA porta (o worker
+    # da fronteira pós-lock) tenta de novo
+    if command -v pacman >/dev/null 2>&1 \
+       && pacman -S --noconfirm "$PACOTE_TEMA" >/dev/null 2>&1; then
+        glog "restaurador v164: o pacote $PACOTE_TEMA (RE)INSTALADO pela queda (sem cache no chão — o repo devolveu)"
         return 0
     fi
-    glog "restaurador v163: a reinstalação do $PACOTE_TEMA recusada (sem rede/repo? — o GRUB padrão limpo veste)"
+    glog "restaurador v164: a restauração do $PACOTE_TEMA recusada (sem cache, sem rede ou db.lck seguro? — o GRUB padrão limpo veste e o worker da fronteira re-tenta)"
     return 1
 }
 
@@ -229,8 +268,10 @@ verbo_check() {
     _c_tema="$(tema_original)"
     if [ -n "$_c_tema" ] && [ -f "$_c_tema" ]; then
         echo "check: o tema ORIGINAL do $PACOTE_TEMA vive em $_c_tema"
+    elif ls /var/cache/pacman/pkg/"$PACOTE_TEMA"-*.pkg.tar.* >/dev/null 2>&1; then
+        echo "check: o $PACOTE_TEMA no chão SEM o theme.txt (a extração DO CACHE v164 devolve — sem rede)"
     elif pacman -Qq "$PACOTE_TEMA" >/dev/null 2>&1; then
-        echo "check: o $PACOTE_TEMA instalado SEM o theme.txt no chão (a reinstalação v163 devolve)"
+        echo "check: o $PACOTE_TEMA instalado SEM o theme.txt e SEM cache (a queda pacman v164 devolve pelo worker)"
     else
         echo "check: SEM o $PACOTE_TEMA — o GRUB padrão limpo é o boot da casa"
     fi
@@ -271,12 +312,13 @@ case "${1:-restaura}" in
             'uso: elite-grub-theme [restaura|--list|--check|--set <theme.txt>]' \
             '' \
             '  restaura  O TEMA ORIGINAL DO ARCHCRAFT: o 9-slice' \
-            '            archcraft-elite sai do chão, o pacote' \
-            '            archcraft-grub-theme é (RE)INSTALADO quando o' \
-            '            theme.txt do criador está ausente do /usr/share' \
-            '            (v163), a cópia sincroniza para /boot/grub/' \
-            '            themes/archcraft e o GRUB padrão limpo veste no' \
-            '            resto (v162)' \
+            '            archcraft-elite sai do chão, o theme.txt do' \
+            '            criador VESTE DO CACHE quando está ausente do' \
+            '            /usr/share (v164 — o bsdtar extrai o pacote do' \
+            '            /var/cache SEM rede e SEM db.lck; a queda' \
+            '            pacman vive no worker da fronteira), a cópia' \
+            '            sincroniza para /boot/grub/themes/archcraft e o' \
+            '            GRUB padrão limpo veste no resto (v162)' \
             '  --list    os temas do /boot + o alvo da linha' \
             '  --check   o estado nomeado (original, 9-slice, linha)' \
             '  --set     a mão do dono aponta o theme.txt que ele quer'

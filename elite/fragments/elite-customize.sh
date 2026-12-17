@@ -994,13 +994,22 @@ for _e24_u in wpa_supplicant.service lvm2-monitor.service; do
         "/etc/systemd/system/sysinit.target.wants/$_e24_u" 2>/dev/null || true
 done
 echo "E24: wpa_supplicant/lvm2-monitor FORA do boot da Live (o ConnMan ativa o wpa por demanda — E195 T2; a Live não tem LVM)"
-# E195 T2 → E200 F2 — A REDE NATIVA VESTE A NASCENÇA (o ConnMan aposenta
-# COM o NetworkManager: a pilha 100% userspace-do-systemd assume — o iwd
-# é o rádio, o networkd veste o link, o resolved veste o DNS; o ln -sf
-# direto é a lei do build sem PID 1). O connman.service NUNCA entra no
-# wants (a remoção idempotente garante que o fóssil de era não renasça
-# no boot da Live); o wpa_supplicant segue FORA (o iwd é o supplicant).
-for _e200_p in systemd-networkd.service systemd-resolved.service iwd.service; do
+# E195 T2 → E200 F2 → v164 — A REDE NATIVA VESTE A NASCENÇA (o ConnMan
+# aposenta COM o NetworkManager: a pilha 100% userspace-do-systemd assume
+# — o iwd é o rádio, o networkd veste o link, o resolved veste o DNS; o
+# ln -sf direto é a lei do build sem PID 1). O connman.service NUNCA
+# entra no wants (a remoção idempotente garante que o fóssil de era não
+# renasça no boot da Live); o wpa_supplicant segue FORA (o iwd é o
+# supplicant).
+# v164 — O iwd SAI da fila do multi-user.target (a evidência do
+# dump-profundo-v163 §8: o iwd @1.412s +88ms era o ÚLTIMO da fila com o
+# graphical.target em 1.520s — a meta sub-1.4s exige o rádio FORA do
+# caminho crítico): a regra 61-elite-radio.rules do airootfs puxa o
+# iwd pelo DISPOSITIVO (SYSTEMD_WANTS na interface wlan — a rede é
+# EVENTO, E132: as redes conhecidas religam sozinhas quando o rádio
+# fala com o hardware); o networkd e o resolved SEGUEM na fila (são
+# rápidos e paralelos). O fóssil do wants de era é ceifado idempotente.
+for _e200_p in systemd-networkd.service systemd-resolved.service; do
     for _e200_base in /usr/lib/systemd/system /lib/systemd/system; do
         [ -e "${_e200_base}/${_e200_p}" ] || continue
         mkdir -p /etc/systemd/system/multi-user.target.wants
@@ -1010,6 +1019,9 @@ for _e200_p in systemd-networkd.service systemd-resolved.service iwd.service; do
     done
 done
 unset _e200_p _e200_base
+# v164 — o fóssil do iwd no wants de era NUNCA renasce (a regra do
+# udev é a dona do rádio agora — o boot não espera a rede)
+rm -f /etc/systemd/system/multi-user.target.wants/iwd.service 2>/dev/null || true
 # o fóssil de era (connman/NM/wpa no wants) nunca renasce no boot
 for _e200_r in connman.service NetworkManager.service wpa_supplicant.service NetworkManager-wait-online.service; do
     rm -f "/etc/systemd/system/multi-user.target.wants/${_e200_r}" 2>/dev/null || true

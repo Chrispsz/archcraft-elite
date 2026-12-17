@@ -1,0 +1,19 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · /etc/udev/rules.d/61-elite-radio.rules (v164)
+# ═══════════════════════════════════════════════════════════════════════════
+# v164 — O RÁDIO FORA DO CAMINHO CRÍTICO DO BOOT (a evidência do
+# dump-profundo-v163 §8: graphical.target em 1.520s com o iwd.service
+# @1.412s +88ms como o ÚLTIMO da fila do multi-user — o drop-in de v163
+# limpou as listas After=/Before= mas o wants do target SEGURAVA o rádio
+# na fila de qualquer jeito: a rede é EVENTO na casa, E132). O iwd sai
+# do multi-user.target e vira o PUXÃO do DISPOSITIVO: a interface
+# wireless que acorda no coldplug do udev PUXA o iwd pela tag
+# SYSTEMD_WANTS — a unidade de dispositivo NÃO trava o alvo de boot
+# (nenhum target espera um device que ele não pediu), o rádio acorda
+# PARALELO ao userspace e as redes conhecidas religam sozinhas quando
+# ele fala com o hardware (o networkd veste o link na hora, o
+# wait-online já veste o juízo 'any' de sempre).
+#
+# O rig SEM rádio wireless (desktop cabeado): o puxão simplesmente não
+# dispara — o iwd fica sob demanda (a Loja/iwgtk pedem pelo D-Bus).
+ACTION=="add", SUBSYSTEM=="net", DEVTYPE=="wlan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="iwd.service"

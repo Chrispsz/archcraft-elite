@@ -10,6 +10,15 @@
 # dono acha que o arquivo VEIO CORROMPIDO — era permissão, nunca
 # conteúdo.
 #
+# v164 — O BSDTAR PRIMÁRIO (a evidência do dump-profundo-v163 §5: os
+# testes 2-args e 3-args da bancada seguiram FALHANDO com o diretório
+# 700 e o arquivo DE DENTRO INEXISTENTE — o xarchiver de motor de era
+# não vestia no rig e as quedas de v163 dependiam dele): o bsdtar
+# --no-same-permissions -xf é o EXTRATOR PRIMÁRIO das duas gramáticas
+# (o modo 0600/000 de quem empacotou NÃO VIAJA — o chão nasce pelos
+# olhos do umask; o bsdtar mora no libarchive do PRÓPRIO pacman: zero
+# motor de GUI no caminho), com o 7z e o unzip de QUEDA, o xarchiver
+# direto de era e a gramática do tap REAL por último.
 # v163 — A EXTRAÇÃO GARANTIDA NAS DUAS GRAMÁTICAS (a evidência do
 # dump-profundo-v162 §5: o teste 2-args NÃO EXTRAIU NADA e o 3-args
 # deixou o arquivo de DENTRO no chão — dois réus nomeados):
@@ -100,6 +109,28 @@ _dest_mudou() { # _dest_mudou <dir> <foto-antes>
     ! cmp -s "$2" "$_scratch/depois"
 }
 
+# ── v164 — OS MOTORES DE EXTRAÇÃO (o bsdtar PRIMÁRIO com as quedas ──
+#      7z/unzip — o xarchiver direto de era veste DEPOIS deles; cada
+#      motor é julgado pelo PRÓPRIO rc: quem extrai devolve 0 na hora)
+_tenta_motores() { # _tenta_motores <destino> <arquivo> → rc 0 = alguém extraiu
+    # (1) O BSDTAR PRIMÁRIO: --no-same-permissions (o modo hostil de
+    # quem empacotou NÃO viaja — o 0600/000 nasce pelos olhos do umask)
+    # e o -C do destino declarado (a gramática das DUAS formas)
+    if command -v bsdtar >/dev/null 2>&1; then
+        bsdtar --no-same-permissions -xf "$2" -C "$1" >/dev/null 2>&1 && return 0
+    fi
+    # (2) O 7Z DE QUEDA (o lote dos .7z que o bsdtar por ventura não
+    # vista — o motor da casa de sempre no craft-extract)
+    if command -v 7z >/dev/null 2>&1; then
+        7z x -y -o"$1" "$2" >/dev/null 2>&1 && return 0
+    fi
+    # (3) O UNZIP DE QUEDA (o zip clássico — recusa honesta nos demais)
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -o -q "$2" -d "$1" >/dev/null 2>&1 && return 0
+    fi
+    return 1
+}
+
 # ── v163 — AS DUAS GRAMÁTICAS DO extract-here (o wrapper é o DONO: o ──
 #      xarchiver DIRETO e SÍNCRONO primeiro — o no-op mentiroso do tap
 #      REAL de 2 args e o background (&) do de 3 morrem aqui; o tap
@@ -117,7 +148,11 @@ case "$_verbo" in
             _arq="$2"
             _dst="$PWD"
             foto_destino "$_dst" "$_scratch/antes"
-            if command -v xarchiver >/dev/null 2>&1; then
+            # v164 — O BSDTAR PRIMÁRIO (com as quedas 7z/unzip): o motor
+            # de GUI só veste quando OS TRÊS falham
+            if _tenta_motores "$_dst" "$_arq"; then
+                _rc=0
+            elif command -v xarchiver >/dev/null 2>&1; then
                 xarchiver --extract-here "$_arq" || _rc=$?
             else
                 _rc=127 # sem motor direto no chão
@@ -136,7 +171,11 @@ case "$_verbo" in
             _dst="$2"
             _arq="$3"
             foto_destino "$_dst" "$_scratch/antes"
-            if command -v xarchiver >/dev/null 2>&1; then
+            # v164 — O BSDTAR PRIMÁRIO no destino declarado (com as
+            # quedas 7z/unzip — o -C veste o destino SEM subshell)
+            if _tenta_motores "$_dst" "$_arq"; then
+                _rc=0
+            elif command -v xarchiver >/dev/null 2>&1; then
                 ( cd "$_dst" 2>/dev/null && xarchiver --extract-here "$_arq" ) || _rc=$?
             else
                 _rc=127 # sem motor direto no chão

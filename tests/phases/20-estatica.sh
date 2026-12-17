@@ -520,8 +520,22 @@ file_has "boot v163: o drop-in do regdomain idem (o par do cachyos-settings sai 
 # from UPower' a cada sessão da bancada sem bateria — o monitor bluez
 # pergunta o percentual ao upowerd e o desktop não tem bateria NENHUMA)
 file_exists "boot v163: o conf do WirePlumber do desktop existe (o silêncio da máquina sem bateria)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf"
-file_has "boot v163: o bluez5.enable-upower=false no conf do WirePlumber (o aviso morre no desktop sem bateria)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf" 'bluez5.enable-upower = false'
+file_has "boot v164: a chave com ASPAS do SPA-JSON do WirePlumber 0.5 (a evidência do dump-v163 §8: o warning seguia no journal porque o conf sem aspas era DESCARTADO no parse)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf" '"bluez5.enable-upower" = false'
 file_has "boot v163: o reconcile de chassi do WirePlumber na dose (BAT* = o conf SAI — o percentual do fone é lei no portátil)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '51-elite-desktop.conf'
+# ── v164 — O GRUB DO CACHE, O CRAFT-UPDATE SÍNCRONO, O BSDTAR DO TAP E O RÁDIO ──
+file_has "grub v164: a restauração VESTE DO CACHE pelo bsdtar (a evidência do dump-v163 §2: o pacman -S de v163 corria DENTRO do hook com o db.lck seguro — o tema seguia ausente em toda dose)" "elite/airootfs/usr/local/bin/elite-grub-theme" 'bsdtar -xpf'
+file_has "grub v164: o cache do pacman é a primeira porta (sem rede, sem db.lck — o hook e o worker vestem igual)" "elite/airootfs/usr/local/bin/elite-grub-theme" '/var/cache/pacman/pkg/'
+file_has "grub v164: o worker da fronteira re-executa o restaurador pós-db.lck (a queda pacman devolve ao rig sem cache)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/usr/local/bin/elite-grub-theme 2>&1 || true'
+file_has "update v164: o craft-update ESPERA a fronteira antes da contagem do reboot (o worker pós-transação morria no meio — o dump §2)" "crates/craft-tools/src/bin/craft-update.rs" 'fn espera_fronteira'
+file_has "update v164: o juízo puro da fronteira (o db.lck + o is-active dos workers — a porta dos testes)" "crates/craft-tools/src/bin/craft-update.rs" 'pub fn fronteira_livre_juizo'
+file_has "update v164: a contagem de 5s só acorda com a fronteira QUIETA (a espera veste antes do sleep)" "crates/craft-tools/src/bin/craft-update.rs" 'espera_fronteira(180);'
+file_has "tap v164: o bsdtar --no-same-permissions é o EXTRATOR PRIMÁRIO (o motor do pacman — zero GUI no caminho)" "elite/airootfs/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'bsdtar --no-same-permissions -xf'
+file_has "tap v164: as quedas 7z/unzip seguem o primário (o motor certo para o archive certo)" "elite/airootfs/usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap" 'unzip -o -q'
+file_has "boot v164: a regra do rádio puxa o iwd pelo DISPOSITIVO (SYSTEMD_WANTS na interface wlan — a unidade de device NÃO trava o alvo)" "$AIROOTFS/etc/udev/rules.d/61-elite-radio.rules" 'ENV{SYSTEMD_WANTS}+="iwd.service"'
+file_has "boot v164: o customize NÃO habilita mais o iwd no multi-user (o networkd/resolved seguem — o rádio é do udev agora)" "elite/fragments/elite-customize.sh" 'for _e200_p in systemd-networkd.service systemd-resolved.service; do'
+file_has "boot v164: a ceifa do fóssil do iwd no wants é idempotente no customize" "elite/fragments/elite-customize.sh" 'rm -f /etc/systemd/system/multi-user.target.wants/iwd.service'
+file_has "boot v164: o reconcile do rádio na dose (o fóssil do wants sai + a regra veste + o udev re-trigger)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v164_boot_radio() {'
+file_has "build v164: a regra do rádio viaja no pacote com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/udev/61-elite-radio.rules'
 file_has "boot v163: o staging do par de drop-ins + o conf do WirePlumber no pacote" ".ci/build.sh" 'iwd.service.d/50-elite-boot.conf'
 file_has "boot v163: o MOLDE dos arquivos de boot v163 (install -Dm644 no pkgdir)" ".ci/build.sh" 'MOLDE[boot163_install]'
 file_has "boot v162: o UPOWER sob demanda na dose (sem BAT* o serviço desliga do boot — os 88ms e o gatilho do warning do wireplumber morrem juntos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl disable upower.service'

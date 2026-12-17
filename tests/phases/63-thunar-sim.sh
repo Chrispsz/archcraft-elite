@@ -367,6 +367,137 @@ else
 fi
 unset G2 G2B _mode_pasta _mode_arq _mode_zip _mode_pasta2 _mode_arq2
 
+# ═══ G3 · v164 — O 2-ARGS PELO BSDTAR PRIMÁRIO (a evidência do §5 do dump-v163:
+# o teste da bancada seguiu com o diretório 700 e o arquivo de DENTRO
+# INEXISTENTE — o xarchiver de motor de era não vestia no rig e as
+# quedas de v163 dependiam dele; o bsdtar --no-same-permissions -xf é
+# o primário AGORA: o modo hostil de quem empacotou NÃO VIAJA e o
+# chão nasce pelos olhos do umask, com a cura u+rwX de cinto) ═══
+G3="$SIM/g3-bsdtar-2args"
+mkdir -p "$G3/usr/lib/xfce4/thunar-archive-plugin" "$G3/home" "$G3/bin" "$G3/chao-da-bancada"
+# o bsdtar de mentira que GRAVA o argv (a prova da gramática
+# --no-same-permissions + -xf + -C) e extrai a árvore HOSTIL (o
+# motor de verdade nasce pelos olhos do umask — o de mentira planta o
+# hostil para provar que a CURA veste por CIMA, o cinto de sempre)
+cat >"$G3/bin/bsdtar" <<'XG3'
+#!/bin/sh
+printf '%s\n' "$0 $*" >>"$(dirname "$0")/../bsdtar.log"
+# extrai no destino declarado pelo -C (a gramática da casa)
+_D="."
+while [ "$#" -gt 0 ]; do
+    if [ "$1" = "-C" ]; then shift; _D="$1"; fi
+    shift
+done
+mkdir -p "$_D/pasta_travada" 2>/dev/null || true
+printf 'teste\n' >"$_D/pasta_travada/arquivo.txt"
+chmod 000 "$_D/pasta_travada/arquivo.txt"
+chmod 600 "$_D/pasta_travada"
+exit 0
+XG3
+chmod 755 "$G3/bin/bsdtar"
+# o xarchiver de mentira que RECUSA e GRAVA (a prova de que o motor de
+# era NEM ACORDA: o bsdtar primário veste primeiro)
+cat >"$G3/bin/xarchiver" <<'XG3X'
+#!/bin/sh
+printf '%s\n' "$0 $*" >>"$(dirname "$0")/../xarchiver.log"
+exit 5
+XG3X
+chmod 755 "$G3/bin/xarchiver"
+cat >"$G3/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'G3STUB'
+#!/bin/sh
+echo "tap real: NAO ERA PRA MIM (o bsdtar primario veste primeiro)" >&2
+exit 9
+G3STUB
+chmod 755 "$G3/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+printf 'PK-fake\n' >"$G3/chao-da-bancada/teste0600.zip"
+chmod 644 "$G3/chao-da-bancada/teste0600.zip"
+( cd "$G3/chao-da-bancada" \
+    && env PATH="$G3/bin:$PATH" ELITE_SYSROOT="$G3" HOME="$G3/home" \
+        sh "$REPO/$TAP" extract-here "teste0600.zip" )
+rc=$?
+[ "$rc" = 0 ] \
+    && t_ok "tap G3: o 2-args veste pelo BSDTAR PRIMÁRIO (o xarchiver de era nem acorda — o motor do pacman extrai sem GUI nenhuma)" \
+    || t_fail "tap G3: o 2-args pelo bsdtar" "esperado 0, veio $rc"
+# a GRAMÁTICA do primário: --no-same-permissions + -xf + -C $PWD (a
+# forma curta veste o destino DIRETÓRIO CORRENTE)
+if grep -q -- '--no-same-permissions' "$G3/bsdtar.log" 2>/dev/null \
+   && grep -q -- ' -xf ' "$G3/bsdtar.log" 2>/dev/null \
+   && grep -qF -- "-C $G3/chao-da-bancada" "$G3/bsdtar.log" 2>/dev/null; then
+    t_ok "tap G3: a gramática do bsdtar primário casa (--no-same-permissions -xf -C <diretório corrente> — o modo hostil NÃO viaja)"
+else
+    t_fail "tap G3: a gramática do primário" "$(head -2 "$G3/bsdtar.log" 2>/dev/null)"
+fi
+# o MOTOR DE ERA nem acordou (o log do xarchiver fica VAZIO — primário de verdade)
+[ ! -s "$G3/xarchiver.log" ] \
+    && t_ok "tap G3: o xarchiver de era NEM ACORDOU (o log dele fica vazio — o bsdtar é o primário de verdade)" \
+    || t_fail "tap G3: o motor de era acordou" "$(head -2 "$G3/xarchiver.log" 2>/dev/null)"
+# o NASCIDO foi curado (o motor de mentira planta o hostil 600/000 e a
+# cura u+rwX do wrapper veste por CIMA — o cinto de sempre)
+_mode_pasta="$(stat -c %a "$G3/chao-da-bancada/pasta_travada" 2>/dev/null || echo '?')"
+_mode_arq="$(stat -c %a "$G3/chao-da-bancada/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
+if [ "$_mode_pasta" = 700 ] && [ "$_mode_arq" = 600 ]; then
+    t_ok "tap G3: o que nasceu é LEGÍVEL (600/000 → 700/600 — a cura u+rwX é o cinto por cima do motor)"
+else
+    t_fail "tap G3: a cura do que nasceu" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
+fi
+unset G3 _mode_pasta _mode_arq rc
+
+# ═══ G4 · v164 — O 3-ARGS PELO BSDTAR PRIMÁRIO NO DESTINO DECLARADO ═══
+G4="$SIM/g4-bsdtar-3args"
+mkdir -p "$G4/usr/lib/xfce4/thunar-archive-plugin" "$G4/home" "$G4/bin" "$G4/destino-thunar"
+cat >"$G4/bin/bsdtar" <<'XG4'
+#!/bin/sh
+printf '%s\n' "$0 $*" >>"$(dirname "$0")/../bsdtar.log"
+_D="."
+while [ "$#" -gt 0 ]; do
+    if [ "$1" = "-C" ]; then shift; _D="$1"; fi
+    shift
+done
+mkdir -p "$_D/pasta_travada" 2>/dev/null || true
+printf 'teste\n' >"$_D/pasta_travada/arquivo.txt"
+chmod 000 "$_D/pasta_travada/arquivo.txt"
+chmod 600 "$_D/pasta_travada"
+exit 0
+XG4
+chmod 755 "$G4/bin/bsdtar"
+cat >"$G4/bin/xarchiver" <<'XG4X'
+#!/bin/sh
+printf '%s\n' "$0 $*" >>"$(dirname "$0")/../xarchiver.log"
+exit 5
+XG4X
+chmod 755 "$G4/bin/xarchiver"
+cat >"$G4/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap" <<'G4STUB'
+#!/bin/sh
+echo "tap real: NAO ERA PRA MIM (o bsdtar primario veste primeiro)" >&2
+exit 9
+G4STUB
+chmod 755 "$G4/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+printf 'PK-fake\n' >"$G4/pacote.zip"
+chmod 644 "$G4/pacote.zip"
+env PATH="$G4/bin:$PATH" ELITE_SYSROOT="$G4" HOME="$G4/home" \
+    sh "$REPO/$TAP" extract-here "$G4/destino-thunar" "$G4/pacote.zip"
+rc=$?
+[ "$rc" = 0 ] \
+    && t_ok "tap G4: o 3-args veste pelo BSDTAR PRIMÁRIO no destino declarado (zero subshell, zero GUI)" \
+    || t_fail "tap G4: o 3-args pelo bsdtar" "esperado 0, veio $rc"
+if grep -qF -- "-C $G4/destino-thunar" "$G4/bsdtar.log" 2>/dev/null \
+   && grep -q -- '--no-same-permissions' "$G4/bsdtar.log" 2>/dev/null; then
+    t_ok "tap G4: o -C casa o DESTINO DECLARADO (a gramática do plugin vira a do bsdtar)"
+else
+    t_fail "tap G4: a gramática do destino" "$(head -2 "$G4/bsdtar.log" 2>/dev/null)"
+fi
+[ ! -s "$G4/xarchiver.log" ] \
+    && t_ok "tap G4: o motor de era NEM ACORDOU idem (o log vazio é a prova da ordem)" \
+    || t_fail "tap G4: o motor de era acordou" "$(head -2 "$G4/xarchiver.log" 2>/dev/null)"
+_mode_pasta="$(stat -c %a "$G4/destino-thunar/pasta_travada" 2>/dev/null || echo '?')"
+_mode_arq="$(stat -c %a "$G4/destino-thunar/pasta_travada/arquivo.txt" 2>/dev/null || echo '?')"
+if [ "$_mode_pasta" = 700 ] && [ "$_mode_arq" = 600 ]; then
+    t_ok "tap G4: o destino declarado curado (600/000 → 700/600 — o ícone X morre na porta do bsdtar)"
+else
+    t_fail "tap G4: a cura do destino" "pasta=$_mode_pasta arquivo=$_mode_arq (esperado 700/600)"
+fi
+unset G4 _mode_pasta _mode_arq rc
+
 # ═══ E · O COMPRIMIR DETERMINÍSTICO (a ressurreição sem zenity) ═══
 E="$SIM/e-compress"; mkdir -p "$E/bin" "$E/home" "$E/pasta"
 for _xe in xarchiver notify-send; do

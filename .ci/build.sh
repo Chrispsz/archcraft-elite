@@ -873,6 +873,10 @@ cp -p /work/elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules \
       /tmp/elite-src/elite-system/files/etc/udev/rules.d/60-elite-hardware-uaccess.rules
 cp -p /work/elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/udev/60-elite-hardware-uaccess.rules
+cp -p /work/elite/airootfs/etc/udev/rules.d/61-elite-radio.rules \
+      /tmp/elite-src/elite-system/files/etc/udev/rules.d/61-elite-radio.rules
+cp -p /work/elite/airootfs/etc/udev/rules.d/61-elite-radio.rules \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/udev/61-elite-radio.rules
 cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
       /tmp/elite-src/elite-system/files/etc/bluetooth/input.conf
 cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
