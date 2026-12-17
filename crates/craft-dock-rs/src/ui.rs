@@ -2506,13 +2506,10 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
     // foco + unset_minimized + troca de viewport no compositor)
     {
         let s = st.borrow();
-        let em_outras: Vec<u64> = match act {
-            Act::App { cands, name, .. } => sock::windows_of_key(&s.snap, cands, name, false),
-            Act::Raw { key, .. } => sock::raw_windows(&s.snap, key, false),
-        }
-        .into_iter()
-        .filter(|id| s.snap.windows.get(id).map(|w| w.on_current_workspace == Some(false)).unwrap_or(false))
-        .collect();
+        // v164 — a régua estrita da TABELA AUTORITATIVA (mesa CONHECIDA
+        // ≠ a corrente): o item é a porta EXPLÍCITA do viewport switch —
+        // o menu não promete o que a tabela não sabe (None fica fora)
+        let em_outras: Vec<u64> = janelas_fora_da_mesa(&s, act);
         if let Some(alvo) = em_outras.last().copied() {
             card.append(&linha_de_menu("Focar janela em outra mesa", {
                 let st = st.clone();

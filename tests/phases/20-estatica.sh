@@ -3386,6 +3386,7 @@ file_has "dock v164: a régua estrita da mesa é a TABELA AUTORITATIVA (mesa_da_
 file_has "dock v164: o janela_da_mesa veste a régua estrita (win.desk == active_desk; None é INVISÍVEL — a presumida de era morreu com o sequestro do dump-v163 §3)" "crates/craft-dock-rs/src/ui.rs" 'sock::mesa_da_janela(w.desk, s.mesa)'
 file_hasnt "dock v164: a presença heurística de era (presenca_na_mesa) não volta" "crates/craft-dock-rs/src/sock.rs" 'pub fn presenca_na_mesa'
 file_hasnt "dock v164: o campo de presença do protocolo saiu da WindowEntry da dock (a tabela autoritativa é a única voz)" "crates/craft-dock-rs/src/sock.rs" 'pub on_current_workspace'
+file_hasnt "dock v164-b: o campo morto NEM VOLTA como leitura na ui (o uso de w.on_current_workspace é ERRO DE BUILD na gui — a lição do Canal testing a03cf44: o --no-default-features local não vê a gui, o contrato estático vela)" "crates/craft-dock-rs/src/ui.rs" 'w.on_current_workspace'
 file_hasnt "dock F11: o janela_da_mesa de era (só o desk) não volta" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk)'
 file_has "dock F28: o clique em app de outra mesa LANÇA nova instância na mesa atual (o foco do dono não é sequestrado — a diretriz da missão 1.0-148)" "crates/craft-dock-rs/src/ui.rs" 'nova instância NA mesa atual'
 file_has "dock F28: o menu do direito ganha a porta EXPLÍCITA do foco em outra mesa" "crates/craft-dock-rs/src/ui.rs" 'Focar janela em outra mesa'
