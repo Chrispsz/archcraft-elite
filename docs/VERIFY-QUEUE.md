@@ -16,27 +16,29 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
-### v164 — as mesas reais na dock, o controle na porta e o boot sub-1.4s de verdade
+### v165 — o clique que focaliza, o clipboard por evento, o bluetooth empacotado e o GRUB que nunca fica sem tema
 
-**Commits:** `fcda05f` (tabela autoritativa + isolamento estrito + flock +
-clipboard -auth) · `9e9b421` (uaccess + BlueZ + Agent1 + Flatpak) · `e1c4702`
-(GRUB do cache + craft-update síncrono + tap bsdtar + rádio fora da fila +
-aspas WirePlumber) · Commit 4 (esta fila) · Commit 5 (release bump 164).
+**Commits:** `c9699a3` (dock/mesas/daemon + autostart-mestre empacotado) ·
+`501a7c6` (clipboard Wayland orientado a evento) · `970c1ee` (bluetooth/udev
+empacotado + Trusted + blueman de uma voz) · `3bd075c` (iwd sem contradição +
+worker stderr real + debloat LC_ALL=C + vkcube + GRUB auto-curativo) ·
+`86df9ab` (UPower pela porta do D-Bus + wireplumber do dono + cinto GDK na
+dock + carimbo 165).
 
-**Juiz:** `dump-profundo-v164.txt` (o roteiro de sempre: mesas/dock,
-clipboard, controles + udev ACL, GRUB, loja, xarchiver.tap, boot, journal).
+**Juiz:** `dump-unificado-v164.txt` (o roteiro de sempre: mesas/dock,
+clipboard, controles + udev ACL, GRUB, boot, journal).
 
 | # | Entrega | Commit | Critério objetivo no dump |
 |---|---------|--------|---------------------------|
-| 1 | **A dock da mesa certa** (tabela autoritativa Toplevel→Mesa + isolamento estrito `win.desk == active_desk` + cinto `janela-desk`) | `fcda05f` | §3: Super+S move a janela e a TAG dela (a dock de outra mesa NÃO a acende); o clique no pin sem janela na mesa atual LANÇA nova instância (nunca o activate que puxa o viewport de volta); a janela MINIMIZADA na mesa corrente restaura pelo toggle; zero meia-luz `.outra-mesa` |
-| 2 | **UMA pílula em qualquer reexec** (flock da própria dock em `dock-instance.lock`) | `fcda05f` | §3: durante o craft-update/reexec, `pgrep -x craft-dock-rs` conta **1** processo e UMA janela layer-shell na tela; o dock.log narra a irmã encerrada quando ela existir |
-| 3 | **O controle Bluetooth na porta** (uaccess udev + UserspaceHID/ClassicBondedOnly + Agent1 NoInputNoOutput + Flatpak --device=all) | `9e9b421` | §6: `getfacl /dev/input/js0` com `user:<dono>:rw-`; os `/dev/hidraw*` do 8BitDo com ACL do dono; o controle CONECTA e o `/dev/input/js*` nasce na mesma sessão; ZERO `Rejected connection from !bonded device` e ZERO `Authentication attempt without agent` no journal |
-| 4 | **O clipboard X11 sem hang** (`-auth` do cmdline do Xwayland + stdio nulo na escrita) | `fcda05f` | §4: Teste A (`wl-copy → xclip`) com esperado == obtido DENTRO da janela de 0.5s; o Teste B idem; zero FALHA_OU_TIMEOUT |
-| 5 | **O tema GRUB ORIGINAL de volta** (bsdtar do cache + worker da fronteira) | `e1c4702` | §2: `/boot/grub/themes/archcraft/theme.txt` PRESENTE; `elite-grub-theme --check` com o original vivo; `GRUB_THEME` apontando o theme.txt do /boot |
-| 6 | **O craft-update síncrono** (a fila pós-transação conclui ANTES do reboot) | `e1c4702` | §1/§7: `pacman -Q yay reflector rate-mirrors` → NADA; `pacman -Q cachyos-mirrorlist` PRESENTE (a fila vestiu antes do reboot — o contador da dose fecha sem mortos no meio) |
-| 7 | **O xarchiver.tap dono das duas gramáticas pelo bsdtar** | `e1c4702` | §5: 2-args extrai NO diretório corrente com a cura (700/600 e o arquivo interno EXISTE); 3-args idem no destino declarado |
-| 8 | **O boot sub-1.4s e o journal calado de vez** (iwd fora da fila + aspas SPA-JSON do WirePlumber 0.5) | `e1c4702` | §8: `systemd-analyze` com graphical.target **< 1.40s** e o `iwd.service` FORA do caminho crítico (o rádio é evento do udev); ZERO `Failed to get percentage from UPower` no journal do desktop |
-| 9 | **A CI mensal dedicada** (iso-monthly.yml) | v163 Commit 4 | A run do dia 1 dispara sozinha com a porteira verde ANTES do build; a prerelease `iso-mensal-AAAA-MM` publica com o selo sha256 e retenção de 2 |
+| 1 | **O clique esquerdo focaliza/alterna** (todas as janelas abertas do app; nova instância só por meio/Shift+clique/menu) | `c9699a3` | §2: com janela viva do app em QUALQUER mesa, o clique esquerdo FOCALIZA/restaura (nunca abre a 2ª instância); a janela minimizada restaura pelo toggle; zero item "Focar janela em outra mesa" |
+| 2 | **A mesa sem corrida dupla** (o `Execute elite-daemon desk` fora dos binds de troca) | `c9699a3` | §1: ZERO clientes novos `elite-daemon-desk` no bars.log durante W-1..4/brackets/scroll; o `grep 'elite-daemon desk' ~/.config/labwc/rc.xml` do rig vivo vem VAZIO (a migração `v165_mesa_protocolo` vestiu) |
+| 3 | **O clipboard por evento** (a sonda xclip morta inteira) | `501a7c6` | §5: ZERO linhas de sonda xclip (200ms/1s) no bars.log e no journal; `wl-copy` seguido de `wl-paste` devolve o texto; o journal NÃO carrega `Error: target TARGETS not available`; `pgrep -f 'wl-paste.*--watch'` conta 1 no login e 0 após o logout |
+| 4 | **O Bluetooth na porta de verdade** (uaccess/vendor + IdleTimeout=0 + Trusted + autosuspend morto) | `970c1ee` | §6: o HB200 e o 8BitDo reconectam SEM nova autorização (`Trusted: yes` no `bluetoothctl info`); ZERO `Rejected connection from !bonded`; o journal NÃO carrega `Failed to suspend device, error -110` nem `command 0x0405 tx timeout`; uma única instância do blueman-tray (zero crash-loop) e zero `Only X11 platform is supported` |
+| 5 | **O iwd sem contradição** (fora do enable incondicional do E200) | `3bd075c` | §4: após a dose completa, `/etc/systemd/system/multi-user.target.wants/iwd.service` NÃO existe; `systemd-analyze` mantém graphical.target < 1.40s; o Wi-Fi religa no boot pelo puxão do udev (regra 61-elite-radio) |
+| 6 | **O worker honesto** (stderr real do pacman + fila sem o pacote inexistente) | `3bd075c` | §3: a dose NÃO tenta `game-devices-udev`; o `cachyos-mirrorlist 27-1` instala (ou o papel nomeia o stderr REAL da recusa); o debloat não reclama de `qt5-virtualkeyboard`/`rate-mirrors` (Required By lido em LC_ALL=C); `pacman -Q vkcube` — N/A (o bin segue no vulkan-tools) e os lançadores `vkcube*.desktop` ficam fora do menu |
+| 7 | **O GRUB que nunca fica sem tema** (auto-reinstalação + fallback embutido) | `3bd075c` | §2: `/boot/grub/themes/archcraft/theme.txt` PRESENTE após a dose (o worker `elite-grub-restaura` reinstalou FORA do db.lck); sem cache/rede, o fallback `grub-fallback/theme.txt` veste (fundo sólido, `.pf2` 24/32) — o boot JAMAIS fica sem tema |
+| 8 | **O UPower sem aviso** (ativação D-Bus no ExecStartPre) | `86df9ab` | §7: ZERO `Failed to get percentage from UPower` no journal da sessão; `systemctl status upower.service` segue WITHOUT a fila do boot (a ativação é sob demanda na porta da sessão); o drop-in `/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf` presente e o fantasma `51-elite-desktop.conf` AUSENTE |
+| 9 | **O wireplumber do dono** (propriedade do `~/.config/wireplumber`) | `86df9ab` | §7: `stat -c '%u:%g' ~/.config/wireplumber` devolve o uid:gid do usuário (nunca `0:0`); o heal de sessão loga `wireplumber: ... devolvido ao dono` quando corrige |
 
 ---
 
