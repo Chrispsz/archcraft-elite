@@ -4623,7 +4623,7 @@ pkgver=1.0
 #      primário, o rádio fora da fila do multi-user (evento do udev) e
 #      as aspas SPA-JSON do WirePlumber 0.5 — 163→164 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=164
+pkgrel=165
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

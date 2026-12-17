@@ -427,6 +427,59 @@ fn registra_estado(st: &Rc<RefCell<State>>) {
     ESTADO_UI.with(|caixa| *caixa.borrow_mut() = Some(st.clone()));
 }
 
+/// v165 — O CINTO CONTRA O SPAM DO GLIB/GDK NA DOCK (a evidência do
+///      dump-unificado-v164 §1/§8: o `Gdk-WARNING **:
+///      gdk_frame_timings_throttling_hint: runtime check failed
+///      (self->result != GDK_FRAME_PREPARING)` nascia no papel do rig
+///      (craft-dock-rs:1072) — a perícia: a dock NÃO consulta frame
+///      timings NENHUM (zero gdk_frame_clock/frame_timings no código);
+///      o aviso nasce DENTRO do GTK (gdkframetimings.c:443 — o frame
+///      clock da janela layer-shell consultado pelo próprio GDK no
+///      caminho do configure/map enquanto o frame ainda está em
+///      preparação). Sem API da casa no caminho, a cura honesta é o
+///      MESMO cinto da barra (craft-bar-rs cala_o_gdk): a PRIMEIRA voz
+///      segue ao papel da casa (o diagnóstico vive — nada é escondido),
+///      as REPETIÇÕES são comidas. As duas portas da glib vestem.
+fn cala_o_gdk() {
+    use std::collections::HashSet;
+    use std::sync::Mutex;
+    static JA_FALOU: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+    fn primeira(chave: &str) -> bool {
+        let mut g = JA_FALOU.lock().unwrap_or_else(|e| e.into_inner());
+        g.get_or_insert_with(HashSet::new).insert(chave.to_string())
+    }
+    // (a) o escritor ESTRUTURADO da glib (GDK4 moderno — os campos
+    // MESSAGE/GLIB_DOMAIN): a 1ª voz segue pro writer de sempre
+    glib::log_set_writer_func(move |level, fields| {
+        let msg = fields
+            .iter()
+            .find(|f| f.key() == "MESSAGE")
+            .and_then(|f| f.value_str())
+            .unwrap_or("");
+        let dom = fields
+            .iter()
+            .find(|f| f.key() == "GLIB_DOMAIN")
+            .and_then(|f| f.value_str())
+            .unwrap_or("");
+        if primeira(&format!("{dom}:{msg}")) {
+            glib::log_writer_default(level, fields)
+        } else {
+            glib::LogWriterOutput::Handled
+        }
+    });
+    // (b) o handler LEGADO (a mensagem sem campos — o Gdk-WARNING do
+    // dump vive AQUI): a 1ª voz veste o papel PRÓPRIO da dock, a
+    // repetição é silêncio
+    glib::log_set_default_handler(move |domain, level, msg| {
+        let dom = domain.unwrap_or("");
+        if primeira(&format!("{dom}:{msg}")) {
+            crate::log(&format!(
+                "glib: [{dom}] {level:?}: {msg} (as repetições desta são caladas — o spam do frame clock morre, v165)"
+            ));
+        }
+    });
+}
+
 pub fn run() -> i32 {
     // F27 (1.0-147) — O PÂNICO DEIXA DE MORRER CALADO (a evidência do
     // core 20:15:33 do dossiê-v2: SIGABRT com COREFILE present e ZERO
@@ -442,6 +495,7 @@ pub fn run() -> i32 {
         ));
         anterior(info);
     }));
+    cala_o_gdk();
     arma_rt();
     let app = gtk::Application::new(Some("elite.craft.Dock"), Default::default());
     app.connect_activate(build);

@@ -256,6 +256,19 @@ while IFS= read -r _dsk; do
             case "$_nome" in "$_pkg"*) _alvo_ok=1; break ;; esac
         done <<<"$_pkgs_reais"
     fi
+    # v165 — O PACOTE-PAI DE DEPENDÊNCIA: o vkcube/vkcubepp sombreia os
+    # lançadores do vulkan-tools, pacote que NÃO mora na packages.add —
+    # chega pela ÁRVORE DE DEPENDÊNCIA do lact e é nomeado na colheita da
+    # dose (o post-transaction o cita); o pai nomeado no script da dose é
+    # alvo VIVO (a mesma escola do _ofan: o nome do pai acorda o filho)
+    if [ "$_alvo_ok" = 0 ]; then
+        case "$_nome" in
+            vkcube|vkcubepp)
+                grep -qF 'vulkan-tools' "$REPO/elite/airootfs/usr/local/bin/elite-post-transaction" 2>/dev/null \
+                    && _alvo_ok=1
+                ;;
+        esac
+    fi
     [ "$_alvo_ok" = 1 ] || _orfaos_sombra="$_orfaos_sombra $_nome"
 done < <(git ls-files "$_APPS_DIR/*.desktop" "$_SKEL_APPS_DIR/*.desktop")
 if [ -z "$_orfaos_sombra" ]; then

@@ -750,6 +750,22 @@ cura_fetch
     fi
 }
 
+# ── v165 — O WIREPLUMBER DO DONO (a evidência do dump-unificado-v164
+#      §7: o ~/.config/wireplumber/ do rig nascia root:root — o mkdir
+#      de era sem chown do pai — e o WirePlumber da sessão falhava ao
+#      reler o conf de roteamento de áudio do dono) ────────────────────
+{
+    _wp_dir="$HOME_ALVO/.config/wireplumber"
+    if [ -d "$_wp_dir" ] && [ "$(stat -c '%u:%g' "$_wp_dir" 2>/dev/null)" != "$DONO" ]; then
+        if chown -R "$DONO" "$_wp_dir" 2>/dev/null; then
+            printf 'wireplumber: %s devolvido ao dono (%s — o root:root de era morre; v165)\n' "$_wp_dir" "$DONO"
+        else
+            printf 'wireplumber: %s segue com dono errado (chown falhou — a dose tenta de novo)\n' "$_wp_dir"
+        fi
+    fi
+    unset _wp_dir
+}
+
 # a contagem de daemons no papel (o flock é a lei; a contagem alta = o
 # autostart ainda dispara demais — o papel denuncia)
 _da_n="$(pgrep -u "$UID_ALVO" -x elite-daemon 2>/dev/null | wc -l | tr -d ' ')"

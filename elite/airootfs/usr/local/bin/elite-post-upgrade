@@ -6006,8 +6006,14 @@ for _hdir in /home/*; do
     #          lança com -c/-s nos arquivos do $HOME).
     _agid="$(getent passwd "$_auid" 2>/dev/null | cut -d: -f4)"
     [ -n "$_agid" ] || _agid="$_auid"
+    # v165 — dump-unificado-v164 §7: o ~/.config/wireplumber do rig
+    #      nascia root:root (o cp de era com mkdir sem chown do pai —
+    #      o chown do F35 vestia só o ARQUIVO entregue e o diretório
+    #      pai seguía de raiz) e o WirePlumber do dono falhava ao
+    #      reler o conf na sessão. A lista ganha o diretório do áudio.
     for _adir in "$_hdir/.cache/elite" "$_hdir/.config/labwc" \
-                 "$_hdir/.config/swaync" "$_hdir/.config/elite"; do
+                 "$_hdir/.config/swaync" "$_hdir/.config/elite" \
+                 "$_hdir/.config/wireplumber"; do
         if [ -d "$_adir" ]; then
             chown -R "$_auid:$_agid" "$_adir" 2>/dev/null \
                 && tlog "zero-touch $_auid: $_adir devolvido ao dono ($_auid:$_agid — o chown de raiz de era não atravessa o boot)"

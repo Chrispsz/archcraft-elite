@@ -32,7 +32,7 @@ name = "craft-portal-chooser"
 # carimbo da frente: o gravador é optdepends (os botões nascem só com o
 # bin no PATH) e o craft-pick vira wrapper sobre o --dmenu.
 # (F33 · 1.0-153: o seletor nativo do portal.)
-version = "1.0.164"
+version = "1.0.165"
 edition = "2021"
 description = "ELITE · o seletor nativo do portal de tela (chooser_type=default do xdg-desktop-portal-wlr) com gravação integrada (gpu-screen-recorder)"
 license = "GPL-3.0"

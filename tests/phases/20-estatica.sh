@@ -521,11 +521,18 @@ file_has "boot v163: os carimbos /etc/.updated + /var/.updated no worker (o Cond
 file_has "boot v163: o drop-in do iwd LIMPA a ordem Before= de fábrica (o rádio acorda PARALELO ao boot — a rede é EVENTO, E132)" "$AIROOTFS/etc/systemd/system/iwd.service.d/50-elite-boot.conf" 'Before='
 file_has "boot v163: o drop-in do iwd limpa o After= também (o serviço só perde o lugar na FILA, nunca o chão)" "$AIROOTFS/etc/systemd/system/iwd.service.d/50-elite-boot.conf" 'After='
 file_has "boot v163: o drop-in do regdomain idem (o par do cachyos-settings sai da frente do rádio)" "$AIROOTFS/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf" 'Before='
-# v163 — O AVISO DO UPower CALA NO DESKTOP ('Failed to get percentage
-# from UPower' a cada sessão da bancada sem bateria — o monitor bluez
-# pergunta o percentual ao upowerd e o desktop não tem bateria NENHUMA)
-file_exists "boot v163: o conf do WirePlumber do desktop existe (o silêncio da máquina sem bateria)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf"
-file_has "boot v164: a chave com ASPAS do SPA-JSON do WirePlumber 0.5 (a evidência do dump-v163 §8: o warning seguia no journal porque o conf sem aspas era DESCARTADO no parse)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf" '"bluez5.enable-upower" = false'
+# v165 — O AVISO DO UPower CALA NA PORTA CERTA (a evidência do
+# dump-unificado-v164 §7: a chave 'bluez5.enable-upower' NÃO EXISTE no
+# WirePlumber 0.5.21 nem no PipeWire 1.6.12 — o gatilho é o
+# upower_register INCONDICIONAL do backend-native; o conf fantasma de
+# v163/v164 MORRE e a cura é a ATIVAÇÃO D-Bus sob demanda no ExecStartPre)
+file_exists "boot v165: o drop-in do wireplumber.service com a ativação do UPower existe (o nome no bus ANTES do ExecStart)" "$AIROOTFS/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf"
+file_has "boot v165: o ExecStartPre ativa o upowerd pelo D-Bus (a chamada de MÉTODO no nome bem-conhecido — o backend-native veste sem NameHasNoOwner)" "$AIROOTFS/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf" 'busctl --system call org.freedesktop.UPower'
+file_has "boot v165: o colo do '|| true' (sem busctl/UPower o áudio segue)" "$AIROOTFS/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf" '|| true'
+file_absent "boot v165: o conf FANTASMA de v163/v164 MORREU (a chave inexistente no /etc)" "$AIROOTFS/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf"
+file_absent "boot v165: o conf FANTASMA de v163/v164 MORREU (o mestre do reconcile idem)" "$AIROOTFS/usr/local/share/elite/wireplumber/51-elite-desktop.conf"
+file_has "boot v165: o zero-touch devolve o ~/.config/wireplumber ao dono (o root:root de era morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"$_hdir/.config/wireplumber"'
+file_has "boot v165: o heal de sessão reconcilia o dono do wireplumber (chown -R pelo DONO do home)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'chown -R "$DONO" "$_wp_dir"'
 file_has "boot v163: o reconcile de chassi do WirePlumber na dose (BAT* = o conf SAI — o percentual do fone é lei no portátil)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '51-elite-desktop.conf'
 # ── v164 — O GRUB DO CACHE, O CRAFT-UPDATE SÍNCRONO, O BSDTAR DO TAP E O RÁDIO ──
 file_has "grub v164: a restauração VESTE DO CACHE pelo bsdtar (a evidência do dump-v163 §2: o pacman -S de v163 corria DENTRO do hook com o db.lck seguro — o tema seguia ausente em toda dose)" "elite/airootfs/usr/local/bin/elite-grub-theme" 'bsdtar -xpf'
