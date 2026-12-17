@@ -311,6 +311,10 @@ struct State {
     /// 2.0 — o handle do bus (o Arc do cliente vivo — os pedidos dos
     /// cliques: PlayPause/Next/Focus/mesa/jogo)
     bus_cli: Rc<RefCell<Option<std::sync::Arc<elite_core::bus::BusClient>>>>,
+    /// v165 — o fio do bus está MORTO agora? (o belt de 5s lê o vivo()
+    /// do BusClient e veste o estado morto UMA vez — o congelado de era
+    /// nunca mais passa por vivo; a reconexão repõe o quadro inteiro)
+    fio_morto: bool,
     /// 1.0-109 §2.1 — O CARD DO CALENDÁRIO VESTE A CAMADA (a janela
     /// Overlay — SEMPRE acima da gaveta top do craft-apps; o popover
     /// de era era FILHO da superfície top da barra e a gaveta o cobria
@@ -655,6 +659,7 @@ fn build(app: &gtk::Application) {
         rede_ip: None,
         media_titulo: None,
         bus_cli: Rc::new(RefCell::new(None)),
+        fio_morto: false,
         menu_cal: craft_tools::MenuCamada::novo("craft-calendario"),
         menu_power: craft_tools::MenuCamada::novo("craft-sessao"),
         perfil_energia: elite_core::PowerProfile::Balanced,
@@ -1666,7 +1671,7 @@ fn build(app: &gtk::Application) {
     // botões/menubuttons já nasceram): nenhum tema externo veste
     // contorno/seleção aqui nunca mais.
     apaga_foco_da_barra(corpo.upcast_ref());
-    window.show();
+    window.set_visible(true);
 
     log(&format!(
         "craft-bar-rs {VERSION} no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · \
@@ -1692,6 +1697,40 @@ fn build(app: &gtk::Application) {
     // timeout por minuto, não um por segundo — o label só muda na
     // virada; a faixa dorme o minuto inteiro)
     agenda_relogio(&st);
+    // v165 — O BELT DE 5s DA VIDA DO FIO (a evidência do
+    // dump-unificado-v164 §2: o daemon morto deixava a barra com o
+    // ÚLTIMO quadro CONGELADO — o canal da UI nunca fecha porque a
+    // thread leitora reconecta para sempre, e a barra nunca ficava
+    // sabendo da queda). O belt lê o `vivo()` do BusClient: fio caído
+    // desce a pílula de mídia e apaga o fio do Bluetooth (o estado
+    // morto é VESTIDO — o congelado de era nunca mais passa por vivo);
+    // a reconexão traz o quadro de boas-vindas na hora (o daemon
+    // responde o Hello com o snapshot inteiro — mídia, bluetooth,
+    // áudio e rede repõem tudo)
+    {
+        let st = st.clone();
+        glib::timeout_add_seconds_local(5, move || {
+            let (morto, ja_morto) = {
+                let s = st.borrow();
+                let cli = s.bus_cli.borrow();
+                let morto = cli.as_ref().is_some_and(|c| !c.vivo());
+                (morto, s.fio_morto)
+            };
+            if morto && !ja_morto {
+                {
+                    let mut s = st.borrow_mut();
+                    s.fio_morto = true;
+                }
+                log("o fio do bus CAIU — mídia e bluetooth descem até o daemon voltar (a reconexão repõe o quadro na hora)");
+                entrega(Msg::Media(elite_core::MediaState::default()));
+                entrega(Msg::Bt(None, None));
+            } else if !morto && ja_morto {
+                st.borrow_mut().fio_morto = false;
+            }
+            glib::ControlFlow::Continue
+        });
+    }
+
     // o BELT de 30s da bateria VIVA e do brilho (o /sys é barato — sem
     // fork na casa; os punhos diretos vestem os widgets SEM navegar os
     // filhos por índice — a navegação de era só sabia de Image+Label e

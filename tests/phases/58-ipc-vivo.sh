@@ -86,28 +86,27 @@ file_has "reexec: o CLOEXEC do fd da trava LIMPO antes do exec (o fcntl herda o 
 file_hasnt "upgrade: o scriptlet post_upgrade NÃO roda pacman de MÚLTIPLOS ALVOS (a corrida do db.lck morreu — v161: o modo pacotes é o worker da fronteira com UM alvo fixo, o yay de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm $_deb'
 file_has "upgrade v161: o modo pacotes veste o WORKER DA FRONTEIRA (o pacman da pilha da Loja corre FORA do processo ALPM — nunca dentro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'exec /usr/local/bin/elite-post-upgrade pacotes --agora'
 file_has "upgrade: o debloat mora no hook PostTransaction FORA do processo ALPM (1.0-120 F1: o worker systemd-run espera o db.lck sumir e veste a invocação única — o dump-119 provou o lock preso na mão do pai)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Rns'
-# 1.0-110 T6 — o rc.xml VIVO é MIGRADO (o sync ausente-only nunca entrega
-# o Execute do elite-daemon desk aos rigs de antes da 1.0-100):
-file_has "upgrade: o rc.xml VIVO ganha o Execute do desk (a migração com backup)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-desk'
-file_has "upgrade: o GoToDesktop left/right veste o Execute (o scroll do desktop volta a ser visto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite-daemon desk left'
+# v165 — o fóssil T6 de 1.0-110 MORREU (a inserção do cinto desk é o
+# MESMO cinto que o v165_mesa_protocolo ARRANCA da dose; o daemon de hoje
+# aprende a mesa pelo state.active do ext_workspace_manager_v1):
+file_hasnt "upgrade v165: o fóssil T6 de 1.0-110 morreu (a inserção do Execute desk não volta)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-desk'
 
-# ── 5. Dock por mesa + filtro do portal (o espelho do Alt+Tab) ──────────
-file_has "dock: a janela conta SÓ se mora na mesa CORRENTE (janela_da_mesa)" "crates/craft-dock-rs/src/ui.rs" 'fn janela_da_mesa'
-file_has "dock: as janelas do alvo são filtradas pela mesa (windows_of_state)" "crates/craft-dock-rs/src/ui.rs" '.filter(|id| janela_da_mesa(s, *id))'
+# ── 5. Dock do app aberto (a régua v165: nenhum filtro de mesa) ─────────
+file_hasnt "dock v165: a janela_da_mesa de era não volta (o conjunto do clique é o app inteiro)" "crates/craft-dock-rs/src/ui.rs" '.filter(|id| janela_da_mesa(s, *id))'
 file_has "dock: o PORTAL nunca nasce botão (o xdg-desktop-portal-gtk não pisca)" "crates/craft-dock-rs/src/ui.rs" 'starts_with("xdg-desktop-portal")'
 file_has "dock: 0 janelas na mesa atual lança NOVA instância (sem pular para outra mesa)" "crates/craft-dock-rs/src/ui.rs" 'A PROVA NO CLIQUE É O PUSH'
 file_has "dock: o vigia do papel dos pins (inotify — o tick de 5s é só ceifa/guard)" "crates/craft-dock-rs/src/ui.rs" 'fn arma_vigia_pins'
 file_hasnt "dock: o reload PERIÓDICO dos pins no tick NÃO volta (o vigia veste por evento)" "crates/craft-dock-rs/src/ui.rs" '# o RELOAD PERIÓDICO DOS PINS MORREU COM O VIGIA'
-# v160 · paridade com o Alt+Tab do labwc — O BOTÃO É O ESPELHO DA MESA: os
-# três berços do botão vivo (chaves do app_id, dinâmico de título e o raw)
-# vestem a régua ÚNICA janela_da_mesa — o conjunto visível da dock passa a
-# ser o do Alt+Tab, com o diff-guard como dieta (remonta só na mudança)
-file_has "dock v160: o dinâmico da CHAVE nasce SÓ de janela na mesa corrente (o botão é o espelho da mesa — paridade com o Alt+Tab)" "crates/craft-dock-rs/src/ui.rs" 'O BOTÃO É O ESPELHO'
-file_has "dock v160: o dinâmico de TÍTULO segue a MESMA régua (janela NA mesa corrente)" "crates/craft-dock-rs/src/ui.rs" 'dinâmico de título só para janela NA mesa corrente'
-file_has "dock v160: o RAW também é o espelho da mesa (janela de outra mesa NÃO nasce botão na corrente — a cobertura F10 segue sobre o conjunto TODO)" "crates/craft-dock-rs/src/ui.rs" 'o espelho da mesa: janela de OUTRA mesa não nasce botão'
-file_has "dock v160: os PINS são LANÇADORES e ficam visíveis em TODA mesa (a bolinha .running/.outra-mesa conta a história da mesa corrente)" "crates/craft-dock-rs/src/ui.rs" 'OS PINS SÃO LANÇADORES E'
-file_hasnt "dock v160: a diretriz E194 T3 de era (o botão do app vivo montado em qualquer mesa) NÃO volta — o botão mora na mesa da janela" "crates/craft-dock-rs/src/ui.rs" 'a diretriz: o botão do app vivo fica MONTADO em qualquer mesa'
-file_hasnt "dock v160: o 'sem filtro de mesa' de era NÃO volta ao botão (a régua é a MESMA do clique e da bolinha)" "crates/craft-dock-rs/src/ui.rs" 'sem filtro de mesa no botão'
+# v165 · O BOTÃO É DO APP ABERTO: os três berços do botão vivo (chaves
+# do app_id, dinâmico de título e o raw) nascem para janela ABERTA em
+# QUALQUER mesa — a MESMA língua do clique e da bolinha (o filtro por
+# mesa de v160/v164 morreu com a evidência do dump-unificado-v164 §2),
+# com o diff-guard como dieta (remonta só na mudança)
+file_has "dock v165: o dinâmico da CHAVE nasce de janela ABERTA em qualquer mesa (o botão é do app — a régua da bancada)" "crates/craft-dock-rs/src/ui.rs" 'O BOTÃO É DO APP ABERTO'
+file_has "dock v165: o dinâmico de TÍTULO segue a MESMA régua (janela aberta em qualquer mesa)" "crates/craft-dock-rs/src/ui.rs" 'dinâmico de título para'
+file_has "dock v165: o RAW também é do app aberto (janela de QUALQUER mesa nasce botão — a cobertura F10 segue sobre o conjunto TODO)" "crates/craft-dock-rs/src/ui.rs" 'o raw também é do app aberto'
+file_has "dock v165: os PINS são LANÇADORES e ficam visíveis em TODA mesa (a bolinha .running conta o app aberto)" "crates/craft-dock-rs/src/ui.rs" 'OS PINS SÃO LANÇADORES E'
+file_hasnt "dock v165: o filtro de mesa no botão NÃO volta (a régua é a MESMA do clique e da bolinha)" "crates/craft-dock-rs/src/ui.rs" 'só nasce para janela NA mesa corrente'
 # e o sock.rs continua julgando o casamento puro (cargo cobre):
 if command -v cargo >/dev/null 2>&1 && pkg-config --exists gtk4 2>/dev/null; then
     if (cd "$CRATES" && cargo test -q -p craft-dock-rs --no-default-features >/dev/null 2>&1); then

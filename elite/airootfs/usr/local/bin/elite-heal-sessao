@@ -402,7 +402,15 @@ cura_autostart() {
     fi
 
     # RAMO 2 — cirúrgico (arquivo personalizado ou mestre indisponível):
-    # os lançadores espúrios SAEM, UM bloco marcado entra no fim
+    # os lançadores espúrios SAEM (COM O IF QUE FICOU VAZIO — a prova do
+    # rig do dump-unificado-v164 §2: a strip de era tirava SÓ a linha do
+    # lançador e o `if command -v elite-daemon; then ... fi` da volta
+    # nascia COM CORPO VAZIO — `if ...; then fi` é ERRO de sintaxe do
+    # POSIX sh, o sh -n da prova reprovava e o backup voltava EM TODA
+    # dose: o 'a cirurgia FALHOU na prova' de sempre) e UM bloco
+    # marcado entra no fim — na GRAMÁTICA v5 de agora (o userd é o
+    # lançamento ATIVO e o solto `elite-daemon session &` é a QUEDA
+    # HONESTA do mundo sem userd, a MESMA do mestre do pacote).
     # BB-F15-03 — o palco nasce de mktemp (nome imprevisível, O_EXCL): o
     # "$_ca_f.novo" previsível de era era um symlink plantável do dono —
     # a raiz escrevia o conteúdo DELE através do link em arquivo alheio
@@ -412,11 +420,43 @@ cura_autostart() {
         return 1
     }
     {
-        grep -vE '^[[:space:]]*(((/usr)?/local)?/bin/)?elite-daemon[[:space:]]+session.*&' "$_ca_f" 2>/dev/null
-        printf '\n# BEGIN ELITE-DAEMON-SESSION (bloco gerenciado pela casa — E146)\nelite-daemon session &\n# END ELITE-DAEMON-SESSION\n'
+        # a strip em DUAS FASES: (1) a linha do lançador sai; (2) o
+        # `if ... then` que ficou de CORPO VAZIO (o `fi` logo atrás,
+        # linhas em branco permitidas) sai JUNTO — em TODAS as
+        # profundidades (o laço recomeça até o papel parar de mudar:
+        # o if dentro de if colapsa de dentro para fora)
+        awk '
+            $0 ~ /^[[:space:]]*(((\/usr)?\/local)?\/bin\/)?elite-daemon[[:space:]]+session.*&/ { next }
+            { L[_n++] = $0 }
+            END {
+                _mudou = 1
+                while (_mudou) {
+                    _mudou = 0
+                    for (_i = 0; _i < _n; _i++) {
+                        if (L[_i] ~ /^[[:space:]]*if[[:space:]].*;[[:space:]]*then[[:space:]]*$/) {
+                            _j = _i + 1
+                            while (_j < _n && L[_j] ~ /^[[:space:]]*$/) _j++
+                            if (_j < _n && L[_j] ~ /^[[:space:]]*fi[[:space:]]*$/) {
+                                _del = 0
+                                for (_k = _i; _k < _n; _k++) {
+                                    if (_k == _i || _k == _j) { _del++; continue }
+                                    L[_k - _del] = L[_k]
+                                }
+                                _n -= 2
+                                _mudou = 1
+                                break
+                            }
+                        }
+                    }
+                }
+                for (_i = 0; _i < _n; _i++) print L[_i]
+            }
+        ' "$_ca_f" 2>/dev/null
+        printf '\n# BEGIN ELITE-DAEMON-SESSION (bloco gerenciado pela casa — E146/F22)\nif command -v systemctl >/dev/null 2>&1 && systemctl --user is-system-running >/dev/null 2>&1; then\n    systemctl --user start craft-bar-rs.service craft-dock-rs.service\n    systemctl --user start elite-daemon.service\nelse\n    elite-daemon session &\nfi\n# END ELITE-DAEMON-SESSION\n'
     } > "$_ca_novo" 2>/dev/null
 
     if [ -s "$_ca_novo" ] && sh_ok "$_ca_novo" \
+       && [ "$(conta_lancadores_userd "$_ca_novo")" -eq 1 ] \
        && [ "$(conta_lancadores "$_ca_novo")" -eq 1 ]; then
         chmod --reference="$_ca_f" "$_ca_novo" 2>/dev/null || chmod 755 "$_ca_novo"
         if mv -f "$_ca_novo" "$_ca_f" 2>/dev/null; then

@@ -230,6 +230,10 @@ fn blend_px(canvas: &mut [u8], slot: u32, x: u32, y: u32, cor: &[u8; 4], cov: f3
 /// pintado no canvas a partir de `(dx, dy)` — a amostragem é feita em
 /// alfa pré-multiplicado (as bordas do glifo não escurecem) e o
 /// resultado volta a alfa reto.
+/// (v165 — o nove-argumentos é a GRAMÁTICA do blit: fonte, recorte,
+/// destino, slot e as DUAS dimensões — o leitor de pixel não paga a
+/// taxa de um struct de era por um lint de contagem).
+#[allow(clippy::too_many_arguments)]
 fn blit_bilinear(
     src: &[u8],
     sw: u32,

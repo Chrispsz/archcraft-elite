@@ -247,13 +247,15 @@ static SHARED: OnceLock<Arc<Wl>> = OnceLock::new();
 /// 1.0-100 — cada janela leva a MESA APRENDIDA (workspace::mesa_da_janela
 /// — None quando a casa nunca a viu focar; o dock veste .outra-mesa
 /// só com mesa CONHECIDA ≠ a corrente: o desconhecido é presumido vivo).
-/// v164 — A TABELA AUTORITATIVA: TODO quadro publicado varre a mesa
-/// em repouso PRIMEIRO (workspace::sara_mesa — a janela VISÍVEL no
-/// output mora na mesa ativa; a evidência do dump-profundo-v163 §3:
-/// a dock enxergava janela da Mesa 1 com o dono nas Mesas 2-4 porque a
-/// tag de era mentia — o quadro do bus nasce SARAADO agora).
+/// v164 → v165 — A TABELA SEM VARNEDURA: o quadro de v164 nascia
+/// "saraado" (workspace::sara_mesa re-taggeava as VISÍVEIS na corrente
+/// — a heurística que MENTIA com o wlr-foreign-toplevel sem metadado
+/// de mesa, a evidência do dump-unificado-v164 §2). v165: a tag é das
+/// VOZES HONESTAS (nascimento, cinto janela-desk, foco e o
+/// state.active do ext_workspace_manager_v1) e NENHUM consumidor
+/// filtra janela por mesa — a dock foca/restaura/alterna entre as
+/// janelas ABERTAS do app, de qualquer mesa.
 pub fn windows_mru() -> Vec<WindowInfo> {
-    crate::workspace::sara_mesa();
     let Some(sh) = SHARED.get() else { return Vec::new() };
     // 1.0-110 T2 — UM lock só: a lista e o anel são a MESMA foto (a
     // corrida lista×MRU morre com o estado único)

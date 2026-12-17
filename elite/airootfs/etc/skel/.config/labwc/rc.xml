@@ -553,11 +553,9 @@
          do F75 e nas teclas Fn de notebook/fone. -->
     <keybind key="W-bracketleft">
       <action name="GoToDesktop" to="left" wrap="yes" />
-      <action name="Execute" command="elite-daemon desk left" />
     </keybind>
     <keybind key="W-bracketright">
       <action name="GoToDesktop" to="right" wrap="yes" />
-      <action name="Execute" command="elite-daemon desk right" />
     </keybind>
     <keybind key="C-A-Up">
       <action name="Execute" command="elite-select vol raise" />
@@ -704,32 +702,31 @@
     </keybind>
 
     <!-- ===== Desktops (criador: W-1..5; aqui 1..4) =====
-         1.0-100 · O SYNC DA MESA: cada bind de troca carrega um Execute
-         elite-daemon desk ao lado do gesto do compositor.
-         v161/v163 · O CAMINHO DUPLO DA MESA REAL: o labwc FALA
-         ext_workspace_manager_v1 (o state.active de cada handle crava
-         a mesa corrente em TODA troca) e o GoToDesktop NATIVO é quem
-         move o viewport DE VERDADE — o Execute ao lado é o CINTO
-         idempotente (o daemon registra, publica no bus.sock e a dock
-         isola por mesa na hora; a mesma máquina do protocolo — quem
-         chega por último com o mesmo número não move nada). O Execute
-         NUNCA substitui o GoToDesktop/SendToDesktop: registra, nao
-         sintetiza tecla. -->
+         v165 · O FIM DA CORRIDA DUPLA (a evidência do
+         dump-unificado-v164 §2: 57 clientes elite-daemon-desk no
+         bars.log de UMA sessão — cada W-1..4 disparava o Execute
+         `elite-daemon desk N` que vestia activate+commit do protocolo
+         EM CIMA do GoToDesktop NATIVO, a corrida dupla de sempre). O
+         labwc 0.20.3 FALA ext_workspace_manager_v1: o state.active de
+         cada handle crava a mesa corrente em TODA troca (o GoToDesktop
+         nativo, o scroll, o clique da OSD, QUALQUER porta — o daemon
+         APRENDE pelo protocolo, o bus.sock publica e a dock veste na
+         hora). O Execute `desk` SAI de todos os binds de TROCA — o
+         gesto puro do compositor é a ÚNICA escrita; o cinto
+         `janela-desk` dos W-S-* SEGUE (o SendToDesktop não fala por
+         protocolo em qual mesa a janela caiu — a tabela autoritativa
+         precisa da voz do gesto). -->
     <keybind key="W-1">
       <action name="GoToDesktop" to="1" />
-      <action name="Execute" command="elite-daemon desk 1" />
     </keybind>
     <keybind key="W-2">
       <action name="GoToDesktop" to="2" />
-      <action name="Execute" command="elite-daemon desk 2" />
     </keybind>
     <keybind key="W-3">
       <action name="GoToDesktop" to="3" />
-      <action name="Execute" command="elite-daemon desk 3" />
     </keybind>
     <keybind key="W-4">
       <action name="GoToDesktop" to="4" />
-      <action name="Execute" command="elite-daemon desk 4" />
     </keybind>
     <keybind key="W-S-1">
       <action name="SendToDesktop" to="1" follow="yes" />
@@ -917,11 +914,9 @@
       </mousebind>
       <mousebind direction="Up" action="Scroll">
         <action name="GoToDesktop" to="left" wrap="yes" />
-        <action name="Execute" command="elite-daemon desk left" />
       </mousebind>
       <mousebind direction="Down" action="Scroll">
         <action name="GoToDesktop" to="right" wrap="yes" />
-        <action name="Execute" command="elite-daemon desk right" />
       </mousebind>
     </context>
   </mouse>

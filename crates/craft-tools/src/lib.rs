@@ -347,7 +347,7 @@ impl MenuCamada {
             let ec = gtk4::EventControllerKey::new();
             ec.connect_key_pressed(move |_, key, _, _| {
                 if key == gtk4::gdk::Key::Escape {
-                    w.hide();
+                    w.set_visible(false);
                     *fechou_em.borrow_mut() = std::time::Instant::now();
                     return gtk4::glib::Propagation::Stop;
                 }
@@ -385,7 +385,7 @@ impl MenuCamada {
                 if nasc.borrow().elapsed() < std::time::Duration::from_millis(300) {
                     return; // a carência do present() (o frame 0 é cortesia)
                 }
-                w.hide(); // o palco é de outro: o menu desce NO MESMO instante
+                w.set_visible(false); // o palco é de outro: o menu desce NO MESMO instante
                 *fechou_em.borrow_mut() = std::time::Instant::now();
             });
         }
@@ -415,7 +415,7 @@ impl MenuCamada {
     /// corrida do 2º clique no botão-âncora.
     pub fn fecha(&self) {
         use gtk4::prelude::*;
-        self.win.hide();
+        self.win.set_visible(false);
         *self.fechou_em.borrow_mut() = std::time::Instant::now();
     }
 
@@ -428,7 +428,7 @@ impl MenuCamada {
         posiciona_menu(&self.win, ancora.upcast_ref(), no_fundo);
         self.ja.set(false); // a guarda do palco rearma a cada nascimento
         *self.nasc.borrow_mut() = std::time::Instant::now();
-        self.win.show();
+        self.win.set_visible(true);
     }
 
     /// E194 T3 → F6 — A ABERTURA COM A SETA INDICADORA (a diretriz do menu de
@@ -464,7 +464,7 @@ impl MenuCamada {
         }
         self.ja.set(false); // a guarda do palco rearma a cada nascimento
         *self.nasc.borrow_mut() = std::time::Instant::now();
-        self.win.show();
+        self.win.set_visible(true);
     }
 
     /// o clique no botão que é a âncora do menu (o relógio, o ícone da

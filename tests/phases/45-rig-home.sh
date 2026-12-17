@@ -2202,5 +2202,132 @@ cmp -s "$RIG164S/novo-antes.txt" "$RIG164S/home/novo/.config/labwc/rc.xml" \
     || t_fail "rig v164: o rc.xml sem binds foi tocado" "a dose mexeu onde não devia"
 unset RIG164 RC164 RIG164S
 
+# ══════════════════════════════════════════════════════════════════════════
+# v165 — O FIM DA CORRIDA DUPLA EM CARNE (a porta `juiz-v165mesa`): um
+# rc.xml de era com o Execute `elite-daemon desk` nos binds de TROCA
+# (W-1, W-2, W-bracketleft e o scroll do Root — o réu do
+# dump-unificado-v164 §2: 57 clientes elite-daemon-desk no bars.log,
+# cada gesto do teclado vestia activate+commit EM CIMA do GoToDesktop
+# NATIVO) e o cinto janela-desk VIVO nos W-S-* (a tabela autoritativa
+# precisa da voz do gesto — o v165 NUNCA o toca). A migração ARRANCA o
+# Execute desk dos binds de troca, o GoToDesktop segue SOZINHO, o
+# SendToDesktop + janela-desk segue INTACTO; o backup
+# .bak-elite-v165mesa nasce; o papel final parseia E passa no juiz
+# semântico (F28); a segunda passada é no-op byte a byte; o rc.xml sem
+# Execute desk NUNCA é tocado.
+# ══════════════════════════════════════════════════════════════════════════
+RIG165="$WORK/rig-v165"
+rm -rf "$RIG165"; mkdir -p "$RIG165/home/dono/.config/labwc"
+cat >"$RIG165/home/dono/.config/labwc/rc.xml" <<'RC165ERA'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <desktops>
+    <names><name>1</name><name>2</name><name>3</name><name>4</name></names>
+  </desktops>
+  <keyboard>
+    <keybind key="W-1">
+      <action name="GoToDesktop" to="1" />
+      <action name="Execute" command="elite-daemon desk 1" />
+    </keybind>
+    <keybind key="W-2">
+      <action name="GoToDesktop" to="2" />
+      <action name="Execute" command="elite-daemon desk 2" />
+    </keybind>
+    <keybind key="W-bracketleft">
+      <action name="GoToDesktop" to="left" wrap="yes" />
+      <action name="Execute" command="elite-daemon desk left" />
+    </keybind>
+    <keybind key="W-S-1">
+      <action name="SendToDesktop" to="1" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk 1" />
+    </keybind>
+    <keybind key="W-S-Left">
+      <action name="SendToDesktop" to="left" wrap="yes" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk left" />
+    </keybind>
+  </keyboard>
+  <mouse>
+    <context name="Root">
+      <mousebind direction="Up" action="Scroll">
+        <action name="GoToDesktop" to="left" wrap="yes" />
+        <action name="Execute" command="elite-daemon desk left" />
+      </mousebind>
+    </context>
+  </mouse>
+</labwc_config>
+RC165ERA
+RC165="$RIG165/home/dono/.config/labwc/rc.xml"
+v165_rig() { # v165_rig <log>
+    if [ "$SANDBOX" = "root" ]; then
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG165/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup165.lock" ELITE_JUIZ_LOG="$1" \
+            bash "$POSUP" juiz-v165mesa >/dev/null 2>&1
+    else
+        unshare -rm --propagation private \
+            env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG165/home" \
+                ELITE_JUIZ_LOCK="$RIG/posup165.lock" ELITE_JUIZ_LOG="$1" \
+                bash "$POSUP" juiz-v165mesa >/dev/null 2>&1
+    fi
+}
+v165_rig "$RIG/posup165.log"
+# (1) o Execute desk SAIU de TODOS os binds de troca (W-1, W-2,
+# W-bracket e o scroll do Root — o GoToDesktop fica SOZINHO)
+if ! grep -qF 'command="elite-daemon desk' "$RC165" 2>/dev/null \
+   && grep -qF '<action name="GoToDesktop" to="1" />' "$RC165" 2>/dev/null \
+   && grep -qF '<action name="GoToDesktop" to="left" wrap="yes" />' "$RC165" 2>/dev/null; then
+    t_ok "rig v165: o Execute desk SAIU dos binds de troca (o GoToDesktop NATIVO fica sozinho — o fim da corrida dupla)"
+else
+    t_fail "rig v165: a arrancada do Execute desk" "$(grep -n 'elite-daemon desk\|GoToDesktop' "$RC165" | head -8)"
+fi
+# (2) o cinto janela-desk dos W-S-* segue VIVO (a tabela autoritativa
+# precisa da voz do gesto SendToDesktop — o v165 nunca o toca)
+if [ "$(grep -cF 'command="elite-daemon janela-desk 1"' "$RC165" 2>/dev/null)" -ge 1 ] \
+   && [ "$(grep -cF 'command="elite-daemon janela-desk left"' "$RC165" 2>/dev/null)" = 1 ] \
+   && grep -qF '<action name="SendToDesktop" to="1" follow="yes" />' "$RC165" 2>/dev/null; then
+    t_ok "rig v165: o cinto janela-desk dos W-S-* segue vivo (o SendToDesktop do dono intacto)"
+else
+    t_fail "rig v165: o cinto W-S-* vivo" "$(grep -n 'W-S-\|SendToDesktop\|janela-desk' "$RC165" | head -8)"
+fi
+# (3) F28: nenhum Center/MoveToCenter nasce
+if ! grep -qE 'Center|MoveToCenter' "$RC165" 2>/dev/null; then
+    t_ok "rig v165: F28 íntegra — nenhum Center/MoveToCenter no papel final"
+else
+    t_fail "rig v165: a lei F28 no papel migrado" "$(grep -n 'Center' "$RC165" | head -3)"
+fi
+file_exists "rig v165: o backup .bak-elite-v165mesa nasce ao lado do rc.xml" "$RC165.bak-elite-v165mesa"
+if [ "$tem_juiz" = 1 ] && "$JUIZDIR/craft-audit" xml "$RC165" >/dev/null 2>&1 \
+   && "$JUIZDIR/craft-audit" labwc-actions "$RC165" >/dev/null 2>&1; then
+    t_ok "rig v165: o rc.xml migrado parseia E passa no juiz semântico"
+elif [ "$tem_juiz" = 1 ]; then
+    t_fail "rig v165: o rc.xml migrado no juiz" "$("$JUIZDIR/craft-audit" labwc-actions "$RC165" 2>&1 | head -3)"
+else
+    t_skip "rig v165: o parser de verdade no rc.xml migrado" "craft-audit ausente (cargo fora — juízo do CI)"
+fi
+# (4) a segunda passada é no-op byte a byte
+cp -p "$RC165" "$RIG165/rc-antes.txt"
+v165_rig "$RIG/posup165b.log"
+cmp -s "$RIG165/rc-antes.txt" "$RC165" \
+    && t_ok "rig v165: a segunda passada é NO-OP byte a byte (os binds puros = nada a fazer)" \
+    || t_fail "rig v165: a idempotência da arrancada" "o rc.xml mudou na segunda passada"
+# (5) o NUNCA: um rc.xml SEM Execute desk NUNCA é tocado
+RIG165S="$WORK/rig-v165-sao"
+rm -rf "$RIG165S"; mkdir -p "$RIG165S/home/novo/.config/labwc"
+printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<labwc_config>' '  <keyboard>' '    <keybind key="W-1"><action name="GoToDesktop" to="1" /></keybind>' '    <keybind key="W-a"><action name="Execute" command="craft-apps" /></keybind>' '  </keyboard>' '</labwc_config>' >"$RIG165S/home/novo/.config/labwc/rc.xml"
+cp -p "$RIG165S/home/novo/.config/labwc/rc.xml" "$RIG165S/novo-antes.txt"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG165S/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup165s.lock" ELITE_JUIZ_LOG="$RIG/posup165s.log" \
+        bash "$POSUP" juiz-v165mesa >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG165S/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup165s.lock" ELITE_JUIZ_LOG="$RIG/posup165s.log" \
+            bash "$POSUP" juiz-v165mesa >/dev/null 2>&1
+fi
+cmp -s "$RIG165S/novo-antes.txt" "$RIG165S/home/novo/.config/labwc/rc.xml" \
+    && t_ok "rig v165: o rc.xml sem Execute desk é intocado (o GoToDesktop puro segue — nada a arrancar)" \
+    || t_fail "rig v165: o rc.xml são foi tocado" "a dose mexeu onde não devia"
+unset RIG165 RC165 RIG165S
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

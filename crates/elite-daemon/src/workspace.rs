@@ -243,49 +243,33 @@ pub fn presenca_de(entradas: Option<&HashSet<u32>>, falou: bool) -> Option<bool>
 }
 
 /// F11 — `output_enter` da janela no output (só ESTE evento acende).
-/// v164 — O OUTPUT_ENTER NÃO RE-TAGGEIA (a lição da ordenação: os
-/// eventos enter/leave do wlr-foreign-toplevel chegam ANTES do
+/// v164 → v165 — O OUTPUT_ENTER NÃO RE-TAGGEIA (a lição da ordenação:
+/// os eventos enter/leave do wlr-foreign-toplevel chegam ANTES do
 /// state.active do ext-workspace numa troca de mesa — re-taggear no
 /// enter vestiria a mesa VELHA na janela da mesa NOVA). A residência
-/// é curada pela VARREDURA EM REPOUSO (`sara_mesa`): a mesa estável
-/// + a janela VISÍVEL no output = a tag certa, SEM corrida.
+/// é a TABELA de sempre (o nascimento, o cinto janela-desk, o foco e
+/// o protocolo — a sara_mesa de v164 morreu na v165: nenhuma
+/// heurística reescreve a tag).
 pub fn entra(janela: u32, output: u32) {
     let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     let mesa = guard.get_or_insert_with(Mesa::new);
     mesa.entradas.entry(janela).or_default().insert(output);
 }
 
-/// v164 — A VARREDURA EM REPOUSO (a auto-saração da TABELA
-/// AUTORITATIVA): o labwc fala UM grupo de mesas para TODOS os
-/// outputs — a janela VISÍVEL num output (output_enter sem leave)
-/// mora NECESSARIAMENTE na mesa ATIVA. A evidência do
-/// dump-profundo-v163 §3 (a dock enxergava janela da Mesa 1 com o
-/// dono nas Mesas 2-4 e o activate puxava o compositor de volta)
-/// cura-se AQUI: TODO quadro publicado no bus varre a tabela e veste
-/// a mesa corrente nas janelas VISÍVEIS — a janela de arranque sem
-/// tag nasce curada, a tag que mentia é corrigida pelo próprio
-/// protocolo. O GUARDA DO REPOUSO: com o sync FRESCO (a mesa acabou
-/// de trocar — os enter/leave da troca ainda chegam DESORDENADOS do
-/// state.active) a varredura CALA: a ordenação dos eventos do
-/// compositor nunca vira tag errada (a varredura só veste com a mesa
-/// ESTÁVEL — 1,5s do juízo de sempre). Chama o windows_mru de TODO
-/// quadro do bus (o preço é o sweep de uma tabela de poucas janelas).
-pub fn sara_mesa() {
-    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
-    if sync_fresco() {
-        return; // a troca acabou de correr: os eventos ainda chegam — a vara espera o repouso
-    }
-    let Some(mesa) = guard.as_mut() else { return };
-    let visiveis: Vec<u32> = mesa
-        .entradas
-        .iter()
-        .filter(|(_, e)| !e.is_empty())
-        .map(|(j, _)| *j)
-        .collect();
-    for janela in visiveis {
-        mesa.por_janela.insert(janela, mesa.atual);
-    }
-}
+// v164 → v165 — A VARREDURA EM REPOUSO MORREU (a evidência do
+// dump-unificado-v164 §2: a `sara_mesa` de v164 era a HEURÍSTICA que
+// re-taggeava janelas VISÍVEIS na mesa corrente a TODO quadro do bus —
+// com o wlr-foreign-toplevel SEM metadado de mesa, a tag sarada podia
+// MENTIR (a janela da Mesa 1 visível na troca ganhava a tag da mesa
+// ERRADA na janela do sync fresco) e a dock de v164 FILTRAVA por ela
+// (o clique esquerdo escondia janela viva ou abria SEGUNDA instância
+// — o réu nomeado da bancada). v165: a TABELA segue alimentada pelas
+// VOZES HONESTAS (o nascimento na mesa corrente, o cinto janela-desk
+// do SendToDesktop, o aprendizado por foco e o state.active do
+// ext_workspace_manager_v1 — o protocolo é a autoridade da corrente
+// no labwc 0.20.3) e NENHUM consumidor filtra janela por mesa: a
+// dock foca/restaura/alterna ENTRE AS JANELAS ABERTAS do app, de
+// qualquer mesa — a régua da bancada v165.
 
 /// v164 — O GESTO SendToDesktop REGISTRA A MESA NOVA DA JANELA (o
 /// cinto do rc.xml: `elite-daemon janela-desk N` ao lado do
@@ -1056,42 +1040,31 @@ mod tests {
     }
 
     #[test]
-    fn v164_a_varredura_em_repouso_sara_a_tabela_pela_visibilidade() {
+    fn v165_a_varredura_em_repouso_morreu_a_tag_e_das_vozes_honestas() {
         let _t = TRAVA_TESTE.lock().unwrap();
-        // A AUTO-SARAÇÃO da tabela: a janela VISÍVEL no output mora na
-        // mesa ATIVA (o labwc fala UM grupo para todos os outputs) — a
-        // varredura EM REPOUSO veste a tag, NUNCA o output_enter cru
-        // (a ordenação dos eventos do compositor numa troca de mesa
-        // não pode virar tag errada)
-        // (a mesa de teste pode herdar o sync de era — o repouso é FORÇADO
-        // aqui: o juízo da varredura é o SEU estado, não o do vizinho)
+        // A EVIDÊNCIA do dump-unificado-v164 §2: a `sara_mesa` de v164
+        // re-taggeava janelas VISÍVEIS na mesa corrente a TODO quadro —
+        // com o wlr-foreign-toplevel SEM metadado de mesa a tag sarada
+        // podia MENTIR e a dock de v164 FILTRAVA por ela (janela viva
+        // escondida, segunda instância no clique). v165: a VARREDURA
+        // MORREU — nenhuma heurística reescreve a tag; a tabela é das
+        // VOZES HONESTAS (nascimento, cinto janela-desk, foco e o
+        // state.active do protocolo). O contrato: a janela VISÍVEL
+        // com tag de era SEGUE com a tag de era (o enter não veste
+        // nada — quem quer MESMA tag pede o cinto ou o foco).
         SYNC_EM.store(0, Ordering::Relaxed);
-        planta(3, &[(77, 1)]); // a tag de era mentia: a janela 77 "mora" na 1
-        entra(77, 7); // ela ENTROU no output — o enter NÃO re-taggeia (a troca pode estar no ar)
-        assert_eq!(mesa_da_janela(77), Some(1), "o enter cru não re-taggeia (a ordenação da troca nunca vira tag errada)");
-        entra(88, 7); // a janela de arranque SEM tag idem: o enter só acende a presença
-        assert_eq!(mesa_da_janela(88), None, "o enter não planta tag — a varredura é quem veste");
-        // o REPOUSO: sem sync fresco, a varredura veste a mesa corrente
-        // nas VISÍVEIS (a presença do protocolo é a prova de residência)
-        sara_mesa();
-        assert_eq!(mesa_da_janela(77), Some(3), "a janela VISÍVEL mora na mesa corrente (a tabela se sara em repouso)");
-        assert_eq!(mesa_da_janela(88), Some(3), "a janela de arranque sem tag nasce curada pela varredura");
-        // o output_leave NÃO muda a tag (sair do viewport não é mudar
-        // de mesa: minimizada ou mesa trocada, a janela MORA onde mora)
+        planta(3, &[(77, 1)]); // a tag de era: a janela 77 "mora" na 1
+        entra(77, 7); // ela ENTROU no output — o enter NÃO re-taggeia
+        entra(88, 7); // a janela de arranque SEM tag idem
+        assert_eq!(mesa_da_janela(77), Some(1), "o enter não re-taggeia (a janela visível segue com a tag HONESTA dela)");
+        assert_eq!(mesa_da_janela(88), None, "o enter não planta tag (quem veste é o nascimento, o cinto ou o foco)");
+        // o leave NÃO muda a tag (sair do viewport não é mudar de mesa)
         sai(77, 7);
-        assert_eq!(mesa_da_janela(77), Some(3), "o leave não arrasta a residência");
-        sara_mesa();
-        assert_eq!(mesa_da_janela(77), Some(3), "a varredura só veste quem está VISÍVEL (a 77 saiu — a tag dela segue)");
-        // O GUARDA: com o sync FRESCO (a troca acabou de correr) a
-        // varredura CALA — os enter/leave da troca ainda chegam
-        planta(2, &[(99, 4)]);
-        entra(99, 9);
-        assert!(define(1)); // a troca marcou o sync AGORA
-        sara_mesa();
-        assert_eq!(mesa_da_janela(99), Some(4), "com o sync fresco a varredura cala (a troca no ar — o repouso veste depois)");
-        SYNC_EM.store(0, Ordering::Relaxed);
-        sara_mesa();
-        assert_eq!(mesa_da_janela(99), Some(1), "no repouso a visível veste a mesa corrente");
+        assert_eq!(mesa_da_janela(77), Some(1), "o leave não arrasta a residência");
+        // quem quer a tag NOVA pede PELA VOZ: o cinto janela-desk do
+        // SendToDesktop (move_janela) ou o aprendizado por foco
+        assert!(move_janela(77, 3));
+        assert_eq!(mesa_da_janela(77), Some(3), "o cinto janela-desk é a voz que muda a tag");
     }
 
     #[test]

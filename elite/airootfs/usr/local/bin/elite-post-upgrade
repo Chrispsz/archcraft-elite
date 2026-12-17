@@ -193,7 +193,43 @@ for _f28_h1 in "$_f28_raiz"/*; do
     # fóssil — a porta de era exigia o par x E y juntos e o parcial
     # seguia vivo; o padrão casa o ACENTO onde quer que ele more na
     # tag, a MESMA gramática do juiz move-to:acentos do craft-audit)
-    if grep -qE '<action name="MoveTo"[^>]*[xy]="center"' "$_f28_rc" 2>/dev/null; then
+    # F29-v165 — O JUÍZ CEGO A COMENTÁRIO (a evidência do
+    # dump-unificado-v164 §2: o aviso 'F29: a arrancada falhou' nascia
+    # em TODA dose porque o PORTÃO e a PROVA casavam o MoveTo center
+    # dentro dos COMENTÁRIOS explicativos do próprio rc.xml da casa —
+    # o awk de arrancada (que só olha windowRule REAL) não tirava nada
+    # e a prova `! grep MoveTo center` no tmp reprovava o papel SÃO.
+    # O juiz novo tira os comentários ANTES de casar: o fóssil de
+    # verdade (a windowRule com o acento) segue réu, o comentário que
+    # EXPLICA o réu segue papel).
+    _f29_fossil_vivo() {
+        awk '
+            {
+                _linha = $0
+                _out = ""
+                while (length(_linha) > 0) {
+                    if (_espera) {
+                        _pos = index(_linha, "-->")
+                        if (_pos == 0) { _linha = "" }
+                        else {
+                            _linha = substr(_linha, _pos + 3)
+                            _espera = 0
+                        }
+                    } else {
+                        _pos = index(_linha, "<!--")
+                        if (_pos == 0) { _out = _out _linha; _linha = "" }
+                        else {
+                            _out = _out substr(_linha, 1, _pos - 1)
+                            _linha = substr(_linha, _pos + 4)
+                            _espera = 1
+                        }
+                    }
+                }
+                print _out
+            }
+        ' "$1" 2>/dev/null | grep -qE '<action name="MoveTo"[^>]*[xy]="center"'
+    }
+    if _f29_fossil_vivo "$_f28_rc"; then
         _f29_bak="${_f28_rc}.bak-elite-f29-$_f28_carimbo"
         [ -f "$_f29_bak" ] || cp -p "$_f28_rc" "$_f29_bak" 2>/dev/null || true
         _f29_tmp="$(mktemp "${_f28_rc%/*}/.elite-f29.XXXXXX" 2>/dev/null || true)"
@@ -227,7 +263,7 @@ for _f28_h1 in "$_f28_raiz"/*; do
                 }
             ' "$_f28_rc" >"$_f29_tmp" 2>/dev/null \
                && [ -s "$_f29_tmp" ] \
-               && ! grep -qE '<action name="MoveTo"[^>]*[xy]="center"' "$_f29_tmp" 2>/dev/null; then
+               && ! _f29_fossil_vivo "$_f29_tmp"; then
                 chown --reference="$_f28_rc" "$_f29_tmp" 2>/dev/null || true
                 chmod --reference="$_f28_rc" "$_f29_tmp" 2>/dev/null || true
                 sync -f "$_f29_tmp" 2>/dev/null || sync 2>/dev/null || true
@@ -1364,6 +1400,111 @@ v164_janela_mesa() {
         unset _v164_carente _v164_ok _v164_vestiu _v164_bak _v164_tmp
     done
     unset _v164_raiz _v164_juiz _v164_h1 _v164_rc _v164_uid1
+}
+
+# ── v165 (1.0-165) — O FIM DA CORRIDA DUPLA DA MESA: o Execute
+#      `elite-daemon desk N/left/right` SAI dos binds de TROCA do rc.xml
+#      VIVO (a evidência do dump-unificado-v164 §2: 57 clientes
+#      elite-daemon-desk no bars.log de UMA sessão — cada W-1..4 (e o
+#      scroll do desktop, e o W-bracket) disparava um Execute que vestia
+#      o activate+commit do ext_workspace_manager_v1 EM CIMA do
+#      GoToDesktop NATIVO que o próprio labwc JÁ tinha executado — duas
+#      escritas por gesto, a corrida dupla de sempre). O labwc 0.20.3
+#      FALA o protocolo DE VERDADE: o state.active de cada handle crava
+#      a mesa corrente em TODA troca (GoToDesktop, scroll, OSD,
+#      client-menu — QUALQUER porta), o daemon APRENDE pelo protocolo e
+#      o bus.sock publica — a escrita ÚNICA é o gesto do compositor. O
+#      cinto `janela-desk` dos W-S-* SEGUE VIVO (o SendToDesktop não
+#      fala por protocolo em qual mesa a janela caiu — a tabela
+#      autoritativa precisa da voz do gesto; o v164_janela_mesa veste
+#      PRIMEIRO nesta mesma dose, o v165 nunca toca o que é dele).
+#      grep-gated POR ARQUIVO (a segunda dose é no-op byte a byte),
+#      juiz de XML + SEMÂNTICO labwc-actions antes do papel (F28:
+#      nenhum Center/MoveToCenter nasce), backup único ao lado
+#      (.bak-elite-v165mesa), escrita ATÔMICA e reconfigure na sessão
+#      viva.
+v165_mesa_protocolo() {
+    _v165_raiz="${1:-/home}"
+    _v165_juiz="${2:-}"
+    for _v165_h1 in "$_v165_raiz"/*; do
+        [ -d "$_v165_h1" ] || continue
+        _v165_rc="$_v165_h1/.config/labwc/rc.xml"
+        [ -f "$_v165_rc" ] || continue
+        if [ -z "$_v165_juiz" ]; then
+            _v165_uid1="$(stat -c %u "$_v165_h1" 2>/dev/null || echo 0)"
+            case "$_v165_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v165_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v165_rc" || continue
+        # o portão POR ARQUIVO: só o rc com o Execute `elite-daemon desk`
+        # FORA dos binds W-S-* é carente (o cinto do SendToDesktop é do
+        # v164_janela_mesa — o W-S-* vestido segue intocado)
+        _v165_carente="$(awk '
+            {
+                if (match($0, /<keybind key="[^"]*">/)) {
+                    kbind = $0
+                    sub(/.*key="/, "", kbind); sub(/".*/, "", kbind)
+                }
+                if ($0 ~ /<mouse/) { kbind = "" }
+                if (kbind !~ /^W-S-/ && $0 ~ /<action name="Execute" command="elite-daemon desk /) { print "1" }
+            }' "$_v165_rc" 2>/dev/null | head -n1)"
+        [ -n "$_v165_carente" ] || continue
+        _v165_tmp="$(mktemp "${_v165_rc%/*}/.elite-v165mesa.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v165_tmp" ]; then
+            tlog "v165: rc.xml do uid ${_v165_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # o awk ARRANCA o Execute `elite-daemon desk X` de TODO bind que
+        # não é W-S-* (o keybind corrente é o juiz; a seção <mouse> zera
+        # o contexto — o scroll do desktop e o W-bracket perdem o cinto
+        # junto, a escrita fica ÚNICA do compositor)
+        if awk '
+            {
+                if (match($0, /<keybind key="[^"]*">/)) {
+                    kbind = $0
+                    sub(/.*key="/, "", kbind); sub(/".*/, "", kbind)
+                }
+                if ($0 ~ /<mouse/) { kbind = "" }
+                if (kbind !~ /^W-S-/ && $0 ~ /<action name="Execute" command="elite-daemon desk [^"]*" \/>/) next
+                print
+            }' "$_v165_rc" >"$_v165_tmp" 2>/dev/null && [ -s "$_v165_tmp" ]; then
+            _v165_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v165_tmp" >/dev/null 2>&1 || _v165_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v165_tmp" >/dev/null 2>&1 || _v165_ok=0
+            fi
+            if [ "$_v165_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
+                craft-audit labwc-actions "$_v165_tmp" >/dev/null 2>&1 || _v165_ok=0
+            fi
+            if [ "$_v165_ok" = 1 ] && cmp -s "$_v165_rc" "$_v165_tmp"; then
+                _v165_ok=2 # no-op honesto: nenhum bind de troca casou
+            fi
+            if [ "$_v165_ok" = 1 ]; then
+                _v165_bak="${_v165_rc}.bak-elite-v165mesa"
+                [ -f "$_v165_bak" ] || cp -p "$_v165_rc" "$_v165_bak" 2>/dev/null || true
+                _v165_vestiu=0
+                chown --reference="$_v165_rc" "$_v165_tmp" 2>/dev/null \
+                    && chmod --reference="$_v165_rc" "$_v165_tmp" 2>/dev/null \
+                    && sync -f "$_v165_tmp" 2>/dev/null \
+                    && mv -f "$_v165_tmp" "$_v165_rc" 2>/dev/null \
+                    && _v165_vestiu=1
+                if [ "$_v165_vestiu" = 1 ]; then
+                    tlog "v165: rc.xml do uid ${_v165_uid1:-juiz} ARRANCOU O EXECUTE desk DOS BINDS DE TROCA (W-1..4 · W-bracket · scroll — o GoToDesktop NATIVO é a escrita ÚNICA, o state.active do ext_workspace_manager_v1 ensina o daemon; backup em rc.xml.bak-elite-v165mesa)"
+                    [ -n "$_v165_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "v165: rc.xml do uid ${_v165_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            elif [ "$_v165_ok" = 2 ]; then
+                tlog "v165: rc.xml do uid ${_v165_uid1:-juiz} — nenhum bind de troca vestiu (o Execute de era vive fora dos binds — o papel do dono é intocado)"
+            else
+                tlog "v165: rc.xml do uid ${_v165_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_v165_tmp" ] && rm -f "$_v165_tmp" 2>/dev/null || true
+        unset _v165_carente _v165_ok _v165_vestiu _v165_bak _v165_tmp
+    done
+    unset _v165_raiz _v165_juiz _v165_h1 _v165_rc _v165_uid1
 }
 
 # ── v164 (1.0-164) — O HARDWARE DA SESSÃO: A REGRA UDEV UACCESS NATIVA,
@@ -2875,6 +3016,15 @@ fi
 if [ "${1:-}" = "juiz-v164mesa" ]; then
     v164_janela_mesa "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v164mesa: concluído (o cinto janela-desk vestiu os binds W-S-* de era no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v165 — O MODO `juiz-v165mesa` (a porta da CI para o fim da corrida
+# dupla: a suíte planta o rc.xml de era com o Execute desk nos binds de
+# TROCA e pericia o papel renascido — o W-1..4, o W-bracket e o scroll
+# ficam com o GoToDesktop PURO, o cinto W-S-* segue vivo)
+if [ "${1:-}" = "juiz-v165mesa" ]; then
+    v165_mesa_protocolo "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v165mesa: concluído (o Execute desk saiu dos binds de troca no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 if [ "${1:-}" = "juiz-v163mesa" ]; then
@@ -5902,40 +6052,15 @@ EOF
     fi
     unset _pele _pele_path _pele_marcador _palvo _falvo _f2_mestre _f2_bak _f2_tmp
     sync_skel "$_hdir" "$_auid"
-    # ── 1.0-110 T6 — A MIGRAÇÃO DO rc.xml VIVO (o scroll da mesa no ──
-    #      desktop): o sync_skel é ABSENT-ONLY e o rig instalado antes
-    #      da 1.0-100 nunca ganhou o Execute do 'elite-daemon desk' nos
-    #      binds de troca de mesa — o daemon ficava CEGO da troca pelo
-    #      scroll do desktop (a dock não isola, o elite não aprende).
-    #      A migração insere o Execute que falta DEPOIS de cada
-    #      GoToDesktop left/right (o Root scroll E o W-bracket do
-    #      teclado — os dois ganham o MESMO par do skel), COM BACKUP,
-    #      ÚNICA vez (grep-gated: rc.xml que já fala 'elite-daemon desk'
-    #      é domínio do dono, intocado).
-    _rcxml="$_hdir/.config/labwc/rc.xml"
-    # BB-F15-06 — o trajeto é julgado antes de TOCAR (o cat > de era
-    # seguia symlink do dono e a raiz escrevia o rc DELE em arquivo
-    # alheio; o .bak-elite-desk previsível era symlink plantável)
-    caminho_livre "$_rcxml" || _rcxml=""
-    if [ -n "$_rcxml" ] && [ -f "$_rcxml" ] && ! grep -q 'elite-daemon desk' "$_rcxml" 2>/dev/null; then
-        _rctmp="$(mktemp 2>/dev/null || echo /tmp/elite-rc.$$.tmp)"
-        if awk '
-            { print }
-            /<action name="GoToDesktop" to="left" wrap="yes" \/>/ {
-                print "        <action name=\"Execute\" command=\"elite-daemon desk left\" />"
-            }
-            /<action name="GoToDesktop" to="right" wrap="yes" \/>/ {
-                print "        <action name=\"Execute\" command=\"elite-daemon desk right\" />"
-            }
-        ' "$_rcxml" >"$_rctmp" 2>/dev/null && [ -s "$_rctmp" ]; then
-            if cp -p "$_rcxml" "$_rcxml.bak-elite-desk" 2>/dev/null \
-                && cat "$_rctmp" >"$_rcxml" 2>/dev/null; then
-                tlog "skel $_auid: labwc/rc.xml MIGRADO (o GoToDesktop ganhou o Execute do elite-daemon desk — o scroll do desktop volta a ser visto pelo daemon; backup em rc.xml.bak-elite-desk)"
-            fi
-        fi
-        rm -f "$_rctmp" 2>/dev/null || true
-    fi
-    unset _rcxml _rctmp
+    # ── 1.0-110 T6 → v165 — O FÓSSIL DA INSERÇÃO MORREU (a migração de
+    #      era PLANTAVA o Execute 'elite-daemon desk' ao lado de cada
+    #      GoToDesktop left/right do rc vivo — exatamente o cinto que o
+    #      v165_mesa_protocolo ARRANCA nesta mesma dose; o daemon de
+    #      hoje aprende a mesa pelo state.active do
+    #      ext_workspace_manager_v1 do próprio labwc 0.20.3 e o scroll
+    #      do desktop segue VISTO sem Execute nenhum — a escrita ÚNICA
+    #      é o gesto do compositor).
+    unset _rcxml _rctmp 2>/dev/null || true
     # ── E192 T1 — A MIGRAÇÃO DO OVERRIDE DE ROOT NO $HOME VIVO (o lança- ──
     #      dor único da casa é o craft-root-gui: o remendo por app de era
     #      NÃO pode continuar vencendo o /usr/local/share da casa na frente
@@ -6937,6 +7062,9 @@ v163_mesas_reais /home
 # v164 — o cinto do SendToDesktop nos rigs vivos (a TABELA AUTORITATIVA
 # ganha a voz do gesto: a dock isola por mesa sem sequestrar o viewport)
 v164_janela_mesa /home
+# v165 — o fim da corrida dupla da mesa (o Execute desk SAI dos binds de
+# troca — o GoToDesktop nativo é a escrita ÚNICA, o protocolo ensina o daemon)
+v165_mesa_protocolo /home
 # v164 — o hardware da sessão nos rigs vivos (uaccess + BlueZ + Flatpak)
 v164_hardware
 # v164 — o rádio fora da fila do boot nos rigs vivos (o evento do udev

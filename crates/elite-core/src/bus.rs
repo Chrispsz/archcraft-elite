@@ -359,9 +359,26 @@ pub struct BusClient {
     next_req_id: AtomicU32,
     path: PathBuf,
     who: String,
+    /// v165 — A VIDA DO FIO (a evidência do dump-unificado-v164 §2:
+    /// o daemon morto deixava a dock/bar com os ícones CONGELADOS no
+    /// último quadro — o canal da UI nunca fecha porque a thread
+    /// leitora reconecta para sempre, e a UI nunca ficava sabendo da
+    /// queda). A bandeira é da PONTA da thread leitora: `false` no
+    /// instante em que o fio cai, `true` quando o daemon responde de
+    /// novo (o boas-vindas da reconexão repõe o quadro inteiro na
+    /// hora — a UI lê `vivo()` no tick dela e veste o estado morto
+    /// em vez do congelado).
+    vivo: AtomicBool,
 }
 
 impl BusClient {
+    /// v165 — O FIO ESTÁ VIVO AGORA? (a queda acende/feneca na thread
+    /// leitora; a UI pergunta no tick — o estado morto é VESTIDO, o
+    /// quadro congelado de era nunca mais passa por vivo).
+    pub fn vivo(&self) -> bool {
+        self.vivo.load(Ordering::Relaxed)
+    }
+
     /// Conecta, se apresenta e devolve (cliente, canal das mensagens).
     /// `None` honesto quando o daemon ainda não existe (o chamador
     /// reaparece — a casa não inventa estado no vácuo).
@@ -382,6 +399,7 @@ impl BusClient {
             next_req_id: AtomicU32::new(1),
             path: path.to_path_buf(),
             who: who.to_string(),
+            vivo: AtomicBool::new(true),
         });
         // a thread leitora: vive no fio, reconecta com backoff (a lição
         // E135 da dock: 5 → 20 → 100ms; o daemon pode renascer)
@@ -399,6 +417,10 @@ impl BusClient {
                                 return; // a UI foi embora: fim
                             }
                         }
+                        // v165 — o fio CAIU: a UI fica sabendo no próximo
+                        // tick dela (o congelado de era nunca mais passa
+                        // por vivo — a queda é ESTADO, não silêncio)
+                        cli.vivo.store(false, Ordering::Relaxed);
                         // reconexão honesta: o fio renasce quando o
                         // daemon renascer (nunca estado inventado)
                         loop {
@@ -421,6 +443,11 @@ impl BusClient {
                                     }
                                     s = nova;
                                     back = 5;
+                                    // v165 — o daemon RESPONDEU de novo: a
+                                    // bandeira acende ANTES do quadro de
+                                    // boas-vindas (a UI veste o vivo na
+                                    // hora e o snapshot repõe o estado)
+                                    cli.vivo.store(true, Ordering::Relaxed);
                                     continue 'conexao;
                                 }
                             }

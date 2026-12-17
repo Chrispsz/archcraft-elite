@@ -495,6 +495,10 @@ pub fn modo_vivo(m: NetMode, e: EstadoRede, wifi: Option<&WifiEstado>) -> bool {
 /// E194 T4 — A FOTO COMPLETA NO TOOLTIP (a diretriz: interface, rede e
 /// IP — 'enp7s0 · Cabo de casa · 192.168.0.10' na primeira linha; sem
 /// foto o tooltip fala menos, NUNCA mente).
+/// v165 — A PORTA DE TESTES da gramática sem sinal (a gui de produção
+/// veste a sobrecarga `tooltip_rede_sinal` — este contratos de cinco
+/// argumentos é o juízo do núcleo sem gui; a gui não o chama).
+#[cfg_attr(feature = "gui", allow(dead_code))]
 pub fn tooltip_rede(
     e: EstadoRede,
     essid: Option<&str>,
