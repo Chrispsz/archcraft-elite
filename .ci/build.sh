@@ -4547,7 +4547,19 @@ pkgver=1.0
 #      Wayland, o cliphist aposenta), a normalização óptica da dock, o
 #      áudio JSON/A2DP com nome no OSD e o debloat sem falsos residuais
 #      — 155→156 NO MESMO COMMIT (lei E41).
-pkgrel=163
+#      v164 (1.0-164): AS MESAS REAIS NA DOCK + O CONTROLE NA PORTA E O
+#      BOOT SUB-1.4s DE VERDADE — a tabela autoritativa Toplevel→Mesa no
+#      daemon (o cinto janela-desk do SendToDesktop + a varredura em
+#      repouso), o isolamento estrito win.desk == active_desk com a
+#      trava flock da instância única da dock, o clipboard X11 pelo
+#      -auth do cmdline do Xwayland, o uaccess udev do hardware +
+#      BlueZ UserspaceHID/ClassicBondedOnly + o Agent1 NoInputNoOutput +
+#      o flatpak --device=all, o GRUB do cache pelo bsdtar, o
+#      craft-update síncrono com a fila pós-transação, o tap com bsdtar
+#      primário, o rádio fora da fila do multi-user (evento do udev) e
+#      as aspas SPA-JSON do WirePlumber 0.5 — 163→164 NO MESMO COMMIT
+#      (lei E41).
+pkgrel=164
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
