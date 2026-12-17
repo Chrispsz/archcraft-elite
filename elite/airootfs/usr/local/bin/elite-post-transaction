@@ -700,7 +700,14 @@ nm-connection-editor brave-origin connman connman-gtk gufw ufw file-roller \
 wpa_supplicant python-pywal \
 cups cups-filters system-config-printer simple-scan sane sane-airscan colord-sane python-pycups btop \
 gnome-disk-utility octopi-cachecleaner octopi-notifier octopi-repoeditor \
-downgrade jasper pv tcpdump mesa-utils cliphist qt5-virtualkeyboard archcraft-cursor-qogirr gtk-engine-murrine"
+downgrade jasper pv tcpdump mesa-utils cliphist archcraft-cursor-qogirr gtk-engine-murrine"
+    # v165 — O qt5-virtualkeyboard SAI da whitelist (a evidência do
+    # dump-unificado-v164 §3: o pacman -Qi dele diz Required By:
+    # archcraft-sddm-theme — o teclado virtual é dependência do greeter
+    # da casa; o rc=1 'não foi possível satisfazer as dependências' era
+    # o pacman RECUSANDO a remoção em TODA dose e o F22 de era imprimia
+    # '(ninguém)' MENTINDO — o Required By era lido em locale pt_BR com
+    # o campo traduzido ('Exigido Por')
     _deb_alvos=""
     for _deb in $_deb_legado; do
         if pacman -Qq "$_deb" >/dev/null 2>&1; then
@@ -894,9 +901,17 @@ if [ "$#" -gt 0 ]; then
                 # SEM NOMEAR QUEM PRENDE — o Required By do pacman -Qi
                 # nomeia o carcereiro: a próxima auditoria sabe exatamente
                 # qual pacote decidir)
-                _w_req="$(pacman -Qi "$_w_a" 2>/dev/null | sed -n 's/^Required By[[:space:]]*:[[:space:]]*//p' | head -n1)"
+                # v165 — O LC_ALL=C NA LEITURA (a evidência do
+                # dump-unificado-v164 §3: o F22 de era lia o pacman -Qi
+                # no locale do rig (pt_BR) e o campo nascia 'Exigido Por'
+                # — o sed não casava NADA e o papel imprimia
+                # '(ninguém)' para TODO preso, inclusive o
+                # qt5-virtualkeyboard cujo Required By é o
+                # archcraft-sddm-theme; o C é a língua do parse, a
+                # escola do craft-dump-rs de sempre)
+                _w_req="$(LC_ALL=C pacman -Qi "$_w_a" 2>/dev/null | sed -n 's/^Required By[[:space:]]*:[[:space:]]*//p' | head -n1)"
                 [ -z "$_w_req" ] && _w_req="(ninguém — a recusa foi outra; ver o log do pacman)"
-                tlog "debloat F22: $_w_a preso — Required By: ${_w_req}"
+                tlog "debloat F22: $_w_a preso — Required By: ${_w_req} (lido em LC_ALL=C — o carcereiro nomeado de verdade)"
             fi
         done
         [ -n "$_w_ficaram" ] && tlog "debloat F1: FICARAM presos por dependente vivo (o pacman é o juiz — a casa nunca força):$_w_ficaram"
@@ -992,11 +1007,11 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \
     # dump-profundo-v162 §5: a Loja morria no erro 255 ao classificar
     # espelhos — o grade cachyos-rate-mirrors lê o mirrorlist que SÓ
     # este pacote entrega)
-    # v164 — o game-devices-udev entra na fila individual (a evidência do
-    # dump-profundo-v163 §6: os controles Bluetooth dependem das regras de
-    # HID da comunidade quando o pacote vive no repo — a recusa honesta é
-    # nomeada no papel sem matar os irmãos quando ele não vive)
-    for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi game-devices-udev; do
+    # v165 — o game-devices-udev SAI do filtro (NÃO EXISTE nos repos
+    #      configurados — a regra 60-elite-hardware-uaccess.rules da casa
+    #      cobre cada réu que ele cobriria: gamepads/js/event, uinput/uhid,
+    #      hidraw e os vendors de controle pelo ID)
+    for _v161_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi; do
         pacman -Qq "$_v161_pac" >/dev/null 2>&1 || _v161_falta=1
     done
     if [ "$_v161_falta" = 1 ] || pacman -Qq yay >/dev/null 2>&1 \
@@ -1004,8 +1019,8 @@ if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \
        || pacman -Qq rate-mirrors >/dev/null 2>&1 \
        || pacman -Qq gearlever >/dev/null 2>&1; then
         /usr/local/bin/elite-post-upgrade pacotes >/dev/null 2>&1 \
-            && tlog "v163: o modo pacotes do post-upgrade DESPACHADO (a pilha da Loja — xclip/paru/mirrors/cachyos-mirrorlist/flatpak/octopi --needed UM-POR-UM + a colheita do yay/reflector/rate-mirrors/gearlever — veste no worker da fronteira db.lck)" \
-            || tlog "v163: o modo pacotes recusado (o post-upgrade vivo segurou a vez? — a próxima transação re-tenta)"
+            && tlog "v165: o modo pacotes do post-upgrade DESPACHADO (a pilha da Loja — xclip/paru/mirrors/cachyos-mirrorlist/flatpak/octopi --needed UM-POR-UM com o stderr da recusa nomeado + a colheita do yay/reflector/gearlever — veste no worker da fronteira db.lck)" \
+            || tlog "v165: o modo pacotes recusado (o post-upgrade vivo segurou a vez? — a próxima transação re-tenta)"
     fi
     unset _v161_falta _v161_pac
 fi
@@ -1166,9 +1181,13 @@ if command -v systemctl >/dev/null 2>&1; then
         rm -f "/etc/systemd/system/multi-user.target.wants/ufw.service" 2>/dev/null || true
         tlog "F29: ufw.service SAIU do wants (o firewall é sob demanda — a curadoria da frente 29)"
     fi
-    # (b) OS WANTS DA PILHA
-    for _e200_u in systemd-networkd.service systemd-resolved.service \
-                   iwd.service; do
+    # (b) OS WANTS DA PILHA · v165 — o iwd SAI (a evidência do
+    #     dump-unificado-v164 §4: este enable recriava o wants do
+    #     multi-user QUATRO SEGUNDOS depois do elite-post-upgrade
+    #     ceifar o fóssil — a casa brigava consigo mesma em toda dose;
+    #     o rádio é EVENTO do udev: a regra 61-elite-radio.rules puxa
+    #     o iwd pela interface wlan e o graphical.target segue sub-1.4s)
+    for _e200_u in systemd-networkd.service systemd-resolved.service; do
         _e200_un="$(find /usr/lib/systemd/system /lib/systemd/system \
                     -maxdepth 1 -name "$_e200_u" -print -quit 2>/dev/null)"
         if [ -n "$_e200_un" ]; then
@@ -1836,6 +1855,28 @@ if [ -x /usr/local/bin/elite-grub-theme ]; then
 $_v153_gt_out
 EOTGT
     unset _v153_gt_out _v153_gt_l
+    # v165 — O AUTO-CURATIVO NA PRÓPRIA ATUALIZAÇÃO (a evidência do
+    # dump-unificado-v164 §3: o theme.txt ficou AUSENTE do /usr/share
+    # por DIAS com o archcraft-grub-theme REGISTRADO no banco do pacman
+    # — o restaurador de v164 vestia o cache quando havia e a queda
+    # pacman morria no db.lck seguro pela MÃE em toda dose). O hook
+    # corre DENTRO da transação: quando o theme.txt NÃO veste na hora
+    # (sem cache no chão), o WORKER DA FRONTEIRA re-executa o
+    # restaurador com o banco LIVRE — o pacman devolve o tema do criador
+    # NA MESMA ATUALIZAÇÃO (fora do db.lck), a cópia sincroniza pro
+    # /boot e o grub.cfg regenera; o fallback de emergência embutido
+    # vestiu enquanto isso (o boot JAMAIS fica sem tema)
+    if [ ! -f /usr/share/grub/themes/archcraft/theme.txt ] \
+       && [ -e /var/lib/pacman/db.lck ]; then
+        if command -v systemd-run >/dev/null 2>&1; then
+            systemctl reset-failed elite-grub-restaura.service >/dev/null 2>&1 || true
+            if systemd-run --unit=elite-grub-restaura --collect /bin/sh -c \
+                '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-grub-theme' \
+                >/dev/null 2>&1; then
+                tlog "grub v165: o theme.txt ausente com o pacote registrado — o worker elite-grub-restaura espera a fronteira (db.lck) e REINSTALA o archcraft-grub-theme FORA da transação (o auto-curativo na própria atualização)"
+            fi
+        fi
+    fi
 fi
 
 # ── 19. E194-b T2 — A LIMPEZA PÓS-ATUALIZAÇÃO EM SEGUNDO PLANO (a       ────

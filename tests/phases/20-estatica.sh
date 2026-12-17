@@ -252,7 +252,7 @@ done
 file_line_exact "packages.add v163: o cachyos-mirrorlist alimenta o grade (o erro 255 da Loja morre)" "$PKG" 'cachyos-mirrorlist'
 file_line_exact "packages.remove v163: o yay de fora (o paru é o ÚNICO ajudante AUR)" "elite/packages.remove" 'yay'
 file_line_exact "packages.remove v163: o reflector de fora (o grade é o cachyos-rate-mirrors)" "elite/packages.remove" 'reflector'
-file_line_exact "packages.remove v163: o rate-mirrors genérico de fora (a duplicidade do grade morre)" "elite/packages.remove" 'rate-mirrors'
+file_hasnt "packages.remove v163→v165: o rate-mirrors SAIU da lista de fábrica (é DEPENDÊNCIA do cachyos-rate-mirrors — a âncora do elite-update; o grade da casa precisa dele)" "elite/packages.remove" '^rate-mirrors$'
 file_line_absent "packages.add v161: o yay NÃO volta (o paru é o ÚNICO ajudante AUR da casa)" "$PKG" '^yay$'
 # E190 T4 — O AUTOMOUNT É EVENTO DO DAEMON (zero residentes legados):
 # o udiskie Python APOSENTOU de novo e AGORA de verdade (o ouvidor
@@ -852,7 +852,7 @@ file_hasnt "lact v159: o posup NUNCA mais liga o lactd (o belt enable de era mor
 file_hasnt "debloat v159: o gtk-engine-murrine SAIU da fábrica (engine de GTK2 sem um app GTK2 na casa — a Fase 0 nomeou)" "elite/packages.add" 'gtk-engine-murrine'
 file_has "debloat v159: os codecs de era do upstream saem (libdv/libmpeg2/schroedinger/xvidcore — sem consumidor desde a era GTK2)" "elite/packages.remove" 'libdv'
 file_has "debloat v159: o schroedinger idem (a família inteira dos reprodutores de era)" "elite/packages.remove" 'schroedinger'
-file_has "t-act v159: a ceifa dos fósseis da Fase 0 mora NO WORKER da fronteira db.lck (o scriptlet NUNCA roda pacman — a lei F26; qt5vk REAL, qogirr, murrine)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cliphist qt5-virtualkeyboard archcraft-cursor-qogirr gtk-engine-murrine"'
+file_has "t-act v159→v165: a ceifa dos fósseis da Fase 0 mora NO WORKER da fronteira db.lck (o scriptlet NUNCA roda pacman — a lei F26; v165: o qt5-virtualkeyboard SAIU da whitelist — é dependência do archcraft-sddm-theme)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'cliphist archcraft-cursor-qogirr gtk-engine-murrine"'
 file_has "audit v159: o PACOTES_BANIDOS nasce no juiz desktop-resolve (a lista que nomeia um banido é réu)" "crates/craft-tools/src/audit.rs" 'const PACOTES_BANIDOS'
 # AS LIBS PURAS VEDADAS: nunca explícitas (nem casa, nem upstream) — a
 # transitividade do pacman é a única porta
@@ -1148,11 +1148,13 @@ file_hasnt "tree E195: o override nm-connection-editor.desktop NÃO VOLTA (o edi
 file_hasnt "tree E195: o craft-net.desktop NÃO VOLTA na gaveta" "elite/airootfs/usr/local/share/applications" 'craft-net.desktop'
 # E195 T2 — a TRANSIÇÃO nos ganchos: connman enabled, NM disabled,
 # sobe na hora quando nenhum NM segura o link; fósseis da gaveta colhidos
-file_has "hook E200 F2: a pilha nativa veste na TRANSAÇÃO (networkd/resolved/iwd/ufw no wants — o loop nomeia os QUATRO)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _e200_u in systemd-networkd.service systemd-resolved.service'
+file_has "hook E200 F2→v165: a pilha nativa veste na TRANSAÇÃO (networkd/resolved/ufw no wants — o iwd SAIU: o rádio é do udev pela regra 61-elite-radio, a briga da casa consigo mesma morre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _e200_u in systemd-networkd.service systemd-resolved.service'
+file_hasnt "hook E200 v165: o iwd NÃO VOLTA ao enable incondicional do hook (o symlink de 4s depois da ceifa era a contradição)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'iwd.service; do'
+file_hasnt "hook E200 v165: o iwd NÃO VOLTA ao wants da dose de upgrade idem" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'iwd.service ufw.service; do'
 file_has "hook E200 F2: o HANDOVER SEM QUEDA na transação (a pilha sobe primeiro, o dono de era desce depois — a rede nunca cai)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'HANDOVER COMPLETO'
 file_has "hook E200 F2: os fósseis de era saem do wants na transação (connman/NM/wpa — um supplicant só: o iwd)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _e200_r in connman.service NetworkManager.service'
 file_has "hook E195: os FÓSSEIS da gaveta de era colhidos na transação (craft-net/nm-connection-editor)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'for _fossil in craft-net.desktop nm-connection-editor.desktop'
-file_has "hook E200 F2: a dose de upgrade veste o MESMO cinto (os mestres iwd/networkd + os wants da pilha — o loop dos QUATRO)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _e200_u in systemd-networkd.service systemd-resolved.service'
+file_has "hook E200 F2→v165: a dose de upgrade veste o MESMO cinto (os wants da pilha SEM o iwd — o rádio é evento do udev)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _e200_u in systemd-networkd.service systemd-resolved.service'
 file_has "hook E200 F2→F29: a stack de era entra na WHITELIST explícita do debloat (connman junto do NM — 1.0-120 F1: um pacote SÓ sai se está NA LISTA; o iwgtk NÃO está: porta do dono; F29: o trio ufw/gufw/file-roller entra e o gerenciador de arquivos de era SAI)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'brave-origin connman connman-gtk gufw ufw file-roller'
 # E195 T2 — o pacote: connman de repo oficial entra, a stack NM sai
 file_line_exact "pkg E200 F2: o iwd de [extra] entra na ISO (o Supplicant Wi-Fi da casa — a pilha nativa)" "$PKG" 'iwd'
@@ -1575,8 +1577,8 @@ file_has "daemon v164: a autorização do serviço HID sem diálogo (a porta dos
 file_has "upgrade v164: o reconcile do hardware (a regra udev + o reload/trigger do udevadm na MESMA dose)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v164_hardware() {'
 file_has "upgrade v164: o bluetooth.service SÓ renasce quando o input.conf muda" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'install -m644 /usr/local/share/elite/bluetooth/input.conf'
 file_has "upgrade v164: o flatpak override --system --device=all (Nightcap/Sober/Heroic leem o uinput e o hidraw)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak override --system --device=all'
-file_has "fila v164: o game-devices-udev entra na fila individual do modo pacotes (a recusa honesta é nomeada quando o repo não o tem)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak octopi game-devices-udev; do'
-file_has "fila v164: o filtro do post-transaction ganha o game-devices-udev idem" "elite/airootfs/usr/local/bin/elite-post-transaction" 'flatpak octopi game-devices-udev; do'
+file_hasnt "fila v165: o game-devices-udev SAIU da fila do modo pacotes (NÃO EXISTE nos repos — a regra uaccess da casa cobre cada réu)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak octopi game-devices-udev; do'
+file_hasnt "fila v165: o game-devices-udev SAIU do filtro do post-transaction idem" "elite/airootfs/usr/local/bin/elite-post-transaction" 'flatpak octopi game-devices-udev; do'
 file_has "build v164: a regra uaccess viaja no pacote com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/udev/60-elite-hardware-uaccess.rules'
 # ══ v165 — O BLUETOOTH/DEVEM-EMPACOTADO-DE-FATO (a evidência do ══
 #    dump-unificado-v164 §3/§6: as regras v164 ficavam no STAGING sem
@@ -1600,6 +1602,26 @@ file_has "daemon v165: o AuthorizeService aceito veste o Trusted junto" "crates/
 file_has "heal v165: o autostart DUPLICADO do blueman-applet sai (o /etc/xdg é a única voz)" "elite/airootfs/usr/local/bin/elite-heal-sessao" 'blueman-applet.desktop'
 file_has "heal v165: o plugin X11-only desligado pela VIA OFICIAL (o plugin-list do GSettings do blueman)" "elite/airootfs/usr/local/bin/elite-heal-sessao" "'!GameControllerWakelock'"
 file_has "upgrade v165: o reconcile do main.conf na dose (o bluetooth.service só renasce quando muda)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'install -m644 /usr/local/share/elite/bluetooth/main.conf'
+# ══ v165 — O WORKER DA FRONTEIRA + PACOTES + GRUB AUTO-CURATIVO (a ══
+#    evidência do dump-unificado-v164 §3/§4: o cachyos-mirrorlist
+#    recusado em toda dose com o stderr engolido, o dispatch carimbando
+#    v163, o E200 recriando o wants do iwd 4s depois da ceifa e o
+#    theme.txt do GRUB ausente por dias com o pacote registrado) ══
+file_has "worker v165: o db.lck NO CHÃO já é fronteira (a recusa 'unable to lock database' de era morre — o worker é o único caminho)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'if [ "${2:-}" != "--agora" ] && [ -e /var/lib/pacman/db.lck ]; then'
+file_has "worker v165: a recusa ganha o STDERR REAL (o rc + o rabo do mktemp — a escola F24)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '2>"$_v165p_err"'
+file_has "worker v165: o despacho carimba v165 (a mensagem de v163 narrava conteúdo de v164)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'v165: o modo pacotes do post-upgrade DESPACHADO'
+file_has "debloat v165: o F22 lê o Required By em LC_ALL=C (o campo traduzido do pt_BR fazia o sed casar NADA — '(ninguém)' mentindo)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'LC_ALL=C pacman -Qi'
+file_hasnt "debloat v165: o qt5-virtualkeyboard SAIU da whitelist (Required By: archcraft-sddm-theme — o teclado do greeter)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'qt5-virtualkeyboard archcraft-cursor-qogirr'
+file_has "vkcube v165: o Vulkan Cube sombreado com NoDisplay (o vulkan-tools é dependência do lact — a demo não é app de menu)" "$AIROOTFS/usr/local/share/applications/vkcube.desktop" 'NoDisplay=true'
+file_has "vkcube v165: o Vulkan Cube PP sombreado idem" "$AIROOTFS/usr/local/share/applications/vkcubepp.desktop" 'NoDisplay=true'
+file_hasnt "fábrica v165: o rate-mirrors SAIU da ceifa da lista (dependência do cachyos-rate-mirrors)" "elite/packages.remove" '^rate-mirrors$'
+file_has "grub v165: o TEMA DE EMERGÊNCIA embutido no pacote (fundo sólido, zero imagem, fontes pf2 24/32)" "$AIROOTFS/usr/local/share/elite/grub-fallback/theme.txt" 'FALLBACK OFFLINE'
+file_exists "grub v165: a fonte pf2 24 do fallback" "$AIROOTFS/usr/local/share/elite/grub-fallback/dejavu_sans_24.pf2"
+file_exists "grub v165: a fonte pf2 32 do fallback" "$AIROOTFS/usr/local/share/elite/grub-fallback/dejavu_32.pf2"
+file_has "grub v165: o fallback veste quando o tema do criador não pode (o boot nunca fica sem tema)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'grub-fallback'
+file_has "grub v165: a queda pacman ADIA com o db.lck no chão (o worker da fronteira é quem tenta)" "$AIROOTFS/usr/local/bin/elite-grub-theme" 'a queda pacman ADIA'
+file_has "grub v165: o AUTO-CURATIVO na própria atualização (o worker elite-grub-restaura reinstala FORA do db.lck)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-grub-restaura'
+file_has "build v165: o tema de emergência viaja no package() do molde" ".ci/build.sh" 'MOLDE[grubfb_install]'
 file_has "build v164: o input.conf viaja no pacote com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/bluetooth/input.conf'
 file_has "io v159: o HD MECÂNICO veste BFQ (a latência justa do desktop sob carga de I/O — o juízo da bancada)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"'
 file_absent "io v159: a regra 99-elite-io de era MORREU (um dono por lei — o 60-* veste antes dos defaults)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules"
@@ -2067,7 +2089,8 @@ file_has "migra v162: a migração do polvo na CHAVE REAL (Aur_Tool_Name=yay→p
 file_has "migra v162: o ARQUIVO MORTO sai dos rigs vivos (o lixo de plantio de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o ARQUIVO MORTO ~/.config/cachyos-packageinstaller'
 file_has "migra v162: o modo pacotes instala UM-POR-UM fora da transação (um repo frio nunca mais mata o lote inteiro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -S --needed --noconfirm "$_v161p_pac"'
 file_has "migra v162: o reset-failed antes do systemd-run (a lição F24 — o FAILED de sessão passada recusava o worker em silêncio)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl reset-failed elite-ponte-pacotes.service'
-file_has "migra v163: a colheita do quarteto redundante (o yay E o reflector E o rate-mirrors E o gearlever — o paru é o único ajudante, o cachyos-rate-mirrors é o único grade)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _v161p_ceifa in yay reflector rate-mirrors gearlever'
+file_has "migra v163→v165: a colheita do TRIO de era (o yay E o reflector E o gearlever — o rate-mirrors SAIU: é dependência do cachyos-rate-mirrors, a âncora do elite-update)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _v161p_ceifa in yay reflector gearlever'
+file_hasnt "migra v165: o rate-mirrors NÃO volta à ceifa (o pacman recusava a remoção com o dependente vivo em toda dose)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for _v161p_ceifa in yay reflector rate-mirrors gearlever'
 file_has "migra v163: o cachyos-mirrorlist na fila do modo pacotes (o grade lê o mirrorlist que SÓ ele entrega — o erro 255 morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi'
 file_has "hook v163: o reflector entra no filtro do despacho (o trio redundante colhe na MESMA fila)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq reflector'
 file_has "hook v163: o rate-mirrors entra no filtro do despacho (a duplicidade do grade morre)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq rate-mirrors'

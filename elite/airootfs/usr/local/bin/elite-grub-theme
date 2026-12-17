@@ -132,15 +132,31 @@ ressincroniza() {
         [ -n "$_rs_tmp" ] && rm -rf "$_rs_tmp" 2>/dev/null || true
     fi
     # (2) A QUEDA: o pacman (RE)INSTALA (rede/repo — os DOIS cenários:
-    # o pacote fora do chão entra, o instalado-sem-cache volta); com o
-    # db.lck seguro o pacman recusa honesto e a PRÓXIMA porta (o worker
-    # da fronteira pós-lock) tenta de novo
-    if command -v pacman >/dev/null 2>&1 \
-       && pacman -S --noconfirm "$PACOTE_TEMA" >/dev/null 2>&1; then
-        glog "restaurador v164: o pacote $PACOTE_TEMA (RE)INSTALADO pela queda (sem cache no chão — o repo devolveu)"
-        return 0
+    # o pacote fora do chão entra, o instalado-sem-cache volta).
+    # v165 — O db.lck NO CHÃO É FRONTEIRA (a evidência do
+    # dump-unificado-v164 §3: o pacman -S DENTRO da transação viva
+    # morria no 'unable to lock database' engolido — o restaurador
+    # 're-tentava' em toda dose pela mesma porta morta; com o lock no
+    # chão a queda NEM ACORDA: o worker da fronteira pós-lock é quem
+    # re-executa ESTE verbo com o banco LIVRE de verdade)
+    if [ -e /var/lib/pacman/db.lck ]; then
+        glog "restaurador v165: o db.lck está no chão — a queda pacman ADIA (o worker da fronteira re-executa o restaurador com o banco livre; o cache de cima já vestiu se havia)"
+        return 1
     fi
-    glog "restaurador v164: a restauração do $PACOTE_TEMA recusada (sem cache, sem rede ou db.lck seguro? — o GRUB padrão limpo veste e o worker da fronteira re-tenta)"
+    if command -v pacman >/dev/null 2>&1; then
+        _rs_err="$(mktemp 2>/dev/null || echo /tmp/.elite-grub-err.$$)"
+        if pacman -S --noconfirm "$PACOTE_TEMA" >/dev/null 2>"$_rs_err"; then
+            rm -f "$_rs_err" 2>/dev/null || true
+            unset _rs_err
+            glog "restaurador v165: o pacote $PACOTE_TEMA (RE)INSTALADO pela queda (sem cache no chão — o repo devolveu, stderr capturado)"
+            return 0
+        fi
+        _rs_voz="$(tail -c 200 "$_rs_err" 2>/dev/null | tr '\n' ';')"
+        rm -f "$_rs_err" 2>/dev/null || true
+        unset _rs_err
+        glog "restaurador v165: a restauração do $PACOTE_TEMA recusada · stderr: ${_rs_voz:-vazio} (a causa REAL no papel — o fallback de emergência da casa veste por ora)"
+        unset _rs_voz
+    fi
     return 1
 }
 
@@ -215,9 +231,30 @@ verbo_restaura() {
             echo "restaurador: GRUB_THEME aponta o tema original do pacote ($_r_tema)"
         fi
     else
-        # (3) O PADRÃO LIMPO: sem pacote e sem original, a linha morre
-        # COMENTADA — o GRUB padrão, limpo e legível
-        if grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
+        # (3 · v165) O FALLBACK DE EMERGÊNCIA DA CASA (a evidência do
+        # dump-unificado-v164 §3: o theme.txt ficou DIAS ausente com o
+        # pacote registrado no banco — o rig sem cache e sem rede não
+        # podia vestir NADA; o tema minimalista EMBARCADO no
+        # elite-system veste AGORA: fundo sólido escuro, ZERO imagem,
+        # fontes .pf2 24/32 do próprio pacote — o boot ganha tema na
+        # MESMA dose e o archcraft-grub-theme volta a vestir na
+        # próxima fronteira livre)
+        if [ -f /usr/local/share/elite/grub-fallback/theme.txt ]; then
+            mkdir -p "$BOOT_THEMES/elite-fallback" 2>/dev/null || true
+            if cp -a /usr/local/share/elite/grub-fallback/. "$BOOT_THEMES/elite-fallback/" 2>/dev/null \
+               && [ -f "$BOOT_THEMES/elite-fallback/theme.txt" ]; then
+                _r_fallback="$BOOT_THEMES/elite-fallback/theme.txt"
+                if ! grep -q "^GRUB_THEME=\"$_r_fallback\"$" "$GRUB_DEFAULT" 2>/dev/null; then
+                    veste_linha "$_r_fallback"
+                    _r_mudou=1
+                    glog "restaurador v165: o FALLBACK DE EMERGÊNCIA vestiu ($_r_fallback — o tema minimalista EMBARCADO do pacote: fundo sólido, zero imagem, fontes pf2 24/32; o archcraft-grub-theme volta na próxima fronteira livre)"
+                    echo "restaurador: o fallback de emergência vestiu (o tema embutido do elite-system)"
+                fi
+                unset _r_fallback
+            fi
+        elif grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null; then
+            # sem o fallback no disco (pacote de era): o padrão limpo
+            # veste — a linha morre COMENTADA
             comenta_linha
             _r_mudou=1
             glog "restaurador: GRUB_THEME COMENTADO (sem o pacote do criador — o GRUB padrão limpo e legível veste)"
@@ -281,6 +318,9 @@ verbo_check() {
     grep -q '^GRUB_THEME=' "$GRUB_DEFAULT" 2>/dev/null \
         && echo "check: GRUB_THEME vivo — $(grep '^GRUB_THEME=' "$GRUB_DEFAULT" | tail -1)" \
         || echo "check: GRUB_THEME comentado/ausente — o padrão limpo veste"
+    [ -d "$BOOT_THEMES/elite-fallback" ] \
+        && echo "check: o FALLBACK DE EMERGÊNCIA vive no /boot (o tema embutido do elite-system — o criador volta na próxima fronteira livre)" \
+        || true
     unset _c_tema
 }
 

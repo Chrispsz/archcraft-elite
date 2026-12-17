@@ -1,0 +1,11 @@
+[Desktop Entry]
+# v165 — OVERRIDE NoDisplay (a contracara do vkcube.desktop: o
+# 'Vulkan Cube PP' do vulkan-tools é o DEMO C++ da mesma validação de
+# driver — a gaveta não lista demo de teste; o lact segue dono da
+# validação da GPU e o pacote segue intacto, a UI é que não lista).
+Type=Application
+Name=Vulkan Cube PP
+NoDisplay=true
+Exec=vkcubepp
+Icon=application-x-executable
+Categories=Graphics;

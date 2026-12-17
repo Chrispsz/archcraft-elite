@@ -1,0 +1,48 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · tema GRUB minimalista DE EMERGÊNCIA (v165)
+# ═══════════════════════════════════════════════════════════════════════════
+# O FALLBACK OFFLINE da casa (a evidência do dump-unificado-v164 §3: o
+# archcraft-grub-theme 1.0-7 ficou DIAS com o theme.txt AUSENTE do
+# /usr/share mesmo registrado no banco do pacman — o restaurador da v164
+# veste DO CACHE pelo bsdtar e da REDE pelo pacman, mas o rig SEM cache
+# e SEM rede precisa de UM tema que NUNCA falhe). Este tema é
+# EXCLUSIVAMENTE o socorro: fundo sólido escuro, ZERO imagem (nada para
+# baixar, nada para corromper), o boot_menu CENTRALIZADO e as fontes
+# .pf2 24/32 EMBARCADAS no pacote elite-system (os mesmos pf2 do
+# archcraft-grub-theme upstream — o grub-mkconfig carrega TODO *.pf2 do
+# diretório do tema na geração do grub.cfg). O tema OFICIAL do archcraft
+# segue o dono de sempre: este só veste quando aquele não pode.
+title-text: ""
+desktop-color: "#11111b"
+terminal-font: "DejaVu Sans Regular 24"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
+# O menu centralizado (a régua da casa: 50% da largura no centro)
++ boot_menu {
+  left = 25%
+  top = 35%
+  width = 50%
+  height = 40%
+  item_font = "DejaVu Sans Regular 24"
+  item_color = "#cdd6f4"
+  selected_item_color = "#cba6f7"
+  item_height = 40
+  item_spacing = 12
+  item_padding = 6
+}
+
+# A contagem regressiva (o aviso de sempre no pé da tela)
++ label {
+  top = 84%
+  left = 30%
+  width = 40%
+  align = "center"
+  id = "__timeout__"
+  text = "Iniciando em %d segundos"
+  color = "#a6adc8"
+  font = "DejaVu Regular 32"
+}

@@ -1,0 +1,16 @@
+[Desktop Entry]
+# v165 — OVERRIDE NoDisplay (a evidência do dump-unificado-v164 §3: o
+# vulkan-tools 1.4.370.0 chega em QUALQUER rig pela árvore de
+# dependência do lact e entrega DOIS lançadores de teste na gaveta —
+# 'Vulkan Cube' e 'Vulkan Cube PP' são DEMOS de validação de driver,
+# não apps de menu; o lact é quem valida a GPU de verdade). Este
+# arquivo sombreia o vkcube.desktop do pacote vulkan-tools em
+# /usr/share/applications (o /usr/local vem ANTES no XDG_DATA_DIRS) e
+# esconde SEM tocar em arquivo de terceiro — o pacote, o binário e a
+# dependência do lact seguem INTACTOS: a UI é que não lista (E134).
+Type=Application
+Name=Vulkan Cube
+NoDisplay=true
+Exec=vkcube
+Icon=application-x-executable
+Categories=Graphics;

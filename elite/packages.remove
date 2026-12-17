@@ -646,4 +646,6 @@ xvidcore
 ## /etc/pacman.d/cachyos-mirrorlist que o grade LÊ.
 yay
 reflector
-rate-mirrors
+## v165 — o rate-mirrors SAI da ceifa (é DEPENDÊNCIA do cachyos-rate-mirrors —
+## a âncora do próprio elite-update; a remoção era recusada pelo pacman em
+## TODA dose com o dependente vivo engolido no /dev/null)

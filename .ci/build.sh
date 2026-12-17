@@ -889,6 +889,18 @@ cp -p /work/elite/airootfs/etc/bluetooth/main.conf \
       /tmp/elite-src/elite-system/files/etc/bluetooth/main.conf
 cp -p /work/elite/airootfs/etc/bluetooth/main.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth/main.conf
+# v165 — O TEMA GRUB DE EMERGÊNCIA NO PACOTE (a evidência do
+# dump-unificado-v164 §3: o theme.txt ficou DIAS ausente com o pacote
+# registrado — o rig sem cache e sem rede precisa de UM tema que nunca
+# falhe: fundo sólido escuro, ZERO imagem e as fontes .pf2 24/32
+# EMBARCADAS — os mesmos pf2 do archcraft-grub-theme upstream)
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/grub-fallback
+cp -p /work/elite/airootfs/usr/local/share/elite/grub-fallback/theme.txt \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/grub-fallback/theme.txt
+cp -p /work/elite/airootfs/usr/local/share/elite/grub-fallback/dejavu_sans_24.pf2 \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/grub-fallback/dejavu_sans_24.pf2
+cp -p /work/elite/airootfs/usr/local/share/elite/grub-fallback/dejavu_32.pf2 \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/grub-fallback/dejavu_32.pf2
 # E136 — OS MESTRES DO MANGOHUD NO PACOTE (os 3 perfis zero-config da
 # PARTE 2/2): /usr/local/share/elite/mangohud/*.conf — o elite-mangohud
 # troca o symlink do home para cá (o toggle sem editor; o skel nasce com
@@ -1321,6 +1333,11 @@ ${unames_user}
     install -d "${pkgdir}/usr/local/share/elite/bluetooth"
     install -m644 "${startdir}/files/usr/local/share/elite/bluetooth/input.conf" "${pkgdir}/usr/local/share/elite/bluetooth/input.conf"
     install -m644 "${startdir}/files/usr/local/share/elite/bluetooth/main.conf" "${pkgdir}/usr/local/share/elite/bluetooth/main.conf"'$'\n'
+    MOLDE[grubfb_install]='    install -d "${pkgdir}/usr/local/share/elite/grub-fallback"
+    install -m644 "${startdir}/files/usr/local/share/elite/grub-fallback/theme.txt" "${pkgdir}/usr/local/share/elite/grub-fallback/theme.txt"
+    install -m644 "${startdir}/files/usr/local/share/elite/grub-fallback/dejavu_sans_24.pf2" "${pkgdir}/usr/local/share/elite/grub-fallback/dejavu_sans_24.pf2"
+    install -m644 "${startdir}/files/usr/local/share/elite/grub-fallback/dejavu_32.pf2" "${pkgdir}/usr/local/share/elite/grub-fallback/dejavu_32.pf2"'$'\n'
+    MOLDE[grubfb_rm]='    rm -rf /usr/local/share/elite/grub-fallback 2>/dev/null || true'$'\n'
     MOLDE[bluetooth_rm]='    for f in /etc/udev/rules.d/60-elite-hardware-uaccess.rules /etc/udev/rules.d/61-elite-radio.rules /etc/bluetooth/input.conf /etc/bluetooth/main.conf /usr/local/share/elite/udev/60-elite-hardware-uaccess.rules /usr/local/share/elite/udev/61-elite-radio.rules /usr/local/share/elite/bluetooth/input.conf /usr/local/share/elite/bluetooth/main.conf; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
@@ -4811,7 +4828,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4863,7 +4880,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

@@ -1886,17 +1886,28 @@ if [ "${1:-}" = "pacotes" ]; then
     # v161 morria exatamente assim na bancada, o worker nunca subia e
     # o papel ficava mudo)
     systemctl reset-failed elite-ponte-pacotes.service >/dev/null 2>&1 || true
-    if [ "${2:-}" != "--agora" ] && transacao_pacman_viva; then
+    # v165 — O db.lck NO CHÃO JÁ É FRONTEIRA (a evidência do
+    # dump-unificado-v164 §3: o cachyos-mirrorlist 27-1 CONFIRMADO no
+    # repo [cachyos] sem dependências nem conflitos foi RECUSADO pelo
+    # worker em TODA dose — o pacman -S corria DENTRO da transação viva
+    # com o db.lck seguro pela mãe e morria no 'unable to lock
+    # database', engolido pelo /dev/null e narrado como 'sem rede/repo?'
+    # — o chute de era; o juiz transacao_pacman_viva via o lock LIVRE
+    # em janelas do próprio pacman e liberava a via DIRETA). O worker
+    # da fronteira é o ÚNICO caminho quando o db.lck existe — o fóssil
+    # pós-crash acorda na hora (o flock -n da espera veste) e a
+    # transação viva espera a mãe soltar de verdade.
+    if [ "${2:-}" != "--agora" ] && [ -e /var/lib/pacman/db.lck ]; then
         if command -v systemd-run >/dev/null 2>&1 \
            && systemd-run --unit=elite-ponte-pacotes --collect \
                   /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade pacotes --agora' \
                   >/dev/null 2>&1; then
-            tlog "v162 pacotes: transação VIVA — o worker elite-ponte-pacotes espera a fronteira (db.lck) e veste a pilha FORA do pacman (a escola F28-b, agora com reset-failed)"
+            tlog "v165 pacotes: fronteira db.lck no chão — o worker elite-ponte-pacotes espera a mãe soltar e veste a pilha FORA do pacman (a recusa 'unable to lock database' de era morre aqui)"
             exit 0
         fi
         nohup /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade pacotes --agora' \
             >/dev/null 2>&1 &
-        tlog "v162 pacotes: transação VIVA — o worker nohup espera a fronteira (db.lck) e veste a pilha FORA do pacman (a escola F28-b)"
+        tlog "v165 pacotes: fronteira db.lck no chão — o worker nohup espera a mãe soltar e veste a pilha FORA do pacman"
         exit 0
     fi
     # v162 — UM-POR-UM (a lição da bancada v161: o pacman -S de LOTE é
@@ -1909,26 +1920,40 @@ if [ "${1:-}" = "pacotes" ]; then
     # espelhos — o cachyos-rate-mirrors lê o /etc/pacman.d/cachyos-
     # mirrorlist que SÓ o pacote cachyos-mirrorlist entrega; sem o
     # pacote o grade nasce MORTO)
-    # v164 — o game-devices-udev entra na fila INDIVIDUAL (a evidência do
-    # dump-profundo-v163 §6: os controles dependem das regras de HID da
-    # comunidade quando o pacote existe no repo; o um-por-um de sempre
-    # NOMEIA a recusa sem matar os irmãos quando ele não existe)
-    for _v161p_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi game-devices-udev; do
+    # v165 — o game-devices-udev SAI da fila (a evidência do
+    # dump-unificado-v164 §3: 'erro: o pacote game-devices-udev não foi
+    # encontrado' em TODA dose — ele NÃO EXISTE nos repos configurados;
+    # a regra 60-elite-hardware-uaccess.rules da casa cobre CADA réu do
+    # dump que ele cobriria: gamepads/js/event, uinput/uhid, hidraw e os
+    # vendors de controle pelo ID)
+    # v165 — A RECUSA GANHA O STDERR REAL (a evidência do
+    # dump-unificado-v164 §3: o >/dev/null 2>&1 de era engolia o
+    # motivo — o 'unable to lock database' e o 'target not found'
+    # viravam o MESMO chute 'sem rede/repo?'; a escola F24 do debloat
+    # captura o rc + o rabo do stderr num mktemp e o PAPEL nomeia a
+    # causa de verdade)
+    for _v161p_pac in xclip paru cachyos-packageinstaller cachyos-rate-mirrors cachyos-mirrorlist flatpak octopi; do
         pacman -Qq "$_v161p_pac" >/dev/null 2>&1 && continue
-        if pacman -S --needed --noconfirm "$_v161p_pac" >/dev/null 2>&1; then
-            tlog "v162 pacotes: $_v161p_pac VESTIU (instalação própria, um-por-um — o lote de era morria todo por um repo frio)"
+        _v165p_err="$(mktemp 2>/dev/null || echo /tmp/.elite-pac-err.$$)"
+        if pacman -S --needed --noconfirm "$_v161p_pac" >/dev/null 2>"$_v165p_err"; then
+            tlog "v165 pacotes: $_v161p_pac VESTIU (instalação própria, um-por-um — o lote de era morria todo por um repo frio)"
         else
-            tlog "v162 pacotes: $_v161p_pac recusado (sem rede/repo? — nomeado, a próxima dose e a adoção da elite-dose tentam de novo)"
+            _v165p_voz="$(tail -c 200 "$_v165p_err" 2>/dev/null | tr '\n' ';')"
+            tlog "v165 pacotes: $_v161p_pac recusado · stderr: ${_v165p_voz:-vazio} (nomeado pela causa REAL — a próxima dose e a adoção da elite-dose tentam de novo)"
+            unset _v165p_voz
         fi
+        rm -f "$_v165p_err" 2>/dev/null || true
+        unset _v165p_err
     done
     # v162 — A COLHEITA DOS DOIS DE ERA (o yay E o gearlever: o paru é
     # o único ajudante AUR e o AppImage da Loja abre pela própria mão)
-    # v163 — O TRIO REDUNDANTE FECHA A CONTA (a evidência do
-    # dump-profundo-v162 §5: o yay duplicava o paru, o reflector é o
-    # grade do ARCH (a casa é CachyOS — o cachyos-rate-mirrors manda) e
-    # o rate-mirrors genérico duplica o grade da casa; os TRÊS saem dos
-    # rigs pela mesma ceifa, cada um com o próprio veredito)
-    for _v161p_ceifa in yay reflector rate-mirrors gearlever; do
+    # v163 → v165 — A COLHEITA DOS DOIS DE ERA (a evidência do
+    # dump-unificado-v164 §3: o yay tem Required By: None (o octopi já
+    # usa o paru) e o reflector idem — os DOIS saem; o rate-mirrors
+    # SAI da ceifa de v163: ele é DEPENDÊNCIA do cachyos-rate-mirrors
+    # (a âncora do próprio elite-update — o pacman recusava a remoção
+    # em TODA dose e o 'dependente vivo?' era o motivo engolido)
+    for _v161p_ceifa in yay reflector gearlever; do
         if pacman -Qq "$_v161p_ceifa" >/dev/null 2>&1; then
             if pacman -Rns --noconfirm "$_v161p_ceifa" >/dev/null 2>&1 || pacman -Rn --noconfirm "$_v161p_ceifa" >/dev/null 2>&1; then
                 tlog "v163 pacotes: o $_v161p_ceifa de era SAIU (o paru é o único ajudante AUR, o cachyos-rate-mirrors é o único grade — a redundância morre)"
@@ -4582,8 +4607,14 @@ fi
 # (3) OS WANTS DA PILHA NATIVA (o ln -sf é a lei do hook em chão sem
 #     PID 1 — o systemd do rig vivo aceita os verbs, o ln cobre o que
 #     recusar; NUNCA mask nos de era: o binário é do dono)
+# v165 — O iwd SAI do wants (a evidência do dump-unificado-v164 §4:
+# este enable recriava o symlink do multi-user QUATRO SEGUNDOS depois
+# do v164_boot_radio ceifar o fóssil — a casa brigava consigo mesma em
+# toda dose e o rádio voltava à fila do boot; o puxão é da regra
+# 61-elite-radio.rules pelo DISPOSITIVO, o graphical.target segue
+# sub-1.4s)
 for _e200_u in systemd-networkd.service systemd-resolved.service \
-               iwd.service ufw.service; do
+               ufw.service; do
     for _e200_base in /usr/lib/systemd/system /lib/systemd/system; do
         [ -e "${_e200_base}/${_e200_u}" ] || continue
         mkdir -p /etc/systemd/system/multi-user.target.wants 2>/dev/null || true
