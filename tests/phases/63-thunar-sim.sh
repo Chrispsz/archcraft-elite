@@ -191,8 +191,32 @@ rc=$?
 # não veste, a GRAMÁTICA DO THUNAR no tap REAL veste de queda com o
 # destino = o $PWD; a cura alcança SÓ as entradas NOVAS (a foto do
 # antes é a régua — o chão do dono NUNCA é varrido por inteiro).
+# v164-b — OS MOTORES DE MENTIRA QUE RECUSAM LIMPOS (a lição do Canal
+# testing a03cf44: o bsdtar REAL do container de CI "extrai" o
+# pseudo-archive de texto do palco pelo leitor mtree do libarchive —
+# nasce LIXO no destino, a foto do antes vê o lixo e a QUEDA do TAP
+# REAL morria PULADA com o rc=5 do motor de era; o palco planta os
+# TRÊS motores recusando LIMPOS para a cadeia ser DETERMINÍSTICA em
+# qualquer chão — o contrato do G é o CAMINHO da queda, não o
+# comportamento do libarchive com texto)
+plantar_motores_refusando() { # plantar_motores_refusando <dir-bin>
+    mkdir -p "$1"
+    for _pmr_motor in bsdtar 7z unzip; do
+        cat >"$1/$_pmr_motor" <<PMRSTUB
+#!/bin/sh
+# o $_pmr_motor de mentira — RECUSA limpo (zero lixo no destino)
+exit 1
+PMRSTUB
+        chmod 755 "$1/$_pmr_motor"
+    done
+    unset _pmr_motor
+}
+
 G="$SIM/g-here-2args"
 mkdir -p "$G/usr/lib/xfce4/thunar-archive-plugin" "$G/home" "$G/bin" "$G/chao-da-bancada"
+# os TRÊS motores da casa recusam LIMPOS (o palco determinístico — a
+# queda do G é o CAMINHO até o tap REAL, não o libarchive com texto)
+plantar_motores_refusando "$G/bin"
 # o motor de mentira que RECUSA (rc=5): o xarchiver direto não veste e
 # a queda da gramática do Thunar salva a extração — o no-op mentiroso
 # de era (rc=0 calado com o chão limpo) morre provado NESTE palco
@@ -269,6 +293,9 @@ unset G _mode_pasta _mode_arq _mode_zip _mode_viz _mode_viz_ok
 # árvore inteira dele).
 G2="$SIM/g2-here-3args"
 mkdir -p "$G2/usr/lib/xfce4/thunar-archive-plugin" "$G2/home" "$G2/bin" "$G2/destino-thunar"
+# os TRÊS motores recusam LIMPOS (o xarchiver de era veste DEPOIS deles
+# — o palco determinístico de qualquer chão)
+plantar_motores_refusando "$G2/bin"
 # o motor de mentira que VESTE de primeira: SÍNCRONO no cwd (o tap
 # veste o subshell cd'ado no destino declarado — o background de era
 # morre provado pelo chão completo no primeiro stat)
@@ -325,6 +352,9 @@ _mode_zip="$(stat -c %a "$G2/pacote.zip" 2>/dev/null || echo '?')"
 # cheio)
 G2B="$SIM/g2b-here-3args-queda"
 mkdir -p "$G2B/usr/lib/xfce4/thunar-archive-plugin" "$G2B/home" "$G2B/bin" "$G2B/destino-thunar"
+# os TRÊS motores recusam LIMPOS idem (a queda da gramática NATIVA é o
+# contrato — o lixo do leitor mtree do libarchive não pode pular ela)
+plantar_motores_refusando "$G2B/bin"
 cat >"$G2B/bin/xarchiver" <<'XG2B'
 #!/bin/sh
 # o xarchiver de mentira — recusa de bancada (o motor direto não veste)
