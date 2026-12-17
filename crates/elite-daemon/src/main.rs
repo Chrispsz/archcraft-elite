@@ -924,9 +924,10 @@ fn main() {
                  + re-aplicação do monitor do boot \
                  + o ouvidor do gamemoded (ClientCount — o jogo que pede \
                  sozinho veste a pilha, F29) \
-                 + a ponte universal de clipboard em RAM (Wayland ↔ Xwayland \
-                 por evento + sonda 1s, hash anti-loop e retenção por posse — \
-                 v161: o Ctrl+C de um mundo vira o Ctrl+V do outro) \
+                 + o ouvidor de clipboard Wayland orientado a evento \
+                 (wl-paste --watch — a interop Wayland ↔ Xwayland é do \
+                 PRÓPRIO labwc/wlroots; zero xclip, zero sonda, zero \
+                 retenção — v165) \
                  + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero \
                  Xwayland no boot)"
             );
@@ -1136,6 +1137,9 @@ pub(crate) fn fim_da_sessao(motivo: &str) {
         ],
         libc::SIGTERM,
     );
+    // v165 — o ouvidor de clipboard (wl-paste --watch) morre JUNTO (o
+    // filho órfão de era era reparentado pro init — o comm é a prova)
+    clipboard::encerra();
     eprintln!(
         "elite-daemon: fim da sessão — SIGTERM aos filhos gerenciados ({n} sinalizado(s) por comm; o supervisor colhe os NOSSOS pelo handle no ciclo seguinte)"
     );

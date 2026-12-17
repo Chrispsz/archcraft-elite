@@ -471,15 +471,20 @@ file_has "bar v162: a escada do glifo Wi-Fi veste o GRAU do sinal (weak/ok/good/
 file_has "bar v162: o tooltip com o sinal na primeira linha (Casa · sinal 69% — o dono lê sem abrir nada)" "crates/craft-bar-rs/src/state.rs" 'pub fn tooltip_rede_sinal'
 file_has "bar v162: a bateria BT no tooltip do bluetooth (o % do dispositivo SEM poluir a faixa)" "crates/craft-bar-rs/src/ui.rs" 'bateria do dispositivo {b}%'
 file_has "bar v162: o ícone do wifi lê o sinal do contrato (a escada acorda pelo WifiEstado.sinal)" "crates/craft-bar-rs/src/ui.rs" 'wifi.as_ref().and_then(|w| w.sinal)'
-# ══ v163 — A PONTE DE CLIPBOARD COM O MUNDO X11 RESOLVIDO (a evidência ══
-#    do dump-profundo-v162: os Testes A/B falharam — o xclip do daemon
-#    nascia SEM o DISPLAY vivo e SEM o XAUTHORITY do Xwayland: o unit
-#    --user herda o activation environment, que não carrega o cookie do
-#    compositor; e a sonda de 1s perdia a janela de 0.5s da bancada) ══
-file_has "daemon v163: o DISPLAY dinâmico do lado X (o env quando o socket vive OU o primeiro /tmp/.X11-unix/X* — o Xwayland que acordou depois do daemon nunca escapa)" "crates/elite-daemon/src/clipboard.rs" 'fn display_x11'
-file_has "daemon v163: o XAUTHORITY dinâmico (o env do dono > o cookie wlroots /tmp/xauth-* do uid > o ~/.Xauthority — resolvido NO INSTANTE de cada spawn)" "crates/elite-daemon/src/clipboard.rs" 'fn xauthority_x11'
-file_has "daemon v163: TODO spawn do xclip veste o ambiente resolvido (DISPLAY + XAUTHORITY no fork — o unit --user não carrega o mundo do compositor)" "crates/elite-daemon/src/clipboard.rs" 'fn veste_env_x11'
-file_has "daemon v163: a sonda X de 200ms (a janela de 0.5s da bancada — o Ctrl+C no navegador vira Ctrl+V no app Xwayland DENTRO do prazo)" "crates/elite-daemon/src/clipboard.rs" 'const SONDA_X_MS: u64 = 200'
+# ══ v165 — O OUVIDOR DE CLIPBOARD WAYLAND ORIENTADO A EVENTO (a ══
+#    evidência do dump-unificado-v164 §5: o wl-paste --list-types da
+#    bancada listava OITO MIME types enquanto o xclip -t TARGETS da
+#    ponte morria com 'target TARGETS not available' — a interoperabili-
+#    dade Wayland ↔ Xwayland é do PRÓPRIO labwc/wlroots; a ponte de
+#    v161–v164 (sonda X de 200ms/1s, espelho bidirecional, retenção por
+#    posse e a escada XAUTHORITY) MORRE inteira) ══
+file_has "daemon v165: o ouvidor de evento puro (wl-paste --watch — zero CPU em repouso, a lei E135)" "crates/elite-daemon/src/clipboard.rs" '"--watch",'
+file_hasnt "daemon v165: a sonda X de era NÃO volta (zero xclip no código, zero polling — a interop é do compositor)" "crates/elite-daemon/src/clipboard.rs" 'Command::new("xclip")'
+file_hasnt "daemon v165: o espelho/retenção de era NÃO volta (nada reescreve a seleção)" "crates/elite-daemon/src/clipboard.rs" 'Command::new("wl-copy")'
+file_hasnt "daemon v165: a escada XAUTHORITY de era NÃO volta (o cookie só existia para o xclip)" "crates/elite-daemon/src/clipboard.rs" 'fn xauthority_x11'
+file_has "daemon v165: o filho wl-paste encerra com a sessão (o comm do /proc é a prova antes do sinal)" "crates/elite-daemon/src/clipboard.rs" 'pub fn encerra()'
+file_has "daemon v165: o supervisor limpo chama o encerra do ouvidor" "crates/elite-daemon/src/supervise.rs" 'crate::clipboard::encerra();'
+file_has "daemon v165: o fim da sessão chama o encerra do ouvidor (o cinto imediato por comm)" "crates/elite-daemon/src/main.rs" 'clipboard::encerra();'
 # ══ v163 — A MESA REAL NOS RIGS DE ERA (a evidência da bancada 1.0-162: ══
 #    o Super+2/Super+3 e o clique na dock voltavam o foco para a mesa 1
 #    — o rc.xml de rig antigo carregava o Execute SEM o GoToDesktop
@@ -2006,20 +2011,22 @@ file_has "migra v161: o backup único da migração" "$AIROOTFS/usr/local/bin/el
 file_has "migra v161: a porta da CI para o rig de mentira" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v161exe'
 file_has "migra v161: o cerco respeita o bind DO DONO (a dose só veste a tecla SEM dono)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'a dose só veste a tecla SEM'
 file_has "migra v161: o juízo SEMÂNTICO veste o papel (o labwc-actions da F28/F29 — o None passa pelo mesmo juiz)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'craft-audit labwc-actions "$_v161_tmp"'
-# v161 — A PONTE UNIVERSAL DE CLIPBOARD EM RAM (a cura da ilha de seleções
-# do dump-profundo-v160: o xclip NEM existia no rig — 'erro: o pacote
-# "xclip" não foi encontrado' — e o Ctrl+C de um mundo nunca chegava ao
-# outro; o cliphist segue BANIDO — zero histórico em disco)
-file_has "daemon v161: o módulo da ponte nasce (o clipboard.rs do daemon)" "crates/elite-daemon/src/clipboard.rs" 'A PONTE UNIVERSAL DE CLIPBOARD EM RAM'
-file_has "daemon v161: o ouvidor Wayland no EVENTO do compositor (wl-paste --watch — o leitor BLOQUEIA no read, zero CPU em repouso)" "crates/elite-daemon/src/clipboard.rs" '"--watch"'
-file_has "daemon v161: o lado X pela seleção CLIPBOARD do Xwayland (o xclip da dose)" "crates/elite-daemon/src/clipboard.rs" '"-selection", "clipboard"'
-file_has "daemon v161: a guarda anti-loop por hash em RAM (o eco do próprio espelho morre na porta — a dança nunca nasce)" "crates/elite-daemon/src/clipboard.rs" 'fn hash_de'
-file_has "daemon v161: a RETENÇÃO em RAM por posse (o wl-copy e o xclip -i forkam residentes — a fonte pode morrer que o texto segue colável)" "crates/elite-daemon/src/clipboard.rs" 'fn espelha_para_x'
-file_has "daemon v161: a retomada quando a fonte X morre (a sonda re-toma a posse SE o Wayland ainda veste o MESMO texto)" "crates/elite-daemon/src/clipboard.rs" 'le_wayland() == ultimo'
-file_has "daemon v161: a ponte NUNCA acorda o Xwayland sozinha (todo caminho X espera o socket do display — a lei F9 do boot puro)" "crates/elite-daemon/src/clipboard.rs" 'fn x11_vivo'
-file_has "daemon v161: a ponte nasce com a SESSÃO (o clipboard::thread do arranque)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(clipboard::thread)'
-file_hasnt "daemon v161: ZERO disco na ponte (o cliphist segue banido — nada é gravado)" "crates/elite-daemon/src/clipboard.rs" 'fs::write'
-file_hasnt "daemon v161: o historiador banido NÃO volta (a lei E75.1 — o clipboard é o elite-select de sempre)" "crates/elite-daemon/src/clipboard.rs" 'cliphist'
+# v161 → v165 — O OUVIDOR DE CLIPBOARD WAYLAND ORIENTADO A EVENTO (a
+# ponte universal de v161–v164 MORREU com a evidência do
+# dump-unificado-v164 §5: o wl-paste --list-types listava OITO MIME
+# types enquanto o xclip -t TARGETS da ponte morria com 'target
+# TARGETS not available' — a interop Wayland ↔ Xwayland é do PRÓPRIO
+# labwc/wlroots; o cliphist segue BANIDO — zero histórico em disco)
+file_has "daemon v165: o módulo do ouvidor nasce (o clipboard.rs do daemon)" "crates/elite-daemon/src/clipboard.rs" 'O OUVIDOR DE CLIPBOARD WAYLAND ORIENTADO A EVENTO'
+file_has "daemon v165: o ouvidor Wayland no EVENTO do compositor (wl-paste --watch — o leitor BLOQUEIA no read, zero CPU em repouso)" "crates/elite-daemon/src/clipboard.rs" '"--watch"'
+file_hasnt "daemon v165: o lado X de era NÃO volta (o xclip da dose aposentou — a interop é do compositor)" "crates/elite-daemon/src/clipboard.rs" '"-selection", "clipboard"'
+file_hasnt "daemon v165: a guarda anti-loop por hash NÃO volta (nada espelha, nada ecoa)" "crates/elite-daemon/src/clipboard.rs" 'fn hash_de'
+file_hasnt "daemon v165: a RETENÇÃO por posse NÃO volta (o espelho de era reescrevia cópias novas)" "crates/elite-daemon/src/clipboard.rs" 'fn espelha_para_x'
+file_hasnt "daemon v165: a retomada da posse NÃO volta (a sonda de era morreu inteira)" "crates/elite-daemon/src/clipboard.rs" 'le_wayland'
+file_hasnt "daemon v165: o gate X11 de era NÃO volta (a lei F9 segue sem nenhum caminho X)" "crates/elite-daemon/src/clipboard.rs" 'fn x11_vivo'
+file_has "daemon v165: o ouvidor nasce com a SESSÃO (o clipboard::thread do arranque)" "crates/elite-daemon/src/main.rs" 'std::thread::spawn(clipboard::thread)'
+file_hasnt "daemon v165: ZERO disco no ouvidor (o cliphist segue banido — nada é gravado)" "crates/elite-daemon/src/clipboard.rs" 'fs::write'
+file_hasnt "daemon v165: o historiador banido NÃO volta (a lei E75.1 — o clipboard é o elite-select de sempre)" "crates/elite-daemon/src/clipboard.rs" 'cliphist'
 # v161 — O AMBIENTE D-BUS COMPLETO ANTES DOS PORTAIS (o dump v160: os
 # Flatpaks nasciam sem a identidade da sessão)
 file_has "autostart v161: o XDG_SESSION_TYPE=wayland no activation environment ANTES dos portais (a identidade que o runtime do Flatpak pergunta)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'XDG_SESSION_TYPE=wayland'
@@ -2054,11 +2061,11 @@ file_has "gaveta v163: o lstopo-no-graphics sombreado com NoDisplay (a UI é que
 file_has "hook v162: o post-transaction despacha o modo pacotes pelo filtro -Qq (zero lock — a régua do debloat)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'elite-post-upgrade pacotes'
 file_has "hook v162: o typo do colar de era MORREU (ELITE_DEBLOAD→ELITE_DEBLOAT — o furo de recursão fechado)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'if [ -z "${ELITE_DEBLOAT_CHILD:-}" ] && command -v pacman >/dev/null 2>&1 \'
 file_has "hook v162: o gearlever entra no filtro da fila (a Loja abre o AppImage pela própria mão)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq gearlever'
-# v162 — A PONTE DE CLIPBOARD NA MESMA SESSÃO (a fila veste o par e a
-# sonda de 15s sobe a ponte SEM relogin)
-file_has "daemon v162: a sonda de 15s re-confere o par (a MESMA sessão ganha a ponte quando a dose vestir o xclip)" "crates/elite-daemon/src/clipboard.rs" 'a sonda de 15s re-confere e a MESMA sessão ganha a ponte'
-file_has "daemon v162: o nascimento ÚNICO da ponte (a sonda e o arranque jamais duplicam)" "crates/elite-daemon/src/clipboard.rs" 'fn veste_ponte()'
-file_hasnt "daemon v162: a promessa morta da sessão segunda NÃO volta (o texto de era saiu)" "crates/elite-daemon/src/clipboard.rs" 'SESSÃO SEGUNINTE ganha a ponte)'
+# v162 → v165 — O OUVIDOR NA MESMA SESSÃO (a fila veste o bin e a
+# espera de 15s sobe o ouvidor SEM relogin)
+file_has "daemon v165: a espera de 15s re-confere o bin (a MESMA sessão ganha o ouvidor quando a dose vestir o wl-clipboard)" "crates/elite-daemon/src/clipboard.rs" '15s re-confere e a MESMA sessão ganha o ouvidor'
+file_has "daemon v165: o nascimento ÚNICO do ouvidor (a espera e o arranque jamais duplicam)" "crates/elite-daemon/src/clipboard.rs" 'fn veste_ponte()'
+file_hasnt "daemon v165: a promessa morta da sessão segunda NÃO volta (o texto de era saiu)" "crates/elite-daemon/src/clipboard.rs" 'SESSÃO SEGUNINTE ganha a ponte)'
 # v161-cura — A CI NOMEOU OS OITO RÉUS do build da onda (a run do 960600f:
 # o E0433 do bitflags, os E0425 dos tipos do scanner, o E0599 do WEnum e
 # o E0015 do HashMap) — a cura veste os quatro e os contrata
@@ -2066,7 +2073,7 @@ file_has "daemon v161-cura: o bitflags DIRETO do crate (o scanner gera os tipos 
 file_has "daemon v161-cura: o WEnum desembrulhado NO braço State (só o valor CONHECIDO veste — o unknown é silêncio honesto, a cura E0599)" "crates/elite-daemon/src/wayland.rs" 'wayland_client::WEnum::Value(bits)'
 file_has "daemon v161-cura: o mapa de mesas no LazyLock (o HashMap::new NÃO é const — a cura E0015 com o deref mantendo os .lock() de sempre)" "crates/elite-daemon/src/workspace.rs" 'LazyLock<Mutex<std::collections::HashMap<u32, MesaProto>>>'
 file_has "daemon v161-cura2: o campo espelho `ordem` ceifado do MesaProto (a CHAVE do mapa é a ordem — o dead_code da CI não tem onde nascer)" "crates/elite-daemon/src/workspace.rs" 'a chave É a ordem'
-file_has "daemon v161-cura2: o primo FNV com os grupos IGUAIS de 4 (o unusual_byte_groupings da CI veste a grafia canônica)" "crates/elite-daemon/src/clipboard.rs" '0x0000_0100_0000_01b3'
+file_hasnt "daemon v165: o primo FNV de era MORREU com a guarda anti-loop (nada espelha, nada hasheia)" "crates/elite-daemon/src/clipboard.rs" '0x0000_0100_0000_01b3'
 # v161 — O SELETOR RÁPIDO DE PROJEÇÃO + O TILING NATIVO (a ordem da dose: o
 # Super+P é a memória muscular do planeta e as W-setas a convenção universal)
 file_exists "switch v161: o seletor de projeção nasce" "$AIROOTFS/usr/local/bin/craft-display-switch"
@@ -3404,9 +3411,8 @@ file_has "daemon v164: a TABELA AUTORITATIVA ganha o gesto (move_janela — a ja
 file_hasnt "daemon v165: a varredura em repouso MORREU (a heurística que re-taggeava visíveis na corrente — o réu do dump-unificado-v164 §2)" "crates/elite-daemon/src/workspace.rs" 'pub fn sara_mesa'
 file_hasnt "daemon v165: o quadro do bus NÃO varre a mesa antes de nascer (a tag é das vozes honestas)" "crates/elite-daemon/src/wayland.rs" 'crate::workspace::sara_mesa();'
 file_has "daemon v164: a janela focada é a identificação canônica do cinto (focada)" "crates/elite-daemon/src/wayland.rs" 'pub fn focada()'
-file_has "daemon v164: o XAUTHORITY pelo -auth do cmdline do Xwayland (a evidência do dump-v163 §4: XAUTHORITY=vazio com o Teste A FALHANDO)" "crates/elite-daemon/src/clipboard.rs" 'fn auth_do_cmdline'
-file_has "daemon v164: a varredura do Xwayland vivo do uid (o dono do cookie)" "crates/elite-daemon/src/clipboard.rs" 'fn xauth_do_xwayland'
-file_has "daemon v164: o Xwayland -auth vence o cookie genérico do wlroots na escada do XAUTHORITY" "crates/elite-daemon/src/clipboard.rs" 'xwayland.map(str::to_string)'
+file_hasnt "daemon v165: o -auth do cmdline do Xwayland de v164 NÃO volta (a escada morreu com o xclip)" "crates/elite-daemon/src/clipboard.rs" 'fn auth_do_cmdline'
+file_hasnt "daemon v165: a varredura do Xwayland vivo do uid NÃO volta" "crates/elite-daemon/src/clipboard.rs" 'fn xauth_do_xwayland'
 file_has "dock v164: a trava exclusiva da instância única (dock-instance.lock — duas pílulas no reexec é o bug que ela mata)" "crates/craft-dock-rs/src/main.rs" 'pub fn dock_instance_lock_path'
 file_has "dock v164: o juízo da instância anterior nunca encerra inocente (o comm do /proc é a prova)" "crates/craft-dock-rs/src/main.rs" 'pub fn juizo_instancia'
 file_has "dock v164: o flock veste ANTES de qualquer GTK (a janela layer-shell só abre com a trava na mão)" "crates/craft-dock-rs/src/main.rs" 'instancia_unica();'

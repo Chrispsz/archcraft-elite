@@ -1896,6 +1896,12 @@ fn supervisa(
                     let _ = filho.wait();
                 }
             }
+            // v165 — OS FILHOS DE OUVIDOR MORREM JUNTO (a evidência do
+            // dump-unificado-v164 §1: o `wl-paste --watch` do clipboard
+            // era ÓRFÃO no fim da sessão — reparentado pro init, vivo
+            // até o compositor morrer sozinho; o encerra() julga o comm
+            // do /proc antes do sinal, o PID reciclado é inocente)
+            crate::clipboard::encerra();
             if porta == "session" {
                 // 1.0-102 — o lock da SESSÃO sai do CHÃO na saída limpa
                 // (o path REAL que esta porta travou — privado OU o
