@@ -705,6 +705,51 @@ cura_decoracao_negociada
 cura_gtk
 cura_fetch
 
+# ── v165 — O BLUEMAN DE UMA VOZ SÓ (a evidência do dump-unificado-v164
+#      §6: o rig carregava DOIS autostarts do applet — o
+#      /etc/xdg/autostart/blueman.desktop DO PACOTE e o
+#      ~/.config/autostart/blueman-applet.desktop de era — e o journal
+#      mostrava o applet NASCENDO DUAS VEZES com o crash-loop às
+#      09:43-09:44 e o spam do blueman-tray; além disso o plugin
+#      X11-only GameControllerWakelock falhava 'Only X11 platform is
+#      supported' em TODA sessão Wayland) ──────────────────────────────
+{
+    # (1) o AUTOSTART DUPLICADO sai: o sistema (/etc/xdg/autostart) é a
+    # ÚNICA voz — o arquivo do $HOME de era morre (o ID de desktop é
+    # DIFERENTE e o XDG roda os DOIS: a fonte do crash-loop)
+    if [ -f "$HOME_ALVO/.config/autostart/blueman-applet.desktop" ]; then
+        rm -f "$HOME_ALVO/.config/autostart/blueman-applet.desktop" 2>/dev/null \
+            && printf 'blueman: o autostart DUPLICADO do applet saiu (o /etc/xdg/autostart do pacote é a única voz — o crash-loop das duas instâncias morre; v165)\n'
+    fi
+    # (2) o PLUGIN X11-ONLY DESLIGADO PELA VIA OFICIAL: o blueman lê o
+    # plugin-list do GSettings org.blueman.general — o MESMO mecanismo
+    # do diálogo Plugins do applet (o '!GameControllerWakelock' desliga
+    # o plugin na fonte, verificado no PluginManager do blueman 2.4.6:
+    # PersistentPluginManager lê o plugin-list e o '!' nega o load)
+    if command -v runuser >/dev/null 2>&1 && command -v gsettings >/dev/null 2>&1; then
+        _bl_atual="$(runuser -u "#$UID_ALVO" -- env XDG_RUNTIME_DIR="/run/user/$UID_ALVO" \
+            gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+        case "$_bl_atual" in
+            *'!GameControllerWakelock'*)
+                : # já desligado — o juízo da casa em dia
+                ;;
+            *)
+                # a gramática do GSettings: a lista de strings com o '!'
+                # de negação na frente (o applet lê no load e no
+                # changed — veste na sessão viva e nasce nas próximas)
+                if runuser -u "#$UID_ALVO" -- env XDG_RUNTIME_DIR="/run/user/$UID_ALVO" \
+                    gsettings set org.blueman.general plugin-list \
+                    "[$_bl_atual, '!GameControllerWakelock']" 2>/dev/null; then
+                    printf 'blueman: o plugin X11-only GameControllerWakelock DESLIGADO pela via oficial (o plugin-list do GSettings — o aviso Only X11 platform de toda sessão Wayland morre; v165)\n'
+                else
+                    printf 'blueman: o plugin-list do GSettings não vestiu (sem bus da sessão — a próxima dose com a sessão viva tenta de novo)\n'
+                fi
+                ;;
+        esac
+        unset _bl_atual
+    fi
+}
+
 # a contagem de daemons no papel (o flock é a lei; a contagem alta = o
 # autostart ainda dispara demais — o papel denuncia)
 _da_n="$(pgrep -u "$UID_ALVO" -x elite-daemon 2>/dev/null | wc -l | tr -d ' ')"

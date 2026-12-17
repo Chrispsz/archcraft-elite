@@ -1578,6 +1578,28 @@ file_has "upgrade v164: o flatpak override --system --device=all (Nightcap/Sober
 file_has "fila v164: o game-devices-udev entra na fila individual do modo pacotes (a recusa honesta é nomeada quando o repo não o tem)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak octopi game-devices-udev; do'
 file_has "fila v164: o filtro do post-transaction ganha o game-devices-udev idem" "elite/airootfs/usr/local/bin/elite-post-transaction" 'flatpak octopi game-devices-udev; do'
 file_has "build v164: a regra uaccess viaja no pacote com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/udev/60-elite-hardware-uaccess.rules'
+# ══ v165 — O BLUETOOTH/DEVEM-EMPACOTADO-DE-FATO (a evidência do ══
+#    dump-unificado-v164 §3/§6: as regras v164 ficavam no STAGING sem
+#    nenhuma linha de INSTALL — os rigs por pacote nunca recebiam; o
+#    main.conf vazio, o adaptador 8087:07dc em autosuspend, o HB200
+#    sem Trusted e o blueman duplicado) ══
+file_has "build v165: O INSTALL QUE FALTAVA (as regras uaccess/radio + o input.conf/main.conf viram ARQUIVOS DO PACOTE)" ".ci/build.sh" 'MOLDE[bluetooth_install]'
+file_has "build v165: o marcador do bluetooth viaja no package()" ".ci/build.sh" '@udev_install@@bluetooth_install@'
+file_has "build v165: o main.conf viaja no staging com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/bluetooth/main.conf'
+file_has "bluetooth v165: o input.conf ganha o IdleTimeout=0 (o HID de jogo nunca cai por ócio)" "$AIROOTFS/etc/bluetooth/input.conf" 'IdleTimeout=0'
+file_exists "bluetooth v165: o main.conf nasce no pacote (as seções vazias do rig de era)" "$AIROOTFS/etc/bluetooth/main.conf"
+file_has "bluetooth v165: o FastConnectable do [General] (a chave validada no BlueZ 5.88)" "$AIROOTFS/etc/bluetooth/main.conf" 'FastConnectable = true'
+file_has "bluetooth v165: o AutoEnable do [Policy] (todo adaptador acorda Powered)" "$AIROOTFS/etc/bluetooth/main.conf" 'AutoEnable = true'
+file_has "bluetooth v165: a reconexão rápida com backoff (ReconnectAttempts + Intervals)" "$AIROOTFS/etc/bluetooth/main.conf" 'ReconnectAttempts = 7'
+file_has "udev v165: o autosuspend do rádio USB MORRE pela classe e0:01:01 (o -110/tx-timeout do 8087:07dc)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ATTR{bDeviceClass}=="e0", ATTR{bDeviceSubClass}=="01", ATTR{bDeviceProtocol}=="01", ATTR{power/control}="on"'
+file_has "udev v165: o 8087:07dc EXPLÍCITO na regra do power (o réu nomeado do dump)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ATTR{idVendor}=="8087", ATTR{idProduct}=="07dc", ATTR{power/control}="on"'
+file_has "udev v165: o Nintendo Switch Pro (057e) na cerca do uaccess" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'ATTRS{idVendor}=="057e", TAG+="uaccess"'
+file_has "udev v165: o 8BitDo (2dc8) na cerca do uaccess" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'ATTRS{idVendor}=="2dc8", TAG+="uaccess"'
+file_has "daemon v165: o agente veste Trusted=yes no pareamento legítimo (o HB200 de era nascia sem Trusted)" "crates/elite-daemon/src/bluetooth.rs" 'fn veste_trusted'
+file_has "daemon v165: o AuthorizeService aceito veste o Trusted junto" "crates/elite-daemon/src/bluetooth.rs" 'proxy.set_property("Trusted", true)'
+file_has "heal v165: o autostart DUPLICADO do blueman-applet sai (o /etc/xdg é a única voz)" "elite/airootfs/usr/local/bin/elite-heal-sessao" 'blueman-applet.desktop'
+file_has "heal v165: o plugin X11-only desligado pela VIA OFICIAL (o plugin-list do GSettings do blueman)" "elite/airootfs/usr/local/bin/elite-heal-sessao" "'!GameControllerWakelock'"
+file_has "upgrade v165: o reconcile do main.conf na dose (o bluetooth.service só renasce quando muda)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'install -m644 /usr/local/share/elite/bluetooth/main.conf'
 file_has "build v164: o input.conf viaja no pacote com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/bluetooth/input.conf'
 file_has "io v159: o HD MECÂNICO veste BFQ (a latência justa do desktop sob carga de I/O — o juízo da bancada)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"'
 file_absent "io v159: a regra 99-elite-io de era MORREU (um dono por lei — o 60-* veste antes dos defaults)" "$AIROOTFS/etc/udev/rules.d/99-elite-io.rules"

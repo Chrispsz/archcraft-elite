@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · /etc/udev/rules.d/60-elite-hardware-uaccess.rules (v164)
+# Archcraft ELITE · /etc/udev/rules.d/60-elite-hardware-uaccess.rules (v164 → v165)
 # ═══════════════════════════════════════════════════════════════════════════
 # v164 — O ACESSO AO HARDWARE DA SESSÃO (a evidência do dump-profundo-v163
 # §6: os controles 8BitDo conectavam no BlueZ mas MORRIAM na porta —
@@ -30,6 +30,23 @@
 ACTION=="add|change", SUBSYSTEM=="input", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
 ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="js[0-9]*", TAG+="uaccess"
 ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event[0-9]*", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+# v165 — OS CONTROLES PELO VENDOR (a evidência do dump-unificado-v164
+# §6: o Nintendo Switch Pro 057e:2009 e o 8BitDo do rig conectavam e
+# MORRIAM na porta — a palavra do input_id cobre a MAIORIA mas o
+# receiver/dongle clássico nem sempre carrega ID_INPUT_JOYSTICK; os
+# vendors de controle de sempre são a cerca dupla: 057e a Nintendo,
+# 2dc8 o 8BitDo, 28de a Valve, 045e o Xbox, 054c o DualShock/DualSense,
+# 056e/1532 os sem-fio de desktop):
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="057e", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="057e", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="2dc8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2dc8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="28de", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="045e", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="045e", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="054c", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="054c", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
 ACTION=="add|change", KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"
 ACTION=="add|change", KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
 ACTION=="add|change", SUBSYSTEM=="hidraw", TAG+="uaccess"

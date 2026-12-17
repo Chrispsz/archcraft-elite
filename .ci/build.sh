@@ -881,6 +881,14 @@ cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
       /tmp/elite-src/elite-system/files/etc/bluetooth/input.conf
 cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth/input.conf
+# v165 — O main.conf DO BLUETOOTH NO PACOTE (a evidência do
+# dump-unificado-v164 §6: o rig tinha TODAS as seções VAZIAS — o
+# FastConnectable/AutoEnable/Reconnect* da casa viram ARQUIVO DO
+# PACOTE com as chaves validadas no BlueZ 5.88)
+cp -p /work/elite/airootfs/etc/bluetooth/main.conf \
+      /tmp/elite-src/elite-system/files/etc/bluetooth/main.conf
+cp -p /work/elite/airootfs/etc/bluetooth/main.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth/main.conf
 # E136 — OS MESTRES DO MANGOHUD NO PACOTE (os 3 perfis zero-config da
 # PARTE 2/2): /usr/local/share/elite/mangohud/*.conf — o elite-mangohud
 # troca o symlink do home para cá (o toggle sem editor; o skel nasce com
@@ -1295,6 +1303,27 @@ ${unames_user}
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-4.0/settings.ini" "${pkgdir}/usr/local/share/elite/gtk-4.0/settings.ini"
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-3.0/gtk.css" "${pkgdir}/usr/local/share/elite/gtk-3.0/gtk.css"
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-4.0/gtk.css" "${pkgdir}/usr/local/share/elite/gtk-4.0/gtk.css"'$'\n'
+    # v165 — O INSTALL QUE FALTAVA (a evidência do dump-unificado-v164
+    # §3: as regras 60-elite-hardware-uaccess/61-elite-radio e o
+    # /etc/bluetooth/input.conf de v164 eram STAGED em files/ mas
+    # NENHUMA linha de install os levava ao pkgdir — o reconcile da
+    # dose lia mestres AUSENTES (no-op eterno nos rigs por pacote).
+    # Agora são ARQUIVOS DO PACOTE: /etc vivo + mestres no
+    # /usr/local/share para o reconcile da dose.
+    MOLDE[bluetooth_install]='    install -d "${pkgdir}/etc/bluetooth"
+    install -m644 "${startdir}/files/etc/udev/rules.d/60-elite-hardware-uaccess.rules" "${pkgdir}/etc/udev/rules.d/60-elite-hardware-uaccess.rules"
+    install -m644 "${startdir}/files/etc/udev/rules.d/61-elite-radio.rules" "${pkgdir}/etc/udev/rules.d/61-elite-radio.rules"
+    install -m644 "${startdir}/files/etc/bluetooth/input.conf" "${pkgdir}/etc/bluetooth/input.conf"
+    install -m644 "${startdir}/files/etc/bluetooth/main.conf" "${pkgdir}/etc/bluetooth/main.conf"
+    install -d "${pkgdir}/usr/local/share/elite/udev"
+    install -m644 "${startdir}/files/usr/local/share/elite/udev/60-elite-hardware-uaccess.rules" "${pkgdir}/usr/local/share/elite/udev/60-elite-hardware-uaccess.rules"
+    install -m644 "${startdir}/files/usr/local/share/elite/udev/61-elite-radio.rules" "${pkgdir}/usr/local/share/elite/udev/61-elite-radio.rules"
+    install -d "${pkgdir}/usr/local/share/elite/bluetooth"
+    install -m644 "${startdir}/files/usr/local/share/elite/bluetooth/input.conf" "${pkgdir}/usr/local/share/elite/bluetooth/input.conf"
+    install -m644 "${startdir}/files/usr/local/share/elite/bluetooth/main.conf" "${pkgdir}/usr/local/share/elite/bluetooth/main.conf"'$'\n'
+    MOLDE[bluetooth_rm]='    for f in /etc/udev/rules.d/60-elite-hardware-uaccess.rules /etc/udev/rules.d/61-elite-radio.rules /etc/bluetooth/input.conf /etc/bluetooth/main.conf /usr/local/share/elite/udev/60-elite-hardware-uaccess.rules /usr/local/share/elite/udev/61-elite-radio.rules /usr/local/share/elite/bluetooth/input.conf /usr/local/share/elite/bluetooth/main.conf; do
+        [ -e "$f" ] && rm -f "$f"
+    done'$'\n'
     MOLDE[kmod_install]='    install -d "${pkgdir}/etc/sysctl.d"
     install -m644 "${startdir}/files/etc/sysctl.d/99-elite-performance.conf" "${pkgdir}/etc/sysctl.d/99-elite-performance.conf"
     install -m644 "${startdir}/files/etc/sysctl.d/99-elite-gaming.conf" "${pkgdir}/etc/sysctl.d/99-elite-gaming.conf"
@@ -4782,7 +4811,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4834,7 +4863,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

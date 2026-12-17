@@ -1564,6 +1564,27 @@ v164_hardware() {
         fi
     fi
     unset _v164h_bt
+    # (2b · v165) O main.conf DO RÁDIO QUE CONECTA NA HORA (a evidência
+    # do dump-unificado-v164 §6: o /etc/bluetooth/main.conf do rig tinha
+    # TODAS as seções VAZIAS — o FastConnectable/AutoEnable/Reconnect*
+    # da casa com as chaves validadas no BlueZ 5.88 veste no /etc; o
+    # bluetooth.service SÓ renasce quando o conf MUDA)
+    _v165h_bt="/etc/bluetooth/main.conf"
+    if [ -f /usr/local/share/elite/bluetooth/main.conf ]; then
+        if [ ! -e "$_v165h_bt" ] \
+           || ! cmp -s /usr/local/share/elite/bluetooth/main.conf "$_v165h_bt"; then
+            mkdir -p "${_v165h_bt%/*}" 2>/dev/null || true
+            if install -m644 /usr/local/share/elite/bluetooth/main.conf "$_v165h_bt" 2>/dev/null; then
+                tlog "v165 hardware: o /etc/bluetooth/main.conf VESTIU (FastConnectable + AutoEnable + ReconnectAttempts=7/Intervals — o headset e o controle religam no primeiro pedido, as chaves validadas no BlueZ 5.88)"
+                if command -v systemctl >/dev/null 2>&1 \
+                   && systemctl is-active bluetooth.service >/dev/null 2>&1; then
+                    systemctl restart bluetooth.service >/dev/null 2>&1 \
+                        && tlog "v165 hardware: o bluetooth.service RENASCEU com o main.conf novo (o rádio que conecta na hora vale NA MESMA sessão)"
+                fi
+            fi
+        fi
+    fi
+    unset _v165h_bt
     # (3) O FLATPAK --device=all DE SISTEMA (os jogos Flatpak — Nightcap,
     # Sober, Heroic — leem o /dev/uinput da injeção e o /dev/hidraw* do
     # controle: o sandbox de fábrica esconde os nós e o jogo morre na

@@ -93,34 +93,71 @@ impl AgenteElite {
     }
 
     /// RequestConfirmation — o pareamento Just Works aceita na hora
+    /// (v165: o dispositivo legitimamente pareado veste Trusted=yes NO
+    /// MESMO gesto — o HB200 de era nascia Paired sem Trusted e a
+    /// reconexão caía na autorização)
     fn request_confirmation(
         &self,
-        _dispositivo: OwnedObjectPath,
+        dispositivo: OwnedObjectPath,
         _passkey: u32,
     ) -> zbus::fdo::Result<()> {
+        veste_trusted(&dispositivo);
         Ok(())
     }
 
     /// RequestAuthorization — o pareamento do controle é a hora: aceita
-    fn request_authorization(&self, _dispositivo: OwnedObjectPath) -> zbus::fdo::Result<()> {
+    /// (v165: o Trusted veste junto — ver request_confirmation)
+    fn request_authorization(&self, dispositivo: OwnedObjectPath) -> zbus::fdo::Result<()> {
+        veste_trusted(&dispositivo);
         Ok(())
     }
 
     /// AuthorizeService — o serviço que o dono conectou VESTE (o HID do
     /// controle conecta SEM diálogo — a evidência do 8BitDo morto na
-    /// porta com 'Authentication attempt without agent')
+    /// porta com 'Authentication attempt without agent'; v165: o
+    /// Trusted veste junto no serviço aceito)
     fn authorize_service(
         &self,
-        _dispositivo: OwnedObjectPath,
+        dispositivo: OwnedObjectPath,
         uuid: &str,
     ) -> zbus::fdo::Result<()> {
         if autoriza_servico(uuid) {
+            veste_trusted(&dispositivo);
             Ok(())
         } else {
             Err(zbus::fdo::Error::AccessDenied(
                 "o serviço fora da casa da sessão".into(),
             ))
         }
+    }
+}
+
+/// v165 — O TRUSTED NO PAREAMENTO LEGÍTIMO (a evidência do
+/// dump-unificado-v164 §6: o HB200 da bancada nascia Paired: yes /
+/// Bonded: yes com Trusted: NO — a reconexão caía na autorização que
+/// ninguém respondia; o repareamento do 8BitDo E4:17:D8:47:0A:CD
+/// morria rejeitado). O agente da casa que ACEITA um pedido veste
+/// `org.bluez.Device1.Trusted = true` NO MESMO gesto (a conexão
+/// secundária do sistema — o método do agente mora na thread do
+/// object server, o Set pelo fio próprio nunca trava o agente): o
+/// dispositivo pareado pela casa NUNCA mais pergunta.
+fn veste_trusted(dispositivo: &zbus::zvariant::OwnedObjectPath) {
+    let Ok(c) = zbus::blocking::Connection::system() else {
+        return; // sem bus do sistema o Trusted fica para a próxima porta
+    };
+    let Ok(proxy) = zbus::blocking::Proxy::new(
+        &c,
+        "org.bluez",
+        dispositivo.as_str(),
+        "org.bluez.Device1",
+    ) else {
+        return;
+    };
+    if proxy.set_property("Trusted", true).is_ok() {
+        eprintln!(
+            "elite-daemon bluetooth: Trusted=yes vestido no pareamento legítimo ({dispositivo} — \
+             o dispositivo da casa nunca mais pergunta; v165)"
+        );
     }
 }
 
