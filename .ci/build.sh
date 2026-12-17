@@ -856,10 +856,18 @@ cp -p /work/elite/airootfs/etc/systemd/system/iwd.service.d/50-elite-boot.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/iwd.service.d/50-elite-boot.conf
 cp -p /work/elite/airootfs/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf
-cp -p /work/elite/airootfs/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf \
-      /tmp/elite-src/elite-system/files/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf
-cp -p /work/elite/airootfs/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/wireplumber/51-elite-desktop.conf
+# v165 — O UPOWER ACORDA ANTES DO WIREPLUMBER (a evidência do
+# dump-unificado-v164 §7: a chave 'bluez5.enable-upower' NÃO EXISTE no
+# WirePlumber 0.5.21 nem no PipeWire 1.6.12 — o gatilho é o
+# upower_register INCONDICIONAL do backend-native e o aviso é o
+# spa_log_error cru que NENHUM log.level cala; a cura é o drop-in do
+# wireplumber.service com a ATIVAÇÃO D-Bus sob demanda no ExecStartPre
+# — o conf fantasma de v163/v164 MORRE)
+mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/user/wireplumber.service.d
+cp -p /work/elite/airootfs/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf
+cp -p /work/elite/airootfs/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/wireplumber/51-elite-upower.conf
 # v164 — O HARDWARE DA SESSÃO NO PACOTE (dump-profundo-v163 §6: os
 # controles Bluetooth morriam na porta — a regra udev uaccess nativa
 # (gamepads/js/event, uinput/uhid, hidraw e Android USB), o input.conf
@@ -1557,9 +1565,9 @@ ${unames_user}
     # elite-post-upgrade COLHE o mestre e veste no chassi sem bateria)
     MOLDE[boot163_install]='    install -Dm644 "${startdir}/files/etc/systemd/system/iwd.service.d/50-elite-boot.conf" "${pkgdir}/etc/systemd/system/iwd.service.d/50-elite-boot.conf"
     install -Dm644 "${startdir}/files/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf" "${pkgdir}/etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf"
-    install -Dm644 "${startdir}/files/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf" "${pkgdir}/etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf"
-    install -Dm644 "${startdir}/files/usr/local/share/elite/wireplumber/51-elite-desktop.conf" "${pkgdir}/usr/local/share/elite/wireplumber/51-elite-desktop.conf"'$'\n'
-    MOLDE[boot163_rm]='    for f in /etc/systemd/system/iwd.service.d/50-elite-boot.conf /etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf /etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf /usr/local/share/elite/wireplumber/51-elite-desktop.conf; do
+    install -Dm644 "${startdir}/files/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf" "${pkgdir}/etc/systemd/user/wireplumber.service.d/51-elite-upower.conf"
+    install -Dm644 "${startdir}/files/usr/local/share/elite/wireplumber/51-elite-upower.conf" "${pkgdir}/usr/local/share/elite/wireplumber/51-elite-upower.conf"'$'\n'
+    MOLDE[boot163_rm]='    for f in /etc/systemd/system/iwd.service.d/50-elite-boot.conf /etc/systemd/system/cachyos-iw-set-regdomain.service.d/50-elite-boot.conf /etc/wireplumber/wireplumber.conf.d/51-elite-desktop.conf /usr/local/share/elite/wireplumber/51-elite-desktop.conf /etc/systemd/user/wireplumber.service.d/51-elite-upower.conf /usr/local/share/elite/wireplumber/51-elite-upower.conf; do
         [ -e "$f" ] && rm -f "$f"
     done
 '$'\n'
