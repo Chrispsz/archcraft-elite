@@ -474,6 +474,18 @@ pub enum BusReq {
     /// de cada CPU e o power_dpm_force_performance_level da GPU. O
     /// desktop (sem BAT*/chassi portátil) é no-op honesto.
     PerfilCabo,
+    /// v164 — O GESTO SendToDesktop REGISTRADO (o cinto novo do rc.xml:
+    /// `elite-daemon janela-desk N|left|right|left-occupied|right-occupied`
+    /// ao lado do `<action name="SendToDesktop" follow="yes"/>` — o
+    /// wlr-foreign-toplevel NÃO carrega metadado de workspace e a
+    /// janela enviada seguia com a tag VELHA na tabela do daemon: a
+    /// dock de outra mesa via a janela "na mesa de era" e o activate
+    /// puxava o compositor DE VOLTA — a evidência do dump-profundo-v163
+    /// §3). O pedido veste a TABELA AUTORITATIVA: a janela FOCADA mora
+    /// na mesa `to` de agora em diante e a corrente veste `to` junto (o
+    /// follow do labwc já levou o viewport — registra, NUNCA sintetiza
+    /// tecla nem pede activate: o gesto do compositor fez o feito).
+    WindowDesk { to: String },
 }
 
 /// Os verbos de mídia (MPRIS) no fio do bus.
@@ -662,6 +674,10 @@ mod tests {
             BusReq::Game(GameCmd::Off),
             BusReq::Game(GameCmd::Toggle),
             BusReq::Game(GameCmd::Status),
+            // v164 — o cinto do SendToDesktop (a tabela autoritativa
+            // ganha a voz do gesto: número direto OU passo relativo)
+            BusReq::WindowDesk { to: "3".into() },
+            BusReq::WindowDesk { to: "left-occupied".into() },
         ];
         for r in pedidos {
             let msg = BusMsg::Req { id: 77, req: r.clone() };

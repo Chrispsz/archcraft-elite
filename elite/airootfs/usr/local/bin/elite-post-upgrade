@@ -1261,6 +1261,111 @@ v163_mesas_reais() {
     unset _v163_raiz _v163_juiz _v163_h1 _v163_rc _v163_uid1
 }
 
+# ── v164 (1.0-164) — O CINTO DO SendToDesktop NOS WIGS DE ERA: o Execute
+#      `elite-daemon janela-desk <alvo>` troca o `elite-daemon desk` nos
+#      binds W-S-* do rc.xml VIVO (a evidência do dump-profundo-v163 §3:
+#      o Super+S mandava a janela para outra mesa e a TAG DELA seguia na
+#      mesa de era — o wlr-foreign-toplevel NÃO carrega metadado de
+#      workspace e a dock de outra mesa via a janela "na mesa de era",
+#      chamando toplevel.activate() e PUXANDO o compositor de volta para
+#      a Mesa 1; além disso, durante o reexec do elite-system no
+#      craft-update, DUAS instâncias da craft-dock-rs coexistiram na
+#      tela — a trava flock da própria dock fecha a segunda conta). O
+#      cinto novo REGISTRA o gesto: a janela FOCADA mora na mesa alvo
+#      (a TABELA AUTORITATIVA do daemon — cada janela nasce na mesa
+#      corrente, o SendToDesktop re-taggeia a focada e a varredura em
+#      repouso sara as visíveis) e a corrente veste o alvo junto (o
+#      follow do labwc já levou o viewport). O W-<n> do GoToDesktop NÃO
+#      é tocado (o gesto do viewport puro segue com o `desk` de sempre);
+#      grep-gated POR BIND (a segunda dose é no-op byte a byte), juiz de
+#      XML + SEMÂNTICO labwc-actions antes do papel (F28: nenhum
+#      Center/MoveToCenter nasce), backup único ao lado
+#      (.bak-elite-v164mesa), escrita ATÔMICA e reconfigure na sessão
+#      viva.
+v164_janela_mesa() {
+    _v164_raiz="${1:-/home}"
+    _v164_juiz="${2:-}"
+    for _v164_h1 in "$_v164_raiz"/*; do
+        [ -d "$_v164_h1" ] || continue
+        _v164_rc="$_v164_h1/.config/labwc/rc.xml"
+        [ -f "$_v164_rc" ] || continue
+        if [ -z "$_v164_juiz" ]; then
+            _v164_uid1="$(stat -c %u "$_v164_h1" 2>/dev/null || echo 0)"
+            case "$_v164_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v164_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v164_rc" || continue
+        # o portão POR BIND: só o W-S-* com o Execute `elite-daemon desk`
+        # de era é carente (o bind do dono com o cinto novo já veste; o
+        # W-<n> do GoToDesktop segue com o desk de sempre)
+        grep -qE '<keybind key="W-S-[^"]*">' "$_v164_rc" 2>/dev/null || continue
+        _v164_carente="$(awk '
+            {
+                if (match($0, /<keybind key="[^"]*">/)) {
+                    kbind = $0
+                    sub(/.*key="/, "", kbind); sub(/".*/, "", kbind)
+                }
+                if (kbind ~ /^W-S-/ && $0 ~ /<action name="Execute" command="elite-daemon desk /) { print kbind }
+            }' "$_v164_rc" 2>/dev/null | sort -u | tr '\n' ' ')"
+        [ -n "$_v164_carente" ] || continue
+        _v164_tmp="$(mktemp "${_v164_rc%/*}/.elite-v164mesa.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v164_tmp" ]; then
+            tlog "v164: rc.xml do uid ${_v164_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # o awk troca o Execute `elite-daemon desk X` pelo cinto
+        # `elite-daemon janela-desk X` DENTRO dos binds W-S-* (o bind
+        # corrente casa o prefixo — o W-<n> do GoToDesktop NUNCA é tocado)
+        if awk '
+            {
+                if (match($0, /<keybind key="[^"]*">/)) {
+                    kbind = $0
+                    sub(/.*key="/, "", kbind); sub(/".*/, "", kbind)
+                }
+                if (kbind ~ /^W-S-/ && match($0, /<action name="Execute" command="elite-daemon desk [^"]*" \/>/)) {
+                    sub(/command="elite-daemon desk /, "command=\"elite-daemon janela-desk ")
+                }
+                print
+            }' "$_v164_rc" >"$_v164_tmp" 2>/dev/null && [ -s "$_v164_tmp" ]; then
+            _v164_ok=1
+            if command -v xmllint >/dev/null 2>&1; then
+                xmllint --noout "$_v164_tmp" >/dev/null 2>&1 || _v164_ok=0
+            elif command -v craft-audit >/dev/null 2>&1; then
+                craft-audit xml "$_v164_tmp" >/dev/null 2>&1 || _v164_ok=0
+            fi
+            if [ "$_v164_ok" = 1 ] && command -v craft-audit >/dev/null 2>&1; then
+                craft-audit labwc-actions "$_v164_tmp" >/dev/null 2>&1 || _v164_ok=0
+            fi
+            if [ "$_v164_ok" = 1 ] && cmp -s "$_v164_rc" "$_v164_tmp"; then
+                _v164_ok=2 # no-op honesto: nenhum bind W-S-* casou
+            fi
+            if [ "$_v164_ok" = 1 ]; then
+                _v164_bak="${_v164_rc}.bak-elite-v164mesa"
+                [ -f "$_v164_bak" ] || cp -p "$_v164_rc" "$_v164_bak" 2>/dev/null || true
+                _v164_vestiu=0
+                chown --reference="$_v164_rc" "$_v164_tmp" 2>/dev/null \
+                    && chmod --reference="$_v164_rc" "$_v164_tmp" 2>/dev/null \
+                    && sync -f "$_v164_tmp" 2>/dev/null \
+                    && mv -f "$_v164_tmp" "$_v164_rc" 2>/dev/null \
+                    && _v164_vestiu=1
+                if [ "$_v164_vestiu" = 1 ]; then
+                    tlog "v164: rc.xml do uid ${_v164_uid1:-juiz} VESTIU O CINTO janela-desk NOS BINDS W-S-* (${_v164_carente}— a TABELA AUTORITATIVA ganha a voz do gesto SendToDesktop e a dock isola por mesa sem sequestrar o viewport; backup em rc.xml.bak-elite-v164mesa)"
+                    [ -n "$_v164_juiz" ] || { labwc --reconfigure >/dev/null 2>&1 || true; }
+                else
+                    tlog "v164: rc.xml do uid ${_v164_uid1:-juiz} — a escrita atômica falhou (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+                fi
+            elif [ "$_v164_ok" = 2 ]; then
+                tlog "v164: rc.xml do uid ${_v164_uid1:-juiz} — nenhum bind W-S-* vestiu (o cinto já vive ou o teclado é do dono — o papel segue intocado)"
+            else
+                tlog "v164: rc.xml do uid ${_v164_uid1:-juiz} — o papel renovado FALHOU no juiz (o arquivo segue de pé; o caso fica nomeado para a próxima dose)"
+            fi
+        fi
+        [ -f "$_v164_tmp" ] && rm -f "$_v164_tmp" 2>/dev/null || true
+        unset _v164_carente _v164_ok _v164_vestiu _v164_bak _v164_tmp
+    done
+    unset _v164_raiz _v164_juiz _v164_h1 _v164_rc _v164_uid1
+}
+
 # ── v162 (1.0-162) — O CAMINHO CRÍTICO DO BOOT CORTA ~350ms (a evidência ──
 #      do dump-profundo-v161: userspace 1.731s com o ldconfig.service
 #      +144ms e o systemd-update-done +10ms na SYSINIT, o
@@ -2630,6 +2735,18 @@ fi
 if [ "${1:-}" = "juiz-v163mesa" ]; then
     v163_mesas_reais "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v163mesa: concluído (o GoToDesktop nativo vestiu os binds W-<n> de era no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v164 — O MODO `juiz-v164mesa` (a porta da CI para o cinto do
+# SendToDesktop nos rigs de era: a suíte planta o rc.xml de mentira e
+# pericia o papel renascido)
+if [ "${1:-}" = "juiz-v164mesa" ]; then
+    v164_janela_mesa "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v164mesa: concluído (o cinto janela-desk vestiu os binds W-S-* de era no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+if [ "${1:-}" = "juiz-v163mesa" ]; then
+    : # (a porta de cima já vestiu — o colar de compatibilidade)
     exit 0
 fi
 # v161 — O MODO `juiz-v161ux` (a porta da CI para a projeção no W-p + o
@@ -6685,6 +6802,9 @@ v158_dedup_touchpad /home
 v161_destrava_exe /home
 v162_loja_cachyos_pi /home
 v163_mesas_reais /home
+# v164 — o cinto do SendToDesktop nos rigs vivos (a TABELA AUTORITATIVA
+# ganha a voz do gesto: a dock isola por mesa sem sequestrar o viewport)
+v164_janela_mesa /home
 v161_tiling_projecao /home
 v162_boot_rapido
 v157_laptop

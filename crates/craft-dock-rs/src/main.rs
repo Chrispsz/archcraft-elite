@@ -68,6 +68,18 @@
 // pacote e da árvore (a migração da ordem do dono — o craft-bars lança
 // SÓ o binário Rust; o post_upgrade remove o arquivo velho e encerra o
 // processo Python vivo dos rigs da dose anterior).
+// v164 — A INSTÂNCIA ÚNICA É DA PRÓPRIA DOCK (a evidência do
+// dump-profundo-v163 §3: durante o reexec do elite-system no
+// craft-update, DUAS instâncias da craft-dock-rs coexistiram na tela
+// — o supervisor do daemon de era segurava a vaga residente, mas o
+// TRIO que renasce na dose (o daemon reexec + o spawn novo) deixava
+// a dock de era viva enquanto a nova abria a própria janela
+// layer-shell: DUAS pílulas na mesma tela). A trava exclusiva veste
+// NO PRÓPRIO CORPO da dock: flock em
+// $XDG_RUNTIME_DIR/elite/dock-instance.lock ANTES de qualquer GTK —
+// a segunda instância SIGTERMa o PID gravado (só se o comm é
+// craft-dock-rs — PID reciclado é inocente), espera a liberação e
+// SÓ ENTÃO abre a janela layer-shell (uma pílula em qualquer reexec).
 // 1.0-103 — A AUDITORIA BYTE A BYTE: o stub sem-gui NÃO carrega o núcleo
 // (o binário honesto de exit 1 não tem os módulos — zero dead_code no
 // alvo; os módulos existem para o TESTE (cfg(test)) e para a GUI de
@@ -260,6 +272,126 @@ pub fn log_to(path: &std::path::Path, msg: &str) {
     }
 }
 
+// ── v164 — A TRAVA DA INSTÂNCIA ÚNICA (uma pílula só, em qualquer reexec) ──
+
+/// v164 — o arquivo da trava: $XDG_RUNTIME_DIR/elite/dock-instance.lock
+/// (o MESMO galpão tmpfs do bus.sock — /run/user/<uid>/elite; o reboot
+/// não herda fantasma). O supervisor do daemon segue com a vaga DELE
+/// (resident-dock.lock) — ESTA trava é da PRÓPRIA dock: quem nasce por
+/// QUALQUER porta (o supervisor, a dose, a mão do dono) disputa AQUI.
+#[cfg(any(test, feature = "gui"))]
+pub fn dock_instance_lock_path() -> PathBuf {
+    std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("/tmp"))
+        .join("elite/dock-instance.lock")
+}
+
+/// v164 — o juízo da instância anterior (a porta dos testes): o PID
+/// gravado no lock é julgado ANTES de qualquer sinal — `None` (o lock
+/// virgem) e o PRÓPRIO pid seguem SEM sinal; o PID morto idem (o flock
+/// já soltou com ele — o fóssil de papel não encerra ninguém); o PID
+/// VIVO cujo comm é craft-dock-rs é ENCERRADO (a irmã de era que
+/// prende a pílula); o PID vivo de OUTRO nome é INOCENTE (PID
+/// reciclado do sistema — jamais sinaliza processo alheio).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AcaoInstancia {
+    /// nenhuma irmã vive: a trava é nossa
+    Segue,
+    /// a dock de era prende a pílula: SIGTERM primeiro
+    Encerra(u32),
+}
+
+#[cfg(any(test, feature = "gui"))]
+pub fn juizo_instancia(pid_lido: Option<u32>, comm: Option<&str>, meu_pid: u32) -> AcaoInstancia {
+    let Some(pid) = pid_lido else { return AcaoInstancia::Segue };
+    if pid == 0 || pid == meu_pid {
+        return AcaoInstancia::Segue; // o lock virgem ou o próprio processo
+    }
+    match comm {
+        Some(c) if c.trim() == "craft-dock-rs" => AcaoInstancia::Encerra(pid),
+        _ => AcaoInstancia::Segue, // morto, reciclado ou de outro nome: inocente
+    }
+}
+
+/// v164 — O CORPO DA TRAVA (a gui veste no primeiro instante do main):
+/// o juízo nomeia a irmã, o SIGTERM encerra, o flock exclusivo espera a
+/// liberação (o /proc/<pid> de era não vira: a morte SOLTA o flock do
+/// inode) e o PID NOVO é gravado no papel do lock. O teto é honesto:
+/// 5s de SIGTERM e 2s de SIGKILL — quem não solta nem no kill é
+/// nomeado no papel e a instância NOVA sai 0 (a pílula de era segue
+/// dona da tela: duas janelas é o bug que esta trava mata).
+#[cfg(feature = "gui")]
+fn instancia_unica() {
+    use std::os::unix::io::AsRawFd;
+    let lock = dock_instance_lock_path();
+    if let Some(dir) = lock.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let mut avisou = false;
+    let inicio = std::time::Instant::now();
+    loop {
+        // o julgamento da irmã de era (o comm do /proc — o PID reciclado
+        // é inocente JAMAIS encerrado por engano)
+        let pid_lido = std::fs::read_to_string(&lock)
+            .ok()
+            .and_then(|t| t.trim().parse::<u32>().ok())
+            .filter(|p| *p != 0);
+        let comm = pid_lido.and_then(|p| {
+            std::fs::read_to_string(format!("/proc/{p}/comm"))
+                .ok()
+                .map(|c| c.trim().to_string())
+        });
+        if let AcaoInstancia::Encerra(pid) =
+            juizo_instancia(pid_lido, comm.as_deref(), std::process::id())
+        {
+            if !avisou {
+                avisou = true;
+                log(&format!(
+                    "instância única: a dock de era (pid {pid}) prende a pílula — SIGTERM e espera a liberação do flock (v164: duas janelas layer-shell é o bug que esta trava mata)"
+                ));
+            }
+            unsafe {
+                libc::kill(pid as libc::pid_t, libc::SIGTERM);
+            }
+        }
+        // a disputa do flock: LOCK_EX|LOCK_NB — o dono vivo segura
+        let f = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(&lock);
+        let Ok(f) = f else {
+            log("instância única: o lock não abriu — seguindo sem a trava (honesto no papel)");
+            return;
+        };
+        let rc = unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+        if rc == 0 {
+            use std::io::Write as _;
+            let mut f = f;
+            let _ = writeln!(f, "{}", std::process::id());
+            log("instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)");
+            std::mem::forget(f); // o fd vive até o processo: a trava não solta
+            return;
+        }
+        // o lock está preso: 5s de SIGTERM, depois SIGKILL na irmã, e
+        // o teto final nomeia (a instância nova SAI 0 — nunca duas)
+        if inicio.elapsed() > std::time::Duration::from_secs(7) {
+            log("instância única: a irmã de era NÃO soltou o lock (7s) — a instância nova sai e a pílula de era segue dona da tela");
+            std::process::exit(0);
+        }
+        if inicio.elapsed() > std::time::Duration::from_secs(5) {
+            if let Some(pid) = pid_lido {
+                unsafe {
+                    libc::kill(pid as libc::pid_t, libc::SIGKILL);
+                }
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+}
+
 // ── o main: com gui, a dock; sem gui, uma mensagem HONESTA ────────────
 
 #[cfg(feature = "gui")]
@@ -287,6 +419,11 @@ fn main() {
         eprintln!("craft-dock: sem WAYLAND_DISPLAY — a dock só vive na sessão");
         std::process::exit(0);
     }
+    // v164 — A TRAVA ANTES DE QUALQUER GTK (a janela layer-shell só
+    // abre com o flock na mão: o reexec do elite-system no craft-update
+    // deixa a dock de era viva por um instante — a trava encerra a
+    // irmã e UMA pílula nasce, nunca duas)
+    instancia_unica();
     std::process::exit(ui::run());
 }
 
@@ -962,6 +1099,58 @@ mod tests {
                 "o MISS veste o caminho novo da dose"
             );
         }
+    }
+
+    #[test]
+    fn v164_o_juizo_da_instancia_unica_nunca_encerra_inocente() {
+        // A EVIDÊNCIA do dump-profundo-v163 §3: duas instâncias da dock
+        // coexistiram na tela durante o reexec do craft-update — a
+        // trava da v164 encerra A IRMÃ de era e nunca um inocente:
+        // (a) o lock VIRGEM (pid None): segue sem sinal
+        assert_eq!(juizo_instancia(None, None, 777), AcaoInstancia::Segue);
+        // (b) o PRÓPRIO pid (o re-read do lock que a própria dock
+        // gravou — o flock é do inode, o papel é só a voz): segue
+        assert_eq!(juizo_instancia(Some(777), Some("craft-dock-rs"), 777), AcaoInstancia::Segue);
+        // (c) o pid 0 do lock sujo: segue (nunca sinaliza o init)
+        assert_eq!(juizo_instancia(Some(0), Some("craft-dock-rs"), 777), AcaoInstancia::Segue);
+        // (d) A IRMÃ de era: pid vivo, comm craft-dock-rs → ENCERRA
+        // (o SIGTERM veste e o flock dela solta com a morte)
+        assert_eq!(
+            juizo_instancia(Some(4242), Some("craft-dock-rs"), 777),
+            AcaoInstancia::Encerra(4242)
+        );
+        // (e) o comm com a bandeira de fim de linha do /proc: idem
+        // (o /proc/<pid>/comm vem com \n — o trim da casa veste)
+        assert_eq!(
+            juizo_instancia(Some(4242), Some("craft-dock-rs\n"), 777),
+            AcaoInstancia::Encerra(4242)
+        );
+        // (f) o PID RECOLADO (reciclado pelo sistema para OUTRO nome):
+        // INOCENTE — jamais sinaliza processo alheio
+        assert_eq!(
+            juizo_instancia(Some(4242), Some("systemd"), 777),
+            AcaoInstancia::Segue
+        );
+        // (g) o comm ILGÍVEL (o processo morreu no meio da leitura):
+        // sem prova, sem sinal (o flock do morto já soltou sozinho)
+        assert_eq!(juizo_instancia(Some(4242), None, 777), AcaoInstancia::Segue);
+    }
+
+    #[test]
+    fn v164_o_caminho_da_trava_mora_no_runtime_da_sessao() {
+        // o MESMO galpão tmpfs do bus.sock: /run/user/<uid>/elite — o
+        // reboot não herda fantasma (a trava de /tmp de era morreu)
+        std::env::set_var("XDG_RUNTIME_DIR", "/run/user/4242");
+        assert_eq!(
+            dock_instance_lock_path(),
+            PathBuf::from("/run/user/4242/elite/dock-instance.lock")
+        );
+        std::env::remove_var("XDG_RUNTIME_DIR");
+        assert_eq!(
+            dock_instance_lock_path(),
+            PathBuf::from("/tmp/elite/dock-instance.lock"),
+            "sem runtime: a queda honesta do /tmp (o lock não pode panificar a dock)"
+        );
     }
 
     #[test]

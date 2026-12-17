@@ -286,6 +286,54 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                             None => false,
                         }
                     }
+                    // v164 — O CINTO DO SendToDesktop (a evidência do
+                    // dump-profundo-v163 §3: o wlr-foreign-toplevel NÃO
+                    // carrega metadado de workspace e a janela enviada
+                    // seguia com a tag VELHA — a dock de outra mesa via
+                    // a janela "na mesa de era" e o activate puxava o
+                    // compositor DE VOLTA). O rc.xml W-S-* chama
+                    // `elite-daemon janela-desk N` ao lado do
+                    // SendToDesktop follow=yes: (1) a janela FOCADA
+                    // mora na mesa alvo a partir de AGORA (a TABELA
+                    // AUTORITATIVA — move_janela); (2) a corrente veste
+                    // o alvo (o follow do labwc levou o viewport — o
+                    // define registra/persiste/publica); (3) o quadro
+                    // de janelas REPUBLICA no mesmo gesto (a dock fica
+                    // sabendo ONDE cada janela mora no frame seguinte).
+                    // NUNCA pede activate/pede_mesa: o gesto do
+                    // compositor já fez o feito — o cinto REGISTRA.
+                    BusReq::WindowDesk { to } => {
+                        // o alvo segue a MESMA gramática do desk: número
+                        // direto OU o passo relativo da casa (left/right/
+                        // occupied — o passo calcula da corrente de AGORA,
+                        // o cinto é o ÚNICO Execute do bind W-S-*)
+                        let alvo = match to.parse::<u32>() {
+                            Ok(n) => Some(n),
+                            Err(_) => crate::workspace::passo_alvo(&to),
+                        };
+                        match alvo {
+                            // a faixa viva é o juiz de entrada (a tag da
+                            // casa nunca mente — fora dela, recusa honesta)
+                            Some(alvo) if (1..=crate::workspace::total()).contains(&alvo) => {
+                                // (1) a tabela: a janela focada MORA na mesa alvo
+                                let janela = crate::wayland::focada();
+                                if let Some(j) = janela {
+                                    crate::workspace::move_janela(j, alvo);
+                                }
+                                // (2) a corrente veste o alvo (o follow levou o
+                                // viewport; o idempotente de sempre engole o eco
+                                // do protocolo que chega em seguida)
+                                let ok = crate::workspace::define(alvo);
+                                // (3) o quadro NOVO na hora (a dock isola por
+                                // mesa NO MESMO frame — zero indicadores de era)
+                                if janela.is_some() {
+                                    crate::wayland::republica_janelas();
+                                }
+                                janela.is_some() || ok
+                            }
+                            _ => false,
+                        }
+                    }
                     // 1.0-110 T3 → F7 — O VERBO DA SUSPENSÃO NATIVA (o
                     // item "Suspender" da barra E o craft-suspend mandam
                     // AQUI): veste a thread própria com o Ack REAL (o

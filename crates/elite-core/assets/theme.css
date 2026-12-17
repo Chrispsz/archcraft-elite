@@ -316,20 +316,15 @@
   background-position: center bottom;
   background-repeat: no-repeat;
 }
-#dockbox button.outra-mesa {
-  /* F24 (1.0-144) — A BOLINHA DE OUTRA MESA (a meia-luz): o app aberto
-   * SÓ em outra área de trabalho acende o mauve a 45% — o dono LÊ que
-   * o app está vivo NOUTRA mesa e o clique LEVA até ele (o activate
-   * troca o viewport, a diretriz da missão 1.0-144). A cheia (.running)
-   * segue EXCLUSIVA da mesa corrente (a régua E194 T3 de sempre). */
-  background-image: linear-gradient(
-    alpha(@elite-accent, 0.45),
-    alpha(@elite-accent, 0.45)
-  );
-  background-size: 6px 3px;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-}
+/* v164 — A BOLINHA DE OUTRA MESA MORREU (a evidência do
+ * dump-profundo-v163 §3: a meia-luz .outra-mesa de era contava a
+ * história da janela que mora NOUTRA mesa com uma régua que mentia —
+ * a janela minimizada na mesa corrente apagava, a movida seguia acesa
+ * e o clique puxava o compositor DE VOLTA). A régua da v164 é a TABELA
+ * AUTORITATIVA do daemon: a bolinha CHEIA (.running acima) é a ÚNICA
+ * e acende SÓ com janela na mesa corrente (win.desk == active_desk) —
+ * o app que só vive em outra mesa fica com o pin LIMPO e o clique
+ * lança nova instância na mesa atual (zero indicadores de outras mesas). */
 #dockbox separator {
   min-width: 1px;
   margin: 8px 7px;

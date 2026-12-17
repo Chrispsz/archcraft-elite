@@ -30,6 +30,9 @@
 //     swaync com dono único 1.0-107) com try_wait nativo e backoff de 2s;
 //   · `desk N|left|right|…` — o SYNC da mesa (o rc.xml registra a
 //     troca; a dock veste .outra-mesa na hora);
+//   · `janela-desk N|left|right|…` — v164, o cinto do SendToDesktop
+//     (a janela FOCADA mora na mesa alvo — a TABELA AUTORITATIVA que
+//     a dock lê para isolar por mesa sem sequestrar o viewport);
 //   · instância ÚNICA por flock de arquivo (a lei E30 — o 2º sai 0);
 //   · SIGTERM/SIGINT/SIGHUP: filhos colhidos, locks soltos, saída limpa.
 // NÃO É DEGRAU DESTA v2: as barras waybar/dock SEGUIEM corpos próprios
@@ -385,6 +388,9 @@ fn usage() -> &'static str {
      \x20 — respawn com backoff exponencial e teto).\n\
      \x20 desk N|left|right|left-occupied|right-occupied = o SYNC da mesa\n\
      \x20 (1.0-100 — o rc.xml registra a troca; a dock veste .outra-mesa).\n\
+     \x20 janela-desk N|left|right|left-occupied|right-occupied = v164, o cinto\n\
+     \x20 do SendToDesktop (a janela FOCADA mora na mesa alvo — a tabela\n\
+     \x20 autoritativa que a dock lê; o rc.xml W-S-* chama ao lado do gesto).\n\
      \x20 overlays = F31 — O FECHO UNIVERSAL dos overlays da sessão (a gaveta\n\
      \x20 desce + o broadcast desce os menus de camada/popovers de barras e\n\
      \x20 docks; o menu.xml veste ANTES de abrir a janela nova).\n\
@@ -489,6 +495,50 @@ fn main() {
                     }
                     Ok(_) => continue, // boas-vindas do frame 0: segue
                     Err(_) => break,   // o fio caiu: o estado publicado decide
+                }
+            }
+            std::process::exit(if ok { 0 } else { 1 });
+        }
+        // v164 — O CLI DO CINTO DO SendToDesktop: `elite-daemon
+        // janela-desk <N|left|right|left-occupied|right-occupied>` — o
+        // rc.xml chama nos binds W-S-* (AO LADO do SendToDesktop
+        // follow=yes, SUBSTITUINDO o `desk` de era): o daemon registra
+        // a MESA NOVA da janela FOCADA na TABELA AUTORITATIVA e a
+        // corrente veste o alvo (a evidência do dump-profundo-v163 §3:
+        // o wlr-foreign-toplevel não carrega metadado de workspace e a
+        // tag de era mentia para a dock — o activate puxava o
+        // compositor de volta para a mesa da janela). CORPO CURTO
+        // idêntico ao desk: conecta, manda UM Req, espera o Ack (teto
+        // de 1s) e sai — o gesto do compositor já fez o feito.
+        Some("janela-desk") => {
+            let alvo = args.get(2).map(String::as_str).unwrap_or("");
+            let valido = matches!(alvo, "left" | "right" | "left-occupied" | "right-occupied")
+                || alvo.parse::<u32>().is_ok();
+            if !valido {
+                eprintln!(
+                    "uso: elite-daemon janela-desk <N|left|right|left-occupied|right-occupied>"
+                );
+                std::process::exit(2);
+            }
+            let req = elite_core::BusReq::WindowDesk { to: alvo.to_string() };
+            let uid = unsafe { libc::getuid() };
+            let sock = elite_core::bus_sock_path(uid);
+            let Some((cli, rx)) =
+                elite_core::bus::BusClient::connect(&sock, "elite-daemon-janela-desk")
+            else {
+                std::process::exit(0);
+            };
+            let _ = cli.send_req(req);
+            let teto = std::time::Instant::now() + std::time::Duration::from_millis(1000);
+            let mut ok = false;
+            while std::time::Instant::now() < teto {
+                match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                    Ok(elite_core::BusMsg::Ack { ok: veredito, .. }) => {
+                        ok = veredito;
+                        break;
+                    }
+                    Ok(_) => continue,
+                    Err(_) => break,
                 }
             }
             std::process::exit(if ok { 0 } else { 1 });

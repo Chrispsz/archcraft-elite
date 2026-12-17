@@ -247,7 +247,13 @@ static SHARED: OnceLock<Arc<Wl>> = OnceLock::new();
 /// 1.0-100 — cada janela leva a MESA APRENDIDA (workspace::mesa_da_janela
 /// — None quando a casa nunca a viu focar; o dock veste .outra-mesa
 /// só com mesa CONHECIDA ≠ a corrente: o desconhecido é presumido vivo).
+/// v164 — A TABELA AUTORITATIVA: TODO quadro publicado varre a mesa
+/// em repouso PRIMEIRO (workspace::sara_mesa — a janela VISÍVEL no
+/// output mora na mesa ativa; a evidência do dump-profundo-v163 §3:
+/// a dock enxergava janela da Mesa 1 com o dono nas Mesas 2-4 porque a
+/// tag de era mentia — o quadro do bus nasce SARAADO agora).
 pub fn windows_mru() -> Vec<WindowInfo> {
+    crate::workspace::sara_mesa();
     let Some(sh) = SHARED.get() else { return Vec::new() };
     // 1.0-110 T2 — UM lock só: a lista e o anel são a MESMA foto (a
     // corrida lista×MRU morre com o estado único)
@@ -287,6 +293,26 @@ pub fn ativa(id: u32) -> bool {
 
 pub fn minimiza(id: u32) -> bool {
     aplica(id, |h, _| h.set_minimized())
+}
+
+/// v164 — A JANELA FOCADA DA SESSÃO (o alvo do cinto `janela-desk`: o
+/// gesto SendToDesktop do rc.xml move a janela QUE ESTAVA FOCADA — o
+/// anel MRU índice 0 com a bandeira `focused` é a identificação
+/// canônica da casa; None honesto sem sessão Wayland viva ou sem
+/// janela focada — o cinto cala, nunca inventa janela).
+pub fn focada() -> Option<u32> {
+    let sh = SHARED.get()?;
+    let j = sh.janelas.lock().unwrap_or_else(|e| e.into_inner());
+    j.windows.iter().find(|(_, r)| r.focused).map(|(id, _)| *id)
+}
+
+/// v164 — A REPUBLICAÇÃO DO QUADRO DE JANELAS de qualquer thread (o
+/// cinto `janela-desk` veste a TAG da janela focada na TABELA
+/// AUTORITATIVA e o quadro NOVO tem que chegar à dock NO MESMO gesto
+/// — o activate de janela de outra mesa morre na porta de uma dock
+/// que JÁ SABE onde cada janela mora).
+pub fn republica_janelas() {
+    crate::nucleo::pub_bus(&BusMsg::Windows { windows: windows_mru() });
 }
 
 pub fn fecha(id: u32) -> bool {

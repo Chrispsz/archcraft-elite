@@ -150,15 +150,85 @@ fn display_x11() -> Option<String> {
 }
 
 /// v163 — O JUÍZO PURO DA ESCOLHA DO COOKIE (a porta dos testes): o
-/// env do dono vence; senão o cookie do wlroots; senão o do $HOME.
+/// env do dono vence; senão o `-auth` do cmdline do Xwayland (v164);
+/// senão o cookie do wlroots; senão o do $HOME.
 fn escolhe_xauthority(
     env: Option<&str>,
+    xwayland: Option<&str>,
     wlroots: Option<&str>,
     home: Option<&str>,
 ) -> Option<String> {
     env.map(str::to_string)
+        .or_else(|| xwayland.map(str::to_string))
         .or_else(|| wlroots.map(str::to_string))
         .or_else(|| home.map(str::to_string))
+}
+
+/// v164 — O COOKIE `-auth` DO CMDLINE DO XWAYLAND (a evidência do
+/// dump-profundo-v163 §4: `XAUTHORITY=vazio` no ambiente do daemon e o
+/// Teste A FALHOU — o compositor passa o cookie do Xwayland como
+/// ARGUMENTO `-auth <caminho>` no cmdline do processo, e o varreção
+/// do /tmp/xauth-* de v163 dependia do nome do mkstemp que o labwc
+/// nem sempre planta no chão de todos os rigs). O parse é PURO (a
+/// porta dos testes): o cmdline do /proc é uma sequência de args
+/// NUL-separados — o `-auth <caminho>` veste na forma de DOIS args e
+/// na forma colada `-auth<caminho>` (o Xorg aceita as duas gramáticas).
+fn auth_do_cmdline(cmdline: &[u8]) -> Option<String> {
+    let args: Vec<&[u8]> = cmdline.split(|&b| b == 0).collect();
+    for (i, a) in args.iter().enumerate() {
+        if *a == b"-auth" {
+            // a forma de DOIS args: `-auth` `\0` `<caminho>` `\0`
+            let caminho = args.get(i + 1)?;
+            if caminho.is_empty() {
+                return None;
+            }
+            return Some(String::from_utf8_lossy(caminho).into_owned());
+        }
+        if let Some(resto) = a.strip_prefix(b"-auth") {
+            // a forma COLADA: `-auth/tmp/xauth-abc`
+            if !resto.is_empty() {
+                return Some(String::from_utf8_lossy(resto).into_owned());
+            }
+        }
+    }
+    None
+}
+
+/// v164 — O XWAYLAND VIVO DA SESSÃO (o dono do cookie): o /proc varre
+/// os processos de comm `Xwayland` do PRÓPRIO uid — o cmdline de cada
+/// um é lido e o PRIMEIRO `-auth` existente no chão veste (o Xwayland
+/// de outrem é porta fechada, o cookie de mentira NUNCA planta).
+fn xauth_do_xwayland(meu_uid: u32) -> Option<PathBuf> {
+    let diretorios = std::fs::read_dir("/proc").ok()?;
+    for entrada in diretorios.flatten() {
+        let nome = entrada.file_name();
+        let Some(nome) = nome.to_str() else { continue };
+        if nome.is_empty() || !nome.bytes().all(|b| b.is_ascii_digit()) {
+            continue; // não é pid
+        }
+        let Ok(comm) = std::fs::read_to_string(format!("/proc/{nome}/comm")) else {
+            continue; // o processo morreu no meio da varredura: o próximo
+        };
+        if comm.trim() != "Xwayland" {
+            continue;
+        }
+        let Ok(meta) = std::fs::metadata(format!("/proc/{nome}")) else {
+            continue;
+        };
+        if meta.uid() != meu_uid {
+            continue; // o Xwayland de outrem: porta fechada
+        }
+        let Ok(cmdline) = std::fs::read(format!("/proc/{nome}/cmdline")) else {
+            continue;
+        };
+        if let Some(caminho) = auth_do_cmdline(&cmdline) {
+            let p = PathBuf::from(&caminho);
+            if p.is_file() {
+                return Some(p); // o cookie que o compositor entregou AO PRÓPRIO Xwayland
+            }
+        }
+    }
+    None
 }
 
 /// v163 — O COOKIE DO WLROOTS NO /tmp (o mkstemp "/tmp/xauth-XXXXXX"
@@ -181,21 +251,26 @@ fn xauth_do_dir(dir: &Path, meu_uid: u32) -> Option<PathBuf> {
     candidatos.into_iter().next().map(|(_, p)| p)
 }
 
-/// v163 — O XAUTHORITY DINÂMICO: o env quando o arquivo dele EXISTE;
-/// senão o cookie do Xwayland do wlroots (/tmp/xauth-* do uid — o
-/// MAIS RECENTE); senão o ~/.Xauthority de sempre. O unit --user do
-/// daemon NÃO herda o env do labwc — a ponte resolve o cookie NO
-/// INSTANTE de cada spawn do xclip (a mesma escola do DISPLAY).
+/// v163 → v164 — O XAUTHORITY DINÂMICO: o env quando o arquivo dele
+/// EXISTE; senão o `-auth` do CMDLINE do Xwayland vivo do uid (v164 — o
+/// cookie que o compositor entregou ao servidor X DE VERDADE, a
+/// evidência do dump-profundo-v163 §4: `XAUTHORITY=vazio` com o Teste A
+/// FALHANDO); senão o cookie do wlroots (/tmp/xauth-* do uid — o MAIS
+/// RECENTE); senão o ~/.Xauthority de sempre. O unit --user do daemon
+/// NÃO herda o env do labwc — a ponte resolve o cookie NO INSTANTE de
+/// cada spawn do xclip (a mesma escola do DISPLAY).
 fn xauthority_x11() -> Option<PathBuf> {
+    let env = std::env::var_os("XAUTHORITY")
+        .map(PathBuf::from)
+        .filter(|p| p.is_file());
+    let xwayland = xauth_do_xwayland(meu_uid());
     let wlroots = xauth_do_dir(Path::new("/tmp"), meu_uid());
     let home = std::env::var_os("HOME")
         .map(|h| PathBuf::from(h).join(".Xauthority"))
         .filter(|p| p.is_file());
-    let env = std::env::var_os("XAUTHORITY")
-        .map(PathBuf::from)
-        .filter(|p| p.is_file());
     let escolhido = escolhe_xauthority(
         env.as_deref().and_then(|p| p.to_str()),
+        xwayland.as_deref().and_then(|p| p.to_str()),
         wlroots.as_deref().and_then(|p| p.to_str()),
         home.as_deref().and_then(|p| p.to_str()),
     );
@@ -249,6 +324,13 @@ fn escreve_stdin(mut filho: Child, texto: &str) -> bool {
 /// O ESPELHO PARA O X (a RETENÇÃO por posse: o xclip -i forka o filho
 /// RESIDENTE dono da seleção CLIPBOARD — a fonte pode morrer que o
 /// conteúdo segue colável no lado X; só veste com o mundo X11 vivo).
+/// v164 — O STDIO FECHADO NA ESCRITA (a evidência do dump-profundo-
+/// v163 §4: o xclip DAEMONIZA e o filho residente SEGURA stdout/stderr
+/// abertos — um `Command::output()` esperava o EOF do pipe até o
+/// TIMEOUT: o Teste A morria FALHA_OU_TIMEOUT com a seleção já
+/// espelhada). A escrita veste `Stdio::null()` NOS DOIS lados (o
+/// daemonize de era não tem fio nenhum para segurar: o spawn volta na
+/// hora e o `wait()` colhe o pai curto do xclip).
 fn espelha_para_x(texto: &str) -> bool {
     if !x11_vivo() {
         return false;
@@ -465,8 +547,10 @@ fn veste_ponte() {
     eprintln!(
         "elite-daemon clipboard: ponte universal em RAM no ar \
          (Wayland ↔ Xwayland por evento no lado do compositor, sonda de 200ms no \
-         lado X com DISPLAY/XAUTHORITY resolvidos no instante do spawn, guarda \
-         anti-loop por hash e retenção por posse — zero disco; v163)"
+         lado X com DISPLAY do chão e XAUTHORITY pelo -auth do cmdline do \
+         Xwayland resolvidos no instante do spawn, stdio nulo na escrita do \
+         xclip — o daemonize de era não segura o fio — guarda anti-loop por \
+         hash e retenção por posse; zero disco; v164)"
     );
     std::thread::spawn(ouvidor_wayland);
     std::thread::spawn(sonda_x);
@@ -549,17 +633,29 @@ mod tests {
 
     #[test]
     fn v163_o_xauthority_do_dono_vence_o_cookie_do_compositor() {
-        // A ESCADA: o env do dono > o cookie do wlroots (/tmp/xauth-*) >
-        // o ~/.Xauthority — a ponte nunca planta cookie que o mundo não
-        // entregou (None honesto com o chão vazio)
-        assert_eq!(escolhe_xauthority(None, None, None), None);
+        // A ESCADA: o env do dono > o `-auth` do Xwayland (v164) > o
+        // cookie do wlroots (/tmp/xauth-*) > o ~/.Xauthority — a ponte
+        // nunca planta cookie que o mundo não entregou (None honesto
+        // com o chão vazio)
+        assert_eq!(escolhe_xauthority(None, None, None, None), None);
         assert_eq!(
-            escolhe_xauthority(None, Some("/tmp/xauth-abc"), None),
+            escolhe_xauthority(None, None, Some("/tmp/xauth-abc"), None),
             Some("/tmp/xauth-abc".to_string())
         );
         assert_eq!(
             escolhe_xauthority(
+                None,
+                Some("/run/user/1000/xwaylandauth.abc"),
+                Some("/tmp/xauth-abc"),
+                None
+            ),
+            Some("/run/user/1000/xwaylandauth.abc".to_string()),
+            "o `-auth` do PRÓPRIO Xwayland vence o cookie genérico do /tmp (v164)"
+        );
+        assert_eq!(
+            escolhe_xauthority(
                 Some("/home/dono/.Xauthority"),
+                Some("/run/user/1000/xwaylandauth.abc"),
                 Some("/tmp/xauth-abc"),
                 Some("/home/dono/.Xauthority")
             ),
@@ -567,10 +663,44 @@ mod tests {
             "o env do dono vence"
         );
         assert_eq!(
-            escolhe_xauthority(None, Some("/tmp/xauth-abc"), Some("/home/dono/.Xauthority")),
+            escolhe_xauthority(None, None, Some("/tmp/xauth-abc"), Some("/home/dono/.Xauthority")),
             Some("/tmp/xauth-abc".to_string()),
             "o cookie VIVO do compositor vence o fóssil do $HOME"
         );
+        assert_eq!(
+            escolhe_xauthority(None, None, None, Some("/home/dono/.Xauthority")),
+            Some("/home/dono/.Xauthority".to_string()),
+            "o $HOME é a última queda honesta"
+        );
+    }
+
+    #[test]
+    fn v164_o_auth_do_cmdline_casa_as_duas_gramaticas_do_xorg() {
+        // A EVIDÊNCIA do dump-profundo-v163 §4: `XAUTHORITY=vazio` no
+        // ambiente do daemon — o cookie vive no CMDLINE do Xwayland como
+        // `-auth <caminho>` (args NUL-separados do /proc)
+        let dois_args: &[u8] = b"Xwayland\0:0\0-auth\0/tmp/xauth-abc123\0-rootless\0";
+        assert_eq!(
+            auth_do_cmdline(dois_args),
+            Some("/tmp/xauth-abc123".to_string()),
+            "a forma de DOIS args é a gramática do labwc/wlroots"
+        );
+        // a forma COLADA: `-auth<caminho>` (o Xorg aceita)
+        let colada: &[u8] = b"Xwayland\0:0\0-auth/tmp/xauth-colada\0";
+        assert_eq!(
+            auth_do_cmdline(colada),
+            Some("/tmp/xauth-colada".to_string()),
+            "a forma COLADA também veste (a gramática do Xorg de sempre)"
+        );
+        // SEM o -auth: None honesto (o Xwayland sem cookie no cmdline)
+        assert_eq!(auth_do_cmdline(b"Xwayland\0:0\0-rootless\0"), None);
+        // o `-auth` de CAUDA sem caminho: None (o arg vazio do fim do
+        // cmdline — o /proc termina com um NUL extra)
+        assert_eq!(auth_do_cmdline(b"Xwayland\0-auth\0"), None);
+        // o cmdline vazio: None honesto
+        assert_eq!(auth_do_cmdline(b""), None);
+        // o prefixo casa só no COMEÇO do arg (`-xauth-bla` é outro flag)
+        assert_eq!(auth_do_cmdline(b"Xwayland\0-xauth-bla\0"), None);
     }
 
     #[test]

@@ -243,10 +243,69 @@ pub fn presenca_de(entradas: Option<&HashSet<u32>>, falou: bool) -> Option<bool>
 }
 
 /// F11 — `output_enter` da janela no output (só ESTE evento acende).
+/// v164 — O OUTPUT_ENTER NÃO RE-TAGGEIA (a lição da ordenação: os
+/// eventos enter/leave do wlr-foreign-toplevel chegam ANTES do
+/// state.active do ext-workspace numa troca de mesa — re-taggear no
+/// enter vestiria a mesa VELHA na janela da mesa NOVA). A residência
+/// é curada pela VARREDURA EM REPOUSO (`sara_mesa`): a mesa estável
+/// + a janela VISÍVEL no output = a tag certa, SEM corrida.
 pub fn entra(janela: u32, output: u32) {
     let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
     let mesa = guard.get_or_insert_with(Mesa::new);
     mesa.entradas.entry(janela).or_default().insert(output);
+}
+
+/// v164 — A VARREDURA EM REPOUSO (a auto-saração da TABELA
+/// AUTORITATIVA): o labwc fala UM grupo de mesas para TODOS os
+/// outputs — a janela VISÍVEL num output (output_enter sem leave)
+/// mora NECESSARIAMENTE na mesa ATIVA. A evidência do
+/// dump-profundo-v163 §3 (a dock enxergava janela da Mesa 1 com o
+/// dono nas Mesas 2-4 e o activate puxava o compositor de volta)
+/// cura-se AQUI: TODO quadro publicado no bus varre a tabela e veste
+/// a mesa corrente nas janelas VISÍVEIS — a janela de arranque sem
+/// tag nasce curada, a tag que mentia é corrigida pelo próprio
+/// protocolo. O GUARDA DO REPOUSO: com o sync FRESCO (a mesa acabou
+/// de trocar — os enter/leave da troca ainda chegam DESORDENADOS do
+/// state.active) a varredura CALA: a ordenação dos eventos do
+/// compositor nunca vira tag errada (a varredura só veste com a mesa
+/// ESTÁVEL — 1,5s do juízo de sempre). Chama o windows_mru de TODO
+/// quadro do bus (o preço é o sweep de uma tabela de poucas janelas).
+pub fn sara_mesa() {
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
+    if sync_fresco() {
+        return; // a troca acabou de correr: os eventos ainda chegam — a vara espera o repouso
+    }
+    let Some(mesa) = guard.as_mut() else { return };
+    let visiveis: Vec<u32> = mesa
+        .entradas
+        .iter()
+        .filter(|(_, e)| !e.is_empty())
+        .map(|(j, _)| *j)
+        .collect();
+    for janela in visiveis {
+        mesa.por_janela.insert(janela, mesa.atual);
+    }
+}
+
+/// v164 — O GESTO SendToDesktop REGISTRA A MESA NOVA DA JANELA (o
+/// cinto do rc.xml: `elite-daemon janela-desk N` ao lado do
+/// SendToDesktop follow=yes — o wlr-foreign-toplevel NÃO fala em qual
+/// mesa a janela caiu e o foco que segue NÃO re-taggeia sozinho quando
+/// a janela JÁ estava focada: sem o cinto, a tag de era mentia para a
+/// dock de qualquer mesa). A janela nomeada MORA na mesa `n` a partir
+/// de AGORA (a mesa corrente veste `n` junto — o follow do labwc já
+/// levou o viewport; o publica da Windows é com o chamador, o de
+/// Workspace nasce no define de sempre). Fora da faixa viva = recusa
+/// honesta (a tag da casa nunca mente).
+pub fn move_janela(janela: u32, n: u32) -> bool {
+    let total_mesas = total();
+    if n < 1 || n > total_mesas {
+        return false;
+    }
+    let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
+    let mesa = guard.get_or_insert_with(Mesa::new);
+    mesa.por_janela.insert(janela, n);
+    true
 }
 
 /// F11 — `output_leave` da janela no output (só ESTE evento apaga).
@@ -960,6 +1019,79 @@ mod tests {
         // ordem 4 (reordenação de grupo): o NOME numérico vence a ordem
         let nomes: Vec<String> = ["1", "2", "3", "4"].iter().map(|s| s.to_string()).collect();
         assert_eq!(index_do_protocolo(Some("2"), 4, &nomes), Some(2), "o nome numérico dentro da faixa vence");
+    }
+
+    #[test]
+    fn v164_a_tabela_autoritativa_nasce_envia_e_preserva() {
+        let _t = TRAVA_TESTE.lock().unwrap();
+        // A EVIDÊNCIA do dump-profundo-v163 §3: o Super+S mandava a
+        // janela para outra mesa e a TAG DELA seguia na mesa de era — a
+        // dock enxergava janela da Mesa 1 com o dono nas Mesas 2-4 e o
+        // activate puxava o compositor DE VOLTA. A tabela autoritativa
+        // é o contrato de PONTA A PONTA: (1) a janela NOVA nasce na
+        // mesa corrente (2); o gesto SendToDesktop REGISTRA a mesa
+        // nova DELA (3); a janela irmã da Mesa 1 NUNCA se move (a tag
+        // é POR JANELA — o envio de uma não arrasta a outra)
+        planta(2, &[]);
+        nasce(100); // a janela nova nasce na mesa corrente (2)
+        assert_eq!(mesa_da_janela(100), Some(2), "a janela nasce na mesa corrente");
+        // a irmã vive na mesa 1 (a mesa de era que o dono deixou)
+        nasce(101);
+        assert_eq!(mesa_da_janela(101), Some(2));
+        assert!(move_janela(101, 1));
+        assert_eq!(mesa_da_janela(101), Some(1), "a irmã mora na mesa 1");
+        // (2) o SendToDesktop da janela 100 para a mesa 3: a TAG DELA
+        // veste 3 na hora (o cinto janela-desk do rc.xml)
+        assert!(move_janela(100, 3));
+        assert_eq!(mesa_da_janela(100), Some(3), "o gesto SendToDesktop registra a mesa NOVA da janela focada");
+        // (3) a preservação: a irmã da mesa 1 SEGUE na mesa 1 (o envio
+        // de uma janela NUNCA arrasta a mesa das outras)
+        assert_eq!(mesa_da_janela(101), Some(1), "a mesa da irmã é preservada");
+        // a recusa honesta: mesa fora da faixa viva nunca veste
+        assert!(!move_janela(100, 9), "mesa 9 não existe na fábrica de 4");
+        assert_eq!(mesa_da_janela(100), Some(3), "a recusa não suja a tag viva");
+        // a morte segue ceifando a tabela (o fantasma nunca fica)
+        morre(100);
+        assert_eq!(mesa_da_janela(100), None);
+    }
+
+    #[test]
+    fn v164_a_varredura_em_repouso_sara_a_tabela_pela_visibilidade() {
+        let _t = TRAVA_TESTE.lock().unwrap();
+        // A AUTO-SARAÇÃO da tabela: a janela VISÍVEL no output mora na
+        // mesa ATIVA (o labwc fala UM grupo para todos os outputs) — a
+        // varredura EM REPOUSO veste a tag, NUNCA o output_enter cru
+        // (a ordenação dos eventos do compositor numa troca de mesa
+        // não pode virar tag errada)
+        // (a mesa de teste pode herdar o sync de era — o repouso é FORÇADO
+        // aqui: o juízo da varredura é o SEU estado, não o do vizinho)
+        SYNC_EM.store(0, Ordering::Relaxed);
+        planta(3, &[(77, 1)]); // a tag de era mentia: a janela 77 "mora" na 1
+        entra(77, 7); // ela ENTROU no output — o enter NÃO re-taggeia (a troca pode estar no ar)
+        assert_eq!(mesa_da_janela(77), Some(1), "o enter cru não re-taggeia (a ordenação da troca nunca vira tag errada)");
+        entra(88, 7); // a janela de arranque SEM tag idem: o enter só acende a presença
+        assert_eq!(mesa_da_janela(88), None, "o enter não planta tag — a varredura é quem veste");
+        // o REPOUSO: sem sync fresco, a varredura veste a mesa corrente
+        // nas VISÍVEIS (a presença do protocolo é a prova de residência)
+        sara_mesa();
+        assert_eq!(mesa_da_janela(77), Some(3), "a janela VISÍVEL mora na mesa corrente (a tabela se sara em repouso)");
+        assert_eq!(mesa_da_janela(88), Some(3), "a janela de arranque sem tag nasce curada pela varredura");
+        // o output_leave NÃO muda a tag (sair do viewport não é mudar
+        // de mesa: minimizada ou mesa trocada, a janela MORA onde mora)
+        sai(77, 7);
+        assert_eq!(mesa_da_janela(77), Some(3), "o leave não arrasta a residência");
+        sara_mesa();
+        assert_eq!(mesa_da_janela(77), Some(3), "a varredura só veste quem está VISÍVEL (a 77 saiu — a tag dela segue)");
+        // O GUARDA: com o sync FRESCO (a troca acabou de correr) a
+        // varredura CALA — os enter/leave da troca ainda chegam
+        planta(2, &[(99, 4)]);
+        entra(99, 9);
+        assert!(define(1)); // a troca marcou o sync AGORA
+        sara_mesa();
+        assert_eq!(mesa_da_janela(99), Some(4), "com o sync fresco a varredura cala (a troca no ar — o repouso veste depois)");
+        SYNC_EM.store(0, Ordering::Relaxed);
+        sara_mesa();
+        assert_eq!(mesa_da_janela(99), Some(1), "no repouso a visível veste a mesa corrente");
     }
 
     #[test]

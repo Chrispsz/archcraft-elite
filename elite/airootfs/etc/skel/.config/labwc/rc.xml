@@ -677,22 +677,30 @@
          follow=yes; o wrap devolve no fim da fila). O eixo da casa é 1D
          (4 desktops em fila): esquerda/direita andam UMA, cima/baixo
          pulam para a anterior/próxima OCUPADA (workspaces_find:
-         left-occupied/right-occupied, labwc 0.9). -->
+         left-occupied/right-occupied, labwc 0.9).
+         v164 · O CINTO DO SendToDesktop: o Execute de cada bind W-S-*
+         é o `elite-daemon janela-desk <alvo>` — o wlr-foreign-toplevel
+         NÃO carrega metadado de workspace e a TABELA AUTORITATIVA do
+         daemon (win.desk que a dock lê para isolar por mesa) precisa
+         da voz do gesto: a janela FOCADA mora na mesa alvo a partir de
+         agora e a corrente veste o alvo junto (o follow já levou o
+         viewport). Registra, nao sintetiza tecla — o gesto do
+         compositor fez o feito. -->
     <keybind key="W-S-Left">
       <action name="SendToDesktop" to="left" wrap="yes" follow="yes" />
-      <action name="Execute" command="elite-daemon desk left" />
+      <action name="Execute" command="elite-daemon janela-desk left" />
     </keybind>
     <keybind key="W-S-Right">
       <action name="SendToDesktop" to="right" wrap="yes" follow="yes" />
-      <action name="Execute" command="elite-daemon desk right" />
+      <action name="Execute" command="elite-daemon janela-desk right" />
     </keybind>
     <keybind key="W-S-Up">
       <action name="SendToDesktop" to="left-occupied" wrap="yes" follow="yes" />
-      <action name="Execute" command="elite-daemon desk left-occupied" />
+      <action name="Execute" command="elite-daemon janela-desk left-occupied" />
     </keybind>
     <keybind key="W-S-Down">
       <action name="SendToDesktop" to="right-occupied" wrap="yes" follow="yes" />
-      <action name="Execute" command="elite-daemon desk right-occupied" />
+      <action name="Execute" command="elite-daemon janela-desk right-occupied" />
     </keybind>
 
     <!-- ===== Desktops (criador: W-1..5; aqui 1..4) =====
@@ -725,19 +733,19 @@
     </keybind>
     <keybind key="W-S-1">
       <action name="SendToDesktop" to="1" follow="yes" />
-      <action name="Execute" command="elite-daemon desk 1" />
+      <action name="Execute" command="elite-daemon janela-desk 1" />
     </keybind>
     <keybind key="W-S-2">
       <action name="SendToDesktop" to="2" follow="yes" />
-      <action name="Execute" command="elite-daemon desk 2" />
+      <action name="Execute" command="elite-daemon janela-desk 2" />
     </keybind>
     <keybind key="W-S-3">
       <action name="SendToDesktop" to="3" follow="yes" />
-      <action name="Execute" command="elite-daemon desk 3" />
+      <action name="Execute" command="elite-daemon janela-desk 3" />
     </keybind>
     <keybind key="W-S-4">
       <action name="SendToDesktop" to="4" follow="yes" />
-      <action name="Execute" command="elite-daemon desk 4" />
+      <action name="Execute" command="elite-daemon janela-desk 4" />
     </keybind>
 
     <!-- ===== Menus / Sessão ===== -->
