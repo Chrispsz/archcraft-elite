@@ -52,7 +52,7 @@ if ! (cd "$CRATES" && cargo build --release -q --workspace 2>/dev/null); then
     exit 0
 fi
 # F35 (1.0-155) — o craft-pick é o WRAPPER de casa (elite/airootfs) sobre
-# o craft-portal-chooser --dmenu: o bin de era não existe mais — a prova
+# o craft-portal-chooser --pauta (o --dmenu de era): o bin de era não existe mais — a prova
 # executiva veste o script do repo e o seletor COMPILADO do workspace
 PICK="$REPO/elite/airootfs/usr/local/bin/craft-pick"
 if [ ! -x "$PICK" ] || [ ! -x "$BINS/elite-daemon" ] || [ ! -x "$BINS/craft-portal-chooser" ]; then

@@ -28,7 +28,7 @@
 //     '\uf085 2' da tela do dono era o réu — o tema Papirus/GNOME da
 //     casa tem todos os nomes, o render NUNCA mais quebra).
 //   · O DEBOUNCE DO DRAWER (a cura A1) MORREU com o próprio drawer: o
-//     botão de apps dispara o fuzzel DIRETO (1.0-106 — o wrapper
+//     botão de apps dispara o launcher de era DIRETO (1.0-106 — o wrapper
 //     craft-apps fica para o W-d do rc.xml, a barra não empurra
 //     gaveta nenhuma);
 //   · A BATERIA pelo /sys (capacity + status) — parâmetro path, a

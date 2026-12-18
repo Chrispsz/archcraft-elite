@@ -64,7 +64,7 @@
   Adotado do criador (archcraft-openbox rc.xml):
     · Fonte JetBrainsMono NF 9 (ActiveWindow Bold / InactiveWindow Normal)
     · W-space → root-menu · C-A-space → launcher (no lugar do app-menu dele
-      — o combo de criador MORREU na F33 junto com o fuzzel)
+      — o combo de criador MORREU na F33 junto com o launcher de era)
     · W-Return → terminal (foot no lugar de alacritty; o alias C-A-t de
       criador saiu na F16.2 — um destino, um atalho)
     · W-w → navegador (firefox em 1º, de repo oficial, E199 F1; o alias
@@ -92,7 +92,7 @@
   Desvios conscientes (documentados):
     · W-a → gaveta de aplicativos (craft-apps/nwg-drawer — F16.2: herda o
       posto do W-d de era) · W-S-d → toggle da dock — a nota antiga
-      'fuzzel / ToggleShowDesktop preservada' descrevia a v1.2 (E33 curado
+      'launcher externo / ToggleShowDesktop preservada' descrevia a v1.2 (E33 curado
       no E36: o código real nunca foi esse)
     · 4 desktops, não 5 (W-1..4 cabe na fileira sem olhar; popupTime 800 p/
       feedback — o criador usa popupTime 0)
@@ -214,7 +214,7 @@
     <!-- Fonte do criador: JetBrainsMono NF 9 (o nome REAL da família do
          archcraft-fonts 2.0 — 'JetBrains Mono' com espaço é a família
          upstream que NÃO vem na ISO; fontconfig cairia no fallback
-         genérico sem o rice. Mesma lei da waybar/fuzzel/foot). -->
+         genérico sem o rice. Mesma lei da barra/terminal da casa). -->
     <font place="ActiveWindow">
       <name>JetBrainsMono NF</name>
       <size>9</size>
@@ -409,9 +409,9 @@
     <keybind key="W-S-d">
       <action name="Execute" command="craft-dock toggle" />
     </keybind>
-    <!-- F33 (1.0-153) — O C-A-space MORRE COM O FUZZEL (o enterro
+    <!-- F33 (1.0-153) — O C-A-space MORRE COM O LAUNCHER DE ERA (o enterro
          completo: o binário sai do packages.add, o skel perde o
-         fuzzel.ini e a porta de digitação de era não tem herdeiro de
+         config do launcher e a porta de digitação de era não tem herdeiro de
          fábrica — a gaveta do W-a é o caminho da casa; quem quiser um
          launcher de digitação instala o seu no cockpit pós-install) -->
     <!-- Navegador: W-w → firefox de repo oficial em 1º (E199 F1: o
@@ -460,7 +460,7 @@
     <!-- Bluetooth (W-S-b · E140: o gerenciador gráfico DE VERDADE da
          diretriz do dossiê — o blueman-manager, o mesmo que o botão
          dedicado da craft-bar-rs abre; a casa não reimplementa o
-         Bluetooth em menu fuzzel) -->
+         Bluetooth em menu de launcher) -->
     <keybind key="W-S-b">
       <action name="Execute" command="blueman-manager" />
     </keybind>
@@ -757,7 +757,7 @@
     </keybind>
     <!-- Lock e sessão (F16.2 — o par de UM modificador): W-l trava a
          tela e W-Escape abre o menu elite-sessao NATIVO do labwc (2.0:
-         o craft-logout/craft-power fuzzel aposentou — a tecla abre o
+         os menus de sessão do launcher de era aposentaram — a tecla abre o
          MESMO menu do botão direito, ZERO processo. Os aliases W-x e
          C-A-Delete de era saem: o W-Escape é a porta única — os
          jogos DOS/Proton que usam o Ctrl+Alt+Del de dentro da tela
@@ -887,7 +887,7 @@
            A lista de janelas do botão direito saiu na v1.7 (o dock já é
            o comutador de janelas). SCROLL no desktop segue trocando de
            workspace (o gesto que o dono prefere). -->
-      <!-- 2.0 — O CLIQUE DO DESKTOP (a lei do dismiss era da era fuzzel:
+      <!-- 2.0 — O CLIQUE DO DESKTOP (a lei do dismiss era da era do launcher externo:
            o menu era um PROCESSO de fora que o compositor não fechava —
            o craft-menu-dismiss morreu com o motor; o menu do labwc fecha
            SOZINHO no clique fora, Lei do próprio compositor). AQUI fica

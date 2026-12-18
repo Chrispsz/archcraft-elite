@@ -65,7 +65,7 @@
 //   · a FAIXA layer-shell + a LEI DO CLIQUE no released (5px de
 //     tolerância de arrasto, E140);
 //   · O CRAFT-APPS no botão de apps (1.0-108 — a MESMA gaveta da tecla
-//     Windows; o fuzzel de era segue vivo como launcher de terminal);
+//     Windows; o launcher de era seguia vivo como launcher de terminal);
 //   · o RELÓGIO pt_BR que nunca muda de texto + o calendário SÓ no
 //     clique (1.0-108 — o hover de era morreu);
 //   · o MPRIS/jogo PELO FIO DO BUS + os sinais SIGRTMIN+8 (jogo) e
@@ -691,9 +691,9 @@ fn build(app: &gtk::Application) {
     // ── ESQUERDA (E149 — minimalista, a ordem do dono): o botão de
     //    apps com ÍCONE GTK de verdade + a palavra "Aplicativos" (sem
     //    siglas técnicas); o clique dispara o CRAFT-APPS (1.0-108 — A
-    //    MESMA PORTA DA TECLA WINDOWS: o botão abria o fuzzel enquanto o
+    //    MESMA PORTA DA TECLA WINDOWS: o botão abria o launcher enquanto o
     //    W-d abria a grade visual do craft-apps — a evidência do rig
-    //    1.0-107.3; a casa tem UMA gaveta, o fuzzel segue vivo para quem
+    //    1.0-107.3; a casa tem UMA gaveta, o launcher de era segue vivo para quem
     //    o quiser no terminal). As pílulas da mesa (`1 2 3 4`) e o
     //    título ativo SAÍRAM da barra: a troca de mesa é o
     //    scroll/atalhos W-1..4 do labwc, o título mora na moldura da
@@ -1575,7 +1575,7 @@ fn build(app: &gtk::Application) {
     }
     dir.append(&sep_sessao);
 
-    // ── A SESSÃO (a cura A5: sem fuzzel, sem can-suspend). E147: o
+    // ── A SESSÃO (a cura A5: sem launcher externo, sem can-suspend). E147: o
     //    ícone é Image de ÍCONE (system-shutdown — nunca mais codepoint
     //    Nerd no label). 1.0-109 §2.1 — O MENU VESTE A CAMADA: o
     //    MenuButton/PopoverMenu de era era FILHO da superfície top da
@@ -2897,8 +2897,8 @@ fn apaga_foco_da_barra(raiz: &gtk::Widget) {
 
 /// E149 — O BOTÃO DE APPS (ícone GTK + palavra). 1.0-108 — O CLIQUE
 /// DISPARA O CRAFT-APPS (a evidência do rig 1.0-107.3: o botão abria o
-/// fuzzel enquanto a tecla Windows abria a grade visual do craft-apps —
-/// a casa tem UMA gaveta; o fuzzel segue vivo como launcher de
+/// launcher enquanto a tecla Windows abria a grade visual do craft-apps —
+/// a casa tem UMA gaveta; o launcher de era segue vivo como launcher de
 /// terminal, a barra veste a MESMA porta da tecla Windows). O menu rápido do clique direito MORREU (as
 /// ações dele moram no menu do desktop e no de energia — o dedupe da
 /// diretriz). O alinhamento vive nos 28px da faixa: Box verticalmente
@@ -2929,8 +2929,8 @@ fn botao_apps() -> gtk::Button {
     {
         // 1.0-108 — O CRAFT-APPS pelo `clicked` DO PRÓPRIO BOTÃO (a
         // MESMA gaveta da tecla Windows — a evidência do rig: o botão
-        // abria o fuzzel enquanto o W-d abria a grade visual; UMA casa,
-        // UMA gaveta; o fuzzel segue vivo como launcher de terminal)
+        // abria o launcher enquanto o W-d abria a grade visual; UMA casa,
+        // UMA gaveta; o launcher de era segue vivo como launcher de terminal)
         btn.connect_clicked(move |_| {
             solta(&["craft-apps"]);
         });

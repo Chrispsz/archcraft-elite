@@ -52,8 +52,15 @@ if command -v dbus-update-activation-environment >/dev/null 2>&1; then
         WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots \
         XDG_SESSION_TYPE=wayland \
         DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID \
+        XAUTHORITY \
         >/dev/null 2>&1 || true
 fi
+#     v167 — O XAUTHORITY NO MESMO GESTO (a diretriz da ponte de área de
+#     transferência: o cliente X11/Xwayland que nasce de uma unit --user ou
+#     do D-Bus herda o ambiente do userd — sem a variável exportada, cada
+#     um chuta o ~/.Xauthority e o Xwayland do labwc recusa o que não
+#     casa; o nome VIAJA quando o compositor o veste e a ferramenta
+#     ignora o nome sem valor no ambiente — o no-op de sempre).
 
 # ── 0b. F9 (1.0-128) — O PAR NVIDIA SÓ ONDE O DRIVER VIVE (a diretriz da
 #      frente 9: AMD e Intel seguem 100% PUROS — os exports da ponte
@@ -273,24 +280,36 @@ fi
 #      o plugin do blueman é exclusivo do X11 e a lista de plugins DEFAULT
 #      carrega ele no labwc; o rig com o blueman-applet de era (ou o
 #      manager sob demanda do W-S-b) paga o aviso em TODO arranque). A
-#      casa desarma o plugin na FONTE: o plugin-list do
-#      org.blueman.general perde o GameControllerWakelock QUANDO ele
-#      mora na lista — idempotente por natureza (a lista sem o plugin é
-#      a lei; o gsettings do dono sem o schema/bluez segue no-op honesto).
+#      casa desarma o plugin na FONTE e pela VIA OFICIAL: o plugin-list
+#      do org.blueman.general ganha o '!GameControllerWakelock' — o
+#      PersistentPluginManager do blueman carrega TODO plugin que NÃO
+#      está negado (a ausência da lista = default ligado: o sed de era
+#      que REMOVIA o nome não desarmava NADA — o dump-complementar-v166
+#      fotografou o aviso 'Failed to start plugin GameControllerWakelock'
+#      com o nome já fora da lista). O '!' nega o load e o changed veste
+#      na sessão viva (o MESMO mecanismo do diálogo Plugins do applet).
+#      Idempotente por natureza; sem o schema/bluez o no-op é honesto.
 #      A dose (elite-post-upgrade) veste o MESMO gesto nos homes vivos.
 if command -v gsettings >/dev/null 2>&1 \
    && gsettings list-schemas 2>/dev/null | grep -q '^org\.blueman\.general$'; then
+    # o @as do gsettings (a anotação de tipo) sai da frente da lista
     _bl="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+    _bl="${_bl#@as }"
     case "$_bl" in
-        *GameControllerWakelock*)
-            _bl_novo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
-                                                  -e "s/,[[:space:]]*'GameControllerWakelock'//" \
-                                                  -e "s/'GameControllerWakelock'//")"
+        *"'!GameControllerWakelock'"*) : ;;
+        *)
+            _bl_limpo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+                                                   -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+                                                   -e "s/'GameControllerWakelock'//" \
+                                                   -e "s/,[[:space:]]*]/]/")"
+            case "$_bl_limpo" in
+                '[]') _bl_novo="['!GameControllerWakelock']" ;;
+                *)    _bl_novo="${_bl_limpo%]}, '!GameControllerWakelock']" ;;
+            esac
             gsettings set org.blueman.general plugin-list "$_bl_novo" >/dev/null 2>&1 || true
             ;;
-        *) : ;;
     esac
-    unset _bl _bl_novo
+    unset _bl _bl_limpo _bl_novo
 fi
 # END F33-BLOCO-10b
 

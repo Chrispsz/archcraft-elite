@@ -584,6 +584,18 @@ fi
 # gesto na mão do dono (uptimes longos sem relogin eram o buraco entre
 # os dois). A régua é a E36: evidência recente vale mais que história.
 step "fase 1 · papéis da Elite (logs podados para os últimos 256 KiB)"
+# v167 — O FÓSSIL DO LAUNCHER DE ERA SAI DO CACHE (a evidência do
+# dump-complementar-v166: o ~/.cache/elite do rig carregava o
+# fuzzel-flags de 16/11 — 8 KiB de um binário que a F33 aposentou; nada
+# na casa lê ou escreve o arquivo e ele remete a um launcher morto). O
+# gesto é o do cache inteiro: o nome é o único réu, o resto segue.
+_rm_fossil_cache="${XDG_CACHE_HOME:-$HOME/.cache}/elite/fuzzel-flags"
+if [ -f "$_rm_fossil_cache" ] && [ ! -L "$_rm_fossil_cache" ]; then
+  if rm -f -- "$_rm_fossil_cache" 2>/dev/null; then
+    echo "  · o fóssil fuzzel-flags do launcher aposentado SAIU do ~/.cache/elite"
+  fi
+fi
+unset _rm_fossil_cache
 _podados=0
 for _l in "${XDG_CACHE_HOME:-$HOME/.cache}/elite/"*.log; do
   [ -f "$_l" ] || continue

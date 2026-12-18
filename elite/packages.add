@@ -267,11 +267,11 @@ which
 ##   aqui: as ferramentas DE VERDADE que os botões da barra abrem).
 ## F33 (1.0-153) — O FUZZEL SAI DA ISO (a morte do launcher de era,
 ## a diretriz da frente 33): o seletor do portal de tela (o motivo
-## funcional que restava ao fuzzel) é agora o craft-portal-chooser
+## funcional que restava ao launcher de era) é agora o craft-portal-chooser
 ## NATIVO — binário Rust GTK4+layer-shell COMPILADO NO build do
 ## elite-system que fala o chooser_type=default do xdg-desktop-
 ## portal-wlr com a pele da casa, filtro e o botão de gravação na
-## MESMA janela (o pacote inteiro fuzzel + a conf de skel saem no
+## MESMA janela (o pacote inteiro do launcher de era + a conf de skel saem no
 ## mesmo gesto — o skel de xdg-desktop-portal-wlr veste o seletor).
 labwc
 foot
@@ -458,7 +458,7 @@ gtk-layer-shell
 ## categorias e barra de sessão (craft-drawer). wlroots-agnóstico.
 ## catppuccin-gtk-theme-mocha: tema GTK oficial Catppuccin (repo [archcraft])
 ## — variantes Standard-<accent>-Dark; o skel usa a Mauve (= acento do rice:
-## gaveta/dock/borda de janela — F33: o fuzzel de era saiu do rice).
+## gaveta/dock/borda de janela — F33: o launcher de era saiu do rice).
 ##   v2.2: este é o "tema do sistema em si" que o dono mantém — theming de
 ##   apps individuais não entra (não abrange tudo — diretriz do dono).
 ##   v159 (Fase 0): a ENGINE DE GTK2 de era SAIU da fábrica — sem UM
@@ -512,7 +512,7 @@ tealdeer
 ##     (rigs que têm o pavucontrol CONSERVAM — nada de remoção forçada)
 ##   · E137 — O BLUETOOTH SEM APP: o overskride AUR nunca chegou aos
 ##     rigs ('alvo não encontrado' em toda dose) e saiu da casa — o
-##     gerenciador é a PRÓPRIA central (craft-connect: menu fuzzel +
+##     gerenciador é a PRÓPRIA central (craft-connect: o menu de rede +
 ##     bluetoothctl, bluez/bluez-utils na base — 100% GUI, zero
 ##     terminal, zero pacote AUR)
 ##   · E138 — O IMPALA SAI (a ordem do dono: 'Remova impala e overskride

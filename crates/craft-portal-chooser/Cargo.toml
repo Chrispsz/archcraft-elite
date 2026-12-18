@@ -1,15 +1,15 @@
 # ELITE · craft-portal-chooser (F33 · F34 · F35 / 1.0-155) — O SELETOR UNIVERSAL.
 # O xdg-desktop-portal-wlr cai no SELETOR CRU de fábrica quando não há
-# chooser configurado (a janela "Select a source to share:" — o fuzzel
-# de era cobria o buraco com a gramática dmenu dele). F33 aposenta o
-# fuzzel da casa INTEIRA e o substituto nasce AQUI: um binário Rust
+# chooser configurado (a janela "Select a source to share:" — o launcher de era
+# de era cobria o buraco com a gramática pauta dele). F33 aposenta o
+# de launcher da casa INTEIRA e o substituto nasce AQUI: um binário Rust
 # GTK4 + layer-shell que fala o protocolo chooser_type=default do
 # portal (linhas Monitor:/Window: na stdin, a linha ESCOLHIDA na
 # stdout, exit 1 no cancelar) com a pele mestra da casa, filtro
 # instantâneo, setas de teclado e o botão de GRAVAÇÃO (gpu-screen-
 # recorder) na MESMA janela do seletor.
 #
-# F34 (1.0-154) — O SELETOR UNIVERSAL: o modo `--dmenu` na MESMA janela
+# F34 (1.0-154) — O SELETOR UNIVERSAL: o modo `--pauta` na MESMA janela
 # (#portalwin) — a stdin vira a lista (linhas simples ou TSV
 # rótulo<TAB>valor<TAB>ícone<TAB>subtítulo), o filtro é FUZZY sem
 # acento, Enter imprime o VALOR (ou o índice com --index), Esc é o
@@ -28,11 +28,11 @@
 #     com pkg-config gtk4 — o makedepends do PKGBUILD).
 [package]
 name = "craft-portal-chooser"
-# F34 (1.0-154) — O SELETOR UNIVERSAL (--dmenu) · F35 (1.0-155) — o
+# F34 (1.0-154) — O SELETOR UNIVERSAL (--pauta) · F35 (1.0-155) — o
 # carimbo da frente: o gravador é optdepends (os botões nascem só com o
-# bin no PATH) e o craft-pick vira wrapper sobre o --dmenu.
+# bin no PATH) e o craft-pick vira wrapper sobre o --pauta.
 # (F33 · 1.0-153: o seletor nativo do portal.)
-version = "1.0.166"
+version = "1.0.167"
 edition = "2021"
 description = "ELITE · o seletor nativo do portal de tela (chooser_type=default do xdg-desktop-portal-wlr) com gravação integrada (gpu-screen-recorder)"
 license = "GPL-3.0"

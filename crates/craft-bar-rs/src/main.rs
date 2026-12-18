@@ -20,7 +20,7 @@
 //     pacote valida; o sandbox sem GTK testa o núcleo).
 //
 // O QUE A BARRA FAZ (E147 — o contrato mouse-first reconstruído):
-//   · APPS (1.0-106): o clique dispara o FUZZEL DIRETO — sem wrapper
+//   · APPS (1.0-106): o clique dispara o LAUNCHER DE ERA DIRETO — sem wrapper
 //     de gaveta no caminho do botão (o craft-apps segue para o W-d do
 //     rc.xml; o stderr vai para /dev/null);
 //   · RELÓGIO pt_BR FIXO ("Seg, 23 Nov · 19:30") que NUNCA muda de
@@ -51,7 +51,7 @@
 //   · SESSÃO: o cardápio na JANELA DE CAMADA Overlay (1.0-109 §2.1:
 //     SEMPRE acima da gaveta — o popover de era era FILHO da superfície
 //     top e a gaveta o cobria) — Bloquear / Suspender / Reiniciar /
-//     Desligar / Encerrar sessão. SEM fuzzel e SEM can-suspend: o
+//     Desligar / Encerrar sessão. SEM launcher externo e SEM can-suspend: o
 //     sleep.conf da casa já disse AllowSuspend=yes (E122), o
 //     `systemctl suspend` é a palavra final.
 //   · TODOS os ícones são NOMES DE ÍCONE GTK (Image::from_icon_name) —

@@ -350,8 +350,35 @@ liga_vrr() {
     adaptive_sync enabled
 }
 
+# v167 — O VRR DO DONO SOBREVIVE AO JOGO E AO ARRANQUE (a evidência do
+# dump-complementar-v166: o wlr-randr da bancada dizia 'Adaptive Sync:
+# disabled' com o perfil salvo do craft-display pedindo o contrário — o
+# desligar incondicional vestia 'disabled' em TODA saída: no arranque do
+# daemon (game.rs veste_arranque → modo balanceado) e em toda saída de
+# jogo/restore; a persistência do adaptive:enabled do craft-display morria
+# a cada login). A lei nova: a saída de jogo devolve ao desktop o VRR QUE
+# O DONO ESCOLHEU — o displays.conf do craft-display é a fonte (o campo
+# adaptive de cada saída: enabled liga, o resto desliga — o default de
+# sempre). O conf ausente/ilegível é o default (disabled) e o melhor
+# esforço de sempre: sem sessão Wayland viva o gesto é no-op honesto.
+# A leitura é POR SAÍDA (a bancada de dois monitores pode querer VRR
+# num só): o nome à esquerda do registro é o mesmo do wlr-randr.
 desliga_vrr() {
     adaptive_sync disabled
+    sessao_grafica || return 0
+    _vrr_conf="$(getent passwd "$SESS_USER" 2>/dev/null | cut -d: -f6)/.config/elite/displays.conf"
+    [ -r "$_vrr_conf" ] || { unset _vrr_conf; return 0; }
+    while IFS= read -r _vrr_ln; do
+        case "$_vrr_ln" in
+            *"|adaptive:enabled")
+                _vrr_out="${_vrr_ln%%|*}"
+                runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="/run/user/$SESS_UID" WAYLAND_DISPLAY="$SESS_WL" \
+                    wlr-randr --output "$_vrr_out" --adaptive-sync enabled >/dev/null 2>&1 \
+                    && echo "elite-power: VRR enabled em $_vrr_out (a escolha persistida do dono no craft-display — v167)" >&2
+                ;;
+        esac
+    done <"$_vrr_conf"
+    unset _vrr_conf _vrr_ln _vrr_out
 }
 
 # F29 · A NVIDIA ENTRA NO JOGO (pm 1 + PowerMizer máximo — best-effort:
@@ -483,14 +510,14 @@ case "${1:-}" in
         ;;
     restore)
         # F29 — a saída manual: o snapshot EXATO volta (se o papel vive),
-        # o jogo devolve o que é do desktop (nice de fábrica · VRR off ·
+        # o jogo devolve o que é do desktop (nice de fábrica · VRR do dono ·
         # NVIDIA pm/PowerMizer adaptativo) e o estado morre limpo
         restaura_nice
         restaura_snapshot
         desliga_vrr
         nvidia_sai
         rm -rf "$ESTADO" 2>/dev/null || true
-        echo "elite-power: restore — o snapshot do jogo devolvido EXATO (quando vivo), o VRR desligado, o pm/PowerMizer da NVIDIA adaptativo e o nice de fábrica (best-effort)"
+        echo "elite-power: restore — o snapshot do jogo devolvido EXATO (quando vivo), o VRR do dono (o displays.conf decide), o pm/PowerMizer da NVIDIA adaptativo e o nice de fábrica (best-effort)"
         exit 0
         ;;
     *)

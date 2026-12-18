@@ -22,7 +22,7 @@
 // compartilhar e o gesto de gravar são UM movimento só do dono).
 //
 // F34 — O SELETOR UNIVERSAL: a MESMA janela (#portalwin) serve o
-// modo --dmenu (ui::Modo::Dmenu): o prompt acima da busca (classe
+// modo --pauta (ui::Modo::Pauta): o prompt acima da busca (classe
 // .prompto), a dica e a largura escolhidas pelo chamador, as linhas
 // com rótulo + subtítulo (classe .subtitulo) e o ícone do item, o
 // filtro FUZZY sem acento (item_casa), o contador visíveis/total
@@ -38,9 +38,9 @@ use std::sync::mpsc::Sender;
 use gtk4::prelude::*;
 
 use crate::{
-    altura_dmenu, botao_de_gravacao_visivel, casa_filtro, escolha_dmenu, gravacao_ativa,
+    altura_pauta, botao_de_gravacao_visivel, casa_filtro, escolha_pauta, gravacao_ativa,
     home_dir, icone_para_titulo, inicia_gravacao, item_casa, para_gravacao, pidfile_gravacao,
-    varre_desktops_icones, EntradaPortal, ItemDmenu, OptsDmenu,
+    varre_desktops_icones, EntradaPortal, ItemPauta, OptsPauta,
 };
 
 /// A largura do card (a régua do pick de lista longa — 560px).
@@ -50,14 +50,14 @@ const ICONE: i32 = 36;
 
 /// O MODO da janela (F34): o pedido do PORTAL de sempre (as linhas
 /// Monitor:/Window: e a stdout verbatim) ou o SELETOR UNIVERSAL (a
-/// lista do dmenu + as flags do chamador). Os dois modos vestem o MESMO
+/// lista do pauta + as flags do chamador). Os dois modos vestem o MESMO
 /// card #portalwin.
 #[derive(Clone, Debug)]
 pub enum Modo {
     /// o contrato do xdg-desktop-portal-wlr (F33 — intocado).
     Portal(Vec<EntradaPortal>),
     /// o seletor universal (F34): os itens da stdin e as opções da argv.
-    Dmenu(Vec<ItemDmenu>, OptsDmenu),
+    Pauta(Vec<ItemPauta>, OptsPauta),
 }
 
 /// O veredito da janela para o main (o canal é a ÚNICA ponte — o
@@ -167,7 +167,7 @@ const ESCADA_EXECUTAVEL: &[&str] = &["application-x-executable"];
 /// O MODELO DE ÍCONE da linha (F34 — as duas vias no mesmo molde): a
 /// escada de nomes do tema (o monitor, o glifo honesto) OU o nome/
 /// caminho RESOLVIDO (o ícone REAL do app da janela, o ícone do item
-/// do dmenu) — a vestimenta é UMA só para os dois modos.
+/// do pauta) — a vestimenta é UMA só para os dois modos.
 #[derive(Clone, Debug)]
 enum IconeLinha {
     /// o PRIMEIRO nome que o tema conhece veste (a escada do monitor).
@@ -229,10 +229,10 @@ fn icone_da_linha(
     }
 }
 
-/// O ícone da LINHA do DMENU (F34): o `icone` do item quando existe —
+/// O ícone da LINHA da PAUTA (F34): o `icone` do item quando existe —
 /// nome do tema, caminho de arquivo ou a escada honesta (o Bruto
 /// julga os três); sem ícone é o executável de sempre.
-fn icone_do_item(item: &ItemDmenu) -> IconeLinha {
+fn icone_do_item(item: &ItemPauta) -> IconeLinha {
     match &item.icone {
         Some(icone) => IconeLinha::Bruto(icone.clone()),
         None => IconeLinha::Escada(ESCADA_EXECUTAVEL),
@@ -265,7 +265,7 @@ fn botao_de_acao(tema: Option<&gtk4::IconTheme>, escada: &[&str], rotulo: &str) 
 struct Linha {
     /// o rótulo principal (o título da fonte / o rótulo do item).
     titulo: String,
-    /// a segunda linha (só o dmenu tem — None = o layout de sempre).
+    /// a segunda linha (só o pauta tem — None = o layout de sempre).
     subtitulo: Option<String>,
     /// a resposta do CLIQUE na linha (a original do portal; item.saida()).
     original: String,
@@ -275,16 +275,16 @@ struct Linha {
 
 /// O ESTADO VIVO da lista (as linhas na ordem da stdin, o índice da
 /// linha .selecionado das setas — o filtro esconde linhas, o índice
-/// anda SÓ pelas visíveis). Em modo dmenu os itens viajam inteiros (o
-/// Enter confirma pela escolha_dmenu — o --index é dela) e o
+/// anda SÓ pelas visíveis). Em modo pauta os itens viajam inteiros (o
+/// Enter confirma pela escolha_pauta — o --index é dela) e o
 /// `contador` é o rótulo visíveis/total (None = o portal, sem contador).
 struct Estado {
     linhas: Vec<gtk4::ListBoxRow>,
     dados: Vec<Linha>,
-    /// Some = modo dmenu com os itens; None = o portal de sempre.
-    dmenu: Option<(Vec<ItemDmenu>, bool)>,
+    /// Some = modo pauta com os itens; None = o portal de sempre.
+    pauta: Option<(Vec<ItemPauta>, bool)>,
     escolhido: usize,
-    /// o rótulo visíveis/total do dmenu (None = o portal, sem contador).
+    /// o rótulo visíveis/total do pauta (None = o portal, sem contador).
     contador: Option<gtk4::Label>,
 }
 
@@ -302,7 +302,7 @@ impl Estado {
 
     /// O que o ENTER confirma: a .selecionada quando visível, senão a
     /// primeira viva; None = nada vivo (o cancelar honesto). No
-    /// dmenu a escolha_dmenu decide (valor ou índice, fora de lista
+    /// pauta a escolha_pauta decide (valor ou índice, fora de lista
     /// = None).
     fn confirma(&self) -> Option<String> {
         let alvo = if self
@@ -314,15 +314,15 @@ impl Estado {
         } else {
             self.linhas.iter().position(gtk4::ListBoxRow::is_visible)?
         };
-        match &self.dmenu {
-            Some((itens, index)) => escolha_dmenu(itens, alvo, *index),
+        match &self.pauta {
+            Some((itens, index)) => escolha_pauta(itens, alvo, *index),
             None => self.dados.get(alvo).map(|d| d.original.clone()),
         }
     }
 }
 
 /// A CONSTRUÇÃO da janela (o build do pick, vestida para o portal E
-/// para o dmenu — um só card, um só caminho).
+/// para o pauta — um só card, um só caminho).
 fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     carrega_css();
     let win = gtk4::ApplicationWindow::new(app);
@@ -339,13 +339,13 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
 
     // ── o modo decide o título, o prompt, a dica e a largura ────────
     // (o portal de sempre: título fixo, sem prompt, dica da casa, 560;
-    // o dmenu: tudo do chamador ou os padrões da casa)
-    let (portal, itens, opts): (Option<&[EntradaPortal]>, Option<&[ItemDmenu]>, Option<&OptsDmenu>) = match modo {
+    // o pauta: tudo do chamador ou os padrões da casa)
+    let (portal, itens, opts): (Option<&[EntradaPortal]>, Option<&[ItemPauta]>, Option<&OptsPauta>) = match modo {
         Modo::Portal(entradas) => (Some(entradas.as_slice()), None, None),
-        Modo::Dmenu(itens, opts) => (None, Some(itens.as_slice()), Some(opts)),
+        Modo::Pauta(itens, opts) => (None, Some(itens.as_slice()), Some(opts)),
     };
     let (titulo, prompt, dica, largura, linhas) = match opts {
-        // o dmenu: o prompt do chamador é o TÍTULO e o rótulo acima da
+        // o pauta: o prompt do chamador é o TÍTULO e o rótulo acima da
         // busca; a dica e a largura são dele também (ou os padrões)
         Some(o) => (
             // o prompt VAZIO (`--prompt=`) é o prompt nenhum — o título da casa
@@ -366,9 +366,9 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
 
     // a altura teto: 60% do monitor (o pedido da frente — a lista
     // longa ROLA dentro do card, a janela jamais engole a tela). O
-    // dmenu parte da altura_dmenu (o campo + as linhas pedidas)
+    // pauta parte da altura_pauta (o campo + as linhas pedidas)
     let mut altura = match linhas {
-        Some(n) => altura_dmenu(n),
+        Some(n) => altura_pauta(n),
         None => 480,
     };
     if let Some(disp) = gtk4::gdk::Display::default() {
@@ -402,7 +402,7 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         },
     )));
 
-    // o PROMPT do dmenu (classe .prompto — a voz do chamador acima da
+    // o PROMPT do pauta (classe .prompto — a voz do chamador acima da
     // busca; None = nada extra, o portal não tem)
     if let Some(p) = &prompt {
         let rotulo = gtk4::Label::new(Some(p));
@@ -434,7 +434,7 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         .as_ref()
         .map(gtk4::IconTheme::for_display);
 
-    // ── as LINHAS em UMA lista só: o portal nela próprio, o dmenu nos
+    // ── as LINHAS em UMA lista só: o portal nela próprio, o pauta nos
     //    itens — o mesmo molde (título, subtítulo, resposta, ícone)
     let dados: Vec<Linha> = match (portal, itens) {
         (Some(ent), _) => ent
@@ -457,9 +457,9 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
             .collect(),
         (None, None) => Vec::new(), // irreal: um dos dois é Some
     };
-    // o dmenu em estado: Some = os itens + o --index (o Enter confirma
-    // pela escolha_dmenu); None = o portal de sempre
-    let dmenu = match (itens, opts) {
+    // o pauta em estado: Some = os itens + o --index (o Enter confirma
+    // pela escolha_pauta); None = o portal de sempre
+    let pauta = match (itens, opts) {
         (Some(i), Some(o)) => Some((i.to_vec(), o.index)),
         _ => None,
     };
@@ -467,10 +467,10 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         linhas: Vec::new(),
         dados,
         escolhido: 0,
-        dmenu,
+        pauta,
         contador: None,
     }));
-    // o CONTADOR do dmenu (visíveis/total — a consciência do dono sobre
+    // o CONTADOR do pauta (visíveis/total — a consciência do dono sobre
     // o tamanho da lista; o portal não tem)
     let contador = opts.map(|_| {
         let l = gtk4::Label::new(None);
@@ -582,7 +582,7 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         }
         botao.set_child(Some(&caixa));
         // o CLIQUE escolhe: a linha ORIGINAL no stdout (o contrato
-        // verbatim do portal; no dmenu é o item.saida() — o valor)
+        // verbatim do portal; no pauta é o item.saida() — o valor)
         {
             let responde = responde.clone();
             let original = linha.original.clone();
@@ -611,7 +611,7 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     pinta_selecionado(Some(0));
 
     // ── o rodapé de AÇÃO do PORTAL: gravar TELA / gravar JANELA /
-    //    estado — NO dmenu NÃO EXISTE (o contador é o único rodapé)
+    //    estado — NO pauta NÃO EXISTE (o contador é o único rodapé)
     if opts.is_none() {
         let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
         let rodape = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
@@ -707,7 +707,7 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         corpo.append(&sep);
         corpo.append(&rodape);
     } else {
-        // o dmenu: a lista + o contador (sem separador, sem gravação)
+        // o pauta: a lista + o contador (sem separador, sem gravação)
         corpo.append(&scroll);
         if let Some(c) = &contador {
             corpo.append(c);
@@ -720,7 +720,7 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     // linha escondida nunca recebe o destaque), o Tab é o Down (e o
     // Shift+Tab o Up — o foco NÃO foge da busca), o PageUp/PageDown
     // saltam pelo tanto de linhas visíveis, o Enter confirma a
-    // selecionada (ou a primeira viva — o dmenu de sempre da casa)
+    // selecionada (ou a primeira viva — o pauta de sempre da casa)
     {
         let estado = estado.clone();
         let pinta = pinta_selecionado.clone();
@@ -819,10 +819,10 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     }
 
     // O FILTRO INSTANTÂNEO (a lista afina na hora — o portal pela
-    // substring da casa, o dmenu pelo FUZZY sem acento nos textos
+    // substring da casa, o pauta pelo FUZZY sem acento nos textos
     // todos do item): a linha que não casa SOME; a seleção volta para
     // a primeira viva (o Enter nunca confirma uma linha escondida)
-    // e o contador do dmenu conta as visíveis
+    // e o contador do pauta conta as visíveis
     {
         let estado = estado.clone();
         let pinta = pinta_selecionado.clone();
@@ -833,7 +833,7 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
             {
                 let st = estado.borrow();
                 for (i, row) in st.linhas.iter().enumerate() {
-                    let casa = match &st.dmenu {
+                    let casa = match &st.pauta {
                         Some((itens, _)) => itens.get(i).is_some_and(|item| item_casa(item, &filtro)),
                         None => st.dados.get(i).is_some_and(|d| casa_filtro(&d.titulo, &filtro)),
                     };

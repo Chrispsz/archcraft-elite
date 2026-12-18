@@ -1,10 +1,10 @@
 # ELITE · craft-bar-rs (E140) — a TOP BAR nativa da casa em gtk-rs.
 # A ordem do dono (dossiê 1.0-80→1.0-88): o waybar e os submenus
-# Python/Shell/fuzzel APOSENTAM — a barra é UM binário Rust falando
+# Python/Shell/launcher de era APOSENTAM — a barra é UM binário Rust falando
 # GTK4 + layer-shell, com o relógio pt_BR FIXO que nunca muda de texto,
 # o áudio pelo wpctl direto (mute instantâneo no clique), a rede com
 # ícone PERSISTENTE (não existe o estado "sem botão"), o Bluetooth
-# dedicado e a sessão em popover NATIVO (sem fuzzel, sem can-suspend:
+# dedicado e a sessão em popover NATIVO (sem launcher externo, sem can-suspend:
 # AllowSuspend=yes é a palavra do sleep.conf da casa).
 #
 # A ARQUITETURA DO SANDBOX (a lei do degrau, herdada da dock E132):
@@ -23,7 +23,7 @@ name = "craft-bar-rs"
 # bars.log nasce DAQUI via env!(CARGO_PKG_VERSION), JUNTO do pkgrel —
 # o glifo CANÔNICO da rede com use-fallback e o censo do despertar
 # vestem o número da frente que mora AQUI).
-version = "1.0.166"
+version = "1.0.167"
 edition = "2021"
 description = "ELITE · a top bar nativa da casa em GTK4 + layer-shell (a aposentadoria do waybar, degrau E140)"
 license = "GPL-3.0"

@@ -15,7 +15,7 @@
 // motor é o mesmo já provado em campo (elite-update/elite-clean pelo
 // pkexec da regra 49-elite). F35 (1.0-155): o bin craft-pick SAIU do
 // toolchain — a janela de seletor da casa é UMA (o craft-portal-chooser
-// --dmenu da F34) e a gramática dmenu dos chamadores é o wrapper de
+// --pauta da F34) e a gramática pauta dos chamadores é o wrapper de
 // casa elite/airootfs/usr/local/bin/craft-pick (os filtros, o parser e
 // a instância única do pick de era saíram junto).
 // ═════════════════════════════════════════════════════════════════════════
@@ -128,7 +128,7 @@ pub fn corre_com_guarda(argv: &[String], quem: &str) -> i32 {
 /// O MAPA DOS COMANDOS da casa 2.0 (o conteúdo que o craft-help veste —
 /// a família viva, sem fóssil: o craft-menu/craft-player/craft-drawer
 /// de era NÃO moram mais no papel; a janela de seletor da casa é o
-/// craft-portal-chooser — o craft-pick é a gramática dmenu por cima).
+/// craft-portal-chooser — o craft-pick é a gramática pauta por cima).
 /// (seção, [(comando, descrição)]).
 pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
     vec![
@@ -147,11 +147,11 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("craft-update", "a dose direto no terminal (o elite-update corre vivo na tela; o diálogo de senha pergunta UMA vez)"),
                 ("craft-clean", "a limpeza direto no terminal (a fase 1 auto-segura; a avançada é elite-clean menu)"),
                 ("craft-help", "este mapa — os comandos da casa em pt_BR (direto no terminal)"),
-                ("craft-pick", "o seletor da casa em ação (a gramática dmenu dos chamadores — wrapper fino sobre o craft-portal-chooser --dmenu: -T título, itens por argv ou stdin, Enter devolve + exit 0, Esc exit 1)"),
+                ("craft-pick", "o seletor da casa em ação (a gramática pauta dos chamadores — wrapper fino sobre o craft-portal-chooser --pauta: -T título, itens por argv ou stdin, Enter devolve + exit 0, Esc exit 1)"),
                 ("craft-idle", "a auto-suspensão (os minutos no ~/.config/elite/idle.conf — 'craft-idle menu' é a janela com TODAS as opções do sono visíveis sem rolagem: 15, 20, 30, 45 min, 1 hora, Nunca, mais Bloquear tela agora e Suspender agora; o bloqueio de tela é fixo em 5 min (F10); 'craft-idle 20' crava o sono em 20 min na hora)"),
                 ("craft-game", "o modo de jogo MANUAL (status/on/off/toggle/menu — o ESTADO vive no elite-daemon: governor + GPU + inibidor de sono aplicados por ele no MESMO clique, o botão da barra acende pelo fio; sem daemon a queda honesta veste o sysfs direto)"),
                 ("craft-apps", "a gaveta de aplicativos com toggle (W-d abre · W-d de novo fecha — o nwg-drawer da casa com memória)"),
-                ("craft-portal-chooser", "o seletor universal da casa (o pedido do portal de tela com o botão de gravação e o modo --dmenu: stdin simples ou TSV, filtro fuzzy sem acento, setas, PageUp/PageDown, hover e clique)"),
+                ("craft-portal-chooser", "o seletor universal da casa (o pedido do portal de tela com o botão de gravação e o modo --pauta: stdin simples ou TSV, filtro fuzzy sem acento, setas, PageUp/PageDown, hover e clique)"),
                 ("elite-select", "o seletor em ação — power (a energia no XF86PowerOff) · audio-out (a troca da saída padrão do PipeWire)"),
             ],
         ),

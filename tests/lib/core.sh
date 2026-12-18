@@ -104,7 +104,7 @@ menu_ok() { # menu_ok <desc> <arquivo>
     fi
 }
 
-# o INI nasce com seção (a lição do fuzzel.ini quebrado E137)
+# o INI nasce com seção (a lição do INI de launcher quebrado E137)
 ini_ok() { # ini_ok <desc> <arquivo>
     julga ini "$2" 2>/dev/null
     local rc=$?

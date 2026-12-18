@@ -5226,7 +5226,7 @@ sync_skel() {
     # as peles da diretriz UI/UX e a central de notificações com dono
     # único 1.0-107 — a paleta oficial os veste no rig sem pele);
     # arquivo presente = domínio do dono, NUNCA tocado.
-    # F33 (1.0-153) — O FUZZEL SAIU DA LISTA (o launcher morreu com a
+    # F33 (1.0-153) — O LAUNCHER DE ERA SAIU DA LISTA (o launcher morreu com a
     # frente 33) e o xdg-desktop-portal-wlr ENTRA: o config do seletor
     # NATIVO do portal viaja de /etc/skel ao $HOME AUSENTE (é o que
     # faz o chooser_type=default apontar pro craft-portal-chooser —
@@ -6298,26 +6298,32 @@ EOPREFS
     #      a lista DEFAULT do blueman o carrega no labwc; o manager do
     #      W-S-b e o applet de era pagavam o aviso em TODO arranque). O
     #      MESMO gesto do bloco 10b do autostart, AGORA na mão da dose:
-    #      o plugin-list do org.blueman.general perde o GameController
-    #      Wakelock QUANDO o bus do dono está VIVO (o gate -S de sempre
+    #      o plugin-list do org.blueman.general VESTE a negação OFICIAL
+    #      '!GameControllerWakelock' QUANDO o bus do dono está VIVO (o gate -S de sempre
     #      do F3) — o gsettings desce NO CONTEXTO dele e o próximo
     #      arranque cala o aviso; sem blueman/schema o no-op é honesto.
     if [ -S "/run/user/$_auid/bus" ]; then
         _bl_at="$(runuser -u "#$_auid" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid/bus" \
             gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+        _bl_at="${_bl_at#@as }"
         case "$_bl_at" in
-            *GameControllerWakelock*)
-                _bl_novo="$(printf '%s' "$_bl_at" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
-                                                          -e "s/,[[:space:]]*'GameControllerWakelock'//" \
-                                                          -e "s/'GameControllerWakelock'//")"
+            *"'!GameControllerWakelock'"*) : ;;
+            *)
+                _bl_limpo="$(printf '%s' "$_bl_at" | sed -e "s/'GameControllerWakelock'),[[:space:]]*//" \
+                                                     -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+                                                     -e "s/'GameControllerWakelock'//" \
+                                                     -e "s/,[[:space:]]*]/]/")"
+                case "$_bl_limpo" in
+                    '[]') _bl_novo="['!GameControllerWakelock']" ;;
+                    *)    _bl_novo="${_bl_limpo%]}, '!GameControllerWakelock']" ;;
+                esac
                 if runuser -u "#$_auid" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid/bus" \
                     gsettings set org.blueman.general plugin-list "$_bl_novo" 2>/dev/null; then
-                    tlog "v153/F33: plugin-list do blueman do uid $_auid PERDEU o GameControllerWakelock (o plugin é X11-only — o aviso 'Only X11 platform is supported' morre no boot Wayland)"
+                    tlog "v167/F33: plugin-list do blueman do uid $_auid VESTIU o '!GameControllerWakelock' (a negação OFICIAL do PersistentPluginManager — o plugin é X11-only e o aviso 'Only X11 platform is supported' morre no boot Wayland; a remoção da lista de era não desarmava nada)"
                 fi
                 ;;
-            *) : ;;
         esac
-        unset _bl_at _bl_novo
+        unset _bl_at _bl_limpo _bl_novo
     fi
     # ── F33 (1.0-153) — O ENTERRO DO FUZZEL NO $HOME VIVO + O SELETOR ─────
     #      DO PORTAL DE TELA (a morte do launcher de era chega ao rig

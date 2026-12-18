@@ -4,8 +4,8 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # O wrapper FINO sobre o seletor universal: a partir da F35 o craft-pick
 # NÃO é mais um binário GTK4 próprio — a janela de seletor da casa é UMA
-# (o craft-portal-chooser --dmenu da F34, a MESMA #portalwin do portal de
-# tela) e este bin é a gramática dmenu que os chamadores conhecem. O
+# (o craft-portal-chooser --pauta da F34, a MESMA #portalwin do portal de
+# tela) e este bin é a gramática pauta que os chamadores conhecem. O
 # minimalismo Rust/GTK4 da casa (o núcleo essencial fica em Rust; a lista
 # e o verbo são shell): o bin craft-pick de era (575 linhas de GTK) sai do
 # toolchain e a pele, o filtro fuzzy, o teclado e a camada de sobreposição
@@ -13,7 +13,7 @@
 #
 # A INTERFACE CLI (100% a de sempre — cada chamador segue intacto):
 #   craft-pick [-T TÍTULO | -TTÍTULO | --title TÍTULO | --title=TÍTULO] [itens...]
-#     · itens por argv OU stdin (1 linha = 1 item — a interface dmenu dos
+#     · itens por argv OU stdin (1 linha = 1 item — a interface pauta dos
 #       chamadores: os processos vivos, os snapshots do rollback);
 #     · Enter devolve o ESCOLHIDO na stdout + exit 0;
 #     · Esc (ou a perda de foco) fecha com exit 1 — o stdout fica calado;
@@ -41,7 +41,7 @@ LARGURA="${CRAFT_PICK_WIDTH:-560}"
 uso() {
     printf '%s\n' \
         'uso: craft-pick [-T TÍTULO | -TTÍTULO | --title TÍTULO | --title=TÍTULO] [itens...]' \
-        '     — o seletor da casa (a janela do craft-portal-chooser --dmenu)' \
+        '     — o seletor da casa (a janela do craft-portal-chooser --pauta)' \
         '  itens por argv OU stdin (1 linha = 1 item); Enter devolve o' \
         '  ESCOLHIDO no stdout + exit 0; Esc fecha com exit 1; flag' \
         '  inválida fecha com exit 2 ANTES de qualquer janela (o nome' \
@@ -148,7 +148,7 @@ while [ "$_ck_i" -le "$#" ]; do
 done
 unset _ck_i _ck_a _ck_prox
 
-# a stdin é a interface dmenu (listas dinâmicas dos chamadores)
+# a stdin é a interface pauta (listas dinâmicas dos chamadores)
 if [ "${#ITENS[@]}" -eq 0 ] && [ ! -t 0 ]; then
     _ck_papel="$(cat 2>/dev/null || true)"
     while IFS= read -r _ck_l; do
@@ -185,7 +185,7 @@ command -v "$CHOOSER" >/dev/null 2>&1 || {
     sai 1
 }
 
-# ── a janela: a lista pela stdin do --dmenu, o título no --prompt ──
+# ── a janela: a lista pela stdin do --pauta, o título no --prompt ──
 # A lista CURTA veste a altura do conteúdo (o card do sono, os presets do
 # jogo: nunca o vazio de sempre) e a longa segue no teto de 12 linhas.
 _ck_linhas="${#ITENS[@]}"
@@ -197,7 +197,7 @@ _ck_rc=1
 _ck_filho=''
 _ck_repasse() { [ -n "$_ck_filho" ] && kill -TERM "$_ck_filho" 2>/dev/null || true; }
 trap '_ck_repasse' TERM INT HUP
-printf '%s\n' "${ITENS[@]}" | "$CHOOSER" --dmenu --prompt "$TITULO" --lines "$_ck_linhas" --width "$LARGURA" &
+printf '%s\n' "${ITENS[@]}" | "$CHOOSER" --pauta --prompt "$TITULO" --lines "$_ck_linhas" --width "$LARGURA" &
 _ck_filho=$!
 wait "$_ck_filho" && _ck_rc=0 || _ck_rc=$?
 # o contrato de sempre: 0 escolheu, 1 cancelou, 2 uso errado; qualquer outro

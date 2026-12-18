@@ -19,7 +19,7 @@ default = ["gui"]
 # comum não recebe sobreposição nem foco no labwc — o mesmo par provado
 # da bar/dock: gtk4 0.11 + gtk4-layer-shell 0.8, links="gtk-4" proíbe
 # cópia duplicada do sys-crate). F35: o bin craft-pick virou wrapper
-# de casa sobre o craft-portal-chooser --dmenu — a camada segue para o
+# de casa sobre o craft-portal-chooser --pauta — a camada segue para o
 # craft-osd e a janela_camada das ferramentas.
 gui = ["gtk4", "gtk4-layer-shell"]
 

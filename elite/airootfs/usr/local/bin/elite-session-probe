@@ -191,7 +191,7 @@ say "TOPBAR_COUNT=$tb_count"
 say "TOPBAR_LIST=$tb_list"
 say "LABWC_VER=$(labwc --version 2>/dev/null | head -1)"
 
-# ── F33 (1.0-153) — O SELETOR DO PORTAL DE TELA: o fuzzel morreu com a ────
+# ── F33 (1.0-153) — O SELETOR DO PORTAL DE TELA: o launcher de era morreu com a ────
 # frente 33 e o chooser_type=default do xdg-desktop-portal-wlr veste o
 # craft-portal-chooser NATIVO — o app que pede compartilhamento (OBS,
 # navegador, Flatpak) abre O SELETOR DA CASA com pele, filtro e o botão
@@ -217,7 +217,7 @@ if [ -f /etc/skel/.config/xdg-desktop-portal-wlr/config ]; then
     fi
 fi
 say "PORTAL_CHOOSER_CONF=$portal_conf"
-# F33 — A GAVETA é a família REAL dos menus da casa (o fuzzel de era
+# F33 — A GAVETA é a família REAL dos menus da casa (o launcher de era
 # morreu; o W-f/craft-apps vivem no nwg-drawer): o BIN no papel é o
 # que o gate consome (ausente = a gaveta da sessão morreria na cara
 # do dono — a mesma gramática do PORTAL_CHOOSER_BIN)

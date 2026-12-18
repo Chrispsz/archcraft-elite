@@ -4,8 +4,8 @@
 // A ferida que esta frente cura: o xdg-desktop-portal-wlr, sem chooser
 // configurado, cai no seletor CRU de fábrica (a janela pálida
 // "Select a source to share:" — sem pele, sem filtro, sem cara de
-// casa) e o fuzzel de era cobria o buraco como efeito colateral de
-// uma dependência inteira de launcher. F33 APOSENTA o fuzzel da casa
+// casa) e o launcher de era cobria o buraco como efeito colateral de
+// uma dependência inteira de launcher. F33 APOSENTA o launcher da casa
 // INTEIRA (pacote, skel, dumps, gates — ver o dossiê da frente) e o
 // seletor de tela nasce NATIVO AQUI: um binário Rust GTK4 +
 // gtk4-layer-shell que veste a folha mestra da casa (elite-core::
@@ -31,7 +31,7 @@
 // gráfica nenhuma).
 //
 // F34 (1.0-154) — O SELETOR UNIVERSAL: a mesma janela (#portalwin) ganha
-// o modo `--dmenu` — a stdin vira a lista (linhas simples ou TSV
+// o modo `--pauta` — a stdin vira a lista (linhas simples ou TSV
 // rótulo\tvalor\tícone\tsubtítulo), o filtro é FUZZY sem acento (substring
 // OU subsequência), Enter devolve o VALOR (ou o índice com --index) e
 // Esc é o exit code 1. O protocolo do portal fica INTACTO: sem argumentos
@@ -43,7 +43,7 @@
 // portal nascem SÓ quando o binário está no PATH (a sonda pura é a mesma
 // lei do degrau: std-only, testada sem GTK); uma gravação em curso segue
 // com o seu Parar. O craft-pick de era virou wrapper de casa sobre o
-// --dmenu (a janela de seletor da casa é UMA).
+// --pauta (a janela de seletor da casa é UMA).
 // ═════════════════════════════════════════════════════════════════════════
 
 #[cfg(feature = "gui")]
@@ -55,14 +55,14 @@ use std::path::{Path, PathBuf};
 
 /// A identidade do papel (o --help e o craft-help leem DAQUI — uma
 /// verdade só, a gramática da suíte 35-ajuda).
-pub const USO: &str = "uso: craft-portal-chooser [--dmenu [opções] | --record screen|window|stop | --help | --version]\n\
+pub const USO: &str = "uso: craft-portal-chooser [--pauta [opções] | --record screen|window|stop | --help | --version]\n\
      \x20 — o SELETOR UNIVERSAL da casa: o pedido NATIVO do portal de\n\
-     \x20 tela (F33) e o modo --dmenu (F34) na MESMA janela Elite.\n\
+     \x20 tela (F33) e o modo --pauta (F34) na MESMA janela Elite.\n\
      \x20 (sem argumentos) = o pedido do PORTAL: linhas Monitor:/Window:\n\
      \x20 na stdin, a linha ESCOLHIDA na stdout + exit 0; Esc/clique fora
 \
      \x20 = stdout vazia + exit code 1 (o contrato do portal).\n\
-     \x20 --dmenu  = o seletor universal (o modo dmenu dos chamadores da\n\x20 casa — o elite-select power/clipboard/audio-out o veste): a\n\
+     \x20 --pauta  = o seletor universal (o modo pauta dos chamadores da\n\x20 casa — o elite-select power/clipboard/audio-out o veste): a\n\
      \x20 stdin é a lista — uma linha por item, ou o TSV\n\
      \x20 rótulo<TAB>valor<TAB>ícone<TAB>subtítulo; Enter imprime o VALOR\n\
      \x20 (ou o rótulo sem valor) e sai 0; Esc = stdout vazia + exit code 1.\n\
@@ -203,16 +203,16 @@ pub fn casa_filtro(texto: &str, filtro: &str) -> bool {
 }
 
 // ═════════════════════════════════════════════════════════════════════════
-// O DMENU (F34) — o seletor universal: o item, o parser, o fuzzy
+// O PAUTA (F34) — o seletor universal: o item, o parser, o fuzzy
 // ═════════════════════════════════════════════════════════════════════════
 
-/// UM item do dmenu: o `rotulo` é o que o dono LÊ, o `valor` é o que a
+/// UM item do pauta: o `rotulo` é o que o dono LÊ, o `valor` é o que a
 /// stdout DEVOLVE (None = o rótulo é a resposta), o `icone` é um nome
 /// do tema (ou um caminho de arquivo) e o `subtitulo` é a segunda
 /// linha do item (None = o rótulo sozinho). Nasce do TSV
 /// `rótulo<TAB>valor<TAB>ícone<TAB>subtítulo` ou da linha simples.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ItemDmenu {
+pub struct ItemPauta {
     /// o rótulo que o dono lê (sempre presente).
     pub rotulo: String,
     /// o valor devolvido na stdout; None devolve o rótulo.
@@ -223,23 +223,23 @@ pub struct ItemDmenu {
     pub subtitulo: Option<String>,
 }
 
-impl ItemDmenu {
+impl ItemPauta {
     /// O que a linha ESCOLHIDA imprime: o valor quando existe, o rótulo
-    /// quando não (o contrato do dmenu — nunca uma stdout vazia por
+    /// quando não (o contrato do pauta — nunca uma stdout vazia por
     /// falta de valor).
     pub fn saida(&self) -> &str {
         self.valor.as_deref().unwrap_or(&self.rotulo)
     }
 }
 
-/// O PARSER da stdin do dmenu: cada linha não vazia é um item; o TSV
+/// O PARSER da stdin do pauta: cada linha não vazia é um item; o TSV
 /// `rótulo<TAB>valor<TAB>ícone<TAB>subtítulo` tem de 1 a 4 campos —
 /// os campos de cauda vazios (ou ausentes) viram None; o valor VAZIO
 /// (ou linha de um campo só) é None e o rótulo volta na ponta; o
 /// whitespace de cada campo é cortado. A linha vazia ou só espaço é
 /// pulada (o silêncio do pipe); um `\t` LITERAL (barra + t) não é
 /// separador — só o TAB de verdade separa.
-pub fn parse_dmenu(papel: &str) -> Vec<ItemDmenu> {
+pub fn parse_pauta(papel: &str) -> Vec<ItemPauta> {
     papel
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -253,7 +253,7 @@ pub fn parse_dmenu(papel: &str) -> Vec<ItemDmenu> {
             let valor = campos.next().and_then(campo);
             let icone = campos.next().and_then(campo);
             let subtitulo = campos.next().and_then(campo);
-            ItemDmenu {
+            ItemPauta {
                 rotulo,
                 valor,
                 icone,
@@ -285,7 +285,7 @@ pub fn sem_acento(s: &str) -> String {
         .collect()
 }
 
-/// O FILTRO FUZZY (a gramática do dmenu de verdade): filtro vazio
+/// O FILTRO FUZZY (a gramática do pauta de verdade): filtro vazio
 /// casa TUDO; senão casa quando o filtro normalizado é SUBSEQUÊNCIA do
 /// texto normalizado — todos os caracteres aparecem na ORDEM, não
 /// necessariamente grudados (a substring é um caso de subsequência,
@@ -303,17 +303,17 @@ pub fn casa_fuzzy(texto: &str, filtro: &str) -> bool {
 /// O ITEM casa com o filtro? Casa quando o fuzzy acerta em QUALQUER
 /// um dos textos do item — rótulo, valor (se houver) e subtítulo (se
 /// houver): o dono digita "lock" e acha o "Bloquear" pelo valor.
-pub fn item_casa(item: &ItemDmenu, filtro: &str) -> bool {
+pub fn item_casa(item: &ItemPauta, filtro: &str) -> bool {
     casa_fuzzy(&item.rotulo, filtro)
         || item.valor.as_deref().is_some_and(|v| casa_fuzzy(v, filtro))
         || item.subtitulo.as_deref().is_some_and(|s| casa_fuzzy(s, filtro))
 }
 
-/// AS OPÇÕES do `--dmenu` (o que vem DEPOIS do verbo na argv): o
+/// AS OPÇÕES do `--pauta` (o que vem DEPOIS do verbo na argv): o
 /// prompt do título, a dica do filtro, as linhas visíveis, a largura
 /// do card e o modo índice. Os padrões são os do card de sempre.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct OptsDmenu {
+pub struct OptsPauta {
     /// o título da janela (e o rótulo acima da busca); None = o título da casa.
     pub prompt: Option<String>,
     /// a dica do campo de filtro; None = a dica da casa.
@@ -326,7 +326,7 @@ pub struct OptsDmenu {
     pub index: bool,
 }
 
-impl Default for OptsDmenu {
+impl Default for OptsPauta {
     fn default() -> Self {
         Self {
             prompt: None,
@@ -338,15 +338,15 @@ impl Default for OptsDmenu {
     }
 }
 
-/// O PARSER das flags do `--dmenu` (puro — roda ANTES de qualquer GTK;
+/// O PARSER das flags do `--pauta` (puro — roda ANTES de qualquer GTK;
 /// o Err é a voz do exit 2): `--prompt <texto>`, `--placeholder
 /// <texto>`, `--lines <n>` (1..=40), `--width <px>` (240..=1920) nas
 /// formas com espaço OU com `=`; `--index` booleano. Flag sem valor
 /// (ou seguida de outra flag) é Err; qualquer outro token com `-` na
 /// frente é `opção desconhecida`; token sem `-` é `argumento
 /// inesperado` (os itens vêm da stdin, NUNCA da argv).
-pub fn parse_dmenu_args(args: &[String]) -> Result<OptsDmenu, String> {
-    let mut opts = OptsDmenu::default();
+pub fn parse_pauta_args(args: &[String]) -> Result<OptsPauta, String> {
+    let mut opts = OptsPauta::default();
     let mut i = 0;
     while let Some(a) = args.get(i) {
         // o nome da flag e o valor grudado (`--lines=7`) ou solto
@@ -400,10 +400,10 @@ pub fn parse_dmenu_args(args: &[String]) -> Result<OptsDmenu, String> {
     Ok(opts)
 }
 
-/// O que o Enter devolve em modo dmenu: o ÍNDICE da linha com
+/// O que o Enter devolve em modo pauta: o ÍNDICE da linha com
 /// `--index`, o VALOR (ou o rótulo) sem ele; None = índice fora da
 /// lista (o cancelar honesto, nunca um chute).
-pub fn escolha_dmenu(itens: &[ItemDmenu], idx: usize, index: bool) -> Option<String> {
+pub fn escolha_pauta(itens: &[ItemPauta], idx: usize, index: bool) -> Option<String> {
     let item = itens.get(idx)?;
     Some(if index {
         idx.to_string()
@@ -412,10 +412,10 @@ pub fn escolha_dmenu(itens: &[ItemDmenu], idx: usize, index: bool) -> Option<Str
     })
 }
 
-/// A ALTURA do card dmenu (pura: o campo de busca + as linhas de
+/// A ALTURA do card pauta (pura: o campo de busca + as linhas de
 /// 48px), presa em 240..=560 — a UI ainda corta em 60% do monitor,
 /// como sempre.
-pub fn altura_dmenu(linhas: u32) -> i32 {
+pub fn altura_pauta(linhas: u32) -> i32 {
     (72 + linhas as i32 * 48).clamp(240, 560)
 }
 
@@ -860,8 +860,8 @@ fn main() {
         }
         // ── o SELETOR UNIVERSAL (F34): a stdin é a lista, o Enter devolve
         //    o valor — as flags são julgadas ANTES de qualquer GTK (exit 2)
-        Some("--dmenu") => {
-            let opts = match parse_dmenu_args(&args[1..]) {
+        Some("--pauta") => {
+            let opts = match parse_pauta_args(&args[1..]) {
                 Ok(o) => o,
                 Err(e) => {
                     eprintln!("craft-portal-chooser: ✖ {e}");
@@ -872,12 +872,12 @@ fn main() {
             // o prazo é o mesmo do portal (2s): a stdin que não fecha
             // entrega o que chegou — lista vazia é o exit 1 honesto
             let papel = le_stdin_com_prazo(std::time::Duration::from_secs(2)).unwrap_or_default();
-            let itens = parse_dmenu(&papel);
+            let itens = parse_pauta(&papel);
             if itens.is_empty() {
                 eprintln!("craft-portal-chooser: a stdin não entregou item nenhum");
                 std::process::exit(1);
             }
-            ui::abre(ui::Modo::Dmenu(itens, opts));
+            ui::abre(ui::Modo::Pauta(itens, opts));
         }
         Some(outro) => {
             eprintln!("craft-portal-chooser: argumento desconhecido '{outro}'");
@@ -1179,7 +1179,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    // ── F34: o seletor universal (o dmenu) — cada teste PODE falhar ──────
+    // ── F34: o seletor universal (o pauta) — cada teste PODE falhar ──────
 
     /// o argv de mentira (o `&[String]` que a argv real entrega).
     fn argv(tokens: &[&str]) -> Vec<String> {
@@ -1187,11 +1187,11 @@ mod tests {
     }
 
     #[test]
-    fn f34_o_parser_dmenu_le_linhas_simples() {
+    fn f34_o_parser_pauta_le_linhas_simples() {
         // (a) a linha simples: o rótulo é a resposta, nada mais nasce
-        let itens = parse_dmenu("Bloquear\nSuspender\nSaír\n");
+        let itens = parse_pauta("Bloquear\nSuspender\nSaír\n");
         assert_eq!(itens.len(), 3, "uma linha, um item");
-        assert_eq!(itens[0], ItemDmenu {
+        assert_eq!(itens[0], ItemPauta {
             rotulo: "Bloquear".into(),
             valor: None,
             icone: None,
@@ -1200,18 +1200,18 @@ mod tests {
         assert_eq!(itens[2].rotulo, "Saír", "o acento do rótulo segue inteiro");
         assert_eq!(itens[2].saida(), "Saír", "sem valor o rótulo é a stdout");
         // a stdin VAZIA (ou só silêncio) não entrega item nenhum
-        assert!(parse_dmenu("").is_empty());
-        assert!(parse_dmenu("\n \n\t\n").is_empty(), "só espaço é o silêncio do pipe");
+        assert!(parse_pauta("").is_empty());
+        assert!(parse_pauta("\n \n\t\n").is_empty(), "só espaço é o silêncio do pipe");
     }
 
     #[test]
-    fn f34_o_parser_dmenu_le_o_tsv_de_dois_a_quatro_campos() {
+    fn f34_o_parser_pauta_le_o_tsv_de_dois_a_quatro_campos() {
         // (b) o TSV COMPLETO: rótulo, valor, ícone, subtítulo
         let tsv = "Bloquear\tlock\temblem-locked\tTrava a tela\n";
-        let itens = parse_dmenu(tsv);
+        let itens = parse_pauta(tsv);
         assert_eq!(
             itens,
-            vec![ItemDmenu {
+            vec![ItemPauta {
                 rotulo: "Bloquear".into(),
                 valor: Some("lock".into()),
                 icone: Some("emblem-locked".into()),
@@ -1220,38 +1220,38 @@ mod tests {
         );
         assert_eq!(itens[0].saida(), "lock", "o valor é a stdout quando existe");
         // o TSV de TRÊS campos: o subtítulo é None (a cauda ausente)
-        let tres = parse_dmenu("Gravar\trecord\tmedia-record\n");
+        let tres = parse_pauta("Gravar\trecord\tmedia-record\n");
         assert_eq!(tres[0].valor.as_deref(), Some("record"));
         assert_eq!(tres[0].icone.as_deref(), Some("media-record"));
         assert_eq!(tres[0].subtitulo, None);
         // o TSV de DOIS campos: o ícone e o subtítulo são None
-        let dois = parse_dmenu("Suspender\tsuspend\n");
-        assert_eq!(dois[0], ItemDmenu {
+        let dois = parse_pauta("Suspender\tsuspend\n");
+        assert_eq!(dois[0], ItemPauta {
             rotulo: "Suspender".into(),
             valor: Some("suspend".into()),
             icone: None,
             subtitulo: None,
         });
         // o valor VAZIO (ou só espaço) é None — o rótulo volta na ponta
-        let vazio = parse_dmenu("Sair\t\t\t\n");
+        let vazio = parse_pauta("Sair\t\t\t\n");
         assert_eq!(vazio[0].valor, None, "campo vazio é None");
         assert_eq!(vazio[0].saida(), "Sair", "sem valor o rótulo é a resposta");
         assert_eq!(vazio[0].icone, None);
         assert_eq!(vazio[0].subtitulo, None);
         // o TRIM de cada campo + a linha em branco no meio é pulada
-        let sujo = parse_dmenu("  Terminal   \n\n  Navegador \t web  \t web-browser \t Abre a página  \n   \n");
+        let sujo = parse_pauta("  Terminal   \n\n  Navegador \t web  \t web-browser \t Abre a página  \n   \n");
         assert_eq!(sujo.len(), 2, "as linhas só espaço são o silêncio");
         assert_eq!(sujo[1].rotulo, "Navegador");
         assert_eq!(sujo[1].valor.as_deref(), Some("web"), "o espaço de ponta é cortado");
         assert_eq!(sujo[1].icone.as_deref(), Some("web-browser"));
         assert_eq!(sujo[1].subtitulo.as_deref(), Some("Abre a página"));
         // o `\t` LITERAL (barra + t) NÃO separa — só o TAB de verdade
-        let literal = parse_dmenu("Rótulo\\tvalor\n");
+        let literal = parse_pauta("Rótulo\\tvalor\n");
         assert_eq!(literal[0].rotulo, "Rótulo\\tvalor", "a sequência escapada é texto");
         assert_eq!(literal[0].valor, None);
         // a linha com o \r de era ganha o trim comum (o valor nunca
         // carrega o carriage)
-        let cr = parse_dmenu("Sair\tsair\r\n");
+        let cr = parse_pauta("Sair\tsair\r\n");
         assert_eq!(cr[0].valor.as_deref(), Some("sair"), "o \\r de ponta é cortado");
     }
 
@@ -1287,7 +1287,7 @@ mod tests {
     #[test]
     fn f34_o_item_casa_pelo_rotulo_pelo_valor_e_pelo_subtitulo() {
         // (c) o item casa por QUALQUER dos textos dele
-        let item = ItemDmenu {
+        let item = ItemPauta {
             rotulo: "Bloquear".into(),
             valor: Some("lock".into()),
             icone: Some("emblem-locked".into()),
@@ -1300,7 +1300,7 @@ mod tests {
         // o ícone NÃO é texto de busca (o dono não digita nome de tema)
         assert!(!item_casa(&item, "emblem"));
         // o item sem valor e sem subtítulo só casa pelo rótulo
-        let simples = ItemDmenu {
+        let simples = ItemPauta {
             rotulo: "Suspender".into(),
             valor: None,
             icone: None,
@@ -1314,87 +1314,87 @@ mod tests {
 
     #[test]
     fn f34_a_escolha_devolve_valor_rotulo_ou_indice() {
-        // (d) a stdout do dmenu: o valor quando existe…
-        let itens = parse_dmenu("Bloquear\tlock\nSuspender\tsuspend\nSair\n");
-        assert_eq!(escolha_dmenu(&itens, 0, false).as_deref(), Some("lock"));
-        assert_eq!(escolha_dmenu(&itens, 1, false).as_deref(), Some("suspend"));
+        // (d) a stdout do pauta: o valor quando existe…
+        let itens = parse_pauta("Bloquear\tlock\nSuspender\tsuspend\nSair\n");
+        assert_eq!(escolha_pauta(&itens, 0, false).as_deref(), Some("lock"));
+        assert_eq!(escolha_pauta(&itens, 1, false).as_deref(), Some("suspend"));
         // …o RÓTULO quando o valor é None (nunca stdout vazia)
-        assert_eq!(escolha_dmenu(&itens, 2, false).as_deref(), Some("Sair"));
+        assert_eq!(escolha_pauta(&itens, 2, false).as_deref(), Some("Sair"));
         // o --index devolve o ÍNDICE (a posição na lista da stdin)
-        assert_eq!(escolha_dmenu(&itens, 0, true).as_deref(), Some("0"));
-        assert_eq!(escolha_dmenu(&itens, 2, true).as_deref(), Some("2"));
+        assert_eq!(escolha_pauta(&itens, 0, true).as_deref(), Some("0"));
+        assert_eq!(escolha_pauta(&itens, 2, true).as_deref(), Some("2"));
         // o índice FORA da lista é None (o cancelar honesto)
-        assert_eq!(escolha_dmenu(&itens, 3, false), None);
-        assert_eq!(escolha_dmenu(&itens, usize::MAX, true), None);
-        assert_eq!(escolha_dmenu(&[], 0, false), None, "lista vazia não tem escolha");
+        assert_eq!(escolha_pauta(&itens, 3, false), None);
+        assert_eq!(escolha_pauta(&itens, usize::MAX, true), None);
+        assert_eq!(escolha_pauta(&[], 0, false), None, "lista vazia não tem escolha");
     }
 
     #[test]
-    fn f34_as_flags_do_dmenu_sao_julgadas_antes_da_janela() {
+    fn f34_as_flags_do_pauta_sao_julgadas_antes_da_janela() {
         // (e) SEM flags: os padrões da casa
-        let opts = parse_dmenu_args(&argv(&[])).unwrap();
-        assert_eq!(opts, OptsDmenu::default(), "os padrões são o Default");
+        let opts = parse_pauta_args(&argv(&[])).unwrap();
+        assert_eq!(opts, OptsPauta::default(), "os padrões são o Default");
         assert_eq!((opts.lines, opts.width, opts.index), (12, 560, false));
         assert_eq!((opts.prompt, opts.placeholder), (None, None));
         // as formas com ESPAÇO
-        let o = parse_dmenu_args(&argv(&["--prompt", "Para onde?", "--placeholder", "digite", "--lines", "20", "--width", "800", "--index"])).unwrap();
+        let o = parse_pauta_args(&argv(&["--prompt", "Para onde?", "--placeholder", "digite", "--lines", "20", "--width", "800", "--index"])).unwrap();
         assert_eq!(o.prompt.as_deref(), Some("Para onde?"));
         assert_eq!(o.placeholder.as_deref(), Some("digite"));
         assert_eq!((o.lines, o.width, o.index), (20, 800, true));
         // as formas com `=`
-        let o2 = parse_dmenu_args(&argv(&["--prompt=Power", "--placeholder=Busque", "--lines=7", "--width=320", "--index"])).unwrap();
+        let o2 = parse_pauta_args(&argv(&["--prompt=Power", "--placeholder=Busque", "--lines=7", "--width=320", "--index"])).unwrap();
         assert_eq!(o2.prompt.as_deref(), Some("Power"));
         assert_eq!(o2.placeholder.as_deref(), Some("Busque"));
         assert_eq!((o2.lines, o2.width, o2.index), (7, 320, true));
         // --lines fora da régua 1..=40 é Err (o 0 e o 99)
         for ruim in ["0", "99", "abc", "-3", ""] {
-            let r = parse_dmenu_args(&argv(&["--lines", ruim]));
+            let r = parse_pauta_args(&argv(&["--lines", ruim]));
             assert!(r.is_err(), "--lines {ruim} tem de ser Err");
-            let r = parse_dmenu_args(&argv(&[&format!("--lines={ruim}")]));
+            let r = parse_pauta_args(&argv(&[&format!("--lines={ruim}")]));
             assert!(r.is_err(), "--lines={ruim} tem de ser Err");
         }
         // --width fora da régua 240..=1920 é Err
-        assert!(parse_dmenu_args(&argv(&["--width", "239"])).is_err());
-        assert!(parse_dmenu_args(&argv(&["--width", "1921"])).is_err());
-        assert!(parse_dmenu_args(&argv(&["--width", "mil"])).is_err());
+        assert!(parse_pauta_args(&argv(&["--width", "239"])).is_err());
+        assert!(parse_pauta_args(&argv(&["--width", "1921"])).is_err());
+        assert!(parse_pauta_args(&argv(&["--width", "mil"])).is_err());
         // as bordas da régua são HONESTAS (o 1 e o 40, o 240 e o 1920)
-        assert_eq!(parse_dmenu_args(&argv(&["--lines", "1"])).unwrap().lines, 1);
-        assert_eq!(parse_dmenu_args(&argv(&["--lines", "40"])).unwrap().lines, 40);
-        assert_eq!(parse_dmenu_args(&argv(&["--width", "240"])).unwrap().width, 240);
-        assert_eq!(parse_dmenu_args(&argv(&["--width", "1920"])).unwrap().width, 1920);
+        assert_eq!(parse_pauta_args(&argv(&["--lines", "1"])).unwrap().lines, 1);
+        assert_eq!(parse_pauta_args(&argv(&["--lines", "40"])).unwrap().lines, 40);
+        assert_eq!(parse_pauta_args(&argv(&["--width", "240"])).unwrap().width, 240);
+        assert_eq!(parse_pauta_args(&argv(&["--width", "1920"])).unwrap().width, 1920);
         // flag SEM valor é Err (o valor não veio)
-        assert_eq!(parse_dmenu_args(&argv(&["--width"])), Err("--width exige um valor".into()));
-        assert!(parse_dmenu_args(&argv(&["--prompt"])).is_err());
-        assert!(parse_dmenu_args(&argv(&["--lines"])).is_err());
+        assert_eq!(parse_pauta_args(&argv(&["--width"])), Err("--width exige um valor".into()));
+        assert!(parse_pauta_args(&argv(&["--prompt"])).is_err());
+        assert!(parse_pauta_args(&argv(&["--lines"])).is_err());
         // …e o token que é OUTRA flag não é valor (o --prompt recusa o
         // --lines como texto)
         assert_eq!(
-            parse_dmenu_args(&argv(&["--prompt", "--lines", "7"])),
+            parse_pauta_args(&argv(&["--prompt", "--lines", "7"])),
             Err("--prompt exige um valor".into())
         );
         // flag DESCONHECIDA é Err com o nome (exit 2 antes de qualquer GTK)
-        let r = parse_dmenu_args(&argv(&["--vertical"]));
+        let r = parse_pauta_args(&argv(&["--vertical"]));
         assert_eq!(r, Err("opção desconhecida: --vertical".into()));
-        assert_eq!(parse_dmenu_args(&argv(&["-x"])), Err("opção desconhecida: -x".into()));
+        assert_eq!(parse_pauta_args(&argv(&["-x"])), Err("opção desconhecida: -x".into()));
         // POSICIONAL é Err (os itens vêm da stdin, NUNCA da argv)
-        let r = parse_dmenu_args(&argv(&["--index", "Bloquear"]));
+        let r = parse_pauta_args(&argv(&["--index", "Bloquear"]));
         assert_eq!(r, Err("argumento inesperado: Bloquear".into()));
         // a flag ERRADA depois da boa não contamina o resto (o Err é todo)
-        assert!(parse_dmenu_args(&argv(&["--lines", "5", "--xau"])).is_err());
+        assert!(parse_pauta_args(&argv(&["--lines", "5", "--xau"])).is_err());
     }
 
     #[test]
     fn f34_a_altura_do_card_sobe_com_as_linhas_e_e_presa() {
         // (f) a régua pura: 72 + linhas*48, presa em 240..=560
-        assert_eq!(altura_dmenu(1), 240, "1 linha: o piso de 240");
-        assert_eq!(altura_dmenu(4), 72 + 4 * 48, "a régua é campo + 48/linha");
+        assert_eq!(altura_pauta(1), 240, "1 linha: o piso de 240");
+        assert_eq!(altura_pauta(4), 72 + 4 * 48, "a régua é campo + 48/linha");
         // 12 linhas = 648 → o teto de 560 (a janela nunca engole a tela)
         assert_eq!(72 + 12 * 48, 648, "o cru é 648 — a função prende");
-        assert_eq!(altura_dmenu(12), 560, "o teto de 560");
-        assert_eq!(altura_dmenu(40), 560, "40 linhas: o teto segue");
-        assert_eq!(altura_dmenu(0), 240, "o zero (que a argv recusa) é o piso");
+        assert_eq!(altura_pauta(12), 560, "o teto de 560");
+        assert_eq!(altura_pauta(40), 560, "40 linhas: o teto segue");
+        assert_eq!(altura_pauta(0), 240, "o zero (que a argv recusa) é o piso");
         // e os padrões do Default
-        let d = OptsDmenu::default();
+        let d = OptsPauta::default();
         assert_eq!((d.lines, d.width, d.index), (12, 560, false));
         assert!(d.prompt.is_none() && d.placeholder.is_none());
     }

@@ -848,7 +848,12 @@ higiene_e132() {
     # 2.0 Fase 2 — O SWAYIDLE E O CRAFT-TOPLEVEL entram (a vigília é do
     # elite-daemon — ext-idle-notify nativo; o cliente Wayland idem — o
     # C de 3 gerações aposentou com o pacote próprio)
-    for pkg in polkit-gnome network-manager-applet bluetui overskride impala mousepad swayidle craft-toplevel; do
+    # v167 — O FUZZEL ENTRA NA HIGIENE (a evidência do dump-complementar-v166:
+    # o pacman -Qi do rig listava local/fuzzel 1.15.0-5.1 instalado desde a
+    # ISO de 03/11 — a F33 tirou o pacote da lista da casa mas o rig vivo
+    # nunca o colheu; o launcher de era não tem herdeiro no rice e o
+    # pacote é o último fóssil do morto).
+    for pkg in polkit-gnome network-manager-applet bluetui overskride impala mousepad swayidle craft-toplevel fuzzel; do
         if pacman -Q "$pkg" >/dev/null 2>&1; then
             if run_root pacman -Rns --noconfirm "$pkg" >>"$ULOG" 2>&1; then
                 ulog "higiene E132: $pkg REMOVIDO (redundante — a casa tem substituto; sem dependentes)"
@@ -924,6 +929,33 @@ db_busy() {
 # vivo, e um pacman que nascer durante a limpeza aborta (dois pacmans
 # numa base = corrupção — a sentinela não quebra a lei para curá-la).
 # A porta é nomeada no papel (o log da casa começa pelo nome da porta).
+# v167 — A TRAVA REAL DA DOSE (uma transação POR VEZ, na RAIZ das três
+# portas): a sentinela de era OLHAVA o db.lck e decidia — duas doses
+# (o botão da barra + o timer do canal, o craft-update do dono + a
+# semanal) passavam juntas pelo mesmo olhar e a perdedora morria no
+# 'failed to get lock' do pacman, narrada como falha de sistema. O flock
+# do /run/lock é a fronteira DE VERDADE: a segunda dose espera o teto
+# (ELITE_LOCK_WAIT, o mesmo da sentinela) e, com a dose irmã ainda viva,
+# ADIA honesta (a porta automática sai em silêncio rc 0 e o timer
+# re-arma; a manual NOMEIA a dose em curso). O descritor 9 fica aberto
+# até a morte do processo — a trava é do processo, não do arquivo.
+trava_dose() { # trava_dose <auto|manual> <porta>
+    local modo="${1:-manual}" porta="${2:-manual}" limite="${ELITE_LOCK_WAIT:-120}"
+    eval 'exec 9>/run/lock/elite-dose.lock' 2>/dev/null || return 0
+    if command -v flock >/dev/null 2>&1; then
+        if flock -w "$limite" 9; then
+            return 0
+        fi
+        if [ "$modo" = auto ]; then
+            ulog "$porta: outra dose ESTÁ EM CURSO (a trava /run/lock/elite-dose.lock) — adia honesta, o próximo ciclo traz a dose"
+        else
+            echo "==> outra atualização da Elite está em curso — aguarde ela terminar (a trava da dose é única)" >&2
+        fi
+        return 1
+    fi
+    return 0
+}
+
 sentinela_db() {
     local modo="${1:-manual}" porta="${2:-manual}" espera=0 limite="${ELITE_LOCK_WAIT:-120}"
     if db_busy; then
@@ -1322,6 +1354,9 @@ if [[ "${1:-}" == "--canal" ]]; then
     # o DIA inteiro sem dose. Agora ESPERA com teto (a cortesia da manual,
     # E54); estourou o teto = adiamento honesto (rc 1 → silêncio rc 0 e o
     # timer re-arma em 1h — elite-bootupdate.timer, E64).
+    if ! trava_dose auto canal; then
+        exit 0
+    fi
     if ! sentinela_db auto canal; then
         exit 0
     fi
@@ -1553,6 +1588,9 @@ if [[ "${1:-}" == "--sistema" ]]; then
     # E64 — A SENTINELA NA SEMANAL (AUD-B3): a mesma espera com teto das
     # portas irmãs — brigava com o keyring aos 120s do boot e com a dose
     # ao ligar; agora espera e segue, ou adia honesta (o timer volta).
+    if ! trava_dose auto sistema; then
+        exit 0
+    fi
     if ! sentinela_db auto sistema; then
         exit 0
     fi
@@ -1682,7 +1720,10 @@ if [ -z "$es_before" ] && [ -n "$tl_before" ]; then
 else
     _alvo="elite-system"
 fi
-sentinela_db
+if ! trava_dose manual manual; then
+    exit 1
+fi
+sentinela_db manual manual
 manual_rc=0
 # E93 — o cru do pacman não some da tela: o STDERR passa pelo papel
 # (ERRCAP → cat de volta + ULOG) e a classe órfã ganha a palavra. O

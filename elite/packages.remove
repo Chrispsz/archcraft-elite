@@ -289,7 +289,7 @@ archcraft-welcome      # welcome do stock; craft-hello cobre
 archcraft-omz
 
 ## Skel: 6.4MB de configs de sessões extintas (openbox/polybar/rofi) —
-## o skel Elite (labwc/waybar/fuzzel/.zshrc) é o único dono do
+## o skel Elite (labwc/.zshrc) é o único dono do
 ## /etc/skel agora ("sistema limpo desse lixo" — diretriz do dono)
 archcraft-skeleton
 
@@ -463,6 +463,14 @@ archcraft-openbox-themes # temas OB de sessões mortas (o rice tem themerc-overr
 ## (o C de 3 gerações) idem: o cliente Wayland é o próprio daemon.
 swayidle
 craft-toplevel
+
+## v167 — O LAUNCHER DE ERA: o seletor da casa é o craft-portal-chooser
+## (Rust GTK4 + layer-shell, F33/F34); o fuzzel saiu da lista da ISO na
+## F33 mas os rigs de antes da dose nunca o colheram (o
+## dump-complementar-v166 listava local/fuzzel 1.15.0-5.1 vivo no chão).
+## A lista fecha a porta da ISO; a higiene da dose (elite-dose) alcança
+## os rigs instalados.
+fuzzel
 
 ## ── E151 · O DEBLOAT EXTREMO (a diretriz do dono, onda final 2/2) ─────
 ##   · XORG-SERVER — o greeter do SDDM veste WAYLAND NATIVO

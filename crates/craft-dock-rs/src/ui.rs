@@ -71,7 +71,7 @@
 //     é a mentira de acender sem janela).
 // E140 — O QUE ENTROU (a Parte 2 do dossiê 1.0-88): o MENU E74 do
 //   direito é REAL (Fixar/Desafixar da Dock + Nova janela + Fechar —
-//   a gaveta fuzzel dos pins morreu; 1.0-109 §2.1: o menu de era em
+//   a gaveta de launcher dos pins morreu; 1.0-109 §2.1: o menu de era em
 //   PopoverMenu virou a JANELA DE CAMADA Overlay — SEMPRE acima da
 //   gaveta), o clique
 //   é EXCLUSIVAMENTE no released com tolerância de arrasto <5px (o
@@ -2006,7 +2006,7 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act, eh_pin: boo
     // do release engolido pela mudança de estado da janela).
     btn.set_focus_on_click(false);
     btn.set_can_focus(false);
-    // E140 — O MENU DO BOTÃO DIREITO (a gaveta fuzzel dos pins morreu
+    // E140 — O MENU DO BOTÃO DIREITO (a gaveta de launcher dos pins morreu
     // E140 atrás: Fixar/Desafixar mora AGORA no botão do próprio app,
     // com Nova janela e Fechar — a ordem do dono, Parte 2 do dossiê).
     // 1.0-109 §2.1 — O MENU VESTE A CAMADA: o PopoverMenu de era era

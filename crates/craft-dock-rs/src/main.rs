@@ -49,7 +49,7 @@
 //     indicador preso após fechar janelas transitórias morreu com ela;
 //   ✓ SIGUSR1 = toggle W-S-d · SIGUSR2 = reload dos pins (v2.5.0).
 // O QUE NÃO FOI PORTADO (nomeado, nunca escondido):
-//   ✗ o MENU do direito E74 (craft-menu/fuzzel): o direito é o verbo
+//   ✗ o MENU do direito E74 (craft-menu, o de launcher): o direito é o verbo
 //     DIRETO "nova sessão" da gramática v2.10.10 — sem menu nesta v1;
 //   ✗ o fallback de foco com o daemon morto: NUNCA EXISTIU — o foco é
 //     NATIVO do protocolo wlr-foreign-toplevel no elite-daemon pela

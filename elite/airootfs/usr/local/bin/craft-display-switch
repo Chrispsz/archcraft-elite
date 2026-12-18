@@ -288,7 +288,11 @@ do_hotplug() {
     dlog "switch hotplug: $_sec recém-chegada desligada — o seletor pergunta (W-p também abre)"
     _pref="$(campo "$_sec" 3)"
     [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo "$_sec" 4)"
-    _escolha="$(menu_pick)" || exit 0
+    # v167 — o seletor do hotplug veste o SUFIXO e o TÍTULO (o menu_pick
+    # de dois argumentos recebia ZERO na porta do hotplug e o set -u
+    # calava o "$1" no subshell: a pergunta nunca aparecia e a tela
+    # recém-chegada ficava desligada sem voz)
+    _escolha="$(menu_pick "" "Projeção — ${_sec} chegou")" || exit 0
     veste_escolha "$_escolha" "$_sec" "$_pref" "$_pri"
     exit 0
 }

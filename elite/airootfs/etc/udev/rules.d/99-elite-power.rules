@@ -23,10 +23,19 @@
 # OFFLINE e o controle/headset reconectavam NO CAOS). A CLASSE
 # e0:01:01 é o rádio USB wireless (a mesma família do 8087:07dc — o
 # power/control=on desliga o autosuspend do nó DE VERDADE):
-ACTION=="add", SUBSYSTEM=="usb", ATTR{bDeviceClass}=="e0", ATTR{bDeviceSubClass}=="01", ATTR{bDeviceProtocol}=="01", ATTR{power/control}="on"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{bDeviceClass}=="e0", ATTR{bDeviceSubClass}=="01", ATTR{bDeviceProtocol}=="01", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
 # o 8087:07dc (o Intel Bluetooth wireless da bancada) EXPLÍCITO — a
 # regra de classe cobre a família e o ID nomeia o réu do dump:
-ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="07dc", ATTR{power/control}="on"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="07dc", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
+# v167 — O CINTO NO NÓ DO DRIVER (a evidência do dump-complementar-v166: o
+# ciclo 'USB disconnect' SEGUIA com a regra de v165 vestida — o runtime-PM
+# do btusb é do DISPOSITIVO DA INTERFACE (é o intf que o usb_autopm_put
+# suspende e o usb_suspend_both estende ao dispositivo); a interface
+# nascia control=auto e suspendia o rádio por baixo do power/control=on
+# do pai). As INTERFACES do rádio (a classe e o ID, as mesmas duas
+# cercas) vestem o control=on também — e o change cobre o re-bind.
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTRS{bDeviceClass}=="e0", ATTRS{bDeviceSubClass}=="01", ATTRS{bDeviceProtocol}=="01", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTRS{idVendor}=="8087", ATTRS{idProduct}=="07dc", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
 ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="/usr/local/bin/elite-daemon cabo", RUN+="/usr/local/bin/elite-perfil-energia"
 # a chegada da bateria no boot (o udev "add" da BAT*) também veste: o
 # notebook que acorda já no colo ganha o power-saver no primeiro instante

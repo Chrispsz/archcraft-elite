@@ -201,7 +201,7 @@ pub fn rotulos_menu(texto: &str) -> Vec<String> {
 /// da E137 morreu de seção ausente). `estrito` rejeita seções e
 /// chaves duplicadas (o strict=True do juízo original); `exigidas` é o
 /// subconjunto obrigatório de SEÇÕES que o chamador contrata (o juiz é
-/// GENÉRICO: quem pede é quem diz quais seções são lei — o fuzzel de
+/// GENÉRICO: quem pede é quem diz quais seções são lei — o INI de
 /// era que nasceu nesta lição morreu na F33; o contrato vive no INI
 /// do portal de tela agora).
 pub fn ini_confere(texto: &str, estrito: bool, exigidas: &[String]) -> bool {
@@ -724,7 +724,7 @@ pub fn resolve_exec(
     // casa (1.0-108 etapa 2-d — o orquestrador cai primeiro, as
     // superfícies, os agentes e SÓ ENTÃO o labwc --exit); o fóssil de
     // E143 era o MENU DE SESSÃO craft-power (o binário morreu junto — o
-    // texto de era o chamava de "menu fuzzel"; o fuzzel aposentou na
+    // texto de era o chamava de "menu de launcher"; o launcher aposentou na
     // F33 e a história do fóssil segue contada SEM o nome de era) — o
     // wrapper ordeiro segue dono do "Encerrar sessão" do menu.xml
     const FOSSEIS: [&str; 10] = [

@@ -96,7 +96,7 @@ fi
 if [ "$ec" -ne 0 ]; then
     mlog "Rollback: MENU FALHOU exit=$ec — stderr: $(head -c 200 "$errf" | tr '\n' ';')"
     # v2.3.10 — falha REAL avisa e SOME (-u normal + timeout 5; o rótulo
-    # era 'FUZZEL FALHOU' — a era do fuzzel acabou no menu de escolha).
+    # era do launcher externo — o menu de escolha da casa é o craft-pick).
     note -u normal -t 8000 'Menu de Rollback falhou' "craft-pick exit=$ec — o picker falhou (o log do rollback diz o contexto)"
 fi
 rm -f "$errf"

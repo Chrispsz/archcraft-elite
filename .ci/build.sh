@@ -816,6 +816,13 @@ cp -p /work/elite/airootfs/etc/tmpfiles.d/elite-mglru.conf \
 # do diretório no boot, ANTES do bluetooth.service)
 cp -p /work/elite/airootfs/etc/tmpfiles.d/elite-bluetooth.conf \
       /tmp/elite-src/elite-system/files/etc/tmpfiles.d/elite-bluetooth.conf
+# v167 — O AUTOSUSPEND DO RÁDIO BLUETOOTH USB MORRE NA RAIZ (a evidência do
+# dump-complementar-v166: o ciclo 'usb 1-5: USB disconnect' a cada 6-23s no
+# 8087:07dc com o sysfs do módulo em enable_autosuspend=Y — o btusb habilita
+# o autosuspend NO PROBE e a regra udev de sempre veste depois; o parâmetro
+# do módulo é a raiz): o 00-elite-btusb.conf viaja COM DONO no pacote.
+cp -p /work/elite/airootfs/etc/modprobe.d/00-elite-btusb.conf \
+      /tmp/elite-src/elite-system/files/etc/modprobe.d/00-elite-btusb.conf
 cp -p /work/elite/airootfs/etc/systemd/system/scx_loader.service.d/elite.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/scx_loader.service.d/elite.conf
 # F26 (WP-6) — O OVERRIDE DO WAIT-ONLINE no pacote (o par --any dos
@@ -1378,8 +1385,10 @@ ${unames_user}
     install -m644 "${startdir}/files/etc/modules-load.d/elite-sensors.conf" "${pkgdir}/etc/modules-load.d/elite-sensors.conf"
     install -d "${pkgdir}/etc/tmpfiles.d"
     install -m644 "${startdir}/files/etc/tmpfiles.d/elite-mglru.conf" "${pkgdir}/etc/tmpfiles.d/elite-mglru.conf"
-    install -m644 "${startdir}/files/etc/tmpfiles.d/elite-bluetooth.conf" "${pkgdir}/etc/tmpfiles.d/elite-bluetooth.conf"'$'\n'
-    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-power.rules /etc/udev/rules.d/99-elite-touchpad.rules /etc/udev/rules.d/60-elite-iosched.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf /etc/tmpfiles.d/elite-bluetooth.conf; do
+    install -m644 "${startdir}/files/etc/tmpfiles.d/elite-bluetooth.conf" "${pkgdir}/etc/tmpfiles.d/elite-bluetooth.conf"
+    install -d "${pkgdir}/etc/modprobe.d"
+    install -m644 "${startdir}/files/etc/modprobe.d/00-elite-btusb.conf" "${pkgdir}/etc/modprobe.d/00-elite-btusb.conf"'$'\n'
+    MOLDE[kmod_rm]='    for f in /etc/sysctl.d/99-elite-performance.conf /etc/sysctl.d/99-elite-gaming.conf /etc/udev/rules.d/99-elite-zram.rules /etc/udev/rules.d/60-ntsync.rules /etc/udev/rules.d/99-elite-power.rules /etc/udev/rules.d/99-elite-touchpad.rules /etc/udev/rules.d/60-elite-iosched.rules /etc/udev/rules.d/99-elite-io.rules /usr/lib/udev/rules.d/91-elite-automount.rules /etc/modules-load.d/elite-ntsync.conf /etc/modules-load.d/elite-sensors.conf /etc/tmpfiles.d/elite-mglru.conf /etc/tmpfiles.d/elite-bluetooth.conf /etc/modprobe.d/00-elite-btusb.conf; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[lock_install]='    install -d "${pkgdir}/usr/local/share/elite/hyprlock"
@@ -4660,7 +4669,7 @@ pkgver=1.0
 #      frente do pacote oficial). O overlay da ISO cala o /etc/bluetooth
 #      na lei E57 (o bluez do pacstrap entrega) — 165→166 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=166
+pkgrel=167
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

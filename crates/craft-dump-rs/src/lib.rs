@@ -15,12 +15,12 @@ pub const LEGADO: &[&str] = &[
     "waybar",
     "craft-audio",       // a UI Python (o roteador era OUTRO papel — que também morreu)
     "craft-bars",        // o supervisor sh — o lançador único é elite-daemon session
-    "craft-connect",     // os menus fuzzel de rede/bluetooth — iwgtk/blueman são a tela
-    "craft-pin-pick",    // o picker fuzzel de pins — o popover da dock tomou o lugar
-    "craft-menu",        // o painel fuzzel (2.0: o craft-pick GTK4 tomou o lugar)
+    "craft-connect",     // os menus de launcher de rede/bluetooth — iwgtk/blueman são a tela
+    "craft-pin-pick",    // o picker de launcher de pins — o popover da dock tomou o lugar
+    "craft-menu",        // o painel de launcher (2.0: o craft-pick GTK4 tomou o lugar)
     "craft-player",      // o poller de 1s — o MPRIS pelo bus tomou o lugar
     "craft-drawer",      // o wrapper sh — o nwg-drawer direto tomou o lugar
-    "craft-power",       // o menu fuzzel de sessão — o popover + elite-sessao tomaram
+    "craft-power",       // o menu de sessão de launcher — o popover + elite-sessao tomaram
     "craft-logout",      // o wrapper do power — idem
     "craft-menu-dismiss",// o fechar-por-pid — o GTK/labwc fecham sozinhos
     "craft-audio-route", // 2.0: o roteador Python — o audio.rs do daemon tomou

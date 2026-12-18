@@ -1235,16 +1235,31 @@ if command -v systemctl >/dev/null 2>&1; then
         fi
     fi
     # v166 — O TUMBLER.RC DA CASA SOBRE O ARQUIVO VIVO DO DONO (idem: o
-    # mestre veste com backup .bak-elite ÚNICO se o arquivo divergir; o
-    # tumbler ausente = sem gesto — o ficheiro sem dono nunca nasce)
-    if [ -f /etc/xdg/tumbler/tumbler.rc ] \
-       && [ -r /usr/local/share/elite/tumbler/tumbler.rc ] \
-       && ! cmp -s /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc; then
-        if [ ! -e /etc/xdg/tumbler/tumbler.rc.bak-elite ]; then
-            cp -p /etc/xdg/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc.bak-elite 2>/dev/null || true
-        fi
-        if install -m644 /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc 2>/dev/null; then
-            tlog "v166: o tumbler.rc da casa VESTIU sobre o arquivo vivo do dono (o gepub/odf/raw calados — backup .bak-elite ao lado; o dono no banco do pacman é UM)"
+    # mestre veste com backup .bak-elite ÚNICO se o arquivo divergir).
+    # v167 — O ARQUIVO AUSENTE É O BURACO DA PRÓPRIA DOSE (a evidência do
+    # dump-complementar-v166: o pacman -Qkk do tumbler gritava
+    # '/etc/xdg/tumbler/tumbler.rc (No such file or directory)' — o
+    # elite-system 165 ERA dono do caminho e o 166 deixou de ser; no
+    # upgrade o pacman REMOVEU o arquivo da versão velha e o tumbler
+    # (o dono de verdade no banco) ficou sem o dele — o applier de era
+    # só vestia sobre o vivo e o ausente era 'sem gesto'). O tumbler
+    # INSTALADO com o arquivo ausente recebe o mestre da casa (o
+    # tumbler.rc upstream + as chaves da casa: o conteúdo que o pacote
+    # do dono traria, já vestido); sem o tumbler no chão o no-op segue
+    # honesto (o ficheiro sem dono nunca nasce).
+    if pacman -Q tumbler >/dev/null 2>&1 && [ -r /usr/local/share/elite/tumbler/tumbler.rc ]; then
+        if [ ! -e /etc/xdg/tumbler/tumbler.rc ]; then
+            install -d -m755 /etc/xdg/tumbler
+            if install -m644 /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc 2>/dev/null; then
+                tlog "v167: o tumbler.rc do tumbler estava AUSENTE (a dose 166 removeu o da era) — o mestre da casa RESTITUIU o arquivo (o gepub/odf/raw calados; o dono no banco do pacman é UM)"
+            fi
+        elif ! cmp -s /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc; then
+            if [ ! -e /etc/xdg/tumbler/tumbler.rc.bak-elite ]; then
+                cp -p /etc/xdg/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc.bak-elite 2>/dev/null || true
+            fi
+            if install -m644 /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc 2>/dev/null; then
+                tlog "v166: o tumbler.rc da casa VESTIU sobre o arquivo vivo do dono (o gepub/odf/raw calados — backup .bak-elite ao lado; o dono no banco do pacman é UM)"
+            fi
         fi
     fi
     unset _v166_bt_in _v166_bt_main _v166_mudou _v166_kv _v166_k

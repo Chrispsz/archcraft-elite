@@ -24,7 +24,7 @@
 #   · menu   — o craft-display menu (porta CLI; o item 'Telas' do menu
 #     do desktop saiu pela E114 — a porta gráfica do dono é o wdisplays,
 #     e o watch E89 grava a escolha que vier por QUALQUER delas):
-#     fuzzel com TODOS os modos que o EDID do monitor oferece — "deveria
+#     launcher de era com TODOS os modos que o EDID do monitor oferece — "deveria
 #     ser todas as detectadas… ou então esse menu fosse bem pensado"
 #     (relato do dono) — aplica E grava no mesmo clique. A porta gráfica
 #     avançada (wdisplays) segue a um item de distância.
@@ -997,7 +997,7 @@ menu_escolheu() { # $1 = alvo, $2 = modo mostrado
 
 do_menu() {
     command -v craft-pick >/dev/null 2>&1 || {
-        # sem fuzzel/menu: a porta gráfica direta (o binário existe na ISO)
+        # sem menu: a porta gráfica direta (o binário existe na ISO)
         dlog "menu: craft-pick ausente — abrindo wdisplays direto"
         exec wdisplays 2>/dev/null || dnotify "Nenhuma porta de Displays disponível"
         exit 0
@@ -1192,7 +1192,7 @@ do_menu() {
 
 # E90 — O VERBO SEGURO ANTES DE QUALQUER AÇÃO (o contrato 35-ajuda: o
 # desconhecido NUNCA cai no seletor da casa — a descoberta sai 0 sem
-# tocar em display nenhum; 1.0-107.3: o 'menu fuzzel' de era era a
+# tocar em display nenhum; 1.0-107.3: o menu de launcher de era era a
 # narrativa do seletor antigo — TODO seletor da casa é o craft-pick)
 case "${1:-}" in
     -h|--help|uso)

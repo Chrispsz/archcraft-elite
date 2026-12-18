@@ -21,10 +21,12 @@ terminal-width: "100%"
 terminal-height: "100%"
 terminal-border: "0"
 
-# O menu centralizado (a régua da casa: 50% da largura no centro)
+# O menu centralizado (a régua da casa: 50% da largura no centro; v167 —
+# a simetria matemática vertical: top 30% + height 40% + 30% de sobra = o
+# box do menu no centro EXATO da tela, sem esticamento visual)
 + boot_menu {
   left = 25%
-  top = 35%
+  top = 30%
   width = 50%
   height = 40%
   item_font = "DejaVu Sans Regular 24"

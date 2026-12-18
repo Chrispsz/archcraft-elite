@@ -121,7 +121,7 @@ case "${1:-}" in
         exec env MANGOHUD_CONFIGFILE="$MASTERS/$_perfil.conf" "$@"
         ;;
     "")
-        # O MENU (o motor da casa — o fuzzel que o dono já conhece)
+        # O MENU (o motor da casa — o seletor que o dono já conhece)
         if command -v craft-pick >/dev/null 2>&1; then
             escolha="$(craft-pick -T "MangoHud" \
                 'Minimalista' 'Jogo balanceado' 'Diagnóstico' 'Status')" || {

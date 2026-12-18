@@ -2,7 +2,7 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # Archcraft ELITE · elite-select (v156 · 1.0-156) — O SELETOR UNIVERSAL EM AÇÃO
 # ═══════════════════════════════════════════════════════════════════════════
-# O wrapper FINO do seletor universal: o craft-portal-chooser --dmenu é
+# O wrapper FINO do seletor universal: o craft-portal-chooser --pauta é
 # a janela (F34 — a MESMA #portalwin do portal de tela: busca fuzzy sem
 # acento, setas, PageUp/PageDown, hover e clique); ESTE bin é a lista e
 # o verbo — as portas que o rc.xml da casa veste:
@@ -78,8 +78,20 @@ err() {
 # a escolha: a stdin é a lista TSV, a stdout é o VALOR — o cancelar é o
 # exit 1 LIMPO do seletor (stderr calado, stdout vazia) e vira o rc 0 do
 # wrapper (cancelar nunca é erro do dono)
+# v167 — A INSTÂNCIA ÚNICA ENTRA PELO CRAFT-PICK (o contrato de
+# interação da casa: acionar o mesmo atalho com o seletor aberto FECHA a
+# instância viva em vez de empilhar — o craft-pick é o dono do pidfile
+# $XDG_RUNTIME_DIR/elite/craft-pick.pid e do SIGTERM do velho; a janela
+# segue UMA, a do --pauta do seletor universal). A largura da casa viaja
+# pela variável do wrapper (CRAFT_PICK_WIDTH); o N de linhas é o da
+# lista (o craft-pick conta os itens — a altura do conteúdo, nunca o
+# vazio). Sem o craft-pick no chão a porta é a direta de sempre.
 escolhe() { # escolhe <prompt> <linhas>
-    "$CHOOSER" --dmenu --prompt "$1" --lines "$2" --width "$LARGURA"
+    if command -v craft-pick >/dev/null 2>&1; then
+        CRAFT_PICK_WIDTH="$LARGURA" craft-pick -T "$1"
+    else
+        "$CHOOSER" --pauta --prompt "$1" --lines "$2" --width "$LARGURA"
+    fi
 }
 
 # o aviso da casa (a gramática do craft-shot: notify-send com o app da
