@@ -1545,46 +1545,74 @@ v164_hardware() {
         tlog "v164 hardware: o udev vivo releu e re-triggerou (o /dev/input/js* e o /dev/hidraw* conectados vestem a ACL do dono NA MESMA dose)"
     fi
     unset _v164h_regra
-    # (2) O BlueZ UserspaceHID + ClassicBondedOnly=false (o input.conf do
-    # mestre veste no /etc; o bluetooth.service SÓ renasce quando o conf
-    # MUDE — a sessão não paga o restart por nada)
-    _v164h_bt="/etc/bluetooth/input.conf"
-    if [ -f /usr/local/share/elite/bluetooth/input.conf ]; then
-        if [ ! -e "$_v164h_bt" ] \
-           || ! cmp -s /usr/local/share/elite/bluetooth/input.conf "$_v164h_bt"; then
-            mkdir -p "${_v164h_bt%/*}" 2>/dev/null || true
-            if install -m644 /usr/local/share/elite/bluetooth/input.conf "$_v164h_bt" 2>/dev/null; then
-                tlog "v164 hardware: o /etc/bluetooth/input.conf VESTIU (UserspaceHID=true + ClassicBondedOnly=false — o HID clássico do controle reconecta sem a volta completa do bonding)"
-                if command -v systemctl >/dev/null 2>&1 \
-                   && systemctl is-active bluetooth.service >/dev/null 2>&1; then
-                    systemctl restart bluetooth.service >/dev/null 2>&1 \
-                        && tlog "v164 hardware: o bluetooth.service RENASCEU com o conf novo (o controle pareado conecta NA MESMA sessão)"
-                fi
+    # (2 · v166) AS CHAVES DO INPUT.CONF SOBRE O ARQUIVO VIVO DO BLUEZ
+    # (a bancada abortou o pacman -Syu INTEIRO com '/etc/bluetooth/
+    # input.conf existe no sistema de arquivos (pertence a bluez)' — o
+    # pacote NUNCA mais reivindica o /etc de terceiros: o mestre da casa
+    # veste as chaves POR CHAVE no arquivo que o bluez JÁ POSSUI, e o
+    # arquivo AUSENTE é dono ausente = sem gesto (um ficheiro criado sem
+    # dono na frente do pacote bluez seria o MESMO conflito de
+    # transação, do lado contrário). O bluetooth.service SÓ renasce
+    # quando o conteúdo MUDA — a sessão não paga o restart por nada)
+    _v166h_bt="/etc/bluetooth/input.conf"
+    if [ -f "$_v166h_bt" ] && [ -r /usr/local/share/elite/bluetooth/input.conf ]; then
+        _v166h_mudou=0
+        for _v166_kv in 'UserspaceHID=true' 'ClassicBondedOnly=false' 'IdleTimeout=0'; do
+            _v166_k="${_v166_kv%%=*}"
+            if ! grep -qE "^[[:space:]]*${_v166_k}[[:space:]]*=" "$_v166h_bt" 2>/dev/null; then
+                # a chave AUSENTE veste (o input.conf do bluez nasce
+                # TODO COMENTADO — a cópia do mestre é append plano)
+                printf '%s\n' "$_v166_kv" >> "$_v166h_bt" 2>/dev/null && _v166h_mudou=1
+            elif ! grep -qE "^[[:space:]]*${_v166_k}[[:space:]]*=${_v166_kv#*=}" "$_v166h_bt" 2>/dev/null; then
+                # a chave PRESENTE com valor divergente veste o da casa
+                sed -i -E "s/^([[:space:]]*${_v166_k}[[:space:]]*=[[:space:]]*).*/\\1${_v166_kv#*=}/" "$_v166h_bt" 2>/dev/null && _v166h_mudou=1
+            fi
+        done
+        if [ "$_v166h_mudou" -eq 1 ]; then
+            tlog "v166 hardware: as chaves do /etc/bluetooth/input.conf VESTIRAM sobre o arquivo VIVO do bluez (UserspaceHID=true + ClassicBondedOnly=false + IdleTimeout=0 — o pacote nunca mais reivindica o /etc de terceiros)"
+            if command -v systemctl >/dev/null 2>&1 \
+               && systemctl is-active bluetooth.service >/dev/null 2>&1; then
+                systemctl restart bluetooth.service >/dev/null 2>&1 \
+                    && tlog "v166 hardware: o bluetooth.service RENASCEU com as chaves novas (o controle pareado conecta NA MESMA sessão)"
             fi
         fi
     fi
-    unset _v164h_bt
-    # (2b · v165) O main.conf DO RÁDIO QUE CONECTA NA HORA (a evidência
-    # do dump-unificado-v164 §6: o /etc/bluetooth/main.conf do rig tinha
-    # TODAS as seções VAZIAS — o FastConnectable/AutoEnable/Reconnect*
-    # da casa com as chaves validadas no BlueZ 5.88 veste no /etc; o
-    # bluetooth.service SÓ renasce quando o conf MUDA)
-    _v165h_bt="/etc/bluetooth/main.conf"
-    if [ -f /usr/local/share/elite/bluetooth/main.conf ]; then
-        if [ ! -e "$_v165h_bt" ] \
-           || ! cmp -s /usr/local/share/elite/bluetooth/main.conf "$_v165h_bt"; then
-            mkdir -p "${_v165h_bt%/*}" 2>/dev/null || true
-            if install -m644 /usr/local/share/elite/bluetooth/main.conf "$_v165h_bt" 2>/dev/null; then
-                tlog "v165 hardware: o /etc/bluetooth/main.conf VESTIU (FastConnectable + AutoEnable + ReconnectAttempts=7/Intervals — o headset e o controle religam no primeiro pedido, as chaves validadas no BlueZ 5.88)"
-                if command -v systemctl >/dev/null 2>&1 \
-                   && systemctl is-active bluetooth.service >/dev/null 2>&1; then
-                    systemctl restart bluetooth.service >/dev/null 2>&1 \
-                        && tlog "v165 hardware: o bluetooth.service RENASCEU com o main.conf novo (o rádio que conecta na hora vale NA MESMA sessão)"
+    unset _v166h_bt _v166h_mudou _v166_kv _v166_k
+    # (2b · v166) AS CHAVES DO MAIN.CONF POR SEÇÃO, idem (o mestre da
+    # casa veste FastConnectable no [General] e AutoEnable/
+    # ReconnectAttempts/ReconnectIntervals no [Policy] — SOBRE o arquivo
+    # que o bluez possui; seção ausente nasce com a chave, valor
+    # divergente veste o da casa, chaves intactas = no-op)
+    _v166h_main="/etc/bluetooth/main.conf"
+    if [ -f "$_v166h_main" ] && [ -r /usr/local/share/elite/bluetooth/main.conf ]; then
+        _v166h_mudou=0
+        if ! grep -qE '^[[:space:]]*FastConnectable[[:space:]]*=' "$_v166h_main" 2>/dev/null; then
+            if grep -qE '^\[General\]' "$_v166h_main"; then
+                sed -i '/^\[General\]/a FastConnectable = true' "$_v166h_main" 2>/dev/null && _v166h_mudou=1
+            else
+                printf '\n[General]\nFastConnectable = true\n' >> "$_v166h_main" 2>/dev/null && _v166h_mudou=1
+            fi
+        fi
+        for _v166_kv in 'AutoEnable=true' 'ReconnectAttempts=7' 'ReconnectIntervals=1,2,4,8,16,32,64'; do
+            _v166_k="${_v166_kv%%=*}"
+            if ! grep -qE "^[[:space:]]*${_v166_k}[[:space:]]*=" "$_v166h_main" 2>/dev/null; then
+                if grep -qE '^\[Policy\]' "$_v166h_main"; then
+                    sed -i "/^\[Policy\]/a ${_v166_k} = ${_v166_kv#*=}" "$_v166h_main" 2>/dev/null && _v166h_mudou=1
+                else
+                    printf '\n[Policy]\n%s = %s\n' "${_v166_kv%%=*}" "${_v166_kv#*=}" >> "$_v166h_main" 2>/dev/null && _v166h_mudou=1
                 fi
+            fi
+        done
+        if [ "$_v166h_mudou" -eq 1 ]; then
+            tlog "v166 hardware: as chaves do /etc/bluetooth/main.conf VESTIRAM por seção sobre o arquivo VIVO do bluez (FastConnectable no [General]; AutoEnable + ReconnectAttempts=7/Intervals no [Policy] — o rádio que conecta na hora, o dono do pacman é UM)"
+            if command -v systemctl >/dev/null 2>&1 \
+               && systemctl is-active bluetooth.service >/dev/null 2>&1; then
+                systemctl restart bluetooth.service >/dev/null 2>&1 \
+                    && tlog "v166 hardware: o bluetooth.service RENASCEU com o main.conf novo (o headset e o controle religam no primeiro pedido)"
             fi
         fi
     fi
-    unset _v165h_bt
+    unset _v166h_main _v166h_mudou _v166_kv _v166_k
     # (3) O FLATPAK --device=all DE SISTEMA (os jogos Flatpak — Nightcap,
     # Sober, Heroic — leem o /dev/uinput da injeção e o /dev/hidraw* do
     # controle: o sandbox de fábrica esconde os nós e o jogo morre na

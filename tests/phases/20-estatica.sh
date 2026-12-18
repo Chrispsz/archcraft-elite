@@ -152,7 +152,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v165: pkgrel 165 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=165'
+file_has "build v166: pkgrel 166 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=166'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1056,7 +1056,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 164 (elite-system 1.0-165 v165 — O CLIQUE QUE FOCALIZA + O BLUETOOTH EMPACOTADO)" "$BS" 'pkgrel=165'
+file_has "build.sh: o pkgrel da dose é 166 (elite-system 1.0-166 v166 — O HOTFIX DO CONFLITO DE FICHEIROS (o bluez é o dono do /etc/bluetooth))" "$BS" 'pkgrel=166'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1582,7 +1582,7 @@ file_has "daemon v164: o agente org.bluez.Agent1 da casa (NoInputNoOutput — o 
 file_has "daemon v164: o registro do agente no AgentManager1 (o pareamento sem blueman aberto)" "crates/elite-daemon/src/bluetooth.rs" 'pub fn registra_agente'
 file_has "daemon v164: a autorização do serviço HID sem diálogo (a porta dos testes)" "crates/elite-daemon/src/bluetooth.rs" 'pub fn autoriza_servico'
 file_has "upgrade v164: o reconcile do hardware (a regra udev + o reload/trigger do udevadm na MESMA dose)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v164_hardware() {'
-file_has "upgrade v164: o bluetooth.service SÓ renasce quando o input.conf muda" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'install -m644 /usr/local/share/elite/bluetooth/input.conf'
+file_has "upgrade v166: o bluetooth.service SÓ renasce quando as chaves MUDAM (o applier por chave sobre o arquivo vivo — o tlog é o gatilho)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'o bluetooth.service RENASCEU com as chaves novas'
 file_has "upgrade v164: o flatpak override --system --device=all (Nightcap/Sober/Heroic leem o uinput e o hidraw)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak override --system --device=all'
 file_hasnt "fila v165: o game-devices-udev SAIU da fila do modo pacotes (NÃO EXISTE nos repos — a regra uaccess da casa cobre cada réu)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'flatpak octopi game-devices-udev; do'
 file_hasnt "fila v165: o game-devices-udev SAIU do filtro do post-transaction idem" "elite/airootfs/usr/local/bin/elite-post-transaction" 'flatpak octopi game-devices-udev; do'
@@ -1595,6 +1595,23 @@ file_has "build v164: a regra uaccess viaja no pacote com o mestre para o reconc
 file_has "build v165: O INSTALL QUE FALTAVA (as regras uaccess/radio + o input.conf/main.conf viram ARQUIVOS DO PACOTE)" ".ci/build.sh" 'MOLDE[bluetooth_install]'
 file_has "build v165: o marcador do bluetooth viaja no package()" ".ci/build.sh" '@udev_install@@bluetooth_install@'
 file_has "build v165: o main.conf viaja no staging com o mestre para o reconcile" ".ci/build.sh" 'usr/local/share/elite/bluetooth/main.conf'
+# ══ v166 — O HOTFIX DO CONFLITO DE FICHEIROS (a bancada abortou o ══
+#    pacman -Syu INTEIRO: '/etc/bluetooth/{input,main}.conf existe no
+#    sistema de arquivos (pertence a bluez)' — a auditoria da API de
+#    ficheiros do Arch confirmou o bluez dono dos DOIS caminhos e o
+#    tumbler dono de /etc/xdg/tumbler/tumbler.rc) ══
+file_hasnt "hotfix v166: o pacote NÃO reivindica o /etc/bluetooth/input.conf (o dono é o bluez — dois donos é transação abortada)" ".ci/build.sh" '${pkgdir}/etc/bluetooth/input.conf'
+file_hasnt "hotfix v166: o pacote NÃO reivindica o /etc/bluetooth/main.conf idem" ".ci/build.sh" '${pkgdir}/etc/bluetooth/main.conf'
+file_hasnt "hotfix v166: o staging files/etc/bluetooth MORREU (o mestre é a única via)" ".ci/build.sh" 'files/etc/bluetooth/input.conf'
+file_hasnt "hotfix v166: o /etc/bluetooth SAI do bluetooth_rm (remover ficheiro de DONO ALHEIO suja o banco do pacman)" ".ci/build.sh" 'bluetooth_rm.*bluetooth/main.conf'
+file_hasnt "hotfix v166: o pacote NÃO reivindica o /etc/xdg/tumbler/tumbler.rc (o dono é o tumbler)" ".ci/build.sh" '${pkgdir}/etc/xdg/tumbler/tumbler.rc'
+file_has "hotfix v166: o mestre do bluetooth viaja (o worker veste as chaves a partir dele)" ".ci/build.sh" 'usr/local/share/elite/bluetooth/main.conf'
+file_has "hotfix v166: o mestre do tumbler viaja no pacote" ".ci/build.sh" 'usr/local/share/elite/tumbler/tumbler.rc'
+file_has "hotfix v166: o E57 CALA o /etc/bluetooth no overlay da ISO (o bluez do pacstrap é o dono — o pacstrap morreria em 'exists in filesystem')" ".ci/build.sh" '"${PD_E57%profiledef.sh}"airootfs/etc/bluetooth/main.conf'
+file_has "hotfix v166: o post-upgrade veste as chaves SOBRE o arquivo vivo do bluez (o arquivo AUSENTE é dono ausente = sem gesto — o ficheiro sem dono nunca nasce)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'if [ -f "$_v166h_bt" ] && [ -r /usr/local/share/elite/bluetooth/input.conf ]'
+file_has "hotfix v166: o post-upgrade veste o main.conf POR SEÇÃO ([General]/[Policy] — o append do arquivo inteiro de era morre)" "elite/airootfs/usr/local/bin/elite-post-upgrade" "sed -i '/^\\[General\\]/a FastConnectable = true'"
+file_has "hotfix v166: o post-transaction RE-VESTI as chaves (o hook corre após TODO pacman — o update do bluez é o re-gatilho natural)" "elite/airootfs/usr/local/bin/elite-post-transaction" '_v166_bt_in="/etc/bluetooth/input.conf"'
+file_has "hotfix v166: o post-transaction re-veste o tumbler.rc SOBRE o vivo (backup .bak-elite ÚNICO ao lado)" "elite/airootfs/usr/local/bin/elite-post-transaction" '/etc/xdg/tumbler/tumbler.rc.bak-elite'
 file_has "bluetooth v165: o input.conf ganha o IdleTimeout=0 (o HID de jogo nunca cai por ócio)" "$AIROOTFS/etc/bluetooth/input.conf" 'IdleTimeout=0'
 file_exists "bluetooth v165: o main.conf nasce no pacote (as seções vazias do rig de era)" "$AIROOTFS/etc/bluetooth/main.conf"
 file_has "bluetooth v165: o FastConnectable do [General] (a chave validada no BlueZ 5.88)" "$AIROOTFS/etc/bluetooth/main.conf" 'FastConnectable = true'
@@ -1608,7 +1625,7 @@ file_has "daemon v165: o agente veste Trusted=yes no pareamento legítimo (o HB2
 file_has "daemon v165: o AuthorizeService aceito veste o Trusted junto" "crates/elite-daemon/src/bluetooth.rs" 'proxy.set_property("Trusted", true)'
 file_has "heal v165: o autostart DUPLICADO do blueman-applet sai (o /etc/xdg é a única voz)" "elite/airootfs/usr/local/bin/elite-heal-sessao" 'blueman-applet.desktop'
 file_has "heal v165: o plugin X11-only desligado pela VIA OFICIAL (o plugin-list do GSettings do blueman)" "elite/airootfs/usr/local/bin/elite-heal-sessao" "'!GameControllerWakelock'"
-file_has "upgrade v165: o reconcile do main.conf na dose (o bluetooth.service só renasce quando muda)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'install -m644 /usr/local/share/elite/bluetooth/main.conf'
+file_has "upgrade v166: o reconcile do main.conf POR SEÇÃO na dose (o bluetooth.service só renasce quando muda)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'as chaves do /etc/bluetooth/main.conf VESTIRAM por seção'
 # ══ v165 — O WORKER DA FRONTEIRA + PACOTES + GRUB AUTO-CURATIVO (a ══
 #    evidência do dump-unificado-v164 §3/§4: o cachyos-mirrorlist
 #    recusado em toda dose com o stderr engolido, o dispatch carimbando
@@ -3323,7 +3340,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v165: o pkgrel da dose acompanha a frente (164→165 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=165'
+file_has "build F22→v166: o pkgrel da dose acompanha a frente (165→166 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=166'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3422,7 +3439,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v165: o pkgrel da dose acompanha a frente (164→165 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=165'
+file_has "build F22→v166: o pkgrel da dose acompanha a frente (165→166 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=166'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4254,13 +4271,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v165: o pkgrel 165 da dose (164→165 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=165'
+file_has "build v166: o pkgrel 166 da dose (165→166 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=166'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
-file_has "bar v165: o Cargo.toml veste o carimbo da dose (1.0.165)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.165"'
-file_has "dock v165: o carimbo da dose acompanha (1.0.165 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.165"'
+file_has "bar v166: o Cargo.toml veste o carimbo da dose (1.0.166)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.166"'
+file_has "dock v166: o carimbo da dose acompanha (1.0.166 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.166"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -4470,7 +4487,7 @@ file_has "chooser F34: a rolagem é cinética (o touchpad suave)" "crates/craft-
 file_has "chooser F34: a janela segue a MESMA #portalwin do portal (a pele da casa em UM card)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_widget_name("portalwin")'
 file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/craft-portal-chooser/src/ui.rs" '"Seletor — Archcraft Elite"'
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
-file_has "chooser v165: o carimbo da dose (1.0.165)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.165"'
+file_has "chooser v166: o carimbo da dose (1.0.166)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.166"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
 file_has "chooser F34: o botão de gravação do portal segue vivo" "crates/craft-portal-chooser/src/main.rs" 'pub fn inicia_gravacao'
 
@@ -4914,7 +4931,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v165: o carimbo do elite-system é 165 (lei E41 — o pkgrel da dose)" ".ci/build.sh" 'pkgrel=165'
+file_line_exact "build v166: o carimbo do elite-system é 166 (lei E41 — o pkgrel da dose)" ".ci/build.sh" 'pkgrel=166'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══

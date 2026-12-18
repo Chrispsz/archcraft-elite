@@ -1174,6 +1174,80 @@ if command -v systemctl >/dev/null 2>&1; then
                 && tlog "rede E200: 50-elite-network.rules vestida (o networkctl sem senha no wheel — o clique direito da barra nunca pede)"
         fi
     fi
+    # v166 — AS CHAVES DA CASA RE-VESTEM SOBRE OS ARQUIVOS VIVOS DO DONO
+    # (a bancada abortou o pacman -Syu INTEIRO com '/etc/bluetooth/
+    # {input,main}.conf existe no sistema de arquivos (pertence a
+    # bluez)': a auditoria da API de ficheiros do Arch confirmou o bluez
+    # como dono dos DOIS caminhos e o tumbler como dono de
+    # /etc/xdg/tumbler/tumbler.rc — o elite-system 1.0-165 reivindicava
+    # os três. A cura: o PACOTE veste só os MESTRES em
+    # /usr/local/share/elite/{bluetooth,tumbler}/ e ESTE hook (que corre
+    # após TODO pacman — o update do bluez/tumbler é o re-gatilho
+    # natural) aplica as chaves SOBRE o arquivo que o dono possui.
+    # ARQUIVO AUSENTE = DONO AUSENTE = sem gesto: um ficheiro criado sem
+    # dono na frente do pacote oficial seria o MESMO conflito de
+    # transação, do lado contrário. Chaves intactas = no-op barato.)
+    _v166_bt_in="/etc/bluetooth/input.conf"
+    if [ -f "$_v166_bt_in" ] && [ -r /usr/local/share/elite/bluetooth/input.conf ]; then
+        _v166_mudou=0
+        for _v166_kv in 'UserspaceHID=true' 'ClassicBondedOnly=false' 'IdleTimeout=0'; do
+            _v166_k="${_v166_kv%%=*}"
+            if ! grep -qE "^[[:space:]]*${_v166_k}[[:space:]]*=" "$_v166_bt_in" 2>/dev/null; then
+                printf '%s\n' "$_v166_kv" >> "$_v166_bt_in" 2>/dev/null && _v166_mudou=1
+            elif ! grep -qE "^[[:space:]]*${_v166_k}[[:space:]]*=${_v166_kv#*=}" "$_v166_bt_in" 2>/dev/null; then
+                sed -i -E "s/^([[:space:]]*${_v166_k}[[:space:]]*=[[:space:]]*).*/\\1${_v166_kv#*=}/" "$_v166_bt_in" 2>/dev/null && _v166_mudou=1
+            fi
+        done
+        if [ "$_v166_mudou" -eq 1 ]; then
+            tlog "v166: as chaves do /etc/bluetooth/input.conf RE-VESTIRAM sobre o arquivo vivo do bluez (UserspaceHID=true + ClassicBondedOnly=false + IdleTimeout=0 — o dono no banco do pacman é UM)"
+            if command -v systemctl >/dev/null 2>&1 \
+               && systemctl is-active bluetooth.service >/dev/null 2>&1; then
+                systemctl try-restart bluetooth.service >/dev/null 2>&1 || true
+            fi
+        fi
+    fi
+    _v166_bt_main="/etc/bluetooth/main.conf"
+    if [ -f "$_v166_bt_main" ] && [ -r /usr/local/share/elite/bluetooth/main.conf ]; then
+        _v166_mudou=0
+        if ! grep -qE '^[[:space:]]*FastConnectable[[:space:]]*=' "$_v166_bt_main" 2>/dev/null; then
+            if grep -qE '^\[General\]' "$_v166_bt_main"; then
+                sed -i '/^\[General\]/a FastConnectable = true' "$_v166_bt_main" 2>/dev/null && _v166_mudou=1
+            else
+                printf '\n[General]\nFastConnectable = true\n' >> "$_v166_bt_main" 2>/dev/null && _v166_mudou=1
+            fi
+        fi
+        for _v166_kv in 'AutoEnable=true' 'ReconnectAttempts=7' 'ReconnectIntervals=1,2,4,8,16,32,64'; do
+            _v166_k="${_v166_kv%%=*}"
+            if ! grep -qE "^[[:space:]]*${_v166_k}[[:space:]]*=" "$_v166_bt_main" 2>/dev/null; then
+                if grep -qE '^\[Policy\]' "$_v166_bt_main"; then
+                    sed -i "/^\[Policy\]/a ${_v166_k} = ${_v166_kv#*=}" "$_v166_bt_main" 2>/dev/null && _v166_mudou=1
+                else
+                    printf '\n[Policy]\n%s = %s\n' "${_v166_kv%%=*}" "${_v166_kv#*=}" >> "$_v166_bt_main" 2>/dev/null && _v166_mudou=1
+                fi
+            fi
+        done
+        if [ "$_v166_mudou" -eq 1 ]; then
+            tlog "v166: as chaves do /etc/bluetooth/main.conf RE-VESTIRAM por seção sobre o arquivo vivo do bluez (FastConnectable no [General]; AutoEnable + ReconnectAttempts=7/Intervals no [Policy])"
+            if command -v systemctl >/dev/null 2>&1 \
+               && systemctl is-active bluetooth.service >/dev/null 2>&1; then
+                systemctl try-restart bluetooth.service >/dev/null 2>&1 || true
+            fi
+        fi
+    fi
+    # v166 — O TUMBLER.RC DA CASA SOBRE O ARQUIVO VIVO DO DONO (idem: o
+    # mestre veste com backup .bak-elite ÚNICO se o arquivo divergir; o
+    # tumbler ausente = sem gesto — o ficheiro sem dono nunca nasce)
+    if [ -f /etc/xdg/tumbler/tumbler.rc ] \
+       && [ -r /usr/local/share/elite/tumbler/tumbler.rc ] \
+       && ! cmp -s /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc; then
+        if [ ! -e /etc/xdg/tumbler/tumbler.rc.bak-elite ]; then
+            cp -p /etc/xdg/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc.bak-elite 2>/dev/null || true
+        fi
+        if install -m644 /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc 2>/dev/null; then
+            tlog "v166: o tumbler.rc da casa VESTIU sobre o arquivo vivo do dono (o gepub/odf/raw calados — backup .bak-elite ao lado; o dono no banco do pacman é UM)"
+        fi
+    fi
+    unset _v166_bt_in _v166_bt_main _v166_mudou _v166_kv _v166_k
     # F29 (1.0-149) — O UFW SAI DOS WANTS PARA SEMPRE (a curadoria: o
     # firewall gerenciado deixou a dose — o wants de era nunca acorda o
     # ufw.service de novo; o pacote sai pelo debloat quando presente)

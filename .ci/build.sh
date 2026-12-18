@@ -873,8 +873,16 @@ cp -p /work/elite/airootfs/etc/systemd/user/wireplumber.service.d/51-elite-upowe
 # (gamepads/js/event, uinput/uhid, hidraw e Android USB), o input.conf
 # do BlueZ com UserspaceHID=true + ClassicBondedOnly=false e os
 # MESTRES para o reconcile da dose nos rigs vivos)
+# v166 — A PROVA DA BANCADA (o pacman -Syu do rig abortou a dose INTEIRA:
+# '/etc/bluetooth/input.conf existe no sistema de arquivos (pertence a
+# bluez)' + o main.conf idem — a auditoria da API de ficheiros do Arch
+# CONFIRMOU o bluez como dono dos DOIS caminhos). O elite-system NUNCA
+# mais reivindica /etc/bluetooth: os confs da casa viajam SÓ como
+# MESTRES em /usr/local/share/elite/bluetooth/ e o WORKER DA DOSE veste
+# as chaves SOBRE os arquivos VIVOS do bluez (o dono no banco do pacman
+# é UM — a mesma lei E57 de um dono por caminho, agora no lado
+# bluez↔elite-system).
 mkdir -p /tmp/elite-src/elite-system/files/etc/udev/rules.d \
-         /tmp/elite-src/elite-system/files/etc/bluetooth \
          /tmp/elite-src/elite-system/files/usr/local/share/elite/udev \
          /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth
 cp -p /work/elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules \
@@ -886,15 +894,12 @@ cp -p /work/elite/airootfs/etc/udev/rules.d/61-elite-radio.rules \
 cp -p /work/elite/airootfs/etc/udev/rules.d/61-elite-radio.rules \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/udev/61-elite-radio.rules
 cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
-      /tmp/elite-src/elite-system/files/etc/bluetooth/input.conf
-cp -p /work/elite/airootfs/etc/bluetooth/input.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth/input.conf
 # v165 — O main.conf DO BLUETOOTH NO PACOTE (a evidência do
 # dump-unificado-v164 §6: o rig tinha TODAS as seções VAZIAS — o
-# FastConnectable/AutoEnable/Reconnect* da casa viram ARQUIVO DO
-# PACOTE com as chaves validadas no BlueZ 5.88)
-cp -p /work/elite/airootfs/etc/bluetooth/main.conf \
-      /tmp/elite-src/elite-system/files/etc/bluetooth/main.conf
+# FastConnectable/AutoEnable/Reconnect* da casa com as chaves
+# validadas no BlueZ 5.88; v166: viaja SÓ como MESTRE — o /etc é do
+# bluez, o worker veste as chaves no arquivo vivo)
 cp -p /work/elite/airootfs/etc/bluetooth/main.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/bluetooth/main.conf
 # v165 — O TEMA GRUB DE EMERGÊNCIA NO PACOTE (a evidência do
@@ -1038,8 +1043,18 @@ cp -p /work/elite/airootfs/etc/gamemode.ini \
 # falta a cada pasta aberta no Thunar (adote: rig com o arquivo SEM
 # dono o perde no pre_install, o mesmo gesto do gamemode.ini).
 mkdir -p /tmp/elite-src/elite-system/files/etc/xdg/tumbler
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/tumbler
+# v166 — O TUMBLER.RC SAI DO /etc DO PACOTE (a auditoria da API de
+# ficheiros do Arch CONFIRMOU o tumbler como dono de
+# /etc/xdg/tumbler/tumbler.rc — a mesma classe do bluez: dois donos é
+# conflito de transação). O mestre da casa viaja em
+# /usr/local/share/elite/tumbler/ e o worker da dose veste SOBRE o
+# arquivo VIVO do dono (tumbler ausente = sem gesto — nunca nasce
+# ficheiro sem dono na frente do pacote oficial).
 cp -p /work/elite/airootfs/etc/xdg/tumbler/tumbler.rc \
       /tmp/elite-src/elite-system/files/etc/xdg/tumbler/tumbler.rc
+cp -p /work/elite/airootfs/etc/xdg/tumbler/tumbler.rc \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/tumbler/tumbler.rc
 # v160 — O TAP DA ELITE no pacote (a cura do ícone X: o wrapper
 # /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap delega ao
 # tap real do xarchiver e normaliza as permissões 0600/0000 do .zip de
@@ -1324,17 +1339,18 @@ ${unames_user}
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-3.0/gtk.css" "${pkgdir}/usr/local/share/elite/gtk-3.0/gtk.css"
     install -m644 "${startdir}/files/usr/local/share/elite/gtk-4.0/gtk.css" "${pkgdir}/usr/local/share/elite/gtk-4.0/gtk.css"'$'\n'
     # v165 — O INSTALL QUE FALTAVA (a evidência do dump-unificado-v164
-    # §3: as regras 60-elite-hardware-uaccess/61-elite-radio e o
-    # /etc/bluetooth/input.conf de v164 eram STAGED em files/ mas
-    # NENHUMA linha de install os levava ao pkgdir — o reconcile da
-    # dose lia mestres AUSENTES (no-op eterno nos rigs por pacote).
-    # Agora são ARQUIVOS DO PACOTE: /etc vivo + mestres no
-    # /usr/local/share para o reconcile da dose.
-    MOLDE[bluetooth_install]='    install -d "${pkgdir}/etc/bluetooth"
-    install -m644 "${startdir}/files/etc/udev/rules.d/60-elite-hardware-uaccess.rules" "${pkgdir}/etc/udev/rules.d/60-elite-hardware-uaccess.rules"
+    # §3: as regras 60-elite-hardware-uaccess/61-elite-radio eram
+    # STAGED em files/ mas NENHUMA linha de install as levava ao
+    # pkgdir — o reconcile da dose lia mestres AUSENTES).
+    # v166 — O /etc/bluetooth SAI DO PACOTE (a bancada abortou a dose
+    # INTEIRA com '/etc/bluetooth/{input,main}.conf existe no sistema
+    # de arquivos (pertence a bluez)' — a auditoria da API de ficheiros
+    # do Arch confirma o bluez como dono dos DOIS caminhos). O pacote
+    # veste SÓ as regras udev da casa (nomes elite, dono nenhum) e os
+    # MESTRES; as chaves da casa vestem no /etc pelo WORKER DA DOSE,
+    # sobre o arquivo vivo do bluez (o dono no banco do pacman é UM).
+    MOLDE[bluetooth_install]='    install -m644 "${startdir}/files/etc/udev/rules.d/60-elite-hardware-uaccess.rules" "${pkgdir}/etc/udev/rules.d/60-elite-hardware-uaccess.rules"
     install -m644 "${startdir}/files/etc/udev/rules.d/61-elite-radio.rules" "${pkgdir}/etc/udev/rules.d/61-elite-radio.rules"
-    install -m644 "${startdir}/files/etc/bluetooth/input.conf" "${pkgdir}/etc/bluetooth/input.conf"
-    install -m644 "${startdir}/files/etc/bluetooth/main.conf" "${pkgdir}/etc/bluetooth/main.conf"
     install -d "${pkgdir}/usr/local/share/elite/udev"
     install -m644 "${startdir}/files/usr/local/share/elite/udev/60-elite-hardware-uaccess.rules" "${pkgdir}/usr/local/share/elite/udev/60-elite-hardware-uaccess.rules"
     install -m644 "${startdir}/files/usr/local/share/elite/udev/61-elite-radio.rules" "${pkgdir}/usr/local/share/elite/udev/61-elite-radio.rules"
@@ -1346,7 +1362,7 @@ ${unames_user}
     install -m644 "${startdir}/files/usr/local/share/elite/grub-fallback/dejavu_sans_24.pf2" "${pkgdir}/usr/local/share/elite/grub-fallback/dejavu_sans_24.pf2"
     install -m644 "${startdir}/files/usr/local/share/elite/grub-fallback/dejavu_32.pf2" "${pkgdir}/usr/local/share/elite/grub-fallback/dejavu_32.pf2"'$'\n'
     MOLDE[grubfb_rm]='    rm -rf /usr/local/share/elite/grub-fallback 2>/dev/null || true'$'\n'
-    MOLDE[bluetooth_rm]='    for f in /etc/udev/rules.d/60-elite-hardware-uaccess.rules /etc/udev/rules.d/61-elite-radio.rules /etc/bluetooth/input.conf /etc/bluetooth/main.conf /usr/local/share/elite/udev/60-elite-hardware-uaccess.rules /usr/local/share/elite/udev/61-elite-radio.rules /usr/local/share/elite/bluetooth/input.conf /usr/local/share/elite/bluetooth/main.conf; do
+    MOLDE[bluetooth_rm]='    for f in /etc/udev/rules.d/60-elite-hardware-uaccess.rules /etc/udev/rules.d/61-elite-radio.rules /usr/local/share/elite/udev/60-elite-hardware-uaccess.rules /usr/local/share/elite/udev/61-elite-radio.rules /usr/local/share/elite/bluetooth/input.conf /usr/local/share/elite/bluetooth/main.conf; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[kmod_install]='    install -d "${pkgdir}/etc/sysctl.d"
@@ -1549,8 +1565,15 @@ ${unames_user}
     MOLDE[swcmask_rm]='    [ -L "/etc/systemd/user/swaync.service" ] && rm -f "/etc/systemd/user/swaync.service"'$'\n'
     MOLDE[theo_install]='    install -d "${pkgdir}/usr/local/share/elite/labwc"
     install -m644 "${startdir}/files/usr/local/share/elite/labwc/themerc-override" "${pkgdir}/usr/local/share/elite/labwc/themerc-override"'$'\n'
-    MOLDE[tum_install]='    install -Dm644 "${startdir}/files/etc/xdg/tumbler/tumbler.rc" "${pkgdir}/etc/xdg/tumbler/tumbler.rc"'$'\n'
-    MOLDE[tum_rm]='    [ -e "/etc/xdg/tumbler/tumbler.rc" ] && ! pacman -Qo "/etc/xdg/tumbler/tumbler.rc" >/dev/null 2>&1 && rm -f "/etc/xdg/tumbler/tumbler.rc"'$'\n'
+    # v166 — O TUMBLER.RC VIRA MESTRE (a auditoria da API de ficheiros
+    # do Arch confirma o tumbler como dono de /etc/xdg/tumbler/tumbler.rc
+    # — dois donos é conflito de transação, a mesma classe do bluez;
+    # o mestre viaja e o worker da dose veste SOBRE o arquivo vivo do
+    # dono — tumbler ausente = sem gesto, o ficheiro sem dono nunca
+    # nasce na frente do pacote oficial)
+    MOLDE[tum_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/tumbler/tumbler.rc" "${pkgdir}/usr/local/share/elite/tumbler/tumbler.rc"'$'\n'
+    MOLDE[tum_rm]='    [ -e "/etc/xdg/tumbler/tumbler.rc" ] && ! pacman -Qo "/etc/xdg/tumbler/tumbler.rc" >/dev/null 2>&1 && rm -f "/etc/xdg/tumbler/tumbler.rc"
+    [ -e "/usr/local/share/elite/tumbler/tumbler.rc" ] && rm -f "/usr/local/share/elite/tumbler/tumbler.rc"'$'\n'
     # v160 — O TAP DA ELITE (o wrapper da extração segura: /usr/local/lib
     # vence o /usr/lib do pacote na busca do thunar-archive-plugin — a
     # normalização u+rwX/u+rw veste em TODA extração da porta do plugin)
@@ -4623,7 +4646,21 @@ pkgver=1.0
 #      primário, o rádio fora da fila do multi-user (evento do udev) e
 #      as aspas SPA-JSON do WirePlumber 0.5 — 163→164 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=165
+#      v166 (1.0-166): O HOTFIX DO CONFLITO DE FICHEIROS — o pacman -Syu
+#      da bancada abortou a dose INTEIRA ('/etc/bluetooth/{input,main}.conf
+#      existe no sistema de arquivos (pertence a bluez)'): a auditoria da
+#      API de ficheiros do Arch confirmou o bluez como dono dos DOIS
+#      caminhos e o tumbler como dono de /etc/xdg/tumbler/tumbler.rc. O
+#      elite-system sai do negócio de /etc de terceiros: os confs viajam
+#      SÓ como MESTRES (/usr/local/share/elite/{bluetooth,tumbler}/) e o
+#      worker da dose (post-upgrade + post-transaction, o hook que corre
+#      após TODO pacman — o update do bluez/tumbler re-veste as chaves)
+#      aplica as chaves SOBRE os arquivos VIVOS do dono (arquivo ausente
+#      = dono ausente = sem gesto: o ficheiro sem dono nunca nasce na
+#      frente do pacote oficial). O overlay da ISO cala o /etc/bluetooth
+#      na lei E57 (o bluez do pacstrap entrega) — 165→166 NO MESMO COMMIT
+#      (lei E41).
+pkgrel=166
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -5337,8 +5374,15 @@ if grep -qxF 'elite-system' "${PD_E57%profiledef.sh}packages.x86_64"; then
                "${PD_E57%profiledef.sh}"airootfs/usr/local/share/elite/qt6ct/qt6ct.conf \
                "${PD_E57%profiledef.sh}"airootfs/etc/modules-load.d/elite-ntsync.conf \
                "${PD_E57%profiledef.sh}"airootfs/etc/modules-load.d/elite-sensors.conf \
-               "${PD_E57%profiledef.sh}"airootfs/etc/tmpfiles.d/elite-mglru.conf )
-    say "E138: ${#kmod_e57[@]} confs de tuning saem do overlay (o pacote entrega a família do kernel moderno + as regras udev 91/99 + sudoers + polkit + qt6ct — um dono por caminho)"
+               "${PD_E57%profiledef.sh}"airootfs/etc/tmpfiles.d/elite-mglru.conf \
+               "${PD_E57%profiledef.sh}"airootfs/etc/bluetooth/input.conf \
+               "${PD_E57%profiledef.sh}"airootfs/etc/bluetooth/main.conf )
+    # v166 — os confs de bluetooth entram na lei E57: o bluez é o dono
+    # do /etc/bluetooth no pacstrap (a auditoria da bancada: o overlay
+    # da casa entregava os confs e o pacote bluez os reivindica — o
+    # pacstrap morreria em 'exists in filesystem'; o overlay cala, o
+    # bluez entrega e o worker da dose veste as chaves da casa)
+    say "E138: ${#kmod_e57[@]} confs de tuning saem do overlay (o pacote entrega a família do kernel moderno + as regras udev 91/99 + sudoers + polkit + qt6ct + os confs de bluetooth ficam com o bluez — um dono por caminho)"
     rm -f "${kmod_e57[@]}"
     # E151 — O MANGOHUD ENTRA NA LEI E57 (os 3 mestres staged desde a E136
     # estavam SEM install no molde — o réu-mãe E103 da era: e o overlay

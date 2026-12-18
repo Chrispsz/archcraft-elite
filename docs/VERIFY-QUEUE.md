@@ -16,6 +16,23 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v166 — o hotfix do conflito de ficheiros (o bluez é o dono do /etc/bluetooth)
+
+**Commits:** o commit único do hotfix (o pacote sai do `/etc` de terceiros +
+os mestres + o applier nos dois workers + E57 na ISO + carimbo 166).
+
+**Juiz:** o `sudo pacman -Syu` do rig (a bancada é a testemunha — a
+transação INTEIRA que a 1.0-165 abortou fecha na 1.0-166).
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **O -Syu fecha INTEIRO** (o conflito de propriedade morre) | `sudo pacman -Syu` conclui SEM `error: failed to commit transaction (conflicting files)` — o `elite-system: /etc/bluetooth/{input,main}.conf existe no sistema de arquivos (pertence a bluez)` não volta |
+| 2 | **A propriedade é do bluez** (o banco do pacman com UM dono por caminho) | `pacman -Qo /etc/bluetooth/input.conf /etc/bluetooth/main.conf` → owned by **bluez** (nunca elite-system); `pacman -Ql elite-system \| grep bluetooth` lista SÓ mestres em `/usr/local/share/elite/bluetooth/` |
+| 3 | **As chaves vestem sobre o arquivo vivo** (a cura vale no rig) | `grep -E '^(UserspaceHID\|ClassicBondedOnly\|IdleTimeout)' /etc/bluetooth/input.conf` com as três chaves da casa; `grep -E '^(FastConnectable\|AutoEnable\|ReconnectAttempts\|ReconnectIntervals)' /etc/bluetooth/main.conf` com as quatro (FastConnectable sob `[General]`, as outras sob `[Policy]`); o journal da dose carrega `v166: as chaves ... RE-VESTIRAM sobre o arquivo vivo do bluez` |
+| 4 | **O tumbler.rc veste sobre o vivo** (sem ficheiro sem dono) | com o tumbler instalado: `diff /usr/local/share/elite/tumbler/tumbler.rc /etc/xdg/tumbler/tumbler.rc` → idênticos + o `.bak-elite` ao lado; sem o tumbler: `/etc/xdg/tumbler/tumbler.rc` AUSENTE (nunca nascido sem dono) |
+| 5 | **O update do bluez re-veste** (o re-gatilho natural) | após um `-Syu` que renove o bluez: as chaves da casa seguem no `/etc/bluetooth/*` (o hook da transação re-vestiu) e as `.pacnew` do bluez ficam ao lado do conteúdo preservado |
+| 6 | **O bluetooth segue funcional** (o hotfix não quebra a cura v164/v165) | o HB200/8BitDo pareados reconectam SEM nova autorização (`Trusted: yes`); zero `Failed to suspend device, error -110` no journal |
+
 ### v165 — o clique que focaliza, o clipboard por evento, o bluetooth empacotado e o GRUB que nunca fica sem tema
 
 **Commits:** `c9699a3` (dock/mesas/daemon + autostart-mestre empacotado) ·
