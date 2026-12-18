@@ -16,6 +16,29 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v167 — a dose do dump complementar (o rádio, o VRR, a trava e a pauta)
+
+**Commits:** o commit único da dose (o modprobe do btusb + a regra das
+interfaces + a negação do blueman + a restituição do tumbler + a colheita do
+launcher de era + o VRR do dono + a trava da dose + a pauta + o XAUTHORITY +
+o hotplug + a simetria do GRUB + carimbo 167).
+
+**Juiz:** `dump-complementar-v166.txt` + o journal do boot novo (o roteiro
+de sempre: rádio, blueman, VRR, dose, seletor).
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **O rádio Bluetooth para de cair** | após o reboot da dose: ZERO `usb 1-5: USB disconnect` no `journalctl -b` (o ciclo de 6-23s do dump); `cat /sys/module/btusb/parameters/enable_autosuspend` → `N`; `bluetoothctl info ED:25:F0:0E:B7:A4` segue `Connected: yes` |
+| 2 | **O blueman sem o plugin X11** | ZERO `Failed to start plugin GameControllerWakelock` no journal da sessão; `gsettings get org.blueman.general plugin-list` contém `'!GameControllerWakelock'` |
+| 3 | **O tumbler restituído** | com o tumbler instalado: `/etc/xdg/tumbler/tumbler.rc` PRESENTE e idêntico ao mestre (`cmp` com `/usr/local/share/elite/tumbler/tumbler.rc`) e ZERO `tumbler: ... (No such file or directory)` no `pacman -Qkk tumbler` |
+| 4 | **O launcher de era colhido** | `pacman -Q fuzzel` → "error: package 'fuzzel' was not found"; `~/.cache/elite/fuzzel-flags` AUSENTE após o `craft-clean` |
+| 5 | **O VRR do dono sobrevive** | com `adaptive:enabled` no `~/.config/elite/displays.conf`: após relogin, `wlr-randr` mostra `Adaptive Sync: enabled` na saída marcada; após sair do modo de jogo, o VRR segue ligado |
+| 6 | **A trava da dose** | duas doses simultâneas (o botão da barra + o `elite-update` do terminal): a segunda NOMEIA a dose em curso (ou adia em silêncio na porta automática) e NENHUM `failed to get lock` do pacman aparece no `/var/log/elite-update.log` |
+| 7 | **A pauta (o seletor de lista)** | `craft-portal-chooser --help` nomeia `--pauta`; `craft-portal-chooser --dmenu` → `argumento desconhecido` (exit 2); W-p/elite-select abrem a janela e o segundo acionamento FECHA a viva (toggle) |
+| 8 | **O X11 pelo XAUTHORITY** | um cliente X11 via unit --user/D-Bus abre sem `Authorization required`; `systemctl --user show-environment` lista `XAUTHORITY` quando o compositor o veste |
+| 9 | **O hotplug pergunta** | plugar uma segunda tela DESLIGADA: o seletor de projeção aparece com o título `Projeção — <saída> chegou` |
+| 10 | **O GRUB simétrico** | no tema de emergência: `grep -E 'top|height' /usr/local/share/elite/grub-fallback/theme.txt` → `top = 30%` + `height = 40%` |
+
 ### v166 — o hotfix do conflito de ficheiros (o bluez é o dono do /etc/bluetooth)
 
 **Commits:** o commit único do hotfix (o pacote sai do `/etc` de terceiros +
