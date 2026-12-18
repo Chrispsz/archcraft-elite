@@ -1638,7 +1638,7 @@ file_has "build v167: o diretório de staging do modprobe.d NASCE antes do cp (o
 # o mkdir -p do staging vem ANTES do cp (a ordem é o juiz: a linha do mkdir
 # é a primeira menção ao diretório no build.sh — o Canal testing do 8994b7c
 # morreu no cp sem diretório)
-_l_mk="$(rg -n -F 'files/etc/modprobe.d \' "$BS" | head -1 | cut -d: -f1)"
+_l_mk="$(rg -n -F 'files/etc/modprobe.d' "$BS" | rg -v '00-elite-btusb|pkgdir' | head -1 | cut -d: -f1)"
 _l_cp="$(rg -n -F 'files/etc/modprobe.d/00-elite-btusb.conf' "$BS" | head -1 | cut -d: -f1)"
 if [ -n "$_l_mk" ] && [ -n "$_l_cp" ] && [ "$_l_mk" -lt "$_l_cp" ]; then
     t_ok "build v167: o mkdir -p do staging do modprobe.d ANTES do cp do btusb ($_l_mk < $_l_cp)"
