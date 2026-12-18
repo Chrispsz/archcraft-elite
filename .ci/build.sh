@@ -779,6 +779,7 @@ mkdir -p /tmp/elite-src/elite-system/files/etc/sysctl.d \
          /tmp/elite-src/elite-system/files/etc/modules-load.d \
          /tmp/elite-src/elite-system/files/etc/udev/rules.d \
          /tmp/elite-src/elite-system/files/etc/tmpfiles.d \
+         /tmp/elite-src/elite-system/files/etc/modprobe.d \
          /tmp/elite-src/elite-system/files/etc/systemd/system/scx_loader.service.d
 cp -p /work/elite/airootfs/etc/sysctl.d/99-elite-performance.conf \
       /tmp/elite-src/elite-system/files/etc/sysctl.d/99-elite-performance.conf

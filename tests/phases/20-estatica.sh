@@ -1634,6 +1634,18 @@ file_has "upgrade v166: o reconcile do main.conf POR SEÇÃO na dose (o bluetoot
 file_exists "btusb v167: o modprobe do rádio Bluetooth viaja no overlay" "$AIROOTFS/etc/modprobe.d/00-elite-btusb.conf"
 file_has "btusb v167: o autosuspend do btusb morre NA RAIZ (o parâmetro do módulo lido no probe)" "$AIROOTFS/etc/modprobe.d/00-elite-btusb.conf" 'options btusb enable_autosuspend=0'
 file_has "build v167: o 00-elite-btusb.conf é STAGED no pacote" "$BS" 'files/etc/modprobe.d/00-elite-btusb.conf'
+file_has "build v167: o diretório de staging do modprobe.d NASCE antes do cp (o Canal testing do 8994b7c morreu no cp sem diretório)" "$BS" 'files/etc/modprobe.d \'
+# o mkdir -p do staging vem ANTES do cp (a ordem é o juiz: a linha do mkdir
+# é a primeira menção ao diretório no build.sh — o Canal testing do 8994b7c
+# morreu no cp sem diretório)
+_l_mk="$(rg -n -F 'files/etc/modprobe.d \' "$BS" | head -1 | cut -d: -f1)"
+_l_cp="$(rg -n -F 'files/etc/modprobe.d/00-elite-btusb.conf' "$BS" | head -1 | cut -d: -f1)"
+if [ -n "$_l_mk" ] && [ -n "$_l_cp" ] && [ "$_l_mk" -lt "$_l_cp" ]; then
+    t_ok "build v167: o mkdir -p do staging do modprobe.d ANTES do cp do btusb ($_l_mk < $_l_cp)"
+else
+    t_fail "build v167: o mkdir -p do staging do modprobe.d ANTES do cp do btusb" "mkdir=$_l_mk cp=$_l_cp"
+fi
+unset _l_mk _l_cp
 file_has "build v167: o 00-elite-btusb.conf é INSTALADO com dono em /etc/modprobe.d" "$BS" '${pkgdir}/etc/modprobe.d/00-elite-btusb.conf'
 file_has "build v167: o uninstall do pacote leva o modprobe junto (nenhum fóssil no chão)" "$BS" '/etc/modprobe.d/00-elite-btusb.conf; do'
 file_has "udev v167: o cinto do autosuspend cobre as INTERFACES do rádio (o runtime-PM do btusb é do nó da interface)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ENV{DEVTYPE}=="usb_interface", ATTRS{bDeviceClass}=="e0"'
