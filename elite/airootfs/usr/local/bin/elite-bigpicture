@@ -1,0 +1,311 @@
+#!/usr/bin/env bash
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · elite-bigpicture (v168) — O MODO CONSOLE / STEAM BIG
+# PICTURE UNIVERSAL DA CASA
+# ═══════════════════════════════════════════════════════════════════════════
+# O pedido do dono (dump-v167-completo): o Modo Console universal — o Steam
+# Big Picture em TELA CHEIA LIMPA, em QUALQUER monitor, resolução, taxa,
+# GPU e usuário (a lei da casa: NADA de 1920x1080/144Hz/DP-2 hardcode — o
+# wlr-randr do OUTPUT da vez é a fonte; o gamescope aninhado de Bazzite/
+# ChimeraOS é a referência de arquitetura: -W/-H/-r do modo corrente, -e
+# para a integração Steam, e o fallback NATIVO `steam -gamepadui` no labwc
+# quando o gamescope não veste).
+#
+# AS DECISÕES DA FASE 1 (a pesquisa antes da linha):
+#   · GAMESCOPE ANINHADO dentro do labwc (a janela Wayland do gamescope em
+#     fullscreen pela windowRule) é o modo RÁPIDO da casa — a sessão de
+#     login dedicada (gamescope-session no SDDM, a porta de SteamOS/
+#     Bazzite/ChimeraOS) fica DOCUMENTADA como o próximo degrau: hoje o
+#     custo não compra nada que o aninhado não dê (a troca de sessão exige
+#     logout, o estado da bancada — dock, barra, FSM, downloads — não
+#     atravessa) e o aninhado preserva a sessão INTEIRA por baixo;
+#   · O HEALTH-CHECK DE 5s: o gamescope que morre nos primeiros 5 segundos
+#     (driver/wayland/modo ruim) desce para o native COM VOZ — o dono vê o
+#     aviso, o log nomeia a queda, o modo NUNCA fica preto e mudo;
+#   · A VIDA DO STEAM: a Steam que JÁ rodava antes do modo segue VIVA ao
+#     sair (o download da noite não morre); a que o modo subiu desce
+#     limpa (steam -shutdown) — o CLOSE_STEAM_ON_EXIT decide;
+#   · O INIBIDOR DE IDLE: o modo corre sob systemd-inhibit (idle:lock) —
+#     o FSM da casa (idle.rs) respeita o logind, o lockscreen NUNCA veste
+#     no meio do jogo de controle;
+#   · O PERFIL DE ENERGIA: se o modo de jogo da casa NÃO está vestido, o
+#     elite-power sobe `modo jogo` na entrada e `restore` no trap EXIT —
+#     a restauração vale até na saída abrupta (o trap cobre INT/TERM e o
+#     filho do modo morre junto).
+#
+# A INTERFACE PARA LANÇADORES EXTERNOS: `elite-bigpicture --source <nome>`
+# — o nome viaja no log; nenhum pkill cego, nenhum estado escondido.
+# ═══════════════════════════════════════════════════════════════════════════
+set -u
+
+FONTE="menu"
+case "${1:-}" in
+    --source)
+        [ -n "${2:-}" ] && FONTE="$2"
+        ;;
+    -h|--help|uso)
+        printf '%s\n' \
+            'uso: elite-bigpicture [--source <nome>]' \
+            '' \
+            '  O Modo Console da casa: o Steam Big Picture em tela cheia' \
+            '  (gamescope aninhado com fallback nativo). A conf mora no' \
+            '  ~/.config/elite/bigpicture.conf (o mestre documenta tudo em' \
+            '  /usr/local/share/elite/bigpicture/bigpicture.conf).' \
+            '' \
+            '  --source <nome>  quem chamou (menu · atalho · gamepad ·' \
+            '                   launcher) — viaja no log, nada mais muda'
+        exit 0
+        ;;
+esac
+
+# ── a casa de sempre ───────────────────────────────────────────────────────
+RUNDIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/elite"
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/elite"
+LOG="$LOG_DIR/bigpicture.log"
+mkdir -p "$RUNDIR" "$LOG_DIR" 2>/dev/null || true
+
+log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*" >>"$LOG" 2>/dev/null || true; }
+avisa() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a 'Elite · Modo Console' -r 7168 -t 4000 "$1" "$2" >/dev/null 2>&1 || true
+    fi
+}
+
+# ── a instância única (o flock do ${XDG_RUNTIME_DIR} — a mesma lei da dose) ─
+LOCK="$RUNDIR/bigpicture.lock"
+exec 9>"$LOCK" 2>/dev/null || { echo "elite-bigpicture: sem ${RUNDIR} (o tmpfs da sessão)" >&2; exit 1; }
+if command -v flock >/dev/null 2>&1 && ! flock -n 9; then
+    log "o modo JÁ está de pé (fonte: $FONTE pediu, o lock falou) — nada empilha"
+    avisa 'Modo Console já está aberto' 'O Modo Console já está em execução.'
+    exit 0
+fi
+
+# ── a conf: o mestre de fábrica + a casa do dono por cima ──────────────────
+conf_fonte() { # conf_fonte <arquivo> <chave> — ecoa o VALOR cru ou nada
+    [ -r "$1" ] || return 0
+    awk -F= -v k="$2" '
+        $1 == k {
+            v = $2
+            gsub(/^"/, "", v); gsub(/"$/, "", v)
+            print v
+            exit
+        }' "$1" 2>/dev/null || true
+}
+conf() { # conf <chave> <default>
+    _c="$(conf_fonte "$HOME/.config/elite/bigpicture.conf" "$1")"
+    [ -n "$_c" ] || _c="$(conf_fonte /usr/local/share/elite/bigpicture/bigpicture.conf "$1")"
+    [ -n "$_c" ] || _c="$2"
+    printf '%s' "$_c"
+    unset _c
+}
+BACKEND="$(conf BACKEND auto)"
+OUTPUT="$(conf OUTPUT auto)"
+RESOLUTION="$(conf RESOLUTION auto)"
+REFRESH="$(conf REFRESH auto)"
+VRR="$(conf VRR auto)"
+MANGOAPP="$(conf MANGOAPP 0)"
+CLOSE_STEAM_ON_EXIT="$(conf CLOSE_STEAM_ON_EXIT auto)"
+INHIBIT_IDLE="$(conf INHIBIT_IDLE 1)"
+
+case "$BACKEND" in auto|gamescope|native) ;; *) BACKEND="auto" ;; esac
+case "$CLOSE_STEAM_ON_EXIT" in auto|always|never) ;; *) CLOSE_STEAM_ON_EXIT="auto" ;; esac
+
+# ── a porta única da Steam ─────────────────────────────────────────────────
+if ! command -v steam >/dev/null 2>&1; then
+    log "a Steam está AUSENTE — o Modo Console precisa dela (a Loja instala)"
+    avisa 'Steam não instalada' 'O Modo Console precisa da Steam — instale pela Loja de aplicativos.'
+    exit 1
+fi
+
+# ── o monitor da vez (o wlr-randr é a fonte — ZERO hardcode) ───────────────
+# o parse: o bloco do output com Enabled: yes (ou o OUTPUT nomeado); dele o
+# modo "(current)" (o número ANTES do token Hz) e a linha Adaptive Sync —
+# o texto do wlr-randr é a gramática estável dele (não há --json)
+MON_NOME=""; MON_W=""; MON_H=""; MON_HZ=""; MON_VRR="0"
+if command -v wlr-randr >/dev/null 2>&1; then
+    wlr-randr 2>/dev/null | awk -v quer="$OUTPUT" '
+        /^[^ \t]/ {
+            if (ativo && (quer == "auto" || nome == quer)) { achou = nome; pronto = 1 }
+            if (pronto) next
+            nome = $1; ativo = 0; vrr = 0; w = 0; h = 0; hz = 0
+            next
+        }
+        pronto { next }
+        $1 == "Enabled:" && $2 == "yes" { ativo = 1 }
+        $1 ~ /^[0-9]+x[0-9]+$/ && /\(current\)/ {
+            split($1, wh, "x"); w = wh[1]; h = wh[2]
+            for (i = 1; i <= NF; i++) if ($i == "Hz") hz = $(i - 1)
+        }
+        $1 == "Adaptive" && $2 == "Sync:" && $3 == "enabled" { vrr = 1 }
+        END {
+            if (!pronto && ativo && (quer == "auto" || nome == quer)) achou = nome
+            if (achou != "") print achou, w, h, int(hz + 0.5), vrr
+        }
+    ' >"$RUNDIR/.bigpicture.mon" 2>/dev/null || true
+    read -r MON_NOME MON_W MON_H MON_HZ MON_VRR <"$RUNDIR/.bigpicture.mon" 2>/dev/null || true
+    rm -f "$RUNDIR/.bigpicture.mon" 2>/dev/null || true
+fi
+
+# a resolução/refresh da conf vencem o modo corrente (a TV da sala do dono)
+if [ "$RESOLUTION" != "auto" ]; then
+    case "$RESOLUTION" in
+        [0-9]*x[0-9]*) MON_W="${RESOLUTION%x*}"; MON_H="${RESOLUTION#*x}" ;;
+    esac
+fi
+if [ "$REFRESH" != "auto" ]; then
+    case "$REFRESH" in
+        ''|*[!0-9]*) : ;;
+        *) MON_HZ="$REFRESH" ;;
+    esac
+fi
+# o VRR da vez: on/off mandam; o auto segue o estado REAL do output
+case "$VRR" in
+    on)  VRR_VESTE="1" ;;
+    off) VRR_VESTE="0" ;;
+    *)   VRR_VESTE="$MON_VRR" ;;
+esac
+# o juízo numérico (o gamescope -W/-H/-r é inteiro — lixo nenhum passa)
+[ -n "$MON_W" ] || MON_W="0"
+[ -n "$MON_H" ] || MON_H="0"
+[ -n "$MON_HZ" ] || MON_HZ="0"
+case "$MON_W" in ''|*[!0-9]*) MON_W="0" ;; esac
+case "$MON_H" in ''|*[!0-9]*) MON_H="0" ;; esac
+case "$MON_HZ" in ''|*[!0-9]*) MON_HZ="0" ;; esac
+
+# ── a vida da Steam ANTES (a decisão do CLOSE_STEAM_ON_EXIT é dela) ────────
+if pgrep -x steam >/dev/null 2>&1; then
+    STEAM_WAS_RUNNING=1
+else
+    STEAM_WAS_RUNNING=0
+fi
+
+log "modo Console subindo (fonte: $FONTE · backend: $BACKEND · monitor: ${MON_NOME:-desconhecido} ${MON_W}x${MON_H}@${MON_HZ}Hz · VRR: $VRR_VESTE · steam_prévia: $STEAM_WAS_RUNNING)"
+
+# ── o perfil de energia da casa (só quando o jogo NÃO vestiu o dele) ───────
+POWER_VESTIU="0"
+if command -v elite-power >/dev/null 2>&1 && [ ! -f /run/elite/game-state.json ]; then
+    if pkexec /usr/local/bin/elite-power modo jogo >/dev/null 2>&1; then
+        POWER_VESTIU="1"
+        log "o perfil de jogo da casa vestiu (elite-power modo jogo — o restore desce no trap)"
+    fi
+fi
+
+# ── o filho do modo (o PID que o trap colhe na saída abrupta) ──────────────
+MODO_PID=""
+
+# ── a saída limpa (o trap cobre o EXIT, o INT e o TERM: o filho do modo    ──
+#    morre junto, o perfil volta e a decisão da Steam veste)
+sai() {
+    trap - EXIT INT TERM
+    if [ -n "$MODO_PID" ] && kill -0 "$MODO_PID" 2>/dev/null; then
+        kill -TERM "$MODO_PID" 2>/dev/null || true
+    fi
+    if [ "$POWER_VESTIU" = 1 ]; then
+        pkexec /usr/local/bin/elite-power restore >/dev/null 2>&1 || true
+        log "o perfil de energia RESTAUROU (elite-power restore)"
+    fi
+    case "$CLOSE_STEAM_ON_EXIT" in
+        always)
+            steam -shutdown >/dev/null 2>&1 || true
+            log "a Steam desceu (CLOSE_STEAM_ON_EXIT=always)"
+            ;;
+        never)
+            log "a Steam segue viva (CLOSE_STEAM_ON_EXIT=never)"
+            ;;
+        *)
+            if [ "$STEAM_WAS_RUNNING" = 0 ]; then
+                steam -shutdown >/dev/null 2>&1 || true
+                log "a Steam que o modo subiu desceu limpa (a que existia antes seguiria viva)"
+            else
+                log "a Steam prévia segue VIVA (o download da noite agradece)"
+            fi
+            ;;
+    esac
+    log "modo Console encerrado (fonte: $FONTE)"
+}
+trap sai EXIT INT TERM
+
+# ── o comando Steam (a gramática gamepadui de Bazzite/ChimeraOS) ───────────
+STEAM_ARGS=(-gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent)
+
+# ── o INIBIDOR DE IDLE (o FSM da casa respeita o logind: o modo é um      ──
+#    inibidor idle:lock enquanto vive — o lockscreen/suspensão cala)
+roda_modo() { # roda_modo <argv...> — o systemd-inhibit veste quando a casa pede
+    if [ "$INHIBIT_IDLE" = 1 ] && command -v systemd-inhibit >/dev/null 2>&1; then
+        systemd-inhibit --what=idle:lock \
+            --who="Elite · Modo Console" \
+            --why="Modo Console ativo (o jogo de controle segura a sessão)" \
+            --mode=block "$@"
+    else
+        "$@"
+    fi
+}
+
+# ── o BACKEND: gamescope aninhado → fallback nativo ────────────────────────
+# o juízo conservador do driver: a NVIDIA proprietária SEM modeset não fala
+# GBM (o gamescope aninhado morre na hora) — o native veste direto
+if [ "$BACKEND" != "native" ] && [ -d /sys/module/nvidia_drm ]; then
+    _nv_ms="$(cat /sys/module/nvidia_drm/parameters/modeset 2>/dev/null || true)"
+    case "$_nv_ms" in
+        Y|y|1) : ;;
+        *)
+            log "o gamescope fica de fora: NVIDIA proprietária sem modeset (ligue nvidia_drm.modeset=1 para o aninhado)"
+            BACKEND="native"
+            ;;
+    esac
+    unset _nv_ms
+fi
+
+GAMESCOPE_OK="0"
+if [ "$BACKEND" != "native" ] && command -v gamescope >/dev/null 2>&1 \
+   && [ "$MON_W" -gt 0 ] && [ "$MON_H" -gt 0 ] && [ "$MON_HZ" -gt 0 ]; then
+    # -W/-H/-r: o tamanho/refresh do OUTPUT de sempre; -w/-h: o interno do
+    # jogo nasce do MESMO alvo (o Big Picture sem escala mentirosa); -e: a
+    # integração Steam do gamescope (a mesma porta de Bazzite)
+    GAMESCOPE_ARGS=(-W "$MON_W" -H "$MON_H" -w "$MON_W" -h "$MON_H" -r "$MON_HZ" -e)
+    # o VRR do gamescope: só quando o dono pediu on OU o output já vestia
+    if [ "$VRR_VESTE" = 1 ]; then
+        GAMESCOPE_ARGS+=(--adaptive-sync)
+    fi
+    # o overlay do mangoapp: a conf decide (o padrão da casa é LIMPO)
+    if [ "$MANGOAPP" = 1 ] && command -v mangoapp >/dev/null 2>&1; then
+        GAMESCOPE_ARGS+=(--mangoapp)
+    fi
+    GAMESCOPE_ARGS+=(-- steam "${STEAM_ARGS[@]}")
+    log "o gamescope veste: gamescope ${GAMESCOPE_ARGS[*]}"
+    roda_modo gamescope "${GAMESCOPE_ARGS[@]}" &
+    MODO_PID=$!
+    # o HEALTH-CHECK: 50 olhares de 0.1s — o gamescope que morrer na janela
+    # dos 5 primeiros segundos (driver/wayland/modo ruim) desce para o
+    # native COM VOZ (o modo nunca fica preto e mudo); quem passa dos 5s é
+    # o voo de verdade: o wait entrega o resto da vida
+    _gs_saudavel="1"
+    _gs_i=0
+    while [ "$_gs_i" -lt 50 ]; do
+        if ! kill -0 "$MODO_PID" 2>/dev/null; then
+            _gs_saudavel="0"
+            break
+        fi
+        sleep 0.1
+        _gs_i=$((_gs_i + 1))
+    done
+    wait "$MODO_PID" 2>/dev/null || true
+    if [ "$_gs_saudavel" = 1 ]; then
+        GAMESCOPE_OK="1"
+        log "o gamescope voou e voltou (saída limpa)"
+    else
+        log "o gamescope CAIU nos primeiros 5s — o native veste no MESMO gesto (a voz do gamescope mora no stderr do terminal que o chamou)"
+        avisa 'Modo Console: gamescope caiu' 'O compositor de jogos não subiu neste driver — abrindo o Big Picture nativo.'
+    fi
+    MODO_PID=""
+    unset _gs_saudavel _gs_i
+fi
+if [ "$GAMESCOPE_OK" = 0 ]; then
+    # O NATIVO: o gamepadui na janela do labwc (a windowRule do rc.xml veste
+    # o fullscreen do gamescope; o gamepadui nativo é fullscreen por si — o
+    # W-f completa quando o driver de video pede)
+    log "o native veste: steam ${STEAM_ARGS[*]}"
+    roda_modo steam "${STEAM_ARGS[@]}" &
+    MODO_PID=$!
+    wait "$MODO_PID" 2>/dev/null || true
+fi

@@ -316,15 +316,22 @@
   background-position: center bottom;
   background-repeat: no-repeat;
 }
-/* v164 — A BOLINHA DE OUTRA MESA MORREU (a evidência do
- * dump-profundo-v163 §3: a meia-luz .outra-mesa de era contava a
- * história da janela que mora NOUTRA mesa com uma régua que mentia —
- * a janela minimizada na mesa corrente apagava, a movida seguia acesa
- * e o clique puxava o compositor DE VOLTA). A régua da v164 é a TABELA
- * AUTORITATIVA do daemon: a bolinha CHEIA (.running acima) é a ÚNICA
- * e acende SÓ com janela na mesa corrente (win.desk == active_desk) —
- * o app que só vive em outra mesa fica com o pin LIMPO e o clique
- * lança nova instância na mesa atual (zero indicadores de outras mesas). */
+/* v168 — A MEIA-LUZ VOLTA PELA VERDADE DO PROTOCOLO (a evidência do
+ * dump-v167-completo §dock: "falta isolamento de programas por área" —
+ * a v165 acendia a CHEIA para o app que vive SÓ em outra mesa). A régua
+ * agora é a PRESENÇA do wlr-foreign-toplevel (on_current_workspace):
+ * .running = janela no viewport; .outra-mesa = janela aberta que o
+ * compositor viu FORA da mesa corrente — a meia-luz isola a VISTA sem
+ * filtrar o clique (o esquerdo foca a janela de qualquer mesa e o
+ * daemon cruza o viewport no mesmo gesto; o erro da v164 era a régua
+ * da TAG que mentia — a presença é o protocolo quem fala). */
+#dockbox button.outra-mesa {
+  background-image: linear-gradient(@elite-surface-strong, @elite-surface-strong);
+  background-size: 6px 3px;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+}
 #dockbox separator {
   min-width: 1px;
   margin: 8px 7px;

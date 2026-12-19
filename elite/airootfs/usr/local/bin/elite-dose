@@ -668,6 +668,31 @@ adota_ancoras() {
             ulog "adoção: $a não resolveu agora — a dose principal segue de pé (best-effort, nunca bloqueia)"
         fi
     done
+
+    # v168 — O PAR 32-BIT DO GAMING (a evidência do dump-v167-completo:
+    # o rig com Steam vivo seguia SEM o lib32-gamemode — os jogos
+    # 32-bit/Proton não pedem o gamemode sem o hook i686 e o boost
+    # nunca veste neles; o lib32-mangohud idem para o overlay). O par
+    # NÃO entra na ADOCAO de cima: um alvo ausente mata o pacman -S
+    # INTEIRO (a lição game-devices-udev da v165) e o multilib é
+    # OPT-IN do rig — o lote segue PRÓPRIO, best-effort, cercado pelo
+    # gate do repo multilib CONFIGURADO + o Steam presente (o rig sem
+    # 32-bit não paga o erro de alvo ausente em toda dose).
+    if grep -Eq '^\[multilib\]' /etc/pacman.conf 2>/dev/null \
+       && pacman -Q steam >/dev/null 2>&1; then
+        for a in lib32-gamemode lib32-mangohud; do
+            if pacman -Q "$a" >/dev/null 2>&1; then
+                ulog "adoção v168: $a já presente — nada a fazer"
+                continue
+            fi
+            if run_root pacman -S --needed --noconfirm --asexplicit "$a" >>"$ULOG" 2>&1; then
+                ulog "adoção v168: $a presente (o hook 32-bit do gaming — o Steam do rig pediu)"
+            else
+                ulog "adoção v168: $a não resolveu agora (repo sem o pacote? best-effort — nunca bloqueia)"
+            fi
+        done
+        unset a
+    fi
     return 0
 }
 

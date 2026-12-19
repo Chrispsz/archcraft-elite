@@ -9,7 +9,7 @@ echo "  ── FASE 1 · ESTRUTURA — o workspace crates/ e a casa ──"
 for crate in elite-core elite-daemon craft-dock-rs craft-bar-rs craft-dump-rs craft-tools; do
     file_exists "workspace: crates/$crate mora na casa" "crates/$crate/Cargo.toml"
 done
-file_has "workspace E194→v153: os 7 membros no Cargo.toml (2.0: as ferramentas nativas — o craft-prefs SAIU na E194 T8; F33: o craft-portal-chooser entra)" "crates/Cargo.toml" 'members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools", "craft-portal-chooser"]'
+file_has "workspace E194→v168: os 8 membros no Cargo.toml (2.0: as ferramentas nativas — o craft-prefs SAIU na E194 T8; F33: o craft-portal-chooser entra; v168: o gatilho do Modo Console entra)" "crates/Cargo.toml" 'members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools", "craft-portal-chooser", "elite-gamepad-trigger"]'
 file_exists "elite-core: os contratos tipados + IPC + persistência" "crates/elite-core/src/lib.rs"
 file_exists "elite-core: o protocolo do bus.sock" "crates/elite-core/src/ipc.rs"
 file_exists "elite-core: a persistência atômica" "crates/elite-core/src/persist.rs"
@@ -56,7 +56,7 @@ file_exists "units F29: o enable GLOBAL pelo default.target.wants da /usr/lib (t
 # ── F34 (1.0-154) · O SELETOR UNIVERSAL — os moradores novos da frente ────
 file_exists "estrutura F34: o wrapper elite-select mora no overlay do pacote" "elite/airootfs/usr/local/bin/elite-select"
 file_exists "estrutura F34: o juiz da regra #2 mora na lib da porteira" "tests/lib/launcher-morto.sh"
-file_has "estrutura v167: o carimbo da dose veste o seletor universal (1.0.167)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.167"'
+file_has "estrutura v168: o carimbo da dose veste o seletor universal (1.0.168)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.168"'
 file_has "estrutura v164: a release note da frente existe e nomeia a v164" "docs/releases/1.0-164.md" 'v164'
 file_has "estrutura v164: o CHANGES fala a dose 1.0-164" "docs/CHANGES.md" '1.0-164 (v164'
 file_has "estrutura F34: a release note da frente existe e nomeia a Frente 34" "docs/releases/1.0-154.md" 'Frente 34'
@@ -77,7 +77,7 @@ file_has "estrutura v162: a release note da frente existe e nomeia a v162" "docs
 file_has "estrutura v162: o CHANGES fala a dose 1.0-162" "docs/CHANGES.md" '1.0-162 (v162'
 file_has "estrutura v163: a release note da frente existe e nomeia a v163" "docs/releases/1.0-163.md" 'v163'
 file_has "estrutura v163: o CHANGES fala a dose 1.0-163" "docs/CHANGES.md" '1.0-163 (v163'
-file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar + o seletor do portal da F33)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser; do'
+file_has "mold: a família rust OBRIGATÓRIA no install (daemon/dock/bar + o seletor do portal da F33 + o gatilho do Modo Console da v168)" ".ci/build.sh" 'for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser elite-gamepad-trigger; do'
 file_has "mold: a telemetria v2 compila (craft-dump-rs)" ".ci/build.sh" '-p craft-dump-rs'
 file_has "mold: as ferramentas nativas compilam (craft-tools)" ".ci/build.sh" '-p craft-tools'
 # 1.0-107.2 — O ELO CRAFT-DOCTOR (o diagnóstico em 1 comando: o MESMO

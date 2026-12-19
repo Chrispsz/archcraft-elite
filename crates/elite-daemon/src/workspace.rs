@@ -372,7 +372,7 @@ pub fn aprende(janela: u32) {
 /// v162 — o protocolo de mesas está BINDADO? (ext ou zext — o
 /// state.active do compositor é a autoridade da mesa corrente; o
 /// aprendizado de era nunca mais arrasta a corrente com ele no ar).
-fn protocolo_vivo() -> bool {
+pub fn protocolo_vivo() -> bool {
     !PROTOCOLO_BINDADO
         .lock()
         .unwrap_or_else(|e| e.into_inner())

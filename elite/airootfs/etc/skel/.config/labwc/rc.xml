@@ -409,6 +409,16 @@
     <keybind key="W-S-d">
       <action name="Execute" command="craft-dock toggle" />
     </keybind>
+    <!-- v168 — O MODO CONSOLE (a evidência do dump-v167-completo: o dono
+         pede o Steam Big Picture universal — o W-g é a tecla do jogo;
+         o elite-bigpicture detecta o monitor (wlr-randr), veste o
+         gamescope aninhado com fallback nativo e devolve a sessão
+         limpa; o gesto do CONTROLE (Home ou Select+Start por 2s) é o
+         gatilho do residente elite-gamepad-trigger). A tecla seguia
+         LIVRE desde a morte dos aliases de era — um destino, um atalho. -->
+    <keybind key="W-g">
+      <action name="Execute" command="elite-bigpicture --source atalho" />
+    </keybind>
     <!-- F33 (1.0-153) — O C-A-space MORRE COM O LAUNCHER DE ERA (o enterro
          completo: o binário sai do packages.add, o skel perde o
          config do launcher e a porta de digitação de era não tem herdeiro de
@@ -1034,6 +1044,11 @@
              dose — o craft-dump diagnostica a geometria REAL da janela
              XWayland (a âncora, o tamanho e o estado) na perícia. -->
     <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <!-- v168 — O GAMESCOPE ANINHADO DO MODO CONSOLE nasce em TELA CHEIA
+         limpa (a janela Wayland dele veste o fullscreen no map — zero
+         moldura, zero taskbar; o fallback nativo é o gamepadui da
+         própria Steam, fullscreen por si) -->
+    <windowRule identifier="gamescope" skipTaskbar="yes"><action name="ToggleFullscreen" /></windowRule>
     <!-- v161 — O *.exe VOLTA A SER JANELA DE VERDADE (a evidência do
          dump-profundo-v160: a regra genérica identifier="*.exe" com
          ToggleFullscreen + ignoreConfigureRequest capturava o

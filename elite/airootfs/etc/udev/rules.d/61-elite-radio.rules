@@ -16,4 +16,11 @@
 #
 # O rig SEM rádio wireless (desktop cabeado): o puxão simplesmente não
 # dispara — o iwd fica sob demanda (a Loja/iwgtk pedem pelo D-Bus).
-ACTION=="add", SUBSYSTEM=="net", DEVTYPE=="wlan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="iwd.service"
+# v168 — A CHAVE É ENV{} (a evidência do dump-v167-completo: o journal
+# de todo boot carrega 'Invalid key 'DEVTYPE'' e o systemd-udevd IGNORA
+# a regra INTEIRA — o puxão do iwd pela interface wlan nunca vestia e o
+# rádio acordava por outra porta; DEVTYPE é uma PROPRIEDADE do udev
+# database, não uma chave de casamento — a gramática correta é
+# ENV{DEVTYPE}, como o 91-elite-wake-guard e o 60-elite-iosched de
+# sempre já vestiam).
+ACTION=="add", SUBSYSTEM=="net", ENV{DEVTYPE}=="wlan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="iwd.service"

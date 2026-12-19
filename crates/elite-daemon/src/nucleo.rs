@@ -167,7 +167,31 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     continue;
                 }
                 let ok = match req {
-                    BusReq::Activate { id } => crate::wayland::ativa(id),
+                    // v168 — O CLIQUE QUE CRUZA A MESA (a evidência do
+                    // dump-v167-completo: o Activate de janela que mora em
+                    // OUTRA mesa contava com o labwc mover o viewport — e
+                    // quando a versão/composição não move, o clique da dock
+                    // "não faz nada" na cara do dono). O pedido explícito ao
+                    // ext_workspace_manager veste NO MESMO gesto, cercado
+                    // DUAS vezes: a PRESENÇA do protocolo (o
+                    // output_enter/leave só pede a troca para a janela que o
+                    // compositor VIU fora do viewport) e a TAG autoritativa
+                    // (a tabela nasce do nascimento, do foco, do cinto
+                    // janela-desk e do state.active); idempotente quando o
+                    // compositor já trocou (define da mesma mesa é no-op).
+                    BusReq::Activate { id } => {
+                        let ok = crate::wayland::ativa(id);
+                        if ok && crate::workspace::presenca(id) == Some(false) {
+                            if let Some(destino) = crate::workspace::mesa_da_janela(id) {
+                                if destino != crate::workspace::atual()
+                                    && crate::workspace::protocolo_vivo()
+                                {
+                                    crate::wayland::pede_mesa(destino);
+                                }
+                            }
+                        }
+                        ok
+                    }
                     BusReq::Minimize { id } => crate::wayland::minimiza(id),
                     BusReq::Close { id } => crate::wayland::fecha(id),
                     BusReq::Snapshot => {

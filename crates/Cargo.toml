@@ -42,7 +42,10 @@ resolver = "2"
 # 2.0 — a FUNDAÇÃO entra na família: elite-core (os contratos tipados,
 # o bus.sock e a folha mestra) e craft-dump-rs (a telemetria v2).
 # F33 — o seletor do portal entra na família (a morte do fuzzel).
-members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools", "craft-portal-chooser"]
+# v168 — O GATILHO DO MODO CONSOLE entra na família (o gesto de 2s do
+# controle: evdev O_NONBLOCK sem EVIOCGRAB, hotplug por inotify, um
+# epoll só — o residente do elite-daemon).
+members = ["elite-core", "elite-daemon", "craft-dock-rs", "craft-bar-rs", "craft-dump-rs", "craft-tools", "craft-portal-chooser", "elite-gamepad-trigger"]
 
 [profile.release]
 lto = "fat"

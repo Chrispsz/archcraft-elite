@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "craft-bar-rs"
-version = "1.0.167"
+version = "1.0.168"
 dependencies = [
  "craft-tools",
  "elite-core",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "craft-dock-rs"
-version = "1.0.167"
+version = "1.0.168"
 dependencies = [
  "craft-tools",
  "elite-core",
@@ -311,7 +311,7 @@ dependencies = [
 
 [[package]]
 name = "craft-portal-chooser"
-version = "1.0.167"
+version = "1.0.168"
 dependencies = [
  "craft-tools",
  "elite-core",
@@ -390,6 +390,13 @@ dependencies = [
  "wayland-protocols-wlr",
  "wayland-scanner",
  "zbus",
+]
+
+[[package]]
+name = "elite-gamepad-trigger"
+version = "1.0.168"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

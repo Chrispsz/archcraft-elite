@@ -140,6 +140,12 @@
     <item label="Atualizar">
       <action name="Execute" command="foot -T &quot;Atualizar o sistema&quot; -e craft-update" />
     </item>
+    <!-- v168 — O MODO CONSOLE (o Steam Big Picture universal da casa: o
+         gamescope aninhado com fallback nativo — a porta do dono para a
+         sala; o mesmo W-g e o gesto do controle) -->
+    <item label="Modo Console">
+      <action name="Execute" command="elite-bigpicture --source menu" />
+    </item>
     <item label="Limpeza">
       <action name="Execute" command="foot -T &quot;Limpar o sistema&quot; -e craft-clean" />
     </item>

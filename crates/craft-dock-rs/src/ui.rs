@@ -255,8 +255,10 @@ enum Msg {
     /// idle e o conjunto visível RE-MONTADO pelo diff-guard (v160 ·
     /// paridade com o Alt+Tab: o botão do app vivo mora na MESA dele —
     /// a troca de mesa muda o conjunto visível e o diff-guard é a dieta:
-    /// remonta SÓ o que entrou/saiu de vista).
-    Mesa(u32),
+    /// remonta SÓ o que entrou/saiu de vista). v168 — o TOTAL viaja
+    /// junto (WorkspaceInfo.count: o rolamento da pílula conta as mesas
+    /// que existem de verdade, não um chute).
+    Mesa(u32, u32),
     /// 1.0-110 T1 — OS SINAIS PELO CANO (self-pipe: o handler cru
     /// async-signal-safe escreve 1 byte; a leitora dedicada entrega o
     /// veredito do atomic POR MENSAGEM na ponte — W-S-d toggle · SIGUSR2
@@ -334,6 +336,9 @@ struct State {
     /// para o app vivo SÓ em outra mesa e o clique ATIVA a janela DELE
     /// trocando o viewport no labwc).
     mesa: u32,
+    /// v168 — O TOTAL DE MESAS (o WorkspaceInfo.count do bus: o total
+    /// real da sessão — a régua do rolamento da pílula)
+    mesas_total: u32,
     last_act: HashMap<String, u64>,
     launching: HashMap<String, Instant>,
     /// E195 T4 — o GUARD QUE FALA UMA VEZ POR VOO (a diretriz: o
@@ -674,6 +679,7 @@ fn build(app: &gtk::Application) {
         // 1.0-100 — a mesa inicial é a 1 (o labwc nasce na primeira;
         // o primeiro Workspace do bus corrige na hora)
         mesa: 1,
+        mesas_total: 1,
         last_act: HashMap::new(),
         launching: HashMap::new(),
         // E195 T4 — o GUARD FALA UMA VEZ POR VOO (a prova do dock.log:
@@ -697,7 +703,41 @@ fn build(app: &gtk::Application) {
         deny_falou: HashSet::new(),
     }));
     // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
-    registra_estado(&st);
+
+    // v168 — O ROLAMENTO DA MESA NO FUNDO DA PÍLULA (a evidência do
+    // dump-v167-completo §dock: "acionar/trocar áreas de trabalho pela
+    // dock não faz absolutamente nada" — literal: NENHUMA superfície
+    // da casa pedia DeskSet/DeskStep, o verbo vivia só no CLI). O
+    // scroll NO FUNDO da pílula (os vãos entre os ícones e o respiro
+    // das bordas — o ícone tem o SEU anel de janelas com Stop próprio)
+    // pede o DeskStep do daemon: o ext_workspace_manager_v1 veste a
+    // troca REAL, a direção é a MESMA do scroll do desktop no rc.xml
+    // (para cima = mesa anterior, para baixo = próxima) e o Workspace
+    // do bus re-veste as bolinhas no mesmo instante. Sem fio do daemon
+    // o gesto cala (o juiz do tl_alive de sempre).
+    {
+        let st_mesa = st.clone();
+        let roda_mesa = gtk::EventControllerScroll::new(
+            gtk::EventControllerScrollFlags::VERTICAL,
+        );
+        roda_mesa.connect_scroll(move |_r, _dx, dy| {
+            if dy.abs() < 0.5 || !st_mesa.borrow().tl_alive {
+                return glib::Propagation::Stop;
+            }
+            let (atual, total) = {
+                let s = st_mesa.borrow();
+                (s.mesa, s.mesas_total)
+            };
+            let dir = if dy < 0.0 { "left" } else { "right" };
+            if pede_verbo(&st_mesa, elite_core::BusReq::DeskStep { dir: dir.to_string() }) {
+                log(&format!(
+                    "scroll da pílula: mesa {dir} (atual {atual} de {total}) — o DeskStep no fio persistente"
+                ));
+            }
+            glib::Propagation::Stop
+        });
+        pill.add_controller(roda_mesa);
+    }
 
     // 1.0-109 §2.1 — O CLIQUE FORA QUE NÃO É ENGOLIDO: o press em
     // QUALQUER filho da dock fecha o menu ANTES do ícone agir — o
@@ -816,7 +856,7 @@ fn bg_reader(sock_path: PathBuf) {
                     // rc.xml publica Workspace — a dock re-julga a MESA
                     // CORRENTE no idle seguinte (classes, nunca remontagem)
                     elite_core::BusMsg::Workspace(w) => {
-                        entrega(Msg::Mesa(w.current));
+                        entrega(Msg::Mesa(w.current, w.count));
                     }
                     // F20 — O GERENCIADOR CENTRAL DE OVERLAYS NO FIO:
                     // outra superfície abriu overlay prioritário (menu de
@@ -973,7 +1013,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 ));
             }
         }
-        Msg::Mesa(n) => {
+        Msg::Mesa(n, total) => {
             // 1.0-100 — A MESA NOVA (sync do rc.xml): as CLASSES re-vestem
             // na hora e o conjunto visível re-monta pelo diff-guard (v160 ·
             // paridade com o Alt+Tab do labwc: o botão do app vivo mora na
@@ -984,6 +1024,7 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 let novo = n.max(1);
                 let mudou = s.mesa != novo;
                 s.mesa = novo;
+                s.mesas_total = total.max(1);
                 mudou
             };
             update_indicators(&st.borrow());
@@ -2288,8 +2329,12 @@ fn wire_clicks(st: &Rc<RefCell<State>>, btn: &gtk::Button, act: Act, eh_pin: boo
             gtk::EventControllerScrollFlags::VERTICAL,
         );
         roda.connect_scroll(move |_r, _dx, dy| {
-            on_scroll_app(&st, &act, dy);
-            glib::Propagation::Proceed
+            // v168 — O STOP DO ÍCONE (o scroll do botão é do ANEL do
+            // app: consumido ou não, ele NÃO vaza para o fundo da
+            // pílula — o rolamento de mesa nunca nasce em cima do
+            // ícone, os dois gestos não se misturam)
+            let _ = on_scroll_app(&st, &act, dy);
+            glib::Propagation::Stop
         });
         btn.add_controller(roda);
     }
@@ -2927,20 +2972,22 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
 /// janelas idem — o clique esquerdo é quem lança). A memória é a MESMA
 /// do clique (last_act): rolar e clicar seguem no MESMO anel, sem
 /// saltos de memória.
-fn on_scroll_app(st: &Rc<RefCell<State>>, act: &Act, dy: f64) {
+fn on_scroll_app(st: &Rc<RefCell<State>>, act: &Act, dy: f64) -> bool {
     // o eco fracionário do trackpad morre no LIMIAR de sempre (a barra
     // usa o mesmo juízo — dy_de_gesto não existe na dock, o limiar é
-    // literal e documentado)
+    // literal e documentado). v168 — O RETORNO CONTA O GESTO (true =
+    // o anel vestiu): o botão para a propagação no Stop de sempre — o
+    // rolamento da MESA é do FUNDO da pílula, nunca do ícone
     if dy.abs() < 0.5 {
-        return;
+        return false;
     }
     let key = act_key(act);
     let wids = windows_of_state(&st.borrow(), act, false);
     if wids.len() < 2 {
-        return; // menos de duas janelas: o scroll não tem com quem alternar
+        return false; // menos de duas janelas: o scroll não tem com quem alternar
     }
     if !st.borrow().tl_alive {
-        return; // sem fio do daemon o Activate não viaja — o gesto cala
+        return false; // sem fio do daemon o Activate não viaja — o gesto cala
     }
     let cima = dy < 0.0;
     let nxt = {
@@ -2960,8 +3007,10 @@ fn on_scroll_app(st: &Rc<RefCell<State>>, act: &Act, dy: f64) {
                 wids.len(),
                 if cima { "próxima" } else { "anterior" }
             ));
+            return true;
         }
     }
+    false
 }
 
 /// O DIREITO ANTIGO — NOVA SESSÃO (v2.10.10, agora o item "Nova
@@ -3384,34 +3433,65 @@ fn update_indicators(s: &State) {
         }
         return;
     }
-    // v165 — O INDICADOR É DO APP ABERTO (a evidência do
-    // dump-unificado-v164 §2: a régua estrita `win.desk == active_desk`
-    // de v164 apagava a bolinha de app vivo só porque a janela mora em
-    // OUTRA mesa — a mesma régua que escondia a janela do clique). A
-    // bolinha CHEIA .running acende quando o app tem janela ABERTA,
-    // de qualquer mesa (o clique esquerdo foca/alterna entre elas —
-    // o indicador e o verbo falam a MESMA língua); a meia-luz
-    // .outra-mesa de era segue MORTA (a classe só é REMOVIDA — o rig
-    // com pele custom segue sem resíduo)
+    // v168 — O ISOLAMENTO PELA VERDADE DO PROTOCOLO (a evidência do
+    // dump-v167-completo §dock: "falta isolamento de programas por
+    // área" — a régua v165 acendia a bolinha cheia para o app que só
+    // vive em OUTRA mesa, a pílula contava a história de UM mundo
+    // plano). A régua nova é a PRESENÇA do wlr-foreign-toplevel
+    // (on_current_workspace — o compositor fala, a heurística da tag
+    // desk só entra quando o protocolo calou): bolinha CHEIA (.running)
+    // = janela NO viewport; MEIA-LUZ (.outra-mesa) = janela aberta mas
+    // o protocolo viu TODAS fora da mesa corrente. O CLIQUE não filtra
+    // NADA (a lição v165 segue de pé: o esquerdo foca a janela de
+    // qualquer mesa e o daemon cruza o viewport no MESMO gesto — o
+    // indicador isola a VISTA, nunca o verbo; a TAG desk NÃO entra na
+    // régua (a lição v164: a tag mente — quando o protocolo ainda não
+    // falou da janela nova, a meia-luz espera o done seguinte)
     for row in s.pins.iter().chain(s.dyns.values()) {
-        let on = !windows_of_state(s, &row.act, false).is_empty();
-        if on {
+        let janelas = windows_of_state(s, &row.act, false);
+        if janelas.is_empty() {
+            row.button.remove_css_class("running");
+            row.button.remove_css_class("outra-mesa");
+            continue;
+        }
+        let na_mesa = janelas.iter().any(|id| {
+            s.snap
+                .windows
+                .get(id)
+                .and_then(|w| w.on_current_workspace)
+                .unwrap_or(false)
+        });
+        if na_mesa {
             row.button.add_css_class("running");
+            row.button.remove_css_class("outra-mesa");
         } else {
             row.button.remove_css_class("running");
+            row.button.add_css_class("outra-mesa");
         }
-        row.button.remove_css_class("outra-mesa");
     }
-    // os RAW julgam pela MESMA régua (janela ABERTA do sem-nome, de
-    // qualquer mesa — a bolinha é do app, a mesa é detalhe da janela)
+    // os RAW julgam pela MESMA régua (a presença da janela do sem-nome
+    // no viewport — a meia-luz também é do raw que vive em outra mesa)
     for (key, row) in s.raws.iter() {
-        let on = !sock::raw_windows(&s.snap, key, false).is_empty();
-        if on {
+        let janelas = sock::raw_windows(&s.snap, key, false);
+        if janelas.is_empty() {
+            row.button.remove_css_class("running");
+            row.button.remove_css_class("outra-mesa");
+            continue;
+        }
+        let na_mesa = janelas.iter().any(|id| {
+            s.snap
+                .windows
+                .get(id)
+                .and_then(|w| w.on_current_workspace)
+                .unwrap_or(false)
+        });
+        if na_mesa {
             row.button.add_css_class("running");
+            row.button.remove_css_class("outra-mesa");
         } else {
             row.button.remove_css_class("running");
+            row.button.add_css_class("outra-mesa");
         }
-        row.button.remove_css_class("outra-mesa");
     }
 }
 

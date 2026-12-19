@@ -1234,6 +1234,21 @@ if command -v systemctl >/dev/null 2>&1; then
             fi
         fi
     fi
+    # v168 — O FÓSSIL DO LAUNCHER DE ERA SAI DO CACHE DOS HOMES (a
+    # evidência do dump-v167-completo: o ~/.cache/elite/fuzzel-flags de
+    # 16/11 seguia no rig DEPOIS da dose 167 — a colheita do pacote
+    # mora na higiene da PRÓXIMA dose (a nota E111: a dose que traz o
+    # código novo roda com o craft-update VELHO), mas o ARQUIVO DE CACHE
+    # não precisa de pacman nenhum: sai AGORA, na mão do hook que já
+    # corre com os bytes novos; nada na casa lê ou escreve o arquivo)
+    for _v168_h in /home/*; do
+        [ -d "$_v168_h" ] || continue
+        [ -f "$_v168_h/.cache/elite/fuzzel-flags" ] || continue
+        if rm -f -- "$_v168_h/.cache/elite/fuzzel-flags" 2>/dev/null; then
+            tlog "v168: o fóssil fuzzel-flags do launcher aposentado SAIU do $_v168_h/.cache/elite (o pacote sai na higiene da próxima dose — a nota E111)"
+        fi
+    done
+    unset _v168_h
     # v166 — O TUMBLER.RC DA CASA SOBRE O ARQUIVO VIVO DO DONO (idem: o
     # mestre veste com backup .bak-elite ÚNICO se o arquivo divergir).
     # v167 — O ARQUIVO AUSENTE É O BURACO DA PRÓPRIA DOSE (a evidência do

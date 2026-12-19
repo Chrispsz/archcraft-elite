@@ -152,7 +152,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v167: pkgrel 167 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=167'
+file_has "build v168: pkgrel 168 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=168'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1056,7 +1056,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 167 (elite-system 1.0-167 v167 — A DOSE DO DUMP COMPLEMENTAR: o rádio Bluetooth, o VRR do dono, a trava da dose e a pauta)" "$BS" 'pkgrel=167'
+file_has "build.sh: o pkgrel da dose é 168 (elite-system 1.0-168 v168 — O MODO CONSOLE UNIVERSAL + A DOCK QUE TROCA DE MESA + O JUÍZO DO UDEV)" "$BS" 'pkgrel=168'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1574,7 +1574,10 @@ file_has "io v159: o SSD SATA veste mq-deadline (o default sadio, sem starvation
 # ── v164 — O HARDWARE DA SESSÃO (uaccess + BlueZ + agente + Flatpak) ───
 file_has "udev v164: a regra uaccess nativa existe (o 8BitDo de era morria com o /dev/input/js0 sem ACL do dono)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"'
 file_has "udev v164: o uinput/uhid da injeção ganha MODE 0660 + GROUP input + uaccess (a injeção do jogo não morre na primeira tecla)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"'
-file_has "udev v164: TODOS os hidraw ganham uaccess (o controle 8BitDo e o teclado QMK/VIA/WebHID do navegador)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'SUBSYSTEM=="hidraw", TAG+="uaccess"'
+file_has "udev v168: O HIDRAW GENÉRICO MORRE (o endurecimento: dongles de teclado/mouse/mic seguem SEM uaccess — só controle entra)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNELS=="0005:054c:*", TAG+="uaccess"'
+file_has "udev v168: os gamepads Sony/MS pelo nome do kernel Bluetooth (0005:VID:PID — o ENV de era NUNCA casava no hidraw)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNELS=="0005:045e:*", TAG+="uaccess"'
+file_has "udev v168: a perseguição genérica do joystick aos hidraw irmãos (a gramática do 60-steam-input — o clone de qualquer vendor)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'udevadm test-builtin uaccess /sys/%p/../../hidraw/hidraw*'
+file_has "udev v168: o evento input do joystick segue com uaccess (a régua do gatilho sem root)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'SUBSYSTEM=="input", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"'
 file_has "udev v164: o Android USB do adb/fastboot/scrcpy (o vendor 18d1 do AOSP)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'ATTR{idVendor}=="18d1", TAG+="uaccess"'
 file_has "bluez v164: o input.conf desbloqueia o HID clássico (UserspaceHID=true — a evidência do dump-v163 §6)" "$AIROOTFS/etc/bluetooth/input.conf" 'UserspaceHID=true'
 file_has "bluez v164: o ClassicBondedOnly=false (o '!bonded device' de era que negava o 8BitDo pareado)" "$AIROOTFS/etc/bluetooth/input.conf" 'ClassicBondedOnly=false'
@@ -1626,6 +1629,69 @@ file_has "daemon v165: o AuthorizeService aceito veste o Trusted junto" "crates/
 file_has "heal v165: o autostart DUPLICADO do blueman-applet sai (o /etc/xdg é a única voz)" "elite/airootfs/usr/local/bin/elite-heal-sessao" 'blueman-applet.desktop'
 file_has "heal v165: o plugin X11-only desligado pela VIA OFICIAL (o plugin-list do GSettings do blueman)" "elite/airootfs/usr/local/bin/elite-heal-sessao" "'!GameControllerWakelock'"
 file_has "upgrade v166: o reconcile do main.conf POR SEÇÃO na dose (o bluetooth.service só renasce quando muda)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'as chaves do /etc/bluetooth/main.conf VESTIRAM por seção'
+# ══ v168 — O MODO CONSOLE UNIVERSAL + A DOCK QUE TROCA DE MESA (o ══
+#    dump-v167-completo lido de ponta a ponta: o DEVTYPE inválido do
+#    rádio, o chase da interface do BT, o typo do sed do blueman, o
+#    @as [] do gsettings, o applet de 137 MB, o fuzzel de era, a
+#    lib32 do gaming — e o pedido do dono: o Big Picture universal e a
+#    dock que troca de mesa)
+file_has "radio v168: a chave é ENV{DEVTYPE} (o 'Invalid key' do journal matava a regra inteira — o puxão do iwd nunca vestia)" "$AIROOTFS/etc/udev/rules.d/61-elite-radio.rules" 'ENV{DEVTYPE}=="wlan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="iwd.service"'
+file_has "blueman v168: o typo do parêntese do sed MORREU (o _bl_limpo nascia vazio e o GVariant inválido morria calado)" "elite/airootfs/usr/local/bin/elite-post-upgrade" "s/'GameControllerWakelock',[[:space:]]*//"
+file_hasnt "blueman v168: o parêntese sobrado do sed de v167 não volta" "elite/airootfs/usr/local/bin/elite-post-upgrade" "s/'GameControllerWakelock'),"
+file_has "blueman v168: o @as do gsettings sai da frente na dose (o rig responde '@as []' — a anotação de tipo)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '_bl_at="${_bl_at#@as }"'
+file_has "blueman v168: a voz do erro do gsettings set (o silêncio de era mascarava o typo)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'RECUSOU o set'
+file_has "blueman v168: o mask da unit user do applet (o bluetooth.target do usuário não o puxa mais)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'systemctl --user mask blueman-applet.service'
+file_has "keyring v168: o guard do daemon já vivo no frame 0 (o PAM é o dono do nascimento — o autostart é o fallback)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'pgrep -u "$(id -u)" -x gnome-keyring-d'
+file_has "dose v168: o par 32-bit do gaming no lote cercado (multilib configurado + Steam presente — nunca na ADOCAO que um alvo ausente mata)" "elite/airootfs/usr/local/bin/elite-dose" 'lib32-gamemode lib32-mangohud'
+file_has "pacotes v168: o fuzzel-flags do cache sai na mão do hook pós-transação (a nota E111 — sem esperar a próxima dose)" "elite/airootfs/usr/local/bin/elite-post-transaction" '.cache/elite/fuzzel-flags'
+file_has "migra v168: o XAUTHORITY no §0 dos rigs vivos (o heal por assinatura nunca entregava)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v168_migra_frame0 /home'
+file_has "migra v168: a função do frame 0 nasce com backup único e juiz sh -n" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v168_migra_frame0() {'
+# ── o MODO CONSOLE (elite-bigpicture) ──
+file_exists "bigpicture v168: o script do Modo Console viaja no overlay" "$AIROOTFS/usr/local/bin/elite-bigpicture"
+file_has "bigpicture v168: o lockfile da instância única no tmpfs da sessão" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'flock -n 9'
+file_has "bigpicture v168: o parse do wlr-randr é o awk puro (o modo current + o Hz do token anterior)" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'for (i = 1; i <= NF; i++) if ($i == "Hz") hz = $(i - 1)'
+file_has "bigpicture v168: o gamescope veste -W/-H/-w/-h/-r/-e do monitor da vez (ZERO hardcode)" "$AIROOTFS/usr/local/bin/elite-bigpicture" '-W "$MON_W" -H "$MON_H" -w "$MON_W" -h "$MON_H" -r "$MON_HZ" -e'
+file_has "bigpicture v168: o --adaptive-sync só quando o dono pediu ou o output já vestia" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'GAMESCOPE_ARGS+=(--adaptive-sync)'
+file_has "bigpicture v168: o health-check de 5s (50 olhares de 0.1s — a queda desce para o native COM VOZ)" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'while [ "$_gs_i" -lt 50 ]; do'
+file_has "bigpicture v168: o fallback nativo é o gamepadui de Bazzite/ChimeraOS" "$AIROOTFS/usr/local/bin/elite-bigpicture" '(-gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent)'
+file_has "bigpicture v168: a NVIDIA sem modeset cai para o native direto (o juízo conservador do driver)" "$AIROOTFS/usr/local/bin/elite-bigpicture" '/sys/module/nvidia_drm/parameters/modeset'
+file_has "bigpicture v168: o inibidor de idle pelo logind (o FSM da casa respeita)" "$AIROOTFS/usr/local/bin/elite-bigpicture" '--what=idle:lock'
+file_has "bigpicture v168: o perfil de energia da casa na entrada (modo jogo) e o restore no trap" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'pkexec /usr/local/bin/elite-power modo jogo'
+file_has "bigpicture v168: o restore viaja no trap EXIT INT TERM (a saída abrupta restaura)" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'trap sai EXIT INT TERM'
+file_has "bigpicture v168: a Steam prévia segue VIVA no auto (o download da noite)" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'steam -shutdown'
+file_has "bigpicture v168: a interface de launchers externos (--source viaja no log, zero acoplamento)" "$AIROOTFS/usr/local/bin/elite-bigpicture" '--source <nome>'
+file_has "bigpicture v168: o aviso amigável quando a Steam falta" "$AIROOTFS/usr/local/bin/elite-bigpicture" 'Steam não instalada'
+file_has "bigpicture v168: o mestre da conf viaja no pacote (os defaults documentados)" ".ci/build.sh" 'files/usr/local/share/elite/bigpicture/bigpicture.conf'
+file_has "bigpicture v168: o install do mestre com dono (o molde bp_install)" ".ci/build.sh" 'MOLDE[bp_install]'
+file_has "bigpicture v168: o .desktop do Modo Console na gaveta" "$AIROOTFS/usr/local/share/applications/elite-bigpicture.desktop" 'Exec=elite-bigpicture --source menu'
+file_has "bigpicture v168: o .desktop instalado no pacote" ".ci/build.sh" 'elite-bigpicture.desktop" "${pkgdir}/usr/local/share/applications/elite-bigpicture.desktop'
+# ── o GATILHO DO CONTROLE (elite-gamepad-trigger) ──
+file_exists "gamepad v168: a crate do gatilho nasce na família" "crates/elite-gamepad-trigger/src/main.rs"
+file_has "gamepad v168: o membro novo no workspace" "crates/Cargo.toml" '"elite-gamepad-trigger"'
+file_has "gamepad v168: a build obrigatória no CI do pacote" ".ci/build.sh" '-p elite-gamepad-trigger'
+file_has "gamepad v168: o install no /usr/local/bin" ".ci/build.sh" 'craft-portal-chooser elite-gamepad-trigger; do'
+file_has "gamepad v168: O_RDONLY | O_NONBLOCK (a lei do não-toque)" "crates/elite-gamepad-trigger/src/main.rs" 'libc::O_RDONLY | libc::O_NONBLOCK | libc::O_CLOEXEC'
+file_hasnt "gamepad v168: JAMAIS o ioctl EVIOCGRAB no código (o jogo/Steam Input segue dono do dispositivo — a palavra só vive no comentário da lei)" "crates/elite-gamepad-trigger/src/main.rs" 'EVIOCGRAB)'
+file_has "gamepad v168: o gesto do BTN_MODE (o Home/Guide/PS)" "crates/elite-gamepad-trigger/src/main.rs" 'const BTN_MODE: u16 = 0x13c;'
+file_has "gamepad v168: o combo SELECT+START (a porta dos clones sem Home)" "crates/elite-gamepad-trigger/src/main.rs" 'const BTN_SELECT: u16 = 0x13a;'
+file_has "gamepad v168: o hold de 2s com cancelamento no soltar" "crates/elite-gamepad-trigger/src/main.rs" 'const SEGURAR_MS: u64 = 2_000;'
+file_has "gamepad v168: o hotplug real pelo inotify do /dev/input" "crates/elite-gamepad-trigger/src/main.rs" 'inotify_add_watch'
+file_has "gamepad v168: o timerfd do prazo (zero busy-loop — armado/desarmado pelos eventos)" "crates/elite-gamepad-trigger/src/main.rs" 'timerfd_create'
+file_has "gamepad v168: a cerca do lockfile do bigpicture (o Home segue do modo quando ele está de pé)" "crates/elite-gamepad-trigger/src/main.rs" 'bigpicture_vivo()'
+file_has "gamepad v168: a cerca do jogo vivo (wineserver/gamescope — o Home segue do overlay)" "crates/elite-gamepad-trigger/src/main.rs" 'comm == "wineserver" || comm == "gamescope"'
+file_has "gamepad v168: o refrigério de 15s entre disparos" "crates/elite-gamepad-trigger/src/main.rs" 'const REFRIO_MS: u64 = 15_000;'
+file_has "gamepad v168: o GAMEPAD_TRIGGER=0 estaciona o residente (re-confere por hora, sem loop de queda)" "crates/elite-gamepad-trigger/src/main.rs" 'SONO_ESTACIONADO_S'
+file_has "gamepad v168: o residente nasce pelo supervisor do daemon (o berço do swayosd)" "crates/elite-daemon/src/supervise.rs" '("gamepad-trigger", "elite-gamepad-trigger", None)'
+# ── a DOCK × AS MESAS (o Escopo 4 do dono) ──
+file_has "dock v168: o scroll do FUNDO da pílula pede o DeskStep (a troca REAL pelo ext_workspace_manager)" "crates/craft-dock-rs/src/ui.rs" 'BusReq::DeskStep { dir: dir.to_string() }'
+file_has "dock v168: o scroll do ÍCONE para a propagação (o anel do app nunca vira troca de mesa)" "crates/craft-dock-rs/src/ui.rs" 'glib::Propagation::Stop'
+file_has "dock v168: o total de mesas viaja na mensagem (o WorkspaceInfo.count)" "crates/craft-dock-rs/src/ui.rs" 'Msg::Mesa(n, total)'
+file_has "daemon v168: o Activate que CRUZA a mesa (a presença do protocolo + a tag autoritativa + o pedido ao ext_workspace)" "crates/elite-daemon/src/nucleo.rs" 'BusReq::Activate { id } => {'
+file_has "daemon v168: a presença é a cerca do pedido de mesa (só pede quem o protocolo viu fora do viewport)" "crates/elite-daemon/src/nucleo.rs" 'crate::workspace::presenca(id) == Some(false)'
+file_has "rc v168: o atalho W-g do Modo Console (a tecla seguia livre desde a morte dos aliases)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-g">'
+file_has "rc v168: a windowRule do gamescope em fullscreen limpo" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<windowRule identifier="gamescope" skipTaskbar="yes">'
+file_has "menu v168: o item Modo Console no cardápio da casa" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'elite-bigpicture --source menu'
+file_has "menu v168: a migração v156 ganha o item do Modo Console (o rig de era converge)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'label=\"Modo Console\"'
 # ══ v167 — A DOSE DO DUMP COMPLEMENTAR (o dump-complementar-v166 lido ══
 #    evidência por evidência: o ciclo USB do rádio 8087:07dc com o
 #    enable_autosuspend=Y do módulo, o plugin X11 do blueman carregado
@@ -1650,7 +1716,8 @@ fi
 unset _l_mk _l_cp
 file_has "build v167: o 00-elite-btusb.conf é INSTALADO com dono em /etc/modprobe.d" "$BS" '${pkgdir}/etc/modprobe.d/00-elite-btusb.conf'
 file_has "build v167: o uninstall do pacote leva o modprobe junto (nenhum fóssil no chão)" "$BS" '/etc/modprobe.d/00-elite-btusb.conf; do'
-file_has "udev v167: o cinto do autosuspend cobre as INTERFACES do rádio (o runtime-PM do btusb é do nó da interface)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ENV{DEVTYPE}=="usb_interface", ATTRS{bDeviceClass}=="e0"'
+file_hasnt "udev v168: as linhas da usb_interface MORRERAM (o dump-v167 provou o 'Could not chase sysfs attribute' em todo boot — a proteção mora no pai + no modprobe)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ENV{DEVTYPE}=="usb_interface"'
+file_has "udev v168: o pai usb_device segue com o control=on e o delay -1 (a proteção real do rádio)" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="07dc", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"'
 file_has "udev v167: a ação change (o re-bind) também veste o control=on" "$AIROOTFS/etc/udev/rules.d/99-elite-power.rules" 'ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="8087"'
 file_has "blueman v167: o autostart veste a NEGAÇÃO OFICIAL do plugin X11-only (o sed de era não desarmava nada)" "$AIROOTFS/etc/skel/.config/labwc/autostart" "'!GameControllerWakelock'"
 file_has "blueman v167: o autostart não REPETE a lista negada (idempotente)" "$AIROOTFS/etc/skel/.config/labwc/autostart" '*"'\''!GameControllerWakelock'\''"*) : ;;'
@@ -2339,7 +2406,7 @@ file_has "dock E194: a janela NOVA nasce TAGGEADA na mesa corrente (a física do
 file_has "dock E194: TODO foco aprende a mesa (o gate do pulo de era morreu — a janela do clique da dock nunca era vista)" "crates/elite-daemon/src/wayland.rs" 'workspace::aprende(*id);'
 file_has "dock E194: a tag morre com a janela (o mapa não guarda fantasma)" "crates/elite-daemon/src/wayland.rs" 'workspace::morre(*id);'
 file_has "dock E194: o nascimento da tag no mapa da mesa (workspace::nasce — o contrato puro)" "crates/elite-daemon/src/workspace.rs" 'pub fn nasce(janela: u32) {'
-file_has "dock v165: o indicador é do APP ABERTO (a bolinha acende com janela em qualquer mesa — a MESMA língua do clique)" "crates/craft-dock-rs/src/ui.rs" 'let on = !windows_of_state(s, &row.act, false).is_empty();'
+file_has "dock v168: o indicador é da PRESENÇA do protocolo (a bolinha cheia acende com janela NO viewport — o isolamento por mesa SEM filtrar o clique)" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.on_current_workspace)'
 file_hasnt "dock v165: o FILTRO DE MESA no remonte MORREU (o botão é do app aberto, de qualquer mesa — a régua da bancada)" "crates/craft-dock-rs/src/ui.rs" 'O FILTRO DE MESA VOLTOU'
 file_has "dock E194: a SETA do menu aponta o ícone (triângulo cairo puro, sem glifo de fonte — a lei E147)" "crates/craft-dock-rs/src/ui.rs" 'fn seta_do_menu()'
 file_has "dock E194: a abertura com a seta pela MESMA geometria do posicionamento (colado, centrado no ícone)" "crates/craft-tools/src/lib.rs" 'pub fn abre_com_seta('
@@ -2358,8 +2425,8 @@ file_has "dock E195-b→F8: o b_pill/ancora_y de era MORRE da fórmula (a mediç
 file_has "dock F6→F7: A SETA É EXTERNA AO CARD (a continuação da pele — base real #11111b + arestas inclinadas mauve 0.28, SEM a aresta do topo)" "crates/craft-dock-rs/src/ui.rs" 'A SETA É EXTERNA AO CARD'
 file_hasnt "dock E195: o scan_user_comms NÃO VOLTA na montagem (só nos testes como a lição)" "crates/craft-dock-rs/src/ui.rs" 'scan_user_comms'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
-file_hasnt "dock v164: a meia-luz de outra mesa MORREU no CSS (a régua estrita win.desk == active_desk — zero indicadores de outras mesas)" "crates/elite-core/assets/theme.css" '#dockbox button.outra-mesa'
-file_has "dock v164: o comentário da régua estrita da v164 narra a morte da meia-luz no CSS" "crates/elite-core/assets/theme.css" 'A BOLINHA DE OUTRA MESA MORREU'
+file_has "dock v168: a meia-luz de outra mesa VOLTOU no CSS (a presença do protocolo é a régua — a v164 morreu pela TAG que mentia)" "crates/elite-core/assets/theme.css" '#dockbox button.outra-mesa'
+file_has "dock v168: o comentário do CSS narra a volta pela verdade do protocolo" "crates/elite-core/assets/theme.css" 'A MEIA-LUZ VOLTA PELA VERDADE DO PROTOCOLO'
 # T4 → E195 T2 — A REDE NATIVA NA TOP BAR (a evidência do dump de era:
 # 'enp7s0:ethernet:connected' enquanto a barra mostrava o ícone de
 # Wi-Fi desconectado — a diretriz E195: a FERRAMENTA da comunidade
@@ -3388,7 +3455,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v167: o pkgrel da dose acompanha a frente (166→167 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=167'
+file_has "build F22→v168: o pkgrel da dose acompanha a frente (167→168 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=168'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3487,7 +3554,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v167: o pkgrel da dose acompanha a frente (166→167 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=167'
+file_has "build F22→v168: o pkgrel da dose acompanha a frente (167→168 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=168'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -3509,8 +3576,9 @@ file_has "daemon F11: a janela morta leva a presença junto" "crates/elite-daemo
 file_hasnt "dock v165: a régua estrita da mesa MORREU (nenhum filtro de mesa esconde janela — a evidência do dump-unificado-v164 §2)" "crates/craft-dock-rs/src/sock.rs" 'pub fn mesa_da_janela'
 file_hasnt "dock v165: o janela_da_mesa de v164 não volta (o conjunto do clique é TODAS as janelas do app)" "crates/craft-dock-rs/src/ui.rs" 'fn janela_da_mesa'
 file_hasnt "dock v164: a presença heurística de era (presenca_na_mesa) não volta" "crates/craft-dock-rs/src/sock.rs" 'pub fn presenca_na_mesa'
-file_hasnt "dock v164: o campo de presença do protocolo saiu da WindowEntry da dock (a tabela autoritativa é a única voz)" "crates/craft-dock-rs/src/sock.rs" 'pub on_current_workspace'
-file_hasnt "dock v164-b: o campo morto NEM VOLTA como leitura na ui (o uso de w.on_current_workspace é ERRO DE BUILD na gui — a lição do Canal testing a03cf44: o --no-default-features local não vê a gui, o contrato estático vela)" "crates/craft-dock-rs/src/ui.rs" 'w.on_current_workspace'
+file_has "dock v168: o campo de presença VOLTOU à WindowEntry da dock (a verdade do wlr-foreign-toplevel para o INDICADOR — o cliques seguem sem filtro)" "crates/craft-dock-rs/src/sock.rs" 'pub on_current_workspace: Option<bool>'
+file_has "dock v168: a leitura da presença na ui é do INDICADOR (a meia-luz — o clique esquerdo segue focando janela de qualquer mesa)" "crates/craft-dock-rs/src/ui.rs" 'w.on_current_workspace'
+file_hasnt "dock v168: a tag desk NÃO volta como régua do indicador (a lição v164: a TAG mente — só a presença do protocolo acende)" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk) == Some(s.mesa)'
 file_hasnt "dock F11: o janela_da_mesa de era (só o desk) não volta" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk)'
 file_hasnt "dock v165: o lançamento de segunda instância no clique com janela viva MORREU (a régua da bancada: o esquerdo foca/restaura/alterna)" "crates/craft-dock-rs/src/ui.rs" 'nova instância NA mesa atual'
 file_hasnt "dock v165: o item 'Focar janela em outra mesa' MORREU (o clique esquerdo já viaja o viewport — a régua da bancada)" "crates/craft-dock-rs/src/ui.rs" 'Focar janela em outra mesa'
@@ -3519,7 +3587,7 @@ file_has "dock v165: o conjunto do clique é TODAS as janelas do app (windows_of
 file_has "dock v165: a queda do fio é ESTADO (o tick lê o vivo() e zera o congelado)" "crates/craft-dock-rs/src/ui.rs" 'cli.vivo()'
 file_has "core v165: a bandeira vivo() do BusClient (a queda acende/feneca na thread leitora)" "crates/elite-core/src/bus.rs" 'pub fn vivo(&self) -> bool'
 file_has "barra v165: o belt de 5s da vida do fio (mídia e bluetooth descem no daemon morto — o congelado nunca passa por vivo)" "crates/craft-bar-rs/src/ui.rs" 'entrega(Msg::Media(elite_core::MediaState::default()))'
-file_has "dock F11: o indicador segue pela régua única (windows_of_state → janela_da_mesa)" "crates/craft-dock-rs/src/ui.rs" 'let on = !windows_of_state(s, &row.act, false).is_empty();'
+file_has "dock v168: a meia-luz veste o app vivo SÓ em outra mesa (o add_css_class da volta — o indicador isola, o clique NUNCA filtra)" "crates/craft-dock-rs/src/ui.rs" 'row.button.add_css_class("outra-mesa");'
 # ── v164 — O CINTO DO SendToDesktop + A TRAVA DA INSTÂNCIA ÚNICA ──────
 file_has "core v164: o verbo WindowDesk viaja no fio do bus (o cinto do SendToDesktop — a tabela autoritativa ganha a voz do gesto)" "crates/elite-core/src/lib.rs" 'WindowDesk { to: String }'
 file_has "daemon v164: o handler do WindowDesk veste a tabela + a corrente + a republicação (registra, NUNCA pede activate)" "crates/elite-daemon/src/nucleo.rs" 'BusReq::WindowDesk { to } => {'
@@ -4319,13 +4387,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v167: o pkgrel 167 da dose (166→167 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=167'
+file_has "build v168: o pkgrel 168 da dose (167→168 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=168'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
-file_has "bar v167: o Cargo.toml veste o carimbo da dose (1.0.167)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.167"'
-file_has "dock v167: o carimbo da dose acompanha (1.0.167 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.167"'
+file_has "bar v168: o Cargo.toml veste o carimbo da dose (1.0.168)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.168"'
+file_has "dock v168: o carimbo da dose acompanha (1.0.168 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.168"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -4535,7 +4603,7 @@ file_has "chooser F34: a rolagem é cinética (o touchpad suave)" "crates/craft-
 file_has "chooser F34: a janela segue a MESMA #portalwin do portal (a pele da casa em UM card)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_widget_name("portalwin")'
 file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/craft-portal-chooser/src/ui.rs" '"Seletor — Archcraft Elite"'
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
-file_has "chooser v167: o carimbo da dose (1.0.167)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.167"'
+file_has "chooser v168: o carimbo da dose (1.0.168)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.168"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
 file_has "chooser F34: o botão de gravação do portal segue vivo" "crates/craft-portal-chooser/src/main.rs" 'pub fn inicia_gravacao'
 
@@ -4980,7 +5048,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v167: o carimbo do elite-system é 167 (lei E41 — o pkgrel da dose)" ".ci/build.sh" 'pkgrel=167'
+file_line_exact "build v168: o carimbo do elite-system é 168 (lei E41 — o pkgrel da dose)" ".ci/build.sh" 'pkgrel=168'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══

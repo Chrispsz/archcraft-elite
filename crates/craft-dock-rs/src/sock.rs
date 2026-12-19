@@ -58,6 +58,16 @@ pub struct WindowEntry {
     /// ou menu do direito).
     #[allow(dead_code)] // v165: informativo (o bus publica, o doctor lê) — nenhum filtro da UI
     pub desk: Option<u32>,
+    /// v168 — A PRESENÇA NA MESA ATIVA PELA PRÓPRIA JANELA (a verdade
+    /// do protocolo wlr-foreign-toplevel: `Some(true)` = a janela está
+    /// no viewport, `Some(false)` = o compositor já falou dela e ela
+    /// não está em output nenhum, `None` = o protocolo calou). É a
+    /// régua da MEIA-LUZ: a bolinha cheia (.running) acende com
+    /// janela NA mesa corrente; o app vivo SÓ em outra mesa veste a
+    /// meia-luz (.outra-mesa) — o INDICADOR isola por mesa sem filtrar
+    /// o clique (a lição v165 segue: o clique esquerdo foca a janela
+    /// de QUALQUER mesa, nunca a segunda instância).
+    pub on_current_workspace: Option<bool>,
 }
 
 /// O snapshot LIST: janelas por id + a janela focada (0 = nenhuma).
@@ -94,6 +104,7 @@ pub fn de_bus_windows(windows: &[elite_core::WindowInfo]) -> Snapshot {
                 app_id: w.app_id.clone(),
                 title: w.title.clone().unwrap_or_default(),
                 desk: w.desk,
+                on_current_workspace: w.on_current_workspace,
             },
         );
     }

@@ -1204,6 +1204,68 @@ V162OCT
 #      Center/MoveToCenter nasce — o GoToDesktop é o gesto puro do
 #      compositor), backup único ao lado (.bak-elite-v163mesa), escrita
 #      ATÔMICA e reconfigure na sessão viva.
+# v168 — O XAUTHORITY NO FRAME 0 DOS RIGS VIVOS (a evidência do
+# dump-v167-completo: o autostart do dono seguia da era v166 — sem o
+# XAUTHORITY no dbus-update-activation-environment, todo cliente X11
+# que nasce de uma unit --user ou do D-Bus chuta o ~/.Xauthority e o
+# Xwayland recusa; o skel novo veste, o rig velho NUNCA recebia — o
+# heal julga por ASSINATURA e o "em ordem" de sempre escondia o drift).
+# O gesto é o de lei: marcador da casa + peça ausente = a linha entra
+# DEPOIS do XDG_SESSION_ID do §0; arquivo sem marcador é INTOCÁVEL (o
+# domínio do dono); backup único, sh -n antes do papel, chown do dono.
+v168_migra_frame0() {
+    _v168_raiz="${1:-/home}"
+    _v168_juiz="${2:-}"
+    for _v168_h1 in "$_v168_raiz"/*; do
+        [ -d "$_v168_h1" ] || continue
+        _v168_as="$_v168_h1/.config/labwc/autostart"
+        [ -f "$_v168_as" ] || continue
+        if [ -z "$_v168_juiz" ]; then
+            _v168_uid1="$(stat -c %u "$_v168_h1" 2>/dev/null || echo 0)"
+            case "$_v168_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v168_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v168_as" || continue
+        # o marcador da casa (o arquivo do dono sem a assinatura é domínio
+        # dele — a migração não conhece o arquivo alheio)
+        head -n 20 "$_v168_as" 2>/dev/null | grep -q "Archcraft ELITE" || continue
+        # a peça: o gesto do §0 SEM o XAUTHORITY (presente = no-op)
+        grep -q "XDG_SESSION_ID" "$_v168_as" 2>/dev/null || continue
+        grep -q "XAUTHORITY" "$_v168_as" 2>/dev/null && continue
+        _v168_tmp="$(mktemp "${_v168_as%/*}/.elite-v168.XXXXXX" 2>/dev/null || true)"
+        if [ -z "$_v168_tmp" ]; then
+            tlog "v168: autostart do uid ${_v168_uid1:-juiz} — o mktemp falhou (o arquivo segue de pé; nada veste por cima do dono)"
+            continue
+        fi
+        # o awk veste a variável na LINHA do gesto (a continuação de barra
+        # invertida do §0: o XAUTHORITY entra como o ÚLTIMO nome da lista)
+        if awk '
+            {
+                if ($0 ~ /XDG_SESSION_ID \\/ && !v168_vestiu) {
+                    print
+                    print "        XAUTHORITY \\"
+                    v168_vestiu = 1
+                    next
+                }
+                print
+            }
+        ' "$_v168_as" >"$_v168_tmp" 2>/dev/null && grep -q "XAUTHORITY" "$_v168_tmp" 2>/dev/null \
+           && sh -n "$_v168_tmp" 2>/dev/null; then
+            if [ ! -e "${_v168_as}.bak-elite-v168" ]; then
+                cp -p "$_v168_as" "${_v168_as}.bak-elite-v168" 2>/dev/null || true
+            fi
+            cat "$_v168_tmp" >"$_v168_as" 2>/dev/null \
+                && rm -f "$_v168_tmp" 2>/dev/null \
+                && tlog "v168: o XAUTHORITY entrou no §0 do autostart do uid ${_v168_uid1:-juiz} (os clientes X11 das units --user herdam a porta certa — backup .bak-elite-v168 ao lado)" \
+                || tlog "v168: o papel do autostart do uid ${_v168_uid1:-juiz} RECUSOU a escrita (o arquivo segue de pé)"
+        else
+            rm -f "$_v168_tmp" 2>/dev/null || true
+            tlog "v168: o autostart do uid ${_v168_uid1:-juiz} não vestiu o XAUTHORITY (a peça do §0 não casou — o arquivo segue intocado)"
+        fi
+    done
+    unset _v168_raiz _v168_juiz _v168_h1 _v168_as _v168_uid1 _v168_tmp
+}
+
 v163_mesas_reais() {
     _v163_raiz="${1:-/home}"
     _v163_juiz="${2:-}"
@@ -2369,12 +2431,21 @@ v156_migra_menu() {
            && grep -q 'wdisplays' "$_v156m_m" 2>/dev/null; then
             _v156m_insere=1
         fi
+        # v168 — O MODO CONSOLE NO MENU DA MESA (a mesma mão da projeção
+        # v162: o cardápio da casa que ainda não o tem ganha o item DEPOIS
+        # do Atualizar; o menu SEM o craft-update é domínio do dono)
+        _v168_insere=0
+        if ! grep -q 'elite-bigpicture' "$_v156m_m" 2>/dev/null \
+           && grep -q 'craft-update' "$_v156m_m" 2>/dev/null; then
+            _v168_insere=1
+        fi
         # o portão grep: as DUAS formas de era (o ';' cru da F31 E o
-        # wrapper sh -c da F33) — o menu sem elas E sem a projeção
-        # pendente é domínio do dono
+        # wrapper sh -c da F33) — o menu sem elas E sem as inserções
+        # pendentes é domínio do dono
         grep -q 'command="elite-daemon overlays; ' "$_v156m_m" 2>/dev/null \
             || grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; " "$_v156m_m" 2>/dev/null \
             || [ "$_v156m_insere" = 1 ] \
+            || [ "$_v168_insere" = 1 ] \
             || continue
         _v156m_bak="${_v156m_m}.bak-elite-menu-$(date +%Y%m%d 2>/dev/null || echo v156)"
         [ -f "$_v156m_bak" ] || cp -p "$_v156m_m" "$_v156m_bak" 2>/dev/null || true
@@ -2390,7 +2461,7 @@ v156_migra_menu() {
             # o foot da casa (o argv puro NÃO expande variável) e o
             # resto da linha segue INTACTO (indentação, /> e comentários
             # de dono incluídos)
-            awk -v sq="'" -v insere="$_v156m_insere" '
+            awk -v sq="'" -v insere="$_v156m_insere" -v bp="$_v168_insere" '
                 function despe(v) {
                     # o ${TERMINAL:-foot} de era vira o foot da casa —
                     # com ou sem as entidades &quot; de era, com ou sem o
@@ -2406,6 +2477,20 @@ v156_migra_menu() {
                     # (0) v162 — A BANDEIRA DO TELAS (o item de telas de
                     # qualquer era anuncia a casa onde a PROJEÇÃO nasce)
                     if (insere && index($0, "wdisplays") > 0) wdis = 1
+                    # (0.4) v168 — O MODO CONSOLE NASCE DEPOIS do item
+                    # Atualizar fechado (o cardápio da casa ganha a porta
+                    # do jogo; o menu do dono sem o craft-update segue
+                    # intocado — o portão de fora já decidiu)
+                    if (bp && index($0, "craft-update") > 0) upd = 1
+                    if (bp && upd && index($0, "</item>") > 0) {
+                        print
+                        print "    <item label=\"Modo Console\">"
+                        print "      <action name=\"Execute\" command=\"elite-bigpicture --source menu\" />"
+                        print "    </item>"
+                        upd = 0
+                        bp = 0
+                        next
+                    }
                     # (0.5) v162 — O ITEM PROJEÇÃO NASCE DEPOIS do Telas
                     # fechado (a mesma mão do W-p no cardápio da mesa)
                     if (insere && wdis && index($0, "</item>") > 0) {
@@ -6302,6 +6387,23 @@ EOPREFS
     #      '!GameControllerWakelock' QUANDO o bus do dono está VIVO (o gate -S de sempre
     #      do F3) — o gsettings desce NO CONTEXTO dele e o próximo
     #      arranque cala o aviso; sem blueman/schema o no-op é honesto.
+    #      v168 — O TYPO DO SED MORRE (a evidência do dump-v167-completo:
+    #      o rig vivo seguia com plugin-list '@as []' — um parêntese
+    #      sobrando no PRIMEIRO -e do sed de v167 fazia o sed INTEIRO
+    #      falhar, o _bl_limpo nascia VAZIO e o
+    #      _bl_novo saía GVariant inválido que o gsettings set recusava
+    #      CALADO — a negação da v167 nunca vestiu em NENHUM rig); o
+    #      set agora tem a VOZ DO ERRO (a recusa é nomeada no papel, o
+    #      silêncio de era era a máscara do typo).
+    #      v168 — O APPLET DO BLUEMAN MORRE PELA UNIT (a mesma evidência:
+    #      o blueman-applet.service do pacote sobe pelo bluetooth.target
+    #      DO USUÁRIO quando o rádio acorda — 136,9 MB de pico, o
+    #      blueman-tray em spam de 'gtk_widget_get_scale_factor' SEM tray
+    #      no labwc e o PowerManager brigando com o estado do rádio; a
+    #      lei E190 T4 é a de sempre: o Bluetooth é da BARRA, o manager
+    #      abre no clique — o mask da unit user é a porta que faltava; o
+    #      blueman-manager segue funcionando sob demanda, ele fala com o
+    #      bluetoothd direto, sem applet).
     if [ -S "/run/user/$_auid/bus" ]; then
         _bl_at="$(runuser -u "#$_auid" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid/bus" \
             gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
@@ -6309,7 +6411,7 @@ EOPREFS
         case "$_bl_at" in
             *"'!GameControllerWakelock'"*) : ;;
             *)
-                _bl_limpo="$(printf '%s' "$_bl_at" | sed -e "s/'GameControllerWakelock'),[[:space:]]*//" \
+                _bl_limpo="$(printf '%s' "$_bl_at" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
                                                      -e "s/,[[:space:]]*'GameControllerWakelock'//" \
                                                      -e "s/'GameControllerWakelock'//" \
                                                      -e "s/,[[:space:]]*]/]/")"
@@ -6320,10 +6422,25 @@ EOPREFS
                 if runuser -u "#$_auid" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid/bus" \
                     gsettings set org.blueman.general plugin-list "$_bl_novo" 2>/dev/null; then
                     tlog "v167/F33: plugin-list do blueman do uid $_auid VESTIU o '!GameControllerWakelock' (a negação OFICIAL do PersistentPluginManager — o plugin é X11-only e o aviso 'Only X11 platform is supported' morre no boot Wayland; a remoção da lista de era não desarmava nada)"
+                else
+                    tlog "v168: plugin-list do blueman do uid $_auid RECUSOU o set (GVariant '$_bl_novo' — o schema divergiu? a próxima dose re-tenta; o typo do sed de v167 morreu, o gsettings agora tem a voz do erro)"
                 fi
                 ;;
         esac
         unset _bl_at _bl_limpo _bl_novo
+        # v168 — O MASK DA UNIT USER DO APPLET (o bluetooth.target do
+        # usuário puxa o blueman-applet.service do PACOTE a cada rádio
+        # acordando — o mask é a palavra final do domínio do dono; o
+        # symlink vive em ~/.config/systemd/user, o domínio do dono, e o
+        # unmask é um comando documentado ao lado)
+        if runuser -u "#$_auid" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$_auid/bus" \
+            systemctl --user mask blueman-applet.service >/dev/null 2>&1; then
+            tlog "v168: blueman-applet.service do uid $_auid MASCARADO (o bluetooth.target do usuário não o puxa mais — o Bluetooth é da barra, o manager é sob demanda; para trazer o tray de volta: systemctl --user unmask blueman-applet.service)"
+        fi
+        if pgrep -u "$_auid" -x blueman-applet >/dev/null 2>&1; then
+            pkill -u "$_auid" -x blueman-applet 2>/dev/null || true
+            tlog "v168: blueman-applet do uid $_auid CEIFADO na sessão viva (o spam do blueman-tray sem tray morre no mesmo gesto)"
+        fi
     fi
     # ── F33 (1.0-153) — O ENTERRO DO FUZZEL NO $HOME VIVO + O SELETOR ─────
     #      DO PORTAL DE TELA (a morte do launcher de era chega ao rig
@@ -7157,6 +7274,9 @@ v164_janela_mesa /home
 # v165 — o fim da corrida dupla da mesa (o Execute desk SAI dos binds de
 # troca — o GoToDesktop nativo é a escrita ÚNICA, o protocolo ensina o daemon)
 v165_mesa_protocolo /home
+# v168 — o XAUTHORITY no frame 0 dos rigs vivos (a peça do §0 que o
+# skel novo veste e o heal por assinatura nunca entregava)
+v168_migra_frame0 /home
 # v164 — o hardware da sessão nos rigs vivos (uaccess + BlueZ + Flatpak)
 v164_hardware
 # v164 — o rádio fora da fila do boot nos rigs vivos (o evento do udev

@@ -1,0 +1,17 @@
+[Desktop Entry]
+# Archcraft ELITE · elite-bigpicture.desktop (v168) — A PORTA DE APLICATIVO
+# DO MODO CONSOLE (o Steam Big Picture universal da casa: gamescope aninhado
+# com fallback nativo — a mesma porta do W-g, do menu do botão direito e do
+# gesto do controle (Home ou Select+Start por 2s)). A conf mora no
+# ~/.config/elite/bigpicture.conf (o mestre documenta tudo em
+# /usr/local/share/elite/bigpicture/bigpicture.conf).
+Type=Application
+Name=Modo Console (Big Picture)
+GenericName=Steam Big Picture
+Comment=O Steam Big Picture em tela cheia (gamescope com fallback nativo)
+Exec=elite-bigpicture --source menu
+Icon=applications-games
+Terminal=false
+Categories=Game;System;
+Keywords=steam;bigpicture;console;gamescope;tv;controller;jogo;
+StartupNotify=false

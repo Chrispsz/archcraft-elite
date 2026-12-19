@@ -21,10 +21,20 @@
 #     sunshine/input-remapper e o uhid dos controles Bluetooth que o
 #     kernel planta no pareamento HID — sem ACL o jogo que injeta
 #     morre na primeira tecla): MODE 0660, GROUP input E uaccess;
-#   · TODOS os /dev/hidraw*: o controle 8BitDo no hidraw0, o teclado
-#     QMK/VIA e o configurador WebHID do navegador (Chrome/Firefox
-#     leem o hidraw do teclado pelo WebHID — sem uaccess a página
-#     pede e o kernel nega);
+#   · v168 — O HIDRAW DE CONTROLES (endurecido): a regra genérica
+#     "SUBSYSTEM==hidraw TAG+=uaccess" de v165 expunha TODOS os
+#     hidraw à sessão — dongles de teclado/mouse, o controlador de LED
+#     da placa, o microfone USB — para QUALQUER processo do usuário;
+#     agora só vestem uaccess os hidraw de CONTROLE: os vendors que só
+#     fazem controle (057e/2dc8/28de), os gamepads Sony/MS pelo nome do
+#     kernel Bluetooth (0005:054c:*/0005:045e:*) e a PERSEGUIÇÃO
+#     genérica: o evento input com ID_INPUT_JOYSTICK=1 corre o uaccess
+#     builtin nos hidraw IRMÃOS do mesmo dispositivo HID (a gramática
+#     do 60-steam-input.rules do próprio Steam — cobre o clone USB de
+#     qualquer vendor E o Bluetooth, sem lista infinita de PIDs);
+#     teclado/mouse/microfone seguem SEM uaccess (quem precisa do
+#     WebHID de teclado escreve a própria regra em /etc/udev/rules.d/,
+#     como o 60-aula-f75-max.rules da bancada — o domínio do dono);
 #   · ANDROID USB (adb/fastboot/scrcpy): os vendors do AOSP e os
 #     aparelhos da casa — o scrcpy fala ADB direto no bulk do USB.
 ACTION=="add|change", SUBSYSTEM=="input", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
@@ -43,13 +53,19 @@ ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="2dc8", TAG+="uaccess
 ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2dc8", TAG+="uaccess"
 ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="28de", TAG+="uaccess"
 ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", TAG+="uaccess"
-ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="045e", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
-ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="045e", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
-ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="054c", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
-ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="054c", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+# v168 — OS GAMEPADS SONY/MS (o ENV{ID_INPUT_JOYSTICK} NUNCA casou nas
+# linhas de hidraw de era: a propriedade é do IRMÃO input, não do
+# hidraw — as duas linhas eram condições mortas); no Bluetooth o nome
+# do kernel carrega 0005:VID:PID e é a cerca que funciona:
+ACTION=="add|change", SUBSYSTEM=="hidraw", KERNELS=="0005:054c:*", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", KERNELS=="0005:045e:*", TAG+="uaccess"
+# v168 — A PERSEGUIÇÃO GENÉRICA (a gramática do 60-steam-input.rules:
+# o evento input de joystick corre o builtin uaccess nos hidraw irmãos
+# — cobre o clone USB de QUALQUER vendor e o Bluetooth; é o MESMO
+# mecanismo que o Steam usa para o PowerA de VID zeros)
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", RUN{program}+="/bin/sh -c 'udevadm test-builtin uaccess /sys/%p/../../hidraw/hidraw*'"
 ACTION=="add|change", KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"
 ACTION=="add|change", KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
-ACTION=="add|change", SUBSYSTEM=="hidraw", TAG+="uaccess"
 # Android USB — adb/fastboot/scrcpy (os vendors do AOSP + a casa: o
 # 18d1 é o Google/Android genérico que a MAIORIA dos aparelhos fala)
 ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", TAG+="uaccess"

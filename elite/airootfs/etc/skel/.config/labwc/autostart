@@ -186,7 +186,15 @@ fi
 #     customize vestem no sddm — o dono nunca enfrenta um prompt de
 #     cofre no meio da sessão. O eval veste as variáveis de controle no
 #     ambiente da sessão (a mesma receita do Arch Wiki).
-if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+# v168 — O GUARD DO CHAVEIRO JÁ VIVO (a evidência do dump-v167-completo:
+# o journal de todo boot carrega 'The Secret Service was already
+# initialized' DUAS vezes + 'discover_other_daemon: 1' — o pam_gnome_keyring
+# do sddm já nasce o daemon na sessão e o --start do frame 0 vestia um
+# SEGUNDO que descobria o primeiro e morria ecoando; o guard do pgrep é a
+# porta única: o PAM é o dono do nascimento, o autostart é o fallback dos
+# rigs sem o módulo PAM — o cofre fica UM, o journal fica limpo)
+if command -v gnome-keyring-daemon >/dev/null 2>&1 \
+   && ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1; then
     eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
 fi
 
