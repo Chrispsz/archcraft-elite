@@ -79,11 +79,11 @@ struct ScreenSaverElite;
 impl ScreenSaverElite {
     /// Inhibit(app_name, reason) → cookie. O chamador ganha a promessa:
     /// enquanto o cookie viver (ou o bus dele viver), a vigília espera.
-    /// (o `&zbus::MessageHeader` é o parâmetro INJETADO da macro — o
-    /// remetente da chamada sem morar na assinatura D-Bus)
+    /// (o `zbus::message::Header<'_>` é o parâmetro INJETADO da macro —
+    /// o remetente da chamada sem morar na assinatura D-Bus)
     fn inhibit(
         &self,
-        cabecalho: &zbus::MessageHeader<'_>,
+        cabecalho: zbus::message::Header<'_>,
         app_name: String,
         reason: String,
     ) -> u32 {
@@ -169,14 +169,23 @@ pub fn thread() {
             return;
         }
     };
-    let conn = match builder
-        .serve_at("/org/freedesktop/ScreenSaver", ScreenSaverElite)
-        .build()
-    {
-        Ok(c) => c,
+    // o serve_at também devolve Result (a escada de sempre entre os
+    // degraus — nenhum método da família encadeia direto)
+    let builder = match builder.serve_at("/org/freedesktop/ScreenSaver", ScreenSaverElite) {
+        Ok(b) => b,
         Err(e) => {
             eprintln!(
                 "elite-daemon screensaver: a interface não nasceu no object server ({e}) — \
+                 a vigília segue com logind+MPRIS (honesto)"
+            );
+            return;
+        }
+    };
+    let conn = match builder.build() {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!(
+                "elite-daemon screensaver: a conexão não nasceu ({e}) — \
                  a vigília segue com logind+MPRIS (honesto)"
             );
             return;
