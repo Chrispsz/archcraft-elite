@@ -66,7 +66,10 @@ pub struct WindowEntry {
     /// janela NA mesa corrente; o app vivo SÓ em outra mesa veste a
     /// meia-luz (.outra-mesa) — o INDICADOR isola por mesa sem filtrar
     /// o clique (a lição v165 segue: o clique esquerdo foca a janela
-    /// de QUALQUER mesa, nunca a segunda instância).
+    /// de QUALQUER mesa, nunca a segunda instância). O leitor é da
+    /// camada de UI (gui) — o MESMO degrau do desk acima: sem a
+    /// feature o campo cala (o allow do desk de sempre).
+    #[allow(dead_code)] // v168: informativo no núcleo — o leitor da meia-luz é da ui (gui)
     pub on_current_workspace: Option<bool>,
 }
 
@@ -75,16 +78,6 @@ pub struct WindowEntry {
 pub struct Snapshot {
     pub windows: HashMap<u64, WindowEntry>,
     pub focused: u64,
-}
-
-/// v168 — A PRESENÇA na mesa ativa de UMA janela (a verdade do
-/// wlr-foreign-toplevel: o INDICADOR da meia-luz lê — o clique NUNCA
-/// filtra). O leitor mora AQUI no núcleo std-only: o campo lido no
-/// próprio sock mata o dead_code do build sem-gui (a lição do Canal
-/// testing a03cf44: o campo órfão sem leitor no núcleo é erro de
-/// build).
-pub fn presenca_do(snap: &Snapshot, id: u64) -> Option<bool> {
-    snap.windows.get(&id).and_then(|w| w.on_current_workspace)
 }
 
 /// Converte o `Windows` do bus em Snapshot da dock (puro — o teste

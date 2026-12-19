@@ -716,6 +716,10 @@ fn build(app: &gtk::Application) {
     // do bus re-veste as bolinhas no mesmo instante. Sem fio do daemon
     // o gesto cala (o juiz do tl_alive de sempre).
     {
+        // a pílula vem do STATE (o local `pill` já foi MOVIDO para dentro
+        // dele — e o st_mesa do closure é do closure: o borrow do Rc
+        // movido era o E0382 da primeira bateria da CI)
+        let pill_mesa = st.borrow().pill.clone();
         let st_mesa = st.clone();
         let roda_mesa = gtk::EventControllerScroll::new(
             gtk::EventControllerScrollFlags::VERTICAL,
@@ -736,7 +740,7 @@ fn build(app: &gtk::Application) {
             }
             glib::Propagation::Stop
         });
-        st_mesa.borrow().pill.add_controller(roda_mesa);
+        pill_mesa.add_controller(roda_mesa);
     }
 
     // 1.0-109 §2.1 — O CLIQUE FORA QUE NÃO É ENGOLIDO: o press em
@@ -3455,7 +3459,11 @@ fn update_indicators(s: &State) {
             continue;
         }
         let na_mesa = janelas.iter().any(|id| {
-            sock::presenca_do(&s.snap, *id).unwrap_or(false)
+            s.snap
+                .windows
+                .get(id)
+                .and_then(|w| w.on_current_workspace)
+                .unwrap_or(false)
         });
         if na_mesa {
             row.button.add_css_class("running");
@@ -3475,7 +3483,11 @@ fn update_indicators(s: &State) {
             continue;
         }
         let na_mesa = janelas.iter().any(|id| {
-            sock::presenca_do(&s.snap, *id).unwrap_or(false)
+            s.snap
+                .windows
+                .get(id)
+                .and_then(|w| w.on_current_workspace)
+                .unwrap_or(false)
         });
         if na_mesa {
             row.button.add_css_class("running");

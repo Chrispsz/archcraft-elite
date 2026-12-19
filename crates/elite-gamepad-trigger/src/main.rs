@@ -346,7 +346,9 @@ fn abre_evento(path: &Path) -> Option<Dev> {
     }
     Some(Dev {
         fd,
-        path: path.clone(),
+        // o to_path_buf é o dono do caminho (o clone de &Path clonaria a
+        // REFERÊNCIA — o E0308 da primeira bateria da CI)
+        path: path.to_path_buf(),
         sobra: Vec::new(),
         gesto: Gesto::default(),
     })
@@ -606,7 +608,9 @@ fn arma_timer(timer: i32, devs: &HashMap<i32, Dev>) {
         },
     };
     unsafe {
-        libc::timerfd_settime(timer, 0, &its, std::ptr::null());
+        // o old_value é *mut (o null() puro nasce *const — o E0308 da
+        // primeira bateria da CI)
+        libc::timerfd_settime(timer, 0, &its, std::ptr::null_mut());
     }
 }
 
