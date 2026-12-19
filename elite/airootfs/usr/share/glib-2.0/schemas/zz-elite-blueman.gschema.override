@@ -1,0 +1,10 @@
+# Archcraft ELITE · override de schema do blueman (v169.5)
+# ─────────────────────────────────────────────────────────────────────────
+# O DEFAULT DO SISTEMA veste a negação OFICIAL do plugin X11-only
+# GameControllerWakelock direto no SCHEMA — nenhuma chamada gsettings
+# no login é preciso para o rig novo (o autostart segue como a REDE que
+# sara os dconf de era que já gravaram @as [] — quem tem valor
+# personalizado no $HOME continua dono: gsettings set vence o default).
+# O zz- prefixo vence por ordem alfabética (a mesma lei do 99-elite).
+[org.blueman.general]
+plugin-list=['!GameControllerWakelock']

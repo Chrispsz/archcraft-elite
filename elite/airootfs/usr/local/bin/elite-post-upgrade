@@ -1367,6 +1367,19 @@ v169_console_sai() {
 # o 99-elite-cap.conf em ordem alfabética e deixa journalctl -b -1 e
 # journalctl --user -b VAZIOS). O fóssil de instalador de era morre e o
 # journald renasce lendo o Storage=persistent da casa NA HORA.
+v1695_gschema_blueman() {
+    _v1695_ov="/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override"
+    [ -f "$_v1695_ov" ] || return 0
+    if command -v glib-compile-schemas >/dev/null 2>&1; then
+        if glib-compile-schemas /usr/share/glib-2.0/schemas/ >/dev/null 2>&1; then
+            tlog "v169.5 schema: o override do blueman COMPILADO no gschemas.compiled (o default do plugin-list já nasce com a negação oficial — zero gsettings no login do rig novo)"
+        else
+            tlog "v169.5 schema: o glib-compile-schemas recusou (nomeado — a próxima dose re-tenta)"
+        fi
+    fi
+    unset _v1695_ov
+}
+
 v169_journald_persistente() {
     _v169_f="/etc/systemd/journald.conf.d/volatile-storage.conf"
     if [ -e "$_v169_f" ]; then
@@ -7623,6 +7636,8 @@ v169_console_sai /home
 # v169 — O JOURNAL PERSISTENTE DE VOLTA (o fóssil volatile-storage.conf
 # de instalador de era morre; o 99-elite-cap da casa volta a valer)
 v169_journald_persistente
+# v169.5 — O DEFAULT DO BLUEMAN NO SCHEMA (o glib-compile-schemas da dose)
+v1695_gschema_blueman
 # v169 — O DRIFT DO SKEL NOS RIGS VIVOS (as 10 variáveis do environment
 # + os 3 blocos do autostart + o gsettings do blueman NA SESSÃO VIVA)
 v169_environment_dez /home

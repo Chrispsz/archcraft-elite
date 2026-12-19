@@ -1,12 +1,31 @@
-//! F29 (1.0-149) — O OUVIDOR DO GAMEMODED: a sincronização bidirecional.
-//!
+//! F29 (1.0-149) → v169.5 — O OUVIDOR DO GAMEMODED: a sincronização
+//! bidirecional, AGORA POR EVENTO (zero tick em idle absoluto).
+
 // ═════════════════════════════════════════════════════════════════════════
-// elite-daemon — gamemode.rs (F29 · 1.0-149) — O JOGO QUE PEDE SOZINHO
+// elite-daemon — gamemode.rs (F29 · 1.0-149 → v169.5) — O JOGO QUE PEDE SOZINHO
 // ═════════════════════════════════════════════════════════════════════════
-// A DIRETRIZ DA FRENTE 29: o `gamemode` de pacote segue vivo para os
+// A DIRETRIZIZ DA FRENTE 29: o `gamemode` de pacote segue vivo para os
 // jogos — e TODO jogo que linka a libgamemode pede o GameMode AO
-// `com.feralinteractive.GameMode` do D-Bus de SESSÃO. A casa agora
-// OUVE: o `ClientCount` da interface é o pulso dos clientes vivos.
+// `com.feralinteractive.GameMode` do D-Bus de SESSÃO. A casa OUVE o
+// ClientCount da interface — o pulso dos clientes vivos.
+//
+// v169.5 — O TICK MORRE, O EVENTO FICA (a auditoria de wakeups da dose
+// 1.0-169.5: a sonda periódica de 2s acordava o daemon ~1.800 vezes por
+// hora EM IDLE ABSOLUTO — nenhum jogo, nenhum inibidor, nada). O desenho
+// novo segue a hierarquia de execução da casa:
+//
+//   · A VOZ PRIMÁRIA É O SINAL: o ouvido bloqueante no
+//     `PropertiesChanged` do gamemoded (a lib D-Bus entrega o ClientCount
+//     no momento em que ele muda — o `MessageIterator` dorme no
+//     `read(2)` do socket: ZERO wakeup enquanto nada acontece);
+//   · O FALLBACK É CERCADO AO JOGO VIVO: enquanto o modo de jogo está
+//     ATIVO (o inibidor está aberto — há o que proteger), a sonda de
+//     2s segue de pé (o gamemoded pode MORRER sem sinal nenhum e o
+//     ClientCount nunca mais falaria — a sonda é a rede do jogo vivo);
+//     com o jogo desligado o fallback TERMINA e o daemon volta a dormir
+//     no evento — nunca um `while true; sleep` no idle absoluto;
+//   · O RECONCILIADOR (v169) corre em cada evento E em cada volta do
+//     fallback — o inibidor órfão continua morrendo em ≤2s.
 //
 //   · ClientCount > 0 — um jogo entrou: a pilha COMPLETA do Modo de
 //     Jogo veste (governor performance + EPP + boost + DPM/clocks por
@@ -23,10 +42,6 @@
 //   · o gamemoded ausente/morto (a leitura recusa) é SILÊNCIO honesto:
 //     ninguém veste nada por um mundo que não responde — o modo manual
 //     da barra segue sendo a porta de sempre.
-//
-// A CADÊNCIA: 2s de sonda no barramento de sessão (o mesmo regime do
-// refresco MPRIS de F28 — o recenso periódico que ceifa zumbis; o
-// ClientCount não emite PropertiesChanged confiável, a sonda é a voz).
 // ═════════════════════════════════════════════════════════════════════════
 
 use std::sync::atomic::Ordering;
@@ -36,8 +51,9 @@ use zbus::zvariant::OwnedValue;
 
 use crate::game;
 
-/// o pulso entre sondas (o regime do refresco MPRIS de F28: barato,
-/// determinístico, sem depender do sinal que o gamemoded não emite).
+/// v169.5 — O PASSO DO FALLBACK CERCADO (a sonda de 2s SÓ enquanto o
+/// modo de jogo está ATIVO — nunca no idle absoluto; o regime é o mesmo
+/// da era: barato e firme).
 const SONDA_MS: u64 = 2000;
 
 /// o nome do serviço, o caminho e a interface do GameMode da Feral.
@@ -45,23 +61,77 @@ const SERVICO: &str = "com.feralinteractive.GameMode";
 const CAMINHO: &str = "/com/feralinteractive/GameMode";
 const IFACE: &str = "com.feralinteractive.GameMode";
 
-/// F29 — a thread do ouvidor (o main session a sobe junto ao MPRIS):
-/// sonda o ClientCount a cada 2s e veste/devolve pelo juízo puro; a
-/// leitura que falha é silêncio — o STOP da casa desce o ouvido.
+/// v169.5 — a thread do ouvidor POR EVENTO (o main session a sobe junto
+/// ao MPRIS): o `MessageIterator` bloqueante no PropertiesChanged do
+/// gamemoded acorda O daemon na hora em que o ClientCount muda; cada
+/// evento veste a sonda + o juízo + o reconciliador. O fallback de 2s
+/// só nasce ENQUANTO o jogo está ativo (a rede do gamemoded morto) —
+/// com o jogo desligado o daemon dorme no socket: zero tick em idle.
 pub fn thread() {
-    while !crate::STOP.load(Ordering::SeqCst) {
-        if let Some(count) = le_clientcount() {
-            let corrente = game::estado().active;
-            let manual = game::trava_manual();
-            if let Some(on) = game::engate_do_clientcount(count, corrente, manual) {
-                game::engate_auto(on);
-            }
+    let Ok(conn) = zbus::blocking::Connection::session() else {
+        return; // sem bus de sessão: o modo manual da barra segue
+    };
+    let regra = match zbus::MatchRule::builder()
+        .msg_type(zbus::message::Type::Signal)
+        .sender(SERVICO)
+        .and_then(|r| r.interface("org.freedesktop.DBus.Properties"))
+        .and_then(|r| r.member("PropertiesChanged"))
+        .map(|r| r.build())
+    {
+        Ok(r) => r,
+        Err(_) => return,
+    };
+    loop {
+        if crate::STOP.load(Ordering::SeqCst) {
+            return;
         }
-        // v169 — O RECONCILIADOR A CADA CICLO (o cinto do inibidor órfão:
-        // a corrida de aquisição que nenhuma porta devolvia morre AQUI —
-        // um fd vivo com estado inativo não sobrevive DOIS ciclos)
-        game::reconcilia();
+        let Ok(mut iter) =
+            zbus::blocking::MessageIterator::for_match_rule(regra.clone(), &conn, Some(64))
+        else {
+            std::thread::sleep(Duration::from_secs(2));
+            continue;
+        };
+        for msg in iter.by_ref() {
+            if crate::STOP.load(Ordering::SeqCst) {
+                return;
+            }
+            if msg.is_err() {
+                break; // o bus caiu: respira e re-assina
+            }
+            // a voz do gamemoded: sonda UMA vez + o juízo de sempre
+            sonda_e_julga();
+            fallback_enquanto_ativo();
+        }
+        std::thread::sleep(Duration::from_secs(2));
+    }
+}
+
+/// v169.5 — A SONDA + O JUÍZO (o corpo de sempre, sem o loop de era):
+/// lê o ClientCount UMA vez e veste/devolve a pilha pelo juízo puro.
+fn sonda_e_julga() {
+    if let Some(count) = le_clientcount() {
+        let corrente = game::estado().active;
+        let manual = game::trava_manual();
+        if let Some(on) = game::engate_do_clientcount(count, corrente, manual) {
+            game::engate_auto(on);
+        }
+    }
+    // v169 — o reconciliador em cada evento (o cinto do inibidor órfão)
+    game::reconcilia();
+}
+
+/// v169.5 — O FALLBACK CERCADO AO JOGO VIVO: a sonda de 2s só corre
+/// ENQUANTO o modo de jogo está ATIVO (o inibidor aberto — há o que
+/// proteger; o gamemoded pode morrer sem sinal e o ClientCount nunca
+/// mais falaria). Com o jogo desligado o loop TERMINA na hora — o
+/// daemon nunca gasta tick no idle absoluto.
+fn fallback_enquanto_ativo() {
+    while game::estado().active && !crate::STOP.load(Ordering::SeqCst) {
         std::thread::sleep(Duration::from_millis(SONDA_MS));
+        if crate::STOP.load(Ordering::SeqCst) {
+            return;
+        }
+        sonda_e_julga();
     }
 }
 
@@ -90,7 +160,14 @@ mod tests {
         assert_eq!(SERVICO, "com.feralinteractive.GameMode");
         assert_eq!(CAMINHO, "/com/feralinteractive/GameMode");
         assert_eq!(IFACE, "com.feralinteractive.GameMode");
-        // a sonda de 2s: o regime do refresco MPRIS (barato e firme)
+        // v169.5: o passo do fallback CERCADO (a sonda só com jogo vivo)
         assert_eq!(SONDA_MS, 2000);
+    }
+
+    #[test]
+    fn v1695_o_passo_do_fallback_e_o_da_era() {
+        // a régua do fallback não mudou — o que mudou é ONDE ele corre
+        // (só com o modo ATIVO; o idle absoluto dorme no evento)
+        assert!(SONDA_MS >= 1000, "o fallback é espaçado — nunca um spin");
     }
 }

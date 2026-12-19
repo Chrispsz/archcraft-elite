@@ -453,6 +453,14 @@ cp -p /work/elite/airootfs/etc/sddm.conf.d/99-elite.conf \
 # pacote NÃO carrega theme.txt nem select_bar, o elite-post-upgrade
 # CEIFA o fóssil dos rigs de era e o GRUB_TIMEOUT=2 + os tokens de
 # kernel seguem de sempre no elite-tune).
+# v169.5 — O OVERRIDE DE SCHEMA DO BLUEMAN NO PACOTE (o default do
+# plugin-list veste a negação OFICIAL do GameControllerWakelock direto
+# no /usr/share — zero gsettings no login do rig novo; o glib-compile-
+# schemas roda no post-upgrade de cada dose)
+mkdir -p /tmp/elite-src/elite-system/files/usr/share/glib-2.0/schemas
+cp -p /work/elite/airootfs/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override \
+      /tmp/elite-src/elite-system/files/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override
+
 # E103 — AS PELES rc.xml + swayosd NO PACOTE (a gramática E91 generalizada):
 # o rc.xml do rig (binds E103 do OSD) e o config.toml do swayosd (a barra
 # acima da dock) alcançam homes vivos via craft-rice (marcador/fóssil) —
@@ -1411,6 +1419,8 @@ ${unames_user}
     MOLDE[mh_rm]='    [ -e "/usr/local/share/elite/mangohud/minimal.conf" ] && rm -f "/usr/local/share/elite/mangohud/minimal.conf"
     [ -e "/usr/local/share/elite/mangohud/balanceado.conf" ] && rm -f "/usr/local/share/elite/mangohud/balanceado.conf"
     [ -e "/usr/local/share/elite/mangohud/diagnostico.conf" ] && rm -f "/usr/local/share/elite/mangohud/diagnostico.conf"'$'\n'
+    MOLDE[gschema_install]='    install -Dm644 "${startdir}/files/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override" "${pkgdir}/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override"'$'\n'
+    MOLDE[gschema_rm]='    [ -e "/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override" ] && rm -f "/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override"'$'\n'
     MOLDE[osd_install]='    install -d "${pkgdir}/usr/local/share/elite/swayosd"
     install -m644 "${startdir}/files/usr/local/share/elite/swayosd/config.toml" "${pkgdir}/usr/local/share/elite/swayosd/config.toml"
     install -m644 "${startdir}/files/usr/local/share/elite/swayosd/style.css" "${pkgdir}/usr/local/share/elite/swayosd/style.css"'$'\n'
@@ -4676,7 +4686,7 @@ pkgver=1.0
 #      frente do pacote oficial). O overlay da ISO cala o /etc/bluetooth
 #      na lei E57 (o bluez do pacstrap entrega) — 165→166 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=169
+pkgrel=169.5
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4891,7 +4901,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@gschema_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4943,7 +4953,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@gschema_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

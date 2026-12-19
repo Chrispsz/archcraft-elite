@@ -152,7 +152,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v169: pkgrel 169 no molde do elite-system (lei E41 — bump no mesmo commit)" ".ci/build.sh" 'pkgrel=169'
+file_has "build v169.5: pkgrel 169.5 no molde do elite-system (a versão DECIMAL do canal testing — 1.0-169 < 1.0-169.5 < 1.0-170 no vercmp)" ".ci/build.sh" 'pkgrel=169.5'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1056,7 +1056,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 169 (elite-system 1.0-169 v169 — A ESTABILIZAÇÃO: o Modo Console sai, a dock × mesas sara, o menu da energia renasce, o ScreenSaver tem dono e o journal volta persistente)" "$BS" 'pkgrel=169'
+file_has "build.sh: o pkgrel da dose é 169.5 (elite-system 1.0-169.5 — A OTIMIZAÇÃO: o tick do gamemode morre, a vigília não fica residente, o default do blueman veste no schema e o canal testing ganha o gate da versão inteira)" "$BS" 'pkgrel=169.5'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1693,6 +1693,17 @@ file_has "vigil v169: o veredito pelo vazio de parede (o freeze é a prova — a
 file_has "daemon v169: a nota do MOTOR no idle.log (a linha que desmisteria os 21/22 ticks)" "crates/elite-daemon/src/idle.rs" 'pub fn nota_vigia(msg: &str) {'
 file_has "daemon v169: o perfil imprime UMA vez (o 'balanced' solto de era morre)" "crates/elite-daemon/src/main.rs" 'O ESTADO IMPRIME UMA VEZ'
 file_has "game v169: o cinto do perfil no CLI (o head da primeira linha)" "$AIROOTFS/usr/local/bin/craft-game" 'head -n 1'
+# ── v169.5 — O TICK MORRE, O EVENTO FICA (a auditoria de wakeups)
+file_has "gamemode v169.5: o ouvido POR EVENTO no PropertiesChanged do gamemoded (o MessageIterator dorme no read — zero tick em idle)" "crates/elite-daemon/src/gamemode.rs" 'member("PropertiesChanged")'
+file_has "gamemode v169.5: o fallback CERCADO ao jogo ativo (a sonda de 2s só com o inibidor aberto — nunca no idle absoluto)" "crates/elite-daemon/src/gamemode.rs" 'fn fallback_enquanto_ativo()'
+file_has "gamemode v169.5: o reconciliador em cada evento (o cinto do inibidor órfão segue de pé)" "crates/elite-daemon/src/gamemode.rs" 'game::reconcilia();'
+file_has "vigil v169.5: a vigília NÃO fica residente com o daemon vivo (o dono do sono é UM)" "elite/airootfs/usr/local/bin/craft-vigil" 'a vigília NÃO fica residente'
+file_has "schema v169.5: o override do blueman no /usr/share (o default do plugin-list com a negação oficial)" "elite/airootfs/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override" "plugin-list=['!GameControllerWakelock']"
+file_has "build v169.5: o override viaja no pacote (o molde gschema_install)" ".ci/build.sh" 'MOLDE[gschema_install]'
+file_has "posup v169.5: o glib-compile-schemas na dose (o gschemas.compiled renasce)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v1695_gschema_blueman'
+file_has "canal v169.5: o gate da versão INTEIRA na promoção (pkgrel decimal NUNCA sobe à estável)" ".github/workflows/promover-testing.yml" 'Gate da versão INTEIRA'
+file_exists "dump v169.5: o script de perícia com a MEDIÇÃO REAL de idle de 30s (ctxt switches + journal/min)" "scripts/dump-v169.5-completo.sh"
+file_has "dump v169.5: a fotografia dos processos da casa com o delta de ctxt switches" "scripts/dump-v169.5-completo.sh" 'ctxt_de'
 # ── v169 — O JOURNAL PERSISTENTE + O DRIFT DO SKEL (Escopos 5 e 6)
 file_has "journal v169: o fóssil volatile-storage.conf é colhido e o journald renasce" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v169_journald_persistente'
 file_has "env v169: o fóssil v2.3.5 renova com as 10 variáveis + XDG materializado" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v169_environment_dez /home'
@@ -3467,7 +3478,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v169: o pkgrel da dose acompanha a frente (168→169 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=169'
+file_has "build F22→v169.5: o pkgrel da dose acompanha a frente (169→169.5 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=169.5'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3565,7 +3576,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v169: o pkgrel da dose acompanha a frente (168→169 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=169'
+file_has "build F22→v169.5: o pkgrel da dose acompanha a frente (169→169.5 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=169.5'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4398,7 +4409,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v169: o pkgrel 169 da dose (168→169 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=169'
+file_has "build v169.5: o pkgrel 169.5 da dose (169→169.5 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=169.5'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5059,7 +5070,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v169: o carimbo do elite-system é 169 (lei E41 — o pkgrel da dose)" ".ci/build.sh" 'pkgrel=169'
+file_line_exact "build v169.5: o carimbo do elite-system é 169.5 (lei E41 — o pkgrel DECIMAL do testing)" ".ci/build.sh" 'pkgrel=169.5'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══

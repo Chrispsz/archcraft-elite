@@ -79,6 +79,26 @@ jobs:
             }
           fi
           ls -lh
+      # ── GATE 2 · A VERSÃO É INTEIRA (testing decimal NUNCA promove) ──
+      # v169.5 — a separação formal dos canais: a prerelease testing carrega
+      # as versões DECIMAIS (1.0-169.5, 1.0-169.6…) de validação; a release
+      # estável só recebe versão INTEIRA (1.0-170+). O gate arranca o pkgrel
+      # do nome do pacote e RECUSA qualquer ponto — nenhum usuário estável
+      # recebe pacote de testes por acidente.
+      - name: Gate da versão INTEIRA (pkgrel decimal = testing, não promove)
+        run: |
+          set -euo pipefail
+          pkg="$(ls promo/elite-system-*.pkg.tar.zst | head -1)"
+          rel="${pkg##*/elite-system-1.0-}"; rel="${rel%%-*}"
+          case "$rel" in
+            *.*)
+              echo "ERRO: pkgrel $rel é DECIMAL (canal testing — 1.0-$rel)." >&2
+              echo "A estável só recebe versão INTEIRA (a próxima após 1.0-169 é 1.0-170)." >&2
+              echo "Cure: suba o carimbo para a versão inteira nova e publique o build que será promovido." >&2
+              exit 1
+              ;;
+          esac
+          echo "── versão INTEIRA: 1.0-$rel (pode promover à estável)"
       - name: Marco da coleta (fim) + publicação (início)
         run: echo "TS_COLETA_FIM=$(date +%s)" >> "$GITHUB_ENV"
 
