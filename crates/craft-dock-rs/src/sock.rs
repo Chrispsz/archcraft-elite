@@ -77,6 +77,16 @@ pub struct Snapshot {
     pub focused: u64,
 }
 
+/// v168 — A PRESENÇA na mesa ativa de UMA janela (a verdade do
+/// wlr-foreign-toplevel: o INDICADOR da meia-luz lê — o clique NUNCA
+/// filtra). O leitor mora AQUI no núcleo std-only: o campo lido no
+/// próprio sock mata o dead_code do build sem-gui (a lição do Canal
+/// testing a03cf44: o campo órfão sem leitor no núcleo é erro de
+/// build).
+pub fn presenca_do(snap: &Snapshot, id: u64) -> Option<bool> {
+    snap.windows.get(&id).and_then(|w| w.on_current_workspace)
+}
+
 /// Converte o `Windows` do bus em Snapshot da dock (puro — o teste
 /// alimenta a lista da casa direto). A ORDEM é o anel MRU (índice 0 =
 /// topo): o rank nasce da posição; a focada é a flag; o título vazio

@@ -736,7 +736,7 @@ fn build(app: &gtk::Application) {
             }
             glib::Propagation::Stop
         });
-        pill.add_controller(roda_mesa);
+        st_mesa.borrow().pill.add_controller(roda_mesa);
     }
 
     // 1.0-109 §2.1 — O CLIQUE FORA QUE NÃO É ENGOLIDO: o press em
@@ -3455,11 +3455,7 @@ fn update_indicators(s: &State) {
             continue;
         }
         let na_mesa = janelas.iter().any(|id| {
-            s.snap
-                .windows
-                .get(id)
-                .and_then(|w| w.on_current_workspace)
-                .unwrap_or(false)
+            sock::presenca_do(&s.snap, *id).unwrap_or(false)
         });
         if na_mesa {
             row.button.add_css_class("running");
@@ -3479,11 +3475,7 @@ fn update_indicators(s: &State) {
             continue;
         }
         let na_mesa = janelas.iter().any(|id| {
-            s.snap
-                .windows
-                .get(id)
-                .and_then(|w| w.on_current_workspace)
-                .unwrap_or(false)
+            sock::presenca_do(&s.snap, *id).unwrap_or(false)
         });
         if na_mesa {
             row.button.add_css_class("running");

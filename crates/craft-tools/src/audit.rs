@@ -992,6 +992,10 @@ const ICONES_DE_TEMA: &[&str] = &[
     // da 1.0-157 provou que o pacote não traz ícone com o nome dele;
     // o Papirus da casa entrega este em todos os tamanhos)
     "system-software-install",
+    // v168 — o glifo freedesktop do MODO CONSOLE (o elite-bigpicture.
+    // desktop: o Papirus da casa entrega o applications-games em todos
+    // os tamanhos — a mesma classe do system-software-install)
+    "applications-games",
 ];
 
 /// F29 — O PRIMEIRO BINÁRIO do campo Exec (a gramática desktop: o `env`

@@ -389,10 +389,13 @@ fn main() {
         return;
     }
     unsafe {
+        // a máscara do inotify é u32 no uapi (os IN_* do libc são c_int —
+        // o OR inteiro veste o cast ÚNICO no fim da expressão)
         libc::inotify_add_watch(
             inot,
             b"/dev/input\0".as_ptr().cast(),
-            libc::IN_CREATE | libc::IN_DELETE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM,
+            (libc::IN_CREATE | libc::IN_DELETE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM)
+                as u32,
         );
     }
 
@@ -461,7 +464,10 @@ fn main() {
                         libc::epoll_ctl(ep, libc::EPOLL_CTL_DEL, dev_fd, std::ptr::null_mut());
                         libc::close(dev_fd);
                     }
-                    eprintln!("elite-gamepad-trigger: {dev_path} desconectou (EOF) — o gesto dele morre com o fio");
+                    eprintln!(
+        "elite-gamepad-trigger: {} desconectou (EOF) — o gesto dele morre com o fio",
+        dev_path.display()
+    );
                 }
             }
         }
