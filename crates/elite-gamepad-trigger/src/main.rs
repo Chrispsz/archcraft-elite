@@ -73,8 +73,7 @@ const BIGPICTURE_BIN: &str = "/usr/local/bin/elite-bigpicture";
 /// O bit `code` do mapa EVIOCGBIT está aceso?
 fn bit_set(mapa: &[u8], code: u16) -> bool {
     let byte = (code / 8) as usize;
-    mapa.get(byte)
-        .map_or(false, |b| (b >> (code % 8)) & 1 == 1)
+    mapa.get(byte).is_some_and(|b| (b >> (code % 8)) & 1 == 1)
 }
 
 /// EVIOCGBIT(ev, len) — o _IOR('E', 0x20 + ev, len) do uapi (o request
@@ -185,10 +184,10 @@ impl Gesto {
     /// notas de release já cancelaram quem soltou antes)
     fn pronto(&self, agora: Instant) -> bool {
         let cheio = Duration::from_millis(SEGURAR_MS);
-        self.modo_desde.map_or(false, |t| agora.duration_since(t) >= cheio)
+        self.modo_desde.is_some_and(|t| agora.duration_since(t) >= cheio)
             || self
                 .combo_desde
-                .map_or(false, |t| agora.duration_since(t) >= cheio)
+                .is_some_and(|t| agora.duration_since(t) >= cheio)
     }
 
     /// Zera o gesto (após o disparo — o mesmo Hold não dispara 2×).
@@ -228,7 +227,7 @@ fn conf_le(chave: &str) -> Option<String> {
 
 /// O gatilho vive? (default LIGADO — a chave "0" estaciona).
 fn habilitado() -> bool {
-    conf_le("GAMEPAD_TRIGGER").map_or(true, |v| v != "0")
+    conf_le("GAMEPAD_TRIGGER").is_none_or(|v| v != "0")
 }
 
 // ── as cercas do disparo ──────────────────────────────────────────────────
@@ -365,7 +364,7 @@ fn lista_eventos() -> Vec<PathBuf> {
         .filter(|p| {
             p.file_name()
                 .and_then(|n| n.to_str())
-                .map_or(false, |n| n.starts_with("event") && n[5..].bytes().all(|b| b.is_ascii_digit()))
+                .is_some_and(|n| n.starts_with("event") && n[5..].bytes().all(|b| b.is_ascii_digit()))
         })
         .collect();
     v.sort();
