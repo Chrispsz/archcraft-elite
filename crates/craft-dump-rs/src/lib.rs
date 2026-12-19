@@ -1243,12 +1243,16 @@ pub fn anota_conhecido(linha: &str) -> Option<&'static str> {
     // do rig: `Cannot get portal org.freedesktop.portal.Inhibit` — o
     // app GTK pede o portal de inibição de ocioso e o xdg-desktop-
     // portal-gtk não o serve; a app segue VIVA sem inibir, o erro é do
-    // lado DO PORTAL — benigno, nomeado, nunca alarme)
+    // lado DO PORTAL — benigno, nomeado, nunca alarme. v169: com o
+    // org.freedesktop.ScreenSaver do elite-daemon no ar o caminho do
+    // portal-gtk VESTE (o Inhibit chega ao daemon) — a linha só sobra
+    // no rig com o portal de ERA de pé)
     if linha.contains("Cannot get portal org.freedesktop.portal.Inhibit") {
         return Some(
             "→ conhecido: o portal GTK não serve a interface Inhibit (o app \
              pede inibição de ocioso ao portal e ele recusa — o app segue \
-             vivo sem inibir; benigno do portal)",
+             vivo sem inibir; benigno do portal; v169: o ScreenSaver do \
+             elite-daemon cobre o caminho novo)",
         );
     }
     if linha.contains("bluetoothd")

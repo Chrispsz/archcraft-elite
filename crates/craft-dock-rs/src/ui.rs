@@ -2923,20 +2923,27 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
     }
     if wids.len() == 1 {
         let id = wids[0];
-        let flags = st
-            .borrow()
-            .snap
-            .windows
-            .get(&id)
-            .map(|w| w.flags)
-            .unwrap_or(0);
+        let (flags, na_mesa) = {
+            let s = st.borrow();
+            s.snap
+                .windows
+                .get(&id)
+                .map(|w| (w.flags, sock::na_mesa_viva(w, s.mesa)))
+                .unwrap_or((0, true))
+        };
         // E89 — O TOGGLE: 1 janela do app E ela é a FOCADA da sessão
         // (não minimizada, não fullscreen — sair de fullscreen é o Esc
         // do próprio app) → o clique MINIMIZA. O 2º clique deixa de
         // ser "nada acontece".
+        // v169 — O TOGGLE É SÓ DA MESA CORRENTE (a evidência do
+        // dump_consolidado 1.0-168: o clique em app focado de OUTRA
+        // mesa MINIMIZAVA em vez de LEVAR até a janela — a bandeira
+        // activated do último quadro não prova NADA sobre a mesa de
+        // agora; fora da mesa o clique é SEMPRE o Activate que cruza)
         if flags & sock::F_ACTIVATED != 0
             && flags & sock::F_MINIMIZED == 0
             && flags & sock::F_FULLSCREEN == 0
+            && na_mesa
             && pede_verbo(st, elite_core::BusReq::Minimize { id: id as u32 })
         {
             log(&format!("toggle: minimizado por id {id} (o eco chega pelo fio — o clique não esperou)"));
@@ -3458,12 +3465,15 @@ fn update_indicators(s: &State) {
             row.button.remove_css_class("outra-mesa");
             continue;
         }
+        // v169 — A RÉGUA da MESA VIVA (a pureza testada do sock::na_mesa_viva:
+        // a presença do protocolo, a TAG da minimizada e o presumido v165
+        // — o unwrap_or(false) de v168 meia-luzava o desconhecido e a
+        // minimizada da PRÓPRIA mesa; o marcador segue o estado REAL)
         let na_mesa = janelas.iter().any(|id| {
             s.snap
                 .windows
                 .get(id)
-                .and_then(|w| w.on_current_workspace)
-                .unwrap_or(false)
+                .is_some_and(|w| sock::na_mesa_viva(w, s.mesa))
         });
         if na_mesa {
             row.button.add_css_class("running");
@@ -3473,8 +3483,8 @@ fn update_indicators(s: &State) {
             row.button.add_css_class("outra-mesa");
         }
     }
-    // os RAW julgam pela MESMA régua (a presença da janela do sem-nome
-    // no viewport — a meia-luz também é do raw que vive em outra mesa)
+    // os RAW julgam pela MESMA régua (a mesa viva da janela do sem-nome
+    // — a meia-luz também é do raw que vive em outra mesa)
     for (key, row) in s.raws.iter() {
         let janelas = sock::raw_windows(&s.snap, key, false);
         if janelas.is_empty() {
@@ -3486,8 +3496,7 @@ fn update_indicators(s: &State) {
             s.snap
                 .windows
                 .get(id)
-                .and_then(|w| w.on_current_workspace)
-                .unwrap_or(false)
+                .is_some_and(|w| sock::na_mesa_viva(w, s.mesa))
         });
         if na_mesa {
             row.button.add_css_class("running");

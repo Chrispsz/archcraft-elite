@@ -588,6 +588,18 @@ fn inibe(on: bool) {
         return; // o primeiro da fila vestiu — o eco sai calado
     }
     if let Some(fd) = pede_inibidor() {
+        // v169 — A RECONFERÊNCIA DA CORRIDA (a evidência do dump 1.0-168:
+        // o inibidor "Modo de jogo ativo" VIVO com o estado INATIVO no
+        // bus — o `Off` de outra thread caía ENTRE a checagem de cima e o
+        // store AQUI: o fd nascia ÓRFÃO de estado e NENHUM caminho o
+        // devolvia; o julgamento AGORA é DEPOIS da aquisição — o jogo
+        // desligou no meio da espera? o fd MORRE na hora)
+        if !ATIVO.load(Ordering::SeqCst) {
+            eprintln!(
+                "elite-daemon: o jogo desligou durante a aquisição do inibidor — o fd cai SEM vestir (a corrida do inibidor órfão morre; v169)"
+            );
+            return; // o drop do fd devolve o logind no mesmo gesto
+        }
         *INIBIDOR.lock().unwrap_or_else(|e| e.into_inner()) = Some(fd);
         eprintln!("elite-daemon: inibidor logind (idle:sleep · block) segurado pelo jogo");
     }
@@ -648,9 +660,44 @@ pub fn rearma_se_ativo() {
     inibe(true);
 }
 
+/// v169 — O RECONCILIADOR DO INIBIDOR (o juízo de sanidade que o
+/// ouvidor do gamemoded roda a cada ciclo de 2s: um fd VIVO com o
+/// estado INATIVO é a corrida de era que NENHUM caminho devolvia — o
+/// dump 1.0-168 fotografou o "Modo de jogo ativo" preso por horas sem
+/// Steam, gamescope ou jogo vivo; o reconciliador CEIFA o órfão e a
+/// voz no papel nomeia o feito). Puro para a porta dos testes.
+pub fn reconcilia_inibidor(ativo: bool, inibidor_vivo: bool) -> bool {
+    !ativo && inibidor_vivo // true = o fd órfão deve cair
+}
+
+/// v169 — A PASSADA DO RECONCILIADOR (chamada pelo poller do gamemoded:
+/// barato, um load e um lock por ciclo de 2s).
+pub fn reconcilia() {
+    if reconcilia_inibidor(
+        ATIVO.load(Ordering::SeqCst),
+        INIBIDOR.lock().unwrap_or_else(|e| e.into_inner()).is_some(),
+    ) {
+        *INIBIDOR.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        eprintln!(
+            "elite-daemon: o reconciliador CEIFOU o inibidor órfão (estado inativo + fd vivo — a corrida de era morre; v169)"
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn v169_o_reconciliador_ceifa_so_o_orfao() {
+        // estado INATIVO + fd VIVO = o órfão de era (o dump 1.0-168:
+        // "Modo de jogo ativo" preso sem jogo vivo) — CAI
+        assert!(reconcilia_inibidor(false, true), "o fd órfão cai");
+        // os TRÊS estados saudáveis NUNCA são tocados
+        assert!(!reconcilia_inibidor(true, true), "jogo ativo com fd é o contrato");
+        assert!(!reconcilia_inibidor(false, false), "nada vivo, nada a fazer");
+        assert!(!reconcilia_inibidor(true, false), "o rearma cuida do ativo sem fd");
+    }
 
     // ── F5 (1.0-124) — o plano de forca do modo de jogo ──
 

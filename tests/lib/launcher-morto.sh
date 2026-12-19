@@ -61,6 +61,10 @@ for arq in "${ARQVOS[@]}"; do
                 # v167: os contratos que COBRAM a colheita (a linha do teste
                 # nomeia o morto para provar que a limpeza existe)
                 if (F ~ /^tests\/phases\// && $0 ~ /launcher-morto\.sh\)$/) next
+                # v169: a PERÍCIA do dump (o `pacman -Q` do script de coleta
+                # PROVA que o morto segue morto — a verificação é a menção
+                # mais legítima de todas: cobrar a ausência)
+                if (tolower($0) ~ /pacman -q .*fuzzel/) next
                 if (F ~ /^elite\/packages\.remove$/ && l == m) next
                 if (tolower($0) ~ m) print F ":" NR ": " $0
             }' "$arq")"

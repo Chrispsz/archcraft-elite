@@ -62,6 +62,15 @@ if command -v flock >/dev/null 2>&1; then
 fi
 
 tlog "post-upgrade: iniciando (E129 — a migração autônoma da constituição §4)"
+# v169 — O CARIMBO DE CONTEXTO (a nota E111 do dump 1.0-168: a migração
+# de era foi fotografada correndo ANTES do pacote novo assumir e ninguém
+# podia provar o contrário — a primeira linha da dose AGORA nomeia a
+# versão INSTALADA no disco: se o papel diz 1.0-169, a migração que
+# segue correu com o pacote novo de pé, a prova mora no próprio papel)
+_v169_versao="$(pacman -Q elite-system 2>/dev/null | awk '{print $2}')"
+[ -n "$_v169_versao" ] \
+    && tlog "v169 contexto: a dose corre com o elite-system $_v169_versao INSTALADO (o pacman só chama o post_upgrade DEPOIS da extração — o papel prova o E111)"
+unset _v169_versao
 
 # ── F28-b (1.0-148) — A FRONTEIRA DA TRANSAÇÃO (o dossiê-unificado
 #      denunciou: o recomeço de era vestia DENTRO da transação — o
@@ -1266,6 +1275,302 @@ v168_migra_frame0() {
     unset _v168_raiz _v168_juiz _v168_h1 _v168_as _v168_uid1 _v168_tmp
 }
 
+
+# ══ v169 (1.0-169) — A DOSE DA ESTABILIZAÇÃO: O MODO CONSOLE SAI, O ══════
+#      JOURNAL VOLTA, O DRIFT DO SKEL MORRE (as evidências do
+#      dump_consolidado_elite_system_1_0_168 lidas de ponta a ponta)
+
+# v169 — O MODO CONSOLE SAI DOS RIGS VIVOS (a decisão fechada do dono:
+# o elite-bigpicture caía em <1s nas 5 tentativas — o systemd-inhibit
+# --what=idle:lock é recusado pelo logind moderno (rc=1, 'Invalid what
+# specification') e o script ainda disparava steam -shutdown
+# incondicional; o gamescope isolado subia mas o 'Switch to Desktop'
+# travava no labwc. Quem quiser o Big Picture usa o da própria Steam).
+# O QUE SAI dos homes: o atalho W-g e seus comentários do rc.xml, a
+# windowRule do gamescope aninhado, o item "Modo Console" do menu.xml,
+# o conf e o log do modo. Grep-gated (o arquivo sem a marca é domínio
+# do dono), backup único, juiz de XML ANTES do papel, escrita atômica.
+v169_console_sai() {
+    _v169_raiz="${1:-/home}"
+    _v169_juiz="${2:-}"
+    for _v169_h1 in "$_v169_raiz"/*; do
+        [ -d "$_v169_h1" ] || continue
+        if [ -z "$_v169_juiz" ]; then
+            _v169_uid1="$(stat -c %u "$_v169_h1" 2>/dev/null || echo 0)"
+            case "$_v169_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v169_uid1" -ge 1000 ] || continue
+        fi
+        # (1) o rc.xml: o atalho W-g + a windowRule do gamescope
+        _v169_rc="$_v169_h1/.config/labwc/rc.xml"
+        if [ -f "$_v169_rc" ] && grep -q 'elite-bigpicture' "$_v169_rc" 2>/dev/null; then
+            caminho_livre "$_v169_rc" || continue
+            _v169_tmp="$(mktemp "${_v169_rc%/*}/.elite-v169rc.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v169_tmp" ]; then
+                # os DOIS blocos de era morrem por FAIXA (o comentário
+                # v168 até o fechamento do próprio elemento)
+                sed -e '/<!-- v168 — O MODO CONSOLE/,/<\/keybind>/d' \
+                    -e '/<!-- v168 — O GAMESCOPE ANINHADO DO MODO CONSOLE/,/<\/windowRule>/d' \
+                    "$_v169_rc" >"$_v169_tmp" 2>/dev/null
+                if [ -s "$_v169_tmp" ] && ! grep -q 'elite-bigpicture' "$_v169_tmp" 2>/dev/null; then
+                    _v169_ok=1
+                    if command -v xmllint >/dev/null 2>&1; then
+                        xmllint --noout "$_v169_tmp" >/dev/null 2>&1 || _v169_ok=0
+                    elif command -v craft-audit >/dev/null 2>&1; then
+                        craft-audit xml "$_v169_tmp" >/dev/null 2>&1 || _v169_ok=0
+                    fi
+                    if [ "$_v169_ok" = 1 ]; then
+                        [ -e "${_v169_rc}.bak-elite-v169" ] || cp -p "$_v169_rc" "${_v169_rc}.bak-elite-v169" 2>/dev/null || true
+                        cat "$_v169_tmp" >"$_v169_rc" 2>/dev/null \
+                            && tlog "v169 console: o atalho W-g e a windowRule do gamescope SAÍRAM do rc.xml do uid ${_v169_uid1:-juiz} (o Modo Console morreu — backup .bak-elite-v169 ao lado)" \
+                            || tlog "v169 console: o rc.xml do uid ${_v169_uid1:-juiz} RECUSOU a escrita (o arquivo segue de pé)"
+                    else
+                        tlog "v169 console: o rc.xml do uid ${_v169_uid1:-juiz} não passou no juiz de XML (o arquivo segue de pé — o réu fica nomeado)"
+                    fi
+                fi
+                rm -f "$_v169_tmp" 2>/dev/null || true
+            fi
+        fi
+        # (2) o menu.xml: o item "Modo Console"
+        _v169_m="$_v169_h1/.config/labwc/menu.xml"
+        if [ -f "$_v169_m" ] && grep -q 'elite-bigpicture --source menu' "$_v169_m" 2>/dev/null; then
+            caminho_livre "$_v169_m" || continue
+            _v169_tmp="$(mktemp "${_v169_m%/*}/.elite-v169m.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v169_tmp" ]; then
+                sed -e '/<!-- v168 — O MODO CONSOLE (o Steam Big Picture universal da casa: o/,/<\/item>/d' \
+                    "$_v169_m" >"$_v169_tmp" 2>/dev/null
+                if [ -s "$_v169_tmp" ] && ! grep -q 'elite-bigpicture' "$_v169_tmp" 2>/dev/null; then
+                    _v169_ok=1
+                    if command -v xmllint >/dev/null 2>&1; then
+                        xmllint --noout "$_v169_tmp" >/dev/null 2>&1 || _v169_ok=0
+                    elif command -v craft-audit >/dev/null 2>&1; then
+                        craft-audit xml "$_v169_tmp" >/dev/null 2>&1 || _v169_ok=0
+                    fi
+                    if [ "$_v169_ok" = 1 ]; then
+                        [ -e "${_v169_m}.bak-elite-v169" ] || cp -p "$_v169_m" "${_v169_m}.bak-elite-v169" 2>/dev/null || true
+                        cat "$_v169_tmp" >"$_v169_m" 2>/dev/null \
+                            && tlog "v169 console: o item Modo Console SAIU do menu.xml do uid ${_v169_uid1:-juiz} (backup .bak-elite-v169 ao lado)" \
+                            || true
+                    fi
+                fi
+                rm -f "$_v169_tmp" 2>/dev/null || true
+            fi
+        fi
+        # (3) os fósseis do modo no home (conf + log de estado)
+        rm -f "$_v169_h1/.config/elite/bigpicture.conf" "$_v169_h1/.local/state/elite/bigpicture.log" 2>/dev/null || true
+    done
+    unset _v169_raiz _v169_juiz _v169_h1 _v169_uid1 _v169_rc _v169_m _v169_tmp _v169_ok
+}
+
+# v169 — O JOURNAL PERSISTENTE DE VOLTA (a evidência provada em 19/12:
+# /etc/systemd/journald.conf.d/volatile-storage.conf — Storage=volatile,
+# SEM dono de pacote (pacman -Qo recusa), criado em 3 nov 20:24 — vence
+# o 99-elite-cap.conf em ordem alfabética e deixa journalctl -b -1 e
+# journalctl --user -b VAZIOS). O fóssil de instalador de era morre e o
+# journald renasce lendo o Storage=persistent da casa NA HORA.
+v169_journald_persistente() {
+    _v169_f="/etc/systemd/journald.conf.d/volatile-storage.conf"
+    if [ -e "$_v169_f" ]; then
+        if rm -f "$_v169_f" 2>/dev/null; then
+            systemctl try-restart systemd-journald.service >/dev/null 2>&1 || true
+            tlog "v169 journal: o fóssil volatile-storage.conf SAIU e o journald renasceu (o 99-elite-cap.conf da casa volta a valer — Storage=persistent · SystemMaxUse=100M · RuntimeMaxUse=64M; journalctl -b -1 e --user voltam a contar a história)"
+        else
+            tlog "v169 journal: o fóssil volatile-storage.conf RECUSOU a saída (rm falhou — nomeado, a próxima dose tenta)"
+        fi
+    fi
+    unset _v169_f
+}
+
+# v169 — O ENVIRONMENT DOS DEZ LIVROS (a evidência: o home congelado na
+# v2.3.5 — FALTAVAM as 10 variáveis Wayland/Qt6/Proton/SDL do skel novo
+# porque o heal por assinatura nunca entregou a era nova). A régua:
+# papel da casa sem GTK_CSD=0 é o FÓSSIL INTEIRO de era → renova do
+# skel COM a materialização do XDG_DATA_DIRS (a regra v153: caminho
+# absoluto, nunca ~); papel moderno ganha só o CINTO (variável que
+# faltar entra no fim — o dono que apagou UMA continua dono do resto).
+v169_environment_dez() {
+    _v169_raiz="${1:-/home}"
+    _v169_juiz="${2:-}"
+    _v169_skel="/etc/skel/.config/labwc/environment"
+    for _v169_h1 in "$_v169_raiz"/*; do
+        [ -d "$_v169_h1" ] || continue
+        _v169_env="$_v169_h1/.config/labwc/environment"
+        [ -f "$_v169_env" ] || continue
+        [ -r "$_v169_skel" ] || break
+        if [ -z "$_v169_juiz" ]; then
+            _v169_uid1="$(stat -c %u "$_v169_h1" 2>/dev/null || echo 0)"
+            case "$_v169_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v169_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v169_env" || continue
+        grep -q 'ambiente da sessão labwc' "$_v169_env" 2>/dev/null || continue
+        if ! grep -q '^GTK_CSD=0' "$_v169_env" 2>/dev/null; then
+            # o FÓSSIL de era: renova do skel COM a materialização
+            _v169_tmp="$(mktemp "${_v169_env%/*}/.elite-v169e.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v169_tmp" ]; then
+                sed "s|^XDG_DATA_DIRS=.*|XDG_DATA_DIRS=$_v169_h1/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share|" \
+                    "$_v169_skel" >"$_v169_tmp" 2>/dev/null
+                if [ -s "$_v169_tmp" ] && grep -q '^GTK_CSD=0' "$_v169_tmp" 2>/dev/null \
+                   && grep -qF "XDG_DATA_DIRS=$_v169_h1/.local/share/flatpak/exports/share:" "$_v169_tmp" 2>/dev/null; then
+                    [ -e "${_v169_env}.bak-elite-v169" ] || cp -p "$_v169_env" "${_v169_env}.bak-elite-v169" 2>/dev/null || true
+                    chown --reference="$_v169_env" "$_v169_tmp" 2>/dev/null || true
+                    chmod --reference="$_v169_env" "$_v169_tmp" 2>/dev/null || true
+                    cat "$_v169_tmp" >"$_v169_env" 2>/dev/null \
+                        && tlog "v169 environment: o fóssil v2.3.5 do uid ${_v169_uid1:-juiz} RENOVOU do skel (as 10 variáveis Wayland/Qt6/Proton/SDL + o XDG materializado absoluto — backup .bak-elite-v169)" \
+                        || tlog "v169 environment: o papel do uid ${_v169_uid1:-juiz} RECUSOU a escrita (o arquivo segue de pé)"
+                else
+                    tlog "v169 environment: o uid ${_v169_uid1:-juiz} não vestiu a renovação (a peça não casou — nada tocou)"
+                fi
+                rm -f "$_v169_tmp" 2>/dev/null || true
+            fi
+        else
+            # o papel MODERNO: o cinto das que faltam (append no fim)
+            _v169_faltou=""
+            _v169_tmp="$(mktemp "${_v169_env%/*}/.elite-v169c.XXXXXX" 2>/dev/null || true)"
+            [ -n "$_v169_tmp" ] || continue
+            cp "$_v169_env" "$_v169_tmp" 2>/dev/null || { rm -f "$_v169_tmp" 2>/dev/null; continue; }
+            for _v169_var in GTK_CSD GDK_BACKEND QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_WAYLAND_DISABLE_WINDOWDECORATION MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT PROTON_ENABLE_WAYLAND PROTON_USE_NTSYNC SDL_VIDEODRIVER; do
+                grep -q "^$_v169_var=" "$_v169_env" 2>/dev/null && continue
+                _v169_val="$(sed -n "s/^$_v169_var=//p" "$_v169_skel" 2>/dev/null | head -n 1)"
+                [ -n "$_v169_val" ] || continue
+                printf '%s=%s\n' "$_v169_var" "$_v169_val" >>"$_v169_tmp" 2>/dev/null
+                _v169_faltou="$_v169_faltou $_v169_var"
+            done
+            if [ -n "$_v169_faltou" ]; then
+                [ -e "${_v169_env}.bak-elite-v169" ] || cp -p "$_v169_env" "${_v169_env}.bak-elite-v169" 2>/dev/null || true
+                cat "$_v169_tmp" >"$_v169_env" 2>/dev/null \
+                    && tlog "v169 environment: o cinto vestiu no uid ${_v169_uid1:-juiz} ($_v169_faltou — o resto do papel do dono seguiu intocado)" \
+                    || true
+            fi
+            rm -f "$_v169_tmp" 2>/dev/null || true
+            unset _v169_faltou _v169_var _v169_val
+        fi
+    done
+    unset _v169_raiz _v169_juiz _v169_h1 _v169_env _v169_uid1 _v169_tmp _v169_skel
+}
+
+# v169 — O AUTOSTART DOS TRÊS BLOCOS (a evidência: o home tocado às
+# 14:31:40 ANTES da dose 1.0-168 assumir — o drift que o E111 contou).
+# Os TRÊS blocos que o skel novo veste e o rig de era nunca recebeu:
+#   (1) o comentário v167 do XAUTHORITY (a peça §0 já vive no rig pela
+#       v168_migra_frame0 — o COMENTÁRIO é a página do papel);
+#   (2) o GUARD do chaveiro vivo (o pgrep antes do --start: o PAM já
+#       nasce o daemon e o frame 0 vestia um SEGUNDO — os avisos 'The
+#       Secret Service was already initialized' ×2 + discover_other_
+#       daemon de todo boot);
+#   (3) o bloco F33-BLOCO-10b NOVO do blueman (a negação oficial
+#       '!GameControllerWakelock' — o sed de era deixava @as [] e o
+#       PersistentPluginManager carregava TODOS).
+# Backup único, sh -n no papel novo, chown do dono — e o gsettings do
+# blueman VESTE NA SESSÃO VIVA (o dono não espera o relogin).
+v169_autostart_tres() {
+    _v169_raiz="${1:-/home}"
+    _v169_juiz="${2:-}"
+    _v169_skel="/etc/skel/.config/labwc/autostart"
+    for _v169_h1 in "$_v169_raiz"/*; do
+        [ -d "$_v169_h1" ] || continue
+        _v169_as="$_v169_h1/.config/labwc/autostart"
+        [ -f "$_v169_as" ] || continue
+        [ -r "$_v169_skel" ] || break
+        if [ -z "$_v169_juiz" ]; then
+            _v169_uid1="$(stat -c %u "$_v169_h1" 2>/dev/null || echo 0)"
+            case "$_v169_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v169_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v169_as" || continue
+        head -n 20 "$_v169_as" 2>/dev/null | grep -q "Archcraft ELITE" || continue
+        _v169_mudou=0
+        _v169_tmp="$(mktemp "${_v169_as%/*}/.elite-v169a.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v169_tmp" ] || continue
+        cp "$_v169_as" "$_v169_tmp" 2>/dev/null || { rm -f "$_v169_tmp" 2>/dev/null; continue; }
+
+        # (1) o comentário v167 do XAUTHORITY (ancora na linha do 0b)
+        if ! grep -q 'v167 — O XAUTHORITY NO MESMO GESTO' "$_v169_tmp" 2>/dev/null \
+           && grep -q '^# ── 0b\. F9 (1\.0-128)' "$_v169_tmp" 2>/dev/null; then
+            sed -i '/^# ── 0b\. F9 (1\.0-128)/i\
+#     v167 — O XAUTHORITY NO MESMO GESTO (a diretriz da ponte de área de\
+#     transferência: o cliente X11/Xwayland que nasce de uma unit --user ou\
+#     do D-Bus herda o ambiente do userd — sem a variável exportada, cada\
+#     um chuta o ~/.Xauthority e o Xwayland do labwc recusa o que não\
+#     casa; o nome VIAJA quando o compositor o veste e a ferramenta\
+#     ignora o nome sem valor no ambiente — o no-op de sempre).\
+' "$_v169_tmp" 2>/dev/null \
+                && _v169_mudou=$((_v169_mudou + 1))
+        fi
+
+        # (2) o GUARD do chaveiro (a linha de era vira o if de duas linhas)
+        if grep -qF 'if command -v gnome-keyring-daemon >/dev/null 2>&1; then' "$_v169_tmp" 2>/dev/null \
+           && ! grep -q 'pgrep -u "$(id -u)" -x gnome-keyring-d' "$_v169_tmp" 2>/dev/null; then
+            sed -i 's|^if command -v gnome-keyring-daemon >/dev/null 2>&1; then$|if command -v gnome-keyring-daemon >/dev/null 2>\&1 \\\n   \&\& ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>\&1; then|' "$_v169_tmp" 2>/dev/null \
+                && _v169_mudou=$((_v169_mudou + 1))
+        fi
+
+        # (3) o bloco F33-BLOCO-10b NOVO (o skel inteiro da região troca
+        # o de era — o juízo é o STRIP do @as: o bloco novo carrega
+        # `_bl="${_bl#@as }"` e a negação oficial '!GameControllerWakelock';
+        # o de era (o dump fotografou @as [] eterno) NÃO carrega)
+        if grep -q '^# END F33-BLOCO-10b' "$_v169_tmp" 2>/dev/null \
+           && ! sed -n '/^# ── 10b\. v153 (F33)/,/^# END F33-BLOCO-10b/p' "$_v169_tmp" 2>/dev/null | grep -qF '_bl="${_bl#@as }"'; then
+            _v169_tmp2="$(mktemp "${_v169_as%/*}/.elite-v169b.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v169_tmp2" ]; then
+                sed -n '/^# ── 10b\. v153 (F33)/,/^# END F33-BLOCO-10b/p' "$_v169_skel" >"$_v169_tmp2.bloco" 2>/dev/null
+                awk -v bloco="$_v169_tmp2.bloco" '
+                    /^# ── 10b\. v153 \(F33\)/ { while ((getline linha < bloco) > 0) print linha; close(bloco); pula = 1; next }
+                    /^# END F33-BLOCO-10b/ { pula = 0; next }
+                    !pula { print }
+                ' "$_v169_tmp" >"$_v169_tmp2" 2>/dev/null
+                if [ -s "$_v169_tmp2" ] && grep -q "'!GameControllerWakelock'" "$_v169_tmp2" 2>/dev/null; then
+                    cat "$_v169_tmp2" >"$_v169_tmp" 2>/dev/null
+                    _v169_mudou=$((_v169_mudou + 1))
+                fi
+                rm -f "$_v169_tmp2" "$_v169_tmp2.bloco" 2>/dev/null || true
+            fi
+            unset _v169_tmp2
+        fi
+
+        if [ "$_v169_mudou" -gt 0 ] && sh -n "$_v169_tmp" 2>/dev/null; then
+            [ -e "${_v169_as}.bak-elite-v169" ] || cp -p "$_v169_as" "${_v169_as}.bak-elite-v169" 2>/dev/null || true
+            cat "$_v169_tmp" >"$_v169_as" 2>/dev/null \
+                && tlog "v169 autostart: $_v169_mudou bloco(s) do skel novo vestiram no uid ${_v169_uid1:-juiz} (XAUTHORITY-comentário · guard do chaveiro · '!GameControllerWakelock' — backup .bak-elite-v169)" \
+                || tlog "v169 autostart: o papel do uid ${_v169_uid1:-juiz} RECUSOU a escrita (o arquivo segue de pé)"
+        elif [ "$_v169_mudou" -gt 0 ]; then
+            tlog "v169 autostart: o papel novo do uid ${_v169_uid1:-juiz} NÃO passou no sh -n (nada vestiu — o réu fica nomeado)"
+        fi
+        rm -f "$_v169_tmp" 2>/dev/null || true
+        unset _v169_mudou
+
+        # (4) O GSETTINGS DO BLUEMAN NA SESSÃO VIVA (a ordem do dono: o
+        # '!GameControllerWakelock' veste AGORA no bus do dono — sem
+        # esperar o relogin do autostart)
+        if [ -z "$_v169_juiz" ] && [ -n "${_v169_uid1:-}" ] && [ "$_v169_uid1" -ge 1000 ] 2>/dev/null; then
+            _v169_bus="/run/user/$_v169_uid1/bus"
+            if [ -S "$_v169_bus" ] && command -v runuser >/dev/null 2>&1; then
+                runuser -u "#$_v169_uid1" -- env \
+                    DBUS_SESSION_BUS_ADDRESS="unix:path=$_v169_bus" \
+                    HOME="$_v169_h1" \
+                    /bin/sh -c '
+                        command -v gsettings >/dev/null 2>&1 || exit 0
+                        gsettings list-schemas 2>/dev/null | grep -q "^org\.blueman\.general$" || exit 0
+                        _b="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+                        _b="${_b#@as }"
+                        case "$_b" in
+                            *"'"'"'!GameControllerWakelock'"'"'"*) exit 0 ;;
+                        esac
+                        _l="$(printf "%s" "$_b" | sed -e "s/'"'"'GameControllerWakelock'"'"',[[:space:]]*//" -e "s/,[[:space:]]*'"'"'GameControllerWakelock'"'"'//" -e "s/'"'"'GameControllerWakelock'"'"'//" -e "s/,[[:space:]]*]/]/")"
+                        case "$_l" in
+                            "[]") _n="['"'"'!GameControllerWakelock'"'"']" ;;
+                            *)    _n="${_l%]}, '"'"'!GameControllerWakelock'"'"']" ;;
+                        esac
+                        gsettings set org.blueman.general plugin-list "$_n" >/dev/null 2>&1 || true
+                    ' >/dev/null 2>&1 \
+                    && tlog "v169 blueman: o '!GameControllerWakelock' vestiu NA SESSÃO VIVA do uid $_v169_uid1 (o plugin X11 não acorda mais nem no manager sob demanda — sem esperar relogin)"
+            fi
+            unset _v169_bus
+        fi
+    done
+    unset _v169_raiz _v169_juiz _v169_h1 _v169_as _v169_uid1 _v169_tmp _v169_skel
+}
+
+
 v163_mesas_reais() {
     _v163_raiz="${1:-/home}"
     _v163_juiz="${2:-}"
@@ -2431,21 +2736,16 @@ v156_migra_menu() {
            && grep -q 'wdisplays' "$_v156m_m" 2>/dev/null; then
             _v156m_insere=1
         fi
-        # v168 — O MODO CONSOLE NO MENU DA MESA (a mesma mão da projeção
-        # v162: o cardápio da casa que ainda não o tem ganha o item DEPOIS
-        # do Atualizar; o menu SEM o craft-update é domínio do dono)
-        _v168_insere=0
-        if ! grep -q 'elite-bigpicture' "$_v156m_m" 2>/dev/null \
-           && grep -q 'craft-update' "$_v156m_m" 2>/dev/null; then
-            _v168_insere=1
-        fi
+        # v169 — O MODO CONSOLE SAI DO CARDÁPIO DE VEZ (a decisão fechada
+        # do dono: a injeção de v168 morre COM a porta — quem quiser o
+        # Big Picture usa o da própria Steam; a colheita dos rigs é a
+        # v169_console_sai lá em cima)
         # o portão grep: as DUAS formas de era (o ';' cru da F31 E o
         # wrapper sh -c da F33) — o menu sem elas E sem as inserções
         # pendentes é domínio do dono
         grep -q 'command="elite-daemon overlays; ' "$_v156m_m" 2>/dev/null \
             || grep -qF "command=\"sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; " "$_v156m_m" 2>/dev/null \
             || [ "$_v156m_insere" = 1 ] \
-            || [ "$_v168_insere" = 1 ] \
             || continue
         _v156m_bak="${_v156m_m}.bak-elite-menu-$(date +%Y%m%d 2>/dev/null || echo v156)"
         [ -f "$_v156m_bak" ] || cp -p "$_v156m_m" "$_v156m_bak" 2>/dev/null || true
@@ -2461,7 +2761,7 @@ v156_migra_menu() {
             # o foot da casa (o argv puro NÃO expande variável) e o
             # resto da linha segue INTACTO (indentação, /> e comentários
             # de dono incluídos)
-            awk -v sq="'" -v insere="$_v156m_insere" -v bp="$_v168_insere" '
+            awk -v sq="'" -v insere="$_v156m_insere" '
                 function despe(v) {
                     # o ${TERMINAL:-foot} de era vira o foot da casa —
                     # com ou sem as entidades &quot; de era, com ou sem o
@@ -2477,20 +2777,6 @@ v156_migra_menu() {
                     # (0) v162 — A BANDEIRA DO TELAS (o item de telas de
                     # qualquer era anuncia a casa onde a PROJEÇÃO nasce)
                     if (insere && index($0, "wdisplays") > 0) wdis = 1
-                    # (0.4) v168 — O MODO CONSOLE NASCE DEPOIS do item
-                    # Atualizar fechado (o cardápio da casa ganha a porta
-                    # do jogo; o menu do dono sem o craft-update segue
-                    # intocado — o portão de fora já decidiu)
-                    if (bp && index($0, "craft-update") > 0) upd = 1
-                    if (bp && upd && index($0, "</item>") > 0) {
-                        print
-                        print "    <item label=\"Modo Console\">"
-                        print "      <action name=\"Execute\" command=\"elite-bigpicture --source menu\" />"
-                        print "    </item>"
-                        upd = 0
-                        bp = 0
-                        next
-                    }
                     # (0.5) v162 — O ITEM PROJEÇÃO NASCE DEPOIS do Telas
                     # fechado (a mesma mão do W-p no cardápio da mesa)
                     if (insere && wdis && index($0, "</item>") > 0) {
@@ -4047,16 +4333,45 @@ for _hdir in /home/*; do
             DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
             HOME="$_home" \
             /usr/local/bin/craft-rice 2>&1 || true)"
+        # v169 — O CINTO DO RECONFIGURE CONFIRMADO (a evidência do dump
+        # 1.0-168 — o aviso E111 'craft-rice correu (uid 1000) sem
+        # reconfigure confirmado' em toda dose: o rice de era tentava o
+        # labwc-msg sozinho e o belt de baixo chamava `labwc
+        # --reconfigure`, um caminho que não confirma NADA no papel. A
+        # régua nova: quando o rice NÃO confirma, ESTE belt veste o
+        # labwc-msg com a MESMA rede de 6 tentativas do craft-rice e o
+        # VEREDITO nomeado — o aviso de era só sai quando o
+        # reconfigure de verdade não respondeu E o belt também falhou)
+        _v169_rc_ok=0
         case "$_out" in
-            *'reconfigure aplicado'*) tlog "sessão: peles renovadas + reconfigure (uid $uid) — o rice novo vale sem relogin"; _f14_pele_mudou=1 ;;
-            *renovada*|*'entregue (primeiro uso)'*) _f14_pele_mudou=1; tlog "sessão: craft-rice correu (uid $uid, sem socket de sessão viva o reconfigure fica para o arranque)" ;;
-            *) tlog "sessão: craft-rice correu (uid $uid, sem socket de sessão viva o reconfigure fica para o arranque)" ;;
+            *'reconfigure aplicado'*) _v169_rc_ok=1; tlog "sessão: peles renovadas + reconfigure (uid $uid) — o rice novo vale sem relogin"; _f14_pele_mudou=1 ;;
+            *renovada*|*'entregue (primeiro uso)'*) _f14_pele_mudou=1 ;;
+            *) : ;;
         esac
-        if [ "$uid" != "$(id -u)" ]; then
-            runuser -u "#$uid" -- env XDG_RUNTIME_DIR="/run/user/$uid" \
-                WAYLAND_DISPLAY="$_wd" HOME="$_home" \
-                labwc --reconfigure >/dev/null 2>&1 || true
+        if [ "$_v169_rc_ok" = 0 ] && [ "$uid" != "$(id -u)" ] \
+           && command -v labwc-msg >/dev/null 2>&1; then
+            _v169_i=1
+            while [ "$_v169_i" -le 6 ]; do
+                if runuser -u "#$uid" -- env \
+                        XDG_RUNTIME_DIR="/run/user/$uid" \
+                        WAYLAND_DISPLAY="$_wd" HOME="$_home" \
+                        labwc-msg reconfigure >/dev/null 2>&1; then
+                    _v169_rc_ok=1
+                    break
+                fi
+                sleep 0.5
+                _v169_i=$((_v169_i + 1))
+            done
+            if [ "$_v169_rc_ok" = 1 ]; then
+                tlog "sessão: reconfigure CONFIRMADO pelo belt do labwc-msg (uid $uid, tentativa $_v169_i — as peles valem na sessão viva; o aviso E111 de era morre)"
+            fi
         fi
+        if [ "$_v169_rc_ok" = 0 ]; then
+            # o honesto de sempre: quem não respondeu NÃO é chamado de
+            # aplicado (a lição E33 — mas agora com o belt de verdade)
+            tlog "sessão: o reconfigure NÃO respondeu nem ao rice nem ao belt (uid $uid) — as peles valem no próximo arranque (réu nomeado; sem sessão gráfica alcançável é o honesto de sempre)"
+        fi
+        unset _v169_rc_ok _v169_i
     else
         # sem sessão viva: o rice corre MESMO ASSIM (as peles valem no
         # próximo arranque — o rig sem login aberto recebe a cura igual)
@@ -7257,6 +7572,30 @@ done
 unset _f16b _f16b_h _f16b_uid _f16b_n
 
 
+# ── v169 — O MODO CONSOLE SAI DO SISTEMA (a decisão fechada do dono no ──
+#      dump_consolidado 1.0-168: o elite-bigpicture caía em <1s — o
+#      systemd-inhibit --what=idle:lock é recusado pelo logind moderno
+#      e o script ainda derrubava a Steam incondicional; o gamescope
+#      isolado subia mas o 'Switch to Desktop' travava no labwc. O
+#      PACOTE já não carrega nada (os arquivos dele saem pela própria
+#      transação); AQUI morre o QUE FICA DE PÉ nos rigs de era:
+#        · o RESIDENTE vivo (o elite-gamepad-trigger spawnado pelo
+#          supervisor do daemon ANTIGO — o binário sumiu com a dose, o
+#          respawn de era ia chorar no bars.log a cada 60s até o
+#          relogin; o TERM colhe o corpo e o relogin entrega a fila
+#          NOVA sem a vaga);
+#        · os fósseis SEM dono (o conf mestre de /usr/local/share e o
+#          .desktop — o pacman leva os DELE; estes são os de fora).
+#      O CONTROLE segue NATIVO: a regra udev/uaccess do controle e o
+#      fix do autosuspend do Bluetooth NÃO SÃO TOCADOS (o Pro Controller
+#      segue funcionando na Steam, na Hydra e nos emuladores; o agente
+#      org.bluez.Agent1 vive no elite-daemon).
+pgrep -x elite-gamepad-trigger >/dev/null 2>&1 && {
+    pkill -x elite-gamepad-trigger 2>/dev/null || true
+    tlog "v169 console: o residente elite-gamepad-trigger de era COLHIDO (a fila nova do supervisor NÃO o re-spawna — o daemon em vida segue com a vaga de era até o relogin, o backoff de 60s é o pulso calado de sempre)"
+}
+rm -f /usr/local/share/elite/bigpicture/bigpicture.conf       /usr/local/share/applications/elite-bigpicture.desktop 2>/dev/null || true
+
 # a dose veste com o /home de sempre (portão de uid de sempre)
 f28_migra_rc /home
 f31_migra_environment /home
@@ -7277,6 +7616,17 @@ v165_mesa_protocolo /home
 # v168 — o XAUTHORITY no frame 0 dos rigs vivos (a peça do §0 que o
 # skel novo veste e o heal por assinatura nunca entregava)
 v168_migra_frame0 /home
+# v169 — O MODO CONSOLE SAI DOS RIGS VIVOS (a decisão fechada do dono:
+# o W-g, a windowRule do gamescope, o item do menu e os fósseis do
+# conf — quem quiser o Big Picture usa o da própria Steam)
+v169_console_sai /home
+# v169 — O JOURNAL PERSISTENTE DE VOLTA (o fóssil volatile-storage.conf
+# de instalador de era morre; o 99-elite-cap da casa volta a valer)
+v169_journald_persistente
+# v169 — O DRIFT DO SKEL NOS RIGS VIVOS (as 10 variáveis do environment
+# + os 3 blocos do autostart + o gsettings do blueman NA SESSÃO VIVA)
+v169_environment_dez /home
+v169_autostart_tres /home
 # v164 — o hardware da sessão nos rigs vivos (uaccess + BlueZ + Flatpak)
 v164_hardware
 # v164 — o rádio fora da fila do boot nos rigs vivos (o evento do udev

@@ -167,33 +167,27 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     continue;
                 }
                 let ok = match req {
-                    // v168 — O CLIQUE QUE CRUZA A MESA (a evidência do
-                    // dump-v167-completo: o Activate de janela que mora em
-                    // OUTRA mesa contava com o labwc mover o viewport — e
-                    // quando a versão/composição não move, o clique da dock
-                    // "não faz nada" na cara do dono). O pedido explícito ao
-                    // ext_workspace_manager veste NO MESMO gesto, cercado
-                    // DUAS vezes: a PRESENÇA do protocolo (o
-                    // output_enter/leave só pede a troca para a janela que o
-                    // compositor VIU fora do viewport) e a TAG autoritativa
-                    // (a tabela nasce do nascimento, do foco, do cinto
-                    // janela-desk e do state.active); idempotente quando o
-                    // compositor já trocou (define da mesma mesa é no-op).
-                    BusReq::Activate { id } => {
-                        let ok = crate::wayland::ativa(id);
-                        if ok && crate::workspace::presenca(id) == Some(false) {
-                            if let Some(destino) = crate::workspace::mesa_da_janela(id) {
-                                if destino != crate::workspace::atual()
-                                    && crate::workspace::protocolo_vivo()
-                                {
-                                    crate::wayland::pede_mesa(destino);
-                                }
-                            }
-                        }
-                        ok
-                    }
+                    // v169 — O CLIQUE QUE CRUZA A MESA (a reescrita do gate de
+                    // era: o `ativa_mesa` julga pela VERDADE INTEIRA — a
+                    // presença do protocolo E a tag autoritativa E a janela
+                    // minimizada; o clique da dock em janela de OUTRA mesa
+                    // leva o viewport à mesa CERTA no MESMO gesto, e a
+                    // minimizada RESTAURA na mesa dela — a evidência do
+                    // dump_consolidado 1.0-168: "clicar em um app aberto
+                    // em outra área pela dock falha em levar/focar a
+                    // janela existente").
+                    BusReq::Activate { id } => crate::wayland::ativa_mesa(id),
                     BusReq::Minimize { id } => crate::wayland::minimiza(id),
                     BusReq::Close { id } => crate::wayland::fecha(id),
+                    // v169 — O RESET DA VIGÍLIA PELO FIO (o craft-idle pede
+                    // depois de escrever o idle.conf: os timers de
+                    // TELA/TRAVA/SONO renascem com os valores NOVOS no
+                    // MESMO instante — o menu novo vale na hora, SEM
+                    // relogin e SEM esperar o próximo ciclo do compositor)
+                    BusReq::IdleReset => {
+                        crate::wayland::reseta_idle();
+                        true
+                    }
                     BusReq::Snapshot => {
                         boas_vindas(&bus, cliente);
                         true
@@ -292,6 +286,19 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // pedido da casa é o CINTO (dock/CLI/qualquer porta do
                     // bus) que agora veste DE VERDADE.
                     BusReq::DeskSet { to } => {
+                        // v169 — O GUARD DO PROTOCOLO MORTO (a cura da mesa
+                        // fantasma: sem o ext_workspace_manager o define
+                        // vestia SÓ o papel — a dock lia uma mesa que o
+                        // compositor NUNCA trocou e o mundo inteiro mentia;
+                        // sem protocolo o pedido é RECUSA honesta, o teclado
+                        // GoToDesktop do rc.xml segue sendo o caminho)
+                        if !crate::workspace::protocolo_vivo() {
+                            eprintln!(
+                                "elite-daemon: DeskSet recusado — o ext_workspace_manager não está no ar (a mesa fantasma morre aqui)"
+                            );
+                            bus.send_to(cliente, &BusMsg::Ack { id: req_id, ok: false });
+                            continue;
+                        }
                         let ok = crate::workspace::define(to);
                         if ok {
                             crate::wayland::pede_mesa(to);
@@ -299,6 +306,15 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                         ok
                     }
                     BusReq::DeskStep { dir } => {
+                        // v169 — o MESMO guard do DeskSet (o scroll da pílula
+                        // sem protocolo não veste papel de mentira)
+                        if !crate::workspace::protocolo_vivo() {
+                            eprintln!(
+                                "elite-daemon: DeskStep recusado — o ext_workspace_manager não está no ar"
+                            );
+                            bus.send_to(cliente, &BusMsg::Ack { id: req_id, ok: false });
+                            continue;
+                        }
                         match crate::workspace::passo_alvo(&dir) {
                             Some(alvo) => {
                                 let ok = crate::workspace::define(alvo);

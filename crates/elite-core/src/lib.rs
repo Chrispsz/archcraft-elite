@@ -486,6 +486,14 @@ pub enum BusReq {
     /// follow do labwc já levou o viewport — registra, NUNCA sintetiza
     /// tecla nem pede activate: o gesto do compositor fez o feito).
     WindowDesk { to: String },
+    /// v169 — O RESET DA VIGÍLIA PELO FIO (o menu novo do craft-idle
+    /// escreve o idle.conf e pede AQUI: os timers de TELA/TRAVA/SONO
+    /// renascem com os valores NOVOS no MESMO instante — a mudança
+    /// vale SEM relogin e SEM esperar o próximo ciclo; o craft-idle
+    /// chama pelo CLI `elite-daemon idle`). O reset desarma TUDO que
+    /// contava e rearma a cadeia do ZERO (a mesma porta do Resumed —
+    /// o conf é lido FRESCO na armação de cada ciclo).
+    IdleReset,
 }
 
 /// Os verbos de mídia (MPRIS) no fio do bus.

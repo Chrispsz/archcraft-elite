@@ -51,13 +51,15 @@ pub struct Conf {
 
 /// o parser do idle.conf (puro, tolerante a lixo — a lição do craft-idle:
 /// linha com sufixo ('10min') não pode matar o daemon calado).
-/// E150 — OFF_MIN era TEMPO PRÓPRIO; E194-b T6 o campo é LIDO e
-/// IGNORADO (o corte DPMS morreu: o lock é VISÍVEL) — o parser mantém
-/// a gramática por compat com os papéis VIVOS dos rigs (nenhum papel
-/// de era quebra o daemon novo — e o daemon novo nunca apaga saída).
+/// v169 — O OFF_MIN VOLTOU A SER TEMPO PRÓPRIO (a ordem do dono no menu
+/// novo: tempos INDEPENDENTES para desligar tela / bloquear / suspender;
+/// o colapso E43 "OFF_MIN < LOCK_MIN colapsa no lock" morreu — cada
+/// degrau conta do MESMO zero da inatividade e APAGAR ANTES DE TRAVAR
+/// é escolha legítima do dono; a tela religa no Resumed pelo wlopm --on
+/// do próprio degrau, nunca mais o monitor "sem sinal" de era).
 pub fn parse_conf(texto: &str) -> Conf {
     let mut lock = 5u32; // a fábrica da casa
-    let mut off = 0u32; // 0 = segue o lock (o gesto único)
+    let mut off = 5u32; // v169: a tela apaga JUNTO da trava (o gesto de fábrica)
     let mut susp = 20u32;
     for linha in texto.lines() {
         let Some((chave, valor)) = linha.split_once('=') else { continue };
@@ -71,11 +73,6 @@ pub fn parse_conf(texto: &str) -> Conf {
             "SUSPEND_MIN" => susp = n,
             _ => {}
         }
-    }
-    // E43 viva: apagar ANTES de travar não existe — colapsa no lock (o
-    // campo é INERTE desde E194-b: só a gramática dos papéis vivos)
-    if off < lock {
-        off = lock;
     }
     Conf { lock_min: lock, off_min: off, suspend_min: susp }
 }
@@ -232,6 +229,14 @@ pub fn suspende() -> bool {
     if plano.espera_superficie {
         lock_mapeado();
     }
+    // v169 — A NOTA DA VIGÍLIA (a cura do mistério dos 21/22 ticks: o
+    // idle.log da casa ganha UMA linha do MOTOR nomeando o sono que vem
+    // — a vigília do craft-lock vê a prova e o contador congelado no S3
+    // deixa de ser enigma no papel do dono)
+    nota_vigia(&format!(
+        "o sono do idle desce (SUSPEND_MIN={} do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)",
+        plano_trava_min()
+    ));
     // F7 (1.0-126) — O JOGO SOLTÀ O SONO PEDIDO (a diretriz da frente 7:
     // a suspensão REAL vence o inibidor do modo de jogo — o Suspend do
     // login1 RECUSA com inibidor block vivo; a inibição cai AQUI, o
@@ -268,6 +273,12 @@ pub fn suspende() -> bool {
         return false;
     }
     true // o mergulho desceu pela via PRÓPRIA do daemon
+}
+
+/// v169 — o SUSPEND_MIN VIVO para a nota da vigília (a linha do MOTOR
+/// no idle.log narra o valor que armou o degrau — a perícia lê o papel).
+fn plano_trava_min() -> u32 {
+    conf_vivo().suspend_min
 }
 
 /// E190 T3 — O PLANO DO SONO (o contrato PURO da trava anti-regressão:
@@ -370,6 +381,44 @@ pub fn trava_pre_sono() {
     lock_mapeado();
 }
 
+/// v169 — A NOTA DA VIGÍLIA NO PAPEL DO DONO (a cura do mistério dos
+/// 21/22 ticks: o SONO DO MOTOR escreve UMA linha no idle.log — o mesmo
+/// papel da VIGÍLIA — nomeando QUEM dormiu e POR QUÊ; a vigília do
+/// craft-lock lê a linha e PARA de competir com o motor: o contador
+/// dela congela no S3 (CLOCK_MONOTONIC) e a linha AQUI é a prova de
+/// que o sono VEIO do mesmo zero da trava, não de um fantasma).
+/// Best-effort de sempre: o papel que não abre NUNCA segura o sono.
+pub fn nota_vigia(msg: &str) {
+    use std::io::Write;
+    let base = std::env::var("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| {
+            PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".into())).join(".cache")
+        });
+    let log = base.join("elite/idle.log");
+    let _ = std::fs::create_dir_all(log.parent().unwrap_or(&base));
+    if let Ok(mut f) = std::fs::OpenOptions::new().append(true).create(true).open(&log) {
+        // o carimbo LOCAL de casa (o localtime_r do libc — o MESMO fuso
+        // do `date '+%F %T'` da VIGÍLIA; zero fork, zero aproximação)
+        let agora = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs() as i64)
+            .unwrap_or(0);
+        let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+        unsafe { libc::localtime_r(&agora, &mut tm) };
+        let _ = writeln!(
+            f,
+            "[{:04}-{:02}-{:02} {:02}:{:02}:{:02}] MOTOR: {msg}",
+            tm.tm_year + 1900,
+            tm.tm_mon + 1,
+            tm.tm_mday,
+            tm.tm_hour,
+            tm.tm_min,
+            tm.tm_sec
+        );
+    }
+}
+
 /// OS INIBIDORES seguram a trava? (mídia = MPRIS tocando; jogo manual
 /// = inhibitor "idle:sleep" block no logind — o holder do craft-game
 /// arma OS DOIS na 1.0-107; a diretriz: "honrar rigorosamente os
@@ -381,6 +430,14 @@ pub fn trava_pre_sono() {
 /// e "sleep" idem; um inhibitor de "sleep" PURO também segura a vigília
 /// da casa: quem proibiu dormir não pode ser travado e deitado).
 pub fn inibidores_seguram() -> bool {
+    // 0) v169 — O SCREENSAVER DA CASA (o org.freedesktop.ScreenSaver que
+    //    o daemon AGORA serve: o Inhibit do navegador/player/Steam chega
+    //    pelo portal-gtk em forma de cookie VIVO — sem esta voz o vídeo
+    //    travava na cara do dono DURANTE a reprodução, a evidência do
+    //    dump_consolidado 1.0-168)
+    if crate::screensaver::algum_vivo() {
+        return true;
+    }
     // 1) a mídia da casa (MPRIS tocando)
     if crate::mpris::tocando() {
         return true;
@@ -466,12 +523,15 @@ mod tests {
     }
 
     #[test]
-    fn e43_viva_o_off_menor_que_o_lock_colapsa_no_gesto_unico() {
-        // apagar ANTES de travar não existe: OFF_MIN < LOCK_MIN = o MESMO
-        // instante do lock (um só gesto — o defeito da janela morta não
-        // volta nem por papel digitado errado)
+    fn v169_o_off_min_e_tempo_proprio_de_verdade() {
+        // a ordem do dono no menu novo: tempos INDEPENDENTES — apagar a
+        // tela ANTES de travar é escolha legítima (2 min de tela, 15 de
+        // trava): o colapso E43 morreu com o menu engessado de era
         let c = parse_conf("LOCK_MIN=15\nOFF_MIN=2\n");
-        assert_eq!(c.off_min, 15, "OFF_MIN menor colapsa no LOCK");
+        assert_eq!(c.off_min, 2, "v169: OFF_MIN menor NÃO colapsa mais");
+        // e a fábrica segue o gesto único (tela e trava aos 5)
+        let f = parse_conf("");
+        assert_eq!((f.off_min, f.lock_min), (5, 5));
     }
 
     #[test]

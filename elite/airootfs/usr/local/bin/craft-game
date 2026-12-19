@@ -130,8 +130,13 @@ gm_status_cmd() {
     local saida modo perfil
     printf '%s\n' '═══ Modo de jogo ═══'
     saida="$(bus_estado)" || saida=""
-    modo="$(printf '%s\n' "$saida" | sed -n 's/^modo //p')"
-    perfil="$(printf '%s\n' "$saida" | sed -n 's/^perfil //p')"
+    modo="$(printf '%s\n' "$saida" | sed -n 's/^modo //p' | head -n 1)"
+    # v169 — O PERFIL É A PRIMEIRA LINHA (a evidência do dump 1.0-168: o
+    # CLI de era imprimia o quadro GameMode DUAS vezes — o snapshot de
+    # boas-vindas E a resposta do verbo — e o sed colava as duas num
+    # 'balanced\nbalanced' solto no papel; o daemon novo cala o eco, o
+    # cinto aqui é o head de sempre)
+    perfil="$(printf '%s\n' "$saida" | sed -n 's/^perfil //p' | head -n 1)"
     if [ -n "$modo" ]; then
         [ "$modo" = "ativo" ] && printf 'manual              ATIVO\n' || printf 'manual              —\n'
         printf 'perfil de energia   %s\n' "${perfil:-balanceado}"

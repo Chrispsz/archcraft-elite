@@ -57,6 +57,10 @@ pub fn thread() {
                 game::engate_auto(on);
             }
         }
+        // v169 — O RECONCILIADOR A CADA CICLO (o cinto do inibidor órfão:
+        // a corrida de aquisição que nenhuma porta devolvia morre AQUI —
+        // um fd vivo com estado inativo não sobrevive DOIS ciclos)
+        game::reconcilia();
         std::thread::sleep(Duration::from_millis(SONDA_MS));
     }
 }

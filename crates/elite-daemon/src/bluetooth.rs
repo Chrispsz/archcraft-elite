@@ -288,6 +288,53 @@ fn censo(c: &zbus::blocking::Connection) -> Option<BluetoothState> {
     Some(julga_arvore(&arvore))
 }
 
+/// v169 — A TAMPA DO DISCOVERABLE ETERNO (o ajuste seguro do dono: TODO
+/// adaptador com DiscoverableTimeout == 0 ganha os 180s do padrão BlueZ
+/// — o rádio para de gritar "pareie comigo" para o quarteirão inteiro
+/// para sempre; o Set é idempotente e best-effort, a falha é silêncio
+/// honesto no papel — o pareamento segue funcionando pela janela).
+fn tampa_discoverable(c: &zbus::blocking::Connection) {
+    let Ok(proxy) = zbus::blocking::Proxy::new(
+        c,
+        "org.bluez",
+        "/",
+        "org.freedesktop.DBus.ObjectManager",
+    ) else {
+        return;
+    };
+    let Ok(arvore) = proxy
+        .call::<_, _, HashMap<OwnedObjectPath, HashMap<String, HashMap<String, OwnedValue>>>>(
+            "GetManagedObjects",
+            &(),
+        )
+    else {
+        return;
+    };
+    for (caminho, ifaces) in arvore.iter() {
+        let Some(props) = ifaces.get("org.bluez.Adapter1") else { continue };
+        let timeout_zero = props
+            .get("DiscoverableTimeout")
+            .and_then(|v| v.downcast_ref::<u32>().ok())
+            .is_some_and(|t| *t == 0);
+        if !timeout_zero {
+            continue;
+        }
+        let Ok(adaptador) = zbus::blocking::Proxy::new(
+            c,
+            "org.bluez",
+            caminho.as_str(),
+            "org.bluez.Adapter1",
+        ) else {
+            continue;
+        };
+        if adaptador.set_property("DiscoverableTimeout", 180u32).is_ok() {
+            eprintln!(
+                "elite-daemon bluetooth: DiscoverableTimeout 0 → 180s no {caminho} (o discoverable eterno morre — a janela de pareamento fecha sozinha; v169)"
+            );
+        }
+    }
+}
+
 /// A THREAD: o ouvidor BlueZ. Nasce com o CENSO (o frame 0 da barra já
 /// veste a verdade) e dorme no PropertiesChanged do org.bluez (o
 /// Powered do adaptador muda → o estado sobe no fio no mesmo instante).
@@ -299,6 +346,15 @@ pub fn thread() {
     if let Some(st) = censo(&c) {
         publica(st);
     }
+    // v169 — O DISCOVERABLE ETERNO MORRE (a evidência do dump 1.0-168:
+    // o adaptador vivia Discoverable: yes com DiscoverableTimeout
+    // 0x00000000 — visível PARA SEMPRE no 2.4 GHz, competindo com os
+    // dongles Aula/XCTECH do dono pelos IMU drops do hid-nintendo. O
+    // ajuste SEGURO da casa: timeout 180s (o padrão do BlueZ que o
+    // dono nunca viu valer) — quem pareia pela janela tem 3 minutos de
+    // janela ABERTA e o rádio fecha sozinho; a reconexão do controle
+    // NÃO passa pelo discoverable (Pairable+Trusted mandam nela)
+    tampa_discoverable(&c);
     // v164 — O AGENTE DA CASA NO AR (o 8BitDo de era morria na porta
     // com 'Authentication attempt without agent': o pareamento/confiança
     // HID precisa de UM agente no AgentManager1 e a casa não tinha)

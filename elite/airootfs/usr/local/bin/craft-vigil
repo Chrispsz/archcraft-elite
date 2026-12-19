@@ -1,9 +1,17 @@
 #!/bin/sh
 # craft-vigil — a vigília do lock: suspende com o hyprlock vivo e quieto
 # ─────────────────────────────────────────────────────────────────────────
-# PAPEL: armada pelo craft-lock a todo lock novo. Com o hyprlock vivo,
-# suspende via `systemctl suspend -i` após SUSPEND_MIN minutos TRAVADOS
-# sem mãos no lock. O tempo TRAVADO decide (nunca o idle do compositor).
+# PAPEL: armada pelo craft-lock a todo lock novo. VIGIA o hyprlock (a
+# orelha de CPU das mãos do dono) e narra o ciclo no papel.
+# v169 — O MOTOR DO SONO É UM SÓ: o elite-daemon suspende aos
+# SUSPEND_MIN de INATIVIDADE (o mesmo zero da trava — a semântica
+# swayidle da casa, com os inibidores de jogo/mídia/ScreenSaver
+# respeitados). ESTA vigília NÃO compete mais com ele (a evidência do
+# dump 1.0-168: o contador parava EXATAMENTE em 21/22 ticks porque o
+# MOTOR dormia a máquina aos 10min de travado e o freeze do S3
+# congelava o relógio monotônico DAQUI — e nas sessões longas a própria
+# vigília suspendia DE NOVO na cara do dono no lock). O fallback de
+# sempre segue de pé: o daemon MORTO devolve o sono a ESTA vigília.
 #
 # DESENHO:
 #   · orelha de CPU: utime+stime do hyprlock por tick de 30s — pico de
@@ -179,6 +187,7 @@ cpu_ant="$(cpu_of 2>/dev/null || echo 0)"
 quiet=0
 elapsed=0
 teto=$((SUSPEND_MIN * 60))
+_motor_calado=0
 while alive; do
     cpu_agora="$(cpu_of 2>/dev/null || echo 0)"
     delta=$((cpu_agora - cpu_ant))
@@ -209,6 +218,25 @@ while alive; do
         quiet=$((quiet + 1))
     fi
     if [ "$elapsed" -ge "$teto" ] && [ "$quiet" -ge 2 ]; then
+        # v169 — O MOTOR É UM SÓ (a cura da dupla suspensão): com o
+        # elite-daemon VIVO o sono é DELE (o tipo-2 do ext-idle-notify
+        # respeita inibidores e conta do mesmo zero da trava — a linha
+        # MOTOR: no idle.log assina cada mergulho). A vigília OBSERVA e
+        # cala (um log só por vigília — o papel não chora); o daemon
+        # morto devolve o dever AQUI (o fallback de sempre).
+        if [ "$_motor_calado" -eq 0 ] && pgrep -x elite-daemon >/dev/null 2>&1; then
+            vlog "VIGÍLIA: teto de ${SUSPEND_MIN}min batido — o sono é do MOTOR de idle do daemon (o mesmo zero da trava; a vigília observa; v169)"
+            _motor_calado=1
+        fi
+        if pgrep -x elite-daemon >/dev/null 2>&1; then
+            # o motor vivo é o dono: NADA de systemctl daqui (o contador
+            # segue contando o travado para o PAPEL — o dono destravando,
+            # o braço desarma de sempre)
+            sleep 30 9>&- 2>/dev/null || sleep 30
+            elapsed=$((elapsed + 30))
+            continue
+        fi
+        vlog "VIGÍLIA: o MOTOR de idle morreu — o fallback da vigília assume o sono (o lock segue vigiado, ninguém fica órfão)"
         # E78 — O PORTÃO NA DECISÃO, REESCRITO PELA EMENDA: fechado não é
         # mais prisão perpétua. Dois julgamentos, na ordem:
         #   (a) OBRIGAÇÃO: portão com mtime DEPOIS do meu nascimento = o
@@ -302,13 +330,26 @@ while alive; do
             _ta="$(printf '%s\n' "$_j" | grep -m1 'Awake from suspend' | cut -d' ' -f1 | cut -d. -f1)"
             case "${_ts:-}" in ''|*[!0-9]*) _ts="" ;; esac
             case "${_ta:-}" in ''|*[!0-9]*) _ta="" ;; esac
-            if [ -n "$_ts" ] && [ -n "$_ta" ]; then
+            # v169 — O VEREDITO PELO VAZIO DE PAREDE (a lição do 15/12
+            # 19:08: a vigília chamou o sono, CONGELOU no S3 por 91s e o
+            # journal da janela vinha VAZIO — o papel chamava o sono real
+            # de 'SEM sono' com a máquina dormida; a PROVA que nunca
+            # mente é o PRÓPRIO corpo: o sleep conta em CLOCK_MONOTONIC
+            # e a PAREDE segue andando — parede muito maior que os
+            # ~6s de olho = ESTE processo congelou = o S3 ACONTECEU. O
+            # journal segue como testemunha secundária (o julgamento de
+            # sempre quando o olho pega a janela acordado).
+            _parede=$(( $(date +%s) - _t0 ))
+            if [ "$_parede" -gt 15 ]; then
+                vlog "VIGÍLIA: sono REAL pelo VAZIO DE PAREDE (${_parede}s de relógio num olho de ~6s — o S3 congelou ESTE corpo; a prova é o próprio freeze, v169)"
+            elif [ -n "$_ts" ] && [ -n "$_ta" ]; then
                 vlog "VIGÍLIA: sono REAL confirmado pelo journal ($((_ta - _ts))s de S3 — Suspending→Awake, 1º ciclo da janela)"
             elif [ -n "$_ts" ]; then
                 vlog "VIGÍLIA: journal confirma o INÍCIO do sono (Suspending system) sem o despertar na janela vista — quem conta o fim é o journal (o papel não chuta)"
             else
-                vlog "VIGÍLIA: journal SEM sono na janela da chamada (${_dur}s) — se o logind dormir depois, quem conta é o journal; o papel não chuta (E122)"
+                vlog "VIGÍLIA: journal SEM sono na janela da chamada (${_dur}s) e parede de ${_parede}s — se o logind dormir depois, quem conta é o journal; o papel não chuta (E122)"
             fi
+            unset _parede
             # E63 — A VOLTA DA IMAGEM: quem chamou o sono SOBREVIVE a ele
             # e é um dos primeiros processos de usuário de pé no wake — o
             # recover (ciclo off→on COM o modo salvo, para TODAS as saídas

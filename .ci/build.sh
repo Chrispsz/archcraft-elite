@@ -302,8 +302,8 @@ RUST_CRATES="elite-core elite-daemon"
 # frente 33 e o chooser_type=default do xdg-desktop-portal-wlr veste o
 # craft-portal-chooser NATIVO (o mesmo guard de presença dos irmãos)
 [ -d /work/crates/craft-portal-chooser ] && RUST_CRATES="$RUST_CRATES craft-portal-chooser"
-# v168 — O GATILHO DO MODO CONSOLE (o residente do gesto de 2s do controle)
-[ -d /work/crates/elite-gamepad-trigger ] && RUST_CRATES="$RUST_CRATES elite-gamepad-trigger"
+# v169 — O GATILHO DO MODO CONSOLE SAIU da esteira (a crate morreu com o
+# elite-bigpicture — a decisão fechada do dono no dump 1.0-168)
 tar -C /work/crates \
     --exclude='target' --exclude='.gitignore' --exclude='.cargo' \
     -czf /tmp/elite-src/elite-system/rust-workspace.tar.gz \
@@ -940,12 +940,6 @@ cp -p /work/elite/airootfs/usr/local/share/elite/mangohud/minimal.conf \
 # e vazias são ignoradas pelo daemon). Mesma dança da família E91: o
 # pre_install adota a via sem dono antes da extração.
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite
-# v168 — O MESTRE DA CONF DO MODO CONSOLE (o bigpicture.conf de fábrica:
-# os defaults documentados — a casa do dono em ~/.config/elite vence em
-# TODA chave; o elite-gamepad-trigger lê o GAMEPAD_TRIGGER daqui também)
-mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/bigpicture
-cp -p /work/elite/airootfs/usr/local/share/elite/bigpicture/bigpicture.conf \
-      /tmp/elite-src/elite-system/files/usr/local/share/elite/bigpicture/bigpicture.conf
 cat > /tmp/elite-src/elite-system/files/usr/local/share/elite/daemon.conf <<'EODCONF'
 # ── ELITE (E132→E135): os residentes do elite-daemon supervise ──────
 # Um residente por linha: `nome::comando` ou `nome::bus::comando` (a
@@ -986,9 +980,8 @@ cp -p /work/elite/airootfs/etc/skel/.config/code-flags.conf \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/applications
 cp -p /work/elite/airootfs/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop \
       /tmp/elite-src/elite-system/files/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop
-# v168 — A PORTA DE APLICATIVO DO MODO CONSOLE (o .desktop do gaveta)
-cp -p /work/elite/airootfs/usr/local/share/applications/elite-bigpicture.desktop \
-      /tmp/elite-src/elite-system/files/usr/local/share/applications/elite-bigpicture.desktop
+# v169 — O .desktop DO MODO CONSOLE SAIU do pacote (a porta morreu com o
+# elite-bigpicture; o pre_install do molde colhe o fóssil dos rigs)
 # v156 (1.0-156) — O OVERRIDE DA LOJA NO PACOTE (a unificação da loja: o
 # cachyos-packageinstaller é o gerenciador gráfico OFICIAL — repos
 # CachyOS/Arch + AUR + Flatpak + AppImage numa interface só; o override
@@ -1290,15 +1283,12 @@ ${unames_user}
     local -A MOLDE
     # ── as danças literais de cada pele (install/rm no pacote) ──
     MOLDE[apps_install]='    install -d "${pkgdir}/usr/local/share/applications"
-    install -m644 "${startdir}/files/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop" "${pkgdir}/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop"
-    install -m644 "${startdir}/files/usr/local/share/applications/elite-bigpicture.desktop" "${pkgdir}/usr/local/share/applications/elite-bigpicture.desktop"'$'\n'
+    install -m644 "${startdir}/files/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop" "${pkgdir}/usr/local/share/applications/org.coolercontrol.CoolerControl.desktop"'$'\n'
     MOLDE[apps_rm]='    for f in /usr/local/share/applications/org.coolercontrol.CoolerControl.desktop /usr/local/share/applications/elite-bigpicture.desktop; do
         [ -e "$f" ] && rm -f "$f"
     done'$'\n'
     MOLDE[dc_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/daemon.conf" "${pkgdir}/usr/local/share/elite/daemon.conf"'$'\n'
     MOLDE[dc_rm]='    [ -e "/usr/local/share/elite/daemon.conf" ] && rm -f "/usr/local/share/elite/daemon.conf"'$'\n'
-    MOLDE[bp_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/bigpicture/bigpicture.conf" "${pkgdir}/usr/local/share/elite/bigpicture/bigpicture.conf"'$'\n'
-    MOLDE[bp_rm]='    [ -e "/usr/local/share/elite/bigpicture/bigpicture.conf" ] && rm -f "/usr/local/share/elite/bigpicture/bigpicture.conf"'$'\n'
     MOLDE[doc_install]='    install -d "${pkgdir}/usr/local/share/elite/docs"
     install -m644 "${startdir}/files/usr/local/share/elite/docs/SCRIPTS.md" "${pkgdir}/usr/local/share/elite/docs/SCRIPTS.md"
     install -m644 "${startdir}/files/usr/local/share/elite/docs/SECUREBOOT-GAMING.md" "${pkgdir}/usr/local/share/elite/docs/SECUREBOOT-GAMING.md"'$'\n'
@@ -4686,7 +4676,7 @@ pkgver=1.0
 #      frente do pacote oficial). O overlay da ISO cala o /etc/bluetooth
 #      na lei E57 (o bluez do pacstrap entrega) — 165→166 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=168
+pkgrel=169
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4885,11 +4875,8 @@ build() {
     # seletor CRU de fábrica — a build morre vermelha antes do install
     # mentir verde, a MESMA lei da dock/barra de sempre)
     cargo build --release --locked --manifest-path rust/Cargo.toml -p craft-portal-chooser
-    # v168 — O GATILHO DO MODO CONSOLE É OBRIGATÓRIO (a dose sem o
-    # elite-gamepad-trigger é a dose SEM o gesto do controle: a build
-    # morre vermelha antes do install mentir verde, a MESMA lei dos
-    # irmãos — o residente nasce pelo supervisor do daemon)
-    cargo build --release --locked --manifest-path rust/Cargo.toml -p elite-gamepad-trigger
+    # v169 — O GATILHO DO MODO CONSOLE SAIU (a crate morreu com o
+    # elite-bigpicture — nenhuma build de era fica pendurada na casa)
 }
 # ADOÇÃO (a herança do elite-craft): nos rigs, estes arquivos nasceram SEM
 # dono (overlay da ISO) — o pacman recusa sobrescrever não-dono ANTES de
@@ -4904,7 +4891,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@bp_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4940,7 +4927,7 @@ package() {
     # compartilhamento veste a pele da casa — o mesmo degrau dos
     # irmãos: o binário compilado é o que viaja, o install prova o
     # arquivo no pacote com a verdade)
-    for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser elite-gamepad-trigger; do
+    for b in elite-daemon craft-dock-rs craft-bar-rs craft-portal-chooser; do
         [ -f "${CARGO_TARGET_DIR:-rust/target}/release/$b" ] && install -m755 "${CARGO_TARGET_DIR:-rust/target}/release/$b" "${pkgdir}/usr/local/bin/$b"
     done
     # 1.0-107.2 — O ELO CRAFT-DOCTOR (o diagnóstico em 1 comando é a
@@ -4956,7 +4943,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@bp_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

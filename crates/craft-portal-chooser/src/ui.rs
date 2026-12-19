@@ -327,7 +327,12 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     carrega_css();
     let win = gtk4::ApplicationWindow::new(app);
     win.set_widget_name("portalwin");
-    if gtk4_layer_shell::is_supported() {
+    // v169 — o PANO MODAL nasce SEMPRE (a variável vive nos dois mundos;
+    // sem layer-shell ele NUNCA sobe — o close de um não-mapeado é no-op)
+    let fundo = gtk4::ApplicationWindow::new(app);
+    fundo.set_widget_name("portalfundo");
+    let com_layer = gtk4_layer_shell::is_supported();
+    if com_layer {
         use gtk4_layer_shell::LayerShell;
         win.init_layer_shell();
         win.set_layer(gtk4_layer_shell::Layer::Overlay);
@@ -335,6 +340,26 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         // (a lição do pick/calendário — âncora nenhuma é o centro)
         win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::Exclusive);
         win.set_namespace(Some("craft-portal-chooser"));
+        // v169 — O CAÇA-CLIQUE DO FORA (a denúncia do dono no dump
+        // 1.0-168: "não fecha ao clicar fora" — a guarda is-active de
+        // era NUNCA disparava numa janela de camada com teclado
+        // exclusivo: o layer-shell NÃO participa da ativação XDG e o
+        // sinal não muda). A cura é a ARQUITETURA dos launchers da
+        // casa (a escola do nwg-drawer): uma SEGUNDA janela de camada
+        // Top — ATRÁS do card Overlay por LEI das camadas — cobrindo a
+        // tela INTEIRA, invisível, SEM teclado: o clique que NÃO cai no
+        // card cai NELA e o Cancelou desce o seletor NA HORA; o card
+        // Overlay segue por cima recebendo os cliques DELE. O gesto e o
+        // present nascem DEPOIS da porta única de resposta (lá embaixo).
+        fundo.init_layer_shell();
+        fundo.set_layer(gtk4_layer_shell::Layer::Top);
+        fundo.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
+        fundo.set_namespace(Some("craft-portal-chooser-fundo"));
+        fundo.set_anchor(gtk4_layer_shell::Edge::Left, true);
+        fundo.set_anchor(gtk4_layer_shell::Edge::Right, true);
+        fundo.set_anchor(gtk4_layer_shell::Edge::Top, true);
+        fundo.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
+        fundo.set_exclusive_zone(-1); // sobrepõe: é o pano modal, não empurra ninguém
     }
 
     // ── o modo decide o título, o prompt, a dica e a largura ────────
@@ -492,11 +517,15 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     let nasceu = Rc::new(std::cell::RefCell::new(std::time::Instant::now()));
 
     // a PORTA ÚNICA de resposta (quem responde primeiro fecha a casa —
-    // o Esc, o clique-fora, o fecho e o Enter nunca disputam a saída)
+    // o Esc, o clique-fora, o fecho e o Enter nunca disputam a saída).
+    // v169 — o PANO MODAL cai JUNTO (o caça-clique da camada Top fecha
+    // no MESMO gesto do card: a sessão nunca fica com um pano invisível
+    // engolindo os cliques do desktop)
     let responde = {
         let tx = tx.clone();
         let ja = ja_respondeu.clone();
         let win = win.clone();
+        let fundo = fundo.clone();
         Rc::new(move |acao: Acao| {
             if ja.get() {
                 return;
@@ -504,8 +533,23 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
             ja.set(true);
             let _ = tx.send(acao);
             win.close();
+            fundo.close();
         })
     };
+
+    // v169 — O GESTO DO PANO (o clique-fora é o Cancelou imediato) e o
+    // nascimento DELE (o pano sobe ANTES do card: a camada Top já está
+    // cobrindo quando o Overlay pinta por cima; sem layer-shell o pano
+    // NUNCA mapeia — o mundo de sempre segue valendo)
+    if com_layer {
+        let responde_fundo = responde.clone();
+        let gesto = gtk4::GestureClick::new();
+        gesto.connect_pressed(move |_, _, _, _| {
+            responde_fundo(Acao::Cancelou);
+        });
+        fundo.add_controller(gesto);
+        fundo.present();
+    }
 
     // A SELEÇÃO VISUAL (a classe da casa — só UMA linha por vez; o
     // None repinta o índice corrente SEM mover — o filtro usa isso
@@ -774,17 +818,60 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         busca.add_controller(ec);
     }
 
-    // o ESC da JANELA (a segunda porta do mesmo contrato: o foco pode
-    // estar numa linha — o fecho é IMEDIATO desde qualquer lugar)
+    // v169 — O TECLADO DA JANELA INTEIRA (a cura da navegação travada:
+    // as setas/Enter/Tab viviam SÓ no controller da busca — o foco numa
+    // linha (depois de um clique) e o teclado virava MUDO, a denúncia do
+    // dono no dump 1.0-168: "navegação travada, fora do padrão fluido
+    // dos outros menus"). O controller da JANELA vê o que sobra do foco
+    // de qualquer filho: a busca segue com o SEU controller (para o
+    // texto digitado), as linhas ganham AQUI as setas/PageUp/PageDown/
+    // Tab/Enter — o Esc fecha de QUALQUER lugar (o contrato de sempre).
     {
+        let estado = estado.clone();
+        let pinta = pinta_selecionado.clone();
         let responde = responde.clone();
         let ec = gtk4::EventControllerKey::new();
         ec.connect_key_pressed(move |_, key, _, _| {
-            if key == gtk4::gdk::Key::Escape {
-                responde(Acao::Cancelou);
-                return gtk4::glib::Propagation::Stop;
+            use gtk4::gdk::Key;
+            match key {
+                Key::Escape => {
+                    responde(Acao::Cancelou);
+                    gtk4::glib::Propagation::Stop
+                }
+                Key::Up
+                | Key::Down
+                | Key::Page_Up
+                | Key::Page_Down
+                | Key::Tab
+                | Key::ISO_Left_Tab => {
+                    let (visiveis, escolhido) = {
+                        let st = estado.borrow();
+                        (st.visiveis(), st.escolhido)
+                    };
+                    let salto = visiveis.len().max(1);
+                    if let Some(pos) = visiveis.iter().position(|i| *i == escolhido) {
+                        let alvo = match key {
+                            Key::Up | Key::ISO_Left_Tab => pos.saturating_sub(1),
+                            Key::Down | Key::Tab => (pos + 1).min(visiveis.len() - 1),
+                            Key::Page_Up => pos.saturating_sub(salto),
+                            _ => (pos + salto).min(visiveis.len() - 1),
+                        };
+                        pinta(Some(visiveis[alvo]));
+                    } else if let Some(primeiro) = visiveis.first() {
+                        pinta(Some(*primeiro));
+                    }
+                    gtk4::glib::Propagation::Stop
+                }
+                Key::Return | Key::KP_Enter => {
+                    let linha = estado.borrow().confirma();
+                    match linha {
+                        Some(l) => responde(Acao::Escolheu(l)),
+                        None => responde(Acao::Cancelou),
+                    }
+                    gtk4::glib::Propagation::Stop
+                }
+                _ => gtk4::glib::Propagation::Proceed,
             }
-            gtk4::glib::Propagation::Proceed
         });
         win.add_controller(ec);
     }

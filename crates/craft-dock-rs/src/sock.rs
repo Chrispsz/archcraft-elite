@@ -80,6 +80,44 @@ pub struct Snapshot {
     pub focused: u64,
 }
 
+/// v169 — A RÉGUA PURA DA MESA VIVA (a decisão do INDICADOR e do
+/// toggle do clique, a porta dos testes): uma janela está "na mesa
+/// corrente" quando:
+///   · a PRESENÇA do protocolo diz Some(true) — o compositor VIU a
+///     janela no viewport (a verdade máxima); OU
+///   · a janela está MINIMIZADA — ela SAIU de todos os outputs POR
+///     NATUREZA (não por troca de mesa): a TAG desk é a única morada
+///     dela; tag == mesa corrente (ou tag DESCONHECIDA — a lei v165 do
+///     presumido vivo) conta como na mesa; OU
+///   · o protocolo CALOU (None): a TAG decide — tag da corrente ou
+///     desconhecida = na mesa (presumido), tag de OUTRA = meia-luz.
+/// A inversão de era (v168: `unwrap_or(false)` meia-luz para TODO
+/// desconhecido + minimizada contando como "outra mesa") é o réu
+/// nomeado do dump_consolidado 1.0-168: os marcadores mentiam para
+/// janelas minimizadas e para as que o protocolo ainda não tinha
+/// falado — a bolinha acende/meia-luz agora segue o estado REAL.
+pub fn na_mesa_viva(w: &WindowEntry, mesa: u32) -> bool {
+    if w.on_current_workspace == Some(true) {
+        return true;
+    }
+    if w.flags & F_MINIMIZED != 0 {
+        // a minimizada mora na TAG (a presença dela sempre é Some(false)
+        // — sair do viewport é o jeito dela de existir)
+        return match w.desk {
+            Some(d) => d == mesa,
+            None => true, // desconhecida na mesa corrente = presumida (v165)
+        };
+    }
+    if w.on_current_workspace == Some(false) {
+        return false; // o protocolo VIU ela fora: outra mesa
+    }
+    // o protocolo calou (None): a TAG é a queda honesta
+    match w.desk {
+        Some(d) => d == mesa,
+        None => true, // a lei v165: o desconhecido é presumido vivo
+    }
+}
+
 /// Converte o `Windows` do bus em Snapshot da dock (puro — o teste
 /// alimenta a lista da casa direto). A ORDEM é o anel MRU (índice 0 =
 /// topo): o rank nasce da posição; a focada é a flag; o título vazio
@@ -610,6 +648,30 @@ mod tests {
         assert!(key_mapped(&snap, "hydra_plus.desktop"));
         assert_eq!(norm("foot"), "foot");
         assert!(windows_of_key(&snap, &["foot".to_string()], "", true).is_empty());
+    }
+
+    #[test]
+    fn v169_a_mesa_viva_julga_presenca_tag_e_minimizada() {
+        let j = |flags: u32, desk: Option<u32>, pres: Option<bool>| WindowEntry {
+            id: 1, flags, rank: 0, app_id: "app".into(), title: String::new(),
+            desk, on_current_workspace: pres,
+        };
+        // a janela NO viewport: bolinha cheia SEMPRE (a verdade máxima)
+        assert!(na_mesa_viva(&j(0, Some(2), Some(true)), 1), "presença true vence tudo");
+        assert!(na_mesa_viva(&j(0, None, Some(true)), 3), "presença true sem tag idem");
+        // a MINIMIZADA da mesa corrente: Some(false) por NATUREZA — a tag
+        // é a morada dela (o réu de v168: meia-luz para quem mora aqui)
+        assert!(na_mesa_viva(&j(F_MINIMIZED, Some(1), Some(false)), 1), "minimizada da mesa corrente é da mesa");
+        assert!(!na_mesa_viva(&j(F_MINIMIZED, Some(2), Some(false)), 1), "minimizada de OUTRA mesa é meia-luz");
+        assert!(na_mesa_viva(&j(F_MINIMIZED, None, Some(false)), 1), "minimizada sem tag é presumida (v165)");
+        // o protocolo CALOU (None — o done não chegou): a tag decide; o
+        // desconhecido é PRESUMIDO vivo (o unwrap_or(false) de v168 era o
+        // réu: meia-luz para TODO recém-chegado)
+        assert!(na_mesa_viva(&j(0, None, None), 1), "protocolo calado sem tag = presumida");
+        assert!(na_mesa_viva(&j(0, Some(1), None), 1), "tag da corrente com protocolo calado = na mesa");
+        assert!(!na_mesa_viva(&j(0, Some(2), None), 1), "tag de outra mesa com protocolo calado = meia-luz");
+        // o protocolo VIU fora (não minimizada): outra mesa, SEM apelo
+        assert!(!na_mesa_viva(&j(0, Some(1), Some(false)), 1), "o protocolo manda: fora é fora");
     }
 
     #[test]

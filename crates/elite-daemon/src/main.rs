@@ -75,6 +75,7 @@ mod game;
 // o jogo que pede sozinho, a mão do dono vence)
 mod gamemode;
 mod scan;
+mod screensaver;
 mod supervise;
 mod wayland;
 // E192 T1 — O ROOT VESTIDO NA SESSÃO (o ouvidor do XWayland: a
@@ -380,6 +381,9 @@ fn usage() -> &'static str {
      \x20 pelo bus, zero processo auxiliar no caminho do gesto).\n\
      \x20 game on|off|toggle|status = F5 — o CLI do modo de jogo (o craft-game veste\n\
      \x20 AQUI: manda o verbo pelo bus e o status imprime a verdade do daemon).\n\
+     \x20 idle = v169 — O RESET da vigília (o craft-idle chama depois de\n\
+     \x20 escrever o idle.conf: os timers de tela/trava/sono renascem com\n\
+     \x20 os valores NOVOS na hora — sem relogin, sem esperar o ciclo).\n\
      \x20 session = E135 — O LANÇADOR ÚNICO da sessão gráfica (clientes de\n\
      \x20 display + residentes com o gate de posse; o craft-bars shell vira\n\
      \x20 `exec elite-daemon session` — zero /bin/sh residente) e os ouvidores\n\
@@ -716,6 +720,37 @@ fn main() {
             }
             std::process::exit(if ok { 0 } else { 1 });
         }
+        // v169 — O RESET DA VIGÍLIA PELO CLI (o craft-idle chama DEPOIS de
+        // escrever o idle.conf: os timers de TELA/TRAVA/SONO renascem com
+        // os valores NOVOS no MESMO instante — a mudança do menu vale SEM
+        // relogin e SEM esperar o próximo ciclo do compositor). Corpo
+        // curto da casa: conecta no bus.sock, manda UM Req, espera o Ack
+        // (teto de 1s) e MORRE — zero residente, zero lock.
+        Some("idle") => {
+            let uid = unsafe { libc::getuid() };
+            let sock = elite_core::bus_sock_path(uid);
+            let Some((cli, rx)) =
+                elite_core::bus::BusClient::connect(&sock, "craft-idle")
+            else {
+                // sem bus a mudança vale no próximo evento do compositor
+                // (o conf é lido FRESCO na armação de cada ciclo — honesto)
+                std::process::exit(0);
+            };
+            let _ = cli.send_req(elite_core::BusReq::IdleReset);
+            let teto = std::time::Instant::now() + std::time::Duration::from_millis(1000);
+            let mut ok = false;
+            while std::time::Instant::now() < teto {
+                match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                    Ok(elite_core::BusMsg::Ack { ok: veredito, .. }) => {
+                        ok = veredito;
+                        break;
+                    }
+                    Ok(_) => continue, // boas-vindas do frame 0: segue
+                    Err(_) => break,   // o fio caiu: a armação de sempre decide
+                }
+            }
+            std::process::exit(if ok { 0 } else { 1 });
+        }
         // F5 (1.0-124) — A PORTA game-notify MORREU COM O MODO EXTERNO:
         // o dump 1.0-123 fotografou DOZE `bus.cliente N = elite-daemon-game`
         // nascidos dos cliques do botão — cada um um processo curto que
@@ -756,6 +791,15 @@ fn main() {
                         }
                     }
                     Ok(elite_core::BusMsg::GameMode(gm)) => {
+                        // v169 — O ESTADO IMPRIME UMA VEZ (a evidência do
+                        // dump 1.0-168: o craft-game status coletava DUAS
+                        // linhas 'perfil balanced' — o snapshot de
+                        // boas-vindas E a resposta do verbo Status — e o
+                        // sed colava as duas no papel; o primeiro quadro
+                        // é a verdade, os ecos são silêncio)
+                        if estado_visto {
+                            continue;
+                        }
                         println!("modo {}", if gm.active { "ativo" } else { "inativo" });
                         println!(
                             "perfil {}",
@@ -884,6 +928,14 @@ fn main() {
             std::thread::spawn(audio::play_multi_ceifa_orfao);
             std::thread::spawn(thread_netlink);
             std::thread::spawn(bluetooth::thread);
+            // v169 — O SCREENSAVER DA CASA NO AR (a evidência do
+            // dump_consolidado 1.0-168: o org.freedesktop.ScreenSaver
+            // SEM dono no bus da sessão deixava o xdg-desktop-portal-gtk
+            // MUDO nos pedidos de inibição — o vídeo do navegador e o
+            // fullscreen da Steam travavam na cara do dono. O daemon
+            // é AGORA o dono da interface: Inhibit/UnInhibit com cookie
+            // e a ceifa do dono morto pelo NameOwnerChanged)
+            std::thread::spawn(screensaver::thread);
             // 1.0-110 T1 — A REDE NO FIO (o ícone da barra reage ao
             // plug/unplug <500ms PELO EVENTO do NM — o belt de 5s de
             // nmcli da barra morre na fonte: o daemon é o único ouvidor)

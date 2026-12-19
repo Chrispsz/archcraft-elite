@@ -48,15 +48,11 @@ use std::time::{Duration, Instant};
 /// ativo monta em /run/media/$USER via o udisksd nativo).
 pub const RESIDENTES_DEFAULT: &[(&str, &str, Option<&str>)] = &[
     ("swayosd", "swayosd-server", None),
-    // v168 — O GATILHO DO MODO CONSOLE (a evidência do dump-v167-completo:
-    // o dono pede o elite-bigpicture pelo GESTO do controle — segurar o
-    // Home/Guide ou o combo Select+Start por 2s). Residente de sessão como
-    // o swayosd: o mesmo berço (bars.log, respawn com backoff, flock da
-    // instância única); o binário lê /dev/input/event* com a ACL do uaccess
-    // (o joystick da casa) e JAMAIS veste EVIOCGRAB — o jogo segue dono.
-    // O GAMEPAD_TRIGGER=0 do bigpicture.conf o estaciona (dorme e
-    // re-confere por hora — o supervisor nunca vê loop de queda).
-    ("gamepad-trigger", "elite-gamepad-trigger", None),
+    // v169 — O GATILHO DO MODO CONSOLE SAIU DA FILA (a decisão fechada
+    // do dono no dump_consolidado 1.0-168: o elite-bigpicture e o seu
+    // gatilho morrem INTEIROS — quem quiser o Big Picture usa o da
+    // própria Steam; o agente org.bluez.Agent1 do controle vive NO
+    // PRÓPRIO daemon, nada do pareamento morre com a vaga).
 ];
 
 /// E135 — os CLIENTES DE DISPLAY da sessão: a porta `session` do daemon

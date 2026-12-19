@@ -676,6 +676,11 @@
   border: 1px solid @elite-border-strong;
   border-radius: 12px;
 }
+/* v169 — O FUNDO MODAL DO SELETOR (o caça-clique do craft-portal-chooser:
+ * uma camada Top INVISÍVEL cobrindo a tela inteira ATRÁS do card Overlay —
+ * o clique FORA do card cai NELA e o seletor fecha na hora, o contrato de
+ * todo menu da casa; transparente de verdade: zero pixel pintado) */
+#portalfundo { background: transparent; border: none; }
 #portalwin box { color: @elite-text; }
 /* a busca no grafite da casa (o MESMO fundo do #pickwin entry — o
  * campo é a superfície ELEVADA do card, nunca um buraco branco) */

@@ -184,6 +184,12 @@ fn arma_idle_ms(timeout_ms: u32, tipo: u8) -> bool {
 /// inatividade — o contador antigo travava a cara do dono no despertar)
 /// e rearma a cadeia do LOCK do zero. Conf 0 (nunca sozinho) desarma
 /// e cala — a escolha do dono é a lei.
+/// v169 — O DEGRAU DA TELA VOLTOU (o menu novo: tempos INDEPENDENTES —
+/// OFF_MIN>0 arma o tipo-1 que APAGA a saída no timeout com o
+/// `wlopm --off '*'` pelo protocolo wlr-output-power-management; o
+/// RESUMED do próprio degrau religa com `wlopm --on '*'` NA HORA do
+/// input — a tela acorda no primeiro gesto do dono, nunca o
+/// "sem sinal" de era: quem APAGOU pelo protocolo RELIGA pelo protocolo).
 pub fn reseta_idle() {
     if IDLE_CTL.get().is_none() {
         return; // sem despachante não há relógio (honesto)
@@ -195,6 +201,9 @@ pub fn reseta_idle() {
         }
     }
     let conf = casa_idle::conf_vivo();
+    if conf.off_min > 0 {
+        arma_idle_ms(conf.off_min * 60 * 1000, 1);
+    }
     if conf.lock_min > 0 {
         arma_idle_ms(conf.lock_min * 60 * 1000, 0);
     }
@@ -319,6 +328,81 @@ pub fn republica_janelas() {
 
 pub fn fecha(id: u32) -> bool {
     aplica(id, |h, _| h.close())
+}
+
+/// v169 — A JANELA ESTÁ MINIMIZADA? (o cruzamento de mesa do Activate
+/// precisa: a minimizada SAIU de todos os outputs — a presença do
+/// protocolo some e a TAG desk é a única morada dela; o clique que
+/// RESTAURA tem que levar à mesa CERTA, não ao palpite).
+pub fn janela_minimizada(id: u32) -> bool {
+    let Some(sh) = SHARED.get() else { return false };
+    sh.janelas
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .windows
+        .get(&id)
+        .is_some_and(|r| r.minimized)
+}
+
+/// v169 — O ACTIVATE QUE CRUZA A MESA PELA VERDADE INTEIRA (a cura do
+/// "clique não faz nada": o gate de era exigia presença == Some(false)
+/// — a janela MINIMIZADA (que sai do viewport por natureza) e a de
+/// protocolo calado (None) ficavam FORA da travessia e o clique da dock
+/// pedia o activate de uma janela que o compositor não trazia). A régua
+/// nova em DOIS juízos, na ordem:
+///   · presença Some(true) = a janela está NO viewport: activate PURO
+///     (o compositor foca; nenhum pedido de mesa nasce);
+///  · nos OUTROS casos a TAG autoritativa decide: mesa conhecida ≠ a
+///     corrente E o protocolo vivo → o activate veste JUNTO o
+///     `pede_mesa` da mesa da janela (minimizada restaura E atravessa;
+///     a de outra mesa cruza; a desconhecida fica com o activate de
+///     sempre — honesto, sem palpite de mesa).
+pub fn ativa_mesa(id: u32) -> bool {
+    let ok = ativa(id);
+    if !ok {
+        return false;
+    }
+    if crate::workspace::presenca(id) == Some(true) {
+        return ok; // no viewport: o compositor já focou
+    }
+    if let Some(destino) = crate::workspace::mesa_da_janela(id) {
+        if destino != crate::workspace::atual() && crate::workspace::protocolo_vivo() {
+            pede_mesa(destino);
+        }
+    }
+    ok
+}
+
+/// v169 — O DEGRAU DA TELA APAGA (o tipo-1 do OFF_MIN: `wlopm --off '*'`
+/// pelo wlr-output-power-management — o MESMO protocolo do despertar
+/// da casa; best-effort de sempre, a falha ganha VOZ no papel).
+fn apaga_telas() {
+    let _ = std::process::Command::new("wlopm")
+        .args(["--off", "*"])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| {
+            eprintln!("elite-daemon: o wlopm --off não nasceu ({e}) — a tela segue acesa (honesto)");
+        });
+}
+
+/// v169 — O DEGRAU DA TELA RELIGA (o Resumed do tipo-1 no primeiro
+/// input do dono — o par do apaga_telas; a rede de sempre do despertar
+/// do main.rs segue cobrindo o sono REAL do logind).
+fn acende_telas() {
+    let _ = std::process::Command::new("wlopm")
+        .args(["--on", "*"])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| {
+            eprintln!("elite-daemon: o wlopm --on não nasceu ({e}) — o despertar do main.rs segue de cinto");
+        });
 }
 
 fn aplica(
@@ -1239,10 +1323,18 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
             E::OutputEnter { output } => {
                 let oid = output.id().protocol_id();
                 workspace::entra(*id, oid);
+                // v169 — A PRESENÇA REPUBLICA NA HORA (a cura do indicador
+                // congelado: o enter/leave mudava a presença da janela e
+                // NINGUÉM publicava — a dock só via o quadro novo no done
+                // seguinte e o marcador de app aberto mentia até lá; a
+                // troca de mesa agora veste o quadro NO MESMO evento)
+                estado.publica();
             }
             E::OutputLeave { output } => {
                 let oid = output.id().protocol_id();
                 workspace::sai(*id, oid);
+                // v169 — idem o enter: o leave é a METADE da verdade
+                estado.publica();
             }
             _ => {}
         }
@@ -1278,6 +1370,28 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
     ) {
         match event {
             idle_mod::ext_idle_notification_v1::Event::Idled => match tipo {
+                // v169 — O DEGRAU DA TELA (o OFF_MIN independente do menu
+                // novo): APAGA as saídas pelo wlr-output-power-management
+                // (o MESMO protocolo do despertar da casa — quem apaga por
+                // ele religa por ele no Resumed do próprio degrau). Os
+                // inibidores seguram como TODO degrau (o vídeo do navegador
+                // pelo ScreenSaver novo, o jogo pelo logind — a tela NUNCA
+                // apaga na cara de quem assiste/joga); o retry de 30s
+                // re-julga o mundo a cada meia volta.
+                1 => {
+                    if casa_idle::inibidores_seguram() {
+                        eprintln!(
+                            "elite-daemon: tela — inibidores de jogo/mídia seguram (o apagar espera; o retry de 30s renasce armado)"
+                        );
+                        arma_idle_ms(30_000, 1);
+                    } else {
+                        eprintln!(
+                            "elite-daemon: o degrau da TELA bateu (OFF_MIN) — as saídas apagam pelo wlr-output-power-management (o Resumed do degrau religa no primeiro input)"
+                        );
+                        apaga_telas();
+                    }
+                    desarma_idle(notif);
+                }
                 0 => {
                     // A VIGÍLIA BATEU (LOCK_MIN): os inibidores de
                     // jogo/mídia seguram (a espera é a lei); sem eles:
@@ -1369,6 +1483,13 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
             // verdade do logind) é quem religa tudo (o wlopm --on + o
             // assento do link + o recover/apply de sempre).
             idle_mod::ext_idle_notification_v1::Event::Resumed => {
+                // v169 — O RELUME DO DEGRAU DA TELA: o input do dono acordou
+                // o mundo — quem apagou pelo protocolo RELIGA pelo protocolo
+                // (wlopm --on '*'; o despertar do main.rs segue como a rede
+                // de sempre do sono real — ESTA aqui é a do degrau OFF_MIN)
+                if *tipo == 1 {
+                    acende_telas();
+                }
                 if *tipo == 0 {
                     estado.trava_armada = false;
                 }

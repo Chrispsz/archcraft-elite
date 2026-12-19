@@ -669,17 +669,33 @@ adota_ancoras() {
         fi
     done
 
-    # v168 — O PAR 32-BIT DO GAMING (a evidência do dump-v167-completo:
-    # o rig com Steam vivo seguia SEM o lib32-gamemode — os jogos
-    # 32-bit/Proton não pedem o gamemode sem o hook i686 e o boost
-    # nunca veste neles; o lib32-mangohud idem para o overlay). O par
-    # NÃO entra na ADOCAO de cima: um alvo ausente mata o pacman -S
-    # INTEIRO (a lição game-devices-udev da v165) e o multilib é
-    # OPT-IN do rig — o lote segue PRÓPRIO, best-effort, cercado pelo
-    # gate do repo multilib CONFIGURADO + o Steam presente (o rig sem
-    # 32-bit não paga o erro de alvo ausente em toda dose).
+    # v168 → v169 — O PAR 32-BIT DO GAMING (a evidência do
+    # dump-v167-completo seguida da do dump 1.0-168: o rig com Steam
+    # VIVO seguia sem o lib32-gamemode porque o gate de era só olhava o
+    # PACOTE steam — o Steam flatpak/AppImage não passa no pacman -Q e o
+    # par nunca vestia). O juízo novo é a EVIDÊNCIA DE STEAM em QUALQUER
+    # morada: pacote, flatpak, a casa ~/.steam do dono ou o processo
+    # vivo. O par NÃO entra na ADOCAO de cima (um alvo ausente mata o
+    # pacman -S inteiro — a lição game-devices-udev da v165): o lote
+    # segue PRÓPRIO, best-effort, idempotente, cercado pelo gate do repo
+    # multilib CONFIGURADO + a evidência do Steam (o rig sem 32-bit não
+    # paga o erro de alvo ausente em toda dose).
+    # (a dose corre como RAIZ: o Steam mora nos HOMES dos donos — a
+    # evidência varre /home, o processo vivo e o flatpak de sistema)
+    _steam_vivo=0
+    _sh_um=0
+    for _sh_casa in /home/*/.steam /home/*/.local/share/Steam; do
+        [ -d "$_sh_casa" ] && _sh_um=1
+    done
+    if pacman -Q steam >/dev/null 2>&1 \
+       || [ "$_sh_um" = 1 ] \
+       || pgrep -x steam >/dev/null 2>&1 \
+       || flatpak list --app 2>/dev/null | grep -qi steam; then
+        _steam_vivo=1
+    fi
+    unset _sh_um _sh_casa
     if grep -Eq '^\[multilib\]' /etc/pacman.conf 2>/dev/null \
-       && pacman -Q steam >/dev/null 2>&1; then
+       && [ "$_steam_vivo" = 1 ]; then
         for a in lib32-gamemode lib32-mangohud; do
             if pacman -Q "$a" >/dev/null 2>&1; then
                 ulog "adoção v168: $a já presente — nada a fazer"
@@ -693,6 +709,7 @@ adota_ancoras() {
         done
         unset a
     fi
+    unset _steam_vivo
     return 0
 }
 

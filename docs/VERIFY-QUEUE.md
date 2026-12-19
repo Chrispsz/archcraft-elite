@@ -16,14 +16,42 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
-### v168 — o Modo Console, o gatilho do controle e a dock que troca de mesa
+### v169 — a estabilização (o Modo Console sai, a dock sara, o menu renasce, o ScreenSaver tem dono)
 
-**Commits:** o commit único da dose (as curas do dump + o elite-bigpicture +
-o elite-gamepad-trigger + a dock × mesas + o endurecimento do uaccess + o
-carimbo 168).
+**Commits:** o commit único da dose (a remoção do Modo Console + a dock ×
+mesas pela régua da mesa viva + o menu da energia refeito + o screensaver +
+o motor de sono único + o journal persistente + o drift do skel + o lib32 +
+o BT + o dump v169 + o carimbo 169).
 
-**Juiz:** `dump-v167-completo_2.txt` + o journal do boot novo + as mãos do
-dono (controle, Steam, dock).
+**Juiz:** `scripts/dump-v169-completo.sh` no rig + o journal do boot novo +
+as mãos do dono (dock, menu, vídeo no navegador, controle).
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **O Modo Console morto** | `pacman -Q elite-system` = 1.0-169; `ls /usr/local/bin/elite-bigpicture /usr/local/bin/elite-gamepad-trigger` → NENHUM; `grep -c bigpicture ~/.config/labwc/rc.xml ~/.config/labwc/menu.xml` = 0; o W-g está LIVRE (nada abre); o backup `.bak-elite-v169` ao lado |
+| 2 | **A dock × as mesas** | app aberto em OUTRA mesa: meia-luz no indicador; clique nele → TROCA para a mesa da janela E foca; app minimizado na mesa corrente: bolinha CHEIA (não meia-luz); clique no app focado de outra mesa: LEVA (nunca minimiza); scroll no fundo da pílula troca a mesa; W-1..4 nativo |
+| 3 | **O menu da energia** | `craft-idle menu`: o card com Tela/Bloqueio/Suspensão/Desativar (estado no rótulo, ícone próprio por linha); a segunda passada com ✓ no ativo; ESC fecha; **clique fora fecha na hora**; setas/Enter funcionam DEPOIS de clicar numa linha; a escolha vale SEM relogin (`craft-idle status` narra) |
+| 4 | **O ScreenSaver com dono** | `gdbus call ... GetNameOwner org.freedesktop.ScreenSaver` → `:1.x` (o elite-daemon); vídeo no navegador em fullscreen → o lock NÃO cai; fechar a aba → a vigília volta a contar |
+| 5 | **O motor de sono único** | `~/.cache/elite/idle.log`: as linhas `MOTOR:` nomeando os sonos do daemon; NENHUMA segunda suspensão na cara do lock; o contador da vigília pode congelar no 21/22 ticks MAS a linha MOTOR: explica (o freeze do S3) |
+| 6 | **O journal persistente** | `ls /etc/systemd/journald.conf.d/` sem o volatile-storage.conf; `journalctl -b -1 -n 5` COM conteúdo; `journalctl --user -b -n 5` COM conteúdo |
+| 7 | **O drift do skel sarado** | `diff /etc/skel/.config/labwc/environment ~/.config/labwc/environment` → só o XDG materializado; o autostart com o guard do chaveiro e o `!GameControllerWakelock`; `gsettings get org.blueman.general plugin-list` contém `'!GameControllerWakelock'` SEM relogin |
+| 8 | **O craft-game status** | UMA linha `perfil de energia balanced` (a linha solta morreu) |
+| 9 | **O par 32-bit** | com Steam (flatpak ou pacote) + multilib: `pacman -Q lib32-gamemode lib32-mangohud` → instalados pela dose |
+| 10 | **O BT sem discoverable eterno** | `bluetoothctl show` → DiscoverableTimeout: 0x000000b4 (180s); o Pro Controller reconecta pós-reboot/suspensão como sempre |
+| 11 | **O reconfigure confirmado** | `/var/log/elite-post-upgrade.log`: a primeira linha nomeia o elite-system 1.0-169 INSTALADO; a linha `reconfigure CONFIRMADO` (ou o honesto nomeado); o aviso `craft-rice correu ... sem reconfigure confirmado` NÃO volta |
+
+### v168 — os itens que SOBREVIVERAM à morte do Modo Console (o resto da dose seguiu de pé)
+
+**Juiz:** o mesmo dump-v169 (as seções 10 do script cobrem todos).
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **O rádio sem grito no boot** | `journalctl -b -g 'Invalid key|Could not chase'` → ZERO das regras elite |
+| 2 | **O BT sem ciclo e sem applet** | ZERO `USB disconnect` fora do resume; `systemctl --user is-enabled blueman-applet.service` = masked; o blueman-manager (W-S-b) abre |
+| 3 | **O chaveiro único** | `journalctl -b | grep -c 'already initialized'` = 0 |
+| 4 | **O fuzzel colhido** | `pacman -Q fuzzel` → não instalado; `~/.cache/elite/fuzzel-flags` ausente |
+| 5 | **O drift do XAUTHORITY** | `grep XAUTHORITY ~/.config/labwc/autostart` presente |
+| 6 | **O hidraw endurecido** | ACL do controle viva; dongles de teclado/mouse/mic SEM user ACL |
 
 | # | Entrega | Critério objetivo no rig |
 |---|---------|--------------------------|
