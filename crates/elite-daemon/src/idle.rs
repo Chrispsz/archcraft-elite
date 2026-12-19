@@ -497,7 +497,7 @@ mod tests {
         let papel = "LOCK_MIN=10min\nSUSPEND_MIN=\n\nOFF_MIN=zzz\n";
         let c = parse_conf(papel);
         assert_eq!(c.lock_min, 10); // '10min' mastigado
-        assert_eq!(c.off_min, 10); // lixo → o gesto único E43
+        assert_eq!(c.off_min, 5); // v169: lixo → a FÁBRICA do degrau (5 — nunca mais o colapso E43)
         assert_eq!(c.suspend_min, 20); // vazio → a fábrica
     }
 
