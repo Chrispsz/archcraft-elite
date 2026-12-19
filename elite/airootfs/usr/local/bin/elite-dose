@@ -687,13 +687,16 @@ adota_ancoras() {
     for _sh_casa in /home/*/.steam /home/*/.local/share/Steam; do
         [ -d "$_sh_casa" ] && _sh_um=1
     done
+    # SC2337: o grep -q em pipe sofre a corrida do pipefail — a lista
+    # vive NUMA STRING e o grep lê o heredoc (zero processo upstream)
+    _sh_apps="$(flatpak list --app 2>/dev/null || true)"
     if pacman -Q steam >/dev/null 2>&1 \
        || [ "$_sh_um" = 1 ] \
        || pgrep -x steam >/dev/null 2>&1 \
-       || flatpak list --app 2>/dev/null | grep -qi steam; then
+       || grep -qi steam <<<"$_sh_apps"; then
         _steam_vivo=1
     fi
-    unset _sh_um _sh_casa
+    unset _sh_um _sh_casa _sh_apps
     if grep -Eq '^\[multilib\]' /etc/pacman.conf 2>/dev/null \
        && [ "$_steam_vivo" = 1 ]; then
         for a in lib32-gamemode lib32-mangohud; do

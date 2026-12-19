@@ -79,9 +79,11 @@ struct ScreenSaverElite;
 impl ScreenSaverElite {
     /// Inhibit(app_name, reason) → cookie. O chamador ganha a promessa:
     /// enquanto o cookie viver (ou o bus dele viver), a vigília espera.
+    /// (o `&zbus::MessageHeader` é o parâmetro INJETADO da macro — o
+    /// remetente da chamada sem morar na assinatura D-Bus)
     fn inhibit(
         &self,
-        cabecalho: zbus::MessageHeader<'_>,
+        cabecalho: &zbus::MessageHeader<'_>,
         app_name: String,
         reason: String,
     ) -> u32 {
@@ -89,8 +91,6 @@ impl ScreenSaverElite {
         // leva os cookies dele junto — sem varredura, sem palpite)
         let dono = cabecalho
             .sender()
-            .ok()
-            .flatten()
             .map(|s| s.to_string())
             .unwrap_or_default();
         let cookie = PROXIMO.fetch_add(1, Ordering::SeqCst);
@@ -157,16 +157,27 @@ pub fn thread() {
         Ok(b) => b,
         Err(_) => return, // sem bus de sessão: honesto, sem voz e sem mentira
     };
+    // a escada Result da casa (o `.name` devolve Result — o match de
+    // sempre entre os degraus, a lição do bluetooth.rs)
+    let builder = match builder.name("org.freedesktop.ScreenSaver") {
+        Ok(b) => b,
+        Err(e) => {
+            eprintln!(
+                "elite-daemon screensaver: o nome org.freedesktop.ScreenSaver não vestiu ({e}) — \
+                 outro dono vivo? a vigília segue com logind+MPRIS (honesto)"
+            );
+            return;
+        }
+    };
     let conn = match builder
-        .name("org.freedesktop.ScreenSaver")
         .serve_at("/org/freedesktop/ScreenSaver", ScreenSaverElite)
         .build()
     {
         Ok(c) => c,
         Err(e) => {
             eprintln!(
-                "elite-daemon screensaver: o nome org.freedesktop.ScreenSaver não vestiu ({e}) — \
-                 outro dono vivo? a vigília segue com logind+MPRIS (honesto)"
+                "elite-daemon screensaver: a interface não nasceu no object server ({e}) — \
+                 a vigília segue com logind+MPRIS (honesto)"
             );
             return;
         }
@@ -177,14 +188,15 @@ pub fn thread() {
     );
     // O OUVIDO DA CEIFA: NameOwnerChanged (nome, dono velho, dono novo) —
     // o dono novo VAZIO é a MORTE: todo cookie do dono velho cai junto.
-    let Ok(regra) = zbus::MatchRule::builder()
+    let regra = match zbus::MatchRule::builder()
         .msg_type(zbus::message::Type::Signal)
         .sender("org.freedesktop.DBus")
-        .interface("org.freedesktop.DBus")
-        .member("NameOwnerChanged")
+        .and_then(|r| r.interface("org.freedesktop.DBus"))
+        .and_then(|r| r.member("NameOwnerChanged"))
         .map(|r| r.build())
-    else {
-        return;
+    {
+        Ok(r) => r,
+        Err(_) => return,
     };
     loop {
         if crate::STOP.load(Ordering::SeqCst) {

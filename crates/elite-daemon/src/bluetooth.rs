@@ -315,7 +315,7 @@ fn tampa_discoverable(c: &zbus::blocking::Connection) {
         let timeout_zero = props
             .get("DiscoverableTimeout")
             .and_then(|v| v.downcast_ref::<u32>().ok())
-            .is_some_and(|t| *t == 0);
+            .is_some_and(|t| t == 0);
         if !timeout_zero {
             continue;
         }

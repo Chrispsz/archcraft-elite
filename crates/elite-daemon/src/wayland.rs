@@ -377,32 +377,30 @@ pub fn ativa_mesa(id: u32) -> bool {
 /// pelo wlr-output-power-management — o MESMO protocolo do despertar
 /// da casa; best-effort de sempre, a falha ganha VOZ no papel).
 fn apaga_telas() {
-    let _ = std::process::Command::new("wlopm")
+    if let Err(e) = std::process::Command::new("wlopm")
         .args(["--off", "*"])
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
-        .map(|_| ())
-        .map_err(|e| {
-            eprintln!("elite-daemon: o wlopm --off não nasceu ({e}) — a tela segue acesa (honesto)");
-        });
+    {
+        eprintln!("elite-daemon: o wlopm --off não nasceu ({e}) — a tela segue acesa (honesto)");
+    }
 }
 
 /// v169 — O DEGRAU DA TELA RELIGA (o Resumed do tipo-1 no primeiro
 /// input do dono — o par do apaga_telas; a rede de sempre do despertar
 /// do main.rs segue cobrindo o sono REAL do logind).
 fn acende_telas() {
-    let _ = std::process::Command::new("wlopm")
+    if let Err(e) = std::process::Command::new("wlopm")
         .args(["--on", "*"])
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
-        .map(|_| ())
-        .map_err(|e| {
-            eprintln!("elite-daemon: o wlopm --on não nasceu ({e}) — o despertar do main.rs segue de cinto");
-        });
+    {
+        eprintln!("elite-daemon: o wlopm --on não nasceu ({e}) — o despertar do main.rs segue de cinto");
+    }
 }
 
 fn aplica(
