@@ -16,6 +16,32 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v168 — o Modo Console, o gatilho do controle e a dock que troca de mesa
+
+**Commits:** o commit único da dose (as curas do dump + o elite-bigpicture +
+o elite-gamepad-trigger + a dock × mesas + o endurecimento do uaccess + o
+carimbo 168).
+
+**Juiz:** `dump-v167-completo_2.txt` + o journal do boot novo + as mãos do
+dono (controle, Steam, dock).
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **O rádio sem grito no boot** | `journalctl -b -p err..warning | grep -E "Invalid key|Could not chase"` → ZERO linhas das regras elite; `udevadm test $(udevadm info -q path /sys/class/net/wlan0) 2>&1 | grep SYSTEMD_WANTS` mostra o iwd puxado |
+| 2 | **O BT sem ciclo e sem applet** | `journalctl -b | grep -c 'usb 1-5: USB disconnect'` = 0 fora do resume/toggle; `gsettings get org.blueman.general plugin-list` contém `'!GameControllerWakelock'`; `systemctl --user is-enabled blueman-applet.service` = masked; abrir o blueman-manager (W-S-b) segue funcionando |
+| 3 | **O chaveiro único** | `journalctl -b \| grep -c 'already initialized'` = 0 |
+| 4 | **O fuzzel colhido e o 32-bit** | após a dose + craft-update: `pacman -Q fuzzel` → não instalado; `~/.cache/elite/fuzzel-flags` ausente; `pacman -Q lib32-gamemode lib32-mangohud` → instalados (com Steam + multilib) |
+| 5 | **O drift do autostart** | `grep XAUTHORITY ~/.config/labwc/autostart` → presente (com o backup `.bak-elite-v168` ao lado); um cliente X11 por unit --user abre sem `Authorization required` |
+| 6 | **O Modo Console (auto)** | menu/W-g/.desktop: o gamescope abre FULLSCREEN na resolução corrente; `cat ~/.local/state/elite/bigpicture.log` narra monitor+W/H/Hz+VRR; sair do BP devolve a sessão e o perfil (`elite-power restore` no log) |
+| 7 | **O fallback forçado** | `BACKEND=gamescope` com `gamescope` renomeado/quebrado → o aviso `notify-send` + o gamepadui nativo abre no MESMO gesto (o log nomeia a queda) |
+| 8 | **O CLOSE_STEAM_ON_EXIT** | com a Steam JÁ aberta: sair do modo NÃO desce a Steam (o download segue); com ela fechada: desce limpa |
+| 9 | **O inibidor de idle** | com o Modo Console aberto: `systemd-inhibit --list` mostra `Elite · Modo Console` (idle:lock); o lockscreen não veste no meio da sessão |
+| 10 | **O gatilho do controle** | com o elite-daemon vivo: `journalctl --user -f` + segurar o Home 2s → o Modo Console sobe; soltar antes de 2s → nada; com `wineserver`/jogo vivo → o log nomeia a cerca; com o Modo já de pé → o log nomeia o lockfile; hotplug: conectar o controle DEPOIS do login e repetir |
+| 11 | **O gatilho desligável** | `GAMEPAD_TRIGGER="0"` no `~/.config/elite/bigpicture.conf` + relogin → `journalctl --user | grep estacionado` |
+| 12 | **O hidraw endurecido** | `getfacl /dev/input/event<N>` (controle) → `user:<dono>:rw`; `getfacl /dev/hidraw<N>` do teclado/mouse/mic → SEM user ACL; o do controle (USB e BT) → COM ACL |
+| 13 | **A dock × as mesas** | scroll no FUNDO da dock (entre os ícones) troca a mesa (o dock.log narra o DeskStep); scroll NO ícone alterna as janelas do app; app com janela em outra mesa: meia-luz no indicador; clique nele: troca PARA a mesa da janela e foca; W-1..4 segue nativo |
+| 14 | **O W-g e a windowRule** | W-g abre o Modo Console; a janela do gamescope nasce fullscreen sem taskbar |
+
 ### v167 — a dose do dump complementar (o rádio, o VRR, a trava e a pauta)
 
 **Commits:** o commit único da dose (o modprobe do btusb + a regra das
