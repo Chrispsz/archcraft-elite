@@ -79,10 +79,11 @@ struct ScreenSaverElite;
 impl ScreenSaverElite {
     /// Inhibit(app_name, reason) → cookie. O chamador ganha a promessa:
     /// enquanto o cookie viver (ou o bus dele viver), a vigília espera.
-    /// (o `zbus::message::Header<'_>` é o parâmetro INJETADO da macro —
-    /// o remetente da chamada sem morar na assinatura D-Bus)
+    /// (o `#[zbus(header)]` marca o parâmetro INJETADO da macro — o
+    /// remetente da chamada veste SEM morar na assinatura D-Bus)
     fn inhibit(
         &self,
+        #[zbus(header)]
         cabecalho: zbus::message::Header<'_>,
         app_name: String,
         reason: String,
