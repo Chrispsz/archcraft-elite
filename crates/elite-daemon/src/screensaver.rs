@@ -28,9 +28,13 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 
-/// o registro dos cookies vivos: cookie → (dono único no bus, app, motivo).
-/// None inicial = nenhum pedido desde o nascimento (zero alocação de mentira).
-static COOKIES: Mutex<Option<HashMap<u32, (String, String, String)>>> = Mutex::new(None);
+/// um cookie vivo: (dono único no bus, app, motivo).
+pub type CookieVivo = (String, String, String);
+/// o mapa dos cookies vivos: cookie → quem pediu e por quê.
+pub type MapaCookies = HashMap<u32, CookieVivo>;
+/// o registro (None inicial = nenhum pedido desde o nascimento — zero
+/// alocação de mentira).
+static COOKIES: Mutex<Option<MapaCookies>> = Mutex::new(None);
 
 /// o próximo cookie (1 em diante — 0 nunca nasce: o chamador de era que
 /// trate 0 como "sem inibição" continua lendo o mundo de sempre).
@@ -38,7 +42,7 @@ static PROXIMO: AtomicU32 = AtomicU32::new(1);
 
 /// v169 — O JUÍZO PURO (a porta dos testes): o mapa vivo de cookies
 /// decide se a vigília espera. Alguém vivo = a trava/suspensão ESPERA.
-pub fn seguram(mapa: Option<&HashMap<u32, (String, String, String)>>) -> bool {
+pub fn seguram(mapa: Option<&MapaCookies>) -> bool {
     mapa.is_some_and(|m| !m.is_empty())
 }
 
@@ -47,14 +51,6 @@ pub fn seguram(mapa: Option<&HashMap<u32, (String, String, String)>>) -> bool {
 /// e o fullscreen da Steam ficam com a voz que o portal prometeu).
 pub fn algum_vivo() -> bool {
     seguram(COOKIES.lock().unwrap_or_else(|e| e.into_inner()).as_ref())
-}
-
-/// a contagem para o papel (o craft-dump narra QUANTOS e de QUEM).
-pub fn vivos() -> Vec<(String, String)> {
-    match COOKIES.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-        Some(m) => m.values().map(|(dono, app, _)| (dono.clone(), app.clone())).collect(),
-        None => Vec::new(),
-    }
 }
 
 /// v169 — A CEIFA DO DONO MORTO (o ouvidor NameOwnerChanged chama: o
@@ -253,7 +249,7 @@ mod tests {
         // sem mapa = ninguém segurou: a vigília segue
         assert!(!seguram(None), "sem cookies a vigília não espera");
         // mapa vazio idem (o UnInhibit do último levou tudo)
-        let vazio: HashMap<u32, (String, String, String)> = HashMap::new();
+        let vazio: MapaCookies = HashMap::new();
         assert!(!seguram(Some(&vazio)), "mapa vazio não segura");
         // um cookie vivo = a trava espera (o vídeo do navegador manda)
         let mut um = HashMap::new();
@@ -263,7 +259,7 @@ mod tests {
 
     #[test]
     fn v169_a_ceifa_do_dono_morto_e_cirúrgica() {
-        let mut m: HashMap<u32, (String, String, String)> = HashMap::new();
+        let mut m: MapaCookies = HashMap::new();
         m.insert(1, (":1.10".into(), "firefox".into(), "video".into()));
         m.insert(2, (":1.10".into(), "firefox".into(), "video2".into()));
         m.insert(3, (":1.99".into(), "steam".into(), "bigpicture".into()));

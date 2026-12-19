@@ -330,20 +330,6 @@ pub fn fecha(id: u32) -> bool {
     aplica(id, |h, _| h.close())
 }
 
-/// v169 — A JANELA ESTÁ MINIMIZADA? (o cruzamento de mesa do Activate
-/// precisa: a minimizada SAIU de todos os outputs — a presença do
-/// protocolo some e a TAG desk é a única morada dela; o clique que
-/// RESTAURA tem que levar à mesa CERTA, não ao palpite).
-pub fn janela_minimizada(id: u32) -> bool {
-    let Some(sh) = SHARED.get() else { return false };
-    sh.janelas
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .windows
-        .get(&id)
-        .is_some_and(|r| r.minimized)
-}
-
 /// v169 — O ACTIVATE QUE CRUZA A MESA PELA VERDADE INTEIRA (a cura do
 /// "clique não faz nada": o gate de era exigia presença == Some(false)
 /// — a janela MINIMIZADA (que sai do viewport por natureza) e a de
