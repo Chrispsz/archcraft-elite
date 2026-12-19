@@ -390,13 +390,12 @@ fn main() {
         return;
     }
     unsafe {
-        // a máscara do inotify é u32 no uapi (os IN_* do libc são c_int —
-        // o OR inteiro veste o cast ÚNICO no fim da expressão)
+        // os IN_* do libc já nascem u32 (a máscara do uapi) — o OR segue
+        // direto; o caminho é o literal C do clippy (o \0 vem de brinde)
         libc::inotify_add_watch(
             inot,
-            b"/dev/input\0".as_ptr().cast(),
-            (libc::IN_CREATE | libc::IN_DELETE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM)
-                as u32,
+            c"/dev/input".as_ptr(),
+            libc::IN_CREATE | libc::IN_DELETE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM,
         );
     }
 
