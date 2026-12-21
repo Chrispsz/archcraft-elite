@@ -1,36 +1,54 @@
-# Build artifacts
-elite-build/
-out/
-work/
-*.iso
-*.sha256
-build-output.log
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# repo local construído pelo CI (não versionar)
-elite/airootfs/var/cache/
+# dependencies
+node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-tests/image
-.ci-cache/
-__pycache__/
+# testing
+/coverage
 
-# 1.0-103 — o token do GitHub vive FORA do git (a escada §1.1 do AGENTS.md:
-# nunca rastreado, nunca impresso)
-.elite-gh-token
-.elite-gh-token.*
+# next.js
+/.next/
+/out/
 
-# E190-e — A CERCA DO INTRUSO (o sandbox auto-committa os fósseis dele:
-# o commit 2a312e5 entrou de contrabando no pai do E190-d e subiu ao
-# origin — a cerca ignora os artefatos DE AMBIENTE para sempre: o repo
-# é o que a casa rastreia, nunca o que a máquina carrega)
-.env
-dev.log
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+
+# typescript
+*.tsbuildinfo
 next-env.d.ts
-upload/
-skills/
-scripts/live/
-.ci/validate-calamares.py
+local-*
+.claude
+.z-ai-config
+*.log
+dev.log
+dev.out.log
+test
+prompt
 
-# As skills modulares da casa (.claude/skills) são FONTES rastreáveis —
-# a regra 'skills/' acima veda artefatos de ambiente, não a documentação
-# viva do agente (a quarentena de contexto veste no .claudeignore).
-!.claude/skills/
+server.log
+# Skills directory
+/skills/

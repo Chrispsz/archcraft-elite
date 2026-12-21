@@ -1,0 +1,625 @@
+=== [A] CRAFT-DUMP OFICIAL ===
+═ ARCHCRAFT ELITE · craft-dump v2 · era nativa 2.0 (v2.0.0) ═
+sessão: bus.sock em "/run/user/1000/elite/bus.sock" (uid 1000) · estado do dono em "/home/chris/.config/elite"
+pacote: elite-system 1.0-155
+
+hardware:
+  cpu: AMD Ryzen 5 5600 6-Core Processor
+  cpu vendor: AMD (a varredura do Modo de Jogo fala por aqui)
+  gpu vendor(es): card1: AMD (o plano veste por id PCI — zero hardcode)
+  memória: 31.2 GiB no total · 25.3 GiB disponível
+  gpu: 0a:00.0 VGA compatible controller: Advanced Micro Devices, Inc. [AMD/ATI] Navi 33 [Radeon RX 7600/7600 XT/7600M XT/7600S/7700S / PRO W7600] (rev cf)
+  vram: card1 · 8176 MiB (amdgpu)
+
+boot (cmdline do kernel vivo):
+  boot: mitigations=off PRESENTE
+  boot: nowatchdog PRESENTE
+  boot: amdgpu.ppfeaturemask=0xffffffff PRESENTE
+  boot: ntsync PRESENTE
+sysctl vivo:
+  vm.swappiness (a lei da casa: 180) = 180
+  vm.max_map_count (jogos: 1048576 — F16) = 1048576
+  tcp_congestion_control (a casa: bbr) = bbr
+  ulimit nofile da sessão: 65536 (a casa: 65536 · o drop-in 50-elite-nofile veste no próximo login — F29)
+  coredumps: nenhum (ou o coredumpctl calado — nomeado, não inventado)
+  tuning: zram0 vivo (8589934592)
+
+consumo global (free -m · swapon · zramctl):
+  RAM: 6042 MiB usados · 9939 MiB cache · 25934 MiB disponíveis (de 31976 MiB)
+  swap: 2 MiB em uso de 8191 MiB (o zram da casa, swappiness 180)
+  swapon: NAME       TYPE            SIZE    USED PRIO
+  swapon: /dev/zram0 partition 8589930496 2109440  100
+  zramctl: disksize zstd · dados 8G · comprimido em 469.6K (o zram trabalhando)
+
+serviços críticos:
+  serviço: systemd-networkd PRESENTE
+  serviço: systemd-resolved PRESENTE
+  serviço: iwd PRESENTE
+  serviço: bluetooth PRESENTE
+  serviço: coolercontrold PRESENTE
+  serviço: scx-lavd PRESENTE
+  scx-lavd.service: active
+  sched_ext: DISPONÍVEL (state=enabled)
+
+timers da casa (list-timers · os próximos):
+  Sun 2026-12-13 12:00:00 -03    27min Sun 2026-12-13 11:00:09 -03 32min ago snapper-timeline.timer           snapper-timeline.service
+  Sun 2026-12-13 12:05:55 -03    33min Sun 2026-12-13 11:05:55 -03 26min ago snapper-cleanup.timer            snapper-cleanup.service
+  Sun 2026-12-13 16:57:54 -03 5h 25min Sun 2026-12-13 10:57:54 -03 34min ago elite-keyring-fix.timer          elite-keyring-fix.service
+  Mon 2026-12-14 00:00:00 -03      12h Mon 2026-12-07 16:57:43 -03         - paccache.timer                   paccache.service
+  Mon 2026-12-14 00:00:00 -03      12h Sun 2026-12-13 10:55:57 -03 36min ago shadow.timer                     shadow.service
+  Mon 2026-12-14 01:23:33 -03      13h Mon 2026-12-07 17:56:52 -03         - fstrim.timer                     fstrim.service
+  Mon 2026-12-14 11:02:22 -03      23h Mon 2026-12-07 22:25:30 -03         - archlinux-keyring-wkd-sync.timer archlinux-keyring-wkd-sync.service
+  Mon 2026-12-14 11:10:53 -03      23h Sun 2026-12-13 11:10:53 -03 21min ago systemd-tmpfiles-clean.timer     systemd-tmpfiles-clean.service
+unidades failed: NENHUMA (o boot limpo de sempre)
+
+família nativa 2.0 (comms vivos · RSS · CPU% cumulativa · cmdline):
+  elite-daemon DE PÉ
+  craft-dock-rs DE PÉ
+  craft-bar-rs DE PÉ
+  · pid 1048 (elite-daemon): RSS 8 MiB · CPU 0.2% · cmdline: elite-daemon session
+  · pid 1118 (craft-bar-rs): RSS 97 MiB · CPU 0.0% · cmdline: craft-bar-rs
+  · pid 1123 (craft-dock-rs): RSS 115 MiB · CPU 0.1% · cmdline: craft-dock-rs
+legado: NENHUMA era antiga viva (a lista 2.0 inteira limpa)
+
+top RSS · o SISTEMA inteiro (os 10 maiores):
+  · pid  22786 (Isolated Web Co): 754 MiB
+  · pid   2261 (firefox): 720 MiB
+  · pid   2704 (Isolated Web Co): 616 MiB
+  · pid  22146 (steamwebhelper): 375 MiB
+  · pid  21982 (steamwebhelper): 373 MiB
+  · pid  21535 (hydra-plus): 358 MiB
+  · pid   2711 (Isolated Web Co): 323 MiB
+  · pid   2634 (WebExtensions): 282 MiB
+  · pid  24812 (mocktail_settin): 256 MiB
+  · pid   2506 (Privileged Cont): 240 MiB
+top RSS · a INTERFACE (os processos do dono, os 10 maiores):
+  · pid  22786 (Isolated Web Co): 754 MiB
+  · pid   2261 (firefox): 720 MiB
+  · pid   2704 (Isolated Web Co): 616 MiB
+  · pid  22146 (steamwebhelper): 375 MiB
+  · pid  21982 (steamwebhelper): 373 MiB
+  · pid  21535 (hydra-plus): 358 MiB
+  · pid   2711 (Isolated Web Co): 323 MiB
+  · pid   2634 (WebExtensions): 282 MiB
+  · pid  24812 (mocktail_settin): 256 MiB
+  · pid   2506 (Privileged Cont): 240 MiB
+
+bus.sock VIVO (/run/user/1000/elite/bus.sock):
+  bus: 5 janela(s) na sessão
+  bus: janela focada — foot
+  bus: mesa 1/4 (1)
+  bus: sem mídia (nenhum player MPRIS no ar)
+  bus: modo de jogo inativo
+  bus: áudio — saída HB200 (50 · Bluetooth)
+
+modo de jogo (F29 — o fio × o sysfs):
+  CONFERE — o jogo inativo com o chão limpo
+  gamemoded: VIVO · ClientCount sem resposta (o D-Bus de sessão não falou — nomeado, não inventado)
+
+flatpak (os overrides do afinador F29):
+  --user:
+    · MESA_SHADER_CACHE_MAX_SIZE=12G
+  --system: nada do afinador (a passada ainda não vestiu — o .path acorda na instalação)
+
+áudio: default do PipeWire = bluez_output.ED_25_F0_0E_B7_A4.1
+  wpctl: PipeWire 'pipewire-0' [1.6.12, chris@archpc, cookie:3552368033]
+  wpctl:  └─ Clients:
+  wpctl:         32. WirePlumber                         [1.6.12, chris@archpc, pid:1170]
+  wpctl:         33. pipewire                            [1.6.12, chris@archpc, pid:1189]
+  wpctl:         36. pactl                               [1.6.12, chris@archpc, pid:1075]
+  wpctl:         48. WirePlumber [client]                [1.6.12, chris@archpc, pid:1170]
+  wpctl:         49. xdg-desktop-portal                  [1.6.12, chris@archpc, pid:1198]
+  wpctl:         50. xdg-desktop-portal-wlr              [1.6.12, chris@archpc, pid:1296]
+  wpctl:         75. Firefox                             [1.6.12, chris@archpc, pid:2261]
+  wpctl:         78. Firefox                             [1.6.12, chris@archpc, pid:2261]
+  wpctl:         81. wpctl                               [1.6.12, chris@archpc, pid:31208]
+  wpctl:         83. Blueman                             [1.6.12, chris@archpc, pid:13514]
+  wpctl:         86. Blueman                             [1.6.12, chris@archpc, pid:13030]
+  wpctl:         87. SwayOSD                             [1.6.12, chris@archpc, pid:1133]
+  wpctl:         94. Steam Voice Settings                [1.6.12, chris@archpc, pid:21921]
+  wpctl:         98. Steam                               [1.6.12, chris@archpc, pid:21921]
+  sink: 66	alsa_output.pci-0000_0a_00.1.hdmi-stereo-extra3	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  sink: 67	alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo	PipeWire	s24le 2ch 48000Hz	SUSPENDED
+  sink: 69	alsa_output.pci-0000_0c_00.4.analog-stereo	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  sink: 1570	bluez_output.ED_25_F0_0E_B7_A4.1	PipeWire	s16le 2ch 48000Hz	SUSPENDED
+  source: 66	alsa_output.pci-0000_0a_00.1.hdmi-stereo-extra3.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 67	alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo.monitor	PipeWire	s24le 2ch 48000Hz	SUSPENDED
+  source: 68	alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback	PipeWire	s24le 1ch 48000Hz	SUSPENDED
+  source: 69	alsa_output.pci-0000_0c_00.4.analog-stereo.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 70	alsa_input.pci-0000_0c_00.4.analog-stereo	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 1570	bluez_output.ED_25_F0_0E_B7_A4.1.monitor	PipeWire	s16le 2ch 48000Hz	SUSPENDED
+áudio: default de ENTRADA = alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback
+
+janelas X11 (display :0): xwininfo indisponível ou sem resposta (o pacote xorg-xwininfo viaja na dose — nomeado, não inventado)
+
+auditoria profunda (F3 · o papel que o rig lê sem shell nenhum):
+  escuro: gsettings color-scheme = 'prefer-dark' (o dconf do dono — o bus vivo)
+  escuro: ini gtk-4 gtk-application-prefer-dark-theme = true ("/home/chris/.config/gtk-4.0/settings.ini")
+  escuro: CONFERE — o escuro de ponta a ponta (dconf + ini)
+  fio × pipewire: CONFERE — o fio espelha o PipeWire (a mesma classe de saída)
+  polkit: 41 action(s) .policy · 0 rule(s) .rules no chão
+  polkit: nenhuma action da casa (rig de prova — nomeado)
+  residuais: o(s) fóssil(is) de era ainda no chão (o worker do debloat F1 colhe na próxima dose):
+    · xcur2png
+    · vulkan-tools
+
+vigília (idle.conf do dono · os três tempos):
+  trava: LOCK_MIN=5 min de inatividade
+  apaga: OFF_MIN=5 (junto do lock — o gesto único E43)
+  sono: SUSPEND_MIN=15 de travado (a vigília E60)
+  conf: "/home/chris/.config/elite/idle.conf" (o daemon relê a cada armação)
+
+monitores (wlr-randr · os primeiros 30):
+  DP-1 "AOC 24G42HE 204Q3XA005892 (DP-1)"
+    Make: AOC
+    Model: 24G42HE
+    Serial: 204Q3XA005892
+    Physical size: 530x300 mm
+    Enabled: yes
+    Modes:
+      1920x1080 px, 60.000000 Hz (preferred)
+      1920x1080 px, 200.000000 Hz
+      1920x1080 px, 144.003006 Hz (current)
+      1920x1080 px, 120.000000 Hz
+      1920x1080 px, 119.879997 Hz
+      1920x1080 px, 120.002998 Hz
+      1920x1080 px, 60.000000 Hz
+      1920x1080 px, 59.939999 Hz
+      1920x1080 px, 50.000000 Hz
+      1280x1024 px, 75.025002 Hz
+      1280x1024 px, 60.020000 Hz
+      1280x720 px, 60.000000 Hz
+      1280x720 px, 59.939999 Hz
+      1280x720 px, 50.000000 Hz
+      1024x768 px, 119.926003 Hz
+      1024x768 px, 99.990997 Hz
+      1024x768 px, 75.028999 Hz
+      1024x768 px, 70.069000 Hz
+      1024x768 px, 60.004002 Hz
+      832x624 px, 74.551003 Hz
+      800x600 px, 119.932999 Hz
+      800x600 px, 99.862000 Hz
+      800x600 px, 75.000000 Hz
+
+persistência do monitor (displays.conf × wlr-randr):
+  salvo: DP-1|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled
+  DP-1: CONFERE (1920x1080@144.003006 aplicado — os Hz escolhidos vivos no boot)
+  stamp: ok ("/run/user/1000/elite/display-applied")
+
+wake-guard (a política de quem acorda a máquina):
+  ── A POLÍTICA (1.0-108 — a LEI PURA): TODO o USB dorme (teclado incluso — o dongle
+     matou a exceção de era); despertar SÓ na mão do dono UNIVERSAL — power (PWRB/PBTN),
+     sleep (SLPB), PS2K e LID (a tampa do notebook; dongle nenhum finge ser PS/2)
+  ── controladores USB PCI (todos dormem — o elo ACPI de cada um idem):
+    0000:02:00.0 class=0x0c0330 wakeup=disabled (dorme — o elite-acpi-wakeup sela o elo ACPI)
+    0000:0c:00.3 class=0x0c0330 wakeup=disabled (dorme — o elite-acpi-wakeup sela o elo ACPI)
+  ── dispositivos USB (todos dormem):
+    1-1          dorme (wakeup=disabled)
+    1-3          dorme (wakeup=disabled)
+    1-5          dorme (wakeup=disabled)
+    1-8          dorme (wakeup=disabled)
+    3-3          dorme (wakeup=disabled)
+
+runtime da sessão ($XDG_RUNTIME_DIR = /run/user/1000):
+  .dbus-proxy · dir
+  .flatpak · dir
+  .flatpak-helper · dir
+  app · dir
+  at-spi · dir
+  bus · socket
+  dconf · dir
+  doc · dir
+  elite · dir
+  gnupg · dir
+  gvfs · dir
+  gvfsd · dir
+  keyring · dir
+  mocktail.47bd7bf2724e0b9f.instance.lock · arquivo
+  p11-kit · dir
+  pipewire-0 · socket
+  pipewire-0-manager · socket
+  pipewire-0-manager.lock · arquivo
+  pipewire-0.lock · arquivo
+  pulse · dir
+  systemd · dir
+  varlink · dir
+  wayland-0 · socket
+  wayland-0.lock · arquivo
+
+erros do boot (journalctl -p err -b, os últimos 30 · os → são a perícia):
+  Dec 13 10:55:56 archpc kernel: virt/tdx: TDX not supported by the host platform
+  → conhecido: a sonda Intel TDX em CPU AMD — ruído do kernel (benigno em Ryzen)
+  Dec 13 10:55:56 archpc kernel: usbhid 3-1:1.4: couldn't find an input interrupt endpoint
+  → conhecido: interface de controle USB sem endpoint de interrupção (dispositivo composto, p.ex. o microfone) — o dispositivo segue funcional (benigno)
+  Dec 13 10:55:56 archpc kernel: amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
+  → esperado: o amdgpu.ppfeaturemask=0xffffffff da casa acende o overdrive (a lei do tuning, não defeito)
+  Dec 13 11:03:20 archpc bluetoothd[703]: src/adv_monitor.c:btd_adv_monitor_power_down() Unexpected NULL btd_adv_monitor_manager object upon power down
+  Dec 13 11:03:31 archpc bluetoothd[703]: src/profile.c:record_cb() Unable to get Hands-Free Voice gateway SDP record: Host is down
+  Dec 13 11:03:47 archpc bluetoothd[703]: src/profile.c:record_cb() Unable to get Hands-Free Voice gateway SDP record: Host is down
+  Dec 13 11:03:54 archpc bluetoothd[703]: src/profile.c:record_cb() Unable to get Hands-Free Voice gateway SDP record: Host is down
+  Dec 13 11:03:58 archpc bluetoothd[703]: src/service.c:btd_service_connect() Hands-Free Voice gateway profile connect failed for ED:25:F0:0E:B7:A4: Operation already in progress
+  Dec 13 11:03:58 archpc bluetoothd[703]: profiles/audio/avdtp.c:try_send() send: Transport endpoint is not connected (107)
+  Dec 13 11:03:58 archpc bluetoothd[703]: src/service.c:btd_service_connect() a2dp-sink profile connect failed for ED:25:F0:0E:B7:A4: Input/output error
+  Dec 13 11:03:58 archpc bluetoothd[703]: plugins/policy.c:policy_grace_timeout() Fallback profile connection failed: Input/output error (5)
+  → conhecido: corrida bluetoothd×PipeWire no arranque (Device busy) — o perfil cai e o roteador da casa religa depois (benigno)
+  Dec 13 11:03:59 archpc bluetoothd[703]: GLib: Invalid file descriptor.
+  Dec 13 11:04:21 archpc bluetoothd[703]: src/profile.c:ext_io_disconnected() Unable to get io data for Hands-Free Voice gateway: getpeername: Transport endpoint is not connected (107)
+  Dec 13 11:04:40 archpc bluetoothd[703]: No matching connection for device
+  Dec 13 11:08:31 archpc steam-runtime-steam-remote[21753]: E: Steam is not running: No such device or address
+
+swaync: 0 reinícios por SIGTERM no boot CORRENTE (o recorte do marcador F3 A-2 + o journal -b; o guard de posse do lock veste — E201 F4a)
+
+as caudas da sessão (~/.cache/elite · os últimos 20 de cada):
+  ── bars.log (a cauda):
+  elite-daemon supervise: dock no ar (pid 1123)
+  elite-daemon supervise: swayosd no ar (pid 1133)
+  elite-daemon supervise: swaync no ar (pid 1143)
+  elite-core: o bus da sessão vive em "/run/user/1000/elite/bus.sock"
+  Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+  swaync-Message: 10:55:59.245: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+  Loaded user defined CSS file
+  elite-daemon: jogo/perfil aplicado — modo balanceado (CPU schedutil · GPU auto — o sysfs multi-hardware vestiu)
+  elite-daemon: bus.cliente 1 = craft-bar-rs (a sessão ganhou olhos)
+  elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+  swaync-Message: 10:55:59.726: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+  swaync-Message: 10:55:59.727: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+  SwayOSD LibInput Backend isn't available, waiting...
+  swaync-Message: 10:55:59.729: factory.vala:58: Loading widget: title
+  swaync-Message: 10:55:59.729: factory.vala:58: Loading widget: dnd
+  swaync-Message: 10:55:59.729: factory.vala:17: Loading widget: widget-notifications
+  elite-daemon: bus.cliente 3 = elite-daemon-overlays (a sessão ganhou olhos)
+  
+  (craft-dock-rs:1123): Gdk-WARNING **: 11:32:14.667: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+  elite-daemon: bus.cliente 4 = craft-dump (a sessão ganhou olhos)
+  ── bar.log (a cauda):
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+  glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+  craft-bar-rs 1.0.151 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+  glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+  craft-bar-rs 1.0.155 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+  bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+  glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+  craft-bar-rs 1.0.155 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+  glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+  craft-bar-rs 1.0.155 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+  ── dock.log (a cauda):
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 18 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 1 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 18 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 1 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 18 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 1 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 18 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 1 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  foco por id 17 (fire-and-forget no fio persistente)
+  verbo ecoado pelo daemon (ok — o fio persistente falou)
+  lançado: foot
+  ── clean.log (a cauda):
+  [2026-12-07 17:17:44] porta: ppid=19136 pai: craft-clean 
+  [2026-12-07 17:17:44] fóssil .bak: /home/chris/.config/labwc/rc.xml.bak-elite-f29-20261207 coletado (craft-rice de era — o mestre no lugar é a prova)
+  [2026-12-07 17:17:44] passo: paccache iniciado (cache grande pode levar até 1 min)
+  [2026-12-07 17:17:44] paccache -rk1: OK (a política única da casa)
+  [2026-12-07 17:17:44] paccache -ruk0: OK (desinstalados saem)
+  [2026-12-07 17:17:44] passo: journalctl --vacuum-time=7d --vacuum-size=100M
+  [2026-12-07 17:17:44] journal: 0→0 MiB (liberado 0 MiB)
+  [2026-12-07 17:17:44] links quebrados: 1 removidos
+  [2026-12-07 17:17:44] coredump: nenhum >7d
+  [2026-12-07 17:17:44] /var/tmp: nenhum >7d
+  [2026-12-07 17:17:44] passo: cache do Brave iniciado (checa navegador vivo antes de tocar)
+  [2026-12-07 17:17:44] Brave cache: ausente
+  [2026-12-07 17:17:44] passo: cache do Firefox iniciado (checa navegador vivo antes de tocar)
+  [2026-12-07 17:17:44] Firefox cache: PULADO (o navegador está vivo)
+  [2026-12-07 17:17:44] papéis: 1 podado(s) para 256 KiB (a régua de rotação da casa)
+  [2026-12-07 17:17:44] ram F16.1: pulo honesto — MemAvailable 27745 MiB ≥ limiar 20480 MiB (drop_caches/compact só vestem na escassez)
+  [2026-12-07 17:17:44] ram F8: MemAvailable 27745→27745 MiB (+0 MiB — drop_caches=1 + compact_memory + blueman ocioso)
+  [2026-12-07 17:17:44] --auto-safe: fase 2 pulada (sem prompts por desenho)
+  [2026-12-07 17:17:44] fim: cache do pacman 734→734 MiB · TOTAL LIBERADO: 0 MiB
+  [2026-12-07 17:17:44] fim: resumo notificado à sessão do uid 1000 (total liberado 0 MiB)
+
+pacotes: 921 instalados · 246 explícitos · 3 locais/AUR
+pacotes órfãos (pacman -Qdtq): NENHUM (zero resíduo)
+flatpaks (flatpak list --app): 4 app(s)
+  com.anydesk.Anydesk
+  com.hypixel.HytaleLauncher
+  io.github.kolunmi.Bazaar
+  it.mijorus.gearlever
+pacman (as 80 linhas recentes — a dose de antes e a de agora):
+  [2026-12-13T11:01:01-0300] [ALPM-SCRIPTLET] Generating EFI bundles....
+  [2026-12-13T11:01:00-0300] [ALPM] running 'zz-sbctl.hook'...
+  [2026-12-13T11:01:00-0300] [ALPM] running 'archcraft-hook-zsh.hook'...
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] concluído
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Unmount /tmp/grub-btrfs.risBfMYArS .. Success
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found 50 snapshot(s)
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-02 12:38:54 | @/.snapshots/216/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-02 17:57:01 | @/.snapshots/219/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-02 17:57:21 | @/.snapshots/220/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-02 19:31:18 | @/.snapshots/222/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-02 19:31:38 | @/.snapshots/223/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-02 23:35:09 | @/.snapshots/226/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-02 23:35:47 | @/.snapshots/227/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-03 00:00:03 | @/.snapshots/228/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-03 18:46:48 | @/.snapshots/232/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-03 21:54:38 | @/.snapshots/236/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-03 21:55:14 | @/.snapshots/237/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-04 15:05:41 | @/.snapshots/239/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-04 15:06:33 | @/.snapshots/240/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-04 16:00:00 | @/.snapshots/241/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-04 18:15:49 | @/.snapshots/244/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-04 18:16:30 | @/.snapshots/245/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-05 12:01:56 | @/.snapshots/247/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-05 12:03:46 | @/.snapshots/248/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-05 12:04:28 | @/.snapshots/249/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-05 19:33:11 | @/.snapshots/251/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-05 19:33:54 | @/.snapshots/252/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-05 21:28:18 | @/.snapshots/255/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-05 21:28:55 | @/.snapshots/256/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-06 00:00:08 | @/.snapshots/259/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-06 00:26:53 | @/.snapshots/260/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-06 00:27:34 | @/.snapshots/261/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-06 14:42:55 | @/.snapshots/267/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-06 14:43:10 | @/.snapshots/268/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-06 17:44:44 | @/.snapshots/272/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-06 17:45:24 | @/.snapshots/273/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-07 16:58:46 | @/.snapshots/274/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-07 17:00:00 | @/.snapshots/275/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-07 17:00:04 | @/.snapshots/276/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-07 22:25:10 | @/.snapshots/282/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-07 22:25:32 | @/.snapshots/283/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-08 22:00:03 | @/.snapshots/284/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-08 22:23:47 | @/.snapshots/285/snapshot | pre    | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-08 22:24:35 | @/.snapshots/286/snapshot | post   | elite-sysupdate |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-10 10:33:30 | @/.snapshots/288/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-10 21:00:07 | @/.snapshots/296/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-10 22:38:15 | @/.snapshots/297/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-11 16:00:00 | @/.snapshots/298/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-11 17:00:00 | @/.snapshots/299/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-11 20:35:50 | @/.snapshots/300/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-11 21:00:01 | @/.snapshots/301/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-11 22:00:10 | @/.snapshots/302/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-11 23:00:09 | @/.snapshots/303/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-12 18:00:05 | @/.snapshots/304/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-12 19:00:01 | @/.snapshots/305/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Found snapshot: 2026-12-13 11:00:09 | @/.snapshots/306/snapshot | single | timeline        |
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] Detecting snapshots ...
+  [2026-12-13T11:01:00-0300] [ALPM-SCRIPTLET] A adicionar entrada de menu para UEFI Firmware Settings ...
+  [2026-12-13T11:00:59-0300] [ALPM-SCRIPTLET] A sua saída será usada para detectar binários de arranque nessas partições e criar novas entradas.
+  [2026-12-13T11:00:59-0300] [ALPM-SCRIPTLET] Aviso: os-prober será executado para detectar outras partições de arranque.
+  [2026-12-13T11:00:59-0300] [ALPM-SCRIPTLET] Imagem initrd encontrada: /boot/initramfs-linux-cachyos-eac.img
+  [2026-12-13T11:00:59-0300] [ALPM-SCRIPTLET] Imagem Linux encontrada: /boot/vmlinuz-linux-cachyos-eac
+  [2026-12-13T11:00:59-0300] [ALPM-SCRIPTLET] Tema encontrado: /boot/grub/themes/archcraft-elite/theme.txt
+  [2026-12-13T11:00:59-0300] [ALPM-SCRIPTLET] Gerando o arquivo de configuração do grub...
+  [2026-12-13T11:00:59-0300] [ALPM] running 'archcraft-grub-kernel.hook'...
+  [2026-12-13T11:00:59-0300] [ALPM] running '60-depmod.hook'...
+  [2026-12-13T11:00:59-0300] [ALPM] running '35-systemd-update.hook'...
+  [2026-12-13T11:00:59-0300] [ALPM] transaction completed
+  [2026-12-13T11:00:59-0300] [ALPM] removed linux-cachyos-bore (7.3.8-1)
+  [2026-12-13T11:00:58-0300] [ALPM] removed pahole (1:1.32-2)
+  [2026-12-13T11:00:58-0300] [ALPM] removed linux-cachyos-bore-headers (7.3.8-1)
+  [2026-12-13T11:00:58-0300] [ALPM] transaction started
+  [2026-12-13T11:00:58-0300] [ALPM] running '60-mkinitcpio-remove.hook'...
+  [2026-12-13T11:00:56-0300] [PACMAN] Running 'pacman -Rns linux-cachyos-bore linux-cachyos-bore-headers'
+  [2026-12-12T19:18:05-0300] [PACMAN] Running 'pacman -Rns --noconfirm vulkan-tools'
+  [2026-12-12T19:18:05-0300] [PACMAN] Running 'pacman -Rns --noconfirm xcur2png'
+  [2026-12-12T19:18:05-0300] [PACMAN] Running 'pacman -Rns --noconfirm xcur2png vulkan-tools'
+  [2026-12-12T19:18:05-0300] [PACMAN] Running 'pacman -S --needed sbctl sbsigntools tpm2-tools efibootmgr cachyos-eac-signing-key'
+  [2026-12-12T19:18:04-0300] [ALPM] running 'update-desktop-database.hook'...
+  [2026-12-12T19:18:04-0300] [ALPM] running 'gtk-update-icon-cache.hook'...
+
+XML da sessão (rc.xml · menu.xml):
+  rc.xml: VÁLIDO (sintaxe E semântica labwc — o juiz embutido da casa)
+  menu.xml: VÁLIDO (sintaxe E semântica labwc — o juiz embutido da casa)
+  cruzamento: 4 ShowMenu, TODOS com <menu id> definido (o teclado nunca aponta para o nada)
+═ fim do papel — a sessão é o juiz, o papel é a testemunha ═
+
+=== [B] AUDITORIA DO MENU.XML E BINARIOS ===
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- entregue por craft-rice — a pele do menu (E104): rig vivo renova pela
+     gramática fóssil/marcador; menu editado pelo dono = intocável -->
+<!--
+  Archcraft Cockpit · labwc menu.xml — PERFIL ELITE (v3)
+  ══════════════════════════════════════════════════════════════════════════
+  E107 — A LEI DO COMENTÁRIO (a ferida que comeu o menu inteiro): a espec
+  XML PROÍBE dois hífens seguidos dentro de comentário. A v2.11.4 citou
+  um verbo de CLI prefixado por dois hífens na linha 74 e o libxml2 do
+  labwc REJEITOU O ARQUIVO
+  INTEIRO: todo rig da dose 1.0-50 caiu no menu de fábrica de 3 itens
+  (Terminal, Reconfigure, Exit) e o dono perdeu TODAS as portas de uma
+  vez — print, atualização, game mode, gaveta da dock, telas, lock ('de
+  21 para 3', o dump 200537: o item 'Reconfigurar' que não faz nada é o
+  do labwc de fábrica, não da casa). Prova periciada: python3 parse
+  'not well-formed line 74 column 65' + o pacote 1.0-50 byte a byte
+  igual ao repo. A suíte agora PARSEIA este arquivo como XML de verdade
+  (contrato E107 na fase 2) e o craft-rice RECUSA pele que não parseia
+  (a pele viva do home segue no lugar — a defesa final do rig).
+  ══════════════════════════════════════════════════════════════════════════
+  E107 — A CURADORIA DO DONO: o menu é de AÇÕES DE SISTEMA. Programas
+  vivem no Aplicativos (gaveta) — Navegador, Arquivos e Calculadora
+  SAÍRAM pela curadoria anterior ('para abrir programas padrão já tem a
+  parte de aplicativos'). O Terminal FICA ('pode ter o terminal,
+  que é um negócio mais universal do sistema').
+
+  ══════════════════════════════════════════════════════════════════════════
+  F7 (1.0-126) — O MENU EM BLOCOS LÓGICOS LIMPOS (a diretriz da frente 7:
+  o cardápio lê-se em GRUPOS separados por régua, cada bloco um assunto
+  da rotina — acesso, sistema, hardware, vigília, sessão, energia; os
+  comentários órfãos das eras condensam em UMA linha por bloco e os
+  itens seguem a LEI DOS 20 (rótulos ≤ 20 caracteres, texto puro, sem
+  ícones — as regras E124/E136 de sempre com o teto F4).
+  ══════════════════════════════════════════════════════════════════════════
+  ESTRUTURA herdada do menu do criador do Archcraft (obmenu-generator;
+  o labwc lê menu.xml ESTÁTICO). Sintaxe: labwc docs/menu.xml +
+  labwc-menu(5) (formato openbox_menu).
+
+  REGRAS COM CONTRATO CI (v1.6.3; a 2ª da v2.2):
+    1. TODO Execute command=X tem binário REAL na ISO (packages.add ∪
+       /usr/local/bin ∪ allowlist base) — o debloat não quebra item em
+       silêncio.
+    2. (v2.2, diretriz do dono — leveza radical) NENHUM item carrega
+       atributo de ícone: o menu é TEXTO PURO.
+    3. (E107) NENHUM comentário deste arquivo contém dois hífens
+       seguidos — a espec XML proíbe e o labwc rejeita o arquivo
+       inteiro (a suíte parseia: o juiz é o parser, não o olho).
+-->
+<openbox_menu>
+
+  <!-- Menu da janela (botão direito na titlebar / A-Space) -->
+  <menu id="client-menu">
+    <item label="Minimizar">
+      <action name="Iconify" />
+    </item>
+    <item label="Maximizar">
+      <action name="ToggleMaximize" />
+    </item>
+    <item label="Tela cheia">
+      <action name="ToggleFullscreen" />
+    </item>
+    <item label="Decorações">
+      <action name="ToggleDecorations" />
+    </item>
+    <item label="Sempre no topo">
+      <action name="ToggleAlwaysOnTop" />
+    </item>
+    <item label="Fechar">
+      <action name="Close" />
+    </item>
+  </menu>
+
+  <!-- elite-sessao — F26 (1.0-146): O MENU DA SESSÃO DO TECLADO (o
+       W-Escape do rc.xml abre ESTE id desde o E143 — a definição se
+       perdeu na reescrita F7 e a tecla apontava para o nada; a checagem
+       cruzada ShowMenu × menu-id agora é juiz da porteira e do craft-dump,
+       o labwc grita 'no menu with id' no log quando falta). A definição
+       mora ANTES do root-menu de propósito: o parser resolve as
+       referências <menu id/> NA ORDEM DO DOCUMENTO. Os QUATRO itens são a
+       FONTE ÚNICA das ações de sessão (o bloco 5 do root-menu referencia
+       o id — zero duplicação: uma ação, um lugar).
+       F31 — TODO item que abre janela/superfície veste o FECHO UNIVERSAL
+       primeiro (`elite-daemon overlays; ` — o Execute do labwc já corre
+       por sh -c, o ponto-e-vírgula é nativo): a gaveta e os menus de
+       camada DESCem ANTES do novo palco nascer (a lição do dump-150: a
+       gaveta travada aberta em cima da janela nova). -->
+  <menu id="elite-sessao" label="Sessão">
+    <item label="Ajuda">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help'" />
+    </item>
+    <item label="Bloquear tela">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-lock'" />
+    </item>
+    <item label="Suspender">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-suspend'" />
+    </item>
+    <item label="Encerrar sessão">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-logout'" />
+    </item>
+  </menu>
+
+  <!-- root-menu (botão direito no desktop) — F7: SEIS BLOCOS LÓGICOS,
+       cada assunto da rotina com a SUA régua (E107: AÇÕES DE SISTEMA;
+       E114: a porta das telas é o wdisplays; E132/E140: a gaveta e a
+       dock são os endereços das ferramentas) -->
+  <menu id="root-menu">
+
+    <!-- ── BLOCO 1 · O ACESSO (a porta de todo dia: o terminal universal
+         do dono e a gaveta de aplicativos; o F31 veste o terminal com o
+         fecho universal — a gaveta ABRE com o próprio toggle de sempre) ── -->
+    <item label="Terminal">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec &quot;${TERMINAL:-foot}&quot;'" />
+    </item>
+    <item label="Aplicativos">
+      <action name="Execute" command="craft-apps" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 2 · O SISTEMA (manter a casa: capturar, atualizar,
+         limpar, os snapshots do btrfs) ── -->
+    <menu id="captura-menu" label="Captura de tela">
+      <item label="Arrastar região">
+        <action name="Execute" command="craft-shot" />
+      </item>
+      <item label="Tela inteira">
+        <action name="Execute" command="craft-shot full" />
+      </item>
+    </menu>
+    <item label="Atualizar">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -T &quot;Atualizar o sistema&quot; -e craft-update'" />
+    </item>
+    <item label="Limpeza">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec foot -T &quot;Limpar o sistema&quot; -e craft-clean'" />
+    </item>
+    <item label="Snapshots">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-root-gui btrfs-assistant'" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 3 · O HARDWARE (as telas, o retrato de recursos — o
+         `resources` de [extra], o MESMO do W-s — e os discos) ── -->
+    <item label="Telas">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec wdisplays'" />
+    </item>
+    <item label="Monitor de Recursos">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec resources'" />
+    </item>
+    <item label="Discos">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-root-gui gparted'" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 4 · A VIGÍLIA (a escolha do sono automático da casa,
+         na hora e sem relogin) ── -->
+    <item label="Auto-suspensão">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec craft-idle menu'" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 5 · A SESSÃO (o menu elite-sessao por REFERÊNCIA — a
+         fonte única das ações de sessão: W-Escape abre o MESMO menu; o
+         labwc-menu(5) veste <menu id/> como apontamento para a definição
+         que mora antes do root-menu) ── -->
+    <menu id="elite-sessao" />
+
+    <separator />
+    <!-- ── BLOCO 6 · A ENERGIA (a máquina inteira: reiniciar ou
+         desligar — os verbos finais de sempre) ── -->
+    <item label="Reiniciar">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec systemctl reboot'" />
+    </item>
+    <item label="Desligar">
+      <action name="Execute" command="sh -c 'elite-daemon overlays &gt;/dev/null 2&gt;&amp;1; exec systemctl poweroff'" />
+    </item>
+  </menu>
+
+</openbox_menu>
+--- Teste de resolucao dos comandos do menu.xml ---
+
+=== [C] LOGS DA SESSAO (LABWC / DAEMON / AUDIO) ===
+No journal files were found.
+-- No entries --
+
+=== [D] AUDIO JSON & BLUETOOTH ===
+[{"index":66,"state":"SUSPENDED","name":"alsa_output.pci-0000_0a_00.1.hdmi-stereo-extra3","description":"Navi 31 HDMI/DP Audio Digital Stereo (HDMI 4) [24G42HE]","driver":"PipeWire","sample_specification":"s32le 2ch 48000Hz","channel_map":"front-left,front-right","owner_module":4294967295,"mute":false,"volume":{"front-left":{"value":65536,"value_percent":"100%","db":"0.00 dB"},"front-right":{"value":65536,"value_percent":"100%","db":"0.00 dB"}},"balance":0.00,"base_volume":{"value":65536,"value_percent":"100%","db":"0.00 dB"},"monitor_source":"alsa_output.pci-0000_0a_00.1.hdmi-stereo-extra3.monitor","latency":{"actual":0.00,"configured":0.00},"flags":["HARDWARE","DECIBEL_VOLUME","LATENCY","SET_FORMATS"],"properties":{"object.path":"alsa:acp:HDMI:13:playback","api.alsa.path":"hdmi:0,3","api.alsa.pcm.card":"0","api.alsa.pcm.stream":"playback","port.group":"playback","device.icon_name":"audio-card-analog","device.bus":"pci","audio.channels":"2","audio.position":"[ FL, FR ]","iec958.codecs":"[\"PCM\"]","device.routes":"1","alsa.resolution_bits":"16","alsa.card":"0","alsa.card_name":"HDA ATI HDMI","alsa.long_card_name":"HDA ATI HDMI at 0xfca20000 irq 78","alsa.driver_name":"snd_hda_intel","alsa.mixer_name":"ATI R6xx HDMI","alsa.components":"HDA:1002aa01,00aa0100,00100800","alsa.id":"HDMI","device.api":"alsa","device.class":"sound","alsa.class":"generic","alsa.subclass":"generic-mix","alsa.name":"24G42HE","alsa.subdevice":"0","alsa.subdevice_name":"subdevice #0","alsa.device":"9","alsa.sync.id":"00000000:00000000:00000000:00000000","device.profile.name":"hdmi-stereo-extra3","device.profile.description":"Digital Stereo (HDMI 4)","card.profile.device":"13","device.id":"51","factory.name":"api.alsa.pcm.sink","node.pause-on-idle":"false","priority.driver":"600","priority.session":"500","media.class":"Audio/Sink","node.name":"alsa_output.pci-0000_0a_00.1.hdmi-stereo-extra3","node.nick":"24G42HE","device.description":"Navi 31 HDMI/DP Audio","api.alsa.card.name":"HDA ATI HDMI","api.alsa.card.longname":"HDA ATI HDMI at 0xfca20000 irq 78","factory.id":"19","clock.quantum-limit":"8192","client.id":"32","node.driver":"true","node.loop.name":"data-loop.0","library.name":"audioconvert/libspa-audioconvert","object.id":"57","object.serial":"66","device.enum.api":"udev","api.alsa.card":"0","device.plugged.usec":"3782681","device.bus_path":"pci-0000:0a:00.1","sysfs.path":"/devices/pci0000:00/0000:00:03.1/0000:08:00.0/0000:09:00.0/0000:0a:00.1/sound/card0","device.subsystem":"sound","device.vendor.id":"0x1002","device.vendor.name":"Advanced Micro Devices, Inc. [AMD/ATI]","device.product.id":"0xab30","device.product.name":"Navi 31 HDMI/DP Audio","device.name":"alsa_card.pci-0000_0a_00.1","device.nick":"HDA ATI HDMI","api.alsa.use-acp":"true","api.acp.auto-profile":"false","api.acp.auto-port":"false","api.dbus.ReserveDevice1.Priority":"-20","api.alsa.split-enable":"true","api.dbus.ReserveDevice1":"Audio0","spa.object.id":"2","device.string":"0"},"ports":[{"name":"hdmi-output-3","description":"HDMI / DisplayPort 4","type":"HDMI","priority":5600,"availability_group":"Legacy 4","availability":"available"}],"active_port":"hdmi-output-3","formats":["pcm"]},{"index":67,"state":"SUSPENDED","name":"alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo","description":"fifine Microphone Estéreo analógico","driver":"PipeWire","sample_specification":"s24le 2ch 48000Hz","channel_map":"front-left,front-right","owner_module":4294967295,"mute":false,"volume":{"front-left":{"value":45870,"value_percent":"70%","db":"-9.30 dB"},"front-right":{"value":45870,"value_percent":"70%","db":"-9.30 dB"}},"balance":0.00,"base_volume":{"value":35466,"value_percent":"54%","db":"-16.00 dB"},"monitor_source":"alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo.monitor","latency":{"actual":0.00,"configured":0.00},"flags":["HARDWARE","HW_MUTE_CTRL","HW_VOLUME_CTRL","DECIBEL_VOLUME","LATENCY"],"properties":{"object.path":"alsa:acp:Microphone:3:playback","api.alsa.path":"front:2","api.alsa.pcm.card":"2","api.alsa.pcm.stream":"playback","port.group":"playback","device.icon_name":"audio-card-analog","device.bus":"usb","audio.channels":"2","audio.position":"[ FL, FR ]","device.routes":"1","alsa.resolution_bits":"16","alsa.card":"2","alsa.card_name":"fifine Microphone","alsa.long_card_name":"MV-SILICON fifine Microphone at usb-0000:0c:00.3-1, full speed","alsa.driver_name":"snd_usb_audio","alsa.mixer_name":"USB Mixer","alsa.components":"USB3142:a010","alsa.id":"Microphone","device.api":"alsa","device.class":"sound","alsa.class":"generic","alsa.subclass":"generic-mix","alsa.name":"USB Audio","alsa.subdevice":"0","alsa.subdevice_name":"subdevice #0","alsa.device":"0","alsa.sync.id":"00000000:00000000:00000000:00000000","device.profile.name":"analog-stereo","device.profile.description":"Estéreo analógico","card.profile.device":"3","device.id":"52","factory.name":"api.alsa.pcm.sink","node.pause-on-idle":"false","priority.driver":"1109","priority.session":"500","media.class":"Audio/Sink","node.name":"alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo","node.nick":"fifine Microphone","device.description":"fifine Microphone","api.alsa.card.name":"fifine Microphone","api.alsa.card.longname":"MV-SILICON fifine Microphone at usb-0000:0c:00.3-1, full speed","device.form_factor":"microphone","factory.id":"19","clock.quantum-limit":"8192","client.id":"32","node.driver":"true","node.loop.name":"data-loop.0","library.name":"audioconvert/libspa-audioconvert","object.id":"35","object.serial":"67","device.enum.api":"udev","api.alsa.card":"2","device.plugged.usec":"3968287","device.bus_path":"pci-0000:0c:00.3-usb-0:1:1.0","sysfs.path":"/devices/pci0000:00/0000:00:08.1/0000:0c:00.3/usb3/3-1/3-1:1.0/sound/card2","device.bus-id":"usb-MV-SILICON_fifine_Microphone_20190808-00","device.subsystem":"sound","device.vendor.id":"0x3142","device.vendor.name":"MV-SILICON","device.product.id":"0xa010","device.product.name":"fifine Microphone","device.serial":"MV-SILICON_fifine_Microphone_20190808","device.name":"alsa_card.usb-MV-SILICON_fifine_Microphone_20190808-00","device.nick":"fifine Microphone","api.alsa.use-acp":"true","api.acp.auto-profile":"false","api.acp.auto-port":"false","api.dbus.ReserveDevice1.Priority":"-20","api.alsa.split-enable":"true","api.dbus.ReserveDevice1":"Audio2","spa.object.id":"6","device.string":"2"},"ports":[{"name":"analog-output-speaker","description":"Alto-falantes","type":"Speaker","priority":10000,"availability_group":"","availability":"availability unknown"}],"active_port":"analog-output-speaker","formats":["pcm"]},{"index":69,"state":"SUSPENDED","name":"alsa_output.pci-0000_0c_00.4.analog-stereo","description":"Starship/Matisse HD Audio Controller Estéreo analógico","driver":"PipeWire","sample_specification":"s32le 2ch 48000Hz","channel_map":"front-left,front-right","owner_module":4294967295,"mute":false,"volume":{"front-left":{"value":29490,"value_percent":"45%","db":"-20.81 dB"},"front-right":{"value":29490,"value_percent":"45%","db":"-20.81 dB"}},"balance":0.00,"base_volume":{"value":65536,"value_percent":"100%","db":"0.00 dB"},"monitor_source":"alsa_output.pci-0000_0c_00.4.analog-stereo.monitor","latency":{"actual":0.00,"configured":0.00},"flags":["HARDWARE","HW_MUTE_CTRL","HW_VOLUME_CTRL","DECIBEL_VOLUME","LATENCY"],"properties":{"object.path":"alsa:acp:Generic:5:playback","api.alsa.path":"front:1","api.alsa.pcm.card":"1","api.alsa.pcm.stream":"playback","port.group":"playback","device.icon_name":"audio-card-analog","device.bus":"pci","audio.channels":"2","audio.position":"[ FL, FR ]","device.routes":"2","alsa.resolution_bits":"16","alsa.card":"1","alsa.card_name":"HD-Audio Generic","alsa.long_card_name":"HD-Audio Generic at 0xfc800000 irq 79","alsa.driver_name":"snd_hda_intel","alsa.mixer_name":"Realtek ALC897","alsa.components":"HDA:10ec0897,104387fb,00100402","alsa.id":"Generic","device.api":"alsa","device.class":"sound","alsa.class":"generic","alsa.subclass":"generic-mix","alsa.name":"ALC897 Analog","alsa.subdevice":"0","alsa.subdevice_name":"subdevice #0","alsa.device":"0","alsa.sync.id":"00000000:00000000:00000000:00000000","device.profile.name":"analog-stereo","device.profile.description":"Estéreo analógico","card.profile.device":"5","device.id":"53","factory.name":"api.alsa.pcm.sink","node.pause-on-idle":"false","priority.driver":"1009","priority.session":"1009","media.class":"Audio/Sink","node.name":"alsa_output.pci-0000_0c_00.4.analog-stereo","node.nick":"ALC897 Analog","device.description":"Starship/Matisse HD Audio Controller","api.alsa.card.name":"HD-Audio Generic","api.alsa.card.longname":"HD-Audio Generic at 0xfc800000 irq 79","factory.id":"19","clock.quantum-limit":"8192","client.id":"32","node.driver":"true","node.loop.name":"data-loop.0","library.name":"audioconvert/libspa-audioconvert","object.id":"46","object.serial":"69","device.enum.api":"udev","api.alsa.card":"1","device.plugged.usec":"3805153","device.bus_path":"pci-0000:0c:00.4","sysfs.path":"/devices/pci0000:00/0000:00:08.1/0000:0c:00.4/sound/card1","device.subsystem":"sound","device.vendor.id":"0x1022","device.vendor.name":"Advanced Micro Devices, Inc. [AMD]","device.product.id":"0x1487","device.product.name":"Starship/Matisse HD Audio Controller","device.name":"alsa_card.pci-0000_0c_00.4","device.nick":"HD-Audio Generic","api.alsa.use-acp":"true","api.acp.auto-profile":"false","api.acp.auto-port":"false","api.dbus.ReserveDevice1.Priority":"-20","api.alsa.split-enable":"true","api.dbus.ReserveDevice1":"Audio1","spa.object.id":"4","device.string":"1"},"ports":[{"name":"analog-output-lineout","description":"Saída de linha","type":"Line","priority":9000,"availability_group":"Legacy 4","availability":"available"},{"name":"analog-output-headphones","description":"Fones de ouvido","type":"Headphones","priority":9900,"availability_group":"Legacy 5","availability":"not available"}],"active_port":"analog-output-lineout","formats":["pcm"]},{"index":1570,"state":"SUSPENDED","name":"bluez_output.ED_25_F0_0E_B7_A4.1","description":"HB200","driver":"PipeWire","sample_specification":"s16le 2ch 48000Hz","channel_map":"front-left,front-right","owner_module":4294967295,"mute":false,"volume":{"front-left":{"value":32823,"value_percent":"50%","db":"-18.02 dB"},"front-right":{"value":32823,"value_percent":"50%","db":"-18.02 dB"}},"balance":0.00,"base_volume":{"value":65536,"value_percent":"100%","db":"0.00 dB"},"monitor_source":"bluez_output.ED_25_F0_0E_B7_A4.1.monitor","latency":{"actual":0.00,"configured":0.00},"flags":["HARDWARE","HW_VOLUME_CTRL","DECIBEL_VOLUME","LATENCY"],"properties":{"api.bluez5.transport":"1","api.bluez5.profile":"a2dp-sink","api.bluez5.codec":"aac","api.bluez5.address":"ED:25:F0:0E:B7:A4","device.routes":"1","card.profile.device":"1","device.id":"112","factory.name":"api.bluez5.a2dp.sink","spa.object.id":"1","node.pause-on-idle":"false","device.description":"HB200","node.name":"bluez_output.ED_25_F0_0E_B7_A4.1","priority.driver":"1010","priority.session":"1010","factory.id":"10","clock.quantum-limit":"8192","device.api":"bluez5","media.class":"Audio/Sink","media.name":"HB200","node.driver":"true","port.group":"stream.0","node.loop.name":"data-loop.0","library.name":"audioconvert/libspa-audioconvert","object.id":"109","object.serial":"1570","client.id":"48","device.bus":"bluetooth","device.name":"bluez_card.ED_25_F0_0E_B7_A4","device.alias":"HB200","device.vendor.id":"bluetooth:05d6","device.product.id":"0x000a","device.form_factor":"headset","device.icon_name":"audio-headset-bluetooth","device.string":"ED:25:F0:0E:B7:A4","api.bluez5.icon":"audio-headset","api.bluez5.path":"/org/bluez/hci0/dev_ED_25_F0_0E_B7_A4","api.bluez5.device":"0","api.bluez5.class":"0x240404","api.bluez5.connection":"connected","bluez5.profile":"off"},"ports":[{"name":"headset-output","description":"Fones de ouvido","type":"Headset","priority":0,"availability_group":"","availability":"available"}],"active_port":"headset-output","formats":["pcm"]}]Device ED:25:F0:0E:B7:A4 HB200
+
+=== [E] ICONES FLATPAK (HYTALE / HYDRA / NIGHTCAP) ===
+/home/chris/.local/share/flatpak/exports/share/icons/hicolor/128x128/apps/com.hypixel.HytaleLauncher.png
+/home/chris/.local/share/flatpak/exports/share/icons/hicolor/256x256/apps/com.hypixel.HytaleLauncher.png
+/home/chris/.local/share/flatpak/exports/share/icons/hicolor/32x32/apps/com.hypixel.HytaleLauncher.png
+/home/chris/.local/share/flatpak/exports/share/icons/hicolor/48x48/apps/com.hypixel.HytaleLauncher.png
+/home/chris/.local/share/flatpak/exports/share/icons/hicolor/64x64/apps/com.hypixel.HytaleLauncher.png

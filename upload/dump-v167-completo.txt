@@ -1,0 +1,2623 @@
+
+
+================================================================
+### 1. SISTEMA, KERNEL, BOOT E PACOTES
+================================================================
+
+$ date -Iseconds
+2026-12-19T12:22:00-03:00
+
+$ uname -a
+Linux archpc 7.3.9-1-cachyos-eac #1 SMP PREEMPT_DYNAMIC Wed, 16 Dec 2026 13:18:59 +0000 x86_64 GNU/Linux
+
+$ uptime
+ 12:22:00 up  2:09,  1 user,  load average: 3,09, 2,03, 1,56
+
+$ systemd-analyze
+Startup finished in 8.035s (firmware) + 3.111s (loader) + 3.636s (kernel) + 1.682s (userspace) = 16.465s 
+graphical.target reached after 1.569s in userspace.
+
+$ systemd-analyze blame | head -n 30
+320ms dev-nvme0n1p2.device
+160ms udisks2.service
+150ms upower.service
+126ms systemd-udev-trigger.service
+120ms systemd-remount-fs.service
+111ms systemd-tmpfiles-setup-dev-early.service
+105ms cachyos-iw-set-regdomain.service
+ 98ms user@1000.service
+ 94ms systemd-networkd.service
+ 89ms elite-keyring-fix.service
+ 82ms systemd-tmpfiles-clean.service
+ 74ms polkit.service
+ 71ms systemd-journald.service
+ 65ms elite-acpi-wakeup.service
+ 61ms user-runtime-dir@1000.service
+ 61ms iwd.service
+ 58ms systemd-modules-load.service
+ 54ms power-profiles-daemon.service
+ 48ms elite-wake-guard.service
+ 45ms lvm2-monitor.service
+ 43ms dev-zram0.swap
+ 42ms systemd-sysctl.service
+ 42ms plymouth-start.service
+ 38ms systemd-udevd.service
+ 33ms systemd-hostnamed.service
+ 30ms dev-hugepages.mount
+ 30ms dev-mqueue.mount
+ 30ms systemd-logind.service
+ 30ms sys-kernel-debug.mount
+ 29ms sys-kernel-tracing.mount
+
+$ systemd-analyze critical-chain
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+graphical.target @1.569s
+└─multi-user.target @1.569s
+  └─elite-wake-guard.service @1.395s +48ms
+    └─basic.target @1.392s
+      └─dbus-broker.service @1.380s +12ms
+        └─dbus.socket @1.377s +32us
+          └─sysinit.target @1.376s
+            └─systemd-update-utmp.service @1.362s +13ms
+              └─systemd-tmpfiles-setup.service @1.334s +27ms
+                └─systemd-journal-flush.service @1.325s +8ms
+                  └─var-log.mount @1.320s +4ms
+                    └─dev-nvme0n1p2.device @285ms +320ms
+elite-system 1.0-167
+fuzzel 1.15.0-5.1
+tumbler 4.20.2-3.1
+gamemode 1.8.2-3.1
+erro: o pacote "lib32-gamemode" não foi encontrado
+lib32-gamemode: nao instalado
+gamescope 3.17.0-1
+mangohud 0.8.4-1.1
+erro: o pacote "vkbasalt" não foi encontrado
+vkbasalt: nao instalado
+steam 1.0.0.87-3
+erro: o pacote "retroarch" não foi encontrado
+retroarch: nao instalado
+discord 1:1.0.176-1
+erro: o pacote "vesktop" não foi encontrado
+vesktop: nao instalado
+xdg-desktop-portal 1.22.2-1.1
+xdg-desktop-portal-wlr 0.8.4-1.1
+xdg-desktop-portal-gtk 1.15.3-2.1
+wl-clipboard 1:2.3.0-1.1
+xclip 0.13-6.1
+pipewire 1:1.6.12-1
+wireplumber 0.5.21-1.1
+playerctl 2.4.1-5.1
+--- repo local ---
+repo archcraft-elite nao encontrado em maxdepth 3
+
+
+================================================================
+### 2. BLUETOOTH, USB 1-5 (8087:07dc), BTUSB E BLUEMAN
+================================================================
+
+$ pacman -Qo /etc/modprobe.d/00-elite-btusb.conf
+/etc/modprobe.d/00-elite-btusb.conf pertence a elite-system 1.0-167
+
+$ cat /etc/modprobe.d/00-elite-btusb.conf
+# ── ELITE v167 — O AUTOSUSPEND DO RÁDIO BLUETOOTH USB MORRE NA RAIZ ──────────
+# A EVIDÊNCIA do dump-complementar-v166 (17/12, boot das 22:08): o journal
+# carrega o ciclo 'usb 1-5: USB disconnect' → 'new full-speed USB device'
+# a cada 6-23s no adaptador Intel 8087:07dc, com o blueman gritando
+# 'Adapter is None' e o D-Bus negando o Release do perfil GATT no meio de
+# cada queda — e o sysfs do módulo dizia enable_autosuspend=Y.
+#
+# A CAUSA RAIZ: o btusb chama usb_enable_autosuspend(udev) NO PROBE quando o
+# parâmetro do módulo enable_autosuspend é Y (o default da kernel). A regra
+# udev da casa (99-elite-power.rules) veste power/control=on DEPOIS do add,
+# mas o runtime-PM do rádio é do driver: a vitória de sempre é de quem
+# habilita no probe. O parâmetro é lido UMA vez por probe — a linha abaixo
+# veste a raiz (o módulo nasce sem autosuspend para TODO rádio da máquina;
+# o desktop e o notebook vestem a MESMA lei — o Bluetooth ocioso consome
+# menos que a queda de sessão que o reset causa).
+#
+# A VIDA DO PARÂMETRO: options lidas no carregamento do módulo (boot ou
+# modprobe). O arquivo entra no pacote elite-system; o próximo boot veste.
+options btusb enable_autosuspend=0
+
+$ cat /sys/module/btusb/parameters/enable_autosuspend
+N
+
+$ lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 0b05:19af ASUSTek Computer, Inc. AURA LED Controller
+Bus 001 Device 004: ID 3142:a010 MV-SILICON fifine Microphone
+Bus 001 Device 005: ID 05ac:024f Apple, Inc. Aluminium Keyboard (ANSI)
+Bus 001 Device 006: ID 249a:5c2f XCTECH Wireless-Receiver
+Bus 001 Device 007: ID 8087:07dc Intel Corp. Bluetooth wireless interface
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 0c45:800a Microdia Vivitar Vivicam3350B
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+--- sysfs 1-5 ---
+1-5/idVendor = 8087
+1-5/idProduct = 07dc
+1-5/bcdDevice = 0001
+1-5/power/control = on
+1-5/power/runtime_status = active
+1-5/power/autosuspend = 0
+1-5/power/autosuspend_delay_ms = -1
+
+$ gsettings get org.blueman.general plugin-list
+@as []
+--- grep /home/chris/.config/labwc/autostart ---
+16:# segue) e NENHUM udiskie/blueman-applet volta NUNCA (E190 T4).
+272:#      sessão: 'GameControllerWakelock: Only X11 platform is supported' —
+273:#      o plugin do blueman é exclusivo do X11 e a lista de plugins DEFAULT
+274:#      carrega ele no labwc; o rig com o blueman-applet de era (ou o
+276:#      casa desarma o plugin na FONTE: o plugin-list do
+277:#      org.blueman.general perde o GameControllerWakelock QUANDO ele
+282:   && gsettings list-schemas 2>/dev/null | grep -q '^org\.blueman\.general$'; then
+283:    _bl="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+285:        *GameControllerWakelock*)
+286:            _bl_novo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+287:                                                  -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+288:                                                  -e "s/'GameControllerWakelock'//")"
+289:            gsettings set org.blueman.general plugin-list "$_bl_novo" >/dev/null 2>&1 || true
+--- grep /etc/skel/.config/labwc/autostart ---
+16:# segue) e NENHUM udiskie/blueman-applet volta NUNCA (E190 T4).
+279:#      sessão: 'GameControllerWakelock: Only X11 platform is supported' —
+280:#      o plugin do blueman é exclusivo do X11 e a lista de plugins DEFAULT
+281:#      carrega ele no labwc; o rig com o blueman-applet de era (ou o
+283:#      casa desarma o plugin na FONTE e pela VIA OFICIAL: o plugin-list
+284:#      do org.blueman.general ganha o '!GameControllerWakelock' — o
+285:#      PersistentPluginManager do blueman carrega TODO plugin que NÃO
+288:#      fotografou o aviso 'Failed to start plugin GameControllerWakelock'
+294:   && gsettings list-schemas 2>/dev/null | grep -q '^org\.blueman\.general$'; then
+296:    _bl="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+299:        *"'!GameControllerWakelock'"*) : ;;
+301:            _bl_limpo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+302:                                                   -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+303:                                                   -e "s/'GameControllerWakelock'//" \
+306:                '[]') _bl_novo="['!GameControllerWakelock']" ;;
+307:                *)    _bl_novo="${_bl_limpo%]}, '!GameControllerWakelock']" ;;
+309:            gsettings set org.blueman.general plugin-list "$_bl_novo" >/dev/null 2>&1 || true
+elite-post-upgrade -> /usr/local/bin/elite-post-upgrade
+2168:#      blueman-adapters, bssh, bvnc, gparted, qv4l2, qvidcap: o XDG
+2191:        for _v160s_n in avahi-discover blueman-adapters bssh bvnc gparted qv4l2 qvidcap; do
+5192:#      ferramentas dedicadas (iwgtk/nm-connection-editor/blueman) são as
+5304:                  gparted wdisplays blueman-manager pwvucontrol; do
+5586:    # blueman-manager abre SOB DEMANDA no clique — nenhum tray applet
+5588:    _morca_bt="$_hdir2/.config/autostart/blueman-applet.desktop"
+5591:        if printf '[Desktop Entry]\nType=Application\nName=blueman-applet\nHidden=true\nNoDisplay=true\nX-GNOME-Autostart-enabled=false\n' > "$_morca_bt" 2>/dev/null; then
+5593:            tlog "skel $_auid2: blueman-applet AMORDAÇADO por usuário (E190 — zero residentes legados: o Bluetooth é da barra, o manager é sob demanda)"
+5609:#      daemon agora — E190 T4) e do blueman-applet (o Bluetooth é da
+5619:#      udiskie/blueman-applet em qualquer posição) sai do autostart do
+5625:        | grep -qE 'swaync|udiskie|blueman-applet'; then
+5632:    sed -i -E '/^[[:space:]]*(#|$)/!{/swaync|udiskie|blueman-applet/d;}' "$1" 2>/dev/null
+5638:        sed -i -E '/^[[:space:]]*(#|$)/!{/(^|[[:space:]\/])(swaync|swaync-client|udiskie|blueman-applet)([[:space:]]|&|$)/d;}' "$1" 2>/dev/null
+5649:    tlog "E195: autostart $2 EXPURGADO (toda linha ativa com swaync/udiskie/blueman-applet saiu com backup — a instância única do swaync é a vaga do supervisor, o automount é evento do daemon)"
+5728:    if pgrep -u "$_auid3" -x blueman-applet >/dev/null 2>&1; then
+5729:        pkill -u "$_auid3" -x blueman-applet 2>/dev/null || true
+5730:        tlog "E190: blueman-applet do uid $_auid3 CEIFADO (o Bluetooth é da barra; o manager abre no clique)"
+6296:    #      journal do boot Wayland de sempre: 'GameControllerWakelock:
+6298:    #      a lista DEFAULT do blueman o carrega no labwc; o manager do
+6301:    #      o plugin-list do org.blueman.general VESTE a negação OFICIAL
+6302:    #      '!GameControllerWakelock' QUANDO o bus do dono está VIVO (o gate -S de sempre
+6304:    #      arranque cala o aviso; sem blueman/schema o no-op é honesto.
+6307:            gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+6310:            *"'!GameControllerWakelock'"*) : ;;
+6312:                _bl_limpo="$(printf '%s' "$_bl_at" | sed -e "s/'GameControllerWakelock'),[[:space:]]*//" \
+6313:                                                     -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+6314:                                                     -e "s/'GameControllerWakelock'//" \
+6317:                    '[]') _bl_novo="['!GameControllerWakelock']" ;;
+6318:                    *)    _bl_novo="${_bl_limpo%]}, '!GameControllerWakelock']" ;;
+6321:                    gsettings set org.blueman.general plugin-list "$_bl_novo" 2>/dev/null; then
+6322:                    tlog "v167/F33: plugin-list do blueman do uid $_auid VESTIU o '!GameControllerWakelock' (a negação OFICIAL do PersistentPluginManager — o plugin é X11-only e o aviso 'Only X11 platform is supported' morre no boot Wayland; a remoção da lista de era não desarmava nada)"
+
+$ journalctl -b --no-pager | grep -iE 'usb 1-5|8087:07dc|btusb|bluetooth|blueman|GameControllerWakelock|Adapter is None|GATT' | tail -n 160
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aac
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_g
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_g
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/sbc
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/sbc
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream_duplex
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+dez 19 10:43:42 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/ldac
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx_hd
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_hd
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aac
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aac
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_g
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_g
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/sbc
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/sbc
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream_duplex
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+dez 19 11:49:00 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+dez 19 11:49:00 archpc kernel: usb 1-5: reset full-speed USB device number 3 using xhci_hcd
+dez 19 11:49:00 archpc dbus-broker[692]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 19 11:49:00 archpc bluetoothd[695]: Battery Provider Manager destroyed
+dez 19 11:49:00 archpc bluetoothd[695]: Ranging Provider Manager destroyed
+dez 19 11:49:00 archpc systemd[1]: Stopped target Bluetooth Support.
+dez 19 11:49:00 archpc systemd[1]: Reached target Bluetooth Support.
+dez 19 11:49:00 archpc kernel: Bluetooth: hci0: Legacy ROM 2.5 revision 8.0 build 1 week 45 2013
+dez 19 11:49:00 archpc kernel: Bluetooth: hci0: Intel Bluetooth firmware file: intel/ibt-hw-37.7.10-fw-1.80.1.2d.d.bseq
+dez 19 11:49:00 archpc systemd[893]: Stopped target Bluetooth.
+dez 19 11:49:01 archpc kernel: Bluetooth: hci0: Intel BT fw patch 0x2a completed & activated
+dez 19 11:49:01 archpc bluetoothd[695]: Battery Provider Manager created
+dez 19 11:49:01 archpc bluetoothd[695]: Ranging Provider Manager created
+dez 19 11:49:01 archpc kernel: Bluetooth: MGMT ver 1.23
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/ldac
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx_hd
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_hd
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aac
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aac
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_g
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_g
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/sbc
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/sbc
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream_duplex
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+dez 19 11:49:01 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+dez 19 11:56:35 archpc systemd[893]: Starting Bluetooth management applet...
+dez 19 11:56:35 archpc blueman-applet[18792]: blueman-applet 11.56.35 WARNING  PluginManager:93 load_plugin: Failed to start plugin GameControllerWakelock: Only X11 platform is supported
+dez 19 11:56:36 archpc blueman-applet[18792]: blueman-applet 11.56.36 WARNING  PluginManager:153 __load_plugin: Not loading DhcpClient because its conflict has higher priority
+dez 19 11:56:36 archpc blueman-applet[18792]: blueman-applet 11.56.36 WARNING  PluginManager:153 __load_plugin: Not loading PPPSupport because its conflict has higher priority
+dez 19 11:56:36 archpc systemd[893]: Started Bluetooth management applet.
+dez 19 11:56:36 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:42 archpc systemd[893]: Reached target Bluetooth.
+dez 19 11:56:42 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:42 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:43 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:50 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:52 archpc kernel: usb 1-5: USB disconnect, device number 3
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/ldac
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx_hd
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_hd
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aac
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aac
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_g
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_g
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/sbc
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/sbc
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream_duplex
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+dez 19 11:56:52 archpc bluetoothd[695]: Endpoint unregistered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+dez 19 11:56:52 archpc dbus-broker[692]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 19 11:56:52 archpc systemd[893]: Stopped target Bluetooth.
+dez 19 11:56:52 archpc bluetoothd[695]: Battery Provider Manager destroyed
+dez 19 11:56:52 archpc bluetoothd[695]: Ranging Provider Manager destroyed
+dez 19 11:56:52 archpc systemd[1]: Stopped target Bluetooth Support.
+dez 19 11:56:52 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:52 archpc blueman-applet[18792]: blueman-applet 11.56.52 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 19 11:56:52 archpc kernel: usb 1-5: new full-speed USB device number 7 using xhci_hcd
+dez 19 11:56:52 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 19 11:56:52 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 19 11:56:53 archpc systemd[893]: Reached target Bluetooth.
+dez 19 11:56:53 archpc systemd[1]: Reached target Bluetooth Support.
+dez 19 11:56:53 archpc kernel: Bluetooth: hci0: Legacy ROM 2.5 revision 8.0 build 1 week 45 2013
+dez 19 11:56:53 archpc kernel: Bluetooth: hci0: Intel device is already patched. patch num: 2a
+dez 19 11:56:53 archpc bluetoothd[695]: Battery Provider Manager created
+dez 19 11:56:53 archpc bluetoothd[695]: Ranging Provider Manager created
+dez 19 11:56:53 archpc kernel: Bluetooth: MGMT ver 1.23
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/ldac
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx_hd
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_hd
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aptx
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/aac
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aac
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_g
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_g
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/sbc
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/sbc
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/faststream_duplex
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+dez 19 11:56:53 archpc bluetoothd[695]: Endpoint registered: sender=:1.42 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+dez 19 11:56:53 archpc blueman-applet[18792]: blueman-applet 11.56.53 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 19 11:56:53 archpc systemd[1]: Starting Bluetooth management mechanism...
+dez 19 11:56:53 archpc systemd[1]: Started Bluetooth management mechanism.
+dez 19 11:56:53 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:57 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:57 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:57 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:04 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:04 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:04 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:05 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:16 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:16 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:17 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:24 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:25 archpc kernel: hid-generic 0005:057E:2009.000F: input,hidraw14: BLUETOOTH HID v0.01 Gamepad [Pro Controller] on f0:42:1c:62:5a:bf
+dez 19 11:57:25 archpc kernel: nintendo 0005:057E:2009.000F: hidraw14: BLUETOOTH HID v80.01 Gamepad [Pro Controller] on f0:42:1c:62:5a:bf
+dez 19 11:57:47 archpc systemd[1]: blueman-mechanism.service: Deactivated successfully.
+dez 19 12:04:09 archpc systemd[893]: blueman-applet.service: Consumed 1.366s CPU time over 7min 33.322s wall clock time, 136.9M memory peak.
+
+
+================================================================
+### 3. CONTROLES, UDEV, UACCESS E ACLS
+================================================================
+
+$ ls -la /dev/input/js* /dev/input/by-id/ 2>&1
+crw-rw-r--+ 1 root input 13, 0 19 dez 10:12 /dev/input/js0
+crw-rw-r--+ 1 root input 13, 1 19 dez 11:57 /dev/input/js1
+
+/dev/input/by-id/:
+total 0
+drwxr-xr-x 2 root root 560 19 dez 10:12 .
+drwxr-xr-x 4 root root 740 19 dez 11:57 ..
+lrwxrwxrwx 1 root root  10 19 dez 10:12 usb-05ac_2.4G_Dongle-event-if02 -> ../event13
+lrwxrwxrwx 1 root root  10 19 dez 10:12 usb-05ac_2.4G_Dongle-event-kbd -> ../event11
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-05ac_2.4G_Dongle-hidraw -> ../../hidraw9
+lrwxrwxrwx 1 root root  10 19 dez 10:12 usb-05ac_2.4G_Dongle-if01-event-mouse -> ../event12
+lrwxrwxrwx 1 root root  14 19 dez 10:12 usb-05ac_2.4G_Dongle-if01-hidraw -> ../../hidraw10
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-05ac_2.4G_Dongle-if01-mouse -> ../mouse2
+lrwxrwxrwx 1 root root  14 19 dez 10:12 usb-05ac_2.4G_Dongle-if02-hidraw -> ../../hidraw11
+lrwxrwxrwx 1 root root  14 19 dez 10:12 usb-05ac_2.4G_Dongle-if03-hidraw -> ../../hidraw12
+lrwxrwxrwx 1 root root  14 19 dez 10:12 usb-05ac_2.4G_Dongle-if04-hidraw -> ../../hidraw13
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-AsusTek_Computer_Inc._AURA_LED_Controller_9876543210-if02-hidraw -> ../../hidraw4
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-MV-SILICON_fifine_Microphone_20190808-event-if03 -> ../event8
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-MV-SILICON_fifine_Microphone_20190808-if03-hidraw -> ../../hidraw5
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-SONiX_AULA_F75Max-event-if01 -> ../event7
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-SONiX_AULA_F75Max-event-kbd -> ../event2
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-SONiX_AULA_F75Max-hidraw -> ../../hidraw0
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-SONiX_AULA_F75Max-if01-event-mouse -> ../event6
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-SONiX_AULA_F75Max-if01-hidraw -> ../../hidraw1
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-SONiX_AULA_F75Max-if01-mouse -> ../mouse0
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-SONiX_AULA_F75Max-if02-hidraw -> ../../hidraw2
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-SONiX_AULA_F75Max-if03-hidraw -> ../../hidraw3
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-XCTECH_Wireless-Receiver-event-mouse -> ../event9
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-XCTECH_Wireless-Receiver-hidraw -> ../../hidraw6
+lrwxrwxrwx 1 root root  10 19 dez 10:12 usb-XCTECH_Wireless-Receiver-if01-event-kbd -> ../event10
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-XCTECH_Wireless-Receiver-if01-hidraw -> ../../hidraw7
+lrwxrwxrwx 1 root root  13 19 dez 10:12 usb-XCTECH_Wireless-Receiver-if02-hidraw -> ../../hidraw8
+lrwxrwxrwx 1 root root   9 19 dez 10:12 usb-XCTECH_Wireless-Receiver-mouse -> ../mouse1
+
+$ getfacl /dev/input/js0
+getfacl: Removing leading '/' from absolute path names
+# file: dev/input/js0
+# owner: root
+# group: input
+user::rw-
+user:chris:rw-
+group::rw-
+mask::rw-
+other::r--
+
+
+$ getfacl /dev/input/js1
+getfacl: Removing leading '/' from absolute path names
+# file: dev/input/js1
+# owner: root
+# group: input
+user::rw-
+user:chris:rw-
+group::rw-
+mask::rw-
+other::r--
+
+--- Joystick event node: /dev/input/event26 ---
+DEVNAME=/dev/input/event26
+ID_INPUT=1
+ID_INPUT_JOYSTICK=1
+getfacl: Removing leading '/' from absolute path names
+# file: dev/input/event26
+# owner: root
+# group: input
+user::rw-
+user:chris:rw-
+group::rw-
+mask::rw-
+other::---
+
+
+$ ls -la /etc/udev/rules.d/ /usr/lib/udev/rules.d/
+/etc/udev/rules.d/:
+total 40
+drwxr-xr-x 1 root root  378 18 dez 23:45 .
+drwxr-xr-x 1 root root   66 10 nov 16:50 ..
+-rw-r--r-- 1 root root  295 18 nov 17:48 60-aula-f75-max.rules
+-rw-r--r-- 1 root root 4969 17 dez 23:20 60-elite-hardware-uaccess.rules
+-rw-r--r-- 1 root root 2303 17 dez 23:20 60-elite-iosched.rules
+-rw-r--r-- 1 root root  322 17 dez 23:20 60-ntsync.rules
+-rw-r--r-- 1 root root 1585 17 dez 23:20 61-elite-radio.rules
+-rw-r--r-- 1 root root  194  3 nov 20:24 70-backlight.rules
+-rw-r--r-- 1 root root 3643 17 dez 23:20 99-elite-power.rules
+-rw-r--r-- 1 root root  851 17 dez 23:20 99-elite-touchpad.rules
+-rw-r--r-- 1 root root 1673 17 dez 23:20 99-elite-zram.rules
+
+/usr/lib/udev/rules.d/:
+total 444
+drwxr-xr-x 1 root root  3660 18 dez 23:45 .
+drwxr-xr-x 1 root root   354 17 dez 22:07 ..
+-rw-r--r-- 1 root root   321 12 abr  2026 01-md-raid-creating.rules
+-rw-r--r-- 1 root root  8516 29 out 11:10 10-dm.rules
+-rw-r--r-- 1 root root  2181 29 out 11:10 11-dm-lvm.rules
+-rw-r--r-- 1 root root  2310 29 out 11:10 13-dm-disk.rules
+-rw-r--r-- 1 root root   808  7 dez 06:36 20-audio-pm.rules
+-rw-r--r-- 1 root root   984  7 dez 06:36 30-zram.rules
+-rw-r--r-- 1 root root    60  7 dez 06:36 40-hpet-permissions.rules
+-rw-r--r-- 1 root root   248  7 dez 06:36 50-sata.rules
+-rw-r--r-- 1 root root  5548  5 nov 10:36 50-udev-default.rules
+-rw-r--r-- 1 root root   704  5 nov 10:36 60-autosuspend.rules
+-rw-r--r-- 1 root root  1451  5 nov 10:36 60-block.rules
+-rw-r--r-- 1 root root  1071  5 nov 10:36 60-cdrom_id.rules
+-rw-r--r-- 1 root root  1285  5 nov 10:36 60-dmi-id.rules
+-rw-r--r-- 1 root root   834  5 nov 10:36 60-drm.rules
+-rw-r--r-- 1 root root  1093  5 nov 10:36 60-evdev.rules
+-rw-r--r-- 1 root root   491  5 nov 10:36 60-fido-id.rules
+-rw-r--r-- 1 root root   579  5 nov 10:36 60-gpiochip.rules
+-rw-r--r-- 1 root root   379  5 nov 10:36 60-infiniband.rules
+-rw-r--r-- 1 root root   870  5 nov 10:36 60-input-id.rules
+-rw-r--r-- 1 root root   364  7 dez 06:36 60-ioschedulers.rules
+-rw-r--r-- 1 root root   265 25 nov 23:14 60-ltt2go-udev.rules
+-rw-r--r-- 1 root root   727  5 nov 10:36 60-persistent-alsa.rules
+-rw-r--r-- 1 root root  1215  5 nov 10:36 60-persistent-hidraw.rules
+-rw-r--r-- 1 root root  3832  5 nov 10:36 60-persistent-input.rules
+-rw-r--r-- 1 root root   556  5 nov 10:36 60-persistent-media-controller.rules
+-rw-r--r-- 1 root root   411  5 nov 10:36 60-persistent-storage-mtd.rules
+-rw-r--r-- 1 root root 10463  5 nov 10:36 60-persistent-storage.rules
+-rw-r--r-- 1 root root  2606  5 nov 10:36 60-persistent-storage-tape.rules
+-rw-r--r-- 1 root root  1090  5 nov 10:36 60-persistent-v4l.rules
+-rw-r--r-- 1 root root    46 23 set 10:34 60-rfkill.rules
+-rw-r--r-- 1 root root  1618  5 nov 10:36 60-sensor.rules
+-rw-r--r-- 1 root root  1427  5 nov 10:36 60-serial.rules
+-rw-r--r-- 1 root root 11505 25 jul 15:39 60-steam-input.rules
+-rw-r--r-- 1 root root  3300 25 jul 15:39 60-steam-vr.rules
+-rw-r--r-- 1 root root   314  5 nov 10:36 60-tpm2-id.rules
+-rw-r--r-- 1 root root   356 25 nov 23:14 60-tpm-udev.rules
+-rw-r--r-- 1 root root   518 17 dez 06:24 60-upower-battery.rules
+-rw-r--r-- 1 root root  1324  7 dez 06:36 61-writeback-limits.rules
+-rw-r--r-- 1 root root  2597 12 abr  2026 63-md-raid-arrays.rules
+-rw-r--r-- 1 root root   387 24 out 03:10 64-btrfs-dm.rules
+-rw-r--r-- 1 root root   616  5 nov 10:36 64-btrfs.rules
+-rw-r--r-- 1 root root   346 24 out 03:10 64-btrfs-zoned.rules
+-rw-r--r-- 1 root root   654 11 mar  2026 64-ext4.rules
+-rw-r--r-- 1 root root  1866 12 abr  2026 64-md-raid-assembly.rules
+-rw-r--r-- 1 root root   647 22 out 03:00 64-xfs.rules
+-rw-r--r-- 1 root root  1628  5 nov 10:36 65-integration.rules
+-rw-r--r-- 1 root root  1214 30 nov 11:44 65-libwacom.rules
+-rw-r--r-- 1 root root   118 25 nov 12:07 65-persistent-net-nbft.rules
+-rw-r--r-- 1 root root  4082 29 out 11:10 69-dm-lvm.rules
+-rw-r--r-- 1 root root   169  7 dez 06:36 69-hdparm.rules
+-rw-r--r-- 1 root root  2016 15 fev  2026 69-libmtp.rules
+-rw-r--r-- 1 root root   855 12 abr  2026 69-md-clustered-confirm-device.rules
+-rw-r--r-- 1 root root   281  5 nov 10:36 70-camera.rules
+-rw-r--r-- 1 root root   306  1 mar  2026 70-infrared.rules
+-rw-r--r-- 1 root root   401  5 nov 10:36 70-joystick.rules
+-rw-r--r-- 1 root root   184  5 nov 10:36 70-memory.rules
+-rw-r--r-- 1 root root   734  5 nov 10:36 70-mouse.rules
+-rw-r--r-- 1 root root  2011 25 nov 12:07 70-nvmf-autoconnect.rules
+-rw-r--r-- 1 root root   265 25 nov 12:07 70-nvmf-keys.rules
+-rw-r--r-- 1 root root   576  5 nov 10:36 70-power-switch.rules
+-rw-r--r-- 1 root root   703  5 nov 10:36 70-touchpad.rules
+-rw-r--r-- 1 root root  4991  5 nov 10:36 70-uaccess.rules
+-rw-r--r-- 1 root root   491  7 dez 06:36 71-nvidia.rules
+-rw-r--r-- 1 root root  3870  5 nov 10:36 71-seat.rules
+-rw-r--r-- 1 root root   653  5 nov 10:36 73-seat-late.rules
+-rw-r--r-- 1 root root   540  5 nov 10:36 75-net-description.rules
+-rw-r--r-- 1 root root   174  5 nov 10:36 75-probe_mtd.rules
+-rw-r--r-- 1 root root  4816  5 nov 10:36 78-sound-card.rules
+-rw-r--r-- 1 root root   600  5 nov 10:36 80-drivers.rules
+-rw-r--r-- 1 root root   221 17 dez 15:58 80-libinput-device-groups.rules
+-rw-r--r-- 1 root root   295  5 nov 10:36 80-net-setup-link.rules
+-rw-r--r-- 1 root root  1186 25 nov 12:07 80-nvmf-storage_arrays.rules
+-rw-r--r-- 1 root root 10821 15 dez 20:25 80-udisks2.rules
+-rw-r--r-- 1 root root   726  5 nov 10:36 81-net-bridge.rules
+-rw-r--r-- 1 root root   528  5 nov 10:36 81-net-dhcp.rules
+-rw-r--r-- 1 root root   539  5 nov 10:36 82-net-auto-link-local.rules
+-rw-r--r-- 1 root root   466  7 dez 06:36 85-iw-regulatory.rules
+-rw-r--r-- 1 root root   154  7 set 04:09 85-regulatory.rules
+-rw-r--r-- 1 root root  1529  3 jun  2026 90-alsa-restore.rules
+-rw-r--r-- 1 root root  4239  5 nov 10:36 90-image-dissect.rules
+-rw-r--r-- 1 root root   769  5 nov 10:36 90-iocost.rules
+-rw-r--r-- 1 root root  1154 17 dez 15:58 90-libinput-fuzz-override.rules
+-rw-r--r-- 1 root root 14034 26 nov 10:13 90-pipewire-alsa.rules
+-rw-r--r-- 1 root root   518  5 nov 10:36 90-vconsole.rules
+-rw-r--r-- 1 root root  2076 17 dez 23:20 91-elite-wake-guard.rules
+-rw-r--r-- 1 root root   482 29 out 11:10 95-dm-notify.rules
+-rw-r--r-- 1 root root   207 17 dez 06:24 95-upower-hid.rules
+-rw-r--r-- 1 root root   354 17 dez 06:24 95-upower-wup.rules
+-rw-r--r-- 1 root root   171 11 mar  2026 96-e2scrub.rules
+-rw-r--r-- 1 root root    91  7 dez 06:36 99-cpu-dma-latency.rules
+-rw-r--r-- 1 root root    28 10 set 12:46 99-fuse3.rules
+-rw-r--r-- 1 root root    28 18 ago 15:28 99-fuse.rules
+-rw-r--r-- 1 root root   194  9 nov 03:26 99-swayosd.rules
+-rw-r--r-- 1 root root  6171  5 nov 10:36 99-systemd.rules
+-rw-r--r-- 1 root root   435  5 nov 10:36 README
+--- /etc/udev/rules.d/60-elite-hardware-uaccess.rules ---
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · /etc/udev/rules.d/60-elite-hardware-uaccess.rules (v164 → v165)
+# ═══════════════════════════════════════════════════════════════════════════
+# v164 — O ACESSO AO HARDWARE DA SESSÃO (a evidência do dump-profundo-v163
+# §6: os controles 8BitDo conectavam no BlueZ mas MORRIAM na porta —
+# /dev/input/js0 e /dev/input/event* sem ACL uaccess para o usuário
+# (crw-rw---- root:input, nenhum user:chris na getfacl), os nós
+# /dev/hidraw* dos controles cegos (crw------- root root) e o
+# game-devices-udev AUSENTE da fila). A TAG uaccess é o mecanismo
+# NATIVO do systemd-logind: o dispositivo ganha uma ACL
+# usuario:rw- para o dono do SEAT da sessão ativa (o mesmo que já
+# vestia o /dev/video0 e o /dev/uinput) — o usuário controla o
+# controle SEM sudo, SEM grupo, SEM relogin.
+#
+# A COBERTURA (cada réu do dump nomeado):
+#   · GAMEPADS/JOYSTICKS: quem carrega ID_INPUT_JOYSTICK=1 (a palavra
+#     do input_id do systemd para controles USB/Bluetooth) E os nós
+#     clássicos js[0-9]* + event[0-9]* (a cerca dupla: o joystick
+#     HID antigo e o evdev novo — o SDL2/Proton lê os DOIS);
+#   · /dev/uinput e /dev/uhid: os nós de INJEÇÃO (o uinput do
+#     sunshine/input-remapper e o uhid dos controles Bluetooth que o
+#     kernel planta no pareamento HID — sem ACL o jogo que injeta
+#     morre na primeira tecla): MODE 0660, GROUP input E uaccess;
+#   · TODOS os /dev/hidraw*: o controle 8BitDo no hidraw0, o teclado
+#     QMK/VIA e o configurador WebHID do navegador (Chrome/Firefox
+#     leem o hidraw do teclado pelo WebHID — sem uaccess a página
+#     pede e o kernel nega);
+#   · ANDROID USB (adb/fastboot/scrcpy): os vendors do AOSP e os
+#     aparelhos da casa — o scrcpy fala ADB direto no bulk do USB.
+ACTION=="add|change", SUBSYSTEM=="input", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="js[0-9]*", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event[0-9]*", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+# v165 — OS CONTROLES PELO VENDOR (a evidência do dump-unificado-v164
+# §6: o Nintendo Switch Pro 057e:2009 e o 8BitDo do rig conectavam e
+# MORRIAM na porta — a palavra do input_id cobre a MAIORIA mas o
+# receiver/dongle clássico nem sempre carrega ID_INPUT_JOYSTICK; os
+# vendors de controle de sempre são a cerca dupla: 057e a Nintendo,
+# 2dc8 o 8BitDo, 28de a Valve, 045e o Xbox, 054c o DualShock/DualSense,
+# 056e/1532 os sem-fio de desktop):
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="057e", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="057e", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="2dc8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2dc8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="28de", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="045e", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="045e", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="054c", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="054c", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"
+ACTION=="add|change", KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"
+ACTION=="add|change", KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", TAG+="uaccess"
+# Android USB — adb/fastboot/scrcpy (os vendors do AOSP + a casa: o
+# 18d1 é o Google/Android genérico que a MAIORIA dos aparelhos fala)
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2717", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="22b8", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="0bb4", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="12d1", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="0fce", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="19d2", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2a70", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="05c6", TAG+="uaccess"
+--- /etc/udev/rules.d/60-elite-iosched.rules ---
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · 60-elite-iosched.rules (v159 — O ESCALONADOR POR CLASSE
+# DE DISCO, a regra da Fase 0 do hardware universal)
+# ────────────────────────────────────────────────────────────────────────────
+# A bancada da v159 veste o juízo por CLASSE (E151 vestia NVMe/SSD e deixava
+# o HD no default do kernel — o mq-deadline de fábrica engolia o desktop em
+# disco girante sob carga de I/O):
+#   · HD MECÂNICO (rotational=1) → BFQ: o escalonador de LATÊNCIA JUSTA — o
+#     desktop continua fluido com o disco debaixo de carga (o famine do
+#     mq-deadline em interativo era o réu das travadas em HD);
+#   · NVMe → none: a fila do hardware já é paralela (a recomendação do
+#     próprio kernel; escalonador em software é pedágio);
+#   · SSD SATA (rotational=0) → mq-deadline: o default sadio, sem starvation.
+# O juiz é o DEVTYPE (a partição nasce partition e não tem queue/ do pai —
+# a lição 1.0-101: escrever no filho era o grito do udev a cada evento);
+# o KERNEL aperta o formato (nvme<n>n<…>, sd*[a-z]) para nunca vestir
+# dm-*/loop. Idempotente por natureza: roda no coldplug e em todo plug.
+# v159: a casa das regras é o 60-* (antes do 99-elite-io.rules de era —
+# a regra ANTIGA SAIU no mesmo commit: um dono por lei, o 60-* veste
+# ANTES dos defaults de distribuição).
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+
+# SSD SATA (não-nvme e rotational=0): mq-deadline (o default sadio).
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]|mmcblk[0-9]*", \
+  ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
+
+# HD MECÂNICO (rotational=1): BFQ — a fluidez do desktop em disco girante.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]|mmcblk[0-9]*", \
+  ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+--- /etc/udev/rules.d/61-elite-radio.rules ---
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · /etc/udev/rules.d/61-elite-radio.rules (v164)
+# ═══════════════════════════════════════════════════════════════════════════
+# v164 — O RÁDIO FORA DO CAMINHO CRÍTICO DO BOOT (a evidência do
+# dump-profundo-v163 §8: graphical.target em 1.520s com o iwd.service
+# @1.412s +88ms como o ÚLTIMO da fila do multi-user — o drop-in de v163
+# limpou as listas After=/Before= mas o wants do target SEGURAVA o rádio
+# na fila de qualquer jeito: a rede é EVENTO na casa, E132). O iwd sai
+# do multi-user.target e vira o PUXÃO do DISPOSITIVO: a interface
+# wireless que acorda no coldplug do udev PUXA o iwd pela tag
+# SYSTEMD_WANTS — a unidade de dispositivo NÃO trava o alvo de boot
+# (nenhum target espera um device que ele não pediu), o rádio acorda
+# PARALELO ao userspace e as redes conhecidas religam sozinhas quando
+# ele fala com o hardware (o networkd veste o link na hora, o
+# wait-online já veste o juízo 'any' de sempre).
+#
+# O rig SEM rádio wireless (desktop cabeado): o puxão simplesmente não
+# dispara — o iwd fica sob demanda (a Loja/iwgtk pedem pelo D-Bus).
+ACTION=="add", SUBSYSTEM=="net", DEVTYPE=="wlan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="iwd.service"
+--- /etc/udev/rules.d/99-elite-power.rules ---
+# ── ELITE F35 (1.0-155): O PERFIL DE ENERGIA PELO CABO (o notebook hígido) ──
+# O desktop de jogo e o notebook (o VAIO FE16 Ryzen 3 7330U do laboratório)
+# vestem a MESMA dose; quem decide o perfil é o HARDWARE: a cada mudança da
+# tomada o kernel emite o change no power_supply e ESTA regra chama o
+# elite-perfil-energia — na bateria é power-saver, na tomada é balanced
+# (o power-profiles-daemon veste o amd_pstate EPP do CachyOS BORE). ZERO
+# polling, ZERO timer: o evento do fio é o relógio.
+# O rig de mesa é no-op honesto (rc 0 sem bateria — o bin confere o /sys
+# de verdade, o hardcode de máquina não existe).
+# v157 — A SESSÃO VIVA É O DONO DO CABO: o elite-daemon (perfil_do_cabo,
+# game.rs) lê o /sys e veste o EPP do amd-pstate-epp/intel_pstate + o DPM do
+# amdgpu pelo elite-power — SEM platform_profile no caminho. A porta `cabo`
+# roda PRIMEIRA (o udev executa os RUN em ordem) e acha o bus.sock da
+# sessão em /run/user/<uid>/elite; o elite-perfil-energia vira o NO-OP
+# honesto quando há sessão (dois donos do mesmo EPP = quem escreve por
+# último vence — a corrida morre aqui) e segue como o fallback do greeter/
+# TTY sem sessão (o notebook no SDDM ainda veste o power-saver do ppd).
+# v165 — O AUTOSUSPEND DO BLUETOOTH USB MORRE (a evidência do
+# dump-unificado-v164 §6: o adaptador 8087:07dc vivia control=auto com
+# autosuspend=2 — o kernel suspendia o rádio e o journal carregava
+# 'usb 1-5: Failed to suspend device, error -110' + 'hci0: command
+# 0x0405 tx timeout' + o reset do device: o Bluetooth ficava ~52s
+# OFFLINE e o controle/headset reconectavam NO CAOS). A CLASSE
+# e0:01:01 é o rádio USB wireless (a mesma família do 8087:07dc — o
+# power/control=on desliga o autosuspend do nó DE VERDADE):
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{bDeviceClass}=="e0", ATTR{bDeviceSubClass}=="01", ATTR{bDeviceProtocol}=="01", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
+# o 8087:07dc (o Intel Bluetooth wireless da bancada) EXPLÍCITO — a
+# regra de classe cobre a família e o ID nomeia o réu do dump:
+ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="07dc", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
+# v167 — O CINTO NO NÓ DO DRIVER (a evidência do dump-complementar-v166: o
+# ciclo 'USB disconnect' SEGUIA com a regra de v165 vestida — o runtime-PM
+# do btusb é do DISPOSITIVO DA INTERFACE (é o intf que o usb_autopm_put
+# suspende e o usb_suspend_both estende ao dispositivo); a interface
+# nascia control=auto e suspendia o rádio por baixo do power/control=on
+# do pai). As INTERFACES do rádio (a classe e o ID, as mesmas duas
+# cercas) vestem o control=on também — e o change cobre o re-bind.
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTRS{bDeviceClass}=="e0", ATTRS{bDeviceSubClass}=="01", ATTRS{bDeviceProtocol}=="01", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTRS{idVendor}=="8087", ATTRS{idProduct}=="07dc", ATTR{power/control}="on", ATTR{power/autosuspend_delay_ms}="-1"
+ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="/usr/local/bin/elite-daemon cabo", RUN+="/usr/local/bin/elite-perfil-energia"
+# a chegada da bateria no boot (o udev "add" da BAT*) também veste: o
+# notebook que acorda já no colo ganha o power-saver no primeiro instante
+ACTION=="add", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Battery", RUN+="/usr/local/bin/elite-daemon cabo", RUN+="/usr/local/bin/elite-perfil-energia"
+--- /etc/udev/rules.d/99-elite-touchpad.rules ---
+# ── ELITE F35 (1.0-155): A TECLA DO TOUCHPAD (o XF86TouchpadToggle) ─────────
+# O labwc 0.20 não oferece o toggle nativo; o mecanismo é o do toolkit:
+# o elite-touchpad segura o touchpad com o grab do evdev (evtest
+# --grab, o EVIOCGRAB) e o compositor deixa de receber os eventos
+# enquanto o processo vive. O /dev/input/event* é root:input 0640 de
+# fábrica — o uaccess manda o logind ABRIR a ACL de escrita ao dono do
+# ASSENTO (a mesma via dos dispositivos de som e dos USB do dono: sem
+# grupo input à mão, sem re-login, sem sudo). O udev diz quem é
+# touchpad (ID_INPUT_TOUCHPAD=1 — o kernel + o systemd-input-hover; o
+# nome da marca NUNCA é hardcode). O mouse USB e o teclado seguem sem a
+# ACL (a regra só casa o touchpad).
+ACTION!="remove", SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"
+--- /etc/udev/rules.d/99-elite-zram.rules ---
+# ── ELITE: o swappiness da casa SEM drift no boot (E137 → E138) ───────────
+# O RÉU (prova: dumps 201219 + v2.13, kernel vivo em 150 com o /etc pedindo
+# 180): o pacote cachyos-settings navega uma regra udev que escreve
+# vm.swappiness=150 NO EVENTO de inicialização do zram0 — DEPOIS do
+# systemd-sysctl (que já aplicara o 180 do 99-elite-performance.conf). O
+# nome do arquivo do vendor varia por versão (30-zram.rules; em versões
+# mais novas, 70-cachyos-settings*) — a ORDEM LEXICAL vence em qualquer
+# um dos dois: esta casa é 99, a ÚLTIMA palavra do evento em qualquer
+# árvore de regras que o vendor traga.
+# A CURA: a MESMA física, na ordem certa — o udev processa as regras em
+# ORDEM LEXICAL no mesmo evento; 99 > 81 (a era E137) > 70 > 30, esta
+# regra roda DEPOIS da do vendor e o 180 da casa é a última palavra no
+# exato instante em que o zram0 acorda. Zero daemon, zero timer, zero
+# re-run.
+# E138 — A EVIDÊNCIA QUE FALTOU NA E137: a regra viajava NO PACOTE
+# apenas no ESTÁGIO (files/etc/...) — o molde do PKGBUILD NUNCA a
+# installava: o rig 1.0-85 acordou sem ela e o 150 do vendor reinou
+# (dump v2.13, sysctl vm.swappiness=150). Agora o package() a entrega
+# COM DONO em /etc/udev/rules.d/99-* e o post-transaction faz o udevd
+# reler na hora — a dose vale sem reboot.
+# (A chave `swappiness` do zram-generator.conf NÃO existe upstream — o
+# gerador ignora chave desconhecida com warning; a alegação E135/E136
+# de que "o gerador tem a última palavra" nunca foi verdade. Esta regra
+# é o mecanismo real.)
+ACTION=="change", KERNEL=="zram0", ATTR{initstate}=="1", SYSCTL{vm.swappiness}="180"
+--- /usr/lib/udev/rules.d/91-elite-wake-guard.rules ---
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · 91-elite-wake-guard.rules (E122→E139 — A POLÍTICA DO
+# DESPERTAR)
+# ═══════════════════════════════════════════════════════════════════════════
+# A E24 (a cura do despertar imediato, dump a4h8: suspend 16:54:49 → retorno
+# 16:54:54) curou desarmando TODO controlador USB PCI — e cobrou o preço que
+# o dono só viu depois (dump 182602, seção 10): dormiu e NADA acordava —
+# teclado e mouse sem voz, o único despertar vivo era o botão de power,
+# que o logind atende como HandlePowerKey=poweroff.
+# 1.0-107 (E196 A2 — o papel veste a lei VIVA): TODO USB DORME, teclado
+# incluso (o dongle 2.4G que fingia a mão do dono matou a exceção de
+# era E122/E139 — a interface HID 01 nunca foi prova de mão); o
+# despertar é a MÃO DO DONO: power (PWRB/PBTN), tecla de sono (SLPB),
+# teclado PS/2 (PS2K) e tampa (LID) — o craft-wake-guard usb-apply no
+# gancho RUN ecoa o "disabled" para o dispositivo que chega QUENTE
+# (nada renasce armado pelo hotplug) e o apply de boot
+# (elite-wake-guard.service → elite-acpi-wakeup.service) reafirma a
+# allowlist do /proc/acpi/wakeup a cada sono e cada boot.
+# A marreta antiga (`craft-wake-guard off|on`) segue viva como resgate.
+# Juiz da cura: o craft-dump (seção 10) mostra os controladores
+# dormindo e o status do wake-guard; o sono real acorda só na mão do
+# dono.
+# ═══════════════════════════════════════════════════════════════════════════
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", RUN+="/usr/local/bin/craft-wake-guard usb-apply %p"
+--- /usr/lib/udev/rules.d/60-steam-input.rules ---
+# Valve USB devices
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="28de", MODE="0660", TAG+="uaccess"
+
+# Steam Controller udev write access
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+
+# Valve HID devices over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="28de", MODE="0660", TAG+="uaccess"
+
+# Valve HID devices hidraw
+SUBSYSTEM=="hidraw", KERNELS=="000[356]:28DE:*", MODE="0660", TAG+="uaccess"
+
+# Valve HID devices over bluetooth evdev
+SUBSYSTEM=="input", ATTRS{id/vendor}=="28de", MODE="0660", TAG+="uaccess"
+
+# Allow wakeup from Valve devices (Steam Controller 2015 receiver, Steam Controller 2026 receiver, Steam Machine Bluetooth) 
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="28de", ATTR{power/wakeup}=="*", ATTR{power/wakeup}="enabled"
+
+# DualShock 3 over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0268", MODE="0660", TAG+="uaccess"
+
+# DualShock 3 over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*054C:0268*", MODE="0660", TAG+="uaccess"
+
+# DualShock 4 over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="05c4", MODE="0660", TAG+="uaccess"
+
+# DualShock 4 wireless adapter over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0ba0", MODE="0660", TAG+="uaccess"
+
+# DualShock 4 Slim over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="09cc", MODE="0660", TAG+="uaccess"
+
+# DualShock 4 over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*054C:05C4*", MODE="0660", TAG+="uaccess"
+
+# DualShock 4 Slim over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*054C:09CC*", MODE="0660", TAG+="uaccess"
+
+# PS5 DualSense controller over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0ce6", MODE="0660", TAG+="uaccess"
+
+# PS5 DualSense controller over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*054C:0CE6*", MODE="0660", TAG+="uaccess"
+
+# Sony DualSense Edge Wireless-Controller over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*054C:0DF2*", MODE="0660", TAG+="uaccess"
+
+# Sony DualSense Edge Wireless-Controller over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0df2", MODE="0660", TAG+="uaccess"
+
+# Nintendo Switch Pro Controller over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2009", MODE="0660", TAG+="uaccess"
+
+# Nintendo Switch Pro Controller over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*057E:2009*", MODE="0660", TAG+="uaccess"
+
+# Nintendo Switch Joy-Con (L/R)
+KERNEL=="hidraw*", KERNELS=="*057E:200[67]*", MODE="0660", TAG+="uaccess"
+
+# PDP Faceoff Wired Pro Controller for Nintendo Switch
+KERNEL=="hidraw*", ATTRS{idVendor}=="0e6f", ATTRS{idProduct}=="0180", MODE="0660", TAG+="uaccess"
+
+# PDP Faceoff Deluxe+ Audio Wired Pro Controller for Nintendo Switch
+KERNEL=="hidraw*", ATTRS{idVendor}=="0e6f", ATTRS{idProduct}=="0184", MODE="0660", TAG+="uaccess"
+
+# PDP Wired Fight Pad Pro for Nintendo Switch
+KERNEL=="hidraw*", ATTRS{idVendor}=="0e6f", ATTRS{idProduct}=="0185", MODE="0660", TAG+="uaccess"
+
+# Logic3 Rock Candy Wired Controller for Nintendo Switch
+KERNEL=="hidraw*", ATTRS{idVendor}=="0e6f", ATTRS{idProduct}=="0187", MODE="0660", TAG+="uaccess"
+
+# PowerA Wired Controller for Nintendo Switch
+KERNEL=="hidraw*", ATTRS{idVendor}=="20d6", ATTRS{idProduct}=="a711", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="20d6", ATTRS{idProduct}=="a712", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="20d6", ATTRS{idProduct}=="a713", MODE="0660", TAG+="uaccess"
+
+# PowerA Wireless Controller for Nintendo Switch we have to use
+# ATTRS{name} since VID/PID are reported as zeros. We use /bin/sh
+# instead of udevadm directly becuase we need to use '*' glob at the
+# end of "hidraw" name since we don't know the index it'd have.
+#
+KERNEL=="input*", ATTRS{name}=="Lic Pro Controller", RUN{program}+="/bin/sh -c 'udevadm test-builtin uaccess /sys/%p/../../hidraw/hidraw*'"
+
+# Afterglow Deluxe+ Wired Controller for Nintendo Switch
+KERNEL=="hidraw*", ATTRS{idVendor}=="0e6f", ATTRS{idProduct}=="0188", MODE="0660", TAG+="uaccess"
+
+# Nacon PS4 Revolution Pro Controller
+KERNEL=="hidraw*", ATTRS{idVendor}=="146b", ATTRS{idProduct}=="0d01", MODE="0660", TAG+="uaccess"
+
+# Razer Raiju PS4 Controller
+KERNEL=="hidraw*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="1000", MODE="0660", TAG+="uaccess"
+
+# Razer Raiju 2 Tournament Edition
+KERNEL=="hidraw*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="1007", MODE="0660", TAG+="uaccess"
+
+# Razer Panthera EVO Arcade Stick
+KERNEL=="hidraw*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="1008", MODE="0660", TAG+="uaccess"
+
+# Razer Raiju PS4 Controller Tournament Edition over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*1532:100A*", MODE="0660", TAG+="uaccess"
+
+# Razer Raiju Ultimate over USB
+KERNEL=="hidraw*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="1004", MODE="0660", TAG+="uaccess"
+
+# Razer Raiju Ultimate over PC Bluetooth
+KERNEL=="hidraw*", KERNELS=="*1532:1009*", MODE="0660", TAG+="uaccess"
+
+# Razer Panthera Arcade Stick
+KERNEL=="hidraw*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="0401", MODE="0660", TAG+="uaccess"
+
+# Razer Wolverine V2 Pro in wired PS5 mode
+KERNEL=="hidraw*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="100b", MODE="0660", TAG+="uaccess"
+
+# Mad Catz - Street Fighter V Arcade FightPad PRO
+KERNEL=="hidraw*", ATTRS{idVendor}=="0738", ATTRS{idProduct}=="8250", MODE="0660", TAG+="uaccess"
+
+# Mad Catz - Street Fighter V Arcade FightStick TE S+
+KERNEL=="hidraw*", ATTRS{idVendor}=="0738", ATTRS{idProduct}=="8384", MODE="0660", TAG+="uaccess"
+
+# Brooks Universal Fighting Board
+KERNEL=="hidraw*", ATTRS{idVendor}=="0c12", ATTRS{idProduct}=="0c30", MODE="0660", TAG+="uaccess"
+
+# EMiO Elite Controller for PS4
+KERNEL=="hidraw*", ATTRS{idVendor}=="0c12", ATTRS{idProduct}=="1cf6", MODE="0660", TAG+="uaccess"
+
+# ZeroPlus P4 (hitbox)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0c12", ATTRS{idProduct}=="0ef6", MODE="0660", TAG+="uaccess"
+
+# HORI RAP4
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="008a", MODE="0660", TAG+="uaccess"
+
+# HORI Alpha for PS5 (PS5 Mode)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="0184", MODE="0660", TAG+="uaccess"
+
+# HORI Alpha for PS5 (PS4 Mode)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="011c", MODE="0660", TAG+="uaccess"
+
+# HORI Alpha for PS5 (PC Mode)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="011e", MODE="0660", TAG+="uaccess"
+
+# HORIPAD 4 FPS
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="0055", MODE="0660", TAG+="uaccess"
+
+# HORIPAD 4 FPS Plus
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="0066", MODE="0660", TAG+="uaccess"
+
+# HORIPAD for Nintendo Switch
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="00c1", MODE="0660", TAG+="uaccess"
+
+# HORIPAD mini 4
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="00ee", MODE="0660", TAG+="uaccess"
+
+# HORIPAD STEAM
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="01ab", MODE="0660", TAG+="uaccess"
+
+# Armor Armor 3 Pad PS4
+KERNEL=="hidraw*", ATTRS{idVendor}=="0c12", ATTRS{idProduct}=="0e10", MODE="0660", TAG+="uaccess"
+
+# STRIKEPAD PS4 Grip Add-on
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="05c5", MODE="0660", TAG+="uaccess"
+
+# NVIDIA Shield Portable (2013 - NVIDIA_Controller_v01.01 - In-Home Streaming only)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0955", ATTRS{idProduct}=="7203", MODE="0660", TAG+="uaccess", ENV{ID_INPUT_JOYSTICK}="1", ENV{ID_INPUT_MOUSE}=""
+
+# NVIDIA Shield Controller (2015 - NVIDIA_Controller_v01.03 over USB hidraw)
+KERNEL=="hidraw*", ATTRS{idVendor}=="0955", ATTRS{idProduct}=="7210", MODE="0660", TAG+="uaccess", ENV{ID_INPUT_JOYSTICK}="1", ENV{ID_INPUT_MOUSE}=""
+
+# NVIDIA Shield Controller (2017 - NVIDIA_Controller_v01.04 over bluetooth hidraw)
+KERNEL=="hidraw*", KERNELS=="*0955:7214*", MODE="0660", TAG+="uaccess"
+
+# Astro C40
+KERNEL=="hidraw*", ATTRS{idVendor}=="9886", ATTRS{idProduct}=="0025", MODE="0660", TAG+="uaccess"
+
+# Thrustmaster eSwap Pro
+KERNEL=="hidraw*", ATTRS{idVendor}=="044f", ATTRS{idProduct}=="d00e", MODE="0660", TAG+="uaccess"
+
+# EdgeTX and OpenTX radio controllers in gamepad mode over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="4f54", MODE="0660", TAG+="uaccess"
+
+# Thrustmaster TFRP Rudder
+KERNEL=="hidraw*", ATTRS{idVendor}=="044f", ATTRS{idProduct}=="b679", MODE="0660", TAG+="uaccess"
+
+# Thrustmaster TWCS Throttle
+KERNEL=="hidraw*", ATTRS{idVendor}=="044f", ATTRS{idProduct}=="b687", MODE="0660", TAG+="uaccess"
+
+# Thrustmaster T.16000M Joystick
+KERNEL=="hidraw*", ATTRS{idVendor}=="044f", ATTRS{idProduct}=="b10a", MODE="0660", TAG+="uaccess"
+
+# Performance Designed Products Victrix Pro FS-12 for PS4 & PS5
+KERNEL=="hidraw*", ATTRS{idVendor}=="0e6f", ATTRS{idProduct}=="020c", MODE="0660", TAG+="uaccess"
+
+# Hori Co., Ltd HORI Wireless Pad ONYX PLUS Wired
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="012d", MODE="0660", TAG+="uaccess"
+
+# Hori Co., Ltd HORI Wireless Pad ONYX PLUS Wireless
+KERNEL=="hidraw*", ATTRS{idVendor}=="0f0d", ATTRS{idProduct}=="012b", MODE="0660", TAG+="uaccess"
+
+# Xbox One Elite 2 Controller
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", KERNELS=="*045E:0B22*", MODE="0660", TAG+="uaccess"
+
+# Generic SInput Device over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="10c6", MODE="0660", TAG+="uaccess"
+
+# Generic SInput Device over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*2E8A:10C6*", MODE="0660", TAG+="uaccess"
+
+# ProGCC in SInput Mode over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="10df", MODE="0660", TAG+="uaccess"
+
+# ProGCC in SInput Mode over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*2E8A:10DF*", MODE="0660", TAG+="uaccess"
+
+# GC Ultimate in SInput Mode over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="10dd", MODE="0660", TAG+="uaccess"
+
+# GC Ultimate in SInput Mode over bluetooth hidraw
+KERNEL=="hidraw*", KERNELS=="*2E8A:10DD*", MODE="0660", TAG+="uaccess"
+
+# Firebird in SInput Mode over USB hidraw
+KERNEL=="hidraw*", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="10e0", MODE="0660", TAG+="uaccess"
+
+# 8bitdo 2.4 GHz / Wired
+KERNEL=="hidraw*", ATTRS{idVendor}=="2dc8", MODE="0660", TAG+="uaccess"
+
+# 8bitdo Bluetooth
+KERNEL=="hidraw*", KERNELS=="*2DC8:*", MODE="0660", TAG+="uaccess"
+
+# Flydigi 2.4 GHz / Wired
+KERNEL=="hidraw*", ATTRS{idVendor}=="04b4", MODE="0660", TAG+="uaccess"
+
+# Flydigi HIDAPI Enhanced Mode
+KERNEL=="hidraw*", ATTRS{idVendor}=="37d7", MODE="0660", TAG+="uaccess"
+
+# Nintendo Wii U/Switch Wired GameCube Controller Adapter
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="0337", MODE="0660", TAG+="uaccess"
+
+# Nintendo Switch 2 Joy-Con (R) over USB
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2066", MODE="0660", TAG+="uaccess"
+
+# Nintendo Switch 2 Joy-Con (L) over USB
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2067", MODE="0660", TAG+="uaccess"
+
+# Nintendo Switch 2 Pro Controller over USB
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2069", MODE="0660", TAG+="uaccess"
+
+# Nintendo Switch 2 GameCube Controller over USB
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="057e", ATTRS{idProduct}=="2073", MODE="0660", TAG+="uaccess"
+--- /usr/lib/udev/rules.d/60-steam-vr.rules ---
+
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="114d", ATTRS{idProduct}=="8a12", MODE="0660", TAG+="uaccess"
+
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bb4", ATTRS{idProduct}=="2c87", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bb4", ATTRS{idProduct}=="0306", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bb4", ATTRS{idProduct}=="0309", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bb4", ATTRS{idProduct}=="030a", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bb4", ATTRS{idProduct}=="030b", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bb4", ATTRS{idProduct}=="030c", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bb4", ATTRS{idProduct}=="030e", MODE="0660", TAG+="uaccess"
+
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="1043", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="1142", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2000", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2010", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2011", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2012", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2021", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2022", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2050", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2101", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2102", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2150", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2300", MODE="0660", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2301", MODE="0660", TAG+="uaccess"
+
+SUBSYSTEM=="tty", ATTRS{idVendor}=="28de", ATTRS{idProduct}=="2102", MODE="0660", TAG+="uaccess"
+
+# Bigscreen Beyond
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="0660", TAG+="uaccess"
+# Bigscreen Bigeye
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0202", MODE="0660", TAG+="uaccess"
+# Bigscreen Beyond Audio Strap
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0105", MODE="0660", TAG+="uaccess"
+# Bigscreen Beyond Firmware Mode?
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="4004", MODE="0660", TAG+="uaccess"
+
+
+
+================================================================
+### 4. IDLE, AUTOSUSPENSAO, LOCK, INHIBITORS E D-BUS
+================================================================
+
+$ systemd-inhibit --list --no-pager
+WHO          UID  USER  PID   COMM         WHAT  WHY                                         MODE
+Realtime Kit 0    root  700   rtkit-daemon sleep Demote realtime scheduling and stop canary. delay
+UPower       0    root  1207  upowerd      sleep Pause device polling                        delay
+hydra-plus   1000 chris 24962 hydra-plus   sleep Application cleanup before suspend          delay
+
+3 inhibitors listed.
+
+$ busctl --user list --no-pager | grep -iE 'screensaver|session|power|idle|login|notify|portal|gamemode'
+NAME                                                                                                   PID PROCESS         USER  CONNECTION    UNIT              SESSION DESCRIPTION
+:1.18                                                                                                 1133 gamemoded       chris :1.18         user@1000.service -       -
+:1.5                                                                                                   994 swaybg          chris :1.5          session-1.scope   1       -
+:1.8                                                                                                   999 lxqt-policykit- chris :1.8          session-1.scope   1       -
+com.feralinteractive.GameMode                                                                         1133 gamemoded       chris :1.18         user@1000.service -       -
+org.freedesktop.impl.portal.PermissionStore                                                           1058 xdg-permission- chris :1.16         user@1000.service -       -
+org.freedesktop.impl.portal.Secret                                                                       - -               -     (activatable) -                 -       -
+org.freedesktop.impl.portal.desktop.gtk                                                               1206 xdg-desktop-por chris :1.25         user@1000.service -       -
+org.freedesktop.impl.portal.desktop.wlr                                                               1324 xdg-desktop-por chris :1.33         user@1000.service -       -
+org.freedesktop.portal.Desktop                                                                        1032 xdg-desktop-por chris :1.10         user@1000.service -       -
+org.freedesktop.portal.Documents                                                                      1165 xdg-document-po chris :1.19         user@1000.service -       -
+org.freedesktop.portal.Flatpak                                                                           - -               -     (activatable) -                 -       -
+org.freedesktop.portal.Tracker                                                                           - -               -     (activatable) -                 -       -
+
+$ loginctl list-sessions --no-pager
+SESSION  UID USER  SEAT  LEADER CLASS   TTY  IDLE SINCE
+      1 1000 chris seat0 858    user    tty1 no   -
+      2 1000 chris -     893    manager -    no   -
+
+2 sessions listed.
+
+$ loginctl show-session 1
+Id=1
+User=1000
+Name=chris
+Timestamp=Sat 2026-12-19 10:12:47 -03
+TimestampMonotonic=5205801
+VTNr=1
+Seat=seat0
+TTY=tty1
+Remote=no
+Service=sddm-autologin
+Desktop=labwc:wlroots
+Scope=session-1.scope
+Leader=858
+LeaderPIDFDId=41039
+Audit=1
+Type=wayland
+Class=user
+Active=yes
+State=active
+IdleHint=no
+IdleSinceHint=0
+IdleSinceHintMonotonic=0
+CanIdle=yes
+CanLock=yes
+LockedHint=no
+
+$ ps aux | grep -iE 'idle|lock|power|elite|craft|steam|gamemode|gamescope|blueman|portal|pipewire|wireplumber|discord|vesktop|hydra' | grep -v grep
+root          12  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/0:0H-kblockd]
+root          23  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/0]
+root          26  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/1]
+root          30  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/1:0H-kblockd]
+root          32  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/2]
+root          36  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/2:0H-kblockd]
+root          38  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/3]
+root          42  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/3:0H-kblockd]
+root          44  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/4]
+root          48  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/4:0H-kblockd]
+root          50  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/5]
+root          54  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/5:0H-kblockd]
+root          56  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/6]
+root          60  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/6:0H-kblockd]
+root          62  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/7]
+root          66  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/7:0H-kblockd]
+root          68  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/8]
+root          72  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/8:0H-kblockd]
+root          74  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/9]
+root          78  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/9:0H-kblockd]
+root          80  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/10]
+root          84  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/10:0H-kblockd]
+root          86  0.0  0.0      0     0 ?        S    10:12   0:00 [idle_inject/11]
+root          90  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/11:0H-kblockd]
+root         105  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/R-kblockd]
+root         273  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/6:1H-kblockd]
+root         274  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/8:1H-kblockd]
+root         340  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/0:1H-kblockd]
+root         353  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/2:1H-kblockd]
+root         361  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/5:1H-kblockd]
+root         371  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/11:1H-kblockd]
+root         373  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/3:1H-kblockd]
+root         374  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/9:1H-kblockd]
+root         377  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/1:1H-kblockd]
+root         378  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/7:1H-kblockd]
+root         380  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/4:1H-kblockd]
+root         381  0.0  0.0      0     0 ?        I<   10:12   0:00 [kworker/10:1H-kblockd]
+chris       1018  0.0  0.3 509888 101052 ?       Ssl  10:12   0:00 /usr/local/bin/craft-bar-rs
+chris       1019  0.0  0.3 510720 112684 ?       Ssl  10:12   0:00 /usr/local/bin/craft-dock-rs
+chris       1032  0.0  0.0 170056 18872 ?        SNsl 10:12   0:01 /usr/lib/xdg-desktop-portal
+chris       1046  0.1  0.0 176308  8540 ?        Ssl  10:12   0:08 /usr/local/bin/elite-daemon session
+chris       1133  0.0  0.0  13344  3524 ?        Ssl  10:12   0:00 /usr/bin/gamemoded
+chris       1165  0.0  0.0 164772  8288 ?        SNsl 10:12   0:00 /usr/lib/xdg-document-portal
+chris       1173  0.0  0.0  37208 15212 ?        S<sl 10:12   0:07 /usr/bin/pipewire
+root        1198  0.0  0.0   3200  2336 ?        Ss   10:12   0:00 fusermount3 -o rw,nosuid,nodev,fsname=portal,auto_unmount,subtype=portal -- /run/user/1000/doc
+chris       1206  0.0  0.4 343668 134568 ?       SNsl 10:12   0:01 /usr/lib/xdg-desktop-portal-gtk
+root        1207  0.0  0.0 324008 13488 ?        SNsl 10:12   0:00 /usr/lib/upowerd
+chris       1292  0.0  0.1 329360 40044 ?        S<sl 10:12   0:04 /usr/bin/wireplumber
+chris       1293  0.0  0.0 107052 15968 ?        S<sl 10:12   0:07 /usr/bin/pipewire-pulse
+chris       1324  0.0  0.0   8996  6456 ?        SNs  10:12   0:00 /usr/lib/xdg-desktop-portal-wlr
+root        1332  0.0  0.0 309904  8432 ?        SNsl 10:12   0:00 /usr/lib/power-profiles-daemon
+chris      21675  0.0  0.0  12372  2396 ?        Ssl  11:57   0:00 /home/chris/Applications/hydra_plus.appimage --no-sandbox
+chris      21703  0.0  0.0 50345912 3796 ?       S<l  11:57   0:00 /tmp/.mount_hydra_e4KdgU/chrome_crashpad_handler --monitor-self-annotation=ptype=crashpad-handler --no-rate-limit --database=/home/chris/.config/hydra-plus/Crashpad --annotation=_productName=hydra-plus --annotation=_version=4.13.6 --annotation=lsb-release=Archcraft --annotation=plat=Linux --annotation=prod=Electron --annotation=ver=41.10.3 --initial-client-fd=46 --shared-client-connection
+chris      24962 11.6  1.6 1462278628 549632 ?   S<sl 12:03   2:11 /tmp/.mount_hydra_ui8Huv/hydra-plus
+chris      24965  0.0  0.0  12392  2380 ?        S<sl 12:03   0:00 /home/chris/Applications/hydra_plus.appimage
+chris      24971  0.0  0.1 50922348 57000 ?      S<   12:03   0:00 /tmp/.mount_hydra_ui8Huv/hydra-plus --type=zygote --no-zygote-sandbox
+chris      24972  0.0  0.1 50922340 56348 ?      S<   12:03   0:00 /tmp/.mount_hydra_ui8Huv/hydra-plus --type=zygote
+chris      24974  0.0  0.0 50922340 12204 ?      S<   12:03   0:00 /tmp/.mount_hydra_ui8Huv/hydra-plus --type=zygote
+chris      24996  0.0  0.0 50345912 3760 ?       SNl  12:03   0:00 /tmp/.mount_hydra_ui8Huv/chrome_crashpad_handler --monitor-self-annotation=ptype=crashpad-handler --no-rate-limit --database=/home/chris/.config/hydra-plus/Crashpad --annotation=_productName=hydra-plus --annotation=_version=4.13.7 --annotation=lsb-release=Archcraft --annotation=plat=Linux --annotation=prod=Electron --annotation=ver=41.10.3 --initial-client-fd=89 --shared-client-connection
+chris      25113  1.8  0.5 51389832 188768 ?     S<l  12:03   0:20 /tmp/.mount_hydra_ui8Huv/hydra-plus --type=zygote --no-zygote-sandbox
+chris      25119  0.0  0.2 50742784 92888 ?      Sl   12:03   0:00 /proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --render-node-override=/dev/dri/renderD128 --crashpad-handler-pid=24996 --enable-crash-reporter=6e78dc01-5341-44fc-ae96-c0c29f10bddd,no_channel --user-data-dir=/home/chris/.config/hydra-plus --cors-schemes=local,gradient --fetch-schemes=local,gradient --streaming-schemes=local --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,12641158702443053759,12078516160088267109,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=7,i,7337509464236784940,5985403805327124262,4 --trace-process-track-uuid=3190708989122997041
+chris      25180  2.4  0.9 1460054072 305528 ?   Sl   12:03   0:27 /proc/self/exe --type=renderer --crashpad-handler-pid=24996 --enable-crash-reporter=6e78dc01-5341-44fc-ae96-c0c29f10bddd,no_channel --user-data-dir=/home/chris/.config/hydra-plus --cors-schemes=local,gradient --fetch-schemes=local,gradient --streaming-schemes=local --app-path=/tmp/.mount_hydra_ui8Huv/resources/app.asar --no-sandbox --no-zygote --ozone-platform=wayland --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=4 --time-ticks-at-unix-epoch=-1797687333104155 --launch-time-ticks=5258040213 --shared-files=v8_context_snapshot_data:100 --field-trial-handle=3,i,12641158702443053759,12078516160088267109,262144 --enable-features=PdfUseShowSaveFilePicker --disable-features=DropInputEventsWhilePaintHolding,LocalNetworkAccessChecks,ScreenAIOCREnabled,SpareRendererForSitePerProcess,TraceSiteInstanceGetProcessCreation --variations-seed-version --pseudonymization-salt-handle=7,i,7337509464236784940,5985403805327124262,4 --trace-process-track-uuid=3190708990060038890
+--- logind ---
+[Login]
+--- /etc/systemd/logind.conf.d/99-elite-power-key.conf ---
+# ═══════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · 99-elite-power-key.conf (F34 · 1.0-154) — A TECLA DE
+# ENERGIA É DO COMPOSITOR, NÃO DO LOGIND
+# ═══════════════════════════════════════════════════════════════════════════
+# O default HandlePowerKey=poweroff do systemd-logind desliga a MÁQUINA no
+# primeiro toque da tecla de energia: o keybind XF86PowerOff do rc.xml da
+# casa (o elite-select power — Bloquear · Suspender · Reiniciar · Desligar ·
+# Encerrar Sessão no seletor universal) nunca recebia o toque. O ignore
+# devolve a tecla ao compositor e a sessão decide — quem quer o desligar
+# no toque de sempre edita o drop-in (a dose NUNCA sobrescreve arquivo
+# presente: a gramática absent-only de sempre; o rig vivo recebe a belt
+# pelo elite-post-upgrade e o logind relê com o SIGHUP).
+[Login]
+HandlePowerKey=ignore
+--- /etc/systemd/logind.conf.d/do-not-suspend.conf ---
+[Login]
+HandleSuspendKey=ignore
+HandleHibernateKey=ignore
+HandleLidSwitch=ignore
+
+$ systemctl --user list-units --all --no-pager | grep -iE 'elite|craft|idle|power|lock|portal|pipewire|wireplumber|gamemode'
+  sys-devices-virtual-block-zram0.device                                                                                              loaded    active   plugged   /sys/devices/virtual/block/zram0
+  elite-flatpak-tuner.path                                                                                                            loaded    active   waiting   elite-flatpak-tuner: o despertador da passada de overrides
+  craft-bar-rs.service                                                                                                                loaded    active   running   Elite: a top bar nativa (GTK4 + layer-shell, estado por push)
+  craft-dock-rs.service                                                                                                               loaded    active   running   Elite: a dock nativa (GTK4 + layer-shell, o dock de janelas)
+  elite-daemon.service                                                                                                                loaded    active   running   Elite: o orquestrador da sessão (bus, ouvidores, residentes, wallpaper)
+  elite-flatpak-tuner.service                                                                                                         loaded    inactive dead      elite-flatpak-tuner: a passada de overrides dos Flatpaks
+  gamemoded.service                                                                                                                   loaded    active   running   gamemoded
+● pipewire-media-session.service                                                                                                      not-found inactive dead      pipewire-media-session.service
+  pipewire-pulse.service                                                                                                              loaded    active   running   PipeWire PulseAudio
+  pipewire.service                                                                                                                    loaded    active   running   PipeWire Multimedia Service
+  wireplumber.service                                                                                                                 loaded    active   running   Multimedia Service Session Manager
+  xdg-desktop-portal-gtk.service                                                                                                      loaded    active   running   Portal service (GTK/GNOME implementation)
+  xdg-desktop-portal-wlr.service                                                                                                      loaded    active   running   Portal service (wlroots implementation)
+  xdg-desktop-portal.service                                                                                                          loaded    active   running   Portal service
+  xdg-document-portal.service                                                                                                         loaded    active   running   flatpak document portal service
+  pipewire-pulse.socket                                                                                                               loaded    active   running   PipeWire PulseAudio
+  pipewire.socket                                                                                                                     loaded    active   running   PipeWire Multimedia System Sockets
+● blockdev@dev-nvme0n1p1.target                                                                                                       not-found inactive dead      blockdev@dev-nvme0n1p1.target
+● blockdev@dev-nvme0n1p2.target                                                                                                       not-found inactive dead      blockdev@dev-nvme0n1p2.target
+● blockdev@dev-zram0.target                                                                                                           not-found inactive dead      blockdev@dev-zram0.target
+elite-power -> /usr/local/bin/elite-power
+12:#      boost, DPM/clocks de GPU, split_lock_mitigate) é fotografado em
+32:#   3. KERNEL: o split_lock_mitigate cai a 0 no jogo (os engasgos de
+68:        echo "                    + split_lock_mitigate=0 · VRR ON · renice"
+92:#      sysfs). O verbo `modo` veste o flock exclusivo: quem chega com o
+96:if [ "${1:-}" = "modo" ] && command -v flock >/dev/null 2>&1; then
+98:    # F29 — O STDERR NÃO MORRE MAIS CALADO: o `exec 9>lock 2>/dev/null`
+103:    if command exec 9>"$ESTADO/.modo-em-voo.lock"; then
+104:        if ! flock -n 9; then
+114:#     inteiro (liga_vrr · veste_nice_jogos · pp_mode · restaura_nice)
+171:    # F29 — o split_lock_mitigate (o kernel que fala o nó)
+172:    _sl="$PROC/sys/kernel/split_lock_mitigate"
+173:    [ -w "$_sl" ] && printf '%s|%s\n' "proc/sys/kernel/split_lock_mitigate" "$(cat "$_sl" 2>/dev/null)"
+317:# o adaptive-sync de TODAS as saídas conectadas (best-effort; $1 =
+320:adaptive_sync() {
+330:        echo "elite-power: VRR — nenhuma sessão Wayland viva no chão (o modo segue sem o adaptive-sync — best-effort)" >&2
+342:            wlr-randr --output "$_out" --adaptive-sync "$1" >/dev/null 2>&1; then
+349:liga_vrr() {
+350:    adaptive_sync enabled
+358:# jogo/restore; a persistência do adaptive:enabled do craft-display morria
+360:# O DONO ESCOLHEU — o displays.conf do craft-display é a fonte (o campo
+361:# adaptive de cada saída: enabled liga, o resto desliga — o default de
+366:desliga_vrr() {
+367:    adaptive_sync disabled
+369:    _vrr_conf="$(getent passwd "$SESS_USER" 2>/dev/null | cut -d: -f6)/.config/elite/displays.conf"
+370:    [ -r "$_vrr_conf" ] || { unset _vrr_conf; return 0; }
+371:    while IFS= read -r _vrr_ln; do
+372:        case "$_vrr_ln" in
+373:            *"|adaptive:enabled")
+374:                _vrr_out="${_vrr_ln%%|*}"
+376:                    wlr-randr --output "$_vrr_out" --adaptive-sync enabled >/dev/null 2>&1 \
+377:                    && echo "elite-power: VRR enabled em $_vrr_out (a escolha persistida do dono no craft-display — v167)" >&2
+380:    done <"$_vrr_conf"
+381:    unset _vrr_conf _vrr_ln _vrr_out
+474:# split_lock 0 / Intel min→boost / NVIDIA PowerMizer; TODO o resto é o
+517:        desliga_vrr
+520:        echo "elite-power: restore — o snapshot do jogo devolvido EXATO (quando vivo), o VRR do dono (o displays.conf decide), o pm/PowerMizer da NVIDIA adaptativo e o nice de fábrica (best-effort)"
+540:    desliga_vrr
+654:    _sl="$PROC/sys/kernel/split_lock_mitigate"
+671:    liga_vrr
+673:    desliga_vrr
+690:    echo "elite-power: plano de JOGO vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK · boost $BOOST_OK nó) · GPU AMD $DPM ($GPU_OK card) · pp 3D_FULL_SCREEN ($PP_OK nó) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm+PowerMizer ($NV_OK) · split_lock 0 ($SL_OK) · VRR ON · renice -5/BE0 ($NICE_OK proc) · snapshot em $SNAPSHOT"
+
+$ ls -la "$HOME/.config/elite" "$HOME/.config/craft" /etc/elite 2>&1
+ls: não foi possível acessar '/home/chris/.config/craft': Arquivo ou diretório inexistente
+ls: não foi possível acessar '/etc/elite': Arquivo ou diretório inexistente
+/home/chris/.config/elite:
+total 24
+drwxr-xr-x 1 chris chris 108 19 dez 12:03 .
+drwxr-xr-x 1 chris chris 958 19 dez 12:11 ..
+-rw-r--r-- 1 chris chris 752  5 dez 11:37 bar.css
+-rw-r--r-- 1 chris chris 218 19 dez 12:03 displays.conf
+-rw-r--r-- 1 chris chris 713  5 dez 11:37 dock.css
+-rw-r--r-- 1 chris chris 629 14 dez 00:12 dock-pins
+-rw-r--r-- 1 chris chris 164 17 dez 22:13 idle.conf
+-rw-r--r-- 1 chris chris   9 16 dez 21:11 net-mode
+[rc=2]
+
+
+================================================================
+### 5. LABWC, DISPLAY, VRR, PORTAIS E CLIPBOARD
+================================================================
+
+$ wlr-randr
+DP-2 "AOC 24G42HE 204Q3XA005892 (DP-2)"
+  Make: AOC
+  Model: 24G42HE
+  Serial: 204Q3XA005892
+  Physical size: 530x300 mm
+  Enabled: yes
+  Modes:
+    1920x1080 px, 60.000000 Hz (preferred)
+    1920x1080 px, 200.000000 Hz
+    1920x1080 px, 144.003006 Hz (current)
+    1920x1080 px, 120.000000 Hz
+    1920x1080 px, 119.879997 Hz
+    1920x1080 px, 120.002998 Hz
+    1920x1080 px, 60.000000 Hz
+    1920x1080 px, 59.939999 Hz
+    1920x1080 px, 50.000000 Hz
+    1280x1024 px, 75.025002 Hz
+    1280x1024 px, 60.020000 Hz
+    1280x720 px, 60.000000 Hz
+    1280x720 px, 59.939999 Hz
+    1280x720 px, 50.000000 Hz
+    1024x768 px, 119.926003 Hz
+    1024x768 px, 99.990997 Hz
+    1024x768 px, 75.028999 Hz
+    1024x768 px, 70.069000 Hz
+    1024x768 px, 60.004002 Hz
+    832x624 px, 74.551003 Hz
+    800x600 px, 119.932999 Hz
+    800x600 px, 99.862000 Hz
+    800x600 px, 75.000000 Hz
+    800x600 px, 72.188004 Hz
+    800x600 px, 60.317001 Hz
+    800x600 px, 56.250000 Hz
+    720x576 px, 50.000000 Hz
+    720x576 px, 50.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 59.939999 Hz
+    720x480 px, 59.939999 Hz
+    640x480 px, 119.803001 Hz
+    640x480 px, 99.824997 Hz
+    640x480 px, 75.000000 Hz
+    640x480 px, 72.808998 Hz
+    640x480 px, 66.667000 Hz
+    640x480 px, 60.000000 Hz
+    640x480 px, 59.939999 Hz
+    640x480 px, 59.939999 Hz
+    720x400 px, 70.082001 Hz
+  Position: 0,0
+  Transform: normal
+  Scale: 1.000000
+  Adaptive Sync: enabled
+
+$ env | grep -E '^(XDG_|WAYLAND_|DISPLAY=|XAUTHORITY=|QT_|GDK_|SDL_|ELECTRON_|MOZ_)' | sort
+DISPLAY=:0
+MOZ_ENABLE_WAYLAND=1
+MOZ_GTK_TITLEBAR_DECORATION=system
+QT_QPA_PLATFORMTHEME=qt6ct
+WAYLAND_DISPLAY=wayland-0
+XDG_CURRENT_DESKTOP=labwc:wlroots
+XDG_DATA_DIRS=/home/chris/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+XDG_RUNTIME_DIR=/run/user/1000
+XDG_SESSION_ID=1
+XDG_SESSION_TYPE=wayland
+
+$ ls -la /home/chris/.config/labwc/ /etc/skel/.config/labwc/
+/etc/skel/.config/labwc/:
+total 1196
+drwxr-xr-x 1 root root    768 18 dez 23:45 .
+drwxr-xr-x 1 root root    304 12 dez 19:17 ..
+-rwxr-xr-x 1 root root  21610 17 dez 23:20 autostart
+-rwxr-xr-x 1 root root  11164  3 nov 20:20 autostart.bak-elite-v153-20261217
+-rwxr-xr-x 1 root root  20392 17 dez 21:56 autostart.bak-elite-v153-20261218
+-rw-r--r-- 1 root root   8146 11 dez 23:26 environment
+-rw-r--r-- 1 root root   1729  3 nov 20:20 environment.bak-elite-v153-20261212
+-rw-r--r-- 1 root root   4781  3 nov 20:20 menu.xml
+-rw-r--r-- 1 root root  58787 17 dez 23:20 rc.xml
+-rw-r--r-- 1 root root  20673  3 nov 20:20 rc.xml.bak-elite-v153-20261212
+-rw-r--r-- 1 root root  53971 14 dez 00:51 rc.xml.bak-elite-v153-20261214
+-rw-r--r-- 1 root root  53959 14 dez 22:26 rc.xml.bak-elite-v153-20261215
+-rw-r--r-- 1 root root  58143 15 dez 20:30 rc.xml.bak-elite-v153-20261216
+-rw-r--r-- 1 root root  59026 16 dez 23:05 rc.xml.bak-elite-v153-20261217
+-rw-r--r-- 1 root root  58722 17 dez 21:56 rc.xml.bak-elite-v153-20261218
+-rw-r--r-- 1 root root   8143 11 dez 23:26 themerc-override
+-rw-r--r-- 1 root root   6343  3 nov 20:20 themerc-override.bak-elite-v153-20261212
+-rw-r--r-- 1 root root 743134  3 nov 20:20 wallpaper.png
+
+/home/chris/.config/labwc/:
+total 892
+drwxr-xr-x 1 chris chris    178 19 dez 10:33 .
+drwxr-xr-x 1 chris chris    958 19 dez 12:11 ..
+-rwxr-xr-x 1 chris chris  20392 17 dez 21:56 autostart
+-rw-r--r-- 1 chris chris   1776 12 dez 19:17 environment
+-rw-r--r-- 1 chris chris   9929 16 dez 17:05 menu.xml
+-rw-r--r-- 1 chris chris  58787 17 dez 23:20 rc.xml
+-rw-r--r-- 1 chris chris  58722 18 dez 23:45 rc.xml.bak-20261219-103314
+-rw-r--r-- 1 chris chris   8143  5 dez 11:37 themerc-override
+-rw-r--r-- 1 chris chris 743134  3 nov 20:20 wallpaper.png
+--- ~/.config/labwc/autostart ---
+#!/bin/sh
+# Archcraft ELITE · labwc autostart v5 (F22 · 1.0-142 — A SESSÃO SOB
+# O USERD: as superfícies e o orquestrador nascem de UNITS --user e a
+# atualização NUNCA mais derruba a interface) — executado no início da
+# sessão LABWC — termine comandos com & para não bloquear.
+#
+# A ARQUITETURA (2.0 → E190 → F22): o AUTOSTART é o berço do FRAME 0 da
+# sessão — o AMBIENTE, os alicerces que NÃO podem depender do
+# supervisor (wallpaper, agente polkit, keyring, clipboard) e UM SÓ
+# lançador de orquestração: as units --user da casa (o bloco marcado
+# BEGIN/END — o ÚNICO lançador, auditado pelo elite-heal-sessao).
+# TODO o resto — top bar, dock, notificações (swaync), OSD,
+# vigília/trava, motor de jogo, watch de displays e O AUTOMOUNT
+# — é evento do daemon (E190 T4) ou unit irmã (F22). NENHUM swaync
+# nasce aqui (o daemon é o ÚNICO dono da central — a lei 1.0-107
+# segue) e NENHUM udiskie/blueman-applet volta NUNCA (E190 T4).
+#
+# v2 (1.0-102): a reescrita limpa da era `elite-daemon session`.
+# v3 (1.0-108): os alicerces voltam ao frame 0. v4 (E190): o
+# udiskie sai — o automount é evento do daemon. v5 (F22 · 1.0-142):
+# o lançador solto `elite-daemon session &` MORRE (a evidência do
+# dump 1.0-137→141: processos soltos PIDs 1051/1114/1115 mortos pela
+# transação do pacman, sem volta sem reboot) — o trio
+# elite-daemon/craft-bar-rs/craft-dock-rs veste UNITS do systemd
+# --user (Restart=always, RestartSec=0.5) e o hook da dose
+# (elite-session-restart.hook → elite-post-upgrade sessao) relança
+# AS UNITS na sessão viva: a barra e a dock renascem no meio segundo
+# com os bytes NOVOS, o labwc (e as janelas do dono) NUNCA caem.
+
+# ── 0. O AMBIENTE WAYLAND NO DBUS/USERD ANTES DE TUDO (1.0-107/108 → F22)──
+#     A cura do COLD BOOT VAZIO: os processos D-Bus-ativados e as units
+#     --user do systemd só ENXERGAM o WAYLAND_DISPLAY quando ele mora no
+#     activation environment — a exportação corre ANTES de swaybg/daemon/
+#     qualquer cliente de display (a linha da receita oficial do labwc;
+#     idempotente por natureza, falha calada em sessão sem dbus).
+#     1.0-108: XDG_CURRENT_DESKTOP=labwc:wlroots (a grafia da diretriz —
+#     o xdg-desktop-portal-wlr e o fuzzel casam as DUAS palavras).
+#     F22 (1.0-142) — O CONJUNTO COMPLETO da diretriz: DISPLAY,
+#     XCURSOR_THEME e XCURSOR_SIZE entram no MESMO gesto (as units --user
+#     herdam o gerenciador do userd: sem a exportação, a barra nasceria
+#     com o ponteiro errado e o XWayland morto) e o XDG_SESSION_ID vai
+#     junto (o julgamento de órfãos do daemon lê a identidade da sessão).
+#     v161 (1.0-161) — O XDG_SESSION_TYPE=wayland entra NO MESMO gesto
+#     (a evidência do dump-profundo-v160: os Flatpaks nasciam sem a
+#     identidade da sessão no activation environment — o portal herda
+#     o ambiente do userd e o tipo de sessão é a primeira pergunta que
+#     o runtime faz; ANTES DOS PORTAIS de sempre: esta exportação corre
+#     no frame 0, antes de qualquer cliente — os portais XDG só sobem
+#     DEPOIS, ativados pelo D-Bus, já com o mundo vestido).
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd \
+        WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots \
+        XDG_SESSION_TYPE=wayland \
+        DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID \
+        >/dev/null 2>&1 || true
+fi
+
+# ── 0b. F9 (1.0-128) — O PAR NVIDIA SÓ ONDE O DRIVER VIVE (a diretriz da
+#      frente 9: AMD e Intel seguem 100% PUROS — os exports da ponte
+#      proprietária (GBM_BACKEND, __GLX_VENDOR_LIBRARY_NAME e o cursor
+#      software do wlroots) só nascem quando o módulo nvidia_drm está
+#      CARREGADO no chão desta máquina; o daemon, a barra e a dock herdam
+#      a ponte certa — nenhum rig AMD/Intel carrega a variável de outro
+#      mundo)
+if [ -d /sys/module/nvidia_drm ]; then
+    GBM_BACKEND=nvidia-drm
+    __GLX_VENDOR_LIBRARY_NAME=nvidia
+    WLR_NO_HARDWARE_CURSORS=1
+    export GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME WLR_NO_HARDWARE_CURSORS
+fi
+
+# ── 1. OS ÓRFÃOS DA SESSÃO ANTERIOR MORREM NO FRAME 0 ────────────────────
+#     ${XDG_RUNTIME_DIR:-/run/user/$UID}/elite/ é tmpfs da SESSÃO, mas o
+#     relogin rápido e o crash deixam fósseis que MENTEM à sessão nova
+#     (sockets mortos, stamps, locks). No frame 0 do labwc não há outra
+#     sessão viva — tudo que está aqui é órfão e sai (o diretório fica:
+#     é a morada da sessão que nasce agora; o elite-daemon session
+#     re-varre no arranque dele — a segunda porta do cinto).
+_elite_run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/elite"
+if [ -d "$_elite_run" ]; then
+    find "$_elite_run" -mindepth 1 -maxdepth 1 \( -type s -o -type f \) -delete 2>/dev/null
+fi
+unset _elite_run
+
+# ── 2. OS PAPÉIS NASCEM PODADOS ────────────────────────────────────────────
+#     ~/.cache/elite/*.log crescia sem freio entre doses (o bars.log do
+#     rig passou de 980 KB em poucos dias). No frame 0 cada papel fica
+#     com os ÚLTIMOS 256 KiB — passada síncrona de milissegundos, antes
+#     de qualquer daemon escrever linha nova.
+_elite_logs="${XDG_CACHE_HOME:-$HOME/.cache}/elite"
+if [ -d "$_elite_logs" ]; then
+    for _l in "$_elite_logs"/*.log; do
+        [ -f "$_l" ] || continue
+        if [ "$(wc -c <"$_l" 2>/dev/null || echo 0)" -gt 262144 ]; then
+            tail -c 131072 "$_l" > "$_l.poda" 2>/dev/null && mv -f "$_l.poda" "$_l" 2>/dev/null
+        fi
+    done
+fi
+unset _elite_logs _l
+
+# ── 3. O ARRANJO DO MONITOR NASCE APLICADO ────────────────────────────────
+#     O modo do display é propriedade do compositor em RAM — nada na
+#     casa gravava a escolha e os 200 Hz escolhidos somiam a cada boot.
+#     O apply-boot é SÍNCRONO na PRIMEIRA linha da sessão: a resolução
+#     e o refresh nascem ANTES das barras (nada de dock a 60 Hz trocando
+#     depois). O cinto do boot frio (amdgpu acorda depois do frame 0) é
+#     o elite-daemon session, que re-aplica com retry após o socket
+#     registrar; o watch de displays é vaga supervisionada dele.
+if command -v craft-display >/dev/null 2>&1; then
+    craft-display apply-boot >/dev/null 2>&1
+fi
+
+# ── 4. O WALLPAPER DO FRAME 0 (1.0-108 — o alicoe que não espera motor) ───
+#     O relato do rig 1.0-107.3: o daemon doente levava o wallpaper
+#     junto — a tela nascia PRETA quando o motor tossia. O swaybg é
+#     alicoe de frame 0: nasce AQUI, na hora; a vaga "wallpaper" do
+#     daemon ADOTA esta instância pelo gate de comm (nunca duplica) e
+#     é a rede de respawn se ela cair (o desenho E138/E150 de sempre).
+if command -v swaybg >/dev/null 2>&1; then
+    if [ -f "$HOME/.config/labwc/wallpaper.png" ]; then
+        swaybg -m fill -i "$HOME/.config/labwc/wallpaper.png" >/dev/null 2>&1 &
+    elif [ -f "$HOME/.config/labwc/wallpaper.jpg" ]; then
+        swaybg -m fill -i "$HOME/.config/labwc/wallpaper.jpg" >/dev/null 2>&1 &
+    else
+        swaybg -m fill -c '#000000' >/dev/null 2>&1 &
+    fi
+fi
+
+# ── 5. O AGENTE POLKIT DO FRAME 0 (guard pgrep — UM só na sessão) ─────────
+#     O agente da casa é o lxqt-policykit (Qt6, WM-agnóstico — 1.0-107);
+#     o guard pgrep nunca soma o segundo (o supressor XDG do skel
+#     amordaça o /etc/xdg/autostart do pacote — E151/1.0-108: o agente
+#     agora nasce no frame 0 do labwc, não na fila do supervisor; o
+#     rc.xml, o craft-update e o pkexec da dose dependem dele no
+#     PRIMEIRO clique — sem motor no meio).
+#     F4/A-3 (1.0-123) — O COMM TRUNCADO DE VERDADE (a perícia do
+#     dump-122: o kernel corta o comm em 15 chars — o do agente é
+#     'lxqt-policykit-' e o pgrep -x do nome INTEIRO nunca casa com
+#     NADA: o guard de era 'via' zero agentes sempre, o agente nascia
+#     em TODO arranque e os órfãos de sessão passada sobreviviam ao
+#     reinício do compositor — o pkexec morria rc=127 sem agente
+#     alcançável). O nome truncado casa com o comm real do /proc; o
+#     elite-daemon session veste o CINTO logo depois (ceifa do órfão
+#     de sessão morta + nascimento de UM quando nenhum fica de pé).
+# F5 (1.0-124) — A PELE MOCHA DO AGENTE: o diálogo de senha veste o QSS
+# da casa (o Qt aceita ARQUIVO no -style — sem engine nova, sem pacote:
+# a paleta Catppuccin Mocha com o botão mauve de texto escuro legível;
+# o arquivo ausente é a queda honesta do default — nunca trava o agente)
+if command -v lxqt-policykit-agent >/dev/null 2>&1 \
+    && ! pgrep -x lxqt-policykit- >/dev/null 2>&1; then
+    if [ -r /usr/local/share/elite/polkit/elite-mocha.qss ]; then
+        lxqt-policykit-agent -style /usr/local/share/elite/polkit/elite-mocha.qss >/dev/null 2>&1 &
+    else
+        lxqt-policykit-agent >/dev/null 2>&1 &
+    fi
+fi
+
+# ── 6. O AUTOMOUNT É EVENTO DO DAEMON (E190 T4 — o udiskie APOSENTOU) ────
+#     O pen drive monta sozinho NO EVENTO: o ouvidor UDisks2 do
+#     elite-daemon (discos.rs) escuta o ObjectManager do system bus e
+#     monta cada bloco removível com Filesystem pela via PRÓPRIA do
+#     D-Bus (Filesystem.Mount) com a notificação na cara — zero
+#     residente Python, zero bandeja. O udiskie NUNCA volta ao
+#     autostart (o elite-post-upgrade ceifa a linha dos rigs vivos).
+
+# ── 7. KEYRING CACHYOS ──────────────────────────────────────────────────────
+#     Self-healing de runtime (init → populate → refresh) em background,
+#     idempotente, sudo -n (nunca pede senha no escuro).
+if [ -x /usr/local/bin/craft-fix-keys ]; then
+    /usr/local/bin/craft-fix-keys &
+fi
+
+# ── 7b. F16 (1.0-135) — O SECRET SERVICE DA SESSÃO (org.freedesktop.secrets)
+#     O gnome-keyring fornece o cofre que launchers nativos e Flatpaks
+#     (Steam/Heroic/Epic) usam para persistir tokens OAuth. Nasce SEM
+#     prompt no frame 0 (--start --components=secrets — só o serviço de
+#     segredos, zero GUI); o keyring de LOGIN destrava com a senha do
+#     login pelas linhas pam_gnome_keyring que o elite-post-upgrade/
+#     customize vestem no sddm — o dono nunca enfrenta um prompt de
+#     cofre no meio da sessão. O eval veste as variáveis de controle no
+#     ambiente da sessão (a mesma receita do Arch Wiki).
+if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
+fi
+
+# ── 8. v156 (1.0-156) — O CLIPHIST MORREU COM O W-v (a ordem do dono no ───
+#     fechamento: qualquer resquício do clipboard-historiador sai do
+#     autostart — o watcher de área de transferência de era (o par
+#     wl-paste/cliphist da receita labwc), a poda
+#     do DB e o timer diário do user manager (cliphist-prune.*, lá no
+#     skel do systemd) no mesmo fôlego. O wl-clipboard SEGUE na casa:
+#     o wl-copy é o carriage do craft-shot e do relógio da barra (a
+#     cópia de tela e a hora no clipboard NUNCA dependeram do
+#     historiador).
+
+# ── 9. O TRIO DA SESSÃO NASCE DO USERD (F22 — o lançador único) ──────────
+#     A evidência do dump 1.0-137→141: o trio solto (elite-daemon 1051,
+#     craft-bar-rs 1114, craft-dock-rs 1115) morria na transação do
+#     pacman sem rede — a atualização derrubava a interface do dono e
+#     o reboot era a única volta. AGORA: as units --user da casa são
+#     OS donos dos processos (Restart=always, RestartSec=0.5, e o
+#     respawn de eras do daemon como SEGUNDA rede atrás).
+#     A ORDEM É A PROVA DA NÃO-DUPLICAÇÃO: bar+dock sobem PRIMEIRO (a
+#     chamada espera o exec — o comm já vive no /proc), o daemon
+#     DEPOIS: o gate de adoção E138 dele vê o comm VIVO e ADOTA as
+#     vagas (nunca spawna a segunda barra — a lei E30 de sempre); uma
+#     chamada ÚNICA com o After= do daemon deixaria a corrida do
+#     primeiro julgamento solta — as DUAS chamadas amarram a ordem.
+#     O guard do WAYLAND_DISPLAY veste ANTES (barra sem display nasce
+#     muda) e a queda honesta (sem userd/sem systemctl) é SILENCIO no
+#     papel do bars.log — a sessão sem userd é o mundo headless.
+BARLOG="${XDG_CACHE_HOME:-$HOME/.cache}/elite/bars.log"
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    mkdir -p "${BARLOG%/*}" 2>/dev/null
+    printf '[%s] AUTOSTART: sem WAYLAND_DISPLAY no frame 0 — o trio userd NÃO sobe (guard F22)\n' "$(date '+%F %T')" >>"$BARLOG" 2>/dev/null
+else
+    # BEGIN ELITE-DAEMON-SESSION (bloco gerenciado pela casa — E146/F22:
+    # exatamente UM lançador; o elite-heal-sessao audita e renova)
+    if command -v systemctl >/dev/null 2>&1 \
+        && systemctl --user is-system-running >/dev/null 2>&1; then
+        # A ORDEM É A PROVA DA NÃO-DUPLICAÇÃO: bar+dock sobem PRIMEIRO
+        # (a chamada espera o exec — o comm já vive no /proc), o daemon
+        # DEPOIS: o gate de adoção E138 dele vê o comm VIVO e ADOTA as
+        # vagas (nunca spawna a segunda barra — a lei E30 de sempre);
+        # uma chamada ÚNICA com o After= do daemon deixaria a corrida
+        # do primeiro julgamento solta — as DUAS chamadas amarram a ordem
+        systemctl --user start craft-bar-rs.service craft-dock-rs.service
+        systemctl --user start elite-daemon.service
+    else
+        # a queda honesta (mundo sem userd vivo): o orquestrador SOLTO
+        # de sempre — a sessão sobe, a dose veste no próximo login
+        elite-daemon session &
+    fi
+    # END ELITE-DAEMON-SESSION
+fi
+unset BARLOG
+
+# ── 10. TEMA ESCURO UNIVERSAL ─────────────────────────────────────────────
+#     A libadwaita lê o color-scheme do dconf; o gsettings crava o
+#     escuro na sessão inteira (libadwaita + portal + Qt6 + GTK3-dconf)
+#     e o gtk-theme é o espelho do settings.ini (Adwaita-dark — o escuro
+#     NATIVO dos apps de terceiro, a diretriz F24: a casca Elite veste
+#     a família do rice). Idempotente por natureza, roda a cada login.
+#     1.0-121 F2 (C-3) — O §10 COMPLETO: o icon-theme 'Papirus-Dark'
+#     (F13: o mesmo Papirus-Dark dos settings.ini GTK3/GTK4 e do qt6ct
+#     — coesão visual total) e o cursor-theme Bibata (o MESMO ponteiro
+#     dos settings.ini da casa e do greeter — 99-elite.conf) entram no
+#     mesmo gesto. O elite-heal-sessao renova o autostart FÓSSIL que
+#     não tem este bloco; o elite-tune 8d grava o color-scheme NO dconf
+#     quando o bus do usuário logado está vivo.
+#     F13 — A GRAVAÇÃO SÓ QUANDO DIVERGE: cada chave lê o valor vivo do
+#     dconf (um get barato) e o set assíncrono só nasce quando difere —
+#     um dconf write a cada login deixa de existir (o valor certo é
+#     intocado, o dconf não é tocado quatro vezes por sessão).
+if command -v gsettings >/dev/null 2>&1; then
+    _gs() { # _gs <schema:key> <valor-bruto> — grava SÓ quando diverge (o
+            # get barato evita o write de dconf a cada login; o valor veste
+            # as aspas GVariant aqui dentro, o chamador manda o nick cru)
+        _gv="$(gsettings get "$1" 2>/dev/null || true)"
+        [ "$_gv" = "'$2'" ] || gsettings set "$1" "'$2'" >/dev/null 2>&1 &
+    }
+    _gs org.gnome.desktop.interface color-scheme prefer-dark
+    _gs org.gnome.desktop.interface gtk-theme Adwaita-dark
+    _gs org.gnome.desktop.interface icon-theme Papirus-Dark
+    _gs org.gnome.desktop.interface cursor-theme Bibata
+    unset -f _gs
+    unset _gv
+fi
+
+# ── 10b. v153 (F33) — O PLUGIN X11 DO BLUEMAN NÃO ACORDA MAIS ─────────────
+#      (o journal do boot Wayland fotografou o aviso de era em toda
+#      sessão: 'GameControllerWakelock: Only X11 platform is supported' —
+#      o plugin do blueman é exclusivo do X11 e a lista de plugins DEFAULT
+#      carrega ele no labwc; o rig com o blueman-applet de era (ou o
+#      manager sob demanda do W-S-b) paga o aviso em TODO arranque). A
+#      casa desarma o plugin na FONTE: o plugin-list do
+#      org.blueman.general perde o GameControllerWakelock QUANDO ele
+#      mora na lista — idempotente por natureza (a lista sem o plugin é
+#      a lei; o gsettings do dono sem o schema/bluez segue no-op honesto).
+#      A dose (elite-post-upgrade) veste o MESMO gesto nos homes vivos.
+if command -v gsettings >/dev/null 2>&1 \
+   && gsettings list-schemas 2>/dev/null | grep -q '^org\.blueman\.general$'; then
+    _bl="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+    case "$_bl" in
+        *GameControllerWakelock*)
+            _bl_novo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+                                                  -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+                                                  -e "s/'GameControllerWakelock'//")"
+            gsettings set org.blueman.general plugin-list "$_bl_novo" >/dev/null 2>&1 || true
+            ;;
+        *) : ;;
+    esac
+    unset _bl _bl_novo
+fi
+# END F33-BLOCO-10b
+
+# ── 11. A EXPORT DE FLATPAK DO USUÁRIO (F29 T4 → F31 → v153/F33 — O TIL ──
+#      LITERAL MORRE NO PRÓPRIO ARANQUE) a regra da v153: NENHUM arquivo
+#      environment(5) carrega `~` — o caminho de usuário é MATERIALIZADO
+#      ABSOLUTO no primeiro login que encontrar o galpão de flatpak --user.
+#      O skel nasce com a linha BASE (galpões de sistema, absolutos); ESTE
+#      bloco veste o retrato VIVO: o sh expande o $HOME de quem logou e
+#      REESCREVE a linha XDG_DATA_DIRS do environment DA CASA (marcador
+#      no cabeçalho) com o caminho absoluto na FRENTE (o app --user vence
+#      o --system) — o próximo arranque (e TODO filho do labwc: Launchpad,
+#      menus, keybinds) já lê o caminho EXPANDIDO sem depender do parser
+#      do labwc. A export NA SESSÃO segue como CINTO para o arranque
+#      corrente: o dbus-update-activation-environment veste a chave NO
+#      BUS da sessão (os apps dbus-ativados — portais, gatilhos de
+#      .desktop — nascem com os galpões de ícone na mesa). Idempotente
+#      por três portas: a linha já EXPANDIDA não casa de novo, a linha
+#      com `~` de era é reescrita no MESMO gesto e o arquivo do dono
+#      sem marcador da casa é INTOCÍVEL de lei.
+if [ -d "$HOME/.local/share/flatpak/exports/share" ]; then
+    case ":${XDG_DATA_DIRS:-}:" in
+        *":$HOME/.local/share/flatpak/exports/share:"*) : ;;
+        *) export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+           if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+               dbus-update-activation-environment --systemd XDG_DATA_DIRS >/dev/null 2>&1 || true
+           fi ;;
+    esac
+    # o environment(5) da casa veste o caminho ABSOLUTO (a materialização
+    # da v153: o skel não conhece o $HOME de quem nasce — o login escreve;
+    # o `~` de era da F31 e a linha BASE do skel novo materializam NO
+    # MESMO gesto — quem já veste o caminho não é tocado)
+    _envd="$HOME/.config/labwc/environment"
+    if [ -f "$_envd" ] && grep -q 'ambiente da sessão labwc' "$_envd" 2>/dev/null; then
+        case "$(sed -n 's/^XDG_DATA_DIRS=//p' "$_envd" 2>/dev/null | tail -1)" in
+            "$HOME/.local/share/flatpak/exports/share":*) : ;;   # já materializado
+            *)
+                _envtmp="$(mktemp "${_envd%/*}/.elite-env.XXXXXX" 2>/dev/null || true)"
+                if [ -n "$_envtmp" ]; then
+                    sed "s|^XDG_DATA_DIRS=.*|XDG_DATA_DIRS=$HOME/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share|" \
+                        "$_envd" >"$_envtmp" 2>/dev/null \
+                        && grep -q "^XDG_DATA_DIRS=$HOME/.local/share/flatpak/exports/share:" "$_envtmp" 2>/dev/null \
+                        && mv -f "$_envtmp" "$_envd" 2>/dev/null \
+                        || rm -f "$_envtmp" 2>/dev/null || true
+                fi
+                unset _envtmp
+                ;;
+        esac
+    fi
+    unset _envd
+fi
+# END F29-BLOCO-11
+--- ~/.config/labwc/environment ---
+# Archcraft ELITE · ambiente da sessão labwc (v2.3.5)
+# ─────────────────────────────────────────────────────────────────────────
+# v2.3.5 — ÍCONES DE FLATPAK (relato do dono: "instalei o Sober e ficou
+# sem ícone"): os .desktop e ícones de flatpaks de sistema vivem em
+# /var/lib/flatpak/exports/share — que NÃO está no XDG_DATA_DIRS padrão
+# da sessão labwc (nem o perfil.d do flatpak roda fora de login-shell).
+# Sem isso, o Launchpad e o fuzzel acham o app mas caem no ícone genérico.
+#
+# Valor LITERAL (sem expansão — a semântica do environment(5) não depende
+# de shell): /usr/local/share na frente (precedência dos overrides Elite)
+# + a export de flatpak do sistema. Flatpak só-do-usuário
+# (~/.local/share/flatpak) é caso raro e documentado: roda
+# `export XDG_DATA_DIRS="$XDG_DATA_DIRS:$HOME/.local/share/flatpak/exports/share"`
+# no shell antes de abrir o Launchpad, ou instale com --system.
+XDG_DATA_DIRS=/home/chris/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share
+
+# E36 (audit de arquitetura, sessão Q7 — o FIM DOS TRÊS SOTAQUES DO PONTEIRO):
+# Bibata nos apps GTK (settings.ini), Qogirr no greeter e tema DEFAULT no
+# compositor/foot/Qt — três personalidades num só boot. O Bibata já é o tema
+# da ISO (archcraft-cursor-bibata) e dos GTK: agora É o tema da SESSÃO inteira
+# (o XCURSOR_* cobre os clientes; o themerc-override crava o cursor.theme
+# para o próprio compositor). O greeter Qogirr é a face pública do SDDM —
+# decisão consciente de manter (o rice do greeter é outro domínio).
+XCURSOR_THEME=Bibata
+XCURSOR_SIZE=24
+--- ~/.config/labwc/rc.xml (trechos relevantes) ---
+3:  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v2.1) · E123 (entregue por craft-rice)
+15:    e a TECLA XF86TouchpadToggle (o elite-touchpad segura o grab do
+20:    honesta — a MESMA fonte do elite-daemon e da barra) e XF86WLAN (o
+21:    rádio pelo elite-daemon radio — o mesmo Powered do iwd do direito
+23:  v2.1 (v156 · 1.0-156): O W-v MORRE COM O CLIPHIST (a ordem do dono no
+25:  do rc.xml e do autostart — o W-v de era (elite-select clipboard da
+27:  com o elite-select power de sempre). A EXECUÇÃO DIRETA é a lei dos
+32:  veste o elite-select power (Bloquear · Suspender · Reiniciar · Desligar ·
+33:  Encerrar Sessão). O W-a/Alt+F1 segue na gaveta nativa de apps.
+48:  (craft-audit/craft-dump: acento_move_invalido — o labwc aceita e
+53:  coordenadas). O "MoveToCenter" da F27 era LEGENDA: o journal da
+54:  1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — as 8 regras
+59:  Base: archcraft-openbox/files/rc.xml · Aditya Shakya (adi1090x)
+60:        https://github.com/archcraft-os/archcraft-openbox
+64:  Adotado do criador (archcraft-openbox rc.xml):
+66:    · W-space → root-menu · C-A-space → launcher (no lugar do app-menu dele
+68:    · W-Return → terminal (foot no lugar de alacritty; o alias C-A-t de
+70:    · W-w → navegador (firefox em 1º, de repo oficial, E199 F1; o alias
+71:      W-b de criador saiu na F16.2)
+72:    · F16.2 — W-e → gerenciador de arquivos (Thunar, o FM padrão
+75:    · W-q e A-F4 → fechar (F16.2: o alias W-c de criador saiu) ·
+76:      W-i → minimizar (o alias A-F5 saiu)
+77:    · F16.2 — W-Up e W-m → ToggleMaximize · W-f e F11 →
+82:    · W-←/→/↓ → snap em metades (mesma semântica do snap
+83:      MoveResizeTo dele; F16.2: o W-Up subiu para ToggleMaximize — o
+85:    · W-n → rede (elite-abre-rede: iwgtk quando presente, iwctl no foot
+86:      de queda — E195 T2) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
+87:    · W-Escape → menu de sessão (2.0: o menu elite-sessao NATIVO do
+88:      labwc; os aliases W-x/C-A-Delete de criador saíram na F16.2)
+93:    · W-a → gaveta de aplicativos (craft-apps/nwg-drawer — F16.2: herda o
+94:      posto do W-d de era) · W-S-d → toggle da dock — a nota antiga
+97:    · 4 desktops, não 5 (W-1..4 cabe na fileira sem olhar; popupTime 800 p/
+100:      F16.2) e W-p/W-S-p (v2.10.5: keysym minúsculo — o keysym 'P'
+117:      os 15 aliases duplicados saem (W-d, C-A-t, W-b, W-c, A-F5, A-F10,
+118:      A-F11, A-Return, W-Menu, C-S-R, W-x, C-A-Delete, W-Print, W-S-s,
+119:      C-A-f) — cada verbo tem a sua porta canônica: W-a gaveta, W-Return
+120:      terminal, W-e arquivos, C-A-e editor, C-A-m mixer, W-f/F11
+121:      fullscreen, W-Up/W-m maximize, W-q/A-F4 fechar, W-Escape sessão,
+122:      W-l lock, Print/S-Print captura (W-p/W-S-p seguem p/ o 75% sem
+123:      Print de E136); a rede de fósseis do craft-rice ganha o pré-F16.2
+128:      <regions> (arraste com modificador segurado + ciclo W-Left/W-Right);
+129:      W-Setas viram ToggleSnapToEdge (divide/desencaixa na mesma tecla);
+130:      W-S-Setas move a janela entre workspaces (o volume/faixa migra
+164:         no idle e nos menus escuros (a troca de taxa muda o comportamento
+186:       Center → MoveToCenter → MoveTo x=center) escreviam POR CIMA o
+199:         v1.6 — /usr/share/themes/Archcraft-Elite/labwc/ carrega os botões
+205:    <name>Archcraft-Elite</name>
+215:         archcraft-fonts 2.0 — 'JetBrains Mono' com espaço é a família
+269:       O arrasto de 10px da barra (ARRASTO_PX do craft-bar-rs) não morde:
+282:       clients" — a top bar (28px, zona exclusiva da craft-bar-rs) e
+283:       a dock (zona exclusiva da craft-dock-rs) JAMAIS ficam por
+326:         teclado ganha o ciclo W-Setas abaixo. -->
+362:    <!-- v2.10.6 — DETERMINISMO DO W-Tab (achado Q27 da Rodada 2): o
+363:         <default/> do labwc pode trazer W-Tab → a LISTA de janelas que a
+368:    <keybind key="W-Tab">
+373:    <!-- Terminal: W-Return (criador) → foot (F16.2: o alias C-A-t de era
+374:         saiu — um destino, um atalho; o W-Return é a porta única) -->
+375:    <keybind key="W-Return">
+378:    <!-- Launcher: W-a → gaveta de aplicativos (craft-apps — 1.0-94: a
+379:         gaveta com MEMÓRIA; W-a de novo FECHA, o ESC segue valendo
+382:         porta de primeira classe. F16.2: o W-a herda o posto do W-d/Super_L
+388:         portal — o pedido de tela veste o craft-portal-chooser); a
+389:         gaveta do W-a é a porta ÚNICA de aplicativos de fábrica) -->
+390:    <keybind key="W-a">
+391:      <action name="Execute" command="craft-apps" />
+399:      <action name="Execute" command="craft-apps" />
+401:    <!-- v2.0/v2.3.4 → F26 — dock NATIVA (craft-dock-rs, o binário Rust
+402:         supervisionado pelo elite-daemon): SEMPRE VISÍVEL (layer
+404:         rig); W-S-d alterna manualmente (SIGUSR1 — o pkill -x do wrapper
+409:    <keybind key="W-S-d">
+410:      <action name="Execute" command="craft-dock toggle" />
+415:         fábrica — a gaveta do W-a é o caminho da casa; quem quiser um
+417:    <!-- Navegador: W-w → firefox de repo oficial em 1º (E199 F1: o
+418:         brave-origin aposentou; F16.2: o alias W-b de era saiu — um
+421:    <keybind key="W-w">
+425:         conflito com os verbos de janela): W-e → gerenciador de
+427:         o nano FICA no terminal: EDITOR/git). O par de era W-e=editor
+429:         gerenciador — agora W-e abre a PASTA (o gesto mais frequente)
+431:    <keybind key="W-e">
+438:         (a ordem do dono dos jogos Proton/XWayland: o W-f e o F11 (a
+441:         o ignoreConfigureRequest=yes das windowRules de steam_app_*/
+445:         aliases A-Return/A-F11 de era saem — W-f e F11 são as duas
+447:    <keybind key="W-f">
+453:    <!-- Rede (W-n · E195 T2: o NetworkManager saiu inteiro da casa; a
+454:         porta é a MESMA do clique da barra — o elite-abre-rede decide:
+457:    <keybind key="W-n">
+458:      <action name="Execute" command="elite-abre-rede" />
+460:    <!-- Bluetooth (W-S-b · E140: o gerenciador gráfico DE VERDADE da
+462:         dedicado da craft-bar-rs abre; a casa não reimplementa o
+464:    <keybind key="W-S-b">
+467:    <!-- F7 (1.0-126) — O MONITOR DE RECURSOS NO W-s (a diretriz da frente
+471:    <keybind key="W-s">
+475:         1.0-88: o craft-audio aposentou com o waybar — o mute
+476:         instantâneo mora no BOTÃO de áudio da craft-bar-rs e o mixer
+478:         barra abre. F16.2: o C-A-m herda o posto do W-a de era — o
+484:    <!-- craft-hello: visão rápida do sistema (E73 — a saudação vive no
+488:    <keybind key="W-S-h">
+489:      <action name="Execute" command="foot -e sh -c 'craft-hello; export ELITE_NO_HELLO=1; exec zsh'" />
+493:         XF86PowerOff abre o elite-select power (Bloquear · Suspender ·
+495:         sem logind-power-key disputando a tecla: a regra 99-elite do
+496:         logind veste ignore). v156: o W-v do clipboard MORREU com o
+499:         do elite-select no mesmo fôlego) e A EXECUÇÃO DIRETA é a lei
+503:      <action name="Execute" command="elite-select power" />
+510:         podia perder. Em minúsculas, W-p = região, W-S-p = tela
+513:         em PRIMEIRA classe e os aliases W-Print/W-S-s de era saem (três
+515:         o W-p/W-S-p SEGUEM para o AULA F75 Max (75%) que NÃO tem
+518:      <action name="Execute" command="craft-shot area" />
+521:      <action name="Execute" command="craft-shot full" />
+524:         W-p de era era o print de região do teclado 75% — a E136
+525:         migra o COMBO de print para o W-S-p (a região, o gesto mais
+528:         segunda/somente principal) no craft-pick, com o hotplug do
+532:    <keybind key="W-p">
+533:      <action name="Execute" command="craft-display-switch menu" />
+535:    <keybind key="W-S-p">
+536:      <action name="Execute" command="craft-shot area" />
+544:         de volume vestem o elite-select vol — o wpctl mora DENTRO do
+545:         verbo e o craft-osd narra o nome da saída junto ao percentual;
+547:           · W-bracketleft/right → workspace anterior/próximo;
+548:           · W-S-space → play/pause; W-S-m → mudo.
+554:    <keybind key="W-bracketleft">
+557:    <keybind key="W-bracketright">
+561:      <action name="Execute" command="elite-select vol raise" />
+564:      <action name="Execute" command="elite-select vol lower" />
+572:    <keybind key="W-S-m">
+573:      <action name="Execute" command="elite-select vol mute" />
+575:    <keybind key="W-S-space">
+586:    <!-- Fechar: W-q e A-F4 (F16.2: o alias W-c de era saiu — um verbo,
+587:         duas portas canônicas, sem terceira voz; o W-c segue LIVRE para
+592:    <keybind key="W-q">
+595:    <!-- Minimizar: W-i (F16.2: o alias A-F5 de era saiu — a Fn-row não
+597:    <keybind key="W-i">
+600:    <!-- Maximizar: W-Up e W-m (F16.2 — o par de UM modificador de
+601:         sempre: o W-Up de era era ToggleSnapToEdge 'up' — o maximize
+604:         O alias A-F10 de era saiu junto) · Fullscreen: W-f/F11 acima -->
+605:    <keybind key="W-Up">
+608:    <keybind key="W-m">
+611:    <keybind key="W-S-f">
+614:    <!-- Snap COSMIC — BLOCO 3 (W-setas dividem/encaixam; o segundo
+616:         natural, a mesma tecla divide e solta). W-Left/W-Right têm o
+623:         'Invalid SnapToRegion id' no log do labwc). F16.2: o W-Up
+626:         v161 — O W-DOWN É A CONVENÇÃO UNIVERSAL (a ordem da dose: o
+632:         craft-audit labwc-actions da porta F28). -->
+633:    <keybind key="W-Left">
+646:    <keybind key="W-Right">
+659:    <keybind key="W-Down">
+679:         v164 · O CINTO DO SendToDesktop: o Execute de cada bind W-S-*
+680:         é o `elite-daemon janela-desk <alvo>` — o wlr-foreign-toplevel
+687:    <keybind key="W-S-Left">
+689:      <action name="Execute" command="elite-daemon janela-desk left" />
+691:    <keybind key="W-S-Right">
+693:      <action name="Execute" command="elite-daemon janela-desk right" />
+695:    <keybind key="W-S-Up">
+697:      <action name="Execute" command="elite-daemon janela-desk left-occupied" />
+699:    <keybind key="W-S-Down">
+701:      <action name="Execute" command="elite-daemon janela-desk right-occupied" />
+704:    <!-- ===== Desktops (criador: W-1..5; aqui 1..4) =====
+706:         dump-unificado-v164 §2: 57 clientes elite-daemon-desk no
+707:         bars.log de UMA sessão — cada W-1..4 disparava o Execute
+708:         `elite-daemon desk N` que vestia activate+commit do protocolo
+712:         nativo, o scroll, o clique da OSD, QUALQUER porta — o daemon
+716:         `janela-desk` dos W-S-* SEGUE (o SendToDesktop não fala por
+719:    <keybind key="W-1">
+722:    <keybind key="W-2">
+725:    <keybind key="W-3">
+728:    <keybind key="W-4">
+731:    <keybind key="W-S-1">
+733:      <action name="Execute" command="elite-daemon janela-desk 1" />
+735:    <keybind key="W-S-2">
+737:      <action name="Execute" command="elite-daemon janela-desk 2" />
+739:    <keybind key="W-S-3">
+741:      <action name="Execute" command="elite-daemon janela-desk 3" />
+743:    <keybind key="W-S-4">
+745:      <action name="Execute" command="elite-daemon janela-desk 4" />
+749:    <!-- W-space → root-menu (convenção do criador) · A-Space → menu da
+750:         janela (F16.2: o alias W-Menu de era saiu — o W-space é a porta
+752:    <keybind key="W-space">
+758:    <!-- Lock e sessão (F16.2 — o par de UM modificador): W-l trava a
+759:         tela e W-Escape abre o menu elite-sessao NATIVO do labwc (2.0:
+761:         MESMO menu do botão direito, ZERO processo. Os aliases W-x e
+762:         C-A-Delete de era saem: o W-Escape é a porta única — os
+765:    <keybind key="W-l">
+766:      <action name="Execute" command="craft-lock" />
+768:    <keybind key="W-Escape">
+769:      <action name="ShowMenu" menu="elite-sessao" />
+771:    <!-- Recarregar configs: W-S-r (F16.2: o alias C-S-R de era saiu —
+773:    <keybind key="W-S-r">
+776:    <keybind key="W-S-e">
+780:    <!-- ===== v161 — O CERCO DO TTY (C-A-F3..F12 MORTOS) ==================
+781:         A evidência do dump-profundo-v160: NENHUM C-A-F* vestia action
+785:         para quem não decora o C-A-F2. O CERCO: o labwc consome
+786:         C-A-F1 (a própria sessão) e o C-A-F2 segue LIVRE (a escada de
+792:    <keybind key="C-A-F3"><action name="None" /></keybind>
+793:    <keybind key="C-A-F4"><action name="None" /></keybind>
+794:    <keybind key="C-A-F5"><action name="None" /></keybind>
+795:    <keybind key="C-A-F6"><action name="None" /></keybind>
+796:    <keybind key="C-A-F7"><action name="None" /></keybind>
+797:    <keybind key="C-A-F8"><action name="None" /></keybind>
+798:    <keybind key="C-A-F9"><action name="None" /></keybind>
+799:    <keybind key="C-A-F10"><action name="None" /></keybind>
+800:    <keybind key="C-A-F11"><action name="None" /></keybind>
+801:    <keybind key="C-A-F12"><action name="None" /></keybind>
+805:         elite-select vol (raise · lower · mute — o wpctl mora DENTRO do
+806:         verbo e o craft-osd narra o NOME CURTO da saída ativa junto ao
+817:      <action name="Execute" command="elite-select vol raise" />
+820:      <action name="Execute" command="elite-select vol lower" />
+823:      <action name="Execute" command="elite-select vol mute" />
+845:         v157 (E43) — O BRILHO PELO BACKLIGHT VIVO: o elite-brightness
+851:         no craft-osd (a gramática do v156: o nome junto ao percentual).
+858:      <action name="Execute" command="elite-brightness up" />
+861:      <action name="Execute" command="elite-brightness down" />
+864:      <action name="Execute" command="elite-touchpad toggle" />
+867:      <action name="Execute" command="elite-daemon radio" />
+870:      <action name="Execute" command="elite-daemon radio" />
+892:           o craft-menu-dismiss morreu com o motor; o menu do labwc fecha
+909:      <mousebind button="Middle" action="Press">
+929:       no craft-prefs (a preferência é do dono, aplicada na hora pelo
+941:       XF86TouchpadToggle liga/desliga (o elite-touchpad). -->
+982:         de áudio, o blueman-manager do W-S-b, o GParted do craft-root-gui,
+983:         o agente polkit e o craft-pick do card de menu) são janelas de UMA
+990:         8 regras (F14 "Center" → F27 "MoveToCenter" → F28 "MoveTo
+1011:         o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do
+1016:             ON_FIRST_MAP — a mesma porta do W-f/F11 de sempre). O
+1030:             círculo); o ToggleFullscreen REAL é do COMPOSITOR (W-f e
+1034:             dose — o craft-dump diagnostica a geometria REAL da janela
+1036:    <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+1046:         (steam_app_* de cima — o contrato do Steam/Proton); o *.exe
+1050:         ToggleFullscreen segue NA MÃO do dono: W-f e F11, as duas
+1076:         (a porta da rede é o elite-abre-rede de sempre — o iwgtk
+--- /usr/share/xdg-desktop-portal/labwc-portals.conf ---
+# Archcraft ELITE · labwc-portals.conf — o ROTEAMENTO EXPLÍCITO DOS PORTAIS
+# XDG da sessão labwc (F14 · 1.0-133)
+#
+# O SDD no papel: sem o roteamento explícito por desktop, o
+# xdg-desktop-portal pergunta ao D-Bus quem serve cada interface e o
+# SELETOR DE ARQUIVOS de Flatpaks (Bazaar, Gear Lever) e do navegador
+# vive o TIMEOUT do portal (a janela que não abre ou abre a OMISSÃO
+# genérica) e o Settings (esquema de cor/tema de ícones) pode ser lido
+# por um backend sem o tema escuro da casa.
+#
+# A SEMÂNTICA (xdg-desktop-portal(5)): a sessão anuncia
+# XDG_CURRENT_DESKTOP=labwc:wlroots (o autostart v3 da casa) — o portal
+# lê ESTE arquivo pelo nome do desktop e serve as interfaces na ordem:
+#
+#   · default=gtk;wlr — o GTK (xdg-desktop-portal-gtk) é o GENERALISTA:
+#     FileChooser, OpenURI, Settings (o ESCURO + o Papirus-Dark da casa
+#     chegam aos Flatpaks pela leitura real do gsettings), Notification.
+#     O wlr entra de seguida para o que o GTK não fala (ScreenCast/
+#     Screenshot via xdg-desktop-portal-wlr — o wlroots da base).
+#   · ScreenCast/Screenshot=wlr — as interfaces de TELA são do wlr
+#     EXPLICITAMENTE (o craft-shot da casa e os gravadores passam pelo
+#     portal do compositor, nunca por um backend que não o fala).
+#
+# O arquivo é da casa (o pacote xdg-desktop-portal NÃO o embarca e o
+# labwc upstream não o traz — nenhum dono de arquivo alheio).
+
+[preferred]
+default=gtk;wlr
+org.freedesktop.impl.portal.ScreenCast=wlr
+org.freedesktop.impl.portal.Screenshot=wlr
+
+$ wl-paste --list-types
+text/plain;charset=utf-8
+UTF8_STRING
+COMPOUND_TEXT
+TEXT
+text/plain
+STRING
+text/x-moz-url-priv
+SAVE_TARGETS
+
+$ wl-paste -p --list-types
+Nothing is copied
+[rc=1]
+
+$ craft-portal-chooser --version
+craft-portal-chooser 1.0.167
+
+$ craft-portal-chooser --dmenu
+craft-portal-chooser: argumento desconhecido '--dmenu'
+uso: craft-portal-chooser [--pauta [opções] | --record screen|window|stop | --help | --version]
+  — o SELETOR UNIVERSAL da casa: o pedido NATIVO do portal de
+  tela (F33) e o modo --pauta (F34) na MESMA janela Elite.
+  (sem argumentos) = o pedido do PORTAL: linhas Monitor:/Window:
+  na stdin, a linha ESCOLHIDA na stdout + exit 0; Esc/clique fora
+  = stdout vazia + exit code 1 (o contrato do portal).
+  --pauta  = o seletor universal (o modo pauta dos chamadores da
+  casa — o elite-select power/clipboard/audio-out o veste): a
+  stdin é a lista — uma linha por item, ou o TSV
+  rótulo<TAB>valor<TAB>ícone<TAB>subtítulo; Enter imprime o VALOR
+  (ou o rótulo sem valor) e sai 0; Esc = stdout vazia + exit code 1.
+    --prompt <texto>        o título da janela (e o rótulo acima da busca)
+    --placeholder <texto>    a dica do campo de filtro
+    --lines <n>              linhas visíveis, 1..=40 (padrão 12)
+    --width <px>             largura do card, 240..=1920 (padrão 560)
+    --index                  devolve o ÍNDICE da linha em vez do valor
+    flag errada = exit 2 (antes de qualquer janela); stdin vazia = exit 1.
+  --record screen = grava a TELA inteira (gpu-screen-recorder -w
+  screen -f 60 -a default) em ~/Vídeos/gravacao-<data>.mp4.
+  --record window = grava a JANELA FOCADA no instante do clique
+  (gsr -w focused — a janela que tem o teclado quando o seletor
+  fecha; escolha o foco ANTES de chamar, o gsr julga sozinho).
+  --record stop   = PARA a gravação ativa (SIGINT: o gsr faz o
+  flush limpo do mp4) e avisa o arquivo salvo; sem gravação
+  ativa é o no-op honesto (voz + exit 0, nunca um chute).
+  -h | --help | uso  este papel · --version  a versão
+[rc=2]
+
+
+================================================================
+### 6. FUZZEL, LIMPEZA, LOCKFILE, TUMBLER E XARCHIVER
+================================================================
+
+$ pacman -Qi fuzzel
+Installed From       : cachyos-extra-v3
+Nome                 : fuzzel
+Versão               : 1.15.0-5.1
+Descrição            : Application launcher for wlroots based Wayland compositors
+Arquitetura          : x86_64_v3
+URL                  : https://codeberg.org/dnkl/fuzzel
+Licenças             : MIT
+Grupos               : Nenhum
+Provê                : Nenhum
+Depende de           : cairo  fcft  fontconfig  libfcft.so=4-64  libpng  libxkbcommon  pixman  wayland  resvg
+Depend. opcionais    : Nenhum
+Necessário para      : Nenhum
+Opcional para        : Nenhum
+Conflita com         : Nenhum
+Substitui            : Nenhum
+Tamanho instalado    : 343,65 KiB
+Empacotador          : CachyOS <admin@cachyos.org>
+Data da compilação   : ter 08 dez 2026 08:36:58
+Data de instalação   : ter 08 dez 2026 22:24:28
+Motivo da instalação : Instalado explicitamente
+Script de instalação : Não
+Validado por         : Assinatura
+
+
+$ ls -la /home/chris/.cache/elite/fuzzel-flags /home/chris/.config/fuzzel
+ls: não foi possível acessar '/home/chris/.config/fuzzel': Arquivo ou diretório inexistente
+-rw-r--r-- 1 chris chris 8405 16 nov 17:31 /home/chris/.cache/elite/fuzzel-flags
+[rc=2]
+elite-dose -> /usr/local/bin/elite-dose
+852:    # o pacman -Qi do rig listava local/fuzzel 1.15.0-5.1 instalado desde a
+856:    for pkg in polkit-gnome network-manager-applet bluetui overskride impala mousepad swayidle craft-toplevel fuzzel; do
+936:# 'failed to get lock' do pacman, narrada como falha de sistema. O flock
+944:    eval 'exec 9>/run/lock/elite-dose.lock' 2>/dev/null || return 0
+945:    if command -v flock >/dev/null 2>&1; then
+946:        if flock -w "$limite" 9; then
+950:            ulog "$porta: outra dose ESTÁ EM CURSO (a trava /run/lock/elite-dose.lock) — adia honesta, o próximo ciclo traz a dose"
+elite-clean -> /usr/local/bin/elite-clean
+10:#            a morte deixa testemunho (trap), o botão não empilha (flock).
+165:# E118 — a testemunha da porta + a morte deixa testemunho + o flock.
+171:if exec 9>>"${CLEAN_LOG%/*}/clean.lock" 2>/dev/null && command -v flock >/dev/null 2>&1; then
+177:  if ! flock -n 9; then
+347:# em segundo plano; o flock de cima já garante UMA vassoura por vez)
+589:# fuzzel-flags de 16/11 — 8 KiB de um binário que a F33 aposentou; nada
+592:_rm_fossil_cache="${XDG_CACHE_HOME:-$HOME/.cache}/elite/fuzzel-flags"
+595:    echo "  · o fóssil fuzzel-flags do launcher aposentado SAIU do ~/.cache/elite"
+craft-clean -> /usr/local/bin/craft-clean
+(binario compilado ou comando 'file' ausente — pulado grep de texto)
+
+$ ls -la /run/lock/elite-dose.lock
+ls: não foi possível acessar '/run/lock/elite-dose.lock': Arquivo ou diretório inexistente
+[rc=2]
+--- /var/log/elite-update.log (ultimas 60) ---
+· Peles da casa:   já em dia (nada a renovar)
+· Timers:          paccache(-k2)/fstrim/timesyncd habilitados
+· Firefox:         política XDG do file-picker viva · cursor default: Bibata em /usr/share + skel
+· Sessão:          labwc VIVO — o reconfigure aplicou o novo rc.xml na hora, sem logout
+→ Sessão pronta: nada pede reinício.
+═══════════════════════════════════════════════════════════════════════════════════════════════
+atualizando talloc...
+atualizando tdb...
+atualizando ldb...
+atualizando libwbclient...
+atualizando nano...
+atualizando smbclient...
+atualizando which...
+atualizando wlroots0.20...
+atualizando xf86-input-libinput...
+atualizando xorg-server-common...
+atualizando xorg-server...
+:: Executando hooks pós-transação...
+( 1/10) Reloading user manager configuration...
+( 2/10) Reloading device manager configuration...
+( 3/10) Arming ConditionNeedsUpdate...
+( 4/10) Loading new kernel modules...
+( 5/10) Updating executables in /usr/bin...
+( 6/10) Checking if user should be informed about rebooting...
+[1;31m
+[*] Core system package upgraded, You need to reboot the machine.
+[0m
+( 7/10) Elite: pós-transação (aviso de kernel novo + vigília do wake-guard E24)
+( 8/10) Elite: o trio da sessão renasce com os bytes novos (systemd --user, sem derrubar o labwc)
+( 9/10) Updating icon theme caches...
+(10/10) Updating the desktop file MIME type cache...
+[2026-12-18 23:45:40] adoção: lxqt-policykit já presente — nada a fazer
+[2026-12-18 23:45:40] adoção: qt6-wayland já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: pacman-contrib já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: cachyos-packageinstaller já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: paru já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: cachyos-rate-mirrors já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: flatpak já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: octopi já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: xclip já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: swayosd já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: gamemode já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: gnome-text-editor já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: papirus-icon-theme já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: xorg-xprop já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: xorg-xauth já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: xorg-xhost já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: xorg-xwininfo já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: coolercontrol já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: scx-scheds já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: iwgtk já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: blueman já presente — nada a fazer
+[2026-12-18 23:45:41] adoção: pwvucontrol já presente — nada a fazer
+[2026-12-18 23:45:41] lojas: Flathub já presente — nada a fazer
+[2026-12-18 23:45:41] lojas: runtimes órfãos (--unused) sem dono nenhum — nada removido ou limpeza ok (idempotente)
+[2026-12-18 23:45:41] E111: o elite-system 1.0-166 → 1.0-167 chegou NESTA dose — mas ela rodou com o craft-update ANTERIOR: as filas novas do pacote (lojas da casa, adoção ampliada) entram na PRÓXIMA dose (a dose ao ligar já carrega o código novo — nada ficou para trás)
+[2026-12-18 23:45:42] casa: elite-system 1.0-166 → 1.0-167 · elite-craft ausente → ausente · craft-toplevel ausente → ausente — a sessão recebe o código novo
+[2026-12-18 23:45:42] sessão: dock craft-dock-rs (uid 1000) reiniciada — o supervisor ressuscita com o binário novo
+[2026-12-18 23:45:42] sessão: craft-rice correu (uid 1000) sem reconfigure confirmado — o veredito dele segue no bars.log (as peles valem no próximo reconfigure/arranque)
+==> no candidate packages found for pruning
+
+$ pacman -Qkk tumbler
+arquivo backup: tumbler: /etc/xdg/tumbler/tumbler.rc (Última modificação incorreta)
+arquivo backup: tumbler: /etc/xdg/tumbler/tumbler.rc (Tamanho incorreto)
+arquivo backup: tumbler: /etc/xdg/tumbler/tumbler.rc (soma de verificação SHA256 incorreta)
+tumbler: total de 276 arquivos, 0 arquivo alterado
+--- /usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap ---
+#!/bin/sh
+#
+# xarchiver.tap - Wrapper script to create and extract archive files
+#                 in Thunar, via the thunar-archive-plugin, using the
+#                 Xarchiver archive manager.
+#
+# $Id$
+#
+# Copyright (c) 2006 Benedikt Meurer <benny@xfce.org>, 2020-2023 Ingo Brückl.
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the Free
+# Software Foundation; either version 2 of the License, or (at your option)
+# any later version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+# more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program; if not, write to the Free Software Foundation, Inc.,
+# 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+#
+
+# determine the action and the folder, "$@" then contains only the files
+action=$1; shift;
+folder=$1; shift;
+
+# check the action
+case $action in
+create)
+	exec xarchiver --compress="$@"
+	;;
+
+extract-here)
+	cd "$folder"
+	for archive in "$@"; do
+		xarchiver --ensure-directory "$archive"
+	done
+	;;
+
+extract-to)
+	if test $# -eq 1; then
+		exec xarchiver --extract "$@"
+	else
+		exec xarchiver --multi-extract "$@"
+	fi
+	;;
+
+*)
+	echo "Unsupported action '$action'" >&2
+	exit 1
+esac
+
+
+================================================================
+### 7. AUDIO (CHAMADAS), GPU, VULKAN E TERMICO
+================================================================
+
+$ wpctl status
+PipeWire 'pipewire-0' [1.6.12, chris@archpc, cookie:1720651650]
+ └─ Clients:
+        32. WirePlumber                         [1.6.12, chris@archpc, pid:1292]
+        33. pipewire                            [1.6.12, chris@archpc, pid:1293]
+        36. pactl                               [1.6.12, chris@archpc, pid:1074]
+        48. WirePlumber [client]                [1.6.12, chris@archpc, pid:1292]
+        49. xdg-desktop-portal                  [1.6.12, chris@archpc, pid:1032]
+        50. xdg-desktop-portal-wlr              [1.6.12, chris@archpc, pid:1324]
+        76. Firefox                             [1.6.12, chris@archpc, pid:1980]
+        79. Firefox                             [1.6.12, chris@archpc, pid:1980]
+        83. wpctl                               [1.6.12, chris@archpc, pid:31208]
+
+Audio
+ ├─ Devices:
+ │      51. fifine Microphone                   [alsa]
+ │      52. Navi 31 HDMI/DP Audio               [alsa]
+ │      53. Starship/Matisse HD Audio Controller [alsa]
+ │  
+ ├─ Sinks:
+ │  *   47. Starship/Matisse HD Audio Controller Estéreo analógico [vol: 0.40]
+ │      57. fifine Microphone Estéreo analógico [vol: 0.70]
+ │      84. Navi 31 HDMI/DP Audio Estéreo digital (HDMI) [24G42HE] [vol: 0.40]
+ │  
+ ├─ Sources:
+ │      46. Starship/Matisse HD Audio Controller Estéreo analógico [vol: 1.00]
+ │  *   59. fifine Microphone Mono              [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │      58. Xiaomi Webcam                       [v4l2]
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Settings
+ └─ Default Configured Devices:
+         0. Audio/Sink    bluez_output.ED_25_F0_0E_B7_A4.1
+
+$ pactl list sink-inputs short
+
+$ pactl list source-outputs short
+
+$ vulkaninfo --summary
+==========
+VULKANINFO
+==========
+
+Vulkan Instance Version: 1.4.370
+
+
+Instance Extensions: count = 26
+-------------------------------
+VK_EXT_acquire_drm_display             : extension revision 1
+VK_EXT_acquire_xlib_display            : extension revision 1
+VK_EXT_debug_report                    : extension revision 10
+VK_EXT_debug_utils                     : extension revision 2
+VK_EXT_direct_mode_display             : extension revision 1
+VK_EXT_display_surface_counter         : extension revision 1
+VK_EXT_headless_surface                : extension revision 1
+VK_EXT_layer_settings                  : extension revision 2
+VK_EXT_surface_maintenance1            : extension revision 1
+VK_EXT_swapchain_colorspace            : extension revision 5
+VK_KHR_device_group_creation           : extension revision 1
+VK_KHR_display                         : extension revision 23
+VK_KHR_external_fence_capabilities     : extension revision 1
+VK_KHR_external_memory_capabilities    : extension revision 1
+VK_KHR_external_semaphore_capabilities : extension revision 1
+VK_KHR_get_display_properties2         : extension revision 1
+VK_KHR_get_physical_device_properties2 : extension revision 2
+VK_KHR_get_surface_capabilities2       : extension revision 1
+VK_KHR_portability_enumeration         : extension revision 1
+VK_KHR_surface                         : extension revision 25
+VK_KHR_surface_maintenance1            : extension revision 1
+VK_KHR_surface_protected_capabilities  : extension revision 1
+VK_KHR_wayland_surface                 : extension revision 6
+VK_KHR_xcb_surface                     : extension revision 6
+VK_KHR_xlib_surface                    : extension revision 6
+VK_LUNARG_direct_driver_loading        : extension revision 1
+
+Instance Layers: count = 7
+--------------------------
+VK_LAYER_FROG_gamescope_wsi_x86_64 Gamescope WSI (XWayland Bypass) Layer (x86_64) 1.3.221  version 1
+VK_LAYER_MANGOHUD_overlay_x86_64   Vulkan Hud Overlay                             1.3.0    version 1
+VK_LAYER_MESA_device_select        Linux device selection layer                   1.4.303  version 1
+VK_LAYER_VALVE_steam_fossilize_32  Steam Pipeline Caching Layer                   1.3.207  version 1
+VK_LAYER_VALVE_steam_fossilize_64  Steam Pipeline Caching Layer                   1.3.207  version 1
+VK_LAYER_VALVE_steam_overlay_32    Steam Overlay Layer                            1.3.207  version 1
+VK_LAYER_VALVE_steam_overlay_64    Steam Overlay Layer                            1.3.207  version 1
+
+Devices:
+========
+GPU0:
+	apiVersion         = 1.4.363
+	driverVersion      = 26.3.2
+	vendorID           = 0x1002
+	deviceID           = 0x7480
+	deviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+	deviceName         = AMD Radeon RX 7600 (RADV NAVI33)
+	driverID           = DRIVER_ID_MESA_RADV
+	driverName         = radv
+	driverInfo         = Mesa 26.3.2-arch3.2
+	conformanceVersion = 1.4.5.3
+	deviceUUID         = 00000000-0a00-0000-0000-000000000000
+	driverUUID         = 414d442d-4d45-5341-2d44-525600000000
+
+$ sensors
+ERROR: Can't get value of subfeature temp2_min: I/O error
+ERROR: Can't get value of subfeature temp2_max: I/O error
+k10temp-pci-00c3
+Adapter: PCI adapter
+Tctl:         +65.0°C  
+Tccd1:        +52.2°C  
+
+amdgpu-pci-0a00
+Adapter: PCI adapter
+vddgfx:      520.00 mV 
+fan1:          88 RPM  (min =    0 RPM, max = 3300 RPM)
+edge:         +48.0°C  (crit = +110.0°C, hyst = -273.1°C)
+                       (emerg = +115.0°C)
+junction:     +49.0°C  (crit = +110.0°C, hyst = -273.1°C)
+                       (emerg = +115.0°C)
+mem:          +47.0°C  (crit = +105.0°C, hyst = -273.1°C)
+                       (emerg = +110.0°C)
+PPT:          10.00 W  (cap = 145.00 W)
+pwm1:              2%
+sclk:         717 MHz 
+mclk:          96 MHz 
+
+nct6798-isa-0290
+Adapter: ISA adapter
+in0:                      584.00 mV (min =  +0.00 V, max =  +1.74 V)
+in1:                      1000.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in2:                        3.38 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in3:                        3.30 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in4:                        1.01 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in5:                      696.00 mV (min =  +0.00 V, max =  +0.00 V)
+in6:                      320.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in7:                        3.38 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in8:                        3.34 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in9:                        1.81 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in10:                     688.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in11:                     688.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in12:                       1.02 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in13:                     440.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in14:                     368.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+fan1:                     1251 RPM  (min =    0 RPM)
+fan2:                     2368 RPM  (min =    0 RPM)
+fan3:                     1260 RPM  (min =    0 RPM)
+SYSTIN:                    +43.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +125.0°C)  sensor = thermistor
+CPUTIN:                    +45.5°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +125.0°C)  sensor = thermistor
+AUXTIN0:                   +77.0°C  (high = +80.0°C, hyst = +75.0°C)  ALARM
+                                    (crit = +125.0°C)  sensor = thermistor
+AUXTIN1:                   +43.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +100.0°C)  sensor = thermistor
+AUXTIN2:                   +43.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +100.0°C)  sensor = thermistor
+AUXTIN3:                   +83.0°C  (high = +80.0°C, hyst = +75.0°C)  ALARM
+                                    (crit = +100.0°C)  sensor = thermistor
+AUXTIN4:                   +43.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +100.0°C)
+PECI Agent 0 Calibration:  +45.0°C  (high = +80.0°C, hyst = +75.0°C)
+PCH_CHIP_CPU_MAX_TEMP:      +0.0°C  
+PCH_CHIP_TEMP:              +0.0°C  
+PCH_CPU_TEMP:               +0.0°C  
+PCH_MCH_TEMP:               +0.0°C  
+TSI0_TEMP:                 +65.5°C  
+pwm1:                          73%  (mode = pwm)
+pwm2:                         128%  (mode = pwm)
+pwm3:                          73%  (mode = pwm)
+intrusion0:               ALARM
+intrusion1:               ALARM
+beep_enable:              disabled
+
+nvme-pci-0100
+Adapter: PCI adapter
+Composite:    +39.9°C  (low  = -20.1°C, high = +79.8°C)
+                       (crit = +84.8°C)
+Sensor 1:     +58.9°C  (low  =  +0.0°C, high =  +0.0°C)
+
+/sys/class/drm/card1/device/hwmon/hwmon0/pwm1 = 0
+/sys/class/drm/card1/device/hwmon/hwmon0/fan1_input = 0
+/sys/class/drm/card1/device/hwmon/hwmon0/temp1_input = 48000
+/sys/class/drm/card1/device/hwmon/hwmon0/temp2_input = 48000
+/sys/class/drm/card1/device/hwmon/hwmon0/temp3_input = 46000
+
+
+================================================================
+### 8. LAUNCHERS, GAMESCOPE E JOGOS (.DESKTOP)
+================================================================
+/usr/bin/gamemoderun
+/usr/bin/gamescope
+/usr/bin/mangohud
+/usr/bin/steam
+/usr/bin/discord
+
+$ gamescope --version
+[gamescope] [[0;34mInfo[0m]  [0;37mconsole:[0m gamescope version 3.17.0 (gcc 16.2.1)
+
+$ grep -rlE '^Categories=.*Game' /usr/share/applications "$HOME/.local/share/applications" 2>/dev/null | sort
+/home/chris/.local/share/applications/tuxblox-launcher.desktop
+/home/chris/.local/share/applications/tuxblox-roblox-studio.desktop
+/usr/share/applications/io.github.CoderDayton.nightcap.desktop
+/usr/share/applications/steam.desktop
+
+
+================================================================
+### 9. ERROS, AVISOS E CRASHES DO BOOT ATUAL
+================================================================
+
+$ journalctl -b -p err..warning --no-pager | tail -n 120
+dez 19 10:12:46 archpc kernel: nvme nvme0: missing or invalid SUBNQN field.
+dez 19 10:12:46 archpc systemd-udevd[487]: /etc/udev/rules.d/61-elite-radio.rules:19 Invalid key 'DEVTYPE'.
+dez 19 10:12:46 archpc (udev-worker)[524]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/control", ignoring: No such file or directory
+dez 19 10:12:46 archpc (udev-worker)[524]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 10:12:46 archpc (udev-worker)[524]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/control", ignoring: No such file or directory
+dez 19 10:12:46 archpc (udev-worker)[524]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 10:12:46 archpc (udev-worker)[512]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/control", ignoring: No such file or directory
+dez 19 10:12:46 archpc (udev-worker)[512]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 10:12:46 archpc (udev-worker)[512]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/control", ignoring: No such file or directory
+dez 19 10:12:46 archpc (udev-worker)[512]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 10:12:46 archpc kernel: asus_wmi: failed to register LPS0 sleep handler in asus-wmi
+dez 19 10:12:47 archpc dbus-broker-launch[691]: Activation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.
+dez 19 10:12:47 archpc sddm[833]: Authentication information: SDDM::Auth::INFO_UNKNOWN "Welcome to \u001B[38;2;23;147;209mArchcraft\u001B[0m!\n\n\u001B[35mHome:\u001B[0m https://archcraft.io\n\u001B[35mWiki:\u001B[0m https://wiki.archcraft.io\n\n\u001B[32mDeveloped By:\u001B[0m Aditya Shakya \u001B[33m<http://www.github.com/adi1090x>\u001B[0m\n\n\u001B[41m     \u001B[42m     \u001B[43m     \u001B[44m     \u001B[45m     \u001B[46m     \u001B[47m     \u001B[0m\n"
+dez 19 10:12:48 archpc dbus-broker-launch[957]: Service file '/usr/share//dbus-1/services/org.erikreider.swaync.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+dez 19 10:12:48 archpc dbus-broker-launch[957]: Service file '/usr/share//dbus-1/services/org.xfce.Thunar.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+dez 19 10:12:48 archpc dbus-broker-launch[957]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Cache1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Cache1'.
+dez 19 10:12:48 archpc dbus-broker-launch[957]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Manager1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Manager1'.
+dez 19 10:12:48 archpc dbus-broker-launch[957]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Thumbnailer1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Thumbnailer1'.
+dez 19 10:12:48 archpc gnome-keyring-daemon[1011]: The Secret Service was already initialized
+dez 19 10:12:48 archpc gnome-keyring-daemon[1011]: The Secret Service was already initialized
+dez 19 10:12:48 archpc gnome-keyring-daemon[1010]: discover_other_daemon: 1
+dez 19 10:12:48 archpc upowerd[1207]: Critical action HybridSleep is unavailable, falling back
+dez 19 10:12:48 archpc upowerd[1207]: Critical action Hibernate is unavailable, falling back
+dez 19 10:12:48 archpc lxqt-policykit-agent[999]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+dez 19 10:12:48 archpc systemd-logind[705]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 19 10:26:58 archpc /usr/lib/xdg-desktop-portal[1032]: A backend call failed: Inhibiting other than idle not supported
+dez 19 10:43:41 archpc dbus-broker[692]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 19 10:43:52 archpc kernel: amdgpu 0000:0a:00.0: VM memory stats for proc hyprlock(6100) task hyprlock:cs0(6099) is non-zero when fini
+dez 19 11:06:27 archpc /usr/lib/xdg-desktop-portal[1032]: A backend call failed: Inhibiting other than idle not supported
+dez 19 11:06:31 archpc /usr/lib/xdg-desktop-portal[1032]: A backend call failed: Inhibiting other than idle not supported
+dez 19 11:49:00 archpc dbus-broker[692]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 19 11:49:07 archpc kernel: amdgpu 0000:0a:00.0: VM memory stats for proc hyprlock(14575) task hyprlock:cs0(14574) is non-zero when fini
+dez 19 11:56:36 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:42 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:42 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:43 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:50 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:52 archpc dbus-broker[692]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 19 11:56:52 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:53 archpc (udev-worker)[19633]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/control", ignoring: No such file or directory
+dez 19 11:56:53 archpc (udev-worker)[19633]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 11:56:53 archpc (udev-worker)[19633]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/control", ignoring: No such file or directory
+dez 19 11:56:53 archpc (udev-worker)[19633]: 1-5:1.0: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.0/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 11:56:53 archpc (udev-worker)[19628]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/control", ignoring: No such file or directory
+dez 19 11:56:53 archpc (udev-worker)[19628]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:37 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 11:56:53 archpc (udev-worker)[19628]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/control}="on": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/control", ignoring: No such file or directory
+dez 19 11:56:53 archpc (udev-worker)[19628]: 1-5:1.1: /etc/udev/rules.d/99-elite-power.rules:38 ATTR{power/autosuspend_delay_ms}="-1": Could not chase sysfs attribute "/sys/devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5/1-5:1.1/power/autosuspend_delay_ms", ignoring: No such file or directory
+dez 19 11:56:53 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:57 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:57 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:56:57 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:04 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:04 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:04 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:05 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:16 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:16 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:17 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:24 archpc blueman-tray[18801]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 19 11:57:34 archpc kernel: warning: `ThreadPoolForeg' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+dez 19 11:58:14 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 11:58:14 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 11:58:19 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 11:58:19 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 11:59:24 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 11:59:24 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 11:59:33 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 11:59:33 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 11:59:34 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 11:59:34 archpc kernel: nintendo 0005:057E:2009.000F: delta=51 avg_delta=9
+dez 19 11:59:54 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 11:59:54 archpc kernel: nintendo 0005:057E:2009.000F: delta=57 avg_delta=9
+dez 19 12:00:19 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:00:19 archpc kernel: nintendo 0005:057E:2009.000F: delta=51 avg_delta=9
+dez 19 12:00:49 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:00:49 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:00:59 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:00:59 archpc kernel: nintendo 0005:057E:2009.000F: delta=51 avg_delta=9
+dez 19 12:01:44 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:01:44 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:01:49 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:01:49 archpc kernel: nintendo 0005:057E:2009.000F: delta=52 avg_delta=9
+dez 19 12:02:34 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:02:34 archpc kernel: nintendo 0005:057E:2009.000F: delta=52 avg_delta=9
+dez 19 12:03:24 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:03:24 archpc kernel: nintendo 0005:057E:2009.000F: delta=50 avg_delta=9
+dez 19 12:04:25 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:04:25 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:04:40 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:04:40 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:06:25 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:06:25 archpc kernel: nintendo 0005:057E:2009.000F: delta=51 avg_delta=9
+dez 19 12:06:45 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:06:45 archpc kernel: nintendo 0005:057E:2009.000F: delta=51 avg_delta=9
+dez 19 12:07:30 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:07:30 archpc kernel: nintendo 0005:057E:2009.000F: delta=51 avg_delta=9
+dez 19 12:08:15 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:08:15 archpc kernel: nintendo 0005:057E:2009.000F: delta=50 avg_delta=9
+dez 19 12:09:35 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:09:35 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:09:40 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:09:40 archpc kernel: nintendo 0005:057E:2009.000F: delta=50 avg_delta=9
+dez 19 12:10:10 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:10:10 archpc kernel: nintendo 0005:057E:2009.000F: delta=51 avg_delta=9
+dez 19 12:10:50 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:10:50 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:10:55 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:10:55 archpc kernel: nintendo 0005:057E:2009.000F: delta=50 avg_delta=9
+dez 19 12:11:20 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:11:20 archpc kernel: nintendo 0005:057E:2009.000F: delta=50 avg_delta=9
+dez 19 12:12:00 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:12:00 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:13:20 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:13:20 archpc kernel: nintendo 0005:057E:2009.000F: delta=54 avg_delta=9
+dez 19 12:15:36 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:15:36 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:19:36 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:19:36 archpc kernel: nintendo 0005:057E:2009.000F: delta=49 avg_delta=9
+dez 19 12:20:21 archpc kernel: nintendo 0005:057E:2009.000F: compensating for 4 dropped IMU reports
+dez 19 12:20:21 archpc kernel: nintendo 0005:057E:2009.000F: delta=50 avg_delta=9
+
+$ journalctl --user -b -p err..warning --no-pager | tail -n 60
+No journal files were found.
+-- No entries --
+
+$ coredumpctl list --no-pager
+No coredumps found.
+[rc=1]

@@ -1,0 +1,1497 @@
+==================================================================
+DUMP PROFUNDO & BANCADA DE TESTES — ARCHCRAFT ELITE 1.0-161
+Data: 2026-12-15T21:18:54-03:00
+==================================================================
+
+=== 1. IDENTIDADE, PACOTES ANTI-REDUNDANCIA, KERNEL E HARDWARE ===
+Linux archpc 7.3.8-1-cachyos-eac #1 SMP PREEMPT_DYNAMIC Wed, 09 Dec 2026 12:59:01 +0000 x86_64 GNU/Linux
+BOOT_IMAGE=/@/boot/vmlinuz-linux-cachyos-eac root=UUID=d238d2a1-d5e1-4f21-a78b-a1187cac29a5 rw rootflags=subvol=@ quiet splash loglevel=3 udev.log_level=3 vt.global_cursor_default=0 lsm=landlock,lockdown,yama,integrity,apparmor,bpf amdgpu.ppfeaturemask=0xffffffff zswap.enabled=0 transparent_hugepage=madvise mem_sleep_default=deep mitigations=off nowatchdog
+erro: o pacote "xclip" não foi encontrado
+erro: o pacote "paru" não foi encontrado
+erro: o pacote "cachyos-rate-mirrors" não foi encontrado
+erro: o pacote "octopi" não foi encontrado
+erro: o pacote "gearlever" não foi encontrado
+elite-system 1.0-161
+labwc 0.20.3-2.1
+xorg-xwayland 24.1.15-1
+wl-clipboard 1:2.3.0-1.1
+yay 13.1.0-1
+cachyos-packageinstaller 2.0.2-1
+flatpak 1:1.18.6-1.1
+wdisplays 1.3.0-1.1
+xarchiver 0.5.4.27-1.1
+thunar 4.20.11-1.1
+thunar-archive-plugin 0.6.0-1.1
+--- Pacotes explicitos instalados ---
+7zip 26.06-1.1
+acpi 1.8-2.1
+alsa-utils 1.2.16-1.1
+amd-ucode 1:20261124-1
+ananicy-cpp 1.2.0-1.1
+android-tools 37.0.1-1.1
+appstream-qt 1.2.3-1.1
+archcraft-cursor-bibata 1.0-0
+archcraft-fonts 2.0-0
+archcraft-grub-theme 1.0-7
+archcraft-hooks 2.0-3
+archcraft-hooks-extra 3.0-0
+archcraft-hooks-grub 1.0-1
+archcraft-hooks-zsh 1.0-2
+archcraft-mirrorlist 2.0-2
+archcraft-plymouth-theme 1.0-5
+archcraft-sddm-theme 2.0-0
+archlinux-appstream-data 20261017-1
+autoconf 2.73-1
+automake 1.20-1
+base 3-3
+bat 0.27.0-1.1
+bison 3.8.2-8.1
+blueman 2.4.6-2.1
+bluez 5.88-1.1
+bluez-utils 5.88-1.1
+bpf 7.3.9-1
+brightnessctl 0.5.1-3
+btrfs-progs 7.3-1
+bzip2 1.0.8-6.1
+cachyos-ananicy-rules 1:1.1.50-1
+cachyos-eac-signing-key 1-2
+cachyos-keyring 20240331-1
+cachyos-packageinstaller 2.0.2-1
+cachyos-settings 1:1.4.9-1
+cachyos-v3-mirrorlist 27-1
+cairomm-1.16 1.18.1-1.1
+capstone 5.0.9-1.1
+catppuccin-gtk-theme-mocha 0.5.0-1
+chromium 159.0.8154.58-1.1
+coolercontrol 5.1.1-3.1
+coolercontrold 5.1.1-3.1
+cryptsetup 2.8.9-1.1
+dbus-broker-units 37-3.1
+dialog 1:1.3_20260721-1.1
+diffutils 3.12-2.1
+discord 1:1.0.175-1
+dmidecode 3.7-1
+dosfstools 4.2-5.1
+dust 1.2.8-1.1
+e2fsprogs 1.47.4-1.1
+easyeffects 8.3.3-1.1
+editorconfig-core-c 0.12.11-1.1
+edk2-shell 202611-1
+efibootmgr 18-4.1
+elite-system 1.0-161
+ethtool 1:7.2-1.1
+exfatprogs 1.4.5-1.1
+eza 0.23.5-2.1
+f2fs-tools 1.17.0-1.1
+fakeroot 2:1.37.2-1.1
+fastfetch 2.72.0-1.1
+fatresize 1.1.0-2.1
+fd 10.5.2-1.1
+ffmpeg 2:9.1-3.1
+ffmpegthumbnailer 2.4.2-1.1
+flatpak 1:1.18.6-1.1
+flex 2.7.15-1.1
+foot 1.28.0-2.1
+foot-terminfo 1.28.0-2.1
+fuzzel 1.15.0-5.1
+fzf 0.75.0-1.1
+gamemode 1.8.2-3.1
+gamescope 3.17.0-1
+gcc 16.2.1+r501+g4c5507b1d4e9-1
+glibmm-2.68 2.90.0-1.1
+gnome-text-editor 51.0-2.1
+gparted 1.8.1-2.1
+gptfdisk 1.0.10-2.1
+grim 1.5.0-2.1
+grub 2:2.14-1
+grub-btrfs 4.14-1
+gtk-layer-shell 0.10.1-1.1
+gtkmm-4.0 4.24.0-1.1
+gtksourceview4 4.8.4-2.1
+gvfs 1.62.0-3
+gvfs-mtp 1.62.0-3
+gvfs-smb 1.62.0-3
+gzip 1.15-2
+hdparm 9.65-3.1
+hyprlock 0.9.8-1.1
+imv 5.0.1-3.1
+iptables 1:1.8.13-1.1
+iw 6.17-1.1
+iwgtk 0.9-1
+jq 1.8.2-1.1
+kimageformats 6.33.0-1.1
+labwc 0.20.3-2.1
+lact 0.10.1-1.1
+less 1:710-1.1
+lib32-mesa 3:26.3.2-1
+lib32-vulkan-radeon 3:26.3.2-1
+libavif 1.4.2-1.1
+libcanberra 1:0.30+r2+gc0620e4-6.1
+libde265 1.1.3-1.1
+libdv 1.0.0-12.1
+libfido2 1.17.0-2.1
+libheif 1.23.7-2.1
+libmpeg2 0.5.1-11.1
+libnotify 0.8.9-1.1
+libpulse 17.0+r134+g77d25a1e6-2.1
+libsigc++-3.0 3.8.1-1.1
+libtheora 1.2.0-1.1
+libvpx 1.17.0-1.1
+libwebp 1.6.0-2.1
+libxslt 1.1.45-3.1
+libyaml 0.2.5-3.1
+linux-cachyos-eac 7.3.8-1
+linux-firmware-amd 1:20261124-1
+linux-firmware-amdgpu 1:20261124-1
+linux-firmware-atheros 1:20261124-1
+linux-firmware-broadcom 1:20261124-1
+linux-firmware-cirrus 1:20261124-1
+linux-firmware-intel 1:20261124-1
+linux-firmware-mediatek 1:20261124-1
+linux-firmware-radeon 1:20261124-1
+linux-firmware-realtek 1:20261124-1
+linux-firmware-ti 1:20261124-1
+linux-firmware-whence 1:20261124-1
+lsb-release 2.0.r55.a25a4fc-1
+lvm2 2.03.44-1.1
+lxqt-policykit 2.5.0-1.1
+lz4 1:1.11.1-3
+lzip 1.26-1.1
+make 4.4.1-3.1
+mangohud 0.8.4-1.1
+mdadm 4.6-2
+mesa 3:26.3.2-2
+minizip 1:1.4-1.1
+mkinitcpio 42.2-1
+mpv 1:0.42.0-3.1
+mtools 1:4.0.50-1.1
+nano 9.3-1.1
+nightcap-bin 0.6.1-1
+noto-fonts 1:2026.12.01-1
+noto-fonts-emoji 1:20260924-1
+ntfs-3g 2026.11.30-1.1
+nvme-cli 3.3-1
+nwg-drawer 0.7.6-2.1
+nwg-look 1.2.1-1.1
+openssh 10.6p2-1.1
+openvpn 2.7.10-1.1
+os-prober 1.85-1.1
+pangomm-2.48 2.58.0-1.1
+papers 51.1-1.1
+papirus-icon-theme 20260801-1
+parted 3.8-1.1
+patch 2.8.1-1.1
+pciutils 3.15.0-1.1
+pipewire 1:1.6.12-1
+pipewire-alsa 1:1.6.12-1
+pipewire-jack 1:1.6.12-1
+pipewire-pulse 1:1.6.12-1
+pkgconf 3.0.11-1.1
+playerctl 2.4.1-5.1
+plymouth 26.134.222-2
+polkit 128-1.1
+procs 0.14.12-1.1
+protobuf 36.2-1.1
+pulsemixer 1.5.1-8
+pwvucontrol 0.5.3-2
+python 3.14.10-4
+python-cairo 1.29.2-1.1
+python-gobject 3.58.2-1
+qalculate-gtk 5.13.0-1.1
+qt6-multimedia-ffmpeg 6.12.1-1.1
+qt6-positioning 6.12.1-1.1
+qt6-wayland 6.12.1-1.1
+qt6-webchannel 6.12.1-1.1
+qt6-webengine 6.140.1-1
+qt6ct 0.11-10.1
+re2 2:2026.12.08-1.1
+reflector 2023-5
+ripgrep 16.0.0-1
+rsync 3.5.2-3.1
+schroedinger 1.0.11-7.2
+scrcpy 5.1-1.1
+scx-scheds 1.1.5-1
+sd 1.1.0-1.1
+sddm 0.21.0-8
+sdl3_ttf 3.2.2-3.2
+slurp 1.5.0-2.1
+smartmontools 7.5-2.1
+snapper 0.13.2-2.1
+sof-firmware 2026.09.2-1
+sound-theme-freedesktop 0.8-6
+squashfs-tools 4.7.5-1.1
+starship 1.28.0-1.1
+steam 1.0.0.87-3
+sudo 1.9.17.p2-7.1
+swaybg 1.2.2-1.1
+swaync 0.12.7-1.1
+swayosd 0.3.2-2.1
+systemd-boot-cachyos-signed 262.2_1-1
+systemd-resolvconf 262.2-1
+tealdeer 1.9.1-1.1
+terminus-font 4.49.1-8
+thunar 4.20.11-1.1
+thunar-archive-plugin 0.6.0-1.1
+tmux 3.8_a-1.1
+tpm2-tools 5.8-2.1
+tpm2-tss 4.2.2s-2.1
+tumbler 4.20.2-3.1
+udisks2 2.12.0-1.1
+unrar 1:7.3.3-1.1
+unzip 6.0-23.1
+usbutils 020-1.1
+ventoy-bin 1.1.19-1
+vulkan-radeon 3:26.3.2-2
+wdisplays 1.3.0-1.1
+webkitgtk-6.0 2.54.5-1
+which 2.25-1.1
+wireless-regdb 2026.09.03-1
+wireplumber 0.5.21-1.1
+wl-clipboard 1:2.3.0-1.1
+wlopm 1.0.0-3.1
+wlr-randr 0.5.0-1.1
+wlrctl 0.2.2-1
+x264 3:0.165.r3222.b35605a-2.1
+x265 4.4-1.1
+xdg-desktop-portal-wlr 0.8.4-1.1
+xdg-user-dirs 0.20-1.1
+xdg-user-dirs-gtk 0.16-1.1
+xdg-utils 1.2.1-2
+xf86-input-libinput 1.5.0-1.2
+xfsprogs 7.2.1-1.1
+xorg-server 21.1.26-1.1
+xorg-xhost 1.0.10-1.2
+xorg-xwininfo 1.1.7-1.1
+xvidcore 1.3.7-4.1
+xz 5.8.5-2
+yay 13.1.0-1
+zenity 4.2.2-1.2
+zip 3.0-14.1
+zoxide 0.11.0-1.1
+zsh 5.9.2-1.1
+zsh-autosuggestions 0.7.1-1
+zsh-syntax-highlighting 0.8.0-2
+zstd 1.6.0-2
+NAME          SIZE FSTYPE MOUNTPOINT ROTA SCHED
+zram0           8G swap   [SWAP]        0 
+nvme0n1     476,9G                      0 none
+├─nvme0n1p1   512M vfat   /boot/efi     0 none
+└─nvme0n1p2 476,4G btrfs  /var/log      0 none
+--- Chassi & Energia ---
+3
+/sys/class/backlight/:
+total 0
+drwxr-xr-x  2 root root 0 15 dez 21:18 .
+drwxr-xr-x 75 root root 0 15 dez 21:18 ..
+
+/sys/class/power_supply/:
+total 0
+drwxr-xr-x  2 root root 0 15 dez 21:18 .
+drwxr-xr-x 75 root root 0 15 dez 21:18 ..
+
+=== 2. AUDITORIA NATIVA (CRAFT-AUDIT & GRUB) ===
+GAMING=8
+kernel: 7.3.8-1-cachyos-eac (o kernel EAC da casa vivo — Fortnite/EAC pronto)
+ntsync: /dev/ntsync vivo, modo 0666 (a regra da casa — o Proton lê o device direto)
+max_map_count: 1048576 (o alvo 1048576 da casa — UE5/Proton/EAC sem ENOMEM)
+ulimit -n: soft 1048576 · hard 2097152 (o teto da casa 1048576:2097152 veste no login — a sessão corrente segue com o que nasceu)
+scx-lavd: o processo vivo no /proc (o escalonador latência-first da casa)
+vulkan: loader 64-bit ✓ · loader 32-bit ✓ · ICDs: radeon_icd
+Secure Boot: desligado (escolha do boot — o guiado veste: elite-tune --secureboot)
+Kernel Lockdown: integrity (o LSM ativo — módulo não assinado e kmem do root vedados; a sonda Super-I/O do coolercontrold morre no [integrity]: NÃO é Secure Boot)
+CLEAN
+ACTIONS=0
+CLEAN
+2
+elite-grub-theme: archcraft-elite — O VESTIDO (/boot/grub/themes/archcraft-elite/theme.txt)
+elite-grub-theme: starfield — solto (/boot/grub/themes/starfield/theme.txt)
+elite-grub-theme: check: GRUB_THEME → /boot/grub/themes/archcraft-elite/theme.txt (o alvo vive)
+elite-grub-theme: check: o stamp casa com o pacote (o /boot veste a última dose)
+elite-grub-theme: check: as fontes .pf2 12/16/24 vivem no chão do boot
+elite-grub-theme: check: SAÚDE (o tema do boot está inteiro)
+
+=== 3. WORKSPACES REAIS (EXT_WORKSPACE_MANAGER_V1 & DESK) ===
+total 12
+drwxr-xr-x  2 chris chris 220 15 dez 21:18 .
+drwx------ 14 chris chris 420 15 dez 21:18 ..
+-rw-r--r--  1 chris chris 162 15 dez 21:18 audio-known
+srw-------  1 chris chris   0 15 dez 21:18 bus.sock
+-rw-r--r--  1 chris chris   3 15 dez 21:18 display-applied
+-rw-r--r--  1 chris chris   0 15 dez 21:18 display-apply.lock
+-rw-r--r--  1 chris chris   0 15 dez 21:18 resident-dock.lock
+-rw-r--r--  1 chris chris   0 15 dez 21:18 resident-swaync.lock
+-rw-r--r--  1 chris chris   0 15 dez 21:18 resident-swayosd.lock
+-rw-r--r--  1 chris chris   0 15 dez 21:18 resident-topbar.lock
+-rw-r--r--  1 chris chris   4 15 dez 21:18 session.lock
+desk atual: N/A
+elite-daemon: bus.cliente 9 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 10 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 11 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 12 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 13 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 14 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 15 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 16 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 17 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 18 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 19 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 20 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 21 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 22 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 23 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 24 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 25 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 26 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 27 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 28 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon supervise: dock no ar (pid 1061)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+(craft-dock-rs:1061): Gdk-WARNING **: 19:22:32.242: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+(craft-dock-rs:1061): Gdk-WARNING **: 19:36:29.787: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING)
+elite-daemon supervise: dock no ar (pid 1076)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+elite-daemon: bus.cliente 3 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 4 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon supervise: dock no ar (pid 1064)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+mesa: o compositor anuncia ext_workspace_manager_v1 v1 — a sonda registra; a migração da mesa aprendida para o protocolo nasce quando o rig confirmar
+elite-daemon supervise: dock no ar (pid 1077)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+elite-daemon: bus.cliente 5 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 6 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 7 = elite-daemon-desk (a sessão ganhou olhos)
+mesa: ext_workspace_manager_v1 v1 BINDADO — o state.active de cada handle veste a mesa REAL (o papel $XDG_RUNTIME_DIR/elite/desk e o bus no MESMO evento; a dock isola por mesa em toda troca; v161)
+elite-daemon: cliente Wayland NATIVO no ar (foreign-toplevel + idle-notify + mesas ext-workspace)
+elite-daemon supervise: dock no ar (pid 1072)
+elite-daemon: bus.cliente 1 = craft-dock-rs (a sessão ganhou olhos)
+
+=== 4. TESTE VIVO DE CLIPBOARD (WAYLAND <-> XWAYLAND & PERSISTENCIA) ===
+Processos clipboard ativos: 2379 bash -c  TMP_DIR="$(mktemp -d /tmp/elite-test-v161.XXXXXX)" ORIG_WL="$(timeout 2 wl-paste -n 2>/dev/null || true)" ORIG_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || true)"  cleanup() {   if [ -n "$ORIG_WL" ]; then     printf "%s" "$ORIG_WL" | timeout 2 wl-copy 2>/dev/null || true   else     timeout 2 wl-copy --clear 2>/dev/null || true   fi   if [ -n "$ORIG_X11" ]; then     printf "%s" "$ORIG_X11" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   fi   rm -rf "$TMP_DIR" } trap cleanup EXIT  {   echo "=================================================================="   echo "DUMP PROFUNDO & BANCADA DE TESTES — ARCHCRAFT ELITE 1.0-161"   echo "Data: $(date -Is)"   echo "=================================================================="    echo -e "\n=== 1. IDENTIDADE, PACOTES ANTI-REDUNDANCIA, KERNEL E HARDWARE ==="   uname -a   cat /proc/cmdline   pacman -Q elite-system labwc xorg-xwayland wl-clipboard xclip paru yay cachyos-packageinstaller cachyos-rate-mirrors octopi flatpak gearlever wdisplays xarchiver thunar thunar-archive-plugin 2>&1 || true   echo "--- Pacotes explicitos instalados ---"   pacman -Qe 2>&1 || true   lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,ROTA,SCHED 2>&1 || true   findmnt -no TARGET,FSTYPE,OPTIONS / /home 2>&1 || true   echo "--- Chassi & Energia ---"   cat /sys/class/dmi/id/chassis_type 2>/dev/null || true   ls -la /sys/class/power_supply/ /sys/class/backlight/ 2>&1 || true    echo -e "\n=== 2. AUDITORIA NATIVA (CRAFT-AUDIT & GRUB) ==="   craft-audit gaming-eac / 2>&1 || true   craft-audit xml ~/.config/labwc/rc.xml 2>&1 || true   craft-audit xml ~/.config/labwc/menu.xml 2>&1 || true   craft-audit labwc-actions ~/.config/labwc/rc.xml 2>&1 || true   craft-audit binds-osd ~/.config/labwc/rc.xml 2>&1 || true   craft-audit hello "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   craft-audit windows "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   sudo -n elite-grub-theme --list 2>&1 || true   sudo -n elite-grub-theme --check 2>&1 || true    echo -e "\n=== 3. WORKSPACES REAIS (EXT_WORKSPACE_MANAGER_V1 & DESK) ==="   ls -la /run/user/$(id -u)/elite/ 2>&1 || true   echo "desk atual: $(cat /run/user/$(id -u)/elite/desk 2>/dev/null || echo N/A)"   grep -Ei "mesa|workspace|desk|dock|protocolo" ~/.cache/elite/bars.log 2>/dev/null | tail -n 40 || true    echo -e "\n=== 4. TESTE VIVO DE CLIPBOARD (WAYLAND <-> XWAYLAND & PERSISTENCIA) ==="   echo "Processos clipboard ativos: $(pgrep -af "wl-paste|wl-copy|wl-clip|xclip" 2>/dev/null || echo NENHUM)"   echo "Variaveis sessao: WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-vazio} DISPLAY=${DISPLAY:-vazio} XDG_CURRENT_DESKTOP=${XDG_CURRENT_DESKTOP:-vazio} XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-vazio}"   systemctl --user show-environment 2>&1 | grep -E "^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE)=" || true    printf "ELITE_WL_TO_X11_%s" "$$" | timeout 2 wl-copy 2>/dev/null || true   sleep 0.45   RES_WL_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste A (wl-copy -> xclip): esperado=ELITE_WL_TO_X11_$$ | obtido=$RES_WL_X11"    printf "ELITE_X11_TO_WL_%s" "$$" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   sleep 0.45   RES_X11_WL="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste B (xclip -> wl-paste): esperado=ELITE_X11_TO_WL_$$ | obtido=$RES_X11_WL"    sh -c "printf \"ELITE_PERSIST_%s\" \"$$\" | wl-copy" >/dev/null 2>&1   sleep 0.45   RES_PERSIST="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste C (persistencia pos-fechamento): esperado=ELITE_PERSIST_$$ | obtido=$RES_PERSIST"    echo -e "\n=== 5. TESTE VIVO DE EXTRACAO SEGURA (WRAPPER XARCHIVER.TAP) ==="   mkdir -p "$TMP_DIR/src/pasta_travada"   echo "teste" > "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 000 "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 600 "$TMP_DIR/src/pasta_travada"   (cd "$TMP_DIR/src" && 7z a -tzip "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1 || zip -rq "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1) || true   chmod -R 700 "$TMP_DIR/src"   (cd "$TMP_DIR" && /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap extract-here "$TMP_DIR/teste0600.zip" >/dev/null 2>&1) || true   stat -c "%a %n" "$TMP_DIR/pasta_travada" "$TMP_DIR/pasta_travada/arquivo.txt" 2>&1 || true    echo -e "\n=== 6. LOJA UNIFICADA, FLATPAK REMOTES E PRE-CONFIGURACOES ==="   flatpak remotes 2>&1 || true   find ~/.config /etc/skel/.config -maxdepth 3 \( -iname "*cachyos*" -o -iname "*octopi*" \) 2>&1 || true   for f in $(find ~/.config /etc/skel/.config -maxdepth 3 \( -iname "*cachyos*" -o -iname "*octopi*" \) -type f 2>/dev/null); do     echo "--- $f ---"     cat "$f" 2>/dev/null || true   done    echo -e "\n=== 7. FOCO, WINDOW RULES (.EXE/PROTON), TILING E DIFF RC.XML ==="   diff -u /etc/skel/.config/labwc/rc.xml ~/.config/labwc/rc.xml 2>&1 || true   awk "/<focus>/,/<\/focus>/; /<windowRules>/,/<\/windowRules>/" ~/.config/labwc/rc.xml 2>&1 || true   grep -nE "keybind key=\"(C-A-F|A-Tab|W-(Left|Right|Up|Down|p|P|S-p))" ~/.config/labwc/rc.xml 2>&1 || true   ls -la /usr/local/bin/craft-display-switch 2>&1 || true    echo -e "\n=== 8. INVENTARIO DE ARTEFATOS E SERVICOS ==="   pacman -Ql elite-system 2>&1 || true   systemctl list-unit-files --state=enabled,static --no-pager 2>&1 | grep -E "elite|craft|cachyos|scx|bluetooth|upower|iwd|plymouth|sddm" || true   systemctl --user list-unit-files --no-pager 2>&1 || true   ls -la /etc/pacman.d/hooks/ /usr/local/bin/ /usr/share/applications/*elite* /usr/share/applications/*craft* 2>&1 || true    echo -e "\n=== 9. MONITOR, DISPLAYS, LOGS DA SESSAO E ANALISE EXTREMA DE BOOT ==="   wlr-randr 2>&1 || true   cat ~/.config/elite/displays.conf 2>&1 || true   tail -n 90 ~/.cache/elite/bars.log 2>&1 || true   systemd-analyze 2>&1 || true   systemd-analyze blame | head -n 20 2>&1 || true   systemd-analyze critical-chain graphical.target 2>&1 || true   systemctl --failed --no-pager 2>&1 || true   systemctl --user --failed --no-pager 2>&1 || true   wpctl status 2>&1 | head -n 35 || true   ip -br a 2>&1 || true   journalctl -b -p warning --no-pager 2>&1 || true   sudo -n snapper list 2>&1 || true } > ~/Downloads/dump-profundo-v161.txt && ls -lh ~/Downloads/dump-profundo-v161.txt 
+2497 bash -c  TMP_DIR="$(mktemp -d /tmp/elite-test-v161.XXXXXX)" ORIG_WL="$(timeout 2 wl-paste -n 2>/dev/null || true)" ORIG_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || true)"  cleanup() {   if [ -n "$ORIG_WL" ]; then     printf "%s" "$ORIG_WL" | timeout 2 wl-copy 2>/dev/null || true   else     timeout 2 wl-copy --clear 2>/dev/null || true   fi   if [ -n "$ORIG_X11" ]; then     printf "%s" "$ORIG_X11" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   fi   rm -rf "$TMP_DIR" } trap cleanup EXIT  {   echo "=================================================================="   echo "DUMP PROFUNDO & BANCADA DE TESTES — ARCHCRAFT ELITE 1.0-161"   echo "Data: $(date -Is)"   echo "=================================================================="    echo -e "\n=== 1. IDENTIDADE, PACOTES ANTI-REDUNDANCIA, KERNEL E HARDWARE ==="   uname -a   cat /proc/cmdline   pacman -Q elite-system labwc xorg-xwayland wl-clipboard xclip paru yay cachyos-packageinstaller cachyos-rate-mirrors octopi flatpak gearlever wdisplays xarchiver thunar thunar-archive-plugin 2>&1 || true   echo "--- Pacotes explicitos instalados ---"   pacman -Qe 2>&1 || true   lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,ROTA,SCHED 2>&1 || true   findmnt -no TARGET,FSTYPE,OPTIONS / /home 2>&1 || true   echo "--- Chassi & Energia ---"   cat /sys/class/dmi/id/chassis_type 2>/dev/null || true   ls -la /sys/class/power_supply/ /sys/class/backlight/ 2>&1 || true    echo -e "\n=== 2. AUDITORIA NATIVA (CRAFT-AUDIT & GRUB) ==="   craft-audit gaming-eac / 2>&1 || true   craft-audit xml ~/.config/labwc/rc.xml 2>&1 || true   craft-audit xml ~/.config/labwc/menu.xml 2>&1 || true   craft-audit labwc-actions ~/.config/labwc/rc.xml 2>&1 || true   craft-audit binds-osd ~/.config/labwc/rc.xml 2>&1 || true   craft-audit hello "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   craft-audit windows "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   sudo -n elite-grub-theme --list 2>&1 || true   sudo -n elite-grub-theme --check 2>&1 || true    echo -e "\n=== 3. WORKSPACES REAIS (EXT_WORKSPACE_MANAGER_V1 & DESK) ==="   ls -la /run/user/$(id -u)/elite/ 2>&1 || true   echo "desk atual: $(cat /run/user/$(id -u)/elite/desk 2>/dev/null || echo N/A)"   grep -Ei "mesa|workspace|desk|dock|protocolo" ~/.cache/elite/bars.log 2>/dev/null | tail -n 40 || true    echo -e "\n=== 4. TESTE VIVO DE CLIPBOARD (WAYLAND <-> XWAYLAND & PERSISTENCIA) ==="   echo "Processos clipboard ativos: $(pgrep -af "wl-paste|wl-copy|wl-clip|xclip" 2>/dev/null || echo NENHUM)"   echo "Variaveis sessao: WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-vazio} DISPLAY=${DISPLAY:-vazio} XDG_CURRENT_DESKTOP=${XDG_CURRENT_DESKTOP:-vazio} XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-vazio}"   systemctl --user show-environment 2>&1 | grep -E "^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE)=" || true    printf "ELITE_WL_TO_X11_%s" "$$" | timeout 2 wl-copy 2>/dev/null || true   sleep 0.45   RES_WL_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste A (wl-copy -> xclip): esperado=ELITE_WL_TO_X11_$$ | obtido=$RES_WL_X11"    printf "ELITE_X11_TO_WL_%s" "$$" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   sleep 0.45   RES_X11_WL="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste B (xclip -> wl-paste): esperado=ELITE_X11_TO_WL_$$ | obtido=$RES_X11_WL"    sh -c "printf \"ELITE_PERSIST_%s\" \"$$\" | wl-copy" >/dev/null 2>&1   sleep 0.45   RES_PERSIST="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste C (persistencia pos-fechamento): esperado=ELITE_PERSIST_$$ | obtido=$RES_PERSIST"    echo -e "\n=== 5. TESTE VIVO DE EXTRACAO SEGURA (WRAPPER XARCHIVER.TAP) ==="   mkdir -p "$TMP_DIR/src/pasta_travada"   echo "teste" > "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 000 "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 600 "$TMP_DIR/src/pasta_travada"   (cd "$TMP_DIR/src" && 7z a -tzip "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1 || zip -rq "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1) || true   chmod -R 700 "$TMP_DIR/src"   (cd "$TMP_DIR" && /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap extract-here "$TMP_DIR/teste0600.zip" >/dev/null 2>&1) || true   stat -c "%a %n" "$TMP_DIR/pasta_travada" "$TMP_DIR/pasta_travada/arquivo.txt" 2>&1 || true    echo -e "\n=== 6. LOJA UNIFICADA, FLATPAK REMOTES E PRE-CONFIGURACOES ==="   flatpak remotes 2>&1 || true   find ~/.config /etc/skel/.config -maxdepth 3 \( -iname "*cachyos*" -o -iname "*octopi*" \) 2>&1 || true   for f in $(find ~/.config /etc/skel/.config -maxdepth 3 \( -iname "*cachyos*" -o -iname "*octopi*" \) -type f 2>/dev/null); do     echo "--- $f ---"     cat "$f" 2>/dev/null || true   done    echo -e "\n=== 7. FOCO, WINDOW RULES (.EXE/PROTON), TILING E DIFF RC.XML ==="   diff -u /etc/skel/.config/labwc/rc.xml ~/.config/labwc/rc.xml 2>&1 || true   awk "/<focus>/,/<\/focus>/; /<windowRules>/,/<\/windowRules>/" ~/.config/labwc/rc.xml 2>&1 || true   grep -nE "keybind key=\"(C-A-F|A-Tab|W-(Left|Right|Up|Down|p|P|S-p))" ~/.config/labwc/rc.xml 2>&1 || true   ls -la /usr/local/bin/craft-display-switch 2>&1 || true    echo -e "\n=== 8. INVENTARIO DE ARTEFATOS E SERVICOS ==="   pacman -Ql elite-system 2>&1 || true   systemctl list-unit-files --state=enabled,static --no-pager 2>&1 | grep -E "elite|craft|cachyos|scx|bluetooth|upower|iwd|plymouth|sddm" || true   systemctl --user list-unit-files --no-pager 2>&1 || true   ls -la /etc/pacman.d/hooks/ /usr/local/bin/ /usr/share/applications/*elite* /usr/share/applications/*craft* 2>&1 || true    echo -e "\n=== 9. MONITOR, DISPLAYS, LOGS DA SESSAO E ANALISE EXTREMA DE BOOT ==="   wlr-randr 2>&1 || true   cat ~/.config/elite/displays.conf 2>&1 || true   tail -n 90 ~/.cache/elite/bars.log 2>&1 || true   systemd-analyze 2>&1 || true   systemd-analyze blame | head -n 20 2>&1 || true   systemd-analyze critical-chain graphical.target 2>&1 || true   systemctl --failed --no-pager 2>&1 || true   systemctl --user --failed --no-pager 2>&1 || true   wpctl status 2>&1 | head -n 35 || true   ip -br a 2>&1 || true   journalctl -b -p warning --no-pager 2>&1 || true   sudo -n snapper list 2>&1 || true } > ~/Downloads/dump-profundo-v161.txt && ls -lh ~/Downloads/dump-profundo-v161.txt 
+Variaveis sessao: WAYLAND_DISPLAY=wayland-0 DISPLAY=:0 XDG_CURRENT_DESKTOP=labwc:wlroots XDG_SESSION_TYPE=wayland
+DISPLAY=:0
+WAYLAND_DISPLAY=wayland-0
+XDG_CURRENT_DESKTOP=labwc:wlroots
+XDG_SESSION_TYPE=wayland
+Teste A (wl-copy -> xclip): esperado=ELITE_WL_TO_X11_2379 | obtido=FALHA_OU_TIMEOUT
+Teste B (xclip -> wl-paste): esperado=ELITE_X11_TO_WL_2379 | obtido=ELITE_WL_TO_X11_2379
+Teste C (persistencia pos-fechamento): esperado=ELITE_PERSIST_2379 | obtido=ELITE_PERSIST_2379
+
+=== 5. TESTE VIVO DE EXTRACAO SEGURA (WRAPPER XARCHIVER.TAP) ===
+stat: não foi possível obter statx de '/tmp/elite-test-v161.nEHDJx/pasta_travada': Arquivo ou diretório inexistente
+stat: não foi possível obter statx de '/tmp/elite-test-v161.nEHDJx/pasta_travada/arquivo.txt': Arquivo ou diretório inexistente
+
+=== 6. LOJA UNIFICADA, FLATPAK REMOTES E PRE-CONFIGURACOES ===
+flathub	system
+flathub	user
+/home/chris/.config/octopi
+/home/chris/.config/octopi/octopi.conf
+/home/chris/.config/CachyOS
+/home/chris/.config/CachyOS/cachyos-pi.conf
+/home/chris/.config/cachyos-packageinstaller
+--- /home/chris/.config/octopi/octopi.conf ---
+[General]
+Aur_Tool_Name=yay
+Backend=alpm
+Cache_Cleaner_Window_Size=@ByteArray(\x1\xd9\xd0\xcb\0\x3\0\0\0\0\0\0\0\0\0\0\0\0\x2\xe3\0\0\x1\xd0\0\0\0\0\0\0\0\0\0\0\x2\xe3\0\0\x1\xd0\0\0\0\0\0\0\0\0\a\x80\0\0\0\0\0\0\0\0\0\0\x2\xe3\0\0\x1\xd0)
+Current_Tab_Index=3
+Distro_RSS_Url=https://archlinux.org/feeds/news/
+Instant_Search=true
+Keep_Num_Installed=0
+Keep_Num_Uninstalled=0
+OptionalDeps_Window_Size=@ByteArray(\x1\xd9\xd0\xcb\0\x3\0\0\0\0\0\0\0\0\0\0\0\0\x2/\0\0\x1\x91\0\0\0\0\0\0\0\0\0\0\x2/\0\0\x1\x91\0\0\0\0\0\0\0\0\a\x80\0\0\0\0\0\0\0\0\0\0\x2/\0\0\x1\x91)
+PackageList_Ordered_Col=0
+PackageList_Sort_Order=0
+Package_Download_Size_Column_Width=120
+Package_Icon_Column_Width=49
+Package_Name_Column_Width=400
+Package_Repository_Column_Width=150
+Package_Version_Column_Width=260
+Search_Method=0
+Show_Groups_Panel=false
+Splitter_Horizontal_State=@ByteArray(\0\0\0\xff\0\0\0\x1\0\0\0\x2\0\0\0\xc0\0\0\0\xf9\x1\xff\xff\xff\xff\x1\0\0\0\x2\0)
+Transaction_Window_Size=@ByteArray(\x1\xd9\xd0\xcb\0\x3\0\0\0\0\0\0\0\0\0\0\0\0\x1\xe9\0\0\x1i\0\0\0\0\0\0\0\0\0\0\x1\xe9\0\0\x1i\0\0\0\0\0\0\0\0\a\x80\0\0\0\0\0\0\0\0\0\0\x1\xe9\0\0\x1i)
+Use_Default_App_Icon=true
+Window_Size=@ByteArray(\x1\xd9\xd0\xcb\0\x3\0\0\0\0\0\0\0\0\0\0\0\0\x3\x33\0\0\x2\a\0\0\0\0\0\0\0\0\0\0\x3\x33\0\0\x2\a\0\0\0\0\0\0\0\0\a\x80\0\0\0\0\0\0\0\0\0\0\x3\x33\0\0\x2\a)
+--- /home/chris/.config/CachyOS/cachyos-pi.conf ---
+[appearance]
+mode=system
+theme=classic
+
+[appimage]
+enabled=true
+
+[aur]
+enabled=true
+
+[flatpak]
+enabled=true
+
+=== 7. FOCO, WINDOW RULES (.EXE/PROTON), TILING E DIFF RC.XML ===
+--- /etc/skel/.config/labwc/rc.xml	2026-12-15 20:30:33.000000000 -0300
++++ /home/chris/.config/labwc/rc.xml	2026-12-15 21:17:31.390271411 -0300
+@@ -333,13 +333,6 @@
+ 
+   <focus>
+     <followMouse>no</followMouse>
+-    <!-- v161 — O FOCO SOBE JUNTO (o dump-profundo-v160 fotografou o
+-         raiseOnFocus="no" de era: a janela do foot atrás de um jogo
+-         Proton/Xwayland ganhava o FOCO DE TECLADO sem subir — as
+-         teclas iam para uma janela INVISÍVEL e o dono perdia o
+-         comando da mesa; o mesmo buraco vestia a saída do F11 do
+-         jogo). O raise+focus é o par UNIFICADO: quem ganha o foco
+-         ganha a frente — o teclado nunca fala com quem está escondido. -->
+     <raiseOnFocus>yes</raiseOnFocus>
+   </focus>
+ 
+@@ -520,15 +513,6 @@
+     <keybind key="S-Print">
+       <action name="Execute" command="craft-shot full" />
+     </keybind>
+-    <!-- v161 — SUPER+P É PROJEÇÃO (a memória muscular do planeta: o
+-         W-p de era era o print de região do teclado 75% — a E136
+-         migra o COMBO de print para o W-S-p (a região, o gesto mais
+-         usado) e o Super+P veste o SELETOR DE PROJEÇÃO da casa: os
+-         QUATRO modos canônicos (estender/duplicar/somente
+-         segunda/somente principal) no craft-pick, com o hotplug do
+-         daemon perguntando o MESMO menu quando a segunda tela
+-         acorda; a tela inteira segue na tecla NATIVA S-Print de
+-         sempre). -->
+     <keybind key="W-p">
+       <action name="Execute" command="craft-display-switch menu" />
+     </keybind>
+@@ -624,14 +608,8 @@
+          SnapToRegion é validado no arranque (região inexistente =
+          'Invalid SnapToRegion id' no log do labwc). F16.2: o W-Up
+          subiu para ToggleMaximize acima — o SNAP DE TOPO segue no
+-         arraste magnético (a janela encosta no teto e encaixa).
+-         v161 — O W-DOWN É A CONVENÇÃO UNIVERSAL (a ordem da dose: o
+-         ToggleSnapToEdge 'down' de era cede o lugar ao gesto Windows
+-         de sempre — maximizada? RESTAURA (Unmaximize); janela comum?
+-         MINIMIZA (Iconify); o snap de fundo segue no arraste magnético
+-         como o de topo — o If de UM nível com o query <maximized> é a
+-         MESMA gramática do ciclo de quadrantes ao lado, validada pelo
+-         craft-audit labwc-actions da porta F28). -->
++         arraste magnético (a janela encosta no teto e encaixa) e o
++         W-Down segue ToggleSnapToEdge 'down' com o seu ciclo. -->
+     <keybind key="W-Left">
+       <action name="If">
+         <query>
+@@ -767,29 +745,6 @@
+       <action name="Exit" />
+     </keybind>
+ 
+-    <!-- ===== v161 — O CERCO DO TTY (C-A-F3..F12 MORTOS) ==================
+-         A evidência do dump-profundo-v160: NENHUM C-A-F* vestia action
+-         None — um Ctrl+Alt+F7 de distração (o atalho de VT que o
+-         Xorg de sempre consagrou) jogava o dono para o CONSOLE TTY
+-         PRETO no meio do jogo/trabalho, sem greeter e sem volta óbvia
+-         para quem não decora o C-A-F2. O CERCO: o labwc consome
+-         C-A-F1 (a própria sessão) e o C-A-F2 segue LIVRE (a escada de
+-         socorro de sempre — o dono que PRECISA do console tem UMA
+-         porta de intenção); F3..F12 (os VTs 3..12 do kernel) morrem
+-         com <action name="None"/> — o atalho ACIDENTAL deixa de
+-         existir. A gramática é a do labwc-config(5): keybind com
+-         action None nega o bind padrão sem inventar comando. -->
+-    <keybind key="C-A-F3"><action name="None" /></keybind>
+-    <keybind key="C-A-F4"><action name="None" /></keybind>
+-    <keybind key="C-A-F5"><action name="None" /></keybind>
+-    <keybind key="C-A-F6"><action name="None" /></keybind>
+-    <keybind key="C-A-F7"><action name="None" /></keybind>
+-    <keybind key="C-A-F8"><action name="None" /></keybind>
+-    <keybind key="C-A-F9"><action name="None" /></keybind>
+-    <keybind key="C-A-F10"><action name="None" /></keybind>
+-    <keybind key="C-A-F11"><action name="None" /></keybind>
+-    <keybind key="C-A-F12"><action name="None" /></keybind>
+-
+     <!-- ===== Mídia (knob do F75 Max + teclas Fn de notebook/fone) =====
+          v156 — O VOLUME TEM NOME: as teclas de volume vestem o
+          elite-select vol (raise · lower · mute — o wpctl mora DENTRO do
+@@ -862,6 +817,16 @@
+     <keybind key="XF86Display">
+       <action name="Execute" command="wdisplays" />
+     </keybind>
++    <keybind key="C-A-F3"><action name="None" /></keybind>
++    <keybind key="C-A-F4"><action name="None" /></keybind>
++    <keybind key="C-A-F5"><action name="None" /></keybind>
++    <keybind key="C-A-F6"><action name="None" /></keybind>
++    <keybind key="C-A-F7"><action name="None" /></keybind>
++    <keybind key="C-A-F8"><action name="None" /></keybind>
++    <keybind key="C-A-F9"><action name="None" /></keybind>
++    <keybind key="C-A-F10"><action name="None" /></keybind>
++    <keybind key="C-A-F11"><action name="None" /></keybind>
++    <keybind key="C-A-F12"><action name="None" /></keybind>
+   </keyboard>
+ 
+   <mouse>
+@@ -1026,23 +991,6 @@
+              dose — o craft-dump diagnostica a geometria REAL da janela
+              XWayland (a âncora, o tamanho e o estado) na perícia. -->
+     <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+-    <!-- v161 — O *.exe VOLTA A SER JANELA DE VERDADE (a evidência do
+-         dump-profundo-v160: a regra genérica identifier="*.exe" com
+-         ToggleFullscreen + ignoreConfigureRequest capturava o
+-         RobloxStudioBeta.exe E a janela splash de carregamento dele
+-         (400x150) — utilitários Windows, instaladores e editores
+-         nasciam PRESOS em tela cheia, sem barra de título, sem botão
+-         X, sem redimensionamento: a splash de 400x150 virava um
+-         RETÂNGULO fullscreen que o dono não conseguia FECHAR. A lei
+-         nova: a tela cheia automática é SÓ do jogo dedicado
+-         (steam_app_* de cima — o contrato do Steam/Proton); o *.exe
+-         ganha a DECORAÇÃO NORMAL DA CASA (serverDecoration="yes" —
+-         a moldura completa com minimizar/maximizar/FECHAR e o
+-         redimensionamento livre de qualquer janela da mesa; o
+-         ToggleFullscreen segue NA MÃO do dono: W-f e F11, as duas
+-         portas canônicas de sempre). O TuxBlox/Roblox Studio vira
+-         janela encaixável como QUALQUER app — o dono move, redimensiona
+-         e fecha com o X. -->
+     <windowRule identifier="*.exe" serverDecoration="yes" />
+     <!-- F33 (1.0-153) — A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES DE IMAGEM:
+          o print do dono fotografou o imv (o visualizador padrão da
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>yes</raiseOnFocus>
+  </focus>
+  <windowRules>
+    <!-- As regras da casa: as ações de primeiro mapa (abaixo) e os
+         clientes X11/Proton (eles não negociam xdg-decoration). App que
+         precise de regra própria: escreva DEPOIS destas (last-match-wins
+         — o man: "later config entries have higher priority") e tire o
+         marcador do cabeçalho: o arquivo vira personalizado e a casa
+         nunca mais o renova. -->
+    <!-- E70/E123 — A ÁREA SE ORGANIZA NO LANÇAMENTO: o navegador e o Code
+         nascem maximizados por AÇÃO no primeiro mapa (o man lista as
+         propriedades da windowRule e maximized não está nelas · maximized
+         é CRITÉRIO; quem maximiza é a ação, que roda no único evento da
+         windowRule, ON_FIRST_MAP). Dois identifiers exatos: glob não tem
+         alternância. E199 F1: o identifier da coroa é o firefox de sempre. -->
+    <windowRule identifier="firefox" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <windowRule identifier="Code" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <!-- F14 (1.0-133) → F29 (1.0-149) — OS UTILITÁRIOS RÁPIDOS NASCEM NO
+         CENTRO: as ferramentas de uma vaga (o mixer pwvucontrol do botão
+         de áudio, o blueman-manager do W-S-b, o GParted do craft-root-gui,
+         o agente polkit e o craft-pick do card de menu) são janelas de UMA
+         decisão — nascer coladas no canto superior esquerdo (0,0) é
+         barulho visual que o dono caça na tela. A centralização agora é
+         do COMPOSITOR, de FÁBRICA: <placement><policy>center</policy>
+         (labwc-config(5) §PLACEMENT) veste TODO toplevel novo no centro
+         do output útil — SEM identifier por app, SEM ação de primeiro
+         mapa, SEM a exceção que a regra de era sempre foi. A saga das
+         8 regras (F14 "Center" → F27 "MoveToCenter" → F28 "MoveTo
+         x=center") morre AQUI: nenhuma das três formas centralizou
+         NADA (a primeira era ação inexistente, a segunda idem, a
+         terceira parseava "center" como 0,0 e MOVIA a janela para o
+         canto — o dump da 1.0-148 é a prova). Quem precisa de posição
+         própria escreve a regra DEPOIS destas (last-match-wins) com o
+         MoveTo de INTEIROS EM PIXELS (a única gramática do labwc-
+         actions(5)): <action name="MoveTo" x="520" y="320" />. -->
+    <!-- F29 (1.0-149) — T2 · O FOCO QUE NÃO PUXA A MESA: os navegadores
+         (Firefox o coroa, Code o par) nascem maximizados por AÇÃO no
+         primeiro mapa E com ignoreFocusRequest="yes" — a propriedade
+         documentada do labwc-config(5) §WINDOW RULES que faz a janela
+         em SEGUNDO PLANO (download terminando, aba restaurando, o
+         foco de inicialização do próprio Electron) NUNCA roubar o
+         foco da mesa onde o dono trabalha: o pedido de foco de fundo
+         é IGNORADO pelo compositor. O clique EXPLÍCITO na dock/barra
+         segue focando e trocando a mesa na hora (o caminho do dono);
+         o ignoreFocusRequest só cala o PUXÃO automático — a janela
+         que o dono não pediu não muda a mesa dele. -->
+    <!-- 1.0-104 — OS CLIENTES XWAYLAND/PROTON DA CASA (labwc 0.20.3,
+         labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
+         o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do
+         Wine/Hydra). O contrato do jogo:
+           · <action name="ToggleFullscreen" /> — v2.1 (F35 · 1.0-155):
+             O JOGO NASCE EM TELA CHEIA pelo ToggleFullscreen DO
+             COMPOSITOR no primeiro mapa (a ação da windowRule roda
+             ON_FIRST_MAP — a mesma porta do W-f/F11 de sempre). O
+             serverDecoration="yes" de 1.0-104 SAIU: a moldura declarada
+             ao cliente X11 que pede a tela inteira (1920x1080 ancorada
+             em (0,0)) DESLOCAVA a janela — a barra de título comia a
+             faixa de cima do jogo e a âncora (0,0) do cliente já não
+             batia com a do servidor (o relato do laboratório: o jogo
+             "nascia torto" no XWayland). Em tela cheia a moldura é
+             nula — nada a declarar;
+           · ignoreConfigureRequest="yes" — o jogo X11 NÃO se posiciona e
+             não se dimensiona sozinho (o man: "prevents a X11 window to
+             position and size itself"): o LOOP DE PISCADA dos jogos
+             MonoGame/SDL ao maximizar morre na raiz — o jogo pedia o
+             tamanho da tela, o labwc maximizava, o jogo via o tamanho
+             diferente do pedido e pedia DE NOVO (ConfigureRequest em
+             círculo); o ToggleFullscreen REAL é do COMPOSITOR (W-f e
+             F11 — as duas portas canônicas de sempre, a ação labwc —
+             nunca a auto-maximização do cliente; os aliases A-F11 e
+             A-Return de era saíram na F16.2). O xorg-xwininfo viaja na
+             dose — o craft-dump diagnostica a geometria REAL da janela
+             XWayland (a âncora, o tamanho e o estado) na perícia. -->
+    <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <windowRule identifier="*.exe" serverDecoration="yes" />
+    <!-- F33 (1.0-153) — A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES DE IMAGEM:
+         o print do dono fotografou o imv (o visualizador padrão da
+         casa) nascendo SEM titlebar, SEM borda e SEM botões de janela —
+         o imv/swayimg desenham a janela NUA e NÃO pedem decoração ao
+         compositor (o cliente Wayland que não negocia xdg-decoration
+         fica sem moldura NENHUMA no labwc). A regra declara
+         serverDecoration="yes" para os app-ids da família (glob(7):
+         identifier = app_id do Wayland — o "imv" do visualizador de
+         sempre e o "swayimg" do irmão de [extra]): a moldura da casa
+         nasce JUNTO no primeiro mapa, com os botões e a barra de
+         título de TODO toplevel da mesa (o mesmo remédio de 1.0-104
+         para os clientes X11/Proton — aqui o cliente é Wayland nativo
+         e a windowRule é o único caminho). -->
+    <windowRule identifier="imv*" serverDecoration="yes" />
+    <windowRule identifier="swayimg*" serverDecoration="yes" />
+    <!-- Exemplo para o dono (COMENTADO — descomente para ativar; a sintaxe
+         é glob(7): identifier exato, sem '^', sem '|'): <windowRule
+         identifier="org.pulseaudio.pavucontrol"><action
+         name="ToggleAlwaysOnTop" /></windowRule> -->
+    <!-- Outro exemplo: <windowRule identifier="foot" skipTaskbar="yes" /> -->
+    <!-- E191 T4 → E195 T2 — A WINDOWRULE DO NMTUI DE ERA MORREU COM ELE
+         (a porta da rede é o elite-abre-rede de sempre — o iwgtk
+         veste a própria janela; o iwctl no foot de queda honesta
+         ganha o app-id foot de sempre, a janela da casa) -->
+  </windowRules>
+516:    <keybind key="W-p">
+519:    <keybind key="W-S-p">
+566:    <keybind key="A-Tab">
+591:    <keybind key="W-Up">
+613:    <keybind key="W-Left">
+626:    <keybind key="W-Right">
+639:    <keybind key="W-Down">
+820:    <keybind key="C-A-F3"><action name="None" /></keybind>
+821:    <keybind key="C-A-F4"><action name="None" /></keybind>
+822:    <keybind key="C-A-F5"><action name="None" /></keybind>
+823:    <keybind key="C-A-F6"><action name="None" /></keybind>
+824:    <keybind key="C-A-F7"><action name="None" /></keybind>
+825:    <keybind key="C-A-F8"><action name="None" /></keybind>
+826:    <keybind key="C-A-F9"><action name="None" /></keybind>
+827:    <keybind key="C-A-F10"><action name="None" /></keybind>
+828:    <keybind key="C-A-F11"><action name="None" /></keybind>
+829:    <keybind key="C-A-F12"><action name="None" /></keybind>
+-rwxr-xr-x 1 root root 11294 15 dez 20:30 /usr/local/bin/craft-display-switch
+
+=== 8. INVENTARIO DE ARTEFATOS E SERVICOS ===
+elite-system /etc/
+elite-system /etc/environment.d/
+elite-system /etc/environment.d/10-elite-gaming.conf
+elite-system /etc/gamemode.ini
+elite-system /etc/modules-load.d/
+elite-system /etc/modules-load.d/elite-ntsync.conf
+elite-system /etc/modules-load.d/elite-sensors.conf
+elite-system /etc/polkit-1/
+elite-system /etc/polkit-1/rules.d/
+elite-system /etc/polkit-1/rules.d/49-elite.rules
+elite-system /etc/polkit-1/rules.d/50-elite-gamemode.rules
+elite-system /etc/polkit-1/rules.d/50-elite-power.rules
+elite-system /etc/profile.d/
+elite-system /etc/profile.d/10-elite-defaults.sh
+elite-system /etc/skel/
+elite-system /etc/skel/.local/
+elite-system /etc/skel/.local/share/
+elite-system /etc/skel/.local/share/applications/
+elite-system /etc/skel/.local/share/applications/blueman-manager.desktop
+elite-system /etc/skel/.local/share/applications/btrfs-assistant.desktop
+elite-system /etc/skel/.local/share/applications/gparted.desktop
+elite-system /etc/skel/.local/share/applications/lwgtk.desktop
+elite-system /etc/skel/.local/share/applications/pwvucontrol.desktop
+elite-system /etc/skel/.local/share/applications/thunar-bulk-rename.desktop
+elite-system /etc/skel/.local/share/applications/thunar-settings.desktop
+elite-system /etc/skel/.local/share/applications/wdisplays.desktop
+elite-system /etc/sudoers.d/
+elite-system /etc/sudoers.d/99-elite-clean
+elite-system /etc/sysctl.d/
+elite-system /etc/sysctl.d/99-elite-gaming.conf
+elite-system /etc/sysctl.d/99-elite-performance.conf
+elite-system /etc/systemd/
+elite-system /etc/systemd/system/
+elite-system /etc/systemd/system/elite-acpi-wakeup.service
+elite-system /etc/systemd/system/elite-firstboot.service
+elite-system /etc/systemd/system/elite-keyring-fix.service
+elite-system /etc/systemd/system/elite-keyring-fix.timer
+elite-system /etc/systemd/system/elite-session-probe.service
+elite-system /etc/systemd/system/elite-sweep.service
+elite-system /etc/systemd/system/elite-wake-guard.service
+elite-system /etc/systemd/system/paccache.service.d/
+elite-system /etc/systemd/system/paccache.service.d/override.conf
+elite-system /etc/systemd/system/scx-lavd.service
+elite-system /etc/systemd/system/scx_loader.service.d/
+elite-system /etc/systemd/system/scx_loader.service.d/elite.conf
+elite-system /etc/systemd/system/systemd-networkd-wait-online.service.d/
+elite-system /etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf
+elite-system /etc/systemd/user/
+elite-system /etc/systemd/user/swaync.service
+elite-system /etc/tmpfiles.d/
+elite-system /etc/tmpfiles.d/elite-bluetooth.conf
+elite-system /etc/tmpfiles.d/elite-mglru.conf
+elite-system /etc/udev/
+elite-system /etc/udev/rules.d/
+elite-system /etc/udev/rules.d/60-elite-iosched.rules
+elite-system /etc/udev/rules.d/60-ntsync.rules
+elite-system /etc/udev/rules.d/99-elite-power.rules
+elite-system /etc/udev/rules.d/99-elite-touchpad.rules
+elite-system /etc/udev/rules.d/99-elite-zram.rules
+elite-system /etc/xdg/
+elite-system /etc/xdg/tumbler/
+elite-system /etc/xdg/tumbler/tumbler.rc
+elite-system /usr/
+elite-system /usr/lib/
+elite-system /usr/lib/systemd/
+elite-system /usr/lib/systemd/system-sleep/
+elite-system /usr/lib/systemd/system-sleep/elite-resume-display
+elite-system /usr/lib/systemd/system-sleep/elite-resume-usb
+elite-system /usr/lib/systemd/system-sleep/elite-sleep-report
+elite-system /usr/lib/systemd/user/
+elite-system /usr/lib/systemd/user/craft-bar-rs.service
+elite-system /usr/lib/systemd/user/craft-dock-rs.service
+elite-system /usr/lib/systemd/user/default.target.wants/
+elite-system /usr/lib/systemd/user/default.target.wants/elite-flatpak-tuner.path
+elite-system /usr/lib/systemd/user/elite-daemon.service
+elite-system /usr/lib/systemd/user/elite-flatpak-tuner.path
+elite-system /usr/lib/systemd/user/elite-flatpak-tuner.service
+elite-system /usr/lib/udev/
+elite-system /usr/lib/udev/rules.d/
+elite-system /usr/lib/udev/rules.d/91-elite-wake-guard.rules
+elite-system /usr/local/
+elite-system /usr/local/bin/
+elite-system /usr/local/bin/calamares-elite-log
+elite-system /usr/local/bin/craft-appimage
+elite-system /usr/local/bin/craft-apps
+elite-system /usr/local/bin/craft-audit
+elite-system /usr/local/bin/craft-bar-rs
+elite-system /usr/local/bin/craft-bat
+elite-system /usr/local/bin/craft-clean
+elite-system /usr/local/bin/craft-compress
+elite-system /usr/local/bin/craft-display
+elite-system /usr/local/bin/craft-display-switch
+elite-system /usr/local/bin/craft-dock
+elite-system /usr/local/bin/craft-dock-rs
+elite-system /usr/local/bin/craft-doctor
+elite-system /usr/local/bin/craft-dump
+elite-system /usr/local/bin/craft-extract
+elite-system /usr/local/bin/craft-fix-keys
+elite-system /usr/local/bin/craft-flatpak
+elite-system /usr/local/bin/craft-game
+elite-system /usr/local/bin/craft-hello
+elite-system /usr/local/bin/craft-help
+elite-system /usr/local/bin/craft-idle
+elite-system /usr/local/bin/craft-keyring-wait
+elite-system /usr/local/bin/craft-lock
+elite-system /usr/local/bin/craft-logout
+elite-system /usr/local/bin/craft-osd
+elite-system /usr/local/bin/craft-pick
+elite-system /usr/local/bin/craft-pin
+elite-system /usr/local/bin/craft-portal-chooser
+elite-system /usr/local/bin/craft-rescue-screen
+elite-system /usr/local/bin/craft-rice
+elite-system /usr/local/bin/craft-rollback
+elite-system /usr/local/bin/craft-root-gui
+elite-system /usr/local/bin/craft-shot
+elite-system /usr/local/bin/craft-suspend
+elite-system /usr/local/bin/craft-update
+elite-system /usr/local/bin/craft-vigil
+elite-system /usr/local/bin/craft-wake-guard
+elite-system /usr/local/bin/elite-abre-rede
+elite-system /usr/local/bin/elite-acpi-wakeup
+elite-system /usr/local/bin/elite-brightness
+elite-system /usr/local/bin/elite-chassi
+elite-system /usr/local/bin/elite-clean
+elite-system /usr/local/bin/elite-daemon
+elite-system /usr/local/bin/elite-dose
+elite-system /usr/local/bin/elite-drivers
+elite-system /usr/local/bin/elite-eac
+elite-system /usr/local/bin/elite-ferramentas
+elite-system /usr/local/bin/elite-flathub
+elite-system /usr/local/bin/elite-flatpak-tuner
+elite-system /usr/local/bin/elite-gparted
+elite-system /usr/local/bin/elite-grub-theme
+elite-system /usr/local/bin/elite-heal-sessao
+elite-system /usr/local/bin/elite-install-stage
+elite-system /usr/local/bin/elite-mangohud
+elite-system /usr/local/bin/elite-optimize
+elite-system /usr/local/bin/elite-optiscaler
+elite-system /usr/local/bin/elite-perfil-energia
+elite-system /usr/local/bin/elite-post-transaction
+elite-system /usr/local/bin/elite-post-upgrade
+elite-system /usr/local/bin/elite-power
+elite-system /usr/local/bin/elite-root-gui
+elite-system /usr/local/bin/elite-secureboot
+elite-system /usr/local/bin/elite-select
+elite-system /usr/local/bin/elite-session-probe
+elite-system /usr/local/bin/elite-simula-e-dump
+elite-system /usr/local/bin/elite-status
+elite-system /usr/local/bin/elite-sweep
+elite-system /usr/local/bin/elite-touchpad
+elite-system /usr/local/bin/elite-tune
+elite-system /usr/local/bin/elite-update
+elite-system /usr/local/bin/exo-open
+elite-system /usr/local/lib/
+elite-system /usr/local/lib/xfce4/
+elite-system /usr/local/lib/xfce4/thunar-archive-plugin/
+elite-system /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap
+elite-system /usr/local/share/
+elite-system /usr/local/share/applications/
+elite-system /usr/local/share/applications/avahi-discover.desktop
+elite-system /usr/local/share/applications/blueman-adapters.desktop
+elite-system /usr/local/share/applications/bssh.desktop
+elite-system /usr/local/share/applications/bvnc.desktop
+elite-system /usr/local/share/applications/cachyos-pi.desktop
+elite-system /usr/local/share/applications/electron.desktop
+elite-system /usr/local/share/applications/foot-server.desktop
+elite-system /usr/local/share/applications/foot.desktop
+elite-system /usr/local/share/applications/footclient.desktop
+elite-system /usr/local/share/applications/gparted.desktop
+elite-system /usr/local/share/applications/it.mijorus.gearlever.desktop
+elite-system /usr/local/share/applications/lstopo-no-graphics.desktop
+elite-system /usr/local/share/applications/lstopo.desktop
+elite-system /usr/local/share/applications/nwg-look.desktop
+elite-system /usr/local/share/applications/org.coolercontrol.CoolerControl.desktop
+elite-system /usr/local/share/applications/qt6ct.desktop
+elite-system /usr/local/share/applications/qv4l2.desktop
+elite-system /usr/local/share/applications/qvidcap.desktop
+elite-system /usr/local/share/applications/uxterm.desktop
+elite-system /usr/local/share/applications/xgps.desktop
+elite-system /usr/local/share/applications/xgpsspeed.desktop
+elite-system /usr/local/share/applications/xterm.desktop
+elite-system /usr/local/share/elite/
+elite-system /usr/local/share/elite/chromium-flags/
+elite-system /usr/local/share/elite/chromium-flags/code-flags.conf
+elite-system /usr/local/share/elite/daemon.conf
+elite-system /usr/local/share/elite/docs/
+elite-system /usr/local/share/elite/docs/SCRIPTS.md
+elite-system /usr/local/share/elite/docs/SECUREBOOT-GAMING.md
+elite-system /usr/local/share/elite/fastfetch/
+elite-system /usr/local/share/elite/fastfetch/config.jsonc
+elite-system /usr/local/share/elite/firefox/
+elite-system /usr/local/share/elite/firefox/policies.json
+elite-system /usr/local/share/elite/foot/
+elite-system /usr/local/share/elite/foot/foot.ini
+elite-system /usr/local/share/elite/gtk-3.0/
+elite-system /usr/local/share/elite/gtk-3.0/gtk.css
+elite-system /usr/local/share/elite/gtk-3.0/settings.ini
+elite-system /usr/local/share/elite/gtk-4.0/
+elite-system /usr/local/share/elite/gtk-4.0/gtk.css
+elite-system /usr/local/share/elite/gtk-4.0/settings.ini
+elite-system /usr/local/share/elite/hyprlock/
+elite-system /usr/local/share/elite/hyprlock/hyprlock.conf
+elite-system /usr/local/share/elite/icons/
+elite-system /usr/local/share/elite/icons/default/
+elite-system /usr/local/share/elite/icons/default/index.theme
+elite-system /usr/local/share/elite/imv/
+elite-system /usr/local/share/elite/imv/config
+elite-system /usr/local/share/elite/iwd/
+elite-system /usr/local/share/elite/iwd/main.conf
+elite-system /usr/local/share/elite/labwc/
+elite-system /usr/local/share/elite/labwc/environment
+elite-system /usr/local/share/elite/labwc/menu.xml
+elite-system /usr/local/share/elite/labwc/rc.xml
+elite-system /usr/local/share/elite/labwc/themerc-override
+elite-system /usr/local/share/elite/laptop/
+elite-system /usr/local/share/elite/laptop/50-elite-laptop.logind.conf
+elite-system /usr/local/share/elite/laptop/50-elite-laptop.upower.conf
+elite-system /usr/local/share/elite/limits/
+elite-system /usr/local/share/elite/limits/50-elite-nofile.conf
+elite-system /usr/local/share/elite/logind/
+elite-system /usr/local/share/elite/logind/99-elite-power-key.conf
+elite-system /usr/local/share/elite/lxqt/
+elite-system /usr/local/share/elite/lxqt/lxqt.conf
+elite-system /usr/local/share/elite/mangohud/
+elite-system /usr/local/share/elite/mangohud/balanceado.conf
+elite-system /usr/local/share/elite/mangohud/diagnostico.conf
+elite-system /usr/local/share/elite/mangohud/minimal.conf
+elite-system /usr/local/share/elite/networkd/
+elite-system /usr/local/share/elite/networkd/10-wired.network
+elite-system /usr/local/share/elite/networkd/10-wireless.network
+elite-system /usr/local/share/elite/networkd/dropins/
+elite-system /usr/local/share/elite/networkd/dropins/20-ethernet.conf
+elite-system /usr/local/share/elite/networkd/dropins/20-wlan.conf
+elite-system /usr/local/share/elite/networkd/dropins/20-wwan.conf
+elite-system /usr/local/share/elite/polkit/
+elite-system /usr/local/share/elite/polkit/49-elite.rules
+elite-system /usr/local/share/elite/polkit/50-elite-gamemode.rules
+elite-system /usr/local/share/elite/polkit/50-elite-network.rules
+elite-system /usr/local/share/elite/polkit/50-elite-power.rules
+elite-system /usr/local/share/elite/qt6ct/
+elite-system /usr/local/share/elite/qt6ct/elite-dark.conf
+elite-system /usr/local/share/elite/qt6ct/qt6ct.conf
+elite-system /usr/local/share/elite/sddm/
+elite-system /usr/local/share/elite/sddm/10-elite-wayland.conf
+elite-system /usr/local/share/elite/sddm/99-elite.conf
+elite-system /usr/local/share/elite/sddm/elite.conf
+elite-system /usr/local/share/elite/sddm/elite/
+elite-system /usr/local/share/elite/sddm/elite/Main.qml
+elite-system /usr/local/share/elite/sddm/elite/metadata.desktop
+elite-system /usr/local/share/elite/sddm/elite/theme.conf
+elite-system /usr/local/share/elite/sddm/kde_settings.conf
+elite-system /usr/local/share/elite/sddm/theme.conf
+elite-system /usr/local/share/elite/skins/
+elite-system /usr/local/share/elite/skins/bar.css
+elite-system /usr/local/share/elite/skins/dock.css
+elite-system /usr/local/share/elite/swaync/
+elite-system /usr/local/share/elite/swaync/config.json
+elite-system /usr/local/share/elite/swaync/style.css
+elite-system /usr/local/share/elite/swayosd/
+elite-system /usr/local/share/elite/swayosd/config.toml
+elite-system /usr/local/share/elite/swayosd/style.css
+elite-system /usr/local/share/elite/wireplumber/
+elite-system /usr/local/share/elite/wireplumber/51-elite-audio-routing.conf
+elite-system /usr/local/share/elite/xdg-desktop-portal-wlr/
+elite-system /usr/local/share/elite/xdg-desktop-portal-wlr/config
+elite-system /usr/share/
+elite-system /usr/share/grub/
+elite-system /usr/share/grub/themes/
+elite-system /usr/share/grub/themes/archcraft-elite/
+elite-system /usr/share/grub/themes/archcraft-elite/background.png
+elite-system /usr/share/grub/themes/archcraft-elite/fonts/
+elite-system /usr/share/grub/themes/archcraft-elite/icons/
+elite-system /usr/share/grub/themes/archcraft-elite/icons/arch.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/base.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/gnu-linux.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/helper.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/linux.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/macosx.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/memdisk.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/uefi.png
+elite-system /usr/share/grub/themes/archcraft-elite/icons/windows.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_c.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_e.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_n.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_ne.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_nw.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_s.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_se.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_sw.png
+elite-system /usr/share/grub/themes/archcraft-elite/item_w.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_c.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_e.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_n.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_ne.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_nw.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_s.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_se.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_sw.png
+elite-system /usr/share/grub/themes/archcraft-elite/menu_box_w.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_c.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_e.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_n.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_ne.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_nw.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_s.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_se.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_sw.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_bar_w.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_c.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_e.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_n.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_ne.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_nw.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_s.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_se.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_sw.png
+elite-system /usr/share/grub/themes/archcraft-elite/progress_highlight_w.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_c.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_e.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_n.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_ne.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_nw.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_s.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_se.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_sw.png
+elite-system /usr/share/grub/themes/archcraft-elite/selection_w.png
+elite-system /usr/share/grub/themes/archcraft-elite/theme.txt
+elite-system /usr/share/icons/
+elite-system /usr/share/icons/default/
+elite-system /usr/share/icons/default/index.theme
+elite-system /usr/share/libalpm/
+elite-system /usr/share/libalpm/hooks/
+elite-system /usr/share/libalpm/hooks/elite-eac-launcher.hook
+elite-system /usr/share/libalpm/hooks/elite-flathub.hook
+elite-system /usr/share/libalpm/hooks/elite-post-transaction.hook
+elite-system /usr/share/libalpm/hooks/elite-session-restart.hook
+elite-system /usr/share/xdg-desktop-portal/
+elite-system /usr/share/xdg-desktop-portal/labwc-portals.conf
+cachyos-iw-set-regdomain.path                enabled disabled
+systemd-ask-password-plymouth.path           static  -
+bluetooth.service                            enabled disabled
+cachyos-iw-set-regdomain.service             static  -
+elite-acpi-wakeup.service                    enabled disabled
+elite-keyring-fix.service                    static  -
+elite-sweep.service                          enabled disabled
+elite-wake-guard.service                     enabled disabled
+iwd.service                                  enabled disabled
+plymouth-halt.service                        static  -
+plymouth-kexec.service                       static  -
+plymouth-poweroff.service                    static  -
+plymouth-quit-wait.service                   static  -
+plymouth-quit.service                        static  -
+plymouth-read-write.service                  static  -
+plymouth-reboot.service                      static  -
+plymouth-start.service                       static  -
+plymouth-switch-root-initramfs.service       static  -
+plymouth-switch-root.service                 static  -
+scx-lavd.service                             enabled disabled
+sddm.service                                 enabled disabled
+systemd-ask-password-plymouth.service        static  -
+bluetooth.target                             static  -
+elite-keyring-fix.timer                      enabled disabled
+UNIT FILE                                         STATE     PRESET
+elite-flatpak-tuner.path                          disabled  enabled
+app-blueman@autostart.service                     generated -
+app-com.github.wwmm.easyeffects@autostart.service generated -
+app-gnome\x2dkeyring\x2dpkcs11@autostart.service  generated -
+app-gnome\x2dkeyring\x2dsecrets@autostart.service generated -
+app-iwgtk\x2dindicator@autostart.service          generated -
+at-spi-dbus-bus.service                           static    -
+blueman-applet.service                            static    -
+blueman-manager.service                           static    -
+craft-bar-rs.service                              static    -
+craft-dock-rs.service                             static    -
+dbus-:1.29-org.a11y.atspi.Registry@0.service      transient -
+dbus-broker.service                               disabled  enabled
+dbus-org.freedesktop.import1.service              alias     -
+dbus-org.freedesktop.machine1.service             alias     -
+dbus-org.freedesktop.portable1.service            alias     -
+dbus.service                                      alias     -
+dconf.service                                     static    -
+dirmngr.service                                   static    -
+elite-daemon.service                              static    -
+elite-flatpak-tuner.service                       static    -
+filter-chain.service                              disabled  enabled
+flatpak-oci-authenticator.service                 static    -
+flatpak-portal.service                            static    -
+flatpak-session-helper.service                    static    -
+fluidsynth.service                                disabled  enabled
+foot-server.service                               disabled  enabled
+gamemoded.service                                 disabled  enabled
+gcr-ssh-agent.service                             disabled  enabled
+glib-pacrunner.service                            static    -
+gnome-keyring-daemon.service                      disabled  enabled
+gpg-agent.service                                 static    -
+gvfs-daemon.service                               static    -
+gvfs-metadata.service                             static    -
+gvfs-mtp-volume-monitor.service                   static    -
+gvfs-udisks2-volume-monitor.service               static    -
+iwgtk.service                                     disabled  enabled
+keyboxd.service                                   static    -
+mpris-proxy.service                               disabled  enabled
+p11-kit-server.service                            disabled  enabled
+pipewire-pulse.service                            disabled  enabled
+pipewire-session-manager.service                  alias     -
+pipewire.service                                  disabled  enabled
+playerctld.service                                masked    enabled
+ssh-agent.service                                 indirect  enabled
+swaync.service                                    masked    enabled
+systemd-ask-password@.service                     static    -
+systemd-exit.service                              static    -
+systemd-importd.service                           static    -
+systemd-journalctl@.service                       static    -
+systemd-machined.service                          static    -
+systemd-nspawn@.service                           disabled  enabled
+systemd-portabled.service                         static    -
+systemd-storage-fs@.service                       static    -
+systemd-tmpfiles-clean.service                    static    -
+systemd-tmpfiles-setup.service                    disabled  enabled
+systemd-vmspawn@.service                          disabled  enabled
+thunar.service                                    static    -
+tinysparql-xdg-portal-3.service                   static    -
+tumblerd.service                                  static    -
+user-dirs-update-gtk.service                      static    -
+wireplumber.service                               enabled   enabled
+wireplumber@.service                              disabled  enabled
+xdg-desktop-portal-gtk.service                    static    -
+xdg-desktop-portal-rewrite-launchers.service      disabled  enabled
+xdg-desktop-portal-wlr.service                    static    -
+xdg-desktop-portal.service                        static    -
+xdg-document-portal.service                       static    -
+xdg-permission-store.service                      static    -
+xdg-user-dirs.service                             enabled   enabled
+xfconfd.service                                   static    -
+app.slice                                         static    -
+background.slice                                  static    -
+machine.slice                                     static    -
+session.slice                                     static    -
+dbus.socket                                       static    -
+dirmngr.socket                                    static    -
+foot-server.socket                                disabled  enabled
+gcr-ssh-agent.socket                              disabled  enabled
+gnome-keyring-daemon.socket                       enabled   enabled
+gpg-agent-browser.socket                          static    -
+gpg-agent-extra.socket                            static    -
+gpg-agent-ssh.socket                              static    -
+gpg-agent.socket                                  static    -
+keyboxd.socket                                    static    -
+p11-kit-server.socket                             enabled   enabled
+pipewire-pulse.socket                             enabled   enabled
+pipewire.socket                                   enabled   enabled
+ssh-agent.socket                                  disabled  enabled
+systemd-ask-password.socket                       static    -
+systemd-importd.socket                            static    -
+systemd-journalctl.socket                         static    -
+systemd-machined.socket                           static    -
+systemd-storage-fs.socket                         disabled  enabled
+basic.target                                      static    -
+bluetooth.target                                  static    -
+capsule@.target                                   static    -
+default.target                                    static    -
+exit.target                                       static    -
+graphical-session-pre.target                      static    -
+graphical-session.target                          static    -
+labwc-session.target                              static    -
+machines.target                                   disabled  enabled
+paths.target                                      static    -
+printer.target                                    static    -
+shutdown.target                                   static    -
+smartcard.target                                  static    -
+sockets.target                                    static    -
+sound.target                                      static    -
+timers.target                                     static    -
+xdg-desktop-autostart.target                      static    -
+systemd-tmpfiles-clean.timer                      disabled  enabled
+
+112 unit files listed.
+ls: não foi possível acessar '/usr/share/applications/*elite*': Arquivo ou diretório inexistente
+ls: não foi possível acessar '/usr/share/applications/*craft*': Arquivo ou diretório inexistente
+/etc/pacman.d/hooks/:
+total 0
+drwxr-xr-x 1 root root   0  3 nov 20:31 .
+drwxr-xr-x 1 root root 122  3 nov 20:31 ..
+
+/usr/local/bin/:
+total 11892
+drwxr-xr-x 1 root root    1966 15 dez 21:17 .
+drwxr-xr-x 1 root root      72  3 nov 20:31 ..
+-rwxr-xr-x 1 root root    3372 15 dez 20:30 calamares-elite-log
+-rwxr-xr-x 1 root root     615  3 nov 20:24 choose-mirror
+-rwxr-xr-x 1 root root   12345 15 dez 20:30 craft-appimage
+-rwxr-xr-x 1 root root    9065 15 dez 20:30 craft-apps
+-rwxr-xr-x 1 root root 2307920 15 dez 20:30 craft-audit
+-rwxr-xr-x 1 root root  865584 15 dez 20:30 craft-bar-rs
+-rwxr-xr-x 1 root root    1772 15 dez 20:30 craft-bat
+-rwxr-xr-x 1 root root  346192 15 dez 20:30 craft-clean
+-rwxr-xr-x 1 root root    5300 15 dez 20:30 craft-compress
+-rwxr-xr-x 1 root root   67526 15 dez 20:30 craft-display
+-rwxr-xr-x 1 root root   11294 15 dez 20:30 craft-display-switch
+-rwxr-xr-x 1 root root    2629 15 dez 20:30 craft-dock
+-rwxr-xr-x 1 root root 1037056 15 dez 20:30 craft-dock-rs
+lrwxrwxrwx 1 root root      12 15 dez 20:30 craft-doctor -> elite-daemon
+-rwxr-xr-x 1 root root 1065392 15 dez 20:30 craft-dump
+-rwxr-xr-x 1 root root    8319 15 dez 20:30 craft-extract
+-rwxr-xr-x 1 root root   12283 15 dez 20:30 craft-fix-keys
+-rwxr-xr-x 1 root root   13944 15 dez 20:30 craft-flatpak
+-rwxr-xr-x 1 root root   11731 15 dez 20:30 craft-game
+-rwxr-xr-x 1 root root    3990 15 dez 20:30 craft-hello
+-rwxr-xr-x 1 root root  304536 15 dez 20:30 craft-help
+-rwxr-xr-x 1 root root   11950 15 dez 20:30 craft-idle
+-rwxr-xr-x 1 root root    2977 15 dez 20:30 craft-keyring-wait
+-rwxr-xr-x 1 root root   18053 15 dez 20:30 craft-lock
+-rwxr-xr-x 1 root root    6389 15 dez 20:30 craft-logout
+-rwxr-xr-x 1 root root  370504 15 dez 20:30 craft-osd
+-rwxr-xr-x 1 root root    9524 15 dez 20:30 craft-pick
+-rwxr-xr-x 1 root root    6667 15 dez 20:30 craft-pin
+-rwxr-xr-x 1 root root  554368 15 dez 20:30 craft-portal-chooser
+-rwxr-xr-x 1 root root    5900 15 dez 20:30 craft-rescue-screen
+-rwxr-xr-x 1 root root   40571 15 dez 20:30 craft-rice
+-rwxr-xr-x 1 root root    7573 15 dez 20:30 craft-rollback
+-rwxr-xr-x 1 root root   16771 15 dez 20:30 craft-root-gui
+-rwxr-xr-x 1 root root    4508 15 dez 20:30 craft-shot
+-rwxr-xr-x 1 root root    6897 15 dez 20:30 craft-suspend
+-rwxr-xr-x 1 root root  363928 15 dez 20:30 craft-update
+-rwxr-xr-x 1 root root   21310 15 dez 20:30 craft-vigil
+-rwxr-xr-x 1 root root   13977 15 dez 20:30 craft-wake-guard
+-rwxr-xr-x 1 root root    2748 15 dez 20:30 elite-abre-rede
+-rwxr-xr-x 1 root root    5416 15 dez 20:30 elite-acpi-wakeup
+-rwxr-xr-x 1 root root    5536 15 dez 20:30 elite-brightness
+-rwxr-xr-x 1 root root    2719 15 dez 20:30 elite-chassi
+-rwxr-xr-x 1 root root   41982 15 dez 20:30 elite-clean
+-rwxr-xr-x 1 root root 3341688 15 dez 20:30 elite-daemon
+-rwxr-xr-x 1 root root  105084 15 dez 20:30 elite-dose
+-rwxr-xr-x 1 root root    6154 15 dez 20:30 elite-drivers
+-rwxr-xr-x 1 root root   16661 15 dez 20:30 elite-eac
+-rwxr-xr-x 1 root root    4253 15 dez 20:30 elite-ferramentas
+-rwxr-xr-x 1 root root    2269 15 dez 20:30 elite-flathub
+-rwxr-xr-x 1 root root    7251 15 dez 20:30 elite-flatpak-tuner
+-rwxr-xr-x 1 root root    1956 15 dez 20:30 elite-gparted
+-rwxr-xr-x 1 root root   18277 15 dez 20:30 elite-grub-theme
+-rwxr-xr-x 1 root root   35834 15 dez 20:30 elite-heal-sessao
+-rwxr-xr-x 1 root root   62170 15 dez 20:30 elite-install-stage
+-rwxr-xr-x 1 root root    6901 15 dez 20:30 elite-mangohud
+-rwxr-xr-x 1 root root   10707 15 dez 20:30 elite-optimize
+-rwxr-xr-x 1 root root    8158 15 dez 20:30 elite-optiscaler
+-rwxr-xr-x 1 root root    4221 15 dez 20:30 elite-perfil-energia
+-rwxr-xr-x 1 root root  111232 15 dez 20:30 elite-post-transaction
+-rwxr-xr-x 1 root root  387782 15 dez 20:30 elite-post-upgrade
+-rwxr-xr-x 1 root root   30807 15 dez 20:30 elite-power
+-rwxr-xr-x 1 root root    6197 15 dez 20:30 elite-root-gui
+-rwxr-xr-x 1 root root   17841 15 dez 20:30 elite-secureboot
+-rwxr-xr-x 1 root root   15427 15 dez 20:30 elite-select
+-rwxr-xr-x 1 root root   12067 15 dez 20:30 elite-session-probe
+-rwxr-xr-x 1 root root   13059 15 dez 20:30 elite-simula-e-dump
+-rwxr-xr-x 1 root root     708 15 dez 20:30 elite-status
+-rwxr-xr-x 1 root root    3554 15 dez 20:30 elite-sweep
+-rwxr-xr-x 1 root root    5303 15 dez 20:30 elite-touchpad
+-rwxr-xr-x 1 root root  130455 15 dez 20:30 elite-tune
+-rwxr-xr-x 1 root root    3422 15 dez 20:30 elite-update
+-rwxr-xr-x 1 root root    3656 15 dez 20:30 exo-open
+-rwxr-xr-x 1 root root   39848  3 nov 20:21 wlrctl
+-rwxr-xr-x 1 root root     159  3 nov 20:24 xflock4
+
+=== 9. MONITOR, DISPLAYS, LOGS DA SESSAO E ANALISE EXTREMA DE BOOT ===
+DP-1 "AOC 24G42HE 204Q3XA005892 (DP-1)"
+  Make: AOC
+  Model: 24G42HE
+  Serial: 204Q3XA005892
+  Physical size: 530x300 mm
+  Enabled: yes
+  Modes:
+    1920x1080 px, 60.000000 Hz (preferred)
+    1920x1080 px, 200.000000 Hz
+    1920x1080 px, 144.003006 Hz (current)
+    1920x1080 px, 120.000000 Hz
+    1920x1080 px, 119.879997 Hz
+    1920x1080 px, 120.002998 Hz
+    1920x1080 px, 60.000000 Hz
+    1920x1080 px, 59.939999 Hz
+    1920x1080 px, 50.000000 Hz
+    1280x1024 px, 75.025002 Hz
+    1280x1024 px, 60.020000 Hz
+    1280x720 px, 60.000000 Hz
+    1280x720 px, 59.939999 Hz
+    1280x720 px, 50.000000 Hz
+    1024x768 px, 119.926003 Hz
+    1024x768 px, 99.990997 Hz
+    1024x768 px, 75.028999 Hz
+    1024x768 px, 70.069000 Hz
+    1024x768 px, 60.004002 Hz
+    832x624 px, 74.551003 Hz
+    800x600 px, 119.932999 Hz
+    800x600 px, 99.862000 Hz
+    800x600 px, 75.000000 Hz
+    800x600 px, 72.188004 Hz
+    800x600 px, 60.317001 Hz
+    800x600 px, 56.250000 Hz
+    720x576 px, 50.000000 Hz
+    720x576 px, 50.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 59.939999 Hz
+    720x480 px, 59.939999 Hz
+    640x480 px, 119.803001 Hz
+    640x480 px, 99.824997 Hz
+    640x480 px, 75.000000 Hz
+    640x480 px, 72.808998 Hz
+    640x480 px, 66.667000 Hz
+    640x480 px, 60.000000 Hz
+    640x480 px, 59.939999 Hz
+    640x480 px, 59.939999 Hz
+    720x400 px, 70.082001 Hz
+  Position: 0,0
+  Transform: normal
+  Scale: 1.000000
+  Adaptive Sync: disabled
+# Archcraft ELITE · displays.conf — o arrangement salvo (craft-display E89)
+# Regrado por craft-display em 2026-12-15 21:15:58
+DP-1|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 18:06:14.167: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+elite-daemon: jogo/perfil aplicado — modo balanceado (CPU schedutil · GPU auto — o sysfs multi-hardware vestiu)
+elite-daemon: bus.cliente 1 = craft-bar-rs (a sessão ganhou olhos)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 18:06:14.651: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 18:06:14.652: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 18:06:14.656: factory.vala:58: Loading widget: title
+swaync-Message: 18:06:14.656: factory.vala:58: Loading widget: dnd
+swaync-Message: 18:06:14.656: factory.vala:17: Loading widget: widget-notifications
+elite-daemon: bus.cliente 3 = craft-audit (a sessão ganhou olhos)
+elite-daemon: bus.cliente 4 = craft-audit (a sessão ganhou olhos)
+elite-daemon: bus.cliente 5 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 6 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 7 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: rádio Wi-Fi DESLIGADO pelo D-Bus do iwd (Powered=false — o LED veste de verdade)
+elite-daemon: vigília E60 — travado 15min, dormindo
+elite-daemon: rede revalidada pós-sono (offline — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (offline — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: a marca de pós-sono está FRESCA — o áudio veste a foto pré-sono (E190 T3)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (offline — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (Wi-Fi vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: inibidor logind (idle:sleep · block) segurado pelo jogo
+elite-daemon: jogo/perfil aplicado — modo jogo (CPU performance · GPU high — o sysfs multi-hardware vestiu)
+elite-daemon: jogo/perfil aplicado — modo balanceado (CPU schedutil · GPU auto — o sysfs multi-hardware vestiu)
+elite-daemon: vigília E60 — travado 15min, dormindo
+elite-daemon: rede revalidada pós-sono (offline — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (Wi-Fi vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon session: saída limpa — filhos encerrados, session.lock fora do chão (/run/user/1000/elite/session.lock — 1.0-102)
+elite-daemon session: boot 6812e132-f7ae-444e-8101-39fdb919ae0a — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 21:17:31.829: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 21:17:32.161: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 21:17:32.161: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 21:17:32.164: factory.vala:58: Loading widget: title
+swaync-Message: 21:17:32.164: factory.vala:58: Loading widget: dnd
+swaync-Message: 21:17:32.164: factory.vala:17: Loading widget: widget-notifications
+elite-daemon session: boot 6812e132-f7ae-444e-8101-39fdb919ae0a — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 21:17:37.510: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+swaync-Message: 21:17:37.841: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 21:17:37.841: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 21:17:37.844: factory.vala:58: Loading widget: title
+swaync-Message: 21:17:37.844: factory.vala:58: Loading widget: dnd
+swaync-Message: 21:17:37.844: factory.vala:17: Loading widget: widget-notifications
+SwayOSD LibInput Backend isn't available, waiting...
+Gdk-Message: 21:18:09.752: Lost connection to Wayland compositor.
+Gdk-Message: 21:18:09.753: Lost connection to Wayland compositor.
+elite-daemon session: boot 4821208e-401d-4a38-bc31-217f95657553 — o papel do boot corrente começa aqui (F3 A-2)
+elite-daemon: bus VIVO no ar (/run/user/1000/elite/bus.sock)
+mesa: ext_workspace_manager_v1 v1 BINDADO — o state.active de cada handle veste a mesa REAL (o papel $XDG_RUNTIME_DIR/elite/desk e o bus no MESMO evento; a dock isola por mesa em toda troca; v161)
+elite-daemon: cliente Wayland NATIVO no ar (foreign-toplevel + idle-notify + mesas ext-workspace)
+elite-daemon: arranque — o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)
+elite-daemon session: ouvidores no ar (bus.sock + wayland nativo + mpris + áudio + netlink som/drm + bluetooth + rede iwd+networkd por evento + discos UDisks2 por evento + logind sono/unlock + wake-guard pré-sono + re-aplicação do monitor do boot + o ouvidor do gamemoded (ClientCount — o jogo que pede sozinho veste a pilha, F29) + a ponte universal de clipboard em RAM (Wayland ↔ Xwayland por evento + sonda 1s, hash anti-loop e retenção por posse — v161: o Ctrl+C de um mundo vira o Ctrl+V do outro) + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero Xwayland no boot)
+elite-daemon clipboard: ponte adiada (wl-clipboard/xclip ausentes — a dose veste o par e a SESSÃO SEGUNINTE ganha a ponte)
+elite-daemon: o flock da porta session ADOTADO pelo fd da posse (ELITE_LOCK_FD=3) — reexec ou 1ª instância: MESMO dono 988, mesma trava
+elite-daemon session: no ar (5 vaga(s) — gate de posse E135 ativo; papel em /home/chris/.cache/elite/bars.log)
+elite-daemon supervise: topbar no ar (pid 1068)
+elite-daemon supervise: dock no ar (pid 1072)
+elite-daemon supervise: swayosd no ar (pid 1074)
+elite-daemon supervise: swaync no ar (pid 1081)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+elite-core: o bus da sessão vive em "/run/user/1000/elite/bus.sock"
+swaync-Message: 21:18:31.183: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+elite-daemon: jogo/perfil aplicado — modo balanceado (CPU schedutil · GPU auto — o sysfs multi-hardware vestiu)
+elite-daemon: bus.cliente 1 = craft-dock-rs (a sessão ganhou olhos)
+elite-daemon: bus.cliente 2 = craft-bar-rs (a sessão ganhou olhos)
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 21:18:31.669: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 21:18:31.670: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 21:18:31.672: factory.vala:58: Loading widget: title
+swaync-Message: 21:18:31.672: factory.vala:58: Loading widget: dnd
+swaync-Message: 21:18:31.672: factory.vala:17: Loading widget: widget-notifications
+elite-daemon: bus.cliente 3 = craft-audit (a sessão ganhou olhos)
+elite-daemon: bus.cliente 4 = craft-audit (a sessão ganhou olhos)
+Startup finished in 7.852s (firmware) + 3.038s (loader) + 3.114s (kernel) + 1.731s (userspace) = 15.736s 
+graphical.target reached after 1.728s in userspace.
+306ms dev-nvme0n1p2.device
+144ms ldconfig.service
+142ms systemd-udev-trigger.service
+121ms plymouth-quit-wait.service
+121ms plymouth-quit.service
+120ms udisks2.service
+107ms user@1000.service
+106ms systemd-networkd.service
+ 88ms upower.service
+ 84ms systemd-tmpfiles-setup-dev-early.service
+ 78ms systemd-remount-fs.service
+ 68ms systemd-journald.service
+ 60ms systemd-modules-load.service
+ 52ms iwd.service
+ 51ms cachyos-iw-set-regdomain.service
+ 46ms user-runtime-dir@1000.service
+ 46ms elite-wake-guard.service
+ 44ms plymouth-start.service
+ 41ms lvm2-monitor.service
+ 40ms systemd-udevd.service
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+graphical.target @1.728s
+└─sddm.service @1.728s
+  └─plymouth-quit.service @1.605s +121ms
+    └─systemd-user-sessions.service @1.594s +10ms
+      └─network.target @1.593s
+        └─iwd.service @1.540s +52ms
+          └─basic.target @1.528s
+            └─dbus-broker.service @1.515s +12ms
+              └─dbus.socket @1.512s +36us
+                └─sysinit.target @1.511s
+                  └─systemd-update-done.service @1.501s +10ms
+                    └─ldconfig.service @1.356s +144ms
+                      └─systemd-tmpfiles-setup.service @1.324s +31ms
+                        └─local-fs.target @1.322s
+                          └─boot-efi.mount @1.304s +17ms
+                            └─systemd-fsck@dev-disk-by\x2duuid-A872\x2d3357.service @588ms +26ms
+                              └─dev-disk-by\x2duuid-A872\x2d3357.device @575ms
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+PipeWire 'pipewire-0' [1.6.12, chris@archpc, cookie:257090653]
+ └─ Clients:
+        32. WirePlumber                         [1.6.12, chris@archpc, pid:1099]
+        33. pipewire                            [1.6.12, chris@archpc, pid:1100]
+        35. pactl                               [1.6.12, chris@archpc, pid:1021]
+        48. WirePlumber [client]                [1.6.12, chris@archpc, pid:1099]
+        49. xdg-desktop-portal                  [1.6.12, chris@archpc, pid:1106]
+        50. xdg-desktop-portal-wlr              [1.6.12, chris@archpc, pid:1246]
+        76. wpctl                               [1.6.12, chris@archpc, pid:2647]
+
+Audio
+ ├─ Devices:
+ │      51. Navi 31 HDMI/DP Audio               [alsa]
+ │      52. fifine Microphone                   [alsa]
+ │      53. Starship/Matisse HD Audio Controller [alsa]
+ │  
+ ├─ Sinks:
+ │      36. fifine Microphone Estéreo analógico [vol: 0.70]
+ │  *   46. Starship/Matisse HD Audio Controller Estéreo analógico [vol: 0.40]
+ │      57. Navi 31 HDMI/DP Audio Digital Stereo (HDMI 4) [24G42HE] [vol: 1.00]
+ │  
+ ├─ Sources:
+ │      45. Starship/Matisse HD Audio Controller Estéreo analógico [vol: 1.00]
+ │  *   47. fifine Microphone Mono              [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │      58. Xiaomi Webcam                       [v4l2]
+ │  
+ ├─ Sinks:
+ │  
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp7s0           UP             192.168.1.198/24 metric 100 2804:bc8:200:1840::ca4/128 fd71:f6aa:f7ec::ca4/128 2804:bc8:200:1840:90d1:189f:3cb4:ae1f/64 2804:bc8:200:1840:5a11:22ff:fed6:1f1e/64 fd71:f6aa:f7ec:0:d200:71b3:f9b9:f779/64 fd71:f6aa:f7ec:0:5a11:22ff:fed6:1f1e/64 fe80::5a11:22ff:fed6:1f1e/64 
+wlan0            UP             192.168.1.145/24 metric 600 2804:bc8:200:1840::ca3/128 fd71:f6aa:f7ec::ca3/128 2804:bc8:200:1840:4233:543f:1c06:cd6/64 2804:bc8:200:1840:f242:1cff:fe62:5abb/64 fd71:f6aa:f7ec:0:53e3:13fa:1032:3a34/64 fd71:f6aa:f7ec:0:f242:1cff:fe62:5abb/64 fe80::f242:1cff:fe62:5abb/64 
+dez 15 21:18:28 archpc kernel: virt/tdx: TDX not supported by the host platform
+dez 15 21:18:28 archpc kernel: pci 0000:00:01.1: bridge has subordinate 01 but max busn 02
+dez 15 21:18:28 archpc kernel: usbhid 3-1:1.4: couldn't find an input interrupt endpoint
+dez 15 21:18:28 archpc kernel: amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
+dez 15 21:18:28 archpc kernel: nvme nvme0: missing or invalid SUBNQN field.
+dez 15 21:18:28 archpc kernel: asus_wmi: failed to register LPS0 sleep handler in asus-wmi
+dez 15 21:18:29 archpc dbus-broker-launch[696]: Activation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.
+dez 15 21:18:29 archpc sddm[899]: Authentication information: SDDM::Auth::INFO_UNKNOWN "Welcome to \u001B[38;2;23;147;209mArchcraft\u001B[0m!\n\n\u001B[35mHome:\u001B[0m https://archcraft.io\n\u001B[35mWiki:\u001B[0m https://wiki.archcraft.io\n\n\u001B[32mDeveloped By:\u001B[0m Aditya Shakya \u001B[33m<http://www.github.com/adi1090x>\u001B[0m\n\n\u001B[41m     \u001B[42m     \u001B[43m     \u001B[44m     \u001B[45m     \u001B[46m     \u001B[47m     \u001B[0m\n"
+dez 15 21:18:30 archpc dbus-broker-launch[978]: Service file '/usr/share//dbus-1/services/org.erikreider.swaync.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+dez 15 21:18:30 archpc dbus-broker-launch[978]: Service file '/usr/share//dbus-1/services/org.xfce.Thunar.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+dez 15 21:18:30 archpc dbus-broker-launch[978]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Cache1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Cache1'.
+dez 15 21:18:30 archpc dbus-broker-launch[978]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Manager1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Manager1'.
+dez 15 21:18:30 archpc dbus-broker-launch[978]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Thumbnailer1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Thumbnailer1'.
+dez 15 21:18:31 archpc lxqt-policykit-agent[987]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+dez 15 21:18:31 archpc wireplumber[1099]: default: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner
+  # │ Tipo   │ Pre # │ Data                     │ Usuário │ Limpeza  │ Descrição       │ Dados de usuário
+────┼────────┼───────┼──────────────────────────┼─────────┼──────────┼─────────────────┼─────────────────
+  0 │ single │       │                          │ root    │          │ current         │
+325 │ single │       │ seg 14 dez 2026 19:00:07 │ root    │ timeline │ timeline        │
+326 │ single │       │ seg 14 dez 2026 20:00:00 │ root    │ timeline │ timeline        │
+327 │ single │       │ seg 14 dez 2026 22:00:06 │ root    │ timeline │ timeline        │
+328 │ single │       │ ter 15 dez 2026 17:00:00 │ root    │ timeline │ timeline        │
+329 │ pre    │       │ ter 15 dez 2026 17:15:46 │ root    │          │ elite-sysupdate │
+330 │ post   │   329 │ ter 15 dez 2026 17:16:44 │ root    │          │ elite-sysupdate │
+331 │ single │       │ ter 15 dez 2026 18:03:29 │ root    │ timeline │ timeline        │
+332 │ single │       │ ter 15 dez 2026 19:03:09 │ root    │ timeline │ timeline        │
+333 │ single │       │ ter 15 dez 2026 20:00:05 │ root    │ timeline │ timeline        │
+334 │ single │       │ ter 15 dez 2026 21:15:12 │ root    │ timeline │ timeline        │
+335 │ pre    │       │ ter 15 dez 2026 21:16:53 │ root    │          │ elite-sysupdate │
+336 │ post   │   335 │ ter 15 dez 2026 21:17:39 │ root    │          │ elite-sysupdate │

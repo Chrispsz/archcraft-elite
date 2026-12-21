@@ -1,0 +1,711 @@
+=== 1. VERSOES E PACOTES ===
+Linux archpc 7.3.8-1-cachyos-eac #1 SMP PREEMPT_DYNAMIC Wed, 09 Dec 2026 12:59:01 +0000 x86_64 GNU/Linux
+erro: o pacote "craft-bar-rs" não foi encontrado
+erro: o pacote "craft-dock-rs" não foi encontrado
+erro: o pacote "elite-daemon" não foi encontrado
+erro: o pacote "kanshi" não foi encontrado
+elite-system 1.0-159
+labwc 0.20.3-2.1
+wdisplays 1.3.0-1.1
+xarchiver 0.5.4.27-1.1
+thunar 4.20.11-1.1
+thunar-archive-plugin 0.6.0-1.1
+btrfs-assistant 3.1.0-1.1
+snapper 0.13.2-2.1
+
+=== 2. BOOT E SERVICOS ===
+Startup finished in 7.849s (firmware) + 3.120s (loader) + 3.035s (kernel) + 3.774s (userspace) = 17.779s 
+graphical.target reached after 3.774s in userspace.
+2.286s coolercontrold.service
+ 254ms dev-nvme0n1p2.device
+ 147ms systemd-udev-trigger.service
+ 137ms udisks2.service
+ 134ms plymouth-quit-wait.service
+ 134ms plymouth-quit.service
+ 110ms user@1000.service
+ 106ms systemd-networkd.service
+  92ms cachyos-iw-set-regdomain.service
+  87ms upower.service
+  78ms elite-keyring-fix.service
+  73ms systemd-modules-load.service
+  68ms systemd-journald.service
+  56ms lvm2-monitor.service
+  53ms iwd.service
+  49ms systemd-remount-fs.service
+  49ms systemd-tmpfiles-setup-dev-early.service
+  48ms elite-wake-guard.service
+  47ms plymouth-start.service
+  43ms polkit.service
+  40ms user-runtime-dir@1000.service
+  37ms systemd-udevd.service
+  36ms systemd-hostnamed.service
+  36ms dev-zram0.swap
+  36ms systemd-zram-setup@zram0.service
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+
+=== 3. LOGS DE AVISO E ERRO (SISTEMA E USUARIO) ===
+dez 14 18:33:08 archpc kernel: virt/tdx: TDX not supported by the host platform
+dez 14 18:33:08 archpc kernel: pci 0000:00:01.1: bridge has subordinate 01 but max busn 02
+dez 14 18:33:08 archpc kernel: usbhid 3-1:1.4: couldn't find an input interrupt endpoint
+dez 14 18:33:08 archpc kernel: amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
+dez 14 18:33:08 archpc kernel: nvme nvme0: missing or invalid SUBNQN field.
+dez 14 18:33:08 archpc kernel: asus_wmi: failed to register LPS0 sleep handler in asus-wmi
+dez 14 18:33:09 archpc dbus-broker-launch[693]: Activation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.
+dez 14 18:33:09 archpc sddm[902]: Authentication information: SDDM::Auth::INFO_UNKNOWN "Welcome to \u001B[38;2;23;147;209mArchcraft\u001B[0m!\n\n\u001B[35mHome:\u001B[0m https://archcraft.io\n\u001B[35mWiki:\u001B[0m https://wiki.archcraft.io\n\n\u001B[32mDeveloped By:\u001B[0m Aditya Shakya \u001B[33m<http://www.github.com/adi1090x>\u001B[0m\n\n\u001B[41m     \u001B[42m     \u001B[43m     \u001B[44m     \u001B[45m     \u001B[46m     \u001B[47m     \u001B[0m\n"
+dez 14 18:33:10 archpc dbus-broker-launch[981]: Service file '/usr/share//dbus-1/services/org.erikreider.swaync.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+dez 14 18:33:10 archpc dbus-broker-launch[981]: Service file '/usr/share//dbus-1/services/org.xfce.Thunar.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+dez 14 18:33:10 archpc dbus-broker-launch[981]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Cache1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Cache1'.
+dez 14 18:33:10 archpc dbus-broker-launch[981]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Manager1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Manager1'.
+dez 14 18:33:10 archpc dbus-broker-launch[981]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Thumbnailer1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Thumbnailer1'.
+dez 14 18:33:10 archpc lxqt-policykit-agent[990]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+dez 14 18:33:11 archpc wireplumber[1103]: default: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner
+dez 14 18:33:11 archpc coolercontrold[877]: Hardware support: Super-I/O detection could not run (SecureBoot); chips needing a Super-I/O probe will not be found
+dez 14 18:33:11 archpc coolercontrold[877]: Python Environment Error: Python liquidctl system package not detected. If you want liquidctl device support, please make sure the liquidctl package is installed with your distribution's package manager. If not, you may disable liquidctl support to no longer see this message. liqctld exited with a non-zero exit code: 1
+dez 14 18:35:42 archpc tumblerd[6622]: Failed to load plugin "tumbler-gepub-thumbnailer.so": libgepub-0.7.so.0: não é possível abrir arquivo compartilhado: Arquivo ou diretório inexistente
+dez 14 18:35:42 archpc tumblerd[6622]: Failed to load plugin "tumbler-odf-thumbnailer.so": libgsf-1.so.114: não é possível abrir arquivo compartilhado: Arquivo ou diretório inexistente
+dez 14 18:35:42 archpc tumblerd[6622]: Failed to load plugin "tumbler-raw-thumbnailer.so": libopenrawgnome.so.9: não é possível abrir arquivo compartilhado: Arquivo ou diretório inexistente
+--- USER JOURNAL ---
+No journal files were found.
+-- No entries --
+
+=== 4. MONITOR, HZ E PERSISTENCIA DE TELA ===
+DP-1 "AOC 24G42HE 204Q3XA005892 (DP-1)"
+  Make: AOC
+  Model: 24G42HE
+  Serial: 204Q3XA005892
+  Physical size: 530x300 mm
+  Enabled: yes
+  Modes:
+    1920x1080 px, 60.000000 Hz (preferred, current)
+    1920x1080 px, 200.000000 Hz
+    1920x1080 px, 144.003006 Hz
+    1920x1080 px, 120.000000 Hz
+    1920x1080 px, 119.879997 Hz
+    1920x1080 px, 120.002998 Hz
+    1920x1080 px, 60.000000 Hz
+    1920x1080 px, 59.939999 Hz
+    1920x1080 px, 50.000000 Hz
+    1280x1024 px, 75.025002 Hz
+    1280x1024 px, 60.020000 Hz
+    1280x720 px, 60.000000 Hz
+    1280x720 px, 59.939999 Hz
+    1280x720 px, 50.000000 Hz
+    1024x768 px, 119.926003 Hz
+    1024x768 px, 99.990997 Hz
+    1024x768 px, 75.028999 Hz
+    1024x768 px, 70.069000 Hz
+    1024x768 px, 60.004002 Hz
+    832x624 px, 74.551003 Hz
+    800x600 px, 119.932999 Hz
+    800x600 px, 99.862000 Hz
+    800x600 px, 75.000000 Hz
+    800x600 px, 72.188004 Hz
+    800x600 px, 60.317001 Hz
+    800x600 px, 56.250000 Hz
+    720x576 px, 50.000000 Hz
+    720x576 px, 50.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 59.939999 Hz
+    720x480 px, 59.939999 Hz
+    640x480 px, 119.803001 Hz
+    640x480 px, 99.824997 Hz
+    640x480 px, 75.000000 Hz
+    640x480 px, 72.808998 Hz
+    640x480 px, 66.667000 Hz
+    640x480 px, 60.000000 Hz
+    640x480 px, 59.939999 Hz
+    640x480 px, 59.939999 Hz
+    720x400 px, 70.082001 Hz
+  Position: 0,0
+  Transform: normal
+  Scale: 1.000000
+  Adaptive Sync: disabled
+--- kanshi/config ---
+[31m[bat error][0m: '/home/chris/.config/kanshi/config': No such file or directory (os error 2)
+--- labwc/autostart ---
+#!/bin/sh
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots
+
+# Wallpaper
+if command -v swaybg >/dev/null 2>&1; then
+    if [ -r "$HOME/.config/labwc/wallpaper.png" ]; then
+        swaybg -m fill -i "$HOME/.config/labwc/wallpaper.png" &
+    elif [ -r "$HOME/.config/labwc/wallpaper.jpg" ]; then
+        swaybg -m fill -i "$HOME/.config/labwc/wallpaper.jpg" &
+    else
+        swaybg -m fill -c '#000000' &
+    fi
+fi
+
+# Agente Polkit gráfico
+if [ -x /usr/bin/lxqt-policykit-agent ]; then
+    /usr/bin/lxqt-policykit-agent &
+elif [ -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ]; then
+    /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+fi
+
+
+# Orquestrador único da sessão (barra, dock, áudio, idle, vigília, MPRIS)
+if command -v elite-daemon >/dev/null 2>&1; then
+    elite-daemon session >>"$HOME/.cache/elite/bars.log" 2>&1 &
+fi
+
+# Automount USB e utilitários de sessão
+[ -x /usr/local/bin/craft-fix-keys ] && /usr/local/bin/craft-fix-keys &
+if [ -e /run/archiso ] && command -v gnome-keyring-daemon >/dev/null 2>&1 && [ ! -e "$HOME/.local/share/keyrings/login.keyring" ]; then
+    ( printf '' | gnome-keyring-daemon --unlock >/dev/null 2>&1 ) &
+fi
+
+# ── 10. TEMA ESCURO UNIVERSAL (F27 · 1.0-147 — o bloco que faltava) ──────
+if command -v gsettings >/dev/null 2>&1; then
+    _gs() {
+        _gv="$(gsettings get "$1" 2>/dev/null || true)"
+        [ "$_gv" = "'$2'" ] || gsettings set "$1" "'$2'" >/dev/null 2>&1 &
+    }
+    _gs org.gnome.desktop.interface color-scheme prefer-dark
+    _gs org.gnome.desktop.interface gtk-theme Adwaita-dark
+    _gs org.gnome.desktop.interface icon-theme Papirus-Dark
+    _gs org.gnome.desktop.interface cursor-theme Bibata
+    unset -f _gs
+    unset _gv
+fi
+# END F27-BLOCO-10
+--- labwc/environment ---
+# Archcraft ELITE · ambiente da sessão labwc (v2.3.5)
+# ─────────────────────────────────────────────────────────────────────────
+# v2.3.5 — ÍCONES DE FLATPAK (relato do dono: "instalei o Sober e ficou
+# sem ícone"): os .desktop e ícones de flatpaks de sistema vivem em
+# /var/lib/flatpak/exports/share — que NÃO está no XDG_DATA_DIRS padrão
+# da sessão labwc (nem o perfil.d do flatpak roda fora de login-shell).
+# Sem isso, o Launchpad e o fuzzel acham o app mas caem no ícone genérico.
+#
+# Valor LITERAL (sem expansão — a semântica do environment(5) não depende
+# de shell): /usr/local/share na frente (precedência dos overrides Elite)
+# + a export de flatpak do sistema. Flatpak só-do-usuário
+# (~/.local/share/flatpak) é caso raro e documentado: roda
+# `export XDG_DATA_DIRS="$XDG_DATA_DIRS:$HOME/.local/share/flatpak/exports/share"`
+# no shell antes de abrir o Launchpad, ou instale com --system.
+XDG_DATA_DIRS=/home/chris/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share
+
+# E36 (audit de arquitetura, sessão Q7 — o FIM DOS TRÊS SOTAQUES DO PONTEIRO):
+# Bibata nos apps GTK (settings.ini), Qogirr no greeter e tema DEFAULT no
+# compositor/foot/Qt — três personalidades num só boot. O Bibata já é o tema
+# da ISO (archcraft-cursor-bibata) e dos GTK: agora É o tema da SESSÃO inteira
+# (o XCURSOR_* cobre os clientes; o themerc-override crava o cursor.theme
+# para o próprio compositor). O greeter Qogirr é a face pública do SDDM —
+# decisão consciente de manter (o rice do greeter é outro domínio).
+XCURSOR_THEME=Bibata
+XCURSOR_SIZE=24
+--- ~/.config/elite ---
+/home/chris/.config/elite/idle.conf:1:# Archcraft ELITE · tempo de idle (escrito pelo craft-idle 1.0-129)
+/home/chris/.config/elite/idle.conf:2:# O daemon arma a vigília com ESTES valores a cada ciclo.
+/home/chris/.config/elite/idle.conf:3:LOCK_MIN=5
+/home/chris/.config/elite/idle.conf:4:OFF_MIN=5
+/home/chris/.config/elite/idle.conf:5:SUSPEND_MIN=15
+/home/chris/.config/elite/bar.css:1:/* ── ELITE · bar.css (1.0-104) — a pele OPCIONAL da top bar nativa ────────
+/home/chris/.config/elite/bar.css:2: * A top bar é o craft-bar-rs: a pele da casa mora NO BINÁRIO (a FOLHA
+/home/chris/.config/elite/bar.css:3: * MESTRA única do elite-core, embutida — theme.css). Este arquivo é
+/home/chris/.config/elite/bar.css:4: * LIVRE e NÃO é exigido por ninguém: a mestra veste SEMPRE (o override
+/home/chris/.config/elite/bar.css:5: * dela SOMA POR BAIXO do cascade — o dono vence os empates, a mestra
+/home/chris/.config/elite/bar.css:6: * nunca morre).
+/home/chris/.config/elite/bar.css:7: *
+/home/chris/.config/elite/bar.css:8: * O DONO EDITA AQUI (relê no SIGUSR2: kill -USR2 $(pgrep -x
+/home/chris/.config/elite/bar.css:9: * craft-bar-rs)) — apague o comentário da regra de exemplo e veste:
+/home/chris/.config/elite/bar.css:10: *
+/home/chris/.config/elite/bar.css:11: * #barbox button:hover { background: rgba(38, 38, 55, 0.95); }
+/home/chris/.config/elite/bar.css:12: *
+/home/chris/.config/elite/bar.css:13: * A mestra cobre tudo (faixa, botões, relógio, player, popovers,
+/home/chris/.config/elite/bar.css:14: * calendário) — só o que for escrito AQUI vence por cima.
+/home/chris/.config/elite/bar.css:15: */
+/home/chris/.config/elite/dock.css:1:/* ── ELITE · dock.css (1.0-104) — a pele OPCIONAL da dock nativa ─────────
+/home/chris/.config/elite/dock.css:2: * A dock é o craft-dock-rs: a pele da casa mora NO BINÁRIO (a FOLHA
+/home/chris/.config/elite/dock.css:3: * MESTRA única do elite-core, embutida — theme.css). Este arquivo é
+/home/chris/.config/elite/dock.css:4: * LIVRE e NÃO é exigido por ninguém: a mestra veste SEMPRE (o override
+/home/chris/.config/elite/dock.css:5: * dela SOMA POR BAIXO do cascade — o dono vence os empates, a mestra
+/home/chris/.config/elite/dock.css:6: * nunca morre — a pílula, os botões 44px, a bolinha do .running, o fio
+/home/chris/.config/elite/dock.css:7: * dos dinâmicos e os popovers escuros são TODOS da mestra).
+/home/chris/.config/elite/dock.css:8: *
+/home/chris/.config/elite/dock.css:9: * O DONO EDITA AQUI (relê no SIGUSR2: kill -USR2 $(pgrep -x
+/home/chris/.config/elite/dock.css:10: * craft-dock-rs)) — apague o comentário da regra de exemplo e veste:
+/home/chris/.config/elite/dock.css:11: *
+/home/chris/.config/elite/dock.css:12: * #dockbox { border-radius: 20px; }
+/home/chris/.config/elite/dock.css:13: */
+/home/chris/.config/elite/net-mode:1:ethernet
+/home/chris/.config/elite/dock-pins:1:qalculate-gtk.desktop
+/home/chris/.config/elite/dock-pins:2:firefox.desktop
+/home/chris/.config/elite/dock-pins:3:foot.desktop
+/home/chris/.config/elite/dock-pins:4:# pins da dock — 1 ID de .desktop por linha (craft-pin add/rm gere)
+/home/chris/.config/elite/dock-pins:5:# v2.7.0: a linha pode ter uma 2ª coluna — o app_id EXPLÍCITO que a dock
+/home/chris/.config/elite/dock-pins:6:# usa para FOCAR a janela (wlrctl window focus app_id:…). Só vale a pena
+/home/chris/.config/elite/dock-pins:7:# quando o app se apresenta com um id que nem o StartupWMClass nem o
+/home/chris/.config/elite/dock-pins:8:# binário adivinham (ex.: apps GTK: o Thunar se apresenta org.xfce.Thunar).
+/home/chris/.config/elite/dock-pins:9:# v2.1.1 (run #93): o brave-origin instala 'firefox.desktop' (contrato
+/home/chris/.config/elite/dock-pins:10:# do build.sh) — pin com ID que não resolve NUNCA mais vai a file: o
+/home/chris/.config/elite/dock-pins:11:# DesktopAppInfo.new devolve NULL e o PyGObject lança TypeError.
+/home/chris/.config/elite/displays.conf:1:# Archcraft ELITE · displays.conf — o arrangement salvo (craft-display E89)
+/home/chris/.config/elite/displays.conf:2:# Regrado por craft-display em 2026-12-14 10:42:59
+/home/chris/.config/elite/displays.conf:3:DP-1|mode:1920x1080@144.000000|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled
+--- logs display/kanshi/daemon ---
+
+=== 5. GRUB, TEMAS E DIMENSOES DOS PNGS ===
+# GRUB boot loader configuration
+
+GRUB_DEFAULT=saved
+GRUB_TIMEOUT=2
+GRUB_DISTRIBUTOR="Archcraft ELITE"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 udev.log_level=3 vt.global_cursor_default=0 lsm=landlock,lockdown,yama,integrity,apparmor,bpf amdgpu.ppfeaturemask=0xffffffff zswap.enabled=0 transparent_hugepage=madvise mem_sleep_default=deep mitigations=off nowatchdog"
+GRUB_CMDLINE_LINUX=""
+
+# Preload both GPT and MBR modules so that they are not missed
+GRUB_PRELOAD_MODULES="part_gpt part_msdos"
+
+# Uncomment to enable booting from LUKS encrypted devices
+#GRUB_ENABLE_CRYPTODISK=y
+
+# Set to 'countdown' or 'hidden' to change timeout behavior,
+# press ESC key to display menu.
+GRUB_TIMEOUT_STYLE=menu
+
+# Uncomment to use basic console
+GRUB_TERMINAL_INPUT=console
+
+# Uncomment to disable graphical terminal
+#GRUB_TERMINAL_OUTPUT=console
+
+# The resolution used on graphical terminal
+# note that you can use only modes which your graphic card supports via VBE
+# you can see them in real GRUB with the command `videoinfo'
+
+# Uncomment to allow the kernel use the same resolution used by grub
+GRUB_GFXPAYLOAD_LINUX=keep
+
+# Uncomment if you want GRUB to pass to the Linux kernel the old parameter
+# format "root=/dev/xxx" instead of "root=/dev/disk/by-uuid/xxx"
+#GRUB_DISABLE_LINUX_UUID=true
+
+# Uncomment to disable generation of recovery mode menu entries
+GRUB_DISABLE_RECOVERY=false
+
+# Uncomment and set to the desired menu colors.  Used by normal and wallpaper
+# modes only.  Entries specified as foreground/background.
+#GRUB_COLOR_NORMAL="light-blue/black"
+#GRUB_COLOR_HIGHLIGHT="light-cyan/blue"
+
+# Uncomment one of them for the gfx desired, a image background or a gfxtheme
+#GRUB_BACKGROUND="/path/to/wallpaper"
+
+# Uncomment to get a beep at GRUB start
+#GRUB_INIT_TUNE="480 440 1"
+
+# Uncomment to make GRUB remember the last selection. This requires
+# setting 'GRUB_DEFAULT=saved' above.
+GRUB_SAVEDEFAULT=false
+
+# Uncomment to disable submenus in boot menu
+#GRUB_DISABLE_SUBMENU=y
+
+# Probing for other operating systems is disabled for security reasons. Read
+# documentation on GRUB_DISABLE_OS_PROBER, if still want to enable this
+# functionality install os-prober and uncomment to detect and include other
+# operating systems.
+GRUB_DISABLE_OS_PROBER=false
+GRUB_GFXMODE="auto"
+
+# F33 (1.0-153) — o tema do boot da casa (a paleta Obsidiana no GRUB)
+GRUB_THEME="/boot/grub/themes/archcraft-elite/theme.txt"
+/boot/grub/themes/:
+total 0
+drwxr-xr-x 1 root root   48 12 dez 19:17 .
+drwxr-xr-x 1 root root  112 14 dez 18:35 ..
+drwxr-xr-x 1 root root 1644 14 dez 11:05 archcraft-elite
+drwxr-xr-x 1 root root  938  3 nov 22:33 starfield
+
+/boot/grub/themes/archcraft-elite/:
+total 228
+drwxr-xr-x 1 root root  1644 14 dez 11:05 .
+drwxr-xr-x 1 root root    48 12 dez 19:17 ..
+-rw-r--r-- 1 root root 17144 14 dez 10:27 background.png
+-rw-r--r-- 1 root root    32 14 dez 11:05 .elite-stamp
+drwxr-xr-x 1 root root   116 14 dez 11:05 fonts
+-rw-r--r-- 1 root root 11136 14 dez 10:27 generate-assets.sh
+drwxr-xr-x 1 root root   176 14 dez 11:05 icons
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_c.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_e.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_ne.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_n.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_nw.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_se.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_s.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_sw.png
+-rw-r--r-- 1 root root    81 14 dez 10:27 item_w.png
+-rw-r--r-- 1 root root    96 14 dez 10:27 menu_box_c.png
+-rw-r--r-- 1 root root   107 14 dez 10:27 menu_box_e.png
+-rw-r--r-- 1 root root   168 14 dez 10:27 menu_box_ne.png
+-rw-r--r-- 1 root root   110 14 dez 10:27 menu_box_n.png
+-rw-r--r-- 1 root root   148 14 dez 10:27 menu_box_nw.png
+-rw-r--r-- 1 root root   168 14 dez 10:27 menu_box_se.png
+-rw-r--r-- 1 root root   106 14 dez 10:27 menu_box_s.png
+-rw-r--r-- 1 root root   155 14 dez 10:27 menu_box_sw.png
+-rw-r--r-- 1 root root   105 14 dez 10:27 menu_box_w.png
+-rw-r--r-- 1 root root   842 14 dez 10:27 progress_bar_c.png
+-rw-r--r-- 1 root root    98 14 dez 10:27 progress_bar_e.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_bar_ne.png
+-rw-r--r-- 1 root root   261 14 dez 10:27 progress_bar_n.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_bar_nw.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_bar_se.png
+-rw-r--r-- 1 root root   261 14 dez 10:27 progress_bar_s.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_bar_sw.png
+-rw-r--r-- 1 root root    98 14 dez 10:27 progress_bar_w.png
+-rw-r--r-- 1 root root   842 14 dez 10:27 progress_highlight_c.png
+-rw-r--r-- 1 root root    98 14 dez 10:27 progress_highlight_e.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_highlight_ne.png
+-rw-r--r-- 1 root root   261 14 dez 10:27 progress_highlight_n.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_highlight_nw.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_highlight_se.png
+-rw-r--r-- 1 root root   261 14 dez 10:27 progress_highlight_s.png
+-rw-r--r-- 1 root root   136 14 dez 10:27 progress_highlight_sw.png
+-rw-r--r-- 1 root root    98 14 dez 10:27 progress_highlight_w.png
+-rw-r--r-- 1 root root  2190 14 dez 10:27 README.txt
+-rw-r--r-- 1 root root  4196 14 dez 10:27 selection_c.png
+-rw-r--r-- 1 root root   996 14 dez 10:27 selection_e.png
+-rw-r--r-- 1 root root   271 14 dez 10:27 selection_ne.png
+-rw-r--r-- 1 root root   840 14 dez 10:27 selection_n.png
+-rw-r--r-- 1 root root   271 14 dez 10:27 selection_nw.png
+-rw-r--r-- 1 root root   271 14 dez 10:27 selection_se.png
+-rw-r--r-- 1 root root   840 14 dez 10:27 selection_s.png
+-rw-r--r-- 1 root root   271 14 dez 10:27 selection_sw.png
+-rw-r--r-- 1 root root   996 14 dez 10:27 selection_w.png
+-rw-r--r-- 1 root root  3109 14 dez 10:27 theme.txt
+/boot/grub/themes/archcraft-elite/background.png:            PNG image data, 960 x 540, 8-bit/color RGB, non-interlaced
+/boot/grub/themes/archcraft-elite/item_c.png:                PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_e.png:                PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_ne.png:               PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_n.png:                PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_nw.png:               PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_se.png:               PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_s.png:                PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_sw.png:               PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/item_w.png:                PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_c.png:            PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_e.png:            PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_ne.png:           PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_n.png:            PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_nw.png:           PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_se.png:           PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_s.png:            PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_sw.png:           PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/menu_box_w.png:            PNG image data, 24 x 24, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_c.png:        PNG image data, 32 x 6, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_e.png:        PNG image data, 1 x 6, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_ne.png:       PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_n.png:        PNG image data, 48 x 1, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_nw.png:       PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_se.png:       PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_s.png:        PNG image data, 48 x 1, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_sw.png:       PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_bar_w.png:        PNG image data, 1 x 6, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_c.png:  PNG image data, 32 x 6, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_e.png:  PNG image data, 1 x 6, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_ne.png: PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_n.png:  PNG image data, 48 x 1, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_nw.png: PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_se.png: PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_s.png:  PNG image data, 48 x 1, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_sw.png: PNG image data, 4 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/progress_highlight_w.png:  PNG image data, 1 x 6, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_c.png:           PNG image data, 32 x 32, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_e.png:           PNG image data, 7 x 32, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_ne.png:          PNG image data, 7 x 7, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_n.png:           PNG image data, 48 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_nw.png:          PNG image data, 7 x 7, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_se.png:          PNG image data, 7 x 7, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_s.png:           PNG image data, 48 x 4, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_sw.png:          PNG image data, 7 x 7, 8-bit/color RGBA, non-interlaced
+/boot/grub/themes/archcraft-elite/selection_w.png:           PNG image data, 7 x 32, 8-bit/color RGBA, non-interlaced
+--- theme.txt ---
+# Archcraft ELITE · GRUB2 theme (F33 · 1.0-153 → v159 O REDESIGN DAS
+# PROPORÇÕES)
+# ──────────────────────────────────────────────────────────────────────────────
+# O BOOT VESTE A PALETA OBISDIANA DA CASA: base #11111b, seleção #1e1e2e,
+# acento #a855f7, acento forte #cba6f7, texto #cdd6f4, mudo #6c7086 — os
+# MESMOS tokens do theme.css das barras (o boot é a primeira tela da casa
+# e fala a mesma língua visual que o desktop).
+#
+# v159 — O REDESIGN: a seleção do item era ESCURO-SOBRE-ESCURO (o
+# #11111b do selected_item_color afundava o escolhido); o menu central
+# 46% da tela com itens de 36 px e espaçamento generoso (a régua de 42/6
+# de era apertava o cardápio); a barra de progresso veste os 9-slices
+# novos de 8 px (a de era esticava 8×8 até 16 px de altura e perdia a
+# borda); o contador "@TIMEOUT@" saía do papel (a régua de atalhos
+# assume o rodapé inteiro).
+#
+# A FONTE: as linhas "font" abaixo nascem como "Elite N" — o instalador
+# da casa (elite-grub-theme) gera o .pf2 LEGÍVEL via grub-mkfont a
+# partir do TTF da casa (JetBrainsMono NF de primeira, a escada
+# DejaVu/Noto atrás) nos tamanhos 12/16/24 e REESCREVE estas linhas com
+# o NOME de família que o pf2 carrega dentro (a seção NAME do formato
+# PFF2) — o theme.txt VIVO nunca carrega um nome que o seu pf2 não tem.
+# Sem grub-mkfont no chão: o unicode.pf2 do próprio pacote do grub veste
+# o lugar (a escada nunca fica sem degrau).
+#
+# Os ASSETS: background.png (a mesa com a aurora do acento), os 9-slices
+# menu_box/item/selection (as caixas esticáveis do gfxmenu),
+# progress_bar/progress_highlight (a contagem regressiva) e os ícones de
+# classe em icons/ — os selection/progress nascem do
+# generate-assets.py (a receita versionada: cantos SDF arredondados de
+# 6 px com anel de 1 px #a855f7, vidro #242436 translúcido e a barra
+# limpa de 8 px — stdlib pura, determinística).
+
+title-text: "ARCHCRAFT ELITE"
+title-font: "Elite 24"
+title-color: "#cba6f7"
+
+desktop-image: "background.png"
+
+terminal-font: "Elite 12"
+terminal-box: "menu_box_*.png"
+
++ boot_menu {
+    left = 27%
+    width = 46%
+    top = 26%
+    height = 42%
+
+    item_font = "Elite 16"
+    item_color = "#cdd6f4"
+    selected_item_color = "#ffffff"
+
+    item_height = 36
+    item_padding = 4
+    item_spacing = 10
+    item_icon_space = 12
+    icon_width = 24
+    icon_height = 24
+
+    item_pixmap_style = "item_*.png"
+    selected_item_pixmap_style = "selection_*.png"
+    menu_pixmap_style = "menu_box_*.png"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 27%
+    width = 46%
+    top = 74%
+    height = 8
+
+    bar_style = "progress_bar_*.png"
+    highlight_style = "progress_highlight_*.png"
+
+    text = ""
+    font = "Elite 12"
+    text_color = "#9399b2"
+}
+
++ label {
+    left = 27%
+    width = 46%
+    top = 79%
+    height = 22
+    text = "F1 ajuda - E editar - C linha de comando"
+    font = "Elite 12"
+    color = "#9399b2"
+    align = center
+}
+total 116
+drwxr-xr-x 1 root root   228 11 nov 18:03 .
+drwxr-xr-x 1 root root  3310 14 dez 18:31 ..
+-rwxr-xr-x 1 root root  9816 13 jul 06:30 00_header
+-rwxr-xr-x 1 root root 12853 13 jul 06:30 10_linux
+lrwxrwxrwx 1 root root    34 10 nov 13:31 15_ostree -> /usr/lib/libostree/grub2-15_ostree
+-rwxr-xr-x 1 root root 14393 13 jul 06:30 20_linux_xen
+-rwxr-xr-x 1 root root   786 13 jul 06:30 25_bli
+-rwxr-xr-x 1 root root 13220 13 jul 06:30 30_os-prober
+-rwxr-xr-x 1 root root  1186 13 jul 06:30 30_uefi-firmware
+-rwxr-xr-x 1 root root   335 13 jul 06:30 40_custom
+-rwxr-xr-x 1 root root   215 13 jul 06:30 41_custom
+-rwxr-xr-x 1 root root 29811 17 set  2025 41_snapshots-btrfs
+-rw-r--r-- 1 root root   483 13 jul 06:30 README
+
+=== 6. PERMISSOES, UMASK, THUNAR E EXTRACAO (ICONE X) ===
+umask atual: 022
+/etc/login.defs:# Default initial "umask" value used by login(1) on non-PAM enabled systems.
+/etc/login.defs:# Default "umask" value for pam_umask(8) on PAM enabled systems.
+/etc/login.defs:# UMASK is also used by useradd(8) and newusers(8) to set the mode for new
+/etc/login.defs:UMASK		022
+/etc/login.defs:# If HOME_MODE is not set, the value of UMASK is used to create the mode.
+/etc/login.defs:# Enable setting of the umask group bits to be the same as owner bits
+MIME zip: xarchiver.desktop
+MIME 7z: xarchiver.desktop
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  uca.xml — ações customizadas do Thunar (User Configurable Actions)
+
+  LEI DESTE ARQUIVO (E40 — a descoberta do print do dono, 03/nov): o Thunar
+  NÃO faz merge entre o uca.xml do usuário e o de FÁBRICA
+  (/etc/xdg/Thunar/uca.xml) — o xfce_resource_lookup('Thunar/uca.xml')
+  devolve o PRIMEIRO que existe (usuário > sistema). Quem define este
+  arquivo no skel define TODAS as ações do usuário: o de fábrica deixa de
+  existir. Foi exatamente assim que a Elite PERDEU o "Abrir terminal
+  aqui" (que só existia no de fábrica) quando o E35 entregou o
+  "Comprimir…" — e o de fábrica seria morto na Elite de qualquer jeito,
+  porque o comando dele é `exo-open …` e o exo NÃO está na ISO
+  (thunar 4.18+ não depende dele). Toda ação que a Elite quer no menu
+  nasce AQUI. Prova: thunar-uca-model.c:278-285 (4.20.10) + print do dono.
+
+  AÇÕES DA CASA (na ordem do menu):
+    1. "Abrir terminal aqui" (E40) — foot com working-directory %f, na
+       pasta de fundo ou na pasta clicada. O %f chega shell-quoted pelo
+       Thunar (xfce_g_string_append_quoted) — caminho com espaço não quebra.
+    2. "Comprimir…" (E35, pedido do dono, 02/nov: "estava tentando
+       compactar todos esses arquivos em um só e não consegui") —
+       seleciona TUDO (%F = a seleção inteira como argumentos separados)
+       → UM diálogo (nome + formato) → UM arquivo ao lado → notificação.
+
+  O motor do Comprimir é o craft-compress (usr/local/bin) — o 7zip que JÁ
+  está na ISO fala zip e 7z, o tar fala tar.xz. O "Criar pacote…" do
+  thunar-archive-plugin/xarchiver segue no menu (plugin thunarx — INDEPENDE
+  deste arquivo) para quem quiser o gerenciador; ESTES são os caminhos que
+  qualquer usuário espera.
+
+  Este arquivo mora no skel: todo usuário novo da Elite nasce com os
+  verbos. Edits do usuário pelo próprio Thunar caem em
+  ~/.config/Thunar/uca.xml — este aqui continua sendo a base de fábrica.
+-->
+<actions>
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Abrir terminal aqui</name>
+    <submenu></submenu>
+    <unique-id>elite-open-terminal-1</unique-id>
+    <command>foot --working-directory %f</command>
+    <description>Abre o terminal (foot) na pasta atual ou na pasta clicada</description>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+</actions>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE actions [
+<!ELEMENT actions (action)+>
+<!ELEMENT action (icon | patterns | name | unique-id | command | description | directories | audio-files | image-files | other-files | text-files | video-files)*>
+<!ELEMENT icon (#PCDATA)>
+<!ELEMENT command (#PCDATA)>
+<!ELEMENT patterns (#PCDATA)>
+<!ELEMENT name (#PCDATA)>
+<!ATTLIST name xml:lang CDATA #IMPLIED>
+<!ELEMENT unique-id (#PCDATA)>
+<!ELEMENT description (#PCDATA)>
+<!ATTLIST description xml:lang CDATA #IMPLIED>
+<!ELEMENT startup-notify EMPTY>
+<!ELEMENT directories EMPTY>
+<!ELEMENT audio-files EMPTY>
+<!ELEMENT image-files EMPTY>
+<!ELEMENT other-files EMPTY>
+<!ELEMENT text-files EMPTY>
+<!ELEMENT video-files EMPTY>
+]>
+<!--
+  Copyright (c) 2005-2006 Benedikt Meurer <benny@xfce.org>
+
+  Default thunar-uca configuration file, which gets installed system-wide.
+  This should act more like an example, and is therefore kept simple.
+-->
+<actions>
+  <action>
+    <icon>utilities-terminal</icon>
+    <patterns>*</patterns>
+    <range/>
+    <name>Open Terminal Here</name>
+    <name xml:lang="am">ተርሚናል እዚህ ክፈት</name>
+    <command>exo-open --working-directory %f --launch TerminalEmulator</command>
+    <description>Example for a custom action</description>
+    <description xml:lang="am">የግል ተግባር ምሳሌ</description>
+    <startup-notify/>
+    <directories/>
+  </action>
+</actions>
+/last-details-view-column-widths  50,50,179,50,50,118,50,50,1138,50,50,98,50,209
+/last-details-view-zoom-level     THUNAR_ZOOM_LEVEL_38_PERCENT
+/last-icon-view-zoom-level        THUNAR_ZOOM_LEVEL_100_PERCENT
+/last-separator-position          210
+/last-show-hidden                 true
+/last-view                        ThunarIconView
+/last-window-height               486
+/last-window-maximized            true
+/last-window-width                870
+--- Itens sem permissao de leitura/travessia em ~ ---
+/home/chris/.config/chromium/SingletonLock
+/home/chris/.config/chromium/SingletonSocket
+/home/chris/.config/chromium/SingletonCookie
+/home/chris/.steampath
+
+=== 7. ATALHOS .DESKTOP E SNAPPER ===
+/home/chris/.local/share/applications/:
+total 104
+drwxr-xr-x 1 chris chris 1030 14 dez 01:05 .
+drwxr-xr-x 1 chris chris  516 14 dez 18:36 ..
+-rw-r--r-- 1 chris chris  523 14 dez 01:05 avahi-discover.desktop
+-rw-r--r-- 1 chris chris 1492 14 dez 01:05 blueman-adapters.desktop
+-rw-r--r-- 1 chris chris 1539 14 dez 00:51 blueman-manager.desktop
+-rw-r--r-- 1 chris chris  499 14 dez 01:05 bssh.desktop
+-rw-r--r-- 1 chris chris 1530 14 dez 00:51 btrfs-assistant.desktop
+-rw-r--r-- 1 chris chris  515 14 dez 01:05 bvnc.desktop
+-rw-r--r-- 1 chris chris 1884 14 dez 00:51 gparted.desktop
+-rw-r--r-- 1 chris chris  446 13 dez 14:17 hydra_plus.desktop
+-rw-r--r-- 1 chris chris   15 14 dez 00:54 intent.cache
+-rw-r--r-- 1 chris chris 1475 14 dez 00:51 lwgtk.desktop
+-rw-r--r-- 1 chris chris  601 14 dez 00:54 mimeinfo.cache
+-rw-r--r-- 1 chris chris 1447 14 dez 00:51 pwvucontrol.desktop
+-rw-r--r-- 1 chris chris  513 14 dez 01:05 qv4l2.desktop
+-rw-r--r-- 1 chris chris  515 14 dez 01:05 qvidcap.desktop
+-rw-r--r-- 1 chris chris  565 14 dez 00:54 scrcpy-console.desktop
+-rw-r--r-- 1 chris chris  521 14 dez 00:54 scrcpy.desktop
+-rw-r--r-- 1 chris chris 1491 14 dez 00:51 thunar-bulk-rename.desktop
+-rw-r--r-- 1 chris chris 1791 14 dez 00:51 thunar-settings.desktop
+-rw-r--r-- 1 chris chris  371 12 dez 17:36 tuxblox-launcher.desktop
+-rw-r--r-- 1 chris chris  208 12 dez 17:36 tuxblox-player-handler.desktop
+-rw-r--r-- 1 chris chris  267 12 dez 19:15 tuxblox-roblox-studio.desktop
+-rw-r--r-- 1 chris chris  220 12 dez 17:36 tuxblox-studio-handler.desktop
+-rw-r--r-- 1 chris chris  269 12 dez 17:36 tuxblox-studio-place.desktop
+-rw-r--r-- 1 chris chris 1021 16 nov 17:36 vscodium.desktop
+-rw-r--r-- 1 chris chris 1362 14 dez 00:51 wdisplays.desktop
+-rw-r--r-- 1 chris chris  205 14 dez 00:54 xiaomi-webcam.desktop
+
+/usr/local/share/applications/:
+total 100
+drwxr-xr-x 1 root root  856 14 dez 11:05 .
+drwxr-xr-x 1 root root   46  4 dez 15:05 ..
+-rw-r--r-- 1 root root  523 14 dez 10:27 avahi-discover.desktop
+-rw-r--r-- 1 root root 1492 14 dez 10:27 blueman-adapters.desktop
+-rw-r--r-- 1 root root  499 14 dez 10:27 bssh.desktop
+-rw-r--r-- 1 root root  515 14 dez 10:27 bvnc.desktop
+-rw-r--r-- 1 root root 3082 14 dez 10:27 cachyos-pi.desktop
+-rw-r--r-- 1 root root  480 14 dez 10:27 electron.desktop
+-rw-r--r-- 1 root root  230 14 dez 10:27 footclient.desktop
+-rw-r--r-- 1 root root  398 14 dez 10:27 foot.desktop
+-rw-r--r-- 1 root root  233 14 dez 10:27 foot-server.desktop
+-rw-r--r-- 1 root root 2196 14 dez 10:27 gparted.desktop
+-rw-r--r-- 1 root root   15 14 dez 11:05 intent.cache
+-rw-r--r-- 1 root root 2913 14 dez 10:27 it.mijorus.gearlever.desktop
+-rw-r--r-- 1 root root  133 14 dez 10:27 lstopo.desktop
+-rw-r--r-- 1 root root  157 14 dez 10:27 lstopo-no-graphics.desktop
+-rw-r--r-- 1 root root   68 14 dez 11:05 mimeinfo.cache
+-rw-r--r-- 1 root root 1477 14 dez 10:27 nwg-look.desktop
+-rw-r--r-- 1 root root 1022 14 dez 10:27 org.coolercontrol.CoolerControl.desktop
+-rw-r--r-- 1 root root 1492 14 dez 10:27 qt6ct.desktop
+-rw-r--r-- 1 root root  513 14 dez 10:27 qv4l2.desktop
+-rw-r--r-- 1 root root  515 14 dez 10:27 qvidcap.desktop
+-rw-r--r-- 1 root root  484 14 dez 10:27 uxterm.desktop
+-rw-r--r-- 1 root root  208  6 dez 17:45 ventoy.desktop
+-rw-r--r-- 1 root root  146 14 dez 10:27 xgps.desktop
+-rw-r--r-- 1 root root  161 14 dez 10:27 xgpsspeed.desktop
+-rw-r--r-- 1 root root  481 14 dez 10:27 xterm.desktop
+# │ Tipo   │ Pre # │ Data │ Usuário │ Limpeza │ Descrição │ Dados de usuário
+──┼────────┼───────┼──────┼─────────┼─────────┼───────────┼─────────────────
+0 │ single │       │      │ root    │         │ current   │

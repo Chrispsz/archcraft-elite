@@ -1,0 +1,2485 @@
+=== TESTE TROCA DE MESA (desk) ===
+mesa_1: 1
+mesa_2: 1
+mesa_3: 3
+=== CACHE / RUNTIME / BINARIOS ===
+/home/chris/.cache/elite/:
+total 2628
+drwxr-xr-x 1 chris chris     326 14 dez 08:50 .
+drwx------ 1 chris chris     902 15 dez 19:10 ..
+-rw-r--r-- 1 chris chris   43770 17 dez 22:16 audio.log
+-rw-r--r-- 1 chris chris   40072 11 nov 18:08 avatar.png
+-rw-r--r-- 1 chris chris  215228 17 dez 22:08 bar.log
+-rw-r--r-- 1 chris chris  259808 17 dez 22:08 bars.log
+-rw-r--r-- 1 chris chris       0 19 nov 19:25 clean.lock
+-rw-r--r-- 1 chris chris   73469 17 dez 22:13 clean.log
+-rw-r--r-- 1 chris chris    1892 17 dez 09:41 compress.log
+-rw-r--r-- 1 chris chris  155747 17 dez 22:14 display.log
+-rw------- 1 chris chris  264229 17 dez 22:28 dock.log
+-rw-r--r-- 1 chris chris     863 20 nov 21:10 flatpak.log
+-rw-r--r-- 1 chris chris    8405 16 nov 17:31 fuzzel-flags
+-rw-r--r-- 1 chris chris  225463  1 dez 23:11 game.log
+-rw-r--r-- 1 chris chris  140665 17 dez 20:53 idle.log
+-rw-r--r-- 1 chris chris   24127 17 dez 20:52 lock.log
+-rw-r--r-- 1 chris chris   99831 28 nov 15:16 menus.log
+-rw-r--r-- 1 chris chris    3306 23 nov 20:12 player.log
+-rw-r--r-- 1 chris chris 1100842 25 nov 20:25 wall-blur.png
+
+/run/user/1000/elite/:
+total 20
+drwxr-xr-x  2 chris chris 220 17 dez 22:27 .
+drwx------ 14 chris chris 420 17 dez 22:08 ..
+-rw-r--r--  1 chris chris 188 17 dez 22:27 audio-known
+srw-------  1 chris chris   0 17 dez 22:08 bus.sock
+-rw-r--r--  1 chris chris   1 17 dez 22:28 desk
+-rw-r--r--  1 chris chris   3 17 dez 22:08 display-applied
+-rw-r--r--  1 chris chris   0 17 dez 22:08 display-apply.lock
+-rw-r--r--  1 chris chris   5 17 dez 22:08 dock-instance.lock
+-rw-r--r--  1 chris chris   0 17 dez 22:08 resident-swaync.lock
+-rw-r--r--  1 chris chris   0 17 dez 22:08 resident-swayosd.lock
+-rw-r--r--  1 chris chris   5 17 dez 22:08 session.lock
+-rwxr-xr-x 1 root root   12345 17 dez 21:56 /usr/local/bin/craft-appimage
+-rwxr-xr-x 1 root root    9304 17 dez 21:56 /usr/local/bin/craft-apps
+-rwxr-xr-x 1 root root 2312784 17 dez 21:56 /usr/local/bin/craft-audit
+-rwxr-xr-x 1 root root  872736 17 dez 21:56 /usr/local/bin/craft-bar-rs
+-rwxr-xr-x 1 root root    1772 17 dez 21:56 /usr/local/bin/craft-bat
+-rwxr-xr-x 1 root root  346192 17 dez 21:56 /usr/local/bin/craft-clean
+-rwxr-xr-x 1 root root    5300 17 dez 21:56 /usr/local/bin/craft-compress
+-rwxr-xr-x 1 root root   69656 17 dez 21:56 /usr/local/bin/craft-display
+-rwxr-xr-x 1 root root   15414 17 dez 21:56 /usr/local/bin/craft-display-switch
+-rwxr-xr-x 1 root root    2629 17 dez 21:56 /usr/local/bin/craft-dock
+-rwxr-xr-x 1 root root 1047472 17 dez 21:56 /usr/local/bin/craft-dock-rs
+lrwxrwxrwx 1 root root      12 17 dez 21:56 /usr/local/bin/craft-doctor -> elite-daemon
+-rwxr-xr-x 1 root root 1070192 17 dez 21:56 /usr/local/bin/craft-dump
+-rwxr-xr-x 1 root root    8319 17 dez 21:56 /usr/local/bin/craft-extract
+-rwxr-xr-x 1 root root   12283 17 dez 21:56 /usr/local/bin/craft-fix-keys
+-rwxr-xr-x 1 root root   13944 17 dez 21:56 /usr/local/bin/craft-flatpak
+-rwxr-xr-x 1 root root   11731 17 dez 21:56 /usr/local/bin/craft-game
+-rwxr-xr-x 1 root root    3990 17 dez 21:56 /usr/local/bin/craft-hello
+-rwxr-xr-x 1 root root  304552 17 dez 21:56 /usr/local/bin/craft-help
+-rwxr-xr-x 1 root root   11950 17 dez 21:56 /usr/local/bin/craft-idle
+-rwxr-xr-x 1 root root    2977 17 dez 21:56 /usr/local/bin/craft-keyring-wait
+-rwxr-xr-x 1 root root   18053 17 dez 21:56 /usr/local/bin/craft-lock
+-rwxr-xr-x 1 root root    6389 17 dez 21:56 /usr/local/bin/craft-logout
+-rwxr-xr-x 1 root root  370552 17 dez 21:56 /usr/local/bin/craft-osd
+-rwxr-xr-x 1 root root    9524 17 dez 21:56 /usr/local/bin/craft-pick
+-rwxr-xr-x 1 root root    6638 17 dez 21:56 /usr/local/bin/craft-pin
+-rwxr-xr-x 1 root root  554416 17 dez 21:56 /usr/local/bin/craft-portal-chooser
+-rwxr-xr-x 1 root root    5900 17 dez 21:56 /usr/local/bin/craft-rescue-screen
+-rwxr-xr-x 1 root root   40571 17 dez 21:56 /usr/local/bin/craft-rice
+-rwxr-xr-x 1 root root    7573 17 dez 21:56 /usr/local/bin/craft-rollback
+-rwxr-xr-x 1 root root   16771 17 dez 21:56 /usr/local/bin/craft-root-gui
+-rwxr-xr-x 1 root root    4508 17 dez 21:56 /usr/local/bin/craft-shot
+-rwxr-xr-x 1 root root    6897 17 dez 21:56 /usr/local/bin/craft-suspend
+-rwxr-xr-x 1 root root  367296 17 dez 21:56 /usr/local/bin/craft-update
+-rwxr-xr-x 1 root root   21310 17 dez 21:56 /usr/local/bin/craft-vigil
+-rwxr-xr-x 1 root root   13977 17 dez 21:56 /usr/local/bin/craft-wake-guard
+-rwxr-xr-x 1 root root    2748 17 dez 21:56 /usr/local/bin/elite-abre-rede
+-rwxr-xr-x 1 root root    5416 17 dez 21:56 /usr/local/bin/elite-acpi-wakeup
+-rwxr-xr-x 1 root root    5536 17 dez 21:56 /usr/local/bin/elite-brightness
+-rwxr-xr-x 1 root root    2719 17 dez 21:56 /usr/local/bin/elite-chassi
+-rwxr-xr-x 1 root root   41982 17 dez 21:56 /usr/local/bin/elite-clean
+-rwxr-xr-x 1 root root 3515256 17 dez 21:56 /usr/local/bin/elite-daemon
+-rwxr-xr-x 1 root root  105206 17 dez 21:56 /usr/local/bin/elite-dose
+-rwxr-xr-x 1 root root    6154 17 dez 21:56 /usr/local/bin/elite-drivers
+-rwxr-xr-x 1 root root   16661 17 dez 21:56 /usr/local/bin/elite-eac
+-rwxr-xr-x 1 root root    4253 17 dez 21:56 /usr/local/bin/elite-ferramentas
+-rwxr-xr-x 1 root root    2269 17 dez 21:56 /usr/local/bin/elite-flathub
+-rwxr-xr-x 1 root root    7251 17 dez 21:56 /usr/local/bin/elite-flatpak-tuner
+-rwxr-xr-x 1 root root    1956 17 dez 21:56 /usr/local/bin/elite-gparted
+-rwxr-xr-x 1 root root   19789 17 dez 21:56 /usr/local/bin/elite-grub-theme
+-rwxr-xr-x 1 root root   41791 17 dez 21:56 /usr/local/bin/elite-heal-sessao
+-rwxr-xr-x 1 root root   61096 17 dez 21:56 /usr/local/bin/elite-install-stage
+-rwxr-xr-x 1 root root    9513 17 dez 21:56 /usr/local/bin/elite-limpeza-live
+-rwxr-xr-x 1 root root    6901 17 dez 21:56 /usr/local/bin/elite-mangohud
+-rwxr-xr-x 1 root root   10707 17 dez 21:56 /usr/local/bin/elite-optimize
+-rwxr-xr-x 1 root root    8158 17 dez 21:56 /usr/local/bin/elite-optiscaler
+-rwxr-xr-x 1 root root    4221 17 dez 21:56 /usr/local/bin/elite-perfil-energia
+-rwxr-xr-x 1 root root  122778 17 dez 21:56 /usr/local/bin/elite-post-transaction
+-rwxr-xr-x 1 root root  436908 17 dez 21:56 /usr/local/bin/elite-post-upgrade
+-rwxr-xr-x 1 root root   30807 17 dez 21:56 /usr/local/bin/elite-power
+-rwxr-xr-x 1 root root    6197 17 dez 21:56 /usr/local/bin/elite-root-gui
+-rwxr-xr-x 1 root root   17841 17 dez 21:56 /usr/local/bin/elite-secureboot
+-rwxr-xr-x 1 root root   15427 17 dez 21:56 /usr/local/bin/elite-select
+-rwxr-xr-x 1 root root   12067 17 dez 21:56 /usr/local/bin/elite-session-probe
+-rwxr-xr-x 1 root root   13250 17 dez 21:56 /usr/local/bin/elite-simula-e-dump
+-rwxr-xr-x 1 root root     708 17 dez 21:56 /usr/local/bin/elite-status
+-rwxr-xr-x 1 root root    3554 17 dez 21:56 /usr/local/bin/elite-sweep
+-rwxr-xr-x 1 root root    5303 17 dez 21:56 /usr/local/bin/elite-touchpad
+-rwxr-xr-x 1 root root  130455 17 dez 21:56 /usr/local/bin/elite-tune
+-rwxr-xr-x 1 root root    3422 17 dez 21:56 /usr/local/bin/elite-update
+=== DOCK.LOG (ultimas 80 linhas) ===
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.166 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.166 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.166 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+lançado: /usr/lib/firefox/firefox
+lançado: foot
+dinâmico entrou: org.gnome.Resources.desktop
+dinâmico saiu: org.gnome.Resources.desktop
+dinâmico entrou: blueman-manager.desktop
+foco por id 1 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+foco por id 2 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+lançado: foot
+guard aposentado: foot.desktop mapeou (o push da morte do lançador) — clique é foco imediato
+foco por id 5 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+lançado: foot
+guard aposentado: foot.desktop mapeou (o push da morte do lançador) — clique é foco imediato
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+dinâmico saiu: blueman-manager.desktop
+guard em luto: foot.desktop — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)
+foco por id 1 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+guard liberado: foot.desktop morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+foco por id 1 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+lançado: foot
+guard em luto: foot.desktop — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)
+guard liberado: foot.desktop morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)
+foco por id 1 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+lançado: foot
+drag da dock ARMADO (GestureDrag in-process — o limiar de 8px, o clique nunca vira arraste)
+drop: a origem/alvo não mora(m) mais na pílula (ou a ordem já veste) — o papel segue a verdade
+foco por id 1 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+guard em luto: foot.desktop — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)
+guard liberado: foot.desktop morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)
+lançado: foot
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+foco por id 13 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+lançado: foot
+guard aposentado: foot.desktop mapeou (o push da morte do lançador) — clique é foco imediato
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+foco por id 14 (fire-and-forget no fio persistente)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+verbo ecoado pelo daemon (ok — o fio persistente falou)
+=== LABWC CONFIGS VIVAS ===
+--- ~/.config/labwc/menu.xml ---
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- entregue por craft-rice — a pele do menu (E104): rig vivo renova pela
+     gramática fóssil/marcador; menu editado pelo dono = intocável -->
+<!--
+  Archcraft Cockpit · labwc menu.xml — PERFIL ELITE (v3)
+  ══════════════════════════════════════════════════════════════════════════
+  E107 — A LEI DO COMENTÁRIO (a ferida que comeu o menu inteiro): a espec
+  XML PROÍBE dois hífens seguidos dentro de comentário. A v2.11.4 citou
+  um verbo de CLI prefixado por dois hífens na linha 74 e o libxml2 do
+  labwc REJEITOU O ARQUIVO
+  INTEIRO: todo rig da dose 1.0-50 caiu no menu de fábrica de 3 itens
+  (Terminal, Reconfigure, Exit) e o dono perdeu TODAS as portas de uma
+  vez — print, atualização, game mode, gaveta da dock, telas, lock ('de
+  21 para 3', o dump 200537: o item 'Reconfigurar' que não faz nada é o
+  do labwc de fábrica, não da casa). Prova periciada: python3 parse
+  'not well-formed line 74 column 65' + o pacote 1.0-50 byte a byte
+  igual ao repo. A suíte agora PARSEIA este arquivo como XML de verdade
+  (contrato E107 na fase 2) e o craft-rice RECUSA pele que não parseia
+  (a pele viva do home segue no lugar — a defesa final do rig).
+  ══════════════════════════════════════════════════════════════════════════
+  E107 — A CURADORIA DO DONO: o menu é de AÇÕES DE SISTEMA. Programas
+  vivem no Aplicativos (gaveta) — Navegador, Arquivos e Calculadora
+  SAÍRAM pela curadoria anterior ('para abrir programas padrão já tem a
+  parte de aplicativos'). O Terminal FICA ('pode ter o terminal,
+  que é um negócio mais universal do sistema').
+
+  ══════════════════════════════════════════════════════════════════════════
+  F7 (1.0-126) — O MENU EM BLOCOS LÓGICOS LIMPOS (a diretriz da frente 7:
+  o cardápio lê-se em GRUPOS separados por régua, cada bloco um assunto
+  da rotina — acesso, sistema, hardware, vigília, sessão, energia; os
+  comentários órfãos das eras condensam em UMA linha por bloco e os
+  itens seguem a LEI DOS 20 (rótulos ≤ 20 caracteres, texto puro, sem
+  ícones — as regras E124/E136 de sempre com o teto F4).
+  ══════════════════════════════════════════════════════════════════════════
+  v156 (1.0-156) — A EXECUÇÃO DIRETA É A LEI (a forense do dump-v155:
+  os 13 itens vestidos com o wrapper sh -c 'elite-daemon overlays
+  >/dev/null 2>&1; exec …' FALHAVAM em silêncio — só Aplicativos
+  (craft-apps) e Captura (craft-shot), os itens DIRETOS, funcionavam).
+  O parser do labwc (spawn_async_no_shell → g_shell_parse_argv +
+  execvp) veste melhor o argv PURO: cada Execute é UM comando com os
+  SEUS argumentos, as entidades XML (&quot; nas aspas dos títulos)
+  viajam no atributo e NENHUM item carrega shell intermediário. O
+  fecho universal da F31/F33 aposenta junto (a gaveta desce SOZINHA no
+  primeiro foco de janela nova — o ouvidor do elite-daemon de sempre,
+  E150; o menu não precisa mais derrubar overlay nenhum na mão).
+  ══════════════════════════════════════════════════════════════════════════
+  ESTRUTURA herdada do menu do criador do Archcraft (obmenu-generator;
+  o labwc lê menu.xml ESTÁTICO). Sintaxe: labwc docs/menu.xml +
+  labwc-menu(5) (formato openbox_menu).
+
+  REGRAS COM CONTRATO CI (v1.6.3; a 2ª da v2.2):
+    1. TODO Execute command=X tem binário REAL na ISO (packages.add ∪
+       /usr/local/bin ∪ allowlist base) — o debloat não quebra item em
+       silêncio.
+    2. (v2.2, diretriz do dono — leveza radical) NENHUM item carrega
+       atributo de ícone: o menu é TEXTO PURO.
+    3. (E107) NENHUM comentário deste arquivo contém dois hífens
+       seguidos — a espec XML proíbe e o labwc rejeita o arquivo
+       inteiro (a suíte parseia: o juiz é o parser, não o olho).
+    4. (v156) TODO Execute é UM comando direto com os SEUS argumentos
+       — nunca sh -c, nunca ponto-e-vírgula, nunca wrapper.
+-->
+<openbox_menu>
+
+  <!-- Menu da janela (botão direito na titlebar / A-Space) -->
+  <menu id="client-menu">
+    <item label="Minimizar">
+      <action name="Iconify" />
+    </item>
+    <item label="Maximizar">
+      <action name="ToggleMaximize" />
+    </item>
+    <item label="Tela cheia">
+      <action name="ToggleFullscreen" />
+    </item>
+    <item label="Decorações">
+      <action name="ToggleDecorations" />
+    </item>
+    <item label="Sempre no topo">
+      <action name="ToggleAlwaysOnTop" />
+    </item>
+    <item label="Fechar">
+      <action name="Close" />
+    </item>
+  </menu>
+
+  <!-- elite-sessao — F26 (1.0-146): O MENU DA SESSÃO DO TECLADO (o
+       W-Escape do rc.xml abre ESTE id desde o E143 — a definição se
+       perdeu na reescrita F7 e a tecla apontava para o nada; a checagem
+       cruzada ShowMenu × menu-id agora é juiz da porteira e do craft-dump,
+       o labwc grita 'no menu with id' no log quando falta). A definição
+       mora ANTES do root-menu de propósito: o parser resolve as
+       referências <menu id/> NA ORDEM DO DOCUMENTO. Os QUATRO itens são a
+       FONTE ÚNICA das ações de sessão (o bloco 5 do root-menu referencia
+       o id — zero duplicação: uma ação, um lugar).
+       v156 — A EXECUÇÃO DIRETA: os verbos da casa (craft-help no foot da
+       ajuda, craft-lock, craft-suspend, craft-logout) são UM argv cada —
+       a gaveta desce sozinha no primeiro foco (o ouvidor E150 do daemon). -->
+  <menu id="elite-sessao" label="Sessão">
+    <item label="Ajuda">
+      <action name="Execute" command="foot -W 115x28 -T &quot;Ajuda — comandos da Elite&quot; -e craft-help" />
+    </item>
+    <item label="Bloquear tela">
+      <action name="Execute" command="craft-lock" />
+    </item>
+    <item label="Suspender">
+      <action name="Execute" command="craft-suspend" />
+    </item>
+    <item label="Encerrar sessão">
+      <action name="Execute" command="craft-logout" />
+    </item>
+  </menu>
+
+  <!-- root-menu (botão direito no desktop) — F7: SEIS BLOCOS LÓGICOS,
+       cada assunto da rotina com a SUA régua (E107: AÇÕES DE SISTEMA;
+       E114: a porta das telas é o wdisplays; E132/E140: a gaveta e a
+       dock são os endereços das ferramentas) -->
+  <menu id="root-menu">
+
+    <!-- ── BLOCO 1 · O ACESSO (a porta de todo dia: o terminal universal
+         do dono e a gaveta de aplicativos) ── -->
+    <item label="Terminal">
+      <action name="Execute" command="foot" />
+    </item>
+    <item label="Aplicativos">
+      <action name="Execute" command="craft-apps" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 2 · O SISTEMA (manter a casa: capturar, atualizar,
+         limpar, os snapshots do btrfs) ── -->
+    <menu id="captura-menu" label="Captura de tela">
+      <item label="Arrastar região">
+        <action name="Execute" command="craft-shot" />
+      </item>
+      <item label="Tela inteira">
+        <action name="Execute" command="craft-shot full" />
+      </item>
+    </menu>
+    <item label="Atualizar">
+      <action name="Execute" command="foot -T &quot;Atualizar o sistema&quot; -e craft-update" />
+    </item>
+    <item label="Limpeza">
+      <action name="Execute" command="foot -T &quot;Limpar o sistema&quot; -e craft-clean" />
+    </item>
+    <item label="Snapshots">
+      <action name="Execute" command="craft-root-gui btrfs-assistant" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 3 · O HARDWARE (as telas, o retrato de recursos — o
+         `resources` de [extra], o MESMO do W-s — e os discos) ── -->
+    <item label="Telas">
+      <action name="Execute" command="wdisplays" />
+    </item>
+    <!-- v162 — A PROJEÇÃO NO MENU DA MESA (a mesma mão do W-p: os
+         QUATRO modos canônicos + o wdisplays no seletor — o menu ABRE
+         SEMPRE, com ou sem segunda tela conectada, e a falta é
+         nomeada no rótulo e no aviso; o dump-profundo-v161
+         fotografou o Super+P mudo com um monitor só) -->
+    <item label="Projeção">
+      <action name="Execute" command="craft-display-switch menu" />
+    </item>
+    <item label="Monitor de Recursos">
+      <action name="Execute" command="resources" />
+    </item>
+    <item label="Discos">
+      <action name="Execute" command="craft-root-gui gparted" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 4 · A VIGÍLIA (a escolha do sono automático da casa,
+         na hora e sem relogin) ── -->
+    <item label="Auto-suspensão">
+      <action name="Execute" command="craft-idle menu" />
+    </item>
+
+    <separator />
+    <!-- ── BLOCO 5 · A SESSÃO (o menu elite-sessao por REFERÊNCIA — a
+         fonte única das ações de sessão: W-Escape abre o MESMO menu; o
+         labwc-menu(5) veste <menu id/> como apontamento para a definição
+         que mora antes do root-menu) ── -->
+    <menu id="elite-sessao" />
+
+    <separator />
+    <!-- ── BLOCO 6 · A ENERGIA (a máquina inteira: reiniciar ou
+         desligar — os verbos finais de sempre) ── -->
+    <item label="Reiniciar">
+      <action name="Execute" command="systemctl reboot" />
+    </item>
+    <item label="Desligar">
+      <action name="Execute" command="systemctl poweroff" />
+    </item>
+  </menu>
+
+</openbox_menu>
+--- ~/.config/labwc/rc.xml ---
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Archcraft Cockpit · labwc rc.xml — PERFIL ELITE (v2.1) · E123 (entregue por craft-rice)
+  v2.1 (F35 · 1.0-155): A BASE HÍBRIDA DESKTOP + NOTEBOOK — o rc.xml da casa
+  veste o VAIO FE16 do laboratório E o desktop de jogo da casa com as
+  MESMAS teclas (a detecção é do hardware, nunca de uma lista de máquina):
+  · OS JOGOS XWayland/Proton nascem em TELA CHEIA pelo ToggleFullscreen do
+    COMPOSITOR no primeiro mapa — o serverDecoration="yes" de 1.0-104 SAIU
+    das regras (a moldura declarada DESLOCAVA a janela 1920x1080 ancorada
+    em (0,0) — o jogo pedia a tela inteira e a barra de título comia a
+    faixa de cima); o ignoreConfigureRequest="yes" segue (o loop de
+    piscada dos jogos MonoGame/SDL morre na raiz).
+  · O TOUCHPAD ganha regra própria (category="touchpad": tap, rolagem
+    natural, o clique durante a digitação e a emulação do botão do meio)
+    e a TECLA XF86TouchpadToggle (o elite-touchpad segura o grab do
+    evdev — o labwc 0.20 não oferece o toggle nativo); o ponteiro de
+    mesa segue na categoria default (a calibração competitiva F75).
+  · As teclas Fn do notebook: XF86MonBrightness (5% a passo pelo
+    brightnessctl, o swayosd cobre o OSD), XF86Audio (o wpctl é a queda
+    honesta — a MESMA fonte do elite-daemon e da barra) e XF86WLAN (o
+    rádio pelo elite-daemon radio — o mesmo Powered do iwd do direito
+    do botão de rede da barra). Quem não tem a tecla não perde nada.
+  v2.1 (v156 · 1.0-156): O W-v MORRE COM O CLIPHIST (a ordem do dono no
+  fechamento da v156: qualquer resquício do clipboard-historiador sai
+  do rc.xml e do autostart — o W-v de era (elite-select clipboard da
+  F34) aposenta inteiro e a tecla volta livre; o XF86PowerOff segue
+  com o elite-select power de sempre). A EXECUÇÃO DIRETA é a lei dos
+  menus e teclas: o parser do labwc veste argv PURO (a forense do
+  dump-v155 matou o wrapper sh -c de 13 itens do menu.xml).
+  v2.0 (F34 · 1.0-154): O SELETOR UNIVERSAL NA TECLA DE ENERGIA — a
+  TECLA DE ENERGIA dos notebooks, XF86PowerOff,
+  veste o elite-select power (Bloquear · Suspender · Reiniciar · Desligar ·
+  Encerrar Sessão). O W-a/Alt+F1 segue na gaveta nativa de apps.
+  v1.9 (F29 · 1.0-149): OS ÚLTIMOS FÓSSEIS DE CENTRALIZAÇÃO MORREM — o
+  dump da 1.0-148 fotografou os utilitários nascendo no (0,0) com as 8
+  regras VESTIDAS e o journal CALADO (nenhum 'Invalid action'): a prova
+  de sempre do labwc-actions(5) diz que o MoveTo só fala INTEIROS EM
+  PIXELS — o x="center" y="center" da F28 não era recusado, era
+  PARSEADO como 0,0 (o atoi da casa para a string não-numérica), e a
+  ação "válida" MUDAVA a janela para o canto que a placement policy
+  center já teria curado sozinha. A centralização de verdade SEMPRE
+  foi do COMPOSITOR: <placement><policy>center</policy></placement>
+  (labwc-config(5) §PLACEMENT — o v1.2 da casa já acertava e a F14
+  escreveu por cima). As 8 windowRules de centralização SAEM (o
+  placement veste TODO toplevel novo, SEM identifier, SEM primeiro
+  mapa, SEM exception); os navegadores ganham ignoreFocusRequest para
+  não puxar a mesa (T2). O MoveTo x=center vira RÉU no juiz da casa
+  (craft-audit/craft-dump: acento_move_invalido — o labwc aceita e
+  move para 0,0, a pior espécie de fóssil: o que cala e estraga).
+  v1.8 (F28 · 1.0-148): o verbo de centralização veste a GRAMÁTICA de
+  verdade do labwc — <action name="MoveTo" x="center" y="center" />
+  (labwc-config(5) §ACTIONS: o MoveTo aceita "center" como alias das
+  coordenadas). O "MoveToCenter" da F27 era LEGENDA: o journal da
+  1.0-147 registrou 'Invalid action: MoveToCenter' ×8 — as 8 regras
+  seguiram INERTES na troca errada. A forma canônica agora veste.
+
+  ══════════════════════════════════════════════════════════════════════════
+  DERIVADO DO ARQUIVO OFICIAL DO CRIADOR DO ARCHCRAFT
+  Base: archcraft-openbox/files/rc.xml · Aditya Shakya (adi1090x)
+        https://github.com/archcraft-os/archcraft-openbox
+  O labwc é um clone Openbox para Wayland (mesma gramática de rc.xml),
+  então este arquivo porta as convenções do criador 1:1 onde o Wayland permite:
+
+  Adotado do criador (archcraft-openbox rc.xml):
+    · Fonte JetBrainsMono NF 9 (ActiveWindow Bold / InactiveWindow Normal)
+    · W-space → root-menu · C-A-space → launcher (no lugar do app-menu dele
+      — o combo de criador MORREU na F33 junto com o fuzzel)
+    · W-Return → terminal (foot no lugar de alacritty; o alias C-A-t de
+      criador saiu na F16.2 — um destino, um atalho)
+    · W-w → navegador (firefox em 1º, de repo oficial, E199 F1; o alias
+      W-b de criador saiu na F16.2)
+    · F16.2 — W-e → gerenciador de arquivos (Thunar, o FM padrão
+      xdg-mime) · C-A-e → editor (gnome-text-editor, E136 — o nano FICA
+      no terminal: EDITOR/git)
+    · W-q e A-F4 → fechar (F16.2: o alias W-c de criador saiu) ·
+      W-i → minimizar (o alias A-F5 saiu)
+    · F16.2 — W-Up e W-m → ToggleMaximize · W-f e F11 →
+      ToggleFullscreen DO COMPOSITOR (a ordem do dono dos jogos
+      Proton/XWayland: com o ignoreConfigureRequest=yes o jogo X11 NÃO
+      se dimensiona sozinho — o fullscreen REAL é do compositor; os
+      aliases A-F10/A-F11/A-Return de era saíram)
+    · W-←/→/↓ → snap em metades (mesma semântica do snap
+      MoveResizeTo dele; F16.2: o W-Up subiu para ToggleMaximize — o
+      snap de topo segue no arraste magnético)
+    · W-n → rede (elite-abre-rede: iwgtk quando presente, iwctl no foot
+      de queda — E195 T2) · W-S-b → bluetooth (blueman-manager, GUI 2.0)
+    · W-Escape → menu de sessão (2.0: o menu elite-sessao NATIVO do
+      labwc; os aliases W-x/C-A-Delete de criador saíram na F16.2)
+    · Teclas XF86 de volume/brilho/mídia (o criador também as usa) · as do
+      notebook (touchpad, rádio) — v2.1 da F35: a base híbrida
+
+  Desvios conscientes (documentados):
+    · W-a → gaveta de aplicativos (craft-apps/nwg-drawer — F16.2: herda o
+      posto do W-d de era) · W-S-d → toggle da dock — a nota antiga
+      'fuzzel / ToggleShowDesktop preservada' descrevia a v1.2 (E33 curado
+      no E36: o código real nunca foi esse)
+    · 4 desktops, não 5 (W-1..4 cabe na fileira sem olhar; popupTime 800 p/
+      feedback — o criador usa popupTime 0)
+    · Screenshots: Print/S-Print (a tecla NATIVA — região/tela inteira,
+      F16.2) e W-p/W-S-p (v2.10.5: keysym minúsculo — o keysym 'P'
+      maiúsculo implícita Shift e embaçava o verbo região×tela; o README
+      e o rc.xml agora dizem a mesma língua) para o AULA F75 MAX (75%)
+      que NÃO tem tecla Print (criador usa Print → ob-screenshot, X11)
+    · labwc ganha de graça: <core><gap>, cornerRadius, dropShadows, snapping
+      overlay — não existem no Openbox do criador
+    · F14 (1.0-133) — v1.4: as windowRules de CENTRALIZAÇÃO (os utilitários
+      rápidos de sistema nascem no CENTRO da tela, nunca colados no canto
+      (0,0)) e o XF86AudioMicMute ganha linha no papel (o atalho já vivia
+      no corpo — o SCRIPTS.md e este cabeçalho dizem a mesma língua)
+    · F19 (1.0-138) — v1.5: O CORE DO JOGO: <adaptiveSync> e <allowTearing>
+      vestem fullscreen (VRR/FreeSync da RX 7600 LIGADO só na janela em
+      tela cheia — o desktop segue em refresh fixo, sem flicker de VRR
+      em cena estática; o tearing SÓ na tela cheia que PEDE via
+      wp-tearing-control — o desktop segue tear-free por lei)
+    · F16.2 (1.0-139) — v1.6: O TECLADO DE UMA VOZ SÓ: o bind isolado
+      Super_L morre (todo toque solto na tecla Windows nascia gaveta);
+      os 15 aliases duplicados saem (W-d, C-A-t, W-b, W-c, A-F5, A-F10,
+      A-F11, A-Return, W-Menu, C-S-R, W-x, C-A-Delete, W-Print, W-S-s,
+      C-A-f) — cada verbo tem a sua porta canônica: W-a gaveta, W-Return
+      terminal, W-e arquivos, C-A-e editor, C-A-m mixer, W-f/F11
+      fullscreen, W-Up/W-m maximize, W-q/A-F4 fechar, W-Escape sessão,
+      W-l lock, Print/S-Print captura (W-p/W-S-p seguem p/ o 75% sem
+      Print de E136); a rede de fósseis do craft-rice ganha o pré-F16.2
+      e quem segura a velha renova
+    · BLOCO 3 (1.0-98) — A SESSÃO COSMIC: o arraste magnético nasce de
+      VERDADE (o range da v1.6 era lido como atributo e o parser espera
+      CONTEÚDO — range 0 = snap de arraste morto no rig); quadrantes em
+      <regions> (arraste com modificador segurado + ciclo W-Left/W-Right);
+      W-Setas viram ToggleSnapToEdge (divide/desencaixa na mesma tecla);
+      W-S-Setas move a janela entre workspaces (o volume/faixa migra
+      para C-A-Setas); cornerRange migrado para <resize> onde o parser
+      o lê. Preview roxo 150ms, topMaximize e notifyClient intactos
+    · RICE PRÓPRIO (v1.0.4): themerc-override Catppuccin Mocha — traffic
+      lights, borda ativa mauve, sombras 60/40, menu/OSD coerentes. Zero
+      dependência de pacote de tema: o "tema OB Catppuccin" citado em
+      versões anteriores NUNCA existiu (tema fantasma) — era a causa do
+      visual "cru" das titlebars; corrigido de vez com o override)
+    · v1.7 do themerc-override (Bloco 3): a escada OFICIAL — titlebar
+      #11111b elevada (o #000000 chapado morre), ativa borda 2px
+      #a855f7 / inativa 1px #262637, menu/OSD na mesma base
+
+  Teclado alvo: AULA F75 MAX (75% ANSI US · 80 teclas + knob de volume
+  metálico + tela TFT · gasket · tri-mode). O knob é HID puro → envia
+  XF86AudioRaise/LowerVolume (mapeados abaixo — funciona no cabo, 2.4G e BT).
+
+  Fonte de sintaxe labwc: docs/rc.xml.all + labwc-config(5) + labwc-actions(5)
+-->
+<labwc_config>
+
+  <core>
+    <!-- A DECORAÇÃO É NEGOCIADA (F10/F11 — nenhuma chave do core a
+         força): vale o default do labwc — quem negocia SSD pelo
+         xdg-decoration recebe SSD, quem desenha a própria moldura (CSD)
+         é respeitado; os clientes X11/Proton declaram a deles nas
+         windowRules. -->
+    <!-- Gaps entre janelas/bordas (novo no labwc vs Openbox do criador) -->
+    <gap>10</gap>
+    <!-- F19 (1.0-138) — O VRR DA JANELA CERTA: 'fullscreen' (labwc-config(5)
+         §CORE, valores never|always|fullscreen) liga o adaptive sync da
+         RX 7600 + FreeSync SÓ quando uma janela está em tela cheia — o
+         frame pacing do jogo segue o refresh variável do painel (o ritmo
+         do render vira o ritmo do scanout); o DESKTOP segue em refresh
+         FIXO: VRR em cena estática/janela é a fonte clássica de flicker
+         no idle e nos menus escuros (a troca de taxa muda o comportamento
+         do painel em superfícies paradas). O 'auto' de era ligava quando
+         o output suportava — em QUALQUER cena; 'fullscreen' é a régua
+         CachyOS/SteamOS: desktop estável + VRR no jogo, sem artefato. -->
+    <adaptiveSync>fullscreen</adaptiveSync>
+    <!-- F19 (1.0-138) — O TEARING DO JOGADOR, NÃO DO DESKTOP: 'fullscreen'
+         aceita o pedido de tearing (wp-tearing-control-v1) APENAS da
+         janela em tela cheia que PEDE immediate flips (o jogo competitivo
+         que quer latência mínima pede via hint — o Proton/SDL moderno
+         sabem pedir). Desktop e janelas comuns seguem tear-free/vsync:
+         'yes' de era estenderia o tearing a CENA inteira (uma janela
+         parcial pedindo tearing = o compositor cede na saída toda);
+         'no' negava ao jogo o hint que ele pediu. Com o VRR fullscreen
+         acima o tearing raramente ENGAJA — fica de reserva para o caso
+         limite (tela cheia que pede tearing e o painel NÃO suporta VRR). -->
+    <allowTearing>fullscreen</allowTearing>
+  </core>
+
+  <!-- F29 (1.0-149) — A CENTRALIZAÇÃO É DA CASA, DO COMPOSITOR: o
+       <policy>center</policy> (labwc-config(5) §PLACEMENT) veste TODO
+       toplevel novo no centro do output ÚTIL — o v1.2 da casa já
+       acertava e as windowRules de centralização de era (F14→F28:
+       Center → MoveToCenter → MoveTo x=center) escreviam POR CIMA o
+       (0,0) que o atoi do MoveTo fazia da string não-numérica. O
+       placement não tem identifier, não tem primeiro mapa, não tem
+       exceção — o utilitário de uma vaga E o app comum nascem
+       centralizados de FÁBRICA, SEM nenhuma regra por app. -->
+  <placement>
+    <policy>center</policy>
+  </placement>
+
+  <theme>
+    <!-- RICE PRÓPRIO (v1.0.4): TODO o visual de CORES vive em themerc-override —
+         labwc-theme(5): "themerc-override in the configuration directory"
+         sobrescreve qualquer tema. <name> aponta pro tema com os ASSETS:
+         v1.6 — /usr/share/themes/Archcraft-Elite/labwc/ carrega os botões
+         "traffic lights" macOS (PNGs 24px: vermelho fecha, amarelo
+         minimiza, verde maximiza; hover com glifo; cinza inativo) — o
+         pedido do dono: "estilo macos, posicionamento windows padrão"
+         (layout icon:iconify,max,close = ícone à esquerda, botões à
+         direita — a ordem Windows que o dedo já conhece). -->
+    <name>Archcraft-Elite</name>
+    <cornerRadius>12</cornerRadius>
+    <keepBorder>yes</keepBorder>
+    <dropShadows>yes</dropShadows>
+    <dropShadowsOnTiled>no</dropShadowsOnTiled>
+    <titlebar>
+      <layout>icon:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <!-- Fonte do criador: JetBrainsMono NF 9 (o nome REAL da família do
+         archcraft-fonts 2.0 — 'JetBrains Mono' com espaço é a família
+         upstream que NÃO vem na ISO; fontconfig cairia no fallback
+         genérico sem o rice. Mesma lei da waybar/fuzzel/foot). -->
+    <font place="ActiveWindow">
+      <name>JetBrainsMono NF</name>
+      <size>9</size>
+      <weight>bold</weight>
+    </font>
+    <font place="InactiveWindow">
+      <name>JetBrainsMono NF</name>
+      <size>9</size>
+      <weight>normal</weight>
+    </font>
+    <!-- v1.7 — ÍCONES DO MENU VISÍVEIS (pedido do dono): no labwc o
+         tamanho do ícone de menu É a altura da fonte do item —
+         src/menu/menu.c: #define ICON_SIZE (menu_item_height - 2 *
+         menu_items_padding_y) e src/theme.c: menu_item_height =
+         font_height(font_menuitem) + 2 * padding_y → o padding CANCELA e
+         sobra a fonte. Default 10px = itens de ~14px (a foto do dono).
+         Fonte 12 = itens ~27px (v2.2: sem coluna de ícones — o texto
+         manda sozinho). -->
+    <font place="MenuItem">
+      <name>JetBrainsMono NF</name>
+      <size>12</size>
+      <weight>normal</weight>
+    </font>
+  </theme>
+
+  <!-- Menu SEM ícones (v2.2 — diretriz do dono, leveza radical): o
+       papirus-icon-theme saiu da ISO e o menu.xml é texto puro — a coluna
+       de ícones fica desligada ("showIcons no"). A fonte MenuItem segue
+       mandando na altura dos itens. -->
+  <menu>
+    <showIcons>no</showIcons>
+  </menu>
+
+  <!-- Alt+Tab com preview e miniaturas -->
+  <windowSwitcher preview="yes" outlines="yes" unshade="yes">
+    <osd show="yes" style="classic" output="all" thumbnailLabelFormat="%T" />
+    <fields>
+      <field content="icon" width="5%" />
+      <field content="desktop_entry_name" width="30%" />
+      <field content="title" width="65%" />
+    </fields>
+  </windowSwitcher>
+
+  <!-- Resistência do criador: screen_edge_strength 20
+       1.0-104 — A RESTAURAÇÃO POR ARRASTE É LEI DA FÍSICA da casa
+       (labwc-config(5) 0.20.3 §RESISTANCE): <unSnapThreshold> 20 e
+       <unMaximizeThreshold> 150 são os TRAVÕES do arraste pela barra
+       de título — arrastar uma janela MAXIMIZADA ou ENCAIXADA (snap)
+       além do limiar devolve o tamanho FLUTUANTE ANTERIOR na HORA do
+       gesto (o labwc lembra a geometria pré-maximização; Move é ação
+       do compositor, não pedido do cliente — zero loop de ConfigureRequest).
+       O arrasto de 10px da barra (ARRASTO_PX do craft-bar-rs) não morde:
+       o limiar é do MOVIMENTO do cursor, não do clique. -->
+  <resistance>
+    <screenEdgeStrength>20</screenEdgeStrength>
+    <windowEdgeStrength>20</windowEdgeStrength>
+    <unSnapThreshold>20</unSnapThreshold>
+    <unMaximizeThreshold>150</unMaximizeThreshold>
+  </resistance>
+
+  <!-- 1.0-104 — A CALIBRAÇÃO DO SNAP RESPEITA AS ZONAS EXCLUSIVAS
+       (labwc-config(5) 0.20.3 §WINDOW SNAPPING/§REGIONS): o snap de
+       borda e as regiões de quadrante são calculados sobre a ÁREA
+       ÚTIL do output — "space not exclusively used by layershell
+       clients" — a top bar (28px, zona exclusiva da craft-bar-rs) e
+       a dock (zona exclusiva da craft-dock-rs) JAMAIS ficam por
+       baixo da janela snapada; o range 14 é o íman da borda ÚTIL
+       (não da borda crua do painel) e o overlay desenha sobre a
+       área ÚTIL. -->
+  <snapping>
+    <!-- BLOCO 3 — O ARRASTE MAGNÉTICO NASCE DE VERDADE (a cura do bug
+         silencioso da v1.6): o parser do labwc (rcxml.c 0.9.1) lê range
+         como CONTEÚDO do elemento ('range.snapping' → atoi(content)) —
+         a forma antiga <range inner="10" outer="10"/> produzia
+         nodenames 'inner.range.snapping'/'outer.range.snapping' que
+         nenhum ramo do parser casa → atoi("") = 0 → range 0 = o
+         edge_from_cursor() devolvia INVALID ANTES DE TUDO e o arraste
+         para as bordas NUNCA snapava no rig (só os atalhos de teclado
+         funcionavam). O 14px é o íman COSMIC (o screenEdgeStrength 20
+         da resistência continua na frente). -->
+    <range>14</range>
+    <!-- O preview sobe NO GESTO (era 500ms — a suavidade COSMIC é
+         aparecer imediato; o delay é só anti-falso-positivo) -->
+    <overlay enabled="yes">
+      <delay inner="150" outer="150" />
+      <placement>below</placement>
+    </overlay>
+    <topMaximize>yes</topMaximize>
+    <notifyClient>always</notifyClient>
+  </snapping>
+
+  <!-- BLOCO 3 — O IMÃ DE CANTO DO RESIZE (cornerRange é filho de
+         <resize>, NÃO de <snapping> — o parser só casa
+         'cornerRange.resize' (rcxml.c): a v1.6 o deixava sob
+         <snapping>, o nodename 'cornerrange.snapping' casava com NADA e
+         o valor caía no default titlebar_height/2 (~14px). 50px: agarrar
+         o canto para redimensionar fica fácil em Full HD. -->
+  <resize>
+    <cornerRange>50</cornerRange>
+  </resize>
+
+  <!-- BLOCO 3 — OS QUADRANTES COSMIC (regiões snapáveis): 50%×50% da
+         área ÚTIL (o labwc calcula sobre o espaço SEM a barra/dock e o
+         rc.gap 10 entra DEPOIS — view_apply_region_geometry ajusta o
+         conf para margem limpa). O gesto é do compositor: ARRASTE com
+         MODIFICADOR segurado (Ctrl/Alt/Shift/Logo) snapa no quadrante
+         sob o cursor (labwc-config(5) §REGIONS) — as metades seguem no
+         arraste simples com o preview roxo (themerc-override), e o
+         teclado ganha o ciclo W-Setas abaixo. -->
+  <regions>
+    <region name="quadrante-esq-cima" x="0%" y="0%" width="50%" height="50%" />
+    <region name="quadrante-dir-cima" x="50%" y="0%" width="50%" height="50%" />
+    <region name="quadrante-esq-baixo" x="0%" y="50%" width="50%" height="50%" />
+    <region name="quadrante-dir-baixo" x="50%" y="50%" width="50%" height="50%" />
+  </regions>
+
+  <focus>
+    <followMouse>no</followMouse>
+    <!-- v161 — O FOCO SOBE JUNTO (o dump-profundo-v160 fotografou o
+         raiseOnFocus="no" de era: a janela do foot atrás de um jogo
+         Proton/Xwayland ganhava o FOCO DE TECLADO sem subir — as
+         teclas iam para uma janela INVISÍVEL e o dono perdia o
+         comando da mesa; o mesmo buraco vestia a saída do F11 do
+         jogo). O raise+focus é o par UNIFICADO: quem ganha o foco
+         ganha a frente — o teclado nunca fala com quem está escondido. -->
+    <raiseOnFocus>yes</raiseOnFocus>
+  </focus>
+
+  <desktops>
+    <!-- Criador usa 5 desktops e popupTime 0; aqui 4 com popup visível -->
+    <popupTime>800</popupTime>
+    <names>
+      <name>1</name>
+      <name>2</name>
+      <name>3</name>
+      <name>4</name>
+    </names>
+  </desktops>
+
+  <keyboard>
+    <default/>
+    <repeatRate>30</repeatRate>
+    <repeatDelay>330</repeatDelay>
+
+    <!-- v2.10.6 — DETERMINISMO DO W-Tab (achado Q27 da Rodada 2): o
+         <default/> do labwc pode trazer W-Tab → a LISTA de janelas que a
+         v1.7 aposentou, de volta pela porta dos fundos — por teclado.
+         O menu das janelas mora na DOCK (clique, v2.10.3); por teclado o
+         ciclista é o A-Tab/A-S-Tab do compositor. Bind explícito =
+         nenhum default volta sem licença. -->
+    <keybind key="W-Tab">
+      <action name="None" />
+    </keybind>
+
+    <!-- ===== Aplicativos (convenções do criador + núcleo do projeto) ===== -->
+    <!-- Terminal: W-Return (criador) → foot (F16.2: o alias C-A-t de era
+         saiu — um destino, um atalho; o W-Return é a porta única) -->
+    <keybind key="W-Return">
+      <action name="Execute" command="foot" />
+    </keybind>
+    <!-- Launcher: W-a → gaveta de aplicativos (craft-apps — 1.0-94: a
+         gaveta com MEMÓRIA; W-a de novo FECHA, o ESC segue valendo
+         dentro dela e o botão Aplicativos da barra alterna igual. O
+         relato do dono da 1.0-93: só abria pelo menu — o toggle é
+         porta de primeira classe. F16.2: o W-a herda o posto do W-d/Super_L
+         de era — a CONVENÇÃO GNOME/Windows de 'Super = apps' veste no
+         combo de UM modificador, sem o bind isolado Super_L que
+         engolia TODO toque solto na tecla Windows. F33 (1.0-153) — o
+         combo C-A-space MORRE COM O FUZZEL: o launcher de digitação
+         de era saiu da casa inteira (o pacote, o skel, a CI e o
+         portal — o pedido de tela veste o craft-portal-chooser); a
+         gaveta do W-a é a porta ÚNICA de aplicativos de fábrica) -->
+    <keybind key="W-a">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
+    <!-- F34 (1.0-154) — O ALT+F1 é a SEGUNDA tecla da MESMA gaveta (a
+         convenção freedesktop do atalho de aplicativos — teclado sem a
+         tecla Windows: o notebook emprestado, o teclado externo de
+         escritório; um destino, um toggle: a gaveta de apps é a porta
+         nativa e o seletor universal só entra onde ela não alcana) -->
+    <keybind key="A-F1">
+      <action name="Execute" command="craft-apps" />
+    </keybind>
+    <!-- v2.0/v2.3.4 → F26 — dock NATIVA (craft-dock-rs, o binário Rust
+         supervisionado pelo elite-daemon): SEMPRE VISÍVEL (layer
+         BOTTOM + zona exclusiva — o hotspot/tira de 4px da v2.0 morreu no
+         rig); W-S-d alterna manualmente (SIGUSR1 — o pkill -x do wrapper
+         casa o COMM do processo, imune à forma do argv[0]: a âncora de
+         path de era nunca casava o spawn pelo nome do daemon) e FUNCIONA
+         EM TELA CHEIA (keybind do compositor não depende do estado da
+         janela). -->
+    <keybind key="W-S-d">
+      <action name="Execute" command="craft-dock toggle" />
+    </keybind>
+    <!-- F33 (1.0-153) — O C-A-space MORRE COM O FUZZEL (o enterro
+         completo: o binário sai do packages.add, o skel perde o
+         fuzzel.ini e a porta de digitação de era não tem herdeiro de
+         fábrica — a gaveta do W-a é o caminho da casa; quem quiser um
+         launcher de digitação instala o seu no cockpit pós-install) -->
+    <!-- Navegador: W-w → firefox de repo oficial em 1º (E199 F1: o
+         brave-origin aposentou; F16.2: o alias W-b de era saiu — um
+         destino, um atalho); os outros são fallback de máquina sem o
+         padrão da casa -->
+    <keybind key="W-w">
+      <action name="Execute" command="sh -c 'for b in firefox librewolf chromium thorium-browser brave qutebrowser; do command -v &quot;$b&quot; &gt;/dev/null &amp;&amp; exec &quot;$b&quot;; done; exec xdg-open https://archlinux.org'" />
+    </keybind>
+    <!-- Arquivos e editor (F16.2 — a dupla de UM modificador cada, sem
+         conflito com os verbos de janela): W-e → gerenciador de
+         arquivos (thunar) e C-A-e → editor (gnome-text-editor, E136 —
+         o nano FICA no terminal: EDITOR/git). O par de era W-e=editor
+         + C-A-f=arquivos cedia o combo de UM modificador ao
+         gerenciador — agora W-e abre a PASTA (o gesto mais frequente)
+         e o editor veste o combo de dois -->
+    <keybind key="W-e">
+      <action name="Execute" command="thunar" />
+    </keybind>
+    <keybind key="C-A-e">
+      <action name="Execute" command="gnome-text-editor" />
+    </keybind>
+    <!-- 1.0-105 → F16.2 — O FULLSCREEN DO COMPOSITOR em PRIMEIRA CLASSE
+         (a ordem do dono dos jogos Proton/XWayland: o W-f e o F11 (a
+         tecla de tela cheia UNIVERSAL que o A-F11 de era exigia Fn-row
+         para alcançar) acionam o ToggleFullscreen REAL do labwc — com
+         o ignoreConfigureRequest=yes das windowRules de steam_app_*/
+         *.exe o jogo X11 NÃO se posiciona/dimensiona sozinho, o pedido
+         dele morre no compositor e ESTE atalho é a tela cheia de
+         verdade — a moldura não desalinha o mouse ao sair. F16.2: os
+         aliases A-Return/A-F11 de era saem — W-f e F11 são as duas
+         portas, sem terceira voz) -->
+    <keybind key="W-f">
+      <action name="ToggleFullscreen" />
+    </keybind>
+    <keybind key="F11">
+      <action name="ToggleFullscreen" />
+    </keybind>
+    <!-- Rede (W-n · E195 T2: o NetworkManager saiu inteiro da casa; a
+         porta é a MESMA do clique da barra — o elite-abre-rede decide:
+         iwgtk quando o dono o tem, o iwctl oficial no foot de queda
+         honesta) -->
+    <keybind key="W-n">
+      <action name="Execute" command="elite-abre-rede" />
+    </keybind>
+    <!-- Bluetooth (W-S-b · E140: o gerenciador gráfico DE VERDADE da
+         diretriz do dossiê — o blueman-manager, o mesmo que o botão
+         dedicado da craft-bar-rs abre; a casa não reimplementa o
+         Bluetooth em menu fuzzel) -->
+    <keybind key="W-S-b">
+      <action name="Execute" command="blueman-manager" />
+    </keybind>
+    <!-- F7 (1.0-126) — O MONITOR DE RECURSOS NO W-s (a diretriz da frente
+         7: o btop sai da dose — a visão de sistema é o `resources`
+         GTK4/libadwaita, o MESMO monitor do menu de botão direito; o
+         atalho abre a cara NATIVA da casa, não um terminal emprestado) -->
+    <keybind key="W-s">
+      <action name="Execute" command="resources" />
+    </keybind>
+    <!-- E140 → F16.2 — O MIXER DE VERDADE (a ordem do dono, dossiê
+         1.0-88: o craft-audio aposentou com o waybar — o mute
+         instantâneo mora no BOTÃO de áudio da craft-bar-rs e o mixer
+         completo é o pwvucontrol, o mesmo que o clique direito da
+         barra abre. F16.2: o C-A-m herda o posto do W-a de era — o
+         combo de UM modificador agora é da GAVETA de apps, o gesto
+         mais frequente da sessão) -->
+    <keybind key="C-A-m">
+      <action name="Execute" command="pwvucontrol" />
+    </keybind>
+    <!-- craft-hello: visão rápida do sistema (E73 — a saudação vive no
+         .zshrc; ESTE verbo abre um foot com o retrato e CAI NO SHELL:
+         o script executado sem terminal perdia a saída no journal do
+         labwc; ELITE_NO_HELLO evita a saudação dobrada) -->
+    <keybind key="W-S-h">
+      <action name="Execute" command="foot -e sh -c 'craft-hello; export ELITE_NO_HELLO=1; exec zsh'" />
+    </keybind>
+
+    <!-- ===== Energia (F34 · 1.0-154): a TECLA DE ENERGIA dos notebooks —
+         XF86PowerOff abre o elite-select power (Bloquear · Suspender ·
+         Reiniciar · Desligar · Encerrar Sessão no seletor universal;
+         sem logind-power-key disputando a tecla: a regra 99-elite do
+         logind veste ignore). v156: o W-v do clipboard MORREU com o
+         cliphist (a tecla volta livre — o historiórico de área de
+         transferência aposentou inteiro: rc.xml, autostart e o verbo
+         do elite-select no mesmo fôlego) e A EXECUÇÃO DIRETA é a lei
+         (a forense do dump-v155 matou o wrapper sh -c — o argv puro, a
+         gaveta desce sozinha no primeiro foco de janela nova). ===== -->
+    <keybind key="XF86PowerOff">
+      <action name="Execute" command="elite-select power" />
+    </keybind>
+
+    <!-- ===== Screenshot (F16.2 — a TECLA Print de sempre + os combos em
+         p para o teclado compacto) v2.10.5 — keysym MINÚSCULO: o keysym
+         'P' maiúsculo implícita Shift (Super+p solto podia não casar) e
+         os DOIS binds brilhavam no mesmo Super+Shift+p — verbo 'região'
+         podia perder. Em minúsculas, W-p = região, W-S-p = tela
+         inteira, SEM ambiguidade. F16.2: Print/S-Print (a tecla NATIVA
+         de captura — região/tecla inteira, a gramática universal) veste
+         em PRIMEIRA classe e os aliases W-Print/W-S-s de era saem (três
+         portas para o MESMO verbo região era redundância sem leitor):
+         o W-p/W-S-p SEGUEM para o AULA F75 Max (75%) que NÃO tem
+         Print/Fn-row (E136). -->
+    <keybind key="Print">
+      <action name="Execute" command="craft-shot area" />
+    </keybind>
+    <keybind key="S-Print">
+      <action name="Execute" command="craft-shot full" />
+    </keybind>
+    <!-- v161 — SUPER+P É PROJEÇÃO (a memória muscular do planeta: o
+         W-p de era era o print de região do teclado 75% — a E136
+         migra o COMBO de print para o W-S-p (a região, o gesto mais
+         usado) e o Super+P veste o SELETOR DE PROJEÇÃO da casa: os
+         QUATRO modos canônicos (estender/duplicar/somente
+         segunda/somente principal) no craft-pick, com o hotplug do
+         daemon perguntando o MESMO menu quando a segunda tela
+         acorda; a tela inteira segue na tecla NATIVA S-Print de
+         sempre). -->
+    <keybind key="W-p">
+      <action name="Execute" command="craft-display-switch menu" />
+    </keybind>
+    <keybind key="W-S-p">
+      <action name="Execute" command="craft-shot area" />
+    </keybind>
+
+    <!-- ===== E136 — OS ATALHOS UNIVERSAIS 60%/75% (Aula F75 Max) =====
+         A PARTE 2/2 do dono: nenhum gesto pode depender de tecla que o
+         teclado compacto NÃO tem (Print/Fn-row ausentes). O que
+         importa ganha um COMBO de modificador — redundante com as
+         teclas nativas de sempre, nunca no lugar delas (v156: as teclas
+         de volume vestem o elite-select vol — o wpctl mora DENTRO do
+         verbo e o craft-osd narra o nome da saída junto ao percentual;
+         o pactl sai do teclado):
+           · W-bracketleft/right → workspace anterior/próximo;
+           · W-S-space → play/pause; W-S-m → mudo.
+         BLOCO 3 — A MIGRAÇÃO DAS SETAS: o Super+Shift+Setas é AGORA o
+         mover-entre-workspaces da janela (a ordem do dono acima) — o
+         volume e a faixa migram para o Ctrl+Alt+Setas (o MESMO papel,
+         o combo irmão de 60/75%); as XF86 continuam mandando no knob
+         do F75 e nas teclas Fn de notebook/fone. -->
+    <keybind key="W-bracketleft">
+      <action name="GoToDesktop" to="left" wrap="yes" />
+    </keybind>
+    <keybind key="W-bracketright">
+      <action name="GoToDesktop" to="right" wrap="yes" />
+    </keybind>
+    <keybind key="C-A-Up">
+      <action name="Execute" command="elite-select vol raise" />
+    </keybind>
+    <keybind key="C-A-Down">
+      <action name="Execute" command="elite-select vol lower" />
+    </keybind>
+    <keybind key="C-A-Right">
+      <action name="Execute" command="playerctl next" />
+    </keybind>
+    <keybind key="C-A-Left">
+      <action name="Execute" command="playerctl previous" />
+    </keybind>
+    <keybind key="W-S-m">
+      <action name="Execute" command="elite-select vol mute" />
+    </keybind>
+    <keybind key="W-S-space">
+      <action name="Execute" command="playerctl play-pause" />
+    </keybind>
+
+    <!-- ===== Janelas (convenções do criador) ===== -->
+    <keybind key="A-Tab">
+      <action name="NextWindow" />
+    </keybind>
+    <keybind key="A-S-Tab">
+      <action name="PreviousWindow" />
+    </keybind>
+    <!-- Fechar: W-q e A-F4 (F16.2: o alias W-c de era saiu — um verbo,
+         duas portas canônicas, sem terceira voz; o W-c segue LIVRE para
+         o futuro — nenhum bind da casa o segura mais) -->
+    <keybind key="A-F4">
+      <action name="Close" />
+    </keybind>
+    <keybind key="W-q">
+      <action name="Close" />
+    </keybind>
+    <!-- Minimizar: W-i (F16.2: o alias A-F5 de era saiu — a Fn-row não
+         é o caminho canônico de quem tem o combo de UM modificador) -->
+    <keybind key="W-i">
+      <action name="Iconify" />
+    </keybind>
+    <!-- Maximizar: W-Up e W-m (F16.2 — o par de UM modificador de
+         sempre: o W-Up de era era ToggleSnapToEdge 'up' — o maximize
+         REAL do compositor é o gesto universal; o snap de topo continua
+         no ARRASTE magnético de sempre, a janela encosta e encaixa.
+         O alias A-F10 de era saiu junto) · Fullscreen: W-f/F11 acima -->
+    <keybind key="W-Up">
+      <action name="ToggleMaximize" />
+    </keybind>
+    <keybind key="W-m">
+      <action name="ToggleMaximize" />
+    </keybind>
+    <keybind key="W-S-f">
+      <action name="ToggleDecorations" />
+    </keybind>
+    <!-- Snap COSMIC — BLOCO 3 (W-setas dividem/encaixam; o segundo
+         toque DESENCAIXA — ToggleSnapToEdge devolve a geometria
+         natural, a mesma tecla divide e solta). W-Left/W-Right têm o
+         ciclo de quadrantes (If de UM nível — o labwc recusa If aninhado
+         em branch: "action 'If' cannot be a child action",
+         rcxml.c): já tileado na metade → sobe pro QUADRANTE superior da
+         mesma metade (a região do rc.xml <regions>); senão → a metade.
+         O query <tiled> casa o estado do compositor (view->tiled) e o
+         SnapToRegion é validado no arranque (região inexistente =
+         'Invalid SnapToRegion id' no log do labwc). F16.2: o W-Up
+         subiu para ToggleMaximize acima — o SNAP DE TOPO segue no
+         arraste magnético (a janela encosta no teto e encaixa).
+         v161 — O W-DOWN É A CONVENÇÃO UNIVERSAL (a ordem da dose: o
+         ToggleSnapToEdge 'down' de era cede o lugar ao gesto Windows
+         de sempre — maximizada? RESTAURA (Unmaximize); janela comum?
+         MINIMIZA (Iconify); o snap de fundo segue no arraste magnético
+         como o de topo — o If de UM nível com o query <maximized> é a
+         MESMA gramática do ciclo de quadrantes ao lado, validada pelo
+         craft-audit labwc-actions da porta F28). -->
+    <keybind key="W-Left">
+      <action name="If">
+        <query>
+          <tiled>left</tiled>
+        </query>
+        <then>
+          <action name="SnapToRegion" region="quadrante-esq-cima" />
+        </then>
+        <else>
+          <action name="SnapToEdge" direction="left" />
+        </else>
+      </action>
+    </keybind>
+    <keybind key="W-Right">
+      <action name="If">
+        <query>
+          <tiled>right</tiled>
+        </query>
+        <then>
+          <action name="SnapToRegion" region="quadrante-dir-cima" />
+        </then>
+        <else>
+          <action name="SnapToEdge" direction="right" />
+        </else>
+      </action>
+    </keybind>
+    <keybind key="W-Down">
+      <action name="If">
+        <query>
+          <maximized>yes</maximized>
+        </query>
+        <then>
+          <action name="Unmaximize" />
+        </then>
+        <else>
+          <action name="Iconify" />
+        </else>
+      </action>
+    </keybind>
+
+    <!-- BLOCO 3 — SUPER + SHIFT + SETAS MOVEM A JANELA ENTRE WORKSPACES
+         (a ordem do dono: a janela em foco viaja e a sessão SEGUE —
+         follow=yes; o wrap devolve no fim da fila). O eixo da casa é 1D
+         (4 desktops em fila): esquerda/direita andam UMA, cima/baixo
+         pulam para a anterior/próxima OCUPADA (workspaces_find:
+         left-occupied/right-occupied, labwc 0.9).
+         v164 · O CINTO DO SendToDesktop: o Execute de cada bind W-S-*
+         é o `elite-daemon janela-desk <alvo>` — o wlr-foreign-toplevel
+         NÃO carrega metadado de workspace e a TABELA AUTORITATIVA do
+         daemon (win.desk que a dock lê para isolar por mesa) precisa
+         da voz do gesto: a janela FOCADA mora na mesa alvo a partir de
+         agora e a corrente veste o alvo junto (o follow já levou o
+         viewport). Registra, nao sintetiza tecla — o gesto do
+         compositor fez o feito. -->
+    <keybind key="W-S-Left">
+      <action name="SendToDesktop" to="left" wrap="yes" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk left" />
+    </keybind>
+    <keybind key="W-S-Right">
+      <action name="SendToDesktop" to="right" wrap="yes" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk right" />
+    </keybind>
+    <keybind key="W-S-Up">
+      <action name="SendToDesktop" to="left-occupied" wrap="yes" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk left-occupied" />
+    </keybind>
+    <keybind key="W-S-Down">
+      <action name="SendToDesktop" to="right-occupied" wrap="yes" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk right-occupied" />
+    </keybind>
+
+    <!-- ===== Desktops (criador: W-1..5; aqui 1..4) =====
+         1.0-100 · O SYNC DA MESA: cada bind de troca carrega um Execute
+         elite-daemon desk ao lado do gesto do compositor.
+         v161/v163 · O CAMINHO DUPLO DA MESA REAL: o labwc FALA
+         ext_workspace_manager_v1 (o state.active de cada handle crava
+         a mesa corrente em TODA troca) e o GoToDesktop NATIVO é quem
+         move o viewport DE VERDADE — o Execute ao lado é o CINTO
+         idempotente (o daemon registra, publica no bus.sock e a dock
+         isola por mesa na hora; a mesma máquina do protocolo — quem
+         chega por último com o mesmo número não move nada). O Execute
+         NUNCA substitui o GoToDesktop/SendToDesktop: registra, nao
+         sintetiza tecla. -->
+    <keybind key="W-1">
+      <action name="GoToDesktop" to="1" />
+    </keybind>
+    <keybind key="W-2">
+      <action name="GoToDesktop" to="2" />
+    </keybind>
+    <keybind key="W-3">
+      <action name="GoToDesktop" to="3" />
+    </keybind>
+    <keybind key="W-4">
+      <action name="GoToDesktop" to="4" />
+    </keybind>
+    <keybind key="W-S-1">
+      <action name="SendToDesktop" to="1" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk 1" />
+    </keybind>
+    <keybind key="W-S-2">
+      <action name="SendToDesktop" to="2" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk 2" />
+    </keybind>
+    <keybind key="W-S-3">
+      <action name="SendToDesktop" to="3" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk 3" />
+    </keybind>
+    <keybind key="W-S-4">
+      <action name="SendToDesktop" to="4" follow="yes" />
+      <action name="Execute" command="elite-daemon janela-desk 4" />
+    </keybind>
+
+    <!-- ===== Menus / Sessão ===== -->
+    <!-- W-space → root-menu (convenção do criador) · A-Space → menu da
+         janela (F16.2: o alias W-Menu de era saiu — o W-space é a porta
+         única do root-menu, sem segunda voz) -->
+    <keybind key="W-space">
+      <action name="ShowMenu" menu="root-menu" />
+    </keybind>
+    <keybind key="A-Space">
+      <action name="ShowMenu" menu="client-menu" atCursor="no" />
+    </keybind>
+    <!-- Lock e sessão (F16.2 — o par de UM modificador): W-l trava a
+         tela e W-Escape abre o menu elite-sessao NATIVO do labwc (2.0:
+         o craft-logout/craft-power fuzzel aposentou — a tecla abre o
+         MESMO menu do botão direito, ZERO processo. Os aliases W-x e
+         C-A-Delete de era saem: o W-Escape é a porta única — os
+         jogos DOS/Proton que usam o Ctrl+Alt+Del de dentro da tela
+         cheia seguem recebendo o gesto do compositor sem menu) -->
+    <keybind key="W-l">
+      <action name="Execute" command="craft-lock" />
+    </keybind>
+    <keybind key="W-Escape">
+      <action name="ShowMenu" menu="elite-sessao" />
+    </keybind>
+    <!-- Recarregar configs: W-S-r (F16.2: o alias C-S-R de era saiu —
+         um verbo, uma porta) -->
+    <keybind key="W-S-r">
+      <action name="Reconfigure" />
+    </keybind>
+    <keybind key="W-S-e">
+      <action name="Exit" />
+    </keybind>
+
+    <!-- ===== v161 — O CERCO DO TTY (C-A-F3..F12 MORTOS) ==================
+         A evidência do dump-profundo-v160: NENHUM C-A-F* vestia action
+         None — um Ctrl+Alt+F7 de distração (o atalho de VT que o
+         Xorg de sempre consagrou) jogava o dono para o CONSOLE TTY
+         PRETO no meio do jogo/trabalho, sem greeter e sem volta óbvia
+         para quem não decora o C-A-F2. O CERCO: o labwc consome
+         C-A-F1 (a própria sessão) e o C-A-F2 segue LIVRE (a escada de
+         socorro de sempre — o dono que PRECISA do console tem UMA
+         porta de intenção); F3..F12 (os VTs 3..12 do kernel) morrem
+         com <action name="None"/> — o atalho ACIDENTAL deixa de
+         existir. A gramática é a do labwc-config(5): keybind com
+         action None nega o bind padrão sem inventar comando. -->
+    <keybind key="C-A-F3"><action name="None" /></keybind>
+    <keybind key="C-A-F4"><action name="None" /></keybind>
+    <keybind key="C-A-F5"><action name="None" /></keybind>
+    <keybind key="C-A-F6"><action name="None" /></keybind>
+    <keybind key="C-A-F7"><action name="None" /></keybind>
+    <keybind key="C-A-F8"><action name="None" /></keybind>
+    <keybind key="C-A-F9"><action name="None" /></keybind>
+    <keybind key="C-A-F10"><action name="None" /></keybind>
+    <keybind key="C-A-F11"><action name="None" /></keybind>
+    <keybind key="C-A-F12"><action name="None" /></keybind>
+
+    <!-- ===== Mídia (knob do F75 Max + teclas Fn de notebook/fone) =====
+         v156 — O VOLUME TEM NOME: as teclas de volume vestem o
+         elite-select vol (raise · lower · mute — o wpctl mora DENTRO do
+         verbo e o craft-osd narra o NOME CURTO da saída ativa junto ao
+         percentual: HB200 · 50% contra Starship/Matisse · 45%; a barra
+         percentual do swayosd não dizia QUAL saída estava falando). O
+         brilho segue no swayosd (a queda honesta é o brightnessctl) e o
+         mic tem OSD próprio (a tecla Fn de mute do VAIO). -->
+    <!-- E103: A GRAMÁTICA CERTA DO CLIENT (README do swayosd, main):
+         flags output-volume raise/lower/mute-toggle e input-volume
+         mute-toggle. O "volume" da era antiga o swayosd atual RECUSA
+         ("not a valid option") em CADA tecla. O MIC ganha OSD: o estado
+         do mute é feedback, não segredo (a diretriz do dono). -->
+    <keybind key="XF86AudioRaiseVolume">
+      <action name="Execute" command="elite-select vol raise" />
+    </keybind>
+    <keybind key="XF86AudioLowerVolume">
+      <action name="Execute" command="elite-select vol lower" />
+    </keybind>
+    <keybind key="XF86AudioMute">
+      <action name="Execute" command="elite-select vol mute" />
+    </keybind>
+    <keybind key="XF86AudioMicMute">
+      <action name="Execute" command="sh -c 'swayosd-client --input-volume mute-toggle || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle'" />
+    </keybind>
+    <keybind key="XF86AudioPlay">
+      <action name="Execute" command="playerctl play-pause" />
+    </keybind>
+    <keybind key="XF86AudioPause">
+      <action name="Execute" command="playerctl play-pause" />
+    </keybind>
+    <keybind key="XF86AudioNext">
+      <action name="Execute" command="playerctl next" />
+    </keybind>
+    <keybind key="XF86AudioPrev">
+      <action name="Execute" command="playerctl previous" />
+    </keybind>
+    <!-- v2.1 (F35 · 1.0-155) — AS TECLAS Fn DO NOTEBOOK: o brilho desce
+         a passos de 5% (a tela do VAIO FE16 tem 20 degraus úteis — os
+         10% de era saltavam dois), o touchpad e o rádio têm a porta
+         própria. Quem não tem a tecla não perde nada: o labwc só
+         dispara o keysym que o hardware envia.
+         v157 (E43) — O BRILHO PELO BACKLIGHT VIVO: o elite-brightness
+         resolve o nó REAL de /sys/class/backlight a cada gesto (o
+         amdgpu_bl1 do Barcelo ou o intel_backlight — nunca o
+         acpi_video0 fantasma que o primeiro-nó de era escolhia), veste
+         pelo brightnessctl -c backlight -d <nó> com o PISO DE 1% (o
+         `5%-` de era dava 0 no 3% → tela preta) e narra "Brilho · N%"
+         no craft-osd (a gramática do v156: o nome junto ao percentual).
+         A execução é DIRETA (a lei da v156 — zero wrapper sh -c).
+         O NUMLOCK NÃO É FORÇADO em lugar nenhum desta casa: o estado
+         da tecla é do hardware e do dono (nenhum xkb de era).
+         XF86Display abre o wdisplays (a mesa de monitores) e o
+         XF86RFKill é a tecla do rádio (o mesmo verbo do XF86WLAN). -->
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute" command="elite-brightness up" />
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="elite-brightness down" />
+    </keybind>
+    <keybind key="XF86TouchpadToggle">
+      <action name="Execute" command="elite-touchpad toggle" />
+    </keybind>
+    <keybind key="XF86WLAN">
+      <action name="Execute" command="elite-daemon radio" />
+    </keybind>
+    <keybind key="XF86RFKill">
+      <action name="Execute" command="elite-daemon radio" />
+    </keybind>
+    <keybind key="XF86Display">
+      <action name="Execute" command="wdisplays" />
+    </keybind>
+  </keyboard>
+
+  <mouse>
+    <default/>
+    <context name="Root">
+      <!-- v2.7.0 — A LEI DOS DOIS BOTÕES (o dono, rig: "a topbar era pra
+           funcionar com click esquerdo e não direito e na home ao
+           contrário"): a DIVISÃO é geográfica —
+             · TOPBAR (interface): clique ESQUERDO abre/fecha os menus;
+             · DESKTOP (aqui): clique DIREITO abre o MENU RAIZ — é o único
+               botão que abre menu no desktop, e o ESQUERDO é MUDO por lei
+               (nada de menu acidental, nada de menu ao fechar outro).
+           A lista de janelas do botão direito saiu na v1.7 (o dock já é
+           o comutador de janelas). SCROLL no desktop segue trocando de
+           workspace (o gesto que o dono prefere). -->
+      <!-- 2.0 — O CLIQUE DO DESKTOP (a lei do dismiss era da era fuzzel:
+           o menu era um PROCESSO de fora que o compositor não fechava —
+           o craft-menu-dismiss morreu com o motor; o menu do labwc fecha
+           SOZINHO no clique fora, Lei do próprio compositor). AQUI fica
+           o essencial de sempre:
+             · ESQUERDO → Unfocus (1.0-110 T2: o clique no papel de
+               parede LIMPA o foco de teclado — labwc-actions(5):
+               "Remove focus from the window that is currently focused";
+               é o gesto nativo que desce os menus de camada da casa —
+               o is-active do MenuCamada acorda NO MESMO instante. Sem
+               menu aberto é o "ir para casa" de sempre: nenhum popup,
+               nenhum menu acidental — a lei v2.7 segue);
+             · MÉDIO → None (limpa o default);
+             · DIREITO → ShowMenu root-menu (o menu-raiz no lugar).
+           SCROLL no desktop segue trocando de workspace (o gesto que
+           o dono prefere). -->
+      <mousebind button="Left" action="Press">
+        <action name="Unfocus" />
+      </mousebind>
+      <mousebind button="Middle" action="Press">
+        <action name="None" />
+      </mousebind>
+      <mousebind button="Right" action="Press">
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
+      <mousebind direction="Up" action="Scroll">
+        <action name="GoToDesktop" to="left" wrap="yes" />
+      </mousebind>
+      <mousebind direction="Down" action="Scroll">
+        <action name="GoToDesktop" to="right" wrap="yes" />
+      </mousebind>
+    </context>
+  </mouse>
+
+  <!-- Desktop (Aula F75 Max) + E192 T3 — A CALIBRAÇÃO COMPETITIVA UNIVERSAL:
+       o ponteiro LINEAR por padrão (accelProfile flat + pointerSpeed 0.0):
+       sem curva de aceleração, o movimento da mão é o movimento do cursor
+       1:1 — a precisão que o jogo competitivo exige e o desktop ganha de
+       graça. O adaptive de fábrica (a curva) fica a UM clique de distância
+       no craft-prefs (a preferência é do dono, aplicada na hora pelo
+       reconfigure do próprio labwc). Sem hardcode de máquina: a regra é
+       do CATEGORY default — TODO ponteiro da casa veste a mesma curva.
+       v2.1 (F35 · 1.0-155) — O TOUCHPAD DO NOTEBOOK (a base híbrida: o
+       VAIO FE16 e qualquer portátil do dono): a category="touchpad"
+       (labwc-config(5) §LIBINPUT — o libinput do compositor classifica
+       o dispositivo, o nome da máquina NUNCA é hardcode) veste o gesto
+       de notebook de sempre — o tap para clicar, a rolagem natural, o
+       clique suspenso enquanto o dono digita (o palm rejection do
+       dia a dia) e a emulação do botão do meio (o clique com três
+       dedos). O mouse USB e o ponteiro de mesa NÃO casam: a regra
+       default acima segue com a curva competitiva F75. A tecla
+       XF86TouchpadToggle liga/desliga (o elite-touchpad). -->
+  <libinput>
+    <device category="default">
+      <tap>yes</tap>
+      <accelProfile>flat</accelProfile>
+      <pointerSpeed>0.0</pointerSpeed>
+      <!-- <disableWhileTyping>yes</disableWhileTyping> -->
+    </device>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <naturalScroll>yes</naturalScroll>
+      <disableWhileTyping>yes</disableWhileTyping>
+      <middleEmulation>yes</middleEmulation>
+      <!-- v157 (E43) — O CLICKFINGER: o clickpad do VAIO FE16 (SYNA3602
+           0911:5289, PROP=5 — SEM botões físicos) só clica direito/ meio
+           com o gesture de DOIS/TRÊS dedos; o método de era das ZONAS
+           desenhava divisão num vidro SEM divisão — o dedo do dono caía
+           na zona errada. Clickfinger é o método que o hardware pede
+           (libinput: o clique com 1 dedo = esquerdo, 2 = direito,
+           3 = meio). -->
+      <clickMethod>clickfinger</clickMethod>
+    </device>
+  </libinput>
+
+  <windowRules>
+    <!-- As regras da casa: as ações de primeiro mapa (abaixo) e os
+         clientes X11/Proton (eles não negociam xdg-decoration). App que
+         precise de regra própria: escreva DEPOIS destas (last-match-wins
+         — o man: "later config entries have higher priority") e tire o
+         marcador do cabeçalho: o arquivo vira personalizado e a casa
+         nunca mais o renova. -->
+    <!-- E70/E123 — A ÁREA SE ORGANIZA NO LANÇAMENTO: o navegador e o Code
+         nascem maximizados por AÇÃO no primeiro mapa (o man lista as
+         propriedades da windowRule e maximized não está nelas · maximized
+         é CRITÉRIO; quem maximiza é a ação, que roda no único evento da
+         windowRule, ON_FIRST_MAP). Dois identifiers exatos: glob não tem
+         alternância. E199 F1: o identifier da coroa é o firefox de sempre. -->
+    <windowRule identifier="firefox" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <windowRule identifier="Code" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <!-- F14 (1.0-133) → F29 (1.0-149) — OS UTILITÁRIOS RÁPIDOS NASCEM NO
+         CENTRO: as ferramentas de uma vaga (o mixer pwvucontrol do botão
+         de áudio, o blueman-manager do W-S-b, o GParted do craft-root-gui,
+         o agente polkit e o craft-pick do card de menu) são janelas de UMA
+         decisão — nascer coladas no canto superior esquerdo (0,0) é
+         barulho visual que o dono caça na tela. A centralização agora é
+         do COMPOSITOR, de FÁBRICA: <placement><policy>center</policy>
+         (labwc-config(5) §PLACEMENT) veste TODO toplevel novo no centro
+         do output útil — SEM identifier por app, SEM ação de primeiro
+         mapa, SEM a exceção que a regra de era sempre foi. A saga das
+         8 regras (F14 "Center" → F27 "MoveToCenter" → F28 "MoveTo
+         x=center") morre AQUI: nenhuma das três formas centralizou
+         NADA (a primeira era ação inexistente, a segunda idem, a
+         terceira parseava "center" como 0,0 e MOVIA a janela para o
+         canto — o dump da 1.0-148 é a prova). Quem precisa de posição
+         própria escreve a regra DEPOIS destas (last-match-wins) com o
+         MoveTo de INTEIROS EM PIXELS (a única gramática do labwc-
+         actions(5)): <action name="MoveTo" x="520" y="320" />. -->
+    <!-- F29 (1.0-149) — T2 · O FOCO QUE NÃO PUXA A MESA: os navegadores
+         (Firefox o coroa, Code o par) nascem maximizados por AÇÃO no
+         primeiro mapa E com ignoreFocusRequest="yes" — a propriedade
+         documentada do labwc-config(5) §WINDOW RULES que faz a janela
+         em SEGUNDO PLANO (download terminando, aba restaurando, o
+         foco de inicialização do próprio Electron) NUNCA roubar o
+         foco da mesa onde o dono trabalha: o pedido de foco de fundo
+         é IGNORADO pelo compositor. O clique EXPLÍCITO na dock/barra
+         segue focando e trocando a mesa na hora (o caminho do dono);
+         o ignoreFocusRequest só cala o PUXÃO automático — a janela
+         que o dono não pediu não muda a mesa dele. -->
+    <!-- 1.0-104 — OS CLIENTES XWAYLAND/PROTON DA CASA (labwc 0.20.3,
+         labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
+         o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do
+         Wine/Hydra). O contrato do jogo:
+           · <action name="ToggleFullscreen" /> — v2.1 (F35 · 1.0-155):
+             O JOGO NASCE EM TELA CHEIA pelo ToggleFullscreen DO
+             COMPOSITOR no primeiro mapa (a ação da windowRule roda
+             ON_FIRST_MAP — a mesma porta do W-f/F11 de sempre). O
+             serverDecoration="yes" de 1.0-104 SAIU: a moldura declarada
+             ao cliente X11 que pede a tela inteira (1920x1080 ancorada
+             em (0,0)) DESLOCAVA a janela — a barra de título comia a
+             faixa de cima do jogo e a âncora (0,0) do cliente já não
+             batia com a do servidor (o relato do laboratório: o jogo
+             "nascia torto" no XWayland). Em tela cheia a moldura é
+             nula — nada a declarar;
+           · ignoreConfigureRequest="yes" — o jogo X11 NÃO se posiciona e
+             não se dimensiona sozinho (o man: "prevents a X11 window to
+             position and size itself"): o LOOP DE PISCADA dos jogos
+             MonoGame/SDL ao maximizar morre na raiz — o jogo pedia o
+             tamanho da tela, o labwc maximizava, o jogo via o tamanho
+             diferente do pedido e pedia DE NOVO (ConfigureRequest em
+             círculo); o ToggleFullscreen REAL é do COMPOSITOR (W-f e
+             F11 — as duas portas canônicas de sempre, a ação labwc —
+             nunca a auto-maximização do cliente; os aliases A-F11 e
+             A-Return de era saíram na F16.2). O xorg-xwininfo viaja na
+             dose — o craft-dump diagnostica a geometria REAL da janela
+             XWayland (a âncora, o tamanho e o estado) na perícia. -->
+    <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <!-- v161 — O *.exe VOLTA A SER JANELA DE VERDADE (a evidência do
+         dump-profundo-v160: a regra genérica identifier="*.exe" com
+         ToggleFullscreen + ignoreConfigureRequest capturava o
+         RobloxStudioBeta.exe E a janela splash de carregamento dele
+         (400x150) — utilitários Windows, instaladores e editores
+         nasciam PRESOS em tela cheia, sem barra de título, sem botão
+         X, sem redimensionamento: a splash de 400x150 virava um
+         RETÂNGULO fullscreen que o dono não conseguia FECHAR. A lei
+         nova: a tela cheia automática é SÓ do jogo dedicado
+         (steam_app_* de cima — o contrato do Steam/Proton); o *.exe
+         ganha a DECORAÇÃO NORMAL DA CASA (serverDecoration="yes" —
+         a moldura completa com minimizar/maximizar/FECHAR e o
+         redimensionamento livre de qualquer janela da mesa; o
+         ToggleFullscreen segue NA MÃO do dono: W-f e F11, as duas
+         portas canônicas de sempre). O TuxBlox/Roblox Studio vira
+         janela encaixável como QUALQUER app — o dono move, redimensiona
+         e fecha com o X. -->
+    <windowRule identifier="*.exe" serverDecoration="yes" />
+    <!-- F33 (1.0-153) — A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES DE IMAGEM:
+         o print do dono fotografou o imv (o visualizador padrão da
+         casa) nascendo SEM titlebar, SEM borda e SEM botões de janela —
+         o imv/swayimg desenham a janela NUA e NÃO pedem decoração ao
+         compositor (o cliente Wayland que não negocia xdg-decoration
+         fica sem moldura NENHUMA no labwc). A regra declara
+         serverDecoration="yes" para os app-ids da família (glob(7):
+         identifier = app_id do Wayland — o "imv" do visualizador de
+         sempre e o "swayimg" do irmão de [extra]): a moldura da casa
+         nasce JUNTO no primeiro mapa, com os botões e a barra de
+         título de TODO toplevel da mesa (o mesmo remédio de 1.0-104
+         para os clientes X11/Proton — aqui o cliente é Wayland nativo
+         e a windowRule é o único caminho). -->
+    <windowRule identifier="imv*" serverDecoration="yes" />
+    <windowRule identifier="swayimg*" serverDecoration="yes" />
+    <!-- Exemplo para o dono (COMENTADO — descomente para ativar; a sintaxe
+         é glob(7): identifier exato, sem '^', sem '|'): <windowRule
+         identifier="org.pulseaudio.pavucontrol"><action
+         name="ToggleAlwaysOnTop" /></windowRule> -->
+    <!-- Outro exemplo: <windowRule identifier="foot" skipTaskbar="yes" /> -->
+    <!-- E191 T4 → E195 T2 — A WINDOWRULE DO NMTUI DE ERA MORREU COM ELE
+         (a porta da rede é o elite-abre-rede de sempre — o iwgtk
+         veste a própria janela; o iwctl no foot de queda honesta
+         ganha o app-id foot de sempre, a janela da casa) -->
+  </windowRules>
+
+</labwc_config>
+--- ~/.config/labwc/autostart ---
+#!/bin/sh
+# Archcraft ELITE · labwc autostart v5 (F22 · 1.0-142 — A SESSÃO SOB
+# O USERD: as superfícies e o orquestrador nascem de UNITS --user e a
+# atualização NUNCA mais derruba a interface) — executado no início da
+# sessão LABWC — termine comandos com & para não bloquear.
+#
+# A ARQUITETURA (2.0 → E190 → F22): o AUTOSTART é o berço do FRAME 0 da
+# sessão — o AMBIENTE, os alicerces que NÃO podem depender do
+# supervisor (wallpaper, agente polkit, keyring, clipboard) e UM SÓ
+# lançador de orquestração: as units --user da casa (o bloco marcado
+# BEGIN/END — o ÚNICO lançador, auditado pelo elite-heal-sessao).
+# TODO o resto — top bar, dock, notificações (swaync), OSD,
+# vigília/trava, motor de jogo, watch de displays e O AUTOMOUNT
+# — é evento do daemon (E190 T4) ou unit irmã (F22). NENHUM swaync
+# nasce aqui (o daemon é o ÚNICO dono da central — a lei 1.0-107
+# segue) e NENHUM udiskie/blueman-applet volta NUNCA (E190 T4).
+#
+# v2 (1.0-102): a reescrita limpa da era `elite-daemon session`.
+# v3 (1.0-108): os alicerces voltam ao frame 0. v4 (E190): o
+# udiskie sai — o automount é evento do daemon. v5 (F22 · 1.0-142):
+# o lançador solto `elite-daemon session &` MORRE (a evidência do
+# dump 1.0-137→141: processos soltos PIDs 1051/1114/1115 mortos pela
+# transação do pacman, sem volta sem reboot) — o trio
+# elite-daemon/craft-bar-rs/craft-dock-rs veste UNITS do systemd
+# --user (Restart=always, RestartSec=0.5) e o hook da dose
+# (elite-session-restart.hook → elite-post-upgrade sessao) relança
+# AS UNITS na sessão viva: a barra e a dock renascem no meio segundo
+# com os bytes NOVOS, o labwc (e as janelas do dono) NUNCA caem.
+
+# ── 0. O AMBIENTE WAYLAND NO DBUS/USERD ANTES DE TUDO (1.0-107/108 → F22)──
+#     A cura do COLD BOOT VAZIO: os processos D-Bus-ativados e as units
+#     --user do systemd só ENXERGAM o WAYLAND_DISPLAY quando ele mora no
+#     activation environment — a exportação corre ANTES de swaybg/daemon/
+#     qualquer cliente de display (a linha da receita oficial do labwc;
+#     idempotente por natureza, falha calada em sessão sem dbus).
+#     1.0-108: XDG_CURRENT_DESKTOP=labwc:wlroots (a grafia da diretriz —
+#     o xdg-desktop-portal-wlr e o fuzzel casam as DUAS palavras).
+#     F22 (1.0-142) — O CONJUNTO COMPLETO da diretriz: DISPLAY,
+#     XCURSOR_THEME e XCURSOR_SIZE entram no MESMO gesto (as units --user
+#     herdam o gerenciador do userd: sem a exportação, a barra nasceria
+#     com o ponteiro errado e o XWayland morto) e o XDG_SESSION_ID vai
+#     junto (o julgamento de órfãos do daemon lê a identidade da sessão).
+#     v161 (1.0-161) — O XDG_SESSION_TYPE=wayland entra NO MESMO gesto
+#     (a evidência do dump-profundo-v160: os Flatpaks nasciam sem a
+#     identidade da sessão no activation environment — o portal herda
+#     o ambiente do userd e o tipo de sessão é a primeira pergunta que
+#     o runtime faz; ANTES DOS PORTAIS de sempre: esta exportação corre
+#     no frame 0, antes de qualquer cliente — os portais XDG só sobem
+#     DEPOIS, ativados pelo D-Bus, já com o mundo vestido).
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd \
+        WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc:wlroots \
+        XDG_SESSION_TYPE=wayland \
+        DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID \
+        >/dev/null 2>&1 || true
+fi
+
+# ── 0b. F9 (1.0-128) — O PAR NVIDIA SÓ ONDE O DRIVER VIVE (a diretriz da
+#      frente 9: AMD e Intel seguem 100% PUROS — os exports da ponte
+#      proprietária (GBM_BACKEND, __GLX_VENDOR_LIBRARY_NAME e o cursor
+#      software do wlroots) só nascem quando o módulo nvidia_drm está
+#      CARREGADO no chão desta máquina; o daemon, a barra e a dock herdam
+#      a ponte certa — nenhum rig AMD/Intel carrega a variável de outro
+#      mundo)
+if [ -d /sys/module/nvidia_drm ]; then
+    GBM_BACKEND=nvidia-drm
+    __GLX_VENDOR_LIBRARY_NAME=nvidia
+    WLR_NO_HARDWARE_CURSORS=1
+    export GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME WLR_NO_HARDWARE_CURSORS
+fi
+
+# ── 1. OS ÓRFÃOS DA SESSÃO ANTERIOR MORREM NO FRAME 0 ────────────────────
+#     ${XDG_RUNTIME_DIR:-/run/user/$UID}/elite/ é tmpfs da SESSÃO, mas o
+#     relogin rápido e o crash deixam fósseis que MENTEM à sessão nova
+#     (sockets mortos, stamps, locks). No frame 0 do labwc não há outra
+#     sessão viva — tudo que está aqui é órfão e sai (o diretório fica:
+#     é a morada da sessão que nasce agora; o elite-daemon session
+#     re-varre no arranque dele — a segunda porta do cinto).
+_elite_run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/elite"
+if [ -d "$_elite_run" ]; then
+    find "$_elite_run" -mindepth 1 -maxdepth 1 \( -type s -o -type f \) -delete 2>/dev/null
+fi
+unset _elite_run
+
+# ── 2. OS PAPÉIS NASCEM PODADOS ────────────────────────────────────────────
+#     ~/.cache/elite/*.log crescia sem freio entre doses (o bars.log do
+#     rig passou de 980 KB em poucos dias). No frame 0 cada papel fica
+#     com os ÚLTIMOS 256 KiB — passada síncrona de milissegundos, antes
+#     de qualquer daemon escrever linha nova.
+_elite_logs="${XDG_CACHE_HOME:-$HOME/.cache}/elite"
+if [ -d "$_elite_logs" ]; then
+    for _l in "$_elite_logs"/*.log; do
+        [ -f "$_l" ] || continue
+        if [ "$(wc -c <"$_l" 2>/dev/null || echo 0)" -gt 262144 ]; then
+            tail -c 131072 "$_l" > "$_l.poda" 2>/dev/null && mv -f "$_l.poda" "$_l" 2>/dev/null
+        fi
+    done
+fi
+unset _elite_logs _l
+
+# ── 3. O ARRANJO DO MONITOR NASCE APLICADO ────────────────────────────────
+#     O modo do display é propriedade do compositor em RAM — nada na
+#     casa gravava a escolha e os 200 Hz escolhidos somiam a cada boot.
+#     O apply-boot é SÍNCRONO na PRIMEIRA linha da sessão: a resolução
+#     e o refresh nascem ANTES das barras (nada de dock a 60 Hz trocando
+#     depois). O cinto do boot frio (amdgpu acorda depois do frame 0) é
+#     o elite-daemon session, que re-aplica com retry após o socket
+#     registrar; o watch de displays é vaga supervisionada dele.
+if command -v craft-display >/dev/null 2>&1; then
+    craft-display apply-boot >/dev/null 2>&1
+fi
+
+# ── 4. O WALLPAPER DO FRAME 0 (1.0-108 — o alicoe que não espera motor) ───
+#     O relato do rig 1.0-107.3: o daemon doente levava o wallpaper
+#     junto — a tela nascia PRETA quando o motor tossia. O swaybg é
+#     alicoe de frame 0: nasce AQUI, na hora; a vaga "wallpaper" do
+#     daemon ADOTA esta instância pelo gate de comm (nunca duplica) e
+#     é a rede de respawn se ela cair (o desenho E138/E150 de sempre).
+if command -v swaybg >/dev/null 2>&1; then
+    if [ -f "$HOME/.config/labwc/wallpaper.png" ]; then
+        swaybg -m fill -i "$HOME/.config/labwc/wallpaper.png" >/dev/null 2>&1 &
+    elif [ -f "$HOME/.config/labwc/wallpaper.jpg" ]; then
+        swaybg -m fill -i "$HOME/.config/labwc/wallpaper.jpg" >/dev/null 2>&1 &
+    else
+        swaybg -m fill -c '#000000' >/dev/null 2>&1 &
+    fi
+fi
+
+# ── 5. O AGENTE POLKIT DO FRAME 0 (guard pgrep — UM só na sessão) ─────────
+#     O agente da casa é o lxqt-policykit (Qt6, WM-agnóstico — 1.0-107);
+#     o guard pgrep nunca soma o segundo (o supressor XDG do skel
+#     amordaça o /etc/xdg/autostart do pacote — E151/1.0-108: o agente
+#     agora nasce no frame 0 do labwc, não na fila do supervisor; o
+#     rc.xml, o craft-update e o pkexec da dose dependem dele no
+#     PRIMEIRO clique — sem motor no meio).
+#     F4/A-3 (1.0-123) — O COMM TRUNCADO DE VERDADE (a perícia do
+#     dump-122: o kernel corta o comm em 15 chars — o do agente é
+#     'lxqt-policykit-' e o pgrep -x do nome INTEIRO nunca casa com
+#     NADA: o guard de era 'via' zero agentes sempre, o agente nascia
+#     em TODO arranque e os órfãos de sessão passada sobreviviam ao
+#     reinício do compositor — o pkexec morria rc=127 sem agente
+#     alcançável). O nome truncado casa com o comm real do /proc; o
+#     elite-daemon session veste o CINTO logo depois (ceifa do órfão
+#     de sessão morta + nascimento de UM quando nenhum fica de pé).
+# F5 (1.0-124) — A PELE MOCHA DO AGENTE: o diálogo de senha veste o QSS
+# da casa (o Qt aceita ARQUIVO no -style — sem engine nova, sem pacote:
+# a paleta Catppuccin Mocha com o botão mauve de texto escuro legível;
+# o arquivo ausente é a queda honesta do default — nunca trava o agente)
+if command -v lxqt-policykit-agent >/dev/null 2>&1 \
+    && ! pgrep -x lxqt-policykit- >/dev/null 2>&1; then
+    if [ -r /usr/local/share/elite/polkit/elite-mocha.qss ]; then
+        lxqt-policykit-agent -style /usr/local/share/elite/polkit/elite-mocha.qss >/dev/null 2>&1 &
+    else
+        lxqt-policykit-agent >/dev/null 2>&1 &
+    fi
+fi
+
+# ── 6. O AUTOMOUNT É EVENTO DO DAEMON (E190 T4 — o udiskie APOSENTOU) ────
+#     O pen drive monta sozinho NO EVENTO: o ouvidor UDisks2 do
+#     elite-daemon (discos.rs) escuta o ObjectManager do system bus e
+#     monta cada bloco removível com Filesystem pela via PRÓPRIA do
+#     D-Bus (Filesystem.Mount) com a notificação na cara — zero
+#     residente Python, zero bandeja. O udiskie NUNCA volta ao
+#     autostart (o elite-post-upgrade ceifa a linha dos rigs vivos).
+
+# ── 7. KEYRING CACHYOS ──────────────────────────────────────────────────────
+#     Self-healing de runtime (init → populate → refresh) em background,
+#     idempotente, sudo -n (nunca pede senha no escuro).
+if [ -x /usr/local/bin/craft-fix-keys ]; then
+    /usr/local/bin/craft-fix-keys &
+fi
+
+# ── 7b. F16 (1.0-135) — O SECRET SERVICE DA SESSÃO (org.freedesktop.secrets)
+#     O gnome-keyring fornece o cofre que launchers nativos e Flatpaks
+#     (Steam/Heroic/Epic) usam para persistir tokens OAuth. Nasce SEM
+#     prompt no frame 0 (--start --components=secrets — só o serviço de
+#     segredos, zero GUI); o keyring de LOGIN destrava com a senha do
+#     login pelas linhas pam_gnome_keyring que o elite-post-upgrade/
+#     customize vestem no sddm — o dono nunca enfrenta um prompt de
+#     cofre no meio da sessão. O eval veste as variáveis de controle no
+#     ambiente da sessão (a mesma receita do Arch Wiki).
+if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
+fi
+
+# ── 8. v156 (1.0-156) — O CLIPHIST MORREU COM O W-v (a ordem do dono no ───
+#     fechamento: qualquer resquício do clipboard-historiador sai do
+#     autostart — o watcher de área de transferência de era (o par
+#     wl-paste/cliphist da receita labwc), a poda
+#     do DB e o timer diário do user manager (cliphist-prune.*, lá no
+#     skel do systemd) no mesmo fôlego. O wl-clipboard SEGUE na casa:
+#     o wl-copy é o carriage do craft-shot e do relógio da barra (a
+#     cópia de tela e a hora no clipboard NUNCA dependeram do
+#     historiador).
+
+# ── 9. O TRIO DA SESSÃO NASCE DO USERD (F22 — o lançador único) ──────────
+#     A evidência do dump 1.0-137→141: o trio solto (elite-daemon 1051,
+#     craft-bar-rs 1114, craft-dock-rs 1115) morria na transação do
+#     pacman sem rede — a atualização derrubava a interface do dono e
+#     o reboot era a única volta. AGORA: as units --user da casa são
+#     OS donos dos processos (Restart=always, RestartSec=0.5, e o
+#     respawn de eras do daemon como SEGUNDA rede atrás).
+#     A ORDEM É A PROVA DA NÃO-DUPLICAÇÃO: bar+dock sobem PRIMEIRO (a
+#     chamada espera o exec — o comm já vive no /proc), o daemon
+#     DEPOIS: o gate de adoção E138 dele vê o comm VIVO e ADOTA as
+#     vagas (nunca spawna a segunda barra — a lei E30 de sempre); uma
+#     chamada ÚNICA com o After= do daemon deixaria a corrida do
+#     primeiro julgamento solta — as DUAS chamadas amarram a ordem.
+#     O guard do WAYLAND_DISPLAY veste ANTES (barra sem display nasce
+#     muda) e a queda honesta (sem userd/sem systemctl) é SILENCIO no
+#     papel do bars.log — a sessão sem userd é o mundo headless.
+BARLOG="${XDG_CACHE_HOME:-$HOME/.cache}/elite/bars.log"
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    mkdir -p "${BARLOG%/*}" 2>/dev/null
+    printf '[%s] AUTOSTART: sem WAYLAND_DISPLAY no frame 0 — o trio userd NÃO sobe (guard F22)\n' "$(date '+%F %T')" >>"$BARLOG" 2>/dev/null
+else
+    # BEGIN ELITE-DAEMON-SESSION (bloco gerenciado pela casa — E146/F22:
+    # exatamente UM lançador; o elite-heal-sessao audita e renova)
+    if command -v systemctl >/dev/null 2>&1 \
+        && systemctl --user is-system-running >/dev/null 2>&1; then
+        # A ORDEM É A PROVA DA NÃO-DUPLICAÇÃO: bar+dock sobem PRIMEIRO
+        # (a chamada espera o exec — o comm já vive no /proc), o daemon
+        # DEPOIS: o gate de adoção E138 dele vê o comm VIVO e ADOTA as
+        # vagas (nunca spawna a segunda barra — a lei E30 de sempre);
+        # uma chamada ÚNICA com o After= do daemon deixaria a corrida
+        # do primeiro julgamento solta — as DUAS chamadas amarram a ordem
+        systemctl --user start craft-bar-rs.service craft-dock-rs.service
+        systemctl --user start elite-daemon.service
+    else
+        # a queda honesta (mundo sem userd vivo): o orquestrador SOLTO
+        # de sempre — a sessão sobe, a dose veste no próximo login
+        elite-daemon session &
+    fi
+    # END ELITE-DAEMON-SESSION
+fi
+unset BARLOG
+
+# ── 10. TEMA ESCURO UNIVERSAL ─────────────────────────────────────────────
+#     A libadwaita lê o color-scheme do dconf; o gsettings crava o
+#     escuro na sessão inteira (libadwaita + portal + Qt6 + GTK3-dconf)
+#     e o gtk-theme é o espelho do settings.ini (Adwaita-dark — o escuro
+#     NATIVO dos apps de terceiro, a diretriz F24: a casca Elite veste
+#     a família do rice). Idempotente por natureza, roda a cada login.
+#     1.0-121 F2 (C-3) — O §10 COMPLETO: o icon-theme 'Papirus-Dark'
+#     (F13: o mesmo Papirus-Dark dos settings.ini GTK3/GTK4 e do qt6ct
+#     — coesão visual total) e o cursor-theme Bibata (o MESMO ponteiro
+#     dos settings.ini da casa e do greeter — 99-elite.conf) entram no
+#     mesmo gesto. O elite-heal-sessao renova o autostart FÓSSIL que
+#     não tem este bloco; o elite-tune 8d grava o color-scheme NO dconf
+#     quando o bus do usuário logado está vivo.
+#     F13 — A GRAVAÇÃO SÓ QUANDO DIVERGE: cada chave lê o valor vivo do
+#     dconf (um get barato) e o set assíncrono só nasce quando difere —
+#     um dconf write a cada login deixa de existir (o valor certo é
+#     intocado, o dconf não é tocado quatro vezes por sessão).
+if command -v gsettings >/dev/null 2>&1; then
+    _gs() { # _gs <schema:key> <valor-bruto> — grava SÓ quando diverge (o
+            # get barato evita o write de dconf a cada login; o valor veste
+            # as aspas GVariant aqui dentro, o chamador manda o nick cru)
+        _gv="$(gsettings get "$1" 2>/dev/null || true)"
+        [ "$_gv" = "'$2'" ] || gsettings set "$1" "'$2'" >/dev/null 2>&1 &
+    }
+    _gs org.gnome.desktop.interface color-scheme prefer-dark
+    _gs org.gnome.desktop.interface gtk-theme Adwaita-dark
+    _gs org.gnome.desktop.interface icon-theme Papirus-Dark
+    _gs org.gnome.desktop.interface cursor-theme Bibata
+    unset -f _gs
+    unset _gv
+fi
+
+# ── 10b. v153 (F33) — O PLUGIN X11 DO BLUEMAN NÃO ACORDA MAIS ─────────────
+#      (o journal do boot Wayland fotografou o aviso de era em toda
+#      sessão: 'GameControllerWakelock: Only X11 platform is supported' —
+#      o plugin do blueman é exclusivo do X11 e a lista de plugins DEFAULT
+#      carrega ele no labwc; o rig com o blueman-applet de era (ou o
+#      manager sob demanda do W-S-b) paga o aviso em TODO arranque). A
+#      casa desarma o plugin na FONTE: o plugin-list do
+#      org.blueman.general perde o GameControllerWakelock QUANDO ele
+#      mora na lista — idempotente por natureza (a lista sem o plugin é
+#      a lei; o gsettings do dono sem o schema/bluez segue no-op honesto).
+#      A dose (elite-post-upgrade) veste o MESMO gesto nos homes vivos.
+if command -v gsettings >/dev/null 2>&1 \
+   && gsettings list-schemas 2>/dev/null | grep -q '^org\.blueman\.general$'; then
+    _bl="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+    case "$_bl" in
+        *GameControllerWakelock*)
+            _bl_novo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+                                                  -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+                                                  -e "s/'GameControllerWakelock'//")"
+            gsettings set org.blueman.general plugin-list "$_bl_novo" >/dev/null 2>&1 || true
+            ;;
+        *) : ;;
+    esac
+    unset _bl _bl_novo
+fi
+# END F33-BLOCO-10b
+
+# ── 11. A EXPORT DE FLATPAK DO USUÁRIO (F29 T4 → F31 → v153/F33 — O TIL ──
+#      LITERAL MORRE NO PRÓPRIO ARANQUE) a regra da v153: NENHUM arquivo
+#      environment(5) carrega `~` — o caminho de usuário é MATERIALIZADO
+#      ABSOLUTO no primeiro login que encontrar o galpão de flatpak --user.
+#      O skel nasce com a linha BASE (galpões de sistema, absolutos); ESTE
+#      bloco veste o retrato VIVO: o sh expande o $HOME de quem logou e
+#      REESCREVE a linha XDG_DATA_DIRS do environment DA CASA (marcador
+#      no cabeçalho) com o caminho absoluto na FRENTE (o app --user vence
+#      o --system) — o próximo arranque (e TODO filho do labwc: Launchpad,
+#      menus, keybinds) já lê o caminho EXPANDIDO sem depender do parser
+#      do labwc. A export NA SESSÃO segue como CINTO para o arranque
+#      corrente: o dbus-update-activation-environment veste a chave NO
+#      BUS da sessão (os apps dbus-ativados — portais, gatilhos de
+#      .desktop — nascem com os galpões de ícone na mesa). Idempotente
+#      por três portas: a linha já EXPANDIDA não casa de novo, a linha
+#      com `~` de era é reescrita no MESMO gesto e o arquivo do dono
+#      sem marcador da casa é INTOCÍVEL de lei.
+if [ -d "$HOME/.local/share/flatpak/exports/share" ]; then
+    case ":${XDG_DATA_DIRS:-}:" in
+        *":$HOME/.local/share/flatpak/exports/share:"*) : ;;
+        *) export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+           if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+               dbus-update-activation-environment --systemd XDG_DATA_DIRS >/dev/null 2>&1 || true
+           fi ;;
+    esac
+    # o environment(5) da casa veste o caminho ABSOLUTO (a materialização
+    # da v153: o skel não conhece o $HOME de quem nasce — o login escreve;
+    # o `~` de era da F31 e a linha BASE do skel novo materializam NO
+    # MESMO gesto — quem já veste o caminho não é tocado)
+    _envd="$HOME/.config/labwc/environment"
+    if [ -f "$_envd" ] && grep -q 'ambiente da sessão labwc' "$_envd" 2>/dev/null; then
+        case "$(sed -n 's/^XDG_DATA_DIRS=//p' "$_envd" 2>/dev/null | tail -1)" in
+            "$HOME/.local/share/flatpak/exports/share":*) : ;;   # já materializado
+            *)
+                _envtmp="$(mktemp "${_envd%/*}/.elite-env.XXXXXX" 2>/dev/null || true)"
+                if [ -n "$_envtmp" ]; then
+                    sed "s|^XDG_DATA_DIRS=.*|XDG_DATA_DIRS=$HOME/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share|" \
+                        "$_envd" >"$_envtmp" 2>/dev/null \
+                        && grep -q "^XDG_DATA_DIRS=$HOME/.local/share/flatpak/exports/share:" "$_envtmp" 2>/dev/null \
+                        && mv -f "$_envtmp" "$_envd" 2>/dev/null \
+                        || rm -f "$_envtmp" 2>/dev/null || true
+                fi
+                unset _envtmp
+                ;;
+        esac
+    fi
+    unset _envd
+fi
+# END F29-BLOCO-11
+--- ~/.config/labwc/environment ---
+# Archcraft ELITE · ambiente da sessão labwc (v2.3.5)
+# ─────────────────────────────────────────────────────────────────────────
+# v2.3.5 — ÍCONES DE FLATPAK (relato do dono: "instalei o Sober e ficou
+# sem ícone"): os .desktop e ícones de flatpaks de sistema vivem em
+# /var/lib/flatpak/exports/share — que NÃO está no XDG_DATA_DIRS padrão
+# da sessão labwc (nem o perfil.d do flatpak roda fora de login-shell).
+# Sem isso, o Launchpad e o fuzzel acham o app mas caem no ícone genérico.
+#
+# Valor LITERAL (sem expansão — a semântica do environment(5) não depende
+# de shell): /usr/local/share na frente (precedência dos overrides Elite)
+# + a export de flatpak do sistema. Flatpak só-do-usuário
+# (~/.local/share/flatpak) é caso raro e documentado: roda
+# `export XDG_DATA_DIRS="$XDG_DATA_DIRS:$HOME/.local/share/flatpak/exports/share"`
+# no shell antes de abrir o Launchpad, ou instale com --system.
+XDG_DATA_DIRS=/home/chris/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share
+
+# E36 (audit de arquitetura, sessão Q7 — o FIM DOS TRÊS SOTAQUES DO PONTEIRO):
+# Bibata nos apps GTK (settings.ini), Qogirr no greeter e tema DEFAULT no
+# compositor/foot/Qt — três personalidades num só boot. O Bibata já é o tema
+# da ISO (archcraft-cursor-bibata) e dos GTK: agora É o tema da SESSÃO inteira
+# (o XCURSOR_* cobre os clientes; o themerc-override crava o cursor.theme
+# para o próprio compositor). O greeter Qogirr é a face pública do SDDM —
+# decisão consciente de manter (o rice do greeter é outro domínio).
+XCURSOR_THEME=Bibata
+XCURSOR_SIZE=24
+=== FOOT DESKTOP ===
+--- /usr/share/applications/foot.desktop ---
+[Desktop Entry]
+Type=Application
+Exec=foot
+Icon=foot
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=shell;prompt;command;commandline;
+
+Name=Foot
+GenericName=Terminal
+Comment=A wayland native terminal emulator
+=== XDG-DESKTOP-PORTAL ===
+--- /usr/share/xdg-desktop-portal ---
+/usr/share/xdg-desktop-portal/portals/gtk.portal
+find: “command”: Arquivo ou diretório inexistente
+/usr/share/xdg-desktop-portal/portals/wlr.portal
+find: “command”: Arquivo ou diretório inexistente
+/usr/share/xdg-desktop-portal/portals/gnome-keyring.portal
+find: “command”: Arquivo ou diretório inexistente
+/usr/share/xdg-desktop-portal/gtk-portals.conf
+find: “command”: Arquivo ou diretório inexistente
+/usr/share/xdg-desktop-portal/wlr-portals.conf
+find: “command”: Arquivo ou diretório inexistente
+/usr/share/xdg-desktop-portal/labwc-portals.conf
+find: “command”: Arquivo ou diretório inexistente
+=== MONITOR / WLR-RANDR ===
+DP-2 "AOC 24G42HE 204Q3XA005892 (DP-2)"
+  Make: AOC
+  Model: 24G42HE
+  Serial: 204Q3XA005892
+  Physical size: 530x300 mm
+  Enabled: yes
+  Modes:
+    1920x1080 px, 60.000000 Hz (preferred)
+    1920x1080 px, 200.000000 Hz
+    1920x1080 px, 144.003006 Hz (current)
+    1920x1080 px, 120.000000 Hz
+    1920x1080 px, 119.879997 Hz
+    1920x1080 px, 120.002998 Hz
+    1920x1080 px, 60.000000 Hz
+    1920x1080 px, 59.939999 Hz
+    1920x1080 px, 50.000000 Hz
+    1280x1024 px, 75.025002 Hz
+    1280x1024 px, 60.020000 Hz
+    1280x720 px, 60.000000 Hz
+    1280x720 px, 59.939999 Hz
+    1280x720 px, 50.000000 Hz
+    1024x768 px, 119.926003 Hz
+    1024x768 px, 99.990997 Hz
+    1024x768 px, 75.028999 Hz
+    1024x768 px, 70.069000 Hz
+    1024x768 px, 60.004002 Hz
+    832x624 px, 74.551003 Hz
+    800x600 px, 119.932999 Hz
+    800x600 px, 99.862000 Hz
+    800x600 px, 75.000000 Hz
+    800x600 px, 72.188004 Hz
+    800x600 px, 60.317001 Hz
+    800x600 px, 56.250000 Hz
+    720x576 px, 50.000000 Hz
+    720x576 px, 50.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 59.939999 Hz
+    720x480 px, 59.939999 Hz
+    640x480 px, 119.803001 Hz
+    640x480 px, 99.824997 Hz
+    640x480 px, 75.000000 Hz
+    640x480 px, 72.808998 Hz
+    640x480 px, 66.667000 Hz
+    640x480 px, 60.000000 Hz
+    640x480 px, 59.939999 Hz
+    640x480 px, 59.939999 Hz
+    720x400 px, 70.082001 Hz
+  Position: 0,0
+  Transform: normal
+  Scale: 1.000000
+  Adaptive Sync: disabled
+=== UDEV / BTUSB / MODPROBE ===
+--- /etc/udev/rules.d/61-elite-radio.rules ---
+     1	# ═══════════════════════════════════════════════════════════════════════════
+     2	# Archcraft ELITE · /etc/udev/rules.d/61-elite-radio.rules (v164)
+     3	# ═══════════════════════════════════════════════════════════════════════════
+     4	# v164 — O RÁDIO FORA DO CAMINHO CRÍTICO DO BOOT (a evidência do
+     5	# dump-profundo-v163 §8: graphical.target em 1.520s com o iwd.service
+     6	# @1.412s +88ms como o ÚLTIMO da fila do multi-user — o drop-in de v163
+     7	# limpou as listas After=/Before= mas o wants do target SEGURAVA o rádio
+     8	# na fila de qualquer jeito: a rede é EVENTO na casa, E132). O iwd sai
+     9	# do multi-user.target e vira o PUXÃO do DISPOSITIVO: a interface
+    10	# wireless que acorda no coldplug do udev PUXA o iwd pela tag
+    11	# SYSTEMD_WANTS — a unidade de dispositivo NÃO trava o alvo de boot
+    12	# (nenhum target espera um device que ele não pediu), o rádio acorda
+    13	# PARALELO ao userspace e as redes conhecidas religam sozinhas quando
+    14	# ele fala com o hardware (o networkd veste o link na hora, o
+    15	# wait-online já veste o juízo 'any' de sempre).
+    16	#
+    17	# O rig SEM rádio wireless (desktop cabeado): o puxão simplesmente não
+    18	# dispara — o iwd fica sob demanda (a Loja/iwgtk pedem pelo D-Bus).
+    19	ACTION=="add", SUBSYSTEM=="net", DEVTYPE=="wlan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="iwd.service"
+--- /usr/lib/modprobe.d/bluetooth-usb.conf ---
+# use "reset=1" as default, since it should be safe for recent devices and
+# solves all kind of problems.
+options btusb reset=1
+--- /etc/modprobe.d/ ---
+total 16
+drwxr-xr-x 1 root root  152 14 dez 00:54 .
+drwxr-xr-x 1 root root 3354 17 dez 22:07 ..
+-rw-r--r-- 1 root root  103  3 nov 22:35 00-elite-amdgpu.conf
+-rw-r--r-- 1 root root  656  3 nov 20:20 99-elite-powersave.conf
+-rw-r--r-- 1 root root  380  3 nov 20:24 broadcom-wl.conf
+-rw-r--r-- 1 root root   87 14 dez 00:54 v4l2loopback.conf
+==> /etc/modprobe.d/00-elite-amdgpu.conf <==
+# ── ELITE: AMD — destrava undervolt/OC p/ LACT/CoreCtrl
+options amdgpu ppfeaturemask=0xffffffff
+
+==> /etc/modprobe.d/99-elite-powersave.conf <==
+# ── ELITE v2.10.26 (E38) — powersave de dispositivos: consumir SÓ quando necessário ──
+# Audit E38: a ISO não tinha NENHUM knob de runtime powersave — o áudio
+# e o Wi-Fi ficavam acordados para sempre. Estes dois são os defaults de
+# fábrica do Fedora/Ubuntu há anos (trilha batida, risco baixo).
+#
+# Áudio HDA: o codec entra em D3 entre os sons (~0,5-1W em idle).
+# Custo conhecido: pop ocasional em codec ruim no 1º som após o sono.
+options snd_hda_intel power_save=1
+#
+# Wi-Fi Intel: powersave do firmware (iwlwifi). Latência sob carga sobe
+# ~ms — o trade-off padrão de desktop/notebook moderno.
+options iwlwifi power_save=1
+
+==> /etc/modprobe.d/broadcom-wl.conf <==
+# The broadcom-wl package requires some modules to be disabled in order to use
+# wl. Since the ISO image needs to cover many hardware cases, this file
+# overrides the default blacklist in /usr/lib/modprobe.d/
+#
+# If you need to use wl, you may need to delete this file, then `rmmod` any
+# already-loaded modules that are now blacklisted before proceeding to modprobe
+# wl itself.
+
+==> /etc/modprobe.d/v4l2loopback.conf <==
+options v4l2loopback devices=1 video_nr=10 card_label="Xiaomi Webcam" exclusive_caps=1
+--- sysfs btusb ---
+enable_autosuspend=Y
+reset=Y
+=== BLUETOOTH INFO ===
+Device ED:25:F0:0E:B7:A4 (public)
+	Name: HB200
+	Alias: HB200
+	Class: 0x00240404 (2360324)
+	Icon: audio-headset
+	Paired: yes
+	Bonded: yes
+	Trusted: yes
+	Blocked: no
+	Connected: yes
+	LegacyPairing: no
+	CablePairing: no
+	UUID: Serial Port               (00001101-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Sink                (0000110b-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: Advanced Audio Distribu.. (0000110d-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)
+	UUID: Handsfree                 (0000111e-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: Vendor specific           (fe010000-1234-5678-abcd-00805f9b34fb)
+	Modalias: bluetooth:v05D6p000Ad0240
+	Connectable: yes
+	Battery Percentage: 0x32 (50)
+DBG: cs_proxies is empty
+	BREDR.Paired: yes
+	BREDR.Bonded: yes
+	BREDR.Connected: yes
+	BREDR.Connectable: yes
+Device E4:17:D8:47:0A:CD (public)
+	Name: Pro Controller
+	Alias: Pro Controller
+	Class: 0x00002508 (9480)
+	Icon: input-gaming
+	Paired: no
+	Bonded: no
+	Trusted: yes
+	Blocked: no
+	Connected: no
+	WakeAllowed: no
+	LegacyPairing: no
+	CablePairing: no
+	UUID: SDP                       (00000001-0000-1000-8000-00805f9b34fb)
+	UUID: HIDP                      (00000011-0000-1000-8000-00805f9b34fb)
+	UUID: L2CAP                     (00000100-0000-1000-8000-00805f9b34fb)
+	UUID: Public Browse Root        (00001002-0000-1000-8000-00805f9b34fb)
+	UUID: Human Interface Device... (00001124-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	Modalias: usb:v057Ep2009d0001
+	Connectable: yes
+DBG: cs_proxies is empty
+	BREDR.Paired: no
+	BREDR.Bonded: no
+	BREDR.Connected: no
+	BREDR.Connectable: yes
+=== SERVICOS / WAKEUP / JOURNALD / COOLERCONTROL ===
+bluetooth.service                            enabled         disabled
+coolercontrold.service                       disabled        disabled
+elite-acpi-wakeup.service                    enabled         disabled
+elite-bootupdate.service                     masked          disabled
+elite-channel.service                        masked          disabled
+elite-firstboot.service                      disabled        disabled
+elite-keyring-fix.service                    static          -
+elite-session-probe.service                  disabled        disabled
+elite-sweep.service                          enabled         disabled
+elite-sysupdate.service                      masked          disabled
+elite-wake-guard.service                     enabled         disabled
+iwd.service                                  disabled        disabled
+bluetooth.target                             static          -
+elite-bootupdate.timer                       masked          disabled
+elite-channel.timer                          masked          disabled
+elite-keyring-fix.timer                      enabled         disabled
+elite-sysupdate.timer                        masked          disabled
+○ coolercontrold.service - CoolerControl Daemon
+     Loaded: loaded (/usr/lib/systemd/system/coolercontrold.service; disabled; preset: disabled)
+     Active: inactive (dead)
+
+● iwd.service - Wireless service
+     Loaded: loaded (/usr/lib/systemd/system/iwd.service; disabled; preset: disabled)
+    Drop-In: /etc/systemd/system/iwd.service.d
+             └─50-elite-boot.conf
+     Active: active (running) since Thu 2026-12-17 22:08:00 -03; 20min ago
+ Invocation: 2821eb85234a4cecaa4b8c9e9340ff36
+       Docs: man:iwd(8)
+             man:iwd.config(5)
+             man:iwd.network(5)
+             man:iwd.ap(5)
+   Main PID: 1133 (iwd)
+      Tasks: 1 (limit: 38302)
+     Memory: 2.2M (peak: 3.5M)
+        CPU: 33ms
+     CGroup: /system.slice/iwd.service
+             └─1133 /usr/lib/iwd/iwd
+
+dez 17 22:08:00 archpc iwd[1133]:                         Short GI for 80Mhz
+dez 17 22:08:00 archpc iwd[1133]:                         Max RX MCS: 0-9 for NSS: 2
+dez 17 22:08:00 archpc iwd[1133]:                         Max TX MCS: 0-9 for NSS: 2
+dez 17 22:08:00 archpc iwd[1133]:         Ciphers: BIP-CMAC-128 CCMP-128 TKIP
+dez 17 22:08:00 archpc iwd[1133]:         Supported iftypes: ad-hoc station ap p2p-client p2p-go p2p-device
+dez 17 22:08:00 archpc iwd[1133]: event: state, old: disconnected, new: autoconnect_quick
+dez 17 22:08:00 archpc iwd[1133]: udev interface=wlan0 ifindex=4
+dez 17 22:08:00 archpc iwd[1133]: event: connect-info, ssid: NILDOMAR-5G, bss: 82:af:ca:7f:3f:4c, signal: -62, load: 5/255
+dez 17 22:08:00 archpc iwd[1133]: event: state, old: autoconnect_quick, new: connecting (auto)
+dez 17 22:08:00 archpc iwd[1133]: event: state, old: connecting (auto), new: connected
+
+● elite-wake-guard.service
+     Loaded: loaded (/etc/systemd/system/elite-wake-guard.service; enabled; preset: disabled)
+     Active: active (exited) since Thu 2026-12-17 22:07:59 -03; 20min ago
+ Invocation: 830bc7d66e034fa3848935758bae1577
+    Process: 699 ExecStart=/usr/local/bin/craft-wake-guard apply (code=exited, status=0/SUCCESS)
+   Main PID: 699 (code=exited, status=0/SUCCESS)
+   Mem peak: 7.5M
+        CPU: 37ms
+
+dez 17 22:07:59 archpc craft-wake-guard[699]:   usb        dorme     usb4 (não é a mão do dono — disabled forçado — 1.0-107)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   ACPI       dorme   GP12 (fora da mão do dono — a lei PURA 1.0-108)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   ACPI       dorme   GP13 (fora da mão do dono — a lei PURA 1.0-108)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   PS2K       acorda (a allowlist da mão do dono — 1.0-108)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   ACPI       dorme   SWUS (fora da mão do dono — a lei PURA 1.0-108)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   ACPI       dorme   SWDS (fora da mão do dono — a lei PURA 1.0-108)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   rede       dorme    enp7s0 (WoL morto por sysfs — E139)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   rede       dorme    wlan0 (WoL morto por sysfs — E139)
+dez 17 22:07:59 archpc craft-wake-guard[699]:   ── política aplicada: 9 usb dorme · 2 controlador(es) desarmado(s) · despertar = power/sleep/PS2K/LID (a lei PURA 1.0-108: todo *enabled fora da allowlist dorme)
+dez 17 22:07:59 archpc systemd[1]: Finished elite-wake-guard.service.
+--- /proc/acpi/wakeup ---
+Device	S-state	  Status   Sysfs node
+GP12	  S4	*disabled  pci:0000:00:07.1
+GP13	  S4	*disabled  pci:0000:00:08.1
+XHC0	  S4	*disabled  pci:0000:0c:00.3
+GP30	  S4	*disabled
+GP31	  S4	*disabled
+PS2K	  S3	*disabled
+PS2M	  S3	*disabled
+X161	  S4	*disabled
+SWUS	  S4	*disabled  pci:0000:08:00.0
+SWDS	  S4	*disabled  pci:0000:09:00.0
+X162	  S4	*disabled
+PTXH	  S4	*disabled  pci:0000:02:00.0
+X1_2	  S4	*disabled  pci:0000:05:00.0
+RLAN	  S4	*disabled  pci:0000:07:00.0
+X1_1	  S4	*disabled
+--- journald.conf ---
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it under the
+#  terms of the GNU Lesser General Public License as published by the Free
+#  Software Foundation; either version 2.1 of the License, or (at your option)
+#  any later version.
+#
+# Entries in this file show the compile time defaults. Local configuration
+# should be created by either modifying this file (or a copy of it placed in
+# /etc/ if the original file is shipped in /usr/), or by creating "drop-ins" in
+# the /etc/systemd/journald.conf.d/ directory. The latter is generally
+# recommended. Defaults can be restored by simply deleting the main
+# configuration file and all drop-ins located in /etc/.
+#
+# Use 'systemd-analyze cat-config systemd/journald.conf' to display the full config.
+#
+# See journald.conf(5) for details.
+
+[Journal]
+#Storage=persistent
+#Compress=yes
+#Seal=yes
+#SplitMode=uid
+#SyncIntervalSec=5m
+#RateLimitIntervalSec=30s
+#RateLimitBurst=10000
+#SystemMaxUse=
+#SystemKeepFree=
+#SystemMaxFileSize=
+#SystemMaxFiles=100
+#RuntimeMaxUse=
+#RuntimeKeepFree=
+#RuntimeMaxFileSize=
+#RuntimeMaxFiles=100
+#MaxRetentionSec=0
+#MaxFileSec=1month
+#ForwardToSyslog=no
+#ForwardToKMsg=no
+#ForwardToConsole=no
+#ForwardToWall=yes
+#TTYPath=/dev/console
+#MaxLevelStore=debug
+#MaxLevelSyslog=debug
+#MaxLevelKMsg=notice
+#MaxLevelConsole=info
+#MaxLevelWall=emerg
+#MaxLevelSocket=debug
+#LineMax=48K
+#ReadKMsg=yes
+#Audit=yes
+total 8
+drwxr-xr-x 1 root root  76  3 nov 20:20 .
+drwxr-xr-x 1 root root 644  6 dez 17:45 ..
+-rw-r--r-- 1 root root 637  3 nov 20:20 99-elite-cap.conf
+-rw-r--r-- 1 root root  27  3 nov 20:24 volatile-storage.conf
+--- /etc/coolercontrol ---
+total 52
+drwxr-xr-x 1 root root   236 17 dez 21:56 .
+drwxr-xr-x 1 root root  3354 17 dez 22:07 ..
+-rw-r--r-- 1 root root    13 17 dez 22:07 alerts.json
+-rw-r--r-- 1 root root    19 24 nov 14:38 calibrations.json
+-rw-r--r-- 1 root root 11940 17 dez 22:07 config.toml
+-rw-r--r-- 1 root root  4362 17 dez 21:46 config-ui.json
+-rw-r--r-- 1 root root   826 24 nov 14:38 coolercontrol.crt
+-rw------- 1 root root   241 24 nov 14:38 coolercontrol.key
+-rw-r--r-- 1 root root    78 24 nov 14:38 modes.json
+-rw------- 1 root root    97 26 nov 22:18 .passwd
+lrwxrwxrwx 1 root root    30 24 nov 14:38 plugins -> /var/lib/coolercontrol/plugins
+-rw------- 1 root root   456 17 dez 21:56 .tokens
+=== PACMAN / INTEGRIDADE (LC_ALL=C) ===
+local/fuzzel 1.15.0-5.1
+    Application launcher for wlroots based Wayland compositors
+Installed From  : None
+Name            : qt5-virtualkeyboard
+Version         : 5.15.16-1
+Description     : Stub Elite: dependência vestigial do archcraft-sddm-theme (sddm-git é Qt6)
+Architecture    : any
+URL             : https://github.com/Chrispsz/archcraft-elite
+Licenses        : GPL3
+Groups          : None
+Provides        : None
+Depends On      : None
+Optional Deps   : None
+Required By     : archcraft-sddm-theme
+Optional For    : None
+Conflicts With  : None
+Replaces        : None
+Installed Size  : 305.00 B
+Packager        : Unknown Packager
+Build Date      : Tue Nov  3 20:21:19 2026
+Install Date    : Tue Nov  3 20:31:19 2026
+Install Reason  : Installed as a dependency for another package
+Install Script  : No
+Validated By    : SHA-256 Sum
+
+Installed From  : None
+Name            : archcraft-sddm-theme
+Version         : 2.0-0
+Description     : Default sddm themes for Archcraft
+Architecture    : any
+URL             : https://github.com/archcraft-os/extra-packages
+Licenses        : GPL3
+Groups          : archcraft-sddm-themes
+Provides        : None
+Depends On      : sddm  qt5-declarative  qt5-graphicaleffects  qt5-quickcontrols2  qt5-svg  qt5-virtualkeyboard  qt6-declarative  qt6-svg  qt6-virtualkeyboard  qt6-multimedia
+Optional Deps   : None
+Required By     : None
+Optional For    : None
+Conflicts With  : None
+Replaces        : None
+Installed Size  : 627.26 KiB
+Packager        : Aditya Shakya <adi1090x@gmail.com>
+Build Date      : Sat Aug  1 00:53:13 2026
+Install Date    : Tue Nov  3 20:31:19 2026
+Install Reason  : Explicitly installed
+Install Script  : No
+Validated By    : SHA-256 Sum
+
+warning: polkit: /usr/lib/polkit-1/polkit-agent-helper-1 (Permissions mismatch)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1 (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/Identities.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitActionDescription.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitAgentListener.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitAgentSession.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitAgentTextListener.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitAuthority.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitAuthorizationResult.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitDetails.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitIdentity.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitPermission.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitSubject.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitSystemBusName.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitTemporaryAuthorization.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitUnixGroup.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitUnixNetgroup.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitUnixProcess.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitUnixSession.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/PolkitUnixUser.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/annotation-glossary.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/eggdbus-interface-org.freedesktop.PolicyKit1.AuthenticationAgent.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/eggdbus-interface-org.freedesktop.PolicyKit1.Authority.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/home.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/index.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/left-insensitive.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/left.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/license.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/manpages.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/overview.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/pkaction.1.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/pkcheck.1.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/pkexec.1.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/pkttyagent.1.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polit-index.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-1-PolkitError.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-1.devhelp2 (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-agent-helper.8.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-agents.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-apps.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-architecture.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-architecture.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-authentication-agent-example-wheel.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-authentication-agent-example-wheel.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-authentication-agent-example.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-authentication-agent-example.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-hierarchy.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit-intro.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkit.8.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkitd.8.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/polkitd.conf.5.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/ref-api.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/ref-authentication-agent-api.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/ref-dbus-api.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/right-insensitive.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/right.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/style.css (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/subjects.html (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/up-insensitive.png (No such file or directory)
+warning: polkit: /usr/share/gtk-doc/html/polkit-1/up.png (No such file or directory)
+warning: polkit: /usr/share/locale/bg/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/cs/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/da/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/de/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/hi/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/hr/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/hu/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/id/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/it/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/ka/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/kk/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/nl/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/nn/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/oc/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/pl/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/ro/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/ru/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/sk/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/sl/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/sr/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/sr@latin/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/sv/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/tr/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/uk/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/zh_CN/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/locale/zh_TW/LC_MESSAGES/polkit-1.mo (No such file or directory)
+warning: polkit: /usr/share/man/man1/pkaction.1.gz (No such file or directory)
+warning: polkit: /usr/share/man/man1/pkcheck.1.gz (No such file or directory)
+warning: polkit: /usr/share/man/man1/pkexec.1.gz (No such file or directory)
+warning: polkit: /usr/share/man/man1/pkttyagent.1.gz (No such file or directory)
+warning: polkit: /usr/share/man/man5/polkitd.conf.5.gz (No such file or directory)
+warning: polkit: /usr/share/man/man8/polkit-agent-helper.8.gz (No such file or directory)
+warning: polkit: /usr/share/man/man8/polkit.8.gz (No such file or directory)
+warning: polkit: /usr/share/man/man8/polkitd.8.gz (No such file or directory)
+warning: polkit: /usr/share/polkit-1/rules.d (GID mismatch)
+warning: polkit: /usr/share/polkit-1/rules.d (Permissions mismatch)
+warning: polkit: /usr/share/polkit-1/rules.d/50-default.rules (Permission denied)
+warning: tumbler: /etc/xdg/tumbler/tumbler.rc (No such file or directory)
+warning: qt5-virtualkeyboard: /usr/share/doc/qt5-virtualkeyboard (No such file or directory)
+warning: qt5-virtualkeyboard: /usr/share/doc/qt5-virtualkeyboard/STUB-ELITE.txt (No such file or directory)
+polkit: 251 total files, 96 altered files
+tumbler: 276 total files, 1 altered file
+qt5-virtualkeyboard: 5 total files, 2 altered files
+    Arquivo: /etc/polkit-1/rules.d
+    Tamanho: 464       	Blocos: 0          bloco de E/S: 4096   diretório
+Dispositivo: 0,35	Inode: 812         Links: 1
+     Acesso: (0750/drwxr-x---)  Uid: (    0/    root)   Gid: (  102/ polkitd)
+     Acesso: 2026-11-29 08:46:28.769033728 -0300
+Modificação: 2026-12-17 22:06:58.627559687 -0300
+  Alteração: 2026-12-17 22:07:28.589291814 -0300
+    Criação: 2026-11-03 22:29:53.078206497 -0300
+    Arquivo: /etc/xdg/tumbler
+    Tamanho: 0         	Blocos: 0          bloco de E/S: 4096   diretório
+Dispositivo: 0,35	Inode: 1672        Links: 1
+     Acesso: (0755/drwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)
+     Acesso: 2026-11-29 08:46:28.768160807 -0300
+Modificação: 2026-12-17 22:06:58.582495545 -0300
+  Alteração: 2026-12-17 22:06:58.582495545 -0300
+    Criação: 2026-11-03 22:29:53.182340638 -0300
+=== JOURNAL FILTRADO (boot atual) ===
+dez 17 22:11:38 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:40 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:45 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:47 archpc kernel: usb 1-5: USB disconnect, device number 12
+dez 17 22:11:47 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:11:47 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:47 archpc blueman-applet[4993]: blueman-applet 22.11.47 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 17 22:11:47 archpc kernel: usb 1-5: new full-speed USB device number 13 using xhci_hcd
+dez 17 22:11:48 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:11:48 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:11:48 archpc blueman-applet[4993]: blueman-applet 22.11.48 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 17 22:11:48 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:52 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:52 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:54 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:11:59 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:01 archpc kernel: usb 1-5: USB disconnect, device number 13
+dez 17 22:12:01 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:12:01 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:01 archpc blueman-applet[4993]: blueman-applet 22.12.01 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 17 22:12:01 archpc kernel: usb 1-5: new full-speed USB device number 14 using xhci_hcd
+dez 17 22:12:01 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:12:01 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:12:02 archpc blueman-applet[4993]: blueman-applet 22.12.02 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 17 22:12:02 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:08 archpc kernel: usb 1-5: USB disconnect, device number 14
+dez 17 22:12:08 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:12:08 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:08 archpc blueman-applet[4993]: blueman-applet 22.12.08 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 17 22:12:08 archpc kernel: usb 1-5: new full-speed USB device number 15 using xhci_hcd
+dez 17 22:12:08 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:12:08 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:12:09 archpc blueman-applet[4993]: blueman-applet 22.12.09 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 17 22:12:09 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:14 archpc kernel: usb 1-5: USB disconnect, device number 15
+dez 17 22:12:14 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:12:14 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:14 archpc blueman-applet[4993]: blueman-applet 22.12.14 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 17 22:12:15 archpc kernel: usb 1-5: new full-speed USB device number 16 using xhci_hcd
+dez 17 22:12:15 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:12:15 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:12:15 archpc blueman-applet[4993]: blueman-applet 22.12.15 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 17 22:12:15 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:20 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:20 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:20 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:22 archpc sudo[8786]:    chris : TTY=pts/0 ; PWD=/home/chris ; USER=root ; COMMAND=/usr/local/bin/craft-wake-guard usb-apply /devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-5
+dez 17 22:12:26 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:27 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:27 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:27 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:34 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:35 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:35 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:35 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:42 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:43 archpc kernel: usb 1-5: USB disconnect, device number 16
+dez 17 22:12:43 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:12:43 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:43 archpc blueman-applet[4993]: blueman-applet 22.12.43 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 17 22:12:44 archpc kernel: usb 1-5: new full-speed USB device number 17 using xhci_hcd
+dez 17 22:12:44 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:12:44 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:12:44 archpc blueman-applet[4993]: blueman-applet 22.12.44 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 17 22:12:44 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:50 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:50 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:50 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:57 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:57 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:58 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:12:58 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:05 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:05 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:05 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:07 archpc kernel: usb 1-5: USB disconnect, device number 17
+dez 17 22:13:07 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:13:07 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:07 archpc blueman-applet[4993]: blueman-applet 22.13.07 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 17 22:13:08 archpc kernel: usb 1-5: new full-speed USB device number 18 using xhci_hcd
+dez 17 22:13:08 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:13:08 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:13:08 archpc blueman-applet[4993]: blueman-applet 22.13.08 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 17 22:13:08 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:13 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:13 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:13 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:20 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:21 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:21 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:21 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:27 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:28 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:28 archpc blueman-tray[5005]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:28 archpc systemd[895]: blueman-applet.service: Consumed 5.935s CPU time over 3min 51.077s wall clock time, 137.4M memory peak.
+dez 17 22:13:29 archpc blueman-applet[10234]: blueman-applet 22.13.29 WARNING  PluginManager:93 load_plugin: Failed to start plugin GameControllerWakelock: Only X11 platform is supported
+dez 17 22:13:30 archpc blueman-applet[10234]: blueman-applet 22.13.30 WARNING  PluginManager:153 __load_plugin: Not loading DhcpClient because its conflict has higher priority
+dez 17 22:13:30 archpc blueman-applet[10234]: blueman-applet 22.13.30 WARNING  PluginManager:153 __load_plugin: Not loading PPPSupport because its conflict has higher priority
+dez 17 22:13:30 archpc blueman-tray[10243]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:30 archpc kernel: usb 1-5: USB disconnect, device number 18
+dez 17 22:13:30 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:13:30 archpc blueman-tray[10243]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:30 archpc blueman-applet[10234]: blueman-applet 22.13.30 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+dez 17 22:13:30 archpc kernel: usb 1-5: new full-speed USB device number 19 using xhci_hcd
+dez 17 22:13:31 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:13:31 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:13:31 archpc blueman-applet[10234]: blueman-applet 22.13.31 WARNING  PowerManager:186 on_adapter_property_changed: adapter powered on while in off state, turning bluetooth on
+dez 17 22:13:31 archpc blueman-tray[10243]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 17 22:13:33 archpc systemd[895]: blueman-applet.service: Consumed 978ms CPU time over 3.546s wall clock time, 134.8M memory peak.
+dez 17 22:13:44 archpc kernel: usb 1-5: USB disconnect, device number 19
+dez 17 22:13:44 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:13:45 archpc kernel: usb 1-5: new full-speed USB device number 20 using xhci_hcd
+dez 17 22:13:45 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:13:45 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:13:51 archpc kernel: usb 1-5: USB disconnect, device number 20
+dez 17 22:13:51 archpc dbus-broker[693]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.43.
+dez 17 22:13:52 archpc kernel: usb 1-5: new full-speed USB device number 21 using xhci_hcd
+dez 17 22:13:52 archpc kernel: usb 1-5: New USB device found, idVendor=8087, idProduct=07dc, bcdDevice= 0.01
+dez 17 22:13:52 archpc kernel: usb 1-5: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+dez 17 22:14:01 archpc systemd[1]: blueman-mechanism.service: Deactivated successfully.

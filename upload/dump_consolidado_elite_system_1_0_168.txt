@@ -1,0 +1,418 @@
+================================================================================
+DUMP CONSOLIDADO — ARCHCRAFT ELITE (elite-system 1.0-168)
+Data da coleta: 2026-12-19 (referente ao dump-v168-20261219-153731.txt + coletas extras)
+Objetivo: Consolidar todas as evidências reais da v168 para a entrega da 1.0-169
+================================================================================
+
+NOTA DE ESCOPO:
+Este arquivo reúne todos os achados confirmados no dump-v168-20261219-153731.txt
+somados às saídas literais dos comandos de diagnóstico rodados em 19/12/2026
+(bigpicture.log, systemd-inhibit, craft-game status, idle.log, lock.log,
+volatile-storage.conf, diffs completos de autostart/environment, rc.xml,
+bars.log, file elite-gamepad-trigger e teste isolado do gamescope).
+
+--------------------------------------------------------------------------------
+1. RESUMO DE STATUS (v168 -> v169)
+--------------------------------------------------------------------------------
+[OK] elite-system / gamescope / stack AMD
+     - elite-system 1.0-168
+     - gamescope 3.17.0-1
+     - AMD Radeon RX 7600 (RADV NAVI33), Mesa 26.3.2
+     - VK_LAYER_FROG_gamescope_wsi_x86_64 ativa
+
+[OK] Higiene fuzzel
+     - fuzzel-1.15.1-1.1 e resvg-0.51.0-1.1 removidos (E132)
+     - ~/.cache/elite/fuzzel-flags ausente
+
+[OK] Regras udev
+     - 0 ocorrências de "Invalid key" / "Could not chase" no boot atual
+
+[OK] Autosuspend Bluetooth (Intel 8087:07dc)
+     - power/control=on
+     - autosuspend_delay_ms=-1
+     - btusb/enable_autosuspend=N
+
+[OK] ACLs de controle (uaccess)
+     - js1, event19 e hidraw9 (nintendo) com user:chris:rw-
+     - AURA LED (hidraw0) e XCTECH (hidraw6..8) protegidos em root:root 0600
+
+[OK] Hydra Plus
+     - Apenas a versão 4.13.8 em execução (/tmp/.mount_hydra_VCgt9M)
+     - Sobra antiga 4.13.6 ausente
+
+[OK] Monitor e hyprlock.conf
+     - HDMI-A-1 (XXX Smart TV Pro) em 1920x1080@60Hz, Adaptive Sync: disabled
+     - Alinhado com ~/.config/elite/displays.conf
+     - hyprlock.conf compatível com 0.9.8 (hide_cursor = true em general {})
+
+[FALHA CRÍTICA] Modo Console (elite-bigpicture) -> DECISÃO: REMOVER NA v169
+     - systemd-inhibit --what=idle:lock falha com rc=1
+     - Script cai em <1s em todas as 5 tentativas e dispara steam -shutdown à toa
+
+[FALHA CRÍTICA] Journal persistente e --user
+     - /etc/systemd/journald.conf.d/volatile-storage.conf (sem dono de pacote)
+       vence 99-elite-cap.conf em ordem alfabética (v > 9)
+     - journalctl -b -1 e journalctl --user -b retornam vazios
+
+[FALHA CRÍTICA] Drift em ~/.config/labwc/environment
+     - Congelado na v2.3.5 (12 dez 19:17)
+     - Faltam TODAS as 10 variáveis Wayland/Qt6/Proton/SDL do /etc/skel
+
+[FALHA] Drift em ~/.config/labwc/autostart e gsettings blueman
+     - Tocado às 14:31:40 (antes do pacote 1.0-168 assumir, aviso E111)
+     - Falta guard do gnome-keyring-daemon (v168)
+     - Falta '!GameControllerWakelock' (plugin-list continua @as [])
+
+[ATENÇÃO] elite-daemon / idle / VIGÍLIA / craft-game
+     - elite-daemon (PID 1012) segurava inibidor idle "Modo de jogo ativo"
+       sem jogo/Steam/gamescope abertos no dump das 15:37:31
+     - org.freedesktop.ScreenSaver sem dono no D-Bus de sessão
+     - craft-game status imprime "balanced" duplicado
+     - VIGÍLIA para exatamente em 21 ou 22 ticks (630s/660s) em 10 sessões longas
+     - E122 registrou "journal SEM sono na janela da chamada (0s)" em 15/12 19:09:40
+
+[AUSENTES] lib32-gamemode / lib32-mangohud
+     - [multilib] ativo (/etc/pacman.conf linha 122)
+     - gamemode 1.8.2-3.1 e mangohud 0.8.4-1.1 instalados, lib32-* pendentes
+
+[ATENÇÃO] Bluetooth / Pro Controller (057E:2009)
+     - Adaptador com Discoverable: yes permanente (DiscoverableTimeout: 0x00000000)
+     - Controle Paired: yes, Bonded: no (funciona por ClassicBondedOnly=false)
+     - Enxurrada de "compensating for N dropped IMU reports" no hid-nintendo
+     - blueman-applet sob demanda (15:19:01..15:19:29) com avisos "Adapter is None"
+       e "adapter powered on while in off state"
+
+[LACUNAS DO SCRIPT DE DUMP]
+     - hostname não está instalado (usar uname -n ou hostnamectl --static)
+     - printf sem '%s\n' nas linhas 129, 131, 135 e 139 ("printf: --: opção inválida")
+     - Faltavam idle.log e lock.log na coleta; diffs cortados em 60/100 linhas
+
+--------------------------------------------------------------------------------
+2. BIG PICTURE LOG & SYSTEMD-INHIBIT (SAÍDA LITERAL)
+--------------------------------------------------------------------------------
+File: /home/chris/.local/state/elite/bigpicture.log
+[2026-12-19 14:32:38] modo Console subindo (fonte: menu · backend: auto · monitor: HDMI-A-1 1920x1080@60Hz · VRR: 0 · steam_prévia: 0)
+[2026-12-19 14:32:38] o perfil de jogo da casa vestiu (elite-power modo jogo — o restore desce no trap)
+[2026-12-19 14:32:38] o gamescope veste: gamescope -W 1920 -H 1080 -w 1920 -h 1080 -r 60 -e -- steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 14:32:38] o gamescope CAIU nos primeiros 5s — o native veste no MESMO gesto (a voz do gamescope mora no stderr do terminal que o chamou)
+[2026-12-19 14:32:38] o native veste: steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 14:32:38] o perfil de energia RESTAUROU (elite-power restore)
+[2026-12-19 14:33:11] a Steam que o modo subiu desceu limpa (a que existia antes seguiria viva)
+[2026-12-19 14:33:11] modo Console encerrado (fonte: menu)
+[2026-12-19 15:04:54] modo Console subindo (fonte: menu · backend: auto · monitor: HDMI-A-1 1920x1080@60Hz · VRR: 0 · steam_prévia: 0)
+[2026-12-19 15:04:54] o gamescope veste: gamescope -W 1920 -H 1080 -w 1920 -h 1080 -r 60 -e -- steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:04:54] o gamescope CAIU nos primeiros 5s — o native veste no MESMO gesto (a voz do gamescope mora no stderr do terminal que o chamou)
+[2026-12-19 15:04:54] o native veste: steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:05:10] a Steam que o modo subiu desceu limpa (a que existia antes seguiria viva)
+[2026-12-19 15:05:10] modo Console encerrado (fonte: menu)
+[2026-12-19 15:32:20] modo Console subindo (fonte: menu · backend: auto · monitor: HDMI-A-1 1920x1080@60Hz · VRR: 0 · steam_prévia: 0)
+[2026-12-19 15:32:20] o gamescope veste: gamescope -W 1920 -H 1080 -w 1920 -h 1080 -r 60 -e -- steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:32:20] o gamescope CAIU nos primeiros 5s — o native veste no MESMO gesto (a voz do gamescope mora no stderr do terminal que o chamou)
+[2026-12-19 15:32:20] o native veste: steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:32:37] a Steam que o modo subiu desceu limpa (a que existia antes seguiria viva)
+[2026-12-19 15:32:37] modo Console encerrado (fonte: menu)
+[2026-12-19 15:37:31] modo Console subindo (fonte: menu · backend: auto · monitor: HDMI-A-1 1920x1080@60Hz · VRR: 0 · steam_prévia: 0)
+[2026-12-19 15:37:31] o gamescope veste: gamescope -W 1920 -H 1080 -w 1920 -h 1080 -r 60 -e -- steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:37:31] o gamescope CAIU nos primeiros 5s — o native veste no MESMO gesto (a voz do gamescope mora no stderr do terminal que o chamou)
+[2026-12-19 15:37:31] o native veste: steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:37:48] a Steam que o modo subiu desceu limpa (a que existia antes seguiria viva)
+[2026-12-19 15:37:48] modo Console encerrado (fonte: menu)
+[2026-12-19 15:38:47] modo Console subindo (fonte: menu · backend: auto · monitor: HDMI-A-1 1920x1080@60Hz · VRR: 0 · steam_prévia: 0)
+[2026-12-19 15:38:47] o gamescope veste: gamescope -W 1920 -H 1080 -w 1920 -h 1080 -r 60 -e -- steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:38:48] o gamescope CAIU nos primeiros 5s — o native veste no MESMO gesto (a voz do gamescope mora no stderr do terminal que o chamou)
+[2026-12-19 15:38:48] o native veste: steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap -silent
+[2026-12-19 15:39:03] a Steam que o modo subiu desceu limpa (a que existia antes seguiria viva)
+[2026-12-19 15:39:03] modo Console encerrado (fonte: menu)
+
+$ systemd-inhibit --what=idle:lock true
+Failed to inhibit: Invalid what specification idle:lock
+rc=1
+
+(Obs.: no wrapper /usr/local/bin/elite-bigpicture, linha 76 tinha `exec 9>"$LOCK" 2>/dev/null`
+silenciando stderr do script inteiro; linha 217 rodava `steam -shutdown` incondicional;
+linha 235 usava `--what=idle:lock`.)
+
+--------------------------------------------------------------------------------
+3. MODO DE JOGO, IDLE E LOCKSCREEN (SAÍDA LITERAL)
+--------------------------------------------------------------------------------
+$ craft-game status
+═══ Modo de jogo ═══
+manual              —
+perfil de energia   balanced
+balanced
+motor               elite-daemon (o estado mora no bus da sessão)
+jogos vivos agora   (nenhum)
+
+log: /home/chris/.cache/elite/game.log
+
+$ ls -la /run/elite/game-state.json
+-rw------- 1 root root 2160 19 dez 15:19 /run/elite/game-state.json
+
+==> /home/chris/.cache/elite/idle.log <==
+[2026-12-14 21:56:26] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 17:01:50] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 17:14:03] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 17:21:43] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 18:48:56] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 19:08:09] VIGÍLIA: suspendindo (travado há 15min sem mãos — contagem contínua E78, 31 ticks quietos; escuro e travado: acorda no lock)
+[2026-12-15 19:08:09] VIGÍLIA: systemctl suspend aceito (0s, rc=0) — a chamada é ASSÍNCRONA (E122); o veredito do sono é o que o journal mostra na janela:
+[2026-12-15 19:09:40] VIGÍLIA: journal SEM sono na janela da chamada (0s) — se o logind dormir depois, quem conta é o journal; o papel não chuta (E122)
+[2026-12-15 19:09:40] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 19:10:10] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 20:18:53] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 21:16:12] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 21:33:53] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 21:35:23] VIGÍLIA: destravado com o lock vivo por 90s (últimos 3 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 21:56:43] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 21:57:43] VIGÍLIA: destravado com o lock vivo por 60s (últimos 2 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 22:32:47] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 22:49:07] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 22:57:29] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 23:02:59] VIGÍLIA: destravado com o lock vivo por 330s (últimos 11 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-16 17:40:04] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-16 18:04:46] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-16 18:11:11] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-16 19:31:54] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-16 20:25:36] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-16 21:09:38] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-17 20:18:02] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-17 20:53:56] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-17 22:44:13] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-17 23:21:30] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 10:33:15] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 10:44:12] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 11:16:29] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 11:49:31] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 12:02:56] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 12:03:26] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 15:11:11] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 15:11:41] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 15:24:57] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 15:25:27] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+
+==> /home/chris/.cache/elite/lock.log <==
+[2026-12-15 18:03:29] if-needed: lock vivo — nada a fazer
+[2026-12-15 18:48:55] spawn argv=[--if-needed] ppid=994
+[2026-12-15 19:03:09] if-needed: lock vivo — nada a fazer
+[2026-12-15 19:03:09] if-needed: lock vivo — nada a fazer
+[2026-12-15 19:09:34] if-needed: lock vivo — nada a fazer
+[2026-12-15 19:09:36] if-needed: lock vivo — nada a fazer
+[2026-12-15 20:18:52] spawn argv=[--if-needed] ppid=994
+[2026-12-15 21:15:12] if-needed: lock vivo — nada a fazer
+[2026-12-15 21:15:12] if-needed: lock vivo — nada a fazer
+[2026-12-15 21:33:52] spawn argv=[--if-needed] ppid=988
+[2026-12-15 21:47:31] spawn argv=[--if-needed] ppid=988
+[2026-12-15 21:56:43] if-needed: lock vivo — nada a fazer
+[2026-12-15 22:32:46] spawn argv=[--if-needed] ppid=988
+[2026-12-15 22:48:07] if-needed: lock vivo — nada a fazer
+[2026-12-15 22:48:07] if-needed: lock vivo — nada a fazer
+[2026-12-15 22:57:28] spawn argv=[--if-needed] ppid=968
+[2026-12-16 17:40:03] spawn argv=[--if-needed] ppid=999
+[2026-12-16 18:04:16] if-needed: lock vivo — nada a fazer
+[2026-12-16 18:04:16] if-needed: lock vivo — nada a fazer
+[2026-12-16 18:11:10] spawn argv=[--if-needed] ppid=999
+[2026-12-16 19:30:54] if-needed: lock vivo — nada a fazer
+[2026-12-16 19:30:54] if-needed: lock vivo — nada a fazer
+[2026-12-16 20:25:35] spawn argv=[--if-needed] ppid=999
+[2026-12-16 21:09:08] if-needed: lock vivo — nada a fazer
+[2026-12-16 21:09:08] if-needed: lock vivo — nada a fazer
+[2026-12-17 20:18:01] spawn argv=[--if-needed] ppid=975
+[2026-12-17 20:52:56] if-needed: lock vivo — nada a fazer
+[2026-12-17 20:52:56] if-needed: lock vivo — nada a fazer
+[2026-12-17 22:44:12] spawn argv=[--if-needed] ppid=1030
+[2026-12-17 23:20:59] if-needed: lock vivo — nada a fazer
+[2026-12-17 23:20:59] if-needed: lock vivo — nada a fazer
+[2026-12-19 10:33:14] spawn argv=[--if-needed] ppid=1046
+[2026-12-19 10:43:41] if-needed: lock vivo — nada a fazer
+[2026-12-19 10:43:41] if-needed: lock vivo — nada a fazer
+[2026-12-19 11:16:28] spawn argv=[--if-needed] ppid=1046
+[2026-12-19 11:49:00] if-needed: lock vivo — nada a fazer
+[2026-12-19 11:49:00] if-needed: lock vivo — nada a fazer
+[2026-12-19 12:02:55] spawn argv=[--if-needed] ppid=1046
+[2026-12-19 15:11:10] spawn argv=[--if-needed] ppid=1035
+[2026-12-19 15:24:56] spawn argv=[--if-needed] ppid=1012
+
+--------------------------------------------------------------------------------
+4. ORIGEM DO volatile-storage.conf (SAÍDA LITERAL)
+--------------------------------------------------------------------------------
+File: /etc/systemd/journald.conf.d/volatile-storage.conf
+[Journal]
+Storage=volatile
+
+$ pacman -Qo /etc/systemd/journald.conf.d/volatile-storage.conf
+erro: Nenhum pacote possui /etc/systemd/journald.conf.d/volatile-storage.conf
+
+$ ls -la /etc/systemd/journald.conf.d/
+total 8
+drwxr-xr-x 1 root root  76  3 nov 20:20 .
+drwxr-xr-x 1 root root 644  6 dez 17:45 ..
+-rw-r--r-- 1 root root 637  3 nov 20:20 99-elite-cap.conf
+-rw-r--r-- 1 root root  27  3 nov 20:24 volatile-storage.conf
+
+--------------------------------------------------------------------------------
+5. DIFF COMPLETO SKEL vs HOME — labwc/autostart (SAÍDA LITERAL)
+--------------------------------------------------------------------------------
+--- /etc/skel/.config/labwc/autostart	2026-12-19 14:01:00.000000000 -0300
++++ /home/chris/.config/labwc/autostart	2026-12-19 14:31:40.837847861 -0300
+@@ -55,12 +55,6 @@
+         XAUTHORITY \
+         >/dev/null 2>&1 || true
+ fi
+-#     v167 — O XAUTHORITY NO MESMO GESTO (a diretriz da ponte de área de
+-#     transferência: o cliente X11/Xwayland que nasce de uma unit --user ou
+-#     do D-Bus herda o ambiente do userd — sem a variável exportada, cada
+-#     um chuta o ~/.Xauthority e o Xwayland do labwc recusa o que não
+-#     casa; o nome VIAJA quando o compositor o veste e a ferramenta
+-#     ignora o nome sem valor no ambiente — o no-op de sempre).
+ 
+ # ── 0b. F9 (1.0-128) — O PAR NVIDIA SÓ ONDE O DRIVER VIVE (a diretriz da
+ #      frente 9: AMD e Intel seguem 100% PUROS — os exports da ponte
+@@ -186,15 +180,7 @@
+ #     customize vestem no sddm — o dono nunca enfrenta um prompt de
+ #     cofre no meio da sessão. O eval veste as variáveis de controle no
+ #     ambiente da sessão (a mesma receita do Arch Wiki).
+-# v168 — O GUARD DO CHAVEIRO JÁ VIVO (a evidência do dump-v167-completo:
+-# o journal de todo boot carrega 'The Secret Service was already
+-# initialized' DUAS vezes + 'discover_other_daemon: 1' — o pam_gnome_keyring
+-# do sddm já nasce o daemon na sessão e o --start do frame 0 vestia um
+-# SEGUNDO que descobria o primeiro e morria ecoando; o guard do pgrep é a
+-# porta única: o PAM é o dono do nascimento, o autostart é o fallback dos
+-# rigs sem o módulo PAM — o cofre fica UM, o journal fica limpo)
+-if command -v gnome-keyring-daemon >/dev/null 2>&1 \
+-   && ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1; then
++if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+     eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
+ fi
+ 
+@@ -288,36 +274,24 @@
+ #      o plugin do blueman é exclusivo do X11 e a lista de plugins DEFAULT
+ #      carrega ele no labwc; o rig com o blueman-applet de era (ou o
+ #      manager sob demanda do W-S-b) paga o aviso em TODO arranque). A
+-#      casa desarma o plugin na FONTE e pela VIA OFICIAL: o plugin-list
+-#      do org.blueman.general ganha o '!GameControllerWakelock' — o
+-#      PersistentPluginManager do blueman carrega TODO plugin que NÃO
+-#      está negado (a ausência da lista = default ligado: o sed de era
+-#      que REMOVIA o nome não desarmava NADA — o dump-complementar-v166
+-#      fotografou o aviso 'Failed to start plugin GameControllerWakelock'
+-#      com o nome já fora da lista). O '!' nega o load e o changed veste
+-#      na sessão viva (o MESMO mecanismo do diálogo Plugins do applet).
+-#      Idempotente por natureza; sem o schema/bluez o no-op é honesto.
++#      casa desarma o plugin na FONTE: o plugin-list do
++#      org.blueman.general perde o GameControllerWakelock QUANDO ele
++#      mora na lista — idempotente por natureza (a lista sem o plugin é
++#      a lei; o gsettings do dono sem o schema/bluez segue no-op honesto).
+ #      A dose (elite-post-upgrade) veste o MESMO gesto nos homes vivos.
+ if command -v gsettings >/dev/null 2>&1 \
+    && gsettings list-schemas 2>/dev/null | grep -q '^org\.blueman\.general$'; then
+-    # o @as do gsettings (a anotação de tipo) sai da frente da lista
+     _bl="$(gsettings get org.blueman.general plugin-list 2>/dev/null || true)"
+-    _bl="${_bl#@as }"
+     case "$_bl" in
+-        *"'!GameControllerWakelock'"*) : ;;
+-        *)
+-            _bl_limpo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
+-                                                   -e "s/,[[:space:]]*'GameControllerWakelock'//" \
+-                                                   -e "s/'GameControllerWakelock'//" \
+-                                                   -e "s/,[[:space:]]*]/]/")"
+-            case "$_bl_limpo" in
+-                '[]') _bl_novo="['!GameControllerWakelock']" ;;
+-                *)    _bl_novo="${_bl_limpo%]}, '!GameControllerWakelock']" ;;
+-            esac
++        *GameControllerWakelock*)
++            _bl_novo="$(printf '%s' "$_bl" | sed -e "s/'GameControllerWakelock',[[:space:]]*//" \
++                                                  -e "s/,[[:space:]]*'GameControllerWakelock'//" \
++                                                  -e "s/'GameControllerWakelock'//")"
+             gsettings set org.blueman.general plugin-list "$_bl_novo" >/dev/null 2>&1 || true
+             ;;
++        *) : ;;
+     esac
+-    unset _bl _bl_limpo _bl_novo
++    unset _bl _bl_novo
+ fi
+ # END F33-BLOCO-10b
+
+--------------------------------------------------------------------------------
+6. DIFF COMPLETO SKEL vs HOME — labwc/environment (SAÍDA LITERAL)
+--------------------------------------------------------------------------------
+--- /etc/skel/.config/labwc/environment	2026-12-11 23:26:01.000000000 -0300
++++ /home/chris/.config/labwc/environment	2026-12-12 19:17:58.380688885 -0300
+@@ -1,4 +1,4 @@
+-# Archcraft ELITE · ambiente da sessão labwc (v2.4.0 → F31 v2.6.0 → v153)
++# Archcraft ELITE · ambiente da sessão labwc (v2.3.5)
+ # ─────────────────────────────────────────────────────────────────────────
+ # v2.3.5 — ÍCONES DE FLATPAK (relato do dono: "instalei o Sober e ficou
+ # sem ícone"): os .desktop e ícones de flatpaks de sistema vivem em
+@@ -6,122 +6,20 @@
+ # da sessão labwc (nem o perfil.d do flatpak roda fora de login-shell).
+ # Sem isso, o Launchpad e o fuzzel acham o app mas caem no ícone genérico.
+ #
+-# F31 (1.0-151) → v153 (F33) — O TIL LITERAL MORRE: a F31 vestiu o
+-# `~/.local/…` acreditando que o parser do labwc (session.c —
+-# buf_expand_tilde) expandiria o til para TODO app da sessão — a
+-# regra invulnerável da v153 NÃO DEPENDE de parser nenhum: NENHUM
+-# arquivo environment(5) carrega `~` (variáveis lidas diretamente
+-# pelo labwc recebem caminhos ABSOLUTOS já expandidos). O skel é
+-# MODELO: não conhece o $HOME de quem vai nascer — a linha BASE
+-# entrega os galpões de SISTEMA (absolutos de fábrica) e a export de
+-# USUÁRIO é MATERIALIZADA no primeiro login pelo bloco 11 do
+-# autostart (o sh expande o $HOME de quem logou e REESCREVE a linha
+-# deste arquivo com o caminho absoluto, na FRENTE: o app --user vence
+-# o --system) — o mesmo elite-post-upgrade materializa nos homes
+-# vivos. TODO app GTK da sessão (Launchpad incluso) enxerga os
+-# ícones de flatpak --user SEM til nenhum no papel.
+-XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak/exports/share
++XDG_DATA_DIRS=/home/chris/.local/share/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/flatpak/exports/share
+ XCURSOR_THEME=Bibata
+ XCURSOR_SIZE=24
+-GTK_CSD=0
+-GDK_BACKEND=wayland
+-QT_QPA_PLATFORM=wayland
+-QT_QPA_PLATFORMTHEME=qt6ct
+-QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+-MOZ_ENABLE_WAYLAND=1
+-ELECTRON_OZONE_PLATFORM_HINT=wayland
+-PROTON_ENABLE_WAYLAND=1
+-PROTON_USE_NTSYNC=1
+-SDL_VIDEODRIVER=wayland,x11
+
+--------------------------------------------------------------------------------
+7. CONTROLE, rc.xml, bars.log E elite-gamepad-trigger (SAÍDA LITERAL)
+--------------------------------------------------------------------------------
+$ grep -niE "gamepad|bigpicture|gamescope" ~/.config/labwc/rc.xml
+414:         o elite-bigpicture detecta o monitor (wlr-randr), veste o
+415:         gamescope aninhado com fallback nativo e devolve a sessão
+417:         gatilho do residente elite-gamepad-trigger). A tecla seguia
+420:      <action name="Execute" command="elite-bigpicture --source atalho" />
+1047:    <!-- v168 — O GAMESCOPE ANINHADO DO MODO CONSOLE nasce em TELA CHEIA
+1049:         moldura, zero taskbar; o fallback nativo é o gamepadui da
+1051:    <windowRule identifier="gamescope" skipTaskbar="yes"><action name="ToggleFullscreen" /></windowRule>
+
+$ grep -iE "controle|gamepad|bigpicture" ~/.cache/elite/bars.log | tail -n 20
+elite-daemon bluetooth: o agente org.bluez.Agent1 (NoInputNoOutput) REGISTRADO no AgentManager1 (o pareamento/confiança HID aceita sem diálogo — o controle conecta na porta de verdade; v164)
+elite-gamepad-trigger 1.0.168: o gatilho do Modo Console (gesto de 2s: Home ou Select+Start — evdev O_NONBLOCK SEM EVIOCGRAB, hotplug por inotify, zero busy-loop)
+elite-gamepad-trigger: controle no ar — /dev/input/event19 (o gesto de 2s está de pé)
+
+$ file -L /usr/local/bin/elite-gamepad-trigger
+/usr/local/bin/elite-gamepad-trigger: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 4.4.0, BuildID[sha1]=80acda6c00f8520593ed9a6ec4114661a4170413, stripped
+
+--------------------------------------------------------------------------------
+8. TESTE ISOLADO DO GAMESCOPE (RESUMO DA SAÍDA LITERAL)
+--------------------------------------------------------------------------------
+Comando: gamescope -W 1920 -H 1080 -w 1920 -h 1080 -r 60 -e -- steam -gamepadui -nochatui -nofriendsui -skipinitialbootstrap
+Resultado:
+- Subiu limpo na RX 7600 (RADV NAVI33 / Mesa 26.3.2), gamescope 3.17.0,
+  explicit sync, libei, Xwayland :1, PipeWire node ID: 64.
+- SteamRT3 + steamwebhelper carregaram em 1920x1080.
+- Avisos observados: "No CAP_SYS_NICE", assert_20261219155258_5.dmp (Discarded=1),
+  X failed request BadPixmap/BadMatch/BadDrawable/GLXBadPixmap,
+  GetVSyncParametersIfAvailable() failed (3x).
+- Comportamento visual relatado: "Switch to Desktop" não fechou o Big Picture
+  nem voltou direito ao desktop no labwc (motivo: flag -e espera session switch).
+- Decisão final do usuário: remover elite-bigpicture + elite-gamepad-trigger na v169.
+
+--------------------------------------------------------------------------------
+9. FALHAS ABERTAS NO GITHUB ACTIONS (PARA O AGENTE INSPECIAR)
+--------------------------------------------------------------------------------
+- Workflow "Canal testing" -> job "pacotes": falhou em 16, 17 e 19/12/2026.
+- Workflow "Test Suite" -> job "puzzle": falhou repetidamente entre 14 e 19/12/2026.
+================================================================================

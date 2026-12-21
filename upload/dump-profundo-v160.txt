@@ -1,0 +1,1943 @@
+==================================================================
+DUMP PROFUNDO & TESTES AUTOMATIZADOS — ARCHCRAFT ELITE 1.0-160
+Data: 2026-12-15T18:10:49-03:00
+==================================================================
+
+=== 1. IDENTIDADE, KERNEL, HARDWARE E STORAGE ===
+Linux archpc 7.3.8-1-cachyos-eac #1 SMP PREEMPT_DYNAMIC Wed, 09 Dec 2026 12:59:01 +0000 x86_64 GNU/Linux
+BOOT_IMAGE=/@/boot/vmlinuz-linux-cachyos-eac root=UUID=d238d2a1-d5e1-4f21-a78b-a1187cac29a5 rw rootflags=subvol=@ quiet splash loglevel=3 udev.log_level=3 vt.global_cursor_default=0 lsm=landlock,lockdown,yama,integrity,apparmor,bpf amdgpu.ppfeaturemask=0xffffffff zswap.enabled=0 transparent_hugepage=madvise mem_sleep_default=deep mitigations=off nowatchdog
+erro: o pacote "xclip" não foi encontrado
+elite-system 1.0-160
+labwc 0.20.3-2.1
+xorg-xwayland 24.1.15-1
+wl-clipboard 1:2.3.0-1.1
+wdisplays 1.3.0-1.1
+xarchiver 0.5.4.27-1.1
+thunar 4.20.11-1.1
+thunar-archive-plugin 0.6.0-1.1
+NAME          SIZE FSTYPE MOUNTPOINT ROTA SCHED
+zram0           8G swap   [SWAP]        0 
+nvme0n1     476,9G                      0 none
+├─nvme0n1p1   512M vfat   /boot/efi     0 none
+└─nvme0n1p2 476,4G btrfs  /var/log      0 none
+
+=== 2. AUDITORIA NATIVA (CRAFT-AUDIT & GRUB) ===
+GAMING=8
+kernel: 7.3.8-1-cachyos-eac (o kernel EAC da casa vivo — Fortnite/EAC pronto)
+ntsync: /dev/ntsync vivo, modo 0666 (a regra da casa — o Proton lê o device direto)
+max_map_count: 1048576 (o alvo 1048576 da casa — UE5/Proton/EAC sem ENOMEM)
+ulimit -n: soft 1048576 · hard 2097152 (o teto da casa 1048576:2097152 veste no login — a sessão corrente segue com o que nasceu)
+scx-lavd: o processo vivo no /proc (o escalonador latência-first da casa)
+vulkan: loader 64-bit ✓ · loader 32-bit ✓ · ICDs: radeon_icd
+Secure Boot: desligado (escolha do boot — o guiado veste: elite-tune --secureboot)
+Kernel Lockdown: integrity (o LSM ativo — módulo não assinado e kmem do root vedados; a sonda Super-I/O do coolercontrold morre no [integrity]: NÃO é Secure Boot)
+CLEAN
+--- craft-audit xml / actions / osd ---
+ACTIONS=0
+CLEAN
+--- bus.sock hello & windows ---
+3
+--- grub-theme ---
+elite-grub-theme: archcraft-elite — O VESTIDO (/boot/grub/themes/archcraft-elite/theme.txt)
+elite-grub-theme: starfield — solto (/boot/grub/themes/starfield/theme.txt)
+elite-grub-theme: check: GRUB_THEME → /boot/grub/themes/archcraft-elite/theme.txt (o alvo vive)
+elite-grub-theme: check: o stamp casa com o pacote (o /boot veste a última dose)
+elite-grub-theme: check: as fontes .pf2 12/16/24 vivem no chão do boot
+elite-grub-theme: check: SAÚDE (o tema do boot está inteiro)
+
+=== 3. TESTE VIVO DE CLIPBOARD (WAYLAND <-> XWAYLAND & PERSISTENCIA) ===
+Processos clipboard ativos: 6972 bash -c  TMP_DIR="$(mktemp -d /tmp/elite-test-v160.XXXXXX)" ORIG_WL="$(timeout 2 wl-paste -n 2>/dev/null || true)" ORIG_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || true)"  cleanup() {   if [ -n "$ORIG_WL" ]; then     printf "%s" "$ORIG_WL" | timeout 2 wl-copy 2>/dev/null || true   else     timeout 2 wl-copy --clear 2>/dev/null || true   fi   if [ -n "$ORIG_X11" ]; then     printf "%s" "$ORIG_X11" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   fi   rm -rf "$TMP_DIR" } trap cleanup EXIT  {   echo "=================================================================="   echo "DUMP PROFUNDO & TESTES AUTOMATIZADOS — ARCHCRAFT ELITE 1.0-160"   echo "Data: $(date -Is)"   echo "=================================================================="    echo -e "\n=== 1. IDENTIDADE, KERNEL, HARDWARE E STORAGE ==="   uname -a   cat /proc/cmdline   pacman -Q elite-system labwc xorg-xwayland wl-clipboard xclip wdisplays xarchiver thunar thunar-archive-plugin 2>&1 || true   lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,ROTA,SCHED 2>&1 || true   findmnt -no TARGET,FSTYPE,OPTIONS / /home 2>&1 || true    echo -e "\n=== 2. AUDITORIA NATIVA (CRAFT-AUDIT & GRUB) ==="   craft-audit gaming-eac / 2>&1 || true   echo "--- craft-audit xml / actions / osd ---"   craft-audit xml ~/.config/labwc/rc.xml 2>&1 || true   craft-audit xml ~/.config/labwc/menu.xml 2>&1 || true   craft-audit labwc-actions ~/.config/labwc/rc.xml 2>&1 || true   craft-audit binds-osd ~/.config/labwc/rc.xml 2>&1 || true   echo "--- bus.sock hello & windows ---"   craft-audit hello "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   craft-audit windows "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   echo "--- grub-theme ---"   sudo -n elite-grub-theme --list 2>&1 || true   sudo -n elite-grub-theme --check 2>&1 || true    echo -e "\n=== 3. TESTE VIVO DE CLIPBOARD (WAYLAND <-> XWAYLAND & PERSISTENCIA) ==="   echo "Processos clipboard ativos: $(pgrep -af "wl-paste|wl-copy|wl-clip|xclip" 2>/dev/null || echo NENHUM)"   echo "Variaveis sessao: WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-vazio} DISPLAY=${DISPLAY:-vazio} XDG_CURRENT_DESKTOP=${XDG_CURRENT_DESKTOP:-vazio}"   systemctl --user show-environment 2>&1 | grep -E "^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE)=" || true    # Teste A: Wayland -> X11   printf "ELITE_WL_TO_X11_%s" "$$" | timeout 2 wl-copy 2>/dev/null || true   sleep 0.35   RES_WL_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste A (wl-copy -> xclip): esperado=ELITE_WL_TO_X11_$$ | obtido=$RES_WL_X11"    # Teste B: X11 -> Wayland   printf "ELITE_X11_TO_WL_%s" "$$" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   sleep 0.35   RES_X11_WL="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste B (xclip -> wl-paste): esperado=ELITE_X11_TO_WL_$$ | obtido=$RES_X11_WL"    # Teste C: Persistencia apos processo emissor encerrar   sh -c "printf \"ELITE_PERSIST_%s\" \"$$\" | wl-copy" >/dev/null 2>&1   sleep 0.4   RES_PERSIST="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste C (persistencia pos-fechamento): esperado=ELITE_PERSIST_$$ | obtido=$RES_PERSIST"    echo -e "\n=== 4. TESTE VIVO DE EXTRACAO SEGURA (WRAPPER XARCHIVER.TAP) ==="   ls -la /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap /usr/local/bin/craft-compress 2>&1 || true   cat /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap 2>&1 || true   echo "--- uca.xml ativo ---"   cat ~/.config/Thunar/uca.xml 2>&1 || true   mkdir -p "$TMP_DIR/src/pasta_travada"   echo "teste" > "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 000 "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 600 "$TMP_DIR/src/pasta_travada"   (cd "$TMP_DIR/src" && 7z a -tzip "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1 || zip -rq "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1) || true   chmod -R 700 "$TMP_DIR/src"   mkdir -p "$TMP_DIR/dest"   /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap extract-here "$TMP_DIR/teste0600.zip" >/dev/null 2>&1 || true   ls -ld "$TMP_DIR/teste0600" "$TMP_DIR/pasta_travada" 2>&1 || true    echo -e "\n=== 5. FOCO DE JANELA, ATALHOS TTY/TILING E DIFF RC.XML ==="   echo "--- Diff /etc/skel vs ~/.config/labwc/rc.xml ---"   diff -u /etc/skel/.config/labwc/rc.xml ~/.config/labwc/rc.xml 2>&1 || true   echo "--- Secoes <focus>, <windowSwitcher>, <windowRules> e keybinds F/W/Tab ativos ---"   awk "/<focus>/,/<\/focus>/; /<windowSwitcher/,/<\/windowSwitcher>/; /<windowRules>/,/<\/windowRules>/" ~/.config/labwc/rc.xml 2>&1 || true   grep -nE "keybind key=\"(C-A-F|A-Tab|W-)" ~/.config/labwc/rc.xml 2>&1 || true    echo -e "\n=== 6. MONITOR, DISPLAYS.CONF, WORKSPACES (DESK) E LOGS DA SESSAO ==="   wlr-randr 2>&1 || true   cat ~/.config/elite/displays.conf 2>&1 || true   cat /usr/local/bin/craft-display 2>&1 || true   ls -la /run/user/$(id -u)/elite/ 2>&1 || true   echo "desk atual: $(cat /run/user/$(id -u)/elite/desk 2>/dev/null || echo N/A)"   echo "--- bars.log (ultimas 100 linhas) ---"   tail -n 100 ~/.cache/elite/bars.log 2>&1 || true    echo -e "\n=== 7. SERVICOS, BOOT, AUDIO, REDE E JOURNAL WARNINGS ==="   systemd-analyze 2>&1 || true   systemctl --failed --no-pager 2>&1 || true   systemctl --user --failed --no-pager 2>&1 || true   wpctl status 2>&1 | head -n 35 || true   ip -br a 2>&1 || true   journalctl -b -p warning --no-pager 2>&1 || true   sudo -n snapper list 2>&1 || true } > ~/Downloads/dump-profundo-v160.txt && ls -lh ~/Downloads/dump-profundo-v160.txt 
+7057 bash -c  TMP_DIR="$(mktemp -d /tmp/elite-test-v160.XXXXXX)" ORIG_WL="$(timeout 2 wl-paste -n 2>/dev/null || true)" ORIG_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || true)"  cleanup() {   if [ -n "$ORIG_WL" ]; then     printf "%s" "$ORIG_WL" | timeout 2 wl-copy 2>/dev/null || true   else     timeout 2 wl-copy --clear 2>/dev/null || true   fi   if [ -n "$ORIG_X11" ]; then     printf "%s" "$ORIG_X11" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   fi   rm -rf "$TMP_DIR" } trap cleanup EXIT  {   echo "=================================================================="   echo "DUMP PROFUNDO & TESTES AUTOMATIZADOS — ARCHCRAFT ELITE 1.0-160"   echo "Data: $(date -Is)"   echo "=================================================================="    echo -e "\n=== 1. IDENTIDADE, KERNEL, HARDWARE E STORAGE ==="   uname -a   cat /proc/cmdline   pacman -Q elite-system labwc xorg-xwayland wl-clipboard xclip wdisplays xarchiver thunar thunar-archive-plugin 2>&1 || true   lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT,ROTA,SCHED 2>&1 || true   findmnt -no TARGET,FSTYPE,OPTIONS / /home 2>&1 || true    echo -e "\n=== 2. AUDITORIA NATIVA (CRAFT-AUDIT & GRUB) ==="   craft-audit gaming-eac / 2>&1 || true   echo "--- craft-audit xml / actions / osd ---"   craft-audit xml ~/.config/labwc/rc.xml 2>&1 || true   craft-audit xml ~/.config/labwc/menu.xml 2>&1 || true   craft-audit labwc-actions ~/.config/labwc/rc.xml 2>&1 || true   craft-audit binds-osd ~/.config/labwc/rc.xml 2>&1 || true   echo "--- bus.sock hello & windows ---"   craft-audit hello "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   craft-audit windows "/run/user/$(id -u)/elite/bus.sock" 2>&1 || true   echo "--- grub-theme ---"   sudo -n elite-grub-theme --list 2>&1 || true   sudo -n elite-grub-theme --check 2>&1 || true    echo -e "\n=== 3. TESTE VIVO DE CLIPBOARD (WAYLAND <-> XWAYLAND & PERSISTENCIA) ==="   echo "Processos clipboard ativos: $(pgrep -af "wl-paste|wl-copy|wl-clip|xclip" 2>/dev/null || echo NENHUM)"   echo "Variaveis sessao: WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-vazio} DISPLAY=${DISPLAY:-vazio} XDG_CURRENT_DESKTOP=${XDG_CURRENT_DESKTOP:-vazio}"   systemctl --user show-environment 2>&1 | grep -E "^(WAYLAND_DISPLAY|DISPLAY|XDG_CURRENT_DESKTOP|XDG_SESSION_TYPE)=" || true    # Teste A: Wayland -> X11   printf "ELITE_WL_TO_X11_%s" "$$" | timeout 2 wl-copy 2>/dev/null || true   sleep 0.35   RES_WL_X11="$(DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -o -selection clipboard 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste A (wl-copy -> xclip): esperado=ELITE_WL_TO_X11_$$ | obtido=$RES_WL_X11"    # Teste B: X11 -> Wayland   printf "ELITE_X11_TO_WL_%s" "$$" | DISPLAY="${DISPLAY:-:0}" timeout 2 xclip -selection clipboard 2>/dev/null || true   sleep 0.35   RES_X11_WL="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste B (xclip -> wl-paste): esperado=ELITE_X11_TO_WL_$$ | obtido=$RES_X11_WL"    # Teste C: Persistencia apos processo emissor encerrar   sh -c "printf \"ELITE_PERSIST_%s\" \"$$\" | wl-copy" >/dev/null 2>&1   sleep 0.4   RES_PERSIST="$(timeout 2 wl-paste -n 2>/dev/null || echo "FALHA_OU_TIMEOUT")"   echo "Teste C (persistencia pos-fechamento): esperado=ELITE_PERSIST_$$ | obtido=$RES_PERSIST"    echo -e "\n=== 4. TESTE VIVO DE EXTRACAO SEGURA (WRAPPER XARCHIVER.TAP) ==="   ls -la /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap /usr/local/bin/craft-compress 2>&1 || true   cat /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap 2>&1 || true   echo "--- uca.xml ativo ---"   cat ~/.config/Thunar/uca.xml 2>&1 || true   mkdir -p "$TMP_DIR/src/pasta_travada"   echo "teste" > "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 000 "$TMP_DIR/src/pasta_travada/arquivo.txt"   chmod 600 "$TMP_DIR/src/pasta_travada"   (cd "$TMP_DIR/src" && 7z a -tzip "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1 || zip -rq "$TMP_DIR/teste0600.zip" pasta_travada >/dev/null 2>&1) || true   chmod -R 700 "$TMP_DIR/src"   mkdir -p "$TMP_DIR/dest"   /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap extract-here "$TMP_DIR/teste0600.zip" >/dev/null 2>&1 || true   ls -ld "$TMP_DIR/teste0600" "$TMP_DIR/pasta_travada" 2>&1 || true    echo -e "\n=== 5. FOCO DE JANELA, ATALHOS TTY/TILING E DIFF RC.XML ==="   echo "--- Diff /etc/skel vs ~/.config/labwc/rc.xml ---"   diff -u /etc/skel/.config/labwc/rc.xml ~/.config/labwc/rc.xml 2>&1 || true   echo "--- Secoes <focus>, <windowSwitcher>, <windowRules> e keybinds F/W/Tab ativos ---"   awk "/<focus>/,/<\/focus>/; /<windowSwitcher/,/<\/windowSwitcher>/; /<windowRules>/,/<\/windowRules>/" ~/.config/labwc/rc.xml 2>&1 || true   grep -nE "keybind key=\"(C-A-F|A-Tab|W-)" ~/.config/labwc/rc.xml 2>&1 || true    echo -e "\n=== 6. MONITOR, DISPLAYS.CONF, WORKSPACES (DESK) E LOGS DA SESSAO ==="   wlr-randr 2>&1 || true   cat ~/.config/elite/displays.conf 2>&1 || true   cat /usr/local/bin/craft-display 2>&1 || true   ls -la /run/user/$(id -u)/elite/ 2>&1 || true   echo "desk atual: $(cat /run/user/$(id -u)/elite/desk 2>/dev/null || echo N/A)"   echo "--- bars.log (ultimas 100 linhas) ---"   tail -n 100 ~/.cache/elite/bars.log 2>&1 || true    echo -e "\n=== 7. SERVICOS, BOOT, AUDIO, REDE E JOURNAL WARNINGS ==="   systemd-analyze 2>&1 || true   systemctl --failed --no-pager 2>&1 || true   systemctl --user --failed --no-pager 2>&1 || true   wpctl status 2>&1 | head -n 35 || true   ip -br a 2>&1 || true   journalctl -b -p warning --no-pager 2>&1 || true   sudo -n snapper list 2>&1 || true } > ~/Downloads/dump-profundo-v160.txt && ls -lh ~/Downloads/dump-profundo-v160.txt 
+Variaveis sessao: WAYLAND_DISPLAY=wayland-0 DISPLAY=:0 XDG_CURRENT_DESKTOP=labwc:wlroots
+DISPLAY=:0
+WAYLAND_DISPLAY=wayland-0
+XDG_CURRENT_DESKTOP=labwc:wlroots
+XDG_SESSION_TYPE=wayland
+Teste A (wl-copy -> xclip): esperado=ELITE_WL_TO_X11_6972 | obtido=FALHA_OU_TIMEOUT
+Teste B (xclip -> wl-paste): esperado=ELITE_X11_TO_WL_6972 | obtido=ELITE_WL_TO_X11_6972
+Teste C (persistencia pos-fechamento): esperado=ELITE_PERSIST_6972 | obtido=ELITE_PERSIST_6972
+
+=== 4. TESTE VIVO DE EXTRACAO SEGURA (WRAPPER XARCHIVER.TAP) ===
+-rwxr-xr-x 1 root root 5300 14 dez 22:26 /usr/local/bin/craft-compress
+-rwxr-xr-x 1 root root 6751 14 dez 22:26 /usr/local/lib/xfce4/thunar-archive-plugin/xarchiver.tap
+#!/bin/sh
+# ═══════════════════════════════════════════════════════════════════════════
+# xarchiver.tap — O WRAPPER DA ELITE (v160 · a porta de TODA extração)
+# ───────────────────────────────────────────────────────────────────────────
+# A LEI DO 0600/0000 (a evidência do rig): o .zip criado FORA da casa
+# (Windows/outra distro/servidor) carrega os bits de permissão DE QUEM
+# empacotou — e o xarchiver, ao extrair, PRESERVA os bits do archive.
+# Um diretório extraído com 0600 e arquivos internos com 0000 nascem
+# CEGOS: o Thunar desenha o ícone X vermelho, o duplo-clique nega, o
+# dono acha que o arquivo VEIO CORROMPIDO — era permissão, nunca
+# conteúdo.
+#
+# A CURA É NA PORTA (o único lugar por onde TODA extração do
+# thunar-archive-plugin passa): o plugin procura o tap aqui em
+# /usr/local/lib ANTES do /usr/lib do pacote (a precedência de sempre
+# da casa — o mesmo endereço que o .desktop override usa). ESTE
+# wrapper delega ao tap REAL do xarchiver com os mesmos argumentos,
+# colhe o rc DELE, e só então NORMALIZA a vista do dono:
+#   · argumento que é DIRETÓRIO depois da chamada (o destino da
+#     extração): os DIRETÓRIOS da árvore vestem u+rwx (cada um
+#     destravado ANTES da descida — o find em pré-ordem; o chmod -R
+#     puro esbarrava no pai 0600 sem x e negava os filhos) e os
+#     ARQUIVOS vestem u+rw — o dono lê e atravessa TUDO que ele
+#     mesmo extraiu (nunca vira executável o que veio de fora);
+#   · argumento que é ARQUIVO ilegível/sem escrita (o extraído único):
+#     chmod u+rw.
+# O rc devolvido é SEMPRE o do tap REAL — o wrapper nunca inventa
+# veredito; e a normalização NUNCA tira bit nenhum (u+rwx/u+rw só
+# SOMAM os bits do dono — group/other intocados: o 0777 do dono segue
+# 0777, o 0600 hostil vira legível).
+#
+# O SEAM DO RIG (o mesmo idiom do elite-post-upgrade): o ELITE_SYSROOT
+# desloca o chão do tap REAL — a porteira planta um tap de mentira no
+# galpão e pericia ESTE wrapper sem tocar no / do runner; no desktop do
+# dono a variável nem existe e o caminho é o do pacote.
+#
+# O papel da família: ~/.cache/elite/compress.log (o nome herdado da
+# era craft-compress, E35→E72 — o craft-extract e o craft-compress
+# novo escrevem no mesmo).
+# ═══════════════════════════════════════════════════════════════════════════
+
+TAP_REAL="${ELITE_SYSROOT:-}/usr/lib/xfce4/thunar-archive-plugin/xarchiver.tap"
+
+# o tap REAL ausente é porta honesta: nada de extração fantasma
+if [ ! -x "$TAP_REAL" ]; then
+    printf '%s\n' "xarchiver.tap [elite]: o tap real '$TAP_REAL' não existe (pacote xarchiver/thunar-archive-plugin ausente?)" >&2
+    exit 1
+fi
+
+# ── o papel da família (append-only com teto — a lei E36) ──────────────────
+LOG_DIR="${HOME:-/root}/.cache/elite"
+LOG="$LOG_DIR/compress.log"
+tap_log() {
+    mkdir -p "$LOG_DIR" 2>/dev/null || true
+    if [ -f "$LOG" ] && [ "$(wc -c <"$LOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
+        tail -c 131072 "$LOG" > "$LOG.tmp" 2>/dev/null && mv -f "$LOG.tmp" "$LOG" || true
+    fi
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG" 2>/dev/null || true
+}
+
+# ── a delegação: o tap REAL com os MESMOS argumentos, o rc DELE ────────────
+"$TAP_REAL" "$@"
+_rc=$?
+
+# ── a normalização (a cura do ícone X): SÓ SOMA os bits do dono ────────────
+# A LIÇÃO DA PORTEIRA (provado em carne na fase 63): o chmod -R de era
+# esbarrava no diretório 0600 — o GNU chmod aplica o modo do pai DEPOIS
+# de tentar ler os filhos, e sem o bit x a descida é negada (os
+# arquivos de dentro seguem 0000 e o ícone X sobrevive à "cura"). A
+# receita honesta é o find em DUAS passadas: os DIRETÓRIOS primeiro
+# (cada um destravado ANTES da descida — o -exec por entrada corre em
+# pré-ordem) e os ARQUIVOS depois (a árvore inteira já travessável).
+# Sem find no chão, o chmod -R u+rwX veste de rede (o ambiente são).
+# O papel só fala quando o HOSTIL foi nomeado — e o hostil é O MODO,
+# NÃO O ACESSO (a lição da CI da v160): o [ ! -r ] de nascimento media
+# o hostil pelos OLHOS de quem corre — e o container da suíte corre
+# como ROOT, que LÊ e ATRAVESSA o 0600/0000 sem sentir o cadeado (o
+# DAC override do root passa por toda permissão): a cura vestia, o
+# papel ficava MUDO, o contrato da fase 63 caía. A perícia honesta lê
+# os BITS do dono — os MESMOS bits que a cura soma: diretório sem
+# u+rx (find ! -perm -500), arquivo sem u+rw (find ! -perm -600) — o
+# modo é o FATO, os olhos do root nunca mais são o juiz.
+_fix=0
+for _a in "$@"; do
+    if [ -d "$_a" ]; then
+        if command -v find >/dev/null 2>&1; then
+            _n="$(find "$_a" \( -type d ! -perm -500 \) -o \( -type f ! -perm -600 \) 2>/dev/null | wc -l)"
+            [ "${_n:-0}" -gt 0 ] && _fix=$((_fix + 1))
+            find "$_a" -type d -exec chmod u+rwx {} \; 2>/dev/null || true
+            find "$_a" -type f -exec chmod u+rw {} \; 2>/dev/null || true
+        else
+            # sem find no chão o acesso é o único juiz possível (o
+            # ambiente são — o root destes chãos é exceção nomeada)
+            if [ ! -r "$_a" ] || [ ! -x "$_a" ]; then
+                _fix=$((_fix + 1))
+            fi
+            chmod -R u+rwX "$_a" 2>/dev/null || true
+        fi
+    elif [ -f "$_a" ]; then
+        # o extraído único: o MODO julga (o bit é o fato — o acesso mente
+        # sob root); são intocado, hostil vestido E nomeado no papel
+        if command -v find >/dev/null 2>&1; then
+            if [ -n "$(find "$_a" -type f ! -perm -600 2>/dev/null)" ]; then
+                _fix=$((_fix + 1))
+                chmod u+rw "$_a" 2>/dev/null || true
+            fi
+        elif [ ! -r "$_a" ] || [ ! -w "$_a" ]; then
+            _fix=$((_fix + 1))
+            chmod u+rw "$_a" 2>/dev/null || true
+        fi
+    fi
+done
+unset _a _n
+
+# o papel nomeia a cura quando o hostil foi vestido (o silêncio da
+# extração sã é saúde — o rc do tap real segue intocado abaixo)
+if [ "$_fix" -gt 0 ]; then
+    tap_log "tap elite: extração CEGA normalizada ($_fix destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do tap real: $_rc)"
+fi
+unset _fix LOG_DIR LOG
+
+exit "$_rc"
+--- uca.xml ativo ---
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  uca.xml — ações customizadas do Thunar (User Configurable Actions)
+
+  LEI DESTE ARQUIVO (E40 — a descoberta do print do dono, 03/nov): o Thunar
+  NÃO faz merge entre o uca.xml do usuário e o de FÁBRICA
+  (/etc/xdg/Thunar/uca.xml) — o xfce_resource_lookup('Thunar/uca.xml')
+  devolve o PRIMEIRO que existe (usuário > sistema). Quem define este
+  arquivo no skel define TODAS as ações do usuário: o de fábrica deixa de
+  existir. Foi exatamente assim que a Elite PERDEU o "Abrir terminal
+  aqui" (que só existia no de fábrica) quando o E35 entregou o
+  "Comprimir…" — e o de fábrica seria morto na Elite de qualquer jeito,
+  porque o comando dele é `exo-open …` e o exo NÃO está na ISO
+  (thunar 4.18+ não depende dele). Toda ação que a Elite quer no menu
+  nasce AQUI. Prova: thunar-uca-model.c:278-285 (4.20.10) + print do dono.
+
+  AÇÕES DA CASA (na ordem do menu):
+    1. "Abrir terminal aqui" (E40) — foot com working-directory %f, na
+       pasta de fundo ou na pasta clicada. O %f chega shell-quoted pelo
+       Thunar (xfce_g_string_append_quoted) — caminho com espaço não quebra.
+    2. "Comprimir…" (E35, pedido do dono, 02/nov: "estava tentando
+       compactar todos esses arquivos em um só e não consegui") —
+       seleciona TUDO (%F = a seleção inteira como argumentos separados)
+       → UM diálogo (nome + formato) → UM arquivo ao lado → notificação.
+
+  O motor do Comprimir é o craft-compress (usr/local/bin) — o 7zip que JÁ
+  está na ISO fala zip e 7z, o tar fala tar.xz. O "Criar pacote…" do
+  thunar-archive-plugin/xarchiver segue no menu (plugin thunarx — INDEPENDE
+  deste arquivo) para quem quiser o gerenciador; ESTES são os caminhos que
+  qualquer usuário espera.
+
+  Este arquivo mora no skel: todo usuário novo da Elite nasce com os
+  verbos. Edits do usuário pelo próprio Thunar caem em
+  ~/.config/Thunar/uca.xml — este aqui continua sendo a base de fábrica.
+-->
+<actions>
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Abrir terminal aqui</name>
+    <submenu></submenu>
+    <unique-id>elite-open-terminal-1</unique-id>
+    <command>foot --working-directory %f</command>
+    <description>Abre o terminal (foot) na pasta atual ou na pasta clicada</description>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+  <action>
+    <icon>package-x-generic</icon>
+    <name>Extrair aqui</name>
+    <submenu></submenu>
+    <unique-id>elite-craft-extract-1</unique-id>
+    <command>/usr/local/bin/craft-extract %F</command>
+    <description>Extrair o arquivo compactado nesta pasta (zip, 7z, tar, tar.gz, tar.xz, tar.bz2, gz, xz, bz2)</description>
+    <patterns>*.7z;*.zip;*.tar;*.tar.gz;*.tgz;*.tar.xz;*.txz;*.tar.bz2;*.tbz2;*.gz;*.xz;*.bz2</patterns>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <text-files/>
+    <video-files/>
+  </action>
+  <action>
+    <icon>package-x-generic</icon>
+    <name>Comprimir…</name>
+    <submenu></submenu>
+    <unique-id>elite-craft-compress-2</unique-id>
+    <command>/usr/local/bin/craft-compress %F</command>
+    <description>Comprimir a seleção em um .zip ao lado (nome da primeira seleção; sem diálogo — o xarchiver mostra o progresso)</description>
+    <patterns>*</patterns>
+    <directories/>
+    <other-files/>
+  </action>
+  <action>
+    <icon>emblem-readonly</icon>
+    <name>Corrigir permissões</name>
+    <submenu></submenu>
+    <unique-id>elite-corrigir-permissoes-1</unique-id>
+    <command>chmod -R u+rwX %F &amp;&amp; notify-send "Permissões" "Permissões de leitura e acesso corrigidas"</command>
+    <description>Corrigir permissões de leitura e acesso da seleção (o dono lê e atravessa — a cura do ícone X)</description>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+</actions>
+ls: não foi possível acessar '/tmp/elite-test-v160.S4hYJf/teste0600': Arquivo ou diretório inexistente
+ls: não foi possível acessar '/tmp/elite-test-v160.S4hYJf/pasta_travada': Arquivo ou diretório inexistente
+
+=== 5. FOCO DE JANELA, ATALHOS TTY/TILING E DIFF RC.XML ===
+--- Diff /etc/skel vs ~/.config/labwc/rc.xml ---
+--- Secoes <focus>, <windowSwitcher>, <windowRules> e keybinds F/W/Tab ativos ---
+  <windowSwitcher preview="yes" outlines="yes" unshade="yes">
+    <osd show="yes" style="classic" output="all" thumbnailLabelFormat="%T" />
+    <fields>
+      <field content="icon" width="5%" />
+      <field content="desktop_entry_name" width="30%" />
+      <field content="title" width="65%" />
+    </fields>
+  </windowSwitcher>
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+  <windowRules>
+    <!-- As regras da casa: as ações de primeiro mapa (abaixo) e os
+         clientes X11/Proton (eles não negociam xdg-decoration). App que
+         precise de regra própria: escreva DEPOIS destas (last-match-wins
+         — o man: "later config entries have higher priority") e tire o
+         marcador do cabeçalho: o arquivo vira personalizado e a casa
+         nunca mais o renova. -->
+    <!-- E70/E123 — A ÁREA SE ORGANIZA NO LANÇAMENTO: o navegador e o Code
+         nascem maximizados por AÇÃO no primeiro mapa (o man lista as
+         propriedades da windowRule e maximized não está nelas · maximized
+         é CRITÉRIO; quem maximiza é a ação, que roda no único evento da
+         windowRule, ON_FIRST_MAP). Dois identifiers exatos: glob não tem
+         alternância. E199 F1: o identifier da coroa é o firefox de sempre. -->
+    <windowRule identifier="firefox" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <windowRule identifier="Code" ignoreFocusRequest="yes"><action name="Maximize" /></windowRule>
+    <!-- F14 (1.0-133) → F29 (1.0-149) — OS UTILITÁRIOS RÁPIDOS NASCEM NO
+         CENTRO: as ferramentas de uma vaga (o mixer pwvucontrol do botão
+         de áudio, o blueman-manager do W-S-b, o GParted do craft-root-gui,
+         o agente polkit e o craft-pick do card de menu) são janelas de UMA
+         decisão — nascer coladas no canto superior esquerdo (0,0) é
+         barulho visual que o dono caça na tela. A centralização agora é
+         do COMPOSITOR, de FÁBRICA: <placement><policy>center</policy>
+         (labwc-config(5) §PLACEMENT) veste TODO toplevel novo no centro
+         do output útil — SEM identifier por app, SEM ação de primeiro
+         mapa, SEM a exceção que a regra de era sempre foi. A saga das
+         8 regras (F14 "Center" → F27 "MoveToCenter" → F28 "MoveTo
+         x=center") morre AQUI: nenhuma das três formas centralizou
+         NADA (a primeira era ação inexistente, a segunda idem, a
+         terceira parseava "center" como 0,0 e MOVIA a janela para o
+         canto — o dump da 1.0-148 é a prova). Quem precisa de posição
+         própria escreve a regra DEPOIS destas (last-match-wins) com o
+         MoveTo de INTEIROS EM PIXELS (a única gramática do labwc-
+         actions(5)): <action name="MoveTo" x="520" y="320" />. -->
+    <!-- F29 (1.0-149) — T2 · O FOCO QUE NÃO PUXA A MESA: os navegadores
+         (Firefox o coroa, Code o par) nascem maximizados por AÇÃO no
+         primeiro mapa E com ignoreFocusRequest="yes" — a propriedade
+         documentada do labwc-config(5) §WINDOW RULES que faz a janela
+         em SEGUNDO PLANO (download terminando, aba restaurando, o
+         foco de inicialização do próprio Electron) NUNCA roubar o
+         foco da mesa onde o dono trabalha: o pedido de foco de fundo
+         é IGNORADO pelo compositor. O clique EXPLÍCITO na dock/barra
+         segue focando e trocando a mesa na hora (o caminho do dono);
+         o ignoreFocusRequest só cala o PUXÃO automático — a janela
+         que o dono não pediu não muda a mesa dele. -->
+    <!-- 1.0-104 — OS CLIENTES XWAYLAND/PROTON DA CASA (labwc 0.20.3,
+         labwc-config(5) §WINDOW RULES: identifier = WM_CLASS do XWayland —
+         o "steam_app_<id>" do Steam através do Proton e o "<jogo>.exe" do
+         Wine/Hydra). O contrato do jogo:
+           · <action name="ToggleFullscreen" /> — v2.1 (F35 · 1.0-155):
+             O JOGO NASCE EM TELA CHEIA pelo ToggleFullscreen DO
+             COMPOSITOR no primeiro mapa (a ação da windowRule roda
+             ON_FIRST_MAP — a mesma porta do W-f/F11 de sempre). O
+             serverDecoration="yes" de 1.0-104 SAIU: a moldura declarada
+             ao cliente X11 que pede a tela inteira (1920x1080 ancorada
+             em (0,0)) DESLOCAVA a janela — a barra de título comia a
+             faixa de cima do jogo e a âncora (0,0) do cliente já não
+             batia com a do servidor (o relato do laboratório: o jogo
+             "nascia torto" no XWayland). Em tela cheia a moldura é
+             nula — nada a declarar;
+           · ignoreConfigureRequest="yes" — o jogo X11 NÃO se posiciona e
+             não se dimensiona sozinho (o man: "prevents a X11 window to
+             position and size itself"): o LOOP DE PISCADA dos jogos
+             MonoGame/SDL ao maximizar morre na raiz — o jogo pedia o
+             tamanho da tela, o labwc maximizava, o jogo via o tamanho
+             diferente do pedido e pedia DE NOVO (ConfigureRequest em
+             círculo); o ToggleFullscreen REAL é do COMPOSITOR (W-f e
+             F11 — as duas portas canônicas de sempre, a ação labwc —
+             nunca a auto-maximização do cliente; os aliases A-F11 e
+             A-Return de era saíram na F16.2). O xorg-xwininfo viaja na
+             dose — o craft-dump diagnostica a geometria REAL da janela
+             XWayland (a âncora, o tamanho e o estado) na perícia. -->
+    <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <windowRule identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+    <!-- F33 (1.0-153) — A MOLDURA OBRIGATÓRIA DOS VISUALIZADORES DE IMAGEM:
+         o print do dono fotografou o imv (o visualizador padrão da
+         casa) nascendo SEM titlebar, SEM borda e SEM botões de janela —
+         o imv/swayimg desenham a janela NUA e NÃO pedem decoração ao
+         compositor (o cliente Wayland que não negocia xdg-decoration
+         fica sem moldura NENHUMA no labwc). A regra declara
+         serverDecoration="yes" para os app-ids da família (glob(7):
+         identifier = app_id do Wayland — o "imv" do visualizador de
+         sempre e o "swayimg" do irmão de [extra]): a moldura da casa
+         nasce JUNTO no primeiro mapa, com os botões e a barra de
+         título de TODO toplevel da mesa (o mesmo remédio de 1.0-104
+         para os clientes X11/Proton — aqui o cliente é Wayland nativo
+         e a windowRule é o único caminho). -->
+    <windowRule identifier="imv*" serverDecoration="yes" />
+    <windowRule identifier="swayimg*" serverDecoration="yes" />
+    <!-- Exemplo para o dono (COMENTADO — descomente para ativar; a sintaxe
+         é glob(7): identifier exato, sem '^', sem '|'): <windowRule
+         identifier="org.pulseaudio.pavucontrol"><action
+         name="ToggleAlwaysOnTop" /></windowRule> -->
+    <!-- Outro exemplo: <windowRule identifier="foot" skipTaskbar="yes" /> -->
+    <!-- E191 T4 → E195 T2 — A WINDOWRULE DO NMTUI DE ERA MORREU COM ELE
+         (a porta da rede é o elite-abre-rede de sempre — o iwgtk
+         veste a própria janela; o iwctl no foot de queda honesta
+         ganha o app-id foot de sempre, a janela da casa) -->
+  </windowRules>
+361:    <keybind key="W-Tab">
+368:    <keybind key="W-Return">
+383:    <keybind key="W-a">
+402:    <keybind key="W-S-d">
+414:    <keybind key="W-w">
+424:    <keybind key="W-e">
+440:    <keybind key="W-f">
+450:    <keybind key="W-n">
+457:    <keybind key="W-S-b">
+464:    <keybind key="W-s">
+481:    <keybind key="W-S-h">
+516:    <keybind key="W-p">
+519:    <keybind key="W-S-p">
+538:    <keybind key="W-bracketleft">
+542:    <keybind key="W-bracketright">
+558:    <keybind key="W-S-m">
+561:    <keybind key="W-S-space">
+566:    <keybind key="A-Tab">
+578:    <keybind key="W-q">
+583:    <keybind key="W-i">
+591:    <keybind key="W-Up">
+594:    <keybind key="W-m">
+597:    <keybind key="W-S-f">
+613:    <keybind key="W-Left">
+626:    <keybind key="W-Right">
+639:    <keybind key="W-Down">
+649:    <keybind key="W-S-Left">
+653:    <keybind key="W-S-Right">
+657:    <keybind key="W-S-Up">
+661:    <keybind key="W-S-Down">
+673:    <keybind key="W-1">
+677:    <keybind key="W-2">
+681:    <keybind key="W-3">
+685:    <keybind key="W-4">
+689:    <keybind key="W-S-1">
+693:    <keybind key="W-S-2">
+697:    <keybind key="W-S-3">
+701:    <keybind key="W-S-4">
+710:    <keybind key="W-space">
+723:    <keybind key="W-l">
+726:    <keybind key="W-Escape">
+731:    <keybind key="W-S-r">
+734:    <keybind key="W-S-e">
+
+=== 6. MONITOR, DISPLAYS.CONF, WORKSPACES (DESK) E LOGS DA SESSAO ===
+DP-1 "AOC 24G42HE 204Q3XA005892 (DP-1)"
+  Make: AOC
+  Model: 24G42HE
+  Serial: 204Q3XA005892
+  Physical size: 530x300 mm
+  Enabled: yes
+  Modes:
+    1920x1080 px, 60.000000 Hz (preferred)
+    1920x1080 px, 200.000000 Hz
+    1920x1080 px, 144.003006 Hz (current)
+    1920x1080 px, 120.000000 Hz
+    1920x1080 px, 119.879997 Hz
+    1920x1080 px, 120.002998 Hz
+    1920x1080 px, 60.000000 Hz
+    1920x1080 px, 59.939999 Hz
+    1920x1080 px, 50.000000 Hz
+    1280x1024 px, 75.025002 Hz
+    1280x1024 px, 60.020000 Hz
+    1280x720 px, 60.000000 Hz
+    1280x720 px, 59.939999 Hz
+    1280x720 px, 50.000000 Hz
+    1024x768 px, 119.926003 Hz
+    1024x768 px, 99.990997 Hz
+    1024x768 px, 75.028999 Hz
+    1024x768 px, 70.069000 Hz
+    1024x768 px, 60.004002 Hz
+    832x624 px, 74.551003 Hz
+    800x600 px, 119.932999 Hz
+    800x600 px, 99.862000 Hz
+    800x600 px, 75.000000 Hz
+    800x600 px, 72.188004 Hz
+    800x600 px, 60.317001 Hz
+    800x600 px, 56.250000 Hz
+    720x576 px, 50.000000 Hz
+    720x576 px, 50.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 60.000000 Hz
+    720x480 px, 59.939999 Hz
+    720x480 px, 59.939999 Hz
+    640x480 px, 119.803001 Hz
+    640x480 px, 99.824997 Hz
+    640x480 px, 75.000000 Hz
+    640x480 px, 72.808998 Hz
+    640x480 px, 66.667000 Hz
+    640x480 px, 60.000000 Hz
+    640x480 px, 59.939999 Hz
+    640x480 px, 59.939999 Hz
+    720x400 px, 70.082001 Hz
+  Position: 0,0
+  Transform: normal
+  Scale: 1.000000
+  Adaptive Sync: disabled
+# Archcraft ELITE · displays.conf — o arrangement salvo (craft-display E89)
+# Regrado por craft-display em 2026-12-15 18:05:43
+DP-1|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled
+#!/bin/sh
+# ═════════════════════════════════════════════════════════════════════════
+# Archcraft ELITE · craft-display (E89 — A TELA QUE LEMBRA)
+# ═════════════════════════════════════════════════════════════════════════
+# O RELATO DO DONO (07/nov): "o sistema não tem uma persistência, por
+#   exemplo, da resolução, dos hertz… Eu coloco 200 hertz e toda vez que eu
+#   reinicio o PC tem que estar colocando os 200 hertz na minha tela porque
+#   ele some". O réu é a FÍSICA do Wayland, não o monitor: o modo é
+#   propriedade do COMPOSITOR em RAM — o wdisplays (e o wlr-randr) aplicam
+#   na hora e MORREM sem memória; nenhum componente da casa gravava a
+#   escolha, e o labwc nasce no modo preferido do EDID (a resolução "vai",
+#   os hertz somem — exatamente o sintoma).
+#
+# A CURA (três braços, um conf):
+#   · apply  — o AUTOSTART chama: espera os outputs de pé (o wlr-randr
+#     falha nos primeiros instantes da sessão) e aplica o que está salvo
+#     em ~/.config/elite/displays.conf — o 200 Hz nasce aplicado, sem
+#     clique nenhum.
+#   · watch  — vigia a sessão: o estado atual do wlr-randr que DIFERIR do
+#     conf e SE ESTABILIZAR (2 leituras seguidas iguais = não é ruído de
+#     arranque) é a escolha do dono por QUALQUER porta (wdisplays, menu
+#     daqui, wlr-randr CLI) — grava sozinho. A persistência deixa de
+#     depender de lembrar de salvar.
+#   · menu   — o craft-display menu (porta CLI; o item 'Telas' do menu
+#     do desktop saiu pela E114 — a porta gráfica do dono é o wdisplays,
+#     e o watch E89 grava a escolha que vier por QUALQUER delas):
+#     fuzzel com TODOS os modos que o EDID do monitor oferece — "deveria
+#     ser todas as detectadas… ou então esse menu fosse bem pensado"
+#     (relato do dono) — aplica E grava no mesmo clique. A porta gráfica
+#     avançada (wdisplays) segue a um item de distância.
+#
+# FORMATO DO CONF (~/.config/elite/displays.conf — 1 linha por output):
+#   NOME|mode:LARGURAxA@TAXA|pos:X,Y|scale:S|transform:T|adaptive:estado
+#   (campos ausentes = o labwc manda — o conf só fala o que o dono escolheu)
+#
+# LEIS DA CASA: log em ~/.cache/elite/display.log (teto 256 KiB — família
+# E36); notify em falha (nada morre calado para quem está na tela); o
+# watch NUNCA briga com o apply (começa DEPOIS dele e o primeiro estado
+# igual ao conf não é "mudança").
+#
+# E105 — O STAMP NÃO É FÉ: conf ≠ realidade estável por ~30s = o arranjo
+#   salvo REAPLICA (o mode1 reset do amdgpu no resume devolvia o rig a
+#   60 Hz com o conf salvo em 200 Hz e o stamp mandava calar).
+#
+# E106 — O STAMP HONESTO: o stamp só é escrito DEPOIS do feito (ok /
+#   fail:N) e o fail re-tenta com teto de 6 (o link DP frio treina na
+#   2ª-3ª tentativa; depois de 6, silêncio sem spam).
+#
+# E107 — AS TRÊS CARGAS DO DUMP 200537 (o dono: "ele sempre volta para
+#   60 hertz… você tá salvando lixo no meu PC"):
+#   1. O ECO MENTIROSO (E33): o do_apply anunciava 'RE-TENTANDO (1/6)' e
+#      chamava a aplicadora, que carregava o SEU próprio guarda de stamp
+#      (a gramática anti-duplo E96) — o guarda via 'fail:1', respondia
+#      'nada a fazer' e matava o SCRIPT INTEIRO com exit 0: o contador
+#      congelava em 1/6 PARA SEMPRE (o log do dump: o par de linhas no
+#      MESMO segundo, de 5 em 5s, e o rig a 60 Hz desde o boot). O retry
+#      era teatro. CURA: a aplicadora é PURA (não lê stamp nenhum —
+#      só espera os outputs e aplica); a máquina de estados mora SÓ no
+#      do_apply e o contador ANDA de verdade (fail:1 → fail:2 → …).
+#   2. O SAVE DE LIXO: no meio de uma troca de modo o wlr-randr some com
+#      a marca '(current)' e o parser devolve 'mode:-' — a v2.11.4
+#      GRAVOU isso: o displays.conf do rig amanheceu com um traço no
+#      lugar do 200 Hz (19:57:08, um minuto após o boot) e o apply pula
+#      campo traço por desenho: a escolha saiu do disco PARA SEMPRE.
+#      CURA: o save RECUSA estado sem marca de modo atual (espera a
+#      marca assentar até 5s; não vem = recusa com a prova no papel —
+#      nada de lixo no conf) e o watch NÃO conta transição como
+#      estabilidade.
+#   3. O ENVENENAMENTO DO BOOT: o watch gravava o DEFAULT DO BOOT (60
+#      Hz) como se fosse escolha do dono antes do apply da sessão
+#      assentar. CURA: o watch só grava com o apply desta sessão
+#      assentado (stamp ok) — o conf salvo é a fonte da verdade até o
+#      arranjo de pé; a escolha explícita do MENU grava sempre (é a mão
+#      do dono, com o stamp ok nela).
+#
+# v160 — O CASAMENTO DE HZ E O RECOVER BLINDADO (o dump pós-boot v159,
+#   seção 4 — AOC 24G42HE no DP-1): o conf salvou
+#   'DP-1|mode:1920x1080@144.000000' e a lista VIVA do wlr-randr entrega
+#   '144.003006' (as 6 casas do float do EDID) — a string salva NÃO
+#   existe na lista do boot. A cadeia do sintoma: o --mode EXATO morre
+#   no wlr-randr → a tela cai no preferido de 60 Hz em todo boot; e no
+#   recover a chamada ATÔMICA de '--on' COM '--mode' na MESMA linha
+#   levava o recuso do modo junto — o output acordava DPMS-ligado SEM
+#   SINAL depois do unlock/wake. AS TRÊS LEIS DA CURA:
+#   · SAVE EXATO — o Hz que entra no conf é a string EXATA da lista
+#     viva (o modo marcado atual; o valor arredondado/digitado morre no
+#     casar_save ANTES do disco);
+#   · APPLY ±0.5 Hz — o modo salvo casa com o primo VIVO de mesma WxH
+#     com |Δ| ≤ 0.5 Hz (144.000000 ↔ 144.003006, Δ=0.003006); sem primo
+#     na janela, o PREFERIDO do EDID veste LOGADO — nunca o chute do
+#     'mais próximo' (130 não vira 120) e nunca a tela num modo morto;
+#   · RECOVER BLINDADO — o '--on' veste SOZINHO na linha, o link respira
+#     300ms, e SÓ ENTÃO o modo casado em CHAMADA PRÓPRIA; o modo que
+#     falha CAI PARA O PREFERIDO com o papel falando — a LEI é a tela
+#     NUNCA acorda sem sinal.
+# ═════════════════════════════════════════════════════════════════════════
+set -u
+
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/elite"
+CONF="$CONF_DIR/displays.conf"
+DLOG="${XDG_CACHE_HOME:-$HOME/.cache}/elite/display.log"
+RANDR="${ELITE_RANDR:-wlr-randr}"
+# E113 — A BANDEIRA QUE CADA WLR-RANDR ACEITA: o rig do dono fotografa
+# 'wlr-randr: unrecognized option --scale-exact' rc=1 (dump 170720,
+# display.log: 6 FALHAS por boot — a tela sobe no preferido do EDID, 60 Hz,
+# até o dono abrir o wdisplays na mão). O upstream anuncia as bandeiras que
+# tem no --help; a casa chutava '--scale-exact' e a geração do rig NÃO tem.
+# O probe decide UMA vez por processo e o apply usa a bandeira local — o
+# conf salvo volta a valer no boot (a promessa E89 de pé em qualquer
+# geração; o que o wlr-randr da máquina aceita é o que a casa manda).
+RANDR_SCALE_FLAG="--scale-exact"
+"$RANDR" --help 2>&1 | grep -q -- '--scale-exact' || RANDR_SCALE_FLAG="--scale"
+RUN_E="${XDG_RUNTIME_DIR:-/run/user/$(id -u 2>/dev/null || echo 0)}/elite"
+STAMP="$RUN_E/display-applied"
+DIVERGE="$RUN_E/display-diverge"
+# E126 — O MUTEX DO APPLY (a tempestade de retries do rig, 17:13-17:14 do
+# dump 173137: o craft-bars spawna um apply a cada 5s e o apply de CADA um
+# vivia 15s+ com o compositor mudo — três ou quatro em voo LERAM o mesmo
+# stamp 'fail:N' e cada um logou o MESMO contador ('(2/6)' duas×, '(3/6)'
+# três× no papel), gravando N+1 por cima um do outro e até REGREDINDO o
+# contador (o mais velho escreveu por último). O flock decide no KERNEL:
+# quem chega 2º sai 0 em silêncio — UM dono por veredito. O fd morre com
+# o processo, sem órfão segurando a porta (a lição E43).
+APPLY_LOCK="$RUN_E/display-apply.lock"
+# E126 — O FREIO POR COMANDO: nenhuma chamada ao wlr-randr fica SEM
+# timeout — o compositor travado que BLOQUEIA (em vez de falhar rápido)
+# pendurava o apply INTEIRO para sempre segurando o pipe (a pilha de
+# applies vivos do rig). 6s é o teto: o labwc saudável responde em ms.
+RANDR_T=6
+# E118 — O CONTADOR DO PÓS-SONO: o retry sob a marca fresca conta UM
+# heartbeat de assento (5s) e re-tenta — não dorme a janela inteira.
+RESUME_TICKS="$RUN_E/display-resume-ticks"
+
+dlog() {
+    mkdir -p "${DLOG%/*}" 2>/dev/null || true
+    if [ -f "$DLOG" ] && [ "$(wc -c <"$DLOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
+        tail -c 131072 "$DLOG" > "$DLOG.tmp" 2>/dev/null && mv -f "$DLOG.tmp" "$DLOG"
+    fi
+    if ! printf '[%s] %s\n' "$(date '+%F %T')" "$*" >>"$DLOG" 2>/dev/null; then
+        # E106 — a mesma honestidade do ilog do craft-idle: papel que não
+        # aceita escrita não é mais silêncio (tmpfs sempre gravável).
+        printf '[%s] dlog FALHOU (%s): %s\n' "$(date '+%F %T')" "$DLOG" "$*" \
+            >>"${XDG_RUNTIME_DIR:-/tmp}/elite/display-write-fail" 2>/dev/null || true
+    fi
+    return 0
+}
+dnotify() {
+    command -v notify-send >/dev/null 2>&1 && \
+        timeout 5 notify-send -a 'Elite' -u normal -t 6000 'Displays' "$1" || true
+    return 0
+}
+
+# ── O PARSER do wlr-randr (a única leitura de verdade da casa) ───────────
+# Lê o stdout do $RANDR e imprime, POR output, uma linha canônica:
+#   NOME|mode:LxA@T|pos:X,Y|scale:S|transform:T|adaptive:ESTADO
+# Duas gerações de formato cobertas: o "Current mode:" da 0.4 e a marca
+# "(current)" na lista de modos da 0.5 (a do rig).
+parse_state() {
+    timeout "$RANDR_T" "$RANDR" 2>/dev/null | awk '
+        function flush() {
+            if (name != "" && enabled == "yes") {
+                if (cur == "") cur="-"
+                if (pos == "") pos="-"
+                if (scale == "") scale="-"
+                if (tr == "") tr="normal"
+                if (adap == "") adap="disabled"
+                printf "%s|mode:%s|pos:%s|scale:%s|transform:%s|adaptive:%s\n",
+                       name, cur, pos, scale, tr, adap
+            }
+        }
+        # a impressão é no FIM do bloco de cada output (a marca "(current)"
+        # da 0.5 vem DEPOIS da lista — imprimir na Adaptive Sync perderia)
+        /^[A-Za-z0-9-]+[ \t]+"/ {
+            flush()
+            name=$1
+            enabled=""; cur=""; pos=""; scale=""; tr=""; adap=""
+        }
+        /Enabled:/    { enabled=$2 }
+        # E194 T2 — O MODO COMPLETO EM TODAS AS FAMÍLIAS do wlr-randr (a
+        # evidência do dump 1.0-111: o displays.conf salvava
+        # 'mode:1920x1080' SEM @Hz e o unlock devolvia a tela a 60 Hz —
+        # o modo SEM a taxa é o VENENO que faz o wlr-randr escolher o
+        # primeiro/preferido do EDID): o token ÚNICO "WxH@RATE" da
+        # família nova ("Current mode: 1920x1080@200.000000 Hz") casa
+        # AQUI além do par separado "WxH px, RATE Hz" de sempre — a taxa
+        # NUNCA fica de fora do conf
+        /Current mode:/ {
+            for (i=1;i<=NF;i++) {
+                if ($i ~ /^[0-9]+x[0-9]+@[0-9.]+$/) cur=$i
+                if ($i ~ /^[0-9]+x[0-9]+$/) cur=$i
+                if ($i ~ /^[0-9.]+$/ && $(i+1)=="Hz") cur=cur"@"$i
+            }
+        }
+        /Position:/   { pos=$2 }
+        /Transform:/  { tr=$2 }
+        /Scale:/      { scale=$2 }
+        /Adaptive Sync:/ { adap=$NF }
+        /^[ \t]+[0-9]+x[0-9]+ px,/ {
+            # v160 — A MARCA current PELA PALAVRA (o dump pós-boot v159
+            # fotografou 60.000000 Hz com a marca "(preferred, current)"
+            # no modo do boot: o substring "(current)" NÃO casa nessa
+            # família e o parse devolvia mode:- — o estado CEGO para o
+            # próprio modo atual fazia o save recusar e o reconcile
+            # divergir para sempre com a tela no preferido)
+            if (index($0, "current") > 0) {
+                m=$1; r=""
+                for (i=2;i<=NF;i++) if ($i ~ /^[0-9.]+$/) r=$i
+                cur=m"@"r
+            }
+        }
+        END { flush() }
+    '
+}
+
+# conf_hash — a impressão digital do conf (a mesma linha canônica, sem
+# comentários/linhas vazias — o watch compara ESTADO com CONF, não ruído)
+conf_keys() {
+    grep -v '^[[:space:]]*#' "$CONF" 2>/dev/null | grep -v '^[[:space:]]*$' | sort
+}
+state_keys() {
+    parse_state | sort
+}
+
+# E107 — a TRANSIÇÃO não é escolha: no meio de uma troca de modo o
+# wlr-randr some com a marca '(current)' e o parse devolve 'mode:-'. Essa
+# leitura NÃO é a vontade do dono — nem o save grava, nem o watch conta
+# estabilidade sobre ela.
+# E194 T2 — O MODO SEM TAXA TAMBÉM É VENENO (a evidência do dump
+# 1.0-111: o displays.conf salvava 'mode:1920x1080' SEM '@Hz' e o
+# unlock/wake devolvia a tela a 60 Hz — o wlr-randr escolhe o
+# primeiro/preferido do EDID quando a taxa falta): o conf da casa grava
+# a linha INTEIRA 'WxH@TAXA' (as casas do float do EDID) ou NADA — a
+# escolha do dono NUNCA vira meia-casa no disco.
+modo_em_curso() {
+    state_keys | grep -Eq 'mode:-\||\|mode:[0-9]+x[0-9]+\|'
+}
+
+# E106 — o MARCO DO RESUME (a fronteira entre ESCOLHA e REVERSÃO): o
+# hook elite-resume-display (root, system-sleep) toca ESTE arquivo no
+# pós-sono. O watch e o reconcile leem a idade: reversão do driver no
+# resume NÃO é escolha — não grava e não re-aplica sob o wake instável.
+RESUME_MARK="${XDG_RUNTIME_DIR:-/run/user/$(id -u 2>/dev/null || echo 0)}/elite/display-resume"
+resume_fresco() {
+    [ -r "$RESUME_MARK" ] || return 1
+    _m="$(stat -c %Y "$RESUME_MARK" 2>/dev/null || echo 0)"
+    [ "$(($(date +%s) - _m))" -lt 45 ]
+}
+
+# ── apply: o braço PURO (só aplica o conf; o stamp é do do_apply) ────────
+aplica_arranjo() {
+    # E107 — O APLICADOR PURO: a v2.11.4 carregava DUAS gramáticas de
+    # stamp no mesmo corpo (o guarda anti-duplo E96 DENTRO da aplicadora
+    # + o retry E106 FORA) — o retry anunciava 'RE-TENTANDO' e a
+    # aplicadora respondia 'nada a fazer' e matava o processo inteiro
+    # com exit 0: o contador congelava em 1/6 para sempre (o eco duplo
+    # no log do dump 200537, o rig a 60 Hz desde o boot). Agora ela NÃO
+    # LÊ stamp nenhum: espera os outputs e aplica; ok/fail:N é decisão
+    # do do_apply, DEPOIS do feito.
+    [ -s "$CONF" ] || { dlog "apply: sem conf salvo — nada a aplicar (o monitor manda o preferido do EDID)"; return 0; }
+    # a espera: o compositor precisa dos outputs de pé para o wlr-randr
+    # responder (o autostart roda antes da primeira frame às vezes) — o
+    # BRUTO da primeira resposta viva fica (é a lista que veste o casador
+    # de Hz do v160: os modos do EDID não mudam com o link assentando)
+    i=0
+    while [ "$i" -lt 8 ]; do
+        bruto="$(timeout "$RANDR_T" "$RANDR" 2>/dev/null)" && [ -n "$bruto" ] && break
+        sleep 0.5
+        i=$((i + 1))
+    done
+    if [ "$i" -ge 8 ]; then
+        dlog "FALHA: wlr-randr não respondeu (8 sondas de até ${RANDR_T}s) — apply abortado (o conf fica salvo; o retry do heartbeat tenta de novo; compositor mudo há muito tempo = o guard do orquestrador (elite-daemon) toma a frente)"
+        return 1
+    fi
+    vivos="$(parse_state | cut -d'|' -f1)"
+    aplicados=0
+    falhas=0
+    while IFS= read -r linha; do
+        case "$linha" in ''|'#'*) continue ;; esac
+        nome="${linha%%|*}"
+        # vivo? (o grep -qx casa a LINHA exata — o output sumiu = pulado,
+        # o conf fica para a volta dele)
+        if ! printf '%s\n' "$vivos" | grep -qx "$nome"; then
+            dlog "apply: $nome não está presente agora — pulado (o conf fica)"
+            continue
+        fi
+        args=""
+        campo=""
+        viu_adaptive=0
+        rest="${linha#*|}"
+        resto="$rest"
+        while [ -n "$resto" ]; do
+            campo="${resto%%|*}"
+            resto="${resto#*|}"
+            [ "$campo" = "$resto" ] && resto=""
+            case "$campo" in
+                mode:*)
+                    modo="${campo#mode:}"
+                    [ "$modo" = "-" ] && continue
+                    # v160 — O CASAMENTO APROXIMADO DE HZ NO APPLY (a
+                    # evidência do dump pós-boot v159: o conf
+                    # '@144.000000' contra o EDID '144.003006' — a string
+                    # morta fazia o --mode recusar e a tela nascer no
+                    # preferido de 60 Hz em TODO boot): o casador veste o
+                    # primo VIVO de mesma WxH com |Δ| ≤ 0.5 Hz; sem primo
+                    # na janela, o PREFERIDO do EDID veste LOGADO — nunca
+                    # o chute do 'mais próximo' (130 NÃO vira 120). O E96
+                    # segue intacto: o que o EDID imprimiu é o que volta.
+                    caso="$(casar_modo "$nome" "$modo" "$bruto")"
+                    caso_ver="${caso%% *}"
+                    caso_modo="${caso#* }"
+                    if [ "$caso_ver" = "modo" ]; then
+                        args="$args --mode $caso_modo"
+                        [ "$caso_modo" != "$modo" ] && \
+                            dlog "apply: $nome — o modo salvo '$modo' casa com o vivo '$caso_modo' (Δ dentro da janela ±0.5 Hz — v160)"
+                    else
+                        args="$args --preferred"
+                        dlog "apply: $nome — o modo salvo '$modo' NÃO tem primo vivo em ±0.5 Hz — CAI PARA O PREFERIDO do EDID (a tela nunca fica num modo morto; v160)"
+                    fi
+                    ;;
+                pos:*)      [ "${campo#pos:}" != "-" ] && args="$args --pos ${campo#pos:}" ;;
+                scale:*)    [ "${campo#scale:}" != "-" ] && args="$args $RANDR_SCALE_FLAG ${campo#scale:}" ;;
+                transform:*) [ "${campo#transform:}" != "normal" ] && args="$args --transform ${campo#transform:}" ;;
+                adaptive:*)
+                    viu_adaptive=1
+                    case "${campo#adaptive:}" in
+                        enabled)  args="$args --adaptive-sync on" ;;
+                        disabled) args="$args --adaptive-sync off" ;;
+                    esac ;;
+            esac
+            [ "$campo" = "${linha##*|}" ] && break
+        done
+        # E194 T8 — O VRR AUTOMÁTICO POR PADRÃO (a diretriz: ativar o
+        # --adaptive-sync enabled automaticamente em monitores
+        # compatíveis — AMD FreeSync e NVIDIA G-Sync Compatible — sem
+        # configuração manual): a linha SEM o campo adaptive é a escolha
+        # que NÃO fala de VRR — o compatível nasce LIGADO (a recusa
+        # nomeada da cerca de baixo cobre o monitor INCOMPATÍVEL: a
+        # falha de adaptive re-roda o comando SEM o flag, o modo/link
+        # nunca fica preso ao VRR)
+        if [ "$viu_adaptive" = 0 ]; then
+            args="$args --adaptive-sync on"
+        fi
+        if [ -z "$args" ]; then
+            continue
+        fi
+        _rc=0
+        _err="$(timeout "$RANDR_T" "$RANDR" --output "$nome" $args 2>&1 1>/dev/null)" || _rc=$?
+        if [ "$_rc" -ne 0 ] && printf '%s' "$_err" | grep -qi 'adaptive'; then
+            # E117 — O FLAG QUE ESTE WLR-RANDR NÃO ACEITA (dump 163548: o
+            # apply 6/6 com rc=1 'invalid adaptive sync state: off' e a
+            # tela NO MODO CERTO — o wlr-randr 0.5.0 deste rig recusa o
+            # --adaptive-sync off e morria ANTES de aplicar nada; o stamp
+            # ficava fail:6 gritando FALHA para um arranjo que o
+            # compositor JÁ entrega, porque VRR desligado é o estado
+            # default dele). Cura: o stderr nomeou o flag → o flag MORRE
+            # da linha (o adaptive:disabled é o estado que nasce) e o
+            # apply RE-RODA com o resto — modo/pos/scale/transform
+            # aplicam; se ainda falhar, a FALHA volta a ser nomeada.
+            case "$args" in
+                *"--adaptive-sync "*)
+                    args="${args%--adaptive-sync *}"
+                    args="${args% }"
+                    _rc=0
+                    _err="$(timeout "$RANDR_T" "$RANDR" --output "$nome" $args 2>&1 1>/dev/null)" || _rc=$?
+                    ;;
+            esac
+        fi
+        if [ "$_rc" -eq 0 ]; then
+            dlog "apply: $nome$args — OK"
+            aplicados=$((aplicados + 1))
+        else
+            # E108 — A FALHA NOMEADA: o rc e o stderr do wlr-randr entram
+            # no papel (o FALHA antigo CHUTAVA a causa — 'o modo pode não
+            # existir neste EDID' — com o stderr engolido por >/dev/null;
+            # o dump 180302 fotografou 6 FALHAS sem UMA prova do porquê).
+            dlog "FALHA: apply $nome$args — rc=$_rc stderr: ${_err:-<vazio>} (o modo pode não existir mais neste EDID — o monitor manda)"
+            falhas=$((falhas + 1))
+        fi
+    done < "$CONF"
+    dlog "apply: fim ($aplicados aplicado(s), $falhas falha(s))"
+    if [ "$falhas" -gt 0 ]; then
+        dnotify "Modo salvo não pôde ser aplicado em $falhas tela(s) — log: ~/.cache/elite/display.log"
+        return 1
+    fi
+    return 0
+}
+
+# ── apply-boot: o FRAME 0 do relogin (E129 — a ordem do dono) ────────
+apply_boot() {
+    # UMA passada SÍNCRONA: o autostart do labwc roda desapegado por
+    # desenho (o compositor o lança em background), então correr AQUI de
+    # forma síncrona atrasa as barras em NO MÁXIMO a espera dos outputs
+    # (8 sondas de 0.5s — o normal é a 1ª responder). O ganho: a resolução
+    # do dono nasce ANTES da waybar/dock — nada de barras nascendo a 60 Hz
+    # para trocar a 200 Hz (o 'aplicou do nada' que o dono fotografou no
+    # dump 210305). SEM o teatro do retry (os 6 ticks do E106 eram ~27s de
+    # tela errada no relogin): UMA aplicação, stamp honesto ok/fail:1, e a
+    # casa da persistência continua de pé por baixo (o do_apply do
+    # supervisor re-tenta com o teto; o watch segue gravando a escolha).
+    if command -v flock >/dev/null 2>&1; then
+        exec 8>"$APPLY_LOCK" 2>/dev/null || true
+        flock -n 8 2>/dev/null || { dlog "apply-boot: outro apply vive — sai (o mutex E126)"; exit 0; }
+    fi
+    if [ ! -s "$CONF" ]; then
+        dlog "apply-boot: sem conf salvo — nada a aplicar (o EDID manda; silêncio)"
+        return 0
+    fi
+    if aplica_arranjo; then
+        printf 'ok\n' > "$STAMP" 2>/dev/null || true
+        dlog "apply-boot: arranjo salvo aplicado no frame 0 (uma passada, sem retry — E129)"
+    else
+        printf 'fail:1\n' > "$STAMP" 2>/dev/null || true
+        dlog "apply-boot: falhou no frame 0 (stamp fail:1 — o do_apply do supervisor re-tenta com o teto E106; nada morre aqui)"
+    fi
+    return 0
+}
+
+do_apply() {
+    # E107 — A MÁQUINA DE ESTADOS ÚNICA (a casa do stamp): o E96
+    # (anti-duplo: autostart e supervisor podem AMBOS chamar — o ok é a
+    # fé do heartbeat), o E105 (reconcile: o reset do driver no resume
+    # não vence o conf) e o E106 (o fail re-tenta com teto) moram TODOS
+    # aqui — e SÓ aqui. Quem escreve o stamp é este corpo, DEPOIS do
+    # feito: ok no sucesso, fail:N+1 na falha (o contador ANDA — a
+    # v2.11.4 relia um stamp vazio e eternizava fail:1).
+    mkdir -p "${STAMP%/*}" 2>/dev/null || true
+    # E126 — O MUTEX PRIMEIRO DE TUDO (a tempestade do rig: sem exclusão,
+    # o contador do stamp era lido por 3-4 processos no mesmo segundo —
+    # cada um logava '(N/6)' e gravava N+1 por cima; o flock garante UM
+    # dono por veredito e o craft-bars também pula o spawn com apply
+    # vivo — as duas metades da cura). Quem chega 2º sai 0 em silêncio:
+    # o dono da vez é quem conta para o papel.
+    if command -v flock >/dev/null 2>&1; then
+        exec 8>"$APPLY_LOCK" 2>/dev/null || true
+        flock -n 8 2>/dev/null || exit 0
+    fi
+    if [ ! -s "$CONF" ]; then
+        rm -f "$STAMP" "$DIVERGE" 2>/dev/null || true
+        exit 0   # sem conf = nada a aplicar (o monitor manda o EDID; silêncio — heartbeat)
+    fi
+    # E108 — O CONF DOENTE DORME A PERSISTÊNCIA (a cura da raiz do '60 Hz
+    # sempre volta'): o conf gravado por save antigo pode amanhecer com
+    # 'mode:-' (o traço da transição — o veneno que o dump 200537
+    # fotografou e o E107 recusa escrever NOVO). O E107 pula o CAMPO por
+    # desenho — mas o resto da linha aplicava meia-casa (pos/scale sem o
+    # modo) e o reconcile do stamp ok lutava 30s contra um conf que NUNCA
+    # restaura o modo: a máquina reconciliava PARA 60 Hz para sempre. O
+    # dump 180302 fotografou a cauda: FALHA ×6 (16:45:13→34), stamp
+    # fail:6, e o conf só curou quando o dono salvou à mão às 18:02:39.
+    # Cura: conf com mode:- = persistência DORME (log nomeado UMA vez por
+    # sessão + aviso na cara do dono dizendo a porta da cura) — o save
+    # novo grava limpo e o ciclo renasce sem reinício.
+    # E194 T2 — o conf doente ganhou a SEGUNDA espécie de veneno (o dump
+    # 1.0-111: 'mode:1920x1080' SEM '@Hz' aplicava meia-casa e o
+    # wlr-randr escolhia o primeiro rate do EDID — 60 Hz no rig de 200):
+    # mode:- OU mode sem taxa = persistência DORME (log nomeado UMA vez
+    # por sessão + aviso na cara do dono dizendo a porta da cura) — o
+    # save novo grava limpo e o ciclo renasce sem reinício.
+    if grep -Eq 'mode:-\||\|mode:[0-9]+x[0-9]+\|' "$CONF" 2>/dev/null; then
+        if [ ! -e "$RUN_E/display-sick-notified" ]; then
+            : > "$RUN_E/display-sick-notified" 2>/dev/null || true
+            _doentes="$(grep -E 'mode:-\||\|mode:[0-9]+x[0-9]+\|' "$CONF" 2>/dev/null | cut -d'|' -f1 | tr '\n' ' ')"
+            dlog "conf doente (E108/E194): [${_doentes}] com mode:-/sem taxa no disco — o modo nunca será restaurado por ESTE conf; a persistência dorme até o save novo (o wdisplays escolhe e o watch grava limpo — o ciclo renasce sem reinício)"
+            dnotify "Registro de telas doente (modo sem os Hz) — escolha o modo no wdisplays e aplique; o watch grava e o conf cura na hora"
+        fi
+        exit 0
+    fi
+    n_fail=0
+    estado_stamp=""
+    if [ -f "$STAMP" ] && [ -s "$STAMP" ]; then
+        estado_stamp="$(cat "$STAMP" 2>/dev/null || true)"
+    fi
+    case "$estado_stamp" in
+        ok)
+            # E105 — O RECONCILIE (o mode1 reset do amdgpu no resume
+            # devolvia o rig a 60 Hz com o conf em 200 Hz): conf ≠
+            # realidade estável por ~30s = o arranjo salvo volta.
+            vivos="$(state_keys)"
+            divergente=0
+            while IFS= read -r linha; do
+                case "$linha" in ''|'#'*) continue ;; esac
+                if ! printf '%s\n' "$vivos" | grep -Fxq "$linha"; then
+                    divergente=1
+                    break
+                fi
+            done < "$CONF"
+            if [ "$divergente" -eq 0 ]; then
+                rm -f "$DIVERGE" "$RESUME_TICKS" 2>/dev/null || true
+                exit 0   # confere — no-op silencioso (o heartbeat de 5s)
+            fi
+            if resume_fresco; then
+                # E118 — O IMEDIATO DO PÓS-SONO (a ordem do dono no dump
+                # 210305: 'demorou um tempo aí para aplicar e aplicou do
+                # nada… fica imediato, fica fixo, e que nunca volte para
+                # o padrão — seja realmente a configuração que o usuário
+                # setou'). A v2.13 via a marca fresca e DORMIA: o
+                # reconcile aguardava a janela de 45s inteira e AINDA
+                # pagava os 6 ticks de estabilidade (~74s de tela errada
+                # no papel 20:27:11→20:28:14). A marca existe para NOMEAR
+                # a divergência — 'a reversão do driver não é escolha' —
+                # e o papel já dizia o que o apply devia fazer. Hoje o
+                # reconcile re-aplica NO PRIMEIRO heartbeat divergente do
+                # pós-sono (≤10s do resume), o apply falho re-tenta com
+                # UM tick de assento e o teto E106 intacto, e o conf
+                # salvo segue sendo a fonte da verdade — o save guarda a
+                # janela de 45s INTEIRA (a reversão nunca vira escolha;
+                # a escolha do dono continua intocável).
+                dlog "apply: realidade diverge do conf no pós-sono (marca fresca) — a reversão do driver não é escolha; REAPLICANDO o arranjo do dono AGORA (o imediato é lei E118)"
+                rm -f "$DIVERGE" "$RESUME_TICKS" 2>/dev/null || true
+                # cai no apply real abaixo (o stamp ok renasce do feito)
+            else
+                rm -f "$RESUME_TICKS" 2>/dev/null || true
+                n_div=$(( $(cat "$DIVERGE" 2>/dev/null || echo 0) + 1 ))
+                printf '%s\n' "$n_div" > "$DIVERGE" 2>/dev/null || true
+                # E134 — A ESPERA DE 6 TICKS (~30s) MORREU (a ordem do
+                # dono 1.0-81: 'display instantâneo'). A janela que
+                # SOBRA é de 2 heartbeats (~10s) e é CORRIDA, não
+                # espera: o watch precisa de 8s de estado ESTÁVEL
+                # (2 ticks de 4s) para gravar a escolha do dono feita
+                # no wdisplays — sem esta janela, o apply REVERTERIA a
+                # escolha no primeiro heartbeat divergente, antes de o
+                # conf dela existir (o dono mudaria o modo e o sistema
+                # desmancharia a mão dele 5s depois). 10s > 8s: o watch
+                # SEMPRE vence a corrida da escolha; a reversão de
+                # driver/replug (que NINGUÉM escolheu) re-aplica em
+                # ~10s em vez de ~30s.
+                if [ "$n_div" -lt 2 ]; then
+                    dlog "apply: realidade diverge do conf salvo (heartbeat $n_div/2 — a janela da corrida do watch: a escolha do dono no wdisplays grava em 8s; revertê-la antes seria desmanchar a mão dele)"
+                    exit 0
+                fi
+                dlog "apply: realidade ≠ conf salvo há ~10s e NINGUÉM escolheu isto (reversão/replug?) — REAPLICANDO o arranjo do dono (E134: a espera de 30s morreu)"
+                rm -f "$DIVERGE" 2>/dev/null || true
+                # cai no apply real abaixo (o stamp ok renasce do feito)
+            fi
+            ;;
+        fail:*)
+            # E106 — O RETRY COM TETO (a ferida que muteava a sessão:
+            # fail era terminal na v2.6). Até 6 falhas seguidas o apply
+            # re-tenta a cada heartbeat (o link DP frio treina na 2ª-3ª
+            # tentativa); depois de 6 = silêncio honesto (o papel tem as
+            # 6 provas; o menu à mão grava o conf e recomeça o ciclo).
+            # E107 — o retry agora RETENTA DE VERDADE (a aplicadora pura
+            # não recusa mais; o contador caminha para o teto).
+            n_fail="${estado_stamp#fail:}"
+            case "$n_fail" in ''|*[!0-9]*) n_fail=1 ;; esac
+            if [ "$n_fail" -ge 6 ]; then
+                exit 0
+            fi
+            if resume_fresco; then
+                # E118 — o retry do pós-sono NÃO dorme a janela inteira:
+                # UM heartbeat de assento (5s) e re-tenta — o teto E106
+                # segue sendo o guarda (o link DP frio treina na 2ª-3ª
+                # tentativa; o imediato que o dono ordenou não espera 45s
+                # para começar a treinar).
+                n_res=$(( $(cat "$RESUME_TICKS" 2>/dev/null || echo 0) + 1 ))
+                printf '%s\n' "$n_res" > "$RESUME_TICKS" 2>/dev/null || true
+                if [ "$n_res" -lt 2 ]; then
+                    exit 0   # um heartbeat de assento — o wake termina de acordar
+                fi
+                dlog "apply: tentativa anterior falhou ($n_fail/6) no pós-sono — RE-TENTANDO (E118: o imediato não dorme o resume)"
+            else
+                rm -f "$RESUME_TICKS" 2>/dev/null || true
+                dlog "apply: tentativa anterior falhou ($n_fail/6) — RE-TENTANDO (o stamp honesto re-tenta; a v2.11.4 congelava em 1/6 com o eco duplo)"
+            fi
+            ;;
+        *)
+            # stamp vazio/lixo (a era v2.6 do 'sucesso antecipado') =
+            # em curso: o apply corre de novo (quem nasceu por último
+            # vence — a escola E64)
+            ;;
+    esac
+
+    if aplica_arranjo; then
+        printf 'ok\n' > "$STAMP" 2>/dev/null || true
+        rm -f "$DIVERGE" 2>/dev/null || true
+    else
+        n_fail=$((n_fail + 1))
+        [ "$n_fail" -ge 1 ] || n_fail=1
+        printf 'fail:%s\n' "$n_fail" > "$STAMP" 2>/dev/null || true
+    fi
+    exit 0
+}
+
+# ── save: fotografa o AGORA para o conf (SEM lixo de transição) ───────────
+do_save() {
+    estado="$(state_keys)"
+    if [ -z "$estado" ]; then
+        dlog "FALHA: save sem estado do wlr-randr (sessão sem outputs?)"
+        dnotify "Não consegui ler as telas agora — nada salvo"
+        return 1
+    fi
+    # E107 — A GUARDA CONTRA O LIXO: o displays.conf do rig do dono
+    # amanheceu com 'mode:-' (um traço no lugar do 200 Hz — gravado no
+    # meio de uma troca de modo, quando a marca '(current)' some do
+    # wlr-randr). O apply pula campo traço por desenho: o 200 Hz saiu
+    # do disco para sempre ('tá salvando lixo', na letra do dono).
+    # E194 T2 — O MODO SEM TAXA é o MESMO lixo (o dump 1.0-111 provou o
+    # conf com 'mode:1920x1080' sem '@Hz' devolvendo a tela a 60 Hz):
+    # a escolha do dono é a linha INTEIRA 'WxH@TAXA' ou NADA.
+    # Estado sem marca de modo atual OU sem a taxa NÃO entra no conf —
+    # espera a marca assentar (até 5s); não vem, recusa com a prova no
+    # papel.
+    i=0
+    while [ "$i" -lt 5 ] && modo_em_curso; do
+        sleep 1
+        i=$((i + 1))
+    done
+    if modo_em_curso; then
+        dlog "save: RECUSADO — modo em transição (sem a marca de atual) OU sem a taxa do EDID (o parser não viu 'WxH@Hz' completo em 5s; nada de lixo no conf — E194 T2)"
+        dnotify "A tela ainda está trocando de modo — o registro assenta sozinho quando ela parar (com a taxa de Hz completa)"
+        return 1
+    fi
+    estado="$(state_keys)"
+    # v160 — O SAVE EXATO: o Hz do conf é a string EXATA da lista viva —
+    # o casar_save troca qualquer valor que o EDID não imprimiu pelo modo
+    # marcado atual (o '@144.000000' de valor digitado/arredondado nunca
+    # entra no disco; o apply de todo boot agradece)
+    _antes="$estado"
+    estado="$(casar_save "$estado")"
+    if [ "$estado" != "$_antes" ]; then
+        dlog "save: o Hz nasce CASADO com a lista viva (a string exata do modo atual — o valor arredondado/digitado morre antes do disco; v160)"
+    fi
+    mkdir -p "$CONF_DIR" 2>/dev/null || true
+    tmp="$CONF.tmp.$$"
+    {
+        printf '# Archcraft ELITE · displays.conf — o arrangement salvo (craft-display E89)\n'
+        printf '# Regrado por craft-display em %s\n' "$(date '+%F %T')"
+        printf '%s\n' "$estado"
+    } > "$tmp" 2>/dev/null || { dlog "FALHA: save não conseguiu escrever $tmp"; rm -f "$tmp"; return 1; }
+    mv -f "$tmp" "$CONF"
+    dlog "save: arrangement gravado ($estado)"
+    return 0
+}
+
+# ── E106/5a — recover: O CICLO DO LINK POR SAÍDA VIVA (a cura do DP sem
+#     sinal pós-resume/pós-unlock). O relato do rig: na volta do S3 o
+#     DisplayPort ficava "sem sinal de entrada" — o wlopm --on do hook
+#     acorda o DPMS, mas o LINK do amdgpu às vezes só re-treina com uma
+#     troca REAL de modo. A receita da casa é o ciclo do hook E75
+#     (--off → pausa de estabilização → --on COM o modo persistido NO
+#     displays.conf) — agora POR SAÍDA e DINÂMICO: nenhuma saída é
+#     hardcoded (a varredura lê TUDO que o wlr-randr entrega: DP-*,
+#     HDMI-A-*, HDMI-*, eDP-* … o que vier).
+RECOVER_GUARD="$RUN_E/display-recover-guard"
+
+# a varredura DINÂMICA: todo output que o wlr-randr mostra com vida
+# (linha Enabled: ou lista de modos — o conector desconectado não tem
+# nenhum dos dois e fica FORA; nenhum nome é chutado na mão). O bruto
+# pode vir de FORA (o v160 entrega a ÚNICA leitura viva do recover —
+# zero chamadas extras ao compositor no meio do ciclo do link)
+todas_saidas() { # [bruto] — a rede viva de sempre quando o bruto não vem
+    _ts_bruto="${1:-}"
+    [ -n "$_ts_bruto" ] || _ts_bruto="$(timeout "$RANDR_T" "$RANDR" 2>/dev/null)"
+    printf '%s\n' "$_ts_bruto" | awk '
+        function flush() {
+            if (nome != "" && (viu_enabled || viu_modes)) print nome
+        }
+        /^[A-Za-z0-9-]+[ \t]+"/ {
+            flush()
+            nome=$1; viu_enabled=0; viu_modes=0
+        }
+        /Enabled:/          { viu_enabled=1 }
+        /^[ \t]*Modes:/      { viu_modes=1 }
+        END { flush() }
+    '
+}
+
+# o modo PERSISTIDO da saída no displays.conf (vazio = sem escolha salva).
+# E194 T2 — o modo SEM a taxa do EDID NÃO é escolha (o dump 1.0-111:
+# 'mode:1920x1080' sem '@Hz' fazia o wlr-randr escolher o primeiro rate
+# — 60 Hz no rig de 200): só o modo COMPLETO WxH@TAXA veste o recover;
+# meia-casa no disco cai para o estado vivo (o apply da casa segue de
+# rede e o save novo cura o conf).
+modo_do_conf() {
+    [ -s "$CONF" ] || return 0
+    awk -F'|' -v n="$1" '$1 == n {
+        m=$2; sub(/^mode:/, "", m); if (m ~ /^[0-9]+x[0-9]+@[0-9.]+$/) print m; exit
+    }' "$CONF" 2>/dev/null
+}
+
+# E192 T3 — o VRR PERSISTIDO da saída no displays.conf (vazio = a saída não
+# fala; o estado vivo segue — o conf só manda o que o dono escolheu). O mesmo
+# campo que o apply já veste (--adaptive-sync on/off) agora veste TAMBÉM no
+# recover: o ciclo do link pós-sono/OFF_MIN devolve a saída COM o VRR do
+# dono, não com o default do driver.
+adaptive_do_conf() {
+    [ -s "$CONF" ] || return 0
+    awk -F'|' -v n="$1" '$1 == n {
+        for (i = 2; i <= NF; i++)
+            if ($i ~ /^adaptive:/) { sub(/^adaptive:/, "", $i); print $i; exit }
+    }' "$CONF" 2>/dev/null
+}
+
+# o modo ATUAL da saída no estado vivo (a rede quando o conf não fala)
+modo_do_estado() {
+    parse_state | awk -F'|' -v n="$1" '$1 == n {
+        m=$2; sub(/^mode:/, "", m); if (m != "-") print m; exit
+    }'
+}
+
+# ── v160 — O CASADOR DE HZ (as três leis do dump pós-boot v159) ───────
+# A EVIDÊNCIA (seção 4 do dump — AOC 24G42HE no DP-1): a lista viva
+# entrega '144.003006' e o conf salvou '@144.000000' — a string morta
+# não existe no boot. O casador veste as DUAS pontas do ciclo:
+#   · APPLY  — o modo salvo casa com o primo VIVO de mesma WxH com
+#     |Δ| ≤ 0.5 Hz (144.000000 ↔ 144.003006, Δ=0.003006); sem primo na
+#     janela, o PREFERIDO do EDID (logado — nunca o chute do mais
+#     próximo: 130 NÃO vira 120.002998 por vizinhança);
+#   · SAVE   — o Hz gravado é a string EXATA da lista viva (o modo
+#     marcado atual), nunca o valor arredondado/digitado.
+modos_do_bruto() { # $1=output $2=bruto — os modos VIVOS 'WxH@Hz P|-' (P=preferido)
+    printf '%s\n' "$2" | awk -v out="$1" '
+        /^[A-Za-z0-9-]+[ \t]+"/ { dentro=($1 == out); proxima=0; next }
+        dentro && /^[ \t]*Modes:/ { proxima=1; next }
+        dentro && proxima && /^[ \t]+[0-9]+x[0-9]+ px,/ {
+            m=$1; r=""
+            for (i=2;i<=NF;i++) if ($i ~ /^[0-9.]+$/) r=$i
+            printf "%s@%s %s\n", m, r, (index($0, "preferred") > 0 ? "P" : "-")
+        }
+    '
+}
+
+casar_modo() { # $1=output $2=WxH@Hz desejado $3=bruto — imprime 'modo WxH@Hz'
+    #           (o primo vivo na janela) OU 'preferred WxH@Hz' (o fallback
+    #           da lei — sem primo, o EDID manda; nunca o chute)
+    modos_do_bruto "$1" "$3" | awk -v desejado="$2" '
+        BEGIN {
+            if (split(desejado, d, "@") < 2) { print "preferred -"; exit }
+            dw = d[1]; dh = d[2] + 0
+            dm = 1e9; melhor = ""; prefm = ""
+        }
+        {
+            m = $1
+            if ($2 == "P") prefm = m
+            split(m, t, "@")
+            if (t[1] != dw) next
+            dl = (t[2] + 0) - dh; if (dl < 0) dl = -dl
+            if (dl < dm) { dm = dl; melhor = m }
+        }
+        END {
+            # v160 — A JANELA DE ±0.5 Hz (o 144.003006 do EDID casa com o
+            # 144.000000 salvo; o 130 chutado NÃO vira 120 por proximidade)
+            if (melhor != "" && dm <= 0.5) { print "modo " melhor; exit }
+            print "preferred " (prefm == "" ? "-" : prefm)
+        }
+    '
+}
+
+casar_save() { # $1=estado canônico — imprime o estado com o Hz EXATO da lista
+    #           viva (a string que o wlr-randr vai aceitar no apply)
+    _cs_bruto="$(timeout "$RANDR_T" "$RANDR" 2>/dev/null || true)"
+    if [ -z "$_cs_bruto" ]; then
+        printf '%s\n' "$1"
+        return 0
+    fi
+    printf '%s\n' "$_cs_bruto" | awk -v estado="$1" '
+        BEGIN { nst = split(estado, linhas, "\n") }
+        /^[A-Za-z0-9-]+[ \t]+"/ { nome = $1; proxima = 0 }
+        /^[ \t]*Modes:/ { proxima = 1; next }
+        proxima && /^[ \t]+[0-9]+x[0-9]+ px,/ {
+            m = $1; r = ""
+            for (i = 2; i <= NF; i++) if ($i ~ /^[0-9.]+$/) r = $i
+            vivo[nome "|" m "@" r] = 1
+            if (index($0, "current") > 0) cur[nome] = m "@" r
+        }
+        END {
+            for (i = 1; i <= nst; i++) {
+                l = linhas[i]
+                if (l == "") continue
+                nc = split(l, c, "|")
+                if (c[2] ~ /^mode:/) {
+                    m = c[2]; sub(/^mode:/, "", m)
+                    # v160 — O Hz NASCE CASADO COM A LISTA VIVA: a string
+                    # que o EDID não imprimiu NÃO entra no conf — o modo
+                    # marcado atual da lista é a verdade (o valor
+                    # arredondado/digitado morre AQUI, antes do disco)
+                    if (m != "-" && m != "" && !(c[1] "|" m in vivo) \
+                        && (c[1] in cur) && cur[c[1]] != m) {
+                        nova = c[1]
+                        for (j = 2; j <= nc; j++)
+                            nova = nova "|" (j == 2 ? "mode:" cur[c[1]] : c[j])
+                        l = nova
+                    }
+                }
+                print l
+            }
+        }
+    '
+}
+
+# v160 — O PREFERIDO BLINDADO (o fallback da lei do recover): o modo que
+# falta ou falha NUNCA deixa a tela sem sinal — o preferido do EDID veste
+# com o VRR do dono quando o servidor aceita (a MESMA cerca nomeada
+# E117/E192: a recusa de adaptive derruba o flag, nunca o pedido).
+veste_preferido() { # $1=nome — veste o $_rec_args do chamador (best-effort)
+    _vp_rc=0
+    _vp_err="$(timeout "$RANDR_T" "$RANDR" --output "$1" --preferred $_rec_args 2>&1 1>/dev/null)" || _vp_rc=$?
+    if [ "$_vp_rc" -ne 0 ] && printf '%s' "$_vp_err" | grep -q 'invalid adaptive sync state'; then
+        timeout "$RANDR_T" "$RANDR" --output "$1" --preferred >/dev/null 2>&1 || true
+    fi
+    return 0
+}
+
+do_recover() {
+    # UM dono por veredito: as QUATRO redes da casa (daemon no
+    # PrepareForSleep(false) e no Unlock, pós-unlock do craft-lock, hook
+    # de sistema e a volta do próprio sono no craft-vigil) disparam o
+    # recover no MESMO instante — o guard de 10s deixa a PRIMEIRA contar
+    # e as demais saírem 0 em silêncio (o flock do apply serializa o
+    # resto).
+    if [ -r "$RECOVER_GUARD" ]; then
+        _idade=$(( $(date +%s) - $(stat -c %Y "$RECOVER_GUARD" 2>/dev/null || echo 0) ))
+        if [ "$_idade" -lt 10 ]; then
+            dlog "recover: já correu há ${_idade}s — sai (a rede viva já fez o ciclo; o guard decide)"
+            return 0
+        fi
+    fi
+    mkdir -p "${RECOVER_GUARD%/*}" 2>/dev/null || true
+    : > "$RECOVER_GUARD" 2>/dev/null || true
+    # v160 — UMA leitura viva só: o bruto alimenta a varredura E o
+    # casador de Hz (zero chamadas extras ao compositor no meio do
+    # ciclo do link — a lista do EDID não muda com o DPMS)
+    bruto="$(timeout "$RANDR_T" "$RANDR" 2>/dev/null)"
+    nomes="$(todas_saidas "$bruto")"
+    if [ -z "$nomes" ]; then
+        dlog "FALHA: recover sem saídas vivas (wlr-randr mudo — o guard do orquestrador toma a frente)"
+        return 1
+    fi
+    printf '%s\n' "$nomes" | while IFS= read -r nome; do
+        [ -n "$nome" ] || continue
+        # o modo: o PERSISTIDO no conf manda; sem conf, o atual do estado
+        # (o EDID já entregou esse modo uma vez — re-aplicar o mesmo
+        # re-treina o link sem inventar resolução)
+        modo="$(modo_do_conf "$nome")"
+        [ -n "$modo" ] || modo="$(modo_do_estado "$nome")"
+        # E192 T3 — o VRR do dono no ciclo do link (adaptive:enabled|disabled
+        # do displays.conf — CONFIRMADO na versão vendida: o wlr-randr 0.5 do
+        # rig aceita --adaptive-sync on e recusa o off com o erro NOMEADO
+        # 'invalid adaptive sync state: off' — o MESMO caminho e a MESMA
+        # queda do apply de E117 vestem aqui: recusa nomeada = o flag morre
+        # da linha e o ciclo RE-RODA com o resto — modo/link primeiro, VRR
+        # quando o servidor aceita)
+        _rec_args=""
+        case "$(adaptive_do_conf "$nome")" in
+            enabled)  _rec_args="--adaptive-sync on" ;;
+            disabled) _rec_args="--adaptive-sync off" ;;
+        esac
+        # 1) OFF — best-effort (o ciclo é a cura, não o estado final)
+        timeout "$RANDR_T" "$RANDR" --output "$nome" --off >/dev/null 2>&1 || true
+        # 2) A PAUSA DE ESTABILIZAÇÃO do link (a MESMA de 1s do ciclo
+        #    off→on do hook E75 — a constante da casa, respeitada)
+        sleep 1
+        # 3) v160 — O ON EXPLÍCITO, SOZINHO NA LINHA (a morte da
+        #    chamada atômica de era: o '--on' COM o '--mode' colado na
+        #    MESMA linha levava o recuso do modo junto — o wlr-randr
+        #    derrubava o pedido INTEIRO e o output acordava
+        #    DPMS-ligado SEM SINAL depois do unlock/wake; o dump v159
+        #    fotografou o conf '@144.000000' morto na lista viva). O
+        #    --on PRIMEIRO, SEMPRE: a lei é a tela com sinal.
+        if ! timeout "$RANDR_T" "$RANDR" --output "$nome" --on >/dev/null 2>&1; then
+            dlog "FALHA: recover $nome --on (rc≠0 — nomeado; a escotilha manual é o craft-rescue-screen)"
+            continue
+        fi
+        # 3b) v160 — O ASSENTO DO LINK DP (300ms): entre o DPMS acordar
+        #     e o modo vestir, o link do amdgpu respira (a mesma física
+        #     do backoff de 800ms do despertar do daemon — aqui em
+        #     300ms, porque o ciclo já pagou 1s no OFF)
+        sleep 0.3
+        # 4) v160 — O MODO EM CHAMADA PRÓPRIA, CASADO COM A LISTA VIVA
+        #    (o '--mode' nunca mais viaja na barra do '--on': o que
+        #    falha é SÓ o modo — e o modo que falha CAI PARA O PREFERIDO)
+        if [ -n "$modo" ]; then
+            caso="$(casar_modo "$nome" "$modo" "$bruto")"
+            caso_ver="${caso%% *}"
+            caso_modo="${caso#* }"
+            if [ "$caso_ver" = "modo" ]; then
+                _rec_rc=0
+                _rec_err="$(timeout "$RANDR_T" "$RANDR" --output "$nome" --mode "$caso_modo" $_rec_args 2>&1 1>/dev/null)" || _rec_rc=$?
+                if [ "$_rec_rc" -ne 0 ] && printf '%s' "$_rec_err" | grep -q 'invalid adaptive sync state'; then
+                    _rec_args=""
+                    _rec_rc=0
+                    _rec_err="$(timeout "$RANDR_T" "$RANDR" --output "$nome" --mode "$caso_modo" 2>&1 1>/dev/null)" || _rec_rc=$?
+                fi
+                if [ "$_rec_rc" -eq 0 ]; then
+                    dlog "recover: $nome — ciclo off→1s→on→0.3s→mode $caso_modo (casado do '$modo' salvo${_rec_args:+ com o VRR}) — o link re-treina com o modo E o VRR do dono (v160)"
+                else
+                    # v160 — O FALLBACK BLINDADO: o modo que falha NUNCA
+                    # derruba a tela — o output já está ON; o preferido
+                    # do EDID veste e o papel fala (a LEI: a tela NUNCA
+                    # acorda sem sinal; o apply da rede veste o resto)
+                    dlog "FALHA: recover $nome --mode $caso_modo (rc=$_rec_rc stderr: ${_rec_err:-<vazio>}) — CAINDO PARA O PREFERIDO do EDID (a tela fica DE PÉ; v160)"
+                    veste_preferido "$nome"
+                fi
+            else
+                # v160 — sem primo vivo em ±0.5 Hz: o preferido direto
+                # (a tela de pé primeiro — nunca o chute do mais próximo;
+                # o apply da rede segue)
+                dlog "recover: $nome — o modo salvo '$modo' NÃO tem primo vivo em ±0.5 Hz — o PREFERIDO do EDID veste o ciclo (a tela nunca fica num modo morto; v160)"
+                veste_preferido "$nome"
+            fi
+        else
+            dlog "recover: $nome — ciclo off→1s→on (sem modo salvo: o EDID manda o preferido)"
+        fi
+    done
+    dlog "recover: ciclo fechado ($(printf '%s\n' "$nomes" | grep -c .) saída(s) varrida(s) dinamicamente)"
+    return 0
+}
+
+# ── E190 T4 — save-event: o evento NATIVO do wl_output grava AGORA ────────
+#     O laço de 4s (do_watch_loop) MORREU com o seu residente: o daemon
+#     agora ouve o wl_output POR EVENTO (cada Mode/Scale do protocolo —
+#     a escolha do dono por QUALQUER porta: wdisplays, wlr-randr, o menu)
+#     e dispara `craft-display save-event` com o DEBOUNCE TRAILING de
+#     400ms já pago lá (a rajada de eventos de uma troca vira UM gesto).
+#     OS MESMOS GATES de sempre vestem o evento: o resume fresco (a
+#     reversão do driver NÃO é escolha), o modo em transição (sem a
+#     marca de atual não entra no conf) e o stamp do arranjo (o boot
+#     não envenena o conf salvo). A gravação é IMEDIATA em relação à
+#     escolha — era o laço de era cobrando 8-12s de estabilidade para
+#     cravar o que o evento entregou no MESMO instante.
+save_event() {
+    _agora="$(state_keys 2>/dev/null | sort | md5sum | cut -d' ' -f1)"
+    # E190 T4 — O ENCERRAMENTO NÃO GRAVA NADA: o wlr-randr falha/muda
+    # quando o compositor desce (wayland-0 fechando) — estado VAZIO é a
+    # recusa HONESTA (o displays.conf do dono NUNCA é sobrescrito com o
+    # lixo da queda da sessão)
+    if [ -z "$_agora" ]; then
+        dlog "save-event: wlr-randr sem resposta (sessão fechando?) — NADA grava (o conf do dono fica)"
+        return 1
+    fi
+    # E106 — A FRONTEIRA ENTRE ESCOLHA E REVERSÃO: divergência com o
+    # marco do resume fresco (<45s) = reversão do driver, NÃO é
+    # escolha: NÃO grava — o reconcile do apply re-assegura o conf.
+    if resume_fresco; then
+        dlog "save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)"
+        return 0
+    fi
+    # E107 — A TRANSIÇÃO NÃO É ESTABILIDADE: leitura sem a marca de
+    # modo atual é o MEIO de uma troca — o do_save espera a marca (até
+    # 5s) e recusa com a prova no papel se ela não assentar
+    if modo_em_curso; then
+        dlog "save-event: modo em transição — o do_save espera a marca assentar (a guarda de 5s de sempre)"
+    fi
+    # E107/E126 — O GATE DO ARRANJO com a DESCULPA EXPIRADA: o apply
+    # desta sessão ainda não assentou (stamp fail) — o estado agora é o
+    # DEFAULT DO BOOT, não a mão do dono; mas o stamp fail com MAIS DE
+    # 2 MINUTOS é arranjo desistido: É ESCOLHA por qualquer porta.
+    if ! grep -qx 'ok' "$STAMP" 2>/dev/null; then
+        _st_age=$(( $(date +%s) - $(stat -c %Y "$STAMP" 2>/dev/null || echo 0) ))
+        if [ "$_st_age" -le 120 ]; then
+            dlog "save-event: o apply desta sessão ainda não assentou (stamp '$(cat "$STAMP" 2>/dev/null || echo ausente)' há ${_st_age}s) — NÃO grava (o conf salvo é a fonte da verdade até o arranjo assentar)"
+            return 0
+        fi
+        dlog "save-event: stamp fail VELHO (${_st_age}s — a desculpa do arranjo a caminho expirou) — é ESCOLHA — gravando (E126)"
+    fi
+    # a escolha do dono por qualquer porta: grava NA HORA
+    if do_save; then
+        dnotify "Arranjo de telas salvo — volta assim nos próximos boots"
+        return 0
+    fi
+    return 1
+}
+
+# ── o MENU (craft-display nu): todos os modos do EDID, aplicado+salvo ────
+menu_pick() {
+    _mp_title="$1"
+    errf="$(mktemp)"
+    ec=0
+    choice="$(craft-pick -T "$_mp_title" 2>"$errf")" || ec=$?
+    rm -f "$errf"
+    # 143 (cross-dismiss) e 2 (toggle) e 1 (ESC) = fechamentos benignos —
+    # a mesma gramática do craft-idle (E46/v2.3.10)
+    case "$ec" in
+        0) printf '%s' "$choice"; return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# E107 — O GESTO DO MENU ASSENTA O ARRANJO: escolha explícita do dono
+# aplicada com sucesso = stamp ok na hora (o watch volta a gravar por
+# qualquer porta) + o save guardado (a transição não entra no conf; a
+# recusa avisa e o watch grava quando assentar).
+menu_escolheu() { # $1 = alvo, $2 = modo mostrado
+    if timeout "$RANDR_T" "$RANDR" --output "$1" --mode "$3" >/dev/null 2>&1; then
+        printf 'ok\n' > "$STAMP" 2>/dev/null || true
+        if do_save; then
+            dnotify "$1: $2 — aplicado e salvo para os próximos boots"
+        else
+            dnotify "$1: $2 aplicado — o registro assenta sozinho quando a tela parar (o watch grava)"
+        fi
+        return 0
+    fi
+    dnotify "Falhou aplicar $2 (log: ~/.cache/elite/display.log)"
+    dlog "FALHA: menu apply $1 --mode $3"
+    return 1
+}
+
+do_menu() {
+    command -v craft-pick >/dev/null 2>&1 || {
+        # sem fuzzel/menu: a porta gráfica direta (o binário existe na ISO)
+        dlog "menu: craft-pick ausente — abrindo wdisplays direto"
+        exec wdisplays 2>/dev/null || dnotify "Nenhuma porta de Displays disponível"
+        exit 0
+    }
+    estado="$(state_keys)"
+    if [ -z "$estado" ]; then
+        dnotify "Não consegui ler as telas agora"
+        exit 1
+    fi
+    n_out="$(printf '%s\n' "$estado" | grep -c .)"
+    alvo=""
+    if [ "$n_out" -gt 1 ]; then
+        itens="$(printf '%s\n' "$estado" | awk -F'|' '{
+            m=$2; sub(/^mode:/,"",m); sub(/@/," @ ",m); sub(/Hz$/," Hz",m)
+            printf "Tela: %s (%s)\n", $1, m
+        }')"
+        escolha="$(printf '%s\n' "$itens" | menu_pick 'Displays — qual tela?')" || exit 0
+        alvo="$(printf '%s' "$escolha" | sed 's/^Tela: //; s/ (.*$//')"
+        [ -n "$alvo" ] || exit 0
+    else
+        alvo="$(printf '%s\n' "$estado" | head -1 | cut -d'|' -f1)"
+    fi
+    linhad="$(printf '%s\n' "$estado" | awk -F'|' -v a="$alvo" '$1==a')"
+    # E109 — A MORTE CALADA DO SINGLE-OUTPUT (o dono: 'Telas e resolução,
+    # eu clico e não acontece nada — nem abre uma janelinha' — o dump
+    # 181701: UM output DP-1 e NENHUMA abertura de menu). O alvo da 1ª
+    # tela nascia de `cut -f1` — o -f corta por TAB, a linha canônica
+    # não tem tab: o alvo recebia A LINHA INTEIRA ('DP-1|mode:…'), o
+    # filtro awk nunca casava e o `[ -n "$linhad" ] || exit 0` matava o
+    # menu SEM JANELA e SEM PALAVRA — morto só nas máquinas de UM monitor
+    # (as de duas telas escolhiam pela 1ª porta e nunca pisaram neste
+    # ramo). A cura é o separador CERTO + a morte NOMEADA (a lei E33: o
+    # desfecho sem tela e sem log é a mentira silenciosa).
+    if [ -z "$linhad" ]; then
+        dlog "FALHA: menu — o output '$alvo' saiu do estado entre a leitura e o filtro (réu nomeado; nada aberto)"
+        dnotify "Não consegui ler '$alvo' agora — tenta de novo (log: ~/.cache/elite/display.log)"
+        exit 1
+    fi
+    cur="$(printf '%s\n' "$linhad" | cut -d'|' -f2 | sed 's/^mode://')"
+    # a lista de modos REAIS do EDID (a porta "todas as detectadas" do dono)
+    modos="$(timeout "$RANDR_T" "$RANDR" 2>/dev/null | awk -v out="$alvo" '
+        $1 == out && /"/ { dentro=1; proxima=0 }
+        dentro && /^  Modes:/ { proxima=1; next }
+        dentro && proxima && /^[ \t]+[0-9]+x[0-9]+ px,/ {
+            m=$1; r=""
+            for (i=2;i<=NF;i++) if ($i ~ /^[0-9.]+$/) r=$i
+            printf "%s @ %s Hz\n", m, r
+        }
+    ')"
+    if [ -z "$modos" ]; then
+        dnotify "Não listei os modos de $alvo — abra o wdisplays"
+        exit 1
+    fi
+    cur_label="$(printf '%s' "$cur" | sed 's/@/ @ /; s/$/ Hz/')"
+    # BLOCO 3 — NITIDEZ ABSOLUTA (a ordem do dono: "priorizando nitidez
+    # absoluta em Full HD (1920x1080) com escala inteira 1.0 em telas
+    # 24"+"): o item nasce quando o EDID do monitor oferece 1920x1080 —
+    # aplica O MAIOR Hz disponível na resolução + escala INTEIRA 1.0
+    # (pixel 1:1, zero blur de escala fracionária) e grava no MESMO gesto
+    # (stamp ok + save — o 1080p@melhor-Hz nasce aplicado em todo boot
+    # pelo apply-boot E129 e reaplicado por rede/logind/heartbeat).
+    # A string do modo é a INTEIRA do EDID (WxH@T com as casas do float —
+    # a lei E96: o que o EDID imprimiu é o que volta, sem reformat %.3f).
+    nitidez_modo="$(printf '%s\n' "$modos" | awk '
+        $1 == "1920x1080" {
+            r = ""
+            for (i = 1; i <= NF; i++) if ($i ~ /^[0-9.]+$/) r = $i
+            if (r + 0 > melhor + 0) { melhor = r; linha = $1 "@" r }
+        }
+        END { print linha }')"
+    nitidez=""
+    [ -n "$nitidez_modo" ] && nitidez="Nitidez máxima (1080p · escala 1.0)"
+    # E110 — O MENU QUE O DONO LÊ (o dump 114852: 'a tela é bem poluída e
+    # não é fácil ter os indicadores do que está marcado'): a lista nascia
+    # do sort -u ALFABÉTICO — '1024x768' antes de '1920x1080', as taxas
+    # misturadas, o atual perdido no meio. A cura: resolução de cima para
+    # baixo (numérica), dentro dela a maior taxa primeiro, o modo atual
+    # com o marcador ← atual (o dono nunca perde o ponto). Os rótulos de
+    # ação saem da fala técnica e entram na língua do usuário leigo —
+    # 'aplicar por lá já salva automático' (a cura do auto-save já era o
+    # desenho: menu_escolheu aplica E grava; o item de guardar segue para
+    # o arrangement feito fora da porta, agora com nome que explica).
+    itens="$(printf '%s\n' "$modos" \
+        | awk -v c="$cur_label" '
+            $0 == c { print "1\t" $0 " ← atual"; next }
+            { print "2\t" $0 }' \
+        | awk -F'\t' '
+            {
+                m=$2; res=m; sub(/ @ .*/, "", res);
+                split(res, wh, "x");
+                chave = (wh[1]+0)*100000 + (wh[2]+0);
+                hz=m; sub(/.*@/, "", hz); sub(/ Hz.*/, "", hz);
+                if ($1 == "1") chave = chave * 1000 + 999999; else chave = chave * 1000 + hz*10;
+                printf "%015d\t%s\n", chave, $2
+            }' | sort -r | cut -f2-)"
+    if [ -n "$nitidez" ]; then
+        itens="$(printf '%s\n' "$itens" "$nitidez")"
+    fi
+    itens="$(printf '%s\n' "$itens" \
+        "Melhor qualidade do monitor" \
+        "Duas telas: posição/escala (avançado)" \
+        "Guardar como está agora (para os próximos boots)")"
+    escolha="$(printf '%s\n' "$itens" | menu_pick "Displays — $alvo")" || exit 0
+    case "$escolha" in
+        'Nitidez máxima (1080p · escala 1.0)')
+            # BLOCO 3 — a escala INTEIRA 1.0 vai na MESMA linha do modo
+            # (a bandeira local do E113 — o wlr-randr da máquina aceita o
+            # que aceita): nitidez pixel a pixel, sem cair no 60 Hz e sem
+            # escala fracionária; o stamp ok nasce do FEITO (E106).
+            if timeout "$RANDR_T" "$RANDR" --output "$alvo" --mode "$nitidez_modo" $RANDR_SCALE_FLAG 1 >/dev/null 2>&1; then
+                printf 'ok\n' > "$STAMP" 2>/dev/null || true
+                if do_save; then
+                    dnotify "$alvo: 1080p no maior Hz · escala 1.0 — nitidez pixel a pixel, salvo para os próximos boots"
+                else
+                    dnotify "$alvo: 1080p · escala 1.0 aplicado — o registro assenta quando a tela parar (o watch grava)"
+                fi
+            else
+                dnotify "Falhou aplicar a nitidez máxima (log: ~/.cache/elite/display.log)"
+                dlog "FALHA: menu nitidez $alvo --mode $nitidez_modo"
+            fi
+            exit 0 ;;
+        'Melhor qualidade do monitor')
+            if timeout "$RANDR_T" "$RANDR" --output "$alvo" --preferred >/dev/null 2>&1; then
+                printf 'ok\n' > "$STAMP" 2>/dev/null || true
+                if do_save; then
+                    dnotify "$alvo no modo preferido — salvo para os próximos boots"
+                else
+                    dnotify "$alvo no modo preferido — o registro assenta quando a tela parar"
+                fi
+            else
+                dnotify "Falhou aplicar o modo preferido (log: ~/.cache/elite/display.log)"
+            fi
+            exit 0 ;;
+        'Duas telas: posição/escala (avançado)')
+            if command -v wdisplays >/dev/null 2>&1; then
+                exec wdisplays   # o watch grava o que o dono fechar configurado
+            else
+                dnotify "wdisplays não está instalado"
+            fi
+            exit 0 ;;
+        'Guardar como está agora (para os próximos boots)')
+            do_save && dnotify "Arranjo atual salvo para os próximos boots"
+            exit 0 ;;
+        '← atual'|*←\ atual) exit 0 ;;
+        *)
+            modo="$(printf '%s' "$escolha" | sed 's/ ← atual$//; s/ @ /@/; s/ Hz$//')"
+            menu_escolheu "$alvo" "$escolha" "$modo"
+            exit 0 ;;
+    esac
+}
+
+# E90 — O VERBO SEGURO ANTES DE QUALQUER AÇÃO (o contrato 35-ajuda: o
+# desconhecido NUNCA cai no seletor da casa — a descoberta sai 0 sem
+# tocar em display nenhum; 1.0-107.3: o 'menu fuzzel' de era era a
+# narrativa do seletor antigo — TODO seletor da casa é o craft-pick)
+case "${1:-}" in
+    -h|--help|uso)
+        printf '%s\n' \
+            'uso: craft-display [apply|apply-boot|save|recover|status|menu|icc] — a tela que lembra' \
+            '' \
+            '  apply        aplica e GRAVA o arranjo atual' \
+            '  apply-boot   o arranjo salvo nasce aplicado (a 1ª linha da sessão)' \
+            '  save         fotografa o AGORA no displays.conf' \
+            '  save-event   o evento do wl_output gravado (o daemon ouve o modo/Hz/res e dispara AQUI — debounce 400ms)' \
+            '  recover      ciclo off→1s→on→0.3s→mode POR SAÍDA VIVA (a cura do' \
+            '               DP sem sinal pós-resume/unlock: o --on SOZINHO na' \
+            '               linha, o modo casado ±0.5 Hz DEPOIS em chamada' \
+            '               própria, o preferido no fallback — a tela NUNCA' \
+            '               acorda sem sinal; guard de 10s = um dono só)' \
+            '  status       salvo vs atual (+ o stamp da sessão)' \
+            '  menu         o seletor da casa (craft-pick) com TODOS os modos do EDID' \
+            '               (+ Nitidez máxima: 1080p no maior Hz · escala inteira 1.0)' \
+            '  icc          registra/lista perfis de cor (.icc — fronteira nomeada:' \
+            '               o labwc sem protocolo de cor não veste, não finge)' \
+            '  -h | --help | uso   este papel'
+        exit 0 ;;
+esac
+
+case "${1:-}" in
+    apply)  do_apply ;;
+    apply-boot) apply_boot ;;
+    save)   do_save; exit $? ;;
+    # E106/5a — a rede do recover (a cura do DP sem sinal): o daemon no
+    # PrepareForSleep(false)/Unlock, o pós-unlock do craft-lock, o hook de
+    # sistema e a volta do sono no craft-vigil — o guard de 10s casa UM
+    # dono por veredito e TODAS saem idempotentes.
+    recover) do_recover; exit 0 ;;
+    watch-save)
+        # E190 T4 — A VAGA MORREU (o laço de 4s de era e o seu residente):
+        # o ouvidor é o wl_output NATIVO do daemon (cada Mode/Scale vale
+        # UM save-event com debounce de 400ms) — a porta antiga responde
+        # honesto e NUNCA mais faz laço (o rig de era que ainda chama
+        # recebe o eco da aposentadoria no papel)
+        dlog "watch-save: APOSENTADO (E190 — o evento do wl_output no daemon é o dono; o laço de 4s morreu)"
+        printf 'watch-save: aposentado — o evento wl_output do elite-daemon gravou o lugar (E190)\n'
+        exit 0 ;;
+    save-event)
+        # E190 T4 — O EVENTO NATIVO (o daemon ouve o wl_output e dispara
+        # AQUI com o debounce trailing de 400ms pago): os gates de sempre
+        # (resume fresco, transição, stamp) vestem o evento — a gravação
+        # é IMEDIATA em relação à escolha do dono
+        save_event
+        exit $? ;;
+    status)
+        # E106 — O STATUS QUE FALAVA SOZINHO: seções vazias ganham LINHA
+        # NOMEADA e exit ≠ 0 quando a realidade não responde. E107 — o
+        # estado do stamp também é veredito (o eco mentiroso do retry
+        # morre na transparência: o papel mostra a máquina inteira).
+        _rc=0
+        echo "── salvo ($(basename "$CONF")) em $CONF_DIR"
+        if [ -s "$CONF" ]; then
+            conf_keys || true
+            grep -Eq 'mode:-\||\|mode:[0-9]+x[0-9]+\|' "$CONF" 2>/dev/null && echo "   (conf doente: mode sem a taxa completa no disco — a persistência dorme; escolha o modo no wdisplays e aplique para curar — o watch grava — E108/E194)"
+        else
+            echo "   (sem conf em disco — nenhuma escolha registrada ainda)"
+        fi
+        echo "── agora:"
+        st="$(state_keys 2>/dev/null)"
+        if [ -n "$st" ]; then
+            printf '%s\n' "$st"
+        else
+            echo "   (wlr-randr sem resposta — WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-<não setado>}, HOME=${HOME:-<não setado>})"
+            _rc=1
+        fi
+        echo "── stamp da sessão:"
+        if [ -f "$STAMP" ]; then
+            echo "   $(cat "$STAMP" 2>/dev/null || echo '(ilegível)')"
+        else
+            echo "   (sem stamp — o apply ainda não rodou nesta sessão)"
+        fi
+        exit "$_rc" ;;
+    icc)
+        # 1.0-93 — OS PERFIS ICC DA CASA (a ordem do dono: perfis .icc de
+        # ~/.local/share/icc/ carregados automaticamente no arranjo). A
+        # PERÍCIA HONESTA: o labwc AINDA não fala o protocolo
+        # color-management do Wayland (zwlr_output_color) — este verbo
+        # REGISTRA e VERIFICA os perfis do dono (nome, tamanho, data) e
+        # nomeia a fronteira: quando o compositor ganhar o protocolo, o
+        # apply veste o perfil de cada saída por aqui (a detecção já
+        # mora no comando: o wlr-randr do labwc rejeita --color-profile
+        # com rc≠0 e o papel fala). Nada de fingir calibração (L6).
+        _iccd="${XDG_DATA_HOME:-$HOME/.local/share}/icc"
+        echo "── perfis ICC (~/.local/share/icc)"
+        _n=0
+        if [ -d "$_iccd" ]; then
+            for _p in "$_iccd"/*.icc "$_iccd"/*.icm; do
+                [ -f "$_p" ] || continue
+                _sz="$(stat -c %s "$_p" 2>/dev/null || echo '?')"
+                _dt="$(stat -c %y "$_p" 2>/dev/null | cut -d' ' -f1 || echo '?')"
+                printf '   %s (%s bytes, %s)\n' "$(basename "$_p")" "$_sz" "$_dt"
+                _n=$((_n+1))
+            done
+        fi
+        [ "$_n" -gt 0 ] || echo "   (nenhum perfil — coloque os .icc em ~/.local/share/icc)"
+        # a fronteira nomeada: o protocolo de cor do compositor
+        if command -v wlr-randr >/dev/null 2>&1 \
+           && timeout "$RANDR_T" "$RANDR" --output X --color-profile teste 2>/dev/null; then
+            echo "── o compositor FALA color-profile: o apply veste o perfil de cada saída (a era nova chegou)"
+        else
+            echo "── o labwc ainda não fala o protocolo de cor do Wayland — os perfis ficam REGISTRADOS"
+            echo "   (a calibração de verdade é o perfil na mão do dono; quando o compositor abrir o"
+            echo "    protocolo, o apply da casa veste cada saída — nomeado, não fingido)"
+        fi
+        exit 0 ;;
+    *)      do_menu ;;
+esac
+total 12
+drwxr-xr-x  2 chris chris 220 15 dez 18:09 .
+drwx------ 14 chris chris 420 15 dez 18:10 ..
+-rw-r--r--  1 chris chris 195 15 dez 18:09 audio-known
+srw-------  1 chris chris   0 15 dez 18:06 bus.sock
+-rw-r--r--  1 chris chris   3 15 dez 18:06 display-applied
+-rw-r--r--  1 chris chris   0 15 dez 18:06 display-apply.lock
+-rw-r--r--  1 chris chris   0 15 dez 18:06 resident-dock.lock
+-rw-r--r--  1 chris chris   0 15 dez 18:06 resident-swaync.lock
+-rw-r--r--  1 chris chris   0 15 dez 18:06 resident-swayosd.lock
+-rw-r--r--  1 chris chris   0 15 dez 18:06 resident-topbar.lock
+-rw-r--r--  1 chris chris   4 15 dez 18:06 session.lock
+desk atual: N/A
+--- bars.log (ultimas 100 linhas) ---
+elite-daemon supervise: swayosd no ar (pid 1083)
+elite-daemon supervise: swaync no ar (pid 1084)
+elite-core: o bus da sessão vive em "/run/user/1000/elite/bus.sock"
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 21:15:19.034: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+elite-daemon: jogo/perfil aplicado — modo balanceado (CPU schedutil · GPU auto — o sysfs multi-hardware vestiu)
+elite-daemon: bus.cliente 1 = craft-bar-rs (a sessão ganhou olhos)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+swaync-Message: 21:15:19.521: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 21:15:19.522: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 21:15:19.525: factory.vala:58: Loading widget: title
+swaync-Message: 21:15:19.525: factory.vala:58: Loading widget: dnd
+swaync-Message: 21:15:19.525: factory.vala:17: Loading widget: widget-notifications
+elite-daemon: bus.cliente 3 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon: bus.cliente 4 = elite-daemon-desk (a sessão ganhou olhos)
+elite-daemon supervise: wallpaper no ar (pid 14932)
+elite-daemon session: saída limpa — filhos encerrados, session.lock fora do chão (/run/user/1000/elite/session.lock — 1.0-102)
+elite-daemon session: boot 4f9dbcfc-cfbd-4b4b-931f-d53dae4a1e26 — o papel do boot corrente começa aqui (F3 A-2)
+elite-daemon: bus VIVO no ar (/run/user/1000/elite/bus.sock)
+elite-daemon: cliente Wayland NATIVO no ar (foreign-toplevel + idle-notify)
+elite-daemon: arranque — o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)
+elite-daemon session: ouvidores no ar (bus.sock + wayland nativo + mpris + áudio + netlink som/drm + bluetooth + rede iwd+networkd por evento + discos UDisks2 por evento + logind sono/unlock + wake-guard pré-sono + re-aplicação do monitor do boot + o ouvidor do gamemoded (ClientCount — o jogo que pede sozinho veste a pilha, F29) + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero Xwayland no boot)
+elite-daemon: o flock da porta session ADOTADO pelo fd da posse (ELITE_LOCK_FD=3) — reexec ou 1ª instância: MESMO dono 983, mesma trava
+elite-daemon session: no ar (5 vaga(s) — gate de posse E135 ativo; papel em /home/chris/.cache/elite/bars.log)
+elite-daemon supervise: topbar no ar (pid 1062)
+elite-daemon supervise: dock no ar (pid 1064)
+elite-daemon supervise: swayosd no ar (pid 1068)
+elite-daemon supervise: swaync no ar (pid 1073)
+elite-core: o bus da sessão vive em "/run/user/1000/elite/bus.sock"
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 16:56:50.722: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+elite-daemon: jogo/perfil aplicado — modo balanceado (CPU schedutil · GPU auto — o sysfs multi-hardware vestiu)
+elite-daemon: bus.cliente 1 = craft-bar-rs (a sessão ganhou olhos)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+swaync-Message: 16:56:51.212: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 16:56:51.213: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 16:56:51.216: factory.vala:58: Loading widget: title
+swaync-Message: 16:56:51.216: factory.vala:58: Loading widget: dnd
+swaync-Message: 16:56:51.216: factory.vala:17: Loading widget: widget-notifications
+elite-daemon: vigília E60 — travado 15min, dormindo
+elite-daemon: rede revalidada pós-sono (offline — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (Wi-Fi vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (Wi-Fi vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: a marca de pós-sono está FRESCA — o áudio veste a foto pré-sono (E190 T3)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon: rede revalidada pós-sono (cabo vivo — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)
+elite-daemon session: saída limpa — filhos encerrados, session.lock fora do chão (/run/user/1000/elite/session.lock — 1.0-102)
+elite-daemon session: boot 4f9dbcfc-cfbd-4b4b-931f-d53dae4a1e26 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 17:16:33.610: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+swaync-Message: 17:16:33.943: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 17:16:33.944: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 17:16:33.947: factory.vala:58: Loading widget: title
+swaync-Message: 17:16:33.947: factory.vala:58: Loading widget: dnd
+swaync-Message: 17:16:33.947: factory.vala:17: Loading widget: widget-notifications
+SwayOSD LibInput Backend isn't available, waiting...
+elite-daemon session: boot 4f9dbcfc-cfbd-4b4b-931f-d53dae4a1e26 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 17:16:42.549: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+swaync-Message: 17:16:42.883: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 17:16:42.884: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 17:16:42.887: factory.vala:58: Loading widget: title
+swaync-Message: 17:16:42.887: factory.vala:58: Loading widget: dnd
+swaync-Message: 17:16:42.887: factory.vala:17: Loading widget: widget-notifications
+SwayOSD LibInput Backend isn't available, waiting...
+Gdk-Message: 18:05:53.225: Lost connection to Wayland compositor.
+Gdk-Message: 18:05:53.225: Lost connection to Wayland compositor.
+elite-daemon session: boot 6812e132-f7ae-444e-8101-39fdb919ae0a — o papel do boot corrente começa aqui (F3 A-2)
+elite-daemon: bus VIVO no ar (/run/user/1000/elite/bus.sock)
+mesa: o compositor anuncia ext_workspace_manager_v1 v1 — a sonda registra; a migração da mesa aprendida para o protocolo nasce quando o rig confirmar
+elite-daemon: cliente Wayland NATIVO no ar (foreign-toplevel + idle-notify)
+elite-daemon: arranque — o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)
+elite-daemon session: ouvidores no ar (bus.sock + wayland nativo + mpris + áudio + netlink som/drm + bluetooth + rede iwd+networkd por evento + discos UDisks2 por evento + logind sono/unlock + wake-guard pré-sono + re-aplicação do monitor do boot + o ouvidor do gamemoded (ClientCount — o jogo que pede sozinho veste a pilha, F29) + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero Xwayland no boot)
+elite-daemon: o flock da porta session ADOTADO pelo fd da posse (ELITE_LOCK_FD=3) — reexec ou 1ª instância: MESMO dono 994, mesma trava
+elite-daemon session: no ar (5 vaga(s) — gate de posse E135 ativo; papel em /home/chris/.cache/elite/bars.log)
+elite-daemon supervise: topbar no ar (pid 1073)
+elite-daemon supervise: dock no ar (pid 1077)
+elite-daemon supervise: swayosd no ar (pid 1079)
+elite-daemon supervise: swaync no ar (pid 1086)
+elite-core: o bus da sessão vive em "/run/user/1000/elite/bus.sock"
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 18:06:14.167: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+elite-daemon: jogo/perfil aplicado — modo balanceado (CPU schedutil · GPU auto — o sysfs multi-hardware vestiu)
+elite-daemon: bus.cliente 1 = craft-bar-rs (a sessão ganhou olhos)
+elite-daemon: bus.cliente 2 = craft-dock-rs (a sessão ganhou olhos)
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 18:06:14.651: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 18:06:14.652: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 18:06:14.656: factory.vala:58: Loading widget: title
+swaync-Message: 18:06:14.656: factory.vala:58: Loading widget: dnd
+swaync-Message: 18:06:14.656: factory.vala:17: Loading widget: widget-notifications
+elite-daemon: bus.cliente 3 = craft-audit (a sessão ganhou olhos)
+elite-daemon: bus.cliente 4 = craft-audit (a sessão ganhou olhos)
+
+=== 7. SERVICOS, BOOT, AUDIO, REDE E JOURNAL WARNINGS ===
+Startup finished in 7.856s (firmware) + 3.052s (loader) + 3.077s (kernel) + 1.733s (userspace) = 15.720s 
+graphical.target reached after 1.733s in userspace.
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+PipeWire 'pipewire-0' [1.6.12, chris@archpc, cookie:4279675526]
+ └─ Clients:
+        32. WirePlumber                         [1.6.12, chris@archpc, pid:1099]
+        33. pipewire                            [1.6.12, chris@archpc, pid:1100]
+        34. pactl                               [1.6.12, chris@archpc, pid:1017]
+        48. WirePlumber [client]                [1.6.12, chris@archpc, pid:1099]
+        49. xdg-desktop-portal                  [1.6.12, chris@archpc, pid:1114]
+        50. xdg-desktop-portal-wlr              [1.6.12, chris@archpc, pid:1252]
+        82. Firefox                             [1.6.12, chris@archpc, pid:2246]
+        90. wpctl                               [1.6.12, chris@archpc, pid:7169]
+
+Audio
+ ├─ Devices:
+ │      51. Navi 31 HDMI/DP Audio               [alsa]
+ │      52. fifine Microphone                   [alsa]
+ │      53. Starship/Matisse HD Audio Controller [alsa]
+ │      76. HB200                               [bluez5]
+ │  
+ ├─ Sinks:
+ │      36. fifine Microphone Estéreo analógico [vol: 0.70]
+ │      46. Starship/Matisse HD Audio Controller Estéreo analógico [vol: 0.40]
+ │      57. Navi 31 HDMI/DP Audio Digital Stereo (HDMI 4) [24G42HE] [vol: 1.00]
+ │  *   78. HB200                               [vol: 0.65]
+ │  
+ ├─ Sources:
+ │      45. Starship/Matisse HD Audio Controller Estéreo analógico [vol: 1.00]
+ │  *   47. fifine Microphone Mono              [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Video
+ ├─ Devices:
+ │      58. Xiaomi Webcam                       [v4l2]
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp7s0           UP             192.168.1.198/24 metric 100 2804:bc8:200:1840::ca4/128 fd71:f6aa:f7ec::ca4/128 fd71:f6aa:f7ec:0:c16:c0df:94a5:de88/64 fd71:f6aa:f7ec:0:5a11:22ff:fed6:1f1e/64 2804:bc8:200:1840:ed5f:d87f:bf49:c2a7/64 2804:bc8:200:1840:5a11:22ff:fed6:1f1e/64 fe80::5a11:22ff:fed6:1f1e/64 
+wlan0            UP             192.168.1.145/24 metric 600 2804:bc8:200:1840::ca3/128 fd71:f6aa:f7ec::ca3/128 2804:bc8:200:1840:4d20:5471:adee:6fb1/64 2804:bc8:200:1840:f242:1cff:fe62:5abb/64 fd71:f6aa:f7ec:0:4b0e:44:f517:312c/64 fd71:f6aa:f7ec:0:f242:1cff:fe62:5abb/64 fe80::f242:1cff:fe62:5abb/64 
+dez 15 18:06:11 archpc kernel: virt/tdx: TDX not supported by the host platform
+dez 15 18:06:11 archpc kernel: pci 0000:00:01.1: bridge has subordinate 01 but max busn 02
+dez 15 18:06:11 archpc kernel: usbhid 3-1:1.4: couldn't find an input interrupt endpoint
+dez 15 18:06:11 archpc kernel: amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
+dez 15 18:06:11 archpc kernel: nvme nvme0: missing or invalid SUBNQN field.
+dez 15 18:06:11 archpc kernel: asus_wmi: failed to register LPS0 sleep handler in asus-wmi
+dez 15 18:06:12 archpc dbus-broker-launch[703]: Activation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.
+dez 15 18:06:12 archpc sddm[906]: Authentication information: SDDM::Auth::INFO_UNKNOWN "Welcome to \u001B[38;2;23;147;209mArchcraft\u001B[0m!\n\n\u001B[35mHome:\u001B[0m https://archcraft.io\n\u001B[35mWiki:\u001B[0m https://wiki.archcraft.io\n\n\u001B[32mDeveloped By:\u001B[0m Aditya Shakya \u001B[33m<http://www.github.com/adi1090x>\u001B[0m\n\n\u001B[41m     \u001B[42m     \u001B[43m     \u001B[44m     \u001B[45m     \u001B[46m     \u001B[47m     \u001B[0m\n"
+dez 15 18:06:13 archpc dbus-broker-launch[984]: Service file '/usr/share//dbus-1/services/org.erikreider.swaync.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+dez 15 18:06:13 archpc dbus-broker-launch[984]: Service file '/usr/share//dbus-1/services/org.xfce.Thunar.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+dez 15 18:06:13 archpc dbus-broker-launch[984]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Cache1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Cache1'.
+dez 15 18:06:13 archpc dbus-broker-launch[984]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Manager1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Manager1'.
+dez 15 18:06:13 archpc dbus-broker-launch[984]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Thumbnailer1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Thumbnailer1'.
+dez 15 18:06:14 archpc lxqt-policykit-agent[993]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+dez 15 18:06:14 archpc wireplumber[1099]: default: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner
+dez 15 18:06:30 archpc dbus-broker[704]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.39.
+dez 15 18:06:41 archpc dbus-broker[704]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.39.
+dez 15 18:06:49 archpc bluetoothd[707]: Authentication attempt without agent
+dez 15 18:06:49 archpc bluetoothd[707]: profiles/audio/a2dp.c:auth_cb() Access denied: org.bluez.Error.Rejected
+dez 15 18:06:49 archpc bluetoothd[707]: Authentication attempt without agent
+dez 15 18:06:49 archpc bluetoothd[707]: src/profile.c:ext_auth() Hands-Free Voice gateway rejected ED:25:F0:0E:B7:A4: org.bluez.Error.Rejected
+dez 15 18:08:00 archpc /usr/lib/xdg-desktop-portal[1114]: A backend call failed: Inhibiting other than idle not supported
+  # │ Tipo   │ Pre # │ Data                     │ Usuário │ Limpeza  │ Descrição       │ Dados de usuário
+────┼────────┼───────┼──────────────────────────┼─────────┼──────────┼─────────────────┼─────────────────
+  0 │ single │       │                          │ root    │          │ current         │
+325 │ single │       │ seg 14 dez 2026 19:00:07 │ root    │ timeline │ timeline        │
+326 │ single │       │ seg 14 dez 2026 20:00:00 │ root    │ timeline │ timeline        │
+327 │ single │       │ seg 14 dez 2026 22:00:06 │ root    │ timeline │ timeline        │
+328 │ single │       │ ter 15 dez 2026 17:00:00 │ root    │ timeline │ timeline        │
+329 │ pre    │       │ ter 15 dez 2026 17:15:46 │ root    │          │ elite-sysupdate │
+330 │ post   │   329 │ ter 15 dez 2026 17:16:44 │ root    │          │ elite-sysupdate │
+331 │ single │       │ ter 15 dez 2026 18:03:29 │ root    │ timeline │ timeline        │
