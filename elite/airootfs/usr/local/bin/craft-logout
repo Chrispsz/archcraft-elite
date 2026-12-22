@@ -80,8 +80,31 @@ encerra() { # encerra <nome...> — TERM, assenta, KILL o teimoso
     done
 }
 
+# 0. v170 — AS UNITS DO USERD PARAM PRIMEIRO (A CURA DA TELA CINZA — a
+#    evidência do dono: o "Encerrar Sessão" deixava a tela cinza). A
+#    CAUSA-RAIZ: as units têm Restart=always — o SIGTERM que este script
+#    dava em cada morador era RESPONDIDO pelo systemd com um renascer em
+#    0.5s (o daemon voltava, adotava/recriava bar+dock, que voltavam…),
+#    o teto de 4s expirava com a família em purgatório de restart e o
+#    `labwc --exit` fechava a porta COM CLIENTES layer-shell VIVOS
+#    segurando o assento — tela cinza até o userd desistir. A ORDEM
+#    NOVA: o STOP EXPLÍCITO das units honra o Restart=always (stop não
+#    renasce), o PartOf despeja junto e o KillMode=process (v170) mata
+#    só o ExecStart — os residentes adotados sobrevivem ao stop para a
+#    colheita manual abaixo, sem cgroup nuked de surpresa.
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user stop elite-daemon.service craft-bar-rs.service craft-dock-rs.service >/dev/null 2>&1 || true
+    # o PartOf=graphical-session.target em ação (a sessão gráfica inteira
+    # desce — nunca órfão de target vivo)
+    systemctl --user stop graphical-session.target >/dev/null 2>&1 || true
+    # o FAILED do crash-loop de era não contamina o próximo login
+    systemctl --user reset-failed elite-daemon.service craft-bar-rs.service craft-dock-rs.service >/dev/null 2>&1 || true
+    dlog "units do userd paradas (daemon/bar/dock + graphical-session.target — o stop é a lei contra o Restart=always)"
+fi
 # 1. O ORQUESTRADOR PRIMEIRO (quem respawnava a família — derrubar a
-#    barra antes dele era a comédia de era: nascia de novo em 2s)
+#    barra antes dele era a comédia de era: nascia de novo em 2s; com o
+#    STOP acima o systemd não renasce mais — isto é a rede do rig sem
+#    unit, o fallback de sempre)
 encerra elite-daemon
 # 2. AS SUPERFÍCIES (a barra e a dock — os clientes de display)
 encerra craft-bar-rs craft-dock-rs

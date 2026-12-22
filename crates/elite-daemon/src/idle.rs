@@ -419,6 +419,49 @@ pub fn nota_vigia(msg: &str) {
     }
 }
 
+/// v170 — QUEM ESTÁ SEGURANDO A VIGÍLIA? (o juízo nomeado: a evidência
+/// real do dono — o daemon repetindo a cada 30s que "inibidores
+/// seguram" com o `systemd-inhibit --list` VAZIO — era um holder
+/// ANÔNIMO: ou o cookie ScreenSaver do portal que ficou órfão, ou a
+/// mídia MPRIS zombie; o papel nunca dizia QUAL. Agora o juízo devolve
+/// o holder NOMEADO — o log de cada degrau diz quem segura e por quê).
+pub fn inibidor_segurando() -> Option<String> {
+    // 0) o ScreenSaver da casa (os cookies do portal/navegador/Steam —
+    //    INVISÍVEIS no systemd-inhibit --list: eles não são inibidores
+    //    do logind — a evidência do dono mora exatamente aqui)
+    if let Some(resumo) = crate::screensaver::resumo_vivo() {
+        return Some(resumo);
+    }
+    // 1) a mídia da casa (MPRIS tocando)
+    if crate::mpris::tocando() {
+        return Some("mídia MPRIS tocando".into());
+    }
+    // 2) os inhibitors "idle"/"sleep" do logind (o jogo manual da casa
+    //    E o de fora — modo block, delay não segura; o ListInhibitors
+    //    nomeia who/what/mode)
+    let Some(c) = conn_system() else {
+        return None;
+    };
+    let Ok(p) = zbus::blocking::Proxy::new(
+        c,
+        "org.freedesktop.login1",
+        "/org/freedesktop/login1",
+        "org.freedesktop.login1.Manager",
+    ) else {
+        return None;
+    };
+    let Ok(lista) = p.call::<_, _, Vec<(String, String, String, String)>>("ListInhibitors", &()) else {
+        return None;
+    };
+    lista
+        .iter()
+        .find(|(what, _, _, mode)| {
+            let segura = what.split(':').any(|w| w == "idle" || w == "sleep");
+            segura && mode != "delay"
+        })
+        .map(|(what, who, _, mode)| format!("logind: {who} ({what} · {mode})"))
+}
+
 /// OS INIBIDORES seguram a trava? (mídia = MPRIS tocando; jogo manual
 /// = inhibitor "idle:sleep" block no logind — o holder do craft-game
 /// arma OS DOIS na 1.0-107; a diretriz: "honrar rigorosamente os
@@ -430,43 +473,32 @@ pub fn nota_vigia(msg: &str) {
 /// e "sleep" idem; um inhibitor de "sleep" PURO também segura a vigília
 /// da casa: quem proibiu dormir não pode ser travado e deitado).
 pub fn inibidores_seguram() -> bool {
-    // 0) v169 — O SCREENSAVER DA CASA (o org.freedesktop.ScreenSaver que
-    //    o daemon AGORA serve: o Inhibit do navegador/player/Steam chega
-    //    pelo portal-gtk em forma de cookie VIVO — sem esta voz o vídeo
-    //    travava na cara do dono DURANTE a reprodução, a evidência do
-    //    dump_consolidado 1.0-168)
-    if crate::screensaver::algum_vivo() {
-        return true;
+    inibidor_segurando().is_some()
+}
+
+/// v170 — A MEMÓRIA DA TRANSIÇÃO (o papel só fala QUANDO O MUNDO MUDA
+/// de juízo: o retry de 30s de era repetia a MESMA linha anônima para
+/// sempre — o spam que escondia o holder órfão por dias). O início da
+/// espera nomeia o holder; o fim dela confessa a soltura; o meio é
+/// silêncio. A porta dos degraus da wayland.rs (tela/lock/suspend).
+static ESPERAVA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn julga_e_loga(degrau: &str) -> bool {
+    use std::sync::atomic::Ordering;
+    let Some(holder) = inibidor_segurando() else {
+        if ESPERAVA.swap(false, Ordering::SeqCst) {
+            eprintln!(
+                "elite-daemon: {degrau} — a espera ACABOU (nenhum inibidor vivo; o retry de 30s sai de cena — v170: o papel só narra transições)"
+            );
+        }
+        return false;
+    };
+    if !ESPERAVA.swap(true, Ordering::SeqCst) {
+        eprintln!(
+            "elite-daemon: {degrau} — a espera COMEÇOU ({holder}; o retry de 30s re-julga — v170: o holder é NOMEADO e a linha é ÚNICA por episódio)"
+        );
     }
-    // 1) a mídia da casa (MPRIS tocando)
-    if crate::mpris::tocando() {
-        return true;
-    }
-    // 2) os inhibitors "idle"/"sleep" do logind (o jogo manual da casa
-    //    E o de fora — modo block, delay não segura)
-    // 1.0-110 T3 — A CONEXÃO COMPARTILHADA (proibido abrir por chamada):
-    // o mesmo fio do verbo do sono julga os inibidores
-    let Some(c) = conn_system() else {
-        return false;
-    };
-    let Ok(p) = zbus::blocking::Proxy::new(
-        c,
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-    ) else {
-        return false;
-    };
-    // ListInhibitors devolve (what, who, why, mode) por linha
-    let Ok(lista) = p.call::<_, _, Vec<(String, String, String, String)>>("ListInhibitors", &()) else {
-        return false;
-    };
-    lista
-        .iter()
-        .any(|(what, _, _, mode)| {
-            let segura = what.split(':').any(|w| w == "idle" || w == "sleep");
-            segura && mode != "delay"
-        })
+    true
 }
 
 #[cfg(test)]

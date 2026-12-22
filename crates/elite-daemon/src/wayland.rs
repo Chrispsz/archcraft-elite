@@ -1363,10 +1363,9 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                 // apaga na cara de quem assiste/joga); o retry de 30s
                 // re-julga o mundo a cada meia volta.
                 1 => {
-                    if casa_idle::inibidores_seguram() {
-                        eprintln!(
-                            "elite-daemon: tela — inibidores de jogo/mídia seguram (o apagar espera; o retry de 30s renasce armado)"
-                        );
+                    // v170 — O JUÍZO NOMEADO E A TRANSIÇÃO (o holder
+                    // anônimo de era era o réu da espera eterna)
+                    if casa_idle::julga_e_loga("tela") {
                         arma_idle_ms(30_000, 1);
                     } else {
                         eprintln!(
@@ -1388,10 +1387,9 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                     // cortar a saída). A tela só apaga de fato no sono
                     // REAL do SUSPEND_MIN (tipo 2) — e o despertar do
                     // main.rs religa tudo (o caminho de sempre).
-                    if casa_idle::inibidores_seguram() {
-                        eprintln!(
-                            "elite-daemon: idle batido — inibidores de jogo/mídia seguram (a trava espera — o retry de 30s renasce armado, 1.0-110)"
-                        );
+                    // v170 — O JUÍZO NOMEADO E A TRANSIÇÃO (idem o degrau
+                    // da tela: o holder NOMEADO, a linha ÚNICA por episódio)
+                    if casa_idle::julga_e_loga("lock") {
                         // 1.0-110 T3 — O RETRY DE 30s (a cadeia NUNCA
                         // para: de era o inibido só LOGAVA e DESARMAVA —
                         // o lock morria junto e o dono que pausasse o
@@ -1426,10 +1424,9 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                     // a trava viva (de era só desarmava calado: a
                     // cadeia MORRIA no inibidor — o dono que pausasse
                     // a mídia travado nunca mais dormia)
-                    if estado.trava_armada && casa_idle::inibidores_seguram() {
-                        eprintln!(
-                            "elite-daemon: vigília E60 — travado, inibidores seguram o sono (o retry de 30s mantém a trava armada — 1.0-110)"
-                        );
+                    // v170 — O JUÍZO NOMEADO E A TRANSIÇÃO (o sono de
+                    // travado também narra QUEM segura e SÓ na mudança)
+                    if estado.trava_armada && casa_idle::julga_e_loga("sono") {
                         arma_idle_ms(30_000, 2);
                         desarma_idle(notif);
                         return; // trava_armada MANTIDA — a cadeia segue

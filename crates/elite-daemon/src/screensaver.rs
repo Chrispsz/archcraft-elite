@@ -53,6 +53,72 @@ pub fn algum_vivo() -> bool {
     seguram(COOKIES.lock().unwrap_or_else(|e| e.into_inner()).as_ref())
 }
 
+/// v170 — O RESUMO NOMEADO (o idle::inibidor_segurando narra QUEM
+/// segura: quantos cookies e de qual app — o holder anônimo de era era
+/// o réu da espera eterna no papel; o app do PRIMEIRO cookie vivo
+/// veste a frase — o dono lê e sabe de onde veio).
+pub fn resumo_vivo() -> Option<String> {
+    let guarda = COOKIES.lock().unwrap_or_else(|e| e.into_inner());
+    let m = guarda.as_ref()?;
+    let (_, (dono, app, _)) = m.iter().next()?;
+    Some(format!(
+        "ScreenSaver: {} cookie(s) vivo(s) — {} ({})",
+        m.len(),
+        app,
+        dono
+    ))
+}
+
+/// v170 — O CEIFADOR DE DONOS MORTOS (o cinto do NameOwnerChanged: o
+/// ouvido de sinal pode perder a morte num churn de bus — o sweep
+/// pergunta ao próprio dbus quem ainda vive e ceifa o órfão; corre
+/// SÓ quando existe cookie vivo — zero custo com o mapa vazio).
+fn recolhe_mortos(c: &zbus::blocking::Connection) -> usize {
+    let Some(proxy) = zbus::blocking::Proxy::new(
+        c,
+        "org.freedesktop.DBus",
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+    )
+    .ok()
+    else {
+        return 0;
+    };
+    let mortos: Vec<(u32, String)> = {
+        let guarda = COOKIES.lock().unwrap_or_else(|e| e.into_inner());
+        match guarda.as_ref() {
+            Some(m) => m
+                .iter()
+                .map(|(cookie, (dono, _, _))| (*cookie, dono.clone()))
+                .collect(),
+            None => Vec::new(),
+        }
+    };
+    let mut ceifados = 0usize;
+    for (cookie, dono) in mortos {
+        let vivo = proxy
+            .call::<_, _, String>("GetNameOwner", &(&dono,))
+            .is_ok();
+        if !vivo {
+            ceifa_cookie(cookie, &dono);
+            ceifados += 1;
+        }
+    }
+    ceifados
+}
+
+/// a ceifa de UM cookie (o papel nomeia a morte — a mesma voz do ouvido)
+fn ceifa_cookie(cookie: u32, dono: &str) {
+    let mut guarda = COOKIES.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(m) = guarda.as_mut() {
+        if m.remove(&cookie).is_some() {
+            eprintln!(
+                "elite-daemon screensaver: o cookie {cookie} do dono {dono} CEIFADO pelo sweep                  (o ouvido de sinal não viu a morte — o inibidor órfão não segura a vigília; v170)"
+            );
+        }
+    }
+}
+
 /// v169 — A CEIFA DO DONO MORTO (o ouvidor NameOwnerChanged chama: o
 /// nome único saiu do bus — todo cookie dele morre JUNTO; a aba que
 /// fechou sem UnInhibit não deixa a vigília presa para sempre).
@@ -204,6 +270,30 @@ pub fn thread() {
         Ok(r) => r,
         Err(_) => return,
     };
+    // v170 — O SWEEP PERIÓDICO SÓ COM COOKIE VIVO (60s: um wakeup por
+    // minuto quando existe inibição viva — o mapa vazio dorme; o belt
+    // que mata o holder órfão mesmo quando o sinal da morte se perde).
+    // A conexão é Clone (Arc por dentro): o clone vai ao sweep, o dono
+    // fica com o ouvido de sinal
+    let sweep_conn = conn.clone();
+    std::thread::Builder::new()
+        .name("screensaver-sweep".into())
+        .spawn(move || loop {
+            if crate::STOP.load(Ordering::SeqCst) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(60));
+            if crate::STOP.load(Ordering::SeqCst) {
+                return;
+            }
+            let n = recolhe_mortos(&sweep_conn);
+            if n > 0 {
+                eprintln!(
+                    "elite-daemon screensaver: o sweep ceifou {n} cookie(s) órfão(s) — a vigília re-julga no próximo degrau (v170)"
+                );
+            }
+        })
+        .ok();
     loop {
         if crate::STOP.load(Ordering::SeqCst) {
             return;

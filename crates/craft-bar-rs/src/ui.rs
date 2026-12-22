@@ -3136,23 +3136,43 @@ fn solta(argv: &[&str]) {
     let _ = std::thread::Builder::new()
         .name("solta-coveira".into())
         .spawn(move || {
-            match Command::new(&argv[0])
-                .args(&argv[1..])
+            // v170 — O FILHO DESTACADO DE VERDADE (o `systemd-run --user
+            // --scope` isola o utility/app numa scope PRÓPRIA — o
+            // KillMode=process da unit deixa o filho vivo no restart da
+            // barra e o cgroup dela fica limpo pro logout; a queda
+            // honesta sem systemd-run é o spawn direto de sempre).
+            match Command::new("systemd-run")
+                .args(["--user", "--scope", "--quiet", "--"])
+                .args(&argv)
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .process_group(0)
                 .spawn()
             {
-                Ok(mut filho) => {
-                    // A COLHEITA: sem este wait o kernel guarda o morto
-                    // como Z até a barra morrer (a tabela do ps inchava
-                    // a cada clique de notificação/print/app).
-                    let _ = filho.wait();
+                Ok(mut systemd_run) => {
+                    // A COLHEITA do systemd-run (ele espera o filho na
+                    // scope — sem este wait o Z mora na tabela)
+                    let _ = systemd_run.wait();
                 }
-                Err(e) => {
-                    crate::log(&format!("solta: {} não nasceu ({e})", argv[0]));
-                }
+                Err(_) => match Command::new(&argv[0])
+                    .args(&argv[1..])
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .process_group(0)
+                    .spawn()
+                {
+                    Ok(mut filho) => {
+                        // A COLHEITA: sem este wait o kernel guarda o
+                        // morto como Z até a barra morrer (a tabela do
+                        // ps inchava a cada gesto).
+                        let _ = filho.wait();
+                    }
+                    Err(e) => {
+                        crate::log(&format!("solta: {} não nasceu ({e})", argv[0]));
+                    }
+                },
             }
         });
 }

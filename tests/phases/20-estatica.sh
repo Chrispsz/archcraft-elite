@@ -152,7 +152,7 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v169.5: pkgrel 169.5 no molde do elite-system (a versão DECIMAL do canal testing — 1.0-169 < 1.0-169.5 < 1.0-170 no vercmp)" ".ci/build.sh" 'pkgrel=169.5'
+file_has "build v170: pkgrel 170 no molde do elite-system (a versão INTEIRA da estável — o gate da promoção aceita)" ".ci/build.sh" 'pkgrel=170'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1056,7 +1056,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 169.5 (elite-system 1.0-169.5 — A OTIMIZAÇÃO: o tick do gamemode morre, a vigília não fica residente, o default do blueman veste no schema e o canal testing ganha o gate da versão inteira)" "$BS" 'pkgrel=169.5'
+file_has "build.sh: o pkgrel da dose é 170 (elite-system 1.0-170 — O LOGOUT ORDEIRO SOB O USERD: o stop das units antes do labwc --exit, KillMode=process nas três units, o lançamento destacado da casa e o holder NOMEADO da vigília)" "$BS" 'pkgrel=170'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1685,7 +1685,7 @@ file_has "chooser v169: o CSS do pano invisível" "crates/elite-core/assets/them
 # ── v169 — O IDLE/LOCK DA CASA (o Escopo 4 do dono)
 file_has "screensaver v169: o módulo do serviço nasce no daemon (o dono do Inhibit que faltava)" "crates/elite-daemon/src/screensaver.rs" 'interface(name = "org.freedesktop.ScreenSaver")'
 file_has "screensaver v169: a ceifa do dono morto (o NameOwnerChanged fecha os cookies órfãos)" "crates/elite-daemon/src/screensaver.rs" 'pub fn ceifa_dono(dono: &str) -> usize {'
-file_has "screensaver v169: o juízo dos cookies vive no inibidores_seguram (o vídeo nunca mais trava na cara)" "crates/elite-daemon/src/idle.rs" 'crate::screensaver::algum_vivo()'
+file_has "screensaver v170: o juízo nomeado dos cookies vive no inibidor_segurando (o holder dito — o vídeo nunca mais trava na cara)" "crates/elite-daemon/src/idle.rs" 'crate::screensaver::resumo_vivo()'
 file_has "jogo v169: a reconferência pós-aquisição mata o inibidor órfão (a corrida do dump)" "crates/elite-daemon/src/game.rs" 'o jogo desligou durante a aquisição do inibidor'
 file_has "jogo v169: o reconciliador a cada ciclo do gamemoded (o cinto do fd órfão)" "crates/elite-daemon/src/game.rs" 'pub fn reconcilia() {'
 file_has "vigil v169: o motor é UM só (o daemon vivo é o dono do sono — a vigília observa)" "$AIROOTFS/usr/local/bin/craft-vigil" 'o sono é do MOTOR de idle do daemon'
@@ -1693,6 +1693,18 @@ file_has "vigil v169: o veredito pelo vazio de parede (o freeze é a prova — a
 file_has "daemon v169: a nota do MOTOR no idle.log (a linha que desmisteria os 21/22 ticks)" "crates/elite-daemon/src/idle.rs" 'pub fn nota_vigia(msg: &str) {'
 file_has "daemon v169: o perfil imprime UMA vez (o 'balanced' solto de era morre)" "crates/elite-daemon/src/main.rs" 'O ESTADO IMPRIME UMA VEZ'
 file_has "game v169: o cinto do perfil no CLI (o head da primeira linha)" "$AIROOTFS/usr/local/bin/craft-game" 'head -n 1'
+# ── v170 — O LOGOUT ORDEIRO SOB O USERD (a cura da tela cinza) ──
+file_has "unit v170: a barra veste KillMode=process (o stop/restart mata SÓ o ExecStart — o app lançado e o residente adotado sobrevivem)" "elite/airootfs/usr/lib/systemd/user/craft-bar-rs.service" 'KillMode=process'
+file_has "unit v170: a dock veste KillMode=process (idem — o cgroup NUNCA é nuked de surpresa)" "elite/airootfs/usr/lib/systemd/user/craft-dock-rs.service" 'KillMode=process'
+file_has "unit v170: o daemon veste KillMode=process (os residentes do supervisor sobrevivem ao restart — o gate E138 os adota)" "elite/airootfs/usr/lib/systemd/user/elite-daemon.service" 'KillMode=process'
+file_has "logout v170: as units do userd param PRIMEIRO (o stop é a lei contra o Restart=always — a família não renasce no meio do logout)" "elite/airootfs/usr/local/bin/craft-logout" 'systemctl --user stop elite-daemon.service craft-bar-rs.service craft-dock-rs.service'
+file_has "logout v170: o graphical-session.target desce junto (o PartOf em ação)" "elite/airootfs/usr/local/bin/craft-logout" 'systemctl --user stop graphical-session.target'
+file_has "logout v170: o FAILED do crash-loop não contamina o próximo login (o reset-failed)" "elite/airootfs/usr/local/bin/craft-logout" 'systemctl --user reset-failed'
+file_has "dock v170: o lançamento destacado pelo systemd-run --scope (o app NUNCA mora no cgroup da dock)" "crates/craft-dock-rs/src/ui.rs" 'systemd-run'
+file_has "bar v170: o solta destacado pelo systemd-run --scope (idem — o utility/app fora do cgroup da barra)" "crates/craft-bar-rs/src/ui.rs" 'systemd-run'
+file_has "daemon v170: o juízo NOMEADO da vigília (o holder é dito — ScreenSaver/MPRIS/logind — a espera anônima de era morre)" "crates/elite-daemon/src/idle.rs" 'pub fn inibidor_segurando()'
+file_has "daemon v170: o papel SÓ narra TRANSIÇÃO (a linha anônima repetida a cada 30s de era morre)" "crates/elite-daemon/src/idle.rs" 'pub fn julga_e_loga'
+file_has "daemon v170: o sweep do screensaver ceifa o cookie órfão mesmo sem o sinal da morte (o GetNameOwner é o juiz)" "crates/elite-daemon/src/screensaver.rs" 'fn recolhe_mortos'
 # ── v169.5 — O TICK MORRE, O EVENTO FICA (a auditoria de wakeups)
 file_has "gamemode v169.5: o ouvido POR EVENTO no PropertiesChanged do gamemoded (o MessageIterator dorme no read — zero tick em idle)" "crates/elite-daemon/src/gamemode.rs" 'member("PropertiesChanged")'
 file_has "gamemode v169.5: o fallback CERCADO ao jogo ativo (a sonda de 2s só com o inibidor aberto — nunca no idle absoluto)" "crates/elite-daemon/src/gamemode.rs" 'fn fallback_enquanto_ativo()'
@@ -3478,7 +3490,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v169.5: o pkgrel da dose acompanha a frente (169→169.5 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=169.5'
+file_has "build F22→v170: o pkgrel da dose acompanha a frente (169.5→170 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3576,7 +3588,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v169.5: o pkgrel da dose acompanha a frente (169→169.5 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=169.5'
+file_has "build F22→v170: o pkgrel da dose acompanha a frente (169.5→170 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4409,13 +4421,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v169.5: o pkgrel 169.5 da dose (169→169.5 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=169.5'
+file_has "build v170: o pkgrel 170 da dose (169.5→170 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
-file_has "bar v169: o Cargo.toml veste o carimbo da dose (1.0.169)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.169"'
-file_has "dock v169: o carimbo da dose acompanha (1.0.169 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.169"'
+file_has "bar v170: o Cargo.toml veste o carimbo da dose (1.0.170)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.170"'
+file_has "dock v170: o carimbo da dose acompanha (1.0.170 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.170"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -4625,7 +4637,7 @@ file_has "chooser F34: a rolagem é cinética (o touchpad suave)" "crates/craft-
 file_has "chooser F34: a janela segue a MESMA #portalwin do portal (a pele da casa em UM card)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_widget_name("portalwin")'
 file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/craft-portal-chooser/src/ui.rs" '"Seletor — Archcraft Elite"'
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
-file_has "chooser v169: o carimbo da dose (1.0.169)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.169"'
+file_has "chooser v170: o carimbo da dose (1.0.170)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.170"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
 file_has "chooser F34: o botão de gravação do portal segue vivo" "crates/craft-portal-chooser/src/main.rs" 'pub fn inicia_gravacao'
 
@@ -5070,7 +5082,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v169.5: o carimbo do elite-system é 169.5 (lei E41 — o pkgrel DECIMAL do testing)" ".ci/build.sh" 'pkgrel=169.5'
+file_line_exact "build v170: o carimbo do elite-system é 170 (lei E41 — o pkgrel INTEIRO da estável)" ".ci/build.sh" 'pkgrel=170'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══

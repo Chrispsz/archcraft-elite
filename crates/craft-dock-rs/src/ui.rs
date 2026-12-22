@@ -3123,28 +3123,60 @@ fn launch_cmd(st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>) {
         // voo vencido ou novo: o papel rearma
         s.launching_falou.remove(k);
     }
-    // shell=True do Python 1:1 (o Exec do .desktop é uma linha de
-    // comando, não um argv) + start_new_session (process_group(0))
-    match Command::new("sh")
-        .arg("-c")
-        .arg(cmd)
+    // v170 — O LANÇAMENTO DESTACADO DA CASA (o app que a dock lança
+    // NUNCA mora no cgroup dela: o `systemd-run --user --scope` isola o
+    // filho numa scope PRÓPRIA — o KillMode=process da unit deixa o app
+    // vivo no restart/dose da dock, e o logout colhe o app pelo nome,
+    // não por colateral). Sem systemd-run no PATH (rig estranho) é a
+    // queda honesta: o spawn direto com process_group(0) de sempre.
+    // o corpo de lançamento compartilhado (a marca no papel + o guard):
+    // o filho vai à lista de crianças da dock (a coveira colhe o exit)
+    let lanca_direto = |st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>| {
+        match Command::new("sh")
+            .arg("-c")
+            .arg(cmd)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .process_group(0)
+            .spawn()
+        {
+            Ok(child) => {
+                let mut s = st.borrow_mut();
+                s.children.push((child, key.map(|k| k.to_string())));
+                if let Some(k) = key {
+                    s.launching.insert(k.to_string(), Instant::now());
+                    s.launching_falou.remove(k);
+                }
+                log(&format!("lançado: {cmd}"));
+            }
+            Err(e) => log(&format!("falha ao lançar {cmd}: {e}")),
+        }
+    };
+    match Command::new("systemd-run")
+        .args(["--user", "--scope", "--quiet", "--", "sh", "-c", &cmd])
+        .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .process_group(0)
         .spawn()
     {
-        Ok(child) => {
-            let mut s = st.borrow_mut();
-            s.children.push((child, key.map(|k| k.to_string())));
-            if let Some(k) = key {
-                s.launching.insert(k.to_string(), Instant::now());
-                // E195 T4 — o voo NOVO rearma o papel (o próximo guard
-                // fala DE NOVO uma vez só)
-                s.launching_falou.remove(k);
-            }
-            log(&format!("lançado: {cmd}"));
+        Ok(mut systemd_run) => {
+            // a scope é a casa do app: o systemd-run ESPERA o filho
+            // (o wait na coveira própria — o Z nunca mora na tabela)
+            log(&format!("lançado em scope própria: {cmd}"));
+            std::thread::Builder::new()
+                .name("dock-lanca-coveira".into())
+                .spawn(move || {
+                    let _ = systemd_run.wait();
+                })
+                .ok();
         }
-        Err(e) => log(&format!("falha ao lançar {cmd}: {e}")),
+        Err(_) => {
+            // a queda honesta (systemd-run ausente — rig estranho): o
+            // spawn direto com process_group(0) de sempre
+            lanca_direto(st, cmd, key);
+        }
     }
 }
 

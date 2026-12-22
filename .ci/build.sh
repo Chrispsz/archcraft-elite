@@ -4686,7 +4686,7 @@ pkgver=1.0
 #      frente do pacote oficial). O overlay da ISO cala o /etc/bluetooth
 #      na lei E57 (o bluez do pacstrap entrega) — 165→166 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=169.5
+pkgrel=170
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

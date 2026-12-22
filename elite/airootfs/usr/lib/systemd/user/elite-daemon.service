@@ -45,6 +45,14 @@ Type=exec
 ExecStart=/usr/local/bin/elite-daemon session
 Restart=always
 RestartSec=0.5
+# v170 — O KILLMODE=PROCESS (a evidência do logout que deixou tela
+# cinza: o default control-group fazia o stop/restart da unit SIGTERMar
+# o CGROUP INTEIRO — os apps que a dock lançou e os residentes que o
+# daemon adotou (E138) morriam junto, e no logout a família renascida
+# segurava o assento quando o labwc fechava. Agora o stop/restart mata
+# SÓ o ExecStart: os filhos destacados sobrevivem (o gate de adoção
+# E138 os recolhe no renascer; o craft-logout colhe o resto em ordem)
+KillMode=process
 
 # sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão
 # (systemctl --user start …) — nada de WantedBy cego no boot
