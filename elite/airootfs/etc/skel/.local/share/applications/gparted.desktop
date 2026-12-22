@@ -1,15 +1,14 @@
 # ═════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · gparted.desktop (v156 — O OVERRIDE DA GAVETA)
+# Archcraft ELITE · gparted.desktop (v156 → v170.1 — O OVERRIDE DA GAVETA)
 # ────────────────────────────────────────────────────────────────────────
-# POR QUE ELE EXISTE: a curadoria v156 da gaveta (craft-apps) — ZERO
-# configuração exposta. Os discos são AÇÃO DE SISTEMA do menu raiz
-# ("Discos" → craft-root-gui gparted, o item do menu.xml da casa que
-# abre o diálogo de senha do Polkit) — a gaveta lista APPS, ferramenta
-# administrativa mora no menu. O Exec roteia pelo LANÇADOR ÚNICO da
-# casa (E192 — o root vestido para o Wayland; a MESMA rota do override
-# da casa em /usr/local/share/applications, preservada aqui porque o
-# arquivo do usuário SUBSTITUI inteiro o do sistema na precedência
-# XDG). Restaurar: apague o arquivo (ou comente a linha NoDisplay).
+# POR QUE ELE EXISTE: o Exec roteia pelo LANÇADOR ÚNICO da casa (E192 —
+# o root vestido para o Wayland; a MESMA rota do override da casa em
+# /usr/local/share/applications, preservada aqui porque o arquivo do
+# usuário SUBSTITUI inteiro o do sistema na precedência XDG).
+# v170.1 — O NoDisplay=true DE ERA SAIU: o GParted está no CONJUNTO
+# PADRÃO da casa e o dono o LANÇA da gaveta também (o item oculto
+# impedia a busca/lançamento na gaveta e nos launchers — a ação de
+# sistema do menu "Discos" segue ao lado, NÃO é substituída).
 # ═════════════════════════════════════════════════════════════════════════
 [Desktop Entry]
 Name=GParted
@@ -24,4 +23,3 @@ Categories=GNOME;System;Filesystem;
 Keywords=Partition;Disk;Drive;Volume;Sizes;
 StartupNotify=true
 StartupWMClass=gparted
-NoDisplay=true

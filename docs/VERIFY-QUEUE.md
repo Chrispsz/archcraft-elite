@@ -16,6 +16,29 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v170.1 — o Proton opt-in, o veto morto, o portal dono e absoluto, o MangoHud discreto, o OptiScaler e o prazo do silêncio
+
+**Commit:** a dose única da v170.1 (o `PROTON_ENABLE_WAYLAND` global sai
+do environment do skel + a regra `steam_app_*` perde o veto de geometria
++ o GParted veste a gaveta + o portal tem dono e `chooser_cmd` absoluto
++ o mestre MangoHud discreto no skel + o CLI `elite-optiscaler` + o
+prazo do silêncio do gamemoded no daemon + o carimbo 170→170.1).
+
+**Juiz:** as mãos do dono + o journal da dose (as linhas `v170.1:`) +
+`scripts/dump-v170.1.sh` quando a bancada pedir.
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **O Proton opt-in por jogo** | `grep PROTON_ENABLE_WAYLAND ~/.config/labwc/environment` → VAZIO (backup `.bak-elite-v1701` ao lado); `PROTON_USE_NTSYNC=1` e `SDL_VIDEODRIVER` intactos; jogo Proton lançado SEM a var → mouse/teclado LIBRES no Alt+Tab e F11 sai da tela cheia; o MESMO jogo com `PROTON_ENABLE_WAYLAND=1 %command%` → o comportamento wayland dele segue disponível |
+| 2 | **O nascimento em tela cheia segue** | o jogo Steam nasce fullscreen como sempre (a windowRule sem veto); depois de Alt+Tab: resolução in-game muda, sair da tela cheia pelo menu do próprio jogo FUNCIONA, W-f/F11 alternam |
+| 3 | **O prazo do silêncio** | `systemctl --user stop gamemoded` com um jogo ativo (modo automático): em ≤30s o journal do daemon narra "o gamemoded não responde" e o modo devolve o chão (o ícone da barra apaga, o inibidor solta — `systemd-inhibit --list` sem o bloco do jogo); com a trava manual ON o modo NÃO cai |
+| 4 | **O GParted na gaveta** | `grep NoDisplay ~/.local/share/applications/gparted.desktop` → VAZIO; o item GParted aparece na busca/gaveta e abre com o root vestido (craft-root-gui); o menu "Discos" segue igual |
+| 5 | **O portal com dono e caminho exato** | `stat -c '%U:%a' ~/.config/xdg-desktop-portal-wlr/ ~/.config/xdg-desktop-portal-wlr/config` → dono real + `755`/`644`; `grep chooser_cmd ~/.config/xdg-desktop-portal-wlr/config` → `/usr/local/bin/craft-portal-chooser`; o pedido de tela (Google Meet/navegador) abre o seletor da CASA (nunca o "Select a source to share:" cru) e Esc/clique-fora fecha SEM teclado preso |
+| 6 | **O MangoHud discreto** | `pacman -Q mangohud lib32-mangohud` → instalados; `~/.config/MangoHud/MangoHud.conf` com `no_display`; jogo SEM `MANGOHUD=1` → nada acende; com `MANGOHUD=1 %command%` → HUD OCULTO e Shift_R+F12 alterna o fps+frametime |
+| 7 | **O OptiScaler opt-in (E136 auditado)** | `elite-optiscaler list` → os prefixos achados; `inject <prefixo> --fonte <release-extraída>` → o `dxgi.dll` no system32 do prefixo com o original em `dxgi.dll.elite-bak`; o jogo com `run PREFIXO --` veste o mod (o override é SÓ da partida); `remove` restaura o .dll original 1:1; NENHUM `WINEDLLOVERRIDES` no environment da sessão; NENHUM binário de terceiro no pacote (`pacman -Ql elite-system \| grep -i optiscaler` → só o wrapper) |
+| 8 | **fuzzel/rofi/bemenu/mew** | `command -v fuzzel rofi bemenu mew` → NADA (pacotes ausentes); nenhuma config de launcher de era no $HOME |
+| 9 | **libdisplay-info.so.3** | o relatório da perícia nomeado no journal da bancada (`grep -rl libdisplay-info.so.3 /usr/lib32/` + `pacman -Qo` do arquivo) — SEM symlink falso; após `pacman -Syu` o pedido de .so.3 some |
+
 ### v169 — a estabilização (o Modo Console sai, a dock sara, o menu renasce, o ScreenSaver tem dono)
 
 **Commits:** o commit único da dose (a remoção do Modo Console + a dock ×

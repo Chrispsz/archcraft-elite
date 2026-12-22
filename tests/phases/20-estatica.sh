@@ -152,18 +152,26 @@ file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda s
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v170: pkgrel 170 no molde do elite-system (a versão INTEIRA da estável — o gate da promoção aceita)" ".ci/build.sh" 'pkgrel=170'
+file_has "build v170.1: pkgrel 170.1 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.1'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
 # do Bloco 3 (determinística da casa vence o template genérico).
+# v170.1 — O PROTON_ENABLE_WAYLAND GLOBAL SAIU (opt-in por jogo:
+# `PROTON_ENABLE_WAYLAND=1 %command%` no launch do Steam — o global
+# prendia mouse/teclado no Alt+Tab e travava o F11 dos jogos XWayland).
 file_has "environment F19: a versão v2.4.0 (o BLOCO 5 nasce)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'v2.4.0'
-file_has "environment F19: PROTON_ENABLE_WAYLAND=1 (o modo MISTO — nada forçado)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'PROTON_ENABLE_WAYLAND=1'
+if grep -q '^PROTON_ENABLE_WAYLAND=' "$AIROOTFS/etc/skel/.config/labwc/environment" 2>/dev/null; then
+    t_fail "environment v170.1: o PROTON_ENABLE_WAYLAND global NÃO veste a sessão (opt-in por jogo)" "a linha de atribuição de era AINDA no environment"
+else
+    t_ok "environment v170.1: o PROTON_ENABLE_WAYLAND global NÃO veste a sessão (opt-in por jogo)"
+fi
+file_has "environment v170.1: a nota do opt-in POR JOGO está no papel" "$AIROOTFS/etc/skel/.config/labwc/environment" 'OPT-IN POR JOGO'
 file_has "environment F19: PROTON_USE_NTSYNC=1 (o ntsync do kernel 6.14+ — módulo no boot, /dev 0666)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'PROTON_USE_NTSYNC=1'
 file_has "environment F19: SDL_VIDEODRIVER wayland-first com x11 de queda (o SDL2 de fábrica é x11-first)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'SDL_VIDEODRIVER=wayland,x11'
 file_has "environment F19: o bloco de entrega pros rigs vivos existe (8f — a mesma escola 8b/8e)" "elite/airootfs/usr/local/bin/elite-tune" '8f. F19 (1.0-138)'
-file_has "tune F19: o 8b legado crava wayland (o fóssil auto morre — a lei E132 na mão do entregador)" "elite/airootfs/usr/local/bin/elite-tune" 'ELECTRON_OZONE_PLATFORM_HINT=wayland'
-file_hasnt "tune F19: o 8b de era não grava auto em rig novo (o printf-format fóssil morre)" "elite/airootfs/usr/local/bin/elite-tune" 'ELECTRON_OZONE_PLATFORM_HINT=auto\\n'
+file_has "tune v170.1: o 8f NÃO veste mais o PROTON_ENABLE_WAYLAND (a lista da F19 é NTSYNC+SDL)" "elite/airootfs/usr/local/bin/elite-tune" "for _f19v in 'PROTON_USE_NTSYNC=1' 'SDL_VIDEODRIVER=wayland,x11'; do"
+file_has "tune v170.1: o 8f CURA o global de era (a linha sai do environment vivo)" "elite/airootfs/usr/local/bin/elite-tune" 'PROTON_ENABLE_WAYLAND global sai do environment'
 file_has "tune F19: o cache de shader veste 12G (o 2G de era mal segurava a segunda partida)" "elite/airootfs/usr/local/bin/elite-tune" 'MESA_SHADER_CACHE_MAX_SIZE=12G'
 file_has "tune F19: a migração 2G→12G dos rigs de era (sed ancorado — zero chave duplicada)" "elite/airootfs/usr/local/bin/elite-tune" 'MESA_SHADER_CACHE_MAX_SIZE=2G$'
 # F19 — O FÓSSIL DO REGEN: o post-upgrade não replanta o
@@ -1056,7 +1064,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 170 (elite-system 1.0-170 — O LOGOUT ORDEIRO SOB O USERD: o stop das units antes do labwc --exit, KillMode=process nas três units, o lançamento destacado da casa e o holder NOMEADO da vigília)" "$BS" 'pkgrel=170'
+file_has "build.sh: o pkgrel da dose é 170.1 (elite-system 1.0-170.1 — O PROTON OPT-IN, O VETO MORTO, O GPARTED VISÍVEL, O PORTAL DONO E ABSOLUTO e o prazo do silêncio do gamemoded)" "$BS" 'pkgrel=170.1'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -3042,7 +3050,8 @@ file_has "polkit F4: o julgamento puro do órfão (sessão × chão — a porta 
 #     programas — inclusive GTK4/libadwaita como o pwvucontrol)
 file_hasnt "rc.xml F10: a chave decoration=server do core NÃO volta (a moldura é negociada — sem SSD forçado nos apps CSD)" "$SKEL_LABWC/rc.xml" '<decoration>server</decoration>'
 file_hasnt "rc.xml F10: a windowRule UNIVERSAL serverDecoration=yes NÃO volta (só os clientes X11/Proton declaram a moldura)" "$SKEL_LABWC/rc.xml" '<windowRule serverDecoration="yes" />'
-file_has "rc.xml F10→F35: os clientes X11/Proton nascem em TELA CHEIA pelo compositor (a moldura declarada deslocava a janela — saiu na F35)" "$SKEL_LABWC/rc.xml" '<windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>'
+file_has "rc.xml F10→F35→v170.1: os clientes X11/Proton nascem em TELA CHEIA pelo compositor, SEM o veto de geometria (o ignoreConfigureRequest de era prendia re-foco/resolução/saída após Alt+Tab)" "$SKEL_LABWC/rc.xml" '<windowRule identifier="steam_app_*"><action name="ToggleFullscreen" /></windowRule>'
+file_hasnt "rc v170.1: o ignoreConfigureRequest NÃO volta à regra dos jogos (a geometria é negociável de novo)" "$SKEL_LABWC/rc.xml" 'identifier="steam_app_*" ignoreConfigureRequest'
 file_has "ssd F4→F10: a migração idempotente no heal APOSENTA o par de era (a cirurgia com prova)" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_decoracao_negociada()'
 file_hasnt "heal F10: a cura_ssd de era (que INSERIA o par) não volta" "$AIROOTFS/usr/local/bin/elite-heal-sessao" 'cura_ssd()'
 file_has "ssd F4: a dose chama o heal por home (a migração alcança rigs vivos)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'elite-heal-sessao'
@@ -3490,7 +3499,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v170: o pkgrel da dose acompanha a frente (169.5→170 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170'
+file_has "build v170→170.1: o pkgrel da dose acompanha a frente (170→170.1 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.1'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3588,7 +3597,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build F22→v170: o pkgrel da dose acompanha a frente (169.5→170 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170'
+file_has "build v170→170.1: o pkgrel da dose acompanha a frente (170→170.1 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.1'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4296,7 +4305,7 @@ file_has "rc F26: o comentário do W-S-d fala o binário VIVO (craft-dock-rs)" "
 file_hasnt "rc F26: o comentário legado do craft-dock-gui MORREU do rc" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'dock NATIVA (craft-dock-gui)'
 file_has "dock F26: o sinal casa o COMM (pkill -x — o argv[0] do spawn pelo nome nunca casou a âncora)" "$AIROOTFS/usr/local/bin/craft-dock" 'pkill -USR1 -x craft-dock-rs'
 file_hasnt "dock F26: a âncora de path de era MORREU (nunca casava o cmdline real do daemon)" "$AIROOTFS/usr/local/bin/craft-dock" 'pkill -USR1 -f'
-file_has "rc F26: o alias de era A-F11/A-Return MORREU do comentário do XWayland (a voz única de W-f/F11)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'os aliases A-F11 e'
+file_has "rc F26→v170.1: o alias de era A-F11/A-Return segue MORTO do comentário do XWayland (a voz única de W-f/F11 — os três aliases de era saíram)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'A-F10/A-F11/A-Return de era saíram'
 
 # (b) WP-2 · A FRONTEIRA DO WORKER (a janela do dump: hooks às
 #     12:04:23-27, -Rns às 12:04:28 — o lock pisca LIVRE antes do
@@ -4421,7 +4430,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v170: o pkgrel 170 da dose (169.5→170 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170'
+file_has "build v170.1: o pkgrel 170.1 da dose (170→170.1 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.1'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -4572,7 +4581,7 @@ file_has "imv F33: o mestre do imv VIAJA NO PACOTE (a paridade /etc/skel dos rig
 # (c) O ENTERRO DO FUZZEL + O SELETOR NATIVO DO PORTAL (a casa não
 #     depende mais do launcher de digitação — o pedido de tela veste a
 #     pele Elite com o botão de gravação na MESMA janela)
-file_has "portal F33: o chooser_cmd aponta o seletor NATIVO da casa" "$AIROOTFS/etc/skel/.config/xdg-desktop-portal-wlr/config" 'chooser_cmd=craft-portal-chooser'
+file_has "portal F33→v170.1: o chooser_cmd aponta o seletor NATIVO da casa (ABSOLUTO — o userd de PATH enxuto)" "$AIROOTFS/etc/skel/.config/xdg-desktop-portal-wlr/config" 'chooser_cmd=/usr/local/bin/craft-portal-chooser'
 file_has "portal F33: o chooser_type=default (a stdin de Monitor:/Window: e a stdout da linha escolhida)" "$AIROOTFS/etc/skel/.config/xdg-desktop-portal-wlr/config" 'chooser_type=default'
 file_exists "chooser F33: a crate do seletor nasce (Rust+GTK4, a pele da casa)" "crates/craft-portal-chooser/src/main.rs"
 file_has "chooser F33: o gravador de tela no SELETOR (o gpu-screen-recorder da mesma janela)" "crates/craft-portal-chooser/src/main.rs" 'gpu-screen-recorder'
@@ -4764,14 +4773,18 @@ file_has "alsa F35: o firstboot veste o auto-mute" "$AIROOTFS/usr/local/bin/elit
 file_has "alsa F35: o interativo veste o auto-mute" "$AIROOTFS/usr/local/bin/elite-tune" 'alsa_automute graft'
 # (e) OS JOGOS XWayland (a moldura deslocava a janela 1920x1080)
 RC="$AIROOTFS/etc/skel/.config/labwc/rc.xml"
-file_has "rc F35: o steam_app_* nasce em TELA CHEIA sem o serverDecoration (o ToggleFullscreen do compositor no primeiro mapa)" "$RC" '<windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>'
+file_has "rc F35→v170.1: o steam_app_* nasce em TELA CHEIA sem o serverDecoration E sem o veto (o ToggleFullscreen do compositor no primeiro mapa)" "$RC" '<windowRule identifier="steam_app_*"><action name="ToggleFullscreen" /></windowRule>'
 # v161 — O *.exe DEIXA DE SER JOGO DEDICADO (o dump-profundo-v160 provou a
 # splash 400x150 do RobloxStudioBeta.exe PRESA em tela cheia: a regra
 # genérica de era morre, a tela cheia automática fica SÓ do steam_app_*)
 file_has "rc v161: o *.exe veste a DECORAÇÃO NORMAL da casa (serverDecoration — título, X e redimensionamento livres)" "$RC" '<windowRule identifier="*.exe" serverDecoration="yes" />'
+file_has "rc v170.1: a regra dos jogos veste SEM o veto (o nascimento em tela cheia segue, a geometria volta ao jogo)" "$RC" '<windowRule identifier="steam_app_*"><action name="ToggleFullscreen" /></windowRule>'
 file_hasnt "rc v161: o *.exe NÃO nasce mais em tela cheia automática (a splash 400x150 deixa de ser armadilha)" "$RC" 'identifier="*.exe" ignoreConfigureRequest'
 file_hasnt "rc v161: o ToggleFullscreen NÃO volta à regra genérica *.exe (só o Steam/Proton dedica)" "$RC" 'identifier="*.exe" ignoreConfigureRequest="yes"><action name="ToggleFullscreen"'
 file_hasnt "rc F35: o serverDecoration NÃO volta às regras dos jogos" "$RC" 'steam_app_*" serverDecoration="yes"'
+file_hasnt "rc v170.1: o veto NÃO casa com nenhuma regra viva do mestre (só a história nos comentários)" "$RC" 'ignoreConfigureRequest="yes"><action name="ToggleFullscreen"'
+file_has "migra v170.1: a dose veste os rigs vivos (a regra de era sai do veto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v1701_jogos_sem_veto /home'
+file_has "migra v170.1: o backup único da migração dos rigs" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-v1701'
 file_has "migra F35: a dose veste o rc.xml vivo (o juiz-f35 é a porta da CI)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'f35_migra_rc /home'
 file_has "migra F35: o backup único da migração" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-f35'
 file_has "migra F35: a porta da CI para o rig de mentira" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-f35'
@@ -5082,7 +5095,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v170: o carimbo do elite-system é 170 (lei E41 — o pkgrel INTEIRO da estável)" ".ci/build.sh" 'pkgrel=170'
+file_line_exact "build v170.1: o carimbo do elite-system é 170.1 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.1'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5216,6 +5229,66 @@ file_has "posup v160: a ceifa das sombras .desktop nasce (v160_desktop_sombra �
 file_has "posup v160: a lista das SETE é O GUARDA (avahi-discover … qvidcap — os atalhos pessoais são intocáveis por construção)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'avahi-discover blueman-adapters bssh bvnc gparted qv4l2 qvidcap'
 file_has "posup v160: a sombra só cai com o override VIVO no /usr/local (a precedência XDG decide — o seam do rig no mesmo gesto)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/usr/local/share/applications/$_v160s_n.desktop'
 unset UCAV
+
+# ══════════════════════════════════════════════════════════════════════════
+# v170.1 — A DOSE DO PROTON OPT-IN, DO VETO MORTO, DO GPARTED VISÍVEL,
+#          DO PORTAL DONO E ABSOLUTO, DO MANGOHUD DISCRETO E DO OPTISCALER
+# ══════════════════════════════════════════════════════════════════════════
+
+# (1) O PROTON ENABLE WAYLAND OPT-IN (o global sai — opt-in por jogo)
+file_has "posup v170.1: a cura do environment vivo existe (a linha de era sai dos rigs)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v1701_proton_wayland_optin()'
+file_has "posup v170.1: o backup único da cura (o .bak-elite-v1701 do environment)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'PROTON_ENABLE_WAYLAND global do uid'
+file_has "env.d v170.1: o mapa de camadas NÃO promete a var global (o opt-in é por jogo)" "$AIROOTFS/etc/environment.d/10-elite-gaming.conf" 'opt-in'
+file_has "tune v170.1: a cura do 8f no environment vivo (o elite-tune segue a mesma lei)" "$AIROOTFS/usr/local/bin/elite-tune" "sed -i '/^PROTON_ENABLE_WAYLAND=/d'"
+
+# (2) O GPARTED VISÍVEL (o NoDisplay sai — o GParted é conjunto padrão)
+if grep -q '^NoDisplay=true' "$AIROOTFS/etc/skel/.local/share/applications/gparted.desktop" 2>/dev/null; then
+    t_fail "skel v170.1: o override do gparted NÃO veste NoDisplay (o dono lança da gaveta)" "a linha de atribuição AINDA no skel"
+else
+    t_ok "skel v170.1: o override do gparted NÃO veste NoDisplay (o dono lança da gaveta)"
+fi
+file_has "skel v170.1: a nota do NoDisplay saído está no papel" "$AIROOTFS/etc/skel/.local/share/applications/gparted.desktop" 'O NoDisplay=true DE ERA SAIU'
+file_has "posup v170.1: a cura do override vivo existe (o NoDisplay sai do \$HOME)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v1701_gparted_visivel()'
+file_has "posup v170.1: o juiz da cura só veste com o Exec da casa (a rota craft-root-gui é intocável)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "grep -q '^Exec=/usr/local/bin/craft-root-gui gparted' "
+file_has "lançador F11: o gparted.desktop do /usr/local segue SEM NoDisplay (a rota da casa)" "$AIROOTFS/usr/local/share/applications/gparted.desktop" 'Exec=/usr/local/bin/craft-root-gui gparted %f'
+
+# (3) O PORTAL DONO E ABSOLUTO (o ownership + o caminho exato)
+file_has "skel v170.1: o chooser_cmd veste ABSOLUTO (o userd de PATH enxuto não resolve o nome nu)" "$AIROOTFS/etc/skel/.config/xdg-desktop-portal-wlr/config" 'chooser_cmd=/usr/local/bin/craft-portal-chooser'
+file_has "skel v170.1: o chooser_type=default CONFIRMADO no papel (a stdin é o contrato do portal)" "$AIROOTFS/etc/skel/.config/xdg-desktop-portal-wlr/config" 'chooser_type=default'
+file_has "posup v170.1: o zero-touch veste o MangoHud (a lista v165 cresce)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"$_hdir/.config/MangoHud"; do'
+file_has "posup v170.1: o zero-touch veste o portal (a pasta do xdpw na lista)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '"$_hdir/.config/xdg-desktop-portal-wlr" \'
+file_has "posup v170.1: a cura dedicada do dono do portal (root→dono, modo 0755, log de transição)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'devolvido ao dono ($_pdono→$_auid:$_agid, modo 0755'
+file_has "posup v170.1: o mkdir da raiz veste o DONO na HORA no sync_skel (o pai nunca mais nasce root)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o mkdir da raiz veste o DONO na HORA'
+file_has "posup v170.1: o migrador do chooser_cmd absoluto existe (o config vivo de era veste)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v1701_portal_cmd_absoluto()'
+
+# (4) O MANGOHUD DISCRETO (o mestre no skel — 64+32 leem o mesmo conf)
+file_has "mangohud v170.1: o mestre discreto nasce no skel" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'no_display'
+file_has "mangohud v170.1: o corpo discreto é fps + frametime (zero telemetria)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'frame_timing'
+file_has "mangohud v170.1: o toggle é a porta do dono (Shift_R+F12)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'toggle_hud=Shift_R+F12'
+file_has "mangohud v170.1: o papel NÃO crava env de sessão (o opt-in é o launch do jogo)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'MANGOHUD=1 %command%'
+file_has "mangohud v170.1: o par 32-bit segue na dose (lib32-mangohud — a dose v168 de sempre)" "$AIROOTFS/usr/local/bin/elite-dose" 'lib32-gamemode lib32-mangohud'
+file_has "mangohud v170.1: o zero-touch alcança o MangoHud (o mestre entregue nunca nasce root)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '$_hdir/.config/MangoHud'
+
+# (5) O OPTISCALER OPT-IN POR JOGO (a auditoria v170.1 do desenho E136 —
+#     o bin vigente já atende: CLI por PREFIXO, zero DLL embutida, o
+#     WINEDLLOVERRIDES é SÓ da partida pelo run)
+file_exists "optiscaler v170.1: o CLI E136 segue na casa (auditado)" "$AIROOTFS/usr/local/bin/elite-optiscaler"
+file_has "optiscaler v170.1: a fonte é o release que o DONO baixa (zero binário de terceiro no pacote)" "$AIROOTFS/usr/local/bin/elite-optiscaler" 'o wrapper não baixa nem carrega binário de terceiro'
+file_has "optiscaler v170.1: o backup 1:1 do dxgi.dll de era (o original é SAGRADO)" "$AIROOTFS/usr/local/bin/elite-optiscaler" 'dxgi.dll.elite-bak'
+file_has "optiscaler v170.1: o override é SÓ da partida (nunca um WINEDLLOVERRIDES global de sessão)" "$AIROOTFS/usr/local/bin/elite-optiscaler" 'run PREFIXO -- COMANDO'
+file_has "optiscaler v170.1: a fonte nomeada no papel (o projeto oficial)" "$AIROOTFS/usr/local/bin/elite-optiscaler" 'github.com/optiscaler/OptiScaler'
+file_hasnt "optiscaler v170.1: NENHUM download no CLI (a casa não busca binário de terceiro)" "$AIROOTFS/usr/local/bin/elite-optiscaler" 'curl -'
+file_hasnt "optiscaler v170.1: NENHUM WINEDLLOVERRIDES no environment da casa (o override é só na linha do jogo)" "$AIROOTFS/etc/environment.d/10-elite-gaming.conf" 'WINEDLLOVERRIDES'
+
+# (6) O PRAZO DO SILÊNCIO DO GAMEMODED (o crash nunca prende o inibidor)
+file_has "daemon v170.1: o juízo do silêncio nasce (o gamemoded morto devolve o chão)" "crates/elite-daemon/src/gamemode.rs" 'pub fn julga_silencio'
+file_has "daemon v170.1: o prazo é o 30s da casa (15 sondas × 2s)" "crates/elite-daemon/src/gamemode.rs" 'pub const SILENCIO_MAX: u32 = 15'
+file_has "daemon v170.1: a mão do dono vence o silêncio (a trava manual nunca é desvestida)" "crates/elite-daemon/src/gamemode.rs" 'a mão do dono vence o silêncio'
+file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez por volta)" "crates/elite-daemon/src/gamemode.rs" 'silencio.saturating_add(1)'
+file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
+
+# (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
+file_has "build v170→170.1: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.1'
 
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

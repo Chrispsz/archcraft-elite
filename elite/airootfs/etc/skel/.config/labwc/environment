@@ -90,13 +90,15 @@ QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 MOZ_ENABLE_WAYLAND=1
 ELECTRON_OZONE_PLATFORM_HINT=wayland
 
-# ── BLOCO 5 (1.0-138 · F19) — O RUNTIME DE JOGO NA SESSÃO ─────────────────
+# ── BLOCO 5 (1.0-138 · F19 → v170.1) — O RUNTIME DE JOGO NA SESSÃO ────────
 # A frente de performance veste o par Proton/SDL (a mesa segue Wayland
 # nativa de ponta a ponta — o XWayland vira EXCEÇÃO pedida, nunca omissão):
-#   · PROTON_ENABLE_WAYLAND=1 — Proton ≥9 (modo MISTO): o driver wayland
-#     do Wine fica DISPONÍVEL — janela wayland onde o jogo suporta,
-#     XWayland onde não; nada é FORÇADO (o 'wayland' exclusivo é decisão
-#     do dono por jogo, na mão, nunca carimbo da casa);
+#   · PROTON_ENABLE_WAYLAND — v170.1: SAIU do global desta sessão (a
+#     evidência do dono: o driver wayland do Wine cravado para TODO jogo
+#     prendia mouse e teclado na troca de foco (Alt+Tab) e travava o F11
+#     dos jogos que o seguem só pela metade). A var é OPT-IN POR JOGO
+#     agora: `PROTON_ENABLE_WAYLAND=1 %command%` nas opções de launch do
+#     Steam de quem a quiser — a casa não carimba runtime por sessão;
 #   · PROTON_USE_NTSYNC=1 — a sincronização NATIVA de processo: o módulo
 #     ntsync sobe no boot (elite-ntsync.conf) e o /dev/ntsync nasce 0666
 #     (60-ntsync.rules — E136 PARTE 2/2 de sempre); o Proton que ENTENDE
@@ -110,8 +112,7 @@ ELECTRON_OZONE_PLATFORM_HINT=wayland
 # O Qt (wayland FIXO) e o Electron (hint=wayland) seguem as leis de era
 # do Bloco 3: a determinística da casa vence o template genérico de
 # fallback — o x11 de reserva mora SÓ onde o toolkit não negocia (SDL)
-# ou onde o jogo decide por conta própria (Proton misto).
-PROTON_ENABLE_WAYLAND=1
+# ou onde o jogo decide por conta própria (Proton opt-in).
 PROTON_USE_NTSYNC=1
 SDL_VIDEODRIVER=wayland,x11
 # ── F19 · A AVALIAÇÃO DO WLR_RENDERER=vulkan (o veredito: NÃO cravar) ──────

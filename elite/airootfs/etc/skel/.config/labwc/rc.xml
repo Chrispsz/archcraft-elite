@@ -8,8 +8,10 @@
     COMPOSITOR no primeiro mapa — o serverDecoration="yes" de 1.0-104 SAIU
     das regras (a moldura declarada DESLOCAVA a janela 1920x1080 ancorada
     em (0,0) — o jogo pedia a tela inteira e a barra de título comia a
-    faixa de cima); o ignoreConfigureRequest="yes" segue (o loop de
-    piscada dos jogos MonoGame/SDL morre na raiz).
+    faixa de cima); v170.1: o ignoreConfigureRequest="yes" SAIU da regra
+    (o veto permanente prendia re-foco, resolução in-game e saída de
+    tela cheia após Alt+Tab — o nascimento pelo compositor não usa o
+    caminho que o veto curava).
   · O TOUCHPAD ganha regra própria (category="touchpad": tap, rolagem
     natural, o clique durante a digitação e a emulação do botão do meio)
     e a TECLA XF86TouchpadToggle (o elite-touchpad segura o grab do
@@ -76,8 +78,8 @@
       W-i → minimizar (o alias A-F5 saiu)
     · F16.2 — W-Up e W-m → ToggleMaximize · W-f e F11 →
       ToggleFullscreen DO COMPOSITOR (a ordem do dono dos jogos
-      Proton/XWayland: com o ignoreConfigureRequest=yes o jogo X11 NÃO
-      se dimensiona sozinho — o fullscreen REAL é do compositor; os
+      Proton/XWayland: o fullscreen REAL é do compositor — v170.1: a
+      geometria do jogo volta a ser negociável, o veto de era saiu; os
       aliases A-F10/A-F11/A-Return de era saíram)
     · W-←/→/↓ → snap em metades (mesma semântica do snap
       MoveResizeTo dele; F16.2: o W-Up subiu para ToggleMaximize — o
@@ -437,13 +439,12 @@
     <!-- 1.0-105 → F16.2 — O FULLSCREEN DO COMPOSITOR em PRIMEIRA CLASSE
          (a ordem do dono dos jogos Proton/XWayland: o W-f e o F11 (a
          tecla de tela cheia UNIVERSAL que o A-F11 de era exigia Fn-row
-         para alcançar) acionam o ToggleFullscreen REAL do labwc — com
-         o ignoreConfigureRequest=yes das windowRules de steam_app_*/
-         *.exe o jogo X11 NÃO se posiciona/dimensiona sozinho, o pedido
-         dele morre no compositor e ESTE atalho é a tela cheia de
-         verdade — a moldura não desalinha o mouse ao sair. F16.2: os
-         aliases A-Return/A-F11 de era saem — W-f e F11 são as duas
-         portas, sem terceira voz) -->
+         para alcançar) acionam o ToggleFullscreen REAL do labwc — o
+         nascimento dos jogos segue pela windowRule de steam_app_*/
+         (v170.1: sem o veto de geometria de era) e ESTE atalho é a
+         tela cheia de verdade — a moldura não desalinha o mouse ao
+         sair. F16.2: os aliases A-Return/A-F11 de era saem — W-f e
+         F11 são as duas portas, sem terceira voz) -->
     <keybind key="W-f">
       <action name="ToggleFullscreen" />
     </keybind>
@@ -1021,19 +1022,32 @@
              batia com a do servidor (o relato do laboratório: o jogo
              "nascia torto" no XWayland). Em tela cheia a moldura é
              nula — nada a declarar;
-           · ignoreConfigureRequest="yes" — o jogo X11 NÃO se posiciona e
-             não se dimensiona sozinho (o man: "prevents a X11 window to
-             position and size itself"): o LOOP DE PISCADA dos jogos
-             MonoGame/SDL ao maximizar morre na raiz — o jogo pedia o
-             tamanho da tela, o labwc maximizava, o jogo via o tamanho
-             diferente do pedido e pedia DE NOVO (ConfigureRequest em
-             círculo); o ToggleFullscreen REAL é do COMPOSITOR (W-f e
-             F11 — as duas portas canônicas de sempre, a ação labwc —
-             nunca a auto-maximização do cliente; os aliases A-F11 e
-             A-Return de era saíram na F16.2). O xorg-xwininfo viaja na
-             dose — o craft-dump diagnostica a geometria REAL da janela
-             XWayland (a âncora, o tamanho e o estado) na perícia. -->
-    <windowRule identifier="steam_app_*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>
+           · v170.1 — O ignoreConfigureRequest="yes" DE ERA SAIU: o veto
+             era PERMANENTE (não só no nascimento) e prendia o jogo
+             depois de cada Alt+Tab — resolução in-game, saída de tela
+             cheia pelo próprio menu e o re-foco morriam no compositor
+             (o F11 "travado" do relato do dono). O antídoto de era
+             curava o LOOP DE PISCADA da MAXIMIZAÇÃO do cliente
+             (MonoGame/SDL) — caminho que a casa não usa (o nascimento
+             é fullscreen do COMPOSITOR). O xorg-xwininfo viaja na
+             dose — o craft-dump diagnostica a geometria REAL da
+             janela XWayland (a âncora, o tamanho e o estado) na
+             perícia. -->
+    <!-- v170.1 — A REGRA DOS JOGOS PERDE O ignoreConfigureRequest (a
+         evidência do dono: após Alt+Tab o jogo não re-negociava
+         geometria NENHUMA — mudança de resolução in-game, saída de
+         tela cheia pelo próprio menu e o re-foco ficavam PRESOS, o
+         F11 parecia travado; o pedido ConfigureRequest morria PARA
+         SEMPRE e não só no nascimento). O nascimento em tela cheia
+         SEGUE (o ToggleFullscreen do compositor no primeiro mapa — a
+         porta de sempre), a tecla W-f/F11 segue mudando o estado
+         real, e o ALT+Tab devolve o controle de foco/geometria ao
+         jogo: quem nasce fullscreen não precisa mais do veto
+         permanente. O veto de era era o antídoto do LOOP DE PISCADA
+         de jogos MonoGame/SDL que MAXIMIZAVAM por conta própria —
+         caminho que a casa não usa (o nascimento é fullscreen do
+         COMPOSITOR, nunca maximização do cliente). -->
+    <windowRule identifier="steam_app_*"><action name="ToggleFullscreen" /></windowRule>
     <!-- v161 — O *.exe VOLTA A SER JANELA DE VERDADE (a evidência do
          dump-profundo-v160: a regra genérica identifier="*.exe" com
          ToggleFullscreen + ignoreConfigureRequest capturava o

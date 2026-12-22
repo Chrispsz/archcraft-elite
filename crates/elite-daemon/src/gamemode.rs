@@ -56,6 +56,14 @@ use crate::game;
 /// da era: barato e firme).
 const SONDA_MS: u64 = 2000;
 
+/// v170.1 — O PRAZO DO SILÊNCIO (a rede do gamemoded MORTO no jogo
+/// ativo): 15 falhas seguidas × o passo de 2s = 30s de serviço sem voz
+/// — depois disso o engate automático devolve o chão (o inibidor
+/// logind solta, o idle/sono da casa voltam a contar; o crash do
+/// gamemoded — ou o do próprio jogo que matou o serviço — nunca mais
+/// prende o Modo de Jogo para sempre).
+pub const SILENCIO_MAX: u32 = 15;
+
 /// o nome do serviço, o caminho e a interface do GameMode da Feral.
 const SERVICO: &str = "com.feralinteractive.GameMode";
 const CAMINHO: &str = "/com/feralinteractive/GameMode";
@@ -109,7 +117,14 @@ pub fn thread() {
 /// v169.5 — A SONDA + O JUÍZO (o corpo de sempre, sem o loop de era):
 /// lê o ClientCount UMA vez e veste/devolve a pilha pelo juízo puro.
 fn sonda_e_julga() {
-    if let Some(count) = le_clientcount() {
+    julga_com(le_clientcount());
+}
+
+/// v170.1 — O JUÍZO com a LEITURA NA MÃO (o fallback de era re-consultava
+/// o D-Bus dentro do sonda_e_julga — duas leituras por volta; a leitura
+/// chega UMA vez e alimenta o juízo E o contador de silêncio).
+fn julga_com(leitura: Option<u32>) {
+    if let Some(count) = leitura {
         let corrente = game::estado().active;
         let manual = game::trava_manual();
         if let Some(on) = game::engate_do_clientcount(count, corrente, manual) {
@@ -120,18 +135,52 @@ fn sonda_e_julga() {
     game::reconcilia();
 }
 
+/// v170.1 — O JUÍZO PURO DO SILÊNCIO (a porta dos testes): leitura
+/// `None` (o gamemoded não fala — morto ou sem resposta) com o jogo
+/// ATIVO vestido PELO D-BUS e SEM trava manual do dono: o contador de
+/// falhas seguidas fala — SILENCIO_MAX × o passo de 2s devolve o chão
+/// (`Some(false)`); qualquer leitura viva, o modo manual ou o jogo nem
+/// ativo é `None` (o mundo não pede nada — silêncio honesto de sempre).
+pub fn julga_silencio(silencio: u32, leitura: Option<u32>, corrente: bool, manual: bool) -> Option<bool> {
+    if leitura.is_some() {
+        return None; // o mundo fala: nada a curar
+    }
+    if !corrente || manual {
+        return None; // nada vestido pelo D-Bus / a mão do dono vence
+    }
+    (silencio >= SILENCIO_MAX).then_some(false)
+}
+
 /// v169.5 — O FALLBACK CERCADO AO JOGO VIVO: a sonda de 2s só corre
 /// ENQUANTO o modo de jogo está ATIVO (o inibidor aberto — há o que
 /// proteger; o gamemoded pode morrer sem sinal e o ClientCount nunca
 /// mais falaria). Com o jogo desligado o loop TERMINA na hora — o
 /// daemon nunca gasta tick no idle absoluto.
+/// v170.1 — O SILÊNCIO TEM PRAZO: as leituras `None` seguidas contam
+/// (o gamemoded morto no meio do jogo — ou morto junto com o jogo que
+/// crashou na marra) e SILENCIO_MAX devolve o chão pelo engate
+/// automático (o inibidor solta; a mão do dono — a trava manual —
+/// NUNCA é desvestida por silêncio de serviço).
 fn fallback_enquanto_ativo() {
+    let mut silencio: u32 = 0;
     while game::estado().active && !crate::STOP.load(Ordering::SeqCst) {
         std::thread::sleep(Duration::from_millis(SONDA_MS));
         if crate::STOP.load(Ordering::SeqCst) {
             return;
         }
-        sonda_e_julga();
+        let leitura = le_clientcount();
+        silencio = match leitura {
+            Some(_) => 0,
+            None => silencio.saturating_add(1),
+        };
+        // o prazo do serviço morto (a mão do dono vence o silêncio)
+        if let Some(off) = julga_silencio(silencio, leitura, game::estado().active, game::trava_manual()) {
+            eprintln!(
+                "elite-daemon: o gamemoded não responde há {silencio} sonda(s) — o Modo de Jogo do D-Bus devolve o chão (v170.1: o crash do serviço nunca prende o inibidor para sempre)"
+            );
+            game::engate_auto(off);
+        }
+        julga_com(leitura);
     }
 }
 
@@ -162,6 +211,9 @@ mod tests {
         assert_eq!(IFACE, "com.feralinteractive.GameMode");
         // v169.5: o passo do fallback CERCADO (a sonda só com jogo vivo)
         assert_eq!(SONDA_MS, 2000);
+        // v170.1: o prazo do silêncio é o 30s da casa (15 × 2s)
+        assert_eq!(SILENCIO_MAX, 15);
+        assert_eq!(SILENCIO_MAX as u64 * SONDA_MS, 30_000);
     }
 
     #[test]
@@ -169,5 +221,21 @@ mod tests {
         // a régua do fallback não mudou — o que mudou é ONDE ele corre
         // (só com o modo ATIVO; o idle absoluto dorme no evento)
         assert!(SONDA_MS >= 1000, "o fallback é espaçado — nunca um spin");
+    }
+
+    #[test]
+    fn v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence() {
+        // o serviço morto no jogo ativo SEM trava manual: abaixo do
+        // prazo é silêncio; no prazo (e depois) devolve o chão
+        assert_eq!(julga_silencio(0, None, true, false), None);
+        assert_eq!(julga_silencio(14, None, true, false), None, "14 falhas = 28s — ainda nada");
+        assert_eq!(julga_silencio(SILENCIO_MAX, None, true, false), Some(false), "15 falhas = 30s — o chão devolve");
+        assert_eq!(julga_silencio(99, None, true, false), Some(false), "o silêncio nunca estoura o contador");
+        // a leitura VIVA (o mundo fala) nunca fala nada — o ClientCount manda
+        assert_eq!(julga_silencio(99, Some(1), true, false), None);
+        // a MÃO DO DONO (a trava manual) vence o silêncio do serviço
+        assert_eq!(julga_silencio(99, None, true, true), None);
+        // o jogo nem ativo: nada a desvestir
+        assert_eq!(julga_silencio(99, None, false, false), None);
     }
 }

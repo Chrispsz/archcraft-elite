@@ -2078,6 +2078,11 @@ E70DARK
     #     idempotente por chave, backup único, chown do dono). O
     #     ELECTRON_OZONE auto→wayland de rigs que vestiram o 8b de ERA
     #     migra junto (a lei E132 na carne, não só no papel).
+    #     v170.1 — O PROTON_ENABLE_WAYLAND GLOBAL SAIU DA FONTE E DA
+    #     LISTA (opt-in por jogo: `PROTON_ENABLE_WAYLAND=1 %command%` no
+    #     launch do Steam — o global prendia mouse/teclado no Alt+Tab e
+    #     travava o F11 dos jogos XWayland); a linha de era no environment
+    #     vivo SAI no mesmo gesto (backup único, a cura idempotente).
     if [[ -f "$ENVF" ]]; then
       _f19_fez=0
       if grep -q '^ELECTRON_OZONE_PLATFORM_HINT=auto$' "$ENVF" 2>/dev/null; then
@@ -2088,7 +2093,15 @@ E70DARK
             && _f19_fez=1
         fi
       fi
-      for _f19v in 'PROTON_ENABLE_WAYLAND=1' 'PROTON_USE_NTSYNC=1' 'SDL_VIDEODRIVER=wayland,x11'; do
+      if grep -q '^PROTON_ENABLE_WAYLAND=' "$ENVF" 2>/dev/null; then
+        say "Sessão ($u): PROTON_ENABLE_WAYLAND global sai do environment (v170.1 — opt-in por jogo no launch do Steam)"
+        if (( ! DRY )); then
+          ((_f19_fez)) || backup "$ENVF"
+          sed -i '/^PROTON_ENABLE_WAYLAND=/d' "$ENVF" 2>/dev/null \
+            && _f19_fez=1
+        fi
+      fi
+      for _f19v in 'PROTON_USE_NTSYNC=1' 'SDL_VIDEODRIVER=wayland,x11'; do
         if ! grep -q "^${_f19v%%=*}=" "$ENVF" 2>/dev/null; then
           say "Sessão ($u): $_f19v → environment (o runtime de jogo da F19)"
           if (( ! DRY )); then

@@ -1367,6 +1367,130 @@ v169_console_sai() {
 # o 99-elite-cap.conf em ordem alfabética e deixa journalctl -b -1 e
 # journalctl --user -b VAZIOS). O fóssil de instalador de era morre e o
 # journald renasce lendo o Storage=persistent da casa NA HORA.
+# v170.1 — O PROTON_ENABLE_WAYLAND GLOBAL SAI DOS RIGS VIVOS (a evidência
+# do dono: a var cravada na sessão inteira vestia o driver wayland do
+# Wine para TODO jogo Proton — mouse/teclado presos no Alt+Tab e o F11
+# travado nos jogos XWayland). A var é OPT-IN POR JOGO agora
+# (`PROTON_ENABLE_WAYLAND=1 %command%` no launch do Steam): a linha de
+# era no environment vivo sai; o NTSYNC e o SDL de sempre seguem.
+v1701_proton_wayland_optin() {
+    _v1701_raiz="${1:-/home}"
+    for _v1701_h in "$_v1701_raiz"/*; do
+        [ -d "$_v1701_h" ] || continue
+        _v1701_env="$_v1701_h/.config/labwc/environment"
+        [ -f "$_v1701_env" ] || continue
+        caminho_livre "$_v1701_env" || continue
+        grep -q '^PROTON_ENABLE_WAYLAND=' "$_v1701_env" 2>/dev/null || continue
+        _v1701_tmp="$(mktemp "${_v1701_env%/*}/.elite-v1701e.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v1701_tmp" ] || continue
+        grep -v '^PROTON_ENABLE_WAYLAND=' "$_v1701_env" >"$_v1701_tmp" 2>/dev/null
+        if [ -s "$_v1701_tmp" ] && ! grep -q '^PROTON_ENABLE_WAYLAND=' "$_v1701_tmp" 2>/dev/null; then
+            [ -e "${_v1701_env}.bak-elite-v1701" ] || cp -p "$_v1701_env" "${_v1701_env}.bak-elite-v1701" 2>/dev/null || true
+            chown --reference="$_v1701_env" "$_v1701_tmp" 2>/dev/null || true
+            chmod --reference="$_v1701_env" "$_v1701_tmp" 2>/dev/null || true
+            cat "$_v1701_tmp" >"$_v1701_env" 2>/dev/null \
+                && tlog "v170.1 environment: a linha PROTON_ENABLE_WAYLAND global do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) SAIU (opt-in por jogo no launch do Steam — backup .bak-elite-v1701)" \
+                || tlog "v170.1 environment: o papel do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) RECUSOU a escrita (a linha de era segue de pé)"
+        fi
+        rm -f "$_v1701_tmp" 2>/dev/null || true
+    done
+    unset _v1701_raiz _v1701_h _v1701_env _v1701_tmp
+}
+
+# v170.1 — A REGRA DOS JOGOS NO rc.xml DE ERA SAI DO VETO (o
+# ignoreConfigureRequest="yes" era PERMANENTE — não só no nascimento — e
+# prendia o jogo depois de cada Alt+Tab: resolução in-game, saída de
+# tela cheia pelo próprio menu e o re-foco morriam no compositor, o F11
+# "travado" do relato). O nascimento em tela cheia SEGUE pelo
+# ToggleFullscreen do compositor; a geometria volta a ser negociável.
+# Só as linhas steam_app_* são tocadas (o *.exe é domínio da F35/v161).
+v1701_jogos_sem_veto() {
+    _v1701_raiz="${1:-/home}"
+    for _v1701_h in "$_v1701_raiz"/*; do
+        [ -d "$_v1701_h" ] || continue
+        _v1701_rc="$_v1701_h/.config/labwc/rc.xml"
+        [ -f "$_v1701_rc" ] || continue
+        caminho_livre "$_v1701_rc" || continue
+        grep -q 'identifier="steam_app_\*"[^>]*ignoreConfigureRequest="yes"' "$_v1701_rc" 2>/dev/null || continue
+        _v1701_tmp="$(mktemp "${_v1701_rc%/*}/.elite-v1701r.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v1701_tmp" ] || continue
+        sed -e 's|<windowRule identifier="steam_app_\*" ignoreConfigureRequest="yes"><action name="ToggleFullscreen" /></windowRule>|<windowRule identifier="steam_app_*"><action name="ToggleFullscreen" /></windowRule>|' \
+            -e 's|<windowRule identifier="steam_app_\*" serverDecoration="yes" ignoreConfigureRequest="yes" />|<windowRule identifier="steam_app_*"><action name="ToggleFullscreen" /></windowRule>|' \
+            "$_v1701_rc" >"$_v1701_tmp" 2>/dev/null
+        if [ -s "$_v1701_tmp" ] \
+           && ! grep -q 'identifier="steam_app_\*"[^>]*ignoreConfigureRequest' "$_v1701_tmp" 2>/dev/null \
+           && grep -qF '<windowRule identifier="steam_app_*"><action name="ToggleFullscreen" /></windowRule>' "$_v1701_tmp" 2>/dev/null; then
+            [ -e "${_v1701_rc}.bak-elite-v1701" ] || cp -p "$_v1701_rc" "${_v1701_rc}.bak-elite-v1701" 2>/dev/null || true
+            chown --reference="$_v1701_rc" "$_v1701_tmp" 2>/dev/null || true
+            chmod --reference="$_v1701_rc" "$_v1701_tmp" 2>/dev/null || true
+            cat "$_v1701_tmp" >"$_v1701_rc" 2>/dev/null \
+                && tlog "v170.1 rc.xml: a regra steam_app_* do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) perdeu o veto ignoreConfigureRequest (o ToggleFullscreen do compositor segue — backup .bak-elite-v1701)" \
+                || tlog "v170.1 rc.xml: o papel do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) RECUSOU a escrita (o veto segue de pé)"
+        fi
+        rm -f "$_v1701_tmp" 2>/dev/null || true
+    done
+    unset _v1701_raiz _v1701_h _v1701_rc _v1701_tmp
+}
+
+# v170.1 — O NoDisplay=true DO GPARTED SAI DO OVERRIDE VIVO (o GParted é
+# conjunto padrão da casa: o item oculto impedia o lançamento da gaveta
+# e dos launchers — a rota do LANÇADOR ÚNICO segue intacta; o juiz só
+# veste quando o Exec da casa sobrevive).
+v1701_gparted_visivel() {
+    _v1701_raiz="${1:-/home}"
+    for _v1701_h in "$_v1701_raiz"/*; do
+        [ -d "$_v1701_h" ] || continue
+        _v1701_gd="$_v1701_h/.local/share/applications/gparted.desktop"
+        [ -f "$_v1701_gd" ] || continue
+        caminho_livre "$_v1701_gd" || continue
+        grep -q '^NoDisplay=true' "$_v1701_gd" 2>/dev/null || continue
+        _v1701_tmp="$(mktemp "${_v1701_gd%/*}/.elite-v1701g.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v1701_tmp" ] || continue
+        grep -v '^NoDisplay=true' "$_v1701_gd" >"$_v1701_tmp" 2>/dev/null
+        if [ -s "$_v1701_tmp" ] \
+           && grep -q '^Exec=/usr/local/bin/craft-root-gui gparted' "$_v1701_tmp" 2>/dev/null \
+           && ! grep -q '^NoDisplay=' "$_v1701_tmp" 2>/dev/null; then
+            [ -e "${_v1701_gd}.bak-elite-v1701" ] || cp -p "$_v1701_gd" "${_v1701_gd}.bak-elite-v1701" 2>/dev/null || true
+            chown --reference="$_v1701_gd" "$_v1701_tmp" 2>/dev/null || true
+            chmod --reference="$_v1701_gd" "$_v1701_tmp" 2>/dev/null || true
+            cat "$_v1701_tmp" >"$_v1701_gd" 2>/dev/null \
+                && tlog "v170.1 gparted: o NoDisplay de era SAIU do override do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) (o GParted veste a gaveta — a rota craft-root-gui intacta, backup .bak-elite-v1701)" \
+                || tlog "v170.1 gparted: o papel do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) RECUSOU a escrita (o NoDisplay segue de pé)"
+        fi
+        rm -f "$_v1701_tmp" 2>/dev/null || true
+    done
+    unset _v1701_raiz _v1701_h _v1701_gd _v1701_tmp
+}
+
+# v170.1 — O CAMINHO DO SELETOR DO PORTAL VESTE ABSOLUTO (o config vivo
+# de era apontava o nome nu: o portal corre no userd com PATH enxuto e
+# o nome podia não resolver — /usr/local/bin é o caminho exato do bin
+# da casa; o craft-portal-chooser em si é intocado).
+v1701_portal_cmd_absoluto() {
+    _v1701_raiz="${1:-/home}"
+    for _v1701_h in "$_v1701_raiz"/*; do
+        [ -d "$_v1701_h" ] || continue
+        _v1701_pc="$_v1701_h/.config/xdg-desktop-portal-wlr/config"
+        [ -f "$_v1701_pc" ] || continue
+        caminho_livre "$_v1701_pc" || continue
+        grep -q '^chooser_cmd=craft-portal-chooser$' "$_v1701_pc" 2>/dev/null || continue
+        _v1701_tmp="$(mktemp "${_v1701_pc%/*}/.elite-v1701p.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v1701_tmp" ] || continue
+        sed 's|^chooser_cmd=craft-portal-chooser$|chooser_cmd=/usr/local/bin/craft-portal-chooser|' \
+            "$_v1701_pc" >"$_v1701_tmp" 2>/dev/null
+        if [ -s "$_v1701_tmp" ] && grep -q '^chooser_cmd=/usr/local/bin/craft-portal-chooser$' "$_v1701_tmp" 2>/dev/null; then
+            [ -e "${_v1701_pc}.bak-elite-v1701" ] || cp -p "$_v1701_pc" "${_v1701_pc}.bak-elite-v1701" 2>/dev/null || true
+            chown --reference="$_v1701_pc" "$_v1701_tmp" 2>/dev/null || true
+            chmod --reference="$_v1701_pc" "$_v1701_tmp" 2>/dev/null || true
+            cat "$_v1701_tmp" >"$_v1701_pc" 2>/dev/null \
+                && tlog "v170.1 portal: o chooser_cmd do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) veste ABSOLUTO (/usr/local/bin/craft-portal-chooser — o PATH enxuto do userd não resolve o nome nu; backup .bak-elite-v1701)" \
+                || tlog "v170.1 portal: o papel do uid $(stat -c %u "$_v1701_h" 2>/dev/null || echo juiz) RECUSOU a escrita (o nome nu segue de pé)"
+        fi
+        rm -f "$_v1701_tmp" 2>/dev/null || true
+    done
+    unset _v1701_raiz _v1701_h _v1701_pc _v1701_tmp
+}
+
 v1695_gschema_blueman() {
     _v1695_ov="/usr/share/glib-2.0/schemas/zz-elite-blueman.gschema.override"
     [ -f "$_v1695_ov" ] || return 0
@@ -5661,7 +5785,12 @@ sync_skel() {
             # veste (a raiz nunca escreve através do link do dono)
             caminho_livre "$_alvo" || continue
             if [ ! -e "$_alvo" ]; then
-                mkdir -p "$_sh/.config/$_cfg" 2>/dev/null || true
+                # v170.1 — o mkdir da raiz veste o DONO na HORA (o defeito
+                # do wireplumber/portal de era: o diretório novo nascia
+                # root:root e o chown do ARQUIVO não consertava o PAI)
+                if mkdir -p "$_sh/.config/$_cfg" 2>/dev/null || true; then
+                    chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_sh/.config/$_cfg" 2>/dev/null || true
+                fi
                 if cp -p "$_sf" "$_alvo" 2>/dev/null; then
                     chown "$_suid:$(stat -c %g "$_sh" 2>/dev/null || echo "$_suid")" "$_alvo" 2>/dev/null || true
                     _entregues=$((_entregues + 1))
@@ -6454,13 +6583,34 @@ for _hdir in /home/*; do
     #      reler o conf na sessão. A lista ganha o diretório do áudio.
     for _adir in "$_hdir/.cache/elite" "$_hdir/.config/labwc" \
                  "$_hdir/.config/swaync" "$_hdir/.config/elite" \
-                 "$_hdir/.config/wireplumber"; do
+                 "$_hdir/.config/wireplumber" \
+                 "$_hdir/.config/xdg-desktop-portal-wlr" \
+                 "$_hdir/.config/MangoHud"; do
         if [ -d "$_adir" ]; then
             chown -R "$_auid:$_agid" "$_adir" 2>/dev/null \
                 && tlog "zero-touch $_auid: $_adir devolvido ao dono ($_auid:$_agid — o chown de raiz de era não atravessa o boot)"
         fi
     done
-    unset _adir _agid
+    # v170.1 — O DONO E O MODO DO PORTAL (a evidência do dono: o
+    #      ~/.config/xdg-desktop-portal-wlr nascia root:root — o mkdir da
+    #      dose de raiz sem chown do PAI, o mesmo defeito que a v165 curou
+    #      no wireplumber e a lista de então não incluía o portal). O
+    #      xdpw do dono não lia o config (o pedido de tela caía no seletor
+    #      cru) — o dono real volta (chown -R), o dir veste 0755 e o
+    #      config 0644; o log é de TRANSIÇÃO (dono certo = silêncio).
+    _pdir="$_hdir/.config/xdg-desktop-portal-wlr"
+    if [ -d "$_pdir" ]; then
+        _pdono="$(stat -c %u "$_pdir" 2>/dev/null || echo 0)"
+        if [ "$_pdono" != "$_auid" ]; then
+            chown -R "$_auid:$_agid" "$_pdir" 2>/dev/null \
+                && chmod 0755 "$_pdir" 2>/dev/null \
+                && tlog "v170.1 portal: ~/.config/xdg-desktop-portal-wlr do uid $_auid devolvido ao dono ($_pdono→$_auid:$_agid, modo 0755 — o xdpw do dono volta a ler o config)"
+        fi
+        if [ -f "$_pdir/config" ]; then
+            chmod 0644 "$_pdir/config" 2>/dev/null || true
+        fi
+    fi
+    unset _adir _agid _pdir _pdono
     if [ -d "$_hdir/.config/systemd/user" ] \
         && [ ! -L "$_hdir/.config/systemd/user/swaync.service" ]; then
         ln -sf /dev/null "$_hdir/.config/systemd/user/swaync.service" 2>/dev/null \
@@ -6806,19 +6956,26 @@ EOPREFS
     # o mestre da casa ATRAVÉS de symlink do dono)
     caminho_livre "$_f33_pc" || _f33_pc=""
     if [ -n "$_f33_pc" ] && [ ! -e "$_f33_pc" ]; then
-        mkdir -p "${_f33_pc%/*}" 2>/dev/null || true
+        # v170.1 — o mkdir da raiz veste o DONO na HORA (o diretório novo
+        # nunca mais nasce root:root — a evidência do dono nesta pasta)
+        if mkdir -p "${_f33_pc%/*}" 2>/dev/null || true; then
+            chown "$_auid:$(stat -c %g "$_hdir" 2>/dev/null || echo "$_auid")" "${_f33_pc%/*}" 2>/dev/null || true
+            chmod 0755 "${_f33_pc%/*}" 2>/dev/null || true
+        fi
         if printf '%s\n' \
-            '# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33)' \
-            '# chooser_type=default: o portal alimenta o escolhedor pela stdin' \
-            '# (Monitor:/Window:) e lê a linha escolhida na stdout — o launcher' \
-            '# de era saiu da casa inteira; o seletor veste o tema Elite com filtro, setas' \
-            '# e o botão de gravação (gpu-screen-recorder) na MESMA janela.' \
+            '# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33 · v170.1)' \
+            '# chooser_type=default (o contrato do man CONFIRMADO): o portal alimenta o escolhedor' \
+            '# pela stdin (Monitor:/Window:), fecha a ponta e LÊ a linha escolhida na stdout —' \
+            '# stdout vazia + exit 1 é o cancelar; o launcher de era saiu da casa inteira; o seletor' \
+            '# veste o tema Elite com filtro, setas e o botão de gravação (gpu-screen-recorder) na' \
+            '# MESMA janela. O caminho é ABSOLUTO (o portal corre no userd com PATH enxuto).' \
             '[screencast]' \
             'chooser_type=default' \
-            'chooser_cmd=craft-portal-chooser' \
+            'chooser_cmd=/usr/local/bin/craft-portal-chooser' \
             > "$_f33_pc" 2>/dev/null; then
             chown "$_auid:$(stat -c %g "$_hdir" 2>/dev/null || echo "$_auid")" "$_f33_pc" 2>/dev/null || true
-            tlog "F33: xdg-desktop-portal-wlr/config do uid $_auid NASCEU (o chooser_type=default aponta pro craft-portal-chooser — o pedido de tela veste a pele da casa)"
+            chmod 0644 "$_f33_pc" 2>/dev/null || true
+            tlog "F33: xdg-desktop-portal-wlr/config do uid $_auid NASCEU (o chooser_type=default aponta o /usr/local/bin/craft-portal-chooser ABSOLUTO — o pedido de tela veste a pele da casa)"
         fi
     fi
     unset _f33_pc
@@ -7642,6 +7799,14 @@ v1695_gschema_blueman
 # + os 3 blocos do autostart + o gsettings do blueman NA SESSÃO VIVA)
 v169_environment_dez /home
 v169_autostart_tres /home
+# v170.1 — OS RIGS VIVOS VESTEM A DOSE DO PROTON OPT-IN, DO VETO MORTO,
+# DO GPARTED VISÍVEL E DO PORTAL ABSOLUTO (as quatro curas por uid: a
+# var global sai do environment, a regra steam_app_* perde o veto, o
+# NoDisplay do GParted sai do override e o chooser_cmd veste absoluto)
+v1701_proton_wayland_optin /home
+v1701_jogos_sem_veto /home
+v1701_gparted_visivel /home
+v1701_portal_cmd_absoluto /home
 # v164 — o hardware da sessão nos rigs vivos (uaccess + BlueZ + Flatpak)
 v164_hardware
 # v164 — o rádio fora da fila do boot nos rigs vivos (o evento do udev

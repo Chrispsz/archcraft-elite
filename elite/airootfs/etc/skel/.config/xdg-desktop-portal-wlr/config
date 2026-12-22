@@ -1,8 +1,14 @@
-# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33)
-# chooser_type=default: o portal alimenta o escolhedor pela stdin
-# (Monitor:/Window:) e lê a linha escolhida na stdout — o fuzzel de era
-# sai da casa inteira; o seletor veste o tema Elite com filtro, setas
-# e o botão de gravação (gpu-screen-recorder) na MESMA janela.
+# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33 · v170.1)
+# chooser_type=default (o contrato do man xdg-desktop-portal-wlr(5)
+# CONFIRMADO para esta casa): o portal alimenta o escolhedor pela stdin
+# (Monitor:/Window:), fecha a ponta e LÊ a linha escolhida na stdout —
+# stdout vazia + exit 1 é o cancelar. O modo 'dmenu' de era NÃO é o
+# nosso contrato (a lista iria por ARGV, não por stdin). O fuzzel de
+# era sai da casa inteira; o seletor veste o tema Elite com filtro,
+# setas e o botão de gravação (gpu-screen-recorder) na MESMA janela.
+# v170.1 — o caminho ABSOLUTO: o portal corre no userd com PATH
+# enxuto — o nome nu podia não resolver; /usr/local/bin é o caminho
+# exato do bin da casa.
 [screencast]
 chooser_type=default
-chooser_cmd=craft-portal-chooser
+chooser_cmd=/usr/local/bin/craft-portal-chooser
