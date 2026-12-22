@@ -530,6 +530,15 @@ fn aplica() {
 /// F23 — A CORRIDA ÚNICA do pkexec (o corpo de sempre da aplica, agora
 /// desmontado da fila: a vigia chama com o modo que VENCEU a janela).
 fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
+    // v170.2 — O PAR COERENTE É A LEI NA PORTA DO SYSFS (a última linha
+    // de defesa antes do pkexec): o par misto que chegasse aqui é o réu
+    // nomeado COM VOZ — o elite-power recusa o par misto e veste o
+    // coerente do governor (o chão nunca fica CPU performance + GPU low)
+    if !par_coerente(gov, dpm) {
+        eprintln!(
+            "elite-daemon: o par {gov}/{dpm} do modo {modo} é MISTO — o elite-power recusa e veste o coerente do governor (v170.2: um dono, um estado)"
+        );
+    }
     let alvo = [
         "/usr/local/bin/elite-power".to_string(),
         "modo".to_string(),
