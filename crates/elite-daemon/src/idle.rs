@@ -439,20 +439,17 @@ pub fn inibidor_segurando() -> Option<String> {
     // 2) os inhibitors "idle"/"sleep" do logind (o jogo manual da casa
     //    E o de fora — modo block, delay não segura; o ListInhibitors
     //    nomeia who/what/mode)
-    let Some(c) = conn_system() else {
-        return None;
-    };
-    let Ok(p) = zbus::blocking::Proxy::new(
+    let c = conn_system()?;
+    let p = zbus::blocking::Proxy::new(
         c,
         "org.freedesktop.login1",
         "/org/freedesktop/login1",
         "org.freedesktop.login1.Manager",
-    ) else {
-        return None;
-    };
-    let Ok(lista) = p.call::<_, _, Vec<(String, String, String, String)>>("ListInhibitors", &()) else {
-        return None;
-    };
+    )
+    .ok()?;
+    let lista = p
+        .call::<_, _, Vec<(String, String, String, String)>>("ListInhibitors", &())
+        .ok()?;
     lista
         .iter()
         .find(|(what, _, _, mode)| {

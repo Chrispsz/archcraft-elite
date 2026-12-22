@@ -70,15 +70,16 @@ pub fn resumo_vivo() -> Option<String> {
 /// pergunta ao próprio dbus quem ainda vive e ceifa o órfão; corre
 /// SÓ quando existe cookie vivo — zero custo com o mapa vazio).
 fn recolhe_mortos(c: &zbus::blocking::Connection) -> usize {
-    let Some(proxy) = zbus::blocking::Proxy::new(
+    // o proxy sem o let-else (o clippy::question_mark da casa — o .ok()
+    // veste o ? direto no caminho Option-like; o mapa vazio = 0 cookie)
+    let proxy = match zbus::blocking::Proxy::new(
         c,
         "org.freedesktop.DBus",
         "/org/freedesktop/DBus",
         "org.freedesktop.DBus",
-    )
-    .ok()
-    else {
-        return 0;
+    ) {
+        Ok(p) => p,
+        Err(_) => return 0,
     };
     let mortos: Vec<(u32, String)> = {
         let guarda = COOKIES.lock().unwrap_or_else(|e| e.into_inner());
