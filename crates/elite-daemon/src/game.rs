@@ -105,6 +105,11 @@ static AQUISICAO: Mutex<()> = Mutex::new(());
 /// inativo, o perfil ESCOLHIDO veste — Performance (performance/high),
 /// Balanceado (schedutil/auto, o default da casa), Economia
 /// (powersave/low). Devolve (governador de CPU, nível DPM da GPU).
+/// v170.2 — O PAR COERENTE É A LEI (um dono, um estado): o governor e o
+/// DPM de cada perfil casam SEMPRE (performance↔high, schedutil↔auto,
+/// powersave↔low) — o estado misto (CPU performance + GPU low) morre no
+/// desenho; o elite-power recusa o par misto do verbo `set` legado e
+/// veste o coerente do governor.
 pub fn plano_de_forca(ativo: bool, perfil: PowerProfile) -> (&'static str, &'static str) {
     if ativo {
         return ("performance", "high");
@@ -114,6 +119,18 @@ pub fn plano_de_forca(ativo: bool, perfil: PowerProfile) -> (&'static str, &'sta
         PowerProfile::Balanced => ("schedutil", "auto"),
         PowerProfile::Economy => ("powersave", "low"),
     }
+}
+
+/// v170.2 — O JUÍZO PURO DO PAR COERENTE (a porta dos testes): o par
+/// (governor, DPM) só é legítimo quando casa na escada da casa —
+/// performance→high, schedutil→auto, powersave→low. Qualquer outro par é
+/// o ESTADO MISTO do relato (CPU performance + GPU low) e o elite-power
+/// recusa na cara (o coerente do governor veste).
+pub fn par_coerente(gov: &str, dpm: &str) -> bool {
+    matches!(
+        (gov, dpm),
+        ("performance", "high") | ("schedutil", "auto") | ("powersave", "low")
+    )
 }
 
 /// F9 (1.0-128) — O MODO DO PLANO (função PURA, a porta dos testes): o
@@ -700,6 +717,28 @@ mod tests {
     }
 
     // ── F5 (1.0-124) — o plano de forca do modo de jogo ──
+
+    #[test]
+    fn v1702_o_par_do_plano_e_coerente_nunca_misto() {
+        // a LEI v170.2 (um dono, um estado): TODO par do plano casa na
+        // escada — performance↔high, schedutil↔auto, powersave↔low
+        for (gov, dpm) in [
+            plano_de_forca(true, PowerProfile::Balanced),
+            plano_de_forca(false, PowerProfile::Performance),
+            plano_de_forca(false, PowerProfile::Balanced),
+            plano_de_forca(false, PowerProfile::Economy),
+        ] {
+            assert!(par_coerente(gov, dpm), "o par {gov}/{dpm} é misto — a lei v170.2 recusa");
+        }
+        // os pares MISTOS do relato são recusados pelo juízo puro
+        assert!(!par_coerente("performance", "low"), "CPU performance + GPU low é o estado misto do relato");
+        assert!(!par_coerente("performance", "auto"), "performance + auto é misto");
+        assert!(!par_coerente("schedutil", "high"), "schedutil + high é misto");
+        assert!(!par_coerente("powersave", "high"), "powersave + high é misto");
+        assert!(par_coerente("performance", "high"));
+        assert!(par_coerente("schedutil", "auto"));
+        assert!(par_coerente("powersave", "low"));
+    }
 
     #[test]
     fn f5_o_plano_de_forca_do_jogo_ativo_e_sempre_performance_high() {

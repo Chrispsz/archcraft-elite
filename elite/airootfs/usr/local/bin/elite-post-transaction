@@ -495,57 +495,26 @@ fi
 #       GPU high da RX 7600 NUNCA subiu). O dump pós-1.0-78 provou no log
 #       do rig: 'gamemoded: ERROR: apply_gpu_optimisations set to value
 #       other than "accept-responsibility" (accept-residual)' — o valor
-#       'accept-residual' era invenção da casa (o parser do Feral só
-#       conhece "accept-responsibility") e o gamemoded RECUSAVA o bloco
-#       [gpu] INTEIRO em toda sessão de jogo. O pacote entrega o mestre
-#       novo; ESTE gesto cura o rig vivo com o arquivo de dono ANTIGO em
-#       toda transação (idempotente: valor já certo = silêncio).
+#       'accept-residual' era invenção da casa. v170.2 — A CURA É A
+#       REMOÇÃO INTEIRA das linhas de CPU/GPU: o DONO ÚNICO do sysfs é o
+#       elite-power (o escritor com snapshot EXATO — documentado no
+#       gamemode.ini da dose); o gamemoded de dois donos no mesmo knob
+#       vestia estado misto (CPU performance + GPU low) e a restauração
+#       do jogo nunca voltava limpa. O mestre novo já nasce mínimo; ESTE
+#       gesto colhe as linhas de era do rig vivo em toda transação
+#       (idempotente: sem linhas de era = silêncio).
 if [ -f /etc/gamemode.ini ]; then
-    if grep -q '^apply_gpu_optimisations=' /etc/gamemode.ini 2>/dev/null \
-       && ! grep -q '^apply_gpu_optimisations=accept-responsibility$' /etc/gamemode.ini 2>/dev/null; then
-        if sed -i 's/^apply_gpu_optimisations=.*/apply_gpu_optimisations=accept-responsibility/' /etc/gamemode.ini 2>/dev/null; then
-            tlog "gamemode: apply_gpu_optimisations → accept-responsibility (o 'accept-residual' da era velha RECUSADO pelo gamemoded — a GPU high sobe na próxima sessão de jogo)"
-        else
-            tlog "gamemode: FALHOU reescrever apply_gpu_optimisations (réu nomeado no papel)"
+    _gm_fez=""
+    for _gm_ln in desiredgov softrealtime apply_gpu_optimisations amd_performance_level gpu_device; do
+        if grep -q "^${_gm_ln}=" /etc/gamemode.ini 2>/dev/null; then
+            sed -i "/^${_gm_ln}=/d" /etc/gamemode.ini 2>/dev/null \
+                && _gm_fez="$_gm_fez $_gm_ln"
         fi
-    fi
-    # o nível da AMD acompanha (linha ausente no fóssil velho = nasce)
-    if ! grep -q '^amd_performance_level=high$' /etc/gamemode.ini 2>/dev/null; then
-        printf 'amd_performance_level=high\n' >> /etc/gamemode.ini 2>/dev/null \
-            && tlog "gamemode: amd_performance_level=high ACRESCENTADA (o fóssil não tinha a linha)"
-    fi
-    # 1.0-101 → 1.0-141 (F21) — O DISPOSITIVO DA GPU, DINÂMICO (a cura do
-    # "Couldn't open vendor file at /sys/class/drm/card0/device/vendor" do
-    # audit 99: o card0 do rig era o SIMPLEDRM — sem arquivo vendor). A era
-    # 1.0-101 respondeu com o PALPITE fixo gpu_device=1 (verdade no RIG da
-    # casa, mentira em toda outra máquina — amdgpu em card0/card2 existe);
-    # a F21 troca o palpite pela SONDA: cada /sys/class/drm/card* tem o
-    # vendor lido (0x1002) E o symlink de driver conferido (amdgpu) — o
-    # índice REAL da PRIMEIRA amdgpu da máquina é a verdade escrita.
-    # Sem amdgpu no ar (Intel/NVIDIA/híbrido-não-AMD): a linha não nasce
-    # (o bloco [gpu] é ignorado pelo próprio upstream em não-AMD) e um
-    # valor existente de era NÃO é tocado (nada a adivinhar).
-    _gmd_idx=""
-    for _c in /sys/class/drm/card[0-9]*; do
-        [ -r "$_c/device/vendor" ] || continue   # simpledrm/console: sem vendor
-        read -r _v < "$_c/device/vendor" 2>/dev/null || continue
-        [ "$_v" = "0x1002" ] || continue          # só a família AMD
-        [ "$(basename "$(readlink -f "$_c/device/driver" 2>/dev/null)" 2>/dev/null)" = "amdgpu" ] || continue
-        _gmd_idx="${_c##*/}"; _gmd_idx="${_gmd_idx#card}"
-        break
     done
-    if [ -n "$_gmd_idx" ]; then
-        if ! grep -q '^gpu_device=' /etc/gamemode.ini 2>/dev/null; then
-            printf 'gpu_device=%s\n' "$_gmd_idx" >> /etc/gamemode.ini 2>/dev/null \
-                && tlog "gamemode: gpu_device=$_gmd_idx ACRESCENTADA (F21 — a sonda sysfs viu a amdgpu no card$_gmd_idx; zero palpite)"
-        elif ! grep -q "^gpu_device=$_gmd_idx\$" /etc/gamemode.ini 2>/dev/null; then
-            # o fóssil do palpite 1.0-101 (ou índice de era anterior à
-            # sonda) cede à verdade lida do sysfs — o probe não falha
-            sed -i "s|^gpu_device=.*|gpu_device=$_gmd_idx|" /etc/gamemode.ini 2>/dev/null \
-                && tlog "gamemode: gpu_device → $_gmd_idx (F21 — o palpite de era cede à sonda sysfs: a amdgpu É o card$_gmd_idx)"
-        fi
+    if [ -n "$_gm_fez" ]; then
+        tlog "gamemode v170.2: as linhas de CPU/GPU de era colhidas do rig ($_gm_fez — o dono único do sysfs é o elite-power com snapshot EXATO; o gamemoded fica no reaper/renice/ioprio/screensaver)"
     fi
-    unset _gmd_idx _c _v
+    unset _gm_fez _gm_ln
 fi
 
 # ── 12. O LIQUIDCTL DO COOLERCONTROL SAI DO BOOT (1.0-101) ───────────────

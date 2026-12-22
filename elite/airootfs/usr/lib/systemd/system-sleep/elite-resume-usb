@@ -181,8 +181,8 @@ if [ -s "$SNAP" ] && [ -n "$faltando" ]; then
     alvos_rebindados=" "
     for hid in $faltando; do
         # o endereço vem do MAPA do pre (o morto já saiu do sysfs — só a
-        # foto sabe onde ele morava; hid sem mapa cai para o martelo de
-        # reserva mais abaixo, com o réu nomeado)
+        # foto sabe onde ele morava; hid sem mapa cai para o lembrete ao
+        # seat mais abaixo, com o réu nomeado)
         pci="$(awk -F '\t' -v h="$hid" '$1 == h { print $2; exit }' "$SNAP_MAP" 2>/dev/null)"
         [ -n "$pci" ] && alvo="$alvo $pci"
     done
@@ -193,6 +193,7 @@ if [ -s "$SNAP" ] && [ -n "$faltando" ]; then
         alvos_rebindados="$alvos_rebindados$pci "
         if r="$(rebind_one "$pci")"; then
             rebinds="$rebinds $pci($r)"
+            logger -t elite-resume-usb "rebind alvejado OK: $pci (driver $r — só o hospedeiro do morto pagou; o resto do barramento ficou de pé)"
         else
             logger -t elite-resume-usb "rebind do alvo $pci RECUSADO (driver ausente/unbind falhou — o kernel nomeia no journal)"
         fi
@@ -204,32 +205,24 @@ if [ -s "$SNAP" ] && [ -n "$faltando" ]; then
 fi
 
 if [ -s "$SNAP" ] && [ -n "$faltando" ]; then
-    # ── 3. O MARTELO DE RESERVA (a cura E69 inteira — só quando o alvo
-    #       não bastou; o réu continua nomeado)
-    logger -t elite-resume-usb "alvejado não bastou (ainda faltam: $(printf '%s' "$faltando" | tr '\n' ' ')) — o martelo completo da E69 desce como RESERVA"
-    for drv in xhci_hcd ehci_pci ohci_pci; do
-        ddir="$PCI_DIR/drivers/$drv"
-        [ -d "$ddir" ] || continue
-        for dev in "$ddir"/[0-9a-f]*/; do
-            [ -d "$dev" ] || continue
-            nome="${dev%/}"
-            nome="${nome##*/}"
-            echo "$nome" > "$ddir/unbind" 2>/dev/null || continue
-            echo "$nome" > "$ddir/bind" 2>/dev/null
-            rebinds="$rebinds $nome($drv:reserva)"
-        done
-    done
-    [ -n "$rebinds" ] && sleep 2
-    faltando="$(missing_now)"
-    if [ -n "$faltando" ]; then
-        # ── 4. O LEMBRETE AO SEAT + a FALHA nomeada (a cura alcançou o
-        #       kernel; o seat que não viu é lembrado — o que NÃO voltou
-        #       fica nomeado no journal para o craft-dump seção 10)
-        if command -v "$UDEVADM" >/dev/null 2>&1; then
-            timeout 5 "$UDEVADM" trigger --subsystem-match=hid --action=add >/dev/null 2>&1 || true
-            timeout 5 "$UDEVADM" trigger --subsystem-match=input --action=add >/dev/null 2>&1 || true
-        fi
-        logger -t elite-resume-usb "FALHA: após alvejado e reserva, estes dispositivos da foto NÃO voltaram: $(printf '%s' "$faltando" | tr '\n' ' ') (o journal do kernel nomeia o réu — a perícia é o craft-dump seção 10)"
+    # ── 3. O LEMBRETE AO SEAT + a FALHA nomeada (v170.2 — O MARTELO
+    #       GLOBAL DA E69 MORREU: o unbind/bind de TODOS os xhci/ehci/ohci
+    #       derrubava TODO o barramento para curar UM periférico — o
+    #       teclado/receptor sãos pagavam a cura alheia e a re-enumeração
+    #       completa atrasava o wake. A cura é o ALVEJADO de cima + o
+    #       lembrete ao seat; o que NÃO voltou fica nomeado no journal
+    #       para o craft-dump seção 10 — o diagnóstico honesto vence o
+    #       martelo cego).
+    if command -v "$UDEVADM" >/dev/null 2>&1; then
+        timeout 5 "$UDEVADM" trigger --subsystem-match=hid --action=add >/dev/null 2>&1 || true
+        timeout 5 "$UDEVADM" trigger --subsystem-match=input --action=add >/dev/null 2>&1 || true
+        logger -t elite-resume-usb "lembrete ao seat disparado (hid+input add — os uevents de volta ao libinput)"
+    fi
+    faltando2="$(missing_now)"
+    if [ -n "$faltando2" ]; then
+        logger -t elite-resume-usb "FALHA: após o rebind alvejado e o lembrete ao seat, estes dispositivos da foto NÃO voltaram: $(printf '%s' "$faltando2" | tr '\n' ' ') (o journal do kernel nomeia o réu — a perícia é o craft-dump seção 10; o martelo global de era NÃO desce: derrubar TODO o barramento por um morto é a cura pior que a doença)"
+    else
+        logger -t elite-resume-usb "o lembrete ao seat devolveu o último morto (o alvejado tinha curado o kernel — o seat é que não tinha visto)"
     fi
 fi
 rm -f "$RUN_DIR/.snap.sorted" "$RUN_DIR/.now.sorted" 2>/dev/null || true
@@ -242,30 +235,43 @@ rm -f "$RUN_DIR/.snap.sorted" "$RUN_DIR/.now.sorted" 2>/dev/null || true
 #    que dorme no USB: re-assentar o btusb (unbind+bind das interfaces)
 #    refaz a init do rádio. Com graça: o hci pode demorar ~2s para nascer
 #    sozinho — o martelo só desce com prova de ausência.
+#    v170.2 — LOGS CLAROS E IDEMPOTENTE: cada etapa nomeia a verdade (a
+#    graça, o veredito, a cura, o resíduo); o hci PRESENTE é silêncio
+#    (zero toque — rodar de novo sobre rádio sadio é no-op por desenho);
+#    a interface que recusa o rebind é nomeada UMA por linha; sem
+#    segunda martelada quando a cura não bastou (o réu fica no journal).
 bt_graca=0
 while [ "$bt_graca" -lt 4 ] && ! ls /sys/class/bluetooth/hci* >/dev/null 2>&1; do
     sleep 0.5
     bt_graca=$((bt_graca + 1))
 done
-if ! ls /sys/class/bluetooth/hci* >/dev/null 2>&1; then
+if ls /sys/class/bluetooth/hci* >/dev/null 2>&1; then
+    logger -t elite-resume-usb "bluetooth: hci vivo na graça do wake (${bt_graca} sondagem(ns) — zero toque no btusb; idempotente por desenho)"
+else
+    logger -t elite-resume-usb "bluetooth: hci AUSENTE após 4 sondagens (2s de graça) — o re-assentamento do btusb desce com prova"
     curados=""
+    recusados=""
     for devdir in /sys/bus/usb/drivers/btusb/[0-9a-f]*/; do
         [ -d "$devdir" ] || continue
         nome="${devdir%/}"
         nome="${nome##*/}"
-        echo "$nome" > /sys/bus/usb/drivers/btusb/unbind 2>/dev/null || continue
-        echo "$nome" > /sys/bus/usb/drivers/btusb/bind 2>/dev/null || continue
-        curados="$curados $nome"
+        if echo "$nome" > /sys/bus/usb/drivers/btusb/unbind 2>/dev/null \
+           && echo "$nome" > /sys/bus/usb/drivers/btusb/bind 2>/dev/null; then
+            curados="$curados $nome"
+        else
+            recusados="$recusados $nome"
+        fi
     done
+    [ -n "$recusados" ] && logger -t elite-resume-usb "bluetooth: interface(s) btusb RECUSARAM o re-assentamento:$recusados (o kernel nomeia no journal)"
     if [ -n "$curados" ]; then
         sleep 1
         if ls /sys/class/bluetooth/hci* >/dev/null 2>&1; then
-            logger -t elite-resume-usb "bluetooth: hci re-nascido no wake (btusb re-assentado:$curados)"
+            logger -t elite-resume-usb "bluetooth: hci RE-NASCIDO no wake (btusb re-assentado:$curados — a cura E89 v170.2)"
         else
-            logger -t elite-resume-usb "bluetooth: btusb re-assentado ($curados) e o hci NÃO voltou — réu nomeado para o craft-dump seção 10"
+            logger -t elite-resume-usb "bluetooth: btusb re-assentado ($curados) e o hci NÃO voltou — réu nomeado para o craft-dump seção 10 (rádio/BIOS/kernel; sem segunda martelada aqui)"
         fi
     else
-        logger -t elite-resume-usb "bluetooth: sem hci no wake e NENHUMA interface btusb para re-assentar (rádio ausente no hardware ou driver não tomou)"
+        logger -t elite-resume-usb "bluetooth: sem hci no wake e NENHUMA interface btusb para re-assentar (rádio ausente no hardware ou driver não tomou — nada a curar por força)"
     fi
 fi
 

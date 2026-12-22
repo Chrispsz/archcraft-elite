@@ -105,27 +105,32 @@ censo() {
 # a PRIMÁRIA: a primeira LIGADA na ordem do compositor (a âncora da casa —
 # barra/dock/lock vivem nela); a SECUNDÁRIA: a primeira CONECTADA qualquer
 # outra (ligada ou não — o modo escolhido decide o resto dela)
-primaria() { censo | awk -F'|' '$2 == "yes" { print $1; exit }'; }
-secundaria() {
-    _p="$(primaria)"
-    censo | awk -F'|' -v p="$_p" '$1 != p { print $1; exit }'
+# v170.2 — O CENSO ÚNICO: o chamador captura o wlr-randr UMA vez (a var
+# CENSO) e as derivas leem da memória — o menu de era chamava o
+# compositor 4-6 vezes por gesto (primaria, secundaria, campo×2, o
+# censo do hotplug) e cada chamada paga o round-trip do IPC.
+primaria_de() { # $1 = o censo cru
+    printf '%s\n' "$1" | awk -F'|' '$2 == "yes" { print $1; exit }'
 }
-campo() { # campo <nome> <índice 2..5> — a coluna do censo
-    censo | awk -F'|' -v n="$1" '$1 == n { print $'"$2"'; exit }'
+secundaria_de() { # $1 = o censo cru · $2 = a primária
+    printf '%s\n' "$1" | awk -F'|' -v p="$2" '$1 != p { print $1; exit }'
+}
+campo_de() { # campo_de <censo> <nome> <índice 2..5> — a coluna do censo na memória
+    printf '%s\n' "$1" | awk -F'|' -v n="$2" '$1 == n { print $'"$3"'; exit }'
 }
 
 # ── os QUATRO MODOS (o wlr-randr de sempre; sec: a secundária, pri: a
 #      primária; o modo da sec é o PREFERIDO do EDID dela — a tela nunca
 #      fica num modo morto, a lei v160) ─────────────────────────────────────
 aplica_estender() { # lado a lado: a sec nasce à direita da primária
-    _w="$(campo "$3" 4)"; _w="${_w%%@*}"; _w="${_w%%x*}"
+    _w="$(campo_de "$CENSO" "$3" 4)"; _w="${_w%%@*}"; _w="${_w%%x*}"
     [ -n "$_w" ] || _w=1920
     timeout "$RANDR_T" "$RANDR" --output "$1" --on --mode "$2" --pos "$_w,0" \
         && dlog "switch: estender — $1 à direita de $3 ($_w,0)" \
         && dnotify "Telas estendidas — $1 à direita"
 }
 aplica_espelhar() { # a MESMA região do layout: a sec na posição da primária
-    _pp="$(campo "$3" 5)"
+    _pp="$(campo_de "$CENSO" "$3" 5)"
     [ -n "$_pp" ] && [ "$_pp" != "-" ] || _pp="0,0"
     timeout "$RANDR_T" "$RANDR" --output "$1" --on --mode "$2" --pos "$_pp" \
         && dlog "switch: espelhar — $1 sobre $3 ($_pp — a mesma região do layout)" \
@@ -191,13 +196,14 @@ veste_escolha() { # $1 = escolha, $2 = sec, $3 = modo-pref da sec, $4 = pri
 
 # ── O MODO MENU (o W-p — a mão do dono pergunta SEMPRE) ───────────────────
 do_menu() {
-    _pri="$(primaria)"
+    CENSO="$(censo)"   # v170.2 — UMA leitura do compositor por gesto
+    _pri="$(primaria_de "$CENSO")"
     if [ -z "$_pri" ]; then
         dnotify "Nenhuma tela ligada para projetar"
         dlog "switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)"
         exit 0
     fi
-    _sec="$(secundaria)"
+    _sec="$(secundaria_de "$CENSO" "$_pri")"
     # v162 — SEMPRE RESPONSIVO (a ordem do dono: o Super+P com UM monitor
     # não pode mais sair mudo — o dump-profundo-v161 fotografou o nada na
     # tela e o silêncio no papel): o seletor ABRE com a tela principal
@@ -217,7 +223,18 @@ do_menu() {
         'Configurar Telas (wdisplays)')
             dlog "switch menu: o dono pediu o arranjo fino (wdisplays — a porta de sempre da casa)"
             if command -v wdisplays >/dev/null 2>&1; then
-                wdisplays >/dev/null 2>&1 &
+                # v170.2 — O DESACOPLAMENTO da família (a mesma escola do
+                # launch da dock/barra v170): o wdisplays vive no SEU
+                # systemd --user scope — o crash do seletor/daemon nunca
+                # o mata e o KillMode=process das units não o adota; a
+                # queda honesta sem systemd-run é o setsid de sempre.
+                if command -v systemd-run >/dev/null 2>&1; then
+                    timeout 5 systemd-run --user --scope --quiet wdisplays >/dev/null 2>&1 &
+                elif command -v setsid >/dev/null 2>&1; then
+                    setsid wdisplays >/dev/null 2>&1 &
+                else
+                    wdisplays >/dev/null 2>&1 &
+                fi
             else
                 dnotify "O wdisplays não está instalado (a Loja veste — pacote wdisplays)"
             fi
@@ -253,8 +270,8 @@ do_menu() {
         dlog "switch menu: modo '$_escolha' sem segunda tela — o aviso veste e NADA muda (o dono é quem pluga)"
         exit 0
     fi
-    _pref="$(campo "$_sec" 3)"
-    [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo "$_sec" 4)"
+    _pref="$(campo_de "$CENSO" "$_sec" 3)"
+    [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo_de "$CENSO" "$_sec" 4)"
     veste_escolha "$_escolha" "$_sec" "$_pref" "$_pri"
     exit 0
 }
@@ -265,14 +282,15 @@ do_menu() {
 #      de quem já escolheu) ─────────────────────────────────────────────────
 do_hotplug() {
     sleep 1
-    _pri="$(primaria)"
+    CENSO="$(censo)"   # v170.2 — UMA leitura do compositor por evento
+    _pri="$(primaria_de "$CENSO")"
     [ -n "$_pri" ] || exit 0
-    _sec="$(secundaria)"
+    _sec="$(secundaria_de "$CENSO" "$_pri")"
     [ -n "$_sec" ] || exit 0
     # o censo de nascida: o primeiro evento da sessão REGISTRA sem perguntar
     mkdir -p "$RUN_E" 2>/dev/null || true
     if [ ! -f "$VISTAS" ]; then
-        censo | awk -F'|' '{ print $1 }' >"$VISTAS" 2>/dev/null || true
+        printf '%s\n' "$CENSO" | awk -F'|' '{ print $1 }' >"$VISTAS" 2>/dev/null || true
         dlog "switch hotplug: censo de nascida registrado ($(tr '\n' ' ' <"$VISTAS" 2>/dev/null)) — o boot configurado nunca é interrogado"
         exit 0
     fi
@@ -283,11 +301,11 @@ do_hotplug() {
     printf '%s\n' "$_sec" >>"$VISTAS" 2>/dev/null || true
     # a recém-chegada LIGADA é arranjo restaurado (o apply do daemon veste
     # o salvo — a TV do dono que já tem lugar marcado não pergunta)
-    _lig="$(campo "$_sec" 2)"
+    _lig="$(campo_de "$CENSO" "$_sec" 2)"
     [ "$_lig" = "yes" ] && exit 0
     dlog "switch hotplug: $_sec recém-chegada desligada — o seletor pergunta (W-p também abre)"
-    _pref="$(campo "$_sec" 3)"
-    [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo "$_sec" 4)"
+    _pref="$(campo_de "$CENSO" "$_sec" 3)"
+    [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo_de "$CENSO" "$_sec" 4)"
     # v167 — o seletor do hotplug veste o SUFIXO e o TÍTULO (o menu_pick
     # de dois argumentos recebia ZERO na porta do hotplug e o set -u
     # calava o "$1" no subshell: a pergunta nunca aparecia e a tela

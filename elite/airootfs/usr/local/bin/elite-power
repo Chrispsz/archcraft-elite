@@ -100,10 +100,15 @@ if [ "${1:-}" = "modo" ] && command -v flock >/dev/null 2>&1; then
     # (as falhas honestas do jogo, a voz do rc) morria no vácuo desde a
     # F28. O `command exec` abre o fd SEM a mordaça: a trava veste, as
     # falhas falam (a lei da casa: nada morre calado).
+    # v170.2 — O PRAZO DA ESPERA: o flock -n de era ENGOLIA a transição
+    # concorrente (o verbo do cabo no meio do jogo morria rc 0 silencioso
+    # e o estado ficava o antigo). O -w 5 dá a vez ao pedido: quem chega
+    # ESPERA até 5s e veste; o estouro é voz + rc 1 (o réu nomeado) —
+    # nunca mais um verbo engolido sem papel.
     if command exec 9>"$ESTADO/.modo-em-voo.lock"; then
-        if ! flock -n 9; then
-            echo "elite-power: outro 'modo' em voo — este sai em silêncio (F28: uma execução por vez)" >&2
-            exit 0
+        if ! flock -w 5 9; then
+            echo "elite-power: outro 'modo' em voo e o prazo de 5s estourou — ESTE pedido não veste (rc 1 nomeado — v170.2: a transição concorrente nunca mais é engolida)" >&2
+            exit 1
         fi
     fi
 fi
@@ -147,8 +152,13 @@ knobs_do_chao() {
                 _f="$d/power_dpm_force_performance_level"
                 [ -w "$_f" ] && printf '%s|%s\n' "sys$(rel_sys "$d")/power_dpm_force_performance_level" "$(cat "$_f" 2>/dev/null)"
                 _pp="$d/pp_power_profile_mode"
-                if [ -w "$_pp" ] && grep -qE '^1[[:space:]]' "$_pp" 2>/dev/null; then
-                    printf '%s|0\n' "sys$(rel_sys "$d")/pp_power_profile_mode"
+                if [ -w "$_pp" ]; then
+                    # v170.2 — A FOTO É O VALOR ATIVO DE VERDADE (a linha
+                    # com o * no mapa do SMU): o `0` fixo de era restaurava
+                    # o default mesmo quando o chão já vestia outro perfil
+                    # (o VIDEO de um player de era voltava 0 sem licença).
+                    _pp_ativo="$(sed -n 's/^\([0-9][0-9]*\)[[:space:]][^*]*\*.*/\1/p' "$_pp" 2>/dev/null | head -n 1)"
+                    [ -n "$_pp_ativo" ] && printf '%s|%s\n' "sys$(rel_sys "$d")/pp_power_profile_mode" "$_pp_ativo"
                 fi
                 ;;
             0x8086)
@@ -196,6 +206,38 @@ veste_no() { # $1 = o nó · $2 = o valor alvo
     fi
     printf '%s\n' "$2" > "$1" 2>/dev/null || return 2
     return 0
+}
+
+# v170.2 — O ALVO DO CHÃO (a leitura do runtime): o governor pedido pode
+# não existir no driver desta máquina (o amd-pstate-epp e o intel_pstate
+# NÃO oferecem schedutil — a lista deles é performance/powersave e o EPP
+# é quem manda; escrever schedutil lá é recusa na cara e o knob fica no
+# estado de antes = o estado misto do relato). A escolha: o alvo pedido
+# SE a lista do nó o tem; senão o par honesto do driver (a lista com
+# powersave → powersave com o EPP vestindo; senão o primeiro da lista).
+gov_da_lista() { # $1 = alvo pedido · $2 = nó scaling_available_governors
+    _gl="$(cat "$2" 2>/dev/null)" || { printf '%s' "$1"; return 0; }
+    case " $_gl " in
+        *" $1 "*) printf '%s' "$1"; return 0 ;;
+    esac
+    case "$_gl" in
+        *powersave*) printf '%s' "powersave" ;;
+        *) printf '%s' "${_gl%% *}" ;;
+    esac
+}
+
+# v170.2 — O EPP DO CHÃO: o mesmo juízo para o EPP (o nó
+# energy_performance_available_preferences fala os que a máquina veste;
+# o default de fábrica é a queda honesta quando o alvo falta).
+epp_da_lista() { # $1 = alvo EPP · $2 = nó energy_performance_available_preferences
+    _el="$(cat "$2" 2>/dev/null)" || { printf '%s' "$1"; return 0; }
+    case " $_el " in
+        *" $1 "*) printf '%s' "$1"; return 0 ;;
+    esac
+    case "$_el" in
+        *default*) printf '%s' "default" ;;
+        *) printf '%s' "${_el%% *}" ;;
+    esac
 }
 
 # grava o snapshot JSON (UMA linha por knob — o formato é Nosso, o leitor
@@ -331,14 +373,14 @@ adaptive_sync() {
         return 0
     }
     _rd="/run/user/$SESS_UID"
-    _lista="$(runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="$_rd" WAYLAND_DISPLAY="$SESS_WL" wlr-randr 2>/dev/null)" || {
+    _lista="$(timeout 5 runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="$_rd" WAYLAND_DISPLAY="$SESS_WL" wlr-randr 2>/dev/null)" || {
         echo "elite-power: VRR — o wlr-randr do dono não respondeu (best-effort)" >&2
         return 0
     }
     _n=0
     # as saídas CONECTADAS são as cabeceiras sem recuo (DP-1 "AOC..." (connected))
     for _out in $(printf '%s\n' "$_lista" | sed -n 's/^\([A-Za-z][A-Za-z0-9_-]*\)[[:space:]].*\(connected.*/\1/p'); do
-        if runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="$_rd" WAYLAND_DISPLAY="$SESS_WL" \
+        if timeout 5 runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="$_rd" WAYLAND_DISPLAY="$SESS_WL" \
             wlr-randr --output "$_out" --adaptive-sync "$1" >/dev/null 2>&1; then
             _n=$((_n + 1))
         fi
@@ -372,7 +414,7 @@ desliga_vrr() {
         case "$_vrr_ln" in
             *"|adaptive:enabled")
                 _vrr_out="${_vrr_ln%%|*}"
-                runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="/run/user/$SESS_UID" WAYLAND_DISPLAY="$SESS_WL" \
+                timeout 5 runuser -u "$SESS_USER" -- env XDG_RUNTIME_DIR="/run/user/$SESS_UID" WAYLAND_DISPLAY="$SESS_WL" \
                     wlr-randr --output "$_vrr_out" --adaptive-sync enabled >/dev/null 2>&1 \
                     && echo "elite-power: VRR enabled em $_vrr_out (a escolha persistida do dono no craft-display — v167)" >&2
                 ;;
@@ -387,7 +429,7 @@ desliga_vrr() {
 nvidia_entra() {
     command -v nvidia-smi >/dev/null 2>&1 || return 0
     _ok=0
-    nvidia-smi -pm 1 >/dev/null 2>&1 && _ok=1 || {
+    timeout 5 nvidia-smi -pm 1 >/dev/null 2>&1 && _ok=1 || {
         echo "elite-power: nvidia-smi -pm 1 recusado (placa/driver sem persistência — best-effort de sempre)" >&2
     }
     nvidia_powermizer 1 && [ "$_ok" = 0 ] && _ok=1
@@ -396,7 +438,7 @@ nvidia_entra() {
 
 # F29 · A NVIDIA SAI DO JOGO (pm 0 + PowerMizer adaptativo — best-effort)
 nvidia_sai() {
-    command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -pm 0 >/dev/null 2>&1 || true
+    command -v nvidia-smi >/dev/null 2>&1 && timeout 5 nvidia-smi -pm 0 >/dev/null 2>&1 || true
     nvidia_powermizer 0 || true
 }
 
@@ -416,14 +458,14 @@ nvidia_powermizer() {
         break
     done
     [ -n "$_disp" ] || return 1
-    _ngpus="$(nvidia-smi -L 2>/dev/null | wc -l | tr -d ' ')"
+    _ngpus="$(timeout 5 nvidia-smi -L 2>/dev/null | wc -l | tr -d ' ')"
     [ "$_ngpus" -gt 0 ] 2>/dev/null || _ngpus=1
     _i=0
     while [ "$_i" -lt "$_ngpus" ]; do
         # o PATH viaja EXPLÍCITO no env do filho (o pam_env do runuser
         # de era resetava o caminho e o utilitário do dono não era
         # achado — a CI nomeou o réu do PowerMizer calado)
-        runuser -u "$SESS_USER" -- env PATH="${PATH}" XDG_RUNTIME_DIR="$_rd" DISPLAY="$_disp" \
+        timeout 5 runuser -u "$SESS_USER" -- env PATH="${PATH}" XDG_RUNTIME_DIR="$_rd" DISPLAY="$_disp" \
             nvidia-settings -a "[gpu:$_i]/GpuPowerMizerMode=$1" >/dev/null 2>&1 || true
         _i=$((_i + 1))
     done
@@ -494,19 +536,25 @@ case "${1:-}" in
     set)
         # legado F5 (o craft-game da queda honesta e os rigs de era)
         [ $# -eq 3 ] || { echo "elite-power: uso errado — 'elite-power set <governador> <nivel>' (ver --help)" >&2; exit 2; }
-        case "$3" in
-            high) DPM=high ;;
-            auto) DPM=auto ;;
-            low)  DPM=low ;;
-            *) echo "elite-power: nível DPM inválido '$3'" >&2; exit 2 ;;
-        esac
+        # v170.2 — O PAR COERENTE É A LEI (o estado misto — CPU performance
+        # com GPU low — morre aqui): o DPM é o CANÔNICO do governor; o par
+        # divergente pedido é recusado com voz e o coerente veste.
         GOV="$2"
         case "$GOV" in
-            performance) EPP=performance ;;
-            schedutil)   EPP=balance_performance ;;
-            powersave)   EPP=power ;;
+            performance) DPM=high; EPP=performance ;;
+            schedutil)   DPM=auto; EPP=balance_performance ;;
+            powersave)   DPM=low;  EPP=power ;;
             *) echo "elite-power: governador inválido '$GOV'" >&2; exit 2 ;;
         esac
+        case "$3" in
+            high) _ped=high ;;
+            auto) _ped=auto ;;
+            low)  _ped=low ;;
+            *) echo "elite-power: nível DPM inválido '$3'" >&2; exit 2 ;;
+        esac
+        if [ "$_ped" != "$DPM" ]; then
+            echo "elite-power: o par misto '$GOV + $_ped' foi recusado — o par coerente do governor veste ($GOV + $DPM — v170.2: um dono, um estado)" >&2
+        fi
         ;;
     restore)
         # F29 — a saída manual: o snapshot EXATO volta (se o papel vive),
@@ -552,20 +600,27 @@ fi
 # ── CPU: O GOVERNADOR + O EPP (amd-pstate/intel_pstate entregam o nó; o
 #    acpi-cpufreq simplesmente não tem — a existência é o filtro) ───────────
 CPU_OK=0
+GOV_REAL="$GOV"
+EPP_REAL="$EPP"
 DRIVER="$(cat "$SYSFS/devices/system/cpu/cpu0/cpufreq/scaling_driver" 2>/dev/null || echo '?')"
 for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
     [ -e "$f" ] || continue
-    veste_no "$f" "$GOV"
+    # v170.2 — O ALVO DO CHÃO: o governor pedido só veste se a lista do
+    # driver o tem (schedutil NUNCA é escrito no amd-pstate-epp/intel_pstate
+    # — a lista deles não o fala e o powersave com o EPP é o par honesto)
+    _alvo="$(gov_da_lista "$GOV" "${f%scaling_governor}scaling_available_governors")"
+    veste_no "$f" "$_alvo"
     case $? in
-        0|1) CPU_OK=$((CPU_OK + 1)) ;;   # vestiu OU eco (o knob confere)
+        0|1) CPU_OK=$((CPU_OK + 1)); GOV_REAL="$_alvo" ;;   # vestiu OU eco (o knob confere)
         *)   echo "elite-power: falhou em $f (o rc segue honesto)" >&2 ;;
     esac
 done
 EPP_OK=0
 for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
     [ -e "$f" ] || continue
-    veste_no "$f" "$EPP"
-    case $? in 0|1) EPP_OK=$((EPP_OK + 1)) ;; *) : ;; esac
+    _alvo_epp="$(epp_da_lista "$EPP" "${f%energy_performance_preference}energy_performance_available_preferences")"
+    veste_no "$f" "$_alvo_epp"
+    case $? in 0|1) EPP_OK=$((EPP_OK + 1)); EPP_REAL="$_alvo_epp" ;; *) : ;; esac
 done
 [ "$CPU_OK" -gt 0 ] && OK=$((OK + 1))
 
@@ -687,8 +742,8 @@ if [ "$OK" -eq 0 ]; then
     exit 3
 fi
 if [ "$JOGO" = 1 ]; then
-    echo "elite-power: plano de JOGO vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK · boost $BOOST_OK nó) · GPU AMD $DPM ($GPU_OK card) · pp 3D_FULL_SCREEN ($PP_OK nó) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm+PowerMizer ($NV_OK) · split_lock 0 ($SL_OK) · VRR ON · renice -5/BE0 ($NICE_OK proc) · snapshot em $SNAPSHOT"
+    echo "elite-power: plano de JOGO vestido — CPU $GOV_REAL ($CPU_OK cpu, driver $DRIVER · EPP $EPP_REAL em $EPP_OK · boost $BOOST_OK nó) · GPU AMD $DPM ($GPU_OK card) · pp 3D_FULL_SCREEN ($PP_OK nó) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm+PowerMizer ($NV_OK) · split_lock 0 ($SL_OK) · VRR ON · renice -5/BE0 ($NICE_OK proc) · snapshot em $SNAPSHOT"
 else
-    echo "elite-power: plano vestido — CPU $GOV ($CPU_OK cpu, driver $DRIVER · EPP $EPP em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp BOOTUP_DEFAULT ($PP_OK nó) · VRR OFF (best-effort)"
+    echo "elite-power: plano vestido — CPU $GOV_REAL ($CPU_OK cpu, driver $DRIVER · EPP $EPP_REAL em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp BOOTUP_DEFAULT ($PP_OK nó) · VRR OFF (best-effort)"
 fi
 

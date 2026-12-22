@@ -16,6 +16,29 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v170.2 — a energia sob o dono único, o par coerente, o resume sem dupla off→on e o resume-usb sem martelo
+
+**Commit:** a dose única da v170.2 (o gamemode.ini ASCII mínimo + o
+dono único do sysfs documentado + o elite-power com alvos do chão e
+par coerente + o flock com prazo + o resume-display com a escada do
+áudio e o ciclo único + o resume-usb sem martelo global + o
+display-switch desacoplado + o carimbo 170.1→170.2).
+
+**Juiz:** as mãos do dono + o journal do wake (`elite-resume-*` no
+journalctl -b) + `gamemoded -t` sem `error on line 1`.
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **O gamemoded lê a config** | `gamemoded -t` SEM `error on line 1` (o teste interno do daemon passa); `grep -cE '^(desiredgov\|softrealtime\|apply_gpu_optimisations\|amd_performance_level\|gpu_device)=' /etc/gamemode.ini` = 0 |
+| 2 | **O dono único no chão** | jogo ativo: `cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor` veste o alvo da LISTA (no amd-pstate-epp: powersave com EPP — NUNCA schedutil escrito na cara); `journalctl --user \| grep elite-power` nomeia o governor REAL; saída do jogo: o snapshot devolve os valores EXATOS (incl. o pp_power_profile_mode ativo de antes) |
+| 3 | **O par coerente** | nenhum momento com CPU performance + GPU low: o log do elite-power sempre mostra o par da escada (performance/high, schedutil ou powersave/auto, powersave/low) |
+| 4 | **O flock com prazo** | dois `elite-power modo` quase simultâneos: o segundo ESPERA e veste (ou fala o estouro com rc 1) — nunca rc 0 silencioso com o estado antigo |
+| 5 | **O resume-display sadio** | wake escuro: UMA troca off→on no journal (o recover do craft-display — sem o pre-ciclo do wlopm); wake aceso: zero blink (--on direto); áudio: o log de transição SÓ quando o sink morreu (o sadio é silêncio; o sink BT volta SOZINHO após a graça) |
+| 6 | **O resume-usb cirúrgico** | wake com tudo vivo: `USB intacto — zero rebind`; um morto: SÓ o controlador hospedeiro pagou (o log nomeia `rebind alvejado OK: <pci>`); NENHUM `martelo completo`/`reserva` no journal |
+| 7 | **O btusb idempotente** | hci vivo no wake: `zero toque no btusb` no journal; hci morto: o re-assentamento cura e nomeia (ou o réu fica para o dump) |
+| 8 | **O display-switch desacoplado** | W-p → Configurar Telas: o wdisplays abre num scope próprio (`systemd-cgls /user.slice` mostra `run-r…scope`); o seletor fecha e o wdisplays sobrevive |
+| 9 | **O censo único** | `grep censo ~/.cache/elite/display.log` — cada gesto/hotplug registra UMA leitura do compositor (as 4-6 chamadas de era morrem) |
+
 ### v170.1 — o Proton opt-in, o veto morto, o portal dono e absoluto, o MangoHud discreto, o OptiScaler e o prazo do silêncio
 
 **Commit:** a dose única da v170.1 (o `PROTON_ENABLE_WAYLAND` global sai

@@ -323,11 +323,12 @@ else
     }
     _dose
 
-    # (1) o gamemode.ini nasce com as três chaves da casa
-    if grep -q '^renice=10$' "$DOSE/etc/gamemode.ini" 2>/dev/null \
+    # (1) o gamemode.ini nasce com as três chaves da casa (v170.2: o
+    # renice=0 é o MESTRE — o BORE/ananicy mandam no scheduling)
+    if grep -q '^renice=0$' "$DOSE/etc/gamemode.ini" 2>/dev/null \
        && grep -q '^ioprio=0$' "$DOSE/etc/gamemode.ini" 2>/dev/null \
        && grep -q '^inhibit_screensaver=1$' "$DOSE/etc/gamemode.ini" 2>/dev/null; then
-        t_ok "dose F29: o /etc/gamemode.ini provisionado (renice=10 · ioprio=0 · inhibit_screensaver=1)"
+        t_ok "dose F29: o /etc/gamemode.ini provisionado (renice=0 · ioprio=0 · inhibit_screensaver=1)"
     else
         t_fail "dose F29: o gamemode.ini" "$(head -8 "$DOSE/etc/gamemode.ini" 2>/dev/null | tr '\n' ' ')"
     fi

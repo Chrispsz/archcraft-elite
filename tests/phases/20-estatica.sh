@@ -145,14 +145,18 @@ file_has "build F21: o hook do EAC entra no pacote (usr/share/libalpm/hooks — 
 file_has "status F21: a linha do traje EAC v2 no bloco boot & gaming do elite-tune" "elite/airootfs/usr/local/bin/elite-tune" 'traje EAC v2:'
 file_has "doctor F21: o render_boot_gaming ganha os fatos EAC (kernel + entrada — a auditoria instantânea em Rust tipado)" "crates/elite-daemon/src/doctor.rs" 'eac_kernel: bool'
 file_has "doctor F21: a sonda EAC lê o kernel dedicado em /usr/lib/modules (zero fork)" "crates/elite-daemon/src/doctor.rs" 'ends_with("-eac")'
-file_has "gpu F21: o overlay do gamemode NÃO crava mais o palpite gpu_device=1 (o hardcode card1 da RX do rig da casa)" "elite/airootfs/etc/gamemode.ini" 'gpu_device=  ← o índice REAL nasce aqui'
+file_has "gamemode v170.2: o mestre mínimo fala o DONO ÚNICO do sysfs (o elite-power com snapshot EXATO)" "elite/airootfs/etc/gamemode.ini" 'DONO UNICO DO SYSFS DE PERFORMANCE: O ELITE-POWER'
 file_hasnt "gpu F21: o PALPITE fixo gpu_device=1 não volta ao overlay (verdade no rig da casa, mentira nas outras máquinas)" "elite/airootfs/etc/gamemode.ini" 'gpu_device=1'
-file_has "gpu F21: a sonda dinâmica no post-transaction (vendor 0x1002 + driver amdgpu — o índice REAL de cada máquina)" "elite/airootfs/usr/local/bin/elite-post-transaction" '[ "$_v" = "0x1002" ]'
-file_has "gpu F21: o post-transaction RENOVA o palpite fóssil de era (a sonda sysfs cede à verdade lida)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'o palpite de era cede à sonda sysfs'
+file_has "gamemode v170.2: o post-transaction COLHE as linhas de CPU/GPU de era do rig (o dono único do sysfs é o elite-power)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'for _gm_ln in desiredgov softrealtime apply_gpu_optimisations amd_performance_level gpu_device; do'
+if grep -q '^desiredgov=' "elite/airootfs/etc/gamemode.ini" 2>/dev/null; then
+    t_fail "gamemode v170.2: o gamemoded NÃO veste mais governor de era (o desiredgov sai do mestre e do rig)" "a linha desiredgov AINDA no mestre"
+else
+    t_ok "gamemode v170.2: o gamemoded NÃO veste mais governor de era (o desiredgov sai do mestre e do rig)"
+fi
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
-file_has "gpu F21: o convite da sonda no fluxo [4] do tune (o mesmo gesto nos dois modos — a doença do espelho E37 nunca nasce)" "elite/airootfs/usr/local/bin/elite-tune" 'O GPU_DEVICE DINÂMICO DO GAMEMODE'
+file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v170.1: pkgrel 170.1 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.1'
+file_has "build v170.2: pkgrel 170.2 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.2'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1064,7 +1068,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 170.1 (elite-system 1.0-170.1 — O PROTON OPT-IN, O VETO MORTO, O GPARTED VISÍVEL, O PORTAL DONO E ABSOLUTO e o prazo do silêncio do gamemoded)" "$BS" 'pkgrel=170.1'
+file_has "build.sh: o pkgrel da dose é 170.2 (elite-system 1.0-170.2 — O GAMEMODE MÍNIMO SOB O DONO ÚNICO elite-power: o par coerente, os alvos do chão, o flock com prazo, o resume-display sem dupla off→on, o resume-usb sem martelo global e o display-switch desacoplado)" "$BS" 'pkgrel=170.2'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -3499,7 +3503,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170→170.1: o pkgrel da dose acompanha a frente (170→170.1 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.1'
+file_has "build v170.1→170.2: o pkgrel da dose acompanha a frente (170.1→170.2 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3597,7 +3601,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170→170.1: o pkgrel da dose acompanha a frente (170→170.1 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.1'
+file_has "build v170.1→170.2: o pkgrel da dose acompanha a frente (170.1→170.2 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4430,7 +4434,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v170.1: o pkgrel 170.1 da dose (170→170.1 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.1'
+file_has "build v170.2: o pkgrel 170.2 da dose (170.1→170.2 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.2'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5095,7 +5099,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v170.1: o carimbo do elite-system é 170.1 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.1'
+file_line_exact "build v170.2: o carimbo do elite-system é 170.2 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.2'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5288,7 +5292,65 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170→170.1: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.1'
+file_has "build v170.1→170.2: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# v170.2 — A DOSE DA ENERGIA: O GAMEMODE MÍNIMO SOB O DONO ÚNICO, O PAR
+#          COERENTE, OS ALVOS DO CHÃO, O RESUME SEM DUPLA OFF→ON, O
+#          RESUME-USB SEM MARTELO GLOBAL E O DISPLAY-SWITCH DESACOPLADO
+# ══════════════════════════════════════════════════════════════════════════
+
+# (1) O GAMEMODE.INI MÍNIMO (ASCII com ; — o inih recusa UTF-8 fora de comentário)
+file_has "gamemode v170.2: o dono único DOCUMENTADO no mestre" "$AIROOTFS/etc/gamemode.ini" 'DONO UNICO DO SYSFS DE PERFORMANCE: O ELITE-POWER'
+file_has "gamemode v170.2: o reaper, o renice 0 e o ioprio seguem do domínio do gamemoded" "$AIROOTFS/etc/gamemode.ini" 'reaper_freq=5'
+file_has "gamemode v170.2: o inhibit_screensaver segue (o bus da casa atende)" "$AIROOTFS/etc/gamemode.ini" 'inhibit_screensaver=1'
+if grep -qE '^(gpu_device|desiredgov|apply_gpu_optimisations|amd_performance_level|softrealtime)=' "$AIROOTFS/etc/gamemode.ini" 2>/dev/null; then
+    t_fail "gamemode v170.2: NENHUMA chave de CPU/GPU de era no mestre (gpu_device/desiredgov/apply_gpu_optimisations/amd_performance_level/softrealtime — o sysfs é do elite-power)" "a linha de chave de era AINDA no mestre"
+else
+    t_ok "gamemode v170.2: NENHUMA chave de CPU/GPU de era no mestre (gpu_device/desiredgov/apply_gpu_optimisations/amd_performance_level/softrealtime — o sysfs é do elite-power)"
+fi
+if LC_ALL=C grep -qP '^[^;\r\n]*[^\x00-\x7F][^\r\n]*$' "$AIROOTFS/etc/gamemode.ini" 2>/dev/null; then
+    t_fail "gamemode v170.2: TODO byte fora de comentário é ASCII (o inih do gamemoded recusa o UTF-8 — o error on line 1 de era morre)" "byte não-ASCII em linha de chave/valor"
+else
+    t_ok "gamemode v170.2: TODO byte fora de comentário é ASCII (o inih do gamemoded recusa o UTF-8 — o error on line 1 de era morre)"
+fi
+file_has "gamemode v170.2: o tune COLHE o [gpu] de era (a limpeza no rig vivo)" "elite/airootfs/usr/local/bin/elite-tune" 'for _gm_ln in desiredgov apply_gpu_optimisations amd_performance_level gpu_device softrealtime; do'
+
+# (2) O ELITE-POWER (o par coerente, os alvos do chão, o flock com prazo)
+file_has "power v170.2: o alvo do governor nasce DA LISTA do driver (schedutil nunca é escrito no amd-pstate-epp/intel_pstate)" "elite/airootfs/usr/local/bin/elite-power" 'gov_da_lista'
+file_has "power v170.2: o EPP idem (a lista energy_performance_available_preferences fala)" "elite/airootfs/usr/local/bin/elite-power" 'epp_da_lista'
+file_has "power v170.2: o flock veste PRAZO (o -w 5 — a transição concorrente nunca mais é engolida em silêncio)" "elite/airootfs/usr/local/bin/elite-power" 'flock -w 5 9'
+file_hasnt "power v170.2: o flock -n de era MORREU (o verbo engolido rc 0 era o réu do estado antigo)" "elite/airootfs/usr/local/bin/elite-power" 'flock -n 9'
+file_has "power v170.2: o par misto pedido é RECUSADO com voz (o coerente do governor veste)" "elite/airootfs/usr/local/bin/elite-power" 'o par misto'
+file_has "power v170.2: o log do fim nomeia o GOVERNOR REAL vestido (não o pedido)" "elite/airootfs/usr/local/bin/elite-power" 'GOV_REAL'
+file_has "power v170.2: a foto do pp é o VALOR ATIVO (a linha com o * — o 0 fixo de era morre)" "elite/airootfs/usr/local/bin/elite-power" '_pp_ativo'
+file_has "power v170.2: as chamadas externas veste timeout (o nvidia-smi do wake burro não trava o modo)" "elite/airootfs/usr/local/bin/elite-power" 'timeout 5 nvidia-smi'
+file_has "power v170.2: o wlr-randr do elite-power com timeout idem (a lei E126 em toda chamada)" "elite/airootfs/usr/local/bin/elite-power" 'timeout 5 runuser'
+file_has "daemon v170.2: o juízo do par coerente é PURO e testado" "crates/elite-daemon/src/game.rs" 'pub fn par_coerente'
+file_has "daemon v170.2: o teste do par misto (CPU performance + GPU low é o réu nomeado)" "crates/elite-daemon/src/game.rs" 'v1702_o_par_do_plano_e_coerente_nunca_misto'
+
+# (3) O RESUME-DISPLAY (a escada do áudio + o ciclo único)
+file_has "resume v170.2: a escada do áudio nasce (a precedência (A||B)&&C de era morre — o log só fala a transição)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-display" 'audio_volta'
+file_has "resume v170.2: a graça do BT na escada (o sink A2DP renegocia ~2s no wake — o restart cego não corta)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-display" 'a graça do BT'
+file_has "resume v170.2: o wireplumber renasce SOZINHO primeiro (o gerente de política — o martelo duplo morre)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-display" 'systemctl --user restart wireplumber'
+file_has "resume v170.2: o recover é o CICLO ÚNICO do wake escuro (a dupla off→on de era morre)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-display" 'CICLO ÚNICO do wake escuro'
+file_has "resume v170.2: o ciclo E75 do wlopm vira FALLBACK (sem craft-display no disco)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-display" 'ciclo_recover'
+
+# (4) O RESUME-USB (o martelo global morre — o alvejado + o lembrete bastam)
+file_has "resume-usb v170.2: o rebind alvejado nomeia o que pagou (SÓ o hospedeiro do morto)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-usb" 'rebind alvejado OK'
+file_hasnt "resume-usb v170.2: o MARTELO GLOBAL de era NÃO desce (o unbind/bind de todos os xhci/ehci/ohci morre)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-usb" 'xhci_hcd ehci_pci ohci_pci'
+file_has "resume-usb v170.2: o hci PRESENTE é silêncio idempotente (zero toque no rádio sadio)" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-usb" 'zero toque no btusb'
+file_has "resume-usb v170.2: a interface que recusa é nomeada UMA por linha" "elite/airootfs/usr/lib/systemd/system-sleep/elite-resume-usb" 'RECUSARAM o re-assentamento'
+
+# (5) O DISPLAY-SWITCH (o desacoplamento + o censo único)
+file_has "switch v170.2: o wdisplays vive no SEU systemd --user scope (a escola v170 da família)" "elite/airootfs/usr/local/bin/craft-display-switch" 'systemd-run --user --scope --quiet wdisplays'
+file_has "switch v170.2: o setsid é a queda honesta do desacoplamento" "elite/airootfs/usr/local/bin/craft-display-switch" 'setsid wdisplays'
+file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E126)" "elite/airootfs/usr/local/bin/craft-display-switch" 'timeout 5 systemd-run'
+file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
+
+# (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
+file_has "build v170.1→170.2: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
 
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

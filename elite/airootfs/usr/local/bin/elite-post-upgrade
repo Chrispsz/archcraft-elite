@@ -3284,16 +3284,18 @@ f29_dose() {
     else
         tlog "F29-c: o grupo gamemode ausente (o pacote veste na transação — a próxima dose completa o grupo)"
     fi
-    # o /etc/gamemode.ini (renice=10 · ioprio=0 · inhibit_screensaver=1 —
-    # a diretriz F29): a chave que JÁ VIVE segue INTACTA (a mão do dono é
-    # dele — a dose só veste o que falta)
+    # o /etc/gamemode.ini (renice=0 · ioprio=0 · inhibit_screensaver=1 —
+    # a diretriz F29; v170.2: o renice=0 é o MESTRE da casa — o BORE +
+    # ananicy-cpp mandam no scheduling e o nice do gamemoded lutaria com
+    # as regras CachyOS; a chave que JÁ VIVE segue INTACTA — a mão do
+    # dono é dele — a dose só veste o que falta)
     _f29_gi="$_f29_r/etc/gamemode.ini"
     if [ ! -f "$_f29_gi" ]; then
         printf '%s\n' \
             '# gamemode.ini — provisionado pelo archcraft-elite (F29 · 1.0-149)' \
             '# a dose NUNCA sobrescreve chave existente: edite à vontade' \
             '[general]' \
-            'renice=10' \
+            'renice=0' \
             'ioprio=0' \
             'inhibit_screensaver=1' > "$_f29_gi" 2>/dev/null \
             && tlog "F29-c: /etc/gamemode.ini provisionado (renice=10 · ioprio=0 · inhibit_screensaver=1 — o prioridade dos jogos de pacote)"

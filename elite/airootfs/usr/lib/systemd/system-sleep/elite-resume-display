@@ -73,6 +73,43 @@ wlp_off() {
         wlopm --off '*' >/dev/null 2>&1
 }
 
+# v170.2 — A ESCADA DO ÁUDIO (a precedência correta + a graça do BT): o
+# wpctl pergunta; SEM resposta → a graça de 2s (o sink BT A2DP renegocia
+# no wake — o restart de era cortava a renegociação) → SEGUNDA pergunta →
+# só então o wireplumber (o gerente de política que devolve o default
+# sink) renasce SOZINHO; o pipewire (o servidor) só desce se o sink
+# seguir morto. Cada degrau tem teto (a lei E88) e o log é de TRANSIÇÃO
+# (o sadio é silêncio — o log mentiroso de era falava 'áudio restaurado'
+# mesmo com o wpctl respondendo, pela precedência (A||B)&&C).
+audio_volta() { # $1 = usuário · $2 = uid · $3 = gid
+    if timeout 3 setpriv --reuid="$2" --regid="$3" --init-groups \
+        env XDG_RUNTIME_DIR="/run/user/$2" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$2/bus" \
+        wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null 2>&1; then
+        return 0  # o sadio é silêncio
+    fi
+    # a graça do BT (o sink A2DP renegocia ~2s no wake)
+    sleep 2
+    if timeout 3 setpriv --reuid="$2" --regid="$3" --init-groups \
+        env XDG_RUNTIME_DIR="/run/user/$2" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$2/bus" \
+        wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null 2>&1; then
+        logger -t elite-resume-display "áudio: o sink voltou SOZINHO após a graça do BT (u:$1 — zero restart; a renegociação A2DP de era era cortada na cara)"
+        return 0
+    fi
+    # o gerente de política renasce SOZINHO (teto 8s)
+    if timeout 8 setpriv --reuid="$2" --regid="$3" --init-groups \
+        env XDG_RUNTIME_DIR="/run/user/$2" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$2/bus" \
+        systemctl --user restart wireplumber >/dev/null 2>&1; then
+        logger -t elite-resume-display "áudio restaurado no wake (u:$1 — o wpctl falhou 2× e o wireplumber renasceu SOZINHO pelo setpriv, teto 8s; o pipewire-server segue de pé)"
+        return 0
+    fi
+    # o sink segue ausente: o servidor inteiro desce (o último degrau)
+    timeout 8 setpriv --reuid="$2" --regid="$3" --init-groups \
+        env XDG_RUNTIME_DIR="/run/user/$2" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$2/bus" \
+        systemctl --user restart pipewire >/dev/null 2>&1 \
+        && logger -t elite-resume-display "áudio: o FIM da escada — o pipewire inteiro renasceu no wake (u:$1 — o sink seguiu morto após wireplumber; réu nomeado no journal se persistir)"
+    return 0
+}
+
 # ── O WAITER DESAPEGADO (o modo 'waiter' é o próprio hook re-invocado) ────
 waiter() {
     # 1) A ESPERA DO THAW: user.slice congelado não responde NADA (o
@@ -127,9 +164,18 @@ waiter() {
     #    baixa o número de tentativas — produção: 5×2s). O setpriv não
     #    cria sessão — o UnitAllocationFailed do dump é fisicamente
     #    impossível aqui.
+    #    v170.2 — A ESCOLHA DO CICLO (uma vez, antes da sondagem — a
+    #    dupla off→on de era morre): com o craft-display no disco e o
+    #    wake ESCURO, o recover É o ciclo (off→1s→on→0.3s→mode do dono)
+    #    e o wlopm só CONFIRMA o --on; sem craft-display o ciclo E75 do
+    #    wlopm desce como FALLBACK; no dark=0 (tela ACESA) o --on direto
+    #    de sempre — zero blink, zero recover (o off dele é o blink que
+    #    a E88 proibiu).
     tentativas="${ELITE_RESUME_ATTEMPTS:-5}"
     case "$tentativas" in ''|*[!0-9]*) tentativas=5 ;; esac
     [ "$tentativas" -ge 1 ] || tentativas=1
+    ciclo_recover=0
+    [ "$dark" -eq 1 ] && [ -x /usr/local/bin/craft-display ] && ciclo_recover=1
     i=0
     while [ "$i" -lt "$tentativas" ]; do
         feito=""
@@ -142,17 +188,19 @@ waiter() {
             for sock in /run/user/"$uid"/wayland-*; do
                 [ -S "$sock" ] || continue
                 wd="${sock##*/}"
-                if [ "$dark" -eq 1 ]; then
-                    # E75 — o ciclo off→on (a troca real de estado que
-                    # re-treina o link no DRM); o off é best-effort.
+                if [ "$dark" -eq 1 ] && [ "$ciclo_recover" -eq 0 ]; then
+                    # E75 — o ciclo off→on de FALLBACK (sem craft-display
+                    # no disco: a troca real de estado re-treina o link
+                    # no DRM); o off é best-effort.
                     wlp_off "$uid" "$gid" "$wd" || true
                     sleep 1
                     if wlp_on "$uid" "$gid" "$wd"; then
                         religou="$religou $wd"
                     fi
                 else
-                    # E88 — menu-suspend com a tela ACESA: o --off seria o
-                    # blink na cara do dono já de pé; a cura é o --on.
+                    # E88 — o --on direto (dark=0: o --off seria o blink
+                    # na cara do dono já de pé; dark=1 com recover: a
+                    # confirmação do DPMS — o ciclo REAL é do recover).
                     if wlp_on "$uid" "$gid" "$wd"; then
                         religou="$religou $wd"
                     fi
@@ -161,8 +209,10 @@ waiter() {
             [ -n "$religou" ] && feito="$feito $u:$religou"
         done
         if [ -n "$feito" ]; then
-            if [ "$dark" -eq 1 ]; then
-                logger -t elite-resume-display "outputs religados pós-sono (ciclo off→on E75, waiter desapegado E88, sessão JÁ descongelada; usuários/sockets:$feito)"
+            if [ "$dark" -eq 1 ] && [ "$ciclo_recover" -eq 1 ]; then
+                logger -t elite-resume-display "outputs confirmados pós-sono (--on direto E88 — o CICLO REAL é do recover v170.2: um off→on só com o modo salvo; usuários/sockets:$feito)"
+            elif [ "$dark" -eq 1 ]; then
+                logger -t elite-resume-display "outputs religados pós-sono (ciclo off→on E75 de FALLBACK — craft-display ausente, waiter desapegado E88; usuários/sockets:$feito)"
             else
                 logger -t elite-resume-display "outputs confirmados pós-sono (--on direto E88 — a tela nunca dormiu ACESA sob este sono; usuários/sockets:$feito)"
             fi
@@ -172,12 +222,15 @@ waiter() {
             #     às vezes só re-treina com uma troca REAL de modo). O
             #     recover do craft-display varre as saídas VIVAS do
             #     wlr-randr (dinâmico, nada hardcoded) e faz o ciclo
-            #     off→1s→on COM o modo persistido no displays.conf. A
-            #     MESMA porta SEM PAM da E88 (setpriv já provado no passo 2
-            #     acima, timeout — o daemon do usuário dispara a rede dele
-            #     no PrepareForSleep(false); o guard de 10s do recover casa
-            #     UM dono por veredito entre as redes).
-            if [ -x /usr/local/bin/craft-display ]; then
+            #     off→1s→on COM o modo persistido no displays.conf.
+            #     v170.2 — O CICLO É ÚNICO: no wake escuro com craft-display
+            #     o recover É a ÚNICA troca off→on do wake (o pre-ciclo do
+            #     wlopm não desce — a dupla off→on de era re-treinava o
+            #     link DUAS vezes seguidas, o blink a mais na cara do
+            #     dono). No dark=0 o recover NÃO desce (o off dele é o
+            #     blink que a E88 proibiu; a rede do unlock cuida do modo).
+            #     A porta SEM PAM da E88 (setpriv+timeout) mantida.
+            if [ "$dark" -eq 1 ] && [ "$ciclo_recover" -eq 1 ]; then
                 for uhome in /home/*; do
                     u="${uhome##*/}"
                     uid="$(id -u "$u" 2>/dev/null)" || continue
@@ -190,7 +243,7 @@ waiter() {
                             /usr/local/bin/craft-display recover >/dev/null 2>&1 || true
                     done
                 done
-                logger -t elite-resume-display "recover do craft-display disparado por usuário (ciclo off→on COM o modo salvo — o link re-treina com a resolução/Hz do dono; guard de 10s = um dono por veredito entre as redes)"
+                logger -t elite-resume-display "recover do craft-display é o CICLO ÚNICO do wake escuro (v170.2 — um off→on só, com o modo salvo do dono; guard de 10s = um dono por veredito entre as redes)"
             fi
             # 1.0-104 — A RESTAURAÇÃO DO ÁUDIO NO RETORNO DO DISPLAYPORT
             #    (AMDGPU: o sink HDMI/DP do monitor some no re-bind do
@@ -201,22 +254,25 @@ waiter() {
             #    religar) fala com o PRÓPRIO systemd --user pelo setpriv
             #    (a mesma porta SEM PAM da E88 — zero runuser, zero
             #    UnitAllocationFailed; DBUS_SESSION_BUS_ADDRESS do
-            #    runtime tmpfs do usuário). Best-effort com teto: 8s.
+            #    runtime tmpfs do usuário).
+            #    v170.2 — A ESCADA NÃO É MAIS CEGA: (a) a precedência
+            #    shell de era (`A || restart && logger` era (A||B)&&C — o
+            #    logger falava 'áudio restaurado' mesmo com o wpctl
+            #    RESPONDENDO, sem restart nenhum); (b) o wake do BT
+            #    renegocia o sink A2DP por ~2s — o restart imediato de
+            #    era cortava a renegociação: a escada RE-PERGUNTA após a
+            #    graça e o martelo só desce com a SEGUNDA prova de morte;
+            #    (c) o wireplumber (o gerente de política que devolve o
+            #    default sink) renasce SOZINHO primeiro — o pipewire
+            #    (o servidor) só desce se o sink seguir ausente; (d) o
+            #    log é de TRANSIÇÃO (o sadio é silêncio).
             if command -v setpriv >/dev/null 2>&1; then
                 for uhome in /home/*; do
                     u="${uhome##*/}"
                     uid="$(id -u "$u" 2>/dev/null)" || continue
                     gid="$(id -g "$u" 2>/dev/null)" || continue
                     [ -S "/run/user/$uid/bus" ] || continue
-                    timeout 3 setpriv --reuid="$uid" --regid="$gid" --init-groups \
-                        env XDG_RUNTIME_DIR="/run/user/$uid" \
-                        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-                        wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null 2>&1 \
-                        || timeout 8 setpriv --reuid="$uid" --regid="$gid" --init-groups \
-                            env XDG_RUNTIME_DIR="/run/user/$uid" \
-                            DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-                            systemctl --user restart pipewire wireplumber 2>/dev/null \
-                            && logger -t elite-resume-display "áudio restaurado no wake (u:$u — o wpctl não viu default sink: pipewire+wireplumber renasceram pelo setpriv, teto 8s)"
+                    audio_volta "$u" "$uid" "$gid"
                 done
             fi
             exit 0
