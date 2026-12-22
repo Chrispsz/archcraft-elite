@@ -1415,7 +1415,6 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             {
                 let posicao = Rc::new(std::cell::Cell::new((0usize, 0usize)));
                 let responde_c = responde.clone();
-                let win_c = win.clone();
                 let ec = gtk4::EventControllerKey::new();
                 ec.connect_key_pressed(move |_, key, _, _| {
                     use gtk4::gdk::Key;
@@ -1453,26 +1452,17 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                             gtk4::glib::Propagation::Stop
                         }
                         Key::Return | Key::KP_Enter => {
-                            // o focado é uma célula da grade? o clique
-                            // dele veste (o interruptor fora da grade
-                            // de botões segue o activate nativo dele)
-                            let focado = win_c.focus_widget();
-                            let alvo = grade.iter().flatten().find(|w| {
-                                focado
-                                    .as_ref()
-                                    .is_some_and(|f| f.as_ptr() == w.as_ptr())
-                            });
-                            match alvo {
-                                Some(w) => {
-                                    if let Some(b) =
-                                        w.downcast_ref::<gtk4::Button>()
-                                    {
-                                        b.emit_clicked();
-                                    }
-                                    gtk4::glib::Propagation::Stop
-                                }
-                                None => gtk4::glib::Propagation::Proceed,
-                            }
+                            // a célula da grade na POSIÇÃO da keynav veste
+                            // o activate nativo do Widget (o Button
+                            // dispara o clicked dele, o interruptor o
+                            // state-set — o protocolo é do dono do gesto;
+                            // a POSIÇÃO é a verdade: quem chegou a outra
+                            // célula chegou pelas setas/Tab QUE o
+                            // controller anda, e o clique fecha o card
+                            // antes de qualquer divergência)
+                            let (li, ci) = posicao.get();
+                            grade[li][ci].activate();
+                            gtk4::glib::Propagation::Stop
                         }
                         _ => gtk4::glib::Propagation::Proceed,
                     }
