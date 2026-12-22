@@ -595,7 +595,7 @@ impl Default for EstadoEnergia {
 pub fn parse_energia(papel: &str) -> EstadoEnergia {
     let mut e = EstadoEnergia::default();
     for linha in papel.lines() {
-        let campos: Vec<&str> = linha.trim().split_whitespace().collect();
+        let campos: Vec<&str> = linha.split_whitespace().collect();
         match campos.as_slice() {
             ["tela", n] | ["Tela", n] => {
                 if let Ok(v) = n.parse::<u32>() {

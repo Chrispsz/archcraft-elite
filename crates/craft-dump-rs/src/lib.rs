@@ -2068,7 +2068,7 @@ mod tests_fase2 {
         assert_eq!(home_do_uid(0, passwd).as_deref(), Some("/root"));
         assert!(home_do_uid(999, passwd).is_none());
         // o nome segue na mesma gramática
-        assert_eq!(nome_do_uid(1000, passwd).as_deref(), Some("chris"));
+        assert_eq!(nome_do_uid(1000, passwd).as_deref(), Some("aurora"));
     }
 }
 
