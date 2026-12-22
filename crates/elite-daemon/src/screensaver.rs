@@ -46,13 +46,6 @@ pub fn seguram(mapa: Option<&MapaCookies>) -> bool {
     mapa.is_some_and(|m| !m.is_empty())
 }
 
-/// v169 — A CONSULTA VIVA (o idle::inibidores_seguram pergunta AQUI:
-/// qualquer cookie vivo segura a vigília da casa — o vídeo do navegador
-/// e o fullscreen da Steam ficam com a voz que o portal prometeu).
-pub fn algum_vivo() -> bool {
-    seguram(COOKIES.lock().unwrap_or_else(|e| e.into_inner()).as_ref())
-}
-
 /// v170 — O RESUMO NOMEADO (o idle::inibidor_segurando narra QUEM
 /// segura: quantos cookies e de qual app — o holder anônimo de era era
 /// o réu da espera eterna no papel; o app do PRIMEIRO cookie vivo
@@ -60,6 +53,9 @@ pub fn algum_vivo() -> bool {
 pub fn resumo_vivo() -> Option<String> {
     let guarda = COOKIES.lock().unwrap_or_else(|e| e.into_inner());
     let m = guarda.as_ref()?;
+    if !seguram(Some(m)) {
+        return None;
+    }
     let (_, (dono, app, _)) = m.iter().next()?;
     Some(format!(
         "ScreenSaver: {} cookie(s) vivo(s) — {} ({})",

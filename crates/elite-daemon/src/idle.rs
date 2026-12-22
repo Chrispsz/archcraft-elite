@@ -472,10 +472,6 @@ pub fn inibidor_segurando() -> Option<String> {
 /// dois nomes — o contains casa os DOIS lados ("idle" acha "idle:sleep"
 /// e "sleep" idem; um inhibitor de "sleep" PURO também segura a vigília
 /// da casa: quem proibiu dormir não pode ser travado e deitado).
-pub fn inibidores_seguram() -> bool {
-    inibidor_segurando().is_some()
-}
-
 /// v170 — A MEMÓRIA DA TRANSIÇÃO (o papel só fala QUANDO O MUNDO MUDA
 /// de juízo: o retry de 30s de era repetia a MESMA linha anônima para
 /// sempre — o spam que escondia o holder órfão por dias). O início da
