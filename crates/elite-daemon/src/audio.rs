@@ -933,10 +933,21 @@ pub fn inputs_a_mover(inputs: &[SinkInputData], destino: u32) -> Vec<u32> {
         .collect()
 }
 
+/// v170.3 — O DESTINO VIVO NA HORA DO MOVE (puro — a porta dos testes):
+/// o seguidor decidiu com a FOTO da rodada; entre a foto e o gesto o
+/// sink pode MORRER (o fone saiu, o rádio caiu — o race do move-sink-input
+/// do relato). O destino só veste se a lista ATUAL ainda o tem VIVO e
+/// ele NÃO é boneco (o auto_null reciclado nunca recebe streams).
+pub fn destino_vivo(nome: &str, sinks: &[SinkData]) -> bool {
+    !e_boneco(nome) && sinks.iter().any(|s| s.name == nome)
+}
+
 /// F35 — O EFEITO: move cada input ao destino pelo NOME do sink (o
 /// destino é conferido na hora do move — nunca um índice reciclado).
 /// Devolve quantos migraram (0 é o silêncio honesto: nada rodava ou o
-/// pactl recusou — o log nomeia).
+/// pactl recusou — o log nomeia). A stream que FECHOU entre a listagem
+/// e o move é recusa do pactl contada como silêncio (a elegância de
+/// sempre: rc != 0 de um input morto não é erro da casa).
 pub fn segue_streams(para: &str, indices: &[u32]) -> usize {
     let mut movidos = 0usize;
     for idx in indices {
@@ -1052,16 +1063,27 @@ pub fn rodada(trigger: &str) {
     {
         let antes = DFLT_ANTES.lock().map(|g| g.clone()).unwrap_or_default();
         if let Some((idx, nome)) = seguidor_decide(&dflt, &antes, &sinks) {
-            let a_mover = inputs_a_mover(&lista_sink_inputs(), idx);
-            if !a_mover.is_empty() {
-                let n = segue_streams(&nome, &a_mover);
-                if n > 0 {
-                    log_audio(&format!(
-                        "SEGUIDOR F35: {n} stream(s) ativa(s) migraram para {nome} (o trono trocou de dono — a ligação em andamento segue)"
-                    ));
-                } else {
-                    log_audio(&format!("SEGUIDOR F35: nenhum dos {} input(s) moveu para {nome} (o pactl recusou — réu nomeado)", a_mover.len()));
+            // v170.3 — A PROVA DO DESTINO NA HORA DO GESTO: a foto da
+            // rodada pode ter envelhecido entre a decisão e o move (o
+            // race do relato: o fone saiu no meio) — a lista é
+            // RE-CONSULTADA e o destino morto encerra o gesto com voz.
+            let sinks_agora = lista_sinks();
+            if destino_vivo(&nome, &sinks_agora) {
+                let a_mover = inputs_a_mover(&lista_sink_inputs(), idx);
+                if !a_mover.is_empty() {
+                    let n = segue_streams(&nome, &a_mover);
+                    if n > 0 {
+                        log_audio(&format!(
+                            "SEGUIDOR F35: {n} stream(s) ativa(s) migraram para {nome} (o trono trocou de dono — a ligação em andamento segue)"
+                        ));
+                    } else {
+                        log_audio(&format!("SEGUIDOR F35: nenhum dos {} input(s) moveu para {nome} (o pactl recusou — stream fechada no meio do gesto ou réu nomeado)", a_mover.len()));
+                    }
                 }
+            } else {
+                log_audio(&format!(
+                    "SEGUIDOR F35: o destino {nome} MORREU entre a foto e o gesto — nada se moveu (a stream segue no trono velho vivo)"
+                ));
             }
         }
     }
@@ -1799,6 +1821,24 @@ mod tests {
         // o auto_null/boneco NUNCA recebe streams
         assert_eq!(seguidor_decide("auto_null", "alsa_output.pci-0000_00_1f.3.analog-stereo", &sinks), None);
         assert_eq!(seguidor_decide("", "alsa_output.pci-0000_00_1f.3.analog-stereo", &sinks), None);
+    }
+
+    #[test]
+    fn v1703_o_destino_do_move_e_provido_na_hora_do_gesto() {
+        let sinks = vec![
+            sink_idx("alsa_output.pci-0000_00_1f.3.analog-stereo", 40),
+            sink_idx("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", 55),
+        ];
+        // o destino vivo veste (a foto nova ainda o tem)
+        assert!(destino_vivo("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", &sinks));
+        // o destino que MORREU entre a foto e o gesto não veste (o race
+        // do move-sink-input: nada migra para trono fantasma)
+        assert!(!destino_vivo("bluez_output.morto", &sinks));
+        // a lista VAZIA (o PipeWire caiu inteiro) não veste destino nenhum
+        assert!(!destino_vivo("alsa_output.pci-0000_00_1f.3.analog-stereo", &[]));
+        // o boneco reciclado NUNCA recebe streams mesmo se a lista o tem
+        let bonecos = vec![sink_idx("auto_null", 99)];
+        assert!(!destino_vivo("auto_null", &bonecos));
     }
 
     #[test]

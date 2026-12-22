@@ -1373,6 +1373,35 @@ v169_console_sai() {
 # travado nos jogos XWayland). A var é OPT-IN POR JOGO agora
 # (`PROTON_ENABLE_WAYLAND=1 %command%` no launch do Steam): a linha de
 # era no environment vivo sai; o NTSYNC e o SDL de sempre seguem.
+
+# v170.3 — O SKEL SEM LIXO DE ERA (a colheita dos 14 backups datados
+# .bak-elite-v153-* do relato: a renovação v153 do skel criava UM backup
+# por dose DENTRO de /etc/skel e nunca colhia o antigo — a matriz dos
+# usuários novos virou lixeira da dose e TODO usuário novo nascia com a
+# herança morta). A cura em DUAS mãos: (1) a colheita AQUI — todo
+# .bak-elite-* dentro do /etc/skel é fóssil da casa (o nome .bak-elite
+# é o carimbo da própria migração; arquivo de DONO nenhum é tocado);
+# (2) a renovação v153 PARA de criar backup no skel (o mestre do pacote
+# é a fonte de verdade da paridade — o backup do template nunca serviu).
+# Idempotente por desenho: segunda passada não colhe nada (silêncio).
+# O domínio é raiz (o skel é root:root de fábrica) — NENHUM $HOME é
+# tocado aqui (os backups dos HOMES vivos são do craft-rice/E146 com a
+# rotação própria de sempre).
+v1703_skel_sem_lixo() {
+    _v1703_n=0
+    for _v1703_b in \
+        /etc/skel/.bak-elite-* \
+        /etc/skel/.config/labwc/*.bak-elite-* \
+        /etc/skel/.config/*.bak-elite-* \
+        /etc/skel/.config/*/*.bak-elite-*; do
+        [ -e "$_v1703_b" ] || continue
+        rm -f "$_v1703_b" 2>/dev/null || continue
+        tlog "v170.3 skel: o fóssil de era ${_v1703_b#/etc/skel/} COLHIDO do /etc/skel (o skel é a matriz dos usuários novos, não a lixeira da dose — o mestre do pacote é a fonte)"
+        _v1703_n=$((_v1703_n + 1))
+    done
+    unset _v1703_b _v1703_n
+}
+
 v1701_proton_wayland_optin() {
     _v1701_raiz="${1:-/home}"
     for _v1701_h in "$_v1701_raiz"/*; do
@@ -6514,9 +6543,14 @@ for _v153sk_par in \
                 ;;
         esac
         if [ "$_v153sk_ok" = 1 ]; then
-            cp -p "$_v153sk_alvo" "${_v153sk_alvo}.bak-elite-v153-$(date +%Y%m%d 2>/dev/null || echo dia)" 2>/dev/null || true
+            # v170.3 — O BACKUP NO SKEL MORREU: o skel é a MATRIZ dos
+            # usuários novos, não a lixeira da dose (as 14 cópias datadas
+            # .bak-elite-v153-* do relato — UMA por renovação, nenhuma
+            # colhida, TODAS herdados por todo usuário novo). A fonte de
+            # verdade da paridade é o MESTRE DO PACOTE (a restauração
+            # reinstala/re-dose — o backup do template nunca serviu).
             cp -p "$_v153sk_mestre" "$_v153sk_alvo" 2>/dev/null \
-                && tlog "skel v153: /etc/skel/.config/labwc/$_v153sk_nome RENOVADO do mestre do pacote (o skel de era cede a paridade — backup .bak-elite-v153-*)" \
+                && tlog "skel v153: /etc/skel/.config/labwc/$_v153sk_nome RENOVADO do mestre do pacote (o skel de era cede a paridade — SEM backup: o mestre do pacote é a fonte, o skel não é lixeira)" \
                 && _v153sk_r=$((_v153sk_r + 1))
         fi
     fi
@@ -7809,6 +7843,10 @@ v1701_proton_wayland_optin /home
 v1701_jogos_sem_veto /home
 v1701_gparted_visivel /home
 v1701_portal_cmd_absoluto /home
+# v170.3 — O SKEL SEM LIXO DE ERA (os .bak-elite-* da matriz COLHIDOS —
+# a renovação v153 não cria mais backup no skel; o mestre do pacote é a
+# fonte de verdade da paridade)
+v1703_skel_sem_lixo
 # v164 — o hardware da sessão nos rigs vivos (uaccess + BlueZ + Flatpak)
 v164_hardware
 # v164 — o rádio fora da fila do boot nos rigs vivos (o evento do udev

@@ -118,7 +118,14 @@ encerra craft-bar-rs craft-dock-rs
 #    casava: o agente ficava VIVO no logout de toda sessão, acumulando
 #    órfãos entre reinícios de compositor; o nome truncado casa, o
 #    agente desce com a família como os irmãos)
-encerra swaync swayosd-server lxqt-policykit- udiskie swaybg
+# v170.3 — O PORTAL NA VASSOURA (o arremate do arremate: as units
+#    upstream xdg-desktop-portal.service e xdg-desktop-portal-wlr.service
+#    vestem PartOf=graphical-session.target e CAEM com o stop do target
+#    acima — mas o portal ativado por D-Bus FORA do userd (o caminho do
+#    autostart de era) não é unit: o comm truncado de 15 chars
+#    ('xdg-desktop-por' casa os DOIS) entra na vassoura de sempre — o
+#    portal nunca mais segura o assento nem sobrevive ao logout)
+encerra swaync swayosd-server lxqt-policykit- xdg-desktop-por udiskie swaybg
 
 # F5 (1.0-124) — 3½. OS APLICATIVOS GRÁFICOS RESIDUAIS (a diretriz da
 # frente 5: o Firefox (e os irmãos de janela pesada) que sobrevive ao

@@ -151,6 +151,54 @@ sink_padrao() { # o NAME do sink padrão (vazio no engasgo)
     "$PACTL" get-default-sink 2>/dev/null || true
 }
 
+# v170.3 — O DESTINO VIVO NA HORA DO VESTE (a prova do race: a lista do
+# menu foi fotografada quando o seletor ABRIU; entre a foto e a escolha
+# o fone pode sair — o sink escolhido só veste se a lista ATUAL ainda
+# o tem; o pactl que recusaria depois é a segunda cerca)
+sink_vivo() { # sink_vivo <name> — rc 0 se o sink existe na lista de AGORA
+    printf '%s' "$(json_sinks)" | NAME="$1" python3 -c '
+import json, os, sys
+try:
+    sinks = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+nome = os.environ.get("NAME", "")
+sys.exit(0 if any(isinstance(s, dict) and str(s.get("name") or "") == nome
+                  for s in sinks if isinstance(sinks, list)) else 1)'
+}
+
+# v170.3 — O DESTINO VIVO NA HORA DO VESTE (a prova do race: a lista do
+# menu foi fotografada quando o seletor ABRIU; entre a foto e a escolha
+# o fone pode sair — o sink escolhido só veste se a lista ATUAL ainda
+# o tem; o pactl que recusaria depois é a segunda cerca)
+sink_vivo() { # sink_vivo <name> — rc 0 se o sink existe na lista de AGORA
+    printf '%s' "$(json_sinks)" | NAME="$1" python3 -c '
+import json, os, sys
+try:
+    sinks = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+nome = os.environ.get("NAME", "")
+sys.exit(0 if any(isinstance(s, dict) and str(s.get("name") or "") == nome
+                  for s in sinks if isinstance(sinks, list)) else 1)'
+}
+
+# v170.3 — O DESTINO VIVO NA HORA DO VESTE (a prova do race: a lista do
+# menu foi fotografada quando o seletor ABRIU; entre a foto e a escolha
+# o fone pode sair — o sink escolhido só veste se a lista ATUAL ainda
+# o tem; o pactl que recusaria depois é a segunda cerca)
+sink_vivo() { # sink_vivo <name> — rc 0 se o sink existe na lista de AGORA
+    printf '%s' "$(json_sinks)" | NAME="$1" python3 -c '
+import json, os, sys
+try:
+    sinks = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+nome = os.environ.get("NAME", "")
+sys.exit(0 if any(isinstance(s, dict) and str(s.get("name") or "") == nome
+                  for s in sinks if isinstance(sinks, list)) else 1)'
+}
+
 # v156 — O POLLING DO A2DP: o fone Bluetooth CONECTADO ainda negociando o
 # perfil não tem sink no PipeWire nos primeiros segundos (a negociacão do
 # bluez demora); quando HÁ dispositivo conectado (`bluetoothctl devices
@@ -219,12 +267,21 @@ print("\n".join(rows))'
 }
 
 veste_audio_out() { # veste_audio_out <name> <desc>
+    # v170.3 — A PROVA DO DESTINO NA HORA DO VESTE: a lista do menu
+    # envelheceu entre abrir e escolher (o fone saiu no meio) — o sink
+    # morto NÃO veste (o set-default-sink de era casaria o default no
+    # fantasma e o PipeWire reciclaria o auto_null por baixo)
+    if ! sink_vivo "$1"; then
+        err "a saída escolhida ($1) já não está viva — nada se moveu"
+    fi
     if ! "$PACTL" set-default-sink "$1" >/dev/null 2>&1; then
         err "pactl recusou a troca da saída ($1)"
     fi
     # v156 — A MIGRAÇÃO DOS FLUXOS ATIVOS: o padrão novo não move o que
     # já tocava (o dono ouvia o vídeo no sink velho); os sink-inputs
-    # vivos migram para o padrão novo no mesmo gesto
+    # vivos migram para o padrão novo no mesmo gesto. v170.3 — a stream
+    # que FECHOU entre a listagem e o move é recusa do pactl tolerada
+    # com elegância (o || true é a lei — o input morto não é erro do dono)
     printf '%s' "$("$PACTL" -f json list sink-inputs 2>/dev/null || true)" \
         | python3 -c '
 import json, sys

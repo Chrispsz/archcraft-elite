@@ -16,6 +16,32 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v170.3 — o BT/uaccess sem glob morto, o destino vivo do áudio, o skel sem lixo e o teto do coredump
+
+**Commit:** a dose única da v170.3 (a cerca `0005:057e/2dc8` espelhada +
+o loop POSIX no `RUN{program}` + a auditoria BT sem martelo + o
+`destino_vivo`/`sink_vivo` do áudio + o `ignore_empty_input` do
+hyprlock + a colheita dos `.bak-elite-v153-*` do skel + o drop-in do
+coredump no pacote + o portal na vassoura do logout + o carimbo
+170.2→170.3).
+
+**Juiz:** as mãos do dono + `udevadm verify` nas regras (o sandbox não
+o tem — a validação equivalente foi o parser de aspas/escape byte a
+byte) + o journal da dose (as linhas `v170.3 skel:`) + o
+`scripts/dump-*` quando a bancada pedir.
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **A cerca 0005 espelhada** | `udevadm verify /etc/udev/rules.d/60-elite-hardware-uaccess.rules` SEM erro; controle Nintendo/8BitDo em modo wireless: `getfacl /dev/hidraw*` do controle veste o `user:rw-` do dono do seat |
+| 2 | **O loop POSIX do RUN** | um clone USB de joystick de vendor exótico: `udevadm test-builtin uaccess` corre nos hidraw IRMÃOS reais (o journal do udev mostra o builtin por caminho — nunca um pathname `hidraw*` literal) |
+| 3 | **Nenhum uaccess indevido** | teclado/mouse/microfone comuns: `getfacl` dos hidraw deles SEM ACL do usuário (só `root:input`) — a cerca é vendor/cerca-0005/joystick |
+| 4 | **Sem loop de reset BT** | 30 min com device não-pareado visível (`Bonded: no`): ZERO ciclo `disconnect→connect` no journal; o ruído `GattProfile1.Release` segue documentado como upstream (sem policy da casa aberta) |
+| 5 | **O destino vivo do áudio** | tocar vídeo → tirar o fone BT e escolher OUTRA saída no elite-select no MESMO segundo: a recusa é voz honesta ("já não está viva") ou o move com o destino re-provado — nunca o default casado no fantasma nem crash |
+| 6 | **O hyprlock calado** | lock → Enter com o campo VAZIO: nenhuma tentativa de PAM, nenhuma linha no journal do pam, nenhum fail_text desenhado |
+| 7 | **O skel sem lixo** | `ls /etc/skel/.config/labwc/*.bak-elite-*` → NADA (os 14 colhidos na dose); a 2ª dose em sequência: zero linha `v170.3 skel:` nova no log (idempotente) e nenhum backup datado re-nascendo |
+| 8 | **O teto do coredump** | `systemd-analyze cat-config systemd/coredump.conf` mostra os 3 knobs da casa; `/var/lib/systemd/coredump` `du -sh` ≤ 512M após provocar cores |
+| 9 | **O logout leva o portal** | Encerrar sessão: após o login seguinte, `pgrep -a xdg-desktop-por` mostra o portal DO login novo (nada órfão da sessão anterior); nenhum `zombie` de portal no `ps` |
+
 ### v170.2 — a energia sob o dono único, o par coerente, o resume sem dupla off→on e o resume-usb sem martelo
 
 **Commit:** a dose única da v170.2 (o gamemode.ini ASCII mínimo + o

@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · /etc/udev/rules.d/60-elite-hardware-uaccess.rules (v164 → v165)
+# Archcraft ELITE · /etc/udev/rules.d/60-elite-hardware-uaccess.rules (v164 → v170.3)
 # ═══════════════════════════════════════════════════════════════════════════
 # v164 — O ACESSO AO HARDWARE DA SESSÃO (a evidência do dump-profundo-v163
 # §6: os controles 8BitDo conectavam no BlueZ mas MORRIAM na porta —
@@ -59,11 +59,27 @@ ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="28de", TAG+="uacces
 # do kernel carrega 0005:VID:PID e é a cerca que funciona:
 ACTION=="add|change", SUBSYSTEM=="hidraw", KERNELS=="0005:054c:*", TAG+="uaccess"
 ACTION=="add|change", SUBSYSTEM=="hidraw", KERNELS=="0005:045e:*", TAG+="uaccess"
+# v170.3 — OS MESMOS GAMEPADS DE SEMPRE NO HIDRAW BLUETOOTH (a cerca
+# 0005:VID:PID dos Sony/MS espelhada nos vendors SÓ DE CONTROLE: o 0005:
+# é o NAMESPACE HID BLUETOOTH — nenhum teclado/mouse/microfone da casa
+# que não seja controle Nintendo ou 8BitDo calça a cerca; o 057e já
+# veste o hidraw USB pelo ATTRS{idVendor} de v165 — esta linha cobre o
+# Nintendo BT (Pro Controller/joy-con em modo wireless), o 2dc8 idem
+# para o 8BitDo em modo wireless):
+ACTION=="add|change", SUBSYSTEM=="hidraw", KERNELS=="0005:057e:*", TAG+="uaccess"
+ACTION=="add|change", SUBSYSTEM=="hidraw", KERNELS=="0005:2dc8:*", TAG+="uaccess"
 # v168 — A PERSEGUIÇÃO GENÉRICA (a gramática do 60-steam-input.rules:
 # o evento input de joystick corre o builtin uaccess nos hidraw irmãos
 # — cobre o clone USB de QUALQUER vendor e o Bluetooth; é o MESMO
 # mecanismo que o Steam usa para o PowerA de VID zeros)
-ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", RUN{program}+="/bin/sh -c 'udevadm test-builtin uaccess /sys/%p/../../hidraw/hidraw*'"
+# v170.3 — O GLOB CRU SAI DO RUN (a perícia: /sys/%p/../../hidraw/hidraw*
+# NÃO EXPANDE dentro do RUN{program} — o udev NÃO passa o argumento pela
+# shell-glob, o argv literal chega ao udevadm e a perseguição era
+# CONDIÇÃO MORTA em toda dose desde a v168). O loop POSIX seguro veste:
+# cada irmão hidraw REAL do dispositivo é testado individualmente (o
+# [ -e "$h" ] cobra a existência — o pathname de era sem irmão não
+# executa nada); o quoting duplo protege os caminhos com espaço).
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", RUN{program}+="/bin/sh -c 'for h in /sys%p/../../hidraw/hidraw*; do [ -e \"$h\" ] && udevadm test-builtin uaccess \"$h\"; done'"
 ACTION=="add|change", KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"
 ACTION=="add|change", KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
 # Android USB — adb/fastboot/scrcpy (os vendors do AOSP + a casa: o

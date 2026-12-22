@@ -156,7 +156,7 @@ fi
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v170.2: pkgrel 170.2 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.2'
+file_has "build v170.3: pkgrel 170.2 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.3'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1068,7 +1068,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 170.2 (elite-system 1.0-170.2 — O GAMEMODE MÍNIMO SOB O DONO ÚNICO elite-power: o par coerente, os alvos do chão, o flock com prazo, o resume-display sem dupla off→on, o resume-usb sem martelo global e o display-switch desacoplado)" "$BS" 'pkgrel=170.2'
+file_has "build.sh: o pkgrel da dose é 170.3 (elite-system 1.0-170.3 — O GAMEMODE MÍNIMO SOB O DONO ÚNICO elite-power: o par coerente, os alvos do chão, o flock com prazo, o resume-display sem dupla off→on, o resume-usb sem martelo global e o display-switch desacoplado)" "$BS" 'pkgrel=170.3'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1588,7 +1588,7 @@ file_has "udev v164: a regra uaccess nativa existe (o 8BitDo de era morria com o
 file_has "udev v164: o uinput/uhid da injeção ganha MODE 0660 + GROUP input + uaccess (a injeção do jogo não morre na primeira tecla)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"'
 file_has "udev v168: O HIDRAW GENÉRICO MORRE (o endurecimento: dongles de teclado/mouse/mic seguem SEM uaccess — só controle entra)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNELS=="0005:054c:*", TAG+="uaccess"'
 file_has "udev v168: os gamepads Sony/MS pelo nome do kernel Bluetooth (0005:VID:PID — o ENV de era NUNCA casava no hidraw)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNELS=="0005:045e:*", TAG+="uaccess"'
-file_has "udev v168: a perseguição genérica do joystick aos hidraw irmãos (a gramática do 60-steam-input — o clone de qualquer vendor)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'udevadm test-builtin uaccess /sys/%p/../../hidraw/hidraw*'
+file_has "udev v168→170.3: a perseguição genérica do joystick aos hidraw irmãos (a gramática do 60-steam-input — o clone de qualquer vendor; v170.3: o loop POSIX veste, o glob cru de era era CONDIÇÃO MORTA)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'udevadm test-builtin uaccess \"$h\"'
 file_has "udev v168: o evento input do joystick segue com uaccess (a régua do gatilho sem root)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'SUBSYSTEM=="input", ENV{ID_INPUT_JOYSTICK}=="1", TAG+="uaccess"'
 file_has "udev v164: o Android USB do adb/fastboot/scrcpy (o vendor 18d1 do AOSP)" "$AIROOTFS/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'ATTR{idVendor}=="18d1", TAG+="uaccess"'
 file_has "bluez v164: o input.conf desbloqueia o HID clássico (UserspaceHID=true — a evidência do dump-v163 §6)" "$AIROOTFS/etc/bluetooth/input.conf" 'UserspaceHID=true'
@@ -1877,7 +1877,7 @@ file_has "suspend: o craft-idle veste o craft-suspend no Suspender agora" "$AIRO
 file_exists "logout: o craft-logout mora na casa" "$AIROOTFS/usr/local/bin/craft-logout"
 file_has "logout: o ORQUESTRADOR cai primeiro (quem respawnava a família)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra elite-daemon'
 file_has "logout: as SUPERFÍCIES caem na ordem (barra e dock)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra craft-bar-rs craft-dock-rs'
-file_has "logout v156: os AGENTES auxiliares caem no fim (central, OSD, polkit, automount, wallpaper — F4: o comm TRUNCADO do agente casa; v156: o par cliphist/wl-paste deixou de ser residente da casa)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit- udiskie swaybg'
+file_has "logout v156→170.3: os AGENTES auxiliares caem no fim (central, OSD, polkit, portal, automount, wallpaper — F4: o comm TRUNCADO do agente casa; v156: o par cliphist/wl-paste deixou de ser residente; v170.3: o portal xdg-desktop-por entra na vassoura)" "$AIROOTFS/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit- xdg-desktop-por udiskie swaybg'
 file_has "logout: o fóssil de /run é varrido ANTES do labwc --exit" "$AIROOTFS/usr/local/bin/craft-logout" 'exec labwc --exit'
 file_hasnt "logout: o labwc --exit NU não volta ao menu da casa" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="labwc --exit"'
 # 1.0-108 — OS 120 Hz NO ARRANQUE (o craft-display apply NÃO-BLOQUEANTE na
@@ -3503,7 +3503,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.1→170.2: o pkgrel da dose acompanha a frente (170.1→170.2 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
+file_has "build v170.2→170.3: o pkgrel da dose acompanha a frente (170.2→170.3 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3601,7 +3601,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.1→170.2: o pkgrel da dose acompanha a frente (170.1→170.2 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
+file_has "build v170.2→170.3: o pkgrel da dose acompanha a frente (170.2→170.3 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4434,7 +4434,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v170.2: o pkgrel 170.2 da dose (170.1→170.2 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.2'
+file_has "build v170.3: o pkgrel 170.3 da dose (170.2→170.3 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.3'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5099,7 +5099,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v170.2: o carimbo do elite-system é 170.2 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.2'
+file_line_exact "build v170.3: o carimbo do elite-system é 170.3 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.3'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5292,7 +5292,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.1→170.2: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
+file_has "build v170.2→170.3: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5350,7 +5350,68 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.1→170.2: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.2'
+file_has "build v170.2→170.3: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
+
+# ═══════════════════════════════════════════════════════════════════════════
+# v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
+# COREDUMP E DO DESTINO VIVO DO ÁUDIO (prompt 4/5)
+# ═══════════════════════════════════════════════════════════════════════════
+
+# (1) O UDEV UACCESS (a cerca Bluetooth dos gamepads espelhada + o glob
+#     cru do RUN morre pelo loop POSIX)
+file_has "uaccess v170.3: o Nintendo BT calça a cerca 0005 (o hidraw wireless do Pro Controller)" "elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNELS=="0005:057e:*"'
+file_has "uaccess v170.3: o 8BitDo BT idem (o hidraw wireless da casa)" "elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'KERNELS=="0005:2dc8:*"'
+file_has "uaccess v170.3: o RUN veste o LOOP POSIX (cada irmão hidraw REAL testado — o [ -e \$h ] cobra a existência)" "elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'for h in /sys%p/../../hidraw/hidraw*'
+file_has "uaccess v170.3: o RUN interno veste ESCAPE (o \\\" do parser udev — a aspa crua encerraria o valor)" "elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'test-builtin uaccess \"$h\"'
+if grep -q '^ACTION=="add|change", SUBSYSTEM=="hidraw", TAG+="uaccess"$' "elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules"; then
+    t_fail "uaccess v170.3: NENHUM hidraw GENÉRICO veste uaccess (teclado/mouse/microfone seguem fora — só vendor/cerca 0005/joystick)" "a regra genérica de era AINDA de pé"
+else
+    t_ok "uaccess v170.3: NENHUM hidraw GENÉRICO veste uaccess (teclado/mouse/microfone seguem fora — só vendor/cerca 0005/joystick)"
+fi
+
+# (2) O BTUSB (o reset=0 global é PROIBIDO para sempre; o autosuspend=0
+#     da raiz é a cura única)
+if grep -q '^options btusb reset=' "elite/airootfs/etc/modprobe.d/00-elite-btusb.conf"; then
+    t_fail "btusb v170.3: o reset=0 global NUNCA veste (o martelo do rádio é a lei proibida)" "a linha proibida AINDA no mestre"
+else
+    t_ok "btusb v170.3: o reset=0 global NUNCA veste (o martelo do rádio é a lei proibida)"
+fi
+file_has "btusb v170.3: o enable_autosuspend=0 segue a raiz única (a cura v167 intacta)" "elite/airootfs/etc/modprobe.d/00-elite-btusb.conf" 'options btusb enable_autosuspend=0'
+file_has "daemon v170.3: o BT é D-Bus NATIVO sem fork de polling (o bluetoothctl de era não volta)" "crates/elite-daemon/src/bluetooth.rs" 'Zero fork de bluetoothctl no daemon'
+file_has "daemon v170.3: o Trusted veste no pareamento legítimo (o Bonded:yes/Trusted:no de era não se repete)" "crates/elite-daemon/src/bluetooth.rs" 'Trusted=yes vestido no pareamento legítimo'
+
+# (3) O ÁUDIO (o destino vivo na hora do gesto — o race do move-sink-input)
+file_has "audio v170.3: o destino do move é PURO e testado (a foto da rodada pode ter envelhecido)" "crates/elite-daemon/src/audio.rs" 'pub fn destino_vivo'
+file_has "audio v170.3: o teste do race (o trono fantasma nunca recebe stream)" "crates/elite-daemon/src/audio.rs" 'v1703_o_destino_do_move_e_provido_na_hora_do_gesto'
+file_has "audio v170.3: a rodada RE-CONSULTA a lista na hora do gesto (a prova do destino vivo)" "crates/elite-daemon/src/audio.rs" 'let sinks_agora = lista_sinks();'
+file_has "audio v170.3: o destino morto encerra o gesto com VOZ (o réu nomeado no audio.log)" "crates/elite-daemon/src/audio.rs" 'MORREU entre a foto e o gesto'
+file_has "select v170.3: o sink_vivo é a cerca do elite-select (a lista do menu envelheceu entre abrir e escolher)" "elite/airootfs/usr/local/bin/elite-select" 'sink_vivo "$1"'
+file_has "select v170.3: a saída morta é recusa com voz (nada se moveu)" "elite/airootfs/usr/local/bin/elite-select" 'já não está viva'
+file_has "audio v170.3: o routing do wireplumber segue INTOCÁVEL (o autoswitch-to-headset-profile=false é a lei)" "elite/airootfs/etc/skel/.config/wireplumber/wireplumber.conf.d/51-elite-audio-routing.conf" 'bluetooth.autoswitch-to-headset-profile = false'
+
+# (4) O HYPRLOCK (o Enter vazio não queima PAM — as chaves re-auditadas)
+file_has "hyprlock v170.3: o ignore_empty_input veste o general (o Enter no campo vazio é silencioso)" "elite/airootfs/etc/skel/.config/hypr/hyprlock.conf" 'ignore_empty_input = true'
+file_has "hyprlock v170.3: o hide_cursor segue (a auditoria 1.0-109 intacta)" "elite/airootfs/etc/skel/.config/hypr/hyprlock.conf" 'hide_cursor = true'
+
+# (5) O SKEL SEM LIXO (os 14 .bak-elite-v153-* colhidos + o backup no skel morto)
+file_has "skel v170.3: a migração da colheita existe (v1703_skel_sem_lixo)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v1703_skel_sem_lixo() {'
+file_line_exact "skel v170.3: a migração é CHAMADA na dose (o fóssil sai do rig vivo)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v1703_skel_sem_lixo'
+file_has "skel v170.3: a renovação v153 SEM backup no skel (o mestre do pacote é a fonte)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'skel não é lixeira'
+if grep -q 'bak-elite-v153-\$(date' "elite/airootfs/usr/local/bin/elite-post-upgrade"; then
+    t_fail "skel v170.3: NENHUM backup datado nasce no /etc/skel (a matriz não é lixeira da dose)" "a linha de backup de era AINDA no post-upgrade"
+else
+    t_ok "skel v170.3: NENHUM backup datado nasce no /etc/skel (a matriz não é lixeira da dose)"
+fi
+
+# (6) O TETO DO COREDUMP (o drop-in ADMIN no pacote)
+file_has "coredump v170.3: o drop-in nasce com o teto do processo (256M)" "elite/airootfs/etc/systemd/coredump.conf.d/00-elite-coredump.conf" 'ProcessSizeMax=256M'
+file_has "coredump v170.3: o teto do disco (512M — o coredumpctl mantém os recentes)" "elite/airootfs/etc/systemd/coredump.conf.d/00-elite-coredump.conf" 'MaxUse=512M'
+file_has "coredump v170.3: o drop-in embarca NO PACOTE (a lição E126 — nada vive só na ISO)" ".ci/build.sh" 'MOLDE[cdump_install]'
+file_has "coredump v170.3: a desinstalação guarda o pacman -Qo (arquivo de outro dono nunca é colhido)" ".ci/build.sh" 'MOLDE[cdump_rm]'
+
+# (7) O LOGOUT (o portal na vassoura — o comm truncado de 15 chars)
+file_has "logout v170.3: o portal entra na vassoura (o comm xdg-desktop-por casa os DOIS)" "elite/airootfs/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit- xdg-desktop-por udiskie swaybg'
+file_has "logout v170.3: o stop do graphical-session.target segue primeiro (o PartOf das units upstream em ação)" "elite/airootfs/usr/local/bin/craft-logout" 'systemctl --user stop graphical-session.target'
 
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

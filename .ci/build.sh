@@ -611,6 +611,16 @@ cp -p /work/elite/airootfs/usr/local/share/elite/firefox/policies.json \
 mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.service.d
 cp -p /work/elite/airootfs/etc/systemd/system/paccache.service.d/override.conf \
       /tmp/elite-src/elite-system/files/etc/systemd/system/paccache.service.d/override.conf
+# v170.3 — O TETO DO COREDUMP EMBARCA NO PACOTE (o mesmo buraco de
+# entrega da lição E126: o drop-in de era vivia SÓ no airootfs da ISO e
+# o rig instalado seguia com o default do systemd — ProcessSizeMax=1G,
+# MaxUse=infinity — o /var/lib/systemd/coredump crescendo sem juiz).
+# O drop-in da casa veste sobre o /usr/lib/systemd/coredump.conf de
+# fábrica (o domínio ADMIN /etc/systemd/coredump.conf.d — o dono que
+# preferir outra régua escreve o SEU drop-in lexicamente maior).
+mkdir -p /tmp/elite-src/elite-system/files/etc/systemd/coredump.conf.d
+cp -p /work/elite/airootfs/etc/systemd/coredump.conf.d/00-elite-coredump.conf \
+      /tmp/elite-src/elite-system/files/etc/systemd/coredump.conf.d/00-elite-coredump.conf
 # E126 — A REGRA DO DESPERTAR EMBARCA NO PACOTE (o buraco de entrega que o
 # dump 173137 fotografou: a regra E122 morava só no airootfs da ISO — os
 # rigs instalados seguiam com o fóssil E24 de 3/nov desarmando TODO o USB
@@ -1508,6 +1518,12 @@ ${unames_user}
     # de era é removida dos rigs pelo rm do mesmo fôlego).
     MOLDE[paccache_install]='    install -Dm644 "${startdir}/files/etc/systemd/system/paccache.service.d/override.conf" "${pkgdir}/etc/systemd/system/paccache.service.d/override.conf"'$'\n'
     MOLDE[paccache_rm]='    [ -e "/etc/systemd/system/paccache.service.d/override.conf" ] && rm -f "/etc/systemd/system/paccache.service.d/override.conf"'$'\n'
+    # v170.3 — o teto do coredump (o drop-in ADMIN de /etc; o rm da
+    # desinstalação guarda o pacman -Qo de sempre — arquivo de outro
+    # dono NUNCA é colhido)
+    MOLDE[cdump_install]='    install -d "${pkgdir}/etc/systemd/coredump.conf.d"
+    install -m644 "${startdir}/files/etc/systemd/coredump.conf.d/00-elite-coredump.conf" "${pkgdir}/etc/systemd/coredump.conf.d/00-elite-coredump.conf"'$'\n'
+    MOLDE[cdump_rm]='    [ -e "/etc/systemd/coredump.conf.d/00-elite-coredump.conf" ] && ! pacman -Qo "/etc/systemd/coredump.conf.d/00-elite-coredump.conf" >/dev/null 2>&1 && rm -f "/etc/systemd/coredump.conf.d/00-elite-coredump.conf"'$'\n'
     MOLDE[paccache_rm_old]='    [ -e "/etc/systemd/system/paccache.timer.d/override.conf" ] && rm -f "/etc/systemd/system/paccache.timer.d/override.conf"'$'\n'
     MOLDE[pkbelt_install]='    install -d "${pkgdir}/usr/local/share/elite/polkit"
     install -m644 "${startdir}/files/usr/local/share/elite/polkit/49-elite.rules" "${pkgdir}/usr/local/share/elite/polkit/49-elite.rules"
@@ -4686,7 +4702,7 @@ pkgver=1.0
 #      frente do pacote oficial). O overlay da ISO cala o /etc/bluetooth
 #      na lei E57 (o bluez do pacstrap entrega) — 165→166 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=170.2
+pkgrel=170.3
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
@@ -4901,7 +4917,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@gschema_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@gschema_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cdump_rm@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -4953,7 +4969,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@gschema_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@gschema_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@cdump_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte
