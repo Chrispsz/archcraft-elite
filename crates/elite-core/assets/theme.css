@@ -753,3 +753,92 @@
   outline: 2px solid @elite-accent-strong;
   outline-offset: -2px;
 }
+
+/* ── v170.4 · O POPOVER NATIVO ANCORADO À TOP BAR (craft-portal-chooser
+ * --popover) ─────────────────────────────────────────────────────────────
+ * A folha rápida da casa: os QUATRO menus rápidos (Energia/Suspensão do
+ * craft-idle, Sessão/Power do elite-select power, Projeção do craft-
+ * display-switch e Saída de Áudio do elite-select audio-out) deixam o
+ * buscador de era e vestem o card Overlay ANCORADO à top bar. A paleta
+ * é a diretriz do dono: superfície #181825 translúcida · base #11111b ·
+ * borda 1px solid #262637 · raio 20px · acento #a855f7 · texto
+ * #f8fafc/#cdd6f4/#a9a3c2 · perigo #f38ba8 · fonte Iosevka Nerd Font e
+ * EXCLUSIVAMENTE ícones -symbolic monocromáticos. R1 segue VIVO: os
+ * DOIS hex novos da diretriz vestem @define-color e as regras só
+ * consomem @elite-*. ZERO busca, ZERO contador, ZERO tutorial: todas
+ * as opções fixas nascem à vista (a folha nunca rola). */
+@define-color elite-popover-surface rgba(24, 24, 37, 0.92);
+@define-color elite-popover-border #262637;
+#popoverfundo { background: transparent; border: none; }
+#popoverwin {
+  background: @elite-popover-surface;
+  color: @elite-text;
+  border: 1px solid @elite-popover-border;
+  border-radius: 20px;
+  padding: 10px;
+  font-family: "Iosevka Nerd Font", "JetBrainsMono NF", "Symbols Nerd Font", monospace;
+  font-size: 14px;
+}
+#popoverwin label.prompto {
+  color: @elite-text-bright;
+  font-weight: 700;
+}
+#popoverwin list { background: transparent; }
+#popoverwin list row { border-radius: 10px; color: @elite-text; }
+#popoverwin list row button {
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+}
+/* o hover de UM degrau (R3 — NUNCA claro) */
+#popoverwin list row:hover { background: @elite-surface; }
+#popoverwin list row:hover label { color: @elite-text-bright; }
+/* a seleção do teclado (R4 — o acento invertido da escola libadwaita) */
+#popoverwin list row.selecionado { background: @elite-accent-strong; }
+#popoverwin list row.selecionado label { color: @elite-base; font-weight: 700; }
+/* o item ATIVO da casa (a cerceta persistente — onde o dono está) */
+#popoverwin list row.ativa { background: @elite-accent-fill; }
+#popoverwin list row.ativa label { color: @elite-text-bright; font-weight: 700; }
+/* a escolha DESTRUTIVA lê-se antes do clique (o perigo da diretriz) */
+#popoverwin list row.perigo label { color: @elite-danger; }
+#popoverwin label.subtitulo { color: @elite-text-dim; font-size: 0.86em; }
+/* as LINHAS do cartão de energia: o rótulo DIM à esquerda, os degraus
+ * segmentados à direita — o ativo veste o acento INVERTIDO (R4) */
+#popoverwin label.rotulo-linha {
+  color: @elite-text-dim;
+  min-width: 96px;
+  font-weight: 600;
+}
+#popoverwin button.grau {
+  background: transparent;
+  color: @elite-text;
+  border: 1px solid @elite-border;
+  border-radius: 10px;
+  padding: 4px 12px;
+  min-height: 24px;
+}
+#popoverwin button.grau:hover { background: @elite-surface; }
+#popoverwin button.grau:active { background: @elite-surface-strong; }
+#popoverwin button.grau.ativa {
+  background: @elite-accent-strong;
+  color: @elite-base;
+  font-weight: 700;
+}
+#popoverwin separator { background: @elite-border; }
+/* o rodapé da sessão (os gestos imediatos do cartão) */
+#popoverwin button.acoes {
+  background: transparent;
+  color: @elite-text;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-weight: 600;
+}
+#popoverwin button.acoes:hover { background: @elite-surface; }
+#popoverwin button.acoes:active { background: @elite-surface-strong; }
+/* R5 — o foco VISÍVEL em toda célula interativa da folha */
+#popoverwin button:focus,
+#popoverwin button:focus-visible,
+#popoverwin switch:focus {
+  outline: 2px solid @elite-accent-strong;
+  outline-offset: -2px;
+}

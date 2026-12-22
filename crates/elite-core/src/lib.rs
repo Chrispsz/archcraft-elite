@@ -652,9 +652,15 @@ mod tests {
         for token in [
             "@define-color elite-bg",
             "@define-color elite-danger",
+            // v170.4 — O POPOVER NATIVO ancorado à top bar (a pele da
+            // diretriz: superfície #181825 translúcida e borda #262637
+            // vestem @define-color — a R1 segue viva)
+            "@define-color elite-popover-surface",
+            "@define-color elite-popover-border",
             "#barwindow",
             "#dockbox",
             "#menuwin {",
+            "#popoverwin {",
             "button.running",
         ] {
             assert!(

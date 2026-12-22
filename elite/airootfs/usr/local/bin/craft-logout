@@ -59,24 +59,32 @@ dlog() { printf '[%s] craft-logout: %s\n' "$(date '+%F %T')" "$1" >>"$LLOG" 2>/d
 
 # a colheita: TERM → espera curta → KILL para quem ficou (a ordem é a
 # mesma da lista; cada nome é UM cidadão da casa, nenhum herói anônimo)
-encerra() { # encerra <nome...> — TERM, assenta, KILL o teimoso
+# v170.4 — A COLHEITA É DO UID DA SESSÃO (a perícia multiusuário: o
+# pgrep/pkill CRUS enxergam o /proc INTEIRO — o firefox/root da tty1
+# vizinha fazia o laço esperar 4s por um processo que a mão do dono
+# nunca podia matar (EPERM calado no TERM e no KILL), e o pkill sem a
+# cerca PODERIA vestir a vítima alheia num rig com sudo cedido; o -u
+# $(id -u) cerca os DOIS lados: quem não é do UID não é visto nem
+# sinalado — a varredura xdg-desktop-por/firefox/... é da CASA, não do
+# planeta)
+_uid="$(id -u 2>/dev/null || echo 0)"
+encerra() { # encerra <nome...> — TERM, assenta, KILL o teimoso (SÓ do UID)
     for nome do
-        if pgrep -x "$nome" >/dev/null 2>&1; then
-            pkill -TERM -x "$nome" 2>/dev/null || true
-        fi
+        pgrep -u "$_uid" -x "$nome" >/dev/null 2>&1 \
+            && pkill -u "$_uid" -TERM -x "$nome" 2>/dev/null || true
     done
     _i=0
     while [ "$_i" -lt 20 ]; do
         _vivos=""
         for nome do
-            pgrep -x "$nome" >/dev/null 2>&1 && _vivos="$_vivos $nome"
+            pgrep -u "$_uid" -x "$nome" >/dev/null 2>&1 && _vivos="$_vivos $nome"
         done
         [ -z "$_vivos" ] && return 0
         sleep 0.2
         _i=$((_i + 1))
     done
     for nome do
-        pkill -KILL -x "$nome" 2>/dev/null || true
+        pkill -u "$_uid" -KILL -x "$nome" 2>/dev/null || true
     done
 }
 

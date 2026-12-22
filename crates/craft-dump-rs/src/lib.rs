@@ -1899,8 +1899,8 @@ mod tests_profunda {
 
     #[test]
     fn o_nome_do_dono_vem_do_uid_do_sudo() {
-        let passwd = "root:x:0:0:root:/root:/bin/bash\nchris:x:1000:1001::/home/chris:/bin/zsh\n";
-        assert_eq!(nome_do_uid(1000, passwd).as_deref(), Some("chris"));
+        let passwd = "root:x:0:0:root:/root:/bin/bash\naurora:x:1000:1001::/home/aurora:/bin/zsh\n";
+        assert_eq!(nome_do_uid(1000, passwd).as_deref(), Some("aurora"));
         assert_eq!(nome_do_uid(0, passwd).as_deref(), Some("root"));
         assert!(nome_do_uid(9999, passwd).is_none());
     }
@@ -2063,8 +2063,8 @@ mod tests_fase2 {
     #[test]
     fn o_home_do_dono_e_resolvido_no_passwd() {
         // 1.0-94 — o dump do pkexec lê os papéis da SESSÃO de quem pediu
-        let passwd = "root:x:0:0:root:/root:/bin/bash\nchris:x:1000:1000:Chris:/home/chris:/bin/zsh\n";
-        assert_eq!(home_do_uid(1000, passwd).as_deref(), Some("/home/chris"));
+        let passwd = "root:x:0:0:root:/root:/bin/bash\naurora:x:1000:1000:Aurora:/home/aurora:/bin/zsh\n";
+        assert_eq!(home_do_uid(1000, passwd).as_deref(), Some("/home/aurora"));
         assert_eq!(home_do_uid(0, passwd).as_deref(), Some("/root"));
         assert!(home_do_uid(999, passwd).is_none());
         // o nome segue na mesma gramática

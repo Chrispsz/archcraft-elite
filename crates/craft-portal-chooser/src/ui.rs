@@ -417,15 +417,12 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     corpo.set_margin_start(12);
     corpo.set_margin_end(12);
 
-    // o FILTRO: o foco nasce AQUI (o dedo do dono já digita)
+    // o FILTRO: o foco nasce AQUI (o dedo do dono já digita). v170.4 —
+    // o TUTORIAL MORRE (a ordem do dono: zero "Enter escolhe, Esc
+    // cancela" — o contrato dos gestos é da casa, não se ensina no
+    // campo; a dica fica no que ela é: filtrar)
     let busca = gtk4::Entry::new();
-    busca.set_placeholder_text(Some(dica.as_deref().unwrap_or(
-        if opts.is_some() {
-            "Digite para filtrar — Enter escolhe, Esc cancela"
-        } else {
-            "Digite para filtrar — Enter compartilha, Esc cancela"
-        },
-    )));
+    busca.set_placeholder_text(Some(dica.as_deref().unwrap_or("Digite para filtrar")));
 
     // o PROMPT do pauta (classe .prompto — a voz do chamador acima da
     // busca; None = nada extra, o portal não tem)
@@ -949,5 +946,553 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     // carimba o nascimento (a carência da guarda is-active)
     busca.grab_focus();
     *nasceu.borrow_mut() = std::time::Instant::now();
+    win.present();
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// v170.4 · O POPOVER NATIVO — A FOLHA RÁPIDA DA CASA ANCORADA À TOP BAR
+// ═════════════════════════════════════════════════════════════════════════
+// Os QUATRO menus rápidos deixam o buscador de era (o --pauta: busca,
+// contador, tutorial e scroll) e vestem AQUI a folha de camada: um card
+// Overlay ANCORADO à top bar (a âncora única no Edge::Top centra no
+// eixo horizontal por lei do layer-shell e o exclusive-zone default 0
+// posiciona RELATIVO às zonas dos outros — a barra de 28px empurra o
+// card para baixo: ele nasce rente à barra com o respiro de sempre,
+// nunca sobre ela) + o pano da camada Top que apanha o clique-fora
+// (a escola v169 do seletor, transparente de verdade). ZERO busca,
+// ZERO contador, ZERO tutorial, TODAS as opções fixas à vista; o
+// cancelar é o Esc ou o clique fora, a instância é ÚNICA pelo pidfile
+// (o toggle mora no main.rs) e o teclado SOLTA o palco no fecho
+// (KeyboardMode::None no card antes do close — o alerta do Prompt 1/5
+// sobre o OnDemand preso morre aqui também).
+
+/// O ESPEC do popover (o main decide ANTES do GTK; a UI veste).
+#[derive(Clone, Debug)]
+pub enum PopoverSpec {
+    /// a LISTA fixa: os itens do TSV de sempre, o título e o valor
+    /// ATIVO (a cerceta do acento e o foco inicial).
+    Lista {
+        itens: Vec<ItemPauta>,
+        prompt: Option<String>,
+        ativo: Option<String>,
+        largura: i32,
+    },
+    /// o CARTÃO DE ENERGIA: o estado vivo do idle.conf (a fábrica
+    /// 5/5/20 já é do parser) + o título.
+    Energia {
+        estado: crate::EstadoEnergia,
+        prompt: Option<String>,
+        largura: i32,
+    },
+}
+
+/// O respiro ENTRE a top bar e o card (a MESMA régua do RESPIRO_MENU
+/// da fundação de ferramentas — 3px; a constante mora aqui porque o
+/// craft-tools da casa compila SEM a gui nesta esteira — a folha é
+/// self-contained pela mesma lei do degrau).
+const RESPIRO_POPOVER: i32 = 3;
+
+/// O tamanho do ícone das linhas do popover (20px — a folha é rápida,
+/// o ícone não disputa com o rótulo como no seletor de 36px).
+const ICONE_POPOVER: i32 = 20;
+
+/// OS VALORES DE PERIGO da lista (o Desligar/Reiniciar do power vestem
+/// o token de perigo da casa — a escolha destrutiva lê-se ANTES do
+/// clique, nunca depois).
+const PERIGO_VALORES: &[&str] = &["poweroff", "reboot", "desligar", "reiniciar"];
+
+/// A PORTA DO POPOVER (v170.4): monta o app, corre o loop e DEVOLVE o
+/// veredito — o main decide o exit code e colhe o pidfile (a saída
+/// única mora no chamador; a UI nunca mata o processo, a lição E150
+/// do zumbi continua valendo).
+pub fn corre_popover(spec: &PopoverSpec) -> Option<Acao> {
+    let app = gtk4::Application::new(
+        Some("elite.craft.Popover"),
+        gtk4::gio::ApplicationFlags::NON_UNIQUE,
+    );
+    let (tx, rx) = std::sync::mpsc::channel::<Acao>();
+    {
+        let tx = tx.clone();
+        let spec = std::rc::Rc::new(spec.clone());
+        app.connect_activate(move |app| build_popover(app, &spec, &tx));
+    }
+    // os argumentos são da CASA, não do GLib (a lição 1.0-108)
+    let codigo = app.run_with_args::<&str>(&[]);
+    let resposta = rx.recv_timeout(std::time::Duration::from_millis(250)).ok();
+    if resposta.is_none() {
+        let rc = codigo.get();
+        eprintln!("craft-portal-chooser: o popover não nasceu (run rc={rc}; display/Wayland ausente?)");
+    }
+    resposta
+}
+
+/// A CONSTRUÇÃO do popover (a folha rápida): pano + card ancorado +
+/// o conteúdo pela forma (lista ou cartão de energia) — um só responde
+/// fecha as duas janelas e SOLTA o teclado antes do close.
+fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>) {
+    carrega_css();
+    let win = gtk4::ApplicationWindow::new(app);
+    win.set_widget_name("popoverwin");
+    // o PANO MODAL nasce sempre (a variável vive nos dois mundos; sem
+    // layer-shell ele nunca mapeia — o mundo de sempre segue valendo)
+    let fundo = gtk4::ApplicationWindow::new(app);
+    fundo.set_widget_name("popoverfundo");
+    let com_layer = gtk4_layer_shell::is_supported();
+    if com_layer {
+        use gtk4_layer_shell::LayerShell;
+        win.init_layer_shell();
+        win.set_layer(gtk4_layer_shell::Layer::Overlay);
+        // A ÂNCORA ÚNICA no topo: o layer-shell CENTRA no eixo livre
+        // (horizontal) e o exclusive-zone default 0 posiciona RELATIVO
+        // às zonas dos outros — a top bar empurra o card para baixo e
+        // o respiro de 3px é a régua da casa (o card nasce ABAIXO da
+        // barra, nunca sobre ela; nunca no centro da tela)
+        win.set_anchor(gtk4_layer_shell::Edge::Top, true);
+        win.set_margin(gtk4_layer_shell::Edge::Top, RESPIRO_POPOVER);
+        // o TECLADO SOB DEMANDA (o Esc mora no card; o clique em
+        // qualquer janela da volta nunca é bloqueado — o Exclusive de
+        // era sequestrava a sessão inteira, a lição 1.0-110 T2)
+        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
+        win.set_namespace(Some("craft-popover"));
+        // o PANO (a escola v169): a camada Top inteira invisível ATRÁS
+        // do card Overlay — o clique FORA cai NELA e a folha fecha no
+        // instante (a diretriz: o clique-fora é imediato); -1 é o
+        // overlap de lei (é pano, não empurra ninguém)
+        fundo.init_layer_shell();
+        fundo.set_layer(gtk4_layer_shell::Layer::Top);
+        fundo.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
+        fundo.set_namespace(Some("craft-popover-fundo"));
+        fundo.set_anchor(gtk4_layer_shell::Edge::Left, true);
+        fundo.set_anchor(gtk4_layer_shell::Edge::Right, true);
+        fundo.set_anchor(gtk4_layer_shell::Edge::Top, true);
+        fundo.set_anchor(gtk4_layer_shell::Edge::Bottom, true);
+        fundo.set_exclusive_zone(-1);
+    }
+
+    // ── A PORTA ÚNICA de resposta (quem responde primeiro fecha a casa;
+    //    o teclado SOLTA O PALCO ANTES do close — v170.4, o alerta do
+    //    Prompt 1/5: nenhum OnDemand preso fora de menu aberto)
+    let ja_respondeu = Rc::new(std::cell::Cell::new(false));
+    let responde = {
+        let tx = tx.clone();
+        let ja = ja_respondeu.clone();
+        let win = win.clone();
+        let fundo = fundo.clone();
+        Rc::new(move |acao: Acao| {
+            if ja.get() {
+                return;
+            }
+            ja.set(true);
+            let _ = tx.send(acao);
+            if com_layer {
+                use gtk4_layer_shell::LayerShell;
+                win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
+            }
+            win.close();
+            fundo.close();
+        })
+    };
+    // o GESTO DO PANO (o clique-fora é o Cancelou imediato) e o
+    // nascimento DELE antes do card (a camada Top já cobre quando o
+    // Overlay pinta por cima)
+    if com_layer {
+        let responde_fundo = responde.clone();
+        let gesto = gtk4::GestureClick::new();
+        gesto.connect_pressed(move |_, _, _, _| {
+            responde_fundo(Acao::Cancelou);
+        });
+        fundo.add_controller(gesto);
+        fundo.present();
+    }
+    // o FECHO da janela (o X do teclado do compositor, o alt-f4): o
+    // CANCELAR de contrato (stdout calada, exit 1 — nada muda)
+    {
+        let responde = responde.clone();
+        win.connect_close_request(move |_| {
+            responde(Acao::Cancelou);
+            gtk4::glib::Propagation::Proceed
+        });
+    }
+    // o corpo do card (a pele é o #popoverwin da mestra — o padding
+    // mora no CSS, o corpo é limpo)
+    let corpo = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+    let tema = gtk4::gdk::Display::default()
+        .as_ref()
+        .map(gtk4::IconTheme::for_display);
+
+    match spec {
+        // ── a LISTA FIXA (power, projeção, saída de áudio): uma linha
+        //    por item, o ATIVO cercado pelo acento, o foco inicial
+        //    NELE, as setas andam, o Enter confirma, o clique escolhe ──
+        PopoverSpec::Lista {
+            itens,
+            prompt,
+            ativo,
+            largura,
+        } => {
+            win.set_title(Some(prompt.as_deref().unwrap_or("Elite")));
+            win.set_default_size(*largura, -1);
+            if let Some(p) = prompt {
+                let rotulo = gtk4::Label::new(Some(p));
+                rotulo.add_css_class("prompto");
+                rotulo.set_halign(gtk4::Align::Start);
+                rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+                corpo.append(&rotulo);
+            }
+            let lista = gtk4::ListBox::new();
+            lista.set_selection_mode(gtk4::SelectionMode::None);
+            // o estado do teclado: as linhas vivas, os valores na MESMA
+            // ordem e o índice .selecionado (a gramática do pick de
+            // sempre — a lista é FIXA, nada filtra, nada rola)
+            let linhas: Rc<std::cell::RefCell<Vec<gtk4::ListBoxRow>>> =
+                Rc::new(std::cell::RefCell::new(Vec::new()));
+            let valores: Rc<std::cell::RefCell<Vec<String>>> =
+                Rc::new(std::cell::RefCell::new(Vec::new()));
+            let escolhido = Rc::new(std::cell::Cell::new(0usize));
+            let pinta = {
+                let linhas = linhas.clone();
+                let escolhido = escolhido.clone();
+                Rc::new(move |novo: usize| {
+                    let st = linhas.borrow();
+                    if st.is_empty() {
+                        return;
+                    }
+                    if let Some(row) = st.get(escolhido.get()) {
+                        row.remove_css_class("selecionado");
+                    }
+                    let alvo = novo.min(st.len() - 1);
+                    escolhido.set(alvo);
+                    if let Some(row) = st.get(alvo) {
+                        row.add_css_class("selecionado");
+                    }
+                })
+            };
+            let mut foco_ativo = 0usize;
+            for (i, item) in itens.iter().enumerate() {
+                let botao = gtk4::Button::new();
+                botao.set_has_frame(false);
+                botao.set_focusable(false);
+                botao.set_hexpand(true);
+                let caixa = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
+                caixa.set_margin_start(4);
+                caixa.set_margin_end(4);
+                // o ícone SIMBÓLICO da casa (a diretriz: exclusivamente
+                // -symbolic monocromático — o Bruto veste e o tamanho
+                // da folha vence o do seletor)
+                let img = item
+                    .icone
+                    .as_ref()
+                    .map(|nome| IconeLinha::Bruto(nome.clone()))
+                    .unwrap_or_else(|| IconeLinha::Escada(ESCADA_EXECUTAVEL))
+                    .veste(tema.as_ref());
+                img.set_pixel_size(ICONE_POPOVER);
+                caixa.append(&img);
+                let rotulo = gtk4::Label::new(Some(&item.rotulo));
+                rotulo.set_halign(gtk4::Align::Start);
+                rotulo.set_hexpand(true);
+                rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+                match &item.subtitulo {
+                    Some(sub) => {
+                        let texto = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+                        texto.append(&rotulo);
+                        let abaixo = gtk4::Label::new(Some(sub));
+                        abaixo.add_css_class("subtitulo");
+                        abaixo.set_halign(gtk4::Align::Start);
+                        abaixo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+                        texto.append(&abaixo);
+                        texto.set_hexpand(true);
+                        texto.set_valign(gtk4::Align::Center);
+                        caixa.append(&texto);
+                    }
+                    None => caixa.append(&rotulo),
+                }
+                botao.set_child(Some(&caixa));
+                let responde_c = responde.clone();
+                let valor = item.saida().to_string();
+                botao.connect_clicked(move |_| {
+                    responde_c(Acao::Escolheu(valor.clone()));
+                });
+                let row = gtk4::ListBoxRow::new();
+                row.set_child(Some(&botao));
+                // o ATIVO veste a cerceta do acento (o foco inicial cai
+                // NELE — a diretriz) e o PERIGO lê-se antes do clique
+                if ativo.as_deref().is_some_and(|a| a == item.saida()) {
+                    row.add_css_class("ativa");
+                    foco_ativo = i;
+                }
+                if item
+                    .valor
+                    .as_deref()
+                    .is_some_and(|v| PERIGO_VALORES.contains(&v))
+                {
+                    row.add_css_class("perigo");
+                }
+                // o HOVER move a seleção (a gramática do pick: um só
+                // destaque para mouse e teclado)
+                {
+                    let pinta = pinta.clone();
+                    let motion = gtk4::EventControllerMotion::new();
+                    motion.connect_enter(move |_, _, _| {
+                        pinta(i);
+                    });
+                    row.add_controller(motion);
+                }
+                lista.append(&row);
+                linhas.borrow_mut().push(row);
+                valores.borrow_mut().push(item.saida().to_string());
+            }
+            pinta(foco_ativo);
+            // o TECLADO da lista (a gramática do pick SEM a busca): as
+            // setas/Tab andam a lista fixa, o Enter confirma, o Esc
+            // fecha sem alterar nada
+            {
+                let linhas = linhas.clone();
+                let valores = valores.clone();
+                let pinta = pinta.clone();
+                let escolhido = escolhido.clone();
+                let responde_c = responde.clone();
+                let ec = gtk4::EventControllerKey::new();
+                ec.connect_key_pressed(move |_, key, _, _| {
+                    use gtk4::gdk::Key;
+                    match key {
+                        Key::Escape => {
+                            responde_c(Acao::Cancelou);
+                            gtk4::glib::Propagation::Stop
+                        }
+                        Key::Up | Key::Down | Key::Tab | Key::ISO_Left_Tab => {
+                            let total = linhas.borrow().len();
+                            if total == 0 {
+                                return gtk4::glib::Propagation::Stop;
+                            }
+                            let atual = escolhido.get();
+                            let alvo = match key {
+                                Key::Up | Key::ISO_Left_Tab => atual.saturating_sub(1),
+                                _ => (atual + 1).min(total - 1),
+                            };
+                            pinta(alvo);
+                            gtk4::glib::Propagation::Stop
+                        }
+                        Key::Return | Key::KP_Enter => {
+                            let linha = valores.borrow().get(escolhido.get()).cloned();
+                            match linha {
+                                Some(v) => responde_c(Acao::Escolheu(v)),
+                                None => responde_c(Acao::Cancelou),
+                            }
+                            gtk4::glib::Propagation::Stop
+                        }
+                        _ => gtk4::glib::Propagation::Proceed,
+                    }
+                });
+                win.add_controller(ec);
+            }
+            corpo.append(&lista);
+        }
+        // ── o CARTÃO DE ENERGIA: três linhas de degraus + o interruptor
+        //    do manter + o rodapé da sessão — CADA gesto responde UMA
+        //    linha de protocolo e o card MORRE nele (um gesto = uma
+        //    mudança gravada na hora pela shell) ──
+        PopoverSpec::Energia {
+            estado,
+            prompt,
+            largura,
+        } => {
+            win.set_title(Some(prompt.as_deref().unwrap_or("Energia")));
+            win.set_default_size(*largura, -1);
+            if let Some(p) = prompt {
+                let rotulo = gtk4::Label::new(Some(p));
+                rotulo.add_css_class("prompto");
+                rotulo.set_halign(gtk4::Align::Start);
+                rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+                corpo.append(&rotulo);
+            }
+            // as TRÊS linhas de degraus (a diretriz: Tela [1m 5m 10m 15m
+            // 30m ∞] · Bloqueio [1m 5m 10m 15m 30m ∞] · Suspender
+            // [10m 20m 30m 60m ∞]) — a keynav é uma LEI explícita
+            // (↑/↓/Tab troca linha, ←/→ muda valor): as linhas vivem
+            // numa grade de foco embaixo
+            let mut grade: Vec<Vec<gtk4::Widget>> = Vec::new();
+            let mut foco_inicial: Option<gtk4::Widget> = None;
+            for (tipo, degraus, atual) in [
+                ("Tela", crate::DEGRAUS_TELA, estado.tela),
+                ("Bloqueio", crate::DEGRAUS_BLOQUEIO, estado.bloqueio),
+                ("Suspender", crate::DEGRAUS_SUSPENDER, estado.suspender),
+            ] {
+                let linha = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+                let rot = gtk4::Label::new(Some(tipo));
+                rot.add_css_class("rotulo-linha");
+                rot.set_halign(gtk4::Align::Start);
+                rot.set_valign(gtk4::Align::Center);
+                rot.set_focusable(false);
+                linha.append(&rot);
+                let mut celulas: Vec<gtk4::Widget> = Vec::new();
+                for v in degraus {
+                    let b = gtk4::Button::with_label(&crate::rotulo_minutos(*v));
+                    b.add_css_class("grau");
+                    if *v == atual {
+                        b.add_css_class("ativa");
+                    }
+                    let responde_c = responde.clone();
+                    let texto = crate::linha_energia(tipo, *v);
+                    b.connect_clicked(move |_| {
+                        responde_c(Acao::Escolheu(texto.clone()));
+                    });
+                    linha.append(&b);
+                    if foco_inicial.is_none() && *v == atual {
+                        foco_inicial = Some(b.clone().upcast::<gtk4::Widget>());
+                    }
+                    celulas.push(b.upcast::<gtk4::Widget>());
+                }
+                corpo.append(&linha);
+                grade.push(celulas);
+            }
+            // o INTERRUPTOR do manter acordado (o clique responde o
+            // estado NOVO — a shell guarda e restaura os degraus
+            // anteriores ao desligar; o visual morre com o card)
+            {
+                let linha_manter = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+                let rot = gtk4::Label::new(Some("Manter acordado"));
+                rot.add_css_class("rotulo-linha");
+                rot.set_halign(gtk4::Align::Start);
+                rot.set_valign(gtk4::Align::Center);
+                rot.set_focusable(false);
+                linha_manter.append(&rot);
+                let sw = gtk4::Switch::new();
+                sw.set_state(estado.manter);
+                sw.set_halign(gtk4::Align::End);
+                sw.set_hexpand(true);
+                {
+                    let responde_c = responde.clone();
+                    sw.connect_state_set(move |_, novo| {
+                        responde_c(Acao::Escolheu(if novo {
+                            "manter on".into()
+                        } else {
+                            "manter off".into()
+                        }));
+                        gtk4::glib::Propagation::Stop
+                    });
+                }
+                linha_manter.append(&sw);
+                corpo.append(&linha_manter);
+                grade.push(vec![sw.upcast::<gtk4::Widget>()]);
+            }
+            // o RODAPÉ da sessão (a diretriz: Bloquear · Suspender ·
+            // Sessão — os gestos imediatos do cartão)
+            corpo.append(&gtk4::Separator::new(gtk4::Orientation::Horizontal));
+            let rodape = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+            let mut celulas_rodape: Vec<gtk4::Widget> = Vec::new();
+            for (rotulo, escada, verbo) in [
+                (
+                    "Bloquear",
+                    &["system-lock-screen-symbolic", "system-lock-screen"][..],
+                    "acao bloquear",
+                ),
+                (
+                    "Suspender",
+                    &["system-suspend-symbolic", "system-suspend"][..],
+                    "acao suspender",
+                ),
+                (
+                    "Sessão",
+                    &["system-log-out-symbolic", "system-log-out"][..],
+                    "acao sessao",
+                ),
+            ] {
+                let b = botao_de_acao(tema.as_ref(), escada, rotulo);
+                let responde_c = responde.clone();
+                let v = verbo.to_string();
+                b.connect_clicked(move |_| {
+                    responde_c(Acao::Escolheu(v.clone()));
+                });
+                rodape.append(&b);
+                celulas_rodape.push(b.upcast::<gtk4::Widget>());
+            }
+            corpo.append(&rodape);
+            grade.push(celulas_rodape);
+            // a KEYNAV EXPLÍCITA do cartão (a diretriz: ↑/↓/Tab troca
+            // linha, ←/→ muda valor, Enter escolhe o focado, Esc fecha
+            // sem alterar nada — a grade de foco é a LEI, não a
+            // cortesia do tema; a grade MORA no closure — ela é dele)
+            {
+                let posicao = Rc::new(std::cell::Cell::new((0usize, 0usize)));
+                let responde_c = responde.clone();
+                let win_c = win.clone();
+                let ec = gtk4::EventControllerKey::new();
+                ec.connect_key_pressed(move |_, key, _, _| {
+                    use gtk4::gdk::Key;
+                    let grade = &grade;
+                    let (mut li, mut ci) = posicao.get();
+                    match key {
+                        Key::Escape => {
+                            responde_c(Acao::Cancelou);
+                            gtk4::glib::Propagation::Stop
+                        }
+                        Key::Up | Key::ISO_Left_Tab => {
+                            li = li.saturating_sub(1);
+                            ci = ci.min(grade[li].len().saturating_sub(1));
+                            grade[li][ci].grab_focus();
+                            posicao.set((li, ci));
+                            gtk4::glib::Propagation::Stop
+                        }
+                        Key::Down | Key::Tab => {
+                            li = (li + 1).min(grade.len() - 1);
+                            ci = ci.min(grade[li].len().saturating_sub(1));
+                            grade[li][ci].grab_focus();
+                            posicao.set((li, ci));
+                            gtk4::glib::Propagation::Stop
+                        }
+                        Key::Left => {
+                            ci = ci.saturating_sub(1);
+                            grade[li][ci].grab_focus();
+                            posicao.set((li, ci));
+                            gtk4::glib::Propagation::Stop
+                        }
+                        Key::Right => {
+                            ci = (ci + 1).min(grade[li].len().saturating_sub(1));
+                            grade[li][ci].grab_focus();
+                            posicao.set((li, ci));
+                            gtk4::glib::Propagation::Stop
+                        }
+                        Key::Return | Key::KP_Enter => {
+                            // o focado é uma célula da grade? o clique
+                            // dele veste (o interruptor fora da grade
+                            // de botões segue o activate nativo dele)
+                            let focado = win_c.focus_widget();
+                            let alvo = grade.iter().flatten().find(|w| {
+                                focado
+                                    .as_ref()
+                                    .is_some_and(|f| f.as_ptr() == w.as_ptr())
+                            });
+                            match alvo {
+                                Some(w) => {
+                                    if let Some(b) =
+                                        w.downcast_ref::<gtk4::Button>()
+                                    {
+                                        b.emit_clicked();
+                                    }
+                                    gtk4::glib::Propagation::Stop
+                                }
+                                None => gtk4::glib::Propagation::Proceed,
+                            }
+                        }
+                        _ => gtk4::glib::Propagation::Proceed,
+                    }
+                });
+                win.add_controller(ec);
+            }
+            // o FOCO INICIAL cai no valor ATIVO da primeira linha (a
+            // diretriz: o item ativo atual recebe o teclado — sem
+            // ativo, o primeiro degrau da Tela)
+            {
+                let foco = foco_inicial.clone();
+                win.connect_map(move |_| {
+                    if let Some(w) = &foco {
+                        w.grab_focus();
+                    }
+                });
+            }
+        }
+    }
+
+    win.set_child(Some(&corpo));
     win.present();
 }

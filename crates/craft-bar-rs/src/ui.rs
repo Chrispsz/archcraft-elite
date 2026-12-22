@@ -497,7 +497,16 @@ fn build(app: &gtk::Application) {
     window.set_anchor(gtk4_layer_shell::Edge::Left, true);
     window.set_anchor(gtk4_layer_shell::Edge::Right, true);
     window.auto_exclusive_zone_enable();
-    window.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
+    // v170.4 — A BARRA NUNCA QUER O TECLADO (o alerta do Prompt 1/5 na
+    // carne: o OnDemand de era deixava a faixa CANDIDATA ao teclado para
+    // sempre — um clique na barra tomava o palco e o OnDemand ficava
+    // PRESO fora de menu aberto, o Backspace morto nas janelas de fundo
+    // até o próximo foco). Os cardápios da barra são superfícies
+    // PRÓPRIAS (o MenuCamada veste o OnDemand DELE e o solta no
+    // fecho/esconder — o Esc mora no menu, nunca na faixa); a faixa
+    // ociosa veste None ETERNO: o teclado é das janelas do dono, a
+    // barra é ponteiro puro.
+    window.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
     window.set_namespace(Some("craft-bar"));
     window.set_default_size(-1, ALTURA);
     // BLOCO 3 — O OUVIDOR DO MONITOR (a ordem do dono: GdkMonitor/

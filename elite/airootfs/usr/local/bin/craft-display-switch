@@ -38,11 +38,22 @@
 # de quem pede projeção sem cabo); o hotplug segue a lei de quem não
 # pergunta duas vezes (a recém-chegada desligada é a única que ouve a
 # pergunta — o resto é silêncio honesto).
+#
+# v170.4 — O POPOVER NATIVO VESTE O MENU (a ordem do dono: o buscador de
+# era — o craft-pick com barra de busca, contador e tutorial — MORRE nos
+# menus rápidos). O seletor é AGORA a folha rápida `craft-portal-chooser
+# --popover lista` ancorada à top bar: ZERO busca, ZERO contador, ZERO
+# tutorial, TODAS as opções fixas à vista; o clique fora fecha, o Esc
+# fecha sem alterar nada e a devolução é o VALOR CANÔNICO do modo (o
+# sufixo da falta vira SUBTÍTULO da linha — o case veste o verbo, não o
+# prefixo do rótulo: a identidade e a voz separadas por desenho).
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
 
 RANDR="${ELITE_RANDR:-wlr-randr}"
 RANDR_T=6
+# o seletor da casa (a folha rápida; o override da porteira desloca)
+POPOVER="${CRAFT_DISPLAY_SWITCH_POPOVER:-craft-portal-chooser}"
 DLOG="${XDG_CACHE_HOME:-$HOME/.cache}/elite/display.log"
 RUN_E="${XDG_RUNTIME_DIR:-/run/user/$(id -u 2>/dev/null || echo 0)}/elite"
 VISTAS="$RUN_E/display-switch-vistas"
@@ -148,40 +159,45 @@ aplica_somente_pri() { # a casa de sempre: a sec desce
         && dnotify "Somente $3 (tela principal)"
 }
 
-# o SELETOR: os QUATRO modos canônicos + a PORTA DE ARRANJO da casa no
-# craft-pick da casa. v162 — O MENU NUNCA MAIS SAI MUDO (a evidência do
-# dump-profundo-v161: o Super+P com UM monitor morria no notify sem
-# NADA na tela): o seletor ABRE SEMPRE — os modos de projeção com o
-# sufixo que NOMEIA a falta da segunda tela (" — sem segunda tela
-# conectada") e a entrada "Configurar Telas (wdisplays)" de pé em
-# qualquer cenário (a tela principal ativa viaja no TÍTULO).
-menu_pick() { # menu_pick <sufixo> <título>
+# o SELETOR: os QUATRO modos canônicos + VRR + a PORTA DE ARRANJO da
+# casa na FOLHA RÁPIDA da casa. v162 — O MENU NUNCA MAIS SAI MUDO (a
+# evidência do dump-profundo-v161: o Super+P com UM monitor morria no
+# notify sem NADA na tela): o seletor ABRE SEMPRE — os modos de
+# projeção com o SUBTÍTULO que NOMEIA a falta da segunda tela e a
+# entrada "Configurar Telas (wdisplays)" de pé em qualquer cenário (a
+# tela principal ativa viaja no TÍTULO).
+# v170.4 — O VALOR CANÔNICO É A RESPOSTA (o TSV rótulo\tvalor\tícone
+# \tsubtítulo da folha: o case veste o VERBO — estender/espelhar/sec/
+# pri/vrr_on/vrr_off/wdisplays — nunca mais o prefixo do rótulo que a
+# voz anexava).
+menu_popover() { # menu_popover <sufixo> <título>
     _sufixo="$1"
     _titulo="$2"
-    _escolha="$(printf '%s\n' \
-        "Estender telas (lado a lado)${_sufixo}" \
-        "Duplicar / Espelhar${_sufixo}" \
-        "Somente segunda tela${_sufixo}" \
-        "Somente tela principal" \
-        "Ativar VRR (Adaptive Sync) na tela principal" \
-        "Desativar VRR (Adaptive Sync) na tela principal" \
-        'Configurar Telas (wdisplays)' \
-        | craft-pick -T "$_titulo" 2>/dev/null)" || return 1
+    _nota_modos=""
+    [ -n "$_sufixo" ] && _nota_modos="$_sufixo"
+    _escolha="$(printf '%s\t%s\t%s\t%s\n' \
+        "Estender telas (lado a lado)"  estender  'video-display-symbolic'                 "$_nota_modos" \
+        "Duplicar / Espelhar"           espelhar  'view-mirror-symbolic'                  "$_nota_modos" \
+        "Somente segunda tela"          sec       'video-display-symbolic'                "$_nota_modos" \
+        "Somente tela principal"        pri       'video-display-symbolic'                'a secundária desce' \
+        "Ativar VRR (Adaptive Sync)"    vrr_on    'view-refresh-symbolic'                 'a tela principal' \
+        "Desativar VRR (Adaptive Sync)" vrr_off   'view-refresh-symbolic'                 'a tela principal' \
+        "Configurar Telas (wdisplays)"  wdisplays 'preferences-desktop-display-symbolic'  'o arranjo fino' \
+        | "$POPOVER" --popover lista --prompt "$_titulo" 2>/dev/null)" || return 1
     printf '%s' "$_escolha"
 }
 
 # a VESTIMENTA: aplica o modo escolhido e persiste PELO CRAFT-DISPLAY (a
 # blindagem de casa inteira — o conf é a fonte única, nunca gravado aqui)
-# v162 — os rótulos vivem com sufixo quando a segunda tela falta: o case
-# casa pelo PREFIXO do rótulo (o asterisco de sempre — o sufixo é a voz,
-# não a identidade)
-veste_escolha() { # $1 = escolha, $2 = sec, $3 = modo-pref da sec, $4 = pri
+# v170.4 — O CASE VESTE O VERBO (o valor canônico da folha — a
+# identidade separada da voz por desenho)
+veste_escolha() { # $1 = verbo, $2 = sec, $3 = modo-pref da sec, $4 = pri
     case "$1" in
-        'Estender telas'*)       aplica_estender "$2" "$3" "$4" ;;
-        'Duplicar'*)             aplica_espelhar "$2" "$3" "$4" ;;
-        'Somente segunda tela'*) aplica_somente_sec "$2" "$3" "$4" ;;
-        'Somente tela principal') aplica_somente_pri "$2" "$3" "$4" ;;
-        *) return 1 ;;
+        estender)  aplica_estender "$2" "$3" "$4" ;;
+        espelhar)  aplica_espelhar "$2" "$3" "$4" ;;
+        sec)       aplica_somente_sec "$2" "$3" "$4" ;;
+        pri)       aplica_somente_pri "$2" "$3" "$4" ;;
+        *)         return 1 ;;
     esac
     # a persistência é do craft-display (o save guarda o AGORA com a
     # guarda E107/E194/v160 — o arranjo volta nos próximos boots)
@@ -218,9 +234,9 @@ do_menu() {
         _sufixo=" — sem segunda tela conectada"
         _titulo="Projeção — ${_pri} ativa (sem segunda tela conectada)"
     fi
-    _escolha="$(menu_pick "$_sufixo" "$_titulo")" || exit 0
+    _escolha="$(menu_popover "$_sufixo" "$_titulo")" || exit 0
     case "$_escolha" in
-        'Configurar Telas (wdisplays)')
+        wdisplays)
             dlog "switch menu: o dono pediu o arranjo fino (wdisplays — a porta de sempre da casa)"
             if command -v wdisplays >/dev/null 2>&1; then
                 # v170.2 — O DESACOPLAMENTO da família (a mesma escola do
@@ -244,11 +260,12 @@ do_menu() {
         # adaptive-sync desligado por padrão, 100% escolha do dono — o
         # item veste na tela PRINCIPAL com UM gesto e persiste pelo save
         # do craft-display de sempre; funciona com OU sem segunda tela)
-        'Ativar VRR (Adaptive Sync)'*|'Desativar VRR (Adaptive Sync)'*)
+        # v170.4 — o case veste o VERBO da folha (o valor canônico)
+        vrr_on|vrr_off)
             _vrr_flag="off"
             _vrr_voz="DESLIGADO — tear-free de sempre"
             case "$_escolha" in
-                'Ativar'*) _vrr_flag="on"; _vrr_voz="LIGADO" ;;
+                vrr_on) _vrr_flag="on"; _vrr_voz="LIGADO" ;;
             esac
             if timeout "$RANDR_T" "$RANDR" --output "$_pri" --adaptive-sync "$_vrr_flag" >/dev/null 2>&1; then
                 sleep 1
@@ -267,7 +284,7 @@ do_menu() {
     esac
     if [ -z "$_sec" ]; then
         dnotify "Sem segunda tela conectada — plugue o cabo (HDMI/DP/USB-C) e chame de novo (W-p)"
-        dlog "switch menu: modo '$_escolha' sem segunda tela — o aviso veste e NADA muda (o dono é quem pluga)"
+        dlog "switch menu: verbo '$_escolha' sem segunda tela — o aviso veste e NADA muda (o dono é quem pluga)"
         exit 0
     fi
     _pref="$(campo_de "$CENSO" "$_sec" 3)"
@@ -306,11 +323,11 @@ do_hotplug() {
     dlog "switch hotplug: $_sec recém-chegada desligada — o seletor pergunta (W-p também abre)"
     _pref="$(campo_de "$CENSO" "$_sec" 3)"
     [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo_de "$CENSO" "$_sec" 4)"
-    # v167 — o seletor do hotplug veste o SUFIXO e o TÍTULO (o menu_pick
-    # de dois argumentos recebia ZERO na porta do hotplug e o set -u
-    # calava o "$1" no subshell: a pergunta nunca aparecia e a tela
-    # recém-chegada ficava desligada sem voz)
-    _escolha="$(menu_pick "" "Projeção — ${_sec} chegou")" || exit 0
+    # v167 — o seletor do hotplug veste o SUFIXO e o TÍTULO (o menu de
+    # era recebia ZERO na porta do hotplug e o set -u calava o "$1" no
+    # subshell: a pergunta nunca aparecia e a tela recém-chegada ficava
+    # desligada sem voz). v170.4 — a folha rápida veste os DOIS.
+    _escolha="$(menu_popover "" "Projeção — ${_sec} chegou")" || exit 0
     veste_escolha "$_escolha" "$_sec" "$_pref" "$_pri"
     exit 0
 }
@@ -322,9 +339,10 @@ case "${1:-menu}" in
         printf '%s\n' \
             'uso: craft-display-switch [menu|hotplug] — o seletor de projeção' \
             '' \
-            '  menu     os QUATRO modos + o wdisplays no craft-pick (W-p — a' \
-            '           mão do dono; ABRE SEMPRE, com ou sem segunda tela: a' \
-            '           falta é nomeada no rótulo e no aviso — v162)' \
+            '  menu     a FOLHA RÁPIDA nativa (os QUATRO modos + o VRR + o' \
+            '           wdisplays no popover ancorado à top bar — W-p, a mão' \
+            '           do dono; ABRE SEMPRE, com ou sem segunda tela: a' \
+            '           falta é nomeada no subtítulo e no aviso — v170.4)' \
             '  hotplug  o elite-daemon no evento DRM: pergunta SÓ para a' \
             '           segunda tela recém-chegada desligada (debounce 1s)'
         exit 0 ;;

@@ -826,9 +826,13 @@ EOF
         t_fail "rig papel: o polling do A2DP" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
     fi
     # (2) a escolha veste o set-default-sink E os fluxos migram
+    #     v170.4 — A COSTURA É O POPOVER (a folha rápida de era era o
+    #     craft-pick/--pauta; o rig veste o popover de mentira — o cat
+    #     do arquivo de escolha é o MESMO contrato de sempre: a stdin
+    #     cheia, a stdout com o VALOR)
     rm -f "$RIGP/conta" "$RIGP/pactl.log" "$RIGP/osd.log"
     printf 'bluez_output.HB200.5C\n' >"$RIGP/escolha"
-    ELITE_SELECT_CHOOSER="$RIGP/bin/escolhe" PACTL="$RIGP/bin/pactl" \
+    ELITE_SELECT_POPOVER="$RIGP/bin/escolhe" PACTL="$RIGP/bin/pactl" \
         BTCTL="$RIGP/bin/bluetoothctl" WPCTL="$RIGP/bin/wpctl" \
         CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" audio-out >/dev/null 2>&1
     if grep -q '^set-default-sink bluez_output.HB200.5C$' "$RIGP/pactl.log" 2>/dev/null \

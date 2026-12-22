@@ -156,7 +156,7 @@ fi
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v170.3: pkgrel 170.2 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.3'
+file_has "build v170.4: pkgrel 170.3 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.4'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -469,7 +469,7 @@ file_has "sudoers: os insults do sudo saem da casa" "$AIROOTFS/etc/sudoers.d/99-
 file_has "display v162: o toggle de VRR no menu do craft-display (Ativar — o opt-in explícito)" "$AIROOTFS/usr/local/bin/craft-display" "'Ativar VRR (Adaptive Sync)'*)"
 file_has "display v162: o toggle de VRR no menu do craft-display (Desativar — o tear-free de sempre)" "$AIROOTFS/usr/local/bin/craft-display" "'Desativar VRR (Adaptive Sync)'*)"
 file_has "display v162: o estado VIVO do VRR no título do menu (o dono lê o estado SEM vestir nada)" "$AIROOTFS/usr/local/bin/craft-display" 'VRR $_vrr_agora'
-file_has "switch v162: o toggle de VRR no menu rápido (W-p — com OU sem segunda tela)" "$AIROOTFS/usr/local/bin/craft-display-switch" "'Ativar VRR (Adaptive Sync)'*|'Desativar VRR (Adaptive Sync)'*)"
+file_has "switch v162→170.4: o toggle de VRR no menu rápido (W-p — com OU sem segunda tela; o case veste o VERBO da folha)" "$AIROOTFS/usr/local/bin/craft-display-switch" "vrr_on|vrr_off)"
 file_has "switch v162: o toggle do menu rápido persiste pelo save (o displays.conf é a fonte única de sempre)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'craft-display save'
 file_has "core v162: o SINAL REAL no contrato do rádio (Option + serde default — a barra velha lê o quadro novo sem quebrar)" "crates/elite-core/src/lib.rs" 'pub sinal: Option<u8>'
 file_has "core v162: a BATERIA BT no contrato do bluetooth (org.bluez.Battery1 — Option de sempre)" "crates/elite-core/src/lib.rs" 'pub bateria_bt: Option<u8>'
@@ -684,7 +684,7 @@ file_has "menu E191→v156: Telas pela FERRAMENTA dedicada (wdisplays DIRETO —
 file_has "menu F31→v156: a Auto-suspensão roda NATIVA (craft-idle menu DIRETO — a execução direta é a lei)" "elite/airootfs/etc/skel/.config/labwc/menu.xml" 'command="craft-idle menu"'
 # 1.0-105 — a forma do foot (com espaço) é a bandeira do seletor: o -T
 # com ESPAÇO no craft-pick e nos wrappers da casa (o --title= colado morre)
-file_has "idle: o verbo menu existe (o painel do dono — forma do foot -T)" "$AIROOTFS/usr/local/bin/craft-idle" 'craft-pick -T "$1"'
+file_has "idle v170.4: o verbo menu existe (o POPOVER energia da casa — a folha rápida sem busca, sem contador, sem tutorial)" "$AIROOTFS/usr/local/bin/craft-idle" '"$POPOVER" --popover energia --prompt "$_titulo"'
 # E149 — A FÁBRICA DA VAGA AUTOMÁTICA E DA TRAVA (a diretriz: o modo
 # jogo volta a nascer ligado; o skel cobre a ISO nova, o post_upgrade
 # cobre o rig que antecedeu a dose)
@@ -1068,7 +1068,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 170.3 (elite-system 1.0-170.3 — O GAMEMODE MÍNIMO SOB O DONO ÚNICO elite-power: o par coerente, os alvos do chão, o flock com prazo, o resume-display sem dupla off→on, o resume-usb sem martelo global e o display-switch desacoplado)" "$BS" 'pkgrel=170.3'
+file_has "build.sh: o pkgrel da dose é 170.4 (elite-system 1.0-170.4 — OS POPOVERS NATIVOS DA CASA: a folha rápida dos quatro menus ancorada à top bar, o manter acordado com memória no papel, a barra sem teclado quando ociosa, a colheita do logout no UID da sessão e o guard de if-fi no RUN do uaccess)" "$BS" 'pkgrel=170.4'
 
 # ══ 1.0-107.3 — A PERÍCIA DO CONJUNTO FINAL DA ISO (as 4 redundâncias
 #    que a debloat de eras não via + o backend de portais que faltava) ══
@@ -1397,13 +1397,13 @@ file_has "rollback: a descrição vazia é cancelamento benigno (o juízo é o c
 file_has "game: a escolha vazia é o cancelamento benigno (nenhum despacho corre)" "$AIROOTFS/usr/local/bin/craft-game" 'fechado sem escolha'
 # as flags reais do craft-pick --help (a cura do 'Opção --title=... desconhecida'
 # — 1.0-105: a forma do foot -T com espaço é a bandeira da casa):
-file_has "pick: o craft-idle sonda o --help antes do -T (a flag de era não mata o painel)" "$AIROOTFS/usr/local/bin/craft-idle" 'craft-pick --help'
 file_has "pick: o craft-game sonda o --help antes do -T (idem)" "$AIROOTFS/usr/local/bin/craft-game" 'craft-pick --help'
+file_has "idle v170.4: o menu SEM buscador (o craft-pick morreu nos menus rápidos — a ordem do dono)" "$AIROOTFS/usr/local/bin/craft-idle" 'CRAFT_IDLE_POPOVER'
 # E106/2 — o pick calado no stderr (os avisos de portal do GTK não mancham
 # a sessão nativa; o contrato 0/1 do exit code segue INTACTO — o juiz é
 # o rc, nunca o eco)
 file_has "game: o pick do jogo desce calado no stderr (contrato 0/1 intacto)" "$AIROOTFS/usr/local/bin/craft-game" 'craft-pick -T "$1" 2>/dev/null'
-file_has "idle: o pick da trava desce calado no stderr (idem)" "$AIROOTFS/usr/local/bin/craft-idle" 'craft-pick -T "$1" 2>/dev/null'
+file_has "idle v170.4: a queda honesta do sem-seletor veste o cycle (a função nunca morre — a porta CLI)" "$AIROOTFS/usr/local/bin/craft-idle" 'exec "$0" cycle'
 # E106/2 — o DND morreu por ordem do dono: o corpo do jogo NÃO toca na
 # central de notificações (o 'manual: ON/OFF' do papel vem ANTES do fio
 # do pill roxo — o estado nunca fica devendo a porta estranha nenhuma)
@@ -1685,9 +1685,7 @@ file_has "daemon v169: o DeskSet SEM protocolo é recusa honesta (a mesa fantasm
 # ── v169 — O MENU DA ENERGIA REFEITO (o Escopo 3 do dono)
 file_has "idle v169: os TRÊS degraus independentes no papel (tela/bloqueio/sono — cada um com o SEU tempo)" "$AIROOTFS/usr/local/bin/craft-idle" 'OFF_MIN=%s\nLOCK_MIN=%s\nSUSPEND_MIN=%s'
 file_has "idle v169: a aplicação NA HORA (o reset pelo bus — sem relogin, sem ciclo)" "$AIROOTFS/usr/local/bin/craft-idle" 'elite-daemon idle'
-file_has "idle v169: o card de duas passadas (o TSV com ícone próprio por linha)" "$AIROOTFS/usr/local/bin/craft-idle" 'Tela — desliga em'
-file_has "idle v169: o desativar tudo (a máquina nunca age sozinha)" "$AIROOTFS/usr/local/bin/craft-idle" 'Desativar tudo'
-file_has "idle v169: os gestos imediatos seguem (Bloquear tela agora)" "$AIROOTFS/usr/local/bin/craft-idle" 'Bloquear tela agora'
+file_has "idle v170.4: o cartão ÚNICO veste os QUATRO chaves da gramática (tela/bloqueio/suspender/manter — o protocolo de uma linha por gesto)" "$AIROOTFS/usr/local/bin/craft-idle" "printf 'tela %s\\nbloqueio %s\\nsuspender %s\\nmanter %s\\n'"
 file_has "daemon v169: o verbo idle no CLI (o corpo curto do bus de sempre)" "crates/elite-daemon/src/main.rs" 'Some("idle") => {'
 file_has "daemon v169: o BusReq::IdleReset no contrato do fio" "crates/elite-core/src/lib.rs" 'IdleReset,'
 file_has "daemon v169: o degrau da TELA volta pelo protocolo (OFF_MIN → wlopm --off, o Resumed religa)" "crates/elite-daemon/src/wayland.rs" 'fn apaga_telas() {'
@@ -1785,8 +1783,30 @@ file_has "chooser v167: o Modo::Pauta veste a janela" "crates/craft-portal-choos
 file_has "chooser v167: a ajuda nomeia a pauta" "crates/craft-portal-chooser/src/main.rs" '--pauta  = o seletor universal'
 file_has "skel v167: o XAUTHORITY viaja no ambiente de ativação do frame 0 (os clientes X11 das units --user herdam)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID \'
 file_has "skel v167: o nome XAUTHORITY segue a lista do gesto" "$AIROOTFS/etc/skel/.config/labwc/autostart" '        XAUTHORITY \'
-file_has "display-switch v167: o hotplug veste o título do seletor (a pergunta aparece)" "elite/airootfs/usr/local/bin/craft-display-switch" 'menu_pick "" "Projeção — ${_sec} chegou"'
-file_hasnt "display-switch v167: o menu_pick sem argumentos MORREU" "elite/airootfs/usr/local/bin/craft-display-switch" 'menu_pick)"'
+file_has "switch v170.4: o hotplug veste o título do seletor (a pergunta aparece — a folha no evento DRM)" "elite/airootfs/usr/local/bin/craft-display-switch" 'menu_popover "" "Projeção — ${_sec} chegou"'
+file_hasnt "switch v170.4: o menu_pick de era MORREU" "elite/airootfs/usr/local/bin/craft-display-switch" 'menu_pick)"'
+# ══ v170.4 — OS MENUS RÁPIDOS VESTEM O POPOVER NATIVO (a ordem do dono:
+#    ZERO busca, ZERO contador 0/N, ZERO texto tutorial, ZERO scroll
+#    escondendo opções fixas — o buscador craft-pick/--pauta só sobrevive
+#    nos BUSCADORES de verdade; a folha é ancorada à top bar e o teclado
+#    SOLTA o palco no fecho — nada de OnDemand preso fora de menu aberto)
+file_has "popover v170.4: o modo --popover existe no seletor universal (a folha rápida lista|energia)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_popover_args'
+file_has "popover v170.4: a stdin do cartão de energia é a gramática dos degraus (parse_energia — a fábrica 5/5/20)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_energia'
+file_has "popover v170.4: o protocolo de UMA linha por gesto (tela 10 · bloqueio 0 · manter on · acao bloquear)" "crates/craft-portal-chooser/src/main.rs" 'pub fn linha_energia'
+file_has "popover v170.4: a instância única da folha é o pidfile da casa (mesmo título = toggle que sai limpo)" "crates/craft-portal-chooser/src/main.rs" 'pub fn alterna_instancia_popover'
+file_has "popover v170.4: a folha ANCORADA à top bar (a âncora única no topo — o layer-shell centra e a zona exclusiva da barra empurra)" "crates/craft-portal-chooser/src/ui.rs" 'pub fn corre_popover'
+file_has "popover v170.4: o pano do clique-fora veste a folha (o gesto é imediato — a escola v169)" "crates/craft-portal-chooser/src/ui.rs" '"popoverfundo"'
+file_has "popover v170.4: o teclado SOLTA o palco no fecho (KeyboardMode::None ANTES do close — o alerta do Prompt 1/5)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);'
+file_has "popover v170.4: a keynav é a LEI do cartão (↑/↓/Tab troca linha, ←/→ muda valor — a grade de foco explícita)" "crates/craft-portal-chooser/src/ui.rs" 'a grade de foco é a LEI'
+file_has "popover v170.4: o foco inicial cai no valor ATIVO da primeira linha (a diretriz: o item ativo atual)" "crates/craft-portal-chooser/src/ui.rs" 'o FOCO INICIAL cai no valor ATIVO'
+file_has "popover v170.4: o rodapé do cartão veste Bloquear·Suspender·Sessão (os gestos imediatos da diretriz)" "crates/craft-portal-chooser/src/ui.rs" '"acao sessao"'
+file_has "popover v170.4: a pele do card veste a diretriz (superfície #181825 translúcida e borda #262637 por @define-color — a R1 viva)" "crates/elite-core/assets/theme.css" '@define-color elite-popover-surface'
+file_has "popover v170.4: o raio 20px e a fonte Iosevka da diretriz" "crates/elite-core/assets/theme.css" 'border-radius: 20px'
+file_has "popover v170.4: o perigo lê-se ANTES do clique (a escolha destrutiva da folha veste o token de perigo)" "crates/craft-portal-chooser/src/ui.rs" 'PERIGO_VALORES'
+file_has "bar v170.4: a barra NUNCA QUER o teclado (o OnDemand preso fora de menu aberto morre — a faixa ociosa é None eterno)" "crates/craft-bar-rs/src/ui.rs" "window.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);"
+file_has "logout v170.4: a colheita é DO UID da sessão (o pgrep/pkill cru enxergava o /proc inteiro — o firefox/root vizinho pagava 4s de espera alheia)" "elite/airootfs/usr/local/bin/craft-logout" 'pkill -u "$_uid"'
+file_has "uaccess v170.4: o RUN veste o GUARDE if-fi (o && de era devolvia exit 1 espúrio do udevd quando o glob não casa irmão nenhum)" "elite/airootfs/etc/udev/rules.d/60-elite-hardware-uaccess.rules" 'do if [ -e \"$h\" ]; then udevadm test-builtin uaccess \"$h\"; fi; done'
+file_has "tutorial v170.4: o texto Enter escolhe, Esc cancela MORREU da dica do filtro (a ordem do dono nos buscadores)" "crates/craft-portal-chooser/src/ui.rs" 'o TUTORIAL MORRE'
 file_has "grub v167: o tema de emergência é simétrico (30/40/30)" "$AIROOTFS/usr/local/share/elite/grub-fallback/theme.txt" 'top = 30%'
 # ══ v165 — O WORKER DA FRONTEIRA + PACOTES + GRUB AUTO-CURATIVO (a ══
 #    evidência do dump-unificado-v164 §3/§4: o cachyos-mirrorlist
@@ -1986,8 +2006,8 @@ file_hasnt "daemon: a varredura round() de /proc morreu (o scan é só o cliente
 file_hasnt "game.ini: o hook start de era não aponta mais pro craft-game" "$AIROOTFS/etc/gamemode.ini" 'craft-game hook'
 # §7 — A VIGÍLIA COORDENADA (o idle.conf unificado)
 file_has "idle: o Desativado zera OS DOIS (o preset escreve 0 — o sistema nunca dorme sozinho)" "$AIROOTFS/usr/local/bin/craft-idle" 'escreve 0'
-file_has "idle v169: o rótulo do degrau de sono EXPLICA (o card novo nomeia a suspensão)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspensão — dorme aos'
-file_has "idle: o Suspender agora nasce no menu (o gesto imediato)" "$AIROOTFS/usr/local/bin/craft-idle" 'Suspender agora'
+file_has "idle v170.4: o MANTER ACORDADO mora no papel (o toggle veste MANTER=1 e guarda os degraus em PREV_* — a restauração é do conf)" "$AIROOTFS/usr/local/bin/craft-idle" 'PREV_OFF_MIN=%s'
+file_has "idle v170.4: o rodapé Bloquear·Suspender·Sessão veste os gestos imediatos (acao bloquear/suspender/sessao do protocolo)" "$AIROOTFS/usr/local/bin/craft-idle" "'acao bloquear')"
 file_has "idle: o título veste o estado (trava E sono na mesma frase)" "$AIROOTFS/usr/local/bin/craft-idle" 'rotulo_estado'
 file_has "daemon: a vigília honra o what COMPOSTO idle:sleep (split nos lados)" "crates/elite-daemon/src/idle.rs" "what.split(':')"
 # §8 — O FEEDBACK HONESTO (cancelamento é silêncio, resumo é real)
@@ -2199,7 +2219,7 @@ file_has "menu E191: o DISPARADOR acende .on enquanto o cardápio vive (o is-act
 file_has "menu E191→F6: o respiro da barra veste a régua ÚNICA RESPIRO_MENU (a MESMA da dock — o 4px próprio de era morreu)" "crates/craft-tools/src/lib.rs" 'as i32 + RESPIRO_MENU)'
 file_has "idle-menu v169: o título veste o ESTADO COMPLETO (os três degraus na mesma frase)" "elite/airootfs/usr/local/bin/craft-idle" 'tela %s · bloqueio %s · suspensão %s'
 file_has "idle-menu v169: o Nunca no rótulo do tempo (o carimbo do desativado)" "elite/airootfs/usr/local/bin/craft-idle" '0)   printf'
-file_has "idle-menu v169: o Bloquear tela agora (o Travar de era veste o nome da casa)" "elite/airootfs/usr/local/bin/craft-idle" 'Bloquear tela agora'
+file_has "idle-menu v170.4: o status narra o manter com a cerceta da casa (o dono lê o estado e a memória da restauração)" "elite/airootfs/usr/local/bin/craft-idle" '✓ acordado'
 # T6 — O CARD DO FOOT (o logo Arch Linux do skel):
 file_has "fetch E191→F7: o logo do card veste o Arch PEQUENO E INTEIRO (o triângulo de 7 linhas — o emblema sem o corte)" "$AIROOTFS/etc/skel/.config/fastfetch/config.jsonc" '"source": "arch_small"'
 
@@ -2326,9 +2346,9 @@ fi
 # ordem do dono: o seletor NUNCA mais sai mudo com um monitor só)
 file_has "switch v162: o menu ABRE SEMPRE (o sufixo nomeia a falta da segunda tela no rótulo do modo)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'sem segunda tela conectada"'
 file_has "switch v162: a tela principal ativa viaja no TÍTULO do seletor (o dono vê QUEM está de pé)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'ativa (sem segunda tela conectada)"'
-file_has "switch v162: a entrada de arranjo no seletor (o wdisplays de sempre na MESMA mão)" "$AIROOTFS/usr/local/bin/craft-display-switch" "'Configurar Telas (wdisplays)'"
+file_has "switch v170.4: a entrada de arranjo no seletor (o wdisplays de sempre na MESMA mão — o TSV da folha veste o valor canônico)" "$AIROOTFS/usr/local/bin/craft-display-switch" '"Configurar Telas (wdisplays)"  wdisplays'
 file_has "switch v162: o aviso na cara de quem pede projeção sem cabo (notify + papel, NADA muda)" "$AIROOTFS/usr/local/bin/craft-display-switch" "dnotify \"Sem segunda tela conectada"
-file_has "switch v162: o case casa pelo PREFIXO do rótulo (o sufixo é a voz, não a identidade)" "$AIROOTFS/usr/local/bin/craft-display-switch" "'Estender telas'*)"
+file_has "switch v170.4: o case veste o VERBO da folha (o valor canônico — estender/espelhar/sec/pri — a identidade separada da voz)" "$AIROOTFS/usr/local/bin/craft-display-switch" "estender)  aplica_estender"
 file_has "menu v162: a PROJEÇÃO no menu da área de trabalho (a mesma mão do W-p)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="craft-display-switch menu"'
 # v162 — A TROCA DE MESA REAL (o activate+commit do protocolo + o papel
 # no arranque — o dump v161 provou o handler mudo e o desk N/A)
@@ -3503,7 +3523,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.2→170.3: o pkgrel da dose acompanha a frente (170.2→170.3 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
+file_has "build v170.3→170.4: o pkgrel da dose acompanha a frente (170.3→170.4 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.4'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3571,9 +3591,9 @@ file_hasnt "dbus F16.2: o MOLDE não instala mais o override gêmeo (a swcmask s
 
 # (f) O MENU DO SONO SEM ROLAGEM + O BLOQUEIO FIXO EM 5 MIN
 file_has "idle v169: os TRÊS degraus INDEPENDENTES (a fábrica 5/5/20 — a tela pode apagar ANTES do bloqueio)" "$AIROOTFS/usr/local/bin/craft-idle" 'le_degrau OFF_MIN 5'
-file_has "idle v169: os presets da TELA visíveis (1/2/5/10/15/30/Nunca)" "$AIROOTFS/usr/local/bin/craft-idle" "_tempos='1 2 5 10 15 30 0'"
-file_has "idle v169: os presets do BLOQUEIO visíveis (1/5/10/15/30/1h/Nunca)" "$AIROOTFS/usr/local/bin/craft-idle" "_tempos='1 5 10 15 30 60 0'"
-file_has "idle v169: os presets do SONO visíveis (15/20/30/45/1h/2h/Nunca)" "$AIROOTFS/usr/local/bin/craft-idle" "_tempos='15 20 30 45 60 120 0'"
+file_has "idle v170.4: os presets da TELA moram no cartão Rust (a diretriz: 1/5/10/15/30/∞ — a fonte é o DEGRAUS_TELA)" "crates/craft-portal-chooser/src/main.rs" 'pub const DEGRAUS_TELA: &[u32] = &[1, 5, 10, 15, 30, 0];'
+file_has "idle v170.4: os presets do BLOQUEIO idem (1/5/10/15/30/∞)" "crates/craft-portal-chooser/src/main.rs" 'pub const DEGRAUS_BLOQUEIO: &[u32] = &[1, 5, 10, 15, 30, 0];'
+file_has "idle v170.4: os presets do SUSPENDER idem (10/20/30/60/∞ — a diretriz do dono)" "crates/craft-portal-chooser/src/main.rs" 'pub const DEGRAUS_SUSPENDER: &[u32] = &[10, 20, 30, 60, 0];'
 file_has "idle v169: o rótulo das horas humanas (60 = 1 hora, 120 = 2 horas)" "$AIROOTFS/usr/local/bin/craft-idle" '120) printf'
 file_has "idle v169: o ciclo dos presets do sono segue de pé (15 → 20 → 30 → 45 → 1h → Nunca)" "$AIROOTFS/usr/local/bin/craft-idle" '45) _novo=60 ;;'
 file_has "idle v169: o OFF_MIN é tempo PRÓPRIO de verdade (o colapso E43 morreu com o menu engessado)" "crates/elite-daemon/src/idle.rs" 'v169_o_off_min_e_tempo_proprio_de_verdade'
@@ -3598,10 +3618,10 @@ file_line_absent "remove v161: o xclip NÃO é mais ceifado (a ponte de clipboar
 file_has "add v156→v161: a Loja de Aplicativos é o gerenciador oficial (repo + AUR + Flatpak + AppImage numa interface só)" "elite/packages.add" 'cachyos-packageinstaller'
 file_line_exact "add v161: o octopi VOLTA ENXUTO (a GUI de curadoria ao lado da Loja — instalador é a Loja, transação é o polvo)" "$PKG" 'octopi'
 file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru substitui o yay — UM único ajudante AUR)" "$AIROOTFS/usr/local/bin/elite-dose" 'cachyos-packageinstaller paru cachyos-rate-mirrors flatpak octopi xclip swayosd'
-file_has "help F10: o craft-help fala das opções do sono sem rolagem" "crates/craft-tools/src/lib.rs" 'sem rolagem'
+file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.2→170.3: o pkgrel da dose acompanha a frente (170.2→170.3 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
+file_has "build v170.3→170.4: o pkgrel da dose acompanha a frente (170.3→170.4 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.4'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4434,7 +4454,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v170.3: o pkgrel 170.3 da dose (170.2→170.3 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.3'
+file_has "build v170.4: o pkgrel 170.4 da dose (170.3→170.4 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.4'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -4658,8 +4678,8 @@ file_has "chooser F34: o botão de gravação do portal segue vivo" "crates/craf
 SEL="$AIROOTFS/usr/local/bin/elite-select"
 file_exists "elite-select: o wrapper nasce no overlay do pacote" "$SEL"
 file_has "elite-select: o bin é bash da casa" "$SEL" '#!/usr/bin/env bash'
-file_has "elite-select: o wrapper é FINO — o seletor é o craft-portal-chooser --pauta (a porta direta sem o craft-pick)" "$SEL" '--pauta --prompt'
-file_has "elite-select v167: a instância única passa pelo craft-pick (o pidfile da casa — o toggle fecha a janela viva)" "$SEL" 'CRAFT_PICK_WIDTH="$LARGURA" craft-pick -T "$1"'
+file_has "elite-select v170.4: o wrapper é FINO — o seletor é o POPOVER lista da casa (a porta direta sem buscador nenhum)" "$SEL" '--popover lista --prompt'
+file_has "elite-select v170.4: a instância única mora NO popover (o pidfile elite/craft-popover.pid — o toggle fecha a folha viva)" "crates/craft-portal-chooser/src/main.rs" 'elite/craft-popover.pid'
 file_has "elite-select: a porta power lista os cinco verbos da casa" "$SEL" 'Bloquear tela\tlock'
 file_has "elite-select: o power executa o verbo NATIVO do daemon para o sono (a queda é o craft-suspend)" "$SEL" 'elite-daemon suspend'
 file_hasnt "elite-select v156: a porta clipboard MORREU com o cliphist (o W-v do rc.xml, o watcher do autostart e o verbo aposentaram JUNTO — fechamento da v156)" "$SEL" 'cliphist decode'
@@ -4667,7 +4687,7 @@ file_has "elite-select v156: a porta audio-out troca o padrão pelo pactl JSON (
 file_has "elite-select v156: a escolha veste o set-default-sink E os fluxos ativos migram (move-sink-input no mesmo gesto)" "$SEL" 'move-sink-input'
 file_has "elite-select v156: o polling do A2DP espera o fone Bluetooth negociar (6 tentativas × 500ms)" "$SEL" 'devices Connected'
 file_has "elite-select v156: o verbo vol veste o gesto E o craft-osd narra o nome curto junto ao percentual (a cura do dump v156)" "$SEL" 'craft-osd'
-file_has "elite-select: o cancelar é rc 0 SILENCIOSO (o dono que cancela não errou)" "$SEL" '--lines "$2"'
+file_has "elite-select v170.4: o cancelar é rc 0 SILENCIOSO (o dono que cancela não errou)" "$SEL" '"$(escolhe '
 file_has "elite-select: a porta de inspeção da porteira (a lista sem janela)" "$SEL" 'ELITE_SELECT_LIST'
 file_has "elite-select: o help é o verbo seguro (E90 — a descoberta não abre janela)" "$SEL" '-h|--help|uso'
 file_hasnt "elite-select: o wrapper NÃO reimplementa gerenciador (o mixers completo é o pwvucontrol oficial; o VOLUME segue pelo wpctl — nunca pelo pactl)" "$SEL" 'set-sink-volume'
@@ -5099,7 +5119,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v170.3: o carimbo do elite-system é 170.3 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.3'
+file_line_exact "build v170.4: o carimbo do elite-system é 170.4 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.4'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5292,7 +5312,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.2→170.3: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
+file_has "build v170.3→170.4: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.4'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5350,7 +5370,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.2→170.3: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.3'
+file_has "build v170.3→170.4: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.4'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO

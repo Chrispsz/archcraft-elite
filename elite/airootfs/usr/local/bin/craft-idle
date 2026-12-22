@@ -1,47 +1,52 @@
 #!/bin/sh
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · craft-idle (2.0 → 1.0-169) — O MENU DA ENERGIA DA CASA
+# Archcraft ELITE · craft-idle (2.0 → 1.0-170.4) — O MENU DA ENERGIA DA CASA
 # ═══════════════════════════════════════════════════════════════════════════
 # 2.0 — o motor é o elite-daemon (ext-idle-notify nativo: trava + tela +
 # sono no MESMO relógio de inatividade); ESTE bin é o ESCRITOR do conf e
 # o MENU do dono. Os minutos moram em ~/.config/elite/idle.conf e o
 # daemon os lê NA ARMAÇÃO de cada ciclo.
 #
-# v169 — O MENU REFEITO (a ordem do dono no dump_consolidado 1.0-168: o
-# cardápio de era estava "engessado" — o bloqueio FIXO em 5 min, um
-# ícone genérico repetido em TODAS as linhas, a navegação presa quando
-# o foco saía da busca e o painel que NÃO fechava ao clicar fora). A
-# cara nova:
-#   · TEMPOS INDEPENDENTES: Tela (OFF_MIN), Bloqueio (LOCK_MIN) e
-#     Suspensão (SUSPEND_MIN) são TRÊS degraus escolhidos na mão — cada
-#     um conta do MESMO zero da inatividade e a tela pode apagar ANTES
-#     do bloqueio (o daemon religa no primeiro input pelo protocolo);
-#   · O CARD DE DUAS PASSADAS: a primeira escolhe O QUE ajustar (com o
-#     estado corrente de cada degrau no próprio rótulo), a segunda
-#     escolhe QUANTO (✓ carimba a opção ativa);
-#   · ÍCONE PRÓPRIO POR LINHA (o TSV do pauta: vídeo, cadeado, lua,
-#     parede — nada do genérico repetido de era);
-#   · APLICAÇÃO NA HORA: `elite-daemon idle` reseta os timers do
-#     compositor NO MESMO gesto — sem reboot, sem relogin, sem esperar
-#     o próximo ciclo;
-#   · o CLI de sempre segue: N = sono em N minutos, cycle, status.
+# v169 — os TEMPOS INDEPENDENTES (Tela/Bloqueio/Suspensão são TRÊS
+# degraus escolhidos na mão, cada um conta do MESMO zero da inatividade
+# — a tela pode apagar ANTES do bloqueio; a aplicação é NA HORA pelo
+# `elite-daemon idle`).
+#
+# v170.4 — O POPOVER NATIVO VESTE O MENU (a ordem do dono: o buscador de
+# era — o craft-pick com barra de busca, contador e tutorial — MORRE nos
+# menus rápidos). O menu é AGORA o cartão único do `craft-portal-chooser
+# --popover energia` ancorado à top bar: Tela [1m 5m 10m 15m 30m ∞] ·
+# Bloqueio [1m 5m 10m 15m 30m ∞] · Suspender [10m 20m 30m 60m ∞], o
+# interruptor `Manter acordado` (que GUARDA os degraus da vez e os
+# RESTAURA ao desligar) e o rodapé Bloquear · Suspender · Sessão. ZERO
+# busca, ZERO contador, ZERO tutorial, ZERO scroll — TODAS as opções
+# fixas à vista; o clique fora fecha, o Esc fecha sem alterar nada, o
+# foco inicial cai no valor ativo e CADA gesto responde UMA linha de
+# protocolo que ESTE bin grava e aplica NA HORA (um gesto = uma mudança).
+# O toggle `manter` mora no conf (MANTER=1 + PREV_*): ligar SALVA os
+# três degraus e veste 0/0/0 (a máquina nunca age sozinha); desligar
+# RESTAURA os guardados. O CLI de sempre segue INTACTO: N = sono em N
+# minutos, tela N, bloqueio N, sono N, desativar, cycle, status.
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
 
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/elite"
 CONF="$CONF_DIR/idle.conf"
+# o seletor da casa (a folha rápida; o override da porteira desloca)
+POPOVER="${CRAFT_IDLE_POPOVER:-craft-portal-chooser}"
 
 uso() {
     printf '%s\n' \
         'uso: craft-idle [N | menu | cycle | status | tela N | bloqueio N | sono N | desativar]' \
         '' \
-        '  1.0-169 — O MENU DA ENERGIA: tempos INDEPENDENTES para desligar' \
-        '  a tela, bloquear e suspender (cada um conta do mesmo zero da' \
-        '  inatividade); a escolha vale NA HORA pelo elite-daemon idle.' \
+        '  1.0-170.4 — O MENU DA ENERGIA: o cartão nativo ancorado à top' \
+        '  bar (Tela/Bloqueio/Suspensão independentes + Manter acordado +' \
+        '  Bloquear·Suspender·Sessão — a escolha vale NA HORA pelo' \
+        '  elite-daemon idle; o `manter` guarda os degraus e os restaura' \
+        '  ao desligar).' \
         '' \
         '  N          minutos de inatividade até SUSPENDER (0 = nunca)' \
-        '  menu       o painel nativo (Tela/Bloqueio/Suspensão/Desativar' \
-        '             + Bloquear e Suspender agora)' \
+        '  menu       o cartão nativo (o popover da energia)' \
         '  tela N     minutos até a TELA APAGAR (0 = nunca)' \
         '  bloqueio N minutos até o BLOQUEIO de tela (0 = nunca sozinho)' \
         '  sono N     minutos até a SUSPENSÃO (0 = nunca)' \
@@ -53,24 +58,33 @@ uso() {
 case "${1:-menu}" in -h|--help|uso) uso ;; esac
 
 # ── os leitores (cada degrau tem o SEU papel — a fábrica da casa) ────────
-le_degrau() { # $1 = chave, $2 = fábrica
+le_chave() { # le_chave <chave> <fábrica> (a porta genérica do papel)
     [ -r "$CONF" ] || { printf '%s\n' "$2"; return 0; }
     _v="$(grep -m1 "^$1=" "$CONF" 2>/dev/null | cut -d= -f2)"
     case "${_v:-}" in ''|*[!0-9]*) printf '%s\n' "$2" ;; *) printf '%s\n' "$_v" ;; esac
 }
+le_degrau() { le_chave "$1" "$2"; }
 le_tela()     { le_degrau OFF_MIN 5; }
 le_bloqueio() { le_degrau LOCK_MIN 5; }
 le_sono()     { le_degrau SUSPEND_MIN 20; }
+# v170.4 — O ESTADO DO MANTER (MANTER=1 veste os degraus 0/0/0 e guarda
+# os anteriores em PREV_* — a memória da restauração é do PAPEL)
+le_manter() { le_chave MANTER 0; }
 
-# v169 — A ESCRITA DOS TRÊS DEGRAUS (atomic de sempre: o tmp + o mv; cada
-# chamada preserva o que não mexeu — as portas `tela N`/`bloqueio N`/`sono
-# N`/`desativar` e o menu escrevem pelo MESMO caminho)
-escreve() { # escreve <off> <lock> <susp>
+# v169 — A ESCRITA DO PAPEL (atomic de sempre: o tmp + o mv; cada
+# chamada preserva o que não mexeu — as portas `tela N`/`bloqueio N`/
+# `sono N`/`desativar` e o menu escrevem pelo MESMO caminho)
+# v170.4 — A ESCRITA INTEIRA: os três degraus + o estado do manter + a
+# memória de restauração (o daemon lê SÓ os três primeiros; as chaves
+# de estado são do menu — o papel cresce sem quebrar ninguém)
+escreve() { # escreve <off> <lock> <susp> [manter [poff plock psusp]]
     _off="$1"; _lock="$2"; _susp="$3"
+    _man="${4:-0}"
+    _poff="${5:-0}"; _plock="${6:-0}"; _psusp="${7:-0}"
     mkdir -p "$CONF_DIR" 2>/dev/null || true
     _tmp="$CONF.$$.tmp"
-    printf '# Archcraft ELITE · tempo de idle (escrito pelo craft-idle 1.0-169)\n# O daemon arma os TRES degraus com ESTES valores a cada ciclo.\n# Tela apaga aos OFF_MIN · bloqueio aos LOCK_MIN · suspensão aos SUSPEND_MIN (0 = nunca).\nOFF_MIN=%s\nLOCK_MIN=%s\nSUSPEND_MIN=%s\n' \
-        "$_off" "$_lock" "$_susp" >"$_tmp" 2>/dev/null \
+    printf '# Archcraft ELITE · tempo de idle (escrito pelo craft-idle 1.0-170.4)\n# O daemon arma os TRES degraus com ESTES valores a cada ciclo.\n# Tela apaga aos OFF_MIN · bloqueio aos LOCK_MIN · suspensão aos SUSPEND_MIN (0 = nunca).\n# MANTER=1 veste os degraus 0/0/0 e guarda os anteriores em PREV_* (o menu restaura ao desligar).\nOFF_MIN=%s\nLOCK_MIN=%s\nSUSPEND_MIN=%s\nMANTER=%s\nPREV_OFF_MIN=%s\nPREV_LOCK_MIN=%s\nPREV_SUSPEND_MIN=%s\n' \
+        "$_off" "$_lock" "$_susp" "$_man" "$_poff" "$_plock" "$_psusp" >"$_tmp" 2>/dev/null \
         && mv -f "$_tmp" "$CONF" 2>/dev/null \
         || { rm -f "$_tmp" 2>/dev/null; echo "craft-idle: não consegui escrever $CONF" >&2; exit 1; }
     # v169 — A APLICAÇÃO NA HORA (o pedido pelo bus: os timers renascem
@@ -81,6 +95,9 @@ escreve() { # escreve <off> <lock> <susp>
 }
 
 # v169 — AS PORTAS DIRETAS (o CLI fino de sempre, agora por degrau)
+# v170.4 — a escolha direta de UM degrau veste MANTER=0 (a mão do dono
+# num degrau contradiz o "nunca age sozinha" do manter — o estado fica
+# VERDADE no papel; a memória PREV_* fica de lado até o próximo toggle)
 grava_degrau() { # grava_degrau <chave> <valor>
     _g_off="$(le_tela)"; _g_lock="$(le_bloqueio)"; _g_susp="$(le_sono)"
     case "$1" in
@@ -88,7 +105,24 @@ grava_degrau() { # grava_degrau <chave> <valor>
         bloqueio) _g_lock="$2" ;;
         sono)     _g_susp="$2" ;;
     esac
-    escreve "$_g_off" "$_g_lock" "$_g_susp"
+    escreve "$_g_off" "$_g_lock" "$_g_susp" 0
+}
+
+# v170.4 — O TOGGLE DO MANTER ACORDADO (a diretriz: ligar GUARDA os
+# valores anteriores e desligar os RESTAURA — a memória é do papel)
+veste_manter() { # veste_manter <1|0>
+    case "$1" in
+        1)
+            _poff="$(le_tela)"; _plock="$(le_bloqueio)"; _psusp="$(le_sono)"
+            escreve 0 0 0 1 "$_poff" "$_plock" "$_psusp"
+            nota 'Manter acordado LIGADO — a máquina nunca age sozinha (os degraus de antes voltam ao desligar)'
+            ;;
+        0)
+            _roff="$(le_chave PREV_OFF_MIN 5)"; _rlock="$(le_chave PREV_LOCK_MIN 5)"; _rsusp="$(le_chave PREV_SUSPEND_MIN 20)"
+            escreve "$_roff" "$_rlock" "$_rsusp" 0
+            nota "Manter acordado DESLIGADO — os degraus de antes voltaram (tela $(rotulo_min "$_roff") · bloqueio $(rotulo_min "$_rlock") · sono $(rotulo_min "$_rsusp"))"
+            ;;
+    esac
 }
 
 nota() {
@@ -108,7 +142,8 @@ rotulo_min() {
 }
 
 # o rótulo do ESTADO no título (a diretriz §7 da casa: o dono VÊ os três
-# degraus ANTES de escolher — uma frase, zero mistério)
+# degraus ANTES de escolher — uma frase, zero mistério). v170.4 — o
+# estado do manter VESTE a frase (o dono vê por que a máquina dorme)
 rotulo_estado() {
     _t="$(le_tela)"; _b="$(le_bloqueio)"; _s="$(le_sono)"
     if [ "$_t" = "0" ] && [ "$_b" = "0" ] && [ "$_s" = "0" ]; then
@@ -117,16 +152,8 @@ rotulo_estado() {
         printf 'Energia — tela %s · bloqueio %s · suspensão %s' \
             "$(rotulo_min "$_t")" "$(rotulo_min "$_b")" "$(rotulo_min "$_s")"
     fi
-}
-
-# E150→1.0-105 — O PICK VESTE AS FLAGS REAIS do `craft-pick --help`
-# (a forma do foot NÃO aceita --title=VALOR colado: a casa é -T "...")
-_pick() {
-    if craft-pick --help 2>/dev/null | grep -qE -- '(^|[^[:alnum:]])-T[[:space:]]'; then
-        craft-pick -T "$1" 2>/dev/null
-    else
-        craft-pick 2>/dev/null
-    fi
+    [ "$(le_manter)" = "1" ] && printf ' — manter acordado'
+    return 0
 }
 
 # ── status: o papel vivo ─────────────────────────────────────────────────
@@ -135,7 +162,15 @@ if [ "${1:-}" = "status" ]; then
     printf 'tela:      %s de inatividade → apaga (o input religa na hora)\n' "$(rotulo_min "$_t")"
     printf 'bloqueio:  %s de inatividade → trava (W-l manda na mão)\n' "$(rotulo_min "$_b")"
     printf 'sono:      %s de inatividade → suspende (o mesmo zero da trava)\n' "$(rotulo_min "$_s")"
-    printf 'conf: %s (o daemon relê na próxima armação — o menu já pede o reset na hora)\n' "$CONF"
+    if [ "$(le_manter)" = "1" ]; then
+        printf 'manter:    ✓ acordado (os degraus dormem — ao desligar volta tela %s · bloqueio %s · sono %s)\n' \
+            "$(rotulo_min "$(le_chave PREV_OFF_MIN 5)")" \
+            "$(rotulo_min "$(le_chave PREV_LOCK_MIN 5)")" \
+            "$(rotulo_min "$(le_chave PREV_SUSPEND_MIN 20)")"
+    else
+        printf 'manter:    desligado (o toggle do cartão guarda e restaura os degraus da vez)\n'
+    fi
+    printf 'conf: %s (o daemon relê na próxima armação — o cartão já pede o reset na hora)\n' "$CONF"
     exit 0
 fi
 
@@ -194,71 +229,58 @@ if [ "${1:-}" = "cycle" ]; then
     exit 0
 fi
 
-# ── menu: O PAINEL DO DONO (v169 — duas passadas, tempos independentes ───
-#      e o estado ativo CARIMBADO em cada degrau)
+# ── menu: O CARTÃO NATIVO DO DONO (v170.4 — o popover energia da casa ────
+#      ancorado à top bar; CADA gesto é UMA mudança gravada na hora)
 if [ "${1:-}" = "menu" ]; then
-    # sem o seletor nativo: o cycle de sempre (a função nunca morre)
-    if ! command -v craft-pick >/dev/null 2>&1; then
+    # sem o seletor da casa no chão: o cycle de sempre (a função nunca
+    # morre — o CLI honesto de sempre veste)
+    if ! command -v "$POPOVER" >/dev/null 2>&1; then
         exec "$0" cycle
     fi
     _titulo="$(rotulo_estado)"
-    # A PRIMEIRA PASSADA — o card de O QUE ajustar (o TSV do pauta:
-    # rótulo<TAB>valor<TAB>ícone — cada linha com o SEU glifo, o estado
-    # corrente NO rótulo e o valor é o que a stdout devolve)
-    _escolha="$(printf '%s\t%s\t%s\n' \
-        "Tela — desliga em $(rotulo_min "$(le_tela)")"     tela      video-display \
-        "Bloqueio — trava aos $(rotulo_min "$(le_bloqueio)")" bloqueio system-lock-screen \
-        "Suspensão — dorme aos $(rotulo_min "$(le_sono)")" sono      system-suspend \
-        'Desativar tudo — nunca agir sozinho'              desativar process-stop \
-        'Bloquear tela agora'                               travar    system-lock-screen \
-        'Suspender agora'                                   dormir    system-shutdown \
-        | _pick "$_titulo")"
-    [ -n "$_escolha" ] || exit 0
-    case "$_escolha" in
-        travar)
-            command -v craft-lock >/dev/null 2>&1 && craft-lock >/dev/null 2>&1 &
-            exit 0 ;;
-        dormir)
-            # 1.0-108 — O SONO PELA PORTA DO LOCK MAPEADO (o craft-suspend
-            # espera a SUPERFÍCIE pintar antes do systemctl)
-            if command -v craft-suspend >/dev/null 2>&1; then
-                craft-suspend >/dev/null 2>&1 &
-            elif command -v systemctl >/dev/null 2>&1; then
-                systemctl suspend >/dev/null 2>&1 &
+    _rc=0
+    _resp="$(printf 'tela %s\nbloqueio %s\nsuspender %s\nmanter %s\n' \
+        "$(le_tela)" "$(le_bloqueio)" "$(le_sono)" \
+        "$( [ "$(le_manter)" = "1" ] && printf on || printf off )" \
+        | "$POPOVER" --popover energia --prompt "$_titulo")" || _rc=$?
+    # rc 2 = o binário da dose velha não fala popover: o cycle veste
+    [ "$_rc" = 2 ] && exec "$0" cycle
+    # rc 1 = o cancelar honesto (Esc/clique fora — NADA muda)
+    [ "$_rc" = 0 ] || exit 0
+    case "$_resp" in
+        'tela '*|'bloqueio '*|'suspender '*)
+            _tipo="${_resp%% *}"; _n="${_resp#* }"
+            case "$_n" in ''|*[!0-9]*) exit 0 ;; esac
+            [ "$_tipo" = "suspender" ] && _tipo=sono
+            grava_degrau "$_tipo" "$_n"
+            if [ "$_n" = "0" ]; then
+                nota "O degrau $_tipo ficou NUNCA — a máquina não age sozinha por aqui"
+            else
+                nota "$_tipo em $(rotulo_min "$_n") de inatividade — vale na hora"
             fi
             exit 0 ;;
-        desativar)
-            escreve 0 0 0
-            nota 'Tudo DESLIGADO — a tela, o bloqueio e o sono nunca agem sozinhos'
+        'manter on')  veste_manter 1; exit 0 ;;
+        'manter off') veste_manter 0; exit 0 ;;
+        'acao bloquear')
+            command -v craft-lock >/dev/null 2>&1 && craft-lock >/dev/null 2>&1 &
             exit 0 ;;
-    esac
-
-    # A SEGUNDA PASSADA — o card de QUANTO (a ✓ carimba a opção ativa;
-    # os presets de cada degrau são os TEMPOS BEM PENSADOS da casa)
-    _atual=0
-    _icone=system-suspend
-    case "$_escolha" in
-        tela)     _atual="$(le_tela)";     _icone=video-display;      _tempos='1 2 5 10 15 30 0' ;;
-        bloqueio) _atual="$(le_bloqueio)"; _icone=system-lock-screen; _tempos='1 5 10 15 30 60 0' ;;
-        sono)     _atual="$(le_sono)";     _icone=system-suspend;     _tempos='15 20 30 45 60 120 0' ;;
+        'acao suspender')
+            # o verbo NATIVO do daemon (lock desacoplado, superfície
+            # mapeada e login1 — E188); sem bus vivo é a queda honesta
+            # do craft-suspend (o MESMO caminho vestido de CLI)
+            if ! elite-daemon suspend >/dev/null 2>&1; then
+                if command -v craft-suspend >/dev/null 2>&1; then
+                    craft-suspend >/dev/null 2>&1 &
+                elif command -v systemctl >/dev/null 2>&1; then
+                    systemctl suspend >/dev/null 2>&1 &
+                fi
+            fi
+            exit 0 ;;
+        'acao sessao')
+            command -v craft-logout >/dev/null 2>&1 && exec craft-logout
+            exit 0 ;;
         *) exit 0 ;;
     esac
-    _linhas=''
-    for _t in $_tempos; do
-        if [ "$_t" = "$_atual" ]; then _marca='✓ '; else _marca=''; fi
-        if [ "$_t" = "0" ]; then _rot='Nunca'; else _rot="$(rotulo_min "$_t")"; fi
-        _linhas="$(printf '%s\n%s\t%s\t%s' "$_linhas" "${_marca}${_rot}" "$_t" "$_icone")"
-    done
-    _tempo="$(
-        printf '%s' "$_linhas" | sed -n '2,$p' | _pick "$_titulo — $_escolha")"
-    case "${_tempo:-}" in ''|*[!0-9]*) exit 0 ;; esac
-    grava_degrau "$_escolha" "$_tempo"
-    if [ "$_tempo" = "0" ]; then
-        nota "O degrau $_escolha ficou NUNCA — a máquina não age sozinha por aqui"
-    else
-        nota "$_escolha em $(rotulo_min "$_tempo") de inatividade — vale na hora"
-    fi
-    exit 0
 fi
 
 # o sem-argumento de era cai no menu (a porta do cardápio da casa)

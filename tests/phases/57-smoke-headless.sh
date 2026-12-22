@@ -331,7 +331,12 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
     # PAR ("craft-pick -T" no direto, "craft-game menu"/"craft-idle menu"
     # nos painéis cujo FILHO é o pick; um 3º argumento nunca é presumido:
     # o set -u da fase mata a presumida — a sonda é SEMPRE o par certo)
+    # v170.4 — O FILHO DO IDLE É A FOLHA (o craft-idle menu veste o
+    # craft-portal-chooser --popover energia — a folha rápida da casa;
+    # o craft-pick de era morreu nos menus rápidos e a colheita segue o
+    # filho NOVO junto com o pick do craft-game)
     local _sonda="$1 ${2:-}"
+    local _folha="craft-portal-chooser --popover"
     while [ "$_i" -lt 40 ]; do
         if pgrep -f "$_sonda" >/dev/null 2>&1; then _vivo=1; break; fi
         kill -0 "$_pid" 2>/dev/null || break
@@ -340,10 +345,11 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
     done
     if [ "$_vivo" = 1 ]; then
         # o fechamento: o TERM colhe o menu INTEIRO (o wrapper repassa ao
-        # seletor — sem corpo pendurado; o filho pick do craft-game/idle
-        # cai junto)
+        # seletor — sem corpo pendurado; o filho pick do craft-game e a
+        # folha do craft-idle caem junto)
         pkill -TERM -f "$_sonda" 2>/dev/null || true
         pkill -TERM -f "craft-pick -T" 2>/dev/null || true
+        pkill -TERM -f "$_folha" 2>/dev/null || true
         # E-auditoria 2026-12-14 (cura do vigia #49137211150): a janela de
         # colheita era 20×0.1s = 2s e o vigia NO-GO no MESMO tree que a
         # Suíte verde 16:01Z (#49131375844) e a bancada GO — o réu é o
@@ -371,18 +377,19 @@ abre_e_fecha() { # abre_e_fecha <desc> <cmd...>
         # o dente.
         _i=0; _visto=0
         while [ "$_i" -lt 150 ]; do
-            if pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; then
+            if pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1 || pgrep -f "$_folha" >/dev/null 2>&1; then
                 _visto=$_i
                 pkill -TERM -f "$_sonda" 2>/dev/null || true
                 pkill -TERM -f "craft-pick -T" 2>/dev/null || true
+                pkill -TERM -f "$_folha" 2>/dev/null || true
             elif [ $((_i - _visto)) -ge 30 ]; then
                 break
             fi
             sleep 0.1
             _i=$((_i + 1))
         done
-        if pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1; then
-            t_fail "$desc: o fechamento colhe o menu" "craft-pick sobreviveu ao TERM (o zumbi de era)"
+        if pgrep -f "$_sonda" >/dev/null 2>&1 || pgrep -f "craft-pick -T" >/dev/null 2>&1 || pgrep -f "$_folha" >/dev/null 2>&1; then
+            t_fail "$desc: o fechamento colhe o menu" "craft-pick/folha sobreviveu ao TERM (o zumbi de era)"
         else
             t_ok "$desc: abriu e fechou no headless (sem zumbi no /proc)"
         fi

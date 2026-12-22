@@ -16,6 +16,35 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v170.4 — os popovers nativos dos 4 menus rápidos, os dois arremates e o teclado que solta o palco
+
+**Commit:** a dose única da v170.4 (o modo `--popover lista|energia` no
+craft-portal-chooser + os 4 menus rápidos vestindo a folha + o Manter
+acordado com memória no papel + a barra sem teclado quando ociosa + o
+guard `if-fi` no RUN do uaccess + a colheita do logout no UID da sessão +
+o tutorial morto dos buscadores + o carimbo 170.3→170.4).
+
+**Juiz:** as mãos do dono no rig (a folha é GTK4 + layer-shell — o
+sandbox não a desenha) + `udevadm verify` nas regras (a validação
+equivalente foi o parser de aspas/escape) + o `dump-*` quando a bancada
+pedir.
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **A folha ancorada à top bar** | W-p / XF86PowerOff / craft-idle menu / elite-select audio-out: o card nasce rente ABAIXO da barra, CENTRADO no eixo horizontal, sem cobrir a faixa; em nenhum cenário o card nasce no centro da tela |
+| 2 | **Zero busca/contador/tutorial** | os 4 menus: NENHUM campo de filtro, NENHUM contador `0/N`, NENHUM texto de tutorial, NENHUM scroll — TODAS as opções fixas visíveis de uma vez |
+| 3 | **Clique fora fecha no instante** | folha aberta + clique em qualquer janela/papel de parede: a folha desce NO MESMO instante (o pano da camada Top apanha) e o clique NÃO abre janela alheia por cima |
+| 4 | **O toggle do mesmo gesto** | o mesmo atalho acionado com a folha aberta FECHA (exit 0 sem nova janela — o pidfile `craft-popover.pid`); atalho DIFERENTE substitui na hora |
+| 5 | **Esc não altera nada** | cartão de energia aberto: `Esc` fecha e o `idle.conf` fica byte-a-byte igual; clique fora idem |
+| 6 | **Foco no ativo + keynav da lei** | audio-out: o foco inicial veste a linha do sink padrão (acento); cartão de energia: `↑/↓/Tab` troca linha, `←/→` muda valor, Enter escolhe o focado, e o foco inicial cai no valor ativo da Tela |
+| 7 | **Manter acordado com memória** | degraus 10/5/30 → ligar o manter: `idle.conf` veste `MANTER=1` + `PREV_*=10/5/30` + degraus `0/0/0`; desligar: os três voltam EXATAMENTE; `craft-idle status` narra com a cerceta `✓` |
+| 8 | **Um gesto = uma mudança na hora** | cada clique no cartão grava o degrau e o `elite-daemon idle` reseta os timers NO MESMO instante (sem relogin, sem esperar ciclo) |
+| 9 | **O teclado solta o palco** | folha aberta → clicar numa janela de fundo: o teclado dela FUNCIONA no primeiro instante; a barra clicada nunca rouba o Backspace (faixa ociosa = `KeyboardMode::None` — conferir no `WAYLAND_DEBUG`/comportamento) |
+| 10 | **O guard if-fi do uaccess** | plugadas repetidas de joystick SEM irmão hidraw: o journal do udevd NÃO registra falha do `RUN{program}` (nenhum exit 1 espúrio do `/bin/sh -c`) |
+| 11 | **A colheita do logout no UID** | rig multiusuário (o vizinho com firefox vivo): o Encerrar Sessão da casa NÃO espera os 4s de teto pelo processo alheio e NÃO o mata — a colheita é só do UID da sessão |
+| 12 | **A pele da diretriz** | a folha veste #181825 translúcido, borda #262637 1px, raio 20px, acento #a855f7 no ativo, perigo #f38ba8 no Desligar/Reiniciar, fonte Iosevka e ícones SOMENTE `-symbolic` monocromáticos (zero emoji colorido) |
+| 13 | **Os buscadores sem tutorial** | craft-apps/rollback/loja: o campo de filtro NÃO ensina "Enter escolhe, Esc cancela" — a dica é só "Digite para filtrar" |
+
 ### v170.3 — o BT/uaccess sem glob morto, o destino vivo do áudio, o skel sem lixo e o teto do coredump
 
 **Commit:** a dose única da v170.3 (a cerca `0005:057e/2dc8` espelhada +

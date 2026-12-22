@@ -55,23 +55,43 @@ use std::path::{Path, PathBuf};
 
 /// A identidade do papel (o --help e o craft-help leem DAQUI — uma
 /// verdade só, a gramática da suíte 35-ajuda).
-pub const USO: &str = "uso: craft-portal-chooser [--pauta [opções] | --record screen|window|stop | --help | --version]\n\
+pub const USO: &str = "uso: craft-portal-chooser [--pauta [opções] | --popover lista|energia [opções] | --record screen|window|stop | --help | --version]\n\
      \x20 — o SELETOR UNIVERSAL da casa: o pedido NATIVO do portal de\n\
-     \x20 tela (F33) e o modo --pauta (F34) na MESMA janela Elite.\n\
+     \x20 tela (F33), o modo --pauta (F34) e o POPOVER NATIVO (v170.4)\n\
+     \x20 na MESMA família Elite.\n\
      \x20 (sem argumentos) = o pedido do PORTAL: linhas Monitor:/Window:\n\
      \x20 na stdin, a linha ESCOLHIDA na stdout + exit 0; Esc/clique fora
 \
      \x20 = stdout vazia + exit code 1 (o contrato do portal).\n\
-     \x20 --pauta  = o seletor universal (o modo pauta dos chamadores da\n\x20 casa — o elite-select power/clipboard/audio-out o veste): a\n\
-     \x20 stdin é a lista — uma linha por item, ou o TSV\n\
-     \x20 rótulo<TAB>valor<TAB>ícone<TAB>subtítulo; Enter imprime o VALOR\n\
-     \x20 (ou o rótulo sem valor) e sai 0; Esc = stdout vazia + exit code 1.\n\
+     \x20 --pauta  = o seletor universal (o modo pauta dos chamadores da\n\x20 casa — o craft-apps/histórico o veste): a stdin é a lista — uma\n\
+     \x20 linha por item, ou o TSV rótulo<TAB>valor<TAB>ícone<TAB>subtítulo;\n\
+     \x20 Enter imprime o VALOR (ou o rótulo sem valor) e sai 0; Esc =\n\
+     \x20 stdout vazia + exit code 1.\n\
      \x20   --prompt <texto>        o título da janela (e o rótulo acima da busca)\n\
      \x20   --placeholder <texto>    a dica do campo de filtro\n\
      \x20   --lines <n>              linhas visíveis, 1..=40 (padrão 12)\n\
      \x20   --width <px>             largura do card, 240..=1920 (padrão 560)\n\
      \x20   --index                  devolve o ÍNDICE da linha em vez do valor\n\
      \x20   flag errada = exit 2 (antes de qualquer janela); stdin vazia = exit 1.\n\
+     \x20 --popover lista|energia = a FOLHA RÁPIDA NATIVA (v170.4) ancorada\n\
+     \x20 à top bar — os QUATRO menus rápidos da casa (craft-idle, elite-\n\
+     \x20 select power/audio-out, craft-display-switch): ZERO busca, ZERO\n\
+     \x20 contador, ZERO tutorial, TODAS as opções fixas à vista; clique\n\
+     \x20 fora fecha (o pano transparente), Esc fecha sem mudar nada, o\n\
+     \x20 foco inicial cai no item ATIVO e a instância é ÚNICA (o pidfile\n\
+     \x20 elite/craft-popover.pid: mesmo título = toggle que fecha limpo).\n\
+     \x20   lista    a stdin é o TSV rótulo<TAB>valor<TAB>ícone<TAB>subtítulo;\n\
+     \x20            o clique/Enter imprime o VALOR e sai 0\n\
+     \x20   energia  a stdin é o estado `tela N` / `bloqueio N` /\n\
+     \x20            `suspender N` / `manter on|off`; CADA gesto responde\n\
+     \x20            UMA linha de protocolo (`tela 10`, `bloqueio 0`,\n\
+     \x20            `suspender 30`, `manter on|off`, `acao bloquear|\n\
+     \x20            suspender|sessao`) e o processo MORRE nele (um gesto\n\
+     \x20            = uma mudança gravada NA HORA pelo chamador)\n\
+     \x20   --prompt <texto>        o título do card\n\
+     \x20   --ativo <valor>         a linha/segmento ATIVO (o foco inicial cai nele)\n\
+     \x20   --width <px>            largura do card, 240..=960 (lista 380 · energia 320)\n\
+     \x20   Esc/clique fora = stdout vazia + exit 1; flag errada = exit 2.\n\
      \x20 --record screen = grava a TELA inteira (gpu-screen-recorder -w\n\
      \x20 screen -f 60 -a default) em ~/Vídeos/gravacao-<data>.mp4.\n\
      \x20 --record window = grava a JANELA FOCADA no instante do clique\n\
@@ -417,6 +437,303 @@ pub fn escolha_pauta(itens: &[ItemPauta], idx: usize, index: bool) -> Option<Str
 /// como sempre.
 pub fn altura_pauta(linhas: u32) -> i32 {
     (72 + linhas as i32 * 48).clamp(240, 560)
+}
+
+// ═════════════════════════════════════════════════════════════════════════
+// O POPOVER NATIVO (v170.4) — A FOLHA RÁPIDA DA CASA ANCORADA À TOP BAR
+// ═════════════════════════════════════════════════════════════════════════
+// Os QUATRO menus rápidos (Energia/Suspensão do craft-idle, Sessão/Power
+// do elite-select power, Projeção do craft-display-switch e Saída de
+// Áudio do elite-select audio-out) deixam o BUSCADOR de era (o
+// craft-pick/--pauta: barra de busca, contador 0/N, texto tutorial e o
+// scroll que escondia opções fixas) e vestem a FOLHA de camada ancorada
+// à top bar: zero busca, zero contador, zero tutorial, TODAS as opções
+// fixas à vista; clique fora fecha no instante (o pano transparente),
+// Esc fecha sem alterar nada, o foco inicial cai no item ATIVO e o
+// teclado anda sem sequestrar a sessão (OnDemand no card aberto, None
+// no fecho — o alerta do Prompt 1/5 sobre o OnDemand preso morre aqui).
+//
+// O CONTRATO com os chamadores de shell: a stdin veste o CONTEÚDO (a
+// LISTA é o TSV de sempre do pauta rótulo\tvalor\tícone\tsubtítulo; a
+// ENERGIA é a gramática `tela N` / `bloqueio N` / `suspender N` /
+// `manter on|off`) e a STDOUT é a RESPOSTA: na lista o VALOR escolhido
+// (exit 0); no cartão de energia UMA linha de protocolo por gesto —
+// `tela 10` · `bloqueio 0` · `suspender 30` · `manter on|off` ·
+// `acao bloquear|suspender|sessao` — e o processo MORRE no primeiro
+// gesto (um gesto = uma mudança = um exit; o chamador de shell grava
+// e aplica NA HORA). Esc/clique fora = stdout vazia + exit 1 (o
+// cancelar de sempre); flag errada = exit 2 ANTES de qualquer janela.
+
+/// A FORMA do popover: a LISTA fixa (o item escolhido volta na stdout —
+/// o mesmo TSV do pauta SEM filtro nenhum) ou o CARTÃO DE ENERGIA (o
+/// protocolo de linhas: cada gesto é UMA linha de resposta).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FormatoPopover {
+    Lista,
+    Energia,
+}
+
+/// AS OPÇÕES do `--popover` (tudo julgado ANTES de qualquer GTK — a
+/// lei E90/E108 da casa): o formato, o título, o item ativo e a
+/// largura do card.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OptsPopover {
+    pub formato: FormatoPopover,
+    /// o título da janela (o rótulo acima do conteúdo); None = o da casa.
+    pub prompt: Option<String>,
+    /// o VALOR da linha ativa (a cerceta do acento e o foco inicial —
+    /// None = nenhuma ativa, o foco cai na primeira).
+    pub ativo: Option<String>,
+    /// a largura do card em px (240..=960; padrão 380 na lista e 320 no
+    /// cartão de energia — o cartão ÚNICO da diretriz).
+    pub largura: i32,
+}
+
+impl Default for OptsPopover {
+    fn default() -> Self {
+        Self {
+            formato: FormatoPopover::Lista,
+            prompt: None,
+            ativo: None,
+            largura: 380,
+        }
+    }
+}
+
+/// O PARSER das flags do `--popover` (puro — roda ANTES de qualquer GTK;
+/// o Err é a voz do exit 2): o PRIMEIRO token é o formato `lista` (o
+/// padrão) ou `energia`; seguem `--prompt <texto>`, `--ativo <valor>` e
+/// `--width <px>` (240..=960) nas formas com espaço OU com `=`. Flag
+/// sem valor é Err; token com `-` desconhecido é Err; token solto sem
+/// ser o formato é Err (o conteúdo vem da stdin, NUNCA da argv).
+pub fn parse_popover_args(args: &[String]) -> Result<OptsPopover, String> {
+    let mut opts = OptsPopover::default();
+    // o formato é o primeiro token NÃO-flag (a presença dele decide a
+    // lista de flags válidas seguintes — o resto é flag)
+    let mut i = 0;
+    if let Some(primeira) = args.first() {
+        if !primeira.starts_with('-') {
+            opts.formato = match primeira.as_str() {
+                "lista" => FormatoPopover::Lista,
+                "energia" => {
+                    opts.largura = 320;
+                    FormatoPopover::Energia
+                }
+                outro => {
+                    return Err(format!("formato desconhecido: {outro} (lista | energia)"))
+                }
+            };
+            i = 1;
+        }
+    }
+    let args = &args[i..];
+    let mut i = 0;
+    while let Some(a) = args.get(i) {
+        let (flag, colado) = match a.split_once('=') {
+            Some((f, v)) => (f.to_string(), Some(v.to_string())),
+            None => (a.clone(), None),
+        };
+        let solto = args.get(i + 1).filter(|v| !v.starts_with('-')).cloned();
+        let valor = |flag: &str| -> Result<String, String> {
+            colado
+                .clone()
+                .or_else(|| solto.clone())
+                .ok_or_else(|| format!("{flag} exige um valor"))
+        };
+        let mut come = 1;
+        match flag.as_str() {
+            "--prompt" => {
+                let v = valor("--prompt")?;
+                come += usize::from(colado.is_none());
+                opts.prompt = Some(v);
+            }
+            "--ativo" => {
+                let v = valor("--ativo")?;
+                come += usize::from(colado.is_none());
+                opts.ativo = Some(v);
+            }
+            "--width" => {
+                let v = valor("--width")?;
+                come += usize::from(colado.is_none());
+                let px = v.trim().parse::<i32>().ok()
+                    .filter(|w| (240..=960).contains(w))
+                    .ok_or_else(|| format!("--width <px>: 240..=960 (recebi \"{v}\")"))?;
+                opts.largura = px;
+            }
+            _ => return Err(format!("opção desconhecida: {a}")),
+        }
+        i += come;
+    }
+    Ok(opts)
+}
+
+/// O ESTADO do cartão de energia (o que o chamador escreve na stdin:
+/// `tela N`, `bloqueio N`, `suspender N`, `manter on|off` — a linha
+/// desconhecida é ruído ignorado com dignidade; a ausente veste a
+/// FÁBRICA da casa 5/5/20).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EstadoEnergia {
+    pub tela: u32,
+    pub bloqueio: u32,
+    pub suspender: u32,
+    pub manter: bool,
+}
+
+impl Default for EstadoEnergia {
+    fn default() -> Self {
+        Self {
+            tela: 5,
+            bloqueio: 5,
+            suspender: 20,
+            manter: false,
+        }
+    }
+}
+
+/// O PARSER da stdin do cartão de energia (puro, tolerante a lixo — a
+/// lição do craft-idle: o papel de terceiro nunca derruba o dono).
+pub fn parse_energia(papel: &str) -> EstadoEnergia {
+    let mut e = EstadoEnergia::default();
+    for linha in papel.lines() {
+        let campos: Vec<&str> = linha.trim().split_whitespace().collect();
+        match campos.as_slice() {
+            ["tela", n] | ["Tela", n] => {
+                if let Ok(v) = n.parse::<u32>() {
+                    e.tela = v;
+                }
+            }
+            ["bloqueio", n] | ["Bloqueio", n] => {
+                if let Ok(v) = n.parse::<u32>() {
+                    e.bloqueio = v;
+                }
+            }
+            ["suspender", n] | ["Suspender", n] | ["sono", n] => {
+                if let Ok(v) = n.parse::<u32>() {
+                    e.suspender = v;
+                }
+            }
+            ["manter", "on" | "1" | "sim"] => e.manter = true,
+            ["manter", "off" | "0" | "não" | "nao"] => e.manter = false,
+            _ => {}
+        }
+    }
+    e
+}
+
+/// OS PRESETS DO CARTÃO (a diretriz do dono: Tela e Bloqueio
+/// [1m 5m 10m 15m 30m ∞], Suspender [10m 20m 30m 60m ∞] — o ∞ é o
+/// `0` do idle.conf, o degrau que nunca age sozinho).
+pub const DEGRAUS_TELA: &[u32] = &[1, 5, 10, 15, 30, 0];
+pub const DEGRAUS_BLOQUEIO: &[u32] = &[1, 5, 10, 15, 30, 0];
+pub const DEGRAUS_SUSPENDER: &[u32] = &[10, 20, 30, 60, 0];
+
+/// O RÓTULO do degrau (o 0 é o ∞; o múltiplo de 60 veste horas — o
+/// cartão nunca imprime "60 min" onde o dono lê "1h").
+pub fn rotulo_minutos(v: u32) -> String {
+    match v {
+        0 => "∞".into(),
+        n if n % 60 == 0 => format!("{}h", n / 60),
+        n => format!("{n}m"),
+    }
+}
+
+/// A LINHA DO PROTOCOLO de um degrau (`tela 10` · `bloqueio 0` ·
+/// `suspender 30` — o valor CRU, a shell que o interpreta).
+pub fn linha_energia(tipo: &str, valor: u32) -> String {
+    format!("{tipo} {valor}")
+}
+
+/// O PIDFILE do popover (a morada do craft-pick.pid de sempre: o tmpfs
+/// PRIVADO do dono; o override da porteira desloca, o /tmp é a queda
+/// legítima da CI).
+pub fn pidfile_popover() -> PathBuf {
+    if let Ok(p) = std::env::var("CRAFT_POPOVER_PIDFILE") {
+        if !p.is_empty() {
+            return PathBuf::from(p);
+        }
+    }
+    let runtime = std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| "/tmp".into());
+    PathBuf::from(runtime).join("elite/craft-popover.pid")
+}
+
+/// a raiz do /proc para a sonda (o override da porteira desloca).
+fn raiz_proc() -> PathBuf {
+    PathBuf::from(std::env::var("CRAFT_POPOVER_RUNTIME").unwrap_or_else(|_| "/proc".into()))
+}
+
+/// O popover VIVO do /proc: o argv decide (o comm truncado do kernel
+/// mente 15 chars — quem vive é quem carrega o nome no argv[0], a
+/// mesma escola do craft-pick: pid reciclado não ressuscita papel).
+pub fn popover_vivo(pid: u32) -> bool {
+    if !(100..=4_194_303).contains(&pid) {
+        return false;
+    }
+    let dir = raiz_proc().join(pid.to_string());
+    if !dir.is_dir() {
+        return false;
+    }
+    if let Ok(cmdline) = std::fs::read_to_string(dir.join("cmdline")) {
+        let argv0 = cmdline.split('\0').next().unwrap_or("");
+        let nome = argv0.rsplit('/').next().unwrap_or("");
+        if nome == "craft-portal-chooser" {
+            return true;
+        }
+    }
+    // a sonda melhor-esforço do comm (o argv nulo do kernel de era)
+    if let Ok(comm) = std::fs::read_to_string(dir.join("comm")) {
+        return comm.trim() == "craft-portal-chooser" || comm.trim() == "craft-portal-ch";
+    }
+    false
+}
+
+/// A INSTÂNCIA ÚNICA do popover (a diretriz da casa, palavra por
+/// palavra — a gramática do craft-pick): lê o pidfile; existe vivo
+/// MESMO título = o TOGGLE (o velho morre com TERM, o chamador sai 0
+/// SEM abrir janela); OUTRO título = o velho cai e o novo veste. O
+/// retorno true é o "saia agora".
+pub fn alterna_instancia_popover(titulo: &str) -> bool {
+    let papel = std::fs::read_to_string(pidfile_popover()).unwrap_or_default();
+    let mut linhas = papel.lines();
+    let pid_velho: Option<u32> = linhas.next().and_then(|p| p.trim().parse().ok());
+    let titulo_velho = linhas.next().unwrap_or("").to_string();
+    if let Some(pid) = pid_velho {
+        if popover_vivo(pid) {
+            let _ = std::process::Command::new("kill")
+                .arg("-TERM")
+                .arg(pid.to_string())
+                .status();
+            if titulo_velho == titulo {
+                // o MESMO menu na tela: o toggle — fecha o velho LIMPO
+                let _ = std::fs::remove_file(pidfile_popover());
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// GRAVA o próprio papel no pidfile (pid + título — o toggle do
+/// próximo gesto lê AQUI).
+pub fn guarda_instancia_popover(titulo: &str) {
+    let papel = pidfile_popover();
+    if let Some(dir) = papel.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(&papel, format!("{}\n{}\n", std::process::id(), titulo));
+}
+
+/// COLHE o pidfile (a SAÍDA ÚNICA: nenhum popover invisível capturando
+/// ponteiro — só o DONO apaga, o substituto já nasceu com o próprio
+/// papel).
+pub fn colhe_pidfile_popover() {
+    let papel = pidfile_popover();
+    if let Ok(conteudo) = std::fs::read_to_string(&papel) {
+        if conteudo.lines().next().unwrap_or("").trim()
+            == std::process::id().to_string()
+        {
+            let _ = std::fs::remove_file(&papel);
+        }
+    }
 }
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -878,6 +1195,64 @@ fn main() {
                 std::process::exit(1);
             }
             ui::abre(ui::Modo::Pauta(itens, opts));
+        }
+        // ── o POPOVER NATIVO (v170.4): a folha rápida ancorada à top bar —
+        //    as flags são julgadas ANTES de qualquer GTK (exit 2), a
+        //    instância é ÚNICA (o pidfile: mesmo título = toggle que sai 0
+        //    sem janela) e a resposta é UMA linha na stdout (0) ou o
+        //    cancelar de sempre (1)
+        Some("--popover") => {
+            let opts = match parse_popover_args(&args[1..]) {
+                Ok(o) => o,
+                Err(e) => {
+                    eprintln!("craft-portal-chooser: ✖ {e}");
+                    eprintln!("{USO}");
+                    std::process::exit(2);
+                }
+            };
+            // o prazo é o mesmo do portal (2s): a stdin que não fecha
+            // entrega o que chegou
+            let papel = le_stdin_com_prazo(std::time::Duration::from_secs(2)).unwrap_or_default();
+            let titulo = opts
+                .prompt
+                .clone()
+                .filter(|p| !p.is_empty())
+                .unwrap_or_else(|| "Elite".into());
+            // a INSTÂNCIA ÚNICA (a gramática do pick): o MESMO título vivo
+            // é o TOGGLE — o velho morre e ESTE processo sai 0 calado
+            if alterna_instancia_popover(&titulo) {
+                std::process::exit(0);
+            }
+            let spec = match opts.formato {
+                FormatoPopover::Lista => {
+                    let itens = parse_pauta(&papel);
+                    if itens.is_empty() {
+                        eprintln!("craft-portal-chooser: a stdin não entregou item nenhum");
+                        std::process::exit(1);
+                    }
+                    ui::PopoverSpec::Lista {
+                        itens,
+                        prompt: opts.prompt.clone(),
+                        ativo: opts.ativo.clone(),
+                        largura: opts.largura,
+                    }
+                }
+                FormatoPopover::Energia => ui::PopoverSpec::Energia {
+                    estado: parse_energia(&papel),
+                    prompt: opts.prompt.clone(),
+                    largura: opts.largura,
+                },
+            };
+            guarda_instancia_popover(&titulo);
+            let acao = ui::corre_popover(&spec);
+            colhe_pidfile_popover();
+            match acao {
+                Some(ui::Acao::Escolheu(linha)) => {
+                    println!("{linha}");
+                    std::process::exit(0);
+                }
+                _ => std::process::exit(1),
+            }
         }
         Some(outro) => {
             eprintln!("craft-portal-chooser: argumento desconhecido '{outro}'");
@@ -1397,5 +1772,172 @@ mod tests {
         let d = OptsPauta::default();
         assert_eq!((d.lines, d.width, d.index), (12, 560, false));
         assert!(d.prompt.is_none() && d.placeholder.is_none());
+    }
+
+    // ═════════════════════════════════════════════════════════════════════
+    // v170.4 — O POPOVER NATIVO (a prova da frente: cada um PODE falhar)
+    // ═════════════════════════════════════════════════════════════════════
+
+    #[test]
+    fn v1704_o_parser_do_popover_julga_formato_e_flags_antes_do_gtk() {
+        let argv = |v: &[&str]| -> Vec<String> { v.iter().map(|s| (*s).to_string()).collect() };
+        // o formato é o primeiro token: lista (padrão) e energia (a
+        // largura do cartão único veste 320)
+        let lista = parse_popover_args(&argv(&["lista"])).unwrap();
+        assert_eq!(lista.formato, FormatoPopover::Lista);
+        assert_eq!(lista.largura, 380, "a lista nasce com a largura da casa");
+        let energia = parse_popover_args(&argv(&["energia"])).unwrap();
+        assert_eq!(energia.formato, FormatoPopover::Energia);
+        assert_eq!(energia.largura, 320, "o cartão ÚNICO da diretriz é 320");
+        // sem formato veste a lista (as flags diretas são a forma curta)
+        let direto = parse_popover_args(&argv(&["--prompt", "Projeção"])).unwrap();
+        assert_eq!(direto.formato, FormatoPopover::Lista);
+        assert_eq!(direto.prompt.as_deref(), Some("Projeção"));
+        // as três flags nas duas formas (espaço e =)
+        let flags = parse_popover_args(&argv(&[
+            "lista",
+            "--prompt",
+            "Saída de áudio",
+            "--ativo=bluez_output.HB200.5C",
+            "--width",
+            "420",
+        ]))
+        .unwrap();
+        assert_eq!(flags.prompt.as_deref(), Some("Saída de áudio"));
+        assert_eq!(flags.ativo.as_deref(), Some("bluez_output.HB200.5C"));
+        assert_eq!(flags.largura, 420);
+        // flag sem valor é Err com o nome
+        assert_eq!(
+            parse_popover_args(&argv(&["lista", "--ativo"])),
+            Err("--ativo exige um valor".into())
+        );
+        // formato desconhecido e flag desconhecida são Err (exit 2 ANTES
+        // de qualquer janela — a lei E108 da casa)
+        assert!(parse_popover_args(&argv(&["menu"])).is_err());
+        assert!(parse_popover_args(&argv(&["lista", "--index"])).is_err());
+        // a largura fora do teto é Err (240..=960)
+        assert!(parse_popover_args(&argv(&["lista", "--width", "1920"])).is_err());
+        assert!(parse_popover_args(&argv(&["lista", "--width", "100"])).is_err());
+    }
+
+    #[test]
+    fn v1704_a_gramatica_da_energia_le_os_degraus_e_tolerante_a_lixo() {
+        // o papel CANÔNICO do craft-idle: os três degraus + o manter
+        let e = parse_energia("tela 5\nbloqueio 15\nsuspender 30\nmanter off\n");
+        assert_eq!(
+            e,
+            EstadoEnergia { tela: 5, bloqueio: 15, suspender: 30, manter: false },
+            "os três degraus e o interruptor leem da stdin"
+        );
+        // o manter em on (a ordem: a shell guarda os degraus e veste 0 0 0)
+        let e = parse_energia("tela 0\nbloqueio 0\nsuspender 0\nmanter on\n");
+        assert!(e.manter, "manter on veste true");
+        assert_eq!(e.tela, 0, "o ∞ é o zero do conf");
+        // a linha DESCONHECIDA é ruído (o papel de terceiro nunca derruba)
+        let e = parse_energia("tela 10\n\ncomentário solto\nlua cheia\nbloqueio 5\n");
+        assert_eq!(e.tela, 10);
+        assert_eq!(e.bloqueio, 5);
+        // a AUSENTE veste a fábrica da casa (5/5/20)
+        assert_eq!(
+            parse_energia(""),
+            EstadoEnergia { tela: 5, bloqueio: 5, suspender: 20, manter: false }
+        );
+        // o valor de lixo no degrau é ignorado (o degrau veste a fábrica)
+        let e = parse_energia("tela xablau\n");
+        assert_eq!(e.tela, 5);
+    }
+
+    #[test]
+    fn v1704_os_presets_do_cartao_sao_os_da_diretriz_e_o_rotulo_e_humano() {
+        // a diretriz do dono: Tela/Bloqueio [1 5 10 15 30 ∞], Suspender
+        // [10 20 30 60 ∞] — o ∞ é o ZERO do conf
+        assert_eq!(DEGRAUS_TELA, &[1u32, 5, 10, 15, 30, 0][..]);
+        assert_eq!(DEGRAUS_BLOQUEIO, &[1u32, 5, 10, 15, 30, 0][..]);
+        assert_eq!(DEGRAUS_SUSPENDER, &[10u32, 20, 30, 60, 0][..]);
+        // o rótulo humano: minutos, horas e o ∞ (nunca "60 min" onde o
+        // dono lê "1h")
+        assert_eq!(rotulo_minutos(0), "∞");
+        assert_eq!(rotulo_minutos(1), "1m");
+        assert_eq!(rotulo_minutos(5), "5m");
+        assert_eq!(rotulo_minutos(30), "30m");
+        assert_eq!(rotulo_minutos(60), "1h");
+        assert_eq!(rotulo_minutos(120), "2h");
+        // a linha do protocolo: o valor CRU (a shell interpreta)
+        assert_eq!(linha_energia("tela", 10), "tela 10");
+        assert_eq!(linha_energia("bloqueio", 0), "bloqueio 0");
+    }
+
+    #[test]
+    fn v1704_a_instancia_unica_julga_o_pid_pelo_argv_e_o_pidfile_veste() {
+        // o /proc de mentira da porteira: o pid com o ARGV certo vive
+        let dir = std::env::temp_dir().join(format!(
+            "elite-popover-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(dir.join("proc/4242")).unwrap();
+        std::fs::write(
+            dir.join("proc/4242/cmdline"),
+            "/usr/local/bin/craft-portal-chooser\0--popover\0",
+        )
+        .unwrap();
+        std::fs::create_dir_all(dir.join("proc/4243")).unwrap();
+        std::fs::write(dir.join("proc/4243/cmdline"), "/bin/sleep\060\0").unwrap();
+        // o pid VIVO é o que carrega o nome no argv[0] (o comm truncado
+        // de 15 chars mente — a escola do craft-pick)
+        std::env::set_var("CRAFT_POPOVER_RUNTIME", &dir.join("proc"));
+        std::env::set_var(
+            "CRAFT_POPOVER_PIDFILE",
+            dir.join("elite/craft-popover.pid"),
+        );
+        assert!(popover_vivo(4242), "o argv do chooser é o popover vivo");
+        assert!(!popover_vivo(4243), "o sleep nunca é popover");
+        assert!(!popover_vivo(999_999), "pid fora do intervalo é morto");
+        assert!(!popover_vivo(0), "o zero é morto");
+        // o TOGGLE: o MESMO título devolve true (o chamador sai 0)
+        std::fs::create_dir_all(dir.join("elite")).unwrap();
+        std::fs::write(dir.join("elite/craft-popover.pid"), "4242\nProjeção\n").unwrap();
+        assert!(
+            alterna_instancia_popover("Projeção"),
+            "mesmo título vivo = toggle (true)"
+        );
+        assert!(
+            !dir.join("elite/craft-popover.pid").exists(),
+            "o toggle COLHE o pidfile (a saída única)"
+        );
+        // o OUTRO título: mata o velho e segue (false — o novo veste)
+        std::fs::write(dir.join("elite/craft-popover.pid"), "4242\nProjeção\n").unwrap();
+        assert!(
+            !alterna_instancia_popover("Energia — tela 5m · bloqueio 5m · suspensão 20m"),
+            "outro título = substituição (false)"
+        );
+        // o pidfile com papel ILEGÍVEL é o repouso honesto (false, nada
+        // explode)
+        std::fs::write(dir.join("elite/craft-popover.pid"), "xablau\n").unwrap();
+        assert!(!alterna_instancia_popover("Projeção"), "papel ilegível não mata nada");
+        // o guarda_instancia escreve pid + título e o colhe_pidfile só
+        // apaga o papel PRÓPRIO
+        guarda_instancia_popover("Projeção");
+        let papel = std::fs::read_to_string(dir.join("elite/craft-popover.pid")).unwrap();
+        assert_eq!(papel, format!("{}\nProjeção\n", std::process::id()));
+        colhe_pidfile_popover();
+        assert!(
+            !dir.join("elite/craft-popover.pid").exists(),
+            "o dono colhe o próprio papel"
+        );
+        // o papel de TERCEIRO nunca é colhido pelo substituto
+        std::fs::write(dir.join("elite/craft-popover.pid"), "1\nProjeção\n").unwrap();
+        colhe_pidfile_popover();
+        assert!(
+            dir.join("elite/craft-popover.pid").exists(),
+            "só o DONO apaga (o substituto não colhe papel alheio)"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        // o ambiente sai LIMPO (os testes da casa não vazam override)
+        std::env::remove_var("CRAFT_POPOVER_RUNTIME");
+        std::env::remove_var("CRAFT_POPOVER_PIDFILE");
     }
 }

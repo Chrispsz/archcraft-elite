@@ -148,11 +148,11 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("craft-clean", "a limpeza direto no terminal (a fase 1 auto-segura; a avançada é elite-clean menu)"),
                 ("craft-help", "este mapa — os comandos da casa em pt_BR (direto no terminal)"),
                 ("craft-pick", "o seletor da casa em ação (a gramática pauta dos chamadores — wrapper fino sobre o craft-portal-chooser --pauta: -T título, itens por argv ou stdin, Enter devolve + exit 0, Esc exit 1)"),
-                ("craft-idle", "a auto-suspensão (os minutos no ~/.config/elite/idle.conf — 'craft-idle menu' é a janela com TODAS as opções do sono visíveis sem rolagem: 15, 20, 30, 45 min, 1 hora, Nunca, mais Bloquear tela agora e Suspender agora; o bloqueio de tela é fixo em 5 min (F10); 'craft-idle 20' crava o sono em 20 min na hora)"),
+                ("craft-idle", "a auto-suspensão (os minutos no ~/.config/elite/idle.conf — 'craft-idle menu' veste o CARTÃO NATIVO da energia ancorado à top bar: Tela/Bloqueio/Suspensão independentes, o interruptor Manter acordado que guarda e restaura os degraus e o rodapé Bloquear·Suspender·Sessão — v170.4; 'craft-idle 20' crava o sono em 20 min na hora)"),
                 ("craft-game", "o modo de jogo MANUAL (status/on/off/toggle/menu — o ESTADO vive no elite-daemon: governor + GPU + inibidor de sono aplicados por ele no MESMO clique, o botão da barra acende pelo fio; sem daemon a queda honesta veste o sysfs direto)"),
                 ("craft-apps", "a gaveta de aplicativos com toggle (W-d abre · W-d de novo fecha — o nwg-drawer da casa com memória)"),
-                ("craft-portal-chooser", "o seletor universal da casa (o pedido do portal de tela com o botão de gravação e o modo --pauta: stdin simples ou TSV, filtro fuzzy sem acento, setas, PageUp/PageDown, hover e clique)"),
-                ("elite-select", "o seletor em ação — power (a energia no XF86PowerOff) · audio-out (a troca da saída padrão do PipeWire)"),
+                ("craft-portal-chooser", "o seletor universal da casa (o pedido do portal de tela com o botão de gravação, o modo --pauta com filtro fuzzy e o POPOVER NATIVO --popover lista|energia — a folha rápida dos QUATRO menus da casa ancorada à top bar: zero busca, zero tutorial, todas as opções à vista)"),
+                ("elite-select", "o seletor em ação — power (a energia no XF86PowerOff) · audio-out (a troca da saída padrão do PipeWire) — os DOIS vestem a folha rápida nativa (v170.4)"),
             ],
         ),
         (
@@ -190,7 +190,7 @@ pub fn mapa_comandos() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)>
                 ("XF86WLAN", "o rádio Wi-Fi liga/desliga (o elite-daemon radio — o MESMO Powered do iwd do botão de rede da barra, F35)"),
                 ("W-f / F11", "tela cheia — o ToggleFullscreen DO COMPOSITOR (os jogos Proton/XWayland incluídos; 1.0-105)"),
                 ("W-e", "o gerenciador de arquivos (thunar) · C-A-e o editor (gnome-text-editor)"),
-                ("W-p / W-S-p", "captura de região / tela inteira (e Print/S-Print para quem tem a tecla — F16.2)"),
+                ("W-p / W-S-p", "projeção / captura de região (o W-p veste o seletor de projeção v161 — a memória muscular do Super+P; a captura segue nas teclas NATIVAS Print/S-Print e no W-S-p do teclado compacto)"),
             ],
         ),
     ]
@@ -700,15 +700,15 @@ mod tests {
         // a limpeza: o pkexec na frente + o elite-clean --as-root com o
         // dono E o home dele (1.0-94 — sem o pkexec a porta --as-root
         // recusava como usuário comum: "não completou" para sempre)
-        let lim = args_limpeza("chris", "/home/chris");
+        let lim = args_limpeza("aurora", "/home/aurora");
         assert_eq!(
             lim,
             vec![
                 "pkexec".to_string(),
                 "/usr/local/bin/elite-clean".to_string(),
                 "--as-root".to_string(),
-                "chris".to_string(),
-                "/home/chris".to_string(),
+                "aurora".to_string(),
+                "/home/aurora".to_string(),
                 "--auto-safe".to_string(),
             ]
         );

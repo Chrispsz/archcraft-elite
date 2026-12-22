@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
-# Archcraft ELITE · elite-select (v156 · 1.0-156) — O SELETOR UNIVERSAL EM AÇÃO
+# Archcraft ELITE · elite-select (v156 → 1.0-170.4) — O SELETOR UNIVERSAL EM AÇÃO
 # ═══════════════════════════════════════════════════════════════════════════
-# O wrapper FINO do seletor universal: o craft-portal-chooser --pauta é
-# a janela (F34 — a MESMA #portalwin do portal de tela: busca fuzzy sem
-# acento, setas, PageUp/PageDown, hover e clique); ESTE bin é a lista e
-# o verbo — as portas que o rc.xml da casa veste:
+# O wrapper FINO do seletor universal: ESTE bin é a lista e o verbo — as
+# portas que o rc.xml da casa veste (v170.4: power e audio-out vestem o
+# POPOVER NATIVO `--popover lista` ancorado à top bar — o buscador
+# --pauta de era morreu nos menus rápidos; o vol segue no wpctl+OSD):
 #
 #   elite-select power      Bloquear · Suspender · Reiniciar · Desligar ·
 #                           Encerrar Sessão (XF86PowerOff — a tecla de
@@ -35,14 +35,20 @@
 # stdout.
 #
 # As costuras de teste (as mesmas dos irmãos): ELITE_SELECT_LIST=1 devolve
-# a LISTA (TSV rótulo<TAB>valor<TAB>ícone<TAB>subtítulo) que o seletor
-# receberia — SEM janela nenhuma; WPCTL/PACTL/BTCTL/CRAFTOSD são variáveis
-# para o rig de papel da porteira (o pactl de mentira negocia o A2DP na
-# terceira leitura — a prova do polling).
+# a LISTA (TSV rótulo<TAB>valor<TAB>ícone<TAB>subtítulo) que a folha
+# receberia — SEM janela nenhuma; WPCTL/PACTL/BTCTL/CRAFTOSD e
+# ELITE_SELECT_POPOVER são variáveis para o rig de papel da porteira (o
+# pactl de mentira negocia o A2DP na terceira leitura — a prova do
+# polling; o popover de mentira é o cat do arquivo de escolha).
 # ═══════════════════════════════════════════════════════════════════════════
-set -u
-
-CHOOSER="${ELITE_SELECT_CHOOSER:-craft-portal-chooser}"
+# v170.4 — O POPOVER NATIVO VESTE OS MENUS RÁPIDOS (a ordem do dono: o
+# buscador de era — o craft-pick/--pauta com barra de busca, contador
+# 0/N e texto tutorial — MORRE em power e audio-out; os dois verbos
+# vestem a folha rápida `craft-portal-chooser --popover lista` ancorada
+# à top bar: ZERO busca, ZERO contador, ZERO tutorial, TODAS as opções
+# fixas à vista, clique fora fecha, Esc cancela sem alterar nada e o
+# foco inicial cai no item ATIVO — o sink padrão atual no audio-out).
+POPOVER="${ELITE_SELECT_POPOVER:-craft-portal-chooser}"
 WPCTL="${WPCTL:-wpctl}"
 PACTL="${PACTL:-pactl}"
 BTCTL="${BTCTL:-bluetoothctl}"
@@ -56,7 +62,7 @@ uso() {
         'uso: elite-select power | audio-out | vol <gesto> — o seletor universal em ação' \
         '' \
         '  power      Bloquear · Suspender · Reiniciar · Desligar · Encerrar Sessão' \
-        '             (XF86PowerOff — a lista da energia no seletor da casa)' \
+        '             (XF86PowerOff — a folha rápida da energia, v170.4)' \
         '  audio-out  a troca rápida da saída padrão do PipeWire (os sinks do' \
         '             pactl -f json viram a lista; a descrição é o rótulo e o' \
         '             escolhido vira o padrão COM a migração dos fluxos ativos)' \
@@ -76,21 +82,20 @@ err() {
 }
 
 # a escolha: a stdin é a lista TSV, a stdout é o VALOR — o cancelar é o
-# exit 1 LIMPO do seletor (stderr calado, stdout vazia) e vira o rc 0 do
+# exit 1 LIMPO do popover (stderr calado, stdout vazia) e vira o rc 0 do
 # wrapper (cancelar nunca é erro do dono)
-# v167 — A INSTÂNCIA ÚNICA ENTRA PELO CRAFT-PICK (o contrato de
-# interação da casa: acionar o mesmo atalho com o seletor aberto FECHA a
-# instância viva em vez de empilhar — o craft-pick é o dono do pidfile
-# $XDG_RUNTIME_DIR/elite/craft-pick.pid e do SIGTERM do velho; a janela
-# segue UMA, a do --pauta do seletor universal). A largura da casa viaja
-# pela variável do wrapper (CRAFT_PICK_WIDTH); o N de linhas é o da
-# lista (o craft-pick conta os itens — a altura do conteúdo, nunca o
-# vazio). Sem o craft-pick no chão a porta é a direta de sempre.
-escolhe() { # escolhe <prompt> <linhas>
-    if command -v craft-pick >/dev/null 2>&1; then
-        CRAFT_PICK_WIDTH="$LARGURA" craft-pick -T "$1"
+# v170.4 — A ESCOLHA É O POPOVER NATIVO (a instância única mora NO
+# popover: o pidfile elite/craft-popover.pid fecha o aberto no MESMO
+# título — o mesmo atalho acionado de novo FAZ toggle, a janela segue
+# UMA). A largura da casa viaja pela variável do wrapper
+# (ELITE_SELECT_WIDTH); o ativo é o cerceta do acento e o foco inicial.
+escolhe() { # escolhe <título> <pauta_tsv> [ativo]
+    if [ -n "${3:-}" ]; then
+        printf '%s\n' "$2" | "$POPOVER" --popover lista --prompt "$1" \
+            --width "$LARGURA" --ativo "$3"
     else
-        "$CHOOSER" --pauta --prompt "$1" --lines "$2" --width "$LARGURA"
+        printf '%s\n' "$2" | "$POPOVER" --popover lista --prompt "$1" \
+            --width "$LARGURA"
     fi
 }
 
@@ -154,39 +159,10 @@ sink_padrao() { # o NAME do sink padrão (vazio no engasgo)
 # v170.3 — O DESTINO VIVO NA HORA DO VESTE (a prova do race: a lista do
 # menu foi fotografada quando o seletor ABRIU; entre a foto e a escolha
 # o fone pode sair — o sink escolhido só veste se a lista ATUAL ainda
-# o tem; o pactl que recusaria depois é a segunda cerca)
-sink_vivo() { # sink_vivo <name> — rc 0 se o sink existe na lista de AGORA
-    printf '%s' "$(json_sinks)" | NAME="$1" python3 -c '
-import json, os, sys
-try:
-    sinks = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-nome = os.environ.get("NAME", "")
-sys.exit(0 if any(isinstance(s, dict) and str(s.get("name") or "") == nome
-                  for s in sinks if isinstance(sinks, list)) else 1)'
-}
-
-# v170.3 — O DESTINO VIVO NA HORA DO VESTE (a prova do race: a lista do
-# menu foi fotografada quando o seletor ABRIU; entre a foto e a escolha
-# o fone pode sair — o sink escolhido só veste se a lista ATUAL ainda
-# o tem; o pactl que recusaria depois é a segunda cerca)
-sink_vivo() { # sink_vivo <name> — rc 0 se o sink existe na lista de AGORA
-    printf '%s' "$(json_sinks)" | NAME="$1" python3 -c '
-import json, os, sys
-try:
-    sinks = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-nome = os.environ.get("NAME", "")
-sys.exit(0 if any(isinstance(s, dict) and str(s.get("name") or "") == nome
-                  for s in sinks if isinstance(sinks, list)) else 1)'
-}
-
-# v170.3 — O DESTINO VIVO NA HORA DO VESTE (a prova do race: a lista do
-# menu foi fotografada quando o seletor ABRIU; entre a foto e a escolha
-# o fone pode sair — o sink escolhido só veste se a lista ATUAL ainda
-# o tem; o pactl que recusaria depois é a segunda cerca)
+# o tem; o pactl que recusaria depois é a segunda cerca). v170.4 — A
+# FUNÇÃO É UMA SÓ (a dose v170.3 embarcou TRÊS cópias coladas da mesma
+# função — em shell a ÚLTIMA definida vence, o comportamento nunca
+# mentiu, mas o papel carregava o ruído; a cura veste UMA definição).
 sink_vivo() { # sink_vivo <name> — rc 0 se o sink existe na lista de AGORA
     printf '%s' "$(json_sinks)" | NAME="$1" python3 -c '
 import json, os, sys
@@ -401,14 +377,15 @@ verbo="$1"
 
 # o seletor tem de existir (a lista sola não precisa dele — a porta de
 # inspeção corre sem janela nenhuma); o vol nunca abre janela (o OSD é
-# best-effort, o gesto veste pelo wpctl na hora)
-[ "$MODO_LISTA" = "1" ] || [ "$verbo" = vol ] || command -v "$CHOOSER" >/dev/null 2>&1 \
-    || err "$CHOOSER ausente — o seletor viaja no pacote elite-system"
+# best-effort, o gesto veste pelo wpctl na hora). v170.4 — a folha
+# rápida é do popover (o buscador de era morreu nos menus rápidos)
+[ "$MODO_LISTA" = "1" ] || [ "$verbo" = vol ] || command -v "$POPOVER" >/dev/null 2>&1 \
+    || err "$POPOVER ausente — o seletor viaja no pacote elite-system"
 
 case "$verbo" in
     power)
         [ "$MODO_LISTA" = "1" ] && { lista_power; exit 0; }
-        escolha="$(lista_power | escolhe 'Energia' 5)" || exit 0
+        escolha="$(escolhe 'Energia' "$(lista_power)")" || exit 0
         veste_power "$escolha"
         ;;
     audio-out)
@@ -417,7 +394,9 @@ case "$verbo" in
         sinks="$(lista_audio_out)" || sinks=""
         [ -n "$sinks" ] || err 'nenhuma saída de áudio no pactl'
         [ "$MODO_LISTA" = "1" ] && { printf '%s\n' "$sinks"; exit 0; }
-        escolha="$(printf '%s\n' "$sinks" | escolhe 'Saída de áudio' 8)" || exit 0
+        # o ATIVO é o sink padrão DE AGORA (a cerceta do acento e o
+        # foco inicial da folha — o dono vê onde está antes de escolher)
+        escolha="$(escolhe 'Saída de áudio' "$sinks" "$(sink_padrao)")" || exit 0
         desc="$(printf '%s\n' "$sinks" | awk -F'\t' -v v="$escolha" '$2 == v { print $1; exit }')"
         veste_audio_out "$escolha" "${desc:-$escolha}"
         ;;
