@@ -1693,7 +1693,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                                             }
                                             ["manter", w] => {
                                                 manter_alvo =
-                                                    Some(matches!(w, "on" | "1" | "sim"));
+                                                    Some(matches!(*w, "on" | "1" | "sim"));
                                             }
                                             _ => {}
                                         }
@@ -1742,7 +1742,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                                         ["manter", w] => {
                                             if let Some(s) = sw.borrow().as_ref() {
                                                 s.set_state(matches!(
-                                                    w,
+                                                    *w,
                                                     "on" | "1" | "sim"
                                                 ));
                                             }
