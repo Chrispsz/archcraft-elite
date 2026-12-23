@@ -1,0 +1,1837 @@
+=== DATA / BOOT ===
+2026-12-22T21:28:06-03:00
+7.3.9-1-cachyos-eac
+262
+
+=== 01 · AUDIO (RESUMO ENXUTO SEM JSON) ===
+PipeWire 'pipewire-0' [1.6.12, chris@archpc, cookie:4058230429]
+ └─ Clients:
+        32. pipewire                            [1.6.12, chris@archpc, pid:1290]
+        33. pactl                               [1.6.12, chris@archpc, pid:1101]
+        36. WirePlumber                         [1.6.12, chris@archpc, pid:1289]
+        48. WirePlumber [client]                [1.6.12, chris@archpc, pid:1289]
+        49. xdg-desktop-portal                  [1.6.12, chris@archpc, pid:1070]
+        50. xdg-desktop-portal-wlr              [1.6.12, chris@archpc, pid:1321]
+        84. Firefox                             [1.6.12, chris@archpc, pid:1626]
+        95. Firefox                             [1.6.12, chris@archpc, pid:1626]
+        96. Blueman                             [1.6.12, chris@archpc, pid:16520]
+       102. Blueman                             [1.6.12, chris@archpc, pid:17054]
+       116. Steam Voice Settings                [1.6.12, chris@archpc, pid:20029]
+       119. easyeffects                         [1.6.12, chris@archpc, pid:20798]
+       120. Steam                               [1.6.12, chris@archpc, pid:20029]
+       204. wpctl                               [1.6.12, chris@archpc, pid:41968]
+       210. Chromium input                      [1.6.12, chris@archpc, pid:21406]
+
+Audio
+ ├─ Devices:
+ │      51. Navi 31 HDMI/DP Audio               [alsa]
+ │      52. fifine Microphone                   [alsa]
+ │      53. Áudio interno                      [alsa]
+ │      57. HB200                               [bluez5]
+ │  
+ ├─ Sinks:
+ │      35. fifine Microphone Estéreo analógico [vol: 0.70]
+ │      45. Áudio interno Pro 1                [vol: 1.00]
+ │      46. Áudio interno Pro                  [vol: 1.00]
+ │  *   65. HB200                               [vol: 0.91]
+ │      94. Navi 31 HDMI/DP Audio Estéreo digital (HDMI) [24G42HE] [vol: 0.55]
+ │  
+ ├─ Sources:
+ │      44. Áudio interno Pro                  [vol: 1.00]
+ │  *   47. fifine Microphone Mono              [vol: 1.00]
+ │      59. Áudio interno Pro 2                [vol: 1.00]
+ │  
+ ├─ Filters:
+ │    - ee_source_group                                             
+ │     106. ee_sie_equalizer                                             [(null)]
+ │     108. ee_sie_gate                                                  [(null)]
+ │     113. easyeffects_source                                           [Audio/Source/Virtual]
+ │     126. ee_sie_output_level                                          [(null)]
+ │     131. ee_sie_spectrum                                              [(null)]
+ │     140. ee_sie_compressor                                            [(null)]
+ │     180. ee_sie_stereo_tools                                          [(null)]
+ │     184. ee_sie_limiter                                               [(null)]
+ │    - ee_sink_group                                               
+ │     121. easyeffects_sink                                             [Audio/Sink]
+ │     145. ee_soe_output_level                                          [(null)]
+ │     150. ee_soe_spectrum                                              [(null)]
+ │  
+ └─ Streams:
+       111. Firefox                                                     
+             93. monitor_FR     
+            107. input_FL        < Easy Effects Source:capture_FL	[active]
+            158. input_FR        < Easy Effects Source:capture_FR	[active]
+            192. monitor_FL     
+       195. Firefox                                                     
+            194. output_FR       > HB200:playback_FR	[active]
+            199. output_FL       > HB200:playback_FL	[active]
+       201. Firefox                                                     
+             89. output_FL       > HB200:playback_FL	[active]
+             91. output_FR       > HB200:playback_FR	[active]
+       205. Firefox                                                     
+             90. output_FL       > HB200:playback_FL	[paused]
+            196. output_FR       > HB200:playback_FR	[paused]
+       211. Firefox                                                     
+            213. output_FL       > HB200:playback_FL	[active]
+            215. output_FR       > HB200:playback_FR	[active]
+
+Video
+ ├─ Devices:
+ │      58. Xiaomi Webcam                       [v4l2]
+ │  
+ ├─ Sinks:
+ │  
+ ├─ Sources:
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+
+Settings
+ └─ Default Configured Devices:
+         0. Audio/Sink    bluez_output.ED_25_F0_0E_B7_A4.1
+--- pactl short ---
+68	alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo	PipeWire	s24le 2ch 48000Hz	SUSPENDED
+70	alsa_output.pci-0000_0c_00.4.pro-output-0	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+71	alsa_output.pci-0000_0c_00.4.pro-output-1	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+569	alsa_output.pci-0000_0a_00.1.hdmi-stereo	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+592	bluez_output.ED_25_F0_0E_B7_A4.1	PipeWire	s16le 2ch 48000Hz	RUNNING
+816	easyeffects_sink	PipeWire	float32le 2ch 48000Hz	SUSPENDED
+68	alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo.monitor	PipeWire	s24le 2ch 48000Hz	SUSPENDED
+69	alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback	PipeWire	s24le 1ch 48000Hz	RUNNING
+70	alsa_output.pci-0000_0c_00.4.pro-output-0.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+71	alsa_output.pci-0000_0c_00.4.pro-output-1.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+72	alsa_input.pci-0000_0c_00.4.pro-input-0	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+73	alsa_input.pci-0000_0c_00.4.pro-input-2	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+569	alsa_output.pci-0000_0a_00.1.hdmi-stereo.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+592	bluez_output.ED_25_F0_0E_B7_A4.1.monitor	PipeWire	s16le 2ch 48000Hz	RUNNING
+816	easyeffects_sink.monitor	PipeWire	float32le 2ch 48000Hz	SUSPENDED
+817	easyeffects_source	PipeWire	float32le 2ch 48000Hz	RUNNING
+1163	592	143	PipeWire	float32le 2ch 16000Hz
+1257	592	143	PipeWire	float32le 2ch 48000Hz
+1390	592	143	PipeWire	float32le 2ch 48000Hz
+2006	592	143	PipeWire	float32le 1ch 48000Hz
+1391	817	143	PipeWire	float32le 1ch 48000Hz
+--- sinks ---
+Sink #68
+	State: SUSPENDED
+	Name: alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo
+	Description: fifine Microphone Estéreo analógico
+	Mute: no
+	Volume: front-left: 45870 /  70% / -9,30 dB,   front-right: 45870 /  70% / -9,30 dB
+	Base Volume: 35466 /  54% / -16,00 dB
+	Active Port: analog-output-speaker
+Sink #70
+	State: SUSPENDED
+	Name: alsa_output.pci-0000_0c_00.4.pro-output-0
+	Description: Áudio interno Pro
+	Mute: no
+	Volume: aux0: 65536 / 100% / 0,00 dB,   aux1: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+Sink #71
+	State: SUSPENDED
+	Name: alsa_output.pci-0000_0c_00.4.pro-output-1
+	Description: Áudio interno Pro 1
+	Mute: no
+	Volume: aux0: 65536 / 100% / 0,00 dB,   aux1: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+Sink #569
+	State: SUSPENDED
+	Name: alsa_output.pci-0000_0a_00.1.hdmi-stereo
+	Description: Navi 31 HDMI/DP Audio Estéreo digital (HDMI) [24G42HE]
+	Mute: no
+	Volume: front-left: 36045 /  55% / -15,58 dB,   front-right: 36045 /  55% / -15,58 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+	Active Port: hdmi-output-0
+Sink #592
+	State: RUNNING
+	Name: bluez_output.ED_25_F0_0E_B7_A4.1
+	Description: HB200
+	Mute: no
+	Volume: front-left: 59885 /  91% / -2,35 dB,   front-right: 59885 /  91% / -2,35 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+	Active Port: headset-output
+Sink #816
+	State: SUSPENDED
+	Name: easyeffects_sink
+	Description: Easy Effects Sink
+	Mute: no
+	Volume: front-left: 65536 / 100% / 0,00 dB,   front-right: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+--- sources ---
+Source #68
+	State: SUSPENDED
+	Name: alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo.monitor
+	Description: Monitor of fifine Microphone Estéreo analógico
+	Mute: no
+	Volume: front-left: 65536 / 100% / 0,00 dB,   front-right: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+	Active Port: analog-output-speaker
+Source #69
+	State: RUNNING
+	Name: alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback
+	Description: fifine Microphone Mono
+	Mute: no
+	Volume: mono: 65536 / 100% / 0,00 dB
+	Base Volume: 35466 /  54% / -16,00 dB
+	Active Port: analog-input-mic
+Source #70
+	State: SUSPENDED
+	Name: alsa_output.pci-0000_0c_00.4.pro-output-0.monitor
+	Description: Monitor of Áudio interno Pro
+	Mute: no
+	Volume: aux0: 65536 / 100% / 0,00 dB,   aux1: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+Source #71
+	State: SUSPENDED
+	Name: alsa_output.pci-0000_0c_00.4.pro-output-1.monitor
+	Description: Monitor of Áudio interno Pro 1
+	Mute: no
+	Volume: aux0: 65536 / 100% / 0,00 dB,   aux1: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+Source #72
+	State: SUSPENDED
+	Name: alsa_input.pci-0000_0c_00.4.pro-input-0
+	Description: Áudio interno Pro
+	Mute: no
+	Volume: aux0: 65536 / 100% / 0,00 dB,   aux1: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+Source #73
+	State: SUSPENDED
+	Name: alsa_input.pci-0000_0c_00.4.pro-input-2
+	Description: Áudio interno Pro 2
+	Mute: no
+	Volume: aux0: 65536 / 100% / 0,00 dB,   aux1: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+Source #569
+	State: SUSPENDED
+	Name: alsa_output.pci-0000_0a_00.1.hdmi-stereo.monitor
+	Description: Monitor of Navi 31 HDMI/DP Audio Estéreo digital (HDMI) [24G42HE]
+	Mute: no
+	Volume: front-left: 65536 / 100% / 0,00 dB,   front-right: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+	Active Port: hdmi-output-0
+Source #592
+	State: RUNNING
+	Name: bluez_output.ED_25_F0_0E_B7_A4.1.monitor
+	Description: Monitor of HB200
+	Mute: no
+	Volume: front-left: 65536 / 100% / 0,00 dB,   front-right: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+	Active Port: headset-output
+Source #816
+	State: SUSPENDED
+	Name: easyeffects_sink.monitor
+	Description: Monitor of Easy Effects Sink
+	Mute: no
+	Volume: front-left: 65536 / 100% / 0,00 dB,   front-right: 65536 / 100% / 0,00 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+Source #817
+	State: RUNNING
+	Name: easyeffects_source
+	Description: Easy Effects Source
+	Mute: no
+	Volume: front-left: 14392 /  22% / -39,50 dB,   front-right: 14392 /  22% / -39,50 dB
+	Base Volume: 65536 / 100% / 0,00 dB
+--- sink-inputs ---
+Sink Input #1163
+	Sink: 592
+		application.name = "Firefox"
+		module-stream-restore.id = "sink-input-by-application-name:Firefox"
+		media.name = "(5) WhatsApp"
+		node.name = "Firefox"
+Sink Input #1257
+	Sink: 592
+		application.name = "Firefox"
+		module-stream-restore.id = "sink-input-by-application-name:Firefox"
+		media.name = "(5) WhatsApp"
+		node.name = "Firefox"
+Sink Input #1390
+	Sink: 592
+		application.name = "Firefox"
+		module-stream-restore.id = "sink-input-by-application-name:Firefox"
+		media.name = "(5) WhatsApp"
+		node.name = "Firefox"
+Sink Input #2006
+	Sink: 592
+		application.name = "Firefox"
+		module-stream-restore.id = "sink-input-by-application-name:Firefox"
+		media.name = "(5) WhatsApp"
+		node.name = "Firefox"
+
+=== 02 · LOGS EM ~/.cache/elite/ ===
+total 2,5M
+-rw-r--r-- 1 chris chris  50K 22 dez 19:27 audio.log
+-rw-r--r-- 1 chris chris  40K 11 nov 18:08 avatar.png
+-rw-r--r-- 1 chris chris 241K 22 dez 19:31 bar.log
+-rw-r--r-- 1 chris chris 150K 22 dez 18:57 bars.log
+-rw-r--r-- 1 chris chris    0 19 nov 19:25 clean.lock
+-rw-r--r-- 1 chris chris  77K 22 dez 18:55 clean.log
+-rw-r--r-- 1 chris chris 1,9K 17 dez 09:41 compress.log
+-rw-r--r-- 1 chris chris 163K 22 dez 21:23 display.log
+-rw-r--r-- 1 chris chris 180K 22 dez 21:28 dock.log
+-rw-r--r-- 1 chris chris  863 20 nov 21:10 flatpak.log
+-rw-r--r-- 1 chris chris 221K  1 dez 23:11 game.log
+-rw-r--r-- 1 chris chris 140K 22 dez 19:27 idle.log
+-rw-r--r-- 1 chris chris  25K 22 dez 19:29 lock.log
+-rw-r--r-- 1 chris chris  98K 28 nov 15:16 menus.log
+-rw-r--r-- 1 chris chris 3,3K 23 nov 20:12 player.log
+-rw-r--r-- 1 chris chris 1,1M 25 nov 20:25 wall-blur.png
+--- tail /home/chris/.cache/elite/audio.log ---
+[1797550081] sleep-save: default pré-sono = alsa_output.pci-0000_0c_00.4.analog-stereo
+[1797551576] resume: default intacto (alsa_output.pci-0000_0c_00.4.analog-stereo)
+[1797554133] TROCA (o trono caiu numa saída zerada/muda — o piso da voz (F12)) → alsa_output.pci-0000_0c_00.4.analog-stereo
+[1797554133] VOLUME 0 → 40% (alsa_output.pci-0000_0c_00.4.analog-stereo — o piso da voz, E140)
+[1797554133] MUDO → off (alsa_output.pci-0000_0c_00.4.analog-stereo — o piso da voz, F12)
+[1797556045] TROCA (o trono caiu numa saída zerada/muda — o piso da voz (F12)) → alsa_output.pci-0000_0c_00.4.analog-stereo
+[1797556045] VOLUME 0 → 40% (alsa_output.pci-0000_0c_00.4.analog-stereo — o piso da voz, E140)
+[1797556045] MUDO → off (alsa_output.pci-0000_0c_00.4.analog-stereo — o piso da voz, F12)
+[1797556610] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+[1797558852] sleep-save: default pré-sono = bluez_output.ED_25_F0_0E_B7_A4.1
+[1797560459] resume: default intacto (alsa_output.pci-0000_0c_00.4.analog-stereo)
+[1797638468] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+[1797648332] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+[1797687794] sleep-save: default pré-sono = alsa_output.pci-0000_0c_00.4.analog-stereo
+[1797687821] resume: default intacto (alsa_output.pci-0000_0c_00.4.analog-stereo)
+[1797687824] resume: default intacto (alsa_output.pci-0000_0c_00.4.analog-stereo)
+[1797690388] sleep-save: default pré-sono = alsa_output.pci-0000_0c_00.4.analog-stereo
+[1797691740] resume: default intacto (alsa_output.pci-0000_0c_00.4.analog-stereo)
+[1797695683] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+[1797700022] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700024] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700028] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700047] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700047] TROCA (o trono caiu numa saída zerada/muda — o piso da voz (F12)) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700047] VOLUME 0 → 40% (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, E140)
+[1797700072] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700072] TROCA (o trono caiu numa saída zerada/muda — o piso da voz (F12)) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700072] VOLUME 0 → 40% (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, E140)
+[1797700072] MUDO → off (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, F12)
+[1797700073] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700082] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700083] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700084] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700085] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700086] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700086] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797700206] PLAY MULTI vestiu → elite-play-multi (alsa_output.pci-0000_0c_00.4.iec958-stereo,alsa_output.pci-0000_0a_00.1.hdmi-stereo; o default de antes: alsa_output.pci-0000_0c_00.4.iec958-stereo)
+[1797701337] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701359] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701359] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701360] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701360] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701361] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701364] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701365] TROCA (o trono caiu numa saída zerada/muda — o piso da voz (F12)) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701365] VOLUME 0 → 40% (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, E140)
+[1797701365] MUDO → off (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, F12)
+[1797701365] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701365] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701366] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701369] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701370] TROCA (o trono caiu numa saída zerada/muda — o piso da voz (F12)) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701370] VOLUME 0 → 40% (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, E140)
+[1797701370] MUDO → off (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, F12)
+[1797701371] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701501] TROCA (o trono caiu numa saída zerada/muda — o piso da voz (F12)) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701501] VOLUME 0 → 40% (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, E140)
+[1797701501] MUDO → off (alsa_output.pci-0000_0c_00.4.iec958-stereo — o piso da voz, F12)
+[1797701584] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701585] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701586] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701586] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701595] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701650] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+[1797701665] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+[1797701715] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701717] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701719] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701725] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701726] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701727] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701728] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797701729] TROCA (HDMI sem som — a analógica tem prioridade) → alsa_output.pci-0000_0c_00.4.iec958-stereo
+[1797707280] sleep-save: default pré-sono = alsa_output.pci-0000_0a_00.1.hdmi-stereo
+[1797775826] sleep-save: default pré-sono = alsa_output.pci-0000_0a_00.1.hdmi-stereo
+[1797788537] resume: default intacto (alsa_output.pci-0000_0a_00.1.hdmi-stereo)
+[1797877280] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+[1797877281] SEGUIDOR F35: nenhum dos 1 input(s) moveu para bluez_output.ED_25_F0_0E_B7_A4.1 (o pactl recusou — réu nomeado)
+[1797885536] sleep-save: default pré-sono = bluez_output.ED_25_F0_0E_B7_A4.1
+[1797978452] sleep-save: default pré-sono = bluez_output.ED_25_F0_0E_B7_A4.1
+--- tail /home/chris/.cache/elite/bar.log ---
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+despertar: a marca do acordar mudou — o censo da rede pedido pelo fio (F33)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.167 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.167 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.168 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.168 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [Gdk] Warning: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING) (as repetições desta são caladas — o spam do frame clock morre, F23)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.168 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.168 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.168 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+despertar: a marca do acordar mudou — o censo da rede pedido pelo fio (F33)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+despertar: a marca do acordar mudou — o censo da rede pedido pelo fio (F33)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.169 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.170 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.170 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.170 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+menus da barra desceram pelo clique na mãe (o clique do ícone segue — nada é engolido)
+despertar: a marca do acordar mudou — o censo da rede pedido pelo fio (F33)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+--- tail /home/chris/.cache/elite/bars.log ---
+swaync-Message: 15:11:39.496: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 15:11:39.497: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 15:11:39.501: factory.vala:58: Loading widget: title
+swaync-Message: 15:11:39.501: factory.vala:58: Loading widget: dnd
+swaync-Message: 15:11:39.501: factory.vala:17: Loading widget: widget-notifications
+elite-daemon session: boot 2befd9ba-87de-4e91-8a6d-18534e4ee207 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 15:19:33.935: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+swaync-Message: 15:19:34.422: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 15:19:34.423: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 15:19:34.426: factory.vala:58: Loading widget: title
+swaync-Message: 15:19:34.426: factory.vala:58: Loading widget: dnd
+swaync-Message: 15:19:34.426: factory.vala:17: Loading widget: widget-notifications
+[2026-12-21 17:38:56] craft-suspend: sono nativo despachado ao daemon da sessão (o verbo SUSPEND no bus — lock mapeado ANTES do freeze, Suspend nativo do logind — 1.0-110)
+elite-daemon session: boot 2ec0be6b-3330-4872-805d-26163812d710 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 13:35:04.232: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+swaync-Message: 13:35:04.721: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 13:35:04.723: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 13:35:04.726: factory.vala:58: Loading widget: title
+swaync-Message: 13:35:04.726: factory.vala:58: Loading widget: dnd
+swaync-Message: 13:35:04.726: factory.vala:17: Loading widget: widget-notifications
+SwayOSD LibInput Backend isn't available, waiting...
+Gdk-Message: 13:41:53.374: Lost connection to Wayland compositor.
+Gdk-Message: 13:41:53.374: Lost connection to Wayland compositor.
+elite-daemon session: boot 7db1cd72-1111-47e8-a491-2a172ad60e77 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 18:54:24.058: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 18:54:24.550: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 18:54:24.551: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 18:54:24.554: factory.vala:58: Loading widget: title
+swaync-Message: 18:54:24.554: factory.vala:58: Loading widget: dnd
+swaync-Message: 18:54:24.554: factory.vala:17: Loading widget: widget-notifications
+elite-daemon session: boot 7db1cd72-1111-47e8-a491-2a172ad60e77 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 18:55:31.504: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 18:55:31.820: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 18:55:31.820: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 18:55:31.822: factory.vala:58: Loading widget: title
+swaync-Message: 18:55:31.822: factory.vala:58: Loading widget: dnd
+swaync-Message: 18:55:31.822: factory.vala:17: Loading widget: widget-notifications
+elite-daemon session: boot 7db1cd72-1111-47e8-a491-2a172ad60e77 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 18:55:51.326: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 18:55:51.688: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 18:55:51.688: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 18:55:51.691: factory.vala:58: Loading widget: title
+swaync-Message: 18:55:51.691: factory.vala:58: Loading widget: dnd
+swaync-Message: 18:55:51.691: factory.vala:17: Loading widget: widget-notifications
+elite-daemon session: boot 7db1cd72-1111-47e8-a491-2a172ad60e77 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 18:56:02.547: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 18:56:02.879: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 18:56:02.879: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 18:56:02.882: factory.vala:58: Loading widget: title
+swaync-Message: 18:56:02.882: factory.vala:58: Loading widget: dnd
+swaync-Message: 18:56:02.882: factory.vala:17: Loading widget: widget-notifications
+Gdk-Message: 18:57:13.931: Lost connection to Wayland compositor.
+Gdk-Message: 18:57:13.931: Lost connection to Wayland compositor.
+elite-daemon session: boot d8ac9857-7a91-47a0-b922-5a65c3eaf1e2 — o papel do boot corrente começa aqui (F3 A-2)
+Starting SwayNotificationCenter version swaync 0.12.7 (git-9e661dd, branch 'HEAD')
+swaync-Message: 18:57:33.160: configModel.vala:479: Loading Config: "/home/chris/.config/swaync/config.json"
+Loaded user defined CSS file
+SwayOSD LibInput Backend isn't available, waiting...
+swaync-Message: 18:57:33.650: functions.vala:104: Loading CSS: "/etc/xdg/swaync/style.css"
+swaync-Message: 18:57:33.651: functions.vala:117: Loading CSS: "/home/chris/.config/swaync/style.css"
+swaync-Message: 18:57:33.654: factory.vala:58: Loading widget: title
+swaync-Message: 18:57:33.654: factory.vala:58: Loading widget: dnd
+swaync-Message: 18:57:33.654: factory.vala:17: Loading widget: widget-notifications
+--- tail /home/chris/.cache/elite/clean.log ---
+[2026-12-17 22:13:18] fóssil .bak: /home/chris/.config/labwc/rc.xml.bak-elite-v161ux coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-17 22:13:18] passo: paccache iniciado (cache grande pode levar até 1 min)
+[2026-12-17 22:13:18] paccache -rk1: OK (a política única da casa)
+[2026-12-17 22:13:18] paccache -ruk0: OK (desinstalados saem)
+[2026-12-17 22:13:18] passo: journalctl --vacuum-time=7d --vacuum-size=100M
+[2026-12-17 22:13:18] journal: 0→0 MiB (liberado 0 MiB)
+[2026-12-17 22:13:18] links quebrados: 1 removidos
+[2026-12-17 22:13:18] coredump: nenhum >7d
+[2026-12-17 22:13:18] /var/tmp: nenhum >7d
+[2026-12-17 22:13:18] passo: cache do Brave iniciado (checa navegador vivo antes de tocar)
+[2026-12-17 22:13:18] Brave cache: ausente
+[2026-12-17 22:13:18] passo: cache do Firefox iniciado (checa navegador vivo antes de tocar)
+[2026-12-17 22:13:18] Firefox cache: PULADO (o navegador está vivo)
+[2026-12-17 22:13:18] ram F16.1: pulo honesto — MemAvailable 27837 MiB ≥ limiar 20480 MiB (drop_caches/compact só vestem na escassez)
+[2026-12-17 22:13:19] ram F8: MemAvailable 27837→27836 MiB (+0 MiB — drop_caches=1 + compact_memory + blueman ocioso)
+[2026-12-17 22:13:19] --auto-safe: fase 2 pulada (sem prompts por desenho)
+[2026-12-17 22:13:19] fim: cache do pacman 1723→1723 MiB · TOTAL LIBERADO: 0 MiB
+[2026-12-17 22:13:19] fim: resumo notificado à sessão do uid 1000 (total liberado 0 MiB)
+[2026-12-21 15:42:09] ═══ elite-clean iniciado (TTY: sim · modo: --auto-safe · uid: 0 · HOME: /home/chris)
+[2026-12-21 15:42:09] porta: ppid=25352 pai: craft-clean 
+[2026-12-21 15:42:09] fóssil .bak: /home/chris/.config/labwc/rc.xml.bak-elite-v169 coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-21 15:42:09] fóssil .bak: /home/chris/.config/labwc/menu.xml.bak-elite-v169 coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-21 15:42:09] fóssil .bak: /home/chris/.config/labwc/environment.bak-elite-v169 coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-21 15:42:09] fóssil .bak: /home/chris/.config/labwc/autostart.bak-elite-v169 coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-21 15:42:09] fóssil .bak: /home/chris/.config/labwc/rc.xml.bak-elite-v161ux coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-21 15:42:09] passo: paccache iniciado (cache grande pode levar até 1 min)
+[2026-12-21 15:42:09] paccache -rk1: OK (a política única da casa)
+[2026-12-21 15:42:10] paccache -ruk0: OK (desinstalados saem)
+[2026-12-21 15:42:10] passo: journalctl --vacuum-time=7d --vacuum-size=100M
+[2026-12-21 15:42:10] journal: 36→36 MiB (liberado 0 MiB)
+[2026-12-21 15:42:10] links quebrados: 5 removidos
+[2026-12-21 15:42:10] coredump: nenhum >7d
+[2026-12-21 15:42:10] /var/tmp: nenhum >7d
+[2026-12-21 15:42:10] passo: cache do Brave iniciado (checa navegador vivo antes de tocar)
+[2026-12-21 15:42:10] Brave cache: ausente
+[2026-12-21 15:42:10] passo: cache do Firefox iniciado (checa navegador vivo antes de tocar)
+[2026-12-21 15:42:10] Firefox cache: PULADO (o navegador está vivo)
+[2026-12-21 15:42:10] ram F16.1: pulo honesto — MemAvailable 24233 MiB ≥ limiar 20480 MiB (drop_caches/compact só vestem na escassez)
+[2026-12-21 15:42:10] ram F8: MemAvailable 24233→24233 MiB (+0 MiB — drop_caches=1 + compact_memory + blueman ocioso)
+[2026-12-21 15:42:10] --auto-safe: fase 2 pulada (sem prompts por desenho)
+[2026-12-21 15:42:10] fim: cache do pacman 1736→1736 MiB · TOTAL LIBERADO: 0 MiB
+[2026-12-21 15:42:10] fim: resumo notificado à sessão do uid 1000 (total liberado 0 MiB)
+[2026-12-21 17:15:29] ═══ elite-clean iniciado (TTY: sim · modo: --auto-safe · uid: 0 · HOME: /home/chris)
+[2026-12-21 17:15:29] porta: ppid=42588 pai: craft-clean 
+[2026-12-21 17:15:29] passo: paccache iniciado (cache grande pode levar até 1 min)
+[2026-12-21 17:15:29] paccache -rk1: OK (a política única da casa)
+[2026-12-21 17:15:29] paccache -ruk0: OK (desinstalados saem)
+[2026-12-21 17:15:29] passo: journalctl --vacuum-time=7d --vacuum-size=100M
+[2026-12-21 17:15:29] journal: 36→36 MiB (liberado 0 MiB)
+[2026-12-21 17:15:29] links quebrados: 3 removidos
+[2026-12-21 17:15:29] coredump: nenhum >7d
+[2026-12-21 17:15:29] /var/tmp: nenhum >7d
+[2026-12-21 17:15:30] passo: cache do Brave iniciado (checa navegador vivo antes de tocar)
+[2026-12-21 17:15:30] Brave cache: ausente
+[2026-12-21 17:15:30] passo: cache do Firefox iniciado (checa navegador vivo antes de tocar)
+[2026-12-21 17:15:30] Firefox cache: PULADO (o navegador está vivo)
+[2026-12-21 17:15:30] ram F16.1: pulo honesto — MemAvailable 25998 MiB ≥ limiar 20480 MiB (drop_caches/compact só vestem na escassez)
+[2026-12-21 17:15:30] ram F8: MemAvailable 25998→25998 MiB (+0 MiB — drop_caches=1 + compact_memory + blueman ocioso)
+[2026-12-21 17:15:30] --auto-safe: fase 2 pulada (sem prompts por desenho)
+[2026-12-21 17:15:30] fim: cache do pacman 1736→1736 MiB · TOTAL LIBERADO: 0 MiB
+[2026-12-21 17:15:30] fim: resumo notificado à sessão do uid 1000 (total liberado 0 MiB)
+[2026-12-22 18:55:39] ═══ elite-clean iniciado (TTY: sim · modo: --auto-safe · uid: 0 · HOME: /home/chris)
+[2026-12-22 18:55:39] porta: ppid=6213 pai: craft-clean 
+[2026-12-22 18:55:39] passo: paccache iniciado (cache grande pode levar até 1 min)
+[2026-12-22 18:55:39] paccache -rk1: OK (a política única da casa)
+[2026-12-22 18:55:39] paccache -ruk0: OK (desinstalados saem)
+[2026-12-22 18:55:39] passo: journalctl --vacuum-time=7d --vacuum-size=100M
+[2026-12-22 18:55:39] journal: 56→56 MiB (liberado 0 MiB)
+[2026-12-22 18:55:40] links quebrados: 4 removidos
+[2026-12-22 18:55:40] coredump: nenhum >7d
+[2026-12-22 18:55:40] /var/tmp: nenhum >7d
+[2026-12-22 18:55:40] passo: cache do Brave iniciado (checa navegador vivo antes de tocar)
+[2026-12-22 18:55:40] Brave cache: ausente
+[2026-12-22 18:55:40] passo: cache do Firefox iniciado (checa navegador vivo antes de tocar)
+[2026-12-22 18:55:40] Firefox cache: varrido (1037 MiB medidos por cache2)
+[2026-12-22 18:55:40] ram F16.1: pulo honesto — MemAvailable 29177 MiB ≥ limiar 20480 MiB (drop_caches/compact só vestem na escassez)
+[2026-12-22 18:55:40] ram F8: MemAvailable 29177→29177 MiB (+0 MiB — drop_caches=1 + compact_memory + blueman ocioso)
+[2026-12-22 18:55:40] --auto-safe: fase 2 pulada (sem prompts por desenho)
+[2026-12-22 18:55:40] fim: cache do pacman 1916→1762 MiB · TOTAL LIBERADO: 1191 MiB
+[2026-12-22 18:55:40] fim: resumo notificado à sessão do uid 1000 (total liberado 1191 MiB (≈ 1.2 GB))
+--- tail /home/chris/.cache/elite/compress.log ---
+2026-11-06 20:40:05 FALHA: Comprimir — O diálogo de compressão não abriu (zenity rc=255).
+--entry-text não tem suporte para este diálogo 
+
+A prova completa fica no log: /home/chris/.cache/elite/compress.log
+2026-11-06 22:06:17 FALHA: Comprimir — O diálogo de compressão não abriu (zenity rc=255).
+--entry-text não tem suporte para este diálogo 
+
+A prova completa fica no log: /home/chris/.cache/elite/compress.log
+2026-11-06 22:35:19 FALHA: Comprimir — O diálogo de compressão não abriu (zenity rc=255).
+--entry-text não tem suporte para este diálogo 
+
+A prova completa fica no log: /home/chris/.cache/elite/compress.log
+2026-12-16 17:29:02 tap elite: extração CEGA normalizada (1 destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do tap real: 0)
+2026-12-16 20:13:58 tap elite: extração CEGA normalizada (1 destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do tap real: 0)
+2026-12-16 21:14:46 tap elite: o 2-args vestiu pela GRAMÁTICA DO THUNAR (o xarchiver direto não vestiu — o tap real extraiu no diretório corrente; v163)
+2026-12-16 21:14:46 tap elite: extração CEGA normalizada (1 destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do caminho: 0)
+2026-12-16 21:14:46 tap elite: o 3-args vestiu pelo TAP REAL (o xarchiver direto não vestiu — a gramática nativa do plugin extraiu; v163)
+2026-12-16 21:14:46 tap elite: extração CEGA normalizada (1 destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do caminho: 0)
+2026-12-17 09:41:34 tap elite: extração CEGA normalizada (1 destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do caminho: 0)
+2026-12-17 09:41:34 tap elite: extração CEGA normalizada (1 destino(s) com u+rwX/u+rw — o ícone X do 0600/0000 de fora morre na porta; rc do caminho: 0)
+--- tail /home/chris/.cache/elite/display.log ---
+[2026-12-19 10:43:45] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-19 10:43:54] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-19 10:43:54] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-19 10:43:54] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-19 11:49:03] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-19 11:49:03] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-19 11:49:03] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-19 11:49:07] recover: já correu há 6s — sai (a rede viva já fez o ciclo; o guard decide)
+[2026-12-19 12:03:02] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-19 12:03:02] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-19 12:03:02] apply: realidade diverge do conf salvo (heartbeat 1/2 — a janela da corrida do watch: a escolha do dono no wdisplays grava em 8s; revertê-la antes seria desmanchar a mão dele)
+[2026-12-19 12:03:02] save: arrangement gravado (DP-2|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:enabled)
+[2026-12-19 14:03:52] apply: DP-2 não está presente agora — pulado (o conf fica)
+[2026-12-19 14:03:52] apply: fim (0 aplicado(s), 0 falha(s))
+[2026-12-19 14:03:59] apply: realidade diverge do conf salvo (heartbeat 1/2 — a janela da corrida do watch: a escolha do dono no wdisplays grava em 8s; revertê-la antes seria desmanchar a mão dele)
+[2026-12-19 14:04:00] apply: realidade ≠ conf salvo há ~10s e NINGUÉM escolheu isto (reversão/replug?) — REAPLICANDO o arranjo do dono (E134: a espera de 30s morreu)
+[2026-12-19 14:04:00] apply: DP-2 não está presente agora — pulado (o conf fica)
+[2026-12-19 14:04:00] apply: fim (0 aplicado(s), 0 falha(s))
+[2026-12-19 14:04:00] save: arrangement gravado (HDMI-A-1|mode:3840x2160@30.000000|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled)
+[2026-12-19 14:05:18] save: arrangement gravado (HDMI-A-1|mode:1920x1080@60.000000|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled)
+[2026-12-19 14:28:56] apply: HDMI-A-1 --mode 1920x1080@60.000000 --pos 0,0 --scale 1.000000 — OK
+[2026-12-19 14:28:56] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-19 14:32:25] apply: HDMI-A-1 --mode 1920x1080@60.000000 --pos 0,0 --scale 1.000000 — OK
+[2026-12-19 14:32:25] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-19 15:11:37] recover: HDMI-A-1 — ciclo off→1s→on→0.3s→mode 1920x1080@60.000000 (casado do '1920x1080@60.000000' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-19 15:11:37] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-19 15:11:37] save: arrangement gravado (HDMI-A-1|mode:1920x1080@60.000000|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled)
+[2026-12-19 15:18:29] apply: HDMI-A-1 --mode 1920x1080@60.000000 --pos 0,0 --scale 1.000000 — OK
+[2026-12-19 15:18:29] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-19 15:25:12] recover: HDMI-A-1 — ciclo off→1s→on→0.3s→mode 1920x1080@60.000000 (casado do '1920x1080@60.000000' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-19 15:25:12] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-19 15:25:12] save: arrangement gravado (HDMI-A-1|mode:1920x1080@60.000000|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled)
+[2026-12-20 10:13:55] apply: HDMI-A-1 --mode 1920x1080@60.000000 --pos 0,0 --scale 1.000000 — OK
+[2026-12-20 10:13:55] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-20 10:15:58] apply: HDMI-A-1 --mode 1920x1080@60.000000 --pos 0,0 --scale 1.000000 — OK
+[2026-12-20 10:15:58] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-20 14:42:19] recover: HDMI-A-1 — ciclo off→1s→on→0.3s→mode 1920x1080@60.000000 (casado do '1920x1080@60.000000' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-20 14:42:19] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-20 14:42:19] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-20 14:44:57] apply: HDMI-A-1 --mode 1920x1080@60.000000 --pos 0,0 --scale 1.000000 — OK
+[2026-12-20 14:44:57] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-21 10:51:45] apply: HDMI-A-1 --mode 1920x1080@60.000000 --pos 0,0 --scale 1.000000 — OK
+[2026-12-21 10:51:45] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-21 15:11:38] apply: HDMI-A-1 não está presente agora — pulado (o conf fica)
+[2026-12-21 15:11:38] apply: fim (0 aplicado(s), 0 falha(s))
+[2026-12-21 15:19:33] apply: HDMI-A-1 não está presente agora — pulado (o conf fica)
+[2026-12-21 15:19:33] apply: fim (0 aplicado(s), 0 falha(s))
+[2026-12-21 15:22:19] save: arrangement gravado (DP-2|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled)
+[2026-12-21 15:41:25] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 15:41:26] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 15:41:26] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 15:41:26] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 15:41:27] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 15:41:27] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 15:41:27] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 17:15:39] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 17:15:42] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 17:15:44] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 17:15:49] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 17:27:49] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 17:27:53] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-21 17:39:10] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-21 17:39:10] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-21 17:39:10] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-21 17:39:14] recover: já correu há 5s — sai (a rede viva já fez o ciclo; o guard decide)
+[2026-12-22 13:35:04] apply: DP-2 --mode 1920x1080@144.003006 --pos 0,0 --scale 1.000000 — OK
+[2026-12-22 13:35:04] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-22 18:54:23] apply: DP-2 --mode 1920x1080@144.003006 --pos 0,0 --scale 1.000000 — OK
+[2026-12-22 18:54:23] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-22 18:57:33] apply: DP-2 --mode 1920x1080@144.003006 --pos 0,0 --scale 1.000000 — OK
+[2026-12-22 18:57:33] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-22 19:03:57] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-22 19:29:37] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-22 19:29:37] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-22 19:29:37] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-22 19:31:25] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-22 19:31:25] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-22 19:31:26] save: arrangement gravado (DP-2|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled)
+[2026-12-22 21:15:30] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+[2026-12-22 21:23:55] switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)
+--- tail /home/chris/.cache/elite/dock.log ---
+lançado: foot
+guard em luto: foot.desktop — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)
+guard liberado: foot.desktop morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)
+GdkDisplay: items-changed no modelo de monitores — âncora/zona exclusiva re-afirmadas
+GdkDisplay: items-changed no modelo de monitores — âncora/zona exclusiva re-afirmadas
+guard em luto: foot.desktop — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)
+guard liberado: foot.desktop morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)
+guard em luto: foot.desktop — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)
+guard liberado: foot.desktop morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)
+lançado: foot
+lançado: foot
+lançado: foot
+lançado: foot
+lançado: foot
+guard em luto: foot.desktop — o lançador morreu SUJO (rc≠0); a graça E101 de 3s julga (mapeou = aposenta, venceu = libera honesto)
+guard liberado: foot.desktop morreu sem mapear (E88 + luto E101 de 3s vencido, rc≠0 — nenhuma janela nasceu, o log é honesto agora)
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.169 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+lançado: /usr/lib/firefox/firefox
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.169 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.170 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.170 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+lançado em scope própria: /usr/lib/firefox/firefox
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.170 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, v165)
+índice de .desktops: 110 chave(s) resolvíveis + 83 nome(s) de título
+pins remontados: 3 fixado(s)
+craft-dock-rs 1.0.170 iniciada: 3 pin(s) · bus.sock (BusClient persistente com reconexão 5→20→100ms E135 + Windows por push + verbos Req/Ack no mesmo fio · tick de segurança de 5s para ceifa/guard/pins) · cadeia de ícones E130/E132 ON (Flatpak reverse-DNS + Gear Lever + cache + .DirIcon + extração em thread) · Layer::Top com teclado NUNCA da dock (KeyboardMode::None — 1.0-105) · o MENU do direito na camada Overlay (1.0-109 §2.1 — SEMPRE acima da gaveta, o clique fora o desce SEM engolir o clique do ícone) · o ESCOPO HONESTO mora no cabeçalho deste arquivo
+lançado em scope própria: /usr/lib/firefox/firefox
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: qalculate-gtk
+lançado em scope própria: qalculate-gtk
+lançado em scope própria: qalculate-gtk
+lançado em scope própria: qalculate-gtk
+lançado em scope própria: qalculate-gtk
+lançado em scope própria: qalculate-gtk
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+GdkDisplay: items-changed no modelo de monitores — âncora/zona exclusiva re-afirmadas
+GdkDisplay: items-changed no modelo de monitores — âncora/zona exclusiva re-afirmadas
+GdkDisplay: items-changed no modelo de monitores — âncora/zona exclusiva re-afirmadas
+GdkDisplay: items-changed no modelo de monitores — âncora/zona exclusiva re-afirmadas
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+--- tail /home/chris/.cache/elite/flatpak.log ---
+[2026-11-14 18:19:08] limpar: runtimes/dados órfãos varridos (111 MiB → 111 MiB no /var/lib/flatpak)
+[2026-11-19 19:51:29] loja: aberta (o catálogo do Flathub sem terminal)
+[2026-11-19 19:52:24] atualizar: flatpak update -y (a pedido do menu)
+[2026-11-19 19:52:28] loja: aberta (o catálogo do Flathub sem terminal)
+[2026-11-19 19:52:33] limpar: runtimes/dados órfãos varridos (3413 MiB → 2869 MiB no /var/lib/flatpak)
+[2026-11-19 19:52:43] loja: fechada
+[2026-11-19 19:52:44] atualizar: OK
+[2026-11-19 19:52:47] loja: fechada
+[2026-11-20 08:29:06] loja: aberta (o catálogo do Flathub sem terminal)
+[2026-11-20 08:29:08] loja: fechada
+[2026-11-20 21:10:03] loja: aberta (o catálogo do Flathub sem terminal)
+[2026-11-20 21:10:05] loja: fechada
+[2026-11-20 21:10:23] loja: aberta (o catálogo do Flathub sem terminal)
+[2026-11-20 21:10:26] loja: fechada
+--- tail /home/chris/.cache/elite/game.log ---
+[2026-11-29 10:13:53] manual: ON (holder pid 43068 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 11:48:58] manual: ON (holder pid 1849 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 11:48:59] manual: OFF (holder pid 1849 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 11:50:40] manual: ON (holder pid 3859 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 11:50:41] manual: OFF (holder pid 3859 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 11:50:41] manual: ON (holder pid 3940 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 11:50:41] manual: OFF (holder pid 3940 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 13:15:32] manual: ON (holder pid 1506 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 13:15:33] manual: OFF (holder pid 1506 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 13:16:13] manual: ON (holder pid 2991 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 13:16:15] manual: OFF (holder pid 2991 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 13:18:42] manual: ON (holder pid 5690 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 13:26:36] manual: ON (holder pid 14804 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 13:26:36] manual: OFF (holder pid 14804 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 13:26:38] manual: ON (holder pid 14864 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 13:42:24] manual: OFF (holder pid 14864 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 13:42:26] manual: ON (holder pid 22192 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 13:42:29] manual: OFF (holder pid 22192 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 13:44:47] manual: ON (holder pid 24431 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 22:22:50] manual: ON (holder pid 5056 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 22:22:51] manual: OFF (holder pid 5056 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 22:22:51] manual: ON (holder pid 5115 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-29 22:22:51] manual: OFF (holder pid 5115 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-29 22:22:52] manual: ON (holder pid 5174 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 00:18:39] manual: ON (holder pid 23437 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 00:28:23] manual: ON (holder pid 1583 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 00:28:25] manual: OFF (holder pid 1583 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-30 00:28:26] manual: ON (holder pid 1698 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 00:28:28] manual: OFF (holder pid 1698 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-30 00:30:29] manual: ON (holder pid 4602 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 00:35:19] manual: OFF (holder pid 4602 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-30 00:35:20] manual: ON (holder pid 13366 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 15:09:15] manual: ON (holder pid 12064 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 15:09:15] manual: OFF (holder pid 12064 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-30 15:09:15] manual: ON (holder pid 12123 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 15:12:09] manual: ON (holder pid 1451 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 15:12:10] manual: OFF (holder pid 1451 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-11-30 15:14:10] manual: ON (holder pid 5133 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-11-30 15:15:53] manual: OFF (holder pid 5133 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 18:07:35] manual: ON (holder pid 2077 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 18:10:26] manual: OFF (holder pid 2077 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 18:10:27] manual: ON (holder pid 8331 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 18:10:27] manual: OFF (holder pid 8331 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 18:28:49] manual: ON (holder pid 24436 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 20:19:36] manual: OFF (holder pid 24436 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 20:37:11] manual: ON (holder pid 6555 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 21:59:17] manual: ON (holder pid 1578 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 22:01:13] manual: OFF (holder pid 1578 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 22:01:56] manual: ON (holder pid 11000 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 22:01:57] manual: OFF (holder pid 11000 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 22:01:57] manual: ON (holder pid 11059 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 22:02:28] manual: OFF (holder pid 11059 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 22:02:30] manual: ON (holder pid 11226 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 22:02:38] manual: OFF (holder pid 11226 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 22:05:26] manual: ON (holder pid 13062 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 22:17:19] manual: ON (holder pid 4096 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 22:54:51] manual: ON (holder pid 2158 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 22:54:53] manual: OFF (holder pid 2158 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 22:58:39] manual: ON (holder pid 1553 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:00:19] manual: OFF (holder pid 1553 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:00:20] manual: ON (holder pid 4597 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:00:21] manual: OFF (holder pid 4597 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:00:21] manual: ON (holder pid 4658 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:00:22] manual: OFF (holder pid 4658 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:00:24] manual: ON (holder pid 4741 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:00:24] manual: OFF (holder pid 4741 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:00:27] manual: ON (holder pid 4801 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:04:01] manual: OFF (holder pid 4801 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:07:28] manual: ON (holder pid 15429 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:11:00] manual: OFF (holder pid 15429 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:11:00] manual: ON (holder pid 18810 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:11:01] manual: OFF (holder pid 18810 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:11:01] manual: ON (holder pid 18869 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:11:02] manual: OFF (holder pid 18869 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:11:02] manual: ON (holder pid 18931 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:11:10] manual: OFF (holder pid 18931 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:11:15] manual: ON (holder pid 19000 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:11:15] manual: OFF (holder pid 19000 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+[2026-12-01 23:11:15] manual: ON (holder pid 19058 no gamemode + inhibitor logind idle:sleep armado — governador performance + GPU high)
+[2026-12-01 23:11:16] manual: OFF (holder pid 19058 liberado — o gamemode devolve o governor, o inhibitor morre com o grupo)
+--- tail /home/chris/.cache/elite/idle.log ---
+[2026-12-10 13:19:36] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-10 14:42:51] VIGÍLIA: destravado com o lock vivo por 810s (últimos 27 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-10 16:50:02] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-10 17:16:23] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-10 17:30:20] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-10 18:26:43] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-10 18:34:28] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-10 20:24:45] VIGÍLIA: suspendindo (travado há 15min sem mãos — contagem contínua E78, 31 ticks quietos; escuro e travado: acorda no lock)
+[2026-12-10 20:24:45] VIGÍLIA: systemctl suspend aceito (0s, rc=0) — a chamada é ASSÍNCRONA (E122); o veredito do sono é o que o journal mostra na janela:
+[2026-12-10 20:25:22] VIGÍLIA: journal SEM sono na janela da chamada (0s) — se o logind dormir depois, quem conta é o journal; o papel não chuta (E122)
+[2026-12-10 20:25:22] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-10 20:31:22] VIGÍLIA: destravado com o lock vivo por 360s (últimos 12 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-10 22:38:16] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-10 22:38:46] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-11 17:18:58] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-11 20:36:51] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-11 22:29:46] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-11 22:52:26] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-11 22:57:49] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-11 23:03:19] VIGÍLIA: destravado com o lock vivo por 330s (últimos 11 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-13 13:09:06] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-13 14:04:46] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-13 16:03:47] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-13 16:14:28] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-13 17:11:55] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-14 09:29:12] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-14 09:41:14] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-14 09:47:03] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-14 09:48:03] VIGÍLIA: destravado com o lock vivo por 60s (últimos 2 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-14 10:29:22] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-14 10:29:53] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-14 18:54:12] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-14 19:57:59] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-14 21:55:55] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-14 21:56:26] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 17:01:50] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 17:14:03] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 17:21:43] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 18:48:56] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 19:08:09] VIGÍLIA: suspendindo (travado há 15min sem mãos — contagem contínua E78, 31 ticks quietos; escuro e travado: acorda no lock)
+[2026-12-15 19:08:09] VIGÍLIA: systemctl suspend aceito (0s, rc=0) — a chamada é ASSÍNCRONA (E122); o veredito do sono é o que o journal mostra na janela:
+[2026-12-15 19:09:40] VIGÍLIA: journal SEM sono na janela da chamada (0s) — se o logind dormir depois, quem conta é o journal; o papel não chuta (E122)
+[2026-12-15 19:09:40] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 19:10:10] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 20:18:53] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 21:16:12] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 21:33:53] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 21:35:23] VIGÍLIA: destravado com o lock vivo por 90s (últimos 3 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 21:56:43] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 21:57:43] VIGÍLIA: destravado com o lock vivo por 60s (últimos 2 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 22:32:47] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 22:49:07] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-15 22:57:29] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-15 23:02:59] VIGÍLIA: destravado com o lock vivo por 330s (últimos 11 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-16 17:40:04] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-16 18:04:46] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-16 18:11:11] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-16 19:31:54] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-16 20:25:36] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-16 21:09:38] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-17 20:18:02] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-17 20:53:56] VIGÍLIA: destravado com o lock vivo por 660s (últimos 22 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-17 22:44:13] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-17 23:21:30] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 10:33:15] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 10:44:12] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 11:16:29] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 11:49:31] VIGÍLIA: destravado com o lock vivo por 630s (últimos 21 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 12:02:56] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 12:03:26] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 15:11:11] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 15:11:41] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-19 15:24:57] VIGÍLIA: armada — suspende com o lock vivo por 15min sem mãos (orelha: CPU do hyprlock; dormir exige ticks quietos)
+[2026-12-19 15:25:27] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-20 11:10:27] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-20 14:42:17] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-21 17:38:56] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-21 17:39:08] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-22 19:12:33] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-22 19:27:33] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+--- tail /home/chris/.cache/elite/lock.log ---
+[2026-12-10 20:25:18] if-needed: lock vivo — nada a fazer
+[2026-12-10 20:30:20] if-needed: lock vivo — nada a fazer
+[2026-12-10 21:50:22] spawn argv=[--if-needed] ppid=988
+[2026-12-10 22:38:16] if-needed: lock vivo — nada a fazer
+[2026-12-11 17:18:57] spawn argv=[--if-needed] ppid=1003
+[2026-12-11 20:35:50] if-needed: lock vivo — nada a fazer
+[2026-12-11 20:35:50] if-needed: lock vivo — nada a fazer
+[2026-12-11 22:29:45] spawn argv=[--if-needed] ppid=1003
+[2026-12-11 22:51:25] if-needed: lock vivo — nada a fazer
+[2026-12-11 22:51:25] if-needed: lock vivo — nada a fazer
+[2026-12-11 22:57:48] spawn argv=[--if-needed] ppid=1003
+[2026-12-13 13:09:05] spawn argv=[--if-needed] ppid=1048
+[2026-12-13 14:04:16] if-needed: lock vivo — nada a fazer
+[2026-12-13 14:04:16] if-needed: lock vivo — nada a fazer
+[2026-12-13 16:03:46] spawn argv=[--if-needed] ppid=1048
+[2026-12-13 16:13:57] if-needed: lock vivo — nada a fazer
+[2026-12-13 16:13:57] if-needed: lock vivo — nada a fazer
+[2026-12-13 17:11:54] spawn argv=[--if-needed] ppid=1048
+[2026-12-14 09:29:11] spawn argv=[--if-needed] ppid=1021
+[2026-12-14 09:40:44] if-needed: lock vivo — nada a fazer
+[2026-12-14 09:40:44] if-needed: lock vivo — nada a fazer
+[2026-12-14 09:47:02] spawn argv=[--if-needed] ppid=1021
+[2026-12-14 10:24:04] spawn argv=[--if-needed] ppid=1021
+[2026-12-14 10:29:22] if-needed: lock vivo — nada a fazer
+[2026-12-14 18:54:11] spawn argv=[--if-needed] ppid=991
+[2026-12-14 19:57:58] spawn argv=[--if-needed] ppid=975
+[2026-12-14 21:55:54] spawn argv=[--if-needed] ppid=991
+[2026-12-15 17:01:49] spawn argv=[--if-needed] ppid=983
+[2026-12-15 17:13:33] if-needed: lock vivo — nada a fazer
+[2026-12-15 17:13:33] if-needed: lock vivo — nada a fazer
+[2026-12-15 17:21:42] spawn argv=[--if-needed] ppid=18482
+[2026-12-15 18:03:29] if-needed: lock vivo — nada a fazer
+[2026-12-15 18:03:29] if-needed: lock vivo — nada a fazer
+[2026-12-15 18:48:55] spawn argv=[--if-needed] ppid=994
+[2026-12-15 19:03:09] if-needed: lock vivo — nada a fazer
+[2026-12-15 19:03:09] if-needed: lock vivo — nada a fazer
+[2026-12-15 19:09:34] if-needed: lock vivo — nada a fazer
+[2026-12-15 19:09:36] if-needed: lock vivo — nada a fazer
+[2026-12-15 20:18:52] spawn argv=[--if-needed] ppid=994
+[2026-12-15 21:15:12] if-needed: lock vivo — nada a fazer
+[2026-12-15 21:15:12] if-needed: lock vivo — nada a fazer
+[2026-12-15 21:33:52] spawn argv=[--if-needed] ppid=988
+[2026-12-15 21:47:31] spawn argv=[--if-needed] ppid=988
+[2026-12-15 21:56:43] if-needed: lock vivo — nada a fazer
+[2026-12-15 22:32:46] spawn argv=[--if-needed] ppid=988
+[2026-12-15 22:48:07] if-needed: lock vivo — nada a fazer
+[2026-12-15 22:48:07] if-needed: lock vivo — nada a fazer
+[2026-12-15 22:57:28] spawn argv=[--if-needed] ppid=968
+[2026-12-16 17:40:03] spawn argv=[--if-needed] ppid=999
+[2026-12-16 18:04:16] if-needed: lock vivo — nada a fazer
+[2026-12-16 18:04:16] if-needed: lock vivo — nada a fazer
+[2026-12-16 18:11:10] spawn argv=[--if-needed] ppid=999
+[2026-12-16 19:30:54] if-needed: lock vivo — nada a fazer
+[2026-12-16 19:30:54] if-needed: lock vivo — nada a fazer
+[2026-12-16 20:25:35] spawn argv=[--if-needed] ppid=999
+[2026-12-16 21:09:08] if-needed: lock vivo — nada a fazer
+[2026-12-16 21:09:08] if-needed: lock vivo — nada a fazer
+[2026-12-17 20:18:01] spawn argv=[--if-needed] ppid=975
+[2026-12-17 20:52:56] if-needed: lock vivo — nada a fazer
+[2026-12-17 20:52:56] if-needed: lock vivo — nada a fazer
+[2026-12-17 22:44:12] spawn argv=[--if-needed] ppid=1030
+[2026-12-17 23:20:59] if-needed: lock vivo — nada a fazer
+[2026-12-17 23:20:59] if-needed: lock vivo — nada a fazer
+[2026-12-19 10:33:14] spawn argv=[--if-needed] ppid=1046
+[2026-12-19 10:43:41] if-needed: lock vivo — nada a fazer
+[2026-12-19 10:43:41] if-needed: lock vivo — nada a fazer
+[2026-12-19 11:16:28] spawn argv=[--if-needed] ppid=1046
+[2026-12-19 11:49:00] if-needed: lock vivo — nada a fazer
+[2026-12-19 11:49:00] if-needed: lock vivo — nada a fazer
+[2026-12-19 12:02:55] spawn argv=[--if-needed] ppid=1046
+[2026-12-19 15:11:10] spawn argv=[--if-needed] ppid=1035
+[2026-12-19 15:24:56] spawn argv=[--if-needed] ppid=1012
+[2026-12-19 16:08:00] spawn argv=[--if-needed] ppid=1012
+[2026-12-20 11:10:26] spawn argv=[--if-needed] ppid=1047
+[2026-12-20 14:42:17] if-needed: lock vivo — nada a fazer
+[2026-12-21 17:38:56] spawn argv=[--if-needed] ppid=1076
+[2026-12-21 17:39:08] if-needed: lock vivo — nada a fazer
+[2026-12-22 19:12:32] spawn argv=[--if-needed] ppid=1075
+[2026-12-22 19:29:34] if-needed: lock vivo — nada a fazer
+[2026-12-22 19:29:34] if-needed: lock vivo — nada a fazer
+--- tail /home/chris/.cache/elite/menus.log ---
+[2026-11-23 18:32:10] Dock: desafixou vscodium.desktop (laço v4)
+[2026-11-23 18:32:12] Dock: gaveta fechada de fora (clique-fora/cross-dismiss) após 9 volta(s)
+[2026-11-23 18:32:31] Idle: abrindo (craft-menu — duas portas)
+[2026-11-23 18:34:33] Áudio: abrindo central (entradas)
+[2026-11-23 18:34:34] Áudio: abrindo o mixer completo (pavucontrol)
+[2026-11-23 18:35:28] Áudio: abrindo central (entradas)
+[2026-11-23 18:35:32] Áudio: abrindo central (entradas)
+[2026-11-23 18:35:36] Áudio: abrindo central (entradas)
+[2026-11-23 18:35:47] Áudio: abrindo central (saídas)
+[2026-11-23 18:35:48] Áudio: abrindo central (saídas)
+[2026-11-23 18:35:49] Áudio: abrindo central (saídas)
+[2026-11-23 18:35:55] Áudio: abrindo central (saídas)
+[2026-11-23 18:38:24] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 18:38:32] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=1) — benigno
+[2026-11-23 18:38:48] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 18:39:11] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=1) — benigno
+[2026-11-23 18:39:23] Sessão: abrindo (craft-menu)
+[2026-11-23 18:39:27] Sessão: fechado de fora (SIGTERM — cross-dismiss) — benigno
+[2026-11-23 18:39:45] Sessão: abrindo (craft-menu)
+[2026-11-23 18:39:47] Sessão: fechado pelo usuário (ESC) — benigno
+[2026-11-23 18:40:09] Sessão: abrindo (craft-menu)
+[2026-11-23 18:40:18] Sessão: can-suspend='' (vazio = erro/sem bus) · kernel-mem=sim — kernel sabe, tentando mesmo assim
+[2026-11-23 19:02:52] Sessão: abrindo (craft-menu)
+[2026-11-23 19:02:59] Sessão: abrindo (craft-menu)
+[2026-11-23 19:02:59] Sessão: toggle — 2ª chamada fechou o menu — benigno
+[2026-11-23 19:02:59] Sessão: fechado de fora (SIGTERM — cross-dismiss) — benigno
+[2026-11-23 19:03:05] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:03:06] Rede: desligar cabo de rede
+[2026-11-23 19:03:36] Rede: ligar cabo de rede
+[2026-11-23 19:03:38] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=1) — benigno
+[2026-11-23 19:04:06] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:05:48] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=1) — benigno
+[2026-11-23 19:07:22] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:07:26] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=1) — benigno
+[2026-11-23 19:07:43] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:07:44] Rede: rádio Wi-Fi ON
+[2026-11-23 19:07:46] Rede: varredura explícita (Atualizar)
+[2026-11-23 19:07:48] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:07:48] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=143) — benigno
+[2026-11-23 19:07:48] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=2) — benigno
+[2026-11-23 19:07:48] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=143) — benigno
+[2026-11-23 19:07:49] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:07:55] Rede: conexão salva 'Natalya Dias' — nmcli connection up
+[2026-11-23 19:07:55] Rede: 'Natalya Dias' falhou — stderr: Erro: Ativação da conexão falhou: No suitable device found for this connection (device enp7s0 not available because profile is not compatible with device (mismatching interface name)).
+[2026-11-23 19:08:00] Rede: ligando conexão 'Natalya Dias_5G'
+[2026-11-23 19:08:03] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:08:03] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=2) — benigno
+[2026-11-23 19:08:03] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=143) — benigno
+[2026-11-23 19:09:46] Áudio: abrindo central (saídas)
+[2026-11-23 19:10:25] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 19:11:41] Sessão: abrindo (craft-menu)
+[2026-11-23 19:11:41] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=143) — benigno
+[2026-11-23 19:11:51] Sessão: fechado pelo usuário (ESC) — benigno
+[2026-11-23 19:14:28] Dock: gaveta aberta (laço v4, 22 apps, 4 pins)
+[2026-11-23 19:14:53] Dock: fechado pelo usuário (ESC) após 1 volta(s) — a gaveta v4 fecha honesta
+[2026-11-23 19:22:32] Áudio: abrindo central (saídas)
+[2026-11-23 19:22:33] Áudio: abrindo o mixer completo (pavucontrol)
+[2026-11-23 20:18:55] gaveta: encerrada pelo clique-fora (martelo E98 — comm nwg-drawer)
+[2026-11-23 21:41:45] Sessão: abrindo (craft-menu)
+[2026-11-23 21:41:53] Sessão: fechado pelo usuário (ESC) — benigno
+[2026-11-23 22:11:35] Sessão: abrindo (craft-menu)
+[2026-11-23 22:11:36] Idle: abrindo (craft-menu — duas portas)
+[2026-11-23 22:11:41] Sessão: abrindo (craft-menu)
+[2026-11-23 22:11:43] Idle: abrindo (craft-menu — duas portas)
+[2026-11-23 22:35:24] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 22:35:25] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 22:35:25] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=2) — benigno
+[2026-11-23 22:35:25] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=143) — benigno
+[2026-11-23 22:35:39] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 22:35:40] Rede: abrindo central (craft-menu v4, âncora no botão)
+[2026-11-23 22:35:40] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=2) — benigno
+[2026-11-23 22:35:40] Rede: fechado pelo usuário (ESC)/toggle/cross-dismiss (rc=143) — benigno
+[2026-11-23 22:42:36] Sessão: abrindo (craft-menu)
+[2026-11-27 23:24:30] Rollback: abrindo (craft-pick)
+[2026-11-28 15:03:34] Rollback: abrindo (craft-pick)
+[2026-11-28 15:03:39] Rollback: nenhum snapshot para restaurar
+[2026-11-28 15:06:50] Rollback: abrindo (craft-pick)
+[2026-11-28 15:07:29] Rollback: fechado pelo usuário (ESC) — benigno — stderr: ;(craft-pick:18712): Gdk-WARNING **: 15:06:50.143: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: Nenhuma interface “org.freedesktop.po
+[2026-11-28 15:16:57] Rollback: abrindo (craft-pick)
+[2026-11-28 15:16:59] Rollback: fechado pelo usuário (ESC) — benigno — stderr: ;(craft-pick:27444): Gdk-WARNING **: 15:16:57.940: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: Nenhuma interface “org.freedesktop.po
+--- tail /home/chris/.cache/elite/player.log ---
+[2026-11-19 16:34:16] ENTROU (brave — aldn — icantbelieveiletyougetaway)
+[2026-11-19 16:36:32] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 16:36:33] ENTROU (brave — cursedcry — Your Lips Are My Cigarette)
+[2026-11-19 16:42:28] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 16:42:29] ENTROU (brave — Petite Meller, Kalman Chodakiewitz e Eli Shiffman — In Love With Myself)
+[2026-11-19 16:43:25] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 19:26:25] ENTROU (brave — aldn — icantbelieveiletyougetaway)
+[2026-11-19 19:26:38] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 19:26:53] ENTROU (brave — Lil Peep — Star Shopping)
+[2026-11-19 19:38:28] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 19:38:29] ENTROU (brave — aldn — icantbelieveiletyougetaway)
+[2026-11-19 19:45:15] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 20:01:03] ENTROU (brave — aldn — icantbelieveiletyougetaway)
+[2026-11-19 20:03:19] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 20:03:20] ENTROU (brave — ThxSoMch — SPIT IN MY FACE!)
+[2026-11-19 20:07:21] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-19 20:09:51] ENTROU (brave — otuka — let me go)
+[2026-11-19 20:09:55] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-21 13:17:45] ENTROU (brave — Teste de Dock e Jogos - Google Gemini)
+[2026-11-22 10:31:37] ENTROU (brave — GALO VÉIO — ZELDA MULTIPLAYER RODANDO NO PC SEM EMULADOR! 🎮🔥#zelda #nintendoswitch2 #game #zeldaremake)
+[2026-11-22 10:32:10] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-22 19:51:47] ENTROU (brave — Assistir Premiere Clubes - Online - 24 Horas - Ao Vivo)
+[2026-11-22 19:52:12] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-22 19:52:19] ENTROU (brave — Assistir SporTV - Online - 24 Horas - Ao Vivo)
+[2026-11-22 19:52:38] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-22 19:53:23] ENTROU (brave — FUTEBOLPLAYHD: Placar ao Vivo, Gol a Gol da Rodada)
+[2026-11-22 19:53:34] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-22 19:53:36] ENTROU (brave — FUTEBOLPLAYHD: Placar ao Vivo, Gol a Gol da Rodada)
+[2026-11-22 19:53:51] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-22 19:54:18] ENTROU (brave — Assistir RB Bragantino x Vasco ao vivo online 22/11/2026 FuteMax Oficial)
+[2026-11-22 20:00:17] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-22 20:00:38] ENTROU (brave — Assistir RB Bragantino x Vasco ao vivo online 22/11/2026 FuteMax Oficial)
+[2026-11-22 20:05:05] ENTROU (brave — Assistir RB Bragantino x Vasco ao vivo online 22/11/2026 FuteMax Oficial)
+[2026-11-22 21:41:03] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+[2026-11-23 19:22:28] ENTROU (brave — Teste de Dock e Jogos - Google Gemini)
+[2026-11-23 20:12:45] SAIU (brave — sem reprodução viva no bus: o off do on/off do dono)
+
+=== 03 · BUG #1: SCREENSAVER / ELITE-DAEMON ===
+NAME                                TYPE      SIGNATURE RESULT/VALUE FLAGS
+org.freedesktop.DBus.Introspectable interface -         -            -
+.Introspect                         method    -         s            -
+org.freedesktop.DBus.Peer           interface -         -            -
+.GetMachineId                       method    -         s            -
+.Ping                               method    -         -            -
+org.freedesktop.DBus.Properties     interface -         -            -
+.Get                                method    ss        v            -
+.GetAll                             method    s         a{sv}        -
+.Set                                method    ssv       -            -
+.PropertiesChanged                  signal    sa{sv}as  -            -
+org.freedesktop.ScreenSaver         interface -         -            -
+.GetActive                          method    -         b            -
+.GetActiveTime                      method    -         u            -
+.GetSessionIdleTime                 method    -         u            -
+.Inhibit                            method    ss        u            -
+.SetActive                          method    b         -            -
+.Uninhibit                          method    u         -            -
+Failed to introspect object /ScreenSaver of service org.freedesktop.ScreenSaver: Unknown object '/ScreenSaver'
+--- erros UnInhibit (ultimas 40) ---
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:05 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:05 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 19:32:17 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:32:34 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:32:56 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:33:43 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:33:47 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:34:02 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:34:08 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:34:52 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:35:03 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:36:06 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:36:13 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:36:44 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:36:50 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:37:27 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:37:44 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:38:27 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:40:38 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:40:41 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 19:41:02 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:12:10 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:12:51 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:12:55 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:13:46 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:13:49 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:14:02 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:16:53 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:17:04 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:18:11 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:18:23 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:19:29 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:22:42 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:24:30 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:24:56 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:25:12 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:25:30 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:27:13 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+dez 22 21:27:20 archpc xdg-desktop-portal-gtk[1227]: Backend call failed: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Unknown method 'UnInhibit'
+--- elite-daemon cgroup / threads ---
+MainPID=1075
+NRestarts=0
+ControlGroup=/user.slice/user-1000.slice/user@1000.service/app.slice/elite-daemon.service
+MemoryCurrent=108437504
+TasksCurrent=72
+KillMode=process
+
+=== 04 · BUG #2: UDEV REGRA 88 ===
+--- /etc/udev/rules.d/60-elite-hardware-uaccess.rules ---
+    80	# [ -e "$h" ] cobra a existência — o pathname de era sem irmão não
+    81	# executa nada); o quoting duplo protege os caminhos com espaço).
+    82	# v170.4 — O if-fi VESTE O GUARDE (o arremate do arremate: o
+    83	# `[ -e "$h" ] && udevadm ...` devolve exit 1 do /bin/sh quando o GLOB
+    84	# não casa nenhum irmão — o sh termina com o status do comando NÃO
+    85	# executado e o udevd registra o RUN como falho no evento de TODO
+    86	# joystick sem hidraw irmão; o if-fi executa ZERO comandos e termina 0
+    87	# — o log do udevd fica limpo e a perseguição segue honesta)
+    88	ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", RUN{program}+="/bin/sh -c 'for h in /sys%p/../../hidraw/hidraw*; do if [ -e \"$h\" ]; then udevadm test-builtin uaccess \"$h\"; fi; done'"
+    89	ACTION=="add|change", KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"
+    90	ACTION=="add|change", KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
+    91	# Android USB — adb/fastboot/scrcpy (os vendors do AOSP + a casa: o
+    92	# 18d1 é o Google/Android genérico que a MAIORIA dos aparelhos fala)
+    93	ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", TAG+="uaccess"
+    94	ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", TAG+="uaccess"
+    95	ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2717", TAG+="uaccess"
+Reading rules file: /etc/udev/rules.d/60-elite-hardware-uaccess.rules
+/etc/udev/rules.d/60-elite-hardware-uaccess.rules:88 Invalid value "/bin/sh -c 'for h in /sys%p/../../hidraw/hidraw*; do if [ -e "$h" ]; then udevadm test-builtin uaccess "$h"; fi; done'" for RUN (char 63: invalid substitution type), ignoring.
+Reading rules file: /etc/udev/rules.d/60-elite-iosched.rules
+Reading rules file: /usr/lib/udev/rules.d/60-persistent-hidraw.rules
+Reading rules file: /usr/lib/udev/rules.d/70-uaccess.rules
+
+=== 05 · BUG #3: XDG-DESKTOP-PORTAL-WLR ===
+# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33)
+# chooser_type=default: o portal alimenta o escolhedor pela stdin
+# (Monitor:/Window:) e lê a linha escolhida na stdout — o fuzzel de era
+# sai da casa inteira; o seletor veste o tema Elite com filtro, setas
+# e o botão de gravação (gpu-screen-recorder) na MESMA janela.
+[screencast]
+chooser_type=default
+chooser_cmd=/usr/local/bin/craft-portal-chooser
+--- diff com backup ---
+--- /home/chris/.config/xdg-desktop-portal-wlr/config.bak-elite-v1701	2026-12-11 23:26:01.000000000 -0300
++++ /home/chris/.config/xdg-desktop-portal-wlr/config	2026-12-22 18:55:50.071241422 -0300
+@@ -5,4 +5,4 @@
+ # e o botão de gravação (gpu-screen-recorder) na MESMA janela.
+ [screencast]
+ chooser_type=default
+-chooser_cmd=craft-portal-chooser
++chooser_cmd=/usr/local/bin/craft-portal-chooser
+-rwxr-xr-x 1 root root 600168 22 dez 18:16 /usr/local/bin/craft-portal-chooser
+--- man chooser_type ---
+--- journal portal-wlr ---
+dez 22 18:57:33 archpc systemd[914]: Starting Portal service (wlroots implementation)...
+dez 22 18:57:33 archpc systemd[914]: Started Portal service (wlroots implementation).
+dez 22 19:02:07 archpc xdg-desktop-portal-wlr[8439]: /bin/sh: linha 1: wofi: comando não encontrado
+dez 22 19:02:07 archpc xdg-desktop-portal-wlr[8440]: /bin/sh: linha 1: rofi: comando não encontrado
+dez 22 19:02:07 archpc xdg-desktop-portal-wlr[8442]: /bin/sh: linha 1: mew: comando não encontrado
+dez 22 19:02:07 archpc xdg-desktop-portal-wlr[1321]: 2026/12/22 19:02:07 [ERROR] - wlroots: no output found
+dez 22 19:02:17 archpc xdg-desktop-portal-wlr[8521]: /bin/sh: linha 1: rofi: comando não encontrado
+dez 22 19:02:17 archpc xdg-desktop-portal-wlr[1321]: 2026/12/22 19:02:17 [ERROR] - wlroots: no output found
+
+=== 06 · BUG #4: GAMEMODED / EPP / ELITE-POWER ===
+; Archcraft ELITE - gamemode.ini (E103 -> v170.2 - o MINIMO DO GAMEMODED)
+; ------------------------------------------------------------------------
+; DONO UNICO DO SYSFS DE PERFORMANCE: O ELITE-POWER (documentado).
+;   O gamemoded NAO veste governor/EPP/DPM de CPU nem GPU nesta casa:
+;   esses knobs pertencem ao elite-power (o escritor com SNAPSHOT EXATO
+;   em /run/elite/game-state.json - o estado de antes do jogo volta
+;   INTATO na saida, e o eco do SMU nao re-veste valor que ja veste).
+;   O desiredgov/apply_gpu_optimisations/gpu_device de era MORRERAM
+;   aqui e nos rigs vivos (v170.2): dois donos vestindo o mesmo knob
+;   de graus diferentes = estado misto (CPU performance + GPU low) e
+;   restauracao impossivel. O gamemoded segue no que e DELE: reaper
+;   dos clientes, prioridade de processo e o inibidor de screensaver
+;   (que a casa atende pelo elite-daemon, o dono do ScreenSaver bus).
+; Formato: comentarios com ; e linhas ASCII (o parser inih do gamemoded
+; recusa byte nao-ASCII fora de comentario - o cabecalho UTF-8 de era
+; vestia "error on line 1" no gamemoded -t e a config INTEIRA caia no
+; default de fabrica).
+; Referencia: gamemoded(8) / man gamemode.ini
+; ------------------------------------------------------------------------
+
+[general]
+; frequencia do reaper (s) - o daemon confere os pids registrados
+reaper_freq=5
+; renice 0: o BORE + ananicy-cpp da casa ja mandam no scheduling - nice
+; extra lutaria com as regras CachyOS (a licao v2.2 da leveza radical)
+renice=0
+; i/o de jogo na classe do desktop (o zstd/btrfs da casa agradece)
+ioprio=0
+; o lock da casa (craft-lock/vigil + elite-daemon) manda no sono; jogos
+; que pedem o GameMode inibem o screensaver pelo bus que o daemon possui
+inhibit_screensaver=1
+--- sysfs CPU ---
+/sys/devices/system/cpu/cpu0/cpufreq/scaling_driver:amd-pstate-epp
+/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor:powersave
+/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference:performance
+/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_available_preferences:default performance balance_performance balance_power power custom dynamic 
+balanced
+--- janela 18:57:55-18:58:10 ---
+dez 22 18:57:56 archpc systemd[914]: Started [systemd-run] /usr/bin/sh -c foot.
+dez 22 18:58:00 archpc systemd[914]: Starting gamemoded...
+dez 22 18:58:00 archpc systemd[914]: Started gamemoded.
+dez 22 18:58:00 archpc pkexec[2469]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:00 archpc pkexec[2469]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:00 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:00 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 1 — a vigília respeita; v169)
+dez 22 18:58:00 archpc gamemoded[2467]: ERROR: Skipping ioprio on client [2466,2466]: ioprio was (0) but we expected (4)
+dez 22 18:58:00 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:00 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:00 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:00 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.46 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:00 archpc pkexec[2477]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:00 archpc pkexec[2477]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:00 archpc pkexec[2482]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:00 archpc pkexec[2482]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:00 archpc pkexec[2489]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:00 archpc pkexec[2489]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:00 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:00 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 2 — a vigília respeita; v169)
+dez 22 18:58:00 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:00 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:00 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:00 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.50 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:00 archpc pkexec[2497]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:00 archpc pkexec[2497]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:00 archpc pkexec[2503]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:00 archpc pkexec[2503]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:00 archpc pkexec[2512]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:00 archpc pkexec[2512]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:00 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:00 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 3 — a vigília respeita; v169)
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:05 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:05 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.56 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:05 archpc pkexec[2519]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2519]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:05 archpc pkexec[2524]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2524]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Could not inspect tasks for client [2511]! Skipping ioprio optimisation.
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Unable to find executable for PID 2511: No such file or directory
+dez 22 18:58:05 archpc pkexec[2531]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2531]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 4 — a vigília respeita; v169)
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:05 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:05 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.60 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:05 archpc pkexec[2538]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2538]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:05 archpc pkexec[2545]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2545]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:05 archpc pkexec[2551]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2551]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 5 — a vigília respeita; v169)
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:05 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:05 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.63 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:05 archpc pkexec[2557]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2557]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:05 archpc pkexec[2562]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2562]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:05 archpc pkexec[2569]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2569]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 6 — a vigília respeita; v169)
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:05 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:05 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.66 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:05 archpc pkexec[2575]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2575]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:05 archpc pkexec[2582]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2582]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:05 archpc pkexec[2589]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2589]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 7 — a vigília respeita; v169)
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:05 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:05 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.69 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:05 archpc pkexec[2598]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2598]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:05 archpc pkexec[2604]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2604]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:05 archpc pkexec[2610]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2610]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set performance]
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to open file for read /sys/class/powercap/intel-rapl/intel-rapl:0/intel-rapl:0:0/energy_uj
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: Inhibit de 'com.feralinteractive.GameMode' aceito (cookie 8 — a vigília respeita; v169)
+dez 22 18:58:05 archpc gamemoded[2467]: ERROR: Failed to call UnInhibit on org.freedesktop.ScreenSaver: Invalid request descriptor
+dez 22 18:58:05 archpc gamemoded[2467]:         org.freedesktop.DBus.Error.UnknownMethod
+dez 22 18:58:05 archpc gamemoded[2467]:         Unknown method 'UnInhibit'
+dez 22 18:58:05 archpc elite-daemon[1075]: elite-daemon screensaver: 1 cookie(s) do dono :1.72 CEIFADOS (o bus morreu com eles — o inibidor órfão não segura a vigília; v169)
+dez 22 18:58:05 archpc pkexec[2618]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2618]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/procsysctl split_lock_mitigate 0]
+dez 22 18:58:05 archpc pkexec[2623]: pam_unix(polkit-1:session): session opened for user root(uid=0) by (uid=1000)
+dez 22 18:58:05 archpc pkexec[2623]: chris: Executing command [USER=root] [TTY=unknown] [CWD=/home/chris] [COMMAND=/usr/lib/gamemode/cpugovctl set powersave]
+dez 22 18:58:08 archpc systemd[914]: Starting Virtual filesystem service - disk device monitor...
+dez 22 18:58:08 archpc systemd[914]: Started Virtual filesystem service - disk device monitor.
+dez 22 18:58:08 archpc systemd[914]: Starting Virtual filesystem service - Media Transfer Protocol monitor...
+dez 22 18:58:08 archpc systemd[914]: Started Virtual filesystem service - Media Transfer Protocol monitor.
+--- gamemode defaults/man ---
+ls: não foi possível acessar '/usr/share/gamemode/': Arquivo ou diretório inexistente
+--- elite-power EPP/governor ---
+11:#      ativar o jogo, o estado REAL de cada knob modificado (governor, EPP,
+17:#      arranque seguinte veste `modo balanceado`, o elite-power vê o papel
+22:#      cpu*/cpufreq (scaling_governor + energy_performance_preference
+26:#      AMD (0x1002) veste power_dpm_force_performance_level=high e o
+43:#   elite-power modo jogo|performance|balanceado|economia|bateria  (o daemon; bateria = v157)
+62:        echo "uso: elite-power modo jogo|performance|balanceado|economia|bateria"
+65:        echo "  modo jogo:        CPU performance · EPP performance · boost ON"
+72:        echo "  modo performance: CPU performance · EPP performance · GPU high"
+73:        echo "  modo balanceado:  CPU schedutil  · EPP balance_performance · auto"
+74:        echo "  modo economia:    CPU powersave  · EPP power · GPU low"
+75:        echo "  modo bateria:     CPU schedutil  · EPP balance_power · GPU low (v157: o cabo"
+76:        echo "                    na bateria ≥ 25% — amd-pstate-epp E intel_pstate, sem"
+131:    # a CPU: governador + EPP de TODA política gravável
+132:    for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+136:    for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+152:                _f="$d/power_dpm_force_performance_level"
+153:                [ -w "$_f" ] && printf '%s|%s\n' "sys$(rel_sys "$d")/power_dpm_force_performance_level" "$(cat "$_f" 2>/dev/null)"
+197:# em power_dpm_force_performance_level acorda o firmware — e o verbo
+211:# v170.2 — O ALVO DO CHÃO (a leitura do runtime): o governor pedido pode
+212:# não existir no driver desta máquina (o amd-pstate-epp e o intel_pstate
+213:# NÃO oferecem schedutil — a lista deles é performance/powersave e o EPP
+217:# powersave → powersave com o EPP vestindo; senão o primeiro da lista).
+218:gov_da_lista() { # $1 = alvo pedido · $2 = nó scaling_available_governors
+224:        *powersave*) printf '%s' "powersave" ;;
+229:# v170.2 — O EPP DO CHÃO: o mesmo juízo para o EPP (o nó
+230:# energy_performance_available_preferences fala os que a máquina veste;
+232:epp_da_lista() { # $1 = alvo EPP · $2 = nó energy_performance_available_preferences
+399:# daemon (game.rs veste_arranque → modo balanceado) e em toda saída de
+514:EPP=""
+524:            jogo)         GOV=performance; DPM=high; EPP=performance; JOGO=1 ;;
+525:            performance)  GOV=performance; DPM=high; EPP=performance ;;
+526:            balanceado)   GOV=schedutil;   DPM=auto; EPP=balance_performance ;;
+527:            economia)     GOV=powersave;   DPM=low;  EPP=power ;;
+528:            # v157 — O CABO NA BATERIA (≥ 25%): o EPP balance_power é o meio
+529:            # termo do amd-pstate-epp E do intel_pstate (o nó é o MESMO
+530:            # energy_performance_preference — zero platform_profile no
+532:            bateria)      GOV=schedutil;   DPM=low;  EPP=balance_power ;;
+533:            *) echo "elite-power: modo inválido '${2:-}' (jogo|performance|balanceado|economia — ver --help)" >&2; exit 2 ;;
+539:        # v170.2 — O PAR COERENTE É A LEI (o estado misto — CPU performance
+540:        # com GPU low — morre aqui): o DPM é o CANÔNICO do governor; o par
+544:            performance) DPM=high; EPP=performance ;;
+545:            schedutil)   DPM=auto; EPP=balance_performance ;;
+546:            powersave)   DPM=low;  EPP=power ;;
+556:            echo "elite-power: o par misto '$GOV + $_ped' foi recusado — o par coerente do governor veste ($GOV + $DPM — v170.2: um dono, um estado)" >&2
+600:# ── CPU: O GOVERNADOR + O EPP (amd-pstate/intel_pstate entregam o nó; o
+604:EPP_REAL="$EPP"
+606:for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+608:    # v170.2 — O ALVO DO CHÃO: o governor pedido só veste se a lista do
+609:    # driver o tem (schedutil NUNCA é escrito no amd-pstate-epp/intel_pstate
+610:    # — a lista deles não o fala e o powersave com o EPP é o par honesto)
+611:    _alvo="$(gov_da_lista "$GOV" "${f%scaling_governor}scaling_available_governors")"
+618:EPP_OK=0
+619:for f in "$SYSFS"/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+621:    _alvo_epp="$(epp_da_lista "$EPP" "${f%energy_performance_preference}energy_performance_available_preferences")"
+622:    veste_no "$f" "$_alvo_epp"
+623:    case $? in 0|1) EPP_OK=$((EPP_OK + 1)); EPP_REAL="$_alvo_epp" ;; *) : ;; esac
+652:            _f="$d/power_dpm_force_performance_level"
+745:    echo "elite-power: plano de JOGO vestido — CPU $GOV_REAL ($CPU_OK cpu, driver $DRIVER · EPP $EPP_REAL em $EPP_OK · boost $BOOST_OK nó) · GPU AMD $DPM ($GPU_OK card) · pp 3D_FULL_SCREEN ($PP_OK nó) · Intel min→boost ($INTEL_OK nó) · NVIDIA pm+PowerMizer ($NV_OK) · split_lock 0 ($SL_OK) · VRR ON · renice -5/BE0 ($NICE_OK proc) · snapshot em $SNAPSHOT"
+747:    echo "elite-power: plano vestido — CPU $GOV_REAL ($CPU_OK cpu, driver $DRIVER · EPP $EPP_REAL em $EPP_OK) · GPU $DPM ($GPU_OK card amd) · pp BOOTUP_DEFAULT ($PP_OK nó) · VRR OFF (best-effort)"
+
+=== 07 · BLUETOOTH / S3 / HIGIENE ===
+Controller F0:42:1C:62:5A:BF (public)
+	Manufacturer: 0x0002 (2)
+	Version: 0x06 (6)
+	Name: archpc
+	Alias: archpc
+	Class: 0x006c0104 (7078148)
+	Powered: yes
+	PowerState: on
+	Discoverable: no
+	DiscoverableTimeout: 0x000000b4 (180)
+	Pairable: yes
+	UUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)
+	UUID: Handsfree Audio Gateway   (0000111f-0000-1000-8000-00805f9b34fb)
+	UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Sink                (0000110b-0000-1000-8000-00805f9b34fb)
+	UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)
+	UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)
+Device ED:25:F0:0E:B7:A4 HB200
+dez 22 18:57:31 archpc systemd[1]: elite-acpi-wakeup.service: Deactivated successfully.
+dez 22 19:08:52 archpc dbus-broker[690]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.42.
+dez 22 19:08:55 archpc dbus-broker[690]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.42.
+dez 22 19:09:00 archpc dbus-broker[690]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.42.
+dez 22 19:27:33 archpc kernel: PM: suspend entry (deep)
+dez 22 19:29:33 archpc dbus-broker[690]: A security policy denied :1.8 to send method call /midi/profile:org.bluez.GattProfile1.Release to :1.42.
+dez 22 19:29:34 archpc kernel: PM: suspend exit
+net.core.netdev_max_backlog = 4096
+net.core.default_qdisc = fq
+atenção: elite-system: /etc/modules-load.d/elite-sensors.conf (Última modificação incorreta)
+atenção: elite-system: /etc/modules-load.d/elite-sensors.conf (Tamanho incorreto)
+atenção: elite-system: /etc/modules-load.d/elite-sensors.conf (soma de verificação SHA256 incorreta)
+atenção: elite-system: /etc/polkit-1/rules.d (GID incorreto)
+atenção: elite-system: /etc/polkit-1/rules.d/49-elite.rules (GID incorreto)
+atenção: elite-system: /etc/polkit-1/rules.d/50-elite-gamemode.rules (GID incorreto)
+atenção: elite-system: /etc/polkit-1/rules.d/50-elite-power.rules (GID incorreto)
+elite-system: total de 312 arquivos, 5 arquivos alterados
+750 root:polkitd /etc/polkit-1/rules.d
+750 root:polkitd /usr/share/polkit-1/rules.d
+644 root:polkitd /etc/polkit-1/rules.d/49-elite-desktop.rules
+644 root:polkitd /etc/polkit-1/rules.d/49-elite.rules
+644 root:polkitd /etc/polkit-1/rules.d/50-elite-gamemode.rules
+644 root:polkitd /etc/polkit-1/rules.d/50-elite-network.rules
+644 root:polkitd /etc/polkit-1/rules.d/50-elite-power.rules
+644 root:root /etc/modules-load.d/elite-sensors.conf
+--- elite-sensors.conf ---
+# ── ELITE (E106/5b · E190): os chips que ESTA máquina provou no
+# /sys/class/hwmon (a sonda da dose; os candidatos da fábrica:
+# nct6775/it87 + o termômetro do VENDOR — AMD k10temp · Intel
+# coretemp, o da casa errada nunca é convidado — quem sobe sem
+# hwmon novo desce na hora).
+nct6775
+k10temp
+--- diff hyprlock skel vs user ---
+--- /etc/skel/.config/hypr/hyprlock.conf	2026-11-03 20:20:54.000000000 -0300
++++ /home/chris/.config/hypr/hyprlock.conf	2026-12-22 18:16:16.000000000 -0300
+@@ -1,67 +1,110 @@
+-# Archcraft ELITE · hyprlock — a tela de lock do rice (v1.7)
++# Archcraft ELITE · hyprlock — a tela de lock do rice (v8 — BLOCO 4)
++# (v170.3 — ignore_empty_input=true no general: o Enter no campo vazio
++#  não queima tentativa de PAM; o resto das chaves re-auditado — todas
++#  vivas na família 0.6-0.9 do hyprlock)
++# (entregue por craft-rice — a lock skin da casa; o marcador autoriza o
++#  craft-rice a renovar este arquivo em homes VIVOS: sem ele, ou fóssil
++#  conhecido, o rice não toca — E91)
+ # ─────────────────────────────────────────────────────────────────────
+ # Substitui o swaylock (que travava numa tela branca estática — o fix
+ # visual mais pedido do burn test). hyprlock roda no labwc pelo protocolo
+ # ext-session-lock-v1 (labwc o implementa nativamente — labwc.github.io/
+ # integration; casos documentados: hyprlock #607/#211, labwc #3672).
+ #
+-# v1.7 — OS 3 DEFEITOS DO BURN TEST DA v1.6.2 (fotos do dono), curados:
+-#   1. PLACEHOLDER COM MARCAÇÃO CRU — a marcação Pango aparecia LITERAL
+-#      na tela: o hyprlock NÃO parseia markup no placeholder (o
+-#      example.conf oficial usa texto plano: "Input password...").
+-#      Cura: texto PLANO em placeholder/fail/check — as CORES já são
+-#      propriedade própria (check_color/fail_color/font_color), a
+-#      marcação era redundante e só vazava.
+-#   2. O "A" GIGANTE — o avatar (logo do Archcraft) saiu do lock
+-#      (pergunta literal do dono no burn test). Lock minimalista: fundo
+-#      desfocado + relógio + data + usuário + campo. Quem quiser avatar
+-#      de volta é uma colagem do bloco image do exemplo oficial
+-#      (wiki.hyprland.org/Hypr-Ecosystem/hyprlock).
+-#   3. RELÓGIO NA BORDA — valign=top com offset 48 encostava no topo
+-#      (e sumia atrás da light bar do monitor). Agora: relógio a 300px
+-#      do topo e data a 440 — terço superior, com respiro, em qualquer
+-#      resolução (1080p→4K).
++# v5 (E100 — a diretriz do dono: "se a tela de bloqueio fosse mais próxima
++#   daquela [o greeter do SDDM, a tela de saída de sessão]... ficar lá o
++#   usuário, ter um relógio, talvez aquele esquema lá de data... menos
++#   redundante, mais interessante visualmente"): a v5 é IRMÃ DO GREETER —
++#   o MESMO sistema visual, adaptado ao lock. RELÓGIO GRANDE + DATA no
++#   esquema do greeter ("domingo, 9 de novembro"); o FUNDO é O WALLPAPER
++#   borrado (lei v2.5.0 do dono — continuidade com o desktop, nunca a
++#   foto das janelas abertas).
+ #
+-# DESIGN (especificação do dono, v1.5 · ATUALIZADA na v2.5.0): fundo = O
+-#   WALLPAPER do desktop (o mesmo do swaybg) + blur alto + dim; relógio
+-#   GRANDE + data; campo com borda mauve, placeholder "Digite a senha para
+-#   desbloquear", SEMPRE visível (fade_on_empty = false); asteriscos
+-#   (dots_text_format = *), "Validando…" âmbar durante o PAM, "Senha
+-#   Incorreta" vermelho na falha.
+-#   v2.5.0 — o dono: "ele deve ficar só o wallpaper com Blur e não mostrar
+-#   as janelas abertas e etc como o PC estava antes de ir pra tela de
+-#   bloqueio/idle". O path=screenshot (foto da TELA — janelas incluídas)
+-#   saiu: quem garante o arquivo certo é o craft-lock (png→jpg, a MESMA
+-#   cadeia do swaybg; sem nenhum wallpaper, o color do bloco assume —
+-#   preto AMOLED, o mesmo fallback do autostart). O default aqui cobre o
+-#   hyprlock invocado sem o craft-lock (loginctl lock-session).
++#   ⚠ A LEI DO SINAL (o réu silencioso de TRÊS eras, provado no fonte do
++#   hyprlock — IWidget::posFromHVAlign + Mat3x3::outputProjection: o eixo
++#   Y do plano é PRA CIMA, y=0 é o PÉ da tela e y=H é a CABEÇA):
++#     · valign = top    ⇒ position y NUNCA positivo — +300 são 300px
++#       ACIMA da tela: o relógio da v1.7/v3/v4 JAMAIS renderizou;
++#     · valign = bottom ⇒ position y NUNCA negativo;
++#     · a suíte cobra a lei — conf com o sinal torto não passa da
++#       porteira.
+ #
+-# Acionado por: swayidle (craft-idle: lock min → apagar min+5 · before-
+-# sleep), craft-lock (atalho/labwc menu) e craft-logout.
+-# Sintaxe: wiki.hyprland.org/Hypr-Ecosystem/hyprlock (example.conf).
++# v7 (E106 — A TELA LIMPA): o bloco avatar, a pílula do usuário, o glifo
++#   e o NOME SAÍRAM INTEIROS — o lock fica com RELÓGIO + DATA no alto, o
++#   campo de senha no centro e o rodapé de status.
++#
++# v8 (BLOCO 4 — A PALETA OFICIAL DA CASA, a diretriz da Diretriz Mestre):
++#   o lock veste OS MESMOS TOKENS do desktop (docs/skills/
++#   02-paleta-oficial.md — a era das paletas irmãs por aproximação acaba:
++#   o v5/v7 aproximava o theme.conf antigo do SDDM #D8D8D8/#5294E2/#E06B74,
++#   hoje o desktop inteiro veste Catppuccin Mocha + acento purple-500 e
++#   o lock ficou atrás):
++#     · RELÓGIO/TÍTULO nítido #f8fafc (o token elite-text-bright — o
++#       mesmo do relógio da barra) · DATA #cdd6f4 (elite-text);
++#     · O CAMPO veste a ilha #181825 translúcida (elite-bg-dock — a mesma
++#       superfície da dock) com borda INATIVA grafite #262637
++#       (elite-border) e borda ATIVA/VALIDANDO em roxo #a855f7
++#       (elite-accent — o foco é PONTO de acento, não área);
++#     · ERRO #f38ba8 (elite-danger — o mesmo vermelho dos botões muted);
++#     · TEXTO digitado #cdd6f4 · RODAPÉ #a9a3c2 (elite-text-dim);
++#     · SOMBRA/escurecimento #11111b (elite-base — nunca preto puro);
++#     · O RAIO de canto 20px — O MESMO raio da dock (#dockbox no
++#       theme.css) e dos corpos de ilha; a pílula-27 da era greeter
++#       antigo se aposenta com ele;
++#     · O GREETER é irmã de verdade agora: o theme.conf do SDDM (a pele
++#       override do BLOCO 4) veste os MESMOS valores — as duas telas são
++#       UMA família, não duas aproximações.
++#   Blur leve mantido (blur_passes 3 · blur_size 8 — o custo é do instante
++#   do lock, zero consumo residual durante a sessão ativa).
++#
++# Acionado por: swayidle (craft-idle), craft-lock (W-l/menu/sono — o
++# craft-lock renova a pele ANTES de cada lock, E100) e o sleep-hook.
++# Sintaxe: wiki.hyprland.org/Hypr-Ecosystem/hyprlock.
+ 
+-$font = JetBrainsMono NF
++$font = Iosevka Nerd Font
+ 
+ general {
+-    hide_cursor = false
++    # 1.0-109 — A AUDITORIA DAS CHAVES VÁLIDAS (a evidência do dump
++    # 1.0-108: o idle.log registrou 'lock não nasceu em 15s — réu: o
++    # lock não mapeou' porque a chave no_fade_in de 1.0-108 SAIU das
++    # chaves válidas do hyprlock novo (0.8+ removou general:no_fade_in
++    # e 0.9+ removeu general:grace — o parser aborta antes de mapear
++    # com chave que não conhece). AQUI só vestem chaves válidas em TODA
++    # a família (hide_cursor/ignore_empty_input/immediate_render existem
++    # de 0.6 até 0.9) e o MAPEAMENTO INSTANTÂNEO viaja nas FLAGS de CLI
++    # que o craft-lock AUDITA no --help do binário instalado
++    # (--no-fade-in · --immediate-render · --grace 0 com a queda honesta
++    # para o --immediate bool das versões 0.6-0.8).
++    hide_cursor = true
++    # v170.3 — O CAMPO VAZIO É ENTER SILENCIOSO (a chave existe de 0.6
++    # até 0.9 — a mesma família auditada acima): o Enter no campo vazio
++    # de era tentava a PAM com senha nula (uma tentativa de erro queimada
++    # a cada gesto distraído — o fail_text de mentira na tela). O vazio
++    # é ignorado: sem tentativa, sem erro desenhado.
++    ignore_empty_input = true
+ }
+ 
+ animations {
+     enabled = true
+     bezier = linear, 1, 1, 0, 0
+-    animation = fadeIn, 1, 5, linear
+-    animation = fadeOut, 1, 5, linear
++    # E88 — o fade ágil: o lock chega na hora
++    # 1.0-109 — A CHEGADA É INSTANTÂNEA PELAS FLAGS AUDITADAS: o fadeIn
++    # de era (1, 3, linear) era a piscada preta antes do wallpaper — o
++    # --no-fade-in das flags auditadas do craft-lock manda o frame 0
++    # VESTIDO (a chave no_fade_in de conf morreu com as versões novas do
++    # hyprlock — o réu do 'lock não mapeou' do dump); o fade_out da
++    # senha segue curto (a saída nunca foi o réu)
++    # E110 — o destravo é INSTANTÂNEO (o dono: 'poderia ser praticamente
++    # instantânea... você só coloca a senha e ele já abre muito rápido') —
++    # o fadeOut 5 era 0.5s de trevas pós-senha no caminho sem sono
++    animation = fadeIn, 1, 3, linear
++    animation = fadeOut, 1, 1, linear
+     animation = inputFieldDots, 1, 2, linear
+ }
+ 
+ # ── Fundo: O WALLPAPER, borrado ────────────────────────────────────────
+-# v2.5.0 — path=wallpaper (NÃO screenshot): o lock não revela o que
+-# estava aberto. blur alto + brightness .70 = o dim da spec — o wallpaper
+-# da Elite é dark premium (luma média 30.1 — arte v2.8) e .35 o apagava de vez;
+-# .70 mostra o blur sem estourar o contraste do relógio. noise sutil
+-# mata o banding do blur em painel escuro; contrast .89 assenta o véu.
+-# O craft-lock REESCREVE o path por sessão (png→jpg) num conf efêmero —
+-# esta linha é o default para um hyprlock direto.
++# (o craft-lock REESCREVE o path por sessão; este é o default do hyprlock
++#  invocado direto — loginctl lock-session)
+ background {
+     monitor =
+     path = ~/.config/labwc/wallpaper.png
+@@ -72,73 +115,83 @@
+     contrast = 0.890000
+ }
+ 
+-# ── Relógio GRANDE no terço superior (v1.7: longe da borda) ───────────
++# ── Relógio (o corpo da casa na escala do greeter; E103: 100px no terço
++#    superior — y=-150, valign=top, PRA BAIXO — a lei do sinal) ─────────
+ label {
+     monitor =
+     text = $TIME
+-    color = rgba(205, 214, 244, 1.0)            # text
+-    font_size = 96
+-    font_family = $font
++    color = rgba(248, 250, 252, 1.0)            # elite-text-bright #f8fafc (o relógio da barra veste o mesmo)
++    font_size = 100
++    font_family = $font Bold
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(17, 17, 27, 0.65)       # elite-base #11111b (nunca preto puro)
++    shadow_boost = 0.4
+ 
+-    position = 0, 300
++    position = 0, -150
+     halign = center
+     valign = top
+ }
+ 
++# ── A data NO ESQUEMA DO GREETER ("domingo, 9 de novembro") ────────────
+ label {
+     monitor =
+-    text = cmd[update:30000] date +"%A · %d %B %Y"
+-    color = rgba(108, 112, 134, 1.0)            # overlay1
+-    font_size = 22
+-    font_family = $font
++    text = cmd[update:30000] date +"%A, %-d de %B"
++    color = rgba(205, 214, 244, 1.0)            # elite-text #cdd6f4
++    font_size = 24
++    font_family = $font Bold
++    shadow_passes = 2
++    shadow_size = 3
++    shadow_color = rgba(17, 17, 27, 0.6)        # elite-base #11111b
++    shadow_boost = 0.4
+ 
+-    position = 0, 440
++    position = 0, -300
+     halign = center
+     valign = top
+ }
+ 
+-# ── Nome do usuário logo acima do campo (sem avatar — v1.7) ──────────
+-label {
+-    monitor =
+-    text = $USER
+-    color = rgba(205, 214, 244, 0.92)           # text
+-    font_size = 26
+-    font_family = $font
+-
+-    position = 0, -80
+-    halign = center
+-    valign = center
+-}
+-
+-# ── Campo de senha ────────────────────────────────────────────────────
++# ── O CAMPO (a ilha da casa: borda inativa #262637, foco/validando
++#    #a855f7, erro #f38ba8 — a gramática de estados do theme.css) ───────
++# E106 — v7: SEM avatar/pílula/nome acima — o campo é o ÚNICO corpo do
++# centro (a ordem do dono: nada entre o relógio e as credenciais).
+ input-field {
+     monitor =
+-    size = 380, 52
+-    outline_thickness = 3
+-    rounding = 14
+-
+-    # caixa: preto AMOLED translúcido (o blur do fundo atravessa)
+-    inner_color = rgba(17, 17, 27, 0.72)        # crust
+-    outer_color = rgba(203, 166, 247, 1.0)      # mauve — a borda estilizada
+-    check_color = rgba(249, 226, 175, 0.85)     # yellow — validando
+-    fail_color = rgba(243, 139, 168, 0.95)      # red — senha incorreta
+-    font_color = rgba(205, 214, 244, 1.0)       # text
++    size = 380, 54
++    outline_thickness = 2                       # a espessura da borda da casa (focus outline 2px do guia 03)
++    rounding = 20                               # O RAIO DA DOCK (#dockbox) — a era pílula-27 se aposenta
++
++    inner_color = rgba(24, 24, 37, 0.55)        # elite-bg-dock #181825 (a ilha translúcida)
++    outer_color = rgba(38, 38, 55, 1.0)         # elite-border #262637 (borda inativa — grafite)
++    check_color = rgba(168, 85, 247, 1.0)       # elite-accent #a855f7 (o foco/digitação é PONTO de acento)
++    fail_color = rgba(243, 139, 168, 0.95)      # elite-danger #f38ba8 (o erro da casa)
++    font_color = rgba(205, 214, 244, 1.0)       # elite-text #cdd6f4
+ 
+     font_family = $font
+     fade_on_empty = false
+-    # v1.7: TEXTO PLANO — o hyprlock não parseia markup no placeholder
+-    # (a cor do texto é font_color; a do placeholder herda dela)
+-    placeholder_text = Digite a senha para desbloquear
++    placeholder_text = Senha
+     fail_text = Senha Incorreta
+-    check_text = Validando…
++    check_text = Validando
+ 
+-    # asteriscos no lugar dos dots (spec: feedback de digitação)
+-    dots_text_format = *
+-    dots_size = 0.38
++    # pontos ● do hyprlock (o default; dots_spacing da casa)
+     dots_spacing = 0.3
+     hide_input = false
+ 
+-    position = 0, 36
++    position = 0, -44
+     halign = center
+     valign = center
+ }
++
++# ── O RODAPÉ DE STATUS (E103 — a hierarquia fecha: estado no pé, 0.6) ──
++# valign=bottom com y POSITIVO (a LEI DO SINAL: bottom nunca leva y
++# negativo — y>0 sobe do chão da tela). Uma voz só: o estado da sessão.
++label {
++    monitor =
++    text = sessão bloqueada
++    color = rgba(169, 163, 194, 0.6)            # elite-text-dim #a9a3c2 a 0.6 (a opacidade da missão)
++    font_size = 12
++    font_family = $font
++
++    position = 0, 18
++    halign = center
++    valign = bottom
++}
+--- elite-sleep-report 80..120 ---
+--- pacnew / pacsave ---
+-rw-r--r-- 1 root root 420 26 nov 12:05 /etc/default/scx.pacnew
+-rw-r--r-- 1 root root 335  3 nov 20:31 /etc/mkinitcpio.d/linux-cachyos-bore.preset.pacsave
