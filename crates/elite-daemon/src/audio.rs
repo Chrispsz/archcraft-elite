@@ -1338,7 +1338,7 @@ pub fn resume() {
         (sinks, cur) = foto_sinks_resume();
     }
     if sinks.is_empty() {
-        log_audio("resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento");
+        log_audio("resume: zero sinks no pactl após 15s de backoff — estado limpo publicado; o subscribe mantém o censo inicial em cada reconexão");
         publica_estado(&[], "");
         return;
     }
@@ -1381,6 +1381,7 @@ pub fn thread_subscribe() {
             std::thread::sleep(Duration::from_secs(5));
             continue;
         };
+        rodada("subscribe");
         let leitor = BufReader::new(out);
         let mut ultimo = std::time::Instant::now() - Duration::from_secs(10);
         for linha in leitor.lines() {

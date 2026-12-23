@@ -150,10 +150,10 @@ do profile oficial. Nada é deletado do upstream — pacotes removidos são
   offline veste `network-offline-symbolic` na FRENTE em qualquer meio, o
   render confia na CADEIA DE QUEDA do GTK (`use_fallback`: tema →
   hicolor → Adwaita — o `has_icon` de era mentia sobre o render) e o
-  daemon RE-SONDA a rede no retorno da suspensão em +0/+1s/+3s/+6s
-  (`revalida_pos_sono` forçando a publicação) com a MARCA de pós-sono
-  (`ultimo-despertar`) que a barra vigia pelo `BusReq::CensoRede` — o
-  ícone cinza de sempre morre; **(4) A MOLDURA DO imv**: o visualizador
+  daemon RE-SONDA a rede no retorno da suspensão; na v172 a barra deixa
+  de pedir um censo paralelo e o daemon repete uma vez após 3s somente
+  se o primeiro resultado continuar offline — o ícone cinza de sempre
+  morre; **(4) A MOLDURA DO imv**: o visualizador
   padrão nascia NULO (sem titlebar/borda/botões — o cliente Wayland que
   não negocia xdg-decoration fica NU) — `serverDecoration="yes"` para
   `imv*`/`swayimg*` no rc.xml + o config escuro da casa (`#11111b` e a

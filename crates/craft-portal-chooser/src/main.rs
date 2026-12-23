@@ -163,7 +163,7 @@ pub fn parse_linhas_portal(entrada: &str) -> Vec<EntradaPortal> {
         let (eh_monitor, titulo) = if qual.eq_ignore_ascii_case("Monitor") {
             (true, resto.trim().to_string())
         } else if qual.eq_ignore_ascii_case("Window") {
-            (false, tira_prefixo_de_id(resto.trim()))
+            (false, tira_prefixo_de_id(&tira_hash_portal(resto.trim())))
         } else {
             continue; // nem Monitor nem Window: ruído tolerado
         };
@@ -185,6 +185,19 @@ pub fn parse_linhas_portal(entrada: &str) -> Vec<EntradaPortal> {
         });
     }
     saida
+}
+
+fn tira_hash_portal(rotulo: &str) -> String {
+    let Some(sem_fecha) = rotulo.strip_suffix(')') else {
+        return rotulo.to_string();
+    };
+    let Some((titulo, hash)) = sem_fecha.rsplit_once(" (") else {
+        return rotulo.to_string();
+    };
+    if titulo.is_empty() || hash.len() != 32 || !hash.chars().all(|c| c.is_ascii_hexdigit()) {
+        return rotulo.to_string();
+    }
+    titulo.to_string()
 }
 
 #[cfg(any(feature = "gui", test))]
@@ -1510,18 +1523,50 @@ mod tests {
     }
 
     #[test]
-    fn f171_janela_escolhida_do_portal_casa_titulo_no_snapshot_vivo() {
-        let janela = elite_core::WindowInfo {
-            id: 42,
-            app_id: "hydra-plus".into(),
-            title: Some("Hydra Launcher".into()),
+    fn v172_janela_escolhida_do_portal_casa_titulo_no_snapshot_vivo() {
+        let windows = [
+            ("foot", "foot"),
+            ("Meet", "Meet"),
+            ("Qalculate!", "Qalculate!"),
+            ("Hydra Launcher", "hydra-plus"),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(id, (title, app_id))| elite_core::WindowInfo {
+            id: id as u32 + 42,
+            app_id: app_id.into(),
+            title: Some(title.into()),
             focused: false,
             minimized: true,
             fullscreen: false,
             desk: None,
             on_current_workspace: Some(true),
-        };
-        assert_eq!(id_janela_portal(&[janela], "Hydra Launcher"), Some(42));
+        })
+        .collect::<Vec<_>>();
+
+        for (label, expected_id) in [
+            ("foot", 42),
+            ("Meet", 43),
+            ("Qalculate!", 44),
+            ("Hydra Launcher", 45),
+        ] {
+            let hash = "0123456789abcdef0123456789ABCDEF";
+            let row = format!("Window: {label} ({hash})");
+            let entry = parse_linhas_portal(&row).remove(0);
+            assert_eq!(entry.titulo, label);
+            assert_eq!(
+                entry.original, row,
+                "a resposta ao portal permanece byte a byte"
+            );
+            assert_eq!(id_janela_portal(&windows, &entry.titulo), Some(expected_id));
+        }
+
+        assert_eq!(
+            parse_linhas_portal("Window: Hydra Launcher (0123-not-a-hash)")
+                .remove(0)
+                .titulo,
+            "Hydra Launcher (0123-not-a-hash)"
+        );
         assert_eq!(id_janela_portal(&[], "Hydra Launcher"), None);
     }
 

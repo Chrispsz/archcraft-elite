@@ -910,10 +910,10 @@ fn main() {
             std::thread::spawn(crate::game::veste_arranque);
             // 1.0-106 — o MPRIS nasce com o CENSO INICIAL (o pill acende no
             // frame 0 de quem já tocava) e o BlueZ entra com o Powered
-            // consultado NO ARRANQUE (o ícone da barra nasce com a verdade)
+            // consultado NO ARRANQUE (o ícone da barra nasce com a verdade).
+            // O subscribe do PipeWire também faz o censo inicial ao conectar.
             std::thread::spawn(mpris::thread);
             std::thread::spawn(audio::thread_subscribe);
-            std::thread::spawn(|| audio::rodada("start"));
             // F29 (1.0-149) — O OUVIDOR DO GAMEMODED NASCE JUNTO (a
             // sincronização bidirecional: o ClientCount do D-Bus de
             // sessão veste/devolve a pilha do jogo — o jogo que pede
@@ -1327,23 +1327,6 @@ fn despertar() {
         }
         *ultimo = Some(std::time::Instant::now());
     }
-    // F33 (1.0-153) — A MARCA DE PÓS-DESPERTAR (o carimbo que a BARRA
-    // vigia: o acordar do sono NÃO gera PropertiesChanged no iwd/
-    // networkd quando a visão do link atravessou o sono inalterada —
-    // a barra fica com o Offline pré-sono no assento. O daemon
-    // carimba o `ultimo-despertar` no tmpfs da sessão e a barra, ao
-    // vê-lo mudar, PEDE o censo pelo fio — BusReq::CensoRede — porque
-    // o daemon é o ÚNICO ouvidor de rede da casa, E200 F2: a barra
-    // pergunta, o daemon sonda e publica. Best-effort de sempre: o
-    // papel que não abre NUNCA derruba o despertar)
-    {
-        use std::io::Write;
-        let dir = elite_core::bus_dir(unsafe { libc::getuid() });
-        let _ = std::fs::create_dir_all(&dir);
-        if let Ok(mut f) = std::fs::File::create(dir.join("ultimo-despertar")) {
-            let _ = writeln!(f, "{}", agora_ms());
-        }
-    }
     std::thread::spawn(|| {
         dispara("wlopm", &["--on", "*"]);
         // o assento do link DP/HDMI do amdgpu (a GPU precisa dele entre
@@ -1534,27 +1517,24 @@ fn thread_logind(nome_sinal: &str, corpo_bool: bool) {
                     // jogo que SEGUE ativo recobra a vigília de sempre na
                     // MESMA sessão, sem pedido novo do dono)
                     crate::game::rearma_se_ativo();
-                    // F33 (1.0-153) — A REDE REVALIDADA EM JANELA ESCADAR
+                    // F33→v172 — A REDE REVALIDADA EM DUAS PASSADAS
                     // (a lição do rig: o acordar religa o vídeo, o som e o
                     // jogo, mas o CENSO DA REDE seguia preso ao silêncio
                     // do D-Bus — o networkd atravessou o sono com a
                     // visão do link INALTERADA e NENHUM PropertiesChanged
                     // nasce no despertar, o ícone da barra ficava CINZENTO
-                    // com o fio de pé). A janela escadada cobre a
-                    // renegociação do link observada no acordar (DHCP/
-                    // operstate/rota): passadas a +0s/+1s/+3s/+6s do
-                    // resume — os intervalos 1s/2s/3s entre elas — e cada
-                    // passada abre a PRÓPRIA conexão de system bus (a
-                    // convenção dos fios de rede da casa, nada de conexão
-                    // atravessando sleeps) e chama o revalida_pos_sono:
-                    // censo + publicação INCONDICIONAL, o glifo veste
-                    // .vivo no instante em que o fio fica routable
+                    // com o fio de pé). O daemon faz uma sondagem imediata;
+                    // só se continuar offline repete uma vez após 3s para
+                    // cobrir a negociação do DHCP. A barra não pede um
+                    // quinto censo em paralelo.
                     std::thread::Builder::new()
                         .name("elite-rede-pos-sono".into())
                         .spawn(|| {
-                            // a +0 corre AGORA (antes do primeiro sono);
-                            // as seguintes vestem os OFFSETS do acordar
-                            for intervalo_ms in [0u64, 1_000, 2_000, 3_000] {
+                            let mut pronta = false;
+                            for intervalo_ms in [0u64, 3_000] {
+                                if pronta {
+                                    break;
+                                }
                                 if intervalo_ms > 0 {
                                     std::thread::sleep(Duration::from_millis(intervalo_ms));
                                 }
@@ -1562,7 +1542,7 @@ fn thread_logind(nome_sinal: &str, corpo_bool: bool) {
                                     return;
                                 }
                                 if let Ok(c) = zbus::blocking::Connection::system() {
-                                    network::revalida_pos_sono(&c);
+                                    pronta = network::revalida_pos_sono(&c);
                                 }
                             }
                         })

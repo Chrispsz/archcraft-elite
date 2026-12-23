@@ -178,7 +178,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v171.0: pkgrel 171.0 no molde do elite-system (a dose do Lote A veste E41)" ".ci/build.sh" 'pkgrel=171.0'
+file_has "build v172.0: pkgrel 172.0 acompanha as correções da Auditoria B (lei E41)" ".ci/build.sh" 'pkgrel=172.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1095,7 +1095,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=171.0 para o Lote A (chooser, OFF_MIN, memória, áudio, dump e pós-transação)" "$BS" 'pkgrel=171.0'
+file_has "build.sh: pkgrel=172.0 para as correções da Auditoria B" "$BS" 'pkgrel=172.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -3600,7 +3600,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v171.0: o pkgrel da dose acompanha a frente (170.6→171.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
+file_has "build v172.0: o pkgrel da dose acompanha a frente (171.0→172.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=172.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3698,7 +3698,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v171.0: o pkgrel da dose acompanha a frente (170.6→171.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
+file_has "build v172.0: o pkgrel da dose acompanha a frente (171.0→172.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=172.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4073,6 +4073,8 @@ file_has "bounty BB-07: o ouvido do seeked QUEBRA no Err (nunca continue)" "crat
 #     notify-send e o agente polkit são COLHIDOS (o handle largado de
 #     era deixava <defunct> pendurado no daemon)
 file_has "bounty BB-08: o pactl do subscribe é COLHIDO antes do renascer (o zumbi de cada restart do pipewire nunca mais)" "crates/elite-daemon/src/audio.rs" 'let _ = filho.wait();'
+file_has "audio v172: cada novo subscribe faz censo do sink já vivo" "crates/elite-daemon/src/audio.rs" 'rodada("subscribe");'
+file_hasnt "audio v172: o censo inicial não é duplicado fora do subscribe" "crates/elite-daemon/src/main.rs" 'audio::rodada("start")'
 file_has "bounty BB-08: a nota do áudio nasce com COVEIRA (o notify-send nunca vira defunct)" "crates/elite-daemon/src/audio.rs" 'A COVEIRA DA NOTA'
 file_has "bounty BB-08: a nota dos discos nasce com COVEIRA (o notify-send nunca vira defunct)" "crates/elite-daemon/src/discos.rs" 'A COVEIRA DA NOTA'
 file_has "bounty BB-08: o agente polkit nasce com COVEIRA (o handle de era era descartado no Ok(_))" "crates/elite-daemon/src/supervise.rs" 'elite-polkit-coveira'
@@ -4559,7 +4561,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v171.0: o pkgrel 171.0 da dose (170.6→171.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=171.0'
+file_has "build v172.0: o pkgrel 172.0 da dose (171.0→172.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=172.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -4643,10 +4645,11 @@ file_has "bar F33: o OFFLINE veste o glifo PRÓPRIO em qualquer meio (network-of
 file_has "bar F33: o render confia na CADEIA DE QUEDA do GTK (use_fallback — o tema → hicolor → Adwaita; o has_icon de era MENTIA sobre o render)" "crates/craft-bar-rs/src/ui.rs" 'set_use_fallback(true)'
 file_has "bar F33: o OFFLINE é o PRIMEIRO juízo da escada (o estado desligado veste antes do meio — o mapa offline não depende do scroll)" "crates/craft-bar-rs/src/state.rs" 'if e == EstadoRede::Desligado {'
 file_has "daemon F33: a REVALIDAÇÃO pós-sono (o censo forçado publica mesmo sem mudança — o ícone cinza de sempre morre)" "crates/elite-daemon/src/network.rs" 'pub fn revalida_pos_sono'
-file_has "daemon F33: a re-sondagem ESCALONADA no retorno do sono (a janela de renegociação do link: +0/+1s/+3s/+6s)" "crates/elite-daemon/src/main.rs" 'elite-rede-pos-sono'
-file_has "daemon F33: a MARCA de pós-sono no chão do runtime (o despertar escreve o carimbo que a barra vigia)" "crates/elite-daemon/src/main.rs" 'ultimo-despertar'
+file_has "daemon v172: a rede tenta uma segunda revalidação apenas após 3s" "crates/elite-daemon/src/main.rs" 'for intervalo_ms in [0u64, 3_000]'
+file_has "daemon v172: a segunda sondagem depende do primeiro resultado" "crates/elite-daemon/src/main.rs" 'if pronta {'
+file_hasnt "daemon v172: o carimbo de despertar não aciona censo em paralelo" "crates/elite-daemon/src/main.rs" 'ultimo-despertar'
 file_has "core F33: o verbo CensoRede no fio (a barra pede, o daemon sonda — o único ouvidor de rede é o daemon, a lei E200)" "crates/elite-core/src/lib.rs" 'CensoRede'
-file_has "bar F33: a vigia da marca de pós-sono (o glib file monitor acorda a barra no retorno do sono)" "crates/craft-bar-rs/src/ui.rs" 'fn arma_vigia_despertar'
+file_hasnt "bar v172: a barra não duplica o censo de rede no despertar" "crates/craft-bar-rs/src/ui.rs" 'arma_vigia_despertar'
 file_has "bar F31→F33: o render da rede consulta o tema VIVO pela escada" "crates/craft-bar-rs/src/ui.rs" 'fn veste_icone_rede('
 
 # ══ F32 (1.0-152) → F33 (1.0-153 · Frente 33) — O ARRASTE IN-PROCESS: ══
@@ -4782,6 +4785,9 @@ file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/c
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
 file_has "chooser v170: o carimbo da dose (1.0.170)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.170"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
+file_has "chooser v172: o sufixo do portal só sai quando é um hash hexadecimal de 32 caracteres" "crates/craft-portal-chooser/src/main.rs" 'fn tira_hash_portal'
+file_has "chooser v172: foot, Meet, Qalculate! e Hydra casam o título contra o snapshot vivo" "crates/craft-portal-chooser/src/main.rs" 'v172_janela_escolhida_do_portal_casa_titulo_no_snapshot_vivo'
+file_has "release v172.0: o registro das correções da Auditoria B existe" "docs/releases/1.0-172.0.md" 'Release `elite-system 1.0-172.0`'
 file_has "chooser F34: o botão de gravação do portal segue vivo" "crates/craft-portal-chooser/src/main.rs" 'pub fn inicia_gravacao'
 
 # (b) O WRAPPER FINO elite-select (as três portas)
@@ -5229,7 +5235,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v171.0: o carimbo do elite-system é 171.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=171.0'
+file_line_exact "build v172.0: o carimbo do elite-system é 172.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=172.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5429,7 +5435,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v171.0: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
+file_has "build v172.0: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=172.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5487,7 +5493,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v171.0: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
+file_has "build v172.0: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=172.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
