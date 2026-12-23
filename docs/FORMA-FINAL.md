@@ -573,7 +573,8 @@ segue: nenhum refactor do `MenuCamada`/`bus.sock`). O `pkgrel` **128 →
   45 min · 1 hora · Nunca` — mais "Bloquear tela agora" e "Suspender
   agora" (8 linhas = o teto da lista curta do `craft-pick`, que agora
   **propaga a altura natural** — zero scrollbar); o bloqueio de tela é
-  **fixo em 5 min** (`LOCK_MIN=5`, `OFF_MIN=5` — o gesto único E43) e
+  **fixo em 5 min na regra histórica E43** (`LOCK_MIN=5`; substituída
+  pela superfície configurável de Sessão + Energia na seção 18) e
   `craft-idle N` crava o sono em N minutos. No `rc.xml` o par de era
   que forçava SSD em todo app (a chave `decoration` do core valendo
   `server` + a windowRule universal `serverDecoration=yes`) é
@@ -854,6 +855,22 @@ nas Frentes 10–13:
   foco. Cliques que focam, alternam, fecham ou lançam pela dock também fecham
   overlays cruzados antes da ação.
 - Os binds `NextWindow`/`PreviousWindow` do labwc não mudam.
+
+## 18 · PR 4 (1.0-174.0) — Sessão + Energia em uma superfície
+
+O cartão do botão ⏻ é a porta única da sessão e da energia. Ele mantém
+cinco ações imediatas (Bloquear, Encerrar sessão, Suspender, Reiniciar e
+Desligar), dois tempos configuráveis (Bloqueio e Suspender) e Manter
+acordado. O timer Tela/DPMS foi removido: `OFF_MIN` legado é ignorado pelo
+daemon e sai do arquivo quando `craft-idle` o regrava. A tela permanece
+acesa até a suspensão real do logind; não há corte DPMS independente.
+
+O menu do desktop tem uma única entrada para Projeção e uma única entrada
+para Sessão. Áudio, Rede e Bluetooth continuam delegados a `pwvucontrol`,
+`iwgtk` e `blueman-manager`. A limpeza segura remove apenas caches
+regeneráveis de navegadores fechados: `cache2` do Firefox e `Cache`, `Code
+Cache` e `GPUCache` do Brave, Chromium e Chrome. Perfis, histórico, senhas
+e extensões permanecem intactos.
 
 ---
 

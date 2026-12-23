@@ -86,11 +86,11 @@ pub const USO: &str = "uso: craft-portal-chooser [--pauta [opções] | --popover
      \x20 elite/craft-popover.pid: mesmo título = toggle que fecha limpo).\n\
      \x20   lista    a stdin é o TSV rótulo<TAB>valor<TAB>ícone<TAB>subtítulo;\n\
      \x20            o clique/Enter imprime o VALOR e sai 0\n\
-     \x20   energia  a stdin é o estado `tela N` / `bloqueio N` /\n\
+     \x20   energia  a stdin é o estado `bloqueio N` /\n\
      \x20            `suspender N` / `manter on|off`; CADA gesto responde\n\
-     \x20            UMA linha de protocolo (`tela 10`, `bloqueio 0`,\n\
-     \x20            `suspender 30`, `manter on|off`, `acao bloquear|\n\
-     \x20            suspender|sessao`)\n\
+     \x20            UMA linha de protocolo (`bloqueio 0`, `suspender 30`,\n\
+     \x20            `manter on|off`, `acao bloquear|\n\
+     \x20            sessao|suspender|reiniciar|desligar`)\n\
      \x20   v170.6 — OS DOIS TIPOS DE CLIQUE (a diretriz): com `--aplica`,\n\
      \x20            os gestos de ESTADO (degraus, manter, sink, modos de\n\
      \x20            projeção) APLICAM no backend, RELEEM o estado\n\
@@ -537,9 +537,8 @@ pub fn altura_pauta(linhas: u32) -> i32 {
 // ═════════════════════════════════════════════════════════════════════════
 // O POPOVER NATIVO (v170.4) — A FOLHA RÁPIDA DA CASA ANCORADA À TOP BAR
 // ═════════════════════════════════════════════════════════════════════════
-// Os QUATRO menus rápidos (Energia/Suspensão do craft-idle, Sessão/Power
-// do elite-select power, Projeção do craft-display-switch e Saída de
-// Áudio do elite-select audio-out) deixam o BUSCADOR de era (o
+// Os menus rápidos da casa (Sessão/Energia do craft-idle e Projeção do
+// craft-display-switch) deixam o BUSCADOR de era (o
 // craft-pick/--pauta: barra de busca, contador 0/N, texto tutorial e o
 // scroll que escondia opções fixas) e vestem a FOLHA de camada ancorada
 // à top bar: zero busca, zero contador, zero tutorial, TODAS as opções
@@ -550,11 +549,11 @@ pub fn altura_pauta(linhas: u32) -> i32 {
 //
 // O CONTRATO com os chamadores de shell: a stdin veste o CONTEÚDO (a
 // LISTA é o TSV de sempre do pauta rótulo\tvalor\tícone\tsubtítulo; a
-// ENERGIA é a gramática `tela N` / `bloqueio N` / `suspender N` /
+// ENERGIA é a gramática `bloqueio N` / `suspender N` /
 // `manter on|off`) e a STDOUT é a RESPOSTA: na lista o VALOR escolhido
 // (exit 0); no cartão de energia UMA linha de protocolo por gesto —
-// `tela 10` · `bloqueio 0` · `suspender 30` · `manter on|off` ·
-// `acao bloquear|suspender|sessao` — e o processo MORRE no primeiro
+// `bloqueio 0` · `suspender 30` · `manter on|off` ·
+// `acao bloquear|sessao|suspender|reiniciar|desligar` — e o processo MORRE no primeiro
 // gesto (um gesto = uma mudança = um exit; o chamador de shell grava
 // e aplica NA HORA). Esc/clique fora = stdout vazia + exit 1 (o
 // cancelar de sempre); flag errada = exit 2 ANTES de qualquer janela.
@@ -722,7 +721,8 @@ pub fn parse_popover_args(args: &[String]) -> Result<OptsPopover, String> {
 }
 
 /// v170.6 — A LINHA É AÇÃO TERMINAL? (puro — a porta dos testes): a
-/// gramática do rodapé da sessão (`acao bloquear|suspender|sessao`) é a
+/// gramática das ações imediatas (`acao bloquear|sessao|suspender|
+/// reiniciar|desligar`) é a
 /// voz TERMINAL do protocolo desde a v170.4 — quem fala `acao ` FECHA e
 /// entrega o foco, nunca aplica estado.
 pub fn e_linha_acao(valor: &str) -> bool {
@@ -737,7 +737,7 @@ pub fn valor_terminal(valor: &str, termina: &[String]) -> bool {
 }
 
 /// v170.6 — O MOLDE VESTE O VALOR (puro): o `{valor}` crú entra na shell
-/// do dono — as gramáticas da casa são palavras seguras (`tela 10`,
+/// do dono — as gramáticas da casa são palavras seguras (`bloqueio 10`,
 /// `manter on`, nomes de sink, verbos de projeção) e a shell despedaça
 /// em argumentos, QUE É a gramática que os chamadores falam.
 pub fn monta_aplica(molde: &str, valor: &str) -> String {
@@ -771,12 +771,11 @@ pub fn corre_aplica(comando: &str) -> (bool, String) {
 pub const TETO_APLICA: u32 = 15;
 
 /// O ESTADO do cartão de energia (o que o chamador escreve na stdin:
-/// `tela N`, `bloqueio N`, `suspender N`, `manter on|off` — a linha
+/// `bloqueio N`, `suspender N`, `manter on|off` — a linha
 /// desconhecida é ruído ignorado com dignidade; a ausente veste a
-/// FÁBRICA da casa 5/5/20).
+/// FÁBRICA da casa 5/20).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EstadoEnergia {
-    pub tela: u32,
     pub bloqueio: u32,
     pub suspender: u32,
     pub manter: bool,
@@ -785,7 +784,6 @@ pub struct EstadoEnergia {
 impl Default for EstadoEnergia {
     fn default() -> Self {
         Self {
-            tela: 5,
             bloqueio: 5,
             suspender: 20,
             manter: false,
@@ -800,11 +798,6 @@ pub fn parse_energia(papel: &str) -> EstadoEnergia {
     for linha in papel.lines() {
         let campos: Vec<&str> = linha.split_whitespace().collect();
         match campos.as_slice() {
-            ["tela", n] | ["Tela", n] => {
-                if let Ok(v) = n.parse::<u32>() {
-                    e.tela = v;
-                }
-            }
             ["bloqueio", n] | ["Bloqueio", n] => {
                 if let Ok(v) = n.parse::<u32>() {
                     e.bloqueio = v;
@@ -823,10 +816,9 @@ pub fn parse_energia(papel: &str) -> EstadoEnergia {
     e
 }
 
-/// OS PRESETS DO CARTÃO (a diretriz do dono: Tela e Bloqueio
-/// [1m 5m 10m 15m 30m ∞], Suspender [10m 20m 30m 60m ∞] — o ∞ é o
+/// OS PRESETS DO CARTÃO (Bloqueio [1m 5m 10m 15m 30m ∞],
+/// Suspender [10m 20m 30m 60m ∞] — o ∞ é o
 /// `0` do idle.conf, o degrau que nunca age sozinho).
-pub const DEGRAUS_TELA: &[u32] = &[1, 5, 10, 15, 30, 0];
 pub const DEGRAUS_BLOQUEIO: &[u32] = &[1, 5, 10, 15, 30, 0];
 pub const DEGRAUS_SUSPENDER: &[u32] = &[10, 20, 30, 60, 0];
 
@@ -840,7 +832,7 @@ pub fn rotulo_minutos(v: u32) -> String {
     }
 }
 
-/// A LINHA DO PROTOCOLO de um degrau (`tela 10` · `bloqueio 0` ·
+/// A LINHA DO PROTOCOLO de um degrau (`bloqueio 0` ·
 /// `suspender 30` — o valor CRU, a shell que o interpreta).
 /// v170.5 — O VERBO VESTE A CAIXA DO CONTRATO (a perícia do dump: o
 /// TRACE do bash -x fotografou `_resp='Bloqueio 1'` caindo no `*)` do
@@ -2091,29 +2083,17 @@ mod tests {
     }
 
     #[test]
-    fn v1705_a_linha_do_protocolo_veste_a_caixa_da_shell() {
-        // a perícia do dump 1.0-170.4 (o TRACE do bash -x): o card
-        // imprimia "Bloqueio 1" (o rótulo da tela vazou no protocolo) e
-        // o case do craft-idle — que só fala tela|bloqueio|suspender
-        // minúsculos — cai no *) silencioso: o conf nunca mudava e a
-        // marca ativa nunca andava. O round-trip da casa: linha_energia
-        // com o RÓTULO DE TELA veste o verbo que a shell casa.
+    fn v174_a_linha_do_protocolo_so_expoe_os_dois_tempos() {
         for (rotulo, v, esperado) in [
-            ("Tela", 10, "tela 10"),
             ("Bloqueio", 1, "bloqueio 1"),
             ("Suspender", 30, "suspender 30"),
         ] {
             let linha = crate::linha_energia(rotulo, v);
             assert_eq!(linha, esperado, "o protocolo é do contrato da shell");
-            // o verbo é CASADO pela shell de produção (o case do
-            // craft-idle: 'tela '*|'bloqueio '*|'suspender '*)
-            let casa = linha.starts_with("tela ")
-                || linha.starts_with("bloqueio ")
-                || linha.starts_with("suspender ");
+            let casa = linha.starts_with("bloqueio ") || linha.starts_with("suspender ");
             assert!(casa, "a linha {linha:?} morre no *) da shell");
         }
-        // o ∞ veste o zero cru (a shell grava OFF_MIN=0 etc.)
-        assert_eq!(crate::linha_energia("Tela", 0), "tela 0");
+        assert_eq!(crate::linha_energia("Bloqueio", 0), "bloqueio 0");
     }
 
     #[test]
@@ -2124,6 +2104,8 @@ mod tests {
         assert!(e_linha_acao("acao bloquear"));
         assert!(e_linha_acao("acao suspender"));
         assert!(e_linha_acao("acao sessao"));
+        assert!(e_linha_acao("acao reiniciar"));
+        assert!(e_linha_acao("acao desligar"));
         assert!(!e_linha_acao("tela 10"));
         assert!(!e_linha_acao("manter on"));
         assert!(!e_linha_acao("estender"));
@@ -2137,11 +2119,10 @@ mod tests {
         assert!(!valor_terminal("espelhar", &termina));
         // a linha `acao …` é terminal MESMO sem lista nenhuma
         assert!(valor_terminal("acao bloquear", &[]));
-        // o molde veste o valor CRU (a shell despedaça em palavras — a
-        // gramática que os chamadores falam: craft-idle tela 10)
+        // o molde veste o valor CRU (a shell despedaça em palavras)
         assert_eq!(
-            monta_aplica("craft-idle {valor}", "tela 10"),
-            "craft-idle tela 10"
+            monta_aplica("craft-idle {valor}", "bloqueio 10"),
+            "craft-idle bloqueio 10"
         );
         assert_eq!(
             monta_aplica("elite-select aplica-sink {valor}", "bluez_output.HB200.5C"),
@@ -2202,37 +2183,33 @@ mod tests {
     }
 
     #[test]
-    fn v1704_a_gramatica_da_energia_le_os_degraus_e_tolerante_a_lixo() {
-        // o papel CANÔNICO do craft-idle: os três degraus + o manter
-        let e = parse_energia("tela 5\nbloqueio 15\nsuspender 30\nmanter off\n");
+    fn v174_a_gramatica_da_energia_le_os_dois_degraus_e_tolerante_a_lixo() {
+        // o papel CANÔNICO do craft-idle: bloqueio, suspensão e manter
+        let e = parse_energia("bloqueio 15\nsuspender 30\nmanter off\n");
         assert_eq!(
             e,
-            EstadoEnergia { tela: 5, bloqueio: 15, suspender: 30, manter: false },
-            "os três degraus e o interruptor leem da stdin"
+            EstadoEnergia { bloqueio: 15, suspender: 30, manter: false },
+            "os dois degraus e o interruptor leem da stdin"
         );
         // o manter em on (a ordem: a shell guarda os degraus e veste 0 0 0)
-        let e = parse_energia("tela 0\nbloqueio 0\nsuspender 0\nmanter on\n");
+        let e = parse_energia("bloqueio 0\nsuspender 0\nmanter on\n");
         assert!(e.manter, "manter on veste true");
-        assert_eq!(e.tela, 0, "o ∞ é o zero do conf");
-        // a linha DESCONHECIDA é ruído (o papel de terceiro nunca derruba)
+        // a linha antiga da tela é ignorada; o papel legado nunca derruba
         let e = parse_energia("tela 10\n\ncomentário solto\nlua cheia\nbloqueio 5\n");
-        assert_eq!(e.tela, 10);
         assert_eq!(e.bloqueio, 5);
-        // a AUSENTE veste a fábrica da casa (5/5/20)
+        // a AUSENTE veste a fábrica da casa (5/20)
         assert_eq!(
             parse_energia(""),
-            EstadoEnergia { tela: 5, bloqueio: 5, suspender: 20, manter: false }
+            EstadoEnergia { bloqueio: 5, suspender: 20, manter: false }
         );
         // o valor de lixo no degrau é ignorado (o degrau veste a fábrica)
-        let e = parse_energia("tela xablau\n");
-        assert_eq!(e.tela, 5);
+        let e = parse_energia("bloqueio xablau\n");
+        assert_eq!(e.bloqueio, 5);
     }
 
     #[test]
-    fn v1704_os_presets_do_cartao_sao_os_da_diretriz_e_o_rotulo_e_humano() {
-        // a diretriz do dono: Tela/Bloqueio [1 5 10 15 30 ∞], Suspender
-        // [10 20 30 60 ∞] — o ∞ é o ZERO do conf
-        assert_eq!(DEGRAUS_TELA, &[1u32, 5, 10, 15, 30, 0][..]);
+    fn v174_os_presets_do_cartao_sao_os_da_diretriz_e_o_rotulo_e_humano() {
+        // Bloqueio [1 5 10 15 30 ∞], Suspender [10 20 30 60 ∞]
         assert_eq!(DEGRAUS_BLOQUEIO, &[1u32, 5, 10, 15, 30, 0][..]);
         assert_eq!(DEGRAUS_SUSPENDER, &[10u32, 20, 30, 60, 0][..]);
         // o rótulo humano: minutos, horas e o ∞ (nunca "60 min" onde o
@@ -2244,7 +2221,6 @@ mod tests {
         assert_eq!(rotulo_minutos(60), "1h");
         assert_eq!(rotulo_minutos(120), "2h");
         // a linha do protocolo: o valor CRU (a shell interpreta)
-        assert_eq!(linha_energia("tela", 10), "tela 10");
         assert_eq!(linha_energia("bloqueio", 0), "bloqueio 0");
     }
 

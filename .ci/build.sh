@@ -4785,7 +4785,9 @@ pkgver=1.0
 #      e repete só se offline, sem o censo duplicado da barra.
 #      v173.0 (1.0-173.0): a dock limita janelas/indicadores à mesa
 #      ativa, mantém pins globais e fecha overlays em cada ativação.
-pkgrel=173.0
+#      v174.0 (1.0-174.0): unifica Sessão e Energia no cartão do ⏻,
+#      remove o timer DPMS e delega o áudio ao pwvucontrol.
+pkgrel=174.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

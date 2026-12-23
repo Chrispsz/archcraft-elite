@@ -50,12 +50,12 @@ fn main() {
         return; // a ajuda sai ANTES de qualquer elevação (lei E90)
     }
     let argv = craft_tools::args_atualizacao();
-    println!("ELITE · Atualização do Sistema");
+    println!("ELITE · Atualização do sistema");
     // F7 — 1/2 · A CONSULTA SINCRONIZADA (o db temporário do
     // checkupdates responde SEM root; a queda honesta é o pacman -Qu
     // do db corrente — o resumo é o retrato, a sync de verdade é do
     // motor privilegiado a seguir, como sempre foi)
-    println!("  1/2 · Sincronizando repositórios e verificando pacotes…");
+    println!("  1/2 · Sincronizando repositórios e procurando atualizações…");
     let pendentes = consulta_pendentes();
     let versao = versao_elite();
     if pendentes.is_empty() {
@@ -77,11 +77,11 @@ fn main() {
     // seguem direto ao motor de sempre; Enter/S = aplica, n = a dose
     // espera — a sessão segue intacta, nada rodou, nada gastou)
     if std::io::stdin().is_terminal() && !confirma("Aplicar estas atualizações agora?") {
-        println!("ELITE · atualização ADIADA (nada aplicado — rode de novo quando quiser; a lista segue acima)");
+        println!("ELITE · atualização adiada (nada foi aplicado; você pode tentar novamente depois)");
         pausa_enter();
         std::process::exit(0);
     }
-    println!("  Aplicando a atualização (a senha é do diálogo do sistema)…");
+    println!("  Aplicando as atualizações (a senha será pedida pelo sistema)…");
     // 1.0-108 — A GUARDA DO PKEXEC ÓRFÃO: o terminal que morrer no meio
     // (HUP/INT/TERM) leva o pkexec filho JUNTO — o diálogo branco do
     // polkit nunca mais fica travado na tela (ver craft_tools::corre_com_guarda)
@@ -93,9 +93,9 @@ fn main() {
         if nada_pendente() {
             println!("ELITE · o sistema está atualizado.");
         } else {
-            println!("ELITE · a atualização terminou, mas estes pacotes seguem disponíveis:");
+            println!("ELITE · a atualização terminou, mas estes pacotes ainda têm atualizações:");
             lista_pendentes();
-            println!("  (o motor pode ter segurado atualizações parciais — o papel mora em ~/.cache/elite/update.log)");
+            println!("  Relatório: ~/.cache/elite/update.log.");
         }
         // F7 — O REINÍCIO INTELIGENTE (a diretriz da frente 7: a dose
         // que veste elite-system ou kernel pede o reboot para valer
@@ -124,7 +124,7 @@ fn main() {
         std::process::exit(0);
     } else {
         eprintln!(
-            "ELITE · a atualização NÃO concluiu (rc={rc}) — a verdade acima é do motor; o papel em ~/.cache/elite/update.log."
+            "ELITE · não foi possível concluir a atualização (código {rc}). Consulte ~/.cache/elite/update.log."
         );
         pausa_enter();
     }

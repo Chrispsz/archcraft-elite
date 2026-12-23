@@ -40,26 +40,16 @@ use crate::audio;
 pub struct Conf {
     /// minutos de inatividade até TRAVAR (0 = nunca sozinho)
     pub lock_min: u32,
-    /// E194-b T6 — APOSENTADO SEM CORTE DPMS (o campo SEGUE no papel
-    /// por compat com os rigs vivos e o parser tolera — o daemon NUNCA
-    /// arma a notificação de apagar: o lock é VISÍVEL e a tela só
-    /// morre no sono real do logind)
-    pub off_min: u32,
     /// minutos TRAVADO até SUSPENDER de verdade (0 = off)
     pub suspend_min: u32,
 }
 
 /// o parser do idle.conf (puro, tolerante a lixo — a lição do craft-idle:
 /// linha com sufixo ('10min') não pode matar o daemon calado).
-/// v169 — O OFF_MIN VOLTOU A SER TEMPO PRÓPRIO (a ordem do dono no menu
-/// novo: tempos INDEPENDENTES para desligar tela / bloquear / suspender;
-/// o colapso E43 "OFF_MIN < LOCK_MIN colapsa no lock" morreu — cada
-/// degrau conta do MESMO zero da inatividade e APAGAR ANTES DE TRAVAR
-/// é escolha legítima do dono; a tela religa no Resumed pelo wlopm --on
-/// do próprio degrau, nunca mais o monitor "sem sinal" de era).
+/// OFF_MIN é lido como chave desconhecida para que configs antigas
+/// continuem válidas sem permitir que o timer DPMS volte a ser armado.
 pub fn parse_conf(texto: &str) -> Conf {
     let mut lock = 5u32; // a fábrica da casa
-    let mut off = 5u32; // v169: a tela apaga JUNTO da trava (o gesto de fábrica)
     let mut susp = 20u32;
     for linha in texto.lines() {
         let Some((chave, valor)) = linha.split_once('=') else { continue };
@@ -69,12 +59,11 @@ pub fn parse_conf(texto: &str) -> Conf {
         let Ok(n) = numero.parse::<u32>() else { continue };
         match chave {
             "LOCK_MIN" => lock = n,
-            "OFF_MIN" => off = n,
             "SUSPEND_MIN" => susp = n,
             _ => {}
         }
     }
-    Conf { lock_min: lock, off_min: off, suspend_min: susp }
+    Conf { lock_min: lock, suspend_min: susp }
 }
 
 /// o caminho do papel (~/.config/elite/idle.conf).
@@ -500,10 +489,7 @@ mod tests {
 
     #[test]
     fn o_conf_da_fabrica_quando_o_papel_falta() {
-        assert_eq!(
-            parse_conf(""),
-            Conf { lock_min: 5, off_min: 5, suspend_min: 20 }
-        );
+        assert_eq!(parse_conf(""), Conf { lock_min: 5, suspend_min: 20 });
     }
 
     #[test]
@@ -511,7 +497,7 @@ mod tests {
         let papel = "# o papel da casa\nLOCK_MIN=15\nOFF_MIN=15\nSUSPEND_MIN=40\n";
         assert_eq!(
             parse_conf(papel),
-            Conf { lock_min: 15, off_min: 15, suspend_min: 40 }
+            Conf { lock_min: 15, suspend_min: 40 }
         );
     }
 
@@ -522,7 +508,6 @@ mod tests {
         let papel = "LOCK_MIN=10min\nSUSPEND_MIN=\n\nOFF_MIN=zzz\n";
         let c = parse_conf(papel);
         assert_eq!(c.lock_min, 10); // '10min' mastigado
-        assert_eq!(c.off_min, 5); // v169: lixo → a FÁBRICA do degrau (5 — nunca mais o colapso E43)
         assert_eq!(c.suspend_min, 20); // vazio → a fábrica
     }
 
@@ -536,27 +521,9 @@ mod tests {
     }
 
     #[test]
-    fn e150_o_off_min_e_tempo_proprio_quando_maior() {
-        // a fábrica nova da ordem do dono: trava em 5, apaga em 10 — o
-        // APAGAR ganha tempo PRÓPRIO (o relógio conta da INATIVIDADE,
-        // não do lock)
-        let c = parse_conf("LOCK_MIN=5\nOFF_MIN=10\nSUSPEND_MIN=20\n");
-        assert_eq!(c, Conf { lock_min: 5, off_min: 10, suspend_min: 20 });
-        // o papel SEM OFF_MIN: o gesto único de sempre (5/5)
-        let c2 = parse_conf("LOCK_MIN=5\nSUSPEND_MIN=20\n");
-        assert_eq!(c2.off_min, 5, "sem OFF_MIN o apagar vem junto do lock");
-    }
-
-    #[test]
-    fn v169_o_off_min_e_tempo_proprio_de_verdade() {
-        // a ordem do dono no menu novo: tempos INDEPENDENTES — apagar a
-        // tela ANTES de travar é escolha legítima (2 min de tela, 15 de
-        // trava): o colapso E43 morreu com o menu engessado de era
-        let c = parse_conf("LOCK_MIN=15\nOFF_MIN=2\n");
-        assert_eq!(c.off_min, 2, "v169: OFF_MIN menor NÃO colapsa mais");
-        // e a fábrica segue o gesto único (tela e trava aos 5)
-        let f = parse_conf("");
-        assert_eq!((f.off_min, f.lock_min), (5, 5));
+    fn off_min_legado_e_ignorado() {
+        let c = parse_conf("LOCK_MIN=5\nOFF_MIN=1\nSUSPEND_MIN=20\n");
+        assert_eq!(c, Conf { lock_min: 5, suspend_min: 20 });
     }
 
     #[test]
@@ -567,9 +534,6 @@ mod tests {
         // dispara aos 20min (a semântica swayidle da casa: LOCK/SUSPEND
         // do MESMO zero)
         assert_eq!(faltam_ms(20, 10), 10 * 60 * 1_000);
-        // o APAGAR separado idem: trava em 5, apaga em 10 → o tipo-1
-        // armado no lock com 5min (dispara aos 10min de idleness)
-        assert_eq!(faltam_ms(10, 5), 5 * 60 * 1_000);
         // alvo já batido pelo degrau de baixo: 1s (dispara na hora —
         // SUSPEND_MIN ≤ LOCK_MIN nunca foi pausa extra no swayidle)
         assert_eq!(faltam_ms(10, 10), 1_000);

@@ -1507,7 +1507,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             }
             corpo.append(&lista);
         }
-        // ── o CARTÃO DE ENERGIA: três linhas de degraus + o interruptor
+        // ── o CARTÃO DE ENERGIA: dois tempos + o interruptor
         //    do manter + o rodapé da sessão — v170.6: o gesto de ESTADO
         //    (degraus/manter) aplica no backend e a folha CONTINUA de pé
         //    (o confirmado repinta a marca dentro do card); o rodapé
@@ -1527,9 +1527,8 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
                 corpo.append(&rotulo);
             }
-            // as TRÊS linhas de degraus (a diretriz: Tela [1m 5m 10m 15m
-            // 30m ∞] · Bloqueio [1m 5m 10m 15m 30m ∞] · Suspender
-            // [10m 20m 30m 60m ∞]) — a keynav é uma LEI explícita
+            // os DOIS tempos configuráveis: Bloqueio [1m 5m 10m 15m
+            // 30m ∞] · Suspender [10m 20m 30m 60m ∞] — a keynav é uma LEI explícita
             // (↑/↓/Tab troca linha, ←/→ muda valor): as linhas vivem
             // numa grade de foco embaixo
             let mut grade: Vec<Vec<gtk4::Widget>> = Vec::new();
@@ -1537,7 +1536,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             // v170.5 — A POSIÇÃO DA KEYNAV NASCE ONDE O ATIVO MORA (a
             // (linha, coluna) do degrau ATIVO — o Enter/setas da primeira
             // carencia agem na célula FOCADA, nunca na (0,0) de era que
-            // disparava "Tela 1m" por trás do item aceso)
+            // disparava uma ação por trás do item aceso)
             let mut foco_pos: Option<(usize, usize)> = None;
             // v170.6 — O MAPA DA REPINTURA (a linha do protocolo → o
             // botão) e o interruptor: o estado confirmado veste a marca
@@ -1547,7 +1546,6 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             let manter_sw: Rc<std::cell::RefCell<Option<gtk4::Switch>>> =
                 Rc::new(std::cell::RefCell::new(None));
             for (li, (tipo, degraus, atual)) in [
-                ("Tela", crate::DEGRAUS_TELA, estado.tela),
                 ("Bloqueio", crate::DEGRAUS_BLOQUEIO, estado.bloqueio),
                 ("Suspender", crate::DEGRAUS_SUSPENDER, estado.suspender),
             ].into_iter().enumerate() {
@@ -1610,39 +1608,54 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 corpo.append(&linha_manter);
                 grade.push(vec![sw.upcast::<gtk4::Widget>()]);
             }
-            // o RODAPÉ da sessão (a diretriz: Bloquear · Suspender ·
-            // Sessão — os gestos imediatos do cartão)
+            // as cinco ações imediatas da sessão e da energia
             corpo.append(&gtk4::Separator::new(gtk4::Orientation::Horizontal));
-            let rodape = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-            let mut celulas_rodape: Vec<gtk4::Widget> = Vec::new();
-            for (rotulo, escada, verbo) in [
-                (
-                    "Bloquear",
-                    &["system-lock-screen-symbolic", "system-lock-screen"][..],
-                    "acao bloquear",
-                ),
-                (
-                    "Suspender",
-                    &["system-suspend-symbolic", "system-suspend"][..],
-                    "acao suspender",
-                ),
-                (
-                    "Sessão",
-                    &["system-log-out-symbolic", "system-log-out"][..],
-                    "acao sessao",
-                ),
+            for acoes in [
+                vec![
+                    (
+                        "Bloquear",
+                        &["system-lock-screen-symbolic", "system-lock-screen"][..],
+                        "acao bloquear",
+                    ),
+                    (
+                        "Encerrar sessão",
+                        &["system-log-out-symbolic", "system-log-out"][..],
+                        "acao sessao",
+                    ),
+                    (
+                        "Suspender",
+                        &["system-suspend-symbolic", "system-suspend"][..],
+                        "acao suspender",
+                    ),
+                ],
+                vec![
+                    (
+                        "Reiniciar",
+                        &["system-reboot-symbolic", "system-reboot"][..],
+                        "acao reiniciar",
+                    ),
+                    (
+                        "Desligar",
+                        &["system-shutdown-symbolic", "system-shutdown"][..],
+                        "acao desligar",
+                    ),
+                ],
             ] {
-                let b = botao_de_acao(tema.as_ref(), escada, rotulo);
-                let gesto_c = gesto.clone();
-                let v = verbo.to_string();
-                b.connect_clicked(move |_| {
-                    gesto_c(v.clone());
-                });
-                rodape.append(&b);
-                celulas_rodape.push(b.upcast::<gtk4::Widget>());
+                let linha_acoes = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+                let mut celulas: Vec<gtk4::Widget> = Vec::new();
+                for (rotulo, escada, verbo) in acoes {
+                    let b = botao_de_acao(tema.as_ref(), escada, rotulo);
+                    let gesto_c = gesto.clone();
+                    let v = verbo.to_string();
+                    b.connect_clicked(move |_| {
+                        gesto_c(v.clone());
+                    });
+                    linha_acoes.append(&b);
+                    celulas.push(b.upcast::<gtk4::Widget>());
+                }
+                corpo.append(&linha_acoes);
+                grade.push(celulas);
             }
-            corpo.append(&rodape);
-            grade.push(celulas_rodape);
             // v170.6 — a REPINTURA do cartão (a fonte da verdade é o papel
             // CONFIRMADO do --rele; sem ele o gesto clicado veste —
             // otimismo honesto e documentado; o papel parcial nunca
@@ -1665,11 +1678,6 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                                         let campos: Vec<&str> =
                                             linha.split_whitespace().collect();
                                         match campos.as_slice() {
-                                            ["tela", n] | ["Tela", n] => {
-                                                if let Ok(v) = n.parse::<u32>() {
-                                                    marcas.push(("tela".into(), v));
-                                                }
-                                            }
                                             ["bloqueio", n] | ["Bloqueio", n] => {
                                                 if let Ok(v) = n.parse::<u32>() {
                                                     marcas.push(("bloqueio".into(), v));
@@ -1712,7 +1720,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                                     let campos: Vec<&str> =
                                         clicado.split_whitespace().collect();
                                     match campos.as_slice() {
-                                        ["tela" | "bloqueio" | "suspender", n]
+                                        ["bloqueio" | "suspender", n]
                                             if n.parse::<u32>().is_ok() =>
                                         {
                                             let v: u32 = n.parse().unwrap_or(0);
@@ -1807,9 +1815,8 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 });
                 win.add_controller(ec);
             }
-            // o FOCO INICIAL cai no valor ATIVO da primeira linha (a
-            // diretriz: o item ativo atual recebe o teclado — sem
-            // ativo, o primeiro degrau da Tela)
+            // o FOCO INICIAL cai no valor ATIVO do primeiro tempo
+            // configurável.
             {
                 let foco = foco_inicial.clone();
                 win.connect_map(move |_| {

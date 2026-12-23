@@ -326,9 +326,6 @@ struct State {
     /// de era era FILHO da superfície top da barra e a gaveta o cobria
     /// inteiro — a evidência do dump 1.0-108)
     menu_cal: craft_tools::MenuCamada,
-    /// 1.0-109 §2.1 — O CARDÁPIO DA SESSÃO na MESMA camada Overlay (o
-    /// MenuButton/PopoverMenu de era morreu com o popover pendurado).
-    menu_power: craft_tools::MenuCamada,
     /// v170.6 — O BOTÃO DE PROJEÇÃO COM VISIBILIDADE DINÂMICA (só vive
     /// com 2+ saídas no ar — o censo do fio Outputs; o frame 0 nasce
     /// escondido e o primeiro quadro decide).
@@ -680,7 +677,6 @@ fn build(app: &gtk::Application) {
         bus_cli: Rc::new(RefCell::new(None)),
         fio_morto: false,
         menu_cal: craft_tools::MenuCamada::novo("craft-calendario"),
-        menu_power: craft_tools::MenuCamada::novo("craft-sessao"),
         // v170.6 — o botão de Projeção nasce ESCONDO (o censo do fio
         // decide — o desktop de UM monitor não paga o assento)
         btn_proje: {
@@ -1632,18 +1628,8 @@ fn build(app: &gtk::Application) {
     }
     dir.append(&sep_sessao);
 
-    // ── A SESSÃO (a cura A5: sem launcher externo, sem can-suspend). E147: o
-    //    ícone é Image de ÍCONE (system-shutdown — nunca mais codepoint
-    //    Nerd no label). 1.0-109 §2.1 — O MENU VESTE A CAMADA: o
-    //    MenuButton/PopoverMenu de era era FILHO da superfície top da
-    //    barra — a gaveta do craft-apps (a MESMA camada top) que nascia
-    //    DEPOIS o cobria inteiro; o menu agora é a janela Overlay do
-    //    MenuCamada (SEMPRE acima, o clique no ⏻ é o toggle de sempre)
-    //    e o CARDÁPIO nasce UMA vez (o conteúdo é estático) ─────────
-    // 1.0-108 — OS ATALHOS RÁPIDOS NO TOPO (a ordem do dono: Modo de
-    //    jogo, Auto-suspensão, Monitores/120 Hz, Atualizar, Limpar e
-    //    Snapshots ganham PORTA DIRETA no menu — os essenciais de 1
-    //    clique, sem terminal e sem gaveta no caminho)
+    // ── A SESSÃO + ENERGIA usam a mesma superfície do seletor (também
+    //    acionada por XF86PowerOff); não há um segundo menu próprio ──
     let btn_power = gtk::Button::new();
     btn_power.set_widget_name("powerbtn");
     btn_power.set_has_frame(false);
@@ -1652,39 +1638,15 @@ fn build(app: &gtk::Application) {
         img.set_pixel_size(16);
         btn_power.set_child(Some(&img));
     }
-    btn_power.set_tooltip_text(Some("Sessão — Bloquear / Suspender / Reiniciar / Desligar / Encerrar"));
-    // o CARDÁPIO nasce UMA vez na janela própria (o clone do RefCell
-    // morre no mesmo fôlego — o borrow de dentro nunca disputa o de fora)
-    st.borrow().menu_power.conteudo(&monta_menu_sessao(&st));
+    btn_power.set_tooltip_text(Some(
+        "Sessão e energia — Bloquear · Encerrar sessão · Suspender · Reiniciar · Desligar",
+    ));
     {
         let st = st.clone();
-        let btn = btn_power.clone();
         btn_power.connect_clicked(move |_| {
-            // F20 — A ABERTURA EXCLUSIVA: o cardápio da sessão fecha a
-            // agenda, a gaveta e os overlays das outras superfícies (o
-            // alterna do PRÓPRIO cardápio segue livre — o carimbo de
-            // 200ms do fecho é do MenuCamada, o exceto livra o alvo)
-            abre_exclusivo(&st, "power");
-            // a mãe mora no TOPO: o menu desce ABAIXO do ⏻
-            st.borrow().menu_power.alterna(&btn, false);
+            fecha_overlays_da_barra(&st);
+            solta(&["craft-idle", "menu"]);
         });
-    }
-    // E191 T3 — O DISPARADOR ACESO ENQUANTO O CARDÁPIO VIVE (a diretriz:
-    // destacar em roxo o ícone que abriu o menu — o .on da folha mestra
-    // acende o ⏻ enquanto o cardápio está na tela; o palco cai — o
-    // clique fora, o Esc, o item — e o is-active desce o assento)
-    {
-        let btn = btn_power.clone();
-        st.borrow()
-            .menu_power
-            .win()
-            .connect_notify_local(Some("is-active"), move |w, _| {
-                if w.is_active() {
-                    btn.add_css_class("on");
-                } else {
-                    btn.remove_css_class("on");
-                }
-            });
     }
     dir.append(&btn_power);
 
@@ -1710,11 +1672,9 @@ fn build(app: &gtk::Application) {
         gesto_fora.set_propagation_phase(gtk::PropagationPhase::Capture);
         gesto_fora.connect_pressed(move |_g, _n, _x, _y| {
             let cal = st.borrow().menu_cal.aberto();
-            let power = st.borrow().menu_power.aberto();
-            if cal || power {
+            if cal {
                 let s = st.borrow();
                 s.menu_cal.fecha();
-                s.menu_power.fecha();
                 drop(s);
                 crate::log("menus da barra desceram pelo clique na mãe (o clique do ícone segue — nada é engolido)");
             }
@@ -2186,131 +2146,11 @@ fn troca_device_bluetooth() {
 /// clique é o TOGGLE de sempre — aberto FECHA, fechado ABRE ABAIXO do
 /// relógio.
 fn abre_calendario(st: &Rc<RefCell<State>>, btn: &gtk::Button) {
-    // F20 — A ABERTURA EXCLUSIVA: a agenda fecha o cardápio da sessão,
-    // a gaveta e os overlays das outras superfícies pelo fio
+    // F20 — A ABERTURA EXCLUSIVA: a agenda fecha a gaveta e os overlays
+    // das outras superfícies pelo fio
     abre_exclusivo(st, "cal");
     st.borrow().menu_cal.alterna(btn, false); // a mãe mora no TOPO: o card desce
 }
-
-/// 1.0-110 T3 — O CARDÁPIO ENXUTO (a diretriz: o popover do ⏻ contém
-/// EXCLUSIVAMENTE as 5 ações de sessão — o bloco legado de atalhos de
-/// 1.0-108 e o separador órfão MORREM AQUI: Modo de jogo, Auto-suspensão,
-/// Monitores, Atualizar, Limpar e Snapshots seguem vivos nos seus
-/// lugares próprios — o menu-raiz do clique direito no desktop, o
-/// terminal e os verbos de sempre — sem endereço duplicado na sessão;
-/// o rótulo cravado de Hz de era mentia o refresh do rig em qualquer
-/// outro monitor e morreu junto). O cardápio é a SESSÃO e só:
-/// Bloquear tela · Suspender (o verbo nativo BusReq::Suspend do E188 —
-/// trava desacoplado, espera a superfície e chama o login1) · Reiniciar
-/// · Desligar · Encerrar sessão (o encerrar ORDEIRO da família).
-fn monta_menu_sessao(st: &Rc<RefCell<State>>) -> gtk::Box {
-    let menu = st.borrow().menu_power.clone();
-    // F7 (1.0-126) — O CORPO É O PALCO, O CARD É A PELE (a diretriz da
-    // frente 7: o corpo transparente carrega o #menu-card com os itens
-    // — a pele da frente 6 segue viva no card, a janela veste nada)
-    let corpo = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    let card = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    card.set_widget_name("menu-card");
-    // F7 — O LABEL 'Sessão' MORRE (a diretriz da frente 7: o ícone ⏻
-    // JÁ identifica o cardápio — o título no topo era redundância; os
-    // itens nascem colados a 3px da barra superior e o card fala
-    // sozinho: Bloquear tela · Encerrar sessão · Suspender | separador
-    // | Reiniciar · Desligar — o MESMO cardápio enxuto de sempre)
-    // F5 (1.0-124) — O GRUPO DA SESSÃO PRIMEIRO (a diretriz da frente 5:
-    // a ordem consistente Bloquear tela · Encerrar sessão · Suspender,
-    // o separador lógico, e SÓ ENTÃO a energia Reiniciar · Desligar —
-    // as ações de SESSÃO cuidam da tela aberta, as de ENERGIA da
-    // máquina inteira: grupos separados por um divisor, nunca misturados)
-    // o LOCK é a porta de sempre
-    card.append(&linha_menu_bar("Bloquear tela", &["craft-lock"][..], &menu));
-    // o ENCERRAR ORDEIRO abre o grupo da sessão (a família cai em ordem
-    // antes do labwc --exit: daemon → superfícies → agentes)
-    card.append(&linha_menu_bar("Encerrar sessão", &["craft-logout"][..], &menu));
-    // O SONO PELO VERBO NATIVO (o E188: o daemon trava DESACOPLADO,
-    // espera a superfície do lock mapeada e chama o
-    // org.freedesktop.login1.Manager.Suspend — o journalctl do logind
-    // registra a chamada); a queda honesta é o craft-suspend
-    // (o mesmo caminho vestido de CLI para o daemon ausente) — o sono
-    // é o ÚLTIMO do grupo da sessão (o que está na tela dorme junto)
-    {
-        let btn = gtk::Button::new();
-        let rot = gtk::Label::new(Some("Suspender"));
-        rot.set_halign(gtk::Align::Start);
-        btn.set_child(Some(&rot));
-        btn.set_has_frame(false);
-        btn.set_hexpand(true);
-        // E191 T3 — o foco morto no item (a mesma lei da linha_menu_bar:
-        // o Enter acidental nunca dispara o sono)
-        btn.set_focusable(false);
-        {
-            let st = st.clone();
-            let menu = menu.clone();
-            btn.connect_clicked(move |_| {
-                menu.fecha(); // o verbo parte com o menu fechado (§2.1)
-                // o handle do fio colhe na MAIN thread (o Rc nunca cruza
-                // threads — o Arc do BusClient é o Send de sempre)
-                let bus = st.borrow().bus_cli.borrow().clone();
-                std::thread::spawn(move || {
-                    let ok = bus
-                        .as_ref()
-                        .map(|cli| cli.send_req(elite_core::BusReq::Suspend).is_some())
-                        .unwrap_or(false);
-                    if !ok {
-                        // daemon ausente: a porta curta do craft-suspend
-                        // veste o MESMO caminho nativo (E188)
-                        solta(&["craft-suspend"]);
-                    }
-                });
-            });
-        }
-        card.append(&btn);
-    }
-    // F5 — O SEPARADOR LÓGICO (sessão × energia: o divisor da folha
-    // mestra #menuwin separator de sempre — o mesmo divisor da dock)
-    card.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-    for (rotulo, argv) in [
-        ("Reiniciar", &["systemctl", "reboot"][..]),
-        ("Desligar", &["systemctl", "poweroff"][..]),
-    ] {
-        card.append(&linha_menu_bar(rotulo, argv, &menu));
-    }
-    // F7 — O CARD SOBE PARA O PALCO (o corpo transparente da janela
-    // carrega o card de itens: a janela #menuwin veste nada, o card
-    // veste a pele da frente 6 — nascido a 3px da barra superior)
-    corpo.append(&card);
-    corpo
-}
-
-/// a linha do cardápio da sessão (o verbo viaja no closure do clique —
-/// a MESMA escola da dock: o rótulo à esquerda, a pele no #menuwin da
-/// mestra; o verbo parte com o menu FECHADO, a diretriz §2.1).
-fn linha_menu_bar(rotulo: &str, argv: &[&str], menu: &craft_tools::MenuCamada) -> gtk::Button {
-    let btn = gtk::Button::new();
-    let rot = gtk::Label::new(Some(rotulo));
-    rot.set_halign(gtk::Align::Start);
-    btn.set_child(Some(&rot));
-    btn.set_has_frame(false);
-    btn.set_hexpand(true);
-    // E191 T3 — O FOCO É DO CARDÁPIO INTEIRO, NÃO DO BOTÃO (a diretriz:
-    // can-focus=false nos itens — o popup não sequestra o teclado das
-    // janelas de fundo e o Enter acidental NUNCA dispara item nenhum;
-    // a seleção é o MOUSE que escolheu o cardápio — o Esc fecha e o
-    // clique fora idem, a guarda is-active da MenuCamada)
-    btn.set_focusable(false);
-    let menu = menu.clone();
-    let argv: Vec<String> = argv.iter().map(|s| s.to_string()).collect();
-    btn.connect_clicked(move |_| {
-        menu.fecha(); // o verbo parte com o menu fechado (§2.1)
-        let argv: Vec<&str> = argv.iter().map(|s| s.as_str()).collect();
-        solta(&argv);
-    });
-    btn
-}
-
-// 1.0-110 T3 — o separa_menu MORREU COM O CARDÁPIO ENXUTO (as 5 ações
-// de sessão são UM grupo: nenhum divisor órfão no cardápio do ⏻; a
-// régua do divisor mora no #menuwin separator da folha mestra para
-// os menus de GRUPOS — o da dock).
 
 // ── a APLICAÇÃO (a PONTE chama na main thread: uma mensagem vira widget) ──
 
@@ -2683,10 +2523,9 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
         Msg::FechaOverlays => {
             let algum = {
                 let s = st.borrow();
-                let a = s.menu_cal.aberto() || s.menu_power.aberto();
+                let a = s.menu_cal.aberto();
                 if a {
                     s.menu_cal.fecha();
-                    s.menu_power.fecha();
                 }
                 a
             };
@@ -2706,12 +2545,12 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
 }
 
 /// F20 — O GERENCIADOR CENTRAL DE OVERLAYS DA BARRA (a hierarquia rígida
-///      da casa: 1) menu de Sessão/Energia e Agenda/Calendário; 2) os
+///      da casa: 1) Agenda/Calendário; 2) os
 ///      popovers da top bar e o menu de contexto da dock; 3) a gaveta de
 ///      aplicativos; 4) as janelas normais da sessão — quem nasce em um
 ///      degrau FECHA TUDO abaixo e AO LADO no mesmo gesto). ABRIR é
-///      exclusivo: o cardápio da sessão fecha a agenda (e vice-versa),
-///      a gaveta desce pelo craft-apps e as OUTRAS superfícies da sessão
+///      exclusivo: a agenda fecha seus overlays irmãos, a gaveta desce
+///      pelo craft-apps e as OUTRAS superfícies da sessão
 ///      (a dock, os menus dela) descem pelo FIO — a publicação
 ///      `FechaOverlays` é retransmitida pelo daemon a todos e o `who`
 ///      livra o autor do próprio fecho.
@@ -2726,9 +2565,6 @@ fn abre_exclusivo(
         let s = st.borrow();
         if exceto != "cal" {
             s.menu_cal.fecha();
-        }
-        if exceto != "power" {
-            s.menu_power.fecha();
         }
     }
     // a gaveta desce NO MESMO gesto — pelo pkill direto do comm (o

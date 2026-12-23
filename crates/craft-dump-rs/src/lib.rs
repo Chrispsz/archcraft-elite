@@ -2005,15 +2005,19 @@ pub fn pactl_default_source(texto: &str) -> Option<String> {
         .map(|l| l["Default Source:".len()..].trim().to_string())
 }
 
-/// E150 — os três tempos da vigília no papel (LOCK/OFF/SUSPEND — a
-/// fábrica 5/10/20 e o gesto separado; o 0 é NUNCA, nomeado).
+/// Os tempos de bloqueio e suspensão; OFF_MIN legado é explicitamente
+/// identificado como ignorado, nunca como um DPMS ativo.
 pub fn idle_conf_tres(conf: &str) -> Vec<String> {
-    let mut valores: [Option<&str>; 3] = [None, None, None];
+    let mut valores: [Option<&str>; 2] = [None, None];
+    let mut off_min_legado = None;
     for linha in conf.lines() {
-        for (i, chave) in ["LOCK_MIN", "OFF_MIN", "SUSPEND_MIN"].iter().enumerate() {
+        for (i, chave) in ["LOCK_MIN", "SUSPEND_MIN"].iter().enumerate() {
             if let Some(v) = linha.trim().strip_prefix(&format!("{chave}=")) {
                 valores[i] = Some(v.trim());
             }
+        }
+        if let Some(v) = linha.trim().strip_prefix("OFF_MIN=") {
+            off_min_legado = Some(v.trim());
         }
     }
     let mut out = Vec::new();
@@ -2022,12 +2026,10 @@ pub fn idle_conf_tres(conf: &str) -> Vec<String> {
         Some(l) => out.push(format!("  trava: LOCK_MIN={l} min de inatividade")),
         None => out.push("  trava: (LOCK_MIN ausente — a fábrica do daemon: 5)".to_string()),
     }
-    match valores[1] {
-        Some(o) if o != valores[0].unwrap_or("") => out.push(format!("  apaga: OFF_MIN={o} (o gesto separado E150)")),
-        Some(o) => out.push(format!("  apaga: OFF_MIN={o} (junto do lock — o gesto único E43)")),
-        None => out.push("  apaga: (OFF_MIN ausente — junto do lock)".to_string()),
+    if let Some(o) = off_min_legado {
+        out.push(format!("  tela: OFF_MIN={o} ignorado (timer de apagar removido)"));
     }
-    match valores[2] {
+    match valores[1] {
         Some("0") => out.push("  sono: SUSPEND_MIN=0 (desligado)".to_string()),
         Some(s) => out.push(format!("  sono: SUSPEND_MIN={s} de travado (a vigília E60)")),
         None => out.push("  sono: (SUSPEND_MIN ausente — a fábrica: 20)".to_string()),
@@ -2459,14 +2461,12 @@ mod tests_e150_sistemico {
     }
 
     #[test]
-    fn e150_os_tres_tempos_da_vigilia_no_papel() {
+    fn v174_os_dois_tempos_ignorando_off_min_legado() {
         let conf = "LOCK_MIN=5\nOFF_MIN=10\nSUSPEND_MIN=20\n";
         let l = idle_conf_tres(conf);
         assert!(l.iter().any(|x| x.contains("LOCK_MIN=5")));
-        assert!(l.iter().any(|x| x.contains("OFF_MIN=10") && x.contains("gesto separado")));
-        // o gesto único de sempre
-        let l2 = idle_conf_tres("LOCK_MIN=5\nOFF_MIN=5\n");
-        assert!(l2.iter().any(|x| x.contains("junto do lock")));
+        assert!(l.iter().any(|x| x.contains("OFF_MIN=10") && x.contains("ignorado")));
+        assert!(l.iter().any(|x| x.contains("SUSPEND_MIN=20")));
         // nunca sozinho
         let l3 = idle_conf_tres("LOCK_MIN=0\n");
         assert!(l3.iter().any(|x| x.contains("NUNCA")));
