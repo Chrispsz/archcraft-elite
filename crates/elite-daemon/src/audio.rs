@@ -702,6 +702,12 @@ pub fn default_sink() -> String {
     pactl(&["get-default-sink"]).unwrap_or_default()
 }
 
+fn foto_sinks_resume() -> (Vec<SinkData>, String) {
+    let sinks = lista_sinks();
+    let default = default_sink();
+    (sinks, default)
+}
+
 /// E156 — o default SOURCE (a fonte de captação): o mesmo pactl, a porta
 /// de entrada. Vazio = sem fonte viva (o honesto é o falso, nunca palpite).
 pub fn default_source() -> String {
@@ -1182,8 +1188,11 @@ pub fn publica_estado(sinks: &[SinkData], dflt: &str) {
     // engana (o wpctl responde com o node vivo) e o boot já veste o
     // percentual certo. A queda honesta: o parser normalizado do pactl
     // (percent() — 0..1 vira %, NN% fica NN).
-    let (vol_wpctl, mudo_wpctl) =
-        foto_wpctl("@DEFAULT_AUDIO_SINK@").unwrap_or((f64::NAN, false));
+    let (vol_wpctl, mudo_wpctl) = if atual.is_some() {
+        foto_wpctl("@DEFAULT_AUDIO_SINK@").unwrap_or((f64::NAN, false))
+    } else {
+        (f64::NAN, false)
+    };
     let sink_vol = if vol_wpctl.is_finite() {
         (vol_wpctl.clamp(0.0, 1.5) * 100.0).round() as u8
     } else {
@@ -1318,24 +1327,19 @@ pub fn resume() {
     let pre = std::fs::read_to_string(presleep_path())
         .map(|t| t.trim().to_string())
         .unwrap_or_default();
-    // v170.6 — O BACKOFF DA ENUMERAÇÃO (a perícia do mesmo dump: o
-    // PipeWire acorda ANTES de listar os nodes — a foto única de era
-    // pegava zero sinks e devolvia a perícia para o subscribe; a espera
-    // limitada de 3 leituras com 2s entre elas cobre o tempo real de
-    // wake do PipeWire/WirePlumber sem deadlock nenhum — o laço é
-    // finito, single-thread e termina nomeado; o evento do subscribe
-    // segue como segunda rede de sempre)
-    let mut sinks = lista_sinks();
-    for _ in 0..2 {
+    // v171 — O BACKOFF FINITO DE 15s (PipeWire pode subir depois do
+    // daemon; cada tentativa fotografa sinks e default na mesma rodada).
+    let (mut sinks, mut cur) = foto_sinks_resume();
+    for espera in [1, 2, 4, 8] {
         if !sinks.is_empty() {
             break;
         }
-        std::thread::sleep(Duration::from_secs(2));
-        sinks = lista_sinks();
+        std::thread::sleep(Duration::from_secs(espera));
+        (sinks, cur) = foto_sinks_resume();
     }
-    let cur = default_sink();
     if sinks.is_empty() {
-        log_audio("resume: zero sinks no pactl após 6s de espera — nada a julgar (o PipeWire acordou vazio; o unlock/evento decide)");
+        log_audio("resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento");
+        publica_estado(&[], "");
         return;
     }
     let hdmi_ok = marcador_hdmi_ok().exists();
@@ -1671,6 +1675,10 @@ mod tests {
         // igual (a promessa "o resume decide pela lei" vira fato)
         let v = julga_resume(&sinks, "alsa_output.pci-0000_0c_0.3", "", false);
         assert!(matches!(v, Veredito::Trocar { ref sink, .. } if sink == "alsa_output.pci-0000_14_0"));
+        // O DEFAULT TAMBÉM PODE ESTAR STALE (PipeWire conserva o nome
+        // do fone que caiu): a analogica remanescente toma o trono.
+        let v = julga_resume(&sinks, "bluez_output.00_11", "bluez_output.00_11", false);
+        assert!(matches!(v, Veredito::Trocar { ref sink, motivo: "saída sumiu", .. } if sink == "alsa_output.pci-0000_14_0"));
     }
 
     #[test]

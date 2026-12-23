@@ -43,6 +43,44 @@ use std::time::Duration;
 /// Separator): cada troca da seleção chega prefixada — o texto pode
 /// ter quantos `\n` quiser sem ambiguidade de fronteira.
 const SEPARADOR: u8 = 0x1e;
+const MAX_REGISTRO: usize = 1024 * 1024;
+
+#[derive(Debug, PartialEq, Eq)]
+enum EventoRegistro {
+    Nenhum,
+    Completo,
+    ExcedeuLimite,
+}
+
+fn acumula_byte(
+    registro: &mut Vec<u8>,
+    sep_visto: &mut bool,
+    descartar: &mut bool,
+    byte: u8,
+) -> EventoRegistro {
+    if byte == SEPARADOR {
+        let evento = if *sep_visto && !*descartar {
+            EventoRegistro::Completo
+        } else {
+            registro.clear();
+            EventoRegistro::Nenhum
+        };
+        *sep_visto = true;
+        *descartar = false;
+        return evento;
+    }
+    if !*sep_visto || *descartar {
+        return EventoRegistro::Nenhum;
+    }
+    if registro.len() == MAX_REGISTRO {
+        registro.clear();
+        *descartar = true;
+        EventoRegistro::ExcedeuLimite
+    } else {
+        registro.push(byte);
+        EventoRegistro::Nenhum
+    }
+}
 
 /// A ÚLTIMA cópia da sessão em RAM (o registro orientado a evento —
 /// nada além do evento escreve aqui; NUNCA vira seleção de novo).
@@ -110,20 +148,22 @@ fn ouvidor_wayland() {
     // conversão só veste no fim do registro, lossy de sempre)
     let mut registro: Vec<u8> = Vec::new();
     let mut sep_visto = false;
+    let mut descartar = false;
     let mut pedaco = [0u8; 8192];
     loop {
         match fio.read(&mut pedaco) {
             Ok(0) | Err(_) => break, // a sessão caiu — o fio morreu junto
             Ok(n) => {
                 for &b in &pedaco[..n] {
-                    if b == SEPARADOR {
-                        if sep_visto {
+                    match acumula_byte(&mut registro, &mut sep_visto, &mut descartar, b) {
+                        EventoRegistro::Completo => {
                             veste(&String::from_utf8_lossy(&registro));
+                            registro.clear();
                         }
-                        registro.clear();
-                        sep_visto = true;
-                    } else if sep_visto {
-                        registro.push(b);
+                        EventoRegistro::ExcedeuLimite => eprintln!(
+                            "elite-daemon clipboard: cópia acima de 1 MiB descartada integralmente"
+                        ),
+                        EventoRegistro::Nenhum => {}
                     }
                 }
             }
@@ -235,5 +275,37 @@ mod tests {
             .map(|g| g.clone())
             .unwrap_or_default();
         assert_eq!(atual, "ELITE_SEGUNDA_2600", "a cópia NOVA substitui a VELHA (o registro é o ÚLTIMO evento)");
+    }
+
+    #[test]
+    fn v171_copia_acima_de_1_mib_e_descartada_sem_substituir_a_anterior() {
+        let mut registro = Vec::new();
+        let (mut sep_visto, mut descartar) = (false, false);
+        for byte in [SEPARADOR, b'o', b'k', SEPARADOR] {
+            if acumula_byte(&mut registro, &mut sep_visto, &mut descartar, byte)
+                == EventoRegistro::Completo
+            {
+                veste(&String::from_utf8_lossy(&registro));
+                registro.clear();
+            }
+        }
+        for _ in 0..=MAX_REGISTRO {
+            let evento = acumula_byte(&mut registro, &mut sep_visto, &mut descartar, b'x');
+            assert!(registro.len() <= MAX_REGISTRO, "o buffer nunca ultrapassa o teto");
+            if evento == EventoRegistro::ExcedeuLimite {
+                assert!(registro.is_empty());
+            }
+        }
+        assert_eq!(
+            acumula_byte(&mut registro, &mut sep_visto, &mut descartar, SEPARADOR),
+            EventoRegistro::Nenhum
+        );
+        let atual = ULTIMO_TEXTO
+            .get()
+            .and_then(|g| g.lock().ok())
+            .map(|g| g.clone())
+            .unwrap_or_default();
+        assert_eq!(atual, "ok");
+        assert!(registro.is_empty());
     }
 }

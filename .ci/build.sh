@@ -4779,7 +4779,14 @@ pkgver=1.0
 #      (os pareados + o journal do bluetoothd da sessão — a desconexão
 #      do Pro Controller fala no papel) — 170.5→170.6 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=170.6
+#      v171.0 (1.0-171.0): LOTE A — correção da aspa na regra udev e
+#      GameMode fora do split-lock; chooser sem dreno idle contínuo,
+#      fechamento pelo bus e ativação da janela ScreenCast; recover do
+#      display no Resumed de OFF_MIN; clipboard limitado a 1 MiB e
+#      retry de áudio com backoff; dismiss de overlays no foco; craft-dump
+#      com ClientCount/ps/sudo/caudas corretos; fronteira real do pacman,
+#      restart F22 deduplicado e adoção segura de scx.pacnew.
+pkgrel=171.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

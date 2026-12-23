@@ -62,6 +62,20 @@ if command -v flock >/dev/null 2>&1; then
 fi
 
 tlog "post-upgrade: iniciando (E129 — a migração autônoma da constituição §4)"
+# F171 — O PACNEW ÓRFÃO DO SCX (o arquivo é do pacote oficial
+# scx-scheds, não da casa): adotar o .pacnew somente quando o destino
+# inexiste; nunca sobrescrever uma escolha viva do dono.
+if [ -f /etc/default/scx.pacnew ]; then
+    if [ ! -e /etc/default/scx ]; then
+        if mv /etc/default/scx.pacnew /etc/default/scx 2>/dev/null; then
+            tlog "scx: scx.pacnew órfão adotado como /etc/default/scx (destino ausente; conteúdo do pacote preservado)"
+        else
+            tlog "scx: scx.pacnew órfão não pôde ser adotado (falha de mv; ambos os arquivos preservados para a próxima dose)"
+        fi
+    else
+        tlog "scx: scx.pacnew mantido (o /etc/default/scx vivo existe; configuração do dono não foi sobrescrita)"
+    fi
+fi
 # v169 — O CARIMBO DE CONTEXTO (a nota E111 do dump 1.0-168: a migração
 # de era foi fotografada correndo ANTES do pacote novo assumir e ninguém
 # podia provar o contrário — a primeira linha da dose AGORA nomeia a
@@ -79,7 +93,7 @@ unset _v169_versao
 #      e dock ali deixa a sessão NUA no meio do upgrade (e se a
 #      transação aborta, o trio renasce com bytes de um sistema pela
 #      metade). O JUÍZO é honesto e determinístico: o db.lck SEGURADO
-#      (flock -n recusa) = transação VIVA; a resposta muda conforme
+#      (db.lck presente + ancestral pacman) = transação VIVA; a resposta muda conforme
 #      a porta:
 #        · dose (scriptlet): transação viva → o recomeço É DO HOOK
 #          PostTransaction (elite-session-restart.hook — o cinto de
@@ -92,10 +106,48 @@ unset _v169_versao
 #        · dose manual (sem pacman na jogada): recomeço na hora.
 transacao_pacman_viva() {
     [ -e /var/lib/pacman/db.lck ] || return 1
-    # o lock LIVRE de novo (fossil pós-crash) não é transação: o
-    # flock -n veste na hora quando ninguém segura o banco
-    flock -n /var/lib/pacman/db.lck true 2>/dev/null && return 1
-    return 0
+    # libalpm não usa flock como contrato do db.lck: o processo pacman
+    # ancestral e o arquivo existente, juntos, provam a transação viva.
+    pacman_mae_pid >/dev/null 2>&1
+}
+
+pacman_mae_pid() {
+    _pmp_pid=$$
+    _pmp_n=0
+    while [ "$_pmp_n" -lt 8 ] && [ -n "$_pmp_pid" ] && [ "$_pmp_pid" -gt 1 ] 2>/dev/null; do
+        _pmp_comm="$(cat "/proc/$_pmp_pid/comm" 2>/dev/null)" || _pmp_comm=''
+        case "$_pmp_comm" in
+            pacman*) printf '%s\n' "$_pmp_pid"; unset _pmp_pid _pmp_n _pmp_comm; return 0 ;;
+        esac
+        _pmp_pid="$(awk '/^PPid:/{print $2}' "/proc/$_pmp_pid/status" 2>/dev/null)" || _pmp_pid=''
+        _pmp_n=$((_pmp_n + 1))
+    done
+    unset _pmp_pid _pmp_n _pmp_comm
+    return 1
+}
+
+espera_fronteira_pacman() {
+    _efp_pid="${1:-0}"
+    _efp_i=0
+    while :; do
+        _efp_mae_vivo=0
+        if [ "$_efp_pid" -gt 1 ] 2>/dev/null \
+           && [ -r "/proc/$_efp_pid/comm" ]; then
+            _efp_comm="$(cat "/proc/$_efp_pid/comm" 2>/dev/null)" || _efp_comm=''
+            case "$_efp_comm" in pacman*) _efp_mae_vivo=1 ;; esac
+        fi
+        if [ "$_efp_mae_vivo" = 0 ] && [ ! -e /var/lib/pacman/db.lck ]; then
+            unset _efp_pid _efp_i _efp_mae_vivo _efp_comm
+            return 0
+        fi
+        if [ "$_efp_i" -ge 300 ]; then
+            tlog "fronteira pacman: espera excedeu 300s (db.lck presente ou pacman-mãe vivo); operação recusada sem executar pacman"
+            unset _efp_pid _efp_i _efp_mae_vivo _efp_comm
+            return 1
+        fi
+        sleep 1
+        _efp_i=$((_efp_i + 1))
+    done
 }
 
 # F28-J → F29-J (1.0-149) — A PORTA DA CI: a migração mora numa FUNÇÃO
@@ -2518,6 +2570,14 @@ if [ "${1:-}" = "pacotes" ]; then
     # v161 morria exatamente assim na bancada, o worker nunca subia e
     # o papel ficava mudo)
     systemctl reset-failed elite-ponte-pacotes.service >/dev/null 2>&1 || true
+    if [ "${2:-}" = "--aguarda" ]; then
+        espera_fronteira_pacman "${3:-0}" || exit 1
+        set -- pacotes --agora "${3:-0}"
+    fi
+    # v171 — O db.lck É A FRONTEIRA REAL (não `flock`: o pacman publica
+    # o lock por existência do arquivo; um `flock -n` pode dizer livre
+    # durante a transação). O worker espera o arquivo SUMIR e o processo
+    # pacman-mãe morrer; no teto, fecha sem executar pacman.
     # v165 — O db.lck NO CHÃO JÁ É FRONTEIRA (a evidência do
     # dump-unificado-v164 §3: o cachyos-mirrorlist 27-1 CONFIRMADO no
     # repo [cachyos] sem dependências nem conflitos foi RECUSADO pelo
@@ -2526,22 +2586,31 @@ if [ "${1:-}" = "pacotes" ]; then
     # database', engolido pelo /dev/null e narrado como 'sem rede/repo?'
     # — o chute de era; o juiz transacao_pacman_viva via o lock LIVRE
     # em janelas do próprio pacman e liberava a via DIRETA). O worker
-    # da fronteira é o ÚNICO caminho quando o db.lck existe — o fóssil
-    # pós-crash acorda na hora (o flock -n da espera veste) e a
-    # transação viva espera a mãe soltar de verdade.
-    if [ "${2:-}" != "--agora" ] && [ -e /var/lib/pacman/db.lck ]; then
+    # da fronteira é o ÚNICO caminho quando o db.lck existe; ele aguarda
+    # o arquivo sumir e o processo-mãe morrer, ou recusa a operação no teto.
+    _pacman_pid="$(pacman_mae_pid 2>/dev/null || echo 0)"
+    if [ "${2:-}" != "--agora" ] \
+       && { [ -e /var/lib/pacman/db.lck ] || [ "$_pacman_pid" -gt 1 ] 2>/dev/null; }; then
         if command -v systemd-run >/dev/null 2>&1 \
            && systemd-run --unit=elite-ponte-pacotes --collect \
-                  /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade pacotes --agora' \
+                  /bin/sh -c 'exec /usr/local/bin/elite-post-upgrade pacotes --aguarda "$1"' sh "$_pacman_pid" \
                   >/dev/null 2>&1; then
-            tlog "v165 pacotes: fronteira db.lck no chão — o worker elite-ponte-pacotes espera a mãe soltar e veste a pilha FORA do pacman (a recusa 'unable to lock database' de era morre aqui)"
+            tlog "v171 pacotes: worker elite-ponte-pacotes espera db.lck ausente + pacman-mãe morto; timeout fecha sem executar pacman"
+            unset _pacman_pid
             exit 0
         fi
-        nohup /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade pacotes --agora' \
+        nohup /bin/sh -c 'exec /usr/local/bin/elite-post-upgrade pacotes --aguarda "$1"' sh "$_pacman_pid" \
             >/dev/null 2>&1 &
-        tlog "v165 pacotes: fronteira db.lck no chão — o worker nohup espera a mãe soltar e veste a pilha FORA do pacman"
+        tlog "v171 pacotes: worker nohup espera db.lck ausente + pacman-mãe morto; timeout fecha sem executar pacman"
+        unset _pacman_pid
         exit 0
     fi
+    if [ "${2:-}" = "--agora" ] \
+       && ! espera_fronteira_pacman "${3:-0}"; then
+        unset _pacman_pid
+        exit 1
+    fi
+    unset _pacman_pid
     # v162 — UM-POR-UM (a lição da bancada v161: o pacman -S de LOTE é
     # tudo-ou-nada — um pacote fora do repo (ou um repo frio) recusava
     # o lote INTEIRO e nenhum dos seis vestia; hoje cada pacote tem a
@@ -3502,6 +3571,31 @@ f29_dose() {
 #      Sem labwc vivo = silêncio honesto (o próximo login já nasce pelo
 #      autostart v5 — o cinto só veste quem está de pé).
 reinicia_trio_userd() {
+    _rt_txn_pid="${1:-}"
+    _rt_restart_count=0
+    if [ "$_rt_txn_pid" -gt 1 ] 2>/dev/null; then
+        mkdir -p /run/elite 2>/dev/null || {
+            tlog "sessão F22: não foi possível criar /run/elite; recomeço deduplicado recusado"
+            unset _rt_txn_pid _rt_restart_count
+            return 1
+        }
+        exec 8>/run/elite/session-restart.lock || {
+            tlog "sessão F22: não foi possível abrir o lock de deduplicação; recomeço recusado"
+            unset _rt_txn_pid _rt_restart_count
+            return 1
+        }
+        flock 8 || {
+            tlog "sessão F22: não foi possível obter o lock de deduplicação; recomeço recusado"
+            unset _rt_txn_pid _rt_restart_count
+            return 1
+        }
+        if [ "$(cat /run/elite/session-restart-pacman.pid 2>/dev/null)" = "$_rt_txn_pid" ]; then
+            tlog "sessão F22: duplicata da transação pacman $_rt_txn_pid ignorada (o trio já foi reiniciado uma vez)"
+            exec 8>&-
+            unset _rt_txn_pid _rt_restart_count
+            return 0
+        fi
+    fi
     for _rt_h in /home/*; do
         [ -d "$_rt_h" ] || continue
         _rt_uid="$(stat -c %u "$_rt_h" 2>/dev/null || echo 0)"
@@ -3529,12 +3623,21 @@ reinicia_trio_userd() {
         # (c) o TRIO renasce pelas units com os bytes novos
         if systemctl --user --machine="${_rt_user}@.host" restart \
                 elite-daemon.service craft-bar-rs.service craft-dock-rs.service >/dev/null 2>&1; then
+            _rt_restart_count=$((_rt_restart_count + 1))
             tlog "sessão F22: o trio de $_rt_user RENASCEU pelas units (restart --machine — barra/dock com os bytes novos em <1s, o labwc nunca caiu)"
         else
             tlog "sessão F22: o restart do trio de $_rt_user recusado (units ausentes no rig? — o próximo login nasce pelo autostart v5)"
         fi
     done
-    unset _rt_h _rt_uid _rt_user _rt_i
+    if [ "$_rt_restart_count" -gt 0 ] && [ "$_rt_txn_pid" -gt 1 ] 2>/dev/null; then
+        printf '%s\n' "$_rt_txn_pid" > /run/elite/session-restart-pacman.pid.tmp \
+            && mv -f /run/elite/session-restart-pacman.pid.tmp /run/elite/session-restart-pacman.pid \
+            && tlog "sessão F22: transação pacman $_rt_txn_pid registrada; chamadas repetidas não reiniciam a barra/dock novamente"
+    fi
+    if [ "$_rt_txn_pid" -gt 1 ] 2>/dev/null; then
+        exec 8>&-
+    fi
+    unset _rt_h _rt_uid _rt_user _rt_i _rt_txn_pid _rt_restart_count
 }
 
 # F22 — O MODO `sessao` (o caminho curto do hook): a transação do
@@ -3550,25 +3653,43 @@ reinicia_trio_userd() {
 # COMPROMETIDOS no disco. O `--agora` é a porta do próprio worker
 # (a recursão honesta: ele já esperou a fronteira).
 if [ "${1:-}" = "sessao" ]; then
-    if [ "${2:-}" != "--agora" ] && transacao_pacman_viva; then
+    if [ "${2:-}" = "--aguarda" ]; then
+        espera_fronteira_pacman "${3:-0}" || exit 1
+        set -- sessao --agora "${3:-0}"
+    fi
+    if [ "${2:-}" = "--agora" ]; then
+        _sessao_pacman_pid="${3:-0}"
+    else
+        _sessao_pacman_pid="$(pacman_mae_pid 2>/dev/null || echo 0)"
+    fi
+    if [ "${2:-}" != "--agora" ] \
+       && { [ -e /var/lib/pacman/db.lck ] || [ "$_sessao_pacman_pid" -gt 1 ] 2>/dev/null; }; then
         # o worker nasce na transação e CORRE fora dela (o systemd-run o
         # desacopla do processo ALPM — o pai pacman solta o db.lck ao
         # morrer; a MESMA escola do elite-debloat-worker de sempre)
         if command -v systemd-run >/dev/null 2>&1 \
            && systemd-run --unit=elite-sessao-recomeco --collect \
-                  /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade sessao --agora' \
+                  /bin/sh -c 'exec /usr/local/bin/elite-post-upgrade sessao --aguarda "$1"' sh "$_sessao_pacman_pid" \
                   >/dev/null 2>&1; then
-            tlog "post-upgrade sessao: transação VIVA — o worker elite-sessao-recomeco espera a fronteira (db.lck) e veste o recomeço FORA do pacman (F28-b)"
+            tlog "post-upgrade sessao: worker elite-sessao-recomeco espera db.lck ausente + pacman-mãe morto e deduplica por PID da transação (F171)"
+            unset _sessao_pacman_pid
             exit 0
         fi
         # sem systemd-run: o nohup de sempre (o mesmo desacoplamento
         # pela morte do pai — a casa nunca fica sem recomeço)
-        nohup /bin/sh -c '_i=0; while [ -e /var/lib/pacman/db.lck ] && ! flock -n /var/lib/pacman/db.lck true 2>/dev/null && [ "$_i" -lt 300 ]; do sleep 1; _i=$((_i+1)); done; exec /usr/local/bin/elite-post-upgrade sessao --agora' \
+        nohup /bin/sh -c 'exec /usr/local/bin/elite-post-upgrade sessao --aguarda "$1"' sh "$_sessao_pacman_pid" \
             >/dev/null 2>&1 &
-        tlog "post-upgrade sessao: transação VIVA — o worker nohup espera a fronteira (db.lck) e veste o recomeço FORA do pacman (F28-b)"
+        tlog "post-upgrade sessao: worker nohup espera db.lck ausente + pacman-mãe morto e deduplica por PID da transação (F171)"
+        unset _sessao_pacman_pid
         exit 0
     fi
-    reinicia_trio_userd
+    if [ "${2:-}" = "--agora" ] \
+       && ! espera_fronteira_pacman "${3:-0}"; then
+        unset _sessao_pacman_pid
+        exit 1
+    fi
+    reinicia_trio_userd "$_sessao_pacman_pid"
+    unset _sessao_pacman_pid
     tlog "post-upgrade sessao: concluído (o modo curto do hook F22 — o trio renasceu na sessão viva)"
     exit 0
 fi

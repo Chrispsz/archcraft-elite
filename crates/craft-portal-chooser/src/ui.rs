@@ -80,6 +80,7 @@ pub(super) enum Acao {
 /// do veredito (nenhum caminho espera o GTK — a lição E150 do pick:
 /// o processo nunca fica zumbi pendurado na janela esquecida).
 pub fn abre(modo: Modo) -> ! {
+    let eh_portal = matches!(&modo, Modo::Portal(_));
     let app = gtk4::Application::new(
         Some("elite.craft.PortalChooser"),
         gtk4::gio::ApplicationFlags::NON_UNIQUE,
@@ -108,6 +109,9 @@ pub fn abre(modo: Modo) -> ! {
     }
     match resposta {
         Some(Acao::Escolheu(linha)) => {
+            if eh_portal {
+                crate::ativa_janela_portal(&linha);
+            }
             // o contrato do portal: a linha escolhida VERBATIM na stdout
             println!("{linha}");
             std::process::exit(0);
@@ -973,8 +977,8 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
 // — fecha e entrega o foco, o contrato de era intacto quando não há
 // --aplica). O apply corre FORA do main loop (a folha nunca congela —
 // o teto de 15s do corre_aplica e um gesto de estado por vez) e a
-// repintura volta pelo idle da casa (o padrão bar/dock: mpsc + idle_add
-// + thread_local — o closure do idle é Send, os widgets moram na main).
+// repintura volta por MainContext::invoke (callback na main thread, sem
+// dreno periódico; os widgets nunca saem do contexto GTK).
 // A PILHA DE PRIORIDADE VESTE O FIO: a folha publica FechaOverlays ao
 // abrir (as superfícies irmãs descem — o overlay transitório é UM por
 // vez) e OUVE o fio (outra superfície abrindo overlay desce ESTA folha
@@ -1139,10 +1143,10 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
     // v170.6 — A PILHA DE PRIORIDADE VESTE O FIO: o ouvidor nasce com a
     // folha, publica o ABRIR (as superfícies irmãs da casa descem — o
     // overlay transitório é UM por vez) e entrega o fecho cruzado pelo
-    // dreno do idle (outra superfície abrindo overlay desce ESTA folha
-    // no instante seguinte — a preempção explícita do dono)
-    let (tx_fio, rx_fio) = std::sync::mpsc::channel::<()>();
+    // MainContext::invoke (outra superfície abrindo overlay desce ESTA
+    // folha na main thread — a preempção explícita do dono)
     {
+        let contexto = gtk4::glib::MainContext::default();
         // o bus mora no MESMO galpão do pidfile (XDG_RUNTIME_DIR/elite —
         // o override da porteira desloca os DOIS juntos)
         let caminho = pidfile_popover().with_file_name("bus.sock");
@@ -1164,7 +1168,13 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                                 elite_core::BusMsg::FechaOverlays { who }
                                     if who != "craft-popover" =>
                                 {
-                                    let _ = tx_fio.send(());
+                                    contexto.invoke(|| {
+                                        RESPONDE_POPOVER.with(|slot| {
+                                            if let Some(f) = slot.borrow().as_ref() {
+                                                f(Acao::Cancelou);
+                                            }
+                                        });
+                                    });
                                     break;
                                 }
                                 _ => {}
@@ -1176,31 +1186,6 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 }
             })
             .ok();
-    }
-    // v170.6 — O DRENO ÚNICO (o padrão da casa bar/dock: mpsc + idle_add
-    // + thread_local — o closure é Send porque carrega SÓ receivers; os
-    // widgets são tocados DENTRO da main thread pela porta thread_local)
-    let (tx_ui, rx_ui) = std::sync::mpsc::channel::<(String, Option<String>)>();
-    {
-        gtk4::glib::idle_add(move || {
-            // o fecho cruzado do fio (a preempção da pilha de overlays)
-            while rx_fio.try_recv().is_ok() {
-                RESPONDE_POPOVER.with(|slot| {
-                    if let Some(f) = slot.borrow().as_ref() {
-                        f(Acao::Cancelou);
-                    }
-                });
-            }
-            // a repintura do modo estado (apply+rele concluídos no fio)
-            while let Ok((clicado, confirmado)) = rx_ui.try_recv() {
-                REPINTA_POPOVER.with(|slot| {
-                    if let Some(f) = slot.borrow().as_ref() {
-                        f(&clicado, confirmado.as_deref());
-                    }
-                });
-            }
-            gtk4::glib::ControlFlow::Continue
-        });
     }
     // v170.6 — O DESPACHANTE DOS DOIS TIPOS DE CLIQUE (a diretriz do
     // dono): ESTADO aplica no backend, rele o confirmado e repinta a
@@ -1220,7 +1205,6 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
         let win = win.clone();
         let fundo = fundo.clone();
         let ja_aplica = ja_aplica.clone();
-        let tx_ui = tx_ui.clone();
         Rc::new(move |valor: String| {
             if ja.get() {
                 return;
@@ -1243,10 +1227,10 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             ja_aplica.set(true);
             let cmd = crate::monta_aplica(spec_aplica.as_deref().unwrap_or(""), &valor);
             let rele = spec_rele.clone();
-            let tx_ui = tx_ui.clone();
+            let contexto = gtk4::glib::MainContext::default();
             // o apply corre FORA do main loop (a folha NUNCA congela —
             // o teto de 15s do corre_aplica segura o backend lento; a
-            // resposta volta pelo dreno do idle)
+            // resposta volta ao contexto GTK por invoke)
             std::thread::Builder::new()
                 .name("craft-popover-aplica".into())
                 .spawn(move || {
@@ -1255,7 +1239,13 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                         let (_, saida) = crate::corre_aplica(&r);
                         (!saida.is_empty()).then_some(saida)
                     });
-                    let _ = tx_ui.send((valor, confirmado));
+                    contexto.invoke(move || {
+                        REPINTA_POPOVER.with(|slot| {
+                            if let Some(f) = slot.borrow().as_ref() {
+                                f(&valor, confirmado.as_deref());
+                            }
+                        });
+                    });
                 })
                 .ok();
         })

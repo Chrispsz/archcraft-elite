@@ -218,7 +218,7 @@ fn main() {
             .map(|l| l.split_whitespace().nth(3).unwrap_or("?"))
             .unwrap_or("?");
         say(&format!(
-            "  ulimit nofile da sessão: {nofile} (a casa: 65536 · o drop-in 50-elite-nofile veste no próximo login — F29)"
+            "  ulimit nofile da sessão: {nofile} (a casa: 1048576 · o drop-in 50-elite-nofile veste no próximo login — F29)"
         ));
         // (o coredumpctl de casa NÃO fala todas as flags do journalctl —
         // o dump de 3h50 provou o '-b' rejeitado; o --since v170.6 é
@@ -599,15 +599,16 @@ fn main() {
         let clientcount = colhe_da_sessao(&[
             "busctl",
             "--user",
-            "call",
+            "get-property",
             "com.feralinteractive.GameMode",
             "/com/feralinteractive/GameMode",
             "com.feralinteractive.GameMode",
             "ClientCount",
         ])
-        .map(|s| s.trim().to_string());
+        .as_deref()
+        .and_then(craft_dump_rs::parse_busctl_i32);
         match (gamemoded_vivo, &clientcount) {
-            (true, Some(n)) if !n.is_empty() => {
+            (true, Some(n)) => {
                 say(&format!("  gamemoded: VIVO · ClientCount = {n} (o ouvidor F29 veste/devolve por aqui)"));
             }
             (true, _) => say("  gamemoded: VIVO · ClientCount sem resposta (o D-Bus de sessão não falou — nomeado, não inventado)"),
@@ -816,28 +817,59 @@ fn main() {
     // (d) O POLKIT NO CHÃO — read_dir puro (a perícia de era usava glob
     //     zsh desprotegido; aqui é o fs do binário): as .policy, as
     //     .rules e as AÇÕES da casa nomeadas
-    {
+    if !processo_e_root() {
+        say("  polkit: (requer sudo) execute o craft-dump elevado para ler as regras e validar os arquivos do pacote");
+        say("  pacman -Qkk polkit: (requer sudo)");
+    } else {
         let mut n_actions = 0usize;
         let mut casa: Vec<String> = Vec::new();
-        if let Ok(rd) = std::fs::read_dir("/usr/share/polkit-1/actions") {
-            for e in rd.flatten() {
-                let nome = e.file_name().to_string_lossy().to_string();
-                if nome.ends_with(".policy") {
-                    n_actions += 1;
-                    if nome.contains("elite") || nome.contains("archcraft") {
-                        casa.push(nome);
+        let actions = std::fs::read_dir("/usr/share/polkit-1/actions");
+        let rules = std::fs::read_dir("/etc/polkit-1/rules.d");
+        match (actions, rules) {
+            (Ok(rd_actions), Ok(rd_rules)) => {
+                for e in rd_actions.flatten() {
+                    let nome = e.file_name().to_string_lossy().to_string();
+                    if nome.ends_with(".policy") {
+                        n_actions += 1;
+                        if nome.contains("elite") || nome.contains("archcraft") {
+                            casa.push(nome);
+                        }
+                    }
+                }
+                let n_rules = rd_rules
+                    .flatten()
+                    .filter(|e| e.file_name().to_string_lossy().ends_with(".rules"))
+                    .count();
+                for linha in craft_dump_rs::polkit_resumo(n_actions, n_rules, &casa) {
+                    say(&format!("  {linha}"));
+                }
+            }
+            (Err(e), _) | (_, Err(e)) => {
+                say(&format!("  polkit: auditoria indisponível ({e})"));
+            }
+        }
+        say("  pacman -Qkk polkit:");
+        match std::process::Command::new("/usr/bin/pacman")
+            .args(["-Qkk", "polkit"])
+            .stdin(std::process::Stdio::null())
+            .output()
+        {
+            Ok(out) => {
+                say(&format!("    exit status: {}", out.status));
+                let texto = format!(
+                    "{}{}",
+                    String::from_utf8_lossy(&out.stdout),
+                    String::from_utf8_lossy(&out.stderr)
+                );
+                if texto.trim().is_empty() {
+                    say("    [sem saída]");
+                } else {
+                    for linha in texto.lines().take(30) {
+                        say(&format!("    {linha}"));
                     }
                 }
             }
-        }
-        let mut n_rules = 0usize;
-        if let Ok(rd) = std::fs::read_dir("/etc/polkit-1/rules.d") {
-            n_rules = rd.flatten().filter(|e| {
-                e.file_name().to_string_lossy().ends_with(".rules")
-            }).count();
-        }
-        for linha in craft_dump_rs::polkit_resumo(n_actions, n_rules, &casa) {
-            say(&format!("  {linha}"));
+            Err(e) => say(&format!("    [pacman indisponível: {e}]")),
         }
     }
     // (e) OS RESIDUAIS DA WHITELIST — o pacman -Qq do chão filtrado
@@ -1041,41 +1073,6 @@ fn main() {
         }
     }
 
-    // ── 1.0-94 · AS CAUDAS DA SESSÃO (os papéis que o dono precisa ler ───
-    //    quando algo quebra — o dump curto da 1.0-93 escondia os gritos
-    //    do respawn da barra e o porquê da limpeza; caudas de 20 linhas,
-    //    teto honesto, a objetividade segue)
-    say("");
-    say("as caudas da sessão (~/.cache/elite · os últimos 20 de cada):");
-    let cache_dono = std::path::PathBuf::from(&home_dono).join(".cache/elite");
-    // v170.5 — AS CAUDAS DA PERÍCIA DO DUMP (o relato do dono: o
-    // display.log ficava FORA do papel e a seção ad-hoc o lia no
-    // caminho errado — aqui o caminho é o certo do cache do dono e as
-    // quatro caudas do ciclo Projeção/Áudio/Idle/Lock viajam sempre)
-    for nome in ["bars.log", "bar.log", "dock.log", "clean.log", "update.log", "display.log", "audio.log", "idle.log", "lock.log"] {
-        let caminho_log = cache_dono.join(nome);
-        // F11 — o texto é validado ANTES de despejar (um .log nunca é
-        // binário — mas o papel nunca aposta: a prova vale antes do say)
-        let Ok(bytes) = std::fs::read(&caminho_log) else {
-            continue;
-        };
-        if !craft_dump_rs::texto_valido(&bytes) {
-            say(&format!("  ── {nome} [BINÁRIO — não viaja no papel (F11)]"));
-            continue;
-        }
-        let txt = String::from_utf8_lossy(&bytes);
-        let linhas: Vec<&str> = txt.lines().collect();
-        let cauda: Vec<&str> = if linhas.len() > 20 {
-            linhas[linhas.len() - 20..].to_vec()
-        } else {
-            linhas
-        };
-        say(&format!("  ── {nome} (a cauda):"));
-        for l in cauda {
-            say(&format!("  {l}"));
-        }
-    }
-
     // ── 1.0-93 · O PACMAN RECENTE (as doses que chegaram) + E150 · O
     //    TOTAL DE PACOTES (o retrato do sistema: instaladas, explícitas,
     //    locais — a contagem que o dono lê) ─────────────────────────
@@ -1222,6 +1219,17 @@ fn uid_e_dono() -> (u32, Option<String>) {
         })
         .unwrap_or(1000);
     (uid, None)
+}
+
+fn processo_e_root() -> bool {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with("Uid:"))
+                .and_then(|l| l.split_whitespace().nth(1)?.parse::<u32>().ok())
+        })
+        == Some(0)
 }
 
 /// Colhe UM comando (stdout cru; None honesto em qualquer engasgo —
@@ -2173,7 +2181,7 @@ fn modo_forense() {
     // ── [3] PROCESSOS, SYSTEMD, REDE, AUDIO & ERROS ────────────────────
     say("### [3] PROCESSOS (TOP RSS), SYSTEMD, REDE, AUDIO & ERROS ###");
     for (rotulo, argv) in [
-        ("ps aux --sort=-rss (top 40)", vec!["ps", "aux", "--sort=-rss"]),
+        ("ps aux --sort=-rss (top 40)", vec!["/usr/bin/ps", "aux", "--sort=-rss"]),
         ("systemctl --user list-units --type=service", vec!["systemctl", "--user", "list-units", "--type=service", "--no-pager"]),
         ("systemctl list-units --failed (o sistema)", vec!["systemctl", "list-units", "--failed", "--no-pager"]),
         ("journalctl -p err -b -n 30 (as últimas 30 do boot)", vec!["journalctl", "-p", "err", "-b", "-n", "30", "--no-pager"]),
@@ -2184,7 +2192,7 @@ fn modo_forense() {
         // com KillMode=process — threads do daemon ou filhos vivos? o
         // cgls fala o CHÃO: cada processo/fio do cgroup, um por linha)
         ("systemd-cgls --user-unit=elite-daemon.service (as threads e filhos reais do cgroup)", vec!["systemd-cgls", "--user-unit=elite-daemon.service", "--no-pager"]),
-        ("ps -eLf do daemon (os fios um a um)", vec!["sh", "-c", "ps -eLf | grep -E 'elite-daemon|PID|COMMAND' | head -80"]),
+        ("ps -eLf do daemon (os fios um a um)", vec!["sh", "-c", "/usr/bin/ps -eLf | grep -E 'elite-daemon|PID|COMMAND' | head -80"]),
         ("gsettings get-recursively org.gnome.desktop.interface", vec!["gsettings", "get-recursively", "org.gnome.desktop.interface"]),
     ] {
         say(&format!("── {rotulo} ──"));
