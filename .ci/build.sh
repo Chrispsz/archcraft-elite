@@ -4783,7 +4783,9 @@ pkgver=1.0
 #      do rótulo para casar o snapshot; o subscribe de áudio faz censo
 #      inicial ao conectar/reconectar; a rede revalida uma vez no wake
 #      e repete só se offline, sem o censo duplicado da barra.
-pkgrel=172.0
+#      v173.0 (1.0-173.0): a dock limita janelas/indicadores à mesa
+#      ativa, mantém pins globais e fecha overlays em cada ativação.
+pkgrel=173.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

@@ -43,33 +43,12 @@ pub struct WindowEntry {
     pub rank: u32,
     pub app_id: String,
     pub title: String,
-    /// 1.0-100 → v165 — A MESA DA JANELA pela TABELA do daemon (o
-    /// wlr-foreign-toplevel NÃO carrega metadado de workspace: a tag
-    /// nasce do nascimento na mesa corrente, do cinto janela-desk do
-    /// SendToDesktop, do foco e do state.active do
-    /// ext_workspace_manager_v1). v165: o campo é INFORMATIVO (o
-    /// doctor e o papel da casa) — NENHUM consumidor filtra janela
-    /// por mesa (a régua estrita `win.desk == active_desk` de v164
-    /// MORREU com a evidência do dump-unificado-v164 §2: a tag sem
-    /// metadado real do protocolo ESCONDIA janela viva e fazia o
-    /// clique esquerdo abrir SEGUNDA instância — a dock de v165
-    /// foca/restaura/alterna entre as janelas ABERTAS do app, de
-    /// qualquer mesa; nova instância é clique do MEIO, Shift+clique
-    /// ou menu do direito).
-    #[allow(dead_code)] // v165: informativo (o bus publica, o doctor lê) — nenhum filtro da UI
+    /// Tag aprendida pelo daemon; é a queda honesta quando a presença do
+    /// protocolo ainda não falou ou quando a janela está minimizada.
     pub desk: Option<u32>,
-    /// v168 — A PRESENÇA NA MESA ATIVA PELA PRÓPRIA JANELA (a verdade
-    /// do protocolo wlr-foreign-toplevel: `Some(true)` = a janela está
-    /// no viewport, `Some(false)` = o compositor já falou dela e ela
-    /// não está em output nenhum, `None` = o protocolo calou). É a
-    /// régua da MEIA-LUZ: a bolinha cheia (.running) acende com
-    /// janela NA mesa corrente; o app vivo SÓ em outra mesa veste a
-    /// meia-luz (.outra-mesa) — o INDICADOR isola por mesa sem filtrar
-    /// o clique (a lição v165 segue: o clique esquerdo foca a janela
-    /// de QUALQUER mesa, nunca a segunda instância). O leitor é da
-    /// camada de UI (gui) — o MESMO degrau do desk acima: sem a
-    /// feature o campo cala (o allow do desk de sempre).
-    #[allow(dead_code)] // v168: informativo no núcleo — o leitor da meia-luz é da ui (gui)
+    /// Presença reportada por `output_enter`/`output_leave`; combinada
+    /// com `desk` por `na_mesa_viva` para decidir se a janela pertence à
+    /// vista ativa.
     pub on_current_workspace: Option<bool>,
 }
 
@@ -80,22 +59,15 @@ pub struct Snapshot {
     pub focused: u64,
 }
 
-/// v169 — A RÉGUA PURA DA MESA VIVA (a decisão do INDICADOR e do
-/// toggle do clique, a porta dos testes): uma janela está "na mesa
-/// corrente" quando:
+/// A decisão pura da presença na mesa ativa:
 ///   · a PRESENÇA do protocolo diz Some(true) — o compositor VIU a
 ///     janela no viewport (a verdade máxima); OU
 ///   · a janela está MINIMIZADA — ela SAIU de todos os outputs POR
 ///     NATUREZA (não por troca de mesa): a TAG desk é a única morada
-///     dela; tag == mesa corrente (ou tag DESCONHECIDA — a lei v165 do
-///     presumido vivo) conta como na mesa; OU
+///     dela; tag == mesa corrente (ou tag desconhecida) conta como na
+///     mesa; OU
 ///   · o protocolo CALOU (None): a TAG decide — tag da corrente ou
-///     desconhecida = na mesa (presumido), tag de OUTRA = meia-luz.
-/// A inversão de era (v168: `unwrap_or(false)` meia-luz para TODO
-/// desconhecido + minimizada contando como "outra mesa") é o réu
-/// nomeado do dump_consolidado 1.0-168: os marcadores mentiam para
-/// janelas minimizadas e para as que o protocolo ainda não tinha
-/// falado — a bolinha acende/meia-luz agora segue o estado REAL.
+///     desconhecida = na mesa (presumido), tag de outra = fora.
 pub fn na_mesa_viva(w: &WindowEntry, mesa: u32) -> bool {
     if w.on_current_workspace == Some(true) {
         return true;
@@ -116,6 +88,15 @@ pub fn na_mesa_viva(w: &WindowEntry, mesa: u32) -> bool {
         Some(d) => d == mesa,
         None => true, // a lei v165: o desconhecido é presumido vivo
     }
+}
+
+/// v173.0 — filtra janelas pela mesa ativa; ids ausentes não viram alvos.
+#[cfg_attr(not(feature = "gui"), allow(dead_code))]
+pub fn windows_na_mesa(snap: &Snapshot, ids: &[u64], mesa: u32) -> Vec<u64> {
+    ids.iter()
+        .copied()
+        .filter(|id| snap.windows.get(id).is_some_and(|w| na_mesa_viva(w, mesa)))
+        .collect()
 }
 
 /// Converte o `Windows` do bus em Snapshot da dock (puro — o teste
@@ -275,18 +256,10 @@ pub fn stem_of(app_id: &str) -> &str {
     }
 }
 
-// v164 → v165 — A RÉGUA ESTRITA DA MESA MORREU (a evidência do
-// dump-unificado-v164 §2: com o wlr-foreign-toplevel SEM metadado de
-// mesa, o filtro `win.desk == active_desk` de v164 ESCONDIA janela
-// viva do app e fazia o clique esquerdo abrir SEGUNDA instância —
-// o réu nomeado da bancada: "com janela(s) aberta(s), clique esquerdo
-// SEMPRE foca/restaura/alterna entre as janelas daquele app"). A
-// política v165: NENHUMA janela é escondida por tag — o clique
-// esquerdo foca/cicla TODAS as janelas abertas do app (a TAG da
-// mesa segue informativa no quadro do bus); nova instância é o
-// gesto EXPLÍCITO: clique do MEIO, Shift+clique ou o menu do
-// direito (on_left/on_scroll_app/windows_of_state vestem a régua
-// nova na ui.rs).
+// O casamento de identidade continua abrangendo o app em todas as
+// mesas: isso mantém pins globais cobrindo janelas e evita RAW duplicado.
+// A política v173 aplica `windows_na_mesa` depois deste matcher, antes
+// de expor uma janela como ação/indicador da mesa ativa.
 
 /// F10 (1.0-129) — O RAW QUE DUPLICARIA UM PIN NUNCA NASCE (a prova do
 /// dump-128: `raw entrou: firefox` ao lado do firefox.desktop fixado —
@@ -675,15 +648,13 @@ mod tests {
     }
 
     #[test]
-    fn v165_a_tag_da_mesa_e_informativa_nenhum_filtro_esconde_janela() {
+    fn v165_o_matcher_identifica_o_app_antes_do_filtro_de_mesa() {
         // A EVIDÊNCIA DO DUMP-UNIFICADO-v164 §2: com o
         // wlr-foreign-toplevel SEM metadado de mesa, o FILTRO estrito
         // `win.desk == active_desk` de v164 ESCONDIA janela viva e
         // fazia o clique esquerdo abrir SEGUNDA instância — o réu
-        // nomeado da bancada. v165: a tag VIAJA no snapshot (o
-        // doctor e o papel da casa leem) e NENHUM consumidor filtra
-        // por ela — a régua da mesa morreu no sock e a política do
-        // clique é do conjunto INTEIRO do app
+        // nomeado da bancada. A tag VIAJA no snapshot e o matcher
+        // devolve o app inteiro; a interface filtra a mesa depois.
         let snap = de_bus_windows(&[
             WindowInfo { id: 1, app_id: "firefox".into(), title: None, focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
             WindowInfo { id: 2, app_id: "firefox".into(), title: None, focused: true, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
@@ -696,29 +667,64 @@ mod tests {
         let alvo = windows_of_key(&snap, &["firefox".to_string()], "", false);
         let mut ids: Vec<u64> = alvo.clone();
         ids.sort();
-        assert_eq!(ids, vec![1, 2], "o conjunto do clique é TODAS as janelas do app (nenhum filtro de mesa)");
+        assert_eq!(ids, vec![1, 2], "o matcher identifica o app antes do filtro por mesa");
     }
 
     #[test]
-    fn v165_o_clique_esquerdo_foca_entre_as_janelas_abertas_do_app() {
-        // O CONTRATO DA TAREFA v165 em carne: o Firefox e o foot
-        // abertos APENAS na mesa 1 (desk=1) e o dono NA MESA 2 VAZIA.
-        // A política nova: NENHUMA janela é escondida — o conjunto do
-        // clique esquerdo é o conjunto INTEIRO do app (o dono na mesa
-        // 2 clicando no pin do foot FOCa a janela da mesa 1, o gesto
-        // Windows de sempre); nova instância é o gesto EXPLÍCITO
-        // (meio, Shift+clique ou menu do direito).
+    fn v173_a_dock_isola_janelas_na_mesa_ativa_e_mantem_o_pin_do_firefox() {
+        let pin_firefox = crate::icons::parse_desktop_entry(
+            "firefox.desktop",
+            "[Desktop Entry]\nName=Firefox\nExec=firefox %u\nStartupWMClass=Firefox\n",
+        );
+        let candidatos = crate::icons::focus_candidates(&pin_firefox, "");
+        let mesa_um = de_bus_windows(&[
+            WindowInfo { id: 10, app_id: "org.mozilla.firefox".into(), title: Some("Firefox ativo".into()), focused: true, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(true) },
+            WindowInfo { id: 11, app_id: "firefox".into(), title: Some("Firefox outra mesa".into()), focused: false, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(false) },
+            WindowInfo { id: 12, app_id: "firefox".into(), title: Some("Firefox sem tag".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+        ]);
+        let ids = windows_of_key(&mesa_um, &candidatos, &pin_firefox.name, false);
+        let mut na_mesa = windows_na_mesa(&mesa_um, &ids, 1);
+        na_mesa.sort_unstable();
+        assert_eq!(
+            na_mesa,
+            vec![10, 12],
+            "a presença real vence e o desconhecido segue presumido"
+        );
+
+        let mesa_dois = de_bus_windows(&[
+            WindowInfo { id: 10, app_id: "org.mozilla.firefox".into(), title: Some("Firefox outra mesa".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
+            WindowInfo { id: 11, app_id: "firefox".into(), title: Some("Firefox ativo".into()), focused: true, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
+            WindowInfo { id: 12, app_id: "firefox".into(), title: Some("Firefox sem tag".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+        ]);
+        let ids = windows_of_key(&mesa_dois, &candidatos, &pin_firefox.name, false);
+        let mut na_mesa = windows_na_mesa(&mesa_dois, &ids, 2);
+        na_mesa.sort_unstable();
+        assert_eq!(
+            na_mesa,
+            vec![11, 12],
+            "a troca de mesa muda o conjunto que pode focar e acender"
+        );
+        assert!(
+            windows_na_mesa(&mesa_dois, &[99], 1).is_empty(),
+            "um id ausente do snapshot nunca vira alvo"
+        );
+    }
+
+    #[test]
+    fn v165_o_matcher_localiza_janelas_do_app_em_qualquer_mesa() {
+        // O matcher mantém identidade do app separada do filtro por
+        // mesa, para que pins globais continuem cobrindo as janelas
+        // ocultas sem torná-las alvos de foco da mesa atual.
         let snap = de_bus_windows(&[
             WindowInfo { id: 10, app_id: "firefox".into(), title: Some("Mesa 1".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
             WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
             WindowInfo { id: 12, app_id: "firefox".into(), title: Some("Mesa 2".into()), focused: true, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
         ]);
-        // o foot SÓ vive na mesa 1 — e o conjunto do clique VÊ ele (a
-        // janela de outra mesa é focada por id, nunca escondida)
+        // O matcher encontra o foot; a UI aplica o filtro da mesa depois.
         let alvo = windows_of_key(&snap, &["foot".to_string()], "", false);
-        assert_eq!(alvo, vec![11], "o conjunto do clique do foot é a janela DELA (mesa 1 — focada, não escondida)");
-        // o firefox nas DUAS mesas: o conjunto soma TODAS (o ciclo do
-        // clique alterna entre elas — o anel por id de sempre)
+        assert_eq!(alvo, vec![11], "o matcher encontra a janela do foot");
+        // O matcher encontra o Firefox nas duas mesas; a UI decide depois
+        // qual ID pode ser focado na mesa corrente.
         let ff = windows_of_key(&snap, &["firefox".to_string()], "", false);
         let mut ff_ids: Vec<u64> = ff.clone();
         ff_ids.sort();

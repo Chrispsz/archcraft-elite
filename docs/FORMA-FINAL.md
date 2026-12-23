@@ -835,9 +835,29 @@ auditado contra a árvore e garantido aos rigs via `elite-post-upgrade`/
   vivo NA HORA (a lei E194-b de sempre) e só RECOMENDA reinício quando
   kernel/GRUB mudaram de verdade (kernel mtime > boot corrente).
 
+## 17 · PR 3 (1.0-173.0) — a dock isolada por mesa e o foco sem overlays
+
+Esta regra substitui as políticas históricas de janela cross-mesa descritas
+nas Frentes 10–13:
+
+- **Janelas da mesa ativa**: `na_mesa_viva` é a régua comum para indicadores,
+  botões dinâmicos/RAW e ações de foco/fecho. Pins permanecem como
+  lançadores em todas as mesas; uma janela aberta apenas em outra mesa não
+  acende indicador nem é ativada pelo clique — sem janela local, o pin lança
+  uma instância na mesa corrente.
+- **Mesa ativa visível**: a dock mostra `Mesa n/total`; o scroll no fundo da
+  pílula continua usando `DeskStep` e o estado `Workspace` atualiza o marcador
+  e a vista.
+- **Prioridade global de foco**: todo evento `activated` fecha a gaveta e
+  publica `FechaOverlays`, mesmo quando o compositor repete a ativação sem
+  transição. A aprendizagem da mesa continua restrita à transição real de
+  foco. Cliques que focam, alternam, fecham ou lançam pela dock também fecham
+  overlays cruzados antes da ação.
+- Os binds `NextWindow`/`PreviousWindow` do labwc não mudam.
+
 ---
 
-*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 14
-(1.0-119 → 1.0-133). O registro de cada dose vive em `docs/releases/`;
+*Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 17
+(1.0-119 → 1.0-173.0). O registro de cada dose vive em `docs/releases/`;
 o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
 — quarentena de contexto, não esquecimento.*

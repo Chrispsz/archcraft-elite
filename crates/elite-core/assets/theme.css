@@ -309,28 +309,20 @@
 #dockbox button:hover { background: @elite-surface; }
 #dockbox button:active { background: @elite-surface-strong; }
 #dockbox button.running {
-  /* E36 — a BOLINHA 6x3px centrada do dono · E194 T3 — o ISOLAMENTO
-   * ESTRITO: a bolinha CHEIA acende SÓ com janela NA MESA CORRENTE. */
+  /* E36 — indicador de janela aberta na mesa ativa. */
   background-image: linear-gradient(@elite-accent, @elite-accent);
-  background-size: 6px 3px;
+  background-size: 12px 3px;
   background-position: center bottom;
   background-repeat: no-repeat;
 }
-/* v168 — A MEIA-LUZ VOLTA PELA VERDADE DO PROTOCOLO (a evidência do
- * dump-v167-completo §dock: "falta isolamento de programas por área" —
- * a v165 acendia a CHEIA para o app que vive SÓ em outra mesa). A régua
- * agora é a PRESENÇA do wlr-foreign-toplevel (on_current_workspace):
- * .running = janela no viewport; .outra-mesa = janela aberta que o
- * compositor viu FORA da mesa corrente — a meia-luz isola a VISTA sem
- * filtrar o clique (o esquerdo foca a janela de qualquer mesa e o
- * daemon cruza o viewport no mesmo gesto; o erro da v164 era a régua
- * da TAG que mentia — a presença é o protocolo quem fala). */
-#dockbox button.outra-mesa {
-  background-image: linear-gradient(@elite-surface-strong, @elite-surface-strong);
-  background-size: 6px 3px;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  opacity: 0.55;
+#dockbox label.workspace-indicator {
+  color: @elite-accent-strong;
+  background: @elite-surface;
+  border: 1px solid @elite-border;
+  border-radius: 10px;
+  padding: 0 8px;
+  min-height: 28px;
+  font-weight: 600;
 }
 #dockbox separator {
   min-width: 1px;

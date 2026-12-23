@@ -15,11 +15,9 @@
 #      é do daemon sob o labwc headless — o Canal paga o ambiente);
 #   4. Upgrade sem corrida: NENHUM pacman -Rns no scriptlet
 #      post_upgrade (só no hook elite-post-transaction, db.lck solto);
-#   5. Dock por mesa (v160 · paridade com o Alt+Tab do labwc): o botão do
-#      app vivo MORA na mesa da janela (dinâmicos/raws montam SÓ na
-#      corrente; os pins são lançadores e ficam em TODA mesa); a janela
-#      de OUTRA mesa não acende bolinha e o clique lança NOVA instância
-#      na mesa corrente; o portal NÃO pisca;
+#   5. Dock por mesa: dinâmicos/raws, indicadores e ações ficam na mesa
+#      ativa; pins continuam lançadores globais; scroll troca a mesa;
+#      ativação repetida fecha overlays sem alterar a aprendizagem de foco.
 #   6. Menu ⏻ limpo: EXATAMENTE as 5 ações de sessão;
 #   7. SwayNC heal: o style.css entregue atomicamente antes da vaga;
 #   8. craft-dump: LC_ALL=C lê Mem: sob pt_BR + a cabeça indentada do
@@ -91,22 +89,21 @@ file_has "upgrade: o debloat mora no hook PostTransaction FORA do processo ALPM 
 # aprende a mesa pelo state.active do ext_workspace_manager_v1):
 file_hasnt "upgrade v165: o fóssil T6 de 1.0-110 morreu (a inserção do Execute desk não volta)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-desk'
 
-# ── 5. Dock do app aberto (a régua v165: nenhum filtro de mesa) ─────────
-file_hasnt "dock v165: a janela_da_mesa de era não volta (o conjunto do clique é o app inteiro)" "crates/craft-dock-rs/src/ui.rs" '.filter(|id| janela_da_mesa(s, *id))'
+# ── 5. Dock isolada por mesa e fechamento global de overlays ────────────
+file_has "dock v173: o matcher filtra IDs pela mesa ativa" "crates/craft-dock-rs/src/ui.rs" 'sock::windows_na_mesa(&s.snap, &ids, s.mesa)'
+file_has "dock v173: o filtro respeita presença/tag no núcleo puro" "crates/craft-dock-rs/src/sock.rs" 'pub fn windows_na_mesa(snap: &Snapshot, ids: &[u64], mesa: u32) -> Vec<u64>'
+file_has "dock v173: a mesa ativa tem marcador visível" "crates/craft-dock-rs/src/ui.rs" 'workspace_label.add_css_class("workspace-indicator")'
+file_has "dock v173: o marcador acompanha a mensagem Workspace" "crates/craft-dock-rs/src/ui.rs" 'format!("Mesa {}/{}", s.mesa, s.mesas_total)'
+file_has "dock v173: o scroll existente troca mesa pelo DeskStep" "crates/craft-dock-rs/src/ui.rs" 'BusReq::DeskStep { dir: dir.to_string() }'
+file_has "dock v173: o clique esquerdo fecha overlays cruzados antes do foco/launch" "crates/craft-dock-rs/src/ui.rs" 'fn on_left(st: &Rc<RefCell<State>>, act: &Act) {'
+file_has "dock v173: o helper local também publica FechaOverlays" "crates/craft-dock-rs/src/ui.rs" 'publica_fecha_overlays(st);'
+file_has "daemon v173: cada evento activated fecha overlays, sem exigir transição" "crates/elite-daemon/src/wayland.rs" 'if efeitos.fecha_overlays {'
+file_has "daemon v173: o teste cobre activated repetido" "crates/elite-daemon/src/wayland.rs" 'fn v173_ativacao_repetida_fecha_overlays_sem_reaprender_mesa()'
+file_has "dock v173: o Firefox no snapshot casa e filtra por mesa" "crates/craft-dock-rs/src/sock.rs" 'fn v173_a_dock_isola_janelas_na_mesa_ativa_e_mantem_o_pin_do_firefox()'
 file_has "dock: o PORTAL nunca nasce botão (o xdg-desktop-portal-gtk não pisca)" "crates/craft-dock-rs/src/ui.rs" 'starts_with("xdg-desktop-portal")'
-file_has "dock: 0 janelas na mesa atual lança NOVA instância (sem pular para outra mesa)" "crates/craft-dock-rs/src/ui.rs" 'A PROVA NO CLIQUE É O PUSH'
+file_has "dock v173: nenhuma janela local lança o pin sem ativar outra mesa" "crates/craft-dock-rs/src/ui.rs" 'if wids.is_empty() {'
 file_has "dock: o vigia do papel dos pins (inotify — o tick de 5s é só ceifa/guard)" "crates/craft-dock-rs/src/ui.rs" 'fn arma_vigia_pins'
 file_hasnt "dock: o reload PERIÓDICO dos pins no tick NÃO volta (o vigia veste por evento)" "crates/craft-dock-rs/src/ui.rs" '# o RELOAD PERIÓDICO DOS PINS MORREU COM O VIGIA'
-# v165 · O BOTÃO É DO APP ABERTO: os três berços do botão vivo (chaves
-# do app_id, dinâmico de título e o raw) nascem para janela ABERTA em
-# QUALQUER mesa — a MESMA língua do clique e da bolinha (o filtro por
-# mesa de v160/v164 morreu com a evidência do dump-unificado-v164 §2),
-# com o diff-guard como dieta (remonta só na mudança)
-file_has "dock v165: o dinâmico da CHAVE nasce de janela ABERTA em qualquer mesa (o botão é do app — a régua da bancada)" "crates/craft-dock-rs/src/ui.rs" 'O BOTÃO É DO APP ABERTO'
-file_has "dock v165: o dinâmico de TÍTULO segue a MESMA régua (janela aberta em qualquer mesa)" "crates/craft-dock-rs/src/ui.rs" 'dinâmico de título para'
-file_has "dock v165: o RAW também é do app aberto (janela de QUALQUER mesa nasce botão — a cobertura F10 segue sobre o conjunto TODO)" "crates/craft-dock-rs/src/ui.rs" 'o raw também é do app aberto'
-file_has "dock v165: os PINS são LANÇADORES e ficam visíveis em TODA mesa (a bolinha .running conta o app aberto)" "crates/craft-dock-rs/src/ui.rs" 'OS PINS SÃO LANÇADORES E'
-file_hasnt "dock v165: o filtro de mesa no botão NÃO volta (a régua é a MESMA do clique e da bolinha)" "crates/craft-dock-rs/src/ui.rs" 'só nasce para janela NA mesa corrente'
 # e o sock.rs continua julgando o casamento puro (cargo cobre):
 if command -v cargo >/dev/null 2>&1 && pkg-config --exists gtk4 2>/dev/null; then
     if (cd "$CRATES" && cargo test -q -p craft-dock-rs --no-default-features >/dev/null 2>&1); then

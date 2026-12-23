@@ -35,9 +35,10 @@ A `craft-dock-rs` já veste o essencial; o que fica FIXADO como lei:
 - **Alvo mínimo 44×44px** por ícone (`#dockbox button { min-height/min-width: 44px }`
   — já no `theme.css`, mantém: é o alvo de toque do HIG Apple e o dono clicou
   reclamando de alvos pequenos antes).
-- **A bolinha de execução é 6×3px centrada no fundo** (E36, já no
-  `#dockbox button.running`) — estados por ACENTO (não por brilho), a leitura
-  do macOS sem imitar o traço.
+- **A bolinha de execução é 12×3px centrada no fundo** (E36, já no
+  `#dockbox button.running`) — a largura dobrou após a evidência do rig de
+  que a marca de 6px não era percebida; altura e acento permanecem iguais,
+  estados por ACENTO (não por brilho), a leitura do macOS sem imitar o traço.
 - **A pílula encolhe no MESMO frame** (`queue_resize` da pílula E da janela —
   a lei E144 contra o espaço preto à direita; ver guia 04).
 - **Máximo de cortesia na animação: 150ms** (`transition: background 0.15s ease`
