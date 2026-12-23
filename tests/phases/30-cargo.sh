@@ -53,7 +53,10 @@ warnings="$(printf '%s\n' "$out" | grep -c '^warning:' || true)"
 if [ "$warnings" = "0" ]; then
     t_ok "cargo test build: zero avisos no núcleo"
 else
-    t_fail "cargo test build: zero avisos no núcleo" "$warnings aviso(s)"
+    # v170.5 — O RÉU NOMEADO (o contador de era só dizia QUANTOS — a
+    # perícia precisou de outra dose para ler o TEXTO; o réu agora viaja
+    # com as linhas dele no papel)
+    t_fail "cargo test build: zero avisos no núcleo" "$warnings aviso(s): $(printf '%s\n' "$out" | grep '^warning:' | head -2 | tr '\n' '|')"
 fi
 
 # F28 (1.0-148) — O CLIPPY COMO GATE (a ordem da missão: cargo clippy

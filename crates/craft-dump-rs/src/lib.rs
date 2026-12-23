@@ -2607,7 +2607,7 @@ mod tests_run_dolar {
 "#;
         let a = run_dolar_suspeito(de_era);
         assert_eq!(a.len(), 1, "o dollar-h cru é réu: {a:?}");
-        let (linha, col, tok) = a[0];
+        let (linha, col, tok) = a[0].clone();
         assert_eq!(linha, 2, "a linha 1 é comentário");
         assert_eq!(tok, "$h");
         // char 63 do udevd = o $ DENTRO do valor na contagem 1-based
