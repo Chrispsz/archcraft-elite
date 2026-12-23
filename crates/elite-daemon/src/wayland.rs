@@ -578,8 +578,11 @@ struct Estado {
 /// viu no registry (o compositor cria/destrói o global com o
 /// enable/disable da saída). A publicação é POR EVENTO e SÓ na mudança
 /// (o fio não fala o mesmo quadro duas vezes — a lei da casa).
-static OUTPUTS_VIVOS: std::sync::Mutex<std::collections::HashSet<u32>> =
-    std::sync::Mutex::new(std::collections::HashSet::new());
+/// fix(ci): o HashSet::new NÃO é const em static (E0015 — a mesma
+/// perícia do mapa de mesas v161): a cura veste o LazyLock da casa e o
+/// deref mantém os .lock() de sempre.
+static OUTPUTS_VIVOS: std::sync::LazyLock<Mutex<std::collections::HashSet<u32>>> =
+    std::sync::LazyLock::new(|| Mutex::new(std::collections::HashSet::new()));
 
 /// v170.6 — O JUÍZO PURO DA MUDANÇA (a porta dos testes): entra o total
 /// JÁ PUBLICADO e o total ATUAL — Some(n) quando mudou, None quando o
