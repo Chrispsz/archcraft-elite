@@ -88,9 +88,9 @@ antes de publicar qualquer coisa.
 
 **GATE 2 (pós-upload):** re-download dos assets JÁ PUBLICADOS e nova
 conferência — o blob do GitHub é a única verdade. Divergiu = run vermelha
-(e o release nasce verificado ou não nasce). **v2.1: o GATE 2 também existe
-no caminho manual (`publish-artifact.yml`)** — a classe "release truncada"
-está fechada nos dois caminhos.
+(e o release nasce verificado ou não nasce). O caminho de release é único:
+`build.yml` valida e publica a ISO produzida por tag; o dispatch manual
+constrói a ISO, sem criar uma release por um segundo workflow.
 
 **Não prova:** o pendrive do usuário; mas dá a prova matemática de que o
 que está publicado é exatamente o que o build produziu.
