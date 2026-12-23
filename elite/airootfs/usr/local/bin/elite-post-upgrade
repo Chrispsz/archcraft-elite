@@ -1476,8 +1476,14 @@ v1701_gparted_visivel() {
         _v1701_tmp="$(mktemp "${_v1701_gd%/*}/.elite-v1701g.XXXXXX" 2>/dev/null || true)"
         [ -n "$_v1701_tmp" ] || continue
         grep -v '^NoDisplay=true' "$_v1701_gd" >"$_v1701_tmp" 2>/dev/null
+        # v170.5 — O GREP ACEITA O OVERRIDE DE QUALQUER FONTE (o exame do
+        # dump: o override local pode ter nascido da cópia do /usr/share
+        # (Exec=/usr/sbin/gparted) quando o XDG_DATA_DIRS da sessão não
+        # falava /usr/local/share na frente — exigir o craft-root-gui
+        # deixava ESSE override escondido para sempre. A visibilidade é
+        # o ponto: o Exec que o dono tiver segue o DELE — a sombra que
+        # vence a precedência XDG é intocada, o NoDisplay é que morre).
         if [ -s "$_v1701_tmp" ] \
-           && grep -q '^Exec=/usr/local/bin/craft-root-gui gparted' "$_v1701_tmp" 2>/dev/null \
            && ! grep -q '^NoDisplay=' "$_v1701_tmp" 2>/dev/null; then
             [ -e "${_v1701_gd}.bak-elite-v1701" ] || cp -p "$_v1701_gd" "${_v1701_gd}.bak-elite-v1701" 2>/dev/null || true
             chown --reference="$_v1701_gd" "$_v1701_tmp" 2>/dev/null || true
@@ -1518,6 +1524,71 @@ v1701_portal_cmd_absoluto() {
         rm -f "$_v1701_tmp" 2>/dev/null || true
     done
     unset _v1701_raiz _v1701_h _v1701_pc _v1701_tmp
+}
+
+# v170.5 — O DMENU VESTE O CONTRATO REAL (a perícia do dump 1.0-170.4: o
+# journal do xdg-desktop-portal-wlr 0.8.4 fotografia o `default` correndo
+# a corrente queimada wofi→rofi→mew via /bin/sh (19:02:07/19:02:17 —
+# "comando não encontrado" ×3 + "wlroots: no output found") e o
+# chooser_cmd da casa NUNCA é lido no `default`; o `dmenu` é o tipo que
+# alimenta o chooser_cmd pela STDIN e lê a linha escolhida na STDOUT —
+# exatamente o protocolo do craft-portal-chooser. A migração veste o
+# rigs vivos: grep-gated (só com default + chooser_cmd juntos), backup
+# único por carimbo, escrita atômica com chown/chmod --reference.)
+v1705_portal_dmenu() {
+    _v1705_raiz="${1:-/home}"
+    for _v1705_h in "$_v1705_raiz"/*; do
+        [ -d "$_v1705_h" ] || continue
+        _v1705_pc="$_v1705_h/.config/xdg-desktop-portal-wlr/config"
+        [ -f "$_v1705_pc" ] || continue
+        caminho_livre "$_v1705_pc" || continue
+        grep -q '^chooser_type=default$' "$_v1705_pc" 2>/dev/null || continue
+        grep -q '^chooser_cmd=' "$_v1705_pc" 2>/dev/null || continue
+        _v1705_tmp="$(mktemp "${_v1705_pc%/*}/.elite-v1705p.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v1705_tmp" ] || continue
+        sed 's|^chooser_type=default$|chooser_type=dmenu|' \
+            "$_v1705_pc" >"$_v1705_tmp" 2>/dev/null
+        if [ -s "$_v1705_tmp" ] && grep -q '^chooser_type=dmenu$' "$_v1705_tmp" 2>/dev/null; then
+            [ -e "${_v1705_pc}.bak-elite-v1705" ] || cp -p "$_v1705_pc" "${_v1705_pc}.bak-elite-v1705" 2>/dev/null || true
+            chown --reference="$_v1705_pc" "$_v1705_tmp" 2>/dev/null || true
+            chmod --reference="$_v1705_pc" "$_v1705_tmp" 2>/dev/null || true
+            cat "$_v1705_tmp" >"$_v1705_pc" 2>/dev/null \
+                && tlog "v170.5 portal: o chooser_type do uid $(stat -c %u "$_v1705_h" 2>/dev/null || echo juiz) veste DMENU (o default era a corrente queimada wofi/rofi/mew que ignora o chooser_cmd — o journal do dump 170.4 nomeou; backup .bak-elite-v1705)" \
+                || tlog "v170.5 portal: o papel do uid $(stat -c %u "$_v1705_h" 2>/dev/null || echo juiz) RECUSOU a escrita (o default segue de pé)"
+        fi
+        rm -f "$_v1705_tmp" 2>/dev/null || true
+    done
+    unset _v1705_raiz _v1705_h _v1705_pc _v1705_tmp
+}
+
+# v170.5 — O SKEL DO LOCK VESTE O MESTRE (a perícia do dump-comp: o
+# /etc/skel/.config/hypr/hyprlock.conf do rig morava na v1.7 de era
+# (2026-11-03, idade da ISO) enquanto o mestre do pacote já vestia a v8
+# — o pacote NÃO entrega /etc/skel do lock de propósito (a lei E91: o
+# mestre é o /usr/local/share/elite/hyprlock/ e o craft-rice renova os
+# HOMES; entregar o skel pelo pacman quebraria a transação com o arquivo
+# não-dono do disco). A migração alinha o SKEL ao mestre SEM pacman:
+# divergente = backup único + cópia atômica (o usuário NOVO nasce na
+# pele da dose; os vivos seguem no craft-rice de sempre). Idempotente
+# pelo cmp.)
+v1705_skel_lock() {
+    _v1705l_m="/usr/local/share/elite/hyprlock/hyprlock.conf"
+    _v1705l_d="/etc/skel/.config/hypr/hyprlock.conf"
+    [ -f "$_v1705l_m" ] || return 0
+    if [ -f "$_v1705l_d" ] && cmp -s "$_v1705l_m" "$_v1705l_d" 2>/dev/null; then
+        return 0
+    fi
+    mkdir -p "/etc/skel/.config/hypr" 2>/dev/null || return 0
+    _v1705l_tmp="$(mktemp "/etc/skel/.config/hypr/.elite-v1705l.XXXXXX" 2>/dev/null || true)"
+    [ -n "$_v1705l_tmp" ] || return 0
+    cp -p "$_v1705l_m" "$_v1705l_tmp" 2>/dev/null
+    if [ -s "$_v1705l_tmp" ]; then
+        [ -e "${_v1705l_d}.bak-elite-v1705" ] || cp -p "$_v1705l_d" "${_v1705l_d}.bak-elite-v1705" 2>/dev/null || true
+        cat "$_v1705l_tmp" >"$_v1705l_d" 2>/dev/null \
+            && tlog "v170.5 skel: o hyprlock.conf do /etc/skel veste o MESTRE (o fóssil v1.7 da ISO morre — o usuário novo nasce na pele da dose; backup .bak-elite-v1705)" \
+            || tlog "v170.5 skel: o /etc/skel RECUSOU a escrita (o mestre segue de pé para os homes via craft-rice)"
+    fi
+    rm -f "$_v1705l_tmp" 2>/dev/null || true
 }
 
 v1695_gschema_blueman() {
@@ -6999,19 +7070,21 @@ EOPREFS
             chmod 0755 "${_f33_pc%/*}" 2>/dev/null || true
         fi
         if printf '%s\n' \
-            '# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33 · v170.1)' \
-            '# chooser_type=default (o contrato do man CONFIRMADO): o portal alimenta o escolhedor' \
-            '# pela stdin (Monitor:/Window:), fecha a ponta e LÊ a linha escolhida na stdout —' \
-            '# stdout vazia + exit 1 é o cancelar; o launcher de era saiu da casa inteira; o seletor' \
-            '# veste o tema Elite com filtro, setas e o botão de gravação (gpu-screen-recorder) na' \
-            '# MESMA janela. O caminho é ABSOLUTO (o portal corre no userd com PATH enxuto).' \
+            '# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33 · v170.5)' \
+            '# chooser_type=dmenu — a perícia do dump 170.4 provou que o `default` é a corrente' \
+            '# queimada de fábrica (wofi/rofi/bemenu/mew via /bin/sh) e o chooser_cmd NUNCA é' \
+            '# lido nele; o `dmenu` é o contrato REAL: o portal alimenta o escolhedor pela' \
+            '# STDIN (Monitor:/Window:), fecha a ponta e LÊ a linha escolhida na STDOUT —' \
+            '# stdout vazia + exit 1 é o cancelar; o seletor veste o tema Elite com filtro,' \
+            '# setas e o botão de gravação (gpu-screen-recorder) na MESMA janela. O caminho é' \
+            '# ABSOLUTO (o portal corre no userd com PATH enxuto).' \
             '[screencast]' \
-            'chooser_type=default' \
+            'chooser_type=dmenu' \
             'chooser_cmd=/usr/local/bin/craft-portal-chooser' \
             > "$_f33_pc" 2>/dev/null; then
             chown "$_auid:$(stat -c %g "$_hdir" 2>/dev/null || echo "$_auid")" "$_f33_pc" 2>/dev/null || true
             chmod 0644 "$_f33_pc" 2>/dev/null || true
-            tlog "F33: xdg-desktop-portal-wlr/config do uid $_auid NASCEU (o chooser_type=default aponta o /usr/local/bin/craft-portal-chooser ABSOLUTO — o pedido de tela veste a pele da casa)"
+            tlog "F33: xdg-desktop-portal-wlr/config do uid $_auid NASCEU (o chooser_type=dmenu alimenta o /usr/local/bin/craft-portal-chooser ABSOLUTO pela stdin — o pedido de tela veste a pele da casa)"
         fi
     fi
     unset _f33_pc
@@ -7843,6 +7916,12 @@ v1701_proton_wayland_optin /home
 v1701_jogos_sem_veto /home
 v1701_gparted_visivel /home
 v1701_portal_cmd_absoluto /home
+# v170.5 — O PORTAL VESTE DMENU (a corrente queimada `default` morre nos
+# rigs vivos — o journal do dump 170.4 nomeou: wofi/rofi/mew ignoravam
+# o chooser_cmd da casa)
+v1705_portal_dmenu /home
+# v170.5 — O SKEL DO LOCK VESTE O MESTRE (o fóssil v1.7 da ISO morre)
+v1705_skel_lock
 # v170.3 — O SKEL SEM LIXO DE ERA (os .bak-elite-* da matriz COLHIDOS —
 # a renovação v153 não cria mais backup no skel; o mestre do pacote é a
 # fonte de verdade da paridade)

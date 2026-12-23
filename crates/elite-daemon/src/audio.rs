@@ -1283,6 +1283,11 @@ pub fn sleep_save() {
 /// trono mudo do wake.
 pub fn resume() {
     if !espera_audio() {
+        // v170.5 — O SILENCIO DE ERA NOMEADO (o dump 170.4: o audio.log
+        // gravou o sleep-save às 19:27 e NENHUMA linha de resume depois —
+        // o pactl não respondeu dentro da espera de 60s e o return calado
+        // deixou a perícia cega; o veredito agora nasce no papel)
+        log_audio("resume: o pactl não respondeu em 60s de espera — nada julgado (o PipeWire acordou mudo ou a espera venceu; o réu fica nomeado nesta linha)");
         return;
     }
     let pre = std::fs::read_to_string(presleep_path())
@@ -1291,6 +1296,7 @@ pub fn resume() {
     let sinks = lista_sinks();
     let cur = default_sink();
     if sinks.is_empty() {
+        log_audio("resume: zero sinks no pactl — nada a julgar (o PipeWire acordou vazio; o unlock/segunda rodada decide)");
         return;
     }
     let hdmi_ok = marcador_hdmi_ok().exists();

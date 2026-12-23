@@ -16,7 +16,41 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
-### v170.4 — os popovers nativos dos 4 menus rápidos, os dois arremates e o teclado que solta o palco
+### v170.5 — a estabilização do dump pós-170.4 (os 5 P0 do dump + os 3 de uso real + os drifts)
+
+**Commit:** a dose única da v170.5 (UnInhibit da spec + $$h no RUN do
+uaccess + dmenu do portal + a cerca do gamemode/gamepad + o censo com
+recuo tolerado + o anel das janelas enumeradas + o protocolo minúsculo
+do cartão + as saídas nomeadas do resume + o gparted fora do APPS_DENY +
+o skel do lock pelo mestre + o pacote root:polkitd + o sensors.conf fora
+do rastreamento + o craft-dump com as caudas/cgls/juízo do $ + o
+carimbo 170.4→170.5).
+
+**Juiz:** as mãos do dono no rig (os popovers são GTK4 + layer-shell) +
+`udevadm verify`/`udevadm test` nas regras + o `craft-dump` NOVO (com o
+juízo `=== RUN DOLAR ===` e as caudas display/audio/idle/lock) quando a
+bancada pedir + `busctl --user introspect org.freedesktop.ScreenSaver
+/org/freedesktop/ScreenSaver` (a prova do nome da spec).
+
+| # | Entrega | Critério objetivo no rig |
+|---|---------|--------------------------|
+| 1 | **UnInhibit da spec** | `busctl --user introspect org.freedesktop.ScreenSaver /org/freedesktop/ScreenSaver` (e `/ScreenSaver`) mostra `.UnInhibit` com o I MAIÚSCULO; uma sessão de vídeo no Firefox + `gamemoded -t`: o journal NÃO repete `Unknown method 'UnInhibit'` e o cookie de teste desce |
+| 2 | **A regra uaccess inteira de pé** | `udevadm test $(udevadm info -q path -n /dev/input/js0) 2>&1` NÃO mostra `invalid substitution type`; plugada de joystick sem irmão hidraw: zero erro do RUN; o `craft-dump` imprime `=== RUN DOLAR: nenhuma regra com $ cru no valor ===` |
+| 3 | **O portal veste dmenu** | pedido de compartilhamento (OBS/navegador): abre o craft-portal-chooser da casa (zero `wofi: comando não encontrado` no journal); `cat ~/.config/xdg-desktop-portal-wlr/config` veste `chooser_type=dmenu` (a migração v1705 com o backup `.bak-elite-v1705`) |
+| 4 | **A cerca do gamemode** | abrir o foot (o cliente do GameMode): o journal NÃO repete `cpugovctl set performance` via pkexec; `pacman -Qkk elite-system` sem o `GID incorreto` do polkit; `disable_splitlock=1` no /etc/gamemode.ini |
+| 5 | **A cerca do gamepad** | conectar o Pro Controller no BT: o journal do daemon NÃO narra "o perfil veste Economy/bateria"; `cat /sys/class/power_supply/*/scope` do controle = `Device` e o sysfs da CPU segue no par do perfil vigente |
+| 6 | **EPP coerente pós-jogo** | jogar/`gamemoded -t` e sair: `cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference` volta ao par do perfil (balance_performance no balanceado) — nunca `performance` preso com governor powersave |
+| 7 | **O menu de projeção abre** | W-p com o DP-2 aceso: o seletor de projeção ABRE (zero "nenhuma tela ligada"); `tail ~/.cache/elite/display.log` mostra a abertura e a linha honesta do censo quando a tela não fala |
+| 8 | **O protocolo minúsculo do cartão** | clicar `Bloqueio 15` no cartão de energia: `grep LOCK_MIN ~/.config/elite/idle.conf` veste 15 NA HORA; reabrir o cartão: a marca ativa anda para o 15; `bash -x craft-idle menu` NÃO cai no `*)` |
+| 9 | **Teclado da folha + clique-fora** | abrir o cartão POR ATALHO e usar setas/Enter SEM clicar antes (o Exclusive veste); clicar na barra com a folha aberta: a folha desce (o is-active apanha) |
+| 10 | **A dock mapeia as abertas** | abrir foobar2000 (Wine) + um app em outra mesa + restart da dock/bar: TODOS aparecem na pílula (fixados com bolinha, não-fixados com botão); o clique foca sem duplicar |
+| 11 | **Workspaces na dock** | mover janela por `elite-daemon janela-desk N` e pelo gesto nativo: o indicador segue o protocolo enquanto visível; minimizada de outra mesa = meia-luz pela tag (as lacunas de tag de arranque ficam nomeadas — o critério é o comportamento descrito no release §P1.7) |
+| 12 | **O resume nomeado** | dormir/despertar: `tail ~/.cache/elite/audio.log` mostra a linha de resume (default intacto, TROCA, OU a linha nova "o pactl não respondeu em 60s"/"zero sinks" — zero silêncio); o display.log mostra UM recover por S3 (o duplo com janela vencida segue monitorado) |
+| 13 | **GParted visível na gaveta** | abrir a gaveta (W-f): o GParted LISTA; lançar da gaveta abre pela rota craft-root-gui (a senha do polkit, a janela vestida); o craft-apps NÃO re-escreve NoDisplay (o skel e o override da casa são a fonte) |
+| 14 | **O skel do lock alinhado** | `cmp /etc/skel/.config/hypr/hyprlock.conf /usr/local/share/elite/hyprlock/hyprlock.conf` → idênticos (a migração v1705_skel_lock com o backup `.bak-elite-v1705`); usuário novo nasce na pele v8 |
+| 15 | **O craft-dump da dose** | rodar o craft-dump novo: as caudas display/audio/idle/lock presentes, a seção `RUN DOLAR` limpa, o `systemd-cgls --user-unit=elite-daemon.service` listando os fios reais (a perícia do TasksCurrent=72 fecha) |
+
+### v170.4 — os popovers nativos dos 4 menus rápidos, os dois arremates e o teclado que solta o palco — os popovers nativos dos 4 menus rápidos, os dois arremates e o teclado que solta o palco
 
 **Commit:** a dose única da v170.4 (o modo `--popover lista|energia` no
 craft-portal-chooser + os 4 menus rápidos vestindo a folha + o Manter

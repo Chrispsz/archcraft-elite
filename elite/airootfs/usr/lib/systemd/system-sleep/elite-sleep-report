@@ -84,10 +84,17 @@ case "${1:-}" in
         #    LEI PURA (todo USB dorme, o despertar é a mão do dono
         #    universal) — o selo NUNCA é quem decide sozinho a política
         #    da casa (F16.1: o texto de era dizia 'teclado acorda, mouse
-        #    dorme' — a exceção E122 morreu na 1.0-108)
+        #    dorme' — a exceção E122 morreu na 1.0-108).
+        #    v170.5 — O NARRADOR ALINHADO AO CÓDIGO (a perícia do
+        #    dump-comp: as frases 'todo USB dorme' escondiam a isenção
+        #    REAL deste script — o kbd_pci: o controlador USB 0x0c03 que
+        #    hospeda o teclado fica DE PÉ junto de PS2K/PWRB/SLPB/LID0.
+        #    A frase agora fala a lei inteira: todo USB dorme MENOS a
+        #    cadeia do teclado isenta pelo kbd_pci — o comentário nunca
+        #    mais mente sobre o que o laço executa.)
         if [ -x "$WG" ]; then
             if "$WG" apply >/dev/null 2>&1; then
-                echo "[elite-sleep] pré-sono: política 1.0-108 re-afirmada (craft-wake-guard apply — todo USB dorme, despertar = power/sleep/PS2K/LID)"
+                echo "[elite-sleep] pré-sono: política 1.0-108 re-afirmada (craft-wake-guard apply — todo USB dorme, MENOS a cadeia do teclado que o kbd_pci isenta; despertar = power/sleep/PS2K/LID)"
             else
                 echo "[elite-sleep] pré-sono: craft-wake-guard apply não respondeu (a regra udev e o boot seguinte re-tentam)"
             fi
@@ -122,7 +129,7 @@ case "${1:-}" in
             done
         fi
         echo "[elite-sleep] pré-sono: SELO ACPI E130 aplicado — cadeia do teclado ISENTA:${isentos:- (nenhuma estava armada)} · réus espúrios SELADOS:${selados:- (nenhum estava armado)}"
-        echo "[elite-sleep] (a harmonização 1.0-108: TODO o USB dorme com o PC — a pontes AMD/GPE e os wake USB virtuais selados — e o despertar é a mão do dono: power/sleep/PS2K/LID)"
+        echo "[elite-sleep] (a harmonização 1.0-108: TODO o USB dorme com o PC MENOS a cadeia do teclado isenta pelo kbd_pci — as pontes AMD/GPE e os wake USB virtuais selados — e o despertar é a mão do dono: power/sleep/PS2K/LID)"
         restantes="$(awk '/\*enabled/ { printf "%s ", $1 }' "$WAKEUP" 2>/dev/null)"
         if [ -n "$restantes" ]; then
             echo "[elite-sleep] (armadas após o selo — a MÃO DO DONO, esperado: $restantes)"

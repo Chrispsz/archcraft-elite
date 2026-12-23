@@ -1,14 +1,18 @@
-# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33 · v170.1)
-# chooser_type=default (o contrato do man xdg-desktop-portal-wlr(5)
-# CONFIRMADO para esta casa): o portal alimenta o escolhedor pela stdin
-# (Monitor:/Window:), fecha a ponta e LÊ a linha escolhida na stdout —
-# stdout vazia + exit 1 é o cancelar. O modo 'dmenu' de era NÃO é o
-# nosso contrato (a lista iria por ARGV, não por stdin). O fuzzel de
-# era sai da casa inteira; o seletor veste o tema Elite com filtro,
-# setas e o botão de gravação (gpu-screen-recorder) na MESMA janela.
+# Archcraft ELITE · xdg-desktop-portal-wlr — o seletor NATIVO da casa (F33 · v170.5)
+# chooser_type=dmenu — A PERÍCIA DO DUMP 1.0-170.4 (o journal do
+# xdg-desktop-portal-wlr 0.8.4 fotografia o veredito: com `default`,
+# às 19:02:07 o portal correu /bin/sh em busca de wofi → rofi → mew
+# ("comando não encontrado" ×3) e morreu no "wlroots: no output found"
+# — o `default` é a CORRENTE QUEIMADA de fábrica (wofi/rofi/bemenu/mew
+# hardcoded) e o chooser_cmd NUNCA é lido; nenhum man existe no rig e
+# a fonte 0.8.4 é o juiz. O `dmenu` é o contrato REAL da casa: o portal
+# alimenta o chooser_cmd pela STDIN (Monitor:/Window:), fecha a ponta e
+# LÊ a linha escolhida na STDOUT — stdout vazia + exit 1 é o cancelar.
+# O seletor veste o tema Elite com filtro, setas e o botão de gravação
+# (gpu-screen-recorder) na MESMA janela.
 # v170.1 — o caminho ABSOLUTO: o portal corre no userd com PATH
 # enxuto — o nome nu podia não resolver; /usr/local/bin é o caminho
 # exato do bin da casa.
 [screencast]
-chooser_type=default
+chooser_type=dmenu
 chooser_cmd=/usr/local/bin/craft-portal-chooser

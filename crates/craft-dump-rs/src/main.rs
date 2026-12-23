@@ -1015,7 +1015,11 @@ fn main() {
     say("");
     say("as caudas da sessão (~/.cache/elite · os últimos 20 de cada):");
     let cache_dono = std::path::PathBuf::from(&home_dono).join(".cache/elite");
-    for nome in ["bars.log", "bar.log", "dock.log", "clean.log", "update.log"] {
+    // v170.5 — AS CAUDAS DA PERÍCIA DO DUMP (o relato do dono: o
+    // display.log ficava FORA do papel e a seção ad-hoc o lia no
+    // caminho errado — aqui o caminho é o certo do cache do dono e as
+    // quatro caudas do ciclo Projeção/Áudio/Idle/Lock viajam sempre)
+    for nome in ["bars.log", "bar.log", "dock.log", "clean.log", "update.log", "display.log", "audio.log", "idle.log", "lock.log"] {
         let caminho_log = cache_dono.join(nome);
         // F11 — o texto é validado ANTES de despejar (um .log nunca é
         // binário — mas o papel nunca aposta: a prova vale antes do say)
@@ -1988,6 +1992,28 @@ fn forense_territorios(say: &mut dyn FnMut(&str)) {
     for a in &achados {
         forense_arquivo(say, std::path::Path::new(a));
     }
+    // v170.5 — O JUÍZO DO $ CRU NO RUN (a perícia do dump 1.0-170.4: o
+    // systemd-udevd 262 recusou a regra INTEIRA — `char 63: invalid
+    // substitution type` — porque o $h do loop sh vivia cru no valor;
+    // o analisador da casa varre cada regra coletada e nomeia o réu com
+    // a MESMA coluna que o journal fala — limpo = silêncio honesto)
+    let mut suspeitas = 0usize;
+    for a in &achados {
+        if !a.ends_with(".rules") {
+            continue;
+        }
+        let Ok(txt) = std::fs::read_to_string(a) else { continue };
+        for (linha, col, tok) in craft_dump_rs::run_dolar_suspeito(&txt) {
+            suspeitas += 1;
+            say(&format!(
+                "=== RUN DOLAR CRU: {a}:{linha} col {col} no valor — '{tok}' não é fuga ($$) nem substituição do udev (o udevd de hoje RECUSA a regra inteira: char {col}: invalid substitution type) ==="
+            ));
+        }
+    }
+    if suspeitas == 0 {
+        say("=== RUN DOLAR: nenhuma regra com $ cru no valor (as fugas $$ e as substituições conhecidas são a lei) ===");
+    }
+    say("");
 }
 
 fn modo_forense() {
@@ -2083,6 +2109,11 @@ fn modo_forense() {
         ("networkctl (o mapa dos links)", vec!["networkctl"]),
         ("networkctl status (todos os links)", vec!["networkctl", "status"]),
         ("wpctl status", vec!["wpctl", "status"]),
+        // v170.5 — O CGROUP DO DAEMON NOMEADO (a perícia: TasksCurrent=72
+        // com KillMode=process — threads do daemon ou filhos vivos? o
+        // cgls fala o CHÃO: cada processo/fio do cgroup, um por linha)
+        ("systemd-cgls --user-unit=elite-daemon.service (as threads e filhos reais do cgroup)", vec!["systemd-cgls", "--user-unit=elite-daemon.service", "--no-pager"]),
+        ("ps -eLf do daemon (os fios um a um)", vec!["sh", "-c", "ps -eLf | grep -E 'elite-daemon|PID|COMMAND' | head -80"]),
         ("gsettings get-recursively org.gnome.desktop.interface", vec!["gsettings", "get-recursively", "org.gnome.desktop.interface"]),
     ] {
         say(&format!("── {rotulo} ──"));
@@ -2170,7 +2201,11 @@ fn modo_forense() {
     }
 
     // ── [7] BINÁRIOS/SCRIPTS DE /usr/local/bin (INTEIROS — lei v3) ─────
-    say("### [7] BINARIOS/SCRIPTS NATIVOS EM /usr/local/bin ###");
+    // v170.5 — O CAMINHO CERTO DO SLEEP-REPORT (a perícia: o arquivo
+    // NUNCA morou em /usr/local/bin — ele é hook de systemd-sleep, o
+    // chão dele é /usr/lib/systemd/system-sleep/, já coletado pela
+    // seção dos territórios; a nota nomeada mata o caminho errado)
+    say("### [7] BINARIOS/SCRIPTS NATIVOS EM /usr/local/bin (o elite-sleep-report NÃO mora aqui — é /usr/lib/systemd/system-sleep/) ###");
     if let Ok(rd) = std::fs::read_dir("/usr/local/bin") {
         let mut nomes: Vec<String> = rd
             .flatten()

@@ -202,11 +202,39 @@ pub fn le_cabo() -> Option<(bool, bool, u8)> {
             .unwrap_or_default();
         match tipo.as_str() {
             "Battery" => {
-                bateria = true;
-                if let Ok(v) = std::fs::read_to_string(e.path().join("capacity")) {
-                    if let Ok(p) = v.trim().parse::<u32>() {
-                        soma += p;
-                        n += 1;
+                // v170.5 — A CERCA DO GAMEPAD (o modo bateria indevido do
+                // relato 1.0-170.4): o nó Battery do /sys/class/power_supply
+                // fala por DOIS mundos — a bateria do NOTEBOOK (scope System,
+                // nome BAT*) e o COMBUSTÍVEL DOS PERIFÉRICOS: o Pro Controller
+                // conectado no Bluetooth nasce um nó Battery (hid-nintendo) e
+                // a regra udev 99-elite-power chama `elite-daemon cabo` NELE —
+                // o rig sem Mains algum vestia economia/bateria INDEVIDO
+                // (powersave + GPU low) só porque o controle plugou. Quem
+                // decide o plano do chassi é a bateria de SISTEMA: scope
+                // System (o ACPI fala) ou, quando o scope não existe,
+                // o nome BAT* de sempre — combustível de gamepad (scope
+                // Device, nomes nintendo/sony/hidpp) fica FORA do juízo.
+                let escopo = std::fs::read_to_string(e.path().join("scope"))
+                    .map(|s| s.trim().to_string())
+                    .unwrap_or_default();
+                let nome = e.file_name().to_string_lossy().to_string();
+                let eh_do_chassi = escopo == "System" || (escopo.is_empty() && nome.starts_with("BAT"));
+                if eh_do_chassi {
+                    bateria = true;
+                    if let Ok(v) = std::fs::read_to_string(e.path().join("capacity")) {
+                        if let Ok(p) = v.trim().parse::<u32>() {
+                            soma += p;
+                            n += 1;
+                        }
+                    }
+                    // a carga fala também: bateria de chassi carregando/cheia
+                    // SEM nó Mains é tomada na prática (os netbooks sem AC
+                    // node) — "sem descarga" não veste economia/bateria
+                    if let Ok(s) = std::fs::read_to_string(e.path().join("status")) {
+                        match s.trim() {
+                            "Charging" | "Full" => na_tomada = true,
+                            _ => {}
+                        }
                     }
                 }
             }
@@ -712,6 +740,10 @@ pub fn reconcilia() {
 
 #[cfg(test)]
 mod tests {
+    // v170.5 — A TRAVA DOS RIGS DE PAPEL (o ELITE_SYSROOT é env de
+    // PROCESSO e os testes correm em fios paralelos: quem veste o /sys
+    // de mentira segura a trava — o rig de um nunca é lido pelo outro)
+    static RIG_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use super::*;
 
     #[test]
@@ -898,6 +930,48 @@ mod tests {
     }
 
     #[test]
+    fn v1705_o_combustivel_do_gamepad_nao_veste_o_cabo() {
+        // a perícia do dump 1.0-170.4: o Pro Controller (hid-nintendo)
+        // conectado no BT nasce um nó Battery com scope Device e a regra
+        // udev chama `elite-daemon cabo` NELE — o rig sem Mains vestia
+        // economia INDEVIDO. A cerca: só scope System (ou BAT* sem scope)
+        // decide o chassi; e a bateria carregando/cheia sem Mains é tomada.
+        let rig = std::env::temp_dir().join(format!("elite-v1705-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&rig);
+        let ps = rig.join("sys/class/power_supply");
+        std::fs::create_dir_all(rig.join("sys/class/dmi/id")).unwrap();
+        std::fs::write(rig.join("sys/class/dmi/id/chassis_type"), "3\n").unwrap();
+        // (a) o desktop com SÓ o gamepad plugado: nó Battery de periférico
+        // (scope Device) — NÃO é bateria de chassi: desktop no-op
+        std::fs::create_dir_all(ps.join("nintendo_switch_controller_battery")).unwrap();
+        std::fs::write(ps.join("nintendo_switch_controller_battery/type"), "Battery\n").unwrap();
+        std::fs::write(ps.join("nintendo_switch_controller_battery/scope"), "Device\n").unwrap();
+        std::fs::write(ps.join("nintendo_switch_controller_battery/capacity"), "60\n").unwrap();
+        let _tuta = RIG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        std::env::set_var("ELITE_SYSROOT", &rig);
+        assert_eq!(le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)), Some(None));
+        // (b) a bateria de CHASSI com scope System: notebook na bateria
+        std::fs::create_dir_all(ps.join("BAT0")).unwrap();
+        std::fs::write(ps.join("BAT0/type"), "Battery\n").unwrap();
+        std::fs::write(ps.join("BAT0/scope"), "System\n").unwrap();
+        std::fs::write(ps.join("BAT0/capacity"), "40\n").unwrap();
+        std::fs::write(ps.join("BAT0/status"), "Discharging\n").unwrap();
+        assert_eq!(le_cabo(), Some((true, false, 40)));
+        // (c) a mesma bateria CHEIA sem Mains nenhum: a carga fala — tomada
+        std::fs::write(ps.join("BAT0/status"), "Full\n").unwrap();
+        assert_eq!(
+            le_cabo().map(|(nb, t, p)| perfil_do_cabo(nb, t, p)),
+            Some(Some((PowerProfile::Balanced, false)))
+        );
+        // (d) o gamepad com o notebook DE CABO: o combustível não derruba
+        // o juízo da tomada
+        std::fs::write(ps.join("BAT0/status"), "Charging\n").unwrap();
+        assert_eq!(le_cabo(), Some((true, true, 40)));
+        std::env::remove_var("ELITE_SYSROOT");
+        let _ = std::fs::remove_dir_all(&rig);
+    }
+
+    #[test]
     fn v157_a_critica_nao_vaza_para_os_outros_perfis() {
         assert_eq!(modo_do_cabo(false, PowerProfile::Performance, true), "performance");
         assert_eq!(modo_do_cabo(false, PowerProfile::Balanced, true), "balanceado");
@@ -908,6 +982,7 @@ mod tests {
         // o fluxo MOLDADO no espelho (a lição da run 0f5bde9: o AC ligado
         // na prova (b) seguia ligado na (c) — o perfil era Balanceado com
         // a bateria a 12% e o assert mentia; cada caso veste o SEU cabo)
+        let _tuta = RIG_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let rig = std::env::temp_dir().join(format!("elite-v157-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&rig);
         let ps = rig.join("sys/class/power_supply");

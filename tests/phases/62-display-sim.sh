@@ -277,5 +277,84 @@ grep -q 'mode:1920x1080@60.000000' "$D2/home/.config/elite/displays.conf" 2>/dev
     && t_ok "save D: a marca '(preferred, current)' do boot é VISTA pelo parse (o conf nasce em vez da recusa cega de era)" \
     || t_fail "save D: o modo preferido+atual no conf" "conf: $(tr '\n' '|' < "$D2/home/.config/elite/displays.conf" 2>/dev/null)"
 
+# ═══ E · O CENSO DO MENU DE PROJEÇÃO (v170.5 — o Enabled sangra da borda) ═══
+# A perícia do dump 1.0-170.4 (TRACE do bash -x + cat -A do wlr-randr):
+# o `  Enabled: yes` vem com DOIS espaços de recuo e a âncora `^Enabled:`
+# do censo do craft-display-switch nunca casava — o CENSO nascia VAZIO e
+# o menu gritava "nenhuma tela ligada" com o DP-2 aceso a 144 Hz (13× no
+# dia 21, 3× no dia 22). O rig aqui reproduz a saída REAL do dump
+# BYTE A BYTE (DP-2 ligado + HDMI-A-1 desligado) e extrai a função censo
+# do script de produção — a prova é do código que vai pro pacote.
+SWITCH="elite/airootfs/usr/local/bin/craft-display-switch"
+E="$SIM/e-censo"; mkdir -p "$E/stubs" "$E/out"
+cat > "$E/stubs/wlr-randr" <<'MSTUB'
+#!/bin/sh
+# a saída REAL do dump (SECAO 06, cat -A): o recuo de DOIS espaços é o
+# réu — o DP-2 de pé a 144.003006 e o HDMI-A-1 desligado de vez
+cat <<'EOF2'
+DP-2 "AOC 24G42HE 204Q3XA005892 (DP-2)"
+  Make: AOC
+  Model: 24G42HE
+  Serial: 204Q3XA005892
+  Physical size: 530x300 mm
+  Enabled: yes
+  Modes:
+    1920x1080 px, 60.000000 Hz (preferred)
+    1920x1080 px, 200.000000 Hz
+    1920x1080 px, 144.003006 Hz (current)
+    1920x1080 px, 120.000000 Hz
+    1280x1024 px, 75.025002 Hz
+    640x480 px, 60.000000 Hz
+  Position: 0,0
+  Transform: normal
+  Scale: 1.000000
+  Adaptive Sync: disabled
+HDMI-A-1 "AOC 24G42HE 204Q3XA005893 (HDMI-A-1)"
+  Make: AOC
+  Model: 24G42HE
+  Enabled: no
+  Modes:
+    1920x1080 px, 60.000000 Hz (preferred)
+  Position: 0,0
+  Transform: normal
+  Scale: 1.000000
+  Adaptive Sync: disabled
+EOF2
+exit 0
+MSTUB
+chmod +x "$E/stubs/wlr-randr"
+# a extração da função censo (a MESMA gramática do awk de extração da
+# porteira) — o teste roda o código de produção, nunca uma cópia
+awk '/^censo\(\) \{/{f=1} f{print} f&&/^\}/{f=0}' "$SWITCH" > "$E/censo.fn"
+if [ ! -s "$E/censo.fn" ]; then
+    t_fail "censo v170.5: a extração da função censo do craft-display-switch" "awk não recolheu a função"
+else
+    PATH="$E/stubs:$PATH" bash -c '
+        set -u
+        RANDR_T=6
+        RANDR=wlr-randr
+        source /dev/stdin <<< "$(cat '"$E/censo.fn"')"
+        censo
+    ' > "$E/out/censo.txt" 2>"$E/out/censo.err"
+    if grep -q '^DP-2|yes|1920x1080@60.000000|1920x1080@144.003006|0,0$' "$E/out/censo.txt"; then
+        t_ok "censo v170.5: o DP-2 LIGADO entra no censo (o recuo de DOIS espaços do Enabled: yes é visto — o menu de projeção abre com a tela acesa)"
+    else
+        t_fail "censo v170.5: o DP-2 aceso não sai do censo" "saída: $(tr '\n' '|' < "$E/out/censo.txt") · err: $(tr '\n' '|' < "$E/out/censo.err")"
+    fi
+    if grep -q 'HDMI-A-1' "$E/out/censo.txt"; then
+        t_fail "censo v170.5: o HDMI-A-1 desligado (Enabled: no) NÃO entra no censo" "a saída morta vazou: $(tr '\n' '|' < "$E/out/censo.txt")"
+    else
+        t_ok "censo v170.5: o HDMI-A-1 Enabled: no fica FORA (o filtro do de pé segue honesto)"
+    fi
+    if grep -q '144.003006' "$E/out/censo.txt" && grep -q '60.000000' "$E/out/censo.txt"; then
+        t_ok "censo v170.5: preferido e atual do EDID no censo (a linha NOME|ligada|preferido|atual completa)"
+    else
+        t_fail "censo v170.5: preferido/atual incompletos" "saída: $(tr '\n' '|' < "$E/out/censo.txt")"
+    fi
+fi
+file_has "switch v170.5: o Enabled tolera o recuo (a âncora de era morta não volta)" "$SWITCH" '/^[ \t]*Enabled:/'
+file_hasnt "switch v170.5: a âncora cega `^Enabled:` morreu (o censo de era não volta)" "$SWITCH" '/^Enabled:/'
+file_has "switch v170.5: o log honesto do censo vazio (o compositor só é réu com o parser são)" "$SWITCH" 'o censo do wlr-randr não falou saída Enabled: yes'
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase62-display.txt"
 [ "$FAIL_COUNT" = 0 ]

@@ -347,6 +347,104 @@ pub fn tela_cheia_fora_da_ancora(j: &JanelaX11) -> bool {
     j.largura >= 1900 && j.altura >= 1000 && (j.x != 0 || j.y != 0)
 }
 
+/// v170.5 — O ANALISADOR DO `$` CRU NO RUN (a perícia do dump 1.0-170.4:
+/// o systemd-udevd 262 recusou a regra inteira — `char 63: invalid
+/// substitution type` — porque o `$h` do loop sh vivia CRU no valor do
+/// RUN; a coluna que ele cobra é DENTRO DO VALOR, não da linha
+/// inteira). Devolve (linha 1-based, coluna 1-based dentro do valor,
+/// token) para o primeiro `$<ident>` que não é fuga (`$$`) nem
+/// substituição conhecida do udev — o papel nomeia o réu com o MESMO
+/// número que o journal fala (o "char 63" do udevd é 1-based no valor).
+pub fn run_dolar_suspeito(conteudo: &str) -> Vec<(usize, usize, String)> {
+    const CONHECIDAS: [&str; 15] = [
+        "devnode", "major", "minor", "subsystem", "driver", "attr",
+        "kernel", "devtype", "devpath", "id", "parent", "name", "links",
+        "root", "env",
+    ];
+    let mut achados: Vec<(usize, usize, String)> = Vec::new();
+    for (i, linha) in conteudo.lines().enumerate() {
+        // só linhas com RUN e comentário fora (a regra de era vivia
+        // comentada? comentário não executa — o juiz olha a viva)
+        let tr = linha.trim();
+        if tr.starts_with('#') || !linha.contains("RUN{") {
+            continue;
+        }
+        // o VALOR é o primeiro segmento entre aspas depois do RUN{
+        let Some(pos_run) = linha.find("RUN{") else { continue };
+        let Some(pos_abre) = linha[pos_run..].find('"') else { continue };
+        let inicio_valor = pos_run + pos_abre + 1;
+        // o FENAMENTO do valor respeita o \" escapado (as aspas internas
+        // do sh -c '...' são \" na regra — cortar na primeira cortaria
+        // ANTES do réu: o $h do dump vivia DEPOIS delas)
+        let resto = &linha[inicio_valor..];
+        let bytes_l = resto.as_bytes();
+        let mut fim_rel = None;
+        let mut k = 0usize;
+        while k < bytes_l.len() {
+            if bytes_l[k] == b'\\' {
+                k += 2;
+                continue;
+            }
+            if bytes_l[k] == b'"' {
+                fim_rel = Some(k);
+                break;
+            }
+            k += 1;
+        }
+        let Some(fim_rel) = fim_rel else { continue };
+        // o VALOR DESSESCAPADO (o journal do udevd imprime o valor PARSED
+        // — as \" viraram aspas — e o "char 63" dele conta sobre ESTE
+        // valor: o réu é nomeado na MESMA régua que o journal fala)
+        let mut valor = String::with_capacity(fim_rel);
+        {
+            let raw = &resto.as_bytes()[..fim_rel];
+            let mut k = 0usize;
+            while k < raw.len() {
+                if raw[k] == b'\\' && k + 1 < raw.len() {
+                    valor.push(raw[k + 1] as char);
+                    k += 2;
+                    continue;
+                }
+                valor.push(raw[k] as char);
+                k += 1;
+            }
+        }
+        let bytes = valor.as_bytes();
+        let mut j = 0usize;
+        while j < bytes.len() {
+            if bytes[j] == b'%' {
+                // as substituições % são o outro dialeto do udev (sempre
+                // válidas): salta o par
+                j += 2;
+                continue;
+            }
+
+            if bytes[j] != b'$' {
+                j += 1;
+                continue;
+            }
+            // `$` seguido de `$` = fuga literal (válido)
+            if j + 1 < bytes.len() && bytes[j + 1] == b'$' {
+                j += 3; // $$ + o ident que segue (a letra viva)
+                continue;
+            }
+            // `$<ident>`: conhecida = válida; desconhecida = réu
+            let fim = bytes[j + 1..]
+                .iter()
+                .position(|b| !(b.is_ascii_lowercase() || *b == b'_'))
+                .map(|p| j + 1 + p)
+                .unwrap_or(bytes.len());
+            let ident = &valor[j + 1..fim];
+            if !ident.is_empty() && !CONHECIDAS.contains(&ident) {
+                achados.push((i + 1, j + 1, format!("${ident}")));
+                break; // uma denúncia por linha basta (o réu é a regra)
+            }
+            j = fim.max(j + 1);
+        }
+    }
+    achados
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2494,5 +2592,43 @@ mod tests_f23 {
             vec!["action:ToggleDock".to_string()],
             "o ToggleDock VIVO morre com os comentários em volta"
         );
+    }
+}
+
+#[cfg(test)]
+mod tests_run_dolar {
+    use super::run_dolar_suspeito;
+
+    #[test]
+    fn v1705_o_dolar_cru_do_run_e_nomeado_com_a_coluna_do_valor() {
+        // a regra REAL do dump 1.0-170.4 (a cura v170.5 vestiu $$ — o
+        // réu aqui é a FORMA CRU de era, exatamente a linha 88 de antes)
+        let de_era = r#"ACTION=="add", SUBSYSTEM=="input", RUN{program}+="/bin/sh -c 'for h in /sys%p/../../hidraw/hidraw*; do if [ -e \"$h\" ]; then udevadm test-builtin uaccess \"$h\"; fi; done'"
+"#;
+        let a = run_dolar_suspeito(de_era);
+        assert_eq!(a.len(), 1, "o dollar-h cru é réu: {a:?}");
+        let (linha, col, tok) = a[0];
+        assert_eq!(linha, 2, "a linha 1 é comentário");
+        assert_eq!(tok, "$h");
+        // char 63 do udevd = o $ DENTRO do valor na contagem 1-based
+        // (a coluna do papel fala a MESMA língua do journal)
+        assert_eq!(col, 63, "a coluna 1-based dentro do valor casa o journal (char 63)");
+    }
+
+    #[test]
+    fn v1705_as_fugas_e_substituicoes_validas_nao_denunciam() {
+        // a cura v170.5 (o $$h escapado) é LIMPA
+        let curada = r#"ACTION=="add", RUN{program}+="/bin/sh -c 'for h in /sys%p/../../hidraw/hidraw*; do if [ -e \"$$h\" ]; then udevadm test-builtin uaccess \"$$h\"; fi; done'"
+"#;
+        assert!(run_dolar_suspeito(curada).is_empty(), "o $$ escapado é válido");
+        // as substituições conhecidas idem
+        let conhecida = r#"RUN{program}+="/bin/sh -c 'echo $devnode $major $minor $kernel'"
+"#;
+        assert!(run_dolar_suspeito(conhecida).is_empty(), "as substituições do udev não são réu");
+        // comentário e linha sem RUN: fora
+        let ruido = r#"# RUN{program}+="$h"
+ENV{X}="$h"
+"#;
+        assert!(run_dolar_suspeito(ruido).is_empty(), "comentário e linha sem RUN não julgam");
     }
 }

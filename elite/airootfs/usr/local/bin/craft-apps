@@ -109,7 +109,16 @@ fi
 # denylist (o órfão do inventário do dump v161: o nome de v155 sombreava
 # um app que a distro não entrega; o juiz de órfãos da fase 10 cobra a
 # coerência lista×pacote)
-APPS_DENY="thunar-settings thunar-bulk-rename btrfs-assistant gparted \
+# v170.5 — O GPARTED SAI DA DENYLIST (a perícia do dump 1.0-170.4: o app
+# AUSENTE na gaveta era este filtro re-escrevendo o NoDisplay=true por
+# cima da cura v170.1 — o ciclo v160_sombra-remove → craft-apps-re-esconde
+# voltava a esconder o GParted a cada abertura da gaveta em home sem o
+# arquivo local. O item volta a ser LISTADO: o override da casa
+# (/usr/local/share e o skel) roteia pelo craft-root-gui — a MESMA rota
+# segura do menu "Discos" — e o StartupWMClass=gparted casa a janela na
+# dock. Os auxiliares de dentro dos apps seguem na lista — só o app
+# dono da rota única sai.)
+APPS_DENY="thunar-settings thunar-bulk-rename btrfs-assistant \
 wdisplays blueman-manager blueman-adapters pwvucontrol lxappearance \
 octopi-notifier octopi-cachecleaner octopi-repoeditor avahi-discover \
 bssh bvnc qv4l2 qvidcap cmake-gui"

@@ -530,7 +530,7 @@ case "${1:-}" in
             # energy_performance_preference — zero platform_profile no
             # caminho); o DPM low do amdgpu respira no perfil de bateria.
             bateria)      GOV=schedutil;   DPM=low;  EPP=balance_power ;;
-            *) echo "elite-power: modo inválido '${2:-}' (jogo|performance|balanceado|economia — ver --help)" >&2; exit 2 ;;
+            *) echo "elite-power: modo inválido '${2:-}' (jogo|performance|balanceado|economia|bateria — ver --help)" >&2; exit 2 ;;
         esac
         ;;
     set)

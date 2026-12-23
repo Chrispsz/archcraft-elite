@@ -9,12 +9,16 @@
 // INTEIRA (pacote, skel, dumps, gates — ver o dossiê da frente) e o
 // seletor de tela nasce NATIVO AQUI: um binário Rust GTK4 +
 // gtk4-layer-shell que veste a folha mestra da casa (elite-core::
-// THEME_CSS), fala o protocolo chooser_type=default do portal e
+// THEME_CSS), fala o protocolo chooser_type=dmenu do portal (v170.5 —
+// o `default` de era era a corrente queimada wofi/rofi/mew que
+// ignorava o chooser_cmd; o dmenu é quem alimenta a stdin) e
 // ainda EMPURRA a gravação de tela/janela (gpu-screen-recorder)
 // para DENTRO da mesma janela — o pedido de compartilhamento e o
 // botão de gravar são o MESMO gesto do dono.
 //
-// O PROTOCOLO (chooser_type=default do xdg-desktop-portal-wlr):
+// O PROTOCOLO (chooser_type=dmenu do xdg-desktop-portal-wlr — v170.5:
+// o `default` que a casa vestia NUNCA leu o chooser_cmd — o journal do
+// dump 170.4 fotografou wofi/rofi/mew morrendo em /bin/sh):
 // o portal roda o chooser_cmd com a lista na STDIN — uma linha
 // "Monitor: <nome>" por monitor conectado e "Window: <título>" por
 // janela aberta — fecha a stdin e LÊ a stdout: a linha ESCOLHIDA
@@ -639,8 +643,16 @@ pub fn rotulo_minutos(v: u32) -> String {
 
 /// A LINHA DO PROTOCOLO de um degrau (`tela 10` · `bloqueio 0` ·
 /// `suspender 30` — o valor CRU, a shell que o interpreta).
+/// v170.5 — O VERBO VESTE A CAIXA DO CONTRATO (a perícia do dump: o
+/// TRACE do bash -x fotografou `_resp='Bloqueio 1'` caindo no `*)` do
+/// case do craft-idle e o "DIFF idle.conf" SEM mudança — o rótulo da
+/// linha (Tela/Bloqueio/Suspender, com a maiúscula da tela) vazou NA
+/// LINHA DO PROTOCOLO e a shell que só fala `tela|bloqueio|suspender`
+/// minúsculos DESCARTOU a escolha em silêncio: o timeout nunca mudava
+/// e a marca ativa nunca andava. O lower-case é AQUI (a fonte única do
+/// protocolo — os três rótulos passam por esta porta).
 pub fn linha_energia(tipo: &str, valor: u32) -> String {
-    format!("{tipo} {valor}")
+    format!("{} {valor}", tipo.to_lowercase())
 }
 
 /// O PIDFILE do popover (a morada do craft-pick.pid de sempre: o tmpfs
@@ -1818,6 +1830,32 @@ mod tests {
         // a largura fora do teto é Err (240..=960)
         assert!(parse_popover_args(&argv(&["lista", "--width", "1920"])).is_err());
         assert!(parse_popover_args(&argv(&["lista", "--width", "100"])).is_err());
+    }
+
+    #[test]
+    fn v1705_a_linha_do_protocolo_veste_a_caixa_da_shell() {
+        // a perícia do dump 1.0-170.4 (o TRACE do bash -x): o card
+        // imprimia "Bloqueio 1" (o rótulo da tela vazou no protocolo) e
+        // o case do craft-idle — que só fala tela|bloqueio|suspender
+        // minúsculos — cai no *) silencioso: o conf nunca mudava e a
+        // marca ativa nunca andava. O round-trip da casa: linha_energia
+        // com o RÓTULO DE TELA veste o verbo que a shell casa.
+        for (rotulo, v, esperado) in [
+            ("Tela", 10, "tela 10"),
+            ("Bloqueio", 1, "bloqueio 1"),
+            ("Suspender", 30, "suspender 30"),
+        ] {
+            let linha = crate::linha_energia(rotulo, v);
+            assert_eq!(linha, esperado, "o protocolo é do contrato da shell");
+            // o verbo é CASADO pela shell de produção (o case do
+            // craft-idle: 'tela '*|'bloqueio '*|'suspender '*)
+            let casa = linha.starts_with("tela ")
+                || linha.starts_with("bloqueio ")
+                || linha.starts_with("suspender ");
+            assert!(casa, "a linha {linha:?} morre no *) da shell");
+        }
+        // o ∞ veste o zero cru (a shell grava OFF_MIN=0 etc.)
+        assert_eq!(crate::linha_energia("Tela", 0), "tela 0");
     }
 
     #[test]

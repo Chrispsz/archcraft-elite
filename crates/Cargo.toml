@@ -31,7 +31,8 @@
 #     o núcleo state.rs é std-only e testa sem GTK).
 #   craft-portal-chooser (F33 · 1.0-153) — O SELETOR NATIVO DO PORTAL
 #     DE TELA: o fuzzel de era sai da casa INTEIRA e o chooser_type=
-#     default do xdg-desktop-portal-wlr veste a pele Elite (linhas
+#     dmenu do xdg-desktop-portal-wlr veste a pele Elite (v170.5 — o
+#     `default` de era era a corrente queimada que ignora o cmd; linhas
 #     Monitor:/Window: na stdin, a linha ESCOLHIDA na stdout, exit 1
 #     no cancelar) com filtro instantâneo, setas de teclado e o botão
 #     de GRAVAÇÃO (gpu-screen-recorder) na MESMA janela do pedido;

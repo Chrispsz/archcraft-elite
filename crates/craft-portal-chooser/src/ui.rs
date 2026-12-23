@@ -1049,10 +1049,14 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
         // barra, nunca sobre ela; nunca no centro da tela)
         win.set_anchor(gtk4_layer_shell::Edge::Top, true);
         win.set_margin(gtk4_layer_shell::Edge::Top, RESPIRO_POPOVER);
-        // o TECLADO SOB DEMANDA (o Esc mora no card; o clique em
-        // qualquer janela da volta nunca é bloqueado — o Exclusive de
-        // era sequestrava a sessão inteira, a lição 1.0-110 T2)
-        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
+        // o TECLADO EXCLUSIVO ENQUANTO A FOLHA VIVE (v170.5 — a perícia
+        // do relato do dono: o OnDemand da v170.4 fazia o card nascer SEM
+        // palco até um clique — as setas/Enter do primeiro gesto caíam no
+        // vazio e a navegação "travava"; o card é MENU, o dono já pediu o
+        // teclado com o atalho/click que o abriu. O alerta do Prompt 1/5
+        // segue INTACTO: o responde veste KeyboardMode::None ANTES do
+        // close — nenhum Exclusive preso fora da folha aberta)
+        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::Exclusive);
         win.set_namespace(Some("craft-popover"));
         // o PANO (a escola v169): a camada Top inteira invisível ATRÁS
         // do card Overlay — o clique FORA cai NELA e a folha fecha no
@@ -1111,6 +1115,26 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
         win.connect_close_request(move |_| {
             responde(Acao::Cancelou);
             gtk4::glib::Propagation::Proceed
+        });
+    }
+    // v170.5 — O CINTO DO IS-ACTIVE (a MESMA guarda do portal de sempre):
+    // o pano da camada Top cobre o clique-fora comum, mas superfícies
+    // ACIMA dele (a barra, os OSDs da camada Overlay, a gaveta) não o
+    // acionam — a folha que PERDE o foco do teclado fecha sem alterar
+    // nada, com a carência de 300ms do present() (o frame 0 do labwc é
+    // cortesia, a lição 1.0-108). O relato do dono ("só fecha com Esc")
+    // morre com DUAS redes: o pano e o is-active.
+    let nasceu = std::time::Instant::now();
+    {
+        let responde_isa = responde.clone();
+        win.connect_notify_local(Some("is-active"), move |w, _| {
+            if w.is_active() {
+                return;
+            }
+            if nasceu.elapsed() < std::time::Duration::from_millis(300) {
+                return; // a carência do present() (o frame 0 é cortesia)
+            }
+            responde_isa(Acao::Cancelou);
         });
     }
     // o corpo do card (a pele é o #popoverwin da mestra — o padding
@@ -1312,11 +1336,16 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             // numa grade de foco embaixo
             let mut grade: Vec<Vec<gtk4::Widget>> = Vec::new();
             let mut foco_inicial: Option<gtk4::Widget> = None;
-            for (tipo, degraus, atual) in [
+            // v170.5 — A POSIÇÃO DA KEYNAV NASCE ONDE O ATIVO MORA (a
+            // (linha, coluna) do degrau ATIVO — o Enter/setas da primeira
+            // carencia agem na célula FOCADA, nunca na (0,0) de era que
+            // disparava "Tela 1m" por trás do item aceso)
+            let mut foco_pos: Option<(usize, usize)> = None;
+            for (li, (tipo, degraus, atual)) in [
                 ("Tela", crate::DEGRAUS_TELA, estado.tela),
                 ("Bloqueio", crate::DEGRAUS_BLOQUEIO, estado.bloqueio),
                 ("Suspender", crate::DEGRAUS_SUSPENDER, estado.suspender),
-            ] {
+            ].into_iter().enumerate() {
                 let linha = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
                 let rot = gtk4::Label::new(Some(tipo));
                 rot.add_css_class("rotulo-linha");
@@ -1325,7 +1354,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 rot.set_focusable(false);
                 linha.append(&rot);
                 let mut celulas: Vec<gtk4::Widget> = Vec::new();
-                for v in degraus {
+                for (ci, v) in degraus.iter().enumerate() {
                     let b = gtk4::Button::with_label(&crate::rotulo_minutos(*v));
                     b.add_css_class("grau");
                     if *v == atual {
@@ -1339,6 +1368,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                     linha.append(&b);
                     if foco_inicial.is_none() && *v == atual {
                         foco_inicial = Some(b.clone().upcast::<gtk4::Widget>());
+                        foco_pos = Some((li, ci));
                     }
                     celulas.push(b.upcast::<gtk4::Widget>());
                 }
@@ -1413,7 +1443,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             // sem alterar nada — a grade de foco é a LEI, não a
             // cortesia do tema; a grade MORA no closure — ela é dele)
             {
-                let posicao = Rc::new(std::cell::Cell::new((0usize, 0usize)));
+                let posicao = Rc::new(std::cell::Cell::new(foco_pos.unwrap_or((0usize, 0usize))));
                 let responde_c = responde.clone();
                 let ec = gtk4::EventControllerKey::new();
                 ec.connect_key_pressed(move |_, key, _, _| {

@@ -78,6 +78,15 @@ dnotify() {
 # PALAVRA (a lição v160) e o 'Enabled:' decidindo quem está de pé; a
 # conectada-desligada é o header com (connected) E Enabled: no — o
 # alvo do hotplug; a desconectada nem entra)
+# v170.5 — O ENABLED SANGRA DA BORDA (a perícia do dump 1.0-170.4 + o
+# TRACE do bash -x: o wlr-randr de hoje emite `  Enabled: yes` com DOIS
+# espaços de recuo e a âncora `^Enabled:` nunca casava — o connected
+# morria "no" para TODA saída, o CENSO nascia vazio e o menu gritava
+# "nenhuma tela ligada" com o DP-2 aceso a 144 Hz (13× no dia 21, 3× no
+# dia 22). O craft-display de sempre usa /Enabled:/ SEM âncora e os
+# caminhos apply/recover FUNCIONAM — a mesma tolerância veste aqui:
+# a linha pode começar onde o compositor quiser. Teste de contrato na
+# porteira (62-display-sim) com a saída REAL do dump: DP-2 + HDMI-A-1.)
 censo() {
     timeout "$RANDR_T" "$RANDR" 2>/dev/null | awk '
         function flush() {
@@ -95,7 +104,7 @@ censo() {
             if ($0 ~ /connected\)/ && $0 !~ /disconnected\)/) connected="yes"
             enabled=""; pref=""; cur=""; pos=""
         }
-        /^Enabled:/  { enabled=$2; if (enabled == "yes") connected="yes" }
+        /^[ \t]*Enabled:/  { enabled=$2; if (enabled == "yes") connected="yes" }
         /Position:/  { pos=$2 }
         /^[ \t]+[0-9]+x[0-9]+ px,/ {
             if (index($0, "current") > 0) {
@@ -216,7 +225,11 @@ do_menu() {
     _pri="$(primaria_de "$CENSO")"
     if [ -z "$_pri" ]; then
         dnotify "Nenhuma tela ligada para projetar"
-        dlog "switch menu: nenhuma tela ligada (o seletor não abre — a sessão sem output é do compositor)"
+        # v170.5 — A VOZ HONESTA (o dump 170.4: a frase de era acusava a
+        # "sessão sem output" enquanto o réu era o PARSE do Enabled: — o
+        # censo nascia vazio com o DP-2 aceso; agora que o parser veste a
+        # tolerância, o vazio é HONESTO: o wlr-randr não falou saída de pé)
+        dlog "switch menu: nenhuma tela ligada (o censo do wlr-randr não falou saída Enabled: yes — parser v170.5 com a tolerância do recuo; se voltar com tela acesa, o réu é o compositor)"
         exit 0
     fi
     _sec="$(secundaria_de "$CENSO" "$_pri")"

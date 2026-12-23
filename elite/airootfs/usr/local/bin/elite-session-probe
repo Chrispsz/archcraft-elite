@@ -192,28 +192,35 @@ say "TOPBAR_LIST=$tb_list"
 say "LABWC_VER=$(labwc --version 2>/dev/null | head -1)"
 
 # ── F33 (1.0-153) — O SELETOR DO PORTAL DE TELA: o launcher de era morreu com a ────
-# frente 33 e o chooser_type=default do xdg-desktop-portal-wlr veste o
-# craft-portal-chooser NATIVO — o app que pede compartilhamento (OBS,
-# navegador, Flatpak) abre O SELETOR DA CASA com pele, filtro e o botão
-# de gravação. Evidência que o probe colhe sem abrir janela nenhuma:
+# frente 33 e o chooser_type=dmenu do xdg-desktop-portal-wlr veste o
+# craft-portal-chooser NATIVO (v170.5 — a perícia do dump 170.4: o
+# `default` é a corrente queimada wofi/rofi/mew que ignora o
+# chooser_cmd; o dmenu é quem alimenta a stdin e lê a stdout) — o app
+# que pede compartilhamento (OBS, navegador, Flatpak) abre O SELETOR
+# DA CASA com pele, filtro e o botão de gravação. Evidência que o probe
+# colhe sem abrir janela nenhuma:
 #   PORTAL_CHOOSER_BIN  — o binário presente e executável (ausente =
 #                          o portal cai no seletor CRU "Select a source
 #                          to share:" de fábrica — a ferida que a F33
 #                          curou, agora visível no papel se voltar);
 #   PORTAL_CHOOSER_CONF  — o config DO SKEL parseado de verdade: o
 #                          /etc/skel/.config/xdg-desktop-portal-wlr/
-#                          config com chooser_cmd=craft-portal-chooser
-#                          (sem isso o portal não sabe do seletor e a
-#                          conf é o CONTRATO da frente);
+#                          config com chooser_type=dmenu +
+#                          chooser_cmd=craft-portal-chooser (sem isso
+#                          o portal não sabe do seletor e a conf é o
+#                          CONTRATO da frente);
 #   DRAWER_OPEN          — a gaveta aberta AGORA com pid E argv (a
 #                          lente de era segue viva — E98).
 say "PORTAL_CHOOSER_BIN=$(command -v craft-portal-chooser 2>/dev/null || echo AUSENTE)"
 portal_conf="AUSENTE"
 if [ -f /etc/skel/.config/xdg-desktop-portal-wlr/config ]; then
-    if grep -q 'chooser_cmd=craft-portal-chooser' /etc/skel/.config/xdg-desktop-portal-wlr/config 2>/dev/null; then
+    if grep -q '^chooser_type=dmenu$' /etc/skel/.config/xdg-desktop-portal-wlr/config 2>/dev/null \
+        && grep -q '^chooser_cmd=craft-portal-chooser$' /etc/skel/.config/xdg-desktop-portal-wlr/config 2>/dev/null; then
         portal_conf="OK"
+    elif grep -q '^chooser_type=default$' /etc/skel/.config/xdg-desktop-portal-wlr/config 2>/dev/null; then
+        portal_conf="BAD(/etc/skel/.config/xdg-desktop-portal-wlr/config com chooser_type=default — a corrente queimada que ignora o chooser_cmd; v170.5)"
     else
-        portal_conf="BAD(/etc/skel/.config/xdg-desktop-portal-wlr/config sem o chooser_cmd)"
+        portal_conf="BAD(/etc/skel/.config/xdg-desktop-portal-wlr/config sem o par chooser_type=dmenu + chooser_cmd)"
     fi
 fi
 say "PORTAL_CHOOSER_CONF=$portal_conf"

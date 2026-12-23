@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════
-// Archcraft ELITE · 50-elite-gamemode.rules — O GAMEMODE COM PLENO PODER
-// (F16.1 — a frente do runtime de jogo)
+// Archcraft ELITE · 50-elite-gamemode.rules — O GAMEMODE SEM OS KNOBS DE ERA
+// (F16.1 — a frente do runtime de jogo · v170.5)
 // ═══════════════════════════════════════════════════════════════════════
 // A EVIDÊNCIA DO DUMP-TOTAL-135 (journal, 19:28:37 e 19:32:57): o
 // gamemode pediu as suas otimizações e o pkexec RECUSOU —
@@ -15,13 +15,26 @@
 // gaming: o grupo wheel ATIVO na sessão local libera os helpers do
 // gamemode SEM prompt (a MESMA gramática da 50-elite-power: o wheel é o
 // juiz de admin da casa, a sessão ativa é quem joga).
+//
+// v170.5 — A CERCA DO DONO ÚNICO (a perícia do dump 1.0-170.4): com o
+// circuito ABERTO de novo (a F16.1), o gamemoded 1.8.2 correu 8 ciclos
+// de cpugovctl set performance/powersave em 5 s (18:58:00-05, logo após
+// abrir o foot) e 4× procsysctl split_lock_mitigate 0 — o governor de
+// fabrica dele (performance) brigou com o elite-power e o EPP ficou
+// PRESO em performance com governor powersave (o amd-pstate-epp veste o
+// EPP junto do governor a cada troca). NESTA CASA o governor, o EPP, o
+// DPM da GPU e o split_lock têm DONO ÚNICO: o elite-power. Os helpers
+// governor-helper (cpugovctl) e procsys-helper (procsysctl) SAEM da
+// lista: sem a liberação, o pkexec recusa, o sysfs não é tocado e o
+// journal fica com a recusa nomeada (o gamemode segue DE PÉ no que é
+// dele: reaper, renice, screensaver pelo bus do daemon). O gpu-helper
+// segue liberado MAS morto de vez pela config (apply_gpu_optimisations
+// =ignore no gamemode.ini — sem chave, o gamemoded nunca o chama).
 // ═══════════════════════════════════════════════════════════════════════
 polkit.addRule(function(action, subject) {
     var gamemode = [
-        "com.feralinteractive.GameMode.governor-helper",
         "com.feralinteractive.GameMode.gpu-helper",
         "com.feralinteractive.GameMode.cpu-helper",
-        "com.feralinteractive.GameMode.procsys-helper",
         "com.feralinteractive.GameMode.profile-helper"
     ];
     if (gamemode.indexOf(action.id) >= 0

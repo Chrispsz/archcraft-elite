@@ -252,6 +252,22 @@ struct Janelas {
 
 static SHARED: OnceLock<Arc<Wl>> = OnceLock::new();
 
+/// v170.5 — O NASCIMENTO NO ANEL (a porta dos testes): a janela que o
+/// compositor enumera entra na CAUDA do anel MRU — o foco de sempre
+/// continua subindo para o TOPO (o insert(0) do State act é intocado).
+/// A PERÍCIA DO DUMP 1.0-170.4 (o dock que não mapeava programas
+/// abertos): o `windows_mru` itera SÓ o anel e o anel só recebia quem
+/// FOCA — janela nunca focada (enumerada no arranque, de outra mesa,
+/// XWayland de fundo, o foobar2000 do Wine) morava na HashMap mas NUNCA
+/// saía no bus: pin fixado sem bolinha, dinâmico ausente, raw perdido e
+/// o restart da dock/daemon entregava pílula vazia até cada janela ser
+/// focada. Dedup: a re-enumeração não duplica.
+fn anel_no_nascimento(mru: &mut Vec<u32>, id: u32) {
+    if !mru.contains(&id) {
+        mru.push(id);
+    }
+}
+
 /// O ponto de vista do bus: os windows em ORDEM MRU (índice 0 = topo).
 /// 1.0-100 — cada janela leva a MESA APRENDIDA (workspace::mesa_da_janela
 /// — None quando a casa nunca a viu focar; o dock veste .outra-mesa
@@ -1171,14 +1187,22 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManag
                 return; // sem id não há contrato (nunca devia acontecer)
             }
             let Some(sh) = SHARED.get() else { return };
-            sh.janelas.lock().unwrap_or_else(|e| e.into_inner()).windows.insert(id, Rec {
-                handle: toplevel,
-                app_id: String::new(),
-                title: String::new(),
-                minimized: false,
-                focused: false,
-                fullscreen: false,
-            });
+            {
+                // 1.0-110 T2 — UM lock: a lista e o anel vestem JUNTOS
+                // (v170.5: a janela enumerada entra no anel — ver
+                // anel_no_nascimento; a dock enxerga a janela no PRIMEIRO
+                // Done do protocolo, com foco ou sem)
+                let mut j = sh.janelas.lock().unwrap_or_else(|e| e.into_inner());
+                j.windows.insert(id, Rec {
+                    handle: toplevel,
+                    app_id: String::new(),
+                    title: String::new(),
+                    minimized: false,
+                    focused: false,
+                    fullscreen: false,
+                });
+                anel_no_nascimento(&mut j.mru, id);
+            }
             // E194 T3 — A JANELA NOVA NASCE NA MESA CORRENTE (a física do
             // labwc: todo toplevel mapeia na mesa ativa) — a tag nasce NO
             // INSTANTE do nascimento, sem esperar o foco. FORA do arranque:
@@ -1491,5 +1515,31 @@ impl Dispatch<wayland_client::protocol::wl_seat::WlSeat, ()> for Estado {
         _conn: &Connection,
         _qh: &QueueHandle<Self>,
     ) {
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::anel_no_nascimento;
+
+    /// v170.5 — A JANELA ENUMERADA APARECE SEM FOCAR (a cura do dock que
+    /// não mapeava programas abertos — o relato do dump 1.0-170.4): o
+    /// anel recebe a cauda no nascimento, o foco de sempre segue no topo,
+    /// a re-enumeração não duplica.
+    #[test]
+    fn v1705_a_janela_enumerada_entra_no_anel_sem_foco() {
+        let mut anel = vec![7u32]; // a focada de sempre (topo)
+        anel_no_nascimento(&mut anel, 9);
+        assert_eq!(anel, vec![7, 9], "a enumerada entra na CAUDA — o focado segue no topo");
+        anel_no_nascimento(&mut anel, 9);
+        assert_eq!(anel, vec![7, 9], "a re-enumeração não duplica o id");
+        anel_no_nascimento(&mut anel, 3);
+        anel_no_nascimento(&mut anel, 21);
+        assert_eq!(anel, vec![7, 9, 3, 21], "a ordem de enumeração fica preservada na cauda");
+        // o foco de sempre (o State act com insert(0) — o contrato antigo
+        // é intocado): a focada nova sobe para o topo por cima das caudas
+        anel.retain(|x| *x != 21);
+        anel.insert(0, 21);
+        assert_eq!(anel, vec![21, 7, 9, 3], "o foco sobe para o topo SEM tocar o anel novo");
     }
 }

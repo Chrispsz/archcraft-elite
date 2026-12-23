@@ -3,7 +3,7 @@
 # chooser configurado (a janela "Select a source to share:" — o launcher de era
 # de era cobria o buraco com a gramática pauta dele). F33 aposenta o
 # de launcher da casa INTEIRA e o substituto nasce AQUI: um binário Rust
-# GTK4 + layer-shell que fala o protocolo chooser_type=default do
+# GTK4 + layer-shell que fala o protocolo chooser_type=dmenu do
 # portal (linhas Monitor:/Window: na stdin, a linha ESCOLHIDA na
 # stdout, exit 1 no cancelar) com a pele mestra da casa, filtro
 # instantâneo, setas de teclado e o botão de GRAVAÇÃO (gpu-screen-
@@ -34,7 +34,7 @@ name = "craft-portal-chooser"
 # (F33 · 1.0-153: o seletor nativo do portal.)
 version = "1.0.170"
 edition = "2021"
-description = "ELITE · o seletor nativo do portal de tela (chooser_type=default do xdg-desktop-portal-wlr) com gravação integrada (gpu-screen-recorder)"
+description = "ELITE · o seletor nativo do portal de tela (chooser_type=dmenu do xdg-desktop-portal-wlr) com gravação integrada (gpu-screen-recorder)"
 license = "GPL-3.0"
 
 [features]

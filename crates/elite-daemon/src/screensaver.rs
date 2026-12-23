@@ -134,6 +134,16 @@ struct ScreenSaverElite;
 /// A INTERFACE da spec (o portal-gtk chama `Inhibit`/`UnInhibit` NELA —
 /// os navegadores e a Steam idem; o nome bem-conhecido
 /// org.freedesktop.ScreenSaver mora na conexão da thread).
+/// v170.5 — O UNINHIBIT VESTE O NOME DA SPEC (a perícia do dump: o
+/// introspect fotografou `.Uninhibit` com o i MINÚSCULO — o zbus deriva
+/// o nome D-Bus do método do Rust (fn uninhibit → "Uninhibit") e TODO
+/// chamador da spec fala UnInhibit com o I MAIÚSCULO: o gamemoded
+/// (18:58:00–05, 8 ciclos) e o xdg-desktop-portal-gtk (19:32–21:27,
+/// CONTÍNUO) levavam UnknownMethod e o cookie NUNCA descia — o
+/// inibidor do navegador ficava órfão para sempre (a vigília da casa
+/// respeitava um lock que não existia mais). O `#[zbus(name)]` veste o
+/// fio da spec por cima da gramática Rust — o teste da porteira cobra
+/// o atributo no método.
 #[zbus::interface(name = "org.freedesktop.ScreenSaver")]
 impl ScreenSaverElite {
     /// Inhibit(app_name, reason) → cookie. O chamador ganha a promessa:
@@ -166,6 +176,9 @@ impl ScreenSaverElite {
     }
 
     /// UnInhibit(cookie) — o pedido de volta: o contador desce na hora.
+    /// (v170.5: o NOME da spec — UnInhibit com o I maiúsculo; o zbus
+    /// derivaria `Uninhibit` do fn e a spec nunca chegaria)
+    #[zbus(name = "UnInhibit")]
     fn uninhibit(&self, cookie: u32) {
         let mut guarda = COOKIES.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(m) = guarda.as_mut() {
@@ -237,6 +250,21 @@ pub fn thread() {
             eprintln!(
                 "elite-daemon screensaver: a interface não nasceu no object server ({e}) — \
                  a vigília segue com logind+MPRIS (honesto)"
+            );
+            return;
+        }
+    };
+    // v170.5 — O SEGUNDO CAMINHO DA MESMA VOZ (a perícia do dump: o
+    // busctl introspect org.freedesktop.ScreenSaver /ScreenSaver devolvia
+    // `Unknown object '/ScreenSaver'` — clientes da era e wrappers
+    // heterogêneos falam AMBOS os caminhos da spec; o mesmo objeto
+    // serve os dois endereços, o método é UM só)
+    let builder = match builder.serve_at("/ScreenSaver", ScreenSaverElite) {
+        Ok(b) => b,
+        Err(e) => {
+            eprintln!(
+                "elite-daemon screensaver: o caminho /ScreenSaver não nasceu ({e}) — \
+                 o /org/freedesktop/ScreenSaver segue de pé (honesto)"
             );
             return;
         }

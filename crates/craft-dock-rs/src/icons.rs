@@ -1083,10 +1083,69 @@ fn raw_deny_match(stem: &str) -> bool {
 
 // ── os candidatos de foco (o _focus_candidates do Python, + E132) ────
 
+/// v170.5 — O EXECUTIVO GENÉRICO (a cerca do Wine — o relato do dump
+/// 1.0-170.4: o pin cujo Exec é `wine /path/foobar2000.exe` só gerava o
+/// candidato "wine", que casaria com QUALQUER janela que o lançador
+/// produz e ofuscaria a identidade do app): o binário que LANÇA em vez
+/// de SER não é candidato de foco — quem fala é o .exe do Exec.
+fn executivo_generico(b: &str) -> bool {
+    let f = b.to_ascii_lowercase();
+    matches!(f.as_str(), "wine" | "wine64" | "env" | "sh" | "bash" | "java")
+        || f.starts_with("python")
+}
+
+/// v170.5 — O STEM DO .EXE DO EXEC (a identidade do app Wine): o primeiro
+/// token do Exec terminando em .exe (aspas inclusas — o caminho com
+/// espaço é um token só) vira candidato. O labwc expõe o app_id do
+/// XWayland como o WM_CLASS do exe (o foobar2000 veste
+/// "foobar2000.exe" → stem "foobar2000" — o casamento exato por stem
+/// das janelas de sempre casa aqui).
+fn exe_stem_do_exec(exec: &str) -> Option<String> {
+    let s = strip_field_codes(exec);
+    let mut toks: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    let mut quoted = false;
+    for ch in s.chars() {
+        match ch {
+            '"' => {
+                quoted = !quoted;
+                if !quoted && !cur.is_empty() {
+                    toks.push(std::mem::take(&mut cur));
+                }
+            }
+            ' ' | '\t' if !quoted => {
+                if !cur.is_empty() {
+                    toks.push(std::mem::take(&mut cur));
+                }
+            }
+            _ => cur.push(ch),
+        }
+    }
+    if !cur.is_empty() {
+        toks.push(cur);
+    }
+    for t in toks {
+        if t.to_ascii_lowercase().ends_with(".exe") {
+            let nome = Path::new(&t).file_name()?.to_string_lossy().into_owned();
+            // o corte por CHARS (o ".exe" é ascii — os últimos 4 chars
+            // são o sufixo; o corte por BYTE poderia rasgar um acento)
+            let n = nome.chars().count();
+            if n > 4 {
+                let stem: String = nome.chars().take(n - 4).collect();
+                if stem.chars().count() >= 2 {
+                    return Some(stem);
+                }
+            }
+        }
+    }
+    None
+}
+
 /// Ordem de adivinha do foco: hint explícito do pin → StartupWMClass
-/// → binário do Exec → stem do desktop-id → as alternativas
-/// REVERSE-DNS (E132: o app_id completo do Flatpak casa com o id
-/// inteiro, não só com o stem "bazaar"). Dedup preservando a ordem.
+/// → binário do Exec (v170.5: o lançador genérico cede a voz ao .exe) →
+/// stem do desktop-id → as alternativas REVERSE-DNS (E132: o app_id
+/// completo do Flatpak casa com o id inteiro, não só com o stem
+/// "bazaar"). Dedup preservando a ordem.
 pub fn focus_candidates(entry: &DesktopEntry, hint: &str) -> Vec<String> {
     let mut cands: Vec<String> = Vec::new();
     if !hint.is_empty() {
@@ -1096,7 +1155,13 @@ pub fn focus_candidates(entry: &DesktopEntry, hint: &str) -> Vec<String> {
         cands.push(entry.wm_class.clone());
     }
     if let Some(b) = first_binary(&strip_field_codes(&entry.exec)) {
-        cands.push(b);
+        if executivo_generico(&b) {
+            if let Some(exe) = exe_stem_do_exec(&entry.exec) {
+                cands.push(exe);
+            }
+        } else {
+            cands.push(b);
+        }
     }
     cands.extend(reverse_dns_alternates(&entry.id));
     let mut out: Vec<String> = Vec::new();
@@ -1343,6 +1408,44 @@ mod tests {
         assert!(raw_key("foot-server", "foot-server").is_none());
         assert!(raw_key("footclient", "footclient").is_none());
         assert!(raw_key("foot", "foot").is_some());
+    }
+
+    #[test]
+    fn v1705_o_pin_do_wine_veste_o_exe_e_nao_o_lancador() {
+        // a perícia do dump 1.0-170.4 (foobar2000 via Wine/XWayland): o
+        // pin com Exec=wine só gerava o candidato "wine" — que casaria
+        // com QUALQUER janela Wine; agora o .exe do Exec é a identidade
+        // e o labwc expõe app_id "foobar2000.exe" → stem casa exato.
+        let e = parse_desktop_entry(
+            "foobar2000.desktop",
+            "[Desktop Entry]\nName=foobar2000\nExec=wine \"/home/aurora/My Apps/foobar2000.exe\"\n",
+        );
+        let c = focus_candidates(&e, "");
+        assert!(
+            c.contains(&"foobar2000".to_string()),
+            "o stem do .exe vira candidato: {c:?}"
+        );
+        assert!(
+            !c.contains(&"wine".to_string()),
+            "o lançador genérico NUNCA é candidato: {c:?}"
+        );
+        // o caminho com espaço entre aspas é UM token (o stem correto)
+        let e2 = parse_desktop_entry(
+            "proton-game.desktop",
+            "[Desktop Entry]\nName=Jogo\nExec=env WINEPREFIX=/x/prefix wine \"/opt/Meu Jogo/jogo.exe\"\n",
+        );
+        let c2 = focus_candidates(&e2, "");
+        assert!(
+            c2.contains(&"jogo".to_string()),
+            "o .exe depois do env+quote casa: {c2:?}"
+        );
+        // Exec de aplicativo NORMAL segue intacto (o contrato e132)
+        let e3 = parse_desktop_entry(
+            "bazaar.desktop",
+            "[Desktop Entry]\nName=Bazaar\nExec=bazaar\n",
+        );
+        let c3 = focus_candidates(&e3, "");
+        assert!(c3.contains(&"bazaar".to_string()), "o binário de app segue candidato: {c3:?}");
     }
 
     #[test]

@@ -817,8 +817,14 @@ cp -p /work/elite/airootfs/etc/udev/rules.d/99-elite-zram.rules \
       /tmp/elite-src/elite-system/files/etc/udev/rules.d/99-elite-zram.rules
 cp -p /work/elite/airootfs/etc/modules-load.d/elite-ntsync.conf \
       /tmp/elite-src/elite-system/files/etc/modules-load.d/elite-ntsync.conf
-cp -p /work/elite/airootfs/etc/modules-load.d/elite-sensors.conf \
-      /tmp/elite-src/elite-system/files/etc/modules-load.d/elite-sensors.conf
+# v170.5 — O elite-sensors.conf SAI DO RASTREAMENTO ESTÁTICO (a perícia
+# do pacman -Qkk do dump-comp: o arquivo é GERADO a cada dose pela sonda
+# E106/5b (o elite-post-upgrade escreve os chips PROVADOS desta máquina)
+# e o pacman -Qkk flagrava "Última modificação incorreta / Tamanho
+# incorreto / soma de verificação incorreta" em TODO dose. O airootfs da
+# ISO segue entregando os candidatos de fábrica e a sonda é o DONO do
+# arquivo no rig — o pacman não o lista mais (arquivo gerado não é
+# rastreado estático; o kmod_rm segue limpando no desinstalar).
 cp -p /work/elite/airootfs/etc/udev/rules.d/60-ntsync.rules \
       /tmp/elite-src/elite-system/files/etc/udev/rules.d/60-ntsync.rules
 # F35 (1.0-155) — AS DUAS REGRAS DA BASE HÍBRIDA viajam COM DONO em
@@ -1407,7 +1413,6 @@ ${unames_user}
     install -m644 "${startdir}/files/etc/udev/rules.d/99-elite-touchpad.rules" "${pkgdir}/etc/udev/rules.d/99-elite-touchpad.rules"
     install -d "${pkgdir}/etc/modules-load.d"
     install -m644 "${startdir}/files/etc/modules-load.d/elite-ntsync.conf" "${pkgdir}/etc/modules-load.d/elite-ntsync.conf"
-    install -m644 "${startdir}/files/etc/modules-load.d/elite-sensors.conf" "${pkgdir}/etc/modules-load.d/elite-sensors.conf"
     install -d "${pkgdir}/etc/tmpfiles.d"
     install -m644 "${startdir}/files/etc/tmpfiles.d/elite-mglru.conf" "${pkgdir}/etc/tmpfiles.d/elite-mglru.conf"
     install -m644 "${startdir}/files/etc/tmpfiles.d/elite-bluetooth.conf" "${pkgdir}/etc/tmpfiles.d/elite-bluetooth.conf"
@@ -1438,10 +1443,18 @@ ${unames_user}
     [ -e "/usr/local/share/elite/swayosd/style.css" ] && rm -f "/usr/local/share/elite/swayosd/style.css"'$'\n'
     MOLDE[pd_install]='    install -d "${pkgdir}/etc/profile.d"
     install -m644 "${startdir}/files/etc/profile.d/10-elite-defaults.sh" "${pkgdir}/etc/profile.d/10-elite-defaults.sh"'$'\n'
-    MOLDE[pk_install]='    install -dm750 "${pkgdir}/etc/polkit-1/rules.d"
-    install -m644 "${startdir}/files/etc/polkit-1/rules.d/49-elite.rules" "${pkgdir}/etc/polkit-1/rules.d/49-elite.rules"
-    install -m644 "${startdir}/files/etc/polkit-1/rules.d/50-elite-power.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-power.rules"
-    install -m644 "${startdir}/files/etc/polkit-1/rules.d/50-elite-gamemode.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-gamemode.rules"'$'\n'
+    # v170.5 — O GRUPO polkitd NO PACOTE (a perícia do Qkk do dump-comp:
+    # "GID incorreto" no dir e nas três regras — o pacote gravava root
+    # enquanto o chão veste root:polkitd pela E201. O NOME do grupo é
+    # portável (o pacman grava o nome, nunca o número — o medo do GID
+    # numérico da E201 não se aplica) e o polkit do ambiente de build
+    # cria o grupo no container: -g polkitd veste os DOIS lados e o
+    # Qkk cala. A E201 segue de pé como rede (recursiva nos DOIS
+    # endereços) para os rigs vivos.
+    MOLDE[pk_install]='    install -dm750 -o root -g polkitd "${pkgdir}/etc/polkit-1/rules.d"
+    install -m644 -o root -g polkitd "${startdir}/files/etc/polkit-1/rules.d/49-elite.rules" "${pkgdir}/etc/polkit-1/rules.d/49-elite.rules"
+    install -m644 -o root -g polkitd "${startdir}/files/etc/polkit-1/rules.d/50-elite-power.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-power.rules"
+    install -m644 -o root -g polkitd "${startdir}/files/etc/polkit-1/rules.d/50-elite-gamemode.rules" "${pkgdir}/etc/polkit-1/rules.d/50-elite-gamemode.rules"'$'\n'
     MOLDE[pk_rm]='    [ -e "/etc/polkit-1/rules.d/49-elite.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/49-elite.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/49-elite.rules"
     [ -e "/etc/polkit-1/rules.d/50-elite-power.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-power.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-power.rules"
     [ -e "/etc/polkit-1/rules.d/50-elite-gamemode.rules" ] && ! pacman -Qo "/etc/polkit-1/rules.d/50-elite-gamemode.rules" >/dev/null 2>&1 && rm -f "/etc/polkit-1/rules.d/50-elite-gamemode.rules"
@@ -4702,7 +4715,32 @@ pkgver=1.0
 #      frente do pacote oficial). O overlay da ISO cala o /etc/bluetooth
 #      na lei E57 (o bluez do pacstrap entrega) — 165→166 NO MESMO COMMIT
 #      (lei E41).
-pkgrel=170.4
+#      v170.5 (1.0-170.5): A ESTABILIZAÇÃO DO DUMP PÓS-170.4 (as causas
+#      raiz confirmadas no código antes de cada cura): (1) o UnInhibit
+#      VESTE O NOME DA SPEC (o zbus derivava 'Uninhibit' do fn — o
+#      gamemoded e o portal-gtk falavam UnInhibit e o cookie NUNCA
+#      descia; o /ScreenSaver serve os dois endereços); (2) o $$h
+#      ESCAPADO no RUN do uaccess (o $h cru era 'invalid substitution
+#      type' e o udevd 262 RECUSAVA a regra INTEIRA — zero uaccess nos
+#      joysticks; o scanner da porteira barra qualquer $ cru); (3) o
+#      portal veste chooser_type=dmenu (o 'default' é a corrente
+#      queimada wofi/rofi/mew que ignora o chooser_cmd — o journal do
+#      dump nomeou); (4) a cerca do gamemode: disable_splitlock=1 no
+#      mestre + governor-helper/procsys-helper FORA do polkit (8 ciclos
+#      de cpugovctl brigando com o elite-power — o EPP preso em
+#      performance era o eco; o le_cabo veste a CERCA DO GAMEPAD: o
+#      Battery scope Device do Pro Controller não veste o cabo); (5) o
+#      censo do switch tolera o recuo do Enabled (a âncora ^Enabled:
+#      nunca casava o '  Enabled: yes' — o menu de projeção gritava
+#      'nenhuma tela ligada' com o DP-2 aceso); (6) a janela ENUMERADA
+#      entra no anel MRU (o windows_mru iterava só quem FOCA — pin sem
+#      bolinha, dinâmico ausente, restart da dock esvaziava a pílula;
+#      o pin Wine veste o .exe do Exec); (7) o cartão de energia veste o
+#      PROTOCOLO MINÚSCULO (o 'Bloqueio 1' morria no *) do case do
+#      craft-idle — o conf nunca mudava e a marca ativa nunca andava; o
+#      teclado veste Exclusive na folha e o is-active fecha pelo clique
+#      fora) — 170.4→170.5 NO MESMO COMMIT (lei E41).
+pkgrel=170.5
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
