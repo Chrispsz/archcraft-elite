@@ -352,6 +352,14 @@ pub enum BusMsg {
     /// deriva o rank daqui, sem campo extra no fio)
     Windows { windows: Vec<WindowInfo> },
     Workspace(WorkspaceInfo),
+    /// v170.6 — O CENSO DAS SAÍDAS NO FIO (o botão de Projeção da barra
+    /// aparece SO com 2+ saídas no ar — a diretriz do dono para o
+    /// desktop de UM monitor; o W-p e o menu.xml seguem as portas de
+    /// sempre). O daemon conta os globals `wl_output` VIVOS do registry
+    /// (o compositor cria/destrói o global com o enable/disable da
+    /// saída — o plug/hotplug e o `--off`/`--on` falam aqui) e publica
+    /// POR EVENTO (zero polling na barra — a lei da casa).
+    Outputs { vivos: u32 },
     /// o cliente diz quem é (o daemon nomeia no papel do dump)
     Hello { who: String },
     /// F20 — O GERENCIADOR CENTRAL DE OVERLAYS NO FIO: um cliente abriu

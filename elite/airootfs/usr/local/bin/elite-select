@@ -48,6 +48,15 @@
 # à top bar: ZERO busca, ZERO contador, ZERO tutorial, TODAS as opções
 # fixas à vista, clique fora fecha, Esc cancela sem alterar nada e o
 # foco inicial cai no item ATIVO — o sink padrão atual no audio-out).
+# v170.6 — A FOLHA NÃO FECHA NO ESTADO (a pilha dos dois tipos de
+# clique): o audio-out veste o MODO ESTADO do popover — o clique num
+# sink APLICA NO BACKEND (o molde `elite-select aplica-sink {valor}` —
+# o MESMO caminho do veste_audio_out: sink_vivo + set-default-sink + a
+# migração dos fluxos ativos), RELE o padrão confirmado (`pactl
+# get-default-sink`) e re-renderiza a cerceta DENTRO da folha — o dono
+# compara e troca quantas vezes quiser ali dentro. O chamador legado
+# segue de pé: sem o popover novo, a stdout continua carregando o VALOR
+# que o wrapper veste.
 POPOVER="${ELITE_SELECT_POPOVER:-craft-portal-chooser}"
 WPCTL="${WPCTL:-wpctl}"
 PACTL="${PACTL:-pactl}"
@@ -65,7 +74,9 @@ uso() {
         '             (XF86PowerOff — a folha rápida da energia, v170.4)' \
         '  audio-out  a troca rápida da saída padrão do PipeWire (os sinks do' \
         '             pactl -f json viram a lista; a descrição é o rótulo e o' \
-        '             escolhido vira o padrão COM a migração dos fluxos ativos)' \
+        '             escolhido vira o padrão COM a migração dos fluxos —' \
+        '             v170.6: a folha NÃO fecha no clique de sink, o estado' \
+        '             aplica e a cerceta re-renderiza ali dentro)' \
         '  vol        o gesto do volume: raise · lower · mute (o wpctl veste e' \
         '             o craft-osd narra o nome curto da saída junto ao percentual)' \
         '' \
@@ -89,13 +100,17 @@ err() {
 # título — o mesmo atalho acionado de novo FAZ toggle, a janela segue
 # UMA). A largura da casa viaja pela variável do wrapper
 # (ELITE_SELECT_WIDTH); o ativo é o cerceta do acento e o foco inicial.
-escolhe() { # escolhe <título> <pauta_tsv> [ativo]
-    if [ -n "${3:-}" ]; then
-        printf '%s\n' "$2" | "$POPOVER" --popover lista --prompt "$1" \
-            --width "$LARGURA" --ativo "$3"
+escolhe() { # escolhe <título> <pauta_tsv> [ativo] [flags extras da folha]
+    # v170.6 — AS FLAGS EXTRAS (o modo estado da casa: --aplica/--rele/
+    # --termina viajam DEPOIS do ativo — os rigs de mentira da porteira
+    # ignoram o que não falam, o popover de verdade veste tudo)
+    local _titulo="$1" _pauta="$2" _ativo="${3:-}"; shift 3 2>/dev/null || shift $#
+    if [ -n "$_ativo" ]; then
+        printf '%s\n' "$_pauta" | "$POPOVER" --popover lista --prompt "$_titulo" \
+            --width "$LARGURA" --ativo "$_ativo" "$@"
     else
-        printf '%s\n' "$2" | "$POPOVER" --popover lista --prompt "$1" \
-            --width "$LARGURA"
+        printf '%s\n' "$_pauta" | "$POPOVER" --popover lista --prompt "$_titulo" \
+            --width "$LARGURA" "$@"
     fi
 }
 
@@ -242,6 +257,11 @@ if not rows:
 print("\n".join(rows))'
 }
 
+# v170.6 — A PORTA DO MOLDE (a mesma carne em CLI de primeira classe):
+# o popover do modo estado corre `elite-select aplica-sink {valor}` a
+# cada clique de sink — rc 1 = o sink morreu entre a folha e o gesto, a
+# releitura devolve o padrão VELHO e a cerceta volta (a mentira nunca
+# veste)
 veste_audio_out() { # veste_audio_out <name> <desc>
     # v170.3 — A PROVA DO DESTINO NA HORA DO VESTE: a lista do menu
     # envelheceu entre abrir e escolher (o fone saiu no meio) — o sink
@@ -354,6 +374,14 @@ case "${1:-}" in
             uso 2
         }
         ;;
+    aplica-sink)
+        # v170.6 — O VERBO DO MOLDE (o clique de sink da folha em modo
+        # estado; a validação aqui, a carne DEPOIS do verbo)
+        [ "$#" -eq 2 ] || {
+            printf 'elite-select: aplica-sink pede o NAME do sink\n' >&2
+            uso 2
+        }
+        ;;
     vol)
         [ "$#" -eq 2 ] || {
             printf 'elite-select: o verbo vol pede o gesto: raise · lower · mute\n' >&2
@@ -374,6 +402,37 @@ case "${1:-}" in
         ;;
 esac
 verbo="$1"
+
+# v170.6 — O VERBO `aplica-sink N` DO MOLDE (o clique de sink da folha
+# em modo estado: o MESMO caminho do veste_audio_out — sink_vivo, o
+# set-default-sink, a migração dos fluxos e o aviso; rc 1 no sink morto
+# e a releitura do popover devolve o padrão velho)
+if [ "$verbo" = "aplica-sink" ]; then
+    [ "$#" -eq 2 ] || {
+        printf 'elite-select: aplica-sink pede o NAME do sink\n' >&2
+        uso 2
+    }
+    command -v "$PACTL" >/dev/null 2>&1 || err "$PACTL ausente (pacote libpulse)"
+    command -v python3 >/dev/null 2>&1 || err 'python3 ausente (o parse do JSON da casa)'
+    _as_desc="$(printf '%s' "$(json_sinks)" | NAME="$2" python3 -c '
+import json, os, sys
+try:
+    sinks = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+nome = os.environ.get("NAME", "")
+for s in sinks if isinstance(sinks, list) else []:
+    if isinstance(s, dict) and str(s.get("name") or "") == nome:
+        d = str(s.get("description") or "").strip() or nome
+        for sep in (" (", ",", " —"):
+            if sep in d:
+                d = d.split(sep)[0].strip()
+        print(d or nome)
+        sys.exit(0)
+sys.exit(1)')"
+    veste_audio_out "$2" "${_as_desc:-$2}"
+    exit 0
+fi
 
 # o seletor tem de existir (a lista sola não precisa dele — a porta de
 # inspeção corre sem janela nenhuma); o vol nunca abre janela (o OSD é
@@ -396,7 +455,13 @@ case "$verbo" in
         [ "$MODO_LISTA" = "1" ] && { printf '%s\n' "$sinks"; exit 0; }
         # o ATIVO é o sink padrão DE AGORA (a cerceta do acento e o
         # foco inicial da folha — o dono vê onde está antes de escolher)
-        escolha="$(escolhe 'Saída de áudio' "$sinks" "$(sink_padrao)")" || exit 0
+        # v170.6 — O MODO ESTADO VESTE A FOLHA: o clique de sink aplica
+        # NO BACKEND (o molde da porta nova), rele o padrão confirmado e
+        # a folha continua de pé (o dono compara/troca ali dentro); o
+        # chamador legado (a stdout com o VALOR) segue vivo de reserva
+        escolha="$(escolhe 'Saída de áudio' "$sinks" "$(sink_padrao)" \
+            --aplica "elite-select aplica-sink {valor}" \
+            --rele "$PACTL get-default-sink")" || exit 0
         desc="$(printf '%s\n' "$sinks" | awk -F'\t' -v v="$escolha" '$2 == v { print $1; exit }')"
         veste_audio_out "$escolha" "${desc:-$escolha}"
         ;;

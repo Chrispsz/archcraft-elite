@@ -235,6 +235,12 @@ enum Msg {
     /// na prática: cada um fecha os seus, o `who` do fio já excluiu o
     /// autor da própria mensagem).
     FechaOverlays,
+    /// v170.6 — O CENSO DAS SAÍDAS PELO FIO (o botão de Projeção veste
+    /// a visibilidade dinâmica: SO com 2+ saídas no ar — a diretriz do
+    /// dono para o desktop de UM monitor; o W-p e o menu.xml seguem as
+    /// portas de sempre. O daemon conta os globals wl_output e publica
+    /// por EVENTO — zero polling na barra).
+    Outputs(u32),
 }
 
 /// A FOTO do áudio da casa (o padrão de SAÍDA e o de ENTRADA — os dois
@@ -323,6 +329,10 @@ struct State {
     /// 1.0-109 §2.1 — O CARDÁPIO DA SESSÃO na MESMA camada Overlay (o
     /// MenuButton/PopoverMenu de era morreu com o popover pendurado).
     menu_power: craft_tools::MenuCamada,
+    /// v170.6 — O BOTÃO DE PROJEÇÃO COM VISIBILIDADE DINÂMICA (só vive
+    /// com 2+ saídas no ar — o censo do fio Outputs; o frame 0 nasce
+    /// escondido e o primeiro quadro decide).
+    btn_proje: gtk::Button,
     /// F5 (1.0-124) — O PERFIL DE ENERGIA vivo (o fio GameMode carrega o
     /// perfil escolhido; o scroll do botão de jogo caminha no anel a
     /// PARTIR dele — o estado é do daemon, a barra só guarda o eco)
@@ -607,6 +617,12 @@ fn build(app: &gtk::Application) {
                                 if who != "craft-bar-rs" => {
                                     entrega(Msg::FechaOverlays);
                                 }
+                            // v170.6 — O CENSO DAS SAÍDAS PELO FIO (o
+                            // botão de Projeção veste a visibilidade por
+                            // EVENTO — 2+ saídas no ar = ele vive)
+                            elite_core::BusMsg::Outputs { vivos } => {
+                                entrega(Msg::Outputs(vivos));
+                            }
                             _ => {} // os outros domínios não são da barra
                         }
                     }
@@ -671,6 +687,15 @@ fn build(app: &gtk::Application) {
         fio_morto: false,
         menu_cal: craft_tools::MenuCamada::novo("craft-calendario"),
         menu_power: craft_tools::MenuCamada::novo("craft-sessao"),
+        // v170.6 — o botão de Projeção nasce ESCONDO (o censo do fio
+        // decide — o desktop de UM monitor não paga o assento)
+        btn_proje: {
+            let b = gtk::Button::new();
+            b.set_widget_name("projetbtn");
+            b.set_has_frame(false);
+            b.set_visible(false);
+            b
+        },
         perfil_energia: elite_core::PowerProfile::Balanced,
         play_multi: false,
         despertar_watch: None,
@@ -1405,6 +1430,36 @@ fn build(app: &gtk::Application) {
             });
         }
         dir.append(&btn_bt);
+    }
+
+    // v170.6 — O BOTÃO DE PROJEÇÃO COM VISIBILIDADE DINÂMICA (a diretriz
+    // do dono para o Bloco 2 da dose: no desktop de UM monitor ele NÃO
+    // paga assento — nasce ESCONDO e vive SÓ com 2+ saídas no ar; o censo
+    // é do FIO (BusMsg::Outputs — o daemon conta os globals wl_output por
+    // EVENTO, zero polling na barra). O CLIQUE abre o craft-display-
+    // switch menu (a MESMA folha do W-p) e os atalhos W-p/menu.xml
+    // seguem as portas de sempre para quando plugar TV/segundo monitor)
+    {
+        let btn_proje = gtk::Button::new();
+        btn_proje.set_widget_name("projetbtn");
+        btn_proje.set_has_frame(false);
+        {
+            let img = gtk::Image::from_icon_name("video-display-symbolic");
+            img.set_pixel_size(16);
+            btn_proje.set_child(Some(&img));
+        }
+        btn_proje.set_tooltip_text(Some("Projeção — estender / duplicar / VRR (o W-p é a mesma folha)"));
+        // o frame 0 nasce ESCONDO (o censo do fio decide — o primeiro
+        // quadro Outputs veste a visibilidade real)
+        btn_proje.set_visible(false);
+        btn_proje.connect_clicked(move |_| {
+            solta(&["craft-display-switch", "menu"]);
+        });
+        dir.append(&btn_proje);
+        // o punho veste o ESTADO (o braço Msg::Outputs do aplica lê o
+        // mesmo botão — o frame 0 do literal nasce escondido e este
+        // objeto real o substitui ANTES do primeiro quadro do fio)
+        st.borrow_mut().btn_proje = btn_proje;
     }
 
     // A BATERIA VIVA (só quando EXISTE — desktop não paga o assento): o
@@ -2720,6 +2775,14 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             if algum {
                 log("menus da barra desceram pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)");
             }
+        }
+        // v170.6 — O CENSO DAS SAÍDAS VESTE A VISIBILIDADE (2+ saídas no
+        // ar = o botão de Projeção vive; UM monitor = escondido — a
+        // diretriz do dono, o fio é por EVENTO e o mesmo quadro repete
+        // o estado idempotente de sempre)
+        Msg::Outputs(vivos) => {
+            let s = st.borrow();
+            s.btn_proje.set_visible(vivos >= 2);
         }
     }
 }

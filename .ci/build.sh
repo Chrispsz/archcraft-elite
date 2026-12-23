@@ -4740,7 +4740,46 @@ pkgver=1.0
 #      craft-idle — o conf nunca mudava e a marca ativa nunca andava; o
 #      teclado veste Exclusive na folha e o is-active fecha pelo clique
 #      fora) — 170.4→170.5 NO MESMO COMMIT (lei E41).
-pkgrel=170.5
+#      v170.6 (1.0-170.6): A DOSE DA PILHA DO DONO (os dois tipos de
+#      clique, a preempção e as oito cercas de perícia): (1) a folha
+#      rápida veste o MODO ESTADO (--aplica/--rele/--termina: o degrau,
+#      o manter e o sink APLICAM no backend, RELEEM o confirmado e
+#      re-renderizam a marca DENTRO do popover — a folha NÃO fecha; SÓ
+#      as ações terminais fecham; o apply corre FORA do main loop com o
+#      teto de 15s; a pilha de overlays veste o FIO — o popover publica
+#      FechaOverlays ao abrir e OUVE o fio: outro overlay fecha a folha
+#      no idle seguinte); (2) o craft-idle veste os verbos do molde
+#      (manter on|off, suspender N, estado) e o elite-select veste o
+#      aplica-sink; o craft-display-switch veste o verbo modo com o
+#      estado canônico derivado do censo (pri/sec/estender/espelhar); (3)
+#      o CENSO DAS SAÍDAS NO FIO (BusMsg::Outputs — o daemon conta os
+#      globals wl_output por EVENTO) e o botão de Projeção NASCE NA
+#      BARRA com visibilidade dinâmica (só com 2+ saídas no ar — o W-p e
+#      o menu.xml seguem as portas de sempre); (4) a CERCA DO GAMEMODE
+#      VESTE O NO EXPLÍCITO (a 170.5 arrancou os ids INERTES e deixou o
+#      cpu-helper AUTORIZADO — o dump 170.4 fotografia cpugovctl E
+#      procsysctl executando: os ids reais da .policy falam cpu-helper/
+#      procsys-helper — o NO pelos QUATRO nomes mata o prompt de senha e
+#      o governor de fábrica de uma vez); (5) a dock mapeia o gesto
+#      NATIVO (o aprende de era fazia RETURN SECO onde o comentário
+#      prometia TAGGEAR — a janela movida pelo client-menu carregava a
+#      tag velha para sempre) e o desk=None de arranque morre na
+#      RECONCILIAÇÃO do primeiro done (visível = mora na mesa corrente);
+#      (6) o áudio veste o BACKOFF (o resume re-lê os sinks 3× com 2s
+#      entre elas — o PipeWire que acorda antes de listar nodes nomeia)
+#      e o SEGUIDOR F35 veste o RETRY CURTO do sink subindo (2×600ms —
+#      o 'nenhum dos 1 input(s) moveu' do fone chegando); (7) o recover
+#      veste a IMPRESSÃO DO CHÃO (o dedupe por ESTADO com memória: o
+#      ciclo que correu deixa a assinatura e o gatilho seguinte
+#      compara — o duplo "recover: DP-2" do pós-unlock morre SEM
+#      arriscar a cura do wake: o juízo de saúde pura é PROIBIDO, o
+#      estado do compositor não prova o link físico); (8) o craft-dump
+#      veste a PERÍCIA DO SIGSEGV (coredumpctl --since 7d + o info CURTO
+#      com Signal/Executable/os 3 frames do topo) e a TELEMETRIA DO BT
+#      (os pareados + o journal do bluetoothd da sessão — a desconexão
+#      do Pro Controller fala no papel) — 170.5→170.6 NO MESMO COMMIT
+#      (lei E41).
+pkgrel=170.6
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

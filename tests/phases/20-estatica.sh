@@ -166,7 +166,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v170.4: pkgrel 170.3 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.5'
+file_has "build v170.4: pkgrel 170.3 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.6'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1018,8 +1018,10 @@ file_has "bar F29-R6: o coalescedor da rajada de items-changed (a bandeira pende
 file_has "bar F29-R6: o log da re-afirmação narra o gesto ÚNICO da F29" "crates/craft-bar-rs/src/ui.rs" 'a rajada veste UM gesto'
 file_has "audit F29-R6: o juiz sem verbo é PEDIDO DE AJUDA (o rc 0 da mão estendida — o 'indisponível' do colecionador de era morre)" "crates/craft-tools/src/bin/craft-audit.rs" 'ZERO argumentos é PEDIDO DE AJUDA'
 file_has "dump F29-R6: o papel PROVA o ulimit vivo da sessão (a telemetria do teto)" "crates/craft-dump-rs/src/main.rs" 'ulimit nofile da sessão'
-file_has "dump F29-R6: o censo de coredumps no papel (quem caiu e quando)" "crates/craft-dump-rs/src/main.rs" 'coredumps (coredumpctl)'
-file_has "dump F29-R6: o coredumpctl sem as flags do journalctl (o '-b' rejeitado do dump)" "crates/craft-dump-rs/src/main.rs" 'NÃO fala as flags do journalctl'
+file_has "dump F29-R6: o censo de coredumps no papel (quem caiu e quando)" "crates/craft-dump-rs/src/main.rs" 'coredumps ('
+file_has "dump F29-R6→v170.6: o coredumpctl tenta a janela de 7 dias (--since) e o fallback é a lista inteira NOMEADA (a queda honesta da flag que não veste)" "crates/craft-dump-rs/src/main.rs" 'janela de 7 dias (--since'
+file_has "dump v170.6: o resumo do crash é CURTO (Signal + Executable + os 3 frames do topo da pilha — o software vs hardware/RAM se decide com papel)" "crates/craft-dump-rs/src/main.rs" 'coredumpctl info {pid} (o resumo da casa)'
+file_has "dump v170.6: a telemetria do gamepad no papel (os pareados + o journal do bluetoothd da sessão — a queda/reconexão do Pro Controller fala)" "crates/craft-dump-rs/src/main.rs" 'bluetooth: os pareados (a cerca do gamepad veste aqui)'
 # F29 T6 — O PLAY MULTI
 file_has "core F29: o verbo PlayMulti nasce no fio (o sink combinado pelo bus)" "crates/elite-core/src/lib.rs" 'PlayMulti { on: bool }'
 file_has "daemon F29: o verbo ON carrega o module-combine-sink do PipeWire" "crates/elite-daemon/src/audio.rs" 'module-combine-sink'
@@ -1086,7 +1088,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 170.5 (elite-system 1.0-170.5 — A ESTABILIZAÇÃO DO DUMP: o UnInhibit da spec, o dollar-h escapado do RUN, o dmenu do portal, a cerca do gamemode/polkit nos helpers de era, o censo do Enabled com recuo, o anel das janelas nunca focadas e o protocolo minúsculo do cartão de energia)" "$BS" 'pkgrel=170.5'
+file_has "build.sh: o pkgrel da dose é 170.6 (elite-system 1.0-170.6 — A DOSE DA PILHA DO DONO: o modo estado dos popovers (--aplica/--rele/--termina) com os verbos do molde no CLI, a pilha de overlays no fio, o botão de Projeção da barra com visibilidade dinâmica, a cerca polkit do gamemode com o NO explícito, o retaggeio do gesto nativo + a reconciliação do desk=None, o backoff do resume e o retry do SEGUIDOR F35, a impressão do chão do recover e o craft-dump com a perícia do SIGSEGV + a telemetria do BT)" "$BS" 'pkgrel=170.6'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
 else
@@ -3593,7 +3595,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.4→170.5: o pkgrel da dose acompanha a frente (170.4→170.5 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.5'
+file_has "build v170.5→170.6: o pkgrel da dose acompanha a frente (170.5→170.6 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3691,7 +3693,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.4→170.5: o pkgrel da dose acompanha a frente (170.4→170.5 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.5'
+file_has "build v170.5→170.6: o pkgrel da dose acompanha a frente (170.5→170.6 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4249,14 +4251,34 @@ file_has "clean F16.1: o limiar real de memória livre (com 20 GiB+ disponíveis
 # (f) A COVA DOS FÓSSEIS DE /etc + o 60-io de era fora da árvore
 file_has "fósseis F16.1: a cova fechada nomeia cada fóssil de /etc (o 60-io conflitava com a E151, o nct6775.conf oco, os .bak de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'A COVA DOS FÓSSEIS DE /etc'
 file_absent "udev F16.1: o 60-io-elite.rules de era NÃO existe mais na árvore (SSD none/HDD bfq contra a E151 mq-deadline)" "$AIROOTFS/etc/udev/rules.d/60-io-elite.rules"
-# (g) O GAMEMODE SEM OS KNOBS DE ERA — a regra polkit dos helpers (v170.5)
-file_has "polkit F16.1→v170.5: o gamemode segue autorizado no wheel ativo (gpu/cpu/profile — o que sobra é dele)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 'com.feralinteractive.GameMode.gpu-helper'
-file_has "polkit v170.5: o gpu-helper segue na lista (morto pela config, o caminho é inócuo)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 'com.feralinteractive.GameMode.profile-helper'
-if grep -q 'com.feralinteractive.GameMode.governor-helper\|com.feralinteractive.GameMode.procsys-helper' "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 2>/dev/null; then
-    t_fail "polkit v170.5: o governor-helper/procsys-helper NÃO voltam à lista (o dump 170.4 fotografou 8 ciclos cpugovctl + 4× procsysctl brigando com o elite-power — o dono é UM)"
+# (g) O GAMEMODE SEM OS KNOBS DE ERA — a regra polkit dos helpers (v170.6)
+file_has "polkit F16.1→v170.6: o gpu-helper segue autorizado no wheel ativo (morto pela config — o caminho é inócuo)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 'com.feralinteractive.GameMode.gpu-helper'
+file_has "polkit v170.6: a cerca veste o NO EXPLÍCITO (a omissão silenciosa cai na auth_admin da .policy — a janela de senha em todo gamemoderun morre por RETORNO de lei)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 'polkit.Result.NO'
+# v170.6 — A PERÍCIA DA AUDITORIA: a 170.5 removeu os ids INERTES
+# (governor-helper/procsys-helper) mas deixou o cpu-helper AUTORIZADO —
+# e o dump 1.0-170.4 fotografia cpugovctl E procsysctl EXECUTANDO sob a
+# regra de 5 ids (a .policy real fala cpu-helper=cpugovctl e
+# procsys-helper=procsysctl): a cerca de verdade veste os QUATRO nomes
+# no vedado com retorno NO (vedar id que a .policy não fala é INERTE,
+# nunca especulação — a bancada fecha o byte-exato pelo VERIFY-QUEUE).
+_PK_VEDADOS=0
+for _pk_id in 'com.feralinteractive.GameMode.cpu-helper' 'com.feralinteractive.GameMode.procsys-helper' 'com.feralinteractive.GameMode.governor-helper' 'com.feralinteractive.GameMode.profile-helper'; do
+    grep -q "\"$_pk_id\"" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 2>/dev/null && _PK_VEDADOS=$((_PK_VEDADOS + 1))
+done
+if [ "$_PK_VEDADOS" -eq 4 ]; then
+    t_ok "polkit v170.6: os QUATRO ids da família cobertos no vedado (cpu/procsys REAIS + governor/profile de era — o NO explícito é a lei)"
 else
-    t_ok "polkit v170.5: governor-helper/procsys-helper fora da lista (o sysfs de um dono só)"
+    t_fail "polkit v170.6: a cerca do dono único cobre os QUATRO ids" "cobertos: $_PK_VEDADOS/4"
 fi
+# a lista do wheel-YES contém SÓ o gpu-helper (nenhum helper de
+# governor/procsys volta a autorizar por omission-drift)
+_PK_BLOCO_YES="$(awk '/var gamemode = \[/,/\];/' "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 2>/dev/null || true)"
+if printf '%s' "$_PK_BLOCO_YES" | grep -q 'gpu-helper' && ! printf '%s' "$_PK_BLOCO_YES" | grep -q 'cpu-helper\|procsys-helper\|governor-helper\|profile-helper'; then
+    t_ok "polkit v170.6: a lista do wheel-YES tem SÓ o gpu-helper (a cerca não abre por omissão de terceiros)"
+else
+    t_fail "polkit v170.6: a lista do wheel-YES é exclusiva do gpu-helper" "$_PK_BLOCO_YES"
+fi
+unset _PK_VEDADOS _PK_BLOCO_YES
 # (h) O SECUREBOOT COM RÓTULO INEQUÍVOCO
 file_has "secureboot F16.1: o rótulo separa BINÁRIO de CHAVES na firmware (o '✓ instalado' + '✗ not installed' da mesma tela morre)" "$AIROOTFS/usr/local/bin/elite-secureboot" "o 'Installed:' dele é sobre as CHAVES"
 # (i) OS TEXTOS DE WAKE ALINHADOS À 1.0-108
@@ -4530,7 +4552,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v170.4: o pkgrel 170.4 da dose (170.4→170.5 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.5'
+file_has "build v170.5: o pkgrel 170.6 da dose (170.5→170.6 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.6'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5200,7 +5222,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v170.4: o carimbo do elite-system é 170.5 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.5'
+file_line_exact "build v170.5: o carimbo do elite-system é 170.6 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.6'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5400,7 +5422,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.4→170.5: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.5'
+file_has "build v170.5→170.6: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5458,7 +5480,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.4→170.5: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.5'
+file_has "build v170.5→170.6: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO

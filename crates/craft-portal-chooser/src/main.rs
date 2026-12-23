@@ -90,8 +90,21 @@ pub const USO: &str = "uso: craft-portal-chooser [--pauta [opções] | --popover
      \x20            `suspender N` / `manter on|off`; CADA gesto responde\n\
      \x20            UMA linha de protocolo (`tela 10`, `bloqueio 0`,\n\
      \x20            `suspender 30`, `manter on|off`, `acao bloquear|\n\
-     \x20            suspender|sessao`) e o processo MORRE nele (um gesto\n\
-     \x20            = uma mudança gravada NA HORA pelo chamador)\n\
+     \x20            suspender|sessao`)\n\
+     \x20   v170.6 — OS DOIS TIPOS DE CLIQUE (a diretriz): com `--aplica`,\n\
+     \x20            os gestos de ESTADO (degraus, manter, sink, modos de\n\
+     \x20            projeção) APLICAM no backend, RELEEM o estado\n\
+     \x20            confirmado e re-renderizam a marca DENTRO do popover —\n\
+     \x20            a folha NÃO fecha (o dono ajusta tudo ali dentro);\n\
+     \x20            SÓ as ações TERMINAIS (`acao …` ou um valor de\n\
+     \x20            `--termina`) fecham e entregam o foco. Sem `--aplica`\n\
+     \x20            o contrato de era segue (um clique = uma linha = exit).\n\
+     \x20   --aplica <molde>         o comando de ESTADO com o {valor} crú\n\
+     \x20                            (obrigatório ter {valor}; teto 15s)\n\
+     \x20   --rele <cmd>             a releitura do estado CONFIRMADO (a\n\
+     \x20                            stdout re-renderiza a marca ativa)\n\
+     \x20   --termina v1,v2          os valores TERMINAIS da lista (fecham\n\
+     \x20                            e entregam o foco)\n\
      \x20   --prompt <texto>        o título do card\n\
      \x20   --ativo <valor>         a linha/segmento ATIVO (o foco inicial cai nele)\n\
      \x20   --width <px>            largura do card, 240..=960 (lista 380 · energia 320)\n\
@@ -480,6 +493,18 @@ pub enum FormatoPopover {
 /// AS OPÇÕES do `--popover` (tudo julgado ANTES de qualquer GTK — a
 /// lei E90/E108 da casa): o formato, o título, o item ativo e a
 /// largura do card.
+/// v170.6 — A PILHA DOS DOIS TIPOS DE CLIQUE (a diretriz do dono):
+/// o popover ganha o MODO ESTADO — os gestos de configuração/estado
+/// (preset de auto-suspensão, o manter, a seleção de sink/source, os
+/// modos de projeção) APLICAM NO BACKEND pelo `--aplica`, RELEEM o
+/// estado confirmado pelo `--rele` e RE-RENDERIZAM a marcação ativa
+/// DENTRO do próprio popover (a folha continua de pé para o dono
+/// ajustar tudo ali dentro); SÓ as ações terminais ("Suspender agora",
+/// "Bloquear", "Encerrar sessão", abrir app pela gaveta — a linha
+/// `acao …` do protocolo ou um valor da lista `--termina`) FECHAM e
+/// entregam o foco. Sem `--aplica` o contrato de era segue INTACTO
+/// (um clique = uma linha = um exit — o power e os chamadores velhos
+/// não mudam nada).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OptsPopover {
     pub formato: FormatoPopover,
@@ -491,6 +516,24 @@ pub struct OptsPopover {
     /// a largura do card em px (240..=960; padrão 380 na lista e 320 no
     /// cartão de energia — o cartão ÚNICO da diretriz).
     pub largura: i32,
+    /// v170.6 — o COMANDO DE APLICAÇÃO do modo estado (o molde com o
+    /// `{valor}` crú — a shell do dono despedaça em palavras; as
+    /// gramáticas da casa são palavras seguras). Gestos de ESTADO correm
+    /// este comando e a folha CONTINUA; ausente = o contrato de era
+    /// (todo clique fecha com a linha na stdout).
+    pub aplica: Option<String>,
+    /// v170.6 — o COMANDO DE RELEITURA do estado CONFIRMADO (a stdout
+    /// dele re-renderiza a marcação ativa: no cartão de energia a
+    /// gramática de sempre `tela N`/`bloqueio N`/`suspender N`/`manter
+    /// on|off`; na lista a PRIMEIRA linha é o valor ativo). O dono vê o
+    /// backend CONFIRMANDO dentro do popover — a marca otimista de era
+    /// nunca mente porque não existe.
+    pub rele: Option<String>,
+    /// v170.6 — os valores TERMINAIS da lista (a lista `--termina
+    /// v1,v2,v3`): quem clica NELES fecha e entrega o foco (o abrir app
+    /// pela gaveta, o wdisplays). Os outros valores da lista vestem o
+    /// modo estado quando o `--aplica` existe.
+    pub termina: Vec<String>,
 }
 
 impl Default for OptsPopover {
@@ -500,6 +543,9 @@ impl Default for OptsPopover {
             prompt: None,
             ativo: None,
             largura: 380,
+            aplica: None,
+            rele: None,
+            termina: Vec::new(),
         }
     }
 }
@@ -564,12 +610,87 @@ pub fn parse_popover_args(args: &[String]) -> Result<OptsPopover, String> {
                     .ok_or_else(|| format!("--width <px>: 240..=960 (recebi \"{v}\")"))?;
                 opts.largura = px;
             }
+            // v170.6 — O MODO ESTADO: o molde de aplicação EXIGE o
+            // `{valor}` (o gesto é o payload — um molde sem o placeholder
+            // aplicaria ESTADO ERRADO em silêncio; o juízo é de parse,
+            // antes de qualquer GTK, a lei E90)
+            "--aplica" => {
+                let v = valor("--aplica")?;
+                come += usize::from(colado.is_none());
+                if !v.contains("{valor}") {
+                    return Err("--aplica exige o {valor} no molde (o gesto é o payload)".into());
+                }
+                opts.aplica = Some(v);
+            }
+            "--rele" => {
+                let v = valor("--rele")?;
+                come += usize::from(colado.is_none());
+                opts.rele = Some(v);
+            }
+            "--termina" => {
+                let v = valor("--termina")?;
+                come += usize::from(colado.is_none());
+                opts.termina = v
+                    .split(',')
+                    .map(|t| t.trim().to_string())
+                    .filter(|t| !t.is_empty())
+                    .collect();
+            }
             _ => return Err(format!("opção desconhecida: {a}")),
         }
         i += come;
     }
     Ok(opts)
 }
+
+/// v170.6 — A LINHA É AÇÃO TERMINAL? (puro — a porta dos testes): a
+/// gramática do rodapé da sessão (`acao bloquear|suspender|sessao`) é a
+/// voz TERMINAL do protocolo desde a v170.4 — quem fala `acao ` FECHA e
+/// entrega o foco, nunca aplica estado.
+pub fn e_linha_acao(valor: &str) -> bool {
+    valor.starts_with("acao ")
+}
+
+/// v170.6 — O VALOR É TERMINAL NA LISTA? (puro): a ação do protocolo
+/// (`acao …`) OU o valor está na lista `--termina` (o abrir app, o
+/// wdisplays). Os outros são de ESTADO quando o `--aplica` existe.
+pub fn valor_terminal(valor: &str, termina: &[String]) -> bool {
+    e_linha_acao(valor) || termina.iter().any(|t| t == valor)
+}
+
+/// v170.6 — O MOLDE VESTE O VALOR (puro): o `{valor}` crú entra na shell
+/// do dono — as gramáticas da casa são palavras seguras (`tela 10`,
+/// `manter on`, nomes de sink, verbos de projeção) e a shell despedaça
+/// em argumentos, QUE É a gramática que os chamadores falam.
+pub fn monta_aplica(molde: &str, valor: &str) -> String {
+    molde.replace("{valor}", valor)
+}
+
+/// v170.6 — O APLICADOR DO MODO ESTADO (a mão do popover no backend):
+/// corre o comando pelo `timeout`+`sh -c` com o TETO de 15s (o censo da
+/// projeção paga até 6s por leitura do compositor; o teto cobre o ciclo
+/// inteiro sem prender a folha para sempre — a folha nunca é refém do
+/// backend). Devolve o rc e a stdout do comando (o log honesto da shell).
+pub fn corre_aplica(comando: &str) -> (bool, String) {
+    let saida = std::process::Command::new("timeout")
+        .arg(TETO_APLICA.to_string())
+        .arg("sh")
+        .arg("-c")
+        .arg(comando)
+        .stdin(std::process::Stdio::null())
+        .output();
+    match saida {
+        Ok(o) => (
+            o.status.success(),
+            String::from_utf8_lossy(&o.stdout).trim().to_string(),
+        ),
+        Err(_) => (false, String::new()),
+    }
+}
+
+/// v170.6 — O PRAZO DO APLICADOR (o teto da corre_aplica em segundos —
+/// a folha nunca é refém do backend; o valor vive aqui para a porteira).
+pub const TETO_APLICA: u32 = 15;
 
 /// O ESTADO do cartão de energia (o que o chamador escreve na stdin:
 /// `tela N`, `bloqueio N`, `suspender N`, `manter on|off` — a linha
@@ -1247,12 +1368,17 @@ fn main() {
                         prompt: opts.prompt.clone(),
                         ativo: opts.ativo.clone(),
                         largura: opts.largura,
+                        aplica: opts.aplica.clone(),
+                        rele: opts.rele.clone(),
+                        termina: opts.termina.clone(),
                     }
                 }
                 FormatoPopover::Energia => ui::PopoverSpec::Energia {
                     estado: parse_energia(&papel),
                     prompt: opts.prompt.clone(),
                     largura: opts.largura,
+                    aplica: opts.aplica.clone(),
+                    rele: opts.rele.clone(),
                 },
             };
             guarda_instancia_popover(&titulo);
@@ -1856,6 +1982,91 @@ mod tests {
         }
         // o ∞ veste o zero cru (a shell grava OFF_MIN=0 etc.)
         assert_eq!(crate::linha_energia("Tela", 0), "tela 0");
+    }
+
+    #[test]
+    fn v1706_os_dois_tipos_de_clique_julgam_antes_do_gtk() {
+        // A DIRETRIZ DO DONO (a pilha dos dois tipos de clique): as
+        // linhas `acao …` do rodapé da sessão são TERMINAIS (fecham e
+        // entregam o foco) — nunca de estado.
+        assert!(e_linha_acao("acao bloquear"));
+        assert!(e_linha_acao("acao suspender"));
+        assert!(e_linha_acao("acao sessao"));
+        assert!(!e_linha_acao("tela 10"));
+        assert!(!e_linha_acao("manter on"));
+        assert!(!e_linha_acao("estender"));
+        assert!(!e_linha_acao(""));
+        // a lista `--termina` nomeia os valores terminais dela (o abrir
+        // app pela gaveta, o wdisplays) — os outros são de estado
+        let termina = vec!["wdisplays".to_string(), "gparted".to_string()];
+        assert!(valor_terminal("wdisplays", &termina));
+        assert!(valor_terminal("gparted", &termina));
+        assert!(!valor_terminal("estender", &termina));
+        assert!(!valor_terminal("espelhar", &termina));
+        // a linha `acao …` é terminal MESMO sem lista nenhuma
+        assert!(valor_terminal("acao bloquear", &[]));
+        // o molde veste o valor CRU (a shell despedaça em palavras — a
+        // gramática que os chamadores falam: craft-idle tela 10)
+        assert_eq!(
+            monta_aplica("craft-idle {valor}", "tela 10"),
+            "craft-idle tela 10"
+        );
+        assert_eq!(
+            monta_aplica("elite-select aplica-sink {valor}", "bluez_output.HB200.5C"),
+            "elite-select aplica-sink bluez_output.HB200.5C"
+        );
+        assert_eq!(
+            monta_aplica("craft-display-switch modo {valor}", "estender"),
+            "craft-display-switch modo estender"
+        );
+    }
+
+    #[test]
+    fn v1706_o_parser_do_modo_estado_julga_o_molde_e_os_terminais() {
+        let argv = |v: &[&str]| -> Vec<String> { v.iter().map(|s| (*s).to_string()).collect() };
+        // o modo estado completo: aplica (com o {valor}), rele e termina
+        let opts = parse_popover_args(&argv(&[
+            "lista",
+            "--aplica",
+            "craft-display-switch modo {valor}",
+            "--rele",
+            "craft-display-switch modo",
+            "--termina=wdisplays",
+        ]))
+        .unwrap();
+        assert_eq!(
+            opts.aplica.as_deref(),
+            Some("craft-display-switch modo {valor}")
+        );
+        assert_eq!(opts.rele.as_deref(), Some("craft-display-switch modo"));
+        assert_eq!(opts.termina, vec!["wdisplays".to_string()]);
+        // a lista `--termina` com espaços e vazios entre vírgulas poda
+        let opts = parse_popover_args(&argv(&[
+            "lista",
+            "--termina",
+            " a , ,b , ",
+        ]))
+        .unwrap();
+        assert_eq!(opts.termina, vec!["a".to_string(), "b".to_string()]);
+        // o molde SEM o {valor} é recusado ANTES de qualquer GTK (a lei
+        // E90: um molde sem payload aplicaria ESTADO ERRADO em silêncio)
+        assert_eq!(
+            parse_popover_args(&argv(&["lista", "--aplica", "pactl set-default-sink"])),
+            Err("--aplica exige o {valor} no molde (o gesto é o payload)".into())
+        );
+        // o chamador LEGADO (sem as flags novas) nasce limpo — o
+        // contrato de era intacto
+        let velho = parse_popover_args(&argv(&["energia"])).unwrap();
+        assert!(velho.aplica.is_none() && velho.rele.is_none() && velho.termina.is_empty());
+        // flag sem valor é Err com o nome (a gramática de sempre)
+        assert_eq!(
+            parse_popover_args(&argv(&["lista", "--rele"])),
+            Err("--rele exige um valor".into())
+        );
+        assert_eq!(
+            parse_popover_args(&argv(&["lista", "--termina"])),
+            Err("--termina exige um valor".into())
+        );
     }
 
     #[test]

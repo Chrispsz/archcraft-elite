@@ -16,6 +16,39 @@ do rig é a verdade).
 
 ## AGUARDANDO_BANCADA
 
+### v170.6 — A DOSE DA PILHA DO DONO (o roteiro único pós-upgrade: 6 testes)
+
+**Commit:** a dose única da v170.6 (o modo estado dos popovers com o
+`--aplica`/`--rele`/`--termina` + os verbos do molde no CLI (`manter on|off`,
+`suspender N`, `estado`, `aplica-sink`, `modo`) + a pilha de overlays no FIO +
+o botão de Projeção da barra com visibilidade dinâmica pelo `BusMsg::Outputs`
++ a cerca polkit do gamemode com o NO explícito (cpu/procsys REAIS — a 170.5
+deixou o cpu-helper vivo) + o retaggeio do gesto nativo no `aprende` + a
+reconciliação do `desk=None` + o backoff do resume + o retry do SEGUIDOR F35
++ a impressão do chão do recover (o duplo DP-2 do pós-unlock morre) + o
+craft-dump com a perícia do SIGSEGV e a telemetria do BT + o carimbo
+170.5→170.6).
+
+**Juiz:** as mãos do dono no rig + o `craft-dump` NOVO da dose (as seções de
+crashes e de BT falam na bancada) + `busctl` para os nomes do fio. O roteiro
+abaixo é ÚNICO e cobre TUDO que mudou (a 170.5 segue na fila dela, abaixo).
+
+| # | Teste único | O que o rig precisa mostrar (critério objetivo) |
+|---|-------------|--------------------------------------------------|
+| 1 | **O cartão de energia não fecha no estado** | abrir o cartão (W-p do cardápio/XF86PowerOff → o cardápio; ou `craft-idle menu`): clicar `Bloqueio 15` → `grep LOCK_MIN ~/.config/elite/idle.conf` veste 15 NA HORA, a **marca ativa anda para o 15 DENTRO do cartão** e **a folha PERMANECE de pé**; clicar `Manter acordado` → `idle.conf` veste `MANTER=1` + `PREV_*` + degraus 0/0/0 e o interruptor re-renderiza; clicar `Bloquear` → a folha FECHA e o foco volta à janela de antes (nunca à barra); `Esc` fecha limpo sem alterar nada |
+| 2 | **A troca de sink não fecha + a cerceta anda** | folha do áudio (botão da barra/esquerdo ou `elite-select audio-out`): clicar no sink não-padrão → `pactl get-default-sink` veste o NOVO, os streams migram (`pactl list sink-inputs`) e a **folha continua de pé com a cerceta no sink CONFIRMADO**; matar o fone no meio e clicar nele → a cerceta VOLTA ao padrão real (a mentira nunca veste); Alt+Tab com a folha aberta → a folha desce e o teclado cai na janela alvo |
+| 3 | **O botão de Projeção veste a visibilidade dinâmica** | desktop com SÓ o DP-2: o botão NÃO está na barra (`W-p` e o menu.xml seguem abrindo a folha); conectar/ligar a segunda tela → o botão **APARECE sozinho** (zero polling: o quadro `Outputs` do fio veste); clicar nele → a folha abre; `Estender telas` aplica, a cerceta veste `estender` e a folha continua; `Configurar Telas (wdisplays)` FECHA e abre o app |
+| 4 | **A cerca do gamemode sem senha e sem briga** | `gamemoderun /bin/true` (ou abrir um jogo): NENHUMA janela de senha do polkit; `journalctl -b | grep pkexec` NÃO mostra `Executing command ... /usr/lib/gamemode/cpugovctl` nem `procsysctl` após a dose; `cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference` segue no par do elite-power (zero EPP preso em performance); a bancada fecha o byte-exato da `.policy`: `pacman -Qo /usr/share/polkit-1/actions/ | grep -i gamemode` + ler os `action id` dela (o NO pelos quatro nomes cobre o que existir) |
+| 5 | **A dock mapeia o gesto nativo e o arranque** | mover uma janela por A-Space → menu da janela → "Send to desktop" (o gesto FORA do cinto) → trocar para essa mesa e focar: a bolinha da dock NÃO mente (o retaggeio do `aprende` veste); reiniciar o daemon no boot com janelas já abertas na mesa corrente: TODAS nascem com mesa certa (a reconciliação do primeiro done); clique numa janela de outra mesa na dock: troca para a mesa dela e foca sem duplicar |
+| 6 | **O wake limpo e o papel da dose** | dormir/despertar (ou destravar o hyprlock ~2min depois do wake): `tail ~/.cache/elite/display.log` mostra **UM ciclo recover** do wake e NO pós-unlock OU `o ciclo correu há Ns e o chão é o MESMO` (o dedupe) OU um ciclo só com chão mudado — **zero duplo off→on idêntico**; `tail ~/.cache/elite/audio.log` mostra a linha de resume NOMEADA (default intacto / TROCA / zero-sinks após 6s); rodar o `craft-dump` novo: a seção de crashes lista `coredumpctl --since` + o `info` curto (Signal/Executable/3 frames) dos últimos SE houver, e a seção de BT lista os pareados + o journal do bluetoothd (a desconexão do Pro Controller fala aqui — o próximo dump fecha o réu) |
+
+**Nota honesta da bancada (as duas portas que o sandbox não pode julgar):**
+(a) a `.policy` real do gamemode 1.8.2 — o teste 4 fecha o byte-exato;
+(b) `udevadm test $(udevadm info -q path -n /dev/input/js0)` re-prova o RUN
+do uaccess com o `$$` da 170.5 (a forma está de pé por gramática — o journal
+do erro 170.4 provou o parser estrito; o `craft-dump` imprime a seção
+`RUN DOLAR` limpa).
+
 ### v170.5 — a estabilização do dump pós-170.4 (os 5 P0 do dump + os 3 de uso real + os drifts)
 
 **Commit:** a dose única da v170.5 (UnInhibit da spec + $$h no RUN do

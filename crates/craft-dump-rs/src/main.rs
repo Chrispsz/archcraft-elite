@@ -197,12 +197,19 @@ fn main() {
         say(&format!("  {rotulo} = {valor}"));
 
     }
-    // ── F29 (1.0-149) · O TETO DE ARQUIVOS ABERTOS + OS COREDUMPS ────────
+    // ── F29 (1.0-149) · O TETO DE ARQUIVOS ABERTOS + OS CRASHES ────────
     // a evidência do dump de 3h50: ulimit -Sn=2048 segfaultou
     // Discord/steamwebhelper/Firefox em sessão longa — o papel do dump
     // PROVA o limite vivo da sessão (o drop-in 50-elite-nofile veste
-    // 65536:2097152 no próximo login) e conta os coredumps do boot
-    // (a telemetria do crash — quem caiu e quando, com nome)
+    // 65536:2097152 no próximo login) e nomeia os crashes com o
+    // coredumpctl.
+    // v170.6 — A PERÍCIA DO SIGSEGV VESTE O PAPEL (o Firefox/Hydra do
+    // dump 170.4 seguiam sem diagnóstico: a seção enxuta nova roda
+    // `coredumpctl list --since <7 dias>` (o fallback honesto para a
+    // lista inteira quando a flag não veste) + `coredumpctl info` CURTO
+    // dos últimos crashes (o Signal, o Executable e os 3 frames do topo
+    // da pilha — o software vs hardware/RAM se decide com papel) — SEM
+    // estourar o tamanho do dump.
     {
         let limites = std::fs::read_to_string("/proc/self/limits").unwrap_or_default();
         let nofile = limites
@@ -213,22 +220,48 @@ fn main() {
         say(&format!(
             "  ulimit nofile da sessão: {nofile} (a casa: 65536 · o drop-in 50-elite-nofile veste no próximo login — F29)"
         ));
-        // (o coredumpctl de casa NÃO fala as flags do journalctl — o dump de
-        // 3h50 provou o '-b' rejeitado; a lista inteira sem pager é a via
-        // portátil: contam-se as entradas, a última é a telemetria)
-        let cd = colhe(&["coredumpctl", "list", "--no-pager"]);
-        match cd {
-            Some(txt) if !txt.trim().is_empty() => {
-                let linhas: Vec<&str> = txt.lines().filter(|l| !l.trim().is_empty()).collect();
-                say(&format!(
-                    "  coredumps (coredumpctl): {} entrada(s) — o último:",
-                    linhas.len().saturating_sub(1)
-                ));
-                if let Some(ultima) = linhas.last() {
-                    say(&format!("    · {}", ultima.trim()));
+        // (o coredumpctl de casa NÃO fala todas as flags do journalctl —
+        // o dump de 3h50 provou o '-b' rejeitado; o --since v170.6 é
+        // tentado e a queda é a lista inteira com a nota honesta)
+        let desde = craft_dump_rs::dias_atras_data(7);
+        let janela = colhe(&["coredumpctl", "list", "--since", &desde, "--no-pager"])
+            .filter(|txt| txt.lines().any(|l| l.contains("present") || l.contains("missing")));
+        let (lista_txt, nota_janela) = match janela {
+            Some(txt) => (txt, format!("janela de 7 dias (--since {desde})")),
+            None => (
+                colhe(&["coredumpctl", "list", "--no-pager"]).unwrap_or_default(),
+                "lista inteira (o --since não veste no coredumpctl desta máquina — nomeado, não inventado)".to_string(),
+            ),
+        };
+        let linhas: Vec<&str> = lista_txt
+            .lines()
+            .filter(|l| {
+                let t = l.trim();
+                !t.is_empty() && !t.starts_with("TIME") && !t.starts_with("Time")
+            })
+            .collect();
+        if linhas.is_empty() {
+            say("  coredumps: nenhum na janela (ou o coredumpctl calado — nomeado, não inventado)");
+        } else {
+            say(&format!(
+                "  coredumps ({}): {} crash(es) — os últimos:",
+                nota_janela,
+                linhas.len()
+            ));
+            for l in linhas.iter().rev().take(6).rev() {
+                say(&format!("    · {}", l.trim()));
+            }
+            // v170.6 — o resumo CURTO dos últimos 3 crashes (o Signal, o
+            // Executable e os 3 frames do topo — o módulo réu da pilha)
+            let pids = craft_dump_rs::pids_da_lista(&lista_txt);
+            for pid in pids.iter().rev().take(3).rev() {
+                if let Some(info) = colhe(&["coredumpctl", "info", &pid.to_string(), "--no-pager"]) {
+                    say(&format!("    ── coredumpctl info {pid} (o resumo da casa):"));
+                    for l in craft_dump_rs::crash_resumo(&info) {
+                        say(&format!("      · {l}"));
+                    }
                 }
             }
-            _ => say("  coredumps: nenhum (ou o coredumpctl calado — nomeado, não inventado)"),
         }
     }
     if let Ok(zram) = std::fs::read_to_string("/sys/block/zram0/disksize") {
@@ -1762,6 +1795,44 @@ fn modo_full() {
     if let Some(b) = colhe(&["bluetoothctl", "show"]) {
         for l in b.lines() {
             say(l);
+        }
+    }
+    // v170.6 — A TELEMETRIA DO GAMEPAD (a desconexão do Pro Controller
+    // que não reconecta sem parear: os PAREADOS com o estado de cada um
+    // — Paired/Trusted/Connected — e o journal do bluetoothd DA SESSÃO,
+    // onde a queda e a recusa de reconexão falam; teto de linhas, o
+    // papel da dose não estoura)
+    say("");
+    if let Some(p) = colhe(&["bluetoothctl", "devices", "Paired"]) {
+        say("── bluetooth: os pareados (a cerca do gamepad veste aqui) ──");
+        for l in p.lines().take(12) {
+            say(&format!("  {l}"));
+            // o info CURTO de cada pareado (Paired/Trusted/Connected)
+            if let Some(mac) = l.split_whitespace().nth(1) {
+                if let Some(info) = colhe(&["bluetoothctl", "info", mac]) {
+                    for il in info
+                        .lines()
+                        .filter(|x| {
+                            let t = x.trim();
+                            t.starts_with("Name:")
+                                || t.starts_with("Paired:")
+                                || t.starts_with("Trusted:")
+                                || t.starts_with("Connected:")
+                        })
+                        .take(4)
+                    {
+                        say(&format!("      {il}"));
+                    }
+                }
+            }
+        }
+    }
+    if let Some(j) = colhe(&["journalctl", "-b", "-u", "bluetooth", "--no-pager"]) {
+        say("── bluetooth: o journal da sessão (a queda e a reconexão falam) ──");
+        let linhas: Vec<&str> = j.lines().filter(|l| !l.trim().is_empty()).collect();
+        let inicio = linhas.len().saturating_sub(30);
+        for l in &linhas[inicio..] {
+            say(&format!("  {l}"));
         }
     }
     say("");

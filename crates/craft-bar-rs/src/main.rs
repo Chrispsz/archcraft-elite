@@ -186,6 +186,7 @@ fn main() {
              \x20  · scroll = ajuste fino (volume).\n\
              \n\
              \x20  · Aplicativos (esq): a gaveta de aplicativos (craft-apps — o clique de\n\x20    novo fecha; W-a alterna do teclado)\n\
+             \x20  · Projeção (esq): a folha do craft-display-switch — o botão SÓ\n\x20    VIVE com 2+ saídas no ar (o censo do fio; o desktop de UM monitor\n\x20    não paga o assento — o W-p e o menu.xml são as portas de sempre)\n\
              \x20  · relógio (LOCAL): o clique abre o CALENDÁRIO — o texto NUNCA\n\
              \x20    muda ao clicar (a central de notificações morreu sem substituto)\n\
              \x20  · ÁUDIO (esq): o pwvucontrol · scroll: volume · (dir): mudo\n\

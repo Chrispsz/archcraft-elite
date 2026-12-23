@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════
 // Archcraft ELITE · 50-elite-gamemode.rules — O GAMEMODE SEM OS KNOBS DE ERA
-// (F16.1 — a frente do runtime de jogo · v170.5)
+// (F16.1 — a frente do runtime de jogo · v170.6)
 // ═══════════════════════════════════════════════════════════════════════
 // A EVIDÊNCIA DO DUMP-TOTAL-135 (journal, 19:28:37 e 19:32:57): o
 // gamemode pediu as suas otimizações e o pkexec RECUSOU —
@@ -23,19 +23,61 @@
 // fabrica dele (performance) brigou com o elite-power e o EPP ficou
 // PRESO em performance com governor powersave (o amd-pstate-epp veste o
 // EPP junto do governor a cada troca). NESTA CASA o governor, o EPP, o
-// DPM da GPU e o split_lock têm DONO ÚNICO: o elite-power. Os helpers
-// governor-helper (cpugovctl) e procsys-helper (procsysctl) SAEM da
-// lista: sem a liberação, o pkexec recusa, o sysfs não é tocado e o
-// journal fica com a recusa nomeada (o gamemode segue DE PÉ no que é
-// dele: reaper, renice, screensaver pelo bus do daemon). O gpu-helper
-// segue liberado MAS morto de vez pela config (apply_gpu_optimisations
-// =ignore no gamemode.ini — sem chave, o gamemoded nunca o chama).
+// DPM da GPU e o split_lock têm DONO ÚNICO: o elite-power. O gamemode
+// segue DE PÉ no que é dele: reaper, renice, screensaver pelo bus do
+// daemon.
+//
+// v170.6 — A CERCA VESTE O NO EXPLÍCITO (a perícia da auditoria: a
+// v170.5 removeu `governor-helper` e `procsys-helper` da lista do wheel
+// MAS DEIXOU `cpu-helper` AUTORIZADO — e o dump 1.0-170.4 fotografia os
+// DOIS helpers executando de verdade sob a regra de 5 ids: o
+// cpugovctl E o procsysctl passaram pelo pkexec SEM negativa nenhuma,
+// o que prova que os ids REAIS da .policy do gamemode 1.8.2 estão
+// entre os cinco nomes que a F16.1 liberou — a cerca da 170.5 arrancou
+// os nomes INERTES e deixou a porta de verdade (cpu-helper) ABERTA:
+// o governor de fábrica do gamemoded continuaria brigando com o
+// elite-power SEM senha nenhuma). A lei nova veste POR RETORNO
+// EXPLÍCITO (polkit.Result.NO): a omissão silenciosa cai na .policy de
+// fábrica do pacote (auth_admin — a janela de senha em todo
+// gamemoderun) e o NO devolve a recusa NOMEADA SEM prompt e SEM
+// janela: o sysfs fica de UM dono só (o elite-power) e o journal fica
+// com a negativa de lei. Os ids cobertos são os QUATRO nomes conhecidos
+// da família (os dois REAIS dos helpers + os dois inventados de era —
+// vedar um id que a .policy não fala é INERTE, nunca especulação):
+//   · cpu-helper    (cpugovctl)   → NO
+//   · procsys-helper (procsysctl) → NO
+//   · governor-helper / profile-helper (os nomes de era) → NO
+// O gpu-helper segue LIBERADO para o wheel (a F16.1 intacta) e MORTO
+// pela config (apply_gpu_optimisations ausente no gamemode.ini — sem
+// chave, o gamemoded nunca o chama; o dump prova: zero gpuclockctl no
+// dia inteiro).
+//
+// NOTA HONESTA DE BANCADA (a .policy real não existe no sandbox): o
+// mapeamento cpu-helper=cpugovctl / procsys-helper=procsysctl vem do
+// comportamento FOTOGRAFADO (os dois helpers executando sob a regra de
+// 5 ids) + o nome natural dos binários. A bancada fecha o byte-exato
+// com `pacman -Qo /usr/share/polkit-1/actions/` + a leitura da .policy
+// do gamemode 1.8.2 (o protocolo vive no VERIFY-QUEUE da dose) — o NO
+// pelos quatro nomes cobre os dois cenários SEM chute.
 // ═══════════════════════════════════════════════════════════════════════
 polkit.addRule(function(action, subject) {
-    var gamemode = [
-        "com.feralinteractive.GameMode.gpu-helper",
+    // A CERCA DO DONO ÚNICO: os helpers de governor/procsys JAMAIS
+    // autorizam (o NO explícito — nunca omissão silenciosa, nunca
+    // prompt de senha; o sysfs tem UM dono: o elite-power).
+    var vedado = [
         "com.feralinteractive.GameMode.cpu-helper",
+        "com.feralinteractive.GameMode.procsys-helper",
+        "com.feralinteractive.GameMode.governor-helper",
         "com.feralinteractive.GameMode.profile-helper"
+    ];
+    if (vedado.indexOf(action.id) >= 0) {
+        return polkit.Result.NO;
+    }
+    // O GPU-HELPER LIBERADO (a F16.1) e morto pela config (o invariante
+    // v170.2: gpu_device/amd_performance_level proibidos, o
+    // apply_gpu_optimisations AUSENTE — o gamemoded nunca o chama).
+    var gamemode = [
+        "com.feralinteractive.GameMode.gpu-helper"
     ];
     if (gamemode.indexOf(action.id) >= 0
         && subject.isInGroup("wheel")

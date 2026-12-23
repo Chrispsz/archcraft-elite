@@ -572,6 +572,41 @@ struct Estado {
     // logind — o despertar do main.rs religa e reaplica tudo
 }
 
+/// v170.6 — O CENSO DAS SAÍDAS NO FIO (o botão de Projeção da barra
+/// com visibilidade dinâmica — a diretriz: ele aparece SO com 2+ saídas
+/// no ar): o conjunto dos globals `wl_output` VIVOS que ESTE cliente
+/// viu no registry (o compositor cria/destrói o global com o
+/// enable/disable da saída). A publicação é POR EVENTO e SÓ na mudança
+/// (o fio não fala o mesmo quadro duas vezes — a lei da casa).
+static OUTPUTS_VIVOS: std::sync::Mutex<std::collections::HashSet<u32>> =
+    std::sync::Mutex::new(std::collections::HashSet::new());
+
+/// v170.6 — O JUÍZO PURO DA MUDANÇA (a porta dos testes): entra o total
+/// JÁ PUBLICADO e o total ATUAL — Some(n) quando mudou, None quando o
+/// quadro é o mesmo (idempotência do fio: o fio não fala o mesmo
+/// quadro duas vezes).
+pub fn mudanca_de_outputs(publicado: u32, atual: usize) -> Option<u32> {
+    let n = atual as u32;
+    (publicado != n).then_some(n)
+}
+
+/// v170.6 — O TOTAL JÁ PUBLICADO no fio (0 = nunca — o arranque com
+/// saídas publica no primeiro Global do registry).
+static OUTPUTS_PUBLICADO: AtomicU32 = AtomicU32::new(0);
+
+/// v170.6 — A PUBLICAÇÃO DO CENSO (chamada nos dois braços do registry:
+/// Global com a interface wl_output e GlobalRemove) — só na mudança.
+fn publica_outputs() {
+    let n = OUTPUTS_VIVOS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .len();
+    if let Some(v) = mudanca_de_outputs(OUTPUTS_PUBLICADO.load(Ordering::Relaxed), n) {
+        OUTPUTS_PUBLICADO.store(v, Ordering::Relaxed);
+        crate::nucleo::pub_bus(&BusMsg::Outputs { vivos: v });
+    }
+}
+
 impl Estado {
     fn publica(&mut self) {
         crate::nucleo::pub_bus(&BusMsg::Windows { windows: windows_mru() });
@@ -580,6 +615,10 @@ impl Estado {
             count: workspace::total(),
             label: workspace::nome(workspace::atual()),
         }));
+        // (o censo das saídas v170.6 NÃO mora aqui: ele publica no
+        // registry — Global/GlobalRemove de wl_output — e o arranque
+        // fala no primeiro Global; o fio não repete o mesmo quadro a
+        // cada janela)
     }
 
     // E194 T3 — o APRENDE_MESA MORREU COM O GATE DO PULO (o buraco de
@@ -695,7 +734,17 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Estado {
                 // E190 T4 — O WL_OUTPUT NO FIO (a persistência dos 200 Hz
                 // por evento: cada Mode/Scale do protocolo acorda o
                 // debounce de 400ms — o polling de shell morreu)
+                // v170.6 — O CENSO DAS SAÍDAS (o nome do global entra no
+                // conjunto e a mudança publica no fio — o botão de
+                // projeção da barra veste SO com 2+ saídas no ar)
                 "wl_output" => {
+                    {
+                        let mut vivos = OUTPUTS_VIVOS
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner());
+                        vivos.insert(name);
+                    }
+                    publica_outputs();
                     registry.bind::<wl_output::WlOutput, _, _>(
                         name,
                         version.min(3),
@@ -705,6 +754,16 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Estado {
                 }
                 _ => {}
             }
+        } else if let wl_registry::Event::GlobalRemove { name } = event {
+            // v170.6 — O CENSO DAS SAÍDAS (o global que morre sai do
+            // conjunto — o disable/hotplug-out veste o fio na hora)
+            {
+                let mut vivos = OUTPUTS_VIVOS
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                vivos.remove(&name);
+            }
+            publica_outputs();
         }
     }
 }
@@ -1303,8 +1362,13 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
             // F11 — o done da JANELA é o marco de fala do protocolo: a
             // partir daqui um conjunto de entradas vazio é "fora do
             // viewport" (a janela em outra mesa) — nunca antes
+            // v170.6 — A RECONCILIAÇÃO DO desk=None: a janela enumerada
+            // no arranque (sem tag) que o protocolo diz VISÍVEL mora na
+            // mesa corrente a partir do PRIMEIRO done dela (o foco/visi-
+            // bilidade seguinte reconcilia o resto — ver workspace.rs)
             E::Done => {
                 workspace::falou(*id);
+                workspace::reconcilia(*id);
                 estado.publica();
             }
             // a janela FECHOU: sai do snapshot NO MESMO evento (a dock
@@ -1521,6 +1585,8 @@ impl Dispatch<wayland_client::protocol::wl_seat::WlSeat, ()> for Estado {
 #[cfg(test)]
 mod tests {
     use super::anel_no_nascimento;
+    use super::mudanca_de_outputs;
+    use crate::workspace::reconcilia_de;
 
     /// v170.5 — A JANELA ENUMERADA APARECE SEM FOCAR (a cura do dock que
     /// não mapeava programas abertos — o relato do dump 1.0-170.4): o
@@ -1541,5 +1607,41 @@ mod tests {
         anel.retain(|x| *x != 21);
         anel.insert(0, 21);
         assert_eq!(anel, vec![21, 7, 9, 3], "o foco sobe para o topo SEM tocar o anel novo");
+    }
+
+    /// v170.6 — O CENSO DAS SAÍDAS SÓ FALA NA MUDANÇA (o fio não repete
+    /// o mesmo quadro — o botão de projeção da barra veste a visibilidade
+    /// por EVENTO).
+    #[test]
+    fn v1706_o_censo_das_saidas_so_fala_na_mudanca() {
+        assert_eq!(mudanca_de_outputs(0, 1), Some(1), "o primeiro global publica");
+        assert_eq!(mudanca_de_outputs(1, 1), None, "o mesmo quadro é silêncio");
+        assert_eq!(mudanca_de_outputs(1, 2), Some(2), "a segunda tela pluga — o fio fala");
+        assert_eq!(mudanca_de_outputs(2, 1), Some(1), "a segunda tela desce — o fio fala");
+        assert_eq!(mudanca_de_outputs(3, 0), Some(0), "a sessão sem saída fala o zero");
+    }
+
+    /// v170.6 — A RECONCILIAÇÃO DO desk=None DE ARRANQUE (a lacuna da
+    /// auditoria v170.5): sem tag + visível agora = a tag nasce; a
+    /// taggeada e a fora do viewport NUNCA são tocadas (a casa não
+    /// inventa mesa de janela escondida).
+    #[test]
+    fn v1706_a_reconciliacao_da_arrancada_nao_inventa_mesa() {
+        assert!(
+            reconcilia_de(None, Some(true)),
+            "sem tag + visível: mora na mesa corrente"
+        );
+        assert!(
+            !reconcilia_de(Some(3), Some(true)),
+            "janela JÁ taggeada: nenhuma heurística reescreve (a lei v165)"
+        );
+        assert!(
+            !reconcilia_de(None, Some(false)),
+            "fora do viewport: a casa não inventa mesa (o foco/visibilidade seguinte reconcilia)"
+        );
+        assert!(
+            !reconcilia_de(None, None),
+            "o protocolo ainda não falou: nada a reconciliar"
+        );
     }
 }

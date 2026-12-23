@@ -5867,8 +5867,9 @@ sync_skel() {
     # arquivo presente = domínio do dono, NUNCA tocado.
     # F33 (1.0-153) — O LAUNCHER DE ERA SAIU DA LISTA (o launcher morreu com a
     # frente 33) e o xdg-desktop-portal-wlr ENTRA: o config do seletor
-    # NATIVO do portal viaja de /etc/skel ao $HOME AUSENTE (é o que
-    # faz o chooser_type=default apontar pro craft-portal-chooser —
+    # NATIVO do portal viaja de /etc/skel ao $HOME AUSENTE (é o que faz o
+    # chooser_type=dmenu apontar pro craft-portal-chooser — v170.5: o
+    # default de era era a corrente queimada que ignorava o chooser_cmd;
     # sem ele o portal cai no seletor CRU de fábrica).
     _sh="$1"
     _suid="$2"

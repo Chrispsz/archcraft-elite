@@ -352,9 +352,19 @@ pub fn aprende(janela: u32) {
             // a corrente para trás pela tag VELHA de uma janela focada,
             // lutando contra o state.active do compositor). Com o
             // protocolo no ar a corrente é DELE: o aprendizado segue
-            // TAGGEANDO (o cinto do -occupied), mas NUNCA mais arrasta
-            // a mesa corrente — sem protocolo o cinto de era segue vivo.
+            // TAGGEANDO (o cinto do -occupied) mas NUNCA arrasta a
+            // mesa corrente; sem protocolo o cinto de era segue vivo.
+            // v170.6 — O RETAGGEAR VOLTA A VESTIR (a perícia da
+            // auditoria v170.5: o comentário prometia TAGGEAR e o
+            // código fazia RETURN SECO — a janela movida por gesto
+            // NATIVO do labwc (o client-menu SendToDesktop, sem cinto)
+            // carregava a tag VELHA PARA SEMPRE: a dock mentia na
+            // bolinha e o clique cruzava para a mesa ERRADA. O foco é
+            // a prova da mesa: quem o compositor focou MORNA na mesa
+            // corrente — a tag veste aqui (idempotente quando a tag
+            // já é a corrente).
             if protocolo_vivo() {
+                mesa.por_janela.insert(janela, mesa.atual);
                 return;
             }
             mesa.atual = m;
@@ -366,6 +376,39 @@ pub fn aprende(janela: u32) {
     } else {
         // primeira vez vista: mora na mesa corrente (a tag nasce)
         mesa.por_janela.insert(janela, mesa.atual);
+    }
+}
+
+/// v170.6 — A RECONCILIAÇÃO DO `desk=None` DE ARRANQUE (a lacuna
+/// nomeada na auditoria v170.5): a janela enumerada nos primeiros
+/// segundos (antes do `nasce` do E::Toplevel) fica SEM tag — o
+/// consumidor presume visível e a bolinha mente para a janela de outra
+/// mesa até o primeiro foco. A cura HONESTA: quem o protocolo diz
+/// VISÍVEL (presença Some(true) — a janela está no viewport) e a casa
+/// NUNCA taggeou, MORNA na mesa corrente (a física do labwc: quem está
+/// no viewport ESTÁ na mesa ativa). A janela fora do viewport (outra
+/// mesa/minimizada) segue SEM tag — o compositor não fala mesa de
+/// janela escondida, a casa não inventa (o foco/visibilidade seguinte
+/// reconcilia). Puro — a porta dos testes.
+pub fn reconcilia_de(tag: Option<u32>, presenca: Option<bool>) -> bool {
+    tag.is_none() && presenca == Some(true)
+}
+
+/// v170.6 — O GANCHO DA RECONCILIAÇÃO (chamado do E::Done da janela —
+/// o marco de consistência do protocolo): tag ausente + visível agora
+/// = a tag nasce na mesa corrente (o desk=None de arranque morre no
+/// primeiro done de cada janela visível).
+pub fn reconcilia(janela: u32) {
+    let precisa = {
+        let guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(mesa) = guard.as_ref() else { return };
+        reconcilia_de(
+            mesa.por_janela.get(&janela).copied(),
+            presenca_de(mesa.entradas.get(&janela), mesa.falou.contains(&janela)),
+        )
+    };
+    if precisa {
+        nasce(janela);
     }
 }
 

@@ -353,8 +353,112 @@ else
     fi
 fi
 file_has "switch v170.5: o Enabled tolera o recuo (a âncora de era morta não volta)" "$SWITCH" '/^[ \t]*Enabled:/'
-file_hasnt "switch v170.5: a âncora cega `^Enabled:` morreu (o censo de era não volta)" "$SWITCH" '/^Enabled:/'
+file_hasnt "switch v170.5: a âncora cega '/^Enabled:/' morreu (o censo de era não volta)" "$SWITCH" '/^Enabled:/'
 file_has "switch v170.5: o log honesto do censo vazio (o compositor só é réu com o parser são)" "$SWITCH" 'o censo do wlr-randr não falou saída Enabled: yes'
+
+# ══════════════════════════════════════════════════════════════════════════
+# v170.6 — A IMPRESSÃO DO CHÃO DO RECOVER (a evidência do dump
+# 1.0-170.4: o DUPLO "recover: DP-2" — 19:29:37 o ciclo do wake ESCURO
+# cura o link e 19:31:25 o pós-unlock do craft-lock repete o MESMO
+# off→on com o chão IGUAL, 108s depois, sem segundo S3 — o guard de 10s
+# era janela de TEMPO, não juízo de ESTADO). A rede nova é a MEMÓRIA:
+# o ciclo que correu deixa a IMPRESSÃO do chão (impressao_do_chao
+# extraída DO SCRIPT DE PRODUÇÃO) e o gatilho seguinte compara — igual
+# dentro da janela = o off→on não repete; diferente = o ciclo cura. O
+# juízo de saúde PURA é PROIBIDO no recover (o estado do compositor
+# não prova o link físico — a lição do dump v159: o output
+# "DPMS-ligado SEM SINAL" — o ciclo do wake NUNCA é pulado).
+# ══════════════════════════════════════════════════════════════════════════
+awk '/^impressao_do_chao\(\) \{/{f=1} f{print} f&&/^\}/{f=0}' "$DISP" > "$E/impressao.fn"
+if [ -s "$E/impressao.fn" ]; then
+    # o wlr-randr REAL do dump (as duas saídas, Enabled com recuo, o
+    # current marcado — o MESMO papel da fase do censo v170.5)
+    cat > "$E/bruto-real.txt" <<'EOF2'
+DP-2 "AOC 24G2" (connected)
+  Enabled: yes
+    1920x1080 px, 144.003006 Hz (current)  preferred
+    1920x1080 px, 60.000000 Hz
+HDMI-A-1 "TV da sala" (connected)
+  Enabled: no
+    1920x1080 px, 60.000000 Hz  preferred
+EOF2
+    bash -c '
+        set -u
+        source '"$E"'/impressao.fn
+        BRUTO="$(cat '"$E"'/bruto-real.txt)"
+        IMPRESSAO="$(impressao_do_chao "$BRUTO")"
+        printf "%s\n" "$IMPRESSAO"
+        # a SEGUNDA leitura do MESMO chão: a impressão bate BYTE A BYTE
+        # (o dedupe pula o off→on repetido — o blink do pós-unlock morre)
+        printf "bate=%s\n" "$([ "$IMPRESSAO" = "$(impressao_do_chao "$BRUTO")" ] && printf sim || printf nao)"
+        # o chão MUDOU (a TV plugou): a impressão DIVERGE — o ciclo cura
+        # (aspas duplas dentro do bloco citado — a simples de dentro
+        # terminaria a string do bash -c e a linha morria muda)
+        MUDOU_BRUTO="$(printf "%s\n" "$BRUTO" | sed "s/Enabled: no/Enabled: yes/")"
+        printf "mudou=%s\n" "$([ "$IMPRESSAO" = "$(impressao_do_chao "$MUDOU_BRUTO")" ] && printf igual || printf diverge)"
+    ' > "$E/out/impressao.txt" 2>"$E/out/impressao.err"
+    if grep -q '^DP-2@yes@1920x1080@144.003006$' "$E/out/impressao.txt" && grep -q '^HDMI-A-1@no@$' "$E/out/impressao.txt"; then
+        t_ok "impressão v170.6: o chão real do dump assina nomes@enabled@modo ordenados (DP-2@yes@144.003006 + HDMI-A-1@no@ — a TV desligada entra na assinatura)"
+    else
+        t_fail "impressão v170.6: a assinatura do chão" "$(tr '\n' '|' < "$E/out/impressao.txt") · err: $(tr '\n' '|' < "$E/out/impressao.err")"
+    fi
+    if grep -q '^bate=sim$' "$E/out/impressao.txt"; then
+        t_ok "impressão v170.6: o MESMO chão assina IGUAL byte a byte (o gatilho seguinte compara e NÃO repete o off→on — o duplo recover DP-2 morre)"
+    else
+        t_fail "impressão v170.6: a segunda leitura" "$(tr '\n' '|' < "$E/out/impressao.txt")"
+    fi
+    if grep -q '^mudou=diverge$' "$E/out/impressao.txt"; then
+        t_ok "impressão v170.6: o chão que MUDOU (a TV ligada) DIVERGE da assinatura — o ciclo de sempre cura (a rede não vira cega)"
+    else
+        t_fail "impressão v170.6: a divergência do chão novo" "$(tr '\n' '|' < "$E/out/impressao.txt")"
+    fi
+    file_has "recover v170.6: o dedupe POR ESTADO com memória (a janela de tempo de era não volta)" "$DISP" 'o chão é o MESMO (a impressão bate — o off→on não repete'
+    file_has "recover v170.6: o papel da impressão veste o ciclo (o gatilho seguinte compara)" "$DISP" 'A IMPRESSÃO VESTE O PAPEL'
+    file_hasnt "recover v170.6: o juízo de saúde PURA é PROIBIDO (o estado do compositor não prova o link físico — o wake NUNCA é pulado)" "$DISP" 'nada a curar'
+else
+    t_fail "impressão v170.6: a extração da função do craft-display" "awk não recolheu impressao_do_chao"
+fi
+
+# v170.6 — O ESTADO CANÔNICO DA FOLHA (modo_do_censo extraído DO
+# craft-display-switch): 1 ligada na primeira linha = pri; a outra ligada
+# só = sec; 2 ligadas com posições iguais = espelhar, diferentes = estender
+awk '/^modo_do_censo\(\) \{/{f=1} f{print} f&&/^\}/{f=0}' "$SWITCH" > "$E/estadomodo.fn"
+if [ -s "$E/estadomodo.fn" ]; then
+    bash -c '
+        set -u
+        source '"$E"'/estadomodo.fn
+        printf "%s\n" "$(modo_do_censo "DP-2|yes|1920x1080@144.003006|1920x1080@144.003006|0,0
+HDMI-A-1|no|1920x1080@60|1920x1080@60|-")"
+        printf "%s\n" "$(modo_do_censo "DP-2|no|1920x1080@144|1920x1080@144|-
+HDMI-A-1|yes|1920x1080@60|1920x1080@60|0,0")"
+        printf "%s\n" "$(modo_do_censo "DP-2|yes|1920x1080@144|1920x1080@144|0,0
+HDMI-A-1|yes|1920x1080@60|1920x1080@60|1920,0")"
+        printf "%s\n" "$(modo_do_censo "DP-2|yes|1920x1080@144|1920x1080@144|0,0
+HDMI-A-1|yes|1920x1080@60|1920x1080@60|0,0")"
+        printf "%s\n" "$(modo_do_censo "DP-2|no|1920x1080@144|1920x1080@144|-")"
+    ' > "$E/out/modo.txt" 2>"$E/out/modo.err"
+    if [ "$(sed -n '1p' "$E/out/modo.txt")" = "pri" ] && [ "$(sed -n '2p' "$E/out/modo.txt")" = "sec" ]; then
+        t_ok "estado canônico v170.6: 1 ligada — a primeira linha do censo é pri, a outra é sec (a ordem do compositor não muda com a troca)"
+    else
+        t_fail "estado canônico v170.6: o caso de 1 ligada" "$(tr '\n' '|' < "$E/out/modo.txt") · err: $(tr '\n' '|' < "$E/out/modo.err")"
+    fi
+    if [ "$(sed -n '3p' "$E/out/modo.txt")" = "estender" ] && [ "$(sed -n '4p' "$E/out/modo.txt")" = "espelhar" ] && [ -z "$(sed -n '5p' "$E/out/modo.txt")" ]; then
+        t_ok "estado canônico v170.6: 2 ligadas (posições diferentes = estender, iguais = espelhar) e 0 ligadas = vazio honesto"
+    else
+        t_fail "estado canônico v170.6: os casos de 2/0 ligadas" "$(tr '\n' '|' < "$E/out/modo.txt")"
+    fi
+    file_has "switch v170.6: o verbo modo no CLI (a releitura e a aplicação da folha em modo estado)" "$SWITCH" 'modo)    shift; do_modo'
+    file_has "switch v170.6: a folha veste --aplica/--rele/--termina (o clique de estado aplica e NÃO fecha)" "$SWITCH" '--aplica "$0 modo {valor}" --rele "$0 modo"'
+    file_has "switch v170.6: o wdisplays é TERMINAL na folha (abrir app pela lista fecha e entrega o foco)" "$SWITCH" '--termina wdisplays'
+else
+    t_fail "estado canônico v170.6: a extração do modo_do_censo" "awk não recolheu a função"
+fi
+
+# v170.6 — O MODO ESTADO NOS CHAMADORES (as costuras da folha no CLI):
+file_has "idle v170.6: o menu veste o molde do modo estado (o degrau aplica por craft-idle e a releitura é o estado)" "elite/airootfs/usr/local/bin/craft-idle" '--aplica "$0 {valor}" --rele "$0 estado"'
+file_has "idle v170.6: os verbos do molde no CLI (manter on|off e o alias suspender N — a folha fala a linha do protocolo)" "elite/airootfs/usr/local/bin/craft-idle" 'on|1|sim)      veste_manter 1 ;;'
+file_has "select v170.6: o audio-out veste o molde (o sink aplica por elite-select e a releitura é o pactl)" "elite/airootfs/usr/local/bin/elite-select" '--aplica "elite-select aplica-sink {valor}"'
+file_has "select v170.6: o verbo aplica-sink é porta de primeira classe (o MESMO caminho do veste_audio_out)" "elite/airootfs/usr/local/bin/elite-select" 'aplica-sink)'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase62-display.txt"
 [ "$FAIL_COUNT" = 0 ]

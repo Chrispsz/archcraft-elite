@@ -1071,7 +1071,32 @@ pub fn rodada(trigger: &str) {
             if destino_vivo(&nome, &sinks_agora) {
                 let a_mover = inputs_a_mover(&lista_sink_inputs(), idx);
                 if !a_mover.is_empty() {
-                    let n = segue_streams(&nome, &a_mover);
+                    let mut n = segue_streams(&nome, &a_mover);
+                    // v170.6 — O RETRY CURTO DO SINK SUBINDO (a evidência
+                    // do dump 170.4: "nenhum dos 1 input(s) moveu para
+                    // bluez_output..." com o fone CHEGANDO — o sink já
+                    // está na lista mas o card ainda negocia o perfil e
+                    // o move-sink-input do pactl recusa no primeiro
+                    // instante). Duas tentativas de 600ms com a lista
+                    // re-consultada — o teto é de 1,2s, o laço é finito
+                    // e o log nomeia o réu em TODAS as saídas.
+                    if n == 0 {
+                        for _ in 0..2 {
+                            std::thread::sleep(Duration::from_millis(600));
+                            let sinks_retry = lista_sinks();
+                            if !destino_vivo(&nome, &sinks_retry) {
+                                break; // o destino morreu no meio do retry
+                            }
+                            let ainda = inputs_a_mover(&lista_sink_inputs(), idx);
+                            if ainda.is_empty() {
+                                break; // já migrou (ou fechou) — nada a mover
+                            }
+                            n = segue_streams(&nome, &ainda);
+                            if n > 0 {
+                                break;
+                            }
+                        }
+                    }
                     if n > 0 {
                         log_audio(&format!(
                             "SEGUIDOR F35: {n} stream(s) ativa(s) migraram para {nome} (o trono trocou de dono — a ligação em andamento segue)"
@@ -1293,10 +1318,24 @@ pub fn resume() {
     let pre = std::fs::read_to_string(presleep_path())
         .map(|t| t.trim().to_string())
         .unwrap_or_default();
-    let sinks = lista_sinks();
+    // v170.6 — O BACKOFF DA ENUMERAÇÃO (a perícia do mesmo dump: o
+    // PipeWire acorda ANTES de listar os nodes — a foto única de era
+    // pegava zero sinks e devolvia a perícia para o subscribe; a espera
+    // limitada de 3 leituras com 2s entre elas cobre o tempo real de
+    // wake do PipeWire/WirePlumber sem deadlock nenhum — o laço é
+    // finito, single-thread e termina nomeado; o evento do subscribe
+    // segue como segunda rede de sempre)
+    let mut sinks = lista_sinks();
+    for _ in 0..2 {
+        if !sinks.is_empty() {
+            break;
+        }
+        std::thread::sleep(Duration::from_secs(2));
+        sinks = lista_sinks();
+    }
     let cur = default_sink();
     if sinks.is_empty() {
-        log_audio("resume: zero sinks no pactl — nada a julgar (o PipeWire acordou vazio; o unlock/segunda rodada decide)");
+        log_audio("resume: zero sinks no pactl após 6s de espera — nada a julgar (o PipeWire acordou vazio; o unlock/evento decide)");
         return;
     }
     let hdmi_ok = marcador_hdmi_ok().exists();

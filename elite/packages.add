@@ -269,8 +269,10 @@ which
 ## a diretriz da frente 33): o seletor do portal de tela (o motivo
 ## funcional que restava ao launcher de era) é agora o craft-portal-chooser
 ## NATIVO — binário Rust GTK4+layer-shell COMPILADO NO build do
-## elite-system que fala o chooser_type=default do xdg-desktop-
-## portal-wlr com a pele da casa, filtro e o botão de gravação na
+## elite-system que fala o chooser_type=dmenu do xdg-desktop-
+## portal-wlr (v170.5: o default de era era a corrente queimada
+## wofi/rofi/mew que NUNCA leu o chooser_cmd) com a pele da casa, filtro
+## e o botão de gravação na
 ## MESMA janela (o pacote inteiro do launcher de era + a conf de skel saem no
 ## mesmo gesto — o skel de xdg-desktop-portal-wlr veste o seletor).
 labwc

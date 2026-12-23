@@ -40,7 +40,7 @@ use gtk4::prelude::*;
 use crate::{
     altura_pauta, botao_de_gravacao_visivel, casa_filtro, escolha_pauta, gravacao_ativa,
     home_dir, icone_para_titulo, inicia_gravacao, item_casa, para_gravacao, pidfile_gravacao,
-    varre_desktops_icones, EntradaPortal, ItemPauta, OptsPauta,
+    pidfile_popover, varre_desktops_icones, EntradaPortal, ItemPauta, OptsPauta,
 };
 
 /// A largura do card (a régua do pick de lista longa — 560px).
@@ -965,8 +965,37 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
 // (o toggle mora no main.rs) e o teclado SOLTA o palco no fecho
 // (KeyboardMode::None no card antes do close — o alerta do Prompt 1/5
 // sobre o OnDemand preso morre aqui também).
+//
+// v170.6 — A PILHA DO DONO NOS DOIS TIPOS DE CLIQUE: o despachante
+// `gesto` separa por desenho o ESTADO (aplica no backend pelo --aplica,
+// rele o estado confirmado pelo --rele e REPINTA a marca dentro da
+// folha — o dono ajusta tudo ali dentro) do TERMINAL (`acao …`/`termina`
+// — fecha e entrega o foco, o contrato de era intacto quando não há
+// --aplica). O apply corre FORA do main loop (a folha nunca congela —
+// o teto de 15s do corre_aplica e um gesto de estado por vez) e a
+// repintura volta pelo idle da casa (o padrão bar/dock: mpsc + idle_add
+// + thread_local — o closure do idle é Send, os widgets moram na main).
+// A PILHA DE PRIORIDADE VESTE O FIO: a folha publica FechaOverlays ao
+// abrir (as superfícies irmãs descem — o overlay transitório é UM por
+// vez) e OUVE o fio (outra superfície abrindo overlay desce ESTA folha
+// no idle seguinte — a preempção explícita do dono).
+
+thread_local! {
+    /// a repintura da folha (registrada no build, chamada pelo idle —
+    /// os widgets são da main thread, o closure só cruza aí dentro).
+    static REPINTA_POPOVER: std::cell::RefCell<Option<Rc<dyn Fn(&str, Option<&str>)>>> =
+        const { std::cell::RefCell::new(None) };
+    /// o responde da folha (a mesma gramática — o idle só entrega o
+    /// CANCELAR do fio; quem responde primeiro fecha a casa).
+    static RESPONDE_POPOVER: std::cell::RefCell<Option<Rc<dyn Fn(Acao)>>> =
+        const { std::cell::RefCell::new(None) };
+}
 
 /// O ESPEC do popover (o main decide ANTES do GTK; a UI veste).
+/// v170.6 — O MODO ESTADO viaja nos campos `aplica`/`rele`/`termina`:
+/// os gestos de configuração aplicam no backend, releem o estado
+/// confirmado e re-renderizam a marca DENTRO da folha; os terminais
+/// (`acao …`/`termina`) fecham e entregam o foco.
 #[derive(Clone, Debug)]
 pub enum PopoverSpec {
     /// a LISTA fixa: os itens do TSV de sempre, o título e o valor
@@ -976,6 +1005,9 @@ pub enum PopoverSpec {
         prompt: Option<String>,
         ativo: Option<String>,
         largura: i32,
+        aplica: Option<String>,
+        rele: Option<String>,
+        termina: Vec<String>,
     },
     /// o CARTÃO DE ENERGIA: o estado vivo do idle.conf (a fábrica
     /// 5/5/20 já é do parser) + o título.
@@ -983,6 +1015,8 @@ pub enum PopoverSpec {
         estado: crate::EstadoEnergia,
         prompt: Option<String>,
         largura: i32,
+        aplica: Option<String>,
+        rele: Option<String>,
     },
 }
 
@@ -1096,6 +1130,136 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             fundo.close();
         })
     };
+    // v170.6 — O RESponde MORA NO thread_local (o idle do fio não é Send
+    // com widgets dentro — a mesma escola da bar/dock: o closure do idle
+    // é Send e entrega pela porta thread_local na MAIN thread)
+    RESPONDE_POPOVER.with(|slot| {
+        *slot.borrow_mut() = Some(responde.clone());
+    });
+    // v170.6 — A PILHA DE PRIORIDADE VESTE O FIO: o ouvidor nasce com a
+    // folha, publica o ABRIR (as superfícies irmãs da casa descem — o
+    // overlay transitório é UM por vez) e entrega o fecho cruzado pelo
+    // dreno do idle (outra superfície abrindo overlay desce ESTA folha
+    // no instante seguinte — a preempção explícita do dono)
+    let (tx_fio, rx_fio) = std::sync::mpsc::channel::<()>();
+    {
+        // o bus mora no MESMO galpão do pidfile (XDG_RUNTIME_DIR/elite —
+        // o override da porteira desloca os DOIS juntos)
+        let caminho = pidfile_popover().with_file_name("bus.sock");
+        std::thread::Builder::new()
+            .name("craft-popover-fio".into())
+            .spawn(move || {
+                // o bus pode estar montando: poucas tentativas curtas e
+                // a folha segue SEM fio (o toggle do pidfile segue de pé
+                // — o fio é a rede a mais, nunca o dono único)
+                for _ in 0..8 {
+                    if let Some((cli, rx)) =
+                        elite_core::bus::BusClient::connect(&caminho, "craft-popover")
+                    {
+                        let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
+                            who: "craft-popover".into(),
+                        });
+                        for msg in rx {
+                            match msg {
+                                elite_core::BusMsg::FechaOverlays { who }
+                                    if who != "craft-popover" =>
+                                {
+                                    let _ = tx_fio.send(());
+                                    break;
+                                }
+                                _ => {}
+                            }
+                        }
+                        return;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(150));
+                }
+            })
+            .ok();
+    }
+    // v170.6 — O DRENO ÚNICO (o padrão da casa bar/dock: mpsc + idle_add
+    // + thread_local — o closure é Send porque carrega SÓ receivers; os
+    // widgets são tocados DENTRO da main thread pela porta thread_local)
+    let (tx_ui, rx_ui) = std::sync::mpsc::channel::<(String, Option<String>)>();
+    {
+        gtk4::glib::idle_add(move || {
+            // o fecho cruzado do fio (a preempção da pilha de overlays)
+            while rx_fio.try_recv().is_ok() {
+                RESPONDE_POPOVER.with(|slot| {
+                    if let Some(f) = slot.borrow().as_ref() {
+                        f(Acao::Cancelou);
+                    }
+                });
+            }
+            // a repintura do modo estado (apply+rele concluídos no fio)
+            while let Ok((clicado, confirmado)) = rx_ui.try_recv() {
+                REPINTA_POPOVER.with(|slot| {
+                    if let Some(f) = slot.borrow().as_ref() {
+                        f(&clicado, confirmado.as_deref());
+                    }
+                });
+            }
+            gtk4::glib::ControlFlow::Continue
+        });
+    }
+    // v170.6 — O DESPACHANTE DOS DOIS TIPOS DE CLIQUE (a diretriz do
+    // dono): ESTADO aplica no backend, rele o confirmado e repinta a
+    // marca DENTRO da folha (ela continua de pé); TERMINAL (`acao …` ou
+    // `--termina`) fecha e entrega o foco. Sem `--aplica` o contrato de
+    // era segue INTACTO (todo clique fecha com a linha na stdout).
+    let (spec_aplica, spec_rele, spec_termina) = match spec {
+        PopoverSpec::Lista { aplica, rele, termina, .. } => {
+            (aplica.clone(), rele.clone(), termina.clone())
+        }
+        PopoverSpec::Energia { aplica, rele, .. } => (aplica.clone(), rele.clone(), Vec::new()),
+    };
+    let ja_aplica = Rc::new(std::cell::Cell::new(false));
+    let gesto = {
+        let tx = tx.clone();
+        let ja = ja_respondeu.clone();
+        let win = win.clone();
+        let fundo = fundo.clone();
+        let ja_aplica = ja_aplica.clone();
+        let tx_ui = tx_ui.clone();
+        Rc::new(move |valor: String| {
+            if ja.get() {
+                return;
+            }
+            if crate::valor_terminal(&valor, &spec_termina) || spec_aplica.is_none() {
+                // TERMINAL: fecha e entrega o foco (a gramática de era)
+                ja.set(true);
+                let _ = tx.send(Acao::Escolheu(valor));
+                if com_layer {
+                    use gtk4_layer_shell::LayerShell;
+                    win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
+                }
+                win.close();
+                fundo.close();
+                return;
+            }
+            if ja_aplica.get() {
+                return; // um gesto de estado por vez (o apply tem teto)
+            }
+            ja_aplica.set(true);
+            let cmd = crate::monta_aplica(spec_aplica.as_deref().unwrap_or(""), &valor);
+            let rele = spec_rele.clone();
+            let tx_ui = tx_ui.clone();
+            // o apply corre FORA do main loop (a folha NUNCA congela —
+            // o teto de 15s do corre_aplica segura o backend lento; a
+            // resposta volta pelo dreno do idle)
+            std::thread::Builder::new()
+                .name("craft-popover-aplica".into())
+                .spawn(move || {
+                    let _ = crate::corre_aplica(&cmd);
+                    let confirmado = rele.and_then(|r| {
+                        let (_, saida) = crate::corre_aplica(&r);
+                        (!saida.is_empty()).then_some(saida)
+                    });
+                    let _ = tx_ui.send((valor, confirmado));
+                })
+                .ok();
+        })
+    };
     // o GESTO DO PANO (o clique-fora é o Cancelou imediato) e o
     // nascimento DELE antes do card (a camada Top já cobre quando o
     // Overlay pinta por cima)
@@ -1147,12 +1311,15 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
     match spec {
         // ── a LISTA FIXA (power, projeção, saída de áudio): uma linha
         //    por item, o ATIVO cercado pelo acento, o foco inicial
-        //    NELE, as setas andam, o Enter confirma, o clique escolhe ──
+        //    NELE, as setas andam, o Enter confirma, o clique escolhe —
+        //    v170.6: o gesto de ESTADO aplica no backend e a folha
+        //    continua (o confirmado veste a cerceta); o TERMINAL fecha ──
         PopoverSpec::Lista {
             itens,
             prompt,
             ativo,
             largura,
+            ..
         } => {
             win.set_title(Some(prompt.as_deref().unwrap_or("Elite")));
             win.set_default_size(*largura, -1);
@@ -1231,10 +1398,10 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                     None => caixa.append(&rotulo),
                 }
                 botao.set_child(Some(&caixa));
-                let responde_c = responde.clone();
+                let gesto_c = gesto.clone();
                 let valor = item.saida().to_string();
                 botao.connect_clicked(move |_| {
-                    responde_c(Acao::Escolheu(valor.clone()));
+                    gesto_c(valor.clone());
                 });
                 let row = gtk4::ListBoxRow::new();
                 row.set_child(Some(&botao));
@@ -1266,6 +1433,44 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 valores.borrow_mut().push(item.saida().to_string());
             }
             pinta(foco_ativo);
+            // v170.6 — a REPINTURA da lista (o estado CONFIRMADO veste a
+            // cerceta do acento; sem rele confirmado, o clicado veste —
+            // otimismo honesto e documentado; o próximo gesto de estado
+            // volta a andar)
+            {
+                let linhas = linhas.clone();
+                let valores = valores.clone();
+                let pinta_rep = pinta.clone();
+                let ja_aplica = ja_aplica.clone();
+                REPINTA_POPOVER.with(|slot| {
+                    *slot.borrow_mut() = Some(Rc::new(
+                        move |clicado: &str, confirmado: Option<&str>| {
+                            let alvo = confirmado
+                                .map(|c| c.trim().to_string())
+                                .filter(|c| !c.is_empty())
+                                .and_then(|c| {
+                                    valores.borrow().iter().position(|v| *v == c)
+                                })
+                                .or_else(|| {
+                                    valores.borrow().iter().position(|v| v == clicado)
+                                });
+                            if let Some(i) = alvo {
+                                // a cerceta ATIVA anda para a linha
+                                // confirmada (a marca de estado — não a
+                                // seleção do teclado só)
+                                for row in linhas.borrow().iter() {
+                                    row.remove_css_class("ativa");
+                                }
+                                if let Some(row) = linhas.borrow().get(i) {
+                                    row.add_css_class("ativa");
+                                }
+                                pinta_rep(i);
+                            }
+                            ja_aplica.set(false);
+                        },
+                    ) as Rc<dyn Fn(&str, Option<&str>)>);
+                });
+            }
             // o TECLADO da lista (a gramática do pick SEM a busca): as
             // setas/Tab andam a lista fixa, o Enter confirma, o Esc
             // fecha sem alterar nada
@@ -1274,6 +1479,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 let valores = valores.clone();
                 let pinta = pinta.clone();
                 let escolhido = escolhido.clone();
+                let gesto_c = gesto.clone();
                 let responde_c = responde.clone();
                 let ec = gtk4::EventControllerKey::new();
                 ec.connect_key_pressed(move |_, key, _, _| {
@@ -1299,7 +1505,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                         Key::Return | Key::KP_Enter => {
                             let linha = valores.borrow().get(escolhido.get()).cloned();
                             match linha {
-                                Some(v) => responde_c(Acao::Escolheu(v)),
+                                Some(v) => gesto_c(v),
                                 None => responde_c(Acao::Cancelou),
                             }
                             gtk4::glib::Propagation::Stop
@@ -1312,13 +1518,15 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             corpo.append(&lista);
         }
         // ── o CARTÃO DE ENERGIA: três linhas de degraus + o interruptor
-        //    do manter + o rodapé da sessão — CADA gesto responde UMA
-        //    linha de protocolo e o card MORRE nele (um gesto = uma
-        //    mudança gravada na hora pela shell) ──
+        //    do manter + o rodapé da sessão — v170.6: o gesto de ESTADO
+        //    (degraus/manter) aplica no backend e a folha CONTINUA de pé
+        //    (o confirmado repinta a marca dentro do card); o rodapé
+        //    (`acao …`) é TERMINAL — fecha e entrega o foco ──
         PopoverSpec::Energia {
             estado,
             prompt,
             largura,
+            ..
         } => {
             win.set_title(Some(prompt.as_deref().unwrap_or("Energia")));
             win.set_default_size(*largura, -1);
@@ -1341,6 +1549,13 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             // carencia agem na célula FOCADA, nunca na (0,0) de era que
             // disparava "Tela 1m" por trás do item aceso)
             let mut foco_pos: Option<(usize, usize)> = None;
+            // v170.6 — O MAPA DA REPINTURA (a linha do protocolo → o
+            // botão) e o interruptor: o estado confirmado veste a marca
+            // DENTRO do card depois de cada apply
+            let botoes_energia: Rc<std::cell::RefCell<Vec<(String, gtk4::Widget)>>> =
+                Rc::new(std::cell::RefCell::new(Vec::new()));
+            let manter_sw: Rc<std::cell::RefCell<Option<gtk4::Switch>>> =
+                Rc::new(std::cell::RefCell::new(None));
             for (li, (tipo, degraus, atual)) in [
                 ("Tela", crate::DEGRAUS_TELA, estado.tela),
                 ("Bloqueio", crate::DEGRAUS_BLOQUEIO, estado.bloqueio),
@@ -1360,10 +1575,13 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                     if *v == atual {
                         b.add_css_class("ativa");
                     }
-                    let responde_c = responde.clone();
+                    let gesto_c = gesto.clone();
                     let texto = crate::linha_energia(tipo, *v);
+                    botoes_energia
+                        .borrow_mut()
+                        .push((texto.clone(), b.clone().upcast::<gtk4::Widget>()));
                     b.connect_clicked(move |_| {
-                        responde_c(Acao::Escolheu(texto.clone()));
+                        gesto_c(texto.clone());
                     });
                     linha.append(&b);
                     if foco_inicial.is_none() && *v == atual {
@@ -1391,16 +1609,13 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 sw.set_halign(gtk4::Align::End);
                 sw.set_hexpand(true);
                 {
-                    let responde_c = responde.clone();
+                    let gesto_c = gesto.clone();
                     sw.connect_state_set(move |_, novo| {
-                        responde_c(Acao::Escolheu(if novo {
-                            "manter on".into()
-                        } else {
-                            "manter off".into()
-                        }));
+                        gesto_c(if novo { "manter on".into() } else { "manter off".into() });
                         gtk4::glib::Propagation::Stop
                     });
                 }
+                *manter_sw.borrow_mut() = Some(sw.clone());
                 linha_manter.append(&sw);
                 corpo.append(&linha_manter);
                 grade.push(vec![sw.upcast::<gtk4::Widget>()]);
@@ -1428,16 +1643,119 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 ),
             ] {
                 let b = botao_de_acao(tema.as_ref(), escada, rotulo);
-                let responde_c = responde.clone();
+                let gesto_c = gesto.clone();
                 let v = verbo.to_string();
                 b.connect_clicked(move |_| {
-                    responde_c(Acao::Escolheu(v.clone()));
+                    gesto_c(v.clone());
                 });
                 rodape.append(&b);
                 celulas_rodape.push(b.upcast::<gtk4::Widget>());
             }
             corpo.append(&rodape);
             grade.push(celulas_rodape);
+            // v170.6 — a REPINTURA do cartão (a fonte da verdade é o papel
+            // CONFIRMADO do --rele; sem ele o gesto clicado veste —
+            // otimismo honesto e documentado; o papel parcial nunca
+            // corrompe as linhas ausentes)
+            {
+                let botoes = botoes_energia.clone();
+                let sw = manter_sw.clone();
+                let ja_aplica = ja_aplica.clone();
+                REPINTA_POPOVER.with(|slot| {
+                    *slot.borrow_mut() = Some(Rc::new(
+                        move |clicado: &str, confirmado: Option<&str>| {
+                            let papel = confirmado
+                                .map(|c| c.trim().to_string())
+                                .filter(|c| !c.is_empty());
+                            match papel {
+                                Some(papel) => {
+                                    let mut marcas: Vec<(String, u32)> = Vec::new();
+                                    let mut manter_alvo: Option<bool> = None;
+                                    for linha in papel.lines() {
+                                        let campos: Vec<&str> =
+                                            linha.split_whitespace().collect();
+                                        match campos.as_slice() {
+                                            ["tela", n] | ["Tela", n] => {
+                                                if let Ok(v) = n.parse::<u32>() {
+                                                    marcas.push(("tela".into(), v));
+                                                }
+                                            }
+                                            ["bloqueio", n] | ["Bloqueio", n] => {
+                                                if let Ok(v) = n.parse::<u32>() {
+                                                    marcas.push(("bloqueio".into(), v));
+                                                }
+                                            }
+                                            ["suspender", n] | ["Suspender", n]
+                                            | ["sono", n] => {
+                                                if let Ok(v) = n.parse::<u32>() {
+                                                    marcas.push(("suspender".into(), v));
+                                                }
+                                            }
+                                            ["manter", w] => {
+                                                manter_alvo =
+                                                    Some(matches!(w, "on" | "1" | "sim"));
+                                            }
+                                            _ => {}
+                                        }
+                                    }
+                                    for (linha, w) in botoes.borrow().iter() {
+                                        for (tipo, v) in &marcas {
+                                            if *linha == crate::linha_energia(tipo, *v) {
+                                                w.add_css_class("ativa");
+                                            } else if linha
+                                                .starts_with(&format!("{tipo} "))
+                                            {
+                                                w.remove_css_class("ativa");
+                                            }
+                                        }
+                                    }
+                                    if let Some(alvo) = manter_alvo {
+                                        if let Some(s) = sw.borrow().as_ref() {
+                                            s.set_state(alvo);
+                                        }
+                                    }
+                                }
+                                None => {
+                                    // o otimismo do gesto: SÓ a linha do
+                                    // gesto muda (os irmãos do mesmo tipo
+                                    // perdem a marca — o resto fica)
+                                    let campos: Vec<&str> =
+                                        clicado.split_whitespace().collect();
+                                    match campos.as_slice() {
+                                        ["tela" | "bloqueio" | "suspender", n]
+                                            if n.parse::<u32>().is_ok() =>
+                                        {
+                                            let v: u32 = n.parse().unwrap_or(0);
+                                            let tipo = campos[0].to_string();
+                                            let alvo_linha =
+                                                crate::linha_energia(&tipo, v);
+                                            for (linha, w) in botoes.borrow().iter() {
+                                                if *linha == alvo_linha {
+                                                    w.add_css_class("ativa");
+                                                } else if linha
+                                                    .starts_with(&format!("{tipo} "))
+                                                {
+                                                    w.remove_css_class("ativa");
+                                                }
+                                            }
+                                        }
+                                        ["manter", w] => {
+                                            if let Some(s) = sw.borrow().as_ref() {
+                                                s.set_state(matches!(
+                                                    w,
+                                                    "on" | "1" | "sim"
+                                                ));
+                                            }
+                                        }
+                                        _ => {}
+                                    }
+                                }
+                            }
+                            ja_aplica.set(false);
+                        },
+                    ) as Rc<dyn Fn(&str, Option<&str>)>);
+                });
+            }
             // a KEYNAV EXPLÍCITA do cartão (a diretriz: ↑/↓/Tab troca
             // linha, ←/→ muda valor, Enter escolhe o focado, Esc fecha
             // sem alterar nada — a grade de foco é a LEI, não a

@@ -122,6 +122,60 @@ censo() {
     '
 }
 
+# v170.6 — O ESTADO CANÔNICO DA PROJEÇÃO (a releitura da folha em modo
+# estado): o modo VIVO derivado do censo — 0 ligada = vazio (a folha
+# segura a marca); 1 ligada = a PRIMEIRA linha do censo ligada é `pri`,
+# a outra é `sec` (a ordem do compositor não muda com a troca); 2+
+# ligadas = posições iguais é `espelhar`, diferentes é `estender`. O
+# VRR não entra no estado (o toggle dele é a escolha, não a marca).
+modo_do_censo() { # modo_do_censo <censo> — stdout: estender|espelhar|sec|pri
+    printf '%s\n' "$1" | awk -F'|' '
+        $2 == "yes" {
+            lig++
+            pos[lig] = $5
+            if (lig == 1) prim_en = $1
+            if (NR == 1) primeira = $1
+        }
+        END {
+            if (lig == 0) exit 0
+            if (lig == 1) {
+                if (primeira == prim_en) print "pri"; else print "sec"
+                exit 0
+            }
+            igual = 1
+            for (i = 2; i <= lig; i++) if (pos[i] != pos[1]) igual = 0
+            if (igual) print "espelhar"; else print "estender"
+        }
+    '
+}
+
+# v170.6 — O ESTADO CANÔNICO DA PROJEÇÃO (a releitura da folha em modo
+# estado): o modo VIVO derivado do censo — 0 ligada = vazio (a folha
+# segura a marca); 1 ligada = a PRIMEIRA linha do censo ligada é `pri`,
+# a outra é `sec` (a ordem do compositor não muda com a troca); 2+
+# ligadas = posições iguais é `espelhar`, diferentes é `estender`. O
+# VRR não entra no estado (o toggle dele é a escolha, não a marca).
+modo_do_censo() { # modo_do_censo <censo> — stdout: estender|espelhar|sec|pri
+    printf '%s\n' "$1" | awk -F'|' '
+        $2 == "yes" {
+            lig++
+            pos[lig] = $5
+            if (lig == 1) prim_en = $1
+            if (NR == 1) primeira = $1
+        }
+        END {
+            if (lig == 0) exit 0
+            if (lig == 1) {
+                if (primeira == prim_en) print "pri"; else print "sec"
+                exit 0
+            }
+            igual = 1
+            for (i = 2; i <= lig; i++) if (pos[i] != pos[1]) igual = 0
+            if (igual) print "espelhar"; else print "estender"
+        }
+    '
+}
+
 # a PRIMÁRIA: a primeira LIGADA na ordem do compositor (a âncora da casa —
 # barra/dock/lock vivem nela); a SECUNDÁRIA: a primeira CONECTADA qualquer
 # outra (ligada ou não — o modo escolhido decide o resto dela)
@@ -192,7 +246,9 @@ menu_popover() { # menu_popover <sufixo> <título>
         "Ativar VRR (Adaptive Sync)"    vrr_on    'view-refresh-symbolic'                 'a tela principal' \
         "Desativar VRR (Adaptive Sync)" vrr_off   'view-refresh-symbolic'                 'a tela principal' \
         "Configurar Telas (wdisplays)"  wdisplays 'preferences-desktop-display-symbolic'  'o arranjo fino' \
-        | "$POPOVER" --popover lista --prompt "$_titulo" 2>/dev/null)" || return 1
+        | "$POPOVER" --popover lista --prompt "$_titulo" \
+            --aplica "$0 modo {valor}" --rele "$0 modo" \
+            --termina wdisplays 2>/dev/null)" || return 1
     printf '%s' "$_escolha"
 }
 
@@ -217,6 +273,73 @@ veste_escolha() { # $1 = verbo, $2 = sec, $3 = modo-pref da sec, $4 = pri
     else
         dlog "switch: o save assenta sozinho quando a tela parar (o watch do craft-display grava)"
     fi
+}
+
+# v170.6 — A PORTA DO MODO ESTADO (o verbo `modo` da folha): SEM
+# argumento é a RELEITURA (o estado canônico na stdout — a cerceta
+# re-renderiza dentro do card); COM o verbo é a APLICAÇÃO (o MESMO
+# caminho do do_menu: censo → pri/sec/pref → veste_escolha com a
+# persistência do craft-display; VRR no caminho de sempre; sem segunda
+# tela o aviso veste e NADA muda — rc 1 devolve a marca velha)
+do_modo() { # do_modo [estender|espelhar|sec|pri|vrr_on|vrr_off]
+    CENSO="$(censo)"
+    if [ -z "${1:-}" ]; then
+        _m="$(modo_do_censo "$CENSO")"
+        if [ -n "$_m" ]; then
+            printf '%s\n' "$_m"
+            exit 0
+        fi
+        dlog "switch modo: a releitura não falou modo (censo vazio — nada de pé)"
+        exit 1
+    fi
+    _alvo="$1"
+    case "$_alvo" in
+        estender|espelhar|sec|pri|vrr_on|vrr_off) ;;
+        *)
+            printf 'uso: craft-display-switch modo [estender|espelhar|sec|pri|vrr_on|vrr_off]\n' >&2
+            exit 2
+            ;;
+    esac
+    _pri="$(primaria_de "$CENSO")"
+    if [ -z "$_pri" ]; then
+        dnotify "Nenhuma tela ligada para projetar"
+        dlog "switch modo: verbo '$_alvo' sem saída ligada — nada veste"
+        exit 1
+    fi
+    case "$_alvo" in
+        vrr_on|vrr_off)
+            _vrr_flag="off"
+            _vrr_voz="DESLIGADO — tear-free de sempre"
+            case "$_alvo" in
+                vrr_on) _vrr_flag="on"; _vrr_voz="LIGADO" ;;
+            esac
+            if timeout "$RANDR_T" "$RANDR" --output "$_pri" --adaptive-sync "$_vrr_flag" >/dev/null 2>&1; then
+                sleep 1
+                if command -v craft-display >/dev/null 2>&1 && craft-display save >/dev/null 2>&1; then
+                    dnotify "VRR (Adaptive Sync) $_vrr_voz em $_pri — salvo para os próximos boots"
+                else
+                    dnotify "VRR $_vrr_voz em $_pri — o registro assenta quando a tela parar"
+                fi
+                dlog "switch modo: VRR $_vrr_flag em $_pri (o toggle do modo estado — v170.6)"
+            else
+                dnotify "Falhou vestir o VRR em $_pri (o monitor/cabo recusa? — log: ~/.cache/elite/display.log)"
+                dlog "switch modo: FALHA VRR $_vrr_flag em $_pri"
+                exit 1
+            fi
+            ;;
+        *)
+            _sec="$(secundaria_de "$CENSO" "$_pri")"
+            if [ -z "$_sec" ]; then
+                dnotify "Sem segunda tela conectada — plugue o cabo (HDMI/DP/USB-C) e chame de novo (W-p)"
+                dlog "switch modo: verbo '$_alvo' sem segunda tela — o aviso veste e NADA muda (o dono é quem pluga)"
+                exit 1
+            fi
+            _pref="$(campo_de "$CENSO" "$_sec" 3)"
+            [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo_de "$CENSO" "$_sec" 4)"
+            veste_escolha "$_alvo" "$_sec" "$_pref" "$_pri"
+            ;;
+    esac
+    exit 0
 }
 
 # ── O MODO MENU (o W-p — a mão do dono pergunta SEMPRE) ───────────────────
@@ -274,25 +397,11 @@ do_menu() {
         # item veste na tela PRINCIPAL com UM gesto e persiste pelo save
         # do craft-display de sempre; funciona com OU sem segunda tela)
         # v170.4 — o case veste o VERBO da folha (o valor canônico)
+        # v170.6 — A FOLHA EM MODO ESTADO APLICA POR SI (o molde `modo
+        # {valor}` corre dentro do popover; a stdout só carrega o que o
+        # binário velho fala) — o caminho de sempre segue vivo de reserva
         vrr_on|vrr_off)
-            _vrr_flag="off"
-            _vrr_voz="DESLIGADO — tear-free de sempre"
-            case "$_escolha" in
-                vrr_on) _vrr_flag="on"; _vrr_voz="LIGADO" ;;
-            esac
-            if timeout "$RANDR_T" "$RANDR" --output "$_pri" --adaptive-sync "$_vrr_flag" >/dev/null 2>&1; then
-                sleep 1
-                if command -v craft-display >/dev/null 2>&1 && craft-display save >/dev/null 2>&1; then
-                    dnotify "VRR (Adaptive Sync) $_vrr_voz em $_pri — salvo para os próximos boots"
-                else
-                    dnotify "VRR $_vrr_voz em $_pri — o registro assenta quando a tela parar"
-                fi
-                dlog "switch menu: VRR $_vrr_flag em $_pri (o toggle explícito do menu rápido — v162)"
-            else
-                dnotify "Falhou vestir o VRR em $_pri (o monitor/cabo recusa? — log: ~/.cache/elite/display.log)"
-                dlog "switch menu: FALHA VRR $_vrr_flag em $_pri"
-            fi
-            exit 0
+            exec "$0" modo "$_escolha"
             ;;
     esac
     if [ -z "$_sec" ]; then
@@ -348,16 +457,23 @@ do_hotplug() {
 case "${1:-menu}" in
     menu)    do_menu ;;
     hotplug) do_hotplug ;;
+    modo)    shift; do_modo "$@" ;;
     -h|--help|uso)
         printf '%s\n' \
-            'uso: craft-display-switch [menu|hotplug] — o seletor de projeção' \
+            'uso: craft-display-switch [menu|hotplug|modo [verbo]] — o seletor de projeção' \
             '' \
             '  menu     a FOLHA RÁPIDA nativa (os QUATRO modos + o VRR + o' \
             '           wdisplays no popover ancorado à top bar — W-p, a mão' \
             '           do dono; ABRE SEMPRE, com ou sem segunda tela: a' \
-            '           falta é nomeada no subtítulo e no aviso — v170.4)' \
+            '           falta é nomeada no subtítulo e no aviso — v170.4;' \
+            '           v170.6: a folha NÃO fecha no modo de estado — o' \
+            '           clique aplica e a cerceta re-renderiza ali dentro)' \
             '  hotplug  o elite-daemon no evento DRM: pergunta SÓ para a' \
-            '           segunda tela recém-chegada desligada (debounce 1s)'
+            '           segunda tela recém-chegada desligada (debounce 1s)' \
+            '  modo     SEM verbo = o estado canônico vivo (estender|' \
+            '           espelhar|sec|pri — a releitura da folha); COM verbo' \
+            '           = aplica (estender|espelhar|sec|pri|vrr_on|vrr_off)' \
+            '           pelo caminho de sempre com a persistência da casa'
         exit 0 ;;
     *)       do_menu ;;
 esac

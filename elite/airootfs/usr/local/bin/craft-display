@@ -642,6 +642,9 @@ do_save() {
 #     hardcoded (a varredura lê TUDO que o wlr-randr entrega: DP-*,
 #     HDMI-A-*, HDMI-*, eDP-* … o que vier).
 RECOVER_GUARD="$RUN_E/display-recover-guard"
+# v170.6 — O PAPEL DA IMPRESSÃO DO CHÃO (o dedupe por estado do recover —
+# o duplo "recover: DP-2" do dump 1.0-170.4 morre aqui)
+RECOVER_FEITO="$RUN_E/display-recover-feito"
 
 # a varredura DINÂMICA: todo output que o wlr-randr mostra com vida
 # (linha Enabled: ou lista de modos — o conector desconectado não tem
@@ -689,6 +692,31 @@ adaptive_do_conf() {
         for (i = 2; i <= NF; i++)
             if ($i ~ /^adaptive:/) { sub(/^adaptive:/, "", $i); print $i; exit }
     }' "$CONF" 2>/dev/null
+}
+
+# v170.6 — A IMPRESSÃO DO CHÃO (o juízo puro do dedupe do recover — a
+# porta da fase 62): os nomes + o estado enabled + o modo corrente de
+# TODA saída do bruto, ordenados — a assinatura do estado que o
+# compositor vê. A lição que fecha o desenho: o estado do compositor
+# NÃO prova o link físico (o dump v159 fotografou o output
+# "DPMS-ligado SEM SINAL" — por isso o ciclo do wake NUNCA é pulado por
+# juízo de saúde puro); o que a impressão dá é a MEMÓRIA: o ciclo que
+# ACABOU de correr compara o chão do gatilho seguinte — igual dentro da
+# janela = o off→on não repete; diferente = o chão mudou e o ciclo cura.
+impressao_do_chao() { # impressao_do_chao <bruto>
+    printf '%s\n' "$1" | awk '
+        /^[A-Za-z0-9-]+[ \t]+"/ {
+            if (nome != "") printf "%s@%s@%s\n", nome, en, cur
+            nome = $1; en = ""; cur = ""
+        }
+        /^[ \t]*Enabled:/ { en = $2 }
+        /^[ \t]+[0-9]+x[0-9]+ px,/ && index($0, "current") > 0 {
+            m = $1; r = ""
+            for (i = 2; i <= NF; i++) if ($i ~ /^[0-9.]+$/) r = $i
+            cur = m "@" r
+        }
+        END { if (nome != "") printf "%s@%s@%s\n", nome, en, cur }
+    ' | sort
 }
 
 # o modo ATUAL da saída no estado vivo (a rede quando o conf não fala)
@@ -826,6 +854,29 @@ do_recover() {
         dlog "FALHA: recover sem saídas vivas (wlr-randr mudo — o guard do orquestrador toma a frente)"
         return 1
     fi
+    # v170.6 — A IMPRESSÃO DO CHÃO (a evidência do dump 1.0-170.4: o
+    # DUPLO "recover: DP-2" — 19:29:37 o ciclo do wake ESCURO cura o
+    # link e 19:31:25 o pós-unlock do craft-lock repete o MESMO off→on
+    # com o chão IGUAL, 108s depois, sem segundo S3 — o guard de 10s
+    # era janela de TEMPO, não juízo de ESTADO). O ciclo que ACABOU de
+    # correr deixou a IMPRESSÃO no papel: o gatilho seguinte compara o
+    # chão atual com ela — IGUAL dentro da janela de 300s = o off→on
+    # não repete (o blink de era era grátis); DIFERENTE (hotplug, troca
+    # de modo, novo gatilho velho) = o ciclo de sempre cura. O juízo de
+    # saúde PURA é PROIBIDO aqui (o estado do compositor não prova o
+    # link físico — a lição do dump v159: o output "DPMS-ligado SEM
+    # SINAL"); a impressão com memória é a única rede que pula o
+    # redundante SEM arriscar a cura.
+    if [ -r "$RECOVER_FEITO" ]; then
+        _rf_idade=$(( $(date +%s) - $(stat -c %Y "$RECOVER_FEITO" 2>/dev/null || echo 0) ))
+        if [ "$_rf_idade" -lt 300 ]; then
+            _rf_agora="$(impressao_do_chao "$bruto")"
+            if [ "$_rf_agora" = "$(cat "$RECOVER_FEITO" 2>/dev/null)" ]; then
+                dlog "recover: o ciclo correu há ${_rf_idade}s e o chão é o MESMO (a impressão bate — o off→on não repete; o blink do pós-unlock morre; v170.6)"
+                return 0
+            fi
+        fi
+    fi
     printf '%s\n' "$nomes" | while IFS= read -r nome; do
         [ -n "$nome" ] || continue
         # o modo: o PERSISTIDO no conf manda; sem conf, o atual do estado
@@ -902,6 +953,10 @@ do_recover() {
             dlog "recover: $nome — ciclo off→1s→on (sem modo salvo: o EDID manda o preferido)"
         fi
     done
+    # v170.6 — A IMPRESSÃO VESTE O PAPEL (o ciclo que correu deixa a
+    # assinatura do chão: o gatilho seguinte compara e NÃO repete o
+    # off→on idêntico — o dedupe por estado da dose)
+    impressao_do_chao "$bruto" >"$RECOVER_FEITO" 2>/dev/null || true
     dlog "recover: ciclo fechado ($(printf '%s\n' "$nomes" | grep -c .) saída(s) varrida(s) dinamicamente)"
     return 0
 }

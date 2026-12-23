@@ -445,6 +445,99 @@ pub fn run_dolar_suspeito(conteudo: &str) -> Vec<(usize, usize, String)> {
     achados
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// v170.6 — A PERÍCIA DOS CRASHES (o SIGSEGV Firefox/Hydra do dump
+// 170.4 sem workaround: o dump da dose passa a nomear QUEM caiu, COMO
+// caiu e ONDE a pilha parou — o software vs hardware/RAM se decide com
+// papel, não com palpite) + a TELEMETRIA DO BT (a desconexão do Pro
+// Controller que não reconecta — o journal do bluetoothd da sessão é o
+// juiz).
+// ═══════════════════════════════════════════════════════════════════════
+
+/// v170.6 — A DATA CIVIL PURA (a porta dos testes): dias desde a época
+/// (1970-01-01 = 0) → "YYYY-MM-DD" gregoriano (a matemática de Hinnant,
+/// sem dependência de processo nem TZ — a prova é o teste).
+pub fn data_de_dias_epoca(dias: i64) -> String {
+    let z = dias + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if m <= 2 { y + 1 } else { y };
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+/// v170.6 — O --since DO COREDUMPCTL (a janela rolante de N dias atrás,
+/// "YYYY-MM-DD" — a data UTC de agora menos n; a seção de crashes do
+/// dump fica ENXUTA por janela, não por tamanho de arquivo).
+pub fn dias_atras_data(n: u32) -> String {
+    let agora = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let dias = (agora / 86_400) as i64 - n as i64;
+    data_de_dias_epoca(dias)
+}
+
+/// v170.6 — OS PIDs DA LISTA DO COREDUMPCTL (puro): em cada linha da
+/// lista, o PID é o PRIMEIRO token puramente numérico — o dia da
+/// semana é letra, a data e a hora carregam `-`/`:`, o tz `-03` carrega
+/// o traço; o SIG/UID/GID que são puros vêm DEPOIS do PID na coluna, e
+/// o primeiro puro da linha é sempre ele.
+pub fn pids_da_lista(saida: &str) -> Vec<u32> {
+    saida
+        .lines()
+        .filter_map(|l| {
+            l.split_whitespace().find_map(|tok| {
+                if !tok.is_empty()
+                    && tok.chars().all(|c| c.is_ascii_digit())
+                    && tok.len() <= 10
+                {
+                    tok.parse::<u32>().ok()
+                } else {
+                    None
+                }
+            })
+        })
+        .collect()
+}
+
+/// v170.6 — O RESUMO DO CRASH (puro, a porta dos testes): do `coredumpctl
+/// info <pid>` extraem-se as linhas do JUÍZO — o Signal (o número e o
+/// nome), o Executable (quem caiu), o Command Line (com que argv) e os
+/// TRÊS primeiros frames da pilha (o módulo do topo — o réu de software
+/// vs hardware se lê AQUI). O papel fica ENXUTO: o coredump inteiro
+/// nunca entra no dump (o teto da dose).
+pub fn crash_resumo(info: &str) -> Vec<String> {
+    let mut linhas: Vec<String> = Vec::new();
+    let mut frames = 0usize;
+    for l in info.lines() {
+        let t = l.trim();
+        if t.is_empty() {
+            continue;
+        }
+        if t.starts_with("Signal:") || t.starts_with("Executable:") || t.starts_with("Command Line:") {
+            linhas.push(t.to_string());
+            continue;
+        }
+        // os frames da pilha: '#N 0x...' — os TRÊS do topo bastam
+        if t.starts_with('#') {
+            if frames < 3 {
+                linhas.push(t.to_string());
+            }
+            frames += 1;
+        }
+        if linhas.len() >= 7 {
+            break; // o teto do resumo (o papel da dose não estoura)
+        }
+    }
+    linhas
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2630,5 +2723,75 @@ mod tests_run_dolar {
 ENV{X}="$h"
 "#;
         assert!(run_dolar_suspeito(ruido).is_empty(), "comentário e linha sem RUN não julgam");
+    }
+}
+
+#[cfg(test)]
+mod tests_v1706_crashes {
+    use super::{crash_resumo, data_de_dias_epoca, dias_atras_data, pids_da_lista};
+
+    #[test]
+    fn v1706_a_data_civil_fala_o_gregoriano() {
+        // a matemática pura: a época é 1970-01-01, a virada de 2024 é o
+        // dia 19723 (54 anos com os bissextos — o teste prova o algoritmo)
+        assert_eq!(data_de_dias_epoca(0), "1970-01-01");
+        assert_eq!(data_de_dias_epoca(1), "1970-01-02");
+        assert_eq!(data_de_dias_epoca(364), "1970-12-31");
+        assert_eq!(data_de_dias_epoca(365), "1971-01-01");
+        assert_eq!(data_de_dias_epoca(19_723), "2024-01-01");
+        assert_eq!(data_de_dias_epoca(19_722), "2023-12-31");
+        // o bissexto do século: 2024-02-29 = 19723 + 59
+        assert_eq!(data_de_dias_epoca(19_782), "2024-02-29");
+        // a janela rolante: 7 dias atrás é a data pura menos 7 (o
+        // --since do coredumpctl da seção de crashes)
+        let hoje = dias_atras_data(0);
+        let sete = dias_atras_data(7);
+        assert!(sete < hoje, "a janela de 7 dias é anterior à de hoje: {sete} < {hoje}");
+        assert_eq!(sete.len(), 10, "o formato é YYYY-MM-DD");
+    }
+
+    #[test]
+    fn v1706_os_pids_da_lista_core_dumpctl_nascem_da_linha() {
+        // a lista REAL do coredumpctl (com tz e sem tz — as duas formas
+        // que o systemd fala): o primeiro puro da linha é o PID
+        let com_tz = "Time                         PID  UID   GID SIG Corefile  Exe\n\
+                      ter 2026-12-22 19:32:40 -03  24189 1000  1000  11 present /usr/lib/firefox/firefox\n\
+                      ter 2026-12-22 21:19:29 -03  31202 1000  1000  11 present /usr/bin/hydra\n";
+        assert_eq!(pids_da_lista(com_tz), vec![24_189, 31_202]);
+        let sem_tz = "seg 2026-12-21 10:00:00  771 1000 1000 6 present /usr/bin/hydra\n";
+        assert_eq!(pids_da_lista(sem_tz), vec![771]);
+        let vazia = "Time                         PID  UID   GID SIG Corefile  Exe\n";
+        assert!(pids_da_lista(vazia).is_empty(), "o cabeçalho não tem puro nenhum antes do PID... (o PID é a coluna — o cabeçalho não é linha de crash)");
+    }
+
+    #[test]
+    fn v1706_o_resumo_do_crash_e_enxuto_e_nomeia_o_topo_da_pilha() {
+        let info = "\
+           PID: 24189 (firefox)\n\
+           UID: 1000 (aurora)\n\
+        Signal: 11 (SEGV)\n\
+     Timestamp: ter 2026-12-22 19:32:40 -03 (5 minutes ago)\n\
+  Command Line: /usr/lib/firefox/firefox -contentproc\n\
+    Executable: /usr/lib/firefox/firefox\n\
+ Control Group: /user.slice/user-1000.slice\n\
+        Warning: Coredump truncated to 512M\n\
+     Stack Trace of Thread 24189 (Web Content):\n\
+         #0  0x00007f2c1a2b3c4d n/a (libxul.so + 0x1234ab)\n\
+         #1  0x00007f2c1a2b3c5e n/a (libxul.so + 0x1234cd)\n\
+         #2  0x00007f2c1a2b3c6f n/a (libc.so.6 + 0x9abcd)\n\
+         #3  0x00007f2c1a2b3c7a n/a (libxul.so + 0x1234ef)\n\
+         #4  0x00007f2c1a2b3c8b n/a (n/a)\n\
+ELF section(s):\n\
+";
+        let r = crash_resumo(info);
+        // o papel do dump: Signal + Command Line + Executable + 3 frames
+        assert!(r.iter().any(|l| l.starts_with("Signal: 11 (SEGV)")), "o sinal nomeia o crash: {r:?}");
+        assert!(r.iter().any(|l| l.starts_with("Executable: /usr/lib/firefox/firefox")));
+        assert!(r.iter().any(|l| l.starts_with("Command Line:")));
+        let frames: Vec<&String> = r.iter().filter(|l| l.starts_with('#')).collect();
+        assert_eq!(frames.len(), 3, "os TRÊS frames do topo bastam — o coredump inteiro nunca entra: {r:?}");
+        assert!(frames[0].contains("libxul.so"), "o módulo do topo da pilha é o réu nomeado");
+        // o teto do resumo (7 linhas) — o papel da dose não estoura
+        assert!(r.len() <= 7, "o teto vale: {}", r.len());
     }
 }

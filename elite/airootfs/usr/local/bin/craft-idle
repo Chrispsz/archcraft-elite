@@ -28,6 +28,16 @@
 # RESTAURA os guardados. O CLI de sempre segue INTACTO: N = sono em N
 # minutos, tela N, bloqueio N, sono N, desativar, cycle, status.
 # ═══════════════════════════════════════════════════════════════════════════
+# v170.6 — A FOLHA NÃO FECHA NO ESTADO (a diretriz do dono, a pilha dos
+# dois tipos de clique): o menu veste o MODO ESTADO do popover — os
+# degraus e o manter APLICAM no backend (por ESTE bin mesmo: o molde
+# `craft-idle {valor}` fala os verbos diretos da casa — agora incluindo
+# `manter on|off`, `suspender N` e a releitura `estado`), o ESTADO
+# CONFIRMADO volta por `craft-idle estado` e a marca ativa re-renderiza
+# DENTRO do próprio cartão; SÓ as ações terminais do rodapé (Bloquear ·
+# Suspender · Sessão — as linhas `acao …`) fecham e entregam o foco.
+# O chamador legado segue de pé: sem o popover novo, cada gesto continua
+# respondendo UMA linha que o case de sempre aplica.
 set -u
 
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/elite"
@@ -50,6 +60,9 @@ uso() {
         '  tela N     minutos até a TELA APAGAR (0 = nunca)' \
         '  bloqueio N minutos até o BLOQUEIO de tela (0 = nunca sozinho)' \
         '  sono N     minutos até a SUSPENSÃO (0 = nunca)' \
+        '  suspender N  o alias do sono N (o verbo da folha rápida)' \
+        '  manter on|off  o interruptor do cartão (guarda/restaura degraus)' \
+        '  estado     o papel CRU da folha (tela/bloqueio/suspender/manter)' \
         '  desativar  os TRÊS degraus em 0 — a máquina nunca age sozinha' \
         '  cycle      o ciclo dos presets do sono (15 → 20 → 30 → 45 → 1h → Nunca)' \
         '  status     o conf vivo e o que o daemon fará com ele'
@@ -103,7 +116,7 @@ grava_degrau() { # grava_degrau <chave> <valor>
     case "$1" in
         tela)     _g_off="$2" ;;
         bloqueio) _g_lock="$2" ;;
-        sono)     _g_susp="$2" ;;
+        sono|suspender) _g_susp="$2" ;;
     esac
     escreve "$_g_off" "$_g_lock" "$_g_susp" 0
 }
@@ -157,6 +170,15 @@ rotulo_estado() {
 }
 
 # ── status: o papel vivo ─────────────────────────────────────────────────
+# v170.6 — O ESTADO CRU DO CARTÃO (a releitura do modo estado: a MESMA
+# gramática que a folha lê na stdin — a folha re-renderiza a marca ativa
+# do que o backend CONFIRMOU, nunca do que ele prometeu)
+if [ "${1:-}" = "estado" ]; then
+    printf 'tela %s\nbloqueio %s\nsuspender %s\nmanter %s\n' \
+        "$(le_tela)" "$(le_bloqueio)" "$(le_sono)" \
+        "$( [ "$(le_manter)" = "1" ] && printf on || printf off )"
+    exit 0
+fi
 if [ "${1:-}" = "status" ]; then
     _t="$(le_tela)"; _b="$(le_bloqueio)"; _s="$(le_sono)"
     printf 'tela:      %s de inatividade → apaga (o input religa na hora)\n' "$(rotulo_min "$_t")"
@@ -176,7 +198,7 @@ fi
 
 # ── as portas diretas por degrau ─────────────────────────────────────────
 case "${1:-}" in
-    tela|bloqueio|sono)
+    tela|bloqueio|sono|suspender)
         case "${2:-}" in
             ''|*[!0-9]*) printf 'uso: craft-idle %s N (0 = nunca)\n' "$1" >&2; exit 2 ;;
         esac
@@ -191,6 +213,20 @@ case "${1:-}" in
     desativar)
         escreve 0 0 0
         nota 'Tudo DESLIGADO — a tela, o bloqueio e o sono nunca agem sozinhos (W-l e os gestos do menu mandam na mão)'
+        exit 0
+        ;;
+esac
+
+# v170.6 — O VERBO `manter on|off` DO MOLDE (a linha do protocolo fala
+# on|off; o toggle guarda/restaura os degraus pela veste_manter de
+# sempre — o mesmo caminho do cardápio, agora porta de primeira classe)
+case "${1:-}" in
+    manter)
+        case "${2:-}" in
+            on|1|sim)      veste_manter 1 ;;
+            off|0|não|nao) veste_manter 0 ;;
+            *) printf 'uso: craft-idle manter on|off\n' >&2; exit 2 ;;
+        esac
         exit 0
         ;;
 esac
@@ -230,7 +266,11 @@ if [ "${1:-}" = "cycle" ]; then
 fi
 
 # ── menu: O CARTÃO NATIVO DO DONO (v170.4 — o popover energia da casa ────
-#      ancorado à top bar; CADA gesto é UMA mudança gravada na hora)
+#      ancorado à top bar; v170.6 — A FOLHA NÃO FECHA NO ESTADO: os
+#      degraus e o manter aplicam por ESTE bin via o molde `craft-idle
+#      {valor}`, o estado confirmado volta pela releitura `craft-idle
+#      estado` e a marca ativa re-renderiza DENTRO do cartão; o rodapé
+#      (`acao …`) é TERMINAL e volta pela stdout de sempre)
 if [ "${1:-}" = "menu" ]; then
     # sem o seletor da casa no chão: o cycle de sempre (a função nunca
     # morre — o CLI honesto de sempre veste)
@@ -242,7 +282,8 @@ if [ "${1:-}" = "menu" ]; then
     _resp="$(printf 'tela %s\nbloqueio %s\nsuspender %s\nmanter %s\n' \
         "$(le_tela)" "$(le_bloqueio)" "$(le_sono)" \
         "$( [ "$(le_manter)" = "1" ] && printf on || printf off )" \
-        | "$POPOVER" --popover energia --prompt "$_titulo")" || _rc=$?
+        | "$POPOVER" --popover energia --prompt "$_titulo" \
+            --aplica "$0 {valor}" --rele "$0 estado")" || _rc=$?
     # rc 2 = o binário da dose velha não fala popover: o cycle veste
     [ "$_rc" = 2 ] && exec "$0" cycle
     # rc 1 = o cancelar honesto (Esc/clique fora — NADA muda)
