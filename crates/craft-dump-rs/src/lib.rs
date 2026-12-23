@@ -776,6 +776,14 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
     }
 
     #[test]
+    fn f171_clientcount_parseia_o_tipo_e_valor_de_busctl() {
+        assert_eq!(parse_busctl_i32("i 0"), Some(0));
+        assert_eq!(parse_busctl_i32("i 17\n"), Some(17));
+        assert_eq!(parse_busctl_i32("u 17"), None);
+        assert_eq!(parse_busctl_i32("i não"), None);
+    }
+
+    #[test]
     fn f3_l6_os_residuais_da_whitelist_sem_os_adotados() {
         // o chão do rig de era (waybar + connman vivos, o resto limpo)
         let qq = "bash\nwaybar\nconnman\nfirefox\ncups\nsystem-config-printer\nsimple-scan\nsane-airscan\ngnome-disk-utility\noctopi-cachecleaner\n";
@@ -1652,6 +1660,15 @@ pub fn classe_do_nome_do_sink(nome: &str) -> &'static str {
     }
 }
 
+/// `busctl get-property` prefixes the value with its D-Bus type.
+pub fn parse_busctl_i32(texto: &str) -> Option<i32> {
+    let mut campos = texto.split_whitespace();
+    if campos.next()? != "i" {
+        return None;
+    }
+    campos.next()?.parse().ok()
+}
+
 /// 1.0-122 F3 (L-1 espelho) — O VEREDITO DO FIO × PIPEWIRE: o default
 /// do pactl (o chão) contra o estado publicado no bus.sock (o fio) —
 /// a classe do sink tem que BATER (o fio que mente é o daemon
@@ -1667,6 +1684,7 @@ pub fn veredito_fio_audio(
     if bus_sink.is_none() {
         return "DIVERGE — o pactl tem default e o fio NÃO publica áudio (o daemon engasgado? o censo do bus acima fala)";
     }
+
     let chao = classe_do_nome_do_sink(pactl);
     let fio = if bus_bluetooth { "bluetooth" } else { "analógica" };
     if chao == fio {

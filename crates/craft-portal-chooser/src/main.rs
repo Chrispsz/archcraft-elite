@@ -187,6 +187,71 @@ pub fn parse_linhas_portal(entrada: &str) -> Vec<EntradaPortal> {
     saida
 }
 
+#[cfg(any(feature = "gui", test))]
+fn id_janela_portal(windows: &[elite_core::WindowInfo], titulo: &str) -> Option<u32> {
+    windows
+        .iter()
+        .find(|window| window.title.as_deref() == Some(titulo))
+        .map(|window| window.id)
+}
+
+#[cfg(feature = "gui")]
+pub fn ativa_janela_portal(linha: &str) {
+    let Some(entrada) = parse_linhas_portal(linha).into_iter().next() else {
+        return;
+    };
+    if entrada.eh_monitor {
+        return;
+    }
+    let caminho = elite_core::bus_dir(unsafe { libc::getuid() }).join("bus.sock");
+    let Some((cliente, rx)) =
+        elite_core::bus::BusClient::connect(&caminho, "craft-portal-chooser")
+    else {
+        eprintln!("craft-portal-chooser: não foi possível conectar ao daemon para ativar a janela selecionada");
+        return;
+    };
+    if cliente.send_req(elite_core::BusReq::Snapshot).is_none() {
+        eprintln!("craft-portal-chooser: o daemon não recebeu o pedido de snapshot do ScreenCast");
+        return;
+    }
+    let windows = loop {
+        match rx.recv_timeout(std::time::Duration::from_millis(750)) {
+            Ok(elite_core::BusMsg::Windows { windows }) => break windows,
+            Ok(_) => continue,
+            Err(_) => {
+                eprintln!("craft-portal-chooser: timeout esperando janelas para o ScreenCast");
+                return;
+            }
+        }
+    };
+    let Some(id) = id_janela_portal(&windows, &entrada.titulo) else {
+        eprintln!(
+            "craft-portal-chooser: a janela escolhida '{}' não está no snapshot vivo; o portal ainda recebe a seleção original",
+            entrada.titulo
+        );
+        return;
+    };
+    let Some(req_id) = cliente.send_req(elite_core::BusReq::Activate { id }) else {
+        eprintln!("craft-portal-chooser: o daemon não recebeu a ativação da janela ScreenCast");
+        return;
+    };
+    loop {
+        match rx.recv_timeout(std::time::Duration::from_millis(750)) {
+            Ok(elite_core::BusMsg::Ack { id, ok }) if id == req_id => {
+                if !ok {
+                    eprintln!("craft-portal-chooser: o daemon recusou ativar a janela ScreenCast");
+                }
+                return;
+            }
+            Ok(_) => continue,
+            Err(_) => {
+                eprintln!("craft-portal-chooser: timeout esperando confirmação de ativação ScreenCast");
+                return;
+            }
+        }
+    }
+}
+
 /// O DESCASQUE do prefixo de id (a tolerância de cima): um token
 /// `<digits>` na CABEÇA do rótulo seguido de espaços livres e UM
 /// separador CANÔNICO (`: | - — – · » >`) — com espaço de respiro
@@ -821,7 +886,7 @@ pub fn popover_vivo(pid: u32) -> bool {
 
 /// A INSTÂNCIA ÚNICA do popover (a diretriz da casa, palavra por
 /// palavra — a gramática do craft-pick): lê o pidfile; existe vivo
-/// MESMO título = o TOGGLE (o velho morre com TERM, o chamador sai 0
+/// MESMO título = o TOGGLE (o velho fecha pelo fio do daemon, o chamador sai 0
 /// SEM abrir janela); OUTRO título = o velho cai e o novo veste. O
 /// retorno true é o "saia agora".
 pub fn alterna_instancia_popover(titulo: &str) -> bool {
@@ -831,13 +896,19 @@ pub fn alterna_instancia_popover(titulo: &str) -> bool {
     let titulo_velho = linhas.next().unwrap_or("").to_string();
     if let Some(pid) = pid_velho {
         if popover_vivo(pid) {
-            let _ = std::process::Command::new("kill")
-                .arg("-TERM")
-                .arg(pid.to_string())
-                .status();
+            let caminho = pidfile_popover().with_file_name("bus.sock");
+            let fechado = elite_core::bus::BusClient::connect(&caminho, "craft-popover-toggle")
+                .is_some_and(|(cli, _)| {
+                    cli.publish(&elite_core::BusMsg::FechaOverlays {
+                        who: "craft-popover-toggle".into(),
+                    })
+                });
+            if !fechado {
+                eprintln!("craft-portal-chooser: não foi possível fechar o seletor existente pelo bus; a instância atual foi preservada");
+                return true;
+            }
             if titulo_velho == titulo {
                 // o MESMO menu na tela: o toggle — fecha o velho LIMPO
-                let _ = std::fs::remove_file(pidfile_popover());
                 return true;
             }
         }
@@ -1436,6 +1507,22 @@ mod tests {
         assert!(executavel_em([dir.clone(), vazio.clone()], "gpu-screen-recorder"), "o PATH inteiro é vasculhado");
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::remove_dir_all(&vazio);
+    }
+
+    #[test]
+    fn f171_janela_escolhida_do_portal_casa_titulo_no_snapshot_vivo() {
+        let janela = elite_core::WindowInfo {
+            id: 42,
+            app_id: "hydra-plus".into(),
+            title: Some("Hydra Launcher".into()),
+            focused: false,
+            minimized: true,
+            fullscreen: false,
+            desk: None,
+            on_current_workspace: Some(true),
+        };
+        assert_eq!(id_janela_portal(&[janela], "Hydra Launcher"), Some(42));
+        assert_eq!(id_janela_portal(&[], "Hydra Launcher"), None);
     }
 
     #[test]
@@ -2142,6 +2229,11 @@ mod tests {
             "CRAFT_POPOVER_PIDFILE",
             dir.join("elite/craft-popover.pid"),
         );
+        let sock = dir.join("elite/bus.sock");
+        std::fs::create_dir_all(sock.parent().unwrap()).unwrap();
+        let (_server, _incoming) = elite_core::bus::BusServer::start(&sock).unwrap();
+        let (_listener, rx) =
+            elite_core::bus::BusClient::connect(&sock, "craft-popover").unwrap();
         assert!(popover_vivo(4242), "o argv do chooser é o popover vivo");
         assert!(!popover_vivo(4243), "o sleep nunca é popover");
         assert!(!popover_vivo(999_999), "pid fora do intervalo é morto");
@@ -2154,10 +2246,16 @@ mod tests {
             "mesmo título vivo = toggle (true)"
         );
         assert!(
-            !dir.join("elite/craft-popover.pid").exists(),
-            "o toggle COLHE o pidfile (a saída única)"
+            dir.join("elite/craft-popover.pid").exists(),
+            "o toggle preserva o pidfile até o processo vivo fechar e colher"
         );
-        // o OUTRO título: mata o velho e segue (false — o novo veste)
+        assert!(matches!(
+            rx.recv_timeout(std::time::Duration::from_secs(1)),
+            Ok(elite_core::BusMsg::FechaOverlays { who }) if who == "craft-popover-toggle"
+        ), "o toggle pede fechamento limpo pelo fio");
+        // a instância velha colhe o próprio papel antes do novo título
+        std::fs::remove_file(dir.join("elite/craft-popover.pid")).unwrap();
+        // o OUTRO título: pede o fecho e segue (false — o novo veste)
         std::fs::write(dir.join("elite/craft-popover.pid"), "4242\nProjeção\n").unwrap();
         assert!(
             !alterna_instancia_popover("Energia — tela 5m · bloqueio 5m · suspensão 20m"),

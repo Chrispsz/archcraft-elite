@@ -200,6 +200,7 @@ pub fn reseta_idle() {
             n.destroy();
         }
     }
+
     let conf = casa_idle::conf_vivo();
     if conf.off_min > 0 {
         arma_idle_ms(conf.off_min * 60 * 1000, 1);
@@ -402,6 +403,46 @@ fn acende_telas() {
         .spawn()
     {
         eprintln!("elite-daemon: o wlopm --on não nasceu ({e}) — o despertar do main.rs segue de cinto");
+    }
+}
+
+/// Acordar de OFF_MIN também precisa retreinar o link DP/HDMI e reaplicar
+/// o modo salvo; acender apenas o painel deixa a RX 7600 sem sinal.
+fn recupera_off_min() {
+    static ULTIMO: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    {
+        let mut ultimo = ULTIMO.lock().unwrap_or_else(|e| e.into_inner());
+        if ultimo.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(3)) {
+            return;
+        }
+        *ultimo = Some(std::time::Instant::now());
+    }
+    if let Err(e) = std::thread::Builder::new()
+        .name("elite-display-off-min-recover".into())
+        .spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(800));
+            let recover = std::process::Command::new("/usr/local/bin/craft-display")
+                .arg("recover")
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+            if !matches!(recover, Ok(ref s) if s.success()) {
+                eprintln!("elite-daemon: craft-display recover falhou após OFF_MIN (o display.log contém o diagnóstico)");
+                return;
+            }
+            let apply = std::process::Command::new("/usr/local/bin/craft-display")
+                .arg("apply")
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+            if !matches!(apply, Ok(ref s) if s.success()) {
+                eprintln!("elite-daemon: craft-display apply falhou após OFF_MIN (o display.log contém o diagnóstico)");
+            }
+        })
+    {
+        eprintln!("elite-daemon: o worker de recover OFF_MIN não nasceu: {e}");
     }
 }
 
@@ -1349,6 +1390,9 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     crate::gaveta_desce();
                 }
                 if focou {
+                    crate::nucleo::pub_bus(&BusMsg::FechaOverlays {
+                        who: format!("elite-daemon-focus:{id}"),
+                    });
                     // E194 T3 — TODO FOCO APRENDE A MESA (o buraco de era:
                     // o aprendizado só corria atrás do PULO sintetizado da
                     // barra — a janela aberta pelo clique da DOCK nunca era
@@ -1561,6 +1605,7 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
                 // de sempre do sono real — ESTA aqui é a do degrau OFF_MIN)
                 if *tipo == 1 {
                     acende_telas();
+                    recupera_off_min();
                 }
                 if *tipo == 0 {
                     estado.trava_armada = false;

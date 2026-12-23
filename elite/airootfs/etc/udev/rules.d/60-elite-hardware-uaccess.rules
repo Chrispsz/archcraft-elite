@@ -94,7 +94,7 @@ ACTION=="add|change", SUBSYSTEM=="hidraw", KERNELS=="0005:2dc8:*", TAG+="uaccess
 # udevd vestimenta o $$ → $ ANTES de entregar à shell e o loop recebe
 # o $h que SEMPRE pediu. A lei da porteira: nenhum $<ident> cru no
 # valor do RUN — só $$ escapado ou substituição conhecida.)
-ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", RUN{program}+="/bin/sh -c 'for h in /sys%p/../../hidraw/hidraw*; do if [ -e \"$$h\" ]; then udevadm test-builtin uaccess \"$$h\"; fi; done'
+ACTION=="add|change", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_JOYSTICK}=="1", RUN{program}+="/bin/sh -c 'for h in /sys%p/../../hidraw/hidraw*; do if [ -e \"$$h\" ]; then udevadm test-builtin uaccess \"$$h\"; fi; done'"
 ACTION=="add|change", KERNEL=="uinput", MODE="0660", GROUP="input", TAG+="uaccess"
 ACTION=="add|change", KERNEL=="uhid", MODE="0660", GROUP="input", TAG+="uaccess"
 # Android USB — adb/fastboot/scrcpy (os vendors do AOSP + a casa: o

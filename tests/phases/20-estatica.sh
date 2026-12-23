@@ -160,13 +160,25 @@ if grep -q '^desiredgov=' "elite/airootfs/etc/gamemode.ini" 2>/dev/null; then
 else
     t_ok "gamemode v170.2: o gamemoded NÃO veste mais governor de era (o desiredgov sai do mestre e do rig)"
 fi
-file_has "gamemode v170.5: o disable_splitlock veste a casa (o procsysctl de era morre por config)" "elite/airootfs/etc/gamemode.ini" 'disable_splitlock=1'
+file_has "gamemode v171: o GameMode não altera split-lock (o elite-power permanece dono exclusivo)" "elite/airootfs/etc/gamemode.ini" 'disable_splitlock=0'
+file_hasnt "gamemode v171: nenhuma chamada procsysctl fica no mestre" "elite/airootfs/etc/gamemode.ini" 'procsysctl'
+file_has "gamemode v171: a fixture AMD exige governor powersave no perfil balanceado" "tests/phases/59-jogo-rig.sh" 'perfil AMD: o balanceado veste powersave'
+file_has "gamemode v171: a fixture AMD exige EPP balance_performance" "tests/phases/59-jogo-rig.sh" 'perfil AMD: o balanceado preserva EPP balance_performance'
+file_hasnt "chooser v171: o popover não mantém idle_add contínuo" "crates/craft-portal-chooser/src/ui.rs" 'glib::idle_add'
+file_has "chooser v171: as respostas cruzadas voltam pelo contexto GTK" "crates/craft-portal-chooser/src/ui.rs" 'contexto.invoke'
+file_has "dump v171: ClientCount lê propriedade via get-property e valida o tipo i" "crates/craft-dump-rs/src/main.rs" 'parse_busctl_i32'
+file_has "dump v171: o parser ClientCount rejeita tipo inesperado" "crates/craft-dump-rs/src/lib.rs" 'f171_clientcount_parseia_o_tipo_e_valor_de_busctl'
+file_has "dump v171: o teto vivo de nofile é 1048576" "crates/craft-dump-rs/src/main.rs" 'a casa: 1048576'
+file_has "dump v171: processos usam /usr/bin/ps e não o alias procs" "crates/craft-dump-rs/src/main.rs" 'vec!["/usr/bin/ps", "aux", "--sort=-rss"]'
+file_has "dump v171: ausência de privilégio nomeia o requisito sudo" "crates/craft-dump-rs/src/main.rs" 'polkit: (requer sudo)'
+file_has "dump v171: pacman -Qkk polkit é executado apenas como root" "crates/craft-dump-rs/src/main.rs" 'args(["-Qkk", "polkit"])'
+file_hasnt "dump v171: caudas de log não são repetidas na seção curta" "crates/craft-dump-rs/src/main.rs" 'as caudas da sessão (~/.cache/elite'
 file_has "gamemode v170.5: a perícia do dump documentada no mestre (a cura polkit nomeada)" "elite/airootfs/etc/gamemode.ini" 'A cura em duas'
 file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico scope Device não veste o cabo)" "crates/elite-daemon/src/game.rs" 'v170.5 — A CERCA DO GAMEPAD'
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v170.4: pkgrel 170.3 no molde do elite-system (a DECIMAL do testing — o gate da promoção aceita, a estável fica com a inteira)" ".ci/build.sh" 'pkgrel=170.6'
+file_has "build v171.0: pkgrel 171.0 no molde do elite-system (a dose do Lote A veste E41)" ".ci/build.sh" 'pkgrel=171.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -658,7 +670,7 @@ file_has "dump: o modo --full (o consolidado limpo E146)" "crates/craft-dump-rs/
 file_has "post-transaction: o debloat DESACOPLADO do processo ALPM (1.0-120 F1: o hook corre DENTRO do pacman com o db.lck PRESO — a prova do dump-119: as 8 remoções de era morriam no mesmo segundo 18:10:11; o worker systemd-run espera o lock sumir e veste a invocação única FORA dele)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'systemd-run --unit=elite-debloat --collect'
 file_has "post-transaction: o pacman-init mascarado no sistema instalado (−4,35s de boot; a Live preservada pelo /run/archiso)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman-init.service'
 file_hasnt "post-upgrade: o pacman -Rns DO DEBLOAT NÃO volta ao scriptlet (v161: o modo pacotes é o ÚNICO portador — UM alvo fixo, o yay de era, e SÓ no worker da fronteira db.lck FORA do processo ALPM)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pacman -Rns --noconfirm $_deb'
-file_has "post-upgrade v161: o modo pacotes corre FORA da transação (o guard despacha o worker da fronteira — a MESMA escola F28-b do recomeço do trio)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'exec /usr/local/bin/elite-post-upgrade pacotes --agora'
+file_has "post-upgrade v171: o worker continua no modo pacotes após a fronteira segura" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'set -- pacotes --agora "${3:-0}"'
 file_has "post-upgrade: mitigations=off no GRUB da dose" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mitigations=off'
 file_has "tune: o scx-lavd direto também no painel" "$AIROOTFS/usr/local/bin/elite-tune" 'scx-lavd.service'
 file_has "probe: o lock privado também no probe da sessão" "$AIROOTFS/usr/local/bin/elite-session-probe" 'session.lock'
@@ -739,7 +751,8 @@ file_has "skel v156: o override do gparted PRESERVA a rota da casa (o craft-root
 # o dump v2.1: os 3 estados do bus + a perícia dos benignos + as caudas
 file_has "dump: o bus de 3 estados (MORTO ≠ CALADO — dois réus distintos)" "crates/craft-dump-rs/src/lib.rs" 'pub enum ColheitaBus'
 file_has "dump: a perícia dos erros conhecidos do boot" "crates/craft-dump-rs/src/lib.rs" 'pub fn anota_conhecido'
-file_has "dump: as caudas da sessão no papel" "crates/craft-dump-rs/src/main.rs" 'as caudas da sessão'
+file_has "dump: as caudas de logs aparecem uma vez no consolidado" "crates/craft-dump-rs/src/main.rs" 'LOGS RECENTES (~/.cache/elite'
+file_has "dump: o consolidado limita cada log às linhas recentes" "crates/craft-dump-rs/src/main.rs" 'ultimas_linhas(&txt, craft_dump_rs::JANELA_LOG)'
 file_has "dump: o pactl veste o runtime do dono (o pkexec vê o PipeWire)" "crates/craft-dump-rs/src/main.rs" 'fn colhe_com_runtime'
 # o respawn visual nas trocas de monitor
 file_has "daemon: o DRM uevent re-sinaliza a dock/barra (o refresh de pele)" "crates/elite-daemon/src/main.rs" 'craft-dock-rs'
@@ -1088,7 +1101,8 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: o pkgrel da dose é 170.6 (elite-system 1.0-170.6 — A DOSE DA PILHA DO DONO: o modo estado dos popovers (--aplica/--rele/--termina) com os verbos do molde no CLI, a pilha de overlays no fio, o botão de Projeção da barra com visibilidade dinâmica, a cerca polkit do gamemode com o NO explícito, o retaggeio do gesto nativo + a reconciliação do desk=None, o backoff do resume e o retry do SEGUIDOR F35, a impressão do chão do recover e o craft-dump com a perícia do SIGSEGV + a telemetria do BT)" "$BS" 'pkgrel=170.6'
+file_has "build.sh: pkgrel=171.0 para o Lote A (chooser, OFF_MIN, memória, áudio, dump e pós-transação)" "$BS" 'pkgrel=171.0'
+file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
 else
@@ -1885,7 +1899,10 @@ file_has "grub v167: o tema de emergência é simétrico (30/40/30)" "$AIROOTFS/
 #    recusado em toda dose com o stderr engolido, o dispatch carimbando
 #    v163, o E200 recriando o wants do iwd 4s depois da ceifa e o
 #    theme.txt do GRUB ausente por dias com o pacote registrado) ══
-file_has "worker v165: o db.lck NO CHÃO já é fronteira (a recusa 'unable to lock database' de era morre — o worker é o único caminho)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'if [ "${2:-}" != "--agora" ] && [ -e /var/lib/pacman/db.lck ]; then'
+file_has "worker v171: a espera usa a existência do lock e a morte do pacman-mãe" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'espera_fronteira_pacman()'
+file_has "worker v171: timeout fecha sem executar pacman" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'operação recusada sem executar pacman'
+file_has "worker v171: a transação exige ancestral pacman identificado" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'pacman_mae_pid >/dev/null 2>&1'
+file_has "scx v171: pacnew órfão só é adotado se o destino não existe" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'if [ -f /etc/default/scx.pacnew ]; then'
 file_has "worker v165: a recusa ganha o STDERR REAL (o rc + o rabo do mktemp — a escola F24)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '2>"$_v165p_err"'
 file_has "worker v165: o despacho carimba v165 (a mensagem de v163 narrava conteúdo de v164)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'v165: o modo pacotes do post-upgrade DESPACHADO'
 file_has "debloat v165: o F22 lê o Required By em LC_ALL=C (o campo traduzido do pt_BR fazia o sed casar NADA — '(ninguém)' mentindo)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'LC_ALL=C pacman -Qi'
@@ -3595,7 +3612,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.5→170.6: o pkgrel da dose acompanha a frente (170.5→170.6 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
+file_has "build v171.0: o pkgrel da dose acompanha a frente (170.6→171.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3693,7 +3710,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.5→170.6: o pkgrel da dose acompanha a frente (170.5→170.6 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
+file_has "build v171.0: o pkgrel da dose acompanha a frente (170.6→171.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4316,6 +4333,8 @@ file_has "hook F22: o hook do recomeço entra no pacote (usr/share/libalpm/hooks
 file_has "hook F22: o Exec do hook convoca o modo sessao do post-upgrade (o caminho curto — nada de migração no fim da transação)" ".ci/build.sh" 'Exec = /usr/local/bin/elite-post-upgrade sessao'
 file_has "dose F22: o post-upgrade ganha o modo sessao (o caminho curto do hook)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '= "sessao" ]; then'
 file_has "dose F22: o recomeço do trio via --machine (a diretriz literal: daemon-reload + restart SEM derrubar a sessão)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'systemctl --user --machine="${_rt_user}@.host" restart'
+file_has "dose F22 v171: restart deduplicado pelo PID da transação" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'session-restart-pacman.pid'
+file_has "dose F22 v171: worker conserva o PID pai para a deduplicação" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'sessao --agora "${3:-0}"'
 file_has "dose F22: o daemon solto de era sai ANTES do restart (a prova da não-duplicata E30)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pkill -u "$_rt_uid" -x elite-daemon'
 file_has "dose F22: a migração do autostart v5 (o lançador solto vira units — grep-gated, backup ao lado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'MIGRADO pro v5'
 file_has "dose F22: o saneamento do rc.xml (a blacklist estrita de era do Openbox — o banner vermelho morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ACOES_ERA'
@@ -4552,7 +4571,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v170.5: o pkgrel 170.6 da dose (170.5→170.6 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=170.6'
+file_has "build v171.0: o pkgrel 171.0 da dose (170.6→171.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=171.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5222,7 +5241,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v170.5: o carimbo do elite-system é 170.6 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=170.6'
+file_line_exact "build v171.0: o carimbo do elite-system é 171.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=171.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5422,7 +5441,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.5→170.6: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
+file_has "build v171.0: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5480,7 +5499,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v170.5→170.6: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=170.6'
+file_has "build v171.0: o pkgrel da dose da energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=171.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO

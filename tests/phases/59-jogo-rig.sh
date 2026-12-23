@@ -85,9 +85,11 @@ mkdir -p "$AMD/sys/devices/system/cpu/cpu0/cpufreq" "$AMD/sys/devices/system/cpu
          "$AMD/sys/devices/system/cpu/cpufreq" \
          "$AMD/sys/class/drm/card0/device" "$AMD/proc/sys/kernel" "$AMD/run"
 echo amd-pstate-epp       > "$AMD/sys/devices/system/cpu/cpu0/cpufreq/scaling_driver"
-echo schedutil            > "$AMD/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"
+echo "performance powersave" > "$AMD/sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors"
+echo "performance powersave" > "$AMD/sys/devices/system/cpu/cpu1/cpufreq/scaling_available_governors"
+echo powersave            > "$AMD/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"
 echo balance_performance  > "$AMD/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference"
-echo schedutil            > "$AMD/sys/devices/system/cpu/cpu1/cpufreq/scaling_governor"
+echo powersave            > "$AMD/sys/devices/system/cpu/cpu1/cpufreq/scaling_governor"
 echo balance_performance  > "$AMD/sys/devices/system/cpu/cpu1/cpufreq/energy_performance_preference"
 echo 0                    > "$AMD/sys/devices/system/cpu/cpufreq/boost"
 echo 0x1002               > "$AMD/sys/class/drm/card0/device/vendor"
@@ -104,8 +106,8 @@ knob "jogo AMD: o DPM da GPU veste high"                                "$AMD" "
 knob "jogo AMD: o pp_power_profile_mode veste 3D_FULL_SCREEN"           "$AMD" "sys/class/drm/card0/device/pp_power_profile_mode" 1
 knob "jogo AMD: o split_lock_mitigate cai a 0 (Wine/Proton sem engasgo)" "$AMD" "proc/sys/kernel/split_lock_mitigate" 0
 file_exists "jogo AMD: o snapshot nasce em /run/elite/game-state.json" "$AMD/run/elite/game-state.json"
-grep -q '"sys/devices/system/cpu/cpu0/cpufreq/scaling_governor": "schedutil"' "$AMD/run/elite/game-state.json" 2>/dev/null \
-    && t_ok "jogo AMD: o snapshot fotographou o chão ANTES (schedutil no papel)" \
+grep -q '"sys/devices/system/cpu/cpu0/cpufreq/scaling_governor": "powersave"' "$AMD/run/elite/game-state.json" 2>/dev/null \
+    && t_ok "jogo AMD: o snapshot fotographou o chão ANTES (powersave no papel)" \
     || t_fail "jogo AMD: o snapshot fotographou o chão antes" "a chave do governador pré-jogo não está no papel"
 
 # A IDEMPOTÊNCIA: o papel vivo JAMAIS é re-fotografado (os valores de
@@ -118,7 +120,7 @@ cmp -s "$AMD/snapshot-antes.txt" "$AMD/run/elite/game-state.json" \
 
 # A SAÍDA: os valores EXATOS de antes voltam e o papel MORRE
 run_power "$AMD" modo balanceado >/dev/null 2>&1
-knob "saída AMD: o governador volta EXATO (schedutil)"                   "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/scaling_governor" schedutil
+knob "saída AMD: o governador volta EXATO (powersave)"                   "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/scaling_governor" powersave
 knob "saída AMD: o EPP volta EXATO (balance_performance)"               "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference" balance_performance
 knob "saída AMD: o boost volta EXATO (0)"                                "$AMD" "sys/devices/system/cpu/cpufreq/boost" 0
 knob "saída AMD: o DPM volta EXATO (auto)"                               "$AMD" "sys/class/drm/card0/device/power_dpm_force_performance_level" auto
@@ -128,7 +130,8 @@ file_absent "saída AMD: o papel do snapshot MORRE na saída"              "$AMD
 
 # sem papel, o perfil veste o chão de sempre (a segunda saída é perfil)
 run_power "$AMD" modo balanceado >/dev/null 2>&1
-knob "perfil AMD: sem papel o balanceado veste schedutil"                "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/scaling_governor" schedutil
+knob "perfil AMD: o balanceado veste powersave quando schedutil não existe" "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/scaling_governor" powersave
+knob "perfil AMD: o balanceado preserva EPP balance_performance"         "$AMD" "sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference" balance_performance
 
 # v157 (E43) — O CABO NA BATERIA: o modo `bateria` (a porta do PerfilCabo do
 # daemon) veste o EPP balance_power + o DPM low — o meio termo do
