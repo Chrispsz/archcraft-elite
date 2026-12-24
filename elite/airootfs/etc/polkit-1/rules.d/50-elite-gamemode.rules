@@ -41,24 +41,29 @@
 // fábrica do pacote (auth_admin — a janela de senha em todo
 // gamemoderun) e o NO devolve a recusa NOMEADA SEM prompt e SEM
 // janela: o sysfs fica de UM dono só (o elite-power) e o journal fica
-// com a negativa de lei. Os ids cobertos são os QUATRO nomes conhecidos
-// da família (os dois REAIS dos helpers + os dois inventados de era —
-// vedar um id que a .policy não fala é INERTE, nunca especulação):
+// com a negativa de lei. Os ids cobertos são os nomes REAIS da
+// .policy (a bancada do fechamento-175 leu o arquivo do gamemode
+// 1.8.2-3.1 no rig: governor-helper, gpu-helper, cpu-helper e
+// procsys-helper — o `profile-helper` de era era nome INVENTADO e
+// saiu do vedado: vedar id que a .policy não fala é INERTE):
 //   · cpu-helper    (cpugovctl)   → NO
 //   · procsys-helper (procsysctl) → NO
-//   · governor-helper / profile-helper (os nomes de era) → NO
+//   · governor-helper (o nome REAL da .policy) → NO
 // O gpu-helper segue LIBERADO para o wheel (a F16.1 intacta) e MORTO
 // pela config (apply_gpu_optimisations ausente no gamemode.ini — sem
 // chave, o gamemoded nunca o chama; o dump prova: zero gpuclockctl no
 // dia inteiro).
 //
-// NOTA HONESTA DE BANCADA (a .policy real não existe no sandbox): o
-// mapeamento cpu-helper=cpugovctl / procsys-helper=procsysctl vem do
-// comportamento FOTOGRAFADO (os dois helpers executando sob a regra de
-// 5 ids) + o nome natural dos binários. A bancada fecha o byte-exato
-// com `pacman -Qo /usr/share/polkit-1/actions/` + a leitura da .policy
-// do gamemode 1.8.2 (o protocolo vive no VERIFY-QUEUE da dose) — o NO
-// pelos quatro nomes cobre os dois cenários SEM chute.
+// v176 — A NOTA DE BANCADA FECHADA (a bancada do fechamento-175
+// provou a cerca no rig: `gamemoderun /usr/bin/true` → o pkexec
+// devolveu 'Not authorized' no /usr/lib/gamemode/cpugovctl (exit 127,
+// 'Failed to update cpu governor policy'), o energy_performance_
+// preference permaneceu balance_performance e o elite-daemon aceitou
+// o Inhibit de 'com.feralinteractive.GameMode' (cookie 4) — UM dono
+// só no sysfs e o jogo segue com o inibidor da casa; o 'Skipping
+// ioprio' segue o ruído esperado documentado no gamemode.ini).
+// O mapeamento cpu-helper=cpugovctl / procsys-helper=procsysctl é o
+// FOTOGRAFADO + o LIDO da .policy real (gamemode 1.8.2-3.1 no rig).
 // ═══════════════════════════════════════════════════════════════════════
 polkit.addRule(function(action, subject) {
     // A CERCA DO DONO ÚNICO: os helpers de governor/procsys JAMAIS
@@ -67,8 +72,7 @@ polkit.addRule(function(action, subject) {
     var vedado = [
         "com.feralinteractive.GameMode.cpu-helper",
         "com.feralinteractive.GameMode.procsys-helper",
-        "com.feralinteractive.GameMode.governor-helper",
-        "com.feralinteractive.GameMode.profile-helper"
+        "com.feralinteractive.GameMode.governor-helper"
     ];
     if (vedado.indexOf(action.id) >= 0) {
         return polkit.Result.NO;

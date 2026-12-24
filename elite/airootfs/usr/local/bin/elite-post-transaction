@@ -232,12 +232,44 @@ if [ -r "$ELITE_SYSCTL_GAMING" ] && [ -r "$ELITE_SYSCTL" ]; then
     fi
 fi
 unset _v153_dedup
+# ── v176 (fechamento-175) — A DEDUP DENTRO DO PRÓPRIO CONF ────────────────
+#      (a prova do fechamento-175: o rig vivo carrega o
+#      99-elite-performance.conf com `net.core.default_qdisc = fq`
+#      DUPLICADO no fim — fóssil de mão de era apenso ao arquivo que é
+#      backup= do pacote (a mão local sobrevive a TODA dose) e NENHUMA
+#      vigia olhava o PRÓPRIO arquivo — a v153 só cruza os confes ENTRE
+#      si). A lei: cada chave fala UMA vez — a PRIMEIRA ocorrência
+#      fica, as réplicas saem com backup e voz; a chave de FORA da casa
+#      que aparece UMA vez segue domínio do dono (intocada).
+_v176_dedup=0
+if [ -r "$ELITE_SYSCTL" ]; then
+    _v176_dups="$(sed -n 's/^-*\([a-z][a-z0-9_.]*\)[[:space:]]*=.*/\1/p' "$ELITE_SYSCTL" 2>/dev/null | sort | uniq -d)"
+    if [ -n "$_v176_dups" ]; then
+        cp -p "$ELITE_SYSCTL" \
+            "/etc/sysctl.d/99-elite-performance.conf.bak-elite-v176-$(date +%Y%m%d 2>/dev/null || echo dia)" 2>/dev/null || true
+        for _v176_k in $_v176_dups; do
+            # a PRIMEIRA ocorrência fica; as réplicas de baixo saem
+            sed -i "0,/^-*${_v176_k}[[:space:]]*=/!{/^-*${_v176_k}[[:space:]]*=/d}" "$ELITE_SYSCTL" 2>/dev/null \
+                && _v176_dedup=$((_v176_dedup + 1))
+        done
+        unset _v176_k
+    fi
+    if [ "$_v176_dedup" -gt 0 ]; then
+        tlog "sysctl v176: ${_v176_dedup} chave(s) duplicada(s) DENTRO do 99-elite-performance.conf ceifada(s) (a primeira ocorrência fica — o fóssil apenso de era sai; backup .bak-elite-v176-*)"
+    fi
+fi
+unset _v176_dedup _v176_dups
 if [ -r "$ELITE_SYSCTL" ]; then
     drift=""
     while IFS= read -r line; do
         case "$line" in ''|'#'*) continue ;; esac
         key="${line%%=*}"; val="${line#*=}"
         key="$(printf '%s' "$key" | awk '{$1=$1;print}')"
+        # v176 — O PREFIXO '-' SAI DA CHAVE (a mitigação do hook v176: o
+        # systemd-sysctl ignora falha pontual na chave com traço, mas o
+        # `sysctl -n -chave` do juiz de drift trataria o traço como
+        # FLAG — a chave nua é a que o kernel fala)
+        key="${key#-}"
         val="$(printf '%s' "$val" | awk '{$1=$1;print}')"
         [ -n "$key" ] || continue
         cur="$(sysctl -n "$key" 2>/dev/null || true)"

@@ -877,6 +877,16 @@ do_recover() {
             fi
         fi
     fi
+    # v176 — A MARCA DO RESUME NASCE COM O CICLO (a perícia do
+    # fechamento-175: o save-event das 14:02:45 gravou 'arrangement'
+    # logo após o recover do UNLOCK PURO — o DPMS off/on do lock SEM
+    # sono S3; a marca de 45s só nascia no hook de sistema (thaw real),
+    # o gate resume_fresco do save-event via a marca VELHA/ausente e a
+    # re-treina do driver vestia 'escolha'. O recover É a reversão do
+    # driver por definição — quem corre o ciclo escreve a marca: os
+    # eventos wl_output dos 45s seguintes seguem NÃO gravando (o apply
+    # re-assegura o conf do dono).
+    : > "$RESUME_MARK" 2>/dev/null || true
     printf '%s\n' "$nomes" | while IFS= read -r nome; do
         [ -n "$nome" ] || continue
         # o modo: o PERSISTIDO no conf manda; sem conf, o atual do estado

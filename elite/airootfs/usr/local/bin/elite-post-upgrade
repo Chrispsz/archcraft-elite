@@ -4027,9 +4027,10 @@ if systemctl mask $_cad >/dev/null 2>&1; then
     tlog "cadência: elite-channel/bootupdate/sysupdate aposentados e MASCARADOS (E128 — a constituição §5; os timers de update não renascem)"
 fi
 
-# ── 2b. F14 (1.0-133) → v159 — OS TIMERS ESSENCIAIS COM JUÍZO DE ──
-#      ARMAZENAMENTO: paccache.timer (o pacman-contrib E75.1 é depends
-#      da dose — o drop-in mantém as ÚLTIMAS 2 versões) e
+# ── 2b. F14 (1.0-133) → v159 → v176 — OS TIMERS ESSENCIAIS COM JUÍZO ──
+#      DE ARMAZENAMENTO: paccache.timer (o pacman-contrib E75.1 é depends
+#      da dose — o drop-in mantém a ÚLTIMA 1 versão, a POLÍTICA ÚNICA F26
+#      do elite-clean e da dose) e
 #      systemd-timesyncd.service (o NTP da base) SEMPRE; o fstrim.timer
 #      SÓ em raiz de SSD/NVMe (o /sys/block do disco da raiz decide —
 #      TRIM em HD mecânico é ruído sem ganho; a v159 fecha a conta da
@@ -4040,7 +4041,7 @@ _pu_dev="$(findmnt -no SOURCE / 2>/dev/null | sed 's|/dev/||; s|p[0-9]*$||; s|[0
 _pu_rota=""
 [ -n "$_pu_dev" ] && [ -r "/sys/block/$_pu_dev/queue/rotational" ]     && _pu_rota="$(cat "/sys/block/$_pu_dev/queue/rotational" 2>/dev/null || true)"
 if systemctl enable paccache.timer systemd-timesyncd.service >/dev/null 2>&1; then
-    tlog "timers F14→v159: paccache (-k2) + timesyncd habilitados (manutenção silenciosa de fábrica)"
+    tlog "timers F14→v159: paccache (-k1 — a política única F26) + timesyncd habilitados (manutenção silenciosa de fábrica)"
 else
     tlog "timers F14→v159: enable recusado (unidade ausente? no-op honesto — a transação re-tenta)"
 fi
@@ -4125,6 +4126,16 @@ if [ "$_mib" -gt 0 ] 2>/dev/null; then
         # 1048576 das referências EAC — um dono por chave); o regen de era
         # replantava o número velho SOB o dono novo em toda passada de rig
         # antigo (a ordem lexical salvava o boot, o arquivo mentia a lei).
+        # v176 — O TRIO DA REDE VOLTOU AO REGEN (a prova do fechamento-
+        # 175: o regen de era nascia SEM o BBR+fq — o rig velho que
+        # vestia o regen perdia as chaves de rede do pacote no próximo
+        # boot; o bloco é bbr-aware como a lei única do elite-tune E37 e
+        # o default_qdisc veste o prefixo '-' da mitigação do hook).
+        _pu_net=""
+        if grep -qw bbr /proc/sys/net/ipv4/tcp_available_congestion_control 2>/dev/null; then
+            _pu_net="-net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr"
+        fi
         printf '%s\n' \
             "# ── ELITE: performance consolidado (E137 — regenerado pelo post_upgrade; a ordem PROMPT 3: swappiness 180 com zram zstd + MGLRU)" \
             "vm.swappiness = 180" \
@@ -4139,8 +4150,10 @@ if [ "$_mib" -gt 0 ] 2>/dev/null; then
             "vm.dirty_background_ratio = 5" \
             "vm.dirty_ratio = 10" \
             "vm.compaction_proactiveness = 0" \
+            ${_pu_net:+"$_pu_net"} \
             > /etc/sysctl.d/99-elite-performance.conf 2>/dev/null \
-            && tlog "sysctl: 99-elite-performance.conf REGENERADO com a lei E137 (RAM ${_mib} MiB → swappiness 180 + dirty 5/10 + compaction 0; o max_map_count NÃO nasce aqui — o dono é o 99-elite-gaming.conf da F16, fóssil 2147483642 aposentado pela F19)"
+            && tlog "sysctl: 99-elite-performance.conf REGENERADO com a lei E137 (RAM ${_mib} MiB → swappiness 180 + dirty 5/10 + compaction 0${_pu_net:+ + rede BBR/fq}; o max_map_count NÃO nasce aqui — o dono é o 99-elite-gaming.conf da F16, fóssil 2147483642 aposentado pela F19)"
+        unset _pu_net
     elif [ "$_tem_sw" != "$_sw" ]; then
         sed -i "s/^vm\.swappiness *=.*/vm.swappiness = 180/" /etc/sysctl.d/99-elite-performance.conf 2>/dev/null \
             && tlog "sysctl: swappiness recalibrado → 180 (a ordem PROMPT 3 na dose — o drift do 30-zram.rules do vendor morre pela regra 81 da casa)"
@@ -4578,6 +4591,25 @@ if [ -r "$_PK50_SRC" ]; then
     fi
 fi
 unset _PK50_SRC _PK50_DST
+
+# ── v176 (fechamento-175) — A POSSENTEIRO DO FÓSSIL 49-elite-desktop ──────
+#      (a perícia: o 49-elite-desktop.rules NUNCA viajou no pacote — o
+#      build.sh empacota as 49/50-power/50-network/50-gamemode e o rig
+#      carregava a cópia de ISO de era (3-nov) com o bloco
+#      NetworkManager morto julgando ação fantasma; as ações VIVAS dele
+#      — power-off/reboot/hibernate + múltiplas sessões,
+#      suspend-ignore-inhibit e timedated1.* — migraram para a
+#      50-elite-power.rules consolidada (gramática wheel && active, MAIS
+#      ESTREITA que o local && active de era). O fóssil sai do rig COM
+#      VOZ — aposentado como .elite-fossil, nunca apagado às cegas.)
+if [ -f /etc/polkit-1/rules.d/49-elite-desktop.rules ]; then
+    if mv -f /etc/polkit-1/rules.d/49-elite-desktop.rules \
+            /etc/polkit-1/rules.d/49-elite-desktop.rules.elite-fossil 2>/dev/null; then
+        tlog "polkit v176: 49-elite-desktop.rules APOSENTADO (.elite-fossil — o fóssil de ISO que nunca viajou no pacote; as ações vivas moram na 50-elite-power.rules consolidada: wheel ativo, gramática da casa)"
+    else
+        tlog "polkit v176: FALHA ao aposentar o 49-elite-desktop.rules — a regra morta segue (o polkit ignora .rules de ISO de era sobrepostas pela 50 consolidada)"
+    fi
+fi
 
 # ── F16.2 — O GAMEMODE COM PLENO PODER NO RIG VIVO (a evidência do
 #      dump: 'pkexec .../cpugovctl set performance ... Not authorized'
@@ -8066,14 +8098,14 @@ if [ -f /usr/share/icons/default/index.theme ] \
 fi
 _f14_r_sessao='sem labwc aberto — o próximo login JÁ nasce com tudo'
 [ "${_f14_sessao:-0}" = 1 ] && _f14_r_sessao='labwc VIVO — o reconfigure aplicou o novo rc.xml na hora, sem logout'
-_f14_r_veredito='→ Sessão pronta: nada pede reinício.'
+_f14_r_veredito='→ Sessão pronta (desta dose: nada pede reinício — o VEREDITO FINAL da fila do pacman é do hook pós-transação, que ainda corre depois deste resumo).'
 [ "${_f14_reinicia:-0}" = 1 ] && _f14_r_veredito='→ RECOMENDAÇÃO: reinicie a máquina para o kernel/bootloader novo (as peles e o desktop de usuário já valem sem reinício).'
 
 printf '%s\n' \
     '═══ elite-post-upgrade · RESUMO DA DOSE (o papel completo: /var/log/elite-post-upgrade.log) ═══' \
     "· GRUB/bootloader: ${_f14_r_grub} · kernel: ${_f14_r_kernel}" \
     "· Peles da casa:   ${_f14_r_pele}" \
-    "· Timers:          paccache(-k2)/fstrim/timesyncd ${_f14_r_timers}" \
+    "· Timers:          paccache(-k1 — a política única F26)/fstrim/timesyncd ${_f14_r_timers}" \
     "· Firefox:         ${_f14_r_ff} · cursor default: ${_f14_r_cur}" \
     "· Sessão:          ${_f14_r_sessao}" \
     "${_f14_r_veredito}" \

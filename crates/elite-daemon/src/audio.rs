@@ -53,24 +53,55 @@ pub struct SinkPorta {
     pub name: String,
     #[serde(default)]
     pub description: String,
+    /// v176 — o pactl manda "availability": null quando a porta não
+    /// fala do jugo (o blueprint do pro-audio da bancada): Option
+    /// mastiga o null E o ausente (o serde de String recusava o
+    /// arquivo inteiro — a lição do fechamento-175).
     #[serde(default)]
-    pub availability: String,
+    pub availability: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+/// o canal do pactl: o value chega como OBJETO {"value": X}, número
+/// cru OU string com sufixo % — os três formatos nascem f64 0..1.5+
+/// (a lição do craft-audio E138 vestida na porta da tipagem).
+#[derive(Debug, Clone, Default)]
 pub struct VolCanal {
-    /// o pactl manda o value como 1.000000 (float) OU "1.000000"
-    /// (string) — o juízo mastiga os DOIS formatos (a lição do
-    /// craft-audio E138: o '45%' com sufixo também entra)
-    #[serde(default, deserialize_with = "f64_tol")]
     pub value: f64,
 }
 
+impl<'de> serde::Deserialize<'de> for VolCanal {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let bruto = serde_json::Value::deserialize(d)?;
+        let valor = match &bruto {
+            serde_json::Value::Object(m) => m.get("value").cloned(),
+            outro => Some(outro.clone()),
+        };
+        Ok(VolCanal { value: f64_da_value(valor.as_ref().unwrap_or(&serde_json::Value::Null)) })
+    }
+}
+
 /// o mapa de canais do pactl ({"front-left": {"value": 0.45}, ...}).
+/// v176 — O CANAL É UM MAPA DE VERDADE (a prova do fechamento-175: o
+/// perfil pro-audio da 0c_00.4 cria sinks com canais aux0/aux1 e o
+/// microfone fifine fala mono — o front-left de era deixava o volume
+/// cair no 1.0 calado; o mapa lê o canal que EXISTE).
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct VolumeMap {
-    #[serde(default, rename = "front-left")]
-    pub front_left: Option<VolCanal>,
+    #[serde(flatten)]
+    pub canais: std::collections::BTreeMap<String, VolCanal>,
+}
+
+impl VolumeMap {
+    /// a ordem da casa: front-left (o estéreo de sempre) → mono (o
+    /// fifine) → o PRIMEIRO disponível (aux0/aux1 do pro-audio — o
+    /// BTreeMap entrega a ordem determinística).
+    pub fn valor(&self) -> Option<f64> {
+        self.canais
+            .get("front-left")
+            .or_else(|| self.canais.get("mono"))
+            .or_else(|| self.canais.values().next())
+            .map(|c| c.value)
+    }
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -83,8 +114,14 @@ pub struct SinkData {
     pub name: String,
     #[serde(default)]
     pub description: String,
+    /// v176 — O PRO-AUDIO FALA NULL (a causa raiz do bus congelado do
+    /// fechamento-175: o perfil pro-audio da 0c_00.4 entrega sinks com
+    /// `"active_port": null` e `"ports": []` — o serde de String
+    /// RECUSAVA O ARRAY INTEIRO, o censo voltava vazio calado e o
+    /// último snapshot publicado ficava preso no bus (66) com o
+    /// wpctl vivo em 0.50. Option mastiga null E ausente).
     #[serde(default)]
-    pub active_port: String,
+    pub active_port: Option<String>,
     /// E156 (1.0-107.3) — o mudo REAL do pactl (a fonte "mute": true/false):
     /// o AudioState do bus vestia o `false` cravado desde sempre — a
     /// telemetria do dump reportava "nunca mudo" num trono mudo. O campo
@@ -100,31 +137,20 @@ pub struct SinkData {
 }
 
 impl SinkData {
-    /// o volume 0..1 da frente esquerda (o piso da voz julga por ele).
+    /// o volume 0..1 do canal que fala (o piso da voz julga por ele).
     pub fn volume(&self) -> f64 {
-        self.volume
-            .as_ref()
-            .and_then(|v| v.front_left.as_ref())
-            .map(|c| c.value)
-            .unwrap_or(1.0)
+        self.volume.as_ref().and_then(|v| v.valor()).unwrap_or(1.0)
     }
 }
 
-/// o value pode vir como número OU string (com sufixo %) — a tolerância.
-fn f64_tol<'de, D>(d: D) -> Result<f64, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    use serde_json::Value;
-    let v = Value::deserialize(d)?;
-    Ok(match v {
-        Value::Number(n) => n.as_f64().unwrap_or(1.0),
-        Value::String(s) => {
-            // E195 T5 — A GRAMÁTICA ÚNICA: a STRING "45%" vira a MESMA
-            // fração do número 0.45 (o campo value nasce SEMPRE 0..1.5+
-            // — o *100 da publicação é a ÚNICA conversão; o de era
-            // multiplicava a string já-percentuada por 100 DE NOVO e o
-            // u8 saturava em 255)
+/// o value pode vir como número OU string (com sufixo %) — a tolerância
+/// (a mesma gramática única E195 T5: a STRING "45%" vira a MESMA fração
+/// do número 0.45 — o campo nasce SEMPRE 0..1.5+ e o *100 da publicação
+/// é a ÚNICA conversão).
+fn f64_da_value(v: &serde_json::Value) -> f64 {
+    match v {
+        serde_json::Value::Number(n) => n.as_f64().unwrap_or(1.0),
+        serde_json::Value::String(s) => {
             let t = s.trim();
             if let Some(sem) = t.strip_suffix('%') {
                 sem.trim().parse::<f64>().map(|v| v / 100.0).unwrap_or(1.0)
@@ -133,7 +159,7 @@ where
             }
         }
         _ => 1.0,
-    })
+    }
 }
 
 // ── as CLASSES (o juízo puro — a porta dos testes) ───────────────────────
@@ -434,23 +460,23 @@ pub fn julga_porta(s: &SinkData) -> Option<Veredito> {
     if fones.is_empty() {
         return None;
     }
-    let disp: Vec<&&SinkPorta> = fones.iter().filter(|p| p.availability == "yes").collect();
+    let disp: Vec<&&SinkPorta> = fones.iter().filter(|p| p.availability.as_deref() == Some("yes")).collect();
     if let Some(pf) = disp.first() {
-        if s.active_port != pf.name {
+        if s.active_port.as_deref() != Some(pf.name.as_str()) {
             return Some(Veredito::Porta {
                 sink: s.name.clone(),
                 porta: pf.name.clone(),
                 descricao: if pf.description.is_empty() { pf.name.clone() } else { pf.description.clone() },
             });
         }
-    } else if !s.active_port.is_empty() {
+    } else if s.active_port.as_deref().is_some_and(|p| !p.is_empty()) {
         let ativa_e_fone = s
             .ports
             .iter()
-            .any(|p| p.name == s.active_port && wire(p));
+            .any(|p| Some(p.name.as_str()) == s.active_port.as_deref() && wire(p));
         if ativa_e_fone {
             // o fone saiu: volta para a 1ª porta disponível que NÃO é fio
-            if let Some(outra) = s.ports.iter().find(|p| p.availability == "yes" && !wire(p)) {
+            if let Some(outra) = s.ports.iter().find(|p| p.availability.as_deref() == Some("yes") && !wire(p)) {
                 return Some(Veredito::Porta {
                     sink: s.name.clone(),
                     porta: outra.name.clone(),
@@ -561,7 +587,11 @@ pub fn play_multi_on() -> bool {
     };
     let id_modulo = saida.trim().to_string();
     // o default veste o COMBINE (todo stream segue o default de sempre)
+    // v176 — LC_ALL=C em TODA chamada pactl/wpctl: os subcomandos de TEXTO
+    // formatam número pela locale (a vírgula decimal do pt_BR quebraria o
+    // parse em outra era; o json é insensível, a blindagem é da casa)
     let ok = Command::new("pactl")
+        .env("LC_ALL", "C")
         .args(["set-default-sink", NOME_COMBINE])
         .output()
         .map(|o| o.status.success())
@@ -570,6 +600,7 @@ pub fn play_multi_on() -> bool {
         // o módulo nasceu mas o default não vestiu: o módulo cai NA HORA
         // (o combine sem default é um sink morto no grafo)
         let _ = Command::new("pactl")
+            .env("LC_ALL", "C")
             .args(["unload-module", &id_modulo])
             .output();
         log_audio("PLAY MULTI: o set-default-sink recusou — o módulo caiu (o grafo segue limpo)");
@@ -613,6 +644,7 @@ pub fn play_multi_off() -> bool {
     let mut caiu = false;
     if !id_modulo.is_empty() {
         caiu = Command::new("pactl")
+            .env("LC_ALL", "C")
             .args(["unload-module", &id_modulo])
             .output()
             .map(|o| o.status.success())
@@ -625,6 +657,7 @@ pub fn play_multi_off() -> bool {
                 if linha.contains("module-combine-sink") && linha.contains(NOME_COMBINE) {
                     let Some(id) = linha.split_whitespace().next() else { continue };
                     caiu = Command::new("pactl")
+                        .env("LC_ALL", "C")
                         .args(["unload-module", id])
                         .output()
                         .map(|o| o.status.success())
@@ -641,6 +674,7 @@ pub fn play_multi_off() -> bool {
         let sinks = lista_sinks();
         if sinks.iter().any(|s| s.name == volta) {
             let _ = Command::new("pactl")
+                .env("LC_ALL", "C")
                 .args(["set-default-sink", &volta])
                 .output();
         }
@@ -664,7 +698,7 @@ pub fn play_multi_ceifa_orfao() {
         for linha in list.lines() {
             if linha.contains("module-combine-sink") && linha.contains(NOME_COMBINE) {
                 let Some(id) = linha.split_whitespace().next() else { continue };
-                let _ = Command::new("pactl").args(["unload-module", id]).output();
+                let _ = Command::new("pactl").env("LC_ALL", "C").args(["unload-module", id]).output();
                 log_audio("PLAY MULTI: módulo órfão de sessão passada CEIFADO no arranque");
             }
         }
@@ -684,18 +718,34 @@ pub fn grava_conhecidos(p: &Path, sinks: &[SinkData]) {
 // ── a EXECUÇÃO (o efeito raro por evento — o pactl é a porta CLI do PipeWire)
 
 fn pactl(args: &[&str]) -> Option<String> {
-    let saida = Command::new("pactl").args(args).output().ok()?;
+    let saida = Command::new("pactl").env("LC_ALL", "C").args(args).output().ok()?;
     if !saida.status.success() {
         return None;
     }
     Some(String::from_utf8_lossy(&saida.stdout).trim().to_string())
 }
 
+/// v176 — O PARSE COM VOZ (a lição do fechamento-175: o censo voltava
+/// vazio CALADO — o `unwrap_or_default` de era engolia a causa exata e
+/// o bus congelava no último snapshot sem NENHUMA linha no papel; o
+/// erro do serde agora nasce no audio.log com a causa para a perícia).
+fn sinks_do_json(json: &str) -> Vec<SinkData> {
+    match serde_json::from_str(json) {
+        Ok(v) => v,
+        Err(e) => {
+            log_audio(&format!(
+                "pactl json: o parse RECUSOU ({e}) — o censo volta vazio e o ouvidor re-tenta no próximo evento do PipeWire (a causa exata no papel, nunca o silêncio de era — v176)"
+            ));
+            Vec::new()
+        }
+    }
+}
+
 pub fn lista_sinks() -> Vec<SinkData> {
     let Some(json) = pactl(&["-f", "json", "list", "sinks"]) else {
         return Vec::new();
     };
-    serde_json::from_str(&json).unwrap_or_default()
+    sinks_do_json(&json)
 }
 
 pub fn default_sink() -> String {
@@ -727,14 +777,14 @@ fn fonte_muda() -> bool {
     let Some(json) = pactl(&["-f", "json", "list", "sources"]) else {
         return false;
     };
-    let fontes: Vec<SinkData> = serde_json::from_str(&json).unwrap_or_default();
+    let fontes = sinks_do_json(&json);
     fontes.iter().find(|s| s.name == nome).map(|s| s.mute).unwrap_or(false)
 }
 
 /// E132 — o default CONFIGURADO do WirePlumber (o wpctl status fala;
 /// 'auto_null' aqui = a doença mesmo com o runtime aparentando saúde).
 pub fn configured_sink() -> String {
-    let Ok(out) = Command::new("wpctl").arg("status").output() else {
+    let Ok(out) = Command::new("wpctl").env("LC_ALL", "C").arg("status").output() else {
         return String::new();
     };
     if !out.status.success() {
@@ -824,6 +874,7 @@ pub fn aplica(v: &Veredito) -> bool {
         Veredito::Nada => true,
         Veredito::Reafirmar { sink } => {
             let ok = Command::new("pactl")
+                .env("LC_ALL", "C")
                 .args(["set-default-sink", sink])
                 .output()
                 .map(|o| o.status.success())
@@ -835,6 +886,7 @@ pub fn aplica(v: &Veredito) -> bool {
         }
         Veredito::Trocar { sink, motivo, piso } => {
             let ok = Command::new("pactl")
+                .env("LC_ALL", "C")
                 .args(["set-default-sink", sink])
                 .output()
                 .map(|o| o.status.success())
@@ -849,6 +901,7 @@ pub fn aplica(v: &Veredito) -> bool {
                 // E140 — O PISO DA VOZ: quem chega ao trono com zero
                 // ganha 40% (nunca mais o 'vol: 0.00' mudo do dump)
                 let ok = Command::new("pactl")
+                    .env("LC_ALL", "C")
                     .args(["set-sink-volume", sink, "40%"])
                     .output()
                     .map(|o| o.status.success())
@@ -861,6 +914,7 @@ pub fn aplica(v: &Veredito) -> bool {
                 // F12 — o mudo sai junto do piso (a saída que herda o
                 // trono zerada NUNCA fica muda: 'sem iniciar mutado/zerado')
                 let ok = Command::new("pactl")
+                    .env("LC_ALL", "C")
                     .args(["set-sink-mute", sink, "0"])
                     .output()
                     .map(|o| o.status.success())
@@ -873,6 +927,7 @@ pub fn aplica(v: &Veredito) -> bool {
         }
         Veredito::Porta { sink, porta, descricao } => {
             let ok = Command::new("pactl")
+                .env("LC_ALL", "C")
                 .args(["set-sink-port", sink, porta])
                 .output()
                 .map(|o| o.status.success())
@@ -958,6 +1013,7 @@ pub fn segue_streams(para: &str, indices: &[u32]) -> usize {
     let mut movidos = 0usize;
     for idx in indices {
         let ok = Command::new("pactl")
+            .env("LC_ALL", "C")
             .arg("move-sink-input")
             .arg(idx.to_string())
             .arg(para)
@@ -979,7 +1035,15 @@ pub fn lista_sink_inputs() -> Vec<SinkInputData> {
     let Some(json) = pactl(&["-f", "json", "list", "sink-inputs"]) else {
         return Vec::new();
     };
-    serde_json::from_str(&json).unwrap_or_default()
+    match serde_json::from_str(&json) {
+        Ok(v) => v,
+        Err(e) => {
+            log_audio(&format!(
+                "pactl json (sink-inputs): o parse RECUSOU ({e}) — o seguidor F35 fica em silêncio nesta rodada (v176)"
+            ));
+            Vec::new()
+        }
+    }
 }
 
 /// A RODADA COMPLETA: avalia, aplica, grava conhecidos e PUBLICA o
@@ -1235,6 +1299,7 @@ pub fn publica_estado(sinks: &[SinkData], dflt: &str) {
 /// o pactl normalizado).
 fn foto_wpctl(alvo: &str) -> Option<(f64, bool)> {
     let out = Command::new("wpctl")
+        .env("LC_ALL", "C")
         .arg("get-volume")
         .arg(alvo)
         .output()
@@ -1251,7 +1316,7 @@ fn foto_wpctl(alvo: &str) -> Option<(f64, bool)> {
 }
 
 /// E195 T5 — o PARSER NORMALIZADO da fração (a belt da queda: com a
-/// gramática única do f64_tol o campo é SEMPRE fração 0..1.5+ — o
+/// gramática única do f64_da_value o campo é SEMPRE fração 0..1.5+ — o
 /// percent é o *100 de sempre, o clamp da publicação segura o teto).
 fn percent(v: f64) -> f64 {
     v * 100.0
@@ -1399,6 +1464,7 @@ pub fn thread_subscribe() {
             return;
         }
         let Ok(mut filho) = Command::new("pactl")
+            .env("LC_ALL", "C")
             .arg("subscribe")
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -1516,11 +1582,20 @@ mod tests {
             index: 0,
             name: nome.to_string(),
             description: desc.to_string(),
-            active_port: String::new(),
+            active_port: None,
             mute: false,
-            volume: Some(VolumeMap { front_left: Some(VolCanal { value: vol }) }),
+            volume: Some(vmap_front_left(vol)),
             ports: vec![],
             properties: props,
+        }
+    }
+
+    /// o mapa de canais de teste (o front-left do estéreo de sempre)
+    fn vmap_front_left(vol: f64) -> VolumeMap {
+        VolumeMap {
+            canais: [("front-left".to_string(), VolCanal { value: vol })]
+                .into_iter()
+                .collect(),
         }
     }
 
@@ -1528,7 +1603,7 @@ mod tests {
         SinkPorta {
             name: nome.to_string(),
             description: desc.to_string(),
-            availability: avail.to_string(),
+            availability: if avail.is_empty() { None } else { Some(avail.to_string()) },
         }
     }
 
@@ -1761,16 +1836,16 @@ mod tests {
             porta("analog-output-speaker", "Caixas de som", "yes"),
             porta("analog-output-headphones", "Fone de ouvido", "no"),
         ];
-        s.active_port = "analog-output-speaker".into();
+        s.active_port = Some("analog-output-speaker".into());
         // fone indisponível, ativa é caixa: nada
         assert_eq!(julga_porta(&s), None);
         // o fone CHEGOU: a porta troca para ele
-        s.ports[1].availability = "yes".into();
+        s.ports[1].availability = Some("yes".into());
         let v = julga_porta(&s).unwrap();
         assert!(matches!(v, Veredito::Porta { ref porta, .. } if porta == "analog-output-headphones"));
         // e o fone SAIU com a ativa DELE: volta para a caixa
-        s.active_port = "analog-output-headphones".into();
-        s.ports[1].availability = "no".into();
+        s.active_port = Some("analog-output-headphones".into());
+        s.ports[1].availability = Some("no".into());
         let v = julga_porta(&s).unwrap();
         assert!(matches!(v, Veredito::Porta { ref porta, .. } if porta == "analog-output-speaker"));
     }
@@ -1872,9 +1947,53 @@ mod tests {
         let s = &sinks[0];
         assert_eq!(s.name, "alsa_output.pci-0000_14_0");
         assert_eq!(s.ports.len(), 1);
-        assert_eq!(s.active_port, "analog-output-speaker");
+        assert_eq!(s.active_port.as_deref(), Some("analog-output-speaker"));
         assert!((s.volume() - 0.395312).abs() < 1e-9);
         assert_eq!(classifica(s), Classe::Ok);
+    }
+
+    /// v176 — A PROVA DO FECHAMENTO-175 (o bug crítico da bancada): o
+    /// perfil `alsa_card.pci-0000_0c_00.4=pro-audio` cria sinks com
+    /// `active_port: null`, `ports: []` e canais `aux0`/`aux1` — o
+    /// parser de era RECUSAVA O ARRAY INTEIRO (String não veste null)
+    /// e o censo voltava VAZIO CALADO: o bus congelava no último
+    /// snapshot (66) com o wpctl vivo em 0.50. O array agora parseia
+    /// INTEIRO e o volume lê o canal que EXISTE.
+    #[test]
+    fn v176_o_pro_audio_da_bancada_parseia_inteiro() {
+        let json = r#"[
+            {"name":"alsa_output.pci-0000_0c_00.4.pro-output-0","description":"Áudio interno Pro","active_port":null,"ports":[],"mute":false,"volume":{"aux0":{"value":0.70},"aux1":{"value":0.70}}},
+            {"name":"alsa_output.pci-0000_0c_00.4.pro-output-1","description":"Áudio interno Pro 1","active_port":null,"ports":[],"volume":{"aux0":0.55}},
+            {"name":"bluez_output.ED_25_F0_0E_B7_A4.1","description":"HB200","active_port":null,"ports":[{"name":"headset-output","description":"Headset","availability":"yes"},{"name":"headset-hf-output","description":"Headset HF","availability":null}],"mute":false,"volume":{"front-left":{"value":0.50},"front-right":{"value":0.50}}},
+            {"name":"alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback","description":"fifine Microphone Mono","volume":{"mono":{"value":1.0}}}
+        ]"#;
+        let sinks: Vec<SinkData> =
+            serde_json::from_str(json).expect("o pro-audio parseia INTEIRO (null não derruba o array)");
+        assert_eq!(sinks.len(), 4, "todos os sinks nascem no censo");
+        // o pro-audio: porta null é None, ports vazio é a lista vazia
+        assert_eq!(sinks[0].active_port, None);
+        assert!(sinks[0].ports.is_empty());
+        assert!((sinks[0].volume() - 0.70).abs() < 1e-9, "aux0/aux1 veste o primeiro canal do mapa");
+        // o canal cru (número sem objeto) também veste
+        assert!((sinks[1].volume() - 0.55).abs() < 1e-9, "o número cru do canal é o value");
+        // o bluez: front-left de sempre E a porta com availability null
+        assert!((sinks[2].volume() - 0.50).abs() < 1e-9);
+        assert_eq!(sinks[2].ports.len(), 2);
+        assert_eq!(sinks[2].ports[0].availability.as_deref(), Some("yes"));
+        assert_eq!(sinks[2].ports[1].availability, None, "availability null veste None");
+        // o fifine: mono
+        assert!((sinks[3].volume() - 1.0).abs() < 1e-9, "o mono do fifine é o canal da voz");
+        // a classe segue a lei: o pro-audio onboard é Ok (não hdmi, não bad)
+        assert_eq!(classifica(&sinks[0]), Classe::Ok);
+        // e o censo de era NÃO voltaria vazio: a fonte (sources json) é a
+        // MESMA tipagem — o pro-input-0/2 do dump parseia idem
+        let fontes_json = r#"[
+            {"name":"alsa_input.pci-0000_0c_00.4.pro-input-0","active_port":null,"ports":[],"volume":{"aux0":{"value":1.0},"aux1":{"value":1.0}}},
+            {"name":"alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback","volume":{"mono":{"value":1.0}}}
+        ]"#;
+        let fontes: Vec<SinkData> = serde_json::from_str(fontes_json).expect("o source pro-input idem");
+        assert_eq!(fontes.len(), 2);
+        assert!((fontes[1].volume() - 1.0).abs() < 1e-9);
     }
 
     // ── F35 (1.0-155) — O SEGUIDOR DE STREAMS ATIVOS ──────────────────────

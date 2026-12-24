@@ -4808,7 +4808,25 @@ pkgver=1.0
 #      sessão (o left-over do cgroup morre — KillMode=process intacto)
 #      e a migração v175_portal_sem_gsr colhe o comentário morto do
 #      gravador do config vivo do portal.
-pkgrel=175.0
+#      v176.0 (1.0-176.0): a higiene do FECHAMENTO-175 — o parse do
+#      áudio veste o pro-audio da bancada (active_port null/ports vazio/
+#      canais aux0-aux1: o array parseia INTEIRO, o volume lê o canal
+#      que existe, o erro de parse nasce no papel e o LC_ALL=C blinda o
+#      pactl da vírgula decimal — o bus congelado 66×0.50 morre), o
+#      veredito fio × pipewire do craft-dump confere VOLUME e MUDO, o
+#      sysctl veste o prefixo '-' no default_qdisc (o hook da transação
+#      gritava ENOENT), o regen da dose volta a entregar o trio BBR/fq,
+#      a dedup v176 ceifa chaves duplicadas DENTRO do performance.conf,
+#      o paccache alinha à política única -k1 (override E resumo), o
+#      resumo da dose defere o reboot final ao hook pós-transação, o
+#      clean narra o que vestiu e distingue falha pré-reboot, o VRR
+#      falho carrega o stderr do wlr-randr, o recover escreve a marca
+#      do resume (o save do unlock puro sem S3), as 2 strings schedutil
+#      do boot falam o governador do driver, o profile-helper inventado
+#      sai da cerca do gamemode (bancada fechada) e a 49-elite-desktop
+#      consolida na 50-elite-power (wheel ativo — o fóssil de ISO
+#      aposentado com voz).
+pkgrel=176.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

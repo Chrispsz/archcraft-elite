@@ -29,6 +29,17 @@
 #     no .desktop novo dos DOIS galpões de exportação) e o
 #     elite-post-upgrade (a dose da F29 chama UMA passada no boot novo).
 #
+# v176 — O CANAL DA CASA É O --USER (a bancada do fechamento-175 leu os
+#     overrides do rig: o --user veste o MESA_SHADER_CACHE_MAX_SIZE e o
+#     --system carrega SÓ um devices=all de mão de fora — o afinador
+#     NUNCA escreveu lá: o `flatpak override --system` pede AUTENTICAÇÃO
+#     de admin e as units do tuner correm COMO O DONO, então a passada
+#     do canal --system recusa calada (best-effort honesto). A linha
+#     `devices=all` no --system é mão de fora (dono/app — o afinador só
+#     veste --device=input POR APP de jogo), domínio do dono: intocada.
+#     O que é DO AFINADOR no papel do --show: MESA_SHADER_CACHE_MAX_SIZE,
+#     GameMode, AMD_VULKAN_ICD, SDL_VIDEODRIVER e devices=input).
+#
 # O CONTRATO: roda como o DONO (as units user e o post-upgrade via
 # runuser); rc 0 sempre (best-effort honesto — o flatpak ausente é
 # silêncio, a falha de um app não mata a passada dos outros).

@@ -316,7 +316,12 @@ pub fn veste_arranque() {
     // tomada, pct) e o perfil nasce do hardware — na bateria o EPP
     // balance_power (power < 25%) com o DPM low, na tomada o balanceado de
     // sempre; o desktop segue nascendo balanceado por construção.
-    let mut voz = "o plano de força veste o default balanceado (schedutil · balance_performance · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)".to_string();
+    // v176 — O GOVERNADOR É DO DRIVER (a varredura do fechamento-175:
+    // o rig do dono fala amd-pstate-epp com performance/powersave — o
+    // schedutil hardcoded de era mentia no journal do boot; o
+    // elite-power veste o coerente do driver (powersave + EPP no
+    // amd-pstate-epp/intel_pstate, schedutil no acpi-cpufreq))
+    let mut voz = "o plano de força veste o default balanceado (o governador do DRIVER: powersave+EPP balance_performance no amd-pstate-epp/intel_pstate, schedutil no acpi-cpufreq · GPU auto · VRR desligado — o jogo de era não atravessa o crash; o snapshot vivo do F29 devolve o chão exato)".to_string();
     if let Some((p, c)) = le_cabo().and_then(|(nb, t, pct)| perfil_do_cabo(nb, t, pct)) {
         *PERFIL.lock().unwrap_or_else(|e| e.into_inner()) = p;
         CRITICO.store(c, Ordering::SeqCst);
@@ -587,7 +592,11 @@ fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
     match saida {
         Ok(o) if o.status.success() => {
             eprintln!(
-                "elite-daemon: jogo/perfil aplicado — modo {modo} (CPU {gov} · GPU {dpm} — o sysfs multi-hardware vestiu)"
+                // v176 — o {gov} é o plano NOMINAL (plano_de_forca é a lei
+                // do par); o sysfs veste o COERENTE DO DRIVER (o
+                // amd-pstate-epp não fala schedutil — o elite-power mapeia
+                // e o papel deixa de mentir o nome do governador no boot)
+                "elite-daemon: jogo/perfil aplicado — modo {modo} (plano nominal CPU {gov} · GPU {dpm} — o elite-power veste o coerente do driver no sysfs)"
             );
         }
         Ok(o) => {

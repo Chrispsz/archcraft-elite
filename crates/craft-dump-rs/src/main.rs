@@ -651,7 +651,17 @@ fn main() {
                 .map(str::trim)
                 .collect();
             if linhas.is_empty() {
-                say(&format!("  {canal}: nada do afinador (a passada ainda não vestiu — o .path acorda na instalação)"));
+                if canal == "--system" {
+                    // v176 — o texto certo do canal (a bancada do
+                    // fechamento-175: o --system do rig carrega só o
+                    // devices=all de mão de fora — o afinador nunca
+                    // escreveu lá: o override --system pede ADMIN e as
+                    // units do tuner correm como o DONO; o canal da
+                    // casa é o --user)
+                    say(&format!("  {canal}: nada do afinador (o override --system pede admin — as units do tuner correm como o dono e o canal da casa é o --user; linha estranha como devices=all é mão de fora, não do afinador)"));
+                } else {
+                    say(&format!("  {canal}: nada do afinador (a passada ainda não vestiu — o .path acorda na instalação)"));
+                }
             } else {
                 falou += 1;
                 say(&format!("  {canal}:"));
@@ -814,17 +824,32 @@ fn main() {
     say(&format!("  escuro: {}", craft_dump_rs::veredito_escuro(color_scheme.as_deref(), ini_dark)));
     // (c) O FIO × O PIPEWIRE — o default do pactl (o chão) contra o
     //     áudio publicado no bus.sock (o fio): o estado velho do daemon
-    //     engasgado é o DIVERGE que o papel nomeia
-    let (bus_sink, bus_bt) = match &colheita_bus {
+    //     engasgado é o DIVERGE que o papel nomeia.
+    //     v176 — O VOLUME TAMBÉM CONFERE (a prova do fechamento-175: a
+    //     CLASSE batia com o fio congelado em 66 e o chão em 0.50 — o
+    //     wpctl do DEFAULT_SINK é o número do chão no MESMO veredito)
+    let (bus_sink, bus_bt, bus_vol, bus_mudo) = match &colheita_bus {
         craft_dump_rs::ColheitaBus::Vivo(c) => (
             c.audio.as_ref().and_then(|a| a.sink_name.clone()),
             c.audio.as_ref().map(|a| a.sink_bluetooth).unwrap_or(false),
+            c.audio.as_ref().map(|a| a.sink_volume),
+            c.audio.as_ref().map(|a| a.sink_muted).unwrap_or(false),
         ),
-        _ => (None, false),
+        _ => (None, false, None, false),
     };
+    let chao_vol = colhe_da_sessao(&["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
+        .and_then(|s| craft_dump_rs::wpctl_volume(&s))
+        .map(|(v, _)| v);
     say(&format!(
         "  fio × pipewire: {}",
-        craft_dump_rs::veredito_fio_audio(pactl_sink.as_deref(), bus_sink.as_deref(), bus_bt)
+        craft_dump_rs::veredito_fio_audio(
+            pactl_sink.as_deref(),
+            bus_sink.as_deref(),
+            bus_bt,
+            chao_vol,
+            bus_vol,
+            bus_mudo,
+        )
     ));
     // (d) O POLKIT NO CHÃO — read_dir puro (a perícia de era usava glob
     //     zsh desprotegido; aqui é o fs do binário): as .policy, as
@@ -867,7 +892,10 @@ fn main() {
             .output()
         {
             Ok(out) => {
-                say(&format!("    exit status: {}", out.status));
+                // v176 — o Display do ExitStatus JÁ fala 'exit status: N'
+                // (o formato de era imprimia 'exit status: exit status: 1'
+                // — a prova do fechamento-175); o código cru é o número
+                say(&format!("    exit code: {}", out.status.code().unwrap_or(-1)));
                 let texto = format!(
                     "{}{}",
                     String::from_utf8_lossy(&out.stdout),

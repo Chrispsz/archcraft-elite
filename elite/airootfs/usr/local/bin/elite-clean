@@ -692,17 +692,25 @@ RAM_MIN_MIB="${ELITE_CLEAN_RAM_MIN_MIB:-20480}"
 case "$RAM_MIN_MIB" in ''|*[!0-9]*) RAM_MIN_MIB=20480 ;; esac
 step "fase 1 · RAM: pagecache limpo + compactação (sem fechar app nenhum)"
 RAM_ANTES="$(mem_available_mib)"
+# v176 — O NARRADOR DO QUE RODOU (a prova do fechamento-175: o papel
+# dizia 'pulo honesto' no F16.1 e a linha F8 logo abaixo jurava
+# 'drop_caches=1 + compact_memory' no MESMO segundo — o log de era
+# narrava o desenho, não o gesto; o papel agora fala o que VESTIU)
+RAM_FEZ=""
 if [ "$(id -u)" = 0 ]; then
   if [ "$RAM_ANTES" -ge "$RAM_MIN_MIB" ]; then
     echo "  RAM abundante (${RAM_ANTES} MiB livres ≥ ${RAM_MIN_MIB} MiB) — o pagecache segue NO chão (o kernel devolve sozinho sob pressão; nada a recuperar)"
     clog "ram F16.1: pulo honesto — MemAvailable ${RAM_ANTES} MiB ≥ limiar ${RAM_MIN_MIB} MiB (drop_caches/compact só vestem na escassez)"
+    RAM_FEZ="pulo F16.1 — o pagecache seguiu no chão (nada vestiu)"
   else
     sync
     sysctl -w vm.drop_caches=1 >/dev/null 2>&1 || echo 1 > /proc/sys/vm/drop_caches 2>/dev/null || true
     echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
+    RAM_FEZ="drop_caches=1 + compact_memory"
   fi
 else
   echo "  (sem root: o pagecache/compactação pedem raiz — a medição e o blueman seguem)"
+  RAM_FEZ="sem root — só a medição"
 fi
 # o blueman-applet OCIOSO (o Bluetooth da casa é da BARRA: bus.sock +
 # bluetoothctl — o applet de bandeja é o residente de era; só desce SEM
@@ -711,13 +719,14 @@ if pgrep -x blueman-applet >/dev/null 2>&1 && ! pgrep -x blueman-manager >/dev/n
   if pkill -x blueman-applet 2>/dev/null; then
     echo "  blueman-applet ocioso ENCERRADO (o Bluetooth é da barra — nenhuma janela do manager aberta)"
     clog "ram F8: blueman-applet ocioso encerrado (sem blueman-manager vivo — o Bluetooth é da barra)"
+    RAM_FEZ="${RAM_FEZ:+$RAM_FEZ + }blueman ocioso"
     sleep 1
   fi
 fi
 RAM_DEPOIS="$(mem_available_mib)"
 RAM_GANHO=$(( RAM_DEPOIS - RAM_ANTES ))
 (( RAM_GANHO < 0 )) && RAM_GANHO=0
-clog "ram F8: MemAvailable ${RAM_ANTES}→${RAM_DEPOIS} MiB (+${RAM_GANHO} MiB — drop_caches=1 + compact_memory + blueman ocioso)"
+clog "ram F8: MemAvailable ${RAM_ANTES}→${RAM_DEPOIS} MiB (+${RAM_GANHO} MiB — ${RAM_FEZ:-nada vestiu nesta passada})"
 }
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -863,7 +872,11 @@ _failed="$(systemctl --failed --no-legend --plain 2>/dev/null | sed '/^[[:space:
 if [ -n "$_failed" ]; then
   printf '⚠ units FAILED (%s linha(s)) — olho neles:\n' "$(printf '%s\n' "$_failed" | wc -l)"
   printf '%s\n' "$_failed" | sed 's/^/  /'
-  clog "saúde: units FAILED no fim da limpeza: $(printf '%s' "$_failed" | tr '\n' ';')"
+  # v176 — A NOTA PRÉ-REBOOT (a prova do fechamento-175: o
+  # snapper-timeline.service aparecia FAILED logo após a dose que
+  # upgradeou o snapper — a falha era da UNIDADE da versão velha ainda
+  # carregada; o reboot (ou systemctl reset-failed) cura o papel)
+  clog "saúde: units FAILED no fim da limpeza: $(printf '%s' "$_failed" | tr '\n' ';') (nota v176: falha nascida ANTES do reboot corrente persiste no papel até o reboot — systemctl reset-failed limpa o réu carregado de versão velha)"
 else
   printf '✔ saúde: 0 units failed (systemctl --failed limpo)\n'
 fi

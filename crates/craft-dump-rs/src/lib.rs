@@ -765,14 +765,43 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
         assert_eq!(classe_do_nome_do_sink("alsa_output.pci-0000_14_0"), "analógica");
         assert_eq!(classe_do_nome_do_sink("alsa_output.pci-0000_0c_0.3.hdmi-stereo"), "hdmi");
         // o fio espelha o chão (a classe bate — o mesmo rádio dos dois lados)
-        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("HB200"), true).starts_with("CONFERE"));
-        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), Some("Starship"), false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("HB200"), true, None, None, false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), Some("Starship"), false, None, None, false).starts_with("CONFERE"));
         // o fio MENTE (o chão é rádio e o fio diz fio — estado velho)
-        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("Starship"), false).starts_with("DIVERGE"));
+        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("Starship"), false, None, None, false).starts_with("DIVERGE"));
         // o fio calado com o chão vivo (o daemon engasgado)
-        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), None, false).starts_with("DIVERGE"));
+        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), None, false, None, None, false).starts_with("DIVERGE"));
         // sem pactl o papel nomeia, não inventa
-        assert!(veredito_fio_audio(None, Some("x"), false).starts_with("SEM pactl"));
+        assert!(veredito_fio_audio(None, Some("x"), false, None, None, false).starts_with("SEM pactl"));
+    }
+
+    #[test]
+    fn v176_o_fio_x_o_pipewire_confere_o_volume_e_o_mudo() {
+        // A PROVA DO FECHAMENTO-175: a classe batia (o rádio dos dois
+        // lados) e o veredito dizia CONFERE com o fio PRESO em 66 e o
+        // chão do wpctl em 0.50 — o número agora entra no juízo
+        let congelado = veredito_fio_audio(
+            Some("bluez_output.ED_25_F0_0E_B7_A4.1"),
+            Some("HB200"),
+            true,
+            Some(50),
+            Some(66),
+            false,
+        );
+        assert!(congelado.starts_with("DIVERGE"), "o fio 66 contra o chão 50 é VELHO — o congelado do pro-audio nomeado");
+        assert!(congelado.contains("VOLUME"), "o veredito nomeia o VOLUME velho");
+        // o número vivo na tolerância de 1% segue CONFERE
+        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, Some(50), Some(51), false).starts_with("CONFERE"));
+        // sem o número de um dos lados o juízo de CLASSE fala (nunca inventa)
+        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, None, Some(66), false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, Some(50), None, false).starts_with("CONFERE"));
+        // o percent do wpctl (o chão do juízo): 'Volume: 0.50' → (50, false)
+        assert_eq!(wpctl_volume("Volume: 0.50\n"), Some((50, false)));
+        assert_eq!(wpctl_volume("Volume: 0.66 [MUTED]\n"), Some((66, true)));
+        assert_eq!(wpctl_volume("Volume: 1.50\n"), Some((150, false)));
+        assert_eq!(wpctl_volume("Volume: 0.457\n"), Some((46, false)), "o arredondamento é o do sempre");
+        assert_eq!(wpctl_volume("sem número"), None);
+        assert_eq!(wpctl_volume(""), None);
     }
 
     #[test]
@@ -861,7 +890,10 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
         assert!(linhas[0].contains("34 action(s)"));
         assert!(linhas[1].contains("org.archcraft.elite.update.policy"));
         let vazio = polkit_resumo(0, 0, &[]);
-        assert!(vazio[1].contains("rig de prova"));
+        // v176 — a frase precisa: zero .policy é o DESENHO da casa (as
+        // .rules autorizam policykit.exec/login1.*/GameMode.*)
+        assert!(vazio[1].contains("nenhuma action .policy da CASA"));
+        assert!(vazio[1].contains(".rules"));
     }
 
     #[test]
@@ -1672,11 +1704,22 @@ pub fn parse_busctl_i32(texto: &str) -> Option<i32> {
 /// 1.0-122 F3 (L-1 espelho) — O VEREDITO DO FIO × PIPEWIRE: o default
 /// do pactl (o chão) contra o estado publicado no bus.sock (o fio) —
 /// a classe do sink tem que BATER (o fio que mente é o daemon
-/// engasgado publicando estado velho). Puro — a porta dos testes.
+/// engasgado publicando estado velho).
+/// v176 — O VOLUME E O MUDO ENTRAM NO JUÍZO (a prova do fechamento-175:
+/// o veredito de era dizia CONFERE com a CLASSE certa enquanto o fio
+/// seguia PRESO em 66 e o chão do wpctl falava 0.50 — o daemon
+/// engasgado do pro-audio congelava o snapshot e a classe continuava
+/// certa; a partir daqui o NUMERO também confere). Puro — a porta dos
+/// testes: `pactl_volume` é o percent do wpctl (0..150) do chão e o
+/// `bus` é o par (volume, mudo) publicado no fio — None de qualquer
+/// lado deixa o juízo de CLASSE falar (nunca inventa número).
 pub fn veredito_fio_audio(
     pactl_default: Option<&str>,
     bus_sink: Option<&str>,
     bus_bluetooth: bool,
+    pactl_volume: Option<u8>,
+    bus_volume: Option<u8>,
+    bus_mudo: bool,
 ) -> &'static str {
     let Some(pactl) = pactl_default else {
         return "SEM pactl (rig de prova — nomeado, não inventado)";
@@ -1687,13 +1730,24 @@ pub fn veredito_fio_audio(
 
     let chao = classe_do_nome_do_sink(pactl);
     let fio = if bus_bluetooth { "bluetooth" } else { "analógica" };
-    if chao == fio {
-        "CONFERE — o fio espelha o PipeWire (a mesma classe de saída)"
-    } else if chao == "bluetooth" || fio == "bluetooth" {
-        "DIVERGE — o fio e o chão discordam no RÁDIO (o estado publicado é velho: o daemon reinicia no próximo evento)"
-    } else {
-        "DIVERGE — o fio e o chão discordam (o estado publicado é velho)"
+    if chao != fio {
+        if chao == "bluetooth" || fio == "bluetooth" {
+            return "DIVERGE — o fio e o chão discordam no RÁDIO (o estado publicado é velho: o daemon reinicia no próximo evento)";
+        }
+        return "DIVERGE — o fio e o chão discordam (o estado publicado é velho)";
     }
+    // v176 — a classe conferiu: o NÚMERO também confere? (o delta > 1
+    // absorve o arredondamento do percent; o mudo é binário)
+    if let (Some(chao_vol), Some(fio_vol)) = (pactl_volume, bus_volume) {
+        if (chao_vol as i16 - fio_vol as i16).abs() > 1 {
+            return "DIVERGE — a classe bate mas o VOLUME do fio está VELHO (o snapshot congelou: o daemon engasgado — o parse do áudio no papel)";
+        }
+        let chao_mudo = chao_vol == 0;
+        if chao_mudo != bus_mudo {
+            return "DIVERGE — a classe bate mas o MUDO do fio está VELHO (o snapshot congelou: o daemon engasgado)";
+        }
+    }
+    "CONFERE — o fio espelha o PipeWire (a mesma classe de saída E o volume vivo)"
 }
 
 /// 1.0-122 F3 (L-6) — A LISTA DE RESIDUAIS da casa: a whitelist do
@@ -1781,6 +1835,19 @@ pub fn residuais_instalados(pacman_qq: &str) -> Vec<&'static str> {
         .collect()
 }
 
+/// v176 — O PERCENT DO WPCTL (o chão do veredito do fio): o
+/// `wpctl get-volume @DEFAULT_AUDIO_SINK@` responde 'Volume: 0.45' ou
+/// 'Volume: 0.45 [MUTED]' — o parse casa o primeiro número (0..1.5 →
+/// percent 0..150) e a marca do mudo; None honesto em qualquer falha.
+/// Puro — a porta dos testes.
+pub fn wpctl_volume(texto: &str) -> Option<(u8, bool)> {
+    let mudo = texto.contains("[MUTED]");
+    let vol = texto
+        .split_whitespace()
+        .find_map(|tok| tok.parse::<f64>().ok())?;
+    Some(((vol.clamp(0.0, 1.5) * 100.0).round() as u8, mudo))
+}
+
 /// 1.0-122 F3 (L-1 espelho) — O RESUMO do censo polkit (a contagem de
 /// .policy/.rules do read_dir + as AÇÕES da casa): o papel nomeia o
 /// chão do polkit sem shell nenhum (a perícia de era usava glob zsh
@@ -1791,7 +1858,12 @@ pub fn polkit_resumo(n_actions: usize, n_rules: usize, casa: &[String]) -> Vec<S
         "polkit: {n_actions} action(s) .policy · {n_rules} rule(s) .rules no chão"
     ));
     if casa.is_empty() {
-        out.push("polkit: nenhuma action da casa (rig de prova — nomeado)".into());
+        // v176 — a frase precisa (a bancada do fechamento-175: a casa
+        // NÃO tem .policy próprio — autoriza por REGRAS: o policykit.exec
+        // dos motores (49-elite), o login1.* do sono/energia
+        // (50-elite-power) e o GameMode.* (50-elite-gamemode); zero
+        // .policy da casa é o desenho, não furo do rig)
+        out.push("polkit: nenhuma action .policy da CASA (o desenho da casa fala por .rules — policykit.exec dos motores, login1.* do sono/energia e GameMode.*; zero .policy próprio)".into());
     } else {
         let lista = casa.join(" · ");
         out.push(format!("polkit: as actions da CASA — {lista}"));

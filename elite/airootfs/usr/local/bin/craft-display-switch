@@ -324,7 +324,13 @@ do_modo() { # do_modo [estender|espelhar|sec|pri|vrr_on|vrr_off]
             case "$_alvo" in
                 vrr_on) _vrr_flag="on"; _vrr_voz="LIGADO" ;;
             esac
-            if timeout "$RANDR_T" "$RANDR" --output "$_pri" --adaptive-sync "$_vrr_flag" >/dev/null 2>&1; then
+            # v176 — O STDERR DO wlr-randr NASCE NO PAPEL (a prova do
+            # fechamento-175: as 3 FALHAS VRR on do DP-2 às 22:47 ficaram
+            # SEM réu nomeado — o 2>&1 devorado de era escondia a recusa
+            # do compositor/monitor; o rc E a causa agora andam juntos)
+            _vrr_rc=0
+            _vrr_err="$(timeout "$RANDR_T" "$RANDR" --output "$_pri" --adaptive-sync "$_vrr_flag" 2>&1 1>/dev/null)" || _vrr_rc=$?
+            if [ "$_vrr_rc" -eq 0 ]; then
                 sleep 1
                 if command -v craft-display >/dev/null 2>&1 && craft-display save >/dev/null 2>&1; then
                     dnotify "VRR (Adaptive Sync) $_vrr_voz em $_pri — salvo para os próximos boots"
@@ -334,7 +340,7 @@ do_modo() { # do_modo [estender|espelhar|sec|pri|vrr_on|vrr_off]
                 dlog "switch modo: VRR $_vrr_flag em $_pri (o toggle do modo estado — v170.6)"
             else
                 dnotify "Falhou vestir o VRR em $_pri (o monitor/cabo recusa? — log: ~/.cache/elite/display.log)"
-                dlog "switch modo: FALHA VRR $_vrr_flag em $_pri"
+                dlog "switch modo: FALHA VRR $_vrr_flag em $_pri (rc=$_vrr_rc stderr: ${_vrr_err:-<vazio>} — o réu nomeado: o compositor recusou o adaptive-sync neste modo/saída, o timeout do wlr-randr venceu ou o monitor negou)"
                 exit 1
             fi
             ;;

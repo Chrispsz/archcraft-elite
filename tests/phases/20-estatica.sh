@@ -20,7 +20,7 @@ file_has "sysctl F16: o performance NÃO é mais dono do max_map_count (um dono 
 file_has "sysctl F16: a lei única do tune escreve o gaming JUNTO (write_elite_sysctl regenera os DOIS)" "elite/airootfs/usr/local/bin/elite-tune" 'wfile /etc/sysctl.d/99-elite-gaming.conf'
 file_has "sysctl F16: a vigília do post-transaction cobre o gaming (o drift de jogo vale no -Syu)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'ELITE_SYSCTL_GAMING=/etc/sysctl.d/99-elite-gaming.conf' 
 file_has "sysctl: BBR + fq (a rede da casa)" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'net.ipv4.tcp_congestion_control = bbr'
-file_has "sysctl: qdisc fq" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" 'net.core.default_qdisc = fq'
+file_has "sysctl v176: o qdisc fq veste o prefixo '-' (a escrita do NOME dispara autoload do sch_fq e o hook da transação grita ENOENT — a mitigação documentada do systemd-sysctl)" "$AIROOTFS/etc/sysctl.d/99-elite-performance.conf" '-net.core.default_qdisc = fq'
 file_has "udev: a regra zram da casa vence o vendor (SYSCTL 180)" "$AIROOTFS/etc/udev/rules.d/99-elite-zram.rules" 'SYSCTL{vm.swappiness}="180"'
 file_has "udev: ntsync destravado (o proton da casa)" "$AIROOTFS/etc/udev/rules.d/60-ntsync.rules" 'ntsync'
 file_has "modprobe: powersave de dispositivos (E38)" "$AIROOTFS/etc/modprobe.d/99-elite-powersave.conf" 'snd_hda_intel power_save=1'
@@ -183,7 +183,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v175.0: pkgrel 175.0 acompanha a faxina forense do dump-174 (174.0→175.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
+file_has "build v176.0: pkgrel 176.0 acompanha a higiene do fechamento-175 (175.0→176.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1111,7 +1111,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=175.0 para a faxina forense do dump-174 (a Auditoria B de era seguiu no 174)" "$BS" 'pkgrel=175.0'
+file_has "build.sh: pkgrel=176.0 para a higiene do fechamento-175 (a faxina do dump-174 seguiu no 175)" "$BS" 'pkgrel=176.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -2768,6 +2768,24 @@ file_has "bar F24→F29: o toast HONESTO do daemon calado (a voz nomeia a ausên
 file_has "tune E196: o alias rede aponta pra elite-abre-rede (o craft-net morto NÃO volta pelo verbos-2 nos rigs vivos)" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='elite-abre-rede'"
 file_hasnt "tune E196: o craft-net morto NÃO VOLTA no elite-tune" "$AIROOTFS/usr/local/bin/elite-tune" "alias rede='craft-net'"
 file_hasnt "polkit E196: a regra NetworkManager MORREU com o NM (nada julga ação fantasma na 49-desktop)" "$AIROOTFS/etc/polkit-1/rules.d/49-elite-desktop.rules" 'org.freedesktop.NetworkManager.'
+# v176 — A CONSOLIDAÇÃO DA 49-ELITE-DESKTOP: o arquivo de era NUNCA
+# viajou no pacote (o rig carregava o fóssil de ISO com o bloco NM
+# morto) — as ações vivas migraram para a 50-elite-power.rules (a
+# gramática wheel && active, MAIS ESTREITA que o local && active de
+# era) e o fóssil sai da árvore E do rig (aposentado .elite-fossil
+# pela dose, com voz)
+if [ ! -e "$AIROOTFS/etc/polkit-1/rules.d/49-elite-desktop.rules" ]; then
+    t_ok "polkit v176: o 49-elite-desktop.rules SAIU da árvore (o fóssil de ISO que nunca viajou no pacote — as ações vivas moram na 50 consolidada)"
+else
+    t_fail "polkit v176: o 49-elite-desktop.rules devia ter saído da árvore (a consolidação v176)" "o fóssil segue em $AIROOTFS/etc/polkit-1/rules.d/"
+fi
+file_has "polkit v176: a 50-elite-power consolidada cobre o power-off do wheel ativo (a ação viva migrada da 49-desktop)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-power.rules" 'org.freedesktop.login1.power-off'
+file_has "polkit v176: a 50-elite-power consolidada cobre o reboot do wheel ativo" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-power.rules" 'org.freedesktop.login1.reboot'
+file_has "polkit v176: a 50-elite-power consolidada cobre o hibernate do wheel ativo" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-power.rules" 'org.freedesktop.login1.hibernate'
+file_has "polkit v176: o suspend-ignore-inhibit segue coberto (o craft-suspend e a queda do idle vestem systemctl suspend -i)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-power.rules" 'org.freedesktop.login1.suspend-ignore-inhibit'
+file_has "polkit v176: o fuso/NTP timedated1.* segue coberto na 50 consolidada" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-power.rules" 'org.freedesktop.timedated1.'
+file_hasnt "polkit v176: a gramática legada local&&active NÃO volta (o wheel ativo é o juiz da casa)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-power.rules" 'subject.local'
+file_has "polkit v176: a dose APOSENTA o fóssil do rig com voz (.elite-fossil, nunca apagado às cegas)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '49-elite-desktop.rules.elite-fossil'
 file_has "pick E196: o W-n promete a PORTA REAL (elite-abre-rede/connman-gtk — não o editor morto de era)" "crates/craft-tools/src/lib.rs" 'as redes (elite-abre-rede'
 file_has "dump E200: o censo de pacotes fala IWD (o networkmanager/connman de era reportariam ausente para sempre)" "crates/craft-dump-rs/src/main.rs" '"iwd"'
 file_has "hook E196: o papel nomeia o dono de verdade do wpa (o ConnMan ativa por demanda — o NM morreu)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'o ConnMan o ativa por demanda'
@@ -3663,7 +3681,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v175.0: o pkgrel da dose acompanha a frente (174.0→175.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
+file_has "build v176.0: o pkgrel da dose acompanha a frente (175.0→176.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3762,7 +3780,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v175.0: o pkgrel da dose acompanha a frente (174.0→175.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
+file_has "build v176.0: o pkgrel da dose acompanha a frente (175.0→176.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4042,9 +4060,12 @@ file_has "rice F14: a rede de fósseis do rc.xml ganha a 1.0-131/132 pré-F14 (q
 #     a seção [Service] numa .timer é IGNORADA pelo systemd ("Unknown
 #     section 'Service'. Ignoring." no journal do dump-135 em todo boot) —
 #     o ExecStart é da SERVICE, o -k2 nunca vestiu na morada de era
-file_has "timers F14→F16.1: o override do paccache mantém as ÚLTIMAS 2 versões (na unidade DONA do ExecStart)" "$AIROOTFS/etc/systemd/system/paccache.service.d/override.conf" 'paccache -rk2'
+# v176 — A POLÍTICA ÚNICA F26 VESTE NO TIMER TAMBÉM (-k1: a mesma régua
+#     do elite-clean e da dose — o -k2 de era divergia do texto e do bin)
+file_has "timers v176: o override do paccache alinhou à POLÍTICA ÚNICA -k1 (na unidade DONA do ExecStart)" "$AIROOTFS/etc/systemd/system/paccache.service.d/override.conf" 'paccache -rk1'
+file_hasnt "timers v176: o -k2 de era MORREU no override do timer (a política única F26 não diverge mais do texto)" "$AIROOTFS/etc/systemd/system/paccache.service.d/override.conf" 'paccache -rk2'
 file_has "timers F16.1: o drop-in é SERVICE.d de verdade (a seção [Service] na .timer de era era ignorada)" "$AIROOTFS/etc/systemd/system/paccache.service.d/override.conf" '[Service]'
-file_has "timers F14→F16.1: o drop-in viaja NO PACOTE (o timer é do pacman-contrib, o -k2 é nosso)" ".ci/build.sh" 'paccache.service.d/override.conf'
+file_has "timers F14→F16.1: o drop-in viaja NO PACOTE (o timer é do pacman-contrib, o -k1 é nosso)" ".ci/build.sh" 'paccache.service.d/override.conf'
 file_has "timers F16.1: a .timer.d de era é REMOVIDA dos rigs pelo install do pacote" ".ci/build.sh" 'paccache.timer.d/override.conf" ] && rm -f'
 file_has "timers v159: o LIVE nasce LIMPO de manutenção de disco (só o timesyncd — o NTP é da rede; os timers são do install-stage)" "elite/fragments/elite-customize.sh" 'paccache/fstrim ficam para o install-stage'
 file_has "timers v159: o contracinto tira os wants de era do live (a moldura limpa)" "elite/fragments/elite-customize.sh" 'rm -f /etc/systemd/system/timers.target.wants/paccache.timer'
@@ -4329,18 +4350,22 @@ file_has "polkit v170.6: a cerca veste o NO EXPLÍCITO (a omissão silenciosa ca
 # (governor-helper/procsys-helper) mas deixou o cpu-helper AUTORIZADO —
 # e o dump 1.0-170.4 fotografia cpugovctl E procsysctl EXECUTANDO sob a
 # regra de 5 ids (a .policy real fala cpu-helper=cpugovctl e
-# procsys-helper=procsysctl): a cerca de verdade veste os QUATRO nomes
-# no vedado com retorno NO (vedar id que a .policy não fala é INERTE,
-# nunca especulação — a bancada fecha o byte-exato pelo VERIFY-QUEUE).
+# procsys-helper=procsysctl): a cerca de verdade veste os nomes REAIS
+# no vedado com retorno NO. v176 — A BANCADA FECHOU O BYTE-EXATO: a
+# .policy do gamemode 1.8.2-3.1 LIDA NO RIG fala QUATRO actions
+# (governor/gpu/cpu/procsys) e o `profile-helper` de era era NOME
+# INVENTADO — saiu do vedado (vedar id que a .policy não fala é INERTE)
 _PK_VEDADOS=0
-for _pk_id in 'com.feralinteractive.GameMode.cpu-helper' 'com.feralinteractive.GameMode.procsys-helper' 'com.feralinteractive.GameMode.governor-helper' 'com.feralinteractive.GameMode.profile-helper'; do
+for _pk_id in 'com.feralinteractive.GameMode.cpu-helper' 'com.feralinteractive.GameMode.procsys-helper' 'com.feralinteractive.GameMode.governor-helper'; do
     grep -q "\"$_pk_id\"" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 2>/dev/null && _PK_VEDADOS=$((_PK_VEDADOS + 1))
 done
-if [ "$_PK_VEDADOS" -eq 4 ]; then
-    t_ok "polkit v170.6: os QUATRO ids da família cobertos no vedado (cpu/procsys REAIS + governor/profile de era — o NO explícito é a lei)"
+if [ "$_PK_VEDADOS" -eq 3 ]; then
+    t_ok "polkit v176: os TRÊS ids REAIS da .policy cobertos no vedado (cpu/procsys/governor — o NO explícito é a lei; o profile-helper inventado saiu)"
 else
-    t_fail "polkit v170.6: a cerca do dono único cobre os QUATRO ids" "cobertos: $_PK_VEDADOS/4"
+    t_fail "polkit v176: a cerca do dono único cobre os TRÊS ids reais" "cobertos: $_PK_VEDADOS/3"
 fi
+file_hasnt "polkit v176: o profile-helper INVENTADO saiu do vedado (a .policy real do gamemode 1.8.2 não o fala)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" '"com.feralinteractive.GameMode.profile-helper"'
+file_has "polkit v176: a nota de bancada FECHADA (gamemoderun /usr/bin/true: Not authorized no cpugovctl, EPP intacto, Inhibit aceito)" "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 'A NOTA DE BANCADA FECHADA'
 # a lista do wheel-YES contém SÓ o gpu-helper (nenhum helper de
 # governor/procsys volta a autorizar por omission-drift)
 _PK_BLOCO_YES="$(awk '/var gamemode = \[/,/\];/' "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 2>/dev/null || true)"
@@ -4627,7 +4652,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v175.0: o pkgrel 175.0 da dose (174.0→175.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=175.0'
+file_has "build v176.0: o pkgrel 176.0 da dose (175.0→176.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=176.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5297,7 +5322,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v175.0: o carimbo do elite-system é 175.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=175.0'
+file_line_exact "build v176.0: o carimbo do elite-system é 176.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=176.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5499,7 +5524,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v175.0: o pkgrel da faxina do dump-174 (a bancada de era seguiu no 174 — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
+file_has "build v176.0: o pkgrel da higiene do fechamento-175 (a faxina do dump-174 seguiu no 175 — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5557,7 +5582,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v175.0: o pkgrel da faxina do dump-174 veste a Sessão/Energia de era (o 174.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
+file_has "build v176.0: o pkgrel da higiene do fechamento-175 veste a bancada de era (o 175.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
@@ -5620,6 +5645,43 @@ file_has "coredump v170.3: a desinstalação guarda o pacman -Qo (arquivo de out
 file_has "logout v170.3: o portal entra na vassoura (o comm xdg-desktop-por casa os DOIS)" "elite/airootfs/usr/local/bin/craft-logout" 'encerra swaync swayosd-server lxqt-policykit- xdg-desktop-por udiskie swaybg'
 file_has "logout v170.3: o stop do graphical-session.target segue primeiro (o PartOf das units upstream em ação)" "elite/airootfs/usr/local/bin/craft-logout" 'systemctl --user stop graphical-session.target'
 
+# ══════════════════════════════════════════════════════════════════════════
+# v176 — A HIGIENE DO FECHAMENTO-175 (o bug crítico do pro-audio + os
+#        resíduos de pós-1.0-175.0: cada cura com a agulha da prova)
+# ══════════════════════════════════════════════════════════════════════════
+# (a) O ÁUDIO — a causa raiz do bus congelado: o pro-audio da 0c_00.4
+#     entrega `active_port: null`/`ports: []`/canais aux — o serde de
+#     String RECUSAVA O ARRAY INTEIRO e o censo voltava vazio CALADO
+file_has "audio v176: o active_port vira Option (o null do pro-audio não derruba mais o array inteiro)" "crates/elite-daemon/src/audio.rs" 'pub active_port: Option<String>'
+file_has "audio v176: a availability da porta vira Option (null E ausente mastigados)" "crates/elite-daemon/src/audio.rs" 'pub availability: Option<String>'
+file_has "audio v176: o volume lê o canal que EXISTE (front-left → mono do fifine → primeiro dos aux do pro-audio)" "crates/elite-daemon/src/audio.rs" '.or_else(|| self.canais.get("mono"))'
+file_has "audio v176: o parse RECUSADO nasce no papel com a causa exata (nunca mais o silêncio que congelava o bus)" "crates/elite-daemon/src/audio.rs" 'o parse RECUSOU'
+file_has "audio v176: o LC_ALL=C blinda toda chamada pactl contra a vírgula decimal do pt_BR" "crates/elite-daemon/src/audio.rs" 'Command::new("pactl").env("LC_ALL", "C")'
+file_has "audio v176: o teste da bancada veste o fixture pro-audio/bluez/fifine do fechamento" "crates/elite-daemon/src/audio.rs" 'fn v176_o_pro_audio_da_bancada_parseia_inteiro'
+# (b) O CRAFT-DUMP — o falso CONFERE do áudio e as frases de era
+file_has "dump v176: o veredito do fio confere o VOLUME contra o wpctl (o congelado 66×50 de era era CONFERE)" "crates/craft-dump-rs/src/lib.rs" 'fn wpctl_volume'
+file_has "dump v176: o exit code do pacman -Qkk sem o 'exit status:' duplicado (o Display já fala)" "crates/craft-dump-rs/src/main.rs" '"    exit code: {}"'
+file_has "dump v176: o texto do canal --system do flatpak nomeia o admin (o devices=all é mão de fora)" "crates/craft-dump-rs/src/main.rs" 'o override --system pede admin'
+file_has "dump v176: a frase do polkit é precisa (zero .policy é o desenho — a casa fala por .rules)" "crates/craft-dump-rs/src/lib.rs" 'nenhuma action .policy da CASA'
+# (c) O SYSCTL — o '-' do hook, o regen com rede e a dedup intra-arquivo
+file_has "sysctl v176: o leitor de drift do post-transaction tira o prefixo '-' da chave (o sysctl -n -chave era flag)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'key="${key#-}"'
+file_has "sysctl v176: a limpeza do kernel sem bbr casa a linha COM o prefixo '-'" "elite/airootfs/usr/local/bin/elite-tune" '/^-?net\.(core\.default_qdisc|ipv4\.tcp_congestion_control)/d'
+file_has "sysctl v176: o regen do post-upgrade volta a entregar o trio de rede (bbr-aware — o regen de era nascia SEM)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '_pu_net="-net.core.default_qdisc = fq'
+file_has "sysctl v176: a DEDUP dentro do próprio conf (o fq duplicado do rig era fóssil de mão de era sob backup=)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'A DEDUP DENTRO DO PRÓPRIO CONF'
+# (d) O PACCACHE ÚNICO — o resumo e o timer falam a MESMA política -k1
+file_has "dose v176: o resumo dos timers fala -k1 (a política única F26 — o -k2 de era divergia do texto)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'paccache(-k1 — a política única F26)/fstrim/timesyncd'
+file_has "dose v176: o veredito da sessão defere o reboot FINAL ao hook pós-transação (systemd/core na mesma transação)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'o VEREDITO FINAL da fila do pacman é do hook pós-transação'
+# (e) O CLEAN — o narrador do que rodou e a nota pré-reboot da saúde
+file_has "clean v176: o log F8 narra o que VESTIU (o pulo F16.1 não jura mais drop_caches no mesmo segundo)" "elite/airootfs/usr/local/bin/elite-clean" 'RAM_FEZ='
+file_has "clean v176: a saúde distingue falha pré-reboot (o snapper-timeline de versão velha persiste até o reboot)" "elite/airootfs/usr/local/bin/elite-clean" 'falha nascida ANTES do reboot corrente'
+# (f) O DISPLAY — o réu do VRR nomeado e a marca do resume no ciclo
+file_has "display v176: a FALHA VRR carrega o stderr do wlr-randr (as 3 de 22:47 ficaram sem réu)" "elite/airootfs/usr/local/bin/craft-display-switch" 'rc=$_vrr_rc stderr: ${_vrr_err:-<vazio>}'
+file_has "display v176: o recover escreve a MARCA do resume (o save das 14:02:45 era o unlock puro sem S3)" "elite/airootfs/usr/local/bin/craft-display" ': > "$RESUME_MARK" 2>/dev/null || true'
+# (g) O DAEMON — as 2 strings de boot sem o schedutil hardcoded
+file_has "daemon v176: a voz do arranque fala o governador do DRIVER (amd-pstate-epp não fala schedutil)" "crates/elite-daemon/src/game.rs" 'o governador do DRIVER'
+file_has "daemon v176: o log do pkexec chama o {gov} de plano NOMINAL (o sysfs veste o coerente do driver)" "crates/elite-daemon/src/game.rs" 'plano nominal CPU {gov}'
+# (h) O AFINADOR — o canal da casa documentado
+file_has "flatpak v176: o tuner documenta o canal --user e o --system de mão de fora" "elite/airootfs/usr/local/bin/elite-flatpak-tuner" 'O CANAL DA CASA É O --USER'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0
