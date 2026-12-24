@@ -250,6 +250,15 @@ fn veste_ponte() {
 mod tests {
     use super::*;
 
+    /// v174 — A TRAVA DOS TESTES DO REGISTRO (a corrida nomeada pela run
+    /// 51632778820 do Canal: o cargo test corre os testes em PARALELO e
+    /// os dois réus disputavam o `ULTIMO_TEXTO` GLOBAL — o `veste` de um
+    /// pisava o assert do outro quando o escalonador entrelaçava as
+    /// threads (161 passaram, 1 falhou, e o MESMO papel corria verde no
+    /// commit anterior: puro sorteio). A trava serializa os donos do
+    /// registro e o juízo vira determinístico).
+    static TRAVA_TESTE: Mutex<()> = Mutex::new(());
+
     #[test]
     fn v165_o_separador_de_registro_e_o_rs_ascii() {
         assert_eq!(SEPARADOR, 0x1e);
@@ -260,6 +269,7 @@ mod tests {
         // A RÉGULA da bancada: o evento do compositor é a ÚNICA voz que
         // escreve o registro — o texto mora na RAM e NADA reescreve a
         // seleção (zero espelho, zero posse, zero sonda)
+        let _trava = TRAVA_TESTE.lock().unwrap_or_else(|e| e.into_inner());
         let _ = ULTIMO_TEXTO.set(Mutex::new(String::new()));
         veste("ELITE_EVENTO_2600\n");
         let atual = ULTIMO_TEXTO
@@ -279,6 +289,7 @@ mod tests {
 
     #[test]
     fn v171_copia_acima_de_1_mib_e_descartada_sem_substituir_a_anterior() {
+        let _trava = TRAVA_TESTE.lock().unwrap_or_else(|e| e.into_inner());
         let mut registro = Vec::new();
         let (mut sep_visto, mut descartar) = (false, false);
         for byte in [SEPARADOR, b'o', b'k', SEPARADOR] {
