@@ -638,7 +638,7 @@ file_has "docs E195-b T4: a fundação documentada em rustdoc (os contratos que 
 file_has "net: o toggle de 1 clique do jogo veste o MESMO motor do CLI (governador + GPU + inibidor)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-game", "toggle"])'
 file_has "bar F24: o fork do iwctl de era NÃO volta no direito (o verbo do bus veste — a placa fala pelo D-Bus do daemon)" "crates/craft-bar-rs/src/ui.rs" 'WifiRadio { on }'
 file_has "bar F24→F31: o DIREITO fala SÓ com o meio que o ícone veste (isolamento estrito — o outro meio jamais é tocado)" "crates/craft-bar-rs/src/ui.rs" 'alvo_meio(s.net_mode, s.rede, s.wifi.as_ref().map(|w| w.powered))' 
-file_has "bar v174: o botão de sessão abre o cartão unificado" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-idle", "menu"]);'
+file_has "bar v174: o botão de sessão abre o cartão unificado (o toggle é do alterna do seletor — o MESMO gesto fecha o card aberto)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-idle", "menu"]);'
 file_has "bar: o ícone por NOME GTK (o glifo Nerd quebrado morre)" "crates/craft-bar-rs/src/ui.rs" 'audio-volume-high-symbolic'
 file_has "bar: o juízo do ícone de volume pelo estado (o núcleo nomeia)" "crates/craft-bar-rs/src/state.rs" 'audio-volume-muted-symbolic'
 file_hasnt "bar: o bgapps NÃO VOLTA (a ordem do dono: fora da interface e do código)" "crates/craft-bar-rs/src/ui.rs" 'craft-bgapps'
@@ -1874,6 +1874,15 @@ file_has "popover v170.4: o modo --popover existe no seletor universal (a folha 
 file_has "popover v170.4: a stdin do cartão de energia é a gramática dos degraus (parse_energia — a fábrica 5/5/20)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_energia'
 file_has "popover v174: o protocolo de UMA linha por gesto (bloqueio 0 · suspender 30 · manter on · ações imediatas)" "crates/craft-portal-chooser/src/main.rs" 'pub fn linha_energia'
 file_has "popover v170.4: a instância única da folha é o pidfile da casa (mesmo título = toggle que sai limpo)" "crates/craft-portal-chooser/src/main.rs" 'pub fn alterna_instancia_popover'
+# v174 — O TOGGLE DE VERDADE E O FECHO DOS OVERLAYS (a perícia do
+# dump-174: três spawns de craft-idle menu por segundo e três
+# bus.cliente craft-popover novos — o ⏻ nunca fechava, só reabria)
+file_has "popover v174: a identidade do toggle é a CABEÇA do título (o card de energia muda o título a cada gesto de estado — o título cru nunca casava)" "crates/craft-portal-chooser/src/main.rs" 'pub fn identidade_popover('
+file_has "popover v174: o cinto do SIGTERM mora no /proc REAL (o card velho de fio morto nunca mais fica empilhado — e o juiz dos testes nunca sinaliza)" "crates/craft-portal-chooser/src/main.rs" 'fn pid_e_chooser_real('
+file_has "bar v174: o ⏻ fecha SÓ os irmãos (calendário/gaveta) — o FechaOverlays de era matava o card aberto ANTES do toggle do seletor ler o pidfile (o réu do pisca-e-reabre)" "crates/craft-bar-rs/src/ui.rs" 'fn fecha_irmaos_da_barra('
+file_has "popover v174: o card veste o teclado SOB DEMANDA (o Exclusive de era prendia o palco — o clique fora e o Alt+Tab nunca moviam o is-active)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand)'
+file_has "camadas v174: o Alt+Tab veste o FECHO UNIVERSAL ao lado do NextWindow (a gaveta segura o teclado da camada e o toplevel já-activated nunca re-emite State — o dump-174 provou)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'command="elite-daemon overlays"'
+file_has "migração v174: o A-Tab/A-S-Tab dos rigs vivos ganha o fecho universal (grep-gated · backup · atômica · juiz de contagem)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v174_altab_overlays'
 file_has "popover v170.4: a folha ANCORADA à top bar (a âncora única no topo — o layer-shell centra e a zona exclusiva da barra empurra)" "crates/craft-portal-chooser/src/ui.rs" 'pub fn corre_popover'
 file_has "popover v170.4: o pano do clique-fora veste a folha (o gesto é imediato — a escola v169)" "crates/craft-portal-chooser/src/ui.rs" '"popoverfundo"'
 file_has "popover v170.4: o teclado SOLTA o palco no fecho (KeyboardMode::None ANTES do close — o alerta do Prompt 1/5)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);'
@@ -4601,7 +4610,7 @@ file_has "daemon F31: a porta CLI 'elite-daemon overlays' (o menu.xml veste ante
 _excl=0
 while IFS= read -r _linha_kb; do
     case "$_linha_kb" in *Exclusive*) _excl=$((_excl + 1)) ;; esac
-done < <(grep -rn 'set_keyboard_mode' crates/craft-bar-rs/src crates/craft-dock-rs/src crates/craft-tools/src 2>/dev/null)
+done < <(grep -rn 'set_keyboard_mode' crates/craft-bar-rs/src crates/craft-dock-rs/src crates/craft-tools/src crates/craft-portal-chooser/src 2>/dev/null)
 if [ "$_excl" -eq 0 ]; then
     t_ok "camadas F31: NENHUM cliente layer-shell da casa veste KeyboardMode::Exclusive (o input volta AO jogo no Alt+Tab)"
 else
@@ -4611,7 +4620,7 @@ unset _excl _linha_kb
 _kb_n=0
 while IFS= read -r _linha_kb; do
     _kb_n=$((_kb_n + 1))
-done < <(grep -rn 'KeyboardMode::None\|KeyboardMode::OnDemand' crates/craft-bar-rs/src crates/craft-dock-rs/src crates/craft-tools/src 2>/dev/null)
+done < <(grep -rn 'KeyboardMode::None\|KeyboardMode::OnDemand' crates/craft-bar-rs/src crates/craft-dock-rs/src crates/craft-tools/src crates/craft-portal-chooser/src 2>/dev/null)
 if [ "$_kb_n" -ge 5 ]; then
     t_ok "camadas F31: os clientes da casa falam None/OnDemand ($_kb_n sítios — a gramática de sempre)"
 else

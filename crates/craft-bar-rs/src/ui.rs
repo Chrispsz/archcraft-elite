@@ -1644,7 +1644,7 @@ fn build(app: &gtk::Application) {
     {
         let st = st.clone();
         btn_power.connect_clicked(move |_| {
-            fecha_overlays_da_barra(&st);
+            fecha_irmaos_da_barra(&st);
             solta(&["craft-idle", "menu"]);
         });
     }
@@ -2585,6 +2585,23 @@ fn abre_exclusivo(
 ///      À VISTA, sem overlay de era na frente dela).
 fn fecha_overlays_da_barra(st: &Rc<RefCell<State>>) {
     abre_exclusivo(st, "nenhum");
+}
+
+/// v174 — O FECHO DOS IRMÃOS SEM O FIO (o réu do pisca-e-reabre do
+///      dump-174: o ⏻ de era publicava FechaOverlays ANTES de soltar o
+///      craft-idle — o card de energia aberto morria pelo fio E O
+///      PIDFILE DELE ERA COLHIDO antes do TOGGLE do seletor ler o
+///      papel: cada clique no botão nascia UM card novo por cima). O
+///      ⏻ fecha SÓ os irmãos de degrau (o calendário da própria barra
+///      e a gaveta) e deixa o card VIVO para o alterna do seletor
+///      decidir: mesmo card = o toggle limpo (o velho cai, nenhum
+///      nasce); outro card = a substituição de sempre.
+fn fecha_irmaos_da_barra(st: &Rc<RefCell<State>>) {
+    {
+        let s = st.borrow();
+        s.menu_cal.fecha();
+    }
+    solta(&["pkill", "-x", "nwg-drawer"]);
 }
 
 /// E147 — O MIXER COMPLETO da central (a diretriz: pwvucontrol é a

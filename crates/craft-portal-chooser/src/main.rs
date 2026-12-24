@@ -889,11 +889,39 @@ pub fn popover_vivo(pid: u32) -> bool {
     false
 }
 
+/// v174 — A IDENTIDADE ESTÁVEL DO TOGGLE (o réu do pisca-e-reabre do
+/// dump-174: os títulos dos cards são DINÂMICOS — "Energia — bloqueio
+/// 15 min · suspensão 20m", "Projeção — DP-2 ativa…" mudam a cada
+/// gesto de estado e o toggle de era comparava o título CRU: depois do
+/// PRIMEIRO gesto dentro do card nenhuma comparação casava mais e cada
+/// clique no botão da barra nascia UM card novo). A identidade é a
+/// CABEÇA do título antes do separador " — " (todo chamador da casa
+/// fala o TIPO primeiro; sem separador o título inteiro É a
+/// identidade — o papel do pidfile segue com o título cru).
+pub fn identidade_popover(titulo: &str) -> String {
+    titulo.split(" — ").next().unwrap_or(titulo).trim().to_string()
+}
+
+/// v174 — O PID É UM CHOOSER DE VERDADE NO /proc REAL (o cinto do
+/// SIGTERM do toggle: o juiz dos testes fabrica o /proc de mentira pelo
+/// override `CRAFT_POPOVER_RUNTIME` — o sinal SO veste quem é chooser
+/// no /proc da MÁQUINA; um pid de teste emprestado nunca é morto).
+fn pid_e_chooser_real(pid: u32) -> bool {
+    if !(100..=4_194_303).contains(&pid) {
+        return false;
+    }
+    let Ok(cmdline) = std::fs::read_to_string(format!("/proc/{pid}/cmdline")) else {
+        return false;
+    };
+    let argv0 = cmdline.split('\0').next().unwrap_or("");
+    argv0.rsplit('/').next().unwrap_or("") == "craft-portal-chooser"
+}
+
 /// A INSTÂNCIA ÚNICA do popover (a diretriz da casa, palavra por
 /// palavra — a gramática do craft-pick): lê o pidfile; existe vivo
-/// MESMO título = o TOGGLE (o velho fecha pelo fio do daemon, o chamador sai 0
-/// SEM abrir janela); OUTRO título = o velho cai e o novo veste. O
-/// retorno true é o "saia agora".
+/// com a MESMA identidade = o TOGGLE (o velho cai, o chamador sai 0
+/// SEM abrir janela); OUTRA identidade = o velho cai e o novo veste.
+/// O retorno true é o "saia agora".
 pub fn alterna_instancia_popover(titulo: &str) -> bool {
     let papel = std::fs::read_to_string(pidfile_popover()).unwrap_or_default();
     let mut linhas = papel.lines();
@@ -901,19 +929,26 @@ pub fn alterna_instancia_popover(titulo: &str) -> bool {
     let titulo_velho = linhas.next().unwrap_or("").to_string();
     if let Some(pid) = pid_velho {
         if popover_vivo(pid) {
+            // v174 — O FECHO DETERMINÍSTICO EM DUAS REDES: o fio do bus
+            // (o fecho CORTÊS — o card velho desce pelo responde dele)
+            // E o SIGTERM no pid verificado no /proc REAL (a rede que
+            // não depende do fio do velho estar vivo: o card de fio
+            // morto nunca mais fica empilhado por baixo do novo — e o
+            // juiz dos testes NUNCA sinaliza: o override aponta o
+            // /proc de mentira, o cinto só veste o pid de verdade).
             let caminho = pidfile_popover().with_file_name("bus.sock");
-            let fechado = elite_core::bus::BusClient::connect(&caminho, "craft-popover-toggle")
-                .is_some_and(|(cli, _)| {
-                    cli.publish(&elite_core::BusMsg::FechaOverlays {
-                        who: "craft-popover-toggle".into(),
-                    })
+            if let Some((cli, _)) =
+                elite_core::bus::BusClient::connect(&caminho, "craft-popover-toggle")
+            {
+                let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
+                    who: "craft-popover-toggle".into(),
                 });
-            if !fechado {
-                eprintln!("craft-portal-chooser: não foi possível fechar o seletor existente pelo bus; a instância atual foi preservada");
-                return true;
             }
-            if titulo_velho == titulo {
-                // o MESMO menu na tela: o toggle — fecha o velho LIMPO
+            if pid_e_chooser_real(pid) {
+                let _ = unsafe { libc::kill(pid as i32, libc::SIGTERM) };
+            }
+            if identidade_popover(&titulo_velho) == identidade_popover(titulo) {
+                // o MESMO card na tela: o toggle — fecha o velho LIMPO
                 return true;
             }
         }
@@ -2274,12 +2309,39 @@ mod tests {
             rx.recv_timeout(std::time::Duration::from_secs(1)),
             Ok(elite_core::BusMsg::FechaOverlays { who }) if who == "craft-popover-toggle"
         ), "o toggle pede fechamento limpo pelo fio");
+        // v174 — O TOGGLE DO TÍTULO DINÂMICO (a prova do dump-174: o card
+        // de energia muda o título a cada gesto de estado e o toggle de
+        // era NUNCA casava — cada clique no ⏻ nascia um card novo; a
+        // IDENTIDADE é a cabeça antes do " — ")
+        std::fs::write(
+            dir.join("elite/craft-popover.pid"),
+            "4242\nEnergia — bloqueio 15 min · suspensão 20 min\n",
+        )
+        .unwrap();
+        assert!(
+            alterna_instancia_popover("Energia — bloqueio 10 min · suspensão 30 min"),
+            "o MESMO card com o título mudado é o toggle (a identidade casa)"
+        );
+        assert!(
+            identidade_popover("Energia — bloqueio 15 min · suspensão 20 min") == "Energia",
+            "a identidade é a cabeça do título"
+        );
+        assert_eq!(
+            identidade_popover("Projeção — DP-2 ativa (sem segunda tela conectada)"),
+            "Projeção",
+            "a projeção idem — a cabeça é o TIPO do card"
+        );
+        assert_eq!(
+            identidade_popover("Projeção"),
+            "Projeção",
+            "sem separador o título inteiro é a identidade"
+        );
         // a instância velha colhe o próprio papel antes do novo título
         std::fs::remove_file(dir.join("elite/craft-popover.pid")).unwrap();
         // o OUTRO título: pede o fecho e segue (false — o novo veste)
         std::fs::write(dir.join("elite/craft-popover.pid"), "4242\nProjeção\n").unwrap();
         assert!(
-            !alterna_instancia_popover("Energia — tela 5m · bloqueio 5m · suspensão 20m"),
+            !alterna_instancia_popover("Energia — bloqueio 5m · suspensão 20m"),
             "outro título = substituição (false)"
         );
         // o pidfile com papel ILEGÍVEL é o repouso honesto (false, nada

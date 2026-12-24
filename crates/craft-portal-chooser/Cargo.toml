@@ -42,25 +42,27 @@ license = "GPL-3.0"
 # uma mensagem HONESTA e exit 1 (nunca um seletor fantasma silencioso —
 # a MESMA lei do craft-dock-rs).
 default = ["gui"]
-# a GUI carrega o layer-shell da janela centralizada, o libc do
-# SIGINT que colhe o gpu-screen-recorder e o craft-tools da pele
-# compartilhada (o load_css da fundação das ferramentas).
-gui = ["gtk4", "gtk4-layer-shell", "libc", "craft-tools"]
+# a GUI carrega o layer-shell da janela centralizada e o craft-tools
+# da pele compartilhada (o load_css da fundação das ferramentas; o
+# libc é da fundação desde a v174).
+gui = ["gtk4", "gtk4-layer-shell", "craft-tools"]
 
 [dependencies]
 # 2.0 — A FUNDAÇÃO da casa: a folha mestra embutida (THEME_CSS via
 # include_str do elite-core, zero drift de pele) e a escrita atômica
 # do pidfile (write_atomic — tmp+fsync+rename, a lição do persist).
 elite-core = { path = "../elite-core" }
+# v174 — O libc AGORA é da fundação (não só da gui): o cinto SIGTERM do
+# toggle da instância única (alterna_instancia_popover) mata o card
+# velho pelo kill(2) DIRETO — o fecho nunca depende do fio do bus do
+# velho estar vivo (a gui segue usando o MESMO crate para o SIGINT do
+# gravador — o gsr faz flush limpo do mp4 no SIGINT).
+libc = "0.2"
 # 1.0-109 §2.1 — A PELE COMPARTILHADA: o load_css da fundação das
 # ferramentas veste a mestra + o override do dono (~/.config/elite/
 # portal-chooser.css) na MESMA gramática do pick/dock.
+# (a gui segue com o craft-tools da pele e o gtk4/gtk4-layer-shell)
 craft-tools = { path = "../craft-tools", optional = true }
-# libc (só na gui): o kill(2) do SIGINT que PARA a gravação — o
-# gsr faz flush limpo do container mp4 no SIGINT (o SIGKILL
-# deixaria o arquivo sem o moov atom — a lição de quem já perdeu
-# a gravação inteira por um kill -9 apressado).
-libc = { version = "0.2", optional = true }
 # A camada de UI (opcional — ver [features] acima). Versões travadas
 # pelo par do craft-dock-rs (gtk4 0.11 + gtk4-layer-shell 0.8; o
 # links="gtk-4" proíbe cópias duplicadas do sys-crate).

@@ -118,8 +118,14 @@ fi
 # A barra não tem mais menu próprio de sessão (o `linha_menu_bar` morreu
 # no #17): o botão ⏻ abre o MESMO cartão unificado do XF86PowerOff — o
 # craft-idle menu (estado aplica sem fechar; rodapé `acao …` é terminal).
+# v174 — O TOGGLE DE VERDADE (a perícia do dump-174: o ⏻ com o card
+# aberto piscava e reabria — um systemd-run e um bus.cliente novo por
+# clique; hoje o MESMO gesto fecha limpo pelo alterna do seletor).
 file_hasnt "menu ⏻: o menu próprio da barra NÃO volta (o cartão único do craft-idle é a única superfície de sessão)" "crates/craft-bar-rs/src/ui.rs" 'fn linha_menu_bar'
 file_has "menu ⏻: o botão de energia abre O CARTÃO ÚNICO craft-idle menu (a MESMA porta do XF86PowerOff)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-idle", "menu"])'
+file_has "menu ⏻ v174: o clique no ⏻ com o card ABERTO fecha (o FechaOverlays de era matava o card ANTES do toggle ler o pidfile — o réu do pisca-e-reabre)" "crates/craft-bar-rs/src/ui.rs" 'fecha_irmaos_da_barra(&st);'
+file_has "menu ⏻ v174: a identidade do toggle é a cabeça do título (o card de estado muda o título — o toggle cru nunca casava)" "crates/craft-portal-chooser/src/main.rs" 'identidade_popover(&titulo_velho) == identidade_popover(titulo)'
+file_has "menu ⏻ v174: o fecho do toggle tem o cinto SIGTERM no pid verificado (o card de fio morto nunca sobrevive ao substituto)" "crates/craft-portal-chooser/src/main.rs" 'pid_e_chooser_real(pid)'
 file_has "menu ⏻: o seletor universal abre o MESMO cartão (uma superfície, dois gatilhos)" "elite/airootfs/usr/local/bin/elite-select" 'exec craft-idle menu'
 file_has "menu ⏻: o cartão carrega as 5 ações terminais da sessão (bloquear · suspender · sessão · reiniciar · desligar)" "elite/airootfs/usr/local/bin/craft-idle" "'acao bloquear'"
 file_has "menu ⏻: o verbo suspender do cartão é o NATIVO do daemon (o login1 pela ponte — nunca o systemctl de era na frente)" "elite/airootfs/usr/local/bin/craft-idle" 'elite-daemon suspend'

@@ -578,11 +578,21 @@
     </keybind>
 
     <!-- ===== Janelas (convenções do criador) ===== -->
+    <!-- v174 — O ALT+TAB DESCE OS OVERLAYS NO MESMO GESTO (a perícia do
+         dump-174: com a gaveta/um card segurando o teclado da camada, o
+         toplevel já-activated NUNCA re-emite State e o ouvidor F27 do
+         daemon não dispara — ZERO "a gaveta desceu" no dia inteiro; o
+         Execute veste o FECHO UNIVERSAL F31 `elite-daemon overlays` ao
+         lado do NextWindow: a gaveta cai pelo SIGTERM, os cards e os
+         menus de camada descem pelo fio — idempotente, sem overlay
+         aberto é um fork curto de sempre) ===== -->
     <keybind key="A-Tab">
       <action name="NextWindow" />
+      <action name="Execute" command="elite-daemon overlays" />
     </keybind>
     <keybind key="A-S-Tab">
       <action name="PreviousWindow" />
+      <action name="Execute" command="elite-daemon overlays" />
     </keybind>
     <!-- Fechar: W-q e A-F4 (F16.2: o alias W-c de era saiu — um verbo,
          duas portas canônicas, sem terceira voz; o W-c segue LIVRE para

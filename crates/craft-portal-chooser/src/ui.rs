@@ -3,9 +3,12 @@
 // ═════════════════════════════════════════════════════════════════════════
 // A pele da escolha: uma janela de camada Overlay CENTRALIZADA (a mesma
 // escola do craft-pick — Layer::Overlay, SEM âncoras: o layer-shell
-// centraliza sozinho no output) com o teclado EXCLUSIVO dela (a
-// diferença do pick: o seletor do portal nasce DE UM PEDIDO do app —
-// o Esc, as setas e o texto digitado são da janela POR DESENHO) e o
+// centraliza sozinho no output) com o teclado SOB DEMANDA (v174 — o
+// Exclusive de era prendia o teclado da sessão inteira enquanto a
+// folha vivesse e o clique fora/Alt+Tab nunca moviam o palco; o
+// OnDemand é a receita provada do MenuCamada: o teclado chega NO map
+// — o Esc, as setas e o texto digitado seguem da janela POR DESENHO —
+// e o primeiro clique fora devolve o palco NA HORA) e o
 // card da casa na mão: a folha mestra embutida (elite-core::
 // THEME_CSS) com o override LIVRE do dono (~/.config/elite/
 // portal-chooser.css — a mestra nunca sai, o override soma por baixo
@@ -342,7 +345,12 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
         win.set_layer(gtk4_layer_shell::Layer::Overlay);
         // SEM âncoras: o layer-shell CENTRALIZA a superfície no output
         // (a lição do pick/calendário — âncora nenhuma é o centro)
-        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::Exclusive);
+        // v174 — O TECLADO SOB DEMANDA (a receita provada do MenuCamada
+        // da casa: a superfície Overlay OnDemand RECEBE o teclado no map
+        // e o devolve no primeiro clique fora — o Exclusive de era
+        // prendia o palco da sessão: o is-active nunca via o clique
+        // fora e o Alt+Tab não devolvia o input a ninguém)
+        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
         win.set_namespace(Some("craft-portal-chooser"));
         // v169 — O CAÇA-CLIQUE DO FORA (a denúncia do dono no dump
         // 1.0-168: "não fecha ao clicar fora" — a guarda is-active de
@@ -1087,14 +1095,21 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
         // barra, nunca sobre ela; nunca no centro da tela)
         win.set_anchor(gtk4_layer_shell::Edge::Top, true);
         win.set_margin(gtk4_layer_shell::Edge::Top, RESPIRO_POPOVER);
-        // o TECLADO EXCLUSIVO ENQUANTO A FOLHA VIVE (v170.5 — a perícia
-        // do relato do dono: o OnDemand da v170.4 fazia o card nascer SEM
-        // palco até um clique — as setas/Enter do primeiro gesto caíam no
-        // vazio e a navegação "travava"; o card é MENU, o dono já pediu o
-        // teclado com o atalho/click que o abriu. O alerta do Prompt 1/5
-        // segue INTACTO: o responde veste KeyboardMode::None ANTES do
-        // close — nenhum Exclusive preso fora da folha aberta)
-        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::Exclusive);
+        // v174 — O TECLADO SOB DEMANDA (o Exclusive de era — vestido na
+        // v170.5 contra um relato de keynav de primeiro gesto — era o
+        // réu do "só fecha com Esc" do dump-174: ele PRENDIA o teclado
+        // da sessão enquanto a folha vivesse e o cinto is-active nunca
+        // via o palco mudar (o clique fora, o Alt+Tab, a ativação de
+        // outra janela — NADA movia o teclado do exclusivo). O OnDemand
+        // é a receita provada do MenuCamada (o MESMO labwc 0.20, o
+        // MESMO Layer::Overlay, a fonte src/layers.c da casa: a
+        // superfície sob demanda RECEBE o teclado no map — a keynav de
+        // setas/Enter nasce viva com o grab_focus do card — e o
+        // devolve no primeiro clique fora, o Alt+Tab e a ativação de
+        // outra janela: o cinto is-active desce a folha NO MESMO
+        // instante). O alerta do Prompt 1/5 segue INTACTO: o responde
+        // veste KeyboardMode::None ANTES do close)
+        win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand);
         win.set_namespace(Some("craft-popover"));
         // o PANO (a escola v169): a camada Top inteira invisível ATRÁS
         // do card Overlay — o clique FORA cai NELA e a folha fecha no

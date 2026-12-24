@@ -1656,6 +1656,67 @@ v1695_gschema_blueman() {
     unset _v1695_ov
 }
 
+# ── v174 — O ALT+TAB DESCE OS OVERLAYS NOS RIGS VIVOS ──────────────────────
+#      (a perícia do dump-174: com a gaveta/um card segurando o teclado da
+#      camada, o toplevel já-activated NUNCA re-emite State — o ouvidor F27
+#      do daemon não dispara (ZERO "a gaveta desceu" no dia inteiro do
+#      dump) e o Alt+Tab deixava o overlay sobre a janela). O FECHO
+#      UNIVERSAL F31 `elite-daemon overlays` (o MESMO do menu.xml) veste
+#      AO LADO do NextWindow/PreviousWindow nos keybinds A-Tab/A-S-Tab do
+#      rc.xml vivo: a gaveta cai pelo SIGTERM, os cards e os menus de
+#      camada descem pelo fio. Grep-gated (o bloco que JÁ fala o fecho é
+#      domínio do dono, intocado), backup único, escrita atômica e o
+#      juiz de contagem no papel FINAL.
+v174_altab_overlays() {
+    _v174_raiz="${1:-/home}"
+    _v174_juiz="${2:-}"
+    for _v174_h in "$_v174_raiz"/*; do
+        [ -d "$_v174_h" ] || continue
+        _v174_rc="$_v174_h/.config/labwc/rc.xml"
+        [ -f "$_v174_rc" ] || continue
+        if [ -z "$_v174_juiz" ]; then
+            _v174_uid1="$(stat -c %u "$_v174_h" 2>/dev/null || echo 0)"
+            case "$_v174_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v174_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v174_rc" || continue
+        # o alvo: o par A-Tab/A-S-Tab da CASA (com o Next/PreviousWindow)
+        # que AINDA não fala o fecho universal
+        grep -q 'key="A-Tab"\|key="A-S-Tab"' "$_v174_rc" 2>/dev/null || continue
+        _v174_tmp="$(mktemp "${_v174_rc%/*}/.elite-v174a.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v174_tmp" ] || continue
+        awk '
+            /<keybind key="A-Tab">/ || /<keybind key="A-S-Tab">/ {
+                _dentro=1; _casa=0; _fecho=0; print; next
+            }
+            _dentro && /NextWindow|PreviousWindow/ { _casa=1 }
+            _dentro && /elite-daemon overlays/     { _fecho=1 }
+            _dentro && /<\/keybind>/ {
+                if (_casa && !_fecho) {
+                    print "      <action name=\"Execute\" command=\"elite-daemon overlays\" />"
+                    _n = _n + 1
+                }
+                print; _dentro=0; next
+            }
+            { print }
+        ' "$_v174_rc" >"$_v174_tmp" 2>/dev/null
+        _v174_n="$(grep -c 'command="elite-daemon overlays"' "$_v174_tmp" 2>/dev/null)"
+        case "$_v174_n" in ''|*[!0-9]*) _v174_n=0 ;; esac
+        _v174_v="$(grep -c 'command="elite-daemon overlays"' "$_v174_rc" 2>/dev/null)"
+        case "$_v174_v" in ''|*[!0-9]*) _v174_v=0 ;; esac
+        if [ -s "$_v174_tmp" ] && [ "$_v174_n" -gt "$_v174_v" ]; then
+            [ -e "${_v174_rc}.bak-elite-v174" ] || cp -p "$_v174_rc" "${_v174_rc}.bak-elite-v174" 2>/dev/null || true
+            chown --reference="$_v174_rc" "$_v174_tmp" 2>/dev/null || true
+            chmod --reference="$_v174_rc" "$_v174_tmp" 2>/dev/null || true
+            cat "$_v174_tmp" >"$_v174_rc" 2>/dev/null \
+                && tlog "v174 alt-tab: o rc.xml do uid $(stat -c %u "$_v174_h" 2>/dev/null || echo juiz) ganhou o fecho universal no A-Tab/A-S-Tab (a gaveta e os cards descem no MESMO gesto — o toplevel já-activated nunca re-emite State sozinho; backup .bak-elite-v174)" \
+                || tlog "v174 alt-tab: o papel do uid $(stat -c %u "$_v174_h" 2>/dev/null || echo juiz) RECUSOU a escrita (o Alt+Tab segue sem o fecho)"
+        fi
+        rm -f "$_v174_tmp" 2>/dev/null || true
+    done
+    unset _v174_raiz _v174_juiz _v174_h _v174_rc _v174_uid1 _v174_tmp _v174_n _v174_v
+}
+
 v169_journald_persistente() {
     _v169_f="/etc/systemd/journald.conf.d/volatile-storage.conf"
     if [ -e "$_v169_f" ]; then
@@ -8044,6 +8105,10 @@ v1701_portal_cmd_absoluto /home
 v1705_portal_dmenu /home
 # v170.5 — O SKEL DO LOCK VESTE O MESTRE (o fóssil v1.7 da ISO morre)
 v1705_skel_lock
+# v174 — O ALT+TAB DESCE OS OVERLAYS NOS RIGS VIVOS (a gaveta segura o
+# teclado da camada e o toplevel já-activated nunca re-emite State — o
+# fecho universal `elite-daemon overlays` veste AO LADO do NextWindow)
+v174_altab_overlays /home
 # v170.3 — O SKEL SEM LIXO DE ERA (os .bak-elite-* da matriz COLHIDOS —
 # a renovação v153 não cria mais backup no skel; o mestre do pacote é a
 # fonte de verdade da paridade)
