@@ -353,8 +353,9 @@ fn censo(c: &zbus::blocking::Connection) -> Option<NetworkState> {
 /// assento na hora). Cada chamador abre a PRÓPRIA conexão de system
 /// bus (a convenção dos fios de rede da casa — nada de conexão
 /// atravessando o sono de ninguém).
-pub fn revalida_pos_sono(c: &zbus::blocking::Connection) {
+pub fn revalida_pos_sono(c: &zbus::blocking::Connection) -> bool {
     if let Some(st) = censo(c) {
+        let pronta = !matches!(st.kind, NetworkKind::Offline);
         eprintln!(
             "elite-daemon: rede revalidada pós-sono ({} — o quadro republica INCONDICIONAL e o ícone da barra ressincroniza; F33)",
             match st.kind {
@@ -364,6 +365,9 @@ pub fn revalida_pos_sono(c: &zbus::blocking::Connection) {
             }
         );
         publica(st);
+        pronta
+    } else {
+        false
     }
 }
 
