@@ -1485,10 +1485,11 @@ fn build(app: &gtk::Application) {
         // quadro Outputs veste a visibilidade real)
         btn_proje.set_visible(false);
         let st_proje = st.clone();
+        let btn_assento = btn_proje.clone();
         btn_proje.connect_clicked(move |_| {
             solta(&["craft-display-switch", "menu"]);
             // v177 — O ASSENTO DO POP-UP (a diretriz do fechamento-176)
-            acende_assento_popover(&st_proje, btn_proje.clone());
+            acende_assento_popover(&st_proje, btn_assento.clone());
         });
         dir.append(&btn_proje);
         // o punho veste o ESTADO (o braço Msg::Outputs do aplica lê o
@@ -1689,13 +1690,14 @@ fn build(app: &gtk::Application) {
     ));
     {
         let st = st.clone();
+        let btn_assento = btn_power.clone();
         btn_power.connect_clicked(move |_| {
             fecha_irmaos_da_barra(&st);
             solta(&["craft-idle", "menu"]);
             // v177 — O ASSENTO DO POP-UP (a diretriz: o ícone do módulo
             // cujo card está aberto acende na barra — a vigia lê o
             // /proc até o chooser encerrar)
-            acende_assento_popover(&st, btn_power.clone());
+            acende_assento_popover(&st, btn_assento.clone());
         });
     }
     dir.append(&btn_power);

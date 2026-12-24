@@ -607,6 +607,10 @@ pub fn resolve_exec(
         ("blueman-manager", "blueman"), ("blueman-adapters", "blueman"),
         ("wl-copy", "wl-clipboard"), ("wl-paste", "wl-clipboard"),
         ("pactl", "libpulse"), ("swayosd-client", "swayosd"), ("brave", "brave-origin"),
+        // v177 — o cliente da central de notificações (o W-S-n do rc.xml
+        // abre o swaync pela porta oficial; o pacote vive no packages.add
+        // — o bin é do pacote, como o swayosd-client irmão)
+        ("swaync-client", "swaync"),
         ("xauth", "xorg-xauth"), ("xhost", "xorg-xhost"), ("7z", "7zip"),
         ("paccache", "pacman-contrib"),
     ]
