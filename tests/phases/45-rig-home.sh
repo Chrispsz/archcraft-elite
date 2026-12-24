@@ -733,16 +733,29 @@ cmp -s "$RCVO" "$RIGV/rc-migrado.txt" \
     || t_fail "rig v156vol: a segunda passada é no-op" "o rc.xml mudou na re-migração"
 unset RIGV RCVO
 
-# ═══ v156 (1.0-156) · O RIG DE PAPEL DO SELETOR (o audio-out no pactl
-#         JSON, o polling do A2DP e o OSD do vol — os bins de mentira no
-#         PATH; o header do elite-select promete o rig desde a F34 e a
-#         porteira cobra) ═════════════════════════════════════════════
+# ═══ v174 (1.0-174 · PR #17) · O RIG DE PAPEL DO SELETOR (o audio-out
+#         DELEGA ao mixer nativo pwvucontrol — pavucontrol de queda — e
+#         o vol segue wpctl+OSD; os bins de mentira no PATH; a porteira
+#         cobra a delegação em carne) ═════════════════════════════════
 if command -v python3 >/dev/null 2>&1; then
     RIGP="$WORK/rig-select"
     rm -rf "$RIGP"
-    mkdir -p "$RIGP/bin"
+    mkdir -p "$RIGP/bin" "$RIGP/bin-vazio"
     SELBIN="$REPO/elite/airootfs/usr/local/bin/elite-select"
-    # o pactl de mentira: o fone HB200 negocia o A2DP na TERCEIRA leitura
+    # o pwvucontrol de mentira: LOGA a abertura (a prova da delegação)
+    cat >"$RIGP/bin/pwvucontrol" <<'EOF'
+#!/bin/sh
+printf 'pwvucontrol aberto\n' >>"$(dirname "$0")/../mixer.log"
+exit 0
+EOF
+    # o pavucontrol de mentira: a QUEDA honesta quando o principal falta
+    cat >"$RIGP/bin/pavucontrol" <<'EOF'
+#!/bin/sh
+printf 'pavucontrol aberto\n' >>"$(dirname "$0")/../mixer.log"
+exit 0
+EOF
+    # o pactl de mentira: o CONTADOR prova ZERO leituras de lista no
+    # audio-out (o seletor de sinks de era morreu com a delegação)
     cat >"$RIGP/bin/pactl" <<'EOF'
 #!/bin/sh
 case "$*" in
@@ -750,32 +763,11 @@ case "$*" in
         CNT="$(dirname "$0")/../conta"
         n=0; [ -f "$CNT" ] && n=$(cat "$CNT" 2>/dev/null)
         n=$((n + 1)); printf '%s' "$n" >"$CNT"
-        if [ "$n" -ge 3 ]; then
-            printf '[{"index":0,"name":"alsa_output.PCH.analog","description":"Starship/Matisse HD Audio Controller"},{"index":1,"name":"bluez_output.HB200.5C","description":"HB200"}]'
-        else
-            printf '[{"index":0,"name":"alsa_output.PCH.analog","description":"Starship/Matisse HD Audio Controller"}]'
-        fi
+        printf '[{"index":0,"name":"alsa_output.PCH.analog","description":"Starship/Matisse HD Audio Controller"},{"index":1,"name":"bluez_output.HB200.5C","description":"HB200"}]'
         ;;
     "get-default-sink") printf 'alsa_output.PCH.analog\n' ;;
-    "set-default-sink"*) printf 'set-default-sink %s\n' "$2" >>"$(dirname "$0")/../pactl.log" ;;
-    "-f json list sink-inputs") printf '[{"index":42},{"index":7}]' ;;
-    "move-sink-input"*) printf 'move-sink-input %s -> %s\n' "$2" "$3" >>"$(dirname "$0")/../pactl.log" ;;
     *) : ;;
 esac
-exit 0
-EOF
-    # o bluetoothctl de mentira: o fone CONECTADO negociando
-    cat >"$RIGP/bin/bluetoothctl" <<'EOF'
-#!/bin/sh
-case "$*" in
-    "devices Connected") printf 'Device AA:BB:CC:DD:EE:FF HB200\n' ;;
-    *) : ;;
-esac
-exit 0
-EOF
-    # o bluetoothctl VAZIO (sem fone conectado — zero espera)
-    cat >"$RIGP/bin/bt-vazio" <<'EOF'
-#!/bin/sh
 exit 0
 EOF
     # o wpctl de mentira: a verdade do volume (0.45; [MUTED] sob a flag)
@@ -800,63 +792,61 @@ EOF
 printf 'osd %s\n' "$*" >>"$(dirname "$0")/../osd.log"
 exit 0
 EOF
-    # o seletor de mentira: devolve a escolha do arquivo
-    cat >"$RIGP/bin/escolhe" <<'EOF'
-#!/bin/sh
-cat "$(dirname "$0")/../escolha" 2>/dev/null
-exit 0
-EOF
-    chmod 755 "$RIGP"/bin/pactl "$RIGP"/bin/bluetoothctl "$RIGP"/bin/bt-vazio \
-        "$RIGP"/bin/wpctl "$RIGP"/bin/craft-osd "$RIGP"/bin/escolhe
+    chmod 755 "$RIGP"/bin/pwvucontrol "$RIGP"/bin/pavucontrol \
+        "$RIGP"/bin/pactl "$RIGP"/bin/wpctl "$RIGP"/bin/craft-osd
 
-    # (1) a LISTA com o polling do A2DP (o fone negocia na 3ª leitura)
-    rm -f "$RIGP/conta" "$RIGP/pactl.log" "$RIGP/wpctl.log" "$RIGP/osd.log" "$RIGP/escolha" "$RIGP/mudo"
-    LISTA="$(ELITE_SELECT_LIST=1 PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bluetoothctl" \
-        WPCTL="$RIGP/bin/wpctl" CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" audio-out)"
-    if printf '%s\n' "$LISTA" | grep -q 'HB200' \
-       && printf '%s\n' "$LISTA" | grep -q 'Starship/Matisse HD Audio Controller (padrão)' \
-       && [ "$(printf '%s\n' "$LISTA" | wc -l)" -ge 2 ]; then
-        t_ok "rig papel: a LISTA do audio-out traz a DESCRIÇÃO amigável do pactl JSON (o parse textual do wpctl morre — o padrão leva o sufixo e o ícone)"
-    else
-        t_fail "rig papel: a lista do audio-out" "$LISTA"
-    fi
-    if [ "$(cat "$RIGP/conta" 2>/dev/null)" -ge 3 ]; then
-        t_ok "rig papel: o polling do A2DP esperou o fone negociar (>= 3 leituras — o teto de 6 × 500ms)"
-    else
-        t_fail "rig papel: o polling do A2DP" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
-    fi
-    # (2) a escolha veste o set-default-sink E os fluxos migram
-    #     v170.4 — A COSTURA É O POPOVER (a folha rápida de era era o
-    #     craft-pick/--pauta; o rig veste o popover de mentira — o cat
-    #     do arquivo de escolha é o MESMO contrato de sempre: a stdin
-    #     cheia, a stdout com o VALOR)
-    rm -f "$RIGP/conta" "$RIGP/pactl.log" "$RIGP/osd.log"
-    printf 'bluez_output.HB200.5C\n' >"$RIGP/escolha"
-    ELITE_SELECT_POPOVER="$RIGP/bin/escolhe" PACTL="$RIGP/bin/pactl" \
-        BTCTL="$RIGP/bin/bluetoothctl" WPCTL="$RIGP/bin/wpctl" \
+    # (1) a DELEGAÇÃO: audio-out abre o mixer nativo pwvucontrol
+    rm -f "$RIGP/mixer.log" "$RIGP/conta"
+    PATH="$RIGP/bin:$PATH" PACTL="$RIGP/bin/pactl" WPCTL="$RIGP/bin/wpctl" \
         CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" audio-out >/dev/null 2>&1
-    if grep -q '^set-default-sink bluez_output.HB200.5C$' "$RIGP/pactl.log" 2>/dev/null \
-       && grep -q '^move-sink-input 42 -> bluez_output.HB200.5C$' "$RIGP/pactl.log" \
-       && grep -q '^move-sink-input 7 -> bluez_output.HB200.5C$' "$RIGP/pactl.log"; then
-        t_ok "rig papel: a escolha veste o set-default-sink E os fluxos ativos migram (move-sink-input no mesmo gesto)"
+    if grep -q 'pwvucontrol aberto' "$RIGP/mixer.log" 2>/dev/null; then
+        t_ok "rig papel v174: audio-out abre o MIXER NATIVO pwvucontrol (a delegação do PR #17 em carne)"
     else
-        t_fail "rig papel: a troca da saída" "$(cat "$RIGP/pactl.log" 2>/dev/null)"
+        t_fail "rig papel: a delegação do audio-out" "$(cat "$RIGP/mixer.log" 2>/dev/null)"
     fi
-    # (3) o vol raise: o wpctl veste E o OSD narra o nome junto ao percentual
-    rm -f "$RIGP/conta" "$RIGP/wpctl.log" "$RIGP/osd.log" "$RIGP/escolha" "$RIGP/mudo"
-    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bluetoothctl" \
-        CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" vol raise >/dev/null 2>&1
+    # (2) ZERO leituras de sinks (o seletor próprio morreu — sem lista,
+    #     sem polling de A2DP: o mixer é o dono da escolha agora)
+    if [ ! -f "$RIGP/conta" ]; then
+        t_ok "rig papel v174: audio-out NÃO lê a lista de sinks (zero polling de A2DP — o pwvucontrol é o dono da escolha)"
+    else
+        t_fail "rig papel: o no-BT sem polling" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
+    fi
+    # (3) a QUEDA honesta: sem pwvucontrol, o pavucontrol veste
+    rm -f "$RIGP/mixer.log" "$RIGP/conta"
+    mkdir -p "$RIGP/bin-so-pavu"
+    cp "$RIGP/bin/pavucontrol" "$RIGP/bin-so-pavu/pavucontrol"
+    PATH="$RIGP/bin-so-pavu:$PATH" bash "$SELBIN" audio-out >/dev/null 2>&1
+    if grep -q 'pavucontrol aberto' "$RIGP/mixer.log" 2>/dev/null; then
+        t_ok "rig papel v174: sem pwvucontrol a QUEDA é o pavucontrol (o mixer segue abrindo)"
+    else
+        t_fail "rig papel: a queda do audio-out" "$(cat "$RIGP/mixer.log" 2>/dev/null)"
+    fi
+    # (4) a RECUSA honesta: nenhum mixer no chão é rc=1 COM VOZ (o bash
+    #     ABSOLUTO veste a carcaça — o PATH vazio é só do command -v)
+    _rc_sel=0
+    _voz_sel="$(PATH="$RIGP/bin-vazio" /bin/bash "$SELBIN" audio-out 2>&1 >/dev/null)" || _rc_sel=$?
+    if [ "$_rc_sel" = 1 ] && printf '%s' "$_voz_sel" | grep -q 'pwvucontrol e pavucontrol não estão instalados'; then
+        t_ok "rig papel v174: sem mixer nenhum a recusa é honesta (rc=1 com a voz no stderr — nada abre em silêncio)"
+    else
+        t_fail "rig papel: a recusa do audio-out" "rc=$_rc_sel · voz: $_voz_sel"
+    fi
+    unset _rc_sel _voz_sel
+    # (5) o vol raise: o wpctl veste E o OSD narra o nome junto ao percentual
+    #     (o volume SEGUE do seletor — só a escolha de saída delegou)
+    rm -f "$RIGP/wpctl.log" "$RIGP/osd.log" "$RIGP/conta" "$RIGP/mudo" "$RIGP/mixer.log"
+    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" CRAFTOSD="$RIGP/bin/craft-osd" \
+        bash "$SELBIN" vol raise >/dev/null 2>&1
     if grep -q 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+' "$RIGP/wpctl.log" 2>/dev/null \
        && grep -q 'Starship/Matisse HD Audio Controller · 45%' "$RIGP/osd.log" 2>/dev/null; then
         t_ok "rig papel: o vol raise veste o wpctl E o craft-osd narra o nome curto junto ao percentual (o volume tem nome)"
     else
         t_fail "rig papel: o OSD do vol" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
     fi
-    # (4) o vol mute: o OSD narra o mudo com o ícone calado
+    # (6) o vol mute: o OSD narra o mudo com o ícone calado
     rm -f "$RIGP/wpctl.log" "$RIGP/osd.log"
     : >"$RIGP/mudo"
-    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bluetoothctl" \
-        CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" vol mute >/dev/null 2>&1
+    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" CRAFTOSD="$RIGP/bin/craft-osd" \
+        bash "$SELBIN" vol mute >/dev/null 2>&1
     if grep -q 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle' "$RIGP/wpctl.log" 2>/dev/null \
        && grep -q '· mudo' "$RIGP/osd.log" 2>/dev/null \
        && grep -q 'audio-volume-muted-symbolic' "$RIGP/osd.log" 2>/dev/null; then
@@ -864,19 +854,9 @@ EOF
     else
         t_fail "rig papel: o OSD do mudo" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
     fi
-    # (5) sem fone conectado: UMA leitura, zero espera
-    rm -f "$RIGP/conta" "$RIGP/escolha" "$RIGP/mudo"
-    ELITE_SELECT_LIST=1 PACTL="$RIGP/bin/pactl" BTCTL="$RIGP/bin/bt-vazio" \
-        WPCTL="$RIGP/bin/wpctl" CRAFTOSD="$RIGP/bin/craft-osd" \
-        bash "$SELBIN" audio-out >/dev/null 2>&1
-    if [ "$(cat "$RIGP/conta" 2>/dev/null)" = 1 ]; then
-        t_ok "rig papel: sem fone conectado a lista é a da hora (UMA leitura — zero espera de A2DP)"
-    else
-        t_fail "rig papel: o no-BT sem polling" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
-    fi
-    unset RIGP SELBIN LISTA
+    unset RIGP SELBIN
 else
-    t_skip "rig papel: o seletor no pactl JSON" "sem python3 no ambiente — o parse da casa não corre aqui"
+    t_skip "rig papel: o seletor no rig de mentira" "sem python3 no ambiente — o parse da casa não corre aqui"
 fi
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -1372,14 +1352,16 @@ if ! grep -q "sh -c 'elite-daemon overlays" "$M33F" 2>/dev/null \
 else
     t_fail "rig v156-menu: a execução direta no menu da F33" "$(grep -n 'overlays\|TERMINAL' "$M33F" | head -4)"
 fi
-# (2) a CONVERGÊNCIA COM O SKEL: os command= do rig migrado são os
-#     MESMOS do mestre da casa (diff exit 0 — a prova de que o menu
-#     vivo do dono veste EXATAMENTE o cardápio que o skel novo nasce)
-if diff <(grep -oE 'command="[^"]*"' "$M33F" | sort) \
-        <(grep -oE 'command="[^"]*"' "$REPO/elite/airootfs/etc/skel/.config/labwc/menu.xml" | sort) >/dev/null 2>&1; then
-    t_ok "rig v156-menu: o menu migrado CONVERGE com o skel byte a byte nos command= (diff exit 0 — os 17 itens do rig == os 17 do mestre)"
+# (2) a CONVERGÊNCIA COM O SKEL (v174 · PR #17): todo command= do mestre
+#     da casa está no papel migrado (comm -23 vazio — a migração cobre o
+#     cardápio novo POR INTEIRO); os itens de era que o skel APOSENTOU
+#     (Telas/wdisplays · Auto-suspensão) seguem no papel do dono — a
+#     migração veste formas de era, nunca apaga item alheio
+if [ -z "$(comm -23 <(grep -oE 'command="[^"]*"' "$REPO/elite/airootfs/etc/skel/.config/labwc/menu.xml" | sort -u) \
+        <(grep -oE 'command="[^"]*"' "$M33F" | sort -u))" ]; then
+    t_ok "rig v156-menu: o menu migrado COBRE o cardápio do skel (todo command= do mestre está no migrado — os itens de era que o skel aposentou no #17 seguem no papel do dono)"
 else
-    t_fail "rig v156-menu: a convergência com o skel" "$(diff <(grep -oE 'command="[^"]*"' "$M33F" | sort) <(grep -oE 'command="[^"]*"' "$REPO/elite/airootfs/etc/skel/.config/labwc/menu.xml" | sort) | head -4)"
+    t_fail "rig v156-menu: a convergência com o skel" "$(comm -23 <(grep -oE 'command="[^"]*"' "$REPO/elite/airootfs/etc/skel/.config/labwc/menu.xml" | sort -u) <(grep -oE 'command="[^"]*"' "$M33F" | sort -u) | head -4)"
 fi
 # (3) o papel da F31: o ';' CRU morre E os títulos de aspas simples
 #     viram &quot; (a aspa simples era o delimitador do sh -c de era)

@@ -113,23 +113,15 @@ if command -v cargo >/dev/null 2>&1 && pkg-config --exists gtk4 2>/dev/null; the
     fi
 fi
 
-# ── 6. Menu ⏻ limpo: EXATAMENTE as 5 ações de sessão ────────────────────
-# as 5 ações da sessão: Bloquear · Suspender (verbo nativo) · Reiniciar
-# · Desligar · Encerrar — NENHUM atalho de era volta ao cardápio.
-# F5 (1.0-124): a ORDEM veste grupos (Bloquear · Encerrar · Suspender |
-# separador | Reiniciar · Desligar) — a def + 3 chamadas + o laço das 2
-_n_acoes="$(grep -c 'linha_menu_bar(' crates/craft-bar-rs/src/ui.rs 2>/dev/null || true)"
-if [ "${_n_acoes:-0}" = "4" ] \
-    && grep -q '"Bloquear tela", &\["craft-lock"\]' crates/craft-bar-rs/src/ui.rs \
-    && grep -q 'elite_core::BusReq::Suspend' crates/craft-bar-rs/src/ui.rs \
-    && grep -q '"Reiniciar", &\["systemctl", "reboot"\]' crates/craft-bar-rs/src/ui.rs \
-    && grep -q '"Desligar", &\["systemctl", "poweroff"\]' crates/craft-bar-rs/src/ui.rs \
-    && grep -q '"Encerrar sessão", &\["craft-logout"\]' crates/craft-bar-rs/src/ui.rs \
-    && ! grep -q '"Modo de jogo", ' crates/craft-bar-rs/src/ui.rs; then
-    t_ok "menu ⏻: EXATAMENTE as 5 ações de sessão (nenhum atalho de era volta)"
-else
-    t_fail "menu ⏻: exatamente as 5 ações de sessão" "achado ${_n_acoes:-?} linha(s) de linha_menu_bar (esperado 4: a def + o lock + o encerrar + o laço das duas) — ou falta rótulo das 5 ações"
-fi
+# ── 6. Sessão + energia: O CARTÃO ÚNICO (v174 · PR #17) ──────────────────
+# A barra não tem mais menu próprio de sessão (o `linha_menu_bar` morreu
+# no #17): o botão ⏻ abre o MESMO cartão unificado do XF86PowerOff — o
+# craft-idle menu (estado aplica sem fechar; rodapé `acao …` é terminal).
+file_hasnt "menu ⏻: o menu próprio da barra NÃO volta (o cartão único do craft-idle é a única superfície de sessão)" "crates/craft-bar-rs/src/ui.rs" 'fn linha_menu_bar'
+file_has "menu ⏻: o botão de energia abre O CARTÃO ÚNICO craft-idle menu (a MESMA porta do XF86PowerOff)" "crates/craft-bar-rs/src/ui.rs" 'solta(&["craft-idle", "menu"])'
+file_has "menu ⏻: o seletor universal abre o MESMO cartão (uma superfície, dois gatilhos)" "elite/airootfs/usr/local/bin/elite-select" 'exec craft-idle menu'
+file_has "menu ⏻: o cartão carrega as 5 ações terminais da sessão (bloquear · suspender · sessão · reiniciar · desligar)" "elite/airootfs/usr/local/bin/craft-idle" "'acao bloquear'"
+file_has "menu ⏻: o verbo suspender do cartão é o NATIVO do daemon (o login1 pela ponte — nunca o systemctl de era na frente)" "elite/airootfs/usr/local/bin/craft-idle" 'elite-daemon suspend'
 file_hasnt "menu ⏻: o rótulo cravado de Hz morre (o menu nunca mente o monitor)" "crates/craft-bar-rs/src/ui.rs" 'Monitores ('
 file_hasnt "menu ⏻: o cardápio não promete atalho de jogo" "crates/craft-bar-rs/src/ui.rs" '"Modo de jogo", '
 

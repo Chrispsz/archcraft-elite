@@ -80,6 +80,13 @@ permissions:
   contents: read
   actions: read
 
+# A faxina de CI do 1.0-174 — o gate de instalação é o job mais caro da
+# casa (QEMU bootando disco instalado, teto de 100 min): duas runs do
+# MESMO commit em paralelo é puro desperdício — a nova cancela a velha.
+concurrency:
+  group: verify-install-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   install-boot-test:
     runs-on: ubuntu-24.04

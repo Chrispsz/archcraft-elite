@@ -216,7 +216,8 @@ curl -fsSL --retry 3 --retry-delay 3 -o iwgtk-0.9.tar.gz \
     "https://codeload.github.com/J-Lentz/iwgtk/tar.gz/refs/tags/${IWGTK_PIN}"
 # a GUARDA ALTA da Política A: o sha do download confere ANTES do
 # makepkg — o upstream divergindo do pin, a build MORRE com o réu no
-# papel (o maintenance-cron da E201 vigia o upstream entre doses)
+# papel (o sha selado AQUI é a cerca entre doses; o vigia de CLI
+# scripts/ci-health-check.sh narra a saúde da CI na bancada)
 echo "${IWGTK_SHA256}  iwgtk-0.9.tar.gz" | sha256sum -c - || {
     echo "ELITE-FAIL: política A — o tarball do iwgtk divergiu do pin ${IWGTK_PIN} (sha esperado ${IWGTK_SHA256}): o upstream mudou? — rever o IWGTK_PIN no MESMO commit da decisão" >&2
     exit 1

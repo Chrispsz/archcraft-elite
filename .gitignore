@@ -1,54 +1,34 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ── a casa (archcraft-elite) ────────────────────────────────────────────────
+# A faxina de CI do 1.0-174: o molde de era do Next.js saiu (este repo é o
+# overlay da distro — nunca teve node); as regras do sandbox de bancada e
+# as cercas contra o retorno do lixo de era ficam.
 
-# dependencies
-node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# lixo de era REMOVIDO em faxinas (não volta)
+.toolchain
+/download/
 
-# testing
-/coverage
+# evidência de bancada: os dumps .txt de sempre são arquivados; zips
+# binários de screenshots não são (a casa não carrega 2 MB de PNG)
+upload/*.zip
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
+# credenciais e ambiente (nunca rastreados)
 .env*
+*.pem
+.elite-gh-token
 
-# vercel
-.vercel
-
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# sandbox de bancada (o agente que trabalha neste repo)
 local-*
 .claude
 .z-ai-config
-*.log
+tool-results/
 dev.log
 dev.out.log
+server.log
+*.log
 test
 prompt
-
-server.log
-# Skills directory
 /skills/
+node_modules
+
+# sistema
+.DS_Store

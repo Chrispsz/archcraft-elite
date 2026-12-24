@@ -46,6 +46,11 @@ permissions:
 jobs:
   puzzle:
     runs-on: ubuntu-24.04
+    # A faxina de CI do 1.0-174 — O TETO DA SUÍTE (a mesma lei dos jobs
+    # irmãos: sem timeout-minutes um hang de cargo/labwc segura o runner
+    # até o default de 360 min; o histórico da casa é ~7-10 min — o teto
+    # de 20 cobre a carga do toolchain frio sem pagar o hang)
+    timeout-minutes: 20
     # 1.0-108 — O REGIME DO COMPOSITOR (a lição do Canal provada na run
     # 45586913853: sem privilégio o exec do labwc headless morre 'Operation
     # not permitted' e o smoke faz o pulo honesto — a fase 57 da porteira

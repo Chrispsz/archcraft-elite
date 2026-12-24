@@ -3,8 +3,9 @@
 # scripts/ci-health-check.sh — O VIGIA DE CLI DA CI (E201 F2)
 # ═══════════════════════════════════════════════════════════════════════════
 # O retrato rápido da saúde do GitHub Actions da casa, direto no terminal
-# da bancada: os últimos runs da Test Suite e do Canal testing, com o
-# veredito (conclusion) de cada um — sem abrir o navegador.
+# da bancada: os últimos runs da Test Suite, do Canal testing e da suíte
+# de release, com o veredito (conclusion) de cada um — sem abrir o
+# navegador.
 #
 # A escada de credencial (a lei: NUNCA grava token em disco):
 #   1. `gh` instalado E autenticado → gh run list / gh api (a via oficial);
@@ -35,7 +36,10 @@ sem_credencial() {
 # ── a escada: gh autenticado primeiro, REST com token depois ────────────
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     printf '── ci-health-check (gh): %s — últimos %s runs\n' "$REPO_ARG" "$N_RUNS"
-    for wf in "Test Suite" "Canal testing [elite-local]" "Manutenção Cron (E201)"; do
+    # a faxina de CI do 1.0-174 — a lista é a dos workflows VIVOS (os
+    # mortos do PR #1 — iso-monthly, maintenance, maintenance-cron,
+    # publish-artifact — não voltam ao vigia)
+    for wf in "Test Suite" "Canal testing [elite-local]" "Promover testing → stable"; do
         printf '\n── workflow: %s\n' "$wf"
         gh run list --repo "$REPO_ARG" --workflow "$wf" --limit "$N_RUNS" \
             --json displayTitle,status,conclusion,createdAt \
@@ -48,7 +52,9 @@ fi
 TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 if [ -n "$TOKEN" ]; then
     printf '── ci-health-check (REST): %s — últimos %s runs\n' "$REPO_ARG" "$N_RUNS"
-    for wf in "tests.yml" "publish-packages.yml" "maintenance-cron.yml"; do
+    # a faxina de CI do 1.0-174 — os workflows VIVOS por arquivo (o
+    # maintenance-cron.yml de era morreu com o PR #1)
+    for wf in "tests.yml" "publish-packages.yml" "build.yml"; do
         printf '\n── workflow: %s\n' "$wf"
         curl -fsSL --max-time 30 \
             -H "Authorization: Bearer ${TOKEN}" \

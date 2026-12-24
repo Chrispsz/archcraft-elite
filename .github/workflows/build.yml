@@ -28,6 +28,10 @@ jobs:
     # runner image é superfície de risco p/ o build privilegiado (docker run
     # --privileged); pin = build reproduzível, migração avaliada com calma.
     runs-on: ubuntu-24.04
+    # A faxina de CI do 1.0-174 — o teto do lint (shellcheck/shfmt em
+    # ~40 scripts: segundos de CPU; sem teto, um pacman travado segura
+    # o runner por horas)
+    timeout-minutes: 10
     container: archlinux:base-devel
     steps:
       - name: Preparar container

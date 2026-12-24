@@ -1,5 +1,14 @@
 # Auditoria técnica — Plano B (archcraft-elite 1.0-171.0)
 
+> **ESTADO (pós 1.0-174.0): PLANO EXECUTADO.** A pilha `#13 → #14 → #16 →
+> #17 → #18` (merge em `main`, release `1.0-174.0`) vestiu os PRs 1–5 deste
+> plano: workflows duplicados removidos, correções de runtime (portal/áudio/
+> rede pós-sono), dock isolada por mesa, cartão único Sessão+Energia com
+> áudio delegado ao pwvucontrol, contratos renovados e decisões registradas
+> (Firefox mantido, sem consolidação de superfícies por enquanto). Este
+> documento segue no repo como REGISTRO das decisões e das evidências que as
+> fundamentaram — as seções abaixo descrevem o estado ANTES da execução.
+
 ## Base e critérios
 
 Leitura da árvore em `4dff73429f605982276bb4b020abd1003101c0c1`, com `pkgrel=171.0`. A bancada descrita usa `elite-system 1.0-170.6`; portanto, os comportamentos que entraram em 1.0-171.0 precisam ser separados dos defeitos ainda reproduzíveis no rig. O plano corrige causas comprovadas no código e não transforma evidência de runtime sem símbolo em diagnóstico inventado.
@@ -63,10 +72,10 @@ Leitura da árvore em `4dff73429f605982276bb4b020abd1003101c0c1`, com `pkgrel=17
 
 ## Ordem e validação
 
-1. PR 1 (base `main`) remove workflows duplicados, mantém `tests.yml`, `publish-packages.yml`, `promover-testing.yml`, `build.yml` e o reusable `verify-install.yml`, e inclui este plano.
-2. PR 2 depende do PR 1; corrige match ScreenCast, republicação/recenso de áudio e coalescência de rede; incrementa `pkgrel` para `172.0`.
-3. PR 3 depende do PR 2; isola dock por mesa e corrige cross-dismiss; atualiza contratos e incrementa `pkgrel` para `173.0`.
-4. PR 4 depende do PR 3; unifica Energia/Sessão e simplifica menu/limpeza; incrementa `pkgrel` para `174.0`.
-5. PR 5 renova os cinco contratos estáticos obsoletos da dock, corrige os dois contratos de áudio que ficaram desatualizados pelo PR 4 e registra as decisões verificadas do navegador/jogos/memória; não altera pacote do sistema nem incrementa `pkgrel` (o conteúdo instalado permanece igual).
+1. PR 1 (base `main`) remove workflows duplicados, mantém `tests.yml`, `publish-packages.yml`, `promover-testing.yml`, `build.yml` e o reusable `verify-install.yml`, e inclui este plano. **✔ Executado (#13).**
+2. PR 2 depende do PR 1; corrige match ScreenCast, republicação/recenso de áudio e coalescência de rede; incrementa `pkgrel` para `172.0`. **✔ Executado (#14 · `1.0-172.0`).**
+3. PR 3 depende do PR 2; isola dock por mesa e corrige cross-dismiss; atualiza contratos e incrementa `pkgrel` para `173.0`. **✔ Executado (#16 · `1.0-173.0`).**
+4. PR 4 depende do PR 3; unifica Energia/Sessão e simplifica menu/limpeza; incrementa `pkgrel` para `174.0`. **✔ Executado (#17 · `1.0-174.0`).**
+5. PR 5 renova os cinco contratos estáticos obsoletos da dock, corrige os dois contratos de áudio que ficaram desatualizados pelo PR 4 e registra as decisões verificadas do navegador/jogos/memória; não altera pacote do sistema nem incrementa `pkgrel` (o conteúdo instalado permanece igual). **✔ Executado (#18 — contratos finais; a re-rotina de contratos de áudio/menu da faxina de CI do 1.0-174 fechou os que o #18 deixou pendentes).**
 
 **Nuvem:** suíte `tests/run-tests.sh`, `cargo test --workspace --no-default-features`, checagem GUI/build em Arch CI, `bash -n`/ShellCheck, validação XML e dos contratos de menu/workspace, e verificação de workflows. **Bancada obrigatória:** Meet/ScreenCast real sem Alt+Tab manual; retomadas S3 com Fifine/HDMI/BT e perfil Card 55; logs/coredump do craft-dump e PolicyKit; troca de workspaces/Alt+Tab e foco da dock; DP-2 a 144 Hz, sinal após OFF_MIN, teste de ISO/instalação real e medidas PSS/CPU. Nenhuma validação em nuvem substitui essas provas de hardware.

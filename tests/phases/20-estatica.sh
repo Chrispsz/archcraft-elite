@@ -96,7 +96,7 @@ file_has "wake F16.2: o banner do apply na LEI PURA 1.0-108 (alinhado ao status 
 file_hasnt "wake F16.2: o banner 1.0-107.2 de era não volta (dizia a política velha)" "elite/airootfs/usr/local/bin/craft-wake-guard" '1.0-107.2 — todo USB dorme'
 file_has "rc.xml F16.2: a rede de fósseis do rice ganha o pré-F16.2 (d316ae06 — quem segura a velha renova)" "elite/airootfs/usr/local/bin/craft-rice" 'd316ae06e55543b93a0fa42e0cd094c8cb0d61f487306a1d18722125b4324b13'
 file_has "ci F16.2: o molde da mensagem viaja no repo (a lei §6.1 na cara de quem escreve)" ".gitmessage" 'Co-Authored-By'
-file_has "agents F16.2: o §6.1 aponta o molde .gitmessage" "AGENTS.md" 'commit.template .gitmessage'
+file_has "agents F16.2: a lei do commit sem Co-authored-by na cara de quem escreve (a faxina do 1.0-174 vestiu a constituição de 1442 linhas no molde curto)" "AGENTS.md" 'Commits sem trailer `Co-authored-by:`'
 file_has "ci F16.2: tests.yml sem credencial persistida (a higiene do checkout)" ".github/workflows/tests.yml" 'persist-credentials: false'
 file_absent "ci PR1: workflow de manutenção mensal removido" ".github/workflows/maintenance.yml"
 file_has "ci F16.2: verify-install.yml sem credencial persistida" ".github/workflows/verify-install.yml" 'persist-credentials: false'
@@ -629,7 +629,7 @@ file_has "bar F5: o juízo do anel de perfis (Performance → Balanceado → Eco
 file_has "bar E195-b T2: o DIREITO do relógio COPIA data/hora (wl-copy + toast discreto — o clipboard sempre tem a hora)" "crates/craft-bar-rs/src/ui.rs" 'fn copia_relogio'
 file_has "bar E195-b T2: o scroll da MÍDIA com debounce de 300ms (a simetria dos 3 gestos — o eco da roda não pula faixa dupla)" "crates/craft-bar-rs/src/ui.rs" 'from_millis(300)'
 file_has "bar E195-b T2: o ganho do MIC no passo de 5% (a simetria com a saída — o 3% de era era meio-gesto)" "crates/craft-bar-rs/src/ui.rs" 'dy < 0.0, 5, "@DEFAULT_AUDIO_SOURCE@"'
-file_has "docs E195-b T4: o REGISTRO VIVO do 1.0-113 na constituição (E195 + E195-b no MESMO número — o precedente do clobber na testing)" "AGENTS.md" 'Dose 1.0-112 → 1.0-113'
+file_has "agents: a lei E41 do carimbo vive na lei da casa (uma dose de conteúdo = um bump de pkgrel NO MESMO commit — o registro vivo de era saiu com a constituição; a LEI segue)" "AGENTS.md" 'lei E41'
 file_has "docs E195-b T4: a seção E195-b no doc de release (a rede inteligente, os 3 gestos, a auditoria e o rustdoc no MESMO 113 — quarentena: o histórico 1.0-001..114 mora no docs/archive/releases)" "docs/archive/releases/1.0-113.md" '## E195-b — O Complemento'
 file_has "docs E200: o README reflete a arquitetura FINAL da rede (a pilha nativa iwd + systemd-networkd na porta — o ConnMan de era saiu)" "README.md" 'iwd + systemd-networkd + systemd-resolved'
 file_has "docs E195-b T4 → E198 T1: o Btrfs Assistant no README do Snapshots (o par do snapper — ZERO código próprio na ponta, nascido na MESMA dose)" "README.md" 'Btrfs Assistant'
@@ -816,7 +816,11 @@ file_hasnt "lojas v156: o override GSK de era não renasce no post-upgrade (a cu
 # fotografou o duplo <device category="touchpad">: o da v157 com
 # clickfinger + o legado da F35 sem — o legado sai, UM fica)
 file_has "posup v158: a deduplicação do touchpad mora no post-upgrade (o bloco legado duplicado morre)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v158_dedup_touchpad()'
-file_has "posup v158: o portão da dedup exige DOIS blocos (um bloco só = intocado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_v158_n="$(grep -c '<device category="touchpad">' '"$_v158_rc"'" 2>/dev/null || echo 0)"'
+# v158 (E44) — o needle é a LINHA INTEIRA da porta (as aspas de era
+#       quebravam o quoting: o bash truncava no <device e o contrato
+#       casava SÓ o prefixo por acidente — o SC2154 do gate apontou;
+#       agora o '\'' veste a linha literal completa, com o "$_v158_rc")
+file_has "posup v158: o portão da dedup exige DOIS blocos (um bloco só = intocado)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_v158_n="$(grep -c '\''<device category="touchpad">'\'' "$_v158_rc" 2>/dev/null || echo 0)"'
 file_has "posup v158: o DONO é o bloco com clickMethod (o primeiro que veste fica)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'for (i = 1; i <= nb; i++) if (bcm[i]) { dono = i; break }'
 file_has "posup v158: o backup da dedup é o .bak-elite-v158 (o único ao lado do rc.xml)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '.bak-elite-v158'
 file_has "posup v158: a dedup corre na dose de produção (depois do renovo v157 — a ordem importa)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v158_dedup_touchpad /home'
@@ -1991,7 +1995,7 @@ file_has "display: o apply da thread é o craft-display da casa (não-bloqueante
 file_exists "skills: a filosofia extrema é guia permanente (05)" "docs/skills/05-filosofia-extrema.md"
 file_exists "skills: a UI/UX obsidiana é guia permanente (06)" "docs/skills/06-ui-ux-gtk4-wayland.md"
 file_has "skills: a LEI DE ENTRADA (ler docs/skills antes de editar)" "docs/skills/README.md" 'A LEI DE ENTRADA'
-file_has "constituição: o §0 manda ler as skills antes de qualquer código" "AGENTS.md" '§0 · A LEITURA OBRIGATÓRIA DAS SKILLS'
+file_has "agents: ler docs/skills/ antes de qualquer código de UI/tema (a fundação visual é lei de entrada)" "AGENTS.md" 'docs/skills/'
 file_has "skills 06: a superfície obsidiana ÚNICA documentada" "docs/skills/06-ui-ux-gtk4-wayland.md" 'rgba(13, 13, 18, 0.96)'
 file_has "skills 05: o automount do arranque limpo nomeado na filosofia (1.0-108)" "docs/skills/05-filosofia-extrema.md" 'arranque limpo'
 file_absent "ci PR1: a manutenção agendada não duplica os gates de PR/release" ".github/workflows/maintenance.yml"
@@ -3785,11 +3789,11 @@ file_hasnt "dump F16.1: o xf86-input-libinput idem (dependência do xorg-server 
 # há lançador para ocultar)
 # v156 — o octopi-cachecleaner.desktop SAIU JUNTO (o octopi INTEIRO sai
 # pela whitelist do debloat; sem pacote vivo não há lançador a ocultar)
-for _f11_dsk in blueman-adapters.desktop; do
-    file_has "lançador F11: o override NoDisplay de $_f11_dsk viaja no pacote" "$AIROOTFS/usr/local/share/applications/$_f11_dsk" 'NoDisplay=true'
-    file_has "hook F11: o hook re-veste o override de $_f11_dsk nos rigs" "$AIROOTFS/usr/local/bin/elite-post-transaction" "$_f11_dsk"
-done
-unset _f11_dsk
+# v174 — O ÚLTIMO LANÇADOR da era do laço (o blueman-adapters.desktop
+#       sozinho no `for` era o SC2043 do gate: laço de item único é
+#       contrato direto, sem vestir a roupa de coleção)
+file_has "lançador F11: o override NoDisplay de blueman-adapters.desktop viaja no pacote" "$AIROOTFS/usr/local/share/applications/blueman-adapters.desktop" 'NoDisplay=true'
+file_has "hook F11: o hook re-veste o override de blueman-adapters.desktop nos rigs" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'blueman-adapters.desktop'
 [ ! -e "$AIROOTFS/usr/local/share/applications/octopi-cachecleaner.desktop" ] && t_ok "lançador v156: o octopi-cachecleaner.desktop MORREU no pacote (o octopi inteiro saiu da casa)" || t_fail "lançador v156: o octopi-cachecleaner.desktop morreu no pacote" "o lançador do polvo fóssil ainda viaja"
 [ ! -e "$AIROOTFS/usr/local/share/applications/octopi-notifier.desktop" ] && t_ok "lançador v156: o octopi-notifier.desktop MORREU no pacote" || t_fail "lançador v156: o octopi-notifier.desktop morreu no pacote" "o lançador fóssil ainda viaja"
 [ ! -e "$AIROOTFS/usr/local/share/applications/octopi-repoeditor.desktop" ] && t_ok "lançador v156: o octopi-repoeditor.desktop MORREU no pacote" || t_fail "lançador v156: o octopi-repoeditor.desktop morreu no pacote" "o lançador fóssil ainda viaja"

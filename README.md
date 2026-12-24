@@ -138,10 +138,11 @@ A distro se mantém viva — cada peça no ritmo do risco que ela carrega:
 | Cadência | O quê | Como |
 |---|---|---|
 | **Sob demanda** (você no comando) | O sistema inteiro + o código da casa | `craft-update` (menu "Atualizar sistema") ou `elite-update` — `-Syu` com snapshot **PRE/POST do snapper** (quebrou? o GRUB liga o snapshot e o rollback é um reboot), aviso de reboot quando o kernel muda, `ParallelDownloads = 5` |
-| **Mensal** (1º dia) | A ISO de fábrica | tag `v*` → build completo com os dois gates |
+| **Canal testing** (todo push) | O pacote `elite-system` de validação | `publish-packages.yml` publica na prerelease `testing`; a promoção à estável é gatilho humano (`promover-testing.yml`) |
+| **ISO de fábrica** (evento de release) | A ISO completa | tag `v*` (ou *Run workflow*) → build com os gates de release |
 
-E128 (2026-11-20): NENHUM timer roda update no boot ou em background — a
-constituição do dono (`AGENTS.md` §5) aposentou a cadência ao ligar
+E128 (2026-11-20): NENHUM timer roda update no boot ou em background —
+a casa aposentou a cadência ao ligar
 (`elite-bootupdate`) e a semanal (`elite-sysupdate`): boot instantâneo, sem
 gargalo de I/O no arranque, sem briga de lock, sem partial upgrade escondido.
 A atualização é 100% sob demanda e o usuário de `wheel` sobe a dose sem
@@ -174,7 +175,7 @@ lint → build → verify → verify-install → release (GATE 1 + GATE 2)
   dele; GATE 2: re-download dos assets publicados e nova conferência.
 
 Push de branch **não** constrói ISO — roda a suíte de contratos
-(`tests.yml`, ~1.4 min, 5 fases). Isso é intencional: build de ISO é evento
+(`tests.yml`, ~8 min, fases 1→6.3). Isso é intencional: build de ISO é evento
 de release, não de commit.
 
 O cache de pacotes (`.ci-cache`) persiste entre runs — a lista de pacotes em
@@ -191,15 +192,16 @@ cd elite-build/profile && sudo ./mkarchcraftiso -v -w /tmp/iso-work -o out .
 ## Estrutura do repositório
 
 ```
-.github/workflows/build.yml          CI: lint → build → verify → verify-install → release
-.github/workflows/tests.yml          Suíte de contratos (5 fases; roda em todo push que toca código — e a suíte é GATE do release via build.yml desde v2.10.5)
-.github/workflows/verify-install.yml Gate de instalação (QEMU, workflow_call)
-.github/workflows/publish-artifact.yml  Publicação manual de artifact como release
+.github/workflows/build.yml           CI de release: lint → build → verify → verify-install → release (tag v* ou dispatch)
+.github/workflows/tests.yml           Suíte de contratos (todo push que toca código — e a suíte é GATE do release via build.yml)
+.github/workflows/publish-packages.yml Canal testing: publica o elite-system na prerelease a cada push de conteúdo
+.github/workflows/promover-testing.yml  Promoção testing → stable (gatilho humano, workflow_dispatch)
+.github/workflows/verify-install.yml   Gate de instalação (QEMU, workflow_call)
 .ci/build.sh                         Lógica de build dentro do container Arch
 scripts/apply-overlay.sh             O delta: clona o upstream e aplica a camada Elite
 scripts/log-forensics.sh             Varredura fatal do log de build
 elite/                               A camada Elite (packages, airootfs, fragments)
-tests/                               5 fases de contratos (estáticos → release)
+tests/                               As fases de contratos (estáticas → release)
 docs/                                Documentação técnica (ver abaixo)
 ```
 
