@@ -25,7 +25,32 @@ for bin in grim wl-copy; do
   command -v "$bin" >/dev/null 2>&1 \
     || { echo "✖ $bin ausente: sudo pacman -S grim wl-clipboard" >&2; exit 1; }
 done
-dir="${XDG_PICTURES_DIR:-$HOME/Pictures}"
+# v177 — A PASTA PADRÃO É A DO XDG (a bancada do fechamento-176: as
+# capturas caíam na RAIZ da home (~/prints de rig de era) — a casa fala
+# a língua do xdg-user-dir: $(xdg-user-dir PICTURES)/Prints (a bancada
+# do dono resolve ~/Imagens/Prints); a escada honesta cobre o mundo
+# sem o bin: $XDG_PICTURES_DIR → ~/Pictures → ~/pictures → ~/prints de
+# era (rigs velhos SEGUEM escrevendo onde sempre escreveram — nada é
+# apagado, nada é movido; o mkdir -p cria o alvo na hora).
+destino_prints() {
+  if command -v xdg-user-dir >/dev/null 2>&1; then
+    _d="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+    if [ -n "$_d" ] && [ "$_d" != "$HOME" ]; then
+      printf '%s/Prints\n' "$_d"
+      return 0
+    fi
+  fi
+  if [ -n "${XDG_PICTURES_DIR:-}" ]; then
+    printf '%s/Prints\n' "$XDG_PICTURES_DIR"
+  elif [ -d "$HOME/Pictures" ]; then
+    printf '%s/Pictures/Prints\n' "$HOME"
+  elif [ -d "$HOME/pictures" ]; then
+    printf '%s/pictures/Prints\n' "$HOME"
+  else
+    printf '%s/prints\n' "$HOME"
+  fi
+}
+dir="$(destino_prints)"
 mkdir -p -- "$dir"
 file="$dir/shot-$(date +%Y%m%d-%H%M%S).png"
 notify() {

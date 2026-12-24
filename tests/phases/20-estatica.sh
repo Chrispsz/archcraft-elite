@@ -183,7 +183,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v176.0: pkgrel 176.0 acompanha a higiene do fechamento-175 (175.0→176.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
+file_has "build v177.0: pkgrel 177.0 acompanha a correção/integração do fechamento-176 (176.0→177.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -787,7 +787,7 @@ file_has "osd F29: o craft-osd NASCE com KeyboardMode::None (nunca rouba o foco 
 file_has "osd F29: a REGIÃO DE ENTRADA VAZIA veste o click-through (o ponteiro atravessa o OSD)" "crates/craft-tools/src/bin/craft-osd.rs" 'set_input_region(Some(&regiao))'
 file_has "shot F29: o craft-shot FALA com o OSD na cara do dono (o aviso visível da captura)" "$AIROOTFS/usr/local/bin/craft-shot" 'craft-osd "$1" camera-photo-symbolic'
 file_has "shot F29: a PROVA DO ARQUIVO (exit 0 sem PNG é falha nomeada — o desfecho nunca mente)" "$AIROOTFS/usr/local/bin/craft-shot" '[ -s "$file" ]'
-file_has "shot F29: a pasta veste o XDG_PICTURES_DIR (o freedesktop de verdade — a suíte de prova usa o tmp)" "$AIROOTFS/usr/local/bin/craft-shot" '${XDG_PICTURES_DIR:-$HOME/Pictures}'
+file_has "shot v177: a pasta veste o XDG de verdade (xdg-user-dir PICTURES/Prints — a escada honesta cobre o mundo sem o bin)" "$AIROOTFS/usr/local/bin/craft-shot" 'xdg-user-dir PICTURES'
 # F29 T8 — O BUS SEM AÇOQUE
 file_has "bus F29: o juiz hello sobe o teto para 8s com RE-TENTATIVA única (o dump 148 provou o timed out com o bus vivo)" "crates/craft-tools/src/audit.rs" 'hello_bus_tentativa(sock, Duration::from_secs(8))'
 # F29 T3→R3 — O GUFW SAI DA CASA (a curadoria de pacotes: o par
@@ -1111,7 +1111,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=176.0 para a higiene do fechamento-175 (a faxina do dump-174 seguiu no 175)" "$BS" 'pkgrel=176.0'
+file_has "build.sh: pkgrel=177.0 para a rodada do fechamento-176 (a higiene do 175 seguiu no 176)" "$BS" 'pkgrel=177.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -1250,7 +1250,9 @@ file_hasnt "bar: o ATUALIZAR NÃO volta ao cardápio (o endereço é o craft-upd
 file_hasnt "bar: o LIMPAR NÃO volta ao cardápio (o endereço é o craft-clean)" "crates/craft-bar-rs/src/ui.rs" '"Limpar sistema", '
 file_hasnt "bar: o SNAPSHOTS NÃO voltam ao cardápio (o endereço é o craft-rollback)" "crates/craft-bar-rs/src/ui.rs" '"Snapshots (Rollback)", '
 file_has "idle v174: o fallback da suspensão usa craft-suspend quando necessário" "$AIROOTFS/usr/local/bin/craft-idle" 'command -v craft-suspend'
-file_hasnt "bar: o painel do notificador de era NÃO volta ao relógio" "crates/craft-bar-rs/src/ui.rs" 'swaync-client'
+# v177 — O CONTRATO VIROU DA ERA VIVA: a central do swaync É a porta do
+# relógio (a era que vedava o notificador morreu com a integração — o
+# card do calendário segue NO ESQUERDO, a central no DIREITO, a cópia no MEIO)
 # o conflito do /etc/default/scx morre (o caminho é do scx-scheds oficial):
 file_hasnt "pkg: o /etc/default/scx NÃO viaja no pacote (o caminho é do scx-scheds — zero conflito)" ".ci/build.sh" 'files/etc/default/scx'
 file_absent "airootfs: o /etc/default/scx não existe mais (o dono é o scx-scheds)" "elite/airootfs/etc/default/scx"
@@ -3240,7 +3242,7 @@ file_has "ssd F4: a dose chama o heal por home (a migração alcança rigs vivos
 
 # (c) O MENU ENXUTO ('Monitor de Recursos' · teto E136 = 20 · sem
 #     Firewall/Impressoras · XML íntegro)
-file_has "menu F4: 'Monitor de Recursos' abre o resources (o rótulo de 19 chars)" "$SKEL_LABWC/menu.xml" '<item label="Monitor de Recursos">'
+file_has "menu v177: 'Monitor de recursos' abre o resources (capitalização da casa — todos os rótulos em frase)" "$SKEL_LABWC/menu.xml" '<item label="Monitor de recursos">'
 if grep -qE '<item label="(Firewall|Impressoras)">' "$SKEL_LABWC/menu.xml" 2>/dev/null; then
     t_fail "menu F4: Firewall/Impressoras FORA do cardápio rápido (os pacotes ficam — só o menu emagrece)" \
         "$(grep -nE '<item label="(Firewall|Impressoras)"' "$SKEL_LABWC/menu.xml" | head -2)"
@@ -3681,7 +3683,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v176.0: o pkgrel da dose acompanha a frente (175.0→176.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
+file_has "build v177.0: o pkgrel da dose acompanha a frente (176.0→177.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3780,7 +3782,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v176.0: o pkgrel da dose acompanha a frente (175.0→176.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
+file_has "build v177.0: o pkgrel da dose acompanha a frente (176.0→177.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4652,7 +4654,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v176.0: o pkgrel 176.0 da dose (175.0→176.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=176.0'
+file_has "build v177.0: o pkgrel 177.0 da dose (176.0→177.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=177.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5322,7 +5324,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v176.0: o carimbo do elite-system é 176.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=176.0'
+file_line_exact "build v177.0: o carimbo do elite-system é 177.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=177.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5524,7 +5526,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v176.0: o pkgrel da higiene do fechamento-175 (a faxina do dump-174 seguiu no 175 — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
+file_has "build v177.0: o pkgrel da rodada do fechamento-176 (a higiene do 175 seguiu no 176 — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5582,7 +5584,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v176.0: o pkgrel da higiene do fechamento-175 veste a bancada de era (o 175.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=176.0'
+file_has "build v177.0: o pkgrel da rodada do fechamento-176 veste a bancada de era (o 176.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
@@ -5679,9 +5681,61 @@ file_has "display v176: a FALHA VRR carrega o stderr do wlr-randr (as 3 de 22:47
 file_has "display v176: o recover escreve a MARCA do resume (o save das 14:02:45 era o unlock puro sem S3)" "elite/airootfs/usr/local/bin/craft-display" ': > "$RESUME_MARK" 2>/dev/null || true'
 # (g) O DAEMON — as 2 strings de boot sem o schedutil hardcoded
 file_has "daemon v176: a voz do arranque fala o governador do DRIVER (amd-pstate-epp não fala schedutil)" "crates/elite-daemon/src/game.rs" 'o governador do DRIVER'
-file_has "daemon v176: o log do pkexec chama o {gov} de plano NOMINAL (o sysfs veste o coerente do driver)" "crates/elite-daemon/src/game.rs" 'plano nominal CPU {gov}'
+file_has "daemon v177: o log do pkexec fala o governador REAL DO DRIVER (voz_governador lê o scaling_driver — o schedutil nominal não mente mais no amd-pstate-epp)" "crates/elite-daemon/src/game.rs" 'voz_governador(gov, &driver_cpufreq())'
 # (h) O AFINADOR — o canal da casa documentado
 file_has "flatpak v176: o tuner documenta o canal --user e o --system de mão de fora" "elite/airootfs/usr/local/bin/elite-flatpak-tuner" 'O CANAL DA CASA É O --USER'
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# v177 — A RODADA DO FECHAMENTO-176 (a dock que não mapeava janelas, o
+#        mute do veredito, o swaync integrado e o polimento UI/UX)
+# ══════════════════════════════════════════════════════════════════════════
+# (a) A DOCK — o pontinho de VERDADE: o background-image de era nunca
+#     acendeu no GTK do rig; o indicador vira WIDGET pintado por
+#     background: simples (o mecanismo provado do .on da barra)
+file_has "dock v177: o pontinho vira WIDGET (o Overlay + #dockdot — o background-image de era nunca renderizou)" "crates/craft-dock-rs/src/ui.rs" 'fn filho_com_pill'
+file_has "dock v177: o CSS do pontinho é background: SIMPLES (a gramática do .on do gamebtn — o único provado na bancada)" "crates/elite-core/assets/theme.css" '#dockbox button.running #dockdot { background: @elite-accent; }'
+file_has "dock v177: a extração do ícone atravessa o Overlay (o RawRow segue com o handle vivo do IconReady)" "crates/craft-dock-rs/src/ui.rs" 'fn img_do_botao'
+file_has "dock v177: o teste da bancada veste o casamento janelas×pins (firefox + 2× foot + qalculate parado + mesa)" "crates/craft-dock-rs/src/sock.rs" 'fn v177_a_bancada_do_fechamento_176_janelas_vs_pins'
+# (b) O VEREDITO DO MUDO — o erro v176 (mudo inferido do volume) morre:
+#     o [MUTED] do wpctl é o chão e a mensagem DISTINGUE a doença
+file_has "dump v177: o mudo do chão é o [MUTED] do wpctl (o chao_mudo=vol==0 de era gerava DIVERGE eterno a 25% mudo)" "crates/craft-dump-rs/src/lib.rs" 'fn v177_o_mudo_do_chao_e_o_mutado_do_wpctl'
+file_has "dump v177: o mudo do chão viaja no veredito (pactl_mudo — a assinatura nova)" "crates/craft-dump-rs/src/lib.rs" 'pactl_mudo: Option<bool>'
+file_has "dump v177: a mensagem distingue DESSINCRONIZADO (volume vivo) de CONGELADO (volume velho)" "crates/craft-dump-rs/src/lib.rs" 'DESSINCRONIZADO'
+file_has "dump v177: o chamador passa o par do wpctl (volume E mudo)" "crates/craft-dump-rs/src/main.rs" '.map(|(v, m)| (Some(v), Some(m)))'
+# (c) O SWAYNC INTEGRADO — o relógio ganha a central e a lua do DND
+file_has "bar v177: o DIREITO do relógio abre a central do swaync (a integração que faltava — 13 notificações escondidas)" "crates/craft-bar-rs/src/ui.rs" '"swaync-client", "-t", "-sw"'
+file_has "bar v177: o MEIO do relógio COPIA data/hora (a cópia do direito muda de dedo — a função não morre)" "crates/craft-bar-rs/src/ui.rs" 'O MEIO COPIA DATA/HORA'
+file_has "bar v177: a LUA DO DND ao lado do relógio (o indicador discreto — swaync-client -d pelo belt de 30s)" "crates/craft-bar-rs/src/ui.rs" 'fn refresca_dnd'
+file_has "bar v177: o ASSENTO DO POP-UP ABERTO (o ícone do módulo acende enquanto o chooser vive)" "crates/craft-bar-rs/src/ui.rs" 'fn acende_assento_popover'
+file_has "rc v177: W-S-n abre a central do swaync (a porta do teclado — W-n segue a rede)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-S-n">'
+# (d) O PRINT DO 75% — a tela inteira sem a tecla Print
+file_has "rc v177: W-A-p é a TELA INTEIRA do Aula F75 (a lacuna do fechamento-176 — nenhum W-A-* no corpo)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-A-p">'
+file_has "rc v177: o comentário dos screenshots fala a língua nova (W-S-p região · W-A-p tela · W-p projeção)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'W-S-p = região, W-A-p = tela'
+# (e) O CLEAN — o stdout narra o que vestiu e o lock solta no fim
+file_has "clean v177: o CABEÇALHO da fase RAM fala RAM_FEZ (o stdout não jura gesto que não vestiu)" "$AIROOTFS/usr/local/bin/elite-clean" 'step "fase 1 · RAM: só a medição'
+file_has "clean v177: o RESUMO final veste o narrador RAM_FEZ (a prova do fechamento-176: '+0 MiB (pagecache limpo…)' sem root)" "$AIROOTFS/usr/local/bin/elite-clean" '"${RAM_FEZ:-nada vestiu nesta passada}"'
+file_has "clean v177: o LOCK SOLTA quando a limpeza acaba (o read final de era segurava o flock por 11 min)" "$AIROOTFS/usr/local/bin/elite-clean" 'flock -u 9'
+# (f) O OSD COM PELE — o cartão que nascia quadrado colado no relógio
+file_has "osd v177: o #osdpill TEM pele na mestra (o card nasce da família dos popovers — escuro translúcido, raio 14)" "crates/elite-core/assets/theme.css" '#osdpill {'
+file_has "osd v177: o OSD desce ABAIXO da barra (margin_top 44 — o cartão de era nascia em y≈0 tapando o relógio)" "crates/craft-tools/src/bin/craft-osd.rs" 'set_margin(gtk4_layer_shell::Edge::Top, 44)'
+file_has "osd v177: o --bar N acrescenta a régua do volume (o elite-select passa o percentual vivo)" "crates/craft-tools/src/bin/craft-osd.rs" 'if a == "--bar" {'
+file_has "select v177: o OSD do volume veste a escada de ícones (high ≥66 · medium ≥33 · low)" "$AIROOTFS/usr/local/bin/elite-select" 'audio-volume-medium-symbolic'
+file_has "select v177: o rótulo amigável do pro-audio (o sufixo 'Pro' de perfil sai — o DEVICE fala)" "$AIROOTFS/usr/local/bin/elite-select" "s/ Pro( [0-9]+)?$//"
+# (g) O LOCK — o scrim mais frio e o rodapé que lê
+file_has "lock v177: o scrim desce (brightness 0.5 — as faixas claras param de competir com o texto)" "$AIROOTFS/etc/skel/.config/hypr/hyprlock.conf" 'brightness = 0.500000'
+file_has "lock v177: a pílula da senha MAIS opaca (o conteúdo atrás para de vazar dentro do campo)" "$AIROOTFS/etc/skel/.config/hypr/hyprlock.conf" 'rgba(24, 24, 37, 0.82)'
+file_has "lock v177: o rodapé 'sessão bloqueada' ganha corpo (14px · 0.85 · sombra)" "$AIROOTFS/etc/skel/.config/hypr/hyprlock.conf" 'font_size = 14'
+# (h) OS POPovers — o switch que mentia, a grade torta e a fonte mista
+file_has "popover v177: o switch do Manter acordado lê-se pela TRILHA (OFF grafite · ON acento — o default claro de era parecia ligado)" "crates/elite-core/assets/theme.css" '#popoverwin switch:checked { background: @elite-accent; }'
+file_has "popover v177: o ícone da linha selecionada veste o ESCURO (o branco sobre roxo claro lia-se mal)" "crates/elite-core/assets/theme.css" '#popoverwin list row.selecionado image { color: @elite-base; }'
+file_has "popover v177: a família tipográfica é a da BARRA (JetBrainsMono NF — a Iosevka ausente misturava os glifos)" "crates/elite-core/assets/theme.css" '#popoverwin {'
+file_has "popover v177: a grade de chips alinhada (fileira homogênea com hexpand — as bordas casam)" "crates/craft-portal-chooser/src/ui.rs" 'A GRADE ALINHADA'
+file_has "popover v177: a MEIA-LUA do Suspender (a seta ⊖ de era não falava de dormir)" "crates/craft-portal-chooser/src/ui.rs" 'weather-clear-night-symbolic'
+file_has "switch v177: o subtítulo do VRR completo ('aplica na tela principal') e o ícone de sincronização" "$AIROOTFS/usr/local/bin/craft-display-switch" 'emblem-synchronizing-symbolic'
+# (i) O CALENDÁRIO E O MENU — o hoje que lê e o respiro horizontal
+file_has "cal v177: o HOJE veste o nítido (o número do dia atual saía da cor DIM)" "crates/elite-core/assets/theme.css" 'label.today {'
+file_has "menu v177: o respiro horizontal dos popovers GTK (padding.x 12)" "$SKEL_LABWC/themerc-override" 'menu.items.padding.x: 12'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

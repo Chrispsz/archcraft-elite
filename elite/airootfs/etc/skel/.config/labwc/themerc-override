@@ -108,7 +108,11 @@ menu.items.bg.color: #11111b
 menu.items.text.color: #cdd6f4
 menu.items.active.bg.color: #262637
 menu.items.active.text.color: #cba6f7
-menu.items.padding.x: 8
+# v177 — O RESPIRO HORIZONTAL DOS POPovers GTK (a bancada do
+# fechamento-176: o menu do compositor nascia mais ESTREITO que os
+# cards da barra — o padding.x 8 vira 12 e as bordas conversam com os
+# popovers da casa no MESMO degrau de respiro)
+menu.items.padding.x: 12
 menu.items.padding.y: 4
 menu.border.width: 1
 menu.border.color: #262637

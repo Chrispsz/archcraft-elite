@@ -1727,6 +1727,42 @@ fn sorted_keys<V>(m: &HashMap<String, V>) -> Vec<String> {
 /// wire_clicks) via a lista VELHA — no arranque ela está VAZIA e
 /// NENHUM pin ganharia o gesto de arraste; o dinâmico e o raw
 /// NUNCA arrastam (só a fila dos fixados reordena).
+/// v177 — O PONTINHO DE VERDADE (a prova do fechamento-176: o
+/// `background-image` do `.running` de era NUNCA acendeu no GTK do rig —
+/// fotos 03/zoom provam ZERO indicador com 3 janelas vivas; o indicador
+/// vira WIDGET: o filho do botão é um Overlay com o ícone de base e o
+/// #dockdot (uma pílula 12×3 pintada por `background:` SIMPLES — o
+/// MESMO mecanismo do `.on` do gamebtn, provado na bancada) ancorado
+/// no pé. A lógica NÃO muda: `update_indicators` segue togglando a
+/// classe `.running` NO BOTÃO — o CSS `button.running #dockdot` acende
+/// o pontinho. O Overlay garante ZERO reflow: o dot é camada, o
+/// conteúdo do botão nunca cresce.
+fn filho_com_pill(img: &gtk::Image) -> gtk::Overlay {
+    let overlay = gtk::Overlay::new();
+    overlay.set_child(Some(img));
+    let dot = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    dot.set_widget_name("dockdot");
+    dot.set_halign(gtk::Align::Center);
+    dot.set_valign(gtk::Align::End);
+    overlay.add_overlay(&dot);
+    overlay
+}
+
+/// v177 — o ÍCONE de dentro do botão (o Overlay embrulhou a imagem: o
+/// RawRow segue com o handle vivo para o Msg::IconReady trocar a cara;
+/// a queda honesta cobre a árvore de sempre).
+fn img_do_botao(btn: &gtk::Button) -> gtk::Image {
+    let filho = btn.child();
+    if let Some(ov) = filho.clone().and_then(|f| f.downcast::<gtk::Overlay>().ok()) {
+        if let Some(img) = ov.child().and_then(|c| c.downcast::<gtk::Image>().ok()) {
+            return img;
+        }
+    }
+    filho
+        .and_then(|f| f.downcast::<gtk::Image>().ok())
+        .unwrap_or_else(gtk::Image::new)
+}
+
 fn make_app_button(
     st: &Rc<RefCell<State>>,
     entry: &icons::DesktopEntry,
@@ -1737,7 +1773,7 @@ fn make_app_button(
     btn.set_has_frame(false);
     btn.set_widget_name("dockbtn");
     let img = app_icon_image(st, entry);
-    btn.set_child(Some(&img));
+    btn.set_child(Some(&filho_com_pill(&img)));
     let name = if entry.name.is_empty() { entry.id.clone() } else { entry.name.clone() };
     // F27 — o tooltip ensina TODOS os gestos do ponteiro (a diretriz:
     // nenhuma ação de clique/scroll sem aviso no ícone — o dono LÊ o
@@ -2005,7 +2041,7 @@ fn make_raw_button(st: &Rc<RefCell<State>>, key: &str, name: &str) -> gtk::Butto
     if !done {
         img.set_icon_name(Some("application-x-executable"));
     }
-    btn.set_child(Some(&img));
+    btn.set_child(Some(&filho_com_pill(&img)));
     // F27 — o tooltip do sem-nome ensina a MESMA gramática completa
     btn.set_tooltip_text(Some(&format!(
         "{name} — esquerdo: focar/ciclar (Shift: nova janela) · meio: nova janela · scroll: alternar janelas · direito: menu (fixar · nova janela · fechar)"
@@ -3405,10 +3441,7 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     let mut new_raws: HashMap<String, RawRow> = HashMap::new();
     for (key, name) in raws {
         let btn = make_raw_button(st, &key, &name);
-        let img = btn
-            .child()
-            .and_downcast::<gtk::Image>()
-            .unwrap_or_else(gtk::Image::new);
+        let img = img_do_botao(&btn);
         new_raws.insert(key.clone(), RawRow { button: btn, image: img });
     }
     let mut s = st.borrow_mut();

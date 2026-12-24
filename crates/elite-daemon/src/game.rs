@@ -560,6 +560,28 @@ fn aplica() {
     }
 }
 
+/// v177 — A VOZ DO GOVERNADOR REAL DO DRIVER (a bancada do
+/// fechamento-176: o boot ainda imprimia 'plano nominal CPU schedutil'
+/// no amd-pstate-epp — o driver NÃO FALA schedutil; o elite-power veste
+/// o coerente e o papel precisa dizer O QUE VESTIU). Puro — a porta dos
+/// testes: o nominal 'schedutil' no driver pstate vira 'powersave+EPP'
+/// (o par coerente que o elite-power veste); o resto segue o nominal.
+pub fn voz_governador(nominal: &str, driver: &str) -> String {
+    if nominal == "schedutil" && driver.contains("pstate") {
+        format!("powersave+EPP (o driver {driver} não fala schedutil — o elite-power veste o coerente)")
+    } else {
+        nominal.to_string()
+    }
+}
+
+/// v177 — o driver de cpufreq do chão (a leitura barata do /sys; vazio
+/// quando o nó não existe — a voz cai no nominal de sempre).
+fn driver_cpufreq() -> String {
+    std::fs::read_to_string("/sys/devices/system/cpu/cpu0/cpufreq/scaling_driver")
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default()
+}
+
 /// F23 — A CORRIDA ÚNICA do pkexec (o corpo de sempre da aplica, agora
 /// desmontado da fila: a vigia chama com o modo que VENCEU a janela).
 fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
@@ -592,11 +614,13 @@ fn roda_pkexec(modo: &str, gov: &str, dpm: &str) {
     match saida {
         Ok(o) if o.status.success() => {
             eprintln!(
-                // v176 — o {gov} é o plano NOMINAL (plano_de_forca é a lei
-                // do par); o sysfs veste o COERENTE DO DRIVER (o
-                // amd-pstate-epp não fala schedutil — o elite-power mapeia
-                // e o papel deixa de mentir o nome do governador no boot)
-                "elite-daemon: jogo/perfil aplicado — modo {modo} (plano nominal CPU {gov} · GPU {dpm} — o elite-power veste o coerente do driver no sysfs)"
+                // v177 — O GOVERNADOR DA VOZ É O DO DRIVER (a bancada do
+                // fechamento-176: 'plano nominal CPU schedutil' no
+                // amd-pstate-epp mentia o sysfs — o elite-power veste
+                // powersave+EPP no pstate; a voz lê o scaling_driver e
+                // fala o que VESTIU de verdade)
+                "elite-daemon: jogo/perfil aplicado — modo {modo} (CPU {} · GPU {dpm} — o sysfs multi-hardware vestiu)",
+                voz_governador(gov, &driver_cpufreq())
             );
         }
         Ok(o) => {
@@ -806,6 +830,26 @@ mod tests {
         assert_eq!(plano_de_forca(false, PowerProfile::Performance), ("performance", "high"));
         assert_eq!(plano_de_forca(false, PowerProfile::Balanced), ("schedutil", "auto"));
         assert_eq!(plano_de_forca(false, PowerProfile::Economy), ("powersave", "low"));
+    }
+
+    #[test]
+    fn v177_a_voz_do_governador_fala_o_driver() {
+        // A BANCADA DO FECHAMENTO-176: o boot imprimia 'plano nominal
+        // CPU schedutil' num rig amd-pstate-epp (governors:
+        // performance/powersave — schedutil NÃO EXISTE lá); a voz lê o
+        // driver e fala o coerente que o elite-power vesteu de verdade
+        assert_eq!(
+            voz_governador("schedutil", "amd-pstate-epp"),
+            "powersave+EPP (o driver amd-pstate-epp não fala schedutil — o elite-power veste o coerente)"
+        );
+        assert_eq!(voz_governador("schedutil", "intel_pstate"), "powersave+EPP (o driver intel_pstate não fala schedutil — o elite-power veste o coerente)");
+        // o acpi-cpufreq FALA schedutil: a voz segue o nominal
+        assert_eq!(voz_governador("schedutil", "acpi-cpufreq"), "schedutil");
+        // o jogo veste performance (o driver tem — a voz nunca muda)
+        assert_eq!(voz_governador("performance", "amd-pstate-epp"), "performance");
+        assert_eq!(voz_governador("powersave", "amd-pstate-epp"), "powersave");
+        // o /sys ausente (vazio) cai no nominal honesto
+        assert_eq!(voz_governador("schedutil", ""), "schedutil");
     }
 
     #[test]

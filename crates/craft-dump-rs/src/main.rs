@@ -837,9 +837,10 @@ fn main() {
         ),
         _ => (None, false, None, false),
     };
-    let chao_vol = colhe_da_sessao(&["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
+    let (chao_vol, chao_mudo) = colhe_da_sessao(&["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
         .and_then(|s| craft_dump_rs::wpctl_volume(&s))
-        .map(|(v, _)| v);
+        .map(|(v, m)| (Some(v), Some(m)))
+        .unwrap_or((None, None));
     say(&format!(
         "  fio × pipewire: {}",
         craft_dump_rs::veredito_fio_audio(
@@ -847,6 +848,7 @@ fn main() {
             bus_sink.as_deref(),
             bus_bt,
             chao_vol,
+            chao_mudo,
             bus_vol,
             bus_mudo,
         )

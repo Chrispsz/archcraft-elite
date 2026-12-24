@@ -4826,7 +4826,26 @@ pkgver=1.0
 #      sai da cerca do gamemode (bancada fechada) e a 49-elite-desktop
 #      consolida na 50-elite-power (wheel ativo — o fóssil de ISO
 #      aposentado com voz).
-pkgrel=176.0
+#      v177.0 (1.0-177.0): a rodada do fechamento-176 — o pontinho da
+#      dock vira WIDGET de verdade (o background-image de era nunca
+#      acendeu: Overlay + #dockdot pintado por background: simples + o
+#      teste do casamento janelas×pins da bancada), o mudo do veredito
+#      do fio vira o [MUTED] do wpctl com mensagem que DISTINGUE
+#      dessincronizado de congelado, o voz_governador fala o driver
+#      real no log do pkexec, o relógio ganha a central do swaync no
+#      clique direito + a lua do DND + W-S-n, o W-A-p veste a tela
+#      inteira do teclado 75%, o elite-clean narra o que vestiu no
+#      stdout e solta o flock antes do read final, o craft-osd ganha
+#      pele de popover + posição abaixo da barra + régua do volume
+#      (--bar) com a escada de ícones e o rótulo pro-audio amigável,
+#      o lock veste scrim mais frio + pílula opaca + rodapé legível,
+#      os popovers corrigem o switch do Manter acordado (trilha
+#      OFF/ON), a grade de chips alinhada, a meia-lua do Suspender, o
+#      subtítulo/ícone do VRR, o ícone da seleção e a fonte única da
+#      barra, o calendário acende o hoje, o menu ganha respiro e a
+#      capitalização da casa, e o craft-shot escreve no XDG de verdade
+#      ($(xdg-user-dir PICTURES)/Prints).
+pkgrel=177.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

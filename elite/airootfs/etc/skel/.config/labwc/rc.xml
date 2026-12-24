@@ -99,10 +99,12 @@
     · 4 desktops, não 5 (W-1..4 cabe na fileira sem olhar; popupTime 800 p/
       feedback — o criador usa popupTime 0)
     · Screenshots: Print/S-Print (a tecla NATIVA — região/tela inteira,
-      F16.2) e W-p/W-S-p (v2.10.5: keysym minúsculo — o keysym 'P'
+      F16.2) e W-S-p/W-A-p (v2.10.5: keysym minúsculo — o keysym 'P'
       maiúsculo implícita Shift e embaçava o verbo região×tela; o README
       e o rc.xml agora dizem a mesma língua) para o AULA F75 MAX (75%)
       que NÃO tem tecla Print (criador usa Print → ob-screenshot, X11)
+      — v177: W-A-p é a TELA INTEIRA do 75% (o W-S-p segue região; o
+      W-p é PROJEÇÃO desde a v161)
     · labwc ganha de graça: <core><gap>, cornerRadius, dropShadows, snapping
       overlay — não existem no Openbox do criador
     · F14 (1.0-133) — v1.4: as windowRules de CENTRALIZAÇÃO (os utilitários
@@ -121,9 +123,9 @@
       C-A-f) — cada verbo tem a sua porta canônica: W-a gaveta, W-Return
       terminal, W-e arquivos, C-A-e editor, C-A-m mixer, W-f/F11
       fullscreen, W-Up/W-m maximize, W-q/A-F4 fechar, W-Escape sessão,
-      W-l lock, Print/S-Print captura (W-p/W-S-p seguem p/ o 75% sem
-      Print de E136); a rede de fósseis do craft-rice ganha o pré-F16.2
-      e quem segura a velha renova
+      W-l lock, Print/S-Print captura (W-S-p região · W-A-p tela
+      inteira seguem p/ o 75% sem Print de E136); a rede de fósseis do
+      craft-rice ganha o pré-F16.2 e quem segura a velha renova
     · BLOCO 3 (1.0-98) — A SESSÃO COSMIC: o arraste magnético nasce de
       VERDADE (o range da v1.6 era lido como atributo e o parser espera
       CONTEÚDO — range 0 = snap de arraste morto no rig); quadrantes em
@@ -508,13 +510,14 @@
          p para o teclado compacto) v2.10.5 — keysym MINÚSCULO: o keysym
          'P' maiúsculo implícita Shift (Super+p solto podia não casar) e
          os DOIS binds brilhavam no mesmo Super+Shift+p — verbo 'região'
-         podia perder. Em minúsculas, W-p = região, W-S-p = tela
+         podia perder. Em minúsculas, W-S-p = região, W-A-p = tela
          inteira, SEM ambiguidade. F16.2: Print/S-Print (a tecla NATIVA
          de captura — região/tecla inteira, a gramática universal) veste
          em PRIMEIRA classe e os aliases W-Print/W-S-s de era saem (três
          portas para o MESMO verbo região era redundância sem leitor):
-         o W-p/W-S-p SEGUEM para o AULA F75 Max (75%) que NÃO tem
-         Print/Fn-row (E136). -->
+         o W-S-p (região) E o W-A-p (tela inteira, v177) SEGUEM para o
+         AULA F75 Max (75%) que NÃO tem Print/Fn-row (E136) — o W-p é
+         PROJEÇÃO desde a v161. -->
     <keybind key="Print">
       <action name="Execute" command="craft-shot area" />
     </keybind>
@@ -535,6 +538,21 @@
     </keybind>
     <keybind key="W-S-p">
       <action name="Execute" command="craft-shot area" />
+    </keybind>
+    <!-- v177 — A TELA INTEIRA DO TECLADO 75% (a lacuna do fechamento-176:
+         o Aula F75 Max NÃO tem Print — o S-Print nativo nunca chega e o
+         W-S-p é a REGIÃO; o W-A-p veste a TELA INTEIRA na gramática de
+         modificador de E136 — combo LIVRE: nenhum W-A-* vivia no corpo
+         e o grim não rouba foco (o craft-shot é cliente Wayland comum). -->
+    <keybind key="W-A-p">
+      <action name="Execute" command="craft-shot full" />
+    </keybind>
+    <!-- v177 — A CENTRAL DE NOTIFICAÇÕES NO W-S-n (a integração do swaync:
+         o clique direito do relógio abre a central — o atalho é a porta
+         do teclado; o W-n segue a REDE de sempre (E195 T2), o S soma a
+         notificação: 'Shift+n' = a central fala). -->
+    <keybind key="W-S-n">
+      <action name="Execute" command="swaync-client -t -sw" />
     </keybind>
 
     <!-- ===== E136 — OS ATALHOS UNIVERSAIS 60%/75% (Aula F75 Max) =====

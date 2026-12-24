@@ -105,10 +105,14 @@ fn main() {
     ) {
         return;
     }
-    // o parse: <texto> [ícone] [--ms N] — a flag viaja em QUALQUER posição
+    // o parse: <texto> [ícone] [--ms N] [--bar N] — as flags viajam em
+    // QUALQUER posição. v177 — o --bar N (0..150) acrescenta a BARRA DE
+    // PROGRESSO sob o texto (a régua do volume: o elite-select vol passa
+    // o percentual vivo — o OSD do volume lê-se como barra, não só número)
     let mut texto = String::new();
     let mut icone = String::from("camera-photo-symbolic");
     let mut ms = MS_PADRAO;
+    let mut barra: Option<f64> = None;
     let mut i = 0usize;
     while i < args.len() {
         let a = &args[i];
@@ -130,6 +134,26 @@ fn main() {
                 continue;
             }
             eprintln!("craft-osd: --ms= pede um número (200..60000)");
+            std::process::exit(2);
+        }
+        if a == "--bar" {
+            if let Some(v) = args.get(i + 1) {
+                if let Ok(n) = v.trim().parse::<f64>() {
+                    barra = Some(n.clamp(0.0, 150.0));
+                    i += 2;
+                    continue;
+                }
+            }
+            eprintln!("craft-osd: --bar pede um número (0..150 — o percentual do volume)");
+            std::process::exit(2);
+        }
+        if let Some(resto) = a.strip_prefix("--bar=") {
+            if let Ok(n) = resto.trim().parse::<f64>() {
+                barra = Some(n.clamp(0.0, 150.0));
+                i += 1;
+                continue;
+            }
+            eprintln!("craft-osd: --bar= pede um número (0..150)");
             std::process::exit(2);
         }
         if texto.is_empty() {
@@ -166,7 +190,7 @@ fn main() {
         return;
     }
 
-    uso_gui(texto, icone, ms);
+    uso_gui(texto, icone, ms, barra);
 }
 
 /// F31 — a sonda do soquete do compositor SEM tocar GTK: `true` = o
@@ -198,8 +222,12 @@ fn socket_wayland_vivo() -> bool {
 }
 
 /// O CORPO COM GUI: a janela Overlay não-intrusiva que morre no timer.
+/// v177 — A POSIÇÃO É ABAIXO DA BARRA (a prova do fechamento-176: o OSD
+/// colado em y≈10 TAPAVA o relógio da top bar — a âncora Top + a margem
+/// de 44px desce o cartão para o vão LIMPO entre a barra e as janelas)
+/// e o --bar N acrescenta a régua de progresso do volume.
 #[cfg(feature = "gui")]
-fn uso_gui(texto: String, icone: String, ms: u64) {
+fn uso_gui(texto: String, icone: String, ms: u64, barra: Option<f64>) {
     use gtk4::prelude::*;
     use gtk4_layer_shell::LayerShell;
 
@@ -210,6 +238,7 @@ fn uso_gui(texto: String, icone: String, ms: u64) {
     {
         let texto = texto.clone();
         let icone = icone.clone();
+        let barra = barra.clone();
         app.connect_activate(move |app| {
             // F31 — O JUÍZO DE CAMADA VIVE NO ACTIVATE (a cura dos
             // coredumps do dump-150): o is_supported() aqui corre
@@ -240,12 +269,14 @@ fn uso_gui(texto: String, icone: String, ms: u64) {
             win.set_layer(gtk4_layer_shell::Layer::Overlay);
             win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
             win.set_namespace(Some("craft-osd"));
-            // âncora TOP|CENTER: na cara do dono, acima da top bar (o
-            // OSD é o aviso de UMA linha — o espaço da mensagem curta)
+            // âncora TOP|CENTER ABAIXO DA BARRA (v177: o margin_top de
+            // 44px desce o cartão do relógio — a barra da casa mede ~28px
+            // e o respiro de 16px segue a régua RESPIRO_MENU)
             win.set_anchor(gtk4_layer_shell::Edge::Top, true);
             win.set_anchor(gtk4_layer_shell::Edge::Left, false);
             win.set_anchor(gtk4_layer_shell::Edge::Right, false);
             win.set_anchor(gtk4_layer_shell::Edge::Bottom, false);
+            win.set_margin(gtk4_layer_shell::Edge::Top, 44);
             win.set_exclusive_zone(-1); // não empurra ninguém: flutua
             // (2) a região de entrada VAZIA veste NO REALIZE DE VERDADE
             // (F31 — a lição do mesmo dump: o realize MANUAL de era —
@@ -263,14 +294,17 @@ fn uso_gui(texto: String, icone: String, ms: u64) {
                 }
             });
 
-            // o CORPO: a pílula (ícone + texto) com a pele da casa
+            // o CORPO: a pílula (ícone + texto [+ régua]) com a pele da
+            // casa — v177: o CARTÃO é a COLUNA (a régua nasce DENTRO da
+            // pele, a linha de cima carrega o par ícone+rótulo)
             craft_tools::load_css();
+            let coluna = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+            coluna.set_widget_name("osdpill");
+            coluna.set_margin_top(10);
+            coluna.set_margin_bottom(10);
+            coluna.set_margin_start(18);
+            coluna.set_margin_end(18);
             let linha = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
-            linha.set_widget_name("osdpill");
-            linha.set_margin_top(10);
-            linha.set_margin_bottom(10);
-            linha.set_margin_start(18);
-            linha.set_margin_end(18);
             let img = gtk4::Image::from_icon_name(&icone);
             img.set_icon_size(gtk4::IconSize::Large);
             linha.append(&img);
@@ -279,7 +313,20 @@ fn uso_gui(texto: String, icone: String, ms: u64) {
             lbl.set_ellipsize(gtk4::pango::EllipsizeMode::End);
             lbl.set_max_width_chars(48);
             linha.append(&lbl);
-            win.set_child(Some(&linha));
+            coluna.append(&linha);
+            // v177 — A RÉGUA DO VOLUME (o --bar N do elite-select: o
+            // progresso 0..100 com o teto de 150 respeitado — acima de
+            // 100 a régua enche e o número segue no rótulo)
+            if let Some(pct) = barra {
+                let regua = gtk4::ProgressBar::new();
+                regua.set_widget_name("osdbar");
+                regua.set_fraction((pct / 100.0).clamp(0.0, 1.0));
+                regua.set_show_text(false);
+                regua.set_hexpand(true);
+                regua.set_valign(gtk4::Align::Center);
+                coluna.append(&regua);
+            }
+            win.set_child(Some(&coluna));
 
             // o TIMER: a janela morre sozinha (nenhum clique, nenhum Esc,
             // nenhum foco — o processo sai limpo no mesmo instante). O

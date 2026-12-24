@@ -60,7 +60,7 @@ volume_agora() { # a verdade do wpctl (Volume: 0.45 [MUTED]?)
 nome_curto() { # a DESCRIÇÃO do sink padrão (a MESMA régua do audio-out)
     _nc_dflt="$(sink_padrao)"
     [ -n "$_nc_dflt" ] || return 1
-    printf '%s' "$(json_sinks)" | DFLT="$_nc_dflt" python3 -c '
+    _nc_out="$(printf '%s' "$(json_sinks)" | DFLT="$_nc_dflt" python3 -c '
 import json, os, sys
 try:
     sinks = json.load(sys.stdin)
@@ -77,7 +77,15 @@ for s in sinks if isinstance(sinks, list) else []:
                 d = d.split(sep)[0].strip()
         print(d or dflt)
         sys.exit(0)
-sys.exit(1)'
+sys.exit(1)')" || _nc_out=""
+    # v177 — O RÓTULO AMIGÁVEL DO PRO-AUDIO (a bancada do fechamento-176:
+    # 'Áudio interno Pro' é o nome de PERFIL do PipeWire, não de gente —
+    # o sufixo Pro/Pro N sai e o DEVICE fala: 'Áudio interno' — a mesma
+    # boca da analógica de sempre; o rótulo NÃO mente o dispositivo)
+    if [ -n "$_nc_out" ]; then
+        _nc_out="$(printf '%s' "$_nc_out" | sed -E 's/ Pro( [0-9]+)?$//')"
+    fi
+    [ -n "$_nc_out" ] && printf '%s\n' "$_nc_out"
 }
 
 veste_vol() { # veste_vol <raise|lower|mute>
@@ -107,13 +115,22 @@ veste_vol() { # veste_vol <raise|lower|mute>
         _vv_ico='audio-volume-muted-symbolic'
     elif [ -n "$_vv_pct" ]; then
         _vv_txt="$_vv_nome · ${_vv_int}%"
-        _vv_ico='audio-volume-high-symbolic'
+        # v177 — A ESCADA DE ÍCONES DO VOLUME (a bancada do fechamento-176:
+        # o alto-falante CHEIO vestia TUDO — 10% nascia com o ícone do
+        # máximo; a escada da casa: high ≥66 · medium ≥33 · low <33)
+        case "$(printf '%s' "$_vv_int" | awk '{ print ($1 >= 66) ? "high" : ($1 >= 33) ? "medium" : "low" }')" in
+            high)   _vv_ico='audio-volume-high-symbolic' ;;
+            medium) _vv_ico='audio-volume-medium-symbolic' ;;
+            *)      _vv_ico='audio-volume-low-symbolic' ;;
+        esac
     else
         _vv_txt="$_vv_nome"
         _vv_ico='audio-volume-high-symbolic'
     fi
     if command -v "$OSDBIN" >/dev/null 2>&1; then
-        "$OSDBIN" "$_vv_txt" "$_vv_ico" --ms 900 >/dev/null 2>&1 || true
+        # v177 — A RÉGUA DO VOLUME NO OSD (o --bar do craft-osd: o aviso
+        # do gesto lê-se como BARRA de progresso, não só número)
+        "$OSDBIN" "$_vv_txt" "$_vv_ico" --bar "${_vv_int:-0}" --ms 900 >/dev/null 2>&1 || true
     fi
     exit 0
 }

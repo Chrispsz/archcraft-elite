@@ -690,25 +690,32 @@ mem_available_mib() {
 # o script.
 RAM_MIN_MIB="${ELITE_CLEAN_RAM_MIN_MIB:-20480}"
 case "$RAM_MIN_MIB" in ''|*[!0-9]*) RAM_MIN_MIB=20480 ;; esac
-step "fase 1 · RAM: pagecache limpo + compactação (sem fechar app nenhum)"
 RAM_ANTES="$(mem_available_mib)"
 # v176 — O NARRADOR DO QUE RODOU (a prova do fechamento-175: o papel
 # dizia 'pulo honesto' no F16.1 e a linha F8 logo abaixo jurava
 # 'drop_caches=1 + compact_memory' no MESMO segundo — o log de era
 # narrava o desenho, não o gesto; o papel agora fala o que VESTIU)
+# v177 — O STDOUT VESTE O MESMO NARRADOR (a prova do fechamento-176:
+# o cabeçalho 'fase 1 · RAM: pagecache limpo + compactação' e o resumo
+# final '(+0 MiB recuperados (pagecache limpo + compactação...))'
+# seguiam jurando o gesto que NÃO vestiu no caminho sem root — o
+# cabeçalho e o resumo falam RAM_FEZ, o mesmo juiz do papel)
 RAM_FEZ=""
 if [ "$(id -u)" = 0 ]; then
   if [ "$RAM_ANTES" -ge "$RAM_MIN_MIB" ]; then
+    step "fase 1 · RAM: abundante (${RAM_ANTES} MiB livres ≥ ${RAM_MIN_MIB} MiB) — o pagecache segue no chão (nada a vestir)"
     echo "  RAM abundante (${RAM_ANTES} MiB livres ≥ ${RAM_MIN_MIB} MiB) — o pagecache segue NO chão (o kernel devolve sozinho sob pressão; nada a recuperar)"
     clog "ram F16.1: pulo honesto — MemAvailable ${RAM_ANTES} MiB ≥ limiar ${RAM_MIN_MIB} MiB (drop_caches/compact só vestem na escassez)"
     RAM_FEZ="pulo F16.1 — o pagecache seguiu no chão (nada vestiu)"
   else
+    step "fase 1 · RAM: pagecache limpo + compactação (sem fechar app nenhum)"
     sync
     sysctl -w vm.drop_caches=1 >/dev/null 2>&1 || echo 1 > /proc/sys/vm/drop_caches 2>/dev/null || true
     echo 1 > /proc/sys/vm/compact_memory 2>/dev/null || true
     RAM_FEZ="drop_caches=1 + compact_memory"
   fi
 else
+  step "fase 1 · RAM: só a medição (o pagecache/compactação pedem raiz)"
   echo "  (sem root: o pagecache/compactação pedem raiz — a medição e o blueman seguem)"
   RAM_FEZ="sem root — só a medição"
 fi
@@ -844,8 +851,8 @@ unset _cat
 printf '✔ TOTAL LIBERADO: %s\n' "$(hum_gb "$TOTAL_MIB")"
 # F8 (1.0-127) — O GANHO DE RAM no resumo (moeda PRÓPRIA: a
 # disponibilidade de memória, NUNCA somada ao total de disco)
-printf '   RAM disponível: %s → %s · +%d MiB recuperados (pagecache limpo + compactação — nenhum app fechado)\n' \
-    "${RAM_ANTES}" "${RAM_DEPOIS}" "${RAM_GANHO}"
+printf '   RAM disponível: %s → %s · +%d MiB recuperados (%s — nenhum app fechado)\n' \
+    "${RAM_ANTES}" "${RAM_DEPOIS}" "${RAM_GANHO}" "${RAM_FEZ:-nada vestiu nesta passada}"
 printf '   (a fonte de cada número está no passo dele acima e no papel ~/.cache/elite/clean.log)\n'
 # 1.0-107 — O RESUMO REAL NA NOTÍFICAÇÃO (a diretriz §8: "exibir
 # notificações objetivas… com resumo real (…espaço liberado em MB/GB)"):
@@ -879,6 +886,15 @@ if [ -n "$_failed" ]; then
   clog "saúde: units FAILED no fim da limpeza: $(printf '%s' "$_failed" | tr '\n' ';') (nota v176: falha nascida ANTES do reboot corrente persiste no papel até o reboot — systemctl reset-failed limpa o réu carregado de versão velha)"
 else
   printf '✔ saúde: 0 units failed (systemctl --failed limpo)\n'
+fi
+# v177 — O LOCK SOLTA QUANDO A LIMPEZA ACABA (a prova do fechamento-176:
+# a corrida das 19:06:08 logou 'fim' e o `read -r -p 'Enter para fechar'`
+# FINAL segurou o flock por 11 MINUTOS — a corrida das 19:17:17 recusou
+# com 'já há uma limpeza a correr' e rc=0; o lock protege a VASSOURA,
+# não a pausa do relatório: o flock abre ANTES do read final e a
+# próxima corrida entra na hora)
+if command -v flock >/dev/null 2>&1 && [ -e "${CLEAN_LOG%/*}/clean.lock" ]; then
+  flock -u 9 2>/dev/null || true
 fi
 # E96/E110 — o relatório não some: o modo menu pausa INCONDICIONAL.
 if (( MENU_HOLD == 1 )); then

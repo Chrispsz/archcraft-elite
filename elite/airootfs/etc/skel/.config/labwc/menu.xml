@@ -118,7 +118,10 @@
   <menu id="root-menu">
 
     <!-- ── BLOCO 1 · O ACESSO (a porta de todo dia: o terminal universal
-         do dono e a gaveta de aplicativos) ── -->
+         do dono e a gaveta de aplicativos — v177: o 'Aplicativos' é ITEM
+         de propósito, não submenu: o craft-apps abre a GAVETA inteira do
+         nwg-drawer, a gaveta É o submenu; a seta '›' de submenu seria a
+         mentira de uma segunda lista que não existe) ── -->
     <item label="Terminal">
       <action name="Execute" command="foot" />
     </item>
@@ -158,7 +161,7 @@
     <item label="Projeção">
       <action name="Execute" command="craft-display-switch menu" />
     </item>
-    <item label="Monitor de Recursos">
+    <item label="Monitor de recursos">
       <action name="Execute" command="resources" />
     </item>
     <item label="Discos">

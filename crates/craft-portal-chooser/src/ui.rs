@@ -1586,17 +1586,27 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 ("Bloqueio", crate::DEGRAUS_BLOQUEIO, estado.bloqueio),
                 ("Suspender", crate::DEGRAUS_SUSPENDER, estado.suspender),
             ].into_iter().enumerate() {
+                // v177 — A GRADE ALINHADA (a bancada do fechamento-176: a
+                // linha de 6 chips e a de 5 terminavam em x DIFERENTES —
+                // o rótulo fixo (96px) e a fileira HOMOGÊNEA com hexpand
+                // fazem as DUAS linhas ocuparem a largura INTEIRA do
+                // card: as bordas casam, o card fecha quadrado)
                 let linha = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+                linha.set_hexpand(true);
                 let rot = gtk4::Label::new(Some(tipo));
                 rot.add_css_class("rotulo-linha");
                 rot.set_halign(gtk4::Align::Start);
                 rot.set_valign(gtk4::Align::Center);
                 rot.set_focusable(false);
                 linha.append(&rot);
+                let fileira = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+                fileira.set_hexpand(true);
+                fileira.set_homogeneous(true);
                 let mut celulas: Vec<gtk4::Widget> = Vec::new();
                 for (ci, v) in degraus.iter().enumerate() {
                     let b = gtk4::Button::with_label(&crate::rotulo_minutos(*v));
                     b.add_css_class("grau");
+                    b.set_hexpand(true);
                     if *v == atual {
                         b.add_css_class("ativa");
                     }
@@ -1608,13 +1618,14 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                     b.connect_clicked(move |_| {
                         gesto_c(texto.clone());
                     });
-                    linha.append(&b);
+                    fileira.append(&b);
                     if foco_inicial.is_none() && *v == atual {
                         foco_inicial = Some(b.clone().upcast::<gtk4::Widget>());
                         foco_pos = Some((li, ci));
                     }
                     celulas.push(b.upcast::<gtk4::Widget>());
                 }
+                linha.append(&fileira);
                 corpo.append(&linha);
                 grade.push(celulas);
             }
@@ -1653,7 +1664,12 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
             // dentro da linha e a linha de baixo centrada sob a de
             // cima, o card fecha limpo e simétrico)
             corpo.append(&gtk4::Separator::new(gtk4::Orientation::Horizontal));
-            for acoes in [
+            // v177 — A SEPARAÇÃO VISUAL DOS GESTOS DE ENERGIA (a bancada
+            // do fechamento-176: as duas linhas de ação nasciam coladas;
+            // o par Reiniciar/Desligar — os gestos que MATAM a sessão —
+            // ganha o respiro de 10px e a MEIA-LUA do sono (a seta ⊖ de
+            // era não falava de dormir)
+            for (n, acoes) in [
                 vec![
                     (
                         "Bloquear",
@@ -1667,7 +1683,7 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                     ),
                     (
                         "Suspender",
-                        &["system-suspend-symbolic", "system-suspend"][..],
+                        &["weather-clear-night-symbolic", "system-suspend-symbolic", "system-suspend"][..],
                         "acao suspender",
                     ),
                 ],
@@ -1683,8 +1699,11 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                         "acao desligar",
                     ),
                 ],
-            ] {
+            ].into_iter().enumerate() {
                 let linha_acoes = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+                if n > 0 {
+                    linha_acoes.set_margin_top(10);
+                }
                 linha_acoes.set_homogeneous(true);
                 linha_acoes.set_halign(gtk4::Align::Center);
                 let mut celulas: Vec<gtk4::Widget> = Vec::new();

@@ -338,6 +338,15 @@ struct State {
     /// estado do sink combinado do daemon; o MEIO do botão de áudio
     /// lê AQUI o alvo do toggle — ligado desliga, calado liga)
     play_multi: bool,
+    /// v177 — O ASSENTO DO POP-UP ABERTO (a diretriz do fechamento-176:
+    /// destacar na barra o ícone do módulo cujo pop-up está na tela —
+    /// Projeção/Energia; o pop-up é o craft-portal-chooser EXTERNO, o
+    /// assento acende no clique e a vigia lê o /proc até ele morrer).
+    assento_popover: Option<gtk::Button>,
+    /// v177 — O INDICADOR DISCRETO DO DND (a integração do swaync: a
+    /// lua pequena ao lado do relógio quando o Não Perturbe veste —
+    /// 13 notificações escondidas não podem mais passar despercebidas).
+    clock_dnd: gtk::Image,
 }
 
 // ── 1.0-110 T1 — A PONTE VIVA DA CASA (o canal que a glib 0.22 não ───
@@ -688,6 +697,8 @@ fn build(app: &gtk::Application) {
         },
         perfil_energia: elite_core::PowerProfile::Balanced,
         play_multi: false,
+        assento_popover: None,
+        clock_dnd: gtk::Image::new(),
     }));
     // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
     registra_estado(&st);
@@ -735,8 +746,20 @@ fn build(app: &gtk::Application) {
     btn_clock.set_widget_name("clockbtn");
     btn_clock.set_has_frame(false);
     {
+        // v177 — O RELÓGIO GANHA A LUA DO DND (a integração do swaync: o
+        // clique direito abre a central, a lua discreta acende quando o
+        // Não Perturbe veste — o label de sempre segue intacto, a lua é
+        // a companheira calada)
+        let caixa = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         let lbl = st.borrow().clock_label.clone();
-        btn_clock.set_child(Some(&lbl));
+        caixa.append(&lbl);
+        let lua = gtk::Image::from_icon_name("notifications-disabled-symbolic");
+        lua.set_pixel_size(12);
+        lua.set_opacity(0.8);
+        lua.set_visible(false);
+        caixa.append(&lua);
+        st.borrow_mut().clock_dnd = lua;
+        btn_clock.set_child(Some(&caixa));
     }
     // 1.0-107/108 — O TOOLTIP DO RELÓGIO MORRE (a diretriz §9: "remover o
     // tooltip redundante de calendário no hover (tooltip: false),
@@ -795,17 +818,23 @@ fn build(app: &gtk::Application) {
     // gesture veste SÓ o 2 — um clique, um toggle)
     {
         let st = st.clone();
-        let btn = btn_clock.clone();
         clique_solto(&btn_clock, move |botao| if botao == 3 {
-            // E195-b T2 — O DIREITO COPIA DATA/HORA (a diretriz: o texto
-            // vivo do relógio veste o wl-copy e o toast discreto
-            // confirma — o clipboard da casa SEMPRE tem a hora na mão)
+            // v177 — O DIREITO ABRE A CENTRAL DO SWAYNC (a integração
+            // que faltava: o swaync tematizado corria como filho do
+            // daemon SEM NENHUMA porta — 13 notificações escondidas em
+            // dnd=true; o -t alterna a central, o -sw não espera o
+            // retorno e a lua do relógio re-veste no mesmo gesto)
+            solta(&["swaync-client", "-t", "-sw"]);
+            let st_lua = st.clone();
+            glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {
+                refresca_dnd(&st_lua);
+            });
+        } else if botao == 2 {
+            // v177 — O MEIO COPIA DATA/HORA (a cópia do direito de era
+            // muda de dedo para não morrer com a central: o wl-copy + o
+            // toast discreto de sempre)
             let texto = st.borrow().clock_label.text().to_string();
             std::thread::spawn(move || copia_relogio(&texto));
-        } else if botao == 2 {
-            // E198 T3 — o MEIO veste o card do calendário (o 1 é do
-            // `clicked` — nunca os dois no mesmo release)
-            abre_calendario(&st, &btn);
         });
     }
     // E194 T7 — O DISPARADOR ACESO ENQUANTO O CARDÁPIO VIVE (a diretriz:
@@ -825,6 +854,20 @@ fn build(app: &gtk::Application) {
             });
     }
     centro.append(&btn_clock);
+
+    // v177 — A LUA DO DND VESTE NO ARRANQUE E A CADA 30s (a régua leve:
+    // o `swaync-client -d` é um ping barato; o belt também re-veste a
+    // cada abertura/fecho da central — o evento certo — e o ciclo de
+    // 30s cobre o toggle vindo de fora (teclado, atalho). Sem polling
+    // pesado: um exec de milissegundos por meio minuto.
+    {
+        let st = st.clone();
+        refresca_dnd(&st);
+        glib::timeout_add_seconds_local(30, move || {
+            refresca_dnd(&st);
+            glib::ControlFlow::Continue
+        });
+    }
 
     // ── DIREITA (E147 — o contrato mouse-first: game → player → áudio →
     //    microfone (E151) → rede → bluetooth → bateria → sessão.
@@ -1441,8 +1484,11 @@ fn build(app: &gtk::Application) {
         // o frame 0 nasce ESCONDO (o censo do fio decide — o primeiro
         // quadro Outputs veste a visibilidade real)
         btn_proje.set_visible(false);
+        let st_proje = st.clone();
         btn_proje.connect_clicked(move |_| {
             solta(&["craft-display-switch", "menu"]);
+            // v177 — O ASSENTO DO POP-UP (a diretriz do fechamento-176)
+            acende_assento_popover(&st_proje, btn_proje.clone());
         });
         dir.append(&btn_proje);
         // o punho veste o ESTADO (o braço Msg::Outputs do aplica lê o
@@ -1646,6 +1692,10 @@ fn build(app: &gtk::Application) {
         btn_power.connect_clicked(move |_| {
             fecha_irmaos_da_barra(&st);
             solta(&["craft-idle", "menu"]);
+            // v177 — O ASSENTO DO POP-UP (a diretriz: o ícone do módulo
+            // cujo card está aberto acende na barra — a vigia lê o
+            // /proc até o chooser encerrar)
+            acende_assento_popover(&st, btn_power.clone());
         });
     }
     dir.append(&btn_power);
@@ -2017,6 +2067,84 @@ fn troca_rede(atual: NetMode) {
 /// E195-b T2 — O DIREITO DO RELÓGIO COPIA DATA/HORA (a diretriz: o
 /// texto vivo do relógio veste o wl-copy — o clipboard da casa sempre
 /// tem a hora na mão; o toast discreto confirma o gesto).
+/// v177 — A LUA DO DND (a integração do swaync): lê o `swaync-client -d`
+/// (true/false na stdout — o ping barato de milissegundos) e veste a lua
+/// discreta ao lado do relógio quando o Não Perturbe está ativo. Sem
+/// swaync-client no chão: a lua desce em silêncio (a barra segue viva).
+fn refresca_dnd(st: &Rc<RefCell<State>>) {
+    let dnd = Command::new("swaync-client")
+        .arg("-d")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim() == "true")
+        .unwrap_or(false);
+    let lua = st.borrow().clock_dnd.clone();
+    if lua.is_visible() != dnd {
+        lua.set_visible(dnd);
+        log(if dnd {
+            "relógio: a lua do DND acendeu (o Não Perturbe veste — a central segue no clique direito)"
+        } else {
+            "relógio: a lua do DND desceu (as notificações voltaram a falar)"
+        });
+    }
+}
+
+/// v177 — O CHOOSER VIVO? (a varredura do /proc pelo comm prefixado —
+/// o comm trunca em 15 chars: "craft-portal-chooser" nasce
+/// "craft-portal-ch"; o prefixo casa sem chute). Zero fork: a leitura
+/// do /proc é barata e só corre ENQUANTO um pop-up vive.
+fn chooser_vivo() -> bool {
+    let Ok(rd) = std::fs::read_dir("/proc") else {
+        return false;
+    };
+    for entry in rd.flatten() {
+        let Ok(pid) = entry.file_name().to_string_lossy().parse::<u32>() else {
+            continue;
+        };
+        if let Ok(comm) = std::fs::read_to_string(format!("/proc/{pid}/comm")) {
+            if comm.trim().starts_with("craft-portal") {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// v177 — O ASSENTO DO POP-UP ABERTO (a diretriz do fechamento-176:
+/// destacar na barra o ícone do módulo cujo pop-up está na tela —
+/// Projeção/Energia). O pop-up é o craft-portal-chooser EXTERNO (a
+/// card âncora da top bar): o assento acende no clique e a vigia de
+/// 600ms lê o /proc até o último chooser morrer — a classe desce no
+/// MESMO instante (um assento por vez: a hierarquia F20 fecha os
+/// irmãos, o assento segue a mesma lei).
+fn acende_assento_popover(st: &Rc<RefCell<State>>, btn: gtk::Button) {
+    if let Some(velho) = st.borrow_mut().assento_popover.replace(btn.clone()) {
+        velho.remove_css_class("on");
+    }
+    btn.add_css_class("on");
+    let st_vigia = st.clone();
+    let btn_vigia = btn.clone();
+    glib::timeout_add_local(std::time::Duration::from_millis(600), move || {
+        // o assento trocou de dono (outro módulo abriu): a vigia velha
+        // se retira em silêncio
+        let atual = st_vigia.borrow().assento_popover.clone();
+        if atual.as_ref() != Some(&btn_vigia) {
+            return glib::ControlFlow::Break;
+        }
+        if !chooser_vivo() {
+            btn_vigia.remove_css_class("on");
+            st_vigia.borrow_mut().assento_popover = None;
+            log("assento do pop-up desceu (o chooser da folha encerrou)");
+            return glib::ControlFlow::Break;
+        }
+        glib::ControlFlow::Continue
+    });
+}
+
 fn copia_relogio(texto: &str) {
     if texto.trim().is_empty() {
         return; // o relógio nunca é vazio, mas a casa não copia silêncio

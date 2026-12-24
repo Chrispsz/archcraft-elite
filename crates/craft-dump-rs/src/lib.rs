@@ -765,14 +765,14 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
         assert_eq!(classe_do_nome_do_sink("alsa_output.pci-0000_14_0"), "analógica");
         assert_eq!(classe_do_nome_do_sink("alsa_output.pci-0000_0c_0.3.hdmi-stereo"), "hdmi");
         // o fio espelha o chão (a classe bate — o mesmo rádio dos dois lados)
-        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("HB200"), true, None, None, false).starts_with("CONFERE"));
-        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), Some("Starship"), false, None, None, false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("HB200"), true, None, None, None, false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), Some("Starship"), false, None, None, None, false).starts_with("CONFERE"));
         // o fio MENTE (o chão é rádio e o fio diz fio — estado velho)
-        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("Starship"), false, None, None, false).starts_with("DIVERGE"));
+        assert!(veredito_fio_audio(Some("bluez_output.00_11"), Some("Starship"), false, None, None, None, false).starts_with("DIVERGE"));
         // o fio calado com o chão vivo (o daemon engasgado)
-        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), None, false, None, None, false).starts_with("DIVERGE"));
+        assert!(veredito_fio_audio(Some("alsa_output.pci-1"), None, false, None, None, None, false).starts_with("DIVERGE"));
         // sem pactl o papel nomeia, não inventa
-        assert!(veredito_fio_audio(None, Some("x"), false, None, None, false).starts_with("SEM pactl"));
+        assert!(veredito_fio_audio(None, Some("x"), false, None, None, None, false).starts_with("SEM pactl"));
     }
 
     #[test]
@@ -785,16 +785,17 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
             Some("HB200"),
             true,
             Some(50),
+            None,
             Some(66),
             false,
         );
         assert!(congelado.starts_with("DIVERGE"), "o fio 66 contra o chão 50 é VELHO — o congelado do pro-audio nomeado");
         assert!(congelado.contains("VOLUME"), "o veredito nomeia o VOLUME velho");
         // o número vivo na tolerância de 1% segue CONFERE
-        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, Some(50), Some(51), false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, Some(50), None, Some(51), false).starts_with("CONFERE"));
         // sem o número de um dos lados o juízo de CLASSE fala (nunca inventa)
-        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, None, Some(66), false).starts_with("CONFERE"));
-        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, Some(50), None, false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, None, None, Some(66), false).starts_with("CONFERE"));
+        assert!(veredito_fio_audio(Some("bluez_output.ED_25"), Some("HB200"), true, Some(50), None, None, false).starts_with("CONFERE"));
         // o percent do wpctl (o chão do juízo): 'Volume: 0.50' → (50, false)
         assert_eq!(wpctl_volume("Volume: 0.50\n"), Some((50, false)));
         assert_eq!(wpctl_volume("Volume: 0.66 [MUTED]\n"), Some((66, true)));
@@ -802,6 +803,51 @@ elite-daemon session: a ceifa do swaync CALA (o lock resident-swaync.lock está 
         assert_eq!(wpctl_volume("Volume: 0.457\n"), Some((46, false)), "o arredondamento é o do sempre");
         assert_eq!(wpctl_volume("sem número"), None);
         assert_eq!(wpctl_volume(""), None);
+    }
+
+    #[test]
+    fn v177_o_mudo_do_chao_e_o_mutado_do_wpctl() {
+        // A PROVA DO FECHAMENTO-176 (a bancada: 3 leituras DIVERGE com o
+        // volume VIVO 25→21→25 e o wpctl [MUTED]): o erro de era v176
+        // inferia o mudo do VOLUME (chao_mudo = chao_vol == 0 — a
+        // saída a 25% E muda virava falso DIVERGE eterno); o mudo do
+        // chão é o [MUTED] do wpctl e a mensagem DISTINGUE a doença:
+        // volume vivo + mudo divergente = DESSINCRONIZADO, não
+        // congelado
+        let falso_diverge = veredito_fio_audio(
+            Some("alsa_output.pci-0000_0c_00.4.pro-output-0"),
+            Some("Áudio interno Pro"),
+            false,
+            Some(25),
+            Some(true),
+            Some(25),
+            false,
+        );
+        assert!(falso_diverge.starts_with("DIVERGE"), "wpctl [MUTED] contra o fio mudo-falso é divergência de MUDO");
+        assert!(falso_diverge.contains("DESSINCRONIZADO"), "a mensagem nomeia a dessincronização — nunca mais o 'congelado' de era");
+        assert!(falso_diverge.contains("volume"), "a mensagem diz que o volume segue VIVO");
+        // mute: true dos DOIS lados é CONFERE (a bancada do pro-audio
+        // mudo a 25%: o daemon publicou certo — o réu era o juízo)
+        assert!(veredito_fio_audio(
+            Some("alsa_output.pci-0000_0c_00.4.pro-output-0"),
+            Some("Áudio interno Pro"),
+            false,
+            Some(25),
+            Some(true),
+            Some(25),
+            true,
+        ).starts_with("CONFERE"), "25 [MUTED] dos dois lados: CONFERE");
+        // o congelado de verdade segue nomeado pelo VOLUME
+        let congelado = veredito_fio_audio(
+            Some("alsa_output.pci-0000_0c_00.4.pro-output-0"),
+            Some("Áudio interno Pro"),
+            false,
+            Some(25),
+            Some(false),
+            Some(66),
+            false,
+        );
+        assert!(congelado.contains("VOLUME") && congelado.contains("congelou"), "o volume velho é o réu do congelamento");
     }
 
     #[test]
@@ -1705,19 +1751,20 @@ pub fn parse_busctl_i32(texto: &str) -> Option<i32> {
 /// do pactl (o chão) contra o estado publicado no bus.sock (o fio) —
 /// a classe do sink tem que BATER (o fio que mente é o daemon
 /// engasgado publicando estado velho).
-/// v176 — O VOLUME E O MUDO ENTRAM NO JUÍZO (a prova do fechamento-175:
-/// o veredito de era dizia CONFERE com a CLASSE certa enquanto o fio
-/// seguia PRESO em 66 e o chão do wpctl falava 0.50 — o daemon
-/// engasgado do pro-audio congelava o snapshot e a classe continuava
-/// certa; a partir daqui o NUMERO também confere). Puro — a porta dos
-/// testes: `pactl_volume` é o percent do wpctl (0..150) do chão e o
-/// `bus` é o par (volume, mudo) publicado no fio — None de qualquer
-/// lado deixa o juízo de CLASSE falar (nunca inventa número).
+/// v176 — O VOLUME E O MUDO ENTRAM NO JUÍZO.
+/// v177 — O MUDO DO CHÃO É O [MUTED] DO WPCTL (a bancada do
+/// fechamento-176 provou o erro de era v176: `chao_mudo = chao_vol == 0`
+/// inferia o mudo do VOLUME — a saída a 25% E muda virava DIVERGE
+/// eterno; o par do wpctl carrega o mudo VERDADEIRO e a mensagem
+/// distingue o DOENÇA: volume vivo + mudo divergente = MUDO
+/// DESINCRONIZADO (um campo só atrasou); volume divergente = o
+/// snapshot CONGELOU (o daemon engasgado). Puro — a porta dos testes.
 pub fn veredito_fio_audio(
     pactl_default: Option<&str>,
     bus_sink: Option<&str>,
     bus_bluetooth: bool,
     pactl_volume: Option<u8>,
+    pactl_mudo: Option<bool>,
     bus_volume: Option<u8>,
     bus_mudo: bool,
 ) -> &'static str {
@@ -1736,15 +1783,19 @@ pub fn veredito_fio_audio(
         }
         return "DIVERGE — o fio e o chão discordam (o estado publicado é velho)";
     }
-    // v176 — a classe conferiu: o NÚMERO também confere? (o delta > 1
-    // absorve o arredondamento do percent; o mudo é binário)
+    // v177 — o VOLUME é o juiz do CONGELAMENTO (a classe bate e o
+    // número não: o snapshot inteiro parou)
     if let (Some(chao_vol), Some(fio_vol)) = (pactl_volume, bus_volume) {
         if (chao_vol as i16 - fio_vol as i16).abs() > 1 {
             return "DIVERGE — a classe bate mas o VOLUME do fio está VELHO (o snapshot congelou: o daemon engasgado — o parse do áudio no papel)";
         }
-        let chao_mudo = chao_vol == 0;
+    }
+    // v177 — o MUDO é o juiz da DESSINCRONIZAÇÃO (o volume está VIVO e
+    // só o mudo diverge: um campo atrasou, o daemon NÃO está congelado
+    // — a bancada do fechamento-176: bus 25 vivo + wpctl [MUTED])
+    if let Some(chao_mudo) = pactl_mudo {
         if chao_mudo != bus_mudo {
-            return "DIVERGE — a classe bate mas o MUDO do fio está VELHO (o snapshot congelou: o daemon engasgado)";
+            return "DIVERGE — a classe e o volume batem mas o MUDO do fio está DESSINCRONIZADO (o volume segue vivo — o campo mute atrasou no parse/publicação, não o daemon inteiro)";
         }
     }
     "CONFERE — o fio espelha o PipeWire (a mesma classe de saída E o volume vivo)"

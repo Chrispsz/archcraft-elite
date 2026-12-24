@@ -308,13 +308,42 @@
 }
 #dockbox button:hover { background: @elite-surface; }
 #dockbox button:active { background: @elite-surface-strong; }
-#dockbox button.running {
-  /* E36 — indicador de janela aberta (v165: de qualquer mesa). */
-  background-image: linear-gradient(@elite-accent, @elite-accent);
-  background-size: 12px 3px;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+/* v177 — O PONTINHO DE VERDADE (a prova do fechamento-176: o
+ * `background-image` + `background-size`/`background-position` de era
+ * NUNCA acendeu no GTK do rig — a foto 03/zoom provou ZERO indicador
+ * com 3 janelas vivas; o indicador vira WIDGET: o #dockdot é uma
+ * pílula 12×3 DENTRO do botão (Overlay no pé do ícone), pintada por
+ * `background:` SIMPLES — o MESMO mecanismo do `.on` do gamebtn, o
+ * único provado na bancada. A lógica não mudou: update_indicators
+ * togglea `.running` NO BOTÃO; o dot só acende por descendência. */
+#dockdot {
+  min-width: 12px;
+  min-height: 3px;
+  border-radius: 2px;
+  margin-bottom: 1px;
+  background: transparent;
 }
+#dockbox button.running #dockdot { background: @elite-accent; }
+
+/* ── v177 · O OSD COM PELE DE VERDADE (a prova do fechamento-176: o
+ * #osdpill não tinha NENHUMA regra na mestra — o craft-osd nascia
+ * com o cinza QUADRADO do GTK default colado em y=0 TAPANDO o
+ * relógio da barra; o cartão veste a família dos popovers: escuro
+ * translúcido, borda sutil, raio 14px — e o craft-osd desce o
+ * âncora para ABAIXO da barra). A barra de progresso do volume
+ * (elite-select vol) veste o acento da casa. ─────────────────── */
+#osdwin { background: transparent; }
+#osdpill {
+  background: @elite-popover-surface;
+  color: @elite-text-bright;
+  border: 1px solid @elite-popover-border;
+  border-radius: 14px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+#osdlabel { color: @elite-text-bright; }
+#osdbar trough { background: @elite-surface-strong; border-radius: 3px; min-height: 6px; }
+#osdbar progress { background: @elite-accent; border-radius: 3px; min-height: 6px; }
 #dockbox separator {
   min-width: 1px;
   margin: 8px 7px;
@@ -408,6 +437,10 @@
   border-radius: 3px;
 }
 #menuwin calendar > grid > label.today {
+  /* v177 — O HOJE LÊ-SE (a prova do fechamento-176: o número do dia
+   * atual seguia na cor DIM do calendário com só o fio de sublinhado
+   * — o contraste morria sobre o card; o HOJE veste o nítido da casa) */
+  color: @elite-text-bright;
   box-shadow: inset 0px -2px @elite-accent;
 }
 #menuwin calendar > grid > label.today:selected {
@@ -759,7 +792,11 @@
   border: 1px solid @elite-popover-border;
   border-radius: 20px;
   padding: 10px;
-  font-family: "Iosevka Nerd Font", "JetBrainsMono NF", "Symbols Nerd Font", monospace;
+  /* v177 — A FAMÍLIA DA BARRA (a prova do fechamento-176: a folha de
+   * Iosevka de era misturava glifos — a fonte AUSENTE no rig caía no
+   * fallback por glifo e o card nascia com DUAS caras; a família é a
+   * MESMA DO #barbox: uma voz só) */
+  font-family: "JetBrainsMono NF", "Symbols Nerd Font", monospace;
   font-size: 14px;
 }
 #popoverwin label.prompto {
@@ -779,12 +816,25 @@
 /* a seleção do teclado (R4 — o acento invertido da escola libadwaita) */
 #popoverwin list row.selecionado { background: @elite-accent-strong; }
 #popoverwin list row.selecionado label { color: @elite-base; font-weight: 700; }
+/* v177 — O ÍCONE DA LINHA SELECIONADA VESTE O ESCURO (a prova do
+ * fechamento-176: o ícone -symbolic branco sobre o roxo claro
+ * #cba6f7 lia-se MAL; os simbólicos seguem a cor do texto — o
+ * contraste AAA do par base/claro vale para os DOIS) */
+#popoverwin list row.selecionado image { color: @elite-base; }
 /* o item ATIVO da casa (a cerceta persistente — onde o dono está) */
 #popoverwin list row.ativa { background: @elite-accent-fill; }
 #popoverwin list row.ativa label { color: @elite-text-bright; font-weight: 700; }
 /* a escolha DESTRUTIVA lê-se antes do clique (o perigo da diretriz) */
 #popoverwin list row.perigo label { color: @elite-danger; }
 #popoverwin label.subtitulo { color: @elite-text-dim; font-size: 0.86em; }
+/* v177 — O SWITCH DO MANTER ACORDADO LÊ-SE DE LONGE (a prova do
+ * fechamento-176: a trilha sem regra vestia o default claro do tema
+ * externo — o switch DESLIGADO parecia LIGADO (thumb na esquerda de
+ * um fundo branco); a gramática R4 da casa: OFF = grafite escuro,
+ * ON = acento — o estado lê-se pela TRILHA, nunca pelo chute) */
+#popoverwin switch { background: @elite-surface-strong; }
+#popoverwin switch:checked { background: @elite-accent; }
+#popoverwin switch slider { background: @elite-text-bright; }
 /* as LINHAS do cartão de energia: o rótulo DIM à esquerda, os degraus
  * segmentados à direita — o ativo veste o acento INVERTIDO (R4) */
 #popoverwin label.rotulo-linha {

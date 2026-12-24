@@ -233,6 +233,10 @@ menu_popover() { # menu_popover <tem_sec:1|''> <vrr: on|off|-> <título>
     # v174 — O TOGGLE ÚNICO DO VRR (o estado vem do censo: LIGADO oferece
     # desligar, DESLIGADO oferece ligar — a folha nunca promete as duas
     # ao mesmo tempo)
+    # v177 — O SUBTÍTULO COMPLETO E O ÍCONE DE SINCRONIZAÇÃO (a bancada
+    # do fechamento-176: o fragmento 'a tela principal' lia-se cortado e
+    # a seta circular view-refresh não falava de VRR — a frase completa
+    # 'aplica na tela principal' e o emblem-synchronizing contam o gesto)
     _vrr_rot="Ativar VRR (Adaptive Sync)"
     _vrr_val="vrr_on"
     if [ "$_vrr" = "on" ]; then
@@ -246,13 +250,13 @@ menu_popover() { # menu_popover <tem_sec:1|''> <vrr: on|off|-> <título>
             "Duplicar / Espelhar"           espelhar  'view-mirror-symbolic'                 '' \
             "Somente segunda tela"          sec       'video-display-symbolic'                '' \
             "Somente tela principal"        pri       'video-display-symbolic'                'a secundária desce' \
-            "${_vrr_rot}"                   "${_vrr_val}" 'view-refresh-symbolic'             'a tela principal' \
+            "${_vrr_rot}"                   "${_vrr_val}" 'emblem-synchronizing-symbolic'      'aplica na tela principal' \
             "Configurar Telas (wdisplays)"  wdisplays 'preferences-desktop-display-symbolic' '' \
         )"
     else
         _itens="$(printf '%s\t%s\t%s\t%s\n' \
             "Somente tela principal"        pri       'video-display-symbolic'                '' \
-            "${_vrr_rot}"                   "${_vrr_val}" 'view-refresh-symbolic'             'a tela principal' \
+            "${_vrr_rot}"                   "${_vrr_val}" 'emblem-synchronizing-symbolic'      'aplica na tela principal' \
             "Configurar Telas (wdisplays)"  wdisplays 'preferences-desktop-display-symbolic' '' \
         )"
     fi

@@ -836,4 +836,64 @@ mod tests {
         let _ = cli; // (o Arc vive na UI — o fio é dela)
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    /// v177 — A PROVA DO FECHAMENTO-176 (a bancada da regressão de longa
+    /// data): 3 janelas vivas (firefox + 2× foot) contra os pins do rig
+    /// (qalculate-gtk · firefox · foot) — o pin de quem TEM janela conta
+    /// a janela (a bolinha acende), o pin parado fica parado, o app
+    /// aberto NÃO fixado NÃO nasce raw duplicado e o filtro de mesa
+    /// segue a lei v165 (janela de OUTRA mesa conta para o pin).
+    #[test]
+    fn v177_a_bancada_do_fechamento_176_janelas_vs_pins() {
+        // O QUADRO do bus da bancada (bus: 3 janela(s), focada — foot):
+        // firefox em OUTRA mesa (desk 2, on_current_workspace false — a
+        // lei v165: o PIN cobre a janela onde ela morar) e 2× foot na 1
+        let quadro = vec![
+            WindowInfo { id: 7, app_id: "foot".into(), title: Some("foot".into()), focused: true, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(true) },
+            WindowInfo { id: 2, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(true) },
+            WindowInfo { id: 4, app_id: "firefox".into(), title: Some("Teste de Dock e Jogos — Mozilla Firefox".into()), focused: false, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(false) },
+        ];
+        let snap = de_bus_windows(&quadro);
+        assert_eq!(snap.windows.len(), 3, "o censo inteiro nasce no snapshot");
+        assert_eq!(snap.focused, 7, "a foot focada é a id 7");
+
+        // OS PINS do rig: qalculate-gtk · firefox · foot (a ordem do papel)
+        let pins = vec![
+            "qalculate-gtk.desktop".to_string(),
+            "firefox.desktop".to_string(),
+            "foot.desktop".to_string(),
+        ];
+
+        // (1) o pin do FOOT acende: as DUAS janelas casam o candidato
+        let cands_foot = vec!["foot".to_string()]; // o stem do .desktop
+        let j_foot = windows_of_key(&snap, &cands_foot, "foot", false);
+        assert_eq!(j_foot.len(), 2, "as 2 janelas do foot casam o pin (a bolinha acende)");
+
+        // (2) o pin do FIREFOX acende MESMO com a janela em OUTRA mesa
+        // (a lei v165: o pin é lançador, cobre o app inteiro)
+        let cands_fx = vec!["firefox".to_string()];
+        let j_fx = windows_of_key(&snap, &cands_fx, "Firefox", false);
+        assert_eq!(j_fx.len(), 1, "a janela do firefox em outra mesa CONTA pro pin");
+
+        // (3) o pin PARADO (qalculate-gtk) fica parado
+        let j_qalc = windows_of_key(&snap, &["qalculate-gtk".to_string()], "Qalculate", false);
+        assert!(j_qalc.is_empty(), "sem janela do qalculate: bolinha apagada");
+
+        // (4) o filtro de MESA (o guard do clique — na_mesa_viva): a
+        // janela do firefox EM OUTRA mesa não está na mesa viva, as foot
+        // sim (presença do protocolo é a verdade máxima)
+        let fx_entry = snap.windows.get(&4).unwrap();
+        assert!(!na_mesa_viva(fx_entry, 1), "firefox na mesa 2: fora da mesa viva 1");
+        let foot_entry = snap.windows.get(&7).unwrap();
+        assert!(na_mesa_viva(foot_entry, 1), "foot na mesa 1 com presença: na mesa viva");
+
+        // (5) NENHUM raw duplicado: o app aberto não-fixado (o app_id
+        // 'foot' e 'firefox') casa pin — o botão extra NUNCA nasce
+        assert!(raw_duplica_pin("foot", &pins), "foot tem pin: nunca vira raw");
+        assert!(raw_duplica_pin("firefox", &pins), "firefox tem pin: nunca vira raw");
+        // (6) o app aberto NÃO fixado: casa NENHUM pin → nasce dinâmico
+        // depois do separador (o resolve_desktop acha o .desktop — aqui
+        // a gramática pura: o raw é a queda e o pin não o cobre)
+        assert!(!raw_duplica_pin("thunar", &pins), "thunar sem pin: o dinâmico nasce após o separador");
+    }
 }
