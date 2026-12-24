@@ -101,7 +101,7 @@ file_has "bus v161: o ZEXT de queda mora no repo (o gêmeo de era wlroots — o 
 file_has "bus v161: o zext é GERADO pelo wayland-scanner (a MESMA via do wayland-protocols — o caminho pelo CARGO_MANIFEST_DIR)" "crates/elite-daemon/src/wayland.rs" 'wayland_scanner::generate_client_code!("protocols/zext-workspace-v1.xml")'
 file_has "bus v161: o manager zext tem dispatch próprio (a queda de era wlroots nunca é porta morta)" "crates/elite-daemon/src/wayland.rs" 'zext_workspace_manager_v1::ZextWorkspaceManagerV1,'
 file_has "bus v161: a dependência do scanner é DIRETA (a transita de era vira contrato do crate)" "crates/elite-daemon/Cargo.toml" 'wayland-scanner = "0.31"'
-file_has "bus v165: a dock prova o matcher do app em contrato (o conjunto soma as janelas do app em QUALQUER mesa — o filtro da mesa corrente é a segunda etapa, nunca o casamento)" "crates/craft-dock-rs/src/sock.rs" 'fn v165_o_matcher_localiza_janelas_do_app_em_qualquer_mesa'
+file_has "bus v165: a dock prova o matcher do app em contrato (o conjunto soma as janelas do app em QUALQUER mesa — o casamento nunca esconde janela)" "crates/craft-dock-rs/src/sock.rs" 'fn v165_o_matcher_localiza_janelas_do_app_em_qualquer_mesa'
 file_has "bus v161: o daemon fala das MESAS no ar (a linha do cliente nativo narra o bind)" "crates/elite-daemon/src/wayland.rs" 'foreign-toplevel + idle-notify + mesas ext-workspace'
 file_has "bus v160→v161: o doctor fala da MESA (atual/nomes do rc.xml/cobertura do aprendizado/presença F11/protocolo)" "crates/elite-daemon/src/doctor.rs" 'fn diag_mesa'
 file_has "bus v161: o doctor narra o BIND da sessão (a sonda de 1 tiro conta quem veste a verdade)" "crates/elite-daemon/src/doctor.rs" 'o daemon da sessão BINDA'

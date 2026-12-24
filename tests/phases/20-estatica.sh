@@ -1755,7 +1755,7 @@ file_has "console v169: o residente de era é colhido no sistema (o TERM antes d
 file_has "dock v169: o scroll do FUNDO da pílula pede o DeskStep (a troca REAL pelo ext_workspace_manager)" "crates/craft-dock-rs/src/ui.rs" 'BusReq::DeskStep { dir: dir.to_string() }'
 file_has "dock v169: o total de mesas viaja na mensagem (o WorkspaceInfo.count)" "crates/craft-dock-rs/src/ui.rs" 'Msg::Mesa(n, total)'
 file_has "dock v169: a régua pura da mesa viva no núcleo (presença + tag + minimizada — a porta dos testes)" "crates/craft-dock-rs/src/sock.rs" 'pub fn na_mesa_viva(w: &WindowEntry, mesa: u32) -> bool {'
-file_has "dock v169: o indicador julga pela régua da mesa viva (o unwrap_or(false) de era meia-luzava o desconhecido)" "crates/craft-dock-rs/src/ui.rs" 'sock::na_mesa_viva(w, s.mesa)'
+file_has "dock v169: o guard do toggle julga pela régua da mesa viva (o unwrap_or(false) de era meia-luzava o desconhecido)" "crates/craft-dock-rs/src/ui.rs" 'sock::na_mesa_viva(w, s.mesa)'
 file_has "dock v169: o toggle E89 é SÓ da mesa corrente (o clique em app de outra mesa LEVA, nunca minimiza)" "crates/craft-dock-rs/src/ui.rs" '&& na_mesa'
 file_has "daemon v169: o Activate cruza pela verdade inteira (ativa_mesa — presença, tag E minimizada)" "crates/elite-daemon/src/nucleo.rs" 'BusReq::Activate { id } => crate::wayland::ativa_mesa(id),'
 file_has "daemon v169: o ativa_mesa mora no wayland (a janela minimizada restaura na mesa DELA)" "crates/elite-daemon/src/wayland.rs" 'pub fn ativa_mesa(id: u32) -> bool {'
@@ -2575,8 +2575,7 @@ file_has "dock E195-b→F8: o b_pill/ancora_y de era MORRE da fórmula (a mediç
 file_has "dock F6→F7: A SETA É EXTERNA AO CARD (a continuação da pele — base real #11111b + arestas inclinadas mauve 0.28, SEM a aresta do topo)" "crates/craft-dock-rs/src/ui.rs" 'A SETA É EXTERNA AO CARD'
 file_hasnt "dock E195: o scan_user_comms NÃO VOLTA na montagem (só nos testes como a lição)" "crates/craft-dock-rs/src/ui.rs" 'scan_user_comms'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
-file_has "dock v173: o rótulo da mesa ativa tem estilo próprio (a posição do compositor fica visível na dock)" "crates/elite-core/assets/theme.css" '#dockbox label.workspace-indicator'
-file_has "dock v173: o indicador de janela aberta tem estilo próprio (só a mesa corrente acende)" "crates/elite-core/assets/theme.css" '#dockbox button.running'
+file_has "dock v173: o indicador de janela aberta tem estilo próprio (app aberto acende, de qualquer mesa)" "crates/elite-core/assets/theme.css" '#dockbox button.running'
 # T4 → E195 T2 — A REDE NATIVA NA TOP BAR (a evidência do dump de era:
 # 'enp7s0:ethernet:connected' enquanto a barra mostrava o ícone de
 # Wi-Fi desconectado — a diretriz E195: a FERRAMENTA da comunidade
@@ -3275,7 +3274,7 @@ file_has "jogo F5: o anel de perfis caminhado pelo scroll (perfil_passo no uso)"
 #     "dock F5: o rastreador do arraste na pílula (motion em CAPTURA durante o grab)" [crates/craft-dock-rs/src/ui.rs: arraste_move(&st_rastreio, x)]
 #     "dock F5: o modo de arraste veste as classes da folha mestra (arrastando/pulso)" [crates/elite-core/assets/theme.css: #dockbox button.arrastando]
 #     "dock F5: o pulso da pílula na folha mestra (a borda mauve acende no modo)" [crates/elite-core/assets/theme.css: #dockbox.pulso]
-file_has "dock F5→F33: o drop reordena os widgets vivos depois do rótulo da mesa (o grab sobrevive)" "crates/craft-dock-rs/src/ui.rs" 's.pill.reorder_child_after(b, Some(&s.workspace_label))'
+file_has "dock F5→F33: o drop reordena os widgets vivos para o TOPO da pílula (o grab sobrevive)" "crates/craft-dock-rs/src/ui.rs" 's.pill.reorder_child_after(b, None::<&gtk::Button>)'
 file_has "dock F5: a ordem nova salva no papel (reordena_linhas — a porta dos testes)" "crates/craft-dock-rs/src/main.rs" 'pub fn reordena_linhas'
 file_has "dock F5: o teste da ordem do arraste (a linha inteira viaja — hint/cauda)" "crates/craft-dock-rs/src/main.rs" 'fn f5_a_ordem_do_arraste_veste_as_linhas_inteiras'
 
@@ -3734,7 +3733,7 @@ file_has "dock v165: o conjunto do clique é TODAS as janelas do app (windows_of
 file_has "dock v165: a queda do fio é ESTADO (o tick lê o vivo() e zera o congelado)" "crates/craft-dock-rs/src/ui.rs" 'cli.vivo()'
 file_has "core v165: a bandeira vivo() do BusClient (a queda acende/feneca na thread leitora)" "crates/elite-core/src/bus.rs" 'pub fn vivo(&self) -> bool'
 file_has "barra v165: o belt de 5s da vida do fio (mídia e bluetooth descem no daemon morto — o congelado nunca passa por vivo)" "crates/craft-bar-rs/src/ui.rs" 'entrega(Msg::Media(elite_core::MediaState::default()))'
-file_has "dock v173: o indicador de app consulta janelas filtradas pela mesa corrente" "crates/craft-dock-rs/src/ui.rs" 'let janelas = windows_of_state(s, &row.act, false);'
+file_has "dock v165: o indicador de app consulta as janelas abertas do app (sem filtro de mesa)" "crates/craft-dock-rs/src/ui.rs" 'let janelas = windows_of_state(s, &row.act, false);'
 # ── v164 — O CINTO DO SendToDesktop + A TRAVA DA INSTÂNCIA ÚNICA ──────
 file_has "core v164: o verbo WindowDesk viaja no fio do bus (o cinto do SendToDesktop — a tabela autoritativa ganha a voz do gesto)" "crates/elite-core/src/lib.rs" 'WindowDesk { to: String }'
 file_has "daemon v164: o handler do WindowDesk veste a tabela + a corrente + a republicação (registra, NUNCA pede activate)" "crates/elite-daemon/src/nucleo.rs" 'BusReq::WindowDesk { to } => {'

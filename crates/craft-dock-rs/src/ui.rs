@@ -1,6 +1,6 @@
 //! A CAMADA GTK4 da dock: a pílula que remonta por diff-guard, a
-//! bolinha de mesa corrente, o menu colado ao ícone e o guard que
-//! fala uma vez por voo.
+//! bolinha running do app aberto, o menu colado ao ícone e o guard
+//! que fala uma vez por voo.
 
 // ELITE · craft-dock-rs — ui.rs (E132). A camada GTK4 + gtk4-layer-shell
 // da dock. Este módulo SÓ compila com a feature "gui" (exige o GTK dev
@@ -256,13 +256,12 @@ enum Msg {
     /// A extração em thread terminou: o ícone do raw está no cache.
     IconReady { key: String, path: PathBuf },
     /// 1.0-100 — A MESA CORRENTE mudou (o sync do rc.xml → o daemon
-    /// publica `Workspace`): as bolinhas running re-julgadas NO MESMO
-    /// idle e o conjunto visível RE-MONTADO pelo diff-guard (v160 ·
-    /// paridade com o Alt+Tab: o botão do app vivo mora na MESA dele —
-    /// a troca de mesa muda o conjunto visível e o diff-guard é a dieta:
-    /// remonta SÓ o que entrou/saiu de vista). v168 — o TOTAL viaja
-    /// junto (WorkspaceInfo.count: o rolamento da pílula conta as mesas
-    /// que existem de verdade, não um chute).
+    /// publica `Workspace`): v165 — a mesa alimenta o ROLAMENTO da
+    /// pílula e o guard do toggle do clique (NENHUM filtro de mesa
+    /// esconde janela — o conjunto visível é o app aberto, de qualquer
+    /// mesa). v168 — o TOTAL viaja junto (WorkspaceInfo.count: o
+    /// rolamento da pílula conta as mesas que existem de verdade, não
+    /// um chute).
     Mesa(u32, u32),
     /// 1.0-110 T1 — OS SINAIS PELO CANO (self-pipe: o handler cru
     /// async-signal-safe escreve 1 byte; a leitora dedicada entrega o
@@ -310,7 +309,6 @@ struct RawRow {
 struct State {
     window: gtk::ApplicationWindow,
     pill: gtk::Box,
-    workspace_label: gtk::Label,
     shown: bool,
     // pins: os fixados (dock-pins, NA ORDEM do arquivo) · dyns/raws:
     // os dinâmicos por desktop-id e os SEM-NOME por chave de app_id
@@ -336,8 +334,9 @@ struct State {
     // o snapshot da sessão (a JANELA é a verdade — v2.10.3)
     snap: sock::Snapshot,
     tl_alive: bool,
-    /// v173.0 — mesa corrente: limita janelas visíveis e alimenta o
-    /// marcador explícito da mesa ativa.
+    /// 1.0-100 — a mesa corrente da sessão (o bus `Workspace`):
+    /// alimenta o rolamento da pílula e o guard do toggle do clique
+    /// (v165 — NENHUM filtro de mesa esconde janela).
     mesa: u32,
     /// v168 — O TOTAL DE MESAS (o WorkspaceInfo.count do bus: o total
     /// real da sessão — a régua do rolamento da pílula)
@@ -605,10 +604,6 @@ fn build(app: &gtk::Application) {
     let pill = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     pill.set_widget_name("dockbox");
     pill.set_margin_bottom(PILL_FLOAT);
-    let workspace_label = gtk::Label::new(Some("Mesa 1/1"));
-    workspace_label.add_css_class("workspace-indicator");
-    workspace_label.set_tooltip_text(Some("Mesa ativa; role a dock para trocar de mesa"));
-    pill.append(&workspace_label);
     window.set_child(Some(&pill));
     // BLOCO 3 — O OUVIDOR DO MONITOR (a ordem do dono: GdkMonitor/
     // wl_output por EVENTO, zero polling): entra com a pílula já viva —
@@ -672,7 +667,6 @@ fn build(app: &gtk::Application) {
     let st = Rc::new(RefCell::new(State {
         window,
         pill,
-        workspace_label,
         shown: true,
         pins: Vec::new(),
         dyns: HashMap::new(),
@@ -1027,24 +1021,14 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             }
         }
         Msg::Mesa(n, total) => {
-            let (mudou, texto, dica, label, pill, window) = {
+            let mudou = {
                 let mut s = st.borrow_mut();
                 let novo = n.max(1);
                 let mudou = s.mesa != novo;
                 s.mesa = novo;
                 s.mesas_total = total.max(1);
-                (
-                    mudou,
-                    format!("Mesa {}/{}", s.mesa, s.mesas_total),
-                    format!("Mesa ativa {} de {}; role a dock para trocar", s.mesa, s.mesas_total),
-                    s.workspace_label.clone(),
-                    s.pill.clone(),
-                    s.window.clone(),
-                )
+                mudou
             };
-            label.set_label(&texto);
-            label.set_tooltip_text(Some(&dica));
-            flush_superficie(&pill, &window);
             update_indicators(&st.borrow());
             // E198 T5 — O RESSYNC SÓ NA MUDANÇA REAL DA MESA (a lição
             // da run 8cf3bb1 flagrou em carne: pedir o quadro em TODA
@@ -1584,9 +1568,9 @@ fn repack(s: &State) {
     for w in kids {
         pill.remove(&w);
     }
-    pill.append(&s.workspace_label);
-    // Pins seguem como lançadores em todas as mesas; janelas e indicadores
-    // dos apps abertos ficam limitados à mesa ativa.
+    // OS PINS SÃO LANÇADORES E FICAM VISÍVEIS EM TODA MESA (o botão do
+    // app aberto é o dinâmico/raw; a bolinha .running conta a história
+    // do app vivo, de qualquer mesa)
     for row in &s.pins {
         pill.append(&row.button);
     }
@@ -2461,7 +2445,7 @@ fn aplica_drop(st: &Rc<RefCell<State>>, origem: &str, alvo: &str, antes: bool) {
         // sobrevive ao drop que veste a casa)
         let botoes: Vec<gtk::Button> = s.pins.iter().map(|r| r.button.clone()).collect();
         for b in botoes.iter().rev() {
-            s.pill.reorder_child_after(b, Some(&s.workspace_label));
+            s.pill.reorder_child_after(b, None::<&gtk::Button>);
         }
         let janela = s.window.clone();
         let pill = s.pill.clone();
@@ -2829,17 +2813,17 @@ fn remove_desktop_gerado(st: &Rc<RefCell<State>>, id_local: &str) {
 // ── os VERBOS (a gramática UMA da casa) ───────────────────────────────
 
 /// As janelas REAIS de um alvo no snapshot atual (strict = o verbo
-/// DESTRUTIVO: o título nunca manda WM_DELETE — a lei E36).
-/// v173.0 — o casamento do app é amplo, mas ações e indicadores usam
-/// somente janelas presentes na mesa corrente; pins seguem globais.
+/// DESTRUTIVO: o título nunca manda WM_DELETE — a lei E36). v165 — o
+/// conjunto é TODAS as janelas ABERTAS do app, de QUALQUER mesa
+/// (nenhum filtro de mesa esconde janela: a segunda instância de era
+/// morre aqui e o foco de outra mesa viaja o viewport no Activate).
 fn windows_of_state(s: &State, act: &Act, strict: bool) -> Vec<u64> {
-    let ids = match act {
+    match act {
         Act::App { cands, name, .. } => {
             sock::windows_of_key(&s.snap, cands, name, strict)
         }
         Act::Raw { key, .. } => sock::raw_windows(&s.snap, key, strict),
-    };
-    sock::windows_na_mesa(&s.snap, &ids, s.mesa)
+    }
 }
 
 /// A chave do guard/anel de um alvo (did do .desktop ou `raw:<key>`).
@@ -2890,11 +2874,11 @@ fn pede_verbo(st: &Rc<RefCell<State>>, req: elite_core::BusReq) -> bool {
     ok
 }
 
-/// O ESQUERDO — foca/cicla: 1 janela na mesa ativa → foca/restaura (ou
-/// minimiza se já focada); N → cicla
-/// ENTRE elas (o anel por id, a memória é de quem clicou); 0 → UMA
-/// LIST FRESCA julga (a prova no lançamento) e só então abre (com o
-/// guard de 8s no gargalo único).
+/// O ESQUERDO — foca/cicla (v165): 1 janela → foca/restaura (ou
+/// MINIMIZA se ela é a focada — o toggle, só na mesa corrente); N →
+/// cicla ENTRE elas (o anel por id, a memória é de quem clicou); 0 →
+/// UMA LIST FRESCA julga (a prova no lançamento) e só então abre (com
+/// o guard de 8s no gargalo único).
 fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
     let key = act_key(act);
     let wids = windows_of_state(&st.borrow(), act, false);
@@ -3224,9 +3208,6 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     {
         let s = st.borrow();
         for w in s.snap.windows.values() {
-            if !sock::na_mesa_viva(w, s.mesa) {
-                continue;
-            }
             // E195 T4 — A DENYLIST INTERNA (a diretriz: craft-*, elite-*
             // e xdg-desktop-portal* NUNCA nascem botão — são diálogos e
             // motores da casa, não apps do dono; o ícone fantasma que
@@ -3241,9 +3222,9 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     }
     // (2) current: did → (entry, comm) — resolve PELO ÍNDICE (o
     // comm "bazaar" acha o io.github.kolunmi.Bazaar.desktop: nome
-    // "Bazaar", ícone oficial, NUNCA raw — a ordem do dono E132)
-    // O diff-guard remonta os dinâmicos apenas quando muda o conjunto
-    // de apps com janela na mesa ativa.
+    // "Bazaar", ícone oficial, NUNCA raw — a ordem do dono E132).
+    // v165 — o dinâmico nasce para janela ABERTA em QUALQUER mesa (o
+    // diff-guard remonta SÓ quando o conjunto visível muda de verdade).
     let mut current: Vec<(String, icons::DesktopEntry)> = Vec::new();
     {
         let s = st.borrow();
@@ -3272,9 +3253,6 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
         let s = st.borrow();
         if s.tl_alive {
             for w in s.snap.windows.values() {
-                if !sock::na_mesa_viva(w, s.mesa) {
-                    continue;
-                }
                 if w.title.trim().is_empty() || app_id_negado(&w.app_id) {
                     continue;
                 }
@@ -3338,9 +3316,6 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 ));
             }
             for w in s.snap.windows.values() {
-                if !sock::na_mesa_viva(w, s.mesa) {
-                    continue;
-                }
                 if covered.contains(&w.id) {
                     continue;
                 }
@@ -3356,7 +3331,9 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 if app_id_negado(&w.app_id) {
                     continue;
                 }
-                // RAWs também representam somente janelas da mesa ativa.
+                // v165 — o raw também é do app aberto: a janela de
+                // QUALQUER mesa nasce botão (a cobertura F10 e a
+                // denylist de cima já julgaram o conjunto TODO)
                 if let Some((key, name)) = icons::raw_key(&w.app_id, &w.title) {
                     if !raws.iter().any(|(k, _)| k == &key) {
                         raws.push((key, name));
@@ -3453,8 +3430,11 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     s.window.set_visible(true);
 }
 
-/// O indicador `.running` sinaliza janela aberta na mesa ativa; o
-/// processo sem janela e janelas de outras mesas não acendem a bolinha.
+/// O INDICADOR "running" — A JANELA ABERTA DO APP é o critério
+/// (v2.10.3 + v165: a bolinha CHEIA acende com janela aberta em
+/// QUALQUER mesa; com o daemon morto o indicador fica APAGADO — o
+/// vivo() do fio veste o estado morto no tick, o quadro congelado de
+/// era nunca mais passa por vivo).
 fn update_indicators(s: &State) {
     if !s.tl_alive {
         for row in s.pins.iter().chain(s.dyns.values()) {
@@ -3474,8 +3454,8 @@ fn update_indicators(s: &State) {
         }
     }
     for (key, row) in s.raws.iter() {
-        let ids = sock::raw_windows(&s.snap, key, false);
-        if !sock::windows_na_mesa(&s.snap, &ids, s.mesa).is_empty() {
+        let janelas = sock::raw_windows(&s.snap, key, false);
+        if !janelas.is_empty() {
             row.button.add_css_class("running");
         } else {
             row.button.remove_css_class("running");

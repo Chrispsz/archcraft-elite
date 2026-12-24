@@ -309,20 +309,11 @@
 #dockbox button:hover { background: @elite-surface; }
 #dockbox button:active { background: @elite-surface-strong; }
 #dockbox button.running {
-  /* E36 — indicador de janela aberta na mesa ativa. */
+  /* E36 — indicador de janela aberta (v165: de qualquer mesa). */
   background-image: linear-gradient(@elite-accent, @elite-accent);
   background-size: 12px 3px;
   background-position: center bottom;
   background-repeat: no-repeat;
-}
-#dockbox label.workspace-indicator {
-  color: @elite-accent-strong;
-  background: @elite-surface;
-  border: 1px solid @elite-border;
-  border-radius: 10px;
-  padding: 0 8px;
-  min-height: 28px;
-  font-weight: 600;
 }
 #dockbox separator {
   min-width: 1px;

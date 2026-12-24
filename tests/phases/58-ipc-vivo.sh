@@ -89,19 +89,20 @@ file_has "upgrade: o debloat mora no hook PostTransaction FORA do processo ALPM 
 # aprende a mesa pelo state.active do ext_workspace_manager_v1):
 file_hasnt "upgrade v165: o fóssil T6 de 1.0-110 morreu (a inserção do Execute desk não volta)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'bak-elite-desk'
 
-# ── 5. Dock isolada por mesa e fechamento global de overlays ────────────
-file_has "dock v173: o matcher filtra IDs pela mesa ativa" "crates/craft-dock-rs/src/ui.rs" 'sock::windows_na_mesa(&s.snap, &ids, s.mesa)'
-file_has "dock v173: o filtro respeita presença/tag no núcleo puro" "crates/craft-dock-rs/src/sock.rs" 'pub fn windows_na_mesa(snap: &Snapshot, ids: &[u64], mesa: u32) -> Vec<u64>'
-file_has "dock v173: a mesa ativa tem marcador visível" "crates/craft-dock-rs/src/ui.rs" 'workspace_label.add_css_class("workspace-indicator")'
-file_has "dock v173: o marcador acompanha a mensagem Workspace" "crates/craft-dock-rs/src/ui.rs" 'format!("Mesa {}/{}", s.mesa, s.mesas_total)'
-file_has "dock v173: o scroll existente troca mesa pelo DeskStep" "crates/craft-dock-rs/src/ui.rs" 'BusReq::DeskStep { dir: dir.to_string() }'
+# ── 5. Dock × overlays: o clique limpo e o fechamento global ─────────
+# v174 — o filtro de mesa da v173 MORREU (a mesma lição v164: a
+# presença/tag do wlr-foreign-toplevel ESCONDIA janela viva; a régua
+# v165 volta — TODO app aberto aparece e acende, de qualquer mesa).
+file_has "dock v165: o scroll existente troca mesa pelo DeskStep" "crates/craft-dock-rs/src/ui.rs" 'BusReq::DeskStep { dir: dir.to_string() }'
 file_has "dock v173: o clique esquerdo fecha overlays cruzados antes do foco/launch" "crates/craft-dock-rs/src/ui.rs" 'fn on_left(st: &Rc<RefCell<State>>, act: &Act) {'
 file_has "dock v173: o helper local também publica FechaOverlays" "crates/craft-dock-rs/src/ui.rs" 'publica_fecha_overlays(st);'
 file_has "daemon v173: cada evento activated fecha overlays, sem exigir transição" "crates/elite-daemon/src/wayland.rs" 'if efeitos.fecha_overlays {'
 file_has "daemon v173: o teste cobre activated repetido" "crates/elite-daemon/src/wayland.rs" 'fn v173_ativacao_repetida_fecha_overlays_sem_reaprender_mesa()'
-file_has "dock v173: o Firefox no snapshot casa e filtra por mesa" "crates/craft-dock-rs/src/sock.rs" 'fn v173_a_dock_isola_janelas_na_mesa_ativa_e_mantem_o_pin_do_firefox()'
+file_hasnt "dock v174: o filtro windows_na_mesa NÃO volta (a lição v164/v174: filtrar por mesa esconde janela viva)" "crates/craft-dock-rs/src/sock.rs" 'windows_na_mesa'
+file_hasnt "dock v174: o rótulo workspace-indicator NÃO volta à pílula" "crates/craft-dock-rs/src/ui.rs" 'workspace_label'
+file_hasnt "dock v174: o estilo do badge de mesa NÃO volta à folha mestra" "crates/elite-core/assets/theme.css" 'workspace-indicator'
 file_has "dock: o PORTAL nunca nasce botão (o xdg-desktop-portal-gtk não pisca)" "crates/craft-dock-rs/src/ui.rs" 'starts_with("xdg-desktop-portal")'
-file_has "dock v173: nenhuma janela local lança o pin sem ativar outra mesa" "crates/craft-dock-rs/src/ui.rs" 'if wids.is_empty() {'
+file_has "dock v165: zero janelas do app é o ÚNICO caminho de lançamento do esquerdo (a segunda instância de era morre aqui)" "crates/craft-dock-rs/src/ui.rs" 'if wids.is_empty() {'
 file_has "dock: o vigia do papel dos pins (inotify — o tick de 5s é só ceifa/guard)" "crates/craft-dock-rs/src/ui.rs" 'fn arma_vigia_pins'
 file_hasnt "dock: o reload PERIÓDICO dos pins no tick NÃO volta (o vigia veste por evento)" "crates/craft-dock-rs/src/ui.rs" '# o RELOAD PERIÓDICO DOS PINS MORREU COM O VIGIA'
 # e o sock.rs continua julgando o casamento puro (cargo cobre):
