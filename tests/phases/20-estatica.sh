@@ -98,7 +98,7 @@ file_has "rc.xml F16.2: a rede de fósseis do rice ganha o pré-F16.2 (d316ae06 
 file_has "ci F16.2: o molde da mensagem viaja no repo (a lei §6.1 na cara de quem escreve)" ".gitmessage" 'Co-Authored-By'
 file_has "agents F16.2: o §6.1 aponta o molde .gitmessage" "AGENTS.md" 'commit.template .gitmessage'
 file_has "ci F16.2: tests.yml sem credencial persistida (a higiene do checkout)" ".github/workflows/tests.yml" 'persist-credentials: false'
-file_has "ci F16.2: maintenance.yml sem credencial persistida" ".github/workflows/maintenance.yml" 'persist-credentials: false'
+file_absent "ci PR1: workflow de manutenção mensal removido" ".github/workflows/maintenance.yml"
 file_has "ci F16.2: verify-install.yml sem credencial persistida" ".github/workflows/verify-install.yml" 'persist-credentials: false'
 # ══ F20 (1.0-140) — O SHELL RUST MADURO (o gerenciador central de ══
 #     overlays com hierarquia rígida, o arraste dos pins por movimento
@@ -882,22 +882,16 @@ file_has "lact v159: o daemon é do DONO (o app fica na gaveta; o belt de era qu
 file_has "lact v159: o veredito do elite-tune vira default-off com voz (o gesto do dono acorda)" "elite/airootfs/usr/local/bin/elite-tune" 'sudo systemctl enable --now lactd'
 file_has "lact v159: o posup desliga UMA vez com o marcador .lact-dono (a mão do dono nunca é re-tocada)" "elite/airootfs/usr/local/bin/elite-post-upgrade" '/var/lib/elite/.lact-dono'
 # v163 — A CASA PRÓPRIA DO MENSAL (a evidência do dump-profundo-v162: a
-# cadência do dia 1 morava DENTRO do build.yml como job condicionado —
-# hoje a porteira é a PORTA nomeada do mensal, o selo sha256 verifica a
-# mídia ANTES de publicar e a tag v* segue dona do estável no build.yml)
-file_has "ci v163: o gatilho mensal da ISO dedicada (a cadência do dia 1 na PRÓPRIA casa — a evidência do dump-profundo-v162)" ".github/workflows/iso-monthly.yml" "cron: '0 4 1 * *'"
-file_has "ci v163: o dispatch manual da ISO mensal dedicada (o dono dispara a mídia fresca quando quer)" ".github/workflows/iso-monthly.yml" 'workflow_dispatch:'
-# v163 — NOTA: o contrato v159 do `if: github.event_name == 'schedule'`
-# morreu com a casa nova: o job mensal corre NO AGENDAMENTO E NO DISPATCH
-# (a prerelease a pedido do dono) — a string condicional não existe mais;
-# o contrato agora pinça o NOME da prerelease mensal.
-file_has "ci v163: a prerelease mensal chama iso-mensal (a mídia fresca do mês com o nome do mês)" ".github/workflows/iso-monthly.yml" 'iso-mensal-'
-file_has "ci v163: a retenção mantém as DUAS últimas mensais (tail -n +3 apaga as velhas)" ".github/workflows/iso-monthly.yml" 'tail -n +3'
-file_has "ci v163: o gate de integridade veste a ISO do mês (o selo sha256 do build)" ".github/workflows/iso-monthly.yml" 'sha256sum -c sha256sums.txt'
-file_has "ci v163: a PORTEIRA antes do build do mensal (a suíte é a lei do mensal também — o GO é a porta)" ".github/workflows/iso-monthly.yml" 'bash tests/run-tests.sh'
-file_has "ci v163: o RUSTFLAGS endurecido no mensal também (a blindagem v162 em toda a CI)" ".github/workflows/iso-monthly.yml" '-D dead_code -D unused_imports'
-file_exists "ci v163: o workflow da ISO mensal existe (a cadência do dia 1 na PRÓPRIA casa)" ".github/workflows/iso-monthly.yml"
-file_hasnt "ci v163: o build.yml NÃO carrega mais o cron mensal (a cadência mudou de casa — UMA ISO mensal só, sem duplicata)" ".github/workflows/build.yml" 'schedule:'
+# PR1 — UMA PORTA DE ISO: dispatch manual ou tag estável; sem publicação
+# mensal, artefato/release paralelo ou workflows agendados duplicados.
+file_exists "ci: o Test Suite de PR continua presente" ".github/workflows/tests.yml"
+file_has "ci: a ISO pode ser construída manualmente" ".github/workflows/build.yml" 'workflow_dispatch:'
+file_has "ci: a ISO estável nasce por tag v*" ".github/workflows/build.yml" "tags: ['v*']"
+file_has "ci: a ISO mantém Verify Install reutilizável" ".github/workflows/build.yml" './.github/workflows/verify-install.yml'
+for _workflow_pr1 in iso-monthly.yml maintenance.yml maintenance-cron.yml publish-artifact.yml; do
+    file_absent "ci PR1: workflow redundante removido ($_workflow_pr1)" ".github/workflows/$_workflow_pr1"
+done
+unset _workflow_pr1
 file_hasnt "lact v159: o posup NUNCA mais liga o lactd (o belt enable de era morreu)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'systemctl enable --now lactd.service'
 file_hasnt "debloat v159: o gtk-engine-murrine SAIU da fábrica (engine de GTK2 sem um app GTK2 na casa — a Fase 0 nomeou)" "elite/packages.add" 'gtk-engine-murrine'
 file_has "debloat v159: os codecs de era do upstream saem (libdv/libmpeg2/schroedinger/xvidcore — sem consumidor desde a era GTK2)" "elite/packages.remove" 'libdv'
@@ -2002,9 +1996,7 @@ file_has "skills: a LEI DE ENTRADA (ler docs/skills antes de editar)" "docs/skil
 file_has "constituição: o §0 manda ler as skills antes de qualquer código" "AGENTS.md" '§0 · A LEITURA OBRIGATÓRIA DAS SKILLS'
 file_has "skills 06: a superfície obsidiana ÚNICA documentada" "docs/skills/06-ui-ux-gtk4-wayland.md" 'rgba(13, 13, 18, 0.96)'
 file_has "skills 05: o automount do arranque limpo nomeado na filosofia (1.0-108)" "docs/skills/05-filosofia-extrema.md" 'arranque limpo'
-file_exists "ci: o workflow de manutenção mensal existe" ".github/workflows/maintenance.yml"
-file_has "ci: o cron mensal é o dia 1 (a vigilância sem dedo do dono)" ".github/workflows/maintenance.yml" '0 7 1 *'
-file_has "ci: o check das features completas contra o Arch do dia (a quebra upstream nomeada 1 mês antes)" ".github/workflows/maintenance.yml" 'cargo check --workspace --all-features --locked'
+file_absent "ci PR1: a manutenção agendada não duplica os gates de PR/release" ".github/workflows/maintenance.yml"
 
 # ══ E106/5b — A CURA DO BOOT + O GREETER pt_BR DA CASA (o journal do rig:
 #      coolercontrold/liqctld, o portal sem RealtimeKit, o sddm em inglês
@@ -2868,16 +2860,12 @@ file_has "forma E201 F1b: a fila auditada no papel (pywal órfão fora; os shims
 # contrato da auditoria dos mirrors — o iwgtk só é prometido, nunca
 # prometido E removido na mesma dose)
 
-# ── F2 — O CI OTIMIZADO + O CRON + O VIGIA DE CLI ──────────────────────
+# ── F2 — O CI OTIMIZADO + O VIGIA DE CLI ──────────────────────────────
 file_has "canal E201 F2: os grupos de log no makepkg do canal (::group:: — o olho abre só o que quebrou)" ".github/workflows/publish-packages.yml" '::group::makepkg'
 file_has "canal E201 F2: a CAUSA RAIZ no resumo do canal (os últimos gritos dos logs viajam com o vermelho)" ".github/workflows/publish-packages.yml" 'Causa raiz (nas falhas'
 file_has "canal E201 F2: o resumo corre MESMO em falha (if: always — o papel nunca fica mudo)" ".github/workflows/publish-packages.yml" 'if: always()'
 file_has "suite E201 F2: a causa raiz no veredito da suíte (a fase que quebrou entra no resumo)" ".github/workflows/tests.yml" 'Causa raiz (a cadeia que quebrou)'
-file_exists "ci E201 F2: o workflow do vigia cron existe (a automação agendada da Política A)" ".github/workflows/maintenance-cron.yml"
-file_has "ci E201 F2: o cron de 3 em 3 dias às 03:00 UTC (a esquina do vigia pré-ISO)" ".github/workflows/maintenance-cron.yml" '0 3 */3 * *'
-file_has "ci E201 F2: o vigia tem o gatilho manual (workflow_dispatch — a mão do dono)" ".github/workflows/maintenance-cron.yml" 'workflow_dispatch'
-file_has "ci E201 F2: o vigia compara o pin com o upstream (relatório; tag sumida = quebra real)" ".github/workflows/maintenance-cron.yml" 'IWGTK_PIN'
-file_has "ci E201 F2: o vigia julga a porteira e o build (vermelho SÓ em quebra real)" ".github/workflows/maintenance-cron.yml" 'tests/run-tests.sh'
+file_absent "ci PR1: o workflow agendado do vigia foi removido" ".github/workflows/maintenance-cron.yml"
 file_exists "ci E201 F2: o vigia de CLI existe (o retrato da CI no terminal da bancada)" "scripts/ci-health-check.sh"
 file_has "ci E201 F2: o vigia de CLI sem credencial é aviso honesto e exit 0 (nunca hard-fail)" "scripts/ci-health-check.sh" 'sem hard-fail'
 # o shellcheck REAL do vigia (a lente da casa julga o script novo — o

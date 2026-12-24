@@ -2,9 +2,7 @@ name: Build Elite ISO
 
 on:
   workflow_dispatch:
-  # v163 — O MENSAL MUDOU DE CASA: a cadência do dia 1 vive AGORA no
-  # iso-monthly.yml (a porteira de porta nomeada + o selo sha256 antes
-  # de publicar); a tag v* segue sendo a única dona do canal ESTÁVEL aqui.
+  # ISO estável: somente dispatch manual ou tag v*.
   push:
     # v2.1 — REORG: ISO só nasce de TAG (evento de release) ou de dispatch
     # manual. Push de branch roda a suíte de contratos (tests.yml, ~2 min)

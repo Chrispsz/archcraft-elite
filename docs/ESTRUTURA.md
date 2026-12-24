@@ -29,11 +29,11 @@ archcraft-elite/
 │                                   ⇒ pkgrel subiu, ou o push é vermelho)
 ├── .github/workflows/          ← OS PORTÕES
 │   ├── tests.yml                   a suíte (nada entra sem ela)
-│   ├── build.yml                   a ISO mensal (a tag constrói)
+│   ├── build.yml                   a ISO sob demanda ou por release/tag
 │   ├── publish-packages.yml        O CANAL DIÁRIO (o commit de hoje chega
 │   │                               ao rig hoje, sem ISO)
 │   ├── verify-install.yml          a instalação provada
-│   └── publish-artifact.yml        publicação manual de release
+│   └── promover-testing.yml        promove testing → stable
 ├── tests/                      ← A SUÍTE (a cadeia — ~5.9 mil peças)
 │   ├── lib/                        o ambiente (mocks, extract.sh, core)
 │   └── phases/20…50                estática → unidade → integração → release

@@ -36,14 +36,15 @@ Nada sai da árvore sem destino nomeado no MESMO commit:
 - o cache velho do pacman → `cache_enxuga` (`paccache -rk1` nas duas
   portas da dose, com o antes/depois MB no papel).
 
-## 3. A manutenção automatizada é parte da filosofia
+## 3. A validação automatizada é parte da filosofia
 
-O rig NUNCA depende de vigilância manual:
+Toda mudança passa pela suíte em pull request; a ISO estável só é
+publicada após os gates do `build.yml` e `verify-install.yml`. Não há
+build agendado de ISO nem workflow de manutenção duplicado:
 
-- `.github/workflows/maintenance.yml` — todo dia 1: `cargo check
-  --workspace --locked` + a suíte porteira contra o Arch mais recente
-  (a quebra upstream de `gdk4`/`gtk4-layer-shell` é nomeada ANTES de
-  custar uma dose vermelha);
+- `.github/workflows/tests.yml` valida contratos e sessão em pull request;
+- `.github/workflows/build.yml` constrói sob demanda ou por tag e exige
+  os gates de qualidade, boot e instalação;
 - o `elite-dose` enxuga o próprio cache a cada dose (a casa não pede
   faxina ao dono — ela se limpa);
 - o `post_upgrade` é IDEMPOTENTE por desenho (rodar 2× = mesmo estado,
