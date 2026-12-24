@@ -457,8 +457,8 @@ fi
 # v170.6 — O MODO ESTADO NOS CHAMADORES (as costuras da folha no CLI):
 file_has "idle v170.6: o menu veste o molde do modo estado (o degrau aplica por craft-idle e a releitura é o estado)" "elite/airootfs/usr/local/bin/craft-idle" '--aplica "$0 {valor}" --rele "$0 estado"'
 file_has "idle v170.6: os verbos do molde no CLI (manter on|off e o alias suspender N — a folha fala a linha do protocolo)" "elite/airootfs/usr/local/bin/craft-idle" 'on|1|sim)      veste_manter 1 ;;'
-file_has "select v170.6: o audio-out veste o molde (o sink aplica por elite-select e a releitura é o pactl)" "elite/airootfs/usr/local/bin/elite-select" '--aplica "elite-select aplica-sink {valor}"'
-file_has "select v170.6: o verbo aplica-sink é porta de primeira classe (o MESMO caminho do veste_audio_out)" "elite/airootfs/usr/local/bin/elite-select" 'aplica-sink)'
+file_has "select v174: audio-out abre o mixer nativo" "elite/airootfs/usr/local/bin/elite-select" 'exec pwvucontrol'
+file_hasnt "select v174: audio-out não implementa popover nem troca de sink própria" "elite/airootfs/usr/local/bin/elite-select" 'aplica-sink'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase62-display.txt"
 [ "$FAIL_COUNT" = 0 ]

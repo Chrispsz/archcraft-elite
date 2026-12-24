@@ -11,13 +11,13 @@
 
 const USO: &str = "uso: craft-clean — a limpeza do sistema, direto no terminal\n\
 \n\
-\x20  (sem argumentos)  roda a limpeza segura AGORA (pkexec elite-clean — o diálogo pergunta UMA vez)\n\
+\x20  (sem argumentos)  limpa caches temporários, logs antigos e itens regeneráveis\n\
 \x20  -h | --help | uso  este papel\n\
 \n\
-\x20  A limpeza segura NUNCA toca pastas pessoais, perfis de navegador ou confs vivas.\n\
-\x20  A limpeza AVANÇADA (órfãos, runtimes de Flatpak, miniaturas) é de pé:\n\
-\x20  elite-clean menu — as perguntas [s/N] vivas no terminal.\n\
-\x20  O papel mora em ~/.cache/elite/clean.log.\n";
+\x20  Seus arquivos, perfis de navegador e configurações são preservados.\n\
+\x20  Para revisar itens opcionais (pacotes órfãos, Flatpak e miniaturas):\n\
+\x20  elite-clean menu — cada remoção pede confirmação.\n\
+\x20  Relatório: ~/.cache/elite/clean.log.\n";
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -32,7 +32,7 @@ fn main() {
     let home = std::env::var("HOME").unwrap_or_else(|_| "/root".into());
     let argv = craft_tools::args_limpeza(&usuario, &home);
     println!(
-        "ELITE · Limpeza do Sistema — removendo caches e pacotes órfãos com segurança"
+        "ELITE · Limpeza do sistema — caches temporários, logs e arquivos regeneráveis"
     );
     // 1.0-108 — A GUARDA DO PKEXEC ÓRFÃO: o terminal que morrer no meio
     // (HUP/INT/TERM) leva o pkexec filho JUNTO — o diálogo branco do

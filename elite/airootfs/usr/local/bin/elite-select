@@ -2,19 +2,11 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # Archcraft ELITE · elite-select (v156 → 1.0-170.4) — O SELETOR UNIVERSAL EM AÇÃO
 # ═══════════════════════════════════════════════════════════════════════════
-# O wrapper FINO do seletor universal: ESTE bin é a lista e o verbo — as
-# portas que o rc.xml da casa veste (v170.4: power e audio-out vestem o
-# POPOVER NATIVO `--popover lista` ancorado à top bar — o buscador
-# --pauta de era morreu nos menus rápidos; o vol segue no wpctl+OSD):
+# O wrapper de atalhos do sistema: energia e áudio são delegados às
+# superfícies/telas nativas; o volume segue no wpctl+OSD.
 #
-#   elite-select power      Bloquear · Suspender · Reiniciar · Desligar ·
-#                           Encerrar Sessão (XF86PowerOff — a tecla de
-#                           energia dos notebooks veste o menu da casa)
-#   elite-select audio-out  a troca RÁPIDA da saída padrão do PipeWire:
-#                           os sinks do `pactl -f json` viram a lista (a
-#                           DESCRIÇÃO amigável é o rótulo) e o escolhido
-#                           vira o padrão pelo set-default-sink COM a
-#                           migração dos fluxos ativos (move-sink-input)
+#   elite-select power      abre o cartão unificado de sessão e energia
+#   elite-select audio-out  abre pwvucontrol (pavucontrol como alternativa)
 #   elite-select vol        o gesto do volume na tecla (raise · lower ·
 #   <raise|lower|mute>      mute): o wpctl veste E o craft-osd narra o
 #                           NOME CURTO da saída ativa junto ao percentual
@@ -22,68 +14,24 @@
 #                           a cura do dump v156: a barra percentual do
 #                           swayosd não dizia QUAL saída estava falando)
 #
-# v156 (1.0-156) — O PARSE TEXTUAL MORRE: a árvore indentada do `wpctl
-# status` (a régua awk de era) cede ao JSON de verdade do `pactl -f json
-# list sinks`; o polling do A2DP espera o fone Bluetooth conectado
-# negociar o perfil (até 6 tentativas × 500ms — o fone que não chega
-# não trava a janela de escolha); o verbo clipboard morreu com o
-# cliphist (fechamento da v156) e o vol nasce no mesmo fôlego.
-#
-# O CONTRATO DOS CÓDIGOS: 0 = a escolha veste (ou o cancelar SILENCIOSO
-# do Esc — quem cancela não errou); 1 = a ferramenta falta ou a lista
-# nasceu vazia (voz no stderr); 2 = uso errado. O CANCELAR nunca suja a
-# stdout.
-#
-# As costuras de teste (as mesmas dos irmãos): ELITE_SELECT_LIST=1 devolve
-# a LISTA (TSV rótulo<TAB>valor<TAB>ícone<TAB>subtítulo) que a folha
-# receberia — SEM janela nenhuma; WPCTL/PACTL/BTCTL/CRAFTOSD e
-# ELITE_SELECT_POPOVER são variáveis para o rig de papel da porteira (o
-# pactl de mentira negocia o A2DP na terceira leitura — a prova do
-# polling; o popover de mentira é o cat do arquivo de escolha).
+# O volume usa WPCTL e CRAFTOSD injetáveis para os contratos da porteira.
 # ═══════════════════════════════════════════════════════════════════════════
-# v170.4 — O POPOVER NATIVO VESTE OS MENUS RÁPIDOS (a ordem do dono: o
-# buscador de era — o craft-pick/--pauta com barra de busca, contador
-# 0/N e texto tutorial — MORRE em power e audio-out; os dois verbos
-# vestem a folha rápida `craft-portal-chooser --popover lista` ancorada
-# à top bar: ZERO busca, ZERO contador, ZERO tutorial, TODAS as opções
-# fixas à vista, clique fora fecha, Esc cancela sem alterar nada e o
-# foco inicial cai no item ATIVO — o sink padrão atual no audio-out).
-# v170.6 — A FOLHA NÃO FECHA NO ESTADO (a pilha dos dois tipos de
-# clique): o audio-out veste o MODO ESTADO do popover — o clique num
-# sink APLICA NO BACKEND (o molde `elite-select aplica-sink {valor}` —
-# o MESMO caminho do veste_audio_out: sink_vivo + set-default-sink + a
-# migração dos fluxos ativos), RELE o padrão confirmado (`pactl
-# get-default-sink`) e re-renderiza a cerceta DENTRO da folha — o dono
-# compara e troca quantas vezes quiser ali dentro. O chamador legado
-# segue de pé: sem o popover novo, a stdout continua carregando o VALOR
-# que o wrapper veste.
-POPOVER="${ELITE_SELECT_POPOVER:-craft-portal-chooser}"
 WPCTL="${WPCTL:-wpctl}"
 PACTL="${PACTL:-pactl}"
-BTCTL="${BTCTL:-bluetoothctl}"
 OSDBIN="${CRAFTOSD:-craft-osd}"
-LARGURA="${ELITE_SELECT_WIDTH:-520}"
-# a porta de inspeção da porteira: a lista em vez da janela
-[ "${ELITE_SELECT_LIST:-0}" = "1" ] && MODO_LISTA=1 || MODO_LISTA=0
 
 uso() {
     printf '%s\n' \
-        'uso: elite-select power | audio-out | vol <gesto> — o seletor universal em ação' \
+        'uso: elite-select power | audio-out | vol <gesto>' \
         '' \
-        '  power      Bloquear · Suspender · Reiniciar · Desligar · Encerrar Sessão' \
-        '             (XF86PowerOff — a folha rápida da energia, v170.4)' \
-        '  audio-out  a troca rápida da saída padrão do PipeWire (os sinks do' \
-        '             pactl -f json viram a lista; a descrição é o rótulo e o' \
-        '             escolhido vira o padrão COM a migração dos fluxos —' \
-        '             v170.6: a folha NÃO fecha no clique de sink, o estado' \
-        '             aplica e a cerceta re-renderiza ali dentro)' \
+        '  power      abre o cartão unificado de sessão e energia' \
+        '  audio-out  abre pwvucontrol (pavucontrol como alternativa)' \
         '  vol        o gesto do volume: raise · lower · mute (o wpctl veste e' \
         '             o craft-osd narra o nome curto da saída junto ao percentual)' \
         '' \
         '  -h | --help | uso  este papel' \
         '' \
-        '  rc 0 = a escolha veste (ou o Esc cancela em silêncio) · rc 1 = ferramenta' \
-        '  ausente ou lista vazia (voz no stderr) · rc 2 = uso errado.'
+        '  rc 0 = comando concluído · rc 1 = ferramenta ausente · rc 2 = uso errado.'
     exit "${1:-0}"
 }
 
@@ -92,208 +40,13 @@ err() {
     exit 1
 }
 
-# a escolha: a stdin é a lista TSV, a stdout é o VALOR — o cancelar é o
-# exit 1 LIMPO do popover (stderr calado, stdout vazia) e vira o rc 0 do
-# wrapper (cancelar nunca é erro do dono)
-# v170.4 — A ESCOLHA É O POPOVER NATIVO (a instância única mora NO
-# popover: o pidfile elite/craft-popover.pid fecha o aberto no MESMO
-# título — o mesmo atalho acionado de novo FAZ toggle, a janela segue
-# UMA). A largura da casa viaja pela variável do wrapper
-# (ELITE_SELECT_WIDTH); o ativo é o cerceta do acento e o foco inicial.
-escolhe() { # escolhe <título> <pauta_tsv> [ativo] [flags extras da folha]
-    # v170.6 — AS FLAGS EXTRAS (o modo estado da casa: --aplica/--rele/
-    # --termina viajam DEPOIS do ativo — os rigs de mentira da porteira
-    # ignoram o que não falam, o popover de verdade veste tudo)
-    local _titulo="$1" _pauta="$2" _ativo="${3:-}"; shift 3 2>/dev/null || shift $#
-    if [ -n "$_ativo" ]; then
-        printf '%s\n' "$_pauta" | "$POPOVER" --popover lista --prompt "$_titulo" \
-            --width "$LARGURA" --ativo "$_ativo" "$@"
-    else
-        printf '%s\n' "$_pauta" | "$POPOVER" --popover lista --prompt "$_titulo" \
-            --width "$LARGURA" "$@"
-    fi
-}
-
-# o aviso da casa (a gramática do craft-shot: notify-send com o app da
-# casa no -a e o id fixo no -r — a próxima SUBSTITUI, nunca empilha)
-avisa() { # avisa <resumo> <corpo>
-    if command -v notify-send >/dev/null 2>&1; then
-        notify-send -a 'Elite · Seletor' -r 7476 -t 2000 "$1" "$2" \
-            >/dev/null 2>&1 || true
-    fi
-}
-
-# o filho DESTACADO do verbo (o craft-lock/craft-logout seguem vivos
-# depois que este wrapper morre — stdin fechado, saídas mudas)
-solta() { # solta <argv...>
-    ( exec "$@" >/dev/null 2>&1 </dev/null & ) 2>/dev/null || true
-}
-
-# ── power: a lista da energia (a ordem da casa: a sessão antes da máquina) ──
-lista_power() {
-    printf '%s\n' \
-        'Bloquear tela\tlock\tsystem-lock-screen\tTrava a sessão agora' \
-        'Suspender\tsuspend\tsystem-suspend\tO sono seguro: trava antes de dormir' \
-        'Reiniciar\treboot\tsystem-reboot\tA máquina inteira volta ao boot' \
-        'Desligar\tpoweroff\tsystem-shutdown\tA máquina inteira dorme' \
-        'Encerrar Sessão\tlogout\tsystem-log-out\tVolta para a tela de login'
-}
-
-veste_power() { # veste_power <verbo>
-    case "$1" in
-        lock)    solta craft-lock ;;
-        suspend)
-            # o verbo NATIVO do daemon (lock desacoplado, superfície
-            # mapeada e login1 — E188); sem bus vivo é a queda honesta
-            # do craft-suspend (o MESMO caminho vestido de CLI)
-            if ! elite-daemon suspend >/dev/null 2>&1; then
-                solta craft-suspend
-            fi
-            ;;
-        reboot)   solta systemctl reboot ;;
-        poweroff) solta systemctl poweroff ;;
-        logout)   solta craft-logout ;;
-        *)        exit 0 ;;  # um valor que a lista não conhece: nada veste
-    esac
-    exit 0
-}
-
-# ── audio-out: os sinks do pactl -f json viram a lista ───────────────────────
-# v156 — O PARSE TEXTUAL MORRE: a árvore indentada do `wpctl status` cede
-# ao JSON de verdade do `pactl -f json list sinks`; a DESCRIÇÃO amigável
-# é o rótulo, o NAME interno é o valor (o set-default-sink veste a troca
-# e os fluxos ativos migram junto no mesmo gesto)
+# JSON remains here only to name the active output in the volume OSD.
 json_sinks() { # o JSON cru dos sinks (vazio no engasgo)
     "$PACTL" -f json list sinks 2>/dev/null || true
 }
 
 sink_padrao() { # o NAME do sink padrão (vazio no engasgo)
     "$PACTL" get-default-sink 2>/dev/null || true
-}
-
-# v170.3 — O DESTINO VIVO NA HORA DO VESTE (a prova do race: a lista do
-# menu foi fotografada quando o seletor ABRIU; entre a foto e a escolha
-# o fone pode sair — o sink escolhido só veste se a lista ATUAL ainda
-# o tem; o pactl que recusaria depois é a segunda cerca). v170.4 — A
-# FUNÇÃO É UMA SÓ (a dose v170.3 embarcou TRÊS cópias coladas da mesma
-# função — em shell a ÚLTIMA definida vence, o comportamento nunca
-# mentiu, mas o papel carregava o ruído; a cura veste UMA definição).
-sink_vivo() { # sink_vivo <name> — rc 0 se o sink existe na lista de AGORA
-    printf '%s' "$(json_sinks)" | NAME="$1" python3 -c '
-import json, os, sys
-try:
-    sinks = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-nome = os.environ.get("NAME", "")
-sys.exit(0 if any(isinstance(s, dict) and str(s.get("name") or "") == nome
-                  for s in sinks if isinstance(sinks, list)) else 1)'
-}
-
-# v156 — O POLLING DO A2DP: o fone Bluetooth CONECTADO ainda negociando o
-# perfil não tem sink no PipeWire nos primeiros segundos (a negociacão do
-# bluez demora); quando HÁ dispositivo conectado (`bluetoothctl devices
-# Connected`) e o sink bluez_output.* AINDA não nasceu, a lista espera —
-# até 6 tentativas × 500ms (3s de teto — o fone que não chega não trava
-# a janela de escolha)
-espera_a2dp() {
-    # sem fone conectado a lista é a da hora — zero espera
-    [ -n "$("$BTCTL" devices Connected 2>/dev/null | head -1)" ] || return 0
-    _ea_t=0
-    while :; do
-        if printf '%s' "$(json_sinks)" | python3 -c '
-import json, sys
-try:
-    sinks = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-for s in sinks if isinstance(sinks, list) else []:
-    if isinstance(s, dict) and str(s.get("name") or "").startswith("bluez_output."):
-        sys.exit(0)
-sys.exit(1)' 2>/dev/null; then
-            return 0
-        fi
-        _ea_t=$((_ea_t + 1))
-        [ "$_ea_t" -ge 6 ] && return 0
-        sleep 0.5
-    done
-}
-
-lista_audio_out() {
-    espera_a2dp
-    _la_dflt="$(sink_padrao)"
-    _la_json="$(json_sinks)"
-    [ -n "$_la_json" ] || return 1
-    # o rótulo é a DESCRIÇÃO amigável (cortada no parêntese e na vírgula —
-    # o nome CURTO da saída); o valor é o NAME interno (o alvo do
-    # set-default-sink e do move-sink-input); o padrão da casa leva o
-    # sufixo (padrão) e o ícone do volume
-    printf '%s' "$_la_json" | DFLT="$_la_dflt" python3 -c '
-import json, os, sys
-try:
-    sinks = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-dflt = os.environ.get("DFLT", "")
-rows = []
-for s in sinks if isinstance(sinks, list) else []:
-    if not isinstance(s, dict):
-        continue
-    nome = str(s.get("name") or "")
-    if not nome:
-        continue
-    desc = str(s.get("description") or "").strip() or nome
-    for sep in (" (", ",", " —"):
-        if sep in desc:
-            desc = desc.split(sep)[0].strip()
-    if not desc:
-        desc = nome
-    if nome == dflt:
-        rows.append("%s (padrão)\t%s\taudio-volume-high\tA saída padrão atual" % (desc, nome))
-    else:
-        rows.append("%s\t%s\taudio-card\tTrocar a saída padrão para esta" % (desc, nome))
-if not rows:
-    sys.exit(1)
-print("\n".join(rows))'
-}
-
-# v170.6 — A PORTA DO MOLDE (a mesma carne em CLI de primeira classe):
-# o popover do modo estado corre `elite-select aplica-sink {valor}` a
-# cada clique de sink — rc 1 = o sink morreu entre a folha e o gesto, a
-# releitura devolve o padrão VELHO e a cerceta volta (a mentira nunca
-# veste)
-veste_audio_out() { # veste_audio_out <name> <desc>
-    # v170.3 — A PROVA DO DESTINO NA HORA DO VESTE: a lista do menu
-    # envelheceu entre abrir e escolher (o fone saiu no meio) — o sink
-    # morto NÃO veste (o set-default-sink de era casaria o default no
-    # fantasma e o PipeWire reciclaria o auto_null por baixo)
-    if ! sink_vivo "$1"; then
-        err "a saída escolhida ($1) já não está viva — nada se moveu"
-    fi
-    if ! "$PACTL" set-default-sink "$1" >/dev/null 2>&1; then
-        err "pactl recusou a troca da saída ($1)"
-    fi
-    # v156 — A MIGRAÇÃO DOS FLUXOS ATIVOS: o padrão novo não move o que
-    # já tocava (o dono ouvia o vídeo no sink velho); os sink-inputs
-    # vivos migram para o padrão novo no mesmo gesto. v170.3 — a stream
-    # que FECHOU entre a listagem e o move é recusa do pactl tolerada
-    # com elegância (o || true é a lei — o input morto não é erro do dono)
-    printf '%s' "$("$PACTL" -f json list sink-inputs 2>/dev/null || true)" \
-        | python3 -c '
-import json, sys
-try:
-    fluxos = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-for f in fluxos if isinstance(fluxos, list) else []:
-    if isinstance(f, dict) and "index" in f:
-        print(f["index"])' \
-        | while IFS= read -r _vi_idx; do
-            [ -n "$_vi_idx" ] || continue
-            "$PACTL" move-sink-input "$_vi_idx" "$1" >/dev/null 2>&1 || true
-        done
-    avisa 'Saída de áudio' "$2"
-    exit 0
 }
 
 # ── vol: o gesto veste E o OSD narra ─────────────────────────────────────────
@@ -370,15 +123,7 @@ case "${1:-}" in
     -h|--help|uso) uso 0 ;;
     power|audio-out)
         [ "$#" -eq 1 ] || {
-            printf 'elite-select: um verbo só (power ou audio-out)\n' >&2
-            uso 2
-        }
-        ;;
-    aplica-sink)
-        # v170.6 — O VERBO DO MOLDE (o clique de sink da folha em modo
-        # estado; a validação aqui, a carne DEPOIS do verbo)
-        [ "$#" -eq 2 ] || {
-            printf 'elite-select: aplica-sink pede o NAME do sink\n' >&2
+            printf 'elite-select: use power ou audio-out sem argumentos\n' >&2
             uso 2
         }
         ;;
@@ -403,67 +148,19 @@ case "${1:-}" in
 esac
 verbo="$1"
 
-# v170.6 — O VERBO `aplica-sink N` DO MOLDE (o clique de sink da folha
-# em modo estado: o MESMO caminho do veste_audio_out — sink_vivo, o
-# set-default-sink, a migração dos fluxos e o aviso; rc 1 no sink morto
-# e a releitura do popover devolve o padrão velho)
-if [ "$verbo" = "aplica-sink" ]; then
-    [ "$#" -eq 2 ] || {
-        printf 'elite-select: aplica-sink pede o NAME do sink\n' >&2
-        uso 2
-    }
-    command -v "$PACTL" >/dev/null 2>&1 || err "$PACTL ausente (pacote libpulse)"
-    command -v python3 >/dev/null 2>&1 || err 'python3 ausente (o parse do JSON da casa)'
-    _as_desc="$(printf '%s' "$(json_sinks)" | NAME="$2" python3 -c '
-import json, os, sys
-try:
-    sinks = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-nome = os.environ.get("NAME", "")
-for s in sinks if isinstance(sinks, list) else []:
-    if isinstance(s, dict) and str(s.get("name") or "") == nome:
-        d = str(s.get("description") or "").strip() or nome
-        for sep in (" (", ",", " —"):
-            if sep in d:
-                d = d.split(sep)[0].strip()
-        print(d or nome)
-        sys.exit(0)
-sys.exit(1)')"
-    veste_audio_out "$2" "${_as_desc:-$2}"
-    exit 0
-fi
-
-# o seletor tem de existir (a lista sola não precisa dele — a porta de
-# inspeção corre sem janela nenhuma); o vol nunca abre janela (o OSD é
-# best-effort, o gesto veste pelo wpctl na hora). v170.4 — a folha
-# rápida é do popover (o buscador de era morreu nos menus rápidos)
-[ "$MODO_LISTA" = "1" ] || [ "$verbo" = vol ] || command -v "$POPOVER" >/dev/null 2>&1 \
-    || err "$POPOVER ausente — o seletor viaja no pacote elite-system"
-
 case "$verbo" in
     power)
-        [ "$MODO_LISTA" = "1" ] && { lista_power; exit 0; }
-        escolha="$(escolhe 'Energia' "$(lista_power)")" || exit 0
-        veste_power "$escolha"
+        command -v craft-idle >/dev/null 2>&1 || err 'craft-idle ausente'
+        exec craft-idle menu
         ;;
     audio-out)
-        command -v "$PACTL" >/dev/null 2>&1 || err "$PACTL ausente (pacote libpulse)"
-        command -v python3 >/dev/null 2>&1 || err 'python3 ausente (o parse do JSON da casa)'
-        sinks="$(lista_audio_out)" || sinks=""
-        [ -n "$sinks" ] || err 'nenhuma saída de áudio no pactl'
-        [ "$MODO_LISTA" = "1" ] && { printf '%s\n' "$sinks"; exit 0; }
-        # o ATIVO é o sink padrão DE AGORA (a cerceta do acento e o
-        # foco inicial da folha — o dono vê onde está antes de escolher)
-        # v170.6 — O MODO ESTADO VESTE A FOLHA: o clique de sink aplica
-        # NO BACKEND (o molde da porta nova), rele o padrão confirmado e
-        # a folha continua de pé (o dono compara/troca ali dentro); o
-        # chamador legado (a stdout com o VALOR) segue vivo de reserva
-        escolha="$(escolhe 'Saída de áudio' "$sinks" "$(sink_padrao)" \
-            --aplica "elite-select aplica-sink {valor}" \
-            --rele "$PACTL get-default-sink")" || exit 0
-        desc="$(printf '%s\n' "$sinks" | awk -F'\t' -v v="$escolha" '$2 == v { print $1; exit }')"
-        veste_audio_out "$escolha" "${desc:-$escolha}"
+        if command -v pwvucontrol >/dev/null 2>&1; then
+            exec pwvucontrol
+        elif command -v pavucontrol >/dev/null 2>&1; then
+            exec pavucontrol
+        else
+            err 'pwvucontrol e pavucontrol não estão instalados'
+        fi
         ;;
     vol)
         command -v "$WPCTL" >/dev/null 2>&1 || err "$WPCTL ausente (pacote wireplumber)"

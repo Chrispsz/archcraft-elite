@@ -150,9 +150,6 @@
     <separator />
     <!-- ── BLOCO 3 · O HARDWARE (as telas, o retrato de recursos — o
          `resources` de [extra], o MESMO do W-s — e os discos) ── -->
-    <item label="Telas">
-      <action name="Execute" command="wdisplays" />
-    </item>
     <!-- v162 — A PROJEÇÃO NO MENU DA MESA (a mesma mão do W-p: os
          QUATRO modos canônicos + o wdisplays no seletor — o menu ABRE
          SEMPRE, com ou sem segunda tela conectada, e a falta é
@@ -171,10 +168,6 @@
     <separator />
     <!-- ── BLOCO 4 · A VIGÍLIA (a escolha do sono automático da casa,
          na hora e sem relogin) ── -->
-    <item label="Auto-suspensão">
-      <action name="Execute" command="craft-idle menu" />
-    </item>
-
     <separator />
     <!-- ── BLOCO 5 · A SESSÃO (o menu elite-sessao por REFERÊNCIA — a
          fonte única das ações de sessão: W-Escape abre o MESMO menu; o

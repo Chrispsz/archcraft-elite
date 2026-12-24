@@ -25,13 +25,13 @@
 #       ~/.config (find -xtype l — contados no papel, removidos);
 #     · coredumps velhos (systemd-coredump >7 dias) e órfãos de /var/tmp
 #       (>7 dias — o mesmo critério do tmpfiles do systemd, apertado);
-#     · os caches regeneráveis de usuário (octopi/yay) e o cache do Brave
-#       SÓ com o navegador fechado (só Cache/Code Cache/GPUCache);
+#     · caches de gerenciadores e navegador; os caches de navegador só
+#       são removidos quando o processo correspondente está fechado;
 #     · a lixeira do desktop.
 #     REGRA INVIOLÁVEL: NUNCA tocar em pastas pessoais (~/Documentos,
 #     ~/Downloads, ~/Imagens, ~/Vídeos, ~/Projetos, ~/Música), em PERFIL
-#     de navegador (senhas/histórico/extensões — só os caches
-#     regeneráveis do Cache/*) nem em configurações viva de ~/.config
+#     de navegador (senhas/histórico/extensões — só caches regeneráveis)
+#     nem em configurações vivas de ~/.config
 #     (a varredura de symlinks SÓ apaga o link quebrado, nunca o alvo).
 #   FASE 2 — avançada e INTERATIVA, cada pergunta [s/N] com padrão NÃO:
 #     1. órfãos/mortos (pacman -Qtdq) listados → remover? [s/N]
@@ -565,6 +565,41 @@ elif compgen -G "$HOME/.cache/mozilla/firefox/*/cache2" >/dev/null 2>&1; then
 else
   echo "  (sem cache do Firefox — nada a fazer)"
   clog "Firefox cache: ausente"
+fi
+
+step "fase 1 · Chromium e Chrome: caches temporários"
+if pgrep -x chromium >/dev/null 2>&1 \
+   || pgrep -x chromium-browser >/dev/null 2>&1 \
+   || pgrep -x chrome >/dev/null 2>&1 \
+   || pgrep -x google-chrome >/dev/null 2>&1; then
+  echo "  (Chromium ou Chrome está aberto — os caches foram mantidos)"
+  clog "Chromium/Chrome cache: PULADO (navegador aberto)"
+else
+  mib=0
+  _bc_count=0
+  for _root in "$HOME/.cache/chromium" "$HOME/.cache/google-chrome"; do
+    for _name in Cache "Code Cache" GPUCache; do
+      for _bc in "$_root"/*/"$_name"; do
+        [ -d "$_bc" ] || continue
+        _bm="$(du -sm "$_bc" 2>/dev/null | awk '{print $1}')"
+        if [[ "$_bm" =~ ^[0-9]+$ ]]; then
+          mib=$((mib + _bm))
+          _bc_count=$((_bc_count + 1))
+          rm -rf -- "$_bc" 2>/dev/null || true
+        fi
+      done
+    done
+  done
+  unset _root _name _bc _bm
+  if [ "$_bc_count" -gt 0 ]; then
+    echo "  $mib MiB de caches temporários removidos; perfis e dados pessoais intactos"
+    add_mib "$mib" "Caches de navegador"
+    clog "Chromium/Chrome cache: removido ($_bc_count caches; ${mib} MiB)"
+  else
+    echo "  (nenhum cache temporário encontrado)"
+    clog "Chromium/Chrome cache: ausente"
+  fi
+  unset _bc_count
 fi
 
 step "fase 1 · lixeira do desktop"

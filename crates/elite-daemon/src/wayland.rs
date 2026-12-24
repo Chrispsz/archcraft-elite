@@ -26,8 +26,8 @@
 //     do protocolo desde a 2.0 — a era do binário externo de foco
 //     morreu com o wlrctl na v160: nada de subprocesso no caminho).
 //   · A VIGÍLIA (ext-idle-notify): notificação única em LOCK_MIN →
-//     hyprlock + tela apagada (wlopm) NO MESMO GESTO (a lei E43 do
-//     idle.conf); SUSPEND_MIN de TRAVADO → systemctl suspend (a
+//     hyprlock sem corte DPMS; SUSPEND_MIN de TRAVADO →
+//     systemctl suspend (a
 //     vigília E60); RESPEITA os inibidores — o jogo da casa arma um
 //     inhibitor "idle" no logind e a mídia tocando (MPRIS) também
 //     segura a mão (o pedido do dono: "respeitando inibidores de
@@ -177,7 +177,7 @@ static IDLE_CTL: OnceLock<IdleCtl> = OnceLock::new();
 static IDLE_ARMAS: Mutex<Vec<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1>> =
     Mutex::new(Vec::new());
 
-/// E150 — arma UMA notificação (timeout em ms; tipo 0=lock 1=off
+/// E150 — arma UMA notificação (timeout em ms; tipo 0=lock
 /// 2=suspend) e registra no controle. Ok=false = sem despachante (o
 /// daemon de teste/probe — a vigília mora na sessão de verdade).
 fn arma_idle_ms(timeout_ms: u32, tipo: u8) -> bool {
@@ -197,12 +197,6 @@ fn arma_idle_ms(timeout_ms: u32, tipo: u8) -> bool {
 /// inatividade — o contador antigo travava a cara do dono no despertar)
 /// e rearma a cadeia do LOCK do zero. Conf 0 (nunca sozinho) desarma
 /// e cala — a escolha do dono é a lei.
-/// v169 — O DEGRAU DA TELA VOLTOU (o menu novo: tempos INDEPENDENTES —
-/// OFF_MIN>0 arma o tipo-1 que APAGA a saída no timeout com o
-/// `wlopm --off '*'` pelo protocolo wlr-output-power-management; o
-/// RESUMED do próprio degrau religa com `wlopm --on '*'` NA HORA do
-/// input — a tela acorda no primeiro gesto do dono, nunca o
-/// "sem sinal" de era: quem APAGOU pelo protocolo RELIGA pelo protocolo).
 pub fn reseta_idle() {
     if IDLE_CTL.get().is_none() {
         return; // sem despachante não há relógio (honesto)
@@ -215,9 +209,6 @@ pub fn reseta_idle() {
     }
 
     let conf = casa_idle::conf_vivo();
-    if conf.off_min > 0 {
-        arma_idle_ms(conf.off_min * 60 * 1000, 1);
-    }
     if conf.lock_min > 0 {
         arma_idle_ms(conf.lock_min * 60 * 1000, 0);
     }
@@ -387,76 +378,6 @@ pub fn ativa_mesa(id: u32) -> bool {
         }
     }
     ok
-}
-
-/// v169 — O DEGRAU DA TELA APAGA (o tipo-1 do OFF_MIN: `wlopm --off '*'`
-/// pelo wlr-output-power-management — o MESMO protocolo do despertar
-/// da casa; best-effort de sempre, a falha ganha VOZ no papel).
-fn apaga_telas() {
-    if let Err(e) = std::process::Command::new("wlopm")
-        .args(["--off", "*"])
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-    {
-        eprintln!("elite-daemon: o wlopm --off não nasceu ({e}) — a tela segue acesa (honesto)");
-    }
-}
-
-/// v169 — O DEGRAU DA TELA RELIGA (o Resumed do tipo-1 no primeiro
-/// input do dono — o par do apaga_telas; a rede de sempre do despertar
-/// do main.rs segue cobrindo o sono REAL do logind).
-fn acende_telas() {
-    if let Err(e) = std::process::Command::new("wlopm")
-        .args(["--on", "*"])
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-    {
-        eprintln!("elite-daemon: o wlopm --on não nasceu ({e}) — o despertar do main.rs segue de cinto");
-    }
-}
-
-/// Acordar de OFF_MIN também precisa retreinar o link DP/HDMI e reaplicar
-/// o modo salvo; acender apenas o painel deixa a RX 7600 sem sinal.
-fn recupera_off_min() {
-    static ULTIMO: Mutex<Option<std::time::Instant>> = Mutex::new(None);
-    {
-        let mut ultimo = ULTIMO.lock().unwrap_or_else(|e| e.into_inner());
-        if ultimo.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(3)) {
-            return;
-        }
-        *ultimo = Some(std::time::Instant::now());
-    }
-    if let Err(e) = std::thread::Builder::new()
-        .name("elite-display-off-min-recover".into())
-        .spawn(|| {
-            std::thread::sleep(std::time::Duration::from_millis(800));
-            let recover = std::process::Command::new("/usr/local/bin/craft-display")
-                .arg("recover")
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status();
-            if !matches!(recover, Ok(ref s) if s.success()) {
-                eprintln!("elite-daemon: craft-display recover falhou após OFF_MIN (o display.log contém o diagnóstico)");
-                return;
-            }
-            let apply = std::process::Command::new("/usr/local/bin/craft-display")
-                .arg("apply")
-                .stdin(std::process::Stdio::null())
-                .stdout(std::process::Stdio::null())
-                .stderr(std::process::Stdio::null())
-                .status();
-            if !matches!(apply, Ok(ref s) if s.success()) {
-                eprintln!("elite-daemon: craft-display apply falhou após OFF_MIN (o display.log contém o diagnóstico)");
-            }
-        })
-    {
-        eprintln!("elite-daemon: o worker de recover OFF_MIN não nasceu: {e}");
-    }
 }
 
 fn aplica(
@@ -1485,12 +1406,8 @@ impl Dispatch<idle_mod::ext_idle_notifier_v1::ExtIdleNotifierV1, ()> for Estado 
     }
 }
 
-/// udata da notificação (E150 — a cadeia agora tem DOIS tempos vivos):
-/// 0 = o LOCK (LOCK_MIN) · 2 = o SUSPEND de travado (E60). O tipo-1
-/// (o APAGAR separado do OFF_MIN) APOSENTOU INTEIRO na E194-b T6: o
-/// lock é VISÍVEL sem corte DPMS — nenhuma arma nasce mais com o
-/// udata 1 e o ramo morto saiu junto (nenhum caminho morto fica
-/// pendurado na casa).
+/// udata da notificação: 0 = o LOCK (LOCK_MIN) · 2 = o SUSPEND de
+/// travado (E60). O tipo-1 legado não é mais armado.
 impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for Estado {
     fn event(
         estado: &mut Estado,
@@ -1502,27 +1419,6 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
     ) {
         match event {
             idle_mod::ext_idle_notification_v1::Event::Idled => match tipo {
-                // v169 — O DEGRAU DA TELA (o OFF_MIN independente do menu
-                // novo): APAGA as saídas pelo wlr-output-power-management
-                // (o MESMO protocolo do despertar da casa — quem apaga por
-                // ele religa por ele no Resumed do próprio degrau). Os
-                // inibidores seguram como TODO degrau (o vídeo do navegador
-                // pelo ScreenSaver novo, o jogo pelo logind — a tela NUNCA
-                // apaga na cara de quem assiste/joga); o retry de 30s
-                // re-julga o mundo a cada meia volta.
-                1 => {
-                    // v170 — O JUÍZO NOMEADO E A TRANSIÇÃO (o holder
-                    // anônimo de era era o réu da espera eterna)
-                    if casa_idle::julga_e_loga("tela") {
-                        arma_idle_ms(30_000, 1);
-                    } else {
-                        eprintln!(
-                            "elite-daemon: o degrau da TELA bateu (OFF_MIN) — as saídas apagam pelo wlr-output-power-management (o Resumed do degrau religa no primeiro input)"
-                        );
-                        apaga_telas();
-                    }
-                    desarma_idle(notif);
-                }
                 0 => {
                     // A VIGÍLIA BATEU (LOCK_MIN): os inibidores de
                     // jogo/mídia seguram (a espera é a lei); sem eles:
@@ -1612,14 +1508,6 @@ impl Dispatch<idle_mod::ext_idle_notification_v1::ExtIdleNotificationV1, u8> for
             // verdade do logind) é quem religa tudo (o wlopm --on + o
             // assento do link + o recover/apply de sempre).
             idle_mod::ext_idle_notification_v1::Event::Resumed => {
-                // v169 — O RELUME DO DEGRAU DA TELA: o input do dono acordou
-                // o mundo — quem apagou pelo protocolo RELIGA pelo protocolo
-                // (wlopm --on '*'; o despertar do main.rs segue como a rede
-                // de sempre do sono real — ESTA aqui é a do degrau OFF_MIN)
-                if *tipo == 1 {
-                    acende_telas();
-                    recupera_off_min();
-                }
                 if *tipo == 0 {
                     estado.trava_armada = false;
                 }
