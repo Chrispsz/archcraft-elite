@@ -19,5 +19,9 @@ elite-core = { path = "../elite-core" }
 # binário (o par xmllint/python3 de subprocesso morre com a erradicação do
 # python — default-features = false: só o núcleo std do juiz, sem gtk)
 craft-tools = { path = "../craft-tools", default-features = false }
+# v175 — O SIGPIPE RESTAURADO (a perícia do dump-174 §15: o pânico do
+# println! no cano fechado virava SIGABRT + coredump com o panic=abort
+# da casa — o signal(SIGPIPE, SIG_DFL) devolve a morte limpa do Unix)
+libc = "0.2"
 
 [dev-dependencies]

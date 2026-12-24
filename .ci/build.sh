@@ -4798,7 +4798,17 @@ pkgver=1.0
 #      ativa, mantém pins globais e fecha overlays em cada ativação.
 #      v174.0 (1.0-174.0): unifica Sessão e Energia no cartão do ⏻,
 #      remove o timer DPMS e delega o áudio ao pwvucontrol.
-pkgrel=174.0
+#      v175.0 (1.0-175.0): a faxina forense do DUMP-COMPLETO-174 — o
+#      goverlay sai da fábrica (a GUI da casa é o elite-mangohud; o
+#      pacote nunca chegou aos rigs — ISO-only), o provisionador do
+#      gamemode.ini veste renice=0 (o mestre de sempre — a voz e o
+#      cinto de chaves que faltavam alinhados), o craft-dump morre
+#      pelo SIGPIPE do Unix em vez do SIGABRT do pânico de stdout
+#      (coredump 23/dez 17:26), o ouvidor pactl subscribe desce com a
+#      sessão (o left-over do cgroup morre — KillMode=process intacto)
+#      e a migração v175_portal_sem_gsr colhe o comentário morto do
+#      gravador do config vivo do portal.
+pkgrel=175.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

@@ -307,6 +307,7 @@ version = "2.0.0"
 dependencies = [
  "craft-tools",
  "elite-core",
+ "libc",
 ]
 
 [[package]]

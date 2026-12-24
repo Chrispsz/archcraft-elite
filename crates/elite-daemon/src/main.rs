@@ -1192,6 +1192,10 @@ pub(crate) fn fim_da_sessao(motivo: &str) {
     // v165 — o ouvidor de clipboard (wl-paste --watch) morre JUNTO (o
     // filho órfão de era era reparentado pro init — o comm é a prova)
     clipboard::encerra();
+    // v175 — o ouvidor de áudio (pactl subscribe) morre JUNTO (a
+    // perícia do dump-174: o filho ficava VIVO no cgroup da unit no
+    // restart — o left-over nomeado pelo systemd; o comm é a prova)
+    audio::encerra();
     eprintln!(
         "elite-daemon: fim da sessão — SIGTERM aos filhos gerenciados ({n} sinalizado(s) por comm; o supervisor colhe os NOSSOS pelo handle no ciclo seguinte)"
     );

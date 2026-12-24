@@ -36,6 +36,18 @@
 use std::io::Write as _;
 
 fn main() {
+    // v175 — O SIGPIPE DE VOLTA AO UNIX (a perícia do dump-174 §15: o
+    // craft-dump de 23/dez 17:26 morreu SIGABRT com core de 63.3K — o
+    // panic=abort da casa (E151) transforma QUALQUER pânico em abort e o
+    // único caminho de pânico da main thread deste bin (zero unwrap, zero
+    // indexação) é o println!/print! FALHANDO na stdout: o Rust ignora o
+    // SIGPIPE de fábrica e o consumidor que fecha o cano (| head, terminal
+    // morto, tee interrompido) devolve EPIPE → pânico → abort + coredump.
+    // O restauro do default faz o processo morrer pelo SINAL do Unix
+    // (SIGPIPE, 50 anos de semântica de CLI) em vez de abortar no chão.
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
     let args: Vec<String> = std::env::args().collect();
     // a lei E90 — a descoberta antes de qualquer colheita (o papel do
     // contrato 35-ajuda: 100% do mapa responde verbo seguro)

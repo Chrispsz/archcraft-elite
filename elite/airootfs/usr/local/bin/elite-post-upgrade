@@ -1748,6 +1748,64 @@ v174_skel_idle() {
     unset _v174i_m _v174i_d _v174i_tmp
 }
 
+# ── v175 — O COMENTÁRIO MORTO DO GRAVADOR SAI DO CONFIG VIVO ──────────────
+#      (a perícia do dump-174 §14: o ~/.config/xdg-desktop-portal-wlr/
+#      config dos rigs vivos ainda promete o botão de gravação
+#      "(gpu-screen-recorder) na MESMA janela" no CABEÇALHO — a gravação
+#      é OPTDEPENDS desde a F35 e a 1.0-174 limpou o skel, o molde F33 e
+#      o mestre do pacote; o config VIVO nunca foi colhido. A migração
+#      renova SÓ a prosa da casa: o cabeçalho de era sai INTEIRO e o
+#      mestre de hoje (/usr/local/share/elite/xdg-desktop-portal-wlr/
+#      config — renovado pela própria transação do pacote) veste no
+#      lugar; as CHAVES do dono (o corpo do [screencast] em diante)
+#      seguem byte a byte intocadas. Grep-gated (só o config que ainda
+#      fala do gravador), caminho_livre, backup único .bak-elite-v175,
+#      escrita atômica e a prova do par [screencast]+chooser no fim.
+#      Os .bak-elite-v1701/v1705 do home seguem CONGELADOS — o carimbo
+#      de era é o histórico do dono, a casa nunca colhe backup.)
+v175_portal_sem_gsr() {
+    _v175p_m="/usr/local/share/elite/xdg-desktop-portal-wlr/config"
+    [ -f "$_v175p_m" ] || return 0
+    _v175p_raiz="${1:-/home}"
+    _v175p_juiz="${2:-}"
+    for _v175p_h in "$_v175p_raiz"/*; do
+        [ -d "$_v175p_h" ] || continue
+        _v175p_pc="$_v175p_h/.config/xdg-desktop-portal-wlr/config"
+        [ -f "$_v175p_pc" ] || continue
+        if [ -z "$_v175p_juiz" ]; then
+            _v175p_uid1="$(stat -c %u "$_v175p_h" 2>/dev/null || echo 0)"
+            case "$_v175p_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v175p_uid1" -ge 1000 ] || continue
+        fi
+        caminho_livre "$_v175p_pc" || continue
+        # o alvo: o config que ainda promete o gravador no comentário
+        grep -q 'gpu-screen-recorder' "$_v175p_pc" 2>/dev/null || continue
+        grep -q '^\[screencast\]' "$_v175p_pc" 2>/dev/null || continue
+        _v175p_tmp="$(mktemp "${_v175p_pc%/*}/.elite-v175p.XXXXXX" 2>/dev/null || true)"
+        [ -n "$_v175p_tmp" ] || continue
+        # o cabeçalho do MESTRE (até o [screencast], exclusive) + o
+        # corpo do DONO (do [screencast] em diante, byte a byte)
+        {
+            sed -n '1,/^\[screencast\]$/p' "$_v175p_m" | sed '$d'
+            sed -n '/^\[screencast\]$/,$p' "$_v175p_pc"
+        } >"$_v175p_tmp" 2>/dev/null
+        if [ -s "$_v175p_tmp" ] \
+           && ! grep -q 'gpu-screen-recorder' "$_v175p_tmp" 2>/dev/null \
+           && [ "$(grep -c '^\[screencast\]$' "$_v175p_tmp" 2>/dev/null)" = 1 ] \
+           && grep -q '^chooser_type=' "$_v175p_tmp" 2>/dev/null \
+           && grep -q '^chooser_cmd=' "$_v175p_tmp" 2>/dev/null; then
+            [ -e "${_v175p_pc}.bak-elite-v175" ] || cp -p "$_v175p_pc" "${_v175p_pc}.bak-elite-v175" 2>/dev/null || true
+            chown --reference="$_v175p_pc" "$_v175p_tmp" 2>/dev/null || true
+            chmod --reference="$_v175p_pc" "$_v175p_tmp" 2>/dev/null || true
+            cat "$_v175p_tmp" >"$_v175p_pc" 2>/dev/null \
+                && tlog "v175 portal: o comentário morto do gravador saiu do config do uid $(stat -c %u "$_v175p_h" 2>/dev/null || echo juiz) (a gravação é optdepends — o config não a promete; o cabeçalho vestiu o mestre de hoje e as chaves do dono seguem de pé; backup .bak-elite-v175)" \
+                || tlog "v175 portal: o papel do uid $(stat -c %u "$_v175p_h" 2>/dev/null || echo juiz) RECUSOU a escrita (o comentário de era segue de pé)"
+        fi
+        rm -f "$_v175p_tmp" 2>/dev/null || true
+    done
+    unset _v175p_m _v175p_raiz _v175p_juiz _v175p_h _v175p_pc _v175p_uid1 _v175p_tmp
+}
+
 v169_journald_persistente() {
     _v169_f="/etc/systemd/journald.conf.d/volatile-storage.conf"
     if [ -e "$_v169_f" ]; then
@@ -3530,14 +3588,14 @@ f29_dose() {
                         && grep -q "^gamemode:[^:]*:[0-9]*:.*\b${_f29_user}\b" "$_f29_r/etc/group" 2>/dev/null && _f29_grp_vestiu=1
                 fi
                 [ "$_f29_grp_vestiu" = 1 ] \
-                    && tlog "F29-c: $_f29_user entrou no grupo gamemode (o renice=10 do gamemoded veste no próximo login)" \
+                    && tlog "F29-c: $_f29_user entrou no grupo gamemode (o grupo canônico da wiki — o mestre da casa segue renice=0: o BORE + ananicy-cpp mandam no scheduling; v175 alinhou a voz ao mestre)" \
                     || true
             else
                 if id -nG "$_f29_user" 2>/dev/null | tr ' ' '\n' | grep -qx gamemode; then
                     continue # já veste — o eco é silêncio
                 fi
                 if usermod -aG gamemode "$_f29_user" 2>/dev/null; then
-                    tlog "F29-c: $_f29_user entrou no grupo gamemode (o renice=10 do gamemoded veste no próximo login)"
+                    tlog "F29-c: $_f29_user entrou no grupo gamemode (o grupo canônico da wiki — o mestre da casa segue renice=0: o BORE + ananicy-cpp mandam no scheduling; v175 alinhou a voz ao mestre)"
                 fi
             fi
         done
@@ -3559,10 +3617,10 @@ f29_dose() {
             'renice=0' \
             'ioprio=0' \
             'inhibit_screensaver=1' > "$_f29_gi" 2>/dev/null \
-            && tlog "F29-c: /etc/gamemode.ini provisionado (renice=10 · ioprio=0 · inhibit_screensaver=1 — o prioridade dos jogos de pacote)"
+            && tlog "F29-c: /etc/gamemode.ini provisionado (renice=0 · ioprio=0 · inhibit_screensaver=1 — a prioridade de pacote; o renice=0 é o mestre da casa: BORE + ananicy-cpp mandam no scheduling)"
     else
         _f29_gi_n=0
-        for _f29_par in renice=10 ioprio=0 inhibit_screensaver=1; do
+        for _f29_par in renice=0 ioprio=0 inhibit_screensaver=1; do
             _f29_k="${_f29_par%%=*}"
             if awk -v k="$_f29_k" 'BEGIN{sec=""} /^\[/{sec=$0} sec=="[general]" && index($0, k "=")==1{ok=1} END{exit ok?0:1}' "$_f29_gi" 2>/dev/null; then
                 continue # a chave vive — a mão do dono (ou a dose de era) é dona
@@ -8134,6 +8192,10 @@ v1701_portal_cmd_absoluto /home
 # rigs vivos — o journal do dump 170.4 nomeou: wofi/rofi/mew ignoravam
 # o chooser_cmd da casa)
 v1705_portal_dmenu /home
+# v175 — O COMENTÁRIO MORTO DO GRAVADOR SAI DO CONFIG VIVO (a gravação é
+# optdepends — o config não a promete; o cabeçalho veste o mestre de
+# hoje, as chaves do dono seguem byte a byte; grep-gated no gsr)
+v175_portal_sem_gsr /home
 # v170.5 — O SKEL DO LOCK VESTE O MESTRE (o fóssil v1.7 da ISO morre)
 v1705_skel_lock
 # v174 — O ALT+TAB DESCE OS OVERLAYS NOS RIGS VIVOS (a gaveta segura o

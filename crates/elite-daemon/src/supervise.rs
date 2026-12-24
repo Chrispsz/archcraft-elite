@@ -1907,6 +1907,12 @@ fn supervisa(
             // até o compositor morrer sozinho; o encerra() julga o comm
             // do /proc antes do sinal, o PID reciclado é inocente)
             crate::clipboard::encerra();
+            // v175 — O OUVIDOR DE ÁUDIO MORRE JUNTO (a perícia do
+            // dump-174: o `pactl subscribe` ficava VIVO no cgroup da
+            // unit no restart — o 'Found left-over process (pactl)' do
+            // journal; a MESMA gramática do wl-paste: comm provado
+            // antes do sinal)
+            crate::audio::encerra();
             if porta == "session" {
                 // 1.0-102 — o lock da SESSÃO sai do CHÃO na saída limpa
                 // (o path REAL que esta porta travou — privado OU o

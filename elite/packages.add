@@ -73,10 +73,12 @@ mangohud
 # do build e do sistema — E3).
 vulkan-icd-loader
 lib32-vulkan-icd-loader
-# E106/5b — A GUI DO MANGOHUD (o journal do dono não pediu, a diretriz
-# sim: o overlay gráfico que desenha as curvas do overlay no clique —
-# sem ele o mangohud só fala por arquivo de texto na mão).
-goverlay
+# v175 — O GOVERLAY SAI DA FÁBRICA (a perícia do dump-174 §1: o pacote
+# NUNCA chegou ao rig — ele morava SÓ nesta lista da ISO e a ISO do dono
+# (2026.11.03) é ANTERIOR à adição de era; o elite-system não o carrega
+# em depends nem optdepends, então rig instalado NUNCA o recebe. A GUI
+# da casa é o elite-mangohud (os três presets no pacote); o Qt do
+# goverlay não paga mais o assento na fábrica).
 vulkan-radeon
 vulkan-intel
 # v160 (Commit 3) — O STACK 32-BIT DO GAMING EMBARCA (o flip da era

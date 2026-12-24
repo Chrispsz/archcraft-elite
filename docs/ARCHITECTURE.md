@@ -170,8 +170,9 @@ O greeter é o tema `/usr/share/sddm/themes/elite` (QML puro, fundo
   ISO e o veto (o que nunca mais volta: waybar, swayidle, linux stock,
   okular…; o swaync VOLTOU na 1.0-107 com dono único);
 - **`elite-dose`** — a adoção de flatpaks e pacotes de rig
-  (Bazaar/Warehouse/Gear Lever, mangohud/goverlay, rtkit, garantias
-  `--needed` idempotentes);
+  (Bazaar/Warehouse/Gear Lever, mangohud, rtkit, garantias
+  `--needed` idempotentes — o goverlay saiu na v175: era ISO-only e
+  nunca chegou aos rigs; a GUI da casa é o `elite-mangohud`);
 - o build nasce do **`.ci/build.sh`** (fonte única dos PKGBUILDs, guard
   E41 do pkgrel) e a dose de migração é o **`elite-post-upgrade`**
   (idempotente por desenho — roda no `pacman -Syu` de todo rig).

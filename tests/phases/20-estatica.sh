@@ -173,12 +173,17 @@ file_has "dump v171: processos usam /usr/bin/ps e não o alias procs" "crates/cr
 file_has "dump v171: ausência de privilégio nomeia o requisito sudo" "crates/craft-dump-rs/src/main.rs" 'polkit: (requer sudo)'
 file_has "dump v171: pacman -Qkk polkit é executado apenas como root" "crates/craft-dump-rs/src/main.rs" 'args(["-Qkk", "polkit"])'
 file_hasnt "dump v171: caudas de log não são repetidas na seção curta" "crates/craft-dump-rs/src/main.rs" 'as caudas da sessão (~/.cache/elite'
+# v175 — O SIGABRT DO CRAFT-DUMP (a perícia do dump-174 §15: o core de
+# 63.3K de 23/dez 17:26 — o panic=abort da casa virava o pânico do
+# println! no cano fechado em abort + coredump; o SIGPIPE de volta é a
+# morte limpa do Unix)
+file_has "dump v175: o SIGPIPE volta ao default do Unix (o pânico de stdout no cano fechado morre com o sinal, não com abort+core)" "crates/craft-dump-rs/src/main.rs" 'libc::signal(libc::SIGPIPE, libc::SIG_DFL)'
 file_has "gamemode v170.5: a perícia do dump documentada no mestre (a cura polkit nomeada)" "elite/airootfs/etc/gamemode.ini" 'A cura em duas'
 file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico scope Device não veste o cabo)" "crates/elite-daemon/src/game.rs" 'v170.5 — A CERCA DO GAMEPAD'
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v174.0: pkgrel 174.0 acompanha as correções do PR 4 (lei E41)" ".ci/build.sh" 'pkgrel=174.0'
+file_has "build v175.0: pkgrel 175.0 acompanha a faxina forense do dump-174 (174.0→175.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -519,6 +524,13 @@ file_hasnt "daemon v165: a escada XAUTHORITY de era NÃO volta (o cookie só exi
 file_has "daemon v165: o filho wl-paste encerra com a sessão (o comm do /proc é a prova antes do sinal)" "crates/elite-daemon/src/clipboard.rs" 'pub fn encerra()'
 file_has "daemon v165: o supervisor limpo chama o encerra do ouvidor" "crates/elite-daemon/src/supervise.rs" 'crate::clipboard::encerra();'
 file_has "daemon v165: o fim da sessão chama o encerra do ouvidor (o cinto imediato por comm)" "crates/elite-daemon/src/main.rs" 'clipboard::encerra();'
+# v175 — O LEFT-OVER DO pactl SUBSCRIBE (a perícia do dump-174 §16: o
+# 'Found left-over process (pactl) in control group' no restart da unit
+# — o ouvidor de áudio ficava vivo no cgroup com o KillMode=process)
+file_has "daemon v175: o filho pactl subscribe encerra com a sessão (o comm do /proc é a prova antes do sinal — a gramática v165)" "crates/elite-daemon/src/audio.rs" 'pub fn encerra()'
+file_has "daemon v175: o PID do subscribe nasce no papel ANTES da leitura bloquear (o encerra alcança o filho mesmo sem evento do PipeWire)" "crates/elite-daemon/src/audio.rs" 'SUBSCRIBE_PID.store(filho.id() as i32'
+file_has "daemon v175: o supervisor limpo chama o encerra do ouvidor de áudio" "crates/elite-daemon/src/supervise.rs" 'crate::audio::encerra();'
+file_has "daemon v175: o fim da sessão chama o encerra do ouvidor de áudio (o left-over do cgroup morre)" "crates/elite-daemon/src/main.rs" 'audio::encerra();'
 # ══ v163 — A MESA REAL NOS RIGS DE ERA (a evidência da bancada 1.0-162: ══
 #    o Super+2/Super+3 e o clique na dock voltavam o foco para a mesa 1
 #    — o rc.xml de rig antigo carregava o Execute SEM o GoToDesktop
@@ -1099,7 +1111,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=174.0 para as correções da Auditoria B" "$BS" 'pkgrel=174.0'
+file_has "build.sh: pkgrel=175.0 para a faxina forense do dump-174 (a Auditoria B de era seguiu no 174)" "$BS" 'pkgrel=175.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -1897,6 +1909,8 @@ file_has "popover v174: a grade de ações é SIMÉTRICA (linhas homogêneas cen
 file_hasnt "idle v174: o fragmento órfão do comentário DPMS de era NÃO volta ao skel" "elite/airootfs/etc/skel/.config/elite/idle.conf" 're-trava antes de dormir'
 file_has "build v174: o mestre do idle.conf viaja no pacote (o skel é veículo da ISO — o rig vivo renova pelo mestre)" ".ci/build.sh" 'files/usr/local/share/elite/idle.conf'
 file_has "migração v174: o /etc/skel do idle.conf veste o mestre (cmp-gated · backup · atômica — o molde v1705_skel_lock)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v174_skel_idle'
+file_has "migração v175: o comentário morto do gravador sai do config VIVO do portal (o cabeçalho veste o mestre de hoje, as chaves do dono seguem byte a byte — grep-gated no gsr)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v175_portal_sem_gsr'
+file_has "migração v175: a prova do par [screencast]+chooser fecha o corpo do dono (o gsr colhido nunca come as chaves)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "'^chooser_cmd='"
 file_hasnt "portal v174: o comentário legado do gpu-screen-recorder NÃO volta ao config (a gravação é optdepends — a distro não o traz)" "elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config" 'gpu-screen-recorder'
 file_has "popover v170.4→v174: a folha ANCORADA à top bar (Top+Right sob o ⏻ — a zona exclusiva da barra empurra o card para baixo)" "crates/craft-portal-chooser/src/ui.rs" 'pub fn corre_popover'
 file_has "popover v170.4: o pano do clique-fora veste a folha (o gesto é imediato — a escola v169)" "crates/craft-portal-chooser/src/ui.rs" '"popoverfundo"'
@@ -2049,7 +2063,7 @@ file_has "coolercontrol: a cura SÓ desce sem o pacote liquidctl (o AIO do dono 
 file_has "coolercontrol: a transação segue a mesma mão única (guard do pacman)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'pacman -Qq liquidctl'
 file_has "rtkit: o daemon do RealtimeKit habilitado na dose (o portal sem choro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'rtkit-daemon.service'
 file_line_exact "packages.add: rtkit no boot (a prioridade realtime do áudio)" "$PKG" 'rtkit'
-file_line_exact "packages.add: goverlay (a GUI do MangoHud da diretriz)" "$PKG" 'goverlay'
+file_line_absent "packages v175: o goverlay SAIU da fábrica (a perícia do dump-174 §1: o pacote é ISO-only e NUNCA chegou ao rig — a GUI da casa é o elite-mangohud)" "$PKG" '^goverlay$'
 file_line_exact "sensores: o candidato Nuvoton no rol da fábrica" "$AIROOTFS/etc/modules-load.d/elite-sensors.conf" 'nct6775'
 file_line_exact "sensores: o candidato ITE no rol da fábrica" "$AIROOTFS/etc/modules-load.d/elite-sensors.conf" 'it87'
 # E190 T1 — O VENDOR DECIDE O TERMÔMETRO: o termômetro da casa CERTA é
@@ -3649,7 +3663,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v174.0: o pkgrel da dose acompanha a frente (173.0→174.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=174.0'
+file_has "build v175.0: o pkgrel da dose acompanha a frente (174.0→175.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3748,7 +3762,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v174.0: o pkgrel da dose acompanha a frente (173.0→174.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=174.0'
+file_has "build v175.0: o pkgrel da dose acompanha a frente (174.0→175.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4613,7 +4627,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v174.0: o pkgrel 174.0 da dose (173.0→174.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=174.0'
+file_has "build v175.0: o pkgrel 175.0 da dose (174.0→175.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=175.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5283,7 +5297,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v174.0: o carimbo do elite-system é 174.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=174.0'
+file_line_exact "build v175.0: o carimbo do elite-system é 175.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=175.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5461,6 +5475,8 @@ file_has "mangohud v170.1: o mestre discreto nasce no skel" "$AIROOTFS/etc/skel/
 file_has "mangohud v170.1: o corpo discreto é fps + frametime (zero telemetria)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'frame_timing'
 file_has "mangohud v170.1: o toggle é a porta do dono (Shift_R+F12)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'toggle_hud=Shift_R+F12'
 file_has "mangohud v170.1: o papel NÃO crava env de sessão (o opt-in é o launch do jogo)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'MANGOHUD=1 %command%'
+file_hasnt "mangohud v175: o goverlay NÃO é mais prometido no mestre do MangoHud (a GUI da casa é o elite-mangohud — o pacote é ISO-only e nunca chegou ao rig)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'goverlay'
+file_has "mangohud v175: o elite-mangohud é a voz dos presets no mestre (a GUI da casa)" "$AIROOTFS/etc/skel/.config/MangoHud/MangoHud.conf" 'elite-mangohud'
 file_has "mangohud v170.1: o par 32-bit segue na dose (lib32-mangohud — a dose v168 de sempre)" "$AIROOTFS/usr/local/bin/elite-dose" 'lib32-gamemode lib32-mangohud'
 file_has "mangohud v170.1: o zero-touch alcança o MangoHud (o mestre entregue nunca nasce root)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '$_hdir/.config/MangoHud'
 
@@ -5483,7 +5499,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v174.0: o pkgrel da dose da bancada (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=174.0'
+file_has "build v175.0: o pkgrel da faxina do dump-174 (a bancada de era seguiu no 174 — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5541,7 +5557,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v174.0: o pkgrel da dose de Sessão e Energia (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=174.0'
+file_has "build v175.0: o pkgrel da faxina do dump-174 veste a Sessão/Energia de era (o 174.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=175.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO

@@ -36,7 +36,7 @@ Pós-congelamento: só chaves PGP e ISOs periódicas (§1 da FORMA FINAL).
 Núcleo=elite-system · Kernel=cachyos-bore+scx_lavd · Rede=connman+connman-gtk ·
 Áudio/BT=pipewire+pwvucontrol/bluez+blueman · OSD/Notif=swayosd/swaync ·
 Snapshots=snapper+btrfs-assistant+snap-pac+grub-btrfs · Launcher/Term=nwg-drawer+fuzzel/foot ·
-Apps=papers/gnome-text-editor/mpv/imv · Hardware/Jogos=coolercontrol/lact/gamemode+mangohud+gamescope+goverlay ·
+Apps=papers/gnome-text-editor/mpv/imv · Hardware/Jogos=coolercontrol/lact/gamemode+mangohud+gamescope ·
 Navegador=firefox (Brave aposentado) · Pacotes/Partições=octopi+yay/gparted ·
 Polkit/Chaveiro=lxqt-policykit/craft-fix-keys · Energia=logind+wake-guard+power-profiles-daemon ·
 Firewall=ufw+gufw (reversão E14) · Impressão=cups+cups-filters+system-config-printer+simple-scan+sane-airscan (socket activation).

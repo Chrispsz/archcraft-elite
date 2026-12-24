@@ -1362,6 +1362,37 @@ pub fn resume() {
 /// O OUVIDOR: `pactl subscribe` (a fila de eventos do PipeWire — a
 /// enxurrada do plug assenta 400ms antes da rodada; subscribe morto =
 /// respawn com teto de 5s). Morre com o STOP do daemon.
+///
+/// v175 — O PID NASCE NO PAPEL (a perícia do dump-174 §16: o restart
+/// do daemon deixava o filho `pactl subscribe` VIVO no cgroup da unit —
+/// o STOP só era conferido DENTRO da leitura bloqueada do fio e ela
+/// nunca acordava sem evento do PipeWire; o systemd nomeava o
+/// 'Found left-over process (pactl) in control group' e o colhia no
+/// SIGKILL. O `encerra()` da saída limpa o mata pelo comm do /proc — a
+/// MESMA gramática v165 do wl-paste: o PID reciclado é inocente).
+static SUBSCRIBE_PID: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+/// v175 — O ENCERRAMENTO LIMPO DO OUVIDOR DE ÁUDIO (o caminho limpo do
+/// supervisor e o fim_da_sessão chamam AQUI: o SIGTERM só veste quando
+/// o comm do /proc é pactl de verdade — a prova antes do sinal, a
+/// escola da casa de sempre). A morte do filho desbloqueia a leitura
+/// da thread (EOF no fio) e o STOP do laço colhe o resto.
+pub fn encerra() {
+    let pid = SUBSCRIBE_PID.load(std::sync::atomic::Ordering::Relaxed);
+    if pid <= 0 {
+        return;
+    }
+    let comm = std::fs::read_to_string(format!("/proc/{pid}/comm"))
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    if comm == "pactl" {
+        unsafe { libc::kill(pid, libc::SIGTERM) };
+        log_audio("subscribe: o ouvidor pactl encerrou com a sessão (o left-over de era no cgroup morre aqui — v175)");
+    }
+    SUBSCRIBE_PID.store(0, std::sync::atomic::Ordering::Relaxed);
+}
+
 pub fn thread_subscribe() {
     loop {
         if crate::STOP.load(std::sync::atomic::Ordering::SeqCst) {
@@ -1377,6 +1408,9 @@ pub fn thread_subscribe() {
             std::thread::sleep(Duration::from_secs(5));
             continue;
         };
+        // v175 — o PID no papel ANTES da leitura bloquear (o encerra()
+        // da saída limpa o alcança mesmo sem evento do PipeWire)
+        SUBSCRIBE_PID.store(filho.id() as i32, std::sync::atomic::Ordering::Relaxed);
         let Some(out) = filho.stdout.take() else {
             std::thread::sleep(Duration::from_secs(5));
             continue;
@@ -1404,7 +1438,9 @@ pub fn thread_subscribe() {
         // o subscribe morreu (pipewire reiniciou) — BB-F15-08: o filho é
         // COLHIDO ANTES do renascer (o handle de era era largado sem wait
         // e cada restart do pipewire deixava um pactl <defunct> pendurado
-        // no daemon até o fim da sessão)
+        // no daemon até o fim da sessão); v175: a vaga do PID no papel
+        // também sai (o encerra() nunca mira um PID já morto)
+        SUBSCRIBE_PID.store(0, std::sync::atomic::Ordering::Relaxed);
         let _ = filho.wait();
         // respira e recomeça
         std::thread::sleep(Duration::from_secs(2));
