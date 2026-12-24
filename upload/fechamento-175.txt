@@ -1,0 +1,1731 @@
+
+
+===== 0. IDENTIDADE / PACOTES / BINARIOS =====
+2026-12-24T16:36:40-03:00
+Linux archpc 7.4.0-2-cachyos-eac #1 SMP PREEMPT_DYNAMIC Wed, 23 Dec 2026 10:50:47 +0000 x86_64 GNU/Linux
+host=archpc
+elite-system 1.0-175.0
+polkit 128-2.1
+pipewire 1:1.6.12-1
+wireplumber 0.5.21-1.1
+gamemode 1.8.2-3.1
+swaync 0.12.7-1.1
+firefox 162.0.2-1.1
+coolercontrol
+coolercontrold
+scx-scheds
+swayosd
+wlroots0.20
+lswt: AUSENTE
+hostname: AUSENTE
+pactl: /usr/bin/pactl
+wpctl: /usr/bin/wpctl
+gamemoded: /usr/bin/gamemoded
+flatpak: /usr/bin/flatpak
+total 12700
+drwxr-xr-x 1 root root    2002 24 dez 15:59 .
+drwxr-xr-x 1 root root      72  3 nov 20:31 ..
+-rwxr-xr-x 1 root root    3372 24 dez 15:46 calamares-elite-log
+-rwxr-xr-x 1 root root     615  3 nov 20:24 choose-mirror
+-rwxr-xr-x 1 root root   12345 24 dez 15:46 craft-appimage
+-rwxr-xr-x 1 root root    9904 24 dez 15:46 craft-apps
+-rwxr-xr-x 1 root root 2316576 24 dez 15:46 craft-audit
+-rwxr-xr-x 1 root root  871880 24 dez 15:46 craft-bar-rs
+-rwxr-xr-x 1 root root    1772 24 dez 15:46 craft-bat
+-rwxr-xr-x 1 root root  346160 24 dez 15:46 craft-clean
+-rwxr-xr-x 1 root root    5300 24 dez 15:46 craft-compress
+-rwxr-xr-x 1 root root   72747 24 dez 15:46 craft-display
+-rwxr-xr-x 1 root root   25236 24 dez 15:46 craft-display-switch
+-rwxr-xr-x 1 root root    2629 24 dez 15:46 craft-dock
+-rwxr-xr-x 1 root root 1061736 24 dez 15:46 craft-dock-rs
+lrwxrwxrwx 1 root root      12 24 dez 15:46 craft-doctor -> elite-daemon
+-rwxr-xr-x 1 root root 1096280 24 dez 15:46 craft-dump
+-rwxr-xr-x 1 root root    8319 24 dez 15:46 craft-extract
+-rwxr-xr-x 1 root root   12283 24 dez 15:46 craft-fix-keys
+-rwxr-xr-x 1 root root   13944 24 dez 15:46 craft-flatpak
+-rwxr-xr-x 1 root root   12085 24 dez 15:46 craft-game
+-rwxr-xr-x 1 root root    3990 24 dez 15:46 craft-hello
+-rwxr-xr-x 1 root root  304824 24 dez 15:46 craft-help
+-rwxr-xr-x 1 root root   15358 24 dez 15:46 craft-idle
+-rwxr-xr-x 1 root root    2977 24 dez 15:46 craft-keyring-wait
+-rwxr-xr-x 1 root root   18053 24 dez 15:46 craft-lock
+-rwxr-xr-x 1 root root    9130 24 dez 15:46 craft-logout
+-rwxr-xr-x 1 root root  374072 24 dez 15:46 craft-osd
+-rwxr-xr-x 1 root root    9524 24 dez 15:46 craft-pick
+-rwxr-xr-x 1 root root    6638 24 dez 15:46 craft-pin
+-rwxr-xr-x 1 root root  860736 24 dez 15:46 craft-portal-chooser
+-rwxr-xr-x 1 root root    5900 24 dez 15:46 craft-rescue-screen
+-rwxr-xr-x 1 root root   40571 24 dez 15:46 craft-rice
+-rwxr-xr-x 1 root root    7577 24 dez 15:46 craft-rollback
+-rwxr-xr-x 1 root root   16771 24 dez 15:46 craft-root-gui
+-rwxr-xr-x 1 root root    4508 24 dez 15:46 craft-shot
+-rwxr-xr-x 1 root root    6897 24 dez 15:46 craft-suspend
+-rwxr-xr-x 1 root root  367232 24 dez 15:46 craft-update
+-rwxr-xr-x 1 root root   24824 24 dez 15:46 craft-vigil
+-rwxr-xr-x 1 root root   13977 24 dez 15:46 craft-wake-guard
+-rwxr-xr-x 1 root root    2748 24 dez 15:46 elite-abre-rede
+-rwxr-xr-x 1 root root    5416 24 dez 15:46 elite-acpi-wakeup
+-rwxr-xr-x 1 root root    5536 24 dez 15:46 elite-brightness
+-rwxr-xr-x 1 root root    2719 24 dez 15:46 elite-chassi
+-rwxr-xr-x 1 root root   43865 24 dez 15:46 elite-clean
+-rwxr-xr-x 1 root root 3604600 24 dez 15:46 elite-daemon
+-rwxr-xr-x 1 root root  109328 24 dez 15:46 elite-dose
+-rwxr-xr-x 1 root root    6154 24 dez 15:46 elite-drivers
+-rwxr-xr-x 1 root root   16661 24 dez 15:46 elite-eac
+-rwxr-xr-x 1 root root    4253 24 dez 15:46 elite-ferramentas
+-rwxr-xr-x 1 root root    2269 24 dez 15:46 elite-flathub
+-rwxr-xr-x 1 root root    7251 24 dez 15:46 elite-flatpak-tuner
+-rwxr-xr-x 1 root root    1956 24 dez 15:46 elite-gparted
+-rwxr-xr-x 1 root root   19789 24 dez 15:46 elite-grub-theme
+-rwxr-xr-x 1 root root   41791 24 dez 15:46 elite-heal-sessao
+-rwxr-xr-x 1 root root   61096 24 dez 15:46 elite-install-stage
+-rwxr-xr-x 1 root root    9513 24 dez 15:46 elite-limpeza-live
+-rwxr-xr-x 1 root root    6902 24 dez 15:46 elite-mangohud
+-rwxr-xr-x 1 root root   10707 24 dez 15:46 elite-optimize
+-rwxr-xr-x 1 root root    8158 24 dez 15:46 elite-optiscaler
+-rwxr-xr-x 1 root root    4221 24 dez 15:46 elite-perfil-energia
+-rwxr-xr-x 1 root root  122530 24 dez 15:46 elite-post-transaction
+-rwxr-xr-x 1 root root  500020 24 dez 15:46 elite-post-upgrade
+-rwxr-xr-x 1 root root   35866 24 dez 15:46 elite-power
+-rwxr-xr-x 1 root root    6197 24 dez 15:46 elite-root-gui
+-rwxr-xr-x 1 root root   17841 24 dez 15:46 elite-secureboot
+-rwxr-xr-x 1 root root    6898 24 dez 15:46 elite-select
+-rwxr-xr-x 1 root root   12688 24 dez 15:46 elite-session-probe
+-rwxr-xr-x 1 root root   13250 24 dez 15:46 elite-simula-e-dump
+-rwxr-xr-x 1 root root     708 24 dez 15:46 elite-status
+-rwxr-xr-x 1 root root    3554 24 dez 15:46 elite-sweep
+-rwxr-xr-x 1 root root    5303 24 dez 15:46 elite-touchpad
+-rwxr-xr-x 1 root root  131355 24 dez 15:46 elite-tune
+-rwxr-xr-x 1 root root    3422 24 dez 15:46 elite-update
+-rwxr-xr-x 1 root root    3656 24 dez 15:46 exo-open
+-rwxr-xr-x 1 root root   39848  3 nov 20:21 wlrctl
+-rwxr-xr-x 1 root root     159  3 nov 20:24 xflock4
+
+
+===== 1. CONFIGS ~/.config/elite + GAMEMODE + WIREPLUMBER =====
+
+--- /home/chris/.config/elite/displays.conf ---
+# Archcraft ELITE · displays.conf — o arrangement salvo (craft-display E89)
+# Regrado por craft-display em 2026-12-24 14:02:45
+DP-2|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled
+
+--- /home/chris/.config/elite/idle.conf ---
+# Archcraft ELITE · tempos de energia (escrito pelo craft-idle)
+# O daemon arma bloqueio e suspensão com estes valores.
+# MANTER=1 desativa os dois tempos e guarda os valores anteriores.
+LOCK_MIN=10
+SUSPEND_MIN=20
+MANTER=0
+PREV_LOCK_MIN=0
+PREV_SUSPEND_MIN=0
+
+--- /home/chris/.config/elite/net-mode ---
+ethernet
+
+--- /home/chris/.config/elite/dock-pins ---
+qalculate-gtk.desktop
+firefox.desktop
+foot.desktop
+# pins da dock — 1 ID de .desktop por linha (craft-pin add/rm gere)
+# v2.7.0: a linha pode ter uma 2ª coluna — o app_id EXPLÍCITO que a dock
+# usa para FOCAR a janela (wlrctl window focus app_id:…). Só vale a pena
+# quando o app se apresenta com um id que nem o StartupWMClass nem o
+# binário adivinham (ex.: apps GTK: o Thunar se apresenta org.xfce.Thunar).
+# v2.1.1 (run #93): o brave-origin instala 'firefox.desktop' (contrato
+# do build.sh) — pin com ID que não resolve NUNCA mais vai a file: o
+# DesktopAppInfo.new devolve NULL e o PyGObject lança TypeError.
+
+--- /etc/gamemode.ini ---
+; Archcraft ELITE - gamemode.ini (E103 -> v170.5 - O MINIMO SEM BRIGA DE DONO)
+; ------------------------------------------------------------------------
+; DONO UNICO DO SYSFS DE PERFORMANCE: O ELITE-POWER (documentado).
+;   O gamemoded NAO veste governor/EPP/DPM de CPU nem GPU nesta casa:
+;   esses knobs pertencem ao elite-power (o escritor com SNAPSHOT EXATO
+;   em /run/elite/game-state.json - o estado de antes do jogo volta
+;   INTATO na saida, e o eco do SMU nao re-veste valor que ja veste).
+;   O desiredgov/apply_gpu_optimisations/gpu_device de era MORRERAM
+;   aqui e nos rigs vivos (v170.2): dois donos vestindo o mesmo knob
+;   de graus diferentes = estado misto (CPU performance + GPU low) e
+;   restauracao impossivel. O gamemoded segue no que e DELE: reaper
+;   dos clientes, prioridade de processo e o inibidor de screensaver
+;   (que a casa atende pelo elite-daemon, o dono do ScreenSaver bus).
+;
+; v170.5 - A PERICIA DO DUMP 1.0-170.4 (o que a dose sem desiredgov
+;   PROVOU): a chave AUSENTE nao desliga nada - o default de fabrica
+;   do gamemode 1.8.2 segue pedindo performance e o gamemoded correu
+;   8 ciclos de cpugovctl em 5 s (18:58:00-05) brigar com o
+;   elite-power: o governor performance->powersave de cada ciclo
+;   carrega o EPP junto no amd-pstate-epp e o estado do dia ficou
+;   MISTO (governor powersave + EPP performance preso). A cura em duas
+;   vozes: (1) AQUI, a chave que desliga o split-lock de vez;
+;   (2) na 50-elite-gamemode.rules, os helpers governor-helper e
+;   procsys-helper SAEM da lista do wheel - sem a liberacao de polkit
+;   o pkexec recusa e o sysfs fica de UM dono so (o elite-power).
+;
+;   O QUE NAO TEM CHAVE (a nota honesta): o gamemode 1.8.2 nao fala
+;   nenhuma chave de PARK/PIN de cpu e nao ha palavra garantida para
+;   desligar o governor por config (o man nao existe no rig e a fonte
+;   nao e citavel aqui) - a abolicao do governor vive NO POLKIT. A GPU
+;   fica desligada pela AUSENCIA de apply_gpu_optimisations (o default
+;   sem a chave e nao tocar clocks - o dump prova: zero gpuclockctl no
+;   dia inteiro; os fosseis gpu_device/amd_performance_level seguem
+;   proibidos pelo invariante v170.2).
+;
+; Formato: comentarios com ; e linhas ASCII (o parser inih do gamemoded
+; recusa byte nao-ASCII fora de comentario - o cabecalho UTF-8 de era
+; vestia "error on line 1" no gamemoded -t e a config INTEIRA caia no
+; default de fabrica).
+; Referencia: gamemoded(8) / man gamemode.ini
+; ------------------------------------------------------------------------
+
+[general]
+; frequencia do reaper (s) - o daemon confere os pids registrados
+reaper_freq=5
+; renice 0: o BORE + ananicy-cpp da casa ja mandam no scheduling - nice
+; extra lutaria com as regras CachyOS (a licao v2.2 da leveza radical)
+renice=0
+; i/o de jogo na classe do desktop (o zstd/btrfs da casa agradece)
+; v170.5: a linha "Skipping ioprio on client ... expected (4)" do dump
+; e o gamemode RECUSANDO tocar o cliente (ioprio foi 0, ele esperava
+; outro valor) - ruido inofensivo e o comportamento SEGURO (o cliente
+; fica com o ioprio da casa); a casa NAO combina com o interno dele.
+ioprio=0
+; o lock da casa (craft-lock/vigil + elite-daemon) manda no sono; jogos
+; que pedem o GameMode inibem o screensaver pelo bus que o daemon possui
+inhibit_screensaver=1
+; v170.5 - O SPLIT LOCK E NOSSO: o elite-power veste split_lock_mitigate
+; 0 quando o JOGO pede (e devolve no restore); o gamemoded fica FORA
+; do ajuste do kernel.
+disable_splitlock=0
+
+--- ~/.local/state/wireplumber ---
+total 20
+drwx------ 1 chris chris  118 24 dez 16:35 .
+drwxr-xr-x 1 chris chris   94 19 dez 12:04 ..
+-rw-r--r-- 1 chris chris  609 24 dez 16:32 default-nodes
+-rw-r--r-- 1 chris chris   55 24 dez 16:32 default-profile
+-rw-r--r-- 1 chris chris 2589 24 dez 16:33 default-routes
+-rw-r--r-- 1 chris chris 8008 24 dez 16:35 stream-properties
+
+--- /home/chris/.local/state/wireplumber/default-nodes ---
+[default-nodes]
+default.configured.audio.sink=bluez_output.ED_25_F0_0E_B7_A4.1
+default.configured.audio.sink.0=alsa_output.pci-0000_0c_00.4.iec958-stereo
+default.configured.audio.sink.1=alsa_output.pci-0000_0a_00.1.hdmi-stereo
+default.configured.audio.sink.2=
+default.configured.audio.sink.3=elite-play-multi
+default.configured.audio.sink.4=alsa_output.pci-0000_0c_00.4.analog-stereo
+default.configured.audio.sink.5=alsa_output.pci-0000_0a_00.1.hdmi-stereo-extra3
+default.configured.audio.sink.6=alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo
+default.configured.audio.sink.7=auto_null
+
+--- /home/chris/.local/state/wireplumber/default-profile ---
+[default-profile]
+alsa_card.pci-0000_0c_00.4=pro-audio
+
+--- /home/chris/.local/state/wireplumber/default-routes ---
+[default-routes]
+alsa_card.pci-0000_0c_00.4:output:analog-output-lineout={"latencyOffsetNsec":0, "mute":false, "channelVolumes":[0.063997, 0.063997], "channelMap":["FL", "FR"]}
+alsa_card.pci-0000_0c_00.4:profile:output:analog-stereo+input:analog-stereo=["analog-output-lineout"]
+alsa_card.usb-MV-SILICON_fifine_Microphone_20190808-00:input:analog-input-mic={"channelVolumes":[1.000000], "channelMap":["MONO"], "mute":false, "latencyOffsetNsec":0}
+alsa_card.usb-MV-SILICON_fifine_Microphone_20190808-00:profile:output:analog-stereo+input:mono-fallback=["analog-output-speaker", "analog-input-mic"]
+bluez_card.ED_25_F0_0E_B7_A4:output:headset-output={"mute":false, "channelMap":["FL", "FR"], "latencyOffsetNsec":0, "channelVolumes":[0.127976, 0.127976]}
+bluez_card.ED_25_F0_0E_B7_A4:profile:a2dp-sink=["headset-output"]
+bluez_card.ED_25_F0_0E_B7_A4:input:headset-input={"mute":false, "channelVolumes":[1.000000], "channelMap":["MONO"]}
+alsa_card.usb-MV-SILICON_fifine_Microphone_20190808-00:output:analog-output-speaker={"channelVolumes":[0.342883, 0.342883], "channelMap":["FL", "FR"], "mute":false, "latencyOffsetNsec":0}
+alsa_card.pci-0000_0a_00.1:profile:output:hdmi-stereo-extra3=["hdmi-output-3"]
+alsa_card.pci-0000_0a_00.1:profile:off=["hdmi-output-0"]
+alsa_card.pci-0000_0a_00.1:output:hdmi-output-3={"latencyOffsetNsec":0, "iec958Codecs":["PCM"], "mute":false, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+bluez_card.ED_25_F0_0E_B7_A4:output:headset-hf-output={"mute":false, "channelVolumes":[0.064000], "channelMap":["MONO"]}
+bluez_card.ED_25_F0_0E_B7_A4:profile:headset-head-unit=["headset-hf-output", "headset-input"]
+alsa_card.usb-TTGK_Technology_Co._Ltd_NICEHCK_HiFi_Audio-00:output:analog-output={"channelVolumes":[0.339375, 0.339375], "mute":false, "latencyOffsetNsec":0, "channelMap":["FL", "FR"]}
+alsa_card.usb-TTGK_Technology_Co._Ltd_NICEHCK_HiFi_Audio-00:profile:output:analog-stereo=["analog-output"]
+alsa_card.pci-0000_0c_00.4:output:iec958-stereo-output={"mute":false, "channelVolumes":[0.063997, 0.063997], "channelMap":["FL", "FR"], "iec958Codecs":[], "latencyOffsetNsec":0}
+alsa_card.pci-0000_0c_00.4:profile:output:iec958-stereo+input:analog-stereo=["iec958-stereo-output"]
+alsa_card.pci-0000_0a_00.1:output:hdmi-output-0={"iec958Codecs":["PCM", "DTS", "AC3", "EAC3", "TrueHD", "DTS-HD"], "latencyOffsetNsec":0, "channelVolumes":[0.091123, 0.091123], "mute":true, "channelMap":["FL", "FR"]}
+alsa_card.pci-0000_0a_00.1:profile:output:hdmi-stereo=["hdmi-output-0"]
+bluez_card.ED_25_F0_0E_B7_A4:profile:off=["headset-hf-output", "headset-input"]
+
+--- /home/chris/.local/state/wireplumber/stream-properties ---
+[stream-properties]
+Audio/Sink:node.name:auto_null={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false, "channelMap":["FL", "FR"]}
+Output/Audio:application.name:Stardew\sValley.exe={"volume":1.000000, "channelVolumes":[1.000000, 1.000000], "mute":false, "channelMap":["FL", "FR"]}
+Input/Audio:application.name:Stardew\sValley.exe={"channelMap":["MONO"], "channelVolumes":[1.000000], "mute":false, "volume":1.000000}
+Output/Audio:application.name:Stardew\sValley={"volume":1.000000, "channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.id:mpv={"channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000], "mute":false, "volume":1.000000}
+Output/Audio:application.name:Brave={"channelMap":["FL", "FR"], "volume":1.000000, "channelVolumes":[0.613940, 0.613940], "target":"bluez_output.ED_25_F0_0E_B7_A4.1", "mute":false}
+Input/Audio:application.name:Brave\sinput={"channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000], "volume":1.000000}
+Input/Audio:application.id:org.PulseAudio.pavucontrol={"volume":1.000000, "mute":false, "channelMap":["MONO"], "channelVolumes":[1.000000]}
+Output/Audio:application.name:Firefox={"mute":false, "channelMap":["FL", "FR"], "target":"bluez_output.ED_25_F0_0E_B7_A4.1", "volume":1.000000, "channelVolumes":[0.339368, 0.339368]}
+Input/Audio:application.name:Firefox={"volume":1.000000, "channelVolumes":[1.000000], "mute":false, "channelMap":["MONO"]}
+Output/Audio:media.role:Notification={"mute":false, "volume":1.000000, "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.name:hollow_knight.exe={"channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Input/Audio:application.name:hollow_knight.exe={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Audio/Sink:application.id:com.github.wwmm.easyeffects={"volume":1.000000, "mute":false, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+Audio/Source/Virtual:application.id:com.github.wwmm.easyeffects={"mute":false, "volume":1.000000, "channelMap":["FL", "FR"], "channelVolumes":[0.010591, 0.010591]}
+Output/Audio:application.name:HytaleClient={"mute":false, "volume":1.000000, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.name:discord={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false, "channelMap":["FL", "FR"]}
+Output/Audio:application.name:WEBRTC\sVoiceEngine={"volume":1.000000, "mute":false, "channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"]}
+Input/Audio:application.name:WEBRTC\sVoiceEngine={"channelMap":["MONO"], "volume":1.000000, "mute":false, "channelVolumes":[1.000000]}
+Output/Audio:application.name:ALSA\splug-in\s\osober\c={"channelVolumes":[1.000000, 1.000000], "mute":false, "channelMap":["FL", "FR"], "volume":1.000000}
+Input/Audio:application.name:ALSA\splug-in\s\osober\c={"channelVolumes":[1.000000], "mute":false, "channelMap":["MONO"], "volume":1.000000}
+Output/Audio:application.name:How\sto\sFish.exe={"channelVolumes":[1.000000, 1.000000], "mute":false, "channelMap":["FL", "FR"], "volume":1.000000}
+Input/Audio:application.name:How\sto\sFish.exe={"mute":false, "volume":1.000000, "channelMap":["MONO"], "channelVolumes":[0.000000]}
+Input/Video:media.name:webrtc-consume-stream={}
+Output/Audio:application.name:AnyDesk={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Output/Audio:application.name:Lethal\sCompany.exe={"channelVolumes":[0.064000, 0.064000], "mute":false, "volume":1.000000, "target":"alsa_output.usb-TTGK_Technology_Co._Ltd_NICEHCK_HiFi_Audio-00.analog-stereo", "channelMap":["FL", "FR"]}
+Input/Audio:application.name:Lethal\sCompany.exe={"mute":false, "channelMap":["MONO"], "volume":1.000000, "channelVolumes":[1.000000]}
+Output/Audio:application.name:RobloxStudioBeta.exe={"volume":1.000000, "mute":false, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+Input/Audio:application.name:RobloxStudioBeta.exe={"volume":1.000000, "mute":false, "channelVolumes":[1.000000], "channelMap":["MONO"]}
+Output/Audio:application.name:Roblox\sStudio={"volume":1.000000, "mute":false, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.id:io.github.CoderDayton.nightcap={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false, "channelMap":["FL", "FR"]}
+Output/Audio:application.name:Chromium={"mute":false, "channelMap":["FL", "FR"], "volume":1.000000, "channelVolumes":[1.000000, 1.000000]}
+Input/Audio:application.name:Chromium\sinput={"mute":false, "volume":1.000000, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.name:scrcpy={"channelMap":["FL", "FR"], "volume":1.000000, "mute":false, "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.name:Minecraft={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Output/Audio:application.name:Pratfall.exe={"mute":false, "volume":1.000000, "channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"]}
+Input/Audio:application.name:Pratfall.exe={"mute":false, "volume":1.000000, "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.name:Pratfall={"mute":false, "volume":1.000000, "channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"]}
+Input/Audio:application.name:steam={"mute":false, "volume":1.000000, "channelVolumes":[1.000000], "channelMap":["MONO"]}
+Output/Audio:application.name:TombRaider.exe={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Input/Audio:application.name:TombRaider.exe={"mute":false, "channelVolumes":[1.000000, 1.000000], "volume":1.000000}
+Output/Audio:application.name:Tomb\sRaider={"mute":false, "channelVolumes":[1.000000, 1.000000], "volume":1.000000, "channelMap":["FL", "FR"]}
+Input/Audio:application.id:io.github.CoderDayton.nightcap={"channelMap":["MONO"], "channelVolumes":[1.000000], "mute":false, "volume":1.000000}
+Output/Audio:application.name:Content\sWarning.exe={"channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000], "volume":1.000000}
+Input/Audio:application.name:Content\sWarning.exe={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Output/Audio:application.name:Steam={"channelMap":["FL", "FR"], "mute":false, "volume":1.000000, "channelVolumes":[1.000000, 1.000000]}
+Output/Audio:application.name:Gnomium.exe={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Input/Audio:application.name:Gnomium.exe={"channelVolumes":[1.000000, 1.000000], "volume":1.000000, "mute":false}
+Output/Audio:application.name:re4.exe={"volume":1.000000, "mute":false, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+Input/Audio:application.name:re4.exe={"channelMap":["FL", "FR"], "mute":false, "channelVolumes":[1.000000, 1.000000], "volume":1.000000}
+Output/Audio:application.name:Resident\sEvil\s4={"volume":1.000000, "mute":false, "channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000]}
+Audio/Sink:media.name:Combine\sstream={"channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000], "mute":false, "volume":1.000000}
+Output/Audio:media.name:elite-play-multi\soutput={"channelVolumes":[1.000000, 1.000000], "mute":false, "volume":1.000000}
+Audio/Sink:node.name:alsa_output.pci-0000_0c_00.4.pro-output-0={"volume":1.000000, "mute":false, "channelMap":["AUX0", "AUX1"], "channelVolumes":[1.000000, 1.000000]}
+Audio/Sink:node.name:alsa_output.pci-0000_0c_00.4.pro-output-1={"volume":1.000000, "mute":false, "channelMap":["AUX0", "AUX1"], "channelVolumes":[1.000000, 1.000000]}
+Audio/Source:node.name:alsa_input.pci-0000_0c_00.4.pro-input-0={"volume":1.000000, "mute":false, "channelMap":["AUX0", "AUX1"], "channelVolumes":[1.000000, 1.000000]}
+Audio/Source:node.name:alsa_input.pci-0000_0c_00.4.pro-input-2={"volume":1.000000, "mute":false, "channelMap":["AUX0", "AUX1"], "channelVolumes":[1.000000, 1.000000]}
+
+
+===== 2. POLKIT DA CASA (49-elite / 50-elite-power) + VARREDURA =====
+total 44
+drwxr-x--- 1 root polkitd  464 24 dez 15:59 .
+drwxr-xr-x 1 root root      42  3 nov 20:20 ..
+-rw-r--r-- 1 root polkitd 2931  3 nov 20:20 49-elite-desktop.rules
+-rw-r--r-- 1 root polkitd 3239 24 dez 15:46 49-elite.rules
+-rw-r--r-- 1 root polkitd 5397 24 dez 15:46 50-elite-gamemode.rules
+-rw-r--r-- 1 root polkitd 1762  1 dez 18:06 50-elite-network.rules
+-rw-r--r-- 1 root polkitd 2204 24 dez 15:46 50-elite-power.rules
+-rw-r--r-- 1 root polkitd  180  3 nov 20:24 50-org.freedesktop.NetworkManager.rules
+-rw-r--r-- 1 root polkitd 1106  3 nov 20:24 50-udiskie.rules
+-rw-r--r-- 1 root polkitd  327  3 nov 20:24 allow-mount-internal.rules
+-rw-r--r-- 1 root polkitd  186  3 nov 20:24 always-allow-wheel.rules
+-rw-r--r-- 1 root polkitd  370  3 nov 20:24 udisks-no-consolekit.rules
+
+--- /etc/polkit-1/rules.d/49-elite.rules ---
+// ═════════════════════════════════════════════════════════════════════════
+// Archcraft ELITE · 49-elite.rules — O ELEVADOR DA CASA SEM SENHA (1.0-108)
+// ═════════════════════════════════════════════════════════════════════════
+// O RELATO DO RIG 1.0-107.3: NENHUMA regra da casa autorizava o pkexec dos
+// motores — o dono do wheel digitava senha para atualizar/limpar a própria
+// máquina (e o terminal fechado no meio deixava o pkexec órfão travando o
+// diálogo do polkit na tela — a cura da janela órfã veste o binário, esta
+// é a cura da senha: a ação NEM pede).
+//
+// O JUÍZO (a diretriz do dono, palavra por palavra): polkit.Result.YES
+// quando subject.isInGroup("wheel") && subject.active e a ação é o
+// org.freedesktop.policykit.exec do CAMINHO EXATO da casa —
+//   · /usr/local/bin/elite-dose         — o motor da atualização;
+//   · /usr/local/bin/elite-update       — a porta canônica da dose;
+//   · /usr/local/bin/elite-clean        — o motor da limpeza (--as-root);
+//   · /usr/local/bin/elite-acpi-wakeup  — a varredura de gatilhos ACPI;
+//   · /usr/local/bin/craft-rollback     — o resgate do snapper;
+//   · /usr/local/bin/elite-power  (F5 · 1.0-124) — o escritor do sysfs
+//     do modo de jogo/perfil de energia (o daemon chama NO clique —
+//     sem esta regra o toggle pediria senha a cada gesto);
+//   · /usr/local/bin/elite-root-gui (F5 · 1.0-124) — a cara LIMPA do
+//     pkexec gráfico (o env da sessão nasce do papel do uid — o diálogo
+//     mostra o alvo, não a cadeia de env de era).
+//
+// O grupo wheel É o juiz (sudo/pam_wheel já decidem quem é admin neste
+// rig; o polkit apenas RESPEITA a decisão — a casa não inventa grupo
+// novo). O casamento é EXATO por caminho (strcmp do polkit): path
+// diferente = regra não casa = senha normal. NADA de wildcard — fora
+// desta lista o sistema segue pedindo autenticação como sempre.
+//
+// 1.0-108 — A POSIÇÃO 49: esta regra SUBSTITUI a 50-elite-wheel de era
+// (um dono por regra — o 49 avalia primeiro e a YES fecha o julgamento;
+// a 50 de era virou eco morto e saiu da árvore no mesmo commit).
+// ═════════════════════════════════════════════════════════════════════════
+polkit.addRule(function(action, subject) {
+    var casa = [
+        "/usr/local/bin/elite-dose",
+        "/usr/local/bin/elite-update",
+        "/usr/local/bin/elite-clean",
+        "/usr/local/bin/elite-acpi-wakeup",
+        "/usr/local/bin/craft-rollback",
+        "/usr/local/bin/elite-power",
+        "/usr/local/bin/elite-root-gui"
+    ];
+    if (action.id == "org.freedesktop.policykit.exec"
+        && subject.isInGroup("wheel")
+        && subject.active
+        && casa.indexOf(action.lookup("program")) >= 0) {
+        return polkit.Result.YES;
+    }
+});
+
+--- /etc/polkit-1/rules.d/50-elite-power.rules ---
+// ═════════════════════════════════════════════════════════════════════════
+// Archcraft ELITE · 50-elite-power.rules — O SONO SEM SENHA DO WHEEL (E195 T6)
+// ═════════════════════════════════════════════════════════════════════════
+// A EVIDÊNCIA DO DUMP bancada-112-final: 'elite-daemon: o Suspend do
+// logind falhou — a queda honesta veste o systemctl suspend' — o verbo
+// nativo login1.Manager.Suspend(false) do daemon (o caminho ÚNICO de
+// E190 T3) morria na autorização: Suspend(false) NUNCA pergunta (é a
+// lei da chamada não-interativa — sem polkit YES o logind RECUSA na
+// cara) e a regra local+ativa de sempre (49-elite-desktop) não cobria
+// o dono no momento do gesto. ESTA regra fecha o circuito: o grupo
+// wheel ATIVO suspende a própria máquina SEM prompt — o menu ⏻ e o
+// SUSPEND_MIN do idle descem PELO CAMINHO NATIVO (journalctl visível,
+// inibidores respeitados), o systemctl fica o que sempre foi: a QUEDA
+// honesta de rede, nunca o caminho de todas as noites.
+//
+// O JUÍZO (a mesma gramática da 49-elite): subject.isInGroup("wheel")
+// && subject.active — o grupo wheel É o juiz de admin da casa (sudo/
+// pam_wheel já decidem quem é; o polkit apenas RESPEITA), a sessão
+// ATIVA é quem pede (uma sessão parada no switch não derruba a
+// máquina do outro). NADA de wildcard — só as DUAS ações do sono.
+// ═════════════════════════════════════════════════════════════════════════
+polkit.addRule(function(action, subject) {
+    var sono = [
+        "org.freedesktop.login1.suspend",
+        "org.freedesktop.login1.suspend-multiple-sessions"
+    ];
+    if (sono.indexOf(action.id) >= 0
+        && subject.isInGroup("wheel")
+        && subject.active) {
+        return polkit.Result.YES;
+    }
+});
+
+--- varredura schedutil / helpers em configs ---
+/usr/local/share/elite/polkit/50-elite-gamemode.rules:31:// v170.5 removeu `governor-helper` e `procsys-helper` da lista do wheel
+/usr/local/share/elite/polkit/50-elite-gamemode.rules:48://   · procsys-helper (procsysctl) → NO
+/usr/local/share/elite/polkit/50-elite-gamemode.rules:49://   · governor-helper / profile-helper (os nomes de era) → NO
+/usr/local/share/elite/polkit/50-elite-gamemode.rules:56:// mapeamento cpu-helper=cpugovctl / procsys-helper=procsysctl vem do
+/usr/local/share/elite/polkit/50-elite-gamemode.rules:69:        "com.feralinteractive.GameMode.procsys-helper",
+/usr/local/share/elite/polkit/50-elite-gamemode.rules:70:        "com.feralinteractive.GameMode.governor-helper",
+/usr/local/share/elite/polkit/50-elite-gamemode.rules:71:        "com.feralinteractive.GameMode.profile-helper"
+/etc/polkit-1/rules.d/50-elite-gamemode.rules:31:// v170.5 removeu `governor-helper` e `procsys-helper` da lista do wheel
+/etc/polkit-1/rules.d/50-elite-gamemode.rules:48://   · procsys-helper (procsysctl) → NO
+/etc/polkit-1/rules.d/50-elite-gamemode.rules:49://   · governor-helper / profile-helper (os nomes de era) → NO
+/etc/polkit-1/rules.d/50-elite-gamemode.rules:56:// mapeamento cpu-helper=cpugovctl / procsys-helper=procsysctl vem do
+/etc/polkit-1/rules.d/50-elite-gamemode.rules:69:        "com.feralinteractive.GameMode.procsys-helper",
+/etc/polkit-1/rules.d/50-elite-gamemode.rules:70:        "com.feralinteractive.GameMode.governor-helper",
+/etc/polkit-1/rules.d/50-elite-gamemode.rules:71:        "com.feralinteractive.GameMode.profile-helper"
+
+
+===== 3. HOOKS ALPM / SYSCTL / FLATPAK =====
+
+--- /usr/share/libalpm/hooks/elite-eac-launcher.hook ---
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = steam
+Target = heroic-games-launcher
+Target = lutris
+
+[Action]
+Description = Elite: traje EAC Linux v2 (kernel assinado + entrada de boot — idempotente)
+When = PostTransaction
+Exec = /usr/local/bin/elite-eac --ensure
+
+--- /usr/share/libalpm/hooks/elite-flathub.hook ---
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = flatpak
+
+[Action]
+Description = Elite: remote Flathub no flatpak (idempotente)
+When = PostTransaction
+Exec = /usr/local/bin/elite-flathub
+
+--- /usr/share/libalpm/hooks/elite-post-transaction.hook ---
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Elite: pós-transação (aviso de kernel novo + vigília do wake-guard E24)
+When = PostTransaction
+Exec = /usr/local/bin/elite-post-transaction
+
+--- /usr/share/libalpm/hooks/elite-session-restart.hook ---
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = elite-system
+
+[Action]
+Description = Elite: o trio da sessão renasce com os bytes novos (systemd --user, sem derrubar o labwc)
+When = PostTransaction
+Exec = /usr/local/bin/elite-post-upgrade sessao
+
+--- /usr/share/libalpm/hooks/archcraft-grub-install.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = grub
+
+[Action]
+Description = Installing Grub to MBR/EFI ...
+When = PostTransaction
+Exec = /usr/bin/archcraft-install-grub
+
+--- /usr/share/libalpm/hooks/archcraft-grub-kernel.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = File
+Target = usr/lib/modules/*/vmlinuz
+Target = boot/vmlinuz*
+
+[Action]
+Description = Updating GRUB Config ...
+Depends = grub
+When = PostTransaction
+Exec = /usr/bin/update-grub
+
+--- /usr/share/libalpm/hooks/archcraft-grub-update.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = amd-ucode
+Target = grub-btrfs
+Target = intel-ucode
+Target = nvidia-dkms
+Target = nvidia-open-dkms
+Target = nvidia-470xx-dkms-tkg
+
+[Action]
+Description = Updating GRUB Config ...
+When = PostTransaction
+Exec = /usr/bin/update-grub
+
+--- /usr/share/libalpm/hooks/archcraft-hook-bspwm-desktop.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = archcraft-bspwm-premium
+Target = archcraft-bspwm
+Target = bspwm
+
+[Action]
+Description = Modifying Bspwm Desktop file...
+When = PostTransaction
+Exec = /usr/bin/sed -i -e 's|^Exec=.*|Exec=/usr/bin/archcraft-session bspwm|g' /usr/share/xsessions/bspwm.desktop
+
+--- /usr/share/libalpm/hooks/archcraft-hook-i3wm-desktop.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = archcraft-i3wm-premium
+Target = archcraft-i3wm
+Target = i3-wm
+
+[Action]
+Description = Modifying i3wm Desktop file...
+When = PostTransaction
+Exec = /usr/bin/sed -i -e 's|^Exec=.*|Exec=/usr/bin/archcraft-session i3|g' /usr/share/xsessions/i3.desktop
+
+--- /usr/share/libalpm/hooks/archcraft-hook-i3wm.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = i3-wm
+
+[Action]
+Description = Deleting i3-with-shmlog.desktop file...
+When = PostTransaction
+Exec = /usr/bin/rm -r -f /usr/share/xsessions/i3-with-shmlog.desktop
+
+--- /usr/share/libalpm/hooks/archcraft-hook-openbox-desktop.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = archcraft-openbox-premium
+Target = archcraft-openbox
+Target = openbox
+
+[Action]
+Description = Modifying Openbox Desktop file...
+When = PostTransaction
+Exec = /usr/bin/sed -i -e 's|^Exec=.*|Exec=/usr/bin/archcraft-session openbox-session|g' /usr/share/xsessions/openbox.desktop
+
+--- /usr/share/libalpm/hooks/archcraft-hook-openbox.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = openbox
+
+[Action]
+Description = Fixing various openbox related things...
+When = PostTransaction
+Exec = /usr/bin/archcraft-hooks-extra fix-openbox
+
+--- /usr/share/libalpm/hooks/archcraft-hook-qtile-desktop.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = archcraft-qtile-premium
+Target = archcraft-qtile
+Target = qtile
+
+[Action]
+Description = Modifying Qtile Desktop file...
+When = PostTransaction
+Exec = /usr/bin/sed -i -e 's|^Exec=.*|Exec=/usr/bin/archcraft-session qtile start|g' /usr/share/xsessions/qtile.desktop
+
+--- /usr/share/libalpm/hooks/archcraft-hook-qtile.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = qtile
+
+[Action]
+Description = Deleting Qtile (Wayland) Desktop file...
+When = PostTransaction
+Exec = /usr/bin/rm -r -f /usr/share/wayland-sessions/qtile.desktop
+
+--- /usr/share/libalpm/hooks/archcraft-hooks.hook ---
+## Copyright (C) 2020 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = archcraft-hooks
+
+[Action]
+Description = Updating Archcraft System Configurations...
+When = PostTransaction
+Exec = /usr/bin/archcraft-hooks-runner
+
+--- /usr/share/libalpm/hooks/archcraft-hook-thunar.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = thunar
+
+[Action]
+Description = Fixing thunar wallpaper module for openbox...
+When = PostTransaction
+Exec = /usr/bin/archcraft-hooks-extra fix-thunar
+
+--- /usr/share/libalpm/hooks/archcraft-hook-xfce-notifyd.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = xfce4-notifyd
+
+[Action]
+Description = Fixing duplicate notification issue...
+When = PostTransaction
+Exec = /usr/bin/archcraft-hooks-extra fix-xfce-notify
+
+--- /usr/share/libalpm/hooks/archcraft-hook-xmonad-desktop.hook ---
+## Copyright (C) 2020-2026 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = archcraft-xmonad-premium
+Target = archcraft-xmonad
+Target = xmonad
+
+[Action]
+Description = Modifying Xmonad Desktop file...
+When = PostTransaction
+Exec = /usr/bin/sed -i -e 's|^Exec=.*|Exec=/usr/bin/archcraft-session xmonad|g' /usr/share/xsessions/xmonad.desktop
+
+--- /usr/share/libalpm/hooks/archcraft-hook-zsh.hook ---
+## Copyright (C) 2020-2023 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/bin/*
+
+[Action]
+Description = Updating executables in /usr/bin...
+Depends = zsh
+When = PostTransaction
+Exec = /usr/bin/install -Dm644 /dev/null /var/cache/zsh/pacman
+
+--- /usr/share/libalpm/hooks/archcraft-lsb-release.hook ---
+## Copyright (C) 2020 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = lsb-release
+
+[Action]
+Description = Updating Archcraft LSB Configurations...
+When = PostTransaction
+Exec = /usr/bin/archcraft-hooks-runner lsb-release
+
+--- /usr/share/libalpm/hooks/archcraft-os-release.hook ---
+## Copyright (C) 2020 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Updating Archcraft OS-Specific Configurations...
+When = PostTransaction
+Exec = /usr/bin/archcraft-hooks-runner os-release
+
+--- /usr/share/libalpm/hooks/archcraft-pixmaps.hook ---
+## Copyright (C) 2020 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Updating Archcraft Pixmaps...
+When = PostTransaction
+Exec = /usr/bin/archcraft-hooks-runner fix-pixmaps
+
+--- /usr/share/libalpm/hooks/archcraft-reboot-required.hook ---
+## Copyright (C) 2020 Aditya Shakya <adi1090x@gmail.com>
+
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = amd-ucode
+Target = intel-ucode
+Target = btrfs-progs
+Target = cryptsetup
+Target = linux
+Target = linux-hardened
+Target = linux-lts
+Target = linux-zen
+Target = linux-firmware
+Target = nvidia
+Target = nvidia-dkms
+Target = nvidia-*xx-dkms
+Target = nvidia-*xx
+Target = nvidia-*lts-dkms
+Target = nvidia*-lts
+Target = mesa
+Target = systemd*
+Target = wayland
+Target = egl-wayland
+Target = xf86-video-*
+Target = xorg-server*
+Target = xorg-fonts*
+
+[Action]
+Description = Checking if user should be informed about rebooting...
+When = PostTransaction
+Depends = libnotify
+NeedsTargets
+Exec = /usr/bin/archcraft-reboot-required
+
+--- /etc/sysctl.d/99-elite-performance.conf ---
+# ── ELITE: performance consolidado (E136 → E137) ───────────────────────────
+# O sysctl de PERFORMANCE da casa: /etc/sysctl.d/99-elite-performance.conf
+# (o runtime de JOGO tem mestre PRÓPRIO desde a F16 — o
+# 99-elite-gaming.conf com o max_map_count e o userns_clone; um dono por
+# chave). O elite-tune (write_elite_sysctl — a lei única E37), o
+# elite-optimize, o elite-post-upgrade e o elite-post-transaction
+# regeneram/auditam ESTE nome.
+#
+# O SWAPPINESS = 180 (E137, PROMPT 3 do dono — recalibra a ordem E136): a
+# casa TEM zram0 zstd 8G de fábrica e MGLRU ativos; com o swap inteiro em
+# RAM comprimida, preferir anonymous pages agressivamente (escola
+# SteamOS: 100–200) mantém o page cache hermético — descomprimir zram é
+# barato, reler do disco é caro. QUEM GARANTE O NÚMERO NO BOOT: a regra
+# udev 99-elite-zram.rules — o cachyos-settings escreve 150 no evento de
+# nascimento do zram0 (DEPOIS do systemd-sysctl) e a 99 da casa reescreve
+# 180 NO MESMO EVENTO, por ordem lexical (99 > 81 > 70 > 30). A vigília do
+# elite-post-transaction re-aplica e CONFIRMA em cada dose (a rede sob o
+# mecanismo).
+vm.swappiness = 180
+vm.vfs_cache_pressure = 50
+vm.page_lock_unfairness = 1
+# vm.max_map_count MUDOU DE CASA (F16 · 1.0-135): a chave do runtime de
+# jogo agora mora no 99-elite-gaming.conf (o arquivo mestre dedicado da
+# frente 16, no valor 1048576 das referências EAC Linux v2 — CachyOS/
+# Fedora/Ubuntu) — UM dono por chave, a lei da casa; o comentário fica
+# aqui para quem procurava o número de era (2147483642).
+kernel.sched_autogroup_enabled = 1
+# o trio do zram (cluster 0 = swap-in devolve 1 página; watermark_boost 0
+# = fim dos stalls de reclaimer; scale 125 = kswapd acorda cedo o bastante)
+vm.page-cluster = 0
+vm.watermark_boost_factor = 0
+vm.watermark_scale_factor = 125
+# o par do dirty + a compactação proativa desligada
+vm.dirty_background_ratio = 5
+vm.dirty_ratio = 10
+vm.compaction_proactiveness = 0
+# ── rede: BBR + fq ─────────────────────────────────────────────────────────
+# O módulo tcp_bbr sobe via /etc/modules-load.d/elite-bbr.conf ANTES do
+# systemd-sysctl. Kernel sem bbr? O firstboot (ensure_bbr, modo 'iso')
+# REMOVE estas linhas — nunca fica um sysctl morto reclamando no boot.
+net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+net.core.default_qdisc = fq
+net.core.netdev_max_backlog = 4096
+vm.max_map_count = 1048576
+
+--- flatpak override --user ---
+[Environment]
+MESA_SHADER_CACHE_MAX_SIZE=12G
+
+--- flatpak override --system ---
+[Context]
+devices=all;
+
+
+===== 4. REDE (enp7s0 + wlan0) + BLUETOOTH =====
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp7s0           UP             192.168.1.198/24 metric 100 2804:bc8:200:7fb0::ca4/128 fd71:f6aa:f7ec::ca4/128 2804:bc8:200:7fb0:89e2:db9d:75d9:b479/64 2804:bc8:200:7fb0:5a11:22ff:fed6:1f1e/64 fd71:f6aa:f7ec:0:3612:f83f:f697:ffd/64 fd71:f6aa:f7ec:0:5a11:22ff:fed6:1f1e/64 fe80::5a11:22ff:fed6:1f1e/64 
+wlan0            UP             192.168.1.145/24 metric 600 2804:bc8:200:7fb0::ca3/128 fd71:f6aa:f7ec::ca3/128 2804:bc8:200:7fb0:bd16:c382:9ed0:5cc3/64 2804:bc8:200:7fb0:f242:1cff:fe62:5abb/64 fd71:f6aa:f7ec:0:d412:f295:2c7:bfef/64 fd71:f6aa:f7ec:0:f242:1cff:fe62:5abb/64 fe80::f242:1cff:fe62:5abb/64 
+default via 192.168.1.1 dev enp7s0 proto dhcp src 192.168.1.198 metric 100 
+default via 192.168.1.1 dev wlan0 proto dhcp src 192.168.1.145 metric 600 
+192.168.1.0/24 dev enp7s0 proto kernel scope link src 192.168.1.198 metric 100 
+192.168.1.0/24 dev wlan0 proto kernel scope link src 192.168.1.145 metric 600 
+192.168.1.1 dev enp7s0 proto dhcp scope link src 192.168.1.198 metric 100 
+192.168.1.1 dev wlan0 proto dhcp scope link src 192.168.1.145 metric 600 
+● Interfaces: 1, 2, 4
+       State: routable
+Online state: online
+     Address: 192.168.1.198 on enp7s0
+              192.168.1.145 on wlan0
+              2804:bc8:200:7fb0::ca4 on enp7s0
+              2804:bc8:200:7fb0:5a11:22ff:fed6:1f1e on enp7s0
+              2804:bc8:200:7fb0:89e2:db9d:75d9:b479 on enp7s0
+              fd71:f6aa:f7ec::ca4 on enp7s0
+              fd71:f6aa:f7ec:0:3612:f83f:f697:ffd on enp7s0
+              fd71:f6aa:f7ec:0:5a11:22ff:fed6:1f1e on enp7s0
+              2804:bc8:200:7fb0::ca3 on wlan0
+              2804:bc8:200:7fb0:bd16:c382:9ed0:5cc3 on wlan0
+              2804:bc8:200:7fb0:f242:1cff:fe62:5abb on wlan0
+              fd71:f6aa:f7ec::ca3 on wlan0
+              fd71:f6aa:f7ec:0:d412:f295:2c7:bfef on wlan0
+              fd71:f6aa:f7ec:0:f242:1cff:fe62:5abb on wlan0
+              fe80::5a11:22ff:fed6:1f1e on enp7s0
+              fe80::f242:1cff:fe62:5abb on wlan0
+     Gateway: 192.168.1.1 on enp7s0
+              192.168.1.1 on wlan0
+              fe80::82af:caff:fe7f:3f4b on enp7s0
+              fe80::82af:caff:fe7f:3f4b on wlan0
+         DNS: 192.168.1.1
+              fd71:f6aa:f7ec::1
+
+dez 24 16:01:45 archpc systemd-networkd[525]: wlan0: Gained carrier
+dez 24 16:01:46 archpc systemd-networkd[525]: wlan0: Gained IPv6LL
+dez 24 16:01:47 archpc systemd-networkd[525]: enp7s0: Gained carrier
+dez 24 16:01:47 archpc systemd-networkd[525]: wlan0: DHCPv6 address fd71:f6aa:f7ec::ca3/128 (valid for 11h 59min 59s, preferred for 11h 59min 59s)
+dez 24 16:01:47 archpc systemd-networkd[525]: wlan0: DHCPv6 address 2804:bc8:200:7fb0::ca3/128 (valid for 1h 29min 59s, preferred for 44min 59s)
+dez 24 16:01:48 archpc systemd-networkd[525]: enp7s0: Gained IPv6LL
+dez 24 16:01:48 archpc systemd-networkd[525]: enp7s0: DHCPv6 address fd71:f6aa:f7ec::ca4/128 (valid for 11h 59min 59s, preferred for 11h 59min 59s)
+dez 24 16:01:48 archpc systemd-networkd[525]: enp7s0: DHCPv6 address 2804:bc8:200:7fb0::ca4/128 (valid for 1h 29min 59s, preferred for 44min 59s)
+dez 24 16:01:49 archpc systemd-networkd[525]: wlan0: DHCPv4 address 192.168.1.145/24, gateway 192.168.1.1 acquired from 192.168.1.1
+dez 24 16:01:55 archpc systemd-networkd[525]: enp7s0: DHCPv4 address 192.168.1.198/24, gateway 192.168.1.1 acquired from 192.168.1.1
+                                 Station: wlan0[1;90m                                [0m
+[90m--------------------------------------------------------------------------------
+[0m[1;90m  Settable  Property              Value                                          
+[0m[90m--------------------------------------------------------------------------------
+[0m            Scanning              no                                               
+            State                 connected                                        
+            Connected network     NILDOMAR-5G                                      
+            IPv4 address          192.168.1.145                                    
+            IPv6 address          2804:bc8:200:7fb0::ca3                           
+            IPv6 address          fd71:f6aa:f7ec::ca3                              
+            IPv6 address          2804:bc8:200:7fb0:bd16:c382:9ed0:5cc3            
+            IPv6 address          2804:bc8:200:7fb0:f242:1cff:fe62:5abb            
+            IPv6 address          fd71:f6aa:f7ec:0:d412:f295:2c7:bfef              
+            IPv6 address          fd71:f6aa:f7ec:0:f242:1cff:fe62:5abb             
+            ConnectedBss          82:af:ca:7f:3f:4c                                
+            Frequency             5745                                             
+            Channel               149                                              
+            Security              WPA3-Personal                                    
+            RSSI                  -60 dBm                                          
+            AverageRSSI           -59 dBm                                          
+            RxMode                802.11ac                                         
+            RxMCS                 5                                                
+            TxMode                802.11ac                                         
+            TxMCS                 9                                                
+            TxBitrate             866700 Kbit/s                                    
+            RxBitrate             468000 Kbit/s                                    
+            ExpectedThroughput    695352 Kbit/s                                    
+            InactiveTime          32087 ms                                         
+            ConnectedTime         2095 s                                           
+
+0: hci0: Bluetooth
+	Soft blocked: no
+	Hard blocked: no
+1: phy0: Wireless LAN
+	Soft blocked: no
+	Hard blocked: no
+Device ED:25:F0:0E:B7:A4 HB200
+
+
+===== 5. AUDIO VIVO + LOGS ELITE (RECENTES) =====
+  File "<string>", line 4
+    print(f"{c.get(\"name\")} -> active_profile={c.get(\"active_profile\")!r}")
+                    ^
+SyntaxError: unexpected character after line continuation character
+default-sink=bluez_output.ED_25_F0_0E_B7_A4.1
+default-source=alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback
+Audio
+ ├─ Devices:
+ │      51. Navi 31 HDMI/DP Audio               [alsa]
+ │      52. fifine Microphone                   [alsa]
+ │      53. Áudio interno                      [alsa]
+ │     105. HB200                               [bluez5]
+ │  
+ ├─ Sinks:
+ │      36. fifine Microphone Estéreo analógico [vol: 0.70]
+ │      57. Navi 31 HDMI/DP Audio Estéreo digital (HDMI) [24G42HE] [vol: 0.45 MUTED]
+ │      59. Áudio interno Pro                  [vol: 1.00]
+ │      83. Áudio interno Pro 1                [vol: 1.00]
+ │  *  107. HB200                               [vol: 0.50]
+ │  
+ ├─ Sources:
+ │      44. Áudio interno Pro 2                [vol: 1.00]
+ │  *   47. fifine Microphone Mono              [vol: 1.00]
+ │      82. Áudio interno Pro                  [vol: 1.00]
+ │  
+ ├─ Filters:
+ │  
+ └─ Streams:
+        90. WEBRTC VoiceEngine                                          
+             96. output_FL       > HB200:playback_FL	[active]
+             97. output_FR       > HB200:playback_FR	[active]
+       100. WEBRTC VoiceEngine                                          
+             99. input_MONO      < fifine Microphone:capture_MONO	[active]
+            101. monitor_MONO   
+
+Video
+
+--- tail audio.log ---
+[1798032114] sleep-save: default pré-sono = alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo
+[1798032814] resume: zero sinks no pactl após 6s de espera — nada a julgar (o PipeWire acordou vazio; o unlock/evento decide)
+[1798034406] sleep-save: default pré-sono = alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo
+[1798039692] resume: zero sinks no pactl após 6s de espera — nada a julgar (o PipeWire acordou vazio; o unlock/evento decide)
+[1798041197] sleep-save: default pré-sono = alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo
+[1798043812] resume: zero sinks no pactl após 6s de espera — nada a julgar (o PipeWire acordou vazio; o unlock/evento decide)
+[1798051100] sleep-save: default pré-sono = alsa_output.pci-0000_0a_00.1.hdmi-stereo
+[1798051458] resume: zero sinks no pactl após 6s de espera — nada a julgar (o PipeWire acordou vazio; o unlock/evento decide)
+[1798051460] resume: zero sinks no pactl após 6s de espera — nada a julgar (o PipeWire acordou vazio; o unlock/evento decide)
+[1798056834] sleep-save: default pré-sono = bluez_output.ED_25_F0_0E_B7_A4.1
+[1798056864] resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento
+[1798056867] resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento
+[1798059493] sleep-save: default pré-sono = alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo
+[1798059522] resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento
+[1798059525] resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento
+[1798062558] sleep-save: default pré-sono = alsa_output.pci-0000_0a_00.1.hdmi-stereo
+[1798064358] resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento
+[1798069480] sleep-save: default pré-sono = bluez_output.ED_25_F0_0E_B7_A4.1
+[1798075857] resume: zero sinks no pactl após 15s de backoff — estado de áudio limpo publicado; o subscribe reavalia no próximo evento
+[1798128772] sleep-save: default pré-sono = bluez_output.ED_25_F0_0E_B7_A4.1
+[1798129778] resume: zero sinks no pactl após 15s de backoff — estado limpo publicado; o subscribe mantém o censo inicial em cada reconexão
+[1798132438] sleep-save: default pré-sono = alsa_output.pci-0000_0a_00.1.hdmi-stereo
+[1798133597] resume: zero sinks no pactl após 15s de backoff — estado limpo publicado; o subscribe mantém o censo inicial em cada reconexão
+[1798135272] sleep-save: default pré-sono = alsa_output.pci-0000_0a_00.1.hdmi-stereo
+[1798136433] resume: zero sinks no pactl após 15s de backoff — estado limpo publicado; o subscribe mantém o censo inicial em cada reconexão
+[1798138886] subscribe: o ouvidor pactl encerrou com a sessão (o left-over de era no cgroup morre aqui — v175)
+[1798139077] subscribe: o ouvidor pactl encerrou com a sessão (o left-over de era no cgroup morre aqui — v175)
+[1798140432] subscribe: o ouvidor pactl encerrou com a sessão (o left-over de era no cgroup morre aqui — v175)
+[1798140436] subscribe: o ouvidor pactl encerrou com a sessão (o left-over de era no cgroup morre aqui — v175)
+[1798140766] TROCA (conectado) → bluez_output.ED_25_F0_0E_B7_A4.1
+
+--- tail display.log ---
+[2026-12-23 19:19:05] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-23 19:19:33] recover: o ciclo correu há 28s e o chão é o MESMO (a impressão bate — o off→on não repete; o blink do pós-unlock morre; v170.6)
+[2026-12-23 22:30:43] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-23 22:30:43] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-23 22:30:43] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-23 22:30:51] recover: o ciclo correu há 8s e o chão é o MESMO (a impressão bate — o off→on não repete; o blink do pós-unlock morre; v170.6)
+[2026-12-23 22:45:51] apply: DP-2 --mode 1920x1080@144.003006 --pos 0,0 --scale 1.000000 — OK
+[2026-12-23 22:45:51] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-23 22:47:23] switch modo: FALHA VRR on em DP-2
+[2026-12-23 22:47:25] switch modo: FALHA VRR on em DP-2
+[2026-12-23 22:47:26] switch modo: FALHA VRR on em DP-2
+[2026-12-24 12:37:03] apply: DP-2 --mode 1920x1080@144.003006 --pos 0,0 --scale 1.000000 — OK
+[2026-12-24 12:37:03] apply: fim (1 aplicado(s), 0 falha(s))
+[2026-12-24 13:29:25] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-24 13:29:25] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-24 13:29:25] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-24 13:29:40] recover: o ciclo correu há 15s e o chão é o MESMO (a impressão bate — o off→on não repete; o blink do pós-unlock morre; v170.6)
+[2026-12-24 14:02:45] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-24 14:02:45] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-24 14:02:45] save: arrangement gravado (DP-2|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled)
+[2026-12-24 14:33:04] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-24 14:33:04] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-24 14:33:04] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-24 14:33:11] recover: já correu há 8s — sai (a rede viva já fez o ciclo; o guard decide)
+[2026-12-24 15:20:19] recover: DP-2 — ciclo off→1s→on→0.3s→mode 1920x1080@144.003006 (casado do '1920x1080@144.003006' salvo) — o link re-treina com o modo E o VRR do dono (v160)
+[2026-12-24 15:20:19] recover: ciclo fechado (1 saída(s) varrida(s) dinamicamente)
+[2026-12-24 15:20:19] save-event: mudança DURANTE o resume (marca fresca) — NÃO grava (a reversão do driver não é escolha; o apply re-assegura o conf salvo)
+[2026-12-24 15:20:27] recover: já correu há 9s — sai (a rede viva já fez o ciclo; o guard decide)
+[2026-12-24 16:01:46] apply: DP-2 --mode 1920x1080@144.003006 --pos 0,0 --scale 1.000000 — OK
+[2026-12-24 16:01:46] apply: fim (1 aplicado(s), 0 falha(s))
+
+--- tail lock.log ---
+[2026-12-23 10:45:06] spawn argv=[--if-needed] ppid=1069
+[2026-12-23 12:28:08] if-needed: lock vivo — nada a fazer
+[2026-12-23 12:28:08] if-needed: lock vivo — nada a fazer
+[2026-12-23 12:33:12] if-needed: lock vivo — nada a fazer
+[2026-12-23 13:36:48] if-needed: lock vivo — nada a fazer
+[2026-12-23 13:36:48] if-needed: lock vivo — nada a fazer
+[2026-12-23 15:33:20] spawn argv=[--if-needed] ppid=1069
+[2026-12-23 15:44:13] if-needed: lock vivo — nada a fazer
+[2026-12-23 15:44:13] if-needed: lock vivo — nada a fazer
+[2026-12-23 17:05:14] spawn argv=[--if-needed] ppid=1084
+[2026-12-23 17:13:54] spawn argv=[--if-needed] ppid=1084
+[2026-12-23 17:14:09] if-needed: lock vivo — nada a fazer
+[2026-12-23 17:53:13] spawn argv=[--if-needed] ppid=1084
+[2026-12-23 17:58:27] if-needed: lock vivo — nada a fazer
+[2026-12-23 17:58:27] if-needed: lock vivo — nada a fazer
+[2026-12-23 18:44:18] spawn argv=[--if-needed] ppid=1084
+[2026-12-23 19:19:03] if-needed: lock vivo — nada a fazer
+[2026-12-23 19:19:03] if-needed: lock vivo — nada a fazer
+[2026-12-23 20:39:40] spawn argv=[--if-needed] ppid=1084
+[2026-12-23 22:30:41] if-needed: lock vivo — nada a fazer
+[2026-12-23 22:30:41] if-needed: lock vivo — nada a fazer
+[2026-12-24 13:02:52] spawn argv=[--if-needed] ppid=1082
+[2026-12-24 13:29:23] if-needed: lock vivo — nada a fazer
+[2026-12-24 13:29:23] if-needed: lock vivo — nada a fazer
+[2026-12-24 14:01:18] spawn argv=[--if-needed] ppid=1082
+[2026-12-24 14:13:58] spawn argv=[--if-needed] ppid=1082
+[2026-12-24 14:33:02] if-needed: lock vivo — nada a fazer
+[2026-12-24 14:51:12] spawn argv=[--if-needed] ppid=1082
+[2026-12-24 15:20:17] if-needed: lock vivo — nada a fazer
+[2026-12-24 15:20:17] if-needed: lock vivo — nada a fazer
+
+--- tail idle.log ---
+[2026-12-19 15:25:27] VIGÍLIA: destravado com o lock vivo por 30s (últimos 1 ticks quietos) — braço desarmado sem suspend · portão ABERTO
+[2026-12-20 11:10:27] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-20 14:42:17] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-21 17:38:56] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-21 17:39:08] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-22 19:12:33] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-22 19:27:33] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 10:06:55] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 10:21:54] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 10:45:07] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 11:00:06] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 12:53:18] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 15:33:21] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 15:38:20] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 17:05:15] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 17:13:55] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 17:14:09] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 17:53:14] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 17:58:13] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 18:44:19] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 18:49:18] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-23 20:39:41] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-23 20:44:40] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-24 13:02:53] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-24 13:12:53] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-24 14:01:19] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-24 14:13:58] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+[2026-12-24 14:33:02] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-24 14:51:13] VIGÍLIA: o daemon de idle está VIVO — ele é o dono ÚNICO do sono (a vigília NÃO fica residente; o braço só nasce com o daemon morto — v169.5)
+[2026-12-24 15:01:12] MOTOR: o sono do idle desce (SUSPEND_MIN=20 do MESMO zero da trava — a vigília do lock OBSERVA, o motor é UM só; v169)
+
+--- tail bar.log ---
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+menus da barra desceram pelo clique na mãe (o clique do ícone segue — nada é engolido)
+menus da barra desceram pelo clique na mãe (o clique do ícone segue — nada é engolido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.170 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+glib: [Gdk] Warning: (../gtk/gdk/gdkframetimings.c:443):gdk_frame_timings_throttling_hint: runtime check failed: (self->result != GDK_FRAME_PREPARING) (as repetições desta são caladas — o spam do frame clock morre, F23)
+menus da barra desceram pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)
+menus da barra desceram pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)
+menus da barra desceram pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)
+menus da barra desceram pelo clique na mãe (o clique do ícone segue — nada é engolido)
+menus da barra desceram pelo clique na mãe (o clique do ícone segue — nada é engolido)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.170 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+GdkDisplay: items-changed no modelo de monitores — âncoras/zona exclusiva re-afirmadas (F29: a rajada veste UM gesto)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+bar.css relido (SIGUSR2 — a pele da casa sem renascer)
+glib: [GLib-GIO] Debug: _g_io_module_get_default: Found default implementation gvfs (GDaemonVfs) for ‘gio-vfs’ (as repetições desta são caladas — o spam do frame clock morre, F23)
+craft-bar-rs 1.0.170 no ar (1.0-140 F20 · o gerenciador central de overlays: a hierarquia rígida (sessão/agenda > popovers/menu de contexto > gaveta > janelas), a abertura EXCLUSIVA que fecha os irmãos e a gaveta no mesmo gesto, o cross-dismiss pelo fio (FechaOverlays com o who que livra o autor — o réu de era engolia o próprio clique de abertura), o lançamento de janela externa que fecha TUDO e o TÍTULO do player que vira botão de FOCO (a janela do reprodutor nasce à vista) · a PONTE acorda o main loop SÓ por mensagem (um idle por quadro — zero dreno periódico) · relógio na VIRADA do minuto (desenha só na virada) · SAÍDA e MICROFONE em assentos próprios · o volume scroll com TRAILING de 70ms · rede: esquerdo a porta elite-abre-rede · direito liga/desliga a interface ativa (iwctl/networkctl — E200 F2) · scroll troca a PREFERÊNCIA cabo/Wi-Fi (net-mode persistido)
+
+--- tail dock.log ---
+lançado em scope própria: foot
+drag da dock ARMADO (GestureDrag in-process — o limiar de 8px, o clique nunca vira arraste)
+drop: a origem/alvo não mora(m) mais na pílula (ou a ordem já veste) — o papel segue a verdade
+drag da dock ARMADO (GestureDrag in-process — o limiar de 8px, o clique nunca vira arraste)
+ordem da dock SALVA pelo arraste in-process (3 pin(s) — o papel vestiu a pílula)
+pins: o papel mudou no disco — o vigia re-veste NA HORA (inotify, sem tick)
+pins remontados: 3 fixado(s)
+drag da dock ARMADO (GestureDrag in-process — o limiar de 8px, o clique nunca vira arraste)
+ordem da dock SALVA pelo arraste in-process (3 pin(s) — o papel vestiu a pílula)
+pins: o papel mudou no disco — o vigia re-veste NA HORA (inotify, sem tick)
+pins remontados: 3 fixado(s)
+lançado em scope própria: qalculate-gtk
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: /usr/lib/firefox/firefox
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+lançado em scope própria: foot
+
+--- tail clean.log ---
+[2026-12-23 22:47:13] Firefox cache: varrido (359 MiB medidos por cache2)
+[2026-12-23 22:47:13] Chromium/Chrome cache: removido (2 caches; 19 MiB)
+[2026-12-23 22:47:13] ram F16.1: pulo honesto — MemAvailable 29359 MiB ≥ limiar 20480 MiB (drop_caches/compact só vestem na escassez)
+[2026-12-23 22:47:13] ram F8: MemAvailable 29359→29358 MiB (+0 MiB — drop_caches=1 + compact_memory + blueman ocioso)
+[2026-12-23 22:47:13] --auto-safe: fase 2 pulada (sem prompts por desenho)
+[2026-12-23 22:47:13] fim: cache do pacman 43→43 MiB · TOTAL LIBERADO: 378 MiB
+[2026-12-23 22:47:13] fim: resumo notificado à sessão do uid 1000 (total liberado 378 MiB)
+[2026-12-24 16:01:08] ═══ elite-clean iniciado (TTY: sim · modo: --auto-safe · uid: 0 · HOME: /home/chris)
+[2026-12-24 16:01:08] porta: ppid=50372 pai: craft-clean 
+[2026-12-24 16:01:08] fóssil .bak: /home/chris/.config/labwc/rc.xml.bak-elite-v174 coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-24 16:01:08] fóssil .bak: /home/chris/.config/labwc/rc.xml.bak-elite-v161ux coletado (craft-rice de era — o mestre no lugar é a prova)
+[2026-12-24 16:01:08] passo: paccache iniciado (cache grande pode levar até 1 min)
+[2026-12-24 16:01:08] paccache -rk1: OK (a política única da casa)
+[2026-12-24 16:01:08] paccache -ruk0: OK (desinstalados saem)
+[2026-12-24 16:01:08] passo: journalctl --vacuum-time=7d --vacuum-size=100M
+[2026-12-24 16:01:08] journal: 71→71 MiB (liberado 0 MiB)
+[2026-12-24 16:01:09] links quebrados: 3 removidos
+[2026-12-24 16:01:09] coredump: nenhum >7d
+[2026-12-24 16:01:09] /var/tmp: nenhum >7d
+[2026-12-24 16:01:09] passo: cache do Brave iniciado (checa navegador vivo antes de tocar)
+[2026-12-24 16:01:09] Brave cache: ausente
+[2026-12-24 16:01:09] passo: cache do Firefox iniciado (checa navegador vivo antes de tocar)
+[2026-12-24 16:01:09] Firefox cache: PULADO (o navegador está vivo)
+[2026-12-24 16:01:09] Chromium/Chrome cache: ausente
+[2026-12-24 16:01:09] ram F16.1: pulo honesto — MemAvailable 27004 MiB ≥ limiar 20480 MiB (drop_caches/compact só vestem na escassez)
+[2026-12-24 16:01:09] ram F8: MemAvailable 27004→27004 MiB (+0 MiB — drop_caches=1 + compact_memory + blueman ocioso)
+[2026-12-24 16:01:09] --auto-safe: fase 2 pulada (sem prompts por desenho)
+[2026-12-24 16:01:09] fim: cache do pacman 116→116 MiB · TOTAL LIBERADO: 0 MiB
+[2026-12-24 16:01:09] fim: resumo notificado à sessão do uid 1000 (total liberado 0 MiB)
+[2026-12-24 16:01:09] saúde: units FAILED no fim da limpeza: snapper-timeline.service loaded failed failed Timeline of Snapper Snapshots
+
+
+===== 6. CPU / SERVICOS / SENSORES / WARNINGS DO BOOT =====
+scaling_driver=amd-pstate-epp
+scaling_available_governors=performance powersave
+scaling_governor=powersave
+energy_performance_preference=balance_performance
+sys coolercontrold: enabled=disabled active=inactive
+sys gamemoded: enabled=not-found active=inactive
+user elite-daemon.service: active=active
+user pipewire: active=active
+user wireplumber: active=active
+user pipewire-pulse: active=active
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+ERROR: Can't get value of subfeature temp2_min: I/O error
+ERROR: Can't get value of subfeature temp2_max: I/O error
+k10temp-pci-00c3
+Adapter: PCI adapter
+Tctl:         +61.5°C  
+Tccd1:        +51.5°C  
+
+amdgpu-pci-0a00
+Adapter: PCI adapter
+vddgfx:      507.00 mV 
+fan1:           0 RPM  (min =    0 RPM, max = 3300 RPM)
+edge:         +50.0°C  (crit = +110.0°C, hyst = -273.1°C)
+                       (emerg = +115.0°C)
+junction:     +51.0°C  (crit = +110.0°C, hyst = -273.1°C)
+                       (emerg = +115.0°C)
+mem:          +49.0°C  (crit = +105.0°C, hyst = -273.1°C)
+                       (emerg = +110.0°C)
+PPT:           7.00 W  (cap = 145.00 W)
+pwm1:              0%
+sclk:         662 MHz 
+mclk:          96 MHz 
+
+nct6798-isa-0290
+Adapter: ISA adapter
+in0:                      600.00 mV (min =  +0.00 V, max =  +1.74 V)
+in1:                      1000.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in2:                        3.38 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in3:                        3.30 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in4:                        1.02 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in5:                      656.00 mV (min =  +0.00 V, max =  +0.00 V)
+in6:                      320.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in7:                        3.38 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in8:                        3.33 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in9:                        1.81 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in10:                     656.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in11:                     656.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in12:                       1.02 V  (min =  +0.00 V, max =  +0.00 V)  ALARM
+in13:                     440.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+in14:                     368.00 mV (min =  +0.00 V, max =  +0.00 V)  ALARM
+fan1:                     1235 RPM  (min =    0 RPM)
+fan2:                     2385 RPM  (min =    0 RPM)
+fan3:                     1225 RPM  (min =    0 RPM)
+SYSTIN:                    +45.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +125.0°C)  sensor = thermistor
+CPUTIN:                    +46.5°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +125.0°C)  sensor = thermistor
+AUXTIN0:                   +76.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +125.0°C)  sensor = thermistor
+AUXTIN1:                   +45.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +100.0°C)  sensor = thermistor
+AUXTIN2:                   +45.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +100.0°C)  sensor = thermistor
+AUXTIN3:                   +83.0°C  (high = +80.0°C, hyst = +75.0°C)  ALARM
+                                    (crit = +100.0°C)  sensor = thermistor
+AUXTIN4:                   +45.0°C  (high = +80.0°C, hyst = +75.0°C)
+                                    (crit = +100.0°C)
+PECI Agent 0 Calibration:  +51.0°C  (high = +80.0°C, hyst = +75.0°C)
+PCH_CHIP_CPU_MAX_TEMP:      +0.0°C  
+PCH_CHIP_TEMP:              +0.0°C  
+PCH_CPU_TEMP:               +0.0°C  
+PCH_MCH_TEMP:               +0.0°C  
+TSI0_TEMP:                 +61.6°C  
+pwm1:                          69%  (mode = pwm)
+pwm2:                         128%  (mode = pwm)
+pwm3:                          69%  (mode = pwm)
+intrusion0:               ALARM
+intrusion1:               ALARM
+beep_enable:              disabled
+
+nvme-pci-0100
+Adapter: PCI adapter
+Composite:    +40.9°C  (low  = -20.1°C, high = +79.8°C)
+                       (crit = +84.8°C)
+Sensor 1:     +59.9°C  (low  =  +0.0°C, high =  +0.0°C)
+
+
+--- journal system warning+ (boot) ---
+dez 24 16:01:43 archpc kernel: virt/tdx: TDX not supported by the host platform
+dez 24 16:01:43 archpc kernel: pci 0000:00:01.1: bridge has subordinate 01 but max busn 02
+dez 24 16:01:43 archpc kernel: usbhid 3-4:1.4: couldn't find an input interrupt endpoint
+dez 24 16:01:43 archpc kernel: amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
+dez 24 16:01:43 archpc kernel: nvme nvme0: missing or invalid SUBNQN field.
+dez 24 16:01:44 archpc dbus-broker-launch[681]: Activation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.
+dez 24 16:01:44 archpc sddm[814]: Authentication information: SDDM::Auth::INFO_UNKNOWN "Welcome to \u001B[38;2;23;147;209mArchcraft\u001B[0m!\n\n\u001B[35mHome:\u001B[0m https://archcraft.io\n\u001B[35mWiki:\u001B[0m https://wiki.archcraft.io\n\n\u001B[32mDeveloped By:\u001B[0m Aditya Shakya \u001B[33m<http://www.github.com/adi1090x>\u001B[0m\n\n\u001B[41m     \u001B[42m     \u001B[43m     \u001B[44m     \u001B[45m     \u001B[46m     \u001B[47m     \u001B[0m\n"
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.erikreider.swaync.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Thunar.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Cache1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Cache1'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Manager1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Manager1'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Thumbnailer1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Thumbnailer1'.
+dez 24 16:01:45 archpc gnome-keyring-daemon[1022]: The Secret Service was already initialized
+dez 24 16:01:45 archpc gnome-keyring-daemon[1022]: The Secret Service was already initialized
+dez 24 16:01:45 archpc gnome-keyring-daemon[1021]: discover_other_daemon: 1
+dez 24 16:01:45 archpc upowerd[1214]: Critical action HybridSleep is unavailable, falling back
+dez 24 16:01:45 archpc upowerd[1214]: Critical action Hibernate is unavailable, falling back
+dez 24 16:01:46 archpc lxqt-policykit-agent[1009]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+dez 24 16:01:46 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:01:53 archpc kernel: warning: `ThreadPoolForeg' uses wireless extensions which will stop working for Wi-Fi 7 hardware; use nl80211
+dez 24 16:02:03 archpc blueman-tray[3060]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 24 16:02:06 archpc blueman-tray[3060]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 24 16:02:46 archpc steam-runtime-steam-remote[5065]: E: Steam is not running: No such device or address
+dez 24 16:04:37 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:04:46 archpc xdg-desktop-portal-gtk[1212]: cache version is different 1 != 2
+dez 24 16:10:31 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:10:31 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:10:31 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:10:32 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:10:32 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:10:32 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:10:32 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:27:13 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+dez 24 16:27:17 archpc systemd-logind[698]: Existing logind session ID 2 used by new audit session, ignoring.
+
+--- journal user warning+ (boot) ---
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.erikreider.swaync.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Thunar.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Cache1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Cache1'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Manager1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Manager1'.
+dez 24 16:01:45 archpc dbus-broker-launch[966]: Service file '/usr/share//dbus-1/services/org.xfce.Tumbler.Thumbnailer1.service' is not named after the D-Bus name 'org.freedesktop.thumbnails.Thumbnailer1'.
+dez 24 16:01:45 archpc gnome-keyring-daemon[1022]: The Secret Service was already initialized
+dez 24 16:01:45 archpc gnome-keyring-daemon[1022]: The Secret Service was already initialized
+dez 24 16:01:45 archpc gnome-keyring-daemon[1021]: discover_other_daemon: 1
+dez 24 16:01:46 archpc lxqt-policykit-agent[1009]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for ''")
+dez 24 16:02:03 archpc blueman-tray[3060]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 24 16:02:06 archpc blueman-tray[3060]: gtk_widget_get_scale_factor: assertion 'GTK_IS_WIDGET (widget)' failed
+dez 24 16:02:46 archpc steam-runtime-steam-remote[5065]: E: Steam is not running: No such device or address
+dez 24 16:04:46 archpc xdg-desktop-portal-gtk[1212]: cache version is different 1 != 2
+
+--- journal gamemode (boot) ---
+dez 24 16:01:45 archpc elite-daemon[1057]: elite-daemon session: ouvidores no ar (bus.sock + wayland nativo + mpris + áudio + netlink som/drm + bluetooth + rede iwd+networkd por evento + discos UDisks2 por evento + logind sono/unlock + wake-guard pré-sono + re-aplicação do monitor do boot + o ouvidor do gamemoded (ClientCount — o jogo que pede sozinho veste a pilha, F29) + o ouvidor de clipboard Wayland orientado a evento (wl-paste --watch — a interop Wayland ↔ Xwayland é do PRÓPRIO labwc/wlroots; zero xclip, zero sonda, zero retenção — v165) + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero Xwayland no boot)
+dez 24 16:04:37 archpc elite-daemon[6218]: elite-daemon session: ouvidores no ar (bus.sock + wayland nativo + mpris + áudio + netlink som/drm + bluetooth + rede iwd+networkd por evento + discos UDisks2 por evento + logind sono/unlock + wake-guard pré-sono + re-aplicação do monitor do boot + o ouvidor do gamemoded (ClientCount — o jogo que pede sozinho veste a pilha, F29) + o ouvidor de clipboard Wayland orientado a evento (wl-paste --watch — a interop Wayland ↔ Xwayland é do PRÓPRIO labwc/wlroots; zero xclip, zero sonda, zero retenção — v165) + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero Xwayland no boot)
+dez 24 16:08:22 archpc systemd[902]: Starting gamemoded...
+dez 24 16:08:22 archpc systemd[902]: Started gamemoded.
+dez 24 16:12:04 archpc sudo[15880]:    chris : TTY=pts/2 ; PWD=/home/chris ; USER=root ; COMMAND=/usr/bin/cat /usr/share/polkit-1/rules.d/50-elite-gamemode.rules
+dez 24 16:13:33 archpc sudo[16417]:    chris : TTY=pts/0 ; PWD=/home/chris ; USER=root ; COMMAND=/usr/bin/cat /etc/polkit-1/rules.d/50-elite-gamemode.rules /usr/share/polkit-1/rules.d/gamemode.rules
+dez 24 16:27:12 archpc elite-daemon[20604]: elite-daemon session: ouvidores no ar (bus.sock + wayland nativo + mpris + áudio + netlink som/drm + bluetooth + rede iwd+networkd por evento + discos UDisks2 por evento + logind sono/unlock + wake-guard pré-sono + re-aplicação do monitor do boot + o ouvidor do gamemoded (ClientCount — o jogo que pede sozinho veste a pilha, F29) + o ouvidor de clipboard Wayland orientado a evento (wl-paste --watch — a interop Wayland ↔ Xwayland é do PRÓPRIO labwc/wlroots; zero xclip, zero sonda, zero retenção — v165) + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero Xwayland no boot)
+dez 24 16:27:16 archpc elite-daemon[21174]: elite-daemon session: ouvidores no ar (bus.sock + wayland nativo + mpris + áudio + netlink som/drm + bluetooth + rede iwd+networkd por evento + discos UDisks2 por evento + logind sono/unlock + wake-guard pré-sono + re-aplicação do monitor do boot + o ouvidor do gamemoded (ClientCount — o jogo que pede sozinho veste a pilha, F29) + o ouvidor de clipboard Wayland orientado a evento (wl-paste --watch — a interop Wayland ↔ Xwayland é do PRÓPRIO labwc/wlroots; zero xclip, zero sonda, zero retenção — v165) + o xhost do root SOB DEMANDA no craft-root-gui — F9: zero Xwayland no boot)
+
+
+===== 7. BUS.SOCK CRU + CRAFT-DUMP =====
+[642B] {"t":"windows","windows":[{"id":11,"app_id":"foot","title":"foot","focused":true,"minimized":false,"fullscreen":false,"desk":1,"on_current_workspace":true},{"id":2,"app_id":"firefox","title":"Teste de Dock e Jogos - Google Gemini — Mozilla Firefox","focused":false,"minimized":false,"fullscreen":false,"desk":1,"on_current_workspace":true},{"id":1,"app_id":"discord","title":"#chat | Resenha - Discord","focused":false,"minimized":true,"fullscreen":false,"desk":1,"on_current_workspace":true},{"id":3,"app_id":"hydra-plus","title":"Hydra Launcher","focused":false,"minimized":false,"fullscreen":false,"desk":1,"on_current_workspace":true}]}
+[51B] {"t":"workspace","current":1,"count":4,"label":"1"}
+[150B] {"t":"media","active":false,"player_name":null,"status":"stopped","title":"","artist":"","can_next":false,"can_previous":false,"can_play_pause":false}
+[63B] {"t":"bluetooth","radio_on":true,"connected":1,"bateria_bt":80}
+[176B] {"t":"audio","sink_volume":66,"sink_muted":false,"source_muted":false,"source_volume":100,"sink_name":"HB200","analog_preferred":false,"sink_bluetooth":true,"play_multi":false}
+[153B] {"t":"network","kind":"cabo","label":null,"iface":"enp7s0","ip":"192.168.1.198","wifi":{"powered":true,"conectado":true,"ssid":"NILDOMAR-5G","sinal":68}}
+[53B] {"t":"game_mode","active":false,"profile":"balanced"}
+
+--- craft-dump (user) ---
+═ ARCHCRAFT ELITE · craft-dump v2 · era nativa 2.0 (v2.0.0) ═
+sessão: bus.sock em "/run/user/1000/elite/bus.sock" (uid 1000) · estado do dono em "/home/chris/.config/elite"
+pacote: elite-system 1.0-175.0
+
+hardware:
+  cpu: AMD Ryzen 5 5600 6-Core Processor
+  cpu vendor: AMD (a varredura do Modo de Jogo fala por aqui)
+  gpu vendor(es): card1: AMD (o plano veste por id PCI — zero hardcode)
+  memória: 31.2 GiB no total · 25.0 GiB disponível
+  gpu: 0a:00.0 VGA compatible controller: Advanced Micro Devices, Inc. [AMD/ATI] Navi 33 [Radeon RX 7600/7600 XT/7600M XT/7600S/7700S / PRO W7600] (rev cf)
+  vram: card1 · 8176 MiB (amdgpu)
+
+boot (cmdline do kernel vivo):
+  boot: mitigations=off PRESENTE
+  boot: nowatchdog PRESENTE
+  boot: amdgpu.ppfeaturemask=0xffffffff PRESENTE
+  boot: ntsync PRESENTE
+sysctl vivo:
+  vm.swappiness (a lei da casa: 180) = 180
+  vm.max_map_count (jogos: 1048576 — F16) = 1048576
+  tcp_congestion_control (a casa: bbr) = bbr
+  ulimit nofile da sessão: 1048576 (a casa: 1048576 · o drop-in 50-elite-nofile veste no próximo login — F29)
+  coredumps (janela de 7 dias (--since 2026-12-17)): 15 crash(es) — os últimos:
+    · -  Tue 2026-12-22 21:52:27 -03  8262 1000 1000 SIGSEGV inaccessible /usr/lib/firefox/firefox                             -
+    · -  Tue 2026-12-22 22:21:41 -03 18971 1000 1000 SIGSEGV inaccessible /usr/lib/firefox/firefox                             -
+    · -  Tue 2026-12-22 22:21:43 -03 41509 1000 1000 SIGTRAP truncated    /tmp/.mount_hydra_ebCdyH/hydra-plus              25.5M
+    · -  Tue 2026-12-22 22:42:03 -03 54564 1000 1000 SIGSEGV truncated    /usr/bin/mocktail                                44.7M
+    · -  Wed 2026-12-23 17:26:19 -03 34381 1000 1000 SIGABRT present      /usr/local/bin/craft-dump                        63.3K
+    · -  Wed 2026-12-23 17:28:24 -03 31514 1000 1000 SIGTRAP truncated    /tmp/.mount_hydra_KWtPWN/hydra-plus              22.4M
+    ── coredumpctl info 54564 (o resumo da casa):
+      · Signal: 11 (SEGV) si_code: SEGV_MAPERR
+      · Command Line: /usr/bin/mocktail
+      · Executable: /usr/bin/mocktail
+    ── coredumpctl info 34381 (o resumo da casa):
+      · Signal: 6 (ABRT) si_code: SI_TKILL
+      · Command Line: craft-dump
+      · Executable: /usr/local/bin/craft-dump
+      · #0  0x00007fcd698ad74b pthread_kill (libc.so.6 + 0xad74b)
+      · #1  0x00007fcd69844148 raise (libc.so.6 + 0x44148)
+      · #2  0x00007fcd698257f4 abort (libc.so.6 + 0x257f4)
+    ── coredumpctl info 31514 (o resumo da casa):
+      · Signal: 5 (TRAP) si_code: SI_KERNEL
+      · Command Line: /tmp/.mount_hydra_KWtPWN/hydra-plus --no-sandbox
+      · Executable: /tmp/.mount_hydra_KWtPWN/hydra-plus
+  tuning: zram0 vivo (8589934592)
+
+consumo global (free -m · swapon · zramctl):
+  RAM: 6363 MiB usados · 5363 MiB cache · 25610 MiB disponíveis (de 31973 MiB)
+  swap: 1 MiB em uso de 8191 MiB (o zram da casa, swappiness 180)
+  swapon: NAME       TYPE            SIZE    USED PRIO
+  swapon: /dev/zram0 partition 8589930496 1613824  100
+  zramctl: disksize zstd · dados 8G · comprimido em 369.1K (o zram trabalhando)
+
+serviços críticos:
+  serviço: systemd-networkd PRESENTE
+  serviço: systemd-resolved PRESENTE
+  serviço: iwd PRESENTE
+  serviço: bluetooth PRESENTE
+  serviço: scx-lavd PRESENTE
+  serviço: coolercontrold PRESENTE (v160: default-off — o marcador do dono ou o GUI na demanda)
+  scx-lavd.service: active
+  sched_ext: DISPONÍVEL (state=enabled)
+
+timers da casa (list-timers · os próximos):
+  Thu 2026-12-24 17:00:00 -03         23min -                                   - snapper-timeline.timer           snapper-timeline.service
+  Thu 2026-12-24 17:11:54 -03         35min Thu 2026-12-24 16:11:54 -03 24min ago snapper-cleanup.timer            snapper-cleanup.service
+  Thu 2026-12-24 22:03:59 -03      5h 27min Thu 2026-12-24 16:03:59 -03 32min ago elite-keyring-fix.timer          elite-keyring-fix.service
+  Fri 2026-12-25 00:00:00 -03            7h Thu 2026-12-24 12:37:01 -03         - shadow.timer                     shadow.service
+  Fri 2026-12-25 16:16:40 -03           23h Thu 2026-12-24 16:16:40 -03 20min ago systemd-tmpfiles-clean.timer     systemd-tmpfiles-clean.service
+  Mon 2026-12-28 00:00:00 -03        3 days Mon 2026-12-21 10:51:44 -03         - paccache.timer                   paccache.service
+  Mon 2026-12-28 01:03:27 -03        3 days Mon 2026-12-21 10:58:28 -03         - fstrim.timer                     fstrim.service
+  Sat 2027-01-02 13:15:02 -03  1 week 1 day Tue 2026-12-22 13:35:02 -03         - cachyos-rate-mirrors.timer       cachyos-rate-mirrors.service
+unidades failed: NENHUMA (o boot limpo de sempre)
+
+família nativa 2.0 (comms vivos · RSS · CPU% cumulativa · cmdline):
+  elite-daemon DE PÉ
+  craft-dock-rs DE PÉ
+  craft-bar-rs DE PÉ
+  · pid 1033 (craft-bar-rs): RSS 98 MiB · CPU 0.0% · cmdline: /usr/local/bin/craft-bar-rs
+  · pid 1034 (craft-dock-rs): RSS 103 MiB · CPU 0.0% · cmdline: /usr/local/bin/craft-dock-rs
+  · pid 21174 (elite-daemon): RSS 8 MiB · CPU 0.0% · cmdline: /usr/local/bin/elite-daemon session
+legado: NENHUMA era antiga viva (a lista 2.0 inteira limpa)
+
+top RSS · o SISTEMA inteiro (os 10 maiores):
+  · pid   4410 (Isolated Web Co): 1162 MiB
+  · pid   3972 (firefox): 771 MiB
+  · pid   2232 (Discord): 504 MiB
+  · pid   5353 (steamwebhelper): 447 MiB
+  · pid   5494 (steamwebhelper): 440 MiB
+  · pid  10654 (hydra-plus): 371 MiB
+  · pid   5618 (steamwebhelper): 363 MiB
+  · pid   4416 (Isolated Web Co): 357 MiB
+  · pid   2079 (Discord): 283 MiB
+  · pid   5289 (steam): 254 MiB
+top RSS · a INTERFACE (os processos do dono, os 10 maiores):
+  · pid   4410 (Isolated Web Co): 1162 MiB
+  · pid   3972 (firefox): 771 MiB
+  · pid   2232 (Discord): 504 MiB
+  · pid   5353 (steamwebhelper): 447 MiB
+  · pid   5494 (steamwebhelper): 440 MiB
+  · pid  10654 (hydra-plus): 371 MiB
+  · pid   5618 (steamwebhelper): 363 MiB
+  · pid   4416 (Isolated Web Co): 357 MiB
+  · pid   2079 (Discord): 283 MiB
+  · pid   5289 (steam): 254 MiB
+
+bus.sock VIVO (/run/user/1000/elite/bus.sock):
+  bus: 4 janela(s) na sessão
+  bus: janela focada — foot
+  bus: mesa 1/4 (1)
+  bus: sem mídia (nenhum player MPRIS no ar)
+  bus: modo de jogo inativo
+  bus: áudio — saída HB200 (66 · Bluetooth)
+
+modo de jogo (F29 — o fio × o sysfs):
+  CONFERE — o jogo inativo com o chão limpo
+  gamemoded: VIVO · ClientCount = 0 (o ouvidor F29 veste/devolve por aqui)
+
+flatpak (os overrides do afinador F29):
+  --user:
+    · MESA_SHADER_CACHE_MAX_SIZE=12G
+  --system: nada do afinador (a passada ainda não vestiu — o .path acorda na instalação)
+
+áudio: default do PipeWire = bluez_output.ED_25_F0_0E_B7_A4.1
+  wpctl: PipeWire 'pipewire-0' [1.6.12, chris@archpc, cookie:270175444]
+  wpctl:  └─ Clients:
+  wpctl:         32. pipewire                            [1.6.12, chris@archpc, pid:1272]
+  wpctl:         33. WirePlumber                         [1.6.12, chris@archpc, pid:1271]
+  wpctl:         48. WirePlumber [client]                [1.6.12, chris@archpc, pid:1271]
+  wpctl:         49. xdg-desktop-portal                  [1.6.12, chris@archpc, pid:1049]
+  wpctl:         50. xdg-desktop-portal-wlr              [1.6.12, chris@archpc, pid:1306]
+  wpctl:         84. WEBRTC VoiceEngine                  [1.6.12, chris@archpc, pid:2232]
+  wpctl:         85. WEBRTC VoiceEngine                  [1.6.12, chris@archpc, pid:2232]
+  wpctl:         86. discord                             [1.6.12, chris@archpc, pid:2322]
+  wpctl:         87. discord_hardware_mute               [1.6.12, chris@archpc, pid:2232]
+  wpctl:         89. Firefox                             [1.6.12, chris@archpc, pid:3972]
+  wpctl:        103. Steam                               [1.6.12, chris@archpc, pid:5289]
+  wpctl:        104. Steam Voice Settings                [1.6.12, chris@archpc, pid:5289]
+  wpctl:        112. Chromium input                      [1.6.12, chris@archpc, pid:5730]
+  wpctl:        114. Firefox                             [1.6.12, chris@archpc, pid:3972]
+  sink: 67	alsa_output.pci-0000_0a_00.1.hdmi-stereo	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  sink: 68	alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo	PipeWire	s24le 2ch 48000Hz	SUSPENDED
+  sink: 188	bluez_output.ED_25_F0_0E_B7_A4.1	PipeWire	s16le 2ch 48000Hz	RUNNING
+  sink: 576	alsa_output.pci-0000_0c_00.4.pro-output-0	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  sink: 577	alsa_output.pci-0000_0c_00.4.pro-output-1	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 67	alsa_output.pci-0000_0a_00.1.hdmi-stereo.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 68	alsa_output.usb-MV-SILICON_fifine_Microphone_20190808-00.analog-stereo.monitor	PipeWire	s24le 2ch 48000Hz	SUSPENDED
+  source: 69	alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback	PipeWire	s24le 1ch 48000Hz	RUNNING
+  source: 188	bluez_output.ED_25_F0_0E_B7_A4.1.monitor	PipeWire	s16le 2ch 48000Hz	RUNNING
+  source: 576	alsa_output.pci-0000_0c_00.4.pro-output-0.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 577	alsa_output.pci-0000_0c_00.4.pro-output-1.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 578	alsa_input.pci-0000_0c_00.4.pro-input-0	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+  source: 579	alsa_input.pci-0000_0c_00.4.pro-input-2	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+áudio: default de ENTRADA = alsa_input.usb-MV-SILICON_fifine_Microphone_20190808-00.mono-fallback
+
+janelas X11 (display :0 · xwininfo -root -tree): 65
+  janela X11: steam · '(sem nome)' 203x233 em 121,64
+  janela X11: (sem classe) · '(sem nome)' 203x233 em 121,64
+  janela X11: (sem classe) · '(sem nome)' 203x233 em 121,64
+  janela X11: (sem classe) · '(sem nome)' 203x233 em 121,64
+  janela X11: steam · '(sem nome)' 118x264 em 772,215
+  janela X11: (sem classe) · '(sem nome)' 118x264 em 772,215
+  janela X11: (sem classe) · '(sem nome)' 118x264 em 772,215
+  janela X11: (sem classe) · '(sem nome)' 118x264 em 772,215
+  janela X11: steam · '(sem nome)' 132x165 em 640,215
+  janela X11: (sem classe) · '(sem nome)' 132x165 em 640,215
+  janela X11: (sem classe) · '(sem nome)' 132x165 em 640,215
+  janela X11: (sem classe) · '(sem nome)' 132x165 em 640,215
+  janelas X11: ... e mais 53 (o papel corta em 12 — o xwininfo de mão fala o resto)
+
+auditoria profunda (F3 · o papel que o rig lê sem shell nenhum):
+  escuro: gsettings color-scheme = 'prefer-dark' (o dconf do dono — o bus vivo)
+  escuro: ini gtk-4 gtk-application-prefer-dark-theme = true ("/home/chris/.config/gtk-4.0/settings.ini")
+  escuro: CONFERE — o escuro de ponta a ponta (dconf + ini)
+  fio × pipewire: CONFERE — o fio espelha o PipeWire (a mesma classe de saída)
+  polkit: (requer sudo) execute o craft-dump elevado para ler as regras e validar os arquivos do pacote
+  pacman -Qkk polkit: (requer sudo)
+  residuais: ZERO fósseis da whitelist no chão (o debloat F1 venceu — a trava L-1 segue)
+
+vigília (idle.conf do dono · os três tempos):
+  trava: LOCK_MIN=10 min de inatividade
+  sono: SUSPEND_MIN=20 de travado (a vigília E60)
+  conf: "/home/chris/.config/elite/idle.conf" (o daemon relê a cada armação)
+
+monitores (wlr-randr · os primeiros 30):
+  DP-2 "AOC 24G42HE 204Q3XA005892 (DP-2)"
+    Make: AOC
+    Model: 24G42HE
+    Serial: 204Q3XA005892
+    Physical size: 530x300 mm
+    Enabled: yes
+    Modes:
+      1920x1080 px, 60.000000 Hz (preferred)
+      1920x1080 px, 200.000000 Hz
+      1920x1080 px, 144.003006 Hz (current)
+      1920x1080 px, 120.000000 Hz
+      1920x1080 px, 119.879997 Hz
+      1920x1080 px, 120.002998 Hz
+      1920x1080 px, 60.000000 Hz
+      1920x1080 px, 59.939999 Hz
+      1920x1080 px, 50.000000 Hz
+      1280x1024 px, 75.025002 Hz
+      1280x1024 px, 60.020000 Hz
+      1280x720 px, 60.000000 Hz
+      1280x720 px, 59.939999 Hz
+      1280x720 px, 50.000000 Hz
+      1024x768 px, 119.926003 Hz
+      1024x768 px, 99.990997 Hz
+      1024x768 px, 75.028999 Hz
+      1024x768 px, 70.069000 Hz
+      1024x768 px, 60.004002 Hz
+      832x624 px, 74.551003 Hz
+      800x600 px, 119.932999 Hz
+      800x600 px, 99.862000 Hz
+      800x600 px, 75.000000 Hz
+
+persistência do monitor (displays.conf × wlr-randr):
+  salvo: DP-2|mode:1920x1080@144.003006|pos:0,0|scale:1.000000|transform:normal|adaptive:disabled
+  DP-2: CONFERE (1920x1080@144.003006 aplicado — os Hz escolhidos vivos no boot)
+  stamp: ok ("/run/user/1000/elite/display-applied")
+
+wake-guard (a política de quem acorda a máquina):
+  ── A POLÍTICA (1.0-108 — a LEI PURA): TODO o USB dorme (teclado incluso — o dongle
+     matou a exceção de era); despertar SÓ na mão do dono UNIVERSAL — power (PWRB/PBTN),
+     sleep (SLPB), PS2K e LID (a tampa do notebook; dongle nenhum finge ser PS/2)
+  ── controladores USB PCI (todos dormem — o elo ACPI de cada um idem):
+    0000:02:00.0 class=0x0c0330 wakeup=disabled (dorme — o elite-acpi-wakeup sela o elo ACPI)
+    0000:0c:00.3 class=0x0c0330 wakeup=disabled (dorme — o elite-acpi-wakeup sela o elo ACPI)
+  ── dispositivos USB (todos dormem):
+    1-1          dorme (wakeup=disabled)
+    1-5          dorme (wakeup=disabled)
+    1-8          dorme (wakeup=disabled)
+    1-9          dorme (wakeup=disabled)
+    3-2          dorme (wakeup=disabled)
+
+runtime da sessão ($XDG_RUNTIME_DIR = /run/user/1000):
+  at-spi · dir
+  bus · socket
+  dconf · dir
+  discord-ipc-0 · socket
+  doc · dir
+  elite · dir
+  gnupg · dir
+  gvfs · dir
+  gvfsd · dir
+  keyring · dir
+  p11-kit · dir
+  pipewire-0 · socket
+  pipewire-0-manager · socket
+  pipewire-0-manager.lock · arquivo
+  pipewire-0.lock · arquivo
+  pulse · dir
+  systemd · dir
+  varlink · dir
+  wayland-0 · socket
+  wayland-0.lock · arquivo
+
+erros do boot (journalctl -p err -b, os últimos 30 · os → são a perícia):
+  Dec 24 16:01:43 archpc kernel: virt/tdx: TDX not supported by the host platform
+  → conhecido: a sonda Intel TDX em CPU AMD — ruído do kernel (benigno em Ryzen)
+  Dec 24 16:01:43 archpc kernel: usbhid 3-4:1.4: couldn't find an input interrupt endpoint
+  → conhecido: interface de controle USB sem endpoint de interrupção (dispositivo composto, p.ex. o microfone) — o dispositivo segue funcional (benigno)
+  Dec 24 16:01:43 archpc kernel: amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
+  → esperado: o amdgpu.ppfeaturemask=0xffffffff da casa acende o overdrive (a lei do tuning, não defeito)
+  Dec 24 16:02:46 archpc steam-runtime-steam-remote[5065]: E: Steam is not running: No such device or address
+
+swaync: 0 reinícios por SIGTERM no boot CORRENTE (o recorte do marcador F3 A-2 + o journal -b; o guard de posse do lock veste — E201 F4a)
+
+pacotes: 938 instalados · 266 explícitos · 3 locais/AUR
+pacotes órfãos (pacman -Qdtq): NENHUM (zero resíduo)
+flatpaks (flatpak list --app): 3 app(s)
+  com.anydesk.Anydesk
+  com.hypixel.HytaleLauncher
+  io.mrarm.mcpelauncher
+pacman (as 80 linhas recentes — a dose de antes e a de agora):
+  [2026-12-24T16:00:11-0300] [PACMAN] Running 'pacman -S --needed sbctl sbsigntools tpm2-tools efibootmgr cachyos-eac-signing-key'
+  [2026-12-24T16:00:10-0300] [ALPM-SCRIPTLET] Generating EFI bundles....
+  [2026-12-24T16:00:10-0300] [ALPM] running 'zz-sbctl.hook'...
+  [2026-12-24T16:00:10-0300] [ALPM] running 'gtk-update-icon-cache.hook'...
+  [2026-12-24T16:00:10-0300] [ALPM] running 'glib-compile-schemas.hook'...
+  [2026-12-24T16:00:10-0300] [ALPM] running 'elite-session-restart.hook'...
+  [2026-12-24T16:00:07-0300] [ALPM] running 'elite-post-transaction.hook'...
+  [2026-12-24T16:00:06-0300] [ALPM] running 'dbus-reload.hook'...
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] [0m
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] [*] Core system package upgraded, You need to reboot the machine.
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] [1;31m
+  [2026-12-24T16:00:06-0300] [ALPM] running 'archcraft-reboot-required.hook'...
+  [2026-12-24T16:00:06-0300] [ALPM] running 'archcraft-hook-zsh.hook'...
+  [2026-12-24T16:00:06-0300] [ALPM] running '95-systemd-boot-cachyos-signed.hook'...
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] ==> Post processing done
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] Not signing /boot/vmlinuz-linux-cachyos-eac, it is signed by CachyOS for Easy Anti-Cheat
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET]   -> Running post hook: [sbctl]
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] ==> Running post hooks
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] ==> Initcpio image generation successful
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET]   -> Early uncompressed CPIO image generation successful
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] ==> Creating zstd-compressed initcpio image: '/boot/initramfs-linux-cachyos-eac.img'
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET] ==> Generating module dependencies
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET]   -> Running build hook: [filesystems]
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET]   -> Running build hook: [plymouth]
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET]   -> Running build hook: [consolefont]
+  [2026-12-24T16:00:06-0300] [ALPM-SCRIPTLET]   -> Running build hook: [keymap]
+  [2026-12-24T16:00:05-0300] [ALPM-SCRIPTLET]   -> Running build hook: [keyboard]
+  [2026-12-24T16:00:05-0300] [ALPM-SCRIPTLET]   -> Running build hook: [block]
+  [2026-12-24T16:00:05-0300] [ALPM-SCRIPTLET]   -> Running build hook: [modconf]
+  [2026-12-24T16:00:04-0300] [ALPM-SCRIPTLET]   -> Running build hook: [kms]
+  [2026-12-24T16:00:04-0300] [ALPM-SCRIPTLET]   -> Running build hook: [microcode]
+  [2026-12-24T16:00:04-0300] [ALPM-SCRIPTLET]   -> Running build hook: [autodetect]
+  [2026-12-24T16:00:04-0300] [ALPM-SCRIPTLET]   -> Running build hook: [udev]
+  [2026-12-24T16:00:03-0300] [ALPM-SCRIPTLET]   -> Running build hook: [base]
+  [2026-12-24T16:00:03-0300] [ALPM-SCRIPTLET] ==> Starting build: '7.4.0-2-cachyos-eac'
+  [2026-12-24T16:00:03-0300] [ALPM-SCRIPTLET]   -> -k /boot/vmlinuz-linux-cachyos-eac -g /boot/initramfs-linux-cachyos-eac.img
+  [2026-12-24T16:00:03-0300] [ALPM-SCRIPTLET] ==> Using default configuration file: '/etc/mkinitcpio.conf'
+  [2026-12-24T16:00:03-0300] [ALPM-SCRIPTLET] ==> Building image from preset: /etc/mkinitcpio.d/linux-cachyos-eac.preset: 'default'
+  [2026-12-24T16:00:03-0300] [ALPM] running '90-mkinitcpio-install.hook'...
+  [2026-12-24T16:00:03-0300] [ALPM] running '36-systemd-modules-load.hook'...
+  [2026-12-24T16:00:03-0300] [ALPM] running '35-systemd-update.hook'...
+  [2026-12-24T16:00:03-0300] [ALPM] running '35-systemd-udev-reload.hook'...
+  [2026-12-24T16:00:03-0300] [ALPM] running '35-systemd-enqueue-marked.hook'...
+  [2026-12-24T16:00:03-0300] [ALPM] running '30-update-mime-database.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM] running '30-systemd-daemon-reload-user.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM] running '30-systemd-daemon-reload-system.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM-SCRIPTLET] Couldn't write 'fq' to 'net/core/default_qdisc', ignoring: No such file or directory
+  [2026-12-24T16:00:02-0300] [ALPM-SCRIPTLET] Couldn't write '4096' to 'net/core/netdev_max_backlog', ignoring: No such file or directory
+  [2026-12-24T16:00:02-0300] [ALPM] running '25-systemd-sysctl.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM] running '25-systemd-hwdb.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM] running '25-systemd-catalog.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM] running '21-systemd-tmpfiles.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM] running '20-systemd-sysusers.hook'...
+  [2026-12-24T16:00:02-0300] [ALPM] transaction completed
+  [2026-12-24T16:00:02-0300] [ALPM] upgraded webkitgtk-6.0 (2.54.5-1 -> 2.54.6-1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded systemd-sysvcompat (262.3-1 -> 263-1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded systemd-resolvconf (262.3-1 -> 263-1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded systemd-boot-cachyos-signed (262.3_1-1 -> 263_1-1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded snapper (0.13.2-2.1 -> 0.13.2-3.1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded rate-mirrors (0.36.0-1 -> 0.36.0-2)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded iproute2 (7.3.0-1.1 -> 7.4.0-1.1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded imath (3.2.3-1.1 -> 3.2.3-2.1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded hdf5 (2.3.0-1.1 -> 2.3.1-1.1)
+  [2026-12-24T16:00:01-0300] [ALPM] upgraded fmt (12.2.0-1.1 -> 12.2.1-1.1)
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] ═══════════════════════════════════════════════════════════════════════════════════════════════
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] → Sessão pronta: nada pede reinício.
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] · Sessão:          labwc VIVO — o reconfigure aplicou o novo rc.xml na hora, sem logout
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] · Firefox:         política XDG do file-picker viva · cursor default: Bibata em /usr/share + skel
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] · Timers:          paccache(-k2)/fstrim/timesyncd habilitados
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] · Peles da casa:   já em dia (nada a renovar)
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] · GRUB/bootloader: sem mudança · kernel: sem kernel novo (o veredito final de reboot é do hook pós-transação)
+  [2026-12-24T16:00:00-0300] [ALPM-SCRIPTLET] ═══ elite-post-upgrade · RESUMO DA DOSE (o papel completo: /var/log/elite-post-upgrade.log) ═══
+  [2026-12-24T15:59:40-0300] [ALPM] upgraded elite-system (1.0-174.0 -> 1.0-175.0)
+  [2026-12-24T15:59:40-0300] [ALPM] upgraded libarchive (3.8.11-2.1 -> 3.8.12-2.1)
+  [2026-12-24T15:59:40-0300] [ALPM] upgraded power-profiles-daemon (0.30-3 -> 0.30-4)
+  [2026-12-24T15:59:40-0300] [ALPM-SCRIPTLET]      /usr/share/doc/systemd/NEWS
+  [2026-12-24T15:59:40-0300] [ALPM-SCRIPTLET]    NEWS for what changed, or if you observe unexpected behavior:
+  [2026-12-24T15:59:40-0300] [ALPM-SCRIPTLET] :: This is a systemd feature update. You may want to have a look at
+  [2026-12-24T15:59:40-0300] [ALPM] upgraded systemd (262.3-1 -> 263-1)
+  [2026-12-24T15:59:40-0300] [ALPM] warning: directory permissions differ on /usr/share/polkit-1/rules.d/, filesystem: 750  package: 755
+
+XML da sessão (rc.xml · menu.xml):
+  rc.xml: VÁLIDO (sintaxe E semântica labwc — o juiz embutido da casa)
+  menu.xml: VÁLIDO (sintaxe E semântica labwc — o juiz embutido da casa)
+  cruzamento: 4 ShowMenu, TODOS com <menu id> definido (o teclado nunca aponta para o nada)
+═ fim do papel — a sessão é o juiz, o papel é a testemunha ═
+
+--- craft-dump polkit (sudo) ---
+  polkit: 44 action(s) .policy · 10 rule(s) .rules no chão
+  polkit: nenhuma action da casa (rig de prova — nomeado)
+  pacman -Qkk polkit:
+    exit status: exit status: 1
+    polkit: total de 253 arquivos, 3 arquivos alterados
+    atenção: polkit: /usr/lib/polkit-1/polkit-agent-helper-1 (Permissões incorretas)
+    atenção: polkit: /usr/share/polkit-1/rules.d (GID incorreto)
+    atenção: polkit: /usr/share/polkit-1/rules.d (Permissões incorretas)
+    atenção: polkit: /usr/share/polkit-1/rules.d/50-default.rules (GID incorreto)
+  residuais: ZERO fósseis da whitelist no chão (o debloat F1 venceu — a trava L-1 segue)
+
