@@ -82,6 +82,19 @@ use elite_core::{BusMsg, WindowInfo, WorkspaceInfo};
 
 use crate::{idle as casa_idle, workspace};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct EfeitosAtivacao {
+    fecha_overlays: bool,
+    aprende_mesa: bool,
+}
+
+fn efeitos_ativacao(ativada: bool, era_focada: bool) -> EfeitosAtivacao {
+    EfeitosAtivacao {
+        fecha_overlays: ativada,
+        aprende_mesa: ativada && !era_focada,
+    }
+}
+
 /// o contador dos ids da casa (o mesmo id que cruza o bus).
 fn proximo_id() -> u32 {
     NEXT_ID.fetch_add(1, Ordering::Relaxed)
@@ -1355,7 +1368,7 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                         _ => {}
                     }
                 }
-                let focou;
+                let efeitos;
                 {
                     // 1.0-110 T2 — UM lock: a flag, o anel MRU e a lista
                     // mudam JUNTOS (o estado único)
@@ -1365,14 +1378,14 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     r.minimized = min;
                     r.focused = act;
                     r.fullscreen = full;
-                    focou = act && !era_focado;
+                    efeitos = efeitos_ativacao(act, era_focado);
                     if act {
                         // o anel MRU: quem ganha foco sobe para o TOPO
                         j.mru.retain(|x| *x != *id);
                         j.mru.insert(0, *id);
                     }
                 }
-                if act {
+                if efeitos.fecha_overlays {
                     // F27 (1.0-147) — A GAVETA DESCE EM TODA ATIVAÇÃO (o
                     // alargamento do E150: a evidência do dono — Alt+Tab
                     // (NextWindow) com a gaveta viva deixa a janela no
@@ -1388,11 +1401,11 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     // veste quem está vivo — sem gaveta, zero efeito,
                     // o /proc de sempre é a única moeda).
                     crate::gaveta_desce();
-                }
-                if focou {
                     crate::nucleo::pub_bus(&BusMsg::FechaOverlays {
                         who: format!("elite-daemon-focus:{id}"),
                     });
+                }
+                if efeitos.aprende_mesa {
                     // E194 T3 — TODO FOCO APRENDE A MESA (o buraco de era:
                     // o aprendizado só corria atrás do PULO sintetizado da
                     // barra — a janela aberta pelo clique da DOCK nunca era
@@ -1633,6 +1646,8 @@ impl Dispatch<wayland_client::protocol::wl_seat::WlSeat, ()> for Estado {
 #[cfg(test)]
 mod tests {
     use super::anel_no_nascimento;
+    use super::efeitos_ativacao;
+    use super::EfeitosAtivacao;
     use super::mudanca_de_outputs;
     use crate::workspace::reconcilia_de;
 
@@ -1667,6 +1682,34 @@ mod tests {
         assert_eq!(mudanca_de_outputs(1, 2), Some(2), "a segunda tela pluga — o fio fala");
         assert_eq!(mudanca_de_outputs(2, 1), Some(1), "a segunda tela desce — o fio fala");
         assert_eq!(mudanca_de_outputs(3, 0), Some(0), "a sessão sem saída fala o zero");
+    }
+
+    #[test]
+    fn v173_ativacao_repetida_fecha_overlays_sem_reaprender_mesa() {
+        assert_eq!(
+            efeitos_ativacao(true, true),
+            EfeitosAtivacao {
+                fecha_overlays: true,
+                aprende_mesa: false,
+            },
+            "Alt+Tab fecha overlays mesmo se o compositor repetir activated"
+        );
+        assert_eq!(
+            efeitos_ativacao(true, false),
+            EfeitosAtivacao {
+                fecha_overlays: true,
+                aprende_mesa: true,
+            },
+            "a transição real também fecha overlays e aprende a mesa"
+        );
+        assert_eq!(
+            efeitos_ativacao(false, false),
+            EfeitosAtivacao {
+                fecha_overlays: false,
+                aprende_mesa: false,
+            },
+            "estado sem ativação não deve fechar overlays"
+        );
     }
 
     /// v170.6 — A RECONCILIAÇÃO DO desk=None DE ARRANQUE (a lacuna da

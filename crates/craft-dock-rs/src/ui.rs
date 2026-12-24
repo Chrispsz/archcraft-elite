@@ -234,6 +234,11 @@ extern "C" fn on_signal(sig: i32) {
     }
 }
 
+fn fecha_overlays_cruzados(st: &Rc<RefCell<State>>) {
+    dismiss_overlays();
+    publica_fecha_overlays(st);
+}
+
 /// As mensagens da thread de fundo para a UI (a ENTREGA é um idle POR
 /// quadro na ponte viva — 1.0-110 T1: a thread NUNCA toca GTK e a UI
 /// NUNCA mais drena em cadência de 50ms).
@@ -305,6 +310,7 @@ struct RawRow {
 struct State {
     window: gtk::ApplicationWindow,
     pill: gtk::Box,
+    workspace_label: gtk::Label,
     shown: bool,
     // pins: os fixados (dock-pins, NA ORDEM do arquivo) · dyns/raws:
     // os dinâmicos por desktop-id e os SEM-NOME por chave de app_id
@@ -330,11 +336,8 @@ struct State {
     // o snapshot da sessão (a JANELA é a verdade — v2.10.3)
     snap: sock::Snapshot,
     tl_alive: bool,
-    /// 1.0-100 — a mesa corrente da sessão (o bus `Workspace`): a régua
-    /// da bolinha running (E194 T3 — a CHEIA acende SÓ com janela NA
-    /// mesa corrente; F24 (1.0-144) — a MEIA-LUZ (.outra-mesa) acende
-    /// para o app vivo SÓ em outra mesa e o clique ATIVA a janela DELE
-    /// trocando o viewport no labwc).
+    /// v173.0 — mesa corrente: limita janelas visíveis e alimenta o
+    /// marcador explícito da mesa ativa.
     mesa: u32,
     /// v168 — O TOTAL DE MESAS (o WorkspaceInfo.count do bus: o total
     /// real da sessão — a régua do rolamento da pílula)
@@ -602,6 +605,10 @@ fn build(app: &gtk::Application) {
     let pill = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     pill.set_widget_name("dockbox");
     pill.set_margin_bottom(PILL_FLOAT);
+    let workspace_label = gtk::Label::new(Some("Mesa 1/1"));
+    workspace_label.add_css_class("workspace-indicator");
+    workspace_label.set_tooltip_text(Some("Mesa ativa; role a dock para trocar de mesa"));
+    pill.append(&workspace_label);
     window.set_child(Some(&pill));
     // BLOCO 3 — O OUVIDOR DO MONITOR (a ordem do dono: GdkMonitor/
     // wl_output por EVENTO, zero polling): entra com a pílula já viva —
@@ -665,6 +672,7 @@ fn build(app: &gtk::Application) {
     let st = Rc::new(RefCell::new(State {
         window,
         pill,
+        workspace_label,
         shown: true,
         pins: Vec::new(),
         dyns: HashMap::new(),
@@ -728,6 +736,7 @@ fn build(app: &gtk::Application) {
             if dy.abs() < 0.5 || !st_mesa.borrow().tl_alive {
                 return glib::Propagation::Stop;
             }
+            fecha_overlays_cruzados(&st_mesa);
             let (atual, total) = {
                 let s = st_mesa.borrow();
                 (s.mesa, s.mesas_total)
@@ -1018,19 +1027,24 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             }
         }
         Msg::Mesa(n, total) => {
-            // 1.0-100 — A MESA NOVA (sync do rc.xml): as CLASSES re-vestem
-            // na hora e o conjunto visível re-monta pelo diff-guard (v160 ·
-            // paridade com o Alt+Tab do labwc: o botão do app vivo mora na
-            // mesa DELE — a troca muda quem está na vista e o guard só
-            // remonta o que mudou)
-            let mudou = {
+            let (mudou, texto, dica, label, pill, window) = {
                 let mut s = st.borrow_mut();
                 let novo = n.max(1);
                 let mudou = s.mesa != novo;
                 s.mesa = novo;
                 s.mesas_total = total.max(1);
-                mudou
+                (
+                    mudou,
+                    format!("Mesa {}/{}", s.mesa, s.mesas_total),
+                    format!("Mesa ativa {} de {}; role a dock para trocar", s.mesa, s.mesas_total),
+                    s.workspace_label.clone(),
+                    s.pill.clone(),
+                    s.window.clone(),
+                )
             };
+            label.set_label(&texto);
+            label.set_tooltip_text(Some(&dica));
+            flush_superficie(&pill, &window);
             update_indicators(&st.borrow());
             // E198 T5 — O RESSYNC SÓ NA MUDANÇA REAL DA MESA (a lição
             // da run 8cf3bb1 flagrou em carne: pedir o quadro em TODA
@@ -1570,10 +1584,9 @@ fn repack(s: &State) {
     for w in kids {
         pill.remove(&w);
     }
-    // v160 · paridade com o Alt+Tab do labwc — OS PINS SÃO LANÇADORES E
-    // FICAM VISÍVEIS EM TODA MESA (o botão que mora na mesa da janela é
-    // o dinâmico/raw; o pin é a porta de lançamento da casa — a bolinha
-    // .running/.outra-mesa é quem conta a história da mesa corrente)
+    pill.append(&s.workspace_label);
+    // Pins seguem como lançadores em todas as mesas; janelas e indicadores
+    // dos apps abertos ficam limitados à mesa ativa.
     for row in &s.pins {
         pill.append(&row.button);
     }
@@ -2448,7 +2461,7 @@ fn aplica_drop(st: &Rc<RefCell<State>>, origem: &str, alvo: &str, antes: bool) {
         // sobrevive ao drop que veste a casa)
         let botoes: Vec<gtk::Button> = s.pins.iter().map(|r| r.button.clone()).collect();
         for b in botoes.iter().rev() {
-            s.pill.reorder_child_after(b, None::<&gtk::Button>);
+            s.pill.reorder_child_after(b, Some(&s.workspace_label));
         }
         let janela = s.window.clone();
         let pill = s.pill.clone();
@@ -2817,20 +2830,16 @@ fn remove_desktop_gerado(st: &Rc<RefCell<State>>, id_local: &str) {
 
 /// As janelas REAIS de um alvo no snapshot atual (strict = o verbo
 /// DESTRUTIVO: o título nunca manda WM_DELETE — a lei E36).
-/// v165 — A DOCK É DO APP ABERTO (a régua da bancada: "com janela(s)
-/// aberta(s), clique esquerdo SEMPRE foca/restaura/alterna entre as
-/// janelas daquele app" — o filtro por mesa de v164 MORREU com a
-/// evidência do dump-unificado-v164 §2: a tag sem metadado real do
-/// wlr-foreign-toplevel ESCONDIA janela viva e fazia o clique abrir
-/// SEGUNDA instância). O conjunto é TODAS as janelas do app — a tag
-/// da mesa segue informativa no quadro do bus.
+/// v173.0 — o casamento do app é amplo, mas ações e indicadores usam
+/// somente janelas presentes na mesa corrente; pins seguem globais.
 fn windows_of_state(s: &State, act: &Act, strict: bool) -> Vec<u64> {
-    match act {
+    let ids = match act {
         Act::App { cands, name, .. } => {
             sock::windows_of_key(&s.snap, cands, name, strict)
         }
         Act::Raw { key, .. } => sock::raw_windows(&s.snap, key, strict),
-    }
+    };
+    sock::windows_na_mesa(&s.snap, &ids, s.mesa)
 }
 
 /// A chave do guard/anel de um alvo (did do .desktop ou `raw:<key>`).
@@ -2881,20 +2890,12 @@ fn pede_verbo(st: &Rc<RefCell<State>>, req: elite_core::BusReq) -> bool {
     ok
 }
 
-/// O ESQUERDO — foca/cicla (v2.10.1 + E71 + E89 → v165): 1 janela →
-/// foca/restaura (ou MINIMIZA se ela é a focada — o toggle); N → cicla
+/// O ESQUERDO — foca/cicla: 1 janela na mesa ativa → foca/restaura (ou
+/// minimiza se já focada); N → cicla
 /// ENTRE elas (o anel por id, a memória é de quem clicou); 0 → UMA
 /// LIST FRESCA julga (a prova no lançamento) e só então abre (com o
 /// guard de 8s no gargalo único).
-/// v165 — A RÉGULA DA BANCADA (o dump-unificado-v164 §2 nomeou o réu:
-/// o filtro por mesa de v164 escondia janela viva e fazia o esquerdo
-/// abrir SEGUNDA instância): o conjunto é TODAS as janelas ABERTAS do
-/// app, de QUALQUER mesa — o foco de janela de outra mesa viaja o
-/// viewport pelo Activate do daemon (o gesto Windows de sempre). Nova
-/// instância é gesto EXPLÍCITO: clique do MEIO, Shift+clique ou o item
-/// "Nova janela" do menu do direito.
 fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
-    dismiss_overlays();
     let key = act_key(act);
     let wids = windows_of_state(&st.borrow(), act, false);
     if wids.is_empty() {
@@ -2909,6 +2910,7 @@ fn on_left(st: &Rc<RefCell<State>>, act: &Act) {
         launch(st, act, Some(&key));
         return;
     }
+    fecha_overlays_cruzados(st);
     if !st.borrow().tl_alive {
         // daemon morto: o foco é NATIVO do protocolo no daemon — o
         // conjunto VIVO do app manda o verbo pelo fio da reconexão
@@ -3011,6 +3013,7 @@ fn on_scroll_app(st: &Rc<RefCell<State>>, act: &Act, dy: f64) -> bool {
         }
     };
     if let Some(n) = nxt {
+        fecha_overlays_cruzados(st);
         if pede_verbo(st, elite_core::BusReq::Activate { id: n as u32 }) {
             st.borrow_mut().last_act.insert(key, n);
             log(&format!(
@@ -3068,6 +3071,7 @@ fn on_middle(st: &Rc<RefCell<State>>, act: &Act) {
         log("encerrar: sem fio do daemon (o foco/fecho é nativo do protocolo nele)");
         return;
     }
+    fecha_overlays_cruzados(st);
     for id in &wids {
         if pede_verbo(st, elite_core::BusReq::Close { id: *id as u32 }) {
             log(&format!("encerrado por id {id} (o eco chega pelo fio)"));
@@ -3091,11 +3095,10 @@ fn launch(st: &Rc<RefCell<State>>, act: &Act, key: Option<&str>) {
 }
 
 fn launch_cmd(st: &Rc<RefCell<State>>, cmd: &str, key: Option<&str>) {
-    dismiss_overlays();
+    fecha_overlays_cruzados(st);
     // F20 — o lançamento de janela externa AVISA A CASA pelo fio (a
     // gaveta e os popovers de TODAS as superfícies descem: a janela
     // nova nasce À VISTA, sem overlay de era na frente dela)
-    publica_fecha_overlays(st);
     if cmd.is_empty() {
         return;
     }
@@ -3221,6 +3224,9 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     {
         let s = st.borrow();
         for w in s.snap.windows.values() {
+            if !sock::na_mesa_viva(w, s.mesa) {
+                continue;
+            }
             // E195 T4 — A DENYLIST INTERNA (a diretriz: craft-*, elite-*
             // e xdg-desktop-portal* NUNCA nascem botão — são diálogos e
             // motores da casa, não apps do dono; o ícone fantasma que
@@ -3228,11 +3234,6 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
             if app_id_negado(&w.app_id) {
                 continue;
             }
-            // v165 — O BOTÃO É DO APP ABERTO (a régua da bancada: o
-            // filtro por mesa de v160/v164 MORREU — o dinâmico/raw
-            // nasce para janela ABERTA em QUALQUER mesa, a MESMA
-            // língua do clique e da bolinha; a cobertura F10 e a
-            // denylist seguem sobre o conjunto TODO)
             if !w.app_id.is_empty() && !chaves.contains(&w.app_id) {
                 chaves.push(w.app_id.clone());
             }
@@ -3241,10 +3242,8 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     // (2) current: did → (entry, comm) — resolve PELO ÍNDICE (o
     // comm "bazaar" acha o io.github.kolunmi.Bazaar.desktop: nome
     // "Bazaar", ícone oficial, NUNCA raw — a ordem do dono E132)
-    // v165 — O FILTRO DE MESA MORREU AQUI TAMBÉM (a régua da bancada:
-    // o botão do app vivo nasce com a janela ABERTA, de qualquer mesa —
-    // a MESMA língua do clique e da bolinha; o diff-guard é a dieta:
-    // remonta SÓ quando o conjunto visível muda de verdade)
+    // O diff-guard remonta os dinâmicos apenas quando muda o conjunto
+    // de apps com janela na mesa ativa.
     let mut current: Vec<(String, icons::DesktopEntry)> = Vec::new();
     {
         let s = st.borrow();
@@ -3273,11 +3272,12 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
         let s = st.borrow();
         if s.tl_alive {
             for w in s.snap.windows.values() {
+                if !sock::na_mesa_viva(w, s.mesa) {
+                    continue;
+                }
                 if w.title.trim().is_empty() || app_id_negado(&w.app_id) {
                     continue;
                 }
-                // v165 — a régua da bancada: dinâmico de título para
-                // janela ABERTA em qualquer mesa (a MESMA língua do clique)
                 let Some(entry) =
                     icons::resolve_por_titulo(&s.name_index, &s.entries, &w.title)
                 else {
@@ -3338,6 +3338,9 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 ));
             }
             for w in s.snap.windows.values() {
+                if !sock::na_mesa_viva(w, s.mesa) {
+                    continue;
+                }
                 if covered.contains(&w.id) {
                     continue;
                 }
@@ -3353,10 +3356,7 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
                 if app_id_negado(&w.app_id) {
                     continue;
                 }
-                // v165 — o raw também é do app aberto: a janela de
-                // QUALQUER mesa nasce botão (a cobertura F10 e a
-                // denylist de cima já julgaram o conjunto TODO — o
-                // guard aqui é o do BOTÃO)
+                // RAWs também representam somente janelas da mesa ativa.
                 if let Some((key, name)) = icons::raw_key(&w.app_id, &w.title) {
                     if !raws.iter().any(|(k, _)| k == &key) {
                         raws.push((key, name));
@@ -3453,89 +3453,32 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     s.window.set_visible(true);
 }
 
-/// O INDICADOR "running" — A JANELA ABERTA DO APP é o critério
-/// (v2.10.3: o processo em 2º plano SEM janela não acende; com o daemon
-/// morto o indicador fica APAGADO — o vivo() do fio veste o estado
-/// morto no tick, o quadro congelado de era nunca mais passa por vivo).
-/// v165 — A BOLINHA É DO APP ABERTO (a régua da bancada: o filtro por
-/// mesa de v164 MORREU — a tag sem metadado real do
-/// wlr-foreign-toplevel escondia janela viva; hoje a bolinha CHEIA
-/// (.running) acende quando o app tem janela ABERTA em QUALQUER mesa
-/// — a MESMA língua do clique esquerdo, que foca/alterna entre TODAS
-/// as janelas do app; o diff-guard é a dieta — remonta só quando a
-/// vista muda de verdade).
+/// O indicador `.running` sinaliza janela aberta na mesa ativa; o
+/// processo sem janela e janelas de outras mesas não acendem a bolinha.
 fn update_indicators(s: &State) {
     if !s.tl_alive {
         for row in s.pins.iter().chain(s.dyns.values()) {
             row.button.remove_css_class("running");
-            row.button.remove_css_class("outra-mesa");
         }
         for row in s.raws.values() {
             row.button.remove_css_class("running");
-            row.button.remove_css_class("outra-mesa");
         }
         return;
     }
-    // v168 — O ISOLAMENTO PELA VERDADE DO PROTOCOLO (a evidência do
-    // dump-v167-completo §dock: "falta isolamento de programas por
-    // área" — a régua v165 acendia a bolinha cheia para o app que só
-    // vive em OUTRA mesa, a pílula contava a história de UM mundo
-    // plano). A régua nova é a PRESENÇA do wlr-foreign-toplevel
-    // (on_current_workspace — o compositor fala, a heurística da tag
-    // desk só entra quando o protocolo calou): bolinha CHEIA (.running)
-    // = janela NO viewport; MEIA-LUZ (.outra-mesa) = janela aberta mas
-    // o protocolo viu TODAS fora da mesa corrente. O CLIQUE não filtra
-    // NADA (a lição v165 segue de pé: o esquerdo foca a janela de
-    // qualquer mesa e o daemon cruza o viewport no MESMO gesto — o
-    // indicador isola a VISTA, nunca o verbo; a TAG desk NÃO entra na
-    // régua (a lição v164: a tag mente — quando o protocolo ainda não
-    // falou da janela nova, a meia-luz espera o done seguinte)
     for row in s.pins.iter().chain(s.dyns.values()) {
         let janelas = windows_of_state(s, &row.act, false);
-        if janelas.is_empty() {
-            row.button.remove_css_class("running");
-            row.button.remove_css_class("outra-mesa");
-            continue;
-        }
-        // v169 — A RÉGUA da MESA VIVA (a pureza testada do sock::na_mesa_viva:
-        // a presença do protocolo, a TAG da minimizada e o presumido v165
-        // — o unwrap_or(false) de v168 meia-luzava o desconhecido e a
-        // minimizada da PRÓPRIA mesa; o marcador segue o estado REAL)
-        let na_mesa = janelas.iter().any(|id| {
-            s.snap
-                .windows
-                .get(id)
-                .is_some_and(|w| sock::na_mesa_viva(w, s.mesa))
-        });
-        if na_mesa {
+        if !janelas.is_empty() {
             row.button.add_css_class("running");
-            row.button.remove_css_class("outra-mesa");
         } else {
             row.button.remove_css_class("running");
-            row.button.add_css_class("outra-mesa");
         }
     }
-    // os RAW julgam pela MESMA régua (a mesa viva da janela do sem-nome
-    // — a meia-luz também é do raw que vive em outra mesa)
     for (key, row) in s.raws.iter() {
-        let janelas = sock::raw_windows(&s.snap, key, false);
-        if janelas.is_empty() {
-            row.button.remove_css_class("running");
-            row.button.remove_css_class("outra-mesa");
-            continue;
-        }
-        let na_mesa = janelas.iter().any(|id| {
-            s.snap
-                .windows
-                .get(id)
-                .is_some_and(|w| sock::na_mesa_viva(w, s.mesa))
-        });
-        if na_mesa {
+        let ids = sock::raw_windows(&s.snap, key, false);
+        if !sock::windows_na_mesa(&s.snap, &ids, s.mesa).is_empty() {
             row.button.add_css_class("running");
-            row.button.remove_css_class("outra-mesa");
         } else {
             row.button.remove_css_class("running");
-            row.button.add_css_class("outra-mesa");
         }
     }
 }
