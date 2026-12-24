@@ -2571,8 +2571,8 @@ file_has "dock E195-b→F8: o b_pill/ancora_y de era MORRE da fórmula (a mediç
 file_has "dock F6→F7: A SETA É EXTERNA AO CARD (a continuação da pele — base real #11111b + arestas inclinadas mauve 0.28, SEM a aresta do topo)" "crates/craft-dock-rs/src/ui.rs" 'A SETA É EXTERNA AO CARD'
 file_hasnt "dock E195: o scan_user_comms NÃO VOLTA na montagem (só nos testes como a lição)" "crates/craft-dock-rs/src/ui.rs" 'scan_user_comms'
 file_has "dock E194: o DIVISOR GROSSO do menu morre (espaçamento limpo — o menu da dock é UM grupo)" "crates/craft-dock-rs/src/ui.rs" 'sem separador largo'
-file_has "dock v168: a meia-luz de outra mesa VOLTOU no CSS (a presença do protocolo é a régua — a v164 morreu pela TAG que mentia)" "crates/elite-core/assets/theme.css" '#dockbox button.outra-mesa'
-file_has "dock v168: o comentário do CSS narra a volta pela verdade do protocolo" "crates/elite-core/assets/theme.css" 'A MEIA-LUZ VOLTA PELA VERDADE DO PROTOCOLO'
+file_has "dock v173: o rótulo da mesa ativa tem estilo próprio (a posição do compositor fica visível na dock)" "crates/elite-core/assets/theme.css" '#dockbox label.workspace-indicator'
+file_has "dock v173: o indicador de janela aberta tem estilo próprio (só a mesa corrente acende)" "crates/elite-core/assets/theme.css" '#dockbox button.running'
 # T4 → E195 T2 — A REDE NATIVA NA TOP BAR (a evidência do dump de era:
 # 'enp7s0:ethernet:connected' enquanto a barra mostrava o ícone de
 # Wi-Fi desconectado — a diretriz E195: a FERRAMENTA da comunidade
@@ -3271,7 +3271,7 @@ file_has "jogo F5: o anel de perfis caminhado pelo scroll (perfil_passo no uso)"
 #     "dock F5: o rastreador do arraste na pílula (motion em CAPTURA durante o grab)" [crates/craft-dock-rs/src/ui.rs: arraste_move(&st_rastreio, x)]
 #     "dock F5: o modo de arraste veste as classes da folha mestra (arrastando/pulso)" [crates/elite-core/assets/theme.css: #dockbox button.arrastando]
 #     "dock F5: o pulso da pílula na folha mestra (a borda mauve acende no modo)" [crates/elite-core/assets/theme.css: #dockbox.pulso]
-file_has "dock F5→F32: a troca AO VIVO no drop (reorder — o grab do gesto sobrevive)" "crates/craft-dock-rs/src/ui.rs" 'reorder_child_after(b, None::<&gtk::Button>)'
+file_has "dock F5→F33: o drop reordena os widgets vivos depois do rótulo da mesa (o grab sobrevive)" "crates/craft-dock-rs/src/ui.rs" 's.pill.reorder_child_after(b, Some(&s.workspace_label))'
 file_has "dock F5: a ordem nova salva no papel (reordena_linhas — a porta dos testes)" "crates/craft-dock-rs/src/main.rs" 'pub fn reordena_linhas'
 file_has "dock F5: o teste da ordem do arraste (a linha inteira viaja — hint/cauda)" "crates/craft-dock-rs/src/main.rs" 'fn f5_a_ordem_do_arraste_veste_as_linhas_inteiras'
 
@@ -3720,7 +3720,7 @@ file_hasnt "dock v165: a régua estrita da mesa MORREU (nenhum filtro de mesa es
 file_hasnt "dock v165: o janela_da_mesa de v164 não volta (o conjunto do clique é TODAS as janelas do app)" "crates/craft-dock-rs/src/ui.rs" 'fn janela_da_mesa'
 file_hasnt "dock v164: a presença heurística de era (presenca_na_mesa) não volta" "crates/craft-dock-rs/src/sock.rs" 'pub fn presenca_na_mesa'
 file_has "dock v168: o campo de presença VOLTOU à WindowEntry da dock (a verdade do wlr-foreign-toplevel para o INDICADOR — o cliques seguem sem filtro)" "crates/craft-dock-rs/src/sock.rs" 'pub on_current_workspace: Option<bool>'
-file_has "dock v168: o campo da presença veste o degrau do desk (o leitor é da ui gui — o allow do build sem-gui, a lição do Canal a03cf44)" "crates/craft-dock-rs/src/sock.rs" '#[allow(dead_code)] // v168: informativo no núcleo'
+file_has "dock v173: a presença do compositor decide se a janela está na mesa ativa" "crates/craft-dock-rs/src/sock.rs" 'if w.on_current_workspace == Some(false)'
 file_hasnt "dock v168: a tag desk NÃO volta como régua do indicador (a lição v164: a TAG mente — só a presença do protocolo acende)" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk) == Some(s.mesa)'
 file_hasnt "dock F11: o janela_da_mesa de era (só o desk) não volta" "crates/craft-dock-rs/src/ui.rs" '.and_then(|w| w.desk)'
 file_hasnt "dock v165: o lançamento de segunda instância no clique com janela viva MORREU (a régua da bancada: o esquerdo foca/restaura/alterna)" "crates/craft-dock-rs/src/ui.rs" 'nova instância NA mesa atual'
@@ -3730,7 +3730,7 @@ file_has "dock v165: o conjunto do clique é TODAS as janelas do app (windows_of
 file_has "dock v165: a queda do fio é ESTADO (o tick lê o vivo() e zera o congelado)" "crates/craft-dock-rs/src/ui.rs" 'cli.vivo()'
 file_has "core v165: a bandeira vivo() do BusClient (a queda acende/feneca na thread leitora)" "crates/elite-core/src/bus.rs" 'pub fn vivo(&self) -> bool'
 file_has "barra v165: o belt de 5s da vida do fio (mídia e bluetooth descem no daemon morto — o congelado nunca passa por vivo)" "crates/craft-bar-rs/src/ui.rs" 'entrega(Msg::Media(elite_core::MediaState::default()))'
-file_has "dock v168: a meia-luz veste o app vivo SÓ em outra mesa (o add_css_class da volta — o indicador isola, o clique NUNCA filtra)" "crates/craft-dock-rs/src/ui.rs" 'row.button.add_css_class("outra-mesa");'
+file_has "dock v173: o indicador de app consulta janelas filtradas pela mesa corrente" "crates/craft-dock-rs/src/ui.rs" 'let janelas = windows_of_state(s, &row.act, false);'
 # ── v164 — O CINTO DO SendToDesktop + A TRAVA DA INSTÂNCIA ÚNICA ──────
 file_has "core v164: o verbo WindowDesk viaja no fio do bus (o cinto do SendToDesktop — a tabela autoritativa ganha a voz do gesto)" "crates/elite-core/src/lib.rs" 'WindowDesk { to: String }'
 file_has "daemon v164: o handler do WindowDesk veste a tabela + a corrente + a republicação (registra, NUNCA pede activate)" "crates/elite-daemon/src/nucleo.rs" 'BusReq::WindowDesk { to } => {'
@@ -5525,8 +5525,8 @@ file_has "audio v170.3: o destino do move é PURO e testado (a foto da rodada po
 file_has "audio v170.3: o teste do race (o trono fantasma nunca recebe stream)" "crates/elite-daemon/src/audio.rs" 'v1703_o_destino_do_move_e_provido_na_hora_do_gesto'
 file_has "audio v170.3: a rodada RE-CONSULTA a lista na hora do gesto (a prova do destino vivo)" "crates/elite-daemon/src/audio.rs" 'let sinks_agora = lista_sinks();'
 file_has "audio v170.3: o destino morto encerra o gesto com VOZ (o réu nomeado no audio.log)" "crates/elite-daemon/src/audio.rs" 'MORREU entre a foto e o gesto'
-file_has "select v170.3: o sink_vivo é a cerca do elite-select (a lista do menu envelheceu entre abrir e escolher)" "elite/airootfs/usr/local/bin/elite-select" 'sink_vivo "$1"'
-file_has "select v170.3: a saída morta é recusa com voz (nada se moveu)" "elite/airootfs/usr/local/bin/elite-select" 'já não está viva'
+file_has "select v174: o mixer nativo é a porta principal do áudio" "elite/airootfs/usr/local/bin/elite-select" 'if command -v pwvucontrol >/dev/null 2>&1; then'
+file_has "select v174: pavucontrol só é alternativa se pwvucontrol faltar" "elite/airootfs/usr/local/bin/elite-select" 'elif command -v pavucontrol'
 file_has "audio v170.3: o routing do wireplumber segue INTOCÁVEL (o autoswitch-to-headset-profile=false é a lei)" "elite/airootfs/etc/skel/.config/wireplumber/wireplumber.conf.d/51-elite-audio-routing.conf" 'bluetooth.autoswitch-to-headset-profile = false'
 
 # (4) O HYPRLOCK (o Enter vazio não queima PAM — as chaves re-auditadas)
