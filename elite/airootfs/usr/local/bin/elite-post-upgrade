@@ -1717,6 +1717,37 @@ v174_altab_overlays() {
     unset _v174_raiz _v174_juiz _v174_h _v174_rc _v174_uid1 _v174_tmp _v174_n _v174_v
 }
 
+# ── v174 — O SKEL DO idle.conf VESTE O MESTRE ─────────────────────────────
+#      (a perícia do dump-174: o /etc/skel/.config/elite/idle.conf dos rigs
+#      de era ainda carrega OFF_MIN=15 e o comentário do DPMS/wlopm — o
+#      pacote NÃO embarca o skel (o skel é veículo da ISO) e o fóssil
+#      nunca é renovado; o mestre viaja em /usr/local/share/elite/idle.conf
+#      e esta migração veste o /etc/skel quando o dele difere — cmp-gated,
+#      backup único .bak-elite-v174, escrita atômica: o molde v1705_skel_lock
+#      da casa; o usuário NOVO nasce no mestre e o rig vivo converge no
+#      post-upgrade. O home do dono NÃO é tocado — o craft-idle regrava o
+#      dele sem OFF_MIN no primeiro gesto de energia).
+v174_skel_idle() {
+    _v174i_m="/usr/local/share/elite/idle.conf"
+    _v174i_d="/etc/skel/.config/elite/idle.conf"
+    [ -f "$_v174i_m" ] || return 0
+    if [ -f "$_v174i_d" ] && cmp -s "$_v174i_m" "$_v174i_d" 2>/dev/null; then
+        return 0
+    fi
+    mkdir -p "/etc/skel/.config/elite" 2>/dev/null || return 0
+    _v174i_tmp="$(mktemp "/etc/skel/.config/elite/.elite-v174i.XXXXXX" 2>/dev/null || true)"
+    [ -n "$_v174i_tmp" ] || return 0
+    cp -p "$_v174i_m" "$_v174i_tmp" 2>/dev/null
+    if [ -s "$_v174i_tmp" ]; then
+        [ -e "${_v174i_d}.bak-elite-v174" ] || cp -p "$_v174i_d" "${_v174i_d}.bak-elite-v174" 2>/dev/null || true
+        cat "$_v174i_tmp" >"$_v174i_d" 2>/dev/null \
+            && tlog "v174 skel: o idle.conf do /etc/skel veste o MESTRE (o fóssil OFF_MIN/DPMS da ISO de era morre — o usuário novo nasce nos DOIS tempos da casa; backup .bak-elite-v174)" \
+            || tlog "v174 skel: o /etc/skel RECUSOU a escrita (o fóssil segue de pé para a próxima dose)"
+    fi
+    rm -f "$_v174i_tmp" 2>/dev/null || true
+    unset _v174i_m _v174i_d _v174i_tmp
+}
+
 v169_journald_persistente() {
     _v169_f="/etc/systemd/journald.conf.d/volatile-storage.conf"
     if [ -e "$_v169_f" ]; then
@@ -7258,8 +7289,8 @@ EOPREFS
             '# queimada de fábrica (wofi/rofi/bemenu/mew via /bin/sh) e o chooser_cmd NUNCA é' \
             '# lido nele; o `dmenu` é o contrato REAL: o portal alimenta o escolhedor pela' \
             '# STDIN (Monitor:/Window:), fecha a ponta e LÊ a linha escolhida na STDOUT —' \
-            '# stdout vazia + exit 1 é o cancelar; o seletor veste o tema Elite com filtro,' \
-            '# setas e o botão de gravação (gpu-screen-recorder) na MESMA janela. O caminho é' \
+            '# stdout vazia + exit 1 é o cancelar; o seletor veste o tema da casa com filtro' \
+            '# e navegação de teclado (a gravação é optdepends). O caminho é' \
             '# ABSOLUTO (o portal corre no userd com PATH enxuto).' \
             '[screencast]' \
             'chooser_type=dmenu' \
@@ -8109,6 +8140,9 @@ v1705_skel_lock
 # teclado da camada e o toplevel já-activated nunca re-emite State — o
 # fecho universal `elite-daemon overlays` veste AO LADO do NextWindow)
 v174_altab_overlays /home
+# v174 — O SKEL DO idle.conf VESTE O MESTRE (o fóssil OFF_MIN/DPMS da
+# ISO de era morre no /etc/skel dos rigs vivos — cmp-gated)
+v174_skel_idle
 # v170.3 — O SKEL SEM LIXO DE ERA (os .bak-elite-* da matriz COLHIDOS —
 # a renovação v153 não cria mais backup no skel; o mestre do pacote é a
 # fonte de verdade da paridade)

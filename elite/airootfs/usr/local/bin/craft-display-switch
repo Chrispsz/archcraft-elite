@@ -72,7 +72,7 @@ dnotify() {
     return 0
 }
 
-# ── O CENSO: NOME|ligada|preferido|atual|pos POR saída conectada ───────────
+# ── O CENSO: NOME|ligada|preferido|atual|pos|vrr POR saída conectada ─────────
 # (a MESMA gramática do parser do craft-display — a prova da bancada: o
 # cabeçalho 'NOME "descrição"' de sempre, a marca '(preferred)' PELA
 # PALAVRA (a lição v160) e o 'Enabled:' decidindo quem está de pé; a
@@ -87,6 +87,10 @@ dnotify() {
 # caminhos apply/recover FUNCIONAM — a mesma tolerância veste aqui:
 # a linha pode começar onde o compositor quiser. Teste de contrato na
 # porteira (62-display-sim) com a saída REAL do dump: DP-2 + HDMI-A-1.)
+# v174 — O VRR ENTRA NO CENSO (a UMA leitura por gesto v170.2 é a lei:
+# o toggle ÚNICO da folha de projeção precisa do estado — uma SEGUNDA
+# leitura de wlr-randr por gesto nunca; o campo é on|off normalizado,
+# '-' quando o compositor cala)
 censo() {
     timeout "$RANDR_T" "$RANDR" 2>/dev/null | awk '
         function flush() {
@@ -94,7 +98,8 @@ censo() {
                 if (pref == "") pref="-"
                 if (cur == "") cur="-"
                 if (pos == "") pos="-"
-                printf "%s|%s|%s|%s|%s\n", name, enabled, pref, cur, pos
+                if (vrr == "") vrr="-"
+                printf "%s|%s|%s|%s|%s|%s\n", name, enabled, pref, cur, pos, vrr
             }
         }
         /^[A-Za-z0-9-]+[ \t]+.*\(?connected|^[A-Za-z0-9-]+[ \t]+"/ {
@@ -102,10 +107,11 @@ censo() {
             name=$1
             connected="no"
             if ($0 ~ /connected\)/ && $0 !~ /disconnected\)/) connected="yes"
-            enabled=""; pref=""; cur=""; pos=""
+            enabled=""; pref=""; cur=""; pos=""; vrr=""
         }
         /^[ \t]*Enabled:/  { enabled=$2; if (enabled == "yes") connected="yes" }
         /Position:/  { pos=$2 }
+        /^[ \t]*Adaptive Sync:/  { vrr = ($NF == "enabled") ? "on" : "off" }
         /^[ \t]+[0-9]+x[0-9]+ px,/ {
             if (index($0, "current") > 0) {
                 m=$1; r=""
@@ -149,30 +155,13 @@ modo_do_censo() { # modo_do_censo <censo> — stdout: estender|espelhar|sec|pri
     '
 }
 
-# v170.6 — O ESTADO CANÔNICO DA PROJEÇÃO (a releitura da folha em modo
-# estado): o modo VIVO derivado do censo — 0 ligada = vazio (a folha
-# segura a marca); 1 ligada = a PRIMEIRA linha do censo ligada é `pri`,
-# a outra é `sec` (a ordem do compositor não muda com a troca); 2+
-# ligadas = posições iguais é `espelhar`, diferentes é `estender`. O
-# VRR não entra no estado (o toggle dele é a escolha, não a marca).
-modo_do_censo() { # modo_do_censo <censo> — stdout: estender|espelhar|sec|pri
-    printf '%s\n' "$1" | awk -F'|' '
-        $2 == "yes" {
-            lig++
-            pos[lig] = $5
-            if (lig == 1) prim_en = $1
-            if (NR == 1) primeira = $1
-        }
-        END {
-            if (lig == 0) exit 0
-            if (lig == 1) {
-                if (primeira == prim_en) print "pri"; else print "sec"
-                exit 0
-            }
-            igual = 1
-            for (i = 2; i <= lig; i++) if (pos[i] != pos[1]) igual = 0
-            if (igual) print "espelhar"; else print "estender"
-        }
+# v174 — O VRR DA TELA PRINCIPAL (o estado do toggle único da folha: a
+# 6ª casa do censo da saída pedida; o compositor calando é o '-'
+# honesto — o toggle oferece ATIVAR, o caso comum)
+vrr_do_pri() { # vrr_do_pri <censo> <pri> — stdout: on|off|-
+    printf '%s\n' "$1" | awk -F'|' -v alvo="$2" '
+        $1 == alvo { print ($6 == "on") ? "on" : "off"; saida = 1; exit }
+        END { if (!saida) print "-" }
     '
 }
 
@@ -225,27 +214,49 @@ aplica_somente_pri() { # a casa de sempre: a sec desce
 # o SELETOR: os QUATRO modos canônicos + VRR + a PORTA DE ARRANJO da
 # casa na FOLHA RÁPIDA da casa. v162 — O MENU NUNCA MAIS SAI MUDO (a
 # evidência do dump-profundo-v161: o Super+P com UM monitor morria no
-# notify sem NADA na tela): o seletor ABRE SEMPRE — os modos de
-# projeção com o SUBTÍTULO que NOMEIA a falta da segunda tela e a
-# entrada "Configurar Telas (wdisplays)" de pé em qualquer cenário (a
-# tela principal ativa viaja no TÍTULO).
-# v170.4 — O VALOR CANÔNICO É A RESPOSTA (o TSV rótulo\tvalor\tícone
+# notify sem NADA na tela): o seletor ABRE SEMPRE com a tela principal
+# no TÍTULO e a entrada "Configurar Telas" de pé em qualquer cenário.
+# v174 — A FOLHA ENXUTA (a ordem do dono no print 224642: com UMA tela
+# as entradas de SEGUNDA tela não nascem — a falta viaja no título, não
+# em três linhas desabilitadas com o MESMO subtítulo; o VRR é UM
+# toggle state-aware — o rótulo veste o gesto que o clique vai fazer —
+# e os subtítulos de sabor saem: a folha de 1 monitor fica em TRÊS
+# linhas limpas: tela principal · VRR · wdisplays).
+# v170.4 — O VALOR CANÔNICO É A RESPOSTA (o TSV rótulo  valor   ícone
 # \tsubtítulo da folha: o case veste o VERBO — estender/espelhar/sec/
 # pri/vrr_on/vrr_off/wdisplays — nunca mais o prefixo do rótulo que a
 # voz anexava).
-menu_popover() { # menu_popover <sufixo> <título>
-    _sufixo="$1"
-    _titulo="$2"
-    _nota_modos=""
-    [ -n "$_sufixo" ] && _nota_modos="$_sufixo"
-    _escolha="$(printf '%s\t%s\t%s\t%s\n' \
-        "Estender telas (lado a lado)"  estender  'video-display-symbolic'                 "$_nota_modos" \
-        "Duplicar / Espelhar"           espelhar  'view-mirror-symbolic'                  "$_nota_modos" \
-        "Somente segunda tela"          sec       'video-display-symbolic'                "$_nota_modos" \
-        "Somente tela principal"        pri       'video-display-symbolic'                'a secundária desce' \
-        "Ativar VRR (Adaptive Sync)"    vrr_on    'view-refresh-symbolic'                 'a tela principal' \
-        "Desativar VRR (Adaptive Sync)" vrr_off   'view-refresh-symbolic'                 'a tela principal' \
-        "Configurar Telas (wdisplays)"  wdisplays 'preferences-desktop-display-symbolic'  'o arranjo fino' \
+menu_popover() { # menu_popover <tem_sec:1|''> <vrr: on|off|-> <título>
+    _tem_sec="$1"
+    _vrr="$2"
+    _titulo="$3"
+    # v174 — O TOGGLE ÚNICO DO VRR (o estado vem do censo: LIGADO oferece
+    # desligar, DESLIGADO oferece ligar — a folha nunca promete as duas
+    # ao mesmo tempo)
+    _vrr_rot="Ativar VRR (Adaptive Sync)"
+    _vrr_val="vrr_on"
+    if [ "$_vrr" = "on" ]; then
+        _vrr_rot="Desativar VRR (Adaptive Sync)"
+        _vrr_val="vrr_off"
+    fi
+    _itens=""
+    if [ -n "$_tem_sec" ]; then
+        _itens="$(printf '%s\t%s\t%s\t%s\n' \
+            "Estender telas"                estender  'video-display-symbolic'                'lado a lado' \
+            "Duplicar / Espelhar"           espelhar  'view-mirror-symbolic'                 '' \
+            "Somente segunda tela"          sec       'video-display-symbolic'                '' \
+            "Somente tela principal"        pri       'video-display-symbolic'                'a secundária desce' \
+            "${_vrr_rot}"                   "${_vrr_val}" 'view-refresh-symbolic'             'a tela principal' \
+            "Configurar Telas (wdisplays)"  wdisplays 'preferences-desktop-display-symbolic' '' \
+        )"
+    else
+        _itens="$(printf '%s\t%s\t%s\t%s\n' \
+            "Somente tela principal"        pri       'video-display-symbolic'                '' \
+            "${_vrr_rot}"                   "${_vrr_val}" 'view-refresh-symbolic'             'a tela principal' \
+            "Configurar Telas (wdisplays)"  wdisplays 'preferences-desktop-display-symbolic' '' \
+        )"
+    fi
+    _escolha="$(printf '%s\n' "$_itens" \
         | "$POPOVER" --popover lista --prompt "$_titulo" \
             --aplica "$0 modo {valor}" --rele "$0 modo" \
             --termina wdisplays 2>/dev/null)" || return 1
@@ -358,19 +369,18 @@ do_menu() {
     _sec="$(secundaria_de "$CENSO" "$_pri")"
     # v162 — SEMPRE RESPONSIVO (a ordem do dono: o Super+P com UM monitor
     # não pode mais sair mudo — o dump-profundo-v161 fotografou o nada na
-    # tela e o silêncio no papel): o seletor ABRE com a tela principal
-    # ativa no TÍTULO, os QUATRO modos indicando CLARAMENTE quando não há
-    # segunda tela conectada (o sufixo nomeia a falta) e a entrada
-    # "Configurar Telas (wdisplays)" sempre de pé; escolher um modo de
-    # projeção sem segunda tela veste o AVISO na cara (notify + papel)
-    # sem tocar em NADA — o dono que plugou o cabo chama de novo e veste.
-    _sufixo=""
-    _titulo="Projeção — segunda tela"
-    if [ -z "$_sec" ]; then
-        _sufixo=" — sem segunda tela conectada"
-        _titulo="Projeção — ${_pri} ativa (sem segunda tela conectada)"
+    # tela e o silêncio no papel): o seletor ABRE SEMPRE. v174 — a folha
+    # ENXUTA: sem segunda tela os modos dela não nascem (a falta mora no
+    # TÍTULO, não em linhas desabilitadas) e o VRR é o toggle único do
+    # censo; escolher um modo de segunda tela pelo CLI sem a tela vesta o
+    # AVISO na cara (notify + papel) sem tocar em NADA — o dono que
+    # plugou o cabo chama de novo e veste.
+    _vrr="$(vrr_do_pri "$CENSO" "$_pri")"
+    if [ -n "$_sec" ]; then
+        _escolha="$(menu_popover 1 "$_vrr" "Projeção — segunda tela")" || exit 0
+    else
+        _escolha="$(menu_popover "" "$_vrr" "Projeção — ${_pri}")" || exit 0
     fi
-    _escolha="$(menu_popover "$_sufixo" "$_titulo")" || exit 0
     case "$_escolha" in
         wdisplays)
             dlog "switch menu: o dono pediu o arranjo fino (wdisplays — a porta de sempre da casa)"
@@ -445,11 +455,12 @@ do_hotplug() {
     dlog "switch hotplug: $_sec recém-chegada desligada — o seletor pergunta (W-p também abre)"
     _pref="$(campo_de "$CENSO" "$_sec" 3)"
     [ -n "$_pref" ] && [ "$_pref" != "-" ] || _pref="$(campo_de "$CENSO" "$_sec" 4)"
-    # v167 — o seletor do hotplug veste o SUFIXO e o TÍTULO (o menu de
-    # era recebia ZERO na porta do hotplug e o set -u calava o "$1" no
-    # subshell: a pergunta nunca aparecia e a tela recém-chegada ficava
-    # desligada sem voz). v170.4 — a folha rápida veste os DOIS.
-    _escolha="$(menu_popover "" "Projeção — ${_sec} chegou")" || exit 0
+    # v167 — o seletor do hotplug veste o TÍTULO (o menu de era recebia
+    # ZERO na porta do hotplug e o set -u calava o "$1" no subshell: a
+    # pergunta nunca aparecia e a tela recém-chegada ficava desligada sem
+    # voz). v170.4 — a folha rápida veste os DOIS; v174 — o VRR do censo.
+    _vrr="$(vrr_do_pri "$CENSO" "$_pri")"
+    _escolha="$(menu_popover 1 "$_vrr" "Projeção — ${_sec} chegou")" || exit 0
     veste_escolha "$_escolha" "$_sec" "$_pref" "$_pri"
     exit 0
 }
@@ -462,10 +473,10 @@ case "${1:-menu}" in
         printf '%s\n' \
             'uso: craft-display-switch [menu|hotplug|modo [verbo]] — o seletor de projeção' \
             '' \
-            '  menu     a FOLHA RÁPIDA nativa (os QUATRO modos + o VRR + o' \
-            '           wdisplays no popover ancorado à top bar — W-p, a mão' \
-            '           do dono; ABRE SEMPRE, com ou sem segunda tela: a' \
-            '           falta é nomeada no subtítulo e no aviso — v170.4;' \
+            '  menu     a FOLHA RÁPIDA nativa no popover ancorado à top bar' \
+            '           (W-p, a mão do dono; ABRE SEMPRE: com segunda tela' \
+            '           os modos de projeção, sem ela a folha enxuta em' \
+            '           três linhas — tela principal · VRR · wdisplays;' \
             '           v170.6: a folha NÃO fecha no modo de estado — o' \
             '           clique aplica e a cerceta re-renderiza ali dentro)' \
             '  hotplug  o elite-daemon no evento DRM: pergunta SÓ para a' \

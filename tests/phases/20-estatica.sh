@@ -1863,7 +1863,7 @@ file_has "chooser v167: o Modo::Pauta veste a janela" "crates/craft-portal-choos
 file_has "chooser v167: a ajuda nomeia a pauta" "crates/craft-portal-chooser/src/main.rs" '--pauta  = o seletor universal'
 file_has "skel v167: o XAUTHORITY viaja no ambiente de ativação do frame 0 (os clientes X11 das units --user herdam)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'DISPLAY XCURSOR_THEME XCURSOR_SIZE XDG_SESSION_ID \'
 file_has "skel v167: o nome XAUTHORITY segue a lista do gesto" "$AIROOTFS/etc/skel/.config/labwc/autostart" '        XAUTHORITY \'
-file_has "switch v170.4: o hotplug veste o título do seletor (a pergunta aparece — a folha no evento DRM)" "elite/airootfs/usr/local/bin/craft-display-switch" 'menu_popover "" "Projeção — ${_sec} chegou"'
+file_has "switch v170.4: o hotplug veste o título do seletor (a pergunta aparece — a folha no evento DRM)" "elite/airootfs/usr/local/bin/craft-display-switch" 'menu_popover 1 "$_vrr" "Projeção — ${_sec} chegou"'
 file_hasnt "switch v170.4: o menu_pick de era MORREU" "elite/airootfs/usr/local/bin/craft-display-switch" 'menu_pick)"'
 # ══ v170.4 — OS MENUS RÁPIDOS VESTEM O POPOVER NATIVO (a ordem do dono:
 #    ZERO busca, ZERO contador 0/N, ZERO texto tutorial, ZERO scroll
@@ -1883,7 +1883,22 @@ file_has "bar v174: o ⏻ fecha SÓ os irmãos (calendário/gaveta) — o FechaO
 file_has "popover v174: o card veste o teclado SOB DEMANDA (o Exclusive de era prendia o palco — o clique fora e o Alt+Tab nunca moviam o is-active)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::OnDemand)'
 file_has "camadas v174: o Alt+Tab veste o FECHO UNIVERSAL ao lado do NextWindow (a gaveta segura o teclado da camada e o toplevel já-activated nunca re-emite State — o dump-174 provou)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'command="elite-daemon overlays"'
 file_has "migração v174: o A-Tab/A-S-Tab dos rigs vivos ganha o fecho universal (grep-gated · backup · atômica · juiz de contagem)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v174_altab_overlays'
-file_has "popover v170.4: a folha ANCORADA à top bar (a âncora única no topo — o layer-shell centra e a zona exclusiva da barra empurra)" "crates/craft-portal-chooser/src/ui.rs" 'pub fn corre_popover'
+# v174 — A LIMPEZA DE UI DO DUMP-174 (os três prints: o texto morto do
+# gravador ausente, a busca de lista curta, a grade desalinhada e o
+# card longe do botão que o chamou)
+file_hasnt "chooser v174: o texto morto do gravador ausente NÃO volta ao rodapé (sem botões não há rodapé — zero diagnóstico na cara do dono)" "crates/craft-portal-chooser/src/ui.rs" 'gravador ausente'
+file_hasnt "chooser v174: o rótulo de repouso do gravador NÃO volta (os botões falam por si — o rótulo só existe GRAVANDO)" "crates/craft-portal-chooser/src/ui.rs" 'gravar não responde ao app'
+file_has "chooser v174: o rodapé de gravação só nasce com UI de gravação (o optdepends não vira texto morto)" "crates/craft-portal-chooser/src/ui.rs" 'mostra_gravacao {'
+file_has "chooser v174: a barra de busca só nasce com lista que a mereça (o piso BUSCA_MINIMA_ITENS — o Entry segue vivo no caminho do filtro)" "crates/craft-portal-chooser/src/ui.rs" 'const BUSCA_MINIMA_ITENS: usize = 5;'
+file_has "popover v174: o card ancora NO CANTO DO ⏻ (Top+Right com o respiro lateral — quem chama mora na direita da barra)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_anchor(gtk4_layer_shell::Edge::Right, true);'
+file_has "popover v174: a grade de ações é SIMÉTRICA (linhas homogêneas centradas — a de baixo centra sob a de cima)" "crates/craft-portal-chooser/src/ui.rs" 'linha_acoes.set_halign(gtk4::Align::Center);'
+# v174 — A HIGIENE DO idle.conf E DO PORTAL (o fóssil OFF_MIN/DPMS do
+# /etc/skel de era e o comentário do gsr que a distro não traz)
+file_hasnt "idle v174: o fragmento órfão do comentário DPMS de era NÃO volta ao skel" "elite/airootfs/etc/skel/.config/elite/idle.conf" 're-trava antes de dormir'
+file_has "build v174: o mestre do idle.conf viaja no pacote (o skel é veículo da ISO — o rig vivo renova pelo mestre)" ".ci/build.sh" 'files/usr/local/share/elite/idle.conf'
+file_has "migração v174: o /etc/skel do idle.conf veste o mestre (cmp-gated · backup · atômica — o molde v1705_skel_lock)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v174_skel_idle'
+file_hasnt "portal v174: o comentário legado do gpu-screen-recorder NÃO volta ao config (a gravação é optdepends — a distro não o traz)" "elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config" 'gpu-screen-recorder'
+file_has "popover v170.4→v174: a folha ANCORADA à top bar (Top+Right sob o ⏻ — a zona exclusiva da barra empurra o card para baixo)" "crates/craft-portal-chooser/src/ui.rs" 'pub fn corre_popover'
 file_has "popover v170.4: o pano do clique-fora veste a folha (o gesto é imediato — a escola v169)" "crates/craft-portal-chooser/src/ui.rs" '"popoverfundo"'
 file_has "popover v170.4: o teclado SOLTA o palco no fecho (KeyboardMode::None ANTES do close — o alerta do Prompt 1/5)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);'
 file_has "popover v170.4: a keynav é a LEI do cartão (↑/↓/Tab troca linha, ←/→ muda valor — a grade de foco explícita)" "crates/craft-portal-chooser/src/ui.rs" 'a grade de foco é a LEI'
@@ -2436,12 +2451,36 @@ else
 fi
 # v162 — O SUPER+P SEMPRE RESPONSIVO + A PROJEÇÃO NO MENU DA MESA (a
 # ordem do dono: o seletor NUNCA mais sai mudo com um monitor só)
-file_has "switch v162: o menu ABRE SEMPRE (o sufixo nomeia a falta da segunda tela no rótulo do modo)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'sem segunda tela conectada"'
-file_has "switch v162: a tela principal ativa viaja no TÍTULO do seletor (o dono vê QUEM está de pé)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'ativa (sem segunda tela conectada)"'
+# v174 — A FOLHA ENXUTA DE PROJEÇÃO (a ordem do dono no print 224642:
+# com UMA tela as entradas de segunda tela NÃO nascem mais — a falta
+# mora no TÍTULO, não em três linhas desabilitadas com o MESMO
+# subtítulo; o sufixo de era morreu com elas)
+file_has "switch v174: sem segunda tela os modos dela NÃO nascem na folha (a falta mora no título — o sufixo de era morreu)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'menu_popover "" "$_vrr" "Projeção — ${_pri}"'
+file_hasnt "switch v174: o sufixo 'sem segunda tela conectada' NÃO volta ao menu (a folha enxuta não carrega linhas mortas)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'sem segunda tela conectada"'
+file_has "switch v174: o VRR é o TOGGLE ÚNICO state-aware (ligado oferece desligar, desligado oferece ligar — o estado vem do censo)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'vrr_do_pri'
+file_has "switch v174: o VRR do censo sem SEGUNDA leitura (a UMA leitura por gesto v170.2 é a lei)" "$AIROOTFS/usr/local/bin/craft-display-switch" 'Adaptive Sync:/'
 file_has "switch v170.4: a entrada de arranjo no seletor (o wdisplays de sempre na MESMA mão — o TSV da folha veste o valor canônico)" "$AIROOTFS/usr/local/bin/craft-display-switch" '"Configurar Telas (wdisplays)"  wdisplays'
 file_has "switch v162: o aviso na cara de quem pede projeção sem cabo (notify + papel, NADA muda)" "$AIROOTFS/usr/local/bin/craft-display-switch" "dnotify \"Sem segunda tela conectada"
 file_has "switch v170.4: o case veste o VERBO da folha (o valor canônico — estender/espelhar/sec/pri — a identidade separada da voz)" "$AIROOTFS/usr/local/bin/craft-display-switch" "estender)  aplica_estender"
 file_has "menu v162: a PROJEÇÃO no menu da área de trabalho (a mesma mão do W-p)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'command="craft-display-switch menu"'
+# v174 — O SEPARADOR DUPLO DO BLOCO 4 MORREU (o bloco da vigília saiu no
+# PR #17 e sobraram DOIS separadores seguidos + o comentário órfão)
+file_hasnt "menu v174: o comentário do BLOCO 4 morto NÃO volta (a vigília mora no craft-idle desde o #17)" "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 'BLOCO 4 · A VIGÍLIA'
+_sep_duplo="$(awk '
+    /^[[:space:]]*<separator \/>[[:space:]]*$/ {
+        if (ant == "sep") dup++
+        ant = "sep"; next
+    }
+    /^[[:space:]]*<!--/ { next }   # o comentário não quebra a consecutividade visual (o fóssil de era era sep+comentário+sep)
+    { ant = "" }
+    END { print dup + 0 }
+' "$AIROOTFS/etc/skel/.config/labwc/menu.xml" 2>/dev/null)"
+if [ "$_sep_duplo" -eq 0 ]; then
+    t_ok "menu v174: NENHUM separador duplo consecutivo (o fóssil do BLOCO 4 morto saiu)"
+else
+    t_fail "menu v174: zero separadores duplos" "$_sep_duplo par(es) consecutivos no menu.xml"
+fi
+unset _sep_duplo
 # v162 — A TROCA DE MESA REAL (o activate+commit do protocolo + o papel
 # no arranque — o dump v161 provou o handler mudo e o desk N/A)
 file_has "daemon v162: o pedido de mesa pelo protocolo (activate no handle + commit no manager — o lote atômico)" "crates/elite-daemon/src/wayland.rs" 'pub fn pede_mesa(n: u32) -> bool'
@@ -4888,7 +4927,7 @@ file_has "optdepends F35: o gravador é opcional com a voz do porquê" "$BS" "op
 file_has "chooser F35: os botões de gravação nascem só com o gravador NO PATH (a sonda pura)" "crates/craft-portal-chooser/src/main.rs" 'pub fn binario_no_path(binario: &str) -> bool'
 file_has "chooser F35: a sonda só conta ARQUIVO EXECUTÁVEL (diretório com o nome não é ferramenta)" "crates/craft-portal-chooser/src/main.rs" 'm.is_file() && m.permissions().mode() & 0o111 != 0'
 file_has "chooser F35: o rodapé de gravação segue o optdepends (uma gravação em curso segue com o Parar)" "crates/craft-portal-chooser/src/ui.rs" 'botao_de_gravacao_visivel(gsr_no_path, gravando.is_some())'
-file_has "chooser F35: sem o gravador e sem gravação os botões não nascem (o botão morto em silêncio morre)" "crates/craft-portal-chooser/src/ui.rs" 'botao_tela.set_visible(false)'
+file_has "chooser F35→v174: sem o gravador e sem gravação o RODAPÉ não nasce (o optdepends nunca vira texto de diagnóstico — o print do dump-174 fechou o caso)" "crates/craft-portal-chooser/src/ui.rs" 'if opts.is_none() && mostra_gravacao {'
 file_absent "pick F35: o binário craft-pick de ERA morre (o wrapper de casa o substitui — o minimalismo Rust/GTK4)" "crates/craft-tools/src/bin/craft-pick.rs"
 file_hasnt "pick F35: o [[bin]] craft-pick sai do manifest do craft-tools" "crates/craft-tools/Cargo.toml" 'name = "craft-pick"'
 file_hasnt "pick F35: o parser/filtro/instância do pick de era saem do lib.rs (a gramática é do wrapper)" "crates/craft-tools/src/lib.rs" 'parse_pick_args'

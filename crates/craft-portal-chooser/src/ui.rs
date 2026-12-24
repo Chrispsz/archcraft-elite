@@ -48,6 +48,10 @@ use crate::{
 
 /// A largura do card (a régua do pick de lista longa — 560px).
 const LARGURA: i32 = 560;
+
+/// v174 — o piso da barra de busca (abaixo disso ela é ruído: o olho
+/// acha mais rápido que o dedo digita — a ordem do dono no dump-174).
+const BUSCA_MINIMA_ITENS: usize = 5;
 /// O tamanho do ícone de cada linha (36px — o pedido da frente).
 const ICONE: i32 = 36;
 
@@ -433,8 +437,18 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
     // o TUTORIAL MORRE (a ordem do dono: zero "Enter escolhe, Esc
     // cancela" — o contrato dos gestos é da casa, não se ensina no
     // campo; a dica fica no que ela é: filtrar)
+    // v174 — A BUSCA SÓ NASCE COM LISTA QUE A MEREECE (a ordem do dono
+    // no print do dump-174: o "Digite para filtrar" de 5 linhas era
+    // ruído — com poucas entradas o olho acha mais rápido que o dedo
+    // digita; o Entry segue VIVO no caminho do filtro, só escondido —
+    // o keynav da janela (setas/Enter) já veste sem foco nenhum)
+    let total_itens = match modo {
+        Modo::Portal(e) => e.len(),
+        Modo::Pauta(i, _) => i.len(),
+    };
     let busca = gtk4::Entry::new();
     busca.set_placeholder_text(Some(dica.as_deref().unwrap_or("Digite para filtrar")));
+    busca.set_visible(total_itens > BUSCA_MINIMA_ITENS);
 
     // o PROMPT do pauta (classe .prompto — a voz do chamador acima da
     // busca; None = nada extra, o portal não tem)
@@ -665,18 +679,23 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
 
     // ── o rodapé de AÇÃO do PORTAL: gravar TELA / gravar JANELA /
     //    estado — NO pauta NÃO EXISTE (o contador é o único rodapé)
-    if opts.is_none() {
+    // F35 (1.0-155) — O GRAVADOR É OPTDEPENDS: os botões de gravação só
+    // nascem quando o gpu-screen-recorder está NO PATH (o pacote saiu do
+    // depends= — ele é CLI-only sem .desktop, o rig que não o quer não
+    // carrega o motor). Uma gravação EM CURSO segue com o seu Parar —
+    // mesmo o bin ausente, quem gravando está não fica sem a porta.
+    // v174 — O RODAPÉ SÓ NASCE COM UI DE GRAVAÇÃO (a ordem do dono no
+    // print do dump-174: com o gravador AUSENTE — o caso da distro — o
+    // rodapé de era nascia com um AVISO de pacote opcional ao lado de
+    // NADA; agora sem botões não há rodapé: zero texto de diagnóstico
+    // na cara do dono, e o rótulo de estado só existe GRAVANDO — os
+    // botões falam por si)
+    let gravando = gravacao_ativa(&pidfile_gravacao());
+    let gsr_no_path = crate::binario_no_path("gpu-screen-recorder");
+    let mostra_gravacao = botao_de_gravacao_visivel(gsr_no_path, gravando.is_some());
+    if opts.is_none() && mostra_gravacao {
         let sep = gtk4::Separator::new(gtk4::Orientation::Horizontal);
         let rodape = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-        let gravando = gravacao_ativa(&pidfile_gravacao());
-        // F35 (1.0-155) — O GRAVADOR É OPTDEPENDS: os botões de gravação só
-        // nascem quando o gpu-screen-recorder está NO PATH (o pacote saiu do
-        // depends= — ele é CLI-only sem .desktop, o rig que não o quer não
-        // carrega o motor; o botão morto em silêncio de antes morre). Uma
-        // gravação EM CURSO segue com o seu Parar — mesmo o bin ausente,
-        // quem gravando está não fica sem a porta de parar.
-        let gsr_no_path = crate::binario_no_path("gpu-screen-recorder");
-        let mostra_gravacao = botao_de_gravacao_visivel(gsr_no_path, gravando.is_some());
         // os DOIS botões vestem a MESMA cara quando um gsr já roda (o
         // verbo dos dois é PARAR — o dono não caça qual botão é o certo:
         // QUALQUER um colhe o recorde)
@@ -699,22 +718,6 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
                 ),
             )
         };
-        let estado_rotulo = gtk4::Label::new(None);
-        // a classe da casa (o DIM da informação — o estado da gravação é
-        // notícia, não grito: ver #portalwin label.estado na mestra)
-        estado_rotulo.add_css_class("estado");
-        match &gravando {
-            Some(arquivo) => estado_rotulo.set_text(&format!("gravando… {arquivo}")),
-            None if mostra_gravacao => estado_rotulo.set_text("gravar não responde ao app — só ao dono"),
-            None => estado_rotulo.set_text("gravador ausente — o pacote gpu-screen-recorder é opcional (optdepends)"),
-        }
-        estado_rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
-        estado_rotulo.set_hexpand(true);
-        if !mostra_gravacao {
-            botao_tela.set_visible(false);
-            botao_janela.set_visible(false);
-        }
-
         // OS BOTÕES DE GRAVAÇÃO: não imprimem NADA na stdout (o pedido do
         // app falha limpo — a escolha explícita do dono); a ação nasce no
         // clique e o processo sai com o veredito DELA (0 nasceu, 1 falhou
@@ -752,15 +755,26 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
             });
         }
 
-        // A MONTAGEM do rodapé de ação
+        // A MONTAGEM do rodapé de ação (o rótulo de estado só existe
+        // GRAVANDO — a notícia é o arquivo em curso; em repouso os
+        // botões falam por si)
         rodape.append(&botao_tela);
         rodape.append(&botao_janela);
-        rodape.append(&estado_rotulo);
+        if let Some(arquivo) = &gravando {
+            let estado_rotulo = gtk4::Label::new(Some(&format!("gravando… {arquivo}")));
+            // a classe da casa (o DIM da informação: ver #portalwin
+            // label.estado na mestra)
+            estado_rotulo.add_css_class("estado");
+            estado_rotulo.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+            estado_rotulo.set_hexpand(true);
+            rodape.append(&estado_rotulo);
+        }
         corpo.append(&scroll);
         corpo.append(&sep);
         corpo.append(&rodape);
     } else {
-        // o pauta: a lista + o contador (sem separador, sem gravação)
+        // a lista + o contador (pauta) ou o seletor puro do portal sem
+        // gravador — SEM rodapé nenhum
         corpo.append(&scroll);
         if let Some(c) = &contador {
             corpo.append(c);
@@ -966,17 +980,17 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
 // ═════════════════════════════════════════════════════════════════════════
 // Os QUATRO menus rápidos deixam o buscador de era (o --pauta: busca,
 // contador, tutorial e scroll) e vestem AQUI a folha de camada: um card
-// Overlay ANCORADO à top bar (a âncora única no Edge::Top centra no
-// eixo horizontal por lei do layer-shell e o exclusive-zone default 0
-// posiciona RELATIVO às zonas dos outros — a barra de 28px empurra o
-// card para baixo: ele nasce rente à barra com o respiro de sempre,
-// nunca sobre ela) + o pano da camada Top que apanha o clique-fora
-// (a escola v169 do seletor, transparente de verdade). ZERO busca,
-// ZERO contador, ZERO tutorial, TODAS as opções fixas à vista; o
-// cancelar é o Esc ou o clique fora, a instância é ÚNICA pelo pidfile
-// (o toggle mora no main.rs) e o teclado SOLTA o palco no fecho
-// (KeyboardMode::None no card antes do close — o alerta do Prompt 1/5
-// sobre o OnDemand preso morre aqui também).
+// Overlay ANCORADO à top bar (v174: Top+Right assenta o canto do card
+// sob o grupo ⏻ da direita — quem chama mora lá; o exclusive-zone
+// default 0 posiciona RELATIVO às zonas dos outros — a barra de 28px
+// empurra o card para baixo: ele nasce rente à barra com o respiro de
+// sempre, nunca sobre ela) + o pano da camada Top que apanha o
+// clique-fora (a escola v169 do seletor, transparente de verdade).
+// ZERO busca, ZERO contador, ZERO tutorial, TODAS as opções fixas à
+// vista; o cancelar é o Esc ou o clique fora, a instância é ÚNICA pelo
+// pidfile (o toggle mora no main.rs) e o teclado SOLTA o palco no
+// fecho (KeyboardMode::None no card antes do close — o alerta do
+// Prompt 1/5 sobre o OnDemand preso morre aqui também).
 //
 // v170.6 — A PILHA DO DONO NOS DOIS TIPOS DE CLIQUE: o despachante
 // `gesto` separa por desenho o ESTADO (aplica no backend pelo --aplica,
@@ -1038,6 +1052,10 @@ pub enum PopoverSpec {
 /// self-contained pela mesma lei do degrau).
 const RESPIRO_POPOVER: i32 = 3;
 
+/// v174 — o respiro lateral do card ancorado à direita (o canto dele
+/// assenta sob o grupo ⏻ da barra, com o fôlego da borda da tela).
+const RESPIRO_LATERAL: i32 = 10;
+
 /// O tamanho do ícone das linhas do popover (20px — a folha é rápida,
 /// o ícone não disputa com o rótulo como no seletor de 36px).
 const ICONE_POPOVER: i32 = 20;
@@ -1088,13 +1106,17 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
         use gtk4_layer_shell::LayerShell;
         win.init_layer_shell();
         win.set_layer(gtk4_layer_shell::Layer::Overlay);
-        // A ÂNCORA ÚNICA no topo: o layer-shell CENTRA no eixo livre
-        // (horizontal) e o exclusive-zone default 0 posiciona RELATIVO
-        // às zonas dos outros — a top bar empurra o card para baixo e
-        // o respiro de 3px é a régua da casa (o card nasce ABAIXO da
-        // barra, nunca sobre ela; nunca no centro da tela)
+        // A ÂNCORA NO CANTO DO ⏻ (v174 — a ordem do dono no print
+        // 224610: o card nascia CENTRADO na tela, longe do botão que o
+        // chamou; Top+Right com o respiro lateral assenta o canto
+        // direito do card sob o grupo ⏻/energia da barra — quem chama
+        // mora na direita: o ⏻ e o botão de Projeção. O exclusive-zone
+        // default 0 segue valendo: a zona da barra EMPURRA o card
+        // para baixo, ele nasce rente à barra, nunca sobre ela)
         win.set_anchor(gtk4_layer_shell::Edge::Top, true);
+        win.set_anchor(gtk4_layer_shell::Edge::Right, true);
         win.set_margin(gtk4_layer_shell::Edge::Top, RESPIRO_POPOVER);
+        win.set_margin(gtk4_layer_shell::Edge::Right, RESPIRO_LATERAL);
         // v174 — O TECLADO SOB DEMANDA (o Exclusive de era — vestido na
         // v170.5 contra um relato de keynav de primeiro gesto — era o
         // réu do "só fecha com Esc" do dump-174: ele PRENDIA o teclado
@@ -1624,6 +1646,12 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 grade.push(vec![sw.upcast::<gtk4::Widget>()]);
             }
             // as cinco ações imediatas da sessão e da energia
+            // v174 — A GRADE SIMÉTRICA (a ordem do dono no print
+            // 224610: a linha de baixo 'Reiniciar · Desligar' nascia
+            // colada na ESQUERDA, desalinhada sob a de cima — as linhas
+            // agora são HOMOGÊNEAS e CENTRADAS: botões do MESMO tamanho
+            // dentro da linha e a linha de baixo centrada sob a de
+            // cima, o card fecha limpo e simétrico)
             corpo.append(&gtk4::Separator::new(gtk4::Orientation::Horizontal));
             for acoes in [
                 vec![
@@ -1657,6 +1685,8 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                 ],
             ] {
                 let linha_acoes = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+                linha_acoes.set_homogeneous(true);
+                linha_acoes.set_halign(gtk4::Align::Center);
                 let mut celulas: Vec<gtk4::Widget> = Vec::new();
                 for (rotulo, escada, verbo) in acoes {
                     let b = botao_de_acao(tema.as_ref(), escada, rotulo);

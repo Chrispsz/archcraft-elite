@@ -8,8 +8,8 @@
 # a fonte 0.8.4 é o juiz. O `dmenu` é o contrato REAL da casa: o portal
 # alimenta o chooser_cmd pela STDIN (Monitor:/Window:), fecha a ponta e
 # LÊ a linha escolhida na STDOUT — stdout vazia + exit 1 é o cancelar.
-# O seletor veste o tema Elite com filtro, setas e o botão de gravação
-# (gpu-screen-recorder) na MESMA janela.
+# O seletor veste o tema da casa com filtro e navegação de teclado (a
+# gravação é optdepends — só nasce quando o dono instala o gravador).
 # v170.1 — o caminho ABSOLUTO: o portal corre no userd com PATH
 # enxuto — o nome nu podia não resolver; /usr/local/bin é o caminho
 # exato do bin da casa.

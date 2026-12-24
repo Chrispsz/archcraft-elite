@@ -392,6 +392,14 @@ cp -p /work/elite/airootfs/usr/local/share/elite/fastfetch/config.jsonc \
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/hyprlock
 cp -p /work/elite/airootfs/etc/skel/.config/hypr/hyprlock.conf \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/hyprlock/hyprlock.conf
+# v174 — O MESTRE DO idle.conf NO PACOTE: o skel é veículo da ISO e o
+# /etc/skel dos rigs vivos NUNCA é renovado pelo pacman — a perícia do
+# dump-174 fotografou o fóssil OFF_MIN=15/DPMS de era ainda de pé. O
+# mestre viaja AQUI (a MESMA escola do hyprlock.conf E91) e o
+# elite-post-upgrade veste o /etc/skel divergente (v174_skel_idle:
+# cmp-gated, backup, atômica).
+cp -p /work/elite/airootfs/etc/skel/.config/elite/idle.conf \
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/idle.conf
 # BLOCO 4 (1.0-98) — A PELE DO GREETER NO PACOTE: o theme.conf da casa
 # (a paleta oficial no tema archcraft do SDDM) viaja como mestre em
 # /usr/local/share/elite/sddm/ e o elite-post-upgrade o entrega ao rig
@@ -1355,6 +1363,8 @@ ${unames_user}
     MOLDE[skin_install]='    install -d "${pkgdir}/usr/local/share/elite/skins"
     install -m644 "${startdir}/files/usr/local/share/elite/skins/bar.css" "${pkgdir}/usr/local/share/elite/skins/bar.css"
     install -m644 "${startdir}/files/usr/local/share/elite/skins/dock.css" "${pkgdir}/usr/local/share/elite/skins/dock.css"'$'\n'
+    MOLDE[idleconf_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/idle.conf" "${pkgdir}/usr/local/share/elite/idle.conf"'$'\n'
+    MOLDE[idleconf_rm]='    [ -e "/usr/local/share/elite/idle.conf" ] && rm -f "/usr/local/share/elite/idle.conf"'$'\n'
     MOLDE[skin_rm]='    [ -e "/usr/local/share/elite/skins/bar.css" ] && rm -f "/usr/local/share/elite/skins/bar.css"
     [ -e "/usr/local/share/elite/skins/dock.css" ] && rm -f "/usr/local/share/elite/skins/dock.css"'$'\n'
     MOLDE[ff_install]='    install -d "${pkgdir}/usr/local/share/elite/fastfetch"
@@ -5003,7 +5013,7 @@ pre_install() {
     ; do
         [ -e "/usr/local/bin/$f" ] && rm -f "/usr/local/bin/$f"
     done
-@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@gschema_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@paccache_rm@@paccache_rm_old@@cdump_rm@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
+@unit_loop@@hook_rm@@userunit_rm@@kmod_rm@@bluetooth_rm@@grubfb_rm@@mh_rm@@ff_rm@@lock_rm@@sddm_rm@@rc_rm@@auto_rm@@osd_rm@@gschema_rm@@menu_rm@@gm_rm@@tum_rm@@tap_rm@@doc_rm@@gp_rm@@flags_rm@@apps_rm@@loja_rm@@gl_rm@@skelapps_rm@@pk_rm@@pkbelt_rm@@limits_rm@@envd_rm@@logind_rm@@laptop_rm@@net_rm@@foot_rm@@port_rm@@portalconf_rm@@idleconf_rm@@paccache_rm@@paccache_rm_old@@cdump_rm@@cm_rm@@q6_rm@@dc_rm@@sudoers_rm@@swc_rm@@swcmask_rm@@lxqt_rm@@sr_rm@@skin_rm@@boot163_rm@    return 0
 }
 # E129 — A MIGRAÇÃO AUTÔNOMA (AGENTS.md §4, 2026-11-20): o usuário final
 # NUNCA roda comando manual de pós-instalação — toda correção de /etc,
@@ -5055,7 +5065,7 @@ package() {
     # E132 — o elite-polkit-listener NÃO viaja mais (o agente da casa é o
     # lxqt-policykit-agent NATIVO, eleito no craft-bars; um bin a menos no
     # pacote, um agente a menos na fila — o C vendado aposentou do repo)
-@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@gschema_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@imv_install@@paccache_install@@cdump_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
+@unit_install@@hook_install@@userunit_install@@kmod_install@@mh_install@@ff_install@@lock_install@@sddm_install@@rc_install@@auto_install@@osd_install@@gschema_install@@menu_install@@pd_install@@gm_install@@tum_install@@tap_install@@doc_install@@gp_install@@pt_install@@ef_install@@eac_install@@sr_install@@flags_install@@apps_install@@loja_install@@skelapps_install@@udev_install@@bluetooth_install@@grubfb_install@@pk_install@@pkbelt_install@@limits_install@@envd_install@@logind_install@@laptop_install@@wireplumber_install@@net_install@@foot_install@@port_install@@portalconf_install@@idleconf_install@@imv_install@@paccache_install@@cdump_install@@q6_install@@theo_install@@gtk_install@@dc_install@@sudoers_install@@swc_install@@swcmask_install@@lxqt_install@@skin_install@@boot163_install@}
 MOLDE_PKGBUILD
 )"$'\n'
     molde="${molde%$'\n'}"   # o <<< recoloca o \n final: byte a byte

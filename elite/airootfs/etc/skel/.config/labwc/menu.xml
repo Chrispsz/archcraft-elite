@@ -166,17 +166,14 @@
     </item>
 
     <separator />
-    <!-- ── BLOCO 4 · A VIGÍLIA (a escolha do sono automático da casa,
-         na hora e sem relogin) ── -->
-    <separator />
-    <!-- ── BLOCO 5 · A SESSÃO (o menu elite-sessao por REFERÊNCIA — a
+    <!-- ── BLOCO 4 · A SESSÃO (o menu elite-sessao por REFERÊNCIA — a
          fonte única das ações de sessão: W-Escape abre o MESMO menu; o
          labwc-menu(5) veste <menu id/> como apontamento para a definição
          que mora antes do root-menu) ── -->
     <menu id="elite-sessao" />
 
     <separator />
-    <!-- ── BLOCO 6 · A ENERGIA (a máquina inteira: reiniciar ou
+    <!-- ── BLOCO 5 · A ENERGIA (a máquina inteira: reiniciar ou
          desligar — os verbos finais de sempre) ── -->
     <item label="Reiniciar">
       <action name="Execute" command="systemctl reboot" />

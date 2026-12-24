@@ -336,7 +336,7 @@ else
         source /dev/stdin <<< "$(cat '"$E/censo.fn"')"
         censo
     ' > "$E/out/censo.txt" 2>"$E/out/censo.err"
-    if grep -q '^DP-2|yes|1920x1080@60.000000|1920x1080@144.003006|0,0$' "$E/out/censo.txt"; then
+    if grep -q '^DP-2|yes|1920x1080@60.000000|1920x1080@144.003006|0,0|off$' "$E/out/censo.txt"; then
         t_ok "censo v170.5: o DP-2 LIGADO entra no censo (o recuo de DOIS espaços do Enabled: yes é visto — o menu de projeção abre com a tela acesa)"
     else
         t_fail "censo v170.5: o DP-2 aceso não sai do censo" "saída: $(tr '\n' '|' < "$E/out/censo.txt") · err: $(tr '\n' '|' < "$E/out/censo.err")"
@@ -350,6 +350,14 @@ else
         t_ok "censo v170.5: preferido e atual do EDID no censo (a linha NOME|ligada|preferido|atual completa)"
     else
         t_fail "censo v170.5: preferido/atual incompletos" "saída: $(tr '\n' '|' < "$E/out/censo.txt")"
+    fi
+    # v174 — O VRR NO CENSO (a 6ª casa: o toggle único da folha de
+    # projeção lê o estado na MESMA leitura do gesto — a UMA leitura
+    # v170.2 é a lei)
+    if grep -q '^DP-2|[^|]*|[^|]*|[^|]*|[^|]*|off$' "$E/out/censo.txt"; then
+        t_ok "censo v174: o Adaptive Sync entra como 6ª casa (off do dump real — o toggle único da folha lê o estado sem segunda leitura)"
+    else
+        t_fail "censo v174: a 6ª casa do VRR ausente" "saída: $(tr '\n' '|' < "$E/out/censo.txt")"
     fi
 fi
 file_has "switch v170.5: o Enabled tolera o recuo (a âncora de era morta não volta)" "$SWITCH" '/^[ \t]*Enabled:/'
