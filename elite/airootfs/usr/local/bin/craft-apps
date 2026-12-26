@@ -20,19 +20,23 @@
 # desce sozinho ao ABRIR um app (MainQuit nativo do corpo dele). O
 # overlay nunca fica sobre janelas ou menus da barra.
 #
-# v178 — A LIMITAÇÃO HONESTA DO TECLADO (a perícia do pacote-auditoria-
-# 178 P2, herdeira do dump-174): o nwg-drawer veste o keyboard-mode
-# EXCLUSIVE hardcoded do gtk-layer-shell dele — enquanto a gaveta está
-# aberta, o labwc 0.20 NÃO processa bind NENHUM do compositor (nem o
-# A-Tab do NextWindow, nem o Execute `elite-daemon overlays` que o
-# rc.xml veste ao lado — a v174 escreveu o Execute para este cenário e
-# ele NUNCA vestiu: a tecla não chega ao labwc). As portas de fecho
-# VIVAS com a gaveta aberta são o ESC (o corpo do drawer ouve), o
-# lançamento de app (MainQuit nativo) e o MOUSE (o toggle daqui e o
-# botão da barra). Os overlays de ON_DEMAND da casa (calendário, cards
-# do Projeção/Energia, painel do swaync) devolvem o teclado no
-# primeiro clique/A-Tab e vestem o fecha_overlays_da_casa do daemon —
-# o EXCLUSIVE é só do drawer, e é upstream.
+# v179 — A CURA REAL DA FLAG `-k` (a perícia do MANIFESTO da
+# auditoria-178: a ÚNICA FALHA — 'alttab-overlay-preso', overlay
+# preso após o Alt+Tab com a gaveta aberta). A v178 escreveu que o
+# keyboard-mode EXCLUSIVE do nwg-drawer era 'hardcoded do
+# gtk-layer-shell dele' — A CRENÇA ESTAVA ERRADA: o upstream tem a
+# flag `-k` (keyboard interactivity ON-DEMAND, documentada no --help
+# do upstream) desde antes da v0.5.0 e o Arch entrega o 0.7.6-2. Do
+# lado do compositor, o labwc 0.20.3 HONRA o on-demand
+# (layers.c: on-demand na camada top GANHA o foco no map — a busca
+# digitando segue viva — e o keyboard.c processa os BINDS do
+# compositor ANTES de entregar a tecla ao cliente focado): com o
+# `-k`, o A-Tab CHEGA ao labwc com a gaveta aberta — o NextWindow
+# veste E o Execute `elite-daemon overlays` do rc.xml acorda o
+# fecha_overlays_da_casa — a gaveta desce no primeiro Alt+Tab.
+# O ESC e o lançamento de app seguem como portas de sempre; a
+# descoberta fecha a limitação honesta de v178 SEM tocar no
+# upstream: uma flag documentada, zero patch de terceiro.
 #
 # 1.0-109 §2.1 — A GAVETA MORA NA CAMADA TOP (a diretriz: o layer-shell
 # tem degraus — bottom · top · overlay — e a gaveta é o degrau TOPO; o
@@ -80,7 +84,9 @@ case "${1:-}" in
             '  -h | --help | uso  este papel' \
             '' \
             '  As portas de fecho da gaveta: W-a de novo (aqui), o botão' \
-            '  "Aplicativos" da barra e o ESC dentro dela.' \
+            '  "Aplicativos" da barra, o ESC dentro dela e — v179 — o' \
+            '  Alt+Tab (o keyboard on-demand do -k devolve a tecla ao' \
+            '  labwc: o fecho universal desce a gaveta no primeiro A-Tab).' \
             '' \
             '  v156 — A CURADORIA: entradas auxiliares/administrativas' \
             '  NUNCA aparecem (denylist por desktop_id com override' \
@@ -185,7 +191,10 @@ unset _apps_dest _apps_fontes _apps_id _apps_fd _apps_achou
 
 # nenhuma viva: abre (os argumentos da casa — a MESMA receita do menu,
 # da barra e do rc.xml: um só lugar de verdade seria melhor, mas o
-# labwc não expande variáveis no Execute; a receita viaja documentada)
-setsid nwg-drawer -fm thunar -term foot -is 64 -c 8 -spacing 16 -nocats \
+# labwc não expande variáveis no Execute; a receita viaja documentada).
+# v179 — O `-k` fecha a FALHA da auditoria-178: keyboard ON-DEMAND,
+# o Alt+Tab volta a chegar ao labwc (o fecho universal veste) e a
+# busca da gaveta segue viva (on-demand na top ganha foco no map)...
+setsid nwg-drawer -k -fm thunar -term foot -is 64 -c 8 -spacing 16 -nocats \
     >/dev/null 2>&1 </dev/null &
 exit 0

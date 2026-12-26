@@ -4870,7 +4870,29 @@ pkgver=1.0
 #      polkit segue de cinto) e o craft-dump PID 34381 é o SIGPIPE de
 #      era já curado na v175 (o core de 23/dez envelhece sozinho no
 #      coredumpctl).
-pkgrel=178.0
+#      v179.0 (1.0-179.0): o fechamento da AUDITORIA-178 + A HIGIENE DO
+#      CICLO — A FALHA DO MANIFESTO MORRE (a ÚNICA FALHA era o overlay
+#      preso pós-Alt+Tab: a crença de v178 de que o keyboard EXCLUSIVE
+#      do nwg-drawer era hardcoded estava ERRADA — o upstream tem a
+#      flag -k (on-demand) desde antes da v0.5.0 e o labwc 0.20.3
+#      honra on-demand processando os binds ANTES do cliente focado:
+#      craft-apps veste o -k e o A-Tab desce a gaveta pelo fecho
+#      universal), O ISOLAMENTO POR MESA VOLTA A SER VERDADE (a prova
+#      da SECAO 17: "6 na presença ativa" nas DUAS mesas — o labwc não
+#      emite o output_leave na troca de viewport; a varredura v179 do
+#      define(): tag fora da mesa nova = presença Some(false), o
+#      doctor/dock/pílula voltam a contar a verdade), OS TOOLTIPS
+#      ENXUTOS (rede/gamemode/sessão em duas linhas curtas — o bbox de
+#      880px da sessão e o mapa de 88 chars da rede morrem), A HIGIENE
+#      DO CICLO (elite-sweep colhe .pacsave/.pacnew órfãos de pacote
+#      removido + staging velho do [elite-local]; elite-post-upgrade
+#      veste o teto de 3 backups .bak-elite-* por alvo e a rotação dos
+#      logs ~/.cache/elite/*.log em 256KB; elite-keyring-fix ganha o
+#      gate de aposentadoria pelo selo de saúde /var/lib/elite/
+#      keyring-saudavel com re-armação pela transação no hook). ZERO
+#      hardcode de hardware (nenhum PBO/offset/quirk de rig — tudo
+#      dono-ciente e universal: AMD, NVIDIA, Intel, notebook e desktop).
+pkgrel=179.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

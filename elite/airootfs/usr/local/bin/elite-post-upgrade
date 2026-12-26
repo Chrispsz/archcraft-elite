@@ -2026,6 +2026,70 @@ v178_migra_drift() {
     unset -f _v178_bak _v178_xml_ok
 }
 
+# ── v179 — A HIGIENE DO CICLO (a ordem do dono pós-auditoria-178: o ────────
+#      que a auditoria provou nos rigs do dono — SECAO 11: os logs da casa
+#      em ~/.cache/elite/{bar,dock,bars}.log são append-only SEM rotação
+#      (166KB/216KB/172KB no rig e subindo a cada dose) e SECAO 5/e0d23c0:
+#      os .bak-elite-* das migrações acumulam a cada dose SEM teto. DUAS
+#      mãos DONO-CIENTES, nada de arquivo pessoal é tocado:
+#        · O TETO DOS BACKUPS: por ALVO da casa (o arquivo-base de cada
+#          .bak-elite-*), no máximo os 3 backups MAIS RECENTES ficam ao
+#          lado do vivo — os mais antigos são colhidos UM A UM com voz
+#          no tlog. O padrão `.bak-elite-` é a ASSINATURA da casa: só
+#          ela carrega, nenhum app de terceiro nasce com ele (a cerca
+#          do domínio de sempre); backup de TERCEIRO (sem a assinatura)
+#          nunca é visto pela regra;
+#        · A ROTAÇÃO DOS LOGS: cada log da casa (~/.cache/elite/*.log)
+#          capped em 256KB — a CAUDA veste o arquivo de volta pela
+#          escrita in-place (cat > arquivo: o inode, o dono e o modo
+#          seguem os do original), o tmp morre no fim. Sem python (a
+#          lei E35.1): tail -c é o juiz. Log de TERCEIRO nunca mora em
+#          ~/.cache/elite (o cercado da casa).
+#      O juiz-v179 planta o rig de mentira com 5 backups e um log de
+#      300KB e pericia o papel DEPOIS: 3 ficam, 2 saem, o log cai pra
+#      256KB e a segunda passada é no-op.
+v179_higiene_ciclo() { # $1 = raiz dos homes (o rig de mentira da CI veste)
+    _v179_raiz="${1:-/home}"
+    for _v179_h in "$_v179_raiz"/*; do
+        [ -d "$_v179_h" ] || continue
+        # (1) o teto dos backups da casa — 3 por alvo, o mais antigo colhido
+        if [ -d "$_v179_h/.config" ]; then
+            find "$_v179_h/.config" -xdev -type f -name '*.bak-elite-*' 2>/dev/null \
+            | sed -e 's/\.bak-elite-[^/]*$//' | sort -u \
+            | while IFS= read -r _v179_base; do
+                [ -n "$_v179_base" ] || continue
+                _v179_dir="${_v179_base%/*}"
+                _v179_nm="${_v179_base##*/}"
+                find "$_v179_dir" -maxdepth 1 -type f -name "$_v179_nm.bak-elite-*" -printf '%T@ %p\n' 2>/dev/null \
+                | sort -rn | tail -n +4 | cut -d' ' -f2- \
+                | while IFS= read -r _v179_velho; do
+                    [ -n "$_v179_velho" ] || continue
+                    rm -f -- "$_v179_velho" 2>/dev/null \
+                        && tlog "v179: teto de backups — o fóssil da casa colhido: $_v179_velho"
+                done
+            done
+            unset _v179_base _v179_dir _v179_nm _v179_velho
+        fi
+        # (2) a rotação dos logs da casa — a cauda de 256KB veste no lugar
+        if [ -d "$_v179_h/.cache/elite" ]; then
+            for _v179_log in "$_v179_h"/.cache/elite/*.log; do
+                [ -f "$_v179_log" ] || continue
+                _v179_sz="$(stat -c %s "$_v179_log" 2>/dev/null || echo 0)"
+                case "$_v179_sz" in ''|*[!0-9]*) _v179_sz=0 ;; esac
+                [ "$_v179_sz" -gt 262144 ] || continue
+                _v179_tmp="${_v179_log}.elite.tmp"
+                if tail -c 262144 -- "$_v179_log" > "$_v179_tmp" 2>/dev/null && [ -s "$_v179_tmp" ]; then
+                    cat "$_v179_tmp" > "$_v179_log" 2>/dev/null \
+                        && tlog "v179: rotação dos logs — $_v179_log caiu de ${_v179_sz}B para a cauda de 256KB"
+                fi
+                rm -f -- "$_v179_tmp" 2>/dev/null || true
+            done
+            unset _v179_log _v179_sz _v179_tmp
+        fi
+    done
+    unset _v179_raiz _v179_h
+}
+
 
 # ── v174 — O SKEL DO idle.conf VESTE O MESTRE ─────────────────────────────
 #      (a perícia do dump-174: o /etc/skel/.config/elite/idle.conf dos rigs
@@ -4177,6 +4241,16 @@ fi
 if [ "${1:-}" = "juiz-v178" ]; then
     v178_migra_drift "${ELITE_JUIZ_HOME:-/home}" juiz
     tlog "post-upgrade juiz-v178: concluído (a migração do drift da auditoria-178 correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+# v179 — O MODO `juiz-v179` (a porta da CI: a suíte planta um RIG DE
+#      MENTIRA com 5 backups .bak-elite-* do MESMO alvo com mtimes
+#      desencontrados e um log da casa de 300KB — e pericia o papel
+#      DEPOIS: os 3 mais recentes ficam, os 2 fósseis saem, o log cai
+#      para a cauda de 256KB e a segunda passada é no-op absoluta)
+if [ "${1:-}" = "juiz-v179" ]; then
+    v179_higiene_ciclo "${ELITE_JUIZ_HOME:-/home}"
+    tlog "post-upgrade juiz-v179: concluído (a higiene do ciclo correu no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -8561,6 +8635,11 @@ v174_altab_overlays /home
 # fóssil brave-origin do dock-pins, o guard do keyring que espera o PAM e
 # os DOIS knots do swaync — a dose de v177 mudou os mestres sem migração)
 v178_migra_drift /home
+# v179 — A HIGIENE DO CICLO VESTE NOS RIGS VIVOS (o teto dos backups da
+# casa e a rotação dos logs ~/.cache/elite/*.log — o que a auditoria-178
+# provou acumulando sem dono; dono-ciente: só a assinatura .bak-elite-*
+# e só o cercado ~/.cache/elite)
+v179_higiene_ciclo /home
 # v174 — O SKEL DO idle.conf VESTE O MESTRE (o fóssil OFF_MIN/DPMS da
 # ISO de era morre no /etc/skel dos rigs vivos — cmp-gated)
 v174_skel_idle

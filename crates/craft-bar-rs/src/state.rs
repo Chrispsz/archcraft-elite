@@ -525,7 +525,11 @@ pub fn tooltip_rede_sinal(
         Some(false) => " · Wi-Fi DESLIGADO",
         None => "",
     };
-    let mapa = "clique: gerenciar · direito: ligar/desligar o rádio Wi-Fi · scroll: trocar cabo/Wi-Fi";
+    // v179 — O MAPA ENXUTO (a prova da auditoria-178, SECAO 22: o
+    // bbox do tooltip da rede media ~600px de largura — a linha do
+    // mapa de gestos de era tinha 88 chars numa LINHA ÚNICA; a régua
+    // nova cabe em ~60: a palavra inteira sem esticar a bolha)
+    let mapa = "clique: gerenciar · direito: rádio Wi-Fi · scroll: cabo/Wi-Fi";
     let foto_limpa = match (iface, ip) {
         (Some(i), Some(p)) => format!("{i} · {p}"),
         (Some(i), None) => i.to_string(),
@@ -611,14 +615,17 @@ pub fn perfil_passo(perfil: PowerProfile, sobe: bool) -> PowerProfile {
 /// "Modo de jogo: ATIVO · Perfil: Performance" — o estado E o plano na
 /// mesma respirada; a classe CSS `on` acende o mauve #cba6f7).
 pub fn tooltip_jogo(ativa: bool, perfil: PowerProfile) -> String {
+    // v179 — A SEGUNDA LINHA DOS GESTOS (a mesma régua enxuta da rede:
+    // o estado na primeira linha, o mapa curto na segunda — a bolha
+    // deixa de esticar 70 chars numa linha única)
     if ativa {
         format!(
-            "Modo de jogo: ATIVO · Perfil: {p} — clique: desligar · scroll: trocar perfil",
+            "Modo de jogo: ATIVO · Perfil: {p}\nclique: desligar · scroll: trocar perfil",
             p = rotulo_perfil(perfil)
         )
     } else {
         format!(
-            "Modo de jogo: inativo · Perfil: {p} — clique: ligar · scroll: trocar perfil",
+            "Modo de jogo: inativo · Perfil: {p}\nclique: ligar · scroll: trocar perfil",
             p = rotulo_perfil(perfil)
         )
     }

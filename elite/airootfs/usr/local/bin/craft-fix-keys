@@ -64,6 +64,20 @@ if [ "$(id -u)" -eq 0 ]; then
 else
     STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/elite/keyring-refresh.stamp"
 fi
+# v179 — O SELO DA SAÚDE DO SISTEMA (a contraparte do gate de
+# aposentadoria do elite-keyring-fix.service: com o selo em pé a unit
+# NEM NASCE — ConditionPathExists=!/var/lib/elite/keyring-saudavel —
+# e o timer de 6h em 6h deixa de acordar o gpg de um anel JÁ provado
+# saudável; o selo CAI pela transação que mexer no anel (o
+# elite-post-transaction compara o mtime do gnupg com o selo — a
+# re-armação é da transação, nunca do relógio). Só o ROOT carrega o
+# selo do sistema; caminho ABSOLUTO (a mesma lei E29.1 do STAMP).
+KR_SELO="/var/lib/elite/keyring-saudavel"
+_selo_saude() {
+    [ "$(id -u)" -eq 0 ] || return 0
+    mkdir -p "${KR_SELO%/*}" 2>/dev/null || true
+    date +%s > "$KR_SELO" 2>/dev/null || true
+}
 now=$(date +%s)
 last=$(cat "$STAMP" 2>/dev/null || echo 0)
 case "$last" in
@@ -128,6 +142,7 @@ fi
 # do dono, nunca do timer)
 _anel="$(_anel_texto)"
 if _anel_saudavel "$_anel"; then
+    _selo_saude   # v179 — o anel provou saúde: o selo aposenta o timer
     [ "$(id -u)" -eq 0 ] \
         && echo "craft-fix-keys: o chaveiro está saudável ($(_conta_chaves "$_anel") chaves públicas · CachyOS no anel) — nada a curar (F10 · 1.0-129)" >&2
     exit 0
@@ -187,6 +202,7 @@ _anel="$(_anel_texto)"
 if _anel_saudavel "$_anel"; then
     mkdir -p "${STAMP%/*}" 2>/dev/null || true
     date +%s > "$STAMP" 2>/dev/null || true
+    _selo_saude   # v179 — curado SEM rede: o selo também nasce
     [ "$(id -u)" -eq 0 ] \
         && echo "craft-fix-keys: chaveiro CURADO — $(_conta_chaves "$_anel") chaves públicas · CachyOS no anel (F10 · 1.0-129)" >&2
     exit 0
@@ -216,6 +232,7 @@ if $SUDO timeout 300 pacman -Sy --needed --noconfirm archlinux-keyring cachyos-k
     if _anel_saudavel "$_anel"; then
         mkdir -p "${STAMP%/*}" 2>/dev/null || true
         date +%s > "$STAMP" 2>/dev/null || true
+        _selo_saude   # v179 — curado PELA REDE: o selo também nasce
         [ "$(id -u)" -eq 0 ] \
             && echo "craft-fix-keys: chaveiro CURADO pela rede — $(_conta_chaves "$_anel") chaves públicas · CachyOS no anel (F10)" >&2
     else

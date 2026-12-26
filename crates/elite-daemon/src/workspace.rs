@@ -368,6 +368,9 @@ pub fn aprende(janela: u32) {
                 return;
             }
             mesa.atual = m;
+            // v179 — o arrasto também varre a presença (o mesmo
+            // cinto do define: TODO caminho que muda a corrente)
+            varre_presenca_na_troca(mesa, m);
             let nova = m;
             drop(guard);
             persiste(nova);
@@ -460,6 +463,9 @@ pub fn nomes_vivos() -> Vec<String> {
 /// sync e publica. NUNCA sintetiza tecla (a era do pulo wlrctl morreu
 /// na v160 — quem pede a mesa é o TECLADO do dono e o seu bind).
 /// Fora da faixa = recusa honesta (a tag da casa não mente).
+/// v179 — A VARREDURA DA PRESENÇA VESTE AQUI (todo caminho que muda a
+/// corrente atravessa o define: o CLI, o state.active do protocolo e
+/// o arrasto da tag de era).
 pub fn define(n: u32) -> bool {
     let total_mesas = total();
     if n < 1 || n > total_mesas {
@@ -470,10 +476,58 @@ pub fn define(n: u32) -> bool {
         let mut guard = MESA.lock().unwrap_or_else(|e| e.into_inner());
         let mesa = guard.get_or_insert_with(Mesa::new);
         mesa.atual = n;
+        varre_presenca_na_troca(mesa, n);
     }
     persiste(n);
     publica();
     true
+}
+
+/// v179 — A VARREDURA DA PRESENÇA NA TROCA DE MESA (a prova da
+/// auditoria-178, SECAO 17: o doctor leu "6 na presença ativa" na
+/// mesa 1 E na mesa 2 — o rig INTEIRO contado como presente nas duas
+/// mesas). O réu: a presença F11 de era dependia INTEIRA dos
+/// `output_enter`/`output_leave` do wlr-foreign-toplevel, e o labwc
+/// 0.20.3 NÃO emite o leave das janelas da mesa antiga em toda troca
+/// de viewport — a `entradas` de era ficava povoada para sempre e a
+/// janela de OUTRA mesa publicava `on_current_workspace == Some(true)`
+/// (a dock guardava o toggle errado no clique e a pílula/doctor
+/// mentiam na contagem). A cura honesta: na mudança da corrente, a
+/// TAG é a autoridade — toda janela com tag conhecida FORA da mesa
+/// nova perde as entradas (o `falou` dela vira Some(false)); quem
+/// está NA mesa nova segue nas mãos do protocolo (os enter da troca
+/// vestem por cima). A janela com tag VELHA que o foco re-taggear
+/// (v170.6) se corrige no próximo evento — a troca de era mentia para
+/// TODO mundo para sempre, a nova se cura sozinha no primeiro foco.
+pub fn presenca_apos_troca_de(tag: Option<u32>, nova_corrente: u32) -> Option<bool> {
+    match tag {
+        Some(t) if t != nova_corrente => Some(false),
+        // na mesa nova (ou sem tag): o protocolo segue mandando — a
+        // casa NÃO inventa presença onde o compositor ainda vai falar
+        _ => None,
+    }
+}
+
+/// v179 — O GANCHO DA VARREDURA (a mão que limpa as `entradas` das
+/// janelas taggeadas FORA da mesa nova — chamado do define, o ponto
+/// por onde TODO caminho de troca passa). O conjunto de outputs é
+/// ESVAZIADO (não removido do mapa): com o `falou` da janela em pé,
+/// a presença publica Some(false) — o protocolo viu ela FORA — em
+/// vez do None de "nunca falou" (a dock lê os dois do mesmo jeito
+/// pela tag, o doctor conta a diferença).
+fn varre_presenca_na_troca(mesa: &mut Mesa, nova: u32) {
+    let alvo: Vec<u32> = mesa
+        .por_janela
+        .iter()
+        .filter(|&(janela, tag)| {
+            presenca_apos_troca_de(Some(*tag), nova) == Some(false)
+                && mesa.entradas.get(janela).map(|e| !e.is_empty()).unwrap_or(false)
+        })
+        .map(|(&janela, _)| janela)
+        .collect();
+    for janela in alvo {
+        mesa.entradas.insert(janela, HashSet::new());
+    }
 }
 
 /// 1.0-100 — AS MESAS OCUPADAS CONHECIDAS (as mesas onde janelas
@@ -880,6 +934,59 @@ mod tests {
         planta(1, &[]);
         assert!(!define(0), "mesa 0 não existe");
         assert!(!define(9), "mesa 9 não existe na fábrica de 4");
+    }
+
+    #[test]
+    fn v179_a_presenca_apos_a_troca_e_a_tag_que_manda() {
+        // o juízo PURO da varredura: tag FORA da mesa nova → Some(false)
+        // (a janela ficou para trás no viewport); tag NA mesa nova ou
+        // ausente → None (o protocolo segue sendo a voz da presença)
+        assert_eq!(presenca_apos_troca_de(Some(1), 2), Some(false));
+        assert_eq!(presenca_apos_troca_de(Some(2), 2), None);
+        assert_eq!(presenca_apos_troca_de(None, 2), None, "sem tag a casa não inventa");
+    }
+
+    #[test]
+    fn v179_a_troca_de_mesa_varre_a_presenca_das_outras_mesas() {
+        // A PROVA da auditoria-178 (SECAO 17): "6 na presença ativa" na
+        // mesa 1 E na mesa 2 — o leave do labwc 0.20.3 nunca chegava e a
+        // janela de OUTRA mesa publicava presença Some(true) para sempre.
+        // A varredura do define limpa as entradas de quem ficou para trás.
+        let _t = TRAVA_TESTE.lock().unwrap();
+        planta(1, &[(7, 1), (8, 1), (9, 2)]);
+        {
+            let mut guard = MESA.lock().unwrap();
+            let mesa = guard.as_mut().unwrap();
+            let um: HashSet<u32> = [1u32].into_iter().collect();
+            mesa.entradas.insert(7, um.clone());
+            mesa.entradas.insert(8, um.clone());
+            mesa.entradas.insert(9, um); // a janela da mesa 2 também "presente" (o réu)
+            mesa.falou.insert(7);
+            mesa.falou.insert(8);
+            mesa.falou.insert(9);
+        }
+        // o laboratório de era: as três presentes na mesa 1
+        assert_eq!(presenca(7), Some(true));
+        assert_eq!(presenca(8), Some(true));
+        assert_eq!(presenca(9), Some(true));
+        // o dono pulou para a mesa 2: a varredura veste
+        assert!(define(2));
+        assert_eq!(presenca(9), Some(true), "a janela da mesa 2 está na mesa nova");
+        assert_eq!(presenca(7), Some(false), "a janela da mesa 1 perdeu a presença (a tag manda)");
+        assert_eq!(presenca(8), Some(false), "a segunda da mesa 1 idem — a mentira de era morre");
+        // o caminho de volta devolve a presença das janelas da mesa 1
+        assert!(define(1));
+        assert_eq!(presenca(7), Some(false), "sem o enter do compositor a casa NÃO inventa volta");
+    }
+
+    #[test]
+    fn v179_a_varredura_respeita_a_janela_sem_entrada() {
+        // a janela de outra mesa SEM entradas (minimizada de era) segue
+        // None — a varredura só LIMPA mentira, nunca escreve invenção
+        let _t = TRAVA_TESTE.lock().unwrap();
+        planta(1, &[(12, 3)]);
+        assert!(define(2));
+        assert_eq!(presenca(12), None, "sem entradas e sem falou: o None de sempre");
     }
 
     /// v162 — o passo que o BUS veste: o alvo PURO + o define (o

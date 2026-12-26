@@ -35,6 +35,59 @@ fi
 # E106 — o PURGE DO CACHE vem PRIMEIRO e roda SEMPRE (o gate do firstboot
 # não o segura mais: o cache podre de uma era antiga morre em qualquer
 # varredura — barato, idempotente, honesto).
+# v179 — OS FÓSSEIS DE PACOTE REMOVIDO (a prova da auditoria-178, SECAO 2:
+# o ÚNICO resíduo /etc do rig era o linux-cachyos-bore.preset.pacsave — o
+# fóssil da troca bore→eac; o pacote SAIU e o .pacsave dele nunca teve
+# dono que o colhesse, acumulando boots a fio). A regra é DONO-CIENTE:
+# o .pacsave/.pacnew só sai quando NENHUM pacote instalado é dono do
+# CAMINHO-BASE — o drift de pacote VIVO (o .pacnew que o pacman entrega
+# na atualização) é conteúdo DELE e do dono, intocado para sempre; a
+# casa NUNCA faz merge de .pacnew (o juízo é do dono, a lei de sempre).
+# Nada de usuário aqui: /etc é o cercado, -xdev é a cerca do mount.
+find /etc -xdev -type f \( -name '*.pacsave' -o -name '*.pacnew' \) 2>/dev/null \
+| while IFS= read -r _fossilio; do
+    [ -n "$_fossilio" ] || continue
+    _base="${_fossilio%.pacsave}"; _base="${_base%.pacnew}"
+    if [ ! -x /usr/bin/pacman ] \
+       || pacman -Qo -- "$_base" >/dev/null 2>&1 \
+       || pacman -Qo -- "$_fossilio" >/dev/null 2>&1; then
+        continue   # pacote vivo no caminho-base: o dono segue sendo o dono
+    fi
+    rm -f -- "$_fossilio"
+    echo "elite-sweep: fóssil de pacote removido colhido: $_fossilio"
+done
+
+# v179 — O STAGING ANTIGO DO [elite-local] (a prova da auditoria-178: o
+# /var/cache/elite-local vive FORA da política do paccache e NENHUM bin
+# da casa o escreve no rig instalado — o E8 do build já leva os .zst na
+# ISO; o que sobra no chão de um rig é fóssil de era anterior). A regra
+# é VERSIONADA: só o elite-system MAIS VELHO que o instalado sai (o db
+# do file:// fallback fica ÍNTEGRO — o sync offline da fábrica segue
+# resolvendo); o fóssil do pacote morto elite-craft (E50) sai inteiro.
+# Nada de save/dado de usuário mora aqui: /var/cache é o cercado.
+if [ -d /var/cache/elite-local ] && command -v vercmp >/dev/null 2>&1; then
+    _es_viva="$(pacman -Q elite-system 2>/dev/null | awk '{print $2}' || true)"
+    for _zst in /var/cache/elite-local/elite-system-*.pkg.tar.zst \
+                /var/cache/elite-local/elite-craft-*.pkg.tar.zst; do
+        [ -f "$_zst" ] || continue
+        _zst_nome="${_zst##*/}"
+        case "$_zst_nome" in
+            elite-craft-*)
+                rm -f -- "$_zst"
+                echo "elite-sweep: fóssil do pacote morto colhido: $_zst_nome"
+                continue
+                ;;
+        esac
+        [ -n "$_es_viva" ] || continue   # sem versão viva: ninguém é colhido
+        _zst_v="${_zst_nome#elite-system-}"; _zst_v="${_zst_v%-*}"  # tira o -arquitetura final
+        if [ "$(vercmp "$_zst_v" "$_es_viva" 2>/dev/null || echo 0)" = "-1" ]; then
+            rm -f -- "$_zst"
+            echo "elite-sweep: staging velho do elite-system colhido: $_zst_nome ($_zst_v < $_es_viva)"
+        fi
+    done
+    unset _zst _zst_nome _zst_v _es_viva
+fi
+
 for c in /home/*/.cache/nwg-drawer/cache.db; do
     [ -f "$c" ] || continue
     if grep -aq calamares "$c" 2>/dev/null; then

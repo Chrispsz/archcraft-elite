@@ -185,7 +185,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v178.0: pkgrel 178.0 acompanha a auditoria-178 (177.0→178.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
+file_has "build v179.0: pkgrel 179.0 acompanha o fechamento da auditoria-178 + higiene (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=179.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1113,7 +1113,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=178.0 para a rodada da auditoria-178 (o fechamento-177 seguiu no 178)" "$BS" 'pkgrel=178.0'
+file_has "build.sh: pkgrel=179.0 para o fechamento da auditoria-178 + a higiene do ciclo (o 178.0 quebrou no E0599 e NUNCA publicou)" "$BS" 'pkgrel=179.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -2234,7 +2234,7 @@ file_has "dock: a Nova janela do menu desce a gaveta JUNTO (a janela nova nasce 
 file_hasnt "dock: o PopoverMenu de era morre (o menu é a janela de camada — nada de popover filho)" "crates/craft-dock-rs/src/ui.rs" 'gtk::PopoverMenu::from_model'
 file_hasnt "dock: o enterro do popover pendurado morre (não há popover filho de botão)" "crates/craft-dock-rs/src/ui.rs" 'fn dispensa_popovers'
 file_has "apps: a gaveta mora na camada TOP (a flag -ovl que sobe NUNCA é passada)" "elite/airootfs/usr/local/bin/craft-apps" 'A GAVETA MORA NA CAMADA TOP'
-file_has "apps: a invocação ÍNTEGRA sem -ovl (a gaveta é o degrau top do layer-shell)" "elite/airootfs/usr/local/bin/craft-apps" 'setsid nwg-drawer -fm thunar -term foot -is 64 -c 8 -spacing 16 -nocats'
+file_has "apps: a invocação ÍNTEGRA sem -ovl e COM o -k de v179 (a gaveta é o degrau top do layer-shell; o keyboard on-demand devolve o A-Tab ao labwc)" "elite/airootfs/usr/local/bin/craft-apps" 'setsid nwg-drawer -k -fm thunar -term foot -is 64 -c 8 -spacing 16 -nocats'
 
 # ── 1.0-110 Commit 1/2 — O MOTOR (a diretriz do dono: MPRIS em tempo
 #    real, estado único de janelas, suspensão nativa, swaync à prova
@@ -3685,7 +3685,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v178.0: o pkgrel da dose acompanha a frente (177.0→178.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=179.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3784,7 +3784,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v178.0: o pkgrel da dose acompanha a frente (177.0→178.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=179.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4656,7 +4656,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v178.0: o pkgrel 178.0 da dose (177.0→178.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=178.0'
+file_has "build v179.0: o pkgrel 179.0 da dose (178.0→179.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=179.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5326,7 +5326,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v178.0: o carimbo do elite-system é 178.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=178.0'
+file_line_exact "build v179.0: o carimbo do elite-system é 179.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=179.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5528,7 +5528,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v178.0: o pkgrel da rodada da auditoria-178 (o pontinho da ponte viva e o drift — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
+file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=179.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5587,7 +5587,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v178.0: o pkgrel da rodada da auditoria-178 veste a bancada (o 177.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
+file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=179.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
@@ -5759,7 +5759,12 @@ file_has "daemon v178: os CARDS do Projeção/Energia descem pelo comm TRUNCADO 
 file_has "daemon v178: o PAINEL do swaync desce no fecho (-cp idempotente — o clique direito do relógio segue o dono do toggle)" "crates/elite-daemon/src/main.rs" '"/usr/bin/swaync-client", &["-cp"]'
 file_has "daemon v178: o verbo overlays veste o fecho universal (o caminho do A-Tab do rc.xml)" "crates/elite-daemon/src/nucleo.rs" 'crate::fecha_overlays_da_casa()'
 file_has "daemon v178: a ativação de toplevel veste o MESMO fecho (o F27 de sempre com a lista completa)" "crates/elite-daemon/src/wayland.rs" 'crate::fecha_overlays_da_casa()'
-file_has "gaveta v178: a limitação honesta do teclado EXCLUSIVE do nwg-drawer documentada (o A-Tab não chega ao labwc com a gaveta aberta — ESC/app/mouse são as portas)" "$AIROOTFS/usr/local/bin/craft-apps" 'EXCLUSIVE hardcoded'
+# v179 — A CRENÇA DE v178 MORREU COM A CURA: o EXCLUSIVE nunca foi
+#     hardcoded (o upstream tem a flag -k desde ≤v0.5.0) — o contrato
+#     pina a CURA: a flag veste e o fecho universal desce a gaveta no
+#     primeiro A-Tab (ver a seção v179 abaixo)
+file_has "gaveta v179: A FLAG -k veste (keyboard on-demand — o A-Tab chega ao labwc: a ÚNICA FALHA do manifesto da auditoria-178 morre)" "$AIROOTFS/usr/local/bin/craft-apps" 'nwg-drawer -k -fm thunar'
+file_hasnt "gaveta v179: a crença de v178 'EXCLUSIVE hardcoded' NÃO volta ao papel (a limitação honesta virou cura pela flag do upstream)" "$AIROOTFS/usr/local/bin/craft-apps" 'EXCLUSIVE hardcoded'
 # v178 — P4.2 — A GARANTIA DO ASSENTO .ON PARA AS OUTRAS PORTAS (o print
 #     10 da auditoria abriu o popover PELO COMANDO, sem clique — o vigia
 #     do pidfile acende o assento do W-p/menu.xml pelo inotify)
@@ -5806,6 +5811,49 @@ file_has "dock v178-fechamento: o provedor antigo SAI do display no recarregamen
 file_has "upgrade v178-fechamento: o juiz de XML NO PORTÃO da migração (a simetria com o juiz de JSON — o papel doente NUNCA veste)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_v178_xml_ok'
 file_has "mega-diag: o coletor da casa com a gramática do printf são (a lição da auditoria-178: 21 cabeçalhos viraram ruído '-- opção inválida')" "scripts/mega-diagnostico.sh" "printf '\\n=== %s ===\\n'"
 file_hasnt "mega-diag: o printf '--' de era NÃO VOLTA no coletor (o formato é SEMPRE explícito — o texto é SEMPRE argumento)" "scripts/mega-diagnostico.sh" 'printf "---'
+
+# ══ v179 (1.0-179.0) · O FECHAMENTO DA AUDITORIA-178 + A HIGIENE DO ══
+#    CICLO — a ÚNICA FALHA do manifesto morre, o isolamento por mesa
+#    volta a ser verdade, os tooltips ficam enxutos e o ciclo de
+#    atualização/limpeza ganha teto, rotação, sweep e gate
+# (a) O ISOLAMENTO POR MESA (a prova da SECAO 17 da auditoria-178:
+#     "6 na presença ativa" na mesa 1 E na mesa 2 — o labwc 0.20.3 não
+#     emite o output_leave na troca de viewport e a presença F11 ficava
+#     Some(true) para janela de outra mesa PARA SEMPRE): a varredura do
+#     define() — a TAG é a autoridade na troca
+file_has "daemon v179: A VARREDURA DA PRESENÇA NA TROCA (a tag fora da mesa nova = Some(false) — o réu da SECAO 17)" "crates/elite-daemon/src/workspace.rs" 'pub fn presenca_apos_troca_de('
+file_has "daemon v179: o gancho da varredura veste no define (TODO caminho que muda a corrente atravessa ele)" "crates/elite-daemon/src/workspace.rs" 'fn varre_presenca_na_troca('
+file_has "daemon v179: o contrato da varredura no rig de mentira (a janela da outra mesa perde a presença; a da mesa nova fica)" "crates/elite-daemon/src/workspace.rs" 'fn v179_a_troca_de_mesa_varre_a_presenca_das_outras_mesas'
+file_has "daemon v179: a janela SEM entradas nunca é inventada (a varredura só LIMPA mentira — o None de sempre)" "crates/elite-daemon/src/workspace.rs" 'fn v179_a_varredura_respeita_a_janela_sem_entrada'
+# (b) OS TOOLTIPS ENXUTOS (a SECAO 22: o bbox do tooltip da sessão
+#     media 880px de largura — linha única de 80 chars; o mapa da rede
+#     tinha 88 chars): duas linhas curtas, título na cara
+file_has "bar v179: o tooltip da SESSÃO em duas linhas (o bbox de 880px de era morre)" "crates/craft-bar-rs/src/ui.rs" '"Sessão e energia\nBloquear'
+file_has "bar v179: o MAPA DA REDE enxuto (88 chars de era em ~60 — a bolha para de esticar)" "crates/craft-bar-rs/src/state.rs" 'clique: gerenciar · direito: rádio Wi-Fi · scroll: cabo/Wi-Fi'
+file_has "bar v179: o tooltip do JOGO em duas linhas (a mesma régua enxuta da rede)" "crates/craft-bar-rs/src/state.rs" 'clique: ligar · scroll: trocar perfil'
+# (c) A HIGIENE DO CICLO — elite-sweep: .pacsave/.pacnew órfãos de
+#     pacotes removidos (dono-ciente: o drift de pacote VIVO é do
+#     dono, a casa nunca faz merge) + staging velho do [elite-local]
+file_has "sweep v179: OS FÓSSEIS DE PACOTE REMOVIDO colhidos (o linux-cachyos-bore.preset.pacsave da SECAO 2 — sem dono no caminho-base)" "$AIROOTFS/usr/local/bin/elite-sweep" 'fóssil de pacote removido colhido'
+file_has "sweep v179: o veredito de dono é o pacman -Qo do caminho-base (o .pacnew de pacote vivo é INTOCADO)" "$AIROOTFS/usr/local/bin/elite-sweep" 'pacman -Qo -- "$_base"'
+file_has "sweep v179: o STAGING VELHO do [elite-local] colhido por vercmp (só o mais VELHO que o instalado sai; o db do file:// fica ÍNTEGRO)" "$AIROOTFS/usr/local/bin/elite-sweep" 'staging velho do elite-system colhido'
+file_has "sweep v179: o fóssil do pacote MORTO elite-craft sai do staging (E50 — o replaces do elite-system já o limpa dos rigs)" "$AIROOTFS/usr/local/bin/elite-sweep" 'fóssil do pacote morto colhido'
+# (d) A HIGIENE DO CICLO — elite-post-upgrade: o teto de backups e a
+#     rotação dos logs da casa (a SECAO 11: 166/216/172KB append-only)
+file_has "upgrade v179: A HIGIENE DO CICLO veste nos rigs (o teto dos backups + a rotação dos logs ~/.cache/elite)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v179_higiene_ciclo'
+file_has "upgrade v179: a porta do juiz da CI (o rig de mentira com 5 backups e um log de 300KB)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v179'
+file_has "upgrade v179: o teto são os 3 backups .bak-elite-* MAIS RECENTES por alvo (o fóssil colhido um a um com voz no tlog)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'sort -rn | tail -n +4'
+file_has "upgrade v179: a rotação é a CAUDA de 256KB in-place (tail -c sem python — a lei E35.1; o inode/dono/modo seguem os do original)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'tail -c 262144'
+file_hasnt "upgrade v179: a rotação NÃO remove o arquivo do dono (a escrita é in-place pelo cat — o inode sobrevive)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mv -f -- "$_v179_tmp" "$_v179_log"'
+# (e) A HIGIENE DO CICLO — o GATE DE APOSENTADORIA do elite-keyring-fix:
+#     o selo de saúde nasce do craft-fix-keys na PROVA (contagem real +
+#     CachyOS no anel), o serviço nem nasce com ele em pé e a RE-ARMAÇÃO
+#     é da transação (o gnupg mais novo que o selo o derruba — nunca
+#     do relógio: um keyring novo no -Syu devolve a vigília na hora)
+file_has "keyring v179: O GATE DE APOSENTADORIA na unit (o selo em pé = o serviço NEM NASCE — zero gpg, zero ruído no journal)" "$AIROOTFS/etc/systemd/system/elite-keyring-fix.service" 'ConditionPathExists=!/var/lib/elite/keyring-saudavel'
+file_has "keyring v179: o selo nasce do craft-fix-keys na prova de saúde (a contraparte do gate — caminho absoluto, a lei E29.1)" "$AIROOTFS/usr/local/bin/craft-fix-keys" '_selo_saude'
+file_has "keyring v179: o SELO SÓ É DO ROOT (o usuário da sessão nunca carrega o selo do sistema)" "$AIROOTFS/usr/local/bin/craft-fix-keys" 'KR_SELO="/var/lib/elite/keyring-saudavel"'
+file_has "keyring v179: a RE-ARMAÇÃO é da transação (o gnupg mais novo que o selo o derruba no hook)" "$AIROOTFS/usr/local/bin/elite-post-transaction" 'find /etc/pacman.d/gnupg -newer /var/lib/elite/keyring-saudavel'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

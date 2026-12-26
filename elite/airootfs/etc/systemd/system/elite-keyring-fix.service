@@ -19,6 +19,18 @@ Documentation=man:pacman-key(8)
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/usr/local/bin/craft-fix-keys
+# v179 — O GATE DE APOSENTADORIA (a ordem do dono pós-auditoria-178: o
+# timer de 6h em 6h não tinha fim — o anel JÁ provado saudável seguia
+# acordando o gpg a cada disparada, para sempre). O selo
+# /var/lib/elite/keyring-saudavel nasce do craft-fix-keys quando o anel
+# PROVA saúde (a contagem real de chaves + a CachyOS no anel — o juízo
+# F10 de sempre) e CAI pela transação que mexer no anel (o
+# elite-post-transaction compara o mtime do gnupg com o selo — a
+# re-armação é da TRANSIÇÃO, nunca do relógio: um keyring novo no -Syu
+# devolve a vigília na hora). Com o selo em pé o serviço NEM NASCE:
+# zero gpg, zero pacman-key, zero ruído no journal — a cura volta no
+# primeiro segundo em que o anel volta a mudar.
+ConditionPathExists=!/var/lib/elite/keyring-saudavel
 
 [Service]
 Type=oneshot

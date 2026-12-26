@@ -1324,7 +1324,8 @@ fn build(app: &gtk::Application) {
         btn_rede.set_has_frame(false);
         btn_rede.set_child(Some(&rede_img));
         btn_rede.set_tooltip_text(Some(
-            "Rede — clique: gerenciar · direito: ligar/desligar o meio ativo (cabo ou Wi-Fi) · scroll: trocar cabo/Wi-Fi",
+            // v179 — a régua enxuta da bolha (duas linhas curtas)
+            "Rede\nclique: gerenciar · direito: rádio Wi-Fi · scroll: cabo/Wi-Fi",
         ));
         {
             let st = st.clone();
@@ -1711,7 +1712,10 @@ fn build(app: &gtk::Application) {
         btn_power.set_child(Some(&img));
     }
     btn_power.set_tooltip_text(Some(
-        "Sessão e energia — Bloquear · Encerrar sessão · Suspender · Reiniciar · Desligar",
+        // v179 — A BOLHA ENXUTA (a prova da auditoria-178, SECAO 22: o
+        // tooltip do ⏻ media 880px de LARGURA — a linha única de 80
+        // chars; a régua nova são DUAS linhas curtas, o título na cara)
+        "Sessão e energia\nBloquear · Encerrar sessão · Suspender · Reiniciar · Desligar",
     ));
     {
         let st = st.clone();

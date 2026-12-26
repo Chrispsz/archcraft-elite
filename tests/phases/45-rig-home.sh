@@ -2497,5 +2497,86 @@ else
 fi
 unset RIG178X RC178X
 
+# ══ v179 (1.0-179.0) · A HIGIENE DO CICLO EM CARNE (o juiz-v179: o home
+#         com CINCO backups .bak-elite-* do mesmo alvo com mtimes
+#         desencontrados, um backup de TERCEIRO sem a assinatura da casa
+#         e um log ~/.cache/elite/bar.log de 1.2MB — o teto guarda os 3
+#         mais recentes, o fóssil de terceiro segue intocado, o log cai
+#         para a cauda de 256KB e a segunda passada é no-op) ══
+RIG179="$WORK/rig-v179"
+rm -rf "$RIG179"
+mkdir -p "$RIG179/home/dono/.config/labwc" "$RIG179/home/dono/.cache/elite"
+printf '%s\n' '<labwc_config />' >"$RIG179/home/dono/.config/labwc/rc.xml"
+_i=0
+while [ "$_i" -lt 5 ]; do
+    _tag="$((171 + _i))"
+    printf 'bak v%s\n' "$_tag" >"$RIG179/home/dono/.config/labwc/rc.xml.bak-elite-v${_tag}"
+    touch -d "2026-12-0$((_i + 1)) 10:00" "$RIG179/home/dono/.config/labwc/rc.xml.bak-elite-v${_tag}"
+    _i=$((_i + 1))
+done
+printf '%s\n' 'backup pessoal do dono' >"$RIG179/home/dono/.config/labwc/rc.xml.bak-pessoal"
+touch -d "2026-11-01 10:00" "$RIG179/home/dono/.config/labwc/rc.xml.bak-pessoal"
+while [ "$_i" -lt 40000 ]; do
+    printf 'linha %06d do log da casa\n' "$_i"
+    _i=$((_i + 1))
+done >"$RIG179/home/dono/.cache/elite/bar.log"
+# a higiene em carne (o juiz-v179 do posup — o mesmo corpo da dose)
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG179/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup179.lock" ELITE_JUIZ_LOG="$RIG/posup179.log" \
+        bash "$POSUP" juiz-v179 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG179/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup179.lock" ELITE_JUIZ_LOG="$RIG/posup179.log" \
+            bash "$POSUP" juiz-v179 >/dev/null 2>&1
+fi
+# (1) o TETO: os 3 backups MAIS RECENTES ficam, os 2 fósseis da casa saem
+_qtd="$(find "$RIG179/home/dono/.config/labwc" -name 'rc.xml.bak-elite-*' | wc -l)"
+if [ "$_qtd" = "3" ] \
+   && [ -f "$RIG179/home/dono/.config/labwc/rc.xml.bak-elite-v173" ] \
+   && [ -f "$RIG179/home/dono/.config/labwc/rc.xml.bak-elite-v175" ] \
+   && [ ! -e "$RIG179/home/dono/.config/labwc/rc.xml.bak-elite-v171" ] \
+   && [ ! -e "$RIG179/home/dono/.config/labwc/rc.xml.bak-elite-v172" ]; then
+    t_ok "rig v179: o TETO guarda os 3 backups mais recentes (v173/v174/v175) e colhe os 2 fósseis da casa"
+else
+    t_fail "rig v179: o teto de backups" "sobraram $_qtd backup(s) da casa (esperados: exatamente 3, os mais novos)"
+fi
+# (2) a CERCA: o backup de TERCEIRO segue intocado (sem a assinatura)
+if [ -f "$RIG179/home/dono/.config/labwc/rc.xml.bak-pessoal" ] \
+   && [ "$(cat "$RIG179/home/dono/.config/labwc/rc.xml.bak-pessoal" 2>/dev/null)" = "backup pessoal do dono" ]; then
+    t_ok "rig v179: o backup de TERCEIRO intocado (o padrão .bak-elite- é a assinatura da casa — nada mais é visto)"
+else
+    t_fail "rig v179: a cerca do domínio" "o backup pessoal do dono sumiu ou mudou"
+fi
+# (3) a ROTAÇÃO: o log cai para a cauda de 256KB com a última linha viva
+_sz="$(stat -c %s "$RIG179/home/dono/.cache/elite/bar.log" 2>/dev/null || echo 0)"
+if [ "$_sz" = "262144" ] \
+   && [ "$(tail -n 1 "$RIG179/home/dono/.cache/elite/bar.log" 2>/dev/null)" = "linha 039999 do log da casa" ]; then
+    t_ok "rig v179: o log da casa caiu para a cauda de 256KB com a última linha viva (a rotação sem python — a lei E35.1)"
+else
+    t_fail "rig v179: a rotação dos logs" "tamanho $_sz (esperado 262144) ou a cauda não é a última linha"
+fi
+# (4) a IDEMPOTÊNCIA: a segunda passada é no-op (nada mais a colher)
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG179/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup179.lock" ELITE_JUIZ_LOG="$RIG/posup179.log" \
+        bash "$POSUP" juiz-v179 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG179/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup179.lock" ELITE_JUIZ_LOG="$RIG/posup179.log" \
+            bash "$POSUP" juiz-v179 >/dev/null 2>&1
+fi
+_qtd2="$(find "$RIG179/home/dono/.config/labwc" -name 'rc.xml.bak-elite-*' | wc -l)"
+_sz2="$(stat -c %s "$RIG179/home/dono/.cache/elite/bar.log" 2>/dev/null || echo 0)"
+if [ "$_qtd2" = "3" ] && [ "$_sz2" = "262144" ] \
+   && [ -f "$RIG179/home/dono/.config/labwc/rc.xml.bak-pessoal" ]; then
+    t_ok "rig v179: a segunda passada é no-op (3 backups, 256KB, o terceiro de pé — nada mais a colher)"
+else
+    t_fail "rig v179: a idempotência da higiene" "a 2ª passada mudou o papel (backups: $_qtd2, log: $_sz2)"
+fi
+unset RIG179 _i _tag _qtd _qtd2 _sz _sz2
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

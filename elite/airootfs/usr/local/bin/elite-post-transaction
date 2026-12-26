@@ -2054,4 +2054,21 @@ if command -v ldconfig >/dev/null 2>&1; then
     fi
 fi
 
+# ── 21. v179 — A RE-ARMAÇÃO DO SELO DO KEYRING (a contraparte do gate ──────
+#      de aposentadoria do elite-keyring-fix.service): o selo
+#      /var/lib/elite/keyring-saudavel nasce do craft-fix-keys quando o
+#      anel PROVA saúde e faz o timer de 6h parar de acordar o gpg —
+#      mas nenhum selo pode viver para sempre. A re-armação é da
+#      TRANSIÇÃO: se QUALQUER arquivo do /etc/pacman.d/gnupg ficou mais
+#      NOVO que o selo (o populate de um *-keyring da transação, uma
+#      cirurgia manual do dono, o skew que seja), o selo CAI e a
+#      vigília volta na próxima disparada do timer — o anel só descansa
+#      enquanto NINGUÉM o tocou depois da última prova.
+if [ -e /var/lib/elite/keyring-saudavel ] && [ -d /etc/pacman.d/gnupg ]; then
+    if [ -n "$(find /etc/pacman.d/gnupg -newer /var/lib/elite/keyring-saudavel -print -quit 2>/dev/null)" ]; then
+        rm -f /var/lib/elite/keyring-saudavel
+        tlog "v179 keyring: o selo caiu (o anel mudou depois da última prova de saúde — o elite-keyring-fix volta a vigiar na próxima disparada)"
+    fi
+fi
+
 exit 0
