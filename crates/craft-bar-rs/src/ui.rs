@@ -2266,9 +2266,12 @@ fn arma_vigia_popovers(st: &Rc<RefCell<State>>) {
     let geracao = Rc::new(std::cell::Cell::new(0u64));
     let geracao_cb = geracao.clone();
     monitor.connect_changed(move |_m, arquivo, _outro, evento| {
+        // v178-correção: o closure do connect_changed entrega &File (nunca
+        // Option — o and_then do rascunho não compilava; o idioma é o do
+        // pins_watch da dock, o único que o Canal já provou verde).
         let nome = arquivo
-            .and_then(|f| f.basename())
-            .and_then(|n| n.to_str().map(str::to_string))
+            .basename()
+            .map(|b| b.to_string_lossy().into_owned())
             .unwrap_or_default();
         if nome != "craft-popover.pid" {
             return; // o outro papel da casa não é daqui

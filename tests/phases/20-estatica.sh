@@ -5764,6 +5764,15 @@ file_has "gaveta v178: a limitação honesta do teclado EXCLUSIVE do nwg-drawer 
 #     10 da auditoria abriu o popover PELO COMANDO, sem clique — o vigia
 #     do pidfile acende o assento do W-p/menu.xml pelo inotify)
 file_has "bar v178: o VIGIA DO PIDFILE dos popovers (o assento .on acende para o W-p e o menu.xml — a cabeça do título nomeia o dono)" "crates/craft-bar-rs/src/ui.rs" 'fn arma_vigia_popovers'
+# v178-correção — A RUN 51990690687 (o primeiro Canal da 178): o closure
+#     do connect_changed entrega &File, nunca Option — o and_then do
+#     rascunho morreu com E0599 na ui.rs:2270 e o 178.0 NUNCA publicou.
+#     O idioma do pins_watch da dock (basename().map(...)) é o que o
+#     Canal já provou verde — a porteira agora pina o meneio inteiro
+#     (o and_then fantasma nunca volta a compilar-verde de mentira).
+file_has "bar v178: o nome do papel do vigia lê o basename do &File (o and_then de Option inexistente matou o Canal da 178 — o idioma é o da dock)" "crates/craft-bar-rs/src/ui.rs" '.basename()'
+file_has "bar v178: o basename do vigia vira String pelo to_string_lossy (a prova do compile da run 51990690687)" "crates/craft-bar-rs/src/ui.rs" '.map(|b| b.to_string_lossy().into_owned())'
+file_hasnt "bar v178: o and_then no &File do connect_changed NÃO volta (E0599 — a classe que só o Canal pega, agora pinada)" "crates/craft-bar-rs/src/ui.rs" '.and_then(|f| f.basename())'
 # (c) P3 — A LUA DO DND QUE NÃO VIRAVA O ESTADO: o -d de v177 era o
 #     --toggle-dnd do swaync 0.12.7 (a barra alternava o Não Perturbe a
 #     cada 30s sozinha) — o -D é o GET; o subscribe acorda a lua nos
