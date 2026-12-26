@@ -1737,6 +1737,21 @@ v178_migra_drift() {
         [ -e "$1.bak-elite-v178" ] && return 0
         cp -p "$1" "$1.bak-elite-v178" 2>/dev/null || true
     }
+    # v178 (o fechamento da auditoria-178) — o juiz de XML NO PORTÃO: a
+    # peça do rc.xml só grava se o papel FINAL parseia (a simetria com o
+    # juiz de JSON da peça (f) — o parecer de era era pós-escrita e só
+    # logava; agora o papel doente NUNCA veste). Sem juiz no rig (nem
+    # xmllint nem craft-audit) o grep de conteúdo é o cinto e a peça
+    # segue — a casa jamais fica pior do que acordou.
+    _v178_xml_ok() {
+        if command -v xmllint >/dev/null 2>&1; then
+            xmllint --noout "$1" >/dev/null 2>&1
+        elif command -v craft-audit >/dev/null 2>&1; then
+            craft-audit xml "$1" >/dev/null 2>&1
+        else
+            return 0
+        fi
+    }
     _v178_raiz="${1:-/home}"
     _v178_juiz="${2:-}"
     for _v178_h in "$_v178_raiz"/*; do
@@ -1771,8 +1786,12 @@ v178_migra_drift() {
                     if [ -s "$_v178_tmp" ] \
                         && ! grep -q 'key="W-S-n"' "$_v178_tmp" 2>/dev/null \
                         && ! grep -q 'swaync-client -t -sw' "$_v178_tmp" 2>/dev/null; then
-                        cat "$_v178_tmp" >"$_v178_rc" 2>/dev/null \
-                            && _v178_fez_rc="$_v178_fez_rc W-S-n-saiu"
+                        if _v178_xml_ok "$_v178_tmp"; then
+                            cat "$_v178_tmp" >"$_v178_rc" 2>/dev/null \
+                                && _v178_fez_rc="$_v178_fez_rc W-S-n-saiu"
+                        else
+                            tlog "v178 drift: o rc.xml do uid $_v178_uid RECUSOU o juiz XML no portão (o W-S-n NÃO vestiu — o papel de era segue, conferir à mão)"
+                        fi
                     fi
                 fi
                 # (a2) o W-A-p NASCE (craft-shot full) se NENHUM W-A-p
@@ -1793,8 +1812,12 @@ v178_migra_drift() {
                         { print }
                     ' "$_v178_rc" >"$_v178_tmp" 2>/dev/null
                     if [ -s "$_v178_tmp" ] && grep -q 'command="craft-shot full"' "$_v178_tmp" 2>/dev/null; then
-                        cat "$_v178_tmp" >"$_v178_rc" 2>/dev/null \
-                            && _v178_fez_rc="$_v178_fez_rc W-A-p-nasceu"
+                        if _v178_xml_ok "$_v178_tmp"; then
+                            cat "$_v178_tmp" >"$_v178_rc" 2>/dev/null \
+                                && _v178_fez_rc="$_v178_fez_rc W-A-p-nasceu"
+                        else
+                            tlog "v178 drift: o rc.xml do uid $_v178_uid RECUSOU o juiz XML no portão (o W-A-p NÃO nasceu — o papel de era segue, conferir à mão)"
+                        fi
                     fi
                 fi
                 # (a3) os comentários de era falam a língua nova (duas
@@ -1807,7 +1830,9 @@ v178_migra_drift() {
                         && _v178_fez_rc="$_v178_fez_rc comentário"
                 fi
                 rm -f "$_v178_tmp" 2>/dev/null || true
-                # o juiz de XML da casa (peça doente NÃO vale no rig)
+                # o juiz de XML da casa (o CINTO pós-escrita: o portão já
+                # julgou (a1)/(a2) ANTES de gravar — este julga o FINAL
+                # da peça (a3) do sed e o papel como um todo)
                 if [ -n "$_v178_fez_rc" ]; then
                     if command -v xmllint >/dev/null 2>&1; then
                         xmllint --noout "$_v178_rc" >/dev/null 2>&1 \
@@ -1998,7 +2023,7 @@ v178_migra_drift() {
     done
     unset _v178_raiz _v178_juiz _v178_h _v178_uid1 _v178_uid _v178_rc _v178_fez_rc _v178_tmp
     unset _v178_to _v178_mn _v178_dp _v178_au _v178_sc _v178_ss _v178_fez_sc
-    unset -f _v178_bak
+    unset -f _v178_bak _v178_xml_ok
 }
 
 

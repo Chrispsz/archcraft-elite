@@ -2450,5 +2450,52 @@ fi
     || t_fail "rig v178: o tmp órfão" "$(find "$RIG178/home/dono" -name '.elite-v178*' 2>/dev/null | head -2)"
 unset RIG178 RC178 _bak178 _bak178b
 
+# ══ v178 (fechamento da auditoria-agente) · O JUIZ DE XML NO PORTÃO — o
+#         papel DOENTE NUNCA veste: o rc.xml mal-formado segue byte a
+#         byte (o parecer de era era pós-escrita e só logava; o portão
+#         recusa ANTES de gravar — a simetria com o juiz de JSON) ══
+RIG178X="$WORK/rig-v178x"
+rm -rf "$RIG178X"
+mkdir -p "$RIG178X/home/dono/.config/labwc"
+# o rc.xml DOENTE: o W-S-n da v177 presente e o root NUNCA fecha (o
+# parser recusa) — a peça (a2) do W-A-p tentaria nascer no MESMO papel
+cat >"$RIG178X/home/dono/.config/labwc/rc.xml" <<'R178XRC'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <keyboard>
+    <keybind key="W-S-n">
+      <action name="Execute" command="swaync-client -t -sw" />
+    </keybind>
+  </keyboard>
+R178XRC
+cp -p "$RIG178X/home/dono/.config/labwc/rc.xml" "$RIG178X/rc-doente-antes.txt"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG178X/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup178x.lock" ELITE_JUIZ_LOG="$RIG/posup178x.log" \
+        bash "$POSUP" juiz-v178 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG178X/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup178x.lock" ELITE_JUIZ_LOG="$RIG/posup178x.log" \
+            bash "$POSUP" juiz-v178 >/dev/null 2>&1
+fi
+RC178X="$RIG178X/home/dono/.config/labwc/rc.xml"
+if [ "$tem_juiz" = "1" ]; then
+    if cmp -s "$RIG178X/rc-doente-antes.txt" "$RC178X" \
+        && grep -q 'key="W-S-n"' "$RC178X" 2>/dev/null; then
+        t_ok "rig v178x: o papel DOENTE segue byte a byte (o juiz no PORTÃO recusou — nada veste num XML que não parseia)"
+    else
+        t_fail "rig v178x: o juiz no portão" "o rc.xml doente mudou (o portão gravou ou vestiu)"
+    fi
+    if grep -q 'key="W-A-p"' "$RC178X" 2>/dev/null; then
+        t_fail "rig v178x: o W-A-p NÃO nasce em papel doente" "o bind nasceu num XML que não parseia"
+    else
+        t_ok "rig v178x: o W-A-p NÃO nasceu (o portão recusa a peça (a2) no mesmo papel doente)"
+    fi
+else
+    t_skip "rig v178x: o juiz no portão" "juiz XML ausente (sem cargo e sem xmllint no ambiente)"
+fi
+unset RIG178X RC178X
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

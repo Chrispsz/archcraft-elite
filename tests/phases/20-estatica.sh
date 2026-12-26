@@ -5789,5 +5789,14 @@ file_has "autostart v178: o guard ESPERA O PAM no mestre (até 2s — o journal 
 file_has "dock-pins v178: o fóssil brave-origin/PyGObject SAIU do skel (a dock é Rust desde a 2.0)" "$AIROOTFS/etc/skel/.config/elite/dock-pins" 'v178 — O PARÁGRAFO DE v2.1.1 SAIU'
 file_hasnt "dock-pins v178: o PyGObject de era NÃO volta ao skel" "$AIROOTFS/etc/skel/.config/elite/dock-pins" 'PyGObject'
 
+# ══ v178 (fechamento da auditoria-agente) · OS TRÊS RESTOS — o contrato
+#     do skel dock.css honrado, o juiz de XML no PORTÃO e o coletor da
+#     próxima auditoria sem o ruído do printf ══
+file_has "dock v178-fechamento: o USR2 RELÊ A PELE junto dos pins (a promessa do skel dock.css de 1.0-104 era só comentário — o provedor antigo sai do display, o cascade nunca duplica)" "crates/craft-dock-rs/src/ui.rs" 'PROVEDOR_CSS'
+file_has "dock v178-fechamento: o provedor antigo SAI do display no recarregamento (o cascade limpo — o load de era empilhava)" "crates/craft-dock-rs/src/ui.rs" 'style_context_remove_provider_for_display'
+file_has "upgrade v178-fechamento: o juiz de XML NO PORTÃO da migração (a simetria com o juiz de JSON — o papel doente NUNCA veste)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '_v178_xml_ok'
+file_has "mega-diag: o coletor da casa com a gramática do printf são (a lição da auditoria-178: 21 cabeçalhos viraram ruído '-- opção inválida')" "scripts/mega-diagnostico.sh" "printf '\\n=== %s ===\\n'"
+file_hasnt "mega-diag: o printf '--' de era NÃO VOLTA no coletor (o formato é SEMPRE explícito — o texto é SEMPRE argumento)" "scripts/mega-diagnostico.sh" 'printf "---'
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

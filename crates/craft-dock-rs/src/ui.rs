@@ -45,7 +45,8 @@
 //     reverse-DNS — o io.github.kolunmi.Bazaar resolve como "bazaar",
 //     nome "Bazaar", ícone oficial, NUNCA raw), os RAW com a denylist
 //     E106 e o indicador "running" pela JANELA REAL (v2.10.3);
-//   · SIGUSR1 (W-S-d toggle) e SIGUSR2 (reload dos pins): a glib 0.22
+//   · SIGUSR1 (W-S-d toggle) e SIGUSR2 (reload dos pins + da pele do
+//     dock.css — o contrato do skel honrado na v178): a glib 0.22
 //     NÃO tem unix_signal_add — o handler cru (libc::signal + atomic
 //     async-signal-safe) escreve a bandeira e o dreno de 50ms colhe
 //     (latência ≤50ms, documentada no DRAIN_MS);
@@ -1076,7 +1077,16 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                         log("toggle: dock visível (W-S-d)");
                     }
                 }
-                SIGUSR2 => rebuild_pins(st),
+                // v178 (o fechamento da auditoria-178): o USR2 relê os
+                // pins E A PELE — a promessa do dock.css do skel («relê
+                // no SIGUSR2») era só comentário de 1.0-104; o dono edita
+                // o override e o vestiuário troca NO MESMO sinal (o
+                // provedor antigo sai do display — o cascade fica limpo)
+                SIGUSR2 => {
+                    rebuild_pins(st);
+                    load_css();
+                    log("SIGUSR2: pins e pele recarregados (o dock.css do dono veste sem renascer a dock)");
+                }
                 _ => {}
             }
         }
@@ -3512,16 +3522,27 @@ fn update_indicators(s: &State) {
 
 // ── a pele (o MESMO CSS da casa — ~/.config/elite/dock.css) ───────────
 
-/// A pele da pílula: o CSS do usuário (~/.config/elite/dock.css) veste
-/// POR CIMA da folha mestra embutida (elite-core::THEME_CSS — a MESMA
-/// fundação de bar/pick: a mestra nunca sai, o override SOMA por baixo
-/// do cascade — o dono vence em empate, a casa nunca fica pelada).
-/// 1.0-104 — A MESTRA NUNCA MAIS MORRE NO OVERRIDE (a cura do menu de
-/// contexto BRANCO: o dock.css de era SUBSTITUÍA a folha inteira e as
-/// regras `#menuwin` da mestra — a pele escura dos menus —
-/// morriam com ela; o menu de clique direito nascia com o fundo DEFAULT
-/// do tema externo. A mestra entra PRIMEIRO, o override vence os
-/// empates — o menu de camada é da casa em QUALQUER rig, com ou sem override).
+// A pele da pílula: o CSS do usuário (~/.config/elite/dock.css) veste
+// POR CIMA da folha mestra embutida (elite-core::THEME_CSS — a MESMA
+// fundação de bar/pick: a mestra nunca sai, o override SOMA por baixo
+// do cascade — o dono vence em empate, a casa nunca fica pelada).
+// 1.0-104 — A MESTRA NUNCA MAIS MORRE NO OVERRIDE (a cura do menu de
+// contexto BRANCO: o dock.css de era SUBSTITUÍA a folha inteira e as
+// regras `#menuwin` da mestra — a pele escura dos menus —
+// morriam com ela; o menu de clique direito nascia com o fundo DEFAULT
+// do tema externo. A mestra entra PRIMEIRO, o override vence os
+// empates — o menu de camada é da casa em QUALQUER rig, com ou sem override).
+thread_local! {
+    // v178 (o fechamento da auditoria-178) — o contrato do skel dock.css
+    // honrado de VERDADE: o USR2 relê os pins E A PELE. O load de era só
+    // empilhava (cada chamada vestia UM provedor novo no display — o
+    // antigo seguia vivo no cascade para sempre); o recarregável guarda o
+    // corrente, TIRA o antigo do display antes de vestir o novo e o
+    // cascade nunca duplica — o override do dono troca no mesmo sinal,
+    // sem renascer a dock.
+    static PROVEDOR_CSS: RefCell<Option<gtk::CssProvider>> = const { RefCell::new(None) };
+}
+
 fn load_css() {
     let mestra = elite_core::THEME_CSS;
     let css = std::fs::read_to_string(css_path()).map(|extra| format!("{mestra}\n{extra}"));
@@ -3536,6 +3557,10 @@ fn load_css() {
     // feature, que não está ligada).
     provider.load_from_data(&css);
     if let Some(display) = gdk::Display::default() {
+        let velho = PROVEDOR_CSS.with(|p| p.borrow_mut().replace(provider.clone()));
+        if let Some(velho) = &velho {
+            gtk::style_context_remove_provider_for_display(&display, velho);
+        }
         gtk::style_context_add_provider_for_display(
             &display,
             &provider,
