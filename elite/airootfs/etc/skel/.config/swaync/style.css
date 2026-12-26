@@ -41,6 +41,36 @@
   outline: none;
 }
 
+/* v178 — A BANDA CINZA DO PRIMEIRO CARD MORRE (a prova do print 08 do
+ * pacote-auditoria-178: com keyboard-shortcuts ligado, o primeiro card
+ * da lista NASCE com o foco de teclado — o GTK pinta a ROW de grafite
+ * atrás do card arredondado, uma faixa quadrada que não conversa com
+ * os raios da casa e lê-se como seleção fantasma. O foco segue VIVO
+ * (a keynav do painel é lei) — o que morre é a PINTURA da row). */
+.notification-row:focus,
+.notification-row:focus-visible,
+.notification-row:selected,
+.notification-row:selected:hover {
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+/* v178 — O AGRUPAMENTO MORREU NO config (notification-grouping: false —
+ * a lista plana): cada notificação é um card PRÓPRIO, o cabeçalho
+ * recolhido de era nunca vestiu esta pele — as regras de grupo abaixo
+ * são a rede de segurança para quem religar o agrupamento no arquivo
+ * dele (o collapsed segue legível, sem faixa de foco fantasma). */
+.notification-group {
+  background: transparent;
+  outline: none;
+}
+.notification-group-buttons,
+.notification-group-headers {
+  background: transparent;
+  outline: none;
+}
+
 /* A ilha da notificação: a base elevada @ 96% (o alpha da barra da
  * casa — leitura do wallpaper sem perder o 12.97:1 AAA do texto). */
 .notification {
@@ -124,36 +154,51 @@
 }
 
 /* Título + botão "Limpar" — raio 12px: a LEI DA PÍLULA v2.3.9 (botões
- * com o mesmo raio da dock e do craft-menu, na distro inteira) */
+ * com o mesmo raio da dock e do craft-menu, na distro inteira).
+ * v178 — O ACABAMENTO (o print 08 da auditoria-178: o Limpar de era
+ * lia-se como PERIGO — texto @red no grafite; o botão é AÇÃO DE LISTA,
+ * não destruição: o texto veste o @subtext0 dos rótulos, o hover sobe
+ * UM degrau como TODO botão da casa e o respiro do padding cresce). */
 .widget-title {
   color: @bright;
   font-size: 15px;
   font-weight: 700;
-  margin: 10px 10px 4px;
+  margin: 12px 12px 6px;
 }
 
 .widget-title > button {
   background: @surface0;
-  color: @red;
+  color: @subtext0;
   border-radius: 12px;
-  padding: 4px 12px;
+  padding: 6px 16px;
   font-weight: 600;
+  margin: 0;
 }
 
 .widget-title > button:hover {
   background: @surface1;
+  color: @bright;
 }
 
-/* Toggle "Não Perturbe" (GTK switch) */
+.widget-title > button:active {
+  background: @surface2;
+}
+
+/* Toggle "Não Perturbe" (GTK switch) — v178 — O ACABAMENTO (a mesma
+ * régua dos popovers da casa: a TRILHA grafite no OFF e o MAUVE no ON
+ * já vestiam; o knob ganha o @bright legível, o respiro da linha
+ * cresce para o degrau do título e o foco do switch não pinta faixa
+ * nenhuma — a mesma cura do primeiro card). */
 .widget-dnd {
   color: @subtext0;
-  margin: 4px 10px;
+  margin: 6px 12px 10px;
   font-size: 13px;
 }
 
 .widget-dnd > switch {
   background: @surface0;
   border-radius: 999px;
+  outline: none;
 }
 
 .widget-dnd > switch:checked {
@@ -163,6 +208,10 @@
 .widget-dnd > switch slider {
   background: @text;
   border-radius: 999px;
+}
+
+.widget-dnd > switch:checked slider {
+  background: @bright;
 }
 
 /* Grade de botões (toggles WiFi/BT etc.) — SEPULTADA na 1.0-107.3: o

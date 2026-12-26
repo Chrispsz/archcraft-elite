@@ -2315,5 +2315,140 @@ cmp -s "$RIG165S/novo-antes.txt" "$RIG165S/home/novo/.config/labwc/rc.xml" \
     || t_fail "rig v165: o rc.xml são foi tocado" "a dose mexeu onde não devia"
 unset RIG165 RC165 RIG165S
 
+# ══ v178 (1.0-178.0) · O DRIFT DA AUDITORIA-178 EM CARNE (o juiz-v178: o
+#         home de v176 com o W-S-n da v177 plantado, o themerc no 8, o
+#         menu capitalizado, o dock-pins com o fóssil brave-origin, o
+#         guard do keyring de v168 e o swaync de era — a migração
+#         veste TUDO, o XML/JSON parseia, a segunda passada é no-op e
+#         o backup único nasce ao lado) ══
+RIG178="$WORK/rig-v178"
+rm -rf "$RIG178"
+mkdir -p "$RIG178/home/dono/.config/labwc" "$RIG178/home/dono/.config/elite" "$RIG178/home/dono/.config/swaync"
+# (a) o rc.xml de v176: o W-S-p da casa SEM o W-A-p, o W-S-n da v177
+#     plantado com o comentário de era e os comentários antigos
+cat >"$RIG178/home/dono/.config/labwc/rc.xml" <<'R178RC'
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <keyboard>
+    <keybind key="W-S-p">
+      <action name="Execute" command="craft-shot area" />
+    </keybind>
+    <!-- v177 — A CENTRAL DE NOTIFICAÇÕES NO W-S-n (a integração do swaync:
+         o clique direito do relógio abre a central — o atalho é a porta
+         do teclado; o W-n segue a REDE de sempre (E195 T2), o S soma a
+         notificação: 'Shift+n' = a central fala). -->
+    <keybind key="W-S-n">
+      <action name="Execute" command="swaync-client -t -sw" />
+    </keybind>
+  </keyboard>
+  <!-- W-l lock, Print/S-Print captura (W-p/W-S-p seguem p/ o 75% sem
+       Print de E136); a rede de fósseis do craft-rice ganha o pré-F16.2
+       e quem segura a velha renova
+  Em minúsculas, W-p = região, W-S-p = tela inteira, SEM ambiguidade. -->
+</labwc_config>
+R178RC
+cp -p "$RIG178/home/dono/.config/labwc/rc.xml" "$RIG178/rc-antes.txt"
+# (b) o themerc no 8 de era + (c) o menu capitalizado + (d) o dock-pins
+#     com o fóssil brave-origin
+printf '%s\n' '# themerc da casa' 'menu.items.padding.x: 8' 'menu.items.padding.y: 4' >"$RIG178/home/dono/.config/labwc/themerc-override"
+printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<openbox_menu><menu id="root-menu">' '<item label="Monitor de Recursos"><action name="Execute" command="resources" /></item>' '</menu></openbox_menu>' >"$RIG178/home/dono/.config/labwc/menu.xml"
+printf '%s\n' '# pins da dock — 1 ID de .desktop por linha (craft-pin add/rm gere)' '# v2.1.1 (run #93): o brave-origin instala '"'"'firefox.desktop'"'"' (contrato' '# do build.sh) — pin com ID que não resolve NUNCA mais vai a file: o' '# DesktopAppInfo.new devolve NULL e o PyGObject lança TypeError.' 'foot.desktop' >"$RIG178/home/dono/.config/elite/dock-pins"
+# (e) o guard do keyring de v168 + (f) o swaync de era
+printf '%s\n' '# autostart da casa' 'if command -v gnome-keyring-daemon >/dev/null 2>&1 \' '   && ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1; then' '    eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true' 'fi' >"$RIG178/home/dono/.config/labwc/autostart"
+printf '%s\n' '{' '  "notification-grouping": true,' '  "relative-timestamps": true,' '  "timeout": 8' '}' >"$RIG178/home/dono/.config/swaync/config.json"
+printf '%s\n' '/* Archcraft ELITE · SwayNC CSS — paleta oficial */' '.notification-row { outline: none; }' >"$RIG178/home/dono/.config/swaync/style.css"
+# a migração em carne (o juiz-v178 do posup — o mesmo corpo da dose)
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG178/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup178.lock" ELITE_JUIZ_LOG="$RIG/posup178.log" \
+        bash "$POSUP" juiz-v178 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG178/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup178.lock" ELITE_JUIZ_LOG="$RIG/posup178.log" \
+            bash "$POSUP" juiz-v178 >/dev/null 2>&1
+fi
+RC178="$RIG178/home/dono/.config/labwc/rc.xml"
+# (1) o W-S-n MORREU (o bind E o comentário)
+if grep -q 'key="W-S-n"\|swaync-client -t -sw' "$RC178" 2>/dev/null; then
+    t_fail "rig v178: o W-S-n da v177 morre no rc.xml do rig" "$(grep -n 'W-S-n' "$RC178" | head -2)"
+else
+    t_ok "rig v178: o W-S-n MORREU no rc.xml (sem atalho de teclado para a central — o clique direito do relógio é a porta única)"
+fi
+# (2) o W-A-p NASCEU ao lado do W-S-p
+if grep -q 'key="W-A-p"' "$RC178" 2>/dev/null && grep -q 'command="craft-shot full"' "$RC178" 2>/dev/null; then
+    t_ok "rig v178: o W-A-p NASCEU com o craft-shot full (a tela inteira do teclado 75%)"
+else
+    t_fail "rig v178: o W-A-p nasce no rig" "o bind não vestiu"
+fi
+# (3) o comentário fala a língua nova
+if grep -q 'Em minúsculas, W-S-p = região, W-A-p = tela' "$RC178" 2>/dev/null; then
+    t_ok "rig v178: o comentário dos screenshots fala a língua nova (W-S-p região · W-A-p tela)"
+else
+    t_fail "rig v178: o comentário atualizado" "a linha de era segue no papel"
+fi
+# (4) o papel final é XML são (o parser de verdade da casa)
+xml_ok "rig v178: o rc.xml migrado casa no parser" "$RC178"
+# (5) o themerc no 12, o menu na grafia da casa, o fóssil do dock-pins colhido
+grep -q '^menu\.items\.padding\.x: 12$' "$RIG178/home/dono/.config/labwc/themerc-override" 2>/dev/null \
+    && t_ok "rig v178: o themerc-override veste o respiro 12 (a peça da v177 que nunca chegou)" \
+    || t_fail "rig v178: o respiro 12 do themerc" "$(grep 'padding.x' "$RIG178/home/dono/.config/labwc/themerc-override" 2>/dev/null | head -1)"
+grep -q 'label="Monitor de recursos"' "$RIG178/home/dono/.config/labwc/menu.xml" 2>/dev/null \
+    && t_ok "rig v178: o menu.xml veste a grafia da casa (Monitor de recursos)" \
+    || t_fail "rig v178: a grafia do menu.xml" "o rótulo capitalizado segue"
+if grep -q 'brave-origin\|PyGObject' "$RIG178/home/dono/.config/elite/dock-pins" 2>/dev/null; then
+    t_fail "rig v178: o fóssil brave-origin sai do dock-pins" "o comentário de v2.1.1 segue no papel"
+else
+    t_ok "rig v178: o fóssil brave-origin/PyGObject SAIU do dock-pins (os pins seguem byte a byte)"
+fi
+grep -q '^foot\.desktop$' "$RIG178/home/dono/.config/elite/dock-pins" 2>/dev/null \
+    && t_ok "rig v178: os PINS do dono sobrevivem à colheita do fóssil" \
+    || t_fail "rig v178: os pins sobrevivem" "a migração tocou nos pins"
+# (6) o guard do keyring ENDURECEU (espera o PAM)
+grep -q 'v178 — O GUARD ESPERA O PAM' "$RIG178/home/dono/.config/labwc/autostart" 2>/dev/null \
+    && t_ok "rig v178: o guard do keyring espera o PAM (pgrep OU socket — a corrida do nascimento fecha)" \
+    || t_fail "rig v178: o guard endurecido" "o guard de v168 segue no papel"
+sh -n "$RIG178/home/dono/.config/labwc/autostart" 2>/dev/null \
+    && t_ok "rig v178: o autostart migrado é sh são" \
+    || t_fail "rig v178: o autostart migrado parseia" "$(sh -n "$RIG178/home/dono/.config/labwc/autostart" 2>&1 | head -1)"
+# (7) o swaync: os DOIS knots + a banda de foco
+grep -q '"relative-timestamps": false' "$RIG178/home/dono/.config/swaync/config.json" 2>/dev/null \
+    && t_ok "rig v178: o swaync do rig veste o horário absoluto (o 'Now'/'mins ago' inglês morre)" \
+    || t_fail "rig v178: o horário absoluto do swaync" "o true de era segue"
+grep -q '"notification-grouping": false' "$RIG178/home/dono/.config/swaync/config.json" 2>/dev/null \
+    && t_ok "rig v178: o swaync do rig veste a lista plana" \
+    || t_fail "rig v178: a lista plana do swaync" "o grouping true segue"
+grep -q 'notification-row:focus' "$RIG178/home/dono/.config/swaync/style.css" 2>/dev/null \
+    && t_ok "rig v178: a banda de foco do primeiro card morre no CSS do rig" \
+    || t_fail "rig v178: a banda de foco morre" "a regra não vestiu"
+# (8) os backups únicos nasceram ao lado
+_bak178="$(find "$RIG178/home/dono" -name '*.bak-elite-v178' 2>/dev/null | wc -l)"
+[ "$_bak178" -ge 5 ] \
+    && t_ok "rig v178: os backups únicos .bak-elite-v178 nasceram ao lado (um por peça tocada)" \
+    || t_fail "rig v178: os backups da migração" "só $_bak178 backup(s) no chão (esperava ≥5)"
+# (9) a segunda passada é NO-OP (nenhum backup novo; o papel estável)
+cp -p "$RC178" "$RIG178/rc-passada1.txt"
+if [ "$SANDBOX" = "root" ]; then
+    env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG178/home" \
+        ELITE_JUIZ_LOCK="$RIG/posup178.lock" ELITE_JUIZ_LOG="$RIG/posup178.log" \
+        bash "$POSUP" juiz-v178 >/dev/null 2>&1
+else
+    unshare -rm --propagation private \
+        env PATH="$JUIZDIR:/usr/bin:/bin" ELITE_JUIZ_HOME="$RIG178/home" \
+            ELITE_JUIZ_LOCK="$RIG/posup178.lock" ELITE_JUIZ_LOG="$RIG/posup178.log" \
+            bash "$POSUP" juiz-v178 >/dev/null 2>&1
+fi
+_bak178b="$(find "$RIG178/home/dono" -name '*.bak-elite-v178' 2>/dev/null | wc -l)"
+if [ "$_bak178" = "$_bak178b" ] && cmp -s "$RIG178/rc-passada1.txt" "$RC178"; then
+    t_ok "rig v178: a segunda passada é NO-OP (zero backup novo — idempotência de lei)"
+else
+    t_fail "rig v178: a idempotência da migração" "backups $_bak178→$_bak178b ou o papel mudou"
+fi
+# (10) nenhum tmp órfão no chão
+[ -z "$(find "$RIG178/home/dono" -name '.elite-v178*' 2>/dev/null | head -1)" ] \
+    && t_ok "rig v178: nenhum tmp órfão no chão (a escrita atômica limpou a casa)" \
+    || t_fail "rig v178: o tmp órfão" "$(find "$RIG178/home/dono" -name '.elite-v178*' 2>/dev/null | head -2)"
+unset RIG178 RC178 _bak178 _bak178b
+
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase45.txt"
 exit 0

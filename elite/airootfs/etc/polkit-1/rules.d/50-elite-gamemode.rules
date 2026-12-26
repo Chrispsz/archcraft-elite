@@ -64,6 +64,13 @@
 // ioprio' segue o ruído esperado documentado no gamemode.ini).
 // O mapeamento cpu-helper=cpugovctl / procsys-helper=procsysctl é o
 // FOTOGRAFADO + o LIDO da .policy real (gamemode 1.8.2-3.1 no rig).
+// v178 — O SILENCIADOR NA FONTE (a auditoria-178 fotografou o journal
+// 12:10:54 com o 'Not authorized' do cpugovctl a CADA gamemoderun — a
+// cerca FUNCIONA, mas o pedido recusado é ruído que a cura de verdade
+// cala na própria config: o desiredgov=powersave do gamemode.ini casa
+// o desejo com o governor VIVO do amd-pstate-epp e o gamemoded NEM
+// chama o cpugovctl. A cerca segue de CINTO: o NO explícito permanece
+// para o driver de era que acordar em governor diferente).
 // ═══════════════════════════════════════════════════════════════════════
 polkit.addRule(function(action, subject) {
     // A CERCA DO DONO ÚNICO: os helpers de governor/procsys JAMAIS

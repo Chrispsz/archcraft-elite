@@ -1717,6 +1717,291 @@ v174_altab_overlays() {
     unset _v174_raiz _v174_juiz _v174_h _v174_rc _v174_uid1 _v174_tmp _v174_n _v174_v
 }
 
+# ── v178 — O DRIFT DA AUDITORIA-178 VESTE NOS RIGS VIVOS ─────────────────
+#      (a perícia do pacote-auditoria-178 §11: o rc.xml do home segue na
+#      v176 — SEM o W-A-p do print de 75% e com os comentários de era —
+#      o themerc-override preso no padding.x 8 da pré-v177, o menu.xml
+#      com o rótulo capitalizado de era, o dock-pins carregando o fóssil
+#      brave-origin/PyGObject e o guard do keyring de v168. A dose de
+#      v177 mudou os MESTRES sem migração: o craft-rice renova o marcado
+#      na próxima passada, mas o papel PERSONALIZADO (e o W-S-n que a
+#      v177 plantou em algum rig) precisa da mão cirúrgica. A régua:
+#      grep-gated POR PEÇA, backup único .bak-elite-v178, escrita por
+#      tmp+cat (átomica de verdade no mesmo dir), juiz de XML no rc/menu
+#      e de JSON no swaync — o segundo passe é no-op byte a byte.
+v178_migra_drift() {
+    # o backup único por arquivo (a gramática E146 da casa: UM .bak por
+    # peça — o segundo passe não gera backup novo)
+    _v178_bak() {
+        [ -f "$1" ] || return 1
+        [ -e "$1.bak-elite-v178" ] && return 0
+        cp -p "$1" "$1.bak-elite-v178" 2>/dev/null || true
+    }
+    _v178_raiz="${1:-/home}"
+    _v178_juiz="${2:-}"
+    for _v178_h in "$_v178_raiz"/*; do
+        [ -d "$_v178_h" ] || continue
+        if [ -z "$_v178_juiz" ]; then
+            _v178_uid1="$(stat -c %u "$_v178_h" 2>/dev/null || echo 0)"
+            case "$_v178_uid1" in ''|0|*[!0-9]*) continue ;; esac
+            [ "$_v178_uid1" -ge 1000 ] || continue
+        fi
+        _v178_uid="$(stat -c %u "$_v178_h" 2>/dev/null || echo juiz)"
+
+        # ── (a) O rc.xml: W-A-p NASCE, W-S-n MORRE, comentário fala a
+        #        língua nova (cada peça grep-gated; o bind do dono com
+        #        outro comando em W-A-p é intocável)
+        _v178_rc="$_v178_h/.config/labwc/rc.xml"
+        if [ -f "$_v178_rc" ] && caminho_livre "$_v178_rc"; then
+            _v178_fez_rc=""
+            _v178_tmp="$(mktemp "${_v178_rc%/*}/.elite-v178a.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v178_tmp" ]; then
+                # (a1) o W-S-n da v177 sai INTEIRO (o comentário de 4
+                # linhas + o keybind de 3 — cada um sozinho também morre:
+                # o papel do dono pode ter um sem o outro)
+                if grep -q 'key="W-S-n"' "$_v178_rc" 2>/dev/null; then
+                    _v178_bak "$_v178_rc"
+                    awk '
+                        /A CENTRAL DE NOTIFICAÇÕES NO W-S-n/ { _com = 1; next }
+                        _com { if (/-->/) _com = 0; next }
+                        /<keybind key="W-S-n">/ { _w = 2; next }
+                        _w { if (/\/keybind/) _w = 0; next }
+                        { print }
+                    ' "$_v178_rc" >"$_v178_tmp" 2>/dev/null
+                    if [ -s "$_v178_tmp" ] \
+                        && ! grep -q 'key="W-S-n"' "$_v178_tmp" 2>/dev/null \
+                        && ! grep -q 'swaync-client -t -sw' "$_v178_tmp" 2>/dev/null; then
+                        cat "$_v178_tmp" >"$_v178_rc" 2>/dev/null \
+                            && _v178_fez_rc="$_v178_fez_rc W-S-n-saiu"
+                    fi
+                fi
+                # (a2) o W-A-p NASCE (craft-shot full) se NENHUM W-A-p
+                # mora no corpo — as âncoras em ordem: o bloco W-S-p da
+                # casa; sem ele, o fecho </keyboard>
+                if ! grep -q 'key="W-A-p"' "$_v178_rc" 2>/dev/null; then
+                    _v178_bak "$_v178_rc"
+                    awk '
+                        function ancora() {
+                            print "    <!-- v178 — A TELA INTEIRA DO TECLADO 75% (a lacuna do fechamento-176: o Aula F75 Max NÃO tem Print — o S-Print nativo nunca chega e o W-S-p é a REGIÃO; o W-A-p veste a TELA INTEIRA na gramática de modificador de E136). -->"
+                            print "    <keybind key=\"W-A-p\">"
+                            print "      <action name=\"Execute\" command=\"craft-shot full\" />"
+                            print "    </keybind>"
+                        }
+                        /<keybind key="W-S-p">/ { print; _p = 1; next }
+                        _p && /<\/keybind>/ { print; ancora(); _p = 0; _n = _n + 1; next }
+                        /<\/keyboard>/ && !_n { ancora(); _n = _n + 1; print; next }
+                        { print }
+                    ' "$_v178_rc" >"$_v178_tmp" 2>/dev/null
+                    if [ -s "$_v178_tmp" ] && grep -q 'command="craft-shot full"' "$_v178_tmp" 2>/dev/null; then
+                        cat "$_v178_tmp" >"$_v178_rc" 2>/dev/null \
+                            && _v178_fez_rc="$_v178_fez_rc W-A-p-nasceu"
+                    fi
+                fi
+                # (a3) os comentários de era falam a língua nova (duas
+                # linhas ÚNICAS; o resto do reflow é do mestre do rice)
+                if grep -q 'W-p/W-S-p' "$_v178_rc" 2>/dev/null; then
+                    sed -i \
+                        -e 's|F16.2) e W-p/W-S-p (v2.10.5|F16.2) e W-S-p/W-A-p (v2.10.5|' \
+                        -e 's|Em minúsculas, W-p = região, W-S-p = tela|Em minúsculas, W-S-p = região, W-A-p = tela|' \
+                        "$_v178_rc" 2>/dev/null \
+                        && _v178_fez_rc="$_v178_fez_rc comentário"
+                fi
+                rm -f "$_v178_tmp" 2>/dev/null || true
+                # o juiz de XML da casa (peça doente NÃO vale no rig)
+                if [ -n "$_v178_fez_rc" ]; then
+                    if command -v xmllint >/dev/null 2>&1; then
+                        xmllint --noout "$_v178_rc" >/dev/null 2>&1 \
+                            || tlog "v178 drift: o rc.xml do uid $_v178_uid RECUSOU o juiz XML (a peça vestiu mas o papel não parseia — conferir à mão)"
+                    elif command -v craft-audit >/dev/null 2>&1; then
+                        craft-audit xml "$_v178_rc" >/dev/null 2>&1 \
+                            || tlog "v178 drift: o rc.xml do uid $_v178_uid RECUSOU o juiz XML (a peça vestiu mas o papel não parseia — conferir à mão)"
+                    fi
+                    tlog "v178 drift: o rc.xml do uid $_v178_uid vestiu a dose da auditoria-178 ($_v178_fez_rc — o W-A-p do 75% nasce, o W-S-n morre, o comentário fala a língua nova)"
+                fi
+            fi
+        fi
+
+        # ── (b) O themerc-override: o respiro horizontal 8→12 (a peça
+        #        da v177 que nunca chegou ao rig; só a linha EXATA de era
+        #        veste — o número do dono é dele)
+        _v178_to="$_v178_h/.config/labwc/themerc-override"
+        if [ -f "$_v178_to" ] && caminho_livre "$_v178_to" \
+            && grep -q '^menu\.items\.padding\.x: 8$' "$_v178_to" 2>/dev/null \
+            && ! grep -q '^menu\.items\.padding\.x: 12$' "$_v178_to" 2>/dev/null; then
+            _v178_tmp="$(mktemp "${_v178_to%/*}/.elite-v178b.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v178_tmp" ]; then
+                _v178_bak "$_v178_to"
+                sed 's|^menu\.items\.padding\.x: 8$|menu.items.padding.x: 12|' \
+                    "$_v178_to" >"$_v178_tmp" 2>/dev/null
+                if [ -s "$_v178_tmp" ] && grep -q '^menu\.items\.padding\.x: 12$' "$_v178_tmp" 2>/dev/null; then
+                    chown --reference="$_v178_to" "$_v178_tmp" 2>/dev/null || true
+                    chmod --reference="$_v178_to" "$_v178_tmp" 2>/dev/null || true
+                    cat "$_v178_tmp" >"$_v178_to" 2>/dev/null \
+                        && tlog "v178 drift: o themerc-override do uid $_v178_uid vesteu o respiro 12 (o menu do compositor conversa com os popovers no MESMO degrau — v177 que nunca chegou ao rig)"
+                fi
+                rm -f "$_v178_tmp" 2>/dev/null || true
+            fi
+        fi
+
+        # ── (c) O menu.xml: o rótulo capitalizado de era veste a casa
+        #        (a grafia da v177; só a linha EXATA — o item do dono é dele)
+        _v178_mn="$_v178_h/.config/labwc/menu.xml"
+        if [ -f "$_v178_mn" ] && caminho_livre "$_v178_mn" \
+            && grep -q 'label="Monitor de Recursos"' "$_v178_mn" 2>/dev/null; then
+            _v178_tmp="$(mktemp "${_v178_mn%/*}/.elite-v178c.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v178_tmp" ]; then
+                _v178_bak "$_v178_mn"
+                sed 's|label="Monitor de Recursos"|label="Monitor de recursos"|' \
+                    "$_v178_mn" >"$_v178_tmp" 2>/dev/null
+                if [ -s "$_v178_tmp" ] && grep -q 'label="Monitor de recursos"' "$_v178_tmp" 2>/dev/null; then
+                    chown --reference="$_v178_mn" "$_v178_tmp" 2>/dev/null || true
+                    chmod --reference="$_v178_mn" "$_v178_tmp" 2>/dev/null || true
+                    cat "$_v178_tmp" >"$_v178_mn" 2>/dev/null \
+                        && tlog "v178 drift: o menu.xml do uid $_v178_uid vesteu a grafia da casa (Monitor de recursos — o rótulo da v177 que o rig nunca recebeu)"
+                fi
+                rm -f "$_v178_tmp" 2>/dev/null || true
+            fi
+        fi
+
+        # ── (d) O dock-pins: o fóssil brave-origin/PyGObject sai do
+        #        papel (a dock é Rust desde a 2.0; o comentário de v2.1.1
+        #        contava o PyGObject de era — só as LINHAS de comentário
+        #        morrem, os pins são do dono)
+        _v178_dp="$_v178_h/.config/elite/dock-pins"
+        if [ -f "$_v178_dp" ] && caminho_livre "$_v178_dp" \
+            && grep -q 'brave-origin instala\|PyGObject lança TypeError' "$_v178_dp" 2>/dev/null; then
+            _v178_tmp="$(mktemp "${_v178_dp%/*}/.elite-v178d.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v178_tmp" ]; then
+                _v178_bak "$_v178_dp"
+                sed \
+                    -e '/^# v2\.1\.1 (run #93)/d' \
+                    -e '/^# do build\.sh)/d' \
+                    -e '/^# DesktopAppInfo\.new devolve NULL/d' \
+                    -e '/^# v2\.1\.1 (run #93) → E199 F1:/d' \
+                    -e '/^# do build\.sh) — pin com ID que não resolve NUNCA mais vai a file:/d' \
+                    "$_v178_dp" >"$_v178_tmp" 2>/dev/null
+                if [ -s "$_v178_tmp" ] && ! grep -q 'PyGObject\|brave-origin instala' "$_v178_tmp" 2>/dev/null; then
+                    chown --reference="$_v178_dp" "$_v178_tmp" 2>/dev/null || true
+                    chmod --reference="$_v178_dp" "$_v178_tmp" 2>/dev/null || true
+                    cat "$_v178_tmp" >"$_v178_dp" 2>/dev/null \
+                        && tlog "v178 drift: o dock-pins do uid $_v178_uid perdeu o fóssil brave-origin/PyGObject (a dock é Rust desde a 2.0 — os pins seguem byte a byte)"
+                fi
+                rm -f "$_v178_tmp" 2>/dev/null || true
+            fi
+        fi
+
+        # ── (e) O guard do keyring ENDURECE (a evidência do journal do
+        #        boot 12:03:06: 'already initialized' 2× +
+        #        'discover_other_daemon: 1' mesmo com o pgrep de v168 — o
+        #        nascimento do PAM perde a corrida do comm no /proc; o
+        #        guard ESPERA até 2s pelo dono de nascimento (pgrep OU o
+        #        socket de controle) antes de virar o fallback)
+        _v178_au="$_v178_h/.config/labwc/autostart"
+        if [ -f "$_v178_au" ] && caminho_livre "$_v178_au" \
+            && grep -qF 'if command -v gnome-keyring-daemon >/dev/null 2>&1' "$_v178_au" 2>/dev/null \
+            && grep -qF '! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1; then' "$_v178_au" 2>/dev/null \
+            && ! grep -q 'v178 — O GUARD ESPERA O PAM' "$_v178_au" 2>/dev/null; then
+            _v178_tmp="$(mktemp "${_v178_au%/*}/.elite-v178e.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v178_tmp" ]; then
+                _v178_bak "$_v178_au"
+                awk '
+                    /if command -v gnome-keyring-daemon >\/dev\/null 2>&1 \\$/ {
+                        print "# v178 — O GUARD ESPERA O PAM (a evidência do journal do boot 12:03:06 da"
+                        print "# auditoria-178: o nascimento do pam_gnome_keyring perde a corrida do comm"
+                        print "# no /proc — o guard de v168 via o vazio do microssegundo e nascia um"
+                        print "# SEGUNDO daemon que descobria o primeiro e ecoava no journal. A espera"
+                        print "# de até 2s (pgrep OU o socket de controle do cofre) fecha a janela: o"
+                        print "# PAM é o dono do nascimento, o autostart é o fallback de SEMPRE)."
+                        print "if command -v gnome-keyring-daemon >/dev/null 2>&1; then"
+                        print "    _kr_anda=0"
+                        print "    while [ \"$_kr_anda\" -lt 20 ] \\"
+                        print "        && ! pgrep -u \"$(id -u)\" -x gnome-keyring-d >/dev/null 2>&1 \\"
+                        print "        && [ ! -S \"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/keyring/control\" ]; do"
+                        print "        sleep 0.1"
+                        print "        _kr_anda=$((_kr_anda + 1))"
+                        print "    done"
+                        print "    if ! pgrep -u \"$(id -u)\" -x gnome-keyring-d >/dev/null 2>&1 \\"
+                        print "        && [ ! -S \"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/keyring/control\" ]; then"
+                        print "        eval \"$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)\" || true"
+                        print "    fi"
+                        print "    unset _kr_anda"
+                        print "fi"
+                        _pula = 1; _nl = 0; next
+                    }
+                    _pula && /^   && ! pgrep -u "\$\(id -u\)" -x gnome-keyring-d >\/dev\/null 2>&1; then$/ { _nl = 1; next }
+                    _pula && _nl == 1 && /eval "\$\(gnome-keyring-daemon --start --components=secrets 2>\/dev\/null\)" \|\| true/ { next }
+                    _pula && _nl == 1 && /^fi$/ { _pula = 0; _nl = 0; next }
+                    { print }
+                ' "$_v178_au" >"$_v178_tmp" 2>/dev/null
+                if [ -s "$_v178_tmp" ] && grep -q 'v178 — O GUARD ESPERA O PAM' "$_v178_tmp" 2>/dev/null \
+                    && sh -n "$_v178_tmp" 2>/dev/null; then
+                    chown --reference="$_v178_au" "$_v178_tmp" 2>/dev/null || true
+                    chmod --reference="$_v178_au" "$_v178_tmp" 2>/dev/null || true
+                    cat "$_v178_tmp" >"$_v178_au" 2>/dev/null \
+                        && tlog "v178 drift: o guard do keyring do uid $_v178_uid ENDURECEU (espera o PAM até 2s pelo pgrep OU o socket de controle — a corrida do nascimento fecha, o journal fica limpo)"
+                fi
+                rm -f "$_v178_tmp" 2>/dev/null || true
+            fi
+        fi
+
+        # ── (f) O swaync da casa: os DOIS knots do pacote (o horário
+        #        absoluto fala a língua do relógio — o 'Now'/'mins ago'
+        #        do swaync é inglês hardcoded; a lista plana sem o
+        #        cabeçalho recolhido do agrupamento) e a banda de foco do
+        #        primeiro card MORRE no CSS (a prova do print 08)
+        _v178_sc="$_v178_h/.config/swaync/config.json"
+        if [ -f "$_v178_sc" ] && caminho_livre "$_v178_sc"; then
+            _v178_fez_sc=""
+            _v178_tmp="$(mktemp "${_v178_sc%/*}/.elite-v178f.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v178_tmp" ]; then
+                cp -p "$_v178_sc" "$_v178_tmp" 2>/dev/null
+                grep -q '"relative-timestamps": true' "$_v178_sc" 2>/dev/null \
+                    && sed -i 's|"relative-timestamps": true|"relative-timestamps": false|' "$_v178_tmp" 2>/dev/null \
+                    && _v178_fez_sc="$_v178_fez_sc horário-absoluto"
+                grep -q '"notification-grouping": true' "$_v178_sc" 2>/dev/null \
+                    && sed -i 's|"notification-grouping": true|"notification-grouping": false|' "$_v178_tmp" 2>/dev/null \
+                    && _v178_fez_sc="$_v178_fez_sc lista-plana"
+                if [ -n "$_v178_fez_sc" ] && [ -s "$_v178_tmp" ]; then
+                    # o juiz de JSON (python3 da base; sem ele o arquivo segue)
+                    if command -v python3 >/dev/null 2>&1 \
+                        && ! python3 -m json.tool "$_v178_tmp" >/dev/null 2>&1; then
+                        tlog "v178 drift: a config do swaync do uid $_v178_uid RECUSOU o juiz JSON (o papel segue de era — conferir à mão)"
+                    else
+                        _v178_bak "$_v178_sc"
+                        chown --reference="$_v178_sc" "$_v178_tmp" 2>/dev/null || true
+                        chmod --reference="$_v178_sc" "$_v178_tmp" 2>/dev/null || true
+                        cat "$_v178_tmp" >"$_v178_sc" 2>/dev/null \
+                            && tlog "v178 drift: a config do swaync do uid $_v178_uid vestiu a dose ($_v178_fez_sc — o painel conversa com a casa)"
+                    fi
+                fi
+                rm -f "$_v178_tmp" 2>/dev/null || true
+            fi
+        fi
+        _v178_ss="$_v178_h/.config/swaync/style.css"
+        if [ -f "$_v178_ss" ] && caminho_livre "$_v178_ss" \
+            && grep -q 'Archcraft ELITE · SwayNC CSS' "$_v178_ss" 2>/dev/null \
+            && ! grep -q 'notification-row:focus' "$_v178_ss" 2>/dev/null; then
+            _v178_tmp="$(mktemp "${_v178_ss%/*}/.elite-v178g.XXXXXX" 2>/dev/null || true)"
+            if [ -n "$_v178_tmp" ]; then
+                _v178_bak "$_v178_ss"
+                cat "$_v178_ss" 2>/dev/null >"$_v178_tmp"
+                printf '\n/* v178 — A BANDA CINZA DO PRIMEIRO CARD MORRE (a prova do print 08 da\n * auditoria-178: o foco de teclado do primeiro card pintava a ROW de\n * grafite atrás do card arredondado — a keynav segue VIVA, a PINTURA\n * morre; a mesma cura do switch do Não Perturbe e do Limpar). */\n.notification-row:focus,\n.notification-row:focus-visible,\n.notification-row:selected,\n.notification-row:selected:hover {\n  background: transparent;\n  outline: none;\n  box-shadow: none;\n}\n' >>"$_v178_tmp" 2>/dev/null
+                if [ -s "$_v178_tmp" ] && grep -q 'notification-row:focus' "$_v178_tmp" 2>/dev/null; then
+                    chown --reference="$_v178_ss" "$_v178_tmp" 2>/dev/null || true
+                    chmod --reference="$_v178_ss" "$_v178_tmp" 2>/dev/null || true
+                    cat "$_v178_tmp" >"$_v178_ss" 2>/dev/null \
+                        && tlog "v178 drift: o style.css do swaync do uid $_v178_uid perdeu a banda de foco do primeiro card (a keynav segue viva — a pintura é que morreu)"
+                fi
+                rm -f "$_v178_tmp" 2>/dev/null || true
+            fi
+        fi
+    done
+    unset _v178_raiz _v178_juiz _v178_h _v178_uid1 _v178_uid _v178_rc _v178_fez_rc _v178_tmp
+    unset _v178_to _v178_mn _v178_dp _v178_au _v178_sc _v178_ss _v178_fez_sc
+    unset -f _v178_bak
+}
+
+
 # ── v174 — O SKEL DO idle.conf VESTE O MESTRE ─────────────────────────────
 #      (a perícia do dump-174: o /etc/skel/.config/elite/idle.conf dos rigs
 #      de era ainda carrega OFF_MIN=15 e o comentário do DPMS/wlopm — o
@@ -3858,6 +4143,18 @@ if [ "${1:-}" = "juiz-f28" ] || [ "${1:-}" = "juiz-f29" ]; then
     tlog "post-upgrade ${1}: concluído (as migrações F28-a + F29-a + F31-environment correram no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
+# v178 — O MODO `juiz-v178` (a porta da CI: a suíte planta um RIG DE
+#      MENTIRA com o drift da auditoria-178 — o rc.xml de v176 com W-S-n
+#      plantado, o themerc no 8, o menu capitalizado, o dock-pins com o
+#      fóssil brave-origin e o guard do keyring de v168 — e pericia o
+#      papel DEPOIS: cada peça vestiu, o W-S-n morreu, o XML/JSON parseia,
+#      a segunda passada é no-op e o personalizado é intocável)
+if [ "${1:-}" = "juiz-v178" ]; then
+    v178_migra_drift "${ELITE_JUIZ_HOME:-/home}" juiz
+    tlog "post-upgrade juiz-v178: concluído (a migração do drift da auditoria-178 correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+
 # F31 (1.0-151) — O MODO `juiz-f31` (a porta da CI para a migração do
 # environment em rig de mentira: a linha XDG_DATA_DIRS com o ~ da
 # export de flatpak --user — a suíte pericia o papel DEPOIS)
@@ -8234,6 +8531,11 @@ v1705_skel_lock
 # teclado da camada e o toplevel já-activated nunca re-emite State — o
 # fecho universal `elite-daemon overlays` veste AO LADO do NextWindow)
 v174_altab_overlays /home
+# v178 — O DRIFT DA AUDITORIA-178 VESTE NOS RIGS VIVOS (o W-A-p do 75%
+# nasce, o W-S-n morre, o respiro 12 do themerc, a grafia do menu.xml, o
+# fóssil brave-origin do dock-pins, o guard do keyring que espera o PAM e
+# os DOIS knots do swaync — a dose de v177 mudou os mestres sem migração)
+v178_migra_drift /home
 # v174 — O SKEL DO idle.conf VESTE O MESTRE (o fóssil OFF_MIN/DPMS da
 # ISO de era morre no /etc/skel dos rigs vivos — cmp-gated)
 v174_skel_idle

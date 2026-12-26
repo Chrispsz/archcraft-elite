@@ -704,7 +704,21 @@ fn build(app: &gtk::Application) {
         arrasto_ativo: std::cell::Cell::new(false),
         deny_falou: HashSet::new(),
     }));
-    // a PONTE registra a mãe dos idles (todo entrega tem a quem vestir)
+    // v178 — A PONTE REGISTRA A MÃE DOS IDLES DE VERDADE (a perícia do
+    // pacote-auditoria-178: a linha abaixo NUNCA existiu no corpo — o
+    // comentário de era JURAVA o registro e o ESTADO_UI seguia None para
+    // sempre; TODO entrega() da dock (Snapshot do bus, Workspace, Ack,
+    // FechaOverlays, IconReady, Sinal do cano) caía no `if let Some(st)`
+    // MORTO do idle e morria em silêncio. A prova do rig: o dock.log
+    // inteiro sem UMA linha do fio (zero 'dinâmico entrou', zero
+    // 'toplevel:', zero 'menu da dock desceu pelo fecho cruzado') com o
+    // daemon reportando 'bus: 3 janela(s)' ao lado — pins renderizados,
+    // pontinho/separador/app aberto JAMAIS nascendo, o W-S-d morto e o
+    // menu de contexto que não descia no Alt+Tab. A BARRA sempre chamou
+    // o registra_estado dela (o espelho da prova: os logs dela FALAM) —
+    // a dock esqueceu no meio do caminho e a v177 remendou o CSS do
+    // pontinho sem tocar no réu. UM registro, TODO o fio volta a vestir.)
+    registra_estado(&st);
 
     // v168 — O ROLAMENTO DA MESA NO FUNDO DA PÍLULA (a evidência do
     // dump-v167-completo §dock: "acionar/trocar áreas de trabalho pela

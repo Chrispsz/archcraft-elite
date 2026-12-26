@@ -1307,21 +1307,22 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     }
                 }
                 if efeitos.fecha_overlays {
-                    // F27 (1.0-147) — A GAVETA DESCE EM TODA ATIVAÇÃO (o
-                    // alargamento do E150: a evidência do dono — Alt+Tab
-                    // (NextWindow) com a gaveta viva deixa a janela no
-                    // FUNDO e o nwg-drawer na frente; com o gaveta_desce
-                    // de era preso na TRANSIÇÃO de foco (`focou`), o
-                    // cenário em que o toplevel JÁ vinha "activated" no
-                    // estado do protocolo (o labwc pode conservar a
-                    // bandeira enquanto o layer-shell da gaveta segura o
-                    // teclado) não disparava NINGUÉM — a janela era
-                    // re-ativada sem transição e o overlay ficava. Hoje
-                    // TODO evento de ativação de um toplevel colhe a
-                    // gaveta: idempotente por construção (o SIGTERM só
-                    // veste quem está vivo — sem gaveta, zero efeito,
-                    // o /proc de sempre é a única moeda).
-                    crate::gaveta_desce();
+                    // F27 (1.0-147) → v178 — TODA ativação de toplevel veste
+                    // O FECHO UNIVERSAL (o alargamento do E150: a evidência
+                    // do dono — Alt+Tab (NextWindow) com a gaveta viva
+                    // deixa a janela no FUNDO e o nwg-drawer na frente; com o
+                    // gaveta_desce de era preso na TRANSIÇÃO de foco (`focou`),
+                    // o cenário em que o toplevel JÁ vinha "activated" no
+                    // estado do protocolo (o labwc pode conservar a bandeira
+                    // enquanto o layer-shell da gaveta segura o teclado)
+                    // não disparava NINGUÉM — a janela era re-ativada sem
+                    // transição e o overlay ficava. Hoje TODO evento de
+                    // ativação de um toplevel veste o fecha_overlays_da_casa
+                    // (gaveta + cards da top bar + painel do swaync — v178)
+                    // e o broadcast desce os menus de camada: idempotente por
+                    // construção (o SIGTERM só veste quem está vivo — sem
+                    // gaveta, zero efeito, o /proc de sempre é a única moeda).
+                    crate::fecha_overlays_da_casa();
                     crate::nucleo::pub_bus(&BusMsg::FechaOverlays {
                         who: format!("elite-daemon-focus:{id}"),
                     });

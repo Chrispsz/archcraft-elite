@@ -3,7 +3,7 @@
 # Archcraft ELITE · craft-apps (1.0-94 → v156) — A GAVETA COM MEMÓRIA
 # ═════════════════════════════════════════════════════════════════════════
 # O RELATO DO DONO (rig da 1.0-93): a gaveta de aplicativos (nwg-drawer)
-# só abria pelo menu/botão direito — apertar W-d de novo não fechava,
+# só abria pelo menu/botão direito — apertar W-a de vez não fechava,
 # ESC era o único caminho. A 2.0 aposentou o wrapper craft-drawer da era
 # shell (o LEGADO da lista 2.0 é LITERAL no nome — este bin é OUTRO
 # corpo: um CLI de UM tiro, zero residente, a lei dos forks pontuais).
@@ -13,12 +13,26 @@
 # nasce destacado com o setsid, o stderr morre no /dev/null porque os
 # grilos da gaveta não são evidência de nada).
 #
-# As portas de fecho da gaveta: W-d de novo (AQUI), o botão
+# As portas de fecho da gaveta: W-a de novo (AQUI), o botão
 # "Aplicativos" da barra (o toggle da própria), ESC dentro dela — e
 # E150 — O PALCO: o elite-daemon desce a gaveta no instante em que
 # OUTRA janela ganha foco (alt-tab, dock, janela nova) e o drawer já
 # desce sozinho ao ABRIR um app (MainQuit nativo do corpo dele). O
 # overlay nunca fica sobre janelas ou menus da barra.
+#
+# v178 — A LIMITAÇÃO HONESTA DO TECLADO (a perícia do pacote-auditoria-
+# 178 P2, herdeira do dump-174): o nwg-drawer veste o keyboard-mode
+# EXCLUSIVE hardcoded do gtk-layer-shell dele — enquanto a gaveta está
+# aberta, o labwc 0.20 NÃO processa bind NENHUM do compositor (nem o
+# A-Tab do NextWindow, nem o Execute `elite-daemon overlays` que o
+# rc.xml veste ao lado — a v174 escreveu o Execute para este cenário e
+# ele NUNCA vestiu: a tecla não chega ao labwc). As portas de fecho
+# VIVAS com a gaveta aberta são o ESC (o corpo do drawer ouve), o
+# lançamento de app (MainQuit nativo) e o MOUSE (o toggle daqui e o
+# botão da barra). Os overlays de ON_DEMAND da casa (calendário, cards
+# do Projeção/Energia, painel do swaync) devolvem o teclado no
+# primeiro clique/A-Tab e vestem o fecha_overlays_da_casa do daemon —
+# o EXCLUSIVE é só do drawer, e é upstream.
 #
 # 1.0-109 §2.1 — A GAVETA MORA NA CAMADA TOP (a diretriz: o layer-shell
 # tem degraus — bottom · top · overlay — e a gaveta é o degrau TOPO; o
@@ -48,7 +62,7 @@
 #   (2) O SKEL DA CASA (/etc/skel/.local/share/applications/): os
 #       overrides estáticos das oito ferramentas nascem COM o usuário
 #       novo (o useradd -m copia o skel; o rig vivo converge pelo
-#       filtro (1) no primeiro W-d depois da dose).
+#       filtro (1) no primeiro W-a depois da dose).
 # A PRECEDÊNCIA XDG é a lei do freedesktop: ~/.local/share/applications
 # vem ANTES de /usr/local/share e /usr/share — o denylist nunca precisa
 # apagar arquivo de terceiro (a gramática E134 do avahi-discover).
@@ -62,10 +76,10 @@ case "${1:-}" in
         printf '%s\n' \
             'uso: craft-apps [-h | --help | uso] — a gaveta de aplicativos com toggle' \
             '' \
-            '  (sem argumentos)  gaveta viva? FECHA (W-d de novo) · nenhuma? ABRE' \
+            '  (sem argumentos)  gaveta viva? FECHA (W-a de novo) · nenhuma? ABRE' \
             '  -h | --help | uso  este papel' \
             '' \
-            '  As portas de fecho da gaveta: W-d de novo (aqui), o botão' \
+            '  As portas de fecho da gaveta: W-a de novo (aqui), o botão' \
             '  "Aplicativos" da barra e o ESC dentro dela.' \
             '' \
             '  v156 — A CURADORIA: entradas auxiliares/administrativas' \
@@ -81,7 +95,7 @@ _viva=0
 for _d in /proc/[0-9]*; do
     _pid="${_d##*/}"
     # 1.0-107.3 — O READ BUILTIN NO LUGAR DO $(cat): o laço varre TODO o
-    # /proc (centenas de pids por toggle do W-d) e cada $(cat ...) era um
+    # /proc (centenas de pids por toggle do W-a) e cada $(cat ...) era um
     # fork morto por processo — o read é built-in do shell, zero fork no
     # caminho (a mesma lei do daemon: leitura direta, sem intermediário)
     _comm=""

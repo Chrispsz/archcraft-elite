@@ -4845,7 +4845,32 @@ pkgver=1.0
 #      barra, o calendário acende o hoje, o menu ganha respiro e a
 #      capitalização da casa, e o craft-shot escreve no XDG de verdade
 #      ($(xdg-user-dir PICTURES)/Prints).
-pkgrel=177.0
+#      v178.0 (1.0-178.0): a rodada da AUDITORIA-178 — A PONTE VIVA DA
+#      DOCK (o registra_estado que NUNCA foi chamado: TODO quadro do
+#      bus caía no ESTADO_UI None — pins sem pontinho, zero separador,
+#      zero app aberto, o menu que não descia no Alt+Tab e o W-S-d
+#      morto; um registro e o fio INTEIRO volta a vestir + o contrato
+#      da bancada no fio com o payload real firefox/2×foot/wdisplays),
+#      O FECHO UNIVERSAL DOS OVERLAYS completa a lista (a gaveta E os
+#      cards do craft-portal-chooser E o painel do swaync descem na
+#      ativação de toplevel e no verbo `elite-daemon overlays` — a
+#      limitação honesta do teclado EXCLUSIVE do nwg-drawer documentada
+#      no craft-apps), A LUA DO DND para de virar o estado (o -d de v177
+#      era o --toggle-dnd: a barra alternava o Não Perturbe a cada 30s —
+#      o -D é o GET + a assinatura -s de add/close + a lua 14px legível),
+#      o swaync veste o horário absoluto (o 'Now'/'mins ago' é inglês
+#      hardcoded), a lista plana, a banda de foco do primeiro card morta
+#      e o Limpar/switch do Não Perturbe acabados, o W-S-n SAI do rc.xml
+#      (sem atalho de teclado para a central — o clique direito do
+#      relógio é a porta única), a migração v178 do drift da auditoria
+#      (W-A-p nos rigs · W-S-n colhido · padding 12 · menu.xml · fóssil
+#      brave-origin do dock-pins · guard do keyring esperando o PAM ·
+#      knots do swaync), o desiredgov=powersave cala o cpugovctl do
+#      gamemoded NA FONTE (o 'Not authorized' do journal morre; o
+#      polkit segue de cinto) e o craft-dump PID 34381 é o SIGPIPE de
+#      era já curado na v175 (o core de 23/dez envelhece sozinho no
+#      coredumpctl).
+pkgrel=178.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

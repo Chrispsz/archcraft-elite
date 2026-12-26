@@ -547,13 +547,10 @@
     <keybind key="W-A-p">
       <action name="Execute" command="craft-shot full" />
     </keybind>
-    <!-- v177 — A CENTRAL DE NOTIFICAÇÕES NO W-S-n (a integração do swaync:
-         o clique direito do relógio abre a central — o atalho é a porta
-         do teclado; o W-n segue a REDE de sempre (E195 T2), o S soma a
-         notificação: 'Shift+n' = a central fala). -->
-    <keybind key="W-S-n">
-      <action name="Execute" command="swaync-client -t -sw" />
-    </keybind>
+    <!-- v178 — W-S-n MORRE (a ordem da auditoria-178: SEM atalho de
+         teclado para a central — o clique direito do relógio é a porta
+         ÚNICA de sempre; o W-n segue a REDE de sempre (E195 T2) e o
+         combo Shift+n volta LIVRE para o dono). -->
 
     <!-- ===== E136 — OS ATALHOS UNIVERSAIS 60%/75% (Aula F75 Max) =====
          A PARTE 2/2 do dono: nenhum gesto pode depender de tecla que o

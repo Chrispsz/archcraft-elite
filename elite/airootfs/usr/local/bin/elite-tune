@@ -749,12 +749,15 @@ ensure_gpu_device_dynamic() { # F21 (1.0-141) → v170.2 — O GAMEMODE PERDE O 
     return 0
   fi
   if (( DRY )); then
-    grep -qE '^(desiredgov|apply_gpu_optimisations|amd_performance_level|gpu_device)=' /etc/gamemode.ini 2>/dev/null \
-      && say "[dry] gamemode: as linhas de CPU/GPU de era sairiam do /etc/gamemode.ini (v170.2 — o dono do sysfs e o elite-power)"
+    grep -qE '^(apply_gpu_optimisations|amd_performance_level|gpu_device|softrealtime)=' /etc/gamemode.ini 2>/dev/null \
+      && say "[dry] gamemode: as linhas de GPU de era sairiam do /etc/gamemode.ini (v170.2 — o dono do sysfs e o elite-power)"
     return 0
   fi
+  # v178 — o desiredgov SAI da colheita (voltou ao mestre COM OUTRO OFÍCIO:
+  # powersave casa o desejo com o driver e o gamemoded NEM chama o cpugovctl
+  # — o silenciador do pkexec; as linhas de GPU seguem colhidas)
   _gm_fez=0
-  for _gm_ln in desiredgov apply_gpu_optimisations amd_performance_level gpu_device softrealtime; do
+  for _gm_ln in apply_gpu_optimisations amd_performance_level gpu_device softrealtime; do
     if grep -q "^${_gm_ln}=" /etc/gamemode.ini 2>/dev/null; then
       sed -i "/^${_gm_ln}=/d" /etc/gamemode.ini 2>/dev/null \
         && _gm_fez=1

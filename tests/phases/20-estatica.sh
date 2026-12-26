@@ -154,11 +154,13 @@ file_has "doctor F21: o render_boot_gaming ganha os fatos EAC (kernel + entrada 
 file_has "doctor F21: a sonda EAC lê o kernel dedicado em /usr/lib/modules (zero fork)" "crates/elite-daemon/src/doctor.rs" 'ends_with("-eac")'
 file_has "gamemode v170.2: o mestre mínimo fala o DONO ÚNICO do sysfs (o elite-power com snapshot EXATO)" "elite/airootfs/etc/gamemode.ini" 'DONO UNICO DO SYSFS DE PERFORMANCE: O ELITE-POWER'
 file_hasnt "gpu F21: o PALPITE fixo gpu_device=1 não volta ao overlay (verdade no rig da casa, mentira nas outras máquinas)" "elite/airootfs/etc/gamemode.ini" 'gpu_device=1'
-file_has "gamemode v170.2: o post-transaction COLHE as linhas de CPU/GPU de era do rig (o dono único do sysfs é o elite-power)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'for _gm_ln in desiredgov softrealtime apply_gpu_optimisations amd_performance_level gpu_device; do'
-if grep -q '^desiredgov=' "elite/airootfs/etc/gamemode.ini" 2>/dev/null; then
-    t_fail "gamemode v170.2: o gamemoded NÃO veste mais governor de era (o desiredgov sai do mestre e do rig)" "a linha desiredgov AINDA no mestre"
+file_has "gamemode v170.2→v178: o post-transaction COLHE as linhas de GPU de era do rig (o desiredgov SAI da colheita — voltou ao mestre como SILENCIADOR do cpugovctl)" "elite/airootfs/usr/local/bin/elite-post-transaction" 'for _gm_ln in softrealtime apply_gpu_optimisations amd_performance_level gpu_device; do'
+file_has "gamemode v178: O SILENCIADOR DO CPUGOVCTL no mestre (o desiredgov=powersave casa o desejo com o driver — o gamemoded NEM chama o pkexec, o 'Not authorized' do journal morre na fonte)" "elite/airootfs/etc/gamemode.ini" 'desiredgov=powersave'
+file_has "gamemode v178: o silenciador veste o RIG VIVO na transação (a chave ausente nasce no [general])" "elite/airootfs/usr/local/bin/elite-post-transaction" 'a desiredgov=powersave'
+if grep -q '^desiredgov=performance' "elite/airootfs/etc/gamemode.ini" 2>/dev/null; then
+    t_fail "gamemode v170.2→v178: o desiredgov=performance de era NÃO volta (só o powersave silenciador vive no mestre)" "a linha desiredgov=performance AINDA no mestre"
 else
-    t_ok "gamemode v170.2: o gamemoded NÃO veste mais governor de era (o desiredgov sai do mestre e do rig)"
+    t_ok "gamemode v170.2→v178: o desiredgov de era morreu (o powersave de v178 é o silenciador, não um segundo dono do sysfs)"
 fi
 file_has "gamemode v171: o GameMode não altera split-lock (o elite-power permanece dono exclusivo)" "elite/airootfs/etc/gamemode.ini" 'disable_splitlock=0'
 file_hasnt "gamemode v171: nenhuma chamada procsysctl fica no mestre" "elite/airootfs/etc/gamemode.ini" 'procsysctl'
@@ -183,7 +185,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v177.0: pkgrel 177.0 acompanha a correção/integração do fechamento-176 (176.0→177.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
+file_has "build v178.0: pkgrel 178.0 acompanha a auditoria-178 (177.0→178.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1111,7 +1113,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=177.0 para a rodada do fechamento-176 (a higiene do 175 seguiu no 176)" "$BS" 'pkgrel=177.0'
+file_has "build.sh: pkgrel=178.0 para a rodada da auditoria-178 (o fechamento-177 seguiu no 178)" "$BS" 'pkgrel=178.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -3683,7 +3685,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v177.0: o pkgrel da dose acompanha a frente (176.0→177.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
+file_has "build v178.0: o pkgrel da dose acompanha a frente (177.0→178.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3782,7 +3784,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v177.0: o pkgrel da dose acompanha a frente (176.0→177.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
+file_has "build v178.0: o pkgrel da dose acompanha a frente (177.0→178.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4613,7 +4615,7 @@ file_has "mpris F27: o título curto demais NÃO prova nada (o juízo pede prova
 
 # (c) WP-4 · A GAVETA DESCE EM TODA ATIVAÇÃO (o relato do dono: o
 #     Alt+Tab deixa a janela no fundo com o overlay na frente)
-file_has "daemon F27: a gaveta desce no evento de ativação (o E150 alarga da transição para o evento)" "crates/elite-daemon/src/wayland.rs" 'A GAVETA DESCE EM TODA ATIVAÇÃO'
+file_has "daemon F27→v178: TODA ativação veste o FECHO UNIVERSAL (o E150 alarga da transição para o evento — e v178 soma os cards e o painel do swaync à lista)" "crates/elite-daemon/src/wayland.rs" 'TODA ativação de toplevel veste'
 
 # (d) WP-3 → F28 · A GRAMÁTICA DE CENTRALIZAÇÃO DE VERDADE (nem o
 #     Center de era NEM o MoveToCenter da F27 moram no léxico do labwc
@@ -4654,7 +4656,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v177.0: o pkgrel 177.0 da dose (176.0→177.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=177.0'
+file_has "build v178.0: o pkgrel 178.0 da dose (177.0→178.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=178.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -4680,7 +4682,7 @@ file_has "osd F31: a SONDA DO SOQUETE em main (o WAYLAND_DISPLAY quebrado també
 #      handler no daemon, a porta CLI — TODO item de menu que abre
 #      janela veste a porta antes)
 file_has "core F31: o verbo FechaOverlays no protocolo do bus (quem fecha livra o autor)" "crates/elite-core/src/lib.rs" 'FechaOverlays { who: String },'
-file_has "daemon F31: o nucleo desce a GAVETA (nwg-drawer não é cliente do bus) no verbo do fecho" "crates/elite-daemon/src/nucleo.rs" 'crate::gaveta_desce();'
+file_has "daemon F31→v178: o nucleo veste o FECHO UNIVERSAL no verbo do fecho (gaveta + cards + painel do swaync — a função única da lista completa)" "crates/elite-daemon/src/nucleo.rs" 'crate::fecha_overlays_da_casa();'
 file_has "daemon F31: a porta CLI 'elite-daemon overlays' (o menu.xml veste antes do lance)" "crates/elite-daemon/src/main.rs" 'Some("overlays") =>'
 
 # (h3) F6 — NENHUM CLIENTE DA CASA SEGURA O TECLADO DO JOGO (a lição do
@@ -5324,7 +5326,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v177.0: o carimbo do elite-system é 177.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=177.0'
+file_line_exact "build v178.0: o carimbo do elite-system é 178.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=178.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5526,7 +5528,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v177.0: o pkgrel da rodada do fechamento-176 (a higiene do 175 seguiu no 176 — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
+file_has "build v178.0: o pkgrel da rodada da auditoria-178 (o pontinho da ponte viva e o drift — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5539,17 +5541,18 @@ file_has "build v177.0: o pkgrel da rodada do fechamento-176 (a higiene do 175 s
 file_has "gamemode v170.2: o dono único DOCUMENTADO no mestre" "$AIROOTFS/etc/gamemode.ini" 'DONO UNICO DO SYSFS DE PERFORMANCE: O ELITE-POWER'
 file_has "gamemode v170.2: o reaper, o renice 0 e o ioprio seguem do domínio do gamemoded" "$AIROOTFS/etc/gamemode.ini" 'reaper_freq=5'
 file_has "gamemode v170.2: o inhibit_screensaver segue (o bus da casa atende)" "$AIROOTFS/etc/gamemode.ini" 'inhibit_screensaver=1'
-if grep -qE '^(gpu_device|desiredgov|apply_gpu_optimisations|amd_performance_level|softrealtime)=' "$AIROOTFS/etc/gamemode.ini" 2>/dev/null; then
-    t_fail "gamemode v170.2: NENHUMA chave de CPU/GPU de era no mestre (gpu_device/desiredgov/apply_gpu_optimisations/amd_performance_level/softrealtime — o sysfs é do elite-power)" "a linha de chave de era AINDA no mestre"
+if grep -qE '^(gpu_device|apply_gpu_optimisations|amd_performance_level|softrealtime)=' "$AIROOTFS/etc/gamemode.ini" 2>/dev/null \
+    || grep -q '^desiredgov=performance' "$AIROOTFS/etc/gamemode.ini" 2>/dev/null; then
+    t_fail "gamemode v170.2→v178: NENHUMA chave de GPU de era no mestre (gpu_device/apply_gpu_optimisations/amd_performance_level/softrealtime — o sysfs é do elite-power; o desiredgov=powersave de v178 é o SILENCIADOR, não chave de era)" "a linha de chave de era AINDA no mestre"
 else
-    t_ok "gamemode v170.2: NENHUMA chave de CPU/GPU de era no mestre (gpu_device/desiredgov/apply_gpu_optimisations/amd_performance_level/softrealtime — o sysfs é do elite-power)"
+    t_ok "gamemode v170.2→v178: zero chave de GPU de era no mestre (o desiredgov=powersave silenciador de v178 é a ÚNICA exceção documentada)"
 fi
 if LC_ALL=C grep -qP '^[^;\r\n]*[^\x00-\x7F][^\r\n]*$' "$AIROOTFS/etc/gamemode.ini" 2>/dev/null; then
     t_fail "gamemode v170.2: TODO byte fora de comentário é ASCII (o inih do gamemoded recusa o UTF-8 — o error on line 1 de era morre)" "byte não-ASCII em linha de chave/valor"
 else
     t_ok "gamemode v170.2: TODO byte fora de comentário é ASCII (o inih do gamemoded recusa o UTF-8 — o error on line 1 de era morre)"
 fi
-file_has "gamemode v170.2: o tune COLHE o [gpu] de era (a limpeza no rig vivo)" "elite/airootfs/usr/local/bin/elite-tune" 'for _gm_ln in desiredgov apply_gpu_optimisations amd_performance_level gpu_device softrealtime; do'
+file_has "gamemode v170.2→v178: o tune COLHE o [gpu] de era (a limpeza no rig vivo — o desiredgov sai da colheita de v178)" "elite/airootfs/usr/local/bin/elite-tune" 'for _gm_ln in apply_gpu_optimisations amd_performance_level gpu_device softrealtime; do'
 
 # (2) O ELITE-POWER (o par coerente, os alvos do chão, o flock com prazo)
 file_has "power v170.2: o alvo do governor nasce DA LISTA do driver (schedutil nunca é escrito no amd-pstate-epp/intel_pstate)" "elite/airootfs/usr/local/bin/elite-power" 'gov_da_lista'
@@ -5584,7 +5587,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v177.0: o pkgrel da rodada do fechamento-176 veste a bancada de era (o 176.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=177.0'
+file_has "build v178.0: o pkgrel da rodada da auditoria-178 veste a bancada (o 177.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=178.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
@@ -5706,9 +5709,12 @@ file_has "dump v177: o chamador passa o par do wpctl (volume E mudo)" "crates/cr
 # (c) O SWAYNC INTEGRADO — o relógio ganha a central e a lua do DND
 file_has "bar v177: o DIREITO do relógio abre a central do swaync (a integração que faltava — 13 notificações escondidas)" "crates/craft-bar-rs/src/ui.rs" '"swaync-client", "-t", "-sw"'
 file_has "bar v177: o MEIO do relógio COPIA data/hora (a cópia do direito muda de dedo — a função não morre)" "crates/craft-bar-rs/src/ui.rs" 'O MEIO COPIA DATA/HORA'
-file_has "bar v177: a LUA DO DND ao lado do relógio (o indicador discreto — swaync-client -d pelo belt de 30s)" "crates/craft-bar-rs/src/ui.rs" 'fn refresca_dnd'
+file_has "bar v177: a LUA DO DND ao lado do relógio (o indicador discreto — o leitor é o -D puro de v178)" "crates/craft-bar-rs/src/ui.rs" 'fn refresca_dnd'
 file_has "bar v177: o ASSENTO DO POP-UP ABERTO (o ícone do módulo acende enquanto o chooser vive)" "crates/craft-bar-rs/src/ui.rs" 'fn acende_assento_popover'
-file_has "rc v177: W-S-n abre a central do swaync (a porta do teclado — W-n segue a rede)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-S-n">'
+# v178 — O W-S-n MORRE (a ordem da auditoria-178: SEM atalho de teclado
+# para a central — o clique direito do relógio é a porta única)
+file_hasnt "rc v178: o W-S-n NÃO EXISTE mais (sem atalho de teclado para a central — o clique direito do relógio é a porta única)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-S-n">'
+file_hasnt "rc v178: o Execute do swaync-client do W-S-n não fica órfão no corpo" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'swaync-client -t -sw'
 # (d) O PRINT DO 75% — a tela inteira sem a tecla Print
 file_has "rc v177: W-A-p é a TELA INTEIRA do Aula F75 (a lacuna do fechamento-176 — nenhum W-A-* no corpo)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-A-p">'
 file_has "rc v177: o comentário dos screenshots fala a língua nova (W-S-p região · W-A-p tela · W-p projeção)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'W-S-p = região, W-A-p = tela'
@@ -5736,6 +5742,52 @@ file_has "switch v177: o subtítulo do VRR completo ('aplica na tela principal')
 # (i) O CALENDÁRIO E O MENU — o hoje que lê e o respiro horizontal
 file_has "cal v177: o HOJE veste o nítido (o número do dia atual saía da cor DIM)" "crates/elite-core/assets/theme.css" 'label.today {'
 file_has "menu v177: o respiro horizontal dos popovers GTK (padding.x 12)" "$SKEL_LABWC/themerc-override" 'menu.items.padding.x: 12'
+
+# ══ v178 (1.0-178.0) · A AUDITORIA-178 — A PONTE DA DOCK, O FECHO
+#    UNIVERSAL DOS OVERLAYS, A LUA QUE NÃO VIRA O DND E O DRIFT ══
+# (a) P1 — A PONTE VIVA DA DOCK: o registro da mãe dos idles que NUNCA
+#     foi chamado (o dock.log de era sem UMA linha do fio; TODO quadro
+#     do bus caía no ESTADO_UI None — pins sem pontinho, zero separador,
+#     zero app aberto, o menu que não descia no Alt+Tab e o W-S-d morto)
+file_has "dock v178: A PONTE REGISTRA A MÃE DOS IDLES (o registro que faltava — TODO entrega() da dock caía no None de era)" "crates/craft-dock-rs/src/ui.rs" 'registra_estado(&st);'
+file_has "dock v178: O CONTRATO DA BANCADA no fio (o payload real: firefox + 2× foot SEM StartupWMClass + wdisplays não-fixado)" "crates/craft-dock-rs/src/sock.rs" 'fn v178_o_payload_real_da_bancada_atravessa_o_fio_e_acende_a_dock'
+# (b) P2 — O FECHO UNIVERSAL: a ativação de toplevel E o verbo overlays
+#     vestem a LISTA COMPLETA (gaveta + cards do craft-portal-chooser +
+#     painel do swaync + broadcast aos menus de camada)
+file_has "daemon v178: o FECHO UNIVERSAL DOS OVERLAYS DA CASA (a função única da lista completa)" "crates/elite-daemon/src/main.rs" 'fn fecha_overlays_da_casa()'
+file_has "daemon v178: os CARDS do Projeção/Energia descem pelo comm TRUNCADO de 15 (o kernel corta 'craft-portal-chooser')" "crates/elite-daemon/src/main.rs" '"craft-portal-ch"'
+file_has "daemon v178: o PAINEL do swaync desce no fecho (-cp idempotente — o clique direito do relógio segue o dono do toggle)" "crates/elite-daemon/src/main.rs" '"/usr/bin/swaync-client", &["-cp"]'
+file_has "daemon v178: o verbo overlays veste o fecho universal (o caminho do A-Tab do rc.xml)" "crates/elite-daemon/src/nucleo.rs" 'crate::fecha_overlays_da_casa()'
+file_has "daemon v178: a ativação de toplevel veste o MESMO fecho (o F27 de sempre com a lista completa)" "crates/elite-daemon/src/wayland.rs" 'crate::fecha_overlays_da_casa()'
+file_has "gaveta v178: a limitação honesta do teclado EXCLUSIVE do nwg-drawer documentada (o A-Tab não chega ao labwc com a gaveta aberta — ESC/app/mouse são as portas)" "$AIROOTFS/usr/local/bin/craft-apps" 'EXCLUSIVE hardcoded'
+# v178 — P4.2 — A GARANTIA DO ASSENTO .ON PARA AS OUTRAS PORTAS (o print
+#     10 da auditoria abriu o popover PELO COMANDO, sem clique — o vigia
+#     do pidfile acende o assento do W-p/menu.xml pelo inotify)
+file_has "bar v178: o VIGIA DO PIDFILE dos popovers (o assento .on acende para o W-p e o menu.xml — a cabeça do título nomeia o dono)" "crates/craft-bar-rs/src/ui.rs" 'fn arma_vigia_popovers'
+# (c) P3 — A LUA DO DND QUE NÃO VIRAVA O ESTADO: o -d de v177 era o
+#     --toggle-dnd do swaync 0.12.7 (a barra alternava o Não Perturbe a
+#     cada 30s sozinha) — o -D é o GET; o subscribe acorda a lua nos
+#     eventos de notificação e o belt cobre o toggle do painel
+file_has "bar v178: a lua do DND lê o GET de verdade (o -d de era era o TOGGLE — a loteria do print 07)" "crates/craft-bar-rs/src/ui.rs" '.arg("-D")'
+file_hasnt "bar v178: o TOGGLE -d da lua NÃO volta (a barra jamais vira o Não Perturbe sozinha)" "crates/craft-bar-rs/src/ui.rs" '.arg("-d")'
+file_has "bar v178: a assinatura do swaync (-s add/close — a thread de fundo que renasce com a coveira)" "crates/craft-bar-rs/src/ui.rs" 'fn ouve_swaync_subscribe'
+file_has "swaync v178: o horário ABSOLUTO (o 'Now'/'31 mins ago' do swaync é inglês hardcoded — sem i18n no 0.12.7)" "$AIROOTFS/etc/skel/.config/swaync/config.json" '"relative-timestamps": false'
+file_has "swaync v178: a lista PLANA (o cabeçalho recolhido do agrupamento nunca vestiu a pele da casa)" "$AIROOTFS/etc/skel/.config/swaync/config.json" '"notification-grouping": false'
+file_has "swaync v178: a BANDA CINZA de foco do primeiro card morre (a keynav segue viva — a PINTURA é que morreu)" "$AIROOTFS/etc/skel/.config/swaync/style.css" '.notification-row:focus'
+file_has "swaync v178: o Limpar veste o texto de RÓTULO (o @red de era lia-se como perigo)" "$AIROOTFS/etc/skel/.config/swaync/style.css" 'color: @subtext0;'
+# (d) P4 — O DRIFT E OS RÉUS DE ALWAYS: a migração da auditoria-178
+#     (W-A-p · W-S-n · padding 12 · menu.xml · dock-pins · keyring ·
+#     swaync), o fóssil do dock-pins, o guard que espera o PAM
+file_has "upgrade v178: A MIGRAÇÃO DO DRIFT da auditoria-178 (grep-gated por peça · backup único · juiz de XML/JSON)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v178_migra_drift'
+file_has "upgrade v178: a porta do juiz da CI (o rig de mentira da fase 45)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v178'
+file_has "upgrade v178: o W-A-p NASCE no rc.xml dos rigs (a âncora é o bloco W-S-p; sem ele o </keyboard>)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'command=\"craft-shot full\"'
+file_has "upgrade v178: o W-S-n dos rigs que vestiram a v177 MORRE no drift" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'A CENTRAL DE NOTIFICAÇÕES NO W-S-n'
+file_has "upgrade v178: o respiro 12 do themerc veste nos rigs (a linha exata de era)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'menu\.items\.padding\.x: 8'
+file_has "upgrade v178: o fóssil brave-origin/PyGObject sai do dock-pins dos rigs" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'PyGObject lança TypeError'
+file_has "upgrade v178: o guard do keyring ESPERA O PAM nos rigs (pgrep OU o socket de controle — a corrida fecha)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'O GUARD ESPERA O PAM'
+file_has "autostart v178: o guard ESPERA O PAM no mestre (até 2s — o journal 'already initialized' da corrida morre)" "$AIROOTFS/etc/skel/.config/labwc/autostart" 'v178 — O GUARD ESPERA O PAM'
+file_has "dock-pins v178: o fóssil brave-origin/PyGObject SAIU do skel (a dock é Rust desde a 2.0)" "$AIROOTFS/etc/skel/.config/elite/dock-pins" 'v178 — O PARÁGRAFO DE v2.1.1 SAIU'
+file_hasnt "dock-pins v178: o PyGObject de era NÃO volta ao skel" "$AIROOTFS/etc/skel/.config/elite/dock-pins" 'PyGObject'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

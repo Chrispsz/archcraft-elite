@@ -549,6 +549,167 @@ mod tests {
         assert!(!near_match("ab", "abc"));
     }
 
+    /// v178 — O CONTRATO DA BANCADA DA AUDITORIA-178 (a prova do P1: o
+    /// payload REAL do `BusMsg::Windows` do rig — firefox + 2× foot
+    /// fixados (o foot.desktop SEM StartupWMClass) + o wdisplays NÃO
+    /// fixado que o daemon reportava vivo ('bus: 4 janela(s) na sessão'
+    /// com 'bus: janela focada — wdisplays') e a dock de era NUNCA
+    /// vestia. O quadro atravessa o FIO DE VERDADE (o recv_frame do
+    /// ipc — 4 bytes LE + JSON, o mesmo caminho do bg_reader) e o
+    /// snapshot nasce pronto para as TRÊS provas da dock:
+    ///   · o PIN do firefox acende (.running: windows_of_key acha a
+    ///     janela do app_id);
+    ///   · o PIN do foot (sem StartupWMClass: os candidatos nascem do
+    ///     binário do Exec) acende com AS DUAS janelas;
+    ///   · o wdisplays NÃO é coberto por PIN nenhum (nasce DINÂMICO
+    ///     depois do separador) e resolve o .desktop dele no índice.
+    /// (A ponte de entrega à UI é gui-only — o contrato do fio é AQUI;
+    /// a porteira ancora o registra_estado que faltava de era.)
+    #[test]
+    fn v178_o_payload_real_da_bancada_atravessa_o_fio_e_acende_a_dock() {
+        // O QUADRO VIVO do rig (a ordem é o anel MRU: wdisplays no topo
+        // — o dono acabou de abrir; a presença é a verdade do protocolo
+        // output_enter/output_leave)
+        let quadro = vec![
+            WindowInfo {
+                id: 41,
+                app_id: "wdisplays".into(),
+                title: Some("wdisplays".into()),
+                focused: true,
+                minimized: false,
+                fullscreen: false,
+                desk: Some(1),
+                on_current_workspace: Some(true),
+            },
+            WindowInfo {
+                id: 40,
+                app_id: "firefox".into(),
+                title: Some("Auditoria 178 — Mozilla Firefox".into()),
+                focused: false,
+                minimized: false,
+                fullscreen: false,
+                desk: Some(1),
+                on_current_workspace: Some(true),
+            },
+            WindowInfo {
+                id: 42,
+                app_id: "foot".into(),
+                title: Some("foot".into()),
+                focused: false,
+                minimized: false,
+                fullscreen: false,
+                desk: Some(1),
+                on_current_workspace: Some(true),
+            },
+            WindowInfo {
+                id: 43,
+                app_id: "foot".into(),
+                title: Some("foot (audit)".into()),
+                focused: false,
+                minimized: true,
+                fullscreen: false,
+                desk: Some(1),
+                on_current_workspace: Some(false),
+            },
+        ];
+        // O FIO DE VERDADE: o mesmo send_frame/recv_frame do bus (4B LE
+        // + JSON) — nada de atalho de memória
+        let msg = BusMsg::Windows { windows: quadro };
+        let mut fio = Vec::<u8>::new();
+        elite_core::ipc::send_frame(&mut fio, &msg).unwrap();
+        let voltou = elite_core::ipc::recv_frame(&mut fio.as_slice()).unwrap().unwrap();
+        let BusMsg::Windows { windows } = voltou else {
+            panic!("o quadro da bancada não voltou pelo fio");
+        };
+        let snap = de_bus_windows(&windows);
+
+        // (1) o quadro INTEIRO veste (o réu de era: a dock de v177
+        // mostrava 3 pins E NADA disto — a ponte morta largava TODO
+        // quadro no chão)
+        assert_eq!(snap.windows.len(), 4, "as 4 janelas do bus vivem na dock");
+        assert_eq!(snap.focused, 41, "o wdisplays é a focada do topo do MRU");
+        assert!(na_mesa_viva(&snap.windows[&41], 1), "o wdisplays está na mesa corrente");
+        assert!(na_mesa_viva(&snap.windows[&43], 1), "a foot minimizada mora na TAG da mesa (a presença Some(false) é a natureza dela)");
+
+        // (2) o PIN do FIREFOX acende: os candidatos do focus_candidates
+        // do firefox.desktop (StartupWMClass=firefox + o binário do Exec)
+        // acham a janela do app_id "firefox"
+        let cands_firefox = vec!["firefox".to_string()];
+        let achados = windows_of_key(&snap, &cands_firefox, "Firefox", false);
+        assert_eq!(achados, vec![40], "o pin do firefox casa a janela viva (o .running acende)");
+
+        // (3) o PIN do FOOT acende SEM StartupWMClass (o /usr/local/
+        // share/applications/foot.desktop da casa só tem Name/Exec/Icon:
+        // os candidatos nascem do BINÁRIO do Exec=foot) — as DUAS
+        // janelas contam (a minimizada é da MESMA família)
+        let cands_foot = vec!["foot".to_string()];
+        let achados = windows_of_key(&snap, &cands_foot, "Foot", false);
+        assert_eq!(achados, vec![42, 43], "o pin do foot casa as DUAS janelas (a minimizada inclusa)");
+
+        // (4) o WDISPLAYS não é coberto por PIN nenhum: nasce DINÂMICO
+        // depois do separador (o caminho do sync_dynamic — os pins
+        // qalculate/firefox/foot não falam dele)
+        for pin in [cands_firefox, cands_foot, vec!["qalculate-gtk".to_string()]] {
+            assert!(
+                !windows_of_key(&snap, &pin, "pin", false).contains(&41),
+                "nenhum pin da bancada cobre o wdisplays (ele é o dinâmico do separador)"
+            );
+        }
+        // e o RAW dele casa pela chave própria (o botão cru do app aberto)
+        assert_eq!(raw_windows(&snap, "wdisplays", false), vec![41]);
+
+        // (5) o ÍNDICE resolve o .desktop do wdisplays (o override
+        // NoDisplay do craft-apps preserva Name/Exec/Icon — o índice da
+        // dock inclui NoDisplay por lei E21/1.0-104)
+        let entradas = vec![
+            crate::icons::DesktopEntry {
+                id: "firefox.desktop".into(),
+                name: "Firefox".into(),
+                exec: "/usr/lib/firefox/firefox %u".into(),
+                icon: "firefox".into(),
+                wm_class: "firefox".into(),
+                terminal: false,
+                no_display: false,
+                hidden: false,
+            },
+            crate::icons::DesktopEntry {
+                id: "foot.desktop".into(),
+                name: "Foot".into(),
+                exec: "foot".into(),
+                icon: "foot".into(),
+                wm_class: String::new(), // SEM StartupWMClass: o binário é a chave
+                terminal: false,
+                no_display: false,
+                hidden: false,
+            },
+            crate::icons::DesktopEntry {
+                id: "wdisplays.desktop".into(),
+                name: "Wdisplays".into(),
+                exec: "wdisplays".into(),
+                icon: "wdisplays".into(),
+                wm_class: String::new(),
+                terminal: false,
+                no_display: true, // o override do craft-apps esconde da GAVETA, não da dock
+                hidden: false,
+            },
+        ];
+        let indice = crate::icons::desktop_index(&entradas);
+        let firefox = crate::icons::resolve_desktop(&indice, &entradas, "firefox")
+            .expect("o firefox fixado resolve (StartupWMClass no índice)");
+        assert_eq!(firefox.id, "firefox.desktop");
+        let foot = crate::icons::resolve_desktop(&indice, &entradas, "foot")
+            .expect("o foot SEM StartupWMClass resolve pelo binário do Exec");
+        assert_eq!(foot.id, "foot.desktop");
+        let wdisplays = crate::icons::resolve_desktop(&indice, &entradas, "wdisplays")
+            .expect("o wdisplays NÃO fixado resolve (NoDisplay entra no índice da dock — lei 1.0-104)");
+        assert_eq!(wdisplays.id, "wdisplays.desktop");
+        assert_eq!(
+            crate::icons::focus_candidates(wdisplays, ""),
+            vec!["wdisplays".to_string()],
+            "os candidatos de foco do dinâmico nascem do binário"
+        );
+    }
+
     #[test]
     fn near_match_com_fronteira() {
         assert!(near_match("brave", "brave-browser"));

@@ -193,9 +193,30 @@ fi
 # SEGUNDO que descobria o primeiro e morria ecoando; o guard do pgrep é a
 # porta única: o PAM é o dono do nascimento, o autostart é o fallback dos
 # rigs sem o módulo PAM — o cofre fica UM, o journal fica limpo)
-if command -v gnome-keyring-daemon >/dev/null 2>&1 \
-   && ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1; then
-    eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
+# v178 — O GUARD ESPERA O PAM (a evidência do journal do boot 12:03:06 da
+# auditoria-178: o nascimento do pam_gnome_keyring perde a CORRIDA do comm
+# no /proc — o pgrep de v168 via o vazio do microssegundo e o fallback
+# nascia um SEGUNDO daemon que descobria o primeiro e ecoava no journal
+# ('already initialized' 2× + 'discover_other_daemon: 1' no boot 1.0-177).
+# A espera de até 2s (pgrep OU o SOCKET DE CONTROLE do cofre, que o daemon
+# cria no arranque) fecha a janela da corrida: o PAM é o dono do
+# nascimento, o autostart é o fallback de SEMPRE — e o journal volta
+# limpo. O segundo daemon que o D-Bus activation do org.freedesktop.secrets
+# possa erguer na janela de pré-registro segue sendo RUÍDO upstream: ele
+# descobre o primeiro, ecoa e MORRE sozinho — um cofre sobrevive.)
+if command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    _kr_anda=0
+    while [ "$_kr_anda" -lt 20 ] \
+        && ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1 \
+        && [ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/keyring/control" ]; do
+        sleep 0.1
+        _kr_anda=$((_kr_anda + 1))
+    done
+    if ! pgrep -u "$(id -u)" -x gnome-keyring-d >/dev/null 2>&1 \
+        && [ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/keyring/control" ]; then
+        eval "$(gnome-keyring-daemon --start --components=secrets 2>/dev/null)" || true
+    fi
+    unset _kr_anda
 fi
 
 # ── 8. v156 (1.0-156) — O CLIPHIST MORREU COM O W-v (a ordem do dono no ───

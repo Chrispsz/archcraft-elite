@@ -535,9 +535,16 @@ fi
 #       do jogo nunca voltava limpa. O mestre novo já nasce mínimo; ESTE
 #       gesto colhe as linhas de era do rig vivo em toda transação
 #       (idempotente: sem linhas de era = silêncio).
+#       v178 — O desiredgov SAI DA COLHEITA (a chave voltou ao mestre
+#       COM OUTRO OFÍCIO: casa o desejo com o governor VIVO do driver
+#       (powersave no amd-pstate-epp/intel_pstate) para o gamemoded NEM
+#       chamar o cpugovctl — o pkexec 'Not authorized' do journal morre
+#       na fonte; o EPP é do elite-power, o desiredgov=powersave é o
+#       SILENCIADOR, não um segundo dono. As linhas de GPU seguem
+#       colhidas e o silenciador veste no rig vivo AQUI embaixo.)
 if [ -f /etc/gamemode.ini ]; then
     _gm_fez=""
-    for _gm_ln in desiredgov softrealtime apply_gpu_optimisations amd_performance_level gpu_device; do
+    for _gm_ln in softrealtime apply_gpu_optimisations amd_performance_level gpu_device; do
         if grep -q "^${_gm_ln}=" /etc/gamemode.ini 2>/dev/null; then
             sed -i "/^${_gm_ln}=/d" /etc/gamemode.ini 2>/dev/null \
                 && _gm_fez="$_gm_fez $_gm_ln"
@@ -545,6 +552,19 @@ if [ -f /etc/gamemode.ini ]; then
     done
     if [ -n "$_gm_fez" ]; then
         tlog "gamemode v170.2: as linhas de CPU/GPU de era colhidas do rig ($_gm_fez — o dono único do sysfs é o elite-power com snapshot EXATO; o gamemoded fica no reaper/renice/ioprio/screensaver)"
+    fi
+    # v178 — O SILENCIADOR DO CPUGOVCTL: o desiredgov=powersave do mestre
+    # veste no rig vivo (a chave AUSENTE nasce no [general]; a chave de
+    # ERA (performance) vira powersave — o valor do dono em OUTRO valor
+    # não é seguido: a casa só cala o pedido brigando com o driver)
+    if ! grep -q '^desiredgov=powersave$' /etc/gamemode.ini 2>/dev/null; then
+        if grep -q '^desiredgov=' /etc/gamemode.ini 2>/dev/null; then
+            sed -i 's|^desiredgov=.*$|desiredgov=powersave|' /etc/gamemode.ini 2>/dev/null \
+                && tlog "gamemode v178: o desiredgov do rig veste powersave (o gamemoded casa o desejo com o driver e NEM chama o cpugovctl — o 'Not authorized' do pkexec morre na fonte)"
+        elif grep -q '^\[general\]$' /etc/gamemode.ini 2>/dev/null; then
+            sed -i '/^\[general\]$/a desiredgov=powersave' /etc/gamemode.ini 2>/dev/null \
+                && tlog "gamemode v178: o desiredgov=powersave nasce no [general] do rig (o gamemoded casa o desejo com o driver e NEM chama o cpugovctl — o 'Not authorized' do pkexec morre na fonte)"
+        fi
     fi
     unset _gm_fez _gm_ln
 fi

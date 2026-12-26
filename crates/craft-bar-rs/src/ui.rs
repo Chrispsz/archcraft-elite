@@ -85,7 +85,7 @@ use crate::state::{
     DispositivoAudio, EstadoRede,
     NetMode,
 };
-use crate::{bus_sock, css_path, log, VERSION};
+use crate::{bus_sock, css_path, current_uid, log, VERSION};
 use elite_core::MediaState;
 use std::cell::{Cell, RefCell};
 use std::os::unix::process::CommandExt;
@@ -241,6 +241,12 @@ enum Msg {
     /// portas de sempre. O daemon conta os globals wl_output e publica
     /// por EVENTO — zero polling na barra).
     Outputs(u32),
+    /// v178 — O SINO DO SUBSCRIBE DO SWAYNC (a lua do DND re-veste a cada
+    /// evento de notificação que o swaync fala no fio de assinatura —
+    /// o `-s` oficial documenta add/close; a checagem é barata e o belt
+    /// de 30s segue de segurança para o toggle do painel, que o swaync
+    /// 0.12.7 não narra em evento nenhum).
+    DndCheca,
 }
 
 /// A FOTO do áudio da casa (o padrão de SAÍDA e o de ENTRADA — os dois
@@ -330,6 +336,14 @@ struct State {
     /// com 2+ saídas no ar — o censo do fio Outputs; o frame 0 nasce
     /// escondido e o primeiro quadro decide).
     btn_proje: gtk::Button,
+    /// v178 — O ASSENTO DO ⏻ (o vigia do pidfile acende o assento mesmo
+    /// quando o card nasce por OUTRA porta — W-p, menu.xml — ver
+    /// arma_vigia_popovers)
+    btn_power: gtk::Button,
+    /// v178 — O VIGIA DO PIDFILE DOS POPOVERS vive no Estado (o
+    /// FileMonitor solto morre com o Drop — a lição do vigia dos pins
+    /// da dock)
+    popover_watch: Option<gtk4::gio::FileMonitor>,
     /// F5 (1.0-124) — O PERFIL DE ENERGIA vivo (o fio GameMode carrega o
     /// perfil escolhido; o scroll do botão de jogo caminha no anel a
     /// PARTIR dele — o estado é do daemon, a barra só guarda o eco)
@@ -665,6 +679,8 @@ fn build(app: &gtk::Application) {
         btn_bt: gtk::Button::new(),
         bt_img: gtk::Image::from_icon_name("bluetooth-disabled-symbolic"),
         btn_game: gtk::Button::new(),
+        btn_power: gtk::Button::new(),
+        popover_watch: None,
         btn_player: gtk::Button::new(),
         player_img: gtk::Image::from_icon_name("media-playback-start-symbolic"),
         player_label: gtk::Label::new(None),
@@ -746,16 +762,19 @@ fn build(app: &gtk::Application) {
     btn_clock.set_widget_name("clockbtn");
     btn_clock.set_has_frame(false);
     {
-        // v177 — O RELÓGIO GANHA A LUA DO DND (a integração do swaync: o
-        // clique direito abre a central, a lua discreta acende quando o
-        // Não Perturbe veste — o label de sempre segue intacto, a lua é
-        // a companheira calada)
-        let caixa = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        // v177 → v178 — O RELÓGIO GANHA A LUA DO DND (a integração do
+        // swaync: o clique direito abre a central, a lua discreta acende
+        // quando o Não Perturbe veste — o label de sempre segue intacto,
+        // a lua é a companheira calada). v178 — A LEGIBILIDADE DA BANCADA
+        // (o print 07 do pacote-178: a lua de 12px sumia no glifo — o
+        // pixel sobe para 14, a opacidade para 0.9 e o respiro entre o
+        // texto e a lua ganha o degrau do relógio da casa)
+        let caixa = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let lbl = st.borrow().clock_label.clone();
         caixa.append(&lbl);
         let lua = gtk::Image::from_icon_name("notifications-disabled-symbolic");
-        lua.set_pixel_size(12);
-        lua.set_opacity(0.8);
+        lua.set_pixel_size(14);
+        lua.set_opacity(0.9);
         lua.set_visible(false);
         caixa.append(&lua);
         st.borrow_mut().clock_dnd = lua;
@@ -855,14 +874,20 @@ fn build(app: &gtk::Application) {
     }
     centro.append(&btn_clock);
 
-    // v177 — A LUA DO DND VESTE NO ARRANQUE E A CADA 30s (a régua leve:
-    // o `swaync-client -d` é um ping barato; o belt também re-veste a
-    // cada abertura/fecho da central — o evento certo — e o ciclo de
-    // 30s cobre o toggle vindo de fora (teclado, atalho). Sem polling
-    // pesado: um exec de milissegundos por meio minuto.
+    // v177 → v178 — A LUA DO DND VESTE NO ARRANQUE, NO SUBSCRIBE E A CADA
+    // 30s (a régua em TRÊS camadas: (1) o arranque veste o frame 0; (2)
+    // o SUBSCRIBE do swaync — `swaync-client -s`, a assinatura oficial
+    // de add/close do 0.12.7 — acorda a lua a cada evento de notificação
+    // numa thread de fundo que renasce se o fio cair; (3) o belt de 30s
+    // cobre o toggle do painel, que o swaync NÃO narra em evento nenhum
+    // (o --help do rig é honesto: «add and close events»). Sem polling
+    // pesado: um exec de milissegundos por meio minuto e um por evento —
+    // e a lua nunca mais VIRA o estado sozinha (v178: o -d de era era o
+    // TOGGLE, o -D é o leitor puro).
     {
         let st = st.clone();
         refresca_dnd(&st);
+        std::thread::spawn(ouve_swaync_subscribe);
         glib::timeout_add_seconds_local(30, move || {
             refresca_dnd(&st);
             glib::ControlFlow::Continue
@@ -1701,6 +1726,9 @@ fn build(app: &gtk::Application) {
         });
     }
     dir.append(&btn_power);
+    // v178 — o assento do ⏻ no Estado (o vigia do pidfile o acende
+    // quando o card nasce por OUTRA porta — W-p, menu.xml)
+    st.borrow_mut().btn_power = btn_power;
 
     // os SINAIS da casa (SIGRTMIN+8 jogo · SIGUSR2 CSS; o +9 dos 2º
     // planos morreu com o módulo E147 — o handler do intervalo RT
@@ -1736,6 +1764,10 @@ fn build(app: &gtk::Application) {
 
     load_css();
     desenha_relogio(&st); // o frame 0 já nasce com a hora certa
+    // v178 — O VIGIA DO PIDFILE DOS POPOVERS (a garantia do .on para as
+    // OUTRAS portas: o W-p do teclado e o menu.xml abrem a folha sem
+    // clique — o assento acende pelo inotify do pidfile do card)
+    arma_vigia_popovers(&st);
     // E151 — A PÁLIDA DO FOCO corre sobre a ÁRVORE PRONTA (todos os
     // botões/menubuttons já nasceram): nenhum tema externo veste
     // contorno/seleção aqui nunca mais.
@@ -2069,13 +2101,21 @@ fn troca_rede(atual: NetMode) {
 /// E195-b T2 — O DIREITO DO RELÓGIO COPIA DATA/HORA (a diretriz: o
 /// texto vivo do relógio veste o wl-copy — o clipboard da casa sempre
 /// tem a hora na mão; o toast discreto confirma o gesto).
-/// v177 — A LUA DO DND (a integração do swaync): lê o `swaync-client -d`
-/// (true/false na stdout — o ping barato de milissegundos) e veste a lua
-/// discreta ao lado do relógio quando o Não Perturbe está ativo. Sem
-/// swaync-client no chão: a lua desce em silêncio (a barra segue viva).
+/// v177 → v178 — A LUA DO DND (a integração do swaync): lê o
+/// `swaync-client -D` (o GET de verdade — true/false na stdout, o ping
+/// barato de milissegundos) e veste a lua discreta ao lado do relógio
+/// quando o Não Perturbe está ativo. Sem swaync-client no chão: a lua
+/// desce em silêncio (a barra segue viva).
+/// v178 — A CURA DA LOTERIA (a perícia do pacote-auditoria-178 P3: o
+/// belt de v177 chamava o `-d` — que no swaync 0.12.7 é o --TOGGLE-dnd
+/// («Toggle and print the current dnd state» do --help do rig): a lua
+/// re-vestia o estado DEPOIS de VIRÁ-LO — a barra alternava o Não
+/// Perturbe do dono a cada 30s sozinha e o print 07 do pacote (lua
+/// ausente 1s após o -dn) era a mesma moeda. O `-D` é o leitor puro;
+/// o belt segue, o toggle morre com o réu.)
 fn refresca_dnd(st: &Rc<RefCell<State>>) {
     let dnd = Command::new("swaync-client")
-        .arg("-d")
+        .arg("-D")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -2092,6 +2132,52 @@ fn refresca_dnd(st: &Rc<RefCell<State>>) {
         } else {
             "relógio: a lua do DND desceu (as notificações voltaram a falar)"
         });
+    }
+}
+
+/// v178 — A ASSINATURA DO SWAYNC (a régua da lua em TRÊS camadas — ver o
+/// comentário do arranque): uma thread de fundo mantém o `swaync-client
+/// -s` VIVO lendo o fio de eventos de notificação (add/close — o que o
+/// 0.12.7 documenta no --help do rig; o SEM -sw é de propósito: sem o
+/// swaync no ar o cliente ESPERA em vez de morrer, e a thread acorda
+/// SOZINHA quando o supervisor ergue o residente de novo). Cada linha é
+/// UM evento: a lua re-veste pelo fio (o DND não muda, mas o estado é
+/// barato de reler — e se um evento futuro do upstream falar do DND, a
+/// lua veste NO MESMO instante sem linha nova aqui). O fio morto
+/// (swaync caiu) renasce em 2s: a assinatura é para sempre, o custo é
+/// um processo calado dormindo no read(2).
+fn ouve_swaync_subscribe() {
+    use std::io::BufRead;
+    loop {
+        let mut crianca = match Command::new("swaync-client")
+            .arg("-s")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+        {
+            Ok(c) => c,
+            Err(_) => {
+                std::thread::sleep(Duration::from_millis(2000));
+                continue;
+            }
+        };
+        if let Some(out) = crianca.stdout.take() {
+            let leitor = std::io::BufReader::new(out);
+            // cada linha é um evento JSON: a lua re-veste pelo fio —
+            // o throttling é da PRÓPRIA natureza (um evento por
+            // notificação, rajadas raras de toast)
+            for linha in leitor.lines() {
+                if linha.is_ok() {
+                    entrega(Msg::DndCheca);
+                }
+            }
+        }
+        // a COVEIRA da casa: o cliente morto é colhido (zero <defunct>
+        // pendurado na barra — a lição do craft-display de era)
+        let _ = crianca.wait();
+        // o fio caiu (swaync desligou): um respiro e a assinatura renasce
+        std::thread::sleep(Duration::from_millis(2000));
     }
 }
 
@@ -2144,6 +2230,85 @@ fn acende_assento_popover(st: &Rc<RefCell<State>>, btn: gtk::Button) {
             return glib::ControlFlow::Break;
         }
         glib::ControlFlow::Continue
+    });
+}
+
+/// v178 — O VIGIA DO PIDFILE DOS POPOVERS (a garantia da auditoria-178
+/// P4.2: o assento `.on` acende para a porta que abriu o card — o CLIQUE
+/// na barra acende na hora (acende_assento_popover), mas o W-p do
+/// teclado e o menu.xml abrem a MESMA folha SEM clique: ninguém acendia
+/// nada. O craft-portal-chooser escreve o pidfile `elite/craft-popover.pid`
+/// com o TÍTULO do card no nascimento ("Projeção — DP-2…" · "Energia —…")
+/// — o gio::FileMonitor do DIRETÓRIO (a MESMA gramática inotify do vigia
+/// dos pins da dock, zero polling) vê a escrita, lê a CABEÇA do título
+/// e acende o assento do botão DONO; a vigia de 600ms do
+/// acende_assento_popover desce o assento quando o processo morre. O
+/// clique e o pidfile podem acordar JUNTOS: a função é idempotente por
+/// construção (o mesmo botão re-acende, o vigia segue ÚNICO por assento).
+fn arma_vigia_popovers(st: &Rc<RefCell<State>>) {
+    let runtime = std::env::var_os("XDG_RUNTIME_DIR")
+        .filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from(format!("/run/user/{}", current_uid())));
+    let pasta = runtime.join("elite");
+    let Some(monitor) = gtk4::gio::File::for_path(&pasta)
+        .monitor_directory(gtk4::gio::FileMonitorFlags::NONE, gtk4::gio::Cancellable::NONE)
+        .ok()
+    else {
+        log("assento: o vigia do pidfile dos popovers não nasceu (o .on segue só do clique — honesto)");
+        return;
+    };
+    // o monitor VIVE no Estado (o Drop do FileMonitor desce o vigia — a
+    // lição do pins_watch da dock)
+    st.borrow_mut().popover_watch = Some(monitor.clone());
+    let st_cb = st.clone();
+    // a geração trailing de 150ms (a rajada de create+write vira UM julgamento)
+    let geracao = Rc::new(std::cell::Cell::new(0u64));
+    let geracao_cb = geracao.clone();
+    monitor.connect_changed(move |_m, arquivo, _outro, evento| {
+        let nome = arquivo
+            .and_then(|f| f.basename())
+            .and_then(|n| n.to_str().map(str::to_string))
+            .unwrap_or_default();
+        if nome != "craft-popover.pid" {
+            return; // o outro papel da casa não é daqui
+        }
+        if !matches!(
+            evento,
+            gtk4::gio::FileMonitorEvent::Created
+                | gtk4::gio::FileMonitorEvent::ChangesDoneHint
+                | gtk4::gio::FileMonitorEvent::Changed
+        ) {
+            return; // a morte do papel é da vigia do assento (o /proc decide)
+        }
+        let minha = geracao_cb.get() + 1;
+        geracao_cb.set(minha);
+        // o caminho nasce FORA do timeout (o closure aninhado move o
+        // LOCAL de cada evento — o runtime do closure externo segue
+        // emprestado a cada giro)
+        let pid_caminho = runtime.join("elite/craft-popover.pid");
+        let st = st_cb.clone();
+        let geracao = geracao_cb.clone();
+        glib::timeout_add_local_once(Duration::from_millis(150), move || {
+            if geracao.get() != minha {
+                return; // a janela velha: o último evento veste
+            }
+            // a CABEÇA do título nomeia o dono do assento (a identidade
+            // v174: o título dinâmico muda a cada gesto — só o TIPO vale)
+            let titulo = std::fs::read_to_string(&pid_caminho).unwrap_or_default();
+            let cabeca = titulo.split(" — ").next().unwrap_or("").trim();
+            let alvo = match cabeca {
+                "Projeção" => Some(st.borrow().btn_proje.clone()),
+                "Energia" => Some(st.borrow().btn_power.clone()),
+                _ => None,
+            };
+            if let Some(btn) = alvo {
+                acende_assento_popover(&st, btn);
+                log(&format!(
+                    "assento: o card de {cabeca} nasceu por outra porta (W-p/menu) — o assento acendeu pelo vigia do pidfile"
+                ));
+            }
+        });
     });
 }
 
@@ -2670,6 +2835,12 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
         Msg::Outputs(vivos) => {
             let s = st.borrow();
             s.btn_proje.set_visible(vivos >= 2);
+        }
+        // v178 — O EVENTO DO SUBSCRIBE DO SWAYNC (a assinatura de
+        // add/close falou): a lua re-veste na hora — o leitor é o -D
+        // puro, o custo é um ping de milissegundos por evento
+        Msg::DndCheca => {
+            refresca_dnd(st);
         }
     }
 }

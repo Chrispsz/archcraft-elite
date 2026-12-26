@@ -1125,6 +1125,42 @@ pub(crate) fn gaveta_desce() {
     }
 }
 
+/// v178 — O FECHO UNIVERSAL DOS OVERLAYS DA CASA (a auditoria do
+/// pacote-178 P2: o `FechaOverlays` fechava a GAVETA e os MENUS de
+/// camada, mas os POPOVERS de processo próprio seguiam vivos — ninguém
+/// descia o craft-portal-chooser (Projeção/Energia: o card é um
+/// processo à parte, não cliente do bus) nem o PAINEL do swaync). A
+/// lista COMPLETA dos degraus que perdem o palco quando uma janela
+/// ganha foco (ou o verbo `elite-daemon overlays` fala):
+///   · a GAVETA (nwg-drawer) — SIGTERM do comm (o E150 de sempre);
+///   · os CARDS da top bar (craft-portal-chooser) — SIGTERM do comm
+///     TRUNCADO ("craft-portal-ch": o kernel corta o comm em 15 — o
+///     cinto is-active do card segue vivo como segunda porta);
+///   · o PAINEL do swaync — `swaync-client -cp` best-effort (fechar o
+///     que já está fechado é no-op do próprio swaync; o clique direito
+///     do relógio segue sendo o dono do toggle, sem foco de janela no
+///     caminho ele NUNCA fecha sozinho);
+///   · o broadcast `FechaOverlays` — os menus de camada da barra e da
+///     dock descem no fio (a dock consome desde a cura da ponte v178).
+/// A LIMITAÇÃO HONESTA (documentada no craft-apps): enquanto a GAVETA
+/// segura o teclado EXCLUSIVO da camada, o labwc 0.20 não processa
+/// bind NENHUM — o A-Tab não chega ao compositor e NENHUM gatilho
+/// desta lista acorda (ESC e o lançamento de app são as portas do
+/// drawer; os overlays de ON_DEMAND — cards, calendário, painel —
+/// devolvem o teclado no primeiro A-Tab e vestem este fechador).
+pub(crate) fn fecha_overlays_da_casa() {
+    gaveta_desce();
+    let cards = sinal_para_comms(&["craft-portal-ch"], libc::SIGTERM);
+    if cards > 0 {
+        eprintln!(
+            "elite-daemon: {cards} card(s) da top bar desceram com o palco (o craft-portal-chooser do Projeção/Energia — v178)"
+        );
+    }
+    // o painel do swaync: o -cp é idempotente (painel fechado = no-op);
+    // o fork curto por evento de foco é a gramática dos gestos da casa
+    dispara("/usr/bin/swaync-client", &["-cp"]);
+}
+
 /// E150 — O SOCKET DO COMPOSITOR EXISTE? ($XDG_RUNTIME_DIR/$WAYLAND_DISPLAY
 /// — o caminho absoluto também conta; sem WAYLAND_DISPLAY é a sessão de
 /// teste, sempre pronta). Função PURA de ambiente — a porta dos testes.
