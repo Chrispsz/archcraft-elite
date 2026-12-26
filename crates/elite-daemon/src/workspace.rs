@@ -520,7 +520,7 @@ fn varre_presenca_na_troca(mesa: &mut Mesa, nova: u32) {
         .por_janela
         .iter()
         .filter(|&(janela, tag)| {
-            presenca_apos_troca_de(Some(tag), nova) == Some(false)
+            presenca_apos_troca_de(Some(*tag), nova) == Some(false)
                 && mesa.entradas.get(janela).map(|e| !e.is_empty()).unwrap_or(false)
         })
         .map(|(&janela, _)| janela)
