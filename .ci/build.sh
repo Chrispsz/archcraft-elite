@@ -4892,7 +4892,33 @@ pkgver=1.0
 #      keyring-saudavel com re-armação pela transação no hook). ZERO
 #      hardcode de hardware (nenhum PBO/offset/quirk de rig — tudo
 #      dono-ciente e universal: AMD, NVIDIA, Intel, notebook e desktop).
-pkgrel=179.0
+#      v180.0 (1.0-180.0): O FECHAMENTO DA VERSÃO — o mega-audit da casa
+#      nasce no repo (scripts/elite-mega-audit.sh v180-mega-1.2) com as
+#      CINCO CURAS das rodadas 205754/210017: (1) a ceifa do lixo stale
+#      do testes-ao-vivo ANTES de cada pos (o gaveta-metricas de era
+#      carregava a rodada anterior); (2) o GATE DO PROCESSO — toda foto
+#      da gaveta espera o pgrep do nwg-drawer (a foto do terminal foot
+#      com diff de 4% nunca mais vira OK cego); (3) a JANELA-SONDA na
+#      mesa 1 (presença ≥1 provada, hashes distintos ou PULADO honesto —
+#      o dock_diff=0.00% do vazio nunca mais prova isolamento); (4) o
+#      keyring-fix-gate julgado pelo systemctl cat (o systemctl show
+#      engole o ConditionPathExists com múltiplas diretivas — a FALHA
+#      falsa da 210017); (5) o Secret Service diferenciado: dono REAL
+#      (PID) ≠ (activatable), com o probe Ping no --assistido provando
+#      a ativação sob demanda do gnome-keyring via socket userd. A
+#      auditoria das evidências (código são, nada a regredir): o
+#      isolamento de mesa v179 CONFIRMADO no código (a TAG é a
+#      autoridade na troca + na_mesa_viva da dock com protocolo > tag);
+#      o E0599/E0308 do Canal mortos no 2059db1 (as runs verdes
+#      52020406742/77 provam); os warnings dbus-broker/lxqt-policykit
+#      do journal são quirks upstream inofensivas (swaync/Thunar/
+#      Tumbler com .service de nome divergente; o portal RegisterAppID
+#      sem app-id — o polkit segue no ar); o Secret Service segue
+#      socket-activated por desenho (o base64 fallback do safeStorage é
+#      o cofre de login TRANCADO sob autologin — decisão do dono, não
+#      bug do OS). ZERO hardcode de hardware (a lei segue: universal,
+#      AMD/NVIDIA/Intel, notebook e desktop).
+pkgrel=180.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
