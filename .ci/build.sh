@@ -4918,7 +4918,31 @@ pkgver=1.0
 #      o cofre de login TRANCADO sob autologin — decisão do dono, não
 #      bug do OS). ZERO hardcode de hardware (a lei segue: universal,
 #      AMD/NVIDIA/Intel, notebook e desktop).
-pkgrel=180.0
+#      v181.0 (1.0-181.0): O FECHAMENTO POR EXCELÊNCIA — a fila da 181
+#      selada por plumbing (P1 secureboot: a convivência com o eac-setup
+#      — DUAS casas de chaves sondadas, kernel EAC NUNCA assinado pelo
+#      dono, o guiado aponta eac-setup em rig EAC; P2 dock/bar:
+#      SuccessExitStatus=1 no teardown — o rc=1 é do GDK no socket morto
+#      do labwc e morte por sinal já é success de fábrica; P3 sweep gate
+#      E129: v181_colheita_ciclo no post-upgrade convoca o MESMO
+#      elite-sweep — a unit de firstboot nunca mais segura a colheita;
+#      P5 coredump: Storage=external PINADO no drop-in + coredumpctl
+#      vacuum 7d na fase 1 do elite-clean com o find de retaguarda;
+#      FASE C a faxina E33: a voz casa com o motor vivo (craft-pick/
+#      zenity — nunca o craft-menu morto E143), o SCRIPTS.md troca as 3
+#      seções fósseis por um túmulo com endereço novo e o packages.add
+#      separa CAMADA de fábrica (BORE) do KERNEL EAC on-demand; FASE D
+#      a auditoria UI/UX VERDE por lei acumulada (E30/E90/E107/E147,
+#      F20, MenuCamada acima da gaveta, a pílula 12px da família — zero
+#      violação, nada selado); FASE E o P4 RESOLVIDO COM PROVA: o
+#      time-format NÃO EXISTE no swaync (upstream #760) e o relativo é
+#      inglês hardcoded (a lei v178 — o absoluto neutro segue; o selo
+#      foi REFEITO quando a fase 20 local flagrou o flip) + o NOME DE
+#      GENTE na nota da troca de áudio (nome_amigavel, a régua do
+#      nome_curto do elite-select) + a era no papel (o release doc
+#      1.0-181.0 e o MODO-MANUTENCAO). ZERO hardcode de hardware (a
+#      lei segue: universal, AMD, NVIDIA, Intel, notebook e desktop).
+pkgrel=181.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

@@ -185,7 +185,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v180.0: pkgrel 180.0 acompanha o fechamento da auditoria-178 + higiene (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=180.0'
+file_has "build v181.0: pkgrel 181.0 acompanha o fechamento da 181 (a fila P1/P2/P3/P5 + C/D/E — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=181.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1113,7 +1113,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=180.0 para o fechamento da auditoria-178 + a higiene do ciclo (o 178.0 quebrou no E0599 e NUNCA publicou)" "$BS" 'pkgrel=180.0'
+file_has "build.sh: pkgrel=181.0 para o fechamento da 181 (a fila inteira da era — P1/P2/P3/P5/C/E, o E41 no mesmo commit)" "$BS" 'pkgrel=181.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -3685,7 +3685,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=180.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=181.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3784,7 +3784,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=180.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=181.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4656,7 +4656,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v179.0: o pkgrel 180.0 da dose (178.0→179.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=180.0'
+file_has "build v179.0: o pkgrel 181.0 da dose (178.0→179.0 NO MESMO commit, lei E41)" ".ci/build.sh" 'pkgrel=181.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -5326,7 +5326,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v179.0: o carimbo do elite-system é 180.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=180.0'
+file_line_exact "build v179.0: o carimbo do elite-system é 181.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=181.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5528,7 +5528,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=180.0'
+file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=181.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5587,7 +5587,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=180.0'
+file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=181.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
