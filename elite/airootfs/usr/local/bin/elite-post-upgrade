@@ -2090,6 +2090,60 @@ v179_higiene_ciclo() { # $1 = raiz dos homes (o rig de mentira da CI veste)
     unset _v179_raiz _v179_h
 }
 
+# ── v181 — A COLHEITA DA v179 SAI DE TRÁS DA PORTA MORTA (P3) ─────────
+#      (a auditoria-178 fotografou o resíduo vivo no rig do dono: o
+#      /etc/mkinitcpio.d/linux-cachyos-bore.preset.pacsave — o fóssil da
+#      troca bore→eac — SOBREVIVEU à v179. A regra da colheita mora
+#      DENTRO do elite-sweep, mas a UNIT dele veste
+#      ConditionPathExists=!/var/lib/elite/firstboot-done: em rig maduro
+#      (firstboot-done cravado no primeiro boot) a unit é skip em TODO
+#      boot e o varredor NUNCA corre — o gate INTERNO do script vem
+#      DEPOIS da colheita (a colheita em si é de toda passada), quem
+#      mata é a porta da UNIT. A cura é a lei E129 de sempre: a DOSE
+#      veste a colheita — o post_upgrade convoca o varredor em toda
+#      dose do elite-system, com os gates do script intactos (a recusa
+#      do live e o gate firstboot DEPOIS da colheita: a remoção de
+#      atalhos do instalador segue firstboot-only; a unit segue 1× e
+#      NENHUM trabalho novo nasce por boot).
+#      A ESCOLHA DA PORTA — direto na dose, SEM worker da fronteira
+#      db.lck: o precedente do worker (v165/v171, modo pacotes) existe
+#      porque aquele modo RODA pacman de ESCRITA (o -S morreria no
+#      'unable to lock database' dentro da transação viva); a colheita
+#      não escreve NADA no pacman — o -Qo/-Q são leituras sem lock — e
+#      toda direção de falha da leitura em transação viva é FAIL-SAFE:
+#      um db visto pela metade só enxerga MAIS donos (o fóssil fica
+#      para a próxima dose) — JAMAIS apaga arquivo de pacote vivo; o
+#      staging só colhe o .zst ESTRITAMENTE mais velho que o instalado
+#      (o da versão que vestiu nunca sai — o db do file:// segue
+#      íntegro). Unidade transitória zero: a colheita é idempotente e
+#      a próxima dose é o retry de sempre.)
+v181_colheita_ciclo() {
+    # F28-J — o juiz da CI planta o varredor do ref onde quiser; a
+    # produção usa o bin do pacote (a fonte única da colheita)
+    _v181_varredor="${ELITE_JUIZ_SWEEP:-/usr/local/bin/elite-sweep}"
+    if [ ! -x "$_v181_varredor" ]; then
+        tlog "v181: o varredor ausente em $_v181_varredor — a colheita fica para a próxima dose (a porta manual segue aberta)"
+        return 0
+    fi
+    _v181_rc=0
+    _v181_vozes="$("$_v181_varredor" 2>&1)" || _v181_rc=$?
+    _v181_n=0
+    if [ -n "$_v181_vozes" ]; then
+        printf '%s\n' "$_v181_vozes" \
+        | while IFS= read -r _v181_linha; do
+            [ -n "$_v181_linha" ] || continue
+            tlog "v181 (sweep): $_v181_linha"
+        done
+        _v181_n="$(printf '%s\n' "$_v181_vozes" | wc -l)"
+    fi
+    if [ "$_v181_rc" -ne 0 ]; then
+        tlog "v181: o varredor devolveu rc=$_v181_rc — o que colheu colheu, o resto fica nomeado para a próxima dose"
+    else
+        tlog "v181: colheita do ciclo concluída ($_v181_n linha(s) de papel, rc=0 — a 2ª passada sem fósseis é o no-op de sempre)"
+    fi
+    unset _v181_varredor _v181_rc _v181_vozes _v181_n _v181_linha
+}
+
 
 # ── v174 — O SKEL DO idle.conf VESTE O MESTRE ─────────────────────────────
 #      (a perícia do dump-174: o /etc/skel/.config/elite/idle.conf dos rigs
@@ -4251,6 +4305,19 @@ fi
 if [ "${1:-}" = "juiz-v179" ]; then
     v179_higiene_ciclo "${ELITE_JUIZ_HOME:-/home}"
     tlog "post-upgrade juiz-v179: concluído (a higiene do ciclo correu no rig de mentira — a suíte pericia o papel)"
+    exit 0
+fi
+
+# v181 — O MODO `juiz-v181` (a porta da CI: a suíte planta um RIG DE
+#      MENTIRA com o fóssil .pacsave órfão + o .pacnew de pacote vivo +
+#      o staging do [elite-local] velho e novo e convoca ESTE bin — só
+#      a colheita v181 corre (o varredor vem pelo ELITE_JUIZ_SWEEP e o
+#      pacman/vercmp pelos stubs do rig); o juiz pericia o papel DEPOIS:
+#      o órfão sai, o .pacnew vivo fica, o staging velho sai, o db do
+#      file:// fica íntegro e a segunda passada é no-op com linha)
+if [ "${1:-}" = "juiz-v181" ]; then
+    v181_colheita_ciclo
+    tlog "post-upgrade juiz-v181: concluído (a colheita da v179 saiu de trás da porta morta no rig de mentira — a suíte pericia o papel)"
     exit 0
 fi
 
@@ -8640,6 +8707,15 @@ v178_migra_drift /home
 # provou acumulando sem dono; dono-ciente: só a assinatura .bak-elite-*
 # e só o cercado ~/.cache/elite)
 v179_higiene_ciclo /home
+
+# v181 — A COLHEITA DA v179 SAI DE TRÁS DA PORTA MORTA nos rigs vivos (a
+# unit do varredor nunca acende no rig maduro — a Condition
+# !firstboot-done a mata em todo boot desde o primeiro; a dose convoca o
+# varredor AQUI, gates intactos: o .pacsave órfão do pacote morto, o
+# staging velho do [elite-local] e o cache do drawer, com o .pacnew de
+# pacote vivo e o db do file:// intocados — a fonte única da regra
+# continua no elite-sweep)
+v181_colheita_ciclo
 # v174 — O SKEL DO idle.conf VESTE O MESTRE (o fóssil OFF_MIN/DPMS da
 # ISO de era morre no /etc/skel dos rigs vivos — cmp-gated)
 v174_skel_idle

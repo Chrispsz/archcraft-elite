@@ -5845,6 +5845,18 @@ file_has "upgrade v179: a porta do juiz da CI (o rig de mentira com 5 backups e 
 file_has "upgrade v179: o teto são os 3 backups .bak-elite-* MAIS RECENTES por alvo (o fóssil colhido um a um com voz no tlog)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'sort -rn | tail -n +4'
 file_has "upgrade v179: a rotação é a CAUDA de 256KB in-place (tail -c sem python — a lei E35.1; o inode/dono/modo seguem os do original)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'tail -c 262144'
 file_hasnt "upgrade v179: a rotação NÃO remove o arquivo do dono (a escrita é in-place pelo cat — o inode sobrevive)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'mv -f -- "$_v179_tmp" "$_v179_log"'
+
+# (f) A COLHEITA DA v179 SAI DE TRÁS DA PORTA MORTA (v181/P3): a regra
+#     morava no elite-sweep, mas a UNIT do varredor (Condition
+#     !firstboot-done) nunca acende em rig maduro — o .pacsave do bore
+#     sobreviveu à v179 no rig do dono; a DOSE E129 passa a convocar o
+#     varredor (a lei §4: a correção veste no pacman -Syu, nada depende
+#     do firstboot — e a unit segue 1×, zero trabalho novo por boot)
+file_has "upgrade v181: A COLHEITA DA v179 SAI DE TRÁS DA PORTA MORTA (a unit do varredor nunca acende no rig maduro — a dose E129 convoca o varredor em toda transação)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v181_colheita_ciclo'
+file_has "upgrade v181: o varredor convocado é o MESMO bin da unit (a fonte única da colheita v179 — os contratos do sweep seguem verdes) e o juiz da CI planta o dele" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'ELITE_JUIZ_SWEEP'
+file_has "upgrade v181: a voz do varredor veste no PAPEL da dose (cada colheita nomeada no tlog — a evidência segue a transação, não o journal da unit)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v181 (sweep): '
+file_has "upgrade v181: a colheita na dose é idempotente (a 2ª passada sem fósseis é o no-op com linha no papel)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'linha(s) de papel'
+file_has "upgrade v181: a porta do juiz da CI (o rig de mentira: órfão sai, .pacnew vivo fica, staging velho sai, db íntegro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v181'
 # (e) A HIGIENE DO CICLO — o GATE DE APOSENTADORIA do elite-keyring-fix:
 #     o selo de saúde nasce do craft-fix-keys na PROVA (contagem real +
 #     CachyOS no anel), o serviço nem nasce com ele em pé e a RE-ARMAÇÃO
