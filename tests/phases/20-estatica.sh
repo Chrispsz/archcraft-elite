@@ -5857,6 +5857,21 @@ file_has "upgrade v181: o varredor convocado é o MESMO bin da unit (a fonte ún
 file_has "upgrade v181: a voz do varredor veste no PAPEL da dose (cada colheita nomeada no tlog — a evidência segue a transação, não o journal da unit)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'v181 (sweep): '
 file_has "upgrade v181: a colheita na dose é idempotente (a 2ª passada sem fósseis é o no-op com linha no papel)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'linha(s) de papel'
 file_has "upgrade v181: a porta do juiz da CI (o rig de mentira: órfão sai, .pacnew vivo fica, staging velho sai, db íntegro)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'juiz-v181'
+# (g) A HIGIENE DOS COREDUMPS VESTE O VACUUM OFICIAL (v181/P5): o rig do
+#     dono acumulava ~220MB/7d de crashes terceiros (Discord/Hydra/Steam/
+#     Firefox — nenhum da casa) sem juiz de tempo oficial: o passo de era
+#     apagava o ARQUIVO com find e deixava o FANTASMA no journal (o
+#     coredumpctl list jurava dump que o dump não achava), o Storage= da
+#     casa nunca foi PINADO (o v170.3 vestiu só os tetos) e a fileira
+#     'Core dumps' da tabela do resumo era fóssil sem alimento
+file_has "clean v181/P5: o coredumpctl vacuum 7d OFICIAL na fase 1 (o arquivo E o registro do journal saem juntos — o fantasma da lista morre)" "$AIROOTFS/usr/local/bin/elite-clean" 'coredumpctl vacuum 7d'
+file_has "clean v181/P5: o vacuum mora no passo 'coredumps velhos' da FASE 1 (a porta automática 100% segura — a fase 2 segue interativa de sempre)" "$AIROOTFS/usr/local/bin/elite-clean" 'step "fase 1 · coredumps velhos (>7 dias)"'
+file_has "clean v181/P5: o veredito do vacuum é o rc do PRÓPRIO comando no papel (o srun de raiz devolve 0 até para comando morto — o narrador v176 não mente)" "$AIROOTFS/usr/local/bin/elite-clean" '|| _cdv_rc=$?'
+file_has "clean v181/P5: o vacuum é medido antes/depois e alimenta a fileira 'Core dumps' da tabela do resumo (a fileira fóssil ganha alimento — a régua do passo do journal)" "$AIROOTFS/usr/local/bin/elite-clean" 'add_mib "$_cdd" "Core dumps"'
+file_has "clean v181/P5: o find de era segue de RETAGUARDA (o órfão sem registro no journal é invisível para o vacuum — e o plano B dos rigs sem o subcomando)" "$AIROOTFS/usr/local/bin/elite-clean" 'find /var/lib/systemd/coredump -type f -mtime +7 -delete'
+file_has "coredump v181/P5: o Storage=external PINADO no drop-in da casa (o core vira arquivo com registro no journal — a perícia do coredumpctl dump vive)" "$AIROOTFS/etc/systemd/coredump.conf.d/00-elite-coredump.conf" 'Storage=external'
+file_hasnt "coredump v181/P5: NUNCA Storage=none no drop-in da casa (a forense morre no ato — a lei do dono)" "$AIROOTFS/etc/systemd/coredump.conf.d/00-elite-coredump.conf" 'Storage=none'
+file_hasnt "coredump v181/P5: NUNCA Storage=journal no drop-in da casa (o core inteiro no journal paga a conta junto com os logs de todos)" "$AIROOTFS/etc/systemd/coredump.conf.d/00-elite-coredump.conf" 'Storage=journal'
 # (e) A HIGIENE DO CICLO — o GATE DE APOSENTADORIA do elite-keyring-fix:
 #     o selo de saúde nasce do craft-fix-keys na PROVA (contagem real +
 #     CachyOS no anel), o serviço nem nasce com ele em pé e a RE-ARMAÇÃO

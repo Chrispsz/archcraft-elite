@@ -452,6 +452,47 @@ else
 fi
 
 step "fase 1 · coredumps velhos (>7 dias)"
+# v181/P5 — O VACUUM OFICIAL DA CASA (coredumpctl vacuum 7d): o find de
+# era apagava o ARQUIVO e deixava o FANTASMA — o registro no journal
+# seguia vivo e o coredumpctl list jurava um dump que o dump já não
+# achava (a perícia mentia para o dono); o vacuum oficial tira o arquivo
+# E o registro JUNTOS (a lista e o chão ficam coerentes), com a MESMA
+# régua de 7 dias do passo do journal; o Storage=external PINADO no
+# drop-in da casa (v181/P5) garante o core em /var/lib/systemd/coredump
+# com registro no journal — nunca none (a forense morre no ato), nunca
+# journal (o core inteiro paga a conta junto com os logs de todos).
+_cd="$(dir_mib /var/lib/systemd/coredump)"
+_cdv_rc=0
+if ! command -v coredumpctl >/dev/null 2>&1; then
+    _cdv_rc=127
+elif [ "$(id -u)" = 0 ]; then
+    # raiz: chamada DIRETA — o corpo de raiz do srun devolve 0 até para
+    # comando morto (a condição suspende o set -e e o return 0 come o
+    # veredito); o narrador v176 manda o papel falar o gesto VESTIDO
+    coredumpctl vacuum 7d >/dev/null 2>&1 || _cdv_rc=$?
+elif command -v sudo >/dev/null 2>&1 && [ -t 0 ]; then
+    # não-raiz com sudo e TTY: a porta srun de sempre (o sudo devolve
+    # o rc REAL do comando — o veredito chega inteiro ao papel)
+    srun coredumpctl vacuum 7d >/dev/null 2>&1 || _cdv_rc=$?
+else
+    # sem root e sem sudo/TTY: o pulo honesto de sempre (rc 127)
+    _cdv_rc=127
+fi
+if [ "$_cdv_rc" -eq 0 ]; then
+    _cda="$(dir_mib /var/lib/systemd/coredump)"
+    _cdd=$((_cd - _cda)); [ "$_cdd" -lt 0 ] && _cdd=0
+    echo "  coredumps: ${_cd} MiB → ${_cda} MiB (coredumpctl vacuum 7d — arquivo e registro juntos)"
+    clog "coredump: ${_cd}→${_cda} MiB (vacuum 7d, liberado ${_cdd} MiB — o arquivo e o registro do journal saem juntos)"
+    add_mib "$_cdd" "Core dumps"
+else
+    echo "  (coredumpctl vacuum pulado, rc=$_cdv_rc — sem coredumpctl, sem sudo ou sem journal; a retaguarda find de era segue)"
+    clog "coredump: vacuum 7d PULADO (rc=$_cdv_rc — sem coredumpctl, sem sudo ou sem journal — nada quebrou)"
+fi
+unset _cdv_rc
+# A RETAGUARDA DE ERA (o find -mtime +7 de sempre): o ÓRFÃO sem registro
+# no journal (o dump cujo registro o vacuum do journal já colheu) é
+# invisível para o coredumpctl — o find colhe o arquivo do chão; e nos
+# rigs de systemd < 256 (sem o subcomando vacuum) ele é o plano B.
 _cd="$(dir_mib /var/lib/systemd/coredump)"
 if [ "$_cd" -gt 0 ] && [ "$_cd" != "0" ]; then
   _cdlist="$(find /var/lib/systemd/coredump -type f -mtime +7 -print 2>/dev/null | head -50 || true)"
@@ -467,6 +508,7 @@ else
   echo "  sem /var/lib/systemd/coredump (ou vazio)"
   clog "coredump: ausente"
 fi
+unset _cd _cda _cdd _cdlist _cdc
 
 step "fase 1 · órfãos de /var/tmp (>7 dias)"
 # E133 — o mesmo critério do tmpfiles do systemd para /var/tmp (30d),
