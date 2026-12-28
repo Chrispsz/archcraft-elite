@@ -202,7 +202,8 @@ if [ "$STATUS" -eq 1 ] && [ "$ENSURE" -eq 0 ]; then
     if entrada_eac_viva; then
         echo "  ✓ entrada EAC   viva no ESP (boot pela entrada = Fortnite/EAC pronto)"
     else
-        echo "  · entrada EAC   ainda não materializada (o --ensure roda o eac-setup)"
+        echo "  · entrada EAC   ainda não materializada (a dose re-tenta o eac-setup;"
+        echo "                  o ENROLL de chaves é gesto do dono: sudo eac-setup)"
     fi
     if [ "$tpm_vivo" -eq 1 ]; then
         echo "  ✓ TPM 2.0       presente (o measured boot que o EAC Linux v2 exige)"
@@ -329,6 +330,8 @@ elif command -v eac-setup >/dev/null 2>&1; then
         _rc=$?
         warn "o eac-setup saiu com rc=$_rc — o papel dele acima nomeia o réu"
         warn "(TPM/IOMMU/Setup Mode são firmware: o --status traduz o que falta)"
+        warn "v181: se a pendência for o ENROLL, o gesto é do dono — o ensure corre"
+        warn "com stdin fechado (a confirmação do eac-setup nunca passa daqui): sudo eac-setup"
         tlog "eac-setup rc=$_rc (pendência de firmware nomeada — best-effort)"
         exit 0
     fi

@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
-# elite-secureboot — O GUIADO DO SECURE BOOT DA CASA (F16 · 1.0-135)
+# elite-secureboot — O GUIADO DO SECURE BOOT DA CASA (F16 · 1.0-135 · v181)
 # ═══════════════════════════════════════════════════════════════════════════
+# v181 (P1): o sbctl mudou de casa (man sbctl: migração /usr/share/secureboot
+# → /var/lib/sbctl) — a sonda das chaves aceita as DUAS casas; o kernel EAC
+# NUNCA é assinado pela chave do dono (a régua "uma assinatura, da CachyOS"
+# do eac-setup oficial — wiki EAC); rigs COM o traje EAC são do eac-setup
+# (enroll --microsoft --custom: chaves suas + Microsoft + CA CachyOS-EAC em
+# UM gesto interativo do dono — o guiado da casa aponta e não toca).
 # O QUE É: o utilitário idempotente que veste o Secure Boot OWN no sistema
 # INSTALADO (chaves do dono + certificados Microsoft preservados) sem
 # colocar rig nenhum em risco — nada aqui roda sozinho: o elite-post-
@@ -51,7 +57,15 @@
 set -u
 
 LOG=/var/log/elite-secureboot.log
-SBCTL_KEYS=/usr/share/secureboot/keys
+# v181 — A CASA DAS CHAVES (as DUAS): o sbctl moderno nasce em
+# /var/lib/sbctl/keys (a migração oficial do man sbctl; é lá que o
+# create-keys do sbctl e do eac-setup oficial criam); /usr/share/secureboot/
+# keys cobre o sbctl de era. A sonda prefere a casa que EXISTE.
+SBCTL_KEYS=""
+for _kd in /var/lib/sbctl/keys /usr/share/secureboot/keys; do
+    [ -d "$_kd" ] && SBCTL_KEYS="$_kd" && break
+done
+unset _kd
 
 tlog() {
     [ "$(id -u)" -eq 0 ] || return 0
@@ -166,9 +180,15 @@ if [ "$STATUS" -eq 1 ]; then
         echo "  ✗ sbctl (binário)  ausente (o depends do elite-system entrega — atualize: sudo pacman -Syu)"
     fi
     if [ "$chaves_sb" -eq 1 ]; then
-        echo "  ✓ chaves próprias $SBCTL_KEYS (o elite-secureboot já passou por aqui)"
+        echo "  ✓ chaves próprias $SBCTL_KEYS (o guiado/eac-setup já passou por aqui)"
     else
         echo "  · chaves próprias ainda não criadas (o guiado cria: sudo elite-secureboot)"
+    fi
+    # v181 — rigs com o traje EAC têm dono nomeado no retrato (o enroll deles
+    # inclui a CA CachyOS-EAC — sem ela a entrada EAC não verifica no firmware)
+    if pacman -Qq linux-cachyos-eac >/dev/null 2>&1; then
+        echo "  · traje EAC       presente (linux-cachyos-eac) — o dono do Secure Boot"
+        echo "                    neste rig é o eac-setup oficial: sudo eac-setup"
     fi
     if [ -n "$grub_efi" ]; then
         echo "  ✓ GRUB            $grub_efi (id: $grub_id, esp: $esp_dir)"
@@ -224,6 +244,30 @@ if [ "$sb_ativo" = "ativado" ] && [ "$chaves_sb" -eq 1 ]; then
         exit 0
     fi
     warn "há peças sem assinatura — o guiado segue para vestir o que falta."
+fi
+
+# v181 — O RIG COM TRAJE EAC TEM OUTRO DONO (a wiki CachyOS Secure Boot:
+# "follow the Easy Anti-Cheat guide instead. It sets up Secure Boot from
+# the start… which must not be signed again with your own keys"). Quando o
+# kernel EAC vive no disco, o enroll CORRETO é o do eac-setup oficial:
+# `sbctl enroll-keys --microsoft --custom` — chaves do dono + Microsoft (a
+# lei -m da casa, preservadas) + a CA CachyOS-EAC no db. Sem a CA no db, a
+# entrada EAC (systemd-boot e kernel assinados SÓ pela CachyOS) não
+# verifica no firmware — um guiado da casa aqui vestiria um boot pela
+# metade. O guiado aponta o caminho e NÃO toca em nada (o eac-setup é
+# idempotente e re-para o traje a qualquer momento; a confirmação do
+# enroll dele é o gesto do dono — stdin interativo, nunca a dose).
+if pacman -Qq linux-cachyos-eac >/dev/null 2>&1; then
+    say "o traje EAC Linux v2 vive neste rig (linux-cachyos-eac) — o dono do Secure"
+    say "Boot aqui é o assistente oficial: sudo eac-setup  (interativo, UMA confirmação)"
+    echo "    o que ele veste: suas chaves + Microsoft (a lei -m da casa) + a CA CachyOS-EAC"
+    echo "                     no db · GRUB na MESMA receita da casa (tpm, sem shim lock)"
+    echo "                     · kernels normais (o kernel EAC fica só com a assinatura CachyOS)"
+    echo "    o guiado da casa segue dono do boot normal em rigs SEM o traje EAC."
+    command -v eac-setup >/dev/null 2>&1 \
+        || warn "eac-setup ausente — vem com o linux-cachyos-eac (sudo pacman -Syu)."
+    tlog "guiado recusado com honestidade: traje EAC presente — o caminho é sudo eac-setup"
+    exit 0
 fi
 
 say "2/6 · as chaves do dono (sbctl create-keys — pula se já existem)"
@@ -294,8 +338,12 @@ if [ -n "$grub_efi" ]; then
     fi
     sbctl sign -s "$grub_efi" || { err "falhou assinar $grub_efi"; exit 1; }
     tlog "assinado: $grub_efi"
-    # o fallback do ESP (se existir) entra na base junto
-    if [ -f "$esp_dir/EFI/BOOT/BOOTX64.EFI" ]; then
+    # o fallback do ESP (se existir) entra na base junto — v181: SÓ se for
+    # cópia do GRUB da casa; em rigs systemd-boot o eac-setup oficial põe lá
+    # o binário CachyOS-signed (o cmp contra o .signed do pacote é o MESMO
+    # juiz do install_systemd_boot dele — esse NUNCA leva assinatura do dono)
+    if [ -f "$esp_dir/EFI/BOOT/BOOTX64.EFI" ] \
+        && ! cmp -s "$esp_dir/EFI/BOOT/BOOTX64.EFI" /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed 2>/dev/null; then
         sbctl sign -s "$esp_dir/EFI/BOOT/BOOTX64.EFI" && tlog "assinado: $esp_dir/EFI/BOOT/BOOTX64.EFI" || true
     fi
 else
@@ -306,6 +354,17 @@ say "5/6 · os kernels do disco entram na base do sbctl (o hook reassina sozinho
 n_k=0
 for k in /boot/vmlinuz-*; do
     [ -f "$k" ] || continue
+    # v181 — O KERNEL EAC NUNCA (a régua do eac-setup oficial: sign_kernels
+    # exclui vmlinuz-linux-cachyos-eac — ele carrega EXATAMENTE UMA
+    # assinatura, a da CA CachyOS-EAC; o eac-setup RESTAURA reinstalando o
+    # pacote se alguém a sujar (protect_cachyos_files). Assiná-lo com a
+    # chave do dono quebra a prova "one CachyOS signature" do EAC v2 e
+    # colocaria o kernel na base do hook do sbctl (re-assinado a cada dose)
+    case "$k" in
+        */vmlinuz-linux-cachyos-eac)
+            echo "    pulado (CachyOS-signed): $k — só a assinatura CachyOS, a régua do EAC v2"
+            continue ;;
+    esac
     if sbctl sign -s "$k"; then
         n_k=$((n_k+1)); echo "    assinado: $k"
     else

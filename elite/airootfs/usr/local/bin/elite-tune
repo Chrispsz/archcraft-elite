@@ -1247,7 +1247,9 @@ if (( STATUS )); then
     break
   done
   printf '%-22s %s\n' "Secure Boot:" "$_sb_q"
-  printf '%-22s %s\n' "chaves sbctl:" "$([ -d /usr/share/secureboot/keys ] && echo 'presentes (elite-secureboot já vestiu)' || echo 'ainda não (sudo elite-secureboot)')"
+  # v181 — a casa das chaves do sbctl são DUAS (man sbctl: migração
+  # /usr/share/secureboot → /var/lib/sbctl; o eac-setup oficial cria na nova)
+  printf '%-22s %s\n' "chaves sbctl:" "$(if [ -d /var/lib/sbctl/keys ] || [ -d /usr/share/secureboot/keys ]; then echo 'presentes (o guiado/eac-setup já vestiu)'; else echo 'ainda não (sudo elite-secureboot · rig EAC: sudo eac-setup)'; fi)"
   printf '%-22s %s\n' "vm.max_map_count:" "$(cat /proc/sys/vm/max_map_count 2>/dev/null || echo '—') (alvo 1048576)"
   printf '%-22s %s\n' "userns_clone:" "$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null || echo 'n/d (kernel sem a chave — userns de fábrica)')"
   _icds=""
