@@ -22,7 +22,7 @@
 # AUR; appimagelauncher é um daemon AUR-only para o que o craft-appimage
 # resolve em 30 linhas de casa).
 #
-# Uso: elite-ferramentas            menu (craft-menu — o motor único)
+# Uso: elite-ferramentas            menu (craft-pick — o seletor da casa)
 #      elite-ferramentas --report   só o relatório do que existe
 #      elite-ferramentas --loja     abre o octopi direto
 #      elite-ferramentas --appimage o seletor do craft-appimage

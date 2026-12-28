@@ -23,9 +23,10 @@
 #   craft-appimage <arquivo.AppImage>   registra (ou re-registra)
 #   craft-appimage                      sem arquivo → o SELETOR (zenity)
 #                                      — a porta do usuário leigo
-#   craft-appimage menu                 a porta do BOTÃO DIREITO (E107):
-#                                      registrar / remover / ver — o
-#                                      item 'AppImages…' do menu chama AQUI
+#   craft-appimage menu                 o painel de gerência: registrar /
+#                                      remover / ver — o item 'AppImages…'
+#                                      do menu do desktop saiu na E109
+#                                      (ordem do dono); a porta CLI segue
 #   craft-appimage --list               o que está registrado
 #   craft-appimage --remove <nome>      tira o registro (o .AppImage
 #                                      ORIGINAL nunca é apagado)
@@ -106,9 +107,11 @@ fi
 # CLI invisível: a integração existia mas ninguém a alcançava sem
 # terminal — o dono pediu 'adicionar um AppImage e ele já cria o ícone
 # e o atalho como um programa nativo… sem tratar como executável
-# portável'. O menu do desktop chama 'craft-appimage menu' — o motor
-# craft-menu com as mesmas portas do CLI: registrar (seletor), remover
-# registro (a lista REAL dos registrados) e ver (terminal com pausa).
+# portável'. A E109 aposentou o item do menu do desktop ('menus de
+# comando não são pacote realmente instalado' — a ordem do dono) e o
+# motor de era morreu com ele: o verbete 'menu' segue como PORTA CLI —
+# o craft-pick na gerência (registrar com seletor, remover registro
+# com a lista REAL e ver com pausa no terminal).
 if [ "${1:-}" = "menu" ]; then
     command -v craft-pick >/dev/null 2>&1 \
         || die "craft-pick ausente — use: craft-appimage <arquivo.AppImage>"

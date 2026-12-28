@@ -21,7 +21,7 @@
 # marcador da casa, o troca-guarda um .bak-<stamp> e AVISA (nunca
 # destrói); se é symlink nosso, troca limpo.
 #
-# uso:  elite-mangohud            menu no craft-menu (o motor da casa)
+# uso:  elite-mangohud            menu no craft-pick (o seletor da casa)
 #       elite-mangohud minimal|balanceado|diagnostico   troca direta
 #       elite-mangohud status     quem está ativo
 #       elite-mangohud run <perfil> -- COMANDO...  uma partida no perfil

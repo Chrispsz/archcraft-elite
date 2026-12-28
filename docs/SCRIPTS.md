@@ -62,7 +62,7 @@ power menu Python etc.) têm a seção "APOSENTADOS" no fim — história, não 
 | `craft-idle` | o ESCRITOR do conf da trava automática (2.0: a vigília é o ext-idle-notify do elite-daemon, o swayidle morreu; este bin escreve `~/.config/elite/idle.conf` e o daemon relê a CADA armação — mudança na hora, sem restart) · `menu` (1.0-94): o painel nativo com os presets (5/10/15/30/Nunca, o estado atual no título — o item do menu do dono; sem craft-pick, cai no cycle de sempre); `N` grava o número direto, `cycle` percorre os presets, `status` lê o papel vivo |
 | `craft-keyring-wait` | espera o pacman transacional (teto 420s) — ExecStartPre do pacman-init |
 | `craft-lock` | trava a sessão (hyprlock com o wallpaper resolvido) · E100: cada lock NOVO renova a lock skin antes de nascer (`craft-rice --lock-quiet` — a dose da casa vale no próximo lock, não no próximo relogin; lock já vivo sai cedo antes, o `--if-needed` intacto) | · v2.6 (E105): a PORTEIRA flock única no nascimento (a corrida idle×sleep-hook não gera spawn paralelo; a porta fecha com o hyprlock vivo) + o lock.log (argv + ppid = a porta e quem chamou) + o sedito do wallpaper PRESO ao bloco background (o avatar E103 deixou de virar wallpaper — a fotinha cortada e o preview feio morreram)
-| `craft-logout` | WRAPPER do craft-power — o menu Sessão é UM (W-Escape; F16.2: os aliases W-x/C-A-Delete de era saíram; ARQUITETURA nº 9: o teclado herda Suspender e Tempo de idle) |
+| `craft-logout` | o ENCERRADOR ORDEIRO da sessão: para a família em ORDEM (o elite-daemon primeiro — o orquestrador que respawna —, depois bar/dock e agentes auxiliares; SIGTERM próprio, teto 4s, reset-failed) e SÓ ENTÃO `labwc --exit` — acionado pelo cardápio ⏻ da barra e pelo menu do desktop (menu.xml); zero fóssil em /run/user/$UID/elite |
 | `craft-game` | modo de jogo da casa (E103): menu/status/on/off/watch/hook (`menu` é a porta do item do menu do dono — o painel craft-pick com o estado na cara; 1.0-94: o menu.xml voltou a chamá-lo) — o cérebro sobre o gamemode (governor+GPU via D-Bus, RAM zero no idle; watch registra o pid do jogo, holder para o manual; avisos -u low) · E109: o Status do menu ABRE O PAPEL INTEIRO no foot (o veredito completo + o resumo de como o gamemode funciona — 'clico em status, ele gera um log… não sei como funciona isso') |
 | `craft-pin` | fixar/remover/listar pins da dock (`dock-pins` + .bak); E36: duplicata sai rc 1 |
 | `craft-rollback` | snapshots snapper — criar/restaurar com polkit |
@@ -236,65 +236,29 @@ craft-pin restore                 # desfaz a última alteração
 
 ---
 
-## craft-power (v2.6.0 + nº 9/E65) — `/usr/local/bin/craft-power`
+## craft-power / craft-menu / craft-bgapps — APOSENTADOS (E143 · 2.0)
 
-**O quê:** O menu de sessão da Elite (o ÚNICO desde o nº 9 — o teclado chega aqui pelo W-Escape e o wrapper craft-logout; F16.2: os aliases W-x/C-A-Delete de era saíram), do botão ⏻ da barra, MINIMALISTA como o dono pediu — entradas: Sair da sessão · Suspender · Reiniciar · Desligar · Tempo de idle…. **'Travar tela' saiu do menu** (o dono: "é necessária essa opção?" — não: o lock é PARTE do suspender e segue vivo no W-l). **'Rollback do sistema' saiu do menu na E46** (a porta dele é a entrada de snapshot no GRUB). **O SUSPENDER DE VERDADE** (o dono: "tenta mas rapidamente liga e fica como se eu só tivesse clicado em travar tela"): trava PRIMEIRO (craft-lock — acorda no wallpaper borrado) e suspende com `systemctl suspend -i` — inibidores de sono de apps (navegador/players) IGNORADOS, que era a morte calada do suspend antigo. Fallback labnag preservado (e o labnag aberto também vira toggle). O menu nasce SOB O BOTÃO (--at=power). Toda abertura e toda falha deixam linha no `menus.log` (incluída a recusa do Sair da sessão — cinta v2.9.0/E65).
+Os três bins saíram da árvore na E143 (a prova mora no
+`docs/arquitetura/INVENTARIO-2.0.md` — "MORTOS E143 … ✅ zero chamada
+viva" — e a história completa no `docs/CHANGES.md`); o que cada um
+fazia tem endereço novo:
 
-**Como rodar:** clique ESQUERDO no botão ⏻ da barra (custom/power) — a lei dos dois botões v2.7.0: a barra é INTERFACE e clica com o ESQUERDO; o direito fica para o desktop (onde não há botão). O 2º clique no MESMO botão fecha (toggle por pid).
-
-**Reverter:** n/a — o motor é o fuzzel do sistema; as entradas moram neste script.
-
-**Depende de:** craft-menu (fuzzel), craft-lock, systemctl (ações via polkit — ver `49-elite-desktop.rules`).
-
----
-
-## craft-menu (v4.2 — O MOTOR QUE ABRE, ANCORA E TOGGLA) — `/usr/local/bin/craft-menu`
-
-**O quê:** o menu da distro — `craft-pick` (o seletor universal da casa sobre o `craft-portal-chooser --pauta`) (a era GTK nunca abriu no rig: duas reescritas, dois funerais — história na v3). As TRÊS CURAS v2.6.0 (prints do rig 26/out, o dono: "solucione tudo de uma vez por todas"):
-
-1. **LISTA PURA** — `--hide-prompt` mata a linha de digitação inteira: sem o nome ('Sessão:', 'Encerrar:'), sem o "risco |" que ficava na frente ("tirar esse risco"). Digitar ainda filtra, às escondidas; `--minimal-lines` encolhe a janela para o tamanho da lista.
-2. **ANCORA NO BOTÃO** — `--anchor top-right` + `--x-margin` calibrado POR SLOT (`--at=power|bgapps|network|drawer`): o menu nasce SOB O BOTÃO que o chamou ("não seria melhor ficar onde ela for aberta?"), não no centro da tela. A barra de 36px empurra a layer pelo exclusive zone; submenus herdam o slot do pai.
-3. **LEI DETERMINÍSTICA** — o toggle e o cross-dismiss deixaram de depender da física do foco (que o rig DESMENTIU: "clico de novo e não fecha, um não anula o outro"): o pid do fuzzel vivo fica em `$XDG_RUNTIME_DIR/elite-menus.<uid>`; 2ª chamada do MESMO título mata e sai 2 (toggle); título diferente mata e abre o novo (cross-dismiss). Probe `fuzzel --help` degrada graciosamente em fuzzel velho. E `id -u`, NUNCA a variável UID do bash (dash não a tem — sob `set -u` era morte rc=2 silenciosa que o chamador lia como toggle benigno; flagrado no smoke test).
-4. **O DISMISS É LEI DO COMPOSITOR (v4.2/v2.9.0 — a gaiola morreu)** — o clique fora do menu é entregue pelo labwc ao DESKTOP e o rc.xml executa `craft-menu-dismiss` nele: esquerdo FECHA e não abre nada (o "fechar clicando fora" do dono, sem vazar pro menu-raiz); direito FECHA e abre o menu-raiz NO LUGAR. Sem menu aberto, o dismiss é um no-op de ~1ms (o esquerdo do desktop segue MUDO na prática). ESTE SCRIPT não fala mais com a dock: sem pedido, sem ack, sem espera — o menu nasce no frame em que é chamado. E o `trap EXIT` limpa o state do toggle em TODO fechamento (sem pid zombie).
-
-```bash
-craft-menu --title='Sessão' --at=power 'Sair da sessão' 'Suspender'   # argv
-printf '%s\n' 'brave (pid 123)' | craft-menu --title='Encerrar' --at=bgapps   # stdin
-craft-menu --title='Senha Wi-Fi' --at=network --ask='Senha' </dev/null   # modo entrada
-```
-
-**Gramática de saída (contrato com os 6 chamadores — intocada):** escolha no stdout · exit 0 · fechado sem escolha (ESC / clique fora) = **exit 1** (fechar NUNCA é falha) · **exit 2** = TOGGLE real (a 2ª chamada do mesmo título fechou) · **143** = morto por SIGTERM (cross-dismiss) · outros = falha REAL (stderr vivo para o chamador logar + avisar e SOME).
-
-**Como rodar:** pelos módulos que abrem menu — Sessão (craft-power), Encerrar (craft-bgapps), idle (craft-idle), rollback (craft-rollback), sair (craft-logout), rede (craft-connect). TODOS por clique ESQUERDO (a lei dos dois botões v2.7.0: a barra é interface; o direito é do desktop).
-
-**Depende de:** fuzzel ≥ 1.10 (anchor/hide-prompt — a ISO carrega o corrente), sh. O rice do menu morto (menu.css) foi aposentado.
+- **craft-power** (o cardápio de sessão) → o menu `elite-sessao` do
+  labwc (W-Escape e o menu do desktop — `menu.xml` com
+  Travar tela/Suspender/Encerrar sessão) e o botão ⏻ da `craft-bar-rs`
+  (o popover Overlay com Sessão/Auto-suspensão/Sair). O suspender de
+  verdade é o `craft-suspend` (trava PRIMEIRO com o craft-lock,
+  atravessa inibidor nenhum) e o encerrador ordeiro é o `craft-logout`.
+- **craft-menu** (o motor de menus) → o seletor universal da casa é o
+  `craft-pick` (seção própria — o wrapper fino sobre o
+  `craft-portal-chooser --pauta`); o fechamento por clique fora é lei
+  do próprio labwc (a era do craft-menu-dismiss morreu com o motor).
+- **craft-bgapps** (os programas do dono) → a `craft-dock-rs` (os
+  toplevels do protocolo wlr-foreign-toplevel: o meio encerra, o
+  direito abre nova instância — a gramática da dock).
 
 ---
 
-
-## craft-bgapps (v4.2 — SÓ PROGRAMA DO DONO) — `/usr/local/bin/craft-bgapps`
-
-**O quê:** o botão de apps em 2º plano da menu bar (módulo `custom/bgapps`) — só ocupa a barra QUANDO há programa do usuário fora da casca da sessão (texto vazio = some). A LEI v2.3.10 (fica): o que é da SESSÃO nunca aparece, e TODO programa de verdade aparece — varredura do `/proc`/ps REAL do UID, casamento POR PREFIXO (o ps corta o comm em 15 caracteres). A LEI v2.4.0: **UM PROCESSO POR PROGRAMA** — o PRINCIPAL de cada árvore; renderers do Chromium são a sombra, NUNCA entrada; tooltip = DESCRIÇÃO curta. A LEI v2.6.0 (o dono, foto do rig: "continua pegando serviços do sistema que inclusive não encerram — (sd-pam), dconf-service, gvfs-udisks2-vo, gvfs-mtp-volume"):
-
-- **comm NORMALIZADO** — o sd-pam se apresenta como `(sd-pam)` (com parênteses!) e escapava do padrão `sd-pam*`; os parênteses saem antes do casamento. A casca ganhou `dconf*`, `gvfs*` (cobre gvfsd E os monitores gvfs-*), `Xwayland*`, `hyprlock/hypridle/hyprpaper`, `labnag*`;
-- **CANDIDATO SEM DISPLAY NUNCA É PROGRAMA** — `/proc/PID/environ` sem `WAYLAND_DISPLAY=`/`DISPLAY=` é assinatura de serviço de fundo (o Brave e o Files conversam com o compositor; sd-pam/dconf/gvfs, nunca);
-- **O CRASHPAD SAI DA LISTA (06/nov — a spec do dono: "detecta apenas os subprocessos do Chrome Crashpad — ao fechar por ali o navegador continua aberto")** — o guard do render-pipeline cobrava ` --type=` da cmdline, mas o crashpad_handler é um binário PRÓPRIO do Chromium/Brave SEM a flag — e, órfão (main fechado), virava "programa" na lista cujo fecho não fecha navegador nenhum. A segunda chave é o NOME no cmdline (`crashpad` — o caminho do handler sempre o contém); o comentário antigo jurava crashpad excluído e o código não excluía (a lição E33 do craft-dump v2.6 mordida de novo — o ponheiro agora está no fonte);
-- **ENCERRAR DE VERDADE** — SIGTERM, 2s de paciência, SIGKILL em quem aguentou (o dono clica UMA vez);
-- **ÃNCORA** — o menu nasce sob o PRÓPRIO botão (--at=bgapps) e abre no clique ESQUERDO (v2.7.0 — a lei dos dois botões; o 2º clique fecha).
-- **O NOME HONESTO DO INTERPRETADOR (v4.2/E48 — o dono: "tá pegando python 3, pactl e etc")** — script python invocado DIRETO tem comm = `python3` (o INTERPRETADOR — prova no sandbox e no rig: o craft-audio-route, shebang `env python3`, aparecia como "python 3" e o filho `pactl subscribe` como "pactl"; matar era matar o áudio, e o supervisor ressuscitava). O candidato-interpretador se apresenta pelo SCRIPT do cmdline (caminho que resolve no `/proc/pid/cwd`); sem script real (`-c`/`-m`) é encanamento. O encanamento de áudio/mídia entrou na casca: `pactl*`, `wpctl*`, `playerctl*`, `pulsemixer*`;
-- **SOMBRA COM RÉU NOMEADO (v4.2/E48)** — quem é cortado como sombra deixa linha no `menus.log` nomeando QUEM sombreou (BGAPPS_TRACE nos verbos menu/list; o `status` de 30s NUNCA escreve — teto E36). "Não sei se detecta tudo" tem resposta no papel.
-
-```bash
-craft-bgapps status   # JSON do módulo waybar (vazio = botão some)
-craft-bgapps menu     # clique ESQUERDO: craft-menu com "nome (pid N)"
-craft-bgapps list     # a lista BRUTA no stdout (a forense do "não sei se detecta tudo")
-```
-
-**Como rodar:** automático (o waybar executa `status` a cada 30s; clique ESQUERDO abre o `menu`).
-
-**Depende de:** sh, ps, /proc; craft-menu para o menu.
-
----
 
 ## elite-abre-rede — `/usr/local/bin/elite-abre-rede` (a pilha de rede nativa)
 

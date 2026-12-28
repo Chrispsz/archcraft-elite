@@ -60,7 +60,10 @@ ananicy-cpp
 ## e o Flatpak EMPACOTAM o runtime deles (o par lib32-openssl/lib32-nss
 ## não mora em NENHUMA lista da casa — não nasce aqui por invenção); o
 ## que o flatpak NUNCA traz é a camada de kernel/device/limites — essa
-## é da ISO de fábrica (kernel EAC + ntsync 0666 + sysctl + nofile).
+## é da ISO de fábrica (kernel BORE de fábrica + ntsync 0666 + sysctl +
+## nofile; o kernel EAC assinado da CachyOS veste SOZINHO no rig pelo
+## elite-eac quando um launcher de jogo entra — a era EAC de fábrica é
+## CAMADA, o kernel dedicado é de quem joga).
 gamemode
 gamescope
 mangohud

@@ -8,9 +8,9 @@
 # data". O flatpak e o remote Flathub já viajam na casa desde a E97
 # (packages.add + elite-flathub no hook de todo install/upgrade) — o que
 # faltava era a PORTA: o dono tinha que abrir terminal e decorar verbo
-# para instalar, remover e limpar dados órfãos. Este bin é a porta: o
-# motor da casa (craft-menu) com os verbos do flatpak e o desfecho na
-# tela (notify — o stdout do menu do desktop morre no ar).
+# para instalar, remover e limpar dados órfãos. Este bin é a porta: a
+# vitrine zenity da casa com os verbos do flatpak e o desfecho na
+# tela (notify — o veredito chega na cara; stdout nenhum é vigiado).
 #
 # LEIS DA CASA:
 #  · HONESTO SEM FLATPAK: ausência de flatpak é estado nomeado, não erro
