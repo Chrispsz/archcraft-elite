@@ -4,7 +4,7 @@
  * traffic lights mac, switches, botões, listas e entries Catppuccin
  * pintavam QUALQUER app GTK3 de terceiros que o usuário instalasse. A
  * arquitetura visual nova separa as cascas: a casca Elite fica na casca
- * (barra/dock/gaveta/swaync/swayosd/fuzzel/foot) — os apps nativos
+ * (barra/dock/gaveta/swaync/swayosd/foot) — os apps nativos
  * vestem o modo escuro DELES (Adwaita-dark, skel). Esta folha agora só
  * assina a SELEÇÃO (o véu translúcido F18, dose anterior deliberada
  * que fica). O trio mac do CSD morre aqui no mesmo gesto — o headerbar
@@ -68,7 +68,7 @@ entry selection, textview selection {
 }
 
 /* F24 (1.0-144) — a casca Elite fica na casca (barra/dock/gaveta/
- * swaync/swayosd/fuzzel/foot) — os apps nativos vestem o modo escuro
+ * swaync/swayosd/foot) — os apps nativos vestem o modo escuro
  * DELES: os blocos CSD/iwgtk desta folha saem, só a seleção assina. */
 
 /* entregue por craft-rice (o marcador da casa autoriza a renovação pela gramática E91/E130) */

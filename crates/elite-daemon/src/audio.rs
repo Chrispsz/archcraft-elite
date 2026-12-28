@@ -267,7 +267,7 @@ pub fn e_boneco(nome: &str) -> bool {
 }
 
 /// o veredito do motor (o que FAZER — puro, testado):
-/// · Trocar { sink, motivo, piso } — o default atual cede;
+/// · Trocar { sink, descricao, motivo, piso } — o default atual cede;
 /// · Porta { sink, porta, descricao } — o jack do sink atual segue a
 ///   disponibilidade (o fone do MESMO sink);
 /// · Reafirmar — o auto_null: só reescreve o configurado;
@@ -276,7 +276,7 @@ pub fn e_boneco(nome: &str) -> bool {
 pub enum Veredito {
     Nada,
     Reafirmar { sink: String },
-    Trocar { sink: String, motivo: &'static str, piso: bool },
+    Trocar { sink: String, descricao: String, motivo: &'static str, piso: bool },
     Porta { sink: String, porta: String, descricao: String },
 }
 
@@ -305,6 +305,7 @@ pub fn julga(sinks: &[SinkData], dflt: &str, prev: &[String], trigger: &str, hdm
         return match melhor {
             Some(m) if m.name != dflt => Veredito::Trocar {
                 sink: m.name.clone(),
+                descricao: m.description.clone(),
                 motivo: "saída sumiu",
                 piso: m.volume() <= 0.001,
             },
@@ -330,6 +331,7 @@ pub fn julga(sinks: &[SinkData], dflt: &str, prev: &[String], trigger: &str, hdm
             {
                 return Veredito::Trocar {
                     sink: s.name.clone(),
+                    descricao: s.description.clone(),
                     motivo: "conectado",
                     piso: s.volume() <= 0.001,
                 };
@@ -342,6 +344,7 @@ pub fn julga(sinks: &[SinkData], dflt: &str, prev: &[String], trigger: &str, hdm
             if m.name != dflt {
                 return Veredito::Trocar {
                     sink: m.name.clone(),
+                    descricao: m.description.clone(),
                     motivo: "saída inválida",
                     piso: m.volume() <= 0.001,
                 };
@@ -355,6 +358,7 @@ pub fn julga(sinks: &[SinkData], dflt: &str, prev: &[String], trigger: &str, hdm
             if m.name != dflt {
                 return Veredito::Trocar {
                     sink: m.name.clone(),
+                    descricao: m.description.clone(),
                     motivo: "HDMI sem som — a analógica tem prioridade",
                     piso: m.volume() <= 0.001,
                 };
@@ -390,6 +394,7 @@ pub fn julga_piso_fallback(sinks: &[SinkData], dflt: &str, dflt_antes: Option<&s
     }
     Veredito::Trocar {
         sink: dflt.to_string(),
+        descricao: atual.description.clone(),
         motivo: "o trono caiu numa saída zerada/muda — o piso da voz (F12)",
         piso: true,
     }
@@ -419,6 +424,11 @@ pub fn julga_resume(sinks: &[SinkData], dflt: &str, pre: &str, hdmi_ok: bool) ->
     if !pre.is_empty() && sinks.iter().any(|s| s.name == pre) {
         return Veredito::Trocar {
             sink: pre.to_string(),
+            descricao: sinks
+                .iter()
+                .find(|s| s.name == pre)
+                .map(|s| s.description.clone())
+                .unwrap_or_else(|| pre.to_string()),
             motivo: "resume — o HDMI/DP do monitor não rouba o som pós-sono",
             piso: false,
         };
@@ -867,6 +877,35 @@ fn nota(corpo: &str) {
     });
 }
 
+/// v181/P4 — O NOME DE GENTE (a régua do `nome_curto` do elite-select,
+/// palavra por palavra): a DESCRIÇÃO do sink vestida para a tela — o corte
+/// no primeiro " (" / "," / " —" e o sufixo de PERFIL do PipeWire sai
+/// ("Áudio interno Pro" → "Áudio interno" — o rótulo não mente o
+/// dispositivo, v177); descrição vazia devolve o nome técnico (a boca
+/// nunca inventa). Pura, testada — a nota da TROCA é a única boca.
+pub fn nome_amigavel(descricao: &str, sink: &str) -> String {
+    let mut d = descricao.trim();
+    if d.is_empty() {
+        return sink.to_string();
+    }
+    for sep in [" (", ",", " —"] {
+        if let Some(i) = d.find(sep) {
+            d = &d[..i];
+        }
+    }
+    let d = d.trim();
+    // o sufixo de PERFIL no fim: ' Pro' ou ' Pro N' (o número da saída)
+    if let Some(p) = d.rfind(" Pro") {
+        let cauda = &d[p + 4..];
+        let cauda_de_perfil = cauda.is_empty()
+            || (cauda.starts_with(' ') && cauda.len() > 1 && cauda[1..].bytes().all(|b| b.is_ascii_digit()));
+        if cauda_de_perfil {
+            return d[..p].trim().to_string();
+        }
+    }
+    d.to_string()
+}
+
 /// APLICA um veredito (o pactl no caminho certo, o rc CHECADO — a
 /// escola E33: log que anuncia sem conferir mente na falha).
 pub fn aplica(v: &Veredito) -> bool {
@@ -884,7 +923,7 @@ pub fn aplica(v: &Veredito) -> bool {
             }
             ok
         }
-        Veredito::Trocar { sink, motivo, piso } => {
+        Veredito::Trocar { sink, descricao, motivo, piso } => {
             let ok = Command::new("pactl")
                 .env("LC_ALL", "C")
                 .args(["set-default-sink", sink])
@@ -896,7 +935,10 @@ pub fn aplica(v: &Veredito) -> bool {
                 return false;
             }
             log_audio(&format!("TROCA ({motivo}) → {sink}"));
-            nota(&format!("Saída: {sink}"));
+            // v181/P4 — O NOME DE GENTE NA TELA: o log forense fica com o
+            // nome TÉCNICO de sempre; a NOTA veste a descrição curta de
+            // gente (a MESMA régua do nome_curto do elite-select)
+            nota(&format!("Saída: {}", nome_amigavel(descricao, sink)));
             if *piso {
                 // E140 — O PISO DA VOZ: quem chega ao trono com zero
                 // ganha 40% (nunca mais o 'vol: 0.00' mudo do dump)
@@ -1732,6 +1774,7 @@ mod tests {
             v,
             Veredito::Trocar {
                 sink: "alsa_output.pci-0000_14_0".into(),
+                descricao: "Starship/Matisse HD Audio Controller".into(),
                 motivo: "HDMI sem som — a analógica tem prioridade",
                 piso: true // volume 0.00 → o piso de 40% acende
             }
@@ -2073,5 +2116,24 @@ mod tests {
         let sinks_json = r#"[{"index":55,"name":"bluez_output.11_22_33_AA_BB_CC.a2dp-sink","description":"fone"}]"#;
         let sinks: Vec<SinkData> = serde_json::from_str(sinks_json).expect("o json do sinks");
         assert_eq!(seguidor_decide("bluez_output.11_22_33_AA_BB_CC.a2dp-sink", "caixa", &sinks).map(|(i, _)| i), Some(55));
+    }
+
+    #[test]
+    fn p4_o_nome_de_gente_na_tela_da_troca() {
+        // v181/P4 — a régua do nome_curto do elite-select, palavra por
+        // palavra: o corte no " ("/","/" —", o sufixo Pro/Pro N de perfil
+        // fora, o fallback técnico quando a descrição vem vazia
+        assert_eq!(nome_amigavel("Áudio interno Pro", "alsa_output.pci-x"), "Áudio interno");
+        assert_eq!(nome_amigavel("Áudio interno Pro 2", "alsa_output.pci-x"), "Áudio interno");
+        assert_eq!(
+            nome_amigavel("Starship/Matisse HD Audio Controller (AMD)", "alsa_output.pci-x"),
+            "Starship/Matisse HD Audio Controller"
+        );
+        assert_eq!(nome_amigavel("Fone de ouvido, Bluetooth", "bluez_output.x"), "Fone de ouvido");
+        assert_eq!(nome_amigavel("Navi 31 HDMI/DP — Audio", "alsa_output.hdmi"), "Navi 31 HDMI/DP");
+        // 'Processor' NÃO é perfil de PipeWire — o corte honesto não morde
+        assert_eq!(nome_amigavel("AMD Audio Processor", "alsa_output.pci-x"), "AMD Audio Processor");
+        assert_eq!(nome_amigavel("", "alsa_output.pci-x"), "alsa_output.pci-x");
+        assert_eq!(nome_amigavel("   ", "alsa_output.pci-x"), "alsa_output.pci-x");
     }
 }

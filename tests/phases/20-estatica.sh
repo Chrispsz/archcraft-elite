@@ -5786,6 +5786,17 @@ file_has "bar v178: a lua do DND lê o GET de verdade (o -d de era era o TOGGLE 
 file_hasnt "bar v178: o TOGGLE -d da lua NÃO volta (a barra jamais vira o Não Perturbe sozinha)" "crates/craft-bar-rs/src/ui.rs" '.arg("-d")'
 file_has "bar v178: a assinatura do swaync (-s add/close — a thread de fundo que renasce com a coveira)" "crates/craft-bar-rs/src/ui.rs" 'fn ouve_swaync_subscribe'
 file_has "swaync v178: o horário ABSOLUTO (o 'Now'/'31 mins ago' do swaync é inglês hardcoded — sem i18n no 0.12.7)" "$AIROOTFS/etc/skel/.config/swaync/config.json" '"relative-timestamps": false'
+# (h) O P4 DO SWAYNC RESOLVIDO COM PROVA + O NOME DE GENTE NA TELA
+#     (v181/P4·E): o "time-format" pedido NÃO EXISTE no swaync (o esquema
+#     é strict additionalProperties:false + man swaync(5) + a feature
+#     request #760 aberta upstream) E o relativo é INGLÊS HARDCODED (a lei
+#     v178: '31 mins ago' sem i18n numa casa pt-BR) — a resolução viaja
+#     NO PAPEL: o absoluto neutro segue, a chave inexistente NUNCA
+file_has "swaync v181/P4: a resolução honrada — o ABSOLUTO neutro de idioma segue (o %H:%M é a feature request #760 aberta upstream; o relativo é o inglês hardcoded da lei v178 — a fase 20 local flagrou o flip e o selo foi refeito)" "$AIROOTFS/etc/skel/.config/swaync/config.json" '"relative-timestamps": false'
+file_hasnt "swaync v181/P4: a chave time-format NUNCA (inexistente no esquema do swaync — a chave cega seria config-mentira E33; upstream #760 aberta)" "$AIROOTFS/etc/skel/.config/swaync/config.json" '"time-format"'
+file_has "audio v181/P4: o NOME DE GENTE na nota da troca (a régua palavra por palavra do nome_curto do elite-select — a tela nunca mais mostra alsa_output.pci-…)" "crates/elite-daemon/src/audio.rs" 'pub fn nome_amigavel'
+file_has "audio v181/P4: o veredito da TROCA carrega a descricao (a boca de gente nasce na decisão pura — testada)" "crates/elite-daemon/src/audio.rs" 'Trocar { sink: String, descricao: String, motivo:'
+file_has "audio v181/P4: a nota da troca veste o nome de gente (o log forense fica com o nome técnico de sempre)" "crates/elite-daemon/src/audio.rs" 'nome_amigavel(descricao, sink)'
 file_has "swaync v178: a lista PLANA (o cabeçalho recolhido do agrupamento nunca vestiu a pele da casa)" "$AIROOTFS/etc/skel/.config/swaync/config.json" '"notification-grouping": false'
 file_has "swaync v178: a BANDA CINZA de foco do primeiro card morre (a keynav segue viva — a PINTURA é que morreu)" "$AIROOTFS/etc/skel/.config/swaync/style.css" '.notification-row:focus'
 file_has "swaync v178: o Limpar veste o texto de RÓTULO (o @red de era lia-se como perigo)" "$AIROOTFS/etc/skel/.config/swaync/style.css" 'color: @subtext0;'
