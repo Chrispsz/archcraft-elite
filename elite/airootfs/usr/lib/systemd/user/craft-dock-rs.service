@@ -38,4 +38,19 @@ RestartSec=0.5
 # E138 os recolhe no renascer; o craft-logout colhe o resto em ordem)
 KillMode=process
 
+# v181 (P2) — O CINTO DO EXIT-CODE DO LOGOUT: no teardown da sessão,
+# o cliente GTK4 wayland que lê o socket do compositor depois que o
+# labwc morre é terminado PELO PRÓPRIO GDK com _exit(1) (gdk/wayland/
+# gdkeventsource.c: wl_display_read_events() < 0 → "Error reading
+# events from display" + _exit(1) — ininterceptável: nem sinal é). O
+# systemd considera morte por SIGTERM/SIGINT/SIGHUP/SIGPIPE
+# "successful termination" de fábrica (systemd.service(5)): o stop
+# ordenado do craft-logout JÁ termina em success — o rc=1 que sobra é
+# o do display-morto (journal 27/dez 02:20:26, 'Failed with result
+# "exit-code"'). Este cinto veste SÓ esse rc — o binário de produção
+# NUNCA exit(1) por vontade própria (o único exit(1) é o guard de
+# build cfg-not-gui). O StartLimitBurst segue de guarda: o cinto não
+# muda a contagem de starts (raça de crash-loop segue limitada).
+SuccessExitStatus=1
+
 # sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão

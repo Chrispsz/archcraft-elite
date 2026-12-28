@@ -43,4 +43,13 @@ RestartSec=0.5
 # E138 os recolhe no renascer; o craft-logout colhe o resto em ordem)
 KillMode=process
 
+# v181 (P2) — O MESMO CINTO DA DOCK (a irmã é a MESMA classe provada:
+# cliente GTK4 wayland, zero handler de TERM, o único exit(1) é o
+# guard de build cfg-not-gui — a raça do teardown que pegou a dock em
+# 27/dez pega a barra na próxima vez que o labwc morrer sob ela: o GDK
+# termina o cliente com _exit(1) no "Error reading events from
+# display"). O aceite da casa é "logout → --failed vazio": o cinto
+# veste as DUAS superfícies. O StartLimitBurst segue de guarda.
+SuccessExitStatus=1
+
 # sem [Install]: o lançamento é EXPLÍCITO do autostart da sessão
