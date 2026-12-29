@@ -91,7 +91,7 @@ use std::cell::{Cell, RefCell};
 use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::rc::Rc;
-use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::time::Duration;
 
 use gtk4::prelude::*;
@@ -172,6 +172,9 @@ const ARRASTO_PX: f64 = 10.0;
 /// da casa; o self-pipe é a via crua do Unix de sempre, zero dreno
 /// periódico acordando a faixa).
 static SIG: AtomicI32 = AtomicI32::new(0);
+// v178+ — UM leitor de DND por vez: rajadas de eventos do subscribe não
+// empilham threads nem processos; o worker tem teto de 2s.
+static DND_REFRESCO: AtomicBool = AtomicBool::new(false);
 extern "C" fn on_signal(sig: i32) {
     SIG.store(sig, Ordering::SeqCst);
     // o CANO acorda a leitora (write(2) é async-signal-safe — o mesmo
@@ -247,6 +250,10 @@ enum Msg {
     /// de 30s segue de segurança para o toggle do painel, que o swaync
     /// 0.12.7 não narra em evento nenhum).
     DndCheca,
+    /// v178+ — o resultado do leitor de DND saiu da thread de fundo:
+    /// Some(true/false) veste a lua no idle da UI; None = falha/teto (a
+    /// lua conserva o estado anterior).
+    Dnd(Option<bool>),
 }
 
 /// A FOTO do áudio da casa (o padrão de SAÍDA e o de ENTRADA — os dois
@@ -2117,25 +2124,74 @@ fn troca_rede(atual: NetMode) {
 /// Perturbe do dono a cada 30s sozinha e o print 07 do pacote (lua
 /// ausente 1s após o -dn) era a mesma moeda. O `-D` é o leitor puro;
 /// o belt segue, o toggle morre com o réu.)
-fn refresca_dnd(st: &Rc<RefCell<State>>) {
-    let dnd = Command::new("swaync-client")
+/// Lê o DND (`swaync-client -D`) fora da thread GTK, com teto de 2s:
+/// true/false = resposta do swaync; None = falhou ou engasgou (o filho
+/// leva kill + wait e a lua conserva o estado anterior).
+fn le_dnd() -> Option<bool> {
+    let mut filho = Command::new("swaync-client")
         .arg("-D")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim() == "true")
-        .unwrap_or(false);
-    let lua = st.borrow().clock_dnd.clone();
-    if lua.is_visible() != dnd {
-        lua.set_visible(dnd);
-        log(if dnd {
-            "relógio: a lua do DND acendeu (o Não Perturbe veste — a central segue no clique direito)"
-        } else {
-            "relógio: a lua do DND desceu (as notificações voltaram a falar)"
+        .spawn()
+        .ok()?;
+    let inicio = std::time::Instant::now();
+    loop {
+        match filho.try_wait() {
+            Ok(Some(status)) => {
+                if !status.success() {
+                    return None;
+                }
+                use std::io::Read;
+                let mut saida = String::new();
+                if let Some(mut so) = filho.stdout.take() {
+                    let _ = so.read_to_string(&mut saida);
+                }
+                return Some(saida.trim() == "true");
+            }
+            Ok(None) => {
+                if inicio.elapsed() >= Duration::from_secs(2) {
+                    let _ = filho.kill();
+                    let _ = filho.wait();
+                    log("relógio: swaync-client -D engasgado — morto pelo teto de 2s (a lua conserva o estado anterior)");
+                    return None;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            Err(_) => {
+                let _ = filho.kill();
+                let _ = filho.wait();
+                return None;
+            }
+        }
+    }
+}
+
+/// v177→v178+ — a lua do DND nunca mais bloqueia a thread GTK: o leitor
+/// roda numa thread curta, deduplicado por DND_REFRESCO (um por vez),
+/// com teto de 2s e resultado entregue pelo idle (Msg::Dnd).
+fn refresca_dnd(_st: &Rc<RefCell<State>>) {
+    if DND_REFRESCO
+        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
+        return;
+    }
+    struct SoltaDnd;
+    impl Drop for SoltaDnd {
+        fn drop(&mut self) {
+            DND_REFRESCO.store(false, Ordering::Release);
+        }
+    }
+    let nasceu = std::thread::Builder::new()
+        .name("bar-dnd".into())
+        .spawn(|| {
+            let _guarda = SoltaDnd;
+            entrega(Msg::Dnd(le_dnd()));
         });
+    if let Err(e) = nasceu {
+        log(&format!("relógio: a thread do DND não nasceu ({e}) — a lua conserva o estado"));
+        DND_REFRESCO.store(false, Ordering::Release);
     }
 }
 
@@ -2849,6 +2905,18 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
         Msg::DndCheca => {
             refresca_dnd(st);
         }
+        Msg::Dnd(Some(dnd)) => {
+            let lua = st.borrow().clock_dnd.clone();
+            if lua.is_visible() != dnd {
+                lua.set_visible(dnd);
+                log(if dnd {
+                    "relógio: a lua do DND acendeu (o Não Perturbe veste — a central segue no clique direito)"
+                } else {
+                    "relógio: a lua do DND desceu (as notificações voltaram a falar)"
+                });
+            }
+        }
+        Msg::Dnd(None) => {}
     }
 }
 

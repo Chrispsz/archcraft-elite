@@ -5640,7 +5640,7 @@ loginctl list-users --no-legend 2>/dev/null | while read -r _uid _ _; do
         _daemonespera=$((_daemonespera + 1))
     done
     if pgrep -u "$_uid" -x elite-daemon >/dev/null 2>&1; then
-        pkill -K -u "$_uid" -x elite-daemon 2>/dev/null || true
+        pkill -KILL -u "$_uid" -x elite-daemon 2>/dev/null || true
         _daemonespera=0
         while [ "$_daemonespera" -lt 50 ]; do
             pgrep -u "$_uid" -x elite-daemon >/dev/null 2>&1 || break
@@ -7128,20 +7128,26 @@ for _hdir3 in /home/*; do
         pkill -u "$_auid3" -x udiskie 2>/dev/null || true
         tlog "E195: udiskie do uid $_auid3 CEIFADO (o automount é evento do daemon — o ouvidor UDisks2 já está no ar; 59,6 MiB de Python de volta pro dono)"
     fi
-    if pgrep -u "$_auid3" -x swaync >/dev/null 2>&1; then
+    # E199 F0.3 — o lock resident-swaync.lock é a PROVA DE POSSE do
+    # supervisor vivo: PRESO = a ceifa CALA (o filho supervisionado nunca
+    # recebe SIGTERM de transação); LIVRE = órfão de era, a ceifa veste.
+    _slock3="/run/user/$_auid3/elite/resident-swaync.lock"
+    if [ -e "$_slock3" ] && ! flock -n "$_slock3" true 2>/dev/null; then
+        tlog "swaync E199: o supervisor do uid $_auid3 segue dono da vaga (lock preso — a ceifa CALA; nenhum SIGTERM espúrio no filho supervisionado)"
+    elif pgrep -u "$_auid3" -x swaync >/dev/null 2>&1; then
         # E195 T1 — a colisão DUAL: um swaync FORA da vaga supervisionada
         # (linha residual que o logout não colheu) rouba o nome
         # org.freedesktop.Notifications e a vaga da casa morre em exit 1
         # a cada relançamento — a CEIFA devolve o nome ao dono único.
         pkill -u "$_auid3" -x swaync 2>/dev/null || true
-        tlog "E195: swaync de fora da vaga do uid $_auid3 CEIFADO (o supervisor da sessão é o único dono da central — o loop de relançamento de 4s morre)"
+        tlog "E195: swaync de fora da vaga do uid $_auid3 CEIFADO (SEM lock de supervisor — órfão de verdade; o supervisor da sessão é o único dono da central)"
     fi
     if pgrep -u "$_auid3" -x blueman-applet >/dev/null 2>&1; then
         pkill -u "$_auid3" -x blueman-applet 2>/dev/null || true
         tlog "E190: blueman-applet do uid $_auid3 CEIFADO (o Bluetooth é da barra; o manager abre no clique)"
     fi
 done
-unset _hdir3 _auid3 _bak
+unset _hdir3 _auid3 _bak _slock3
 unset _asi_i _asi_ln _asi_txt
 # E195 T1 — o LADO DO SISTEMA idem (o labwc executa /etc/xdg/labwc/
 # autostart DEPOIS do do usuário: um disparo de era nesse arquivo é o

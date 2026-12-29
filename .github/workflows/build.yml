@@ -94,7 +94,9 @@ jobs:
   suite:
     name: Suíte de contratos (gate de release)
     runs-on: ubuntu-24.04
-    container: archlinux:base-devel
+    container:
+      image: archlinux:base-devel
+      options: --privileged
     timeout-minutes: 15
     steps:
       - name: Preparar container (mesa, ferramentas)

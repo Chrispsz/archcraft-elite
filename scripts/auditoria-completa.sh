@@ -383,7 +383,7 @@ if tem systemctl; then
   runc 'find "$HOME/.config/systemd/user" -type f 2>/dev/null | sort | while read -r f; do printf "%s\t" "$f"; pacman -Qo "$f" >/dev/null 2>&1 && printf "pacote\n" || printf "%s\n" "ORFA"; done'
   txt ''
   txt 'censo de processos da casca (duplicado = 2+ instancias do mesmo papel):'
-  runc 'for p in elite-daemon craft-bar-rs craft-dock-rs craft-portal-chooser swaync swayosd lxqt-policykit-agent polkit-gnome-authentication-agent-1 xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr xdg-desktop-portal-hyprland labwc swaybg foot; do n=$(pgrep -xc "$p" 2>/dev/null); n=${n:-0}; [ "$n" -gt 0 ] && printf "%s\t%s\n" "$n" "$p"; done'
+  runc 'for p in elite-daemon craft-bar-rs craft-dock-rs craft-portal-chooser swaync swayosd-server lxqt-policykit-agent polkit-gnome-authentication-agent-1 xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr xdg-desktop-portal-hyprland labwc swaybg foot; do n=$(pgrep -xc "$p" 2>/dev/null); n=${n:-0}; [ "$n" -gt 0 ] && printf "%s\t%s\n" "$n" "$p"; done'
 else
   txt '(systemctl --user ausente)'
 fi
@@ -426,7 +426,7 @@ runc 'ps -eo pid,comm,rss,pmem,pcpu --sort=-rss | head -n 26'
 runc 'ps -eo pid,comm,rss,pmem,pcpu --sort=-pcpu | head -n 26'
 txt ''
 txt 'familia da casa (pids + uptime do sistema):'
-runc 'pgrep -a -x elite-daemon; pgrep -a -x craft-bar-rs; pgrep -a -x craft-dock-rs; pgrep -a -x swaync; pgrep -a -x labwc; uptime'
+runc 'pgrep -a -x elite-daemon; pgrep -a -x craft-bar-rs; pgrep -a -x craft-dock-rs; pgrep -a -x swaync; pgrep -a -x swayosd-server; pgrep -a -x labwc; uptime'
 txt ''
 txt 'o doctor da casa (os invariantes vitais — a linha mesa da a mesa CORRENTE):'
 if tem elite-daemon; then
@@ -449,7 +449,7 @@ if tem elite-daemon && tem craft-audit && [ -S "$SOCK" ]; then
 fi
 # descobre o flag de fechar notificações do swaync REAL (nada de chute)
 if tem swaync-client; then
-  if swaync-client --help 2>&1 | grep -q -- '--close-all'; then SC_CLOSEALL='-c'; fi
+  if swaync-client --help 2>&1 | grep -q -- '--close-all'; then SC_CLOSEALL='-C'; fi
   txt "swaync-client close-all flag: ${SC_CLOSEALL:-NAO DISPONIVEL nesta versao}"
 fi
 

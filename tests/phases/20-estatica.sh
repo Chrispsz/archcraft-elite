@@ -3714,7 +3714,7 @@ file_has "stage F10: a unit etc-pacman.d-gnupg.mount é mascarada NO ALVO (o pri
 file_has "bars F10: a identidade da sessão é colhida do /proc do daemon VIVO antes do SIGTERM" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/proc/$_opid/environ'
 file_has "bars F10: o XDG_SESSION_ID viaja com o renascimento" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'XDG_SESSION_ID=$_sid'
 file_has "bars F10: a espera ativa pelo velho sobe para 15s (150 passos de 100ms)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'while [ "$_daemonespera" -lt 150 ]'
-file_has "bars F10: o teimoso que não solta em 15s recebe SIGKILL (o flock morre com o processo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pkill -K -u "$_uid" -x elite-daemon'
+file_has "bars F10: o teimoso que não solta em 15s recebe SIGKILL (o flock morre com o processo)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'pkill -KILL -u "$_uid" -x elite-daemon'
 file_has "bars F10: o WAYLAND_DISPLAY é PROVADO no /proc do daemon novo" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'provado no /proc/$_npid/environ'
 file_has "bars F10: o handshake espera 15s (cobre os 10s do espera_wayland do daemon)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'while [ "$_hs" -lt 150 ]'
 file_hasnt "bars F10: o handshake de 5s de era não volta" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'SEM handshake no bus.sock em 5s'
@@ -5904,10 +5904,14 @@ file_has "mega-audit v180 CURA 4: o keyring-fix-gate julgado pelo systemctl cat 
 file_has "mega-audit v180 CURA 5: o Secret Service diferenciado (dono REAL com PID != activatable, com probe Ping no --assistido)" "scripts/elite-mega-audit.sh" 'org.freedesktop.DBus.Peer Ping'
 file_has "mega-audit v180: o ciclo completo pre/pos/limpa com estado persistente entre o reboot (session_dir + boot_id no cache da casa)" "scripts/elite-mega-audit.sh" 'mega-audit.state'
 file_has "mega-audit v180: o pacote da auditoria nasce com prova criptográfica (MANIFESTO + SHA256SUMS + tar.gz)" "scripts/elite-mega-audit.sh" 'SHA256SUMS.txt'
-if shellcheck -S warning -x scripts/elite-mega-audit.sh >/dev/null 2>&1; then
-    t_ok "mega-audit v180: nasce shellcheck-limpo (-S warning, o mesmo passo dos irmãos de scripts/)"
+if command -v shellcheck >/dev/null 2>&1; then
+    if shellcheck -S warning -x scripts/elite-mega-audit.sh >/dev/null 2>&1; then
+        t_ok "mega-audit v180: nasce shellcheck-limpo (-S warning, o mesmo passo dos irmãos de scripts/)"
+    else
+        t_fail "mega-audit v180: nasce shellcheck-limpo" "$(shellcheck -S warning -x scripts/elite-mega-audit.sh 2>&1 | head -4 | tr '\n' ' ')"
+    fi
 else
-    t_fail "mega-audit v180: nasce shellcheck-limpo" "$(shellcheck -S warning -x scripts/elite-mega-audit.sh 2>&1 | head -4 | tr '\n' ' ')"
+    t_skip "mega-audit v180: nasce shellcheck-limpo" "shellcheck ausente no ambiente (o CI instala)"
 fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

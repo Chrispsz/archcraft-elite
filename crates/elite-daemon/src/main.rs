@@ -88,6 +88,10 @@ const VERSION: &str = "2.2.0";
 // ── o sinal de parada (SIGTERM/SIGINT → saída limpa) ─────────────────────
 static STOP: AtomicBool = AtomicBool::new(false);
 
+// Fecho do painel do swaync: UM `swaync-client -cp` por vez (eventos de
+// foco em rajada não empilham filhos) e teto curto no worker.
+static SWAYNC_FECHA: AtomicBool = AtomicBool::new(false);
+
 // 1.0-102 — A PORTEIRA SABE QUEM É: o modo `session` é o único que
 // desce a casa INTEIRA quando o compositor cai (o audit 102: o daemon
 // da sessão registrava `Broken pipe (os error 32)` no fio do Wayland e
@@ -1105,6 +1109,71 @@ fn dispara(comando: &str, args: &[&str]) {
     } // o fork falhou: evento perdido, papel honesto acima
 }
 
+/// espera curta com teto: o filho que não sai no prazo leva kill + wait
+/// (zero zumbi, zero processo preso no fecho dos overlays).
+fn dispara_limitado(comando: &str, args: &[&str], limite: Duration) -> bool {
+    let Ok(mut filho) = Command::new(comando)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+    else {
+        return false;
+    };
+    let inicio = std::time::Instant::now();
+    loop {
+        match filho.try_wait() {
+            Ok(Some(status)) => return status.success(),
+            Ok(None) => {
+                if inicio.elapsed() >= limite {
+                    let _ = filho.kill();
+                    let _ = filho.wait();
+                    return false;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            Err(_) => {
+                let _ = filho.kill();
+                let _ = filho.wait();
+                return false;
+            }
+        }
+    }
+}
+
+/// o fecho do painel do swaync: deduplicado por AtomicBool e fora da
+/// thread chamadora (com teto de 2s + kill/wait); a trava sempre solta,
+/// inclusive quando a thread não nasce.
+fn fecha_swaync_painel() {
+    if SWAYNC_FECHA
+        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
+        return;
+    }
+    struct SoltaFecho;
+    impl Drop for SoltaFecho {
+        fn drop(&mut self) {
+            SWAYNC_FECHA.store(false, Ordering::Release);
+        }
+    }
+    let nasceu = std::thread::Builder::new()
+        .name("elite-swaync-cp".into())
+        .spawn(|| {
+            let _guarda = SoltaFecho;
+            if !dispara_limitado("/usr/bin/swaync-client", &["-cp"], Duration::from_secs(2)) {
+                eprintln!(
+                    "elite-daemon: swaync-client -cp não fechou em 2s (kill+wait — o fecho não trava nem empilha)"
+                );
+            }
+        });
+    if let Err(e) = nasceu {
+        eprintln!("elite-daemon: thread elite-swaync-cp não nasceu ({e}) — o fecho do painel segue");
+        SWAYNC_FECHA.store(false, Ordering::Release);
+    }
+}
+
 /// E150 — O NOME do WAYLAND_DISPLAY corrente ("" = sem sessão gráfica:
 /// CLI/probe/teste — a identidade que julga o órfão do relogin).
 pub fn wayland_pronto_nome() -> String {
@@ -1157,8 +1226,8 @@ pub(crate) fn fecha_overlays_da_casa() {
         );
     }
     // o painel do swaync: o -cp é idempotente (painel fechado = no-op);
-    // o fork curto por evento de foco é a gramática dos gestos da casa
-    dispara("/usr/bin/swaync-client", &["-cp"]);
+    // a rajada de eventos de foco compartilha UM fecho com teto de 2s
+    fecha_swaync_painel();
 }
 
 /// E150 — O SOCKET DO COMPOSITOR EXISTE? ($XDG_RUNTIME_DIR/$WAYLAND_DISPLAY

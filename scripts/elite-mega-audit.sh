@@ -284,7 +284,7 @@ c_keyring_status() {
 c_resumo() { # c_resumo <tag>
     echo "timestamp=$(ts)"
     echo "tag=$1"
-    echo "host=$(hostname 2>/dev/null || echo unknown)"
+    echo "host=$(uname -n 2>/dev/null || echo unknown)"
     echo "boot_id=$(boot_id_atual)"
     uptime 2>/dev/null || true
     uname -a

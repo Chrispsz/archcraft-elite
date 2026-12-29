@@ -206,7 +206,7 @@ if tem swaync-client; then
         swaync-client -op >/dev/null 2>&1 || true
         sleep 1
         printa swaync-painel
-        swaync-client -cp >/dev/null 2>&1 || true
+        timeout 3 swaync-client -cp >/dev/null 2>&1 || true
         case "$_dnd_ini" in
             true) swaync-client -dn >/dev/null 2>&1 || true ;;
             false) swaync-client -df >/dev/null 2>&1 || true ;;
