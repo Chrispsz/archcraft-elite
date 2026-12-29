@@ -4942,7 +4942,7 @@ pkgver=1.0
 #      nome_curto do elite-select) + a era no papel (o release doc
 #      1.0-181.0 e o MODO-MANUTENCAO). ZERO hardcode de hardware (a
 #      lei segue: universal, AMD, NVIDIA, Intel, notebook e desktop).
-pkgrel=181.0
+pkgrel=182.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

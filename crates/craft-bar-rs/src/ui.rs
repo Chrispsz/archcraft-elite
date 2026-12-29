@@ -850,6 +850,11 @@ fn build(app: &gtk::Application) {
             // daemon SEM NENHUMA porta — 13 notificações escondidas em
             // dnd=true; o -t alterna a central, o -sw não espera o
             // retorno e a lua do relógio re-veste no mesmo gesto)
+            // F20 — a central é overlay de outro processo: os irmãos da
+            // barra (agenda, gaveta, menu da dock) descem ANTES do toggle
+            // (a publicação de cliente não aciona o -cp do daemon; o
+            // toggle segue do dono do relógio).
+            fecha_overlays_da_barra(&st);
             solta(&["swaync-client", "-t", "-sw"]);
             let st_lua = st.clone();
             glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {

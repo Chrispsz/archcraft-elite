@@ -91,6 +91,9 @@ static STOP: AtomicBool = AtomicBool::new(false);
 // Fecho do painel do swaync: UM `swaync-client -cp` por vez (eventos de
 // foco em rajada não empilham filhos) e teto curto no worker.
 static SWAYNC_FECHA: AtomicBool = AtomicBool::new(false);
+// O PID do `swaync-client -cp` em voo (o filho do fecho morre com a
+// sessão — o left-over no cgroup da unit com KillMode=process).
+static SWAYNC_CP_PID: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
 
 // 1.0-102 — A PORTEIRA SABE QUEM É: o modo `session` é o único que
 // desce a casa INTEIRA quando o compositor cai (o audit 102: o daemon
@@ -1110,7 +1113,8 @@ fn dispara(comando: &str, args: &[&str]) {
 }
 
 /// espera curta com teto: o filho que não sai no prazo leva kill + wait
-/// (zero zumbi, zero processo preso no fecho dos overlays).
+/// (zero zumbi, zero processo preso no fecho dos overlays). O PID em voo
+/// fica em `SWAYNC_CP_PID` para o `encerra` da sessão alcançar o filho.
 fn dispara_limitado(comando: &str, args: &[&str], limite: Duration) -> bool {
     let Ok(mut filho) = Command::new(comando)
         .args(args)
@@ -1121,6 +1125,21 @@ fn dispara_limitado(comando: &str, args: &[&str], limite: Duration) -> bool {
     else {
         return false;
     };
+    SWAYNC_CP_PID.store(filho.id() as i32, Ordering::SeqCst);
+    struct LimpaPid;
+    impl Drop for LimpaPid {
+        fn drop(&mut self) {
+            SWAYNC_CP_PID.store(0, Ordering::SeqCst);
+        }
+    }
+    let _limpa = LimpaPid;
+    // O STOP pode chegar entre o spawn e o registro do PID (a varredura do
+    // encerra já passou): o filho recém-nascido desce aqui mesmo.
+    if STOP.load(Ordering::SeqCst) {
+        let _ = filho.kill();
+        let _ = filho.wait();
+        return false;
+    }
     let inicio = std::time::Instant::now();
     loop {
         match filho.try_wait() {
@@ -1146,6 +1165,9 @@ fn dispara_limitado(comando: &str, args: &[&str], limite: Duration) -> bool {
 /// thread chamadora (com teto de 2s + kill/wait); a trava sempre solta,
 /// inclusive quando a thread não nasce.
 fn fecha_swaync_painel() {
+    if STOP.load(Ordering::SeqCst) {
+        return;
+    }
     if SWAYNC_FECHA
         .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
         .is_err()
@@ -1162,7 +1184,9 @@ fn fecha_swaync_painel() {
         .name("elite-swaync-cp".into())
         .spawn(|| {
             let _guarda = SoltaFecho;
-            if !dispara_limitado("/usr/bin/swaync-client", &["-cp"], Duration::from_secs(2)) {
+            if !dispara_limitado("/usr/bin/swaync-client", &["-cp"], Duration::from_secs(2))
+                && !STOP.load(Ordering::SeqCst)
+            {
                 eprintln!(
                     "elite-daemon: swaync-client -cp não fechou em 2s (kill+wait — o fecho não trava nem empilha)"
                 );
@@ -1172,6 +1196,25 @@ fn fecha_swaync_painel() {
         eprintln!("elite-daemon: thread elite-swaync-cp não nasceu ({e}) — o fecho do painel segue");
         SWAYNC_FECHA.store(false, Ordering::Release);
     }
+}
+
+/// O `swaync-client -cp` em voo morre com a sessão (o mesmo cinto de comm
+/// do clipboard/audio: o PID só recebe o sinal quando o /proc confirma
+/// `swaync-client`, para o PID reciclado ficar inocente).
+pub(crate) fn encerra_swaync_cp() {
+    let pid = SWAYNC_CP_PID.load(Ordering::SeqCst);
+    if pid <= 0 {
+        return;
+    }
+    let comm = std::fs::read_to_string(format!("/proc/{pid}/comm"))
+        .unwrap_or_default()
+        .trim()
+        .to_string();
+    if comm == "swaync-client" {
+        unsafe { libc::kill(pid, libc::SIGTERM) };
+        eprintln!("elite-daemon: o swaync-client -cp em voo encerrou com a sessão (o comm do /proc é a prova)");
+    }
+    SWAYNC_CP_PID.store(0, Ordering::SeqCst);
 }
 
 /// E150 — O NOME do WAYLAND_DISPLAY corrente ("" = sem sessão gráfica:
@@ -1301,6 +1344,9 @@ pub(crate) fn fim_da_sessao(motivo: &str) {
     // perícia do dump-174: o filho ficava VIVO no cgroup da unit no
     // restart — o left-over nomeado pelo systemd; o comm é a prova)
     audio::encerra();
+    // o `swaync-client -cp` em voo morre JUNTO (o filho do fecho do
+    // painel não fica órfão no cgroup da unit — o left-over do stop).
+    encerra_swaync_cp();
     eprintln!(
         "elite-daemon: fim da sessão — SIGTERM aos filhos gerenciados ({n} sinalizado(s) por comm; o supervisor colhe os NOSSOS pelo handle no ciclo seguinte)"
     );

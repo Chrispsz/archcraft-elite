@@ -1913,6 +1913,10 @@ fn supervisa(
             // journal; a MESMA gramática do wl-paste: comm provado
             // antes do sinal)
             crate::audio::encerra();
+            // O `swaync-client -cp` em voo morre JUNTO (o left-over do
+            // fecho do painel no cgroup da unit com KillMode=process —
+            // a mesma gramática de comm provado antes do sinal).
+            crate::encerra_swaync_cp();
             if porta == "session" {
                 // 1.0-102 — o lock da SESSÃO sai do CHÃO na saída limpa
                 // (o path REAL que esta porta travou — privado OU o
