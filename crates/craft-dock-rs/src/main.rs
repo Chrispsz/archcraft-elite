@@ -315,6 +315,93 @@ pub fn juizo_instancia(pid_lido: Option<u32>, comm: Option<&str>, meu_pid: u32) 
     }
 }
 
+/// C8 — o papel do lock da dock: PID + starttime do /proc (o par que
+/// sobrevive à reciclagem de PID). A leitura aceita o papel legado de
+/// uma linha (PID só, starttime None).
+#[cfg(any(test, feature = "gui"))]
+fn parse_papel_instancia(txt: &str) -> (Option<u32>, Option<u64>) {
+    let mut linhas = txt.lines();
+    let pid = linhas
+        .next()
+        .and_then(|l| l.trim().parse::<u32>().ok())
+        .filter(|p| *p != 0);
+    let start = linhas.next().and_then(|l| l.trim().parse::<u64>().ok());
+    (pid, start)
+}
+
+#[cfg(any(test, feature = "gui"))]
+fn papel_instancia(pid: u32, start: Option<u64>) -> String {
+    match start {
+        Some(s) => format!("{pid}\n{s}\n"),
+        None => format!("{pid}\n"),
+    }
+}
+
+/// C8 — a identidade do PID: state + starttime (campo 22) do
+/// /proc/<pid>/stat (o comm pode ter parênteses — rfind(')')).
+#[cfg(any(test, feature = "gui"))]
+fn estado_e_start_do_pid(pid: u32) -> Option<(char, u64)> {
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    let fim_comm = stat.rfind(')')?;
+    let mut campos = stat[fim_comm + 1..].split_whitespace();
+    let estado = campos.next()?.chars().next()?;
+    let inicio = campos.nth(18)?.parse::<u64>().ok()?;
+    Some((estado, inicio))
+}
+
+#[cfg(any(test, feature = "gui"))]
+fn starttime_do_pid(pid: u32) -> Option<u64> {
+    let (estado, inicio) = estado_e_start_do_pid(pid)?;
+    if estado == 'Z' {
+        None
+    } else {
+        Some(inicio)
+    }
+}
+
+#[cfg(any(test, feature = "gui"))]
+fn comm_do_pid(pid: u32) -> Option<String> {
+    std::fs::read_to_string(format!("/proc/{pid}/comm"))
+        .ok()
+        .map(|c| c.trim().to_string())
+}
+
+#[cfg(any(test, feature = "gui"))]
+fn uid_e_meu(pid: u32) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let meu = std::fs::metadata("/proc/self").ok().map(|m| m.uid());
+    let dele = std::fs::metadata(format!("/proc/{pid}")).ok().map(|m| m.uid());
+    meu.is_some() && meu == dele
+}
+
+/// C8 — confere o starttime do papel contra o /proc vivo: papel legado
+/// sem starttime segue aceitando o comm como prova; papel novo exige o
+/// MESMO starttime (PID reciclado nunca é sinalizado).
+#[cfg(any(test, feature = "gui"))]
+pub fn start_confere(start_lido: Option<u64>, start_atual: Option<u64>) -> bool {
+    match (start_lido, start_atual) {
+        (Some(a), Some(b)) => a == b,
+        (Some(_), None) => false,
+        (None, _) => true,
+    }
+}
+
+/// C8 — revalida a irmã AGORA (comm + uid + starttime) antes de
+/// qualquer sinal: devolve o PID só quando é a dock de verdade.
+#[cfg(feature = "gui")]
+fn irma_confirmada(pid_lido: Option<u32>, start_lido: Option<u64>, meu_pid: u32) -> Option<u32> {
+    let pid = pid_lido?;
+    if pid == 0 || pid == meu_pid || !uid_e_meu(pid) {
+        return None;
+    }
+    let comm = comm_do_pid(pid);
+    let start_atual = starttime_do_pid(pid);
+    match juizo_instancia(Some(pid), comm.as_deref(), meu_pid) {
+        AcaoInstancia::Encerra(p) if start_confere(start_lido, start_atual) => Some(p),
+        _ => None,
+    }
+}
+
 /// v164 — O CORPO DA TRAVA (a gui veste no primeiro instante do main):
 /// o juízo nomeia a irmã, o SIGTERM encerra, o flock exclusivo espera a
 /// liberação (o /proc/<pid> de era não vira: a morte SOLTA o flock do
@@ -332,20 +419,11 @@ fn instancia_unica() {
     let mut avisou = false;
     let inicio = std::time::Instant::now();
     loop {
-        // o julgamento da irmã de era (o comm do /proc — o PID reciclado
-        // é inocente JAMAIS encerrado por engano)
-        let pid_lido = std::fs::read_to_string(&lock)
-            .ok()
-            .and_then(|t| t.trim().parse::<u32>().ok())
-            .filter(|p| *p != 0);
-        let comm = pid_lido.and_then(|p| {
-            std::fs::read_to_string(format!("/proc/{p}/comm"))
-                .ok()
-                .map(|c| c.trim().to_string())
-        });
-        if let AcaoInstancia::Encerra(pid) =
-            juizo_instancia(pid_lido, comm.as_deref(), std::process::id())
-        {
+        // o julgamento da irmã de era (comm + uid + starttime do /proc
+        // REVALIDADO agora — o PID reciclado é inocente jamais sinalizado)
+        let papel = std::fs::read_to_string(&lock).unwrap_or_default();
+        let (pid_lido, start_lido) = parse_papel_instancia(&papel);
+        if let Some(pid) = irma_confirmada(pid_lido, start_lido, std::process::id()) {
             if !avisou {
                 avisou = true;
                 log(&format!(
@@ -368,9 +446,14 @@ fn instancia_unica() {
         };
         let rc = unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
         if rc == 0 {
-            use std::io::Write as _;
+            use std::io::{Seek, SeekFrom, Write as _};
             let mut f = f;
-            let _ = writeln!(f, "{}", std::process::id());
+            // C8 — trunca E volta ao início ANTES de gravar o papel:
+            // o arquivo do lock carrega PID + starttime sem lixo antigo
+            let _ = f.set_len(0);
+            let _ = f.seek(SeekFrom::Start(0));
+            let papel = papel_instancia(std::process::id(), starttime_do_pid(std::process::id()));
+            let _ = f.write_all(papel.as_bytes());
             log("instância única: o flock da dock-instance.lock é NOSSO (a pílula é uma só — v164)");
             std::mem::forget(f); // o fd vive até o processo: a trava não solta
             return;
@@ -382,7 +465,9 @@ fn instancia_unica() {
             std::process::exit(0);
         }
         if inicio.elapsed() > std::time::Duration::from_secs(5) {
-            if let Some(pid) = pid_lido {
+            // C8 — o SIGKILL também REVALIDA a identidade no instante
+            // (o PID pode ter sido reciclado desde o começo da espera)
+            if let Some(pid) = irma_confirmada(pid_lido, start_lido, std::process::id()) {
                 unsafe {
                     libc::kill(pid as libc::pid_t, libc::SIGKILL);
                 }
@@ -1134,6 +1219,35 @@ mod tests {
         // (g) o comm ILGÍVEL (o processo morreu no meio da leitura):
         // sem prova, sem sinal (o flock do morto já soltou sozinho)
         assert_eq!(juizo_instancia(Some(4242), None, 777), AcaoInstancia::Segue);
+    }
+
+    #[test]
+    fn c8_o_papel_da_instancia_e_identidade_revalidam_starttime() {
+        // papel novo: PID + starttime; legado: só PID
+        assert_eq!(parse_papel_instancia("4242\n987654\n"), (Some(4242), Some(987654)));
+        assert_eq!(parse_papel_instancia("4242\n"), (Some(4242), None));
+        assert_eq!(parse_papel_instancia("0\n5\n"), (None, Some(5)));
+        assert_eq!(
+            parse_papel_instancia(&papel_instancia(4242, Some(987654))),
+            (Some(4242), Some(987654))
+        );
+        // starttime divergente = PID reciclado: NUNCA sinaliza
+        assert!(start_confere(Some(10), Some(10)));
+        assert!(!start_confere(Some(10), Some(11)));
+        assert!(!start_confere(Some(10), None));
+        // papel legado sem starttime segue aceitando o comm como prova
+        assert!(start_confere(None, Some(11)));
+        // o /proc desta dock de teste fala o starttime real
+        let meu = std::process::id();
+        assert!(starttime_do_pid(meu).is_some(), "o /proc/self fala o starttime");
+        assert!(
+            comm_do_pid(meu).map(|c| !c.is_empty()).unwrap_or(false),
+            "o /proc/self fala o comm"
+        );
+        assert!(uid_e_meu(meu), "o /proc/self é do nosso uid");
+        // pid inexistente (além do pid_max) não tem starttime nem comm
+        assert!(starttime_do_pid(4_294_967_293).is_none());
+        assert!(comm_do_pid(4_294_967_293).is_none());
     }
 
     #[test]

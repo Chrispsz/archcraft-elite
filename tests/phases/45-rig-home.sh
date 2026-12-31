@@ -737,41 +737,52 @@ unset RIGV RCVO
 #         DELEGA ao mixer nativo pwvucontrol — pavucontrol de queda — e
 #         o vol segue wpctl+OSD; os bins de mentira no PATH; a porteira
 #         cobra a delegação em carne) ═════════════════════════════════
-if command -v python3 >/dev/null 2>&1; then
-    RIGP="$WORK/rig-select"
-    rm -rf "$RIGP"
-    mkdir -p "$RIGP/bin" "$RIGP/bin-vazio"
-    SELBIN="$REPO/elite/airootfs/usr/local/bin/elite-select"
-    # o pwvucontrol de mentira: LOGA a abertura (a prova da delegação)
-    cat >"$RIGP/bin/pwvucontrol" <<'EOF'
+RIGP="$WORK/rig-select"
+rm -rf "$RIGP"
+mkdir -p "$RIGP/bin" "$RIGP/bin-vazio"
+SELBIN="$REPO/elite/airootfs/usr/local/bin/elite-select"
+# o pwvucontrol de mentira: LOGA a abertura (a prova da delegação)
+cat >"$RIGP/bin/pwvucontrol" <<'EOF'
 #!/bin/sh
-printf 'pwvucontrol aberto\n' >>"$(dirname "$0")/../mixer.log"
+printf 'pwvucontrol aberto\n' >>"${0%/*}/../mixer.log"
 exit 0
 EOF
-    # o pavucontrol de mentira: a QUEDA honesta quando o principal falta
-    cat >"$RIGP/bin/pavucontrol" <<'EOF'
+# o pavucontrol de mentira: a QUEDA honesta quando o principal falta
+cat >"$RIGP/bin/pavucontrol" <<'EOF'
 #!/bin/sh
-printf 'pavucontrol aberto\n' >>"$(dirname "$0")/../mixer.log"
+printf 'pavucontrol aberto\n' >>"${0%/*}/../mixer.log"
 exit 0
 EOF
-    # o pactl de mentira: o CONTADOR prova ZERO leituras de lista no
-    # audio-out (o seletor de sinks de era morreu com a delegação)
-    cat >"$RIGP/bin/pactl" <<'EOF'
+# o pactl de mentira: o CONTADOR prova ZERO leituras de lista no
+# audio-out (o seletor de sinks de era morreu com a delegação); o texto
+# dos sinks é o formato nativo do pactl (sem JSON, sem Python — v183)
+cat >"$RIGP/bin/pactl" <<'EOF'
 #!/bin/sh
 case "$*" in
-    "-f json list sinks")
+    "list sinks")
         CNT="$(dirname "$0")/../conta"
         n=0; [ -f "$CNT" ] && n=$(cat "$CNT" 2>/dev/null)
         n=$((n + 1)); printf '%s' "$n" >"$CNT"
-        printf '[{"index":0,"name":"alsa_output.PCH.analog","description":"Starship/Matisse HD Audio Controller"},{"index":1,"name":"bluez_output.HB200.5C","description":"HB200"}]'
+        cat <<'SINKLIST'
+Sink #0
+	State: RUNNING
+	Name: alsa_output.PCH.analog
+	Description: Starship/Matisse HD Audio Controller
+	Driver: PipeWire
+Sink #1
+	State: SUSPENDED
+	Name: bluez_output.HB200.5C
+	Description: HB200
+	Driver: PipeWire
+SINKLIST
         ;;
     "get-default-sink") printf 'alsa_output.PCH.analog\n' ;;
     *) : ;;
 esac
 exit 0
 EOF
-    # o wpctl de mentira: a verdade do volume (0.45; [MUTED] sob a flag)
-    cat >"$RIGP/bin/wpctl" <<'EOF'
+# o wpctl de mentira: a verdade do volume (0.45; [MUTED] sob a flag)
+cat >"$RIGP/bin/wpctl" <<'EOF'
 #!/bin/sh
 case "$*" in
     "get-volume @DEFAULT_AUDIO_SINK@")
@@ -786,78 +797,77 @@ case "$*" in
 esac
 exit 0
 EOF
-    # o craft-osd de mentira: LOGA o texto (a prova do narrado)
-    cat >"$RIGP/bin/craft-osd" <<'EOF'
+# o craft-osd de mentira: LOGA o texto (a prova do narrado)
+cat >"$RIGP/bin/craft-osd" <<'EOF'
 #!/bin/sh
 printf 'osd %s\n' "$*" >>"$(dirname "$0")/../osd.log"
 exit 0
 EOF
-    chmod 755 "$RIGP"/bin/pwvucontrol "$RIGP"/bin/pavucontrol \
-        "$RIGP"/bin/pactl "$RIGP"/bin/wpctl "$RIGP"/bin/craft-osd
+chmod 755 "$RIGP"/bin/pwvucontrol "$RIGP"/bin/pavucontrol \
+    "$RIGP"/bin/pactl "$RIGP"/bin/wpctl "$RIGP"/bin/craft-osd
 
-    # (1) a DELEGAÇÃO: audio-out abre o mixer nativo pwvucontrol
-    rm -f "$RIGP/mixer.log" "$RIGP/conta"
-    PATH="$RIGP/bin:$PATH" PACTL="$RIGP/bin/pactl" WPCTL="$RIGP/bin/wpctl" \
-        CRAFTOSD="$RIGP/bin/craft-osd" bash "$SELBIN" audio-out >/dev/null 2>&1
-    if grep -q 'pwvucontrol aberto' "$RIGP/mixer.log" 2>/dev/null; then
-        t_ok "rig papel v174: audio-out abre o MIXER NATIVO pwvucontrol (a delegação do PR #17 em carne)"
-    else
-        t_fail "rig papel: a delegação do audio-out" "$(cat "$RIGP/mixer.log" 2>/dev/null)"
-    fi
-    # (2) ZERO leituras de sinks (o seletor próprio morreu — sem lista,
-    #     sem polling de A2DP: o mixer é o dono da escolha agora)
-    if [ ! -f "$RIGP/conta" ]; then
-        t_ok "rig papel v174: audio-out NÃO lê a lista de sinks (zero polling de A2DP — o pwvucontrol é o dono da escolha)"
-    else
-        t_fail "rig papel: o no-BT sem polling" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
-    fi
-    # (3) a QUEDA honesta: sem pwvucontrol, o pavucontrol veste
-    rm -f "$RIGP/mixer.log" "$RIGP/conta"
-    mkdir -p "$RIGP/bin-so-pavu"
-    cp "$RIGP/bin/pavucontrol" "$RIGP/bin-so-pavu/pavucontrol"
-    PATH="$RIGP/bin-so-pavu:$PATH" bash "$SELBIN" audio-out >/dev/null 2>&1
-    if grep -q 'pavucontrol aberto' "$RIGP/mixer.log" 2>/dev/null; then
-        t_ok "rig papel v174: sem pwvucontrol a QUEDA é o pavucontrol (o mixer segue abrindo)"
-    else
-        t_fail "rig papel: a queda do audio-out" "$(cat "$RIGP/mixer.log" 2>/dev/null)"
-    fi
-    # (4) a RECUSA honesta: nenhum mixer no chão é rc=1 COM VOZ (o bash
-    #     ABSOLUTO veste a carcaça — o PATH vazio é só do command -v)
-    _rc_sel=0
-    _voz_sel="$(PATH="$RIGP/bin-vazio" /bin/bash "$SELBIN" audio-out 2>&1 >/dev/null)" || _rc_sel=$?
-    if [ "$_rc_sel" = 1 ] && printf '%s' "$_voz_sel" | grep -q 'pwvucontrol e pavucontrol não estão instalados'; then
-        t_ok "rig papel v174: sem mixer nenhum a recusa é honesta (rc=1 com a voz no stderr — nada abre em silêncio)"
-    else
-        t_fail "rig papel: a recusa do audio-out" "rc=$_rc_sel · voz: $_voz_sel"
-    fi
-    unset _rc_sel _voz_sel
-    # (5) o vol raise: o wpctl veste E o OSD narra o nome junto ao percentual
-    #     (o volume SEGUE do seletor — só a escolha de saída delegou)
-    rm -f "$RIGP/wpctl.log" "$RIGP/osd.log" "$RIGP/conta" "$RIGP/mudo" "$RIGP/mixer.log"
-    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" CRAFTOSD="$RIGP/bin/craft-osd" \
-        bash "$SELBIN" vol raise >/dev/null 2>&1
-    if grep -q 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+' "$RIGP/wpctl.log" 2>/dev/null \
-       && grep -q 'Starship/Matisse HD Audio Controller · 45%' "$RIGP/osd.log" 2>/dev/null; then
-        t_ok "rig papel: o vol raise veste o wpctl E o craft-osd narra o nome curto junto ao percentual (o volume tem nome)"
-    else
-        t_fail "rig papel: o OSD do vol" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
-    fi
-    # (6) o vol mute: o OSD narra o mudo com o ícone calado
-    rm -f "$RIGP/wpctl.log" "$RIGP/osd.log"
-    : >"$RIGP/mudo"
-    WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" CRAFTOSD="$RIGP/bin/craft-osd" \
-        bash "$SELBIN" vol mute >/dev/null 2>&1
-    if grep -q 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle' "$RIGP/wpctl.log" 2>/dev/null \
-       && grep -q '· mudo' "$RIGP/osd.log" 2>/dev/null \
-       && grep -q 'audio-volume-muted-symbolic' "$RIGP/osd.log" 2>/dev/null; then
-        t_ok "rig papel: o vol mute veste o toggle E o OSD narra o mudo com o ícone calado"
-    else
-        t_fail "rig papel: o OSD do mudo" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
-    fi
-    unset RIGP SELBIN
+# (1) a DELEGAÇÃO: audio-out abre o mixer nativo pwvucontrol
+# M9 — PATH hermético: só os stubs do rig (o /usr/bin do host NUNCA
+# responde pelo mixer — o pwvucontrol do host escondia a queda de era)
+rm -f "$RIGP/mixer.log" "$RIGP/conta"
+PATH="$RIGP/bin:$RIGP/bin-vazio" PACTL="$RIGP/bin/pactl" WPCTL="$RIGP/bin/wpctl" \
+    CRAFTOSD="$RIGP/bin/craft-osd" /bin/bash "$SELBIN" audio-out >/dev/null 2>&1
+if grep -q 'pwvucontrol aberto' "$RIGP/mixer.log" 2>/dev/null; then
+    t_ok "rig papel v174: audio-out abre o MIXER NATIVO pwvucontrol (a delegação do PR #17 em carne)"
 else
-    t_skip "rig papel: o seletor no rig de mentira" "sem python3 no ambiente — o parse da casa não corre aqui"
+    t_fail "rig papel: a delegação do audio-out" "$(cat "$RIGP/mixer.log" 2>/dev/null)"
 fi
+# (2) ZERO leituras de sinks (o seletor próprio morreu — sem lista,
+#     sem polling de A2DP: o mixer é o dono da escolha agora)
+if [ ! -f "$RIGP/conta" ]; then
+    t_ok "rig papel v174: audio-out NÃO lê a lista de sinks (zero polling de A2DP — o pwvucontrol é o dono da escolha)"
+else
+    t_fail "rig papel: o no-BT sem polling" "leituras: $(cat "$RIGP/conta" 2>/dev/null)"
+fi
+# (3) a QUEDA honesta: sem pwvucontrol, o pavucontrol veste
+rm -f "$RIGP/mixer.log" "$RIGP/conta"
+mkdir -p "$RIGP/bin-so-pavu"
+cp "$RIGP/bin/pavucontrol" "$RIGP/bin-so-pavu/pavucontrol"
+PATH="$RIGP/bin-so-pavu:$RIGP/bin-vazio" /bin/bash "$SELBIN" audio-out >/dev/null 2>&1
+if grep -q 'pavucontrol aberto' "$RIGP/mixer.log" 2>/dev/null; then
+    t_ok "rig papel v174: sem pwvucontrol a QUEDA é o pavucontrol (o mixer segue abrindo)"
+else
+    t_fail "rig papel: a queda do audio-out" "$(cat "$RIGP/mixer.log" 2>/dev/null)"
+fi
+# (4) a RECUSA honesta: nenhum mixer no chão é rc=1 COM VOZ (o bash
+#     ABSOLUTO veste a carcaça — o PATH vazio é só do command -v)
+_rc_sel=0
+_voz_sel="$(PATH="$RIGP/bin-vazio" /bin/bash "$SELBIN" audio-out 2>&1 >/dev/null)" || _rc_sel=$?
+if [ "$_rc_sel" = 1 ] && printf '%s' "$_voz_sel" | grep -q 'pwvucontrol e pavucontrol não estão instalados'; then
+    t_ok "rig papel v174: sem mixer nenhum a recusa é honesta (rc=1 com a voz no stderr — nada abre em silêncio)"
+else
+    t_fail "rig papel: a recusa do audio-out" "rc=$_rc_sel · voz: $_voz_sel"
+fi
+unset _rc_sel _voz_sel
+# (5) o vol raise: o wpctl veste E o OSD narra o nome junto ao percentual
+#     (o volume SEGUE do seletor — só a escolha de saída delegou)
+rm -f "$RIGP/wpctl.log" "$RIGP/osd.log" "$RIGP/conta" "$RIGP/mudo" "$RIGP/mixer.log"
+WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" CRAFTOSD="$RIGP/bin/craft-osd" \
+    bash "$SELBIN" vol raise >/dev/null 2>&1
+if grep -q 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+' "$RIGP/wpctl.log" 2>/dev/null \
+   && grep -q 'Starship/Matisse HD Audio Controller · 45%' "$RIGP/osd.log" 2>/dev/null; then
+    t_ok "rig papel: o vol raise veste o wpctl E o craft-osd narra o nome curto junto ao percentual (o volume tem nome)"
+else
+    t_fail "rig papel: o OSD do vol" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
+fi
+# (6) o vol mute: o OSD narra o mudo com o ícone calado
+rm -f "$RIGP/wpctl.log" "$RIGP/osd.log"
+: >"$RIGP/mudo"
+WPCTL="$RIGP/bin/wpctl" PACTL="$RIGP/bin/pactl" CRAFTOSD="$RIGP/bin/craft-osd" \
+    bash "$SELBIN" vol mute >/dev/null 2>&1
+if grep -q 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle' "$RIGP/wpctl.log" 2>/dev/null \
+   && grep -q '· mudo' "$RIGP/osd.log" 2>/dev/null \
+   && grep -q 'audio-volume-muted-symbolic' "$RIGP/osd.log" 2>/dev/null; then
+    t_ok "rig papel: o vol mute veste o toggle E o OSD narra o mudo com o ícone calado"
+else
+    t_fail "rig papel: o OSD do mudo" "wpctl: $(cat "$RIGP/wpctl.log" 2>/dev/null) · osd: $(cat "$RIGP/osd.log" 2>/dev/null)"
+fi
+unset RIGP SELBIN
 
 # ══════════════════════════════════════════════════════════════════════════
 # F35 (1.0-155) → v156 — A BASE HÍBRIDA NO rc.xml VIVO: o papel de ERA (as

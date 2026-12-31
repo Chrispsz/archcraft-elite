@@ -66,17 +66,36 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p promo && cd promo
-          gh release download testing --repo "$GITHUB_REPOSITORY" \
-            --pattern 'elite-system-*.pkg.tar.zst' \
-            --pattern 'iwgtk-*.pkg.tar.zst' \
-            --pattern 'elite-local.db.tar.gz' \
-            --pattern 'sha256sums-pacotes.txt' || true
-          # o selo da testing é a prova do que sobe: conferido antes do upload
-          if [ -f sha256sums-pacotes.txt ]; then
-            sha256sum -c sha256sums-pacotes.txt --ignore-missing || {
-              echo "ERRO: o selo da prerelease testing não confere — a build promovida divergiu." >&2
-              exit 1
-            }
+          # C14 — os obrigatórios baixam com falha dura (sem || true que
+          # escondia download quebrado); o iwgtk opcional segue separado.
+          if ! gh release download testing --repo "$GITHUB_REPOSITORY" \
+               --pattern 'elite-system-*.pkg.tar.zst' \
+               --pattern 'elite-local.db.tar.gz' \
+               --pattern 'sha256sums-pacotes.txt'; then
+            echo "ERRO: não baixou os obrigatórios da prerelease testing (elite-system/db/selo)." >&2
+            exit 1
+          fi
+          if ! gh release download testing --repo "$GITHUB_REPOSITORY" \
+               --pattern 'iwgtk-*.pkg.tar.zst'; then
+            echo "── iwgtk ausente na testing (opcional — a promoção segue sem o pin)"
+          fi
+          # C14 — o selo é OBRIGATÓRIO (ausência = falha dura) e precisa
+          # declarar o pacote selecionado com hash idêntico ao arquivo.
+          if [ ! -s sha256sums-pacotes.txt ]; then
+            echo "ERRO: sha256sums-pacotes.txt ausente/vazio na prerelease testing — promoção recusada." >&2
+            exit 1
+          fi
+          sha256sum -c sha256sums-pacotes.txt --ignore-missing || {
+            echo "ERRO: o selo da prerelease testing não confere — a build promovida divergiu." >&2
+            exit 1
+          }
+          sel_pkg="$(ls -1 elite-system-*.pkg.tar.zst | sort -V | tail -1)"
+          sel_base="$(basename "$sel_pkg")"
+          sel_sum="$(awk -v b="$sel_base" '$2 == b { print $1; exit }' sha256sums-pacotes.txt)"
+          sel_sha="$(sha256sum "$sel_pkg" | awk '{ print $1 }')"
+          if [ -z "$sel_sum" ] || [ "$sel_sum" != "$sel_sha" ]; then
+            echo "ERRO: $sel_base não consta do selo ou o hash diverge — promoção recusada." >&2
+            exit 1
           fi
           ls -lh
       # ── GATE 2 · A VERSÃO É INTEIRA (testing decimal NUNCA promove) ──
@@ -88,7 +107,7 @@ jobs:
       - name: Gate da versão INTEIRA (pkgrel decimal = testing, não promove)
         run: |
           set -euo pipefail
-          pkg="$(ls promo/elite-system-*.pkg.tar.zst | head -1)"
+          pkg="$(ls -1 promo/elite-system-*.pkg.tar.zst | sort -V | tail -1)"
           rel="${pkg##*/elite-system-1.0-}"; rel="${rel%%-*}"
           case "$rel" in
             *.*)
@@ -117,7 +136,17 @@ jobs:
             archlinux:base-devel \
             bash -euc '
               pacman -Syu --noconfirm --needed github-cli >/dev/null 2>&1
-              TAG="$(gh api "repos/$REPO/releases/latest" --jq .tag_name)"
+              # C14 — a release estável precisa EXISTIR e ser estável de
+              # verdade (prerelease/ausência = recusa nomeada; nada é
+              # criada aqui — Lei da Release Única).
+              stable_info="$(gh api "repos/$REPO/releases/latest" \
+                --jq '[.tag_name, (.prerelease|tostring)] | @tsv' 2>/dev/null || true)"
+              TAG="${stable_info%%$'\t'*}"
+              STABLE_PRE="${stable_info##*$'\t'}"
+              if [ -z "$TAG" ] || [ "$TAG" = "null" ] || [ "$STABLE_PRE" != "false" ]; then
+                echo "ERRO: não há release ESTÁVEL em releases/latest (tag='$TAG' prerelease='$STABLE_PRE') — publique a tag v* antes de promover." >&2
+                exit 1
+              fi
               echo "release estável: $TAG (a Lei da Release Única — nada é criada aqui)"
               mkdir -p /tmp/repo && cd /tmp/repo
               # o db ATUAL da estável é a base: repo-add ADICIONA as entradas
@@ -170,7 +199,7 @@ jobs:
               # a LOJA SEM PILHA: publicada a versão promovida, toda OUTRA
               # versão do MESMO pacote sai do ar (a dieta de sempre).
               for nm in elite-system iwgtk; do
-                  keep="$(ls ./${nm}-*.pkg.tar.zst 2>/dev/null | head -1 | xargs -r -n1 basename)"
+                  keep="$(ls -1 ./${nm}-*.pkg.tar.zst 2>/dev/null | sort -V | tail -1 | xargs -r -n1 basename)"
                   [ -n "$keep" ] || continue
                   gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[].name" \
                     | grep -E "^${nm}-.*\.pkg\.tar\.zst$" | grep -vxF "$keep" \
@@ -213,9 +242,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          pkgrel="$(grep -B2 "pkgdesc='O sistema da Elite" .ci/build.sh | grep -oE 'pkgrel=[0-9.]+' | head -1 | cut -d= -f2)"
+          # C14 — pkgrel lido do bloco exato do elite-system no template
+          # (awk por seção, nunca grep -B2 em pkgdesc)
+          pkgrel="$(awk '
+              index($0, "pkgname=elite-system") { f=1; next }
+              f && /^pkgrel=/ { sub(/^pkgrel=/, ""); print; exit }
+              f && index($0, "pkgname=") { exit }
+          ' .ci/build.sh)"
           dur() { _a="${1}"; _b="${2}"; [ -n "$_a" ] && [ -n "$_b" ] && echo "$(( _b - _a ))s" || echo "—"; }
-          stable_tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          stable_tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name // empty' 2>/dev/null || true)"
+          [ -n "$stable_tag" ] || stable_tag="(sem release estável)"
           selo="$(head -1 promo/sha256sums-pacotes.txt 2>/dev/null | awk '{print $1}' || true)"
           {
             echo "## Promoção testing → stable (elite-local)"

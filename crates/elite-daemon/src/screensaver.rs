@@ -93,15 +93,38 @@ fn recolhe_mortos(c: &zbus::blocking::Connection) -> usize {
     };
     let mut ceifados = 0usize;
     for (cookie, dono) in mortos {
-        let vivo = proxy
-            .call::<_, _, String>("GetNameOwner", &(&dono,))
-            .is_ok();
-        if !vivo {
-            ceifa_cookie(cookie, &dono);
-            ceifados += 1;
+        // M5 — só o erro de D-BUS que PROVA a ausência do dono ceifa o
+        // cookie; um erro transitório do barramento preserva o inibidor
+        // vivo (a era ceifava o cookie de quem só teve um soluço de bus).
+        match proxy.call::<_, _, String>("GetNameOwner", &(&dono,)) {
+            Ok(_) => {}
+            Err(e) if erro_e_nome_sem_dono(&e) => {
+                ceifa_cookie(cookie, &dono);
+                ceifados += 1;
+            }
+            Err(_) => {}
         }
     }
     ceifados
+}
+
+/// M5 — o nome de erro D-Bus que significa "o dono não mora mais aqui"
+/// (os dois que o dbus-daemon devolve para nome único/serviço ausente).
+fn nome_e_sem_dono(nome: &str) -> bool {
+    matches!(
+        nome,
+        "org.freedesktop.DBus.Error.NameHasNoOwner"
+            | "org.freedesktop.DBus.Error.ServiceUnknown"
+    )
+}
+
+/// M5 — separa a ausência PROVADA do dono (ceifa) do erro transitório
+/// (preserva): só `MethodError` com um dos nomes acima condena.
+fn erro_e_nome_sem_dono(e: &zbus::Error) -> bool {
+    match e {
+        zbus::Error::MethodError(nome, _, _) => nome_e_sem_dono(nome.as_str()),
+        _ => false,
+    }
 }
 
 /// a ceifa de UM cookie (o papel nomeia a morte — a mesma voz do ouvido)
@@ -127,6 +150,76 @@ pub fn ceifa_dono(dono: &str) -> usize {
         return antes - m.len();
     }
     0
+}
+
+/// M5 — o state + starttime (campo 22) do /proc/<pid>/stat (o parser
+/// lida com o comm entre parênteses — a escola da casa).
+fn parse_state_start(stat: &str) -> Option<(char, u64)> {
+    let fim_comm = stat.rfind(')')?;
+    let mut campos = stat[fim_comm + 1..].split_whitespace();
+    let estado = campos.next()?.chars().next()?;
+    // depois do state (campo 3), os campos 4..=21 são 18 itens e o
+    // starttime é o campo 22 (nth(18) do restante).
+    let inicio = campos.nth(18)?.parse::<u64>().ok()?;
+    Some((estado, inicio))
+}
+
+/// M5 — o cálculo PURO da idade do lock mais velho (uptime - start/hz).
+fn tempo_ativo_segundos(
+    uptime: f64,
+    hz: f64,
+    inicios: impl IntoIterator<Item = u64>,
+) -> u32 {
+    if hz <= 0.0 || !uptime.is_finite() {
+        return 0;
+    }
+    let Some(inicio) = inicios.into_iter().min() else {
+        return 0;
+    };
+    let segundos = (uptime - (inicio as f64) / hz).max(0.0);
+    segundos.min(u32::MAX as f64) as u32
+}
+
+fn hz_sistema() -> f64 {
+    let h = unsafe { libc::sysconf(libc::_SC_CLK_TCK) };
+    if h > 0 { h as f64 } else { 100.0 }
+}
+
+fn inicios_hyprlock() -> Vec<u64> {
+    let mut inicios = Vec::new();
+    let Ok(entradas) = std::fs::read_dir("/proc") else {
+        return inicios;
+    };
+    for entrada in entradas.flatten() {
+        let Some(pid) = entrada.file_name().to_string_lossy().parse::<i32>().ok() else {
+            continue;
+        };
+        let comm = std::fs::read_to_string(format!("/proc/{pid}/comm")).unwrap_or_default();
+        if comm.trim() != "hyprlock" {
+            continue;
+        }
+        let Ok(stat) = std::fs::read_to_string(format!("/proc/{pid}/stat")) else {
+            continue;
+        };
+        if let Some((estado, inicio)) = parse_state_start(&stat) {
+            if estado != 'Z' {
+                inicios.push(inicio);
+            }
+        }
+    }
+    inicios
+}
+
+fn tempo_ativo_hyprlock() -> u32 {
+    let uptime = std::fs::read_to_string("/proc/uptime")
+        .ok()
+        .and_then(|t| t.split_whitespace().next()?.parse::<f64>().ok())
+        .unwrap_or(0.0);
+    let inicios = inicios_hyprlock();
+    if inicios.is_empty() {
+        return 0;
+    }
+    tempo_ativo_segundos(uptime, hz_sistema(), inicios)
 }
 
 struct ScreenSaverElite;
@@ -191,10 +284,15 @@ impl ScreenSaverElite {
     }
 
     /// SetActive(true) — o lock AGORA (a porta do atalho do próprio app).
-    /// SetActive(false) é no-op honesto: o desbloqueio é a SENHA do dono.
+    /// SetActive(false) é no-op explícito e nomeado: o desbloqueio é a
+    /// SENHA do dono (M5 — a desativação nunca é silêncio confuso).
     fn set_active(&self, ativo: bool) {
         if ativo {
             crate::idle::trava();
+        } else {
+            eprintln!(
+                "elite-daemon screensaver: SetActive(false) recebido — o desbloqueio é a senha do dono (no-op explícito; M5)"
+            );
         }
     }
 
@@ -203,13 +301,11 @@ impl ScreenSaverElite {
         crate::supervise::comm_vivo("hyprlock")
     }
 
-    /// GetActiveTime — segundos desde o lock (0 = destravado).
+    /// GetActiveTime — segundos desde o lock (0 = destravado): M5 —
+    /// o nascimento do hyprlock MAIS VELHO vivo no /proc, medido contra
+    /// o uptime (nada de 0 fixo com a tela travada).
     fn get_active_time(&self) -> u32 {
-        if !crate::supervise::comm_vivo("hyprlock") {
-            return 0;
-        }
-        // o nascimento do lock mais velho vivo (o /proc fala barato)
-        0
+        tempo_ativo_hyprlock()
     }
 
     /// GetSessionIdleTime — o idle é do COMPOSITOR (ext-idle-notify):
@@ -387,5 +483,34 @@ mod tests {
         assert_eq!(vivos, vec![3], "a ceifa é por dono, nunca por cookie");
         // seguram segue de pé com o sobrevivente
         assert!(seguram(Some(&m)));
+    }
+
+    #[test]
+    fn m5_o_erro_de_bus_so_ceifa_quando_o_dono_sumiu_de_verdade() {
+        assert!(nome_e_sem_dono("org.freedesktop.DBus.Error.NameHasNoOwner"));
+        assert!(nome_e_sem_dono("org.freedesktop.DBus.Error.ServiceUnknown"));
+        assert!(!nome_e_sem_dono("org.freedesktop.DBus.Error.Timeout"));
+        assert!(!nome_e_sem_dono("org.freedesktop.DBus.Error.NoReply"));
+    }
+
+    #[test]
+    fn m5_o_get_active_time_nasce_do_hyprlock_mais_velho() {
+        // stat sintético: comm com parênteses, state S, campos 4..21 e o
+        // campo 22 (starttime) = 12345
+        let mut campos = vec!["S".to_string()];
+        for i in 4..=21 {
+            campos.push(i.to_string());
+        }
+        let stat = format!("4242 (hypr(lock)) {} 12345 0", campos.join(" "));
+        let (estado, inicio) = parse_state_start(&stat).expect("o stat veste o parser");
+        assert_eq!(estado, 'S');
+        assert_eq!(inicio, 12345);
+        // 100 Hz, uptime 200s, nasceu em 50s (starttime 5000): 150s de lock
+        assert_eq!(tempo_ativo_segundos(200.0, 100.0, [5_000]), 150);
+        // dois hyprlock: o MAIS VELHO (menor starttime) manda
+        assert_eq!(tempo_ativo_segundos(200.0, 100.0, [5_000, 8_000]), 150);
+        // sem hyprlock = 0 honesto; início no futuro clampa em 0
+        assert_eq!(tempo_ativo_segundos(200.0, 100.0, []), 0);
+        assert_eq!(tempo_ativo_segundos(10.0, 100.0, [5_000]), 0);
     }
 }

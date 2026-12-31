@@ -397,6 +397,7 @@ apply_boot() {
     # tela errada no relogin): UMA aplicação, stamp honesto ok/fail:1, e a
     # casa da persistência continua de pé por baixo (o do_apply do
     # supervisor re-tenta com o teto; o watch segue gravando a escolha).
+    mkdir -p "$RUN_E" 2>/dev/null || true
     if command -v flock >/dev/null 2>&1; then
         exec 8>"$APPLY_LOCK" 2>/dev/null || true
         flock -n 8 2>/dev/null || { dlog "apply-boot: outro apply vive — sai (o mutex E126)"; exit 0; }
@@ -984,12 +985,12 @@ do_recover() {
 #     escolha — era o laço de era cobrando 8-12s de estabilidade para
 #     cravar o que o evento entregou no MESMO instante.
 save_event() {
-    _agora="$(state_keys 2>/dev/null | sort | md5sum | cut -d' ' -f1)"
+    _estado_agora="$(state_keys 2>/dev/null)"
     # E190 T4 — O ENCERRAMENTO NÃO GRAVA NADA: o wlr-randr falha/muda
     # quando o compositor desce (wayland-0 fechando) — estado VAZIO é a
     # recusa HONESTA (o displays.conf do dono NUNCA é sobrescrito com o
     # lixo da queda da sessão)
-    if [ -z "$_agora" ]; then
+    if [ -z "$_estado_agora" ]; then
         dlog "save-event: wlr-randr sem resposta (sessão fechando?) — NADA grava (o conf do dono fica)"
         return 1
     fi

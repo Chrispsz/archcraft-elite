@@ -395,8 +395,13 @@ fn links_do_networkd(c: &zbus::blocking::Connection) -> Option<Vec<LinkFoto>> {
             continue; // lo/veth/docker/VM não são a rede do ícone
         };
         // o DescribeLink devolve o JSON do networkctl --json: o MESMO
-        // contrato documentado do vtable (a casa não inventa parser)
-        let desc: String = manager.call("DescribeLink", &(idx)).ok()?;
+        // contrato documentado do vtable (a casa não inventa parser).
+        // C13 — erro de UM link (hotplug/race) pula SÓ aquele link: os
+        // demais seguem na foto (o `?` de era apagava a rede inteira).
+        let desc: String = match manager.call("DescribeLink", &(idx)) {
+            Ok(d) => d,
+            Err(_) => continue,
+        };
         let (operacional, ip) = parse_describe_link(&desc);
         fotos.push(LinkFoto {
             nome,

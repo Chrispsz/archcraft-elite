@@ -252,7 +252,7 @@ else
             sleep 0.5
         done
         if [ "$_sock_ok" != 1 ]; then
-            t_skip "vivo: a sessão headless" "o labwc não subiu (últimas linhas: $(tail -2 "$VIVO/labwc.log" 2>/dev/null | tr '\n' ' '))"
+            t_fail "vivo: a sessão headless" "o labwc não subiu (últimas linhas: $(tail -2 "$VIVO/labwc.log" 2>/dev/null | tr '\n' ' '))"
         else
             # a sessão da casa sob o bus de prova (o dbus-run-session
             # veste a session bus REAL dos verbos do daemon)
@@ -348,7 +348,7 @@ else
                     t_fail "vivo: a 2ª instância sai limpa" "rc=$_3a_rc (timeout=124: virou SESSÃO — o lock estava livre?) · dono $_dav (pid $DAEMON_PID) · retrato: $(cat "$VIVO/retrato.txt" 2>/dev/null | tr '\n' ' ') · 3ª.stderr(ALL): $(cat "$VIVO/3a.out" 2>/dev/null | tr '\n' ' ') · dono.stderr: $(tail -8 "$VIVO/daemon.err" 2>/dev/null | tr '\n' ' ')"
                 fi
             else
-                t_skip "vivo: a sessão headless" "o bus.sock não nasceu (stderr: $(tail -3 "$VIVO/daemon.err" 2>/dev/null | tr '\n' ' '))"
+                t_fail "vivo: a sessão headless" "o bus.sock não nasceu (stderr: $(tail -3 "$VIVO/daemon.err" 2>/dev/null | tr '\n' ' '))"
             fi
             kill "$DAEMON_PID" 2>/dev/null || true
             wait "$DAEMON_PID" 2>/dev/null || true
@@ -357,9 +357,10 @@ else
         wait "$LABWC_PID" 2>/dev/null || true
         rm -rf "$VIVO"
     else
-        t_skip "vivo: a sessão headless" "cargo build --release não terminou / elite-daemon ausente"
+        t_fail "vivo: a sessão headless" "cargo build --release falhou ou elite-daemon ausente (falha real de build)"
     fi
 fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase58.txt"
+[ "$FAIL_COUNT" -eq 0 ] || exit 1
 exit 0

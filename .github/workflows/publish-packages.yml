@@ -37,21 +37,50 @@ on:
     # a linha abaixo — o filtro nao enferruja de novo).
     branches: [main]
     paths:
+      # M1 — o gatilho espelha o STAGING INTEIRO do elite-system no
+      # .ci/build.sh (a lista antiga só via usr/local/bin, vendor, crates
+      # e .ci — mudar skel/sddm/polkit/udev/systemd/network/glib/etc não
+      # acordava o Canal nem pedia pkgrel). elite/fragments é ISO-only
+      # (apply-overlay.sh) e NÃO entra aqui.
       - 'elite/airootfs/usr/local/bin/**'
+      - 'elite/airootfs/usr/local/lib/**'
+      - 'elite/airootfs/usr/local/share/**'
+      - 'elite/airootfs/usr/lib/systemd/**'
+      - 'elite/airootfs/usr/lib/udev/**'
+      - 'elite/airootfs/usr/share/sddm/themes/**'
+      - 'elite/airootfs/usr/share/glib-2.0/schemas/**'
+      - 'elite/airootfs/usr/share/icons/**'
+      - 'elite/airootfs/usr/share/xdg-desktop-portal/**'
+      - 'elite/airootfs/etc/skel/**'
+      - 'elite/airootfs/etc/sddm.conf.d/**'
+      - 'elite/airootfs/etc/systemd/**'
+      - 'elite/airootfs/etc/sudoers.d/99-elite-clean'
+      - 'elite/airootfs/etc/polkit-1/rules.d/49-elite.rules'
+      - 'elite/airootfs/etc/polkit-1/rules.d/50-elite-power.rules'
+      - 'elite/airootfs/etc/polkit-1/rules.d/50-elite-network.rules'
+      - 'elite/airootfs/etc/polkit-1/rules.d/50-elite-gamemode.rules'
+      - 'elite/airootfs/etc/iwd/main.conf'
+      - 'elite/airootfs/etc/environment.d/10-elite-gaming.conf'
+      - 'elite/airootfs/etc/sysctl.d/99-elite-performance.conf'
+      - 'elite/airootfs/etc/sysctl.d/99-elite-gaming.conf'
+      - 'elite/airootfs/etc/udev/rules.d/**'
+      - 'elite/airootfs/etc/modules-load.d/elite-ntsync.conf'
+      - 'elite/airootfs/etc/tmpfiles.d/elite-mglru.conf'
+      - 'elite/airootfs/etc/tmpfiles.d/elite-bluetooth.conf'
+      - 'elite/airootfs/etc/modprobe.d/00-elite-btusb.conf'
+      - 'elite/airootfs/etc/bluetooth/**'
+      - 'elite/airootfs/etc/profile.d/10-elite-defaults.sh'
+      - 'elite/airootfs/etc/gamemode.ini'
+      - 'elite/airootfs/etc/xdg/tumbler/tumbler.rc'
+      - 'docs/SCRIPTS.md'
+      - 'docs/SECUREBOOT-GAMING.md'
       - 'vendor/**'
-      # E-auditoria 2026-11-24 (a cura do buraco da auditoria das 16:00):
-      # o fio Rust é conteúdo do ÚNICO (lei E143-corrige — crates/** no
-      # delta do elite-system, pkgrel sobe com Rust), mas o Canal estava
-      # CEGO a crates/: o push d2163b1 (E143-corrige2, 4 arquivos Rust)
-      # não gerou run NENHUMA — a cura do Canal 141 ficou sem revalidação
-      # e o Gate do push ficou só no cargo test local (--no-default-
-      # features, que NUNCA compila o corpo da gui — a classe exata que
-      # só o Canal pega). Agora o Canal enxerga crates/ e re-valida a GUI
-      # compilada em cada push do fio.
+      # E-auditoria 2026-11-24: o fio Rust é conteúdo do ÚNICO (crates/**
+      # no delta do elite-system, pkgrel sobe com Rust) — o Canal enxerga
+      # crates/ e re-valida a GUI compilada em cada push do fio.
       # 1.0-107.2 — O SMOKE É PORTÃO DO CANAL: tests/ci-runtime-smoke.sh roda
       # DENTRO deste workflow (o portão do db) — mudança no smoke sem run do
-      # Canal é a MESMA classe do buraco de crates/ (a cura do smoke 6.5
-      # da 1.0-107.2 ficou sem validação porque o gatilho era cego a ele).
+      # Canal é a MESMA classe do buraco de crates/.
       - 'tests/ci-runtime-smoke.sh'
       - 'crates/**'
       - '.ci/build.sh'
@@ -265,7 +294,7 @@ jobs:
               for nm in elite-system iwgtk; do
                   # E200 F1 → E201 F1 — os pacotes da casa moram em
                   # /work/out/pacotes (elite-system + iwgtk pinado)
-                  keep="$(ls /work/out/pacotes/${nm}-*.pkg.tar.zst ./${nm}-*.pkg.tar.zst 2>/dev/null | head -1 | xargs -r -n1 basename)"
+                  keep="$(ls /work/out/pacotes/${nm}-*.pkg.tar.zst ./${nm}-*.pkg.tar.zst 2>/dev/null | sort -V | tail -1 | xargs -r -n1 basename)"
                   [ -n "$keep" ] || continue
                   gh release view "$TAG" --repo "$REPO" --json assets --jq ".assets[].name" \
                     | grep -E "^${nm}-.*\.pkg\.tar\.zst$" | grep -vxF "$keep" \
@@ -313,7 +342,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          pkgrel="$(grep -B2 "pkgdesc='O sistema da Elite" .ci/build.sh | grep -oE 'pkgrel=[0-9.]+' | head -1 | cut -d= -f2)"
+          # C14 — pkgrel lido do bloco exato do elite-system no template
+          # (awk por seção, nunca grep -B2 em pkgdesc)
+          pkgrel="$(awk '
+              index($0, "pkgname=elite-system") { f=1; next }
+              f && /^pkgrel=/ { sub(/^pkgrel=/, ""); print; exit }
+              f && index($0, "pkgname=") { exit }
+          ' .ci/build.sh)"
           dur() { _a="${1}"; _b="${2}"; [ -n "$_a" ] && [ -n "$_b" ] && echo "$(( _b - _a ))s" || echo "—"; }
           gh_out="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/testing" --jq '[.assets[] | [.name, (.size|tostring)] | @tsv] | .[]' 2>/dev/null || true)"
           {

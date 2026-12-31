@@ -40,9 +40,11 @@ err() {
     exit 1
 }
 
-# JSON remains here only to name the active output in the volume OSD.
-json_sinks() { # o JSON cru dos sinks (vazio no engasgo)
-    "$PACTL" -f json list sinks 2>/dev/null || true
+# v183 — a lista de sinks em TEXTO puro do pactl (sem JSON, sem Python):
+# o bloco de cada Sink # traz Name/Description nas linhas de topo que o awk
+# recorta; o parser é nativo e disponível em qualquer rig da casa.
+sinks_lista() { # o texto cru dos sinks (vazio no engasgo)
+    "$PACTL" list sinks 2>/dev/null || true
 }
 
 sink_padrao() { # o NAME do sink padrão (vazio no engasgo)
@@ -60,24 +62,50 @@ volume_agora() { # a verdade do wpctl (Volume: 0.45 [MUTED]?)
 nome_curto() { # a DESCRIÇÃO do sink padrão (a MESMA régua do audio-out)
     _nc_dflt="$(sink_padrao)"
     [ -n "$_nc_dflt" ] || return 1
-    _nc_out="$(printf '%s' "$(json_sinks)" | DFLT="$_nc_dflt" python3 -c '
-import json, os, sys
-try:
-    sinks = json.load(sys.stdin)
-except Exception:
-    sys.exit(1)
-dflt = os.environ.get("DFLT", "")
-for s in sinks if isinstance(sinks, list) else []:
-    if not isinstance(s, dict):
-        continue
-    if str(s.get("name") or "") == dflt:
-        d = str(s.get("description") or "").strip() or dflt
-        for sep in (" (", ",", " —"):
-            if sep in d:
-                d = d.split(sep)[0].strip()
-        print(d or dflt)
-        sys.exit(0)
-sys.exit(1)')" || _nc_out=""
+    _nc_out="$(sinks_lista | DFLT="$_nc_dflt" awk '
+        function encurta(d,    p, i) {
+            p = 0
+            i = index(d, " ("); if (i > 0 && (p == 0 || i < p)) p = i
+            i = index(d, ",");  if (i > 0 && (p == 0 || i < p)) p = i
+            i = index(d, " —"); if (i > 0 && (p == 0 || i < p)) p = i
+            if (p > 0) {
+                d = substr(d, 1, p - 1)
+                sub(/[[:space:]]+$/, "", d)
+            }
+            return d
+        }
+        function emite(    d) {
+            d = desc
+            sub(/^[[:space:]]+/, "", d)
+            sub(/[[:space:]]+$/, "", d)
+            d = encurta(d)
+            print (d != "" ? d : dflt)
+        }
+        BEGIN { dflt = ENVIRON["DFLT"] }
+        /^Sink #/ {
+            if (name == dflt) { emite(); seen=1; exit }
+            name=""; desc=""; next
+        }
+        /^[[:space:]]*Name:[[:space:]]*/ {
+            if (name == "") {
+                name=$0
+                sub(/^[[:space:]]*Name:[[:space:]]*/, "", name)
+                sub(/[[:space:]]+$/, "", name)
+            }
+            next
+        }
+        /^[[:space:]]*Description:[[:space:]]*/ {
+            if (desc == "") {
+                desc=$0
+                sub(/^[[:space:]]*Description:[[:space:]]*/, "", desc)
+                sub(/[[:space:]]+$/, "", desc)
+            }
+            next
+        }
+        END {
+            if (!seen && name == dflt) emite()
+        }
+    ')" || _nc_out=""
     # v177 — O RÓTULO AMIGÁVEL DO PRO-AUDIO (a bancada do fechamento-176:
     # 'Áudio interno Pro' é o nome de PERFIL do PipeWire, não de gente —
     # o sufixo Pro/Pro N sai e o DEVICE fala: 'Áudio interno' — a mesma

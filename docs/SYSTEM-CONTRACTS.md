@@ -14,14 +14,17 @@ era: o que nunca pode quebrar, em uma leitura.
 |---|---|---|
 | **L2** | Commit com a suíte verde — a porteira roda ANTES do selo (`cargo test --workspace`, `clippy -D warnings`, porteira 0 falhas) | O hábito do agente; o trailer do commit narra as provas |
 | **E41** | O `pkgrel` do `elite-system` sobe **NO MESMO commit** da dose (o guard do build cobra; os crates acompanham o carimbo `1.0.<pkgrel>` no mesmo fôlego) | `.ci/guard-pkgrel.sh` + fase 10/20 (âncoras de versão) |
-| **L4** | Sem tag — o canal é o `origin/main` + o workflow de publicação; a tag `v*` só audita | Fase 20 (contratos do canal) |
+| **L4** | O canal diário publica na prerelease `testing` (push `main`); a tag `v*` constrói a ISO e a release estável pelo `build.yml` (a suíte roda na tag via `tests.yml` e é `needs` do release); a promoção `testing → stable` é dispatch humano (`promover-testing.yml`) e exige checksum e stable existente | Fase 20 (contratos do canal) + workflows |
 
 ## 2. A erradicação do python
 
-- **Zero arquivos `.py` no repositório.** O juiz de XML/INI/Execute da suíte é
-  o `craft-audit` (núcleo std do `craft-tools`), pré-buildado no arranque da
-  porteira. Nenhum gate, hook ou script volta ao python.
-- Juiz: fase 20 (`repo: ZERO arquivo .py no index`).
+- **Zero arquivos `.py` no repositório.** O juiz de XML/INI/YAML/Execute da
+  suíte é o `craft-audit` (núcleo std do `craft-tools`), pré-buildado no
+  arranque da porteira e exportado como `ELITE_JUDGE`; a validação YAML dos
+  workflows usa `craft-audit yaml`, com fallback `yq`/`ruby` e falha
+  determinística se nenhum juiz existir. Nenhum gate, hook ou script volta
+  ao Python.
+- Juiz: fase 20 (`repo: ZERO arquivo .py no index` + validação YAML).
 
 ## 3. A frente gráfica (F28 e vizinhas)
 
@@ -65,6 +68,11 @@ era: o que nunca pode quebrar, em uma leitura.
   pendente sem veredito.
 - O dump da dose (`dump-profundo-v<N>.txt`) é a evidência canônica: cada
   sintoma nomeado vira cura com commit; cada cura vira contrato na suíte.
+- O relatório único pós-atualização é o `scripts/elite-mega-dump.sh`:
+  read-only, zero Python, sem exigir sudo, sem constantes do host, com
+  contador separado do ruído Waydroid e bloco de checagens seguras separado
+  (prova estática: fase 20). O `elite-simula-e-dump` é o gêmeo controlado
+  do dump no rig.
 
 ## 6. A segurança da casa
 
@@ -78,8 +86,14 @@ era: o que nunca pode quebrar, em uma leitura.
 
 ## 7. A identidade do Canal
 
-- `Test Suite` (toda branch) — contratos em ~1,4 min.
-- `Canal testing` (build.yml) — a ISO + o smoke real no labwc headless;
-  a suíte é GATE do build (fail-fast).
+- `Test Suite` (`tests.yml`) — contratos em toda branch/PR e em tag `v*`.
+- `Canal testing [elite-local]` (`publish-packages.yml`) — o canal diário
+  no push do `main`: guard E41 → 0755 → makepkg → smoke real no labwc
+  headless → prerelease `testing`. A release estável não é tocada.
+- `Promover testing → stable` (`promover-testing.yml`) — dispatch humano:
+  coleta a `testing`, exige checksum e versão inteira, e regrava a release
+  estável existente (`releases/latest`) com prova db↔assets.
+- `Build Elite ISO` (`build.yml`, tag `v*`) — ISO + pacotes; lint, suíte,
+  build, verify e verify-install são gates do release (`needs`).
 - A publicação é o espelho da árvore: uma versão só no ar de cada pacote
   da casa (`elite-system`, `iwgtk`).

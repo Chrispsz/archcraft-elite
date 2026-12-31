@@ -4942,7 +4942,22 @@ pkgver=1.0
 #      nome_curto do elite-select) + a era no papel (o release doc
 #      1.0-181.0 e o MODO-MANUTENCAO). ZERO hardcode de hardware (a
 #      lei segue: universal, AMD, NVIDIA, Intel, notebook e desktop).
-pkgrel=182.0
+#      v184.0 (1.0-184.0): AUDITORIA — LOTES 2/3/4 (C6-C11, C13-C14, M1,
+#      M5/M6/M7/M8/M9/M10, L1/L2, L4): ciclo de vida de locks (nunca
+#      deslinkar lock em uso; ELITE_LOCK_FD validado com CLOEXEC; flock
+#      com veredito distinto), identidade de PID com comm/dono/starttime
+#      (dock e gravação do portal serializada com lock, pidfile atômico
+#      e kill verificado), persistência com reserva sob o mesmo mutex do
+#      rename e poda do mapa, leitura de quadros do bus sem recv_frame
+#      bloqueante pós-POLLIN, rede pula só o link que falhou, screensaver
+#      separa NameHasNoOwner/ServiceUnknown de erro transitório e calcula
+#      GetActiveTime do hyprlock, versões alinhadas (crates GUI 1.0.184;
+#      daemon usa CARGO_PKG_VERSION em vez do literal 2.2.0), testes/CI
+#      sem falhas viradas SKIP, YAML/shellcheck sem Python, hermetismo do
+#      rig 45/hardware, cobertura do guard-pkgrel e staging, versão/checksum
+#      determinísticos nos workflows, dev-sync e ci-health-check completos,
+#      mega-dump zero-Python somente-leitura em seções.
+pkgrel=184.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

@@ -7228,20 +7228,6 @@ else
     tlog "scx: scx_lavd não instalado — o BORE do kernel segue como chão (a unit fica PULADA, nunca FAILED)"
 fi
 
-# ── 1.0-93 — O GRUB SEM MITIGAÇÕES E SEM WATCHDOG (a ordem do dono:
-#      desktop de jogo — mitigations=off + nowatchdog no
-#      GRUB_CMDLINE_LINUX_DEFAULT; o mkconfig só roda se MUDOU de
-#      verdade — o rebuild fantasma morre, a lei E130) ─────────────────
-_ensure_token /etc/default/grub mitigations=off       && { tlog "grub: mitigations=off entrou (a ordem 1.0-93 — o desktop de jogo sem o imposto de espectre/meltdown)"; _grub_mudou=1; }
-_ensure_token /etc/default/grub nowatchdog            && { tlog "grub: nowatchdog entrou (o watchdog de softlockup do desktop é custo sem serviço)"; _grub_mudou=1; }
-if [ "${_grub_mudou:-0}" = 1 ] && command -v grub-mkconfig >/dev/null 2>&1; then
-    if grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; then
-        tlog "grub: grub-mkconfig rodou (o cmdline 1.0-93 vale no PRÓXIMO boot)"
-    else
-        tlog "grub: grub-mkconfig falhou (os tokens ficaram no default/grub — o próximo tune/primeiro boot re-tenta)"
-    fi
-fi
-
 # F28-c (1.0-148) → v153 (F33) → v162 — A SAGA DO TEMA DO BOOT TERMINA NO
 #      PADRÃO LIMPO: F4 plantou o AMOLED cravado, F5 (1.0-124) matou,
 #      F28-c (1.0-148) restaurou o padrão do Archcraft, F31 apoiou a

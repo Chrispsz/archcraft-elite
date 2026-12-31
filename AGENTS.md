@@ -27,7 +27,8 @@ Regras mínimas para qualquer modelo/agente trabalhar neste repo sem regredir a 
 bash tests/run-tests.sh                       # porteira: GO com 0 falhas
 shellcheck -S warning -x <scripts editados>   # o mesmo gate do job lint
 bash -n <scripts editados> ; git diff --check
-python3 -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"  # se tocou workflows
+# se tocou workflows: valide o YAML com parser não-Python (yaml/yq/ruby ou
+# o gate da suíte) — python3 é proibido no repo (lei 7)
 ```
 
 ## Onde mora o quê
@@ -38,6 +39,8 @@ python3 -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('.githu
   (Canal testing), `promover-testing.yml` (dispatch), `verify-install.yml` (gate). Os do
   PR #1 (`iso-monthly`, `maintenance*`, `publish-artifact`) estão mortos — não referencie.
 - `docs/releases/` e `docs/gestao/` são diários históricos (append-only).
+- `docs/KNOWN_ISSUES.md` — registro vivo de defeitos confirmados (aberto até
+  correção + contrato); `docs/AUDIT_SUMMARY.md` — última auditoria e limites.
 
 Em conflito entre doc e código: o código vivo e a suíte de contratos são a verdade;
 corrija a doc no mesmo commit.

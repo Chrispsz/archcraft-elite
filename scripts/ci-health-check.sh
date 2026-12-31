@@ -33,13 +33,22 @@ sem_credencial() {
     exit 0
 }
 
+# M8 — FONTE ÚNICA dos workflows vivos: arquivo .yml ↔ nome do workflow.
+# Os dois modos (gh e REST) leem ESTA lista; os mortos do PR #1
+# (iso-monthly, maintenance*, publish-artifact) não entram.
+WORKFLOWS=(
+    "tests.yml|Test Suite"
+    "publish-packages.yml|Canal testing [elite-local]"
+    "promover-testing.yml|Promover testing → stable"
+    "build.yml|Build Elite ISO"
+    "verify-install.yml|Verify Install (QEMU)"
+)
+
 # ── a escada: gh autenticado primeiro, REST com token depois ────────────
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     printf '── ci-health-check (gh): %s — últimos %s runs\n' "$REPO_ARG" "$N_RUNS"
-    # a faxina de CI do 1.0-174 — a lista é a dos workflows VIVOS (os
-    # mortos do PR #1 — iso-monthly, maintenance, maintenance-cron,
-    # publish-artifact — não voltam ao vigia)
-    for wf in "Test Suite" "Canal testing [elite-local]" "Promover testing → stable"; do
+    for item in "${WORKFLOWS[@]}"; do
+        wf="${item#*|}"
         printf '\n── workflow: %s\n' "$wf"
         gh run list --repo "$REPO_ARG" --workflow "$wf" --limit "$N_RUNS" \
             --json displayTitle,status,conclusion,createdAt \
@@ -52,9 +61,8 @@ fi
 TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 if [ -n "$TOKEN" ]; then
     printf '── ci-health-check (REST): %s — últimos %s runs\n' "$REPO_ARG" "$N_RUNS"
-    # a faxina de CI do 1.0-174 — os workflows VIVOS por arquivo (o
-    # maintenance-cron.yml de era morreu com o PR #1)
-    for wf in "tests.yml" "publish-packages.yml" "build.yml"; do
+    for item in "${WORKFLOWS[@]}"; do
+        wf="${item%%|*}"
         printf '\n── workflow: %s\n' "$wf"
         curl -fsSL --max-time 30 \
             -H "Authorization: Bearer ${TOKEN}" \

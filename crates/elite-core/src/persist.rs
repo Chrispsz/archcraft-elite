@@ -54,13 +54,32 @@ static SEQUENCIA: AtomicU64 = AtomicU64::new(0);
 /// supersede a anterior do MESMO path — ver write_atomic_seq).
 static ULTIMA: Mutex<Option<HashMap<PathBuf, u64>>> = Mutex::new(None);
 
+/// C10 — o teto do mapa de reservas: paths temporários/rotativos não
+/// podem crescer a memória do processo sem fim. Ao passar do teto, as
+/// reservas mais antigas (menor sequência) são podadas — a reserva nova
+/// do path que está escrevendo nunca sai.
+const ULTIMA_MAX: usize = 256;
+
 /// reserva o número da sequência e registra a reserva MAIS NOVA do path.
 fn reserva(path: &Path) -> u64 {
     let n = SEQUENCIA.fetch_add(1, Ordering::SeqCst);
-    ULTIMA
-        .lock().unwrap_or_else(|e| e.into_inner())
-        .get_or_insert_with(HashMap::new)
-        .insert(path.to_path_buf(), n);
+    let mut guarda = ULTIMA.lock().unwrap_or_else(|e| e.into_inner());
+    let mapa = guarda.get_or_insert_with(HashMap::new);
+    mapa.insert(path.to_path_buf(), n);
+    if mapa.len() > ULTIMA_MAX {
+        // poda as reservas mais velhas até caber no teto (mantém a nova)
+        while mapa.len() > ULTIMA_MAX {
+            let Some((velho, _)) = mapa
+                .iter()
+                .filter(|(p, _)| p.as_path() != path)
+                .min_by_key(|(_, seq)| **seq)
+                .map(|(p, seq)| (p.clone(), *seq))
+            else {
+                break;
+            };
+            mapa.remove(&velho);
+        }
+    }
     n
 }
 
@@ -85,21 +104,23 @@ fn write_atomic_seq(path: &Path, bytes: &[u8], minha: u64) -> std::io::Result<()
         f.write_all(bytes)?;
         f.sync_all()?;
     }
-    // A GUARDA: uma reserva mais nova do MESMO path já existe — a
-    // escrita daqui é ATRASADA (a mais nova vence) e é DESCARTADA com
-    // o tmp fora do chão (o estado novo nunca é enterrado pelo velho)
-    let superseded = {
-        let ultima = ULTIMA.lock().unwrap_or_else(|e| e.into_inner());
-        match ultima.as_ref().and_then(|m| m.get(path)) {
-            Some(&n) => n != minha,
-            None => false,
-        }
+    // C10 — A GUARDA E O RENAME SOB O MESMO MUTEX: entre julgar
+    // superseded e renomear, outra reserva do MESMO path não pode
+    // atravessar (reserva() também toma o mutex), então a escrita
+    // atrasada NUNCA vence a nova depois do julgamento.
+    let ultima = ULTIMA.lock().unwrap_or_else(|e| e.into_inner());
+    let superseded = match ultima.as_ref().and_then(|m| m.get(path)) {
+        Some(&n) => n != minha,
+        None => false,
     };
     if superseded {
+        drop(ultima);
         let _ = std::fs::remove_file(&tmp);
         return Ok(()); // a escrita mais NOVA vence (descartada, não falha)
     }
-    std::fs::rename(&tmp, path)?;
+    let resultado = std::fs::rename(&tmp, path);
+    drop(ultima);
+    resultado?;
     Ok(())
 }
 
@@ -207,6 +228,24 @@ mod tests {
         write_atomic(&p1, b"c\n").unwrap(); // a última do MESMO path vence
         assert_eq!(read_if_exists(&p1).unwrap(), b"c\n");
         assert_eq!(read_if_exists(&p2).unwrap(), b"b\n");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn c10_o_mapa_de_reservas_e_podado_no_teto() {
+        let dir = workdir("poda");
+        for i in 0..(ULTIMA_MAX + 32) {
+            let p = dir.join(format!("estado-{i}"));
+            let _ = reserva(&p);
+        }
+        let guarda = ULTIMA.lock().unwrap_or_else(|e| e.into_inner());
+        let mapa = guarda.as_ref().expect("o mapa nasceu");
+        assert!(
+            mapa.len() <= ULTIMA_MAX,
+            "o mapa de reservas não cresce sem fim (achei {})",
+            mapa.len()
+        );
+        drop(guarda);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

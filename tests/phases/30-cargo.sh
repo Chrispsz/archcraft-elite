@@ -17,12 +17,15 @@ export PATH="$HOME/.cargo/bin:$PATH"
 # vestem .unwrap()/.expect(); o awk descasca o #[cfg(test)] e o carimbo
 # de invariante decide os .expect( que ficam. O juiz é STD puro — corre
 # MESMO sem cargo (o contrato é do FONTE, não da toolchain).
-if bash "$REPO/tests/lib/sem_unwrap.sh" >/tmp/elite-sem-unwrap.out 2>&1; then
+SEM_UNWRAP_OUT="$(mktemp /tmp/elite-sem-unwrap-XXXXXX)"
+trap 'rm -f "$SEM_UNWRAP_OUT"' EXIT
+if bash "$REPO/tests/lib/sem_unwrap.sh" >"$SEM_UNWRAP_OUT" 2>&1; then
     t_ok "juiz F28: zero .unwrap()/.expect() em runtime (o SIGABRT de 20:15:33 não tem onde nascer)"
 else
     t_fail "juiz F28: zero .unwrap()/.expect() em runtime" \
-        "$(head -4 /tmp/elite-sem-unwrap.out | tr '\n' ' ')"
+        "$(head -4 "$SEM_UNWRAP_OUT" | tr '\n' ' ')"
 fi
+rm -f "$SEM_UNWRAP_OUT"
 
 if ! command -v cargo >/dev/null 2>&1; then
     t_skip "cargo test --workspace (os 90+ contratos do núcleo)" \

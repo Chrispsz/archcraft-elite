@@ -72,6 +72,56 @@ pub fn send_frame(w: &mut impl Write, msg: &BusMsg) -> Result<(), IpcError> {
     Ok(())
 }
 
+/// C11 — O LEITOR DE QUADROS POR ESTADO (o antídoto do `recv_frame`
+/// bloqueante depois do `poll`): os bytes que chegam do fd são
+/// empilhados num buffer POR CONEXÃO; `quadro()` só devolve uma
+/// mensagem quando o comprimento + o JSON INTEIRO já estão no buffer —
+/// um quadro parcial (ou um par que travou no meio) NUNCA prende a
+/// thread: o poll volta a cada fatia, confere a vida do servidor e
+/// fecha/retoma sem perder o alinhamento do fio.
+pub struct LeitorQuadros {
+    buf: Vec<u8>,
+}
+
+impl LeitorQuadros {
+    pub fn novo() -> Self {
+        Self { buf: Vec::new() }
+    }
+
+    /// empilha bytes lidos do fd (o chamador lê o que o poll autorizou).
+    pub fn alimenta(&mut self, dados: &[u8]) {
+        self.buf.extend_from_slice(dados);
+    }
+
+    /// TRUE = sobrou meio quadro no buffer (o EOF nesse estado é
+    /// truncamento, não fim limpo).
+    pub fn tem_parcial(&self) -> bool {
+        !self.buf.is_empty()
+    }
+
+    /// Extrai o próximo quadro COMPLETO do buffer; `Ok(None)` = ainda
+    /// falta byte (o fio segue alinhado para a próxima leitura).
+    pub fn quadro(&mut self) -> Result<Option<BusMsg>, IpcError> {
+        if self.buf.len() < 4 {
+            return Ok(None);
+        }
+        let len = u32::from_le_bytes([self.buf[0], self.buf[1], self.buf[2], self.buf[3]]);
+        if len > FRAME_MAX {
+            return Err(IpcError::FrameTooBig(len));
+        }
+        if len == 0 {
+            return Err(IpcError::Truncated);
+        }
+        let total = 4usize.saturating_add(len as usize);
+        if self.buf.len() < total {
+            return Ok(None);
+        }
+        let msg = serde_json::from_slice::<BusMsg>(&self.buf[4..total])?;
+        self.buf.drain(..total);
+        Ok(Some(msg))
+    }
+}
+
 /// Lê um quadro completo (len LE + json) — `Ok(None)` = o par fechou LIMPO
 /// antes de qualquer byte (fim de fio legítimo).
 pub fn recv_frame(r: &mut impl Read) -> Result<Option<BusMsg>, IpcError> {
@@ -233,6 +283,33 @@ mod tests {
         let mut cur = Cursor::new(wire);
         let err = recv_frame(&mut cur).unwrap_err();
         assert!(matches!(err, IpcError::Truncated));
+    }
+
+    #[test]
+    fn c11_leitor_por_estado_completa_quadro_fatiado_sem_bloquear() {
+        let m1 = BusMsg::Hello { who: "craft-bar-rs".into() };
+        let m2 = BusMsg::GameMode(GameModeState {
+            active: false,
+            profile: PowerProfile::Balanced,
+        });
+        let mut wire = Vec::new();
+        send_frame(&mut wire, &m1).unwrap();
+        send_frame(&mut wire, &m2).unwrap();
+        let mut leitor = LeitorQuadros::novo();
+        // byte a byte: cada alimentação incompleta devolve Ok(None) e o
+        // buffer guarda o alinhamento até o fechamento do quadro
+        let mut saidas = Vec::new();
+        for b in &wire {
+            leitor.alimenta(&[*b]);
+            while let Some(msg) = leitor.quadro().unwrap() {
+                saidas.push(msg);
+            }
+            if leitor.tem_parcial() {
+                assert!(leitor.quadro().unwrap().is_none());
+            }
+        }
+        assert_eq!(saidas, vec![m1, m2]);
+        assert!(!leitor.tem_parcial(), "sem resíduo no fim dos dois quadros");
     }
 
     #[test]

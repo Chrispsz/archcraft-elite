@@ -39,7 +39,7 @@ TARGET="${ELITE_DEV_TARGET:-$CRATES/target}"
 DEV_BIN="${ELITE_DEV_BIN:-$HOME/.local/bin}"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/elite"
 
-ALVO="gui"      # bar | dock | all | tools
+ALVO="gui"      # gui (barra+dock) | bar | dock | all
 DO_COMPILE=1
 DO_DAEMON=0
 DO_SMOKE=0
@@ -72,10 +72,16 @@ if [ "$DO_COMPILE" = 1 ] && ! command -v cargo >/dev/null 2>&1; then
 fi
 
 # ── o que compilar (o alvo escolhe a família; elite-core arrastra todos) ──
+# M7 — o alvo default "gui" (barra+dock) tem ramo próprio; CRATES_BUILD
+# nasce definido ANTES do case (nunca unset sob set -u) e o --all cobre
+# TODOS os membros do workspace (inclusive o portal-chooser e os bins novos
+# do craft-tools: craft-audit e craft-osd).
+CRATES_BUILD=(craft-bar-rs craft-dock-rs)
 case "$ALVO" in
-    bar)   CRATES_BUILD=(craft-bar-rs) ;;
-    dock)  CRATES_BUILD=(craft-dock-rs) ;;
-    all)   CRATES_BUILD=(elite-daemon craft-bar-rs craft-dock-rs craft-dump-rs craft-tools) ;;
+    gui)  CRATES_BUILD=(craft-bar-rs craft-dock-rs) ;;
+    bar)  CRATES_BUILD=(craft-bar-rs) ;;
+    dock) CRATES_BUILD=(craft-dock-rs) ;;
+    all)  CRATES_BUILD=(elite-daemon craft-bar-rs craft-dock-rs craft-dump-rs craft-tools craft-portal-chooser) ;;
 esac
 
 BINS_DE() { # BINS_DE <crate> — os binários que o crate pariu
@@ -84,7 +90,8 @@ BINS_DE() { # BINS_DE <crate> — os binários que o crate pariu
         craft-bar-rs)  echo "craft-bar-rs" ;;
         craft-dock-rs) echo "craft-dock-rs" ;;
         craft-dump-rs) echo "craft-dump" ;;
-        craft-tools)   echo "craft-update craft-clean craft-help" ;;
+        craft-tools)   echo "craft-update craft-clean craft-help craft-audit craft-osd" ;;
+        craft-portal-chooser) echo "craft-portal-chooser" ;;
     esac
 }
 
@@ -109,8 +116,8 @@ if [ "$DO_COMPILE" = 1 ]; then
         if [ -n "${core_novo:-}" ]; then
             printf '  elite-core mudou (%s) — a gui inteira recompila\n' "${core_novo#$CRATES/}"
             case "$ALVO" in
-                bar)  CRATES_BUILD=(craft-bar-rs craft-dock-rs) ;;
-                dock) CRATES_BUILD=(craft-bar-rs craft-dock-rs) ;;
+                all)  CRATES_BUILD=(elite-daemon craft-bar-rs craft-dock-rs craft-dump-rs craft-tools craft-portal-chooser) ;;
+                *)    CRATES_BUILD=(craft-bar-rs craft-dock-rs) ;;
             esac
         fi
     fi
@@ -148,11 +155,11 @@ NA_POSSO=0
 [ -n "${WAYLAND_DISPLAY:-}" ] || { printf 'dev-sync: sem WAYLAND_DISPLAY — rode DENTRO da sessão labwc\n' >&2; NA_POSSO=1; }
 if [ "$NA_POSSO" = 0 ]; then
     case "$ALVO" in
-        bar|all) [ -x "$DEV_BIN/craft-bar-rs" ] && reinicia_vaga craft-bar-rs "$DEV_BIN/craft-bar-rs" bars.log \
+        bar|gui|all) [ -x "$DEV_BIN/craft-bar-rs" ] && reinicia_vaga craft-bar-rs "$DEV_BIN/craft-bar-rs" bars.log \
                      && printf '  barra: reiniciada (%s/craft-bar-rs — o daemon adota)\n' "$DEV_BIN" ;;
     esac
     case "$ALVO" in
-        dock|all) [ -x "$DEV_BIN/craft-dock-rs" ] && reinicia_vaga craft-dock-rs "$DEV_BIN/craft-dock-rs" dock.log \
+        dock|gui|all) [ -x "$DEV_BIN/craft-dock-rs" ] && reinicia_vaga craft-dock-rs "$DEV_BIN/craft-dock-rs" dock.log \
                       && printf '  dock: reiniciada (%s/craft-dock-rs — o daemon adota)\n' "$DEV_BIN" ;;
     esac
     if [ "$DO_DAEMON" = 1 ]; then

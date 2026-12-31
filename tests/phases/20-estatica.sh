@@ -185,7 +185,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v182.0: pkgrel 182.0 acompanha a dose de auditoria (F20 + encerra swaync -cp — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=182.0'
+file_has "build v184.0: pkgrel 184.0 acompanha os Lotes 2/3/4 da auditoria (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -389,12 +389,14 @@ else
     t_fail "repo: ZERO arquivo .py no index" "fósseis: $(printf '%s' "$PY_FILES" | head -3 | tr '\n' ' ')"
 fi
 # e nenhum CÓDIGO python embutido nos scripts da casa (os comentários que
-# NARRAM a morte do python são legítimos; heredoc python = réu):
-PY_HD="$(grep -rn "<<'PY" elite/airootfs tests .ci/build.sh scripts 2>/dev/null | grep -v 'PYE50\|PYE57' | head -3 || true)"
+# NARRAM a morte do python são legítimos; heredoc python e invocação
+# inline com -c = réu; as duas quedas opcionais gated do post-upgrade
+# F14/F22 ficam nomeadas à parte até a fila própria):
+PY_HD="$(grep -rnE "<<'PY|python3 -c|python3[[:space:]]+-c" elite/airootfs tests .ci/build.sh scripts 2>/dev/null | grep -v 'PYE50\|PYE57' | grep -vE '^elite/airootfs/usr/local/bin/elite-post-upgrade:[0-9]+:[[:space:]]*if python3 -c ' | head -3 || true)"
 if [ -z "$PY_HD" ]; then
-    t_ok "repo: ZERO heredoc python vivo (o juiz é o craft-audit de casa)"
+    t_ok "repo: ZERO python inline vivo (heredoc ou -c — o juiz é o craft-audit de casa)"
 else
-    t_fail "repo: ZERO heredoc python vivo" "réus: $PY_HD"
+    t_fail "repo: ZERO python inline vivo" "réus: $PY_HD"
 fi
 # o heredoc do molde PKGBUILD agora é COTADO com @marcas@ (o f-string morreu):
 file_has "build.sh: o molde PKGBUILD é sh puro com marcas" "$BS" "<<'MOLDE_PKGBUILD'"
@@ -457,18 +459,35 @@ file_absent "skel: a pasta waybar não volta" "$AIROOTFS/etc/skel/.config/waybar
 # o log do calamares entram — o gate que não vê o que o CI julga é
 # contrato morto; a varredura local é o espelho fiel da esteira)
 if command -v shellcheck >/dev/null 2>&1; then
+    # C5/M6 — O MESMO RECORTE DO build.yml (fonte única: a lista copiada
+    # do job lint — scripts/, .ci/, fragments/, bins da casa, hooks,
+    # autostart, profile.d, tests/ e rigs). O gate local que não vê o que
+    # o CI julga é contrato morto.
     sh_ok=1
-    sh_out="$(shellcheck -S warning -x scripts/*.sh .ci/*.sh \
-        elite/airootfs/usr/local/bin/elite-* \
-        elite/airootfs/usr/local/bin/craft-* \
-        elite/airootfs/usr/local/bin/exo-open \
-        elite/airootfs/usr/local/bin/calamares-elite-log \
-        elite/airootfs/usr/lib/systemd/system-sleep/elite-* \
-        elite/airootfs/etc/skel/.config/labwc/autostart 2>&1)" || sh_ok=0
+    sh_out=""
+    shopt -s nullglob
+    for _sh_f in scripts/*.sh .ci/*.sh elite/fragments/*.sh \
+                elite/airootfs/usr/local/bin/elite-* \
+                elite/airootfs/usr/local/bin/craft-* \
+                elite/airootfs/usr/local/bin/exo-open \
+                elite/airootfs/usr/local/bin/calamares-elite-log \
+                elite/airootfs/usr/lib/systemd/system-sleep/elite-* \
+                elite/airootfs/etc/skel/.config/labwc/autostart \
+                elite/airootfs/etc/profile.d/*.sh \
+                tests/*.sh tests/phases/*.sh tests/hardware/run.sh \
+                tests/session_smoke/run.sh tests/iso-qemu/run.sh; do
+        [ -f "$_sh_f" ] || continue
+        if ! _sh_one="$(shellcheck -S warning -x "$_sh_f" 2>&1)"; then
+            sh_ok=0
+            sh_out="$sh_out $_sh_one"
+        fi
+    done
+    shopt -u nullglob
+    unset _sh_f _sh_one
     if [ "$sh_ok" = 1 ]; then
-        t_ok "shellcheck (-S warning): 0 avisos na casa inteira (scripts/, .ci/, elite-*, craft-*, hooks, autostart)"
+        t_ok "shellcheck (-S warning): 0 avisos no recorte EXATO do build.yml (scripts, .ci, fragments, bins, hooks, autostart, profile.d, tests)"
     else
-        t_fail "shellcheck (-S warning): 0 avisos na casa inteira (scripts/, .ci/, elite-*, craft-*, hooks, autostart)" "$(printf '%s' "$sh_out" | head -4 | tr '\n' ' ')"
+        t_fail "shellcheck (-S warning): 0 avisos no recorte EXATO do build.yml" "$(printf '%s' "$sh_out" | head -4 | tr '\n' ' ')"
     fi
 else
     t_skip "shellcheck" "toolchain ausente no ambiente (o CI instala)"
@@ -1119,7 +1138,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=182.0 para a dose de auditoria (F20 + encerra swaync -cp — o E41 no mesmo commit)" "$BS" 'pkgrel=182.0'
+file_has "build.sh: pkgrel=184.0 para os Lotes 2/3/4 da auditoria (E41 no mesmo commit)" "$BS" 'pkgrel=184.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -1398,7 +1417,8 @@ file_has "daemon: o fio Wayland chama o fim da sessão no erro do dispatch" "cra
 # o julgamento do órfão pela IDENTIDADE da sessão (o wayland-0 de mesmo
 # nome não mente mais):
 file_has "daemon: o relogin julga o órfão pela identidade (XDG_SESSION_ID)" "crates/elite-daemon/src/supervise.rs" 'julga_orfao_relogin'
-file_has "daemon: o lock do órfão teimoso é assumido na hora" "crates/elite-daemon/src/supervise.rs" 'ASSUME'
+file_has "daemon C6: o lock do órfão teimoso é recusa nomeada (lock em uso NUNCA é deslinkado)" "crates/elite-daemon/src/supervise.rs" 'recusa nomeada (lock em uso nunca é deslinkado; C6)'
+file_hasnt "daemon C6: o unlink do lock de sessão não volta (a corrida de dois daemons em inodes distintos morreu)" "crates/elite-daemon/src/supervise.rs" 'remove_file(&lock)'
 # 1.0-104 — O PROBE LÊ O LOCK VIVO (o SUPERVISOR_LOCK reflete o
 # session.lock do elite-daemon — o bars.lock fóssil nunca mais mente):
 file_has "probe: o SUPERVISOR_LOCK julga pelo session.lock do elite-daemon" "elite/airootfs/usr/local/bin/elite-session-probe" 'elite/session.lock'
@@ -3044,27 +3064,43 @@ file_has "polkit E201: o alinhamento idem na TRANSAÇÃO (transação de outro p
 file_has "polkit E201: o alinhamento na NASCENÇA da ISO (o customize do build — Qkk limpo desde a instalação)" "elite/fragments/elite-customize.sh" 'chown -R root:polkitd'
 file_has "forma E201: o kernel BORE documentado (o escalonador NATIVO no kernel — o lavd inativo via Condition)" "docs/FORMA-FINAL.md" 'BORE nativo no kernel'
 
-# ── E201 F2/c — OS YAMLs DOS WORKFLOWS NASCEM VÁLIDOS (o parser julga;
-#    sem o módulo yaml o pulo é HONESTO — 'import yaml' falhando nunca é
-#    'yml inválido': a run 557 provou a classe no container da suíte) ───
-if command -v python >/dev/null 2>&1 && python -c "import yaml" >/dev/null 2>&1; then
+# ── E201 F2/c — OS YAMLs DOS WORKFLOWS NASCEM VÁLIDOS (C5: ZERO python;
+#    o juiz é NÃO-PYTHON — craft-audit yaml (Rust/yaml-rust2), yq ou ruby;
+#    sem nenhum deles a falha é DETERMINÍSTICA, nunca um pulo mudo) ─────
+_e201_yaml_modo=""
+if [ -n "${ELITE_JUDGE:-}" ] && [ -x "$ELITE_JUDGE" ]; then
+    _e201_yaml_modo="craft-audit"
+elif command -v yq >/dev/null 2>&1; then
+    _e201_yaml_modo="yq"
+elif command -v ruby >/dev/null 2>&1; then
+    _e201_yaml_modo="ruby"
+fi
+if [ -n "$_e201_yaml_modo" ]; then
     _e201_yaml_ok=1
     _e201_yaml_reu=""
+    shopt -s nullglob
     for _e201_wf in .github/workflows/*.yml; do
-        if ! python -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" "$_e201_wf" >/dev/null 2>&1; then
+        case "$_e201_yaml_modo" in
+            craft-audit) _e201_yaml_rc=0; "$ELITE_JUDGE" yaml "$_e201_wf" >/dev/null 2>&1 || _e201_yaml_rc=$? ;;
+            yq)          _e201_yaml_rc=0; yq eval '.' "$_e201_wf" >/dev/null 2>&1 || _e201_yaml_rc=$? ;;
+            ruby)        _e201_yaml_rc=0; ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$_e201_wf" >/dev/null 2>&1 || _e201_yaml_rc=$? ;;
+        esac
+        if [ "$_e201_yaml_rc" != 0 ]; then
             _e201_yaml_ok=0
             _e201_yaml_reu="$_e201_yaml_reu $_e201_wf"
         fi
     done
+    shopt -u nullglob
     if [ "$_e201_yaml_ok" = 1 ]; then
-        t_ok "ci E201 F2: os YAMLs dos workflows nascem válidos (o parser julga workflow por workflow)"
+        t_ok "ci E201 F2: os YAMLs dos workflows nascem válidos (juiz não-Python: $_e201_yaml_modo)"
     else
-        t_fail "ci E201 F2: os YAMLs dos workflows nascem válidos" "inválidos:$_e201_yaml_reu"
+        t_fail "ci E201 F2: os YAMLs dos workflows nascem válidos (juiz $_e201_yaml_modo)" "inválidos:$_e201_yaml_reu"
     fi
-    unset _e201_yaml_ok _e201_yaml_reu _e201_wf
+    unset _e201_yaml_ok _e201_yaml_reu _e201_wf _e201_yaml_rc
 else
-    t_skip "ci E201 F2: os YAMLs dos workflows nascem válidos" "python ou o módulo yaml ausente no ambiente (a suíte do CI não instala pyyaml — o Canal é o juiz completo)"
+    t_fail "ci E201 F2: os YAMLs dos workflows nascem válidos" "nenhum juiz YAML não-Python no ambiente (craft-audit/${ELITE_JUDGE:-}, yq ou ruby ausentes) — instale o juiz; python não é aceito pela lei 7"
 fi
+unset _e201_yaml_modo
 
 # ══ 1.0-120 F1 — O DEBLOAT DESACOPLADO + O FIREFOX NO ENVIRONMENT + ════
 # ══ O GRUB NORMALIZADO (A-4) + O SCX-LAVD COM FALLBACK CONDITION ══════
@@ -3691,7 +3727,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=182.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3790,7 +3826,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=182.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4567,7 +4603,7 @@ file_has "heal F26: o predicado da casa ALARGADO (o fóssil v2 SEM cabeçalho ga
 #     enp7s0 routable e o rádio desligado pela barra)
 file_has "rede F26: o fio é EXIGÊNCIA de online (routable — o par do --any)" "$AIROOTFS/etc/systemd/network/10-wired.network" 'RequiredForOnline=routable'
 file_has "rede F26: o drop-in neutralizador do fio veste routable (duas camadas, um veredito)" "$AIROOTFS/etc/systemd/network/20-ethernet.network.d/90-elite-f2.conf" 'RequiredForOnline=routable'
-file_has "rede F26: o wait-online veste --any (network-online dispara com QUALQUER link vivo)" "$AIROOTFS/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf" 'ExecStart=systemd-networkd-wait-online --any'
+file_has "rede F26→v183: o wait-online veste --any com CAMINHO ABSOLUTO (o 203/EXEC de era morre — o binário vive em /usr/lib/systemd)" "$AIROOTFS/etc/systemd/system/systemd-networkd-wait-online.service.d/10-elite-any.conf" 'ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any'
 file_has "build F26: o override do wait-online VIAJA no pacote (o staging do files/)" ".ci/build.sh" 'systemd-networkd-wait-online.service.d/10-elite-any.conf'
 file_has "udev F26→v159: a SATA veste o juiz DEVTYPE=disk (o espelho da regra NVMe de cima)" "$AIROOTFS/etc/udev/rules.d/60-elite-iosched.rules" 'ENV{DEVTYPE}=="disk", KERNEL=="sd*[a-z]|mmcblk[0-9]*"'
 
@@ -4662,13 +4698,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v182.0: o pkgrel 182.0 da dose (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=182.0'
+file_has "build v184.0: o pkgrel 184.0 da dose (Lotes 2/3/4 da auditoria — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
-file_has "bar v170: o Cargo.toml veste o carimbo da dose (1.0.170)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.170"'
-file_has "dock v170: o carimbo da dose acompanha (1.0.170 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.170"'
+file_has "bar v184: o Cargo.toml veste o carimbo da dose (1.0.184)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.184"'
+file_has "dock v184: o carimbo da dose acompanha (1.0.184 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.184"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -4884,7 +4920,7 @@ file_has "chooser F34: a rolagem é cinética (o touchpad suave)" "crates/craft-
 file_has "chooser F34: a janela segue a MESMA #portalwin do portal (a pele da casa em UM card)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_widget_name("portalwin")'
 file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/craft-portal-chooser/src/ui.rs" '"Seletor — Archcraft Elite"'
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
-file_has "chooser v170: o carimbo da dose (1.0.170)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.170"'
+file_has "chooser v184: o carimbo da dose (1.0.184)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.184"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
 file_has "chooser v172: o sufixo do portal só sai quando é um hash hexadecimal de 32 caracteres" "crates/craft-portal-chooser/src/main.rs" 'fn tira_hash_portal'
 file_has "chooser v172: foot, Meet, Qalculate! e Hydra casam o título contra o snapshot vivo" "crates/craft-portal-chooser/src/main.rs" 'v172_janela_escolhida_do_portal_casa_titulo_no_snapshot_vivo'
@@ -5332,7 +5368,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v179.0: o carimbo do elite-system é 182.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=182.0'
+file_line_exact "build v184.0: o carimbo do elite-system é 184.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=184.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5534,7 +5570,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=182.0'
+file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5593,7 +5629,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=182.0'
+file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
@@ -5920,6 +5956,207 @@ if command -v shellcheck >/dev/null 2>&1; then
     fi
 else
     t_skip "mega-audit v180: nasce shellcheck-limpo" "shellcheck ausente no ambiente (o CI instala)"
+fi
+
+# ══ v183 (1.0-183.0) · LOTE 1 DA AUDITORIA — boot/shell, zero-Python e ══
+#    a higiene do customize/post-upgrade
+CD_V183="$AIROOTFS/usr/local/bin/craft-display"
+_cd_v183_mk="$(grep -n 'mkdir -p "$RUN_E"' "$CD_V183" 2>/dev/null | head -1 | cut -d: -f1)"
+_cd_v183_lk="$(grep -n 'exec 8>"$APPLY_LOCK"' "$CD_V183" 2>/dev/null | head -1 | cut -d: -f1)"
+if [ -n "$_cd_v183_mk" ] && [ -n "$_cd_v183_lk" ] && [ "$_cd_v183_mk" -lt "$_cd_v183_lk" ]; then
+    t_ok "display v183: o apply-boot cria o RUN_E ANTES do flock (o lock nasce no diretório que pode não existir)"
+else
+    t_fail "display v183: o apply-boot cria o RUN_E antes do flock" "mkdir=$_cd_v183_mk lock=$_cd_v183_lk"
+fi
+unset _cd_v183_mk _cd_v183_lk
+file_has "display v183: o save-event recusa o estado VAZIO cru (o md5 de era nunca ficava vazio — a guarda era morta)" "$CD_V183" '_estado_agora="$(state_keys 2>/dev/null)"'
+file_has "display v183: a guarda do save-event finalmente compara o estado cru" "$CD_V183" '[ -z "$_estado_agora" ]'
+file_hasnt "display v183: o md5sum do estado sai do save-event (a guarda volta a morder)" "$CD_V183" 'state_keys 2>/dev/null | sort | md5sum'
+file_has "select v183: o parser dos sinks é o TEXTO puro do pactl (sem JSON, sem Python)" "$SEL" '"$PACTL" list sinks'
+file_hasnt "select v183: ZERO python3 no seletor" "$SEL" 'python3'
+file_hasnt "select v183: ZERO -f json no seletor" "$SEL" '-f json'
+file_has "select v183: o corte dos separadores ' (' ',' ' —' preservado no awk" "$SEL" 'index(d, " (")'
+file_hasnt "customize v183: o pacman -Rns gnome-keyring da E115 NÃO volta (a F16 é a dona — Secret Service e PAM)" "elite/fragments/elite-customize.sh" 'pacman -Rns --noconfirm gnome-keyring'
+file_hasnt "customize v183: o eco de erro E115 do keyring também morre" "elite/fragments/elite-customize.sh" 'ELITE E115: gnome-keyring'
+file_hasnt "upgrade v183: o bloco 1.0-93 duplicado do GRUB NÃO volta (o rebuild fantasma 4× da 1ª dose)" "$AIROOTFS/usr/local/bin/elite-post-upgrade" 'o cmdline 1.0-93 vale no PRÓXIMO boot'
+_n_v183_mit="$(grep -c '_ensure_token /etc/default/grub mitigations=off' "$AIROOTFS/usr/local/bin/elite-post-upgrade" 2>/dev/null || true)"
+_n_v183_wd="$(grep -c '_ensure_token /etc/default/grub nowatchdog' "$AIROOTFS/usr/local/bin/elite-post-upgrade" 2>/dev/null || true)"
+if [ "$_n_v183_mit" = 1 ] && [ "$_n_v183_wd" = 1 ]; then
+    t_ok "upgrade v183: mitigations=off/nowatchdog UMA vez só (o bloco GRUB duplicado saiu — 3 mkconfig na 1ª dose, não 4)"
+else
+    t_fail "upgrade v183: os tokens GRUB entram UMA vez (sem bloco duplicado)" "mitigations=$_n_v183_mit nowatchdog=$_n_v183_wd"
+fi
+unset _n_v183_mit _n_v183_wd
+
+
+# ══ v184 (1.0-184.0) · LOTES 2/3/4 DA AUDITORIA — a posse/locks Rust, ══
+#    os portões honestos, a hermetização, o guard/workflow do pacote
+#    único e o relatório único (scripts/elite-mega-dump.sh)
+
+# ── Lote 2 · POSSE, LOCKS E O FIO (C6–C11, C13, M5, M10) ───────────────
+file_has "daemon C7: o veredito do flock distingue LIVRE/OCUPADO/ERRO (enum nomeado)" "crates/elite-daemon/src/supervise.rs" 'enum VereditoFlock {'
+file_has "daemon C7: o fd herdado só vale com identidade provada (path/inode/owner/flock)" "crates/elite-daemon/src/supervise.rs" 'fn valida_fd_lock(fd: libc::c_int, caminhos: &[PathBuf]) -> bool {'
+file_has "daemon C7: o CLOEXEC é restaurado no fd da posse após validar" "crates/elite-daemon/src/supervise.rs" 'fn restaura_cloexec(fd: libc::c_int) {'
+file_has "daemon C7: o guarda só confia no ELITE_LOCK_FD com o marcador de reexec" "crates/elite-daemon/src/supervise.rs" 'let marcador = std::env::var("ELITE_LOCK_REEXEC").ok().as_deref() == Some("1");'
+file_has "daemon C7: o reexec veste o marcador junto do fd" "crates/elite-daemon/src/main.rs" 'std::env::set_var("ELITE_LOCK_REEXEC", "1");'
+file_has "daemon C7: o env do reexec é consumido (não vaza para os filhos)" "crates/elite-daemon/src/supervise.rs" 'std::env::remove_var("ELITE_LOCK_FD");'
+file_has "daemon C7: o teste do fd herdado cobre identidade e CLOEXEC" "crates/elite-daemon/src/supervise.rs" 'fn c7_o_fd_herdado_so_e_posse_com_identidade_e_cloexec() {'
+file_has "daemon M10: VERSION nasce do Cargo.toml (fim do literal defasado)" "crates/elite-daemon/src/main.rs" 'const VERSION: &str = env!("CARGO_PKG_VERSION");'
+file_hasnt "daemon M10: o literal 2.2.0 de era não volta" "crates/elite-daemon/src/main.rs" '"2.2.0"'
+file_has "dock C8: o papel da instância carrega PID + starttime" "crates/craft-dock-rs/src/main.rs" 'fn parse_papel_instancia(txt: &str) -> (Option<u32>, Option<u64>) {'
+file_has "dock C8: o starttime é conferido contra o /proc vivo" "crates/craft-dock-rs/src/main.rs" 'pub fn start_confere(start_lido: Option<u64>, start_atual: Option<u64>) -> bool {'
+file_has "dock C8: a irmã é revalidada (comm/uid/starttime) antes de sinalizar" "crates/craft-dock-rs/src/main.rs" 'fn irma_confirmada(pid_lido: Option<u32>, start_lido: Option<u64>, meu_pid: u32) -> Option<u32> {'
+file_has "dock C8: o lock é truncado antes de gravar o papel novo" "crates/craft-dock-rs/src/main.rs" 'let _ = f.set_len(0);'
+file_has "dock C8: o teste fixa starttime/PID reciclado" "crates/craft-dock-rs/src/main.rs" 'fn c8_o_papel_da_instancia_e_identidade_revalidam_starttime() {'
+file_has "chooser C9: o comm do kernel do gravador é a identidade esperada" "crates/craft-portal-chooser/src/main.rs" 'pub const COMM_GRAVADOR: &str = "gpu-screen-reco";'
+file_has "chooser C9: a identidade exige comm + dono + não-zumbi + starttime" "crates/craft-portal-chooser/src/main.rs" 'pub fn identidade_gravador('
+file_has "chooser C9: o flock gsr.lock serializa o par clique+spawn" "crates/craft-portal-chooser/src/main.rs" 'fn trava_gravacao(pidfile: &Path) -> Result<std::fs::File, String> {'
+file_has "chooser C9: o SIGINT desce pelo kill(2) direto com erro real" "crates/craft-portal-chooser/src/main.rs" 'pub fn desce_sigint(pid: i32) -> Result<(), i32> {'
+file_has "chooser C9: o teste cobre a identidade do gravador" "crates/craft-portal-chooser/src/main.rs" 'fn c9_a_identidade_do_gravador_exige_comm_dono_starttime() {'
+file_has "chooser C9: o stop preserva ou colhe o pidfile pelo veredito" "crates/craft-portal-chooser/src/main.rs" 'fn c9_o_stop_preserva_ou_colhe_o_pidfile_pelo_veredito_do_chao() {'
+file_has "persist C10: o mapa de reservas tem teto fixo" "crates/elite-core/src/persist.rs" 'const ULTIMA_MAX: usize = 256;'
+file_has "persist C10: a guarda e o rename seguram o MESMO mutex" "crates/elite-core/src/persist.rs" 'let ultima = ULTIMA.lock().unwrap_or_else(|e| e.into_inner());'
+file_has "persist C10: o teste prova a poda do mapa no teto" "crates/elite-core/src/persist.rs" 'fn c10_o_mapa_de_reservas_e_podado_no_teto() {'
+file_has "ipc C11: o leitor por estado completa quadros fatiados" "crates/elite-core/src/ipc.rs" 'pub struct LeitorQuadros {'
+file_has "ipc C11: o leitor alimenta o buffer sem bloquear" "crates/elite-core/src/ipc.rs" 'pub fn alimenta(&mut self, dados: &[u8]) {'
+file_has "ipc C11: o teste cobre o quadro fatiado sem bloquear" "crates/elite-core/src/ipc.rs" 'fn c11_leitor_por_estado_completa_quadro_fatiado_sem_bloquear() {'
+file_has "bus C11: o servidor usa o LeitorQuadros por estado" "crates/elite-core/src/bus.rs" 'let mut leitor = LeitorQuadros::novo();'
+file_has "network C13: erro de um DescribeLink pula SÓ aquele link" "crates/elite-daemon/src/network.rs" 'let desc: String = match manager.call("DescribeLink", &(idx)) {'
+file_has "network C13: o Err do link faz continue (não apaga os demais)" "crates/elite-daemon/src/network.rs" 'Err(_) => continue,'
+file_has "screensaver M5: os dois nomes de D-Bus que provam dono ausente" "crates/elite-daemon/src/screensaver.rs" 'fn nome_e_sem_dono(nome: &str) -> bool {'
+file_has "screensaver M5: NameHasNoOwner é ausência provada" "crates/elite-daemon/src/screensaver.rs" '"org.freedesktop.DBus.Error.NameHasNoOwner"'
+file_has "screensaver M5: ServiceUnknown é ausência provada" "crates/elite-daemon/src/screensaver.rs" '"org.freedesktop.DBus.Error.ServiceUnknown"'
+file_has "screensaver M5: erro transitório não ceifa o cookie" "crates/elite-daemon/src/screensaver.rs" 'fn erro_e_nome_sem_dono(e: &zbus::Error) -> bool {'
+file_has "screensaver M5: GetActiveTime nasce do hyprlock mais velho vivo" "crates/elite-daemon/src/screensaver.rs" 'fn tempo_ativo_hyprlock() -> u32 {'
+file_has "screensaver M5: o teste cobre o hyprlock mais velho" "crates/elite-daemon/src/screensaver.rs" 'fn m5_o_get_active_time_nasce_do_hyprlock_mais_velho() {'
+
+# ── Lote 3 · PORTÕES HONESTOS, HERMÉTICOS E O GUARD DO PACOTE ÚNICO ─────
+file_has "smoke C4: o pacote é escolhido por versão (sort -V)" "tests/ci-runtime-smoke.sh" 'sort -V | tail -1'
+file_has "smoke C4: o selo sha256sums-pacotes.txt é obrigatório" "tests/ci-runtime-smoke.sh" 'for _sum_cand in "$PKG_DIR/sha256sums-pacotes.txt" "out/pacotes/sha256sums-pacotes.txt"; do'
+file_has "smoke C4: hash divergente do pacote é falha real" "tests/ci-runtime-smoke.sh" 'if [ -z "$_pkg_sum" ] || [ "$_pkg_sum" != "$_pkg_sha" ]; then'
+file_has "smoke C4: a lista de --help nasce dos ELF do pacote" "tests/ci-runtime-smoke.sh" '_help_bins+=("${_bf##*/}")'
+file_has "smoke C4: o doctor exige os 7 invariantes nomeados" "tests/ci-runtime-smoke.sh" 'if [ "$_doctor_nomes" = 7 ]; then'
+file_has "smoke C4: a falha de build release é real, não pulo" "tests/phases/57-smoke-headless.sh" 'a falha de compilação é real, não pulo'
+file_has "smoke C4: o labwc que não sobe reprova a fase 57" "tests/phases/57-smoke-headless.sh" 't_fail "smoke: a sessão headless (labwc)"'
+file_has "ipc vivo C4: a falha do build release é real na fase 58" "tests/phases/58-ipc-vivo.sh" 'cargo build --release falhou ou elite-daemon ausente (falha real de build)'
+file_has "ipc vivo C4: a fase 58 sai 1 quando há falha" "tests/phases/58-ipc-vivo.sh" '[ "$FAIL_COUNT" -eq 0 ] || exit 1'
+file_has "yaml C5: o juiz não-Python é o craft-audit/yq/ruby" "tests/phases/20-estatica.sh" '_e201_yaml_modo="craft-audit"'
+file_has "shellcheck M6: build.yml cobre fragments" ".github/workflows/build.yml" 'elite/fragments/*.sh'
+file_has "shellcheck M6: build.yml cobre profile.d" ".github/workflows/build.yml" 'elite/airootfs/etc/profile.d/*.sh'
+file_has "shellcheck M6: build.yml cobre tests/session_smoke" ".github/workflows/build.yml" 'tests/session_smoke/run.sh'
+file_has "shellcheck M6: build.yml cobre tests/iso-qemu" ".github/workflows/build.yml" 'tests/iso-qemu/run.sh'
+file_has "shellcheck M6: a fase 20 espelha fragments" "tests/phases/20-estatica.sh" 'elite/fragments/*.sh'
+file_has "shellcheck M6: a fase 20 espelha profile.d" "tests/phases/20-estatica.sh" 'elite/airootfs/etc/profile.d/*.sh'
+file_has "shellcheck M6: a fase 20 espelha tests/session_smoke" "tests/phases/20-estatica.sh" 'tests/session_smoke/run.sh'
+file_has "shellcheck M6: a fase 20 espelha tests/iso-qemu" "tests/phases/20-estatica.sh" 'tests/iso-qemu/run.sh'
+file_has "rig 45 M9: o PATH hermético usa bin-vazio" "tests/phases/45-rig-home.sh" '"$RIGP/bin-vazio"'
+file_has "rig 45 M9: o seletor roda em /bin/bash com PATH selado" "tests/phases/45-rig-home.sh" '/bin/bash "$SELBIN" audio-out'
+file_has "hardware M9: o /etc do sandbox é fixture sintética" "tests/hardware/run.sh" 'seed_etc() {'
+file_has "hardware M9: o sysbin é allowlist do sandbox" "tests/hardware/run.sh" 'mk_sysbin() {'
+file_has "hardware M9: /boot do host é bind de um vazio do sandbox" "tests/hardware/run.sh" 'mount --bind "$r/boot" /boot'
+file_has "hardware M9: /usr/local/bin do host é bind de um vazio" "tests/hardware/run.sh" 'mount --bind "$r/usrlocalbin" /usr/local/bin'
+file_has "guard M1: o delta do elite-system usa a lista PKG_PATHS (staging real)" ".ci/guard-pkgrel.sh" 'PKG_PATHS=('
+file_has "guard M1: skel entra no delta do pkgrel" ".ci/guard-pkgrel.sh" "'elite/airootfs/etc/skel'"
+file_has "guard M1: usr/local/lib entra no delta do pkgrel" ".ci/guard-pkgrel.sh" "'elite/airootfs/usr/local/lib'"
+file_has "guard M1: polkit entra no delta do pkgrel" ".ci/guard-pkgrel.sh" "'elite/airootfs/etc/polkit-1/rules.d/49-elite.rules'"
+file_has "guard M1: crates entra no delta do pkgrel" ".ci/guard-pkgrel.sh" "'crates'"
+file_has "guard M1: docs empacotados entram no delta do pkgrel" ".ci/guard-pkgrel.sh" "'docs/SCRIPTS.md'"
+file_has "guard M1: target/cargo-home ficam fora do delta" ".ci/guard-pkgrel.sh" "':(exclude)crates/target/**'"
+file_has "canal M1: o filtro paths cobre skel" ".github/workflows/publish-packages.yml" "'elite/airootfs/etc/skel/**'"
+file_has "canal M1: o filtro paths cobre usr/lib/systemd" ".github/workflows/publish-packages.yml" "'elite/airootfs/usr/lib/systemd/**'"
+file_has "canal M1: o filtro paths cobre polkit" ".github/workflows/publish-packages.yml" "'elite/airootfs/etc/polkit-1/rules.d/49-elite.rules'"
+file_has "canal M1: o filtro paths cobre docs empacotados" ".github/workflows/publish-packages.yml" "'docs/SCRIPTS.md'"
+file_has "ISO M1: elite/fragments segue coberto pela tag v* do build.yml" ".github/workflows/build.yml" "tags: ['v*']"
+file_has "ISO M1: o overlay é o consumidor de elite/fragments" "scripts/apply-overlay.sh" 'elite/fragments'
+file_has "canal C14: a dieta escolhe por versão (sort -V)" ".github/workflows/publish-packages.yml" 'sort -V | tail -1 | xargs -r -n1 basename'
+file_has "canal C14: o pkgrel é lido do bloco do elite-system (awk)" ".github/workflows/publish-packages.yml" 'index($0, "pkgname=elite-system")'
+file_hasnt "canal C14: o grep -B2 em pkgdesc não volta" ".github/workflows/publish-packages.yml" 'grep -B2 "pkgdesc='
+file_has "promover C14: o selo ausente/vazio é recusa dura" ".github/workflows/promover-testing.yml" 'if [ ! -s sha256sums-pacotes.txt ]; then'
+file_has "promover C14: o pacote promovido é o maior por versão" ".github/workflows/promover-testing.yml" 'sel_pkg="$(ls -1 elite-system-*.pkg.tar.zst | sort -V | tail -1)"'
+file_has "promover C14: releases/latest exige estável de verdade (não prerelease)" ".github/workflows/promover-testing.yml" '[ "$STABLE_PRE" != "false" ]'
+file_has "promover C14: a seleção do pacote na versão usa sort -V" ".github/workflows/promover-testing.yml" 'pkg="$(ls -1 promo/elite-system-*.pkg.tar.zst | sort -V | tail -1)"'
+file_has "promover C14: a dieta escolhe por versão (sort -V)" ".github/workflows/promover-testing.yml" 'sort -V | tail -1 | xargs -r -n1 basename'
+file_has "promover C14: o pkgrel é lido do bloco do elite-system (awk)" ".github/workflows/promover-testing.yml" 'index($0, "pkgname=elite-system")'
+file_hasnt "promover C14: o grep -B2 em pkgdesc não volta" ".github/workflows/promover-testing.yml" 'grep -B2 "pkgdesc='
+file_has "dev-sync M7: o alvo default gui tem ramo próprio" "scripts/dev-sync.sh" 'gui)  CRATES_BUILD=(craft-bar-rs craft-dock-rs) ;;'
+file_has "dev-sync M7: CRATES_BUILD nasce definido antes do case" "scripts/dev-sync.sh" 'CRATES_BUILD=(craft-bar-rs craft-dock-rs)'
+file_has "dev-sync M7: all cobre os 7 crates (portal-chooser incluso)" "scripts/dev-sync.sh" 'all)  CRATES_BUILD=(elite-daemon craft-bar-rs craft-dock-rs craft-dump-rs craft-tools craft-portal-chooser) ;;'
+file_has "dev-sync M7: craft-tools realoca craft-audit e craft-osd" "scripts/dev-sync.sh" 'craft-tools)   echo "craft-update craft-clean craft-help craft-audit craft-osd" ;;'
+file_has "dev-sync M7: o portal-chooser tem BINS_DE próprio" "scripts/dev-sync.sh" 'craft-portal-chooser) echo "craft-portal-chooser" ;;'
+file_has "ci-health M8: a lista única de workflows vivos" "scripts/ci-health-check.sh" 'WORKFLOWS=('
+file_has "ci-health M8: promover-testing está na lista" "scripts/ci-health-check.sh" '"promover-testing.yml|Promover testing → stable"'
+file_has "ci-health M8: verify-install está na lista" "scripts/ci-health-check.sh" '"verify-install.yml|Verify Install (QEMU)"'
+_n_m8_loops="$(grep -c 'for item in "\${WORKFLOWS\[@\]}"; do' scripts/ci-health-check.sh 2>/dev/null || true)"
+if [ "$_n_m8_loops" = 2 ]; then
+    t_ok "ci-health M8: gh e REST consomem a MESMA WORKFLOWS (2 laços)"
+else
+    t_fail "ci-health M8: gh e REST consomem a MESMA WORKFLOWS" "laços=$_n_m8_loops (esperado 2)"
+fi
+unset _n_m8_loops
+file_has "cargo L1: a saída fixa virou mktemp" "tests/phases/30-cargo.sh" 'SEM_UNWRAP_OUT="$(mktemp /tmp/elite-sem-unwrap-XXXXXX)"'
+file_has "cargo L1: o trap limpa o mktemp" "tests/phases/30-cargo.sh" "trap 'rm -f \"\$SEM_UNWRAP_OUT\"' EXIT"
+file_hasnt "cargo L1: o arquivo fixo /tmp/elite-sem-unwrap.out não volta" "tests/phases/30-cargo.sh" 'SEM_UNWRAP_OUT="/tmp/elite-sem-unwrap.out"'
+file_hasnt "build L2: o wlrctl não é anunciado no release" ".github/workflows/build.yml" 'wlrctl'
+
+# ── Lote 4 · O RELATÓRIO ÚNICO (scripts/elite-mega-dump.sh) ─────────────
+file_exists "mega-dump L4: o relatório único mora no repo" "scripts/elite-mega-dump.sh"
+file_has "mega-dump L4: é read-only e sem exigir sudo por desenho" "scripts/elite-mega-dump.sh" '# Depois de uma atualização ou no encerramento de sessão, coleta UM relatório'
+file_has "mega-dump L4 §1: identidade e delta" "scripts/elite-mega-dump.sh" 'sec "1. IDENTIDADE E DELTA"'
+file_has "mega-dump L4 §1: versão instalada do elite-system" "scripts/elite-mega-dump.sh" 'for pkg in elite-system mesa vulkan-radeon labwc wlroots; do'
+file_has "mega-dump L4 §1: kernel" "scripts/elite-mega-dump.sh" 'uname -r'
+file_has "mega-dump L4 §1: pacman.log recente" "scripts/elite-mega-dump.sh" '/var/log/pacman.log'
+file_has "mega-dump L4 §1: diff do pacote vs esperado (Qkk)" "scripts/elite-mega-dump.sh" 'pacman -Qkk elite-system'
+file_has "mega-dump L4 §2: saúde da sessão/boot" "scripts/elite-mega-dump.sh" 'sec "2. SAÚDE DA SESSÃO E DO BOOT"'
+file_has "mega-dump L4 §2: units falhas (sistema/usuário)" "scripts/elite-mega-dump.sh" 'systemctl --failed --no-legend --plain'
+file_has "mega-dump L4 §2: trio craft-bar-rs/craft-dock-rs/elite-daemon" "scripts/elite-mega-dump.sh" 'for proc in craft-bar-rs craft-dock-rs elite-daemon; do'
+file_has "mega-dump L4 §2: rede networkd/iwd/resolved" "scripts/elite-mega-dump.sh" 'for unit in systemd-networkd iwd systemd-resolved; do'
+file_has "mega-dump L4 §2: systemd-analyze" "scripts/elite-mega-dump.sh" 'systemd-analyze time'
+file_has "mega-dump L4 §3: display e gráficos" "scripts/elite-mega-dump.sh" 'sec "3. DISPLAY E GRÁFICOS"'
+file_has "mega-dump L4 §3: wlr-randr modos/refresh/adaptive sync" "scripts/elite-mega-dump.sh" 'ro 10 wlr-randr'
+file_has "mega-dump L4 §3: adaptiveSync/allowTearing do rc.xml" "scripts/elite-mega-dump.sh" '<(adaptiveSync|allowTearing)>'
+file_has "mega-dump L4 §3: estado do craft-display" "scripts/elite-mega-dump.sh" 'ro 15 craft-display status'
+file_has "mega-dump L4 §3: lockfiles do display (apply.lock/applied/diverge)" "scripts/elite-mega-dump.sh" 'display-(apply\.lock|applied|diverge|resume-ticks|recover|sick)'
+file_has "mega-dump L4 §3: erros/reset do amdgpu no dmesg" "scripts/elite-mega-dump.sh" 'amdgpu.*(error|fail|reset)|ring.*timeout|gpu reset'
+file_has "mega-dump L4 §4: logs e crashes separados do ruído" "scripts/elite-mega-dump.sh" 'sec "4. LOGS E CRASHES"'
+file_has "mega-dump L4 §4: resumo do coredumpctl + stack recente" "scripts/elite-mega-dump.sh" 'coredumpctl info --no-pager -1'
+file_has "mega-dump L4 §4: journalctl -b -p err..emerg" "scripts/elite-mega-dump.sh" 'journalctl -b -p err..emerg'
+file_has "mega-dump L4 §4: dmesg filtrado (segfault/oom/mce/whea/ring/gpu/call trace)" "scripts/elite-mega-dump.sh" 'segfault|sigsegv|oom|mce|whea|ring.*timeout|gpu reset|call trace'
+file_has "mega-dump L4 §4: contador separado de ruído Waydroid" "scripts/elite-mega-dump.sh" 'contador separado de ruído Waydroid'
+file_has "mega-dump L4 §5: hardware e memória" "scripts/elite-mega-dump.sh" 'sec "5. HARDWARE E MEMÓRIA"'
+file_has "mega-dump L4 §5: free -h" "scripts/elite-mega-dump.sh" 'free -h'
+file_has "mega-dump L4 §5: swapon --show (zram)" "scripts/elite-mega-dump.sh" 'swapon --show'
+file_has "mega-dump L4 §5: sensors" "scripts/elite-mega-dump.sh" 'sensors (lm_sensors ausente)'
+file_has "mega-dump L4 §5: uptime" "scripts/elite-mega-dump.sh" 'uptime: %s'
+file_has "mega-dump L4 §5: PSI memória" "scripts/elite-mega-dump.sh" '/proc/pressure/memory'
+file_has "mega-dump L4 §6: checagens seguras pós-atualização em bloco separado" "scripts/elite-mega-dump.sh" 'sec "6. CHECAGENS SEGURAS PÓS-ATUALIZAÇÃO (READ-ONLY)"'
+file_has "mega-dump L4 §6: pacman -Dk (não destrutivo)" "scripts/elite-mega-dump.sh" 'ro 20 pacman -Dk'
+file_hasnt "mega-dump L4: ZERO Python no relatório" "scripts/elite-mega-dump.sh" 'python'
+file_hasnt "mega-dump L4: sem escrita destrutiva (rm -rf)" "scripts/elite-mega-dump.sh" 'rm -rf'
+file_hasnt "mega-dump L4: sem instalar/remover pacote" "scripts/elite-mega-dump.sh" 'pacman -S'
+file_hasnt "mega-dump L4: sem mutar serviços" "scripts/elite-mega-dump.sh" 'systemctl restart'
+file_hasnt "mega-dump L4: sem constante do host (nct6798)" "scripts/elite-mega-dump.sh" 'nct6798'
+file_hasnt "mega-dump L4: sem constante do host (A520)" "scripts/elite-mega-dump.sh" 'A520'
+file_hasnt "mega-dump L4: sem modo fixo do host (DP-2)" "scripts/elite-mega-dump.sh" 'DP-2'
+file_hasnt "mega-dump L4: sem refresh fixo do host (200 Hz)" "scripts/elite-mega-dump.sh" '200 Hz'
+file_hasnt "mega-dump L4: sem contorno de cgroup do Waydroid" "scripts/elite-mega-dump.sh" 'cgroup'
+if grep -Rqs 'nct6798' "$AIROOTFS" 2>/dev/null; then
+    t_fail "airootfs L4: zero vazamento do host (nct6798) no corpo do sistema" "$(grep -Rls 'nct6798' "$AIROOTFS" | head -3 | tr '\n' ' ')"
+else
+    t_ok "airootfs L4: zero vazamento do host (nct6798) no corpo do sistema"
+fi
+if [ -x scripts/elite-mega-dump.sh ]; then
+    t_ok "mega-dump L4: nasce executável (0755)"
+else
+    t_fail "mega-dump L4: nasce executável (0755)" "scripts/elite-mega-dump.sh sem bit +x"
+fi
+if command -v shellcheck >/dev/null 2>&1; then
+    if shellcheck -S warning -x scripts/elite-mega-dump.sh >/dev/null 2>&1; then
+        t_ok "mega-dump L4: nasce shellcheck-limpo (-S warning)"
+    else
+        t_fail "mega-dump L4: nasce shellcheck-limpo" "$(shellcheck -S warning -x scripts/elite-mega-dump.sh 2>&1 | head -4 | tr '\n' ' ')"
+    fi
+else
+    t_skip "mega-dump L4: nasce shellcheck-limpo" "shellcheck ausente no ambiente (o CI instala)"
 fi
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"

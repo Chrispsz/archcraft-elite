@@ -47,18 +47,18 @@ fi
 
 # o build release (o perfil do pacote — lto=fat+strip+opt-level=3)
 if ! (cd "$CRATES" && cargo build --release -q --workspace 2>/dev/null); then
-    t_skip "smoke: o build release do workspace" "cargo build --release não terminou (o log do build acima é o réu)"
+    t_fail "smoke: o build release do workspace" "cargo build --release falhou (o toolchain está presente — a falha de compilação é real, não pulo)"
     printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase57.txt"
-    exit 0
+    exit 1
 fi
 # F35 (1.0-155) — o craft-pick é o WRAPPER de casa (elite/airootfs) sobre
 # o craft-portal-chooser --pauta (o --dmenu de era): o bin de era não existe mais — a prova
 # executiva veste o script do repo e o seletor COMPILADO do workspace
 PICK="$REPO/elite/airootfs/usr/local/bin/craft-pick"
 if [ ! -x "$PICK" ] || [ ! -x "$BINS/elite-daemon" ] || [ ! -x "$BINS/craft-portal-chooser" ]; then
-    t_skip "smoke: os bins compilados" "craft-portal-chooser/elite-daemon ausentes em target/release ou o wrapper craft-pick ausente no repo"
+    t_fail "smoke: os bins compilados" "craft-portal-chooser/elite-daemon ausentes em target/release ou o wrapper craft-pick ausente no repo (build real quebrado)"
     printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase57.txt"
-    exit 0
+    exit 1
 fi
 t_ok "o workspace inteiro compilado em release ($BINS)"
 
@@ -178,11 +178,11 @@ for _ in $(seq 1 30); do
     sleep 0.5
 done
 if [ "$_sock_ok" != 1 ]; then
-    t_skip "smoke: a sessão headless (labwc)" "o compositor não subiu neste ambiente (últimas linhas: $(tail -2 "$labwc_log" 2>/dev/null | tr '\n' ' '))"
+    t_fail "smoke: a sessão headless (labwc)" "o compositor não subiu (últimas linhas: $(tail -2 "$labwc_log" 2>/dev/null | tr '\n' ' '))"
     mata "$LABWC_PID" 2>/dev/null || true
     rm -rf "$SMOKE"
     printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase57.txt"
-    exit 0
+    exit 1
 fi
 t_ok "labwc headless no ar (WLR_BACKENDS=headless, pixman/cairo)"
 
@@ -444,7 +444,7 @@ if [ -x "$BINS/craft-osd" ]; then
     fi
     unset _osd_t0 _osd_t1 _osd_ms _osd_rc _osd_q_rc
 else
-    t_skip "osd F31: o binário compilado (craft-osd)" "ausente no target/release"
+    t_fail "osd F31: o binário compilado (craft-osd)" "ausente no target/release após build release do workspace"
 fi
 
 # ── F31 · A MESA SOBREVIVE NO PAPEL DO RUNTIME (a lição do dump: o
@@ -485,7 +485,7 @@ if [ -x "$BINS/elite-daemon" ] && kill -0 "$DAEMON_PID" 2>/dev/null; then
     fi
     unset _desk_lida
 else
-    t_skip "desk F31: a mesa no papel do runtime" "elite-daemon/daemon vivo ausentes"
+    t_fail "desk F31: a mesa no papel do runtime" "elite-daemon ausente ou daemon morto na sessão headless"
 fi
 
 # ── F31 · O FECHO UNIVERSAL DOS OVERLAYS EM CARNE (o item do menu.xml
@@ -522,7 +522,7 @@ if [ -x "$BINS/elite-daemon" ] && kill -0 "$DAEMON_PID" 2>/dev/null && [ -x "$SM
         t_skip "overlays F31: a porta CLI colhe a gaveta" "sem /bin/sleep para o shim"
     fi
 else
-    t_skip "overlays F31: a porta CLI colhe a gaveta" "elite-daemon/daemon vivo ausentes"
+    t_fail "overlays F31: a porta CLI colhe a gaveta" "elite-daemon ausente ou daemon morto na sessão headless"
 fi
 
 # ── F31 · A AUTOLIMPEZA DO DOCK-PIN EM CARNE (o fóssil hydra_plus +
@@ -566,7 +566,7 @@ if [ -x "$BINS/craft-dock-rs" ]; then
     fi
     unset _dock_pid _dock_limpo _pins_d
 else
-    t_skip "dock F31: a autolimpeza do dock-pins" "craft-dock-rs ausente no target/release"
+    t_fail "dock F31: a autolimpeza do dock-pins" "craft-dock-rs ausente no target/release após build release do workspace"
 fi
 
 
@@ -852,4 +852,5 @@ sleep 0.5
 rm -rf "$SMOKE"
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase57.txt"
+[ "$FAIL_COUNT" -eq 0 ] || exit 1
 exit 0

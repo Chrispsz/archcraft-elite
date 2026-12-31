@@ -65,14 +65,38 @@ sandbox_possivel() {
     unshare -rm --propagation private true 2>/dev/null
 }
 
-# monta o /etc FALSO do perfil: cópia do real + os seeds do perfil
-seed_etc() { # seed_etc <root> — cópia do /etc REAL + os seeds do perfil
+# M9 — o /etc FALSO é FIXTURE HERMÉTICA do perfil, nunca cópia do host
+# (a cópia do /etc real fazia a dose ler config da máquina do runner:
+# resultado mudava de máquina para máquina e escondia/gerava falha).
+seed_etc() { # seed_etc <root> — /etc mínimo e determinístico do perfil
     local r="$1"
-    mkdir -p "$r/etc"
-    # cp -r (NUNCA -a): a cópia nasce do DONO do sandbox — o -a
-    # preservaria root:root e o root FALSO do userns não escreveria
-    # (o arquivo apareceria nobody e a dose morreria em silêncio)
-    cp -r /etc/. "$r/etc/" 2>/dev/null || true
+    mkdir -p "$r/etc"/default "$r/etc"/modprobe.d "$r/etc"/modules-load.d \
+        "$r/etc"/coolercontrol "$r/etc"/snapper/configs "$r/etc"/sddm.conf.d \
+        "$r/etc"/systemd/logind.conf.d "$r/etc"/systemd/network \
+        "$r/etc"/systemd/system "$r/etc"/systemd/user \
+        "$r/etc"/UPower/UPower.conf.d "$r/etc"/sysctl.d "$r/etc"/tmpfiles.d \
+        "$r/etc"/udev/rules.d "$r/etc"/polkit-1/rules.d "$r/etc"/profile.d \
+        "$r/etc"/environment.d "$r/etc"/bluetooth "$r/etc"/xdg/tumbler \
+        "$r/etc"/pam.d "$r/etc"/skel "$r/etc"/iwd
+    printf 'root:x:0:0:root:/root:/bin/sh\n' > "$r/etc/passwd"
+    printf 'root:x:0:\n' > "$r/etc/group"
+    : > "$r/etc/fstab"
+}
+
+# M9 — PATH hermético: os comandos de sistema vêm de uma allowlist de
+# symlinks (sem /usr/bin:/bin direto), então nenhum binário do host
+# (pwvucontrol, gpu-screen-recorder, craft-*) responde pela dose.
+mk_sysbin() { # mk_sysbin <root>
+    local r="$1" d="$1/sysbin" c p
+    mkdir -p "$d"
+    for c in awk basename cat chgrp chmod chown cmp cp cut date dirname \
+             echo env expr find getent grep head id install ln ls mkdir \
+             mktemp mount mv od printf ps pwd readlink realpath rm rmdir \
+             sed seq sh sleep sort stat sync tac tail tee test touch tr \
+             true false uname uniq wc xargs sha256sum md5sum timeout flock; do
+        p="$(command -v "$c" 2>/dev/null || true)"
+        [ -n "$p" ] && ln -sf "$p" "$d/$c"
+    done
 }
 
 # ── OS STUBS (o hardware falso + o gravador de chamadas) ────────────────
@@ -176,15 +200,19 @@ run_dose() { # run_dose <root>
     cp "$REPO/elite/airootfs/usr/local/bin/elite-post-upgrade" "$r/elite-post-upgrade"
     chmod 755 "$r/elite-post-upgrade"
     unshare -rm --propagation private env -i \
-        PATH="$r/stubs:/usr/bin:/bin" \
+        PATH="$r/stubs:$r/sysbin" \
+        HOME=/root \
         ELITE_SYSROOT="$r" \
-        bash -c '
+        /bin/bash -c '
             r="$1"
             mount --bind "$r/etc"   /etc     2>/dev/null || true
             mount --bind "$r/sys"   /sys     2>/dev/null || true
             mount --bind "$r/home"  /home    2>/dev/null || true
             mount --bind "$r/run"   /run      2>/dev/null || true
             mount --bind "$r/varlog" /var/log 2>/dev/null || true
+            # M9 — /boot e /usr/local/bin do host não entram no juízo
+            mount --bind "$r/boot" /boot 2>/dev/null || true
+            mount --bind "$r/usrlocalbin" /usr/local/bin 2>/dev/null || true
             # E190 — o VENDOR da CPU é do PERFIL (o bind sobre o
             # /proc/cpuinfo dentro do namespace: a sonda da dose pergunta
             # o cpuinfo e o termômetro da casa certa é o do perfil)
@@ -212,12 +240,13 @@ rodar_perfil() {
 
     # ── o mundo do perfil ──
     mkdir -p "$r"/sys/power "$r"/sys/class/hwmon "$r"/sys/module \
-             "$r"/home "$r"/run "$r"/varlog
+             "$r"/home "$r"/run "$r"/varlog "$r"/boot "$r"/usrlocalbin
     # E190 — o VENDOR da CPU do perfil (a sonda da dose decide o
     # termômetro pelo cpuinfo: AMD→k10temp · Intel→coretemp — o da casa
     # errada NUNCA é convidado; o perfil sela a resposta)
     printf 'processor\t: 0\nvendor_id\t: %s\n' "$vendor" > "$r/proc_cpuinfo"
     seed_etc "$r"
+    mk_sysbin "$r"
     mk_stubs "$r" "$fstype" "$hwok" "$lspci"
     printf '%s\n' "$memsleep" > "$r/sys/power/mem_sleep"
     # o conf de FÁBRICA dos sensores (o molde da ISO — a dose sonda por cima)
@@ -298,10 +327,13 @@ EOF
     fi
     # as DUAS seções que mudaram (tokens sysctl+madvise[+deep] e
     # mitigations/nowatchdog) reconstruíram UMA vez cada na 1ª dose
-    if [ "${gm1:-0}" = 3 ]; then
-        emit_ok "P$num GRUB: grub-mkconfig UMA vez por seção que mudou (2 seções de tokens + a F28-c do distribuidor = 3 na 1ª dose)"
+    # M9 — sandbox hermético (/usr/local/bin vazio): o M4 removeu o bloco
+    # duplicado do post-upgrade e o restaurador do host não entra; a 1ª dose
+    # tem EXATAMENTE 2 rebuilds (tokens do cmdline + F28-c do distribuidor).
+    if [ "${gm1:-0}" = 2 ]; then
+        emit_ok "P$num GRUB: grub-mkconfig UMA vez por seção que mudou (tokens do cmdline + F28-c do distribuidor = 2 na 1ª dose)"
     else
-        emit_fail "P$num GRUB: grub-mkconfig UMA vez por seção que mudou" "veio ${gm1:-0}× na 1ª dose (esperado 3)"
+        emit_fail "P$num GRUB: grub-mkconfig UMA vez por seção que mudou" "veio ${gm1:-0}× na 1ª dose (esperado 2)"
     fi
     count_is "P$num GRUB: a 2ª dose NÃO reconstrói (o rebuild fantasma morre)" \
         "$r/stubs/grub-mkconfig.log" 'grub-mkconfig' "${gm1:-0}"
@@ -414,8 +446,8 @@ EOF
 
     HOME="$h" XDG_RUNTIME_DIR="$r/run/user/1000" \
         ELITE_RANDR="$r/stubs/wlr-randr" \
-        PATH="$r/stubs:/usr/bin:/bin" \
-        sh "$REPO/elite/airootfs/usr/local/bin/craft-display" recover \
+        PATH="$r/stubs:$r/sysbin" \
+        /bin/sh "$REPO/elite/airootfs/usr/local/bin/craft-display" recover \
         >"$r/display.out" 2>&1
 
     local esp="$HW/esp-$num"

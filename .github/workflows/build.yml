@@ -243,7 +243,7 @@ jobs:
 
       # ── E32 — O REPO DA CASA [elite-local] ──────────────────────────
       # "Deixe tudo atualizável": os pkgs da casa (elite-system, iwgtk
-      # pinado da Política A E201, os shims qt5vk/wlrctl
+      # pinado da Política A E201, o shim qt5vk
       # + keyring/mirrorlist) viajam como artifact
       # até o release job, que os publica como ASSETS da release viva — a
       # URL 'releases/latest/download' do [elite-local] no pacman.conf
@@ -379,7 +379,7 @@ jobs:
               echo "**ISO única** (≤ 2 GiB) — direto no Ventoy/Rufus."
             fi
             echo ""
-            echo "**Atualização pelo terminal** (E32/E43→E201): os pacotes da casa (\`elite-system\`, \`iwgtk\` — o pin da Política A —, \`wlrctl\` e os shims) acompanham esta release como assets — são o repo \`[elite-local]\` que o \`pacman.conf\` da ISO consome; \`elite-dose\` (= \`sudo pacman -Syu\`) atualiza TUDO, navegador incluso (a face gráfica é o \`craft-update\` — janela nativa com o mesmo motor). A partir da E43, os COMMITS de código de casa chegam como atualização ENTRE releases (canal diário — sem formatar nem reinstalar); desde a E50 o veículo é UM só (o elite-system — o elite-craft e o craft-toplevel citados antes eram o par legado já aposentado)."
+            echo "**Atualização pelo terminal** (E32/E43→E201): os pacotes da casa (\`elite-system\`, \`iwgtk\` — o pin da Política A — e os shims) acompanham esta release como assets — são o repo \`[elite-local]\` que o \`pacman.conf\` da ISO consome; \`elite-dose\` (= \`sudo pacman -Syu\`) atualiza TUDO, navegador incluso (a face gráfica é o \`craft-update\` — janela nativa com o mesmo motor). A partir da E43, os COMMITS de código de casa chegam como atualização ENTRE releases (canal diário — sem formatar nem reinstalar); desde a E50 o veículo é UM só (o elite-system — o elite-craft e o craft-toplevel citados antes eram o par legado já aposentado)."
           } > body.md
 
       - name: Release (push de tag v*)
@@ -414,7 +414,7 @@ jobs:
           # E43 — A DIETA DOS ASSETS (o dono: 'porque está saindo tantos assets?'):
           # os pacotes -debug NÃO sobem mais (símbolos de desenvolvedor não são
           # produto; craft-toplevel/elite-craft nem os produzem mais — options=
-          # (!debug) no template; pwvucontrol/wlrctl (AUR) são filtrados aqui).
+          # (!debug) no template; sobras de era do db são filtradas aqui).
           # O selo sha256sums-pacotes.txt cobre EXATAMENTE o que sobe.
           PKGS=$(ls *.pkg.tar.zst | grep -v -- '-debug-')
           echo "$PKGS"

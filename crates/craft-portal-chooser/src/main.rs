@@ -54,6 +54,7 @@
 mod ui;
 
 use std::io::Read;
+use std::os::fd::AsRawFd;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 
@@ -1053,10 +1054,129 @@ pub fn pidfile_gravacao() -> PathBuf {
     dir.join("elite/gsr.pid")
 }
 
-/// O pid está VIVO? (a sonda do /proc da casa — o comm não mente:
-/// pid reciclado não ressuscita papel).
+/// C9 — o comm que o kernel entrega do gravador em /proc/<pid>/comm
+/// (TASK_COMM_LEN-1 = 15 bytes: "gpu-screen-recorder" vira
+/// "gpu-screen-reco"). O nome inteiro também é aceito na sonda pura.
+pub const COMM_GRAVADOR: &str = "gpu-screen-reco";
+
+fn comm_do_pid(pid: u32) -> Option<String> {
+    std::fs::read_to_string(format!("/proc/{pid}/comm"))
+        .ok()
+        .map(|c| c.trim().to_string())
+}
+
+fn uid_do_pid(pid: u32) -> Option<u32> {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(format!("/proc/{pid}"))
+        .ok()
+        .map(|m| m.uid())
+}
+
+/// C9 — state + starttime (campo 22) do /proc/<pid>/stat; o comm entre
+/// parênteses é pulado por rfind(')') (a escola da casa).
+fn estado_e_start(pid: u32) -> Option<(char, u64)> {
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    let fim_comm = stat.rfind(')')?;
+    let mut campos = stat[fim_comm + 1..].split_whitespace();
+    let estado = campos.next()?.chars().next()?;
+    let inicio = campos.nth(18)?.parse::<u64>().ok()?;
+    Some((estado, inicio))
+}
+
+fn start_do_pid(pid: u32) -> Option<u64> {
+    let (estado, inicio) = estado_e_start(pid)?;
+    if estado == 'Z' {
+        None
+    } else {
+        Some(inicio)
+    }
+}
+
+/// C9 — A IDENTIDADE PURA DO PID DO GRAVADOR: o comm tem que ser o do
+/// gpu-screen-recorder (o comm do kernel, 15 bytes), o dono tem que ser
+/// o nosso uid, o processo não pode ser zumbi e o starttime novo (quando
+/// o pidfile o carrega) tem que bater — PID reciclado NUNCA é sinalizado.
+#[allow(clippy::too_many_arguments)]
+pub fn identidade_gravador(
+    pid: u32,
+    start_esperado: Option<u64>,
+    comm: Option<&str>,
+    uid_meu: u32,
+    uid_proc: Option<u32>,
+    estado: Option<char>,
+    start_atual: Option<u64>,
+) -> bool {
+    if pid == 0 {
+        return false;
+    }
+    let Some(comm) = comm else { return false };
+    let comm = comm.trim();
+    if comm != COMM_GRAVADOR && comm != "gpu-screen-recorder" {
+        return false;
+    }
+    if uid_proc != Some(uid_meu) {
+        return false;
+    }
+    if matches!(estado, None | Some('Z')) {
+        return false;
+    }
+    let Some(atual) = start_atual else {
+        return false;
+    };
+    match start_esperado {
+        Some(esperado) => esperado == atual,
+        None => true, // pidfile legado de 2 linhas não carrega starttime
+    }
+}
+
+fn validar_pid_gravador(pid: u32, start_esperado: Option<u64>) -> bool {
+    let comm = comm_do_pid(pid);
+    let uid_meu = unsafe { libc::getuid() };
+    let uid_proc = uid_do_pid(pid);
+    let est = estado_e_start(pid);
+    identidade_gravador(
+        pid,
+        start_esperado,
+        comm.as_deref(),
+        uid_meu,
+        uid_proc,
+        est.map(|(e, _)| e),
+        est.map(|(_, s)| s),
+    )
+}
+
+/// O pid está VIVO e é o gravador? (comm + dono + não-zumbi — o pid
+/// reciclado de outro processo nunca ressuscita papel).
 pub fn pid_vivo(pid: u32) -> bool {
-    Path::new(&format!("/proc/{pid}")).exists()
+    validar_pid_gravador(pid, None)
+}
+
+/// C9 — o pidfile da gravação: 3 linhas (pid, starttime, caminho) no
+/// papel novo; o legado de 2 linhas (pid, caminho) é aceito (sem
+/// starttime, a identidade ainda exige comm/dono vivos).
+pub fn ler_pidfile_gravacao(papel: &str) -> Option<(u32, Option<u64>, String)> {
+    let linhas: Vec<&str> = papel.lines().map(|l| l.trim()).collect();
+    if linhas.is_empty() {
+        return None;
+    }
+    let pid = linhas[0].parse::<u32>().ok().filter(|p| *p != 0)?;
+    let (start, caminho) = if linhas.len() >= 3 {
+        let st = linhas[1].parse::<u64>().ok()?;
+        (Some(st), linhas[2])
+    } else if linhas.len() == 2 {
+        (None, linhas[1])
+    } else {
+        return None;
+    };
+    if caminho.is_empty() {
+        return None;
+    }
+    Some((pid, start, caminho.to_string()))
+}
+
+/// O papel ATÔMICO da gravação (pid + starttime + caminho).
+pub fn papel_gravacao(pid: u32, start: u64, arquivo: &Path) -> String {
+    format!("{pid}\n{start}\n{}\n", arquivo.display())
 }
 
 /// F35 — O BINÁRIO ESTÁ NO PATH? (a sonda PURA — a porta dos testes
@@ -1089,19 +1209,14 @@ pub fn botao_de_gravacao_visivel(gravador_no_path: bool, gravando: bool) -> bool
 }
 
 /// A gravação ATIVA (o estado dos botões da janela): lê o pidfile,
-/// confere o pid no /proc e devolve o CAMINHO em curso — Some(path)
-/// é o "gravando… <arquivo>" no rodapé; None é o repouso (sem
-/// pidfile, pid morto ou papel ilegível: o estado honesto é SEMPRE
-/// derivável do chão, nunca adivinhado).
+/// confere a IDENTIDADE do pid (comm + dono + starttime) e devolve o
+/// CAMINHO em curso — Some(path) é o "gravando… <arquivo>" no rodapé;
+/// None é o repouso (sem pidfile, pid morto/reciclado ou papel
+/// ilegível: o estado honesto é SEMPRE derivável do chão).
 pub fn gravacao_ativa(pidfile: &Path) -> Option<String> {
     let papel = std::fs::read_to_string(pidfile).ok()?;
-    let mut linhas = papel.lines();
-    let pid = linhas.next()?.trim().parse::<u32>().ok()?;
-    if !pid_vivo(pid) {
-        return None;
-    }
-    let arquivo = linhas.next()?.trim().to_string();
-    if arquivo.is_empty() {
+    let (pid, start, arquivo) = ler_pidfile_gravacao(&papel)?;
+    if !validar_pid_gravador(pid, start) {
         return None;
     }
     Some(arquivo)
@@ -1223,25 +1338,46 @@ pub fn varre_desktops_icones(home: &Path) -> Vec<(String, String)> {
 
 // ── o spawn e o stop (o efeito colateral mora AQUI, a decisão nos puros) ──
 
-/// O SIGINT que desce no gsr (o kill(2) CRU da casa — gui) — a face
-/// da gui usa o libc (o caminho canônico); a face SEM gui (o binário
-/// de testes que nunca viaja) fala com o /bin/kill do procps: a
-/// SEMÂNTICA é a mesma, o flush limpo do mp4 do gsr mora no sinal,
-/// não no emissor.
-#[cfg(feature = "gui")]
-fn desce_sigint(pid: i32) {
-    unsafe {
-        libc::kill(pid, libc::SIGINT);
+/// C9 — o SIGINT que desce no gsr pelo kill(2) DIRETO (libc é da
+/// fundação): o resultado é devolvido (0 = sinal entregue; ESRCH =
+/// processo já sumiu; outro errno = falha real que preserva o pidfile).
+pub fn desce_sigint(pid: i32) -> Result<(), i32> {
+    let r = unsafe { libc::kill(pid, libc::SIGINT) };
+    if r == 0 {
+        Ok(())
+    } else {
+        Err(std::io::Error::last_os_error()
+            .raw_os_error()
+            .unwrap_or(libc::EINVAL))
     }
 }
 
-#[cfg(not(feature = "gui"))]
-fn desce_sigint(pid: i32) {
-    let _ = std::process::Command::new("kill")
-        .args(["-s", "INT", &pid.to_string()])
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status();
+/// C9 — serializa o inicia_gravacao (o flock do gsr.lock ao lado do
+/// pidfile): dois cliques concorrentes nunca sobem dois gsr.
+fn trava_gravacao(pidfile: &Path) -> Result<std::fs::File, String> {
+    let lock = pidfile.with_extension("lock");
+    if let Some(pai) = lock.parent() {
+        std::fs::create_dir_all(pai)
+            .map_err(|e| format!("a pasta do lock de gravação não nasceu: {e}"))?;
+    }
+    let f = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&lock)
+        .map_err(|e| format!("o lock da gravação não abriu: {e}"))?;
+    loop {
+        if unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX) } == 0 {
+            return Ok(f);
+        }
+        let errno = std::io::Error::last_os_error()
+            .raw_os_error()
+            .unwrap_or(libc::EINVAL);
+        if errno == libc::EINTR {
+            continue;
+        }
+        return Err(format!("o flock da gravação falhou (errno {errno})"));
+    }
 }
 
 /// INICIA a gravação: decide a pasta (dir_de_gravacao), o nome com
@@ -1255,10 +1391,17 @@ fn desce_sigint(pid: i32) {
 /// gravação órfã — o dono jamais acharia o botão de parar). Recusa
 /// com voz se JÁ há gravação ativa (dois gsr brigando pela GPU é a
 /// receita do arquivo corrompido — o stop vem primeiro, sempre).
+/// C9 — o lock gsr.lock serializa o par clique+spawn (o check e o
+/// papel são UM gesto só).
 pub fn inicia_gravacao(tela: bool) -> Result<String, String> {
     let pidfile = pidfile_gravacao();
+    let _trava = trava_gravacao(&pidfile)?;
     if gravacao_ativa(&pidfile).is_some() {
         return Err("já há uma gravação ativa — pare-a primeiro (craft-portal-chooser --record stop)".into());
+    }
+    // pidfile obsoleto (pid morto/reciclado) não bloqueia o novo gesto
+    if pidfile.exists() {
+        let _ = std::fs::remove_file(&pidfile);
     }
     let dir = dir_de_gravacao(&home_dir());
     if std::fs::create_dir_all(&dir).is_err() {
@@ -1280,49 +1423,86 @@ pub fn inicia_gravacao(tela: bool) -> Result<String, String> {
         Err(e) => return Err(format!("o gpu-screen-recorder não subiu: {e}")),
     };
     let pid = filho.id();
-    // o papel ATÔMICO (pid + caminho — quem PARA precisa dos DOIS);
-    // falhou o papel, o recém-nascido é colhido (nada órfão no chão)
-    if elite_core::persist::write_atomic(&pidfile, format!("{pid}\n{}\n", arquivo.display()).as_bytes()).is_err() {
+    // C9 — o starttime do gsr recém-nascido entra no papel (o pid
+    // reciclado nunca é confundido com a gravação viva)
+    let mut start = None;
+    for _ in 0..20 {
+        if let Some(s) = start_do_pid(pid) {
+            start = Some(s);
+            break;
+        }
+        if matches!(filho.try_wait(), Ok(Some(_))) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let Some(start) = start else {
         let _ = filho.kill();
+        let _ = filho.wait();
+        return Err("o gpu-screen-recorder não deixou /proc (subiu e morreu na hora)".into());
+    };
+    // o papel ATÔMICO (pid + starttime + caminho — quem PARA precisa dos TRÊS);
+    // falhou o papel, o recém-nascido é colhido (nada órfão no chão)
+    let corpo = papel_gravacao(pid, start, &arquivo);
+    if elite_core::persist::write_atomic(&pidfile, corpo.as_bytes()).is_err() {
+        let _ = filho.kill();
+        let _ = filho.wait();
         return Err("o pidfile da gravação não nasceu (runtime dir ausente?)".into());
     }
     // o filho é DESAPEGADO de propósito: solta a alça SEM esperar
-    // (o gsr no grupo próprio segue vivo; o /proc o confirma pelo pid)
+    // (o gsr no grupo próprio segue vivo; o /proc o confirma pela identidade)
     drop(filho);
+    drop(_trava);
     notifica("Gravação iniciada — pare pelo seletor (craft-portal-chooser --record stop)");
     Ok(arquivo.display().to_string())
 }
 
-/// PARA a gravação: lê o pidfile, desce o SIGINT (o gsr faz o FLUSH
-/// limpo do container mp4 — o SIGKILL de era deixava o arquivo sem
-/// o moov atom e a gravação INTEIRA morria com ele; o INT é o
-/// aperto de mão), colhe o papel e AVISA o arquivo salvo. Sem
-/// pidfile é o NO-OP HONESTO: voz no papel ("nenhuma gravação
-/// ativa") e Ok — parar o que não roda nunca é erro do dono.
+/// PARA a gravação: lê o pidfile, revalida a IDENTIDADE (comm + dono +
+/// starttime), desce o SIGINT (o gsr faz o FLUSH limpo do container
+/// mp4 — o SIGKILL de era deixava o arquivo sem o moov atom e a
+/// gravação INTEIRA morria com ele; o INT é o aperto de mão), colhe o
+/// papel e AVISA o arquivo salvo. Sem pidfile é o NO-OP HONESTO: voz
+/// no papel ("nenhuma gravação ativa") e Ok — parar o que não roda
+/// nunca é erro do dono. C9 — o pidfile só sai depois do sinal REAL
+/// (kill == 0) ou de stale CONFIRMADO (ESRCH/identidade divergente);
+/// EPERM/erro real preserva o papel e devolve Err.
 pub fn para_gravacao_em(pidfile: &Path) -> Result<String, String> {
+    let _trava = trava_gravacao(pidfile)?;
     let papel = match std::fs::read_to_string(pidfile) {
         Ok(p) => p,
         Err(_) => return Ok("nenhuma gravação ativa".to_string()),
     };
-    let mut linhas = papel.lines();
-    let pid = match linhas.next().and_then(|l| l.trim().parse::<i32>().ok()) {
-        Some(p) => p,
-        None => {
-            // papel ILEGÍVEL: o estado do chão manda — a gravação não
-            // existe para a casa (o fóssil sai com voz)
-            let _ = std::fs::remove_file(pidfile);
-            return Ok("pidfile ilegível — colhido (nenhuma gravação ativa)".into());
-        }
+    let Some((pid, start, arquivo)) = ler_pidfile_gravacao(&papel) else {
+        // papel ILEGÍVEL: o estado do chão manda — a gravação não
+        // existe para a casa (o fóssil sai com voz)
+        let _ = std::fs::remove_file(pidfile);
+        return Ok("pidfile ilegível — colhido (nenhuma gravação ativa)".into());
     };
-    let arquivo = linhas.next().unwrap_or("").trim().to_string();
-    desce_sigint(pid);
-    let _ = std::fs::remove_file(pidfile);
-    if arquivo.is_empty() {
-        notifica("Gravação parada");
-    } else {
-        notifica(&format!("Gravação salva em {arquivo}"));
+    if !validar_pid_gravador(pid, start) || pid > i32::MAX as u32 {
+        // pid morto, reciclado (comm/dono/starttime divergente) ou
+        // zumbi: NUNCA sinaliza inocente; o papel obsoleto é colhido
+        let _ = std::fs::remove_file(pidfile);
+        return Ok("pidfile obsoleto — colhido (nenhuma gravação ativa)".into());
     }
-    Ok(format!("gravação parada — {arquivo}"))
+    match desce_sigint(pid as i32) {
+        Ok(()) => {
+            let _ = std::fs::remove_file(pidfile);
+            if arquivo.is_empty() {
+                notifica("Gravação parada");
+            } else {
+                notifica(&format!("Gravação salva em {arquivo}"));
+            }
+            Ok(format!("gravação parada — {arquivo}"))
+        }
+        Err(errno) if errno == libc::ESRCH => {
+            // já tinha morrido entre a validação e o kill: stale confirmado
+            let _ = std::fs::remove_file(pidfile);
+            Ok("gravação já tinha encerrado — pidfile colhido".into())
+        }
+        Err(errno) => Err(format!(
+            "o SIGINT não chegou ao gpu-screen-recorder (pid {pid}, errno {errno}) — pidfile preservado"
+        )),
+    }
 }
 
 /// A porta da CLI do stop (o pidfile da CASA é o alvo; o _em é a
@@ -1799,12 +1979,129 @@ mod tests {
         // JAMAIS um processo real, o /proc confirma
         std::fs::write(&pidfile, b"4294967293\n/casa/gravacao-x.mp4\n").unwrap();
         assert!(gravacao_ativa(&pidfile).is_none(), "pid morto é repouso");
-        // o PID VIVO (o próprio teste): gravando — e o CAMINHO viaja
+        // C9 — o PID VIVO mas de OUTRO comm (o próprio teste): o
+        // pidfile não é de gravação nenhuma — repouso honesto
         std::fs::write(&pidfile, format!("{}\n/casa/gravacao-y.mp4\n", std::process::id())).unwrap();
-        assert_eq!(gravacao_ativa(&pidfile), Some("/casa/gravacao-y.mp4".to_string()));
+        assert!(gravacao_ativa(&pidfile).is_none(), "comm errado não é gravação");
         // o papel SEM caminho é meio papel: o estado honesto é repouso
         std::fs::write(&pidfile, format!("{}\n", std::process::id())).unwrap();
         assert!(gravacao_ativa(&pidfile).is_none(), "meio papel não é gravação");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn c9_a_identidade_do_gravador_exige_comm_dono_starttime() {
+        // (a) o caso feliz: comm do kernel truncado (15 bytes), nosso
+        // uid, processo vivo e o MESMO starttime do pidfile
+        assert!(identidade_gravador(
+            4242,
+            Some(987_654),
+            Some("gpu-screen-reco"),
+            1000,
+            Some(1000),
+            Some('S'),
+            Some(987_654),
+        ));
+        // o nome inteiro também passa na sonda pura
+        assert!(identidade_gravador(
+            4242,
+            None,
+            Some("gpu-screen-recorder\n"),
+            1000,
+            Some(1000),
+            Some('S'),
+            Some(123),
+        ));
+        // (b) comm errado (PID reciclado por outro app): NUNCA
+        assert!(!identidade_gravador(
+            4242,
+            Some(1),
+            Some("firefox"),
+            1000,
+            Some(1000),
+            Some('S'),
+            Some(1),
+        ));
+        // (c) dono divergente (processo de outro uid): NUNCA
+        assert!(!identidade_gravador(
+            4242,
+            Some(1),
+            Some("gpu-screen-reco"),
+            1000,
+            Some(0),
+            Some('S'),
+            Some(1),
+        ));
+        // (d) starttime divergente = PID reciclado: NUNCA
+        assert!(!identidade_gravador(
+            4242,
+            Some(10),
+            Some("gpu-screen-reco"),
+            1000,
+            Some(1000),
+            Some('S'),
+            Some(11),
+        ));
+        // (e) zumbi ou /proc sumido: NUNCA
+        assert!(!identidade_gravador(
+            4242,
+            Some(1),
+            Some("gpu-screen-reco"),
+            1000,
+            Some(1000),
+            Some('Z'),
+            Some(1),
+        ));
+        assert!(!identidade_gravador(
+            4242,
+            Some(1),
+            Some("gpu-screen-reco"),
+            1000,
+            None,
+            None,
+            None,
+        ));
+        // (f) pidfile: 3 linhas (pid/starttime/caminho) e legado 2 linhas
+        assert_eq!(
+            ler_pidfile_gravacao("4242\n987654\n/casa/gravacao.mp4\n"),
+            Some((4242, Some(987_654), "/casa/gravacao.mp4".to_string()))
+        );
+        assert_eq!(
+            ler_pidfile_gravacao("4242\n/casa/gravacao.mp4\n"),
+            Some((4242, None, "/casa/gravacao.mp4".to_string()))
+        );
+        assert!(ler_pidfile_gravacao("4242\n1\n").is_none(), "sem caminho não nasce");
+        assert!(ler_pidfile_gravacao("lixo\n").is_none());
+        assert_eq!(
+            papel_gravacao(4242, 987_654, Path::new("/casa/gravacao.mp4")),
+            "4242\n987654\n/casa/gravacao.mp4\n"
+        );
+        // desce_sigint devolve o erro real (ESRCH em pid além do pid_max)
+        assert_eq!(desce_sigint(i32::MAX), Err(libc::ESRCH));
+    }
+
+    #[test]
+    fn c9_o_stop_preserva_ou_colhe_o_pidfile_pelo_veredito_do_chao() {
+        let dir = workdir("stop-c9");
+        let pidfile = dir.join("gsr.pid");
+        // pidfile com pid de OUTRO comm (o próprio teste): stale
+        // confirmado — NUNCA sinaliza o inocente e o papel sai
+        std::fs::write(&pidfile, format!("{}\n/casa/x.mp4\n", std::process::id())).unwrap();
+        let r = para_gravacao_em(&pidfile).unwrap();
+        assert!(r.contains("obsoleto"), "o stale é nomeado: {r}");
+        assert!(!pidfile.exists(), "o pidfile obsoleto sai do chão");
+        // pidfile novo (3 linhas) com starttime errado: PID reciclado
+        // também é stale — nada de kill
+        let pid = std::process::id();
+        let start = start_do_pid(pid).expect("o /proc/self fala starttime");
+        std::fs::write(
+            &pidfile,
+            papel_gravacao(pid, start.wrapping_add(77), Path::new("/casa/y.mp4")),
+        )
+        .unwrap();
+        let r2 = para_gravacao_em(&pidfile).unwrap();
+        assert!(r2.contains("obsoleto"), "starttime errado é obsoleto: {r2}");
+        assert!(!pidfile.exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

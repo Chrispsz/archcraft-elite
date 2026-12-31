@@ -46,7 +46,7 @@
 // ═════════════════════════════════════════════════════════════════════════
 
 use std::collections::HashMap;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::os::unix::io::AsRawFd;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
@@ -55,7 +55,7 @@ use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use crate::ipc::{bind_bus, recv_frame, send_frame};
+use crate::ipc::{bind_bus, recv_frame, send_frame, LeitorQuadros};
 use crate::{BusMsg, BusReq};
 
 /// O que chega ao núcleo do daemon pela porta do bus.
@@ -250,7 +250,12 @@ fn atende(inner: Arc<Inner>, id: u32, mut conn: UnixStream) {
     // timeout de leitura de era FATIAVA quadros e virava lixo)
     let _ = conn.set_read_timeout(None);
     let fd = conn.as_raw_fd();
-    loop {
+    // C11 — o poll autoriza O QUE CHEGOU; o leitor por estado completa
+    // o quadro sem `read_exact` bloqueante (um parcial não prende a
+    // thread nem perde o alinhamento — o próximo giro continua dele).
+    let mut leitor = LeitorQuadros::novo();
+    let mut buf = [0u8; 65_536];
+    'conexao: loop {
         if !inner.viva.load(Ordering::Relaxed) {
             break; // o servidor morreu: o fio fecha com ele
         }
@@ -266,39 +271,54 @@ fn atende(inner: Arc<Inner>, id: u32, mut conn: UnixStream) {
         if rc == 0 {
             continue; // fatia sem evento: a vida é re-conferida no giro
         }
-        if pfd[0].revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0 {
+        if pfd[0].revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0
+            && pfd[0].revents & libc::POLLIN == 0
+        {
             break; // o par morreu no chão do kernel: EOF/erro na hora
         }
         if pfd[0].revents & libc::POLLIN == 0 {
             continue; // acordou sem bytes legíveis: o próximo giro julga
         }
-        match recv_frame(&mut conn) {
-            Ok(Some(BusMsg::Req { id: req_id, req })) => {
-                if inner.tx_incoming.send(Incoming::Req { cliente: id, req_id, req }).is_err() {
-                    break; // o núcleo morreu: o fio inteiro cai junto
-                }
-            }
-            // 1.0-94 — A PUBLICAÇÃO DE CLIENTE (o contrato que era mudo
-            // agora fala): um quadro de ESTADO de quem não é o dono do
-            // servidor vira broadcast da casa — o modo game publica as
-            // transições pelo fio em vez de roubar o bind. O REMETENTE
-            // fica FORA da retransmissão (o eco de volta ao leitor dele
-            // renasceria a publicação em loop infinito — a lição é do
-            // próprio desenho). Hello/Ack de cliente não são publicação
-            // (o Hello já foi dito na porta; o Ack é eco do servidor).
-            Ok(Some(msg)) => {
-                if !matches!(msg, BusMsg::Hello { .. } | BusMsg::Ack { .. }) {
-                    if let Ok(json) = serde_json::to_vec(&msg) {
-                        transmite(&inner, &json, Some(id));
+        // blocking UDS devolve o disponível (não espera o quadro inteiro)
+        match conn.read(&mut buf) {
+            Ok(0) => break, // fim de fio limpo
+            Ok(n) => leitor.alimenta(&buf[..n]),
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+        loop {
+            match leitor.quadro() {
+                Ok(Some(BusMsg::Req { id: req_id, req })) => {
+                    if inner
+                        .tx_incoming
+                        .send(Incoming::Req { cliente: id, req_id, req })
+                        .is_err()
+                    {
+                        break 'conexao; // o núcleo morreu: o fio inteiro cai junto
                     }
                 }
-            }
-            Ok(None) => break, // fim de fio limpo
-            Err(_) => {
-                // quadro truncado/json inválido: o fio perdeu o
-                // alinhamento de verdade (o par morreu no MEIO do quadro)
-                // — fecha e o cliente honesto renasce pela reconexão E135
-                break;
+                // 1.0-94 — A PUBLICAÇÃO DE CLIENTE (o contrato que era mudo
+                // agora fala): um quadro de ESTADO de quem não é o dono do
+                // servidor vira broadcast da casa — o modo game publica as
+                // transições pelo fio em vez de roubar o bind. O REMETENTE
+                // fica FORA da retransmissão (o eco de volta ao leitor dele
+                // renasceria a publicação em loop infinito — a lição é do
+                // próprio desenho). Hello/Ack de cliente não são publicação
+                // (o Hello já foi dito na porta; o Ack é eco do servidor).
+                Ok(Some(msg)) => {
+                    if !matches!(msg, BusMsg::Hello { .. } | BusMsg::Ack { .. }) {
+                        if let Ok(json) = serde_json::to_vec(&msg) {
+                            transmite(&inner, &json, Some(id));
+                        }
+                    }
+                }
+                Ok(None) => break, // ainda falta byte: o poll traz o resto
+                Err(_) => {
+                    // quadro truncado/json inválido: o fio perdeu o
+                    // alinhamento de verdade (o par morreu no MEIO do quadro)
+                    // — fecha e o cliente honesto renasce pela reconexão E135
+                    break 'conexao;
+                }
             }
         }
     }
@@ -412,9 +432,50 @@ impl BusClient {
                     let mut s = stream;
                     let mut back = 5u64;
                     'conexao: loop {
-                        while let Ok(Some(msg)) = recv_frame(&mut s) {
-                            if cli.envia_canal(&tx, msg).is_err() {
-                                return; // a UI foi embora: fim
+                        // C11 — a thread leitora também para de depender do
+                        // `recv_frame` bloqueante: poll autoriza os bytes,
+                        // o leitor por estado completa o quadro; o fio que
+                        // cai no meio de um parcial sai no giro (e reconecta)
+                        let fd = s.as_raw_fd();
+                        let mut leitor = LeitorQuadros::novo();
+                        let mut buf = [0u8; 65_536];
+                        'fio: loop {
+                            let mut pfd = [libc::pollfd { fd, events: libc::POLLIN, revents: 0 }];
+                            let rc = unsafe { libc::poll(pfd.as_mut_ptr(), 1, 500) };
+                            if rc < 0 {
+                                let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
+                                if errno == libc::EINTR {
+                                    continue;
+                                }
+                                break;
+                            }
+                            if rc == 0 {
+                                continue;
+                            }
+                            if pfd[0].revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0
+                                && pfd[0].revents & libc::POLLIN == 0
+                            {
+                                break;
+                            }
+                            if pfd[0].revents & libc::POLLIN == 0 {
+                                continue;
+                            }
+                            match s.read(&mut buf) {
+                                Ok(0) => break,
+                                Ok(n) => leitor.alimenta(&buf[..n]),
+                                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                                Err(_) => break,
+                            }
+                            loop {
+                                match leitor.quadro() {
+                                    Ok(Some(msg)) => {
+                                        if cli.envia_canal(&tx, msg).is_err() {
+                                            return; // a UI foi embora: fim
+                                        }
+                                    }
+                                    Ok(None) => break,
+                                    Err(_) => break 'fio,
+                                }
                             }
                         }
                         // v165 — o fio CAIU: a UI fica sabendo no próximo

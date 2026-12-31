@@ -48,25 +48,60 @@ mata()  { # mata <nome> — a árvore inteira do pid (o labwc e os filhos)
 printf '══ CI RUNTIME SMOKE · a sessão booted sobre o pacote recém-parido ══\n\n'
 
 # ── 0. o pacote da casa (o artefato que o makepkg ACABOU de parir) ───────
-PKG="$(ls -1 out/pacotes/elite-system-*.pkg.tar.zst 2>/dev/null | head -1 || true)"
-[ -n "$PKG" ] || PKG="$(ls -1 elite-system-*.pkg.tar.zst 2>/dev/null | head -1 || true)"
+# C14 — seleção DETERMINÍSTICA por versão (sort -V): se houver mais de um
+# pacote no workdir, o mais novo é o juízo; ausência do artefato no Canal
+# é falha real, nunca pulo silencioso.
+PKG="$(ls -1 out/pacotes/elite-system-*.pkg.tar.zst 2>/dev/null | sort -V | tail -1 || true)"
+[ -n "$PKG" ] || PKG="$(ls -1 elite-system-*.pkg.tar.zst 2>/dev/null | sort -V | tail -1 || true)"
 if [ -z "$PKG" ]; then
-    printf '  □ SKIP: nenhum elite-system-*.pkg.tar.zst no workdir — o smoke é do Canal, não do dev\n'
-    exit 0
+    t_fail "pacote elite-system do Canal presente" "nenhum elite-system-*.pkg.tar.zst em out/pacotes/ nem no workdir"
+    printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"
+    exit 1
 fi
 printf '  pacote: %s\n' "$PKG"
+
+# C14 — o selo sha256sums-pacotes.txt é OBRIGATÓRIO quando o pacote vem do
+# Canal (o makepkg o gera sempre): pacote sem selo ou com hash divergente é
+# falha real antes de qualquer extração.
+PKG_DIR="$(dirname "$PKG")"
+SUM_FILE=""
+for _sum_cand in "$PKG_DIR/sha256sums-pacotes.txt" "out/pacotes/sha256sums-pacotes.txt"; do
+    [ -f "$_sum_cand" ] && { SUM_FILE="$_sum_cand"; break; }
+done
+if [ -z "$SUM_FILE" ]; then
+    t_fail "pacote elite-system com selo sha256sums-pacotes.txt" "selo ausente ao lado de $PKG"
+    printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"
+    exit 1
+fi
+_pkg_base="$(basename "$PKG")"
+_pkg_sum="$(awk -v b="$_pkg_base" '$2 == b { print $1; exit }' "$SUM_FILE" 2>/dev/null || true)"
+_pkg_sha="$(sha256sum "$PKG" 2>/dev/null | awk '{ print $1 }')"
+if [ -z "$_pkg_sum" ] || [ "$_pkg_sum" != "$_pkg_sha" ]; then
+    t_fail "pacote elite-system confere com o selo sha256sums-pacotes.txt" "esperado=${_pkg_sum:-ausente} obtido=${_pkg_sha:-ilegível} em $SUM_FILE"
+    printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"
+    exit 1
+fi
+unset _pkg_sum _pkg_sha _pkg_base _sum_cand
+t_ok "pacote elite-system selecionado por sort -V e selado (sha256sums-pacotes.txt)"
 
 STAGE="$(mktemp -d /tmp/elite-smoke-XXXXXX)"
 HOME_SMOKE="$STAGE/home"
 XDG="$STAGE/xdg"
 mkdir -p "$HOME_SMOKE" "$XDG" "$XDG/elite" "$HOME_SMOKE/.cache/elite"
 chmod 700 "$XDG"
-bsdtar -xf "$PKG" -C "$STAGE" 2>/dev/null || { printf '  □ SKIP: bsdtar não extraiu o pacote\n'; rm -rf "$STAGE"; exit 0; }
+if ! bsdtar -xf "$PKG" -C "$STAGE" 2>/dev/null; then
+    t_fail "bsdtar extrai o pacote elite-system" "falha ao extrair $PKG"
+    rm -rf "$STAGE"
+    printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"
+    exit 1
+fi
 
 BIN_STAGED="$STAGE/usr/local/bin"
 if [ ! -x "$BIN_STAGED/elite-daemon" ]; then
-    printf '  □ SKIP: o pacote não trouxe elite-daemon (%s ausente)\n' "$BIN_STAGED"
-    rm -rf "$STAGE"; exit 0
+    t_fail "o pacote traz elite-daemon executável" "$BIN_STAGED/elite-daemon ausente ou sem +x"
+    rm -rf "$STAGE"
+    printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"
+    exit 1
 fi
 
 # ── 1. o labwc headless (o juízo de ambiente vem PRIMEIRO) ───────────────
@@ -81,8 +116,10 @@ if ! command -v labwc >/dev/null 2>&1; then
     # labwc + temas = o compositor e os ícones que a barra pede.
     if ! pacman -Syu --noconfirm --needed labwc gtk4 gtk4-layer-shell \
          adwaita-icon-theme hicolor-icon-theme >/dev/null 2>&1; then
-        printf '  □ SKIP: labwc/gtk4 não instalou neste container (réu nomeado no log)\n'
-        rm -rf "$STAGE"; exit 0
+        t_fail "ambiente do juízo: labwc/gtk4 instalados no container" "pacman falhou ao instalar labwc gtk4 gtk4-layer-shell e temas"
+        rm -rf "$STAGE"
+        printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"
+        exit 1
     fi
 fi
 
@@ -133,10 +170,10 @@ for _ in $(seq 1 30); do
     sleep 0.5
 done
 if [ "$bus_present" = 0 ]; then
-    printf '  □ SKIP: labwc headless não subiu neste container (últimas linhas:)\n'
-    tail -3 "$labwc_log" 2>/dev/null || true
+    t_fail "labwc headless no ar" "socket $XDG/$WAYLAND_DISPLAY ausente em 15s (últimas linhas: $(tail -3 "$labwc_log" 2>/dev/null | tr '\n' ' '))"
     mata "$LABWC_PID"; rm -rf "$STAGE"
-    exit 0
+    printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"
+    exit 1
 fi
 t_ok "labwc headless no ar (WAYLAND_DISPLAY=$WAYLAND_DISPLAY, pixman/cairo)"
 
@@ -156,7 +193,7 @@ done
 if [ "$sock_ok" = 1 ]; then
     t_ok "o bus.sock ligou ($bus_sock)"
 else
-    t_fail "o bus.sock ligou" "$bus_sock ausente em 20s (daemon pid $DAEMON_PID; cauda do log: $(tail -2 "$daemon_log" 2>/dev/null | tr '\n' ' '))"
+    t_fail "o bus.sock ligou" "$bus_sock ausente em 20s (daemon pid $DAEMON_PID; stderr: $(tail -6 "$daemon_err" 2>/dev/null | tr '\n' ' ') · bars.log: $(tail -2 "$daemon_log" 2>/dev/null | tr '\n' ' '))"
 fi
 
 # ── 3. instância única: a 2ª sai 0 COM PAPEL ─────────────────────────────
@@ -183,7 +220,7 @@ espera_vivos() { # espera_vivos <segundos> — os dois comms vivos
 if espera_vivos 15; then
     t_ok "família de pé: craft-bar-rs + craft-dock-rs (spawn do daemon)"
 else
-    t_fail "família de pé" "barra/dock não nasceram (log: $(tail -2 "$daemon_log" 2>/dev/null | tr '\n' ' '))"
+    t_fail "família de pé" "barra/dock não nasceram (stderr: $(tail -6 "$daemon_err" 2>/dev/null | tr '\n' ' ') · bars.log: $(tail -2 "$daemon_log" 2>/dev/null | tr '\n' ' '))"
 fi
 sleep 3
 if pgrep -x craft-bar-rs >/dev/null 2>&1 && pgrep -x craft-dock-rs >/dev/null 2>&1; then
@@ -247,9 +284,11 @@ for _nome in ambiente bus.sock polkit notify wakeup áudio gamemode; do
         t_fail "craft-doctor nomeia o réu $_nome" "o relatório calou com $_nome"
     fi
 done
-[ "$_doctor_nomes" = 7 ] \
-    && t_ok "craft-doctor: os 7 invariantes vitais nomeados no relatório" \
-    || true
+if [ "$_doctor_nomes" = 7 ]; then
+    t_ok "craft-doctor: os 7 invariantes vitais nomeados no relatório"
+else
+    t_fail "craft-doctor: os 7 invariantes vitais nomeados no relatório" "só $_doctor_nomes/7 nomeados"
+fi
 _doctor_ok="$(printf '%s' "$_doctor_out" | grep -c '✓' || true)"
 _doctor_br="$(printf '%s' "$_doctor_out" | grep -c '✗' || true)"
 if [ "$_doctor_rc" = 0 ] || [ "$_doctor_rc" = 1 ]; then
@@ -275,14 +314,30 @@ fi
 
 # ── 7. a lei E90 executiva nos compilados (o réu carrega O ERRO REAL:
 #    morte de loader = a classe 'o pacote nasceu sem a lib do runtime') ──
-for b in elite-daemon craft-bar-rs craft-dock-rs craft-dump craft-update craft-clean craft-help craft-portal-chooser; do
-    _err="$(timeout 10 "$BIN_STAGED/$b" --help 2>&1 >/dev/null | head -1)"
-    if timeout 10 "$BIN_STAGED/$b" --help >/dev/null 2>&1; then
-        t_ok "--help: $b"
-    else
-        t_fail "--help: $b" "rc!=0 — ${_err:-stderr vazio (E90 violada no binário?)}"
-    fi
+# C4 — a lista nasce do PACOTE (ELF mágico \x7fELF em usr/local/bin): nenhum
+# nome fixo envelhece e script de casa (exo-open, calamares-elite-log) não
+# entra no juízo de --help dos compilados.
+_help_bins=()
+for _bf in "$BIN_STAGED"/*; do
+    [ -f "$_bf" ] && [ -x "$_bf" ] || continue
+    _bmagic="$(head -c 4 "$_bf" 2>/dev/null || true)"
+    [ "$_bmagic" = $'\x7fELF' ] || continue
+    _help_bins+=("${_bf##*/}")
 done
+if [ "${#_help_bins[@]}" -eq 0 ]; then
+    t_fail "pacote traz binários compilados (ELF) em usr/local/bin" "nenhum ELF executável em $BIN_STAGED"
+else
+    t_ok "binários compilados derivados do pacote (${#_help_bins[@]} ELF em usr/local/bin)"
+    for b in "${_help_bins[@]}"; do
+        _err="$(timeout 10 "$BIN_STAGED/$b" --help 2>&1 >/dev/null | head -1)"
+        if timeout 10 "$BIN_STAGED/$b" --help >/dev/null 2>&1; then
+            t_ok "--help: $b"
+        else
+            t_fail "--help: $b" "rc!=0 — ${_err:-stderr vazio (E90 violada no binário?)}"
+        fi
+    done
+fi
+unset _help_bins _bf _bmagic _err
 
 # ── veredito + a limpeza SEM órfãos ──────────────────────────────────────
 printf '\n══ SMOKE: %d ok · %d falhas ══\n' "$OK" "$FAIL"

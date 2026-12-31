@@ -83,7 +83,7 @@ mod wayland;
 // default da sessão inteira, re-aplicado se a ponte renascer)
 mod workspace;
 
-const VERSION: &str = "2.2.0";
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 // ── o sinal de parada (SIGTERM/SIGINT → saída limpa) ─────────────────────
 static STOP: AtomicBool = AtomicBool::new(false);
@@ -162,21 +162,30 @@ pub(crate) static LOCK_FD: std::sync::atomic::AtomicI32 = std::sync::atomic::Ato
 /// posse na renascida, os mortos são colhidos pelo dreno de lá).
 pub(crate) fn reexec_in_place() {
     let fd = LOCK_FD.load(Ordering::SeqCst);
+    let mut flags_orig: Option<i32> = None;
     if fd >= 0 {
         unsafe {
             let fl = libc::fcntl(fd, libc::F_GETFD);
             if fl >= 0 {
+                flags_orig = Some(fl);
                 // o CLOEXEC MORRE no fd da trava: o execve de si mesmo
-                // PRESERVA a posse (o lock atravessa o nascimento)
+                // PRESERVA a posse (o lock atravessa o nascimento); o
+                // guarda da renascida valida o fd e restaura o CLOEXEC
                 let _ = libc::fcntl(fd, libc::F_SETFD, fl & !libc::FD_CLOEXEC);
             }
         }
         std::env::set_var("ELITE_LOCK_FD", fd.to_string());
+        std::env::set_var("ELITE_LOCK_REEXEC", "1");
     }
     let exe = std::env::current_exe()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_else(|_| "elite-daemon".to_string());
     let Ok(exe_c) = std::ffi::CString::new(exe.as_str()) else {
+        if let (Some(fl), true) = (flags_orig, fd >= 0) {
+            let _ = unsafe { libc::fcntl(fd, libc::F_SETFD, fl) };
+        }
+        std::env::remove_var("ELITE_LOCK_FD");
+        std::env::remove_var("ELITE_LOCK_REEXEC");
         eprintln!("elite-daemon: o reexec não vestiu o caminho próprio — a sessão segue viva (honesto)");
         return;
     };
@@ -196,7 +205,13 @@ pub(crate) fn reexec_in_place() {
     unsafe {
         libc::execv(exe_c.as_ptr(), ptrs.as_mut_ptr());
     }
-    // execv só volta no ERRO: a sessão segue viva (honesto no papel)
+    // execv só volta no ERRO: a sessão segue viva (honesto no papel);
+    // o CLOEXEC volta e o env sai (nenhum filho herda o fd/segredo)
+    if let (Some(fl), true) = (flags_orig, fd >= 0) {
+        let _ = unsafe { libc::fcntl(fd, libc::F_SETFD, fl) };
+    }
+    std::env::remove_var("ELITE_LOCK_FD");
+    std::env::remove_var("ELITE_LOCK_REEXEC");
     eprintln!(
         "elite-daemon: o reexec FALHOU ({}) — a sessão segue viva",
         std::io::Error::last_os_error()

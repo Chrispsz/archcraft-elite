@@ -952,8 +952,9 @@ pub fn colhe_relogin() -> Result<(), String> {
         // CADA login; no mesmo rig o WAYLAND_DISPLAY é wayland-0 EM
         // TODAS as sessões e o julgamento só dele deixava o órfão vivo).
         // Órfão de sessão encerrada = SIGTERM (a saída limpa dele entrega
-        // a vaga); teimoso = o lock do chão SAI (a trava é do inode, o
-        // ARQUIVO não pode mentir à sessão nova — assumir imediatamente).
+        // a vaga). Teimoso = RECUSA NOMEADA: o lock em uso nunca é
+        // deslinkado (C6 — deslinkar deixava dois daemons em inodes
+        // distintos; a posse só troca quando o flock solta).
         let mut orfao = false;
         if let Some(pid) = pid {
             if pid > 1
@@ -983,23 +984,21 @@ pub fn colhe_relogin() -> Result<(), String> {
             }
         }
         if !colhido && !peek_lock_livre(&lock) {
+            // C6 — NUNCA deslinkar um lock com dono vivo: remover o
+            // arquivo deixava o velho vivo no inode antigo e a sessão
+            // nova no inode novo (DOIS daemons). Se o SIGTERM não
+            // liberou o flock em 3s, a recusa é nomeada e o lock fica.
             if orfao {
-                // 1.0-102 — O ÓRFÃO TEIMOSO: a sessão dele MORREU (a
-                // identidade divergiu) — o lock do chão sai e a sessão
-                // NOVA o assume imediatamente (o flock velho morre com o
-                // inode velho; o irmão já recebeu o SIGTERM e desce pelo
-                // fim_da_sessao dele)
-                let _ = std::fs::remove_file(&lock);
-                eprintln!(
-                    "elite-daemon: o irmão órfão não soltou em 3s — o lock {} saiu do chão e a sessão nova o ASSUME (audit 102)",
-                    lock.display()
-                );
-            } else {
                 return Err(format!(
-                    "o lock {} segue com dono vivo da MESMA sessão — a 2ª instância sai 0 (flock E30; a sessão REAL não é colhida)",
+                    "o irmão órfão pid {} não soltou o lock {} em 3s — recusa nomeada (lock em uso nunca é deslinkado; C6)",
+                    pid.unwrap_or(0),
                     lock.display()
                 ));
             }
+            return Err(format!(
+                "o lock {} segue com dono vivo da MESMA sessão — a 2ª instância sai 0 (flock E30; a sessão REAL não é colhida)",
+                lock.display()
+            ));
         }
     }
     // o chão é NOSSO: varre os fósseis (bus.sock, resident-*.lock,
@@ -1412,16 +1411,79 @@ pub fn run_session() -> Result<(), String> {
 /// O loop é a correção clássica de qualquer wrapper de syscall: EINTR =
 /// retry; o resto é o veredito de sempre.
 /// true = OCUPADA (EWOULDBLOCK ou erro); false = a sonda entrou (LIVRE).
-fn sonda_flock(fd: libc::c_int) -> bool {
+/// C7 — o veredito do flock distingue os três mundos: LIVRE (a posse
+/// entrou), OCUPADO (EWOULDBLOCK/EAGAIN: irmão vivo) e ERRO real
+/// (EBADF/EINVAL/…: não é porta ocupada, é falha nomeada). EINTR segue
+/// sendo pergunta de novo.
+#[derive(Debug, PartialEq, Eq)]
+enum VereditoFlock {
+    Livre,
+    Ocupado,
+    Erro(i32),
+}
+
+fn veredito_flock(fd: libc::c_int) -> VereditoFlock {
     loop {
         let rc = unsafe { libc::flock(fd, libc::LOCK_EX | libc::LOCK_NB) };
         if rc == 0 {
-            return false; // a sonda entrou: porta LIVRE
+            return VereditoFlock::Livre;
         }
-        if std::io::Error::last_os_error().raw_os_error() != Some(libc::EINTR) {
-            return true; // EWOULDBLOCK (ou o resto): porta OCUPADA
+        let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
+        if errno == libc::EINTR {
+            continue;
         }
-        // o sino não é veredito: pergunta de novo
+        if errno == libc::EWOULDBLOCK || errno == libc::EAGAIN {
+            return VereditoFlock::Ocupado;
+        }
+        return VereditoFlock::Erro(errno);
+    }
+}
+
+fn sonda_flock(fd: libc::c_int) -> bool {
+    !matches!(veredito_flock(fd), VereditoFlock::Livre)
+}
+
+/// C7 — o fd herdado só é a posse se for um arquivo REGULAR, do NOSSO
+/// uid, com dev+ino iguais ao lock da sessão (privado ou fallback) e
+/// se o flock deste MESMO fd abre/está em posse (LIVRE no veredito).
+fn valida_fd_lock(fd: libc::c_int, caminhos: &[PathBuf]) -> bool {
+    if fd < 0 {
+        return false;
+    }
+    if unsafe { libc::fcntl(fd, libc::F_GETFD) } < 0 {
+        return false;
+    }
+    let mut st: libc::stat = unsafe { std::mem::zeroed() };
+    if unsafe { libc::fstat(fd, &mut st) } != 0 {
+        return false;
+    }
+    if (st.st_mode & libc::S_IFMT) != libc::S_IFREG {
+        return false;
+    }
+    if st.st_uid != unsafe { libc::getuid() } {
+        return false;
+    }
+    use std::os::unix::fs::MetadataExt;
+    let confere = caminhos.iter().any(|p| {
+        std::fs::metadata(p)
+            .map(|md| md.dev() == st.st_dev as u64 && md.ino() == st.st_ino as u64)
+            .unwrap_or(false)
+    });
+    if !confere {
+        return false;
+    }
+    matches!(veredito_flock(fd), VereditoFlock::Livre)
+}
+
+/// C7 — o fd adotado volta a ter CLOEXEC (filhos nunca herdam a trava;
+/// o reexec limpa de novo no instante do exec).
+fn restaura_cloexec(fd: libc::c_int) {
+    if fd < 0 {
+        return;
+    }
+    let fl = unsafe { libc::fcntl(fd, libc::F_GETFD) };
+    if fl >= 0 {
+        let _ = unsafe { libc::fcntl(fd, libc::F_SETFD, fl | libc::FD_CLOEXEC) };
     }
 }
 
@@ -1471,40 +1533,13 @@ fn trava_irmao(lock: &std::path::Path) -> bool {
 /// chamador sai 0 (a era de sempre).
 pub fn guarda_bus() -> bool {
     let uid = unsafe { libc::getuid() };
-    // 1) O REEXECADO: o fd herdado É a posse (o próprio flock do MESMO
-    //    pid atravessou o execve — flockar de novo seria EWOULDBLOCK
-    //    contra SI MESMO): o guarda NÃO recusa o dono — ele VESTE a
-    //    porta que já é dele (o suicídio do reexec morre aqui)
-    let herdado = std::env::var("ELITE_LOCK_FD")
-        .ok()
-        .and_then(|v| v.parse::<i32>().ok())
-        .filter(|fd| *fd >= 0);
-    if let Some(fd) = herdado {
-        super::LOCK_FD.store(fd, std::sync::atomic::Ordering::SeqCst);
-        eprintln!(
-            "elite-daemon: a porta session já é DESTA carne (ELITE_LOCK_FD={fd} herdado do exec — a posse atravessou o reexec, o guarda não julga o próprio dono)"
-        );
-        return true;
-    }
     // o espelho da ESCADA do supervisa: o privado primeiro, o fallback
     // de /tmp SÓ quando o privado não abre (o guarda que tocasse o /tmp
     // com o privado vivo plantaria fóssil no chão de todos)
     let privado = elite_core::session_lock_path(uid);
-    // E192-FANTASMA — O GUARDA CRIA O CHÃO DO LOCK PRIVADO (a caça ao
-    // fantasma rc=124 do Canal, periciado em carne NO SANDBOX: a escada
-    // de era caía no /tmp quando o dir elite/ ainda NÃO existia (o
-    // PRIMEIRO daemon da sessão — runtime dir fresco de TODO boot) e o
-    // trono (o supervisa de baixo) abria o PRIVADO que o liga_bus acabou
-    // de criar: DOIS arquivos, ZERO posse no de verdade — o dono
-    // segurava o /tmp com o pid no papel ERRADO e o arquivo PRIVADO
-    // ficava no chão LIVRE E VAZIO: a 2ª instância flockava o privado
-    // de graça e nascia a SEGUNDA sessão completa — bus.sock rebindado,
-    // residentes duplicados, o dono vivo segurando o lock errado para
-    // sempre; o retrato da prova: o papel do privado VAZIO e o pid do
-    // dono no /tmp). Criar o dir fecha a escada: o guarda e o trono
-    // travam O MESMO arquivo desde o primeiro suspiro — o /tmp fica
-    // para o mundo que NÃO tem runtime privado de verdade (sem
-    // XDG_RUNTIME_DIR e sem /run/user criável).
+    // E192-FANTASMA — O GUARDA CRIA O CHÃO DO LOCK PRIVADO (a escada
+    // de era caía no /tmp quando o dir elite/ ainda NÃO existia; criar
+    // o dir fecha a escada: o guarda e o trono travam O MESMO arquivo)
     let locks: Vec<PathBuf> = {
         let usa_privado = match privado.parent() {
             Some(p) => std::fs::create_dir_all(p).is_ok() || p.is_dir(),
@@ -1516,10 +1551,34 @@ pub fn guarda_bus() -> bool {
             vec![PathBuf::from(elite_core::SESSION_LOCK_FALLBACK)]
         }
     };
+    // 1) O REEXECADO (C7): só confia no ELITE_LOCK_FD quando o
+    //    marcador de reexec está presente E o fd passa na identidade
+    //    (regular, uid, dev+ino do lock da sessão, flock em posse). O
+    //    env é consumido AQUI — nenhum filho herda o segredo.
+    let marcador = std::env::var("ELITE_LOCK_REEXEC").ok().as_deref() == Some("1");
+    let fd_env = std::env::var("ELITE_LOCK_FD")
+        .ok()
+        .and_then(|v| v.parse::<i32>().ok());
+    std::env::remove_var("ELITE_LOCK_FD");
+    std::env::remove_var("ELITE_LOCK_REEXEC");
+    if let Some(fd) = fd_env.filter(|_| marcador) {
+        if valida_fd_lock(fd, &locks) {
+            restaura_cloexec(fd);
+            super::LOCK_FD.store(fd, std::sync::atomic::Ordering::SeqCst);
+            eprintln!(
+                "elite-daemon: a porta session já é DESTA carne (ELITE_LOCK_FD={fd} herdado do exec — a posse atravessou o reexec, o guarda não julga o próprio dono)"
+            );
+            return true;
+        }
+        eprintln!(
+            "elite-daemon: ELITE_LOCK_FD={fd} herdado REPROVOU a identidade (fd/path/dono/flock) — ignorado (C7)"
+        );
+    }
     // 2) E190-c — A TRAVA DE VERDADE (não a espiada de era): o flock
-    //    EX|NB adQUIRIDO AGORA — a posse veste ANTES do bind e o fd
-    //    vivo é entregue ao supervisa pela adoção do reexec
+    //    EX|NB ADQUIRIDO AGORA — a posse veste ANTES do bind e o fd
+    //    vivo é entregue ao supervisa pelo LOCK_FD (adoção em processo)
     let mut dono = None;
+    let mut erro_flock = None;
     for l in &locks {
         let Ok(f) = std::fs::OpenOptions::new()
             .create(true)
@@ -1529,29 +1588,48 @@ pub fn guarda_bus() -> bool {
         else {
             continue; // sem chão pra julgar: o trono do supervisa decide
         };
-        if sonda_flock(f.as_raw_fd()) {
-            break; // irmão vivo segurando: a recusa honesta de sempre
+        match veredito_flock(f.as_raw_fd()) {
+            VereditoFlock::Livre => {
+                // rc == 0: A POSSE É NOSSA — o fd NÃO cai (into_raw_fd:
+                // o lock vive até o fim do corpo; o supervisa o ADOTA)
+                let fd = {
+                    use std::os::fd::IntoRawFd;
+                    f.into_raw_fd()
+                };
+                restaura_cloexec(fd);
+                super::LOCK_FD.store(fd, std::sync::atomic::Ordering::SeqCst);
+                dono = Some(true);
+                break;
+            }
+            VereditoFlock::Ocupado => break, // irmão vivo segurando: recusa
+            VereditoFlock::Erro(errno) => {
+                erro_flock = Some(errno);
+                break;
+            }
         }
-        // rc == 0: A POSSE É NOSSA — o fd NÃO cai (into_raw_fd: o lock
-        // vive até o fim do corpo; o supervisa o ADOTA pelo env)
-        let fd = {
-            use std::os::fd::IntoRawFd;
-            f.into_raw_fd()
-        };
-        super::LOCK_FD.store(fd, std::sync::atomic::Ordering::SeqCst);
-        std::env::set_var("ELITE_LOCK_FD", fd.to_string());
-        dono = Some(true);
-        break;
     }
     if dono == Some(true) {
         return true;
     }
-    // o dono vivo segura a porta: o papel da recusa NA HORA (a
-    // mensagem casa com a do trono — o smoke confere o papel)
     let log_r = log_path();
     if let Some(pai) = log_r.parent() {
         let _ = std::fs::create_dir_all(pai);
     }
+    if let Some(errno) = erro_flock {
+        if let Ok(mut fh) = std::fs::OpenOptions::new().append(true).create(true).open(&log_r) {
+            use std::io::Write;
+            let _ = writeln!(
+                fh,
+                "elite-daemon: o flock da porta session falhou (errno {errno}) — recusa nomeada (C7)"
+            );
+        }
+        eprintln!(
+            "elite-daemon: o flock da porta session falhou (errno {errno}) — recusa nomeada (C7)"
+        );
+        return false;
+    }
+    // o dono vivo segura a porta: o papel da recusa NA HORA (a
+    // mensagem casa com a do trono — o smoke confere o papel)
     if let Ok(mut fh) = std::fs::OpenOptions::new().append(true).create(true).open(&log_r) {
         use std::io::Write;
         let _ = writeln!(
@@ -1580,10 +1658,13 @@ fn supervisa(
     // vezes o mesmo arquivo (o open+flock de sempre devolveria
     // EWOULDBLOCK contra o fd HERDADO): o reexec ADOPTA o fd herdado
     // como o lock desta porta — MESMO PID, MESMA trava, SEM 2ª instância.
-    let herdado = std::env::var("ELITE_LOCK_FD")
-        .ok()
-        .and_then(|v| v.parse::<i32>().ok())
-        .filter(|fd| *fd >= 0);
+    // C7 — a posse em processo vem do LOCK_FD (o guarda já adquiriu e
+    // validou; o env do reexec foi consumido lá). Sem fd válido segue o
+    // flock próprio.
+    let herdado = {
+        let fd = super::LOCK_FD.load(std::sync::atomic::Ordering::SeqCst);
+        (fd >= 0).then_some(fd)
+    };
     let mut lock = PathBuf::from(lock_path);
     // 1.0-93 — o endereço PRIVADO precisa existir (o tmpfs do dono
     // quase sempre já existe — o bind do bus cria; aqui o cinto)
@@ -1611,7 +1692,16 @@ fn supervisa(
                 .open(&lock)
         })
         .map_err(|e| format!("lock {}: {}", lock.display(), e))?;
-    let (f, veio_do_reexec): (std::fs::File, bool) = match herdado {
+    let herdado_valido = herdado.filter(|fd| {
+        valida_fd_lock(
+            *fd,
+            &[
+                lock.clone(),
+                PathBuf::from(elite_core::SESSION_LOCK_FALLBACK),
+            ],
+        )
+    });
+    let (f, veio_do_reexec): (std::fs::File, bool) = match herdado_valido {
         Some(fd) => {
             // o fd herdado é a PRÓPRIA trava: vira o File do processo
             // renascido (o flock é do open-file-description — o execve
@@ -1622,6 +1712,7 @@ fn supervisa(
             // vestiu ANTES do bind no guarda — ver guarda_bus; ZERO
             // segunda abertura, ZERO janela entre a trava e o trono)
             drop(f_aberto);
+            restaura_cloexec(fd);
             let f = unsafe { std::os::unix::io::FromRawFd::from_raw_fd(fd) };
             super::LOCK_FD.store(fd, std::sync::atomic::Ordering::SeqCst);
             eprintln!(
@@ -1630,9 +1721,14 @@ fn supervisa(
             );
             (f, true)
         }
-        None => {
-            let rc = unsafe { libc::flock(f_aberto.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
-            if rc != 0 {
+        None => match veredito_flock(f_aberto.as_raw_fd()) {
+            VereditoFlock::Livre => {
+                restaura_cloexec(f_aberto.as_raw_fd());
+                super::LOCK_FD
+                    .store(f_aberto.as_raw_fd(), std::sync::atomic::Ordering::SeqCst);
+                (f_aberto, false)
+            }
+            VereditoFlock::Ocupado => {
                 // E146 — A SAÍDA SILENCIOSA GANHA VOZ: o rig da 1.0-94
                 // mostrou o AUTOSTART CORROMPIDO disparando
                 // `elite-daemon session &` OITO vezes (sed cego de
@@ -1656,17 +1752,24 @@ fn supervisa(
                 );
                 return Ok(()); // o irmão está no ar — a casa segue com UM dono
             }
-            super::LOCK_FD.store(f_aberto.as_raw_fd(), std::sync::atomic::Ordering::SeqCst);
-            (f_aberto, false)
-        }
+            VereditoFlock::Erro(errno) => {
+                return Err(format!(
+                    "o flock da porta {porta} falhou (errno {errno}) — recusa nomeada (C7)"
+                ));
+            }
+        },
     };
     // E150 — O PID NO LOCK (a identidade do dono da vaga: o relogin
     // lê este número para julgar o órfão — ver colhe_relogin; a
     // varredura dos fósseis do chão já correu LÁ, antes do liga_bus).
     if porta == "session" {
-        use std::io::Write;
+        use std::io::{Seek, SeekFrom, Write};
         let _ = f.set_len(0);
         if let Ok(mut fh) = f.try_clone() {
+            // C7 — depois do set_len(0) o offset herdado do reexec ainda
+            // pode estar no fim: seek(0) ANTES de escrever o PID (sem
+            // isso o papel nascia com NULs na frente).
+            let _ = fh.seek(SeekFrom::Start(0));
             let _ = writeln!(fh, "{}", std::process::id());
         }
     }
@@ -1918,13 +2021,12 @@ fn supervisa(
             // a mesma gramática de comm provado antes do sinal).
             crate::encerra_swaync_cp();
             if porta == "session" {
-                // 1.0-102 — o lock da SESSÃO sai do CHÃO na saída limpa
-                // (o path REAL que esta porta travou — privado OU o
-                // fallback; o fim_da_sessao do audit 102 pediu o chão
-                // varrido para o relogin que nasce no segundo seguinte)
-                let _ = std::fs::remove_file(&lock);
+                // C6 — o lock NUNCA é deslinkado em uso (nem na saída
+                // limpa: enquanto este fd vive o inode é a trava; a
+                // sessão nova abre o MESMO arquivo e o flock solta com
+                // o processo — sem corrida de dois inodes).
                 eprintln!(
-                    "elite-daemon session: saída limpa — filhos encerrados, session.lock fora do chão ({} — 1.0-102)",
+                    "elite-daemon session: saída limpa — filhos encerrados; session.lock permanece no chão ({} — o flock solta com o processo; C6)",
                     lock.display()
                 );
             } else {
@@ -2636,6 +2738,41 @@ mod tests {
         std::fs::write(&log, b"pequeno").unwrap();
         cap_log(&log);
         assert_eq!(std::fs::metadata(&log).unwrap().len(), 7, "abaixo do teto, nada muda");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn c7_o_fd_herdado_so_e_posse_com_identidade_e_cloexec() {
+        let dir = std::env::temp_dir().join(format!("elite-prova-c7-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let lock = dir.join("session.lock");
+        let f = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(&lock)
+            .unwrap();
+        assert_eq!(
+            unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) },
+            0
+        );
+        // o fd do lock da sessão (regular, nosso uid, mesmo dev+ino)
+        // passa; outro caminho, fd inválido e arquivo errado reprovam
+        assert!(valida_fd_lock(f.as_raw_fd(), std::slice::from_ref(&lock)));
+        let outro = dir.join("outro.lock");
+        std::fs::write(&outro, b"x").unwrap();
+        assert!(!valida_fd_lock(f.as_raw_fd(), std::slice::from_ref(&outro)));
+        assert!(!valida_fd_lock(-1, std::slice::from_ref(&lock)));
+        assert!(matches!(veredito_flock(-1), VereditoFlock::Erro(_)));
+        assert_eq!(veredito_flock(f.as_raw_fd()), VereditoFlock::Livre);
+        // outro open file description do MESMO arquivo é OCUPADO
+        let f2 = std::fs::OpenOptions::new().write(true).open(&lock).unwrap();
+        assert_eq!(veredito_flock(f2.as_raw_fd()), VereditoFlock::Ocupado);
+        drop(f2);
+        restaura_cloexec(f.as_raw_fd());
+        let fl = unsafe { libc::fcntl(f.as_raw_fd(), libc::F_GETFD) };
+        assert!(fl >= 0 && (fl & libc::FD_CLOEXEC) != 0, "CLOEXEC restaurado");
+        drop(f);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
