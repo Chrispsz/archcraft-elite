@@ -194,7 +194,7 @@ if [ -d "grub-theme" ]; then
 else
     t_ok "auditoria viva v162: o diretório grub-theme/ MORREU (zero PNGs, zero receita, zero papéis — nada de órfão pode nascer)"
 fi
-if git ls-files 'grub-theme/*' | grep -q .; then
+if grep -q . <<< "$(git ls-files 'grub-theme/*')"; then
     t_fail "auditoria viva v162: NENHUM arquivo do tema no índice (a remoção é completa)" "$(git ls-files 'grub-theme/*' | head -2)"
 else
     t_ok "auditoria viva v162: NENHUM arquivo do tema no índice do git (a árvore não carrega o guarda-roupa de era)"

@@ -71,7 +71,7 @@ if [ -S "$BUS" ]; then
     t_ok "o bus.sock existe ($BUS)"
     # o Hello responde? (o quadro 4B+JSON — o probe é o próprio dump v2:
     # a linha 'bus.sock VIVO' do papel é a resposta de verdade)
-    if [ -n "$DUMP" ] && "$DUMP" 2>/dev/null | grep -q 'bus.sock VIVO'; then
+    if [ -n "$DUMP" ] && grep -q 'bus.sock VIVO' <<< "$("$DUMP" 2>/dev/null)"; then
         t_ok "o bus.sock RESPONDE (o snapshot chegou ao papel)"
     else
         t_fail "o bus.sock responde" "o socket existe mas o dump não colheu estado (daemon mudo?)"
@@ -118,7 +118,7 @@ if command -v pactl >/dev/null 2>&1 && pactl info >/dev/null 2>&1; then
     SINK="$(pactl info 2>/dev/null | sed -n 's/^Default Sink: //p' | head -1)"
     if [ -f "$HOME/.config/elite/audio-hdmi-ok" ]; then
         t_ok "áudio: o dono QUER o HDMI (o marcador fala — a escolha dele é a lei)"
-    elif echo "$SINK" | grep -qi 'analog'; then
+    elif grep -qi 'analog' <<< "$SINK"; then
         t_ok "áudio: a analógica é o default ($SINK)"
     else
         t_fail "áudio: a analógica é o default" "default atual: ${SINK:-?}"
@@ -138,8 +138,8 @@ fi
 # ── 5. boot + tuning vivos (o cmdline E o sysctl de verdade)
 CMDLINE="$(cat /proc/cmdline 2>/dev/null || true)"
 for par in mitigations=off nowatchdog amdgpu.ppfeaturemask=0xffffffff ntsync; do
-    echo "$CMDLINE" | grep -qw "${par%%=*}" || true
-    if echo "$CMDLINE" | tr ' ' '\n' | grep -q "^${par}$" || echo "$CMDLINE" | tr ' ' '\n' | grep -q "^${par%%=*}="; then
+    grep -qw "${par%%=*}" <<< "$CMDLINE" || true
+    if grep -q "^${par}$" <<< "$(echo "$CMDLINE" | tr ' ' '\n')" || grep -q "^${par%%=*}=" <<< "$(echo "$CMDLINE" | tr ' ' '\n')"; then
         t_ok "boot: $par PRESENTE"
     else
         t_fail "boot: $par" "ausente do cmdline vivo"
@@ -155,7 +155,7 @@ SWAP="$(cat /proc/sys/vm/swappiness 2>/dev/null || echo ?)"
 
 # ── 6. a pele única: sem erro de parse CSS no journal da sessão
 if command -v journalctl >/dev/null 2>&1 && journalctl -b --no-pager >/dev/null 2>&1; then
-    if journalctl -b --no-pager 2>/dev/null | grep -qE 'craft-(bar|dock)-rs.*(failed to parse|CSS parse|does not exist)'; then
+    if grep -qE 'craft-(bar|dock)-rs.*(failed to parse|CSS parse|does not exist)' <<< "$(journalctl -b --no-pager 2>/dev/null)"; then
         t_fail "a pele única parseia" "erro de parse no journal (ver journalctl -b | grep -i css)"
     else
         t_ok "a pele única parseia (zero erro de CSS no journal do boot)"

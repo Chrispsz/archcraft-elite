@@ -838,7 +838,7 @@ fi
 #     ABSOLUTO veste a carcaça — o PATH vazio é só do command -v)
 _rc_sel=0
 _voz_sel="$(PATH="$RIGP/bin-vazio" /bin/bash "$SELBIN" audio-out 2>&1 >/dev/null)" || _rc_sel=$?
-if [ "$_rc_sel" = 1 ] && printf '%s' "$_voz_sel" | grep -q 'pwvucontrol e pavucontrol não estão instalados'; then
+if [ "$_rc_sel" = 1 ] && grep -q 'pwvucontrol e pavucontrol não estão instalados' <<< "$_voz_sel"; then
     t_ok "rig papel v174: sem mixer nenhum a recusa é honesta (rc=1 com a voz no stderr — nada abre em silêncio)"
 else
     t_fail "rig papel: a recusa do audio-out" "rc=$_rc_sel · voz: $_voz_sel"
@@ -1136,7 +1136,7 @@ v156_ceifa "$RIG/posupv156.log"
 ASV="$RIGV/home/dono/.config/labwc/autostart"
 
 # (1) o watcher do cliphist saiu INTEIRO (o if, a poda, o wl-paste e o fi)
-if grep -vE '^[[:space:]]*(#|$)' "$ASV" 2>/dev/null | grep -q 'cliphist'; then
+if grep -q 'cliphist' <<< "$(grep -vE '^[[:space:]]*(#|$)' "$ASV" 2>/dev/null)"; then
     t_fail "rig v156: o watcher do cliphist MORREU do autostart vivo (o bloco if→fi inteiro)" "$(grep -n 'cliphist' "$ASV" | head -3)"
 else
     t_ok "rig v156: o watcher do cliphist MORREU do autostart vivo (o bloco if→fi inteiro — nenhum fi órfão, o sh -n é o juiz)"
@@ -1879,8 +1879,8 @@ v161ux_rig() { # v161ux_rig <log>
     fi
 }
 v161ux_rig "$RIG/posup161x.log"
-if awk '/key="W-p"/{p=1} p&&/command=/{print; exit}' "$RC161X" 2>/dev/null | grep -q 'craft-display-switch' \
-   && awk '/key="W-S-p"/{p=1} p&&/command=/{print; exit}' "$RC161X" 2>/dev/null | grep -q 'craft-shot area' \
+if grep -q 'craft-display-switch' <<< "$(awk '/key="W-p"/{p=1} p&&/command=/{print; exit}' "$RC161X" 2>/dev/null)" \
+   && grep -q 'craft-shot area' <<< "$(awk '/key="W-S-p"/{p=1} p&&/command=/{print; exit}' "$RC161X" 2>/dev/null)" \
    && ! grep -q 'ToggleSnapToEdge" direction="down' "$RC161X" 2>/dev/null \
    && grep -qF '<maximized>yes</maximized>' "$RC161X" 2>/dev/null \
    && grep -qF '<action name="Unmaximize" />' "$RC161X" 2>/dev/null \

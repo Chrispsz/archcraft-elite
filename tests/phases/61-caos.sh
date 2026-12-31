@@ -119,7 +119,7 @@ if [ -n "$SANDBOX" ] && [ -f "$POWER" ]; then
         && t_ok "caos power: o set de aridade errada é rc 2 (o legado F5 julgado na porta)" \
         || t_fail "caos power: o set de aridade errada" "rc=$? (o contrato é rc 2)"
     _out="$(run_power "$VAZIO" modo jogo 2>&1)"; _rc=$?
-    [ "$_rc" = "3" ] && printf '%s' "$_out" | grep -q 'NADA para vestir' \
+    [ "$_rc" = "3" ] && grep -q 'NADA para vestir' <<< "$_out" \
         && t_ok "caos power: a máquina SEM hardware veste a VOZ rc 3 (o rc é o que o daemon loga — nunca crash)" \
         || t_fail "caos power: a máquina sem hardware" "rc=$_rc · voz: $(printf '%s' "$_out" | tail -1)"
     _out="$(run_power "$VAZIO" restore 2>&1)"; _rc=$?
@@ -185,7 +185,7 @@ if [ -f "$POSTRANS" ] && [ -n "$SANDBOX" ]; then
     sed -n '/cat >\/run\/elite-debloat-worker\.sh 2>\/dev\/null <<.EODEB.; then/,/^EODEB$/p' \
         "$POSTRANS" | sed '1d;$d' >"$WCAOS/worker.sh"
     chmod +x "$WCAOS/worker.sh"
-    if [ -s "$WCAOS/worker.sh" ] && head -1 "$WCAOS/worker.sh" | grep -q '^#!/bin/sh'; then
+    if [ -s "$WCAOS/worker.sh" ] && grep -q '^#!/bin/sh' <<< "$(head -1 "$WCAOS/worker.sh")"; then
         t_ok "caos debloat: o worker DE VERDADE extraído do hook (os bytes que o pacman despacha)"
     else
         t_fail "caos debloat: a extração do worker" "o heredoc do hook não foi achado no fonte (o contrato de extração expirou?)"
@@ -283,8 +283,8 @@ INNER
     corre_rig "$R1" 1 gufw ufw >/dev/null 2>&1
     _n_rns="$(grep -c ' RNS ' "$R1/varpacman/pacman.log" 2>/dev/null || true)"; _n_rns="${_n_rns:-0}"
     _resto="$(tr '\n' ' ' <"$R1/varpacman/db.lst" 2>/dev/null)"
-    if [ "$_n_rns" = "1" ] && ! printf '%s' "$_resto" | grep -q 'gufw' \
-       && ! printf '%s' "$_resto" | grep -q 'ufw'; then
+    if [ "$_n_rns" = "1" ] && ! grep -q 'gufw' <<< "$_resto" \
+       && ! grep -q 'ufw' <<< "$_resto"; then
         t_ok "caos debloat: o worker ÚNICO remove UMA vez (a invocação atômica de sempre — gufw e ufw fora do db)"
     else
         t_fail "caos debloat: o worker único" "RNS=$_n_rns · db final: $_resto"
@@ -316,8 +316,8 @@ INNER
     _n_iw="$(grep ' S ' "$R2/varpacman/pacman.log" 2>/dev/null | grep -c iwgtk || true)"; _n_iw="${_n_iw:-0}"
     _db_raj="$(tr '\n' ' ' <"$R2/varpacman/db.lst" 2>/dev/null)"
     if [ "$_n_raj" = "1" ] && [ "$_n_ff" = "1" ] && [ "$_n_iw" = "1" ] \
-       && ! printf '%s' "$_db_raj" | grep -q 'gufw' \
-       && ! printf '%s' "$_db_raj" | grep -q 'ufw'; then
+       && ! grep -q 'gufw' <<< "$_db_raj" \
+       && ! grep -q 'ufw' <<< "$_db_raj"; then
         t_ok "caos debloat: a RAJADA de 4 workers vira UMA remoção e UM install de cada (o flock + a re-checagem da F29 provados no osso — a era eram SEIS -Rns)"
     else
         t_fail "caos debloat: a rajada de workers" "RNS=$_n_raj · Sfirefox=$_n_ff · Siwgtk=$_n_iw · db final: $_db_raj (a corrida voltou)"

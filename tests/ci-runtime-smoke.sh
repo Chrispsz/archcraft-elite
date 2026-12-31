@@ -278,7 +278,7 @@ else
 fi
 _doctor_nomes=0
 for _nome in ambiente bus.sock polkit notify wakeup áudio gamemode; do
-    if printf '%s' "$_doctor_out" | grep -q "$_nome"; then
+    if grep -q "$_nome" <<< "$_doctor_out"; then
         _doctor_nomes=$((_doctor_nomes + 1))
     else
         t_fail "craft-doctor nomeia o réu $_nome" "o relatório calou com $_nome"
@@ -296,7 +296,7 @@ if [ "$_doctor_rc" = 0 ] || [ "$_doctor_rc" = 1 ]; then
 else
     t_fail "craft-doctor: código de saída honesto" "rc=$_doctor_rc (o veredito é 0 ou 1, nunca outro número)"
 fi
-if printf '%s' "$_doctor_out" | grep -q '✓ bus.sock'; then
+if grep -q '✓ bus.sock' <<< "$_doctor_out"; then
     t_ok "craft-doctor: o bus.sock responde ao handshake na sessão real"
 else
     # o DOSSIÊ do réu (a prova que o log da run carrega): o daemon vivo?
