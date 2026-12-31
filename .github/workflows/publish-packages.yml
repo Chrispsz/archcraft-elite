@@ -93,7 +93,9 @@ permissions:
 
 concurrency:
   group: canal-diario-elite-local
-  cancel-in-progress: true
+  # v185 — o Canal nunca cancela uma publicação em voo (o smoke é portão
+  # duro antes do db; uma run nova espera a anterior terminar).
+  cancel-in-progress: false
 
 jobs:
   pacotes:
@@ -114,25 +116,19 @@ jobs:
       # FASE 2 — O GUARDA DO MODO (o bit 0755 VIAJA NO GIT: o checkout da
       # suíte e o cp -a do package() herdam o index — a classe 'craft-apps
       # sem +x no rig' nasce em push que derruba o bit, ex.: conteúdo
-      # escrito por API). O Canal recoloca o bit da casa ANTES de
-      # empacotar e devolve o commit ao main — a suíte 50-runtime-ipc
-      # julga o index, o pacman entrega o modo certo.
-      - name: Guarda do modo 0755 (o bit é conteúdo — recoloca e volta)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # escrito por API). v185 — o Canal NÃO reescreve mais o main: o gate
+      # falha com a lista dos réus; o bit volta pelo commit de quem mexeu.
+      - name: Guarda do modo 0755 (o índice precisa ser 100755 — falha dura)
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          chmod 755 elite/airootfs/usr/local/bin/* 2>/dev/null || true
-          chmod 755 scripts/*.sh 2>/dev/null || true
-          if ! git diff --quiet; then
-            git add elite/airootfs/usr/local/bin scripts
-            git commit -m "guarda-do-modo: o bit 0755 da casa recolocado (push externo derrubou o modo via API — a lei: bins/scripts da casa nascem 0755 no git, o cp -a do package carrega)"
-            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:main
-            echo "── modo recolocado e commitado (a próxima tests.yml julga o index corrigido)"
-          else
-            echo "── modos da casa íntegros (nada a recolocar)"
+          bad="$(git ls-files -s -- elite/airootfs/usr/local/bin scripts \
+            | awk '$1 != "100755" { print $1 " " $4 }')"
+          if [ -n "$bad" ]; then
+            echo "ERRO: modo 0755 ausente no índice do git (bins/scripts da casa precisam ser 100755):" >&2
+            printf '%s\n' "$bad" >&2
+            echo "  Cure: chmod 755 nos réus e commite o bit (git update-index --chmod=+x) — o Canal não escreve no main." >&2
+            exit 1
           fi
+          echo "── modos da casa íntegros (100755 no índice)"
 
       # 1.0-93 — O CACHE CARGO (a ordem do dono: o target do workspace
       # persiste entre runs — as deps do workspace pagam o compile 1x; a

@@ -84,7 +84,12 @@ permissions:
 # casa (QEMU bootando disco instalado, teto de 100 min): duas runs do
 # MESMO commit em paralelo é puro desperdício — a nova cancela a velha.
 concurrency:
-  group: verify-install-${{ github.ref }}
+  # v185 — chamadas do build.yml (workflow_call) não disputam o grupo do
+  # dispatch manual: cada evento tem sua chave própria.
+  group: >-
+    ${{ github.event_name == 'workflow_call'
+    && format('verify-install-call-{0}', github.run_id)
+    || format('verify-install-dispatch-{0}', inputs.tag || inputs.run_id || 'latest') }}
   cancel-in-progress: true
 
 jobs:

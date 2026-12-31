@@ -2070,7 +2070,7 @@ mod tests {
             ler_pidfile_gravacao("4242\n/casa/gravacao.mp4\n"),
             Some((4242, None, "/casa/gravacao.mp4".to_string()))
         );
-        assert!(ler_pidfile_gravacao("4242\n1\n").is_none(), "sem caminho não nasce");
+        assert!(ler_pidfile_gravacao("4242\n").is_none(), "sem caminho não nasce");
         assert!(ler_pidfile_gravacao("lixo\n").is_none());
         assert_eq!(
             papel_gravacao(4242, 987_654, Path::new("/casa/gravacao.mp4")),

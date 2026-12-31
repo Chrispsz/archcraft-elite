@@ -8,9 +8,9 @@ on:
     # manual. Push de branch roda a suíte de contratos (tests.yml, ~2 min)
     # — não mais uma ISO inteira idêntica: a ['**'] antiga construía ISO
     # até para push de docs (as runs #68-#71 em sequência são o flagrante).
-    # O paths-ignore mantém docs/testes fora do runner nas tags.
+    # v185 — sem filtro de paths-ignore (ele não se aplica a tag push e a
+    # linha antiga era ineficaz); tag v* sempre constrói.
     tags: ['v*']
-    paths-ignore: ['**.md', 'docs/**', 'tests/**']
 
 # v2.1 — menor privilégio: o workflow inteiro só lê; ÚNICO job com
 # escrita é o release (publica a release).
@@ -126,6 +126,19 @@ jobs:
       # config PERMANENTE do container ANTES da suíte.
       - name: git confia no workspace (a cura E39 chega à segunda porta)
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # v185 — o job suite veste o MESMO cache Cargo do build (target +
+      # registry/git na chave única do Cargo.lock): a suíte em tag não
+      # recompila as deps do zero.
+      - name: Cache do Cargo (target + registry/git — chave única do Cargo.lock)
+        uses: actions/cache@v4
+        with:
+          path: |
+            crates/target
+            crates/.cargo-home
+          key: cargo-v2-${{ hashFiles('crates/Cargo.lock') }}
+          restore-keys: |
+            cargo-v2-
+            cargo-target-
       - name: Montar o quebra-cabeça (5 fases + veredito)
         # v162 (Commit 5) — O CÓDIGO MORTO É ERRO DE BUILD (a MESMA
         # blindagem do tests.yml: o RUSTFLAGS veste a fase 30 da

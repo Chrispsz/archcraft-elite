@@ -6,10 +6,10 @@
 > de produção foi editado naquela rodada e nenhum commit foi criado.**
 >
 > **Atualização 2026-12-30 (pós-aprovação, Lotes 1–4):** os quatro lotes
-> foram aplicados na árvore de trabalho (**uncommitted**), com
-> `pkgrel=184.0` no mesmo changeset (E41) e contratos na fase 20 (mais rig
-> 45 e matriz de hardware onde aplicável). Continuam sem commit por decisão
-> do fluxo.
+> foram aplicados e commitados em `5590ab82`, com `pkgrel=184.0` no mesmo
+> changeset (E41) e contratos na fase 20 (mais rig 45 e matriz de hardware
+> onde aplicável). Os ajustes P0 e de CI desta frente entraram em
+> `pkgrel=185.0` no commit seguinte.
 >
 > - **Lote 1** — C1, C2, C3, C12, M3, M4 e L3 (rede/boot, display, zero
 >   Python no `elite-select`, `gnome-keyring`, GRUB duplicado).
@@ -144,7 +144,8 @@ limpeza de coredumps e `/etc/sensors.d/elite-nct6798.conf`.
 
 ## 5. Próximo passo
 
-Lotes 1–4 aplicados e revisados por diff, **sem commit**. O próximo passo
-depende de decisão explícita do dono: validar os gates com toolchain
-(`shellcheck`, `cargo`, `tests/run-tests.sh` no CI) e autorizar o commit
-(com `pkgrel=184.0` já no diff, E41). Nenhum commit foi criado.
+Lotes 1–4 aplicados, revisados por diff e commitados em `5590ab82`
+(`pkgrel=184.0`, E41). O commit seguinte aplica o bloco P0 e a
+deduplicação do GitHub Actions em `pkgrel=185.0`; o próximo passo é
+validar os gates com toolchain (`shellcheck`, `cargo`, `tests/run-tests.sh`
+no CI) antes da publicação da `v185.0`.

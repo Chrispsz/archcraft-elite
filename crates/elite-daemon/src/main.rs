@@ -444,9 +444,8 @@ fn main() {
     // binário: o argv0 decide a porta — um arquivo a menos viajando, a
     // mesma face de sempre)
     let argv0 = args.first().map(|s| s.rsplit('/').next().unwrap_or(s));
-    if argv0 == Some("craft-doctor") {
-        std::process::exit(doctor::run());
-    }
+    // v185 — --help/--version respondem ANTES do elo craft-doctor (o
+    // argv0 não sequestra o uso/versão do binário)
     match args.get(1).map(String::as_str) {
         Some("--help") | Some("-h") => {
             print!("{}", usage());
@@ -456,6 +455,12 @@ fn main() {
             println!("elite-daemon {}", VERSION);
             std::process::exit(0);
         }
+        _ => {}
+    }
+    if argv0 == Some("craft-doctor") {
+        std::process::exit(doctor::run());
+    }
+    match args.get(1).map(String::as_str) {
         // 1.0-107.2 — O DIAGNÓSTICO EM 1 COMANDO: os invariantes vitais
         // da máquina real julgados em <50ms (o elo craft-doctor chega
         // aqui pelo argv0)

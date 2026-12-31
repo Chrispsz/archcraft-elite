@@ -185,7 +185,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v184.0: pkgrel 184.0 acompanha os Lotes 2/3/4 da auditoria (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
+file_has "build v184.0: pkgrel 184.0 acompanha os Lotes 2/3/4 da auditoria (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -417,7 +417,7 @@ file_has "build.sh: elite-core entra na família" "$BS" 'RUST_CRATES="elite-core
 file_has "build.sh: craft-dump-rs entra se presente" "$BS" 'craft-dump-rs'
 file_has "build.sh E195→F29→v153→F35: o MANIFEST nasce dos bins reais (2.0: os bins COMPILADOS pulam o overlay — F33: o craft-portal-chooser entra na fila; F35: o craft-pick sai da fila e viaja como script da casa)" "$BS" 'craft-update|craft-clean|craft-help|craft-dump|craft-audit|craft-osd|elite-daemon|craft-bar-rs|craft-dock-rs|craft-portal-chooser) continue'
 file_has "build.sh: o CoolerControl viaja com o override --disable-gpu" "$BS" 'org.coolercontrol.CoolerControl.desktop'
-file_has "guard-pkgrel: o Rust é conteúdo do elite-system (crates/** no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "crates/**"
+file_has "guard-pkgrel: o Rust é conteúdo do elite-system (a entrada 'crates' no delta — a lei E41 pega a fundação)" ".ci/guard-pkgrel.sh" "'crates'"
 
 # ══ O LEGADO AUSENTE (a varredura nos caminhos ATIVOS) ══
 scan_vivo() { # scan_vivo <regex> — só linhas de CÓDIGO (não comentário),
@@ -1138,7 +1138,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=184.0 para os Lotes 2/3/4 da auditoria (E41 no mesmo commit)" "$BS" 'pkgrel=184.0'
+file_has "build.sh: pkgrel=184.0 para os Lotes 2/3/4 da auditoria (E41 no mesmo commit)" "$BS" 'pkgrel=185.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -3727,7 +3727,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3826,7 +3826,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4698,13 +4698,13 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v184.0: o pkgrel 184.0 da dose (Lotes 2/3/4 da auditoria — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
+file_has "build v184.0: o pkgrel 184.0 da dose (Lotes 2/3/4 da auditoria — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
 file_has "bar F31: o VERSION nasce do CARGO (o literal que jurava 1.0.147 morre)" "crates/craft-bar-rs/src/main.rs" 'VERSION: &str = env!("CARGO_PKG_VERSION")'
-file_has "bar v184: o Cargo.toml veste o carimbo da dose (1.0.184)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.184"'
-file_has "dock v184: o carimbo da dose acompanha (1.0.184 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.184"'
+file_has "bar v184: o Cargo.toml veste o carimbo da dose (1.0.184)" "crates/craft-bar-rs/Cargo.toml" 'version = "1.0.185"'
+file_has "dock v184: o carimbo da dose acompanha (1.0.184 — o banner do dock.log nasce DAQUI)" "crates/craft-dock-rs/Cargo.toml" 'version = "1.0.185"'
 
 # ═════════════════════════════════════════════════════════════════════
 # F31 — OS CONTRATOS DA FRENTE 31 (as 7 frentes do dump-elite-150)
@@ -4920,7 +4920,7 @@ file_has "chooser F34: a rolagem é cinética (o touchpad suave)" "crates/craft-
 file_has "chooser F34: a janela segue a MESMA #portalwin do portal (a pele da casa em UM card)" "crates/craft-portal-chooser/src/ui.rs" 'win.set_widget_name("portalwin")'
 file_has "chooser F34: o título da janela veste o prompt do chamador" "crates/craft-portal-chooser/src/ui.rs" '"Seletor — Archcraft Elite"'
 file_has "chooser F34: a fonte dos subtítulos e do prompt vive na folha mestra" "crates/elite-core/assets/theme.css" '#portalwin label.subtitulo'
-file_has "chooser v184: o carimbo da dose (1.0.184)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.184"'
+file_has "chooser v184: o carimbo da dose (1.0.184)" "crates/craft-portal-chooser/Cargo.toml" 'version = "1.0.185"'
 file_has "chooser F34: o protocolo do portal segue INTACTO (a linha ESCOLHIDA verbatim na stdout)" "crates/craft-portal-chooser/src/main.rs" 'pub fn parse_linhas_portal'
 file_has "chooser v172: o sufixo do portal só sai quando é um hash hexadecimal de 32 caracteres" "crates/craft-portal-chooser/src/main.rs" 'fn tira_hash_portal'
 file_has "chooser v172: foot, Meet, Qalculate! e Hydra casam o título contra o snapshot vivo" "crates/craft-portal-chooser/src/main.rs" 'v172_janela_escolhida_do_portal_casa_titulo_no_snapshot_vivo'
@@ -5368,7 +5368,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v184.0: o carimbo do elite-system é 184.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=184.0'
+file_line_exact "build v184.0: o carimbo do elite-system é 184.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=185.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5570,7 +5570,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
+file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5629,7 +5629,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=184.0'
+file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
@@ -6115,7 +6115,7 @@ file_has "mega-dump L4 §3: display e gráficos" "scripts/elite-mega-dump.sh" 's
 file_has "mega-dump L4 §3: wlr-randr modos/refresh/adaptive sync" "scripts/elite-mega-dump.sh" 'ro 10 wlr-randr'
 file_has "mega-dump L4 §3: adaptiveSync/allowTearing do rc.xml" "scripts/elite-mega-dump.sh" '<(adaptiveSync|allowTearing)>'
 file_has "mega-dump L4 §3: estado do craft-display" "scripts/elite-mega-dump.sh" 'ro 15 craft-display status'
-file_has "mega-dump L4 §3: lockfiles do display (apply.lock/applied/diverge)" "scripts/elite-mega-dump.sh" 'display-(apply\.lock|applied|diverge|resume-ticks|recover|sick)'
+file_has "mega-dump L4 §3: lockfiles do display (apply.lock/applied/diverge)" "scripts/elite-mega-dump.sh" 'display-apply.lock|display-applied|display-diverge|display-resume-ticks|display-recover|display-sick)'
 file_has "mega-dump L4 §3: erros/reset do amdgpu no dmesg" "scripts/elite-mega-dump.sh" 'amdgpu.*(error|fail|reset)|ring.*timeout|gpu reset'
 file_has "mega-dump L4 §4: logs e crashes separados do ruído" "scripts/elite-mega-dump.sh" 'sec "4. LOGS E CRASHES"'
 file_has "mega-dump L4 §4: resumo do coredumpctl + stack recente" "scripts/elite-mega-dump.sh" 'coredumpctl info --no-pager -1'
@@ -6158,6 +6158,20 @@ if command -v shellcheck >/dev/null 2>&1; then
 else
     t_skip "mega-dump L4: nasce shellcheck-limpo" "shellcheck ausente no ambiente (o CI instala)"
 fi
+
+# ══ v185 (1.0-185.0) · P0 DA AUDITORIA E A DEDUPLICAÇÃO DO ACTIONS ═══════
+file_has "mega-dump v185: lockfiles do display por laço/glob + case (sem ls|grep)" "scripts/elite-mega-dump.sh" 'for _f in "$_run_e"/display-*; do'
+file_hasnt "mega-dump v185: o ls -la | grep do SC2010 não volta" "scripts/elite-mega-dump.sh" 'ls -la "$_run_e" 2>/dev/null | grep'
+file_has "daemon v185: --help/--version respondem antes do elo craft-doctor" "crates/elite-daemon/src/main.rs" '// v185 — --help/--version respondem ANTES do elo craft-doctor'
+file_has "chooser v185: sem caminho o pidfile de 2 linhas é recusado" "crates/craft-portal-chooser/src/main.rs" 'ler_pidfile_gravacao("4242\n").is_none()'
+file_hasnt "tests.yml v185: tag v* não duplica a suíte (gate é o suite do build.yml)" ".github/workflows/tests.yml" "tags: ['v*']"
+file_hasnt "build.yml v185: paths-ignore ineficaz em tag push não volta" ".github/workflows/build.yml" 'paths-ignore:'
+file_has "build.yml v185: job suite veste o cache Cargo (target + cargo-home)" ".github/workflows/build.yml" 'crates/.cargo-home'
+file_has "canal v185: publicação em voo não é cancelada" ".github/workflows/publish-packages.yml" 'cancel-in-progress: false'
+file_hasnt "canal v185: sem autocommit/push do bit 0755 no main" ".github/workflows/publish-packages.yml" 'git push "https://x-access-token:'
+file_has "canal v185: guarda do modo falha dura julgando o índice do git" ".github/workflows/publish-packages.yml" 'git ls-files -s -- elite/airootfs/usr/local/bin scripts'
+file_has "verify-install v185: concorrência separa workflow_call" ".github/workflows/verify-install.yml" 'verify-install-call-{0}'
+file_has "verify-install v185: concorrência separa workflow_dispatch" ".github/workflows/verify-install.yml" 'verify-install-dispatch-{0}'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

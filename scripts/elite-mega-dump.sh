@@ -205,7 +205,14 @@ _uid="$(id -u 2>/dev/null || echo 0)"
 _run_e="${XDG_RUNTIME_DIR:-/run/user/$_uid}/elite"
 sub "craft-display: runtime/lockfiles (${_run_e})"
 if [ -d "$_run_e" ]; then
-    ls -la "$_run_e" 2>/dev/null | grep -E 'display-(apply\.lock|applied|diverge|resume-ticks|recover|sick)' || true
+    for _f in "$_run_e"/display-*; do
+        [ -e "$_f" ] || continue
+        case "${_f##*/}" in
+            display-apply.lock|display-applied|display-diverge|display-resume-ticks|display-recover|display-sick)
+                ls -la "$_f" 2>/dev/null || true
+                ;;
+        esac
+    done
     for arq in display-applied display-diverge display-resume-ticks; do
         if [ -r "$_run_e/$arq" ]; then
             printf '  %s: %s\n' "$arq" "$(cat "$_run_e/$arq" 2>/dev/null | head -n 3 | tr '\n' ' ')"

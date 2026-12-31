@@ -4957,7 +4957,14 @@ pkgver=1.0
 #      rig 45/hardware, cobertura do guard-pkgrel e staging, versão/checksum
 #      determinísticos nos workflows, dev-sync e ci-health-check completos,
 #      mega-dump zero-Python somente-leitura em seções.
-pkgrel=184.0
+#      v185.0 (1.0-185.0): P0 DA AUDITORIA — os contratos/testes que
+#      derrubaram a v184 (guard-pkgrel 'crates', mega-dump sem SC2010,
+#      pidfile de 2 linhas do seletor, --help/--version antes do elo
+#      craft-doctor), deduplicação do Actions (tests.yml sem gatilho de
+#      tag, cache do Cargo no job suite do build.yml, Canal sem
+#      autocommit 0755, concorrência do verify-install separada por
+#      evento) e AUDIT_SUMMARY alinhado ao commit 5590ab82.
+pkgrel=185.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite
