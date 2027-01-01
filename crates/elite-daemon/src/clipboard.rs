@@ -290,6 +290,16 @@ mod tests {
     #[test]
     fn v171_copia_acima_de_1_mib_e_descartada_sem_substituir_a_anterior() {
         let _trava = TRAVA_TESTE.lock().unwrap_or_else(|e| e.into_inner());
+        // v186 — O REGISTRO NASCE NO PRÓPRIO TESTE (o réu da run
+        // 53127627507 da Suíte: o `veste("ok")` descartava a escrita
+        // QUANDO este teste ganhava a `TRAVA_TESTE` primeiro — o
+        // `ULTIMO_TEXTO` era `OnceLock` virgem (o `set` morava só no
+        // teste irmão v165, efeito colateral de escalonador, puro
+        // sorteio de threads: o MESMO papel corria verde 4× e vermelho
+        // na 5ª). O teste agora inicializa o próprio registro (o
+        // `set` é idempotente, `Err` ignorado se o irmão chegou antes)
+        // e o juízo do :319 vira determinístico nas duas ordens.
+        let _ = ULTIMO_TEXTO.set(Mutex::new(String::new()));
         let mut registro = Vec::new();
         let (mut sep_visto, mut descartar) = (false, false);
         for byte in [SEPARADOR, b'o', b'k', SEPARADOR] {
