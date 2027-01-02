@@ -298,15 +298,21 @@ pub struct WindowInfo {
     pub title: Option<String>,
     pub focused: bool,
     pub minimized: bool,
+    /// v186 (P1.1) — o estado maximizado do protocolo (byte 0 do State
+    /// do zwlr-foreign-toplevel); serde default mantém o fio tolerante
+    /// a leitores/daemons de era (mesma lei do fullscreen).
+    #[serde(default)]
+    pub maximized: bool,
     #[serde(default)]
     pub fullscreen: bool,
-    /// 1.0-100 — A MESA APRENDIDA da janela (a melhor hipótese da casa:
-    /// o labwc não fala protocolo de mesas — o daemon marca a mesa onde
-    /// a janela foi focada; None = nunca vista em mesa conhecida). O
-    /// dock veste `.outra-mesa` quando TODAS as janelas do botão
-    /// têm mesa CONHECIDA ≠ a corrente; None é presumida visível (o
-    /// desconhecido não mentiu). O `default` mantém o fio tolerante
-    /// (daemon velho sem a mesa não quebra o dock novo e vice-versa).
+    /// 1.0-100 → v165/v186 — A TAG DA MESA APRENDIDA da janela (a
+    /// melhor hipótese da casa; None = nunca vista em mesa conhecida).
+    /// NÃO é filtro: `na_mesa_viva` combina a presença do protocolo
+    /// (`on_current_workspace`) com a tag — presença `Some(true)` vence;
+    /// minimizada usa a tag; `Some(false)` é fora do viewport; `None`
+    /// cai na tag (None = presumida viva). O `default` mantém o fio
+    /// tolerante (daemon velho sem a mesa não quebra o dock novo e
+    /// vice-versa).
     #[serde(default)]
     pub desk: Option<u32>,
     /// F11 (1.0-130) — A PRESENÇA NA MESA ATIVA PELA PRÓPRIA JANELA (a
@@ -362,16 +368,23 @@ pub enum BusMsg {
     Outputs { vivos: u32 },
     /// o cliente diz quem é (o daemon nomeia no papel do dump)
     Hello { who: String },
-    /// F20 — O GERENCIADOR CENTRAL DE OVERLAYS NO FIO: um cliente abriu
-    /// um overlay de prioridade (menu de sessão/agenda/popover da top
-    /// bar/menu de contexto da dock) ou lançou uma janela EXTERNA
-    /// (pwvucontrol, blueman-manager…) — a publicação é retransmitida a
-    /// TODAS as superfícies da sessão e cada uma fecha os SEUS overlays
-    /// na hora (o `who` nomeia o autor: ninguém fecha o overlay que
-    /// ACABOU de abrir — o cross-dismiss de era engolia o próprio
-    /// clique de abertura). A hierarquia é rígida: sessão/agenda >
-    /// popovers/menu de contexto > gaveta de apps > janelas normais.
-    FechaOverlays { who: String },
+    /// F20 → v186 (P1.3/P1.4) — O GERENCIADOR CENTRAL DE OVERLAYS NO
+    /// FIO: um cliente abriu um overlay de prioridade (menu de
+    /// sessão/agenda/popover da top bar/menu de contexto da dock) ou
+    /// lançou uma janela EXTERNA (pwvucontrol, blueman-manager…) — o
+    /// broadcast é retransmitido a TODAS as superfícies da sessão e cada
+    /// uma fecha os SEUS overlays na hora (o `who` nomeia o autor:
+    /// ninguém fecha o overlay que ACABOU de abrir). `cards` (default
+    /// true no fio) acompanha o pedido: quando false (o toggle do ⏻ que
+    /// preserva o card vivo até o alterna ler o pidfile) o chooser NÃO
+    /// fecha o próprio card — os menus de camada da barra/dock descem
+    /// normalmente. A hierarquia é rígida: sessão/agenda > popovers/menu
+    /// de contexto > gaveta de apps > janelas normais.
+    FechaOverlays {
+        who: String,
+        #[serde(default = "default_true")]
+        cards: bool,
+    },
     /// 2.0 — o veredito de um pedido do cliente (id do Req; ok = o
     /// comando foi ACEITO — o efeito mora no estado publicado a seguir)
     Ack { id: u32, ok: bool },
@@ -393,6 +406,12 @@ pub enum BusReq {
     Activate { id: u32 },
     /// minimizar a janela (o toggle do 2º clique da dock)
     Minimize { id: u32 },
+    /// v186 (P1.1) — maximizar/restaurar a janela pelo protocolo
+    /// (set_maximized / unset_maximized no handle do toplevel)
+    Maximize { id: u32, on: bool },
+    /// v186 (P1.1) — tela cheia ligar/desligar pelo protocolo
+    /// (set_fullscreen / unset_fullscreen no handle do toplevel)
+    Fullscreen { id: u32, on: bool },
     /// fechar a janela (WM_DELETE gracioso pelo handle Wayland)
     Close { id: u32 },
     /// pedir o snapshot INTEIRO agora (o daemon manda Windows + estados)
@@ -460,16 +479,33 @@ pub enum BusReq {
     /// quadro Network novo acende o ícone da barra na hora; a
     /// adição é aditiva — nenhum papel dos outros verbos muda).
     CensoRede,
-    /// F31 — O FECHO UNIVERSAL DOS OVERLAYS (a lição do dump-150: o item
-    /// do menu.xml abria a janela nova com a GAVETA travada aberta em
-    /// cima — o Execute do labwc não passa pela barra, ninguém descia
-    /// os overlays). O pedido veste o caminho COMPLETO no daemon: a
-    /// gaveta (nwg-drawer) desce pelo SIGTERM do gaveta_desce e o
-    /// `BusMsg::FechaOverlays` é BROADCAST a todos (barras/docks
-    /// descem os menus de camada e popovers no mesmo instante). O `who`
-    /// livra o autor (a escola do cross-dismiss da barra: quem FECHA
-    /// não reabre a própria porta).
-    FechaOverlays { who: String },
+    /// F31 → v186 (P1.3/P1.4) — O FECHO UNIVERSAL DOS OVERLAYS: a lição
+    /// do dump-150 (o item do menu.xml abria a janela nova com a gaveta
+    /// travada em cima) virou a porta ÚNICA de todo dismiss da casa. O
+    /// pedido veste o caminho COMPLETO no daemon: a gaveta (nwg-drawer)
+    /// desce, os cards do chooser e o painel do swaync descem com o
+    /// palco, e o `BusMsg::FechaOverlays` é BROADCAST a todos (barras e
+    /// docks fecham os menus de camada no mesmo instante). O `who` livra
+    /// o autor do eco no fio; o `exceto_pid` é o card do chooser que está
+    /// NASCENDO/alternando (o pedido fecha os irmãos sem matar o próprio
+    /// autor — o toggle do ⏻ preserva o card novo). `cards` (default true
+    /// no fio) diz se o sweep dos cards do chooser acompanha o fecho: o
+    /// toggle do ⏻ pede false para preservar o card vivo até o alterna
+    /// ler o pidfile; o restante pede true. `painel` (default true)
+    /// acompanha o `swaync-client -cp` do fecho: o direito do relógio
+    /// pede false porque ELE é o dono do toggle da central (fechar o
+    /// painel pelo daemon antes do `-t` do relógio abriria/fecharia na
+    /// corrida); todo o resto pede true. Os clientes não guardam mais
+    /// `pkill` nem publicação avulsa: chamam ESTE verbo.
+    FechaOverlays {
+        who: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        exceto_pid: Option<u32>,
+        #[serde(default = "default_true")]
+        cards: bool,
+        #[serde(default = "default_true")]
+        painel: bool,
+    },
     /// v157 — O PERFIL PELO CABO (o udev `99-elite-power.rules` chama
     /// `elite-daemon cabo` como raiz no plug/unplug do carregador e no
     /// add da BAT*): o daemon LÊ o /sys — bateria, tomada e porcentagem
@@ -603,6 +639,7 @@ mod tests {
             title: Some("Stardew Valley".into()),
             focused: true,
             minimized: false,
+            maximized: false,
             fullscreen: false,
             desk: Some(3), on_current_workspace: None,
         };
@@ -670,6 +707,9 @@ mod tests {
             "#menuwin {",
             "#popoverwin {",
             "button.running",
+            "button.focused",
+            "button.minimized",
+            "button.outra-mesa",
         ] {
             assert!(
                 THEME_CSS.contains(token),
@@ -686,6 +726,10 @@ mod tests {
         let pedidos = vec![
             BusReq::Activate { id: 42 },
             BusReq::Minimize { id: 42 },
+            BusReq::Maximize { id: 42, on: true },
+            BusReq::Maximize { id: 42, on: false },
+            BusReq::Fullscreen { id: 42, on: true },
+            BusReq::Fullscreen { id: 42, on: false },
             BusReq::Close { id: 7 },
             BusReq::Snapshot,
             BusReq::Media(MediaCmd::PlayPause),
@@ -700,6 +744,32 @@ mod tests {
             // ganha a voz do gesto: número direto OU passo relativo)
             BusReq::WindowDesk { to: "3".into() },
             BusReq::WindowDesk { to: "left-occupied".into() },
+            // v186 (P1.3/P1.4) — o fecho universal no fio (com e sem o
+            // card do chooser preservado pelo pid; sem sweep de cards)
+            BusReq::FechaOverlays {
+                who: "craft-bar-rs".into(),
+                exceto_pid: None,
+                cards: true,
+                painel: true,
+            },
+            BusReq::FechaOverlays {
+                who: "craft-popover".into(),
+                exceto_pid: Some(4242),
+                cards: true,
+                painel: true,
+            },
+            BusReq::FechaOverlays {
+                who: "craft-bar-rs".into(),
+                exceto_pid: None,
+                cards: false,
+                painel: true,
+            },
+            BusReq::FechaOverlays {
+                who: "craft-bar-rs".into(),
+                exceto_pid: None,
+                cards: true,
+                painel: false,
+            },
         ];
         for r in pedidos {
             let msg = BusMsg::Req { id: 77, req: r.clone() };
@@ -707,6 +777,33 @@ mod tests {
             let back: BusMsg = serde_json::from_str(&json).unwrap();
             assert_eq!(back, msg, "o pedido não sobreviveu ao fio: {json}");
         }
+        // v186 — o papel de era (sem `exceto_pid`/`cards`/`painel`) ainda
+        // cruza o fio: os campos novos são aditivos (None e true)
+        let velho = r#"{"id":3,"req":{"fecha_overlays":{"who":"craft-bar-rs"}}}"#;
+        let back: BusMsg = serde_json::from_str(velho).unwrap();
+        assert!(matches!(
+            back,
+            BusMsg::Req {
+                req: BusReq::FechaOverlays {
+                    ref who,
+                    exceto_pid: None,
+                    cards: true,
+                    painel: true,
+                },
+                ..
+            } if who == "craft-bar-rs"
+        ), "o pedido de era veste sem os campos novos");
+        // o broadcast de era (sem `cards`) veste o default true no fio
+        let velho_msg = r#"{"t":"fecha_overlays","who":"craft-popover"}"#;
+        let back: BusMsg = serde_json::from_str(velho_msg).unwrap();
+        assert_eq!(
+            back,
+            BusMsg::FechaOverlays {
+                who: "craft-popover".into(),
+                cards: true,
+            },
+            "o broadcast de era veste como cards=true"
+        );
         let ack = BusMsg::Ack { id: 9, ok: true };
         let json = serde_json::to_string(&ack).unwrap();
         let back: BusMsg = serde_json::from_str(&json).unwrap();
@@ -721,9 +818,9 @@ mod tests {
         // contrato prova que a lista preserva a ordem no fio
         let snap = BusMsg::Windows {
             windows: vec![
-                WindowInfo { id: 1, app_id: "foot".into(), title: None, focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
-                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Brave".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
-                WindowInfo { id: 3, app_id: "foot".into(), title: None, focused: false, minimized: true, fullscreen: true, desk: None, on_current_workspace: None },
+                WindowInfo { id: 1, app_id: "foot".into(), title: None, focused: true, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None },
+                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Brave".into()), focused: false, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None },
+                WindowInfo { id: 3, app_id: "foot".into(), title: None, focused: false, minimized: true, maximized: false, fullscreen: true, desk: None, on_current_workspace: None },
             ],
         };
         let json = serde_json::to_string(&snap).unwrap();
@@ -733,7 +830,32 @@ mod tests {
         let BusMsg::Windows { windows } = back else { panic!("não é Windows") };
         assert_eq!(windows[0].id, 1);
         assert!(windows[2].minimized);
+        assert!(!windows[2].maximized);
         assert!(windows[2].fullscreen);
+    }
+
+    #[test]
+    fn v186_window_info_maximized_roundtrip_e_json_de_era() {
+        let win = WindowInfo {
+            id: 1,
+            app_id: "foot".into(),
+            title: None,
+            focused: false,
+            minimized: false,
+            maximized: true,
+            fullscreen: false,
+            desk: None,
+            on_current_workspace: None,
+        };
+        let json = serde_json::to_string(&win).unwrap();
+        let back: WindowInfo = serde_json::from_str(&json).unwrap();
+        assert!(back.maximized);
+        assert_eq!(back, win);
+        // daemon/dock de era sem o campo: o default false mantém o fio
+        // tolerante (mesma lei dos campos novos da casa)
+        let velho = r#"{"id":1,"app_id":"foot","title":null,"focused":false,"minimized":false,"fullscreen":false,"desk":null,"on_current_workspace":null}"#;
+        let era: WindowInfo = serde_json::from_str(velho).unwrap();
+        assert!(!era.maximized, "JSON de era sem maximized carrega o default false");
     }
 
     // ── F5 (1.0-124) — o perfil de energia e os controles da mídia ──

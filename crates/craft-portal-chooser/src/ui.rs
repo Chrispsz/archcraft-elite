@@ -1001,10 +1001,12 @@ fn build(app: &gtk4::Application, modo: &Modo, tx: &Sender<Acao>) {
 // o teto de 15s do corre_aplica e um gesto de estado por vez) e a
 // repintura volta por MainContext::invoke (callback na main thread, sem
 // dreno periódico; os widgets nunca saem do contexto GTK).
-// A PILHA DE PRIORIDADE VESTE O FIO: a folha publica FechaOverlays ao
-// abrir (as superfícies irmãs descem — o overlay transitório é UM por
-// vez) e OUVE o fio (outra superfície abrindo overlay desce ESTA folha
-// no idle seguinte — a preempção explícita do dono).
+// v186 (P1.3/P1.4) — A PILHA DE PRIORIDADE VESTE O FIO: a folha PEDE o
+// fecho universal ao daemon ao abrir (o verbo único `FechaOverlays`:
+// gaveta, cards irmãos, painel e o broadcast aos menus de camada) e OUVE
+// o fio (outra superfície abrindo overlay com `cards=true` desce ESTA
+// folha no idle seguinte — a preempção explícita do dono; o toggle do ⏻
+// com `cards=false` preserva o card vivo até o alterna ler o pidfile).
 
 thread_local! {
     /// a repintura da folha (registrada no build, chamada pelo idle —
@@ -1177,11 +1179,12 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
     RESPONDE_POPOVER.with(|slot| {
         *slot.borrow_mut() = Some(responde.clone());
     });
-    // v170.6 — A PILHA DE PRIORIDADE VESTE O FIO: o ouvidor nasce com a
-    // folha, publica o ABRIR (as superfícies irmãs da casa descem — o
-    // overlay transitório é UM por vez) e entrega o fecho cruzado pelo
-    // MainContext::invoke (outra superfície abrindo overlay desce ESTA
-    // folha na main thread — a preempção explícita do dono)
+    // v170.6 → v186 (P1.3/P1.4) — A PILHA DE PRIORIDADE VESTE O FIO: o
+    // ouvinte nasce com a folha, PEDE o ABRIR pelo verbo único do daemon
+    // (as superfícies irmãs da casa descem — o overlay transitório é UM
+    // por vez) e entrega o fecho cruzado pelo MainContext::invoke (outra
+    // superfície abrindo overlay desce ESTA folha na main thread — a
+    // preempção explícita do dono)
     {
         let contexto = gtk4::glib::MainContext::default();
         // o bus mora no MESMO galpão do pidfile (XDG_RUNTIME_DIR/elite —
@@ -1197,12 +1200,26 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
                     if let Some((cli, rx)) =
                         elite_core::bus::BusClient::connect(&caminho, "craft-popover")
                     {
-                        let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
+                        // v186 (P1.3/P1.4) — o card nasce e pede o fecho
+                        // universal pelo verbo do daemon (gaveta, cards
+                        // irmãos exceto o próprio pid, painel e o
+                        // broadcast aos menus de camada — a publicação
+                        // avulsa morreu). O `exceto_pid` preserva ESTE
+                        // card que está subindo.
+                        let _ = cli.send_req(elite_core::BusReq::FechaOverlays {
                             who: "craft-popover".into(),
+                            exceto_pid: Some(std::process::id()),
+                            cards: true,
+                            painel: true,
                         });
                         for msg in rx {
                             match msg {
-                                elite_core::BusMsg::FechaOverlays { who }
+                                // o broadcast com `cards=false` é o toggle
+                                // do ⏻ preservando o card vivo até o
+                                // alterna ler o pidfile — NÃO cancela
+                                // este card; o resto das superfícies que
+                                // abrem com overlay descem este card.
+                                elite_core::BusMsg::FechaOverlays { who, cards: true }
                                     if who != "craft-popover" =>
                                 {
                                     contexto.invoke(|| {
@@ -1237,25 +1254,18 @@ fn build_popover(app: &gtk4::Application, spec: &PopoverSpec, tx: &Sender<Acao>)
     };
     let ja_aplica = Rc::new(std::cell::Cell::new(false));
     let gesto = {
-        let tx = tx.clone();
+        let responde = responde.clone();
         let ja = ja_respondeu.clone();
-        let win = win.clone();
-        let fundo = fundo.clone();
         let ja_aplica = ja_aplica.clone();
         Rc::new(move |valor: String| {
             if ja.get() {
                 return;
             }
             if crate::valor_terminal(&valor, &spec_termina) || spec_aplica.is_none() {
-                // TERMINAL: fecha e entrega o foco (a gramática de era)
-                ja.set(true);
-                let _ = tx.send(Acao::Escolheu(valor));
-                if com_layer {
-                    use gtk4_layer_shell::LayerShell;
-                    win.set_keyboard_mode(gtk4_layer_shell::KeyboardMode::None);
-                }
-                win.close();
-                fundo.close();
+                // TERMINAL: a MESMA porta única de resposta (solta o
+                // teclado antes do close, entrega o Escolheu ao main e
+                // fecha card+pano — sem caminho duplicado)
+                responde(Acao::Escolheu(valor));
                 return;
             }
             if ja_aplica.get() {

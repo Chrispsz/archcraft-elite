@@ -229,6 +229,7 @@ struct Rec {
     title: String,
     minimized: bool,
     focused: bool,
+    maximized: bool,
     fullscreen: bool,
 }
 
@@ -299,6 +300,7 @@ pub fn windows_mru() -> Vec<WindowInfo> {
                 title: if r.title.is_empty() { None } else { Some(r.title.clone()) },
                 focused: r.focused,
                 minimized: r.minimized,
+                maximized: r.maximized,
                 fullscreen: r.fullscreen,
                 desk: crate::workspace::mesa_da_janela(*id),
                 // F11 — a presença na mesa ativa é a verdade do PROTOCOLO
@@ -325,6 +327,49 @@ pub fn ativa(id: u32) -> bool {
 
 pub fn minimiza(id: u32) -> bool {
     aplica(id, |h, _| h.set_minimized())
+}
+
+/// v186 (P1.1) — o estado maximizado pelo protocolo (set/unset no handle
+/// do toplevel; o eco State byte 0 atualiza o snapshot no mesmo giro).
+pub fn maximiza(id: u32, on: bool) -> bool {
+    aplica(id, |h, _| {
+        if on {
+            h.set_maximized();
+        } else {
+            h.unset_maximized();
+        }
+    })
+}
+
+/// v186 (P1.1) — a tela cheia pelo protocolo (set/unset_fullscreen; o
+/// protocolo aceita `output = null` = a saída atual).
+pub fn tela_cheia(id: u32, on: bool) -> bool {
+    aplica(id, |h, _| {
+        if on {
+            h.set_fullscreen(None);
+        } else {
+            h.unset_fullscreen();
+        }
+    })
+}
+
+/// v186 (P1.1) — o estado do toplevel no protocolo (0=max, 1=min,
+/// 2=act, 3=full) vira o quarteto puro — o E::State só veste o rec.
+fn interpreta_estado(state: &[u8]) -> (bool, bool, bool, bool) {
+    let mut max = false;
+    let mut min = false;
+    let mut act = false;
+    let mut full = false;
+    for byte in state {
+        match byte {
+            0 => max = true,
+            1 => min = true,
+            2 => act = true,
+            3 => full = true,
+            _ => {}
+        }
+    }
+    (max, min, act, full)
 }
 
 /// v164 — A JANELA FOCADA DA SESSÃO (o alvo do cinto `janela-desk`: o
@@ -1236,6 +1281,7 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_manager_v1::ZwlrForeignToplevelManag
                     title: String::new(),
                     minimized: false,
                     focused: false,
+                    maximized: false,
                     fullscreen: false,
                 });
                 anel_no_nascimento(&mut j.mru, id);
@@ -1278,17 +1324,7 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
             }
             // o estado vem como ARRAY DE BYTES (0=max 1=min 2=act 3=full)
             E::State { state } => {
-                let mut min = false;
-                let mut act = false;
-                let mut full = false;
-                for byte in state {
-                    match byte {
-                        1 => min = true,
-                        2 => act = true,
-                        3 => full = true,
-                        _ => {}
-                    }
-                }
+                let (max, min, act, full) = interpreta_estado(&state);
                 let efeitos;
                 {
                     // 1.0-110 T2 — UM lock: a flag, o anel MRU e a lista
@@ -1298,6 +1334,7 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     let era_focado = r.focused;
                     r.minimized = min;
                     r.focused = act;
+                    r.maximized = max;
                     r.fullscreen = full;
                     efeitos = efeitos_ativacao(act, era_focado);
                     if act {
@@ -1322,9 +1359,10 @@ impl Dispatch<tl_mod::zwlr_foreign_toplevel_handle_v1::ZwlrForeignToplevelHandle
                     // e o broadcast desce os menus de camada: idempotente por
                     // construção (o SIGTERM só veste quem está vivo — sem
                     // gaveta, zero efeito, o /proc de sempre é a única moeda).
-                    crate::fecha_overlays_da_casa();
+                    crate::fecha_overlays_da_casa(None, true, true);
                     crate::nucleo::pub_bus(&BusMsg::FechaOverlays {
                         who: format!("elite-daemon-focus:{id}"),
+                        cards: true,
                     });
                 }
                 if efeitos.aprende_mesa {
@@ -1538,7 +1576,17 @@ mod tests {
     use super::efeitos_ativacao;
     use super::EfeitosAtivacao;
     use super::mudanca_de_outputs;
+    use super::interpreta_estado;
     use crate::workspace::reconcilia_de;
+
+    #[test]
+    fn v186_estado_do_toplevel_veste_max_min_act_full() {
+        assert_eq!(interpreta_estado(&[0]), (true, false, false, false), "byte 0 = maximizado");
+        assert_eq!(interpreta_estado(&[2]), (false, false, true, false), "byte 2 = ativado");
+        assert_eq!(interpreta_estado(&[0, 2]), (true, false, true, false), "max + ativado juntos");
+        assert_eq!(interpreta_estado(&[1, 3]), (false, true, false, true), "min + full");
+        assert_eq!(interpreta_estado(&[]), (false, false, false, false), "vazio = nenhum estado");
+    }
 
     /// v170.5 — A JANELA ENUMERADA APARECE SEM FOCAR (a cura do dock que
     /// não mapeava programas abertos — o relato do dump 1.0-170.4): o

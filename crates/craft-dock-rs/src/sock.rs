@@ -20,16 +20,18 @@
 //     morte em 1s — a LIST fresca no clique (a prova E135) e o verbo
 //     confirmado são round-trips síncronos de verdade.
 //
-// As flags da casa seguem (1=maximized saiu na 2.0 réu E76 · 2=minimized
-// · 4=activated · 8=fullscreen) e a GRAMÁTICA DE CASAMENTO é a mesma
-// de sempre (a inteligência da dock não mudou de endereço).
+// As flags da casa seguem (1=maximized · 2=minimized · 4=activated ·
+// 8=fullscreen) e a GRAMÁTICA DE CASAMENTO é a mesma de sempre (a
+// inteligência da dock não mudou de endereço).
 // Tudo aqui é std-only e TESTADO contra um daemon FALSO que fala o
 // protocolo do bus (o parsing é função pura).
 use std::collections::HashMap;
 
 /// Flags do protocolo (o mapa do daemon — ver cabeçalho).
-/// (F_MAXIMIZED saiu na 2.0: réu E76 — nenhum leitor na árvore inteira,
-/// nem na gui; o maximizado não muda o verbo da dock.)
+/// v186 (P1.2) — o F_MAXIMIZED voltou: o menu da dock lê o estado do
+/// alvo para alternar Maximizar/Restaurar e a janela maxizada não mente.
+#[cfg_attr(not(feature = "gui"), allow(dead_code))] // o leitor mora na ui.rs (gui)
+pub const F_MAXIMIZED: u32 = 1;
 pub const F_MINIMIZED: u32 = 2;
 pub const F_ACTIVATED: u32 = 4;
 #[cfg_attr(not(feature = "gui"), allow(dead_code))] // o leitor mora na ui.rs (gui)
@@ -90,6 +92,36 @@ pub fn na_mesa_viva(w: &WindowEntry, mesa: u32) -> bool {
     }
 }
 
+/// v186 (P1.2) — OS QUATRO ESTADOS DO INDICADOR, puros (o ui.rs só
+/// veste as classes no botão):
+///   · running    — existe janela do app (em qualquer mesa);
+///   · focused    — alguma janela ativada e não minimizada;
+///   · minimized  — TODAS as janelas do app minimizadas;
+///   · outra-mesa — nenhuma janela está na mesa viva (`na_mesa_viva`).
+pub fn estados_indicador(snap: &Snapshot, wids: &[u64], mesa: u32) -> (bool, bool, bool, bool) {
+    let tem = !wids.is_empty();
+    let mut focada = false;
+    let mut todas_min = tem;
+    let mut nenhuma_na_mesa = tem;
+    for id in wids {
+        let Some(w) = snap.windows.get(id) else {
+            todas_min = false;
+            nenhuma_na_mesa = false;
+            continue;
+        };
+        if w.flags & F_ACTIVATED != 0 && w.flags & F_MINIMIZED == 0 {
+            focada = true;
+        }
+        if w.flags & F_MINIMIZED == 0 {
+            todas_min = false;
+        }
+        if na_mesa_viva(w, mesa) {
+            nenhuma_na_mesa = false;
+        }
+    }
+    (tem, focada, todas_min, nenhuma_na_mesa)
+}
+
 /// Converte o `Windows` do bus em Snapshot da dock (puro — o teste
 /// alimenta a lista da casa direto). A ORDEM é o anel MRU (índice 0 =
 /// topo): o rank nasce da posição; a focada é a flag; o título vazio
@@ -98,6 +130,9 @@ pub fn de_bus_windows(windows: &[elite_core::WindowInfo]) -> Snapshot {
     let mut snap = Snapshot::default();
     for (rank, w) in windows.iter().enumerate() {
         let mut flags = 0u32;
+        if w.maximized {
+            flags |= F_MAXIMIZED;
+        }
         if w.minimized {
             flags |= F_MINIMIZED;
         }
@@ -451,9 +486,9 @@ mod tests {
     /// o WINDOWS de amostra da casa (a ordem é o anel MRU: 0 = topo).
     fn sample_windows() -> Vec<WindowInfo> {
         vec![
-            WindowInfo { id: 10, app_id: "io.github.kolunmi.Bazaar".into(), title: Some("Bazaar — downloads".into()), focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
-            WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
-            WindowInfo { id: 12, app_id: "thunar".into(), title: Some("Arquivos — a|b|c".into()), focused: false, minimized: true, fullscreen: true, desk: None, on_current_workspace: None },
+            WindowInfo { id: 10, app_id: "io.github.kolunmi.Bazaar".into(), title: Some("Bazaar — downloads".into()), focused: true, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None },
+            WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None },
+            WindowInfo { id: 12, app_id: "thunar".into(), title: Some("Arquivos — a|b|c".into()), focused: false, minimized: true, maximized: false, fullscreen: true, desk: None, on_current_workspace: None },
         ]
     }
 
@@ -473,6 +508,7 @@ mod tests {
             title: Some("Brave".into()),
             focused: true,
             minimized: false,
+            maximized: false,
             fullscreen: false,
             desk: None,
             on_current_workspace: None,
@@ -503,6 +539,7 @@ mod tests {
             title: Some("Brave".into()),
             focused: false,
             minimized: false,
+            maximized: false,
             fullscreen: false,
             desk: None,
             on_current_workspace: None,
@@ -532,8 +569,43 @@ mod tests {
         assert!(vazio.windows.is_empty());
         assert_eq!(vazio.focused, 0);
         // o título None do fio vira vazio (a gramática interna)
-        let sem_titulo = de_bus_windows(&[WindowInfo { id: 1, app_id: "x".into(), title: None, focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None }]);
+        let sem_titulo = de_bus_windows(&[WindowInfo { id: 1, app_id: "x".into(), title: None, focused: false, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None }]);
         assert_eq!(sem_titulo.windows[&1].title, "");
+    }
+
+    #[test]
+    fn v186_maximizado_veste_a_flag_e_os_quatro_estados_do_indicador() {
+        let win = |id: u32, focused: bool, minimized: bool, maximized: bool, desk: Option<u32>, on: Option<bool>| WindowInfo {
+            id,
+            app_id: "foot".into(),
+            title: Some("foot".into()),
+            focused,
+            minimized,
+            maximized,
+            fullscreen: false,
+            desk,
+            on_current_workspace: on,
+        };
+        let snap = de_bus_windows(&[
+            win(1, true, false, true, Some(1), Some(true)),
+            win(2, false, true, false, Some(1), Some(false)),
+            win(3, false, false, false, Some(2), Some(false)),
+        ]);
+        assert_eq!(snap.windows[&1].flags & F_MAXIMIZED, F_MAXIMIZED);
+        assert_eq!(snap.windows[&2].flags & F_MAXIMIZED, 0);
+        // foco atual: janela ativada e não minimizada
+        assert_eq!(estados_indicador(&snap, &[1], 1), (true, true, false, false));
+        // minimizada na mesa corrente: running, minimizada, NÃO outra-mesa
+        assert_eq!(estados_indicador(&snap, &[2], 1), (true, false, true, false));
+        // não minimizada em outra mesa: meia-luz
+        assert_eq!(estados_indicador(&snap, &[3], 1), (true, false, false, true));
+        // duas janelas: só fica minimized quando TODAS estão minimizadas
+        assert_eq!(estados_indicador(&snap, &[1, 2], 1), (true, true, false, false));
+        // minimizada em outra mesa continua meia-luz pela tag
+        let fora_min = de_bus_windows(&[win(9, false, true, false, Some(2), Some(false))]);
+        assert_eq!(estados_indicador(&fora_min, &[9], 1), (true, false, true, true));
+        // sem janela: nenhum estado acende
+        assert_eq!(estados_indicador(&snap, &[], 1), (false, false, false, false));
     }
 
     #[test]
@@ -577,6 +649,7 @@ mod tests {
                 title: Some("wdisplays".into()),
                 focused: true,
                 minimized: false,
+                maximized: false,
                 fullscreen: false,
                 desk: Some(1),
                 on_current_workspace: Some(true),
@@ -587,6 +660,7 @@ mod tests {
                 title: Some("Auditoria 178 — Mozilla Firefox".into()),
                 focused: false,
                 minimized: false,
+                maximized: false,
                 fullscreen: false,
                 desk: Some(1),
                 on_current_workspace: Some(true),
@@ -597,6 +671,7 @@ mod tests {
                 title: Some("foot".into()),
                 focused: false,
                 minimized: false,
+                maximized: false,
                 fullscreen: false,
                 desk: Some(1),
                 on_current_workspace: Some(true),
@@ -607,6 +682,7 @@ mod tests {
                 title: Some("foot (audit)".into()),
                 focused: false,
                 minimized: true,
+                maximized: false,
                 fullscreen: false,
                 desk: Some(1),
                 on_current_workspace: Some(false),
@@ -735,6 +811,7 @@ mod tests {
             title: Some("Arquivos — a|b".into()),
             focused: true,
             minimized: false,
+            maximized: false,
             fullscreen: false,
             desk: None,
             on_current_workspace: None,
@@ -767,7 +844,7 @@ mod tests {
         // "hydra-plus" — '_' e '-' são O MESMO traço no casamento
         assert_eq!(norm("Hydra_Plus"), "hydra-plus");
         assert_eq!(norm("hydra-plus"), "hydra-plus");
-        let snap = de_bus_windows(&[WindowInfo { id: 77, app_id: "hydra-plus".into(), title: Some("Hydra".into()), focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None }]);
+        let snap = de_bus_windows(&[WindowInfo { id: 77, app_id: "hydra-plus".into(), title: Some("Hydra".into()), focused: true, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None }]);
         let cands = vec!["hydra_plus".to_string()];
         assert_eq!(windows_of_key(&snap, &cands, "", true), vec![77]);
         assert_eq!(raw_windows(&snap, "hydra_plus", true), vec![77]);
@@ -809,8 +886,8 @@ mod tests {
         // nomeado da bancada. A tag VIAJA no snapshot e o matcher
         // devolve o app inteiro — NENHUM consumidor filtra por mesa.
         let snap = de_bus_windows(&[
-            WindowInfo { id: 1, app_id: "firefox".into(), title: None, focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
-            WindowInfo { id: 2, app_id: "firefox".into(), title: None, focused: true, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
+            WindowInfo { id: 1, app_id: "firefox".into(), title: None, focused: false, minimized: false, maximized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
+            WindowInfo { id: 2, app_id: "firefox".into(), title: None, focused: true, minimized: false, maximized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
         ]);
         assert_eq!(snap.windows[&1].desk, Some(1), "a tag da mesa viaja no snapshot (informativa)");
         assert_eq!(snap.windows[&2].desk, Some(2));
@@ -828,9 +905,9 @@ mod tests {
         // O matcher localiza o app pelas janelas dele em qualquer mesa
         // — a MESMA língua do clique esquerdo e da bolinha.
         let snap = de_bus_windows(&[
-            WindowInfo { id: 10, app_id: "firefox".into(), title: Some("Mesa 1".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
-            WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
-            WindowInfo { id: 12, app_id: "firefox".into(), title: Some("Mesa 2".into()), focused: true, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
+            WindowInfo { id: 10, app_id: "firefox".into(), title: Some("Mesa 1".into()), focused: false, minimized: false, maximized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
+            WindowInfo { id: 11, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, maximized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(false) },
+            WindowInfo { id: 12, app_id: "firefox".into(), title: Some("Mesa 2".into()), focused: true, minimized: false, maximized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(true) },
         ]);
         // o foot SÓ vive na mesa 1 — e o conjunto do clique VÊ ele
         let alvo = windows_of_key(&snap, &["foot".to_string()], "", false);
@@ -940,7 +1017,11 @@ mod tests {
                     }
                     Incoming::Req { cliente, req_id, req } => {
                         let ok = match req {
-                            BusReq::Activate { id } | BusReq::Minimize { id } | BusReq::Close { id } => id != 999,
+                            BusReq::Activate { id }
+                            | BusReq::Minimize { id }
+                            | BusReq::Maximize { id, .. }
+                            | BusReq::Fullscreen { id, .. }
+                            | BusReq::Close { id } => id != 999,
                             _ => true,
                         };
                         srv.send_to(cliente, &BusMsg::Ack { id: req_id, ok });
@@ -973,10 +1054,12 @@ mod tests {
         // escrita atravessou) e o eco chega pelo MESMO canal
         let id_act = cli.send_req(BusReq::Activate { id: 10 }).unwrap();
         let id_min = cli.send_req(BusReq::Minimize { id: 10 }).unwrap();
+        let id_max = cli.send_req(BusReq::Maximize { id: 10, on: true }).unwrap();
+        let id_full = cli.send_req(BusReq::Fullscreen { id: 10, on: false }).unwrap();
         let id_close = cli.send_req(BusReq::Close { id: 12 }).unwrap();
         let id_falha = cli.send_req(BusReq::Activate { id: 999 }).unwrap();
         let mut acks = std::collections::HashMap::new();
-        while acks.len() < 4 {
+        while acks.len() < 6 {
             match rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap() {
                 BusMsg::Ack { id, ok } => {
                     acks.insert(id, ok);
@@ -986,6 +1069,8 @@ mod tests {
         }
         assert_eq!(acks.get(&id_act), Some(&true), "o eco do foco chegou pelo fio");
         assert_eq!(acks.get(&id_min), Some(&true), "o eco do min chegou pelo fio");
+        assert_eq!(acks.get(&id_max), Some(&true), "o eco do maximize chegou pelo fio");
+        assert_eq!(acks.get(&id_full), Some(&true), "o eco do fullscreen chegou pelo fio");
         assert_eq!(acks.get(&id_close), Some(&true), "o eco do close chegou");
         assert_eq!(acks.get(&id_falha), Some(&false), "o joker falhou de propósito");
 
@@ -1010,9 +1095,9 @@ mod tests {
         // firefox em OUTRA mesa (desk 2, on_current_workspace false — a
         // lei v165: o PIN cobre a janela onde ela morar) e 2× foot na 1
         let quadro = vec![
-            WindowInfo { id: 7, app_id: "foot".into(), title: Some("foot".into()), focused: true, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(true) },
-            WindowInfo { id: 2, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(true) },
-            WindowInfo { id: 4, app_id: "firefox".into(), title: Some("Teste de Dock e Jogos — Mozilla Firefox".into()), focused: false, minimized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(false) },
+            WindowInfo { id: 7, app_id: "foot".into(), title: Some("foot".into()), focused: true, minimized: false, maximized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(true) },
+            WindowInfo { id: 2, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, maximized: false, fullscreen: false, desk: Some(1), on_current_workspace: Some(true) },
+            WindowInfo { id: 4, app_id: "firefox".into(), title: Some("Teste de Dock e Jogos — Mozilla Firefox".into()), focused: false, minimized: false, maximized: false, fullscreen: false, desk: Some(2), on_current_workspace: Some(false) },
         ];
         let snap = de_bus_windows(&quadro);
         assert_eq!(snap.windows.len(), 3, "o censo inteiro nasce no snapshot");

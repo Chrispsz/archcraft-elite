@@ -2117,6 +2117,40 @@ v179_higiene_ciclo() { # $1 = raiz dos homes (o rig de mentira da CI veste)
 #      (o da versão que vestiu nunca sai — o db do file:// segue
 #      íntegro). Unidade transitória zero: a colheita é idempotente e
 #      a próxima dose é o retry de sempre.)
+# v186 (P3) — A ENTREGA DA INTEGRAÇÃO DESKTOP SEM DISPUTA DE POSSE:
+# o elite-system deixa de empacotar /usr/share/xdg-desktop-portal/
+# labwc-portals.conf e /usr/share/icons/default/index.theme (donos
+# upstream: labwc e default-cursors). Os mestres viajam em
+# /usr/local/share/elite/ e esta dose entrega no caminho de maior
+# precedência: o roteamento veste /etc/xdg-desktop-portal/
+# labwc-portals.conf (portals.conf(5): $XDG_CONFIG_DIRS e /etc vêm
+# antes de /usr/share) e o cursor default veste o fallback do sistema
+# (cmp-gated, backup datado; idempotente na segunda passada).
+v186_entrega_integracao() {
+    _v186_pm='/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf'
+    _v186_pd='/etc/xdg-desktop-portal/labwc-portals.conf'
+    if [ -r "$_v186_pm" ] && ! cmp -s "$_v186_pm" "$_v186_pd" 2>/dev/null; then
+        if [ -f "$_v186_pd" ]; then
+            cp -p "$_v186_pd" "$_v186_pd.bak-elite-v186" 2>/dev/null || true
+        fi
+        if install -Dm644 "$_v186_pm" "$_v186_pd" 2>/dev/null; then
+            tlog "v186 P3: /etc/xdg-desktop-portal/labwc-portals.conf ENTREGUE (precedência de portals.conf(5) — o labwc upstream segue dono do /usr/share)"
+        fi
+    fi
+    unset _v186_pm _v186_pd
+    _v186_cm='/usr/local/share/elite/icons/default/index.theme'
+    _v186_cd='/usr/share/icons/default/index.theme'
+    if [ -r "$_v186_cm" ] && ! cmp -s "$_v186_cm" "$_v186_cd" 2>/dev/null; then
+        if [ -f "$_v186_cd" ]; then
+            cp -p "$_v186_cd" "$_v186_cd.bak-elite-v186" 2>/dev/null || true
+        fi
+        if install -Dm644 "$_v186_cm" "$_v186_cd" 2>/dev/null; then
+            tlog "v186 P3: /usr/share/icons/default/index.theme ENTREGUE (Inherits=Bibata — o default-cursors segue dono do pacote, sem conflito)"
+        fi
+    fi
+    unset _v186_cm _v186_cd
+}
+
 v181_colheita_ciclo() {
     # F28-J — o juiz da CI planta o varredor do ref onde quiser; a
     # produção usa o bin do pacote (a fonte única da colheita)
@@ -5305,9 +5339,10 @@ for _hdir in /home/*; do
     # ~/.icons/default/index.theme nasce ABSENT-ONLY (o do dono vence
     # sempre — a lei do domínio v3; quem escolheu outro tema no
     # nwg-look segue com a escolha dele). O mestre de sistema
-    # (/usr/share/icons/default/index.theme) viaja NO PACOTE — o pacman
-    # o entrega; a fonte daqui é o skel da ISO ou o mestre da casa
-    # (a mesma escada do fastfetch E201).
+    # (/usr/share/icons/default/index.theme) é do default-cursors: o
+    # pacote entrega SÓ o mestre e a v186_entrega_integracao faz a
+    # entrega no sistema; a fonte daqui é o skel da ISO ou o mestre da
+    # casa (a mesma escada do fastfetch E201).
     if [ ! -f "$_home/.icons/default/index.theme" ]; then
         _cur_src=""
         for _cm in /etc/skel/.icons/default/index.theme \
@@ -8699,6 +8734,8 @@ v178_migra_drift /home
 # provou acumulando sem dono; dono-ciente: só a assinatura .bak-elite-*
 # e só o cercado ~/.cache/elite)
 v179_higiene_ciclo /home
+# v186 (P3) — A ENTREGA DA INTEGRAÇÃO DESKTOP SEM DISPUTA DE POSSE
+v186_entrega_integracao
 
 # v181 — A COLHEITA DA v179 SAI DE TRÁS DA PORTA MORTA nos rigs vivos (a
 # unit do varredor nunca acende no rig maduro — a Condition

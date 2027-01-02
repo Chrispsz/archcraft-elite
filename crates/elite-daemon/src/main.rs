@@ -697,22 +697,20 @@ fn main() {
         Some("overlays") => {
             let uid = unsafe { libc::getuid() };
             let sock = elite_core::bus_sock_path(uid);
-            let Some((cli, rx)) =
-                elite_core::bus::BusClient::connect(&sock, "elite-daemon-overlays")
-            else {
-                std::process::exit(0);
-            };
-            let _ = cli.send_req(elite_core::BusReq::FechaOverlays {
-                who: "elite-daemon-overlays".to_string(),
-            });
-            let teto = std::time::Instant::now() + std::time::Duration::from_millis(500);
-            while std::time::Instant::now() < teto {
-                match rx.recv_timeout(std::time::Duration::from_millis(100)) {
-                    Ok(elite_core::BusMsg::Ack { .. }) => break,
-                    Ok(_) => continue,
-                    Err(_) => break,
-                }
-            }
+            // v186 (P1.3) — o pedido avulso de UM tiro (Hello + Req +
+            // Ack com teto de 500ms, sem thread leitora residente): o
+            // CLI morre logo após o daemon descer a casa.
+            let _ = elite_core::bus::envia_req_avulso(
+                &sock,
+                "elite-daemon-overlays",
+                elite_core::BusReq::FechaOverlays {
+                    who: "elite-daemon-overlays".to_string(),
+                    exceto_pid: None,
+                    cards: true,
+                    painel: true,
+                },
+                std::time::Duration::from_millis(500),
+            );
             std::process::exit(0);
         }
         // 1.0-110 T3 — A PORTA CURTA DO SONO (o craft-suspend veste ESTA
@@ -1045,6 +1043,17 @@ fn main() {
 /// E150 — pub(crate): a gaveta desce por ELE (o nwg-drawer vivo do uid
 /// quando OUTRA janela ganha o palco — ver wayland.rs).
 pub(crate) fn sinal_para_comms(comms: &[&str], sig: i32) -> usize {
+    sinal_para_comms_exceto(comms, sig, None)
+}
+
+/// v186 (P1.3) — o sinal por comm com UM PID preservado (`exceto`): o
+/// card do chooser que está NASCENDO pede o fecho universal com o
+/// próprio pid — o daemon desce os cards IRMÃOS sem matar o autor.
+pub(crate) fn sinal_para_comms_exceto(
+    comms: &[&str],
+    sig: i32,
+    exceto: Option<u32>,
+) -> usize {
     let uid = unsafe { libc::getuid() };
     let Ok(dir) = std::fs::read_dir("/proc") else { return 0 };
     let mut n = 0usize;
@@ -1056,6 +1065,9 @@ pub(crate) fn sinal_para_comms(comms: &[&str], sig: i32) -> usize {
         else {
             continue;
         };
+        if exceto == Some(pid as u32) {
+            continue;
+        }
         let base = std::path::Path::new("/proc").join(entry.file_name());
         let comm = std::fs::read_to_string(base.join("comm")).unwrap_or_default();
         let comm = comm.trim_end();
@@ -1280,17 +1292,23 @@ pub(crate) fn gaveta_desce() {
 /// desta lista acorda (ESC e o lançamento de app são as portas do
 /// drawer; os overlays de ON_DEMAND — cards, calendário, painel —
 /// devolvem o teclado no primeiro A-Tab e vestem este fechador).
-pub(crate) fn fecha_overlays_da_casa() {
+pub(crate) fn fecha_overlays_da_casa(exceto_pid: Option<u32>, cards: bool, painel: bool) {
     gaveta_desce();
-    let cards = sinal_para_comms(&["craft-portal-ch"], libc::SIGTERM);
-    if cards > 0 {
-        eprintln!(
-            "elite-daemon: {cards} card(s) da top bar desceram com o palco (o craft-portal-chooser do Projeção/Energia — v178)"
-        );
+    if cards {
+        let n = sinal_para_comms_exceto(&["craft-portal-ch"], libc::SIGTERM, exceto_pid);
+        if n > 0 {
+            eprintln!(
+                "elite-daemon: {n} card(s) da top bar desceram com o palco (o craft-portal-chooser do Projeção/Energia — v178)"
+            );
+        }
     }
     // o painel do swaync: o -cp é idempotente (painel fechado = no-op);
-    // a rajada de eventos de foco compartilha UM fecho com teto de 2s
-    fecha_swaync_painel();
+    // a rajada de eventos de foco compartilha UM fecho com teto de 2s.
+    // v186 (P1.3): o direito do relógio pede `painel=false` — ele é o
+    // dono do toggle `-t` da central e fechá-la aqui abriria a corrida.
+    if painel {
+        fecha_swaync_painel();
+    }
 }
 
 /// E150 — O SOCKET DO COMPOSITOR EXISTE? ($XDG_RUNTIME_DIR/$WAYLAND_DISPLAY

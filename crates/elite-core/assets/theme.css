@@ -324,6 +324,17 @@
   background: transparent;
 }
 #dockbox button.running #dockdot { background: @elite-accent; }
+/* v186 (P1.2) — OS QUATRO ESTADOS DO INDICADOR (o update_indicators
+ * veste as classes no botão; o #dockdot lê por descendência):
+ *   .running     — o app tem janela aberta (o pontinho base acima);
+ *   .focused     — a janela ativa e não minimizada do app está na frente;
+ *   .minimized   — TODAS as janelas do app estão minimizadas;
+ *   .outra-mesa  — nenhuma janela do app está na mesa viva (meia-luz). */
+#dockbox button.focused { background: @elite-accent-fill; }
+#dockbox button.focused #dockdot { background: @elite-accent-strong; }
+#dockbox button.minimized #dockdot { background: @elite-off; }
+#dockbox button.outra-mesa { opacity: 0.55; }
+#dockbox button.outra-mesa #dockdot { background: @elite-off; }
 
 /* ── v177 · O OSD COM PELE DE VERDADE (a prova do fechamento-176: o
  * #osdpill não tinha NENHUMA regra na mestra — o craft-osd nascia

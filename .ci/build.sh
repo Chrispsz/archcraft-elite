@@ -575,9 +575,13 @@ cp -p /work/elite/airootfs/etc/skel/.config/foot/foot.ini \
 # skel da ISO nasce com ele (veículo da ISO) e o post-upgrade entrega
 # ao $HOME AUSENTE dos rigs vivos (o sync_skel da nova lista cobre o
 # /etc/skel fresco; o printf da migração cobre o skel VELHO de era).
-mkdir -p /tmp/elite-src/elite-system/files/usr/share/xdg-desktop-portal
+# v186 (P3) — O PACOTE NÃO DISPUTA POSSE NO /usr/share: o roteamento
+# dos portais viaja como MESTRE em /usr/local/share/elite/ e o
+# elite-post-upgrade o entrega em /etc/xdg-desktop-portal/labwc-portals.conf
+# (precedência de portals.conf(5), sem colidir com o labwc upstream).
+mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal
 cp -p /work/elite/airootfs/usr/share/xdg-desktop-portal/labwc-portals.conf \
-      /tmp/elite-src/elite-system/files/usr/share/xdg-desktop-portal/labwc-portals.conf
+      /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal-wlr
 cp -p /work/elite/airootfs/etc/skel/.config/xdg-desktop-portal-wlr/config \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/xdg-desktop-portal-wlr/config
@@ -601,9 +605,9 @@ for _v156_dsk in thunar-settings thunar-bulk-rename btrfs-assistant gparted \
           "/tmp/elite-src/elite-system/files/etc/skel/.local/share/applications/$_v156_dsk.desktop"
 done
 unset _v156_dsk
-mkdir -p /tmp/elite-src/elite-system/files/usr/share/icons/default
-cp -p /work/elite/airootfs/usr/share/icons/default/index.theme \
-      /tmp/elite-src/elite-system/files/usr/share/icons/default/index.theme
+# v186 (P3) — /usr/share/icons/default/index.theme é do default-cursors:
+# o pacote entrega SÓ o mestre em /usr/local/share/elite/ e o
+# post-upgrade faz a entrega no sistema (a posse segue intacta).
 mkdir -p /tmp/elite-src/elite-system/files/usr/local/share/elite/icons/default
 cp -p /work/elite/airootfs/usr/local/share/elite/icons/default/index.theme \
       /tmp/elite-src/elite-system/files/usr/local/share/elite/icons/default/index.theme
@@ -1503,12 +1507,10 @@ ${unames_user}
     # política do Firefox (o /etc/firefox/policies é entregue PELO
     # POST-UPGRADE com merge honesto — nunca pelo pacman: policies.json
     # alheio no rig é conflito de arquivo e a dose aborta).
-    MOLDE[port_install]='    install -Dm644 "${startdir}/files/usr/share/xdg-desktop-portal/labwc-portals.conf" "${pkgdir}/usr/share/xdg-desktop-portal/labwc-portals.conf"
-    install -Dm644 "${startdir}/files/usr/share/icons/default/index.theme" "${pkgdir}/usr/share/icons/default/index.theme"
+    MOLDE[port_install]='    install -Dm644 "${startdir}/files/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf" "${pkgdir}/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf"
     install -Dm644 "${startdir}/files/usr/local/share/elite/icons/default/index.theme" "${pkgdir}/usr/local/share/elite/icons/default/index.theme"
     install -Dm644 "${startdir}/files/usr/local/share/elite/firefox/policies.json" "${pkgdir}/usr/local/share/elite/firefox/policies.json"'$'\n'
-    MOLDE[port_rm]='    [ -e "/usr/share/xdg-desktop-portal/labwc-portals.conf" ] && rm -f "/usr/share/xdg-desktop-portal/labwc-portals.conf"
-    [ -e "/usr/share/icons/default/index.theme" ] && rm -f "/usr/share/icons/default/index.theme"
+    MOLDE[port_rm]='    [ -e "/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf" ] && rm -f "/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf"
     [ -e "/usr/local/share/elite/icons/default/index.theme" ] && rm -f "/usr/local/share/elite/icons/default/index.theme"
     [ -e "/usr/local/share/elite/firefox/policies.json" ] && rm -f "/usr/local/share/elite/firefox/policies.json"'$'\n'
     # F33 (1.0-153) — O MESTRE DO SELETOR DO PORTAL NO CINTO (a lição E70.1:
@@ -4957,6 +4959,12 @@ pkgver=1.0
 #      rig 45/hardware, cobertura do guard-pkgrel e staging, versão/checksum
 #      determinísticos nos workflows, dev-sync e ci-health-check completos,
 #      mega-dump zero-Python somente-leitura em seções.
+#      v186.0 (1.0-186.0): P3 — OS PORTAIS E O CURSOR DEFAULT SAEM DO
+#      /usr/share DO PACOTE (posse do labwc/default-cursors preservada;
+#      mestres em /usr/local/share/elite e entrega por /etc no
+#      post-upgrade) + P1 (janela maximizada no fio, indicadores e menu
+#      da dock, fecho universal de overlays com toggle real, DND sem
+#      polling de 30s) + contratos da fase 20.
 #      v185.0 (1.0-185.0): P0 DA AUDITORIA — os contratos/testes que
 #      derrubaram a v184 (guard-pkgrel 'crates', mega-dump sem SC2010,
 #      pidfile de 2 linhas do seletor, --help/--version antes do elo
@@ -4964,7 +4972,7 @@ pkgver=1.0
 #      tag, cache do Cargo no job suite do build.yml, Canal sem
 #      autocommit 0755, concorrência do verify-install separada por
 #      evento) e AUDIT_SUMMARY alinhado ao commit 5590ab82.
-pkgrel=185.0
+pkgrel=186.0
 pkgdesc='O sistema da Elite em um pacote só — craft-*, elite-*, exo-open, daemon de janelas e units da sessão; substitui elite-craft/craft-toplevel'
 arch=(x86_64)
 url=https://github.com/Chrispsz/archcraft-elite

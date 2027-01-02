@@ -10,4 +10,14 @@
  * craft-dock-rs)) — apague o comentário da regra de exemplo e veste:
  *
  * #dockbox { border-radius: 20px; }
+ *
+ * v186 (P1.2) — os quatro estados que a dock veste no botão do app
+ * (o #dockdot é o pontinho da mestra; sobrescreva livremente aqui):
+ *   .running     — o app tem janela aberta (o pontinho acende);
+ *   .focused     — a janela ativa e não minimizada do app está na frente;
+ *   .minimized   — TODAS as janelas do app estão minimizadas;
+ *   .outra-mesa  — nenhuma janela do app está na mesa corrente (meia-luz).
+ * Exemplo de override pessoal:
+ *
+ * #dockbox button.outra-mesa { opacity: 0.45; }
  */

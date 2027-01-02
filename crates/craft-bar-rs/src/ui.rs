@@ -244,11 +244,11 @@ enum Msg {
     /// portas de sempre. O daemon conta os globals wl_output e publica
     /// por EVENTO — zero polling na barra).
     Outputs(u32),
-    /// v178 — O SINO DO SUBSCRIBE DO SWAYNC (a lua do DND re-veste a cada
-    /// evento de notificação que o swaync fala no fio de assinatura —
-    /// o `-s` oficial documenta add/close; a checagem é barata e o belt
-    /// de 30s segue de segurança para o toggle do painel, que o swaync
-    /// 0.12.7 não narra em evento nenhum).
+    /// v178 → v186 (P1.5) — O SINO DO SUBSCRIBE DO SWAYNC (a lua do DND
+    /// re-veste a cada evento de notificação que o swaync fala no fio de
+    /// assinatura — o `-s` oficial documenta add/close) e o refresco do
+    /// toggle do painel pelo clique direito do relógio e pelo fecho
+    /// cruzado dos overlays: SEM poll de 30s.
     DndCheca,
     /// v178+ — o resultado do leitor de DND saiu da thread de fundo:
     /// Some(true/false) veste a lua no idle da UI; None = falha/teto (a
@@ -634,7 +634,7 @@ fn build(app: &gtk::Application) {
                             // já se excluiu no fio: ninguém fecha o que
                             // ACABOU de abrir — o cross-dismiss de era
                             // engolia o próprio clique de abertura)
-                            elite_core::BusMsg::FechaOverlays { who }
+                            elite_core::BusMsg::FechaOverlays { who, .. }
                                 if who != "craft-bar-rs" => {
                                     entrega(Msg::FechaOverlays);
                                 }
@@ -850,11 +850,12 @@ fn build(app: &gtk::Application) {
             // daemon SEM NENHUMA porta — 13 notificações escondidas em
             // dnd=true; o -t alterna a central, o -sw não espera o
             // retorno e a lua do relógio re-veste no mesmo gesto)
-            // F20 — a central é overlay de outro processo: os irmãos da
-            // barra (agenda, gaveta, menu da dock) descem ANTES do toggle
-            // (a publicação de cliente não aciona o -cp do daemon; o
-            // toggle segue do dono do relógio).
-            fecha_overlays_da_barra(&st);
+            // F20 → v186 (P1.3/P1.4) — a central é overlay de outro
+            // processo: os irmãos da barra (agenda, gaveta, cards, menu
+            // da dock) descem ANTES do toggle pelo verbo único do daemon
+            // com `painel=false` (o relógio é o dono do `-t` da central:
+            // o `-cp` do fecho não entra na corrida do toggle).
+            fecha_overlays_para_central(&st);
             solta(&["swaync-client", "-t", "-sw"]);
             let st_lua = st.clone();
             glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {
@@ -886,24 +887,18 @@ fn build(app: &gtk::Application) {
     }
     centro.append(&btn_clock);
 
-    // v177 → v178 — A LUA DO DND VESTE NO ARRANQUE, NO SUBSCRIBE E A CADA
-    // 30s (a régua em TRÊS camadas: (1) o arranque veste o frame 0; (2)
-    // o SUBSCRIBE do swaync — `swaync-client -s`, a assinatura oficial
-    // de add/close do 0.12.7 — acorda a lua a cada evento de notificação
-    // numa thread de fundo que renasce se o fio cair; (3) o belt de 30s
-    // cobre o toggle do painel, que o swaync NÃO narra em evento nenhum
-    // (o --help do rig é honesto: «add and close events»). Sem polling
-    // pesado: um exec de milissegundos por meio minuto e um por evento —
-    // e a lua nunca mais VIRA o estado sozinha (v178: o -d de era era o
-    // TOGGLE, o -D é o leitor puro).
+    // v177 → v178 → v186 (P1.5) — A LUA DO DND VESTE NO ARRANQUE E POR
+    // EVENTO (a régua em DUAS camadas, zero poll: (1) o arranque veste o
+    // frame 0; (2) o SUBSCRIBE do swaync — `swaync-client -s`, a
+    // assinatura oficial de add/close do 0.12.7 — acorda a lua a cada
+    // evento de notificação numa thread de fundo que renasce se o fio
+    // cair). O toggle do painel no clique direito do relógio refresca a
+    // lua na abertura E no fecho pelo gesto; o -D é o leitor puro (v178:
+    // o -d de era era o TOGGLE).
     {
         let st = st.clone();
         refresca_dnd(&st);
         std::thread::spawn(ouve_swaync_subscribe);
-        glib::timeout_add_seconds_local(30, move || {
-            refresca_dnd(&st);
-            glib::ControlFlow::Continue
-        });
     }
 
     // ── DIREITA (E147 — o contrato mouse-first: game → player → áudio →
@@ -2122,13 +2117,13 @@ fn troca_rede(atual: NetMode) {
 /// barato de milissegundos) e veste a lua discreta ao lado do relógio
 /// quando o Não Perturbe está ativo. Sem swaync-client no chão: a lua
 /// desce em silêncio (a barra segue viva).
-/// v178 — A CURA DA LOTERIA (a perícia do pacote-auditoria-178 P3: o
-/// belt de v177 chamava o `-d` — que no swaync 0.12.7 é o --TOGGLE-dnd
-/// («Toggle and print the current dnd state» do --help do rig): a lua
-/// re-vestia o estado DEPOIS de VIRÁ-LO — a barra alternava o Não
-/// Perturbe do dono a cada 30s sozinha e o print 07 do pacote (lua
-/// ausente 1s após o -dn) era a mesma moeda. O `-D` é o leitor puro;
-/// o belt segue, o toggle morre com o réu.)
+/// v178 → v186 (P1.5) — A CURA DA LOTERIA (a perícia do
+/// pacote-auditoria-178 P3: o chamador de v177 usava o `-d` — que no
+/// swaync 0.12.7 é o --TOGGLE-dnd («Toggle and print the current dnd
+/// state» do --help do rig): a lua re-vestia o estado DEPOIS de VIRÁ-LO
+/// — a barra alternava o Não Perturbe do dono sozinha. O `-D` é o
+/// leitor puro; o poll de 30s morreu de vez no v186 — o refresh é por
+/// evento (`swaync-client -s`) e pelo gesto do painel.)
 /// Lê o DND (`swaync-client -D`) fora da thread GTK, com teto de 2s:
 /// true/false = resposta do swaync; None = falhou ou engasgou (o filho
 /// leva kill + wait e a lua conserva o estado anterior).
@@ -2200,8 +2195,9 @@ fn refresca_dnd(_st: &Rc<RefCell<State>>) {
     }
 }
 
-/// v178 — A ASSINATURA DO SWAYNC (a régua da lua em TRÊS camadas — ver o
-/// comentário do arranque): uma thread de fundo mantém o `swaync-client
+/// v178 → v186 (P1.5) — A ASSINATURA DO SWAYNC (a régua da lua em DUAS
+/// camadas — ver o comentário do arranque —, zero poll): uma thread de
+/// fundo mantém o `swaync-client
 /// -s` VIVO lendo o fio de eventos de notificação (add/close — o que o
 /// 0.12.7 documenta no --help do rig; o SEM -sw é de propósito: sem o
 /// swaync no ar o cliente ESPERA em vez de morrer, e a thread acorda
@@ -2895,6 +2891,10 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
             if algum {
                 log("menus da barra desceram pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)");
             }
+            // v186 (P1.5) — o painel do swaync desceu com o palco; se o
+            // DND foi virado dentro dele, a lua re-veste no mesmo idle
+            // (sem poll de 30s — a leitura é por evento/gesto)
+            refresca_dnd(st);
         }
         // v170.6 — O CENSO DAS SAÍDAS VESTE A VISIBILIDADE (2+ saídas no
         // ar = o botão de Projeção vive; UM monitor = escondido — a
@@ -2925,16 +2925,41 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
     }
 }
 
+/// v186 (P1.3/P1.4) — A PORTA ÚNICA DO FECHO DA BARRA: o pedido viaja
+/// pelo fio persistente ao daemon, que desce a gaveta, os cards do
+/// chooser (quando `cards`), o painel do swaync e transmite o
+/// `BusMsg::FechaOverlays` aos menus de camada. Nenhum `pkill` nem
+/// `publish` avulso no cliente: o `who` livra o autor do eco.
+fn pede_fecho_universal(st: &Rc<RefCell<State>>, cards: bool, painel: bool) {
+    let cli = {
+        let s = st.borrow();
+        let bus = s.bus_cli.clone();
+        let cli = bus.borrow().clone();
+        cli
+    };
+    if let Some(cli) = cli {
+        let _ = cli.send_req(elite_core::BusReq::FechaOverlays {
+            who: "craft-bar-rs".into(),
+            exceto_pid: None,
+            cards,
+            painel,
+        });
+    }
+    // o painel pode ter descido junto com o palco (`painel=true`): se o
+    // DND foi virado dentro dele, a lua re-veste agora (sem poll — P1.5)
+    if painel {
+        refresca_dnd(st);
+    }
+}
+
 /// F20 — O GERENCIADOR CENTRAL DE OVERLAYS DA BARRA (a hierarquia rígida
 ///      da casa: 1) Agenda/Calendário; 2) os
 ///      popovers da top bar e o menu de contexto da dock; 3) a gaveta de
 ///      aplicativos; 4) as janelas normais da sessão — quem nasce em um
 ///      degrau FECHA TUDO abaixo e AO LADO no mesmo gesto). ABRIR é
-///      exclusivo: a agenda fecha seus overlays irmãos, a gaveta desce
-///      pelo craft-apps e as OUTRAS superfícies da sessão
-///      (a dock, os menus dela) descem pelo FIO — a publicação
-///      `FechaOverlays` é retransmitida pelo daemon a todos e o `who`
-///      livra o autor do próprio fecho.
+///      exclusivo: a agenda fecha seus overlays irmãos e o daemon desce
+///      a gaveta, os cards e o painel do swaync pelo verbo ÚNICO do fio
+///      (`BusReq::FechaOverlays`, v186 P1.3/P1.4).
 ///      O `exceto` é o menu que está ABRINDO (o alterna dele consulta o
 ///      carimbo de 200ms do fecho — fechá-lo aqui seria engolir o próprio
 ///      clique de abertura, o réu do cross-dismiss de era).
@@ -2948,16 +2973,18 @@ fn abre_exclusivo(
             s.menu_cal.fecha();
         }
     }
-    // a gaveta desce NO MESMO gesto — pelo pkill direto do comm (o
-    // craft-apps é TOGGLE: chamá-lo com a gaveta FECHADA a ABRIRIA, o
-    // contrário da diretiva; o pkill -x nwg-drawer só desce, nunca
-    // sobe — a MESMA gramática do dismiss_overlays da dock)
-    solta(&["pkill", "-x", "nwg-drawer"]);
-    if let Some(cli) = st.borrow().bus_cli.clone().borrow().clone() {
-        let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
-            who: "craft-bar-rs".into(),
-        });
+    pede_fecho_universal(st, true, true);
+}
+
+/// v186 (P1.3/P1.4) — o direito do relógio abre/fecha a central do
+/// swaync: os irmãos da barra descem pelo verbo único SEM o `-cp` do
+/// painel (`painel=false` — o relógio é o dono do toggle).
+fn fecha_overlays_para_central(st: &Rc<RefCell<State>>) {
+    {
+        let s = st.borrow();
+        s.menu_cal.fecha();
     }
+    pede_fecho_universal(st, true, false);
 }
 
 /// F20 — O LANÇAMENTO DE JANELA EXTERNA FECHA TUDO (a diretriz: o clique
@@ -2968,21 +2995,18 @@ fn fecha_overlays_da_barra(st: &Rc<RefCell<State>>) {
     abre_exclusivo(st, "nenhum");
 }
 
-/// v174 — O FECHO DOS IRMÃOS SEM O FIO (o réu do pisca-e-reabre do
-///      dump-174: o ⏻ de era publicava FechaOverlays ANTES de soltar o
-///      craft-idle — o card de energia aberto morria pelo fio E O
-///      PIDFILE DELE ERA COLHIDO antes do TOGGLE do seletor ler o
-///      papel: cada clique no botão nascia UM card novo por cima). O
-///      ⏻ fecha SÓ os irmãos de degrau (o calendário da própria barra
-///      e a gaveta) e deixa o card VIVO para o alterna do seletor
-///      decidir: mesmo card = o toggle limpo (o velho cai, nenhum
-///      nasce); outro card = a substituição de sempre.
+/// v174 → v186 (P1.3/P1.4) — O FECHO DOS IRMÃOS DO ⏻ (o réu do
+///      pisca-e-reabre do dump-174: o card de energia aberto morria
+///      ANTES do toggle do seletor ler o pidfile). O verbo único do
+///      daemon desce a gaveta, o painel do swaync e os menus de camada
+///      com `cards = false`: o card do chooser fica VIVO para o alterna
+///      decidir (mesmo card = toggle limpo; outro card = substituição).
 fn fecha_irmaos_da_barra(st: &Rc<RefCell<State>>) {
     {
         let s = st.borrow();
         s.menu_cal.fecha();
     }
-    solta(&["pkill", "-x", "nwg-drawer"]);
+    pede_fecho_universal(st, false, true);
 }
 
 /// E147 — O MIXER COMPLETO da central (a diretriz: pwvucontrol é a

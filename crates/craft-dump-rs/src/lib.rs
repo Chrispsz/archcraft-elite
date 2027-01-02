@@ -2272,8 +2272,8 @@ mod tests_fase2 {
                         assert!(who.starts_with("craft"));
                         srv.send_to(id, &BusMsg::Windows {
                             windows: vec![
-                                WindowInfo { id: 1, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
-                                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Arch Wiki".into()), focused: true, minimized: false, fullscreen: false, desk: None, on_current_workspace: None },
+                                WindowInfo { id: 1, app_id: "foot".into(), title: Some("foot".into()), focused: false, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None },
+                                WindowInfo { id: 2, app_id: "brave-browser".into(), title: Some("Arch Wiki".into()), focused: true, minimized: false, maximized: false, fullscreen: false, desk: None, on_current_workspace: None },
                             ],
                         });
                         srv.send_to(id, &BusMsg::Workspace(elite_core::WorkspaceInfo {

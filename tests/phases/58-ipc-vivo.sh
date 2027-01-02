@@ -95,7 +95,7 @@ file_hasnt "upgrade v165: o fóssil T6 de 1.0-110 morreu (a inserção do Execut
 # v165 volta — TODO app aberto aparece e acende, de qualquer mesa).
 file_has "dock v165: o scroll existente troca mesa pelo DeskStep" "crates/craft-dock-rs/src/ui.rs" 'BusReq::DeskStep { dir: dir.to_string() }'
 file_has "dock v173: o clique esquerdo fecha overlays cruzados antes do foco/launch" "crates/craft-dock-rs/src/ui.rs" 'fn on_left(st: &Rc<RefCell<State>>, act: &Act) {'
-file_has "dock v173: o helper local também publica FechaOverlays" "crates/craft-dock-rs/src/ui.rs" 'publica_fecha_overlays(st);'
+file_has "dock v173→v186: o helper local veste o verbo único do daemon (fecha_overlays_cruzados)" "crates/craft-dock-rs/src/ui.rs" 'fecha_overlays_cruzados(st);'
 file_has "daemon v173: cada evento activated fecha overlays, sem exigir transição" "crates/elite-daemon/src/wayland.rs" 'if efeitos.fecha_overlays {'
 file_has "daemon v173: o teste cobre activated repetido" "crates/elite-daemon/src/wayland.rs" 'fn v173_ativacao_repetida_fecha_overlays_sem_reaprender_mesa()'
 file_hasnt "dock v174: o filtro windows_na_mesa NÃO volta (a lição v164/v174: filtrar por mesa esconde janela viva)" "crates/craft-dock-rs/src/sock.rs" 'windows_na_mesa'

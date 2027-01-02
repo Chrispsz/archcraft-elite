@@ -616,12 +616,18 @@ portas duplicadas e o `craft-dump` nunca mais despeja binário. O
   já falou dela e está fora do viewport, `None` = o `done` inicial ainda
   não chegou — cai na heurística `desk` de sempre), alimentado
   **exclusivamente** pelos dois eventos daquele id (`workspace::entra`/
-  `sai`, com o `done` da janela como marco de fala). O indicador
-  "aberto na mesa" só acende com ≥ 1 id do app presente; o app só em
-  outras mesas fica deduplicado sem indicador; e o clique esquerdo é
-  determinístico: há janela na mesa atual → foco/ciclo entre elas; só em
-  outras mesas → **lança nova janela na mesa atual** (nunca
-  `activate` cross-mesa — o papel nomeia a escolha).
+  `sai`, com o `done` da janela como marco de fala). Desde a v179 a troca
+  de mesa (`define`) varre a presença das janelas cuja tag conhecida está
+  fora da mesa nova (`presenca_apos_troca_de` → `Some(false)`), porque o
+  labwc 0.20.3 não emite `output_leave` em toda troca. A régua comum da
+  dock é `na_mesa_viva`: presença `Some(true)` vence; minimizada usa a
+  tag; `Some(false)` é fora do viewport; `None` cai na tag (None =
+  presumida viva). Na v186 o indicador do app ganhou os quatro estados
+  (`running`, `focused`, `minimized`, `outra-mesa`) sobre essa mesma
+  régua; e o clique esquerdo segue determinístico: há janela na mesa
+  atual → foco/ciclo entre elas; só em outras mesas → **lança nova janela
+  na mesa atual** (nunca `activate` cross-mesa — o papel nomeia a
+  escolha).
 - **A auditoria cruzada de pacotes** (`pacman -Qqe` + `-Qdtq` da bancada
   1.0-129 contra cada `craft-*`/`elite-*`, unit, hook e config do
   labwc): a **trava L-1** do debloat perde o `gnome-disk-utility` (a F10
@@ -776,12 +782,16 @@ auditado contra a árvore e garantido aos rigs via `elite-post-upgrade`/
 `.install` e pelos gates). O `pkgrel` **132 → 133 NO MESMO commit**
 (lei E41).
 
-- **Portais XDG roteados**: `/usr/share/xdg-desktop-portal/labwc-portals.conf`
+- **Portais XDG roteados**: `/etc/xdg-desktop-portal/labwc-portals.conf`
   da casa (`default=gtk;wlr`, `ScreenCast=wlr`, `Screenshot=wlr`) — o
   seletor de arquivos de Flatpaks (Bazaar, Gear Lever) e do navegador
   para de viver o timeout de D-Bus e o Settings chega aos Flatpaks com
-  o ESCURO + o Papirus-Dark da casa; o arquivo viaja NO PACOTE (o rig
-  recebe pelo pacman — nenhum dono alheio no caminho).
+  o ESCURO + o Papirus-Dark da casa. Desde a v186 (P3) o mestre viaja em
+  `/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf` e o
+  `elite-post-upgrade` o entrega no `/etc` (maior precedência em
+  `portals.conf(5)`), sem disputar posse com o `labwc` upstream; o
+  `index.theme` do cursor segue a mesma regra (mestre no pacote, entrega
+  no pós-upgrade, `default-cursors` segue dono do `/usr/share`).
 - **O cursor ÚNICO — XWayland, Flatpaks e o greeter NO VALOR REAL**: a
   perícia da F14 descobriu que a F13 mudou SÓ o comentário do
   `99-elite.conf` — a chave no chão ficou `CursorTheme=Adwaita` e a
@@ -850,10 +860,11 @@ nas Frentes 10–13:
   pílula continua usando `DeskStep` e o estado `Workspace` atualiza o marcador
   e a vista.
 - **Prioridade global de foco**: todo evento `activated` fecha a gaveta e
-  publica `FechaOverlays`, mesmo quando o compositor repete a ativação sem
-  transição. A aprendizagem da mesa continua restrita à transição real de
-  foco. Cliques que focam, alternam, fecham ou lançam pela dock também fecham
-  overlays cruzados antes da ação.
+  pede o fecho universal (`BusReq::FechaOverlays` → daemon transmite
+  `BusMsg::FechaOverlays { who, cards }`), mesmo quando o compositor repete a
+  ativação sem transição. A aprendizagem da mesa continua restrita à
+  transição real de foco. Cliques que focam, alternam, fecham ou lançam pela
+  dock também fecham overlays cruzados antes da ação.
 - Os binds `NextWindow`/`PreviousWindow` do labwc não mudam.
 
 ## 18 · PR 4 (1.0-174.0) — Sessão + Energia em uma superfície
@@ -872,9 +883,45 @@ regeneráveis de navegadores fechados: `cache2` do Firefox e `Cache`, `Code
 Cache` e `GPUCache` do Brave, Chromium e Chrome. Perfis, histórico, senhas
 e extensões permanecem intactos.
 
+## 19 · v186 (1.0-186.0) — P1 (janela, indicadores, fecho único, DND sem
+## poll) e P3 (posse de portais e cursor)
+
+O `pkgrel` **185 → 186 no mesmo commit** (lei E41).
+
+- **P1.1 — janela maximizada no protocolo**: `WindowInfo.maximized` (serde
+  default false), `BusReq::Maximize { id, on }` e `BusReq::Fullscreen
+  { id, on }`; o daemon lê o byte 0 do State do toplevel
+  (`interpreta_estado`) e chama `set_maximized`/`unset_maximized` e
+  `set_fullscreen`/`unset_fullscreen` no handle.
+- **P1.2 — indicadores de quatro estados e menu da dock**: `F_MAXIMIZED = 1`
+  restaurado; `estados_indicador` veste `.running`, `.focused`,
+  `.minimized` e `.outra-mesa`; o menu da dock opera um alvo explícito
+  (`alvo_do_app`/`acao_janela`) com Maximizar/Restaurar, Minimizar, Tela
+  cheia/Sair da tela cheia e Fechar janela(s).
+- **P1.3/P1.4 — fecho universal único**: `BusReq::FechaOverlays { who,
+  exceto_pid, cards, painel }` (campos novos aditivos; `cards`/`painel`
+  default true) e `BusMsg::FechaOverlays { who, cards }`. O daemon remove o
+  `pkill` avulso dos clientes (`sinal_para_comms_exceto`), preserva o card
+  autor (`exceto_pid`), pula o `-cp` quando `painel=false` (clique direito
+  do relógio é dono do toggle) e preserva o card do chooser quando
+  `cards=false` (⏻). Barra, dock e chooser usam a mesma porta
+  (`pede_fecho_universal`, `fecha_overlays_cruzados`,
+  `envia_req_avulso` com Ack de teto).
+- **P1.5 — DND sem polling**: o `timeout_add_seconds_local(30)` morre; a
+  lua do DND refresca por evento (`ouve_swaync_subscribe`), pelo gesto do
+  relógio (400ms após o `-t`) e pelo fecho cruzado da barra.
+- **P3 — posse de portais e cursor**: o pacote não possui mais
+  `/usr/share/xdg-desktop-portal/labwc-portals.conf` nem
+  `/usr/share/icons/default/index.theme`; masters ficam em
+  `/usr/local/share/elite/` e `elite-post-upgrade` entrega
+  `/etc/xdg-desktop-portal/labwc-portals.conf` (maior precedência em
+  `portals.conf(5)`) e `/usr/share/icons/default/index.theme` (cmp-gated,
+  backup `.bak-elite-v186`), preservando a posse de `labwc` e
+  `default-cursors`.
+
 ---
 
 *Vigente a partir do fechamento da 1.0-116; consolidado nas Frentes 1 a 17
-(1.0-119 → 1.0-173.0). O registro de cada dose vive em `docs/releases/`;
-o histórico integral (1.0-001 a 1.0-114) mora em `docs/archive/releases/`
-— quarentena de contexto, não esquecimento.*
+(1.0-119 → 1.0-173.0) e nas doses v186. O registro de cada dose vive em
+`docs/releases/`; o histórico integral (1.0-001 a 1.0-114) mora em
+`docs/archive/releases/` — quarentena de contexto, não esquecimento.*

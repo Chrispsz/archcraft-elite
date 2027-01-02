@@ -562,6 +562,61 @@ impl BusClient {
     }
 }
 
+/// v186 (P1.3) — O PEDIDO AVULSO DE UM TIRO: abre um fio curto (Hello +
+/// Req), espera o Ack até `teto` e fecha — sem thread leitora residente
+/// (o `BusClient` de vida longa é da barra/dock/daemon; o card do toggle
+/// e o CLI `elite-daemon overlays` só precisam disparar UM verbo e sair).
+/// `true` = Ack recebido (daemon cuidou); `false` = daemon ausente, fio
+/// morto ou Ack fora do teto (o chamador decide a rede de baixo).
+pub fn envia_req_avulso(path: &Path, who: &str, req: BusReq, teto: Duration) -> bool {
+    let Some(mut stream) = crate::ipc::connect_bus(path) else {
+        return false;
+    };
+    if send_frame(&mut stream, &BusMsg::Hello { who: who.to_string() }).is_err() {
+        return false;
+    }
+    let msg = BusMsg::Req { id: 1, req };
+    if send_frame(&mut stream, &msg).is_err() {
+        return false;
+    }
+    let prazo = std::time::Instant::now() + teto;
+    let mut leitor = LeitorQuadros::novo();
+    let mut buf = [0u8; 4096];
+    loop {
+        let resta = prazo.saturating_duration_since(std::time::Instant::now());
+        if resta.is_zero() {
+            return false;
+        }
+        let fd = stream.as_raw_fd();
+        let mut pfd = [libc::pollfd { fd, events: libc::POLLIN, revents: 0 }];
+        let ms = resta.as_millis().min(i32::MAX as u128) as i32;
+        let rc = unsafe { libc::poll(pfd.as_mut_ptr(), 1, ms) };
+        if rc < 0 {
+            if std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+                continue;
+            }
+            return false;
+        }
+        if rc == 0 {
+            return false;
+        }
+        match stream.read(&mut buf) {
+            Ok(0) => return false,
+            Ok(n) => leitor.alimenta(&buf[..n]),
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => return false,
+        }
+        loop {
+            match leitor.quadro() {
+                Ok(Some(BusMsg::Ack { ok, .. })) => return ok,
+                Ok(Some(_)) => continue,
+                Ok(None) => break,
+                Err(_) => return false,
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -738,6 +793,7 @@ mod tests {
                 title: None,
                 focused: false,
                 minimized: false,
+                maximized: false,
                 fullscreen: false,
                 desk: None,
                 on_current_workspace: None,

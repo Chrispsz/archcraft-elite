@@ -235,9 +235,20 @@ extern "C" fn on_signal(sig: i32) {
     }
 }
 
+/// v186 (P1.3/P1.4) — O FECHO CRUZADO DA DOCK pelo verbo único do
+/// daemon: a gaveta, os cards do chooser, o painel do swaync e o
+/// broadcast aos menus de camada descem no MESMO pedido (o `who` livra
+/// esta dock do eco; nenhum `pkill` nem `publish` avulso no cliente).
 fn fecha_overlays_cruzados(st: &Rc<RefCell<State>>) {
-    dismiss_overlays();
-    publica_fecha_overlays(st);
+    let _ = pede_verbo(
+        st,
+        elite_core::BusReq::FechaOverlays {
+            who: "craft-dock-rs".into(),
+            exceto_pid: None,
+            cards: true,
+            painel: true,
+        },
+    );
 }
 
 /// As mensagens da thread de fundo para a UI (a ENTREGA é um idle POR
@@ -886,7 +897,7 @@ fn bg_reader(sock_path: PathBuf) {
                     // externa — o menu de contexto da dock desce no idle
                     // seguinte (o autor da mensagem já se excluiu no fio:
                     // ninguém fecha o que ACABOU de abrir)
-                    elite_core::BusMsg::FechaOverlays { who }
+                    elite_core::BusMsg::FechaOverlays { who, .. }
                         if who != "craft-dock-rs" => {
                             entrega(Msg::FechaOverlays);
                         }
@@ -1107,19 +1118,6 @@ fn aplica(st: &Rc<RefCell<State>>, msg: Msg) {
                 log("menu da dock desceu pelo fecho cruzado do bus (F20 — outra superfície assumiu o palco)");
             }
         }
-    }
-}
-
-/// F20 — O AVISO DE FECHO CRUZADO NO FIO (o gerenciador central de
-///      overlays na prática): a dock abriu o menu de contexto ou
-///      lançou uma janela externa — a publicação `FechaOverlays` é
-///      retransmitida pelo daemon a TODAS as superfícies e cada uma
-///      fecha os seus (o `who` livra o autor do próprio fecho).
-fn publica_fecha_overlays(st: &Rc<RefCell<State>>) {
-    if let Some(cli) = st.borrow().bus.clone() {
-        let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
-            who: "craft-dock-rs".into(),
-        });
     }
 }
 
@@ -2564,20 +2562,59 @@ fn abre_menu_dock(st: &Rc<RefCell<State>>, act: &Act, btn: &gtk::Button) {
         menu.fecha(); // o toggle de sempre: o direito de novo desce
         return;
     }
-    // F20 — A ABERTURA EXCLUSIVA DO MENU DE CONTEXTO: a gaveta de
-    // aplicativos desce NO MESMO gesto (o menu nasce por cima, sem
-    // concorrência no degrau) e as outras superfícies (os menus da
-    // barra, os popovers) descem pelo FIO — a hierarquia rígida da
-    // casa: menu de contexto > gaveta; abrir um fecha o outro
-    dismiss_overlays();
-    publica_fecha_overlays(st);
+    // F20 → v186 (P1.3/P1.4) — A ABERTURA EXCLUSIVA DO MENU DE
+    // CONTEXTO: a gaveta de aplicativos, os cards e o painel descem NO
+    // MESMO gesto pelo verbo único do daemon, e as outras superfícies
+    // (os menus da barra, os popovers) descem pelo broadcast — a
+    // hierarquia rígida da casa: menu de contexto > gaveta; abrir um
+    // fecha o outro.
+    fecha_overlays_cruzados(st);
     let (corpo, seta) = monta_menu_dock(st, act);
     menu.conteudo(&corpo);
     menu.abre_com_seta(btn, true, seta.upcast_ref()); // a mãe mora na BASE: o menu sobe ATRÁS dela
 }
 
+/// v186 (P1.2) — O ALVO EXPLÍCITO dos verbos de janela do menu: a
+/// janela FOCADA do app (ativada e não minimizada), senão a mais
+/// recente do anel MRU (menor rank); sem janelas = None (os itens de
+/// estado não nascem — o menu não promete o que não alcança).
+fn alvo_do_app(st: &Rc<RefCell<State>>, act: &Act) -> Option<u64> {
+    let s = st.borrow();
+    let wids = windows_of_state(&s, act, false);
+    if wids.is_empty() {
+        return None;
+    }
+    if let Some(focada) = wids.iter().find(|id| {
+        s.snap.windows.get(id).is_some_and(|w| {
+            w.flags & sock::F_ACTIVATED != 0 && w.flags & sock::F_MINIMIZED == 0
+        })
+    }) {
+        return Some(*focada);
+    }
+    wids.iter()
+        .min_by_key(|id| s.snap.windows.get(id).map(|w| w.rank).unwrap_or(u32::MAX))
+        .copied()
+}
+
+/// v186 (P1.2) — o verbo de janela do menu fecha o menu e viaja pelo
+/// fio persistente (o eco chega pelo Ack; o snapshot corrige no frame).
+fn acao_janela(st: &Rc<RefCell<State>>, id: u64, req: elite_core::BusReq, verbo: &str) {
+    st.borrow().menu.fecha();
+    if !st.borrow().tl_alive {
+        log(&format!(
+            "{verbo}: sem fio do daemon (o verbo é nativo do protocolo nele)"
+        ));
+        return;
+    }
+    fecha_overlays_cruzados(st);
+    if pede_verbo(st, req) {
+        log(&format!("{verbo}: janela {id} (o eco chega pelo fio)"));
+    }
+}
+
 /// O CONTEÚDO do menu do botão (Fixar/Desafixar conforme o estado VIVO
-/// dos pins + Nova janela + Fechar — E140 intacto na carne nova).
+/// dos pins + Nova janela + Maximizar/Restaurar + Minimizar + Tela
+/// cheia + Fechar — E140 intacto na carne nova).
 /// E106/5 — O SEM-NOME TAMBÉM FIXA: com a PROVA de origem do /proc (ou
 /// já fixado pelo .desktop LOCAL gerado), o par de pins nasce no raw —
 /// a fixação gera o endereço e segue o fluxo normal; SEM prova o item
@@ -2596,6 +2633,7 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
     corpo.set_margin_bottom(0);
     let card = gtk::Box::new(gtk::Orientation::Vertical, 2);
     card.set_widget_name("menu-card");
+    let alvo = alvo_do_app(st, act);
     match act {
         Act::App { did, name, .. } => {
             let fixado = st.borrow().pin_ids.contains(did);
@@ -2679,10 +2717,61 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
         let act = act.clone();
         move || {
             st.borrow().menu.fecha();
-            dismiss_overlays();
             on_right_antigo(&st, &act);
         }
     }));
+    // v186 (P1.2) — OS VERBOS DE JANELA DO MENU (alvo explícito: a
+    // focada do app, senão a mais recente do MRU). Os três itens só
+    // nascem quando há janela do app viva; o Fechar segue plural.
+    if let Some(id) = alvo {
+        let (maximizada, cheia) = st
+            .borrow()
+            .snap
+            .windows
+            .get(&id)
+            .map(|w| {
+                (
+                    w.flags & sock::F_MAXIMIZED != 0,
+                    w.flags & sock::F_FULLSCREEN != 0,
+                )
+            })
+            .unwrap_or((false, false));
+        let rotulo_max = if maximizada { "Restaurar" } else { "Maximizar" };
+        let rotulo_cheia = if cheia { "Sair da tela cheia" } else { "Tela cheia" };
+        card.append(&linha_de_menu(rotulo_max, {
+            let st = st.clone();
+            move || {
+                acao_janela(
+                    &st,
+                    id,
+                    elite_core::BusReq::Maximize { id: id as u32, on: !maximizada },
+                    if maximizada { "restaurar" } else { "maximizar" },
+                );
+            }
+        }));
+        card.append(&linha_de_menu("Minimizar", {
+            let st = st.clone();
+            move || {
+                acao_janela(
+                    &st,
+                    id,
+                    elite_core::BusReq::Minimize { id: id as u32 },
+                    "minimizar",
+                );
+            }
+        }));
+        card.append(&linha_de_menu(rotulo_cheia, {
+            let st = st.clone();
+            move || {
+                acao_janela(
+                    &st,
+                    id,
+                    elite_core::BusReq::Fullscreen { id: id as u32, on: !cheia },
+                    if cheia { "sair da tela cheia" } else { "tela cheia" },
+                );
+            }
+        }));
+    }
     // FECHAR (o verbo do meio antigo — CLOSE gracioso por id): F27
     // veste o plural HONESTO — o verbo encerra TODAS as janelas do app
     // (uma por uma, WM_DELETE gracioso), o rótulo diz exatamente isso
@@ -2691,7 +2780,7 @@ fn monta_menu_dock(st: &Rc<RefCell<State>>, act: &Act) -> (gtk::Box, gtk::Drawin
         let act = act.clone();
         move || {
             st.borrow().menu.fecha();
-            dismiss_overlays(); // a gaveta desce JUNTO do fecho (§2.1)
+            fecha_overlays_cruzados(&st); // a gaveta desce JUNTO do fecho (§2.1)
             on_middle(&st, &act);
         }
     }));
@@ -2894,25 +2983,6 @@ fn act_key(act: &Act) -> String {
     }
 }
 
-/// E89 — a gaveta aberta não sobrepõe o que a dock acorda (o drawer é
-/// efêmero por desenho; sem gaveta viva é um fork de µs).
-/// E146/C — A COVEIRA (a mesma lição da solta da barra): o pkill
-/// abandonado no Drop virava `<defunct>` pendurado na dock; a thread
-/// dedicada colhe o exit ANTES do escopo morrer.
-fn dismiss_overlays() {
-    std::thread::spawn(|| {
-        if let Ok(mut filho) = Command::new("pkill")
-            .args(["-x", "nwg-drawer"])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .process_group(0)
-            .spawn()
-        {
-            let _ = filho.wait();
-        }
-    });
-}
-
 /// 1.0-109 — O VERBO PELO FIO PERSISTENTE (a diretriz da dose: UMA
 /// conexão única para a vida da dock — o `bus.cliente 3..7` do dump era
 /// um ToplevelClient NOVO por clique, cada um com a própria thread
@@ -3079,7 +3149,7 @@ fn on_scroll_app(st: &Rc<RefCell<State>>, act: &Act, dy: f64) -> bool {
 /// Exec que o .desktop local da fixação carrega); sem prova, o log
 /// ensina (nunca adivinha).
 fn on_right_antigo(st: &Rc<RefCell<State>>, act: &Act) {
-    dismiss_overlays();
+    fecha_overlays_cruzados(st);
     match act {
         Act::App { .. } => launch(st, act, None),
         Act::Raw { key, .. } => {
@@ -3487,36 +3557,52 @@ fn sync_dynamic(st: &Rc<RefCell<State>>) {
     s.window.set_visible(true);
 }
 
-/// O INDICADOR "running" — A JANELA ABERTA DO APP é o critério
-/// (v2.10.3 + v165: a bolinha CHEIA acende com janela aberta em
-/// QUALQUER mesa; com o daemon morto o indicador fica APAGADO — o
-/// vivo() do fio veste o estado morto no tick, o quadro congelado de
-/// era nunca mais passa por vivo).
+/// v186 (P1.2) — AS QUATRO CLASSES DO INDICADOR (o juízo puro está em
+/// sock::estados_indicador; aqui só se veste o botão).
+const CLASSES_INDICADOR: [&str; 4] = ["running", "focused", "minimized", "outra-mesa"];
+
+fn aplica_indicadores(btn: &gtk::Button, snap: &sock::Snapshot, janelas: &[u64], mesa: u32) {
+    let (running, focused, minimized, outra_mesa) = sock::estados_indicador(snap, janelas, mesa);
+    for (classe, liga) in [
+        (CLASSES_INDICADOR[0], running),
+        (CLASSES_INDICADOR[1], focused),
+        (CLASSES_INDICADOR[2], minimized),
+        (CLASSES_INDICADOR[3], outra_mesa),
+    ] {
+        if liga {
+            btn.add_css_class(classe);
+        } else {
+            btn.remove_css_class(classe);
+        }
+    }
+}
+
+/// O INDICADOR DOS QUATRO ESTADOS — running (janela aberta em qualquer
+/// mesa), focused (ativada e não minimizada), minimized (todas
+/// minimizadas) e outra-mesa (nenhuma na mesa viva). Com o daemon morto
+/// TODAS as classes apagam — o vivo() do fio veste o estado morto no
+/// tick, o quadro congelado de era nunca mais passa por vivo.
 fn update_indicators(s: &State) {
     if !s.tl_alive {
         for row in s.pins.iter().chain(s.dyns.values()) {
-            row.button.remove_css_class("running");
+            for classe in CLASSES_INDICADOR {
+                row.button.remove_css_class(classe);
+            }
         }
         for row in s.raws.values() {
-            row.button.remove_css_class("running");
+            for classe in CLASSES_INDICADOR {
+                row.button.remove_css_class(classe);
+            }
         }
         return;
     }
     for row in s.pins.iter().chain(s.dyns.values()) {
         let janelas = windows_of_state(s, &row.act, false);
-        if !janelas.is_empty() {
-            row.button.add_css_class("running");
-        } else {
-            row.button.remove_css_class("running");
-        }
+        aplica_indicadores(&row.button, &s.snap, &janelas, s.mesa);
     }
     for (key, row) in s.raws.iter() {
         let janelas = sock::raw_windows(&s.snap, key, false);
-        if !janelas.is_empty() {
-            row.button.add_css_class("running");
-        } else {
-            row.button.remove_css_class("running");
-        }
+        aplica_indicadores(&row.button, &s.snap, &janelas, s.mesa);
     }
 }
 

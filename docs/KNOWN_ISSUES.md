@@ -1,12 +1,14 @@
 # KNOWN ISSUES — registro vivo da auditoria
 
-> Estado: **Lotes 1–4 aplicados na árvore de trabalho (uncommitted, v184)**.
+> Estado: **Lotes 1–4 commitados em `5590ab82` (v184) e P0 em
+> `a98b1b5f` (v185); P1/P3 na árvore v186 (`pkgrel=186.0`)**.
 > Auditoria read-only de 2026-12-30 (árvore v182); após aprovação do dono,
 > o Lote 1 corrigiu C1, C2, C3, C12, M3, M4 e L3; o Lote 2 corrigiu C6,
 > C7, C8, C9, C10, C11, C13, M5 e M10; o Lote 3 corrigiu C4, C5, C14, M1,
 > M6, M7, M8, M9, L1, L2 e L4; o Lote 4 criou o relatório único
 > `scripts/elite-mega-dump.sh`. Todos com contratos na fase 20 (e rig 45/
-> hardware onde aplicável) e bump E41 para `pkgrel=184.0`.
+> hardware onde aplicável) e bump E41 para `pkgrel=184.0`. A dose v186
+> fecha P1/P3 (ver seção própria abaixo) com `pkgrel=186.0`.
 > Seguem **em aberto** (fora destes lotes): M2, M11–M16 e L5.
 > Cada entrada cita arquivo:linha, o defeito, o impacto e o fix mínimo.
 > Ao corrigir, virar contrato de teste e atualizar esta entrada.
@@ -536,6 +538,47 @@ impacto imediato).
 
 ---
 
+## Fechados na v186 (P1/P3)
+
+- **P1.1 — janela maximizada no fio:** `WindowInfo.maximized` (serde
+  default false), `BusReq::Maximize { id, on }` e `BusReq::Fullscreen
+  { id, on }`; o daemon lê o byte 0 do State do toplevel em
+  `interpreta_estado` e chama `set_maximized`/`unset_maximized` e
+  `set_fullscreen`/`unset_fullscreen`. Contratos e testes na fase 20
+  (v186) e nos testes Rust do `elite-core`/daemon.
+- **P1.2 — indicadores de quatro estados e menu de janela da dock:**
+  `F_MAXIMIZED = 1` restaurado; `estados_indicador` (running/focused/
+  minimized/outra-mesa) sobre `na_mesa_viva`; classes `.running`,
+  `.focused`, `.minimized`, `.outra-mesa` em `theme.css`/`dock.css`; menu
+  da dock com alvo explícito (`alvo_do_app`/`acao_janela`) para
+  Maximizar/Restaurar, Minimizar, Tela cheia/Sair da tela cheia e Fechar.
+  Contrato/teste na fase 20 e em `craft-dock-rs/src/sock.rs`.
+- **P1.3/P1.4 — fecho universal único:** `BusReq::FechaOverlays { who,
+  exceto_pid, cards, painel }` e `BusMsg::FechaOverlays { who, cards }`
+  com defaults tolerantes a JSON de era; o daemon usa
+  `sinal_para_comms_exceto` (preserva o card autor), `cards=false` no
+  toggle do ⏻ e `painel=false` no clique direito do relógio; barra, dock
+  e chooser pedem pelo verbo único (`pede_fecho_universal`,
+  `fecha_overlays_cruzados`, `envia_req_avulso` com Ack de teto), sem
+  `pkill` nem `publish` avulsos. Contratos na fase 20 e testes Rust de
+  fio/JSON.
+- **P1.5 — DND sem polling:** o `timeout_add_seconds_local(30)` do DND
+  morreu; a lua refresca no arranque, no subscribe do swaync
+  (`ouve_swaync_subscribe`), no gesto do relógio (400ms após `-t`), em
+  `Msg::FechaOverlays` e em `Msg::DndCheca`. Contrato na seção v186 da
+  fase 20.
+- **P3 — posse de portais e cursor:** o pacote não possui mais
+  `/usr/share/xdg-desktop-portal/labwc-portals.conf` nem
+  `/usr/share/icons/default/index.theme`; os mestres ficam em
+  `/usr/local/share/elite/` e `elite-post-upgrade` entrega
+  `/etc/xdg-desktop-portal/labwc-portals.conf` (maior precedência em
+  `portals.conf(5)`) e `/usr/share/icons/default/index.theme`
+  (cmp-gated, backup `.bak-elite-v186`), preservando a posse de `labwc` e
+  `default-cursors`; `elite-dose` não força mais o overwrite do cursor.
+  Contratos na fase 20 e docs vivos reconciliados.
+
+---
+
 ## Pendências da v182 (fora do escopo read-only; aguardam aprovação do dono)
 
 Registradas no fechamento anterior e **não** executadas nesta auditoria:
@@ -547,3 +590,200 @@ Registradas no fechamento anterior e **não** executadas nesta auditoria:
 - `/etc/sensors.d/elite-nct6798.conf`.
 
 Nenhuma delas foi aplicada ou validada contra a árvore v182 nesta rodada.
+
+---
+
+## Achados do host vivo na 1.0-185.0 (2027-01-01) — consolidado para revisão na nuvem
+
+Diagnóstico read-only da sessão real (`audit-v182/` local não é
+versionado; o resumo fica em `docs/AUDIT_SUMMARY.md` §6).
+
+### Crashes e ambiente observados
+
+- **Waydroid `surfaceflinger`** — SIGSEGV em Mesa (`libgbm_mesa`/
+  `libEGL_mesa`); no boot anterior `composer@2.1-se` SIGSEGV e
+  `surfaceflinger` SIGABRT.
+- **Firefox `Isolated Web Co`** — SIGSEGV em `libxul.so` (5 eventos);
+  **Discord** — SIGTRAP; **`opencode`/`mocktail`** — SIGSEGV no boot
+  anterior.
+- **LXC do Waydroid:** `lxc.mount.auto = cgroup:ro sys:ro proc` com
+  host só `cgroup2` rw → `createProcessGroup: Read-only file system`;
+  loop de `vendor.drm-clearkey-service`.
+- **Carga:** `com.tencent.hyrzol` (Waydroid) ~1,6–1,8 GB RSS e ~62% de
+  um CPU explicam a degradação; não há OOM/vazamento no host.
+- **Mesas:** `ext_workspace_manager_v1` v1 ativo, 4 mesas, `desk=1`; o
+  Firefox mantém `desk=1, cur=0` (fora do viewport), comportamento
+  registrado.
+
+### A1 — Cliques do mouse param durante partidas longas no Waydroid
+
+- **Estado:** ABERTO — requer root e validação no rig (fora do escopo
+  de edição da árvore nesta rodada).
+- **Sintoma:** durante partidas longas no jogo Android
+  `com.tencent.hyrzol` (Waydroid `1.6.3-1`, MAINLINE), os cliques do
+  mouse deixam de funcionar.
+- **Causas possíveis já mapeadas:** (1) desalinhamento da superfície
+  fixa em `982px` (fullscreen 1920x982 em `y=49` vs normal `y=30`);
+  (2) restart/SIGSEGV de `surfaceflinger`/`composer@2.1-se`;
+  (3) ausência de `FechaOverlays` no fecho de overlays da `1.0-185.0`;
+  (4) necessidade de testar `persist.waydroid.fake_touch`.
+- **Próximo passo (dono, com root/backup):** testar
+  `persist.waydroid.fake_touch` e a matriz de
+  `persist.waydroid.width/height` (ou `multi_windows`) no
+  `/var/lib/waydroid/waydroid.cfg`, acompanhando `logcat` durante a
+  partida; repetir na `1.0-186.0` com o `FechaOverlays` único.
+
+### B1 — BTRFS: `incorrect extent count` no boot 0
+
+- **Estado:** ABERTO — exige verificação fora da raiz montada; `btrfs
+  check --repair` continua proibido nesta rodada.
+- **Evidência:** no boot 0 de 2027-01-01 10:57:14, kernel
+  `7.4.0-5-cachyos-eac`, dispositivo `nvme0n1p2`:
+  `BTRFS error (device nvme0n1p2): incorrect extent count for 30408704;
+  counted 8820, expected 8663`. Raiz BTRFS com `space_cache=v2`,
+  `compress=zstd:1`, `ssd`, `discard=async`, subvol `@`. O boot anterior
+  (`-1`) não apresentou o mesmo erro.
+- **Impacto:** contabilidade de extent tree inconsistente; não houve
+  panic/OOM/erro de I/O no mesmo boot, mas é um alerta real de
+  integridade que invalida a afirmação antiga “sem erro de btrfs/disco”
+  (corrigida em `docs/AUDIT_SUMMARY.md` §6).
+- **Próximo passo (dono, com root/mídia de resgate):** rodar
+  `btrfs check --readonly` na partição desmontada, guardar a saída e só
+  decidir reparo depois; não usar `--repair` por conta própria.
+
+### A2 — `/var/cache` ocupado no desligamento do boot `-1`
+
+- **Estado:** ABERTO (sem prova post-mortem do PID exato) — requer
+  instrumentação no próximo desligamento.
+- **Evidência:** 2026-12-31 20:44:16:
+  `umount: /var/cache: o alvo está ocupado` / `Failed unmounting
+  /var/cache`; `/home`, `/boot/efi` e `/tmp` desmontaram. No mesmo
+  instante: `craft-bar-rs.service: Unit process 1539 (swaync-client)
+  remains running after unit stopped.`; `sddm-helper` recebeu SIGTERM e
+  o SDDM registrou `Process crashed`/`exit code 1`;
+  `xdg-desktop-portal-gtk` tentou subir sem display (`cannot open
+  display`); ainda nasciam `craft-idle menu`/`craft-popover` às
+  20:44:13–14.
+- **Causa provável:** processo residual da sessão do usuário (provável
+  `swaync-client` ou serviço de sessão relançado no teardown) segurando
+  caminho/arquivo em `/var/cache`; o journal não identifica qual PID
+  segurava o mount.
+- **Próximo passo:** no próximo desligamento, capturar `fuser -vm
+  /var/cache` e `lsof +D /var/cache` antes do `umount` (ou um hook de
+  shutdown read-only que registre os detentores) para confirmar o
+  processo.
+
+### GPUReclaim/TTM: contabilidade do kernel, não vazamento de apps
+
+- **Estado:** diagnóstico fechado; validação manual do shrinker TTM
+  pendente.
+- **Evidência:** às 3h30, Mem usada ~5,7 GiB/31 GiB, `AnonPages` ~2,98 GB,
+  `Cached` ~10,0 GB, `Slab` ~335 MB; às 14h, Mem usada ~16 GiB,
+  `MemAvailable` ~14 GiB, `AnonPages` ~4,14 GB, `Cached` ~10,2 GB,
+  `Slab` ~606 MB, `GPUReclaim` 10.572.560 kB (~10,08 GiB), `GPUActive`
+  324.768 kB; pós-jogo às 01:36, `GPUReclaim` 10.689.952 kB (~10,19 GiB),
+  `GPUActive` 169.072 kB, `nr_gpu_reclaim` 2.672.488,
+  `ttm/page_pool_size=0`, `dma32_pages_limit=524288`,
+  `pages_limit=4092569`. O `GPUReclaim` é contabilidade TTM/DRM (patch
+  CachyOS `drm/ttm: Skip GPU MM stats for DMA-allocated pool pages`,
+  CachyOS #1236), não RSS de aplicativo.
+- **Próximo passo:** hipótese de teste manual pós-reboot do shrinker TTM
+  (ver lista abaixo).
+
+### Prioridade invertida: `ananicy-cpp`, não `scx-lavd`
+
+- **Estado:** diagnosticado; ajuste fora da 186 (proposta de PR separada).
+- **Evidência:** `scx-lavd` ativo (`lavd_1.1.5_x86_64_unknown_linux_gnu`)
+  e `ananicy-cpp.service` ativo. Regras padrão em
+  `/etc/ananicy.d/00-default/Games/launchers.rules` e
+  `/etc/ananicy.d/00-types.types`: `steam`/`steam.sh`/`Steam.exe` =
+  `Launcher` (`nice: 16`, `ioclass: idle`), `steamwebhelper`/`firefox` =
+  `Doc-View` (`nice: -4`), `Discord` = `Chat` (`nice: -3`), `Game` =
+  `nice: -5`; processos vivos observados refletem a inversão.
+- **Próximo passo:** testar `ananicy-cpp` parado após reboot e comparar
+  prioridades/fluidez antes de qualquer mudança de regra.
+
+### `A-Tab`: dupla origem (`rc.xml` + ouvinte de foco) e contrato atual
+
+- **Estado:** diagnosticado; simplificação fica para PR separada.
+- **Evidência:** `rc.xml` tem `NextWindow`/`PreviousWindow` +
+  `Execute "elite-daemon overlays"` (v174); `wayland.rs` chama
+  `fecha_overlays_da_casa(None, true, true)` a cada ativação de toplevel e
+  publica `BusMsg::FechaOverlays`. A fase 20 exige
+  `command="elite-daemon overlays"` em `rc.xml` (`:1927`),
+  `v174_altab_overlays` em `elite-post-upgrade` (`:1928`) e o verbo único
+  no daemon (`:5810`); por isso remover o `Execute` duplicado quebraria
+  contrato atual e **não** entra na 186.
+
+### Auditoria anti-cheat / LSM / kernel (somente leitura)
+
+- **Kernel:** só `linux-cachyos-eac 7.4.0-5` instalado (repo
+  `cachyos-v3`; EEVDF + LTO, “configured for Easy Anti-Cheat Linux v2
+  kernel and modules”); sem `linux`/`linux-lts`. `ntsync` carregado,
+  `/dev/ntsync` `0666`.
+- **Cmdline:** `lsm=landlock,lockdown,yama,integrity,apparmor,bpf`,
+  `mitigations=off`, `nowatchdog`, `amdgpu.ppfeaturemask=0xffffffff`,
+  `zswap.enabled=0`, `transparent_hugepage=madvise`,
+  `mem_sleep_default=deep`.
+- **LSM:** `lockdown,capability,landlock,yama,apparmor,bpf`; lockdown em
+  `[integrity]` (`CONFIG_LOCK_DOWN_KERNEL_FORCE_INTEGRITY=y`), Secure Boot
+  desativado (`SecureBoot` efivar = `0`, `bootctl` sem Secure Boot/Setup
+  Mode); AppArmor módulo `Y`, serviço `inactive`, sem perfis carregados
+  (só perfis LXC em `/etc/apparmor.d`).
+- **Config do kernel:** `MODULE_SIG_FORCE=y`, `MODULE_SIG_ALL=y`,
+  `MODULE_SIG_HASH="sha512"`, `SECURITY_DMESG_RESTRICT=y`,
+  `STRICT_DEVMEM=y`, `IO_STRICT_DEVMEM=y`, `PROC_KCORE=y`,
+  `KALLSYMS_ALL=y`, `STATIC_USERMODEHELPER` não setado,
+  `ACPI_TABLE_UPGRADE` não setado, `HIBERNATION` não setado,
+  `PREEMPT=y`/`PREEMPT_DYNAMIC=y`, `HZ=1000`, `SCHED_CLASS_EXT=y`,
+  `NTSYNC=m`, `ZSWAP=y` (desligado por cmdline), `ZRAM=m`.
+- **Sysctl:** `yam.ptrace_scope=1`, `mmap_min_addr=65536`,
+  `unprivileged_userns_clone=1`, `unprivileged_bpf_disabled=2`,
+  `split_lock_mitigate=0` nesta leitura (contrato de modo jogo em
+  `tests/phases/59-jogo-rig.sh:107`), `fs.suid_dumpable=2`,
+  `protected_regular/symlinks/hardlinks=1`, `dmesg_restrict=1`,
+  `kptr_restrict=2`.
+- **Ambiente/limits:** `/etc/environment` só `QT_QPA_PLATFORMTHEME`,
+  `EDITOR`, `BROWSER`, `TERMINAL`, `XKB_*`, `MOZ_ENABLE_WAYLAND=1`,
+  `MOZ_GTK_TITLEBAR_DECORATION=system`, `MALLOC_ARENA_MAX=2`;
+  `10-elite-defaults.sh` só variáveis XDG; sem
+  `LD_PRELOAD`/`LD_LIBRARY_PATH`/`VK_*`/`MANGOHUD` global;
+  `limits.d/10-gamemode.conf` `@gamemode nice -10` e `20-audio.conf`
+  `@audio rtprio 99 / nice -11`; `10-elite-gaming.conf` só
+  `WINEDEBUG=-all`; `labwc/environment` `PROTON_USE_NTSYNC=1`,
+  `SDL_VIDEODRIVER=wayland,x11`, `PROTON_ENABLE_WAYLAND` só opt-in por
+  jogo desde v170.1; `99-elite-gaming.conf` `max_map_count=1048576` e
+  userns=1; `99-elite-performance.conf` swappiness 180/vfs 50/fq/bbr.
+- **Conclusão:** nenhum parâmetro ativo encontrado bloqueia
+  assinatura/mmap/ptrace de Electron/CEF/Firefox/Waydroid de forma
+  direta; `SEGV_MAPERR` exige isolar `mitigations=off`, `scx-lavd`,
+  `ananicy-cpp`, kernel 7.4, TTM e Waydroid.
+
+### Fatos de hardware/pacotes e hipóteses manuais pós-reboot
+
+- Placa-mãe `TUF GAMING A520M-PLUS II`, BIOS `3611` (2024-09-30); único
+  kernel instalado `linux-cachyos-eac 7.4.0-5` (sem `linux`/`linux-lts`).
+- `qt5-virtualkeyboard 5.15.19-1` é dependência de `archcraft-sddm-theme`
+  (instalado como dependência de outro pacote); **não** remover.
+- **Hipóteses para teste manual pós-reboot (fora da 186):** shrinker
+  TTM/GPU após reboot limpo; `ananicy-cpp` parado; teste A/B com
+  `linux-lts`; `btrfs check --readonly` fora da raiz (nunca `--repair`);
+  perfil JEDEC/XMP na BIOS 3611 + estabilidade de RAM; Waydroid
+  `persist.waydroid.fake_touch` com `logcat`.
+- **Escopo da 186:** entram apenas P1/P3, docs e contratos da v186;
+  `A-Tab`/`rc.xml`, regras de `ananicy-cpp`, sysctl, cmdline e qualquer
+  ajuste anti-cheat experimental ficam fora do commit e são propostos em
+  PR separada após validação no rig.
+
+### Pendências de validação pós-build da `1.0-186.0`
+
+- **Matriz de workspaces:** indicadores de quatro estados na dock e
+  menu de janela (Maximizar/Restaurar, Minimizar, Tela cheia/Sair da
+  tela cheia) ao vivo, incluindo `on_current_workspace` combinado com
+  a tag `desk`.
+- **`FechaOverlays`:** todos os gatilhos (barra, dock, chooser, ⏻,
+  `elite-daemon overlays`) pelo verbo único, sem `pkill`/`publish`
+  avulsos e sem card empilhado.
+- **P3:** após atualizar para `1.0-186.0`, conferir
+  `/etc/xdg-desktop-portal/labwc-portals.conf`, `index.theme`
+  cmp-gated e `pacman -Dk` sem as duas duplicidades de posse atuais.

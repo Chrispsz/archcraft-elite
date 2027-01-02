@@ -103,15 +103,16 @@ file_has "ci F16.2: verify-install.yml sem credencial persistida" ".github/workf
 # ══ F20 (1.0-140) — O SHELL RUST MADURO (o gerenciador central de ══
 #     overlays com hierarquia rígida, o arraste dos pins por movimento
 #     6px/250ms, o luto E101 do guard E88 e o player com título-foco) ══
-file_has "bus F20: a mensagem do fecho cruzado no fio (o gerenciador central de overlays — quem abre avisa a casa)" "crates/elite-core/src/lib.rs" 'FechaOverlays { who: String }'
-file_has "bar F20: a abertura EXCLUSIVA dos menus (abrir a sessão fecha a agenda e a gaveta — e avisa a casa pelo fio)" "crates/craft-bar-rs/src/ui.rs" 'fn abre_exclusivo('
-file_has "bar F20: a gaveta desce pelo pkill do comm (NUNCA pelo toggle do craft-apps — abrir menu não pode ABRIR gaveta)" "crates/craft-bar-rs/src/ui.rs" 'pkill", "-x", "nwg-drawer'
+file_has "bus F20→v186: a mensagem do fecho cruzado no fio veste o cards (o gerenciador central de overlays — quem abre avisa a casa)" "crates/elite-core/src/lib.rs" 'cards: bool,'
+file_has "bar F20→v186: a abertura EXCLUSIVA dos menus pelo verbo único do daemon (a gaveta desce por SIGTERM no daemon — nunca pelo toggle do craft-apps)" "crates/craft-bar-rs/src/ui.rs" 'fn abre_exclusivo('
+file_has "bar F20→v186: o comando de abertura fecha os irmãos pelo verbo do daemon (pede_fecho_universal)" "crates/craft-bar-rs/src/ui.rs" 'fn pede_fecho_universal('
+file_has "daemon v178→v186: a gaveta desce pelo SIGTERM do comm no daemon (o cliente não segura pkill)" "crates/elite-daemon/src/main.rs" 'sinal_para_comms(&["nwg-drawer"], libc::SIGTERM)'
 file_has "bar F20: o lança-externa fecha tudo (pwvucontrol/blueman/elite-abre-rede — a janela nova nasce à vista)" "crates/craft-bar-rs/src/ui.rs" 'fn fecha_overlays_da_barra('
 file_has "bar F20: o TÍTULO do player é botão de FOCO (clicar no título traz o reprodutor à frente e fecha overlays)" "crates/craft-bar-rs/src/ui.rs" 'btn_titulo.connect_clicked'
 file_has "bar F20: o cross-dismiss pelo fio (outra superfície abriu — os menus descem; o who livra o autor)" "crates/craft-bar-rs/src/ui.rs" 'if who != "craft-bar-rs"'
 file_has "dock F20: abrir o menu de contexto desce a gaveta E avisa a casa pelo fio (a hierarquia rígida)" "crates/craft-dock-rs/src/ui.rs" 'fn abre_menu_dock'
 file_has "dock F20: o fecho cruzado pelo fio na dock (os menus dela descem quando outra superfície assume)" "crates/craft-dock-rs/src/ui.rs" 'if who != "craft-dock-rs"'
-file_has "dock F20: o lança-externa publica o fecho no fio (a janela nasce à vista de TODAS as superfícies)" "crates/craft-dock-rs/src/ui.rs" 'fn publica_fecha_overlays('
+file_has "dock F20→v186: o fecho cruzado veste o verbo único do daemon (a janela nasce à vista de TODAS as superfícies)" "crates/craft-dock-rs/src/ui.rs" 'fn fecha_overlays_cruzados('
 file_has "dock F20: o limiar de ARRASTO 6px (o gesto de movimento — a tolerância do clique de sempre re-vestida)" "crates/craft-dock-rs/src/ui.rs" 'const ARRASTO_PX: f64 = 6.0;'
 # F32 (1.0-152) → F33 (1.0-153) — O DND EXTERNO MORREU COM A PROVA DO COMPOSITOR:
 #     o wl_data_device.start_drag do DragSource era DESCARTADO pelo labwc
@@ -185,7 +186,7 @@ file_has "daemon v170.5: a cerca do gamepad no le_cabo (o Battery de periférico
 file_has "gpu F21: a função ensure_gpu_device_dynamic no tune (firstboot e interativo — a sonda única dos DOIS modos)" "elite/airootfs/usr/local/bin/elite-tune" 'ensure_gpu_device_dynamic() {'
 file_has "gamemode v170.2: o convite da limpeza no tune (o [gpu] de era sai dos DOIS modos do tune)" "elite/airootfs/usr/local/bin/elite-tune" 'O GAMEMODE PERDE O [gpu]'
 file_has "doc F21: o §6 da doc da frente 16 fala o caminho AUTOMÁTICO (a dose veste — o manual de 4 comandos morre)" "docs/SECUREBOOT-GAMING.md" 'veste sozinho'
-file_has "build v184.0: pkgrel 184.0 acompanha os Lotes 2/3/4 da auditoria (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
+file_has "build v184.0: pkgrel 184.0 acompanha os Lotes 2/3/4 da auditoria (lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=186.0'
 # F19 — O RUNTIME DE JOGO NA SESSÃO (BLOCO 5 do environment): o par
 # Proton/SDL veste a mesa (wayland misto + ntsync nativo + SDL
 # wayland-first com x11 de queda); o Qt/Electron seguem as leis de era
@@ -1138,7 +1139,7 @@ file_has "rice: o fóssil da v7 na rede do lock (quem adotou a v7 renova à v8)"
 # E190+E191+E192+E193 — boot extremo · swaync dono único · suspensão real ·
 # zero residentes legados · vídeo no relume · chaveiro à prova de falha ·
 # ponteiro flat + VRR · craft-prefs · os orçamentos e as travas)
-file_has "build.sh: pkgrel=184.0 para os Lotes 2/3/4 da auditoria (E41 no mesmo commit)" "$BS" 'pkgrel=185.0'
+file_has "build.sh: pkgrel=184.0 para os Lotes 2/3/4 da auditoria (E41 no mesmo commit)" "$BS" 'pkgrel=186.0'
 file_has "release v171.0: o registro do Lote A existe" "docs/releases/1.0-171.0.md" 'Release `elite-system 1.0-171.0`'
 if grep -q 'pkgrel=170.4' "$BS" 2>/dev/null; then
     t_fail "build.sh: o pkgrel 170.4 de era NÃO sobrevive (a lei E41: a dose nova veste a decimal seguinte)" "pkgrel=170.4 AINDA no build.sh"
@@ -2256,7 +2257,7 @@ file_has "dock: o conteúdo do menu do botão que chamou (Fixar/Desafixar + Nova
 file_has "dock: o Estado guarda o menu de camada (a MESMA janela, o conteúdo do act)" "crates/craft-dock-rs/src/ui.rs" 'menu: craft_tools::MenuCamada'
 file_has "dock: o menu abre ATRÁS da mãe COM A SETA (a dock mora na BASE — o menu sobe e aponta o ícone que chamou — E194 T3)" "crates/craft-dock-rs/src/ui.rs" 'menu.abre_com_seta(btn, true,'
 file_has "dock: O CLIQUE FORA SEM ENGOLIR — o gesto em CAPTURA na janela fecha o menu" "crates/craft-dock-rs/src/ui.rs" 'set_propagation_phase(gtk::PropagationPhase::Capture)'
-file_has "dock: a Nova janela do menu desce a gaveta JUNTO (a janela nova nasce À VISTA)" "crates/craft-dock-rs/src/ui.rs" 'dismiss_overlays();'
+file_has "dock v186: a Nova janela do menu desce a gaveta JUNTO pelo verbo único (a janela nova nasce À VISTA)" "crates/craft-dock-rs/src/ui.rs" 'fecha_overlays_cruzados(&st); // a gaveta desce JUNTO do fecho (§2.1)'
 file_hasnt "dock: o PopoverMenu de era morre (o menu é a janela de camada — nada de popover filho)" "crates/craft-dock-rs/src/ui.rs" 'gtk::PopoverMenu::from_model'
 file_hasnt "dock: o enterro do popover pendurado morre (não há popover filho de botão)" "crates/craft-dock-rs/src/ui.rs" 'fn dispensa_popovers'
 file_has "apps: a gaveta mora na camada TOP (a flag -ovl que sobe NUNCA é passada)" "elite/airootfs/usr/local/bin/craft-apps" 'A GAVETA MORA NA CAMADA TOP'
@@ -3727,7 +3728,7 @@ file_has "stage F9: o stack Vulkan/VA-API do Intel (vulkan-intel + intel-media-d
 file_has "stage F9: o stack NVIDIA re-afirmado (--needed — dkms/utils/lib32)" "$AIROOTFS/usr/local/bin/elite-install-stage" 'nvidia-open-dkms nvidia-utils lib32-nvidia-utils'
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=186.0'
 
 # (h) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F9: o FORMA-FINAL.md consolida a frente 9" "docs/FORMA-FINAL.md" 'F9 (1.0-128)'
@@ -3826,7 +3827,7 @@ file_has "dose v161: a adoção ancora a PILHA da Loja nos rigs vivos (o paru su
 file_has "help v170.4: o craft-help fala do CARTÃO NATIVO da energia (o popover com o Manter acordado e o rodapé de gestos)" "crates/craft-tools/src/lib.rs" "CARTÃO NATIVO da energia"
 
 # (i) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
+file_has "build v179.0: o pkgrel da dose acompanha a frente (178.0→179.0 — a lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=186.0'
 
 # (j) A DOCUMENTAÇÃO DA FRENTE
 file_has "forma F10: o FORMA-FINAL.md consolida a frente 10" "docs/FORMA-FINAL.md" 'F10 (1.0-129)'
@@ -4046,7 +4047,9 @@ file_exists "portais F14: o labwc-portals.conf NASCE na árvore" "$AIROOTFS/usr/
 file_has "portais F14: o default=gtk;wlr (o GTK generalista + o wlr de tela)" "$AIROOTFS/usr/share/xdg-desktop-portal/labwc-portals.conf" 'default=gtk;wlr'
 file_has "portais F14: o ScreenCast é do wlr EXPLICITAMENTE" "$AIROOTFS/usr/share/xdg-desktop-portal/labwc-portals.conf" 'org.freedesktop.impl.portal.ScreenCast=wlr'
 file_has "portais F14: o Screenshot é do wlr EXPLICITAMENTE" "$AIROOTFS/usr/share/xdg-desktop-portal/labwc-portals.conf" 'org.freedesktop.impl.portal.Screenshot=wlr'
-file_has "portais F14: o roteamento viaja NO PACOTE (o rig recebe pelo pacman)" ".ci/build.sh" 'share/xdg-desktop-portal/labwc-portals.conf'
+file_has "portais v186: o mestre do roteamento viaja em /usr/local/share/elite (P3 — sem posse no /usr/share do labwc)" ".ci/build.sh" 'files/usr/local/share/elite/xdg-desktop-portal/labwc-portals.conf'
+file_hasnt "portais v186: o pacote não instala mais o labwc-portals.conf no /usr/share" ".ci/build.sh" 'files/usr/share/xdg-desktop-portal/labwc-portals.conf'
+file_has "portais v186: o post-upgrade entrega em /etc/xdg-desktop-portal (precedência de portals.conf(5))" "$AIROOTFS/usr/local/bin/elite-post-upgrade" '/etc/xdg-desktop-portal/labwc-portals.conf'
 
 # (b) O CURSOR ÚNICO — XWayland, Flatpaks, skel e o GREETER NO VALOR REAL
 #     (a F13 mudou SÓ o comentário do 99-elite.conf: o contrato de era
@@ -4055,6 +4058,8 @@ file_has "portais F14: o roteamento viaja NO PACOTE (o rig recebe pelo pacman)" 
 file_has "cursor F14: o default do sistema herda o Bibata" "$AIROOTFS/usr/share/icons/default/index.theme" 'Inherits=Bibata'
 file_has "cursor F14: o skel herda o Bibata (o piso por usuário)" "$AIROOTFS/etc/skel/.icons/default/index.theme" 'Inherits=Bibata'
 file_has "cursor F14: o mestre por usuário viaja no pacote (a escada E201)" ".ci/build.sh" 'share/elite/icons/default/index.theme'
+file_hasnt "cursor v186: o pacote não disputa o /usr/share/icons/default do default-cursors (P3)" ".ci/build.sh" 'files/usr/share/icons/default/index.theme'
+file_has "cursor v186: o post-upgrade entrega o index.theme do sistema a partir do mestre" "$AIROOTFS/usr/local/bin/elite-post-upgrade" "install -Dm644 \"\$_v186_cm\" \"\$_v186_cd\""
 file_line_exact "cursor F14: o greeter veste o Bibata NO VALOR (a chave real do 99-elite.conf)" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Bibata'
 file_hasnt "cursor F14: nenhum CursorTheme=Adwaita residual no chão" "$AIROOTFS/etc/sddm.conf.d/99-elite.conf" 'CursorTheme=Adwaita'
 file_has "cursor F14: o XCURSOR_THEME do environment segue Bibata (a mesma casa)" "$AIROOTFS/etc/skel/.config/labwc/environment" 'XCURSOR_THEME=Bibata'
@@ -4366,9 +4371,10 @@ file_has "F18 rice: a pele GTK4 (gtk.css) na família do gtk_skin" "elite/airoot
 # ══ F16.1 (1.0-137) — A CURA DA TRIAGEM DO DUMP-TOTAL-135 (a frente de ══
 #    sistema/infra em paralelo: cada achado com gatilho exato, cada cura
 #    com contrato na árvore)
-# (a) A DOSE QUE NÃO MORRE NO CURSOR — o HOUSE_OVERWRITE ganha a família
-#     do index.theme (a dose de 12/03 morreu rc=1 e congelou o carimbo)
-file_has "dose F16.1: o overwrite do cursor default do /usr/share (a dose morria 'exists in filesystem' no index.theme — a prova do pacman.log 18:46→18:52)" "$AIROOTFS/usr/local/bin/elite-dose" "'--overwrite' '/usr/share/icons/default/index.theme'"
+# (a) A DOSE QUE NÃO MORRE NO CURSOR — v186 (P3): o caminho é do
+#     default-cursors e não entra mais no HOUSE_OVERWRITE; a entrega é
+#     do post-upgrade (mestre no pacote, sem conflito de posse)
+file_hasnt "dose v186: o HOUSE_OVERWRITE não força mais posse em /usr/share/icons/default (P3 — o caminho é do default-cursors)" "$AIROOTFS/usr/local/bin/elite-dose" "'--overwrite' '/usr/share/icons/default/index.theme'"
 # (b) O DOCTOR DO KERNEL 7.x — o botão ACPI virou platform driver e a
 #     sonda de 1.0-109 não via mais a morada (✗ wakeup mentindo)
 file_has "doctor F16.1: a morada NOVA do driver do botão (o kernel 6.11+ converteu o ACPI button em platform driver)" "crates/elite-daemon/src/doctor.rs" '"/sys/bus/platform/drivers/acpi-button"'
@@ -4698,7 +4704,7 @@ file_has "bar F27: o tooltip do player promete o foco da janela (a escada do tí
 
 # (g) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
 file_has "build F28: o molde nomeia a frente 28 no histórico do pkgrel (147→148, lei E41)" ".ci/build.sh" 'F28 (1.0-148) —'
-file_has "build v184.0: o pkgrel 184.0 da dose (Lotes 2/3/4 da auditoria — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
+file_has "build v184.0: o pkgrel 184.0 da dose (Lotes 2/3/4 da auditoria — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=186.0'
 # F31 — O CARIMBO DA DOSE NASCE DO CARGO (a lição do dump-150: o banner
 # 'craft-bar-rs 1.0.147 no ar' com o pacote 1.0-150 — o literal de F17
 # mentia para sempre; a barra veste a MESMA lei da dock F28: env!)
@@ -4723,8 +4729,8 @@ file_has "osd F31: a SONDA DO SOQUETE em main (o WAYLAND_DISPLAY quebrado també
 # (h2) F4 — O FECHO UNIVERSAL DOS OVERLAYS (o verbo no protocolo, o
 #      handler no daemon, a porta CLI — TODO item de menu que abre
 #      janela veste a porta antes)
-file_has "core F31: o verbo FechaOverlays no protocolo do bus (quem fecha livra o autor)" "crates/elite-core/src/lib.rs" 'FechaOverlays { who: String },'
-file_has "daemon F31→v178: o nucleo veste o FECHO UNIVERSAL no verbo do fecho (gaveta + cards + painel do swaync — a função única da lista completa)" "crates/elite-daemon/src/nucleo.rs" 'crate::fecha_overlays_da_casa();'
+file_has "core F31→v186: o verbo FechaOverlays no protocolo do bus veste exceto_pid (quem fecha livra o autor)" "crates/elite-core/src/lib.rs" 'exceto_pid: Option<u32>,'
+file_has "daemon F31→v178→v186: o nucleo veste o FECHO UNIVERSAL com exceto_pid/cards/painel (gaveta + cards + painel do swaync)" "crates/elite-daemon/src/nucleo.rs" 'crate::fecha_overlays_da_casa(exceto_pid, cards, painel);'
 file_has "daemon F31: a porta CLI 'elite-daemon overlays' (o menu.xml veste antes do lance)" "crates/elite-daemon/src/main.rs" 'Some("overlays") =>'
 
 # (h3) F6 — NENHUM CLIENTE DA CASA SEGURA O TECLADO DO JOGO (a lição do
@@ -5368,7 +5374,7 @@ file_has "dump v157: o NOTEBOOK narra o backlight ATIVO (o nó de maior max_brig
 file_has "dump v157: o WATT da bateria no papel forense (power_now com a queda µA·µV)" "$DUMP157" 'power_now'
 file_has "dump v157: o rfkill do notebook no papel (Wi-Fi/Bluetooth — nomeado, nunca inventado)" "$DUMP157" 'rfkill'
 file_has "dump v157: o chassis_type com o NOME legível (Portable/Laptop/Notebook/…)" "$DUMP157" 'chassi} ({nome_chassi})'
-file_line_exact "build v184.0: o carimbo do elite-system é 184.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=185.0'
+file_line_exact "build v184.0: o carimbo do elite-system é 184.0 (lei E41 — a DECIMAL do testing)" ".ci/build.sh" 'pkgrel=186.0'
 unset DUMP157
 
 # ══ v160 (Commit 3) — A ERA EAC v2 OUT-OF-THE-BOX: a sessão, o flip lib32 ══
@@ -5570,7 +5576,7 @@ file_has "daemon v170.1: o fallback conta as falhas seguidas (a leitura uma vez 
 file_has "daemon v170.1: o teste do juízo do silêncio (a prova da dose)" "crates/elite-daemon/src/gamemode.rs" 'v1701_o_silencio_tem_prazo_e_a_mao_do_dono_vence'
 
 # (7) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
+file_has "build v179.0: o pkgrel da rodada do fechamento-178 + higiene (a FALHA do manifesto e o ciclo — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=186.0'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -5629,7 +5635,7 @@ file_has "switch v170.2: o systemd-run do desacoplamento veste timeout (a lei E1
 file_has "switch v170.2: o CENSO ÚNICO (UMA leitura do compositor por gesto — as 4-6 de era morrem)" "elite/airootfs/usr/local/bin/craft-display-switch" 'CENSO ÚNICO'
 
 # (6) O BUMP DA DOSE (E41: o pkgrel sobe NO MESMO commit)
-file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=185.0'
+file_has "build v179.0: o pkgrel da dose veste a bancada (o 178.0 segue na história — lei E41 no mesmo commit)" ".ci/build.sh" 'pkgrel=186.0'
 
 # ═══════════════════════════════════════════════════════════════════════════
 # v170.3 — A DOSE DO BT/UDEV, DO HYPRLOCK, DO SKEL SEM LIXO, DO TETO DO
@@ -5796,13 +5802,13 @@ file_has "dock v178: O CONTRATO DA BANCADA no fio (o payload real: firefox + 2×
 # (b) P2 — O FECHO UNIVERSAL: a ativação de toplevel E o verbo overlays
 #     vestem a LISTA COMPLETA (gaveta + cards do craft-portal-chooser +
 #     painel do swaync + broadcast aos menus de camada)
-file_has "daemon v178: o FECHO UNIVERSAL DOS OVERLAYS DA CASA (a função única da lista completa)" "crates/elite-daemon/src/main.rs" 'fn fecha_overlays_da_casa()'
+file_has "daemon v178→v186: o FECHO UNIVERSAL DOS OVERLAYS DA CASA (exceto_pid/cards/painel — a função única da lista completa)" "crates/elite-daemon/src/main.rs" 'fn fecha_overlays_da_casa(exceto_pid: Option<u32>, cards: bool, painel: bool)'
 file_has "daemon v178: os CARDS do Projeção/Energia descem pelo comm TRUNCADO de 15 (o kernel corta 'craft-portal-chooser')" "crates/elite-daemon/src/main.rs" '"craft-portal-ch"'
 file_has "daemon v178: o PAINEL do swaync desce no fecho (-cp idempotente — o clique direito do relógio segue o dono do toggle)" "crates/elite-daemon/src/main.rs" '"/usr/bin/swaync-client", &["-cp"]'
-file_has "bar F20: o DIREITO do relógio desce os irmãos da barra ANTES do toggle da central" "crates/craft-bar-rs/src/ui.rs" 'fecha_overlays_da_barra(&st);
+file_has "bar F20→v186: o DIREITO do relógio desce os irmãos da barra ANTES do toggle da central (painel=false)" "crates/craft-bar-rs/src/ui.rs" 'fecha_overlays_para_central(&st);
             solta(&["swaync-client", "-t", "-sw"]);'
-file_has "daemon v178: o verbo overlays veste o fecho universal (o caminho do A-Tab do rc.xml)" "crates/elite-daemon/src/nucleo.rs" 'crate::fecha_overlays_da_casa()'
-file_has "daemon v178: a ativação de toplevel veste o MESMO fecho (o F27 de sempre com a lista completa)" "crates/elite-daemon/src/wayland.rs" 'crate::fecha_overlays_da_casa()'
+file_has "daemon v178→v186: o verbo overlays veste o fecho universal (o caminho do A-Tab do rc.xml)" "crates/elite-daemon/src/nucleo.rs" 'crate::fecha_overlays_da_casa(exceto_pid, cards, painel);'
+file_has "daemon v178→v186: a ativação de toplevel veste o MESMO fecho (o F27 de sempre com a lista completa)" "crates/elite-daemon/src/wayland.rs" 'crate::fecha_overlays_da_casa(None, true, true);'
 # v179 — A CRENÇA DE v178 MORREU COM A CURA: o EXCLUSIVE nunca foi
 #     hardcoded (o upstream tem a flag -k desde ≤v0.5.0) — o contrato
 #     pina a CURA: a flag veste e o fecho universal desce a gaveta no
@@ -6172,6 +6178,66 @@ file_hasnt "canal v185: sem autocommit/push do bit 0755 no main" ".github/workfl
 file_has "canal v185: guarda do modo falha dura julgando o índice do git" ".github/workflows/publish-packages.yml" 'git ls-files -s -- elite/airootfs/usr/local/bin scripts'
 file_has "verify-install v185: concorrência separa workflow_call" ".github/workflows/verify-install.yml" 'verify-install-call-{0}'
 file_has "verify-install v185: concorrência separa workflow_dispatch" ".github/workflows/verify-install.yml" 'verify-install-dispatch-{0}'
+
+# ══ v186 (1.0-186.0) · P1 (JANELA/INDICADORES/FECHO/DND) + P3 (POSSE) ═══
+# (a) P1.1 — o estado MAXIMIZADO no fio e os verbos pelo protocolo
+file_has "core v186 P1.1: WindowInfo.maximized no contrato (default false no JSON de era)" "crates/elite-core/src/lib.rs" 'pub maximized: bool,'
+file_has "core v186 P1.1: BusReq::Maximize no protocolo" "crates/elite-core/src/lib.rs" 'Maximize { id: u32, on: bool },'
+file_has "core v186 P1.1: BusReq::Fullscreen no protocolo" "crates/elite-core/src/lib.rs" 'Fullscreen { id: u32, on: bool },'
+file_has "daemon v186 P1.1: interpreta_estado lê o byte 0 como maximizado" "crates/elite-daemon/src/wayland.rs" '0 => max = true,'
+file_has "daemon v186 P1.1: maximiza chama set_maximized/unset_maximized no handle" "crates/elite-daemon/src/wayland.rs" 'pub fn maximiza(id: u32, on: bool) -> bool {'
+file_has "daemon v186 P1.1: tela_cheia chama set_fullscreen/unset_fullscreen no handle" "crates/elite-daemon/src/wayland.rs" 'pub fn tela_cheia(id: u32, on: bool) -> bool {'
+file_has "daemon v186 P1.1: handler de Maximize no nucleo" "crates/elite-daemon/src/nucleo.rs" 'BusReq::Maximize { id, on } => crate::wayland::maximiza(id, on),'
+file_has "daemon v186 P1.1: handler de Fullscreen no nucleo" "crates/elite-daemon/src/nucleo.rs" 'BusReq::Fullscreen { id, on } => crate::wayland::tela_cheia(id, on),'
+file_has "daemon v186 P1.1: teste do quarteto max/min/act/full" "crates/elite-daemon/src/wayland.rs" 'fn v186_estado_do_toplevel_veste_max_min_act_full()'
+
+# (b) P1.2 — indicadores de quatro estados e o menu de janela da dock
+file_has "dock v186 P1.2: F_MAXIMIZED restaurado e mapeado do fio" "crates/craft-dock-rs/src/sock.rs" 'pub const F_MAXIMIZED: u32 = 1;'
+file_has "dock v186 P1.2: os quatro estados puros do indicador (running/focused/minimized/outra-mesa)" "crates/craft-dock-rs/src/sock.rs" 'pub fn estados_indicador(snap: &Snapshot, wids: &[u64], mesa: u32)'
+file_has "dock v186 P1.2: teste do F_MAXIMIZED e dos quatro estados" "crates/craft-dock-rs/src/sock.rs" 'fn v186_maximizado_veste_a_flag_e_os_quatro_estados_do_indicador()'
+file_has "dock v186 P1.2: as classes do indicador vestem o botão" "crates/craft-dock-rs/src/ui.rs" 'const CLASSES_INDICADOR: [&str; 4] = ["running", "focused", "minimized", "outra-mesa"];'
+file_has "dock v186 P1.2: alvo explícito do app para os verbos de janela" "crates/craft-dock-rs/src/ui.rs" 'fn alvo_do_app(st: &Rc<RefCell<State>>, act: &Act) -> Option<u64>'
+file_has "dock v186 P1.2: ação de janela pelo verbo do daemon" "crates/craft-dock-rs/src/ui.rs" 'fn acao_janela(st: &Rc<RefCell<State>>, id: u64, req: elite_core::BusReq, verbo: &str)'
+file_has "dock v186 P1.2: menu alterna Maximizar/Restaurar conforme o estado vivo" "crates/craft-dock-rs/src/ui.rs" 'let rotulo_max = if maximizada { "Restaurar" } else { "Maximizar" };'
+file_has "dock v186 P1.2: menu alterna Tela cheia/Sair da tela cheia" "crates/craft-dock-rs/src/ui.rs" 'let rotulo_cheia = if cheia { "Sair da tela cheia" } else { "Tela cheia" };'
+file_has "css v186 P1.2: tema define os estados do indicador" "crates/elite-core/assets/theme.css" '#dockbox button.focused'
+
+# (c) P1.3/P1.4 — o fecho universal único no daemon e o fim dos pkill/publish
+file_has "core v186 P1.3: BusReq::FechaOverlays veste exceto_pid (Option, aditivo)" "crates/elite-core/src/lib.rs" 'exceto_pid: Option<u32>,'
+file_has "core v186 P1.3: BusReq::FechaOverlays veste painel (default true)" "crates/elite-core/src/lib.rs" 'painel: bool,'
+file_has "core v186 P1.3: envia_req_avulso (Hello+Req+Ack sem thread residente)" "crates/elite-core/src/bus.rs" 'pub fn envia_req_avulso(path: &Path, who: &str, req: BusReq, teto: Duration) -> bool {'
+file_has "core v186 P1.3: teste do JSON de era de FechaOverlays veste os defaults" "crates/elite-core/src/lib.rs" 'o pedido de era veste sem os campos novos'
+file_has "daemon v186 P1.3: sinal_para_comms_exceto preserva o pid do card novo" "crates/elite-daemon/src/main.rs" 'pub(crate) fn sinal_para_comms_exceto('
+file_has "daemon v186 P1.3: cards=false não mata o card do chooser" "crates/elite-daemon/src/main.rs" 'if cards {'
+file_has "daemon v186 P1.3: painel=false não corre o -cp (o relógio é dono do toggle)" "crates/elite-daemon/src/main.rs" 'if painel {'
+file_has "daemon v186 P1.3: CLI overlays usa o pedido avulso" "crates/elite-daemon/src/main.rs" 'elite_core::bus::envia_req_avulso('
+file_has "daemon v186 P1.3: broadcast do fecho carrega cards" "crates/elite-daemon/src/nucleo.rs" 'bus.broadcast(&BusMsg::FechaOverlays { who, cards });'
+file_has "bar v186 P1.3: porta única pede o fecho pelo fio persistente" "crates/craft-bar-rs/src/ui.rs" 'cli.send_req(elite_core::BusReq::FechaOverlays {'
+file_has "bar v186 P1.3: direito do relógio pede painel=false" "crates/craft-bar-rs/src/ui.rs" 'fn fecha_overlays_para_central(st: &Rc<RefCell<State>>) {'
+file_has "bar v186 P1.3: toggle do ⏻ pede cards=false" "crates/craft-bar-rs/src/ui.rs" 'pede_fecho_universal(st, false, true);'
+file_hasnt "bar v186 P1.3: pkill nwg-drawer não volta aos clientes" "crates/craft-bar-rs/src/ui.rs" 'pkill", "-x", "nwg-drawer'
+file_hasnt "dock v186 P1.3: pkill nwg-drawer não volta aos clientes" "crates/craft-dock-rs/src/ui.rs" 'pkill", "-x", "nwg-drawer'
+file_hasnt "dock v186 P1.3: dismiss_overlays/publish avulso não voltam" "crates/craft-dock-rs/src/ui.rs" 'fn dismiss_overlays()'
+file_has "chooser v186 P1.4: alterna manda o verbo avulso com exceto_pid do próprio processo" "crates/craft-portal-chooser/src/main.rs" 'exceto_pid: Some(std::process::id()),'
+file_has "chooser v186 P1.4: card nasce pedindo o fecho universal pelo verbo do daemon" "crates/craft-portal-chooser/src/ui.rs" 'cli.send_req(elite_core::BusReq::FechaOverlays {'
+file_has "chooser v186 P1.4: listener só cancela o card com cards=true" "crates/craft-portal-chooser/src/ui.rs" 'elite_core::BusMsg::FechaOverlays { who, cards: true }'
+file_has "chooser v186 P1.4: gesto terminal converge na porta única responde" "crates/craft-portal-chooser/src/ui.rs" 'responde(Acao::Escolheu(valor));'
+file_has "chooser v186 P1.4: teste v1704 emula o daemon (Ack + broadcast)" "crates/craft-portal-chooser/src/main.rs" 'let (who, cards) = match req {'
+
+# (d) P1.5 — DND sem polling de 30s (evento + gesto + fecho universal)
+if grep -A1 'glib::timeout_add_seconds_local' crates/craft-bar-rs/src/ui.rs 2>/dev/null | grep -q 'refresca_dnd'; then
+    t_fail "bar v186 P1.5: o poll de 30s do DND não volta" "refresca_dnd ainda dentro de timeout_add_seconds_local"
+else
+    t_ok "bar v186 P1.5: o poll de 30s do DND não volta"
+fi
+file_has "bar v186 P1.5: o fecho cruzado re-veste a lua do DND" "crates/craft-bar-rs/src/ui.rs" 'o painel do swaync desceu com o palco; se o'
+file_has "bar v186 P1.5: o gesto do relógio refresca a lua do DND" "crates/craft-bar-rs/src/ui.rs" 'glib::timeout_add_local_once(std::time::Duration::from_millis(400)'
+file_has "bar v186 P1.5: a assinatura do swaync segue viva (evento)" "crates/craft-bar-rs/src/ui.rs" 'fn ouve_swaync_subscribe()'
+
+# (e) P3 — entrega da integração desktop sem disputa de posse
+file_has "dose v186 P3: a entrega da integração roda no post-upgrade" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'v186_entrega_integracao() {'
+file_has "dose v186 P3: entrega em /etc/xdg-desktop-portal com backup e cmp" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'cp -p "$_v186_pd" "$_v186_pd.bak-elite-v186"'
+file_has "dose v186 P3: entrega do cursor default no /usr/share (cmp-gated + backup)" "elite/airootfs/usr/local/bin/elite-post-upgrade" 'cp -p "$_v186_cd" "$_v186_cd.bak-elite-v186"'
 
 printf '%s\n' "$OK_COUNT $FAIL_COUNT $SKIP_COUNT" > "$WORK/fase20.txt"
 exit 0

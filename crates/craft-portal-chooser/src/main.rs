@@ -930,21 +930,28 @@ pub fn alterna_instancia_popover(titulo: &str) -> bool {
     let titulo_velho = linhas.next().unwrap_or("").to_string();
     if let Some(pid) = pid_velho {
         if popover_vivo(pid) {
-            // v174 — O FECHO DETERMINÍSTICO EM DUAS REDES: o fio do bus
-            // (o fecho CORTÊS — o card velho desce pelo responde dele)
-            // E o SIGTERM no pid verificado no /proc REAL (a rede que
-            // não depende do fio do velho estar vivo: o card de fio
-            // morto nunca mais fica empilhado por baixo do novo — e o
-            // juiz dos testes NUNCA sinaliza: o override aponta o
-            // /proc de mentira, o cinto só veste o pid de verdade).
+            // v174 → v186 (P1.3/P1.4) — O FECHO DETERMINÍSTICO EM DUAS
+            // REDES: o verbo único do bus (`BusReq::FechaOverlays`) que
+            // desce gaveta/cards irmãos/painel e transmite o fecho AOS
+            // MENUS DE CAMADA (o `exceto_pid` preserva o card que está
+            // nascendo; `cards=true` mata o card velho) E o SIGTERM no
+            // pid verificado no /proc REAL (a rede que não depende do
+            // fio do velho estar vivo: o card de fio morto nunca mais
+            // fica empilhado por baixo do novo — e o juiz dos testes
+            // NUNCA sinaliza: o override aponta o /proc de mentira, o
+            // cinto só veste o pid de verdade).
             let caminho = pidfile_popover().with_file_name("bus.sock");
-            if let Some((cli, _)) =
-                elite_core::bus::BusClient::connect(&caminho, "craft-popover-toggle")
-            {
-                let _ = cli.publish(&elite_core::BusMsg::FechaOverlays {
+            let _ = elite_core::bus::envia_req_avulso(
+                &caminho,
+                "craft-popover-toggle",
+                elite_core::BusReq::FechaOverlays {
                     who: "craft-popover-toggle".into(),
-                });
-            }
+                    exceto_pid: Some(std::process::id()),
+                    cards: true,
+                    painel: true,
+                },
+                std::time::Duration::from_millis(500),
+            );
             if pid_e_chooser_real(pid) {
                 let _ = unsafe { libc::kill(pid as i32, libc::SIGTERM) };
             }
@@ -1745,6 +1752,7 @@ mod tests {
             title: Some(title.into()),
             focused: false,
             minimized: true,
+            maximized: false,
             fullscreen: false,
             desk: None,
             on_current_workspace: Some(true),
@@ -2584,7 +2592,27 @@ mod tests {
         );
         let sock = dir.join("elite/bus.sock");
         std::fs::create_dir_all(sock.parent().unwrap()).unwrap();
-        let (_server, _incoming) = elite_core::bus::BusServer::start(&sock).unwrap();
+        let (_server, incoming) = elite_core::bus::BusServer::start(&sock).unwrap();
+        // v186 — o daemon falso responde o Ack do pedido e retransmite o
+        // broadcast FechaOverlays como o nucleo real faz (o envia_req_avulso
+        // do alterna espera o Ack para seguir)
+        {
+            let srv = std::sync::Arc::clone(&_server);
+            std::thread::spawn(move || {
+                while let Ok(msg) = incoming.recv() {
+                    if let elite_core::bus::Incoming::Req { cliente, req_id, req } = msg {
+                        let (who, cards) = match req {
+                            elite_core::BusReq::FechaOverlays { who, cards, .. } => (who, cards),
+                            _ => ("nao-fecha".to_string(), true),
+                        };
+                        srv.send_to(cliente, &elite_core::BusMsg::Ack { id: req_id, ok: true });
+                        if who != "nao-fecha" {
+                            srv.broadcast(&elite_core::BusMsg::FechaOverlays { who, cards });
+                        }
+                    }
+                }
+            });
+        }
         let (_listener, rx) =
             elite_core::bus::BusClient::connect(&sock, "craft-popover").unwrap();
         assert!(popover_vivo(4242), "o argv do chooser é o popover vivo");
@@ -2604,8 +2632,9 @@ mod tests {
         );
         assert!(matches!(
             rx.recv_timeout(std::time::Duration::from_secs(1)),
-            Ok(elite_core::BusMsg::FechaOverlays { who }) if who == "craft-popover-toggle"
-        ), "o toggle pede fechamento limpo pelo fio");
+            Ok(elite_core::BusMsg::FechaOverlays { who, cards: true })
+                if who == "craft-popover-toggle"
+        ), "o toggle pede fechamento limpo pelo fio (o verbo unico do daemon)");
         // v174 — O TOGGLE DO TÍTULO DINÂMICO (a prova do dump-174: o card
         // de energia muda o título a cada gesto de estado e o toggle de
         // era NUNCA casava — cada clique no ⏻ nascia um card novo; a

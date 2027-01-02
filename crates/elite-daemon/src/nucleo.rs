@@ -178,6 +178,8 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // janela existente").
                     BusReq::Activate { id } => crate::wayland::ativa_mesa(id),
                     BusReq::Minimize { id } => crate::wayland::minimiza(id),
+                    BusReq::Maximize { id, on } => crate::wayland::maximiza(id, on),
+                    BusReq::Fullscreen { id, on } => crate::wayland::tela_cheia(id, on),
                     BusReq::Close { id } => crate::wayland::fecha(id),
                     // v169 — O RESET DA VIGÍLIA PELO FIO (o craft-idle pede
                     // depois de escrever o idle.conf: os timers de
@@ -259,9 +261,9 @@ fn despacho(bus: Arc<BusServer>, rx: std::sync::mpsc::Receiver<Incoming>) {
                     // broadcast FechaOverlays desce os menus de camada das
                     // barras/docks no mesmo instante (o who livra o autor do
                     // eco — a escola do cross-dismiss da casa).
-                    BusReq::FechaOverlays { who } => {
-                        crate::fecha_overlays_da_casa();
-                        bus.broadcast(&BusMsg::FechaOverlays { who });
+                    BusReq::FechaOverlays { who, exceto_pid, cards, painel } => {
+                        crate::fecha_overlays_da_casa(exceto_pid, cards, painel);
+                        bus.broadcast(&BusMsg::FechaOverlays { who, cards });
                         true
                     }
                     // 1.0-100 → v162 — O SYNC + O PEDIDO ATIVO DA MESA (o
