@@ -783,9 +783,9 @@ mod tests {
             if r >= -55 {
                 assert!(s >= 75, "{r} dBm é excellent na régua do iwgtk");
             } else if r >= -65 {
-                assert!(s >= 50 && s < 75, "{r} dBm é good na régua do iwgtk");
+                assert!((50..75).contains(&s), "{r} dBm é good na régua do iwgtk");
             } else if r >= -75 {
-                assert!(s >= 25 && s < 50, "{r} dBm é ok na régua do iwgtk");
+                assert!((25..50).contains(&s), "{r} dBm é ok na régua do iwgtk");
             } else {
                 assert!(s < 25, "{r} dBm é weak na régua do iwgtk");
             }

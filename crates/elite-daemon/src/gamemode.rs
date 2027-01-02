@@ -220,7 +220,7 @@ mod tests {
     fn v1695_o_passo_do_fallback_e_o_da_era() {
         // a régua do fallback não mudou — o que mudou é ONDE ele corre
         // (só com o modo ATIVO; o idle absoluto dorme no evento)
-        assert!(SONDA_MS >= 1000, "o fallback é espaçado — nunca um spin");
+        const { assert!(SONDA_MS >= 1000, "o fallback é espaçado — nunca um spin") };
     }
 
     #[test]

@@ -779,7 +779,7 @@ mod tests {
         }
         // v186 — o papel de era (sem `exceto_pid`/`cards`/`painel`) ainda
         // cruza o fio: os campos novos são aditivos (None e true)
-        let velho = r#"{"id":3,"req":{"fecha_overlays":{"who":"craft-bar-rs"}}}"#;
+        let velho = r#"{"t":"req","id":3,"req":{"fecha_overlays":{"who":"craft-bar-rs"}}}"#;
         let back: BusMsg = serde_json::from_str(velho).unwrap();
         assert!(matches!(
             back,

@@ -158,7 +158,7 @@ _mode_leia="$(stat -c %a "$B/destino/LEIA-ME.txt" 2>/dev/null || echo '?')"
 C="$SIM/c-porta"; mkdir -p "$C/usr/lib/xfce4/thunar-archive-plugin" "$C/home"
 _err="$(ELITE_SYSROOT="$C" HOME="$C/home" sh "$REPO/$TAP" -x "$C/destino" "$C/x.zip" 2>&1)"
 rc=$?
-if [ "$rc" = 1 ] && printf '%s' "$_err" | grep -q 'não existe'; then
+if [ "$rc" = 1 ] && grep -q 'não existe' <<< "$_err"; then
     t_ok "tap C: o tap REAL ausente é rc=1 COM voz no stderr (nada de extração fantasma em silêncio)"
 else
     t_fail "tap C: a porta honesta" "rc=$rc stderr='$_err'"

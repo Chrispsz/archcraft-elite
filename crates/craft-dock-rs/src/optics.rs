@@ -411,20 +411,21 @@ mod tests {
         // raio de 22% corta o canto) e a aresta central tem a borda 1px
         let h = buffer(40, 40, &[(4, 0, 4, 40, 255), (32, 0, 4, 40, 255), (8, 18, 24, 4, 255)]);
         let out = normalize(&h, 40, 40, 40, &estilo);
-        let canto = ((1 * 40 + 1) * 4) as usize;
+        let (lado, bytes_por_pixel) = (40usize, 4usize);
+        let canto = (lado + 1) * bytes_por_pixel;
         assert_eq!(out[canto + 3], 0, "o canto do squircle é transparente");
-        let borda_meio = ((0 * 40 + 20) * 4) as usize; // aresta superior, centro
+        let borda_meio = 20 * bytes_por_pixel; // aresta superior, centro
         assert!(out[borda_meio + 3] > 0, "a borda interna de 1px existe");
         // o centro do slot (vazio do "H": entre as pernas, fora da
         // travessa) carrega o PREENCHIMENTO do squircle
-        let centro = ((5 * 40 + 20) * 4) as usize;
+        let centro = (5 * lado + 20) * bytes_por_pixel;
         assert!(out[centro + 3] > 0, "o preenchimento neutro existe");
         assert!(out[centro + 3] < 255, "e é translúcido");
 
         // ícone cheio → SEM fundo extra: fora do glifo é transparente
         let cheio = buffer(40, 40, &[(5, 5, 30, 30, 255)]);
         let out2 = normalize(&cheio, 40, 40, 40, &estilo);
-        let fora = ((1 * 40 + 20) * 4) as usize;
+        let fora = (lado + 20) * bytes_por_pixel;
         assert_eq!(out2[fora + 3], 0, "ícone cheio não ganha base");
     }
 

@@ -41,21 +41,21 @@ PACOTES="$(grep -vE '^[[:space:]]*(#|$)' "$PKGS" 2>/dev/null | awk '{print $1}' 
 
 tem_bin() { # tem_bin <nome> — resolve no universo da casa
     case " $COMPILADOS " in *" $1 "*) return 0 ;; esac
-    printf '%s\n' "$BINARIOS_VIVOS" | grep -qx "$1" && return 0
-    printf '%s\n' "$PACOTES" | grep -qx "$1" && return 0
+    grep -qx "$1" <<< "$BINARIOS_VIVOS" && return 0
+    grep -qx "$1" <<< "$PACOTES" && return 0
     # aliases de split package (o pacote da lista entrega o binário por
     # outro nome — mapeados e justificados):
     case "$1" in
         blueman-manager|blueman-adapters)
-            printf '%s\n' "$PACOTES" | grep -qx "blueman" && return 0 ;;
+            grep -qx "blueman" <<< "$PACOTES" && return 0 ;;
         wl-copy|wl-paste)
-            printf '%s\n' "$PACOTES" | grep -qx "wl-clipboard" && return 0 ;;
+            grep -qx "wl-clipboard" <<< "$PACOTES" && return 0 ;;
         pactl)
-            printf '%s\n' "$PACOTES" | grep -qx "libpulse" && return 0 ;;
+            grep -qx "libpulse" <<< "$PACOTES" && return 0 ;;
         swayosd-client)
-            printf '%s\n' "$PACOTES" | grep -qx "swayosd" && return 0 ;;
+            grep -qx "swayosd" <<< "$PACOTES" && return 0 ;;
         brave)
-            printf '%s\n' "$PACOTES" | grep -qx "brave-origin" && return 0 ;;
+            grep -qx "brave-origin" <<< "$PACOTES" && return 0 ;;
     esac
     # allowlist base (o binário é da base do Arch — systemd/glib/zsh/xdg)
     case "$1" in
@@ -80,7 +80,7 @@ N_CMD=0; N_FALHA=0
 # ── os ATALHOS primeiro (W-*/C-* — cobrados contra os keybinds do rc.xml) ─
 KEYBINDS="$(grep -oE '<keybind key="[^"]+"' "$RC" 2>/dev/null | sed 's/.*key="//; s/"$//' || true)"
 atalho_no_rc() { # atalho_no_rc <tecla>
-    printf '%s\n' "$KEYBINDS" | grep -qxF "$1"
+    grep -qxF "$1" <<< "$KEYBINDS"
 }
 while IFS= read -r item; do
     [ -n "$item" ] || continue

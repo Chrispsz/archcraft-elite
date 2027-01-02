@@ -48,9 +48,9 @@ fi
 #    foot -e, pipes — os wrappers não enganam o juízo) ────────────────
 if [ -n "${ELITE_JUDGE:-}" ]; then
     RESOLUCAO="$("$ELITE_JUDGE" exec-resolve "$MENU" "$RC" "$BIN" "$PKGS" "$BS" 2>/dev/null)"
-    if printf '%s' "$RESOLUCAO" | head -1 | grep -q '^EXECUTED='; then
+    if grep -q '^EXECUTED=' <<< "$(printf '%s' "$RESOLUCAO" | head -1)"; then
         total="$(printf '%s\n' "$RESOLUCAO" | head -1 | cut -d= -f2)"
-        if printf '%s\n' "$RESOLUCAO" | tail -n +2 | head -1 | grep -q '^CLEAN$'; then
+        if grep -q '^CLEAN$' <<< "$(printf '%s\n' "$RESOLUCAO" | tail -n +2 | head -1)"; then
             t_ok "integridade de Execute: $total comandos, TODOS resolvem binário real (menu ∪ rc)"
         else
             reus="$(printf '%s\n' "$RESOLUCAO" | tail -n +2 | head -6 | tr '\n' ' · ')"
@@ -72,9 +72,9 @@ fi
 #    DOIS arquivos JUNTOS, como o labwc) ──────────────────────────────
 if [ -n "${ELITE_JUDGE:-}" ]; then
     CRUZ="$("$ELITE_JUDGE" menu-xcheck "$MENU" "$RC" 2>/dev/null)"
-    if printf '%s' "$CRUZ" | head -1 | grep -q '^SHOWMENUS='; then
+    if grep -q '^SHOWMENUS=' <<< "$(printf '%s' "$CRUZ" | head -1)"; then
         n_show="$(printf '%s\n' "$CRUZ" | head -1 | cut -d= -f2)"
-        if printf '%s\n' "$CRUZ" | tail -n +2 | head -1 | grep -q '^CLEAN$'; then
+        if grep -q '^CLEAN$' <<< "$(printf '%s\n' "$CRUZ" | tail -n +2 | head -1)"; then
             t_ok "cruzamento ShowMenu × menu-id: $n_show refs, TODAS com <menu id> definido (menu ∪ rc — a tecla morta do F26 nunca nasce)"
         else
             reus_c="$(printf '%s\n' "$CRUZ" | tail -n +2 | head -6 | tr '\n' ' · ')"
@@ -94,8 +94,8 @@ fi
 #    centralizar é MoveTo x="center" y="center") ───────────────────
 if [ -n "${ELITE_JUDGE:-}" ]; then
     ACOES="$("$ELITE_JUDGE" labwc-actions "$RC" 2>/dev/null)"
-    if printf '%s' "$ACOES" | head -1 | grep -q '^ACTIONS='; then
-        if printf '%s\n' "$ACOES" | tail -n +2 | head -1 | grep -q '^CLEAN$'; then
+    if grep -q '^ACTIONS=' <<< "$(printf '%s' "$ACOES" | head -1)"; then
+        if grep -q '^CLEAN$' <<< "$(printf '%s\n' "$ACOES" | tail -n +2 | head -1)"; then
             t_ok "juiz labwc-actions: TODO <action name> veste o léxico do labwc (Center/MoveToCenter banidos — a regra 8× da 1.0-147 nunca regride)"
         else
             reus_a="$(printf '%s\n' "$ACOES" | tail -n +2 | head -6 | tr '\n' ' · ')"

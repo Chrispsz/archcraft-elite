@@ -2582,10 +2582,10 @@ mod tests {
         )
         .unwrap();
         std::fs::create_dir_all(dir.join("proc/4243")).unwrap();
-        std::fs::write(dir.join("proc/4243/cmdline"), "/bin/sleep\060\0").unwrap();
+        std::fs::write(dir.join("proc/4243/cmdline"), "/bin/sleep\x0060\0").unwrap();
         // o pid VIVO é o que carrega o nome no argv[0] (o comm truncado
         // de 15 chars mente — a escola do craft-pick)
-        std::env::set_var("CRAFT_POPOVER_RUNTIME", &dir.join("proc"));
+        std::env::set_var("CRAFT_POPOVER_RUNTIME", dir.join("proc"));
         std::env::set_var(
             "CRAFT_POPOVER_PIDFILE",
             dir.join("elite/craft-popover.pid"),

@@ -825,7 +825,7 @@ if command -v zsh >/dev/null 2>&1; then
     # é TTY — o [ -t 1 ] do guarda é o juiz (o craft-hello no PATH é a
     # PROVA de que o guarda segura: sem ele o card nasceria pelo fallback)
     _fetch_out="$(ZDOTDIR="$HOMES" PATH="$REPO/elite/airootfs/usr/local/bin:$PATH" zsh -ic 'true' 2>&1 | head -c 4000)" || true
-    if ! printf '%s' "$_fetch_out" | grep -q 'Archcraft\|Arch Linux\|kernel'; then
+    if ! grep -q 'Archcraft\|Arch Linux\|kernel' <<< "$_fetch_out"; then
         _fetch_casa=1
     fi
     if [ "$_fetch_casa" = 1 ]; then

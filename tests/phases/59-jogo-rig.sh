@@ -281,7 +281,7 @@ else
              "$DOSE/run" "$DOSE/varlog"
     # o /etc FALSO: cópia do real (o awk precisa do /etc/alternatives!) +
     # o grupo gamemode e o dono do uid 1000
-    cp -r /etc/. "$DOSE/etc/" 2>/dev/null || true
+    cp -a /etc/. "$DOSE/etc/" 2>/dev/null || true
     printf 'gamemode:x:972:\n' >> "$DOSE/etc/group"
     if ! grep -q '^dono:' "$DOSE/etc/passwd" 2>/dev/null; then
         printf 'dono:x:1000:1000:Dono:/home/dono:/bin/sh\n' >> "$DOSE/etc/passwd"

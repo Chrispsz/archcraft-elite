@@ -764,7 +764,7 @@ file_has "rc: o W-d vira o craft-apps (o toggle de primeira classe)" "elite/airo
 # pacman) + os overrides XDG estáticos no skel (o usuário novo já nasce
 # curado; o rig vivo converge no primeiro W-d depois da dose)
 file_has "apps v156: a DENYLIST nativa da gaveta (auxiliares/administrativas nunca listadas)" "$AIROOTFS/usr/local/bin/craft-apps" 'APPS_DENY="thunar-settings thunar-bulk-rename btrfs-assistant'
-if grep -q 'APPS_DENY=' "$AIROOTFS/usr/local/bin/craft-apps" && grep -A3 'APPS_DENY=' "$AIROOTFS/usr/local/bin/craft-apps" | grep -qw 'gparted'; then
+if grep -q 'APPS_DENY=' "$AIROOTFS/usr/local/bin/craft-apps" && grep -qw 'gparted' <<< "$(grep -A3 'APPS_DENY=' "$AIROOTFS/usr/local/bin/craft-apps")"; then
     t_fail "apps v170.5: o gparted NÃO volta à denylist da gaveta (o filtro re-escrevia o NoDisplay por cima da cura v170.1 — o ciclo sombra-remove→re-esconde escondia o app a cada abertura)"
 else
     t_ok "apps v170.5: o gparted fora da denylist (a gaveta lista pelo override craft-root-gui da casa)"
@@ -1005,7 +1005,7 @@ file_has "dose v162: o juízo da dose fala os DOIS escopos do flatpak na COLHEIT
 # NATIVO da casa, o mesmo verbo que o craft-audit entrega ao rig)
 if [ -n "${ELITE_JUDGE:-}" ] && [ -x "$ELITE_JUDGE" ]; then
     _f29_dsk_out="$("$ELITE_JUDGE" desktop-resolve "$AIROOTFS" "$AIROOTFS/usr/local/bin" "elite/packages.add" 2>/dev/null)"
-    if printf '%s\n' "$_f29_dsk_out" | grep -q '^CLEAN$'; then
+    if grep -q '^CLEAN$' <<< "$_f29_dsk_out"; then
         t_ok "desktop F29: TODO lançador visível casa (Exec/TryExec bin real · Icon resolvendo — $(printf '%s\n' "$_f29_dsk_out" | sed -n 's/^DESKTOP=//p') julgados pelo juiz)"
     else
         t_fail "desktop F29: o juiz dos lançadores acusa réus (Exec morto / TryExec mentiroso / Icon fantasma)" "$(printf '%s\n' "$_f29_dsk_out" | grep -v '^DESKTOP=' | tr '\n' ' ' | cut -c1-200)"
@@ -2489,7 +2489,7 @@ file_has "switch v161: o wlr-randr NUNCA sem timeout (a lei E126 do craft-displa
 file_has "daemon v161: o hotplug da DRM dispara o seletor (o evento netlink de sempre ganha a pergunta)" "crates/elite-daemon/src/main.rs" 'dispara("/usr/local/bin/craft-display-switch", &["hotplug"])'
 file_has "rc v161: o W-p é a PROJEÇÃO (a memória muscular do Super+P — o seletor de 4 modos)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 'command="craft-display-switch menu"'
 file_has "rc v161: o combo de print do 75% desce para o W-S-p (a região — o gesto mais usado da E136)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<keybind key="W-S-p">'
-if awk '/key="W-p"/{p=1} p && /command=/{print; exit}' "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null | grep -q 'craft-display-switch'; then
+if grep -q 'craft-display-switch' <<< "$(awk '/key="W-p"/{p=1} p && /command=/{print; exit}' "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null)"; then
     t_ok "rc v161: o W-p é a PROJEÇÃO e o print desceu para o W-S-p (o bloco inteiro do W-p fala com o seletor)"
 else
     t_fail "rc v161: o W-p de era ainda é print" "$(awk '/key="W-p"/{p=1} p&&/command=/{print; exit}' "$AIROOTFS/etc/skel/.config/labwc/rc.xml")"
@@ -3264,7 +3264,7 @@ SKEL_LABWC="elite/airootfs/etc/skel/.config/labwc"
 # (a) O PGREP -X DO NOME INTEIRO É VEDADO (a causa-raiz do rc=127 do
 #     dump-122: o comm é TRUNCADO em 15 chars — 'lxqt-policykit-' — e o
 #     nome inteiro nunca casa com NADA; guard às cegas = órfãos eternos)
-if grep -rn 'pgrep -x lxqt-policykit-agent' "$AIROOTFS" 2>/dev/null | head -3 | grep -q .; then
+if grep -q . <<< "$(grep -rn 'pgrep -x lxqt-policykit-agent' "$AIROOTFS" 2>/dev/null | head -3)"; then
     t_fail "polkit F4: NENHUM pgrep -x lxqt-policykit-agent na casa (o comm é truncado — nunca casa)" \
         "$(grep -rn 'pgrep -x lxqt-policykit-agent' "$AIROOTFS" 2>/dev/null | head -2 | tr '\n' ' ')"
 else
@@ -3297,7 +3297,7 @@ fi
 # o TETO E136 = 20 caracteres (o rótulo de 19 da F4 comporta; nada passa)
 if [ -n "${ELITE_JUDGE:-}" ]; then
     _f4_rotulos="$("$ELITE_JUDGE" menu-labels "$SKEL_LABWC/menu.xml" 2>/dev/null || true)"
-    if [ -n "$_f4_rotulos" ] && printf '%s' "$_f4_rotulos" | head -1 | grep -q '^LABELS='; then
+    if [ -n "$_f4_rotulos" ] && grep -q '^LABELS=' <<< "$(printf '%s' "$_f4_rotulos" | head -1)"; then
         _f4_total="$(printf '%s\n' "$_f4_rotulos" | head -1 | cut -d= -f2)"
         _f4_longos="$(printf '%s\n' "$_f4_rotulos" | tail -n +2 | awk 'length($0) > 20' | head -3 | tr '\n' ' ')"
         if [ -z "$_f4_longos" ]; then
@@ -4083,7 +4083,7 @@ file_hasnt "firefox F14: o /etc/firefox/policies NUNCA viaja direto no pacman (c
 file_has "rc.xml F29: o placement center é a lei da casa (labwc-config(5) §PLACEMENT — TODO toplevel nasce centralizado)" "$AIROOTFS/etc/skel/.config/labwc/rc.xml" '<policy>center</policy>'
 # o juízo despe os COMENTÁRIOS XML primeiro (a saga F14→F28 narrada no
 # papel é memória legítima; o ELEMENTO vivo é que é fóssil)
-if sed '/<!--/,/-->/d' "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null | grep -qF '<action name="MoveTo" x="center"'; then
+if grep -qF '<action name="MoveTo" x="center"' <<< "$(sed '/<!--/,/-->/d' "$AIROOTFS/etc/skel/.config/labwc/rc.xml" 2>/dev/null)"; then
     t_fail "rc.xml F29: o fóssil silencioso MoveTo x=center NÃO volta ao mestre (o atoi da casa vira 0,0)" "um ELEMENTO MoveTo x=center vivo no windowRules"
 else
     t_ok "rc.xml F29: o fóssil MoveTo x=center morto no mestre (a centralização é do placement center — os comentários que narram a saga são memória)"
@@ -4137,10 +4137,10 @@ file_has "E75.1: o paccache.timer é DO pacman-contrib (a lei nomeia o dono)" "$
 MOLDE_AUDIT="$(grep -o '@[a-z0-9_]*@' "$BS" 2>/dev/null | sed 's/@//g' | sort -u)"
 MOLDE_MAL=""
 for _m in $(grep -o 'MOLDE\[[a-z0-9_]*_install\]' "$BS" | sed 's/MOLDE\[//;s/\]//' | sort -u); do
-    printf '%s' "$MOLDE_AUDIT" | grep -qxF "$_m" || MOLDE_MAL="$MOLDE_MAL $_m"
+    grep -qxF "$_m" <<< "$MOLDE_AUDIT" || MOLDE_MAL="$MOLDE_MAL $_m"
 done
 for _m in $(grep -o 'MOLDE\[[a-z0-9_]*_rm\]' "$BS" | sed 's/MOLDE\[//;s/\]//' | sort -u); do
-    printf '%s' "$MOLDE_AUDIT" | grep -qxF "$_m" || MOLDE_MAL="$MOLDE_MAL $_m"
+    grep -qxF "$_m" <<< "$MOLDE_AUDIT" || MOLDE_MAL="$MOLDE_MAL $_m"
 done
 unset _m
 if [ -z "$MOLDE_MAL" ]; then t_ok "MOLDE F14: TODOS os install/rm do PKGBUILD têm marcador no template (o foot.ini da F12-era nunca mais morre no caminho)"
@@ -4262,12 +4262,12 @@ file_has "F16 guiado: o elite-tune --status mostra o bloco boot & gaming" "elite
 # A LEI DA NVRAM no código VIVO (o comentário da lei NOMEIA o inimigo —
 # o julgamento é sobre LINHA ATIVA: nenhum enroll/create de chaves fora
 # de comentário em nenhum ator da dose)
-if grep -v '^[[:space:]]*#' elite/airootfs/usr/local/bin/elite-post-upgrade 2>/dev/null | grep -q 'enroll-keys\|create-keys'; then
+if grep -q 'enroll-keys\|create-keys' <<< "$(grep -v '^[[:space:]]*#' elite/airootfs/usr/local/bin/elite-post-upgrade 2>/dev/null)"; then
     t_fail "F16 guiado: o elite-post-upgrade NUNCA matricula chaves (a lei da NVRAM)" "linha ATIVA com enroll/create-keys na dose"
 else
     t_ok "F16 guiado: o elite-post-upgrade NUNCA matricula chaves (a lei da NVRAM — nenhuma linha ativa)"
 fi
-if grep -v '^[[:space:]]*#' elite/airootfs/usr/local/bin/elite-post-transaction 2>/dev/null | grep -q 'enroll-keys\|create-keys'; then
+if grep -q 'enroll-keys\|create-keys' <<< "$(grep -v '^[[:space:]]*#' elite/airootfs/usr/local/bin/elite-post-transaction 2>/dev/null)"; then
     t_fail "F16 guiado: o elite-post-transaction idem (a dose inteira é a lei)" "linha ATIVA com enroll/create-keys no hook"
 else
     t_ok "F16 guiado: o elite-post-transaction idem (a transação nunca toca NVRAM)"
@@ -4421,7 +4421,7 @@ file_has "polkit v176: a nota de bancada FECHADA (gamemoderun /usr/bin/true: Not
 # a lista do wheel-YES contém SÓ o gpu-helper (nenhum helper de
 # governor/procsys volta a autorizar por omission-drift)
 _PK_BLOCO_YES="$(awk '/var gamemode = \[/,/\];/' "$AIROOTFS/etc/polkit-1/rules.d/50-elite-gamemode.rules" 2>/dev/null || true)"
-if printf '%s' "$_PK_BLOCO_YES" | grep -q 'gpu-helper' && ! printf '%s' "$_PK_BLOCO_YES" | grep -q 'cpu-helper\|procsys-helper\|governor-helper\|profile-helper'; then
+if grep -q 'gpu-helper' <<< "$_PK_BLOCO_YES" && ! grep -q 'cpu-helper\|procsys-helper\|governor-helper\|profile-helper' <<< "$_PK_BLOCO_YES"; then
     t_ok "polkit v170.6: a lista do wheel-YES tem SÓ o gpu-helper (a cerca não abre por omissão de terceiros)"
 else
     t_fail "polkit v170.6: a lista do wheel-YES é exclusiva do gpu-helper" "$_PK_BLOCO_YES"
